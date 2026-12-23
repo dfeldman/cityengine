@@ -1,0 +1,18 @@
+#pragma once
+// engine/trace.hpp — what the game tells the traced light (engine/src/trace.inl). TS frame: x east, y up, z north, metres. Colours: linear, "over a white wall" (pi divided out).
+#include <vector>
+namespace geo::trace { class TraceGrid; }
+namespace eng {
+struct Light {
+  float toSun[3] = {0.42f, 0.72f, -0.55f}, sun[3] = {3.1f, 2.85f, 2.45f};           // toward the sun or moon; what it gives a wall that faces it
+  float zenith[3] = {0.20f, 0.42f, 0.95f}, horizon[3] = {0.72f, 0.85f, 1.05f};      // the clear sky's radiance, overhead and low down
+  float night = 0, cover = 0.35f, wet = 0, fog = 0.0009f, exposure = 0.42f;         // cover: of clouds, 0..1; fog: a metre; exposure: the hour's, the eye moves it a little
+};
+Light& light();                                   // set, read at the next frame
+struct Lamp { float x, y, z, reach, r, g, b; };
+void lamps(std::vector<Lamp> near);               // the nearest ones, at most MAX_LAMPS are used
+constexpr int MAX_LAMPS = 30;
+void traceGrid(geo::trace::TraceGrid* g);         // main thread, after each TraceGrid::update (it keeps that frame's dirty rectangles); null: the grid is gone
+struct TraceOpts { int shadows = 3, mirrors = 1; bool probes = true, on = true; };   // the graphics settings' part
+TraceOpts& traceOpts();
+}

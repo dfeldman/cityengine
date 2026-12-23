@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""live.py — photographs from a game that stays open: the city loads once (about a minute), a picture then takes a second or two, and shader edits reload in place.
+
+  python3 port/tools/live.py start paris-centre [--size=800x500] [--build=port/build/traced] [K=V …]     K=V: environment (GP_TIME=dusk)
+  python3 port/tools/live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …]    several views: one sheet. x= z= instead of ll=; from=lat,lon instead of bearing/dist
+  python3 port/tools/live.py shaders            bake and swap in what changed under port/shaders and port/engine/shaders (then: shot)
+  python3 port/tools/live.py do "env GP_TIME=night" "wait 1" …    raw steps (engine/src/window.inl script())
+  python3 port/tools/live.py stop | log
+--at=NAME keeps several games apart (default: the city's name given at start, else the only one open). C++ edits need a build and a new start."""
+import json, math, os, subprocess, sys, time, signal
+PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); REPO = os.path.dirname(PORT); LIVE = f'{PORT}/build/live'
+a, opt, env = [], {}, {}
+for x in sys.argv[1:]:
+    if x.startswith('--'): k, _, v = x[2:].partition('='); opt[k] = v
+    else: a.append(x)
+if not a: sys.exit(__doc__)
+def folder():
+    if 'at' in opt: return f'{LIVE}/{opt["at"]}'
+    up = [d for d in (os.listdir(LIVE) if os.path.isdir(LIVE) else []) if alive(f'{LIVE}/{d}')]
+    if len(up) != 1: sys.exit(f'open games: {up or "none"}; say --at=NAME')
+    return f'{LIVE}/{up[0]}'
+def alive(d):
+    try: os.kill(int(open(f'{d}/pid').read()), 0); return True
+    except Exception: return False
+def send(d, steps, wait=240):
+    if os.path.exists(f'{d}/done'): os.remove(f'{d}/done')
+    open(f'{d}/cmd.tmp', 'w').write('\n'.join(steps) + '\n'); os.replace(f'{d}/cmd.tmp', f'{d}/cmd'); t = time.time()
+    while not os.path.exists(f'{d}/done'):
+        if not alive(d): sys.exit('the game has ended:\n' + tail(d))
+        if time.time() - t > wait: sys.exit('no answer:\n' + tail(d))
+        time.sleep(0.05)
+    return time.time() - t
+def tail(d, n=12): return '\n'.join(l[:220] for l in open(f'{d}/log', errors='replace').read().splitlines()[-n:])
+def index(city): return json.load(open(f'{REPO}/public/cities/{city}/v3/index.json'))
+if a[0] == 'start':
+    city = a[1]; d = f'{LIVE}/{opt.get("at", city)}'; os.makedirs(d, exist_ok=True)
+    if alive(d): sys.exit('already open')
+    for f in ('cmd', 'done'):
+        if os.path.exists(f'{d}/{f}'): os.remove(f'{d}/{f}')
+    env = dict(os.environ, ENGINE_LIVE=d, **dict(x.split('=', 1) for x in a[2:])); env.setdefault('ENGINE_USER_DIR', d + '/user'); b = os.path.abspath(opt.get('build') or f'{PORT}/build/traced'); json.dump(city, open(f'{d}/city', 'w'))
+    p = subprocess.Popen([f'{b}/cityride', '--offscreen', '--fresh', f'--city={city}', '--power=0', f'--size={opt.get("size", "800x500")}'], env=env, stdout=open(f'{d}/log', 'w'), stderr=subprocess.STDOUT, start_new_session=True); open(f'{d}/pid', 'w').write(str(p.pid))
+    t = time.time(); time.sleep(1); send(d, ['until ready=1', 'until idle=1']); print(f'{city} open after {time.time() - t:.0f} s')
+elif a[0] == 'stop': d = folder(); os.kill(int(open(f'{d}/pid').read()), signal.SIGTERM); print('closed')
+elif a[0] == 'log': print(tail(folder(), int(opt.get('n', 25))))
+elif a[0] == 'shaders': d = folder(); s = send(d, ['shaders']); print(f'{s:.0f} s', *[l[:400] for l in open(f'{d}/log', errors='replace').read().splitlines()[-40:] if 'DO shaders' in l or 'FAIL' in l or 'rror' in l][-6:], sep='\n')
+elif a[0] == 'do': send(folder(), a[1:])
+elif a[0] == 'shot':
+    from PIL import Image
+    d = folder(); city = json.load(open(f'{d}/city')); ix = index(city); o = ix['origin']; KX, KZ = math.radians(1) * 6378137 * math.cos(math.radians(o['lat'])), math.radians(1) * 6378137; T = ix.get('tileSize') or ix.get('tile') or 512
+    loc = lambda s: (lambda la, lo: ((lo - o['lon']) * KX, (la - o['lat']) * KZ))(*map(float, s.split(','))); steps, pics, last = [], [], None; settle = float(opt.get('settle', 0.6))
+    for i, v in enumerate(a[2:]):
+        q = {'dist': 40, 'up': 1.7, 'aim': 4, 'bearing': 180, 'fov': 60, **dict(kv.split('=', 1) for kv in v.split())}
+        if 'll' in q: q['x'], q['z'] = loc(q.pop('ll'))
+        if 'from' in q: fx, fz = loc(q.pop('from')); dx, dz = fx - float(q['x']), fz - float(q['z']); q['dist'] = math.hypot(dx, dz); q['bearing'] = math.degrees(math.atan2(dx, dz))
+        t = (math.floor(float(q['x']) / T), math.floor(float(q['z']) / T))
+        steps += [f'look ' + ' '.join(f'{k}={float(x):.3f}' for k, x in q.items())]
+        if t != last: steps += [f'focus {t[0]},{t[1]}', 'wait 0.4', 'until idle=1', f'wait {opt.get("arrive", "2")}']; last = t
+        pics.append(f'{d}/{i}.png'); steps += [f'wait {settle}', f'shot {pics[-1]}']
+    for p in pics:
+        if os.path.exists(p): os.remove(p)
+    s = send(d, steps + ['wait 0.05']); ims = [Image.open(p).convert('RGB') for p in pics]; W, H = ims[0].size; n = 1 if len(ims) == 1 else 2; sh = Image.new('RGB', (W * n, H * math.ceil(len(ims) / n)))
+    for i, im in enumerate(ims): sh.paste(im, (i % n * W, i // n * H))
+    if 'w' in opt: sh = sh.resize((int(opt['w']), int(sh.height * int(opt['w']) / sh.width)))
+    sh.save(a[1], quality=88); print(f'{a[1]} {len(ims)} views {s:.1f} s')
+else: sys.exit(__doc__)

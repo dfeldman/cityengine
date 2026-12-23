@@ -1,6 +1,9 @@
 # port/engine — the game on sokol (port/SOKOL.md). Native: cmake -S port/engine -B port/build/engine -G Ninja && ninja -C port/build/engine. Web: tools/build-web.sh
 cmake_minimum_required(VERSION 3.20)
 project(cityride C CXX)
+if(NOT EMSCRIPTEN AND NOT IOS)
+  set(CMAKE_CXX_COMPILER_LAUNCHER python3 ${CMAKE_CURRENT_SOURCE_DIR}/../tools/cc.py)   # one compiler cache for every build folder
+endif()
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()

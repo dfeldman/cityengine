@@ -35,6 +35,7 @@ class CrowdFleet {
   void begin(double dt, double rx, double rz);
   // true: drawn here (the caller skips its box). false: out of range, or no body of that gait yet
   bool draw(const geo::sim::Walker& w, double groundY);
+  void dog(const geo::sim::Walker& w, double groundY);   // people: the dog of a walker drawn elsewhere (cast_port.cpp)
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s
   void rider(double crank, double speed, bool coasting, double steer = 0);

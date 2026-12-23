@@ -10,13 +10,14 @@ import argparse, concurrent.futures as cf, hashlib, json, os, re, subprocess, sy
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.normpath(HERE + '/../..')
 SHDC = os.environ.get('SOKOL_SHDC', os.path.expanduser('~/sokol-tools/bin/sokol-shdc'))
 VAR = PORT + '/engine/shaders/variants'; OUT = PORT + '/build/shaders'; CACHE = OUT + '/cache'
-VERSION = '8'
+VERSION = '9'
 MODES = set('blend_mix blend_add blend_mul cull_back cull_front cull_disabled depth_draw_always depth_draw_never depth_draw_opaque depth_test_disabled unshaded fog_disabled shadows_disabled ambient_light_disabled diffuse_lambert specular_disabled'.split())
 
 # the block every shader shares (render.cpp struct Frame)
 FRAME = '''uniform %s { mat4 PROJECTION_MATRIX; mat4 VIEW_MATRIX; mat4 INV_VIEW_MATRIX; vec4 b_cam; vec4 b_vp; vec4 b_sun; vec4 b_sunCol; vec4 b_amb; vec4 b_fog; vec4 b_clip; };
 '''   # b_cam xyz + time; b_vp w h 1/w 1/h; b_clip: z' = z*x - w*y, z = 1 when FRAGCOORD.y counts from the bottom, w = dFdy's sign
 FRAME_SIZE = 64 * 3 + 16 * 7
+TRACE_N = 88   # traced.gdshaderinc b_tr[] (engine/src/trace.inl)
 ATTRS = [('POS', 'vec3', 'a_pos'), ('NRM', 'vec4', 'a_nrm'), ('COL', 'vec4', 'a_col'), ('UV', 'vec2', 'a_uv'), ('UV2', 'vec2', 'a_uv2'), ('CUS0', 'vec4', 'a_cus0'), ('CUS1', 'vec4', 'a_cus1'), ('CUS2', 'vec4', 'a_cus2'), ('BONES', 'vec4', 'a_bones'), ('WEIGHTS', 'vec4', 'a_weights'),
          ('M0', 'vec4', 'i_m0'), ('M1', 'vec4', 'i_m1'), ('M2', 'vec4', 'i_m2'), ('ICOL', 'vec4', 'i_col'), ('ICUS', 'vec4', 'i_cus')]
 RENAME = {w: w + '_id' for w in 'sample patch shared buffer common partition active input output half fixed superp noinline volatile extern external interface resource template this using namespace cast union enum typedef packed centroid subroutine precise coherent readonly writeonly restrict'.split()}
@@ -71,8 +72,14 @@ def wrap_srgb(text, full):
         out += text[at:m.start()] + 'b_srgb(' + text[m.start():j] + ')'; at = j
     return out + text[at:]
 
+def traced(code):
+    """scene shaders see the light's functions, right after shader_type and render_mode"""
+    i = code.rfind('render_mode'); i = code.find(';', i if i >= 0 else code.find('shader_type')) + 1
+    return code[:i] + '\n#define TRACED 1\n#include "res://shaders/port/traced.gdshaderinc"\n' + code[i:] + ('\n#ifndef TRACED_DONE\nconst int b_plain = 1;\n#endif\n')
 def translate(code):
-    src = preprocess(expand(code, PORT + '/shaders'))
+    src = expand(code, PORT + '/shaders')
+    if 'shader_type spatial' in ' '.join(src.split()): src = expand(traced(src), PORT + '/shaders')
+    src = preprocess(src)
     for a, b in RENAME.items(): src = re.sub(r'\b%s\b' % a, b, src)
     fns, consts, varys, unis, texs, modes, stencil, canvas = {}, [], [], [], [], [], [], False
     for t in top_level(src):
@@ -86,8 +93,8 @@ def translate(code):
             m = re.match(r'uniform (?:(?:lowp|mediump|highp) )?(\w+) (\w+)\s*(?:\[\s*([^\]]+)\s*\])?\s*(?::([^=;]*))?(?:=(.*))?;$', d)
             if not m: raise Bad('uniform? ' + d)
             ty, name, cnt, hint, dv = m[1], m[2], m[3], (m[4] or ''), m[5]
-            if ty.startswith('sampler'):
-                texs.append(dict(name=name, array=ty == 'sampler2DArray', nearest='filter_nearest' in hint, mip='mipmap' in hint or not 'filter_' in hint, aniso='anisotropic' in hint, repeat='repeat_disable' not in hint and (not canvas), srgb='source_color' in hint, screen='hint_screen_texture' in hint, black='default_black' in hint)); hint = ''
+            if ty.startswith(('sampler', 'usampler')):
+                texs.append(dict(name=name, kind='uint' if ty == 'usampler2DArray' else 'cmp' if ty == 'sampler2DArrayShadow' else '', eng='engine_tex' in hint, array=ty in ('sampler2DArray', 'usampler2DArray', 'sampler2DArrayShadow'), nearest='filter_nearest' in hint and ty != 'sampler2DArrayShadow', mip='mipmap' in hint or not 'filter_' in hint, aniso='anisotropic' in hint, repeat='repeat_disable' not in hint and (not canvas), srgb='source_color' in hint, screen='hint_screen_texture' in hint, black='default_black' in hint)); hint = ''
             else:
               if 'source_color' in hint: raise Bad('source_color on a plain uniform: ' + d)
               unis.append(dict(name=name, type=ty, count=int(eval(cnt)) if cnt else 0, dv=num(dv) if dv else [0.0] * NC[ty]))
@@ -96,6 +103,9 @@ def translate(code):
     if 'light' in fns or 'start' in fns: raise Bad('light() is not supported')
     if set(modes) - MODES: raise Bad('render_mode ' + str(set(modes) - MODES))
     if [x for x in stencil if not (x in ('read', 'write') or x.isdigit() or x.startswith('compare_'))]: raise Bad('stencil_mode ' + str(stencil))
+    if SHADOW:   # only its shape: the fragment stage goes unless it cuts holes
+        def body_(): return ' '.join(b for n in fns for _, _, _, b in fns[n])
+        if 'discard' not in body_() and 'ALPHA_SCISSOR_THRESHOLD' not in body_(): fns['fragment'] = [('fn', 'fragment', 'void fragment()', ' ')]
     def reach(root):
         seen, todo = [], [root] if root in fns else []
         while todo:
@@ -110,6 +120,8 @@ def translate(code):
         for nm in m[3].split(','): nm = nm.strip(); all_v[re.match(r'\w+', nm)[0]] = (m[1] == 'flat' or m[2].startswith(('int', 'ivec', 'uint', 'uvec')), m[2], nm)
     def stage(root):
         use = reach(root); text = ''; used = set()
+        if root == 'fragment' and not canvas and not SHADOW: use += [n for r in (['tr_lit', 'tr_mat', 'tr_air'] if 'unshaded' not in modes else []) for n in reach(r) if n not in use]
+        if root == 'fragment' and not canvas: used.add('b_tr')
         body = [(n, h, b) for n in fns for _, _, h, b in fns[n] if n in use]
         for _, h, b in body: used |= words(h + b)
         while True:   # constants bring constants
@@ -132,7 +144,7 @@ def translate(code):
                     text = text.replace(h, hh).replace(b, nb)
                     for t in ts: text = re.sub(r'\b%s\s*\(\s*%s\s*,' % (n, t['name']), '%s(b_t_%s, %s,' % (n, t['name'], samp(t)), text)
         for t in ts:
-            full = 'sampler2D%s(b_t_%s, %s)' % ('Array' if t['array'] else '', t['name'], samp(t))
+            full = '%ssampler2D%s%s(b_t_%s, %s)' % ('u' if t['kind'] == 'uint' else '', 'Array' if t['array'] else '', 'Shadow' if t['kind'] == 'cmp' else '', t['name'], samp(t))
             text = re.sub(r'\b%s\b(?!\s*\()' % t['name'], full, text)
             if t['srgb']: text = wrap_srgb(text, full)
         return dict(text=text, us=us, ts=ts, used=used, has=root in fns)
@@ -154,22 +166,25 @@ def translate(code):
         for t in st['ts']:
             s = samp(t); sn = s + '_' + stg; tn = 'b_t_%s_%s' % (t['name'], stg)
             st['text'] = re.sub(r'\bb_t_%s\b' % t['name'], tn, st['text']); st['text'] = re.sub(r'\b%s\b' % s, sn, st['text'])
-            if t['nearest']: o += '@image_sample_type %s unfilterable_float\n' % tn
-            o += 'layout(binding=%d) uniform texture2D%s %s;\n' % (slots['tex'], 'Array' if t['array'] else '', tn); slots['tex'] += 1
+            if t['kind']: o += '@image_sample_type %s %s\n' % (tn, 'uint' if t['kind'] == 'uint' else 'depth')
+            elif t['nearest']: o += '@image_sample_type %s unfilterable_float\n' % tn
+            o += 'layout(binding=%d) uniform %stexture2D%s %s;\n' % (slots['tex'], 'u' if t['kind'] == 'uint' else '', 'Array' if t['array'] else '', tn); slots['tex'] += 1
             if s not in done:
                 done.add(s)
-                if t['nearest']: o += '@sampler_type %s nonfiltering\n' % sn
+                if t['kind'] == 'cmp': o += '@sampler_type %s comparison\n' % sn
+                elif t['nearest']: o += '@sampler_type %s nonfiltering\n' % sn
                 o += 'layout(binding=%d) uniform sampler %s;\n' % (slots['smp'], sn); slots['smp'] += 1
-                refl['smps'].append(dict(stage=stg, name=sn, slot=slots['smp'] - 1, nearest=t['nearest'], mip=t['mip'], aniso=t['aniso'], repeat=t['repeat']))
-            refl['texs'].append(dict(stage=stg, name=t['name'], view=tn, slot=slots['tex'] - 1, array=t['array'], nearest=t['nearest'], screen=t['screen'], black=t['black']))
+                refl['smps'].append(dict(stage=stg, cmp=t['kind'] == 'cmp', name=sn, slot=slots['smp'] - 1, nearest=t['nearest'], mip=t['mip'], aniso=t['aniso'], repeat=t['repeat']))
+            refl['texs'].append(dict(stage=stg, eng=t['eng'], name=t['name'], view=tn, slot=slots['tex'] - 1, array=t['array'], nearest=t['nearest'], screen=t['screen'], black=t['black']))
         return o
+    trace = 'layout(binding=5) uniform b_trace { vec4 b_tr[%d]; };\n' % TRACE_N if 'b_tr' in F['used'] else ''
     srgb = 'vec4 b_srgb(vec4 c) { return vec4(mix(c.rgb / 12.92, pow((max(c.rgb, 0.0) + 0.055) / 1.055, vec3(2.4)), step(0.04045, c.rgb)), c.a); }\n'
     def vary(io, names): return ''.join('layout(location=%d) %s%s %s;\n' % (k, 'flat ' if all_v[n][0] else '', io + ' ' + all_v[n][1], all_v[n][2]) for k, n in enumerate(sorted(names)))
     nv = len(fr_used)
-    alias = '#define TIME b_cam.w\n#define CAMERA_POSITION_WORLD b_cam.xyz\n#define VIEWPORT_SIZE b_vp.xy\n#define PI 3.14159265358979\n#define TAU 6.28318530717959\n#define E 2.71828182845905\n'
+    alias = '#define tr_unexpose b_tr[19].y\n#define TIME b_cam.w\n#define CAMERA_POSITION_WORLD b_cam.xyz\n#define VIEWPORT_SIZE b_vp.xy\n#define PI 3.14159265358979\n#define TAU 6.28318530717959\n#define E 2.71828182845905\n'
     if canvas:
         vs = 'layout(location=0) in vec2 a_pos;\nlayout(location=0) out vec2 v_uv;\nvoid main() { v_uv = a_pos * 0.5 + 0.5; gl_Position = vec4(a_pos, 0.0, 1.0); }\n'; refl['attrs'] = ['FSQ']
-        fs = 'layout(binding=1) ' + FRAME % 'b_frame_fs' + ublock(F['us'], 'fs', 3) + tex_decl(F, 'fs') + alias + srgb
+        fs = 'layout(binding=1) ' + FRAME % 'b_frame_fs' + trace + ublock(F['us'], 'fs', 3) + tex_decl(F, 'fs') + alias + srgb
         fs += 'layout(location=0) in vec2 v_uv;\nlayout(location=0) out vec4 b_out;\nvec2 SCREEN_UV; vec2 UV; vec4 COLOR; vec4 FRAGCOORD;\n#define SCREEN_PIXEL_SIZE b_vp.zw\n' + F['text']
         fs += '\nvoid main() { UV = SCREEN_UV = b_clip.z > 0.5 ? v_uv : vec2(v_uv.x, 1.0 - v_uv.y); FRAGCOORD = vec4(gl_FragCoord.x, b_clip.z > 0.5 ? b_vp.y - gl_FragCoord.y : gl_FragCoord.y, 0.0, 1.0); COLOR = vec4(1.0); fragment(); b_out = COLOR; }\n'
     else:
@@ -196,31 +211,31 @@ def translate(code):
         for k, _ in bi: vs += '  b_v_%s = %s;\n' % (k, {'NORMAL': '(VIEW_MATRIX * vec4(mat3(MODEL_MATRIX) * NORMAL, 0.0)).xyz', 'VERTEX': '(VIEW_MATRIX * (MODEL_MATRIX * vec4(VERTEX, 1.0))).xyz'}.get(k, k))
         vs += '  gl_Position.z = gl_Position.z * b_clip.x - gl_Position.w * b_clip.y;\n}\n'
         cut = 'ALPHA_SCISSOR_THRESHOLD' in fu
-        fs = 'layout(binding=1) ' + FRAME % 'b_frame_fs' + ublock(F['us'], 'fs', 3) + tex_decl(F, 'fs') + vary('in', fr_used) + bv('in') + alias + srgb
-        fs += '#define FRONT_FACING gl_FrontFacing\n#define dFdy(x) (dFdy(x) * b_clip.w)\n#define dFdyCoarse(x) (dFdyCoarse(x) * b_clip.w)\nlayout(location=0) out vec4 b_out;\nvec3 ALBEDO = vec3(1.0); float ALPHA = 1.0; vec3 EMISSION = vec3(0.0); float ROUGHNESS = 1.0; float METALLIC = 0.0; float SPECULAR = 0.5; float ALPHA_SCISSOR_THRESHOLD = 0.5; vec3 NORMAL; vec3 VERTEX; vec3 VIEW; vec4 COLOR; vec2 UV; vec2 UV2; vec4 FRAGCOORD; vec2 SCREEN_UV;\n' + F['text']
+        fs = 'layout(binding=1) ' + FRAME % 'b_frame_fs' + trace + ublock(F['us'], 'fs', 3) + tex_decl(F, 'fs') + vary('in', fr_used) + bv('in') + alias + srgb
+        fs += '#define FRONT_FACING gl_FrontFacing\n#define dFdy(x) (dFdy(x) * b_clip.w)\n#define dFdyCoarse(x) (dFdyCoarse(x) * b_clip.w)\n' + ('' if SHADOW else 'layout(location=0) out vec4 b_out;\n') + 'vec3 ALBEDO = vec3(1.0); float ALPHA = 1.0; vec3 EMISSION = vec3(0.0); float ROUGHNESS = 1.0; float METALLIC = 0.0; float SPECULAR = 0.5; float ALPHA_SCISSOR_THRESHOLD = 0.5; vec3 NORMAL; vec3 VERTEX; vec3 VIEW; vec4 COLOR; vec2 UV; vec2 UV2; vec4 FRAGCOORD; vec2 SCREEN_UV;\n' + F['text']
         fs += '\nvoid main() {\n  FRAGCOORD = vec4(gl_FragCoord.x, b_clip.z > 0.5 ? b_vp.y - gl_FragCoord.y : gl_FragCoord.y, gl_FragCoord.zw); SCREEN_UV = FRAGCOORD.xy * b_vp.zw;\n'
         for k, _ in bi: fs += '  %s = %s;\n' % (k, 'normalize(b_v_NORMAL)' + (' * (gl_FrontFacing ? 1.0 : -1.0)' if 'cull_disabled' in modes else '') if k == 'NORMAL' else 'b_v_' + k)
         if any(k == 'VERTEX' for k, _ in bi): fs += '  VIEW = -normalize(VERTEX);\n'
         fs += '  fragment();\n'
         if cut: fs += '  if (ALPHA < ALPHA_SCISSOR_THRESHOLD) discard;\n  ALPHA = 1.0;\n'
+        plain = any('b_plain' in d for d, _ in consts); fs += '  vec3 c = ALBEDO;\n'
+        if SHADOW: lit = fog = False
         if lit: fs += LIGHT
-        else: fs += '  vec3 c = ALBEDO;\n'
-        if fog: fs += '  if (b_fog.w > 0.0) c = mix(b_fog.rgb, c, exp(-length(VERTEX) * b_fog.w));\n'
-        fs += '  b_out = vec4(c, ALPHA);\n}\n'
+        elif plain and not SHADOW: fs += '  c *= tr_unexpose;\n'
+        if fog and not lit: fs += '  if (b_fog.w > 0.0) c = mix(b_fog.rgb * tr_unexpose, c, exp(-length(VERTEX) * b_fog.w));\n'
+        fs += '}\n' if SHADOW else '  b_out = vec4(c, ALPHA);\n}\n'
     blend = next((m[6:] for m in modes if m.startswith('blend_')), 'mix'); trans = not canvas and (blend != 'mix' or ('ALPHA' in F['used'] and 'ALPHA_SCISSOR_THRESHOLD' not in F['used']))
     dd = next((m[11:] for m in modes if m.startswith('depth_draw_')), 'opaque')
     st = dict(read='read' in stencil, write='write' in stencil, ref=next((int(x) for x in stencil if x.isdigit()), 0), cmp=next((x[8:] for x in stencil if x.startswith('compare_')), 'always'))
-    refl['mode'] = dict(canvas=canvas, cull=next((m[5:] for m in modes if m.startswith('cull_')), 'back'), blend=blend, trans=trans, zwrite=dd == 'always' or (dd == 'opaque' and not trans), ztest='depth_test_disabled' not in modes, stencil=st if stencil else None, skin=SKIN)
+    refl['mode'] = dict(canvas=canvas, shadow=SHADOW, cull=next((m[5:] for m in modes if m.startswith('cull_')), 'back'), blend=blend, trans=trans, zwrite=dd == 'always' or (dd == 'opaque' and not trans), ztest='depth_test_disabled' not in modes, stencil=st if stencil else None, skin=SKIN)
     return '@vs vs\n%s@end\n@fs fs\n%s@end\n@program p vs fs\n' % (vs, fs), refl
-def samp(t): return 'b_s_' + ('n' if t['nearest'] else 'l') + ('m' if t['mip'] else '') + ('a' if t['aniso'] else '') + ('_r' if t['repeat'] else '_c')
-SKIN = False; MAX_BONES = 64
+def samp(t): return 'b_s_cmp' if t['kind'] == 'cmp' else 'b_s_' + ('n' if t['nearest'] else 'l') + ('m' if t['mip'] else '') + ('a' if t['aniso'] else '') + ('_r' if t['repeat'] else '_c')
+SKIN = False; SHADOW = False; MAX_BONES = 64
 # Godot's scene light on a rough dielectric or metal: a Burley-like diffuse, GGX + Schlick, the environment's flat ambient
-LIGHT = '''  vec3 N = NORMAL, L = normalize((VIEW_MATRIX * vec4(b_sun.xyz, 0.0)).xyz), H = normalize(L + VIEW);
-  float nl = max(dot(N, L), 0.0), nv = max(dot(N, VIEW), 1e-4), nh = max(dot(N, H), 0.0), lh = max(dot(L, H), 0.0);
-  float fd90 = -0.5 + 2.0 * lh * lh * ROUGHNESS, burley = (1.0 + fd90 * pow(1.0 - nl, 5.0)) * (1.0 + fd90 * pow(1.0 - nv, 5.0));
-  float al = ROUGHNESS * ROUGHNESS, a2 = al * al, dn = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (3.14159265 * dn * dn), G = 0.5 / mix(2.0 * nl * nv, nl + nv, al);
-  vec3 f0 = mix(vec3(0.16 * SPECULAR * SPECULAR), ALBEDO, METALLIC), Fr = f0 + (clamp(50.0 * f0.g, METALLIC, 1.0) - f0) * pow(1.0 - lh, 5.0);
-  vec3 c = ALBEDO * (1.0 - METALLIC) * (b_amb.rgb + b_sunCol.rgb * nl * burley) + b_sunCol.rgb * nl * D * G * Fr * 3.14159265 + EMISSION;
+LIGHT = '''  { vec3 wp_ = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, n_ = mat3(INV_VIEW_MATRIX) * normalize(NORMAL), g_ = mat3(INV_VIEW_MATRIX) * normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), v_ = mat3(INV_VIEW_MATRIX) * VIEW;
+    wp_.z = -wp_.z; n_.z = -n_.z; g_.z = -g_.z; v_.z = -v_.z; g_ = normalize(mix(n_, dot(g_, n_) < 0.0 ? -g_ : g_, 0.5));
+    TrMat m_ = tr_mat(ALBEDO, clamp(ROUGHNESS, 0.05, 1.0)); m_.metal = METALLIC; m_.f0 = 0.08 * SPECULAR; m_.mirror = smoothstep(0.55, 0.3, ROUGHNESS); m_.shine = EMISSION * tr_unexpose;
+    c = tr_air(tr_lit(m_, wp_, g_, n_, v_), wp_); }
 '''
 
 def yaml_glsl(txt, slang):
@@ -244,7 +259,8 @@ def yaml_glsl(txt, slang):
     flush(); return r
 
 def bake(key, code, slangs, verbose):
-    global SKIN
+    global SKIN, SHADOW
+    SHADOW = '#define ENGINE_SHADOW' in code
     SKIN = '#define ENGINE_SKIN' in code
     glsl, refl = translate(code); glsl = '@module m\n' * 0 + glsl
     h = hashlib.sha1((VERSION + glsl).encode()).hexdigest()[:20]; out = {}

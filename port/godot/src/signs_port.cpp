@@ -41,6 +41,7 @@ struct SignsBuilder::Impl {
   std::string cityId, root;
   sg::RegionSigns reg;
   std::unique_ptr<sg::Signs> signs;
+  geo::pois::Index places;  // the real shops (pois.bin, port/tools/poi-bake.py); empty without the file
   geo::letters::Glyphs glyphs, glyphsLm;  // glyphsLm: the landmark signs' page (glyphs-lm.json)
   std::atomic<long> nLmSigns{0}, nLmQuads{0}, nLmSkipped{0};
   std::vector<sg::Destination> destinations;
@@ -95,6 +96,11 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   m.cityId = cd.index["id"].type == geo::Json::Str ? cd.index["id"].s : cd.city;
   m.reg = sg::regionSigns(cd.regions, cd.regionId);
   m.parkStyle = geo::parkStyleOf(cd.regions, cd.regionId);
+  if (!envOn("GP_NOPOIS")) {
+    try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}  // no file: the tile's own pois
+    if (!m.places.empty() && std::fabs(m.places.originLat - cd.index["origin"]["lat"].n) + std::fabs(m.places.originLon - cd.index["origin"]["lon"].n) > 1e-7) m.places = geo::pois::Index();  // another bake's frame
+    if (m.debug) std::fprintf(stderr, "[signs] %zu real places (pois.bin)\n", m.places.count);
+  }
   try {
     const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));
     m.glyphs = geo::letters::Glyphs::fromJson(g);
@@ -230,7 +236,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   const geo::TileData* own = m.tileAt(key);
   if (!own) return;
   // tiles.ts:356 nearOf over the loaded tiles: the 3x3's edges (each id once) and buildings
-  sg::TileIn tin; tin.key = key; tin.pois = &own->pois; tin.landmarks = &own->landmarks;
+  sg::TileIn tin; tin.key = key; tin.pois = &own->pois; tin.landmarks = &own->landmarks; tin.places = &m.places;
   std::set<double> seen;
   for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
     const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz));
@@ -247,7 +253,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   // signs.ts:631 the shop behind each sign shows its trade (shop-interiors.ts registerShopFront; hung's `real` ones carry the OSM tag in the TS, which the packed POI here has none of)
   if (geo::shop_interiors::Registry* sr = m.shop.load()) {
     sr->dropShopFronts(key);
-    for (const sg::Hung& h : r.hung) sr->registerShopFront(key, h.spot.x, h.spot.z, h.name, std::max(2.0, std::min(4.0, h.wall->len * 0.5)), h.spot.nx, h.spot.nz, "");
+    for (const sg::Hung& h : r.hung) sr->registerShopFront(key, h.spot.x, h.spot.z, h.name, std::max(2.0, std::min(4.0, h.wall->len * 0.5)), h.spot.nx, h.spot.nz, h.trade.empty() ? std::string() : "=" + h.trade);
     sr->shopFrontsChanged();
   }
   if (r.meshes.empty()) return;

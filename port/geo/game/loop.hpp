@@ -152,6 +152,7 @@ class GameLoop {
   struct Held { int id = 0; double since = 0; };
   std::optional<Held> cyclistHeld;
   std::string holdWhy;
+  std::function<FrameOut(const FrameIn&)> freeStep;  // the free rider (ride/free_rider.hpp) in place of the ride along the graph; unset: the rail
   FrameOut out;
 
   GameLoop(const RideGraph& r, const RideGraph& map, ride::Navigator& n, ride::RiderFrame& f, sim::Traffic& t, sim::Crowd& c, World w, Options o = {})
@@ -290,7 +291,7 @@ class GameLoop {
       return traffic.solidAt(*lastRider, b) != nullptr || cyclistInside(b, lastRider->box);
     };
     const double ps1 = profNow();
-    out = frame.step(f);
+    out = freeStep ? freeStep(f) : frame.step(f);
     const double ps2 = profNow();
     if (out.walled) stats.walls++;
 
@@ -325,7 +326,8 @@ class GameLoop {
     } else nav.capHome(std::nullopt);
     const double ps3 = profNow();
     if (beforeTraffic) beforeTraffic();
-    const auto hits = traffic.update(dt, riderNow ? &*riderNow : nullptr, at, near);
+    // (the free rider: the traffic sees a pose, not a place on the graph: sim/free_watch.hpp)
+    const auto hits = freeStep ? traffic.updateFree(dt, sim::FreePose{at, heading, out.state.speed, out.groundY, !aboard}, near, &crowd.all()) : traffic.update(dt, riderNow ? &*riderNow : nullptr, at, near);
     const double ps4 = profNow();
     const double pd0 = profNow();
     if (deliver) deliver(dt, at, hold, now);  // game.ts:4041

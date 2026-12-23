@@ -18,7 +18,7 @@ void renderFrame(int fbW, int fbH, double time);             // the scene's curr
 bool capture(const std::string& png);                        // the last finished frame (GPU readback)
 bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as bytes
 void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one
-void renderShutdown();
+void renderShutdown(); int reloadShaders();                  // development: bakes and swaps in what changed on disk; how many
 bool astcOk(); bool bcOk();
 }  // namespace eng
 #include <vector>

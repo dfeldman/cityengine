@@ -195,7 +195,8 @@ std::vector<Option>& all() {
   add({"controls", "HUD layout", "Effort buttons", {{-1, nullptr, "When touched"}, {1, nullptr, "Always"}, {0, nullptr, "Never"}}});
   // Ride
   add({"units", "Ride", "Speed units", {{0, "auto", "Local"}, {0, "kmh", "km/h"}, {0, "mph", "mph"}}});
-  add({"view", "Ride", "Camera", {{0, "chase", "Behind the rider"}, {0, "first", "Rider's eyes"}}, false, [] { if (ride) ride->firstPerson = settings::get("view", std::string("chase")) == "first"; }});
+  add({"view", "Ride", "Camera", {{0, "chase", "Far behind"}, {0, "close", "Close behind"}, {0, "first", "Rider's eyes"}}, false, [] { if (ride) { const std::string v = settings::get("view", std::string("chase")); ride->set_view(v == "first" ? 0 : v == "close" ? 1 : 2); } }});   // free rider: three views
+  add({"ride.free", "Ride", "Riding", {{1, nullptr, "Free"}, {0, nullptr, "On rails"}}, false, [] { if (ride) ride->set_free(settings::get("ride.free", 1.0) > 0); }});   // free rider
   add({"steering", "Ride", "Steering", {{0, nullptr, "By mode"}, {1, nullptr, "Hold to steer"}, {2, nullptr, "Pick at junctions"}}, false, [] { if (ride) ride->set_steering((int)settings::get("steering", 0.0)); }});
   add({"touch", "Ride", "Clicks are touches", two, false, nullptr, nullptr, 1});
   return t;

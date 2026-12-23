@@ -552,6 +552,8 @@ bool CrowdFleet::draw(const geo::sim::Walker& w, double groundY) {
   return true;
 }
 
+void CrowdFleet::dog(const geo::sim::Walker& w, double groundY) { if (I->dogs) I->dogs->add(w, groundY); }   // people
+
 static double crankPhase(double crank) { const double p = std::fmod(crank / (2 * 3.14159265358979323846), 1.0); return p < 0 ? p + 1 : p; }
 void CrowdFleet::riderView(bool first, bool faceSeen) {
   Impl& m = *I; if (!m.riderOk) return; Impl::RiderBody& r = m.rb; faceSeen = faceSeen && !first;

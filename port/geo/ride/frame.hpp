@@ -48,6 +48,8 @@ struct FrameOut {
   double camHeading = 0, camBack = 0, camHeight = 0, tuck = 0;
   std::optional<double> radius;
   bool uTurning = false;
+  // the free rider's body (free_rider.hpp; the rail rider leaves them 0): nose up +, metres, 0..1, and the view its camera is in (-1: the rail's chase camera)
+  double pitch = 0, bob = 0, skid = 0; bool airborne = false; int view = -1; double bump = 0;
   bool riding = false, riderHidden = false, standing = false;  // game.ts:3922 aboard; out of sight inside; off the bike in a cable car's open section
 };
 
@@ -128,9 +130,8 @@ class RiderFrame {
     return {pHeading, pLean, pSteer};
   }
 
-  FrameOut step(const FrameIn& f) {
-    const double dt = f.dt, now = f.now;
-    const Junction junction = nav.next();
+  /** the GPS: replan once a second, the arrival, and the route's exit asked for at the junction ahead (the rail rider's frame and the free rider's both) */
+  void guide(double now, const Junction& junction) {
     if (destination && now - routedAt > 1000) {
       routedAt = now;
       replan();
@@ -147,6 +148,12 @@ class RiderFrame {
       }
       if (exit && nav.requestedEdge() != std::optional<Id>(exit->edgeId)) { if (!nav.isCommitted()) nav.request(exit->turn); nav.requestEdge(exit->edgeId); }
     }
+  }
+
+  FrameOut step(const FrameIn& f) {
+    const double dt = f.dt, now = f.now;
+    const Junction junction = nav.next();
+    guide(now, junction);
     const RideEdge& edge = nav.edge();
     double radius = INFINITY;
     {

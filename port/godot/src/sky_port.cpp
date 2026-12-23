@@ -14,6 +14,7 @@
 #include <godot_cpp/classes/rendering_server.hpp>
 #include <godot_cpp/variant/utility_functions.hpp>
 #include "look_port.h"
+#include "light_port.h"
 
 using namespace godot;
 using namespace geo::daylight;
@@ -30,8 +31,8 @@ constexpr float SHADOW_SPLIT1 = 0.30f;
 constexpr float SHADOW_BIAS = 0.05f, SHADOW_NORMAL_BIAS = 1.2f, SHADOW_BLUR = 1.0f;
 constexpr int   SHADOW_ATLAS = 2048;
 // grade.ts: GRADE (with AO) and GRADE_NO_AO (exposure, saturation, contrast), FILM strengths; GRADE_LAYER sits under the Hud (layer 1)
-constexpr float GRADE_AO[3] = {1.14f, 1.28f, 1.06f}, GRADE_NO_AO[3] = {1.0f, 1.24f, 1.12f};
-constexpr float FILM_VIBRANCE = 0.32f, FILM_CURVE = 0.38f, FILM_SPLIT = 1.0f, FILM_VIGNETTE = 0.26f, FILM_GRAIN = 0.012f;
+constexpr float GRADE_AO[3] = {1, 1.04f, 1.03f}, GRADE_NO_AO[3] = {1, 1.04f, 1.03f};
+constexpr float FILM_VIBRANCE = 0.05f, FILM_CURVE = 0.38f, FILM_SPLIT = 0.0f, FILM_VIGNETTE = 0.12f, FILM_GRAIN = 0.012f;
 constexpr int GRADE_LAYER = 0;
 // grade.ts:43 FRAGMENT, as written (vUV = SCREEN_UV, gl_FragCoord = FRAGCOORD, time = TIME)
 const char* GRADE_SHADER = R"(shader_type canvas_item;
@@ -105,7 +106,7 @@ void SkyPort::build() {
   const String hour = OS::get_singleton()->get_environment("GP_TIME"), wx = OS::get_singleton()->get_environment("GP_WEATHER");
   lk::state() = ride(std::string(city.utf8().get_data()), hourOf(hour), weatherOf(wx), envOn("GP_FOG", true));
   const State& s = lk::state();
-  const Dome d = geo::daylight::dome(s);
+  const Dome d = geo::daylight::dome(s); lk::setLight(s, hour.utf8().get_data(), gq::cfg().fogMul);
 
   // the dome: a box centred on the camera (sky.ts SKY_RADIUS), the sky shader pins it to the far plane. `flip` is the TS frame's one z flip (bjs-common.gdshaderinc).
   flip = memnew(Node3D); flip->set_name("skyflip"); flip->set_scale(Vector3(1, 1, -1)); add_child(flip);
@@ -193,11 +194,11 @@ void SkyPort::post() {
   if (q.grade > 0) {
     const bool ao = q.grade > 1;
     if (gm.is_null()) { Ref<Shader> gs; gs.instantiate(); gs->set_code(String(GRADE_SHADER)); gm.instantiate(); gm->set_shader(gs); }
-    gm->set_shader_parameter("exposure", ao ? GRADE_AO[0] : GRADE_NO_AO[0]);   // grade.ts:23 GRADE / :29 GRADE_NO_AO
+    gm->set_shader_parameter("exposure", 1.0f);   // grade.ts:23 GRADE / :29 GRADE_NO_AO
     gm->set_shader_parameter("saturation", ao ? GRADE_AO[1] : GRADE_NO_AO[1]);
     gm->set_shader_parameter("contrast", ao ? GRADE_AO[2] : GRADE_NO_AO[2]);
     gm->set_shader_parameter("vibrance", q.film ? FILM_VIBRANCE : 0.0f);       // grade.ts:39 FILM
-    gm->set_shader_parameter("curve", q.film ? FILM_CURVE : 0.0f);
+    gm->set_shader_parameter("curve", 0.0f);
     gm->set_shader_parameter("split", q.film ? FILM_SPLIT : 0.0f);
     gm->set_shader_parameter("vignette", q.vignette ? FILM_VIGNETTE : 0.0f);
     gm->set_shader_parameter("grain", q.grain ? FILM_GRAIN : 0.0f);

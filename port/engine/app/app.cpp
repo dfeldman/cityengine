@@ -68,8 +68,10 @@ static void startRide(const std::map<std::string, std::string>& o) {
   if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
   if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
   // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
-  mode_ = (!A.test && !film::on()) || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") ? false : settings::get("deliveries", 1.0) > 0);
-  r->firstPerson = has("first") || (!A.test && settings::get("view", std::string("chase")) == "first"); cityport::setRider(has("rider") ? (int)num(o.at("rider")) : A.test || film::on() ? 0 : (int)(std::random_device{}() % 8));
+  mode_ = (!A.test && !film::on()) || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") && o.at("free") != "0" ? false : settings::get("deliveries", 1.0) > 0);
+  r->set_free(has("free") && o.at("free") == "0" ? false : A.test || settings::get("ride.free", 1.0) > 0);   // free rider: --free=0 the ride on rails (--free alone: no deliveries)
+  { const std::string v = has("first") ? "first" : has("close") ? "close" : A.test ? "chase" : settings::get("view", std::string("chase")); r->set_view(v == "first" ? 0 : v == "close" ? 1 : 2); }   // free rider: three views
+  cityport::setRider(has("rider") ? (int)num(o.at("rider")) : A.test || film::on() ? 0 : (int)(std::random_device{}() % 8));
   s.noHud = film::on() ? !has("film-hud") : settings::get("hidden", 0.0) > 0; settings::resumeFrom(!has("fresh"));
   r->set_seed(has("seed") ? (int)num(o.at("seed")) : 1); r->set_simple_ground(s.port->get_simple_shader()); r->set_fixed_dt(A.test ? 0.05 : 0); toolsInit(r, has("dev") || settings::get("dev", 0.0) > 0);
   { const std::string w = "," + (has("without") ? o.at("without") : std::string()) + ","; auto sw = [&](const char* k) { return w.find("," + std::string(k) + ",") == std::string::npos && settings::get(k, 1.0) > 0; }; transitInit(r, sw("transit"), sw("travel")); viewInit(r, sw("observe")); }   // --without=transit,travel,observe
@@ -164,6 +166,9 @@ bool look(const std::string& spec) {
   const std::map<std::string, double*> K = {{"x", &L.x}, {"z", &L.z}, {"aim", &L.aim}, {"dist", &L.dist}, {"bearing", &L.bearing}, {"up", &L.up}, {"fov", &L.fov}};
   while (in >> kv) { const size_t e = kv.find('='); const auto k = K.find(kv.substr(0, e)); if (e == std::string::npos || k == K.end()) return false; *k->second = std::atof(kv.c_str() + e + 1); } L.on = true; if (!s.noHud) setHidden(true); hudHint(false); return true;
 }
+void pad(double bars, double brake) { static double was = 0; if (!s.ride || !s.ride->is_ready() || s.ride->get_paused()) return; if (bars != 0 || was != 0) s.ride->bars(was = bars); s.ride->brake(brake); }   // free rider: a pad's stick and left trigger
+bool padMenus() { return !s.ride || s.ride->get_paused() || mapOn() || menu::isOpen(); }
+bool padRides() { return s.ride && s.ride->is_ready() && s.ride->get_free(); }
 void effort(double w) { if (s.ride && s.ride->is_ready()) s.ride->set_power(w); }
 void restartRide(const std::string& city) { again = true; againCity = city; }
 static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.main->add_child(s.ride); s.main->add_child(s.sky); }

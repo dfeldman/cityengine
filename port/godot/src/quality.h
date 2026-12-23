@@ -123,11 +123,11 @@ struct Cfg {
   double entertainerRange = 140;  // street-entertainers.ts RANGE: acts further than this from the eye are not drawn
   bool wallace = true;          // fountains.ts:263 wallaceLayer: the trickle from each Wallace drinking fountain (both profiles; off = no trickle)
   // 6. baked shade (shadows_port.*, shadows.ts / vegetation.ts castShadows / landmarks.ts LM_SHADOW_*): the tree leaf shade, the landmarks' model hulls
-  int blobs = 1;                // life.ts:483 the moving things' blob shadows (walkers, vehicles, the rider)
+  int blobs = 0;  /* the traced light casts real shadows; was 1 */                // life.ts:483 the moving things' blob shadows (walkers, vehicles, the rider)
   double blobRange = 150;       // street-fleet.ts:110 BLOB_M: no blob under a moving thing past this from the camera (mobile: nearer)
-  int leafShade = 1;            // vegetation.ts:735 a dappled ellipse under every tree (0 = none)
+  int leafShade = 0; /* traced: real shadows; was 1 */            // vegetation.ts:735 a dappled ellipse under every tree (0 = none)
   double leafNear = 45, leafFar = 110;  // shadows.ts:476 LEAF_TUNE near / far: sunflecks fully drawn inside leafNear, a plain lighter ellipse past leafFar (mobile: the fleck noise only close)
-  int lmShadow = 1;             // landmarks.ts:1880 the landmarks' shadow hulls (0 = none)
+  int lmShadow = 0; /* traced; was 1 */             // landmarks.ts:1880 the landmarks' shadow hulls (0 = none)
   int lmShadowMaxParts = 500;   // landmarks.ts:51 LM_SHADOW_MAX_PARTS: past this many chunks a model casts one hull (0 = always one hull of the whole model)
   int groundStride = 1;         // tier.ts groundStride (city.ts:170 setGroundStride): the far ground's grid in terrain steps (ground_far.h); desktop/phone 1, the ultra (mobile) tier 2
   int farGroundChunk = 4;       // ground_far.h: the far ground's chunk side in tiles (4 = city.ts:1381 CHUNK 800 m at 200 m tiles); mobile 8 (fewer draw calls)

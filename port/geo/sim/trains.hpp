@@ -13,6 +13,7 @@
 #include <unordered_map>
 #include <vector>
 #include "common.hpp"
+#include "free_watch.hpp"
 #include "../js_atrig.hpp"
 #include "../js_trig.hpp"
 #include "../terrain.hpp"
@@ -168,7 +169,7 @@ class Trains {
   };
   struct Train {  // life.ts:163
     int rail = 0; double s = 0; int dir = 1; double speed = 0, v = 0, wait = 0, last = 0; int variant = 0;
-    double held = 0; int fixed = 2;     // 2 = undefined (not asked yet), 0 = null, +1/-1
+    double held = 0; bool byRider = false; double seenY = NAN; int fixed = 2;     // 2 = undefined (not asked yet), 0 = null, +1/-1
     double shift = 0; std::optional<double> spin;
   };
 
@@ -177,6 +178,7 @@ class Trains {
   std::vector<Train> trains;
   std::vector<TransitBody> transitBodies;
   bool riderAboard = false;
+  const FreeWatch* watch = nullptr;  // PORT-ONLY: a free rider (free_watch.hpp): seen with his height and where he is going, and never waited for longer than TRAM_RELEASE
   std::function<std::optional<TrackDir>(const std::vector<ProfPt>&)> trackDirection;  // game.ts:1720; null function = none
   std::function<double(double, double)> heightAt;                                       // the terrain's, or empty (0)
   std::vector<Point> stations;                                                           // the métro viaduct's
@@ -348,7 +350,8 @@ class Trains {
         }
         const double A = 0.9;
         double target = jsMin(t.speed, std::sqrt(2 * A * jsMax(0, brake)));
-        if (street && t.held < 20) {
+        const double patience = watch && t.byRider ? TRAM_RELEASE : 20;
+        if (street && t.held < patience) {
           Point head0 = along(rail.points, t.s);
           const Point h0 = along(rail.points, jsMax(0, jsMin(rail.length, t.s + t.dir * 3)));
           const double fx = h0.x - head0.x, fz = h0.z - head0.z;
@@ -375,7 +378,11 @@ class Trains {
               if (jsHypot({x - p.x, z - p.z}) < halfWid + jsMin(hw, hl) + 0.3) { gap = jsMin(gap, p.d - halfLen - hl * 0.5); return; }
             }
           };
-          if (!riderAboard) consider(at.x, at.z, 0.9, 0.3);
+          if (watch) {
+            const FreeWatch& w = *watch; const Box& b = w.box; t.byRider = false;
+            if (!riderAboard && w.rider.on && w.level(std::isfinite(t.seenY) ? std::optional<double>(t.seenY) : std::nullopt)) for (double s : FREE_LOOK_T) if (s == 0 || !w.standing()) consider(b.x + w.vx * s, b.z + w.vz * s, b.halfLen, b.halfWid + 0.15);
+            t.byRider = gap < INFINITY;
+          } else if (!riderAboard) consider(at.x, at.z, 0.9, 0.3);
           for (const Obst& v : vehicles) if (std::fabs(v.x - head0.x) < 40 && std::fabs(v.z - head0.z) < 40) consider(v.x, v.z, v.len / 2, v.wid / 2);
           for (const Obst& w : walkers) if (std::fabs(w.x - head0.x) < 30 && std::fabs(w.z - head0.z) < 30) consider(w.x, w.z, 0.3, 0.3);
           const std::string pre = std::to_string(ti) + ":";
@@ -385,9 +392,9 @@ class Trains {
           }
           if (gap < INFINITY) target = jsMin(target, std::sqrt(2 * A * jsMax(0, gap - 1.5)));
           t.held = target < 0.2 && gap < INFINITY ? t.held + dt : 0;
-        } else if (t.held >= 20) {
+        } else if (t.held >= patience) {
           t.held = t.held + dt;
-          if (t.held > 24) t.held = 0;
+          if (t.held > patience + (watch && t.byRider ? TRAM_PAST : 4)) t.held = 0;
         }
         t.v = t.v < target ? jsMin(target, t.v + A * dt) : target;
         if (brake < 0.4 && t.v < 0.5) {
@@ -395,7 +402,7 @@ class Trains {
           t.last = t.s + t.dir * brake;
           t.v = 0;
         }
-        t.s += t.dir * jsMax(t.v, brake < INFINITY ? 0.3 : 0) * dt;
+        t.s += t.dir * jsMax(t.v, brake < INFINITY && !(watch && t.held > 0 && t.held < patience) ? 0.3 : 0) * dt;
       }
       // a street track runs one way
       if (street && t.fixed == 2 && trackDirection) {
@@ -444,6 +451,7 @@ class Trains {
         const double yF = railY(s + t.dir * half);
         const double yB = railY(s - t.dir * half);
         const double pitch = rail.kind == 5 ? 0 : -jsAtan2(yF - yB, 2 * half);
+        if (street) t.seenY = (yF + yB) / 2;
         if (street) transitBodies.push_back({std::to_string(ti) + ":" + std::to_string(c), p.x, p.z, (yF + yB) / 2, heading, t.wait > 0 ? 0 : t.v, vp.shadow[0], vp.shadow[1], rail.kind, pitch, (int)(ti * 31 + c)});
         if (drawn) drawn(ti, c, p, heading, pitch, 0.25 + (yF + yB) / 2, rail.kind, t.variant, t.rail);
       }

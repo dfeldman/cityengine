@@ -19,6 +19,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -31,6 +32,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "package.hpp"
+#include "pois.hpp"
 #include "tile.hpp"
 
 namespace geo {
@@ -908,6 +910,7 @@ inline int landmarkPlates(TextAtlas& atlas, const std::string& owner, const Regi
 struct Hung {  // signs.ts:865
   Spot spot; const DrawnWall* wall = nullptr; BoardSlot slot; std::string name; Tint tint{}; double ink = 0; double ground = 0, fascia = 0;
   std::string kind; bool real = false;
+  std::string trade;  // a claimed real place's trade (pois.hpp); empty: not known
 };
 // signs.ts:902
 inline uint32_t hashSpot(const Spot& s) {
@@ -918,7 +921,7 @@ inline uint32_t hashSpot(const Spot& s) {
 // signs.ts:893
 inline double bladeRank(const Hung& h) {
   const uint32_t pick = hashSpot(h.spot) % 100;
-  if (isPharmacie(h.name) || hasTabac(h.name)) return 4;
+  if (isPharmacie(h.name) || hasTabac(h.name) || h.trade == "pharmacie" || h.trade == "tabac") return 4;
   if (!h.real) return pick < 8 ? 1 : 0;
   if (h.kind == "culture") return 3;
   if (h.kind == "food") return 2.5;
@@ -961,7 +964,7 @@ inline int projectingSigns(TextAtlas& atlas, const std::string& owner, const std
     if (at) chosen.push_back({&h, *at});
     else if (drops) (*drops)++;
   }
-  auto special = [](const Hung& h) -> int { return isPharmacie(h.name) ? 1 : hasTabac(h.name) ? 2 : 0; };  // 1 cross, 2 carotte
+  auto special = [](const Hung& h) -> int { return isPharmacie(h.name) || h.trade == "pharmacie" ? 1 : hasTabac(h.name) || h.trade == "tabac" ? 2 : 0; };  // 1 cross, 2 carotte
   auto text = [](const std::string& name) { const std::string up = toUpper(name); return jsLength(up) <= 16 ? up : firstWord(name); };
   const Cell blankCell = atlas.blank(0);
   const Tint iron{0.1, 0.1, 0.11}, green{0.1, 0.72, 0.3}, red{0.78, 0.12, 0.08};
@@ -1072,8 +1075,100 @@ inline std::optional<Spot> frontage(const PackedBuilding& b, const StreetIndex& 
   return best;
 }
 
+// ---------------------------------------------------------------------------------------------------------------- the real places' bays
+/** how a real place (pois.hpp) claims a street-front bay: all the numbers to tune, metres */
+struct PoiClaim {
+  double maxDist = 12, maxOsm = 14;      // place to street wall (OSM points are surveyed, and may sit deeper in)
+  double wallSlack = 4;                  // further, to a bay on another wall of the same building
+  double noShopCost = 4, virtualCost = 3;  // a building with no shopfronts / a stretch of wall with no drawn bay counts this much further
+  double virtualBay = 4;                 // those stretches' length
+  double boardMin = 1.8, boardMax = 3.2, boardInset = 0.1, maxSlide = 1.5;  // the board over a bay, and how far off it may slide
+  double streetReach = 34, step = 1.5;  // a shop wall looks out on a street this far off with nothing built between (boulevard pavements are wide)
+  double facingCos = 0.3;                // the wall must look towards the place's address street this much
+  int perTile = 220;
+};
+inline const PoiClaim POI_CLAIM;
+inline bool poiFaces(const pois::Poi& p, double nx, double nz) {
+  if (p.facing == 255) return true;
+  const double a = (double)p.facing / 255.0 * 2 * 3.141592653589793;
+  return nx * std::cos(a) + nz * std::sin(a) >= POI_CLAIM.facingCos;
+}
+/** does the wall at (mx, mz), outward normal (nx, nz), look out on a street: marching out, a carriageway or a pavement comes before a building */
+struct OpenFront {
+  struct Box { std::vector<XZ> ring; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; };
+  const StreetIndex& streets;
+  std::vector<Box> boxes;
+  static constexpr double BIN = 25;
+  std::unordered_map<long long, std::vector<int>> bins;  // boxes by BIN metre cell
+  static long long binKey(double gx, double gz) { return (long long)gx * 1000003LL + (long long)gz; }
+  OpenFront(const StreetIndex& s, const std::vector<const PackedBuilding*>& buildings) : streets(s) {
+    for (const PackedBuilding* b : buildings) {
+      if (b->minHeight && *b->minHeight > 1.5) continue;  // (a storey in the air shuts nothing)
+      Box x; x.ring = unpackPoints(b->ring);
+      for (const XZ& p : x.ring) { x.x0 = std::min(x.x0, p.x); x.x1 = std::max(x.x1, p.x); x.z0 = std::min(x.z0, p.z); x.z1 = std::max(x.z1, p.z); }
+      for (double gx = std::floor(x.x0 / BIN); gx <= std::floor(x.x1 / BIN); gx++)
+        for (double gz = std::floor(x.z0 / BIN); gz <= std::floor(x.z1 / BIN); gz++) bins[binKey(gx, gz)].push_back((int)boxes.size());
+      boxes.push_back(std::move(x));
+    }
+  }
+  bool built(double x, double z) const {
+    const auto it = bins.find(binKey(std::floor(x / BIN), std::floor(z / BIN)));
+    if (it == bins.end()) return false;
+    for (const int i : it->second) {
+      const Box& b = boxes[(size_t)i];
+      if (x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue;
+      bool in = false;
+      for (size_t i = 0, j = b.ring.size() - 1; i < b.ring.size(); j = i++)
+        if ((b.ring[i].z > z) != (b.ring[j].z > z) && x < (b.ring[j].x - b.ring[i].x) * (z - b.ring[i].z) / (b.ring[j].z - b.ring[i].z) + b.ring[i].x) in = !in;
+      if (in) return true;
+    }
+    return false;
+  }
+  bool onStreet(double x, double z) const {
+    const double gx = std::floor(x / FRONTAGE_CELL), gz = std::floor(z / FRONTAGE_CELL);
+    for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) {
+      const auto* list = streets.get(frontageKey(gx + dx, gz + dz));
+      if (!list) continue;
+      for (const StreetSeg& s : *list) {
+        const double sx = s.bx - s.ax, sz = s.bz - s.az, l2 = sx * sx + sz * sz;
+        const double t = l2 > 0 ? std::max(0.0, std::min(1.0, ((x - s.ax) * sx + (z - s.az) * sz) / l2)) : 0;
+        if (std::hypot(x - s.ax - sx * t, z - s.az - sz * t) <= s.reach) return true;
+      }
+    }
+    return false;
+  }
+  bool operator()(double mx, double mz, double nx, double nz) const {
+    for (double d = 0.6; d <= POI_CLAIM.streetReach; d += POI_CLAIM.step) {
+      const double x = mx + nx * d, z = mz + nz * d;
+      if (built(x, z)) return false;
+      if (onStreet(x, z)) return true;
+    }
+    return false;
+  }
+};
+struct Bay { const DrawnWall* w; double t0, t1; bool drawn; };
+/** the bays of a building's street walls: its drawn shopfront bays, and the rest of each ground storey cut into stretches */
+inline std::vector<Bay> streetBays(const std::vector<DrawnWall>& walls, const OpenFront& open) {
+  std::vector<Bay> out;
+  for (const DrawnWall& w : walls) {
+    if (!w.groundTop || w.len < 2.4) continue;
+    const Frame f = wallFrame(w);
+    if (!open((w.ax + w.bx) / 2, (w.az + w.bz) / 2, f.nx, f.nz)) continue;
+    for (const auto& s : w.shops) out.push_back({&w, s[0], s[1], true});
+    const int n = std::max(1, (int)std::floor(w.len / POI_CLAIM.virtualBay));
+    for (int i = 0; i < n; i++) {
+      const double t0 = w.len * i / n, t1 = w.len * (i + 1) / n;
+      bool shop = false;
+      for (const auto& s : w.shops) if (overlaps(t0, t1, s[0], s[1])) shop = true;
+      if (!shop) out.push_back({&w, t0, t1, false});
+    }
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------------------------- the layer
-struct Counts { int count = 0, plaques = 0, named = 0, blank = 0, projecting = 0, noRoom = 0, unrecorded = 0; };
+struct Counts { int count = 0, plaques = 0, named = 0, blank = 0, projecting = 0, noRoom = 0, unrecorded = 0;
+  int fronted = 0, onBay = 0, onWall = 0, fallback = 0; std::array<int, 5> bySource{}; };  // real places: with a front, hung on a drawn bay / on plain wall, by source
 struct Result {
   std::vector<SignMesh> meshes;
   Counts c;
@@ -1088,6 +1183,7 @@ struct TileIn {
   std::vector<const PackedEdge*> edges;
   const std::vector<PackedPoi>* pois = nullptr;
   const std::vector<PackedLandmark>* landmarks = nullptr;
+  const pois::Index* places = nullptr;  // the real shops (pois.hpp); null or empty: the tile's own pois as the TS does
 };
 /** DRAWN_WALLS.get(id): nullptr where the building has no record */
 using WallsOf = std::function<const std::vector<DrawnWall>*(double)>;
@@ -1144,6 +1240,7 @@ struct Signs {
     c.named = landmarkPlates(A.plates, k, reg, lms, heightAt, R.meshes);
 
     static const std::vector<PackedPoi> none;
+    const bool real = near.places && !near.places->empty();  // pois.bin's places claim bays first; the tile's own only fill in after
     const std::vector<const PackedPoi*> chosen = pick(near.pois ? *near.pois : none, PER_TILE);
     PageOut pages;
     auto inTile = [&](double x, double z) { return x >= rx0 && x < rx1 && z >= rz0 && z < rz1; };
@@ -1187,7 +1284,132 @@ struct Signs {
       for (const DrawnWall& w : v) if (!shopsOnly || !w.shops.empty()) o.push_back(&w);
       return o;
     };
+    std::set<const pois::Poi*> spoken;  // real places hung here, or another tile's
+    if (real) {
+      std::vector<PackedEdge> surf;
+      // (a named foot street, a pedestrian one, is a shop street too: the invented pass leaves it out, a real place must not be)
+      for (const PackedEdge* e : near.edges) if (onSurface(*e)) { surf.push_back(*e); if (e->foot && e->name && !e->name->empty()) surf.back().foot = false; }
+      const StreetIndex streets = streetIndex(surf);
+      const OpenFront open(streets, near.buildings);
+      // ---- which building each place fronts: the nearest street-facing edge, on the side its address street is
+      struct Edge { XZ a, b; double nx, nz; };
+      struct Front { const PackedBuilding* b; std::vector<Edge> edges; bool shop, own; double x0, z0, x1, z1; };
+      std::vector<const PackedBuilding*> sorted = near.buildings;
+      std::stable_sort(sorted.begin(), sorted.end(), [](const PackedBuilding* p, const PackedBuilding* q) { return p->id - q->id < 0; });
+      std::vector<Front> fronts;
+      const PoiClaim& K = POI_CLAIM;
+      const double reach = K.maxOsm + K.wallSlack;
+      double ox0 = 1e18, oz0 = 1e18, ox1 = -1e18, oz1 = -1e18;  // round this tile's own buildings: the places that can matter
+      for (const PackedBuilding* b : sorted) {
+        const XZ mid = centreOf(*b);
+        if (!inTile(mid.x, mid.z)) continue;
+        for (size_t i = 0; i < b->ring.size(); i += 2) { ox0 = std::min(ox0, b->ring[i]); ox1 = std::max(ox1, b->ring[i]); oz0 = std::min(oz0, b->ring[i + 1]); oz1 = std::max(oz1, b->ring[i + 1]); }
+      }
+      const std::vector<const pois::Poi*> around = near.places->within(ox0 - reach, oz0 - reach, ox1 + reach, oz1 + reach);
+      for (const PackedBuilding* b : sorted) {
+        if (noSign.count(b->id) || b->noShops) continue;
+        const FacadePlan* pl = planOf(b->id);
+        const XZ mid = centreOf(*b);
+        Front f{b, {}, pl && pl->ground == "shopfront" && !(pl->dress && pl->dress->shops == "none"), inTile(mid.x, mid.z), 1e18, 1e18, -1e18, -1e18};
+        const std::vector<XZ> ring = unpackPoints(b->ring);
+        for (const XZ& a : ring) { f.x0 = std::min(f.x0, a.x); f.x1 = std::max(f.x1, a.x); f.z0 = std::min(f.z0, a.z); f.z1 = std::max(f.z1, a.z); }
+        bool wanted = false;  // (the street test marches: only for a building some place could front)
+        for (const pois::Poi* p : around) if (p->x >= f.x0 - K.maxOsm && p->x <= f.x1 + K.maxOsm && p->z >= f.z0 - K.maxOsm && p->z <= f.z1 + K.maxOsm) { wanted = true; break; }
+        if (!wanted) continue;
+        for (size_t i = 0; i < ring.size(); i++) {
+          const XZ a = ring[i], q = ring[(i + 1) % ring.size()];
+          const double ex = q.x - a.x, ez = q.z - a.z, len = jsHypot({ex, ez});
+          if (len < 2.4) continue;
+          if (!open(a.x + ex / 2, a.z + ez / 2, ez / len, -ex / len)) continue;
+          f.edges.push_back({a, q, ez / len, -ex / len});
+        }
+        if (f.edges.empty()) continue;
+        fronts.push_back(std::move(f));
+      }
+      std::vector<std::vector<const pois::Poi*>> wants(fronts.size());
+      for (const pois::Poi* p : around) {
+        const double max = p->source == 0 ? K.maxOsm : K.maxDist;
+        double best = 1e18; int at = -1;
+        for (size_t i = 0; i < fronts.size(); i++) {
+          const Front& f = fronts[i];
+          if (p->x < f.x0 - max || p->x > f.x1 + max || p->z < f.z0 - max || p->z > f.z1 + max) continue;
+          for (const Edge& e : f.edges) {
+            if (!poiFaces(*p, e.nx, e.nz)) continue;
+            const double ex = e.b.x - e.a.x, ez = e.b.z - e.a.z;
+            const double t = std::max(0.0, std::min(1.0, ((p->x - e.a.x) * ex + (p->z - e.a.z) * ez) / (ex * ex + ez * ez)));
+            const double d = jsHypot({p->x - (e.a.x + ex * t), p->z - (e.a.z + ez * t)});
+            if (d > max) continue;
+            const double cost = d + (f.shop ? 0 : K.noShopCost);
+            if (cost < best) { best = cost; at = (int)i; }
+          }
+        }
+        if (at >= 0 && fronts[(size_t)at].own) { wants[(size_t)at].push_back(p); c.fronted++; }
+        else if (at >= 0) spoken.insert(p);  // a neighbouring tile's to hang
+      }
+      // ---- one place a bay: the drawn shop bays, then stretches of the other street walls; OSM before the rest, nearest first
+      int claimed = 0;
+      for (size_t fi = 0; fi < fronts.size() && claimed < K.perTile; fi++) {
+        if (wants[fi].empty()) continue;
+        const PackedBuilding& b = *fronts[fi].b;
+        const std::vector<DrawnWall>* walls = wallsOf(b.id);
+        if (!walls) { c.unrecorded++; waitFor.insert(b.id); continue; }
+        const std::vector<Bay> bays = streetBays(*walls, open);
+        struct Pair { int rank; double cost; size_t poi, bay; };
+        std::vector<Pair> pairs;
+        for (size_t pi = 0; pi < wants[fi].size(); pi++) {
+          const pois::Poi& p = *wants[fi][pi];
+          for (size_t bi = 0; bi < bays.size(); bi++) {
+            const Bay& y = bays[bi];
+            const Frame f = wallFrame(*y.w);
+            if (!poiFaces(p, f.nx, f.nz)) continue;
+            const double t = std::max(y.t0, std::min(y.t1, (p.x - y.w->ax) * f.ux + (p.z - y.w->az) * f.uz));
+            const double d = jsHypot({p.x - (y.w->ax + f.ux * t), p.z - (y.w->az + f.uz * t)});
+            if (d > (p.source == 0 ? K.maxOsm : K.maxDist) + K.wallSlack) continue;
+            pairs.push_back({p.source == 0 ? 0 : 1, d + (y.drawn ? 0 : K.virtualCost), pi, bi});
+          }
+        }
+        std::sort(pairs.begin(), pairs.end(), [](const Pair& p, const Pair& q) {
+          return std::tie(p.rank, p.cost, p.poi, p.bay) < std::tie(q.rank, q.cost, q.poi, q.bay);
+        });
+        std::vector<char> done(wants[fi].size(), 0), taken(bays.size(), 0);
+        for (const Pair& pr : pairs) {
+          if (claimed >= K.perTile) break;
+          if (done[pr.poi] || taken[pr.bay]) continue;
+          const Bay& y = bays[pr.bay];
+          const pois::Poi& p = *wants[fi][pr.poi];
+          const DrawnWall& w = *y.w;
+          const Frame f = wallFrame(w);
+          const double mid = (y.t0 + y.t1) / 2, width = std::max(K.boardMin, std::min(K.boardMax, y.t1 - y.t0 - K.boardInset));
+          std::vector<WallObstacle>& extra = onWall[&w];
+          const std::optional<BoardSlot> slot = boardSlot(w, mid, width, extra, [&](double u) { return heightAt(w.ax + f.ux * u + f.nx, w.az + f.uz * u + f.nz); });
+          if (!slot || std::fabs(slot->t - mid) > K.maxSlide) continue;  // no room over this bay
+          const std::string kind = pois::kindOf(p.trade);
+          const Look look = french ? frenchSign(p.name, kind) : Look{p.name, BOARD(kind), 0};
+          const std::optional<Cell> cell = A.shops.acquire(look.key, k);
+          if (!cell) continue;
+          extra.push_back(boardObstacle(*slot));
+          const Spot spot{w.ax + f.ux * slot->t, w.az + f.uz * slot->t, f.nx, f.nz, slot->width, b.id, 0, 0};
+          board(pages.on(cell->page), spot, look.tint, cell->u0, cell->v0, 0, slot->y, look.ink);
+          Hung h; h.spot = spot; h.wall = y.w; h.slot = *slot; h.name = p.name; h.tint = look.tint; h.ink = look.ink; h.ground = w.base;
+          h.fascia = slot->y - w.base; h.kind = kind; h.real = true; h.trade = p.trade;
+          hung.push_back(h);
+          done[pr.poi] = taken[pr.bay] = 1;
+          spoken.insert(wants[fi][pr.poi]);
+          (y.drawn ? c.onBay : c.onWall)++;
+          c.bySource[(size_t)std::min(4, p.source)]++;
+          signed_.insert(b.id);
+          placed++; claimed++;
+        }
+      }
+    }
     for (const PackedPoi* poi : chosen) {
+      // with pois.bin: only a name of today's that the file knows from OSM and the claiming left without a bay (it hangs as before)
+      const pois::Poi* filed = nullptr;
+      if (real) {
+        for (const pois::Poi* p : near.places->within(poi->x - 3, poi->z - 3, poi->x + 3, poi->z + 3))
+          if (p->source == 0 && p->name == poi->name && !spoken.count(p)) { filed = p; break; }
+        if (!filed) continue;
+      }
       const std::optional<Spot> own = faceFor(*poi, index);
       if (!own) continue;
       const std::vector<DrawnWall>* ownWalls = wallsOf(own->building);
@@ -1203,6 +1425,7 @@ struct Signs {
       board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink);
       Hung h; h.spot = at->spot; h.wall = got0->w; h.slot = at->slot; h.name = poi->name; h.tint = look.tint; h.ink = look.ink; h.ground = got0->w->base;
       h.fascia = at->slot.y - got0->w->base; h.kind = poi->kind; h.real = true;
+      if (filed) { h.trade = filed->trade; spoken.insert(filed); c.fallback++; }
       hung.push_back(h);
       placed++;
     }

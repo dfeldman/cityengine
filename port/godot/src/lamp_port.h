@@ -7,6 +7,8 @@
 #include <cstdlib>
 #include <godot_cpp/classes/shader.hpp>
 #include <godot_cpp/classes/shader_material.hpp>
+#include <cmath>
+#include "engine/trace.hpp"
 #include "look_port.h"
 #include "quality.h"
 #include "lamp_glow.hpp"
@@ -27,5 +29,12 @@ inline void material(const Ref<ShaderMaterial>& m) {
   const geo::daylight::State& s = lk::state();
   m->set_shader_parameter("night", (float)s.NIGHT);
   m->set_shader_parameter("fogDensity", (float)s.d.fogDensity);
+}
+/** the lamps within LAMP_NEAR of the rider go to the traced light (engine: the nearest MAX_LAMPS shine on things). Called each frame, works when the rider has moved or tiles came */
+constexpr double LAMP_NEAR = 170; constexpr float LAMP_REACH = 19, LAMP_POWER = 9.5f;   // x its colour, over the square of the distance
+inline void feed(double x, double z) {
+  static double ax = 1e9, az = 1e9; static int seen = -1; geo::LampBook& b = geo::lampBook(); std::lock_guard<std::mutex> g(b.mu); if (seen == b.version && std::hypot(x - ax, z - az) < 5) return; seen = b.version; ax = x; az = z; std::vector<eng::Lamp> out;
+  for (auto it = b.tiles.begin(); it != b.tiles.end();) { bool near = it->second.empty(); for (auto& L : it->second) { const double d = std::hypot(L.x - x, L.z - z); near |= d < 1500; if (d > LAMP_NEAR) continue; const float w = L.warm; out.push_back({L.x, L.y, L.z, LAMP_REACH, LAMP_POWER, LAMP_POWER * (0.72f - 0.30f * w), LAMP_POWER * (0.42f - 0.32f * w)}); } it = near ? std::next(it) : b.tiles.erase(it); }
+  eng::lamps(std::move(out));
 }
 }  // namespace lamps

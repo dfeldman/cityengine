@@ -1,0 +1,159 @@
+#pragma once
+// strollers.hpp — the people on foot as bodies: each follows its walker of the crowd (sim/crowd.hpp decides where the streets and pavements are, who goes with whom, who gives way) the way a person would:
+// at a pace of their own, turning in an arc, slowing before a stop, setting their feet down and leaving them there. Also what people do besides walking: look in a window or at a phone, wait at the kerb
+// for a car, talk, look at each other, and stumble or jump aside for the rider. Nothing here draws. direct() steers the crowd only through a walker's speed and place across the pavement.
+#include <functional>
+#include <unordered_map>
+#include "../cast.hpp"
+#include "crowd.hpp"
+namespace geo::sim {
+namespace stroll {   // tunables
+constexpr double OLD_SHARE = .13, HURRY_SHARE = .22, STROLL_SHARE = .27;            // of people alone; the rest walk at an ordinary pace
+constexpr double PACE_OLD[2] = {.72, .95}, PACE_STROLL[2] = {.88, 1.12}, PACE_PLAIN[2] = {1.12, 1.42}, PACE_HURRY[2] = {1.45, 1.92}, PACE_GROUP[2] = {.84, 1.42};      // m/s
+constexpr double PAUSE_SHARE = .5, PAUSE_EVERY[2] = {20, 80}, PAUSE_FOR[2] = {5, 15};      // s: who stops now and then, how often, for how long
+constexpr double KERB_FOR = 11, KERB_AGAIN = 25, KERB_SEES = 15, KERB_CAR = 1.6;           // s at most for a car; s before the next; m; m/s
+constexpr float LAG_HOLD = 2.4f, LAG_FREE = 1.f, LOST = 12;                                 // m: the walker waits for a body this far behind it, until so near; further off it is put there
+constexpr float ACC = 1.25f, BRAKE = 2.1f, TURN = 2.f, TURN_ACC = 8.f, AIM = 1.5f;          // m/s², rad/s, rad/s², m looked ahead
+constexpr float STRETCH[2] = {.62f, 1.2f}, STEP_S = .38f, STEP_OFF = .10f, STEP_YAW = .42f, LEASH = .30f, SETTLE = .09f;      // how far a stride is drawn in or out; a step on the spot: s, m, rad; how far a planted foot may be from where the walk has it
+constexpr float BIKE_LONG = .95f, BIKE_WIDE = .30f, BODY = .24f, DODGE_S = .8f, DODGE_MISS = .72f, REACT_S = 3.f;
+}
+struct StrollCar { double x, z, vx, vz; };
+struct StrollRider { double x = 0, z = 0, heading = 0, speed = 0; bool on = true; };
+/** someone met the rider: hit true = touched, false = got out of the way */
+struct Shove { int id = 0; bool hit = false; double speed = 0; int side = 1; Point at; };
+
+struct Stroller {
+  int id = 0, person = 0, walkA = 0, walkB = 0, stand = 0; float mixW = 0, size = 1, head = 1; bool child = false, runs = false, fresh = true; cast::Dress dress;
+  double x = 0, z = 0, y = 0; float yaw = 0, v = 0, w = 0, phase = 0, idle = 0, cruise = 1.2f, simV = 0, lag = 0; Point last; bool moving = true;
+  float lookYaw = 0, lookPitch = 0, phone = 0, talk = 0, lean = 0; int doing = 0; float face = 0;      // doing: 0 going, 1 window, 2 phone, 3 talk, 4 kerb
+  struct Foot { bool down = false; int which = 0; double ax = 0, az = 0; float ayaw = 0, ox = 0, oz = 0, oyaw = 0, step = -1, sx = 0, sz = 0, syaw = 0; } foot[2];
+  int react = 0; float reactT = 0, pushX = 0, pushZ = 0, calm = 0; double fromX = 0, fromZ = 0; float nx = 0, nz = 0;      // react: 1 stumbles, 2 jumps aside
+  cast::Pose pose; cast::Placed joints; int seen = 0;
+  double soleAt[2][2][3] = {}; int soleDown[2] = {0, 0};      // where heel and ball are in the world, and which are down (what the slip is measured on)
+};
+
+class Strollers {
+ public:
+  std::function<void(const Shove&)> onShove; long shoves = 0, dodges = 0; double msStep = 0;
+  Strollers(const cast::Cast& cast, const RideGraph& graph) : C(cast), g(graph) {
+    for (size_t i = 0; i < C.clips.size(); i++) { const auto& c = C.clips[i]; if (c.kind == cast::WALK) (c.name.rfind("old", 0) == 0 ? olds : c.name.rfind("slow", 0) == 0 ? slow : c.stride / c.secs > 1.15f ? fast : plain).push_back((int)i); if (c.kind == cast::STAND) stands.push_back((int)i); if (c.kind == cast::TALK) talkClip = (int)i; if (c.kind == cast::RUN) jog = (int)i; }
+    std::sort(fast.begin(), fast.end(), [&](int a, int b) { return C.clips[a].stride / C.clips[a].secs < C.clips[b].stride / C.clips[b].secs; });
+  }
+  bool ok() const { return !C.people.empty() && !plain.empty() && !fast.empty() && !stands.empty() && !slow.empty() && !olds.empty() && talkClip >= 0 && jog >= 0; }
+  static bool takes(const Walker& w) { return (w.kind == WalkerKind::Walk || w.kind == WalkerKind::Run) && !w.chair && !w.pram && !w.skate; }
+  const std::unordered_map<int, Stroller>& all() const { return live; }
+
+  /** once a frame, before the bodies: paces, pauses, kerbs; reads where the bodies were a frame ago */
+  void direct(Crowd& crowd, double dt, const std::vector<StrollCar>& cars) {
+    now += dt; frame++; groups.clear(); for (auto& p : crowd.all()) if (p->kind == WalkerKind::Walk) groups[p->leader ? *p->leader : p->id].push_back(p.get());
+    for (auto& kv : groups) {
+      Walker* w = nullptr; for (Walker* m : kv.second) if (m->id == kv.first) w = m; if (!w || w->chair || w->pram) continue; const int n = (int)kv.second.size(); auto [it, isNew] = leads.try_emplace(w->id); Lead& L = it->second; L.seen = frame;
+      if (isNew) { const uint32_t id = (uint32_t)w->id; const double r = cast::unit(id, 1), q = cast::unit(id, 2); L.old = n == 1 ? r < stroll::OLD_SHARE : r < stroll::OLD_SHARE * .7 && n == 2; const double* p = L.old ? stroll::PACE_OLD : n > 1 || w->dog ? stroll::PACE_GROUP : r < stroll::OLD_SHARE + stroll::HURRY_SHARE ? stroll::PACE_HURRY : r < stroll::OLD_SHARE + stroll::HURRY_SHARE + stroll::STROLL_SHARE ? stroll::PACE_STROLL : stroll::PACE_PLAIN; L.cruise = p[0] + (p[1] - p[0]) * q; L.across = w->across; L.pauses = cast::unit(id, 3) < stroll::PAUSE_SHARE && L.cruise < 1.4; L.next = now + 4 + cast::unit(id, 4) * stroll::PAUSE_EVERY[1]; L.kerbNext = 0; }
+      const bool was = L.until > now;
+      if (!was && L.kind) { L.kind = 0; w->across = L.across; }
+      if (!was && !L.kind && L.pauses && now > L.next && !w->yielding) { const uint32_t id = (uint32_t)w->id * 31u + (uint32_t)++L.count; const RideEdge* e = g.findEdge(w->edgeId); L.next = now + range(stroll::PAUSE_EVERY, cast::unit(id, 5)); if (e && w->s > 9 && w->s < e->length - 9 && e->kind != "steps") { L.until = now + range(stroll::PAUSE_FOR, cast::unit(id, 6)); const double r = cast::unit(id, 7); L.kind = n > 1 ? (r < .55 ? 3 : 1) : r < .5 ? 1 : 2; if (n == 1 && !e->foot && !w->dog) w->across = L.across + w->side * w->dir * 1.6; } }      // (to the shops' side: the crowd keeps it on the pavement)
+      if (!L.kind && now > L.kerbNext && !cars.empty()) { const RideEdge* e = g.findEdge(w->edgeId); if (e && !e->foot) { const double left = w->dir > 0 ? e->length - w->s : w->s, k = corner(w->dir > 0 ? e->b : e->a, e->id); if (k > 0 && left > k && left < k + 1.4 && carNear(*w, k, cars)) { L.kind = 4; L.until = now + stroll::KERB_FOR; L.kerbNext = now + stroll::KERB_AGAIN; L.kerb = k; } } }
+      if (L.kind == 4 && L.until > now && !carNear(*w, L.kerb, cars)) L.until = std::min(L.until, now + .4);
+      bool hold = L.until > now; for (Walker* m : kv.second) { auto b = live.find(m->id); if (b == live.end() || b->second.seen < frame - 2) continue; Stroller& s = b->second; if (s.react) hold = true; if (s.lag > (L.waits ? stroll::LAG_FREE : stroll::LAG_HOLD)) { L.waits = hold = true; goto done; } } L.waits = false; done:
+      w->speed = hold ? 0 : L.cruise;
+      for (Walker* m : kv.second) { auto b = live.find(m->id); if (b == live.end()) continue; Stroller& s = b->second; s.cruise = (float)L.cruise; const int was2 = s.doing; s.doing = L.until > now ? L.kind : 0; if (s.doing == 1) s.face = w->nx ? (float)std::atan2(*w->nx * w->side, *w->nz * w->side) + (cast::unit((uint32_t)m->id, 9) - .5f) * .8f : (float)w->heading; else if (s.doing == 3) { double cx = 0, cz = 0; for (Walker* o : kv.second) cx += o->at.x / n, cz += o->at.z / n; const double dx = cx - s.x, dz = cz - s.z; if (was2 != 3) s.face = std::hypot(dx, dz) > .12 ? (float)std::atan2(dx, dz) : (float)w->heading; } else s.face = (float)w->heading; }
+    }
+    if (frame % 64 == 0) { for (auto it = leads.begin(); it != leads.end();) it = it->second.seen < frame - 60 ? leads.erase(it) : std::next(it); }
+  }
+
+  /** the rider among them: who is touched, who gets out of the way */
+  void meet(const StrollRider& r) {
+    rider = r; if (!r.on) return; const double fx = std::sin(r.heading), fz = std::cos(r.heading), vx = fx * r.speed, vz = fz * r.speed;
+    for (auto& kv : live) { Stroller& s = kv.second; if (s.seen < frame - 2 || s.calm > 0) continue; const double dx = s.x - r.x, dz = s.z - r.z; if (dx * dx + dz * dz > 400) continue; const double al = dx * fx + dz * fz, ac = dx * fz - dz * fx, sx = std::sin(s.yaw) * s.v, sz = std::cos(s.yaw) * s.v, rx = vx - sx, rz = vz - sz, rs = std::hypot(rx, rz); const int side = ac >= 0 ? 1 : -1;
+      const bool touch = std::fabs(al) < stroll::BIKE_LONG + stroll::BODY && std::fabs(ac) < stroll::BIKE_WIDE + stroll::BODY; if (touch && rs > .7 && r.speed > .5) { shove(s, true, rs, side, fx, fz); continue; }
+      if (r.speed < 2.5 || rs < 1) continue; const double t = (dx * rx + dz * rz) / (rs * rs), miss = std::fabs(dx * rz - dz * rx) / rs; if (t > .05 && t < stroll::DODGE_S && miss < stroll::DODGE_MISS && al > 0) shove(s, false, rs, side, fx, fz); }
+  }
+
+  /** the body of w a frame on. ground: height under a place; near: feet are set down exactly (nobody sees it far off) */
+  template <class Ground> Stroller& step(const Walker& w, double groundY, double dtD, bool near, const Ground& ground) {
+    using namespace cast; const float dt = (float)std::clamp(dtD, 0., .1); auto [it, isNew] = live.try_emplace(w.id); Stroller& s = it->second; if (isNew || s.seen < frame - 90) born(s, w); s.seen = frame; s.calm = std::max(0.f, s.calm - dt);
+    const Person& P = C.people[s.person]; double tx = w.at.x - s.x, tz = w.at.z - s.z; if (std::hypot(tx, tz) > stroll::LOST) { s.x = w.at.x; s.z = w.at.z; s.yaw = (float)w.heading; s.foot[0].down = s.foot[1].down = false; tx = tz = 0; s.last = w.at; }
+    // ---- where to and how fast
+    const double mvx = w.at.x - s.last.x, mvz = w.at.z - s.last.z, mv = std::hypot(mvx, mvz); s.last = w.at; if (dt > 0 && mv < .8) s.simV += ((float)std::min(6., mv / dt) - s.simV) * std::min(1.f, dt * 5);
+    const float hx = (float)std::sin(w.heading), hz = (float)std::cos(w.heading), gone = (float)std::hypot(tx, tz); s.lag = gone; s.moving = !s.react && (s.moving ? s.simV > .12f || gone > .28f : s.simV > .3f || gone > .7f);
+    float ask = 0, want = s.doing || s.simV < .12f ? s.face : (float)w.heading;
+    if (s.react) want = (float)std::atan2(s.fromX - s.x, s.fromZ - s.z);
+    else if (s.moving) { const float L = stroll::AIM * std::min(1.f, s.simV); const float ax = (float)tx + hx * L, az = (float)tz + hz * L; if (std::hypot(ax, az) > .15f) want = std::atan2(ax, az); const float err = std::fabs(std::remainder(want - s.yaw, 6.2831853f)), top = s.runs ? (float)w.speed * 1.25f : std::max(s.cruise * 1.22f, .9f), behind = (float)(tx * std::sin(s.yaw) + tz * std::cos(s.yaw)); ask = std::clamp(s.simV + 1.1f * behind, s.simV > .3f ? .35f * s.simV : 0.f, top); ask *= std::max(.25f, 1 - .85f * smooth(.5f, 1.9f, err)); }
+    s.v += std::clamp(ask - s.v, -stroll::BRAKE * dt * (s.react ? 3 : 1), stroll::ACC * dt * (s.runs ? 2 : 1)); if (s.v < .02f && ask < .02f) s.v = 0;
+    const float err = std::remainder(want - s.yaw, 6.2831853f), wt = std::clamp(err * (s.react ? 6 : 3.f), -stroll::TURN * (s.react ? 2.2f : 1), stroll::TURN * (s.react ? 2.2f : 1)); s.w += std::clamp((std::fabs(err) < .03f && s.v < .1f ? 0 : wt) - s.w, -stroll::TURN_ACC * dt * (s.react ? 3 : 1), stroll::TURN_ACC * dt * (s.react ? 3 : 1)); s.yaw += s.w * dt;
+    s.x += (std::sin(s.yaw) * s.v + s.pushX + s.nx) * dt; s.z += (std::cos(s.yaw) * s.v + s.pushZ + s.nz) * dt; const float fade = std::exp(-dt / .22f); s.pushX *= fade; s.pushZ *= fade; s.y = groundY;
+    if (s.react) { s.reactT += dt; if (s.reactT > stroll::REACT_S) { s.react = 0; s.calm = 4; } }
+    // ---- the pose
+    const float sc = P.scale * s.size; const Clip &A = C.clips[s.walkA], &B = C.clips[s.walkB]; const float stride = (A.stride + (B.stride - A.stride) * s.mixW) * sc, secs = A.secs + (B.secs - A.secs) * s.mixW, r = s.v / std::max(.1f, stride / secs), k = std::clamp(std::sqrt(r), stroll::STRETCH[0], stroll::STRETCH[1]), m = s.runs ? smooth(.2f, 1.2f, s.v) : smooth(.06f, .48f, s.v);
+    s.phase += dt * s.v / (stride * k); s.phase -= std::floor(s.phase); s.idle += dt / C.clips[s.stand].secs; s.idle -= std::floor(s.idle);
+    s.talk += std::clamp((s.doing == 3 && !s.moving && std::fmod(now * .16 + unit((uint32_t)w.id, 61), 1.) < .5 ? 1.f : 0.f) - s.talk, -1.6f * dt, 1.6f * dt);
+    Pose& p = s.pose; if (m < 1) { p = C.stand(P, s.stand, s.idle); if (s.talk > 0) Cast::blend(p, C.stand(P, talkClip, (float)std::fmod(now / C.clips[talkClip].secs + unit((uint32_t)w.id, 62), 1.)), smooth(0, 1, s.talk)); }
+    if (m > 0) { Pose q = C.stand(P, s.walkA, s.phase); if (s.mixW > .02f) Cast::blend(q, C.stand(P, s.walkB, s.phase), s.mixW); if (m < 1) Cast::blend(p, q, m); else p = q; }
+    act(s, w, P, dt, m, near);
+    s.joints = Cast::place(P, p); if (near) legs(s, P, dt, m, k, ground); arms(s, P, dt); return s;
+  }
+  /** after the bodies: people do not stand in each other; who is gone is forgotten */
+  void end() {
+    std::vector<Stroller*> v; for (auto it = live.begin(); it != live.end();) { if (it->second.seen < frame - 120) it = live.erase(it); else { if (it->second.seen == frame) { it->second.nx = it->second.nz = 0; v.push_back(&it->second); } ++it; } }
+    for (size_t i = 0; i < v.size(); i++) for (size_t j = i + 1; j < v.size(); j++) { Stroller &a = *v[i], &b = *v[j]; const float dx = (float)(b.x - a.x), dz = (float)(b.z - a.z), d2 = dx * dx + dz * dz; if (d2 > .25f || d2 < 1e-6f) continue; const float d = std::sqrt(d2), f = std::min(.35f, (.5f - d) * 1.6f) / d; a.nx -= dx * f; a.nz -= dz * f; b.nx += dx * f; b.nz += dz * f; }
+  }
+
+ private:
+  struct Lead { double cruise = 1.2, across = 0, until = 0, next = 0, kerbNext = 0, kerb = 0; int kind = 0, count = 0; long seen = 0; bool old = false, pauses = false, waits = false; };
+  const cast::Cast& C; const RideGraph& g; std::unordered_map<int, Stroller> live; std::unordered_map<int, Lead> leads; std::unordered_map<int, std::vector<Walker*>> groups; std::unordered_map<Id, double> corners; std::vector<int> plain, slow, fast, olds, stands; int talkClip = -1, jog = -1; double now = 0; long frame = 0; StrollRider rider;
+  static double range(const double* r, double u) { return r[0] + (r[1] - r[0]) * u; }
+
+  // how far before a junction's middle the kerb is: half the widest other street; 0 = nothing to cross
+  double corner(Id node, Id from) { auto it = corners.find(node); if (it != corners.end()) return it->second; double k = 0; if (const Node* n = g.findNode(node)) if (n->edges.size() > 2) for (Id id : n->edges) if (id != from) if (const RideEdge* e = g.findEdge(id)) if (!e->foot && e->width >= 2.8) k = std::max(k, e->width / 2 + .7); return corners[node] = k; }
+  static bool carNear(const Walker& w, double k, const std::vector<StrollCar>& cars) { const double hx = std::sin(w.heading), hz = std::cos(w.heading), cx = w.at.x + hx * k, cz = w.at.z + hz * k; for (auto& c : cars) { const double dx = cx - c.x, dz = cz - c.z, d = std::hypot(dx, dz), v = std::hypot(c.vx, c.vz); if (d > stroll::KERB_SEES || v < stroll::KERB_CAR) continue; if ((dx * c.vx + dz * c.vz) / (v * std::max(d, .1)) > .35 && std::fabs(c.vx * hz - c.vz * hx) / v > .5) return true; } return false; }
+
+  void born(Stroller& s, const Walker& w) {
+    s = Stroller(); s.id = w.id; const uint32_t id = (uint32_t)w.id; s.child = w.height < .8; s.runs = w.kind == WalkerKind::Run; auto L = leads.find(w.leader ? *w.leader : w.id); const bool old = L != leads.end() && L->second.old && !s.child; s.cruise = L != leads.end() ? (float)L->second.cruise : (float)std::max(.5, w.speed);
+    // who: nobody like the people round about
+    int best = 0; float bs = 1e9f; for (int k = 0; k < (int)C.people.size(); k++) { const auto& P = C.people[k]; float c = cast::unit(id, 100 + (uint32_t)k); if (old) c += P.age > .65f ? 0 : 6; else if (P.age > .65f) c += .7f; if (s.runs) c += P.is('S') ? 0 : 9; if (s.child) c += P.is('F') || P.age > .55f ? 9 : 0; if (s.cruise > 1.4f && !s.runs) c += P.is('F') || P.is('C') ? 0 : .3f;
+      for (auto& kv : live) { const Stroller& o = kv.second; if (o.person != k || &o == &s || o.seen < frame - 60) continue; const double d = std::hypot(o.x - w.at.x, o.z - w.at.z); if (d < 45) c += 1.6f * (float)(1 - d / 60); } if (c < bs) bs = c, best = k; }
+    s.person = best; const auto& P = C.people[best]; s.dress = cast::dress(P, id); s.size = s.child ? (float)(w.height / .67 * .66) : .965f + .075f * cast::unit(id, 71); s.head = s.child ? 1.3f : 1; s.stand = stands[(size_t)(cast::unit(id, 72) * stands.size())]; s.idle = cast::unit(id, 73); s.phase = cast::unit(id, 74); s.lean = (cast::unit(id, 75) - .5f) * .07f;
+    if (s.runs) { s.walkA = s.walkB = jog; } else { auto one = [&](const std::vector<int>& v, uint32_t salt) { return v[(size_t)(cast::unit(id, salt) * v.size())]; }; auto pace = [&](int c) { return C.clips[c].stride / C.clips[c].secs * P.scale * s.size; }; const float v = s.cruise / 1.08f;
+      if (old) { s.walkA = one(slow, 81); s.walkB = one(olds, 82); s.mixW = .22f + .22f * cast::unit(id, 83); } else { s.walkA = v < pace(plain[0]) * .82f ? one(slow, 81) : one(plain, 81); int b = fast[0]; for (int c : fast) if (pace(c) < v * 1.35f) b = c; if (v < pace(s.walkA)) { s.walkB = one(plain, 82); s.mixW = .6f * cast::unit(id, 83); } else { s.walkB = b; s.mixW = std::clamp((v - pace(s.walkA)) / std::max(.05f, pace(b) - pace(s.walkA)), 0.f, 1.f); } } }
+    s.x = w.at.x; s.z = w.at.z; s.yaw = s.face = (float)w.heading; s.v = (float)w.speed; s.simV = s.v; s.last = w.at;
+  }
+  void shove(Stroller& s, bool hit, double speed, int side, double fx, double fz) {
+    if (s.react == 1 || (s.react == 2 && !hit)) return; s.react = hit ? 1 : 2; s.reactT = 0; s.fromX = rider.x; s.fromZ = rider.z; const double k = hit ? std::min(2.6, .9 + .3 * speed) : 2.5, a = hit ? .55 : .1; s.pushX = (float)((fz * side * (1 - a) + fx * a) * k); s.pushZ = (float)((-fx * side * (1 - a) + fz * a) * k); (hit ? shoves : dodges)++; if (onShove) onShove({s.id, hit, speed, side, {s.x, s.z}});
+  }
+  // the head and the back: who is looked at, a phone, a stumble
+  void act(Stroller& s, const Walker& w, const cast::Person&, float dt, float m, bool near) {
+    using namespace cast; if (!near && !s.react) return; const uint32_t id = (uint32_t)w.id; float ty = 0, tp = 0; auto at = [&](double x, double z) { return std::remainder((float)std::atan2(x - s.x, z - s.z) - s.yaw, 6.2831853f); };
+    const int beat = (int)(now / 2.6 + unit(id, 91) * 9); const float b = unit(id, 1000u + (uint32_t)beat); auto G = groups.find(w.leader ? *w.leader : w.id); const Stroller* mate = nullptr; if (G != groups.end() && G->second.size() > 1) { double bd = 2.2; for (Walker* o : G->second) if (o->id != w.id) { auto q = live.find(o->id); if (q == live.end()) continue; const double d = std::hypot(q->second.x - s.x, q->second.z - s.z); if (d < bd) bd = d, mate = &q->second; } }
+    if (s.react) { ty = at(rider.x, rider.z); } else if (s.doing == 2 && !s.moving) { tp = .42f; ty = .05f; } else if (mate && b < (s.doing == 3 ? .92f : .55f)) { ty = at(mate->x, mate->z); tp = (mate->size - s.size) * -.6f; }
+    else if (rider.on && std::hypot(rider.x - s.x, rider.z - s.z) < 7 && unit(id, 92) < .6f && std::fabs(at(rider.x, rider.z)) < 1.5f) ty = at(rider.x, rider.z); else if (s.doing == 4) ty = b < .5f ? -.9f : .9f; else { ty = b < .3f ? (b - .15f) * 4 : 0; tp = b > .8f ? .16f : 0; }
+    ty = std::clamp(ty, -1.15f, 1.15f); const float e = std::min(1.f, dt * (s.react ? 9 : 3.4f)); s.lookYaw += (ty - s.lookYaw) * e; s.lookPitch += (tp - s.lookPitch) * e; s.phone += std::clamp((s.doing == 2 && !s.moving ? 1.f : 0.f) - s.phone, -1.7f * dt, 1.7f * dt);
+    Pose& p = s.pose; const Vec X{1, 0, 0}, Z{0, 0, 1}; auto from = [&](int b0, Q q) { for (int k = b0; k < THIGH_A; k++) p.q[k] = norm(q * p.q[k]); };      // (the back and all that hangs on it)
+    from(CHEST, yawQ(s.lookYaw * .16f) * axis(X, s.lean + s.phone * .05f)); from(SPINE, axis(Z, -std::clamp(s.v * s.w / 9.8f * .8f, -.12f, .12f)));
+    if (s.react) { const float t = s.reactT, f = std::exp(-t / .35f) * smooth(0, .12f, t) * (s.react == 1 ? .75f : .4f), px = s.pushX, pz = s.pushZ, n = std::hypot(s.fromX - s.x, s.fromZ - s.z) + .01f, bx = (float)(s.x - s.fromX) / n, bz = (float)(s.z - s.fromZ) / n; (void)px; (void)pz; const float c = std::cos(s.yaw), q = std::sin(s.yaw), lx = bx * c - bz * q, lz = bx * q + bz * c; from(SPINE, axis(norm(Vec{lz, 0, -lx}), f)); }
+    const Q ny = yawQ(s.lookYaw * .34f), hy = yawQ(s.lookYaw * .5f); p.q[NECK] = norm(ny * axis(X, s.lookPitch * .4f) * p.q[NECK]); p.q[HEAD] = norm(ny * hy * p.q[HEAD]); if (std::fabs(s.lookPitch) > .01f) { const Vec side = turn(yawQ(s.lookYaw * .84f), X); p.q[HEAD] = norm(axis(side, s.lookPitch * .7f) * p.q[HEAD]); } (void)m;
+  }
+  template <class Ground> void legs(Stroller& s, const cast::Person& P, float dt, float m, float k, const Ground& ground) {
+    using namespace cast; Pose& p = s.pose; Placed& j = s.joints; const float cy = std::cos(s.yaw), sy = std::sin(s.yaw), S = s.size; auto world = [&](Vec a, double& X, double& Z) { X = s.x + (a.x * cy + a.z * sy) * S; Z = s.z + (-a.x * sy + a.z * cy) * S; }; const bool going = m > .5f; Vec to[2]; int down[2]; float drop = 0; const Clip& A = C.clips[s.mixW > .5f ? s.walkB : s.walkA]; const int fr = std::min(A.frames - 1, (int)(s.phase * A.frames));
+    const float rise = (float)((ground(s.x + sy * .5, s.z + cy * .5) - ground(s.x - sy * .5, s.z - cy * .5))), slope = std::clamp(rise, -.4f, .4f);      // metres up per metre ahead
+    for (int f = 0; f < 2; f++) {
+      Stroller::Foot& F = s.foot[f]; const int a = f ? FOOT_B : FOOT_A, th = f ? THIGH_B : THIGH_A; Vec an = j.p[a]; const float hz = j.p[th].z; an.z += (an.z - hz) * (k - 1) * m; int on = going ? A.foot[(size_t)fr * 2 + f] : 3; if (s.react && !going) on = 3; if (s.runs) on = 0; if (F.step >= 0) on = 0; const int which = on & 1 ? 0 : 1;
+      // the foot turned by what it has been left behind, then its pivot
+      if (on) { if (!F.down) F.ayaw = s.yaw + F.oyaw; F.oyaw = std::remainder(F.ayaw - s.yaw, 6.2831853f); } else if (F.step < 0) F.oyaw *= std::exp(-dt / stroll::SETTLE); auto swing = [&](Vec v) { return turn(yawQ(F.oyaw), v); }; const Vec rel = which ? turn(p.q[a], P.joint[a + 1] - P.joint[a]) + turn(p.q[a + 1], {0, P.sole - P.joint[a + 1].y, .02f}) : turn(p.q[a], {0, P.sole - P.joint[a].y, -.05f}); double wx, wz; world(an + swing(rel), wx, wz);
+      if (on) { if (!F.down || F.which != which) { F.ax = wx + F.ox; F.az = wz + F.oz; F.which = which; F.down = true; } F.ox = (float)(F.ax - wx); F.oz = (float)(F.az - wz);
+        const float off = std::hypot(F.ox, F.oz); if (going ? off > stroll::LEASH || std::fabs(F.oyaw) > .8f : false) F.down = false, on = 0; else if (!going && s.foot[1 - f].step < 0 && (off > (s.react ? .07f : stroll::STEP_OFF) || std::fabs(F.oyaw) > stroll::STEP_YAW)) { F.step = 0; F.down = false; F.sx = F.ox; F.sz = F.oz; F.syaw = F.oyaw; on = 0; } }
+      else { F.down = false; if (F.step < 0) { const float e = std::exp(-dt / stroll::SETTLE); F.ox *= e; F.oz *= e; } }
+      float lift = 0; if (F.step >= 0) { if (going) F.step = -1; else { F.step += dt / (s.react ? .2f : stroll::STEP_S); const float u = smooth(0, 1, F.step); F.ox = F.sx * (1 - u); F.oz = F.sz * (1 - u); F.oyaw = F.syaw * (1 - u); lift = .055f * std::sin(3.14159f * std::min(1.f, F.step)); if (F.step >= 1) F.step = -1; } }
+      an.x += (F.ox * cy - F.oz * sy) / S; an.z += (F.ox * sy + F.oz * cy) / S; const Q tq = yawQ(F.oyaw); p.q[a] = norm(tq * p.q[a]); p.q[a + 1] = norm(tq * p.q[a + 1]); if (std::fabs(slope) > .01f) { const Q t = axis({1, 0, 0}, -std::atan(slope)); p.q[a] = norm(t * p.q[a]); p.q[a + 1] = norm(t * p.q[a + 1]); }
+      const Vec heel = an + turn(p.q[a], {0, P.sole - P.joint[a].y, -.05f}), ball = an + turn(p.q[a], P.joint[a + 1] - P.joint[a]) + turn(p.q[a + 1], {0, P.sole - P.joint[a + 1].y, .02f}); const float g0 = heel.z * slope, g1 = ball.z * slope, low = std::min(heel.y - g0, ball.y - g1); if (on || low < 0) an.y -= std::clamp(low, -.25f, .06f); an.y += lift; if (!on) an.y += std::max(0.f, slope * .1f); to[f] = an; down[f] = on;
+      const float reachL = (len(P.joint[th + 1] - P.joint[th]) + len(P.joint[th + 2] - P.joint[th + 1])) * .997f; if (on) { const Vec d = an - j.p[th]; const float h2 = reachL * reachL - d.x * d.x - d.z * d.z; if (h2 > 0) drop = std::max(drop, -d.y - std::sqrt(h2)); } }
+    if (drop > 0) { drop = std::min(drop, .09f); p.root.y -= drop; for (auto& q : j.p) q.y -= drop; }
+    for (int f = 0; f < 2; f++) { const int th = f ? THIGH_B : THIGH_A; Cast::reach(P, p, j, th, to[f]); for (int h = 0; h < 2; h++) { const Vec q = Cast::sole(P, p, j, f, h); double X, Z; world(q, X, Z); s.soleAt[f][h][0] = X; s.soleAt[f][h][1] = q.y * S; s.soleAt[f][h][2] = Z; } s.soleDown[f] = down[f]; }
+  }
+  void arms(Stroller& s, const cast::Person& P, float dt) {
+    using namespace cast; (void)dt; auto hand = [&](int up, Vec to, float u, Vec pole) { if (u <= .01f) return; Pose q = s.pose; Placed j = s.joints; Cast::reach(P, q, j, up, to, &pole); q.q[up + 2] = norm(q.q[up + 1]); for (int k : {up, up + 1, up + 2}) s.pose.q[k] = mix(s.pose.q[k], q.q[k], u); }; const Vec c = s.joints.p[CHEST]; const float h = P.scale; const float side = P.joint[UPPERARM_A].x > 0 ? 1.f : -1.f;
+    if (s.phone > 0) hand(UPPERARM_B, c + turn(s.pose.q[CHEST], {-side * .05f, .02f * h, .33f * h}), smooth(0, 1, s.phone), {-side * .5f, -1, -.1f});
+    if (s.react) { const float t = s.reactT, up = s.react == 1 ? smooth(0, .15f, t) * (1 - smooth(.6f, 1.f, t)) : smooth(0, .12f, t) * (1 - smooth(.7f, 1.2f, t)), wave = smooth(1.f, 1.3f, t) * (1 - smooth(2.3f, 2.8f, t)); const float k = std::max(up, wave); hand(UPPERARM_A, c + Vec{side * .34f, (.16f + .2f * wave) * h, .36f * h}, k, {side, -1, -.2f}); hand(UPPERARM_B, c + Vec{-side * .36f, .1f * h, .34f * h}, up, {-side, -1, -.2f}); }
+    if (s.phone > .01f || s.react) s.joints = Cast::place(P, s.pose);
+  }
+};
+}  // namespace geo::sim

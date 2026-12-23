@@ -14,7 +14,7 @@
 #include <godot_cpp/variant/dictionary.hpp>
 
 #include <vector>
-namespace geo { namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
+namespace geo { namespace trace { class TraceGrid; } namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
 namespace godot {
 class RidePort : public Node3D {
   GDCLASS(RidePort, Node3D)
@@ -32,7 +32,7 @@ class RidePort : public Node3D {
   double get_power() const { return power; }
   void set_fixed_dt(double v) { fixed_dt = v; }
   double get_fixed_dt() const { return fixed_dt; }
-  void set_paused(bool v) { paused = v; }
+  void set_paused(bool v) { paused = v; if (v) { barsHeld = 0; brake(0); hop(false); } }   // (free rider: no key stays held behind a menu)
   bool get_paused() const { return paused; }
   void set_seed(int v) { seed = v; }
   int get_seed() const { return seed; }
@@ -56,6 +56,9 @@ class RidePort : public Node3D {
   bool has_failed() const { return failed; }   // the start failed (unknown city, unreadable data): main.gd quits with code 1
   bool failed = false;
   double get_sim_time() const;
+  /** the height grid the light is traced through and a free rider rides on (geo/trace_grid.hpp: GPU layout, dirty rectangles, ground / solid / normal); brought up to date each
+   *  _process round the rider. In the meshes' frame (this node's z is flipped: grid z = -world z). Null until the ride is made, or with GP_TRACEGRID=0. Main thread. */
+  geo::trace::TraceGrid* trace_grid() const;
   /** nothing left to build or adopt inside the view ring */
   bool streaming_idle() const;
   Dictionary get_stats() const;
@@ -108,6 +111,9 @@ class RidePort : public Node3D {
   double speedup() const;
   struct Timing { double step = 0, draw = 0, events = 0, adopt = 0; }; Timing timing() const { return times; }   // of the last frame, ms
   bool freeCamera = false;                                // the shell holds the camera
+  // free rider: a bike with a body of its own (geo/ride/free_rider.hpp) or, off, the ride on rails; set_view: 0 the rider's eyes, 1 close behind, 2 far behind
+  void set_free(bool on); bool get_free() const { return freeOn; } void set_view(int v); int get_view() const { return viewWanted; }
+  void bars(double x); void brake(double x); void hop(bool down); bool picking() const;   // held values: -1..1, 0..1, down or up
   bool firstPerson = false;                               // game.ts:3170 H: the camera at the rider's eyes, once the body is there to look out of
   void _process(double dt) override;
   void _job();
@@ -116,6 +122,8 @@ class RidePort : public Node3D {
   static void _bind_methods();
 
  private:
+  bool freeOn = true, fastWanted = false; int viewWanted = 2; double barsHeld = 0, barsS = 0;   // free rider
+  void fastFrom() { fastWanted = steering ? steering == 1 : play == "couch"; }
   Timing times; bool obsOn = false, obsAir = false; double obsX = 0, obsZ = 0;
   String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
   int view_ring = 3;        // render/city.ts:163 VIEW

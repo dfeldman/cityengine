@@ -2,6 +2,7 @@
 #include "look_port.h"
 #include <godot_cpp/classes/performance.hpp>
 #include <godot_cpp/classes/time.hpp>
+#include "engine/trace.hpp"
 #include "ride_port.h"
 
 #include "tex_compress.h"
@@ -51,6 +52,7 @@
 #include "baked_people.h"
 #include "ground_far.h"  // city.ts:1358 distantGround over the whole content box, past the drawn tiles
 #include "farmass_port.h"
+#include "trace_grid_port.h"  // trace grid
 #include "shadows_port.h"
 #include "veg_port.h"
 #include "city_buildings.hpp"
@@ -58,6 +60,7 @@
 #include "tile_full.hpp"
 #include "game/loop.hpp"
 #include "game/deliveries.hpp"
+#include "game/free_glue.hpp"   // free rider
 #include "game/rating.hpp"
 #include "sim/energy.hpp"
 #include "game/map_graph.hpp"
@@ -77,6 +80,7 @@
 #include "statues_port.h"
 #include "cars_port.h"
 #include "crowd_port.h"
+#include "cast_port.h"   // people
 #include "dogs_port.h"
 #include "blobs_port.h"
 
@@ -98,6 +102,7 @@ constexpr double ADOPT_MS = 3, ADOPT_HOLD_MS = 3, ADOPT_SKIP_DRAW_MS = 10;  // m
 // TEST-ONLY watchdog (not the game's): tools/trainer-soak.ts's own criterion, a rider under 0.3 m/s for more than 20 s while not held
 constexpr double WATCHDOG_SPEED = 0.3, WATCHDOG_STILL_S = 20;
 // game.ts:3765 START_HOLD: the one hold at the start, until the tile under the rider is drawn (released after this many sim s so a missing tile cannot hold forever)
+constexpr double PICK_TAP_S = 0.25, BOB_BIKE = 0.25;   // free rider: a key held longer than this steers where turns are picked; the part of the body's dip the bike itself is drawn with
 constexpr double START_HOLD_MAX_S = 20;
 constexpr double JUMP_TILES = 2, ADOPT_SCREEN_MS = 45, LOAD_MADE = 0.4, LOAD_MADE_S = 6; constexpr int LOAD_RING = 1;   // under the loading screen: ms a frame for taking tiles in; the bar's share for making the ride, and about how long that takes; the tiles it waits for, each way
 // streaming (game.ts wantTiles): tiles' data stays DATA_KEEP rings past the data ring before it is dropped; READ_BATCH tiles are read at once (in parallel);
@@ -275,6 +280,7 @@ Ref<ArrayMesh> cyclistMesh() {
 struct TileOut {
   int tx = 0, tz = 0; double ms = 0;
   std::vector<MeshData> meshes;
+  tgp::Posts posts;  // trace grid: the tile's terrain, for the raster on the meshing thread
   gp::TileGround extra;  // the ported ground sections + landmarks (not with simple_ground)
   vp::VegTile veg;       // trees, palms, plants: instance buffers (veg_port.h)
   std::vector<geo::sim::TrainRailIn> rails;  // the tile's railways and tram stops (trams_port.cpp), copied on the worker
@@ -306,7 +312,8 @@ struct RidePort::Impl {
   // ---- streaming (game.ts wantTiles / bring; render/city.ts ingest / forget): the tiles' DATA is held in a ring round the rider, read and ingested on the worker
   int dataRing = 3;                  // tiles within this of the rider's tile are in all three copies (game.ts FULL = VIEW + 2: every tile a built tile or its neighbourhood reads)
   std::set<TKey> ingested;           // worker: in buildCity + the ground City
-  struct RideEvt { bool drop = false; std::string key; geo::TileData t; double tx = 0, ty = 0; int x = 0, z = 0; };
+  std::unique_ptr<geo::ride::CityFreeWorld> freeWorld; std::unique_ptr<geo::ride::FreeRider> freeRider;   // free rider
+  struct RideEvt { std::unique_ptr<geo::ride::FreeTile> free; bool drop = false; std::string key; geo::TileData t; double tx = 0, ty = 0; int x = 0, z = 0; };
   std::deque<RideEvt> rideIn;        // worker -> main (under mu): the ride copy's tiles in and out, in order
   // game.ts:838 the mid ring's landmarks (gp::LM::ring): each its own build, keyed by its index in ground.lms, built and dropped by the worker as the focus moves
   struct LmEvt { bool drop = false; int id = 0; std::unique_ptr<gp::TileGround> g; };
@@ -345,6 +352,8 @@ struct RidePort::Impl {
   std::unique_ptr<gp::FarGround> farGround;     // ... and its chunks past the drawn tiles (main thread; ground_far.h)
   std::unique_ptr<gp::FarMassPort> farMass;  // far-massing.ts (quality.h farMass; off by default)
   int farMassMode = 0;
+  std::unique_ptr<geo::trace::TraceGrid> trace;  // trace grid: the height grid round the rider (geo/trace_grid.hpp)
+  int traceKeep = 6;
   bool busy = false;
   std::atomic<bool> stop{false}, workerDone{false};
   std::set<std::string> pagesSent;  // worker
@@ -395,6 +404,7 @@ struct RidePort::Impl {
   Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
   double feltFov = 0;   // speedlines.ts fovFor: the view opens with speed (degrees more)
   gp::Rain rain; gp::SignalLamps lamps; gp::Beacon beacon; Node3D* simRoot = nullptr;
+  std::unique_ptr<cityport::CastFleet> castF;   // people: cast_port.cpp, the dressed people on foot (null with GP_OLDPEOPLE=1)
   std::unique_ptr<cityport::CrowdFleet> crowdF;  // crowd_port.cpp: real avatarkit bodies for the walkers and the rider (null with GP_CROWDBOXES=1: the box placeholders)
   StatuePool* statuePool = nullptr;  // statues_port.cpp: the GLB statues on their pedestals and Versailles's vases, a child of simRoot (null with GP_NOSTATUES=1)
   std::unique_ptr<cityport::SkylinePort> skyline;  // skyline_port.cpp: the bay's far clusters seen from San Francisco (null with GP_NOFARCLUSTERS=1 or off San Francisco)
@@ -519,10 +529,16 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   }
   if (m.crowdF) for (const auto& r : m.ridePending) m.crowdF->drawRide(r.kind, r.id, r.x, r.y, r.z, r.heading, r.pitch, r.roll);
   m.ridePending.clear();
+  if (m.castF) {   // people
+    static std::vector<geo::sim::StrollCar> cars; cars.clear(); const double ex = m.haveCam ? m.camX : m.out.at.x, ez = m.haveCam ? m.camZ : m.out.at.z; for (auto& vp : m.traffic->all()) { const Vehicle& v = *vp; if (std::fabs(v.at.x - ex) < 130 && std::fabs(v.at.z - ez) < 130) cars.push_back({v.at.x, v.at.z, std::sin(v.heading) * v.speed, std::cos(v.heading) * v.speed}); }
+    geo::sim::StrollRider rd; rd.on = m.haveOut && !m.out.riding; if (m.haveOut) { rd.x = m.out.at.x; rd.z = m.out.at.z; rd.heading = m.out.pose.heading; rd.speed = m.out.state.speed; } m.castF->begin(dtDraw, ex, ez, *m.crowd, cars, rd);
+  }
+  const cityport::CastFleet::Ground castGround = [rc](double x, double z) { return rc->heightAt(x, z); };   // people
   for (auto& wp : m.crowd->all()) {
     const Walker& w = *wp;
     if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue;  // game.ts:4155 crowd.all.filter(!tunnels.hides(w.edgeId))
     const double y = ground(w.y, w.at.x, w.at.z), k = w.height > 0 ? w.height / 1.75 : 1;
+    if (m.castF) if (const auto* b = m.castF->draw(w, y, castGround)) { if (m.blobs.on() && nearCam(b->x, b->z)) m.blobs.push(b->x, b->z, b->yaw, 1.0, 0.8, 1.7 * w.height, blobGround); if (m.crowdF) m.crowdF->dog(w, y); continue; }   // people
     if (m.blobs.on() && nearCam(w.at.x, w.at.z)) m.blobs.push(w.at.x, w.at.z, w.heading, 1.0, 0.8, 1.7 * w.height, blobGround);  // life.ts:526 (everyone gets a shadow, the real bodies included)
     if (m.crowdF && m.crowdF->draw(w, y)) continue;   // crowd-baked.ts update: a body in range, else the box
     const float top = (float)hexNum(w.look.top), bot = (float)hexNum(w.look.bottom), skin = (float)hexNum(w.look.skin);
@@ -532,6 +548,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.crowdF) gp::courtPlayersTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [&](const Walker& w) { if (m.blobs.on() && nearCam(w.at.x, w.at.z)) m.blobs.push(w.at.x, w.at.z, w.heading, 1.0, 0.8, 1.7 * w.height, blobGround); m.crowdF->draw(w, rc->heightAt(w.at.x, w.at.z)); }, [rc](double x, double z) { return rc->heightAt(x, z); });  // game.ts:4157 the games on the courts
   if (m.blobs.on() && m.haveOut) m.blobs.push(m.out.at.x, m.out.at.z, m.out.pose.heading, 2.0, 0.7, 1.6, blobGround);  // life.ts:746 the rider
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer); m.crowdF->end(); }
+  if (m.castF) m.castF->end();   // people
   DSM("crowd");
   flushFleet(m.fCar); flushFleet(m.fBus); flushFleet(m.fTwo); if (m.scoot) for (auto& t : m.fTwoM) flushFleet(t); flushFleet(m.fWalk); flushFleet(m.fCycle);
   DSM("flush");
@@ -567,6 +584,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
 
 RidePort::RidePort() {}
 RidePort::~RidePort() {
+  eng::traceGrid(nullptr);
   if (I) I->stop = true;
   if (task >= 0) WorkerThreadPool::get_singleton()->wait_for_task_completion(task);
 }
@@ -685,6 +703,7 @@ Dictionary RidePort::get_stats() const {
   s["edges_in"] = (int64_t)m.nEdgesIn.load(); s["grade_ids"] = (int64_t)m.nGrade.load(); s["city_edges_in"] = (int64_t)m.nCityEdgesIn.load(); s["city_nodes"] = (int64_t)m.nCityNodes.load();
   s["lm_resolved"] = (int64_t)m.nLmResolved.load(); s["lm_pending"] = (int64_t)m.nLmPending.load(); s["lm_byid"] = (int64_t)m.nLmById.load();
   if (m.frame) { s["replans"] = m.frame->replans; s["arrivals"] = m.frame->arrivals; s["uturns"] = m.frame->uTurns; s["walls"] = m.frame->walls; }
+  s["free"] = m.freeRider ? 1 : 0; if (m.freeRider) { const auto& f = m.freeRider->stats; const auto& c = m.freeRider->cam; s["free_hits"] = (int)f.hits; s["free_falls"] = (int)f.falls; s["free_backs"] = (int)f.backs; s["free_walks"] = (int)f.walks; s["free_put"] = (int)f.rescues; s["free_person_s"] = f.personS; s["cam_view"] = c.seen(); s["cam_changes"] = (int)c.changes; s["cam_inside_s"] = c.insideS; }   // free rider
   if (m.ddrv) { const auto& d = m.ddrv->stats; s["destinations"] = (int64_t)d.routes; s["offers"] = (int64_t)d.offers; s["accepted"] = (int64_t)d.accepted; s["pickups"] = (int64_t)d.pickups;
     s["deliveries"] = (int64_t)d.deliveries; s["spoiled"] = (int64_t)d.spoiled; s["level"] = (int64_t)m.ddrv->delivery.level;
     s["arrivals"] = (int64_t)(m.frame ? m.frame->arrivals : 0) + d.pickups + d.deliveries; }  // a stop reached: the GPS's own arrivals plus the delivery game's pickups and drop-offs
@@ -727,18 +746,22 @@ Dictionary RidePort::get_stats() const {
   s["terraces_built"] = (int64_t)m.ground.terraces.builtTerraces(); s["terrace_seats"] = (int64_t)m.ground.terraces.builtSeats();
   if (m.crowdF) { s["riders_drawn"] = (int64_t)m.crowdF->ridersDrawn(); s["riders_max"] = (int64_t)m.crowdF->ridersDrawnMax(); s["rider_bodies"] = (int64_t)m.crowdF->rideBodiesBuilt(); s["riders_fitted"] = (int64_t)m.ridersFitted; s["two_max"] = (int64_t)m.maxTwo; }
   if (m.crowdF) { s["diners_placed"] = (int64_t)m.crowdF->dinersPlaced(); s["diners_drawn"] = (int64_t)m.crowdF->dinersDrawn(); s["diner_bodies"] = (int64_t)m.crowdF->dinerVariants(); }
+  if (m.castF) { const auto c = m.castF->stats(); s["cast_people"] = c.people; s["cast_drawn"] = c.drawn; s["cast_ms"] = c.msMean; s["cast_ms_most"] = c.msMost; s["cast_tex_mb"] = c.textureMB; s["cast_mesh_mb"] = c.meshMB; s["cast_shoves"] = (int64_t)c.shoves; s["cast_dodges"] = (int64_t)c.dodges; }   // people
   if (m.crowdF) { s["crowd_built"] = (int64_t)m.crowdF->built(); s["crowd_drawn"] = (int64_t)m.crowdF->drawnNow(); s["crowd_max"] = (int64_t)m.crowdF->drawnMax(); s["crowd_bake_ms"] = m.crowdF->bakeMs(); s["crowd_rider"] = m.crowdF->riderReady(); }
   s["lm_ring_nodes"] = (int64_t)m.lmNodes.size();
   s["sim_avg_ms"] = m.simSteps ? m.simMs / (double)m.simSteps : 0.0; s["sim_max_ms"] = m.maxSimMs; s["draw_avg_ms"] = m.frames ? m.drawMs / (double)m.frames : 0.0;
   return s;
 }
 
+geo::trace::TraceGrid* RidePort::trace_grid() const { return I && ready ? I->trace.get() : nullptr; }  // trace grid
+
 // ---- worker --------------------------------------------------------------------------------------------------------------------
 // the ride copy's side of a tile arriving / leaving (main thread once the ride runs; the worker before it starts): City.ingest / forget of the copy the sims read,
 // the map graph's streets filed (game.ts:866 addEdges + fileTileEdges) or unfiled (:946 unfileTileEdges; pruned by the caller)
 static void applyRide(RidePort::Impl& m, RidePort::Impl::RideEvt& e) {
-  if (e.drop) { m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
+  if (e.drop) { if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
   if (m.rideCity.has(e.key)) return;
+  if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
   geo::game::addTileEdges(*m.mapGraph, e.t);
   m.filer.fileTileEdges(e.key, e.t.edges);
   m.rideCity.ingestOne(std::move(e.t), e.tx, e.ty, e.x, e.z, false);
@@ -754,7 +777,7 @@ static void ingestBatch(RidePort::Impl& m, const std::vector<TKey>& ks, bool dir
   for (geo::CityData::LoadedTile& lt : lts) {
     m.ingested.insert({lt.x, lt.z});
     if (!lt.present) continue;
-    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
+    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
     if (!m.simpleGround) { auto r = m.ground.addTile(lt.t, exists); re.insert(re.end(), r.begin(), r.end()); }
     m.buildCity.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true);
     if (direct) applyRide(m, e);
@@ -817,6 +840,7 @@ void RidePort::_job() {
     m.TILE = m.buildCity.TILE;
     for (const geo::Json& t : idx["tiles"].a) m.avail.insert({(int)t["tx"].n, (int)t["ty"].n});
     m.dataRing = view_ring + 2;
+    m.traceKeep = view_ring + (int)std::ceil(gq::cfg().viewKeep) + 2;  // trace grid: past where the drawn tile goes, so one that comes back is always built again
     if (const char* e = std::getenv("GP_DATARING")) m.dataRing = std::max(view_ring + 2, std::atoi(e));  // (a wider data ring: what the build reads does not depend on it)
     geo::ProfTimer* pStyles = new geo::ProfTimer("styles+looks+specials");
     geo::loadStyles(m.root + "/src/city/styles.json");
@@ -918,6 +942,10 @@ void RidePort::_job() {
     m.crowd->warm(); }
     geo::trimHeap();
     { geo::ProfTimer pt("atlas png"); m.atlasImage = tc::load(m.root + "/public/facades/atlas.png"); }
+    if (tgp::wanted() && m.buildCity.terrain) {  // trace grid: the city's rough ground and roofs; ring landmarks go in as they are built (this thread)
+      geo::ProfTimer pt("trace grid"); m.trace.reset(new geo::trace::TraceGrid()); m.trace->setFar(tgp::farField(*m.buildCity.terrain, dir + "farmass.bin"));
+      m.ground.beforeMesh = [&m](int id, gp::TileGround& g) { geo::CityData* bc = &m.buildCity; tgp::tr::TileRaster r(0, 0, 0, 0, [bc](double x, double z) { return bc->heightAt(x, z); }); for (const gp::Part& p : g.parts) tgp::addPart(r, p); tgp::put(*m.trace, "lm:" + std::to_string(id), r); };
+    }
     if (!m.simpleGround && m.ground.city && gp::farWanted()) { geo::ProfTimer pt("far ground grid"); m.farGrid = gp::farGrid(*m.ground.city, gq::cfg().groundStride, m.TILE); }  // city.ts:2596 distantGround (ground_far.h)
   } catch (const std::exception& e) { m.error = e.what(); }
   m.loadMs = nowMs() - t0;
@@ -954,6 +982,7 @@ void RidePort::_job() {
         const std::vector<int> gone = m.ground.lmFar(f.first, f.second);
         std::lock_guard<std::mutex> lk(m.mu);
         for (const std::string& k2 : re) { int x = 0, z = 0; if (std::sscanf(k2.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }
+        if (m.trace) for (int id : gone) m.trace->drop("lm:" + std::to_string(id));  // trace grid
         for (int id : gone) { RidePort::Impl::LmEvt e; e.drop = true; e.id = id; m.lmIn.push_back(std::move(e)); }
         if (std::getenv("GP_LMLOG") && !gone.empty()) std::fprintf(stderr, "[lmlog] ring drop %zu landmark(s) at focus %d,%d\n", gone.size(), f.first, f.second);
       }
@@ -1089,6 +1118,7 @@ void RidePort::_job() {
       out->meshes.push_back(pack("", g)); out->meshes.back().tris = (int64_t)out->meshes.back().I.size() / 3;
       }
     } catch (const std::exception& e) { UtilityFunctions::printerr(String("RidePort tile: ") + e.what()); }
+    if (m.trace) try { geo::CityData* bc = &m.buildCity; out->posts.take(k.first * m.TILE, k.second * m.TILE, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }); } catch (const std::exception&) {}  // trace grid
     out->ms = nowMs() - tb;
     if (geo::profOn()) std::fprintf(stderr, "GP_TILE built %d,%d %.0f ms (start %.0f, done %.0f)\n", k.first, k.second, out->ms, tb, nowMs());
     // memory (port-only): the per-station street-furniture models (velib / bike / moto parking, keyed by count and seed) go after each build
@@ -1098,6 +1128,13 @@ void RidePort::_job() {
     { std::lock_guard<std::mutex> lk(m.mu); inHand++; building = false; }
     meshing = std::async(std::launch::async, [&m, &inHand, &building, o = out.release()] {
       std::unique_ptr<TileOut> out(o); const double t0 = nowMs();
+      if (m.trace) try {  // trace grid: the tile's meshes, while they are still arrays
+        const auto far = m.trace->farForWorker(); const TileOut* q = out.get(); const double T = m.TILE; tgp::tr::TileRaster r(q->tx * T, q->tz * T, (q->tx + 1) * T, (q->tz + 1) * T, [q, far](double x, double z) { return q->posts.at(x, z, *far); });
+        for (const MeshData& d : q->meshes) r.add(tgp::tr::wallInfo(d.style), (const float*)d.P.ptr(), (size_t)d.P.size(), d.C.ptr(), d.I.ptr(), (size_t)d.I.size());
+        for (const gp::Part& p : q->extra.parts) tgp::addPart(r, p);
+        tgp::addVeg(r, q->veg); tgp::put(*m.trace, geo::tileKeyStr(q->tx, q->tz), r);
+        TKey f; { std::lock_guard<std::mutex> lk(m.mu); f = m.focus; } m.trace->forgetTiles(f.first, f.second, m.traceKeep);
+      } catch (const std::exception& e) { UtilityFunctions::printerr(String("RidePort trace grid: ") + e.what()); }
       try {
         if (gp::lodCfg.on) gp::par::each((int)out->meshes.size(), [&](int i) { auto& q = out->meshes[(size_t)i]; q.mesh = toMesh(q, true); q.P = {}; q.N = {}; q.U = {}; q.U2 = {}; q.C = {}; q.I = {}; });
         gp::GroundBuilder::meshParts(out->extra);
@@ -1121,7 +1158,7 @@ static void memAttrib(RidePort::Impl& m) {
     line += b; }
   auto step = [&line](const char* name, const std::function<void()>& f) { const double h0 = geo::heapMB(); f(); const double d = h0 - geo::heapMB(); char b[64]; std::snprintf(b, sizeof b, " %s=%.1f", name, d); line += b; };
   step("pending", [&] { m.pending.clear(); m.cur.reset(); m.rideIn.clear(); });
-  step("sims", [&] { m.transit.reset(); m.ddrv.reset(); m.dglue.reset(); m.loop.reset(); m.traffic.reset(); m.crowd.reset(); m.signals.reset(); m.frame.reset(); m.nav.reset(); m.grid.clear(); });
+  step("sims", [&] { m.transit.reset(); m.ddrv.reset(); m.dglue.reset(); m.freeRider.reset(); m.freeWorld.reset(); m.loop.reset(); m.traffic.reset(); m.crowd.reset(); m.signals.reset(); m.frame.reset(); m.nav.reset(); m.grid.clear(); });
   step("mapGraph", [&] { m.mapGraph.reset(); m.filer = geo::game::MapGraphFiler(); });
   step("rideGraph", [&] { m.graph.reset(); });
   if (m.ground.city) {
@@ -1140,6 +1177,7 @@ static void memAttrib(RidePort::Impl& m) {
   step("g.lms", [&] { std::vector<gp::LM>().swap(m.ground.lms); });
   step("g.rest", [&] { m.ground.~GroundBuilder(); new (&m.ground) gp::GroundBuilder(); });
   step("tileNodes", [&] { for (auto& kv : m.tiles) { if (kv.second->get_parent()) kv.second->get_parent()->remove_child(kv.second); memdelete(kv.second); } m.tiles.clear(); });
+  step("castF", [&] { m.castF.reset(); });   // people
   step("crowdF", [&] { m.crowdF.reset(); });
   step("cars", [&] { m.cars.reset(); });
   step("ferris", [&] { m.ferris.reset(); });
@@ -1240,7 +1278,7 @@ void RidePort::_process(double delta) {
       if (!std::getenv("GP_KEEPLEGACY")) { for (auto& kv : m.rideCity.index.o) if (kv.first == "tiles") kv.second = geo::Json(); }  // memory (port-only): read just above, never again
       m.ddrv->attach(*m.loop); m.ddrv->onEvent = [this](const geo::game::DeliveryEvent& e, std::optional<geo::Point>) { if (onJob) onJob(e); }; if (delivered0) set_delivered(delivered0);
       { auto* dd = m.ddrv.get(); bool* on = &jobs; m.loop->deliver = [dd, on](double dt, geo::Point at, bool hold, double) { if (*on) dd->update(dt, at, hold); }; }
-      m.frame->ride.speedup = play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; m.nav->fast = steering ? steering == 1 : play == "couch";   // modes.ts MODES
+      m.frame->ride.speedup = play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; fastFrom(); set_free(freeOn);   // modes.ts MODES
     }
     m.simRoot = memnew(Node3D); m.simRoot->set_name("sims"); add_child(m.simRoot);
     Ref<Shader> vsh; vsh.instantiate(); vsh->set_code(VEHICLE_SHADER);
@@ -1261,7 +1299,7 @@ void RidePort::_process(double delta) {
     { geo::CityData* cdp = &m.rideCity; m.skyline.reset(new cityport::SkylinePort(m.simRoot, &m.gmats, m.root, m.cityId, [cdp](double x, double z) { return cdp->heightAt(x, z); })); if (!m.skyline->count()) m.skyline.reset(); }  // render/landmarks.ts placeSkyline + sf/far-clusters.ts
     if (auto sh = m.ground.statues.shared()) { m.statuePool = memnew(StatuePool); m.statuePool->set_name("statues"); m.simRoot->add_child(m.statuePool); m.statuePool->setup(sh, &m.gmats); }
     if (m.trams) {
-      m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); } };
+      m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); mp->trams->sim().watch = mp->loop->freeStep ? &mp->traffic->watch : nullptr; } };
       // game.ts:1720 life.trackDirection: which way a street track runs, from where it lies in its street (the map graph's edges near the track's middle)
       mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) -> std::optional<geo::sim::TrackDir> {
         using geo::jsHypot; using geo::jsMax; using geo::jsMin;
@@ -1303,6 +1341,7 @@ void RidePort::_process(double delta) {
         return geo::sim::TrackDir{side > 0 ? 1 : -1, bestD, geo::sim::laneOf(*bestE), false};
       };
     }
+    if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph));   // people
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
     // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
     m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest
@@ -1347,6 +1386,7 @@ void RidePort::_process(double delta) {
   for (int s = 0; s < steps; s++) {
     // the game's frame (game/loop.hpp): the rider, the sims, the collisions — and no driver: with no destination the rider holds the course (RIDE-PORT.md)
     const double t0 = nowMs(); m.fPre = t0 - f0;
+    if (m.freeRider) { barsS = barsHeld ? barsS + dt : 0; m.freeRider->steer = fastWanted || std::fabs(barsHeld) < 1 || barsS > PICK_TAP_S ? barsHeld : 0; m.freeRider->wet = lk::state().WETNESS; }   // free rider (where turns are picked, a tap picks and a held key steers)
     m.out = m.loop->step(dt);
     m.haveOut = true;
     const geo::ride::FrameOut& o = m.out; if (energy) { if (o.riding) energy->spend(0, dt); else if (m.loop->holdWhy.empty()) energy->spend(std::max(0.0, energy->allowed(power)), dt); }   // game.ts:3778
@@ -1555,6 +1595,7 @@ void RidePort::_process(double delta) {
       if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
+    if (m.trace) { m.trace->update(obsOn ? obsX : m.out.at.x, obsOn ? obsZ : m.out.at.z); eng::traceGrid(m.trace.get()); lamps::feed(obsOn ? obsX : m.out.at.x, obsOn ? obsZ : m.out.at.z); tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
     if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }
 
@@ -1564,13 +1605,13 @@ void RidePort::_process(double delta) {
     if (std::isfinite(o.at.x) && std::isfinite(o.groundY)) {
       // rider.ts:514 a tip-over after a collision is the cornering lean carried all the way (tumbleRoll in place of the lean)
       const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt;
-      Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean));
+      Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch);   // free rider: the slope and the dive of braking; a rail ride's pitch is 0
       m.rider->set_visible(!o.riderHidden); if (m.crowdF) m.crowdF->riderStanding(o.standing);
-      m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)o.groundY, (float)o.at.z)));
+      m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z)));
     }
     // game.ts:4314 first person: at the rider's eyes, looking down a little so the bars are in the picture; the view turns after the bike's heading and leans with part of its lean
     constexpr double FPV_MIN_Z = 0.3, FPV_FOV = 1.4, FPV_PITCH = 0.4, FPV_ROLL = 0.6, FPV_TURN = 10, FPV_LEAN_MAX = 0.35;   // game.ts:3158 FPV
-    double el[3]; const bool fpv = cam && firstPerson && !freeCamera && !o.riding && m.crowdF && m.crowdF->riderEye(o.state.crank, el);
+    double el[3]; const bool fpv = cam && (o.view >= 0 ? o.view == 0 : firstPerson) && !freeCamera && !o.riding && m.crowdF && m.crowdF->riderEye(o.state.crank, el);
     if (cam && fpv != m.fpvOn) {
       m.fpvOn = fpv; if (fpv) { m.fpvHeading = o.pose.heading; m.chaseFov = cam->get_fov() - (float)m.feltFov; m.chaseNear = cam->get_near(); }
       cam->set_fov(fpv ? (float)(FPV_FOV * 180 / 3.14159265358979) : m.chaseFov); cam->set_near(fpv ? (float)FPV_MIN_Z : m.chaseNear);
@@ -1581,7 +1622,7 @@ void RidePort::_process(double delta) {
     }
     if (fpv) {
       m.fpvHeading += std::remainder(o.pose.heading - m.fpvHeading, 2 * 3.14159265358979) * std::min(1.0, delta * FPV_TURN);
-      const Vector3 e = m.rider->get_transform().xform(Vector3((float)el[0], (float)el[1], (float)el[2]));
+      const Vector3 e = m.rider->get_transform().xform(Vector3((float)el[0], (float)el[1], (float)el[2])) + Vector3(0, (float)((1 - BOB_BIKE) * o.bob), 0);
       const double ahead = o.target.y - 1.9 + 0.4 * o.tuck, tilt = std::atan2(ahead + 1.3 - e.y, 12) - FPV_PITCH, roll = FPV_ROLL * std::clamp(o.pose.lean, -FPV_LEAN_MAX, FPV_LEAN_MAX);   // (ahead: the road's height there, out of the chase camera's aim)
       const Basis look = Basis(Vector3(0, 1, 0), (float)m.fpvHeading) * Basis(Vector3(1, 0, 0), (float)-tilt) * Basis(Vector3(0, 0, 1), (float)roll);
       const Vector3 fwd = look.get_column(2), up = look.get_column(1), at(e.x, e.y, -e.z);
@@ -1691,7 +1732,7 @@ std::vector<RidePort::Sight> RidePort::landmarkPlaces() const { std::vector<Sigh
 double RidePort::speedup() const { return play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; }
 void RidePort::set_steering(int how) { steering = how; set_mode(play); }
 void RidePort::set_mode(const std::string& mode) {
-  play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = play == "couch" ? std::optional<double>() : std::optional<double>(12.0); m.frame->ride.speedup = speedup(); m.nav->fast = steering ? steering == 1 : play == "couch";
+  play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = play == "couch" ? std::optional<double>() : std::optional<double>(12.0); m.frame->ride.speedup = speedup(); fastFrom(); m.nav->fast = fastWanted && !m.freeRider;
 }
 void RidePort::set_energy(bool on) { if (!on) energy.reset(); else if (!energy) energy = std::make_shared<geo::sim::Energy>(); }
 void RidePort::refill() { if (energy) { energy->level = 1; energy->bonked = false; } }
@@ -1702,7 +1743,7 @@ void RidePort::take_exit(double edge) {
 RidePort::Hud RidePort::hud() const {
   Hud h; if (!I || !ready || !I->haveOut || !I->loop) return h; Impl& m = *I; h.ok = true; h.speed = m.out.state.speed; h.dist = m.dist; h.sim = m.simT(); h.held = !m.loop->holdWhy.empty(); h.region = m.region; h.x = m.out.at.x; h.z = m.out.at.z; h.heading = m.out.heading;
   h.aboard = m.transit && m.transit->aboard(); h.bumpSeq = (double)m.bumpSeq; h.bumpMs = m.bannerMs; h.bumpTitle = m.bumpTitle; h.bumpSub = m.bumpSub; if (energy) { h.energyOn = true; h.energy = energy->level; h.bonked = energy->bonked; }
-  h.picking = !m.nav->fast && !h.aboard;
+  h.picking = !fastWanted && !h.aboard;
   if (h.picking) {
     const auto j = m.nav->next(); using geo::ride::Turn; h.deadEnd = j.deadEnd; h.junction = !j.passThrough; h.ahead = j.ahead; h.committed = m.nav->isCommitted(); const Turn t = m.nav->requested(); h.want = t == Turn::Left ? -1 : t == Turn::Right ? 1 : 0;
     if (h.junction) { for (const auto& x : j.exits) h.offered |= x.turn == Turn::Left ? 1 : x.turn == Turn::Straight ? 2 : 4; const auto* w = geo::ride::resolve(j.exits, t); h.picked = m.nav->requestedEdge() ? (double)*m.nav->requestedEdge() : w ? (double)w->edgeId : 0;
@@ -1723,7 +1764,20 @@ void RidePort::set_deliveries(bool on) { if (jobs && !on && I && I->ddrv) I->ddr
 bool RidePort::accept() { if (!I || !I->ddrv) return false; const auto e = I->ddrv->delivery.accept(); I->ddrv->onDelivery(e); return !e.empty(); }
 bool RidePort::decline() { if (!I || !I->ddrv) return false; auto& d = I->ddrv->delivery; const auto e = d.phase == geo::game::Phase::offered ? d.decline() : d.forfeit(); I->ddrv->onDelivery(e); return !e.empty(); }
 bool RidePort::eat() { if (!I || !I->ddrv) return false; const auto e = I->ddrv->delivery.eat(); I->ddrv->onDelivery(e); return !e.empty(); }
+// free rider ----
+void RidePort::set_free(bool on) {
+  freeOn = on; if (!I || !I->loop) return; Impl& m = *I; if (!m.freeWorld) on = false;
+  if (on && !m.freeRider) { m.freeRider.reset(new geo::ride::FreeRider(*m.nav, *m.graph, *m.frame, *m.freeWorld)); geo::game::attachFree(*m.loop, *m.freeRider); m.nav->hold(0); m.lastAxis = 0; }
+  if (!on && m.freeRider) { m.loop->freeStep = nullptr; m.freeWorld->open = nullptr; m.freeWorld->level = nullptr; m.freeRider.reset(); m.frame->ride.set(std::max(0.0, m.out.state.speed)); }
+  m.nav->fast = fastWanted && !m.freeRider; set_view(viewWanted);
+}
+void RidePort::set_view(int v) { viewWanted = std::clamp(v, 0, 2); firstPerson = viewWanted == 0; if (I && I->freeRider) I->freeRider->cam.chosen = viewWanted; }
+void RidePort::bars(double x) { if (!I || !I->freeRider) return; barsHeld = I->transit && I->transit->aboard() ? 0 : std::clamp(x, -1.0, 1.0); }
+void RidePort::brake(double x) { if (I && I->freeRider) I->freeRider->brake = std::clamp(x, 0.0, 1.0); }
+void RidePort::hop(bool down) { if (I && I->freeRider) I->freeRider->hop = down; }
+bool RidePort::picking() const { return !fastWanted; }
 void RidePort::hold(int dir) {
+  if (I && ready && I->freeRider) { bars(dir); return; }   // free rider
   if (!I || !ready || !I->nav || !I->nav->fast) return; Impl& m = *I; if (dir && dir != m.lastAxis) m.nav->tap(dir); m.nav->hold(dir); m.lastAxis = dir; if (dir) m.frame->ownChoiceAt = m.nav->next().nodeId;
 }
 std::vector<RidePort::PathLine> RidePort::turn_lines(double within, double length, std::string& key) const {
@@ -1749,7 +1803,7 @@ std::string RidePort::region() const { return I ? I->region : ""; }
 void RidePort::steer(int dir) {
   if (I && ready && I->transit && I->transit->aboard()) return;   // (nobody steers a tram)
   if (!I || !ready || !I->nav) return; Impl& m = *I; geo::ride::Navigator& n = *m.nav; using geo::ride::Turn; constexpr double TURN_SOON_S = 6;
-  if (dir == 2) { n.turnAround(); return; } if (n.fast) { if (dir == 0) n.nudge(0); return; }
+  if (dir == 2) { n.turnAround(); return; } if (m.freeRider && fastWanted) return; if (n.fast) { if (dir == 0) n.nudge(0); return; }
   const auto j = n.next(); const bool far = j.passThrough || j.ahead / std::max(2.0, m.out.state.speed) > TURN_SOON_S;
   if (dir == 0 && !n.isCommitted() && n.requested() != Turn::Straight) { n.request(Turn::Straight); m.frame->ownChoiceAt = j.nodeId; return; }
   if (far) n.nudge(dir); else { n.request(dir < 0 ? Turn::Left : dir > 0 ? Turn::Right : Turn::Straight); m.frame->ownChoiceAt = j.nodeId; }

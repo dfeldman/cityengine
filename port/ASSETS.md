@@ -252,3 +252,36 @@ To do:
 `port/assets/ui/food.png` (59 pictures, 80 px each, one sheet) comes from Google's Noto Emoji, https://github.com/googlefonts/noto-emoji, folder `2D/png/128`, commit `3f09871afd5de7289104b2feb6192f5c196af32a`. `port/tools/ui-food.py` fetches only the emoji that the order lists use and makes the sheet and its index (`port/engine/app/ui/food_index.hpp`).
 
 Licence: at that commit the repository's `LICENSE` file is the SIL Open Font License 1.1 (Copyright 2013 Google LLC), while its README says that the fonts are under the OFL 1.1 and "tools and most image resources" under the Apache License 2.0. The two do not agree about the pictures; both allow use and redistribution in a game with the notice kept. The menu's About page credits them.
+
+## Real shops: `public/cities/<city>/pois.bin` (2026-12-22)
+
+Made by `port/tools/poi-bake.py`, read by `port/geo/pois.hpp`; `geo/signs.hpp` hangs each place's name over a street-front bay. Paris 2.9 MB (113,675 places), San Francisco 0.65 MB (23,368). Each folder also gets `pois.LICENSE.txt`, which travels with the file into the data packs.
+
+| Source | Licence | Records kept (Paris / SF) | What it asks |
+|---|---|---|---|
+| OpenStreetMap (the city's tiles; tags and streets from the Geofabrik extracts in `tools/cache/osm`) | ODbL 1.0 | 57,782 / 7,380 | Credit "© OpenStreetMap contributors"; the merged `pois.bin` is an ODbL database and must be offered under ODbL |
+| Overture Maps places, release 2026-12-16.0: records from Meta, Microsoft and several sources together | CDLA-Permissive-2.0 | 21,707 / 5,911 | Ship or link the licence with the data |
+| Overture places: BrightQuery alone | CDLA-Permissive-2.0 | 11,631 / 3,267 | as above |
+| Overture places: Foursquare OS Places | Apache-2.0 | 20,395 / 6,698 | Ship or link the licence, keep the Foursquare notice, say the data was changed |
+| Overture places: AllThePlaces | CC0-1.0 | 2,160 / 112 | nothing |
+
+Not used: DataSF "Registered Business Locations" (PDDL; many home and sole-trader registrations), APUR BDCOM (ODbL; a survey of activities by address, to my knowledge without trading names, not fetched), Foursquare's own download (Overture already carries it). The game's About page does not yet credit Overture or Foursquare.
+
+## People on foot (`assets/people/`, made by `tools/people/`)
+
+55 dressed bodies: MakeHuman shapes and faces, dressed from the files below, cut to 11,000 / 4,000 / 1,300 triangles and packed. The colours of the clothes are changed in the game.
+
+| Source | Maker | Licence | Credit |
+|---|---|---|---|
+| Outfits, "A deep grey-green loose hooded sweatshirt", "Beige Business Suit with Short Skirt", "Black Acetate Loose-Fit Blouse", "Black Denim Overall Dress", "Black Drawstring Skirt", "Black Dress", "Black Floor-Length Wide-Leg Pants", "Black Leather Belted Skirt", "Black Loose-Fitting Patched Hoodie", "Black Sleeveless Cotton Dress With Chain", "Black and White Woven Bubble Sleeve Dress", "Black business suit set", "Black jacket coat", "Black simple outfit", "Brown jacket coat", "Chiffon Dress", "Color Block Zip-up Hoodie", "Cowboy Shirt", "Dark Blue Irregular Pleated Loose Midi Skirt", "Distressed Denim Suit", "Green and white hoodie", "Jacket Coat", "Khaki short-sleeved shorts sports suit", "Khaki woven symmetrical loose jacket", "Knitted Hooded Short Sweater/hoodie", "Long-Sleeved Jacket Paired with Shorts", "Man Black Business Suit", "Navy Blue Casual Suit With White Jeans", "Outwear- Look-3", "Patchwork floral dress", "Pink Short Leather Jacket", "Polka Dot Dress", "Purple Down Coat", "Red and black plaid Christmas suit", "Sweatshirt and jacket and workwear pants", "White Suit Set", "White shirt black leather skirt outfit", "Wide-Shoulder Blazer and Skirt Ensemble", "Women's form-fitting waist dress", "brown outwear" (Sketchfab) | Style3D CG | CC BY 4.0 | name, maker and licence in the credits; changed (simplified, refitted, recoloured) |
+| Winter coat, jeans, half boots, knee boots, tennis, running and comfortable sneakers (MakeHuman community) | punkduck | CC BY 4.0 | as above |
+| Knitted sweaters 1 and 2, trousers 2, knitted hat, oxford and monk strap shoes (MakeHuman community) | Mindfront (Sweden) | CC BY 4.0 | as above |
+| Sneakers (MakeHuman community) | culturalibre | CC BY 4.0 | as above |
+| Striped shirt (MakeHuman community) | EWS | CC BY 4.0 | as above |
+| T-shirt, fisherman sweater, wool trousers, suits, shift dress, full skirt, ankle boots, ballet flats (MakeHuman community) | MRT / toigo | CC0 | nothing |
+| Body shapes, hair, brows, eyes, fedora, casual and elegant suit | MakeHuman team | CC0 | nothing |
+| Skins | MakeHuman team, toigo, onlytheghosts, mindfront, callharvey3d, cutoff3d, skalldyrssuppe, jartur69 | CC0 | nothing |
+| Walks and stands: 100STYLE motion capture (Neutral, HandsInPockets, Rushed, Old) | Ian Mason, Sebastian Starke, Taku Komura | CC BY 4.0 | "100STYLE dataset, Mason, Starke and Komura, 2022"; changed (cut to loops, moved to another skeleton) |
+| Talking, waiting, sitting, jogging: Universal Animation Library | Quaternius | CC0 | nothing |
+
+Left out because no maker is recorded in the library: scailman_low-heeled_boots ("Unknown"), cortu_cargo_pants and namuhekam_male_polo_shirt (no author field). Left out because they came out badly: Black Casual Business Suit, Dark gray vest pleated long skirt suit (refused by the undressed check), Sheepskin Wool Patchwork Coat Set, Shirt sweater jeans suit, Red pleated sleeveless dress.

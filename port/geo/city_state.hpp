@@ -343,7 +343,7 @@ inline std::function<std::optional<double>(double, double)> waterLookup(std::vec
 }
 
 // ---- the junctions and outlines City.ingest files (city.ts:2085-2430) ----
-struct Arm { double ux = 0, uz = 0, half = 0; bool foot = false; std::string surface; bool raised = false; double edgeId = 0; };
+struct Arm { double ux = 0, uz = 0, half = 0; bool foot = false; std::string surface; bool raised = false; double edgeId = 0;  bool arrives = true; };  // arrives (port-only): traffic comes in along it (signal_heads.hpp)
 struct Junction { XZ at{}; double radius = 0, walk = 0; int edges = 0; std::vector<Arm> arms; bool park = false; };
 struct Outline { std::vector<XZ> ring; double x0 = 0, x1 = 0, z0 = 0, z1 = 0; std::optional<double> lid; };
 struct BentOutline { std::vector<XZ> ring; double x0 = 0, x1 = 0, z0 = 0, z1 = 0; bool tracks = false; };
@@ -672,7 +672,7 @@ class City {
         for (const End& en : ends) {
           const double dx = en.to.x - en.from.x, dz = en.to.z - en.from.z;
           const double len = jsOr1(jsHypot({dx, dz}));
-          const Arm arm{dx / len, dz / len, e.width / 2, e.foot, e.surface, raised, e.id};
+          Arm arm{dx / len, dz / len, e.width / 2, e.foot, e.surface, raised, e.id}; arm.arrives = !e.oneway || en.id == e.b;
           const double r = e.width / 2 + 0.7;
           if (Junction* got = nodes.find(en.id)) {
             got->radius = std::max(got->radius, r);

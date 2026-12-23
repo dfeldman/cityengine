@@ -4,9 +4,11 @@
 // vehicles the rider's planners see: traffic.ts:440) are ported; the loops over them are plannable() / withTrams() as in the TS.
 #pragma once
 #include <atomic>
+#include <type_traits>
 #include <deque>
 #include <memory>
 #include "common.hpp"
+#include "free_watch.hpp"
 #include "signals.hpp"
 #include "terrain.hpp"
 
@@ -46,6 +48,8 @@ struct Vehicle {
   uint64_t uid = nextUid();  // object identity (the TS compares Vehicle objects: heldBy; ids are -1 for trams and parked cars)
   std::string transit;  // traffic.ts:79 a streetcar or cable car standing in for a vehicle (setTransit): what to call it; "" = undefined
   Driver driver;
+  // PORT-ONLY, a free rider (updateFree): how far the car is off its lane's middle to go round somebody, where it wants to be, until when it looks past people on foot, how it stands to its street
+  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
 };
 
 struct TrafficConfig { double density = 0, range = 0; };
@@ -125,6 +129,7 @@ class Traffic {
   /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): what is cached by their ids goes */
   void forgetEdges(const std::unordered_set<Id>& ids) {
     for (Id id : ids) profPts.erase(id);
+    traps.clear();
     streets.erase(std::remove_if(streets.begin(), streets.end(), [&](const RideEdge* e) { return ids.count(e->id) > 0; }), streets.end());  // last frame's list: setTransit reads it before the next update (a jump far away crashed on it)
   }
   void edgesInUse(std::unordered_set<Id>& out) const { for (const auto& v : vehicles) { out.insert(v->edgeId); if (v->next) out.insert(v->next->edgeId); } }
@@ -142,6 +147,38 @@ class Traffic {
   }
   double clock() const { return t; }   // (port) what the signals are asked with: the lamps show the same
   bool privateCarOn(const Vehicle& v, const RideEdge& e) const { return !mayUse(v, e); }   // (port) for the report: where it may not be
+  // ---- PORT-ONLY: a FREE rider (free_watch.hpp). updateFree is update() for a rider who is only a pose: he is looked for along each vehicle's own path, followed, passed with
+  // FREE_AIR where there is room, braked for when he swerves or comes the wrong way, and never waited for for ever. Without it nothing here changes (the goldens).
+  FreeWatch watch;
+  /** a street's height there (what the vehicles' `level` is) */
+  std::optional<double> levelAt(const RideEdge& e, double s) { return hasHeights(e) ? std::optional<double>(profile(e, s).y) : std::nullopt; }
+  bool free = false, abreast = true;   // abreast: several lanes on wide one-way streets (slotsOf)
+  struct FreeStats { long rounds = 0, releases = 0, stops = 0; } freeStats;
+  /** `walkers`: the crowd (Crowd::all()), of whom those near the rider are looked for in the road; null = none */
+  template <class W = std::vector<int>>
+  std::vector<Collision> updateFree(double dt, const FreePose& pose, const std::vector<const RideEdge*>& edgesNear, const W* walkers = nullptr) {
+    free = true;
+    if (dt > 0) watch.set(pose, dt);
+    watch.feet.clear();
+    if constexpr (!std::is_same<W, std::vector<int>>::value) if (walkers) for (auto& wp : *walkers) {
+      const auto& w = *wp;
+      if (w.kind == std::decay_t<decltype(w.kind)>::Cycle || std::fabs(w.at.x - pose.at.x) > FREE_SEE || std::fabs(w.at.z - pose.at.z) > FREE_SEE) continue;
+      const double v = w.speed;
+      watch.feet.push_back({w.at.x, w.at.z, std::sin(w.heading) * v, std::cos(w.heading) * v, w.y ? w.y : w.level});
+    }
+    RiderNow r; r.at = pose.at; r.heading = pose.heading; r.speed = jsMax(0, jsMin(pose.speed, jsHypot({watch.vx, watch.vz}) * 1.1 + 0.2)); r.edgeId = -1; r.box = watch.box; r.y = pose.y;
+    return update(dt, pose.on ? &r : nullptr, pose.at, edgesNear);
+  }
+  /** what a free rider can run into, within `reach` of p: cars, buses, two-wheelers, trams and parked cars; not those that let him through (`passed`) */
+  void movingBoxes(Point p, double reach, std::vector<MovingBox>& out) {
+    std::vector<Vehicle*> list = withTrams(); const size_t moving = list.size(); for (Vehicle* q : parkedList()) if (std::find(list.begin(), list.end(), q) == list.end()) list.push_back(q);
+    for (size_t k = 0; k < list.size(); k++) {
+      Vehicle& v = *list[k];
+      if (v.passed || std::fabs(v.at.x - p.x) > reach + 8 || std::fabs(v.at.z - p.z) > reach + 8) continue;
+      const Box b = boxOfV(v); MovingBox m; m.x = b.x; m.z = b.z; m.halfLen = b.halfLen; m.halfWid = b.halfWid; m.heading = b.heading; m.vx = std::sin(b.heading) * v.speed; m.vz = std::cos(b.heading) * v.speed;
+      m.bottom = v.y ? v.y : v.level; m.kind = !v.transit.empty() ? 3 : k >= moving ? 4 : v.kind == VehicleKind::Bus ? 1 : v.ride != TwoWheel::None ? 2 : 0; m.height = BOX_HEIGHT[m.kind]; m.id = v.uid; out.push_back(m);
+    }
+  }
   bool squeeze = true;
   double squeezeAfter = 5, squeezeLate = 15;
   bool rechooseOn = false;
@@ -679,6 +716,7 @@ class Traffic {
   }
 
   bool blindAlley(const RideEdge& n, int dir) {  // :1097
+    if (free) return trapFree(n, dir);
     if (n.kind != "service") return false;
     const Node* far = g.findNode(dir > 0 ? n.b : n.a);
     if (!far) return false;
@@ -754,6 +792,7 @@ class Traffic {
   void choose(Vehicle& v, const RideEdge& e, Id node) {  // :1198
     std::vector<XE> xs;
     for (auto& x : exitsOf(node, e.id)) if (allowed(*x.n, x.dir)) xs.push_back(x);
+    if (xs.empty() && free) for (auto& x : exitsOf(node, e.id)) if (narrowFree(*x.n, x.dir)) xs.push_back(x);
     if (xs.empty()) return;
     if (v.kind == VehicleKind::Bus) { auto o = busOnward(node, e.id); v.next = o ? std::optional<Next>(Next{o->edgeId, o->dir, o->turn}) : std::nullopt; return; }
     bool open = false, legal = false;
@@ -853,9 +892,10 @@ class Traffic {
       const double rad = radiusAt(node);
       auto q = laneCache.find(laneKey(v.next->edgeId, v.next->dir));
       Vehicle* last = q != laneCache.end() && !q->second.empty() ? q->second.back() : nullptr;
+      if (free && last) { last = nullptr; for (size_t k = q->second.size(); k-- > 0;) if (sameTrack(v, *q->second[k])) { last = q->second[k]; break; } }
       double taken = 0;
       for (Vehicle* o : boxed) {
-        if (o == &v || !o->inBox || o->edgeId == v.next->edgeId || !o->next || o->next->edgeId != v.next->edgeId || o->next->dir != v.next->dir) continue;
+        if (o == &v || !o->inBox || o->edgeId == v.next->edgeId || !o->next || o->next->edgeId != v.next->edgeId || o->next->dir != v.next->dir || (free && !sameTrack(v, *o))) continue;
         taken += 2 * halfLen(*o) + o->driver.s0;
       }
       if (out) {
@@ -863,7 +903,7 @@ class Traffic {
         if (room - taken < rad + 2 * halfLen(v) + v.driver.s0 + 2 && v.still.value_or(0) < 20) { v.refused = "no room beyond"; return false; }
       }
     }
-    if (rider && v.next && !otherLevel(*rider, v) && !(rider->edgeId == e.id && rider->dir == v.dir)) {
+    if (rider && v.next && !(free && (v.passed || v.still.value_or(0) > (watch.standing() ? FREE_WAIT_SLOW : FREE_WAIT_KERB))) && !otherLevel(*rider, v) && !(rider->edgeId == e.id && rider->dir == v.dir)) {
       const Node* nd = g.findNode(node);
       const double cr = radiusAt(node);
       const RideEdge* out = g.findEdge(v.next->edgeId);
@@ -872,6 +912,7 @@ class Traffic {
       const double reach = jsMin(rider->speed * clearIn, toNode + cr);
       if (nd && out && toNode < cr + 1.5 + reach && crossesRider(v, e, *out, node, *rider, reach)) { v.refused = toNode < cr + 1.5 ? "rider in junction" : "rider arriving"; return false; }
     }
+    if (free && signals && v.next && linkLight(v, node) < radiusAt(node) + 2 * halfLen(v) + 1 && v.still.value_or(0) < 60) { v.refused = "light beyond"; return false; }
     bool clear = true;
     {
       auto bi = boxes.find(node);
@@ -928,6 +969,7 @@ class Traffic {
     return true;
   }
 
+  static bool boxHere_(const Vehicle& v, Id node) { return v.inBox && v.inBox->nodeId == node && v.inBox->from == v.edgeId; }
   // :1470 drive: one vehicle's IDM step
   void drive(Vehicle& v, double dt, Lanes& lanes, std::unordered_map<Id, std::vector<Vehicle*>>& boxes, const RiderNow* rider) {
     const RideEdge& e = g.edge(v.edgeId);
@@ -943,10 +985,13 @@ class Traffic {
     const std::vector<Vehicle*>& lane = laneOfKey(v.edgeId, v.dir);
     int i = -1;
     for (size_t k = 0; k < lane.size(); k++) if (lane[k] == &v) { i = (int)k; break; }
-    if (i > 0) { Vehicle* a = lane[i - 1]; obstacles.push_back({(a->s - v.s) * v.dir - halfLen(v) - halfLen(*a) - turning(*a), a->speed}); whys.push_back("car " + std::to_string(a->id)); }
+    if (free) slotFree(v, e, toGo_);
+    int li = i - 1; if (free) while (li >= 0 && !sameTrack(v, *lane[li])) li--;
+    if (li >= 0) { Vehicle* a = lane[li]; obstacles.push_back({(a->s - v.s) * v.dir - halfLen(v) - halfLen(*a) - turning(*a), a->speed}); whys.push_back("car " + std::to_string(a->id)); }
     else if (v.next && toGo_ < CHOOSE) {
       const auto& nl = laneOfKey(v.next->edgeId, v.next->dir);
       Vehicle* last = nl.empty() ? nullptr : nl.back();
+      if (free) { last = nullptr; for (size_t k = nl.size(); k-- > 0;) if (sameTrack(v, *nl[k])) { last = nl[k]; break; } }
       if (last) {
         const RideEdge& n = g.edge(v.next->edgeId);
         obstacles.push_back({toGo_ + (last->dir > 0 ? last->s : n.length - last->s) - halfLen(v) - halfLen(*last), last->speed});
@@ -978,7 +1023,8 @@ class Traffic {
         whys.push_back(o->transit.empty() ? "tram" : o->transit);
       }
     }
-    if (rider && rider->edgeId == v.edgeId && !v.bumped && !v.passed) {
+    if (free) { heldFree(v, dt); lookFree(v, e, node, obstacles, whys, v0); }
+    else if (rider && rider->edgeId == v.edgeId && !v.bumped && !v.passed) {
       const double ahead = (rider->s - v.s) * v.dir;
       const double tail = halfLen(v) + SIZE_bike.len / 2;
       double r0, r1;
@@ -1013,7 +1059,8 @@ class Traffic {
         if (best && bestClear < CYCLE_LOOK) { obstacles.push_back({jsMax(0, bestClear), best->speed}); whys.push_back("crowd cyclist"); }
       }
     }
-    {
+    if (free) shiftFree(v, e, dt);
+    else {
       const double want = v.pass ? *v.pass : laneOf(e);
       const double step = jsMax(PASS_RATE, PASS_SHIFT * v.speed) * dt;
       v.lane += clamp(want - v.lane, -step, step);
@@ -1047,7 +1094,7 @@ class Traffic {
       }
       if (have) { obstacles.push_back({jsMax(0, bestHit - 0.75), bestSpeed}); whys.push_back("car " + std::to_string(bestO->id)); }
     }
-    if (rider && !v.bumped && !v.passed && (rider->speed < 1.5 || v.speed < 3) && jsHypot({rider->at.x - v.at.x, rider->at.z - v.at.z}) < 26 && !otherLevel(*rider, v)) {
+    if (!free && rider && !v.bumped && !v.passed && (rider->speed < 1.5 || v.speed < 3) && jsHypot({rider->at.x - v.at.x, rider->at.z - v.at.z}) < 26 && !otherLevel(*rider, v)) {
       Box box = boxOfV(v);
       if (v.pass) { const double d0 = *v.pass - v.lane; box.x += std::cos(v.heading) * d0; box.z -= std::sin(v.heading) * d0; }
       const double fx = std::sin(v.heading), fz = std::cos(v.heading);
@@ -1057,8 +1104,12 @@ class Traffic {
       }
     }
 
-    const bool boxHere = v.inBox && v.inBox->nodeId == node && v.inBox->from == v.edgeId;
     bool refusedNow = false;
+    if (free && signals && v.next && toGo_ < CHOOSE) if (const double left = linkLight(v, node); left < 20) { obstacles.push_back({jsMax(0.05, toGo_ + left - halfLen(v) - 1.3 + d.s0), 0}); whys.push_back("may not enter"); v.refused = "light beyond"; }
+    if (free && boxHere_(v, node) && signals) {   // let in on green, then held short of the line until it is red: wait for the next one
+      const double line = toGo_ - halfLen(v) - radiusAt(node); if (line > 0.3 && line > v.speed * v.speed / 8 && signals->aspect(node, e.id, t) == Aspect::Red) { v.inBox.reset(); auto& b = boxes[node]; b.erase(std::remove(b.begin(), b.end(), &v), b.end()); }
+    }
+    const bool boxHere = boxHere_(v, node);
     if (toGo_ < CHOOSE && !v.next && !boxHere) choose(v, e, node);
     auto c = signals ? signals->control(node) : nullptr;
     const double radius = c ? c->radius : 6;
@@ -1221,11 +1272,140 @@ class Traffic {
     return true;
   }
 
+  // ---- PORT-ONLY: the free rider (updateFree)
+  /** a one-way lane too narrow for the port's rule (signals.hpp drives()) but wide enough for a car: used where there is no other way on (Paris has many, 3.4 m wide) */
+  static bool narrowFree(const RideEdge& e, int dir) { return !e.foot && e.kind != "cycleway" && e.kind != "service" && e.kind != "track" && e.width >= 2.8 && !(e.tunnel && !e.bore) && !(e.oneway && dir < 0) && (e.oneway || e.width >= 4.2); }
+  /** a street with no way on at its end: nobody turns into it (blindAlley, for every kind of street) */
+  bool trapFree(const RideEdge& n, int dir) {
+    if (n.oneway && dir < 0) return false;
+    const auto hit = traps.find(laneKey(n.id, dir)); if (hit != traps.end()) return hit->second;
+    const Node* far = g.findNode(dir > 0 ? n.b : n.a); if (!far) return false; bool trap = true; int roads = 0;
+    for (Id id : far->edges) { if (id == n.id) continue; const RideEdge* o = g.findEdge(id); if (!o) continue; roads++; const int d = o->a == far->id ? 1 : -1; if ((allowed(*o, d) || narrowFree(*o, d)) && !(o->kind == "service" && n.kind != "service")) trap = false; }
+    if (roads > 0) traps[laneKey(n.id, dir)] = trap;   // (no other street: its tile may not be in yet)
+    return trap;
+  }
+  std::unordered_map<int64_t, bool> traps;
+  /** wide one-way streets (the ring of the Etoile, SF's Fell or Mission) are driven several abreast: slot 0 is the port's lane, the others lie to its left. How many there are: */
+  int slotsOf(const RideEdge& e) { return abreast && e.oneway && e.width >= SLOT_MIN_WIDTH ? (int)jsMax(0, std::floor((laneOf(e) + e.width / 2 - SLOT_KERB) / SLOT_WIDE)) : 0; }
+  bool sameTrack(const Vehicle& v, const Vehicle& o) { const double a = jsMin(v.dev, v.slot), b = jsMax(v.dev, v.slot), hw = halfWid(v) + halfWid(o) + 0.15; return o.dev > a - hw && o.dev < b + hw; }
+  void slotFree(Vehicle& v, const RideEdge& e, double toGo_) {
+    if (v.inBox && v.inBox->from == e.id && v.inBox->turn != Turn::Straight) { v.slot = 0; return; }   // turning: into the lane of the street it turns into
+    int n = slotsOf(e); double want = 0;
+    if (v.next && toGo_ < SLOT_AHEAD) { const Turn turn = v.next->turn; const RideEdge* o = g.findEdge(v.next->edgeId); if (turn == Turn::Right) n = 0; else if (turn == Turn::Left) want = -SLOT_WIDE * n; else if (o) n = std::min(n, slotsOf(*o)); }
+    if (n > 0 && want == 0 && v.kind != VehicleKind::Bus) want = -SLOT_WIDE * (double)(v.uid * 2654435761u % 1000003 % (uint64_t)(n + 1));
+    if (want == v.slot) return;
+    if (std::fabs(want) < std::fabs(v.slot) && v.slot < -SLOT_WIDE * n - 0.1) { v.slot = want; return; }   // (its lane ends: whoever is ahead goes first)
+    if (std::fabs(v.dev - v.slot) < 0.1 && stripFree(v, want - v.dev, 5, 2)) v.slot = want;
+  }
+  /** the next street is a short link to a light that is not green: how far into it the stop line is (else INFINITY) */
+  double linkLight(const Vehicle& v, Id node) {
+    const RideEdge* n = g.findEdge(v.next->edgeId); if (!n || n->length > 45) return INFINITY; const Id far = n->a == node ? n->b : n->a; auto c = signals->control(far);
+    if (!c || c->kind != ControlKind::Lights) return INFINITY; const Aspect a = signals->aspect(far, n->id, t); return a == Aspect::Red || a == Aspect::Amber ? n->length - c->radius : INFINITY;
+  }
+  /** where the vehicle's middle will be `ahead` metres on, on its own path (street, junction curve, next street), `dev` off the lane's middle */
+  struct Way { const RideEdge *e = nullptr, *n = nullptr; bool out = false, in = false; Curve kOut, kIn; double rOut = 0, rNext = 0, rIn = 0; };
+  Way wayOf(const Vehicle& v, const RideEdge& e) {
+    Way w; w.e = &e;
+    if (v.next) { w.n = g.findEdge(v.next->edgeId); const Id node = endNode(v, e); if (w.n) { w.rOut = curveRadius(node, &e); w.rNext = curveRadius(node, w.n); w.out = curveThrough(node, e, *w.n, w.kOut); } }
+    const std::optional<InBox>& b = v.inBox && v.inBox->from != e.id ? v.inBox : v.prevBox;
+    if (b && b->from != e.id && b->nodeId == (v.dir > 0 ? e.a : e.b)) if (const RideEdge* f = g.findEdge(b->from)) { w.rIn = curveRadius(b->nodeId, &e); w.in = curveThrough(b->nodeId, *f, e, w.kIn); }
+    return w;
+  }
+  Point onWay(const Vehicle& v, const Way& w, double ahead, double dev, double& h) {
+    auto curve = [&](const Curve& k, double u) { u = clamp(u, 0, 1); const double a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u, tx = 2 * (1 - u) * (k.C.x - k.E.x) + 2 * u * (k.X.x - k.C.x), tz = 2 * (1 - u) * (k.C.z - k.E.z) + 2 * u * (k.X.z - k.C.z); if (std::fabs(tx) + std::fabs(tz) > 1e-9) h = std::atan2(tx, tz); return Point{a * k.E.x + b * k.C.x + c * k.X.x + std::cos(h) * dev, a * k.E.z + b * k.C.z + c * k.X.z - std::sin(h) * dev}; };
+    auto straight = [&](const RideEdge& e, int dir, double s) { s = clamp(s, 0, e.length); const Point p = pointAlong(e.points, s), q = pointAlong(e.points, clamp(s + dir * 1.5, 0, e.length)); if (std::fabs(q.x - p.x) + std::fabs(q.z - p.z) > 1e-6) h = std::atan2(q.x - p.x, q.z - p.z); const double l = laneOf(e) + dev; return Point{p.x + std::cos(h) * l, p.z - std::sin(h) * l}; };
+    const RideEdge& e = *w.e; const double left = (v.dir > 0 ? e.length - v.s : v.s) - ahead, gone = e.length - left;
+    if (w.out && left < w.rOut) { if (left >= 0) return curve(w.kOut, (w.rOut - left) / (2 * w.rOut)); if (-left < w.rNext) return curve(w.kOut, 0.5 - left / (2 * w.rNext)); return straight(*w.n, v.next->dir, v.next->dir > 0 ? -left : w.n->length + left); }
+    if (w.in && gone < w.rIn) return curve(w.kIn, 0.5 + gone / (2 * w.rIn));
+    return straight(e, v.dir, v.s + v.dir * ahead);
+  }
+  double devAt(const Vehicle& v, double ahead) const { const double m = ahead * (v.speed < 3 ? FREE_SLOPE_SLOW : FREE_SLOPE); return v.dev + clamp(v.devWant - v.dev, -m, m); }
+  /** nobody comes, nobody is there: may the vehicle use the strip `shift` to its right (left < 0) for the next `far` metres, `T` seconds? */
+  bool stripFree(const Vehicle& v, double shift, double far, double T) {
+    const double fx = std::sin(v.heading), fz = std::cos(v.heading), hw = halfWid(v), hl = halfLen(v); const bool push = jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_PUSH;
+    for (Vehicle* o : withTrams()) {
+      if (o == &v || o->passed) continue; const double dx = o->at.x - v.at.x, dz = o->at.z - v.at.z; if (dx * dx + dz * dz > 90 * 90) continue; const double f = dx * fx + dz * fz, l = dx * fz - dz * fx, along = std::cos(o->heading - v.heading), c = std::fabs(along), s = std::sqrt(jsMax(0, 1 - c * c)), el = halfLen(*o) * c + halfWid(*o) * s, et = halfWid(*o) * c + halfLen(*o) * s;
+      if (std::fabs(l - shift) > hw + et + 0.25 || std::fabs(l) < hw + et - 0.3) continue;   // (one in the vehicle's own strip is what it follows anyway)
+      if (std::optional<double> a = levelOf(*o), b = levelOf(const_cast<Vehicle&>(v)); a && b && std::fabs(*a - *b) > LEVELS) continue;
+      if (push && o->speed < 0.3 && f > hl + el + 1) continue;
+      if (along < -0.3) { if (f > -hl - el && f - el - o->speed * T < far + hl + 4) return false; } else if (f < 0) { if (-f - el - hl < 1 + jsMax(0, o->speed - v.speed) * 2.2) return false; } else if (f - el - hl < far && o->speed < v.speed + 1.5) return false;
+    }
+    return true;
+  }
+  /** once a step: how long the rider has held it up */
+  void heldFree(Vehicle& v, double dt) { if (t - v.seenAt > 3 || v.speed > 2.5) v.held = 0; else if (v.speed < 0.6) v.held += dt; }
+  void lookFree(Vehicle& v, const RideEdge& e, Id node, std::vector<std::pair<double, double>>& obstacles, std::vector<std::string>& whys, double& v0) {
+    const double dx = watch.rider.at.x - v.at.x, dz = watch.rider.at.z - v.at.z, off = jsHypot({dx, dz}), hl = halfLen(v), hw = halfWid(v), still = jsMax(v.held, v.still.value_or(0)); (void)node;
+    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot; return; }
+    const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && t >= v.footOff && off < FREE_SEE;
+    if (v.rounding) {   // past him by now?
+      const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot; }
+    }
+    if (!rider && !people) { if (!v.rounding) v.devWant = v.slot; return; }
+    const double reach = jsMin(45, hl + 8 + v.speed * 1.5 + v.speed * v.speed / 4); const Way w = wayOf(v, e); PathPoint p[24]; int n = 0; double h = v.heading; const double from = hl * 0.6, step = jsMax(1.2, (reach - from) / 22);
+    for (double d = from; d <= reach && n < 24; d += step) { const Point q = onWay(v, w, d, devAt(v, d - from), h); p[n++] = {q.x, q.z, d}; }
+    if (v.rounding && rider) v0 = jsMin(v0, jsMax(3.5, jsMax(0, watch.rider.speed) + FREE_PASS_MORE));
+    if (!v.rounding) v.devWant = v.slot;
+    const Sight a = watch.look(p, n, hw + (still > FREE_WAIT_LAST ? 0.1 : 0.3), rider, false);
+    if (a.any()) {
+      if (a.gap - hl < 12) v.seenAt = t;
+      const double gap = a.gap - hl; const bool slow = std::fabs(a.speed) < 0.8, coming = a.speed < -0.8;
+      if (t >= v.tryAt && gap < 32 && (slow || coming || a.speed < v.cruise * FREE_SLOW_SHARE)) { v.tryAt = t + 0.25; roundFree(v, e, w, a, gap, slow, coming); }
+      const bool clearing = v.rounding && gap > 0.6 && slow;   // pulling out: at walking pace, as far as the nose is clear
+      obstacles.push_back({clearing ? gap + 1.2 : gap - (slow && still < FREE_WAIT_LAST ? FREE_STAND_OFF : 0.3), clearing ? 1.0 : jsMax(coming ? -6 : 0, a.speed)}); whys.push_back("rider in lane");
+      if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot; freeStats.releases++; }
+    }
+    if (people) {
+      const Sight f = watch.look(p, n, hw + 0.15, false, true);
+      if (f.any()) { obstacles.push_back({f.gap - hl - 0.2, jsMax(0, f.speed)}); whys.push_back("on foot"); if (still > FOOT_PATIENCE && f.gap - hl < 4) v.footOff = t + FOOT_OFF; }
+    }
+  }
+  /** go round him: the widest berth the street and the other traffic allow */
+  void roundFree(Vehicle& v, const RideEdge& e, const Way& w, const Sight& a, double gap, bool slow, bool coming) {
+    const double hw = halfWid(v), hl = halfLen(v), still = jsMax(v.held, v.still.value_or(0)), planned = devAt(v, a.gap), left = v.dir > 0 ? e.length - v.s : v.s;
+    const bool turning_ = (w.out && left - a.gap < w.rOut) || (w.in && e.length - left + a.gap < w.rIn);
+    const double base = laneOf(e), kerb = still > FREE_WAIT_KERB ? FREE_KERB : 0; double hi = e.width / 2 - 0.15 - hw - base + kerb, own = e.oneway ? -(e.width / 2) + 0.15 + hw - base - kerb : hw - base, lo = -(e.width / 2) + 0.15 + hw - base - kerb; if (turning_) { hi = jsMax(hi, 3.0); own = jsMin(own, -3.5); lo = jsMin(lo, -3.5); }
+    const double vp = jsMax(3.5, jsMin(v.cruise, jsMax(0, a.speed) + FREE_PASS_MORE)), T = coming ? gap / jsMax(1, v.speed - a.speed) + 1 : (jsMax(0, gap) + 2 * a.half + 2 * hl + 6) / jsMax(1.5, vp - jsMax(0, a.speed)), far = coming ? gap + 4 : vp * T;
+    if (!slow && !coming && !turning_ && left - hl - (w.out ? w.rOut : 6) < far && v.next && v.next->turn != Turn::Straight) return;   // (about to turn: stay behind him)
+    const double airs[4] = {FREE_AIR, FREE_AIR_TIGHT, FREE_AIR_SLOW, FREE_AIR_LAST}; const int na = still > FREE_WAIT_LAST ? 4 : still > FREE_WAIT_SLOW || coming ? 3 : 2;
+    for (int k = 0; k < na; k++) for (int side = -1; side <= 1; side += 2) {
+      const double dev = planned + a.side + side * (a.half + airs[k] + hw);
+      if (side > 0 ? dev > hi : dev < (coming ? own : lo)) continue;
+      if (side > 0 && !slow && !coming && a.side > -0.4) continue;   // on the right only of one who stands, comes, or rides far left
+      const bool over = side < 0 && dev < own - 1e-6; if (over && (T > 16 || (!slow && left - hl < far))) continue;
+      if (std::fabs(dev - v.dev) > 0.15 && !stripFree(v, dev - v.dev, far, T)) continue;
+      if (!v.rounding) freeStats.rounds++;
+      v.rounding = true; v.devWant = dev; return;
+    }
+  }
+  void shiftFree(Vehicle& v, const RideEdge& e, double dt) {
+    const double slope = v.speed < 3 ? FREE_SLOPE_SLOW : v.inBox && v.inBox->turn != Turn::Straight ? 0.4 : FREE_SLOPE, creep = v.rounding && jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_LAST ? 0.25 : 0, step = jsMax(slope * v.speed, creep) * dt, d = clamp(v.devWant - v.dev, -step, step);
+    v.dev += d; v.lane = laneOf(e) + v.dev; const double yaw = v.speed > 0.2 ? std::atan2(d, v.speed * dt) : v.yaw; v.yaw += clamp(yaw - v.yaw, -1.2 * dt, 1.2 * dt);
+  }
+  /** the last word: a vehicle never drives into the rider or somebody on foot */
+  bool blockedFree(Vehicle& v, const RideEdge& e, double dt) {
+    const double off = jsHypot({watch.rider.at.x - v.at.x, watch.rider.at.z - v.at.z}); const double reach = halfLen(v) + 3; const bool rider = watch.rider.on && !v.passed && off < reach && watch.level(levelOf(v), LEVELS); bool foot = false;
+    if (t >= v.footOff && off < FREE_SEE + 10) for (const auto& f : watch.feet) if (std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
+    const bool cars = v.still.value_or(0) < CAR_CLAMP; if (!rider && !foot && !cars) return false;
+    double h = v.heading; const Point q = onWay(v, wayOf(v, e), v.speed * dt, v.dev, h); const Box now = boxOfV(v), then = boxOf(q.x, q.z, h + v.yaw, sizeOf(v));
+    auto runs = [&](Box o, double grow) { if (overlap(then, o) && !overlap(now, o)) return true; o.halfLen += grow; o.halfWid += grow; if (!overlap(then, o)) return false; return !overlap(now, o) || jsHypot({o.x - q.x, o.z - q.z}) <= jsHypot({o.x - v.at.x, o.z - v.at.z}); };
+    if (cars) {   // nor into another vehicle (two arms of a tight crossing overlap); after CAR_CLAMP standing it squeezes by
+      const double cx = std::floor(v.at.x / NEAR_CELL), cz = std::floor(v.at.z / NEAR_CELL); Box a = then, b = now; for (Box* k : {&a, &b}) { k->halfLen -= CAR_SKIN; k->halfWid -= CAR_SKIN; }
+      for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { auto it = near.find(cellKey(cx + i, cz + j)); if (it != near.end()) for (Vehicle* o : it->second) {
+        if (o == &v || std::fabs(o->at.x - v.at.x) > 13 || std::fabs(o->at.z - v.at.z) > 13) continue; if (std::optional<double> p = levelOf(*o), q2 = levelOf(v); (p && q2) ? std::fabs(*p - *q2) > LEVELS : g.edge(o->edgeId).bore != e.bore) continue;
+        Box c = boxOfV(*o); c.halfLen -= CAR_SKIN; c.halfWid -= CAR_SKIN; if (overlap(a, c) && !overlap(b, c)) return true; } }
+    }
+    if (rider && runs(watch.box, 0.2)) return true;
+    if (foot) for (const auto& f : watch.feet) if (std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach && runs(Box{f.x, f.z, 0, FOOT_R, FOOT_R}, 0.02)) return true;
+    return false;
+  }
+
   // :1807
   bool move(Vehicle& v, double dt) {
     const RideEdge* ep = g.findEdge(v.edgeId);
     if (!ep) return false;
     const RideEdge* e = ep;
+    if (free && v.speed > 0 && blockedFree(v, *e, dt)) { v.speed = 0; v.waiting = true; freeStats.stops++; }
     v.s += v.dir * v.speed * dt;
     const double over = v.dir > 0 ? v.s - e->length : -v.s;
     if (over > 0) {
@@ -1235,7 +1415,7 @@ class Traffic {
       v.edgeId = n->id;
       v.dir = v.next->dir;
       v.s = v.dir > 0 ? over : n->length - over;
-      v.lane = laneOf(*n);
+      v.lane = laneOf(*n) + v.dev;
       v.pass.reset();
       v.next.reset();
       v.stoppedAt.reset();
@@ -1247,7 +1427,7 @@ class Traffic {
       if (gone > rad) v.inBox.reset();
     }
     Point aat; double ah;
-    if (arc(v, *e, aat, ah)) { v.at = aat; v.heading = ah; }
+    if (arc(v, *e, aat, ah)) { v.at = {aat.x + std::cos(ah) * v.dev, aat.z - std::sin(ah) * v.dev}; v.heading = ah; }
     else {
       const double s = clamp(v.s, 0, e->length);
       const Point p = pointAlong(e->points, s);
@@ -1257,6 +1437,7 @@ class Traffic {
       v.at = {p.x + std::cos(h) * v.lane, p.z - std::sin(h) * v.lane};
       v.heading = h;
     }
+    if (free) v.heading += v.yaw;
     v.y = e->raised ? std::optional<double>(profile(*e, v.s).y) : std::nullopt;
     v.level = hasHeights(*e) ? std::optional<double>(profile(*e, v.s).y) : std::nullopt;
     v.slope = hasHeights(*e) ? std::optional<double>((profile(*e, clamp(v.s + v.dir * 1.5, 0, e->length)).y - profile(*e, clamp(v.s - v.dir * 1.5, 0, e->length)).y) / 3) : std::nullopt;

@@ -464,6 +464,30 @@ inline void furnitureS13(City& c, TileBuild& T, FurnitureOut& F) {
     std::vector<const Arm*> drive;
     for (const Arm& a : n.arms) if (!a.foot && a.half >= 3) drive.push_back(&a);
     if (!lit.count(id)) continue;
+    if (fineSignals && style && (*style == "paris" || *style == "mastArm")) {
+      // PORT-ONLY (signal_heads.hpp): a light looks at the drivers it stops. Paris: on their right at the stop line, nothing beyond; San Francisco: beyond the junction on their right, the arm
+      // out over their lanes (at the line instead where a post cannot stand there). An arm nobody arrives by has none. The pedestrian head looks across the arm its pole stands on.
+      const bool us = *style == "mastArm";
+      for (const Arm* ap : drive) {
+        const Arm& a = *ap; if (!a.arrives) continue;
+        const Arm* over = nullptr; if (us) for (const Arm* o : drive) if (o != ap && o->ux * a.ux + o->uz * a.uz < -0.85) over = o;
+        for (int at = us ? 0 : 1; at < 2; at++) {   // 0 beyond, 1 at the line
+          const double set = (at == 0 ? -1 : 1) * (n.radius + (us ? 1.4 : 1.2)), half = at == 0 && over ? over->half : a.half, kerb = half + n.walk * 0.55;
+          double px = n.at.x + a.ux * set - a.uz * kerb, pz = n.at.z + a.uz * set + a.ux * kerb;
+          if (at == 1) if (const auto isle = islands::islandSpot(px, pz)) { px = isle->x; pz = isle->z; }
+          if (signalKerb.whyNoFurniture(px, pz, at == 0 ? 0.6 : 0.3) != nullptr) continue;
+          const double reach = a.half * 1.1 + n.walk * 0.55, facing = std::atan2(a.ux, a.uz), cs = std::cos(facing), sn = std::sin(facing), g = c.terrain->heightAt(px, pz);
+          const Arm* cross = at == 0 ? over : ap; const auto sf = signalFor(style, a.half, reach); if (!sf) break; placeModel(furniture, *sf->model, px, 0.15, pz, facing);
+          for (const SignalLamp& l : signalLamps(style, a.half, reach)) {
+            if (!l.ped.empty() && !cross) continue;
+            SignalHeadOut h; h.nodeId = id; h.edgeId = l.ped.empty() ? a.edgeId : cross->edgeId; h.facing = facing + l.facing; h.scale = l.scale; h.ped = l.ped;
+            for (const V3& q : l.at) h.at.push_back({px + q[0] * cs + q[2] * sn, g + 0.15 + q[1], pz - q[0] * sn + q[2] * cs}); F.heads.push_back(std::move(h));
+          }
+          break;
+        }
+      }
+      continue;
+    }
     for (const Arm* ap : drive) {
       const Arm& a = *ap;
       const double set = n.radius + 1.4;

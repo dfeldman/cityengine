@@ -57,6 +57,7 @@ class Ride {
   double speed() const { return v; }
   void cap(double world) { v = jsMin(v, world / speedup); }
   void halt() { v = 0; back = 0; }
+  void set(double world) { v = jsMax(0, world / speedup); }   // (the free rider: its body's own speed)
 
   // ride.ts:step (bike branch and the treadmill belt)
   RideState step(double dt, const Measured& m, bool treadmill, const std::string& surface, double grade, double cornerRadius_ = INFINITY,

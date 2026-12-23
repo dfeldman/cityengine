@@ -13,6 +13,8 @@
 #include "platform.hpp"
 #include "sokol_gfx.h"
 #include "sokol_log.h"
+#include "engine/trace.hpp"
+#include "trace_grid.hpp"
 
 namespace eng { Stats stats; }
 namespace {
@@ -26,13 +28,13 @@ struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; ~GpuSurface() { std
 struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t lastDirty = -1000, streamedAt = -1; size_t streamOff = 0; };
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
 struct Block { int slot, size; std::vector<Member> m; };
-struct TexSlot { const std::string* name; int slot; bool array, nearest, screen, black; };
+struct TexSlot { const std::string* name; int slot; bool array, nearest, screen, black, eng; };
 struct GpuShader {
   sg_shader sh{}; bool ok = false, canvas = false, trans = false, zwrite = true, ztest = true, skin = false, stencil = false, stRead = false, stWrite = false; int cull = 1, blend = 0, stRef = 0, id = 0; sg_compare_func stCmp = SG_COMPAREFUNC_ALWAYS;
-  std::vector<int> attrs; std::vector<Block> blocks; std::vector<TexSlot> texs; std::vector<std::pair<int, sg_sampler>> smps; std::unordered_map<uint64_t, sg_pipeline> pips; bool frameVs = false, frameFs = false;
-  std::vector<std::string> keep;   // names the desc points at while the shader is made
+  std::vector<int> attrs; std::vector<Block> blocks; std::vector<TexSlot> texs; std::vector<std::pair<int, sg_sampler>> smps; std::unordered_map<uint64_t, sg_pipeline> pips; bool frameVs = false, frameFs = false, trace = false, shadow = false;
+  std::string text; std::vector<std::string> keep;   // names the desc points at while the shader is made
 };
-struct MaterialGpu { uint32_t version = 0; GpuShader* sh = nullptr; std::vector<std::vector<uint8_t>> blocks; std::vector<Ref<Texture2D>> texs; int id = 0; };
+struct MaterialGpu { MaterialGpu* cast = nullptr; ~MaterialGpu() { delete cast; } uint32_t version = 0; int gen = 0; GpuShader* sh = nullptr; std::vector<std::vector<uint8_t>> blocks; std::vector<Ref<Texture2D>> texs; int id = 0; };
 Texture2D::~Texture2D() { delete gpu; }
 void Texture2DArray::update_layer(const Ref<Image>& im, int layer) { std::lock_guard<std::mutex> g(mu); if (layer < (int)pending.size()) { pending[(size_t)layer] = im; dirty = true; } }
 }  // namespace godot
@@ -71,13 +73,14 @@ static bool loadBundle() {   // one entry a line would be simpler to split, but 
 static const std::string* nm(const std::string& s) { return StringName(s.c_str()).p; }
 
 // ---- shaders ------------------------------------------------------------------------------------------------------------------------
+static sg_view matView(const std::string& n); static void vpOf(int w, int h);
 static sg_sampler samplerOf(bool nearest, bool mip, bool aniso, bool repeat) {
   static std::unordered_map<int, sg_sampler> c; const int k = nearest | mip << 1 | aniso << 2 | repeat << 3; auto it = c.find(k); if (it != c.end()) return it->second;
   sg_sampler_desc d{}; d.min_filter = d.mag_filter = nearest ? SG_FILTER_NEAREST : SG_FILTER_LINEAR; d.mipmap_filter = nearest ? SG_FILTER_NEAREST : SG_FILTER_LINEAR; d.max_lod = mip ? 1000.f : 0.f; d.min_lod = 0; d.wrap_u = d.wrap_v = d.wrap_w = repeat ? SG_WRAP_REPEAT : SG_WRAP_CLAMP_TO_EDGE; if (aniso && mip && !nearest) d.max_anisotropy = 4;
   if (!mip) d.max_lod = 0.001f; return c[k] = sg_make_sampler(&d);
 }
 static GpuShader* makeShader(const std::string& text) {
-  const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++; sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
+  const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++; g->text = text; sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
   auto keep = [&](const std::string& s) { g->keep.push_back(s); return g->keep.back().c_str(); }; auto stage = [](const std::string& s) { return s[0] == 'v' ? SG_SHADERSTAGE_VERTEX : SG_SHADERSTAGE_FRAGMENT; }; auto I = [](const geo::Json& v) { return v.type == geo::Json::Str ? std::atoi(v.s.c_str()) : (int)v.n; };
   d.vertex_func.source = keep(j["vs"].s); d.fragment_func.source = keep(j["fs"].s); const bool msl = sg_query_backend() != SG_BACKEND_GLES3 && sg_query_backend() != SG_BACKEND_GLCORE; d.vertex_func.entry = d.fragment_func.entry = msl ? "main0" : "main";
   static const std::map<std::string, int> SEM{{"POS", 0}, {"NRM", 1}, {"COL", 2}, {"UV", 3}, {"UV2", 4}, {"CUS0", 5}, {"CUS1", 6}, {"CUS2", 7}, {"BONES", 8}, {"WEIGHTS", 9}, {"M0", 10}, {"M1", 11}, {"M2", 12}, {"ICOL", 13}, {"ICUS", 14}, {"FSQ", 15}};
@@ -86,19 +89,20 @@ static GpuShader* makeShader(const std::string& text) {
   for (auto& e : y["ubs"].o) {
     const int slot = I(e.second["slot"]); auto& u = d.uniform_blocks[slot]; u.stage = stage(e.second["stage"].s); u.size = (uint32_t)I(e.second["size"]); u.layout = SG_UNIFORMLAYOUT_STD140; u.msl_buffer_n = (uint8_t)I(e.second["msl_buffer_n"]);
     if (!msl) { u.glsl_uniforms[0].type = SG_UNIFORMTYPE_FLOAT4; u.glsl_uniforms[0].array_count = (uint16_t)I(e.second["u_array_count"]); u.glsl_uniforms[0].glsl_name = keep(e.second["u_glsl_name"].s); }
-    if (slot == 0) g->frameVs = true; if (slot == 1) g->frameFs = true;
+    if (slot == 0) g->frameVs = true; if (slot == 1) g->frameFs = true; if (slot == 5) g->trace = true;
   }
   for (auto& u : j["ubs"].a) { Block b; b.slot = I(u["slot"]); b.size = I(u["size"]); for (auto& q : u["members"].a) { Member mm; mm.name = nm(q["name"].s); mm.n = I(q["n"]); mm.off = I(q["off"]); mm.count = I(q["count"]); for (auto& v : q["dv"].a) mm.dv.push_back((float)v.n); b.m.push_back(mm); } g->blocks.push_back(std::move(b)); }
-  for (auto& t : j["texs"].a) { TexSlot s; s.name = nm(t["name"].s); s.slot = I(t["slot"]); s.array = t["array"].b; s.nearest = t["nearest"].b; s.screen = t["screen"].b; s.black = t["black"].b; g->texs.push_back(s); }
-  for (auto& e : y["views"].o) { auto& v = d.views[I(e.second["slot"])].texture; v.stage = stage(e.second["stage"].s); v.image_type = e.second["type"].s == "array" ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; v.sample_type = e.second["sample_type"].s == "unfilterable_float" ? SG_IMAGESAMPLETYPE_UNFILTERABLE_FLOAT : SG_IMAGESAMPLETYPE_FLOAT; v.msl_texture_n = (uint8_t)I(e.second["msl_texture_n"]); }
-  for (auto& e : y["smps"].o) { auto& s = d.samplers[I(e.second["slot"])]; s.stage = stage(e.second["stage"].s); s.sampler_type = e.second["sampler_type"].s == "nonfiltering" ? SG_SAMPLERTYPE_NONFILTERING : SG_SAMPLERTYPE_FILTERING; s.msl_sampler_n = (uint8_t)I(e.second["msl_sampler_n"]); }
+  for (auto& t : j["texs"].a) { TexSlot s; s.name = nm(t["name"].s); s.slot = I(t["slot"]); s.array = t["array"].b; s.nearest = t["nearest"].b; s.screen = t["screen"].b; s.black = t["black"].b; s.eng = t["eng"].b; g->texs.push_back(s); }
+  for (auto& e : y["views"].o) { auto& v = d.views[I(e.second["slot"])].texture; v.stage = stage(e.second["stage"].s); v.image_type = e.second["type"].s == "array" ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; v.sample_type = e.second["sample_type"].s == "uint" ? SG_IMAGESAMPLETYPE_UINT : e.second["sample_type"].s == "depth" ? SG_IMAGESAMPLETYPE_DEPTH : e.second["sample_type"].s == "unfilterable_float" ? SG_IMAGESAMPLETYPE_UNFILTERABLE_FLOAT : SG_IMAGESAMPLETYPE_FLOAT; v.msl_texture_n = (uint8_t)I(e.second["msl_texture_n"]); }
+  for (auto& e : y["smps"].o) { auto& s = d.samplers[I(e.second["slot"])]; s.stage = stage(e.second["stage"].s); s.sampler_type = e.second["sampler_type"].s == "comparison" ? SG_SAMPLERTYPE_COMPARISON : e.second["sampler_type"].s == "nonfiltering" ? SG_SAMPLERTYPE_NONFILTERING : SG_SAMPLERTYPE_FILTERING; s.msl_sampler_n = (uint8_t)I(e.second["msl_sampler_n"]); }
   for (size_t i = 0; i < y["pairs"].a.size(); i++) { const geo::Json& e = y["pairs"][i]; auto& p = d.texture_sampler_pairs[I(e["slot"])]; p.stage = stage(e["stage"].s); p.view_slot = (uint8_t)I(e["view_slot"]); p.sampler_slot = (uint8_t)I(e["sampler_slot"]); if (!msl) p.glsl_name = keep(e["glsl_name"].s); }
-  for (auto& s : j["smps"].a) g->smps.push_back({I(s["slot"]), samplerOf(s["nearest"].b, s["mip"].b, s["aniso"].b, s["repeat"].b)});
-  g->canvas = m["canvas"].b; g->trans = m["trans"].b; g->zwrite = m["zwrite"].b; g->ztest = m["ztest"].b; g->skin = m["skin"].b; g->cull = m["cull"].s == "back" ? 1 : m["cull"].s == "front" ? 2 : 0; g->blend = m["blend"].s == "add" ? 1 : m["blend"].s == "mul" ? 2 : 0;
+  for (auto& s : j["smps"].a) if (s["cmp"].b) g->smps.push_back({I(s["slot"]), sg_sampler{0}}); else g->smps.push_back({I(s["slot"]), samplerOf(s["nearest"].b, s["mip"].b, s["aniso"].b, s["repeat"].b)});
+  g->canvas = m["canvas"].b; g->shadow = m["shadow"].b; g->trans = m["trans"].b; g->zwrite = m["zwrite"].b; g->ztest = m["ztest"].b; g->skin = m["skin"].b; g->cull = m["cull"].s == "back" ? 1 : m["cull"].s == "front" ? 2 : 0; g->blend = m["blend"].s == "add" ? 1 : m["blend"].s == "mul" ? 2 : 0;
   if (m["stencil"].type == geo::Json::Obj) { const geo::Json& s = m["stencil"]; g->stencil = true; g->stRead = s["read"].b; g->stWrite = s["write"].b; g->stRef = I(s["ref"]); static const std::map<std::string, sg_compare_func> C{{"always", SG_COMPAREFUNC_ALWAYS}, {"equal", SG_COMPAREFUNC_EQUAL}, {"not_equal", SG_COMPAREFUNC_NOT_EQUAL}, {"less", SG_COMPAREFUNC_LESS}, {"greater", SG_COMPAREFUNC_GREATER}, {"less_or_equal", SG_COMPAREFUNC_LESS_EQUAL}, {"greater_or_equal", SG_COMPAREFUNC_GREATER_EQUAL}}; auto it = C.find(s["cmp"].s); g->stCmp = it == C.end() || !g->stRead ? SG_COMPAREFUNC_ALWAYS : it->second; }
   const std::string label = j["key"].s; d.label = label.c_str(); g->sh = sg_make_shader(&d); g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
   g->keep.clear(); return g;
 }
+static int shaderGen = 0;   // (reloadShaders: materials look their shader up again)
 static uint64_t fnv(const std::string& s) { uint64_t h = 1469598103934665603ull; for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; } return h; }
 static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   auto it = shaders.find(key); if (it != shaders.end()) return it->second; const auto e = bundle().find(hex(key));
@@ -121,12 +125,24 @@ static void bakeMissed() {
 #endif
 static GpuShader* canvasShader(const char* file) { static std::map<std::string, GpuShader*> c; GpuShader*& g = c[file]; if (!g || !g->ok) { const std::string t = std::string("#include \"res://engine/") + file + ".gdshader\"\n"; g = shaderOf(t, fnv(t)); } return g; }
 
+/** development: the shader files as they are on disk now, in the running game */
+int reloadShaders() {
+#ifdef ENGINE_IOS
+  return 0;
+#else
+  if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' --slang " + platformSlang() + " 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
+  if (!loadBundle()) return -1; int n = 0;
+  for (auto& q : shaders) { const auto e = bundle().find(hex(q.first)); if (e == bundle().end() || q.second->text == e->second) continue; GpuShader* g = makeShader(e->second); if (!g->ok) { sg_destroy_shader(g->sh); delete g; continue; } for (auto& p : q.second->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(q.second->sh); *q.second = std::move(*g); delete g; n++; }
+  shaderGen++; return n;
+#endif
+}
+
 /** the pipeline of a shader for a vertex layout, an instance layout and a target */
 struct Target { sg_pixel_format color, depth; int samples; };
 static sg_pipeline pipelineOf(GpuShader* g, const Surface* s, int inst, bool mirror, const Target& t) {   // inst: bit 0 colours, bit 1 custom data
   uint64_t k = (uint64_t)inst | (uint64_t)mirror << 2 | (uint64_t)t.color << 3 | (uint64_t)t.depth << 11 | (uint64_t)t.samples << 19; if (s) { uint64_t mask = 0; for (int i = 0; i < Surface::N_ATTR; i++) mask |= (uint64_t)(s->off[i] >= 0) << i; k |= mask << 24 | (uint64_t)s->wide << 40 | (uint64_t)(s->ni == 0) << 41; }
   auto it = g->pips.find(k); if (it != g->pips.end()) return it->second;
-  sg_pipeline_desc d{}; d.shader = g->sh; d.color_count = 1; d.colors[0].pixel_format = t.color; d.depth.pixel_format = t.depth; d.sample_count = t.samples; d.face_winding = mirror ? SG_FACEWINDING_CCW : SG_FACEWINDING_CW; d.cull_mode = g->canvas || g->cull == 0 ? SG_CULLMODE_NONE : g->cull == 1 ? SG_CULLMODE_BACK : SG_CULLMODE_FRONT;   // (a mirrored mesh winds the other way: said here, so FRONT_FACING stays true for its outside)
+  sg_pipeline_desc d{}; d.shader = g->sh; d.color_count = 1; d.colors[0].pixel_format = t.color; d.depth.pixel_format = t.depth; d.sample_count = t.samples; if (g->shadow) { d.cull_mode = SG_CULLMODE_NONE; d.depth.bias = -2; d.depth.bias_slope_scale = -1.6f; } d.face_winding = mirror ? SG_FACEWINDING_CCW : SG_FACEWINDING_CW; d.cull_mode = g->canvas || g->shadow || g->cull == 0 ? SG_CULLMODE_NONE : g->cull == 1 ? SG_CULLMODE_BACK : SG_CULLMODE_FRONT;   // (a mirrored mesh winds the other way: said here, so FRONT_FACING stays true for its outside)
   if (g->canvas) { d.layout.attrs[0].format = SG_VERTEXFORMAT_FLOAT2; }
   else {
     static const sg_vertex_format F[] = {SG_VERTEXFORMAT_FLOAT3, SG_VERTEXFORMAT_SHORT4N, SG_VERTEXFORMAT_UBYTE4N, SG_VERTEXFORMAT_FLOAT2, SG_VERTEXFORMAT_FLOAT2, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_FLOAT4, SG_VERTEXFORMAT_SHORT4N, SG_VERTEXFORMAT_FLOAT4};
@@ -165,11 +181,8 @@ static void surfaceUp(Surface& s) {
   g->bytes = (int64_t)(s.vb.size() + s.ib.size()); stats.bufBytes += g->bytes; std::vector<uint8_t>().swap(s.vb); std::vector<uint8_t>().swap(s.ib); s.gpu = g;
 }
 static size_t streamPut(const void* p, size_t n) { const size_t at = stream.size(); stream.resize(at + n); std::memcpy(stream.data() + at, p, n); return at; }
-static MaterialGpu* materialOf(Material* m, bool skin) {
-  if (m->shader.is_null()) return nullptr; MaterialGpu* g = m->gpu; if (!g) { g = m->gpu = new MaterialGpu(); g->id = nextMat++; }
-  const uint32_t v = m->version; if (g->version == v && g->sh && g->sh->ok) return g;
-  Shader* s = m->shader.ptr(); GpuShader* sh = nullptr; if (skin) { const std::string t = "#define ENGINE_SKIN\n" + s->code; sh = shaderOf(t, fnv(t)); } else { if (!s->gpu || !s->gpu->ok) s->gpu = shaderOf(s->code, s->key); sh = s->gpu; }
-  g->sh = sh; g->version = v; g->blocks.clear(); g->texs.clear(); if (!sh->ok) return g;
+static void materialFill(MaterialGpu* g, GpuShader* sh, Material* m) {
+  g->sh = sh; g->blocks.clear(); g->texs.clear(); if (!sh->ok) return;
   for (auto& b : sh->blocks) {
     std::vector<uint8_t> d((size_t)b.size); for (auto& q : b.m) {
       const ParamValue* p = m->param(q.name); float* o = (float*)(d.data() + q.off);
@@ -178,17 +191,25 @@ static MaterialGpu* materialOf(Material* m, bool skin) {
     }
     g->blocks.push_back(std::move(d));
   }
-  for (auto& t : sh->texs) { const ParamValue* p = m->param(t.name); g->texs.push_back(p ? p->tex : Ref<Texture2D>()); }
+  for (auto& t : sh->texs) { const ParamValue* p = t.eng ? nullptr : m->param(t.name); g->texs.push_back(p ? p->tex : Ref<Texture2D>()); }
+}
+static MaterialGpu* materialOf(Material* m, bool skin) {
+  if (m->shader.is_null()) return nullptr; MaterialGpu* g = m->gpu; if (!g) { g = m->gpu = new MaterialGpu(); g->id = nextMat++; }
+  const uint32_t v = m->version; if (g->version == v && g->gen == shaderGen && g->sh && g->sh->ok && (!g->cast || g->cast->sh->ok || !canBake)) return g;
+  Shader* s = m->shader.ptr(); GpuShader* sh = nullptr; if (skin) { const std::string t = "#define ENGINE_SKIN\n" + s->code; sh = shaderOf(t, fnv(t)); } else { if (!s->gpu || !s->gpu->ok) s->gpu = shaderOf(s->code, s->key); sh = s->gpu; }
+  g->version = v; g->gen = shaderGen; materialFill(g, sh, m); if (!sh->ok) return g;
+  if (!sh->trans && sh->zwrite && sh->ztest && !sh->stencil && !sh->canvas) { const std::string t = std::string(skin ? "#define ENGINE_SKIN\n" : "") + "#define ENGINE_SHADOW\n" + s->code; GpuShader* c = shaderOf(t, fnv(t)); if (!g->cast) { g->cast = new MaterialGpu(); g->cast->id = nextMat++; } materialFill(g->cast, c, m); }
   return g;
 }
 
 // ---- the frame's draw list -----------------------------------------------------------------------------------------------------------------
-struct Draw { uint64_t key; float dist; Surface* s; MaterialGpu* m; GpuShader* sh; sg_pipeline pip; uint32_t first, count; sg_buffer inst; size_t off; int n; const Skeleton* skel; Transform3D xf; bool single; };
+static int shadowMask(const AABB& b); static void drawsFor(int bit, std::vector<struct Draw>& out);
+struct Draw { uint64_t key; float dist; Surface* s; MaterialGpu* m; GpuShader* sh; sg_pipeline pip; uint32_t first, count; sg_buffer inst; size_t off; int n; const Skeleton* skel; Transform3D xf; bool single; int mask; sg_pipeline cpip; };
 static std::vector<Draw> draws; static float planes[6][4]; static Vector3 eye; static float lodK = 0, lodPx = 1; static DirectionalLight3D* sun = nullptr; static std::vector<CanvasItem*> canvas; static Target sceneT;
 static bool visible(const AABB& b) { const Vector3 c = b.get_center(), e = b.size * 0.5f; for (auto& p : planes) if (p[0] * c.x + p[1] * c.y + p[2] * c.z + p[3] + std::fabs(p[0]) * e.x + std::fabs(p[1]) * e.y + std::fabs(p[2]) * e.z < 0) return false; return true; }
 static float distTo(const AABB& b) { const Vector3 e = b.get_end(); const Vector3 q(std::clamp(eye.x, b.position.x, e.x), std::clamp(eye.y, b.position.y, e.y), std::clamp(eye.z, b.position.z, e.z)); return (q - eye).length(); }
 static void add(GeometryInstance3D* n, Mesh* mesh, MultiMesh* mm) {
-  const Transform3D& x = n->get_global_transform(); const AABB local = n->hasBox ? n->customBox : mm ? mm->bounds() : mesh->get_aabb(); const AABB b = x.xform(local); if (!visible(b)) return;
+  const Transform3D& x = n->get_global_transform(); const AABB local = n->hasBox ? n->customBox : mm ? mm->bounds() : mesh->get_aabb(); const AABB b = x.xform(local); const int mask = (visible(b) ? 1 : 0) | shadowMask(b); if (!mask) return;
   const float cd = (b.get_center() - eye).length(); if (n->rangeEnd > 0 && cd > n->rangeEnd) return; if (n->rangeBegin > 0 && cd < n->rangeBegin) return;
   const float d = distTo(b); const Skeleton* sk = n->skel.id ? skeletonOf(n->skel) : nullptr; const bool mirror = x.basis.determinant() < 0; const Vector3 sc = x.basis.get_scale_abs(); const float scale = std::max({sc.x, sc.y, sc.z});
   sg_buffer ib{}; size_t ioff = 0; int icount = 1, iflags = 0;
@@ -206,10 +227,10 @@ static void add(GeometryInstance3D* n, Mesh* mesh, MultiMesh* mm) {
     }
   }
   for (size_t i = 0; i < mesh->surfaces.size(); i++) {
-    Surface& s = mesh->surfaces[i]; if (!s.nv || !s.ni) continue; if (!mm && mesh->surfaces.size() > 1 && !visible(x.xform(s.box))) continue;
+    Surface& s = mesh->surfaces[i]; if (!s.nv || !s.ni) continue; if (!mm && mesh->surfaces.size() > 1 && mask == 1 && !visible(x.xform(s.box))) continue;
     Material* mat = n->over.ptr(); if (!mat && n->kind == Node::MESH) { auto& so = static_cast<MeshInstance3D*>(n)->surfOver; if (i < so.size()) mat = so[i].ptr(); } if (!mat) mat = s.mat.ptr(); if (!mat) { static Ref<StandardMaterial3D> dm; if (dm.is_null()) dm.instantiate(); mat = dm.ptr(); }
-    const bool skin = sk && s.off[Surface::BONES] >= 0; MaterialGpu* g = materialOf(mat, skin); if (!g || !g->sh->ok) continue; surfaceUp(s);
-    Draw w; w.s = &s; w.m = g; w.sh = g->sh; w.first = 0; w.count = (uint32_t)s.ni; w.inst = ib; w.off = ioff; w.n = icount; w.skel = skin ? sk : nullptr; w.dist = cd; w.xf = x; w.single = !mm; w.pip = pipelineOf(g->sh, &s, iflags, mirror, sceneT);
+    const bool skin = sk && s.off[Surface::BONES] >= 0; MaterialGpu* g = materialOf(mat, skin); if (!g || !g->sh->ok) continue; const int cast = g->cast && g->cast->sh->ok ? mask : mask & 1; if (!cast) continue; surfaceUp(s);
+    Draw w; w.mask = cast; w.s = &s; w.m = g; w.sh = g->sh; w.first = 0; w.count = (uint32_t)s.ni; w.inst = ib; w.off = ioff; w.n = icount; w.skel = skin ? sk : nullptr; w.dist = cd; w.xf = x; w.single = !mm; w.pip = pipelineOf(g->sh, &s, iflags, mirror, sceneT); w.cpip = cast > 1 ? pipelineOf(g->cast->sh, &s, iflags, mirror, {SG_PIXELFORMAT_NONE, SG_PIXELFORMAT_DEPTH, 1}) : sg_pipeline{};
     static const bool noLod = std::getenv("ENGINE_NOLOD"); if (!noLod) for (auto& l : s.lods) { if (l.error * scale * lodK > lodPx * d * n->lodBias) break; w.first = l.first; w.count = l.count; }
     const uint64_t pr = (uint64_t)(mat->priority + 128) & 255;   // opaque: priority, shader, material; see-through after, by priority then far to near
     w.key = (g->sh->trans ? 1ull << 63 : 0) | pr << 54 | (g->sh->trans ? (uint64_t)(0xFFFFFFFFu - (uint32_t)std::min(4e9f, cd * 1000)) << 20 : (uint64_t)(g->sh->id & 1023) << 44 | (uint64_t)(g->id & 0xFFFFF) << 24 | ((uint64_t)(uintptr_t)w.s >> 4 & 0xFFFFFF)); draws.push_back(w);
@@ -243,19 +264,43 @@ struct Batch2D { size_t off; int n; Texture2D* tex; Clip2D clip; }; static std::
 void cover3D(bool on) { covered = on; }
 void draw2D(const std::vector<Vert2D>& t, Texture2D* tex, Clip2D c) { static_assert(sizeof(Vert2D) == 24, "Vert2D"); if (headless || t.empty()) return; const size_t n = t.size() * sizeof(Vert2D); if (!batches.empty()) { auto& b = batches.back(); if (b.tex == tex && b.clip.x == c.x && b.clip.y == c.y && b.clip.w == c.w && b.clip.h == c.h) { b.n += (int)t.size(); const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); return; } } const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); batches.push_back({at, (int)t.size(), tex, c}); }
 static Frame F; static sg_pass_action LOAD_NONE() { sg_pass_action a{}; a.colors[0].load_action = SG_LOADACTION_DONTCARE; a.depth.load_action = SG_LOADACTION_DONTCARE; a.stencil.load_action = SG_LOADACTION_DONTCARE; return a; }
+static sg_view engView(const std::string& n); static sg_sampler cmpSmp{}; static float Tr[88][4];
 static bool bindTextures(sg_bindings& b, GpuShader* g, const std::vector<Ref<Texture2D>>& tx, sg_view screen) {
-  for (size_t i = 0; i < g->texs.size(); i++) { const TexSlot& t = g->texs[i]; if (t.screen) { b.views[t.slot] = screen; continue; } Texture2D* x = i < tx.size() ? tx[i].ptr() : nullptr; GpuTexture* q = x ? x->gpu : nullptr; if (!q || (x->array != t.array)) q = (t.array ? whiteArr : t.black ? black : white)->gpu; b.views[t.slot] = q->view; }
-  for (auto& s : g->smps) b.samplers[s.first] = s.second; return true;
+  for (size_t i = 0; i < g->texs.size(); i++) { const TexSlot& t = g->texs[i]; if (t.screen) { b.views[t.slot] = screen; continue; } if (t.eng) { b.views[t.slot] = engView(*t.name); continue; } Texture2D* x = i < tx.size() ? tx[i].ptr() : nullptr; GpuTexture* q = x ? x->gpu : nullptr; if (!q || (x->array != t.array)) q = (t.array ? whiteArr : t.black ? black : white)->gpu; b.views[t.slot] = q->view; }
+  for (auto& s : g->smps) b.samplers[s.first] = s.second.id ? s.second : cmpSmp; return true;
 }
 /** a full-target canvas shader; `set` fills its uniforms by name, `views` its textures */
 typedef std::vector<std::pair<const char*, std::vector<float>>> Vals;
 static void blit(GpuShader* g, const Target& t, const Vals& vals, const std::vector<std::pair<const char*, sg_view>>& views) {
   if (!g->ok) return; sg_apply_pipeline(pipelineOf(g, nullptr, 0, false, t)); sg_bindings b{}; b.vertex_buffers[0] = quadBuf; bindTextures(b, g, {}, {}); for (auto& v : views) for (auto& s : g->texs) if (*s.name == v.first) b.views[s.slot] = v.second; sg_apply_bindings(&b);
-  if (g->frameFs) { const sg_range r{&F, sizeof F}; sg_apply_uniforms(1, &r); }
+  if (g->frameFs) { const sg_range r{&F, sizeof F}; sg_apply_uniforms(1, &r); } if (g->trace) { const sg_range r{Tr, sizeof Tr}; sg_apply_uniforms(5, &r); }
   for (auto& k : g->blocks) { std::vector<uint8_t> d((size_t)k.size); for (auto& m : k.m) { float* o = (float*)(d.data() + m.off); for (size_t i = 0; i < m.dv.size() && !m.count; i++) o[i] = m.dv[i]; for (auto& v : vals) if (*m.name == v.first) for (size_t i = 0; i < v.second.size(); i++) o[m.count ? i * 4 : i] = v.second[i]; } const sg_range r{d.data(), d.size()}; sg_apply_uniforms(k.slot, &r); }
   sg_draw(0, 3, 1);
 }
 
+#include "trace.inl"
+/** the draws of one picture (bit 0 the scene, then the sun's), sorted; single meshes: runs of the same draw share one instanced call, their transforms go to the stream */
+static void drawsFor(int bit, std::vector<Draw>& out) {
+  out.clear(); static std::vector<size_t> ix; ix.clear(); for (size_t i = 0; i < draws.size(); i++) if (draws[i].mask & bit) ix.push_back(i);
+  for (size_t i = 0; i < ix.size();) {
+    const Draw& a = draws[ix[i]]; if (!a.single) { out.push_back(a); i++; continue; } Draw d = a; size_t j = i; d.off = stream.size(); d.n = 0;
+    for (; j < ix.size(); j++) { const Draw& q = draws[ix[j]]; if (!(q.single && q.s == d.s && q.m == d.m && q.pip.id == d.pip.id && q.first == d.first && q.skel == d.skel && (j == i || !d.skel))) break; float o[12]; const Transform3D& x = q.xf; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) o[r * 4 + c] = x.basis.rows[r][c]; o[r * 4 + 3] = x.origin[r]; } streamPut(o, 48); d.n++; }
+    out.push_back(d); i = j;
+  }
+}
+static int64_t drawList(const std::vector<Draw>& list, const Frame& f, bool cast) {
+  uint32_t lastPip = 0; const MaterialGpu* lastMat = nullptr; int64_t prims = 0; static std::vector<float> bones((size_t)MAX_BONES * 12); static const int skip = std::getenv("ENGINE_SKIP") ? std::atoi(std::getenv("ENGINE_SKIP")) : 0;
+  for (auto& d : list) {
+    MaterialGpu* m = cast ? d.m->cast : d.m; GpuShader* sh = m->sh; const sg_pipeline pip = cast ? d.cpip : d.pip; if (skip && sh->id == skip) continue;
+    if (pip.id != lastPip) { sg_apply_pipeline(pip); lastPip = pip.id; lastMat = nullptr; const sg_range r{&f, sizeof f}; if (sh->frameVs) sg_apply_uniforms(0, &r); if (sh->frameFs) sg_apply_uniforms(1, &r); if (sh->trace) { const sg_range q{Tr, sizeof Tr}; sg_apply_uniforms(5, &q); } }
+    sg_bindings b{}; b.vertex_buffers[0] = d.s->gpu->vb; b.index_buffer = d.s->gpu->ib; b.vertex_buffers[1] = d.inst.id ? d.inst : streamBuf; b.vertex_buffer_offsets[1] = d.inst.id ? 0 : (int)d.off;
+    bool def = false; for (int q : sh->attrs) def |= q < Surface::N_ATTR ? d.s->off[q] < 0 : q >= 13; if (def) b.vertex_buffers[2] = defBuf; bindTextures(b, sh, m->texs, {}); sg_apply_bindings(&b);
+    if (m != lastMat) { lastMat = m; for (size_t i = 0; i < sh->blocks.size(); i++) { const sg_range r{m->blocks[i].data(), m->blocks[i].size()}; sg_apply_uniforms(sh->blocks[i].slot, &r); } }
+    if (sh->skin) { std::fill(bones.begin(), bones.end(), 0.f); std::memcpy(bones.data(), d.skel->m.data(), std::min(bones.size(), d.skel->m.size()) * 4); const sg_range r{bones.data(), bones.size() * 4}; sg_apply_uniforms(4, &r); }
+    sg_draw((int)d.first, (int)d.count, d.n); prims += (int64_t)d.count / 3 * d.n;
+  }
+  return prims;
+}
 static void drain() {
   std::vector<sg_buffer> b; std::vector<std::pair<sg_image, sg_view>> t; std::vector<MaterialGpu*> m; std::vector<GpuInstances*> in; { std::lock_guard<std::mutex> g(dropMu); b.swap(dropBuf); t.swap(dropTex); m.swap(dropMat); in.swap(dropInst); }
   for (auto* x : m) delete x; for (auto* x : in) { if (x->buf.id) { sg_destroy_buffer(x->buf); stats.bufBytes -= x->bytes; } delete x; } for (auto& x : b) if (x.id) sg_destroy_buffer(x); for (auto& x : t) { sg_destroy_view(x.second); sg_destroy_image(x.first); }
@@ -287,15 +332,14 @@ void renderFrame(int W, int H, double time) {
   for (int c = 0; c < 3; c++) for (int r = 0; r < 3; r++) { F.view[c * 4 + r] = v.basis.rows[r][c]; F.inv[c * 4 + r] = R.rows[r][c]; } for (int r = 0; r < 3; r++) { F.view[12 + r] = v.origin[r]; F.inv[12 + r] = eye[r]; } F.view[15] = F.inv[15] = 1;
   { const Vector3 fw = -R.get_column(2), rt = R.get_column(0), u = R.get_column(1); auto pl = [&](int i, const Vector3& n, float d) { planes[i][0] = n.x; planes[i][1] = n.y; planes[i][2] = n.z; planes[i][3] = d; }; const float tx = asp / f, ty = 1 / f; const Vector3 L = (fw * tx + rt).normalized(), Rr = (fw * tx - rt).normalized(), B = (fw * ty + u).normalized(), T = (fw * ty - u).normalized(); pl(0, L, -L.dot(eye)); pl(1, Rr, -Rr.dot(eye)); pl(2, B, -B.dot(eye)); pl(3, T, -T.dot(eye)); pl(4, fw, -fw.dot(eye) - zn); pl(5, -fw, fw.dot(eye) + zf); }
   lodPx = root->lodPx; lodK = w * f / asp * 0.5f;
-  draws.clear(); stream.clear(); canvas.clear(); sun = nullptr; if (!covered) walk(root); if (!missed.empty()) { bakeMissed(); draws.clear(); stream.clear(); canvas.clear(); walk(root); }
+  traceMake(); shadowPlaces(R); draws.clear(); stream.clear(); canvas.clear(); sun = nullptr; if (!covered) walk(root); if (!missed.empty()) { bakeMissed(); draws.clear(); stream.clear(); canvas.clear(); walk(root); }
   F.cam[0] = eye.x; F.cam[1] = eye.y; F.cam[2] = eye.z; F.cam[3] = (float)std::fmod(time, 3600.0); F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h;
   if (sun) { const Vector3 d = sun->get_global_transform().basis.get_column(2).normalized(); const Color c = sun->color.srgb_to_linear(); const float e = sun->p[Light3D::PARAM_ENERGY]; F.sun[0] = d.x; F.sun[1] = d.y; F.sun[2] = d.z; F.sun[3] = sun->p[Light3D::PARAM_SPECULAR]; F.sunCol[0] = c.r * e; F.sunCol[1] = c.g * e; F.sunCol[2] = c.b * e; }
   { const Color a = env->ambient.srgb_to_linear(), g = env->fogCol.srgb_to_linear(); const float e = env->ambientEnergy; F.amb[0] = a.r * e; F.amb[1] = a.g * e; F.amb[2] = a.b * e; F.fog[0] = g.r; F.fog[1] = g.g; F.fog[2] = g.b; F.fog[3] = env->fog ? env->fogDensity : 0; }
   const bool top = sg_query_features().origin_top_left; const bool z01 = platformClipZeroOne(); F.clip[0] = z01 ? 1.f : 2.f; F.clip[1] = z01 ? 0.f : 1.f; F.clip[2] = top ? 0.f : 1.f; F.clip[3] = top ? 1.f : -1.f;
   std::stable_sort(draws.begin(), draws.end(), [](const Draw& a, const Draw& b) { return a.key < b.key; });
-  // single meshes: runs of the same draw share one instanced call; their transforms go to the stream
-  size_t out = 0; for (size_t i = 0; i < draws.size();) { Draw d = draws[i]; if (!d.single) { draws[out++] = d; i++; continue; } size_t j = i; d.off = stream.size(); d.n = 0; for (; j < draws.size() && draws[j].single && draws[j].s == d.s && draws[j].m == d.m && draws[j].pip.id == d.pip.id && draws[j].first == d.first && draws[j].skel == d.skel && (j == i || !d.skel); j++) { float q[12]; const Transform3D& x = draws[j].xf; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) q[r * 4 + c] = x.basis.rows[r][c]; q[r * 4 + 3] = x.origin[r]; } streamPut(q, 48); d.n++; } draws[out++] = d; i = j; } draws.resize(out);
-  for (auto& d : draws) for (auto& t : d.m->texs) if (t.is_valid()) textureOf(t.ptr());
+  static std::vector<Draw> casts[CASCADES], shown; drawsFor(1, shown); for (int k = 0; k < CASCADES; k++) drawsFor(2 << k, casts[k]);
+  for (auto& d : draws) { for (auto& t : d.m->texs) if (t.is_valid()) textureOf(t.ptr()); if (d.mask > 1) for (auto& t : d.m->cast->texs) if (t.is_valid()) textureOf(t.ptr()); }
   for (auto* c : canvas) if (MaterialGpu* g = materialOf(c->mat.ptr(), false)) for (auto& t : g->texs) if (t.is_valid()) textureOf(t.ptr()); if (!missed.empty()) bakeMissed();
   for (auto& q : hud) if (q.on && q.tex.is_valid()) textureOf(q.tex.ptr());
   if (stream.size() > streamCap) { if (streamBuf.id) sg_destroy_buffer(streamBuf); streamCap = std::max(STREAM_MIN, stream.size() * 3 / 2) & ~(size_t)15; sg_buffer_desc d{}; d.size = streamCap; d.usage.vertex_buffer = true; d.usage.write_transient = true; streamBuf = sg_make_buffer(&d); }
@@ -306,22 +350,16 @@ void renderFrame(int W, int H, double time) {
   makeRT(color, w, h, HDR, 1, samples > 1); if (samples > 1) makeRT(colorMS, w, h, HDR, samples, false); makeRT(depth, w, h, DEPTH, samples, false);
 
   static bool dumped = false; if (static const char* dbg = std::getenv("ENGINE_DRAWS"); dbg && (int)draws.size() >= std::atoi(dbg) && !std::exchange(dumped, true)) for (auto& d : draws) std::fprintf(stderr, "DRAW sh=%d trans=%d blend=%d z=%d%d st=%d%d ref=%d pri=%d n=%d tris=%u dist=%.0f box=%.0f,%.0f,%.0f\n", d.sh->id, d.sh->trans, d.sh->blend, d.sh->ztest, d.sh->zwrite, d.sh->stRead, d.sh->stWrite, d.sh->stRef, (int)(d.key >> 54 & 255) - 128, d.n, d.count / 3, d.dist, d.s->box.size.x, d.s->box.size.y, d.s->box.size.z);
+  // 0. the light: the grid's changes, the sky, the sun's shadows, what has bounced
+  gridUpload(); traceValues(time); { const Frame keep = F; skyPass(); F = keep; }
+  for (int k = 0; k < CASCADES; k++) if (casNow[k]) { sg_pass q{}; q.action.depth.load_action = SG_LOADACTION_CLEAR; q.action.depth.clear_value = 0; q.action.depth.store_action = SG_STOREACTION_STORE; q.attachments.depth_stencil = casAtt[k]; q.label = "sun shadow"; sg_begin_pass(&q); drawList(casts[k], shadowFrame(F, k), true); sg_end_pass(); }
+  { const Frame keep = F; probePass(); F = keep; }
   // 1. the scene
   sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = samples > 1 ? SG_STOREACTION_DONTCARE : SG_STOREACTION_STORE; { const Color c = env->bg.srgb_to_linear(); p.action.colors[0].clear_value = {c.r, c.g, c.b, 1}; } p.action.depth.load_action = SG_LOADACTION_CLEAR; p.action.depth.clear_value = 0; p.action.depth.store_action = SG_STOREACTION_DONTCARE; p.action.stencil.load_action = SG_LOADACTION_CLEAR; p.action.stencil.clear_value = 0; p.action.stencil.store_action = SG_STOREACTION_DONTCARE;
   stats.listMs = ms() - t0;
   if (samples > 1) { p.attachments.colors[0] = colorMS.att; p.attachments.resolves[0] = color.res; } else p.attachments.colors[0] = color.att; p.attachments.depth_stencil = depth.att; p.label = "scene"; sg_begin_pass(&p);
-  uint32_t lastPip = 0; const MaterialGpu* lastMat = nullptr; int64_t prims = 0; static std::vector<float> bones((size_t)MAX_BONES * 12);
-  static const int skip = std::getenv("ENGINE_SKIP") ? std::atoi(std::getenv("ENGINE_SKIP")) : 0;
-  for (auto& d : draws) {
-    if (skip && d.sh->id == skip) continue;
-    if (d.pip.id != lastPip) { sg_apply_pipeline(d.pip); lastPip = d.pip.id; lastMat = nullptr; const sg_range r{&F, sizeof F}; if (d.sh->frameVs) sg_apply_uniforms(0, &r); if (d.sh->frameFs) sg_apply_uniforms(1, &r); }
-    sg_bindings b{}; b.vertex_buffers[0] = d.s->gpu->vb; b.index_buffer = d.s->gpu->ib; b.vertex_buffers[1] = d.inst.id ? d.inst : streamBuf; b.vertex_buffer_offsets[1] = d.inst.id ? 0 : (int)d.off;
-    bool def = false; for (int q : d.sh->attrs) def |= q < Surface::N_ATTR ? d.s->off[q] < 0 : q >= 13; if (def) b.vertex_buffers[2] = defBuf; bindTextures(b, d.sh, d.m->texs, {}); sg_apply_bindings(&b);
-    if (d.m != lastMat) { lastMat = d.m; for (size_t i = 0; i < d.sh->blocks.size(); i++) { const sg_range r{d.m->blocks[i].data(), d.m->blocks[i].size()}; sg_apply_uniforms(d.sh->blocks[i].slot, &r); } }
-    if (d.sh->skin) { std::fill(bones.begin(), bones.end(), 0.f); std::memcpy(bones.data(), d.skel->m.data(), std::min(bones.size(), d.skel->m.size()) * 4); const sg_range r{bones.data(), bones.size() * 4}; sg_apply_uniforms(4, &r); }
-    sg_draw((int)d.first, (int)d.count, d.n); prims += (int64_t)d.count / 3 * d.n;
-  }
-  sg_end_pass(); stats.draws = (int)draws.size(); stats.prims = prims;
+  const int64_t prims = drawList(shown, F, false);
+  sg_end_pass(); stats.draws = (int)shown.size(); stats.prims = prims;
 
   // 2. glow
   std::vector<std::pair<const char*, sg_view>> fin{{"hdr", color.tex}}; std::vector<float> lv(7); static const char* GN[] = {"g0", "g1", "g2", "g3", "g4", "g5", "g6"};
@@ -329,10 +367,11 @@ void renderFrame(int W, int H, double time) {
     float sum = 0; int last = -1; for (int i = 0; i < GLOW_LEVELS; i++) if (env->glowLevel[i] > 0) { sum += env->glowLevel[i]; last = i; } const RT* src = &color; GpuShader* g = canvasShader("glow");
     for (int i = 0; i <= last; i++) {
       const int gw = std::max(1, w >> (i + 1)), gh = std::max(1, h >> (i + 1)); makeRT(glow[i], gw, gh, HDR, 1, false); sg_pass q{}; q.action = LOAD_NONE(); q.attachments.colors[0] = glow[i].att; q.label = "glow"; sg_begin_pass(&q);
-      blit(g, {HDR, SG_PIXELFORMAT_NONE, 1}, {{"texel", {1.f / src->w, 1.f / src->h}}, {"first", {i == 0 ? 1.f : 0.f}}, {"threshold", {env->glowThresh}}, {"ramp", {env->glowScale}}, {"bloom", {env->glowBloom}}, {"strength", {env->glowStrength}}}, {{"src", src->tex}}); sg_end_pass(); src = &glow[i];
+      blit(g, {HDR, SG_PIXELFORMAT_NONE, 1}, {{"texel", {1.f / src->w, 1.f / src->h}}, {"first", {i == 0 ? 1.f : 0.f}}, {"threshold", {env->glowThresh / light_.exposure}}, {"ramp", {env->glowScale}}, {"bloom", {env->glowBloom}}, {"strength", {env->glowStrength}}}, {{"src", src->tex}}); sg_end_pass(); src = &glow[i];
       if (env->glowLevel[i] > 0) { lv[(size_t)i] = env->glowLevel[i] / (env->glowNorm ? sum : 1) * env->glowIntensity; fin.push_back({GN[i], glow[i].tex}); }
     }
   }
+  { const Frame keep = F; eyePass(env->glow && glow[2].tex.id ? glow[2].tex : color.tex); F = keep; } fin.push_back({"eye", eyeRT[eyeAt].tex});
   // 3. to the display's space, the grade, the HUD
   sg_swapchain sc{}; const bool window = platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
   const Target outT = window ? Target{sc.color_format, sc.depth_format, sc.sample_count} : Target{LDR, SG_PIXELFORMAT_NONE, 1}; if (!window) makeRT(outRT, W, H, LDR, 1, false);

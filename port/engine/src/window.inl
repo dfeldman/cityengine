@@ -4,6 +4,8 @@
 #include "ui/menu.hpp"
 #include "ui/ui.hpp"
 #include "settings.hpp"
+#include <fstream>
+#include "datapacks_port.h"
 // engine/window.inl — sokol_app's callbacks, the same on every system
 static void onInit() { eng::renderInit(app::args().bundle, false); }
 static void script(); static void onCleanup();
@@ -41,6 +43,7 @@ static void onEvent(const sapp_event* e) {
   auto map = [](sapp_keycode k) { switch (k) { case SAPP_KEYCODE_W: return app::Key::W; case SAPP_KEYCODE_A: return app::Key::A; case SAPP_KEYCODE_S: return app::Key::S; case SAPP_KEYCODE_D: return app::Key::D; case SAPP_KEYCODE_Q: return app::Key::Q; case SAPP_KEYCODE_E: return app::Key::E; case SAPP_KEYCODE_LEFT_SHIFT: case SAPP_KEYCODE_RIGHT_SHIFT: return app::Key::SHIFT; default: return app::Key::N; } };
   static bool drag = false, move = false;
   switch (e->type) {
+    case SAPP_EVENTTYPE_UNFOCUSED: app::ridesRelease(); break;   // free rider: a key let go of elsewhere
     case SAPP_EVENTTYPE_KEY_DOWN: case SAPP_EVENTTYPE_KEY_UP: {
       const bool down = e->type == SAPP_EVENTTYPE_KEY_DOWN, command = (e->modifiers & (SAPP_MODIFIER_SUPER | SAPP_MODIFIER_CTRL)) != 0; if (down && e->key_repeat && !app::mapOn() && e->key_code != SAPP_KEYCODE_UP && e->key_code != SAPP_KEYCODE_DOWN) break;
 #ifndef __EMSCRIPTEN__
@@ -71,7 +74,7 @@ static void onEvent(const sapp_event* e) {
         if (n == 1 && e->type == SAPP_EVENTTYPE_TOUCHES_BEGAN) app::mapInput(0, x, y); else if (n == 1 && e->type == SAPP_EVENTTYPE_TOUCHES_MOVED) app::mapInput(2, x, y); else if (n == 1) app::mapInput(1, x, y); else if (n == 2 && pn == 2 && pd > 1) app::mapInput(4, x, y, d / pd, x - px, y - py);
       } else if (e->type == SAPP_EVENTTYPE_TOUCHES_MOVED && n == pn) { app::lookDrag(x - px, y - py, n == 2); if (n == 2 && pd > 1 && d > 1) app::lookZoom(pd / d); } px = x; py = y; pd = d; pn = e->type == SAPP_EVENTTYPE_TOUCHES_MOVED || e->type == SAPP_EVENTTYPE_TOUCHES_BEGAN ? n : 0; break;
     }
-    case SAPP_EVENTTYPE_SUSPENDED: case SAPP_EVENTTYPE_ICONIFIED: app::saveNow(); break;
+    case SAPP_EVENTTYPE_SUSPENDED: case SAPP_EVENTTYPE_ICONIFIED: app::ridesRelease(); app::saveNow(); break;
     default: break;
   }
 }
@@ -81,6 +84,12 @@ static void script() {
   struct Step { double t; std::string act, arg; }; static std::vector<Step> steps; static size_t at = 0; static double t0 = -1; static bool init = false; static std::string shot;
   if (!init) { init = true; if (const char* e = std::getenv("ENGINE_DO")) { std::stringstream in(e); std::string x; while (std::getline(in, x, ';')) { const size_t c = x.find(':'), sp = x.find(' ', c); if (c == std::string::npos) continue; steps.push_back({std::atof(x.c_str()), x.substr(c + 1, sp == std::string::npos ? sp : sp - c - 1), sp == std::string::npos ? "" : x.substr(sp + 1)}); } } }
   if (!shot.empty()) { grabFrame = false; std::printf("DO shot %s %s\n", shot.c_str(), eng::capture(shot) ? "ok" : "FAILED"); shot.clear(); }
+  // ENGINE_LIVE=<folder>: the game stays up and takes steps from <folder>/cmd, one a line ("look x=.. z=..", "shot f.png", "shaders", "wait 0.5"), as port/tools/live.py writes them; <folder>/done says they are over
+  static const char* live = std::getenv("ENGINE_LIVE"); static bool busy = false; static int tick = 0;
+  if (live && at >= steps.size()) {
+    if (busy) { busy = false; std::ofstream(std::string(live) + "/done") << app::toolsState() << "\n"; }
+    if (++tick % 4 == 0) { const std::string f = std::string(live) + "/cmd"; std::ifstream in(f); if (in) { std::string l; steps.clear(); at = 0; t0 = app::now(); while (std::getline(in, l)) { const size_t sp = l.find(' '); if (!l.empty()) steps.push_back({0, l.substr(0, sp), sp == std::string::npos ? "" : l.substr(sp + 1)}); } in.close(); std::remove(f.c_str()); busy = true; } }
+  }
   if (at >= steps.size()) return; if (t0 < 0) { static const bool now = std::getenv("ENGINE_DO_NOW") != nullptr;   // (ENGINE_DO_NOW: from the start, not from when the ride is ready)
     if (!now && app::toolsState().rfind("ready=1", 0) != 0) return; t0 = app::now(); }
   auto send = [](sapp_event_type t, auto fill) { sapp_event e{}; e.type = t; fill(e); onEvent(&e); };
@@ -115,6 +124,10 @@ static void script() {
       send(SAPP_EVENTTYPE_TOUCHES_BEGAN, put(0)); for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_TOUCHES_MOVED, put(i / 8.f)); send(SAPP_EVENTTYPE_TOUCHES_ENDED, put(1));
     } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
     else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
+    else if (s.act == "shaders") { const int n = eng::reloadShaders(); std::printf("DO shaders %d\n", n); }
+    else if (s.act == "focus" && n >= 2) godot::DataPacks::sweep_focus((int)v[0], (int)v[1]);   // the tiles come round this one
+    else if (s.act == "env") { const size_t e = s.arg.find('='); if (e != std::string::npos) setenv(s.arg.substr(0, e).c_str(), s.arg.c_str() + e + 1, 1); }
+    else if (s.act == "wait") { for (size_t i = at; i < steps.size(); i++) steps[i].t += v[0]; }
     else if (s.act == "end") leave();
     std::printf("DO %.1f %s %s | %s\n", s.t, s.act.c_str(), s.arg.c_str(), app::toolsState().c_str()); std::fflush(stdout); if (grabFrame) break;
   }

@@ -1,0 +1,142 @@
+#pragma once
+// cast.hpp — the people of the new renderer: who they are, their bodies in clothes, and how a body stands and walks. No drawing here: godot/src/cast_port.cpp draws, sim/strollers.hpp decides what they do.
+// The file is port/assets/people/cast.bin (tools/people/people-bake.cpp). Motion is stored once, on one reference skeleton, and put on each body by its own joints; two walks can be mixed
+// because every walk starts as the left heel comes down. Frame: x to the body's right (our left-handed frame), y up, z ahead; metres.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <zlib.h>
+namespace geo::cast {
+constexpr int BONES = 21, LODS = 3;
+enum Bone { HIPS, SPINE, CHEST, NECK, HEAD, SHOULDER_A, UPPERARM_A, FOREARM_A, HAND_A, SHOULDER_B, UPPERARM_B, FOREARM_B, HAND_B, THIGH_A, SHIN_A, FOOT_A, TOES_A, THIGH_B, SHIN_B, FOOT_B, TOES_B };
+constexpr int PARENT[BONES] = {-1, 0, 1, 2, 3, 2, 5, 6, 7, 2, 9, 10, 11, 0, 13, 14, 15, 0, 17, 18, 19};
+enum Kind { WALK, STAND, TALK, RUN, SIT };
+enum Part { SKIN = 29, CLOTH = 30, HAIR = 31, EYE = 32, DYE_A = 33 };   // a vertex's kind of surface, as the bake writes it; DYE_A + k: the k-th garment
+constexpr int SLOTS = 5; enum Wear { W_NONE, W_COAT, W_SHIRT, W_DRESS, W_SUIT, W_DENIM, W_SKIRT, W_SHOES, W_HAT }; struct Slot { float c[3], type; };      // a garment: its own colour and what it is
+
+struct Vec { float x = 0, y = 0, z = 0; };
+inline Vec operator+(Vec a, Vec b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+inline Vec operator-(Vec a, Vec b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+inline Vec operator*(Vec a, float k) { return {a.x * k, a.y * k, a.z * k}; }
+inline float dot(Vec a, Vec b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+inline Vec cross(Vec a, Vec b) { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
+inline float len(Vec a) { return std::sqrt(dot(a, a)); }
+inline Vec norm(Vec a) { return a * (1 / (len(a) + 1e-9f)); }
+struct Q { float x = 0, y = 0, z = 0, w = 1; };
+inline Q operator*(Q a, Q b) { return {a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z}; }
+inline Vec turn(Q q, Vec v) { Vec u{q.x, q.y, q.z}, t = cross(u, v) * 2; return v + t * q.w + cross(u, t); }
+inline Q norm(Q q) { float k = 1 / std::sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w + 1e-12f); return {q.x * k, q.y * k, q.z * k, q.w * k}; }
+inline Q mix(Q a, Q b, float u) { if (a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w < 0) b = {-b.x, -b.y, -b.z, -b.w}; return norm(Q{a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u, a.w + (b.w - a.w) * u}); }
+inline Q arc(Vec a, Vec b) { a = norm(a); b = norm(b); Vec c = cross(a, b); float d = dot(a, b); if (d < -.9999f) return {1, 0, 0, 0}; return norm(Q{c.x, c.y, c.z, 1 + d}); }
+inline Q axis(Vec a, float r) { float s = std::sin(r / 2); return {a.x * s, a.y * s, a.z * s, std::cos(r / 2)}; }
+inline Q yawQ(float r) { return {0, std::sin(r / 2), 0, std::cos(r / 2)}; }      // about y: +z turns towards +x, as a heading does
+inline float smooth(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.f, 1.f); return x * x * (3 - 2 * x); }
+
+struct Clip { std::string name; int kind = 0, frames = 0; float secs = 1, stride = 0; std::vector<Q> q; std::vector<Vec> root; std::vector<uint8_t> foot; };   // stride: metres a loop on the reference body; foot: per frame A, B: 1 heel down, 2 ball down
+struct Vertex { float p[3], uv[2]; int8_t n[3]; uint8_t zones, mat, bone[3], layer, ao, w[2]; };   // zones: how oily (low four bits) and how flushed the skin is there
+struct Mesh { std::vector<Vertex> v; std::vector<uint32_t> i; };
+struct Person {
+  std::string name, tags; float height = 1.7f, male = 0, age = .5f, african = 0, hair[3] = {}; Slot wear[SLOTS] = {}; std::array<Vec, BONES> joint; Mesh lod[LODS];
+  float scale = 1, sole = 0; std::array<Q, BONES> fit; std::vector<float> low;      // against the reference body: leg length; how far under the ankle's rest the shoe goes; per clip: what lifts its feet onto the ground
+  bool is(char c) const { return tags.find(c) != std::string::npos; }
+};
+struct Pose { std::array<Q, BONES> q; Vec root; };
+struct Placed { std::array<Vec, BONES> p; };      // where the joints are
+
+struct Cast {
+  std::vector<Person> people; std::vector<Clip> clips; std::array<Vec, BONES> ref; int layers = 0; std::string error;
+  int clip(const std::string& n) const { for (size_t i = 0; i < clips.size(); i++) if (clips[i].name == n) return (int)i; return -1; }
+
+  bool load(const std::string& bytes) {
+    if (bytes.size() < 8) { error = "no cast.bin"; return false; } uint32_t z[2]; std::memcpy(z, bytes.data(), 8); if (z[0] > (1u << 28) || bytes.size() < 8 + (size_t)z[1]) { error = "a damaged cast.bin"; return false; }
+    std::vector<uint8_t> raw(z[0]); uLongf n = z[0]; if (uncompress(raw.data(), &n, (const Bytef*)bytes.data() + 8, z[1]) != Z_OK || n != z[0]) { error = "a damaged cast.bin"; return false; }
+    const uint8_t *at = raw.data(), *end = at + raw.size(); bool bad = false; auto get = [&](void* d, size_t k) { if ((size_t)(end - at) < k) { bad = true; std::memset(d, 0, k); return; } std::memcpy(d, at, k); at += k; };
+    auto u32 = [&] { uint32_t v; get(&v, 4); return v; }; auto f32 = [&] { float v; get(&v, 4); return v; }; auto text = [&](size_t k) { std::string s(k, 0); get(s.data(), k); return s.substr(0, s.find('\0')); };
+    auto plane16 = [&](size_t k) { std::vector<uint8_t> b(k * 2); get(b.data(), k * 2); std::vector<uint16_t> o(k); uint16_t w = 0; for (size_t i = 0; i < k; i++) o[i] = w = (uint16_t)(w + (b[i] | b[k + i] << 8)); return o; }; auto plane8 = [&](size_t k) { std::vector<uint8_t> o(k); get(o.data(), k); uint8_t w = 0; for (auto& x : o) x = w = (uint8_t)(w + x); return o; };
+    if (u32() != 0x54534143u) { error = "not a cast.bin"; return false; } const uint32_t np = u32(); layers = (int)u32(); const uint32_t nc = u32(); if (np > 256 || nc > 256) { error = "a damaged cast.bin"; return false; } get(ref.data(), sizeof ref);
+    for (uint32_t c = 0; c < nc && !bad; c++) { Clip k; k.name = text(16); k.kind = (int)u32(); k.frames = (int)u32(); k.secs = f32(); k.stride = f32(); if (k.frames < 1 || k.frames > 4096) { bad = true; break; } const auto q = plane16((size_t)k.frames * BONES * 4); k.q.resize((size_t)k.frames * BONES); for (int b = 0; b < BONES; b++) for (int e = 0; e < 4; e++) for (int f = 0; f < k.frames; f++) (&k.q[(size_t)(f * BONES + b)].x)[e] = (int16_t)q[(size_t)((b * 4 + e) * k.frames + f)] / 32767.f; k.root.resize((size_t)k.frames); get(k.root.data(), k.root.size() * sizeof(Vec)); k.foot.resize((size_t)k.frames * 2); get(k.foot.data(), k.foot.size()); clips.push_back(std::move(k)); }
+    for (uint32_t p = 0; p < np && !bad; p++) {
+      Person w; w.name = text(32); w.tags = text(8); w.height = f32(); w.male = f32(); w.age = f32(); w.african = f32(); get(w.hair, 12); get(w.wear, sizeof w.wear); get(w.joint.data(), sizeof w.joint);
+      for (Mesh& m : w.lod) { const uint32_t nv = u32(), ni = u32(); if (bad || nv > 65536 || ni > 400000) { bad = true; break; } float lo[3], hi[3]; get(lo, 12); get(hi, 12); m.v.resize(nv); for (int e = 0; e < 3; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].p[e] = lo[e] + (hi[e] - lo[e]) * a[i] / 65535.f; } for (int e = 0; e < 2; e++) { auto a = plane16(nv); for (uint32_t i = 0; i < nv; i++) m.v[i].uv[e] = a[i] / 65535.f; }
+        uint8_t* first = m.v.empty() ? nullptr : &m.v[0].zones; auto bytes8 = [&](uint8_t* f) { auto a = plane8(nv); for (uint32_t i = 0; i < nv; i++) f[i * sizeof(Vertex)] = a[i]; }; if (!first) continue; Vertex& v = m.v[0]; bytes8(&v.zones); for (int e = 0; e < 3; e++) { bytes8((uint8_t*)&v.n[e]); for (auto& x : m.v) x.n[e] = (int8_t)((uint8_t)x.n[e] - 128); } bytes8(&v.mat); for (auto& b : v.bone) bytes8(&b); bytes8(&v.layer); bytes8(&v.ao); for (auto& b : v.w) bytes8(&b);
+        auto ix = plane16(ni); m.i.assign(ix.begin(), ix.end()); for (uint32_t i : m.i) if (i >= nv) { bad = true; break; } for (auto& x : m.v) if (x.bone[0] >= BONES || x.bone[1] >= BONES || x.bone[2] >= BONES || x.layer >= layers) { bad = true; break; } }
+      if (!bad) { measure(w); people.push_back(std::move(w)); }
+    }
+    if (bad) { error = "a damaged cast.bin"; people.clear(); clips.clear(); return false; } return true;
+  }
+  static float leg(const std::array<Vec, BONES>& r) { return std::hypot(r[14].y - r[13].y, r[14].x - r[13].x) + std::hypot(r[15].y - r[14].y, r[15].x - r[14].x); }
+  void measure(Person& w) const {
+    static const int TIP[BONES] = {-1, -1, -1, -1, -1, 6, 7, 8, -1, 10, 11, 12, -1, 14, 15, 16, -1, 18, 19, 20, -1}; for (int k = 0; k < BONES; k++) w.fit[k] = k <= HEAD ? Q{} : TIP[k] >= 0 ? arc(w.joint[TIP[k]] - w.joint[k], ref[TIP[k]] - ref[k]) : w.fit[k - 1];
+    w.scale = leg(w.joint) / leg(ref); w.sole = 1; for (auto& v : w.lod[1].v) w.sole = std::min(w.sole, v.p[1]);
+    for (auto& c : clips) { std::vector<float> l; if (c.kind == SIT) { w.low.push_back(0); continue; } for (int f = 0; f < c.frames; f += 2) { Pose p = at(w, c, (float)f / c.frames); Placed j = place(w, p); l.push_back(std::min(lowest(w, p, j, 0), lowest(w, p, j, 1))); } std::sort(l.begin(), l.end()); w.low.push_back(l[c.kind == RUN ? 0 : l.size() / 6]); }
+  }
+  // a clip as this body does it, phase 0..1
+  Pose at(const Person& w, const Clip& c, float phase) const {
+    float f = (phase - std::floor(phase)) * c.frames; int a = std::min((int)f, c.frames - 1), b = (a + 1) % c.frames; float u = f - a; Pose o; const Q *A = &c.q[(size_t)a * BONES], *B = &c.q[(size_t)b * BONES]; for (int k = 0; k < BONES; k++) o.q[k] = k > HEAD ? mix(A[k], B[k], u) * w.fit[k] : mix(A[k], B[k], u); o.root = (c.root[a] + (c.root[b] - c.root[a]) * u) * w.scale; return o;
+  }
+  Pose stand(const Person& w, int c, float phase) const { Pose p = at(w, clips[c], phase); p.root.y -= w.low[c]; return p; }
+  static void blend(Pose& a, const Pose& b, float u) { if (u <= 0) return; if (u >= 1) { a = b; return; } for (int k = 0; k < BONES; k++) a.q[k] = mix(a.q[k], b.q[k], u); a.root = a.root + (b.root - a.root) * u; }
+  static Placed place(const Person& w, const Pose& p) { Placed o; o.p[0] = p.root; for (int k = 1; k < BONES; k++) { const int q = PARENT[k]; o.p[k] = o.p[q] + turn(p.q[q], w.joint[k] - w.joint[q]); } return o; }
+  // the two places a foot stands on: 0 the heel, 1 the ball
+  static Vec sole(const Person& w, const Pose& p, const Placed& j, int side, int which) { const int a = side ? FOOT_B : FOOT_A; return which ? j.p[a + 1] + turn(p.q[a + 1], {0, w.sole - w.joint[a + 1].y, .02f}) : j.p[a] + turn(p.q[a], {0, w.sole - w.joint[a].y, -.05f}); }
+  static float lowest(const Person& w, const Pose& p, const Placed& j, int side) { return std::min(sole(w, p, j, side, 0).y, sole(w, p, j, side, 1).y); }
+  // bend a limb (thigh and shin, upper and lower arm) so that its end comes to `to`; the joint between keeps to its side, or goes toward `pole`
+  static void reach(const Person& w, Pose& p, Placed& j, int top, Vec to, const Vec* pole = nullptr) {
+    const int mid = top + 1, tip = top + 2; const Vec a = j.p[top], k0 = j.p[mid]; const float l1 = len(w.joint[mid] - w.joint[top]), l2 = len(w.joint[tip] - w.joint[mid]); Vec d = to - a; float L = std::clamp(len(d), std::fabs(l1 - l2) + .02f, (l1 + l2) * .9985f); d = norm(d); to = a + d * L;
+    Vec side = pole ? *pole : k0 - a; side = side - d * dot(side, d); if (len(side) < .004f) side = pole ? Vec{0, -1, 0} : Vec{0, 0, .02f} - d * d.z * .02f; side = norm(side); const float x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = std::sqrt(std::max(0.f, l1 * l1 - x * x)); const Vec k = a + d * x + side * h;
+    p.q[top] = norm(arc(k0 - a, k - a) * p.q[top]); const Vec e0 = turn(p.q[mid], w.joint[tip] - w.joint[mid]); p.q[mid] = norm(arc(e0, to - k) * p.q[mid]); j.p[mid] = k; j.p[tip] = to; if (tip + 1 < BONES && (top == THIGH_A || top == THIGH_B)) j.p[tip + 1] = to + turn(p.q[tip], w.joint[tip + 1] - w.joint[tip]);
+  }
+  // twelve numbers a bone (three rows), what the vertex shader reads. head, body: a child is a small body with a head less small
+  static void matrices(const Person& w, const Pose& p, const Placed& j, float* o, float head = 1) {
+    for (int k = 0; k < BONES; k++, o += 12) { const Q& q = p.q[k]; const float s = k == HEAD ? head : k == NECK ? .5f + .5f * head : 1, x = q.x, y = q.y, z = q.z, r = q.w, m[9] = {1 - 2 * (y * y + z * z), 2 * (x * y - z * r), 2 * (x * z + y * r), 2 * (x * y + z * r), 1 - 2 * (x * x + z * z), 2 * (y * z - x * r), 2 * (x * z - y * r), 2 * (y * z + x * r), 1 - 2 * (x * x + y * y)}; const Vec &c = w.joint[k], &t = j.p[k]; const float T[3] = {t.x, t.y, t.z};
+      for (int a = 0; a < 3; a++) { o[a * 4] = m[a * 3] * s; o[a * 4 + 1] = m[a * 3 + 1] * s; o[a * 4 + 2] = m[a * 3 + 2] * s; o[a * 4 + 3] = T[a] - (m[a * 3] * c.x + m[a * 3 + 1] * c.y + m[a * 3 + 2] * c.z) * s; } }
+  }
+};
+
+// ---- clothes and colouring ------------------------------------------------------------------------------------------------------------
+struct Dress { float dye[SLOTS][3]; float hair[3], skin[3]; int scheme = 0; bool bright = false; };      // hair, skin: what the picture is multiplied by
+inline uint32_t hash(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ x >> 16; }
+inline float unit(uint32_t id, uint32_t salt) { return (hash(id * 2654435761u ^ salt * 0x9e3779b9u) >> 8) / 16777216.f; }
+/** How a person's clothes go together: outer (coat, suit, dress, or the top when nothing is over it), under it, below, leather. Each list is drawn from by chance, so one scheme gives dozens of outfits. */
+struct Scheme { const char* name; std::vector<uint32_t> outer, under, below, denim, shoes; };
+inline const std::vector<Scheme>& schemes() {
+  static const std::vector<Scheme> S = {
+    {"navy and camel", {0x1f2a44, 0x26324f, 0xb08a5b, 0xc2a077}, {0xf1ede3, 0xdcd3c0, 0xa9bfd6}, {0xb59d78, 0x2a3350, 0xd8ccb4, 0x5a4a3a}, {0x2b3d5e, 0x1e2a40}, {0x5b3a22, 0x7a4e2c, 0x2a1b12}},
+    {"greys", {0x3a3c40, 0x55585d, 0x7b7e83, 0x26272a}, {0xf4f4f1, 0xc9cbce, 0x8b9099, 0x1c1c1e}, {0x2d2e31, 0x4c4f54, 0x8a8c90, 0x17171a}, {0x1c1d21, 0x6d7077}, {0x151515, 0x2b2b2b, 0xe9e8e4}},
+    {"black", {0x121214, 0x1a1a1d, 0x17181c}, {0x121214, 0xeeece6, 0x77787c, 0x5d1f2a}, {0x121214, 0x1b1c20, 0x2a2a2e}, {0x14151a, 0x202229}, {0x101010, 0x141210}},
+    {"earth", {0x6b4a2f, 0x8a5a34, 0x4a3626, 0x9c7a4e}, {0xe9ddc4, 0xc98f4e, 0xa8623a, 0xd9c49b}, {0x5b4632, 0x3b3027, 0x8c7450, 0x6b6248}, {0x46597a, 0x2e3a50}, {0x4a2c18, 0x6b4226, 0x2b1a10}},
+    {"olive", {0x4b5134, 0x5d6340, 0x3a4030}, {0xe8e2d2, 0xb9a67c, 0x8f9a74, 0x2a2d26}, {0x3a3b31, 0x7a6f52, 0xb8a988, 0x23241f}, {0x2f3a4a, 0x1b1d22}, {0x3a2616, 0x1a1512, 0xdad6cc}},
+    {"burgundy", {0x5c1f2b, 0x6e2734, 0x481a26}, {0xefe6da, 0xc7b5a3, 0x9aa0a8, 0xd9a7a0}, {0x2b2b30, 0x47434a, 0x1e2233, 0x6a5b52}, {0x26324a, 0x16181e}, {0x2a1512, 0x141212, 0x4e2a1c}},
+    {"blues", {0x2f4a6d, 0x5b7ea3, 0x20304c, 0x86a3bf}, {0xf3f2ee, 0xb7cbe0, 0x3b5a80, 0xe4dccb}, {0x232a38, 0xcfc5b0, 0x45536b, 0x8f8a80}, {0x3e5a82, 0x6f8fb5, 0x24314a}, {0xf0efeb, 0x4b3320, 0x20232b}},
+    {"cream", {0xe6dcc6, 0xd9c9ab, 0xf0ebde, 0xcdb894}, {0xf5f2ea, 0xb99b74, 0x8d7a66, 0xc4cdbd}, {0xd8ccb5, 0x8a7961, 0x4d4238, 0xf0ece2}, {0x9fb4cc, 0xe9e6dd, 0x4a6186}, {0xa77b50, 0xe8e0d0, 0x5c3d26}},
+    {"soft", {0xb7a6b5, 0x9fb0a1, 0xc9a7a0, 0x9db1c4}, {0xf3eee8, 0xd9cfd8, 0xe3d3c4}, {0x5d5964, 0x7d8a86, 0xe0d8cc, 0x39404d}, {0x7f9cbd, 0xb9c9da}, {0xe9e5de, 0xb08d78, 0x3a322e}},
+    {"forest", {0x1f3d31, 0x2c4f43, 0x173029}, {0xeee7d7, 0xc6ad7d, 0xa3b1a0}, {0x2b2f33, 0x6a5a45, 0xb5a582}, {0x2b3b55, 0x1a1f2a}, {0x4a2e1b, 0x1c1714}},
+    // about one in five: something bright, the rest kept quiet
+    {"red", {0xb3262b, 0xc7382f}, {0xf3f0ea, 0x1c1c20, 0xb3262b}, {0x1d1e24, 0x2b3550, 0xe5ddcd}, {0x24324e, 0x15161b}, {0x151313, 0xf0eeea}},
+    {"yellow", {0xd9a21f, 0xe6bb3c}, {0xf4f1e8, 0x2b2e38, 0xd9a21f}, {0x2a3044, 0x3b3b3e, 0xe9e2d3}, {0x2c4367, 0x6d8db3}, {0xf0eee8, 0x3a2818}},
+    {"bright blue", {0x1f5fae, 0x2b7cc9}, {0xf5f4f0, 0x1f5fae, 0xd6dbe2}, {0x1b2130, 0x8b8d92, 0xeae5da}, {0x1d2a44, 0xe7e6e2}, {0xf2f1ed, 0x16171a}},
+    {"emerald", {0x12805c, 0x1c9a78}, {0xf3efe6, 0x12805c, 0x1f2226}, {0x1e2126, 0xd9ccb2, 0x3a3f4a}, {0x26364f, 0x16181d}, {0x1a1614, 0xc9a77a}},
+    {"pink and orange", {0xd0587e, 0xe07a3f, 0xc94f8a, 0xe58fa5}, {0xf6f0ea, 0xd0587e, 0x3a3c46}, {0x2a2c38, 0xede4d6, 0x5a6172}, {0x5b7ea8, 0xa8bfd6, 0x23304a}, {0xf3f0ec, 0x2a1d18}}};
+  return S;
+}
+constexpr int QUIET = 10; constexpr float BRIGHT_SHARE = .2f, OWN_SHARE = .1f;
+inline float lum(const float* c) { return .3f * c[0] + .6f * c[1] + .1f * c[2]; }
+/** A colouring for id: one scheme for the whole person, each garment its own colour from it. Prints, stripes, buttons and soles are left alone (the picture says where dye takes). */
+inline Dress dress(const Person& w, uint32_t id) {
+  static const float HAIRS[7][3] = {{.012f, .009f, .007f}, {.03f, .018f, .011f}, {.075f, .04f, .02f}, {.16f, .085f, .04f}, {.34f, .22f, .105f}, {.15f, .045f, .018f}, {.40f, .39f, .37f}}; static const uint32_t DENIMS[7] = {0x2b3d5e, 0x3f5b85, 0x7393b8, 0x16171b, 0x5f646b, 0xe8e6df, 0x1d2940};
+  Dress o; const auto& S = schemes(); o.bright = unit(id, 10) < BRIGHT_SHARE * 1.25f && !w.is('F') && w.wear[0].type != W_SUIT && w.wear[1].type != W_SUIT;      // (no yellow business suits)
+   o.scheme = o.bright ? QUIET + (int)(unit(id, 12) * (S.size() - QUIET)) : (int)(unit(id, 12) * QUIET); const Scheme& c = S[o.scheme]; bool outer = false; const bool own = unit(id, 13) < OWN_SHARE;
+  for (int k = 0; k < SLOTS; k++) { const Slot& s = w.wear[k]; const int t = (int)s.type; const float r = unit(id, 21 + (uint32_t)k), v = .86f + .28f * unit(id, 31 + (uint32_t)k); if (own || t == W_NONE) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::min(.8f, s.c[e]); if (t && t != W_SHOES) outer = true; continue; }
+    auto from = [&](const std::vector<uint32_t>& l) { return l[(size_t)(r * l.size())]; }; uint32_t h; const bool top = t == W_COAT || t == W_DRESS || t == W_SUIT || t == W_SHIRT;
+    if (t == W_SHOES) h = from(c.shoes); else if (t == W_DENIM) h = r < .55f ? c.denim[(size_t)(r / .55f * c.denim.size())] : DENIMS[(int)((r - .55f) / .45f * 6.99f)]; else if (t == W_HAT) h = r < .5f ? from(c.outer) : from(c.below); else if (t == W_SKIRT || (t == W_SUIT && outer)) h = from(c.below); else if (t == W_SHIRT && outer) h = from(c.under); else if (top && !outer) h = from(t == W_SHIRT && !o.bright && r > .45f ? c.under : c.outer); else h = from(c.below);
+    const float now[3] = {(h >> 16 & 255) / 255.f, (h >> 8 & 255) / 255.f, (h & 255) / 255.f}; for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow(now[e], 2.2f) * v, .006f, .8f);
+    if (t == W_SUIT && k && (int)w.wear[k - 1].type == W_SUIT && w.is('F')) for (int e = 0; e < 3; e++) o.dye[k][e] = o.dye[k - 1][e];      // a suit is one cloth
+    if (top) outer = true; }
+  float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < .3f; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
+  const float light = w.african > .5f ? .8f + .5f * unit(id, 51) : .84f + .22f * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
+}
+}  // namespace geo::cast

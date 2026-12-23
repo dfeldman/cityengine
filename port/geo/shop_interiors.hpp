@@ -121,6 +121,15 @@ inline const std::vector<std::string>* variantsOf(Region r, const std::string& t
   return nullptr;
 }
 
+/** the room of a trade known by name (a real place, pois.hpp); a trade with several rooms picks one by the shop's name; -1 unknown */
+inline int tradeNamed(Region r, const std::string& trade, const std::string& name) {
+  const std::vector<std::string>* v = variantsOf(r, trade);
+  if (!v) return indexOf(r, trade);
+  uint32_t h = 0;
+  for (const unsigned char c : name) h = h * 31u + c;
+  return indexOf(r, (*v)[(size_t)(h % (uint32_t)v->size())]);
+}
+
 /** A shop's trade from its name or its OSM tag; -1 when nothing says (:130). Word stems, first match wins. */
 inline int tradeOf(Region r, const std::string& name, const std::string& tag = "") {
   for (const std::string* s : {&tag, &name}) {
@@ -185,7 +194,8 @@ struct Registry {
 
   /** a signed shop (signs.ts), by its tile; the trade read from its name; halfWidth metres along its wall (:130) */
   void registerShopFront(const std::string& tile, double x, double z, const std::string& name, double halfWidth, double nx = 0, double nz = 0, const std::string& tag = "") {
-    const int trade = std::max(0, tradeOf(region, name, tag));
+    const int known = tag.size() > 1 && tag[0] == '=' ? tradeNamed(region, tag.substr(1), name) : -1;  // "=trade": a real place's (signs.hpp Hung::trade)
+    const int trade = std::max(0, known >= 0 ? known : tradeOf(region, name, tag));
     std::lock_guard<std::mutex> g(mu);
     std::vector<Front>* l = nullptr;
     for (auto& kv : fronts) if (kv.first == tile) { l = &kv.second; break; }

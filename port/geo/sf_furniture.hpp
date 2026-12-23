@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <vector>
+#include "signal_heads.hpp"
 #include "models.hpp"
 #include "js_trig.hpp"
 
@@ -352,10 +353,63 @@ inline void parisSignal(MeshBuilder& out) {
 inline const Model sfPostM{"sfPost", [](MeshBuilder& o) { sfPost(o); }, false, {}};
 inline const Model parisSignalM{"parisSignal", [](MeshBuilder& o) { parisSignal(o); }, false, {}};
 
+// ---- PORT-ONLY: the well modelled ones (signal_heads.hpp)
+namespace sgf {
+using sgm::Turned; using sgm::ACROSS; using sgm::mastHeads;
+inline Lamp lampsOf(double x, double y, double z, const HeadSize& h) { Lamp l; l.kind = "traffic"; l.scale = h.lens / QUAD_R; for (int i = 0; i < 3; i++) l.at.push_back({x, y + (1 - i) * h.dy, z + h.hz + 0.003 + h.lens * DOME + LAMP_OUT}); return l; }
+/** the fine models look at the driver from his right: the road, the arm and the pedestrian head are towards +x. They are drawn the other way about and mirrored here */
+inline void mirrorX(MeshBuilder& o) { for (size_t i = 0; i < o.positions.size(); i += 3) { o.positions[i] = -o.positions[i]; o.normals[i] = -o.normals[i]; } for (size_t i = 0; i + 2 < o.indices.size(); i += 3) std::swap(o.indices[i + 1], o.indices[i + 2]); }
+inline void mirrorX(std::vector<Lamp>& l) { for (Lamp& q : l) { q.facing = -q.facing; for (V3& p : q.at) p[0] = -p[0]; } }
+inline double armY(double arm, double x) { return ARM_Y + ARM_RISE * (1 - std::pow(1 - std::min(1.0, x / arm), 2.2)); }
+inline const double US_HEAD_Z = 0.23, US_ARM_Z = 0.2, US_PED_X = -0.36, FR_HEAD_Z = 0.17, FR_EYE_Z = 0.125, FR_PED_X = -0.2;
+template <class Q> inline void qboxDark(Q& o, double x, double y, double z, double hx, double hy) { face(o, V3{x - hx, y - hy, z}, V3{x + hx, y - hy, z}, V3{x + hx, y + hy, z}, V3{x - hx, y + hy, z}, V3{0, 0, 1}, INSIDE); }
+template <class Q> inline void usWalk(Q& o) {   // the 16-inch countdown head, facing +z
+  const double h = SF_PED; block(o, 0, -h, h, 0, h, 0.085, 0.03, BLACK); for (int s = -1; s <= 1; s += 2) qboxDark(o, s * h * 0.47, 0, 0.0865, h * 0.44, h * 0.82);
+  auto lid = [&](const V3& a, const V3& b, double da, double db, const V3& n) { const V3 c{b[0], b[1], b[2] + db}, d{a[0], a[1], a[2] + da}; face(o, a, b, c, d, n, BLACK); face(o, a, b, c, d, V3{-n[0], -n[1], -n[2]}, INSIDE); };
+  const double e = h * 0.95, z = 0.08; lid({-e, e, z}, {e, e, z}, 0.17, 0.17, {0, 1, 0}); lid({-e, e, z}, {-e, -e * 0.7, z}, 0.17, 0.05, {-1, 0, 0}); lid({e, e, z}, {e, -e * 0.7, z}, 0.17, 0.05, {1, 0, 0});
+}
+inline void pole(MeshBuilder& o, double r, double r1, double top, const Rgb& c, double foot) {
+  LatheOpts lo; lathe(o, 0, 0, {{r * 2.3, 0}, {r * 2.3, foot * 0.35}, {r * 1.75, foot * 0.5}, {r * 1.45, foot}, {r, foot + 0.05}, {(r + r1) / 2, top * 0.6}, {r1, top}, {r1 * 1.25, top + 0.012}, {r1 * 1.1, top + 0.045}, {0.004, top + 0.085}}, POLE_SIDES, c, FIXED, lo);
+}
+inline void rod(MeshBuilder& o, const V3& a, const V3& b, double r, const Rgb& c) { tube(o, {a, b}, {r, r}, 6, c, FIXED); }
+inline void usSide(MeshBuilder& o, double poleR, const Rgb& housing) {   // what hangs on either SF pole: the side head, the pedestrian head, the button
+  const double y = SF_HEAD_POST_Y, d = US12.dy * 1.5; head(o, 0, y, US_HEAD_Z, US12, housing, false);
+  for (double s : {-1.0, 1.0}) { rod(o, {0, y + s * (d + 0.045), 0}, {0, y + s * (d + 0.045), US_HEAD_Z}, 0.022, STEEL); rod(o, {0, y + s * (d + 0.05), US_HEAD_Z}, {0, y + s * (d - 0.02), US_HEAD_Z}, 0.03, STEEL); block(o, 0, y + s * (d + 0.045) - 0.03, y + s * (d + 0.045) + 0.03, 0, poleR + 0.018, poleR + 0.018, poleR * 0.5, STEEL_DARK); }
+  Turned t(o, US_PED_X, SF_PED_AT, 0, ACROSS); usWalk(t); for (double s : {-1.0, 1.0}) rod(o, {0, SF_PED_AT + s * 0.15, 0}, {US_PED_X + 0.05, SF_PED_AT + s * 0.15, 0}, 0.018, STEEL);
+  Turned b(o, -poleR, SF_BUTTON_Y, 0, ACROSS); block(b, 0, -0.07, 0.07, 0.02, 0.05, 0.03, 0.012, YELLOW); lens(b, 0, -0.01, 0.052, 0.028, STEEL); block(b, 0, 0.1, 0.33, 0.012, 0.075, 0.004, 0.002, PLATE); block(b, 0, 0.21, 0.3, 0.0175, 0.035, 0.002, 0.001, BLACK);
+}
+inline void usPost(MeshBuilder& o, const Rgb& housing) { pole(o, 0.055, 0.05, POST_TOP, STEEL, 0.3); usSide(o, 0.055, housing); }
+inline void usMast(MeshBuilder& o, double arm, const Rgb& housing) {
+  pole(o, 0.125, 0.095, MAST_TOP, STEEL, 0.35); std::vector<V3> path{{0, ARM_FOOT, 0}, {-0.12, ARM_FOOT + 0.34, 0}}; std::vector<double> r{0.085, 0.082}; for (int i = 1; i <= 6; i++) { const double x = arm * i / 6; path.push_back({-x, armY(arm, x), 0}); r.push_back(0.078 - 0.04 * i / 6); } tube(o, path, r, 8, STEEL, FIXED);
+  block(o, 0, ARM_FOOT - 0.14, ARM_FOOT + 0.18, 0, 0.14, 0.14, 0.05, STEEL_DARK);
+  for (double x : mastHeads(arm)) { const double y = armY(arm, x) - 0.02; head(o, -x, y, US_ARM_Z, US12, housing, true); block(o, -x, y - 0.1, y + 0.1, 0.03, 0.05, 0.085, 0.015, STEEL_DARK); rod(o, {-x, y - 0.42, 0.09}, {-x, y + 0.42, 0.09}, 0.02, STEEL); }
+  usSide(o, 0.12, housing);
+}
+inline void parisLight(MeshBuilder& o) {
+  pole(o, 0.045, 0.042, FR_TOP, FR_POLE, 0.42); head(o, 0, FR_HEAD, FR_HEAD_Z, FR200, FR_HOUSING, false); head(o, 0, FR_EYE, FR_EYE_Z, FR_SMALL, FR_HOUSING, false);
+  for (double s : {-1.0, 1.0}) { const double y = FR_HEAD + s * (FR200.dy * 1.5 + 0.02); block(o, 0, y - 0.02, y + 0.02, 0.07, 0.035, 0.11, 0.012, FR_POLE); const double q = FR_EYE + s * (FR_SMALL.dy * 1.5 + 0.008); block(o, 0, q - 0.01, q + 0.01, 0.06, 0.02, 0.085, 0.006, FR_POLE); }
+  Turned t(o, FR_PED_X, FR_PED, 0, ACROSS); for (int i = 0; i < 2; i++) { const double y = i ? -FR_PED_D : FR_PED_D; block(t, 0, y - FR_PED_D + GAP, y + FR_PED_D - GAP, 0, 0.128, 0.075, 0.03, FR_HOUSING); lens(t, 0, y, 0.077, FR_PED_LENS, i ? Rgb{0.018, 0.05, 0.03} : Rgb{0.06, 0.02, 0.018}); hood(t, 0, y, 0.075, FR_PED_LENS * 1.1, 0.13, FR_HOUSING); }
+  for (double s : {-1.0, 1.0}) { const double y = FR_PED + s * 0.17; block(o, -0.075, y - 0.018, y + 0.018, 0, 0.09, 0.03, 0.01, FR_POLE); }
+  Turned b(o, -0.045, 1.12, 0, ACROSS); block(b, 0, -0.1, 0.1, 0.025, 0.045, 0.03, 0.014, FR_HOUSING); lens(b, 0, 0.035, 0.056, 0.02, YELLOW);   // the blind's sounder
+}
+/** a junction's arms share `walk`, so its lights share a colour */
+inline bool yellowAt(double half, double reach) { return ((int)std::lround((reach - half * 1.1) * 20)) % 3 == 0; }
+}  // namespace sgf
+inline const Model finePostM{"finePost", [](MeshBuilder& o) { sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
+
 // signal-models.ts:236 — The signal model for a region's style on an arm, and where its lamps are. null: nullopt.
 struct SignalFor { const Model* model; std::vector<Lamp> lamps; };
 inline std::optional<SignalFor> signalFor(const std::optional<std::string>& style, double half, double reach) {
   using namespace sgm;
+  if (fineSignals && style && *style == "mastArm") {
+    using namespace sgf; const bool yellow = yellowAt(half, reach), mast = half >= SF_MAST_MIN_HALF; const double arm = std::round(jsMax(2.5, reach) * 4) / 4; SignalFor r{yellow ? &finePostYellowM : &finePostM, {}};   // (arms by the quarter metre: a few models, not one per street)
+    if (mast) { r.model = &memoModel(std::string("fineMast|") + (yellow ? "y" : "b") + jsNumberToString(arm), [&] { return Model{"fineMast", [arm, yellow](MeshBuilder& o) { usMast(o, arm, yellow ? sgf::YELLOW : sgf::BLACK); mirrorX(o); }, false, {}}; }); for (double x : mastHeads(arm)) r.lamps.push_back(lampsOf(-x, armY(arm, x) - 0.02, US_ARM_Z, US12)); }
+    r.lamps.push_back(lampsOf(0, SF_HEAD_POST_Y, US_HEAD_Z, US12)); Lamp p; p.kind = "ped"; p.look = "us"; p.scale = SF_PED / US_PED_HALF; p.facing = ACROSS; for (double x : {-0.47, -0.47, 0.47}) { const V3 q = turn(US_PED_X, 0, ACROSS, {x * SF_PED, 0, 0.094}); p.at.push_back({q[0], SF_PED_AT, q[2]}); } r.lamps.push_back(p); mirrorX(r.lamps); return r;
+  }
+  if (fineSignals && style && *style == "paris") {
+    using namespace sgf; Lamp p; p.kind = "ped"; p.look = "fr"; p.scale = FR_PED_LENS * 2 / 0.166; p.facing = ACROSS; for (double y : {FR_PED_D, -FR_PED_D}) { const V3 q = turn(FR_PED_X, 0, ACROSS, {0, 0, 0.077 + FR_PED_LENS * DOME + LAMP_OUT}); p.at.push_back({q[0], FR_PED + y, q[2]}); }
+    SignalFor r{&fineParisM, {lampsOf(0, FR_HEAD, FR_HEAD_Z, FR200), lampsOf(0, FR_EYE, FR_EYE_Z, FR_SMALL), p}}; mirrorX(r.lamps); return r;
+  }
   if (style && *style == "mastArm") {
     if (half < SF_MAST_MIN_HALF) return SignalFor{&sfPostM, {vehicleLamps(0, SF_POST_HEAD_Y, 0.2, 1), usPedLamps(-0.18, US_PED_Y, 0)}};
     const double arm = jsMax(2, reach);

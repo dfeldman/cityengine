@@ -41,6 +41,7 @@ void fragment() {
   vec4 bjs_out = vec4(0.0);
 
   float k = 1.0;
+  if (vColour.a <= 0.0) k = smoothstep(50.0, 110.0, vDepth);   // near by the lamps really shine (traced.gdshaderinc tr_lamps)
   if (vColour.a > 0.0) { float d = length(vUV); k = pow(max(0.0, 1.0 - d), 2.2); }
   float fog = exp(-vDepth * fogDensity);
   bjs_out = vec4(vColour.rgb * k * night * fog, 1.0);

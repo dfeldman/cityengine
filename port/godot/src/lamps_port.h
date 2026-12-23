@@ -12,6 +12,7 @@
 #include "../../geo/city_furniture.hpp"
 #include "../../geo/sim/signals.hpp"
 namespace gp {
+inline const bool FINE_SIGNALS_ON = (geo::fineSignals = true);   // the game has the well modelled traffic lights (geo/signal_heads.hpp); the goldens keep the TS's
 class SignalLamps {
   static constexpr double EVERY_S = 0.1, RANGE = 320, LIGHT_R = 0.105, US_SIZE = 0.17, FR_SIZE = 0.16; static constexpr int COUNT_MAX = 12, CAP_STEP = 256;   // RANGE: past it a lens is under a pixel
   static constexpr const char* SHADER = R"(shader_type spatial;
@@ -47,13 +48,20 @@ void fragment() {
   if (k == 0 || k == 3 || k == 4) { if (length(p - 32.0) > 31.0) discard; }
   if (k == 0) d = -1.0; else if (k == 1) d = hand(p); else if (k == 2 || k == 4) d = man(p, true); else if (k == 3) d = man(p, false);
   else { int n = k - 10; d = n > 9 ? min(digit(p - vec2(18.0, 32.0), n / 10), digit(p - vec2(44.0, 32.0), n % 10)) : digit(p - 32.0, n); }
-  float e = max(fwidth(d), 0.001); ALBEDO = lin(mix(vec3(0.024), what.rgb, k == 0 ? 1.0 : clamp(0.5 - d / e, 0.0, 1.0)));
+  float e = max(fwidth(d), 0.001); vec2 q = UV * 2.0 - 1.0; float px = fwidth(q.x);
+  if (k == 0) {   // the lens' small prisms, bright in the middle; past where they are a pixel each they fade into their mean. Above 1: the picture's glow comes from it
+    vec2 g = fract(vec2(q.x + q.y, q.x - q.y) * 5.5) - 0.5; float prism = mix(0.8, 1.12 - 2.0 * dot(g, g), clamp(1.4 - px * 11.0, 0.0, 1.0)); float r2 = dot(q, q);
+    ALBEDO = (lin(what.rgb) * (1.25 - 0.75 * r2) + vec3(0.22) * exp(-r2 * 6.0)) * prism * 2.6;
+  } else {        // rows of LEDs
+    vec2 g = fract(p / 3.2) - 0.5; float led = mix(0.75, clamp(1.35 - 3.6 * dot(g, g), 0.0, 1.0), clamp(1.5 - px * 32.0 / 2.0, 0.0, 1.0)); float on = clamp(0.5 - d / e, 0.0, 1.0);
+    ALBEDO = mix(vec3(0.0025), lin(what.rgb) * led * 1.9, on);
+  }
 }
 )";
   std::map<std::pair<int, int>, std::vector<geo::SignalHeadOut>> heads; godot::MultiMeshInstance3D* node = nullptr; godot::Ref<godot::MultiMesh> mm; godot::PackedFloat32Array buf; int cap = 0; double next = -1;
   void build(godot::Node3D* root) {
     using namespace godot; PackedVector3Array P, N; PackedVector2Array U; PackedInt32Array I;
-    for (const int c : {0, 1, 2, 3}) { const float x = c == 1 || c == 2 ? 1.f : 0.f, y = c > 1 ? 1.f : 0.f; P.push_back(Vector3(x - 0.5f, y - 0.5f, 0)); N.push_back(Vector3(0, 0, 1)); U.push_back(Vector2(x, 1 - y)); } for (const int q : {0, 1, 2, 0, 2, 3}) I.push_back(q);
+    for (const int c : {0, 1, 2, 3}) { const float x = c == 1 || c == 2 ? 1.f : 0.f, y = c > 1 ? 1.f : 0.f; P.push_back(Vector3(x - 0.5f, y - 0.5f, 0)); N.push_back(Vector3(0, 0, 1)); U.push_back(Vector2(1 - x, 1 - y));   /* (seen from +z, +x is on the left: x is east and z north. The other way about the figures and digits were mirrored) */ } for (const int q : {0, 1, 2, 0, 2, 3}) I.push_back(q);
     Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a);
     Ref<Shader> sh; sh.instantiate(); sh->set_code(SHADER); Ref<ShaderMaterial> mat; mat.instantiate(); mat->set_shader(sh); m->surface_set_material(0, mat);
     mm.instantiate(); mm->set_transform_format(MultiMesh::TRANSFORM_3D); mm->set_use_colors(false); mm->set_use_custom_data(true); mm->set_mesh(m); mm->set_custom_aabb(AABB(Vector3(-40000, -500, -40000), Vector3(80000, 3000, 80000)));

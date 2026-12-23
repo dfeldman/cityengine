@@ -32,6 +32,7 @@ constexpr double SUN_GAIN = 1.6;          // sun.intensity = 1.6 * (0.2 + 0.8 * 
 constexpr float ALPHA_CUTOFF = 0.45f;     // vegetation.ts:432 alphaCutOff
 
 inline bool off() { static const bool o = std::getenv("GP_FOLIAGE_STD") && std::atoi(std::getenv("GP_FOLIAGE_STD")) != 0; return o; }  // A/B: the old StandardMaterial3D path
+constexpr const char* FOLIAGE_DEF = "#define FOLIAGE_GAIN 1.6\n";   // the leaf pictures were painted for the old, brighter lights
 inline double gain() { static const double g = std::getenv("GP_FOLIAGE_GAIN") ? std::atof(std::getenv("GP_FOLIAGE_GAIN")) : 1.0; return g; }  // A/B only (1 = the TS lights)
 inline bool flipN() { static const bool f = std::getenv("GP_FOLIAGE_FLIPN") && std::atoi(std::getenv("GP_FOLIAGE_FLIPN")) != 0; return f; }  // A/B: negate the normal
 
@@ -44,19 +45,23 @@ inline Ref<Shader> shader(bool cut, bool twoSided) {
   if (it != cache->end()) return it->second;
   std::string code = "shader_type spatial;\nrender_mode unshaded, depth_draw_opaque, ";
   code += twoSided ? "cull_disabled" : "cull_back";
-  code += ";\n"
+  code += std::string(";\n") + FOLIAGE_DEF +
     "uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;\n"
     "uniform bool has_tex = false;\n"
     "uniform vec3 col = vec3(1.0);\n"            // linear (glTF baseColorFactor, Babylon baseColor)
     "uniform float metallic = 0.0;\n"
     "uniform vec3 hemi_sky; uniform vec3 hemi_ground; uniform vec3 sun_col; uniform vec3 sun_to;\n"  // sun_to: world, towards the sun
+    "#define TRACED_DONE 1\n"
+    "varying vec3 tW; varying vec3 tN;\n"
+    "void vertex() { tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz * vec3(1.0, 1.0, -1.0); }\n"
     "void fragment() {\n"
     "  vec4 t = has_tex ? texture(tex, UV) : vec4(1.0);\n"
-    "  vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);\n";
-  if (flipN()) code += "  n = -n;\n";
-  code +=
-    "  vec3 light = mix(hemi_ground, hemi_sky, n.y * 0.5 + 0.5) + sun_col * max(dot(n, sun_to), 0.0);\n"
-    "  ALBEDO = t.rgb * col * COLOR.rgb * (1.0 - metallic) * light;\n";
+    "  vec3 n = normalize(tN), v = normalize(tr_eye - tW), base = t.rgb * col * COLOR.rgb * (1.0 - metallic) * FOLIAGE_GAIN;\n";
+  // a leaf: lit from either side, the light that comes through it is greener; bark and trunks: an ordinary surface
+  code += cut ? "  float nl = dot(n, tr_sunDir), nv = max(dot(n, v), 0.0); vec3 sun = tr_sun * tr_sunSeen(tW, tr_sunDir, true), through = base * vec3(1.15, 1.3, 0.55);\n"
+                "  vec3 amb = tr_ambient(tW, normalize(n + vec3(0.0, 0.35, 0.0))) + tr_lamps(tW, n);\n"
+                "  ALBEDO = tr_air(base * (sun * (0.18 + 0.62 * max(nl, 0.0)) + amb) + through * sun * 0.42 * max(-nl * 0.5 + 0.5, 0.0) * (0.4 + 0.6 * max(dot(-v, tr_sunDir), 0.0)) + sun * 0.02 * pow(1.0 - nv, 3.0), tW);\n"
+              : "  ALBEDO = tr_air(tr_lit(tr_mat(base, 0.9), tW, n, n, v), tW);\n";
   if (cut) {
     code += "  ALPHA = t.a;\n  ALPHA_SCISSOR_THRESHOLD = " + std::to_string(ALPHA_CUTOFF) + ";\n";
     if (a2c) code += "  ALPHA_ANTIALIASING_EDGE = " + std::to_string(ALPHA_CUTOFF) + ";\n";

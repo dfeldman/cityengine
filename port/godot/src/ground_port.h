@@ -784,10 +784,12 @@ struct GroundBuilder {
     par::each((int)ps.size(), [&](int i) { Part& p = *ps[(size_t)i]; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; const auto t0 = std::chrono::steady_clock::now(); p.mesh = toMesh(p.d, true); p.d = PackedMesh();
       static const bool lg = std::getenv("GP_MESHLOG") != nullptr; if (lg) std::fprintf(stderr, "MESH %s tris=%lld ms=%.0f\n", p.name.c_str(), (long long)p.nt, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); });
   }
+  std::function<void(int, TileGround&)> beforeMesh;  // trace grid (trace_grid_port.h): a ring landmark's meshes before they are packed
   /** game.ts:838 a ring landmark's own build (worker): the parts of lms[i] alone, keyed by its index; its owning tile need not be built or even read */
   void lmJob(int i, TileGround& out) {
     LM& m = lms[(size_t)i];
     lmParts(m, m.tx, m.tz, out, true);
+    if (beforeMesh) beforeMesh(i, out);  // (trace grid: the last look at the CPU meshes)
     meshParts(out);  // (as tile() ends)
     m.built = true; m.builtFine = seenTiles.count({m.tx, m.tz}) > 0 || (m.in.hasBaseY && !m.in.drape); lmJobs++;  // (one on its own datum reads no ground)
   }
@@ -1237,7 +1239,7 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
   MeshInstance3D* mi = memnew(MeshInstance3D);
   mi->set_name(name); mi->set_mesh(pt.mesh);
   if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
-  if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); if (layersCameraInside()) mi->set_visible(false); }  // tunnels.ts:265: no ground shadow decals while inside a bore
+  if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); mi->set_visible(false)  /* traced: the sun casts real shadows */; }  // tunnels.ts:265: no ground shadow decals while inside a bore
   if (pt.special == 1) layersRegister(pt, mi);  // a tunnel mesh: the visibility state machine toggles it
   return mi;
 }

@@ -12,6 +12,8 @@
 #include "js_trig.hpp"
 #include "tile_build.hpp"
 
+#include <map>
+#include <mutex>
 namespace geo {
 namespace lampglow {
 // tunables (lamp-glow.ts:26-36)
@@ -79,11 +81,16 @@ inline MeshBuilder lampGlowMesh(const std::vector<LampLight>& lights, HeightAt&&
   return m;
 }
 
+/** The lamps of the tiles near the rider, for the traced light (godot/src/lamp_port.h feed()): world x, height, z, warm 0..1. Workers put, the main thread reads. */
+struct LampAt { float x, y, z, warm; };
+struct LampBook { std::mutex mu; std::map<std::string, std::vector<LampAt>> tiles; int version = 0; };
+inline LampBook& lampBook() { static LampBook b; return b; }
 /** city.ts:6798-6803 the call site: after the `street:k` mesh, the tile's lamps (LAMP_SINK of the furniture builder) become one `lampglow:k` mesh (group building, material lampGlow). */
 inline void lampGlowTile(City& c, TileBuild& T, const MeshBuilder& furniture) {
   auto it = LAMP_SINK.find(&furniture);
   if (it == LAMP_SINK.end()) return;
   MeshBuilder g = lampGlowMesh(it->second, [&c](double x, double z) { return c.terrain->heightAt(x, z); });
+  { std::vector<LampAt> at; for (const LampLight& L : it->second) at.push_back({(float)L.x, (float)(c.terrain->heightAt(L.x, L.z) + L.h), (float)L.z, (float)(L.warm ? *L.warm : 0)}); LampBook& b = lampBook(); std::lock_guard<std::mutex> g(b.mu); b.tiles[T.k] = std::move(at); b.version++; }
   LAMP_SINK.erase(it);
   if (g.indices.empty()) return;
   T.push("lampglow:" + T.k, GROUP::building, "lampGlow", std::move(g));
