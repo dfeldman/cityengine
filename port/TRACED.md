@@ -19,3 +19,9 @@ The owner's decision: the look of `research/teststreet` (traced sun, bounced lig
 - Any steering, braking or pedalling puts the person in control at once: free movement, full collision, jump, kerbs, slopes.
 - A short while after the last steering (a constant, about 2.5 s) the bike steers itself back, smoothly and by real bike motion, never by jumping: along the tour or delivery route if there is one, else sensibly along the streets. Speed comes from the trainer's power or the kept cruising power.
 - No time limit. It must ride for ever with no hands, and never get stuck: every hold has a release.
+
+## Owner's list for later
+- Shop mannequins just behind the glass of clothing shops, in front of the painted interior: simple low-detail versions of our outfits on a plain mannequin, posed, reached by people's bake (`research/teststreet/tools/bake_people.cpp`). Restaurants with outdoor tables and the room shaders stay.
+- Three views: first person, close, far; the far one gives way by itself (free rider's helper).
+- Recoloured clothes (done in the people's bake). Ordinary beachwear for the SF beach crowd.
+- Small tile files like bikenyc's.
