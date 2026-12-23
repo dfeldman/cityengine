@@ -146,7 +146,7 @@ static void script() {
     } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
     else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
     else if (s.act == "who") app::whoStep(s.arg);
-    else if (s.act == "studio") app::studioStep(s.arg);   // studio_port.h: the next thing on the plain ground
+    else if (s.act == "studio") app::studioStep(s.arg); else if (s.act == "clock" && n >= 1) { app::clockTo(v[0]); t0 = app::now() - s.t; }   // studio_port.h: the next thing on the plain ground
     else if (s.act == "go" && n >= 2) app::goStep(v[0], v[1]);   // the rider himself: birds, people and traffic live round him
     else if (s.act == "q") app::options::script(s.arg);   // a field of the graphics settings, now (quality.h; those the tile workers read wait for new tiles)
     else if (s.act == "dbg") { int i = 0; float x = 0; if (std::sscanf(s.arg.c_str(), "%d %f", &i, &x) == 2 && i >= 0 && i < 8) eng::dbg[i] = x; }

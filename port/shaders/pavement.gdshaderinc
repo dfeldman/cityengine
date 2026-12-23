@@ -5,7 +5,7 @@ const float PV_TONES = 0.30;       // how far one differs from the next
 const float PV_JOINT = 0.011;
 const float PV_CONCRETE = 0.255;   // linear
 const float PV_RIM = 0.055;        // m: the trowelled border
-const float PV_DAMP = 0.42;        // how dark damp is
+const float PV_DAMP = 0.34;        // how dark damp is
 const float PV_GUM = 0.55;         // share of 30 cm squares with a spot of gum near the places people stand
 const float PV_STONES = 0.40;      // the share of Paris quarters with stone slabs
 const float PV_GRANITE = 0.225;
@@ -33,7 +33,7 @@ PvOut pv_look(vec2 p, vec2 f, vec2 w2, float side) {
   } else { AsOut a = as_look(p, 0.0, px, 0.0, 0.0, 0.0, w2 + 211.0); c = a.alb * PV_TAR; c = mix(vec3(dot(c, vec3(0.333))), c, 0.7); o.rough = a.rough; o.lean = a.lean * 0.6; o.tar = 1.0; }
 #endif
   // damp and old dirt, whatever slab it lies on; gum
-  float d1 = tr_noise(w2 * 0.75 + 17.0) * 0.6 + tr_noise(w2 * 2.6 + 5.0) * 0.28 + tr_noise(w2 * 9.0) * 0.12, damp = smoothstep(0.60, 0.70, d1), dirt = smoothstep(0.42, 0.72, tr_noise(w2 * 0.31 + 91.0)); c *= 1.0 - PV_DAMP * damp; o.rough -= 0.10 * damp; c = mix(c, c * vec3(0.80, 0.77, 0.71), 0.6 * dirt);
+  float d1 = tr_noise(w2 * 0.75 + 17.0) * 0.6 + tr_noise(w2 * 2.6 + 5.0) * 0.28 + tr_noise(w2 * 9.0) * 0.12, damp = smoothstep(0.58, 0.76, d1), dirt = smoothstep(0.42, 0.72, tr_noise(w2 * 0.31 + 91.0)); c *= 1.0 - PV_DAMP * damp; o.rough -= 0.10 * damp; c = mix(c, c * vec3(0.80, 0.77, 0.71), 0.6 * dirt);
   if (px < 0.03) { vec2 k = floor(w2 / 0.31); float h = tr_hash(k + 9.0), much = PV_GUM * smoothstep(0.40, 0.75, tr_noise(w2 * 0.23 + 33.0)); if (h < much) { vec2 m_ = (k + 0.2 + 0.6 * vec2(fract(h * 77.0), fract(h * 191.0))) * 0.31; float r = 0.009 + 0.012 * fract(h * 13.7), g = 1.0 - smoothstep(r - 0.4 * px, r + 0.6 * px, length((w2 - m_) * vec2(1.0, 0.8 + 0.4 * fract(h * 41.0)))); c = mix(c, vec3(0.040, 0.039, 0.038) + (fract(h * 7.0) > 0.8 ? 0.16 : 0.0), 0.72 * g * min(1.0, 1.6 * r / px)); } }
   { vec2 k = floor(w2 / 8.0); float h = tr_hash(k + 401.0); if (h < PV_SPRAY && px < 0.06) {   // a dashed line and an arrow, green, blue, orange or white
       float a = fract(h * 313.0) * 6.2832; vec2 cs = vec2(cos(a), sin(a)), e = w2 - (k + 0.35 + 0.3 * vec2(fract(h * 77.0), fract(h * 191.0))) * 8.0, q = vec2(dot(e, cs), dot(e, vec2(-cs.y, cs.x))); q.y += 0.02 * sin(q.x * 7.0); float run = abs(q.x) < 1.6 ? abs(fract(q.x / 0.42) - 0.5) * 0.42 - 0.11 : abs(q.x) - 1.6, d = max(run, abs(q.y)), v = 1.6 - q.x; if (v > 0.0 && v < 0.24) d = min(d, abs(abs(q.y) - 0.6 * v) * 0.86);

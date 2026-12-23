@@ -70,6 +70,8 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;
   const double want = d.style == Style::Brasserie ? 0.95 : d.style == Style::Stone ? 0.7 : d.style == Style::Bakery ? 0.45 : paris ? 0.2 : 0.42;
   d.awn = dice(h, 10) < want && !s.shut && !isTheatre(s) ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
+  if (!s.shut && isOf(s.trade, {"epicerie", "corner"}) && s.kind != "butcher" && dice(h, 59) < (paris ? 0.8 : 0.6)) {   // (over the fruit stands: wide and striped)
+    static const std::array<V3d, 4> F{V3d{0.05, 0.30, 0.13}, V3d{0.55, 0.05, 0.05}, V3d{0.72, 0.28, 0.03}, V3d{0.05, 0.30, 0.13}}; d.awn = 1.1 + 0.4 * dice(h, 12); d.stripes = true; d.cloth = of(F, 60); }
   if (d.awn == 0 && !s.shut && !isTheatre(s) && s.trade != "pharmacie" && dice(h, 50) < (paris ? (double)HOOD_PARIS : (double)HOOD_SF)) {
     static const std::array<V3d, 4> PALE{V3d{0.80, 0.78, 0.72}, V3d{0.78, 0.71, 0.57}, V3d{0.70, 0.74, 0.70}, V3d{0.74, 0.74, 0.75}};
     d.hood = 0.5 + 0.25 * dice(h, 51); if (dice(h, 52) < 0.5) d.cloth = of(PALE, 53);
@@ -78,7 +80,7 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   d.frame = d.style == Style::Metal || (d.style == Style::Tile && dice(h, 54) < 0.6) || (d.style == Style::Stone && dice(h, 54) < 0.35) ? of(METAL, 55) : d.paint;   // (aluminium, bronze, or painted like the rest)
   if (d.style != Style::Stone && dice(h, 57) < (paris ? (double)MONO_PARIS : (double)MONO_SF)) {   // (one colour, and by day one sees it: no blacks)
     static const std::array<V3d, 8> C{V3d{0.42, 0.06, 0.07}, V3d{0.05, 0.27, 0.17}, V3d{0.06, 0.17, 0.40}, V3d{0.70, 0.46, 0.10}, V3d{0.12, 0.36, 0.40}, V3d{0.50, 0.22, 0.08}, V3d{0.34, 0.12, 0.28}, V3d{0.30, 0.40, 0.24}};
-    if (s.trade != "pharmacie") d.paint = of(C, 58); d.dark = mul(d.paint, 0.7); d.base = d.frame = d.paint; d.cloth = mul(d.paint, 1.1); d.mono = true;
+    if (s.trade != "pharmacie") d.paint = of(C, 58); d.dark = mul(d.paint, 0.7); d.base = d.frame = d.paint; if (!d.stripes) d.cloth = mul(d.paint, 1.1); d.mono = true;
   }
   return d;
 }

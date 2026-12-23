@@ -204,7 +204,7 @@ void StudioPort::_process(double delta) {
   if (!m.cur) return; const Made& o = *m.cur; if (!o.error.empty()) { m.shown = o.n; return; }
   Viewport* vp = get_viewport(); Camera3D* cam = vp ? vp->get_camera_3d() : nullptr; if (!cam) return;
   // the camera: as the game's own (ride_port.cpp lookCam), bearing from the thing to the eye; what is not said is chosen so that the thing fills the picture
-  const Cam& c = m.cam; const double tall = o.hi.y - o.y, wide = m.half(), k = std::tan(c.fov * PI / 360) * FILL; const double dist = std::isnan(c.dist) ? wide * .7 + std::max(tall / 2 / k, wide / k / 1.6) : c.dist, aim = std::isnan(c.aim) ? tall / 2 : c.aim, up = std::isnan(c.up) ? std::max(1.7, tall * .25) : c.up;
+  const Cam& c = m.cam; const double tall = o.hi.y - o.y, sb = std::abs(std::sin(c.bearing * PI / 180)), cb = std::abs(std::cos(c.bearing * PI / 180)), hx = (o.hi.x - o.lo.x) / 2, hz = (o.hi.z - o.lo.z) / 2, wide = hx * cb + hz * sb, deep = hx * sb + hz * cb, k = std::tan(c.fov * PI / 360) * FILL; const double dist = std::isnan(c.dist) ? deep + std::max(tall / 2 / k, wide / k / 1.6) : c.dist, aim = std::isnan(c.aim) ? tall / 2 : c.aim, up = std::isnan(c.up) ? std::max(1.7, tall * .25) : c.up;
   const double b = c.bearing * PI / 180, tx = std::isnan(c.x) ? o.x : c.x, tz = std::isnan(c.z) ? o.z : c.z, ex = tx + std::sin(b) * dist, ez = tz + std::cos(b) * dist;
   cam->set_fov((float)c.fov); cam->look_at_from_position(Vector3((float)ex, (float)(o.y + up), (float)-ez), Vector3((float)tx, (float)(o.y + aim), (float)-tz), Vector3(0, 1, 0));
   // statues: the pool ranks and loads by where the eye is; level= puts it where that model is used

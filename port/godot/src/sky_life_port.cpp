@@ -33,7 +33,7 @@
 using namespace godot;
 namespace ac = geo::aircraft;
 namespace br = geo::birds;
-TUNE(double, PAVED, .15); TUNE(double, BIRD_TOWN, .3); TUNE(double, BIRD_NEAR, 20); TUNE(double, BIRD_FAR_FINE, .45);   // the fine skin (with a shadow) to here, metres from the rider; what is left of its triangles beyond
+TUNE(double, PAVED, .170); TUNE(double, LAND_UP, .037); TUNE(double, BIRD_TOWN, .3); TUNE(double, BIRD_NEAR, 20); TUNE(double, BIRD_FAR_FINE, .45);   // the fine skin (with a shadow) to here, metres from the rider; what is left of its triangles beyond
 namespace cr = geo::critters;
 
 namespace cityport {
@@ -245,7 +245,7 @@ struct SkyLife::Impl {
     }
   }
   br::City birdCity() {
-    br::City c;
+    br::City c; c.walkUp = PAVED; c.landUp = LAND_UP;
     c.edgeObjectsNear = [this](double x, double z) { std::vector<const br::Edge*> out; near9(x, z, [&](const SkyBirdData& d) { for (const br::Edge& e : d.edges) out.push_back(&e); }); return out; };
     c.treesNear = [this](double x, double z, double r) {
       std::vector<br::Tree> out;
@@ -527,7 +527,7 @@ void SkyLife::update(double dt, double x, double z, const SkyCam& cam) {
     m.drawAircraft();
   }
   if (m.birds) {
-    m.birds->update(dt, x, z); m.atX = x; m.atZ = z; m.drawBirds();
+    m.birds->update(dt, x, z); m.atX = cam.have ? cam.x : x; m.atZ = cam.have ? cam.z : z; m.drawBirds();
     if (envOn("GP_BIRDPOS") && (m.birdLog -= dt) < 0) { m.birdLog = 2;   // where the nearest of each kind stand, for pictures
       for (const auto& kv : m.birds->drawer().kinds()) { const br::Bird* w = nullptr; double best = 1e9; for (const br::Bird* b : kv.second.who) { const double d = std::hypot(b->pose.x - x, b->pose.z - z); if (d < best) best = d, w = b; } if (w) std::fprintf(stderr, "BIRDPOS %s n=%d x=%.2f y=%.2f z=%.2f dist=%.0f mode=%d heading=%.0f\n", kv.first.c_str(), kv.second.n, w->pose.x, w->pose.y, w->pose.z, best, (int)w->mode, w->pose.heading * 57.3); } }
   }

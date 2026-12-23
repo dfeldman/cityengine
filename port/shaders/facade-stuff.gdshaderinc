@@ -10,23 +10,49 @@ const float FS_BASE_COURSE = 0.48;
 const float FS_BASE_BLOCK = 1.25;
 const float FS_BASE_JOINT = 0.022;
 const float FS_BASE_ODDS = 0.65;
-const float FS_AMOUNT = 0.85;       // strength of the marks, of the relief
+const float FS_AMOUNT = 1.0;        // strength of the marks, of the relief
 const float FS_BUMP = 0.8;
+const float FS_SOFT_OWN = 0.22;     // render: how much of the scan's own colour
+const float FS_TONE = 0.26;         // a house's own tone and warmth, ±half
+const float FS_WARM = 0.10;
+const float FS_STAIN = 0.75;        // broad stains: an old wall's picture laid many metres wide, taller than wide; its size, m
+const float FS_STAIN_W = 6.5;
+const float FS_STAIN_H = 11.0;
+const float FS_FOOT = 0.42;         // splashed and damp at the foot: how dark, how high, m
+const float FS_FOOT_H = 0.75;
+const float FS_MOSSY = 0.25;        // share of houses whose damp foot is green
+const float FS_SILL = 0.55;         // the runs below a window
+const float FS_RUNS = 0.20;         // rain runs
 const float FS_OWN = 0.38;          // brick, tile, bare wood: how much of the scan's own colour
 const int FS_STONE[8] = int[8](M_LIME, M_LIME_WORN, M_LIME, M_LIME_BEDDED, M_LIME_SOOT, M_LIME, M_LIME_WORN, M_LIME_CRACK);
-const int FS_RENDER[8] = int[8](M_PLASTER, M_PLASTER_OLD, M_PLASTER_DIRTY, M_STUCCO, M_PLASTER_CRACK, M_PLASTER_PATCH, M_PLASTER, M_PAINT_PEEL);
+const int FS_RENDER[8] = int[8](M_PLASTER, M_PLASTER_OLD, M_PLASTER_DIRTY, M_PLASTER_OLD, M_PLASTER_CRACK, M_PLASTER_PATCH, M_PLASTER_DIRTY, M_PAINT_PEEL);
 const int FS_BRICK[8] = int[8](M_BRICK_RED, M_BRICK_OLD, M_BRICK_MIXED, M_BRICK_BROWN, M_BRICK_RED, M_BRICK_MIXED, M_BRICK_OLD, M_BRICK_RED);
 const int FS_CONC[4] = int[4](M_CONCRETE, M_CONC_FORM, M_CONC_STAIN, M_CONC_BOARD);
+// what the years leave on any wall: broad stains, runs, the foot. q: metres along and up from the foot
+vec3 fs_years(vec2 q, vec2 qx, vec2 qy, float seed) {
+  float how = 0.35 + 0.65 * fract(seed * 311.7); vec3 c = vec3(1.0); vec2 s = vec2(FS_STAIN_W, FS_STAIN_H), u = q / s + vec2(fract(seed * 37.1), 0.0); vec3 t = textureGrad(tr_matC, vec3(u, float(M_PLASTER_OLD)), qx / s, qy / s).rgb; t = t * t * (0.3 + 0.7 * t) / TR_M[M_PLASTER_OLD].rgb;
+  c *= mix(vec3(1.0), clamp(t, 0.45, 1.35), FS_STAIN * how); float px = max(length(qx), length(qy)), fine = 1.0 - smoothstep(0.05, 0.25, px);
+  float r = tr_noise(vec2(q.x * 3.1 + seed * 90.0, q.y * 0.16)) * tr_noise(vec2(q.x * 9.0, q.y * 0.35 + 5.0)); c *= 1.0 - FS_RUNS * how * smoothstep(0.30, 0.62, r) * fine;
+  float h = FS_FOOT_H * (0.35 + 1.1 * tr_noise(vec2(q.x * 0.9 + seed * 50.0, 2.0)) + 0.25 * tr_noise(vec2(q.x * 7.0, 9.0))), f = (1.0 - smoothstep(0.0, h, q.y)) * step(-1.5, q.y); vec3 wet = fract(seed * 77.7) < FS_MOSSY ? vec3(0.80, 1.0, 0.70) : vec3(0.98, 0.95, 0.90); c *= mix(vec3(1.0), wet * (1.0 - FS_FOOT), f * how);
+  return c;
+}
+// the dark and rusty runs below a window: much 0..1 as sampled from the drawn cell
+float fs_sill(float much, vec3 p, vec3 ng, float high, float seed) {
+  vec3 T, B; tr_face(ng, T, B); float x = dot(p, T), r = 0.35 * tr_noise(vec2(x * 2.3, seed * 40.0)) + 0.65 * smoothstep(0.35, 0.75, tr_noise(vec2(x * 8.0 + seed * 9.0, high * 0.25)));
+  return 1.0 - FS_SILL * clamp(much, 0.0, 1.0) * r * (0.4 + 0.6 * fract(seed * 311.7));
+}
 // high: metres above the house's foot; seed 0..1; tint: the wall's colour as painted
 void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
   float a = fract(seed * 57.31), b = fract(seed * 191.7), hi = max(tint.r, max(tint.g, tint.b)), sat = (hi - min(tint.r, min(tint.g, tint.b))) / max(hi, 0.01), lum = dot(tint, vec3(0.3, 0.59, 0.11)); int i = int(a * 7.99);
+  vec3 T, B; tr_face(ng, T, B); vec2 q = vec2(dot(p, T), high), qx = vec2(dot(gx, T), gx.y), qy = vec2(dot(gy, T), gy.y); alb *= (1.0 + FS_TONE * (fract(seed * 23.9) - 0.5)) * (1.0 + vec3(1.0, 0.1, -1.0) * (FS_WARM * (fract(seed * 143.3) - 0.5)));
+  if (tr_scans) alb *= stuff > 5.5 ? mix(vec3(1.0), fs_years(q, qx, qy, seed), 0.6) : fs_years(q, qx, qy, seed);
   if (stuff < 1.5 && b < FS_TO_RENDER) stuff = 2.0; else if (stuff > 1.5 && stuff < 2.5 && b < FS_TO_STONE) stuff = 1.0;
   if (stuff < 1.5) {
-    vec3 T, B; tr_face(ng, T, B); vec2 q = vec2(dot(p, T), high), qx = vec2(dot(gx, T), gx.y), qy = vec2(dot(gy, T), gy.y); bool low = high < FS_BASE_H && fract(b * 13.7) < FS_BASE_ODDS;
+    bool low = high < FS_BASE_H && fract(b * 13.7) < FS_BASE_ODDS;
     TrGround g = tr_blocks(FS_STONE[i], low ? vec2(FS_BASE_BLOCK, FS_BASE_COURSE) : vec2(FS_BLOCK, FS_COURSE), low ? 0 : 1, low ? FS_BASE_JOINT : FS_JOINT, q, qx, qy, seed); tr_onto(g, FS_AMOUNT, FS_BUMP, T, B, alb, n, rough); return;
   }
   int k = M_CONCRETE; float own = 0.0, size = 0.0, much = FS_AMOUNT;
-  if (stuff < 2.5) k = FS_RENDER[i];
+  if (stuff < 2.5) { k = fract(b * 29.3) < 0.05 ? M_PLASTER_PEEL : FS_RENDER[i]; own = lum > 0.5 ? FS_SOFT_OWN : 0.0; }
   else if (stuff < 3.5) { if (sat < 0.2 && lum > 0.6) k = a < 0.5 ? M_BRICK_PAINTED : M_BRICK_WHITEWASH; else { own = FS_OWN; if (lum < 0.28) k = M_BRICK_DARK; else if (tint.g > 0.76 * tint.r) k = a < 0.6 ? M_BRICK_YELLOW : M_BRICK_BROWN; else k = FS_BRICK[i]; } }
   else if (stuff < 4.5) { k = a < 0.7 ? M_CLAPBOARD : M_CLAPBOARD_OLD; size = 1.15; }
   else if (stuff < 5.5) { k = M_SHINGLE; own = 0.2; size = 1.7; }

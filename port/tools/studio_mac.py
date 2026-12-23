@@ -5,7 +5,7 @@
     "tile:48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9 ring=1": the true place, only ring x ring tiles round it (0: one tile), no traffic, crowd or far city; heights over the ground there
     --no-build: what was built last
   list landmark|statue|boat [word]"""
-import difflib, json, os, re, subprocess, sys, tempfile
+import difflib, json, os, re, subprocess, sys, tempfile, textwrap, unicodedata
 DIFF_GAIN, SEEN = 8, 10          # the difference picture is this much stronger; a pixel counts as changed from this much (of 255)
 CITY = {'paris': 'paris-centre', 'san-francisco': 'san-francisco'}
 BOATS = 'peniche peniche_b luxemotor workbarge tripboat riverbus sloop ketch sloop_berth ferry motoryacht speedboat cruiser police rowboat kayak fisher tug pusher venue floathome houseboat houseboat_b pontoon'.split()
@@ -84,7 +84,7 @@ def main(g):
             st = res['runs'][ri]['shots'].get(str(k)); f = f'{td}/{ri}/{k}.png'
             if st is None or 'failed=1' in st or not os.path.exists(f): continue
             im = Image.open(f).convert('RGB'); q = dict(p.split('=') for p in st.split() if '=' in p); tag = re.sub(r'[^\w=.-]+', '_', ' '.join([n, *(f'{a}={b}' for a, b in kv.items()), h]))
-            text = f"{n}  {' '.join(f'{a}={b}' for a, b in kv.items())}  {h}   " + (f"{int(q['own']):,} tri, " if q.get('own') else '') + (f"drawn {int(q['prims']):,} in {q['draws']}" if 'prims' in q else ''); ims = [im]
+            text = f"{n}  {' '.join(f'{a}={b}' for a, b in kv.items())}  {h}   " + (f"{int(q['own']):,} tri, " if int(q.get('own', 0)) else '') + (f"drawn {int(q['prims']):,} in {q['draws']}" if 'prims' in q else ''); ims = [im]
             if keep: os.makedirs(store(keep), exist_ok=True); im.save(f'{store(keep)}/{tag}.png')
             if was:
                 p = f'{store(was)}/{tag}.png'
@@ -94,10 +94,10 @@ def main(g):
                     mean, more = sum(v * c for v, c in enumerate(hist)) / N, sum(hist[SEEN:]) / N * 100; ims = [old, im, d.point(lambda v: min(255, v * DIFF_GAIN))]; text += f'   changed {more:.2f}% of pixels, mean {mean:.2f}/255'; print(f'  {n} {h}: changed {more:.2f}% of pixels, mean {mean:.2f} of 255')
             rows.append((ims, text))
     if not rows: sys.exit('no picture')
-    w, h = rows[0][0][0].size; bar = 22; cols = 1 if was or len(rows) == 1 else 2 if len(rows) < 7 else 4; wide = max(len(r[0]) for r in rows) if was else cols; n = len(rows) if was else -(-len(rows) // cols); W_ = int(opt.get('w', 1100)); k = W_ / (w * wide); cw, ch = int(w * k), int(h * k)
+    w, h = rows[0][0][0].size; bar = 34; cols = 1 if was or len(rows) == 1 else 2 if len(rows) < 7 else 4; wide = max(len(r[0]) for r in rows) if was else cols; n = len(rows) if was else -(-len(rows) // cols); W_ = int(opt.get('w', 1100)); k = W_ / (w * wide); cw, ch = int(w * k), int(h * k)
     sheet = Image.new('RGB', (cw * wide, (ch + bar) * n), (24, 24, 24)); dr = ImageDraw.Draw(sheet)
     for i, (ims, text) in enumerate(rows):
         x, y = (0, i) if was else (i % cols, i // cols)
         for j, im in enumerate(ims): sheet.paste(im.resize((cw, ch), Image.LANCZOS), ((x + j) * cw, y * (ch + bar)))
-        dr.text((x * cw + 4, y * (ch + bar) + ch + 5), text.encode('ascii', 'replace').decode()[:int(cw * (wide if was else 1) / 6)], fill=(235, 235, 235))
+        dr.text((x * cw + 4, y * (ch + bar) + ch + 5), '\n'.join(textwrap.wrap(unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode(), int(cw * (wide if was else 1) / 6.2))[:2]), fill=(235, 235, 235))
     sheet.save(a[1], quality=88); print(f"{a[1]} {len(rows)} pictures, {res['s']} s there"); sys.exit(1 if bad else 0)

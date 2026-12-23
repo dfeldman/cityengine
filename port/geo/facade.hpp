@@ -188,7 +188,7 @@ struct FacadePlan {
 
 // facade.ts:746
 struct WallPlan { std::vector<Cell> cells; std::vector<Feature> features; double bays = 0;
-  std::vector<shop_wish::Span> spans; std::optional<double> door; };  // (port, with real shops) each shop's stretch; where the house's own door goes
+  std::vector<shop_wish::Span> spans; std::optional<double> door; struct Porte { double x0, x1, y1; }; std::optional<Porte> porte; };  // (port, with real shops) each shop's stretch; where the house's own door goes; the carriage door's opening
 
 // facade.ts:950
 struct CornerShop { bool atStart = false, atEnd = false; std::string paint; double variant = 0; };
@@ -1551,6 +1551,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
     double dx0 = x0 + 0.35, dx1 = x0 + bayW - 0.35, dy1 = jsMin(g.y1 - 0.9, 3.9), mid = (dx0 + dx1) / 2;
     const std::string& door = d->paris->door;
     std::string line = shadeHex(door, 0.55);
+    out.porte = WallPlan::Porte{dx0, dx1, dy1};
     // two leaves, a rail across them at a third, the meeting stile down the middle, in a stone frame
     features.emplace_back(mkFx("panel", 0.05, dy1, 0.04, dx0, dx1, door)).flat = true;
     features.emplace_back(mkFx("panel", 0.05, dy1 - 0.02, 0.075, mid - 0.03, mid + 0.03, line)).flat = true;

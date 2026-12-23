@@ -279,7 +279,7 @@ void DogsPort::update(double dt, double rx, double rz) {
     double best = 1e18; const gd::Walking* bk = nullptr;
     for (const auto& kv : m.walks->live()) { const gd::Walking& k = *kv.second; if (std::isnan(k.pos.x)) continue; const double d = std::hypot(k.pos.x - rx, k.pos.z - rz); if (d < best) { best = d; bk = &k; } }
     g_nearDog.ok = bk != nullptr;
-    if (bk) { g_nearDog = {true, bk->pos.x, bk->pos.y, bk->pos.z, bk->heading}; if (std::getenv("GP_DOGPOS")) std::fprintf(stderr, "DOGPOS x=%.2f y=%.2f z=%.2f heading=%.2f dist=%.1f\n", bk->pos.x, bk->pos.y, bk->pos.z, bk->heading, best); }
+    if (bk) { g_nearDog = {true, bk->pos.x, bk->pos.y, bk->pos.z, bk->heading}; static int say = 0; if (std::getenv("GP_DOGPOS") && say++ % 60 == 0) std::fprintf(stderr, "DOGPOS x=%.2f y=%.2f z=%.2f heading=%.2f dist=%.1f\n", bk->pos.x, bk->pos.y, bk->pos.z, bk->heading, best); }
   }
   m.liveNow = (int)m.walks->walkingCount();
   m.maxLive = std::max(m.maxLive, m.liveNow); m.maxDrawn = std::max(m.maxDrawn, m.drawnNow);

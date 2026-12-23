@@ -1080,8 +1080,9 @@ void RidePort::_job() {
         m.ground.pendingMurals.clear(); m.env.muralOut = !m.simpleGround && gq::cfg().murals && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingMurals : nullptr;
         m.ground.pendingIvy = geo::MeshBuilder(); m.env.ivyOut = !m.simpleGround && gq::cfg().ivy && !std::getenv("GP_NOIVY") && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingIvy : nullptr;  // building-ivy.ts
         std::vector<geo::fringe::Massing> plainOnes;   // the same houses for afar (geo/fringe.hpp massing: a far page's bay by storey on flat walls, the roof kept)
+        geo::door_side::Side doorSide; doorSide.paris = m.ground.paris; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
         geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
-        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr;
+        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
         // fringe.ts massing (render/fringe.ts fringeLayer.build): the tile's `lod: far` buildings as plain walls in the style's FAR page (key "<style>-far") and the roof in the style's own;
         // the TS's non-merged fallback path (geo/fringe.hpp massing merge=false). Tile data only the bake's far ring has.
         if (gq::cfg().fringe && !std::getenv("GP_NOFRINGE")) {
@@ -1108,6 +1109,7 @@ void RidePort::_job() {
         }
         if (!plainOnes.empty()) { std::map<std::string, geo::MeshBuilder> far_; for (auto& nm : geo::fringe::massing(plainOnes, city.region, [&](double x, double z) { return m.env.heightAt(x, z); }, false, [](const std::string&, const std::string&) { return -1; }, key)) far_[nm.style] = std::move(nm.mesh);
           for (auto& kv : far_) { kv.second.uvs2.clear(); for (size_t i = 0; i < kv.second.vertexCount(); i++) { kv.second.uvs2.push_back(geo::NO_FOOT); kv.second.uvs2.push_back(0); } out->far_.push_back(pack(kv.first, kv.second)); auto& q = out->far_.back(); q.level = 2; q.tris = (int64_t)q.I.size() / 3; } }
+        if (!drawn.empty() && !m.simpleGround) m.ground.shopGoods.tile(city, *m.ground.city, m.root, key, k.first, k.second, drawn, out->extra);   // what the shops put out on the pavement (goods_port.cpp)
         if (!drawn.empty()) m.ground.signs.addWalls(key, std::move(drawn));
         if (!m.simpleGround) m.ground.lettering.tile(key, k.first, k.second, byStyle, out->extra);   // the famous name signs on ordinary buildings (letters_port.cpp)
         if (!m.simpleGround) shadows.finish(city, key, out->extra); }

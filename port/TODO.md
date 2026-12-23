@@ -50,6 +50,13 @@ Checks: `tests/hills_check.cpp` (layers, cars), `free_rider_test hills san-franc
 - Rider still leaves the ground, or the camera goes under it, on the way down: Cable Roadway (x -6584, z 6436; camera 2.3 m under), South Street (-6126, 6011; 1.8 m under), Locust Street (-6783, 7140), Macalla Road (3679, 2147), Glendale Street. At Locust and South the street's own heights are 2 to 4 m off the terrain next to it; whether the bake or the runtime is wrong was not settled.
 - Ground over the road by more than 0.6 m: 37.80357,-122.47080 (1.85), 37.87508,-122.53379 (1.36), Guerrero 37.75659,-122.42331, Market 37.75660,-122.44192, 37.76122,-122.39267, Crossover Drive 37.76919,-122.47844. Mostly ramps, cuts and tunnel mouths: look at them with part B and C.
 - Taylor Street: the bike hops 0.39 m on the way down. Filbert at 37.80030,-122.41835: the pavement stairs stand clear of the ground at their lower end, with a shadow under them (seen in build/live/hills/slope.jpg).
+
+## Tunnels, both cities (2026-12-23): what only a new bake can heal
+Checks: `tests/tunnel_check.cpp` (rays against the drawn tubes), `free_rider_test tunnels CITY` (hands off, both ways), `tests/under_check.cpp` (every street under a deck).
+- Only streets the bake marks `bore` get a tube (San Francisco 5 tubes, Paris 30). MacArthur Tunnel, Presidio Parkway, La Defense's roads, the Etoile underpass, Autoroute de Normandie and others come as plain or cut streets and lie open. Most are motor roads that nobody can ride; seen from beside they are missing roofs.
+- Three Peripherique bore edges near x 4296, z -3708 fork, so they have no tube.
+- Paris, two decks ending in one another, the rider stands on the higher drawn one: Avenue du Maine (-744, -2300), Robert de Flers (-3445, -1142), Longues Raies (-7405, 3555), (-6646, 3528), Division Leclerc (-6675, 3550), (-6685, 3730), Cour du Midi (4170, -3222: ground above the ride graph).
+- The ride graph still holds stairs; `geo/ride/stairs.hpp` closes them when it is read. Baked anew without stairs, that list and `asMapped()` can go.
 - Streets leaning more than 0.3 m edge to edge: service 37.80207,-122.41899 (2.0 m), Larkin 37.80349,-122.42162 (0.58).
 
 ## Paris: ground painted as a stone wall ("sand dune"), 2026-12-23

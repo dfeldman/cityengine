@@ -35,7 +35,7 @@ inline void glass(MeshBuilder& out, const letters::Glyphs& G, const shop_signs::
   std::vector<letters::GQuad> q; letters::Pen pen{G, q};
   const auto lay = [&](double t, double y, double d, const V3& ink, double k) { for (const auto& e : q) { const auto X = [&](size_t i) { return P(t + e.p[i][0], y - e.p[i][1], d); }; out.quad({X(0), X(1), X(2), X(3)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, k); } q.clear(); };
   std::vector<Zone> own; std::vector<Zone>& Z = zones ? *zones : own; const size_t z0 = Z.size();
-  const auto take = [&](double t, double y, double hw, double hh) { const Zone z{t - hw, t + hw, y - hh, y + hh}; for (size_t i = z0; i < Z.size(); i++) if (touch(z, Z[i])) return false; Z.push_back(z); return true; };
+  const auto take = [&](double t, double y, double hw, double hh) { const Zone z{t - hw, t + hw, y - hh, y + hh}; if (z.y0 < s.sill - 1e-9 || z.y1 > s.head || z.t0 < s.g0 || z.t1 > s.g1) return false; for (size_t i = z0; i < Z.size(); i++) if (touch(z, Z[i])) return false; Z.push_back(z); return true; };
   const bool door = s.d1 > s.d0; const std::array<std::array<double, 2>, 2> part{{{s.g0, door ? s.d0 : s.g1}, {door ? s.d1 : s.g1, s.g1}}}; const int big = part[0][1] - part[0][0] >= part[1][1] - part[1][0] ? 0 : 1;
   const double a = part[(size_t)big][0] + 0.1, b = part[(size_t)big][1] - 0.1, wide = b - a, top = s.lintel - 0.08, F = s.floor; const Display D = of(s, paris); std::vector<std::array<size_t, 2>> open;   // (open: what goes by whether the shop is open)
 

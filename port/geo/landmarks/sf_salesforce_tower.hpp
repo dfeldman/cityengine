@@ -1,12 +1,14 @@
 // landmarks/sf/salesforce-tower.ts — Salesforce Tower. Line-by-line; `// salesforce-tower.ts:N`.
 #pragma once
 #include "kit.hpp"
+#include "tower.hpp"
 #include "../js_trig.hpp"
 
 namespace geo {
 namespace salesforce {
 constexpr Rgb GLASS{0.5, 0.62, 0.74}, FIN{0.86, 0.88, 0.9}, CROWN{0.74, 0.8, 0.86}, SLOT{0.62, 0.68, 0.76};  // :19-22
 constexpr double TOP = 326, GLASS_TOP = 268;
+TUNE(double, SHADE_HIGH, 0.3);   // (port) the white sunshade at each floor, m
 
 // :28 The half-width at height y: a slight straight taper, then the curve closing over the top.
 inline double half(double y, double base) {
@@ -50,9 +52,18 @@ inline void salesforceTower(MeshBuilder& out, const Fit& fit) {
       out.quad({{a[i], a[j], b[j], b[i]}}, {mx / l, 0.1, mz / l}, UVQ, col, 0);
     }
   };
-  band(0, 12, {0.3, 0.36, 0.42});                                          // :66
+  // (port) glass: panes, frames and rooms by the shader (tower.hpp glassCode); a storey's sunshade stands out from it
+  auto glazed = [&](double y0, double y1, bool lobby) {
+    const auto a = ring(y0), b = ring(y1); const V2 k = glassCode(FIN, lobby);
+    for (int i = 0; i < sides; i++) { const int j = (i + 1) % sides; const V3 n = {(a[i][0] + a[j][0]) / 2, 0, (a[i][2] + a[j][2]) / 2}; const double ex = a[j][0] - a[i][0], ez = a[j][2] - a[i][2], l = jsOr1(jsHypot({ex, ez})), nx = ez / l, nz = -ex / l, s = nx * n[0] + nz * n[2] < 0 ? -1 : 1, nb = jsMax(1, jsRound(l / 1.5));
+      out.quad({{a[i], a[j], b[j], b[i]}}, {nx * s, 0, nz * s}, {{{k[0], k[1]}, {k[0] + nb, k[1]}, {k[0] + nb, k[1] + 1}, {k[0], k[1] + 1}}}, {0.42, 0.55, 0.68}, surfaceTag("glass")); }
+  };
+  if (TOWER_SHEETS) {
+    glazed(0, 6, true); glazed(6, 12, true);
+    for (double y = 12; y < GLASS_TOP; y += floor) { glazed(y, y + floor - SHADE_HIGH, false); band(y + floor - SHADE_HIGH, y + floor, FIN); }
+  } else band(0, 12, {0.3, 0.36, 0.42});                                          // :66
   const Rgb altGlass{0.62, 0.72, 0.8};
-  for (double y = 12; y < GLASS_TOP; y += floor) {
+  if (!TOWER_SHEETS) for (double y = 12; y < GLASS_TOP; y += floor) {
     band(y, y + floor - 0.7, GLASS, 2, &altGlass);
     band(y + floor - 0.7, y + floor, FIN);
   }

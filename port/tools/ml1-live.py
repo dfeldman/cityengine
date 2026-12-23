@@ -9,7 +9,7 @@
   python3 port/tools/ml1-live.py studio out.jpg "landmark:cityHall bearing=90" "statue:…" "boat:peniche" --at=NAME [GP_TIME=day,night]   one thing on a plain ground, in seconds (tools/studio_mac.py)
   python3 port/tools/ml1-live.py list landmark|statue|boat [word]     what they are called
 NAME is a folder of your own there (/scratch/ce/game/NAME: sources, build, games), so nobody else's edits reach a build before you send them again. Two cities open in one folder: say --city=.
-A rented machine (RTX 5060 Ti, 12 GB of memory, no compiling there) takes games when ml1 has no place: `start` builds on ml1, sends the result over and opens it there; shot, do, go … then find it by themselves. --on=ml1 or --on=rent to insist. Set down as port/build/live/rent (user@host port); without that file there is none.
+A rented machine (RTX 3070, 9 cores, 49 GB, no compiling there) takes games when ml1 has no place: `start` builds on ml1, sends the result over and opens it there; shot, do, go … then find it by themselves. --on=ml1 or --on=rent to insist. Set down as port/build/live/rent (user@host port); without that file there is none.
 --only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
 import os, re, shlex, subprocess, sys, tempfile
 HOST = os.environ.get('ML1', 'ml1.internal'); PORTNO = '22'; R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
@@ -20,7 +20,7 @@ MAX_GAMES = 6        # open at once, over all folders
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.dirname(PORT); KITS = os.path.expanduser('~')
 LIVE_ = f'{PORT}/build/live'; WHERE = f'{LIVE_}/where'
 RENT = open(f'{LIVE_}/rent').read().split() if os.path.exists(f'{LIVE_}/rent') else None   # who@where port
-RENT_GAMES = 3       # its 12 GB of memory hold no more (a game takes 3 to 5)
+RENT_GAMES = 4       # its 8 GB of graphics memory hold no more (a game takes 1 to 2); 9 cores, 49 GB
 def goto(far):       # the machine the next commands speak to
     global HOST, PORTNO, MAX_GAMES
     if far: HOST, PORTNO, MAX_GAMES = RENT[0], RENT[1], RENT_GAMES

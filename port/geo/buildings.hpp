@@ -2,6 +2,7 @@
 // wall, features, awnings, shop doors, buildBuilding. `// buildings.ts:<line>` marks where each piece starts in the TS. Doubles
 // everywhere JS uses numbers; ToInt32 for every bitwise op; Math.round = jsRound; Math.hypot = jsHypot. Compile with -ffp-contract=off.
 #pragma once
+#include "balcony_spots.hpp"
 #include "room_slots.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -19,6 +20,7 @@
 #include <vector>
 
 #include "facade.hpp"
+#include "door_side.hpp"
 #include "shopfront.hpp"
 #include "json.hpp"
 #include "jsnum.hpp"
@@ -486,6 +488,7 @@ inline void houseDoor(MeshBuilder& out, const WallPlan& w, const FacadePlan& pla
   for (const double x : {t0 - 0.18, t1}) box(x, x + 0.18, g.y0, top + 0.16, 0.12, stone);          // the jambs, the lintel, the step
   box(t0 - 0.26, t1 + 0.26, top, top + 0.24, 0.16, stone); box(t0, t1, g.y0, y0 + 0.08, 0.2, shadeRgb(stone, 0.8));
   box(t0, t1, light, top, 0.02, {0.09, 0.11, 0.13}); box(t0, t1, light - 0.07, light, 0.07, dark);    // the light over it
+  if (door_side::SIDE) return;   // (its leaves are a piece of their own: door_side.hpp)
   for (const double x : {t0, mid + 0.015}) {
     const double e = x + HOUSE_DOOR_W / 2 - 0.015; box(x, e, y0 + 0.08, light - 0.07, 0.03, col);
     box(x + 0.12, e - 0.12, y0 + 0.24, y0 + 0.85, 0.05, dark); box(x + 0.12, e - 0.12, y0 + 1.0, light - 0.2, 0.05, dark);
@@ -596,6 +599,7 @@ inline void feature(MeshBuilder& out, const Feature& f, const P2& a, const P2& /
     const V3 railTint = tint;
     // the slab is STONE, the facade's trim — in the rail's dark iron it was a black band seen from any angle
     const V3 slab = rgb(plan.palette.trim);
+    if (f.y0 < 16) { const V3 p = at(x0, slabTop, d), q = at(x1, slabTop, d); greens::balcony({p[0], p[1], p[2], q[0], q[2], nx, nz, d}); }   // (port)
     // the slab: edge, top, soffit
     out.quad({at(x0, f.y0, d), at(x1, f.y0, d), at(x1, slabTop, d), at(x0, slabTop, d)}, {nx, 0, nz}, uvq, slab, KIND_WALL);
     out.quad({at(x0, slabTop, 0), at(x1, slabTop, 0), at(x1, slabTop, d), at(x0, slabTop, d)}, {0, 1, 0}, uvq, slab, KIND_WALL);
@@ -816,6 +820,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   }
 
   for (const Feature& f : w.features) {
+    if (door_side::SIDE && w.porte && arches.empty() && f.kind == "panel" && f.x0 && f.x1 && *f.x0 >= w.porte->x0 - 0.01 && *f.x1 <= w.porte->x1 + 0.01 && f.y1 <= w.porte->y1 + 0.01 && (role.front || (street && !street->alley))) continue;   // (port) the carriage door stands there itself: door_side.hpp
     // nothing that sticks out may cross the opening (a sill, a string course low enough to cut it)
     bool skip = false;
     for (const Arch& h : arches) if (f.y0 < h.top && (f.x1 ? *f.x1 : len) > h.t - h.half && (f.x0 ? *f.x0 : 0) < h.t + h.half) { skip = true; break; }
@@ -846,6 +851,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (shut && ((role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR))) closeFrom(v);
     }
   }
+  if (door_side::SIDE && arches.empty() && (role.front || (street && !street->alley))) door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, street && street->pavement ? *street->pavement : 2.0, wallGround);   // (port)
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
   if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }
 }

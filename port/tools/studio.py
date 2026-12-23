@@ -16,15 +16,18 @@ def open_now():
         try: n += 'cityride' in os.readlink(f'/proc/{p}/exe') and b'\0GP_STUDIO' in b'\0' + open(f'/proc/{p}/environ', 'rb').read()
         except OSError: pass
     return n
+CLOCK = 100      # the game's clock stands at this second for every picture
 TILE_MB, TILE_ENV = 1100, dict(GP_STUDIO_TILE='1', GP_FARMASS='0', GP_NOBIRDS='1', GP_NOTRAMS='1')      # tile: the ride itself with only the tiles asked for, nobody about, no far city
 def tile_steps(run, d):
     import math
     ix = json.load(open(f"{os.path.dirname(os.path.dirname(job['bin']))}/../../public/cities/{run['city']}/v3/index.json")); o, T = ix['origin'], ix.get('tileSize') or ix.get('tile'); K = math.radians(1) * 6378137; steps, last = [], None
     for k, s in enumerate(run['shots']):
         at, *kv = s.split('\t'); la, lo = map(float, at.split(':')[1].split(',')); q = dict(dist=60, up=1.7, aim=6, bearing=200, fov=60); q.update(x=(lo - o['lon']) * K * math.cos(math.radians(o['lat'])), z=(la - o['lat']) * K); q.update(p.split('=') for p in kv)
+        if k == 0: run['start'] = f"{float(q['x']):.1f},{float(q['z']):.1f}"      # the ride begins on the nearest street, so no other place is loaded first
         steps.append('0:look ' + ' '.join(f'{a}={float(b):.3f}' for a, b in q.items())); t = math.floor(float(q['x']) / T), math.floor(float(q['z']) / T)
         if t != last: steps += [f'0:focus {t[0]},{t[1]}', '0:frames 8', '0:until idle=1']; last = t
         steps += [f"0:frames {job.get('frames') or FRAMES}", f'0:shot {d}/{k}.png']
+    k = len(steps) - 1 - next(i for i, x in enumerate(reversed(steps)) if x.startswith('0:until')); steps.insert(k + 1, f'0:clock {CLOCK}')      # (tiles still come while the clock runs: so it stands from the last place on)
     return steps
 procs = []
 def bye(*_):
@@ -41,8 +44,8 @@ while waiting or any(r['p'].poll() is None for r in procs):
                 i, run = waiting.pop(0); d = f"{job['dir']}/{i}"; os.makedirs(d, exist_ok=True); steps = []; ring = run.get('ring')
                 if ring is not None: steps = tile_steps(run, d)
                 else:
-                    for k, s in enumerate(run['shots']): steps += [f'0:studio {s}', '0:until idle=1', f'0:frames {job.get("frames") or FRAMES}', f'0:shot {d}/{k}.png']
-                env = dict(os.environ, **job['env'], **(dict(GP_STUDIO='1') if ring is None else TILE_ENV), ENGINE_DO=';'.join(steps + ['0:frames 2', '0:end']), ENGINE_USER_DIR=d + '/user'); env.pop('ENGINE_LIVE', None)
+                    for k, s in enumerate(run['shots']): steps += [f'0:studio {s}', '0:until idle=1', f'0:clock {CLOCK}', f'0:frames {job.get("frames") or FRAMES}', f'0:shot {d}/{k}.png']
+                env = dict(os.environ, **job['env'], **(dict(GP_STUDIO='1') if ring is None else dict(TILE_ENV, GP_START_XZ=run['start'])), ENGINE_DO=';'.join(steps + ['0:frames 2', '0:end']), ENGINE_USER_DIR=d + '/user'); env.pop('ENGINE_LIVE', None)
                 if run['hour'] != 'day': env['GP_TIME'] = run['hour']
                 p = subprocess.Popen([job['bin'], '--offscreen', '--fresh', f"--city={run['city']}", '--power=0', f"--size={job['size']}", '--traffic=0', '--crowd=0', *([] if ring is None else [f'--view={ring}'])], env=env, stdout=open(d + '/log', 'w'), stderr=subprocess.STDOUT)
                 procs.append(dict(p=p, i=i, d=d, t=time.time(), gpu=0, ram=0)); time.sleep(0.6)     # (its memory shows before the next one asks)

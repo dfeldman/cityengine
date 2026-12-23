@@ -115,8 +115,8 @@ using tower_ts::wallTag;
 
 // (port) what the shader is told of a glass wall in the whole numbers of its uv (shaders/landmark-surface.gdshaderinc lmTower): how light its frames are, in sixteenths, and their tone; whether it is a lobby's
 TUNE(bool, TOWER_SHEETS, true);   // curtain walls are one sheet, their frames drawn by shaders/glass.gdshaderinc; false: frames of flat strips, as the TS has them
-inline V2 glassCode(const Rgb& frame, bool lobby) {
-  const double hi = std::max({frame[0], frame[1], frame[2]}), g = std::clamp(std::floor(hi * 15 + 0.5), 0.0, 15.0), warm = frame[0] / std::max(frame[2], 0.02); return {128 * (1 + g), 128.0 * ((warm > 1.12 ? 1 : warm < 0.93 ? 2 : 0) + (lobby ? 4 : 0))};
+inline V2 glassCode(const Rgb& frame, bool lobby, bool shutters = false) {   // shutters: wooden panels stand behind many panes
+  const double hi = std::max({frame[0], frame[1], frame[2]}), g = std::clamp(std::floor(hi * 15 + 0.5), 0.0, 15.0), warm = frame[0] / std::max(frame[2], 0.02); return {128 * (1 + g), 128.0 * ((shutters ? 3 : warm > 1.12 ? 1 : warm < 0.93 ? 2 : 0) + (lobby ? 4 : 0))};
 }
 
 // tower.ts:166 — One face between y0 and y1 on every edge of the ring, or (given `edges`) only the named ones.

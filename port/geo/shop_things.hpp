@@ -3,6 +3,7 @@
 #include <initializer_list>
 #include <string>
 #include <vector>
+#include "shop_rooms.hpp"
 #include "shop_wish.hpp"
 
 namespace geo {
@@ -22,12 +23,14 @@ enum Of { CLOTH_TABLE, BISTRO_TABLE, CHECK_TABLE, TEA_TABLE, CAKES, LOAVES, PAST
 TUNE(double, NEAR_SHARE, 0.85); TUNE(double, LAMP_SHARE, 0.6); TUNE(double, HANG_SHARE, 0.35); TUNE(double, GARLAND_SHARE, 0.12);
 
 struct Display { std::vector<int> stand; int lamp = -1, hang = -1; };
-/** the things that belong to a trade */
+/** the kind of the room behind (shop_rooms.hpp): it says more than the trade, a pizzeria's from a brasserie's */
+inline std::string roomKind(const Span& s, bool paris) { for (const auto& r : shop_interiors::roomRuns(paris ? 0 : 1)) if (s.room >= r.first && s.room < r.first + r.count) return r.kind; return {}; }
+/** the things that belong to a trade (paris: which city) */
 inline Display of(const Span& s, bool paris) {
-  const auto dice = [&](uint32_t k) { return shop_wish::chance(s.seed, k * 7919u + 13u); }; Display d; if (s.kind == "theatre" || s.shut) return d;
-  const auto is = [&](std::initializer_list<const char*> l) { return isOneOf(s.kind, l) || isOneOf(s.trade, l); }; const auto pick = [&](std::initializer_list<int> l, uint32_t k) { return *(l.begin() + (size_t)(dice(k) * (double)l.size()) % l.size()); };
+  const auto dice = [&](uint32_t k) { return shop_wish::chance(s.seed, k * 7919u + 13u); }; Display d; if (s.kind == "theatre" || s.shut) return d; const std::string room = roomKind(s, paris);
+  const auto is = [&](std::initializer_list<const char*> l) { return isOneOf(s.kind, l) || (s.kind.empty() && isOneOf(room, l)) || isOneOf(s.trade, l); }; const auto pick = [&](std::initializer_list<int> l, uint32_t k) { return *(l.begin() + (size_t)(dice(k) * (double)l.size()) % l.size()); };
   if (is({"hair", "beauty"})) { d.stand = {HAIR_CHAIR, HAIR_PRODUCTS}; }
-  else if (isOneOf(s.kind, {"butcher"})) { d.hang = SAUSAGES; }
+  else if (isOneOf(s.kind, {"butcher"}) || room == "butcher") { d.hang = SAUSAGES; }
   else if (isOneOf(s.kind, {"fish", "cheese"})) { }
   else if (is({"jewels"})) d.stand = {JEWELS};
   else if (is({"toys"})) d.stand = {TOYS};
@@ -41,8 +44,8 @@ inline Display of(const Span& s, bool paris) {
   else if (is({"epicerie", "corner", "supermarket", "grocer"})) { d.stand = {FRUIT, VEGETABLES}; if (paris && dice(91) < HANG_SHARE * 0.5) d.hang = SAUSAGES; }
   else if (is({"caviste", "liquor", "wine"})) { d.stand = {BARREL, WINE_CASES}; d.lamp = LAMP_BLACK; }
   else if (is({"bar"})) { d.stand = {BARREL}; d.lamp = LAMP_BLACK; }
-  else if (is({"asian", "chinese"})) { d.stand = {TEA_TABLE}; d.lamp = pick({LAMP_BASKET, LAMP_GLOBE}, 90); if (dice(91) < HANG_SHARE * (paris ? 0.6 : 1.2)) d.hang = DUCKS; }
   else if (is({"pizza", "italian"})) { d.stand = {CHECK_TABLE}; d.lamp = LAMP_BLACK; if (dice(91) < HANG_SHARE) d.hang = SAUSAGES; }
+  else if (is({"asian", "chinese"})) { d.stand = {TEA_TABLE}; d.lamp = pick({LAMP_BASKET, LAMP_GLOBE}, 90); if (dice(91) < HANG_SHARE * (paris ? 0.6 : 1.2)) d.hang = DUCKS; }
   else if (is({"diner", "taqueria"})) { d.stand = {BISTRO_TABLE, PALM}; d.lamp = LAMP_BLACK; }
   else if (is({"restaurant", "bistrot"})) { d.stand = {dice(92) < 0.5 ? CLOTH_TABLE : dice(92) < 0.75 ? CHECK_TABLE : BISTRO_TABLE}; d.lamp = pick({LAMP_GLOBE, LAMP_BLACK, LAMP_BASKET}, 90); }
   else if (is({"cafe", "cafe-zinc", "salon-the", "coffee", "coffee-shop", "coffee-mod", "tabac"})) { d.stand = {BISTRO_TABLE, PALM}; d.lamp = pick({LAMP_GLOBE, LAMP_BLACK, LAMP_BASKET}, 90); }

@@ -111,6 +111,7 @@ inline Info partInfo(const std::string& name, const std::string& mat) {
   if (mat == "facade:brutalist:pavement" || mat == "facade:brutalist:ground") { i.cls = GROUND; i.kind = PAVEMENT; i.pri = mat == "facade:brutalist:pavement" ? 9 : 1; i.r = 0.89f; i.g = 0.89f; i.b = 0.87f; return i; }
   if (mat == "water") { i.cls = GROUND; i.kind = WATER; i.pri = 10; i.plain = true; i.r = 0.16f; i.g = 0.22f; i.b = 0.22f; return i; }
   if (mat == "cartoonStatic") { if (starts(name, "courts:")) { i.cls = GROUND; i.kind = PAVED; i.pri = 6; } else i.cls = starts(name, "lmextruded:") || starts(name, "ivy:") ? SKIP : starts(name, "skyline:") ? SOLID : THIN; return i; }
+  if (mat == "goods") { i.cls = THIN; i.plain = true; i.r = 0.34f; i.g = 0.24f; i.b = 0.13f; return i; }   // goods_port.h (codes as well)
   if (mat == "furniture") { i.cls = THIN; i.plain = true; i.r = 0.24f; i.g = 0.28f; i.b = 0.22f; return i; }   // furniture_port.h (its vertex colours are a code)
   if (mat == "cartoonDeck" || mat == "cartoonBridge") { i.cls = DECK; return i; }
   if (mat == "cartoonLandmark" || mat == "cartoonLandmarkPlain") { i.cls = SOLID; i.pri = LANDMARK; return i; }

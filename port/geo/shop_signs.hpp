@@ -11,6 +11,7 @@
 #include "shop_wish.hpp"
 #include "sign_letters.hpp"
 #include "shop_things.hpp"
+#include "sign_scripts.hpp"
 
 namespace geo {
 namespace shop_signs {
@@ -80,20 +81,25 @@ inline std::string secondOf(const shop_wish::Span& s, const std::string& name, b
 using shop_display::isOneOf;
 struct Place { double ax = 0, az = 0, ux = 0, uz = 0, nx = 0, nz = 0, base = 0, floor = 0; };   // the wall: its start, along, outward; y 0; the pavement over it
 struct Rect { double t0, t1, y0, y1; };
+/** the part of a name in Latin letters: the rest is written by sign_scripts.hpp */
+inline std::string latinOf(const std::string& n) {
+  std::string o; for (size_t i = 0; i < n.size();) { const unsigned char c = (unsigned char)n[i]; const size_t k = c < 0x80 ? 1 : c < 0xE0 ? 2 : c < 0xF0 ? 3 : 4; if (k == 1 || (k == 2 && c < 0xD6) || (k == 3 && c == 0xE2)) o += n.substr(i, k); i += k; }
+  while (!o.empty() && (o.back() == ' ' || o.back() == '-' || o.back() == '(')) o.pop_back(); while (!o.empty() && o[0] == ' ') o.erase(0, 1); return o;
+}
 /** the sign of span s with this name; returns whether there is one, and in `at` the rectangle it takes of the wall */
-inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris, Rect& at) {
-  using S = shop_wish::Sign; const S& g = s.sign; if (g.shape == S::None || name.empty()) return false;
+inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& full, bool paris, Rect& at) {
+  using S = shop_wish::Sign; const S& g = s.sign; if (g.shape == S::None || full.empty()) return false; const bool scripts = sign_scripts::wants(s); const std::string name = scripts ? latinOf(full) : full;   // (scripts: a line in another script has the left 55 % of the board)
   const bool alone = g.shape == S::Painted || g.shape == S::Raised || g.shape == S::Wall || g.shape == S::Cloth, cloth = g.shape == S::Cloth, oval = g.shape == S::Oval, neon = g.shape == S::Neon, lit = g.glow;
   double hw = g.hw, hh = g.hh; const double inX = oval ? 0.72 : alone ? 0.94 : 0.88, inY = oval ? 0.8 : g.shape == S::Arch ? 0.8 : 0.88;
-  Text T = fit(G, g.face, name, 2 * hw * inX, 2 * hh * inY); if (T.lines.empty()) return false;
+  Text T = fit(G, g.face, name, 2 * hw * inX * (scripts ? 0.43 : 1), 2 * hh * inY); if (T.lines.empty() && !scripts) return false;
   std::string second; const double room = 2 * hh * inY; double small = 0; const int plain = shop_wish::chance(s.seed, 65) < 0.5 ? SMALL : NARROW; bool aside = false;
-  if (T.lines.size() == 1 && room > 0.4 && g.shape != S::Oval && !neon && shop_wish::chance(s.seed, 61) < (cloth ? 0.8 : 0.5)) {
+  if (!scripts && T.lines.size() == 1 && room > 0.4 && g.shape != S::Oval && !neon && shop_wish::chance(s.seed, 61) < (cloth ? 0.8 : 0.5)) {
     second = secondOf(s, name, paris); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.1, room * 0.24); std::vector<letters::GQuad> none; letters::Pen p{G, none};
     // (on a long front: the name to the left, what is sold to the right of it, both on one line)
     if (cloth && !second.empty() && T.width + p.width(plain, second, room * 0.36, trackOf(plain) * room * 0.36) + 0.9 < 2 * hw) { aside = true; small = room * 0.36; }
     else if (!second.empty() && p.width(plain, second, small, trackOf(plain) * small) < 2 * hw * inX) { const double k = std::min(1.0, room * 0.62 / T.em); T.em *= k; T.track *= k; T.width = std::max(T.width * k, p.width(plain, second, small, trackOf(plain) * small)); } else second.clear();
   }
-  if (!alone) hw = std::min(hw, std::max(hh * (oval ? 1.7 : 1.3), T.width / 2 / inX + 0.06)); else if (!aside) hw = std::min(hw, T.width / 2 + 0.05);
+  if (scripts) { } else if (!alone) hw = std::min(hw, std::max(hh * (oval ? 1.7 : 1.3), T.width / 2 / inX + 0.06)); else if (!aside) hw = std::min(hw, T.width / 2 + 0.05);
   at = {g.t - hw, g.t + hw, g.y - hh, g.y + hh};
   const size_t v0 = out.vertexCount();
   const auto P = [&](double x, double y, double d) -> V3 { const double t = g.t + x, o = (cloth ? g.hood : s.out) + d; return {W.ax + W.ux * t + W.nx * o, W.base + g.y + y, W.az + W.uz * t + W.nz * o}; };
@@ -143,6 +149,7 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   std::vector<letters::GQuad> q; letters::Pen pen{G, q};
   const double base = T.lines.size() > 1 ? T.em * 0.52 : 0, down = g.shape == S::Arch ? hh * 0.14 : 0;
   for (size_t i = 0; i < T.lines.size(); i++) pen.fill(g.face, T.lines[i], 0, down + (T.lines.size() > 1 ? (i ? base : -base) : 0) + T.em * 0.03, T.em, T.track);
+  if (scripts) for (auto& e : q) for (auto& p : e.p) p[0] += 0.53 * hw;
   if (aside) { const double sw = pen.width(plain, second, small, trackOf(plain) * small), gap = (2 * hw - T.width - sw) / 3; for (auto& e : q) for (auto& p : e.p) p[0] += -hw + gap + T.width / 2; pen.fill(plain, second, hw - gap - sw / 2, T.em * 0.03, small, trackOf(plain) * small); }
   else if (!second.empty()) { for (auto& e : q) for (auto& p : e.p) p[1] -= room * 0.13; pen.fill(plain, second, 0, down + room * 0.31, small, trackOf(plain) * small); }
   const bool raised = g.shape == S::Raised || (g.shape == S::Painted && !paris); const double lift = raised ? 0.032 : LIFT;

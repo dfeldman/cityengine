@@ -11,6 +11,7 @@ const float LM_JOINT_WIDE = 0.055;
 const float LM_JOINT_DARK = 0.52;   // how much darker a joint is
 const float LM_BEVEL = 0.022;       // the worn edge of a block, m, and how far it leans
 const float LM_LEAN = 0.34;
+const float LM_BLOCK_MARKS = 0.62;   // how strongly blocks differ and are marked
 const float LM_BRICK_OWN = 0.40;      // how much of a brick scan's own colour comes through
 const float LM_STONE_TONE = 0.22;   // a block's own tone, ±half
 const float LM_STONE_WARM = 0.055;  // ... and its warmth
@@ -154,7 +155,7 @@ void lmStone(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float white, floa
   vec3 c = m.alb * mix(LM_STONE_ALB, 1.0, white) * vec3(1.0 + (1.0 - white) * LM_STONE_HUE * vec3(0.6, -0.1, -1.4)); m.rough = 0.86; float which = hash2(floor(m.alb.rg * 90.0) + 3.0);   // one house, one quarry
   int k = white > 0.5 ? M_MARBLE : which < 0.40 ? M_LIME_WORN : which < 0.62 ? M_LIME_BEDDED : which < 0.78 ? M_LIME_CRACK : M_LIME;
   if (lWall && lS.y > 0.5 * LM_COURSE * size && lS.x > 0.35 && !lMoves) {
-    TrGround g = tr_blocks(k, vec2(LM_BLOCK, LM_COURSE) * size, 1, LM_JOINT, lP, vec2(dot(gx, lT), dot(gx, lB)), vec2(dot(gy, lT), dot(gy, lB)), 0.0); c = mix(c * g.rel, g.own, g.bare * 0.7); lean += g.lean; m.rough = mix(m.rough, g.rough, 0.6);
+    TrGround g = tr_blocks(k, vec2(LM_BLOCK, LM_COURSE) * size, 1, LM_JOINT, lP, vec2(dot(gx, lT), dot(gx, lB)), vec2(dot(gy, lT), dot(gy, lB)), 0.0); vec3 rel = mix(vec3(dot(g.rel, vec3(0.333))), g.rel, 0.7); c = mix(c * mix(vec3(1.0), rel, LM_BLOCK_MARKS), g.own, g.bare * 0.6); lean += g.lean; m.rough = mix(m.rough, g.rough, 0.6);
   } else lmLay(k, 0.8, 0.8, 0.0, gx, gy, c, lean, m.rough);
   if (white > 0.5) m.rough = 0.55; lmArris(c, lean); m.alb = lmWeather(c, white > 0.5 ? 0.75 : 1.0, 1.0);
 }
@@ -166,6 +167,7 @@ void lmBrick(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
 void lmGranite(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float gloss) {
   vec3 c = m.alb; float L = dot(c, vec3(0.333)); LmB b = lmBlocks(vec2(1.5, 0.9), 0.0, 0.0, 0.006, 0.008); float r = hash2(b.cell + 5.0), k = lmFar(0.9, 0.35, 1.1);
   if (lWall) { c *= 1.0 + 0.10 * (r - 0.5) * k; c *= 1.0 - 0.5 * b.joint; lean += b.lean * 0.3; }
+  lmLay(lWall ? M_GRANITE_FACE : M_GRANITE, 0.8, 0.5 * (1.0 - gloss), 0.0, gx, gy, c, lean, m.rough);
   float n1 = lmFar(0.012, 0.35, 1.3), n2 = lmFar(0.05, 0.35, 1.3);   // crystals: black mica, grey quartz, feldspar of the stone's own colour
   if (n2 > 0.01) { vec2 q = lP / 0.012; float s = n1 > 0.01 ? hash2(floor(q + vnoise(q * 0.7) * 1.3)) : 0.5, t = vnoise(lP / 0.03 + 5.0); c *= 1.0 + LM_GRANITE_SPECK * n1 * ((s > 0.8 ? -0.9 : s < 0.25 ? 0.5 : 0.0) + 0.05) + 0.3 * LM_GRANITE_SPECK * n2 * (t - 0.5); }
   m.rough = mix(0.72, 0.34, gloss); m.f0 = 0.045; m.alb = lmWeather(c, 0.45, 0.5); m.coat = gloss * (1.0 - smoothstep(0.6, 1.0, vDepth / LM_POLISH_NEAR)) * 0.8 * (1.0 - b.joint);
@@ -183,7 +185,7 @@ void lmConcrete(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
     vec2 h_ = abs(abs(b.at - vec2(1.5, 0.9)) - vec2(0.75, 0.45)); float hole = 1.0 - smoothstep(0.012, 0.018, length(h_)); c *= 1.0 - 0.6 * hole * lmFar(0.03, 0.2, 0.7);
 #endif
   }
-  lmScan(6, 2.7, LM_CONCRETE_SCAN, 0.55, 0.2, off, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.9, 1.2);
+  lmLay(lWall && s > 1.0 ? (hash2(floor(m.alb.rg * 90.0) + 3.0) < 0.5 ? M_CONC_FORM : M_CONC_STAIN) : M_CONCRETE, 0.8, 0.7, 0.0, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.9, 1.2);
 }
 void lmPlaster(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float amount) {
   vec3 c = m.alb; m.rough = mix(0.62, 0.9, amount); lmScan(1, 2.3, LM_PLASTER_SCAN * amount, LM_PLASTER_BUMP * amount, 0.1, vec2(0.0), gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.75 * amount, amount);
@@ -249,9 +251,9 @@ float lmRoom(vec3 v, vec2 rel, vec2 half_, float key) {
 const float LM_COAT_LO = 0.13, LM_COAT_HI = 0.34;   // what a tower's glass throws back square on, dark glass .. pale
 const float LM_SHEET = 30.0;        // a pane taller than this is a whole wall, m
 vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
-  GlWall w; w.n = lN; w.T = lT; w.B = lB; w.f = lF; w.cell = lS / N; w.p = lQ * lS; w.glass = tr_lin(paint); w.key = floor((lP - w.p) * 0.5 + 0.137); w.house = fract(dot(paint, vec3(7.31, 3.17, 5.93))); w.up = 99.0; w.hall = false; w.sheet = lS.y > LM_SHEET;
-  w.coat = mix(LM_COAT_LO, LM_COAT_HI, smoothstep(0.12, 0.62, lum)); vec2 told = floor(vUV / 128.0); if (told.x < 1.0 || told.x > 16.0) { w.metal = vec3(0.10); w.mull = lS.x < 3.0 && lS.y < 6.0 ? 0.6 : 0.0; w.span = 0.0; }
-  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : vec3(0.94, 1.0, 1.08))); w.mull = 1.0; w.span = GL_SPAN; }
+  GlWall w; w.n = lN; w.T = lT; w.B = lB; w.f = lF; w.cell = lS / N; vec2 told = floor(vUV / 128.0); bool coded = told.x > 0.5 && told.x < 16.5; w.p = coded ? mod(vUV, 128.0) * lS : lQ * lS; w.glass = tr_lin(paint); w.key = coded ? 0.0 : floor((lP.x - w.p.x) * 0.5 + 0.137); w.house = fract(dot(paint, vec3(7.31, 3.17, 5.93))); w.up = 99.0; w.hall = false; w.sheet = coded || lS.y > LM_SHEET; w.blinds = GL_BLIND; w.blind = vec3(0.46, 0.45, 0.42);
+  w.coat = mix(LM_COAT_LO, LM_COAT_HI, smoothstep(0.12, 0.62, lum)); if (!coded) { w.metal = vec3(0.10); w.mull = lS.x < 3.0 && lS.y < 6.0 ? 0.6 : 0.0; w.span = 0.0; }
+  else { float g = (told.x - 1.0) / 15.0; w.hall = told.y > 3.5; float tone = mod(told.y, 4.0); w.metal = tr_lin(g * (tone < 0.5 ? vec3(1.0) : tone < 1.5 ? vec3(1.08, 0.97, 0.80) : tone < 2.5 ? vec3(0.94, 1.0, 1.08) : vec3(1.0))); w.mull = 1.0; w.span = GL_SPAN; if (tone > 2.5) { w.blinds = GL_SHUTTERS; w.blind = vec3(0.56, 0.36, 0.18); w.span = 0.0; } }
   if (w.sheet) w.up = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.6, vWorld.y - 99.0);
   return gw_wall(w, vWorld, v, night_);
 }
@@ -259,7 +261,7 @@ vec3 lmTower(vec3 paint, float lum, vec2 N, vec3 v, float night_) {
 const vec3 LM_PALACE_FRAME = vec3(0.40, 0.375, 0.32);
 vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out float framed) {
   if (max(lS.x, lS.y) > 300.0) { lS = vec2(1.5, 3.6); lQ = fract(lP / lS); lC = lP + (0.5 - lQ) * lS; }   // no quad of its own: a plain grid
-  float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool tower = tagged && !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42); vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
+  float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool coded = vUV.x > 127.5 && vUV.x < 2175.5, tower = tagged && (coded || !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42)); if (tagged && coded && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, vec2(1.0), v, night_); } vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
   if (tower && abs(lUp) < 0.2) { framed = 0.0; frame = vec3(0.0); return lmTower(paint, lum, max(N, vec2(1.0)), v, night_); }
   if (!tower && min(lS.x, lS.y) > 0.45) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
     float deep = min(LM_DEEP, 0.3 * min(lS.x, lS.y)); vec2 to = -vec2(dot(v, lT), dot(v, lB)) / max(dot(v, lN), 0.12) * deep, at = lQ * lS + to, over = max(-at, at - lS);

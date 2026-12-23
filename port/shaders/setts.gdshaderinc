@@ -30,6 +30,8 @@ const float ST_FAN = 1.30;
 const float ST_HUE = 0.50;       // how strong the blue, pink and tan are
 const float ST_FAR = 0.76;       // the whole, where single stones are no longer seen (joints and shaded flanks go into it) ...
 const float ST_CLOUD = 0.9;      // ... and how much more its dark and light places show there
+const float ST_CLUMP = 1.1;      // clumps of stones far off: against the pixel; how unlike
+const float ST_CLUMPS = 0.42;
 const float ST_FACE = 0.55;       // the scan on a stone's face: how much, m a picture
 const float ST_FACE_M = 0.60;
 const vec3 ST_SAND = vec3(0.150, 0.128, 0.096), ST_PITCH = vec3(0.040, 0.039, 0.038), ST_MOSS = vec3(0.060, 0.078, 0.026);
@@ -72,7 +74,7 @@ StOut st_look(int K, vec2 p, vec2 px, vec2 py, vec3 ve, vec3 vs, float worn, flo
   float tar = ph > 1.0 - ST_TAR && K != 4 && K != 6 ? 1.0 - smoothstep(-0.5 * fm - 0.004, 0.5 * fm + 0.004, mend + 0.10 * rag) : 0.0;
   worn = clamp(worn, 0.0, 1.0) * (1.0 - 0.7 * fresh); float deep = z.w * ST_DEEP * (1.0 - ST_WORN * worn);
   // what is still wider than a pixel: rows; columns (they stand staggered, so they go when the rows are gone for good)
-  float nr = 1.0 - smoothstep(0.35, 1.05, fs.y / z.y), nc = (1.0 - smoothstep(0.35, 1.05, fs.x / z.x)) * (1.0 - smoothstep(0.8, 1.8, fs.y / z.y)), nb = min(nc, nr), near_ = SETTS > 1 ? (1.0 - smoothstep(0.10, 0.34, max(fs.x, fs.y) / z.y)) * step(tar, 0.99) : 0.0;
+  float nr = 1.0 - smoothstep(0.35, 1.35, fs.y / z.y), nc = (1.0 - smoothstep(0.35, 1.2, fs.x / z.x)) * (1.0 - smoothstep(0.8, 1.8, fs.y / z.y)), nb = min(nc, nr), near_ = SETTS > 1 ? (1.0 - smoothstep(0.10, 0.34, max(fs.x, fs.y) / z.y)) * step(tar, 0.99) : 0.0;
   vec2 q = p; float sun = 1.0, h = 0.0;
   if (near_ > 0.01) {   // the eye's ray
     vec2 go = -ve.xy * deep * near_ / max(ve.z, 0.22); float t0 = 0.0, t = 0.0; h = st_at(K, p); float h0 = h;
@@ -87,6 +89,9 @@ StOut st_look(int K, vec2 p, vec2 px, vec2 py, vec3 ve, vec3 vs, float worn, flo
   vec3 hue = h5 < hues.x ? vec3(0.88, 0.99, 1.16) : h5 < hues.x + hues.y ? vec3(1.18, 0.96, 0.90) : h5 < hues.x + hues.y + hues.z ? vec3(1.16, 1.01, 0.76) : vec3(1.0);
   float spread = h4 - 0.5; spread *= 1.0 + 0.9 * abs(spread); vec3 c = tone.rgb * mix(vec3(1.02, 1.0, 0.97), (1.0 + tone.w * 1.5 * spread) * mix(vec3(1.0), hue, ST_HUE), nb); float cl = 1.0 + ST_CLOUD * (1.0 - nb); c *= mix(ST_FAR, 1.0, nb);
   float m1 = tr_noise(p * 0.21 + 3.0), m2 = tr_noise(p * 0.9 + 11.0), m3 = tr_noise(p * vec2(2.7, 1.9) + 29.0); c *= 1.0 + cl * (0.30 * (m1 - 0.5) + 0.22 * (m2 - 0.5) + 0.24 * (m3 - 0.5) * (1.0 - 0.6 * nb) * (1.0 - smoothstep(0.3, 1.2, f.y)));
+  if (nb < 0.99) {   // where single stones blur, clumps of them still differ: each doubling of the pixel shows clumps twice as big, less unlike
+    float l = max(log2(fm * ST_CLUMP / z.y), 0.0), l0 = floor(l), a = tr_noise(p / (z.xy * exp2(l0)) + 17.0 * l0), b = tr_noise(p / (z.xy * exp2(l0 + 1.0)) + 17.0 * (l0 + 1.0)); c *= 1.0 + (mix(a, b, l - l0) - 0.5) * 2.0 * ST_CLUMPS * exp2(-0.38 * l) * (1.0 - nb);
+  }
   c *= (1.0 + 0.16 * fresh) * (1.0 - 0.13 * worn);
   float grime = smoothstep(0.35, 0.75, tr_noise(p * 0.37 + 71.0)), moss = hues.w * smoothstep(0.45, 0.75, tr_noise(p * 0.55 + 43.0) + 0.25 * kerb_) * (1.0 - worn) * (1.0 - fresh); vec3 low = mix(mix(ST_SAND, ST_PITCH, grime * 0.8), ST_MOSS, moss * 0.85);
   float hollow = mix(1.0 - ST_HOLLOW * 0.30, 1.0 - ST_HOLLOW * (1.0 - smoothstep(0.0, 0.75, h)), nb); c = mix(low, c * mix(1.0, 0.80 + 0.28 * h, nb), stone_); c *= mix(vec3(1.0), vec3(0.86, 0.90, 0.75), moss * (1.0 - 0.5 * h) * 0.6);

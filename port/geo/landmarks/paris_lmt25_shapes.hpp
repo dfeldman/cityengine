@@ -244,7 +244,7 @@ inline void bnfTower(MeshBuilder& out, const Fit& fit) {
   }
   const Rgb wood = hex("#c8a678"), dark = {0.24, 0.31, 0.36}, frame = {0.62, 0.66, 0.68};
   const double floor = 3.5, pitch = 1.8, shutters = H - 7;
-  l25_slab(out, ring, 0, H, dark, {0.5, 0.53, 0.54});
+  if (!TOWER_SHEETS) l25_slab(out, ring, 0, H, dark, {0.5, 0.53, 0.54});
   double seed = 0;
   for (size_t i = 0; i < ring.size(); i++) {
     const P2 a = ring[i];
@@ -255,7 +255,10 @@ inline void bnfTower(MeshBuilder& out, const Fit& fit) {
     const double bays = jsMax(1, jsRound(L / pitch));
     const double bw = L / bays;
     const V3 n = {nx, 0, nz};
-    for (int j = 0; j < (int)bays; j++) {
+    if (TOWER_SHEETS) {   // (port) the wooden shutters stand behind the glass (glassCode)
+      const double nf = jsRound(shutters / floor); auto P = [&](double u, double y) -> V3 { return {a.x + tx * u, y, a.z + tz * u}; };
+      for (int s = 0; s < 2; s++) { const V2 k = glassCode(frame, false, s == 0); const double y0 = s ? shutters : 0, y1 = s ? H : shutters, r = s ? 2 : nf; out.quad({P(0, y0), P(L, y0), P(L, y1), P(0, y1)}, n, {{{k[0], k[1]}, {k[0] + bays, k[1]}, {k[0] + bays, k[1] + r}, {k[0], k[1] + r}}}, {0.30, 0.38, 0.43}, surfaceTag("glass")); }
+    } else for (int j = 0; j < (int)bays; j++) {
       for (int f = 0; f * floor < shutters; f++) {
         seed++;
         if (l25_jitter(seed, (double)i) > 0.38 + f * 0.012) continue;

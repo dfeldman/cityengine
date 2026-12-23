@@ -10,7 +10,7 @@ namespace geo {
 namespace fine {
 using moto::P3; using moto::Mat;
 /** what a surface is (furniture.gdshaderinc). TINT, TINT2: the instance's own colours, as painted */
-enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26 };
+enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26, PRINT = 27 };
 struct Look { uint8_t surface; float r, g, b; };
 
 struct Piece : moto::Mesh {

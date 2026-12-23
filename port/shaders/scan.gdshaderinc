@@ -13,7 +13,7 @@ const float SC_BL_TONE = 0.30;     // blocks: tone, warmth, how dark and how dee
 const float SC_BL_WARM = 0.07;
 const float SC_BL_DARK = 0.50;
 const float SC_BL_EDGE = 0.022;
-const float SC_BL_LEAN = 0.40;
+const float SC_BL_LEAN = 0.26;
 const float SC_BL_HALO = 0.14;     // dirt along the joints
 const float SC_ST_RIVET = 0.016;   // steel: a rivet's radius, their distance, m; how far the rust creeps in from a plate's edge, m
 const float SC_ST_PITCH = 0.11;
@@ -57,7 +57,7 @@ TrGround tr_blocks(int k, vec2 size, int bond, float joint, vec2 q, vec2 qx, vec
   float s = abs(TR_M[k].a); vec2 fl = vec2(h.x < 0.5 ? -1.0 : 1.0, h.y < 0.5 && bond == 3 ? -1.0 : 1.0), ux = qx * fl / s, uy = qy * fl / s; float near_ = tr_seen(ux, uy);
   if (near_ > 0.01 && tr_scans) { TrPic c = tr_pic(k, at * fl / s + h * 7.0, ux, uy); g.rel = mix(vec3(1.0), c.rel, near_); g.lean = c.lean * fl * near_; g.rough = mix(g.rough, c.rough, 0.7 * near_); g.bare = c.bare * near_; g.own = c.own; }
   float tone = (fract(h.x * 17.0) + fract(h.y * 23.0)) - 1.0, warm = fract(h.x * 41.0) - 0.5; g.rel *= mix(vec3(1.0), (1.0 + SC_BL_TONE * tone) * (1.0 + vec3(1.0, 0.1, -1.0) * (SC_BL_WARM * 2.0 * warm)), see);
-  float soft = 1.0 - smoothstep(SC_BL_EDGE * 0.5, SC_BL_EDGE * 2.0, max(px.x, px.y)); vec2 d = vec2(at.x < sz.x * 0.5 ? -1.0 : 1.0, at.y < sz.y * 0.5 ? -1.0 : 1.0); g.lean += d * (1.0 - smoothstep(vec2(joint * 0.4), vec2(joint * 0.5 + SC_BL_EDGE), e)) * SC_BL_LEAN * soft;
+  float soft = 1.0 - smoothstep(SC_BL_EDGE * 0.35, SC_BL_EDGE * 1.3, max(px.x, px.y)); vec2 d = vec2(at.x < sz.x * 0.5 ? -1.0 : 1.0, at.y < sz.y * 0.5 ? -1.0 : 1.0); g.lean += d * (1.0 - smoothstep(vec2(joint * 0.4), vec2(joint * 0.5 + SC_BL_EDGE), e)) * SC_BL_LEAN * soft;
   g.rel *= 1.0 - SC_BL_HALO * see * (1.0 - smoothstep(0.0, 0.07, min(e.x, e.y))); g.rel *= 1.0 - SC_BL_DARK * g.joint * see; g.rough = mix(g.rough, 0.95, g.joint); return g;
 }
 // plate: a plate's width and height, m. The paint keeps the caller's colour (grey-green, grey-blue …); g.bare of g.own is rust. rust: 0 fresh paint, 1 long neglected

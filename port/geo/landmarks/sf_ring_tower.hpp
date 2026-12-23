@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include "kit.hpp"
+#include "tower.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"
 
@@ -58,6 +59,10 @@ inline void band(MeshBuilder& out, const Ring& ring, double y0, double y1, const
       auto P = [&](double u, double y) -> V3 { return V3{a.x + (b.x - a.x) * u + nx * out_, y, a.z + (b.z - a.z) * u + nz * out_}; };
       out.quad({P(u0, ya), P(u1, ya), P(u1, yb), P(u0, yb)}, V3{nx, 0, nz}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, c, 0);
     };
+    if (TOWER_SHEETS && p.pattern == "grid") {   // (port) glass in a fine grid: one sheet, its frames in the shader
+      const V2 k = glassCode(p.wall, false); const double nb = jsMax(1, jsRound(L / (p.pitch > 6 ? 3 : 1.5))), nf = jsMax(1, jsRound((y1 - y0) / p.pitch)); auto P = [&](double u, double y) -> V3 { return V3{a.x + (b.x - a.x) * u, y, a.z + (b.z - a.z) * u}; };
+      out.quad({P(0, y0), P(1, y0), P(1, y1), P(0, y1)}, V3{nx, 0, nz}, {V2{k[0], k[1]}, V2{k[0] + nb, k[1]}, V2{k[0] + nb, k[1] + nf}, V2{k[0], k[1] + nf}}, p.glass, surfaceTag("glass")); continue;
+    }
     if (p.pattern == "vertical") {  // :67
       const double n = jsMax(1, jsRound(L / p.pitch));
       for (int k = 0; k < (int)n; k++) {

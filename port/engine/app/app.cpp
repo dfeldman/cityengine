@@ -166,6 +166,8 @@ static void begin() {
 static bool again = false; static std::string againCity;
 void whoStep(const std::string& spec) { if (s.ride) who(s.ride, spec); }
 void goStep(double x, double z) { if (s.ride) std::printf("GO %.0f,%.0f %s\n", x, z, s.ride->go_to_xz(x, z) ? "ok" : "no street"); }
+extern bool rush;   // loading.cpp
+void clockTo(double s) { eng::clockHold(); eng::clockStep(s - now()); }   // the clock stands at s: clouds, water, flags and people are the same in each run (tools/studio.py)
 void studioStep(const std::string& spec) { A.uncap = true; if (!studio::now() || !studio::now()->set(spec)) std::printf("STUDIO-ERROR cannot read \"%s\"\n", spec.c_str()); }
 bool look(const std::string& spec) {
   if (!s.ride) return false; auto& L = s.ride->lookCam; if (spec == "off") { L.on = false; return true; } L.car = 0; L.y = NAN; std::stringstream in(spec); std::string kv, named; int nth = 0;
@@ -230,7 +232,7 @@ void start(int argc, char** argv) {
 bool step(double dt) {
   { static int n = 0; if (++n % 30 == 0) tune::poll(tuneRead); }
   if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); followStep(s.ride); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
-  frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); if (s.rideMode && !A.test && !packing && !studio::on()) loadingStep(s.ride, dt); }
+  frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); static const bool tile = std::getenv("GP_STUDIO_TILE") != nullptr; if (tile) { if (s.ride) s.ride->loadingScreen = app::rush; A.uncap = true; } else if (s.rideMode && !A.test && !packing && !studio::on()) loadingStep(s.ride, dt); }
   if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;

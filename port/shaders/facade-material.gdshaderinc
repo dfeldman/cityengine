@@ -180,6 +180,7 @@ float wNoise(vec2 p) {
 #define W_RECESS_STONE 0.20   // window depth, metres: dressed stone (Haussmann), render (SF stucco, sash), anything else
 #define W_RECESS_RENDER 0.10
 #define W_RECESS_OTHER 0.10
+#define W_CELL_PLAIN 0.75  // drawn cells: how much of their own wall paint gives way to the page's mean tone, so that they match the wall beside them
 #define W_REVEAL_SHADE 0.62   // the exposed side of the opening, against the lit wall
 #define F_NEAR 40.0        // the fine terms (courses, grain, relief) are gone by here, metres
 // facade-material.ts:191
@@ -658,9 +659,9 @@ void fragment() {
 #if FACADE_DETAIL > 0
   if (curtain) {
     float house = vFoot.y > 0.0005 ? fract(vFoot.y) : fract(dot(vTint, vec3(7.31, 3.17, 5.93))), kc = floor(fract(house * 11.31) * 6.0); vec3 gc = gcode < 0.0 ? coatColour(kc) : glassTint, pV = abs(wdet) > 1e-14 ? (wpy * wux.x - wpx * wuy.x) / wdet : vec3(0.0, 1.0, 0.0); float up_ = pV.y < 0.0 ? -1.0 : 1.0;
-    GlWall gw; gw.n = n; gw.cell = max(vec2(length(paneU), length(pV)), vec2(0.05)); gw.T = paneU / gw.cell.x; gw.B = pV * up_ / gw.cell.y; vec2 uu = vec2(vUV.x, vUV.y * up_); gw.p = uu * gw.cell; gw.f = fwidth(vUV) * gw.cell; gw.key = vec2(0.0); gw.house = house;
+    GlWall gw; gw.n = n; gw.cell = max(vec2(length(paneU), length(pV)), vec2(0.05)); gw.T = paneU / gw.cell.x; gw.B = pV * up_ / gw.cell.y; vec2 uu = vec2(vUV.x, vUV.y * up_); gw.p = uu * gw.cell; gw.f = fwidth(vUV) * gw.cell; gw.key = 0.0; gw.house = house;
     float gw_ = dot(gc, vec3(0.3, 0.59, 0.11)); gw.glass = tr_lin(mix(vec3(gw_), gc, 0.8)); gw.metal = tr_lin(mix(vTint, vec3(0.80, 0.82, 0.84), 0.75 * step(0.5, fract(house * 5.3)))); gw.coat = gcode >= 0.0 ? mix(0.14, 0.32, smoothstep(0.15, 0.6, gw_)) : kc > 3.5 && kc < 4.5 ? 0.38 : kc > 0.5 && kc < 1.5 ? 0.30 : 0.22;
-    gw.up = 99.0; gw.span = fract(house * 3.7) < 0.7 ? GL_SPAN : 0.0; gw.mull = 0.7 + 0.8 * fract(house * 9.1); gw.sheet = true; gw.hall = false; lit = gw_wall(gw, vWorld, -view, night);
+    gw.up = 99.0; gw.span = fract(house * 3.7) < 0.7 ? GL_SPAN : 0.0; gw.mull = 0.7 + 0.8 * fract(house * 9.1); gw.sheet = true; gw.hall = false; gw.blinds = GL_BLIND; gw.blind = vec3(0.46, 0.45, 0.42); lit = gw_wall(gw, vWorld, -view, night);
   } else
 #endif
   if (isGlass > 0.5) {
@@ -847,11 +848,15 @@ shopIMk = 0.0;
     // serve every palette — and a near-white page lit by a strong sun lands on 1.0 and stays there. The
     // whole city came out high-key and flat: pale stone, pale render, pale concrete, no material reading as
     // darker than any other. This is the exposure the painted pages are actually meant to be seen at.
-    bool scanned = false;
+    bool scanned = false; float cellWall = 0.0, sillRun = 0.0;   // cellWall: how far a pixel of the drawn cell is wall (its tint mask says so); sillRun: how much runs down from the window above it
 #if PAGE_ARRAY > 0
 #else
-    scanned = false && tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
+    scanned = tr_scans && wallStuff > 0.5 && kindInt < 0.5 && roofK < 0.5 && flatGround < 0.5;   // near walls: the scan brings joints, bricks and boards, the page only its mean tone
     if (scanned) albedo.rgb = textureLod(wallTex, vec2(0.5), 20.0).rgb;
+    if (tr_scans && wallStuff > 0.5 && kindInt > 0.5 && kindInt < 1.5 && !told && flatGround < 0.5 && roofK < 0.5) {   // the wall round a drawn window: the same stuff as the plain wall beside it
+      cellWall = smoothstep(0.88, 0.99, albedo.a); albedo.rgb = mix(albedo.rgb, textureLod(wallTex, vec2(0.5), 20.0).rgb, cellWall * W_CELL_PLAIN);
+      if (cellWall > 0.0 && vDepth < 60.0) for (int i = 1; i < 4; i++) { float up = float(i) * 0.085; if (wf.y > up) sillRun += (1.0 - textureLod(atlasTex, vUV - vec2(0.0, up * G_ART / G_ATLAS.y), 3.0).a) * (0.62 - 0.14 * float(i)); }
+    }
 #if FACADE_DETAIL > 1
     if (scanned) above = albedo;
 #endif
@@ -968,6 +973,7 @@ shopIMk = 0.0;
       float sd = fract(vFoot.y * 1000.0 + vFoot.y);
       if (roofK > 0.5) tr_lay(roofK < 1.5 ? (fract(sd * 7.7) < 0.6 ? M_ZINC : M_ZINC_OLD) : roofK < 2.5 ? M_PLASTER_OLD : roofK < 3.5 ? M_LIME_ROUGH : M_ROOF_GRAVEL, 0.0, 0.6, 0.5, 0.0, sd, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
       else if (scanned && wall) fs_wall(wallStuff, vFoot.x, sd, vTint, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+      else if (wall && cellWall > 0.0) { TrMat o = m; vec3 on = n; fs_wall(wallStuff, vFoot.x, sd, vTint, vWorld, gx_, gy_, n, m.alb, nm, m.rough); m.alb *= fs_sill(sillRun, vWorld, n, vFoot.x, sd); m.alb = mix(o.alb, m.alb, cellWall); m.rough = mix(o.rough, m.rough, cellWall); nm = normalize(mix(on, nm, cellWall)); }
       else if (wall || scanned) tr_lay(stoneKind > 0.5 && stoneKind < 1.5 ? M_LIME : stoneKind > 1.5 ? M_PLASTER : M_CONCRETE, 0.0, 0.55, 0.5, 0.0, sd, vWorld, gx_, gy_, n, m.alb, nm, m.rough);
     }
 #if GRASS_AREAS > 0

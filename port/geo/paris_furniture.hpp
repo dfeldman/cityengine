@@ -187,15 +187,21 @@ inline void lanternParis(MeshBuilder& out, double x, double y, double z, double 
 namespace pf {
 // :64 the cast-iron column from the pavement to the lantern's seat at `top`
 inline void column(MeshBuilder& out, double top) {
+  if (fine::mark(out, fine::LAMP_COLUMN, 0, 0, 0, 0, {1, 1, 1}, {1, 1, 1}, top / COL.top)) return;
   const double R0 = COL.shaftR0, R1 = COL.shaftR1;
   lathe(out, 0, 0, {{0.33, 0}, {0.33, 0.12}, {0.25, 0.16}, {0.25, 0.32}, {0.2, 0.4}, {0.23, 0.62}, {0.1, 1.2}, {0.13, 1.3}}, 8, IRON_G, FIXED);
   lathe(out, 0, 0, {{R0, 1.3}, {R0 * 0.92, 3.4}, {0.115, 3.4}, {0.115, 3.5}, {R1, 3.58}, {R1 * 0.85, top - 0.5}}, 6, IRON_G, FIXED);
   lathe(out, 0, 0, {{R1 * 0.85, top - 0.5}, {0.1, top - 0.46}, {0.1, top - 0.4}, {0.07, top - 0.34}, {0.12, top - 0.2}, {0.12, top - 0.1}, {0.17, top - 0.1}, {0.17, top}}, 6, IRON_G, FIXED);
 }
+/** (port) a lantern in its place: its iron as a mark (furniture_fine3.hpp parisLantern), its lit panes in the street's own mesh; nobody collecting: lanternParis */
+inline void seat(MeshBuilder& out, double x, double y, double z, double s, bool full = true) {
+  if (!fine::mark(out, fine::LANTERN, x, y, z, 0, {1, 1, 1}, {1, 1, 1}, s, s)) { lanternParis(out, x, y, z, s, full); return; }
+  LatheOpts o; o.phase = M_PI / 4; o.hard = true; lathe(out, x, z, {{LN.r0 * s, y + LN.base * s}, {LN.r1 * s, y + (LN.base + LN.glass) * s}}, 4, GLASS, EMIT, o);
+}
 }  // namespace pf
 
 // :84
-inline void parisLamp(MeshBuilder& out) { pf::column(out, pf::COL.top); lanternParis(out, 0, pf::COL.top, 0, 1); }
+inline void parisLamp(MeshBuilder& out) { pf::column(out, pf::COL.top); pf::seat(out, 0, pf::COL.top, 0, 1); }
 // :96
 struct TAPED_T { double every, hw, hh, y; };
 inline constexpr TAPED_T TAPED = {4, 0.074, 0.1, 1.55};
@@ -211,13 +217,13 @@ inline void parisLampConsole(MeshBuilder& out) {
   using namespace pf;
   const double top = 7.1, hs = 0.8;
   column(out, top);
-  lanternParis(out, 0, top, 0, 0.85);
+  seat(out, 0, top, 0, 0.85);
   for (double s : {-1.0, 1.0}) {
     const double hang = top - 1.75, hy = hang + LN_H * hs + 0.03;
     tube(out, {{0, top - 1.2, 0}, {s * 0.4, top - 0.9, 0}, {s * 0.95, top - 0.72, 0}, {s * 1.25, top - 0.95, 0}, {s * 1.3, hy, 0}},
          {0.06, 0.045, 0.038, 0.034, 0.025}, 5, IRON_G);
     tube(out, {{s * 0.1, top - 1.65, 0}, {s * 0.45, top - 1.4, 0}, {s * 0.62, top - 1.05, 0}, {s * 0.5, top - 0.9, 0}, {s * 0.4, top - 1.0, 0}}, {0.026}, 3, IRON_G);
-    lanternParis(out, s * 1.3, hang, 0, hs, false);
+    seat(out, s * 1.3, hang, 0, hs, false);
   }
 }
 // :132
@@ -230,7 +236,7 @@ inline void parisWallLamp(MeshBuilder& out) {
   tube(out, {P(0.1, 0.04), P(0.11, 0.3), P(0.12, 0.6), P(0.12, 0.8)}, {0.02 * S}, 5, IRON_G);
   { LatheOpts o; o.capBottom = true; lathe(out, 0, out1, {{0.1 * S, 0.1 * S}, {0.1 * S, 0.12 * S}, {0.07 * S, 0.13 * S}}, 6, IRON_G, FIXED, o); }
   tube(out, {P(-0.2, 0.04), P(-0.12, 0.2), P(-0.02, 0.4), P(0.07, 0.56), P(0.04, 0.64), P(-0.02, 0.6)}, {0.022 * S}, 4, IRON_G);
-  lanternParis(out, 0, 0.13 * S, out1, ls, true);
+  seat(out, 0, 0.13 * S, out1, ls, true);
 }
 
 // :155 THE DAVIOUD BENCH

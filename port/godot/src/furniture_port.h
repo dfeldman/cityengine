@@ -2,6 +2,7 @@
 // (geo/furniture_marks.hpp) into one MultiMesh of the far shape for each kind (a gp::Part, so the light's height grid sees it as it sees everything else). Main thread: node() draws it, and swaps in
 // the near shape for what stands within FURN_NEAR of the camera. GP_OLDFURN=1: the TS's boxes instead.
 #pragma once
+#include "../../geo/furniture_fine.hpp"
 #include <functional>
 #include <string>
 #include <vector>
@@ -14,6 +15,8 @@
 namespace furn {
 bool on();
 /** any thread: for each kind among the marks, its far mesh, its places, its triangles and how many */
+constexpr int PLAN = 1000;   // (a kind of its own: map_board.hpp)
+void plan(const geo::fine::Piece& b, double x, double z, const std::function<void(int kind, godot::Ref<godot::ArrayMesh>, godot::Ref<godot::MultiMesh>, int64_t nv, int64_t nt)>& make);
 void parts(const std::vector<geo::fine::Mark>& marks, const std::function<void(int kind, godot::Ref<godot::ArrayMesh>, godot::Ref<godot::MultiMesh>, int64_t nv, int64_t nt)>& make);
 /** main thread */
 godot::Node3D* node(const godot::Ref<godot::MultiMesh>& far, int kind, const godot::String& name);

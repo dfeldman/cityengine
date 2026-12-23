@@ -5,6 +5,7 @@
 #include <cmath>
 #include <functional>
 #include <vector>
+#include "balcony_spots.hpp"
 #include "greens.hpp"
 #include "leaf_fall.hpp"
 #include "tune.hpp"
@@ -13,7 +14,8 @@ TUNE(double, SHOP_POTS, 0.42); TUNE(double, FOOD_POTS, 0.62);   // of the shops,
 TUNE(double, PAIR, 0.45);        // of those: one at either side
 TUNE(double, WALL_WEEDS, 0.13);  // weeds a metre of wall foot
 TUNE(double, POT_OUT, 0.34);     // a pot's middle from the wall, m
-struct Places { std::vector<fine::Mark> marks; int pots = 0, weeds = 0; };
+TUNE(double, BALCONY_GREEN, 0.16);   // of the balconies: have flower boxes or pots
+struct Places { std::vector<fine::Mark> marks; int pots = 0, weeds = 0, boxes = 0; };
 /** a pot or box with what grows in it, standing at x, y, z; yaw: its back to the wall. Returns how far it reaches along the wall, m */
 inline double potted(std::vector<fine::Mark>& out, int look, double x, double y, double z, double yaw, leaffall::Rnd& r) {
   const double c = std::cos(yaw), s = std::sin(yaw); const auto put = [&](int g, double dx, double dy, double dz, double turn, double tall, double wide, fine::Tint t = {1, 1, 1}) { out.push_back({fine::GREEN + g, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, yaw + turn, t, {1, 1, 1}, tall, wide}); };
@@ -28,6 +30,14 @@ inline double potted(std::vector<fine::Mark>& out, int look, double x, double y,
     case 6: { put(BOX_A, 0, 0, 0, 0, 0.85, 0.95); for (int i = 0; i < 10; i++) put(i % 3 == 2 ? EMPODIUM : i % 3 ? PERIWINKLE_B : PERIWINKLE, -0.46 + 0.102 * i, 0.34, (r() - 0.5) * 0.22, r() * 6.28, 1.25 + 0.4 * r(), 1.9); return 0.62; }
     default: { const double k = 1.1 * q; put(CLAY, -0.17, 0, 0.02, any, k, k, pot); put(EMPODIUM, -0.17, 0.165 * k, 0.02, any, 1.2, 1.3); put(EMPODIUM_B, -0.15, 0.165 * k, 0, any + 2, 1.2, 1.3); put(SUCCULENT_POT, 0.16, 0, 0.05, any, 1.25 * q, 1.25 * q); put(SUCCULENT_POT, 0.02, 0, 0.21, any + 1, q, q); return 0.36; }
   }
+}
+/** flower boxes behind the rails of some balconies: a run of them, or a pot at one end */
+inline int onBalconies(std::vector<fine::Mark>& out, const std::vector<Balcony>& all) {
+  int n = 0; for (const Balcony& b : all) { leaffall::Rnd r = leaffall::seeded(b.x0 * 91.7 + b.z1 * 377.3 + b.y * 1301); if (r() > BALCONY_GREEN) continue; const double L = std::hypot(b.x1 - b.x0, b.z1 - b.z0), ux = (b.x1 - b.x0) / std::max(L, 1e-6), uz = (b.z1 - b.z0) / std::max(L, 1e-6), yaw = std::atan2(b.nx, b.nz), in = std::min(0.16, b.depth * 0.5); if (L < 0.8) continue;
+    const double from = L > 3 ? r() * (L - 2.4) : 0.1, len = std::min(L - 0.2, 0.9 + 2.6 * r()); const int look = (int)(r() * 3), k = std::max(1, (int)(len / 0.62));
+    for (int i = 0; i < k; i++) { const double at = from + 0.35 + i * 0.62; if (at > L - 0.25) break; const double x = b.x0 + ux * at - b.nx * in, z = b.z0 + uz * at - b.nz * in; const auto put = [&](int g, double off, double y, double turn, double tall, double wide) { out.push_back({fine::GREEN + g, x + ux * off, b.y + y, z + uz * off, turn, {1, 1, 1}, {1, 1, 1}, tall, wide}); };
+      put(BOX_A, 0, 0, yaw, 0.45, 0.47); for (int q = 0; q < 4; q++) { const double o = -0.21 + 0.14 * q; if (look == 0) put(q % 2 ? PERIWINKLE : PERIWINKLE_B, o, 0.17, r() * 6.28, 1.6 + 0.7 * r(), 2.4); else if (look == 1) put(q % 2 ? EMPODIUM : EMPODIUM_B, o, 0.17, r() * 6.28, 1.6 + 0.5 * r(), 1.6); else if (q < 2) put(q ? SHRUB_B : SHRUB_A, o * 1.2 + 0.05, 0.16, r() * 6.28, 1.5 + 0.8 * r(), 2.2); } n++; } }
+  return n;
 }
 inline Places places(const TileData& td, const std::vector<const PackedEdge*>& edges, const std::function<double(double, double)>& h) {
   using leaffall::toSeg; Places out; if (!lib().ok) return out; std::vector<leaffall::Seg> S; leaffall::Index si;

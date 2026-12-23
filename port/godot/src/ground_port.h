@@ -57,6 +57,7 @@
 #include "arcades_port.h"
 #include "../../geo/gallery_rows.hpp"
 #include "letters_port.h"
+#include "goods_port.h"
 #include "houses_port.h"
 #include "flags_port.h"
 #include "mosaics_port.h"
@@ -66,6 +67,7 @@
 #include "boats_port.h"
 #include "road_signs_port.h"
 #include "terraces_port.h"
+#include "../../geo/map_board.hpp"
 #include "furniture_port.h"
 #include "furniture_clear.hpp"
 #include "entertainers_port.h"
@@ -208,11 +210,13 @@ struct TileGround {
 
 
 /** the street and park furniture noted by the builders (furniture_port.h): a part for each kind */
-inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks) {
+inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks, geo::City* city = nullptr) {
   geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });
   for (const auto& q : marks) if (const float r = geo::postRadius(q.kind); r > 0) out.posts.push_back({(float)q.x, (float)q.z, r});   // people: San Francisco's pavement tables
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
-  furn::parts(marks, [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); });
+  const auto make = [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind) + (kind == furn::PLAN ? "-" + std::to_string(out.parts.size()) : std::string()); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); };
+  furn::parts(marks, make);
+  if (city) for (const auto& q : marks) if (!geo::map_board::panesOf(q.kind).empty()) furn::plan(geo::map_board::build({q}, *city), q.x, q.z, make);   // the plan of the quarter on it
 }
 
 TUNE(double, STAIR_HX, 1.10); TUNE(double, STAIR_BACK, 2.25); TUNE(double, STAIR_FRONT, 3.0);   // m: a metro stairwell from its middle, sideways, behind and ahead (where one walks in)
@@ -391,6 +395,7 @@ struct GroundBuilder {
   LayerBuilder layers;  // J10 layers (quays, bridge structures, stairs), tunnels, the grass mask: layers_port.cpp
   ExtrasBuilder extras;  // cliffs.ts rock, fountains.ts, water.ts: extras_port.cpp
   BoatsBuilder boats;      // boats.ts: the moored boats of each water tile: boats_port.cpp
+  GoodsBuilder shopGoods;  // fruit stands, flower pails, book boxes before the shops: goods_port.cpp
   LettersBuilder lettering;  // the famous large name signs with depth: letters_port.cpp
   ArcadesBuilder arcades;  // arcades.ts: the Rue de Rivoli galleries: arcades_port.cpp
   HousesBuilder houses;  // paris-houses.ts: the suburban `parishouse` houses (BuildingsEnv::housesLayer = houses.on() leaves them out of the building loop): houses_port.cpp
@@ -877,7 +882,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
-      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes); }
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
@@ -1142,6 +1147,7 @@ struct GroundMats {
 
   static std::string settsDef() { return "#define SETTS " + std::to_string(gq::cfg().setts) + "\n"; }
   Ref<ShaderMaterial> get(const Part& p) {
+    if (p.mat == "goods") return Ref<ShaderMaterial>();   // (its own: goods_port.cpp)
     if (p.mat == "furniture") return Ref<ShaderMaterial>();   // (its own: furniture_port.cpp)
     if (p.special) { if (p.sh && !L) L = p.sh; if (p.special == 2) return Ref<ShaderMaterial>(); }
     const std::string ckey = p.mat + "|" + p.tag;
@@ -1327,6 +1333,7 @@ struct GroundMats {
 inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const String& name) {
   if (pt.special == 2) return layersNode(pt, name);  // the grass mask's holder: no mesh, ties the tile's raster to the tile's lifetime
   if (pt.mat == "furniture") return furn::node(pt.mm, pt.pri, name);
+  if (pt.mat == "goods") return goods::node(pt.mm, pt.pri, name);
   if (pt.mm.is_valid()) {
     MultiMeshInstance3D* mi = memnew(MultiMeshInstance3D);
     mi->set_name(name); mi->set_multimesh(pt.mm); mi->set_material_override(mat);

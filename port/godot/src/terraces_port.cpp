@@ -37,14 +37,15 @@ void TerracesBuilder::init(const geo::CityData& cd, geo::City& city) {
 }
 
 void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
+  std::vector<geo::greens::Balcony> rails; rails.swap(geo::greens::balconies());   // noted by this worker while it built the tile's houses
   if (!I || !I->on) return;
   Impl& m = *I;
   const geo::TileData* own = m.tileAt(key);
   if (!own) return;
   if (furn::on() && !envOn("GP_NOGREENS")) {   // pots before shops, weeds at the walls: both cities
     std::vector<const geo::PackedEdge*> near; std::set<double> once; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : t->edges) if (once.insert(e.id).second) near.push_back(&e);
-    geo::Terrain& te = *m.city->terrain; const geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
-    if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[greens] %s: %d pots, %d weeds\n", key.c_str(), g.pots, g.weeds);
+    geo::Terrain& te = *m.city->terrain; geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (geo::greens::lib().ok) g.boxes = geo::greens::onBalconies(g.marks, rails); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
+    if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[greens] %s: %d pots, %d weeds, %d boxes on %zu balconies\n", key.c_str(), g.pots, g.weeds, g.boxes, rails.size());
   }
   bool food = false;
   for (const geo::PackedPoi& p : own->pois) if (p.kind == "food") { food = true; break; }

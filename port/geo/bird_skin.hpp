@@ -11,6 +11,7 @@ TUNE(double, SKIN_HEAD, .9);         // birdkit's head balls against ours, all k
 TUNE(double, SKIN_BOB, 1.7);         // the walking head's stroke against birdkit's
 TUNE(double, PUFF_DOWN, .065); TUNE(double, PUFF_BACK, .008);   // a puffed-up bird draws its head in, x length
 TUNE(double, FEATHER_DARK, .11); TUNE(double, FEATHER_RIM, .06);   // the shade under a feather's tip, and its paler edge
+TUNE(double, PALE_WING, .86);          // the grey pigeon's wing in full sun came out white
 TUNE(double, SKIN_PECK_DEEP, .02);   // the bill goes this far below a clean touch, x length
 
 struct Build {   // what differs in shape, in lengths of the bird
@@ -118,7 +119,7 @@ inline Skin skinOf(const BirdSpec& s, double fine = 1) {
 /** the picture: display colours, and in alpha how much the feathers shimmer (0 none .. 1 a pigeon's neck) */
 inline std::vector<uint8_t> paintOf(const BirdSpec& s, int N = SKIN_TEX) {
   using namespace gm; const Plumage& C = s.colours; const Build b = buildOf(s); const auto H = [](const std::string& a, const std::string& o) { return hexRgb(a.empty() ? o : a); };
-  const RGB head = hexRgb(C.head), neck = hexRgb(C.neck), back = hexRgb(C.back), breast = hexRgb(C.breast), belly = hexRgb(C.belly), wing = hexRgb(C.wing), prim = hexRgb(C.primaries), cheek = H(C.cheek, C.head), nape = H(C.nape, C.head), tail = hexRgb(C.tail), tip = H(C.tailTip, C.tail), bill = hexRgb(C.beak), spot = H(C.beakSpot, C.beak), eye = hexRgb(C.eye);
+  const RGB head = hexRgb(C.head), neck = hexRgb(C.neck), back = hexRgb(C.back), breast = hexRgb(C.breast), belly = hexRgb(C.belly), wing = shade(hexRgb(C.wing), b.pattern == 1 ? PALE_WING : 1), prim = hexRgb(C.primaries), cheek = H(C.cheek, C.head), nape = H(C.nape, C.head), tail = hexRgb(C.tail), tip = H(C.tailTip, C.tail), bill = hexRgb(C.beak), spot = H(C.beakSpot, C.beak), eye = hexRgb(C.eye);
   const auto has = [](const std::string& q) { return !q.empty(); }; const RGB stripe = H(C.eyeStripe, C.head), collar = H(C.collar, C.neck), bib = H(C.bib, C.breast), streak = H(C.streak, C.back), bar = H(C.wingBar, C.wing), trail = H(C.trailing, C.wing), mirror = H(C.mirrors, C.wing), white{.93, .92, .90};
   // rows of feathers, each lying over the next: which feather, how far along it, how far from its shaft
   struct F { double along, off; int row, col; }; const auto feather = [](double a, double q) { int r = (int)std::floor(a); double fa = a - r, y = q + .5 * (r & 1); int c = (int)std::floor(y); double fy = y - c - .5; const double tipAt = 1 - 1.5 * fy * fy; if (fa > tipAt) { r++; y = q + .5 * (r & 1); c = (int)std::floor(y); fy = y - c - .5; return F{std::max(0.0, fa - .8) * .5, std::fabs(fy) * 2, r, c}; } return F{fa / tipAt, std::fabs(fy) * 2, r, c}; };

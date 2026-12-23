@@ -745,6 +745,7 @@ struct City {
   std::function<bool(double, double)> dryAt;
   std::function<std::vector<std::string>(double, double)> areaKindsAt;
   std::function<double(double, double)> heightAt;   // terrain.heightAt
+  double walkUp = 0, landUp = 0;   // (port) how far the drawn pavement and the drawn grass or path lie over heightAt
   struct Low { double x, y, z; bool perch; };   // (port) y above the ground; a bench's back to sit on (perch), or a taken cafe chair, where crumbs fall
   std::function<std::vector<Low>(double, double, double)> lowNear;
   std::function<bool(double, double)> loaded;       // (port) is the tile at (x, z) in? A square is not decided (and cached empty) before its tile arrives; empty = always
@@ -1005,7 +1006,7 @@ class Birds {
     w.ground = [this, segs, inner, outer, hx, hz](double x, double z) -> std::optional<double> {
       if (jsHypot({x - hx, z - hz}) > RANGE) return std::nullopt;
       const double d = nearest(*segs, x, z);
-      return d >= inner && d <= outer ? std::optional<double>(city_.heightAt(x, z)) : std::nullopt;
+      return d >= inner && d <= outer ? std::optional<double>(city_.heightAt(x, z) + city_.walkUp) : std::nullopt;
     };
     w.perch = [this](double x, double z, double r, int kind, const std::function<double()>& rnd) { return perch(x, z, r, kind, rnd); };
     return w;
@@ -1031,7 +1032,7 @@ class Birds {
       if (jsHypot({x - hx, z - hz}) > RANGE || !city_.dryAt(x, z)) return std::nullopt;
       for (const Road& rd : *roads) if (nearest(rd.segs, x, z) < rd.clear) return std::nullopt;
       for (const auto& ring : *blds) if (inRingXZ(ring, x, z)) return std::nullopt;
-      return city_.heightAt(x, z);
+      return city_.heightAt(x, z) + city_.landUp;
     };
     w.perch = [this](double x, double z, double r, int kind, const std::function<double()>& rnd) { return perch(x, z, r, kind, rnd); };
     return w;
