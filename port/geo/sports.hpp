@@ -1,6 +1,7 @@
 // sports.hpp — src/render/sports.ts (the sports-pitch kit: court, padel, football, field) and src/render/playground.ts (playStructure, swingSet, climbingNet,
 // playground), line by line. Same names; the court is built in its own frame and mapped out through `Frame`. CourtFit = geo::PackedCourt (tile.hpp).
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <array>
 #include <functional>
@@ -73,12 +74,13 @@ inline void net(MeshBuilder& out, const Frame& to, double atX, double half, doub
       out.quad({{to(atX, y0 - 0.06, z0), to(atX, y1 - 0.06, z1), to(atX, y1, z1), to(atX, y0, z0)}}, n, UVQ, tape, FIXED);
     }
   }
-  for (double side : {-1.0, 1.0}) { const V3 p = to(atX, 0, side * half); box(out, p[0], hPost / 2, p[2], 0.06, hPost / 2, 0.06, {0.20, 0.22, 0.24}, FIXED); }
+  for (double side : {-1.0, 1.0}) { const V3 p = to(atX, 0, side * half); if (fine::mark(out, fine::NET_POST, p[0], 0, p[2], 0, {1, 1, 1}, {1, 1, 1}, hPost)) continue; box(out, p[0], hPost / 2, p[2], 0.06, hPost / 2, 0.06, {0.20, 0.22, 0.24}, FIXED); }
 }
 inline void hoop(MeshBuilder& out, const Frame& to, double atX, double dir) {  // sports.ts:160
   const Rgb grey{0.34, 0.36, 0.38}, white{0.90, 0.90, 0.88}, orange{0.82, 0.36, 0.14};
   const V3 o = to(0, 0, 0), f = to(1, 0, 0);
   const double fx = (f[0] - o[0]) * dir, fz = (f[2] - o[2]) * dir;
+  { const V3 p = to(atX, 0, 0); if (fine::mark(out, fine::BASKET, p[0], 0, p[2], std::atan2(-fx, -fz))) return; }   // (port)
   const V3 pole = to(atX + dir * 1.2, 0, 0);
   box(out, pole[0], 1.7, pole[2], 0.09, 1.7, 0.09, grey, FIXED);
   for (const V3& n : {V3{0, 1, 0}, V3{0, -1, 0}})
@@ -189,7 +191,8 @@ inline void football(MeshBuilder& out, const PackedCourt& fit, const Frame& to, 
   const Rgb Y{0.95, 0.8, 0.15};
   for (double s : {-1.0, 1.0}) {
     const double x = s * (hl + 0.6);
-    const V3 base = to(x, 0, 0);
+    const V3 base = to(x, 0, 0), in = to(x - s, 0, 0);
+    if (fine::mark(out, fine::GRIDIRON, base[0], 0, base[2], std::atan2(in[0] - base[0], in[2] - base[2]))) continue;   // (port)
     box(out, base[0], 1.52, base[2], 0.1, 1.52, 0.1, Y, FIXED);
     const V3 a = to(x, 3.05, -2.82), b = to(x, 3.05, 2.82);
     const int steps = 8;
@@ -218,6 +221,7 @@ inline void field(MeshBuilder& out, const PackedCourt& fit, const Frame& to, dou
   line(-hl, -hw, hl, -hw); line(-hl, hw, hl, hw); line(-hl, -hw, -hl, hw); line(hl, -hw, hl, hw);
   line(0, -hw, 0, hw);
   auto goal = [&](double x, double halfW, double h) {
+    { const V3 o = to(x, 0, 0), in = to(x - (x > 0 ? 1 : -1), 0, 0); const bool big = fit.sport == "soccer", rugby = fit.sport == "rugby"; if (fine::mark(out, rugby ? fine::RUGBY : big ? fine::GOAL : fine::HANDBALL, o[0], 0, o[2], std::atan2(in[0] - o[0], in[2] - o[2]), {1, 1, 1}, {1, 1, 1}, rugby ? 1 : h / (big ? 2.44 : 2), rugby ? 1 : halfW / (big ? 3.66 : 1.5))) return; }   // (port)
     for (double zs : {-1.0, 1.0}) { const V3 u = to(x, 0, zs * halfW); box(out, u[0], h / 2, u[2], 0.06, h / 2, 0.06, post, FIXED); }
     const double steps = jsMax(2, jsRound(halfW));
     for (double i = 0; i < steps; i++) {
@@ -241,7 +245,7 @@ inline void field(MeshBuilder& out, const PackedCourt& fit, const Frame& to, dou
       line(s * 22 * k, -hw, s * 22 * k, hw);
       for (double z = -hw; z < hw; z += 5) line(s * 10 * k, z, s * 10 * k, jsMin(hw, z + 2.5));
       const double x = s * hl, g = rugbyGap / 2;
-      for (double zs : {-1.0, 1.0}) { const V3 u = to(x, 0, zs * g); box(out, u[0], rugbyPostH / 2, u[2], 0.08, rugbyPostH / 2, 0.08, post, FIXED); }
+      if (!fine::collecting) for (double zs : {-1.0, 1.0}) { const V3 u = to(x, 0, zs * g); box(out, u[0], rugbyPostH / 2, u[2], 0.08, rugbyPostH / 2, 0.08, post, FIXED); }
       goal(x, g, rugbyBar);
     }
   } else {
@@ -257,6 +261,7 @@ inline void field(MeshBuilder& out, const PackedCourt& fit, const Frame& to, dou
 
 // ---- playground.ts ----
 inline void playStructure(MeshBuilder& out, double cx, double cz, const Rgb& paint, const Rgb& roof) {
+  if (fine::mark(out, fine::PLAY_TOWER, cx, 0.12, cz, 0, paint, roof)) return;   // (port)
   const Rgb STEEL{0.6, 0.62, 0.64}, WOOD{0.5, 0.36, 0.24};
   const double D = 1.5, H = 1.6;
   for (double sx : {-1.0, 1.0}) for (double sz : {-1.0, 1.0}) prism(out, cx + sx * D / 2, cz + sz * D / 2, 0, H + 1.6, 0.07, 6, paint, FIXED);
@@ -281,6 +286,7 @@ inline void playStructure(MeshBuilder& out, double cx, double cz, const Rgb& pai
   box(out, s1[0] + 0.25, 0.3, s1[2], 0.25, 0.04, w, paint, FIXED);
 }
 inline void swingSet(MeshBuilder& out, double cx, double cz, double seats, const Rgb& paint) {
+  if (fine::mark(out, fine::SWINGS + (int)jsMax(2, jsMin(4, seats)) - 2, cx, 0.12, cz, 0, paint)) return;   // (port)
   const Rgb STEEL{0.6, 0.62, 0.64}, DARK{0.15, 0.15, 0.16};
   const double half = 0.9 * seats + 0.4, H = 2.4, splay = 0.9;
   for (double sz : {-half, half}) for (double sx : {-splay, splay}) strut(out, {cx + sx, 0, cz + sz}, {cx, H, cz + sz}, 0.06, 0.06, paint);
@@ -294,6 +300,7 @@ inline void swingSet(MeshBuilder& out, double cx, double cz, double seats, const
 inline void climbingNet(MeshBuilder& out, double cx, double cz, double r) {
   const Rgb STEEL{0.6, 0.62, 0.64}, ROPE{0.75, 0.62, 0.35};
   const double H = jsMin(4.5, r * 1.3);
+  if (fine::mark(out, fine::CLIMB_NET, cx, 0.12, cz, 0, {1, 1, 1}, {1, 1, 1}, H / 3.9, r / 3)) return;   // (port)
   prism(out, cx, cz, 0, H + 0.3, 0.09, 8, STEEL, FIXED);
   const int n = 8;
   auto ring = [&](double t) { std::vector<V3> v; for (int k = 0; k < n; k++) { const double a = ((double)k / n) * M_PI * 2; v.push_back({cx + std::cos(a) * r * (1 - t), H * t, cz + std::sin(a) * r * (1 - t)}); } return v; };
@@ -311,7 +318,7 @@ inline void playground(MeshBuilder& out, const PackedCourt& fit) {
     return (double)(h ^ (h >> 13)) / 4294967296.0;
   };
   const double hl = fit.len / 2, hw = fit.wid / 2;
-  MeshBuilder local;
+  MeshBuilder local; fine::fresh(local);
   const bool nature = fit.len > 60 || fit.wid > 36;
   const Rgb surface = nature ? SAND_CHIPS : SURFACES[(size_t)std::floor(r(1) * 4)];
   const Rgb paint = PAINTS[(size_t)std::floor(r(2) * 5)];
@@ -326,6 +333,7 @@ inline void playground(MeshBuilder& out, const PackedCourt& fit) {
   if (W >= 7 && r(4) < 0.6) pieces.push_back({7, [&](double x) { climbingNet(local, x, 0, jsMin(3, sw - 0.8)); }});
   pieces.push_back({2.2, [&](double x) {
     auto springRider = [&](double cx, double cz, const Rgb& p) {
+      if (fine::mark(local, fine::SPRING_RIDER, cx, 0.12, cz, 0, p)) return;   // (port)
       prism(local, cx, cz, 0, 0.45, 0.1, 6, STEEL, FIXED);
       box(local, cx, 0.62, cz, 0.35, 0.17, 0.14, p, FIXED);
       box(local, cx + 0.3, 0.85, cz, 0.1, 0.12, 0.1, p, FIXED);
@@ -340,6 +348,7 @@ inline void playground(MeshBuilder& out, const PackedCourt& fit) {
   for (const Piece* p : fitting) { p->draw(x + p->w / 2); x += p->w + gap; }
   if (fit.len > 10) for (double s : {-1.0, 1.0}) {
     const double bx = s * (sl - 2.5), bz = sw + 0.6;  // bench(local, bx, bz, alongX = true)
+    if (fine::mark(local, fine::PLANK_BENCH, bx, 0, bz, M_PI)) continue;   // (port)
     box(local, bx, 0.45, bz, 0.9, 0.04, 0.22, WOOD, FIXED);
     for (double q : {-0.7, 0.7}) box(local, bx + q, 0.22, bz, 0.05, 0.22, 0.05, DARK, FIXED);
   }
@@ -354,6 +363,7 @@ inline void playground(MeshBuilder& out, const PackedCourt& fit) {
   out.uvs.insert(out.uvs.end(), local.uvs.begin(), local.uvs.end());
   out.colors.insert(out.colors.end(), local.colors.begin(), local.colors.end());
   for (uint32_t idx : local.indices) out.indices.push_back(base + idx);
+  fine::along(local, out, fit.x, 0, fit.z, -fit.heading); fine::fresh(local);   // (port)
 }
 
 // sports.ts:204 court

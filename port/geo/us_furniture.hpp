@@ -3,6 +3,7 @@
 // Builders are `void f(MeshBuilder&)` / `void f(MeshBuilder&, double seed = 0)`; the ones city.ts places bare are `inline const Model <name>M`.
 // Ads: affiches go to affichesOf(out) through afficheFace (render/affiches.ts:41 `affiche`), the face returned so a caller can set .tilt.
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <cmath>
 #include <optional>
@@ -106,6 +107,7 @@ inline void busShelter(MeshBuilder& out, double seed = 0) {
 inline void billboard(MeshBuilder& out, double seed = 0) {
   using namespace usf;
   const double top = 11, hw = 7.3, hh = 2.15;
+  if (fine::mark(out, fine::BILLBOARD)) { adFace(out, {0, top, -0.1}, hw, hh, 'z', seed); return; }   // (port)
   strut(out, {0, 0, -0.6}, {0, top - hh, -0.6}, 0.9, 0.9, STEEL, FIXED);
   box(out, 0, top, -0.35, hw + 0.2, hh + 0.2, 0.2, DARK, FIXED);
   adFace(out, {0, top, -0.1}, hw, hh, 'z', seed);
@@ -224,6 +226,7 @@ inline void newsRacks(MeshBuilder& out, double seed = 0) {
     const double x = (i - (n - 1) / 2.0) * 0.5;
     const Rgb c = colours[(int)std::floor(r(i + 2) * 8)];
     const double tall = r(i + 20) < 0.3 ? 0.62 : 0.52;
+    if (fine::mark(out, tall > 0.6 ? fine::NEWS_TALL : fine::NEWS_LOW, x, 0, 0, 0, c)) continue;   // (port)
     box(out, x, tall, 0, 0.23, tall, 0.2, c, FIXED);
     box(out, x, tall + 0.1, 0.205, 0.17, 0.2, 0.004, {0.62, 0.7, 0.74}, FIXED);
     box(out, x, tall * 2 + 0.03, -0.05, 0.12, 0.03, 0.1, STEEL, FIXED);
@@ -309,24 +312,28 @@ inline void bikeRack(MeshBuilder& out, double seed = 0) {
 
 // us-furniture.ts:424 — The city's triple bin
 inline void tripleBin(MeshBuilder& out, double seed = 0) {
+  const bool fineBin = fine::mark(out, fine::TRIPLE_BIN); if (!fineBin) {   // (port)
   box(out, 0, 0.55, 0, 0.9, 0.55, 0.32, {0.2, 0.22, 0.22}, FIXED);
   const Rgb lids[3] = {{0.12, 0.12, 0.12}, {0.15, 0.35, 0.7}, {0.2, 0.55, 0.25}};
   for (int i = 0; i < 3; i++) box(out, (i - 1) * 0.58, 1.12, 0, 0.27, 0.03, 0.3, lids[i], FIXED);
   for (int i = 0; i < 3; i++) box(out, (i - 1) * 0.58, 0.75, 0.33, 0.2, 0.06, 0.01, lids[i], FIXED);
   box(out, 0.92, 0.75, 0, 0.025, 0.52, 0.32, {0.2, 0.22, 0.22}, FIXED);
+  }
   afficheFace(out, "portrait", 0.945 + US_AFFICHE_LIFT, 0.75, 0, 1, 0, 0.3, 0.46, seed);
 }
 
 // us-furniture.ts:435 — A free-standing poster board
 inline void posterBoard(MeshBuilder& out, double seed = 0) {
   const Rgb FR = {0.16, 0.17, 0.18};
-  box(out, 0, 1.25, 0, 0.62, 0.9, 0.12, FR, FIXED);
+  const bool fineBoard = fine::mark(out, fine::POSTER_BOARD);   // (port)
+  if (!fineBoard) box(out, 0, 1.25, 0, 0.62, 0.9, 0.12, FR, FIXED);
   for (double sd : {1.0, -1.0}) afficheFace(out, "portrait", 0, 1.25, sd * (0.12 + US_AFFICHE_LIFT), 0, sd, 0.55, 0.81, seed + sd);
-  box(out, 0, 0.18, 0, 0.3, 0.18, 0.1, FR, FIXED);
+  if (!fineBoard) box(out, 0, 0.18, 0, 0.3, 0.18, 0.1, FR, FIXED);
 }
 
 // us-furniture.ts:443 — A wayfinding kiosk
 inline void mapKiosk(MeshBuilder& out) {
+  if (fine::mark(out, fine::MAP_KIOSK)) return;   // (port)
   const Rgb M = {0.35, 0.37, 0.4};
   box(out, 0, 1.2, 0, 0.45, 1.2, 0.12, M, FIXED);
   box(out, 0, 1.3, 0.125, 0.4, 0.7, 0.005, {0.86, 0.88, 0.8}, FIXED);
@@ -352,6 +359,7 @@ inline void cafeSet(MeshBuilder& out, double seed = 0) {
   if (r(1) < 0.6) {
     static const Rgb cols[4] = {{0.75, 0.15, 0.12}, {0.12, 0.3, 0.55}, {0.92, 0.9, 0.84}, {0.2, 0.45, 0.3}};
     const Rgb P = cols[(int)std::floor(r(2) * 4)];
+    if (fine::mark(out, fine::PARASOL, 0, 0, 0, 0, P, {P[0] * .92, P[1] * .92, P[2] * .92})) return;   // (port)
     strut(out, {0, 0.75, 0}, {0, 2.3, 0}, 0.02, 0.02, {0.8, 0.8, 0.8}, FIXED, false);
     prism(out, 0, 0, 2.05, 2.3, 1.2, 8, P, FIXED, 0.05);
   }

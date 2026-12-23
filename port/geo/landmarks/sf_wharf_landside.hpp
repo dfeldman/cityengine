@@ -2,6 +2,7 @@
 // sign()/signAt() are no-ops (signage.hpp): lettering is dropped throughout. Local helpers shadow the kit's where the TS has its
 // own copy (edgeToward returns an index here, offFront, graded needs fit.ring, bulbRow's default size).
 #pragma once
+#include "../furniture_marks.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -457,6 +458,7 @@ inline void pennants(MeshBuilder& out, const V3& p0, const V3& p1, double sag, c
 
 // wharf-landside.ts:534 a café table, two chairs and (sometimes) a market umbrella
 inline void cafeSet(MeshBuilder& out, double x, double z, double y, const Rgb* umb, const Rgb& chair = {0.12, 0.12, 0.13}) {
+  if (fine::cafe(out, x, y, z, 0, 0.65, {0.85, 0.85, 0.83}, chair, umb)) return;   // (port) furniture_marks.hpp
   prism(out, x, z, y, y + 0.72, 0.035, 6, {0.15, 0.15, 0.15}, MT);  // :535
   prism(out, x, z, y + 0.72, y + 0.75, 0.4, 10, {0.85, 0.85, 0.83}, MT);  // :536
   for (double s : {-1.0, 1.0}) {  // :537
@@ -471,6 +473,7 @@ inline void cafeSet(MeshBuilder& out, double x, double z, double y, const Rgb* u
 
 // wharf-landside.ts:548 a big square planter of shrubs and flowers
 inline void planter(MeshBuilder& out, double x, double z, double y, double r, const Rgb& box0 = {0.3, 0.22, 0.16}) {
+  if (r < 1.3 && fine::mark(out, fine::FLOWER_BOX + fine::pick(x + z, 4), x, y, z, 0, {1, 1, 1}, {1, 1, 1}, 1, r / .6)) return;   // (port)
   box(out, x, y + 0.3, z, r, 0.3, r, box0, WT);  // :549
   box(out, x, y + 0.75, z, r * 0.85, 0.25, r * 0.85, {0.2, 0.38, 0.16}, FT);  // :550
   for (int k = 0; k < 5; k++) {  // :551

@@ -327,6 +327,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   // what it is for, by the map's tags or by its style: the rooms upstairs (room_slots.hpp)
   if (env.uses) {
     uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf);
+    const std::string kind = b.archetype.value_or(""); if (!u) u = kind == "office" ? building_use::Office : kind == "hospital" ? building_use::Hospital : kind == "civic" ? building_use::None : building_use::Unknown;   // (the bake's own guess)
     c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris;
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)

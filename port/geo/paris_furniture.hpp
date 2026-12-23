@@ -4,6 +4,7 @@
 // (LAMP_LIGHTS carried in the Model). Seeded variants (sucette, jardiniere, parisPanel, cafeBoard, stoneBench, boxwoodPot,
 // parisBusStop) stay plain functions: the caller wraps them. Golden: golden/paris-furniture.ts; test: tests/paris_furniture_test.cpp.
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include "models.hpp"
 #include "js_trig.hpp"
@@ -346,6 +347,7 @@ inline void sucette(MeshBuilder& out, double seed = 0) {
     }
   };
   const double y = tall ? 2.95 : 1.3;
+  const bool fineOne = fine::mark(out, tall ? fine::SUCETTE_TALL : fine::SUCETTE); if (!fineOne) {   // (port)
   if (tall) {
     box(out, 0, 0.42, 0, 0.17, 0.42, 0.13, frame, FIXED);
     fluted(0.84, 2.07, 0.14, 0.1);
@@ -356,6 +358,7 @@ inline void sucette(MeshBuilder& out, double seed = 0) {
   }
   box(out, 0, y, 0, 0.7, 0.98, 0.07, frame, FIXED);
   box(out, 0, y + 1.02, 0, 0.74, 0.04, 0.1, frame, FIXED);
+  }
   poster(out, 0, y, 0.07, 0.6, 0.88, 1, seed);
   poster(out, 0, y, -0.07, 0.6, 0.88, -1, seed + 1);
 }
@@ -363,6 +366,7 @@ inline void sucette(MeshBuilder& out, double seed = 0) {
 // :323 THE TREE PIT (body); treePit(guard) below returns the Model
 inline void treePitBuild(MeshBuilder& out, bool guard) {
   using namespace pf;
+  if (fine::mark(out, guard ? fine::TREE_GUARD : fine::TREE_PIT)) return;   // (port)
   const Rgb grate = {0.14, 0.15, 0.15};
   const double H = 0.012;
   out.quad({{{-0.75, H, -0.75}, {-0.75, H, 0.75}, {0.75, H, 0.75}, {0.75, H, -0.75}}}, {0, 1, 0}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, grate, FIXED);
@@ -441,9 +445,11 @@ inline void laPosteBox(MeshBuilder& out) {
 // :416 A PARIS AD PANEL, the 8 m2 "senior"
 inline void parisPanel(MeshBuilder& out, double seed = 0) {
   using namespace pf;
+  if (!fine::mark(out, fine::SENIOR)) {   // (port)
   box(out, 0, 1.2, 0, 0.12, 1.2, 0.12, ANTHRACITE, FIXED);
   box(out, 0, 3.5, 0, 1.75, 1.25, 0.09, ANTHRACITE, FIXED);
   box(out, 0, 4.8, 0, 1.6, 0.04, 0.2, ANTHRACITE, FIXED);
+  }
   poster(out, 0, 3.5, 0.09, 1.6, 1.2, 1, seed);
   poster(out, 0, 3.5, -0.09, 1.6, 1.2, -1, seed + 3);
 }
@@ -457,6 +463,7 @@ inline void cafeBoard(MeshBuilder& out, double seed = 0) {
   const bool white = hash(seed, 1) < 0.5;
   const Rgb frame = white ? Rgb{0.9, 0.9, 0.88} : Rgb{0.12, 0.12, 0.13};
   const bool slate = hash(seed, 2) < 0.65;
+  if (fine::mark(out, slate ? fine::CAFE_SLATE : fine::CAFE_PAINTED, 0, 0, 0, 0, frame, slate ? Rgb{0.075, 0.09, 0.085} : COLOURS[(int)std::floor(hash(seed, 3) * 6)])) return;   // (port)
   const double T = 0.2;
   for (double s : {1.0, -1.0}) {
     const double t = s * T;

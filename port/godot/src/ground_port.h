@@ -49,6 +49,7 @@
 #include "tile_full.hpp"
 #include "ground_conform.hpp"
 #include "square_benches.hpp"
+#include "cafe_guests.hpp"
 #include "landmarks_port.h"
 #include "layers_port.h"
 #include "extras_port.h"
@@ -65,6 +66,7 @@
 #include "road_signs_port.h"
 #include "terraces_port.h"
 #include "furniture_port.h"
+#include "furniture_clear.hpp"
 #include "entertainers_port.h"
 #include "people_port.h"
 #include "cemeteries_port.h"
@@ -201,9 +203,21 @@ struct TileGround {
 
 
 /** the street and park furniture noted by the builders (furniture_port.h): a part for each kind */
-inline void addFurniture(TileGround& out, const std::string& name, const std::vector<geo::fine::Mark>& marks) {
+inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks) {
+  geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });   // people: San Francisco's pavement tables
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
   furn::parts(marks, [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); });
+}
+
+TUNE(double, STAIR_HX, 1.10); TUNE(double, STAIR_BACK, 2.25); TUNE(double, STAIR_FRONT, 3.0);   // m: a metro stairwell from its middle, sideways, behind and ahead (where one walks in)
+/** geo/furniture_clear.hpp: none of it in a metro stairwell or a clipped yew */
+inline void clearFurniture(geo::City& c, std::vector<geo::fine::Mark>& marks, const std::string& name, const geo::Carriageways* road) {
+  if (marks.empty()) return; double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (const auto& m : marks) { x0 = std::min(x0, m.x); x1 = std::max(x1, m.x); z0 = std::min(z0, m.z); z1 = std::max(z1, m.z); }
+  std::vector<geo::fine::Block> solid; const auto a = geo::City::tileOf(x0 - 6, z0 - 6), b = geo::City::tileOf(x1 + 6, z1 + 6); auto& S = geo::j6(c); geo::gd::GardenPlant* g = geo::gardenPlantOf(c);
+  for (double tx = a.first; tx <= b.first; tx++) for (double tz = a.second; tz <= b.second; tz++) { const std::string k = geo::City::key(tx, tz);
+    if (const auto* l = c.pointsIn.find(k)) for (const auto& f : *l) if (f.kind == "metro") { const auto it = S.metroSpot.find(geo::jsNumberToString(f.x) + "," + geo::jsNumberToString(f.z)); std::array<double, 3> p{f.x, f.z, 0}; if (it != S.metroSpot.end()) p = it->second; else if (const auto s = geo::metroStair(c, f.x, f.z)) p = {s->x, s->z, s->heading}; else continue; const double m = (STAIR_FRONT - STAIR_BACK) / 2; solid.push_back({p[0] + std::sin(p[2]) * m, p[1] + std::cos(p[2]) * m, p[2], STAIR_HX, (STAIR_FRONT + STAIR_BACK) / 2}); }
+    if (g) { const auto it = g->yews.find(k); if (it != g->yews.end()) for (size_t i : it->second) { const double h = g->topiaryData[i + 2], r = g->topiaryData[i + 3] == 0 ? h * .24 : h * .45; solid.push_back({g->topiaryData[i], g->topiaryData[i + 1], 0, r, r}); } } }
+  const auto n = geo::fine::clear(marks, solid, road ? std::function<bool(double, double)>([road](double x, double z) { return road->inside(x, z, 0.3); }) : nullptr); static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log && n.first + n.second) std::fprintf(stderr, "FURNCLEAR %s: %d stepped aside, %d left out\n", name.c_str(), n.first, n.second);
 }
 
 // ---- instancing of repeated named models (BUILDSTEPS-MAP.md section 8) -----------------------------------------------------------------
@@ -781,7 +795,7 @@ struct GroundBuilder {
       const std::string lmMat = p.mat;
       out.parts.push_back(std::move(p)); out.landmarks++;
       try { lettering.host(m.name, out); } catch (const std::exception& e) { out.error += std::string(" letters ") + m.name + ": " + e.what(); }
-      { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 11 < f.size(); i += 12) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11]}); addFurniture(out, m.name, q); }
+      { std::vector<geo::fine::Mark> q; const std::vector<double>& f = lmSide.fine; for (size_t i = 0; i + 12 < f.size(); i += 13) q.push_back({(int)f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], {f[i + 5], f[i + 6], f[i + 7]}, {f[i + 8], f[i + 9], f[i + 10]}, f[i + 11], f[i + 12]}); clearFurniture(*city, q, m.name, nullptr); addFurniture(out, m.name, q); }
       // landmarks.ts:1855 rotors.ts Rotors.raise: each turning part its own node in the model's material, spun about its hub (RotorSpin)
       if (gq::cfg().rotors != 0 && !std::getenv("GP_NOROTORS")) for (const lmk::Output::Rotor& r : lmRotors) {
         geo::MeshBuilder rb; rb.positions = r.positions; rb.normals = r.normals; rb.uvs = r.uvs; rb.colors = r.colors; rb.indices = r.indices;
@@ -833,7 +847,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
-      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes); }
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
@@ -1112,6 +1126,7 @@ struct GroundMats {
       if (trail) defs += trailDefs(surface);
       if (variant == "layer:corridor") defs += paris ? "#define PAVE 2\n" : "#define PAVE 1\n";
       if (carriage) defs += paris ? "#define KERB 2\n" : "#define KERB 1\n";
+      if (surface == "asphalt" && carriage) defs += "#define ASPHALT 1\n";
       if (surface == "cobblestone" && (variant.empty() || carriage)) defs += "#define COBBLE 1\n";
       // road-material.ts:939 GRASS_DETAIL / GRASS_GROUND: the base ground (surface grass, no variant; the distant ground's too) is grass-glsl.ts unkempt grass
       const int gd = gq::cfg().grass;

@@ -121,6 +121,7 @@ struct StairsLayer {
   /** builds one named (`name`) or quay (name '') flight whole into `out`: line = x,z,y triples, `width` the way's own (stairs.ts:176 stairway(out, line, spec.width ?? max(1.6, e.width || 2.4), spec.style) + decorate) */
   std::function<void(MeshBuilder& out, const std::string& name, const std::vector<double>& line, double width)> special;
   std::vector<Painted> painted;
+  std::vector<Painted> built;   // (port) places where a landmark's model draws its own steps: no public flight there (its handrails stood out of the porch of the Sacre-Coeur)
   std::function<bool(double, double)> drawnBy;       // City.inCover (empty on a fresh City)
   mutable int skippedSpecial = 0, builtSpecial = 0;  // named / quay flights drawn nowhere (no `special` hook) / built whole as flights and landings
 
@@ -229,6 +230,7 @@ struct StairsLayer {
       if (at.size() < 2) continue;
       const bool park = e.park;
       const At mid0 = at[(size_t)std::floor((double)at.size() / 2)];
+      if (std::any_of(built.begin(), built.end(), [&](const Painted& r) { return std::hypot(mid0.x - r.x, mid0.z - r.z) < r.radius; })) continue;
       bool rainbow = false;
       for (const Painted& r : painted) if (jsHypot({mid0.x - r.x, mid0.z - r.z}) < r.radius) { rainbow = true; break; }
       size_t riserNo = 0;

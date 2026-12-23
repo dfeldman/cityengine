@@ -36,6 +36,7 @@ inline void addPart(tr::TileRaster& r, const gp::Part& p) {
   const tr::Info in = tr::partInfo(p.name, p.mat); if (in.cls == tr::SKIP) return;
   if (p.d.I.size() > 0) { r.add(in, (const float*)p.d.P.ptr(), (size_t)p.d.P.size(), p.d.C.size() == p.d.P.size() * 4 ? p.d.C.ptr() : (const float*)nullptr, p.d.I.ptr(), (size_t)p.d.I.size()); return; }
 #ifdef TGP_ENGINE
+  if (p.mat == "furniture" && (p.pri == geo::fine::GOAL || p.pri == geo::fine::HANDBALL || p.pri == geo::fine::BASKET)) return;   // (a net is no wall)
   if (!p.mm.is_valid() || !p.mesh.is_valid()) return;   // repeated street furniture (ground_port.h splitInstances): one mesh, many places
   const int stride = p.mm->stride();
   for (const godot::Surface& s : p.mesh->surfaces) {

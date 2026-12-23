@@ -14,6 +14,12 @@
 #ifndef GRASS_GROUND
 #define GRASS_GROUND 0   // 1 on the base grass ground (surface grass, no variant)
 #endif
+#ifndef ASPHALT
+#define ASPHALT 0   // 1 on tar: the page's stones (10 cm across, drawn for a small picture) make way for real grain, see AC_*
+#endif
+#define AC_STONE 0.008   // metres
+#define AC_GRAIN 0.26
+#define AC_CLOUD 0.07
 #ifndef PAVE
 #define PAVE 0   // 1/2 on layer:corridor (2 = Paris pavement)
 #endif
@@ -292,6 +298,14 @@ void fragment() {
 #if COBBLE > 0
   gk = mix(0.9500, 0.6000, dist);
 #endif
+#if ASPHALT > 0
+  // TAR: stones of 5 to 12 mm in black binder, seen only from close by; from further off one tone with slow clouds in it (AC_GRAIN: the share they stand out by)
+  {
+    float px = length(fwidth(vRel.xz)), near8 = 1.0 - smoothstep(0.35, 1.1, px / AC_STONE), near20 = 1.0 - smoothstep(0.35, 1.1, px / (AC_STONE * 2.6));
+    vec2 q = vWorld.xz / AC_STONE; float stone8 = hashc(floor(q) + 3.0) - 0.5, stone20 = vnoise(mod(q / 2.6, 509.0)) - 0.5, cloud = vnoise(vWorld.xz * 2.3 + 5.0) - 0.5;
+    grain = mean * (AC_GRAIN * (stone8 * near8 + stone20 * 0.8 * near20) + AC_CLOUD * cloud); gk = 1.0;
+  }
+#endif
   vec3 base = (mean + grain * gk) * vTint * 1.25;
 #if COBBLE > 0
   base *= 1.4500 * vec3(0.9700, 0.9900, 1.0400);
@@ -402,7 +416,8 @@ void fragment() {
     gg = (gg + dot(texture(surfaceTex, gruv).rgb - gmean, vec3(0.333))) * 0.7;
 #endif
     float gfw = length(fwidth(vRel.xz));
-    lw_look(3.0, vec3(0.33, 0.44, 0.26), vWorld, normalize(vNormal), normalize(eye - vWorld), gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT);
+    float dry_ = smoothstep(0.35, 0.65, clamp(-vHalf / 0.3, 0.0, 1.0) + (tr_noise(vWorld.xz * 0.11) - 0.5) * 0.5) * step(0.01, -vHalf);   // San Francisco's hills
+    lw_look(dry_ > 0.5 ? 4.0 : 3.0, dry_ > 0.5 ? vec3(0.47, 0.46, 0.29) : vec3(0.33, 0.44, 0.26), vWorld, normalize(vNormal), normalize(eye - vWorld), gx_, gy_, lw_dither(FRAGCOORD.xy), lwM, lwN, lwT);
 #if COURTS > 0
     { float street, yard = ct_yard(vWorld, street); if (yard > 0.01) ct_look(yard, street, vWorld, normalize(vNormal), gx_, gy_, lwM, lwN, lwT); }
 #endif
@@ -463,7 +478,12 @@ void fragment() {
     polish = 1.0 - smoothstep(0.05, 0.15, min(abs(lx - 0.27), abs(lx - 0.73)));
     float oil = (1.0 - smoothstep(0.03, 0.11, abs(lx - 0.5))) * (0.4 + 0.6 * vnoise(vec2(along * 0.4, rel * 3.0 + 5.0))) * marked;
     float gutter = smoothstep(0.78, 1.0, rel);
+#if ASPHALT > 0
+    polish *= 0.55 + 0.45 * vnoise(vec2(along * 0.13, floor(rel * lanes_l) * 5.0 + 23.0));   // (worn here more, there less)
+    base *= 1.0 + polish * 0.1300 - oil * 0.1600 - gutter * 0.2000;
+#else
     base *= 1.0 + polish * 0.0700 - oil * 0.1400 - gutter * 0.2000;
+#endif
     // grit and leaf litter along the kerb
     base = mix(base, base * vec3(1.08, 1.0, 0.86), gutter * vnoise(vec2(along * 0.6, 3.0)));
 #if KERB > 0
@@ -528,7 +548,7 @@ void fragment() {
         float c1 = min(vHalf, c0 + (0.3 + 0.5 * fract(ph * 5.93)) * vHalf);
         float d = max(max(a0 - la, la - a1), max(c0 - lc, lc - c1));
         float fw = fwA + fwC;
-        float shade_l = fract(ph * 23.1) < 0.7 ? 0.6400 : 1.3600;
+        float shade_l = fract(ph * 23.1) < 0.7 ? 0.7400 : 1.2200;
         base *= mix(1.0, shade_l, 1.0 - smoothstep(-fw, fw, d));
         float rim = line(d, 0.07, fw);
         base *= 1.0 - rim * 0.4;

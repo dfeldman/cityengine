@@ -188,7 +188,8 @@ inline std::string kindNamed(Region r, const std::string& trade, const std::stri
   };
   const std::string group = trade == "boutique" || trade == "mode" ? "boutique" : trade == "corner" ? "epicerie" : trade == "cafe-zinc" ? "cafe" : trade == "coffee-mod" ? "coffee" : trade;
   const std::wstring w = detail::foldLower(name);
-  for (const auto& kv : all) if ((kv.first == group || (group == "boutique" && kv.first == "mode")) && std::regex_search(w, kv.second.re) && roomsOf((int)r, kv.second.trade).second > 0) return kv.second.trade;
+  const bool wear = trade == "mode";   // (a clothes shop called "Maison ..." sells clothes)
+  for (const auto& kv : all) if ((!wear || kv.first == "mode" || kv.second.trade == "thrift") && (kv.first == group || (group == "boutique" && kv.first == "mode")) && std::regex_search(w, kv.second.re) && roomsOf((int)r, kv.second.trade).second > 0) return kv.second.trade;
   return "";
 }
 inline uint32_t mix32(uint32_t h) { h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ (h >> 16); }
@@ -201,11 +202,23 @@ inline int roomOfTrade(Region r, const std::string& trade, uint32_t h) {
   for (const KindOdds& o : k) if (roomsOf((int)r, o.kind).second && (at -= o.w) < 0) return roomOfKind(r, o.kind, mix32(h));
   return 0;
 }
-/** the room of a named shop at a place (cm): the same one every time it loads */
-inline int roomFor(Region r, int trade, const std::string& name, double x, double z) {
+/** what a shop's room may be when nobody said which of its trade it is: only what is not wrong for any of them (no hairdresser, no fishmonger) */
+inline const std::vector<KindOdds>& neutralOf(Region r, const std::string& t) {
+  static const std::vector<std::pair<std::string, std::vector<KindOdds>>> all{{"boutique", {{"gifts", 1}}}, {"mode", {{"clothes", 1}}}, {"epicerie", {{"grocer", 2}, {"supermarket", 1}}}, {"corner", {{"corner", 3}, {"grocer", 1}}}, {"cafe", {{"cafe", 1}, {"coffee", 1}}},
+    {"cafe-zinc", {{"cafe", 1}}}, {"coffee-shop", {{"coffee", 1}}}, {"coffee", {{"coffee", 1}}}, {"bakery", {{"bakery", 1}}}, {"books", {{"books", 1}}}, {"liquor", {{"wine", 1}}}, {"bistrot", {{"restaurant", 1}}}};
+  for (const auto& kv : all) if (kv.first == t) return kv.second;
+  return kindsOf(r, t);
+}
+/** the room of a named shop at a place (cm): the same one every time it loads; kind: what the survey or the map says it is */
+inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& kind = "") {
   const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";
   uint32_t h = 2166136261u; for (const unsigned char c : name) h = (h ^ c) * 16777619u; h = mix32(h ^ (uint32_t)(int32_t)std::floor(x) * 73856093u ^ (uint32_t)(int32_t)std::floor(z) * 19349663u);
-  const std::string k = kindNamed(r, t, name); return k.empty() ? roomOfTrade(r, t, h) : roomOfKind(r, k, h);
+  if (!kind.empty()) if (const int q = roomOfKind(r, kind, h); q >= 0) return q;
+  if (const std::string k = kindNamed(r, t, name); !k.empty()) return roomOfKind(r, k, h);
+  double sum = 0; for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second) sum += o.w;
+  double at = (double)(mix32(h ^ 0x9e3779b9u) & 0xffffff) / 16777216.0 * sum;
+  for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second && (at -= o.w) < 0) return roomOfKind(r, o.kind, mix32(h));
+  return roomOfTrade(r, t, h);
 }
 constexpr int PICK_N = 128;
 /** the shader's draw for a nameless shop: PICK_N rooms, each trade as often as TRADE_MIX has it (never a hall or a flat), its kinds by their odds, its rooms in turn */

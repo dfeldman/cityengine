@@ -181,6 +181,8 @@ inline void buildBase(City& c, TileBuild& T) {
           const double x = x0 + i * w, z = z0 + j * w;
           base.quad({{{x, h(x, z), z}, {x + w, h(x + w, z), z}, {x + w, h(x + w, z + w), z + w}, {x, h(x, z + w), z + w}}}, {0, 1, 0},
                     {{{x - x0, z - z0}, {x - x0 + w, z - z0}, {x - x0 + w, z - z0 + w}, {x - x0, z - z0 + w}}}, {0.5, 0.5, 0.5}, 0);
+          if (!c.dryZones.empty() && base.colors.size() >= 16) for (size_t q = 0; q < 4; q++) { const double *p = &base.positions[base.positions.size() - 12 + q * 3];   // alpha -0.3: dry ground (dry_ground.hpp; road-material GRASS_GROUND)
+            for (const auto& d : c.dryZones) if (p[0] >= d.bbox[0] && p[0] <= d.bbox[2] && p[2] >= d.bbox[1] && p[2] <= d.bbox[3] && pointInFlatRing(d.ring, p[0], p[2])) { base.colors[base.colors.size() - 16 + q * 4 + 3] = -0.3; break; } }
         }
     }
 }

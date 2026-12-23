@@ -296,6 +296,7 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     };
     m.stairs->drawnBy = [&city](double x, double z) { return city.inCover && city.inCover(x, z); };  // game.ts:1770 City.inCover
     for (const geo::Json& r : city.region["rainbowStairs"].a) { const geo::Point q = city.proj->toLocal({r["lat"].n, r["lon"].n}); m.stairs->painted.push_back({q.x, q.z, r["radius"].n}); }  // game.ts: Region rainbowStairs (stairs.ts:215)
+    if (city.regionId == "paris" && city.proj) { const geo::Point q = city.proj->toLocal({48.886347, 2.343018}); m.stairs->built.push_back({q.x, q.z, 15.5}); }   // the porch of the Sacre-Coeur (geo/landmarks/paris_rich_1.hpp)
     if (!m.paris) m.stairs->named = {"Lyon Street"};  // game.ts: SF_STAIRWAYS (landmarks/sf/stairways.ts) handed to stairsLayer
   }
   if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), city.regionId == "san-francisco" ? geo::sftunnels::SF_TUNNELS() : std::map<std::string, geo::tunnels::TunnelStyle>()));  // game.ts:1764

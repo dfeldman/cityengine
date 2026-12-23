@@ -67,7 +67,7 @@ class Air {
       const double fl = std::sin(t * (0.9 + b.seed) + b.seed * 50), gx = wx * (0.75 + 0.35 * fl) + 1.3 * std::sin(t * 0.8 + b.seed * 90), gz = wz * (0.75 + 0.35 * fl) + 1.3 * std::cos(t * 0.67 + b.seed * 70), gy = ground(b.x, b.z), up = b.y - gy, hold = up < 0.25 && w < WIND + 0.9 ? 0.12 : 1.0, k = std::min(1.0, 1.7 * dt);
       b.vx += (gx * hold - b.vx) * k; b.vz += (gz * hold - b.vz) * k; b.vy += ((g > 0.35 && up < 7 ? BAG_LIFT * (0.4 + 1.3 * g) * (1 + fl) : 0) - BAG_FALL - b.vy) * k; double nx = b.x + b.vx * dt, nz = b.z + b.vz * dt; b.y += b.vy * dt;
       if (grid && grid->solid(nx, nz, b.y, b.y + 0.3) > 5) { b.vx *= -0.35; b.vz *= -0.35; b.vy += 0.5; nx = b.x; nz = b.z; } b.x = nx; b.z = nz; const double fl0 = ground(b.x, b.z) + BAG_SIZE * 0.75; const double sp = std::hypot(b.vx, b.vz); if (b.y < fl0) { b.y = fl0; b.vy = std::max(b.vy, 0.0); }
-      if (const double w = WATER_TOP; w < 1e4 && ground(b.x, b.z) < w) { b.on = false; continue; }   // (over the river or the Bay it hung like a white blot: another one, elsewhere)
+      if (const double w = cityport::WATER_TOP; w < 1e4 && ground(b.x, b.z) < w) { b.on = false; continue; }   // (over the river or the Bay it hung like a white blot: another one, elsewhere)
       b.a += b.wa * sp * 0.9 * dt; b.b += (0.6 + b.seed) * sp * 1.1 * dt; const float s = (float)(double)BAG_SIZE; put(C, Basis(Vector3(0, 1, 0), (float)b.a) * Basis(Vector3(1, 0, 0), (float)b.b) * Basis::from_scale(Vector3(s, s, s)), b.x, b.y, b.z, (float)b.seed, (float)std::min(1.0, sp / 4), 0, 0); m++; }
     if (m) { const int64_t full = (int64_t)BAGS * 16, had = C.size(); C.resize(full); float* q = C.ptrw(); std::fill(q + had, q + full, 0.f); bagM->set_buffer(C); } bagM->set_visible_instance_count(m);
   }

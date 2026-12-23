@@ -1,5 +1,6 @@
 // landmarks/sf/mission-bay.ts:228-325 — SPARK Social (sparkTent, sparkUmbrella, sparkTruck, sparkSocial) and stagecoachGreens. Line-by-line. (agent sfB7)
 #pragma once
+#include "../furniture_marks.hpp"
 #include <cmath>
 #include <string>
 #include <vector>
@@ -15,10 +16,12 @@ const Rgb UMBRELLA{0.78, 0.66, 0.48}, TENT{0.72, 0.58, 0.42}, SAIL{0.86, 0.42, 0
 inline const std::array<V2, 4> UVR = {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
 
 inline void umbrella(MeshBuilder& out, double x, double z, double r) {  // :234
+  if (fine::mark(out, fine::PARASOL, x, 0, z, 0, UMBRELLA, {UMBRELLA[0] * .93, UMBRELLA[1] * .93, UMBRELLA[2] * .93}, 1.3, r / 1.22)) return;   // (port)
   prism(out, x, z, 0, 2.6, 0.06, 6, Rgb{0.3, 0.28, 0.26});
   prism(out, x, z, 2.4, 3.2, r, 8, UMBRELLA, 0, 0.15);
 }
 inline void picnicTable(MeshBuilder& out, double x, double z) {  // :238
+  if (fine::mark(out, fine::PICNIC, x, 0, z, 0, TABLE)) return;   // (port)
   box(out, x, 0.75, z, 0.9, 0.04, 0.4, TABLE, 0);
   for (double s : {-1.0, 1.0}) box(out, x, 0.45, z + s * 0.65, 0.9, 0.03, 0.15, TABLE, 0);
   for (double s : {-1.0, 1.0}) box(out, x + s * 0.7, 0.37, z, 0.05, 0.37, 0.6, TABLE, 0);

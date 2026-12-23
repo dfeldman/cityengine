@@ -69,16 +69,17 @@ int main(int argc, char** argv) {
   // ---- the junctions (game.ts:1250)
   const ride::RideGraph rides = ride::loadRide(dir.substr(0, dir.size() - 1));
   std::vector<sg::SignedJunction> junctions;
-  for (const ride::Node& node : rides.nodeList) {
-    if (!rides.findNode(node.id)) continue;
+  for (const ride::Node& now : rides.nodeList) {
+    if (!rides.findNode(now.id)) continue;
+    const ride::RideGraph& map = ride::asMapped(rides, now.id); const ride::Node& node = *map.findNode(now.id);   // (as signs_port.cpp: stairs closed to bikes keep their corner's signs)
     bool two = false;
-    for (ride::Id arr : node.edges) if (ride::rideExits(rides, node.id, arr).size() >= 2) { two = true; break; }
+    for (ride::Id arr : node.edges) if (ride::rideExits(map, node.id, arr).size() >= 2) { two = true; break; }
     if (!two) continue;
     sg::SignedJunction j; j.at = {node.at.x, node.at.z};
     for (ride::Id eid : node.edges) {
-      const ride::RideEdge& e = rides.edge(eid);
+      const ride::RideEdge& e = map.edge(eid);
       if (e.name.empty()) continue;
-      j.arms.push_back({e.name, ride::departureBearing(rides, e.id, node.id), e.width, e.walk});
+      j.arms.push_back({e.name, ride::departureBearing(map, e.id, node.id), e.width, e.walk});
     }
     if (!j.arms.empty()) junctions.push_back(std::move(j));
   }

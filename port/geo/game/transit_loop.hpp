@@ -12,7 +12,7 @@ namespace geo {
 namespace game {
 inline const std::string GONDOLA_NAME = "Salesforce Park Gondola", LIFT_NAME = "Salesforce Park Lift";   // city/sf/bridges.ts:326, :359
 constexpr double LIFT_SECONDS = 6;                                                                       // game.ts:103
-constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240;                       // PORT-ONLY
+constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90;                       // PORT-ONLY
 constexpr double RAIL_GONDOLA_ID = -573719373;                                                           // game.ts:1713
 
 class TransitLoop {
@@ -104,9 +104,12 @@ class TransitLoop {
     if (aboard() && transit.aboard()->kind == TransitKind::wheel && rides.dueOff()) { const std::string b = rides.current() && !rides.current()->offBanner.empty() ? rides.current()->offBanner : "Back on the ground"; if (!off()) letGo(); ban(b, where()); }
     if (aboard()) {
       aboardFor += dt; stats.aboardS[kindName(transit.aboard()->kind)] += dt; const auto k = transit.aboard()->kind;
+      // one that stands (the end of its line while it is in sight, a jam) lets him go: he may never touch a key (the wheels turn slowly and end by themselves)
+      if (k != TransitKind::wheel) { const VehicleView& a = *transit.aboard(); if (!stoodAt || jsHypot({a.x - stoodAt->x, a.z - stoodAt->z}) > 3) { stoodAt = Point{a.x, a.z}; stoodFor = 0; } else if ((stoodFor += dt) > STILL_OFF_S) { stoodFor = 0; if (off()) ban("Off you get", where()); else { letGo(); ban("Off the transit", "put back on the nearest street"); } } }
       if ((k == TransitKind::streetcar || k == TransitKind::cable) && aboardFor > AUTO_OFF_S && (transit.aboard()->dwelling || aboardFor > AUTO_OFF_S + 60) && off()) ban("Off you get", where());
       else if (aboardFor > AUTO_OFF_MAX_S) { letGo(); ban("Off the transit", "put back on the nearest street"); }
     }
+    if (!aboard()) { stoodAt.reset(); stoodFor = 0; }
     frames++;
     if (aboard()) return "riding"; if (runs && nav.edge().name == GONDOLA_NAME) return "gondola"; if (nav.edge().name == LIFT_NAME && liftUsed != nav.position().edgeId) return "lift"; return "";
   }
@@ -132,7 +135,7 @@ class TransitLoop {
  private:
   static constexpr double AUTOBOARD_AFTER_S = 20;
   ride::Navigator& nav; const ride::RideGraph& graph; ride::RiderFrame& frame;
-  std::optional<Point> gondolaFrom; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
+  std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
   std::string where() const { return placeName ? placeName() : nav.edge().name; }
   void ban(const std::string& a, const std::string& b) { if (banner) banner(a, b); }
   void say(const std::string& s) { if (note) note(s); }

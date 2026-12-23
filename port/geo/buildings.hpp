@@ -1097,21 +1097,23 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
   // …and in seed's integer part, how deep the building runs behind this vertex's wall (+1; 0 = a roof or not known)
   const auto& P = out.positions;
   const auto& N = out.normals;
-  std::unordered_map<std::string, double> memo;
+  std::unordered_map<int64_t, double> memo; double lx = NAN, lz = NAN, ld = NAN, ldeep = 0;   // (the TS keys a text of the three whole numbers; the last corner's answer first, a quad's four mostly share it)
   const size_t nv = out.positions.size() / 3;
   for (size_t v = v0; v < nv; v++) {
     const double nx = N[v * 3], ny = N[v * 3 + 1], nz = N[v * 3 + 2];
     double dq = 0;
     if (std::fabs(ny) < 0.4 && ring.size() > 2) {
       const double h = jsHypot({nx, nz}), ux = nx / h, uz = nz / h, d0 = P[v * 3] * ux + P[v * 3 + 2] * uz;
-      const std::string key = jsNumberToString(jsRound(ux * 50)) + "," + jsNumberToString(jsRound(uz * 50)) + "," + jsNumberToString(jsRound(d0));
+      const double kx = jsRound(ux * 50), kz = jsRound(uz * 50), kd = jsRound(d0); double deep;
+      if (kx == lx && kz == lz && kd == ld) deep = ldeep; else {
+      const int64_t key = std::isfinite(d0) ? ((int64_t)kx + 64) * (1LL << 52) + ((int64_t)kz + 64) * (1LL << 44) + (int64_t)kd + (1LL << 40) : -1;
       auto it = memo.find(key);
-      double deep;
       if (it == memo.end()) {
         deep = 0;
         for (const P2& r : ring) deep = jsMax(deep, std::fabs(d0 - (r.x * ux + r.z * uz)));  // (either side: the footprint lies behind its wall)
         memo.emplace(key, deep);
       } else deep = it->second;
+      lx = kx; lz = kz; ld = kd; ldeep = deep; }
       dq = 1 + jsMin(std::floor(deep), ROOM_WIDTH_MAX);
     }
     out.uvs2.push_back(foot);

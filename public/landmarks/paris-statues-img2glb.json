@@ -4530,19 +4530,6 @@
   "note": "img2glb paris-012; facing towards the camera of its photo (4 m)"
  },
  {
-  "id": "marseille",
-  "name": "Marseille",
-  "asset": "marseille",
-  "lat": 48.86423,
-  "lon": 2.32123,
-  "bearing": 207,
-  "lodRanges": [
-   32,
-   128
-  ],
-  "note": "img2glb paris-012; facing towards the nearest cycleway (Place de la Concorde), 15 m"
- },
- {
   "id": "massenet",
   "name": "Massenet",
   "asset": "massenet",
@@ -4886,19 +4873,6 @@
    120
   ],
   "note": "img2glb paris-013; facing towards the nearest footway, 10 m"
- },
- {
-  "id": "nantes",
-  "name": "Nantes",
-  "asset": "nantes",
-  "lat": 48.86511,
-  "lon": 2.31956,
-  "bearing": 30,
-  "lodRanges": [
-   30,
-   90
-  ],
-  "note": "img2glb paris-013; facing towards the camera of its photo (131 m)"
  },
  {
   "id": "nicolas-de-condorcet",

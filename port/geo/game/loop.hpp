@@ -62,6 +62,7 @@ inline OnEdge onEdge(const RideEdge& e, Point p, double heading) {
 struct World {
   std::function<std::vector<const RideEdge*>(double, double)> edgesNear;  // city.edgesNear(x, z) -> graph.edges.get(id): the map edges round the rider (game.ts:4000)
   std::function<double(double, double)> heightAt;                         // city.terrain.heightAt
+  std::function<double(double, double, double, double, double)> clearBehind;   // city.clearBehind(x, z, dx, dz, want): the room behind before a wall; null = all of it
   std::function<bool()> loading;                                          // game.ts:3765 START_HOLD && loading !== null: nobody rides off onto tiles not drawn yet
   std::function<std::optional<double>()> power;                           // controls.measured().power (hands-off: a steady wattage, or none)
 };
@@ -265,6 +266,7 @@ class GameLoop {
     f.dt = dt; f.now = now; f.power = power; f.hold = hold; f.onBoard = board;
     f.riderKnown = lastRider.has_value();
     f.heightAt = world.heightAt;
+    if (world.clearBehind && lastRider && !board) f.usualRoom = world.clearBehind(lastRider->at.x, lastRider->at.z, -std::sin(lastRider->heading), -std::cos(lastRider->heading), 7.5);
     f.surfaceOf = [this](double mapId) -> std::optional<std::string> {  // game.ts:3731 graph.edges.get(nav.mapEdgeId())?.surface ?? edge.surface
       const RideEdge* e = graph.findEdge((Id)mapId);
       if (!e || e->surface.empty()) return std::nullopt;

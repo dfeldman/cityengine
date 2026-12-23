@@ -44,17 +44,57 @@ inline const std::unordered_map<std::string, std::vector<FinishRow>>& finishTabl
   return T;
 }
 
+// ---- by group: builders whose untagged faces the shader's guess gets wrong as a whole (tests/lm_audit.cpp lists them). The guess is right for limestone, so a builder not named here is taken as it is.
+// What a group says holds for faces the shader would take for ashlar, for bare concrete or for a pane; roofs, gilding, slate, copper and ironwork stay with the guess.
+struct FinishGroup { const char* wall; const char* cool; const char* pane; };   // pale upright faces · grey-blue ones · dark blue ones ("" = as guessed)
+inline const std::unordered_map<std::string, FinishGroup>& finishGroups() {
+  static const std::unordered_map<std::string, FinishGroup> G = [] {
+    std::unordered_map<std::string, FinishGroup> g; const auto put = [&](FinishGroup f, std::initializer_list<const char*> names) { for (const char* n : names) g[n] = f; };
+    // precast and cast concrete: slabs, towers, ministries, piers
+    put({"concrete", "metal", ""}, {"orguesDeFlandre", "orguesBloc", "quatreTemps", "hexagoneBalard", "hotelMeridienEtoile", "tourTotem", "flandreModern", "flandreSlab", "dgac", "tourDGA", "tourBoucry", "tourBasalte", "capgemini", "damiersDauphine", "damiersBretagne",
+      "damiersAnjou", "damiersChampagne", "citeMusique", "lesFrigos", "keiko", "passyKennedy", "malakoffSlab", "halleAuxFarines", "aubervilliersShed", "halleFreyssinet", "gareMontparnasse", "hennebique", "basiliqueSainteJeanneDArc", "fondationLouisVuitton", "citeDeLaMode",
+      "parcDesPrinces", "parc55", "hiltonUnionSquare", "operaPlazaBlock", "municipalPier", "transbayBusRampBridge", "sutroParapet", "torpedoAssembly_YBI", "ucsfMissionBayHospital"});
+    // render and stucco: music halls, the mosque, the Moderne
+    put({"stucco", "", ""}, {"grandeMosquee", "moulinRouge", "cigale", "louxor", "grandRex", "bataclan", "casinoParis", "foliesBergere", "paquebot", "grandsMoulins", "galileoHigh", "santaRosa", "portalsOfThePast"});
+    // glass towers and halls: the dark bands are coated glass, the pale ones their metal
+    put({"metal", "metal", "glass"}, {"millenniumTower", "mosconeWest", "theLink", "cbx", "majunga", "bnfTower", "lumiereBercy", "boatWings", "tribunal", "franceTelevisions"});
+    // painted or bare metal: masts, ships, sheds, enamelled panels
+    put({"metal", "metal", ""}, {"maisonRadio", "sutroTowerNear", "sfBelle", "jeremiahOBrien", "eureka", "ferryGatesEFG", "citeDesSciences", "institutMondeArabe", "samaritaine"});
+    put({"clapboard", "", ""}, {"haskellHouse", "sausalitoHouseboatDocks"});
+    return g;
+  }();
+  return G;
+}
+TUNE(double, FINISH_ROOF, 0.70); TUNE(double, FINISH_ROOF_SAT, 0.13);   // a level grey face duller than this is a roof's gravel or a deck, not cut stone
+/** the material of an untagged face, where the shader's guess (landmark-surface.gdshaderinc lmLook, s == 0) would be wrong; "" = the guess stands */
+inline const char* finishOf(const FinishGroup* g, double r, double gr, double b, double up) {
+  const double hi = std::max({r, gr, b}), lo = std::min({r, gr, b}), sat = (hi - lo) / std::max(hi, 0.01), L = 0.3 * r + 0.59 * gr + 0.11 * b, cool = b / std::max(r, 0.004), a = std::fabs(up);
+  if (r > 0.6 && b < 0.45 * r && gr > 0.66 * r && gr < 0.86 * r) return "";   // gilding
+  if (up > 0.93) return sat < FINISH_ROOF_SAT && L > 0.42 && L < FINISH_ROOF && cool < 1.03 ? "concrete" : "";
+  if (a > 0.7) return "";
+  if (cool > 1.03 && sat < 0.5 && gr > 0.92 * r) {
+    if (L > 0.125 && (L < 0.34 || (cool > 1.10 && L < 0.62))) return g && a < 0.35 ? g->pane : "";
+    if (gr > 1.12 * r && b > 0.82 * gr && b < 1.12 * gr && L > 0.3 && sat > 0.12 && !(g && *g->pane)) return "";   // patina on copper
+    if (g && *g->cool) return g->cool;
+    return L < 0.34 ? "" : cool > 1.12 && L < 0.9 && a < 0.35 ? "glass" : "metal";   // pale blue-grey is never bare concrete: coated glass, or a metal panel
+  }
+  if (g && std::string(g->wall) == "metal" && L > 0.12 && sat > 0.4) return "metal";   // the red of a mast, a ship's paint
+  return g && sat < 0.36 && L > 0.42 ? g->wall : "";
+}
+
 inline void finishLandmark(const std::string& proc, MeshBuilder& mb) {
   static const bool off = std::getenv("GP_NOFINISH") != nullptr; if (off) return;
-  const auto it = finishTable().find(proc.rfind("paintedLady", 0) == 0 ? "paintedLady" : proc); if (it == finishTable().end()) return;
+  static const std::vector<FinishRow> none; static const bool rowsOnly = std::getenv("GP_FINISHROWS") != nullptr;   // (as it was before the groups, to compare)
+  const auto it = finishTable().find(proc.rfind("paintedLady", 0) == 0 ? "paintedLady" : proc); const std::vector<FinishRow>& rows = it == finishTable().end() ? none : it->second;
+  const auto gi = finishGroups().find(proc); const FinishGroup* group = gi == finishGroups().end() ? nullptr : &gi->second;
   for (size_t i = 0; i + 3 < mb.colors.size(); i += 4) {
     if (mb.colors[i + 3] != 0) continue;   // tagged by the builder, or a light
     const double r = mb.colors[i], g = mb.colors[i + 1], b = mb.colors[i + 2]; const FinishRow* best = nullptr; double near = FINISH_NEAR;
-    for (const FinishRow& f : it->second) {
+    for (const FinishRow& f : rows) {
       const double k = (r + g + b) / (f.colour[0] + f.colour[1] + f.colour[2]); if (k < FINISH_LO || k > FINISH_HI) continue;
       const double d = std::max({std::fabs(r - k * f.colour[0]), std::fabs(g - k * f.colour[1]), std::fabs(b - k * f.colour[2])}) + 0.02 * std::fabs(k - 1); if (d < near) { near = d; best = &f; }
     }
-    if (!best) continue;
+    if (!best) { if (!rowsOnly) { const char* f = finishOf(group, r, g, b, mb.normals[i / 4 * 3 + 1]); if (*f) mb.colors[i + 3] = surfaceTag(f); } continue; }
     mb.colors[i + 3] = surfaceTag(best->surface); if (best->tint != 1) for (int k = 0; k < 3; k++) mb.colors[i + k] = std::min(1.0, mb.colors[i + k] * best->tint);
   }
 }

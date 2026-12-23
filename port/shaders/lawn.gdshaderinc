@@ -28,6 +28,7 @@ const float LW_MID0 = 0.045, LW_MID1 = 0.090;     // ... the tufts to the patche
 const float LW_ROOT = 0.30;         // light left at the root
 const float LW_THROUGH = 0.55;      // sun through the tips
 const float LW_STRIPE = 0.045, LW_STRIPE_W = 1.8; // mowing stripes, ± and width in m: formal lawns only
+const float LW_PLAIN = 0.65;         // without blades, near the eye: how much of the tufts' and the picture's contrast is taken away
 const float LW_RELIEF = 0.55;       // how much the tufts turn the light
 const int LW_STEPS = 14, LW_TUFT_STEPS = 5;
 
@@ -64,8 +65,8 @@ void lw_look(float k, vec3 tint, vec3 p, vec3 n, vec3 v, vec3 gx3, vec3 gy3, flo
     else tuft = lw_clump(LW_R1 * q, 3.1, LW_R1 * gx, LW_R1 * gy);
     if (near < 1.0) { float e = max(0.05, px * 1.5); bend = vec2(lw_clump(LW_R1 * (q + vec2(e, 0.0)), 3.1, LW_R1 * gx, LW_R1 * gy), lw_clump(LW_R1 * (q + vec2(0.0, e)), 3.1, LW_R1 * gx, LW_R1 * gy)) - tuft; bend *= rise * 3.0 / e; }
   }
-  vec3 pic = textureGrad(tr_matC, vec3(LW_R2 * q / LW_SIZE, 8.0), LW_R2 * gx / LW_SIZE, LW_R2 * gy / LW_SIZE).rgb, pic2 = near < 1.0 ? textureGrad(tr_matC, vec3(q / (LW_SIZE * 2.7), 8.0), gx / (LW_SIZE * 2.7), gy / (LW_SIZE * 2.7)).rgb : pic;
-  float grain = dot(pic * pic + pic2 * pic2, vec3(0.1667)) / LW_MEAN; vec3 g = w.col * mix(1.0, clamp(grain, 0.35, 1.8), 0.85) * (1.0 + (tuft - 0.5) * 1.9 * mid * (0.5 + lw_pick(LW_UNEVEN, k))); float ao = LW_FILL * mix(1.0, 0.72 + 0.56 * tuft, mid), tip = 0.55; vec2 lie = -bend * LW_RELIEF * mid;
+  vec3 pic = textureGrad(tr_matC, vec3(LW_R2 * q / LW_SIZE, 8.0), LW_R2 * gx / LW_SIZE, LW_R2 * gy / LW_SIZE).rgb, pic2 = pic; float plain = tr_grass > 1.5 ? 0.0 : LW_PLAIN * (1.0 - smoothstep(LW_NEAR0 * 0.6, LW_NEAR1 * 1.4, px)), z2 = LW_SIZE * (plain > 0.0 ? 0.43 : 2.7); if (near < 1.0) pic2 = textureGrad(tr_matC, vec3(q / z2, 8.0), gx / z2, gy / z2).rgb;
+  float grain = dot(pic * pic + pic2 * pic2, vec3(0.1667)) / LW_MEAN; vec3 g = w.col * mix(1.0, clamp(grain, 0.35, 1.8), 0.85 * (1.0 - plain * 0.6)) * (1.0 + (tuft - 0.5) * 1.9 * (1.0 - plain) * mid * (0.5 + lw_pick(LW_UNEVEN, k))); float ao = LW_FILL * mix(1.0, 0.72 + 0.56 * tuft, mid * (1.0 - plain)), tip = 0.55; vec2 lie = -bend * LW_RELIEF * mid * (1.0 - plain);
   if (near > 0.0) {
     float cell = lw_pick(LW_CELL, k), oct = floor(max(log2(px * LW_PIXELS / cell), 0.0) + dither), H = lw_pick(LW_H, k) * (1.0 - 0.75 * w.thin); cell *= exp2(oct); float s = cell * 2.6, lean = lw_pick(LW_LEAN, k), rows = 0.0;
     float even = mix(1.0, clamp(0.25 + 1.4 * tuft, 0.3, 1.0), lw_pick(LW_UNEVEN, k)), gust = tr_noise(p.xz * 0.35 + tr_time * vec2(0.9, 0.5)); vec2 sway = vec2(0.8, 0.6) * lw_pick(LW_WIND, k) * H * (gust * 2.0 - 0.6 + 0.35 * sin(tr_time * 5.0 + p.x * 3.0 + p.z * 2.3));
@@ -78,8 +79,8 @@ void lw_look(float k, vec3 tint, vec3 p, vec3 n, vec3 v, vec3 gx3, vec3 gy3, flo
     }
     vec3 b; float bao, btip, s1 = up / max(tall, 0.05);
     if (hit) {
-      b = w.col * (0.85 + 0.55 * r.w) * vec3(0.92 + 0.22 * r.y, 1.0, 0.85 + 0.3 * r.z); b = mix(b, LW_DRYC * (0.8 + 0.7 * r.w), step(1.0 - lw_pick(LW_STRAW, k) * (1.0 + 2.0 * w.dry), fract(r.x * 31.7 + r.z * 9.1)) * 0.85); b *= 0.85 + 0.55 * s1; bao = mix(LW_ROOT, 1.12, smoothstep(0.0, 0.85, up / max(even, 0.2))); btip = s1 * up;
-    } else { b = mix(w.col * 0.62, LW_SOIL * 0.7, 0.12 + 0.8 * w.thin) * clamp(grain, 0.4, 1.6); bao = mix(LW_ROOT * 1.3, 0.8, w.thin); btip = 0.0; face = vec2(0.0); }
+      b = w.col * (0.85 + 0.55 * r.w) * vec3(0.92 + 0.22 * r.y, 1.0, 0.85 + 0.3 * r.z); b = mix(b, LW_DRYC * (0.8 + 0.7 * r.w), step(1.0 - lw_pick(LW_STRAW, k) * (1.0 + 2.0 * w.dry), fract(r.x * 31.7 + r.z * 9.1)) * 0.85); b *= 0.85 + 0.55 * s1; bao = mix(mix(LW_ROOT, 0.62, gold), 1.12, smoothstep(0.0, 0.85, up / max(even, 0.2))); btip = s1 * up;
+    } else { b = mix(w.col * mix(0.62, 0.80, gold), LW_SOIL * mix(0.7, 1.1, gold), 0.12 + 0.8 * w.thin) * clamp(grain, 0.4, 1.6); bao = mix(mix(LW_ROOT * 1.3, 0.72, gold), 0.8, w.thin); btip = 0.0; face = vec2(0.0); }
     vec2 dc = p.xz + run * H * 0.15, di = floor(dc / 0.13); vec4 dr = lw_h4(vec3(di, 3.0)); vec2 df = dc - (di + 0.2 + dr.xy * 0.6) * 0.13; float rad = 0.0085 + 0.004 * dr.z, dd = length(df);   // a daisy: white rays, a yellow eye
     if (dr.w < lw_pick(LW_DAISY, k) * w.daisy * 2.0 && dd < max(rad, px * 0.6)) { b = dd < rad * 0.36 && px < 0.004 ? vec3(0.62, 0.42, 0.03) : vec3(0.62, 0.63, 0.58); bao = 1.0; btip = 0.0; face = vec2(0.0); }
     vec2 bl = transpose(LW_R1) * (face * 0.42 + vec2(r.z - 0.5, r.y - 0.5) * 0.7); g = mix(g, b, near); ao = mix(ao, bao, near); tip = mix(tip, btip * 1.5, near); lie = mix(lie, bl * (hit ? 1.0 : 0.0) + lie * 0.6, near);

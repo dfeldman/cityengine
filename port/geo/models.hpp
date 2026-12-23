@@ -3,6 +3,7 @@
 // Models handed to placeModel are `Model` objects (city_helpers.hpp): see the *M constants / factories at the end.
 // Golden: golden/models.ts (every exported builder, varied args), test tests/models_test.cpp.
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <functional>
 #include <map>
@@ -661,12 +662,14 @@ inline void genericEntrance(MeshBuilder& out) {
 }
 // models.ts:1007
 inline void drinkingTap(MeshBuilder& out) {
+  if (fine::mark(out, fine::TAP)) return;   // (port)
   const Rgb metal = {0.35, 0.37, 0.4};
   box(out, 0, 0.5, 0, 0.1, 0.5, 0.1, metal, FIXED);
   box(out, 0, 0.95, 0.12, 0.16, 0.04, 0.16, metal, FIXED);
 }
 // models.ts:1017 — A Morris column
 inline void morrisColumn(MeshBuilder& out) {
+  if (fine::mark(out, fine::MORRIS)) return;   // (port)
   const Rgb g = PARIS_GREEN;
   prism(out, 0, 0, 0, 0.3, 0.72, 12, g);
   prism(out, 0, 0, 0.3, 2.7, 0.6, 12, {0.92, 0.9, 0.84});
@@ -720,6 +723,7 @@ inline void metroTotem(MeshBuilder& out) {
 }
 // models.ts:1090 — A Paris news kiosque, after Davioud's
 inline void parisNewsstand(MeshBuilder& out) {
+  if (fine::mark(out, fine::NEWSSTAND)) return;   // (port)
   const Rgb g = {0.1, 0.25, 0.18}, dark = {0.05, 0.14, 0.1};
   const double R = 1.2;
   struct Face { double cx, cz, nx, nz, tx, tz; };
@@ -770,6 +774,7 @@ inline void parisNewsstand(MeshBuilder& out) {
 }
 // models.ts:1152
 inline void parisKiosk(MeshBuilder& out) {
+  if (fine::mark(out, fine::NEWSSTAND)) return;   // (port)
   const Rgb g = PARIS_GREEN;
   prism(out, 0, 0, 0, 2.3, 1.2, 8, g);
   const std::array<Rgb, 4> pc = {{{0.85, 0.3, 0.25}, {0.95, 0.85, 0.4}, {0.3, 0.5, 0.75}, {0.9, 0.9, 0.88}}};
@@ -783,6 +788,7 @@ inline void parisKiosk(MeshBuilder& out) {
 }
 // models.ts:1166
 inline void kiosk(MeshBuilder& out) {
+  if (fine::mark(out, fine::HUT)) return;   // (port)
   box(out, 0, 1.2, 0, 1.2, 1.2, 0.9, {0.55, 0.57, 0.6}, FIXED);
   box(out, 0, 2.5, 0.3, 1.35, 0.06, 1.25, {0.75, 0.2, 0.18}, FIXED);
 }
@@ -837,6 +843,7 @@ inline void bikeAt0(MeshBuilder& b, const BikeLook& o) {
 }
 // models.ts:1226 — Stamp one parked bike into out
 inline void parkedBike(MeshBuilder& out, double x0, double z, double yaw, const BikeLook& look) {
+  if (fine::mark(out, look.basket ? look.step ? fine::BIKE_STEP_BASKET : fine::BIKE_BASKET : look.step ? fine::BIKE_STEP : fine::BIKE, x0, 0, z, yaw, look.colour, look.basket ? *look.basket : look.colour)) return;   // (port)
   MeshBuilder b;
   bikeAt0(b, look);
   const double cs = std::cos(yaw), sn = std::sin(yaw);
@@ -854,6 +861,7 @@ inline void parkedBike(MeshBuilder& out, double x0, double z, double yaw, const 
 // models.ts:1242 — An inverted-U hoop of round-ish steel
 inline void hoop(MeshBuilder& out, double xa, double xb, double z, double h, const Rgb& colour, bool alongZ = false) {
   const double r = (xb - xa) / 2, cx = (xa + xb) / 2, yk = h - r * 0.8;
+  if (fine::mark(out, fine::HOOP, alongZ ? z : cx, 0, alongZ ? cx : z, alongZ ? M_PI / 2 : 0, colour, colour, h / .82, (xb - xa) / .6)) return;   // (port)
   auto P = [&](double u, double y) -> V3 { return alongZ ? V3{z, y, u} : V3{u, y, z}; };
   std::vector<V3> pts = {P(xa, 0), P(xa, yk)};
   for (int k = 1; k < 4; k++) { const double a = M_PI - ((double)k / 4) * M_PI; pts.push_back(P(cx + std::cos(a) * r, yk + std::sin(a) * r * 0.8)); }
@@ -870,11 +878,13 @@ struct SeedRand {
 
 // models.ts:1270 — the bike-share station body
 inline void bikeDocksBuild(MeshBuilder& out, const Rgb& colour) {
+  if (!fine::mark(out, fine::TERMINAL, 0, 0, -3.4, -M_PI / 2, colour)) {   // (port)
   box(out, 0, 0.7, -3.4, 0.16, 0.7, 0.14, colour, FIXED);
   box(out, 0, 1.15, -3.26, 0.13, 0.18, 0.01, {0.1, 0.12, 0.14}, FIXED);
+  }
   for (int i = 0; i < 7; i++) {
     const double z = -2.6 + i * 0.85;
-    box(out, 0, 0.38, z, 0.04, 0.38, 0.07, colour, FIXED);
+    if (!fine::mark(out, fine::DOCK, 0, 0, z, 0, colour)) box(out, 0, 0.38, z, 0.04, 0.38, 0.07, colour, FIXED);
     if (i % 3 != 1) { BikeLook l; l.colour = colour; l.step = true; l.basket = Rgb{0.2, 0.21, 0.22}; l.bars = (i % 2 - 0.5) * 0.4; parkedBike(out, 0.15, z, 0, l); }
   }
 }
@@ -882,12 +892,14 @@ inline void bikeDocksBuild(MeshBuilder& out, const Rgb& colour) {
 inline void velibStationBuild(MeshBuilder& out, double n, double seed) {
   const Rgb grey = {0.42, 0.44, 0.45}, tyre = {0.08, 0.08, 0.08};
   const double L = (n - 1) * 0.8;
+  if (!fine::mark(out, fine::VELIB_TERMINAL, 0, 0, -L / 2 - 0.9, 0, grey)) {   // (port)
   box(out, 0, 0.95, -L / 2 - 0.9, 0.22, 0.95, 0.16, grey, FIXED);
   box(out, 0.17, 1.2, -L / 2 - 0.9, 0.06, 0.45, 0.13, {0.86, 0.86, 0.82}, FIXED);
+  }
   SeedRand r(seed);
   for (int i = 0; i < n; i++) {
     const double z = -L / 2 + i * 0.8;
-    box(out, 0, 0.42, z, 0.06, 0.42, 0.09, grey, FIXED);
+    if (!fine::mark(out, fine::DOCK, 0, 0, z, 0, grey, grey, 0.84 / 0.765)) box(out, 0, 0.42, z, 0.06, 0.42, 0.09, grey, FIXED);
     if (r() < 0.33) continue;
     const Rgb c = r() < 0.35 ? Rgb{0.32, 0.62, 0.66} : Rgb{0.42, 0.68, 0.28};
     BikeLook l; l.colour = c; l.step = true; l.basket = Rgb{0.2, 0.21, 0.22}; l.bars = (r() - 0.5) * 0.5; l.tyre = tyre;

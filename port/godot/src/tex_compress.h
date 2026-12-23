@@ -34,6 +34,8 @@
 #include <string>
 #include <sys/stat.h>
 
+namespace eng { bool astcOk(); bool bcOk(); }   // engine/src/render.hpp: what this card can sample
+
 namespace tc {
 using namespace godot;
 
@@ -99,6 +101,9 @@ inline Ref<Image> readCache(const std::string& file) {
   PackedByteArray b; b.resize(h.bytes);
   f.read((char*)b.ptrw(), h.bytes);
   if (!f) return Ref<Image>();
+  // a cache can be shared by runs that differ: the headless game says it reads everything and wrote ASTC here, a PC's card then drew it white
+  if ((h.fmt == Image::FORMAT_ASTC_4x4 || h.fmt == Image::FORMAT_ASTC_8x8) && !eng::astcOk()) return Ref<Image>();
+  if ((h.fmt == Image::FORMAT_DXT1 || h.fmt == Image::FORMAT_DXT5) && !eng::bcOk()) return Ref<Image>();
   return Image::create_from_data((int32_t)h.w, (int32_t)h.h, h.mips != 0, (Image::Format)h.fmt, b);
 }
 inline void writeCache(const std::string& file, const Ref<Image>& im) {

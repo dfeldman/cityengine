@@ -1314,6 +1314,12 @@ void RidePort::_process(double delta) {
       };
       geo::CityData* rc = &m.rideCity;
       w.heightAt = [rc](double x, double z) { return rc->heightAt(x, z); };
+      w.clearBehind = [rc](double x, double z, double dx, double dz, double want) {   // city.ts clearBehind: the chase camera stops short of a wall behind the rider
+        const auto [cx, cz] = rc->tileOf(x, z); constexpr double STEP = 0.6, MARGIN = 0.9, LEAST = 2.2;
+        for (double d = STEP; d <= want; d += STEP) for (int tz = -1; tz <= 1; tz++) for (int tx = -1; tx <= 1; tx++) { const auto it = rc->buildingsIn.find(geo::tileKeyStr(cx + tx, cz + tz)); if (it == rc->buildingsIn.end()) continue;
+          for (const geo::PackedBuilding& b : it->second) if (!b.vault && b.minHeight.value_or(0) < 3 && geo::withinRing(b.ring, x + dx * d, z + dz * d, MARGIN)) return std::max(LEAST, d - STEP - 0.3); }
+        return want;
+      };
       w.loading = [mp, this]() {
         if (loadingScreen && loading() < 1 && mp->loop->simT - mp->holdFrom < START_HOLD_MAX_S) return true;   // (nobody rides off behind the loading screen)
         // START_HOLD: nobody rides off onto a tile that is not drawn yet; the one hold at the start (released once the tile under them is in)
@@ -1808,7 +1814,7 @@ void RidePort::take_exit(double edge) {
   if (!I || !ready || !I->nav || (I->transit && I->transit->aboard())) return; const auto j = I->nav->next(); for (const auto& x : j.exits) if ((double)x.edgeId == edge) { if (!I->nav->isCommitted()) I->nav->request(x.turn); I->nav->requestEdge(x.edgeId); I->frame->ownChoiceAt = j.nodeId; }
 }
 RidePort::Hud RidePort::hud() const {
-  Hud h; if (!I || !ready || !I->haveOut || !I->loop) return h; Impl& m = *I; h.ok = true; h.speed = m.out.state.speed; h.dist = m.dist; h.sim = m.simT(); h.held = !m.loop->holdWhy.empty(); h.region = m.region; h.x = m.out.at.x; h.z = m.out.at.z; h.heading = m.out.heading;
+  Hud h; if (!I || !ready || !I->haveOut || !I->loop) return h; Impl& m = *I; h.ok = true; h.speed = paused ? 0 : m.out.state.speed; h.dist = m.dist; h.sim = m.simT(); h.held = !m.loop->holdWhy.empty(); h.region = m.region; h.x = m.out.at.x; h.z = m.out.at.z; h.heading = m.out.heading;
   h.aboard = m.transit && m.transit->aboard(); h.bumpSeq = (double)m.bumpSeq; h.bumpMs = m.bannerMs; h.bumpTitle = m.bumpTitle; h.bumpSub = m.bumpSub; if (energy) { h.energyOn = true; h.energy = energy->level; h.bonked = energy->bonked; }
   h.picking = !fastWanted && !h.aboard;
   if (h.picking) {
@@ -1883,6 +1889,7 @@ void RidePort::steer(int dir) {
 }
 std::vector<std::pair<double, double>> RidePort::route_line() const { std::vector<std::pair<double, double>> v; if (I && ready && I->frame && I->frame->route) for (const geo::Point& p : I->frame->route->line) v.push_back({p.x, p.z}); return v; }
 void RidePort::clear_route() { if (I && ready && I->frame) { I->frame->deliveryRouted = false; I->frame->clearRoute(); } }
+bool RidePort::ride_to_xz(double x, double z) { if (!I || !ready || !I->frame) return false; auto& f = *I->frame; f.tourMode = f.guided = f.deliveryRouted = false; f.destination = geo::Point{x, z}; f.tour.reset(); f.replan(); if (f.route) return true; f.clearRoute(); return false; }
 void RidePort::tour_route(bool on, double x, double z) { if (!I || !ready || !I->frame) return; auto& f = *I->frame; f.tourMode = f.guided = on; f.deliveryRouted = false; if (!on) { f.clearRoute(); return; } f.destination = geo::Point{x, z}; f.tour.reset(); f.replan(); }
 double RidePort::route_left() const { return I && ready && I->frame && I->frame->route ? I->frame->route->length : -1; }
 bool RidePort::route_end(double& x, double& z) const { if (!I || !ready || !I->frame || !I->frame->route) return false; const auto& p = I->frame->route->target.at; x = p.x; z = p.z; return true; }

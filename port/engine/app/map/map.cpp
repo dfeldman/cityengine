@@ -93,7 +93,7 @@ struct State {
   bool searching = false; std::string query; size_t caret = 0, mark = 0; float textX = 0, textOff = 0; bool selecting = false;   // (caret and mark: byte offsets, what lies between them is selected; textX and textOff: where the text was drawn)
    std::vector<int> hits; std::shared_ptr<const std::vector<Place>> hitsIn; std::vector<std::string> subs; int focus = 0; float scroll = 0;
   Choice sel; Goto go; std::string copy; double copied = 0; Rider rider; double time = 0;
-  Rect bar, list, card, bGo, bCopy, bCardX, bClose, bIn, bOut, bMe, bClear;
+  Rect bar, list, card, bGo, bJump, bCopy, bCardX, bClose, bIn, bOut, bMe, bClear;
   Atlas atlas; std::vector<eng::Vert2D> out, ui;
 };
 State& S = *new State();   // never destroyed: its textures must not be freed after the renderer's own statics
@@ -119,9 +119,9 @@ void flyTo(double x, double z, double s) {
   S.fly.T = std::clamp(0.35 + std::hypot(x - S.cur.cx, z - S.cur.cz) * std::min(S.cur.s, S.fly.s1) / std::max(1, S.cur.w) * 0.4, FLY_MIN_S, FLY_MAX_S);
 }
 void choose(double x, double z, const std::string& name, const std::string& detail) { S.sel = {true, x, z, name, detail}; S.copied = 0; }
-void goThere() {
+void goThere(bool jump = false) {
   if (!S.sel.on) return; geo::LatLon o; { std::lock_guard<std::mutex> l(S.sh->mu); if (!S.sh->haveOrigin) return; o = S.sh->origin; }
-  const geo::LatLon ll = geo::Projection(o).toLatLon({S.sel.x, S.sel.z}); S.go = {true, S.sel.x, S.sel.z, ll.lat, ll.lon, S.sel.name}; open(false);
+  const geo::LatLon ll = geo::Projection(o).toLatLon({S.sel.x, S.sel.z}); S.go = {true, S.sel.x, S.sel.z, ll.lat, ll.lon, S.sel.name, jump}; open(false);
 }
 std::string districtNear(const std::vector<Place>& all, double x, double z) {
   const Place* best = nullptr; double bd = 2500;
@@ -275,7 +275,7 @@ void drawUI(bool loading, bool failed) {
   if (!S.query.empty()) { S.bClear = {S.bar.x + S.bar.w - 36 * d, S.bar.y + 6 * d, 30 * d, 32 * d}; bar(S.bClear, 12 * d, 1.8f * d, 0.785398f); bar(S.bClear, 12 * d, 1.8f * d, -0.785398f); }
   if (loading || failed) { const std::string t = failed ? "The map data could not be read" : "Loading map\xE2\x80\xA6"; const float w = textW(t, 14 * d, true); const Rect r{(W - w) / 2 - 14 * d, H / 2 - 18 * d, w + 28 * d, 36 * d}; panel(o, r, 10 * d); label(o, t, r.x + 14 * d, r.y + 23 * d, 14 * d, true, INK); }
   // the chosen place
-  S.card = S.bGo = S.bCopy = S.bCardX = {};
+  S.card = S.bGo = S.bJump = S.bCopy = S.bCardX = {};
   if (S.sel.on && !S.searching) {
     const float w = std::min(360 * d, W - 2 * m), h = 118 * d; S.card = {std::round((W - w) / 2), H - h - 34 * d, w, h}; const Rect& c = S.card; panel(o, c, 14 * d);
     label(o, S.sel.name, c.x + 16 * d, c.y + 27 * d, 16.5f * d, true, INK, w - 60 * d);
@@ -284,7 +284,8 @@ void drawUI(bool loading, bool failed) {
     label(o, sub, c.x + 16 * d, c.y + 49 * d, 12 * d, false, MUTED, w - 24 * d);
     S.bCardX = {c.x + w - 36 * d, c.y + 8 * d, 28 * d, 28 * d}; bar(S.bCardX, 12 * d, 1.8f * d, 0.785398f); bar(S.bCardX, 12 * d, 1.8f * d, -0.785398f);
     S.bGo = {c.x + 16 * d, c.y + 66 * d, 108 * d, 36 * d}; button(o, S.bGo, "Go here", true);
-    S.bCopy = {S.bGo.x + S.bGo.w + 10 * d, S.bGo.y, 170 * d, 36 * d}; button(o, S.bCopy, S.time - S.copied < 1.6 && S.copied > 0 ? "Copied" : "Copy coordinates", false);
+    S.bJump = {S.bGo.x + S.bGo.w + 8 * d, S.bGo.y, 108 * d, 36 * d}; button(o, S.bJump, "Jump there", false);
+    S.bCopy = {S.bJump.x + S.bJump.w + 8 * d, S.bGo.y, 80 * d, 36 * d}; button(o, S.bCopy, S.time - S.copied < 1.6 && S.copied > 0 ? "Copied" : "Copy", false);
   }
 }
 /** the results, in their own batch so the list clips */
@@ -335,6 +336,7 @@ bool mouse(int button, bool down, float x, float y) {
   else if (S.searching && S.list.has(x, y)) pickRow((int)((y - S.list.y - 4 * D() + S.scroll) / (ROW_H * D())));
   else if (S.bCardX.has(x, y)) S.sel.on = false;
   else if (S.bGo.has(x, y)) goThere();
+  else if (S.bJump.has(x, y)) goThere(true);
   else if (S.bCopy.has(x, y)) { S.copy = coordsText(S.sel.x, S.sel.z); S.copied = S.time; }
   else if (S.card.has(x, y)) {}
   else if (S.bIn.has(x, y)) zoomBy(KEY_ZOOM, S.cur.w / 2.f, S.cur.h / 2.f);

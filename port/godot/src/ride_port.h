@@ -76,6 +76,7 @@ class RidePort : public Node3D {
   std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
   bool go_to_xz(double x, double z, double face = NAN);   // game.ts __jump: the street nearest that point; the delivery under way is forfeit. face: a heading, the nearer of the street's two ways. False: no street
   void clear_route();
+  bool ride_to_xz(double x, double z);   // game.ts minimap.onPick: the destination, and the way there ridden hands off; false: no route
   void tour_route(bool on, double x = 0, double z = 0);   // a tour's stop as the GPS's destination, tunnels avoided, its arrival left to the guide (app/tours.cpp); false: no tour, no route
   double route_left() const; bool route_end(double& x, double& z) const;   // the GPS's route: metres (-1: none), and its end on the street
   void steer(int dir);                                    // game.ts:3614: -1 left, 1 right (a turn when the junction is near, else a step across the lane), 0 straight on, 2 turn round

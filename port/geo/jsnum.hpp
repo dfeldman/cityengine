@@ -61,6 +61,7 @@ inline std::string jsNumberToString(double v) {
   if (std::isnan(v)) return "NaN";
   if (std::isinf(v)) return v > 0 ? "Infinity" : "-Infinity";
   if (v == 0) return "0";
+  if (std::fabs(v) < 1e15 && v == std::floor(v)) return std::to_string((long long)v);   // (whole numbers, by far the most: the same text, at once)
   char buf[40];
   int prec = 1;
   for (; prec <= 17; prec++) {

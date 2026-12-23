@@ -15,12 +15,13 @@ Grand Theft Bicycle is left out. The older audit against the TypeScript game is 
 | Three views, fly mode, pause and look round | ok | no | game |
 | Settings: every page walked, choices stepped | ok, no crash | no | game; values that wait for a restart were checked only for weather and time |
 | Time of day, weather (after "Restart ride") | rain ok; night far too bright | no | game |
-| Credits page (About > Everybody's work), 1000x625 and 390x844 | ok: keys, wheel, finger to the end | same page | game |
+| Credits page (About > Everybody's work), 1000x625 and 390x844 | ok: keys, wheel, finger to the end | same page, not opened there | game |
 | Change city from the menu | ok | ok | game |
 | Ferris wheel: board, ride, put down | ok | n/a | game |
 | Balloon: go up (O), come down | ok | n/a | game |
 | Cable car: board, ride, get off; junctions turn green for it | n/a | ok; crawls in traffic; stood still at one spot (below) | game, `green=` rose 1223 -> 5863 while aboard |
-| Streetcar, gondola, funicular | no | no | |
+| Streetcar | no | seen arriving, not boarded | game |
+| Gondola, funicular | no | no | |
 | Sound | none | none | not built |
 
 ## Open, seen in the game

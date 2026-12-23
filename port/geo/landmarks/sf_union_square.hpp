@@ -1,6 +1,7 @@
 // landmarks/sf/districts/union-square.ts — the custom (non-tower-row) Union Square builders. Line-by-line; `// union-square.ts:N` tags. (agent sfP20)
 // sign() is a documented no-op (signage.hpp): letters() draws nothing into the mesh. The tower-only rows live in sf_union_square_rows.hpp.
 #pragma once
+#include "../furniture_marks.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -1069,6 +1070,7 @@ inline void unionSquarePlaza(MeshBuilder& out, const Fit& fit) {
   gbox(out, f, -3.7, 3.7, -3.7, 3.7, deck + 4.6, deck + 5.2, STONE, GRAN);
   gcol(out, f, 0, 0, deck + 5.2, deck + 22.3, 0.93, STONE, 24, 0.75, GRAN);
   auto table = [&](double x, double z, double y, bool umbrella) {  // :1687
+    { const P2 p = f.at(x, z), q = f.at(x + 1, z); const Rgb cloth = UMBRELLA; if (fine::cafe(out, p.x, y, p.z, std::atan2(-(q.z - p.z), q.x - p.x), 0.62, {0.24, 0.3, 0.24}, {0.24, 0.3, 0.24}, umbrella ? &cloth : nullptr)) return; }   // (port) furniture_marks.hpp
     gcol(out, f, x, z, y, y + 0.72, 0.05, {0.2, 0.22, 0.2}, 6, 0.05, MET);
     gcol(out, f, x, z, y + 0.72, y + 0.76, 0.42, {0.24, 0.3, 0.24}, 10, 0.42, MET);
     if (!umbrella) return;

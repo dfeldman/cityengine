@@ -224,6 +224,61 @@ LABEL_SF = dict(diner='Restaurant', corner='Market', bar='Bar', bakery='Bakery',
 LEGAL_LEFT = re.compile(r'(?i)\b(llc|inc|corp|bldg|operations|holdings|enterprises?|concepts|ventures|group|www)\b|llc$|[@/]|\.com\b|\d{4,}|^\d+-\d+')
 
 
+# which shop of its trade it is, for the room behind its glass (geo/shop_interiors.hpp, a kind of shop_rooms.hpp): the file's trade is then "trade/kind"; none: nobody said, a neutral room
+KIND_BD = [(r'CA10[17]|CA114|CA30[14]', 'grocer'), (r'CA108', 'grocer'), (r'CA109', 'butcher'), (r'CA110', 'fish'), (r'CA112', 'cheese'), (r'CA2|CA30[23]', 'supermarket'), (r'CB20[1-4]', 'shoes'), (r'CB30', 'jewels'), (r'CB', 'clothes'),
+           (r'SA20', 'hair'), (r'SA10[45]', 'laundry'), (r'CF10[12]|SA101|SA30[3-7]', 'hardware'), (r'CE40[2347]|CD30|SB303|SA512', 'phone'), (r'CE503', 'toys'), (r'CC202|CD|CE50[245]|CE105|CF103|SA30[12]|CE40[16]|CE20|CE508', 'gifts'), (r'CH403', 'cafe')]
+KIND_TAG = [(r'shop=butcher', 'butcher'), (r'shop=(cheese|dairy)', 'cheese'), (r'shop=(seafood|fishmonger)', 'fish'), (r'shop=(greengrocer|farm|health_food|deli|spices|pasta|frozen_food|organic)', 'grocer'), (r'shop=supermarket', 'supermarket'),
+            (r'shop=(shoes)', 'shoes'), (r'shop=(jewel|watches)', 'jewels'), (r'shop=(second_hand|charity)', 'thrift'), (r'shop=(clothes|boutique|bag|leather|fashion|fashion_accessories)$', 'clothes'),
+            (r'shop=(hairdresser|beauty|massage|tattoo)', 'hair'), (r'shop=(laundry|dry_cleaning)', 'laundry'), (r'shop=(hardware|doityourself|paint|locksmith|trade|electrical|shoe_repair)', 'hardware'), (r'shop=(mobile_phone|electronics|computer|telecommunication|hifi)', 'phone'),
+            (r'shop=(toys|games|video_games|model)', 'toys'), (r'shop=(florist|garden_centre)', 'florist'), (r'shop=(music|records?)$', 'records'), (r'amenity=(bar|pub|nightclub)', 'bar'), (r'shop=(chocolate|confectionery|pastry)|amenity=ice_cream', 'sweets'),
+            (r'shop=(gift|houseware|interior_decoration|furniture|craft|variety_store|perfumery|cosmetics|kitchen|bed|curtain|fabric|candles|art|frame|sports|bicycle|pet|e-cigarette|outdoor|lighting|antiques)$', 'gifts')]
+KIND_OF = {'grocer': 'epicerie corner', 'butcher': 'epicerie corner', 'fish': 'epicerie corner', 'cheese': 'epicerie corner', 'supermarket': 'epicerie corner', 'cafe': 'cafe', 'bar': 'cafe bar', 'sweets': 'bakery', 'records': 'books librairie boutique'}   # (the rest: of a boutique or a clothes shop)
+NAMED = [(r'conserverie|sardin', ('epicerie', 'corner'), 'grocer'), (r'boucherie|charcuterie|triperie', ('epicerie', 'corner'), 'butcher'), (r'fromager', ('epicerie', 'corner'), 'cheese'), (r'poissonnerie', ('epicerie', 'corner'), 'fish'),
+         (r'primeur', ('epicerie', 'corner'), 'grocer'), (r'coiffure|coiffeur|barber ?shop|hair salon|onglerie|nail (salon|spa|bar)', ('boutique', 'boutique'), 'hair'), (r'pressing|laverie', ('boutique', 'laundromat'), 'laundry'),
+         (r'librairie|bookstore', ('librairie', 'books'), ''), (r'pharmacie|pharmacy', ('pharmacie', 'pharmacy'), ''), (r'fleuriste|florist', ('fleuriste', 'boutique'), 'florist'), (r'opticien|optometr', ('opticien', 'optician'), ''),
+         (r'boulangerie|\bbakery', ('boulangerie', 'bakery'), ''), (r'cordonnerie|quincaillerie|\bhardware', ('boutique', 'boutique'), 'hardware')]
+SURE_N, SURE_SHARE = 2, 0.7   # a chain's name: what so many of the mapped or surveyed shops of that name are, so are the guessed ones
+
+
+def kind_fits(trade, kind): return trade in KIND_OF.get(kind, 'boutique mode' + (' fleuriste' if kind == 'florist' else '') + (' laundromat' if kind == 'laundry' else '')).split()
+
+
+def chain_key(name):
+    w = [q for q in re.sub(r'\d+', ' ', fold(name)).replace('-', ' ').split() if q not in pb.GENERIC and q not in ('conserverie', 'paris', 'francisco', 'san')]
+    k = ' '.join(w); return k if len(k) >= 5 else ''
+
+
+def kinds(rec, osm, paris, st):
+    """the finer kind of each shop, and the trade of a guessed one whose name or chain says better"""
+    tags = pb.Grid(12.0)
+    for p in osm: tags.add(p['x'], p['z'], p)
+    for r in rec:
+        if r['src'] not in (0, 5) and r.get('seen') and 'code' in r: r['sure'] = True
+        if r['src'] == 0:
+            key = min(((math.hypot(px - r['x'], pz - r['z']), p['key']) for px, pz, p in tags.near(r['x'], r['z'], 6.0) if pb.similar(r['name'], p['name'])), default=(0, ''))[1]
+            r['sure'] = bool(key); k = first(KIND_TAG, key)
+            if k: r['kind'] = k
+        if r.get('code') and not r.get('kind'): r['kind'] = next((v for rx, v in KIND_BD if re.match(rx, r['code'])), '')
+        if r['src'] == 5: r['sure'] = True
+        if re.search(r'(?i)conserverie|iloise', r['name']) and r.get('kind') == 'fish': r['kind'] = 'grocer'
+    votes = collections.defaultdict(collections.Counter)
+    for r in rec:
+        if r.get('sure') and r['name'] and r['src'] != 8 and chain_key(r['name']): votes[chain_key(r['name'])][(r['trade'], r.get('kind') or '')] += 1
+    for r in rec:
+        if r['src'] not in (7, 8) and r['name'] and not r.get('sure'):
+            v = votes.get(chain_key(r['name'])); hit = v.most_common(1)[0] if v else None
+            if hit and hit[1] >= SURE_N and hit[1] >= SURE_SHARE * sum(v.values()):
+                if hit[0][0] != r['trade']: st['trade: as the rest of its chain'] += 1
+                r['trade'], r['kind'] = hit[0]
+            else:
+                n = next(((t, k) for rx, t, k in NAMED if re.search(rx, fold(r['name']))), None)
+                if n and n[0][not paris] != r['trade']: st['trade: as its name says'] += 1
+                if n: r['trade'], r['kind'] = n[0][not paris], n[1]
+        k = r.get('kind') or ''
+        if k and kind_fits(r['trade'], k): r['trade'] += '/' + k; st['kind known'] += 1
+        elif r['trade'] in ('boutique', 'mode', 'epicerie', 'corner'): st['kind not known'] += 1
+
+
 def first(table, s):
     for rx, v in table:
         if re.search(rx, s): return v
@@ -311,7 +366,7 @@ def build(city):
             name = pb.clean(spell(raw), glyphs) if raw else ''
             if name: at[fold(name)].append((x, z))
             key = street_key(VOIE.get(a['typ_voie'].upper(), a['typ_voie']) + ' ' + a['lib_voie'])
-            rows.append([x, z, name or '', t, pb.facing_byte((x, z), key, streets), 5, LABEL.get(a['codact']) or LABEL_BY[t]])
+            rows.append([x, z, name or '', t, pb.facing_byte((x, z), key, streets), 5, LABEL.get(a['codact']) or LABEL_BY[t], a['codact']])
     else:
         for a in load('datasf-businesses.json'):
             if a['own']: st["datasf: the owner's own name"] += 1; continue
@@ -325,7 +380,7 @@ def build(city):
             if LEGAL_LEFT.search(name): name = ''
             if name and fold(name) in spell.full: name = spell.full[fold(name)]
             key = street_key(re.sub(r'^\s*\d+\w*\s+', '', ad))
-            rows.append([x, z, name, t, pb.facing_byte((x, z), key, streets), 6, LABEL_SF[t]])
+            rows.append([x, z, name, t, pb.facing_byte((x, z), key, streets), 6, LABEL_SF[t], ''])
     # ---- the base, cleaned
     rec = []
     for r in base:
@@ -339,23 +394,23 @@ def build(city):
     for r in rows: near.add(r[0], r[1], 0)
     seen, left = pb.Grid(30.0), []
     for r in rows:
-        x, z, name, t, face, src, label = r
+        x, z, name, t, face, src, label, code = r
         if name and private(name):
             st["register: a person's name, its trade kept"] += 1; name = r[2] = ''
         if name:
             hit = min(((math.hypot(px - x, pz - z), i) for px, pz, i in grid.near(x, z, MATCH_M) if not rec[i]['seen'] and pb.similar(name, rec[i]['name'])), default=None)
             if hit:
-                b = rec[hit[1]]; b['seen'] = True; st['register: known already'] += 1; dist[b['src']].append(hit[0])
+                b = rec[hit[1]]; b['seen'] = True; b['code'] = code; st['register: known already'] += 1; dist[b['src']].append(hit[0])
                 if b['face'] == 255: b['face'] = face
                 if b['src'] >= 2: b['x'], b['z'] = x, z; b['trade'] = t if paris else b['trade']   # (the survey stood there; an Overture point is a guess)
                 seen.add(x, z, name); continue
             if any(pb.similar(name, n) for _, _, n in seen.near(x, z, 25.0)): st['register: twice'] += 1; continue
         left.append(r)
-    for x, z, name, t, face, src, label in left:
+    for x, z, name, t, face, src, label, code in left:
         old = [i for px, pz, i in grid.near(x, z, RENAMED_M) if not rec[i]['seen'] and rec[i]['src'] < 3 and rec[i]['trade'] == t]
-        if old: rec[old[0]]['seen'] = True; st['register: renamed since'] += 1; continue
+        if old: rec[old[0]]['seen'] = True; rec[old[0]]['code'] = code; st['register: renamed since'] += 1; continue
         if name: seen.add(x, z, name)
-        rec.append(dict(x=x, z=z, name=name or label, trade=t, src=src if name else 8, face=face, seen=True)); st['register: new' + ('' if name else ', trade only')] += 1
+        rec.append(dict(x=x, z=z, name=name or label, trade=t, src=src if name else 8, face=face, seen=True, code=code)); st['register: new' + ('' if name else ', trade only')] += 1
     if paris:
         n = len(rec); rec = [r for r in rec if r['src'] not in (3, 4) or r['seen'] or not any(True for _ in near.near(r['x'], r['z'], SURVEYED_M))]
         st['base: one source, and the survey did not find it'] = n - len(rec)
@@ -370,12 +425,14 @@ def build(city):
             if taken or not inside(x, z): continue
             rec.append(dict(x=x, z=z, name='', trade='closed', src=7, face=pb.facing_byte((x, z), street_key(re.sub(r'^\s*\d+\w*\s+', '', k)), streets))); st['vacancy filings: closed'] += 1
 
+    main = os.path.realpath(os.path.join(d, '..', '..', '..'))   # (the checkout with the OSM extracts; the tiles are linked from it)
+    kinds(rec, pb.read_osm(pb.osm_export(main, city, bbox), local)[0], paris, st)
     os.makedirs(OUT, exist_ok=True)
     size = write(os.path.join(OUT, city + '.bin'), frame, rec)
     print(f'{city}: {len(base)} -> {len(rec)} places, {size} bytes, by source', dict(sorted(collections.Counter(r['src'] for r in rec).items())), 'with a side', sum(r['face'] != 255 for r in rec))
     for k, v in sorted(st.items()): print(f'  {v:6d}  {k}')
     for s, v in sorted(dist.items()): v.sort(); print(f'  register to source {s}: {len(v)} matches, median {v[len(v) // 2]:.1f} m, 90 % {v[len(v) * 9 // 10]:.1f} m')
-    mix = collections.Counter(r['trade'] for r in rec if r['src'] in (0, 5, 6)); print('  trades', dict(mix.most_common()))
+    mix = collections.Counter(r['trade'] for r in rec if r['src'] in (0, 5, 6, 8)); print('  trades', dict(mix.most_common()))
     return rec
 
 

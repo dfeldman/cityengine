@@ -35,7 +35,10 @@ void fragment() {
     vec2 g = vec2(vA.x, abs(ng.y) > 0.6 ? vA.z : vA.y) * 90.0, i = floor(g), f = fract(g) - 0.5; float over = mod(i.x + i.y, 2.0), e = over > 0.5 ? abs(f.y) : abs(f.x); bool two = mod(i.x, 3.0) < 0.5 && mod(i.y, 3.0) < 0.5;
     vec3 a = two ? tr_lin(vC) : c; m.alb = mix(mix(c, tr_lin(vC), 0.111), a * (1.15 - 0.75 * smoothstep(0.25, 0.5, e)), near); m.rough = 0.45; m.coat = 0.25;
   } else if (k < 13.5) { if (mod(FRAGCOORD.x, 2.0) > 1.0 || mod(FRAGCOORD.y, 2.0) > 1.0) discard; m.alb = c * 0.6; m.rough = 0.05; m.coat = 1.0; }   // a pane: one point in four
-  else { m.alb = c * (0.85 + 0.3 * tr_noise(vA.xz * 80.0)); m.rough = 0.6; }                               // petals
+  else if (k > 15.5) {   // a goal's net: cords 12 cm apart, the holes let through; from far a scatter of points as thick as the cords
+    vec2 g = (abs(ng.x) > 0.7 ? vec2(vA.z, vA.y) : abs(ng.y) > 0.8 ? vA.xz : vA.xy) / 0.12; vec2 f = abs(fract(g + 0.5) - 0.5), w = max(fwidth(g), vec2(0.0001)), q = clamp((vec2(0.035) - f) / w + 0.5, 0.0, 1.0); float far = smoothstep(0.35, 0.9, max(w.x, w.y)), a = mix(max(q.x, q.y), 0.14, far);
+    if (a < fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard; m.alb = c; m.rough = 0.8;
+  } else { m.alb = c * (0.85 + 0.3 * tr_noise(vA.xz * 80.0)); m.rough = 0.6; }                               // petals
   if (k != 9.0) m.ao = mix(0.6, 1.0, smoothstep(0.0, 0.45, vA.y));
   ALBEDO = tr_air(tr_lit(m, vP, ng, ng, v), vP);
 }

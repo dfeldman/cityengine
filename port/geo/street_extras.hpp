@@ -4,6 +4,7 @@
 // Line-by-line, tagged `// file.ts:N`. Models handed to placeModel bare are `inline const Model <name>M`; the ones the TS builds as a fresh
 // closure per call (marketStall(seed), glassBell(seed), ...) are `std::function`s the caller places with placeClosure (the memo never hits).
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <functional>
 #include <set>
@@ -398,6 +399,7 @@ inline std::function<void(MeshBuilder&)> glassBell(double seed) {  // :56
     const int n = std::fmod(seed, 4.0) == 0 ? 2 : 1;
     for (int i = 0; i < n; i++) {
       const double z = (i - (n - 1) / 2.0) * 1.7;
+      if (fine::mark(out, fine::GLASS_BELL, 0, 0, z)) continue;   // (port)
       prism(out, 0, z, 0, 0.12, 0.76, 12, {0.28, 0.28, 0.27});
       prism(out, 0, z, 0.12, 1.45, 0.72, 12, green, FIXED, 0.66);
       prism(out, 0, z, 1.45, 1.75, 0.66, 12, green, FIXED, 0.28);
@@ -407,6 +409,7 @@ inline std::function<void(MeshBuilder&)> glassBell(double seed) {  // :56
   };
 }
 inline void sanisette(MeshBuilder& out) {  // :78
+  if (fine::mark(out, fine::SANISETTE)) return;   // (port)
   const Rgb body{0.68, 0.69, 0.66}, rib{0.6, 0.61, 0.58}, band{0.2, 0.22, 0.23}, steel{0.74, 0.76, 0.77};
   const double HX = 0.85, HZ = 1.0;
   box(out, 0, 0.06, 0, HX + 0.03, 0.06, HZ, band, FIXED);

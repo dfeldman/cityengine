@@ -15,9 +15,14 @@ inline const std::vector<StairStreet>& stairStreets(const std::string& city) {
 }
 /** no junction leads into them any more; returns how many */
 inline int closeStairs(RideGraph& g, const std::string& city) {
+  auto old = std::make_shared<RideGraph>(); const auto keep = [&](Id q) { const Node* w = g.findNode(q); if (!w || old->nodeIdx.count(q)) return; old->nodeIdx[q] = old->nodeList.size(); old->nodeList.push_back(*w); for (Id k : w->edges) if (const RideEdge* e = g.findEdge(k); e && !old->edgeIdx.count(k)) { old->edgeIdx[k] = old->edgeList.size(); old->edgeList.push_back(*e); } };
+  const auto same = [&](const StairStreet& s) -> RideEdge* { auto it = g.edgeIdx.find(s.id); if (it == g.edgeIdx.end()) return nullptr; RideEdge& e = g.edgeList[it->second]; if (e.points.empty()) return nullptr; const Point m = e.points[e.points.size() / 2]; return std::hypot(m.x - s.x, m.z - s.z) > 3 ? nullptr : &e; };
+  for (const StairStreet& s : stairStreets(city)) if (const RideEdge* e = same(s)) { keep(e->a); keep(e->b); }
   int n = 0; for (const StairStreet& s : stairStreets(city)) {
-    auto it = g.edgeIdx.find(s.id); if (it == g.edgeIdx.end()) continue; RideEdge& e = g.edgeList[it->second]; if (e.points.empty()) continue; const Point m = e.points[e.points.size() / 2]; if (std::hypot(m.x - s.x, m.z - s.z) > 3) continue;
+    RideEdge* at = same(s); if (!at) continue; RideEdge& e = *at;
     e.noBike = true; e.kind = "steps"; n++; for (Id q : {e.a, e.b}) { auto w = g.nodeIdx.find(q); if (w == g.nodeIdx.end()) continue; auto& v = g.nodeList[w->second].edges; if (v.size() > 1) v.erase(std::remove(v.begin(), v.end(), s.id), v.end()); } }
-  return n;
+  if (n) g.before = old; return n;
 }
+/** the graph to ask about a junction's street signs: a corner where stairs meet a street is a corner, with its plates */
+inline const RideGraph& asMapped(const RideGraph& g, Id node) { return g.before && g.before->nodeIdx.count(node) ? *g.before : g; }
 }  // namespace geo::ride

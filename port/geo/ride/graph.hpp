@@ -11,6 +11,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <memory>
 #include <vector>
 #include "jsnum.hpp"
 #include "projection.hpp"
@@ -76,6 +77,7 @@ struct RideGraph {
   std::vector<size_t> freeEdges, freeNodes;
   mutable std::vector<size_t> refilled;
   size_t version = 0;
+  std::shared_ptr<const RideGraph> before;   // the junctions whose stair streets were closed to bikes (stairs.hpp), with their edges, as the map has them: the street signs' (asMapped)
   const RideEdge* findEdge(Id id) const { auto it = edgeIdx.find(id); return it == edgeIdx.end() ? nullptr : &edgeList[it->second]; }
   const RideEdge& edge(Id id) const { return edgeList[edgeIdx.at(id)]; }  // edges.get(id)!
   const Node* findNode(Id id) const { auto it = nodeIdx.find(id); return it == nodeIdx.end() ? nullptr : &nodeList[it->second]; }

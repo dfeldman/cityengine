@@ -4,6 +4,7 @@
 // found by picking the scene's meshes) are the caller's: `ground(x, z)` is a template parameter (the golden and the C++ test pass terrain.heightAt + 0.15, which is what the TS
 // returns when no ground mesh answers). `seats` is optional as in the TS: with none there are no dishes on the tables.
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <algorithm>
 #include <cmath>
@@ -229,7 +230,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
       const double a = sd * (along / 2 + 1.1);
       const double x = B.x + B.ux * a + B.nx * 1.2;
       const double z = B.z + B.uz * a + B.nz * 1.2;
-      MeshBuilder b;
+      MeshBuilder b; fine::fresh(b);
       cafeBoard(b, seedC);
       stamp(out, b, x, ground(x, z), z, jsAtan2(B.ux, B.uz) + (rnd() - 0.5) * 0.3);
     }

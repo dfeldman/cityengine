@@ -3,6 +3,7 @@
 // (render/depth-copies.ts wallsFirst). Same names and order as the TS; yields dropped. Golden: tests/city_roads_test.cpp (config only-roads).
 // TODO: `inCover` (landmark cover areas: always false on a fresh City, as in the tile-section golden).
 #pragma once
+#include "furniture_marks.hpp"
 #include "tune.hpp"
 #include "city_roads.hpp"
 #include "landmarks/models.hpp"  // surfaceTag
@@ -15,8 +16,9 @@ TUNE(bool, RW_SEEK, true); constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.
 // ---- S8 (city.ts:4738-4790): the sports courts (render/sports.ts), draped raw: the flat part (surface, lines) in the road group, the nets and posts up in the walk group ----
 // (COURT_FLAT_Y, splitFlat: city_helpers.hpp)
 inline void buildCourts(City& c, TileBuild& T) {
-  MeshBuilder courts, courtGlass;
+  MeshBuilder courts, courtGlass; fine::fresh(courts);
   if (!c.off.count("courts")) if (const auto* l = c.courtsIn.find(T.k)) for (const PackedCourt& ct : *l) sports::court(courts, ct, &courtGlass);
+  if (fine::collecting) fine::COURTS = fine::take(courts);   // (port) furniture_marks.hpp
   auto [courtFlat, courtUp] = splitFlat(courts, COURT_FLAT_Y);
   struct Part { MeshBuilder* b; int group; const char* name; };
   for (const Part& p : {Part{&courtFlat, GROUP::road, "courts"}, Part{&courtUp, GROUP::walk, "courtsUp"}}) {

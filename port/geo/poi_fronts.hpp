@@ -244,7 +244,7 @@ struct Decider {
       }
       if (best > 6) continue;
       s.width = plotOf(w->p->trade, paris); s.who = w->p; s.trade = w->p->trade; s.shut = poi_bays::isClosed(*w->p);
-      if (!s.shut) { const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; s.room = shop_interiors::roomFor(R, std::max(0, shop_interiors::tradeNamed(R, s.trade, w->p->name)), w->p->name, s.x, s.z); }
+      if (!s.shut) { const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; s.room = shop_interiors::roomFor(R, std::max(0, shop_interiors::tradeNamed(R, s.trade, w->p->name)), w->p->name, s.x, s.z, w->p->kind); }
       f->shops.push_back(s);
     }
     return f;

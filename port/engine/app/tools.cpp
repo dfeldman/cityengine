@@ -144,7 +144,7 @@ static void mapOpen(bool search) { if (!mapStarted) { mapStarted = true; map::st
 bool mapOn() { return mapStarted && map::isOpen(); }
 static void mapStep(double dt) {
   if (!mapStarted) return;
-  if (const map::Goto g = map::takeGoto(); g.valid) { const bool ok = ride->go_to_xz(g.x, g.z); map::open(false); note(ok ? "Jumped to " + (g.name.empty() ? placeText(g.lat, g.lon) : g.name) : "No street near there in this city"); }
+  if (const map::Goto g = map::takeGoto(); g.valid) { const bool ok = g.jump ? ride->go_to_xz(g.x, g.z) : ride->ride_to_xz(g.x, g.z); map::open(false); const std::string at = g.name.empty() ? placeText(g.lat, g.lon) : g.name; note(!ok ? (g.jump ? "No street near there in this city" : "No route there from here") : (g.jump ? "Jumped to " : "Riding to ") + at); }
   static bool was = false; const bool on = mapOn(); if (on != was) { was = on; eng::cover3D(on); ride->set_paused(on); if (on) hudOff(); }
   if (!on) return; const auto p = ride->place(); map::Rider r; r.valid = p.ok; r.x = p.x; r.z = p.z; r.heading = p.heading; r.route = ride->route_line(); r.haveDest = ride->destination(r.destX, r.destZ); map::draw(args().w, args().h, args().dpi, dt, r);
   if (const std::string c = map::takeCopy(); !c.empty() && clip) clip(c);

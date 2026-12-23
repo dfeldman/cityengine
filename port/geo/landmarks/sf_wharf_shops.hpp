@@ -1,6 +1,7 @@
 // landmarks/sf/wharf-shops.ts — Fisherman's Wharf shops (34 placed builders) + openFront/openWall/patioTable/flowerBasket shared with wharf-landside.
 // Line-by-line; `// wharf-shops.ts:N` tags. sign()/signAt() are documented no-ops (signage.hpp): every sign call is dropped.
 #pragma once
+#include "../furniture_marks.hpp"
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -214,6 +215,7 @@ inline void openFront(MeshBuilder& out, const Edge& e, double u, double w, doubl
 
 // wharf-shops.ts:288 a cafe table on the pavement
 inline void patioTable(MeshBuilder& out, const Edge& e, double u, double o, double y, const Rgb& cloth, const Rgb& chair, const Rgb* umb, const Rgb* check = nullptr) {
+  { const V3 p = on(e, u, 0, o), q = on(e, u + 1, 0, o); if (fine::cafe(out, p[0], y, p[2], std::atan2(-(q[2] - p[2]), q[0] - p[0]), 0.75, cloth, chair, umb)) return; }   // (port) furniture_marks.hpp
   slab(out, e, u, o, y + 0.72, 0.9, 0.05, 0.9, cloth, WT);  // :289
   if (check) for (int i = 0; i < 3; i++) for (int j = 0; j < 3; j++) if ((i + j) % 2 == 0) slab(out, e, u - 0.3 + i * 0.3, o - 0.3 + j * 0.3, y + 0.765, 0.3, 0.012, 0.3, *check, WT);  // :290
   slab(out, e, u, o, y, 0.08, 0.72, 0.08, {0.2, 0.2, 0.2}, MT);  // :291

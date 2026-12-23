@@ -3,6 +3,7 @@
 // live in geo::sf_batch_1006_ts. Side channels the C++ MeshBuilder lacks are documented no-ops: sign() (signage.hpp).
 // windArrows' vanes go to MeshBuilder::rotors (each turns in its own mesh).
 #pragma once
+#include "../furniture_marks.hpp"
 #include <cmath>
 #include <cstdint>
 #include <optional>
@@ -860,6 +861,7 @@ inline void oneFrontPavilion(MeshBuilder& out, const Fit& fit) {
   }
   // the café tables and umbrellas on the plaza
   for (double x : {-hx * 0.3, hx * 0.3}) {  // :909
+    { const Rgb cloth{0.95, 0.93, 0.86}; if (fine::cafe(out, x, 0, f + 3, 0, 0.75, {0.85, 0.85, 0.83}, {0.85, 0.85, 0.83}, &cloth)) continue; }   // (port)
     prism(out, x, f + 3, 0, 2.3, 0.03, 6, Rgb{0.5, 0.5, 0.5}, 0);  // :910
     prism(out, x, f + 3, 2.1, 2.6, 1.3, 8, Rgb{0.95, 0.93, 0.86}, 0, 0.05);  // :911
     for (double dx : {-0.8, 0.8}) box(out, x + dx, 0.38, f + 3, 0.35, 0.02, 0.35, Rgb{0.85, 0.85, 0.83}, 0);  // :912

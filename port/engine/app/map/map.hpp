@@ -7,7 +7,7 @@
 namespace app::map {
 // city metres: x east, z north (geo::Projection); heading in radians clockwise from north, as RidePort's (dx = sin h, dz = cos h)
 struct Rider { bool valid = false; double x = 0, z = 0, heading = 0; std::vector<std::pair<double, double>> route; bool haveDest = false; double destX = 0, destZ = 0; std::string destName; };
-struct Goto { bool valid = false; double x = 0, z = 0; double lat = 0, lon = 0; std::string name; };
+struct Goto { bool valid = false; double x = 0, z = 0; double lat = 0, lon = 0; std::string name; bool jump = false; };   // jump: be put there; else ride there
 void start(const std::string& repoRoot, const std::string& city);   // cheap: loading runs on its own thread, through geo::datafs
 bool isOpen(); void open(bool on);   // the map may close itself (Esc, the close button, "Go here"): poll isOpen()
 // input in framebuffer pixels, only sent while open. Each returns true when it was used. button: 0 left, 1 right, 2 middle.

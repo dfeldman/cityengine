@@ -1141,7 +1141,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
       for (size_t a = 0; a < 3; a++) close->positions[i + a] = w[a]; close->normals[i] = nx * cr + nz * sr; close->normals[i + 2] = -nx * sr + nz * cr; }
     out.close = close;
   }
-  for (const geo::fine::Mark& k : geo::fine::take(mb)) { const geo::V3 w = geo::worldPosition(p, k.x, k.y, k.z); out.fine.insert(out.fine.end(), {(double)k.kind, w[0], in.drape ? h(w[0], w[2]) + k.y * p.scale : w[1], w[2], k.yaw + p.rotation, k.a[0], k.a[1], k.a[2], k.b[0], k.b[1], k.b[2], k.tall}); }   // furniture_port.h
+  for (const geo::fine::Mark& k : geo::fine::take(mb)) { const geo::V3 w = geo::worldPosition(p, k.x, k.y, k.z); out.fine.insert(out.fine.end(), {(double)k.kind, w[0], in.drape ? h(w[0], w[2]) + k.y * p.scale : w[1], w[2], k.yaw + p.rotation, k.a[0], k.a[1], k.a[2], k.b[0], k.b[1], k.b[2], k.tall, k.wide}); }   // furniture_port.h
   for (const geo::ClockReq& k : mb.clocks) {  // landmarks.ts:1854: the hands are parented to the placed model (its turn, its scale)
     const geo::V3 w = geo::worldPosition(p, k.x, k.y, k.z);
     out.clocks.insert(out.clocks.end(), {w[0], w[1], w[2], k.nx * cr + k.nz * sr, -k.nx * sr + k.nz * cr, k.r * p.scale, k.hasHands ? 1.0 : 0.0, k.hands[0], k.hands[1], k.hands[2]});

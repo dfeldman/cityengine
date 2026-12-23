@@ -136,16 +136,17 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
 void SignsBuilder::setJunctions(const geo::ride::RideGraph& rides) {
   if (!I || !I->on) return;
   std::vector<sg::SignedJunction> junctions;
-  for (const geo::ride::Node& node : rides.nodeList) {
-    if (!rides.findNode(node.id) || node.edges.empty()) continue;
+  for (const geo::ride::Node& now : rides.nodeList) {
+    if (!rides.findNode(now.id) || now.edges.empty()) continue;
+    const geo::ride::RideGraph& map = geo::ride::asMapped(rides, now.id); const geo::ride::Node& node = *map.findNode(now.id);   // (stairs closed to bikes keep their corner's signs)
     bool two = false;
-    for (geo::ride::Id arr : node.edges) if (geo::ride::rideExits(rides, node.id, arr).size() >= 2) { two = true; break; }
+    for (geo::ride::Id arr : node.edges) if (geo::ride::rideExits(map, node.id, arr).size() >= 2) { two = true; break; }
     if (!two) continue;
     sg::SignedJunction j; j.at = {node.at.x, node.at.z};
     for (geo::ride::Id eid : node.edges) {
-      const geo::ride::RideEdge* e = rides.findEdge(eid);
+      const geo::ride::RideEdge* e = map.findEdge(eid);
       if (!e || e->name.empty()) continue;
-      j.arms.push_back({e->name, geo::ride::departureBearing(rides, e->id, node.id), e->width, e->walk});
+      j.arms.push_back({e->name, geo::ride::departureBearing(map, e->id, node.id), e->width, e->walk});
     }
     if (!j.arms.empty()) junctions.push_back(std::move(j));
   }

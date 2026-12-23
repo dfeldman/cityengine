@@ -2,6 +2,7 @@
 // curved slats, cast iron, rounded cabinets. Same seats, sizes and places as the pieces they stand in for (cast_sitting.hpp's benchKind). Two levels each: near (at most 3,000 triangles for a chair,
 // 6,000 for larger things) and far (300 or fewer). Frame: the foot at the origin, +z ahead, x across. Drawn by godot/src/furniture_port.h with shaders/furniture.gdshaderinc. Picture: tests/furniture_view.cpp
 #pragma once
+#include <algorithm>
 #include "furniture_marks.hpp"
 #include "moto_mesh.hpp"
 
@@ -9,13 +10,18 @@ namespace geo {
 namespace fine {
 using moto::P3; using moto::Mat;
 /** what a surface is (furniture.gdshaderinc). TINT, TINT2: the instance's own colours, as painted */
-enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15 };
+enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16 };
 struct Look { uint8_t surface; float r, g, b; };
 
 struct Piece : moto::Mesh {
   std::vector<Look> looks;
   explicit Piece(bool near) { fine = near ? 2 : 1; }
   bool near() const { return fine > 1; }
+  double farSmall = 0;   // a block whose middle half extent is below this is left out from far
+  int farSeg = 99;   // the most sides a round part has from far; below 99 its profile is thinned too
+  void lathe(P3 o, P3 d, const std::vector<std::pair<double, double>>& prof, int seg, Mat m, bool hard = false) {
+    if (near() || farSeg == 99) { moto::Mesh::lathe(o, d, prof, seg, m, hard); return; } double big = 0; for (const auto& e : prof) big = std::max(big, e.second); if (big < .04 && prof.size() > 2) return;
+    std::vector<std::pair<double, double>> q; for (size_t i = 0; i < prof.size(); i++) if (!i || i + 1 == prof.size() || std::hypot(prof[i].first - q.back().first, prof[i].second - q.back().second) > .22 * big + .02) q.push_back(prof[i]); moto::Mesh::lathe(o, d, q, std::min(seg, farSeg), m, hard); }
   Mat look(Surface s, double r = 1, double g = 1, double b = 1) { looks.push_back({(uint8_t)s, (float)r, (float)g, (float)b}); return (Mat)(looks.size() - 1); }
   using Path = std::vector<P3>;
   void put(P3 p, P3 n, Mat m) { v.push_back({{(float)p.x, (float)p.y, (float)p.z}, {(float)n.x, (float)n.y, (float)n.z}, {0, 0}, (uint8_t)m}); }
@@ -39,6 +45,7 @@ struct Piece : moto::Mesh {
   }
   /** a sawn board or a block, its edges broken: c its middle, ex ey its half sizes along the axes X, Y (Z = X x Y) */
   void block(P3 c, P3 X, P3 Y, double hx, double hy, double hz, double ch, Mat m) {
+    if (!near() && farSmall > 0) { double e[3] = {hx, hy, hz}; std::sort(e, e + 3); if (e[1] < farSmall) return; }
     X = unit(X); Y = unit(Y); const P3 Z = cross(X, Y); if (!near()) ch = 0; const P3 A[3] = {X, Y, Z}; const double h[3] = {hx, hy, hz}, big = std::max({hx, hy, hz}); int thin = 0; for (double q : h) thin += q < big / 4; const auto at = [&](double a, double b, double d) { return c + X * a + Y * b + Z * d; };
     for (int k = 0; k < 3; k++) for (double s : {-1.0, 1.0}) { if (!near() && thin > 1 && h[k] == big) continue; const int u = (k + 1) % 3, w = (k + 2) % 3; const auto q = [&](double a, double b) { double e[3]; e[k] = s * h[k]; e[u] = a * (h[u] - ch); e[w] = b * (h[w] - ch); return at(e[0], e[1], e[2]); }; face(q(-1, -1), q(1, -1), q(1, 1), q(-1, 1), A[k] * s, m); }
     if (ch <= 0) return;
@@ -306,18 +313,28 @@ inline void cannon(Piece& m) {
   for (double s : {-1.0, 1.0}) { const P3 c{s * .62, .655, .05}, X{s, 0, 0}; const int n = m.near() ? 40 : 24; if (m.near()) m.lathe(c, X, {{-.045, .585}, {-.045, .645}, {.045, .645}, {.045, .585}, {-.045, .585}}, n, w, true); else m.lathe(c, X, {{0, .585}, {0, .650}}, n, w, true); m.lathe(c, X, {{-.038, .655}, {.038, .655}}, n, iron); if (!m.near()) m.lathe(c, X, {{.05, .095}, {.16, 0}}, 10, w); else m.lathe(c, X, {{-.10, .075}, {-.05, .095}, {.05, .095}, {.13, .065}, {.16, .05}, {.16, 0}}, 14, w); for (int k = 0; k < (m.near() ? 12 : 8); k++) { const double a = 2 * M_PI * (k + .5) / (m.near() ? 12 : 8); const P3 r{0, std::cos(a), std::sin(a)}; m.bar({c + r * .08, c + r * .59}, {0, -r.z, r.y}, .055, m.near() ? .036 : .02, w, 1); } }
 }
 
+}  // namespace fine
+}  // namespace geo
+#include "furniture_fine2.hpp"
+namespace geo {
+namespace fine {
 inline Piece build(int kind, bool near) {
-  Piece m(near); switch (kind) {
+  Piece m(near); if (kind >= NEWS_LOW) m.farSeg = 8; if (kind == TRIPLE_BIN || kind == BILLBOARD || kind == NEWSSTAND || kind == SANISETTE || kind == PLAY_TOWER) m.farSmall = kind == BILLBOARD ? .13 : .075; switch (kind) {
     case CHAIR: parkChair(m, SENAT); break; case ARMCHAIR: parkChair(m, SENAT_ARMS); break; case RECLINER: parkChair(m, SENAT_LOW); break; case PARIS_BENCH: parisBench(m); break; case SF_BENCH: sfBench(m); break; case PLANK_BENCH: plankBench(m); break;
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
     case CAGE_BIN: cageBin(m); break; case HOOP_BIN: hoopBin(m); break; case SF_BIN: sfBin(m); break; case POSTE_BOX: posteBox(m); break; case USPS_BOX: uspsBox(m); break; case HORODATEUR: horodateur(m); break; case METER: meter(m); break;
     case PARIS_SHELTER: parisShelter(m); break; case SF_SHELTER: sfShelter(m); break; case POTELET: potelet(m); break; case HYDRANT: hydrant(m); break; case CANNON: cannon(m); break;
+    case NEWS_LOW: newsBox(m, false); break; case NEWS_TALL: newsBox(m, true); break; case HOOP: bikeHoop(m); break; case BIKE: bicycle(m, false, false); break; case BIKE_STEP: bicycle(m, true, false); break; case BIKE_BASKET: bicycle(m, false, true); break; case BIKE_STEP_BASKET: bicycle(m, true, true); break;
+    case DOCK: bikeDock(m); break; case TERMINAL: bikeTerminal(m, false); break; case VELIB_TERMINAL: bikeTerminal(m, true); break; case PICNIC: picnicTable(m); break; case PARASOL: parasol(m); break; case TRIPLE_BIN: tripleBin(m); break; case POSTER_BOARD: posterBoard(m); break; case MAP_KIOSK: mapKiosk(m); break;
+    case BILLBOARD: billboard(m); break; case HUT: kiosk(m); break; case NEWSSTAND: parisKiosk(m); break; case MORRIS: morris(m); break; case SUCETTE: sucette(m, false); break; case SUCETTE_TALL: sucette(m, true); break; case SENIOR: senior(m); break; case CAFE_SLATE: cafeBoard(m, true); break; case CAFE_PAINTED: cafeBoard(m, false); break;
+    case TAP: tap(m); break; case SANISETTE: sanisette(m); break; case TREE_PIT: treePit(m, false); break; case TREE_GUARD: treePit(m, true); break; case GLASS_BELL: glassBell(m); break; case PLAY_TOWER: playTower(m); break; case SWINGS: swings(m, 2); break; case SWINGS3: swings(m, 3); break; case SWINGS4: swings(m, 4); break;
+    case CLIMB_NET: climbNet(m); break; case SPRING_RIDER: springRider(m); break; case GOAL: goal(m, 3.66, 2.44, false); break; case HANDBALL: goal(m, 1.5, 2.0, true); break; case RUGBY: rugbyPosts(m); break; case GRIDIRON: gridiron(m); break; case BASKET: basket(m); break; case NET_POST: netPost(m); break;
     default: if (kind >= DISH) dish(m, kind - DISH); else if (kind >= PLANTER && kind < FLOWER_BOX) planter(m, kind - PLANTER); else if (kind >= FLOWER_BOX && kind < CAGE_BIN) flowerBox(m, kind - FLOWER_BOX);
   }
   return m;
 }
 inline const char* nameOf(int kind) {
-  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak"}; return N[kind];
+  static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post"}; return N[kind];
 }
 }  // namespace fine
 }  // namespace geo
