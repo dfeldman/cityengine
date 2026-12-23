@@ -187,7 +187,7 @@ inline void billboard(MeshBuilder& out, const Edge& e, double u, double o, doubl
       ellipse(out, {c[0] + e.nx * 0.06, c[1] - h * 0.17, c[2] + e.nz * 0.06}, T, Y, N, bw * 0.09, h * 0.035, 6, {0.75, 0.2, 0.25}, MT);  // :112
     }
   }
-  const double tw = b.portrait ? w * 0.62 : w - 0.8, tu = b.portrait ? u - w * 0.17 : u;  // :107
+  const double tw = b.picture ? w - h - 0.5 : b.portrait ? w * 0.62 : w - 0.8, tu = b.picture ? u - h / 2 : b.portrait ? u - w * 0.17 : u;   // (port: beside the square picture, not under it)  // :107
   {
     SignSpec ss; ss.type = "flat"; ss.text = b.text; ss.h = h * (b.sub ? 0.32 : 0.45); ss.w = tw; ss.face = b.face ? *b.face : "block"; ss.weight = "bold"; ss.colour = b.ink; ss.lit = "front";  // :109
     signAt(out, e, tu, y0 + 0.15 + h * (b.sub ? 0.62 : 0.5), o + 0.3, ss);

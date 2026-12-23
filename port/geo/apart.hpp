@@ -6,8 +6,10 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <unordered_map>
 #include <unordered_set>
@@ -25,8 +27,8 @@ TUNE(double, COVERED, 0.985);
 TUNE(int, ROUNDS, 4);
 TUNE(double, WORK, 12e6);         // so many looks at a neighbour one mesh may cost in all its rounds (about .1 microsecond each); past it only faces larger than WORK_M2 are still asked about
 TUNE(double, WORK_M2, 0.25);
-TUNE(double, MANY, 250000);      // a mesh of more faces than this (the Louvre: 1.2 million, 3.8 s on a busy machine) is asked only about those larger than MANY_M2
-TUNE(double, MANY_M2, 0.03);
+TUNE(double, MANY, 250000);      // a mesh of more faces than this (the Louvre: 1.2 million) is asked only about those larger than MANY_M2 (a hand's breadth; it leaves 14 m2 there of 2900, .2 of them to be seen)
+TUNE(double, MANY_M2, 0.01);
 TUNE(double, SAME, 0.03);        // colours nearer than this are one
 TUNE(double, PAVE_FROM, -0.06);  // a model's paving: what lies between this
 TUNE(double, PAVE_TO, 0.45);     // ... and this over the ground
@@ -37,16 +39,28 @@ TUNE(double, PAVE_EDGE, 2.5);    // long edges of it are cut where they leave th
 TUNE(double, PAVE_OFF, 0.02);
 constexpr int PAVE_POLISHED = 3, PAVE_STONES = 22;   // surfaceTag granite, setts
 constexpr double CELL = 5, SLAB = 0.1;
+constexpr int GRIDS = 3; constexpr double GRID[GRIDS] = {1, 6, 36};
 
-struct Face { uint32_t mesh, t; double n[3], p[9], area; double lo[3], hi[3]; uint32_t own; };
+struct Face { uint32_t mesh, t, own, seen; float n[3], area, lo[3], hi[3]; };   // seen: the last one that looked at it
 struct Count { double looks = 0; double fights = 0; long pairs = 0, faces = 0, gone = 0, moved = 0; double at[3] = {0, 0, 0}, worst = 0; };   // fights: m2 of overlap; at: the largest one
+inline int64_t down(double v) { const int64_t i = (int64_t)v; return i - (v < (double)i); }
+using Meshes = std::vector<MeshBuilder*>;
 
+inline void corners(const MeshBuilder& m, uint32_t t, double* p) { const double* P = m.positions.data(); const uint32_t* v = &m.indices[t]; for (int k = 0; k < 3; k++) for (int q = 0; q < 3; q++) p[k * 3 + q] = P[(size_t)v[k] * 3 + q]; }
+/** do they only touch? seen along the axis the plane faces most: an edge of one with all of the other beyond it (nearly every pair of neighbours in a wall ends here) */
+inline bool beside(const double* a, const double* b, const float* n) {
+  const int k = std::fabs(n[0]) > std::fabs(n[1]) ? (std::fabs(n[0]) > std::fabs(n[2]) ? 0 : 2) : (std::fabs(n[1]) > std::fabs(n[2]) ? 1 : 2), u = (k + 1) % 3, w = (k + 2) % 3;
+  for (int s = 0; s < 2; s++) { const double *A = s ? b : a, *B = s ? a : b; for (int i = 0; i < 3; i++) { const double *p = A + 3 * i, *q = A + 3 * ((i + 1) % 3), *r = A + 3 * ((i + 2) % 3); const double dx = q[u] - p[u], dy = q[w] - p[w], e = 1e-5 * (std::fabs(dx) + std::fabs(dy)); const double in = dx * (r[w] - p[w]) - dy * (r[u] - p[u]), sg = in < 0 ? -1 : 1; bool out = true;
+      for (int j = 0; j < 3 && out; j++) out = sg * (dx * (B[3 * j + w] - p[w]) - dy * (B[3 * j + u] - p[u])) <= e; if (out) return true; } }
+  return false;
+}
 /** the overlap of b with a, seen along a's normal: its area, and how far apart the two planes are there */
-inline double overlap(const Face& a, const Face& b, double& gap) {
-  const int k = std::fabs(a.n[0]) > .9 ? 1 : 0; double e[3] = {0, 0, 0}; e[k] = 1; double u[3] = {e[1] * a.n[2] - e[2] * a.n[1], e[2] * a.n[0] - e[0] * a.n[2], e[0] * a.n[1] - e[1] * a.n[0]}; const double l = std::sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]); for (double& v : u) v /= l;
-  const double w[3] = {a.n[1] * u[2] - a.n[2] * u[1], a.n[2] * u[0] - a.n[0] * u[2], a.n[0] * u[1] - a.n[1] * u[0]};
-  using Q = std::array<double, 3>; const auto flat = [&](const double* p) { const double d[3] = {p[0] - a.p[0], p[1] - a.p[1], p[2] - a.p[2]}; return Q{d[0] * u[0] + d[1] * u[1] + d[2] * u[2], d[0] * w[0] + d[1] * w[1] + d[2] * w[2], d[0] * a.n[0] + d[1] * a.n[1] + d[2] * a.n[2]}; };
-  Q A[3], poly[2][10]; for (int i = 0; i < 3; i++) A[i] = flat(a.p + 3 * i), poly[0][i] = flat(b.p + 3 * i); int n = 3, cur = 0;
+inline double overlap(const double* a, const double* b, const float* nf, double& gap) {
+  const double nl = std::sqrt((double)nf[0] * nf[0] + (double)nf[1] * nf[1] + (double)nf[2] * nf[2]), N[3] = {nf[0] / nl, nf[1] / nl, nf[2] / nl};
+  const int k = std::fabs(N[0]) > .9 ? 1 : 0; double e[3] = {0, 0, 0}; e[k] = 1; double u[3] = {e[1] * N[2] - e[2] * N[1], e[2] * N[0] - e[0] * N[2], e[0] * N[1] - e[1] * N[0]}; const double l = std::sqrt(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]); for (double& v : u) v /= l;
+  const double w[3] = {N[1] * u[2] - N[2] * u[1], N[2] * u[0] - N[0] * u[2], N[0] * u[1] - N[1] * u[0]};
+  using Q = std::array<double, 3>; const auto flat = [&](const double* p) { const double d[3] = {p[0] - a[0], p[1] - a[1], p[2] - a[2]}; return Q{d[0] * u[0] + d[1] * u[1] + d[2] * u[2], d[0] * w[0] + d[1] * w[1] + d[2] * w[2], d[0] * N[0] + d[1] * N[1] + d[2] * N[2]}; };
+  Q A[3], poly[2][10]; for (int i = 0; i < 3; i++) A[i] = flat(a + 3 * i), poly[0][i] = flat(b + 3 * i); int n = 3, cur = 0;
   const double turn = (A[1][0] - A[0][0]) * (A[2][1] - A[0][1]) - (A[1][1] - A[0][1]) * (A[2][0] - A[0][0]) < 0 ? -1 : 1;
   for (int i = 0; i < 3 && n; i++) { const Q &p = A[i], &q = A[(i + 1) % 3]; const double dx = q[0] - p[0], dy = q[1] - p[1]; int m = 0; const auto side = [&](const Q& v) { return turn * (dx * (v[1] - p[1]) - dy * (v[0] - p[0])); };
     for (int j = 0; j < n; j++) { const Q &s = poly[cur][j], &t = poly[cur][(j + 1) % n]; const double ds = side(s), dt = side(t); if (ds >= 0) poly[1 - cur][m++] = s; if ((ds > 0 && dt < 0) || (ds < 0 && dt > 0)) { const double f = ds / (ds - dt); poly[1 - cur][m++] = {s[0] + (t[0] - s[0]) * f, s[1] + (t[1] - s[1]) * f, s[2] + (t[2] - s[2]) * f}; } }
@@ -58,67 +72,102 @@ inline double overlap(const Face& a, const Face& b, double& gap) {
 inline thread_local double SPENT = 0;   // looks so far in this settle()
 inline thread_local double CLOSE = 0;   // > 0: this instead of GAP, for the second look after the relief's carriers (12 mm before their walls on purpose)
 struct Pair { uint32_t a, b; double m2; };
-/** the cells (CELL wide) a face reaches: `go(key)` until it says true */
-template <class Go> inline bool cells(const Face& f, const Go& go) {
-  int a[3], b[3]; for (int q = 0; q < 3; q++) a[q] = (int)std::floor((f.lo[q] - .1) / CELL), b[q] = (int)std::floor((f.hi[q] + .1) / CELL);
-  for (int x = a[0]; x <= b[0]; x++) for (int y = a[1]; y <= b[1]; y++) for (int z = a[2]; z <= b[2]; z++) if (go((uint64_t)(x & 0x1fffff) << 42 | (uint64_t)(y & 0x1fffff) << 21 | (uint64_t)(z & 0x1fffff))) return true;
-  return false;
+
+
+inline uint64_t turnKey(const float* n) { return (uint64_t)(int)(n[0] * 24.f + 64.5f) << 16 | (uint64_t)(int)(n[1] * 24.f + 64.5f) << 8 | (uint64_t)(int)(n[2] * 24.f + 64.5f); }
+inline uint64_t mix(uint64_t h, uint64_t v) { h = (h ^ v) * 0xff51afd7ed558ccdull; return h ^ (h >> 32); }
+inline uint64_t cellKey(int64_t x, int64_t y, int64_t z, int g) { return (uint64_t)(x & 0xfffff) << 44 | (uint64_t)(y & 0xfffff) << 24 | (uint64_t)(z & 0xfffff) << 4 | (uint64_t)g; }
+/** normal, size and box of a face; false: too small to ask about */
+inline bool measure(const MeshBuilder& m, Face& f) {
+  double p[9]; corners(m, f.t, p); const double ux = p[3] - p[0], uy = p[4] - p[1], uz = p[5] - p[2], vx = p[6] - p[0], vy = p[7] - p[1], vz = p[8] - p[2], n[3] = {uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx}, L2 = n[0] * n[0] + n[1] * n[1] + n[2] * n[2]; if (!(L2 > 4 * LEAST_M2 * LEAST_M2)) return false;
+  const double L = std::sqrt(L2), *dn = &m.normals[(size_t)m.indices[f.t] * 3], s = (n[0] * dn[0] + n[1] * dn[1] + n[2] * dn[2] < 0 ? -1 : 1) / L; for (int q = 0; q < 3; q++) { f.n[q] = (float)(n[q] * s); f.lo[q] = (float)std::min({p[q], p[3 + q], p[6 + q]}); f.hi[q] = (float)std::max({p[q], p[3 + q], p[6 + q]}); } f.area = (float)(L / 2); return true;
 }
-inline bool touches(const Face& f, const std::unordered_set<uint64_t>& hot) { return cells(f, [&](uint64_t k) { return hot.count(k) > 0; }); }
-/** every pair of faces that fight. `own(mesh, corner)`: whose face it is */
-inline std::vector<Pair> fights(const std::vector<MeshBuilder*>& ms, std::vector<Face>& F, Count& c, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}, const std::unordered_set<uint64_t>* hot = nullptr) {
-  const double GAP_ = CLOSE > 0 ? CLOSE : GAP; F.clear(); size_t total = 0; for (auto* m : ms) total += m->indices.size() / 3; F.reserve(total); std::unordered_map<uint64_t, uint32_t> first; first.reserve(total * 2); std::vector<uint32_t> face, next; face.reserve(total * 2); next.reserve(total * 2);
-  std::vector<Pair> out; const auto mix = [](uint64_t h, int64_t v) { h ^= (uint64_t)v + 0x9e3779b97f4a7c15ull + (h << 6) + (h >> 2); return h * 0xff51afd7ed558ccdull; };
-  for (uint32_t mi = 0; mi < ms.size(); mi++) { const MeshBuilder& m = *ms[mi];
-    for (uint32_t t = 0; t + 2 < m.indices.size(); t += 3) {
-      Face f; f.mesh = mi; f.t = t; for (int k = 0; k < 3; k++) for (int q = 0; q < 3; q++) f.p[k * 3 + q] = m.positions[m.indices[t + k] * 3 + q];
-      const double ux = f.p[3] - f.p[0], uy = f.p[4] - f.p[1], uz = f.p[5] - f.p[2], vx = f.p[6] - f.p[0], vy = f.p[7] - f.p[1], vz = f.p[8] - f.p[2]; f.n[0] = uy * vz - uz * vy; f.n[1] = uz * vx - ux * vz; f.n[2] = ux * vy - uy * vx;
-      const double L = std::sqrt(f.n[0] * f.n[0] + f.n[1] * f.n[1] + f.n[2] * f.n[2]); if (!(L > 2 * LEAST_M2)) continue; const double* dn = &m.normals[m.indices[t] * 3]; const double s = (f.n[0] * dn[0] + f.n[1] * dn[1] + f.n[2] * dn[2] < 0 ? -1 : 1) / L; for (double& v : f.n) v *= s; f.area = L / 2;
-      for (int q = 0; q < 3; q++) f.lo[q] = std::min({f.p[q], f.p[3 + q], f.p[6 + q]}), f.hi[q] = std::max({f.p[q], f.p[3 + q], f.p[6 + q]}); f.own = own ? own(mi, m.indices[t]) : 0;
-      const uint32_t id = (uint32_t)F.size(); F.push_back(f); c.faces++; if (hot && !touches(f, *hot)) continue; if ((SPENT > WORK && f.area < WORK_M2) || (SPENT >= 0 && (double)total > MANY && f.area < MANY_M2)) continue; uint64_t hn = 7; for (double v : f.n) hn = mix(hn, std::lround(v * 24)); std::array<uint32_t, 24> met; int nm = 0;
-      const int a0 = (int)std::floor(f.lo[0] / CELL), a1 = (int)std::floor(f.hi[0] / CELL), b0 = (int)std::floor(f.lo[1] / CELL), b1 = (int)std::floor(f.hi[1] / CELL), c0 = (int)std::floor(f.lo[2] / CELL), c1 = (int)std::floor(f.hi[2] / CELL); if ((double)(a1 - a0 + 1) * (b1 - b0 + 1) * (c1 - c0 + 1) > 40000) continue;
-      for (int a = a0; a <= a1; a++) for (int b = b0; b <= b1; b++) for (int e = c0; e <= c1; e++) {
-        const double cx = (a + .5) * CELL, cy = (b + .5) * CELL, cz = (e + .5) * CELL, d = (f.p[0] - cx) * f.n[0] + (f.p[1] - cy) * f.n[1] + (f.p[2] - cz) * f.n[2]; if (std::fabs(d) > CELL * (std::fabs(f.n[0]) + std::fabs(f.n[1]) + std::fabs(f.n[2])) / 2 + .02) continue;
-        const int64_t s0 = (int64_t)std::floor(d / SLAB); const int64_t s1 = d / SLAB - (double)s0 > .5 ? s0 + 1 : s0 - 1;   // (its own slab and the nearer neighbour: a pair within GAP meets in one of them)
-        for (int64_t sl : {s0, s1}) { const uint64_t h = mix(mix(mix(mix(hn, a), b), e), sl); auto [it, fresh] = first.try_emplace(h, UINT32_MAX);
-          for (uint32_t q = it->second; q != UINT32_MAX; q = next[q]) { SPENT++; const uint32_t o = face[q]; if (o == id) continue; const Face& g = F[o]; bool apart_ = false; for (int k = 0; k < 3; k++) apart_ = apart_ || g.lo[k] > f.hi[k] + GAP_ || g.hi[k] < f.lo[k] - GAP_; if (apart_) continue; if (g.n[0] * f.n[0] + g.n[1] * f.n[1] + g.n[2] * f.n[2] < .9995) continue;
-            bool had = false; for (int k = 0; k < std::min(nm, 24) && !had; k++) had = met[(size_t)k] == o; if (had) continue; double gap = 0; const double m2 = overlap(f, g, gap); if (m2 < LEAST_M2 || std::fabs(gap) > GAP_) continue; if (nm >= 24) { bool d2 = false; for (size_t k = out.size(); k-- > 0 && out[k].b == id && !d2;) d2 = out[k].a == o; if (d2) continue; }
-            met[(size_t)(nm++ % 24)] = o; if (nm > 24) nm = 24; out.push_back({o, id, m2}); c.pairs++; c.fights += m2; if (m2 > c.worst) { c.worst = m2; for (int k = 0; k < 3; k++) c.at[k] = (f.p[k] + f.p[3 + k] + f.p[6 + k]) / 3; } }
-          face.push_back(id); next.push_back(it->second); it->second = (uint32_t)face.size() - 1; }
-      }
-    } }
-  c.looks = SPENT; return out;
+/** `own(mesh, corner)`: whose face it is */
+inline void scan(const Meshes& ms, std::vector<Face>& F, const std::function<uint32_t(uint32_t, uint32_t)>& own) {
+  F.clear(); size_t total = 0; for (auto* m : ms) total += m->indices.size() / 3; F.reserve(total);
+  for (uint32_t mi = 0; mi < ms.size(); mi++) { const MeshBuilder& m = *ms[mi]; for (uint32_t t = 0; t + 2 < m.indices.size(); t += 3) { Face f; f.mesh = mi; f.t = t; f.seen = 0; if (!measure(m, f)) continue; f.own = own ? own(mi, m.indices[t]) : 0; F.push_back(f); } }
+}
+/** the planes and CELLs something moved in (hashed: a few too many are asked again, none too few) */
+struct Hot { std::vector<uint64_t> bit = std::vector<uint64_t>(16384, 0); uint64_t turn[64] = {};   // turn: the ways moved faces look, a quick no for most
+  template <class Go> static bool cells(const Meshes& ms, const Face& f, const Go& go) { const MeshBuilder& m = *ms[f.mesh]; const double* p = &m.positions[(size_t)m.indices[f.t] * 3]; const int64_t s = down((p[0] * f.n[0] + p[1] * f.n[1] + p[2] * f.n[2]) / .25); int a[3], b[3]; for (int q = 0; q < 3; q++) a[q] = (int)down((f.lo[q] - .1) / CELL), b[q] = (int)down((f.hi[q] + .1) / CELL);
+    for (int x = a[0]; x <= b[0]; x++) for (int y = a[1]; y <= b[1]; y++) for (int z = a[2]; z <= b[2]; z++) if (go(mix(turnKey(f.n) << 32 | 7, cellKey(x, y, z, 3)), s)) return true; return false; }
+  static uint32_t way(const Face& f) { return (uint32_t)turnKey(f.n) * 2654435761u >> 20; }
+  void add(const Meshes& ms, const Face& f) { turn[way(f) >> 6] |= 1ull << (way(f) & 63); cells(ms, f, [&](uint64_t h, int64_t s) { for (int64_t k = s - 1; k <= s + 1; k++) { const uint64_t v = mix(h, (uint64_t)k); bit[v >> 6 & 16383] |= 1ull << (v & 63); } return false; }); }
+  bool has(const Meshes& ms, const Face& f) const { if (!(turn[way(f) >> 6] >> (way(f) & 63) & 1)) return false; return cells(ms, f, [&](uint64_t h, int64_t s) { const uint64_t v = mix(h, (uint64_t)s); return (bit[v >> 6 & 16383] >> (v & 63) & 1) != 0; }); } };
+
+/** every pair of faces that fight. A grid by plane in three sizes: the large faces first, each face asks the grids of its own size and up, so a small one never meets a large one twice and a large one never looks through the small */
+inline std::vector<Pair> match(const Meshes& ms, std::vector<Face>& F, Count& c, const std::vector<char>* dead = nullptr, const Hot* hot = nullptr) {
+  const double GAP_ = CLOSE > 0 ? CLOSE : GAP; std::vector<Pair> out; const uint32_t N = (uint32_t)F.size(); if (!N) return out; static thread_local uint32_t STAMP = 0; if (STAMP > UINT32_MAX - 2 * N - 2 || !hot) { STAMP = 0; for (Face& f : F) f.seen = 0; } const uint32_t from = STAMP + 1; STAMP += N;   // (seen: from + the face that looked)
+  struct Slot { uint32_t key, head; }; std::vector<Slot> tab; size_t mask = 0, used = 0; std::vector<uint32_t> face, next;
+  const auto resize = [&](size_t n) { std::vector<Slot> old; old.swap(tab); tab.assign(n, {0, UINT32_MAX}); mask = n - 1; for (const Slot& s : old) if (s.head != UINT32_MAX) { size_t i = s.key & mask; while (tab[i].head != UINT32_MAX) i = (i + 1) & mask; tab[i] = s; } };
+  { size_t n = 1024; const size_t w = hot ? N / 32 : N / 3; while (n < w) n *= 2; resize(n); face.reserve(hot ? N / 8 : N + N / 4); next.reserve(hot ? N / 8 : N + N / 4); }
+  const float least = SPENT >= 0 && N > MANY ? (float)MANY_M2 : 0.f; c.faces += N; std::vector<uint32_t> bySize[GRIDS]; for (uint32_t i = 0; i < N; i++) { const Face& f = F[i]; if (f.area < least || (dead && (*dead)[i]) || (hot && !hot->has(ms, f))) continue; const float x = std::max({f.hi[0] - f.lo[0], f.hi[1] - f.lo[1], f.hi[2] - f.lo[2]}); int g = 0; while (g < GRIDS - 1 && x > GRID[g]) g++; bySize[g].push_back(i); }
+  std::vector<uint64_t> plane[GRIDS]; for (int g = 1; g < GRIDS; g++) plane[g].assign(1 << 14, 0);   // is there anything of that size in this plane at all? (hashed)
+  double looks = 0;
+  for (int own_ = GRIDS - 1; own_ >= 0; own_--) { for (const uint32_t id : bySize[own_]) {
+    Face& f = F[id]; if (SPENT + looks > WORK && f.area < WORK_M2) continue; const uint32_t me = from + id; f.seen = me; double P[9]; corners(*ms[f.mesh], f.t, P); const uint64_t hn = turnKey(f.n) << 32 | 7;
+    const double d0 = P[0] * f.n[0] + P[1] * f.n[1] + P[2] * f.n[2]; const int64_t wide = down(d0 / 4);
+    for (int g = own_; g < GRIDS; g++) { if (bySize[g].empty()) continue;
+      if (g > own_) { bool some = false; for (int64_t s : {wide, d0 / 4 - (double)wide < .5 ? wide - 1 : wide + 1}) { const uint64_t h = mix(hn, (uint64_t)s); some = some || (plane[g][h >> 6 & 16383] >> (h & 63) & 1); } if (!some) continue; }
+      const double S = GRID[g]; int a[3], b[3]; double cells = 1; for (int q = 0; q < 3; q++) a[q] = (int)down((f.lo[q] - GAP_) / S), b[q] = (int)down((f.hi[q] + GAP_) / S), cells *= b[q] - a[q] + 1; if (cells > 40000) continue;
+      const double reach = S * (std::fabs(f.n[0]) + std::fabs(f.n[1]) + std::fabs(f.n[2])) / 2 + .02;
+      for (int x = a[0]; x <= b[0]; x++) for (int y = a[1]; y <= b[1]; y++) for (int z = a[2]; z <= b[2]; z++) {
+        const double d = (P[0] - (x + .5) * S) * f.n[0] + (P[1] - (y + .5) * S) * f.n[1] + (P[2] - (z + .5) * S) * f.n[2]; if (std::fabs(d) > reach) continue;
+        const double sl = d / SLAB; const int64_t s0 = down(sl); const double r = (sl - (double)s0) * SLAB, eps = GAP_ + .002; const uint64_t hc = mix(hn, cellKey(x, y, z, g)); const int64_t s1 = r < eps ? s0 - 1 : r > SLAB - eps ? s0 + 1 : s0;
+        for (int two = 0; two < (s1 == s0 ? 1 : 2); two++) { const uint32_t key = (uint32_t)mix(hc, two ? s1 : s0); size_t i = key & mask; while (tab[i].head != UINT32_MAX && tab[i].key != key) i = (i + 1) & mask;
+          for (uint32_t q = tab[i].head; q != UINT32_MAX; q = next[q]) { looks++; const uint32_t o = face[q]; Face& G = F[o]; if (G.seen == me) continue; G.seen = me; if (G.lo[0] > f.hi[0] + GAP_ || G.hi[0] < f.lo[0] - GAP_ || G.lo[1] > f.hi[1] + GAP_ || G.hi[1] < f.lo[1] - GAP_ || G.lo[2] > f.hi[2] + GAP_ || G.hi[2] < f.lo[2] - GAP_) continue;
+            if (G.n[0] * f.n[0] + G.n[1] * f.n[1] + G.n[2] * f.n[2] < .9995f) continue; double B[9]; corners(*ms[G.mesh], G.t, B); if (beside(P, B, f.n)) continue; double gap = 0; const double m2 = overlap(P, B, f.n, gap); if (m2 < LEAST_M2 || std::fabs(gap) > GAP_) continue;
+            out.push_back({std::min(o, id), std::max(o, id), m2}); c.pairs++; c.fights += m2; if (m2 > c.worst) { c.worst = m2; for (int k = 0; k < 3; k++) c.at[k] = (P[k] + P[3 + k] + P[6 + k]) / 3; } }
+          if (!two && g == own_) { if (tab[i].head == UINT32_MAX) { tab[i].key = key; used++; } face.push_back(id); next.push_back(tab[i].head); tab[i].head = (uint32_t)face.size() - 1; if (used * 10 > tab.size() * 7) resize(tab.size() * 2); } }
+      } }
+    if (own_) { const uint64_t h = mix(hn, (uint64_t)wide); plane[own_][h >> 6 & 16383] |= 1ull << (h & 63); }
+  } }
+  SPENT += looks; c.looks = SPENT; return out;
+}
+inline std::vector<Pair> fights(const Meshes& ms, std::vector<Face>& F, Count& c, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}) { scan(ms, F, own); return match(ms, F, c); }
+
+/** do two faces look alike? (where they do, their fight shows nothing) */
+inline bool alike(const Meshes& ms, const Face& a, const Face& b, bool owned) {
+  if (a.mesh != b.mesh && ms.size() > 1 && !owned) return false; const auto &A = *ms[a.mesh], &B = *ms[b.mesh]; const uint32_t i = A.indices[a.t], j = B.indices[b.t]; for (int k = 0; k < 4; k++) if (std::fabs(A.colors[i * 4 + k] - B.colors[j * 4 + k]) > (k == 3 ? .004 : SAME)) return false; const double u = A.uvs[i * 2], v = B.uvs[j * 2]; return (u < -90) == (v < -90) && (u > -90 || std::fabs(u - v) < .5);
 }
 
-/** one round of the rule. `keep`: the index ranges must stay as they are (a model in pieces): a face that goes becomes a point */
-inline Count round(const std::vector<MeshBuilder*>& ms, bool keep, const std::function<uint32_t(uint32_t, uint32_t)>& own, std::unordered_set<uint64_t>& hot, bool again) {
-  Count c; if (!ON) return c; std::vector<Face> F; const std::vector<Pair> P = fights(ms, F, c, own, again ? &hot : nullptr); hot.clear(); if (P.empty()) return c;
+/** a mesh as settle() left it: what was only added to since is asked about where it was added */
+struct Settled { size_t v = 0, t = 0; uint64_t sum = 0;
+  static uint64_t add(const MeshBuilder& m, size_t v, size_t t) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < v; i++) { uint64_t x; std::memcpy(&x, &m.positions[i], 8); h = (h ^ x) * 0x9e3779b97f4a7c15ull; h ^= h >> 29; } for (size_t i = 0; i < t; i++) h = (h ^ m.indices[i]) * 0x100000001b3ull; return h; }
+  void take(const MeshBuilder& m) { v = m.positions.size(); t = m.indices.size(); sum = add(m, v, t); }
+  bool holds(const MeshBuilder& m) const { return v && m.positions.size() >= v && m.indices.size() >= t && add(m, v, t) == sum; } };
+inline thread_local Settled LAST;
+
+/** the rule: what stepped out may meet what stood in front already, so it is asked again while anything fights. `keep`: the index ranges must stay as they are (a model in pieces): a face that goes becomes a point */
+inline Count settle(const Meshes& ms, bool keep = false, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}, const Settled* was = nullptr) {
+  SPENT = 0; Count c; if (!ON) return c; std::vector<Face> F; scan(ms, F, own); std::unique_ptr<Hot> fresh; if (was) { fresh.reset(new Hot()); for (const Face& f : F) if (f.t >= was->t) fresh->add(ms, f); }
+  std::vector<Pair> P = match(ms, F, c, nullptr, fresh.get()); if (P.empty()) return c; const uint32_t N = (uint32_t)F.size();
   // faces that share corners in one plane move together
-  std::vector<uint32_t> up(F.size()); std::iota(up.begin(), up.end(), 0u); const auto root = [&](uint32_t i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; };
-  std::vector<size_t> base(ms.size() + 1, 0); for (size_t i = 0; i < ms.size(); i++) base[i + 1] = base[i] + ms[i]->positions.size() / 3; std::vector<uint32_t> head(base.back(), UINT32_MAX), nxt(F.size() * 3);   // corner -> its faces
-  for (uint32_t i = 0; i < F.size(); i++) { const MeshBuilder& m = *ms[F[i].mesh]; for (uint32_t k = 0; k < 3; k++) { uint32_t& h = head[base[F[i].mesh] + m.indices[F[i].t + k]]; for (uint32_t q = h; q != UINT32_MAX; q = nxt[q]) { const uint32_t o = q / 3; if (F[o].n[0] * F[i].n[0] + F[o].n[1] * F[i].n[1] + F[o].n[2] * F[i].n[2] > .9999) up[root(i)] = root(o); } nxt[i * 3 + k] = h; h = i * 3 + k; } }
-  std::vector<double> size(F.size(), 0); for (uint32_t i = 0; i < F.size(); i++) size[root(i)] += F[i].area;
+  std::vector<uint32_t> up(N); std::iota(up.begin(), up.end(), 0u); const auto root = [&](uint32_t i) { while (up[i] != i) i = up[i] = up[up[i]]; return i; };
+  { std::vector<size_t> base(ms.size() + 1, 0); for (size_t i = 0; i < ms.size(); i++) base[i + 1] = base[i] + ms[i]->positions.size() / 3; std::vector<uint32_t> head(base.back(), UINT32_MAX), nxt((size_t)N * 3);   // corner -> its faces
+    for (uint32_t i = 0; i < N; i++) { const MeshBuilder& m = *ms[F[i].mesh]; for (uint32_t k = 0; k < 3; k++) { uint32_t& h = head[base[F[i].mesh] + m.indices[F[i].t + k]]; for (uint32_t q = h; q != UINT32_MAX; q = nxt[q]) { const uint32_t o = q / 3; if (F[o].n[0] * F[i].n[0] + F[o].n[1] * F[i].n[1] + F[o].n[2] * F[i].n[2] > .9999f) up[root(i)] = root(o); } nxt[(size_t)i * 3 + k] = h; h = i * 3 + k; } } }
+  std::vector<double> size(N, 0); for (uint32_t i = 0; i < N; i++) size[root(i)] += F[i].area; std::vector<char> gone(N, 0); std::vector<double> hid(N, 0);
   const auto lesser = [&](uint32_t a, uint32_t b) { if (F[a].own != F[b].own) return F[a].own > F[b].own ? a : b; const uint32_t ra = root(a), rb = root(b); if (ra == rb) return std::max(a, b); if (std::fabs(size[ra] - size[rb]) > 1e-4 * std::max(size[ra], size[rb])) return size[ra] < size[rb] ? a : b; return ra > rb ? a : b; };
-  const auto same = [&](const Face& a, const Face& b) { if (a.mesh != b.mesh && ms.size() > 1 && !own) return false; const auto &A = *ms[a.mesh], &B = *ms[b.mesh]; const uint32_t i = A.indices[a.t], j = B.indices[b.t]; for (int k = 0; k < 4; k++) if (std::fabs(A.colors[i * 4 + k] - B.colors[j * 4 + k]) > (k == 3 ? .004 : SAME)) return false; const double u = A.uvs[i * 2], v = B.uvs[j * 2]; return (u < -90) == (v < -90) && (u > -90 || std::fabs(u - v) < .5); };
-  std::vector<double> hid(F.size(), 0); std::vector<std::pair<uint32_t, uint32_t>> under; for (const Pair& p : P) { const uint32_t l = lesser(p.a, p.b), g = l == p.a ? p.b : p.a; under.push_back({l, g}); if (F[l].own != F[g].own || same(F[l], F[g])) hid[l] += p.m2; }
-  std::vector<char> gone(F.size(), 0); for (uint32_t i = 0; i < F.size(); i++) if (hid[i] >= COVERED * F[i].area) gone[i] = 1, c.gone++;
-  std::map<uint32_t, int> level; for (int pass = 0; pass < 4; pass++) for (auto& [l, g] : under) if (!gone[l] && !gone[g]) { const uint32_t a = root(l), b = root(g); if (a == b) continue; const int want = (level.count(b) ? level[b] : 0) + 1; if (want <= 4 && level[a] < want) level[a] = want; }
-  // (a corner that moves with one plane may belong to another: it gives by a finger's breadth there)
-  std::unordered_map<uint64_t, char> done; for (uint32_t i = 0; i < F.size(); i++) { const auto it = level.find(root(i)); if (gone[i] || it == level.end() || !it->second) continue; MeshBuilder& m = *ms[F[i].mesh]; c.moved++; cells(F[i], [&](uint64_t k) { hot.insert(k); return false; }); for (int k = 0; k < 3; k++) { const uint32_t v = m.indices[F[i].t + k]; if (!done.try_emplace((uint64_t)F[i].mesh << 32 | v, 1).second) continue; for (int q = 0; q < 3; q++) m.positions[v * 3 + q] += F[i].n[q] * STEP * it->second; } }
-  if (c.gone) { for (uint32_t i = 0; i < F.size(); i++) if (gone[i]) { auto& x = ms[F[i].mesh]->indices; x[F[i].t + 1] = x[F[i].t + 2] = x[F[i].t]; }
+  Hot hot; for (int r = 0; r < ROUNDS; r++) {
+    if (r) { Count d; P = match(ms, F, d, &gone, &hot); hot = Hot(); if (P.empty()) break; c.looks = d.looks; }
+    std::vector<std::pair<uint32_t, uint32_t>> under; std::vector<uint32_t> hit; for (const Pair& p : P) { const uint32_t l = lesser(p.a, p.b), g = l == p.a ? p.b : p.a; under.push_back({l, g}); if (F[l].own != F[g].own || alike(ms, F[l], F[g], (bool)own)) { if (hid[l] == 0) hit.push_back(l); hid[l] += p.m2; } }
+    long went = 0, moved = 0; for (uint32_t i : hit) { if (hid[i] >= COVERED * F[i].area) gone[i] = 1, went++; hid[i] = 0; }
+    std::map<uint32_t, int> level; for (int pass = 0; pass < 4; pass++) for (auto& [l, g] : under) if (!gone[l] && !gone[g]) { const uint32_t a = root(l), b = root(g); if (a == b) continue; const int want = (level.count(b) ? level[b] : 0) + 1; if (want <= 4 && level[a] < want) level[a] = want; }
+    // (a corner that moves with one plane may belong to another: it gives by a finger's breadth there)
+    if (!level.empty()) { std::vector<uint8_t> lev(N, 0); for (auto& kv : level) lev[kv.first] = (uint8_t)kv.second; std::unordered_map<uint64_t, char> done; std::vector<uint32_t> mv; for (uint32_t i = 0; i < N; i++) { if (gone[i]) continue; const int by = lev[root(i)]; if (!by) continue; MeshBuilder& m = *ms[F[i].mesh]; moved++; mv.push_back(i); hot.add(ms, F[i]); for (int k = 0; k < 3; k++) { const uint32_t v = m.indices[F[i].t + k]; if (!done.try_emplace((uint64_t)F[i].mesh << 32 | v, 1).second) continue; for (int q = 0; q < 3; q++) m.positions[(size_t)v * 3 + q] += F[i].n[q] * STEP * by; } }
+      for (uint32_t i : mv) { measure(*ms[F[i].mesh], F[i]); hot.add(ms, F[i]); } }
+    c.gone += went; c.moved += moved; if (!moved) break;
+  }
+  if (c.gone) { for (uint32_t i = 0; i < N; i++) if (gone[i]) { auto& x = ms[F[i].mesh]->indices; x[F[i].t + 1] = x[F[i].t + 2] = x[F[i].t]; }
     if (!keep) for (auto* m : ms) { size_t w = 0; auto& x = m->indices; for (size_t t = 0; t + 2 < x.size(); t += 3) if (x[t] != x[t + 1] || x[t] != x[t + 2]) { x[w] = x[t]; x[w + 1] = x[t + 1]; x[w + 2] = x[t + 2]; w += 3; } x.resize(w); } }
-  return c;
-}
-
-/** the rule: what stepped out may meet what stood in front already, so it is asked again while anything fights */
-inline Count settle(const std::vector<MeshBuilder*>& ms, bool keep = false, const std::function<uint32_t(uint32_t, uint32_t)>& own = {}) {
-  SPENT = 0; std::unordered_set<uint64_t> hot; Count c = round(ms, keep, own, hot, false); for (int i = 1; i < ROUNDS; i++) { if (!c.gone && !c.moved) break; const Count d = round(ms, keep, own, hot, true); c.gone += d.gone; c.moved += d.moved; c.looks = d.looks; if (d.pairs == 0 || (!d.gone && !d.moved)) break; }
   return c;
 }
 
 /** once more when finish and relief have laid their thin carriers: what lies within 4 mm there */
 TUNE(double, GAP_CARRIERS, 0.004);
-inline Count settleCarriers(MeshBuilder& m, bool keep) { CLOSE = GAP_CARRIERS; const Count c = settle({&m}, keep); CLOSE = 0; return c; }
+inline Count settleCarriers(MeshBuilder& m, bool keep) { const bool same = LAST.holds(m); if (same && m.indices.size() == LAST.t) return Count(); CLOSE = GAP_CARRIERS; const Count c = settle({&m}, keep, {}, same ? &LAST : nullptr); CLOSE = 0; return c; }
+/** a landmark, before finish and relief: remembers what it left for settleCarriers */
+inline Count settleModel(MeshBuilder& m, bool keep) { const Count c = settle({&m}, keep); LAST.take(m); return c; }
 
 /** the houses of a tile, all styles together: whose a face is, its foot and seed say (uvs2) */
 inline Count houses(std::map<std::string, MeshBuilder>& by, bool count = false) {

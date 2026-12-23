@@ -736,7 +736,9 @@ void vertex() {
   vWorld = wp.xyz;
   // camera-relative (owner, 2026-12-04: z-fighting on every window at Versailles, 16 km out): see bindCameraRelative
   bjs_pos = vpRel * vec4(wp.xyz - camPos, 1.0);
+#ifndef ENGINE_SHADOW
   bjs_pos.z *= 1.0 + LANDMARK_OVER;   // reversed depth: nearer by this share of the distance, so where a generic house or the street has a face in the same place the landmark wins at any distance
+#endif   // (not in the sun's picture: its depth is even, 1400 m of it, so this share put every landmark 7 cm nearer the sun than it stands, and each shaded itself in fine stripes)
   vNormal = normalize(mat3(world) * normal);
   vColour = vec4(color.rgb, step(0.4, color.a) * (1.0 - step(0.9, color.a)));
   vView = normalize(wp.xyz - eye);

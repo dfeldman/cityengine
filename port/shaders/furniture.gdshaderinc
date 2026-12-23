@@ -47,8 +47,8 @@ void fragment() {
   if (k < 2.5 || k == 14.0 || k == 5.0 || k == 28.0) {   // paint baked on steel, or thick on cast iron: scratches and dents, flakes gone on the old ones, rust from the foot up and in streaks, dust near the ground
     bool cast = k > 2.5 && k < 27.0; m.alb = c * (0.92 + 0.16 * blot); m.rough = (cast ? 0.5 : 0.42) + 0.14 * blot; m.metal = k == 5.0 ? 0.1 : 0.0; float r = m.rough; vec3 b = m.alb;
     if (scan > 0.01) {
-      tr_lay(M_METAL_PAINT, 0.7, 0.55 * scan, (cast ? 0.6 : 0.35) * scan, 0.0, vB.w, p, gx, gy, ax, b, n, r); float f = smoothstep(FU_FLAKE, 1.0, old); if (f > 0.02) tr_lay(M_METAL_FLAKE, 0.8, 0.85 * f * scan, 0.5 * f * scan, 0.0, vB.w + 0.3, p, gx, gy, ax, b, n, r);
-      float rust = smoothstep(FU_RUST, FU_RUST + 0.10, tr_noise(flat_ * 17.0 + vB.w * 90.0) * 0.5 + tr_noise(flat_ * 61.0) * 0.22 + 0.34 * foot * old + 0.10 * old) * scan; if (rust > 0.01) tr_lay(M_RUST, 0.6, 0.9 * rust, 0.6 * rust, rust, vB.w, p, gx, gy, ax, b, n, r);
+      tr_lay(M_METAL_PAINT, 0.7, 0.55 * scan, (cast ? 0.6 : 0.35) * scan, 0.0, vB.w, p, gx, gy, ax, b, n, r); float box = k == 28.0 ? 1.0 : 0.0, f = smoothstep(FU_FLAKE, 1.0, old) * (1.0 - 0.8 * box); if (f > 0.02) tr_lay(M_METAL_FLAKE, 0.8, 0.85 * f * scan, 0.5 * f * scan, 0.0, vB.w + 0.3, p, gx, gy, ax, b, n, r);
+      float rust = smoothstep(FU_RUST + 0.16 * box, FU_RUST + 0.10 + 0.16 * box, tr_noise(flat_ * 17.0 + vB.w * 90.0) * 0.5 + tr_noise(flat_ * 61.0) * 0.22 + 0.34 * foot * old + 0.10 * old) * scan; if (rust > 0.01) tr_lay(M_RUST, 0.6, 0.9 * rust, 0.6 * rust, rust, vB.w, p, gx, gy, ax, b, n, r);
       float run = tr_noise(vec2(flat_.x * 70.0, flat_.y * 2.6) + vB.w * 30.0); b = mix(b, b * vec3(0.72, 0.52, 0.36), smoothstep(0.66, 0.95, run) * 0.55 * old * scan * step(a.y, 0.6));
     }
     b = mix(b, mix(vec3(0.20, 0.19, 0.18), vec3(0.11, 0.045, 0.02), smoothstep(0.45, 0.7, tr_noise(p.xy * 40.0 + p.z * 40.0)) * 0.7), worn); r = mix(r, 0.5, worn); m.metal = max(m.metal, 0.5 * worn);
