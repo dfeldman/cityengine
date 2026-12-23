@@ -4,6 +4,7 @@
 #include "quality.h"
 #include "../../geo/cemeteries.hpp"
 #include "../../geo/overhead.hpp"
+#include "../../geo/street_rails.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -144,8 +145,8 @@ void CemeteriesBuilder::tile(const std::string& key, int tx, int tz, TileGround&
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 struct OverheadBuilder::Impl {
-  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = true, debug = false;
-  std::atomic<long> nTiles{0}, nRails{0}, nTris{0};
+  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = true, rails = true, debug = false;
+  std::atomic<long> nTrack{0}, nTiles{0}, nRails{0}, nTris{0};
 };
 OverheadBuilder::OverheadBuilder() {}
 OverheadBuilder::~OverheadBuilder() {}
@@ -155,15 +156,21 @@ long OverheadBuilder::builtTris() const { return I ? I->nTris.load() : 0; }
 void OverheadBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_OVERDEBUG");
-  m.on = gq::cfg().overhead && !envOn("GP_NOOVERHEAD") && !envOn("GP_NOEXTRAS");
+  m.rails = !envOn("GP_NORAILS"); m.on = gq::cfg().overhead && !envOn("GP_NOOVERHEAD") && !envOn("GP_NOEXTRAS");
 }
 
 void OverheadBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
-  if (!I || !I->on) return;
+  if (!I || !I->cd) return;
   Impl& m = *I;
   const geo::TileData* own = m.cd->tileAt(key);
   if (!own || own->rails.empty()) return;
   geo::Terrain& terrain = *m.city->terrain;
+  if (m.rails) {   // the track itself (street-rails.ts): under a street's corridor a Paris main line stays on its bed
+    geo::MeshBuilder t; const bool paris = m.cd->regionId == "paris"; const double x0 = tx * m.TILE, z0 = tz * m.TILE;
+    geo::streetrails::streetRails(t, own->rails, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, [&terrain, paris](double x, double z) { const double h = terrain.heightAt(x, z); if (!paris) return h; const double raw = terrain.rawHeightAt(x, z); return h - raw > 1.5 ? raw : h; }, [&](double x, double z) { return x >= x0 && x < x0 + m.TILE && z >= z0 && z < z0 + m.TILE; });
+    if (!t.indices.empty()) { Part p; p.name = "streetRails:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0; p.d = pack(t, true); out.parts.push_back(std::move(p)); m.nTrack += (long)t.indices.size() / 3; if (m.debug) std::fprintf(stderr, "[rails] %s: %zu lines %zu tris\n", key.c_str(), own->rails.size(), t.indices.size() / 3); }
+  }
+  if (!m.on) return;
   const std::function<double(double, double)> ground = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
   // game.ts:1774 blocked = city.furnitureNear(x, z, 1.6): the 3x3 tiles' point furniture (the signals have their own grid)
   const std::function<bool(double, double)> blocked = [&](double x, double z) {

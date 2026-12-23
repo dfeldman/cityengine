@@ -133,7 +133,11 @@ inline bool isTunnel(const RideEdge& e) {
   }
   return false;
 }
-inline double tourEdgeCost(const RideEdge& e) { return isTunnel(e) ? TOUR_TUNNEL_COST : 1; }
+TUNE(double, MOTORWAY_COST, 1000);   // for someone who stands on one: to its next way off
+inline double bikeEdgeCost(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e) ? MOTORWAY_COST : 1; }
+inline bool bikeSkips(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e); }
+inline double tourEdgeCost(const RideEdge& e) { return bikeSkips(e) ? MOTORWAY_COST : isTunnel(e) ? TOUR_TUNNEL_COST : 1; }
+inline bool tourSkips(const RideEdge& e) { return isTunnel(e) || bikeSkips(e); }
 using CostFn = std::function<double(const RideEdge&)>;
 
 // route.ts:226 planRoute
@@ -156,10 +160,11 @@ inline void warmRoute(const RideGraph& g) {
   if (!g.edgeList.empty() && !g.edgeList[0].points.empty()) nearestOnGraph(g, g.edgeList[0].points[0]);
 }
 
-inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point target, std::optional<OnGraph> onGraph, const CostFn& cost = nullptr) {
+inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point target, std::optional<OnGraph> onGraph, const CostFn& cost = nullptr, bool anyRoad = false) {
   const RideEdge* herep = g.findEdge(from.edgeId);
   if (!herep || !onGraph) return std::nullopt;
   const RideEdge& here = *herep;
+  const bool keepOff = NO_MOTORWAY && !anyRoad && !carsOnly(here);   // (where only a motorway leads there is no way: Treasure Island)
   const RideEdge& goal = g.edge(onGraph->edgeId);
   (void)target;
   if (goal.id == here.id) {
@@ -207,7 +212,7 @@ inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point t
     for (Id eid : ai->second) {
       if (eid == here.id) continue;
       const RideEdge& e = g.edge(eid);
-      if (againstFreeway(e, n)) continue;
+      if (againstFreeway(e, n) || (keepOff && carsOnly(e))) continue;
       const Id m = e.a == n ? e.b : e.a;
       const bool twin = n == aheadNode && m == behindNode && e.length < TWIN_LOOP;
       const double extra = cost ? e.length * (cost(e) - 1) : 0;

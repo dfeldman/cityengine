@@ -53,7 +53,7 @@ inline void nearUvs(MeshBuilder& out, size_t base) {
 inline bool underWheels(const City& c, const TileArea& a) {
   if (!ON || a.kind != "paved" || a.brick) return false; if (a.surface) return *a.surface == "cobblestone";
   Ring r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]});
-  return square(c, r) >= 0 || (!a.tint && plazaType(paris(c), r) == PLAZA_TYPE_setts);
+  return square(c, r) >= 0 || (!a.parking && plazaType(paris(c), r) == PLAZA_TYPE_setts);
 }
 }  // namespace setts
 }  // namespace geo

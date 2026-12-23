@@ -12,7 +12,7 @@ namespace shop_display {
 using Mode = shop_signs::Mode;
 
 TUNE(double, OPEN_SF, 0.45); TUNE(double, OPEN_PARIS, 0.5);   // (Paris: only a kebab, a late grocery, a phone shop: the owner)
-TUNE(double, NEON_PIC_SF, 0.28); TUNE(double, NEON_PIC_PARIS, 0.07); TUNE(double, PICTURE_SHARE, 0.3); TUNE(double, GLASS_NAME, 0.3); TUNE(double, MENU_SHARE, 0.75); TUNE(double, POSTER_SHARE, 0.4); TUNE(double, CARD_SHARE, 0.5);
+TUNE(double, NEON_PIC_SF, 0.28); TUNE(double, NEON_PIC_PARIS, 0.07); TUNE(double, PICTURE_SHARE, 0.3); TUNE(double, GLASS_NAME, 0.42); TUNE(double, MENU_SHARE, 0.75); TUNE(double, POSTER_SHARE, 0.4); TUNE(double, CARD_SHARE, 0.5);
 TUNE(double, CHALK_SHARE, 0.55); TUNE(double, CHALK_PAVE, 2.3);
 
 /** the pictures, as a decal and as a neon tube (signs-port.gdshaderinc shopPicture, neonPicture); -1 none */
@@ -63,7 +63,7 @@ inline void glass(MeshBuilder& out, const letters::Glyphs& G, const shop_signs::
   const auto paper = [&](double t, double y, double hw, double hh, const V3& c, int id) { if (y + hh > s.lintel - 0.02 || y - hh < s.sill + 0.02 || !take(t, y, hw, hh)) return false; put(t, y, hw, hh, 0.009, c, PAPER, id); return true; };
   if (eats(s) && dice(76) < MENU_SHARE) { const int n = dice(77) < 0.4 ? 2 : 1; const V3 c = dice(78) < 0.5 ? V3{0.55, 0.06, 0.06} : V3{0.06, 0.25, 0.15}; for (int k = 0; k < n; k++) paper(by + in * (0.14 + 0.28 * k), F + 1.42, 0.115, 0.165, c, 0); }
   else if (dice(76) < POSTER_SHARE) { const double hh = 0.24 + 0.09 * dice(79), hw = hh * 0.7; const int n = dice(99) < 0.25 && wide > 6 * hw ? 3 : 1; for (int k = 0; k < n; k++) paper(by + in * (0.06 + hw + (2 * hw + 0.05) * k), F + 1.38, hw, hh, V3{dice(80), dice(81), dice(82)}, 1); }   // (now and then the same one three times)
-  if (!name.empty() && dice(75) < GLASS_NAME && wide > 1.2) {   // painted on the pane, where the eye is: between the papers and the far end
+  if (!name.empty() && s.sign.valance <= 0 && s.trade != "epicerie" && s.trade != "corner" && dice(75) < GLASS_NAME && wide > 1.2) {   // painted on the pane, where the eye is: between the papers and the far end
     double x0 = a, x1 = b; for (size_t i = z0; i < Z.size(); i++) if (Z[i].y0 < F + 1.7) { if (in > 0) x0 = std::max(x0, Z[i].t1 + 0.1); else x1 = std::min(x1, Z[i].t0 - 0.1); }
     const Text T = x1 - x0 > 0.8 ? fit(G, s.sign.face, name, (x1 - x0) * 0.85, 0.42) : Text{}; if (!T.lines.empty()) { const bool two = T.lines.size() > 1; const double em = std::min(T.em, 0.2), y = std::min(top - 0.72, F + 1.45), hw = T.width * em / T.em / 2; const V3 pale = dice(72) < 0.6 ? V3{0.88, 0.86, 0.80} : V3{0.80, 0.62, 0.26};
       if (em > 0.07 && take((x0 + x1) / 2, y, hw, em * (two ? 1.1 : 0.5))) { for (size_t i = 0; i < T.lines.size(); i++) pen.fill(s.sign.face, T.lines[i], 0, two ? (i ? 0.62 : -0.62) * em : 0, em, trackOf(s.sign.face) * em); lay((x0 + x1) / 2, y, 0.008, pale, code(GLASS_WORD)); } } }

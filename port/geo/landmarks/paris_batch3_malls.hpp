@@ -118,6 +118,20 @@ inline void bercy2(MeshBuilder& out, const Fit& fit) {
       q.quad({{{a.x + n[0] * 0.3, EAVE - 0.4, a.z + n[2] * 0.3}, {b.x + n[0] * 0.3, EAVE - 0.4, b.z + n[2] * 0.3}, {b.x + n[0] * 0.3, EAVE + 0.2, b.z + n[2] * 0.3}, {a.x + n[0] * 0.3, EAVE + 0.2, a.z + n[2] * 0.3}}}, n, UV, W, 0);
       if (i % 4 == 0) block(q, a.x - 0.3, a.x + 0.3, a.z - 0.3, a.z + 0.3, 0, EAVE, hex("#b5b8b6"));
     }
+    // (port) the shell goes on along OSM's outline to the service blocks at both ends, and down to them: malls.ts leaves two wedges of open ground there (owner, 2026-12-23: "roof missing")
+    const std::vector<Ring> on = {palaces::pts({-37.1, -31.22, -29.5, -50, -14, -65, 7.3, -87.3}), palaces::pts({-33.5, 92.62, -17, 111.3})}, block_ = {palaces::pts({20, 30, 44, -30, 7.3, -87.3}), palaces::pts({20, 30, -14, 80, -17, 111.3})};
+    auto up = [&](const V3& a, const V3& b, const V3& c, const V3& d, const Rgb& k) { const double u[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]}, v[3] = {d[0] - b[0], d[1] - b[1], d[2] - b[2]}; V3 n = {u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]}; if (n[1] < 0) n = {-n[0], -n[1], -n[2]}; q.quad({{a, b, c, d}}, n, UV, k, met); };
+    auto spoke = [&](const P2& e, double r) -> V3 { return {HIP.x + (e.x - HIP.x) * r, EAVE + (H - EAVE) * std::pow(jsCos(((std::pow(r, 1.25)) * kPi) / 2), 0.8), HIP.z + (e.z - HIP.z) * r}; };
+    for (size_t w = 0; w < on.size(); w++) {
+      const Ring &E = on[w], &K = block_[w]; double len = 0; for (size_t i = 1; i < K.size(); i++) len += jsHypot({K[i].x - K[i - 1].x, K[i].z - K[i - 1].z});
+      auto edge = [&](double r) -> V3 { double d = r * len; size_t i = 1; for (; i + 1 < K.size(); i++) { const double l = jsHypot({K[i].x - K[i - 1].x, K[i].z - K[i - 1].z}); if (d <= l) break; d -= l; } const double t = d / jsHypot({K[i].x - K[i - 1].x, K[i].z - K[i - 1].z}); return {K[i - 1].x + (K[i].x - K[i - 1].x) * t, std::min(18.0, spoke(E.back(), r)[1]), K[i - 1].z + (K[i].z - K[i - 1].z) * t}; };
+      for (int j = 0; j < rings; j++) {
+        const double r0 = j ? 0.04 + ((double)j / rings) * 0.96 : 0, r1 = 0.04 + ((double)(j + 1) / rings) * 0.96;
+        for (size_t i = 0; i + 1 < E.size(); i++) up(spoke(E[i], r0), spoke(E[i + 1], r0), spoke(E[i + 1], r1), spoke(E[i], r1), shade(C, 0.88 + hash((int)i + 50, j) * 0.22));
+        up(spoke(E.back(), r0), edge(r0), edge(r1), spoke(E.back(), r1), shade(C, 0.88 + hash((int)w + 60, j) * 0.22));
+      }
+      for (size_t i = 0; i + 1 < E.size(); i++) { const P2 a = E[i], b = E[i + 1]; const double s = w ? -1 : 1, nx = s * (b.z - a.z), nz = -s * (b.x - a.x), l = jsOr1(jsHypot({nx, nz})); q.quad({{{a.x, 0, a.z}, {b.x, 0, b.z}, {b.x, EAVE, b.z}, {a.x, EAVE, a.z}}}, {nx / l, 0, nz / l}, UV, hex("#465a64"), 0); }
+    }
     // the shell's two open ends, walled
     for (int side = 0; side < 2; side++) {
       const bool isE0 = side == 0;

@@ -491,6 +491,7 @@ struct CarFleet::Impl {
     const geo::Stall& s = p.st;
     const ck::HeightFn ground = s.y ? ck::HeightFn([&](double x, double z) { return *s.y + (s.grade ? *s.grade : 0) * ((x - s.x) * s.ux + (z - s.z) * s.uz); }) : groundAt;   // a kerb bay's car on its street's profile (parking.ts Stall.y)
     const ck::GroundPose g = ck::groundPose(L, s.x, s.z, s.heading, ground);
+    if (static const char* fl = std::getenv("GP_FLOAT"); fl) if (const double gy = groundAt(s.x, s.z); std::fabs(g.y - gy) > 0.7) std::fprintf(stderr, "FLOAT parked %.0f at %.1f %.1f y %.2f ground %.2f own %.2f grade %.3f\n", (double)s.id, s.x, s.z, g.y, gy, s.y ? *s.y : NAN, s.grade ? *s.grade : NAN);
     const Basis B = Basis(Vector3(0, 1, 0), (float)g.yaw) * Basis(Vector3(1, 0, 0), (float)g.pitch) * Basis(Vector3(0, 0, 1), (float)g.roll);
     p.body = Transform3D(B, Vector3((float)g.x, (float)g.y, (float)g.z));
     p.wheels.clear(); if (p.real >= 0) { p.placed = true; return; }
@@ -639,6 +640,10 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     t.last = g; t.hasLast = true;
     pose = g; drops = g.drops;
     t.grade = 0;
+  }
+  if (static const char* fl = std::getenv("GP_FLOAT"); fl) {   // (test aid) cars that stand off the ground (deck: their street is raised there), each every 60 frames
+    static std::map<long, double> said; const double gy = groundAt(px, pz), now = (double)m.frame; if (std::fabs(pose.y - gy) > 0.7 && (!said.count((long)v.id) || now - said[(long)v.id] > 60)) { said[(long)v.id] = now;
+      std::fprintf(stderr, "FLOAT car %ld %s edge %.0f s %.1f at %.1f %.1f y %.2f ground %.2f level %.2f deck %.2f pitch %.2f speed %.1f lane %.1f\n", (long)v.id, v.inBox ? "turning" : "driving", (double)v.edgeId, v.s, px, pz, pose.y, gy, v.level ? *v.level : NAN, v.y ? *v.y : NAN, pose.pitch, v.speed, v.lane); }
   }
   // the front wheels follow the path's curvature (street-fleet.ts:411), the wheels turn (carkit Car.drive)
   if (ds > 0.05) {

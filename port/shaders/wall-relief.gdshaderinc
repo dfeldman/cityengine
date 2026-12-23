@@ -5,8 +5,8 @@
 const float WR_SIDE = 0.34;        // the carrier's margins round the pane, m (relief.hpp SIDE, HEAD, FOOT)
 const float WR_HEAD = 0.52;
 const float WR_FOOT = 0.42;
-const float WR_DEPTH = 0.13;       // the highest any of it stands out, m
-const float WR_ALB = 1.05;         // the ornament's stone against the wall's: harder, washed by the rain
+const float WR_DEPTH = 0.19;       // the highest any of it stands out, m
+const float WR_ALB = 1.16;         // the ornament's stone against the wall's: harder, washed by the rain
 const float WR_TOPS = 0.30;        // dirt on what lies open to the rain; in the corners
 const float WR_CORNER = 0.34;
 const float WR_RUN = 0.42;         // the black runs from the ends of a sill, and how far they go, m
@@ -19,7 +19,8 @@ const float WR_DENTIL = 0.21;      // from one dentil to the next, m
 float wr_e = 0.01;   // how soft an edge is: the pixel's width, m
 float wr_box(float x, float a, float b) { return smoothstep(a - wr_e, a + wr_e, x) * (1.0 - smoothstep(b - wr_e, b + wr_e, x)); }
 // how far the ornament stands out at p (metres from the carrier's lower left corner; size S), m
-float wr_h(int k, vec2 p, vec2 S) {
+const float WR_BOLD = 1.45;        // all of it that much bolder than drawn: from the saddle the true sizes read as flat
+float wr_h0(int k, vec2 p, vec2 S) {
   if (k == 3) { float h = 0.045 * wr_box(p.y, 0.05, 0.40) + 0.03 * wr_box(p.y, 0.16, 0.40) + 0.055 * wr_box(p.y, 0.29, 0.40); return h; }   // fascia, ovolo, corona
   if (k == 4) { float x = (fract(p.x / WR_DENTIL) - 0.5) * WR_DENTIL; return 0.03 * wr_box(p.y, 0.04, 0.60) + 0.03 * wr_box(p.y, 0.09, 0.60) + 0.07 * wr_box(p.y, 0.19, 0.35) * wr_box(x, -0.065, 0.065) + 0.07 * wr_box(p.y, 0.37, 0.60); }
   if (k == 5) { float x = abs(p.x - 0.5 * S.x), v = fract(p.y / 2.1) * 2.1, r = v < 0.06 ? 0.075 : 0.055; return x < r ? 0.03 + sqrt(r * r - x * x) : 0.0; }
@@ -33,6 +34,7 @@ float wr_h(int k, vec2 p, vec2 S) {
   }
   return max(h, 0.105 * wr_box(p.y, WR_FOOT - 0.12, WR_FOOT + 0.005) * (1.0 - smoothstep(0.20, 0.20 + 2.0 * wr_e, dx)));   // the sill
 }
+float wr_h(int k, vec2 p, vec2 S) { return WR_BOLD * wr_h0(k, p, S); }
 struct WrOut { vec2 shift; vec2 lean; float high; float sun; float ao; float dirt; };   // how far the eye's ray slid along the wall, m; slope along T, B; metres out; the sun let by; light in corners; dirt 0..1
 // v: to the eye, l: to the sun, both along (T, B, N); px: metres a pixel
 WrOut wr_look(int k, vec2 p, vec2 S, vec3 v, vec3 l, float px) {

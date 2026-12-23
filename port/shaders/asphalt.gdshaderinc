@@ -10,8 +10,8 @@ const float AS_TRACK = 0.16;      // wheel tracks: paler and smoother
 const float AS_OIL = 0.58;        // how dark a stain is; its cell, m; the share of cells with one
 const float AS_OIL_M = 5.5;
 const float AS_OIL_ODDS = 0.42;
-const float AS_CRACK_W = 0.010;   // m
-const float AS_CRACK = 0.80;
+const float AS_CRACK_W = 0.014;   // m
+const float AS_CRACK = 0.88;
 const float AS_POUR_W = 0.055;    // a crack poured shut, m wide
 const float AS_POUR = 0.52;
 const float AS_TRENCH_M = 23.0;   // m of street a trench may lie in; the share that have one
@@ -19,9 +19,9 @@ const float AS_TRENCH = 0.40;
 const float AS_SCAN = 0.60;       // how much of the scanned grain, and of the broad scanned stains
 const float AS_SCAN_BROAD = 0.55;
 const float AS_DIRT = 0.55;       // the gutter's
-const float AS_SKID = 0.16;       // the share of 28 m of street with a skid mark; how dark
-const float AS_SKID_DARK = 0.45;
-const float AS_GRATE_M = 34.0;    // m from one drain to the next, each side
+const float AS_SKID = 0.30;       // the share of 28 m of street with a skid mark; how dark
+const float AS_SKID_DARK = 0.62;
+const float AS_GRATE_M = 24.0;    // m from one drain to the next, each side
 const vec3 AS_TINT = vec3(1.0, 0.985, 0.955), AS_SOIL = vec3(0.105, 0.085, 0.060);
 
 #ifndef AS_GRATE_X

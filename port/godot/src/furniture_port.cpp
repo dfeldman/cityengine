@@ -40,7 +40,8 @@ static Ref<ArrayMesh> greenMesh(int kind, int level) {   // geo/greens.hpp; the 
 }
 static std::vector<Ref<Image>> greenPages[2];
 static void greenPictures() {   // on a worker, once: the main thread only hands them to the card
-  static std::once_flag f; std::call_once(f, [] { const auto& L = geo::greens::lib(); if (!L.ok) return; for (int k = 0; k < 2; k++) { const Ref<Image> im = tc::load(geo::greens::root() + "/port/assets/greens/greens-" + (k ? "n" : "c") + ".png", false); if (im.is_null()) return; im->convert(Image::FORMAT_RGBA8); const PackedByteArray d = im->get_data(); const int w = im->get_width(); const int64_t one = (int64_t)w * w * 4;
+  static std::once_flag f; std::call_once(f, [] { const auto& L = geo::greens::lib(); if (!L.ok) return; for (int k = 0; k < 2; k++) { const Ref<Image> im = gp::dfImage(geo::greens::root() + "/port/assets/greens/greens-" + (k ? "n" : "c") + ".png");   // (not tc::load: its picture is compressed, and cannot be cut into layers)
+    if (im.is_null()) return; im->convert(Image::FORMAT_RGBA8); const PackedByteArray d = im->get_data(); const int w = im->get_width(); const int64_t one = (int64_t)w * w * 4;
     for (int i = 0; i < L.layers && (i + 1) * one <= d.size(); i++) { PackedByteArray e; e.resize(one); std::memcpy(e.ptrw(), d.ptr() + i * one, (size_t)one); Ref<Image> q = Image::create_from_data(w, w, false, Image::FORMAT_RGBA8, e); q->generate_mipmaps(); greenPages[k].push_back(q); } } });
 }
 static Ref<ShaderMaterial> greenMaterial() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/greens.gdshader")); for (int k = 0; k < 2; k++) { TypedArray<Ref<Image>> a; for (const auto& q : greenPages[k]) a.push_back(q); Ref<Texture2DArray> t; t.instantiate(); if (!greenPages[k].empty() && t->create_from_images(a) == OK) m->set_shader_parameter(k ? "grN" : "grC", t); greenPages[k].clear(); } } return m; }

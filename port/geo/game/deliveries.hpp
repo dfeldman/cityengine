@@ -269,7 +269,7 @@ class DeliveryDriver {
     DeliveryConfig c;
     const std::string region = index["region"].type == Json::Str ? index["region"].s : "";
     const Projection pr(LatLon{index["origin"]["lat"].n, index["origin"]["lon"].n});
-    if (region == "san-francisco") c.crossings = bayCrossings(pr);
+    if (region == "san-francisco" && !ride::NO_MOTORWAY) c.crossings = bayCrossings(pr);   // (over the Bay Bridge, a motorway)
     c.autoAccept = autoAccept;
     if (kitchens) c.sources = kitchensFor(root, region, pr);
     if (onlyBuilt) c.sources.erase(std::remove_if(c.sources.begin(), c.sources.end(), [&](const Source& k) { return !g.builtAt(k.x, k.z); }), c.sources.end());

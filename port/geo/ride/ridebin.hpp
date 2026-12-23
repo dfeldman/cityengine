@@ -138,7 +138,7 @@ inline std::string readBytes(const std::string& path) {
 inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bike") {
   RideGraph g = decodeRide(readBytes(dir + "/ride-" + mode + ".bin"), readBytes(dir + "/ride-" + mode + ".side.json"));
   if (mode == "bike") closeStairs(g, dir.find("/san-francisco/") != std::string::npos ? "san-francisco" : dir.find("/paris-centre/") != std::string::npos ? "paris-centre" : "");
-  return g;
+  markSlips(g); return g;
 }
 
 // ridebin.ts:278 the index (into the columns) of the first ride edge running over map edge `id`, or -1

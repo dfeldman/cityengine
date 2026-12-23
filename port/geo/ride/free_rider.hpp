@@ -43,7 +43,7 @@ TUNE(double, DIVE, 0.07); TUNE(double, DIVE_K, 90); TUNE(double, DIVE_D, 13); TU
 // ---- walls
 TUNE(double, BODY_R, 0.28); TUNE(double, SWEEP, 0.12);   // three circles along the bike; the longest step between two looks
 TUNE(double, HEAD_ON, 0.70); TUNE(double, REBOUND, 0.15); TUNE(double, SCRAPE, 0.35);   // sine of the angle from which a wall stops the bike; what comes back; the friction along it
-TUNE(double, FALL_AT, 4.5); TUNE(double, SHOVE_AT, 2.5); TUNE(double, SHOVED_S, 3);   // m/s into a wall: over it goes
+TUNE(double, STEP_BACK, 0.03); TUNE(double, FALL_AT, 4.5); TUNE(double, SHOVE_AT, 2.5); TUNE(double, SHOVED_S, 3);   // m/s into a wall: over it goes
 // ---- the hands
 TUNE(double, HANDS_OFF_S, 2.5); TUNE(double, HANDS_EASE_S, 0.8); TUNE(double, BARS_IN, 5); TUNE(double, BARS_BACK, 7);   // seconds to the bike's own steering, and into it; the bars' speed, 1/s
 TUNE(double, BARS_DRAWN, 0.3); TUNE(double, PERSON_LEAN, 0.55); TUNE(double, PIVOT, 1.5);   // radians at full steering; rad/s, a foot down and the bike turned round it
@@ -173,13 +173,13 @@ class FreeRider {
     double k = 0; bool pivot = false; const bool asking = !f.power || *f.power > 10 || *f.power < 0;
     if (!f.hold) {
       if (own) { double most = INFINITY; k = pilot(dt, most, pivot, asking, lead.has_value() && ride.limit == "leader"); if (grade < -DOWN_FROM) most = std::min(most, DOWN_FAST + (DOWN_SLOW - DOWN_FAST) * std::min(1.0, (-grade - DOWN_FROM) / (DOWN_FULL - DOWN_FROM))); if (v > most + 0.1) { push = std::min(push, 0.0); wantBrake = std::max(wantBrake, std::min(1.0, (v - most) / 2.5)); } else if (v > most) push = std::min(push, 0.0); bars = 0; }
-      else { bars += std::clamp(steer - bars, -(steer == 0 ? BARS_BACK : BARS_IN) * dt, (steer == 0 ? BARS_BACK : BARS_IN) * dt); k = bars * std::min(TIGHTEST, G * std::tan(PERSON_LEAN) / std::max(0.5, v * v)); pivot = against > 0.2 && std::fabs(v) < 0.8 && steer != 0; }
+      else { bars += std::clamp(steer - bars, -(steer == 0 ? BARS_BACK : BARS_IN) * dt, (steer == 0 ? BARS_BACK : BARS_IN) * dt); k = bars * std::min(TIGHTEST, G * std::tan(PERSON_LEAN) / std::max(0.5, v * v)); pivot = (against > 0.2 || nosed > 0) && std::fabs(v) < 0.8 && steer != 0; }
       if (mode == Back) { push = (-BACK_V - v) * 3; wantBrake = 0; if (v <= -BACK_V) push = 0; }
       if (state.reverse > 0 && !own) { push = (-state.reverse - v) * 3; wantBrake = 0; }
       const double v1 = v; sweep(dt, push, k, std::min(1.0, wantBrake), pivot); (void)v1;
     } else { v = 0; press = 0; k = 0; settle(dt); }
     gone += (std::hypot(x - goneX, z - goneZ) / dt - gone) * std::min(1.0, dt * 4); goneX = x; goneZ = z;   // how fast it really gets on
-    against = hits_ ? against + dt : std::max(0.0, against - dt * 2);
+    against = hits_ ? against + dt : std::max(0.0, against - dt * 2); nosed = std::max(0.0, nosed - dt);
 
     // the Navigator, kept abeam
     std::vector<Id> crossed;
@@ -227,7 +227,7 @@ class FreeRider {
   }
 
   void sub(double h, double push, double k, double wantBrake, bool pivot, double t) {
-    const double fx0 = std::sin(heading), fz0 = std::cos(heading); const FreeGround under = world.ground(x, z, y); if (under.ok) deckNow = under.deck; const double mu = grip(under.footing);
+    const double fx0 = std::sin(heading), fz0 = std::cos(heading), h0 = heading; const FreeGround under = world.ground(x, z, y); if (under.ok) deckNow = under.deck; const double mu = grip(under.footing);
     press += std::clamp(wantBrake - press, -h / BRAKE_LET_GO_S, h / BRAKE_BUILD_S); double lock = 0;
     if (!air) {
       // the weight on each wheel, as shares of the whole: forward as the bike slows
@@ -247,7 +247,7 @@ class FreeRider {
 
     // along, then out of whatever that ran into
     if (!air) liftY = y; const double at = air && y > liftY && y < liftY + 0.9 ? liftY : y;   // (a hop does not make a drop or a rise less of one)
-    const double ox = x, oz = z, oh = heading; const bool could = fits(ox, oz, oh, at); double fx = std::sin(heading), fz = std::cos(heading); x += (fx + fx0) / 2 * v * h; z += (fz + fz0) / 2 * v * h;
+    const double ox = x, oz = z, oh = h0, turnedTo = heading; const bool could = fits(ox, oz, oh, at); double fx = std::sin(heading), fz = std::cos(heading); x += (fx + fx0) / 2 * v * h; z += (fz + fz0) / 2 * v * h;
     if (mode != Walk) {
       for (int pass = 0; pass < 2; pass++) for (int c = 1; c >= -1; c--) {
         const double o = c * (BIKE_BASE / 2 + 0.05), px = x + fx * o, pz = z + fz * o; FreeContact q; if (world.contact(px, pz, y, BODY_R, q)) meet(q.nx, q.nz, q.depth, 0, 0, c, false);
@@ -257,10 +257,11 @@ class FreeRider {
       }
       int was = -1; const auto good = [&](double px, double pz, double hd) { if (could && !fits(px, pz, hd, at)) return false; if (!onSteep(px, pz, hd, at)) return true; if (was < 0) was = onSteep(ox, oz, oh, at); return was > 0; };   // (steep ground may be left and crossed by who is on it already, never entered: nobody is stuck there)
       if (!good(x, z, heading)) {   // a wall no line is drawn for: a rise, a drop, a deck's edge, the inside of a building
-        const bool turned = std::fabs(wrap(heading - oh)) > 1e-9 && !good(ox, oz, heading); if (turned) heading = oh; const double bx = x, bz = z; x = ox; z = oz; double nx = 0, nz = 0; stats.reverts++;
+        const bool turned = std::fabs(wrap(heading - oh)) > 1e-9 && !good(ox, oz, heading); if (turned) heading = oh; const double bx = x, bz = z; x = ox; z = oz; double nx = 0, nz = 0; stats.reverts++; nosed = 0.5;
         for (int a = 0; a < 12; a++) { const double sx = std::sin(a * JS_PI / 6), sz = std::cos(a * JS_PI / 6), px = bx + sx * 0.7, pz = bz + sz * 0.7; if (stands(px, pz, y) && !world.solid(px, pz, y) && !steepAt(px, pz, y) && (!deckNow || world.ground(px, pz, y).y > y - 0.6)) { nx += sx; nz += sz; } }
         const double L = std::hypot(nx, nz); if (L > 0.5) { nx /= L; nz /= L; } else { nx = -std::sin(heading) * (v < 0 ? -1 : 1); nz = -std::cos(heading) * (v < 0 ? -1 : 1); }
         const double kx = x, kz = z; meet(nx, nz, 0.01, 0, 0, 2, false); if (!good(x, z, heading)) { x = kx; z = kz; if (!good(x, z, heading)) heading = oh; }
+        if (turned && std::fabs(v) < 1 && std::fabs(wrap(heading - oh)) < 1e-9) { const double want = turnedTo, bx1 = x + nx * STEP_BACK, bz1 = z + nz * STEP_BACK; if (good(bx1, bz1, want)) { x = bx1; z = bz1; heading = want; } else if (good(bx1, bz1, oh)) { x = bx1; z = bz1; } }   // (nose to the wall and the bars turned: the foot down, a little back, until it comes round)
       }
     }
     // never inside anything: whatever pushed it there, back out; and out of what has come to stand round it
@@ -274,6 +275,7 @@ class FreeRider {
     wheels(h);
     { const bool sunk = heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK; trapT = world.solid(x, z, y) || sunk ? trapT + h : std::max(0.0, trapT - h / 2); if (trapT > TRAP_S) { trapT = 0; path.clear(); if (note) note("trapped"); buried = true; } }   // set back again and again to a place it cannot stay in
   }
+  double nosed = 0;   // seconds left of having stood nose to a wall: the bars turn the bike on the spot
   double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0, sunkT = 0, trapT = 0;
 
   /** the bike against something: pushed out, its speed into it gone; a slanting wall turns it along, a square one stops it. c: which circle, 1 the front */

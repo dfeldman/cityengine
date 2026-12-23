@@ -213,7 +213,7 @@ void StudioPort::_process(double delta) {
   Cam c = m.cam;
   if (!std::isnan(c.close) && !o.spots.empty()) {
     const double bx = std::sin(c.bearing * PI / 180), bz = std::cos(c.bearing * PI / 180), mx = (o.lo.x + o.hi.x) / 2, mz = (o.lo.z + o.hi.z) / 2; const std::array<float, 6>* best = nullptr; double most = -1e18;
-    for (const auto& q : o.spots) { const double t = (q[0] - mx) * q[3] + (q[2] - mz) * q[4], side = std::abs((q[0] - mx) * q[4] - (q[2] - mz) * q[3]), v = 40 * (q[3] * bx + q[4] * bz) + t - .1 * side + 12 * q[5]; if (v > most) { most = v; best = &q; } }
+    for (const auto& q : o.spots) { const double t = (q[0] - mx) * q[3] + (q[2] - mz) * q[4], side = std::abs((q[0] - mx) * q[4] - (q[2] - mz) * q[3]), v = 40 * (q[3] * bx + q[4] * bz) + t - .1 * side + 40 * q[5]; if (v > most) { most = v; best = &q; } }
     const double a = std::atan2((*best)[3], (*best)[4]), off = c.close > 5 ? .35 : .2; c.x = (*best)[0]; c.z = (*best)[2]; c.dist = c.close; c.bearing = (a + off) * 180 / PI; if (std::isnan(c.up)) c.up = 1.7; if (std::isnan(c.aim)) c.aim = c.close * .3 + .6; if (m.cam.fov == 50) c.fov = 65;
   }
   const double tall = o.hi.y - o.y, sb = std::abs(std::sin(c.bearing * PI / 180)), cb = std::abs(std::cos(c.bearing * PI / 180)), hx = (o.hi.x - o.lo.x) / 2, hz = (o.hi.z - o.lo.z) / 2, wide = hx * cb + hz * sb, deep = hx * sb + hz * cb, k = std::tan(c.fov * PI / 360) * FILL; const double dist = std::isnan(c.dist) ? deep + std::max(tall / 2 / k, wide / k / 1.6) : c.dist, aim = std::isnan(c.aim) ? tall / 2 : c.aim, up = std::isnan(c.up) ? std::max(1.7, tall * .25) : c.up;

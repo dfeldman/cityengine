@@ -5,6 +5,7 @@
 #include "harbour.hpp"
 #include "landmarks/finish.hpp"
 #include "landmarks/relief.hpp"
+#include "landmark_sides.hpp"
 #include "landmarks/paris_colonne_vendome.hpp"
 #include "landmarks/paris_flamel_house.hpp"
 #include "landmarks/paris_batch8_highrises.hpp"
@@ -1118,6 +1119,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   }
   geo::finishLandmark(in.proc, mb);   // what the famous ones are made of (geo/landmarks/finish.hpp)
   { const geo::wallwork::Count c = geo::reliefLandmark(in.proc, mb); static const bool log = std::getenv("GP_RELIEFLOG") != nullptr; if (log && c.panes) std::fprintf(stderr, "RELIEF\t%s\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%ld\t%zu\n", in.proc.c_str(), c.panes, c.framed, c.own, c.nowall, c.strings, c.dentils, c.pipes, mb.indices.size() / 3); }   // window surrounds, string courses, pipes: thin carriers the shader carves (geo/landmarks/relief.hpp)
+  geo::landmarkSides(mb);   // a face wound the wrong way is seen from its front too
   const double cr = std::cos(p.rotation), sr = std::sin(p.rotation);
   if (in.drape) {  // landmarks.ts:1768 DRAPED: split to DRAPE_EDGE m (coplanar.ts subdivideLong), then every vertex lifted by the ground under it, relative to the placement's y
     subdivideLong(mb, DRAPE_EDGE);

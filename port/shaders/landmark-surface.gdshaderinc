@@ -230,7 +230,7 @@ void lmMetal(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, vec3 paint) {
 void lmBoards(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {   // clapboard: each board leans out over the one below
   vec3 c = m.alb; float v = lP.y / LM_BOARD, row = floor(v), f = fract(v), k = lmFar(LM_BOARD, 0.35, 1.2); float seg = floor(lP.x / 3.4 + hash2(vec2(row, 2.0))); vec2 off = vec2(hash2(vec2(row, seg)), hash2(vec2(row, seg + 5.0))) * k;
   if (lWall && min(lS.x, lS.y) > 0.5) { c *= 1.0 + 0.07 * (off.x - 0.5) * k; c *= 1.0 - LM_BOARD_SHADE * lmLine(v, 0.10, lF.y / LM_BOARD) * mix(0.6, 1.0, k); lean.y += 0.07 * k - 0.5 * (1.0 - smoothstep(0.02, 0.12, f)) * k; }
-  m.rough = 0.55; lmScan(4, 1.1, 0.34, 0.5, 0.2, off, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.5, 0.7);
+  m.rough = 0.55; lmScan(4, 1.1, 0.12, 0.4, 0.2, off, gx, gy, c, lean, m.rough); lmArris(c, lean); m.alb = lmWeather(c, 0.5, 0.7);
 }
 void lmPlanks(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy) {
   vec3 c = m.alb; bool door = lWall && lS.x < 3.5; float W = door ? 0.14 : 0.20; vec2 p = door ? lP.yx : lP; vec2 f = door ? lF.yx : lF; float v = p.y / W, row = floor(v), k = lmFar(W, 0.35, 1.2), seg = door ? 0.0 : floor(p.x / 2.6 + hash2(vec2(row, 3.1))); vec2 off = vec2(hash2(vec2(row, seg)), hash2(vec2(row, seg + 7.0))) * k;

@@ -60,7 +60,7 @@ struct Count { long doors = 0, given = 0, panes = 0, framed = 0, own = 0, nowall
 /** the doors: what the builder painted as one flat dark board becomes panelled leaves back in the wall; a front of windows with no door gets one, in place of a window down to the ground or on bare wall near its middle */
 inline void doors(MeshBuilder& mb, std::map<int, Face>& F, const Style& s, Count& n) {
   static const double PLANKS = surfaceTag("planks"), METAL = surfaceTag("metal"); const double U = -(100.0 + 4 * DOOR);
-  static const double PAINT[6][3] = {{.13, .22, .18}, {.14, .19, .28}, {.30, .10, .09}, {.36, .24, .15}, {.36, .41, .38}, {.11, .11, .12}};
+  static const double PAINT[6][3] = {{.18, .33, .26}, {.18, .27, .42}, {.42, .14, .12}, {.48, .33, .20}, {.46, .53, .49}, {.27, .20, .15}};
   const auto paint = [&](double t, double d) { const double h = std::sin(std::floor(t * 2) * 12.9898 + std::floor(d * 2) * 78.233) * 43758.5453; return PAINT[(int)((h - std::floor(h)) * 5.999)]; };
   const auto leaf = [&](Rect& r, const double* c) { for (int k = 0; k < 4; k++) { const uint32_t v = r.v[k]; const double* p = &mb.positions[v * 3]; const double t = p[0] * mb.normals[v * 3 + 2] - p[2] * mb.normals[v * 3]; mb.uvs[v * 2] = U + (t - r.t0 > (r.t1 - r.t0) / 2 ? 1 : 0); mb.uvs[v * 2 + 1] = p[1] - r.y0 > (r.y1 - r.y0) / 2 ? 1 : 0; if (c) for (int q = 0; q < 3; q++) mb.colors[v * 4 + (size_t)q] = r.c[q] = c[q]; mb.colors[v * 4 + 3] = r.c[3] = PLANKS; } r.pane = false; };
   const auto round = [&](const Face& f, const Look& look, const Rect& r) {   // the moulded surround, where the wall is bare

@@ -1,6 +1,7 @@
 // lm_facing — which triangles of the landmarks are seen from the wrong side: the engine culls backs, and a triangle's corners must run against its corners' normals (MeshBuilder::quad). Every manifest entry
 // built once as the game builds it (finish and relief included). One line per builder with any: builder  entries  triangles  wrong  of them roofs (normal up)  m2 wrong  m2 of roofs  first place
 //   lm_facing paris-centre|san-francisco        (linked as lm_audit)
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <map>
@@ -36,9 +37,11 @@ int main(int argc, char** argv) {
     if (best && !(j.has("lat") && I.hasSize)) { I.hasRing = true; I.ring = best->ring; I.buildingHeight = best->height ? *best->height : 30; for (size_t k = 0; k + 1 < bn; k += 2) { x += I.ring[k] * 2 / bn; z += I.ring[k + 1] * 2 / bn; } }
     else if (j.has("lat")) { const Point p = cd.proj->toLocal({j["lat"].n, j["lon"].n}); x = I.pointX = p.x; z = I.pointZ = p.z; I.atPoint = I.hasSize; } else continue;
     lmk::Output o; bool ok = false; try { ok = lmk::build(I, [&](double, double) { return 20.0; }, o); } catch (...) {}
-    Sum q; q.n = 1; q.failed = !ok; if (ok) for (size_t t = 0; t + 2 < o.indices.size(); t += 3) { const uint32_t* v = &o.indices[t]; V3 p[3], n{0, 0, 0}; for (int k = 0; k < 3; k++) for (int c = 0; c < 3; c++) { p[k][c] = o.positions[v[k] * 3 + c]; n[c] += o.normals[v[k] * 3 + c] / 3; }
+    Sum q; q.n = 1; q.failed = !ok; std::set<std::array<uint32_t, 3>> has; auto turn = [](uint32_t a, uint32_t b, uint32_t c) { return a < b && a < c ? std::array<uint32_t, 3>{a, b, c} : b < c ? std::array<uint32_t, 3>{b, c, a} : std::array<uint32_t, 3>{c, a, b}; }; if (ok) for (size_t t = 0; t + 2 < o.indices.size(); t += 3) has.insert(turn(o.indices[t], o.indices[t + 1], o.indices[t + 2]));
+    if (ok) for (size_t t = 0; t + 2 < o.indices.size(); t += 3) { const uint32_t* v = &o.indices[t]; V3 p[3], n{0, 0, 0}; for (int k = 0; k < 3; k++) for (int c = 0; c < 3; c++) { p[k][c] = o.positions[v[k] * 3 + c]; n[c] += o.normals[v[k] * 3 + c] / 3; }
       const V3 f = cross(sub(p[1], p[0]), sub(p[2], p[0])); const double fl = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]), nl = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]); if (fl < 1e-4 || nl < 1e-6) continue; const double c = (f[0] * n[0] + f[1] * n[1] + f[2] * n[2]) / fl / nl; q.tri++; q.area += fl / 2;
-      if (c > .2) { q.bad++; q.badArea += fl / 2; if (n[1] / nl > .3) { q.badUp++; q.badUpArea += fl / 2; } } }
+      if (c > .2 && !has.count(turn(v[0], v[2], v[1]))) {   // (landmarkSides gives such a one its other side)
+        q.bad++; q.badArea += fl / 2; if (n[1] / nl > .3) { q.badUp++; q.badUpArea += fl / 2; } } }
     char w[80]; std::snprintf(w, 80, "%.0f,%.0f", x, z); std::lock_guard<std::mutex> lk(mu); Sum& s = P[I.proc]; if (s.at.empty() && q.bad) s.at = w; s.n++; s.tri += q.tri; s.bad += q.bad; s.badUp += q.badUp; s.area += q.area; s.badArea += q.badArea; s.badUpArea += q.badUpArea; s.failed += q.failed; } };
   std::vector<std::thread> th; for (int i = 0; i < 6; i++) th.emplace_back(work); for (auto& t : th) t.join();
   Sum a; int hit = 0; for (auto& [n, q] : P) { a.n += q.n; a.tri += q.tri; a.bad += q.bad; a.badUp += q.badUp; a.area += q.area; a.badArea += q.badArea; a.badUpArea += q.badUpArea; a.failed += q.failed; if (!q.bad) continue; hit++; std::printf("%s\t%ld\t%ld\t%ld\t%ld\t%.0f\t%.0f\t%s\n", n.c_str(), q.n, q.tri, q.bad, q.badUp, q.badArea, q.badUpArea, q.at.c_str()); }

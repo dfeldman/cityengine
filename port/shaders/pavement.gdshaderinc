@@ -1,11 +1,11 @@
 // pavement.gdshaderinc — what one walks on beside the street (road-material.gdshaderinc, PAVE; needs asphalt.gdshaderinc before it). San Francisco: poured concrete squares, each its own tone, a smooth trowelled rim, thin joints,
 // a cracked one here and there. Paris: fine tar for most, and by quarters pale granite slabs with a band of small stones behind the kerb. On both: damp that crosses the joints, old chewing gum. Strengths: shader.pavement.NAME.
 const float PV_SLAB = 1.52;        // m: a San Francisco square
-const float PV_TONES = 0.30;       // how far one differs from the next
-const float PV_JOINT = 0.011;
-const float PV_CONCRETE = 0.255;   // linear
+const float PV_TONES = 0.42;       // how far one differs from the next
+const float PV_JOINT = 0.016;
+const float PV_CONCRETE = 0.190;   // linear
 const float PV_RIM = 0.055;        // m: the trowelled border
-const float PV_DAMP = 0.34;        // how dark damp is
+const float PV_DAMP = 0.42;        // how dark damp is
 const float PV_GUM = 0.55;         // share of 30 cm squares with a spot of gum near the places people stand
 const float PV_STONES = 0.40;      // the share of Paris quarters with stone slabs
 const float PV_GRANITE = 0.225;

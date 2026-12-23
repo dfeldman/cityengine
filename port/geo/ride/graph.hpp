@@ -12,6 +12,7 @@
 #include <string>
 #include <unordered_map>
 #include <memory>
+#include <unordered_set>
 #include <vector>
 #include "jsnum.hpp"
 #include "projection.hpp"
@@ -47,7 +48,7 @@ struct RideEdge {
   std::string surface, name, kind, service;  // empty = absent
   double width = NAN, walk = NAN;
   bool foot = false, oneway = false, onewayBack = false, tunnel = false, bore = false, raised = false, bridge = false, trail = false,
-       crossing = false, passage = false, noBike = false, authored = false, ridden = false, park = false, onModel = false;  // park, onModel: the map graph only (package.ts), never set by ridebin
+       crossing = false, passage = false, noBike = false, slip = false, authored = false, ridden = false, park = false, onModel = false;  // park, onModel: the map graph only (package.ts), never set by ridebin
   std::optional<double> lane;
   std::optional<double> layer;
   std::vector<double> ease;  // [reachA, shiftA, reachB, shiftB], empty = none
@@ -225,11 +226,27 @@ inline bool againstFreeway(const RideEdge& e, Id from) {
   return e.onewayBack ? e.a == from : e.b == from;
 }
 
+TUNE(bool, NO_MOTORWAY, true);   // port only: routes, tours, deliveries and the hands-off rider keep off motorways (false: as the TypeScript)
+/** a street no bicycle may use: motorways, their slip roads and the ring road's (`slip`, set by markSlips when the ride graph is read). Whoever steers onto one himself may ride it (CHECKLIST.md) */
+inline bool carsOnly(const RideEdge& e) { return e.slip || e.kind == "motorway" || e.kind == "motorway_link"; }
+TUNE(double, TURN_LANE, 80);     // m: a shorter trunk_link without a name is a turning lane at a crossing (19th Avenue), unless it joins a slip road
+/** trunk in OSM is a street with a name (Van Ness, Lombard, boulevard de la Defense) or, without one or with one like "Voie AD/15", the ring road and its slips */
+inline void markSlips(RideGraph& g) {
+  const auto plain = [](const RideEdge& e) { return !e.foot && !e.trail && (e.kind == "trunk" || e.kind == "trunk_link") && (e.name.empty() || e.name.rfind("Boulevard P\xc3\xa9riph\xc3\xa9rique", 0) == 0 || (e.name.rfind("Voie ", 0) == 0 && e.name.find('/') != std::string::npos)); };
+  std::unordered_set<Id> at; const auto mark = [&](RideEdge& e) { e.slip = true; at.insert(e.a); at.insert(e.b); };
+  for (RideEdge& e : g.edgeList) if (plain(e) && (e.length > TURN_LANE || !e.name.empty())) mark(e); else if (e.kind == "motorway" || e.kind == "motorway_link") at.insert(e.a), at.insert(e.b);
+  for (bool more = true; more;) { more = false; for (RideEdge& e : g.edgeList) if (!e.slip && plain(e) && (at.count(e.a) || at.count(e.b))) mark(e), more = true; }
+}
+
 // ridegraph.ts:2553 What the rider may do at a ride-graph node.
 inline std::vector<Exit> rideExits(const RideGraph& g, Id nodeId, std::optional<Id> arrivedOn) {
   const std::vector<Exit> every = exits(g, nodeId, arrivedOn);
   std::vector<Exit> legal;
   for (const Exit& x : every) if (!againstFreeway(g.edge(x.edgeId), nodeId)) legal.push_back(x);
+  if (NO_MOTORWAY) {   // off a motorway whenever there is a way; onto one never: where nothing else goes on, the street ends for him and he turns round
+    const RideEdge* from = arrivedOn ? g.findEdge(*arrivedOn) : nullptr; std::vector<Exit> open; for (const Exit& x : legal) if (!carsOnly(g.edge(x.edgeId))) open.push_back(x);
+    if (!open.empty()) legal = open; else if (!from || !carsOnly(*from)) return {};
+  }
   const std::vector<Exit>& all = !legal.empty() ? legal : every;
   std::vector<Exit> keep;
   for (const Exit& x : all) if (std::fabs(x.angle) <= 150 * DEG) keep.push_back(x);
