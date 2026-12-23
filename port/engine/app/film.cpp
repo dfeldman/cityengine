@@ -11,7 +11,7 @@
 #include "tours.hpp"
 using namespace godot;
 namespace app::film {
-constexpr double MAX_DT = 0.1, LOAD_MAX_S = 240, WAIT_MAX_S = 20, STALL_S = 45, STALL_M = 5, ARRIVED_M = 25, END_CARD_S = 14, PACE_EVERY_S = 1, W_MIN = 45, W_MAX = 330, W_STEP = 15;   // tour-movie.ts's; WAIT_MAX_S: of the wall clock, for the streets ahead to be built
+constexpr double MAX_DT = 0.1, LOAD_MAX_S = 240, WAIT_MAX_S = 20, WAIT_MORE_S = 1.5, STALL_S = 45, STALL_M = 5, ARRIVED_M = 25, END_CARD_S = 14, PACE_EVERY_S = 1, W_MIN = 45, W_MAX = 330, W_STEP = 15;   // tour-movie.ts's; WAIT_MAX_S: of the wall clock, for the streets ahead to be built
 constexpr int READY_FRAMES = 30, LOG_EVERY = 150;
 static struct { std::string path, at, to; double fps = 30, speed = 1, seconds = 1e18, skip = 0, kmh = 20; bool power = false; } O; static FILE* out = nullptr;
 static struct { bool placed = false, run = false, go = false, picture = false; int ready = 0, sub = 0; double wall = 0, waited = 0, s0 = 0, paceAt = 0, stallS = 0, stallM = 0, overAt = -1; long frames = 0, late = 0; } F;
@@ -35,7 +35,8 @@ double before(RidePort* r, double dt) {
     r->set_paused(true); r->loadingScreen = true; F.ready = r->streaming_idle() && r->loading() >= 1 && !loadingUp() ? F.ready + 1 : 0; if (F.ready < READY_FRAMES && wall - F.wall < LOAD_MAX_S) return dt;
     F.run = true; const auto h = r->hud(); F.s0 = F.paceAt = F.stallS = h.sim; F.stallM = h.dist; eng::clockHold(); say("FILM on after %.0f s", {wall - F.wall}); F.waited = 0;
   }
-  if (!r->streaming_idle()) { if (!F.waited) F.waited = wall; if (wall - F.waited < WAIT_MAX_S) { r->set_paused(true); r->loadingScreen = true; return 0; } if (F.sub == 0) F.late++; } F.waited = r->streaming_idle() ? 0 : F.waited;
+  if (!r->streaming_idle()) { if (!F.waited) F.waited = wall; if (wall - F.waited < WAIT_MAX_S) { r->set_paused(true); r->loadingScreen = true; return 0; } if (F.sub == 0) F.late++; } F.waited = r->streaming_idle() ? 0 : F.sub == 0 ? wall - WAIT_MAX_S + WAIT_MORE_S : F.waited;   // (streets that never come: one picture, then a short wait again; the film must not race ahead of the streets)
+ 
   const double per = O.speed / O.fps; const int subs = std::max(1, (int)std::ceil(per / MAX_DT - 1e-9)); const double step = per / subs; eng::clockStep(step); r->loadingScreen = false; r->set_paused(false); r->set_fixed_dt(step); F.go = true; if (++F.sub >= subs) { F.sub = 0; F.picture = true; } return step;
 }
 void after(RidePort* r) {

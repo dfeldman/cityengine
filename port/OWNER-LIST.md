@@ -47,7 +47,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] E6 Flags should wave a little faster (main)
 - [ ] E7 Posters: many SF posters and billboards are really funny and must NOT be replaced; the Paris ones are not as good (posters: new art for Paris, only additions in SF)
 - [ ] E8 Posters and billboards, a lot of variety as in murals and graffiti; no ad twice within about 300 m: words stay (the jokes are good, type is ours), the simple drawn symbols and cartoon people give way to FLUX pictures; example: the Philharmik poster in San Francisco (posters)
-- [ ] C6 San Francisco shops with bare names (cleaners, restaurant, barber shop, laundry, realty): better, more interesting ones as in Paris (names)
+- [x] C6 San Francisco shops with bare names (cleaners, restaurant, barber shop, laundry, realty): better, more interesting ones as in Paris (names) — done: signs saying only their trade 6,229 of 13,349 -> 2 (geo/shop_names_sf.hpp, tests/shop_names_test.cpp)
 
 ## F. Found in the 19 tour films (list with places: build/live/notes/films.md)
 - [ ] F1 City missing, flat grass on Seine, Eiffel-Louvre, Right Bank tours: check in a normal ride whether tiles are only late (main)
