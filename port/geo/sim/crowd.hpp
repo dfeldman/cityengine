@@ -42,6 +42,7 @@ inline CrowdConfig CROWD_none{0, 0}, CROWD_some{26, 150}, CROWD_busy{58, 165}, C
 constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
+TUNE(double, RUN_SPREAD, 0.7);
 constexpr double PRAM_SHARE = 0.01, PRAM_GROUPS_PER_PERSON = 0.32, SKATE_OF_RUNNERS = 0.08;
 constexpr double CHAIR_PACE[2] = {0.9, 1.25}, SKATE_PACE[2] = {2.8, 4.2};
 constexpr double CYCLE_KERB_GAP = 2.5, CYCLE_LANE_MIN = 0.4, CYCLE_KERB_DRIFT = 0.1, CYCLE_CAR_GAP = 1.2, CYCLE_CAR_LOOK = 12, CYCLE_CAR_SIDE = 0.4, CYCLE_CAR_EASE = 0.8;
@@ -62,6 +63,7 @@ struct CrowdGlobals {
   const std::vector<std::string>* tops = &TOPS;
   const std::vector<std::string>* bottoms = &BOTTOMS;
   double dogShare = 0.08, chairShare = CHAIR_SHARE, pramShare = PRAM_SHARE, skateShare = SKATE_OF_RUNNERS;
+  double runSpread = RUN_SPREAD;      // PORT-ONLY: joggers differ more in pace than the old game's 2.6 to 3.5 m/s (0: as there)
   int nextWalkerId = 1;
 };
 
@@ -221,7 +223,7 @@ class Crowd {
           const double skateDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x1b873593), (double)0xcc9e2d51)) % 100000) / 100000;
           const bool skate = e.kind != "steps" && skateDraw < G.skateShare;
           auto w = std::make_unique<Walker>(base);
-          w->id = G.nextWalkerId++; w->side = side; w->kind = WalkerKind::Run; w->speed = trail ? 3.2 + r() * 1.4 : 2.6 + r() * 0.9;
+          w->id = G.nextWalkerId++; w->side = side; w->kind = WalkerKind::Run; w->speed = trail ? 3.2 + r() * 1.4 : 2.6 + r() * 0.9; w->speed += (w->speed - (trail ? 3.7 : 3.05)) * G.runSpread;
           w->height = 0.95 + r() * 0.15; w->phase = r() * JS_PI * 2; w->look = dressed(r, !skate);
           if (skate) { w->skate = true; w->speed = SKATE_PACE[0] + std::fmod(skateDraw * 7919, 1.0) * (SKATE_PACE[1] - SKATE_PACE[0]); }
           walkers.push_back(std::move(w));
