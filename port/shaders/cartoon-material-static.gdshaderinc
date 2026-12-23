@@ -716,6 +716,7 @@ float laceKeep(vec2 uv) {
 #include "./glass.gdshaderinc"
 #include "./landmark-surface.gdshaderinc"   // what the custom buildings are made of
 #include "./under.gdshaderinc"   // decks and piers, met from the street below
+#include "./quay.gdshaderinc"   // quay and retaining walls
 #include "./louvre-stone.gdshaderinc"   // the Louvre's carved stone
 
 void vertex() {
@@ -780,8 +781,9 @@ void fragment() {
   bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp
   bool turf = land && sid < 0.5 && n.y > 0.8 && vColour.g > 0.24 && vColour.g < 0.62 && vColour.r > 0.5 * vColour.g && vColour.r < 0.85 * vColour.g && vColour.b < 0.66 * vColour.g;   // a landmark's own lawn
   if (turf) { vec3 thru; vec3 keep_ = tr_lin(vColour.rgb); lw_look(1.0, vColour.rgb, vWorld, n, v, gx_, gy_, lw_dither(FRAGCOORD.xy), m, nb, thru); m.alb = mix(m.alb, keep_, 0.15); kind = 9; }
-  bool deck_ = deckLook > 0.5 && sid < 0.5 && vColour.a < 0.02 && !turf; if (deck_) { ulLook(deckLook, vColour.rgb, vWorld, n, vUV, ux_, uy_, gx_, gy_, m, nb); kind = 9; }
-  if (!turf && !clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); 
+  bool quay_ = land && vUV.x > 150.0; if (quay_) { qwLook(vColour.rgb, vWorld, n, vUV, gx_, gy_, m, nb); kind = 9; }
+  bool deck_ = !quay_ && deckLook > 0.5 && sid < 0.5 && vColour.a < 0.02 && !turf; if (deck_) { ulLook(deckLook, vColour.rgb, vWorld, n, vUV, ux_, uy_, gx_, gy_, m, nb); kind = 9; }
+  if (!turf && !quay_ && !clipped && !bed && !carved && marine < 0.5 && !palace && (land || sid > 0.5)) { lmFace(n, gx_, gy_, ux_, uy_, bend_); 
     { float w_ = sid - floor(sid + 0.5); lmWear = w_ > 0.15 ? 1.5 : w_ < -0.15 ? 0.5 : 1.0; } lV = v; int rk = vUV.x < -98.5 && vUV.x > -130.0 ? int(floor((-vUV.x - 98.5) / 4.0)) : -1; if (rk >= 0 && rk != 6) lmRelief(rk, v, m, lean);
     m.alb = tr_stone(m.alb); bool brickish = rk >= 0 && lmHigh > 0.5 && (sid > 1.5 && sid < 2.5); if (brickish) m.alb = vec3(0.36, 0.325, 0.26);
     if (rk == 5 && lmHigh > 0.5) { m.alb = vec3(0.16, 0.17, 0.165); m.rough = 0.5; kind = 1; }   // a pipe of painted zinc

@@ -221,16 +221,18 @@ inline std::vector<Water> prepareWater(const std::vector<WaterBody>& bodies, Ter
 
 struct Planting { double x, z, height, spin; bool park = false; };
 
+TUNE(bool, WALL_SAYS, true);   // (port) a wall's faces carry what they are and their height over its foot in their uv (shaders/quay.gdshaderinc): 200 dry wall, 260 wet wall, 320 dressed stone
 // quays.ts:273 boxAt
-inline void boxAt(MeshBuilder& out, XZ p, double y, double ux, double uz, double hl, double hw, double h, const Rgb& c, double sid = FIXED, const Rgb* top = nullptr, double rise = 0, bool whole = false) {
+inline void boxAt(MeshBuilder& out, XZ p, double y, double ux, double uz, double hl, double hw, double h, const Rgb& c, double sid = FIXED, const Rgb* top = nullptr, double rise = 0, bool whole = false, double what = 0, double foot = 0) {
   const double vx = -uz, vz = ux;
   auto corner = [&](double a, double b, double yy) -> V3 { return {p.x + ux * a * hl + vx * b * hw, yy + (yy > y || whole ? rise * a : 0), p.z + uz * a * hl + vz * b * hw}; };
   const std::array<V2, 4> uv = {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
   struct S { double a0, b0, a1, b1; V3 n; };
   const S sides[4] = {{1, -1, 1, 1, {ux, 0, uz}}, {-1, 1, -1, -1, {-ux, 0, -uz}}, {1, 1, -1, 1, {vx, 0, vz}}, {-1, -1, 1, -1, {-vx, 0, -vz}}};
-  for (const S& s : sides) out.quad({corner(s.a0, s.b0, y), corner(s.a1, s.b1, y), corner(s.a1, s.b1, y + h), corner(s.a0, s.b0, y + h)}, s.n, uv, c, sid);
+  const bool says = WALL_SAYS && what > 0; const std::array<V2, 4> hv = {V2{what, y - foot}, V2{what, y - foot}, V2{what, y + h - foot}, V2{what, y + h - foot}}, tv = {V2{what, h}, V2{what, h}, V2{what, h}, V2{what, h}};
+  for (const S& s : sides) out.quad({corner(s.a0, s.b0, y), corner(s.a1, s.b1, y), corner(s.a1, s.b1, y + h), corner(s.a0, s.b0, y + h)}, s.n, says ? hv : uv, c, sid);
   const Rgb& tc = top ? *top : c;
-  out.quad({corner(-1, 1, y + h), corner(1, 1, y + h), corner(1, -1, y + h), corner(-1, -1, y + h)}, {0, 1, 0}, uv, tc, sid);
+  out.quad({corner(-1, 1, y + h), corner(1, 1, y + h), corner(1, -1, y + h), corner(-1, -1, y + h)}, {0, 1, 0}, says ? tv : uv, tc, sid);
 }
 
 // the layer (quays.ts:290 quaysLayer): prepared once for the whole bake, built per tile
@@ -378,14 +380,14 @@ struct QuaysLayer {
           const XZ hc{mx - uz * side * mid, mz + ux * side * mid};
           if (!inMouth(hc.x, hc.z)) {
             const XZ wp{mx - uz * side * (wall - 0.3), mz + ux * side * (wall - 0.3)};
-            boxAt(out, wp, footY - 0.3, ux, uz, l / 2 + 0.02, 0.3, capY - footY + 0.3, BERGE_WALL, ASHLAR, &STONE_TOP);
+            boxAt(out, wp, footY - 0.3, ux, uz, l / 2 + 0.02, 0.3, capY - footY + 0.3, BERGE_WALL, ASHLAR, &STONE_TOP, 0, false, 200, footY);
             if (std::floor(st.run / BERGE_STAIR_PITCH) != std::floor((st.run - l) / BERGE_STAIR_PITCH)) {
               const double n = std::ceil((capY - footY) / BERGE_STAIR_RISE);
               const double so = wall + BERGE_STAIR_W / 2;
               for (double k = 0; k < n; k++) {
                 const double along = (k - n) * BERGE_STAIR_TREAD;
                 const XZ sp{mx - uz * side * so + ux * along, mz + ux * side * so + uz * along};
-                boxAt(out, sp, footY - 0.1, ux, uz, BERGE_STAIR_TREAD / 2, BERGE_STAIR_W / 2, (k + 1) * (capY - footY) / n + 0.1, BERGE_WALL, ASHLAR, &STONE_TOP);
+                boxAt(out, sp, footY - 0.1, ux, uz, BERGE_STAIR_TREAD / 2, BERGE_STAIR_W / 2, (k + 1) * (capY - footY) / n + 0.1, BERGE_WALL, ASHLAR, &STONE_TOP, 0, false, 320);
               }
             }
             const double ap = jsMin(BERGE_APRON, edge - foot - 0.6);
@@ -404,8 +406,8 @@ struct QuaysLayer {
         if (inMouth(cx, cz)) continue;
         const double y = std::isnan(capY) ? terrain->heightAt(cx, cz) + 0.15 : capY + 0.03;
         if (!wi) {
-          boxAt(out, {cx, cz}, y - 0.3, ux, uz, l / 2 + 0.02, 0.22, 1.2, STONE, FIXED, &STONE_TOP);
-          boxAt(out, {cx, cz}, y + 0.9, ux, uz, l / 2 + 0.02, 0.27, 0.1, CAP, FIXED, &STONE_TOP);
+          boxAt(out, {cx, cz}, y - 0.3, ux, uz, l / 2 + 0.02, 0.22, 1.2, STONE, FIXED, &STONE_TOP, 0, false, 320);
+          boxAt(out, {cx, cz}, y + 0.9, ux, uz, l / 2 + 0.02, 0.27, 0.1, CAP, FIXED, &STONE_TOP, 0, false, 320);
         } else if (!st.hasWall) continue;
         metres += l;
         if (books && std::fmod(std::floor(run / 2), 5.0) != 4) {
@@ -447,9 +449,10 @@ struct QuaysLayer {
       const double top = (ta + tb) / 2 + slope * (eb - ea) / 2 + QW_CAP_UP;
       const double toe = w.parapet ? QW_DECK_TOE : 0;
       const bool capped = !inMouth(mx, mz);
-      boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3 - (capped ? QW_CAP_SINK : 0), BERGE_WALL, ASHLAR, &STONE_TOP, r);
-      if (top - w.low > 1.5) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true);
-      if (wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5))) boxAt(out, {mx - nx * (toe + 0.03), mz - nz * (toe + 0.03)}, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN);
+      const bool inWater = wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5));
+      boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3 - (capped ? QW_CAP_SINK : 0), BERGE_WALL, ASHLAR, &STONE_TOP, r, false, inWater ? 260 : 200, w.low);
+      if (top - w.low > 1.5) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true, 320);
+      if (inWater && !WALL_SAYS) boxAt(out, {mx - nx * (toe + 0.03), mz - nz * (toe + 0.03)}, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN);
       if (!capped) continue;
       const double c = QW_CAP_WIDE ? jsMax(w.cap, QW_THICK) : QW_THICK;
       boxAt(out, {mx + nx * c / 2, mz + nz * c / 2}, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, &PAVE, r, true);
@@ -457,8 +460,8 @@ struct QuaysLayer {
       if (w.parapet) {
         if (*w.parapet > 0) {
           const XZ pc{mx + nx * QW_PARAPET_IN, mz + nz * QW_PARAPET_IN};
-          boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, *w.parapet, STONE, FIXED, &STONE_TOP, r, true);
-          boxAt(out, pc, top + *w.parapet - 0.1, ux, uz, half, QW_COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true);
+          boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, *w.parapet, STONE, FIXED, &STONE_TOP, r, true, 320);
+          boxAt(out, pc, top + *w.parapet - 0.1, ux, uz, half, QW_COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true, 320);
         }
         continue;
       }
@@ -469,7 +472,7 @@ struct QuaysLayer {
           for (double k = 0; k < n; k++) {
             const double along = (k + 0.5) * BERGE_STAIR_TREAD - len / 2;
             const XZ sp{mx + ux * along - nx * (BERGE_STAIR_W / 2), mz + uz * along - nz * (BERGE_STAIR_W / 2)};
-            boxAt(out, sp, w.low - 0.1, ux, uz, BERGE_STAIR_TREAD / 2, BERGE_STAIR_W / 2, (k + 1) * (top - w.low) / n + 0.1, BERGE_WALL, ASHLAR, &STONE_TOP);
+            boxAt(out, sp, w.low - 0.1, ux, uz, BERGE_STAIR_TREAD / 2, BERGE_STAIR_W / 2, (k + 1) * (top - w.low) / n + 0.1, BERGE_WALL, ASHLAR, &STONE_TOP, 0, false, 320);
           }
         }
         const double rt = hash01(jsRound(mz * 10) + 7, jsRound(mx * 10) + 3);
@@ -482,8 +485,8 @@ struct QuaysLayer {
       }
       if (w.top - w.low >= QW_PARAPET_DROP) {
         const XZ pc{mx + nx * QW_PARAPET_IN, mz + nz * QW_PARAPET_IN};
-        boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, 1.05, STONE, FIXED, &STONE_TOP, r, true);
-        boxAt(out, pc, top + 0.95, ux, uz, half, QW_COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true);
+        boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, 1.05, STONE, FIXED, &STONE_TOP, r, true, 320);
+        boxAt(out, pc, top + 0.95, ux, uz, half, QW_COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true, 320);
       }
     }
     if (PLAGES) for (const PackedEdge& e : edges) {

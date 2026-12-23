@@ -11,6 +11,7 @@
 
 namespace geo {
 
+TUNE(bool, RW_SAYS, true);
 TUNE(bool, RW_SEEK, true); constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.5, RW_SEEK_MAX = 6, RW_FOOT_DH = 0.3, RW_FOOT_PAD = 0.1, RW_STEP_GRADE = 0.6;  // city.ts:7422
 
 // ---- S8 (city.ts:4738-4790): the sports courts (render/sports.ts), draped raw: the flat part (surface, lines) in the road group, the nets and posts up in the walk group ----
@@ -54,6 +55,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
   constexpr double FLAT_MIN = 0.6;
   const bool paris = c.region["viaduct"].type == Json::Str && c.region["viaduct"].s == "paris";
   const std::array<V2, 4> UV{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
+  const auto says = [&](double what, double h0, double h1, double h2, double h3) { return RW_SAYS ? std::array<V2, 4>{V2{what, h0}, V2{what, h1}, V2{what, h2}, V2{what, h3}} : UV; }; const std::array<V2, 4> CUT = says(320, 1, 1, 1, 1);   // (port) what a face is, its height over the foot: shaders/quay.gdshaderinc
   const double ASHLAR = surfaceTag("ashlar"), CONCRETE_T = surfaceTag("concrete"), METAL_T = surfaceTag("metal");
 
   for (const PackedEdge* ep : T.groundEdges) {
@@ -110,7 +112,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
         if (paris && c.onOutline((ea.x + eb.x) / 2, (ea.z + eb.z) / 2)) continue;
         const V3 n{nx, 0, nz};
         auto q = [&](const CityPoint& p0, const CityPoint& p1, double y00, double y10, double y11, double y01, const V3& col, double tag, const V3& nn) {
-          walls.quad({V3{p0.x, y00, p0.z}, V3{p1.x, y10, p1.z}, V3{p1.x, y11, p1.z}, V3{p0.x, y01, p0.z}}, nn, UV, col, tag);
+          walls.quad({V3{p0.x, y00, p0.z}, V3{p1.x, y10, p1.z}, V3{p1.x, y11, p1.z}, V3{p0.x, y01, p0.z}}, nn, tag != ASHLAR ? UV : y11 - y10 > 1.0 || y01 - y00 > 1.0 ? says(200, -0.3, -0.3, y11 - y10 - 0.3, y01 - y00 - 0.3) : CUT, col, tag);
         };
         if (e.foot && e.kind != "steps") continue;
         if (e.kind == "steps" && e.park) continue;
@@ -146,7 +148,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
           const CityPoint p0{P(t0).x + nx * d0, P(t0).z + nz * d0}, p1{P(t1).x + nx * d1, P(t1).z + nz * d1};
           if (d0 > 0 || d1 > 0) {
             const CityPoint k0 = P(t0), k1 = P(t1);
-            walls.quad({V3{k0.x, h0 + 0.02, k0.z}, V3{k1.x, h1 + 0.02, k1.z}, V3{p1.x, h1 + 0.02, p1.z}, V3{p0.x, h0 + 0.02, p0.z}}, {0, 1, 0}, UV, cap, ASHLAR);
+            walls.quad({V3{k0.x, h0 + 0.02, k0.z}, V3{k1.x, h1 + 0.02, k1.z}, V3{p1.x, h1 + 0.02, p1.z}, V3{p0.x, h0 + 0.02, p0.z}}, {0, 1, 0}, CUT, cap, ASHLAR);
           }
           if (parkBank) {
             const double run0 = jsMax(0.5, 2 * (h0 - Gr(t0))), run1 = jsMax(0.5, 2 * (h1 - Gr(t1)));
@@ -160,7 +162,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
           if (parapet > 0.2) {
             const CityPoint i0{p0.x - nx * 0.3, p0.z - nz * 0.3}, i1{p1.x - nx * 0.3, p1.z - nz * 0.3};
             q(i1, i0, h1, h0, h0 + parapet, h1 + parapet, stone, ASHLAR, {-nx, 0, -nz});
-            walls.quad({V3{p0.x, h0 + parapet, p0.z}, V3{p1.x, h1 + parapet, p1.z}, V3{i1.x, h1 + parapet, i1.z}, V3{i0.x, h0 + parapet, i0.z}}, {0, 1, 0}, UV, cap, ASHLAR);
+            walls.quad({V3{p0.x, h0 + parapet, p0.z}, V3{p1.x, h1 + parapet, p1.z}, V3{i1.x, h1 + parapet, i1.z}, V3{i0.x, h0 + parapet, i0.z}}, {0, 1, 0}, CUT, cap, ASHLAR);
           }
         }
       }
@@ -242,17 +244,17 @@ inline void buildRetaining(City& c, TileBuild& T) {
         const double nx = p1.nx, nz = p1.nz;
         const double t0 = p0.h + rise[kq - 1], t1 = p1.h + rise[kq];
         const V3 inN{-nx, 0, -nz};
-        walls.quad({V3{p1.x, p1.h - 0.3, p1.z}, V3{p0.x, p0.h - 0.3, p0.z}, V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}}, inN, UV, CONCRETE, CONCRETE_T);
+        walls.quad({V3{p1.x, p1.h - 0.3, p1.z}, V3{p0.x, p0.h - 0.3, p0.z}, V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}}, inN, says(380, 0, 0, 3, 3), CONCRETE, CONCRETE_T);
         if (paris && c.onOutline((p0.x + p1.x) / 2 + nx, (p0.z + p1.z) / 2 + nz)) continue;
         const double w0 = jsMax(TRENCH_T, wd[kq - 1]), w1 = jsMax(TRENCH_T, wd[kq]);
         const CityPoint f0{p0.x + p0.nx * w0, p0.z + p0.nz * w0}, f1{p1.x + nx * w1, p1.z + nz * w1};
-        walls.quad({V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}, V3{f1.x, t1, f1.z}, V3{f0.x, t0, f0.z}}, {0, 1, 0}, UV, COPING, CONCRETE_T);
+        walls.quad({V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}, V3{f1.x, t1, f1.z}, V3{f0.x, t0, f0.z}}, {0, 1, 0}, says(320, 1, 1, 1, 1), COPING, CONCRETE_T);
         if (jsMin(rise[kq - 1], rise[kq]) >= TRENCH_PARAPET_MIN) {
           const double P = TRENCH_PARAPET;
           const CityPoint o0{p0.x + nx * TRENCH_T, p0.z + nz * TRENCH_T}, o1{p1.x + nx * TRENCH_T, p1.z + nz * TRENCH_T};
-          walls.quad({V3{p1.x, t1, p1.z}, V3{p0.x, t0, p0.z}, V3{p0.x, t0 + P, p0.z}, V3{p1.x, t1 + P, p1.z}}, inN, UV, CONCRETE, CONCRETE_T);
-          walls.quad({V3{o0.x, t0, o0.z}, V3{o1.x, t1, o1.z}, V3{o1.x, t1 + P, o1.z}, V3{o0.x, t0 + P, o0.z}}, {nx, 0, nz}, UV, CONCRETE, CONCRETE_T);
-          walls.quad({V3{p0.x, t0 + P, p0.z}, V3{p1.x, t1 + P, p1.z}, V3{o1.x, t1 + P, o1.z}, V3{o0.x, t0 + P, o0.z}}, {0, 1, 0}, UV, CONCRETE, CONCRETE_T);
+          walls.quad({V3{p1.x, t1, p1.z}, V3{p0.x, t0, p0.z}, V3{p0.x, t0 + P, p0.z}, V3{p1.x, t1 + P, p1.z}}, inN, says(380, 0, 0, 3, 3), CONCRETE, CONCRETE_T);
+          walls.quad({V3{o0.x, t0, o0.z}, V3{o1.x, t1, o1.z}, V3{o1.x, t1 + P, o1.z}, V3{o0.x, t0 + P, o0.z}}, {nx, 0, nz}, says(380, 2, 2, 3, 3), CONCRETE, CONCRETE_T);
+          walls.quad({V3{p0.x, t0 + P, p0.z}, V3{p1.x, t1 + P, p1.z}, V3{o1.x, t1 + P, o1.z}, V3{o0.x, t0 + P, o0.z}}, {0, 1, 0}, says(320, 1, 1, 1, 1), CONCRETE, CONCRETE_T);
           const double R = TRENCH_RAIL, rt = TRENCH_RAIL_T, cc = TRENCH_T / 2;
           const CityPoint m0{p0.x + nx * cc, p0.z + nz * cc}, m1{p1.x + nx * cc, p1.z + nz * cc};
           const double ux = p1.x - p0.x, uz = p1.z - p0.z, ulr = jsHypot({ux, uz}), ul = ulr != 0 ? ulr : 1;

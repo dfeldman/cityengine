@@ -1287,7 +1287,7 @@ struct GroundMats {
     } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
       lamps::material(m);
     } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)
-      m->set_shader(shaderFor("cartoon-material", "", false, false, true));
+      m->set_shader(shaderFor("cartoon-material", "", false, false, true)); m->set_shader_parameter("tomb", 1.0f);
       m->set_shader_parameter("stone", 0.0f); m->set_shader_parameter("flood", 0.0f); m->set_shader_parameter("marine", 0.0f);
       m->set_shader_parameter("rockTex", texOf("rock"));
       look(m);

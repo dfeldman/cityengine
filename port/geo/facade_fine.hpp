@@ -10,6 +10,7 @@
 #include "tune.hpp"
 
 namespace geo {
+inline V3 rgb(const std::string& hex);   // (buildings.hpp)
 namespace facade_fine {
 TUNE(double, FF_NEAR, 45);  TUNE(double, FF_FAR, 130); TUNE(double, FF_KEEP, 8);   // m from the eye to a cell: full parts, plain parts, how much farther before they go again
 TUNE(double, FF_CELL, 32);        // m: a cell of pieces, one mesh a style

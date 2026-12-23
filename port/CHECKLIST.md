@@ -124,3 +124,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Quay walls flat shaded (helper: bridges)
 - [ ] Street name plate drawn over a shop name (Galerie Nichido, rue du Faubourg Saint-Honoré): one list of taken wall places for all signs (helper: shops)
 - [ ] Roads, still open: skid marks and drain grates not readable; Lombard's bricks end jagged at a junction; Powell St; cost on the Mac (WET_ON 1/0, build/live/notes/roads.md).
+- [ ] Walls, still open (build/live/notes/walls.md): stuck 6 s at a retaining wall in 10 of 350 rides; landmarks whose drawn walls differ from the map outline; park railings ridden through; near plane 0.3 m in first person; SF hills check fails (as before).
