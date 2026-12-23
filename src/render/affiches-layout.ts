@@ -25,6 +25,7 @@ export const CELL: Record<AfficheFamily, { w: number; h: number }> = {
 }
 export const GUTTER = 6
 export const PAGE_W = 2048
+export const PAGE_STEP = 256
 
 export interface AfficheRect { x: number; y: number; w: number; h: number }
 
@@ -42,8 +43,8 @@ export function packAffiches(counts: Record<AfficheFamily, number>): { rects: Re
     }
     y += Math.ceil(counts[f] / per) * (h + GUTTER * 2)
   }
-  // (a power of two tall: mipmaps on any GPU)
-  return { rects, height: 2 ** Math.ceil(Math.log2(y)) }
+  // (whole steps of 256: a power of two would double the page for a few shelves more)
+  return { rects, height: Math.ceil(y / PAGE_STEP) * PAGE_STEP }
 }
 
 /** the set a region's furniture wears: Paris its own, in French; every American region SF's */
