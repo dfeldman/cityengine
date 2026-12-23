@@ -213,7 +213,8 @@ inline const std::vector<KindOdds>& neutralOf(Region r, const std::string& t) {
 inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& kind = "") {
   const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";
   uint32_t h = 2166136261u; for (const unsigned char c : name) h = (h ^ c) * 16777619u; h = mix32(h ^ (uint32_t)(int32_t)std::floor(x) * 73856093u ^ (uint32_t)(int32_t)std::floor(z) * 19349663u);
-  if (!kind.empty()) if (const int q = roomOfKind(r, kind, h); q >= 0) return q;
+  if (kind != "mall" && kind != "store" && !kind.empty()) if (const int q = roomOfKind(r, kind, h); q >= 0) return q;   // (a theatre's lobby is a theatre's alone; a mall or a department store is never behind one shop's front: room_slots.hpp has those)
+  if (t == "hall-mall") return roomOfTrade(r, "boutique", h);
   if (const std::string k = kindNamed(r, t, name); !k.empty()) return roomOfKind(r, k, h);
   double sum = 0; for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second) sum += o.w;
   double at = (double)(mix32(h ^ 0x9e3779b9u) & 0xffffff) / 16777216.0 * sum;

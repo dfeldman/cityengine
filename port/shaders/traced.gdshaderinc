@@ -178,6 +178,7 @@ TrMat tr_mat(vec3 alb, float rough) { TrMat m; m.alb = alb; m.rough = rough; m.m
 float tr_selfSun = 1.0;   // what a relief lets by of the sun (louvre-stone.gdshaderinc: its own shadow on itself)
 // no wall is whiter than chalk: the old palettes were picked on a screen and are lighter than any stone. Above TR_PALE the brightness is squeezed, the hue stays
 const float TR_PALE = 0.42, TR_PALE_KEEP = 0.42;
+vec3 tr_unstone(vec3 a) { float m = max(a.r, max(a.g, a.b)); return m > TR_PALE ? a * ((TR_PALE + (m - TR_PALE) / TR_PALE_KEEP) / m) : a; }   // undoes it: for a surface that squeezed its ground tone itself and drew joints and stains on that
 vec3 tr_stone(vec3 a) { float m = max(a.r, max(a.g, a.b)); return m > TR_PALE ? a * ((TR_PALE + (m - TR_PALE) * TR_PALE_KEEP) / m) : a; }
 // p, ng: the place and its true side; n: the side with its relief; v: toward the eye
 vec3 tr_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v) {

@@ -61,6 +61,7 @@ struct StatuesShared {
   // statues.ts:430 attached statues: by host landmark name -> entry indices; a placed host fills `attPending`, the pool moves it into `at` (main thread)
   geo::Terrain* terrain = nullptr;
   std::map<std::string, std::vector<size_t>> byHost;
+  std::shared_ptr<const std::set<size_t>> only;   // (studio) none but these; under attMu
   std::mutex attMu; std::map<size_t, gs::Placement> attPending; std::atomic<long> nAttached{0}, nAttachedPlaced{0};
 };
 
@@ -80,6 +81,9 @@ long StatuesBuilder::entries() const { return I && I->sh ? (long)I->sh->entries.
 long StatuesBuilder::placed() const { long n = 0; if (I && I->sh) for (const auto& a : I->sh->at) n += a.has_value(); return n; }
 long StatuesBuilder::attached() const { return I && I->sh ? I->sh->nAttached.load() : 0; }
 long StatuesBuilder::attachedPlaced() const { if (!I || !I->sh) return 0; std::lock_guard<std::mutex> g(I->sh->attMu); return I->sh->nAttachedPlaced.load() + (long)I->sh->attPending.size(); }  // (placed by the pool + resolved and waiting for its next tick)
+std::vector<StatueName> StatuesBuilder::names() const { std::vector<StatueName> v; if (I && I->on) for (const auto& e : I->sh->entries) v.push_back({e.id, e.name, e.attach && !(e.lat && e.lon) ? e.attach->to : std::string(), e.height ? *e.height : 3.0, e.lodRanges}); return v; }
+std::optional<StatueSpot> StatuesBuilder::placeOf(size_t i) const { if (!I || !I->on || i >= I->sh->at.size()) return std::nullopt; StatuesShared& S = *I->sh; std::lock_guard<std::mutex> g(S.attMu); const auto p = S.attPending.find(i); if (p != S.attPending.end()) return StatueSpot{p->second.x, p->second.y, p->second.z, p->second.y}; if (!S.at[i]) return std::nullopt; return StatueSpot{S.at[i]->x, S.at[i]->y, S.at[i]->z, S.ground[i]}; }
+void StatuesBuilder::only(std::shared_ptr<const std::set<size_t>> which) { if (!I || !I->on) return; std::lock_guard<std::mutex> g(I->sh->attMu); I->sh->only = std::move(which); }
 bool StatuesBuilder::replaces(const std::string& name) const { return I && I->on && I->sh && I->sh->replaced.count(name); }
 void StatuesBuilder::host(const std::string& name, double x, double y, double z, double rotation) {
   if (!I || !I->on || !I->sh) return;
@@ -207,6 +211,7 @@ void StatuesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
   if (pt != S.pedestalTiles.end()) {
     geo::MeshBuilder all;
     for (size_t i : pt->second) {
+      if (S.only && !S.only->count(i)) continue;   // (studio; the worker itself sets it)
       const gs::Entry& e = S.entries[i];
       geo::MeshBuilder pb = gs::buildPlinth(e);
       const geo::Point p = {S.at[i]->x, S.at[i]->z};
@@ -220,7 +225,7 @@ void StatuesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
     }
   }
   const auto rt = S.rbTiles.find({tx, tz});
-  if (rt != S.rbTiles.end()) {
+  if (rt != S.rbTiles.end() && !S.only) {
     geo::MeshBuilder all;
     for (const auto& r : rt->second) { gs::rb::monument(all, r.x, r.y, r.z, r.r, r.kind); m.nMon++; }
     if (!all.indices.empty()) {
@@ -242,7 +247,7 @@ static double nowMs() { return std::chrono::duration<double, std::milli>(std::ch
 struct StatuePool::Impl {
   std::shared_ptr<StatuesShared> sh; gp::GroundMats* mats = nullptr;
   bool on = false;
-  double acc = 0, tickMax = 0, adoptMax = 0; long loads = 0; int copiesMaxV = 0, filesMaxV = 0;
+  bool settled = false; double acc = 0, tickMax = 0, adoptMax = 0; long loads = 0; int copiesMaxV = 0, filesMaxV = 0;
   std::string assetLog;
   std::set<std::string> logged;
   // one slot per entry that has a place
@@ -467,8 +472,9 @@ void StatuePool::tick(double dt, double x, double z) {
   const gq::Cfg& q = gq::cfg();
   auto dist = [&](size_t i) { return S.at[i] ? std::hypot(S.at[i]->x - x, S.at[i]->z - z) : 1e18; };
   // statues.ts:468 ranked: the nearest within range; wanted: as far as the caps go (a slot whose file is among them costs a copy, not another file)
-  std::vector<size_t> ranked;
+  std::vector<size_t> ranked; std::shared_ptr<const std::set<size_t>> only; { std::lock_guard<std::mutex> g(S.attMu); only = S.only; }
   for (size_t i = 0; i < S.entries.size(); i++) {
+    if (only && !only->count(i)) { if (m.slots[i].holder) { m.slots[i].holder->queue_free(); m.slots[i].holder = nullptr; const std::string k = m.slots[i].key; m.slots[i].key.clear(); if (auto it = m.models.find(k); it != m.models.end() && --it->second.refs <= 0 && it->second.proto && !it->second.loading) { memdelete(it->second.proto); m.models.erase(it); } } continue; }
     if (!S.at[i] || m.slots[i].failed || (S.entries[i].asset.empty() && S.entries[i].model.empty())) continue;
     if (dist(i) < slotRange(S.entries[i])) ranked.push_back(i);
   }
@@ -550,12 +556,15 @@ void StatuePool::tick(double dt, double x, double z) {
     s.holder = holder; s.key = k; s.lod = lod;
   }
   for (const auto& s : m.slots) placedNow += s.holder != nullptr;
+  m.settled = std::all_of(ranked.begin(), ranked.end(), [&](size_t i) { const auto k = wantKey.find(i); return m.slots[i].failed || k == wantKey.end() || (m.slots[i].holder && m.slots[i].key == k->second); });
   m.copiesMaxV = std::max(m.copiesMaxV, placedNow);
   m.filesMaxV = std::max(m.filesMaxV, (int)m.models.size());
   const double ms = nowMs() - t0; if (ms > 5 && envOn_("GP_DEBUG")) std::fprintf(stderr, "[statues] slow tick %.1f ms (vases %.1f, rest %.1f)\n", ms, tVases, ms - tVases);
   m.tickMax = std::max(m.tickMax, ms); m.adoptMax = std::max(m.adoptMax, ms);
 }
 
+bool StatuePool::settled() const { return !I || !I->on || I->settled; }
+void StatuePool::ask() { I->acc = 1; I->settled = false; }
 int StatuePool::copies() const { int n = 0; if (I) for (const auto& s : I->slots) n += s.holder != nullptr; return n; }
 int StatuePool::copiesMax() const { return I ? I->copiesMaxV : 0; }
 int StatuePool::files() const { return I ? (int)I->models.size() : 0; }

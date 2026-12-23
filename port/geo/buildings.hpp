@@ -766,7 +766,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (dark) closeFrom(out.vertexCount() - 4);
       if (plan.use) {   // the room behind it
         const std::string kind = c.element.substr(c.element.rfind('/') + 1); int slot = -1; const int st = storeyAt(c.y0);
-        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) slot = dark ? -1 : inside.hall();
+        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) slot = dark ? -1 : inside.hall(len);
         if (slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
         if (slot >= 0) out.rooms.push_back({(uint32_t)out.vertexCount() - 4, (uint32_t)slot});
       }

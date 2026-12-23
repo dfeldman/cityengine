@@ -45,18 +45,19 @@ const float SIGN_BOX = 0.85;       // a lit box
 const float SIGN_SPOT = 0.75;      // a board under its lamps
 const float SIGN_WORD = 1.1;       // letters lit
 const float SIGN_FLICKER = 0.033;  // the share of tubes that are failing
-const float SIGN_PAGE = 2048.0;    // the glyph page (px)
-vec3 shopSignLit() {
+
+vec3 signNormal() { vec3 c = cross(dFdy(tW), dFdx(tW)); float l = dot(c, c); c = l > 1e-24 ? c * inversesqrt(l) : normalize(tr_eye - tW); return dot(c, tr_eye - tW) < 0.0 ? -c : c; }   // (before any discard: past one the neighbours it is worked out from may be gone, and it was no number at all: black specks in the letters, a smear round the sign)
+vec3 shopSignLit(vec3 fn) {
+  vec3 v = normalize(tr_eye - tW);
   float c = floor(-vInk - 1.0 + 0.5), mode = floor(c / 262144.0); c -= mode * 262144.0;
   vec3 light = tr_lin(vec3(floor(c / 4096.0), floor(mod(c, 4096.0) / 64.0), mod(c, 64.0)) / 63.0);
   bool word = mode == 1.0 || mode == 2.0 || mode == 8.0 || (mode == 5.0 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6);
   float t = 1.0;
-  if (word) { float px = length(fwidth(vUV)) * SIGN_PAGE, w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
+  if (word) { float px = length(fwidth(vUV) * vec2(textureSize(glyphs, 0))), w = clamp(px * 0.4, 0.14, 0.5); t = smoothstep(0.5 - w, 0.5 + w, texture(glyphs, vUV).r); if (t < (c > 0.5 ? 0.03 : 0.5)) discard; }   // (cut out: a letter's box laid the board's colour over its neighbour)
   // dusk: each comes on at its own moment
   float at = 0.15 + 0.6 * vNum, on = smoothstep(at, at + 0.04, night);
   if (mode == 5.0 || mode == 6.0) if (fract(vNum * 57.3) < SIGN_FLICKER) on *= step(0.35, fract(sin(floor(TIME * 17.0) * 12.9898 + vNum * 78.0) * 43758.5)) * 0.8 + 0.2;
   vec3 col = tr_lin(vTint), base = mode == 5.0 ? mix(col, vec3(0.75), 0.45) : col; if (word && c > 0.5) base = mix(light, base, t);   // (a letter's soft edge runs into the board's colour, which it carries)
-  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
   // wear: a third of the signs are old: paint bleached and thin in spots, rain marks down from the top; what was painted on a wall is always old
   float old = mode == 8.0 ? 1.0 : smoothstep(0.66, 1.0, fract(vNum * 31.7)) * 0.7, rough = mode == 5.0 ? 0.15 : 0.42;
   if (old > 0.0 && mode != 5.0 && mode != 7.0) {
@@ -75,7 +76,8 @@ vec3 shopSignLit() {
   return lit;
 }
 void fragment() {
-  if (vInk < -0.5) { ALBEDO = tr_air(shopSignLit(), tW); return; }
+  vec3 fn = signNormal();
+  if (vInk < -0.5) { ALBEDO = max(min(tr_air(shopSignLit(fn), tW), vec3(1e4)), vec3(0.0)); return; }
   float t = texture(glyphs, vUV).r;
   if (cut <= 0.0 && t < 0.12 && fwidth(vUV.x) + fwidth(vUV.y) > 4e-6) discard;   // a letter's box is not drawn: it covered the letter before it
   // the board is the tint, the lettering the glyph page's coverage; after dark the board falls away and the letters do not
@@ -89,7 +91,7 @@ void fragment() {
   float lmc = code - 2.0;
   vec3 own = lm ? vec3(floor(mod(lmc / 4096.0, 64.0)), floor(mod(lmc / 64.0, 64.0)), mod(lmc, 64.0)) / 63.0 : code < 0.05 ? ink : code < 0.3 ? vec3(0.83, 0.68, 0.34) : code < 0.55 ? vec3(0.07, 0.07, 0.08) : code < 0.8 ? vec3(0.95, 0.91, 0.8) : vec3(0.97, 0.97, 0.96);
   vec3 c = mix(board, own, t);
-  vec3 fn = normalize(cross(dFdy(tW), dFdx(tW))); if (dot(fn, tr_eye - tW) < 0.0) fn = -fn; vec3 v = normalize(tr_eye - tW);
+  vec3 v = normalize(tr_eye - tW);
   vec3 lit = tr_lit(tr_mat(tr_lin(c), 0.4), tW, fn, fn, v);
   if (litM > 0.5) lit = mix(lit, tr_lin(lm ? own : vTint) * SIGN_SHINE, clamp(night, 0.0, 1.0));   // a lit quad shows itself after dark
   else if (!lm) { float k = fract(dot(vTint, vec3(17.3, 31.7, 57.1)) + floor(dot(tW.xz, vec2(0.13, 0.17)))); lit += night * step(0.25, k) * (t * tr_lin(max(mix(own, vec3(1.0, 0.93, 0.8), 0.35), vec3(0.35))) * SIGN_SHINE + (1.0 - t) * tr_lin(board) * (k > 0.7 ? 0.9 : 0.12)); }   // shops: as signs.gdshaderinc

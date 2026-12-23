@@ -15,6 +15,8 @@
 #pragma once
 #include <atomic>
 #include <memory>
+#include <optional>
+#include <set>
 #include <string>
 #include <vector>
 #include <godot_cpp/classes/gltf_document_extension.hpp>
@@ -28,6 +30,9 @@ struct TileGround;
 struct GroundMats;
 struct StatuesShared;
 
+/** studio_port.cpp: a statue as the manifest names it, and which landmark it is fixed to */
+struct StatueName { std::string id, name, host; double height = 0; std::vector<double> ranges; };
+struct StatueSpot { double x = 0, y = 0, z = 0, ground = 0; };
 struct StatuesBuilder {
   StatuesBuilder();
   ~StatuesBuilder();
@@ -44,6 +49,10 @@ struct StatuesBuilder {
   void host(const std::string& name, double x, double y, double z, double rotation);
   /** the manifest's `replaces`: this landmark's stand-in is not built, a model stands there */
   bool replaces(const std::string& name) const;
+  // studio_port.cpp: the list, where one stands (once its host is placed), and only these drawn (by their numbers in the list; null: all)
+  std::vector<StatueName> names() const;
+  std::optional<StatueSpot> placeOf(size_t i) const;
+  void only(std::shared_ptr<const std::set<size_t>> which);
   struct Impl;
   std::unique_ptr<Impl> I;
 };
@@ -73,6 +82,8 @@ class StatuePool : public Node3D {
   void tick(double dt, double x, double z);
   void _load(int job);
   void _vases();
+  bool settled() const;      // at the last look every statue in range stood there, or has no file
+  void ask();                // look again at the next tick
   int copies() const;        // GLB statues in the scene now
   int copiesMax() const;
   int files() const;         // distinct model files held

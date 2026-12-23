@@ -49,6 +49,7 @@ using Under = std::function<bool(double, double, double, double)>;
 using Pred3 = std::function<bool(double, double, double)>;
 using Ground = std::function<double(double, double)>;
 
+TUNE(bool, BANK_OPENS, true);
 // bridges.ts:100 ... landEndFaces
 inline void landEndFaces(MeshBuilder& out, const std::vector<Frame>& f, double outer, double top, const Ground& ground, const Rgb& tint) {
   if (f.size() < 2) return;
@@ -509,7 +510,11 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
       const double l = jsOr1(jsHypot({next.x - at.x, next.z - at.z}));
       ends.push_back({at, (next.x - at.x) / l, (next.z - at.z) / l});
     }
+    // (port) where a street or a tunnel runs beneath, the bank is a slab: a raised path the map has not as a bridge stood as a solid wall across the Stockton Tunnel's mouth
+    std::vector<Frame> fine; std::vector<char> hollow; bool any = false;
+    if (BANK_OPENS && under) { const double total = f.back().s; const int n = std::max(1, (int)std::ceil(total)); for (int i = 0; i <= n; i++) { const Frame fr = frameAt(f, total * i / n); bool h = false; for (double o : {-outer, 0., outer}) h = h || under(fr.x + fr.nx * o, fr.z + fr.nz * o, 0.3, fr.y); fine.push_back(fr); hollow.push_back(h); any = any || h; } }
     const Ground fill = [&](double x, double z) {
+      if (any) { size_t k = 0; double best = 1e18; for (size_t i = 0; i < fine.size(); i++) if (const double d = jsHypot({fine[i].x - x, fine[i].z - z}); d < best) { best = d; k = i; } if (hollow[k]) return fine[k].y - 0.9; }
       for (const End& en : ends) {
         const double along = (x - en.at.x) * en.ix + (z - en.at.z) * en.iz;
         if (along < 1.5 && jsHypot({x - en.at.x, z - en.at.z}) < outer + 1) return ground(x + en.ix * (1.5 - along), z + en.iz * (1.5 - along));
@@ -519,8 +524,13 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
     if (e.park || railBank) {
       for (int side : {-1, 1}) bank(out, f, side * outer, top, side, fill, railBank ? RAIL_BANK_SLOPE : 2);
     } else {
-      wall(out, f, -outer, 0, top, STONE, -1, fill);
-      wall(out, f, outer, 0, top, STONE, 1, fill);
+      const std::vector<Frame>& w = any ? fine : f;
+      wall(out, w, -outer, 0, top, STONE, -1, fill);
+      wall(out, w, outer, 0, top, STONE, 1, fill);
+    }
+    if (any) for (size_t i = 1; i < fine.size(); i++) {   // its underside, and the bank's faces on either hand of the opening
+      if (hollow[i - 1] && hollow[i]) strip(out, {fine[i - 1], fine[i]}, -outer, outer, -0.9, UNDER, true);
+      if (hollow[i - 1] != hollow[i]) { const Frame& fr = fine[i]; const double ax = fr.x - fr.nx * outer, az = fr.z - fr.nz * outer, bx = fr.x + fr.nx * outer, bz = fr.z + fr.nz * outer, d = hollow[i] ? 1 : -1, ya = jsMin(ground(ax, az), fr.y) - 0.3, yb = jsMin(ground(bx, bz), fr.y) - 0.3; Quad q = {{{ax, ya, az}, {bx, yb, bz}, {bx, fr.y - 0.85, bz}, {ax, fr.y - 0.85, az}}}; const V3 n3{-fr.nz * d, 0, fr.nx * d}; if (!((bx - ax) * n3[2] - (bz - az) * n3[0] > 0)) std::reverse(q.begin(), q.end()); out.quad(q, n3, UVQ, STONE, FIXED_); }
     }
     for (const End& en : ends) {
       const Frame& fr = en.at;
@@ -528,6 +538,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
       double below = INFINITY;
       for (int side : {-1, 1}) { const auto [x, z] = corner(side); below = jsMin(below, ground(x - en.ix * 0.6, z - en.iz * 0.6)); }
       if (fr.y - below < 1.2) continue;
+      if (any && hollow[&en == &ends[0] ? 0 : hollow.size() - 1]) continue;
       const auto [ax, az] = corner(-1);
       const auto [bx, bz] = corner(1);
       Quad quad = {{{ax, below - 0.3, az}, {bx, below - 0.3, bz}, {bx, fr.y + top, bz}, {ax, fr.y + top, az}}};

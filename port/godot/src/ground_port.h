@@ -1263,7 +1263,7 @@ struct GroundMats {
     } else {  // cartoonStatic / cartoonDeck / cartoonLandmark / cartoonLandmarkPlain / cartoonBridge / cartoonQuay / cartoonTunnelFace
       const bool lm = p.mat == "cartoonLandmark" || p.mat == "cartoonLandmarkPlain" || p.mat == "cartoonBridge";
       m->set_shader(shaderFor("cartoon-material-static", "", k.layer, false, p.mat != "cartoonDeck"));  // the decks are double sided (city.ts:6396)
-      m->set_shader_parameter("stone", (p.mat == "cartoonLandmark" || p.mat == "cartoonBridge") ? 1.0f : 0.0f);
+      m->set_shader_parameter("stone", (p.mat == "cartoonLandmark" || p.mat == "cartoonBridge" || p.mat == "cartoonQuay") ? 1.0f : 0.0f);
       m->set_shader_parameter("flood", lm ? 1.0f : 0.0f);
       m->set_shader_parameter("marine", p.mat == "cartoonBoat" ? 1.0f : 0.0f);
       m->set_shader_parameter("rockTex", texOf("rock"));

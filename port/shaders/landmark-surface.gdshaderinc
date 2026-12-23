@@ -5,12 +5,14 @@
 // The scanned layers are laid with an own shift for each block, slab or board: no picture repeats. Strengths: the constants (port/tune/shaders.conf: shader.landmark-surface.NAME).
 const float LM_COURSE = 0.42;       // dressed stone: a course's height, a block's length, its joint, m
 const float LM_BLOCK = 1.05;
-const float LM_JOINT = 0.007;
-const float LM_JOINT_DARK = 0.42;   // how much darker a joint is
+const float LM_JOINT = 0.011;
+const float LM_JOINT_HALO = 0.16;    // dirt that has settled along the joints: how dark, and how wide, m
+const float LM_JOINT_WIDE = 0.055;
+const float LM_JOINT_DARK = 0.52;   // how much darker a joint is
 const float LM_BEVEL = 0.022;       // the worn edge of a block, m, and how far it leans
 const float LM_LEAN = 0.34;
-const float LM_STONE_TONE = 0.10;   // a block's own tone, ±half
-const float LM_STONE_WARM = 0.035;  // ... and its warmth
+const float LM_STONE_TONE = 0.22;   // a block's own tone, ±half
+const float LM_STONE_WARM = 0.055;  // ... and its warmth
 const float LM_STONE_ALB = 0.87;    // the builders' creams are paler than cut limestone
 const float LM_STONE_HUE = 0.05;    // limestone is a little warmer than the builders' creams come out under a blue sky
 const float LM_STONE_SCAN = 0.34;   // marks of the scan in it
@@ -19,11 +21,16 @@ const float LM_STONE_BUMP = 0.75;
 const float LM_ARRIS = 0.03;        // small members (cornices, pilasters): the rounded edge, m, how far it leans, how much paler it is worn
 const float LM_ARRIS_LEAN = 0.5;
 const float LM_ARRIS_PALE = 0.07;
-const float LM_SOOT = 0.26;         // rain runs, black crust under ledges
-const float LM_STREAK = 0.15;
-const float LM_DRIFT = 0.12;        // broad drifts of tone over a front, metres wide
-const float LM_FOOT = 0.26;         // splashed dirt at the foot of a wall, and its height, m
+const float LM_SOOT = 0.34;         // rain runs, black crust under ledges
+const float LM_STREAK = 0.22;
+const float LM_DRIFT = 0.17;        // broad drifts of tone over a front, metres wide
+const float LM_FOOT = 0.34;         // splashed dirt at the foot of a wall, and its height, m
 const float LM_FOOT_H = 1.1;
+const float LM_LEDGE = 0.26;        // the shade and soot right under the ledge a wall ends at, and its height, m; the dirt the rain draws down from there, and how far, m
+const float LM_LEDGE_H = 0.38;
+const float LM_DRIP = 0.34;
+const float LM_DRIP_H = 1.5;
+const float LM_ROUGH_SIZE = 0.62;   // old walls of undressed stone: lower courses, shorter stones
 const float LM_UNDER = 0.24;        // undersides are never washed
 const float LM_WHITE_VEIN = 0.30;   // veins in white marble
 const float LM_BRICK_W = 0.225;     // brick with its joint, m
@@ -58,6 +65,7 @@ const float LM_PANE_W = 1.35;
 const float LM_FRAME_PALE = 0.52;   // painted sashes, linear
 const float LM_FRAME_MID = 0.20;    // ... of a window in a wall that a builder tagged as glass
 const float LM_FRAME_DARK = 0.035;
+const float LM_DEEP = 0.17;         // how far a pane lies back in its wall, m: the jamb shows from the side
 const float LM_REVEAL = 0.14;       // the shade of the wall's thickness on a pane, m
 const float LM_GLASS_F0 = 0.075;    // what clear glass gives back square on, and a coated tower's
 const float LM_GLASS_COAT = 0.24;
@@ -127,6 +135,10 @@ vec3 lmWeather(vec3 c, float dirt, float runs) {
   float broad = vnoise(lP / vec2(5.3, 7.9) + 3.0) * 0.6 + vnoise(lP / vec2(1.7, 2.3) + 17.0) * 0.4 - 0.5; c *= 1.0 + 2.0 * LM_DRIFT * dirt * broad;
   if (lWall) {
     float s = vnoise(vec2(lP.x * 2.6, lP.y * 0.11 + 5.0)) * (0.45 + 0.55 * vnoise(vec2(lP.x * 0.6, lP.y * 0.35))) * lmFar(0.4, 0.4, 1.4); c *= 1.0 - LM_STREAK * runs * smoothstep(0.34, 0.75, s);
+    if (lS.y > 1.1 && lS.x > 0.5 && lS.y < 60.0) {   // under the ledge the face ends at: soot, and what the rain draws down from it
+      float d = (1.0 - lQ.y) * lS.y, k = min(1.0, lS.y * 0.4); c *= 1.0 - LM_LEDGE * k * dirt * (1.0 - smoothstep(0.0, LM_LEDGE_H, d));
+      float x = vnoise(vec2(lP.x * 3.7, 11.0)) * 0.6 + vnoise(vec2(lP.x * 11.0, 4.0)) * 0.4, len = LM_DRIP_H * (0.3 + 1.6 * vnoise(vec2(lP.x * 1.9, 7.0))); c *= 1.0 - LM_DRIP * k * runs * smoothstep(0.42, 0.72, x) * exp(-d / len) * lmFar(0.25, 0.4, 1.6);
+    }
 #if FACADE_DETAIL > 1
     float crust = smoothstep(0.60, 0.82, vnoise(lP / vec2(3.1, 4.7) + 23.0)) * (0.3 + 0.7 * vnoise(vec2(lP.x * 1.6, lP.y * 0.3) + 9.0)); c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(1.0, 0.97, 0.92), 0.45 * crust * dirt) * (1.0 - LM_SOOT * dirt * crust);
 #endif
@@ -149,6 +161,7 @@ void lmStone(inout TrMat m, inout vec2 lean, vec3 gx, vec3 gy, float white, floa
     LmB b = lmBlocks(vec2(LM_BLOCK, LM_COURSE) * size, 0.5, 0.35, LM_JOINT, LM_BEVEL); float up = step(0.5 * LM_COURSE * size, lS.y), across = step(0.8, lS.x); if (across < 0.5) { b.joint = lmLine(lP.y / (LM_COURSE * size), LM_JOINT / (LM_COURSE * size), lF.y / (LM_COURSE * size)); b.lean.x = 0.0; b.cell.x = 0.0; }
     b.joint *= up; b.lean *= up; float r = hash2(b.cell + 7.3), k = lmFar(LM_COURSE, 0.35, 1.1) * up; off = vec2(r, hash2(b.cell + 1.9)) * k;
     c *= 1.0 + LM_STONE_TONE * (r - 0.5) * k; c *= 1.0 + vec3(1.0, 0.1, -1.0) * LM_STONE_WARM * (hash2(b.cell * 1.7 + 3.1) - 0.5) * 2.0 * k; c *= 1.0 - LM_JOINT_DARK * b.joint; lean += b.lean * LM_LEAN;
+    c *= 1.0 - LM_JOINT_HALO * up * lmLine(lP.y / (LM_COURSE * size), LM_JOINT_WIDE / (LM_COURSE * size), lF.y / (LM_COURSE * size)) * (0.5 + vnoise(lP * vec2(1.3, 2.0) + 40.0));
   }
   if (white > 0.5) { lmScan(0, 2.6, LM_WHITE_VEIN, 0.0, 0.0, off, gx, gy, c, lean, m.rough); m.rough = 0.55; }
   else lmScan(off.x > 0.55 ? 6 : 2, off.x > 0.55 ? 1.1 : 1.5, LM_STONE_SCAN, LM_STONE_BUMP, 0.15, off, gx, gy, c, lean, m.rough);
@@ -249,6 +262,11 @@ float lmRoom(vec3 v, vec2 rel, vec2 half_, float key) {
 vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out float framed) {
   if (max(lS.x, lS.y) > 300.0) { lS = vec2(1.5, 3.6); lQ = fract(lP / lS); lC = lP + (0.5 - lQ) * lS; }   // no quad of its own: a plain grid
   float lum = dot(paint, vec3(0.3, 0.59, 0.11)); bool tower = tagged && !(lS.x < 2.3 && lS.y < 3.6 && lS.x > 0.5 && lum < 0.42); vec2 N = vec2(1.0); if (lS.x > 2.4) N.x = floor(lS.x / LM_PANE_W + 0.5); else if (lS.x > 0.85 && !tower) N.x = 2.0; if (tower && lS.y > 5.2) N.y = floor(lS.y / 3.6 + 0.5);
+  if (!tower && min(lS.x, lS.y) > 0.45) {   // the pane lies back in the wall: seen from the side a jamb, the lintel or the sill is in the way
+    float deep = min(LM_DEEP, 0.3 * min(lS.x, lS.y)); vec2 to = -vec2(dot(v, lT), dot(v, lB)) / max(dot(v, lN), 0.12) * deep, at = lQ * lS + to, over = max(-at, at - lS);
+    if (max(over.x, over.y) > 0.0) { bool side = over.x * abs(to.y) > over.y * abs(to.x); framed = 1.0; float in_ = clamp(1.0 - (side ? over.x / max(abs(to.x), 1e-3) : over.y / max(abs(to.y), 1e-3)), 0.0, 1.0); frame = vec3(0.36, 0.33, 0.27) * (side ? 0.80 : at.y < 0.0 ? 1.0 : 0.45) * (1.0 - 0.45 * in_); return vec3(0.0); }
+    lP += at - lQ * lS; lQ = clamp(at / lS, 0.0001, 0.9999);
+  }
   vec2 g = lQ * N, cell = floor(g), sz = lS / N, q = fract(g), mid = lP + ((cell + 0.5) / N - lQ) * lS; if (!tower || lS.x < 3.0) mid = lC;
   // the frame, and thin bars across it
   vec2 d = min(q, 1.0 - q) * sz, o = min(lQ, 1.0 - lQ) * lS; float wf = tower ? 0.03 : LM_FRAME * 0.75, a = 0.0; bool grand = lS.y > 4.2 && !tower; vec2 h2 = max(lF, vec2(1e-3));
@@ -297,7 +315,8 @@ int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, i
     if (sat < 0.3) { lmConcrete(m, lean, gx, gy); return 1; }
     lmPlaster(m, lean, gx, gy, 0.35); return 1;
   }
-  if (s == 1) { lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, 1.0); return 1; }
+  if (s == 1) { lmStone(m, lean, gx, gy, L > 0.90 && sat < 0.06 ? 1.0 : 0.0, flood > 0.5 ? 1.0 : 1.35); return 1; }   // (a quay's blocks are bigger)
+  if (s == 12 && monument && abs(lUp) < 0.08 && min(lS.x, lS.y) > 0.6 && sat < 0.45 && L > 0.25) { lmStone(m, lean, gx, gy, 0.0, LM_ROUGH_SIZE); return 1; }   // a wall of undressed stone (a rubble scan is to come: ask the materials helper)
   if (s == 2) { lmBrick(m, lean, gx, gy); return 1; }
   if (s == 3) { lmGranite(m, lean, gx, gy, L < 0.5 ? 1.0 : 0.25); return 1; }
   if (s == 4) { lmTerracotta(m, lean, gx, gy); return 1; }
