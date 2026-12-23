@@ -66,3 +66,13 @@ Matters more for us than for them: they show the rider only here, we show him th
 - [ ] Grey metal frame with thickness, dark rails, flat roof with a light strip under it, bench of steel with arm loops, a lit poster box with an invented funny advert, a sun edge falling across it.
 - [ ] Asphalt behind: a darker rectangular trench patch, a wandering crack, stains. Building behind: green iron front with a lit lamp in every arch by day.
 - [ ] Their miss: the timetable panel is blank. Ours should show a map and lines.
+
+## Busy crossing (the owner: "the traffic lights look great")
+- [ ] Traffic lights: yellow boxes with hoods, rounded edges, a bright lens with a small halo; several sizes at once (one right above the rider, others across the road). Pedestrian light: an orange hand made of small lamps on black glass, box with thickness. Grey eight-sided post, wide cast foot with bolts, a yellow push button. Ours: same care for the Paris kind (slim dark post, small repeater at eye height, green and red man) and San Francisco's.
+- [ ] Crossing paint: thick white, worn through to the asphalt in flakes, most where wheels pass; the far stripes less worn. Best single thing in this picture, and it fills the foreground.
+- [ ] Kerb corner: metal-edged kerb curving round, dirt line and bits of rubbish in the gutter, two iron drain grates at the corner, a red ramp with bumps for the blind (Paris: white or grey), a long dark skid mark.
+- [ ] Pavement: green spray marks from the utility works, arrows and dashes; stains; grey slabs of three tones.
+- [ ] Red bus lane, worn; concrete strip across the road.
+- [ ] Across the road: five houses in a row, all different (dark brick with fire stairs, white painted cast iron, brown stone), a dark blue corner bar with gold letters, white parasols and a red and white one over a food cart, a waiting group at the crossing.
+- [ ] Lamps lit by day with a warm globe.
+- Their fault, do not copy: orange sparks beside the small brick house, probably a neon sign breaking up at a distance. OUR neon and glowing signs must fade to a plain soft colour far away: check at 60 to 150 m.
