@@ -119,7 +119,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Modern buildings with colonnades look odd; arcades and passages with walls of no thickness, e.g. 48.872143, 2.301235 (in the old game too) (helper: arcades)
 - [ ] Empty areas: car parks, container stacks, plain sheds and offices (helper: land)
 - [ ] Cemeteries still flat materials (helper: landmarks)
-- [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too (helper: arcades)
+- [ ] Arc de Triomphe plaza flickers (z-fighting); other plazas at ground height likely too: overlap 1665 m2 -> 0 by count (geo/apart.hpp); its mirror-like granite now setts, to be seen in a picture before the tick
 - [ ] Tears in many pedestrians' clothes (helper: clothes)
 - [ ] Bike and camera go into buildings (helper: walls)
 - [ ] Fountains and monuments with extremely simple models, though the fountain water is good (helper: fountains)
@@ -128,7 +128,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] Roads, still open: skid marks and drain grates not readable; Lombard's bricks end jagged at a junction; Powell St; cost on the Mac (WET_ON 1/0, build/live/notes/roads.md).
 - [ ] Walls, still open (build/live/notes/walls.md): stuck 6 s at a retaining wall in 10 of 350 rides; landmarks whose drawn walls differ from the map outline; park railings ridden through; near plane 0.3 m in first person; SF hills check fails (as before).
 - [ ] Choices worth a look (greens and furniture): 5 of 100 balconies have flower boxes; weeds twice life size so that they read from the saddle; glass wings at 45 of 100 longer terraces; wire cabinets about one per 95 m of kerb at 4 of 10 places, sometimes before a door; pots beside San Francisco's steps are ours, not in the data; the pavement's mesh is cut twice as fine (conform PAVED 0.05: its cost is not measured).
-- [ ] 37.808504, -122.412562 (San Francisco, near Fisherman's Wharf): glass of a building shimmers / z-fights (helper: arcades, coplanar faces)
+- [x] 37.808504, -122.412562 (San Francisco, near Fisherman's Wharf): glass shimmers: the public toilet, overlap 305 m2 -> 0 by count (geo/apart.hpp), no picture
 - [ ] Fisherman's Wharf: signs doubled, landmark model and shop-sign code both draw them (helper: shops)
 - [ ] Billboards and posters "quite primitive": 45 artworks without words added to tonight's FLUX round (tools/flux-wishes.txt po_ bw_ bb_ wp_; results ml1:/scratch/bh/flux/out). Then: headlines in our free fonts with invented names, layouts as real posters, atlas via tools/affiches/render.ts, paper sheen, backlit at night, torn and layered on hoardings (helper after the round)
 - Landmark walls use the same named scans as houses (LIME, PLASTER, STUCCO, CONC, BRICK, ZINC, BRONZE ...), tinted by the builder's colour, with three steps of wear per building (`finishWear` in geo/landmarks/finish.hpp). Flat dark boards became panelled doors; a front with windows but no door gets one at its middle, its paint one of six colours by place. Near-black flat arches are drawn as 4 m deep stone passages. Cemetery stones choose their stuff from their colour.

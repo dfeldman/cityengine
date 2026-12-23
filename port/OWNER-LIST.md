@@ -23,7 +23,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] C2 Marin and Sausalito: house style too uniform and cartoony (sf-houses)
 - [ ] C3 Doors placed in the middle of windows (doors-before-windows); doors in glass fronts should be glass doors (doors-in-glass) (shops)
 - [ ] C4 Extremely small buildings with a room far bigger than the house: no interior there (tiny-building) (shops)
-- [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (arcades)
+- [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (Isle House: counted, NO faces in one place, so another cause; open, notes/arcades.md)
 
 ## D. Landmarks and sights
 - [ ] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats)
@@ -39,7 +39,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - LIKED: the Japanese Garden "looks incredible": copy that approach for other fine park areas (greens, later)
 
 ## E. People, vehicles, small things
-- [ ] E1 Torn clothes: torn-1-coat, torn-2-sweater, torn-3-suit (clothes)
+- [x] E1 Torn clothes: torn-1-coat, torn-2-sweater, torn-3-suit (clothes; seen in the game at 2.6 m, build/live/clothes.jpg; small nicks left: suit hem and back, coat seam)
 - [ ] E2 Runners should wear sports clothes (clothes)
 - [ ] E3 Truck sides: good pictures of bread, fruit, flowers, and better type (posters)
 - [ ] E4 Power lines between the poles in San Francisco: cheap way to draw them (greens / furniture)
