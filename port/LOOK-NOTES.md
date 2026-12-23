@@ -38,3 +38,6 @@ Written from the owner's three pictures and one ride (Perry Street, West Village
 Cars, landmarks from our own builders, statues, tunnels and water, transit, tours and map, birds in number of kinds.
 ## Weak spots of theirs (no need to copy)
 Leaves break into black blots close up; grass is flat; people far off are dark shapes; lettering on the glass is blurred.
+
+## Method for buildings (the owner, 23 December)
+Outline in true mesh; small relief (under about 10 cm: joints, surrounds, dentils, carving, panels) drawn by the shader with relief and its own shadow, from a few numbers per building. Carved pieces may come from a photo model baked to a relief picture (SPIKE-BUILDINGS.md, way C).
