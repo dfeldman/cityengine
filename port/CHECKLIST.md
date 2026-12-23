@@ -36,6 +36,7 @@ P = Paris, S = San Francisco. Tick with the picture's place. "code" = exists in 
 | Shops: open doors, coloured frames (P: most cream), mannequins in clothing shops, real names | | | |
 | Curtains in flats | | | |
 | Louvre, parisCivic, every custom building in real materials | | | |
+| Cemeteries (granite, limestone with moss, slate, iron, gravel) | | | |
 | Dusk and night: lit windows, lit signs and shopfronts, lamps that light the street | | | |
 | Tours, deliveries, free ride; map and search | | | |
 | Three views; hands-off riding for hours | | | |
@@ -130,3 +131,5 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [ ] 37.808504, -122.412562 (San Francisco, near Fisherman's Wharf): glass of a building shimmers / z-fights (helper: arcades, coplanar faces)
 - [ ] Fisherman's Wharf: signs doubled, landmark model and shop-sign code both draw them (helper: shops)
 - [ ] Billboards and posters "quite primitive": 45 artworks without words added to tonight's FLUX round (tools/flux-wishes.txt po_ bw_ bb_ wp_; results ml1:/scratch/bh/flux/out). Then: headlines in our free fonts with invented names, layouts as real posters, atlas via tools/affiches/render.ts, paper sheen, backlit at night, torn and layered on hoardings (helper after the round)
+- Landmark walls use the same named scans as houses (LIME, PLASTER, STUCCO, CONC, BRICK, ZINC, BRONZE ...), tinted by the builder's colour, with three steps of wear per building (`finishWear` in geo/landmarks/finish.hpp). Flat dark boards became panelled doors; a front with windows but no door gets one at its middle, its paint one of six colours by place. Near-black flat arches are drawn as 4 m deep stone passages. Cemetery stones choose their stuff from their colour.
+- [ ] Fisherman's Wharf (and other landmark models): old primitive shop interiors, replace by the traced rooms (helper: shops)

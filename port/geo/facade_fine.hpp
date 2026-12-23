@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include "facade.hpp"
 #include "facade_openings.hpp"
+#include "mesh_builder.hpp"
 #include "tune.hpp"
 
 namespace geo {

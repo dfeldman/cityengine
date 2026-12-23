@@ -16,7 +16,7 @@ static double hit(const MeshBuilder& m, const V3& o, const V3& d, double far_) {
 }
 int main(int argc, char** argv) {
   const std::string name = argv[1], root = std::getenv("ENGINE_REPO"); CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); std::vector<std::pair<int, int>> all; for (const Json& t : cd.index["tiles"].a) all.push_back({(int)t["tx"].n, (int)t["ty"].n});
-  City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); cd.ingest(cd.readSome(all));
+  cd.ingest(cd.readSome(all));
   const double la0 = cd.index["origin"]["lat"].n, lo0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la0 * M_PI / 180); const auto ll = [&](double x, double z) { char b[48]; std::snprintf(b, 48, "%.5f,%.5f", la0 + z / KZ, lo0 + x / KX); return std::string(b); };
   for (int i = 2; i < argc; i++) { double la, lo, r; std::sscanf(argv[i], "%lf,%lf,%lf", &la, &lo, &r); const double x = (lo - lo0) * KX, z = (la - la0) * KZ; std::printf("round %s = %.1f,%.1f\n", argv[i], x, z);
     for (auto& kv : cd.tiles) { for (const PackedBuilding& b : kv.buildings) { const auto p = unpackPoints(b.ring); double d = 1e9; for (auto& q : p) d = std::min(d, std::hypot(q.x - x, q.z - z)); if (d < r) std::printf("  house %.0f %s h %.1f min %.1f part %d holes %zu near %.0f m ring %zu\n", b.id, b.style.c_str(), b.height.value_or(-1), b.minHeight.value_or(0), (int)b.partOf.has_value(), b.holes.size(), d, p.size()); }
