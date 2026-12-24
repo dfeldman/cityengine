@@ -40,7 +40,6 @@ HAND = [
     ('Universal Animation Library', 3, 'Quaternius', 'CC0-1.0', 'https://quaternius.com/', 'Standing, sitting and talking poses.'),
     ('Generic passenger car pack', 4, 'Comrade1280', 'CC-BY-4.0', 'https://sketchfab.com/comrade1280', 'Changed: lettering left out, repainted, resized, simplified.'),
     ('Generic civil service vehicles pack', 4, 'Comrade1280', 'CC-BY-4.0', 'https://sketchfab.com/comrade1280', 'Changed: lettering left out, repainted, resized, simplified.'),
-    ('Metropolitain', 8, 'Typographer Mediengestaltung; full character set by Dieter Steffmann', 'not stated in the file: “All rights reserved”', '', 'Art Nouveau letters after the Paris Métro (2000). In the files of the earlier version; the signs in the game are drawn by our own code.'),
     ('Noto Emoji', 8, 'Google', 'OFL-1.1', 'https://github.com/googlefonts/noto-emoji', 'Pictures of the orders. Parts of the project are under Apache 2.0.'),
     ('FLUX', 11, 'Black Forest Labs', 'see page', 'https://bfl.ai/', 'Pictures for murals, posters, food and small props. Run on our own machine.'),
     ('Hunyuan3D 2.1', 11, 'Tencent', 'Tencent Hunyuan 3D 2.1 Community License', 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1', 'Shapes of many statues, from the photographs named here.'),
