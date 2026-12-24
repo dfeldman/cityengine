@@ -12,8 +12,7 @@ namespace geo {
 /** the pool only grows: a city's words are some thousand, and the next city has most of them too */
 struct Word {
   Word() = default;
-  Word(const std::string& s) { set(s); }
-  Word(const char* s) { set(s); }
+  explicit Word(const std::string& s) { set(s); }
   Word& operator=(const std::string& s) { set(s); return *this; }
   Word& operator=(const char* s) { set(s); return *this; }
   const std::string& str() const { static const std::string& none = *new std::string; return p ? *p : none; }
@@ -23,6 +22,13 @@ struct Word {
   const char* c_str() const { return str().c_str(); }
   size_t find(const char* s, size_t at = 0) const { return str().find(s, at); }
   size_t find(char c, size_t at = 0) const { return str().find(c, at); }
+  size_t rfind(const char* s, size_t at = std::string::npos) const { return str().rfind(s, at); }
+  size_t rfind(char c, size_t at = std::string::npos) const { return str().rfind(c, at); }
+  template <class... A> int compare(A... a) const { return str().compare(a...); }
+  const char& operator[](size_t i) const { return str()[i]; }
+  const char& back() const { return str().back(); }
+  std::string::const_iterator begin() const { return str().begin(); }
+  std::string::const_iterator end() const { return str().end(); }
   std::string substr(size_t a, size_t n = std::string::npos) const { return str().substr(a, n); }
   friend bool operator==(const Word& a, const Word& b) { return a.p == b.p; }
   friend bool operator!=(const Word& a, const Word& b) { return a.p != b.p; }

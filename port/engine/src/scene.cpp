@@ -1,6 +1,4 @@
 // engine/scene.cpp — objects, the node tree, meshes and multimeshes, singletons, worker tasks. No GPU here.
-#include <thread>
-#include "mem_cap.hpp"
 #include <pthread.h>
 #include <sys/stat.h>
 #include <atomic>
@@ -104,7 +102,6 @@ void Surface::unpark() {
   if (!vbSize) return; std::vector<uint8_t> a(vbSize), b(ibSize); const size_t n = ibSize / (wide ? 4 : 2); if (meshopt_decodeVertexBuffer(a.data(), (size_t)nv, (size_t)stride, vb.data(), vb.size()) || (n && meshopt_decodeIndexSequence(b.data(), n, wide ? 4 : 2, ib.data(), ib.size()))) std::fprintf(stderr, "engine: a parked mesh did not unpack\n");
   vb.swap(a); ib.swap(b); vbSize = ibSize = 0;
 }
-static const std::thread::id MAIN = std::this_thread::get_id();   // (set before main)
 void Mesh::addSurface(const Array& arr, const std::vector<std::pair<float, PackedInt32Array>>* lods) {
   Surface s; for (auto& o : s.off) o = -1;
   const auto* P = arr[ARRAY_VERTEX].as<PackedVector3Array>(Variant::PACKED_VECTOR3_ARRAY); if (!P || P->is_empty()) { surfaces.push_back(std::move(s)); return; }
@@ -137,7 +134,6 @@ void Mesh::addSurface(const Array& arr, const std::vector<std::pair<float, Packe
   else { std::vector<int32_t> seq((size_t)n); for (int64_t i = 0; i < n; i++) seq[(size_t)i] = (int32_t)i; s.ni = n; add(seq.data(), n); }
   uint32_t first = (uint32_t)s.ni;
   if (lods) for (auto& l : *lods) { s.lods.push_back({l.first, first, (uint32_t)l.second.size()}); add(l.second.ptr(), l.second.size()); first += (uint32_t)l.second.size(); }
-  if (geo::memcap::phone && std::this_thread::get_id() != MAIN) s.park();   // a phone: what a loader makes may wait long for its first draw
   surfaces.push_back(std::move(s));
 }
 /** Coarser index lists over the same vertices, each about half of the last (meshoptimizer, normals as attributes): Godot's ImporterMesh::generate_lods by result, not by text */

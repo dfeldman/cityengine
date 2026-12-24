@@ -51,7 +51,7 @@ inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, 
       if (x1 < I.x0 - 15 || x0 > I.x0 + T + 15 || z1 < I.z0 - 15 || z0 > I.z0 + T + 15) continue; rings.push_back(&b.ring); for (size_t n = b.ring.size() / 2, a = 0, c = n - 1; a < n; c = a++) I.walls.push_back({{b.ring[2 * c], b.ring[2 * c + 1]}, {b.ring[2 * a], b.ring[2 * a + 1]}}); }
   }
   if (const auto L = geo::feet::lanes()) { std::set<std::array<float, 4>> seen; for (int q = (int)std::floor((I.x0 - 5) / 25); q <= (int)std::floor((I.x0 + T + 5) / 25); q++) for (int r = (int)std::floor((I.z0 - 5) / 25); r <= (int)std::floor((I.z0 + T + 5) / 25); r++) L->in(q, r, [&](const geo::feet::Lanes::S& s) {
-    if (seen.insert({s.ax, s.az, s.bx, s.bz}).second) I.ridden.push_back({{{s.ax, s.az}, {s.bx, s.bz}}, std::max(0.6, (double)L->edges[s.edge].half), 0}); }); }
+    if (seen.insert({s.ax, s.az, s.bx, s.bz}).second) I.ridden.push_back({{{s.ax, s.az}, {s.bx, s.bz}}, std::max(0.6, (double)s.half), 0}); }); }
   size_t plan0 = 0; std::map<std::pair<long, long>, size_t> spot;
   {   // the trees exactly as drawn: the middle level's copies (veg_port.h VegTile), each with its model's own height and width
     std::map<std::pair<long, long>, const geo::veg::Planting*> plan; const auto ps = geo::veg::unpackPlantings(td.plantings, nullptr); plan0 = ps.size(); for (const auto& p : ps) plan[{std::lround(p.x * 5), std::lround(p.z * 5)}] = &p;

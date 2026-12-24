@@ -98,7 +98,7 @@ TUNE(int, PRI_SHADOW_LM, -4); TUNE(int, PRI_SHADOW_SOFT_LM, -3);  // = shadows_p
 // lawn through the paving, 2026-12-19). A painted layer (depth_draw_never: it hides nothing itself) is drawn nearer along its own eye ray by
 // LAYER_PULL_K x its depth + LAYER_PULL_C m: the same pixels, so it beats the base ground under it but not a hill or a building in front. The water
 // is left out (a bank over the river stays a bank). Tunable: GP_LAYER_PULL=k,c (0,0 off).
-TUNE(double, LAYER_PULL_K, 0.02); TUNE(double, LAYER_PULL_C, 0.2);
+TUNE(double, LAYER_PULL_K, 0.04); TUNE(double, LAYER_PULL_C, 0.6);   // (.02 and .2 till 24 Dec: 6 cm of height for a rider 12 m away, now 15)
 inline std::string layerPullDefs() {
   double k = LAYER_PULL_K, c = LAYER_PULL_C;
   if (const char* e = std::getenv("GP_LAYER_PULL"); e && *e) { k = std::atof(e); if (const char* q = std::strchr(e, ',')) c = std::atof(q + 1); }

@@ -46,8 +46,8 @@ TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere 
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
 TUNE(double, DECK_LONG, 150);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
-TUNE(double, DECK_LANE, 0.8); TUNE(double, DECK_WHEEL, 0.5); TUNE(double, DECK_SWAY, 0.35);   // m from the middle of a walk 3.6 m wide between its rails
-TUNE(double, DECK_FOLK, 9); TUNE(double, DECK_OTHER, 2); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
+TUNE(double, DECK_LANE, 0.6); TUNE(double, DECK_WHEEL, 0.4); TUNE(double, DECK_SWAY, 0.25);   // m from the middle of a walk 3.6 m wide between its rails
+TUNE(double, DECK_FOLK, 4.6); TUNE(double, DECK_OTHER, 1.8); TUNE(double, DECK_CYCLE, 0.2); TUNE(double, DECK_WHEEL_V, 1.8); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
@@ -218,13 +218,13 @@ class Crowd {
     const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;
-      const bool deck = longDeck(e); double win0 = 0, win1 = e.length, folk = DECK_FOLK; bool deckFill = false;
+      const bool deck = longDeck(e); double win0 = 0, win1 = e.length, folk = DECK_FOLK, deckAt = 0, lackLo = 0, lackHi = 0; bool deckFill = false; int deckWheels = 0;
       if (deck) {   // the whole bridge is one edge of 2.8 km: only the stretch round the rider has people
         auto& left = deckLook[e.id]; if (populated.count(e.id) && (left -= dt) > 0) continue;
         left = DECK_EVERY; double d = INFINITY, at = 0, run = 0;
         for (size_t i = 1; i < e.points.size(); i++) { const Point p = e.points[i - 1], q = e.points[i]; const double dx = q.x - p.x, dz = q.z - p.z, l = std::sqrt(dx * dx + dz * dz), t = l > 0 ? jsMax(0, jsMin(1, ((rider.x - p.x) * dx + (rider.z - p.z) * dz) / (l * l))) : 0, dd = distance(rider, {p.x + dx * t, p.z + dz * t}); if (dd < d) d = dd, at = run + t * l; run += l; }
         if (d > cfg.range) { populated.erase(e.id); continue; } if (d > 8) folk = DECK_OTHER;
-        win0 = jsMax(0, at - cfg.range); win1 = jsMin(e.length, at + cfg.range); deckFill = !populated.count(e.id);
+        deckAt = at; win0 = jsMax(0, at - cfg.range); win1 = jsMin(e.length, at + cfg.range); deckFill = !populated.count(e.id);
       } else
       if (populated.count(e.id)) continue;
       profFresh++;
@@ -239,16 +239,20 @@ class Crowd {
 
       Rng r((double)(toInt32((double)e.id) ^ (int32_t)0x51ed270b ^ imul((double)(++generation), (double)0x9e3779b9)), 0x2545f491u);
       double want = deck ? (win1 - win0) / 1000 * cfg.perKm * folk : (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
-      if (deck && !deckFill) { for (auto& w : walkers) if (w->edgeId == e.id && !w->leader && distance(w->at, rider) < cfg.range) want--; want = jsMax(0, want); }
+      if (deck && !deckFill) {   // each side of the rider for itself, or all of them end up behind him; wheels have their own number, or those that keep his pace fill the count
+        const double k = cfg.perKm * folk / 1000; lackLo = (deckAt - win0) * k; lackHi = (win1 - deckAt) * k; for (auto& w : walkers) if (w->edgeId == e.id && !w->leader && distance(w->at, rider) < cfg.range) (w->s < deckAt ? lackLo : lackHi)--, deckWheels += w->kind == WalkerKind::Cycle;
+        lackLo = jsMax(0, lackLo); lackHi = jsMax(0, lackHi); want = lackLo + lackHi;
+      }
       int n = (int)std::floor(want);
       if (r() < want - n && !(deck && !deckFill)) n++;
       for (int i = 0; i < n; i++) {
         const int dir = r() < 0.5 ? 1 : -1;
-        double s0 = win0 + r() * (win1 - win0);
+        double lo = win0, hi = win1; if (deck && !deckFill) { if (r() * want < lackLo) hi = deckAt; else lo = deckAt; }
+        double s0 = lo + r() * (hi - lo);
         if (filling || deckFill) { if (distance(pointAlong(e.points, s0), rider) < FILL_CLEAR) continue; }
         else if (!first || fillNear) {
           int tries = 0;
-          while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = win0 + r() * (win1 - win0); tries++; }
+          while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = lo + r() * (hi - lo); tries++; }
           if (tries == 8) continue;
         }
         int side = r() < 0.75 ? dir : -dir;
@@ -259,12 +263,12 @@ class Crowd {
         if (med & (side > 0 ? 1 : 2)) side = -side;
         Walker base;
         base.edgeId = e.id; base.s = s0; base.dir = dir;
-        const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : deck ? DECK_CYCLE : bikeWay(e) ? 0.15 : 0) * cycling;
+        const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : deck ? (deckWheels >= DECK_CYCLE * (win1 - win0) / 1000 * cfg.perKm * folk && !deckFill ? 0 : (double)DECK_CYCLE) : bikeWay(e) ? 0.15 : 0) * cycling;
         if (roll < cyc) {
           auto w = std::make_unique<Walker>(base);
-          w->id = G.nextWalkerId++; w->side = -dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5;
+          w->id = G.nextWalkerId++; w->side = -dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5 + (deck ? DECK_WHEEL_V : 0);
           w->height = 0.95 + r() * 0.15; w->phase = r() * JS_PI * 2; w->look = dressed(r, true);
-          walkers.push_back(std::move(w));
+          walkers.push_back(std::move(w)); deckWheels++;
           continue;
         }
         if (!onFoot) continue;

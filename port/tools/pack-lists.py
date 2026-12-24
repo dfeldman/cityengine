@@ -111,6 +111,7 @@ def refs_mh_targets(rel, j):
 # Catalogues: (glob of the index's pack key, what it references, or None: listed on purpose, pulls in nothing)
 CATALOGUES = [
     ('kits/assetkit/public/plants/index.json', refs_files()),                            # plants.ts picks per bed
+    ('public/props/index.json', refs_files('public/props')),                             # veg_port.h, goods_port.cpp: our own props
     ('public/rocks/index.json', refs_files('kits/assetkit/public/rocks')),               # veg_port.h: the kit's rock GLBs
     ('kits/assetkit/tools/*/library.json', refs_species),                                # treekit generator species
     ('kits/avatarkit/public/mh/index.json', refs_mh_assets),                             # crowd bodies: random clothes, hair

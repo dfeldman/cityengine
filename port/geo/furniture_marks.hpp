@@ -21,7 +21,7 @@ enum Kind : int { CHAIR = 0, ARMCHAIR, RECLINER, PARIS_BENCH, SF_BENCH, PLANK_BE
        // (DISH: coffee, wine, beer, a salad, a steak with chips: at the origin on a table top .735 up)
 using Tint = std::array<double, 3>;
 /** a piece at x, y, z facing yaw (+z ahead at 0); a, b: its two colours, where its kind takes them; tall, wide: its height and its breadth, of its own */
-struct Mark { int kind = 0; double x = 0, y = 0, z = 0, yaw = 0; Tint a{1, 1, 1}, b{1, 1, 1}; double tall = 1, wide = 1; };
+struct Mark { int kind = 0; double x = 0, y = 0, z = 0, yaw = 0; Tint a{1, 1, 1}, b{1, 1, 1}; double tall = 1, wide = 1, upX = 0, upZ = 0; };   // upX, upZ: rise of the ground along its own x and z, m a metre
 inline thread_local bool collecting = false;
 inline thread_local std::unordered_map<const MeshBuilder*, std::vector<Mark>> MARKS;
 inline std::unordered_map<const MeshBuilder*, std::vector<Mark>> MEMO;      // what placeModel's memoised models noted when they were built (it lives and is guarded as MODEL_MEMO is)
