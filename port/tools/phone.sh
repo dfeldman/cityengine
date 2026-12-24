@@ -6,6 +6,7 @@
 #   tools/phone.sh install | data
 #   tools/phone.sh run NAME SECONDS [switches]    one hands-off ride; log and small picture to build/ios/runs/
 #   tools/phone.sh ladder [FILE] [SECONDS]        every line of FILE (tune/phone/ladder.txt: NAME switches) one after another, LOW again at the end; the table: build/ios/runs/table.txt
+#   tools/phone.sh still NAME SPEC [switches]     what one switch costs, standing still, A B A B at four places (engine/app/still.cpp); SPEC "scale60:scale3d=0.6/0.5;passes"; the table of all such rides so far: tools/phone-still.py
 #   tools/phone.sh shaders                        fetches the code of shaders the phone lacked (then: build keep, sign, install)
 #   tools/phone.sh fetch NAME | table | play [switches]
 # PHONE=<name or udid> when more than one device is paired. SIM=<udid> takes a simulator instead (its app: build-ios.sh sim).
@@ -49,6 +50,7 @@ case $c in
  install) if [[ -n $SIM ]]; then xcrun simctl install $SIM $B/src/port/build/engine-ios-sim/cityride.app; else phone; xcrun devicectl device install app -d $PHONE $APP; fi ;;
  data) [[ -f $ZIP ]] || die "first: $0 pack"; put $ZIP sf-phone.zip ;;
  run) run "$@" ;;
+ still) n=$1 spec=$2; shift 2; run $n 1500 "--still=$spec" "$@"; python3 -I $P/tools/phone-still.py $n ;;
  ladder) F=${1:-$P/tune/phone/ladder.txt}; T=${2:-40}; : > $R/order.txt; print "warm-up ride (first shaders and pictures; not counted)"; run warm-up 60 --phone=low
    while read -r n a; do [[ -z $n || $n == \#* ]] && continue; n=${n//[^A-Za-z0-9._-]/_}; [[ $n == cool ]] && { print "cooling ${a} s"; sleep $a; continue; }; print $n >> $R/order.txt; run $n $T ${=a} </dev/null; done < $F; table ;;
  shaders) rm -f $R/shaders.txt; get shaders.txt $R/shaders.txt; python3 -I - $R/shaders.txt $P/engine/shaders/variants $B/src/port/engine/shaders/variants <<'PY'
@@ -63,5 +65,5 @@ PY
   ;;
  fetch) fetch $1 ;; table) table ;;
  play) phone; xcrun devicectl device process launch -d $PHONE --terminate-existing -e "$(json --city=san-francisco "$@")" $ID ;;
- *) sed -n 2,12p $0 ;;
+ *) sed -n 2,13p $0 ;;
 esac

@@ -160,3 +160,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - iPhone: let the resolution (and a 30 cap) follow the heat and the frame time by itself (owner asked for lower resolution; LOW is at 0.5 already); look at MetalFX spatial upscaling on the A16.
 - From the kerb look-over: backpack straps from the front, SF open lane still plain, mattress/tree guards/container/runners unseen, Tuileries lawns after the ground cure.
 - Mapped sidewalks inside the carriageway (road too wide in our data; Mission Bay Blvd North 37.771304,-122.387314: 16 m, edge 0.4 m inside the wall): a pass over the road data with ride graph and lanes; needs care and perhaps a rebake.
+- (owner: no better collision for now) Only for looks: bollards on the ridden line: steel one at 48.862568,2.310942 (27 passes) and 79 potelets; last cone and bicycle near a lane (works_test, kerb_test FAIL 1 in Paris).

@@ -260,7 +260,14 @@ inline void park(MeshBuilder& out, const Fit& fit) {
   bed(-152, -112, MEADOW, 0.96, 0, 0, 0.4);  // transbay.ts:305 the meadow and the wetland
   bed(-144, -118, FLOWER_B, 0.3, -0.5, 1, 0.5);
   bed(-E, -150, REED, 0.96, 0, 1, 0.25);
-  capPolygon(out, lozenge(-172, 0, 18, core(-172) * 0.55), DECK + 0.3, WATER, GLASS());
+  // (port) a pond stands in its bed: a kerb round it from the deck up, the water a hand under the kerb's top and over the bed's earth (as a bare sheet it hung in the air past the bed's end)
+  auto pond = [&](double x0, double x1, double rz, double bedTop) {
+    const double cx = (x0 + x1) / 2, rx = (x1 - x0) / 2, top = DECK + bedTop + 0.14, kerb = 0.3; const auto rim = lozenge(cx, 0, rx, rz), in = lozenge(cx, 0, rx - kerb, rz - kerb);
+    faceBand(out, rim, DECK, top, blank(CURB, "concrete"));
+    for (size_t i = 0; i < rim.size(); i++) { const size_t j = (i + 1) % rim.size(); capPolygon(out, {rim[i], rim[j], in[j], in[i]}, top, CURB, STONE()); }
+    capPolygon(out, in, top - 0.08, WATER, GLASS());
+  };
+  pond(-E + 3, -154, core(-172) * 0.55, 0.2);
   boardwalk(out, -E + 6, -154, core(-172) * 0.15);
 
   auto w = [&](double x) { return hz * (1 + 0.058 * jsSin(x / 33) + 0.03 * jsSin(x / 12.5 + 1.1)); };  // transbay.ts:318 the garden strips
@@ -313,7 +320,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
     box(out, p.x, DECK + 0.6, p.z, 0.07, 0.55, 0.07, STEEL, METAL());
   }
 
-  capPolygon(out, lozenge(-130, 0, 16, std::min(4.0, core(-130) * 0.3)), DECK + 0.09, WATER, GLASS());  // transbay.ts:373 the Bus Jet Fountain
+  pond(-146, -114, std::min(4.0, core(-130) * 0.3), 0.35);  // transbay.ts:373 the Bus Jet Fountain
   for (int k = 0; k < 24; k++) {
     const double x = -144 + k * 1.2;
     const double h = 0.8 + 2.6 * std::abs(jsSin(k * 1.7));
