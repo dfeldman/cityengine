@@ -4,6 +4,7 @@
 #include "people_port.h"
 #include "baked_people.h"
 #include "quality.h"
+#include "look_port.h"
 #include "tile_rays.h"
 #include "../../geo/people.hpp"
 #include "../../geo/beach_life.hpp"
@@ -37,21 +38,19 @@ TUNE(double, LOG_S, 5); TUNE(double, COURTS_NEAR, 160); TUNE(double, LAG_S, 0.4)
 }  // namespace
 
 // ================================================================ worker side
-struct PeopleBuilder::Impl { const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false; std::string region; std::unique_ptr<gpl::beach::ShoreFrame> shore; std::vector<geo::beachsurf::Zone> zones; };
+struct PeopleBuilder::Impl { const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false; std::string region; std::unique_ptr<bl::Beaches> shore; };
 PeopleBuilder::PeopleBuilder() {}
 PeopleBuilder::~PeopleBuilder() {}
 void PeopleBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I; m.cd = &cd; m.city = &city; m.on = !envOn("GP_NOPEOPLE") && !envOn("GP_NOEXTRAS"); m.debug = envOn("GP_PEOPLEDEBUG"); m.region = cd.regionId.empty() ? "paris" : cd.regionId;
   if (!m.on || !gq::cfg().beachCrowd) return;
-  const auto s = geo::beachsurf::indexShore(cd.index); if (!s.has) return;
-  const auto runs = s.runs("beach"); if (runs.empty()) return;   // game.ts:996 beachShore.length
-  m.shore.reset(new gpl::beach::ShoreFrame(runs)); m.zones = s.zones;
+  m.shore = bl::beachesOf(geo::beachsurf::indexShore(cd.index), m.region == "san-francisco" && cd.proj, [&](double la, double lo) { return cd.proj->toLocal({la, lo}); });   // game.ts:996 beachShore.length
 }
 void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
   if (!I || !I->on) return;
   Impl& m = *I; const geo::TileData* own = m.cd->tileAt(key); if (!own) return;
   const double T = m.cd->TILE, x0 = tx * T, z0 = tz * T; geo::Terrain& terrain = *m.city->terrain; auto t = std::make_shared<PeopleTile>();
-  if (m.shore) t->beach = gpl::beach::layerBuild(*own, x0, z0, x0 + T, z0 + T, *m.shore, m.zones, [&](double x, double z) { return terrain.rawHeightAt(x, z); }), t->life = bl::build(*own, x0, z0, x0 + T, z0 + T, *m.shore, m.zones, [&](double x, double z) { return terrain.rawHeightAt(x, z); });
+  if (m.shore) t->beach = gpl::beach::layerBuild(*own, x0, z0, x0 + T, z0 + T, m.shore->shore, m.shore->zones, [&](double x, double z) { return terrain.rawHeightAt(x, z); }), t->life = bl::build(*own, x0, z0, x0 + T, z0 + T, *m.shore, [&](double x, double z) { return terrain.rawHeightAt(x, z); }), bl::seated(t->life, [&](double x, double z) { return terrain.heightAt(x, z); });
   if (gq::cfg().buskers) {
     std::vector<const geo::PackedEdge*> around;
     for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (dx || dz) if (const geo::TileData* n = m.cd->tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : n->edges) around.push_back(&e);
@@ -93,8 +92,8 @@ struct Fleet {
   Node3D* node = nullptr; uint64_t rootId = 0; BakedShader sh; std::map<long, std::shared_ptr<PeopleTile>> tiles;
   std::vector<BakedBody> body[NGROUPS]; bool asked[NGROUPS] = {}; int built = 0, failed = 0;
   std::mutex mu; struct Done { int g; cityport::CrowdBody second; Ref<Image> hair; }; std::deque<Done> done; std::set<std::string> hairRead; std::deque<std::pair<int, int>> jobs; std::thread worker; std::atomic<bool> stop{false}, busy{false};
-  Fleetlet lifeProp[bl::NPROPS]; struct Guest { const bl::Actor* a; int person; geo::cast::Dress dress; long tile; }; std::vector<Guest> guests; std::vector<const bl::Ball*> thrown; int nGuests = 0;
-  Fleetlet beachProp[gpl::beach::NPROPS]; bool beachOpen = false, dirty = true; double atX = 1e18, atZ = 1e18;
+  Fleetlet lifeProp[bl::NPROPS]; bl::Handed handed; bl::Choice choice; int nGuests = 0;
+  Fleetlet beachProp[gpl::beach::NPROPS]; bool beachOpen = false, dirty = true;
   Fleetlet held[3][2], ground[3], balls; bool heldOpen[3] = {}, groundOpen = false, ballOpen = false; gpl::busk::Accordion acc; std::vector<gpl::busk::Drawn> near; std::vector<int> nearWhat;
   geo::sim::players::CourtPlayers players; double time = 0, logAt = 0, msMax = 0, msSum = 0; long msN = 0; int nPlayers = 0, maxDrawn[NGROUPS + 1] = {};
   ~Fleet() { join(); }
@@ -123,10 +122,10 @@ struct Fleet {
   }
 
   void beach(double x, double z) {   // beach-crowd.ts:277: the buffers are laid out again only when the people in range change
-    const double R = gq::cfg().beachCrowdRange; for (auto& b : body[BEACH]) b.f.used = 0; for (auto& p : beachProp) p.used = 0; for (auto& p : lifeProp) p.used = 0; guests.clear(); thrown.clear();
+    const double R = gq::cfg().beachCrowdRange; for (auto& b : body[BEACH]) b.f.used = 0; for (auto& p : beachProp) p.used = 0; for (auto& p : lifeProp) p.used = 0; handed.clear();
     if (dressedBeach()) {      // the dressed ones, with their umbrellas and chairs (geo/beach_life.hpp)
-      const auto& C = *cityport::CastFleet::now()->cast(); for (const auto& kv : tiles) { for (const auto& a : kv.second->life.people) if (std::hypot(a.x - x, a.z - z) < R + 20) { const int k = bl::personFor(C, a); if (k >= 0) guests.push_back({&a, k, bl::beachDress(C.people[(size_t)k], a.id), kv.first}); } for (const auto& b : kv.second->life.balls) if (std::hypot(b.x - x, b.z - z) < R) thrown.push_back(&b);
-        for (const auto& p : kv.second->life.props) if (std::hypot(p.x - x, p.z - z) < R) { float* d = lifeProp[p.prop].add(); const double at[3] = {p.x, p.y, p.z}; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) d[r * 4 + c] = (float)p.col[(size_t)c][(size_t)r]; d[r * 4 + 3] = (float)at[r]; } tintProp(d, {1, 1, 1}); } }
+      const auto& C = *cityport::CastFleet::now()->cast(); for (const auto& kv : tiles) bl::hand(C, kv.second->life, x, z, R, choice.share, handed);
+      { for (const auto* pp : handed.props) { const auto& p = *pp; float* d = lifeProp[p.prop].add(); const double at[3] = {p.x, p.y, p.z}; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) d[r * 4 + c] = (float)p.col[(size_t)c][(size_t)r]; d[r * 4 + 3] = (float)at[r]; } tintProp(d, {1, 1, 1}); } }
       for (auto& b : body[BEACH]) if (b.ok) b.f.flush(); for (auto& p : beachProp) p.flush(); for (int i = 0; i < bl::NPROPS; i++) if (i != bl::BALLP && i != bl::BALLP + 1) lifeProp[i].flush(); return; }
     for (auto& p : lifeProp) p.flush();
     for (const auto& kv : tiles) { for (const auto& p : kv.second->beach.people) if (std::hypot(p.x - x, p.z - z) < R) { BakedBody& b = body[BEACH][(size_t)p.variant]; if (b.ok && !cityport::CastRiders::now()) b.put(p); }
@@ -136,10 +135,10 @@ struct Fleet {
   static bool dressedBeach() { if (!cityport::CastRiders::now() || !cityport::CastFleet::now()) return false; const auto* C = cityport::CastFleet::now()->cast(); return C && C->town < (int)C->people.size(); }
   void beachLife(double x, double z) {
     const double R = gq::cfg().beachCrowdRange; const auto& C = *cityport::CastFleet::now()->cast(); auto* riders = cityport::CastRiders::now(); using namespace geo::cast; nGuests = 0;
-    for (const auto& g : guests) { const bl::Actor& a = *g.a; if (a.what != bl::WALK && std::hypot(a.x - x, a.z - z) > R) continue; const Person& P = C.people[(size_t)g.person];
+    for (const auto& g : handed.guests) { const bl::Actor& a = *g.a; if (a.what != bl::WALK && std::hypot(a.x - x, a.z - z) > R) continue; const Person& P = C.people[(size_t)g.person];
       if (a.what < bl::CHAIR) { const int v = (P.male > .5f ? 0 : gpl::beach::BODIES / 8 * 4) + a.what; BakedBody& b = body[BEACH][(size_t)(v % gpl::beach::BODIES)]; if (!b.ok) continue; gpl::PersonAt p; p.x = a.x; p.y = a.y; p.z = a.z; p.yaw = a.yaw; p.variant = v; p.phase = unit(a.id, 4) * gpl::BAKE_FRAMES; b.act(p, time, HANDS | FEET | HIPS_AT, "beach", .25f, g.person, &g.dress); nGuests++; continue; }
       const bl::Placing o = bl::pose(C, P, a, time); if (std::hypot(o.x - x, o.z - z) > R) continue; float size, head; bl::shapeOf(P, a, size, head); riders->posed(17, g.person, o.f, g.dress, o.x, o.y, o.z, o.yaw, a.id, size, head); nGuests++; }
-    for (int k = 0; k < 2; k++) lifeProp[bl::BALLP + k].used = 0; for (const auto* b : thrown) { double p[3]; bl::ballPlace(*b, time, p); float* d = lifeProp[bl::BALLP + b->look].add(); yawAt(d, p[0], p[1], p[2], time * 1.7 + unit(b->id, 8) * 6); tintProp(d, {1, 1, 1}); } for (int k = 0; k < 2; k++) lifeProp[bl::BALLP + k].flush();
+    for (int k = 0; k < 2; k++) lifeProp[bl::BALLP + k].used = 0; for (const auto* b : handed.balls) { double p[3]; bl::ballPlace(*b, time, p); float* d = lifeProp[bl::BALLP + b->look].add(); yawAt(d, p[0], p[1], p[2], time * 1.7 + unit(b->id, 8) * 6); tintProp(d, {1, 1, 1}); } for (int k = 0; k < 2; k++) lifeProp[bl::BALLP + k].flush();
   }
   bool beachDressed = false;
   void beachPeople(double x, double z) {   // people: the dressed ones breathe and look about, so they are posed every frame
@@ -169,7 +168,7 @@ struct Fleet {
 
   void tick(double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) {
     const double t0 = nowMs(); time += dt; adopt();
-    if (std::hypot(x - atX, z - atZ) > REPICK) { atX = x; atZ = z; dirty = true; }
+    if (choice.stale(x, z, dressedBeach(), bl::stay(lk::state().NIGHT, lk::state().POUR), REPICK)) dirty = true;
     if (dirty) {
       dirty = false; bool any = false; for (const auto& kv : tiles) any = any || !kv.second->beach.props.empty() || !kv.second->life.people.empty();
       if (any && !beachOpen) { beachOpen = true; want(BEACH); for (int i = 0; i < gpl::beach::NPROPS; i++) beachProp[i].open(node, propArrayMesh(gpl::beach::propMesh(i), sh.props), false, "beach.prop"); for (int i = 0; i < bl::NPROPS; i++) { lifeProp[i].open(node, propArrayMesh(bl::propMesh(i), sh.props), false, "beach.life"); lifeProp[i].node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON); } }
@@ -222,8 +221,8 @@ Fleet* fleetFor(Node3D* root) {
 bool off() { static const bool o = envOn("GP_NOPEOPLE") || envOn("GP_NOEXTRAS"); return o; }
 }  // namespace
 
-void peopleSetTile(Node3D* root, long key, const std::shared_ptr<PeopleTile>& t) { if (!root || off()) return; Fleet* f = fleetFor(root); f->guests.clear(); f->thrown.clear(); f->dirty = true; if (t) f->tiles[key] = t; else f->tiles.erase(key); }
-void peopleDropTile(Node3D* root, long key) { if (!root || !g_fleet || g_fleet->rootId != (uint64_t)root->get_instance_id()) return; if (g_fleet->tiles.erase(key)) { g_fleet->dirty = true; g_fleet->guests.clear(); g_fleet->thrown.clear(); } }
+void peopleSetTile(Node3D* root, long key, const std::shared_ptr<PeopleTile>& t) { if (!root || off()) return; Fleet* f = fleetFor(root); f->handed.clear(); f->dirty = true; if (t) f->tiles[key] = t; else f->tiles.erase(key); }
+void peopleDropTile(Node3D* root, long key) { if (!root || !g_fleet || g_fleet->rootId != (uint64_t)root->get_instance_id()) return; if (g_fleet->tiles.erase(key)) { g_fleet->dirty = true; g_fleet->handed.clear(); } }
 void peopleTick(Node3D* root, double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) { if (root && !off()) fleetFor(root)->tick(dt, x, z, cars, h); }
 void courtPlayersTick(Node3D* root, double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) { geo::sim::players::GUARDIANS = true; if (root && !off() && gq::cfg().courtPlayers) fleetFor(root)->courts(dt, x, z, draw, h); }
 }  // namespace gp

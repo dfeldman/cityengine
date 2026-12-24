@@ -8441,11 +8441,29 @@ _SOKOL_PRIVATE void _sapp_ios_show_keyboard(bool shown) {
         _sapp.ios.suspended = true;
         #if defined(SOKOL_METAL)
         if (nil != _sapp.mtl.display_link) {
-            _sapp.mtl.display_link.paused = YES;
+            _sapp.mtl.display_link.paused = (scene.activationState == UISceneActivationStateBackground);  // City Ride: a banner or an alert over the game ("inactive") does not stop it; the background does
         }
         #endif
         _sapp_ios_app_event(SAPP_EVENTTYPE_SUSPENDED);
     }
+}
+
+- (void)sceneDidEnterBackground:(UIScene*)scene {  // City Ride: here the pictures stop
+    _SOKOL_UNUSED(scene);
+    #if defined(SOKOL_METAL)
+    if (nil != _sapp.mtl.display_link) {
+        _sapp.mtl.display_link.paused = YES;
+    }
+    #endif
+}
+
+- (void)sceneWillEnterForeground:(UIScene*)scene {
+    _SOKOL_UNUSED(scene);
+    #if defined(SOKOL_METAL)
+    if (nil != _sapp.mtl.display_link) {
+        _sapp.mtl.display_link.paused = NO;
+    }
+    #endif
 }
 
 - (void)sceneDidBecomeActive:(UIScene*)scene {

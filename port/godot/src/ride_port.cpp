@@ -690,7 +690,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   DSM("trams");
   if (m.statuePool) m.statuePool->tick(dtDraw, m.haveCam ? m.camX : m.haveOut ? m.out.at.x : m.camX, m.haveCam ? m.camZ : m.haveOut ? m.out.at.z : m.camZ);  // game.ts:4343 statues.update(camera.position): the nearest figures to the camera (not the rider: a fixed shot camera kept the rider's), loaded off-thread, placed a few a tick
   { static std::vector<gp::CableCar> cars; cars.clear(); if (m.trams) for (const auto& c : m.trams->sim().transitBodies) cars.push_back({c.x, c.y, c.z, c.heading, c.pitch, c.len, (double)c.seed, (int)c.kind});  // beach-crowd.ts, buskers.ts, cable-riders.ts update
-    gp::peopleTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, cars, [rc](double x, double z) { return rc->heightAt(x, z); }); }
+    gp::peopleTick(m.simRoot, dtDraw, m.haveCam || !m.haveOut ? m.camX : m.out.at.x, m.haveCam || !m.haveOut ? m.camZ : m.out.at.z, cars, /* round the eye, as the cast (a picture, a film or a tour away from the rider had an empty beach) */ [rc](double x, double z) { return rc->heightAt(x, z); }); }
   if (m.simRoot && m.ground.city && rc->terrain && rc->proj) {   // zoo.ts, game.ts:1162
     if (!gp::zooHas(m.simRoot)) gp::zooInit(m.simRoot, m.root, *rc->proj, m.ground.city->water, *rc->terrain, m.ground.city->region["riverDrop"].num(0));
     gp::zooTick(m.simRoot, dtDraw, m.haveCam ? m.camX : m.out.at.x, m.haveCam ? m.camZ : m.out.at.z, m.haveCam ? m.camFx : 0, m.haveCam ? m.camFz : 0); }

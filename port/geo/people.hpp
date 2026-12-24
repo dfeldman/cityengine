@@ -79,7 +79,7 @@ struct Shore { double s, nx, nz; };
 struct ShoreFrame {
   struct Q { double x, z, nx, nz; }; std::map<std::pair<int, int>, std::vector<Q>> grid;
   explicit ShoreFrame(const std::vector<beachsurf::Run>& runs) { for (const auto& r : runs) for (size_t i = 0; i < r.pts.size(); i++) grid[{(int)std::floor(r.pts[i].x / SHORE_CELL), (int)std::floor(r.pts[i].z / SHORE_CELL)}].push_back({r.pts[i].x, r.pts[i].z, r.nx[i], r.nz[i]}); }
-  bool at(double x, double z, Shore& o) const {
+  bool at(double x, double z, Shore& o, double SHORE_REACH = people::beach::SHORE_REACH) const {
     const int cx = (int)std::floor(x / SHORE_CELL), cz = (int)std::floor(z / SHORE_CELL), R = (int)std::ceil(SHORE_REACH / SHORE_CELL); double best = SHORE_REACH * SHORE_REACH; const Q* n = nullptr;
     for (int j = cz - R; j <= cz + R; j++) for (int i = cx - R; i <= cx + R; i++) { auto it = grid.find({i, j}); if (it != grid.end()) for (const Q& q : it->second) { const double d2 = (q.x - x) * (q.x - x) + (q.z - z) * (q.z - z); if (d2 < best) { best = d2; n = &q; } } }
     if (!n) return false; o = {(x - n->x) * n->nx + (z - n->z) * n->nz, n->nx, n->nz}; return true;

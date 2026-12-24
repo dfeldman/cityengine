@@ -1,7 +1,10 @@
 #pragma once
 // beach_life.hpp — a day at the beach for the dressed people of cast.hpp: who comes together, what they brought, where it stands on the sand, and how they sit, stroll and throw a ball.
 // In place of the TypeScript's scattered loungers (geo/people.hpp beach::layerBuild, kept for its tests; its towels are used here). Same zones, same sand, about as many people.
+#include <algorithm>
 #include <cmath>
+#include <functional>
+#include <memory>
 #include <vector>
 #include "cast_riding.hpp"
 #include "people.hpp"
@@ -12,12 +15,22 @@ using geo::people::hash;
 TUNE(double, BEACH_GROUPS, .60); TUNE(double, BEACH_PITCH, 13.);                                  // how many of the plots (so many metres across) are taken
 TUNE(double, BEACH_CAMP, .46); TUNE(double, BEACH_PAIR, .16); TUNE(double, BEACH_CHAIRS, .13); TUNE(double, BEACH_BALL, .11); TUNE(double, BEACH_CASTLE, .08);      // of those: under an umbrella; on towels; on chairs; at ball; at a sand castle; the rest stand and talk
 TUNE(double, BEACH_WALKERS, .34); TUNE(double, BEACH_FAMILY, .3); TUNE(double, BEACH_WALK_PITCH, 24.); TUNE(double, BEACH_WALK_FROM, 13.); TUNE(double, BEACH_WALK_TO, 18.); TUNE(double, BEACH_WALK_M, 32.);      // people strolling along the water: share of the plots there; plot; m from the waterline; how far they go before they turn
+TUNE(double, BEACH_FAR, 150.); TUNE(double, BEACH_BACK, .55); TUNE(double, BEACH_CALM_NEAR, 7.); TUNE(double, BEACH_CALM_WALK, 5.);      // m from the waterline the last parties sit (Ocean Beach is this wide below its promenade); share of the plots taken beyond gb::FAR_WATER; at the bay's narrow strips: the first parties, the strollers
+TUNE(double, BEACH_NIGHT, .02); TUNE(double, BEACH_DRIZZLE, .25); TUNE(double, BEACH_POUR, .02);      // share of the parties that stay: by night, in a drizzle, in a downpour
 TUNE(double, BEACH_TILT, .24); TUNE(double, BEACH_BALL_S, 1.25);                                  // an umbrella's lean (rad); s a throw takes
 enum What { LIE_BACK, LIE_FRONT, SIT_GROUND, SIT_KNEES, CHAIR, LOUNGER, STAND, WALK, BALL };      // the first four: the baked motions people::beach::CLIPS, in that order
 enum Prop { TOWEL = 0, UMBRELLA = 6, LOWCHAIR = 12, LOUNGE = 16, COOLER = 18, BAG = 20, BALLP = 22, SANDCASTLE = 24, FLIPS = 25, BUCKET = 27, NPROPS = 28 };
 struct Actor { int what = 0; double x = 0, y = 0, z = 0, yaw = 0; uint32_t id = 0, set = 0; int at = 0, n = 1; double cx = 0, cz = 0; int clip = 0; std::vector<float> h; float years = 0; };      // set, at, n: the party, the how-manieth in it, of how many; cx, cz: the middle of a ball game, or a walk's middle; years: a child's age (T-shirt and shorts, always beside somebody grown up), 0 = grown up; h: a walk's ground, every 2 m along yaw
 struct Ball { double x = 0, y = 0, z = 0; uint32_t id = 0; int n = 3, look = 0; double r = 2; double yaw = 0; };
-struct Tile { std::vector<Actor> people; std::vector<gb::PropAt> props; std::vector<Ball> balls; };
+struct Tile { std::vector<Actor> people; std::vector<gb::PropAt> props; std::vector<uint32_t> propSet; std::vector<Ball> balls; };      // propSet: whose each thing is (Actor::set)
+/** the beaches people go to: those of the index, and the bay's small ones, which it does not have as beaches (no surf, no sloped face there: they are only for the people). calmFrom: the first of the latter in zones */
+struct Beaches { gb::ShoreFrame shore; std::vector<beachsurf::Zone> zones; size_t calmFrom; };
+struct CalmBeach { const char* name; double lat0, lon0, lat1, lon1; }; inline constexpr CalmBeach CALM_BEACHES[] = {{"Crissy Field", 37.8030, -122.4665, 37.8085, -122.4465}, {"Aquatic Park", 37.8050, -122.4265, 37.8085, -122.4205}};
+template <class ToLocal> std::unique_ptr<Beaches> beachesOf(const beachsurf::IndexShore& s, bool sf, const ToLocal& local) {      // local(lat, lon) -> {x, z}
+  if (!s.has) return nullptr; auto runs = s.runs("beach"); std::vector<beachsurf::Zone> zones = s.zones; const size_t calm = zones.size();
+  if (sf) { beachsurf::IndexShore q = s; q.zones.clear(); for (const CalmBeach& c : CALM_BEACHES) { const auto a = local(c.lat0, c.lon0), b = local(c.lat1, c.lon1); const double x0 = std::min(a.x, b.x), x1 = std::max(a.x, b.x), z0 = std::min(a.z, b.z), z1 = std::max(a.z, b.z); beachsurf::Zone z; z.water = "beach"; z.ring = {x0, z0, x1, z0, x1, z1, x0, z1}; z.bbox[0] = x0; z.bbox[1] = z0; z.bbox[2] = x1; z.bbox[3] = z1; q.zones.push_back(z); zones.push_back(z); } for (auto& r : q.runs("beach")) runs.push_back(std::move(r)); }
+  if (runs.empty()) return nullptr; return std::unique_ptr<Beaches>(new Beaches{gb::ShoreFrame(runs), std::move(zones), calm});
+}
 constexpr double STEP = 2;
 
 // ---- what they brought ------------------------------------------------------------------------------------------------------------------
@@ -63,16 +76,17 @@ inline Maker bucket() { Maker b; b.turned({0, 0, 0}, {{.001, .004}, {.075, .004}
 inline MeshBuilder propMesh(int i) { return i < UMBRELLA ? (MeshBuilder)gb::propMesh(i) : i < LOWCHAIR ? (MeshBuilder)umbrella(i - UMBRELLA) : i < LOUNGE ? (MeshBuilder)lowChair(i - LOWCHAIR) : i < COOLER ? (MeshBuilder)lounger(i - LOUNGE) : i < BAG ? (MeshBuilder)cooler(i - COOLER) : i < BALLP ? (MeshBuilder)bag(i - BAG) : i < SANDCASTLE ? (MeshBuilder)beachBall(i - BALLP) : i < FLIPS ? (MeshBuilder)sandCastle() : i < BUCKET ? (MeshBuilder)flipFlops(i - FLIPS) : (MeshBuilder)bucket(); }
 
 // ---- where everything is ----------------------------------------------------------------------------------------------------------------
-inline Tile build(const TileData& tile, double rx0, double rz0, double rx1, double rz1, const gb::ShoreFrame& shore, const std::vector<beachsurf::Zone>& zones, const std::function<double(double, double)>& height) {
+inline Tile build(const TileData& tile, double rx0, double rz0, double rx1, double rz1, const Beaches& where, const std::function<double(double, double)>& height) {
+  const auto& shore = where.shore; const auto& zones = where.zones; auto calmAt = [&](double x, double z) { for (size_t k = where.calmFrom; k < zones.size(); k++) { const double* b = zones[k].bbox; if (x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3]) return true; } return false; };
   Tile out; std::vector<const TileArea*> sand; for (const TileArea& a : tile.areas) if (a.kind == "sand") sand.push_back(&a); if (sand.empty()) return out;
   auto onSand = [&](double x, double z) { for (const TileArea* a : sand) { if (!beachsurf::inRingFlat(a->ring, x, z)) continue; bool hole = false; for (const auto& h : a->holes) hole = hole || beachsurf::inRingFlat(h, x, z); if (!hole) return true; } return false; };
   auto idOf = [](double x, double z, uint32_t k) { return cast::hash((uint32_t)(int)std::floor(x) * 73856093u ^ (uint32_t)(int)std::floor(z) * 19349663u ^ k * 83492791u); };
   const double G = BEACH_PITCH; for (double gz = std::floor(rz0 / G) * G; gz < rz1; gz += G) for (double gx = std::floor(rx0 / G) * G; gx < rx1; gx += G) {
     auto h = [&](double k) { return hash(gx, gz, k); }; if (h(101) > BEACH_GROUPS) continue; const double x = gx + (h(102) - .5) * G * .45, z = gz + (h(103) - .5) * G * .45; if (x < rx0 || x >= rx1 || z < rz0 || z >= rz1) continue;
-    gb::Shore f; if (!shore.at(x, z, f) || -f.s < gb::NEAR_WATER + 3 || -f.s > gb::FAR_WATER || !gb::inBeachZone(zones, x, z) || !onSand(x, z)) continue;
+    gb::Shore f; if (!shore.at(x, z, f, BEACH_FAR + 30) || -f.s < (calmAt(x, z) ? (double)BEACH_CALM_NEAR : gb::NEAR_WATER + 3) || -f.s > BEACH_FAR || (-f.s > gb::FAR_WATER && h(100) > BEACH_BACK) || !gb::inBeachZone(zones, x, z) || !onSand(x, z)) continue;
     const double yaw = std::atan2(f.nx, f.nz) + (h(104) - .5) * .7, cy = std::cos(yaw), sy = std::sin(yaw); const uint32_t set = idOf(gx, gz, 1); int who = 0;
     auto X = [&](double r, double a) { return x + r * cy + a * sy; }; auto Z = [&](double r, double a) { return z - r * sy + a * cy; };
-    auto prop = [&](int p, double r, double a, double turn, double tilt = 0, double tiltYaw = 0) { const double px = X(r, a), pz = Z(r, a); if (onSand(px, pz)) out.props.push_back(gb::put(p, px, height(px, pz), pz, turn, tilt, tiltYaw)); };
+    auto prop = [&](int p, double r, double a, double turn, double tilt = 0, double tiltYaw = 0) { const double px = X(r, a), pz = Z(r, a); if (onSand(px, pz)) out.props.push_back(gb::put(p, px, height(px, pz), pz, turn, tilt, tiltYaw)), out.propSet.push_back(set); };
     auto someone = [&](int what, double r, double a, double turn) { Actor q; q.what = what; q.x = X(r, a); q.z = Z(r, a); if (!onSand(q.x, q.z)) return; q.y = height(q.x, q.z); q.yaw = turn; q.id = idOf(gx, gz, 11 + (uint32_t)who); q.set = set; q.at = who++; q.clip = (int)(cast::unit(q.id, 3) * 4); out.people.push_back(q); };
     auto towel = [&](double r, double a, double turn, uint32_t k, int what) { prop(TOWEL + (int)(h(200 + k) * 6), r, a, turn); if (what < 0) return; const double along = gb::TOWEL_AT[what]; const bool over = what == LIE_FRONT && h(210 + k) < .5; const double t = turn + (over ? M_PI : 0); const double wx = X(r, a) - std::sin(t) * along, wz = Z(r, a) - std::cos(t) * along; const double dx = wx - x, dz = wz - z; someone(what, dx * cy - dz * sy, dx * sy + dz * cy, t); };
     auto lying = [&](double u) { return u < .20 ? LIE_BACK : u < .42 ? LIE_FRONT : u < .72 ? SIT_GROUND : SIT_KNEES; }; const double u = h(105);
@@ -87,8 +101,8 @@ inline Tile build(const TileData& tile, double rx0, double rz0, double rx1, doub
     else { const int n = 2 + (h(110) < .3); for (int k = 0; k < n; k++) { const double a = 2 * M_PI * k / n + h(112) * 6; const double r = n == 3 ? .62 : .5; someone(STAND, r * std::sin(a), r * std::cos(a), yaw + a + M_PI + (n == 2 ? .35 : 0)); } }
   }
   const double W = BEACH_WALK_PITCH; for (double gz = std::floor(rz0 / W) * W; gz < rz1; gz += W) for (double gx = std::floor(rx0 / W) * W; gx < rx1; gx += W) {      // along the water
-    auto h = [&](double k) { return hash(gx, gz, k); }; if (h(301) > BEACH_WALKERS) continue; double x = gx + h(302) * W, z = gz + h(303) * W; gb::Shore f; if (!shore.at(x, z, f) || -f.s > BEACH_WALK_TO + 14 || -f.s < BEACH_WALK_FROM - 10) continue; const double want = BEACH_WALK_FROM + (BEACH_WALK_TO - BEACH_WALK_FROM) * h(304), by = want + f.s; x -= f.nx * by; z -= f.nz * by; if (x < rx0 || x >= rx1 || z < rz0 || z >= rz1 || !gb::inBeachZone(zones, x, z)) continue;
-    const double yaw = std::atan2(f.nx, f.nz) + M_PI / 2, s = std::sin(yaw), c = std::cos(yaw); int a = 0, b = 0; auto good = [&](int k) { gb::Shore q; const double px = x + s * STEP * k, pz = z + c * STEP * k; return onSand(px, pz) && shore.at(px, pz, q) && -q.s > BEACH_WALK_FROM - 4; }; if (!good(0)) continue; const int most = (int)(BEACH_WALK_M / STEP); while (b < most && good(b + 1)) b++; while (a > -most && good(a - 1)) a--; if (b - a < 6) continue;
+    auto h = [&](double k) { return hash(gx, gz, k); }; if (h(301) > BEACH_WALKERS) continue; double x = gx + h(302) * W, z = gz + h(303) * W; const bool calm = calmAt(x, z); const double from = calm ? (double)BEACH_CALM_WALK : (double)BEACH_WALK_FROM; gb::Shore f; if (!shore.at(x, z, f) || -f.s > BEACH_WALK_TO + 14 || -f.s < from - 10) continue; const double want = calm ? from + 3 * h(304) : BEACH_WALK_FROM + (BEACH_WALK_TO - BEACH_WALK_FROM) * h(304), by = want + f.s; x -= f.nx * by; z -= f.nz * by; if (x < rx0 || x >= rx1 || z < rz0 || z >= rz1 || !gb::inBeachZone(zones, x, z)) continue;
+    const double yaw = std::atan2(f.nx, f.nz) + M_PI / 2, s = std::sin(yaw), c = std::cos(yaw); int a = 0, b = 0; auto good = [&](int k) { gb::Shore q; const double px = x + s * STEP * k, pz = z + c * STEP * k; return onSand(px, pz) && shore.at(px, pz, q) && -q.s > from - (calm ? 2 : 4); }; if (!good(0)) continue; const int most = (int)(BEACH_WALK_M / STEP); while (b < most && good(b + 1)) b++; while (a > -most && good(a - 1)) a--; if (b - a < 6) continue;
     const int grown = 1 + (h(305) < .5), n = grown + (h(306) < BEACH_FAMILY); for (int k = 0; k < n; k++) { Actor q; if (k >= grown) q.years = 4 + 9 * (float)h(307); q.what = WALK; q.yaw = yaw; q.id = idOf(gx, gz, 31 + (uint32_t)k); q.set = idOf(gx, gz, 30); q.at = k; q.n = n; q.cx = x + s * STEP * a - c * .75 * k; q.cz = z + c * STEP * a + s * .75 * k; q.x = q.cx; q.z = q.cz; for (int e = 0; e <= b - a; e++) q.h.push_back((float)height(q.cx + s * STEP * e, q.cz + c * STEP * e)); q.y = q.h[0]; out.people.push_back(q); }
   }
   return out;
@@ -105,6 +119,21 @@ inline geo::cast::Dress beachDress(const Person& P, uint32_t id) { if (P.is('K')
   return o;
 }
 struct Placing { Figure f; double x, y, z, yaw; };
+// ---- who of them is there now, near the eye: what people_port.cpp draws and tests/beach_people.cpp counts ------------------------------------
+/** nobody whose place is not on the drawn ground (a wall's foot, a bank) */
+inline void seated(Tile& t, const std::function<double(double, double)>& ground) { t.people.erase(std::remove_if(t.people.begin(), t.people.end(), [&](const Actor& a) { return std::fabs(a.y - ground(a.x, a.z)) > .15; }), t.people.end()); }
+/** night 0..1, pour 0..1 (daylight State) */
+inline float stay(double night, double pour) { const double n = std::clamp((night - .35) / .5, 0., 1.); return (float)((1 - n + n * BEACH_NIGHT) * (pour > .5 ? (double)BEACH_POUR : pour > 0 ? (double)BEACH_DRIZZLE : 1.)); }
+struct Guest { const Actor* a; int person; geo::cast::Dress dress; };
+struct Handed { std::vector<Guest> guests; std::vector<const gb::PropAt*> props; std::vector<const Ball*> balls; void clear() { guests.clear(); props.clear(); balls.clear(); } };
+inline void hand(const Cast& C, const Tile& t, double x, double z, double R, float share, Handed& o) {
+  auto in = [&](uint32_t set) { return unit(set, 90) < share; };
+  for (const Actor& a : t.people) if (in(a.set) && std::hypot(a.x - x, a.z - z) < R + 20) { const int k = personFor(C, a); if (k >= 0) o.guests.push_back({&a, k, beachDress(C.people[(size_t)k], a.id)}); }
+  for (const Ball& b : t.balls) if (in(b.id) && std::hypot(b.x - x, b.z - z) < R) o.balls.push_back(&b);
+  for (size_t i = 0; i < t.props.size(); i++) if (in(t.propSet[i]) && std::hypot(t.props[i].x - x, t.props[i].z - z) < R) o.props.push_back(&t.props[i]);
+}
+/** when to choose again: the eye has moved, the cast has come in since (until then nobody could be chosen: a game that began on the beach kept it empty as long as the rider stood there), the light or the rain has changed */
+struct Choice { double x = 1e18, z = 1e18; bool cast = false; float share = -1; bool stale(double nx, double nz, bool c, float s, double step) { if (std::hypot(nx - x, nz - z) <= step && c == cast && std::fabs(s - share) < .02f) return false; x = nx; z = nz; cast = c; share = s; return true; } };
 inline double ease(double u) { u = std::clamp(u, 0., 1.); return u * u * (3 - 2 * u); }
 /** the ball of a game at `now`: who threw it, who gets it, how far it has come */
 struct Throw { int from, to; double u; }; inline Throw throwAt(uint32_t id, int n, double now) { const double t = now / BEACH_BALL_S + unit(id, 9) * 50; const long k = (long)std::floor(t); auto holder = [&](long q) { int at = 0; const long base = q - (q % 64 + 64) % 64; for (long i = base; i < q; i++) at = (at + 1 + (int)(unit(id, 500u + (uint32_t)i) * (n - 1) * .999f)) % n; return at; }; const int a = holder(k); int b = holder(k + 1); if ((k + 1) % 64 == 0) b = 0; if (a == b) b = (a + 1) % n; return {a, b, t - k}; }
