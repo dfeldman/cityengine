@@ -32,7 +32,7 @@ facade parts (haus) | facade styles and detail (odds) | colonnades, thin arcades
 - Linux, iOS and web builds; dusk and night look-over; RENDERER.md; final test run
 
 ## 5. For the owner
-- Statues by Landowski (Montaigne, Briand, Edward VII) and the Hunyuan licence, before a public release
+- Statues by Landowski (Montaigne, Briand, Edward VII), before a public release
 - Fonts for large 3D lettering; somebody who reads Chinese for the signs
 
 ---
