@@ -2,6 +2,9 @@
 #import <Metal/Metal.h>
 #include <CommonCrypto/CommonDigest.h>
 #include <TargetConditionals.h>
+#if TARGET_OS_IPHONE
+#include <os/proc.h>
+#endif
 #include <map>
 #include <memory>
 #include <mutex>
@@ -62,16 +65,36 @@ static bool platformHidden() {
 bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame || platformHidden()) return false; s = sglue_swapchain(); return true; }
 int platformSamples(int n) { id<MTLDevice> d = (__bridge id<MTLDevice>)sg_mtl_device(); for (int k = n; k <= 4; k *= 2) if ([d supportsTextureSampleCount:(NSUInteger)k]) return k; return 1; }
 // ---- the GPU's time, pass by pass (the script's "bench" step, window.inl): vertex and fragment stages from the timestamp counters, whole frames from the command buffers
-struct PassTime { double v = 0, f = 0; int n = 0; }; static struct { std::mutex mu; std::map<std::string, PassTime> by; double gpu = 0; int frames = 0; } passTimes; static bool profOn = false;
+struct PassTime { double v = 0, f = 0; int n = 0; }; static struct { std::mutex mu; std::map<std::string, PassTime> by; double gpu = 0, worst = 0; int frames = 0; } passTimes; static bool profOn = false, wholeOnly = false;   // wholeOnly: no counters (the measured ride)
 static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLCommandBuffer> c) {
   if (!profOn) return; constexpr int SLOTS = 4, MOST = 64; static id<MTLCounterSampleBuffer> sb[SLOTS]; static __unsafe_unretained id<MTLCommandBuffer> cur = nil; static int slot = 0; static std::shared_ptr<std::vector<std::string>> names; id<MTLDevice> dev = c.device; static double tick = 0;
   static const bool can = [&] { if (![dev supportsCounterSampling:MTLCounterSamplingPointAtStageBoundary]) return false; for (id<MTLCounterSet> q in dev.counterSets) if ([q.name isEqualToString:MTLCommonCounterSetTimestamp]) { for (auto& x : sb) { MTLCounterSampleBufferDescriptor* e = [MTLCounterSampleBufferDescriptor new]; e.counterSet = q; e.sampleCount = MOST * 4; e.storageMode = MTLStorageModeShared; x = [dev newCounterSampleBufferWithDescriptor:e error:nil]; if (!x) return false; } return true; } return false; }();
-  if (can && !tick) { MTLTimestamp c0, g0, c1, g1; [dev sampleTimestamps:&c0 gpuTimestamp:&g0]; [NSThread sleepForTimeInterval:0.05]; [dev sampleTimestamps:&c1 gpuTimestamp:&g1]; tick = g1 > g0 ? (double)(c1 - c0) / (double)(g1 - g0) * 1e-6 : 1e-6; }   // ms a tick
-  if (c != cur) { cur = c; slot = (slot + 1) % SLOTS; names = std::make_shared<std::vector<std::string>>(); auto ns = names; id<MTLCounterSampleBuffer> b = can ? sb[slot] : nil;
+  if (can && !wholeOnly && !tick) { MTLTimestamp c0, g0, c1, g1; [dev sampleTimestamps:&c0 gpuTimestamp:&g0]; [NSThread sleepForTimeInterval:0.05]; [dev sampleTimestamps:&c1 gpuTimestamp:&g1]; tick = g1 > g0 ? (double)(c1 - c0) / (double)(g1 - g0) * 1e-6 : 1e-6; }   // ms a tick
+  if (c != cur) { cur = c; slot = (slot + 1) % SLOTS; names = std::make_shared<std::vector<std::string>>(); auto ns = names; id<MTLCounterSampleBuffer> b = can && !wholeOnly ? sb[slot] : nil;
     [c addCompletedHandler:^(id<MTLCommandBuffer> q) {
-      std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu += (q.GPUEndTime - q.GPUStartTime) * 1000; passTimes.frames++; if (!b || ns->empty()) return; NSData* r = [b resolveCounterRange:NSMakeRange(0, ns->size() * 4)]; if (!r) return; const auto* t = (const MTLCounterResultTimestamp*)r.bytes;
+      std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu += (q.GPUEndTime - q.GPUStartTime) * 1000; passTimes.frames++; passTimes.worst = std::max(passTimes.worst, (q.GPUEndTime - q.GPUStartTime) * 1000); if (!b || ns->empty()) return; NSData* r = [b resolveCounterRange:NSMakeRange(0, ns->size() * 4)]; if (!r) return; const auto* t = (const MTLCounterResultTimestamp*)r.bytes;
       for (size_t i = 0; i < ns->size(); i++) { auto& o = passTimes.by[(*ns)[i]]; const auto dt = [&](size_t a) { const uint64_t x = t[i * 4 + a].timestamp, y = t[i * 4 + a + 1].timestamp; return x == MTLCounterErrorValue || y == MTLCounterErrorValue || y < x ? 0.0 : (double)(y - x) * tick; }; o.v += dt(0); o.f += dt(2); o.n++; } }]; }
-  if (!can || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
+  if (!can || wholeOnly || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
+}
+void platformGauge(bool on) {
+  { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; } wholeOnly = profOn = on;
+#if TARGET_OS_IPHONE
+  UIApplication.sharedApplication.idleTimerDisabled = YES;
+#endif
+}
+Gauge platformGaugeRead() {
+  Gauge g; { std::lock_guard<std::mutex> l(passTimes.mu); g.frames = passTimes.frames; g.gpuMs = passTimes.gpu / std::max(1, g.frames); g.gpuWorst = passTimes.worst; passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; }
+#if TARGET_OS_IPHONE
+  g.leftMB = os_proc_available_memory() / 1048576.0;
+#endif
+  g.heat = (int)NSProcessInfo.processInfo.thermalState; g.card = ((__bridge id<MTLDevice>)sg_mtl_device()).name.UTF8String ?: ""; return g;
+}
+std::string platformDocs() {
+#if TARGET_OS_IPHONE
+  @autoreleasepool { return NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject.UTF8String ?: ""; }
+#else
+  return eng::userDir();
+#endif
 }
 static void profStart() { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.by.clear(); passTimes.gpu = 0; passTimes.frames = 0; profOn = true; }
 static std::string profStop() {

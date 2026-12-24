@@ -141,3 +141,10 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - From the second look (LOOK-NOTES.md, last section), after the street-works helper: walls and kerb helper = items 1, 2, 7, 9, 13 (wall things every 5-8 m, wheeled bins + bags + cardboard, single bikes at poles, door lamps, furniture in groups); then 12 (standing poses), 15 (roof things). Captions from passers-by: for the owner to decide. Finds: parked by the owner (CHECKLIST.md).
 - Furniture review: 24 kinds not found where looked, 9 placed but not judged (furniture-look.md): a second short look with ride-by places (sports grounds, playgrounds, parks).
 - Lights (lights.md): park paths at night still nearly black between the path lights (wider pools or a little moonlight); a list of named squares always lit (Place des Vosges, Vendome, Union Square SF, Washington Square, Ghirardelli); cost on the Mac; shimmer in motion; cafe terrace garlands.
+
+## Small old faults, what remains (23 December)
+- F3 canal, 48.87836,2.37065: dark green sloping block about 14 m wide north-west of the crossing. Not a house, not in the tile's own meshes (buildTileFull), no named node (`who`), and it stays with GP_HIDE=fence,hedge,garden,wall,cartoon,street,decks: look among the parts made on the Godot side (sports, plants, landmarks without a name).
+- F5 cameras in walls (Geary underpass, Palace of Fine Arts) and F3 Longchamp from the saddle: not judged. After a far jump (`ride`, rented machine) the rider stood on bare ground with no city after 110 to 120 s: slow machine or a fault of the jump, find out first.
+- F6 Mount Sutro 37.75696,-122.45756: one dark opening beside the path, where the levelled path ends in a 1.4 m step within 0.3 m (StreetGrade has no shoulder): let the fill run out in a slope.
+- F2: look at Alexander Avenue 37.84656,-122.47838 from the saddle once.
+- Tests with stored results (grade_test, city_roads_test, city_ground_test) not run since these rules: wooden ramps, beach paths.

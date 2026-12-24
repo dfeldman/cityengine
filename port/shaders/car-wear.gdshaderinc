@@ -1,21 +1,21 @@
 // car-wear.gdshaderinc — what the street does to a vehicle: dull paint, dirt where it gathers, scratches, dents, rust. For car-real.gdshaderinc and van.gdshaderinc, in the vehicle's own frame
 // (x across, y up from the road, z forward), so it sits right on every model. Everything comes from one wear number (0 washed .. 1 a wreck: cars_port.cpp wearOf()) and one seed a car. No triangles, no pictures.
 // All numbers can be set in tune/shaders.conf as shader.car-wear.NAME. Fine things fade out by CW_NEAR to CW_NEAR2 metres, before the simpler body comes.
-const float WEAR_ON = 1.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
+const float WEAR_ON = 0.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
 const float CW_NEAR = 9.0;
 const float CW_NEAR2 = 17.0;
 const float CW_MID = 24.0;
 const float CW_MID2 = 46.0;
-const float CW_SATIN = 0.62;        // how much of the clear coat's mirror an ordinary car has lost
+const float CW_SATIN = 0.74;        // how much of the clear coat's mirror an ordinary car has lost
 const float CW_SATIN_ROUGH = 0.50;
 const float CW_CHALK = 0.65;        // sun-faded roofs and bonnets
 const float CW_DUST = 0.50;
 const float CW_GRIME = 0.90;        // sills, doors' feet
 const float CW_SPRAY = 0.75;        // behind the wheels
-const float CW_REAR = 0.55;         // the tail
-const float CW_STREAK = 0.40;
+const float CW_REAR = 0.90;         // the tail
+const float CW_STREAK = 0.34;
 const float CW_SCRATCH = 0.70;
-const float CW_DENT = 0.38;         // how far a dent bends the light
+const float CW_DENT = 0.45;         // how far a dent bends the light
 const float CW_SCUFF_PARIS = 0.42;  // the share of bumper corners that are scraped
 const float CW_SCUFF_SF = 0.16;
 const float CW_RUST = 0.85;
@@ -42,7 +42,7 @@ void cw_skin(inout TrMat m, CwCar c, vec3 o, vec3 ln, float paint, float bare, f
   }
   // dirt
   float dust = up * CW_DUST * (0.04 + 0.42 * w + 0.60 * w * w + 0.07 * (1.0 - c.paris) * cw_dull(w)) * (0.55 + 0.7 * n0 + 0.3 * (n2 - 0.5));
-  float low = (1.0 - smoothstep(0.12, mix(0.40, 1.02, w), o.y + (n0 - 0.5) * 0.42)) * mix(0.14, 1.0, smoothstep(0.02, 0.62, w)) * (0.30 + 1.0 * n1) * CW_GRIME, spray = 0.0;
+  float low = (1.0 - smoothstep(0.10, mix(0.40, 1.05, w), o.y + (n0 - 0.5) * 0.36)); low = low * mix(low, 1.0, 0.35 * w) * mix(0.16, 1.0, smoothstep(0.0, 0.68, w)) * (0.30 + 1.0 * n1) * CW_GRIME, spray = 0.0;
   if (c.r > 0.0) { vec2 b = vec2(c.ends.x, c.ends.y) - c.r - o.z; b = clamp(b, vec2(-0.1), vec2(9.0)); vec2 s = smoothstep(vec2(-0.1), vec2(0.03), b) * exp(-max(b, 0.0) * 3.2); spray = max(s.x, s.y) * side * (1.0 - smoothstep(0.25, 0.45 + 0.55 * w, o.y + (n1 - 0.5) * 0.2)) * CW_SPRAY * smoothstep(0.0, 0.6, w) * (0.6 + 0.6 * n1); }
   float tail = smoothstep(0.6, 0.9, -ln.z) * (1.0 - smoothstep(0.35, 1.25, o.y)) * CW_REAR * w * (0.5 + 0.9 * n0);
   if (mid > 0.0 && side > 0.0) {   // rain runs down from the mirrors, the handles, the window's foot

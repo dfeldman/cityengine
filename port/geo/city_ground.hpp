@@ -375,6 +375,9 @@ inline void buildAreas(City& c, TileBuild& T) {
   {
     const double bx0 = ktx * TILE, bz0 = ktz * TILE;
     if (GardenTiles* g = c.gardenTiles()) {
+      // (port) the park's own green runs on under all of it, a centimetre lower, and either may leave the ground by ground_conform.hpp NEAR: sunk well below, or it comes through the gravel in triangles
+      static const double UNDER_GARDEN = 0.14; const auto laid = g->flatsIn(ktx, ktz); const auto covered = [&](double x, double z) { for (const GardenFlat& f : laid) { const Ring& q = f.ring; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; } return false; };
+      if (!laid.empty()) for (size_t v = 0; v + 2 < T.areas.positions.size(); v += 3) { const double x = T.areas.positions[v], z = T.areas.positions[v + 2]; if (covered(x + .3, z) && covered(x - .3, z) && covered(x, z + .3) && covered(x, z - .3)) T.areas.positions[v + 1] -= UNDER_GARDEN; }
       for (const GardenFlat& f : g->flatsIn(ktx, ktz)) {
         const Ring piece = clipToBox(f.ring, bx0, bz0, bx0 + TILE, bz0 + TILE);
         if (piece.size() >= 3)

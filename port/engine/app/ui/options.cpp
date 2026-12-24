@@ -1,5 +1,6 @@
 // app/ui/options.cpp — see options.hpp
 #include "tune.hpp"
+#include "datafs.hpp"
 #include "options.hpp"
 #include <algorithm>
 #include <cmath>
@@ -97,10 +98,19 @@ static const std::vector<Switch>& switches() {
 static gq::Cfg medium() {
   gq::Cfg c; c.name = "medium"; c.viewRing = 2; c.midRing = 5; c.crowdRange = 85; c.carFar = 80; c.carFarNight = 120; c.parkedRange = 140; c.lodThreshold = 3; c.msaa = 2; c.grassNear = 0; c.shopInteriors = false; c.glowLevels = 0x1C; c.farMass = 0; c.cafeDinerRange = 90; c.entertainerRange = 100; c.blobRange = 100; c.leafNear = 25; c.leafFar = 70; c.dogMax = 12; c.birdDraw = 70; return c;
 }
+/** --phone=low|middle|high: port/tune/phone/<it>.conf over the mobile preset; an iPhone starts at low */
+static std::string phoneFile() {
+  for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--phone=", 0) == 0) return a.s.substr(8);
+#ifdef ENGINE_IOS
+  const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") ? "" : q == "medium" ? "middle" : q == "high" ? "high" : "low";
+#else
+  return "";
+#endif
+}
 /** the preset, then the switches, then the command line's own fields, then the script's ("q field=value") */
 static std::vector<std::pair<std::string, double>> scripted;
 static gq::Cfg wanted() {
-  gq::Cfg c = gq::build(); const std::string q = settings::get("graphics.quality", "auto"); const bool asked = given("--quality") || std::getenv("GP_QUALITY");
+  gq::Cfg c = gq::build(); const std::string q = settings::get("graphics.quality", "auto"); const bool asked = given("--quality") || std::getenv("GP_QUALITY"); if (!phoneFile().empty()) c = gq::mobile(); else
   if (!asked) { if (q == "low") c = gq::mobile(); else if (q == "medium") c = medium(); else if (q == "high") c = gq::Cfg();
 #ifdef __EMSCRIPTEN__
     else if (web_phone()) c = gq::mobile();
@@ -109,6 +119,7 @@ static gq::Cfg wanted() {
   preset = c;
   for (auto& s : switches()) { const double v = num(s.key); if (v < 0 || (v > 0 && s.on(c))) continue; for (auto& f : s.fields) gq::setField(c, f.first, v > 0 ? f.second : 0); }
   for (auto& [k, v] : tune::state().set) if (k.rfind("quality.", 0) == 0) gq::setField(c, k.substr(8), v);   // port/tune/flags.conf
+  if (const std::string f = phoneFile(); !f.empty()) { std::string t; std::map<std::string, double> m; if (geo::datafs::read(tune::state().dir + "/phone/" + f + ".conf", t)) tune::parse(t, f + ".conf", m); else std::fprintf(stderr, "no tune/phone/%s.conf\n", f.c_str()); for (auto& [k, v] : m) if (!gq::setField(c, k, v)) std::fprintf(stderr, "tune/phone/%s.conf: nothing reads %s\n", f.c_str(), k.c_str()); }
   if (const double v = num("msaa"); v >= 0) c.msaa = (int)v; if (const double v = num("view_ring"); v > 0) c.viewRing = (int)v; if (const double v = num("detail"); v > 0) c.lodThreshold = v;
   if (const double v = num("distance"); v > 0) { c.crowdRange *= v; c.carFar *= v; c.carFarNight *= v; c.parkedRange *= v; }
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }
@@ -127,7 +138,7 @@ static std::string rideValues() { std::string s; for (auto& o : all()) if (o.rid
 // ---- the render resolution ----
 static double autoScale = 1; static double scaleSetting() { return num("scale", WEB || preset.mobile ? 0 : 1); }
 static Viewport* root() { return SceneTree::get()->root; }
-static bool scaleGiven() { return given("--q.scale3d") || args().test; }
+static bool scaleGiven() { return given("--q.scale3d") || given("--measure") || args().test; }
 double scaleNow() { return root()->scale3d; }
 static void applyScale() { if (scaleGiven()) return; const double v = scaleSetting(); root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : autoScale)); }
 void configure() {
@@ -149,7 +160,7 @@ void script(const std::string& kv) { const size_t e = kv.find('='); if (e == std
 static double cap() { return settings::get("graphics.frame_cap", 0.0); }
 constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {
-  args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
+  if (!given("--cap")) args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
   if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = std::clamp(gq::cfg().scale3d, 0.5, 1.0); t = n = sum = cpu = 0;
   auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, 0.5, most); still = SETTLE_S; applyScale(); };
   if (fps < want * LOW) {

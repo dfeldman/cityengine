@@ -16,13 +16,20 @@ struct Pack { std::string id, version, url, sha256; int64_t bytes = 0; };
 struct Zip { std::string file, id, version, kind, city; };
 static enum { IDLE, INDEX, PACK } stage = IDLE; static std::string indexUrl, said; static bool good = false; static std::vector<std::string> wanted; static std::vector<Pack> queue; static size_t at = 0; static std::shared_ptr<Download> dl;
 std::string dir() { return eng::userDir() + "/packs"; }
-static std::vector<Zip> zips() {
-  std::vector<Zip> v; DIR* d = ::opendir(dir().c_str()); if (!d) return v;
+static void zipsIn(const std::string& dir, std::vector<Zip>& v) {
+  DIR* d = ::opendir(dir.c_str()); if (!d) return;
   while (dirent* e = ::readdir(d)) {
-    const std::string n = e->d_name; if (n.size() < 5 || n.compare(n.size() - 4, 4, ".zip")) continue; geo::datafs::Pack p; std::string err; Zip z; z.file = dir() + "/" + n; if (!p.open(z.file, err)) { std::fprintf(stderr, "packs: %s\n", err.c_str()); continue; }
+    const std::string n = e->d_name; if (n.size() < 5 || n.compare(n.size() - 4, 4, ".zip")) continue; geo::datafs::Pack p; std::string err; Zip z; z.file = dir + "/" + n; if (!p.open(z.file, err)) { std::fprintf(stderr, "packs: %s\n", err.c_str()); continue; }
     z.id = p.id; try { const geo::Json m = geo::Json::parse(p.manifest); z.version = m["version"].s; z.kind = m["kind"].s; z.city = m["city"].s; } catch (...) {} v.push_back(z);
   }
-  ::closedir(d); auto rank = [](const Zip& z) { return z.kind == "shared" ? 0 : z.kind == "basic" ? 1 : 2; }; std::sort(v.begin(), v.end(), [&](const Zip& a, const Zip& b) { return rank(a) != rank(b) ? rank(a) < rank(b) : a.id < b.id; }); return v;
+  ::closedir(d);
+}
+static std::vector<Zip> zips() {
+  std::vector<Zip> v; zipsIn(dir(), v);
+#ifdef ENGINE_IOS
+  zipsIn(platformDocs(), v);   // (put there over the cable: tools/phone.sh data)
+#endif
+  auto rank = [](const Zip& z) { return z.kind == "shared" ? 0 : z.kind == "basic" ? 1 : 2; }; std::sort(v.begin(), v.end(), [&](const Zip& a, const Zip& b) { return rank(a) != rank(b) ? rank(a) < rank(b) : a.id < b.id; }); return v;
 }
 std::vector<std::string> installed() { std::vector<std::string> v; for (auto& z : zips()) v.push_back(z.file); return v; }
 std::string installedText() { std::string t; for (auto& z : zips()) t += (t.empty() ? "" : ", ") + z.id + " " + z.version; return t.empty() ? "none" : t; }

@@ -76,7 +76,7 @@ inline void glassBell(Piece& m) {
 }
 
 /** the corset round a street tree: two half shells of upright flat bars on four hoops, 1.75 m high, flared at the head; r: its radius */
-TUNE(double, CORSET_R, .50);
+TUNE(double, CORSET_R, .38);
 inline void corset(Piece& m) {
   const Mat ir = m.look(IRON, .12, .235, .165); const double r = CORSET_R; const bool n = m.near(); const int N = n ? 16 : 8;
   for (int k = 0; k < N; k++) { const double a = 2 * M_PI * (k + .5) / N, c = std::sin(a), s = std::cos(a); if (n) m.bar({{c * r, .01, s * r}, {c * r, 1.50, s * r}, {c * (r + .025), 1.62, s * (r + .025)}, {c * (r + .085), 1.72, s * (r + .085)}}, {s, 0, -c}, .026, .010, ir, 2); else m.bar({{c * r, .01, s * r}, {c * r, 1.55, s * r}, {c * (r + .08), 1.72, s * (r + .08)}}, {s, 0, -c}, .034, .010, ir, 1); }
