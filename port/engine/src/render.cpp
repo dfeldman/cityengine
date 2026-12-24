@@ -210,19 +210,21 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
 static int64_t heldAt = -9;   // the last picture that left things out (firstDraw)
 int shadersLate() { return (int)asked().size() + (frameNo - heldAt < 3 ? 1 : 0); }
 /** the whole texts take the place of the light ones while riding: one at a time, the cheap first, compiled aside; the first draw with each still holds the page (the browser makes the machine code there), so a dear one is followed by a long rest */
-TUNE(double, FULL_MOST_MS, 180);   // a whole text whose first draw holds the page longer stays light for good
+TUNE(double, FULL_MOST_MS, 260);   // a whole text whose first draw holds the page longer waits for a quiet moment (eng::quiet: standing, a map or menu open, the loading screen)
+TUNE(double, QUIET_MOST_MS, 1000);   // and these, the landmarks', for one where nothing moves (eng::quiet = 2: a map, a menu, the loading screen)
 static int keptLight = 0;
+static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; for (auto& p : o->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(o->sh); g->key = key; *o = std::move(*g); delete g; }
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.04;   // after the last thing the picture lacked; between two; holds are at most this share of the time
   static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
   if (restB().state == 0 && t - calm > 1 && streetUp && !fulls.empty()) restStart(); restTake(); if (restB().state != 3) return;
   if (!lacking.empty()) { for (int n = 0; n < 4 && !lacking.empty(); n++) { const uint64_t k = lacking.back(); lacking.pop_back(); const auto e = bundle().find(hex(k)); if (e == bundle().end()) { std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(k).c_str()); continue; } uint64_t p = 0; if (GpuShader* g = makeShader(std::string(e->second), &p)) { g->key = k; *shaders[k] = std::move(*g); any = true; } else lateShaders()[k] = p; } return; }
   if (t - calm < AFTER_S) return;
-  if (!at.key) { if (t < next || fulls.empty()) return; const auto b = std::min_element(fulls.begin(), fulls.end(), [](auto& a, auto& c) { return a.ms < c.ms; }); at = *b; fulls.erase(b); const auto e = restB().all.find(hex(at.key)); if (e == restB().all.end()) { at.key = 0; return; }
-    id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = at.key; *shaders[at.key] = std::move(*g); any = true; id = 0; } }
+  if (!at.key) { if (t < next || fulls.empty()) return; const auto b = std::min_element(fulls.begin(), fulls.end(), [](auto& a, auto& c) { return a.ms < c.ms; }); if (b->ms > (eng::quiet > 1 ? 1e9 : eng::quiet ? (double)QUIET_MOST_MS : (double)FULL_MOST_MS)) return; at = *b; fulls.erase(b); const auto e = restB().all.find(hex(at.key)); if (e == restB().all.end()) { at.key = 0; return; }
+    id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { swapIn(at.key, g); any = true; id = 0; } }
   if (id && !platformProgramDone(id)) return;
-  if (id) { GpuShader* g = makeShader(std::string(restB().all.find(hex(at.key))->second)); g->key = at.key; *shaders[at.key] = std::move(*g); any = true; }
-  std::fprintf(stderr, "engine: whole %s, %d ms expected\n", hex(at.key).c_str(), at.ms); next = t + std::max(GAP_S, at.ms * 0.001 / REST); done++; sum += at.ms; at.key = 0; if (fulls.empty()) std::fprintf(stderr, "engine: %d whole shaders in the place of light ones, %d dear ones stay light\n", done, keptLight);
+  if (id) { GpuShader* g = makeShader(std::string(restB().all.find(hex(at.key))->second)); swapIn(at.key, g); any = true; }
+  std::fprintf(stderr, "engine: whole %s, %d ms expected%s\n", hex(at.key).c_str(), at.ms, eng::quiet ? ", quiet" : ""); next = t + (eng::quiet ? 0.7 : std::max(GAP_S, at.ms * 0.001 / REST)); done++; sum += at.ms; at.key = 0; if (fulls.empty()) std::fprintf(stderr, "engine: %d whole shaders in the place of light ones, %d of them dear\n", done, keptLight);
 }
 /** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
 static void shadersPoll() {
@@ -231,7 +233,7 @@ static void shadersPoll() {
   for (; begun < ahead.size() && lateShaders().size() < AT_ONCE; begun++) { const uint64_t key = std::strtoull(ahead[begun].c_str(), nullptr, 16); const auto e = bundle().find(ahead[begun]); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } }
   constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
   for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); asked().erase(key); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true;
-    if (firstOnly) { const std::string_view s = bundle().find(hex(key))->second; const size_t l = s.rfind("\"lite\": "); if (l != s.npos && l + 60 > s.size()) { const int ms = std::atoi(std::string(s.substr(l + 8, 8)).c_str()); if (ms <= FULL_MOST_MS) fulls.push_back({key, ms}); else keptLight++; } } }
+    if (firstOnly) { const std::string_view s = bundle().find(hex(key))->second; const size_t l = s.rfind("\"lite\": "); if (l != s.npos && l + 60 > s.size()) { const int ms = std::atoi(std::string(s.substr(l + 8, 8)).c_str()); fulls.push_back({key, ms}); if (ms > FULL_MOST_MS) keptLight++; } } }
   if (firstOnly) fullStep(t0, any);
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
 }
@@ -351,14 +353,19 @@ static GpuTexture* textureOf(Texture2D* t) {
   if (upFast && slow.texs && slow.tex > UP_FAST_MS) { slow.late++; return t->gpu; }   // (behind the loading screen: the other pictures a frame later; the screen waits for them)
   const double t0 = ms(); GpuTexture* g = textureUp(t); slow.tex += ms() - t0; slow.texs++; return g;
 }
+/** a shader's other forms (skinned, shadow, without holes). The name of each is worked out once: hashing 100 to 400 kB for every material held the page for 300 to 500 ms at each new shader */
+static GpuShader* formOf(Shader* s, const std::string& head, int kind) {
+  static auto& keys = *new std::unordered_map<uint64_t, uint64_t>; const uint64_t at = (s->key ^ (uint64_t)(kind + 1)) * 0x9E3779B97F4A7C15ull; uint64_t& k = keys[at];
+  if (k && s->key) { const auto it = shaders.find(k); if (it != shaders.end() && it->second && it->second->ok) return it->second; } const std::string t = head + s->code; k = fnv(t); return shaderOf(t, k);
+}
 static MaterialGpu* materialOf(Material* m, bool skin) {
   if (m->shader.is_null()) return nullptr; MaterialGpu* g = m->gpu; if (!g) { g = m->gpu = new MaterialGpu(); g->id = nextMat++; }
   const uint32_t v = m->version; if (g->version == v && g->gen == shaderGen && g->sh && g->sh->ok && (!g->cast || g->cast->sh->ok || !canBake) && (!g->plain || (g->plain->sh->ok && (!g->plain->cast || g->plain->cast->sh->ok)) || !canBake)) return g;
-  Shader* s = m->shader.ptr(); GpuShader* sh = nullptr; if (skin) { const std::string t = "#define ENGINE_SKIN\n" + s->code; sh = shaderOf(t, fnv(t)); } else { if (!s->gpu || !s->gpu->ok) s->gpu = shaderOf(s->code, s->key); sh = s->gpu; }
+  Shader* s = m->shader.ptr(); GpuShader* sh = nullptr; const int sk = skin ? 1 : 0; const std::string skinned = skin ? "#define ENGINE_SKIN\n" : ""; if (skin) sh = formOf(s, skinned, 0); else { if (!s->gpu || !s->gpu->ok) s->gpu = shaderOf(s->code, s->key); sh = s->gpu; }
   g->version = v; g->gen = shaderGen; materialFill(g, sh, m); if (!sh->ok) return g;
-  if (!sh->trans && sh->zwrite && sh->ztest && !sh->stencil && !sh->canvas) { const std::string t = std::string(skin ? "#define ENGINE_SKIN\n" : "") + "#define ENGINE_SHADOW\n" + s->code; GpuShader* c = shaderOf(t, fnv(t)); if (!g->cast) { g->cast = new MaterialGpu(); g->cast->id = nextMat++; } materialFill(g->cast, c, m); }
+  if (!sh->trans && sh->zwrite && sh->ztest && !sh->stencil && !sh->canvas) { GpuShader* c = formOf(s, skinned + "#define ENGINE_SHADOW\n", 2 + sk); if (!g->cast) { g->cast = new MaterialGpu(); g->cast->id = nextMat++; } materialFill(g->cast, c, m); }
   if (sh->up || !sh->cuts.empty()) {   // the same without its holes, and its shadow
-    const std::string t = std::string("#define ENGINE_WHOLE\n") + (skin ? "#define ENGINE_SKIN\n" : ""), t1 = t + s->code, t2 = t + "#define ENGINE_SHADOW\n" + s->code; if (!g->plain) { g->plain = new MaterialGpu(); g->plain->id = nextMat++; } materialFill(g->plain, shaderOf(t1, fnv(t1)), m); if (g->cast) { if (!g->plain->cast) { g->plain->cast = new MaterialGpu(); g->plain->cast->id = nextMat++; } materialFill(g->plain->cast, shaderOf(t2, fnv(t2)), m); }
+    const std::string t = "#define ENGINE_WHOLE\n" + skinned; if (!g->plain) { g->plain = new MaterialGpu(); g->plain->id = nextMat++; } materialFill(g->plain, formOf(s, t, 4 + sk), m); if (g->cast) { if (!g->plain->cast) { g->plain->cast = new MaterialGpu(); g->plain->cast->id = nextMat++; } materialFill(g->plain->cast, formOf(s, t + "#define ENGINE_SHADOW\n", 6 + sk), m); }
   }
   return g;
 }

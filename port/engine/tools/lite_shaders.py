@@ -52,20 +52,22 @@ def lite(t):
         if not dead: return t, big
         for s, h, e, *_ in reversed(dead): t = t[:s] + t[e:]
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
-CUT_MS = 3000
+CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
+SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
 def main():
     global KEEP, MOST, ALWAYS
     D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/first.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = 0; texts = set()
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
+    f = P + '/engine/shaders/cut-ms.txt'; cutMs = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())} if os.path.exists(f) else {}   # measured for the cut texts (web-shaders.mjs --lite)
     size = {k: len(s['fs']) for k, s in by.items()}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
     for k in set(keys) & set(by) - shadow:   # one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
         if size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
-    whole = (KEEP, MOST, ALWAYS)
+    KEEP = KEEP | SHOP; whole = (KEEP, MOST, ALWAYS)
     for k in by:
         if k in shadow:   # only its holes count: light for good
             if size[k] >= LEAST: KEEP, MOST, ALWAYS = whole; by[k]['fs'] = lite(by[k]['fs'])[0]
-        elif ms.get(k, 0) >= CUT_MS: MOST = 1 << 30; ALWAYS = CUT; KEEP = set(); by[k]['fs'] = lite(by[k]['fs'])[0]; ms[k] = ms[k] * 6 // 10; cut += 1
+        elif ms.get(k, 0) >= CUT_MS: MOST = 1 << 30; ALWAYS = CUT; KEEP = set(); by[k]['fs'] = lite(by[k]['fs'])[0]; ms[k] = cutMs.get(k, ms[k] // 2); cut += 1
     KEEP, MOST, ALWAYS = whole
     for k in dict.fromkeys(keys):
         if k not in by: continue

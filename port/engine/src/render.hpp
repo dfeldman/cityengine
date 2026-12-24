@@ -25,6 +25,7 @@ bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as byte
 void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one
 void renderShutdown(); int reloadShaders();                  // development: bakes and swaps in what changed on disk; how many
 bool astcOk(); bool bcOk(); bool matsReady(); int shadersLate();   // shaders the browser is still compiling
+ inline std::atomic<int> quiet{0};   // for work that holds the page: 1 the bike stands, 2 for some seconds, or a map, a menu, the loading screen is up
  inline std::atomic<bool> streetUp{false};   // matsReady: the scanned surfaces are on the card
 }  // namespace eng
 #include <vector>

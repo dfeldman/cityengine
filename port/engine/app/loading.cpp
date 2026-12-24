@@ -40,7 +40,8 @@ void loadingStep(RidePort* r, double dt) {
   if (at >= 1) { L.waited = 0; L.had = 0; } else { if (at > L.had + 1e-3 && r->is_ready()) L.waited = 0; L.had = at; L.waited += dt; }   // LONGEST_S is without a new tile
   if (at >= 1) L.jumped = false; if (!L.up && L.jumped && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.jumped = false; L.shown = L.bar = 0; L.fade = 0; }
   if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; if (L.fade > FADE_S) L.up = L.first = false; } }
-  r->loadingScreen = (L.up && !L.fade) || rush; eng::upFast = r->loadingScreen; if (L.up) loadingDraw(); if (!L.up || L.fade) eng::streetUp = true;
+  r->loadingScreen = (L.up && !L.fade) || rush; eng::upFast = r->loadingScreen; if (L.up) loadingDraw(); if ((!L.up || L.fade) && !eng::streetUp) { eng::streetUp = true; std::fprintf(stderr, "RIDE-SEEN after %.1f s: the street is on the screen\n", eng::wallS()); }
+  { constexpr double STAND_S = 0.7, LONG_S = 2.5, SLOW = 0.3; static double stood = 0; const auto h = r->hud(); stood = h.ok && h.speed < SLOW ? stood + dt : 0; eng::quiet = L.up || padMenus() || stood > LONG_S ? 2 : stood > STAND_S ? 1 : 0; }
 }
 void loadingDraw() {
   const Args& A = args(); const float W = (float)A.w, H = (float)A.h, d = std::max(1.f, std::min(W, H) / 640.f), a = (float)std::clamp(1 - L.fade / FADE_S, 0.0, 1.0); hudOff(); box(0, 0, W, H, BACK_TOP, BACK_LOW, a);
