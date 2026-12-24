@@ -111,6 +111,9 @@ static sg_sampler samplerOf(bool nearest, bool mip, bool aniso, bool repeat) {
 #ifdef __EMSCRIPTEN__
 static std::unordered_map<uint64_t, uint64_t>& lateShaders() { static auto& m = *new std::unordered_map<uint64_t, uint64_t>; return m; }   // shader key -> the program being compiled aside
 #endif
+#ifdef __EMSCRIPTEN__
+static std::unordered_set<uint64_t>& asked() { static auto& m = *new std::unordered_set<uint64_t>; return m; }   // those of them the picture lacks
+#endif
 /** aside (the web): only start compiling; its number, 0: cannot */
 static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr) {
   const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++;
@@ -149,9 +152,14 @@ static bool shaderNow = false;   // (the web: compile at once, the page waits: w
 static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   auto it = shaders.find(key);
 #ifdef __EMSCRIPTEN__
-  if (shaderNow && it != shaders.end() && lateShaders().erase(key)) { GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; *it->second = std::move(*g); }
+  if (shaderNow && it != shaders.end() && lateShaders().erase(key)) { asked().erase(key); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; *it->second = std::move(*g); }
 #endif
-  if (it != shaders.end()) return it->second; const auto e = bundle().find(hex(key));
+  if (it != shaders.end()) {
+#ifdef __EMSCRIPTEN__
+    if (!it->second->ok && lateShaders().count(key)) asked().insert(key);
+#endif
+    return it->second; }
+  const auto e = bundle().find(hex(key));
   if (e == bundle().end()) {
     stats.missingShaders++; std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(key).c_str());
     if (canBake) { std::ofstream f(geo::datafs::root() + "/port/engine/shaders/variants/" + hex(key) + ".gdshader", std::ios::binary); f << code; missed.push_back(hex(key)); }
@@ -164,19 +172,19 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
     return shaders[key] = new GpuShader();
   }
 #ifdef __EMSCRIPTEN__
-  { uint64_t id = 0; static const bool say = std::getenv("ENGINE_WARMLOG") != nullptr; if (say) std::fprintf(stderr, "WARM %s\n", hex(key).c_str()); GpuShader* g = shaderNow || lateShaders().count(key) ? makeShader(std::string(e->second)) : makeShader(std::string(e->second), &id); if (!g) { lateShaders()[key] = id; g = new GpuShader(); } g->key = key; return shaders[key] = g; }
+  { uint64_t id = 0; static const bool say = std::getenv("ENGINE_WARMLOG") != nullptr; if (say) std::fprintf(stderr, "WARM %s\n", hex(key).c_str()); GpuShader* g = shaderNow || lateShaders().count(key) ? makeShader(std::string(e->second)) : makeShader(std::string(e->second), &id); if (!g) { lateShaders()[key] = id; asked().insert(key); g = new GpuShader(); } g->key = key; return shaders[key] = g; }
 #endif
   GpuShader* g = makeShader(std::string(e->second)); g->key = key; return shaders[key] = g;
 }
 #ifdef __EMSCRIPTEN__
-int shadersLate() { return (int)lateShaders().size(); }
+int shadersLate() { return (int)asked().size(); }
 /** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
 static void shadersPoll() {
   static bool warm = false; static std::vector<std::string> ahead; static size_t begun = 0; if (!warm) { warm = true; std::string t, k; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); while (s >> k) ahead.push_back(k); } }
   constexpr size_t AT_ONCE = 16;   // (no more: what the picture needs now would wait behind them all, 7 s the first time)
   for (; begun < ahead.size() && lateShaders().size() < AT_ONCE; begun++) { const uint64_t key = std::strtoull(ahead[begun].c_str(), nullptr, 16); const auto e = bundle().find(ahead[begun]); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } }
   constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
-  for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
+  for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); asked().erase(key); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
 }
 #else
@@ -262,7 +270,7 @@ static void surfaceSplit(Surface& s, const GpuShader& g) {
   (void)w;
 }
 static void surfaceUp(Surface& s, const GpuShader& sh) {
-  if (s.gpu || !s.nv) return; if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
+  if (s.gpu || !s.nv) return; s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
   while (s.ib.size() & 3) s.ib.push_back(0); d = {}; d.usage.index_buffer = true; d.data = {s.ib.data(), s.ib.size()}; g->ib = sg_make_buffer(&d);
   g->bytes = (int64_t)(s.vb.size() + s.ib.size()); stats.bufBytes += g->bytes; std::vector<uint8_t>().swap(s.vb); std::vector<uint8_t>().swap(s.ib); s.gpu = g;
 }

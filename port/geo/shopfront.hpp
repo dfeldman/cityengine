@@ -203,7 +203,8 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   const auto stone = [&](double p, double q, double lo, double hi) { if (q - p > 0.01 && hi - lo > 0.01) out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {{{p / W, hi / W}, {q / W, hi / W}, {q / W, lo / W}, {p / W, lo / W}}}, wallTint, 0); };
   const bool plainStone = D.style == Style::Stone;
   const double post = plainStone ? 0.34 : (double)POST_W, g0 = i0 + post, g1 = i1 - post;   // the glass lies between the posts
-  const double wall0 = std::min(0.0, y0); stone(a, g0, wall0, s.top); stone(g1, b, wall0, s.top); stone(g0, g1, head, s.top);
+  double wall0 = std::min(0.0, y0); if (pave && shop_steps::STEPS > .5) { double lo = 0; for (int k = 0; k < 5; k++) lo = std::min(lo, pave(a + (b - a) * k / 4)); if (lo < wall0 - shop_steps::tol(paris)) wall0 = std::max(lo, -(double)shop_steps::STEP_DOWN) - 0.15; }   // (down to the pavement)
+   stone(a, g0, wall0, s.top); stone(g1, b, wall0, s.top); stone(g0, g1, head, s.top);
   // the fascia, its cornice, the posts
   const double bandTop = std::min(std::min(s.top - 0.06, low) - 0.01, head + 0.07 + BAND_MAX);
   if (!plainStone) {
@@ -219,8 +220,9 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   }
   // ---- the glass: one pane from post to post beside the door, and the door's own; each corner says which room, and how far from the shop's middle it is
   const double wide = shop_interiors::themedWide(g1 - g0, roomTheme(s, D, paris)), rid = openNumber(s);   // (a pane's uv: how wide the room is and its number, the same all over)
-  const double mid = (g0 + g1) / 2, dw = std::min((double)DOOR, (g1 - g0) * 0.45); const bool door = g1 - g0 > 1.5;
-  const auto ef = doorAt(s, D); const double e = ef[0], f = ef[1];
+  const double mid = (g0 + g1) / 2, dw = std::min((double)DOOR, (g1 - g0) * 0.45); 
+  auto ef = doorAt(s, D); if (pave && shop_steps::STEPS > .5 && ef[0] < g1 && shop_steps::highest(pave, ef[0], ef[1]) - y0 > shop_steps::STEP_TOL_FLAT) ef = {g1 + 9, g1 + 9};   // (no door under the pavement)
+  const double e = ef[0], f = ef[1]; const bool door = e < g1;
   const auto pane = [&](double p, double q, double lo, double hi) {
     const size_t v = out.vertexCount(); if (q - p < 0.05) return;
     out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {V2{wide, rid}, V2{wide, rid}, V2{wide, rid}, V2{wide, rid}}, V3{0, 0, 0}, 1);

@@ -206,6 +206,7 @@ struct Surface {
   enum Attr { POS, NRM, COL, UV, UV2, CUS0, CUS1, CUS2, BONES, WEIGHTS, N_ATTR };
   int16_t off[N_ATTR]; int stride = 0; int64_t nv = 0, ni = 0; bool wide = false;
   std::vector<uint8_t> vb, ib;       // freed after the upload
+  size_t vbSize = 0, ibSize = 0; void park(), unpark();   // vbSize > 0: vb and ib are packed without loss (a third to a half) till the first draw
   struct Lod { float error; uint32_t first, count; };   // error in metres; indices follow LOD 0's
   std::vector<Lod> lods; std::vector<uint32_t> plain;   // plain: of LOD 0 and each of lods, how many indices need no holes (render.cpp surfaceSplit)
   AABB box; Ref<Material> mat; std::shared_ptr<GpuSurface> gpu;
@@ -216,6 +217,7 @@ class Mesh : public Resource {
   enum PrimitiveType { PRIMITIVE_POINTS, PRIMITIVE_LINES, PRIMITIVE_LINE_STRIP, PRIMITIVE_TRIANGLES, PRIMITIVE_TRIANGLE_STRIP };
   enum ArrayCustomFormat { ARRAY_CUSTOM_RGBA8_UNORM = 0, ARRAY_CUSTOM_RGBA_FLOAT = 7 };
   enum ArrayFormat : uint64_t { ARRAY_FORMAT_CUSTOM0_SHIFT = 13, ARRAY_FORMAT_CUSTOM1_SHIFT = 16, ARRAY_FORMAT_CUSTOM2_SHIFT = 19, ARRAY_FORMAT_CUSTOM3_SHIFT = 22 };
+  void park() { for (auto& s : surfaces) s.park(); }   // for bodies that may wait long for their first draw (boats, trams, cars, people): call it when the mesh is made, before anyone draws it
   std::vector<Surface> surfaces; AABB customBox; bool hasBox = false;
   void set_custom_aabb(const AABB& b) { customBox = b; hasBox = b.has_surface(); }
   int get_surface_count() const { return (int)surfaces.size(); }

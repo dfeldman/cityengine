@@ -733,7 +733,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     shopY0 = std::max(0.0, std::min(shopY0, shopY1 - 2.9)); const double wallY0 = shopY0;
     for (shop_wish::Span& s : w.spans) { s.floor = wallY0; if (!wallGround || shop_steps::STEPS < .5) continue;   // (port) each shop at the pavement of its own door, not all of a wall at one height (shop_steps.hpp)
       const auto d = shopfront::doorAt(s, shopfront::design(s, wish.paris)); const double t0 = d[0] < s.t1 ? d[0] : s.t0 + .3, t1 = d[0] < s.t1 ? d[1] : s.t1 - .3, g = shop_steps::highest(shopPave, t0, t1);
-      if (std::fabs(g - wallY0) > shop_steps::tol(wish.paris)) s.floor = std::max(0.0, std::min(g, shopY1 - 2.9)); shopY0 = std::max(shopY0, s.floor); }
+      if (std::fabs(g - wallY0) > shop_steps::tol(wish.paris)) s.floor = std::max(-(double)shop_steps::STEP_DOWN, std::min(g, shopY1 - shop_steps::STEP_ROOM)); shopY0 = std::max(shopY0, s.floor); }
     for (const Cell& c : w.cells) { bool of = false; for (const auto& s : w.spans) of = of || inSpan(c, s); if (!of) kept.push_back(c); }
     std::vector<Feature> feats;
     for (const Feature& f : w.features) {

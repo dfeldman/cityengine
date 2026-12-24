@@ -92,6 +92,16 @@ void BaseMaterial3D::build() {
 // ---- meshes ----------------------------------------------------------------------------------------------------------------------
 static inline int16_t sn16(float v) { return (int16_t)std::lround(std::max(-1.0f, std::min(1.0f, v)) * 32767.0f); }
 static inline uint8_t un8(float v) { return (uint8_t)std::lround(std::max(0.0f, std::min(1.0f, v)) * 255.0f); }
+void Surface::park() {
+  if (gpu || vbSize || !nv || stride % 4 || stride > 256 || vb.size() != (size_t)nv * stride || vb.size() < 4096) return; std::vector<uint8_t> a(meshopt_encodeVertexBufferBound((size_t)nv, (size_t)stride)); a.resize(meshopt_encodeVertexBuffer(a.data(), a.size(), vb.data(), (size_t)nv, (size_t)stride)); if (a.empty()) return;
+  const size_t w = wide ? 4 : 2, n = ib.size() / w; std::vector<uint32_t> ix(n); for (size_t i = 0; i < n; i++) ix[i] = wide ? ((const uint32_t*)ib.data())[i] : ((const uint16_t*)ib.data())[i];
+  std::vector<uint8_t> b(meshopt_encodeIndexSequenceBound(n, (size_t)nv)); b.resize(meshopt_encodeIndexSequence(b.data(), b.size(), ix.data(), n)); if (n && b.empty()) return;
+  vbSize = vb.size(); ibSize = ib.size(); vb.assign(a.begin(), a.end()); ib.assign(b.begin(), b.end()); vb.shrink_to_fit(); ib.shrink_to_fit();
+}
+void Surface::unpark() {
+  if (!vbSize) return; std::vector<uint8_t> a(vbSize), b(ibSize); const size_t n = ibSize / (wide ? 4 : 2); if (meshopt_decodeVertexBuffer(a.data(), (size_t)nv, (size_t)stride, vb.data(), vb.size()) || (n && meshopt_decodeIndexSequence(b.data(), n, wide ? 4 : 2, ib.data(), ib.size()))) std::fprintf(stderr, "engine: a parked mesh did not unpack\n");
+  vb.swap(a); ib.swap(b); vbSize = ibSize = 0;
+}
 void Mesh::addSurface(const Array& arr, const std::vector<std::pair<float, PackedInt32Array>>* lods) {
   Surface s; for (auto& o : s.off) o = -1;
   const auto* P = arr[ARRAY_VERTEX].as<PackedVector3Array>(Variant::PACKED_VECTOR3_ARRAY); if (!P || P->is_empty()) { surfaces.push_back(std::move(s)); return; }

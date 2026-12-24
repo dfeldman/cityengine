@@ -544,7 +544,7 @@ inline TownArm townArm(City& c, const TownNet& N, double id, const PackedEdge& f
 /** 1 lights, 2 stop signs on every arm, 3 stop signs on the lesser arms (city_state.hpp lightsIn, sim/signals.hpp control: the same rules, the same for each tile that looks), 0 neither */
 inline int townControl(City& c, const TownNet& N, const RoadCtx& X, double id) {
   if (X.lights.count(id)) return 1; const Junction* n = c.nodes.find(id); if (!n || n->park) return 0; int three = 0; for (const Arm& a : n->arms) if (!a.foot && a.half >= 3) three++; if (three >= 3 && n->walk >= 1.2) return 1;
-  const auto v = townArms(N, id); if (v.size() < 3) return 0; std::vector<double> w; for (const PackedEdge* e : v) w.push_back(e->width); std::sort(w.rbegin(), w.rend()); return w[1] >= w[2] * 1.35 ? 3 : 2;
+  const auto v = townArms(N, id); if (v.size() < 3) return 0; for (double l : X.lights) if (const Junction* o = c.nodes.find(l)) if (std::hypot(o->at.x - n->at.x, o->at.z - n->at.z) < town::LIT_NEAR) return 0; std::vector<double> w; for (const PackedEdge* e : v) w.push_back(e->width); std::sort(w.rbegin(), w.rend()); return w[1] >= w[2] * 1.35 ? 3 : 2;
 }
 /** how far from its end a street's lines stop: at the stop line; nowhere where the map only cut the street in two */
 inline double townCut(City& c, const TownNet& N, const RoadCtx& X, double id, const PackedEdge& e) {

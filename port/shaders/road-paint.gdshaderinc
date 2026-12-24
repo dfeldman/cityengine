@@ -46,7 +46,7 @@ void fragment() {
     cov = smoothstep(-soft, soft, flake - at_); cov = mix(1.0 - smoothstep(0.12, 0.98, wear) * 0.92, cov, 1.0 - smoothstep(0.03, 0.12, px)); cov *= 1.0 - 0.35 * fine * smoothstep(0.62, 0.8, tr_hash(floor(pW.xz / 0.0085))) * smoothstep(0.1, 0.5, wear);
     float w = 1.0 / max(length(vec2(ux.x, uy.x)) / max(px * 1.4, 1e-5), 1e-3); if (al > -0.5 && w < 0.40) { float d = min(pU.x, 1.0 - pU.x) * w; cov *= smoothstep(0.0, RP_EDGE * 0.4 + px * 0.3, d - RP_EDGE * mix(0.5, n2, fine) * 1.3 - RP_EDGE * (mid - 0.4)); }   // a line's own edges
   }
-  if (lane) { float dull = dot(paint, vec3(0.3, 0.5, 0.2)); paint = mix(paint, vec3(dull), 0.14) * (0.92 + 0.16 * place); cov *= 1.0 - RP_LANE_THIN * (0.4 + 1.2 * mix(0.5, mid * 0.5 + n2 * 0.5, fine)); }
+  if (lane) { cov = 1.0; float dull = dot(paint, vec3(0.3, 0.5, 0.2)); paint = mix(paint, vec3(dull), 0.14) * (0.92 + 0.16 * place); cov *= 1.0 - RP_LANE_THIN * (0.4 + 1.2 * mix(0.5, mid * 0.5 + n2 * 0.5, fine)); }
   m.alb = paint; m.rough = mix(0.66, 0.45, wetness); if (wetness > 0.01) m.alb *= mix(1.0, 0.7, wetness);
   ALBEDO = tr_air(wet_lit(m, pW, n, nm, v, wetness * 0.8, wetness > 0.01 ? wet_puddle(pW.xz, 0.0) * wetness * 0.7 : 0.0, px), pW); ALPHA = clamp(cov, 0.0, 1.0);
 }

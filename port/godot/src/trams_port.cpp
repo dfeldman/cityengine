@@ -71,7 +71,7 @@ Ref<ArrayMesh> toMesh(const geo::MeshBuilder& body, const Ref<ShaderMaterial>& m
   arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_INDEX] = I;
   Ref<ArrayMesh> mesh;
   mesh.instantiate();
-  mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+  mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); mesh->park();
   mesh->surface_set_material(0, mat);
   return mesh;
 }
@@ -80,7 +80,7 @@ TUNE(double, CABLE_NEAR, 45);   // m within which the lettering, linings and sla
 Ref<ArrayMesh> ownMesh(const geo::railcars::Car& b, const Ref<ShaderMaterial>& mat) {
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); I.resize((int64_t)b.i.size());
   for (int64_t i = 0; i < n; i++) { const auto& q = b.v[(size_t)i]; P.set(i, Vector3(q.p[0], q.p[1], q.p[2])); N.set(i, Vector3(q.n[0], q.n[1], q.n[2])); const auto s = b.of(q.mat); C.set(i, Color((float)s.mat / 255.f, (float)s.c[0], (float)s.c[1], (float)s.c[2])); U.set(i, Vector2(q.axle[0], q.axle[1])); } for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]);
-  Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); m->surface_set_material(0, mat); return m;
+  Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); m->park(); m->surface_set_material(0, mat); return m;
 }
 // a model drawn in place of the TypeScript's: [near, further], two slots after the rest
 struct OwnCar { int kind, variant, role; double wheelR = .33; int slot = -1; geo::railcars::Car body[4]; };   // the fourth: only the gondola, from within, while the camera is in it

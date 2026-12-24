@@ -357,7 +357,7 @@ struct CarFleet::Impl {
     Array arr; arr.resize(Mesh::ARRAY_MAX);
     arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_TEX_UV2] = U2; arr[Mesh::ARRAY_INDEX] = I;
     Ref<ArrayMesh> am; am.instantiate();
-    am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+    am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); am->park();
     am->surface_set_material(0, mat);
     return am;
   }

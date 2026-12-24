@@ -29,6 +29,8 @@ const float GL_LOB_PIER = 0.46;    // a pier's width and how far it stands out, 
 const float GL_LOB_PIER_D = 0.22;
 const float GL_LOB_TRANSOM = 2.95; // the bar over the door height, in storeys taller than 4.3 m
 const float GL_LOB_PLINTH = 0.38;  // over the pavement, m
+const float GL_LOB_LEAST = 1.9;   // m: on a hill each bay's glass begins over its own pavement; a bay with less left than this is plain wall
+const float GL_LOB_RISE = 0.3;    // ... where the pavement stands so far over the sheet's foot
 const float GL_LOB_DOORS = 6.0;    // one bay in so many is an entrance; its height, how far it stands back, a leaf's width, m
 const float GL_LOB_DOOR_H = 2.75;
 const float GL_LOB_DEEP = 1.1;
@@ -86,9 +88,11 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   bool door = false; float dGy = 0.0, dGx = 0.0, dHalf = 0.5 * (w.cell.x - GL_LOB_PIER);
   if (lob) {
     float pu = w.p.x / w.cell.x, pf = w.f.x / w.cell.x, pw = GL_LOB_PIER / w.cell.x, px = full ? -GL_LOB_PIER_D * s.x / w.cell.x : 0.0, bay = floor(pu);
-    if (cell.y > 4.3) { float tr = gw_box(u.y, (GL_LOB_TRANSOM - 0.05 + sy) / cell.y, 0.10 / cell.y, f.y); front = max(front, tr); all_ = max(all_, tr); }
-    float pier = gw_box(pu, px - 0.5 * pw, pw, pf), pside = gw_box(pu, min(px, 0.0) - 0.5 * pw, pw + abs(px), pf), foot_ = clamp((GL_LOB_PLINTH - w.up) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0);
-    if (bay > 0.5 && w.cell.x > 2.6 && w.f.x < 0.25 && mod(bay + floor(w.house * 97.0) + floor(atan(w.n.x, w.n.z) * 4.0), GL_LOB_DOORS) < 0.5) {   // (its floor is the pavement in front of its middle)
+    float y0_ = P.y - w.p.y, storey = floor(w.p.y / cell.y), rise = 0.0; { vec2 e0 = P.xz + w.n.xz * 1.0 - w.T.xz * (fract(pu) * w.cell.x); rise = max(tr_ground(e0, y0_), tr_ground(e0 + w.T.xz * w.cell.x, y0_)) - y0_; if (rise < GL_LOB_RISE) rise = 0.0; }   // (the pavement at the bay's two ends)
+    float left_ = (storey + 1.0) * cell.y - rise, bar_ = GL_LOB_TRANSOM + (storey < 0.5 ? rise : 0.0); bool blind = rise > 0.0 && left_ - GL_LOB_PLINTH < GL_LOB_LEAST;
+    if (cell.y > 4.3 && cell.y - bar_ > 0.5) { float tr = gw_box(u.y, (bar_ - 0.05 + sy) / cell.y, 0.10 / cell.y, f.y); front = max(front, tr); all_ = max(all_, tr); }
+    float pier = gw_box(pu, px - 0.5 * pw, pw, pf), pside = gw_box(pu, min(px, 0.0) - 0.5 * pw, pw + abs(px), pf), foot_ = clamp((GL_LOB_PLINTH - w.up) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0); if (rise > 0.0) foot_ = blind ? 1.0 : max(foot_, clamp((rise + GL_LOB_PLINTH - w.p.y) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0));
+    if (!blind && left_ > GL_LOB_DOOR_H + 0.2 && bay > 0.5 && w.cell.x > 2.6 && w.f.x < 0.25 && mod(bay + floor(w.house * 97.0) + floor(atan(w.n.x, w.n.z) * 4.0), GL_LOB_DOORS) < 0.5) {   // (its floor is the pavement in front of its middle)
       dGx = (fract(pu) - 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - w.p.y); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
     }
     front = max(front, max(pier, foot_)); all_ = max(all_, max(pside, foot_)); if (door) { front = 0.0; all_ = 0.0; }

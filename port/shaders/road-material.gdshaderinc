@@ -111,7 +111,9 @@ varying float vKerb;
 #if KERB > 0
 #endif
 uniform sampler2D surfaceTex : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float cliff;
+uniform float cliff; // 1 a steep face is cut stone, 2 (San Francisco) wild ground
+const float BANK_STEEP = 0.74; // up part of the normal: all wild from 42 degrees
+const float BANK_EASY = 0.84;  // still lawn at 33
 uniform vec3 sunDir;
 uniform vec3 sunColour;
 uniform vec3 skyColour;
@@ -456,6 +458,22 @@ void fragment() {
    * face steeper than about 60° — the step at a trench, a quay, a bank — is drawn as limestone in courses, not grass stretched up a
    * wall. The slope is the face's own (screen derivatives of the world position): several ground meshes carry an up normal everywhere.
    */
+#if GRASS_GROUND > 0
+  if (cliff > 1.5) {      // San Francisco's banks are bare ground with what grows wild on it, neither lawn nor cut stone: ice plant and dune grass by the ocean, scrub over brown rock on the hills
+    vec3 bn = normalize(cross(dFdx(vRel), dFdy(vRel))); float up_ = abs(bn.y), e_ = (tr_noise(vWorld.xz * 0.9) - 0.5) * 0.10, bank = 1.0 - smoothstep(BANK_STEEP, BANK_EASY, up_ + e_);
+    if (bank > 0.001) {
+      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), rock = 1.0 - smoothstep(0.42, 0.62, up_ + e_ * 1.5); vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
+      float big_ = tr_noise(q_ * 0.33), mid_ = tr_noise(q_ * 1.7), fine_ = tr_noise(q_ * 9.0), px_ = max(length(dFdx(vRel)), length(dFdy(vRel))), nearB = 1.0 - smoothstep(0.03, 0.15, px_);
+      vec3 al = mix(tr_lin(vec3(0.50, 0.43, 0.33)), tr_lin(vec3(0.70, 0.62, 0.48)), sea) * (0.78 + 0.44 * mid_), nm_ = bn * sign(bn.y + 1e-5); float ro_ = 0.95;
+      tr_lay(M_SOIL, 0.0, 0.8, 0.0, 0.0, 0.0, vWorld, dFdx(vWorld), dFdy(vWorld), nm_, al, nm_, ro_);
+      float bed = vWorld.y * 1.9 + big_ * 2.2 + vWorld.x * 0.35; al = mix(al, tr_lin(vec3(0.47, 0.41, 0.34)) * (0.62 + 0.5 * mid_ + 0.22 * smoothstep(0.35, 0.5, abs(fract(bed) - 0.5)) * nearB), rock * (1.0 - 0.4 * sea));      // greywacke in tilted beds
+      float grows = smoothstep(0.40, 0.56, big_ * 0.62 + mid_ * 0.38 + 0.13 * sea - 0.16 * rock);
+      vec3 scrub = mix(tr_lin(vec3(0.27, 0.31, 0.17)), tr_lin(vec3(0.42, 0.42, 0.25)), smoothstep(0.35, 0.7, tr_noise(q_ * 0.8 + 17.0))), ice = mix(tr_lin(vec3(0.34, 0.45, 0.20)), tr_lin(vec3(0.52, 0.30, 0.19)), smoothstep(0.55, 0.75, tr_noise(q_ * 0.6 + 31.0)) * 0.8); ice = mix(ice, tr_lin(vec3(0.66, 0.62, 0.40)), smoothstep(0.60, 0.72, tr_noise(q_ * 0.21 + 5.0)));
+      al = mix(al, mix(scrub, ice, sea) * mix(1.0, 0.55 + 0.9 * fine_, nearB), grows);
+      base = mix(base, pow(max(al, vec3(0.0)), vec3(1.0 / 2.2)), bank); lwOn *= 1.0 - bank;
+    }
+  } else
+#endif
   if (cliff > 0.5) {
     vec3 gn = normalize(cross(dFdx(vRel), dFdy(vRel)));
     // (the ground's own steepness per vertex where the city gave it, colour alpha −1.0.−2: smooth across triangles, so the stone's edge
