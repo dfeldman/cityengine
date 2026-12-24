@@ -200,3 +200,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Night (notes/night.md): LOW day +0.9 ms, night +0.6 ms on Montgomery since 7e34071f: find it before the next phone build; Seine streaks, Luxembourg paths, lobby light on the pavement.
 - Web (notes/web.md): first visit 13.5 s (goal 10); late full shaders hold up to 1.3-2.6 s once each: split them; textures 51 MB after the start; WebKit loses its context at 35 s; mirrors and lobbies cut on every web preset (bring back on High).
 - Golden Gate (notes/gg.md): people outside the rail at the south end; dark line in the air by the tower; farthest Marin hills green; Fulton ramp and beach path not ridden; C5: loose grey rods above Isle House (37.819444,-122.372336).
+- Ragged edges (notes/ragged.md): humps in squares, kerb or edging strip round lawns, toothed holes on steep ground (Paris 105,000 m2), LOW look.
