@@ -744,7 +744,7 @@ void fragment() {
 #endif
         vec2 hs = max(hr.yw - hr.xz, vec2(0.05)), hm = vec2(length(paneU) * G_ART / G_ATLAS.x, abs(wdet) > 1e-14 ? length((wpy * wux.x - wpx * wuy.x) / wdet) * G_ART / G_ATLAS.y : 2.0) * hs;
         vec4 hd = homeDress(clamp((wf - hr.xz) / hs, 0.0, 1.0), clamp(hm, 0.3, 4.0), winR, fHash(vec2(floor((windowNo() - HW_FIRST) / 3.0 + 0.01) + 3.0, floor(vFoot.y * 64.0 + 0.5))), max(length(wpx), length(wpy)), night, hwThrough);
-        dress = hd.rgb; cover_l = hd.a; hwCover = hd.a; hwStuff = hd.rgb;
+        cover_l = 0.0; hwCover = hd.a; hwStuff = hd.rgb;
       } else if (r1 < glassMix.x) {
         cover_l = G_SHEER_COVER;
 #if FACADE_DETAIL > 1
@@ -844,6 +844,7 @@ shopIMk = 0.0;
     vec4 face = tr_face(vWorld, n); float dayRoom = step(0.5, shopOn); vec3 inC = tr_lin(interior);   // (every room and every sheet goes through tr_window below: traced.gdshaderinc, "rooms behind glass")
     vec3 inL = deadPane ? (tr_sheet(inC, face) + inC * night * shopOn * tr_roomLamp() * 0.62) * mix(1.0, dayRoom * 0.12, night) : tr_room(inC * shopOn * 0.62, inC * PANE_DAY, face) * mix(1.0, dayRoom, night);
 
+    if (hwCover >= 0.0) inL = mix(inL, tr_sheet(tr_lin(hwStuff), face) * HW_DAY * mix(1.0, 0.5, night), hwCover);   // (cloth hangs at the glass: it has the street's light, not the room's)
     /*
      * After dark, some of the windows are on.
      *
@@ -866,6 +867,7 @@ shopIMk = 0.0;
       float on = step(hwCover < 0.0 ? 0.58 : 1.0 - HW_LIT, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       vec3 lamp = tr_warm(fract(r * 5.7)) * (0.16 + 0.34 * fract(r * 11.3)) * NIGHT_ROOM;
+      if (hwCover >= 0.0) lamp = tr_warm(fract(r * 5.7) * 0.94) * (0.15 + 0.27 * fract(r * 11.3)) * NIGHT_ROOM;
       // now and then the only light in a room is a television's, or a fire's
       float who = fract(winR * 83.3); vec3 glim = vec3(0.0);
       if (who < (hwCover < 0.0 ? TV_SHARE : HW_TV)) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;

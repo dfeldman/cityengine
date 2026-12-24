@@ -169,6 +169,9 @@ class GameLoop {
   /** the rider's roll now while tumbling (rider.ts tumbleRoll, read by the draw in place of the cornering lean), nullopt when not */
   std::optional<double> tumbleRoll() const { return tumbleRollAt(tumbleT, tumbleSide); }
   // rider.ts:454 tumble(side): a tumble under way is not restarted
+  std::function<bool()> handsOff;   // the bike is riding itself (free_glue.hpp): then nothing fells it, it slows and slides past (the owner's rule)
+  long slidPast = 0;                 // what would have felled it
+  bool spared() { if (!handsOff || !handsOff()) return false; slidPast++; return true; }
   void tumble(int side) { if (tumbleT >= 0) return; tumbleT = 0; tumbleSide = side; }
 
   // game.ts:1632 stillInWay: the car that hit the rider is still in their way (a step of up to 3 m ahead overlaps it)
@@ -338,7 +341,9 @@ class GameLoop {
     if (deliver) deliver(dt, at, hold, now);  // game.ts:4041
     profDeliverMs = profNow() - pd0;
     if (!hits.empty() && now >= graceUntil && !aboard) {  // game.ts:4079
-      graceUntil = now + GRACE_MS; stats.collisions++; stats.carHits++;
+      graceUntil = now + GRACE_MS;
+      if (spared()) {} else {   // hands off: the body's own contact slides it past (free_rider.hpp meet)
+      stats.collisions++; stats.carHits++;
       frame.ride.halt();
       const sim::Vehicle& hv = *hits[0].vehicle;
       hitBy = Hit{hv.id, hv.at, hv.heading, hv.speed, hv.kind}; hitUntil = now + GRACE_MS;
@@ -347,6 +352,7 @@ class GameLoop {
       tumble(side);
       if (bumped) bumped(Bump{!hv.transit.empty() ? hv.transit : hv.kind == sim::VehicleKind::Bus ? "bus" : "car", true, hits[0].nodeId >= 0, side, stats.collisions});
       if (collided) collided();
+      }
       if (riderNow) traffic.squeezeAround(*riderNow, 12);
     }
     if (hitBy) for (auto& v : traffic.all()) if (v->id == hitBy->id) { hitBy->at = v->at; hitBy->heading = v->heading; hitBy->speed = v->speed; break; }
@@ -385,7 +391,8 @@ class GameLoop {
           else if (sim::segmentHits(rb, hand[0], hand[1], dx, dz)) { hit = Point{(hand[0] + dx) / 2, (hand[1] + dz) / 2}; what = "dog's lead"; stats.leadHits++; }
         }
         if (!hit) continue;
-        graceUntil = now + GRACE_MS; stats.collisions++; stats.pedHits++;
+        graceUntil = now + GRACE_MS; if (spared()) { frame.ride.set(std::min(frame.ride.speed(), 1.5)); break; }   // a small bump: slows and goes on
+        stats.collisions++; stats.pedHits++;
         frame.ride.halt();
         const int side = std::sin(heading) * (hit->z - at.z) - std::cos(heading) * (hit->x - at.x) > 0 ? 1 : -1;  // game.ts:4139
         tumble(side);

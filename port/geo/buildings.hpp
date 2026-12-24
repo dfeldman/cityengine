@@ -1189,7 +1189,7 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
   // the weathering channel: this building's foot and seed on every vertex it just added
   padFoot(out, v0);
   const double foot = baseY;  // a[5] ?? 0
-  const double sd = 0.001 + 0.998 * (double)(uint32_t)imul((double)toInt32(seed), 2654435761.0) / 4294967296.0;  // (0 means none: a mesh without the channel reads 0)
+  const double sd0 = 0.75 + 62.5 * (double)(uint32_t)imul((double)toInt32(seed), 2654435761.0) / 4294967296.0, sd = (std::floor(sd0 + .5) + (sd0 - std::floor(sd0 + .5)) * .2) / 64;   // (kept off the half steps of 1/64: the shaders' floor(vFoot.y * 64 + 0.5) broke into speckle there)  // (0 means none: a mesh without the channel reads 0)
   // …and in seed's integer part, how deep the building runs behind this vertex's wall (+1; 0 = a roof or not known)
   const auto& P = out.positions;
   const auto& N = out.normals;

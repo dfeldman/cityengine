@@ -18,7 +18,7 @@ MODES = set('blend_mix blend_add blend_mul cull_back cull_front cull_disabled de
 FRAME = '''uniform %s { mat4 PROJECTION_MATRIX; mat4 VIEW_MATRIX; mat4 INV_VIEW_MATRIX; vec4 b_cam; vec4 b_vp; vec4 b_sun; vec4 b_sunCol; vec4 b_amb; vec4 b_fog; vec4 b_clip; };
 '''   # b_cam xyz + time; b_vp w h 1/w 1/h; b_clip: z' = z*x - w*y, z = 1 when FRAGCOORD.y counts from the bottom, w = dFdy's sign
 FRAME_SIZE = 64 * 3 + 16 * 7
-TRACE_N = 88   # traced.gdshaderinc b_tr[] (engine/src/trace.inl)
+TRACE_N = 89   # traced.gdshaderinc b_tr[] (engine/src/trace.inl)
 ATTRS = [('POS', 'vec3', 'a_pos'), ('NRM', 'vec4', 'a_nrm'), ('COL', 'vec4', 'a_col'), ('UV', 'vec2', 'a_uv'), ('UV2', 'vec2', 'a_uv2'), ('CUS0', 'vec4', 'a_cus0'), ('CUS1', 'vec4', 'a_cus1'), ('CUS2', 'vec4', 'a_cus2'), ('BONES', 'vec4', 'a_bones'), ('WEIGHTS', 'vec4', 'a_weights'),
          ('M0', 'vec4', 'i_m0'), ('M1', 'vec4', 'i_m1'), ('M2', 'vec4', 'i_m2'), ('ICOL', 'vec4', 'i_col'), ('ICUS', 'vec4', 'i_cus')]
 RENAME = {w: w + '_id' for w in 'sample patch shared buffer common partition active input output half fixed superp noinline volatile extern external interface resource template this using namespace cast union enum typedef packed centroid subroutine precise coherent readonly writeonly restrict'.split()}

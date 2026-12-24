@@ -32,7 +32,7 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_steps b_tr[87].y
 #define tr_scans (b_tr[87].z > 0.5)
 #define tr_grass b_tr[87].w         // lawn.gdshaderinc: 0 one flat picture, 1 tufts, 2 blades too
-#define tr_him b_tr[85]             // the rider from behind, w: 1 = leaves before him are not drawn (godot/src/foliage_lit.h)
+#define tr_him b_tr[88]             // the rider from behind, w: 1 = leaves before him are not drawn (godot/src/foliage_lit.h)
 #define tr_lampN b_tr[23].x       // (.y the glass's level, .z the sky picture's further levels, .w the clouds' clock)
 #define tr_lamp(i) b_tr[24 + (i) * 2]      // x y z of a lamp, reach
 #define tr_lampC(i) b_tr[25 + (i) * 2]     // its colour

@@ -1,4 +1,5 @@
 #include "tune.hpp"
+#include "../../geo/stage_ms.hpp"
 #include "viewport_aa.h"
 #include "look_port.h"
 #include <godot_cpp/classes/performance.hpp>
@@ -589,7 +590,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   const auto nearCam = [&](double x, double z) { return std::hypot(x - m.camX, z - m.camZ) < blobR; };  // street-fleet.ts:110 BLOB_M
   // GP_PROFILE: where a slow draw went (printed when the whole draw passes 30 ms)
   char dsmBuf[256]; int dsmLen = 0; double dsmT = nowMs();
-  auto DSM = [&](const char* n) { if (!geo::profOn()) return; const double t = nowMs(); if (dsmLen < 220) dsmLen += std::snprintf(dsmBuf + dsmLen, sizeof dsmBuf - dsmLen, " %s=%.1f", n, t - dsmT); dsmT = t; };
+  auto DSM = [&](const char* n) { if (!geo::profOn() && !geo::stage::on()) return; const double t = nowMs(); geo::stage::add(n, t - dsmT); if (dsmLen < 220) dsmLen += std::snprintf(dsmBuf + dsmLen, sizeof dsmBuf - dsmLen, " %s=%.1f", n, t - dsmT); dsmT = t; };
   if (!m.tramsMoved) m.blobs.begin();
   m.lean.beginFrame(); m.rain.cars.clear();
   if (m.cars) m.cars->begin(dtDraw, m.camX, m.camZ, m.haveCam);
@@ -842,7 +843,7 @@ Dictionary RidePort::get_stats() const {
   s["edges_in"] = (int64_t)m.nEdgesIn.load(); s["grade_ids"] = (int64_t)m.nGrade.load(); s["city_edges_in"] = (int64_t)m.nCityEdgesIn.load(); s["city_nodes"] = (int64_t)m.nCityNodes.load();
   s["lm_resolved"] = (int64_t)m.nLmResolved.load(); s["lm_pending"] = (int64_t)m.nLmPending.load(); s["lm_byid"] = (int64_t)m.nLmById.load();
   if (m.frame) { s["replans"] = m.frame->replans; s["arrivals"] = m.frame->arrivals; s["uturns"] = m.frame->uTurns; s["walls"] = m.frame->walls; }
-  s["free"] = m.freeRider ? 1 : 0; if (m.freeRider) { const auto& f = m.freeRider->stats; const auto& c = m.freeRider->cam; s["free_hits"] = (int)f.hits; s["free_falls"] = (int)f.falls; s["free_backs"] = (int)f.backs; s["free_walks"] = (int)f.walks; s["free_put"] = (int)f.rescues; s["free_person_s"] = f.personS; s["cam_view"] = c.seen(); s["cam_changes"] = (int)c.changes; s["cam_inside_s"] = c.insideS; }   // free rider
+  s["free"] = m.freeRider ? 1 : 0; if (m.freeRider) { const auto& f = m.freeRider->stats; const auto& c = m.freeRider->cam; s["free_spared"] = (int)(f.spared + m.loop->slidPast); s["free_through"] = (int)f.through; s["free_hits"] = (int)f.hits; s["free_falls"] = (int)f.falls; s["free_backs"] = (int)f.backs; s["free_walks"] = (int)f.walks; s["free_put"] = (int)f.rescues; s["free_person_s"] = f.personS; s["cam_view"] = c.seen(); s["cam_changes"] = (int)c.changes; s["cam_inside_s"] = c.insideS; }   // free rider
   if (m.ddrv) { const auto& d = m.ddrv->stats; s["destinations"] = (int64_t)d.routes; s["offers"] = (int64_t)d.offers; s["accepted"] = (int64_t)d.accepted; s["pickups"] = (int64_t)d.pickups;
     s["deliveries"] = (int64_t)d.deliveries; s["spoiled"] = (int64_t)d.spoiled; s["level"] = (int64_t)m.ddrv->delivery.level;
     s["arrivals"] = (int64_t)(m.frame ? m.frame->arrivals : 0) + d.pickups + d.deliveries; }  // a stop reached: the GPS's own arrivals plus the delivery game's pickups and drop-offs
@@ -1546,6 +1547,7 @@ void RidePort::_process(double delta) {
       else { m.stillFor = 0; m.stallOpen = false; }
     }
     const double ms = nowMs() - t0; m.fStep = ms;
+    if (geo::stage::on()) { using geo::stage::add; add("STEP", ms); add("rider", m.loop->profMs[0]); add("traffic", m.loop->profMs[1]); add("folk", m.loop->profMs[2]); add("folk.new", m.crowd->profPop); add("folk.near", m.crowd->profNear); add("folk.move", m.crowd->profMove); add("rest", m.loop->profMs[3]); }
     if (geo::profOn() && ms > 12) std::fprintf(stderr, "GP_PROFILE spike sim=%.1fs step=%.1f ms: frame.step=%.1f traffic.update=%.1f crowd.update=%.1f rest=%.1f deliver=%.1f replans=%d crowdPop=%.1f near=%.1f move=%.1f fresh=%d lastReplan: nearest=%.1f plan=%.1f\n", m.loop->simT, ms, m.loop->profMs[0], m.loop->profMs[1], m.loop->profMs[2], m.loop->profMs[3], m.loop->profDeliverMs, m.frame->replans, m.crowd->profPop, m.crowd->profNear, m.crowd->profMove, m.crowd->profFresh, m.frame->profNearestMs, m.frame->profPlanMs);
     m.simMs += ms; m.maxSimMs = std::max(m.maxSimMs, ms); m.simSteps++;
   }
@@ -1802,6 +1804,10 @@ void RidePort::_process(double delta) {
       }
     }
   }
+  if (static const bool sl = std::getenv("GP_SEATLOG") != nullptr; sl && cam && m.haveOut && m.transit) {  // (test aid: the seat and the camera every frame, one line "SL …"; build/live/notes/trams.md)
+    const auto ob = m.transit->onBoard(); const auto& on = m.transit->transit.aboard(); const Vector3 c = cam->get_global_position(), f = -cam->get_global_transform().basis.get_column(2); std::string pr = m.transit->prompt(); for (char& q : pr) if (q == '|' || q == '\n') q = ' ';
+    std::fprintf(stderr, "SL|%.4f|%.4f|%d|%d|%.3f|%.3f|%.3f|%.3f|%.3f|%.3f|%.3f|%.2f|%.3f|%ld|%s|%s\n", delta, dt * steps, on ? (int)on->kind : -1, on && on->dwelling ? 1 : 0, ob ? (double)ob->x : (double)m.out.at.x, ob ? (double)ob->y : (double)m.out.groundY, ob ? (double)ob->z : (double)m.out.at.z, (double)c.x, (double)c.y, (double)-c.z, std::atan2((double)f.x, (double)-f.z) * 180 / 3.14159265358979, (double)m.out.state.speed, (double)std::hypot(m.out.at.x - c.x, m.out.at.z + c.z), m.bumpSeq, m.bumpTitle.c_str(), pr.c_str());
+  }
   eng::traceHim((float)m.out.at.x, (float)m.out.groundY + 1.2f, (float)m.out.at.z, cam && m.haveOut && !m.fpvOn && !freeCamera && !lookCam.on && !m.out.riding);   // (leaves before him: foliage_lit.h)
   if (cam && m.crowdF && m.haveOut && m.rider) {   // rider.ts applyFace: his face is there while a camera can see it
     constexpr double FACE_Y = 1.5, FACE_COS = -0.35; const Transform3D t = m.rider->get_transform(); const Vector3 c = cam->get_global_position(), h = t.xform(Vector3(0, (float)FACE_Y, 0)), d = (Vector3(c.x, c.y, -c.z) - h).normalized();
@@ -1842,6 +1848,8 @@ void RidePort::_process(double delta) {
   if (nowMs() - f0 > 30 && std::getenv("GP_FRAMEDBG")) std::fprintf(stderr, "FRAMEDBG frame=%ld ms=%.1f pre=%.1f step=%.1f evt=%.1f adopt=%.1f draw=%.1f to_adopt_end=%.1f trim_overlap=%d\n", (long)m.frames, nowMs() - f0, m.fPre, m.fStep, m.fEvt, m.fAdopt, m.fDraw, m.fStream,
     (int)(m.trimT1.load() >= f0 && m.trimT0.load() <= nowMs()));
   times = {m.fStep, m.fDraw, m.fEvt, m.fAdopt};
+  if (geo::stage::on()) { using geo::stage::add; add("DRAWSIMS", m.fDraw); add("PRE", m.fPre); add("EVT", m.fEvt); add("ADOPT", m.fAdopt); add("POST", nowMs() - f0 - m.fStream); add("RIDEPORT", nowMs() - f0);
+    char b[160]; std::snprintf(b, sizeof b, "walkers %d cars %d at %.0f,%.0f sim %.0f", (int)(m.crowd ? m.crowd->all().size() : 0), (int)(m.traffic ? m.traffic->all().size() : 0), m.haveOut ? m.out.at.x : 0, m.haveOut ? m.out.at.z : 0, m.simT()); geo::stage::frame(b); }
   m.fStep = m.fEvt = m.fAdopt = m.fDraw = 0;
 }
 

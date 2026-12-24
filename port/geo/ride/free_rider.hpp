@@ -170,12 +170,13 @@ class FreeRider {
   double x = 0, z = 0, y = 0, heading = 0, v = 0, lean = 0, leanV = 0, yaw = 0, bars = 0, press = 0, slip = 0, skid = 0, dive = 0, diveV = 0, bob = 0, bobV = 0, slope = 0;
   double yF = 0, yR = 0, vF = 0, vR = 0; bool air = false, seated = false; double airT = 0;
   enum Mode { Person, Follow, Join, Back, Walk } mode = Follow;
-  struct Stats { long hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
+  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
     w.covered = [this](double px, double pz, double py) { for (const Raised& r : raised) { if (!r.in) continue; const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0, q = r.ya + (r.yb - r.ya) * u; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) < r.half + 1 && py > q - 1 && py < q + 6) return true; } return false; };
     w.level = [this](double px, double pz, double most, double& y) { bool got = false; for (const Raised& r : raised) { const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) > r.half) continue; const double q = r.ya + (r.yb - r.ya) * u + pastEnd(r.ax, r.az, r.bx, r.bz, r.ya, r.yb, px, pz); if (q <= most && (!got || q > y)) { y = q; got = true; } } return got; }; }
   bool person() const { return mode == Person; }
+  bool spareHandsOff = true; bool insideBox = false;   // (hands-off nothing fells it; whether the bike's middle is inside a car now)
   /** the Navigator on a piece as good as upright (Salesforce Park's lift: 18 m up in 2) */
   bool shaft() const { const RideEdge& e = nav.edge(); return e.hasHeights && e.heights.size() > 1 && std::fabs(e.heights.back() - e.heights.front()) > SHAFT * std::max(0.5, e.length); }
   bool carried = false;
@@ -345,6 +346,7 @@ class FreeRider {
     } else if (world.solid(x, z, y)) { x = goodX; z = goodZ; buried = true; }   // (on foot into a wall: straight onto the line)
     if (heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK) { if ((sunkT += h) > SUNK_S || mode == Walk) { sunkT = 0; path.clear(); if (mode != Walk && goodX < 1e17 && std::hypot(goodX - x, goodZ - z) < 12 && !world.solid(goodX, goodZ, goodY)) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; v = 0; if (note) note("up again"); } else buried = true; } } else sunkT = 0;   // off a quay's edge, with nothing under him and the terrain over him
     wheels(h);
+    { bool in = false; for (const MovingBox& b : near) { const double dx = x - b.box.x - b.vx * t, dz = z - b.box.z - b.vz * t, s = std::sin(b.box.heading), c = std::cos(b.box.heading); if (std::fabs(dx * s + dz * c) < b.box.halfLen - 0.25 && std::fabs(dx * c - dz * s) < b.box.halfWid - 0.25) { in = true; break; } } if (in && !insideBox && shoved <= 0) { stats.through++; if (note) note("THROUGH a vehicle"); } insideBox = in; }
     { const bool sunk = heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK; trapT = world.solid(x, z, y) || sunk ? trapT + h : std::max(0.0, trapT - h / 2); if (trapT > TRAP_S) { trapT = 0; path.clear(); if (note) note("trapped"); buried = true; } }   // set back again and again to a place it cannot stay in
   }
   double nosed = 0;   // seconds left of having stood nose to a wall: the bars turn the bike on the spot
@@ -355,7 +357,8 @@ class FreeRider {
     x += nx * depth; z += nz * depth; hits_++; const double fx = std::sin(heading), fz = std::cos(heading), rel = (fx * v - wx) * nx + (fz * v - wz) * nz; if (rel >= 0) return;
     const double in = -(fx * nx + fz * nz) * (v < 0 ? -1 : 1), hitV = -rel; bump_ = std::max(bump_, hitV); if (hitV > 0.8) { stats.hits++; bobV -= std::min(1.0, hitV * 0.12); diveV -= std::min(1.2, hitV * 0.15); }
     if (vehicle && hitV > SHOVE_AT && wx * wx + wz * wz > 1) { shoved = SHOVED_S; near.clear(); }   // (run into by a moving one: it and what follows it go by, or they would push the bike down the street)
-    if (hitV > FALL_AT) { stats.falls++; if (note) note(vehicle ? "into a vehicle" : c > 1 ? "into a rise" : "into a wall"); if (onHit) onHit({hitV, fx * nz - fz * nx > 0 ? -1 : 1, vehicle}); }
+    if (hitV > FALL_AT && mode != Person && spareHandsOff) { stats.spared++; if (note) note(vehicle ? "slid off a vehicle" : c > 1 ? "slid off a rise" : "slid off a wall"); }
+    else if (hitV > FALL_AT) { stats.falls++; if (note) note(vehicle ? "into a vehicle" : c > 1 ? "into a rise" : "into a wall"); if (onHit) onHit({hitV, fx * nz - fz * nx > 0 ? -1 : 1, vehicle}); }
     if (in > HEAD_ON || v < 0) { v = v < 0 ? 0 : std::max(-1.0, -REBOUND * hitV); press = 0; axNow = 0; return; }
     v = std::max(0.0, v * std::sqrt(std::max(0.0, 1 - in * in)) - SCRAPE * hitV * 0.5);
     if (c >= 0) { double tx = -nz, tz = nx; if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; } const double off = wrap(std::atan2(tx + nx * 0.06, tz + nz * 0.06) - heading); heading = wrap(heading + std::clamp(off, -0.12, 0.12)); leanV += std::clamp(off, -0.4, 0.4) * 1.5; }
