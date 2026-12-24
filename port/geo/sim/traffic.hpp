@@ -191,6 +191,11 @@ class Traffic {
     }
     const double r = (want > v.out ? +TW_OUT : 0.8) * dt; v.out += clamp(want - v.out, -r, r); v.at.x += v.outX * v.out; v.at.z += v.outZ * v.out;
   }
+  /** the last word: nobody drives into the side of the tram the rider sits in */
+  bool intoTram(Vehicle& v, const RideEdge& e, double dt) {
+    if (tramWay.empty() || v.speed <= 0) return false; for (Vehicle* o : tramList()) { if (std::fabs(o->at.x - v.at.x) > 14 || std::fabs(o->at.z - v.at.z) > 14) continue; double h = v.heading; const Point q = onWay(v, wayOf(v, e), v.speed * dt + 0.4, v.dev, h); Box b = boxOfV(*o); if (overlap(boxOfV(v), b)) continue; b.halfWid += 0.2; if (overlap(boxOf(q.x, q.z, h + v.yaw, sizeOf(v)), b) && jsHypot({b.x - q.x, b.z - q.z}) < jsHypot({b.x - v.at.x, b.z - v.at.z}) + 0.3) return true; }
+    return false;
+  }
   /** m to where its way goes over the track the tram is about to run over; none */
   std::optional<double> trackAhead(const Vehicle& v, const RideEdge& e) {
     if (!tramWay.at(v.at, 32)) return std::nullopt; const Way w = wayOf(v, e); const double hl = halfLen(v), hw = halfWid(v), most = hl + 4 + v.speed * v.speed / 5;
@@ -200,7 +205,7 @@ class Traffic {
   /** how far a car goes aside for the tram, + to the kerb: just off the track, until the tram is by */
   double giveFor(const Vehicle& v) const {
     const auto a = tramWay.at(v.at, 7); if (!a || a->ahead > TW_GIVE_AT) return 0; const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz); if (c < 0.7) return 0;
-    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r - v.out * (v.outX * a->uz - v.outZ * a->ux), need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR + a->swing, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
+    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r - v.out * (v.outX * a->uz - v.outZ * a->ux), need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(jsMax(0, 1 - c * c)) * 0.7 + TW_GIVE_AIR + a->swing, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
     if (std::fabs(right) >= need) return 0; return clamp(right > -0.5 ? need - right : -need - right, -TW_GIVE, TW_GIVE);
   }
      // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
@@ -1506,6 +1511,7 @@ class Traffic {
     if (!ep) return false;
     const RideEdge* e = ep;
     if (free && (v.speed > 0 || (favour && v.dev != v.devWas)) && blockedFree(v, *e, dt)) { if (favour) { v.lane += v.devWas - v.dev; v.dev = v.devWas; } v.speed = 0; v.waiting = true; freeStats.stops++; }
+    if (intoTram(v, *e, dt)) { v.speed = 0; v.waiting = true; }
     v.s += v.dir * v.speed * dt;
     const double over = v.dir > 0 ? v.s - e->length : -v.s;
     if (over > 0) {

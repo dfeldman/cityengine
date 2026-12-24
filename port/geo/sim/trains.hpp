@@ -379,6 +379,7 @@ class Trains {
     // the cars as they stood last frame (life.ts:565)
     const std::vector<TransitBody> others = transitBodies;
     transitBodies.clear(); clock += dt; if (network) roles(dt, at);
+    rideWay.body.clear(); if (!rideWay.empty()) { const std::string pre = std::to_string(riderCar) + ":"; for (const TransitBody& b : others) if (b.id.compare(0, pre.size(), pre) == 0) rideWay.body.push_back(boxOf(b.x, b.z, b.heading, {b.len, b.wid})); }
     for (size_t ti = 0; ti < trains.size(); ti++) {
       Train& t = trains[ti];
       Rail& rail = rails[t.rail];
@@ -425,10 +426,11 @@ class Trains {
           }
           // a vehicle as it stands, with its length and the way it points (a car across the track is as wide as it is long)
           const auto carBefore = [&](const Obst& v) {
+            double sw = 0; if (t.role == Mine) if (const auto a = rideWay.at({v.x, v.z}, 9)) sw = a->swing * 0.8;   // (its ends stand out in a bend)
             for (size_t k = 1; k < path.size(); k++) {
               const PP &p = path[k - 1], &q = path[k]; if (q.d < halfLen * 0.5) continue; const double l = jsHypot({q.x - p.x, q.z - p.z}); if (l < 0.3) continue; const double px = (q.x - p.x) / l, pz = (q.z - p.z) / l, f = (v.x - p.x) * px + (v.z - p.z) * pz, lat = (v.x - p.x) * pz - (v.z - p.z) * px;
               const double c = std::fabs(jsSin(v.heading) * px + jsCos(v.heading) * pz), s = std::sqrt(jsMax(0, 1 - c * c)), el = v.len / 2 * c + v.wid / 2 * s, et = v.wid / 2 * c + v.len / 2 * s;
-              if (std::fabs(lat) > halfWid + et + TR_AIR || f < -el - 0.1 || f > l + el + 0.1) continue; const double g = p.d + f - halfLen - el; if (g < -el * 2) continue;
+              if (std::fabs(lat) > halfWid + et + TR_AIR + sw || f < -el - 0.1 || f > l + el + 0.1) continue; const double g = p.d + f - halfLen - el; if (g < -el * 2) continue;
               const double lead = v.v * (jsSin(v.heading) * px + jsCos(v.heading) * pz); if (lead > 0.5) { const double w = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 2)); if (w < free) { free = w; byFree = 'c'; } if (g > 2) return; } if (g < gap) { gap = g; by = 'c'; t.byX = v.x; t.byZ = v.z; } return;
             }
           };

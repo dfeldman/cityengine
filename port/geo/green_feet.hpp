@@ -9,7 +9,7 @@
 
 namespace geo {
 namespace feet {
-TUNE(double, CELL, 0.25); TUNE(double, PIT_HALF, 0.78); TUNE(double, PIT_LEAST, 0.62); TUNE(double, PIT_SHIFT, 0.35); TUNE(double, PATH_HALF, 1.0);   // m; the smallest bed, as a share; how far a bed may leave its trunk; half a ridden path
+TUNE(double, CELL, 0.25); TUNE(double, PIT_HALF, 0.78); TUNE(double, PIT_LEAST, 0.62); TUNE(double, PIT_SHIFT, 0.15); TUNE(double, PATH_HALF, 1.0);   // m; the smallest bed, as a share; how far a bed may leave its trunk; half a ridden path
 TUNE(double, TURF_EVERY, 0.85); TUNE(double, TURF_OVER, 0.012); TUNE(int, TURF_MOST, 3000);
 enum : uint8_t { NONE, HARD, GREEN, ROAD };
 struct Ground { double x0 = 0, z0 = 0; int n = 0; std::vector<uint8_t> c, rank; std::vector<float> y;
@@ -53,7 +53,7 @@ inline double ridden(City& c, const TileBuild& T, double x, double z) {   // m f
 /** beds that lie on a lawn, in a road or on a ridden path go, or shrink and step up to PIT_SHIFT from their trunk; the rest lie on the drawn surface. Then the lawns' borders. Marks: y over Terrain::heightAt */
 inline void settle(const TileBuild& T, City& c, std::vector<fine::Mark>& ms) {
   if (plantOld()) return; const Ground g = ground(T); const auto no = notOnGround(c, T); const auto cls = [&](double x, double z) { const int q = g.at(x, z); return q < 0 ? (uint8_t)HARD : g.c[(size_t)q]; };
-  const auto fits = [&](double x, double z, double h) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const uint8_t k = cls(x + i * h, z + j * h); if (k == GREEN || k == ROAD) return false; } return ridden(c, T, x, z) > h * 1.05 && laneAway(x, z, no) > h * 1.05; };
+  const auto fits = [&](double x, double z, double h) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const uint8_t k = cls(x + i * h, z + j * h); if (k == ROAD || (k == GREEN && !i && !j)) return false; } return ridden(c, T, x, z) > h * 1.05 && laneAway(x, z, no) > h * 1.05; };
   std::vector<std::array<double, 5>> gone; std::vector<fine::Mark> out; out.reserve(ms.size()); std::vector<std::array<double, 3>> beds;
   for (fine::Mark m : ms) if (isPit(m.kind)) { const double x = m.x, z = m.z; bool ok = false; for (double w = 1; w >= PIT_LEAST - 1e-6 && !ok; w -= .19) for (int k = 0; k < 9 && !ok; k++) { const double a = k * M_PI / 4, d = k ? PIT_SHIFT : 0; if (fits(x + std::cos(a) * d, z + std::sin(a) * d, PIT_HALF * w)) { ok = true; m.x = x + std::cos(a) * d; m.z = z + std::sin(a) * d; m.wide = w; } }
     double top = 0; if (ok) { const int q = g.at(m.x, m.z); if (q >= 0) top = g.rank[(size_t)q] > 1 ? g.y[(size_t)q] - c.terrain->heightAt(m.x, m.z) : 0; m.y = std::max(PIT_LIFT, std::min(.30, top + PIT_LIFT)); } gone.push_back({x, z, ok ? 1. : 0., m.y, m.x * 0}); if (ok) out.push_back(m); }

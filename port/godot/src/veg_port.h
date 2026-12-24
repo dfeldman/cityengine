@@ -85,6 +85,7 @@ struct Cfg {
 };
 inline Cfg& cfg() { static Cfg c; return c; }
 
+TUNE(double, KERB_KEEP, 0.3); TUNE(int, TWO_LEVELS, 420);   // free round kerbs, walls and what else is built, m; garden parts under this many triangles have two levels of detail, not three
 TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42); TUNE(double, ROCK_A, 22); TUNE(double, ROCK_B, 55);   // named rocks and boulders: changes of level, m (they were drawn at the finest one at every distance)
    // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
@@ -497,6 +498,7 @@ class VegShared {
   /** `decks`: the raised decks of the landmarks this tile owns (game.ts:4183: trees.addDeck, plants.addDeck), planted at their own height with the tile */
   std::vector<geo::PackedCourt> courts;         // PORT-ONLY: the sports courts in and round the tile being built: no bushes and flowers on them
   const gp::Litter* litter = nullptr;
+  const std::vector<gp::Part>* drawnParts = nullptr;   // the tile's ground and street as drawn, while its plants are laid (garden_kit.hpp)
   VegTile tile(const geo::TileData& td, int tx, int tz, double TILE, const std::function<double(double, double)>& h, const std::vector<lmk::Output::Deck>* decks = nullptr, const std::vector<lmk::Output::Plant>* lmPlants = nullptr,
                  const std::vector<double>* quayTrees = nullptr, const std::vector<std::pair<std::string, geo::boulders::Placed>>* boulders = nullptr) {
     VegTile out;
@@ -673,7 +675,14 @@ class VegShared {
       if (!G.known && waterAt) for (double x = std::max(x0, w.x0) + 1; x < std::min(x0 + TILE, w.x1) && !G.known; x += 2) for (double z = std::max(z0, w.z0) + 1; z < std::min(z0 + TILE, w.z1); z += 2) if (w.wet(x, z)) if (const auto l = waterAt(x, z)) { G.level = *l; G.known = true; break; }
       double low = 1e9; if (!G.known) for (const auto& r : w.rings) for (size_t i = 0; i + 1 < r.size(); i += 2) low = std::min(low, h(r[i], r[i + 1]));
       gk::Site s; s.level = G.known ? G.level : low + 0.03; s.ground = h; s.x0 = x0; s.z0 = z0; s.x1 = x0 + TILE; s.z1 = z0 + TILE; s.onPath = [&](double x, double z, double r) { return (*paths)(x, z, r); };
-      s.keepOff = [&](double x, double z) { for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (size_t i = 0; i < waters.size(); i++) if ((int)i != G.body && x > waters[i].x0 && x < waters[i].x1 && z > waters[i].z0 && z < waters[i].z1 && waters[i].wet(x, z)) return true; return false; };
+      std::vector<uint8_t> built; const double KC = 0.25; const int kn = (int)std::ceil(TILE / KC); if (drawnParts) { built.assign((size_t)kn * kn, 0); std::map<std::string, long> by;   // what is drawn and stands on the ground (kerbs, walls, columns, piers): nothing grows through it
+        for (const gp::Part& p : *drawnParts) { const auto is = [&](const char* q) { return p.name.rfind(q, 0) == 0; }; if (p.special || p.mm.is_valid() || p.mat == "occluder" || p.r0 > 0 || is("areas:") || is("road:") || is("flatroad:") || is("trail:") || is("corridor:") || is("walks:") || is("water") || is("markings:") || is("lid") || p.mat.find("shadow") != std::string::npos || p.mat.find("glow") != std::string::npos) continue;
+          const Vector3* v = p.d.P.ptr(); const int32_t* I = p.d.I.ptr(); long n = 0; for (int64_t i = 0; i + 2 < p.d.I.size(); i += 3) { const Vector3 &a = v[I[i]], &b = v[I[i + 1]], &c = v[I[i + 2]]; const double lx = std::min({a.x, b.x, c.x}), hx = std::max({a.x, b.x, c.x}), lz = std::min({a.z, b.z, c.z}), hz = std::max({a.z, b.z, c.z}); if (hx < std::max(x0, w.x0 - R) || lx > std::min(x0 + TILE, w.x1 + R) || hz < std::max(z0, w.z0 - R) || lz > std::min(z0 + TILE, w.z1 + R)) continue;
+            const int m = std::min(120, 1 + (int)(std::max({a.distance_to(b), b.distance_to(c), c.distance_to(a)}) / 0.2)); for (int e = 0; e <= m; e++) for (int f = 0; f <= m - e; f++) { const Vector3 q = a + (b - a) * ((float)e / m) + (c - a) * ((float)f / m); const int gx = (int)std::floor((q.x - x0) / KC), gz = (int)std::floor((q.z - z0) / KC); if (gx < 0 || gz < 0 || gx >= kn || gz >= kn || built[(size_t)gz * kn + gx]) continue; const double o = q.y - h(q.x, q.z); if (o > 0.08 && o < 1.8) { built[(size_t)gz * kn + gx] = 1; n++; } } }
+          if (n) by[p.name + "|" + p.mat] += n; }
+        std::string t; for (const auto& [k, n] : by) if (n > 40) t += " " + k + " " + std::to_string((int)(n * KC * KC)); std::fprintf(stderr, "GARDEN %s tile %d,%d built on, m2:%.700s\n", G.name.c_str(), tx, tz, t.c_str()); }
+      const auto isBuilt = [&](double x, double z) { if (built.empty()) return false; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { const int gx = (int)std::floor((x + i * KERB_KEEP - x0) / KC), gz = (int)std::floor((z + j * KERB_KEEP - z0) / KC); if (gx >= 0 && gz >= 0 && gx < kn && gz < kn && built[(size_t)gz * kn + gx]) return true; } return false; };
+      s.keepOff = [&](double x, double z) { if (isBuilt(x, z)) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (size_t i = 0; i < waters.size(); i++) if ((int)i != G.body && x > waters[i].x0 && x < waters[i].x1 && z > waters[i].z0 && z < waters[i].z1 && waters[i].wet(x, z)) return true; return false; };
       s.shade = [&](double x, double z) { for (const auto& p : grown) if (std::hypot(p.x - x, p.z - z) < std::min(6.0, p.height * 0.3)) return true; return false; }; int lost = 0;
       gk::Count c; const std::vector<gk::Item> items = gk::lay(w, G.style, s, &c);
       for (const gk::Item& q : items) { const gk::Part& P = gk::parts()[(size_t)q.part]; if (P.kind == gk::TREE) { bool close = false; for (const auto& p : grown) close |= std::hypot(p.x - q.x, p.z - q.z) < 2.5; if (close) { lost++; continue; } }
@@ -683,7 +692,7 @@ class VegShared {
         const double big = P.kind == gk::TREE || P.kind == gk::ACCENT ? 1.35 : 1, a = LOD_A * big, b = LOD_B * big, far = stone ? std::min(P.far, 45 + 90 * q.h) : P.far;
         if (P.level >= 2) { put(12, geo::veg::treePart(M.file, 2), m, 0.f, (float)far); continue; }
         if (P.level == 1) { put(11, geo::veg::treePart(M.file, 1), m, 0.f, (float)a); put(12, geo::veg::treePart(M.file, 2), m, (float)a, (float)std::max(far, a + 1)); continue; }
-        if (P.tris < 120) { const double c2 = std::min(far, 0.75 * b); put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)c2); if (far > c2) put(12, geo::veg::treePart(M.file, 2), m, (float)c2, (float)far); continue; }   // (light parts: two levels, a draw saved)
+        if (P.tris < TWO_LEVELS) { const double c2 = std::min(far, 0.75 * b); put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)c2); if (far > c2) put(12, geo::veg::treePart(M.file, 2), m, (float)c2, (float)far); continue; }   // (light parts: two levels, a draw saved)
         put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)a); put(11, geo::veg::treePart(M.file, 1), m, (float)a, (float)std::min(b, far)); if (far > b) put(12, geo::veg::treePart(M.file, 2), m, (float)b, (float)far); }
       std::fprintf(stderr, "GARDEN %s tile %d,%d: level %.2f%s bank %.2f/%.2f/%.2f shore %.0f m stones %d pads %d plants %d trees %d cover %d, %ld k triangles if all were near; a 100 m2: %.0f near, %.0f behind (land %.0f, %.0f m2); not set: path %d, place %d, room %d, low %d, by a park tree %d\n", G.name.c_str(), tx, tz, s.level, G.known ? "" : " (guessed)", c.bankLow, c.bankMid, c.bankHigh, c.shore, c.stones, c.pads, c.plants, c.trees, c.cover, c.tris / 1000, c.near * 100 / std::max(1.0, c.landNear), c.back * 100 / std::max(1.0, c.landBack), c.landNear, c.landBack, c.noPath, c.noPlace, c.noRoom, c.noLow, lost); }
   }

@@ -123,3 +123,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 
 ## Invented walls at ground steps (notes/ground.md; off: geo/step_walls.hpp ON = false)
 - Bercy 1,565 -> 871 steep triangles, holes stay; 13 ride edges cross. Close the gaps, move the line to the pavement's edge, 0 crossings, then pictures. San Francisco's spikes (posts 4 or 20 m apart) have another cause.
+
+## Fences follow-up (notes/fences.md)
+- Chain-link wire too faint at 10 m; see boards, tree-bed iron, terraces, hoops; crossing test for bed and terrace iron; frame-time average; a Tuileries spear stretch stands inside a hedge.
+## Statues batch 2 (notes/statues.md "Fit and check, batch 2"): 11 subjects, 30 runs queued on ml1 (/scratch/bh/statue-queue.txt)

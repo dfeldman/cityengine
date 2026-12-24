@@ -1211,7 +1211,7 @@ void RidePort::_job() {
           const geo::TileData* td = city.tileAt(key);
           geo::CityData* bc = &city;
           if (!m.veg.waterAt && m.ground.city) { geo::City* gc = m.ground.city.get(); m.veg.waterAt = [gc](double x, double z) { return gc->waterLevelAt(x, z); }; }
-          if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees, &out->extra.boulders);
+          m.veg.drawnParts = &out->extra.parts; if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees, &out->extra.boulders); m.veg.drawnParts = nullptr;
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
         }
       } else {
