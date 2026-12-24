@@ -368,7 +368,9 @@ def write(rows):
             u = licence_url(e['licence']); lic = (f'<a href="{h(u)}">{h(e["licence"])}</a>' if u else h(e['licence'])) if e['licence'] else 'licence not recorded'
             o.append(f'<article><h3>{h(e["name"])}</h3><p><span class="by">{h(e["maker"]) or "maker not recorded"}</span> · {lic}</p>')
             facts = [('Source', ' '.join(f'<a href="{h(p)}">{h(urllib.parse.unquote(p)[:110])}</a>' for p in e['pages']))] if e['pages'] else []
-            facts += [(k, h(v)) for k, v in e['more'].items()]
+            note = e['more'].get('Source') == 'probably this picture'
+            if note and facts: facts = [('Source', 'probably this picture: ' + facts[0][1])]
+            facts += [(k, h(v)) for k, v in e['more'].items() if not (note and k == 'Source')]
             if facts: o.append('<dl>' + ''.join(f'<dt>{h(k)}</dt><dd>{v}</dd>' for k, v in facts) + '</dl>')
             o.append('</article>')
         o.append('</section>')
@@ -381,6 +383,12 @@ def main():
     for n, s, who, lic, page, note in HAND: add(s, n, who, lic, page, Notes=note)
     from_reference_tsv(); from_recipes(); join_recipes(); from_commons('--fetch' in sys.argv)
     rows = merge()
+    found = json.loads(read(os.path.join(REPO, 'data/tripo-pictures.json')) or '{}')   # the Wikipedia pictures since traced, graded 'sure' or 'likely'
+    for e in rows:
+        f = found.get(e['more'].get('Id'))
+        if not f or e['section'] != 'Statues and sculpture' or e['licence']: continue
+        e['maker'], e['licence'], e['pages'] = clean(f['by']), licence(f['licence']), [f['page']]; e['more']['Made from'] = f'"{f["file"]}"'
+        if f['grade'] != 'sure': e['more']['Source'] = 'probably this picture'
     for e in rows:   # the owner, 24 Dec 2026: every picture given to Tripo came from Wikipedia; which file was not written down
         if e['section'] == 'Statues and sculpture' and not e['pages'] and not e['licence']:
             tripo = 'tripo' in ' '.join(e['more'].values()).lower(); left['Tripo, picture from Wikipedia' if tripo else e['name']] += 1
