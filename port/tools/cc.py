@@ -66,9 +66,10 @@ with open(f + '.lock', 'w') as l:   # someone else may be on the same file: wait
     fcntl.flock(l, fcntl.LOCK_EX)
     if os.path.exists(f): shutil.copyfile(f, out); prog and os.chmod(out, 0o755); os.utime(f); sys.exit(0)
     there = None; slot = None
-    while slot is None:   # whichever place comes free first, there or here
+    while slot is None:   # a place there; here only when there is no other machine, or it failed
         if there is None: there = far(pp.stdout, clean, f)
         if there: shutil.copyfile(f, out); sys.exit(0)
+        if there is None: time.sleep(0.2); continue   # (owner, 23 Dec: Linux builds on the builder only) all its places are taken: wait for one; compiled here only when it is down or refuses the file
         for k in range(JOBS if room() >= ROOM else 1):
             h = open(os.path.join(C, 'slot%d' % k), 'w')
             try: fcntl.flock(h, fcntl.LOCK_EX | fcntl.LOCK_NB); slot = h; break

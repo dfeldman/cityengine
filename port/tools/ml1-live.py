@@ -14,7 +14,7 @@ A rented machine (RTX 3070, 9 cores, 49 GB, no compiling there) takes games when
 --only=geo/a.hpp,godot/src/b.cpp sends just those files (someone else's half-made edit then stays out); --no-build starts what is built."""
 import os, re, shlex, subprocess, sys, tempfile
 HOST = os.environ.get('ML1', 'ml1.internal'); PORTNO = '22'; R = '/scratch/ce/game'; TOOLS = '/scratch/ce/tools'; SH = R + '/share'
-JOBS = 5            # compilers at once on ml1 itself, over all callers; ten more run on builder.internal (FAR)
+JOBS = 5            # compilers at once on ml1 itself, only when builder.internal is down (tools/cc.py)
 NEED_MB = 2600       # graphics memory that must be free for one more game
 IDLE_MIN = 4         # a game nobody asked anything for that long is closed by the next caller who needs the place
 MAX_GAMES = 6        # open at once, over all folders
