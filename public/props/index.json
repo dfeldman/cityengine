@@ -2,14 +2,73 @@
 "note": "props made by us (FLUX.2 klein pictures, Hunyuan 2.1 / Trellis 2 shapes); written by port/build/live/props/pack.py",
 "props": [
 {
+"file": "prop-barrel-full.glb",
+"kind": "pot",
+"city": "",
+"top": 0.9,
+"radius": 0.317,
+"pics": [
+"barrel-full-0.jpg",
+"barrel-full-1.jpg",
+"barrel-full-2.jpg"
+],
+"open": false,
+"tris": [
+500,
+300,
+120
+]
+},
+{
 "file": "prop-barrel-half.glb",
 "kind": "pot",
 "city": "",
 "top": 0.45,
 "radius": 0.276,
+"pics": [
+"barrel-half-0.jpg",
+"barrel-half-1.jpg",
+"barrel-half-2.jpg"
+],
 "open": true,
 "tris": [
 500,
+300,
+120
+]
+},
+{
+"file": "prop-basket-shopping.glb",
+"kind": "crate",
+"city": "pa",
+"top": 0.35,
+"radius": 0.229,
+"pics": [
+"basket-shopping-0.jpg",
+"basket-shopping-1.jpg",
+"basket-shopping-2.jpg"
+],
+"open": false,
+"tris": [
+798,
+300,
+120
+]
+},
+{
+"file": "prop-basket-wicker.glb",
+"kind": "pot",
+"city": "",
+"top": 0.35,
+"radius": 0.294,
+"pics": [
+"basket-wicker-0.jpg",
+"basket-wicker-1.jpg",
+"basket-wicker-2.jpg"
+],
+"open": true,
+"tris": [
+700,
 300,
 120
 ]
@@ -20,6 +79,11 @@
 "city": "sf",
 "top": 0.5,
 "radius": 0.936,
+"pics": [
+"bench-log-0.jpg",
+"bench-log-1.jpg",
+"bench-log-2.jpg"
+],
 "open": false,
 "tris": [
 500,
@@ -33,9 +97,32 @@
 "city": "",
 "top": 0.45,
 "radius": 0.756,
+"pics": [
+"bench-stone-0.jpg",
+"bench-stone-1.jpg",
+"bench-stone-2.jpg"
+],
 "open": false,
 "tris": [
 500,
+300,
+120
+]
+},
+{
+"file": "prop-bench-stone-back.glb",
+"kind": "bench",
+"city": "pa",
+"top": 1.0,
+"radius": 0.916,
+"pics": [
+"bench-stone-back-0.jpg",
+"bench-stone-back-1.jpg",
+"bench-stone-back-2.jpg"
+],
+"open": false,
+"tris": [
+900,
 300,
 120
 ]
@@ -46,6 +133,11 @@
 "city": "",
 "top": 0.85,
 "radius": 0.565,
+"pics": [
+"birdbath-0.jpg",
+"birdbath-1.jpg",
+"birdbath-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -59,7 +151,84 @@
 "city": "sf",
 "top": 0.7,
 "radius": 0.546,
+"pics": [
+"birdbath-castiron-0.jpg",
+"birdbath-castiron-1.jpg",
+"birdbath-castiron-2.jpg"
+],
 "open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-bucket-wood.glb",
+"kind": "pot",
+"city": "",
+"top": 0.35,
+"radius": 0.212,
+"pics": [
+"bucket-wood-0.jpg",
+"bucket-wood-1.jpg",
+"bucket-wood-2.jpg"
+],
+"open": true,
+"tris": [
+600,
+300,
+120
+]
+},
+{
+"file": "prop-bust-lady.glb",
+"kind": "figure",
+"city": "pa",
+"top": 0.8,
+"radius": 0.247,
+"pics": [
+"bust-lady-0.jpg",
+"bust-lady-1.jpg",
+"bust-lady-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
+"file": "prop-bust-roman.glb",
+"kind": "figure",
+"city": "",
+"top": 0.8,
+"radius": 0.244,
+"pics": [
+"bust-roman-0.jpg",
+"bust-roman-1.jpg",
+"bust-roman-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
+"file": "prop-cherubs-planter.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.9,
+"radius": 0.946,
+"pics": [
+"cherubs-planter-0.jpg",
+"cherubs-planter-1.jpg",
+"cherubs-planter-2.jpg"
+],
+"open": true,
 "tris": [
 1200,
 300,
@@ -72,6 +241,11 @@
 "city": "",
 "top": 0.3,
 "radius": 0.252,
+"pics": [
+"crate-apples-0.jpg",
+"crate-apples-1.jpg",
+"crate-apples-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -85,6 +259,11 @@
 "city": "sf",
 "top": 0.35,
 "radius": 0.322,
+"pics": [
+"crate-artichokes-0.jpg",
+"crate-artichokes-1.jpg",
+"crate-artichokes-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -98,6 +277,29 @@
 "city": "",
 "top": 0.35,
 "radius": 0.295,
+"pics": [
+"crate-cabbages-0.jpg",
+"crate-cabbages-1.jpg",
+"crate-cabbages-2.jpg"
+],
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-crabs.glb",
+"kind": "crate",
+"city": "sf",
+"top": 0.35,
+"radius": 0.375,
+"pics": [
+"crate-crabs-0.jpg",
+"crate-crabs-1.jpg",
+"crate-crabs-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -111,6 +313,11 @@
 "city": "",
 "top": 0.3,
 "radius": 0.223,
+"pics": [
+"crate-lemons-0.jpg",
+"crate-lemons-1.jpg",
+"crate-lemons-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -124,9 +331,32 @@
 "city": "",
 "top": 0.3,
 "radius": 0.21,
+"pics": [
+"crate-oranges-0.jpg",
+"crate-oranges-1.jpg",
+"crate-oranges-2.jpg"
+],
 "open": false,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-oysters.glb",
+"kind": "crate",
+"city": "pa",
+"top": 0.3,
+"radius": 0.368,
+"pics": [
+"crate-oysters-0.jpg",
+"crate-oysters-1.jpg",
+"crate-oysters-2.jpg"
+],
+"open": false,
+"tris": [
+899,
 300,
 120
 ]
@@ -137,6 +367,11 @@
 "city": "",
 "top": 0.3,
 "radius": 0.28,
+"pics": [
+"crate-tomatoes-0.jpg",
+"crate-tomatoes-1.jpg",
+"crate-tomatoes-2.jpg"
+],
 "open": false,
 "tris": [
 899,
@@ -150,6 +385,11 @@
 "city": "pa",
 "top": 1.3,
 "radius": 0.228,
+"pics": [
+"drinking-fountain-pa-0.jpg",
+"drinking-fountain-pa-1.jpg",
+"drinking-fountain-pa-2.jpg"
+],
 "open": false,
 "tris": [
 1100,
@@ -163,9 +403,32 @@
 "city": "sf",
 "top": 1.0,
 "radius": 0.322,
+"pics": [
+"drinking-fountain-sf-0.jpg",
+"drinking-fountain-sf-1.jpg",
+"drinking-fountain-sf-2.jpg"
+],
 "open": false,
 "tris": [
 400,
+300,
+120
+]
+},
+{
+"file": "prop-faun.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.458,
+"pics": [
+"faun-0.jpg",
+"faun-1.jpg",
+"faun-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
 300,
 120
 ]
@@ -176,6 +439,11 @@
 "city": "",
 "top": 0.6,
 "radius": 0.284,
+"pics": [
+"flowers-bucket-0.jpg",
+"flowers-bucket-1.jpg",
+"flowers-bucket-2.jpg"
+],
 "open": false,
 "tris": [
 1099,
@@ -189,6 +457,11 @@
 "city": "",
 "top": 0.6,
 "radius": 0.256,
+"pics": [
+"flowers-hydrangea-0.jpg",
+"flowers-hydrangea-1.jpg",
+"flowers-hydrangea-2.jpg"
+],
 "open": false,
 "tris": [
 1099,
@@ -202,6 +475,11 @@
 "city": "",
 "top": 0.55,
 "radius": 0.287,
+"pics": [
+"flowers-roses-0.jpg",
+"flowers-roses-1.jpg",
+"flowers-roses-2.jpg"
+],
 "open": false,
 "tris": [
 1099,
@@ -215,6 +493,11 @@
 "city": "",
 "top": 0.5,
 "radius": 0.248,
+"pics": [
+"flowers-tulips-0.jpg",
+"flowers-tulips-1.jpg",
+"flowers-tulips-2.jpg"
+],
 "open": false,
 "tris": [
 1099,
@@ -223,14 +506,109 @@
 ]
 },
 {
+"file": "prop-flowerstand-sf.glb",
+"kind": "flowers",
+"city": "sf",
+"top": 1.0,
+"radius": 0.61,
+"pics": [
+"flowerstand-sf-0.jpg",
+"flowerstand-sf-1.jpg",
+"flowerstand-sf-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+154
+]
+},
+{
 "file": "prop-fountain-bowl-pa.glb",
 "kind": "figure",
 "city": "pa",
 "top": 1.6,
 "radius": 1.057,
+"pics": [
+"fountain-bowl-pa-0.jpg",
+"fountain-bowl-pa-1.jpg",
+"fountain-bowl-pa-2.jpg"
+],
 "open": false,
 "tris": [
 1200,
+300,
+120
+]
+},
+{
+"file": "prop-fountain-boy.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.262,
+"pics": [
+"fountain-boy-0.jpg",
+"fountain-boy-1.jpg",
+"fountain-boy-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-fountain-dolphin.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.325,
+"pics": [
+"fountain-dolphin-0.jpg",
+"fountain-dolphin-1.jpg",
+"fountain-dolphin-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
+"file": "prop-fountain-tiers-2.glb",
+"kind": "figure",
+"city": "",
+"top": 1.9,
+"radius": 0.7,
+"pics": [
+"fountain-tiers-2-0.jpg",
+"fountain-tiers-2-1.jpg",
+"fountain-tiers-2-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-fruitstand-sf.glb",
+"kind": "crate",
+"city": "sf",
+"top": 1.1,
+"radius": 0.969,
+"pics": [
+"fruitstand-sf-0.jpg",
+"fruitstand-sf-1.jpg",
+"fruitstand-sf-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
 300,
 120
 ]
@@ -241,6 +619,11 @@
 "city": "",
 "top": 0.9,
 "radius": 0.277,
+"pics": [
+"jar-oil-0.jpg",
+"jar-oil-1.jpg",
+"jar-oil-2.jpg"
+],
 "open": true,
 "tris": [
 600,
@@ -254,9 +637,32 @@
 "city": "pa",
 "top": 0.85,
 "radius": 0.278,
+"pics": [
+"lamphead-pa-0.jpg",
+"lamphead-pa-1.jpg",
+"lamphead-pa-2.jpg"
+],
 "open": false,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-lamphead-round-pa.glb",
+"kind": "lamp",
+"city": "pa",
+"top": 0.8,
+"radius": 0.215,
+"pics": [
+"lamphead-round-pa-0.jpg",
+"lamphead-round-pa-1.jpg",
+"lamphead-round-pa-2.jpg"
+],
+"open": false,
+"tris": [
+800,
 300,
 120
 ]
@@ -267,9 +673,32 @@
 "city": "sf",
 "top": 0.7,
 "radius": 0.157,
+"pics": [
+"lamphead-sf-0.jpg",
+"lamphead-sf-1.jpg",
+"lamphead-sf-2.jpg"
+],
 "open": false,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-lantern-pagoda.glb",
+"kind": "figure",
+"city": "sf",
+"top": 2.2,
+"radius": 0.877,
+"pics": [
+"lantern-pagoda-0.jpg",
+"lantern-pagoda-1.jpg",
+"lantern-pagoda-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
 300,
 120
 ]
@@ -280,9 +709,32 @@
 "city": "sf",
 "top": 1.0,
 "radius": 0.379,
+"pics": [
+"lantern-post-0.jpg",
+"lantern-post-1.jpg",
+"lantern-post-2.jpg"
+],
 "open": false,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-lantern-snow.glb",
+"kind": "figure",
+"city": "sf",
+"top": 0.8,
+"radius": 0.44,
+"pics": [
+"lantern-snow-0.jpg",
+"lantern-snow-1.jpg",
+"lantern-snow-2.jpg"
+],
+"open": false,
+"tris": [
+700,
 300,
 120
 ]
@@ -293,9 +745,32 @@
 "city": "",
 "top": 1.4,
 "radius": 0.584,
+"pics": [
+"lantern-stone-0.jpg",
+"lantern-stone-1.jpg",
+"lantern-stone-2.jpg"
+],
 "open": false,
 "tris": [
 1000,
+300,
+120
+]
+},
+{
+"file": "prop-log-driftwood.glb",
+"kind": "bench",
+"city": "sf",
+"top": 0.5,
+"radius": 0.688,
+"pics": [
+"log-driftwood-0.jpg",
+"log-driftwood-1.jpg",
+"log-driftwood-2.jpg"
+],
+"open": false,
+"tris": [
+600,
 300,
 120
 ]
@@ -306,9 +781,32 @@
 "city": "pa",
 "top": 0.9,
 "radius": 0.786,
+"pics": [
+"orangery-box-0.jpg",
+"orangery-box-1.jpg",
+"orangery-box-2.jpg"
+],
 "open": true,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-pedestal-round.glb",
+"kind": "base",
+"city": "",
+"top": 0.9,
+"radius": 0.56,
+"pics": [
+"pedestal-round-0.jpg",
+"pedestal-round-1.jpg",
+"pedestal-round-2.jpg"
+],
+"open": false,
+"tris": [
+500,
 300,
 120
 ]
@@ -319,6 +817,11 @@
 "city": "sf",
 "top": 0.6,
 "radius": 0.82,
+"pics": [
+"pot-concrete-round-0.jpg",
+"pot-concrete-round-1.jpg",
+"pot-concrete-round-2.jpg"
+],
 "open": true,
 "tris": [
 500,
@@ -332,6 +835,11 @@
 "city": "",
 "top": 0.5,
 "radius": 0.375,
+"pics": [
+"pot-glaze-blue-0.jpg",
+"pot-glaze-blue-1.jpg",
+"pot-glaze-blue-2.jpg"
+],
 "open": true,
 "tris": [
 700,
@@ -345,6 +853,11 @@
 "city": "sf",
 "top": 0.55,
 "radius": 0.708,
+"pics": [
+"pot-glaze-china-0.jpg",
+"pot-glaze-china-1.jpg",
+"pot-glaze-china-2.jpg"
+],
 "open": true,
 "tris": [
 1013,
@@ -358,6 +871,11 @@
 "city": "sf",
 "top": 0.7,
 "radius": 0.228,
+"pics": [
+"pot-glaze-dragon-0.jpg",
+"pot-glaze-dragon-1.jpg",
+"pot-glaze-dragon-2.jpg"
+],
 "open": true,
 "tris": [
 700,
@@ -371,6 +889,29 @@
 "city": "",
 "top": 0.45,
 "radius": 0.312,
+"pics": [
+"pot-terracotta-0.jpg",
+"pot-terracotta-1.jpg",
+"pot-terracotta-2.jpg"
+],
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-pot-terracotta-low.glb",
+"kind": "pot",
+"city": "",
+"top": 0.25,
+"radius": 0.222,
+"pics": [
+"pot-terracotta-low-0.jpg",
+"pot-terracotta-low-1.jpg",
+"pot-terracotta-low-2.jpg"
+],
 "open": true,
 "tris": [
 500,
@@ -384,6 +925,11 @@
 "city": "",
 "top": 0.45,
 "radius": 0.306,
+"pics": [
+"pot-terracotta-square-0.jpg",
+"pot-terracotta-square-1.jpg",
+"pot-terracotta-square-2.jpg"
+],
 "open": true,
 "tris": [
 500,
@@ -397,9 +943,32 @@
 "city": "pa",
 "top": 0.6,
 "radius": 0.355,
+"pics": [
+"pot-terracotta-swag-0.jpg",
+"pot-terracotta-swag-1.jpg",
+"pot-terracotta-swag-2.jpg"
+],
 "open": true,
 "tris": [
 1100,
+300,
+120
+]
+},
+{
+"file": "prop-pot-zinc.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.4,
+"radius": 0.428,
+"pics": [
+"pot-zinc-0.jpg",
+"pot-zinc-1.jpg",
+"pot-zinc-2.jpg"
+],
+"open": true,
+"tris": [
+700,
 300,
 120
 ]
@@ -410,6 +979,11 @@
 "city": "sf",
 "top": 1.0,
 "radius": 1.459,
+"pics": [
+"rock-chert-0.jpg",
+"rock-chert-1.jpg",
+"rock-chert-2.jpg"
+],
 "open": false,
 "tris": [
 500,
@@ -423,6 +997,11 @@
 "city": "pa",
 "top": 0.7,
 "radius": 0.751,
+"pics": [
+"rock-meuliere-0.jpg",
+"rock-meuliere-1.jpg",
+"rock-meuliere-2.jpg"
+],
 "open": false,
 "tris": [
 400,
@@ -436,6 +1015,11 @@
 "city": "",
 "top": 0.9,
 "radius": 0.74,
+"pics": [
+"rock-mossy-1-0.jpg",
+"rock-mossy-1-1.jpg",
+"rock-mossy-1-2.jpg"
+],
 "open": false,
 "tris": [
 700,
@@ -449,6 +1033,11 @@
 "city": "",
 "top": 1.3,
 "radius": 0.353,
+"pics": [
+"rock-mossy-3-0.jpg",
+"rock-mossy-3-1.jpg",
+"rock-mossy-3-2.jpg"
+],
 "open": false,
 "tris": [
 700,
@@ -462,6 +1051,11 @@
 "city": "pa",
 "top": 1.2,
 "radius": 0.927,
+"pics": [
+"rock-sandstone-pa-0.jpg",
+"rock-sandstone-pa-1.jpg",
+"rock-sandstone-pa-2.jpg"
+],
 "open": false,
 "tris": [
 400,
@@ -475,9 +1069,32 @@
 "city": "",
 "top": 1.0,
 "radius": 0.817,
+"pics": [
+"rockgroup-1-0.jpg",
+"rockgroup-1-1.jpg",
+"rockgroup-1-2.jpg"
+],
 "open": false,
 "tris": [
 899,
+300,
+120
+]
+},
+{
+"file": "prop-sack-coffee.glb",
+"kind": "crate",
+"city": "",
+"top": 0.55,
+"radius": 0.228,
+"pics": [
+"sack-coffee-0.jpg",
+"sack-coffee-1.jpg",
+"sack-coffee-2.jpg"
+],
+"open": false,
+"tris": [
+800,
 300,
 120
 ]
@@ -488,6 +1105,11 @@
 "city": "",
 "top": 0.5,
 "radius": 0.209,
+"pics": [
+"sack-potatoes-0.jpg",
+"sack-potatoes-1.jpg",
+"sack-potatoes-2.jpg"
+],
 "open": false,
 "tris": [
 800,
@@ -496,11 +1118,160 @@
 ]
 },
 {
+"file": "prop-season-autumn.glb",
+"kind": "figure",
+"city": "",
+"top": 1.7,
+"radius": 0.333,
+"pics": [
+"season-autumn-0.jpg",
+"season-autumn-1.jpg",
+"season-autumn-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-season-spring.glb",
+"kind": "figure",
+"city": "",
+"top": 1.7,
+"radius": 0.325,
+"pics": [
+"season-spring-0.jpg",
+"season-spring-1.jpg",
+"season-spring-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-season-summer.glb",
+"kind": "figure",
+"city": "",
+"top": 1.7,
+"radius": 0.356,
+"pics": [
+"season-summer-0.jpg",
+"season-summer-1.jpg",
+"season-summer-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-season-winter.glb",
+"kind": "figure",
+"city": "",
+"top": 1.7,
+"radius": 0.37,
+"pics": [
+"season-winter-0.jpg",
+"season-winter-1.jpg",
+"season-winter-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
 "file": "prop-statue-bear.glb",
 "kind": "figure",
 "city": "sf",
 "top": 1.0,
 "radius": 0.527,
+"pics": [
+"statue-bear-0.jpg",
+"statue-bear-1.jpg",
+"statue-bear-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-cat.glb",
+"kind": "figure",
+"city": "",
+"top": 0.4,
+"radius": 0.182,
+"pics": [
+"statue-cat-0.jpg",
+"statue-cat-1.jpg",
+"statue-cat-2.jpg"
+],
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-statue-cherub.glb",
+"kind": "figure",
+"city": "",
+"top": 0.8,
+"radius": 0.454,
+"pics": [
+"statue-cherub-0.jpg",
+"statue-cherub-1.jpg",
+"statue-cherub-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-dog.glb",
+"kind": "figure",
+"city": "",
+"top": 0.8,
+"radius": 0.348,
+"pics": [
+"statue-dog-0.jpg",
+"statue-dog-1.jpg",
+"statue-dog-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
+"file": "prop-statue-foodog.glb",
+"kind": "figure",
+"city": "sf",
+"top": 1.1,
+"radius": 0.59,
+"pics": [
+"statue-foodog-0.jpg",
+"statue-foodog-1.jpg",
+"statue-foodog-2.jpg"
+],
 "open": false,
 "tris": [
 1200,
@@ -514,9 +1285,50 @@
 "city": "",
 "top": 0.25,
 "radius": 0.186,
+"pics": [
+"statue-frog-0.jpg",
+"statue-frog-1.jpg",
+"statue-frog-2.jpg"
+],
 "open": false,
 "tris": [
 900,
+300,
+120
+]
+},
+{
+"file": "prop-statue-gardener.glb",
+"kind": "figure",
+"city": "",
+"top": 1.6,
+"radius": 0.374,
+"pics": [
+"statue-gardener-0.jpg",
+"statue-gardener-1.jpg",
+"statue-gardener-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-girl.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.358,
+"pics": [
+"statue-girl-0.jpg",
+"statue-girl-1.jpg",
+"statue-girl-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
 300,
 120
 ]
@@ -527,6 +1339,11 @@
 "city": "",
 "top": 0.5,
 "radius": 0.168,
+"pics": [
+"statue-hare-0.jpg",
+"statue-hare-1.jpg",
+"statue-hare-2.jpg"
+],
 "open": false,
 "tris": [
 1100,
@@ -540,6 +1357,11 @@
 "city": "",
 "top": 1.1,
 "radius": 0.345,
+"pics": [
+"statue-heron-0.jpg",
+"statue-heron-1.jpg",
+"statue-heron-2.jpg"
+],
 "open": false,
 "tris": [
 1400,
@@ -548,14 +1370,91 @@
 ]
 },
 {
+"file": "prop-statue-lion-lying.glb",
+"kind": "figure",
+"city": "",
+"top": 0.9,
+"radius": 1.01,
+"pics": [
+"statue-lion-lying-0.jpg",
+"statue-lion-lying-1.jpg",
+"statue-lion-lying-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-lion-sitting.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.545,
+"pics": [
+"statue-lion-sitting-0.jpg",
+"statue-lion-sitting-1.jpg",
+"statue-lion-sitting-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-rooster.glb",
+"kind": "figure",
+"city": "pa",
+"top": 0.7,
+"radius": 0.304,
+"pics": [
+"statue-rooster-0.jpg",
+"statue-rooster-1.jpg",
+"statue-rooster-2.jpg"
+],
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
 "file": "prop-statue-sealion.glb",
 "kind": "figure",
 "city": "sf",
 "top": 0.8,
 "radius": 0.356,
+"pics": [
+"statue-sealion-0.jpg",
+"statue-sealion-1.jpg",
+"statue-sealion-2.jpg"
+],
 "open": false,
 "tris": [
 1100,
+300,
+120
+]
+},
+{
+"file": "prop-statue-shepherdess.glb",
+"kind": "figure",
+"city": "pa",
+"top": 1.6,
+"radius": 0.336,
+"pics": [
+"statue-shepherdess-0.jpg",
+"statue-shepherdess-1.jpg",
+"statue-shepherdess-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
 300,
 120
 ]
@@ -566,6 +1465,11 @@
 "city": "pa",
 "top": 0.35,
 "radius": 0.256,
+"pics": [
+"statue-snail-0.jpg",
+"statue-snail-1.jpg",
+"statue-snail-2.jpg"
+],
 "open": false,
 "tris": [
 800,
@@ -579,9 +1483,50 @@
 "city": "",
 "top": 0.7,
 "radius": 0.664,
+"pics": [
+"statue-stag-lying-0.jpg",
+"statue-stag-lying-1.jpg",
+"statue-stag-lying-2.jpg"
+],
 "open": false,
 "tris": [
 1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-swan.glb",
+"kind": "figure",
+"city": "",
+"top": 0.7,
+"radius": 0.399,
+"pics": [
+"statue-swan-0.jpg",
+"statue-swan-1.jpg",
+"statue-swan-2.jpg"
+],
+"open": true,
+"tris": [
+700,
+300,
+120
+]
+},
+{
+"file": "prop-stool-ceramic.glb",
+"kind": "figure",
+"city": "sf",
+"top": 0.45,
+"radius": 0.259,
+"pics": [
+"stool-ceramic-0.jpg",
+"stool-ceramic-1.jpg",
+"stool-ceramic-2.jpg"
+],
+"open": false,
+"tris": [
+700,
 300,
 120
 ]
@@ -592,9 +1537,32 @@
 "city": "",
 "top": 0.45,
 "radius": 0.563,
+"pics": [
+"stump-1-0.jpg",
+"stump-1-1.jpg",
+"stump-1-2.jpg"
+],
 "open": false,
 "tris": [
 800,
+300,
+120
+]
+},
+{
+"file": "prop-stump-redwood.glb",
+"kind": "figure",
+"city": "sf",
+"top": 1.0,
+"radius": 1.564,
+"pics": [
+"stump-redwood-0.jpg",
+"stump-redwood-1.jpg",
+"stump-redwood-2.jpg"
+],
+"open": false,
+"tris": [
+700,
 300,
 120
 ]
@@ -605,9 +1573,104 @@
 "city": "",
 "top": 1.05,
 "radius": 0.299,
+"pics": [
+"sundial-0.jpg",
+"sundial-1.jpg",
+"sundial-2.jpg"
+],
 "open": false,
 "tris": [
 800,
+300,
+120
+]
+},
+{
+"file": "prop-topiary-bear.glb",
+"kind": "figure",
+"city": "",
+"top": 1.8,
+"radius": 0.941,
+"pics": [
+"topiary-bear-0.jpg",
+"topiary-bear-1.jpg",
+"topiary-bear-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-topiary-dog.glb",
+"kind": "figure",
+"city": "",
+"top": 1.4,
+"radius": 0.505,
+"pics": [
+"topiary-dog-0.jpg",
+"topiary-dog-1.jpg",
+"topiary-dog-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+119
+]
+},
+{
+"file": "prop-topiary-elephant.glb",
+"kind": "figure",
+"city": "",
+"top": 2.2,
+"radius": 1.104,
+"pics": [
+"topiary-elephant-0.jpg",
+"topiary-elephant-1.jpg",
+"topiary-elephant-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-topiary-rabbit.glb",
+"kind": "figure",
+"city": "",
+"top": 1.3,
+"radius": 0.516,
+"pics": [
+"topiary-rabbit-0.jpg",
+"topiary-rabbit-1.jpg",
+"topiary-rabbit-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-topiary-swan.glb",
+"kind": "figure",
+"city": "",
+"top": 1.4,
+"radius": 0.703,
+"pics": [
+"topiary-swan-0.jpg",
+"topiary-swan-1.jpg",
+"topiary-swan-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
 300,
 120
 ]
@@ -618,6 +1681,11 @@
 "city": "",
 "top": 0.3,
 "radius": 0.366,
+"pics": [
+"tortoise-0.jpg",
+"tortoise-1.jpg",
+"tortoise-2.jpg"
+],
 "open": false,
 "tris": [
 900,
@@ -631,6 +1699,11 @@
 "city": "pa",
 "top": 0.45,
 "radius": 1.003,
+"pics": [
+"trough-stone-0.jpg",
+"trough-stone-1.jpg",
+"trough-stone-2.jpg"
+],
 "open": true,
 "tris": [
 500,
@@ -644,6 +1717,11 @@
 "city": "pa",
 "top": 0.7,
 "radius": 0.299,
+"pics": [
+"urn-castiron-pa-0.jpg",
+"urn-castiron-pa-1.jpg",
+"urn-castiron-pa-2.jpg"
+],
 "open": true,
 "tris": [
 1200,
@@ -657,6 +1735,11 @@
 "city": "sf",
 "top": 0.8,
 "radius": 0.413,
+"pics": [
+"urn-castiron-sf-0.jpg",
+"urn-castiron-sf-1.jpg",
+"urn-castiron-sf-2.jpg"
+],
 "open": true,
 "tris": [
 1200,
@@ -670,6 +1753,11 @@
 "city": "",
 "top": 0.8,
 "radius": 0.522,
+"pics": [
+"urn-lionhead-0.jpg",
+"urn-lionhead-1.jpg",
+"urn-lionhead-2.jpg"
+],
 "open": true,
 "tris": [
 1200,
@@ -683,9 +1771,50 @@
 "city": "pa",
 "top": 0.75,
 "radius": 0.411,
+"pics": [
+"urn-medicis-0.jpg",
+"urn-medicis-1.jpg",
+"urn-medicis-2.jpg"
+],
 "open": true,
 "tris": [
 1200,
+300,
+120
+]
+},
+{
+"file": "prop-urn-stone-lid.glb",
+"kind": "figure",
+"city": "pa",
+"top": 1.0,
+"radius": 0.237,
+"pics": [
+"urn-stone-lid-0.jpg",
+"urn-stone-lid-1.jpg",
+"urn-stone-lid-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-urn-stone-low.glb",
+"kind": "pot",
+"city": "",
+"top": 0.5,
+"radius": 0.622,
+"pics": [
+"urn-stone-low-0.jpg",
+"urn-stone-low-1.jpg",
+"urn-stone-low-2.jpg"
+],
+"open": true,
+"tris": [
+500,
 300,
 120
 ]

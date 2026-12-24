@@ -487,6 +487,9 @@ class City {
     terrain->grass = [this](double x, double z, double raw) { return off.count("grade") ? raw : grade.grassAt(x, z, raw); };
     terrain->setOpen([this](double x, double z, double raw) { return off.count("grade") ? raw : grade.openAt(x, z, raw); });
     terrain->setCut([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : grade.cutAt(x, z); });
+    if (squares::ON) {      // (port) square_smooth.hpp
+      auto f = std::make_unique<squares::Field>(); Terrain* t = terrain.get(); f->paved = [this](double x, double z) { return pavedAt(x, z); }; f->step = [t](double x, double z) { return t->stepAt(x, z); };
+      f->look = [t](double x, double z, double& off, double& raw) { bool s = false; raw = t->rawHeightAt(x, z); off = t->heightBase(x, z, s) - raw; return s; }; terrain->squares = std::move(f); }
     if (proj) {
       std::vector<TerrainTweakSpec> specs = levelPlanTweaks(region["levelPlans"]);
       { auto more = specsFromJson(region["terrainTweaks"]); specs.insert(specs.end(), more.begin(), more.end()); }
@@ -895,6 +898,13 @@ class City {
       if (!beaten) out.add(id);
     }
     return out;
+  }
+
+  /** (port) paving of the map's own, a square's or a yard's, at a place (square_smooth.hpp) */
+  bool pavedAt(double x, double z) {
+    const auto* here = areasIn.find(keyAt(x, z)); if (!here) return false; const auto in = [&](const Flat& r) { bool o = false; if (r.size() < 6) return o; for (size_t i = 0, j = r.size() - 2; i < r.size(); j = i, i += 2) if ((r[i + 1] > z) != (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
+    for (const AreaIn& a : *here) if ((a.kind == "paved" || a.kind == "lot") && in(a.ring)) { bool hole = false; for (const Flat& h : a.holes) if (in(h)) { hole = true; break; } if (!hole) return true; }
+    return false;
   }
 
   // ---- water (city.ts:2662-2750, 3405-3430) ----

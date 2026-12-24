@@ -203,3 +203,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Ragged edges (notes/ragged.md): humps in squares, kerb or edging strip round lawns, toothed holes on steep ground (Paris 105,000 m2), LOW look.
 - Dusk: San Francisco very purple-red all over at 37.8078,-122.4750: less tint on asphalt and grass; red brick wall on the quai at 48.8530,2.3520 glows at night.
 - Free riding (geo/ride/wander.hpp): SF start 946,61 stays 504 s downtown; seawall steered against for minutes: bumps and stops.
+- Props (notes/props.md): lampheads need glowing glass; Lands End cliffs' own angular stones (cliff mesh) and Buena Vista cubes: what draws them?; redo list build/live/props/redo.sh after the food batch; assetmgr sealed entries for props.

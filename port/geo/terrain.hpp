@@ -16,6 +16,7 @@
 #include <vector>
 #include "jsnum.hpp"
 #include "terrain_tweaks.hpp"
+#include "square_smooth.hpp"
 #include "tile.hpp"
 #include "wall_ground.hpp"
 
@@ -200,7 +201,7 @@ class Terrain {
 
   // terrain.ts:299 the raw ground as a park's grass is draped on it: below any street beside it
   double grassHeightAt(double x, double z) {
-    const double raw = rawHeightAt(x, z);
+    const double raw = rawHeightAt(x, z) + (squares ? squares->at(x, z, gen) : 0);
     return grass ? grass(x, z, raw) : raw;
   }
 
@@ -274,10 +275,17 @@ class Terrain {
 
   // terrain.ts:258
   double heightNow(double x, double z) {
+    bool street = false; const double h = heightBase(x, z, street); return street || !squares ? h : h + squares->at(x, z, gen);      // (port) square_smooth.hpp
+  }
+ public:
+  std::unique_ptr<squares::Field> squares;      // (port) set by city_state.hpp
+  /** the ground without square_smooth.hpp; `street`: a levelled street's or a cut's */
+  double heightBase(double x, double z, bool& street) {
     // in a street's cut (into a tunnel mouth) what is drawn follows the street, below the ground
     std::optional<double> c;
     if (_cut) c = _cut(x, z);
     if (c) {
+      street = true;
       if (!WALL_LOW_NO_LIFT || !_walls) return *c;
       const double raw = rawHeightAt(x, z);
       return *c > raw && lowOfWall(x, z) ? raw : *c;
@@ -286,10 +294,12 @@ class Terrain {
     std::optional<double> g;
     if (_grade) g = _grade(x, z);
     if (!g) return raw;
+    street = true;
     if (*g <= raw) return _open ? _open(x, z, raw) : raw;      // (port) a street under the bare ground: grade.hpp openAt
     return WALL_LOW_NO_LIFT && lowOfWall(x, z) ? raw : *g;
   }
 
+ private:
   // terrain.ts:273 on a quay wall's low side, within its reach (WALL_LOW_NO_LIFT)
   bool lowOfWall(double x, double z) {
     return _walls && (_walls->side(x, z, stepAt(x, z)) < 0 || _walls->lowOfMore(x, z, stepAt(x, z), STEP_LOW));
