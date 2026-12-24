@@ -6,6 +6,7 @@
 #   tools/phone.sh install | data
 #   tools/phone.sh run NAME SECONDS [switches]    one hands-off ride; log and small picture to build/ios/runs/
 #   tools/phone.sh ladder [FILE] [SECONDS]        every line of FILE (tune/phone/ladder.txt: NAME switches) one after another, LOW again at the end; the table: build/ios/runs/table.txt
+#   tools/phone.sh shaders                        fetches the code of shaders the phone lacked (then: build keep, sign, install)
 #   tools/phone.sh fetch NAME | table | play [switches]
 # PHONE=<name or udid> when more than one device is paired. SIM=<udid> takes a simulator instead (its app: build-ios.sh sim).
 setopt no_nomatch; P=${0:A:h:h}; B=$P/build/ios; R=$B/runs; ID=org.cityengine.cityride; export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}; mkdir -p $R
@@ -50,7 +51,17 @@ case $c in
  run) run "$@" ;;
  ladder) F=${1:-$P/tune/phone/ladder.txt}; T=${2:-40}; : > $R/order.txt; print "warm-up ride (first shaders and pictures; not counted)"; run warm-up 60 --phone=low
    while read -r n a; do [[ -z $n || $n == \#* ]] && continue; [[ $n == cool ]] && { print "cooling ${a} s"; sleep $a; continue; }; print $n >> $R/order.txt; run $n $T ${=a} </dev/null; done < $F; table ;;
+ shaders) rm -f $R/shaders.txt; get shaders.txt $R/shaders.txt; python3 -I - $R/shaders.txt $P/engine/shaders/variants $B/src/port/engine/shaders/variants <<'PY'
+import re, sys, os
+t = re.split(r'\n//////// ([0-9a-f]{16})\n', open(sys.argv[1]).read()); n = 0
+for k, c in zip(t[1::2], t[2::2]):
+    for d in sys.argv[2:]:
+        f = f'{d}/{k}.gdshader'
+        if not os.path.exists(f): open(f, 'w').write(c); n += d == sys.argv[-1]
+print(n, 'new shaders of', len(t) // 2)
+PY
+  ;;
  fetch) fetch $1 ;; table) table ;;
  play) phone; xcrun devicectl device process launch -d $PHONE --terminate-existing -e "$(json --city=san-francisco "$@")" $ID ;;
- *) sed -n 2,11p $0 ;;
+ *) sed -n 2,12p $0 ;;
 esac

@@ -60,7 +60,7 @@ void fragment() {
     else if (k > 15.5) { m.alb = tr_lin(vB.rgb) * 0.6; m.rough = 0.3; m.coat = 1.0; glow = tr_lin(vB.rgb) * mix(0.25, 0.9, tr_night); }   // a taxi's sign
     else { m.alb = vec3(0.62, 0.63, 0.64) * (1.0 - 0.3 * low); m.rough = 0.3; m.metal = 1.0; m.mirror = 0.4; }                   // bright metal
     if (WEAR_ON > 0.5) { if (k < 4.5) { vec3 bend; cw_skin(m, cw, vA.xyz, normalize(vL), k < 3.5 ? 1.0 : 0.0, 0.0, far, bend); if (dot(bend, bend) > 1e-6) ng = normalize(ng + vX * bend.x + vY * bend.y + vZ * bend.z); } else if (k > 5.5 && k < 7.5) cw_wheel(m, cw, step(6.5, k), 1.0); }
-    m.ao = mix(0.5, 1.0, smoothstep(0.05, 0.7, vA.y)); col = tr_lit(m, vP, ng, ng, v) + (glow + glow * glow * 0.35) * tr_unexpose * LAMP_GAIN;
+    m.ao = mix(0.5, 1.0, smoothstep(0.05, 0.7, vA.y)) * step(-1.0, wear_paris);   /* (always 1; the switch off would leave the uniform unused, and the baker cannot do that) */ col = tr_lit(m, vP, ng, ng, v) + (glow + glow * glow * 0.35) * tr_unexpose * LAMP_GAIN;
   }
   ALBEDO = tr_air(col, vP);
 }

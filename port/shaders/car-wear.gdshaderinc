@@ -1,7 +1,7 @@
 // car-wear.gdshaderinc — what the street does to a vehicle: dull paint, dirt where it gathers, scratches, dents, rust. For car-real.gdshaderinc and van.gdshaderinc, in the vehicle's own frame
 // (x across, y up from the road, z forward), so it sits right on every model. Everything comes from one wear number (0 washed .. 1 a wreck: cars_port.cpp wearOf()) and one seed a car. No triangles, no pictures.
 // All numbers can be set in tune/shaders.conf as shader.car-wear.NAME. Fine things fade out by CW_NEAR to CW_NEAR2 metres, before the simpler body comes.
-const float WEAR_ON = 0.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
+const float WEAR_ON = 1.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
 const float CW_NEAR = 9.0;
 const float CW_NEAR2 = 17.0;
 const float CW_MID = 24.0;
@@ -48,7 +48,7 @@ void cw_skin(inout TrMat m, CwCar c, vec3 o, vec3 ln, float paint, float bare, f
   if (mid > 0.0 && side > 0.0) {   // rain runs down from the mirrors, the handles, the window's foot
     float run = smoothstep(0.66, 0.92, tr_noise(vec2(o.z * 47.0, o.y * 1.3) + off)) * smoothstep(0.35, 0.6, n0), mir = exp(-pow((o.z - c.foot + 0.42) / 0.035, 2.0)); tail += side * cw_band(o.y, 0.45, c.top - 0.40, 0.14) * max(run, mir * 0.9) * CW_STREAK * smoothstep(0.1, 0.7, w) * mid; }
   float grime = (1.0 - min(low, 1.0)) * (1.0 - min(spray, 1.0)) * (1.0 - min(tail, 1.0)); grime = (1.0 - grime) * (1.0 - 0.75 * bare); dust = min(dust, 0.9) * (1.0 - 0.6 * bare);
-  m.alb = mix(m.alb, CW_DUST_C, dust); m.alb = mix(m.alb, mix(CW_GRIME_C, CW_DUST_C, 0.55 * cw_h(c, 5.0)), min(grime, 0.93));
+  m.alb = tr_stone(m.alb); m.alb = mix(m.alb, CW_DUST_C, dust); m.alb = mix(m.alb, mix(CW_GRIME_C, CW_DUST_C, 0.55 * cw_h(c, 5.0)), min(grime, 0.93)); m.alb = tr_unstone(m.alb);   // (laid on the squeezed tone, or white paint hides it)
   float d = 1.0 - (1.0 - dust) * (1.0 - grime); m.rough = mix(m.rough, 0.88, d); m.coat *= 1.0 - min(1.0, d * 1.5); m.metal *= 1.0 - d; m.mirror *= 1.0 - d;
   // knocks: seen from near only
   if (near <= 0.0 || w < 0.12) return;

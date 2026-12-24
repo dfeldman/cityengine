@@ -15,6 +15,7 @@ void freeTexture(godot::GpuTexture*); void freeMaterial(godot::MaterialGpu*); vo
 struct Hud;
 bool renderInit(const std::string& bundle, bool headless);   // the shader bundle of this backend
 void renderFrame(int fbW, int fbH, double time);             // the scene's current camera into the swapchain
+extern bool drawAside;   // the next frames go into a texture instead of the window, so that capture() can read them (a phone has no other way)
 bool capture(const std::string& png);                        // the last finished frame (GPU readback)
 bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as bytes
 void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one

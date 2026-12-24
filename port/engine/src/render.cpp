@@ -1,3 +1,4 @@
+#include <set>
 // engine/render.cpp — the scene on sokol_gfx. One frame: walk the tree and cull, sort the draws, upload what is new and stream the moving instances, then the passes:
 // the HDR scene (MSAA) -> glow pyramid -> sRGB -> the glue's grade -> the HUD. Any thread may make or drop resources; every sg_ call is here, on the main thread.
 #include "render.hpp"
@@ -119,6 +120,9 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   if (e == bundle().end()) {
     stats.missingShaders++; std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(key).c_str());
     if (canBake) { std::ofstream f(geo::datafs::root() + "/port/engine/shaders/variants/" + hex(key) + ".gdshader", std::ios::binary); f << code; missed.push_back(hex(key)); }
+#ifdef ENGINE_IOS   // a phone cannot bake: it leaves the code in its Documents (tools/phone.sh shaders fetches, splits)
+    { static std::set<uint64_t> said; if (said.insert(key).second) { std::ofstream f(platformDocs() + "/shaders.txt", std::ios::binary | std::ios::app); f << "\n//////// " << hex(key) << "\n" << code; } }
+#endif
     return shaders[key] = new GpuShader();
   }
   GpuShader* g = makeShader(e->second); g->key = key; return shaders[key] = g;
@@ -287,7 +291,7 @@ static void makeRT(RT& r, int w, int h, sg_pixel_format f, int samples, bool res
   if (r.img.id && r.w == w && r.h == h) return; freeRT(r); r.w = w; r.h = h; sg_image_desc d{}; d.width = w; d.height = h; d.pixel_format = f; d.sample_count = samples; const bool z = f == DEPTH; d.usage.color_attachment = !z; d.usage.depth_stencil_attachment = z; d.usage.resolve_attachment = resolve; r.img = sg_make_image(&d);
   sg_view_desc v{}; if (z) v.depth_stencil_attachment.image = r.img; else v.color_attachment.image = r.img; r.att = sg_make_view(&v); if (!z && samples == 1) { v = {}; v.texture.image = r.img; r.tex = sg_make_view(&v); } if (resolve) { v = {}; v.resolve_attachment.image = r.img; r.res = sg_make_view(&v); }
 }
-static RT color, colorMS, depth, glow[GLOW_LEVELS], ldr[2], outRT; static int lastSamples = 0, lastW = 0, lastH = 0;
+static RT color, colorMS, depth, glow[GLOW_LEVELS], ldr[2], outRT; static int lastSamples = 0, lastW = 0, lastH = 0; bool drawAside = false;
 struct HudQuad { Ref<ImageTexture> tex; int x = 0, y = 0, w = 0, h = 0; bool on = false; }; static HudQuad hud[HUD_SLOTS];
 void hudImage(int slot, int w, int h, const std::vector<uint8_t>& px) { PackedByteArray a; a.resize((int64_t)px.size()); std::memcpy(a.ptrw(), px.data(), px.size()); Ref<Image> i = Image::create_from_data(w, h, false, Image::FORMAT_RGBA8, a); HudQuad& q = hud[slot]; if (q.tex.is_null()) q.tex = ImageTexture::create_from_image(i); else q.tex->update(i); q.w = w; q.h = h; }
 void hudPlace(int slot, int x, int y, bool on) { hud[slot].x = x; hud[slot].y = y; hud[slot].on = on; }
@@ -409,7 +413,7 @@ void renderFrame(int W, int H, double time) {
   }
   { const Frame keep = F; eyePass(env->glow && glow[2].tex.id ? glow[2].tex : color.tex); F = keep; } fin.push_back({"eye", eyeRT[eyeAt].tex});
   // 3. to the display's space, the grade, the HUD
-  sg_swapchain sc{}; const bool window = platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
+  sg_swapchain sc{}; const bool window = !drawAside && platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
   const Target outT = window ? Target{sc.color_format, sc.depth_format, sc.sample_count} : Target{LDR, SG_PIXELFORMAT_NONE, 1}; if (!window) makeRT(outRT, W, H, LDR, 1, false);
   auto finalPass = [&](const Target& t) { const Vals vals{{"lv", lv}, {"exposure", {env->exposure}}, {"fx", {1.f / w, 1.f / h, root->ssaa == Viewport::SCREEN_SPACE_AA_FXAA ? 1.f : 0.f, 0.f}}}; blit(canvasShader("final"), t, vals, fin); };
   for (size_t i = 0; i < canvas.size(); i++) makeRT(ldr[i & 1], W, H, LDR, 1, false);

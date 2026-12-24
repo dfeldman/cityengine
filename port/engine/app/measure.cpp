@@ -47,6 +47,6 @@ void step(godot::RidePort* r, double dt, double stepMs) {
   const bool late = phase == 0 && t - begun > LOAD_MOST; if (!late && !(phase == 2 && t - readyAt >= most)) return;
   std::sort(frames.begin(), frames.end()); const double N = std::max(1, all.n);
   line("PHONE-SUM label=%s preset=%s %s frame=%.1f p95=%.1f worst=%.1f gpu=%.2f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s stalls=%d dist=%.0f px=%dx%d scale=%.2f noshader=%d", label.c_str(), preset(), late ? "NEVER-READY" : "ok", all.dt / N, frames.empty() ? 0 : frames[(size_t)(.95 * (frames.size() - 1))], all.worst, all.gpu / std::max(1, all.gpuN), all.gpuWorst, all.step / N, all.cpu / N, memMost, leftLeast < 1e9 ? leftLeast : 0, heatName(g.heat), (int)num("stalls"), h.dist, args().w, args().h, sc, T.missingShaders);
-  platformGauge(false); phase = 3; shotIn = 3;
+  platformGauge(false); phase = 3; shotIn = 5; eng::drawAside = true;
 }
 }  // namespace app::measure

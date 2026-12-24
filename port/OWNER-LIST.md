@@ -93,3 +93,6 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] H10 Their 3D map view is better looking; ours is more logical and easier to find things in: keep ours, borrow the looks
 - Owner, 23 Dec: in first person the hands are STILL almost always covered by the rider's sleeves (sleeve must end at the wrist, all outfits).
 - Owner, 23 Dec: when the bike wobbles in first person, the disconnected ends of the arms show (with the sleeves helper).
+- Owner, 23 Dec: 37.770515,-122.386548 buildings stand right on the street without a sidewalk, and their OPEN doors stand in the traffic. No door may open into a lane, in either city; is a sidewalk missing there?
+- Owner, 23 Dec: 37.769623,-122.385816 a tiny building still has a rendered interior (C4).
+- Owner, 23 Dec: "the open doors overall in shops look kinda bad": close looks in both cities; real leaf (thickness, frame, glass, handle, hinge side, inward swing, floor and threshold behind it), fewer of them. After the doors-into-traffic helper (same files).
