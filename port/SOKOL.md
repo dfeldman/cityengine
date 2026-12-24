@@ -112,8 +112,15 @@ Measured in Chromium (Playwright, headless, 1280x800, M4, ride of 50 s with seed
 | high (0.8) | 28.0 / 50.0 | 72 | 1936 | 238 | 25.7 / 50.0 | 36 | 1827 | 222 |
 
 The worst frame reads 100 ms everywhere: the step is cut there, the true one may be longer. Pictures already encoded in `texweb`; without them the first load is longer.
+**Since 24 December** (same Mac; what was slow and how it was cured: build/live/notes/web.md): seconds to the first street, then to the sharp surfaces.
+| | Paris low | Paris middle | San Francisco low | San Francisco middle |
+|---|---|---|---|---|
+| before (Mac load 21 to 41) | 40 / - | 69 / - | 38 / - | 57 / - |
+| now (load 4 to 8) | 7 to 8 / 10 | 15 / 17 | 6 / 7 | 7 / 10 |
+| now, the very first time (shaders new to the Mac) | 31 to 45 | ? | ? | 18 |
+
 Firefox 155, low: starts, 10 fps, 201 s to the street (one frame of 12 s: shaders compiling). WebKit 26.6, low: **context lost** after 190 s, before the ride began.
-Open: the 92 scans are packed again at every load (6 to 38 s, WebKit 124 s): keep the packed arrays in `texweb`. On a slow machine the loading screen gives up and the ride starts over an empty sea. Low is brighter in the shade than high (San Francisco, nearly the same place: 95 against 77 of 255).
+Open: the first visit (compiling pipelines, one after the other in the browser); memory. `tools/surf-pack.sh` after a change of the scans, `engine/shaders/warm.txt` after a change of shaders.
 
 ## Measured with the old drawing (M4, 1280x800, Paris, 2026-12-22)
 
