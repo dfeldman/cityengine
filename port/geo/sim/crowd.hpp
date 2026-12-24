@@ -129,7 +129,7 @@ class Crowd {
  public:
   double cycling = 1, density = 1;
   bool longDecks = false; std::unordered_map<Id, double> deckLook;   // PORT-ONLY: s until the next look at a long bridge's walk (DECK_LONG)
-  bool longDeck(const RideEdge& e) const { return longDecks && e.bridge && (e.foot || e.kind == "cycleway") && e.length > DECK_LONG && bridge(e); }
+  bool longDeck(const RideEdge& e) const { return longDecks && e.bridge && (e.foot || e.kind == "cycleway") && e.length > DECK_LONG; }
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double lazyFrom = 0; unsigned lazyTurn = 0;   // PORT-ONLY: m from the rider beyond which people (too far to be drawn) walk every 4th frame only (0: all, every frame, as the TS)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated

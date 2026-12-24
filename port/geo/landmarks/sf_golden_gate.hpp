@@ -127,7 +127,7 @@ inline void tower(MeshBuilder& out, double zc, double y0) {
     }
     bx(out, 0, yb, zc, inner, 1.2, 5, ORANGE, F);
   }
-  floodlights(out, [&](const V3& p, const V3&, const Rgb&) { return Beam{p.y < deck ? TOWER_LIT * 0.35 : TOWER_LIT * (1 - (1 - TOWER_LIT_TOP) * (p.y - deck) / (TOWER_TOP - deck)), 0.3}; }, first);   // the lamps at the towers' feet, fading upwards
+  floodlights(out, [&](const V3& p, const V3&, const Rgb&) { return Beam{p[1] < deck ? TOWER_LIT * 0.35 : TOWER_LIT * (1 - (1 - TOWER_LIT_TOP) * (p[1] - deck) / (TOWER_TOP - deck)), 0.3}; }, first);   // the lamps at the towers' feet, fading upwards
 }
 
 // golden-gate.ts:133 the main cables over the whole length, as straight segments following the curve

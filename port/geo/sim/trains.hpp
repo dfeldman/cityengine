@@ -52,8 +52,10 @@ TUNE(double, TR_AIR, 0.1);           // m of air it wants between itself and a c
 TUNE(double, TR_LAST, 10);           // s behind something that will not go: then on past it after all (counted: Trains::forced)
 TUNE(double, TR_BESIDE, 0.6);        // m closer than the others it goes past a car that made way
 TUNE(double, TR_AHEAD, 270);         // m of track looked up before it (braking, stops, lights)
+TUNE(double, TR_JOIN_BLEND, 8);       // m before and after the join of two ways over which the step between them (up to JOIN_M) is taken up
 TUNE(double, TR_CALL_AFTER, 3);      // s standing by a stop: from then on a car comes
-TUNE(double, TR_CALL_NEAR, 25);      // m from the stop
+TUNE(double, TR_CALL_NEAR, 40);      // m from the stop
+TUNE(double, TR_CALL_REACH, 55);     // m: the car that came for him takes him on from this far (it stands up to 13 m from the stop)
 TUNE(double, TR_CALL_MOST, 520);     // m: a car nearer than this along the track is sent; else one is set down out of the way
 TUNE(double, TR_CALL_PUT, 330);      // m up the track where it is set down
 TUNE(double, TR_CALL_S, 14);         // s it stands for him
@@ -209,7 +211,7 @@ class Trains {
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
-    Link back; std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
+    Link back; double joinAt = 0; /* where on its own way the join to `back` lies */ std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
       // path: the ways ahead; ended: no way beyond the last; role: Role
     double since = 1e9; int home = -1; double turnBy = M_PI /* how far it turns at a line's end: the track beside is not quite parallel */, cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
@@ -585,6 +587,15 @@ class Trains {
     for (int n = 0; n < 60; n++) { const Rail& r = rails[rail]; for (double q : r.stops) if ((q - s) * dir > 5) out.push_back(along(r.points, q)); const auto next = follow(rail, dir, (unsigned)(t.home * 7 + t.stopsMade)); if (next.rail < 0 || rails[next.rail].dead) { out.push_back(along(r.points, dir > 0 ? r.length : 0)); break; } rail = next.rail; dir = next.dir; s = next.enter; }
     return out;
   }
+  /** the car that is on its way to the rider who stands at a stop (-1: none) */
+  int calledCar() const { return called; }
+  /** test aid (GP_SEATLOG): why no car comes */
+  std::string callLog(Point at) const {
+    double ds = 1e9, dc = 1e9; int near = -1; for (const Point& q : tramStops) ds = jsMin(ds, jsHypot({q.x - at.x, q.z - at.z})); size_t live = 0; for (const Rail& r : rails) live += !r.dead && (r.kind == 2 || r.kind == 3);
+    double dr = 1e9; int rk = -1; for (const Rail& r : rails) if (!r.dead && (r.kind == 2 || r.kind == 3)) if (const auto s = stopAlong(r.points, at, jsMin(dr, 200))) { const Point p = along(r.points, *s); dr = jsHypot({p.x - at.x, p.z - at.z}); rk = r.kind; }
+    for (size_t i = 0; i < trains.size(); i++) { const Rail& r = rails[trains[i].rail]; if (r.dead || (r.kind != 2 && r.kind != 3)) continue; const Point p = netAt(trains[i], 0); const double d = jsHypot({p.x - at.x, p.z - at.z}); if (d < dc) { dc = d; near = (int)i; } }
+    const Train* c = called >= 0 ? &trains[called] : near >= 0 ? &trains[near] : nullptr; char b[260]; std::snprintf(b, sizeof b, "at %.1f,%.1f stood %.0f stops %zu nearest %.0f m, line %.0f m kind %d, lines %zu cars %zu nearest %.0f m, called %d to go %.0f m: v %.1f wait %.0f held %.0f by %c", at.x, at.z, stood, tramStops.size(), ds, dr, rk, live, trains.size(), dc, called, c && called >= 0 ? toCall(*c) : -1.0, c ? c->v : 0, c ? c->wait : 0, c ? c->held : 0, c && c->lim ? c->lim : '-'); return b;
+  }
   bool endsWithin(int id, double m) const { if (id < 0 || id >= (int)trains.size()) return false; const Train& t = trains[id]; const Rail& r = rails[t.rail]; return !r.dead && onNet(r) && kindOf(r.kind) && kindOf(r.kind)->cars > 1 && t.ended && left(t) < m; }
   std::optional<Point> ahead(int id, double d) const { if (id < 0 || id >= (int)trains.size() || rails[trains[id].rail].dead || !onNet(rails[trains[id].rail])) return std::nullopt; return d > left(trains[id]) ? std::nullopt : netTry(trains[id], d); }
 
@@ -670,20 +681,35 @@ class Trains {
     }
     return -1;
   }
+  /** the ends of two ways that meet lie up to JOIN_M apart: both are bent towards the middle over TR_JOIN_BLEND metres, so that a car, its seat and its height run through. What to add d metres before it: x, height, z */
+  std::array<double, 3> joinShift(const Train& t, double d) const {
+    std::array<double, 3> o{0, 0, 0}; const auto yOf = [&](const Rail& q, double z, const Point& p) { return q.heights ? profileAt(q.points, &*q.heights, z).y : heightAt ? heightAt(p.x, p.z) : 0.0; };
+    const auto add = [&](const Rail& a, double sa, const Rail& b, double sb, double w) {   // w: metres past the join
+      const double L = jsMin(+TR_JOIN_BLEND, jsMin(a.length, b.length) / 2); if (!(w > -L && w < L)) return; const Point p = along(a.points, sa), q = along(b.points, sb); const double k = (w + L) / (2 * L), f = k * k * (3 - 2 * k) - (w >= 0 ? 1 : 0);
+      o[0] += (q.x - p.x) * f; o[1] += (yOf(b, sb, q) - yOf(a, sa, p)) * f; o[2] += (q.z - p.z) * f;
+    };
+    const Rail& r = rails[t.rail]; if (t.back.rail >= 0 && !rails[t.back.rail].dead) add(rails[t.back.rail], t.back.enter, r, t.joinAt, (t.s - t.joinAt) * t.dir + d);
+    double D = t.dir > 0 ? r.length - t.s : t.s; const Rail* a = &r; double sa = t.dir > 0 ? r.length : 0;
+    for (auto& l : t.path) { const Rail& b = rails[l.rail]; if (b.dead || D - d > TR_JOIN_BLEND) break; add(*a, sa, b, l.enter, d - D); D += room(l); a = &b; sa = l.dir > 0 ? b.length : 0; }
+    return o;
+  }
+  /** metres behind the join to the way it came from (0 or less: on its own way or before it) */
+  double behindJoin(const Train& t, double d) const { return t.back.rail >= 0 && !rails[t.back.rail].dead ? -((t.s - t.joinAt) * t.dir + d) : -1; }
   /** the point d metres before (behind: negative) the middle of the first car, over the joins; none where there is no track */
   std::optional<Point> netTry(const Train& t, double d) const {
-    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; std::optional<Point> p;
-    if (s >= 0 && s <= r.length) p = along(r.points, s);
-    else if (d > 0) { const double over = s < 0 ? -s : s - r.length; int j; double z = 0; const bool in = beyond(t, over, j, z); if (j >= 0 && (in || over < 60)) p = along(rails[j].points, z); else if (j < 0 && over < 0.5) p = along(r.points, s); }
-    else { const bool on = false; const Train::Link& l = t.back; const double over = s < 0 ? -s : s - r.length; if (l.rail >= 0 && !rails[l.rail].dead) { const Rail& q = rails[l.rail]; const double z = l.enter + (on ? l.dir : -l.dir) * over; if (z >= 0 && z <= q.length) p = along(q.points, z); else if (over < 60) p = along(q.points, z); } else if (over < 0.5) p = along(r.points, s); }
+    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; std::optional<Point> p; const double bj = behindJoin(t, d);
+    if (bj <= 0 && s >= 0 && s <= r.length) p = along(r.points, s);
+    else if (bj <= 0 && d > 0) { const double over = s < 0 ? -s : s - r.length; int j; double z = 0; const bool in = beyond(t, over, j, z); if (j >= 0 && (in || over < 60)) p = along(rails[j].points, z); else if (j < 0 && over < 0.5) p = along(r.points, s); }
+    else { const bool on = false; const Train::Link& l = t.back; const double over = bj > 0 ? bj : s < 0 ? -s : s - r.length; if (l.rail >= 0 && !rails[l.rail].dead) { const Rail& q = rails[l.rail]; const double z = l.enter + (on ? l.dir : -l.dir) * over; if (z >= 0 && z <= q.length) p = along(q.points, z); else if (over < 60) p = along(q.points, z); } else if (over < 0.5) p = along(r.points, s); }
+    if (p) { const auto o = joinShift(t, d); p->x += o[0]; p->z += o[2]; }
     if (p && t.cross > 0 && t.shift != 0) { const Point u = dirAt(r, jsMax(0, jsMin(r.length, s)), t.dir); const double k = jsMax(0, jsMin(1, (t.cross - d) / CROSS_M)), o = t.shift * k * k * (3 - 2 * k); p->x += u.z * o; p->z -= u.x * o; }
     return p;
   }
   Point netAt(const Train& t, double d) const { if (const auto p = netTry(t, d)) return *p; const Rail& r = rails[t.rail]; return along(r.points, jsMax(0, jsMin(r.length, t.s + t.dir * d))); }
   double netY(const Train& t, double d) const {
-    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; const Rail* q = &r; double z = jsMax(0, jsMin(r.length, s));
-    if (s < 0 || s > r.length) if (d > 0) { int j; double w = z; beyond(t, s < 0 ? -s : s - r.length, j, w); if (j >= 0) { q = &rails[j]; z = jsMax(0, jsMin(q->length, w)); } } else { const Train::Link& l = t.back; if (l.rail >= 0 && !rails[l.rail].dead) { q = &rails[l.rail]; z = jsMax(0, jsMin(q->length, l.enter + (d > 0 ? l.dir : -l.dir) * (s < 0 ? -s : s - r.length))); } }
-    if (q->heights) return profileAt(q->points, &*q->heights, z).y; const Point p = along(q->points, z); return heightAt ? heightAt(p.x, p.z) : 0;
+    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; const Rail* q = &r; double z = jsMax(0, jsMin(r.length, s)); const double bj = behindJoin(t, d), dy = joinShift(t, d)[1];
+    if (bj > 0 || s < 0 || s > r.length) if (bj <= 0 && d > 0) { int j; double w = z; beyond(t, s < 0 ? -s : s - r.length, j, w); if (j >= 0) { q = &rails[j]; z = jsMax(0, jsMin(q->length, w)); } } else { const Train::Link& l = t.back; if (l.rail >= 0 && !rails[l.rail].dead) { q = &rails[l.rail]; z = jsMax(0, jsMin(q->length, l.enter - l.dir * (bj > 0 ? bj : s < 0 ? -s : s - r.length))); } }
+    if (q->heights) return profileAt(q->points, &*q->heights, z).y + dy; const Point p = along(q->points, z); return heightAt ? heightAt(p.x, p.z) + dy : 0;
   }
   /** every stop on its way: metres from it (behind: negative), the way it lies on and where */
   template <class F> void eachStop(const Train& t, F&& see) const {
@@ -706,7 +732,7 @@ class Trains {
   void netEnd(Train& t, Point focus) {
     const Rail& r = rails[t.rail]; const double e = t.s < 0 ? 0 : r.length, over = t.s < 0 ? -t.s : t.s - r.length;
     if (t.path.empty()) { const auto n = follow(t.rail, t.dir, (unsigned)(t.home * 7 + t.stopsMade)); if (n.rail >= 0) t.path.push_back(n); }
-    if (!t.path.empty() && !rails[t.path[0].rail].dead) { const Train::Link n = t.path[0]; t.path.erase(t.path.begin()); t.back = {t.rail, t.dir, e}; t.rail = n.rail; t.dir = n.dir; t.s = jsMax(0, jsMin(rails[n.rail].length, n.enter + n.dir * over)); return; }
+    if (!t.path.empty() && !rails[t.path[0].rail].dead) { const Train::Link n = t.path[0]; t.path.erase(t.path.begin()); t.back = {t.rail, t.dir, e}; t.joinAt = n.enter; t.rail = n.rail; t.dir = n.dir; t.s = jsMax(0, jsMin(rails[n.rail].length, n.enter + n.dir * over)); return; }
     const int cars = kindOf(r.kind) ? kindOf(r.kind)->cars : 1; if (t.role == Mine && riderAboard && cars > 1 && !lineEnd) { lineEnd = true; t.s = e; t.v = 0; t.since = 0; t.wait = 4; return; }   // (it changes ends when he is off, or after 4 s if he cannot get off)
     const Point p = along(r.points, e), u = dirAt(r, e, t.dir); int bi = -1, bd = 1; double bs = 0, off = 0, best = BESIDE_M;
     for (size_t j = 0; j < rails.size(); j++) {

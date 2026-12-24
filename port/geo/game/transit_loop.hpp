@@ -13,6 +13,8 @@ namespace game {
 inline const std::string GONDOLA_NAME = "Salesforce Park Gondola", LIFT_NAME = "Salesforce Park Lift";   // city/sf/bridges.ts:326, :359
 constexpr double LIFT_SECONDS = 6;                                                                       // game.ts:103
 constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2, END_NEAR_M = 80, STREET_NEAR_M = 25;                       // PORT-ONLY
+TUNE(double, TR_SELF_S, 5);     // s the car that came for him stands within reach, then he gets on by himself (no hands); 0: only when asked
+TUNE(double, TR_SELF_REST, 120); // s after getting off before that
 constexpr double RAIL_GONDOLA_ID = -573719373;                                                           // game.ts:1713
 
 class TransitLoop {
@@ -26,7 +28,7 @@ class TransitLoop {
   std::function<std::string()> placeName;             // game.ts:2387, for the banner on the way off
   std::function<void(bool aboard)> changed;           // boarded: the destination goes; off again: the caller may aim the delivery again
   struct Stats { long boards = 0, alights = 0, lifts = 0, abandoned = 0; std::map<std::string, double> aboardS; double longestS = 0; std::string longestKind; } stats;
-  double aboardFor = 0;
+  double aboardFor = 0, standsFor = 0;
 
   TransitLoop(ride::Navigator& n, const ride::RideGraph& g, ride::RiderFrame& f) : nav(n), graph(g), frame(f) {}
   bool aboard() const { return transit.aboard().has_value(); }
@@ -44,7 +46,7 @@ class TransitLoop {
     if (transit.aboard() && transit.aboard()->kind == TransitKind::wheel) return rides.views();
     std::vector<VehicleView> v; if (!trains) return transit.aboard() ? v : rides.views();
     if (transit.aboard()) { if (auto t = trains->train(std::atoi(transit.aboard()->id.c_str()))) v.push_back(view(*t)); return v; }
-    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if ((k != 2 && k != 3 && k != 5) || trains->endsWithin((int)i, END_NEAR_M)) continue; if (auto t = trains->train((int)i); t && !(std::hypot(t->x - riderAt.x, t->z - riderAt.z) < 60 && noStreetAhead((int)i))) v.push_back(view(*t)); }
+    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if ((k != 2 && k != 3 && k != 5) || trains->endsWithin((int)i, END_NEAR_M)) continue; if (auto t = trains->train((int)i); t && !(std::hypot(t->x - riderAt.x, t->z - riderAt.z) < 60 && noStreetAhead((int)i))) { v.push_back(view(*t)); if ((int)i == trains->calledCar() && v.back().dwelling) v.back().near = +sim::TR_CALL_REACH; } }
     for (auto& r : rides.views()) v.push_back(r); return v;
   }
   /** PORT-ONLY: a tram of several parts with no street left to set him down on, at any stop ahead or at the end of its line (asked from the far end: one look as a rule) */
@@ -92,6 +94,8 @@ class TransitLoop {
     }
     if (trains) { const bool rail = aboard() && transit.aboard()->kind != TransitKind::wheel; trains->riderCar = rail ? std::atoi(transit.aboard()->id.c_str()) : -1; trains->askOff = rail && aboardFor > AUTO_OFF_S; }
     offFor += dt; if (!autoBoard.empty() && transit.boardable() && !aboard() && offFor > AUTOBOARD_AFTER_S && (autoBoard == "1" || autoBoard == kindName(transit.boardable()->kind) || transit.boardable()->id.rfind(autoBoard + ":", 0) == 0)) action();
+    // PORT-ONLY: he stands at a stop, the car he waited for stands before him: aboard, without a key
+    if (!aboard() && trains && TR_SELF_S > 0 && transit.boardable() && transit.boardable()->dwelling && trains->calledCar() >= 0 && transit.boardable()->id == std::to_string(trains->calledCar())) { if ((standsFor += dt) > TR_SELF_S && (stats.boards == 0 || offFor > TR_SELF_REST)) { standsFor = 0; action(); } } else standsFor = 0;
     // THE GONDOLA (game.ts:3547): a rider who reaches its way waits at the station and is put aboard the cabin when it is there
     const bool runs = trains && gondolaTop(at.x, at.z).has_value();   // (no cabin: the way is ridden, nobody waits for ever)
     if (!aboard() && runs && nav.edge().name == GONDOLA_NAME) {

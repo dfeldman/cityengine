@@ -94,6 +94,7 @@
 #include "game/park_gondola.hpp"
 #include "game/transit_loop.hpp"
 #include "game/ride_clock.hpp"
+#include "cam_glide.hpp"
 #include "game/transit_lights.hpp"
 #include "skyline_port.h"
 #include "balloons_port.h"
@@ -119,7 +120,6 @@ using namespace godot;
 namespace {
 // tunables
 // two-wheelers.ts:34 RANGE (tunable): a two-wheeler further than this from the camera is not drawn at all (the TS has no impostor; crowd_port.cpp RIDE_RANGE is the same number)
-TUNE(double, TILE_TAKEN_MS, 4000);   // under the cap: the most a finished tile is waited for before the next is built
 TUNE(double, RIDE_RANGE, 120);
 constexpr double SIM_DT = 1.0 / 60;         // real-time mode: sim step (the golden uses 0.05; any dt works, the frame loop takes the dt of the frame)
 TUNE(double, ADOPT_MS, 3); TUNE(double, ADOPT_FLY_MS, 9); TUNE(double, ADOPT_HOLD_MS, 3); TUNE(double, ADOPT_SKIP_DRAW_MS, 10);  // main thread: stop adopting finished tiles after this much in one frame (ADOPT_HOLD_MS while the start hold waits on the tile under the rider)
@@ -1312,7 +1312,6 @@ void RidePort::_job() {
       std::lock_guard<std::mutex> lk(m.mu); m.pending.push_back(std::move(out)); if (--inHand == 0 && !building) m.busy = false;
     });
     if (geo::memcap::level >= 2) meshing.wait();   // the cap: one after the other, a lower peak
-    if (geo::memcap::level >= 2) for (const double t0 = nowMs(); !m.stop && nowMs() - t0 < TILE_TAKEN_MS; std::this_thread::sleep_for(std::chrono::milliseconds(10))) { std::lock_guard<std::mutex> lk(m.mu); if (m.pending.empty()) break; }   // ... and the next one only when the ride has taken this one
   }
   if (meshing.valid()) meshing.wait();
 }
@@ -1771,7 +1770,8 @@ void RidePort::_process(double delta) {
       cam->look_at_from_position(at, at + Vector3(fwd.x, fwd.y, -fwd.z), Vector3(up.x, up.y, -up.z));
     } else if (cam && !freeCamera && std::isfinite(o.eye.x) && std::isfinite(o.target.x)) {
       static const float eyeLift = std::getenv("GP_EYELIFT") ? (float)std::atof(std::getenv("GP_EYELIFT")) : 0.f;  // (test: the chase camera raised this many metres, to see the far massing from high up)
-      const Vector3 eye((float)o.eye.x, (float)o.eye.y + eyeLift, -(float)o.eye.z), tg((float)o.target.x, (float)o.target.y + eyeLift * 0.9f, -(float)o.target.z);
+      static cityport::CamGlide glide; cityport::CamGlide::V ge{o.eye.x, o.eye.y, o.eye.z}, gt{o.target.x, o.target.y, o.target.z}; glide.frame(delta, o.riding, o.heading, ge, gt);   // (on to a tram and off: cam_glide.hpp)
+      const Vector3 eye((float)ge[0], (float)ge[1] + eyeLift, -(float)ge[2]), tg((float)gt[0], (float)gt[1] + eyeLift * 0.9f, -(float)gt[2]);
       static const bool carCam = std::getenv("GP_CARCAM") != nullptr;
       static const bool tramCam = std::getenv("GP_TRAMCAM") != nullptr;  // (test: the camera beside the street car nearest the rider, to look at it)
       static const bool dogCam = std::getenv("GP_DOGCAM") != nullptr; cityport::NearDog nd;
@@ -1814,6 +1814,7 @@ void RidePort::_process(double delta) {
   if (static const bool sl = std::getenv("GP_SEATLOG") != nullptr; sl && cam && m.haveOut && m.transit) {  // (test aid: the seat and the camera every frame, one line "SL …"; build/live/notes/trams.md)
     const auto ob = m.transit->onBoard(); const auto& on = m.transit->transit.aboard(); const Vector3 c = cam->get_global_position(), f = -cam->get_global_transform().basis.get_column(2); std::string pr = m.transit->prompt(); for (char& q : pr) if (q == '|' || q == '\n') q = ' ';
     std::fprintf(stderr, "SL|%.4f|%.4f|%d|%d|%.3f|%.3f|%.3f|%.3f|%.3f|%.3f|%.3f|%.2f|%.3f|%ld|%s|%s\n", delta, dt * steps, on ? (int)on->kind : -1, on && on->dwelling ? 1 : 0, ob ? (double)ob->x : (double)m.out.at.x, ob ? (double)ob->y : (double)m.out.groundY, ob ? (double)ob->z : (double)m.out.at.z, (double)c.x, (double)c.y, (double)-c.z, std::atan2((double)f.x, (double)-f.z) * 180 / 3.14159265358979, (double)m.out.state.speed, (double)std::hypot(m.out.at.x - c.x, m.out.at.z + c.z), m.bumpSeq, m.bumpTitle.c_str(), pr.c_str());
+    static double slt = 0; if ((slt += delta) > 1 && m.transit->trains && !on) { slt = 0; std::fprintf(stderr, "SLT|%s\n", m.transit->trains->callLog({m.out.at.x, m.out.at.z}).c_str()); }
   }
   eng::traceHim((float)m.out.at.x, (float)m.out.groundY + 1.2f, (float)m.out.at.z, cam && m.haveOut && !m.fpvOn && !freeCamera && !lookCam.on && !m.out.riding);   // (leaves before him: foliage_lit.h)
   if (cam && m.crowdF && m.haveOut && m.rider) {   // rider.ts applyFace: his face is there while a camera can see it
