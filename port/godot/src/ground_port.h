@@ -1212,7 +1212,7 @@ struct GroundMats {
       const bool marked = (surface == "asphalt" || surface == "concrete") && !look_;
       m->set_shader_parameter("marked", marked ? 1.0f : 0.0f);
       m->set_shader_parameter("lanes", (carriage || (variant.empty() && marked)) ? 1.0f : 0.0f);
-      m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? (city->regionId == "san-francisco" ? 2.0f : 1.0f) : 0.0f);
+      m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? (paris ? 1.0f : 2.0f) : 0.0f);
       m->set_shader_parameter("wetness", (float)lk::state().WETNESS);   // facade-material.ts:1002
       look(m);
     } else if (startsWith(p.mat, "facade:")) {
