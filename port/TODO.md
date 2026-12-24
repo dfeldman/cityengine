@@ -114,3 +114,6 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 ## Arcades follow-up (notes/arcades.md)
 - One picture round: vault flap at 48.872143,2.301235, walk fronts 48.84053,2.31821 and 37.76895,-122.44960; then leftovers 48.84615,2.37629 (71 m), 48.83088,2.28928 (39 m), 37.78093,-122.47004 (22 m).
 - Bofill Place de Catalogne: the TypeScript game's manifest on other branches has the same mix-up (montsud.json).
+
+## Pots follow-up (notes/pots.md)
+- Too heavy near: pots 1,400 to 4,200 triangles and plants up to 5,600; owner wants a careful budget: pot about 300, plant about 800, detail by shading; tile cost and frame time; blue glaze too bright; see balconies, a cafe terrace, stoops, night; wet ring; seasons; new places round terraces, courtyards, squares.

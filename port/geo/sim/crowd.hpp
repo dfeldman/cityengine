@@ -140,13 +140,13 @@ class Crowd {
   TramWay tramWay;   // PORT-ONLY: the track before the tram the rider sits in (Trains::rideWay); empty: none
   /** off the track before the tram comes: whoever is on it steps to the side he is nearer to, whoever is about to cross waits, a cyclist waits beside it */
   void forTram(Walker& w) {
-    const auto a = tramWay.at({w.at.x, w.at.z}, tramWay.half + 3); if (!a || a->ahead > TW_FOOT_S * tramWay.v + 6) return;
-    const double need = tramWay.half + TW_FOOT_AIR, off = std::fabs(a->lat), across = (std::sin(w.heading) * a->uz - std::cos(w.heading) * a->ux) * (a->lat > 0 ? -1 : 1);   // across: how straight he goes for the track
+    const auto a = tramWay.at({w.at.x, w.at.z}, tramWay.half + 4); if (!a || a->ahead > TW_FOOT_S * tramWay.v + 6) return;
+    const double need = tramWay.half + TW_FOOT_AIR + a->swing, off = std::fabs(a->lat), across = (std::sin(w.heading) * a->uz - std::cos(w.heading) * a->ux) * (a->lat > 0 ? -1 : 1);   // across: how straight he goes for the track
     const bool cycle = w.kind == WalkerKind::Cycle, waits = cycle ? off < need + 0.8 && a->ahead < TW_CYCLE_S * tramWay.v + 4 : (across > 0.4 && off < need + 1.2) || (std::fabs(across) > 0.4 && off < need && w.aside > 0);
     if (waits) goals[w.id] = {w.dodge, 0};
   }
   void stepAside(Walker& w, double dt) {
-    double want = 0; const auto a = tramWay.at(w.at, tramWay.half + 1.5); const double need = tramWay.half + TW_FOOT_AIR;
+    double want = 0; const auto a = tramWay.at(w.at, tramWay.half + 3); const double need = tramWay.half + TW_FOOT_AIR + (a ? a->swing : 0);
     if (a && a->ahead < TW_FOOT_S * tramWay.v + 6 && std::fabs(a->lat) < need) {
       double nx = a->uz * (a->lat < 0 ? -1 : 1), nz = -a->ux * (a->lat < 0 ? -1 : 1); if (w.aside > 0.05 && nx * w.asideX + nz * w.asideZ < 0) { nx = -nx; nz = -nz; }   // (he stays on the side he chose)
       want = need - (a->lat * a->uz * nx - a->lat * a->ux * nz); w.asideX = nx; w.asideZ = nz;

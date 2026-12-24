@@ -14,7 +14,8 @@ using namespace geo;
 int main(int argc, char** argv) {
   const std::string name = argc > 1 ? argv[1] : "paris-centre", root = std::getenv("ENGINE_REPO") ? std::getenv("ENGINE_REPO") : "/Users/dfeldman/cityengine", dir = root + "/public/cities/" + name + "/v3";
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
-  CityData cd; cd.setup(root, name); std::vector<std::pair<int, int>> ks; for (const Json& t : cd.index["tiles"].a) ks.push_back({(int)t["tx"].n, (int)t["tz"].n});
+  if (std::getenv("STEPWALLS")) stepwall::ON = true;
+  CityData cd; cd.setup(root, name); std::vector<std::pair<int, int>> ks; for (const Json& t : cd.index["tiles"].a) ks.push_back({(int)t["tx"].n, (int)t["ty"].n});
   stepwall::Stat S; double ms = 0, worst = 0; int tiles = 0, with = 0; std::vector<QuayWall> all; double kind[4] = {0, 0, 0, 0}; const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
   int wrong = 0; for (size_t i = 0; i < ks.size(); i += 64) { std::vector<std::pair<int, int>> some(ks.begin() + i, ks.begin() + std::min(ks.size(), i + 64)); for (auto& lt : cd.readSome(some)) if (lt.present) { const auto t0 = std::chrono::steady_clock::now(); auto w = stepwall::find(lt.t, &S); const double d = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count(); ms += d; worst = std::max(worst, d); tiles++; with += !w.empty();
       WallGround g(w); for (auto& q : w) { const double L = std::hypot(q.bx - q.ax, q.bz - q.az), nx = (q.bz - q.az) / L, nz = -(q.bx - q.ax) / L; if (g.side((q.ax + q.bx) / 2 + nx * 1.3, (q.az + q.bz) / 2 + nz * 1.3, 1) != 1 || !(q.top > q.low)) wrong++; kind[q.found] += L; } all.insert(all.end(), w.begin(), w.end()); } }

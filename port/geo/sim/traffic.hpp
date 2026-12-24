@@ -180,7 +180,7 @@ class Traffic {
   void rollOut(Vehicle& v, double dt) {
     double want = 0; const auto a = tramWay.at(v.at, 10);
     if (a && a->ahead < TW_OUT_S * tramWay.v + 10 && (v.speed < 1.5 || v.out > 0.05)) {
-      const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz), s = std::sqrt(jsMax(0, 1 - c * c)), need = tramWay.half + halfWid(v) * c + halfLen(v) * s + TW_GIVE_AIR + tramWay.more;
+      const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz), s = std::sqrt(jsMax(0, 1 - c * c)), need = tramWay.half + halfWid(v) * c + halfLen(v) * s + TW_GIVE_AIR + tramWay.more + a->swing;
       if (std::fabs(a->lat) < need) {
         const auto far = [&](double x, double z) { const double n = x * a->uz - z * a->ux; return std::fabs(n) < 0.2 ? 99.0 : (need - a->lat * (n > 0 ? 1 : -1)) / std::fabs(n); };
         if (v.out > 0.05) want = far(v.outX, v.outZ);
@@ -194,13 +194,13 @@ class Traffic {
   /** m to where its way goes over the track the tram is about to run over; none */
   std::optional<double> trackAhead(const Vehicle& v, const RideEdge& e) {
     if (!tramWay.at(v.at, 32)) return std::nullopt; const Way w = wayOf(v, e); const double hl = halfLen(v), hw = halfWid(v), most = hl + 4 + v.speed * v.speed / 5;
-    for (double d = 0; d <= most; d += 1) { double h = v.heading; const Point q = onWay(v, w, d, v.dev, h); const auto a = tramWay.at(q, 6); if (!a) continue; const double c = std::fabs(std::sin(h) * a->ux + std::cos(h) * a->uz); if (std::fabs(a->lat) > tramWay.half + hw * c + 0.4) continue; if (d < hl || c > 0.8) return std::nullopt; return a->ahead < TW_CROSS_S * tramWay.v + 6 ? std::optional<double>(d - hl) : std::nullopt; }
+    for (double d = 0; d <= most; d += 1) { double h = v.heading; const Point q = onWay(v, w, d, v.dev, h); const auto a = tramWay.at(q, 6); if (!a) continue; const double c = std::fabs(std::sin(h) * a->ux + std::cos(h) * a->uz); if (std::fabs(a->lat) > tramWay.half + hw * c + 0.4 + a->swing) continue; if (d < hl || c > 0.8) return std::nullopt; return a->ahead < TW_CROSS_S * tramWay.v + 6 ? std::optional<double>(d - hl) : std::nullopt; }
     return std::nullopt;
   }
   /** how far a car goes aside for the tram, + to the kerb: just off the track, until the tram is by */
   double giveFor(const Vehicle& v) const {
     const auto a = tramWay.at(v.at, 7); if (!a || a->ahead > TW_GIVE_AT) return 0; const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz); if (c < 0.7) return 0;
-    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r - v.out * (v.outX * a->uz - v.outZ * a->ux), need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
+    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r - v.out * (v.outX * a->uz - v.outZ * a->ux), need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR + a->swing, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
     if (std::fabs(right) >= need) return 0; return clamp(right > -0.5 ? need - right : -need - right, -TW_GIVE, TW_GIVE);
   }
      // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none

@@ -83,6 +83,7 @@ class HeightCache {
 };
 
 // terrain.ts:136
+TUNE(double, STEP_LOW, 4);   // (port) metres before an unmapped wall (step_walls.hpp) within which no street lifts the ground
 class Terrain {
  public:
   using Hook = std::function<std::optional<double>(double, double)>;
@@ -289,7 +290,7 @@ class Terrain {
 
   // terrain.ts:273 on a quay wall's low side, within its reach (WALL_LOW_NO_LIFT)
   bool lowOfWall(double x, double z) {
-    return _walls && _walls->side(x, z, stepAt(x, z)) < 0;
+    return _walls && (_walls->side(x, z, stepAt(x, z)) < 0 || _walls->lowOfMore(x, z, stepAt(x, z), STEP_LOW));
   }
 
   // terrain.ts:328

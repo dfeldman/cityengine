@@ -72,11 +72,20 @@ def data(city):
     if city: rsync('-aL', f'{W}/public/cities/{city}', f'{HOST}:/scratch/ce/public/cities/')
 FAR = f'ssh -i {TOOLS}/builder_key -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o UserKnownHostsFile={TOOLS}/builder_known dfeldman@builder.internal'   # takes files to compile (tools/far-cc.sh, tools/cc.py)
 ENV = f'export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1 CC_FAR="{FAR}" PATH={TOOLS}/bin:$PATH CC_DIR={R}/cc CC_JOBS={JOBS} SOKOL_SHDC={TOOLS}/shdc/sokol-shdc ENGINE_KITS={SH}/kits GP_TEXCACHE={R}/texcache GP_TEXROOT={D}'   # (one cache of packed pictures for all folders: a first start need not pack them again; the driver keeps every compiled shader: at its usual 1 GB it threw away what other folders still used, and a start then took 1 to 4 min of compiling)
-def build():
-    out = ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
+def make():
+    return ssh(f'''{ENV}; cd {P} && mkdir -p build/traced && {TOOLS}/cmake/bin/cmake -S engine -B build/traced -DGL_SYS={TOOLS}/sys -DENGINE_NOREPO=ON -DCMAKE_C_COMPILER={TOOLS}/bin/clang -DCMAKE_CXX_COMPILER={TOOLS}/bin/clang++ > build/cmake.txt 2>&1 || {{ tail -20 build/cmake.txt; exit 1; }}
 printf '#!/bin/sh\\nexec {P}/build/traced/cityride --repo={D} "$@"\\n' > build/traced/run && chmod +x build/traced/run
-s=$(date +%s); nice make -C build/traced -j {JOBS + 10} > build/make.txt 2>&1; r=$?; grep -E "error|undefined|Error " build/make.txt | head -12; [ $r = 0 ] && echo "built in $(( $(date +%s) - s )) s"; python3 engine/tools/bake_shaders.py | tail -4; exit $r''', check=False)
-    if 'built in' not in out: sys.exit('the build failed')
+s=$(date +%s); nice make -k -C build/traced -j {JOBS + 10} > build/make.txt 2>&1; r=$?; grep -E "error|undefined|Error " build/make.txt | head -40; [ $r = 0 ] && echo "built in $(( $(date +%s) - s )) s"; python3 engine/tools/bake_shaders.py | tail -4; exit $r''', check=False)
+GOOD = os.path.dirname(R) + '/good'   # the sources of the last build that went through, whoever's it was
+def build():         # a file that does not compile and is not named in --mine=geo/x.hpp,... (someone is in the middle of writing it) is taken as it was in the last good build
+    mine = [x[5:] if x.startswith('port/') else x for x in opt.get('mine', '').split(',') if x]; swapped = []
+    for go in range(3):
+        out = make()
+        if 'built in' in out: break
+        bad = sorted({m for m in re.findall(re.escape(P) + r'/((?:geo|godot|shaders|engine)/[^:\s]+):\d+:\d+: (?:fatal )?error', out)} - set(mine) - set(swapped)) if 'mine' in opt else []
+        if go == 2 or not bad: sys.exit('the build failed' + ('' if 'mine' in opt else ' (errors in files of others? say --mine=your,files and theirs are taken from the last good build)'))
+        ssh(f'mkdir -p {GOOD}; cd {GOOD}; ' + '; '.join(f'[ -f {shlex.quote(b)} ] && cp {shlex.quote(b)} {P}/{shlex.quote(b)}' for b in bad) + '; true'); swapped += bad; print('not yours and broken just now, taken from the last good build: ' + ', '.join(bad))
+    if not swapped: ssh(f'mkdir -p {GOOD}; flock {GOOD}.lock rsync -a --delete --exclude=variants {P}/geo {P}/godot {P}/engine {P}/shaders {P}/tune {GOOD}/', check=False)
 # runs there: the games of all folders, told by their program's place; nothing else on the box is looked at, let alone touched
 BOX = r"""
 import fcntl, glob, os, signal, subprocess, sys, time, xml.etree.ElementTree as X

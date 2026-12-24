@@ -135,6 +135,8 @@ class WallGround {
   }
 
   // wall-ground.ts:206 which side of the nearest wall's step the point is on (+1 high, -1 low), 0 out of every wall's reach
+  /** (port) before an unmapped wall's foot, up to `reach` out: no street lifts the ground there */
+  bool lowOfMore(double x, double z, double step, double reach) { if (!more || step > WG_MAX_STEP) return false; const int o = more->find(x, z, reach); return o >= 0 && more->fs < (WG_THICK - more->P[o + 5]) / 2; }
   double side(double x, double z, double step) {
     if (step > WG_MAX_STEP) return 0;
     const int o = find(x, z, clearFor(step));
