@@ -11,7 +11,7 @@ const float FU_WEAR = 0.85;       // how bare the edges of old pieces are, 0 .. 
 const float FU_STICK = 0.26;      // the share of the sticker places on a cabinet, news box or big bin that are taken, on the most used ones
 const float FU_BOX_RUST = 0.09;   // sheet-metal boxes (STUCK) rust this much later than the rest
 const float FU_BOX_FLAKE = 0.45;  // and keep this share of the paint that would flake
-const float FU_FILL = 0.62;       // how high a clear bag is full, m, give or take
+const float FU_FILL = 0.68;       // how high a clear bag is full, m, give or take
 const float FU_NUM_W = 0.030;     // a house number's digit, m wide
 varying vec4 vA;    // local place, surface
 varying vec4 vB;    // colour, a number of its own for every piece
@@ -20,7 +20,7 @@ varying vec3 vL; varying vec4 vX;                    // the local normal; the pi
 vec3 bits565(float w) { return vec3(floor(w / 2048.0) / 31.0, mod(floor(w / 32.0), 64.0) / 63.0, mod(w, 32.0) / 31.0); }
 void vertex() {
   float k = floor(COLOR.r * 255.0 + 0.5); vA = vec4(VERTEX, k); vC = bits565(INSTANCE_CUSTOM.w);
-  vec3 c = COLOR.gba; bool gone = false; if (k == 29.0) { gone = floor(COLOR.g * 4.0) != floor(fract(sin(dot(floor(MODEL_MATRIX[3].xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453 * 3.0) * 4.0); c = vec3(COLOR.b, COLOR.a, COLOR.a); vA.w = 27.0; }   // SOME: on one piece in four
+  vec3 c = COLOR.gba; bool gone = false; if (k == 29.0) { gone = floor(COLOR.g * 4.0) != floor(fract(sin(dot(floor(MODEL_MATRIX[3].xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453 * 3.0) * 4.0); c = vec3(COLOR.b, COLOR.a, COLOR.a); vA.w = gone ? 31.0 : 27.0; }   // SOME: on one piece in four
   if (k == 1.0 || k == 12.0 || k == 14.0 || k == 17.0 || k == 18.0 || k == 26.0 || k == 28.0 || k == 30.0) c = INSTANCE_CUSTOM.rgb; if (k == 30.0) vC = COLOR.gba; if (k == 2.0) c = vC;
   vec3 o = MODEL_MATRIX[3].xyz; vB = vec4(c, fract(sin(dot(floor(o.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453));
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(VERTEX, 1.0); vP = q.xyz; vN = mat3(w) * NORMAL; vL = NORMAL; vec3 x = normalize(w[0].xyz), z = normalize(w[2].xyz); vX = vec4(x.x, x.z, z.x, z.z);
@@ -56,6 +56,7 @@ float fw_cover(vec2 p, int f, float t) {
   return 1.0 - (1.0 - bar) * (1.0 - rail);
 }
 void fragment() {
+  if (vA.w > 30.0) discard;
   float k = floor(vA.w + 0.5); vec3 ng = normalize(vN), v = normalize(tr_eye - vP), nl = normalize(vL); if (dot(ng, v) < 0.0) { ng = -ng; nl = -nl; }
   float dist = length(tr_eye - vP), near = 1.0 - smoothstep(12.0, 40.0, dist), scan = 1.0 - smoothstep(FU_NEAR0, FU_NEAR1, dist), blot = tr_noise(vA.xz * 9.0 + vA.y * 7.0 + vB.w * 50.0), foot = smoothstep(0.35, 0.0, vA.y) * (0.4 + 0.6 * blot), old = fract(vB.w * 7.31);
   vec3 p = vA.xyz, gx = dFdx(p), gy = dFdy(p), a = abs(nl), ax = a.y > max(a.x, a.z) ? vec3(0.0, sign(nl.y), 0.0) : a.x > a.z ? vec3(sign(nl.x), 0.0, 0.0) : vec3(0.0, 0.0, sign(nl.z)), n = nl; vec2 flat_ = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;

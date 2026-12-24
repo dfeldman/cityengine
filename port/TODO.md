@@ -120,3 +120,6 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 
 ## Footbridges follow-up (notes/bridges.md)
 - D4: which bridge floats at 37.770368,-122.470508 (edge 34470 or a tea garden model: deck_stack EDGES=40); grey block between two timber decks 37.766721,-122.468043 and steep green bank at the pond; see stone, steel, steps close by; ends test on the built mesh (128 of 1016 over 5 cm before); 31 with mapped outline; triangles.
+
+## Invented walls at ground steps (notes/ground.md; off: geo/step_walls.hpp ON = false)
+- Bercy 1,565 -> 871 steep triangles, holes stay; 13 ride edges cross. Close the gaps, move the line to the pavement's edge, 0 crossings, then pictures. San Francisco's spikes (posts 4 or 20 m apart) have another cause.

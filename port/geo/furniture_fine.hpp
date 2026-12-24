@@ -232,7 +232,7 @@ inline void cageBin(Piece& m) {
 }
 /** the ring on a post that holds a sack: .45 across, .95 high */
 inline void hoopBin(Piece& m) {
-  const Mat st = m.look(PAINTED, .20, .28, .24), q = m.look(SACK, .62, .74, .55); m.tube({{0, 0, -.265}, {0, .5, -.265}, {0, .97, -.265}}, .021, st, 10, 1); m.turned({0, .97, -.265}, {{0, .021}, {.012, .017}, {.018, 0}}, 10, st); m.turned({0, 0, -.265}, {{0, .06}, {.01, .058}, {.014, .024}}, 12, st, true);
+  const Mat st = m.look(PAINTED, .20, .28, .24), q = m.look(SACK, .70, .77, .68); m.tube({{0, 0, -.265}, {0, .5, -.265}, {0, .97, -.265}}, .021, st, 10, 1); m.turned({0, .97, -.265}, {{0, .021}, {.012, .017}, {.018, 0}}, 10, st); m.turned({0, 0, -.265}, {{0, .06}, {.01, .058}, {.014, .024}}, 12, st, true);
   std::vector<P3> p; const int c = m.near() ? 32 : 8; for (int k = 0; k <= c; k++) { const double a = 2 * M_PI * k / c; p.push_back({std::cos(a) * .222, .935, std::sin(a) * .222}); } if (m.near()) m.pipe(p, .009, 7, st); else m.bar(p, {0, 1, 0}, .025, .004, st, 1); for (double s : {-1.0, 1.0}) m.tube({{s * .06, .935, -.213}, {s * .015, .90, -.255}}, .007, st, 6); m.block({0, 1.03, -.262}, .11, .055, .006, .004, st); sack(m, .30, .938, .150, .210, q, .07);
 }
 /** San Francisco's green litter can: ribbed, a domed lid with a mouth on either side; .62 across, 1.21 high */
