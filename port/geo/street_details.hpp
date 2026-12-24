@@ -42,7 +42,7 @@ inline void streetDetails(Piece& m, int kind) {
     for (double s : {-1.0, 1.0}) { for (double y : {.26, .50, .98}) for (double z : {-.22, .22}) rivet(m, {s * .285, y, z}, {s, 0, 0}, st); rivet(m, {s * .19, .985, .264}, {0, 0, 1}, st); }
     const Mat b = m.look(PRINT, .03, .06, .20); words(m, "LETTERS", {0, .945, .2665}, .040, .3, b); words(m, "COLLECTED MON - SAT 4 PM", {0, .885, .2665}, .013, .34, b);
   } else if (kind == POSTE_BOX) {   // (built here facing +z, turned to +x as the box)
-    const Mat i = m.look(PRINT, .05, .06, .12); words(m, "LETTRES", {0, .848, .1962}, .015, .2, i); words(m, "PARIS", {-.09, 1.105, .1932}, .018, .12, i); words(m, "AUTRES", {.09, 1.105, .1932}, .018, .12, i); lock(m, {.17, .945, .194}, st, dk); for (double y : {.90, 1.12}) hinge(m, {-.212, y, .194}, .028, m.look(STUCK));
+    const Mat i = m.look(PRINT, .05, .06, .12); words(m, "LETTRES", {0, .848, .1962}, .015, .2, i); words(m, "PARIS", {.09, 1.105, .1932}, .018, .12, i); words(m, "AUTRES", {-.09, 1.105, .1932}, .018, .12, i); lock(m, {.17, .945, .194}, st, dk); for (double y : {.90, 1.12}) hinge(m, {-.212, y, .194}, .028, m.look(STUCK));
     for (double x : {-.20, .20}) for (double y : {.84, 1.19}) rivet(m, {x, y, .190}, {0, 0, 1}, st); for (int k = 0; k < 4; k++) { const double a = M_PI / 4 + k * M_PI / 2; boltHead(m, {std::cos(a) * .105, .012, std::sin(a) * .105}, {0, 1, 0}, .010, st); } m.turn(k0, M_PI / 2);
   } else if (kind == HOOP_BIN) { for (int k = 0; k < 3; k++) { const double a = k * 2.1; boltHead(m, {std::cos(a) * .043, .012, -.265 + std::sin(a) * .043}, {0, 1, 0}, .007, st); } m.lathe({0, .905, -.29}, {0, 1, 0}, {{0, .03}, {.02, .03}}, 12, st, true); words(m, "PROPRE", {0, 1.03, -.2545}, .030, .19, wh); litter(m, .16, 0); }
 }

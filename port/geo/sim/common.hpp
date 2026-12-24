@@ -69,6 +69,11 @@ struct TramWay {
   struct At { double lat = 0, ahead = 0, ux = 0, uz = 1, swing = 0; };   // lat: metres to the side, + on (uz, -ux); ahead of the front (beside the car: negative)
   std::vector<double> swing;   // m its ends stand out in a bend, a point
   bool empty() const { return p.size() < 2; }
+  /** the car stands out over the end of its track: the line goes on straight there */
+  void fill() {
+    int a = -1, b = -1; for (int k = 0; k < (int)p.size(); k++) if (std::isfinite(p[k].x)) { if (a < 0) a = k; b = k; } if (a < 0 || b <= a) return;
+    for (int k = a - 1; k >= 0; k--) p[k] = {2 * p[k + 1].x - p[k + 2].x, 2 * p[k + 1].z - p[k + 2].z}; for (int k = b + 1; k < (int)p.size(); k++) p[k] = {2 * p[k - 1].x - p[k - 2].x, 2 * p[k - 1].z - p[k - 2].z};
+  }
   void bends(double halfLen) {
     std::vector<double> r(p.size(), 0); for (size_t k = 1; k + 1 < p.size(); k++) { const double ax = p[k].x - p[k - 1].x, az = p[k].z - p[k - 1].z, bx = p[k + 1].x - p[k].x, bz = p[k + 1].z - p[k].z, turn = std::fabs(std::atan2(ax * bz - az * bx, ax * bx + az * bz)); if (turn < 1.5) r[k] = jsMin(1.8, turn / STEP * halfLen * halfLen / 2); }
     swing = r; const int m = (int)std::ceil(halfLen / STEP); for (int k = 0; k < (int)r.size(); k++) for (int j = -m; j <= m; j++) if (k + j >= 0 && k + j < (int)r.size()) swing[k] = jsMax(swing[k], r[k + j]);

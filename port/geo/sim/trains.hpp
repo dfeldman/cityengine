@@ -200,7 +200,7 @@ class Trains {
   };
   struct Train {  // life.ts:163
     int rail = 0; double s = 0; int dir = 1; double speed = 0, v = 0, wait = 0, last = 0; int variant = 0;
-    double held = 0; bool byRider = false; double seenY = NAN; int fixed = 2;     // 2 = undefined (not asked yet), 0 = null, +1/-1
+    double held = 0; double byX = 0, byZ = 0; bool byRider = false; double seenY = NAN; int fixed = 2;     // 2 = undefined (not asked yet), 0 = null, +1/-1
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
@@ -429,7 +429,7 @@ class Trains {
               const PP &p = path[k - 1], &q = path[k]; if (q.d < halfLen * 0.5) continue; const double l = jsHypot({q.x - p.x, q.z - p.z}); if (l < 0.3) continue; const double px = (q.x - p.x) / l, pz = (q.z - p.z) / l, f = (v.x - p.x) * px + (v.z - p.z) * pz, lat = (v.x - p.x) * pz - (v.z - p.z) * px;
               const double c = std::fabs(jsSin(v.heading) * px + jsCos(v.heading) * pz), s = std::sqrt(jsMax(0, 1 - c * c)), el = v.len / 2 * c + v.wid / 2 * s, et = v.wid / 2 * c + v.len / 2 * s;
               if (std::fabs(lat) > halfWid + et + TR_AIR || f < -el - 0.1 || f > l + el + 0.1) continue; const double g = p.d + f - halfLen - el; if (g < -el * 2) continue;
-              const double lead = v.v * (jsSin(v.heading) * px + jsCos(v.heading) * pz); if (lead > 0.5) { const double w = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 2)); if (w < free) { free = w; byFree = 'c'; } if (g > 2) return; } if (g < gap) { gap = g; by = 'c'; } return;
+              const double lead = v.v * (jsSin(v.heading) * px + jsCos(v.heading) * pz); if (lead > 0.5) { const double w = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 2)); if (w < free) { free = w; byFree = 'c'; } if (g > 2) return; } if (g < gap) { gap = g; by = 'c'; t.byX = v.x; t.byZ = v.z; } return;
             }
           };
           auto consider = [&](double x, double z, double hl, double hw, double lead = 0) {
@@ -615,7 +615,7 @@ class Trains {
     for (Train& t : trains) t.role = Plain; wayAhead.clear(); rideWay.p.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
       stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
-      { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.bends(h); }
+      { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.fill(); rideWay.bends(h); }
       std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);
         for (size_t k = 1; k < way.size(); k++) if (jsHypot({p.x - way[k].x, p.z - way[k].z}) < 5 && u.x * (way[k].x - way[k - 1].x) + u.z * (way[k].z - way[k - 1].z) > 2) { t.role = Clear; t.wait = jsMin(t.wait, 1.5); break; } }

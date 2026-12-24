@@ -502,7 +502,7 @@ class City {
       if (w["parapet"].type == Json::Num) q.parapet = w["parapet"].n;
       quayWalls.push_back(q);
     }
-    if (WG_ON) { wallGround.reset(new WallGround(quayWalls)); if (!quayWalls.empty() || stepwall::ON) terrain->setWalls(wallGround.get()); }   // (port: also with none mapped, for step_walls.hpp)
+    if (WG_ON) { wallGround.reset(new WallGround(quayWalls)); if (!quayWalls.empty() || stepwall::on()) terrain->setWalls(wallGround.get()); }   // (port: also with none mapped, for step_walls.hpp)
     if (!stepwall::mapped()) stepwall::setup(index);
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
     // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),

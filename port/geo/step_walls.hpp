@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
 #include <memory>
 #include <unordered_map>
 #include <vector>
@@ -15,6 +16,7 @@
 namespace geo {
 namespace stepwall {
 TUNE(bool, ON, false);            // off: not finished (build/live/notes/ground.md, "Unmapped walls"); the tests turn it on with STEPWALLS=1
+inline bool on() { static const bool test = std::getenv("STEPWALLS") != nullptr; return ON || test; }
 TUNE(double, STEP, 1.5);        // metres the ground must fall between posts at most 1.5 m apart
 TUNE(double, RUN, 8);           // least length of a wall; RUN_CUT: of one that goes on over the tile's border
 TUNE(double, RUN_CUT, 2.5);
@@ -47,7 +49,7 @@ inline void setup(const Json& index) {
 }
 struct Stat { double cand = 0, shortRun = 0, wiggle = 0, sloped = 0, blocked = 0, laid = 0; };   // metres of step by what became of it (tests)
 inline std::vector<QuayWall> find(const TileData& t, Stat* st = nullptr) {
-  std::vector<QuayWall> out; const auto M = mapped(); if (!ON || !M || !t.terrain || t.terrain->step > 1.5 || t.terrain->cols < 8) return out;
+  std::vector<QuayWall> out; const auto M = mapped(); if (!on() || !M || !t.terrain || t.terrain->step > 1.5 || t.terrain->cols < 8) return out;
   const TileTerrain& B = *t.terrain; const int N = (int)B.cols; if (B.dm.size() != (size_t)N * N) return out; const double S = B.step; double tx = 0, tz = 0; std::sscanf(t.key.c_str(), "%lf,%lf", &tx, &tz); const double X0 = tx * M->tile, Z0 = tz * M->tile;
   const auto h = [&](int c, int r) { return B.dm[(size_t)std::clamp(r, 0, N - 1) * N + std::clamp(c, 0, N - 1)] / 10; };
   const auto at = [&](double x, double z) { const double gx = std::clamp((x - X0) / S, 0.0, N - 1.000001), gz = std::clamp((z - Z0) / S, 0.0, N - 1.000001); const int c = (int)gx, r = (int)gz; const double fx = gx - c, fz = gz - r; return (h(c, r) * (1 - fx) + h(c + 1, r) * fx) * (1 - fz) + (h(c, r + 1) * (1 - fx) + h(c + 1, r + 1) * fx) * fz; };

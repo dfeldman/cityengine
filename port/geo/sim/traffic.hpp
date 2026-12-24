@@ -194,7 +194,7 @@ class Traffic {
   /** m to where its way goes over the track the tram is about to run over; none */
   std::optional<double> trackAhead(const Vehicle& v, const RideEdge& e) {
     if (!tramWay.at(v.at, 32)) return std::nullopt; const Way w = wayOf(v, e); const double hl = halfLen(v), hw = halfWid(v), most = hl + 4 + v.speed * v.speed / 5;
-    for (double d = 0; d <= most; d += 1) { double h = v.heading; const Point q = onWay(v, w, d, v.dev, h); const auto a = tramWay.at(q, 6); if (!a) continue; const double c = std::fabs(std::sin(h) * a->ux + std::cos(h) * a->uz); if (std::fabs(a->lat) > tramWay.half + hw * c + 0.4 + a->swing) continue; if (d < hl || c > 0.8) return std::nullopt; return a->ahead < TW_CROSS_S * tramWay.v + 6 ? std::optional<double>(d - hl) : std::nullopt; }
+    for (double d = 0; d <= most; d += 1) { double h = v.heading; const Point q = onWay(v, w, d, v.dev, h); const auto a = tramWay.at(q, 6); if (!a) continue; const double c = std::fabs(std::sin(h) * a->ux + std::cos(h) * a->uz); if (std::fabs(a->lat) > tramWay.half + hw * c + 0.4 + a->swing) continue; if (d < hl || (c > 0.8 && a->ahead > 15)) return std::nullopt; return a->ahead < TW_CROSS_S * tramWay.v + 6 ? std::optional<double>(d - hl) : std::nullopt; }
     return std::nullopt;
   }
   /** how far a car goes aside for the tram, + to the kerb: just off the track, until the tram is by */
