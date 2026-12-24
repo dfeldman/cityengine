@@ -8,6 +8,7 @@
 #include "navigate.hpp"
 #include "ride_model.hpp"
 #include "route.hpp"
+#include "wander.hpp"
 
 namespace geo {
 namespace ride {
@@ -65,6 +66,7 @@ class RiderFrame {
   struct Tour { std::vector<Point> left; int of = 0; };
   std::optional<Tour> tour;
   bool tourMode = false;
+  std::shared_ptr<Wander> wander;   // free riding with no goal: where to (wander.hpp; none: straight on)
   bool guided = false;          // a tour's guide is on: it says itself that a stop is reached
   bool deliveryRouted = false;  // game.ts:2192: the destination is a delivery stop; its arrival is the delivery's to announce (not the GPS's `route.length < 20`)
   double profNearestMs = 0, profPlanMs = 0;  // GP_PROFILE: the last replan
@@ -83,7 +85,7 @@ class RiderFrame {
 
   RiderFrame(const RideGraph& r, Navigator& n) : nav(n), rides(r), camHeading(n.heading()), aimY(n.elevationAhead(12)) {
     nav.routeAt = [this](Id id) -> std::optional<Id> {
-      if (!route) return std::nullopt;
+      if (!route) return wander && !destination ? wander->at(id) : std::nullopt;
       auto it = route->leave.find(id);
       return it == route->leave.end() ? std::nullopt : std::optional<Id>(it->second);
     };
@@ -154,6 +156,10 @@ class RiderFrame {
         if (!exit) for (const Exit& x : exits(rides, junction.nodeId, nav.edge().id)) if (x.edgeId == wi->second) { exit = x; break; }
       }
       if (exit && nav.requestedEdge() != std::optional<Id>(exit->edgeId)) { if (!nav.isCommitted()) nav.request(exit->turn); nav.requestEdge(exit->edgeId); }
+    }
+    if (!route && !destination && wander) {
+      if (wander->step(nav, lastState ? lastState->speed : 0)) nav.turnAround();
+      else if (ownChoiceAt != std::optional<Id>(junction.nodeId)) if (const auto w = wander->at(junction.nodeId); w && nav.requestedEdge() != w) for (const Exit& x : junction.exits) if (x.edgeId == *w) { if (!nav.isCommitted()) nav.request(x.turn); nav.requestEdge(*w); break; }
     }
   }
 

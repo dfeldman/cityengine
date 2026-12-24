@@ -1,5 +1,7 @@
 #pragma once
 // free_glue.hpp — the free rider (ride/free_rider.hpp) in the game's loop: the vehicles it runs into, its falls, its frame in place of the rail's
+#include "tours_data.hpp"
+#include "../city_data.hpp"
 #include "../ride/free_rider.hpp"
 #include "loop.hpp"
 namespace geo {
@@ -14,6 +16,13 @@ inline void attachFree(GameLoop& loop, ride::FreeRider& r) {
   r.people = [l, &r](double x, double z, double R, std::vector<ride::Passer>& out) { for (auto& p : l->crowd.all()) { const sim::Walker& w = *p; if (std::fabs(w.at.x - x) > R || std::fabs(w.at.z - z) > R || (w.y && std::fabs(*w.y - r.y) > 3.5)) continue; if (w.kind == sim::WalkerKind::Cycle && l->cyclistPassed(w.id)) continue; const double s = std::sin(w.heading) * w.speed, c = std::cos(w.heading) * w.speed; out.push_back({w.at.x, w.at.z, s, c}); if (w.dog) out.push_back({w.dogAt.x, w.dogAt.z, s, c}); } };
   l->handsOff = [&r] { return TUNE_HANDS_OFF_SPARED && !r.person(); };
   r.onHit = [l](const ride::FreeHit& h) { if (!h.vehicle && !l->tumbling()) { l->tumble(h.side); if (l->collided) l->collided(); } };
+}
+/** free riding with no goal: the bike leads itself (ride/wander.hpp). Water: the sea and the Seine by the ground's height; sights: the tours' and the ones ridden past */
+inline void attachWander(ride::FreeRider& r, CityData& cd) {
+  auto w = std::make_shared<ride::Wander>(r.rides); CityData* c = &cd; const bool sf = cd.regionId != "paris"; const double level = sf ? -85.0 : -5.9;
+  w->wet = [c, level](double x, double z) { return c->terrain && c->terrain->rawHeightAt(x, z) < level; };
+  if (cd.proj) { std::string id = cd.index["id"].s; const auto& t = toursFor(id); auto add = [&](double lat, double lon) { const Point p = cd.proj->toLocal({lat, lon}); w->sights.push_back(p); }; for (auto& q : t.sights) add(q.lat, q.lon); for (auto& u : t.tours) for (auto& q : u.stops) if (!q.text.empty()) add(q.lat, q.lon); }
+  r.frame.wander = std::move(w);
 }
 }  // namespace game
 }  // namespace geo

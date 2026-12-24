@@ -341,7 +341,7 @@ class FreeRider {
     if (v < CAR_FROM_V || !bodies) { carT = 0; return carMost = INFINITY; } if ((carT -= dt) > 0) return carMost; carT = CAR_TICK; carMost = INFINITY;
     const double R = std::min(CAR_FAR, 6 + v * 0.6 + v * v / (2 * CAR_DEC)); cars.clear(); bodies(x + std::sin(heading) * R / 2, z + std::cos(heading) * R / 2, R / 2 + 12, cars); if (cars.empty()) return carMost;
     Navigator p = nav; const Smoothed s0 = nav.smoothed(); const double off = (x - s0.point.x) * std::cos(s0.heading) - (z - s0.point.z) * std::sin(s0.heading);
-    for (double d = 1.5; d <= R; d += 1.5) { const auto cr = p.advance(1.5, std::max(2.0, v)); if (!cr.empty() && frame.route) { const auto j = p.next(); if (const auto w = p.routeAt ? p.routeAt(j.nodeId) : std::nullopt) p.requestEdge(*w); }
+    for (double d = 1.5; d <= R; d += 1.5) { const auto cr = p.advance(1.5, std::max(2.0, v)); if (!cr.empty() && (frame.route || frame.wander)) { const auto j = p.next(); if (const auto w = p.routeAt ? p.routeAt(j.nodeId) : std::nullopt) p.requestEdge(*w); }
       const Smoothed s = p.smoothed(); const double o = off * std::max(0.0, 1 - d / 10), fx = std::sin(s.heading), fz = std::cos(s.heading), px = s.point.x + fz * o, pz = s.point.z - fx * o, t = d / v;
       for (const MovingBox& m : cars) { const double bs = std::sin(m.box.heading), bc = std::cos(m.box.heading), dx = px - m.box.x - m.vx * t, dz = pz - m.box.z - m.vz * t; if (std::hypot(std::max(0.0, std::fabs(dx * bs + dz * bc) - m.box.halfLen), std::max(0.0, std::fabs(dx * bc - dz * bs) - m.box.halfWid)) > CAR_SIDE) continue;
         const double vl = std::max(0.0, m.vx * fx + m.vz * fz); if (vl >= v) continue; const double gap = d * (1 - vl / v); carMost = std::min(carMost, std::max(CAR_SLOW, vl + std::sqrt(2 * CAR_DEC * std::max(0.0, gap - CAR_ROOM)))); }
@@ -577,7 +577,7 @@ class FreeRider {
       T = path[pathI]; const bool there = pathI + 1 >= path.size() && std::hypot(T.x - x, T.z - z) < 2; if (there || joinT > JOIN_MOST_S) { path.clear(); mode = Follow; seat(40, true); onward(); }
     }
     if (mode != Join) {   // the point ahead on the Navigator's line, from a copy sent on
-      Navigator p = nav; double left = ahead; while (left > 0) { const double q = std::min(left, LOOK_STEP); const auto cr = p.advance(q, std::max(2.0, v)); if (!cr.empty() && frame.route) { const auto j = p.next(); if (const auto w = p.routeAt ? p.routeAt(j.nodeId) : std::nullopt) p.requestEdge(*w); } left -= q; }
+      Navigator p = nav; double left = ahead; while (left > 0) { const double q = std::min(left, LOOK_STEP); const auto cr = p.advance(q, std::max(2.0, v)); if (!cr.empty() && (frame.route || frame.wander)) { const auto j = p.next(); if (const auto w = p.routeAt ? p.routeAt(j.nodeId) : std::nullopt) p.requestEdge(*w); } left -= q; }
       T = level(p, p.smoothed().point);
     }
     // its street climbs away from the ground it is on (two levels drawn side by side): up, or down, with the street

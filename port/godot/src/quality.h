@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <map>
+#include "../../geo/lean.hpp"
 #include <string>
 
 namespace gq {
@@ -24,6 +25,7 @@ struct Cfg {
   int texSkipAtlas = 0, texSkipWalls = 0, texSkipRoads = 0, texSkipFoliage = 0;
   bool texWallsAstc8 = false, texRoadsAstc8 = false;  // ASTC 8x8 (2 bit/px) instead of 4x4 for those classes
   // 2. draw distance / LOD
+  int marinTrees = 5;           // forms among Marin's added trees (geo/lean.hpp)
   double townFolk = 1, townCars = 1;   // San Francisco's busy downtown (geo/town.hpp): the share of its additional people and moving cars that is there (0: as before town.hpp)
   double lazyCars = 120, lazyFolk = 135;   // m from the rider: cars farther off are driven every 2nd to 4th frame, people every 4th (0: all every frame; sim/traffic.hpp, sim/crowd.hpp lazyFrom)
   double crowdRange = 115;      // crowd_port.cpp RANGE: strangers beyond this are not drawn (they grow in over the last crowdGrow)
@@ -67,6 +69,7 @@ struct Cfg {
   int rayScanPx = 1024;         // ... their pictures; read once, at the start
   int rayGlass = 2;             // glass walls (shaders/glass.gdshaderinc): 2 all of it, 1 no rooms and no depth of frames, 0 also only the sky in them
   int raySkyPx = 2048;          // the sky's picture, which mirrors and the eye read: how wide; read once, at the start
+  int rayLean = 0;              // 1: the light worked out with less for each pixel, meant for a small picture without mirrors and bounce (traced.gdshaderinc tr_lean)
   int rayLamps = 1;             // lamps light what is round them at night (0: painted pools only)
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
   int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
@@ -239,6 +242,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   if (k == "texSkipAtlas") c.texSkipAtlas = (int)v; else if (k == "texSkipWalls") c.texSkipWalls = (int)v;
   else if (k == "texSkipRoads") c.texSkipRoads = (int)v; else if (k == "texSkipFoliage") c.texSkipFoliage = (int)v;
   else if (k == "texWallsAstc8") c.texWallsAstc8 = v != 0; else if (k == "texRoadsAstc8") c.texRoadsAstc8 = v != 0;
+  else if (k == "marinTrees") c.marinTrees = geo::lean::marinTreeKinds = (int)v; else if (k == "rayLean") c.rayLean = (int)v;
   else if (k == "townFolk") c.townFolk = v; else if (k == "townCars") c.townCars = v; else if (k == "lazyCars") c.lazyCars = v; else if (k == "lazyFolk") c.lazyFolk = v;
   else if (k == "crowdRange") c.crowdRange = v; else if (k == "crowdGrow") c.crowdGrow = v; else if (k == "carFar") c.carFar = v; else if (k == "parkedRange") c.parkedRange = v;
   else if (k == "carNear") c.carNear = v; else if (k == "folkNear") c.folkNear = v; else if (k == "carThin") c.carThin = v; else if (k == "folkThin") c.folkThin = v; else if (k == "carReach") c.carReach = v;
