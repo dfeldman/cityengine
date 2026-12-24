@@ -166,6 +166,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Fleet Week's two destroyers and the amphibious ship are still boxes (boats.md: reuse the carrier's hull and jets); gondola banner 'down to Salesforce Plaza' at the park.
 - Sight card (Palais Garnier) draws over the delivery offer card when both show at once (seen in Paris, small window): stack them or hold one back.
 - Flicker leftovers (notes/flicker.md): Isle House at 80 m; Salesforce Park ponds seen from the deck; Golden Gate: no walkers, not drawn with --view=1 from the saddle (test tool only?), Marin step lines; Longchamp; 20 metro mouths with the new low stone form not looked at.
-- assetmgr: 727 sealed models uploaded and restored whole on 24 Dec (key: ~/assetmgr/.env and ml1:~/keys). Still to add: the later props of the batch, data/sound (other session), ml1 raw shapes 16 GB. Branch sealed-files in ~/assetmgr not merged or pushed.
+- assetmgr: 727 sealed models uploaded and restored whole on 24 Dec (key: ~/assetmgr/.env and ml1:~/keys). Still to add: the later props of the batch, data/sound (other session). Branch sealed-files in ~/assetmgr not merged or pushed.
 - Night lights leftovers (notes/lights.md): strings hanging in loops outside the crown (place des Vosges, Washington Square); Vosges lime rows dark; terrace shimmer 9.9 %; SF not seen after the last change; Union Square, Ferry Building, Embarcadero palms, Tertre not looked at; tile build 50 ms worst (was 35).
 - Buses, Muni light rail (Metro) and the Paris metro cannot be boarded; only streetcars, cable cars, gondola, funicular and the like (trams.md).
+- Shop doors not seen yet (notes/shops.md): San Francisco after the last fix, sliding doors, Paris at night; dark entrances in black fronts.
