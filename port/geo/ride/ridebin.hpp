@@ -139,7 +139,7 @@ inline std::string readBytes(const std::string& path) {
 inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bike") {
   RideGraph g = decodeRide(readBytes(dir + "/ride-" + mode + ".bin"), readBytes(dir + "/ride-" + mode + ".side.json"));
   footlow::lower(footlow::tableOf(dir + "/"), g);   // (port) the same footbridges as in the tiles (foot_low.hpp)
-  if (mode == "bike") closeStairs(g, dir.find("/san-francisco/") != std::string::npos ? "san-francisco" : dir.find("/paris-centre/") != std::string::npos ? "paris-centre" : "");
+  if (mode == "bike") closeStairs(g, dir.find("/san-francisco/") != std::string::npos ? "san-francisco" : dir.find("/paris-centre/") != std::string::npos ? "paris-centre" : "", footlow::goneRides(footlow::tableOf(dir + "/"), g));
   markSlips(g); return g;
 }
 

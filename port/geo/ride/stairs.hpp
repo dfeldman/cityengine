@@ -14,11 +14,12 @@ inline const std::vector<StairStreet>& stairStreets(const std::string& city) {
   static const std::vector<StairStreet> none; return city == "san-francisco" ? sf : city == "paris-centre" ? paris : none;
 }
 /** no junction leads into them any more; returns how many */
-inline int closeStairs(RideGraph& g, const std::string& city) {
+inline int closeStairs(RideGraph& g, const std::string& city, const std::vector<StairStreet>& more = {}) {   // more: footbridges left out (foot_low.hpp goneRides)
+  std::vector<StairStreet> all = stairStreets(city); all.insert(all.end(), more.begin(), more.end());
   auto old = std::make_shared<RideGraph>(); const auto keep = [&](Id q) { const Node* w = g.findNode(q); if (!w || old->nodeIdx.count(q)) return; old->nodeIdx[q] = old->nodeList.size(); old->nodeList.push_back(*w); for (Id k : w->edges) if (const RideEdge* e = g.findEdge(k); e && !old->edgeIdx.count(k)) { old->edgeIdx[k] = old->edgeList.size(); old->edgeList.push_back(*e); } };
   const auto same = [&](const StairStreet& s) -> RideEdge* { auto it = g.edgeIdx.find(s.id); if (it == g.edgeIdx.end()) return nullptr; RideEdge& e = g.edgeList[it->second]; if (e.points.empty()) return nullptr; const Point m = e.points[e.points.size() / 2]; return std::hypot(m.x - s.x, m.z - s.z) > 3 ? nullptr : &e; };
-  for (const StairStreet& s : stairStreets(city)) if (const RideEdge* e = same(s)) { keep(e->a); keep(e->b); }
-  int n = 0; for (const StairStreet& s : stairStreets(city)) {
+  for (const StairStreet& s : all) if (const RideEdge* e = same(s)) { keep(e->a); keep(e->b); }
+  int n = 0; for (const StairStreet& s : all) {
     RideEdge* at = same(s); if (!at) continue; RideEdge& e = *at;
     e.noBike = true; e.kind = "steps"; n++; for (Id q : {e.a, e.b}) { auto w = g.nodeIdx.find(q); if (w == g.nodeIdx.end()) continue; auto& v = g.nodeList[w->second].edges; if (v.size() > 1) v.erase(std::remove(v.begin(), v.end(), s.id), v.end()); } }
   if (n) g.before = old; return n;

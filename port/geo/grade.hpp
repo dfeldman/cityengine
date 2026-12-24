@@ -101,6 +101,7 @@ class StreetGrade {
   bool add(const PackedEdge& e) {
     const long long id = (long long)e.id;
     if (segsOf.count(id) || !e.heights || e.bridge || e.tunnel) return false;
+    if (e.foot && e.ramp && e.surface == "wood") return false;   // (port) a boardwalk's ramp stands on posts (its deck is drawn by city_bridges): no bank of earth under it (Pier 39)
     thaw();
     auto& segs = segsOf[id];
     lastX = NAN;

@@ -28,6 +28,8 @@ inline bool CLIFF_SURFACES(const std::string& s) { return s == "grass" || s == "
 TUNE(int, ROAD_DETAIL, 2);                                       // road-material.ts:123
 inline double trailPad(const std::string& page) { return ROAD_DETAIL > 0 ? (page == "dirt" ? 0.18 : page == "gravel" ? 0.13 : page == "sand" ? 0.05 : 0.0) : 0.0; }  // :171 TRAIL_LOOK pad
 inline bool trailDetail() { return ROAD_DETAIL > 0; }
+TUNE(bool, BEACH_PATHS, true);
+TUNE(double, BEACH_LEAST, 1500);   // m2: smaller sand is a playground's or a bunker, its paths keep their surface
 inline std::string TRAIL_PAGE(const std::string& s) {                // city.ts:490
   static const std::map<std::string, std::string> T = {{"asphalt", "asphalt"}, {"concrete", "asphalt"}, {"dirt", "dirt"}, {"ground", "dirt"}, {"earth", "dirt"},
     {"compacted", "dirt"}, {"grass", "dirt"}, {"gravel", "gravel"}, {"fine_gravel", "gravel"}, {"pebblestone", "gravel"}, {"sand", "sand"}, {"wood", "wood"},
@@ -326,7 +328,9 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
     const PackedEdge& e = *ep;
     const auto pts = pts2(e.points);
     if (pts.size() < 2) continue;
-    if (!e.park && !e.inSquare) {  // (a foot way across a paved square is the square's own stone: park-area.ts squareWalks)
+    bool beach = false;   // (port) a narrow foot way over a beach is trodden sand, whatever the map calls it: no asphalt line across the dunes
+    if (BEACH_PATHS && e.foot && (e.kind == "footway" || e.kind == "path" || e.kind == "track") && e.surface != "wood") if (const auto* al = c.areasIn.find(k)) { const auto m = pointOn(pts, lengthOf(pts) / 2); for (const AreaIn& a : *al) if (a.kind == "sand" && ringArea(a.ring) > BEACH_LEAST && pointInFlatRing(a.ring, m.x, m.z)) { beach = true; break; } }
+    if (!e.park && !e.inSquare && !beach) {  // (a foot way across a paved square is the square's own stone: park-area.ts squareWalks)
       const size_t i0 = T.corridor.indices.size();
       const V3c ped = e.foot ? setts::walk(c, e.surface, pointOn(pts, lengthOf(pts) / 2), PAVEMENT_) : PAVEMENT_;   // a cobbled lane without cars
       if (ribbon::ON) ribbon::strip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, false, e.foot ? 0 : e.width / 2); else   // (port: ribbon.hpp)
@@ -334,7 +338,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
       seamClip(T, X.seams, T.corridor, i0, e.id, pts);
     } else if (e.foot && e.kind != "steps" && !e.inSquare) {
       const bool stabilise = c.regionId == "paris" && (e.kind == "footway" || e.kind == "path" || e.kind == "pedestrian") && (e.surface == "gravel" || e.surface == "asphalt" || e.surface == "concrete");
-      const std::string page = stabilise ? "sand" : TRAIL_PAGE(e.surface);
+      const std::string page = stabilise || beach ? "sand" : TRAIL_PAGE(e.surface);
       MeshBuilder& out = T.trails.getOrAdd(page);
       const double w = e.kind == "footway" || e.kind == "path" ? jsMin(e.width, 2.2) : e.width;
       const V3c tint = page == "asphalt" && w < e.width + 0.01 && e.kind != "pedestrian" ? V3c{0.68, 0.68, 0.66} : V3c{0.5, 0.5, 0.5};

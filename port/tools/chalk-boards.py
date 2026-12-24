@@ -94,7 +94,7 @@ def front(kind, seed=3):
         d.rectangle([0, 0, w, h], fill=(40, 46, 50)); d.rectangle([0, 0, w, 96], fill=(178, 34, 34)); say('Boissons fraîches', HAND, 74, w / 2, 46, (250, 246, 236)); C = [((190, 60, 30), (230, 220, 200)), ((70, 130, 60), (240, 214, 70)), ((230, 150, 40), (250, 240, 220)), ((190, 216, 226), (50, 110, 180)), ((90, 40, 60), (220, 190, 120)), ((60, 40, 30), (190, 40, 36)), ((214, 190, 90), (60, 120, 70))]
         for k in range(5):
             y = 224 + k * 134; x = 14
-            while x < w - 30:
+            while x < w - 46:
                 c, cap = r.choice(C); bw = r.choice([40, 46]); n = r.randint(2, 4); hh = r.choice([84, 104, 112])
                 for _ in range(n):
                     if x < w - bw: bottle(x, y - 6, bw - 5, hh, c, cap); x += bw

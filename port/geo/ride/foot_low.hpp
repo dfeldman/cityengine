@@ -3,6 +3,7 @@
 // every tile as it is read (city_data.hpp readKeys: the drawn deck, the map graph, walkers, the free rider's ground) and on the ride graph as it loads (ridebin.hpp loadRide).
 // A way whose length or baked heights are not those of the table is left alone: after a new bake the table is stale, not harmful.
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -13,6 +14,7 @@
 #include <vector>
 #include "tile.hpp"
 #include "graph.hpp"
+#include "stairs.hpp"
 #include "foot_low_data.hpp"
 namespace geo {
 namespace footlow {
@@ -55,9 +57,16 @@ inline Row rest(const Row& r, double L, bool gone1, double h) {
   else for (double& s : q.s) s *= L / r.len;
   q.len = L; (gone1 ? q.h1 : q.h0) = h; return q;
 }
+/** a hand line of kind `gone`: a bridge the tiles cannot carry, with its stairs: not drawn, not walked, not ridden */
+inline bool isGone(const Table* t, long long id) { if (!t) return false; const auto it = t->find(id); return it != t->end() && it->second.kind == "gone"; }
+/** the ride edges over such ways, for closeStairs (stairs.hpp) */
+inline std::vector<ride::StairStreet> goneRides(const Table* t, const ride::RideGraph& g) {
+  std::vector<ride::StairStreet> r; if (t) for (const ride::RideEdge& e : g.edgeList) for (const ride::OverEntry& o : e.over) if (!e.points.empty() && isGone(t, (long long)o.id)) { const Point m = e.points[e.points.size() / 2]; r.push_back({e.id, m.x, m.z}); break; }
+  return r;
+}
 /** a tile's ways, as it is read: returns how many were changed */
 inline int lower(const Table* t, std::vector<PackedEdge>& edges) {
-  if (!t) return 0; int n = 0;
+  if (!t) return 0; int n = 0; edges.erase(std::remove_if(edges.begin(), edges.end(), [&](const PackedEdge& e) { return e.foot && isGone(t, (long long)e.id); }), edges.end());
   for (PackedEdge& e : edges) { if (!e.foot || !e.heights) continue; const auto it = t->find((long long)e.id); if (it == t->end()) continue; const Row& r = it->second;
     std::vector<Point> p; for (size_t i = 0; i + 1 < e.points.size(); i += 2) p.push_back({e.points[i], e.points[i + 1]}); std::vector<double> h = *e.heights; if (p.size() < 2 || h.size() != p.size() || bend(r, p, h, 0, p.size() - 1, false) < 0) continue;
     n++; if (r.flat) { e.heights.reset(); e.ramp = false; continue; }   // a path on the ground again: no ramp, no bank
@@ -69,7 +78,7 @@ inline int lower(const Table* t, std::vector<PackedEdge>& edges) {
 inline int lower(const Table* t, ride::RideGraph& g) {
   if (!t) return 0; int n = 0; bool grown = false; std::set<const ride::RideEdge*> changed;
   for (ride::RideEdge& e : g.edgeList) { if (!e.hasHeights || e.heights.size() != e.points.size()) continue; std::vector<double> raw = e.heights;
-    for (const ride::OverEntry& o : e.over) { const auto it = t->find((long long)o.id); if (it == t->end()) continue;
+    for (const ride::OverEntry& o : e.over) { const auto it = t->find((long long)o.id); if (it == t->end() || it->second.kind == "gone") continue;
       const Row& r = it->second; size_t a = 0, b = 0; double da = 0.5, db = 0.5; bool ha = false, hb = false; for (size_t i = 0; i < e.points.size(); i++) { const double u = std::hypot(e.points[i].x - r.x0, e.points[i].z - r.z0), v = std::hypot(e.points[i].x - r.x1, e.points[i].z - r.z1); if (u < da) { da = u; a = i; ha = true; } if (v < db) { db = v; b = i; hb = true; } }   // by place: `over` does not tell every piece of a ride edge
       if (!ha && !hb) { const size_t z = e.points.size() - 1; const double u = std::hypot(e.points[0].x - r.x0, e.points[0].z - r.z0), v = std::hypot(e.points[z].x - r.x0, e.points[z].z - r.z0); if (std::min(u, v) > CUT) {  continue; } a = u < v ? 0 : z; ha = true; } const Row* use = &r; Row cut;
       if (!ha || !hb) { size_t& m = ha ? b : a; const double x = ha ? r.x1 : r.x0, z = ha ? r.z1 : r.z0; size_t last = e.points.size() - 1; const auto far = [&](size_t i) { return std::hypot(e.points[i].x - x, e.points[i].z - z); }; const size_t f = ha ? a : b; m = f == 0 ? last : f == last ? 0 : far(0) < far(last) ? 0 : last;

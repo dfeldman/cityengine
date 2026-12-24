@@ -5,6 +5,7 @@
 #include "look_port.h"
 #include "blobs_port.h"
 
+#include <unordered_set>
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -730,6 +731,7 @@ void CarFleet::drawParked(const ck::HeightFn& groundAt, double focusX, double fo
     if (p.real >= 0) {
       if (!m.real.up) { if (!m.real.on()) p.real = -1; continue; }
       if (!p.placed) m.placeParked(p, groundAt);
+      if (static const bool log = std::getenv("GP_CARLOG") != nullptr; log && dx * dx + dz * dz < 14400) { static std::unordered_set<const void*> told; if (told.insert(&p).second) std::fprintf(stderr, "PARKED x=%.1f z=%.1f heading %.0f body %d wear %d\n", p.st.x, p.st.z, p.st.heading * 57.29578, p.real, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.paris) / 2 % 64); }
       m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase, -1, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.paris)); m.parkedNowN++; continue;
     }
     if (!p.shape) { p.shape = m.shapeFor(p.key, p.spec); if (!p.shape) continue; }   // its body is still on the worker

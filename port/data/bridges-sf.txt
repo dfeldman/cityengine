@@ -2,7 +2,7 @@
 # Fields, parted by '|':   id | lat,lon | kind | height | width | rail | note
 #   id      a short name of your own, unique, no spaces (pond-bridge)
 #   lat,lon the middle of the bridge; matched to the nearest bridge middle within 12 m (MATCH in foot_low_make.cpp). A line that matches nothing prints one warning
-#   kind    timber | stone | steel | overpass | boardwalk (low timber, plain thin rails) | tea-arch (bowed, for gardens) | none (leave it wholly as it is baked)
+#   kind    timber | stone | steel | overpass | boardwalk (low timber, plain thin rails) | tea-arch (bowed, for gardens) | none (leave it wholly as it is baked) | gone (left out with its stairs: not drawn, not ridden)
 #   height  metres from what lies under the middle (water, ground, or the way beneath) up to the walking surface, as far as a slope of 7.5 % allows; '-' = by the rule. The ends always stay on their paths
 #   width   metres between the rails; '-' = as mapped
 #   rail    post (posts, top rail, two thin rails) | plain (posts, top rail, one thin rail) | curb (a low beam only) | none | '-' = the kind's own
@@ -28,7 +28,7 @@ sf-55 | 37.778366,-122.497145 | boardwalk | 0.3 | - | curb | known: boardwalk (O
 sf-72 | 37.787946,-122.490730 | none | - | - | - | judged: China Beach: a building's terrace; one end free at 6.2 m; 9 m long, now up to 9.1 m
 sf-73 | 37.828211,-122.490274 | timber | 0.3 | - | curb | judged: bare ground; 6 m long, now up to 0.2 m
 sf-93 | 37.793740,-122.483184 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); bluff; 79 m long, now up to 9.3 m
-sf-95 | 37.799286,-122.480650 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); bluff, slope below falsifies the height; 19 m long, now up to 21.7 m
+sf-95 | 37.799286,-122.480650 | gone | 0.8 | - | plain | known: wooden boardwalk (OSM); bluff, slope below falsifies the height; 19 m long, now up to 21.7 m; the tiles have flat ground 26 m under the top of its stairs: left out
 sf-98 | 37.770782,-122.479115 | stone | - | - | - | judged: over JFK Drive and a path, clear 6.1; WANTS: concrete; 37 m long, now up to 6.5 m
 sf-99 | 37.796093,-122.479034 | timber | 0.3 | - | curb | known: wood (OSM material); 6 m long, now up to 0.3 m
 sf-100 | 37.828883,-122.480022 | none | - | - | - | judged: over a service road by the Golden Gate's north end; mapped outline; 49 m long, now up to 19.6 m

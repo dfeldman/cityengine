@@ -22,6 +22,7 @@ TUNE(double, LEAST, 1.5);     // no edge shorter than this is cut (the crease of
 TUNE(int, PASSES, 5);
 TUNE(double, STEEP, 1.6);     // an edge steeper than this is a bank's or a wall's face (refine_walls.hpp made it): left alone
 TUNE(double, SINK, 0.12);     // the bare ground under a carriageway lies this much lower: it is never seen there, so it need not be cut to follow the road
+TUNE(bool, LEVEL_PARKS, true);
 TUNE(double, OFF_MOST, 1.0);  // a corner this far off the ground is not lying on it (a deck, a lid)
 
 inline bool lies(const TileMesh& m) {
@@ -81,6 +82,9 @@ inline Counts mesh(MeshBuilder& b, City& c, double near = NEAR, bool base = fals
 inline Counts tile(TileBuild& T, City& c) {
   Counts n; static const bool off = std::getenv("GP_NOCONFORM"); if (!ON || off || c.terrain->flat()) return n;
   static const bool whole = std::getenv("GP_NOTHIN"); Terrain& t = *c.terrain; thin::Rules R; R.tile = c.TILE; R.ground = [&](double x, double z) { return t.heightAt(x, z); }; R.keep = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };
+  // paths and lawns in parks come draped on the raw ground (the TypeScript drew them over everything); here the bare ground is levelled under every path and would hide them in shards on a slope (Mount Sutro)
+  if (LEVEL_PARKS) for (TileMesh& m : T.meshes) { const bool trail = m.name.rfind("trail:", 0) == 0; if (!trail && m.name.rfind("areas:", 0) != 0) continue; auto& P = m.b.positions;
+    for (size_t i = 0; i + 2 < P.size(); i += 3) { const double x = P[i], z = P[i + 2], raw = trail ? t.rawHeightAt(x, z) : t.grassHeightAt(x, z), up = t.heightAt(x, z) - raw; if (up > 0.02 && std::fabs(P[i + 1] - raw) < OFF_MOST && (trail || !c.grade.deckAt(x, z))) P[i + 1] += up; } }
   for (TileMesh& m : T.meshes) if (lies(m) && !m.b.indices.empty()) {
     const double near = nearOf(m); const bool base = bare(m); const Counts q = mesh(m.b, c, near, base); n.before += q.before; if (whole) { n.after += q.after; continue; }
     R.tol = [&, near, base](double x, double z) { const bool g = inGarden(c, x, z); return base && (g || c.grade.deckAt(x, z)) ? near + SINK * 0.6 : g || c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }

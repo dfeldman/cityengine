@@ -323,6 +323,21 @@ struct CityData {
   double hT_ = 0, hG_ = 0, hE_ = 0, hB_ = 0;
   const TileData* tileAt(const std::string& k) const { auto it = tileIdx.find(k); return it == tileIdx.end() ? nullptr : &tiles[it->second]; }
   bool has(const std::string& k) const { return tileIdx.count(k) > 0; }
+  // (port) a house on a slope whose roof would come out through the street above it by a little (Sausalito, 1.1 m: the rider sat under a white slab) ends below the street
+  static constexpr double STREET_OVER_HOUSE = 4.0, STREET_ROOF_UP = 2.5;   // metres the street must lie over the house's foot; a roof higher than this over the street is a real house
+  static bool inFlat_(const Flat& r, double x, double z) { bool o = false; for (size_t i = 0, j = r.size() - 2; i + 1 < r.size(); j = i, i += 2) if ((r[i + 1] > z) != (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; }
+  static void lowerUnderStreets(TileData& t) {
+    for (PackedBuilding& b : t.buildings) {
+      if (!b.baseY || !b.height || b.minHeight || b.partOf || b.ring.size() < 6) continue;
+      double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (size_t i = 0; i + 1 < b.ring.size(); i += 2) x0 = std::min(x0, b.ring[i]), x1 = std::max(x1, b.ring[i]), z0 = std::min(z0, b.ring[i + 1]), z1 = std::max(z1, b.ring[i + 1]);
+      double low = 1e18; for (const PackedEdge& e : t.edges) {
+        if (!e.heights || e.foot || e.bridge || e.tunnel || e.ramp) continue; const auto& H = *e.heights;
+        for (size_t k = 1; k * 2 + 1 < e.points.size() && k < H.size(); k++) { const double ax = e.points[k * 2 - 2], az = e.points[k * 2 - 1], bx = e.points[k * 2], bz = e.points[k * 2 + 1];
+          if (std::max(ax, bx) < x0 || std::min(ax, bx) > x1 || std::max(az, bz) < z0 || std::min(az, bz) > z1) continue; const int n = std::max(1, (int)std::ceil(std::hypot(bx - ax, bz - az)));
+          for (int q = 0; q <= n; q++) { const double u = (double)q / n; if (inFlat_(b.ring, ax + (bx - ax) * u, az + (bz - az) * u)) low = std::min(low, H[k - 1] + (H[k] - H[k - 1]) * u); } } }
+      const double roof = *b.baseY + *b.height; if (low < 1e17 && low - *b.baseY > STREET_OVER_HOUSE && roof > low - 0.4 && roof < low + STREET_ROOF_UP) { b.height = low - 0.6 - *b.baseY; b.roof = "flat"; b.roofHeight = 0; }
+    }
+  }
   /** City.ingest of one tile (x, z: its grid key; tx, ty: the file's own) */
   void ingestOne(TileData&& t, double tx, double ty, int x, int z, bool keepBuildingsIn) {
     const std::string key = t.key.empty() ? tileKeyStr(tx, ty) : t.key;
@@ -347,6 +362,7 @@ struct CityData {
       }
     }
     if (forgets) gradeIn[key] = std::move(mine);
+    lowerUnderStreets(t);
     { H h(hB_); if (keepBuildingsIn) buildingsIn[key] = t.buildings; }
     keys.push_back({x, z});
     tileIdx[key] = tiles.size();
