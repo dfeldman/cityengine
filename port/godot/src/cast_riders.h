@@ -24,7 +24,7 @@ class CastRiders {
   void drive(int kind, long id, double x, double y, double z, double heading, double pitch, double roll);
   static geo::twowheel::Fit fit(int kind);             // the machines are built round these
   /** the player. T: his frame's transform (12: three rows of turn and place) */
-  struct Player { double crank = 0, speed = 0, steer = 0, slope = 0; bool first = false, standing = false, hidden = false; float T[12]; };
+  struct Player { double crank = 0, speed = 0, steer = 0, slope = 0; bool first = false, standing = false, hidden = false, aimed = false; float T[12], look[9]; };      // look, if aimed: the camera's axes (right, up, ahead: columns), for the arms in first person
   void player(const Player& p); double playerBike() const; bool eye(double out[3]) const;
   void end();
   static CastRiders* now();

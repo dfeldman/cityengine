@@ -492,7 +492,7 @@ struct RidePort::Impl {
   geo::sim::bridgecars::Cars bridgeCars;
   std::unique_ptr<cityport::CarFleet> cars;  // cars_port.cpp: real carkit bodies for the traffic (null with GP_CARBOXES=1: the box placeholders)
   double camY = 2, camFx = 0, camFy = 0, camFz = 1;  // (and its height and forward, for the sky's life)
-  int lastAxis = 0; bool fpvOn = false, fpvStaged = false; Transform3D stagedEye; double fpvHeading = 0; float chaseFov = 0, chaseNear = 0;   // first person, and the chase camera's lens to put back
+  int lastAxis = 0; bool fpvOn = false, fpvStaged = false; Transform3D stagedEye; double fpvHeading = 0; bool fpvAimed = false; float fpvLook[9] = {}; float chaseFov = 0, chaseNear = 0;   // first person, and the chase camera's lens to put back
   double camX = 0, camZ = 0; bool haveCam = false;  // the camera in the TS frame, for the cars' near/far split
   // stats
   long built = 0, unloaded = 0, dropped = 0, nanFrames = 0, stalls = 0, frames = 0;
@@ -652,7 +652,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer);
     if (dressed && m.haveOut && std::isfinite(m.out.at.x) && std::isfinite(m.out.groundY)) {   // people: the player, in the frame his node is given further down this tick
       const geo::ride::FrameOut& o = m.out; const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt; const Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch); const float at[3] = {(float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z};
-      cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) m.crowdF->riderElsewhere(m.castR->playerBike(), e); }
+      cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.aimed = m.fpvOn && m.fpvAimed; if (p.aimed) std::memcpy(p.look, m.fpvLook, sizeof p.look); p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) m.crowdF->riderElsewhere(m.castR->playerBike(), e); }
     m.crowdF->end(); }
   DSM("crowd");
   flushFleet(m.fCar); flushFleet(m.fBus); flushFleet(m.fTwo); if (m.scoot) for (auto& t : m.fTwoM) flushFleet(t); if (m.motos) { for (auto& t : m.fMotoFar) flushFleet(t); const auto some = [](RidePort::Impl::Fleet& t) { if (t.n || t.mm->get_visible_instance_count()) flushFleet(t); }; some(m.fKickFar); for (auto& q : m.fLook) for (auto& t : q) some(t); } flushFleet(m.fWalk); flushFleet(m.fCycle);
@@ -1703,7 +1703,7 @@ void RidePort::_process(double delta) {
     constexpr double FPV_MIN_Z = 0.3, FPV_FOV = 1.4, FPV_PITCH = 0.4, FPV_ROLL = 0.6, FPV_TURN = 10, FPV_LEAN_MAX = 0.35;   // game.ts:3158 FPV
     double el[3]; const bool fpv = cam && (o.view >= 0 ? o.view == 0 : firstPerson) && !freeCamera && !lookCam.on && !o.riding && m.crowdF && m.crowdF->riderEye(o.state.crank, el);
     if (cam && fpv != m.fpvOn) {
-      m.fpvOn = fpv; if (fpv) { m.fpvHeading = o.pose.heading; m.chaseFov = cam->get_fov() - (float)m.feltFov; m.chaseNear = cam->get_near(); }
+      m.fpvOn = fpv; m.fpvAimed = false; if (fpv) { m.fpvHeading = o.pose.heading; m.chaseFov = cam->get_fov() - (float)m.feltFov; m.chaseNear = cam->get_near(); }
       cam->set_fov(fpv ? (float)(FPV_FOV * 180 / 3.14159265358979) : m.chaseFov); cam->set_near(fpv ? (float)FPV_MIN_Z : m.chaseNear);
     }
     if (cam && !fpv && !freeCamera) {   // game.ts:4304
@@ -1715,6 +1715,7 @@ void RidePort::_process(double delta) {
       const Vector3 e = m.rider->get_transform().xform(Vector3((float)el[0], (float)el[1], (float)el[2])) + Vector3(0, (float)((1 - BOB_BIKE) * o.bob), 0);
       const double ahead = o.target.y - 1.9 + 0.4 * o.tuck, tilt = std::atan2(ahead + 1.3 - e.y, 12) - FPV_PITCH, roll = FPV_ROLL * std::clamp(o.pose.lean, -FPV_LEAN_MAX, FPV_LEAN_MAX);   // (ahead: the road's height there, out of the chase camera's aim)
       const Basis look = Basis(Vector3(0, 1, 0), (float)m.fpvHeading) * Basis(Vector3(1, 0, 0), (float)-tilt) * Basis(Vector3(0, 0, 1), (float)roll);
+      for (int r = 0; r < 3; r++) for (int k = 0; k < 3; k++) m.fpvLook[r * 3 + k] = (float)look.rows[r][k]; m.fpvAimed = true;      // the arms' shoulders keep to it (cast_riders.cpp player)
       const Vector3 fwd = look.get_column(2), up = look.get_column(1), at(e.x, e.y, -e.z);
       cam->look_at_from_position(at, at + Vector3(fwd.x, fwd.y, -fwd.z), Vector3(up.x, up.y, -up.z));
     } else if (cam && !freeCamera && std::isfinite(o.eye.x) && std::isfinite(o.target.x)) {
@@ -1751,7 +1752,7 @@ void RidePort::_process(double delta) {
             const auto& w = v[n]; const double y = w.y + num("GP_SHOT_UP", 1.2), R = num("GP_SHOT_R", 3), a = w.heading + num("GP_SHOT_TURN", 0.35); const Vector3 h((float)w.x, (float)y, (float)-w.z); cam->look_at_from_position(h + Vector3((float)(std::sin(a) * R), (float)(R * 0.12), (float)(-std::cos(a) * R)), h, Vector3(0, 1, 0)); }
         }
         if (lookCam.on) {
-          double turned = 0; if (lookCam.car >= 20) { double qh; if (m.trams && m.trams->lookCar((int)lookCam.car, lookCam.x, lookCam.z, qh)) turned = qh; } else if (lookCam.car > 10) { double qh; if (m.castR && m.castR->nearest((int)lookCam.car, lookCam.x, lookCam.z, qh)) turned = qh; } else if (lookCam.car > 0 && m.cars) { double qx, qy, qz, qh; if (m.cars->nearestCar(qx, qy, qz, qh)) { lookCam.x = qx; lookCam.z = qz; } }   // (test: the car nearest the eye)
+          double turned = 0; if (lookCam.car >= 20 && lookCam.car < 24) { double qh; if (m.trams && m.trams->lookCar((int)lookCam.car, lookCam.x, lookCam.z, qh)) turned = qh; } else if (lookCam.car > 10) { double qh; if (m.castR && m.castR->nearest((int)lookCam.car, lookCam.x, lookCam.z, qh)) turned = qh; } else if (lookCam.car > 0 && m.cars) { double qx, qy, qz, qh; if (m.cars->nearestCar(qx, qy, qz, qh)) { lookCam.x = qx; lookCam.z = qz; } }   // (test: the car nearest the eye)
           const Look& L = lookCam; const double b = L.bearing * 3.14159265358979 / 180 + turned + L.turn, ex = L.x + std::sin(b) * L.dist, ez = L.z + std::cos(b) * L.dist, own = L.y, gy = std::isnan(own) ? m.rideCity.heightAt(L.x, L.z) : own, ey = std::isnan(own) ? m.rideCity.heightAt(ex, ez) : own;
           cam->set_fov((float)L.fov); cam->look_at_from_position(Vector3((float)ex, (float)(std::max(ey, L.dist > 400 ? gy : ey) + L.up), (float)-ez), Vector3((float)L.x, (float)(gy + L.aim), (float)-L.z), std::fabs(L.dist) < 0.5 ? Vector3(0, 0, -1) : Vector3(0, 1, 0));
         } else if (lok) cam->look_at_from_position(cok ? Vector3((float)cxx, (float)cyy, (float)-czz) : cam->get_global_position(), Vector3((float)lx, (float)ly, (float)-lz), Vector3(0, 1, 0));

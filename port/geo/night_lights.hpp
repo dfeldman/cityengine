@@ -76,7 +76,7 @@ inline bool plain(const PackedEdge& e) { return !(e.bridge || e.tunnel || e.bore
 /** a cafe terrace: two slim poles at the kerb side, a string between them, and strings to and fro to the wall */
 inline void terrace(Out& o, const In& in, const Front& f, const C3& c) {
   const double D = std::min(1.4 + (f.rows - 1) * 1.45, f.depth - 1.4), A = f.along / 2 + 0.25; const auto at = [&](double a, double d) { return P3{f.x + f.ux * a + f.nx * d, 0, f.z + f.uz * a + f.nz * d}; };
-  P3 q[2] = {at(-A, D), at(A, D)}; for (P3& p : q) { if (clearOf(in.ridden, {p.x, p.z}) < 0.3 || in.solid(p.x, p.z)) return; p.y = in.ground(p.x, p.z) + 0.15; }
+  P3 q[2] = {at(-A, D), at(A, D)}; for (P3& p : q) { if (clearOf(in.ridden, {p.x, p.z}) < 0.3 || in.solid(p.x, p.z)) return; for (const auto& e : in.edges) if (!e.foot) for (size_t i = 3; i < e.points.size(); i += 2) if (fence::pd({p.x, p.z}, {e.points[i - 3], e.points[i - 2]}, {e.points[i - 1], e.points[i]}) < e.width / 2 + 0.35) return; p.y = in.ground(p.x, p.z) + 0.15; }
   for (const P3& p : q) o.stands.push_back({p.x, p.y, p.z, std::atan2(f.nx, f.nz), POLE});
   const auto front = [&](double u) { P3 p = at(-A + 2 * A * u, D); p.y = q[0].y + (q[1].y - q[0].y) * u + TERRACE_POLE - 0.9 * u * (1 - u); return p; };
   const auto wall = [&](double u) { P3 p = at((-A + 2 * A * u) * 0.97, 0.06); p.y = in.ground(p.x, p.z) + 0.15 + TERRACE_WALL; return p; };

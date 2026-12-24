@@ -69,6 +69,7 @@ elseif(NOT EMSCRIPTEN)   # Linux without a window. GL_SYS: where the GL and EGL 
   endif()
 else()
   list(APPEND ENGINE src/render.cpp src/platform_web.cpp)
+  set_source_files_properties(src/platform_web.cpp PROPERTIES COMPILE_DEFINITIONS NDEBUG)   # the same
 endif()
 add_executable(cityride ${ENGINE} ${GLUE})
 target_include_directories(cityride PRIVATE include src app ${PORT}/geo ${PORT}/godot/src ${T}/stb ${T}/cgltf ${T}/sokol ${T}/sokol/util)
