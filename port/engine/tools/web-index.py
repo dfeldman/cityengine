@@ -9,6 +9,8 @@ for d in {os.path.dirname(k) for k in keys} | {'port/assets'}:
     if d.endswith('/v3') or not os.path.isdir(disk(d)): continue
     for n in os.listdir(disk(d)):
         if n[0] != '.' and os.path.isfile(disk(d) + '/' + n): keys.add(d + '/' + n)
+for d in ('public/traced', 'public/murals', 'public/affiches', 'public/flags', 'public/rocks', 'public/shop-interiors', 'public/facades', 'public/patches', 'public/landmarks', 'public/models', 'public/palms', 'public/roads', 'public/sftrees', 'port/assets', 'port/tune', 'data'):   # newer than the packs' lists: whole
+    for a, _, fs in os.walk(R + '/' + d, followlinks=True): keys |= {os.path.relpath(a, R) + '/' + n for n in fs if n[0] != '.'}
 os.makedirs(R + '/port/build/web', exist_ok=True); n = 0
 with open(R + '/port/build/web/index.txt', 'w') as o:
     for k in sorted(keys):

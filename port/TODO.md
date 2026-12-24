@@ -150,3 +150,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Tests with stored results (grade_test, city_roads_test, city_ground_test) not run since these rules: wooden ramps, beach paths.
 - Far jumps work on the Mac (three jumps, 23 Dec); the empty city after a jump was the slow rented machine (raise its wait). F5 (camera in walls) still to be judged: do it on the Mac.
 - Look at the Bois de Boulogne's floor (wood-inside-park rule may have turned it green) and run grade_test, city_roads_test, city_ground_test.
+- SF houses (odds.md): roof gear drawn at every distance (give it levels), building triangles +60 % in the Sunset, frame time unmeasured; roof colours from the air (pale flats, orange tiles); fillers seen close; H9 not ticked.
