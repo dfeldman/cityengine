@@ -161,3 +161,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - From the kerb look-over: backpack straps from the front, SF open lane still plain, mattress/tree guards/container/runners unseen, Tuileries lawns after the ground cure.
 - Mapped sidewalks inside the carriageway (road too wide in our data; Mission Bay Blvd North 37.771304,-122.387314: 16 m, edge 0.4 m inside the wall): a pass over the road data with ride graph and lanes; needs care and perhaps a rebake.
 - (owner: no better collision for now) Only for looks: bollards on the ridden line: steel one at 48.862568,2.310942 (27 passes) and 79 potelets; last cone and bicycle near a lane (works_test, kerb_test FAIL 1 in Paris).
+- Player's outfits are down to 4 bodies in many colours since the arm-end cure (cowboy shirt and grey-green dropped: elbows puff up): more bodies with whole sleeves.

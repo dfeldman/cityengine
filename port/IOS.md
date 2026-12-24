@@ -45,9 +45,10 @@ Without bounced light a street gets a fixed share of the open sky instead (`STRE
 | viewRing | tiles round the rider | 1 | 1 | 2 |
 | midRing | landmarks, tiles | 3 | 4 | 5 |
 | lodThreshold | mesh error, pixels | 8 | 5 | 4 |
-| crowdRange | people, m | 30 | 60 | 80 |
-| carFar | moving cars, m | 30 | 45 | 60 |
-| parkedRange | parked cars, m | 30 | 60 | 90 |
+| crowdRange | people, m (thin from folkThin 22 / 32) | 110 | 115 | 80 |
+| carFar | moving cars built by carkit, m | 30 | 45 | 60 |
+| carThin, carReach | real cars: thin from, box from, m | 30, 170 | 42, 180 | - |
+| parkedRange | parked cars, m | 150 | 160 | 90 |
 | grass | lawns: tufts | 0 | 1 | 1 |
 | plants | pots and shrubs | 0 | 1 | 1 |
 | terraces | cafe terraces | 0 | 1 | 1 |
@@ -59,6 +60,11 @@ Without bounced light a street gets a fixed share of the open sky instead (`STRE
 | critters | small animals | 0 | 0 | 1 |
 
 `--cap=30|60` caps the frames (the measured rides use 60).
+
+## Thin bodies far off
+
+LOW and MIDDLE draw cars and people much farther than before, as thin bodies made at load from the simplest model (`geo/far_form.hpp`: a car 380 triangles with its own paint, glass and round wheels; a person 240 with bones and clothes; no shadow). `carNear` / `folkNear` end the full bodies sooner, and whoever is behind the eye is left out (`godot/src/far_view.h`): that pays for it.
+No new shader. HIGH has none yet (its fields are 0: as before). `carThin = 0`, `folkThin = 0` switch it off. State, numbers and what is open (the fences round tree beds too): `build/live/notes/far-forms.md`.
 
 ## Measuring
 

@@ -103,3 +103,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 23 Dec, iPhone: much z-fighting on the small fences around trees.
 - Owner, 23 Dec, iPhone: boxes turn into cars, and pedestrians appear, only when quite close.
 - Owner, 23 Dec, phone: no key letters (Y, N, O, R, K, Esc) where there is no keyboard; the hint itself must be a button to tap. (in the code 23 Dec, not seen on the phone yet)
+- LATER, low priority, when current work is done (owner, 23 Dec): FOOD IN THE BASKET while a delivery is in progress, models by FLUX picture + Modly in one large batch on ml1 (after the props batch): small takeout bags, takeout boxes, baguettes, croissants, coffee in a takeout cup, wine, ice cream cartons, odd ones such as a rotisserie chicken or a whole lobster, and more. Match the order's own item (engine/app food_index.hpp names them), sized for the basket, seen in first person; low triangles (about 1,000 to 2,000); gone when delivered.
