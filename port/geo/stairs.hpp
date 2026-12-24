@@ -14,6 +14,7 @@
 #include "landmarks/models.hpp"
 #include "layers.hpp"
 #include "mesh_builder.hpp"
+#include "quay_steps.hpp"
 
 namespace geo {
 namespace stairs {
@@ -126,6 +127,8 @@ struct StairsLayer {
   std::vector<Painted> painted;
   std::vector<Painted> built;   // (port) places where a landmark's model draws its own steps: no public flight there (its handrails stood out of the porch of the Sacre-Coeur)
   std::function<bool(double, double)> drawnBy;       // City.inCover (empty on a fresh City)
+  const std::vector<QuayWall>* quayWalls = nullptr;   // (port) the quay walls: where one with a parapet runs beside a stair, that is its guard
+  mutable std::function<void(const std::vector<quaysteps::P3>&, double width, bool drawn)> quaySaid;   // (port) what became of each stair along the quay walls, for tests/quay_steps.cpp
   mutable int skippedSpecial = 0, builtSpecial = 0;  // named / quay flights drawn nowhere (no `special` hook) / built whole as flights and landings
 
   std::vector<TileMesh> build(const Near& near, const Rect& rect) const {
@@ -170,7 +173,7 @@ struct StairsLayer {
     }
     std::vector<TileMesh> res;
     if (flights.empty()) return res;
-    MeshBuilder out;
+    MeshBuilder out, quayOut;
     auto inRect = [&](double x, double z) { return x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1; };
     std::vector<RoadP> roads;
     for (const PackedEdge* r : near.edges)
@@ -197,9 +200,19 @@ struct StairsLayer {
         quay = (double)n >= QUAY_STAIR_NEAR * (double)pts.size();
       }
       if (isNamed || quay) {  // stairs.ts:167
-        if (!special) { skippedSpecial++; continue; }
+        const bool ours = !isNamed && worn && quaysteps::on();   // (port) quay_steps.hpp
+        if (!special && !ours) { skippedSpecial++; continue; }
         const Pt& mid = pts[(size_t)std::floor((double)pts.size() / 2)];
         if (!inRect(mid.x, mid.z)) continue;
+        if (ours) {
+          std::vector<quaysteps::P3> q; for (size_t i = 0; i < pts.size(); i++) if (q.empty() || std::hypot(pts[i].x - q.back().x, pts[i].z - q.back().z) > .05) q.push_back({pts[i].x, pts[i].z, cut->ys[i]});
+          if (q.size() < 2) continue; const double wide = jsMax(1.6, e.width == 0 ? 2.4 : e.width); const auto hAt = [&](double x, double z) { return terrain->heightAt(x, z); };
+          const auto bridge = [&](double x, double z, double y) { for (const PackedEdge* r : near.edges) if (r->kind != "steps" && (r->bridge || (r->layer && *r->layer > 0)) && r->heights) { const auto w = unpackPoints(r->points); for (size_t i = 0; i + 1 < w.size() && i + 1 < r->heights->size(); i++) { const double dx = w[i + 1].x - w[i].x, dz = w[i + 1].z - w[i].z, l2 = jsMax(1e-6, dx * dx + dz * dz), t = jsMax(0, jsMin(1, ((x - w[i].x) * dx + (z - w[i].z) * dz) / l2)); if (std::hypot(w[i].x + dx * t - x, w[i].z + dz * t - z) < r->width / 2 + 2.5 && std::fabs((*r->heights)[i] + ((*r->heights)[i + 1] - (*r->heights)[i]) * t - y) < quaysteps::MEETS) return true; } } return false; };
+          const bool ok = quaysteps::leads(hAt, bridge, q, wide / 2); if (quaySaid) quaySaid(q, wide, ok);
+          if (ok) { std::vector<const QuayWall*> by; if (quayWalls) for (const QuayWall& w : *quayWalls) if (w.parapet ? *w.parapet > 0 : w.top - w.low >= 3.2) { const double r = std::hypot(w.bx - w.ax, w.bz - w.az) / 2 + 45; if (std::fabs((w.ax + w.bx) / 2 - q[0].x) < r && std::fabs((w.az + w.bz) / 2 - q[0].z) < r) by.push_back(&w); }
+            quaysteps::build(quayOut, q, wide, hAt, [&](double x, double z, double pave) { for (const QuayWall* w : by) { const double l = jsMax(.05, std::hypot(w->bx - w->ax, w->bz - w->az)), ux = (w->bx - w->ax) / l, uz = (w->bz - w->az) / l, t = (x - w->ax) * ux + (z - w->az) * uz; if (t > -.1 && t < l + .1 && std::fabs((x - w->ax) * uz - (z - w->az) * ux) < quaysteps::WALL_NEAR && w->top > pave - .5) return true; } return false; }); builtSpecial++; }
+          continue;
+        }
         std::vector<double> line;
         for (size_t i = 0; i < pts.size(); i++) { line.push_back(pts[i].x); line.push_back(pts[i].z); line.push_back(cut->ys[i]); }
         special(out, isNamed ? *e.name : std::string(), line, e.width == 0 ? 2.4 : e.width);
@@ -304,6 +317,7 @@ struct StairsLayer {
         }
       }
     }
+    if (!quayOut.indices.empty()) res.push_back({"stairs:quay:" + near.key, 3, "cartoonQuay", std::move(quayOut)});
     if (out.indices.empty()) return res;
     res.push_back({"stairs:" + near.key, 3, "cartoonLandmark", std::move(out)});
     return res;

@@ -1911,8 +1911,9 @@ void RidePort::take_exit(double edge) {
 }
 std::string RidePort::sound_city() const { return I && I->region == "paris" ? "paris" : "sf"; }
 bool RidePort::sound_world(snd::World& w, bool full) {
-  if (!I || !ready || !I->haveOut || !I->loop || paused) return false; Impl& m = *I; const auto& o = m.out; w.t = m.simT(); w.x = o.at.x; w.z = o.at.z; w.y = o.groundY; w.heading = o.heading; w.speed = o.state.speed; if (!full) return true;
+  if (!I || !ready || !I->haveOut || !I->loop || paused) return false; Impl& m = *I; const auto& o = m.out; w.t = m.simT(); w.x = o.at.x; w.z = o.at.z; w.y = o.groundY; w.heading = o.heading; w.speed = o.state.speed;
   if (m.haveCam && std::hypot(m.camFx, m.camFz) > .2) w.heading = std::atan2(m.camFx, m.camFz);   // the ears look where the picture looks
+  if (!full) return true;
   w.city = sound_city(); w.coasting = o.state.coasting; w.working = o.state.working; w.braking = o.state.braking; w.aboard = m.transit && m.transit->aboard();
   if (const geo::ride::RideEdge* e = m.nav ? m.graph->findEdge(m.nav->mapEdgeId()) : nullptr) { w.surface = e->surface.str(); w.streetKind = e->kind.str(); w.width = std::isnan(e->width) ? 6 : e->width; w.tunnel = e->tunnel; }
   if (!w.xz) { double a0 = 0, o0 = 0, a1 = 0, o1 = 0; if (to_ll(0, 0, a0, o0) && to_ll(1000, 1000, a1, o1)) w.xz = [=](double la, double lo) { return std::pair<double, double>{(lo - o0) / (o1 - o0) * 1000, (la - a0) / (a1 - a0) * 1000}; }; }

@@ -12,6 +12,7 @@ TUNE(double, S_CLICK, .16); TUNE(double, S_CHAIN, .10); TUNE(double, S_TYRE, .30
 TUNE(double, S_CAR, .85); TUNE(double, S_IDLE, .22); TUNE(double, S_BED, .75); TUNE(double, S_CALL, .55); TUNE(double, S_WATER, .9); TUNE(double, S_BUSK, .9); TUNE(double, S_TRAIN, .8); TUNE(double, S_BELL, .5); TUNE(double, S_DOG, .35); TUNE(double, S_WINGS, .45);
 TUNE(int, S_CARS_NEAR, 3);        // so many cars with a place of their own; the rest is the bed
 TUNE(double, S_CAR_REACH, 45); TUNE(double, S_BUSK_REACH, 55); TUNE(double, S_WATER_REACH, 90); TUNE(double, S_FALL_REACH, 170); TUNE(double, S_TRAIN_REACH, 90);
+TUNE(double, S_OCEAN_X, 8790);     // m west of the San Francisco origin: the waterline of Ocean Beach
 TUNE(double, S_ZONE_STAY, 6);     // s a new kind of area must last before the beds turn to it
 TUNE(double, S_MUSIC_STAY, 90);   // s a song's kind of area must last before another song may come (nothing plays yet)
 TUNE(double, S_DOG_GAP, 45); TUNE(double, S_WINGS_GAP, 14); TUNE(double, S_BELL_GAP, 40);
@@ -80,8 +81,9 @@ class Scene {
       for (const Ring& r : p->rings) { double nx = 0, nz = 0; const double d = toRing(r, w.x, w.z, nx, nz, r.kind == A_SEA ? 260 : 60); if (d > 1e8 || (r.kind == A_SQUARE && std::min(r.x1 - r.x0, r.z1 - r.z0) < 35)) continue; if (r.kind == A_WATER) { const bool pond = std::max(r.x1 - r.x0, r.z1 - r.z0) < 60; if (!pond && d < waterD_) waterD_ = d, wx_ = nx, wz_ = nz; } else if (r.kind == A_SEA) { if (d < seaD_) seaD_ = d, sx_ = nx, sz_ = nz; } else { double& o = r.kind == A_PARK ? parkD : r.kind == A_WOOD ? woodD : r.kind == A_CEMETERY ? cemD : sqD; o = std::min(o, d); } }
       for (const auto& f : p->fountains) if (std::hypot(f[0] - w.x, f[1] - w.z) < S_WATER_REACH) founts_.push_back({f[0], w.y, f[1], f[2]});
     }
+    if (w.city == "sf" && w.z > -8000 && w.z < -1500) { const double d = std::max(0.0, w.x + S_OCEAN_X); if (d < 260 && d < seaD_) seaD_ = d, sx_ = -S_OCEAN_X, sz_ = w.z; }   // (the open sea is no area of the tiles: Ocean Beach runs straight north)
     double b = 0; for (const Mover& c : w.cars) { const double d = std::hypot(c.x - w.x, c.z - w.z); if (d < 130) b += (c.still ? .35 : .5 + c.speed / 14) * (1 - d / 130); } busy_ += (b - busy_) * .15;   // the traffic round here, seen over some seconds
-    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : seaD_ < 240 ? (sf && w.x < -5000 ? "ocean" : "bay") : waterD_ < 45 ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
+    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : seaD_ < 240 ? (sf && w.x < -5000 ? "ocean" : "bay") : waterD_ < 45 && !(sf && (parkD < 3 || w.park)) ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
     if (zone.empty()) zone = now, zoneAt_ = w.t; if (now != next_) next_ = now, nextAt_ = w.t; if (next_ != zone && w.t - nextAt_ >= S_ZONE_STAY) zone = next_, zoneAt_ = w.t;
     if (auto z = zones.find(zone); z != zones.end() && !z->second.music.empty() && z->second.music != musicArea && w.t - musicAt_ >= S_MUSIC_STAY) musicArea = z->second.music, musicAt_ = w.t;
   }

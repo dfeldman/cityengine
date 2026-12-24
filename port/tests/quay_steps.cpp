@@ -38,9 +38,9 @@ int main(int argc, char** argv) {
         std::vector<quays::Planting> pl; quaycut::log = &made; for (auto& m : ql->build(n, Rect{k.first * T, k.second * T, (k.first + 1) * T, (k.second + 1) * T}, pl)) if (m.mat == "cartoonQuay") tb.meshes.push_back(std::move(m)); } }
     Tris solid; for (auto& m : tb.meshes) if (m.mat != "occluder") for (const char* p : {"quay", "retaining:", "bankwall:", "bankedge:", "bridge", "ramp", "stair", "fence", "rail"}) if (m.name.rfind(p, 0) == 0 || (p[0] == 'q' && m.mat == "cartoonQuay")) { solid.add(m.b, true); break; }
     static std::vector<quays::Water> W = quays::prepareWater(city.water, *city.terrain, city.region["riverDrop"].num(0)); const auto wet = [&](double x, double z) { for (auto& w : W) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && w.wet(x, z)) return true; return false; };
-    static std::unique_ptr<stairs::StairsLayer> sl; if (!sl) { sl = std::make_unique<stairs::StairsLayer>(); sl->worn = true; sl->terrain = city.terrain.get(); }
+    static std::unique_ptr<stairs::StairsLayer> sl; if (!sl) { sl = std::make_unique<stairs::StairsLayer>(); sl->worn = !std::getenv("GP_OLDQUAYSTEPS"); sl->terrain = city.terrain.get(); sl->quayWalls = &city.quayWalls; }
     Near n; n.key = tileKeyStr(k.first, k.second); n.tile = cd.tileAt(n.key); if (!n.tile) continue; std::set<double> ed; for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) if (const TileData* t = cd.tileAt(tileKeyStr(k.first + a, k.second + b))) for (const PackedEdge& e : t->edges) if (ed.insert(e.id).second) n.edges.push_back(&e);
-    sl->special = [&](MeshBuilder& out, const std::string&, const std::vector<double>& q, double width) {
+    const auto said = [&](const std::vector<double>& q, double width, bool drawn) {
       const size_t N = q.size() / 3; double L = 0; for (size_t i = 1; i < N; i++) L += std::hypot(q[i * 3] - q[i * 3 - 3], q[i * 3 + 1] - q[i * 3 - 2]);
       const double x = q[(N / 2) * 3], z = q[(N / 2) * 3 + 1]; if (!spots.empty()) { bool in = false; for (auto& s : spots) in |= std::hypot(x - s.x, z - s.z) < s.r; if (!in) return; }
       bool river = false; for (double r : {8., 20., 40., 60.}) for (int a = 0; a < 12 && !river; a++) river = wet(x + r * std::cos(a * M_PI / 6), z + r * std::sin(a * M_PI / 6));
@@ -48,7 +48,15 @@ int main(int argc, char** argv) {
       double done = 0; for (size_t i = 0; i + 1 < N; i++) { const double ax = q[i * 3], az = q[i * 3 + 1], bx = q[i * 3 + 3], bz = q[i * 3 + 4], l = std::hypot(bx - ax, bz - az), ux = (bx - ax) / std::max(l, .01), uz = (bz - az) / std::max(l, .01);
         for (double s = 0; s < l; s += 1) { const double px = ax + ux * s, pz = az + uz * s, y = q[i * 3 + 2] + (q[i * 3 + 5] - q[i * 3 + 2]) * s / l, g = ground.near(px, pz, y), hl = ground.near(px - uz * (w + .6), pz + ux * (w + .6), y), hr = ground.near(px + uz * (w + .6), pz - ux * (w + .6), y); if (!std::isnan(g)) { most = std::max(most, y - g); least = std::min(least, y - g); all++; up += y - g > .5; } char b[90]; std::snprintf(b, 90, " %.1f/%.1f/%.1f,%.1f", y, g, hl, hr); if ((int)done % 2 == 0) row += b; done++; } }
       eA = q[2] - ground.near(q[0], q[1], q[2]); eB = q[N * 3 - 1] - ground.near(q[N * 3 - 3], q[N * 3 - 2], q[N * 3 - 1]);
-      std::printf("STEP%s %.6f,%.6f L %5.1f w %.1f rise %5.2f ends %5.2f %5.2f over %5.2f under %5.2f up %d/%d |%s\n", river ? "R" : "-", lat0 + z / KZ, lon0 + x / KX, L, w * 2, rise, eA, eB, most, least, up, all, spots.empty() ? "" : row.c_str()); };
-    sl->build(n, Rect{k.first * T, k.second * T, (k.first + 1) * T, (k.second + 1) * T}); std::fflush(stdout);
+      std::printf("STEP%s %s %.6f,%.6f L %5.1f w %.1f rise %5.2f ends %5.2f %5.2f over %5.2f under %5.2f up %d/%d |%s\n", river ? "R" : "-", drawn ? "drawn" : "LEFT-OUT", lat0 + z / KZ, lon0 + x / KX, L, w * 2, rise, eA, eB, most, least, up, all, spots.empty() ? "" : row.c_str()); };
+    sl->special = [&](MeshBuilder&, const std::string&, const std::vector<double>& q, double w) { said(q, w, true); };
+    std::vector<std::pair<std::vector<quaysteps::P3>, double>> F2; sl->quaySaid = [&](const std::vector<quaysteps::P3>& p, double w, bool ok) { std::vector<double> q; for (auto& a : p) { q.push_back(a.x); q.push_back(a.z); q.push_back(a.y); } said(q, w, ok); if (ok) F2.push_back({p, w}); };
+    auto sm = sl->build(n, Rect{k.first * T, k.second * T, (k.first + 1) * T, (k.second + 1) * T}); for (auto& m : sm) solid.add(m.b, true);
+    // open drops beside the drawn flights: ground more than a metre over the treads within 1.6 m of the side, nothing between that stands .6 m over it; and treads a metre over the ground without a side
+    for (auto& [p, w] : F2) { double open = 0, all = 0, oU = 0, oD = 0; for (size_t i = 0; i + 1 < p.size(); i++) { const double l = std::hypot(p[i + 1].x - p[i].x, p[i + 1].z - p[i].z), dx = (p[i + 1].x - p[i].x) / l, dz = (p[i + 1].z - p[i].z) / l;
+        for (double t = .5; t < l; t += 1) for (double s : {-1., 1.}) { const double y = p[i].y + (p[i + 1].y - p[i].y) * t / l, x = p[i].x + dx * t, z = p[i].z + dz * t; const auto g = [&](double o) { return ground.near(x - dz * s * o, z + dx * s * o, y); }; const double h = std::max(g(w / 2 + .9), g(w / 2 + 1.6)), low = g(w / 2 + .9); all++; const double hi = std::max(h, y); if (!(h > y + 1) && !(low < y - 1)) continue;
+          bool shut = false; for (double o = w / 2 - .1; o < w / 2 + 2 && !shut; o += .1) { const double q = solid.near(x - dz * s * o, z + dx * s * o, 1e4); shut = !std::isnan(q) && q > hi + .55; } if (!shut) { open++; (h > y + 1 ? oU : oD)++; } } }
+      std::printf("SIDE %.6f,%.6f up %.0f down %.0f open %.0f of %.0f m\n", lat0 + p[p.size() / 2].z / KZ, lon0 + p[p.size() / 2].x / KX, oU, oD, open, all); }
+    std::fflush(stdout);
   }
 }

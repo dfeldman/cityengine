@@ -1,6 +1,45 @@
-# Sound: the plan (C++ port only)
-Written 2026-12-23. Nothing here is built yet. "Open" marks what has not been checked.
+# Sound (C++ port only)
+Plan of 2026-12-23; first version built 2026-12-24. This part says what is there; the plan below stays for what is open. Where they differ, this part and the owner's words win: **traffic is a bed plus at most three passing cars; no spoken words; everything optional.**
 
+## Built
+| Piece | Where |
+|---|---|
+| Mixer: 24 places + 2 for music, six groups, side with ear delay, distance, air, limiter at -1 dB, no lock and no memory call in the device's thread | `engine/app/sound_mix.hpp` |
+| Banks: read whole, stay packed, every clip is unpacked as it plays | `engine/app/sound_bank.hpp` |
+| Device, cues, switches, recording | `engine/app/sound.cpp` |
+| What should sound, 5 times a second | `geo/sound_scene.hpp`, filled by `RidePort::sound_world` |
+| Kinds of area, their beds and calls, places with a sound of their own (falls, fountains, bells, foghorn, sea lions) | `tune/sound/zones.conf` (packed into the shared bank) |
+| Cutting and packing, refuses a bank over its limit (shared 6 MB, city 4 MB) | `tools/sound-bank.py`, on ml1 (builder has no ffmpeg) |
+| Tests | `tests/sound_mix_test.cpp`, `tests/sound_scene_test.cpp`: `zsh build/live/sound/smt.sh`; rides: `build/live/sound/listen.py` |
+
+**Size:** shared 4.72 MB, Paris 1.62, San Francisco 1.26: 7.6 MB from 772 MB of originals (of 2.4 GB). Table per clip: `build/live/sound/bank/table.txt`. All mono, 16 to 32 kHz, Vorbis quality 1. Whether that damages anything has not been compared, neither by spectrum nor by ear.
+**Beds** are one mono loop of 30 to 40 s played twice, left and right, from different places and at slightly different speeds.
+
+## Switches
+- `sound.all` "All sound", over everything, cues included. Off gives the device back and stops the unpacking thread; banks are not read. On works at once.
+- `sound.street` off / quiet / normal / loud, **off by default**; below it `sound.bike` and `sound.nature`. `sound` is the short cues, as before. `sound.music` and `sound.voices` exist (0) but have no row in the menu until there is something to play.
+- `GP_SOUND=1` street on, `GP_SOUND=off` as "All sound" off, `GP_SOUNDREC=file.wav` writes the mix and `file.wav.txt` what began when.
+- **Other apps:** sokol set the iPhone's audio session to Playback, which stops a podcast, before we changed it to Ambient. Now Ambient + mix with others from the start (`third_party/sokol/sokol_audio.h`, one line of ours; keep it when sokol is updated). Not tried on a phone.
+- **Cues without a twin on screen:** pick up, spoiled and delivered have a banner or slip. Bump has `bumpBanner`; that it shows for every bump, and that levelling up shows on the slip, was read in the code or assumed, not seen.
+
+## Room for music and voices (nothing is filled)
+- **Groups** cues, bike, street, nature, music, voices, each with its own level.
+- **Bank rows** carry kind, group, language, text, area, licence, maker, file. Own banks later: `music-<city>.bank`, `voices-<lang>.bank`. OPEN: the code that reads them when their switch goes on, and a music row's own `file`.
+- **Music:** two stereo places, unpacked as they play, a fade as long as wanted. The scene picks `musicArea` from the zone's `music=` and keeps it at least `S_MUSIC_STAY` = 90 s. OPEN: starting the song.
+- **Voices:** three of the 24 places are theirs. While one speaks music goes to 35 %, street, nature and bike to 50 %. OPEN: choosing by language, handing `text` to the caption.
+- Shown by a made-up tone in each slot in the mixer test.
+
+**Opus** should be somewhat smaller than Vorbis at these rates, mostly for speech, but this was not measured. It needs libopus, several hundred kB of code against one file of ours. At 7.6 MB it is not worth it now; look again for voices.
+
+## Measured (ml1, headless, 60 s rides in seven places, 24 December)
+Game side 0.02 to 0.03 ms a frame on average, 3 ms at worst (not looked into). Mixer with unpacking 0.6 to 1.0 % of one core. Loudness -29 to -34 LUFS, peak -10 dB, no gap of 0.5 s or more, no empty ring. "All sound" off: no device, nothing mixed, 0 ms. Most places used: 20 of the 21 (Boulevard Saint-Germain), so a busier street may drop sounds. Seen in the lists of what began: cars, buses, motorbikes, buskers (three instruments), cable car, birds, water, dogs, bells. Never triggered in a recording: freewheel clicks (nobody coasted; only in the test), trams, Metro, foghorn, sea lions.
+**Never run:** on a Mac, a phone or in a browser; the device path, its thread, the menu rows and switching while riding are compiled for Linux only.
+
+## Open
+Owner's ears first. Doppler, buildings in the way, echo, horns, sirens, doors, the rider's own bell, boats, aircraft, bumps at kerbs, night (the scene has the flag, nothing sets it). When all places are taken a new sound is dropped, the quietest does not make way. The banks must be put into the phone and data packs and on the web server (`public/sound/*.bank`). Credits page: the clips used and stb_vorbis (public domain or MIT). Crowd murmur left out: it might hold words.
+
+---
+# The plan of 23 December
 **This replaces the no-new-sound rule** in `CHECKLIST.md:48`, `LOOK-NOTES.md:87` and the comment in `engine/app/sound.hpp`. What stays true: the owner rides to their own music. So the street is quiet by default, mixes with other apps (`platformAudioMix`, already there on iOS), and has its own switch beside the existing "Sounds (short cues)".
 
 ## In short

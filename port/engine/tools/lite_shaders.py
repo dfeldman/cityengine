@@ -76,6 +76,9 @@ HAND['lmDoor'] = '''highp vec2 n_ = vec2(lS.x > 1.3 ? 2.0 : 1.0, 3.0), q_ = lQ *
 STRUCTS = ''
 FLOOR = ' inside = max(inside, tr_ambient(p, ng) * vec3(0.125, 0.110, 0.090));'
 FLOOR_W = ' %s = max(%s, (face.xyz + 0.2 * b_trace[1].xyz * face.w) * vec3(0.125, 0.110, 0.090));'
+AMBIENT = '''highp vec3 l_, n_ = n, u_ = vec3(0.0, 1.0, 0.0); if (b_trace[5].w < 0.5 && b_trace[4].w < 0.5) { highp vec3 p_ = p; l_ = tr_open(n_) * tr_street(p_, n_); }
+  else { highp vec2 k_ = p.xz / b_trace[4].z - b_trace[4].xy, m_ = min(k_, 64.0 - k_); int w_ = b_trace[4].w > 0.5 && min(m_.x, m_.y) > 1.5 ? 0 : 1; highp vec3 q_ = p + n * (w_ == 0 ? 1.3 : 3.0); highp vec4 a_ = tr_probeAt(w_, q_, n_); l_ = mix(tr_open(n_), a_.xyz, a_.w); }
+  return max(l_, tr_open(u_) * 0.24) * tr_glow();'''
 HOMES = 'highp float homeNo()'
 def common(t):
     """surfaceLook (a landmark's brick, stone, glass, metal by number) without its rare and dear ones: plain colour for love locks, the Philharmonie's tiles, the Institut du monde arabe's panels, flower beds."""
@@ -127,8 +130,13 @@ def lite(t):
     for q in [x for x in functions(t) if x[4] == 'tr_lit']:   # the light a surface mirrors is the light that falls on it: one look into the probes less a call (25 ms each)
         w = list(re.finditer(r'(_\d+) = tr_ambient\([^;]*\);', t[q[1]:q[2]]))
         if len(w) == 2: t = t[:q[1] + w[1].start()] + '%s = %s;' % (w[1][1], w[0][1]) + t[q[1] + w[1].end():]
+    if {'tr_ambient', 'tr_probeAt', 'tr_open', 'tr_street', 'tr_glow'} <= names:   # one ring of probes at a point, not two blended
+        for q in [x for x in functions(t) if x[4] == 'tr_ambient']: t = t[:q[1]] + ' ' + AMBIENT + ' }' + t[q[2]:]
     if 'lmGlass' in names:   # the bars of a landmark's window: no light of their own worked out (60 ms), an open wall's
         t = re.sub(r'mix\(lit, tr_lit\((param_\d+), param_\d+, (param_\d+), [^()]*\), ', r'mix(lit, \1.alb * (tr_open(\2) * 0.75 + 0.5 * b_trace[1].xyz * max(dot(\2, b_trace[0].xyz), 0.0)), ', t)
+        if {'tr_open', 'tr_glow'} <= names:   # ... and the cloth and the room behind it by an open wall's light too; a sloping glass roof (the Louvre's pyramid) shows a share of the sky whatever it mirrors
+            for q in [x for x in functions(t) if x[4] == 'lmGlass']: t = t[:q[1]] + re.sub(r'= tr_ambient\(\w+, (\w+)\);', r'= tr_open(\1) * tr_glow() * (b_trace[5].w > 0.5 ? 0.55 : 0.92);', t[q[1]:q[2]]) + t[q[2]:]
+            for q in [x for x in functions(t) if x[4] == 'tr_pane' and 'vec3 inside' in x[5] and 'vec3 ng' in x[5]][:1]: t = t[:q[1]] + ' highp vec3 sl_ = ng; if (sl_.y > 0.3) inside += tr_open(sl_) * vec3(0.13, 0.19, 0.29);' + t[q[1]:]
     if 'surfaceLook' in names and 'surfaceLook' in KEEP: t = common(t)
     if 'homeDress' in names and 'homeDress' not in (ALWAYS - KEEP) and HOMES not in t: t = homes(t)
     t = told(t)   # (cut texts too)

@@ -7,6 +7,7 @@ constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
 constexpr size_t STAGE_MIN = 4 << 20;
 TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 2.2f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
+TUNE(float, NIGHT_FILL, 0.022f); TUNE(float, NIGHT_FILL_UP, 0.55f); TUNE(float, NIGHT_FILL_FALL, 26.f); TUNE(float, NIGHT_FILL_MOST, 0.24f);   // the browser without bounced light: what the lamps round the rider and lit shops give walls and road by way of each other, a share of each lamp's light; how far a lamp counts, m; the most
 TUNE(float, STREET_SKY, 0.6f); TUNE(float, STREET_GROUND, 1.f);   // without bounced light: the share of the open sky (and of the ground's light) that a street gets, on average
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
 static std::vector<Lamp> lampsNow; void lamps(std::vector<Lamp> v) { lampsNow = std::move(v); }
@@ -93,6 +94,12 @@ static void traceValues(double time) {
   if (!topts.probes) for (int c = 0; c < 3; c++) { Tr[20][c] *= STREET_SKY; Tr[21][c] *= STREET_GROUND; }   // no bounce (a phone): the open sky, dimmed to what a street gets of it, so the picture keeps its light
   set4(22, eye.x, eye.y, -eye.z, topts.lean && !topts.mirrors && !topts.probes ? -1.f : (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, std::getenv("ENGINE_GRASS") ? (float)std::atof(std::getenv("ENGINE_GRASS")) : (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], std::min(L.cover, 0.999f) + (float)skyKind()); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
   const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)std::min(MAX_LAMPS, topts.lampsMost)); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, (float)topts.glass, (float)skyMore, (float)std::fmod(time, 36000.0));
+#ifdef __EMSCRIPTEN__
+  if (!topts.probes && topts.lamps && L.night > 0) {   // no probes: a street full of lamps is lit by its own walls; a park with few of them stays dim
+    float s[3] = {}; for (auto& [d, p] : q) if (p->reach > 15) { const float r = (d + p->reach) / NIGHT_FILL_FALL, w = std::max(0.f, 1 - (d + p->reach) / 140) / (1 + r * r); s[0] += p->r * w; s[1] += p->g * w; s[2] += p->b * w; }
+    const float k = NIGHT_FILL * L.night / (1 + NIGHT_FILL * std::max(s[0], s[1]) / NIGHT_FILL_MOST); for (int c = 0; c < 3; c++) { Tr[20][c] += k * s[c] * NIGHT_FILL_UP; Tr[21][c] += k * s[c] * (2 - NIGHT_FILL_UP); }   // (what looks up sees the dark sky between the walls)
+  }
+#endif
   float cut = 1e9f; if (topts.lampsMost < MAX_LAMPS) for (size_t i = m; i < q.size(); i++) cut = std::min(cut, q[i].first);   // fewer than there are: the last ones fade, none goes out at once
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f) * std::clamp((cut - q[i].first) / 6, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, p.globe); }
 }

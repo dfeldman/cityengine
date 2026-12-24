@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
       bool lower = false; if (w) for (double s = 6; s <= 45 && !lower; s += 3) { const double y = g(s); lower = !std::isnan(y) && y > hi + 2.2; }
       const std::string k = std::string(kind) + (w ? lower ? " LOWER QUAY AT THE WATER" : " street or canal at the water" : " dry, two levels");
       auto& S = sum7[k]; S[0] += m; if (over > 1.2) S[1] += m; if (over > .5) S[2] += m; if (n * .1 > .75) S[3] += m; S[4] += over * m; S[5] += n * .1 * m; if (btop > hi + .3) S[6] += m; if (over > 1.2) { const int b = std::min(9, (int)(over)); hist[k][b] += m; }
-      if (lines) std::printf("AT %-40s %.6f,%.6f top %6.2f hi %6.2f lo %6.2f over %5.2f thick %4.1f baked %6.2f %6.2f parapet %.1f\n", k.c_str(), lat0 + z / KZ, lon0 + x / KX, top, hi, low, over, n * .1, btop, blow, base);
+      if (lines) std::printf("AT %-40s %.6f,%.6f top %6.2f hi %6.2f lo %6.2f over %5.2f thick %4.1f baked %6.2f %6.2f parapet %.1f n %.3f %.3f xz %.2f %.2f feet %.2f %.2f %.2f %.2f\n", k.c_str(), lat0 + z / KZ, lon0 + x / KX, top, hi, low, over, n * .1, btop, blow, base, nx, nz, x, z, g(.6), g(.9), g(1.2), g(1.8));
     };
     const auto here = [&](double x, double z) { if (std::floor(x / T) != k.first || std::floor(z / T) != k.second) return false; if (spots.empty()) return true; for (auto& q : spots) if (std::hypot(x - q.x, z - q.z) < q.r) return true; return false; };
     double carry = 0; for (const QuayWall& w : city.quayWalls) { const double L = std::hypot(w.bx - w.ax, w.bz - w.az), mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2; if (L < .2 || !here(mx, mz)) continue; carry += L; if (carry < 10) continue; const double m = carry; carry = 0; const double ux = (w.bx - w.ax) / L, uz = (w.bz - w.az) / L;

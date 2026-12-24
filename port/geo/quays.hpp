@@ -2,6 +2,7 @@
 // Line-by-line, `// quays.ts:<line>`; same names as the TS. The TileLayer `quaysLayer(...)` of the TS is `QuaysLayer`; `build()` = buildQuays run to the end
 // (the generator's pauses only time-slice, they change no geometry). Output: the tile's meshes, children after their parent (see layers.hpp).
 #pragma once
+#include <cstring>
 #include "tune.hpp"
 #include <algorithm>
 #include <cmath>
@@ -256,7 +257,11 @@ struct QuaysLayer {
   // the tile's meshes (buildSteps run to the end); `trees` receives the lower quays' plantings
   std::vector<TileMesh> build(const Near& near, const Rect& rect, std::vector<Planting>& trees) {
     const std::string name = "quays:" + near.key;
-    return buildQuays(near.tile->edges, rect, name, near.edges, trees);
+    auto made = buildQuays(near.tile->edges, rect, name, near.edges, trees);
+    if (static const char* men = std::getenv("GP_MAN"); men) {   // "x,z;x,z;…": a figure 1.75 m high on the ground there, to judge a wall by (tests and pictures only)
+      MeshBuilder b; for (const char* q = men; q && *q;) { double x = 0, z = 0; if (std::sscanf(q, "%lf,%lf", &x, &z) == 2 && x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1) { const double g = terrain->heightAt(x, z); boxAt(b, {x, z}, g, 1, 0, .13, .13, .85, {.1, .15, .5}); boxAt(b, {x, z}, g + .85, 1, 0, .2, .2, .62, {.7, .08, .06}); boxAt(b, {x, z}, g + 1.5, 1, 0, .1, .1, .25, {.75, .55, .45}); } q = std::strchr(q, ';'); if (q) q++; }
+      if (!b.indices.empty()) made.push_back({name + ":man", 0, "cartoonQuay", std::move(b)}); }
+    return made;
   }
 
  private:

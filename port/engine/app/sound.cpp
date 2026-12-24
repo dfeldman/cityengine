@@ -1,5 +1,5 @@
 // app/sound.cpp — see sound.hpp, SOUND.md. The cues (WebAudio's envelopes, sfx.ts note) and the street (geo/sound_scene.hpp through sound_mix.hpp) into sokol_audio's stream.
-// GP_SOUND=1: the street on whatever the settings say. GP_SOUNDREC=file.wav: no device, what would be heard goes into the file in the ride's own time, and into file.wav.txt what began when.
+// GP_SOUND=1: the street on whatever the settings say; GP_SOUND=off: as the switch "All sound" off. GP_SOUNDREC=file.wav: no device, what would be heard goes into the file in the ride's own time, and into file.wav.txt what began when.
 #if defined(ENGINE_NULL) || (defined(__linux__) && !defined(__EMSCRIPTEN__))   // (the Linux build has no window, and so no sound)
 #define SOKOL_DUMMY_BACKEND
 #endif
@@ -45,7 +45,7 @@ void stream(float* b, int frames, int channels) {
 }
 /** the switches. sound.all is over everything: off, and no device is open, no bank read, nothing mixed */
 const char* recTo() { static const char* f = std::getenv("GP_SOUNDREC"); return f && *f ? f : nullptr; }
-bool all() { return settings::get("sound.all", 1.0) > 0; }
+bool all() { static const char* e = std::getenv("GP_SOUND"); return !(e && *e == 'o') && settings::get("sound.all", 1.0) > 0; }
 bool on() { return all() && settings::get("sound", 1.0) > 0; }
 double street() { static const char* e = std::getenv("GP_SOUND"); return !all() ? 0 : e && *e ? std::atof(e) : settings::get("sound.street", 0.0); }
 void ready() {   // a window only; the first sound opens the device
@@ -97,11 +97,12 @@ void streetStep(godot::RidePort* r, double dt) {
   if (!s.asked) { s.asked = true; const std::string c = r->sound_city(); if (recTo()) { s.wav = std::fopen(recTo(), "wb+"); s.log = std::fopen((std::string(recTo()) + ".txt").c_str(), "w"); if (!s.wav || !s.log) { std::fprintf(stderr, "SOUND cannot write %s\n", recTo()); std::exit(1); } wavHead(0); load(c); } else s.loader = std::thread(load, c); }
   if (!s.loaded) return; const double t1 = clockS(); if (!recTo() && !s.run) { s.run = true; s.feeder = std::thread([] { while (st->run) { const double a = clockS(); mx->feed(); feedS = feedS + (clockS() - a); std::this_thread::sleep_for(std::chrono::milliseconds(10)); } }); }
   const float bike = (float)settings::get("sound.bike", 1.0), nature = (float)settings::get("sound.nature", 1.0); mx->group[snd::BIKE] = (float)level * bike; mx->group[snd::STREET] = (float)level; mx->group[snd::NATURE] = (float)level * nature; mx->group[snd::MUSIC] = (float)settings::get("sound.music", 0.0); mx->group[snd::VOICES] = (float)settings::get("sound.voices", 0.0);
-  const bool go = r->sound_world(s.w, s.t >= s.next); s.t = s.w.t;   // (false: paused, nothing is wanted)
+  const bool go = r->sound_world(s.w, false); s.t = s.w.t;   // (false: paused, nothing is wanted)
   if (!go) hush(); else {
     if (s.t < s.next - 5) s.next = s.t;
     if (s.t >= s.next) {
-      s.next = s.t + .2; s.round++; s.scene.look(s.w, s.want);
+      s.next = s.t + .2; s.round++; r->sound_world(s.w, true); s.scene.look(s.w, s.want);
+      if (s.log && s.round % 25 == 1) { auto n = [&](const std::vector<snd::Mover>& v) { double d = 999; for (auto& m : v) d = std::min(d, std::hypot(m.x - s.w.x, m.z - s.w.z)); return d; }; std::fprintf(s.log, "%.1f # at=%.0f,%.0f looks=%.2f busker=%.0f train=%.0f cars=%zu\n", s.recS, s.w.x, s.w.z, s.w.heading, n(s.w.busks), n(s.w.trains), s.w.cars.size()); }
       for (const snd::Want& w : s.want) { if (!w.loop) { s.later.push_back(w); s.later.back().delay += (float)s.t; continue; } bool found = false; for (Live& l : s.live) if (l.w.key == w.key && l.w.loop && l.w.clip == w.clip) { l.w = w; l.seen = s.round; found = true; } if (!found) { if (w.wide) { begin(w, -.75f); begin(w, .75f); } else begin(w, 0); } }
     }
     for (size_t i = 0; i < s.later.size();) if (s.later[i].delay <= s.t) { const snd::Want w = s.later[i]; s.later.erase(s.later.begin() + (long)i); begin(w, 0); } else i++;
