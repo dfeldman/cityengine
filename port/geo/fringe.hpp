@@ -28,7 +28,7 @@ TUNE(double, KIND_WALL_, 0);          // facade-material.ts KIND_WALL
 TUNE(double, PAGE_STRIDE, 8);         // facade-material.ts:1164
 
 /** fringe.ts:`PackedFringe & { minHeight?: number }` */
-struct Massing : PackedFringe { std::optional<double> minHeight; std::string wall; };   // wall: (port) a paint of its own (marin_houses.hpp)
+struct Massing : PackedFringe { std::optional<double> minHeight; std::string wall; bool shingled = false; };   // wall: (port) a paint of its own (marin_houses.hpp)
 
 /** a mesh massing() builds: `name` as the TS names it; `style` the facadeMaterial style (`<st>-far` walls, `<st>` roofs) or "" for the merged page material (`pages`: 'far' / 'roof') */
 struct NamedMesh { std::string name; std::string style; std::string pages; bool roof = false; MeshBuilder mesh; };
@@ -101,8 +101,9 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Re
     const size_t c0 = roof->colors.size();
     RoofSpec rs; rs.shape = f.roof; rs.y = top; rs.height = f.roofHeight;
     const V3 rc{f.roofColour[0], f.roofColour[1], f.roofColour[2]};
-    rs.colour = paris ? gradeRoof(rc) : rc;
+    rs.colour = paris ? gradeRoof(rc) : rc; ROOF_SAID = f.shingled ? (int)ROOF_KIND_SLATE : 0;
     buildRoof(*roof, ring, rs);
+    ROOF_SAID = 0;
     // (buildRoof tags its roof kind, 3..6, in the alpha: the layer goes above it)
     if (roofLayer >= 0) for (size_t i = c0 + 3; i < roof->colors.size(); i += 4) roof->colors[i] += roofLayer * PAGE_STRIDE;
   }

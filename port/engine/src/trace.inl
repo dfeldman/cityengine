@@ -109,7 +109,7 @@ static RT skyTmp;   // WebGL2 has no views of one level, and a texture being dra
 #endif
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }
 /** the sky's picture: the next one is drawn a strip a frame while the last is shown (its clouds are marched through, traced-sky.gdshaderinc: too dear for one frame) */
-TUNE(float, SKY_NEW, 0.18f); TUNE(float, SKY_NEW_HURRY, 0.45f);
+TUNE(float, SKY_NEW, 0.25f); TUNE(float, SKY_NEW_HURRY, 0.45f);
 static void skyPass(double time) {
   static float was[16]; float now[16]; std::memcpy(now, Tr[0], 32); std::memcpy(now + 8, Tr[84], 16); std::memcpy(now + 12, Tr[85], 16); now[3] = now[15] = 0;
   static int strip = 0, late = 0; static bool first = true, hurry = false; const float all = Tr[85][3]; time = std::fmod(time, 36000.0);
@@ -118,7 +118,7 @@ static void skyPass(double time) {
   static int nth = 0, kept = 0; const float w = first ? 1.f : std::max(1.f / (kept + 1), hurry ? SKY_NEW_HURRY : SKY_NEW);   // laid over the shown picture: the steps' grain is gone after a few
   if (strip < SKY_STRIPS) {
     sg_pass p{}; p.action.colors[0].load_action = first ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = skyAtt[back][0]; p.label = "sky"; vpOf(SKY_W, SKY_H); sg_begin_pass(&p);
-    const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"hist", {w, (float)(nth % 1024), (float)std::max(0.0, skyBegun[back] - skyBegun[skyFront]), 0}}}, {}); sg_end_pass(); strip += n;
+    const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"hist", {w, (float)(nth % 1024), 0, 0}}}, {}); sg_end_pass(); strip += n;
   }
   if (strip >= SKY_STRIPS) {
     for (int i = 1; i < SKY_MIPS + skyMore; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[back][i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); SKY_LEVEL(tSky[back].img, i - 1, i - 1); SKY_ASIDE(); sg_begin_pass(&p); SKY_VIEW(); blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 + skyMore ? 2.f : 1.f, 0}}}, {{"src", skyLvl[back][i - 1]}}); sg_end_pass(); SKY_BACK(); }

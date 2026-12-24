@@ -193,3 +193,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Rooms: 415 of 4,811 downtown places still have the same room within 20 m (hair 162: more hair rooms); lamp tint not done; museums show only through small windows.
 - Golden Gate round three (notes/gg.md): ride end to end both ways; more walkers; warm tower light, visible red cable lights; far Marin hills flat green; Bay Bridge lamps at night, ridable?; F10 dark alley, C5 shimmer. CHECK in other places: tr_sunSeen now ignores ground shadows within 45 m beyond the near shadow maps (traced.gdshaderinc): hills in Paris/SF at low sun.
 - Tests (notes/tests.md): 189 of 207 pass; 18 left, 8 not looked into, 6 need Linux goldens.
+- Coast (notes/cliffs.md): ride a ramp and beach path hands-off, seawall holds (it has no collision), coast ride Sutro-Chalet; Filbert Steps end 1.7 m above the street (37.8020,-122.4046); volleyball and beach fires missing?
