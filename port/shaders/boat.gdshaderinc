@@ -4,6 +4,7 @@
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
 const float LAMP_GAIN = 1.7;
+const float NAVY_RUST = 0.38;   // ... and the grey warship, kept better
 const float RUST = 0.55;        // how far the steel hulls have rusted
 const float CABIN_LIT = 0.38;   // the light in a saloon by night
 varying vec4 vA;    // local place, material
@@ -14,7 +15,7 @@ vec3 unpack(float v) { float r = floor(v / 65536.0), g = floor((v - r * 65536.0)
 void vertex() {
   vec3 p = VERTEX; float k = floor(COLOR.r * 255.0 + 0.5), code = floor(UV2.y + 0.5), z = floor(INSTANCE_CUSTOM.z + 0.5), name = mod(z, 8.0), side = mod(floor(z / 8.0), 4.0), way = mod(floor(z / 32.0), 2.0);
   if (code > 9.5 && code < 11.5) { p.x += (code < 10.5 ? 1.0 : -1.0) * UV.y * (floor(z / 4096.0) / 8.0 + 0.9); p.y += UV.y * mod(floor(z / 64.0), 64.0) / 8.0; }
-  vA = vec4(p, k); vB = vec4(k < 1.5 || k > 20.5 ? unpack(INSTANCE_CUSTOM.x) : k < 2.5 ? unpack(INSTANCE_CUSTOM.y) : COLOR.gba, fract(INSTANCE_CUSTOM.w)); vC = vec4(UV, way, 0.0); vL = NORMAL;
+  vA = vec4(p, k); vB = vec4(k < 1.5 || (k > 20.5 && k < 21.5) ? unpack(INSTANCE_CUSTOM.x) : k < 2.5 ? unpack(INSTANCE_CUSTOM.y) : COLOR.gba, fract(INSTANCE_CUSTOM.w)); vC = vec4(UV, way, 0.0); vL = NORMAL;
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(p, 1.0); vP = q.xyz; vN = mat3(w) * NORMAL;
   POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q;
   if ((code > 0.5 && code < 6.5 && abs(code - 1.0 - name) > 0.5) || (code > 9.5 && code < 11.5 && abs(code - 9.0 - side) > 0.5) || (code > 11.5 && code < 12.5 && way < 0.5) || (code > 12.5 && way > 0.5)) POSITION = vec4(2.0, 2.0, 2.0, 1.0);
@@ -48,6 +49,16 @@ void fragment() {
   else if (k < 16.5) { m.alb = vec3(0.75, 0.70, 0.58); shine = vec3(1.0, 0.80, 0.52) * tr_night * 1.8; }
   else if (k < 17.5) { float g = tr_noise(o.xz * 14.0) * 0.5 + tr_noise(o.xz * 47.0) * 0.5; vec3 c = ph < 0.4 ? vec3(0.42, 0.31, 0.17) : ph < 0.75 ? vec3(0.23, 0.22, 0.21) : vec3(0.27, 0.13, 0.08); m.alb = c * (0.55 + 0.9 * mix(g, 0.5, smoothstep(0.02, 0.15, px))); m.rough = 0.95; }   // sand, gravel, spoil
   else if (k < 19.5) { float g = tr_noise(o.xz * 1.6 + ph * 20.0), w = smoothstep(0.55, 0.85, tr_noise(o.xz * vec2(2.6, 0.9) + ph * 60.0)); m.alb *= 0.78 + 0.35 * g; m.alb = mix(m.alb, vec3(0.13, 0.075, 0.045), w * 0.25); m.rough = 0.75; }   // painted deck
+  else if (k > 21.5 && k < 22.5) {   // a warship's haze grey: plates 7 x 2.6 m each its own tone, weld seams, faint rust run down from edges and scuppers, black boot stripe, red below it
+    float up = side; vec2 q = vec2(o.z + step(1.0, mod(floor(o.y / 2.6), 2.0)) * 3.5, o.y); vec2 c = floor(q / vec2(7.0, 2.6)), e = abs(fract(q / vec2(7.0, 2.6)) - 0.5) * vec2(7.0, 2.6); float far_ = smoothstep(0.5, 0.05, px);
+    m.alb *= 0.93 + 0.12 * tr_hash(c + ph * 31.0) * far_; m.alb *= 0.90 + 0.18 * tr_noise(vec2(o.z * 0.05, o.y * 0.16) + 3.0); m.alb *= 1.0 - 0.22 * up * smoothstep(0.03 + px, 0.0, min(3.5 - e.x, 1.3 - e.y)) * smoothstep(0.25, 0.03, px);
+    float a = tr_noise(vec2(o.z * 1.9, o.y * 0.10)), b = tr_noise(vec2(o.z * 0.35 + 9.0, o.y * 0.22)), run = smoothstep(0.60, 0.92, a * 0.62 + b * 0.5) * NAVY_RUST * up; m.alb = mix(m.alb, vec3(0.13, 0.062, 0.030), run); m.rough = 0.55 + 0.25 * run;
+    float boot = smoothstep(1.55 + px, 1.5, o.y) * up; m.alb = mix(m.alb, vec3(0.022, 0.023, 0.025) + vec3(0.03, 0.035, 0.025) * a, boot); m.alb = mix(m.alb, vec3(0.16, 0.030, 0.022), smoothstep(0.25 + px, 0.2, o.y) * up); m.alb = mix(m.alb, vec3(0.045, 0.055, 0.03), wet * 0.6 * up);
+  }
+  else if (k > 22.5) {   // the flight deck's grit: near black, worn in patches, rubber laid down along the angled deck, oil, tie-down points every 1.9 m
+    float g = tr_noise(o.xz * 0.13), h = tr_noise(o.xz * 0.9 + 5.0); m.alb *= 0.75 + 0.45 * g + 0.20 * h; float across = o.x - 8.0 + (o.z + 163.0) * 0.158, lane = exp(-pow(across / 5.0, 2.0)) * smoothstep(75.0, 20.0, o.z); m.alb *= 1.0 - 0.45 * lane * (0.5 + 0.5 * tr_noise(vec2(across * 2.6, o.z * 0.03)));
+    m.alb = mix(m.alb, vec3(0.16, 0.135, 0.115), smoothstep(0.66, 0.9, tr_noise(vec2(o.x * 0.8 + 40.0, o.z * 0.12))) * 0.35 * (1.0 - lane)); float d = length((fract(o.xz / 1.9) - 0.5) * 1.9); m.alb *= 1.0 - 0.6 * smoothstep(0.13 + px, 0.10, d) * smoothstep(0.12, 0.02, px); m.alb *= 0.9 + 0.2 * mix(tr_noise(o.xz * 31.0), 0.5, smoothstep(0.02, 0.10, px)); m.rough = 0.92 - 0.25 * smoothstep(0.7, 0.9, h);
+  }
   else { m.coat = 1.0; m.rough = 0.25; m.alb *= 0.96 + 0.06 * tr_noise(o.zy * 2.0 + ph * 30.0); m.alb = mix(m.alb, m.alb * vec3(0.80, 0.74, 0.55), smoothstep(0.5, 0.1, o.y) * 0.5); }   // glass fibre
   if (vC.x > 0.5) { m.ao = 0.7; shine += m.alb * vec3(1.0, 0.80, 0.55) * tr_night * CABIN_LIT; }
   ALBEDO = tr_air(tr_lit(m, vP, ng, n, v) + shine * tr_unexpose * LAMP_GAIN, vP);

@@ -6,6 +6,7 @@
 #include "render.hpp"
 #include "ride_port.h"
 #include "text.hpp"
+#include "ui/ui.hpp"
 using namespace godot;
 namespace app {
 bool rush = false, resting = false;   // ENGINE_LIVE (src/window.inl script(), main.cpp): a script waits for tiles; a game with no steps to do
@@ -40,6 +41,7 @@ void loadingDraw() {
   const bool paris = L.city.find("paris") != std::string::npos || L.city.find("mini") != std::string::npos, sf = L.city.find("francisco") != std::string::npos || L.city.rfind("sf", 0) == 0;
   put(sf ? "San Francisco" : paris ? "Paris" : "City Ride", 54 * d, true, H * 0.4f, INK); put(L.first ? (L.bar < 0.4 ? "Reading the city" : "Putting up the streets") : "On the way there", 20 * d, false, H * 0.4f + 58 * d, DIM);
   const float bw = std::min(BAR_W * d, W * 0.8f), bh = BAR_H * d, x = (W - bw) / 2, y = H * 0.4f + 96 * d; const uint8_t rail[3] = {90, 108, 128}; box(x, y, bw, bh, rail, rail, a * 0.6f); box(x, y, bw * (float)L.bar, bh, BAR, BAR, a);
-  put(TIPS[(size_t)(L.shown / TIP_S + (L.first ? 0 : 3)) % (sizeof TIPS / sizeof *TIPS)], 16 * d, false, H * 0.86f, DIM);
+  static const char* const TOUCH[] = {"Tap the left or right side to turn at the next junction", "The + and \u2212 buttons change your power", "The map button: tap a street to go there", "Tap the middle to stop and look round"};
+  put(ui::handheld() ? TOUCH[(size_t)(L.shown / TIP_S + (L.first ? 0 : 3)) % (sizeof TOUCH / sizeof *TOUCH)] : TIPS[(size_t)(L.shown / TIP_S + (L.first ? 0 : 3)) % (sizeof TIPS / sizeof *TIPS)], 16 * d, false, H * 0.86f, DIM);
 }
 }  // namespace app

@@ -33,7 +33,8 @@ TUNE(double, TR_BRAKE, 1.3);         // m/s2 to a stop, to a bend, behind a car
 TUNE(double, TR_BRAKE_HARD, 5);      // m/s2, somebody steps before it
 TUNE(double, TR_BEND, 1.8);          // m/s2 sideways in a bend, at most
 TUNE(double, TR_STOP_S, 6);        // s at a stop
-TUNE(double, TR_END_S, 7);           // s at the end of the line
+TUNE(double, TR_END_S, 5);           // s at the end of the line
+TUNE(double, TR_BOARD_S, 4);         // s at most that a car still stands once the rider has got on, whatever it stood for
 TUNE(double, TR_SKIP, 0.8);         // share of stops where nobody gets on or off
 TUNE(double, TR_SKIP_MOST, 900);     // m, further than this it does not go without a stop
 TUNE(double, TR_WAY, 150);           // m of track before the rider's car that people and cars look at
@@ -204,7 +205,7 @@ class Trains {
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
-    Link back; std::vector<Link> path; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
+    Link back; std::vector<Link> path; double still = 0; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
       // path: the ways ahead; ended: no way beyond the last; role: Role
     double since = 1e9; int home = -1; double cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
@@ -389,7 +390,7 @@ class Trains {
       const bool street = rail.kind >= 2 && rail.kind <= 4;
       const bool net = onNet(rail); if (net) plan(t);
       if (t.wait > 0) {
-        t.wait -= dt;
+        t.wait -= dt; t.still = 0;
       } else {
         const bool fast = net && t.role != Plain; const double cruise = cruiseOf(t, rail);
         double brake = INFINITY;
@@ -402,6 +403,7 @@ class Trains {
         const double A = net ? +TR_BRAKE : 0.9;
         double target = jsMin(cruise, std::sqrt(2 * A * jsMax(0, brake))); t.lim = target < cruise ? 's' : 0; if (fast) { const double b = bendsAndEnd(t, A); if (b < target) { target = b; t.lim = 'b'; } }
         const double patience = fast && riderAboard && t.role == Mine ? +TR_LAST : fast ? +TR_PATIENCE : watch && t.byRider ? TRAM_RELEASE : 20;
+        if (fast && riderAboard && t.role == Mine) { t.still = t.v < 0.3 ? t.still + dt : 0; if (t.still > TR_LAST && t.held < patience) t.held = patience; }   // (standing for whatever reason, `held` begun anew or not: it goes)
         if (street && t.held < patience) {
           Point head0 = along(rail.points, t.s);
           const Point h0 = along(rail.points, jsMax(0, jsMin(rail.length, t.s + t.dir * 3)));
@@ -612,10 +614,12 @@ class Trains {
   }
   /** who runs fast: the rider's car, those before it on its track; and when he stands at a stop, one that comes for him */
   Point stoodAt{1e9, 1e9}, callAt{1e9, 1e9}; double stood = 0, putAt = -1e9; int called = -1;
+  int boarded = -1;   // the car he got into
   void roles(double dt, Point at) {
+    if (!riderAboard) boarded = -1;
     for (Train& t : trains) t.role = Plain; wayAhead.clear(); rideWay.p.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
-      stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
+      stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (riderCar != boarded) { boarded = riderCar; me.wait = jsMin(me.wait, +TR_BOARD_S); me.held = me.still = 0; } if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
       { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.fill(); rideWay.bends(h); }
       std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);
@@ -690,7 +694,7 @@ class Trains {
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
     if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
-    t.back = {}; t.path.clear(); t.ended = false; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? +TR_END_S : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
+    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
   }
   /** a car to about SPACE_M of track, and none on a stub that leads nowhere */
   bool roomFor(int i) {

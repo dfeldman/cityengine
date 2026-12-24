@@ -36,7 +36,7 @@ int ownKind(const std::string& k, double L, double seed) {
   if (k == "ferry" || k == "cruise" || k == "alcatraz") return FERRY;
   if (k == "cruiser") return L < 6 ? SPEEDBOAT : L > 15.5 ? LUXEMOTOR : CRUISER;
   if (k == "venue") return L < 27 ? FLOATHOME : VENUE;
-  if (k == "floatHome") return FLOATHOME; if (k == "pontoon") return PONTOON; if (k == "pusher") return PUSHER; if (k == "police" || k == "launch") return POLICE;
+  if (k == "carrier") return CARRIER; if (k == "floatHome") return FLOATHOME; if (k == "pontoon") return PONTOON; if (k == "pusher") return PUSHER; if (k == "police" || k == "launch") return POLICE;
   if (k == "motorYacht" || k == "motor yacht") return MOTORYACHT; if (k == "speedboat") return SPEEDBOAT; if (k == "houseboat") { static const int H[5] = {HOUSEBOAT, HOUSEBOAT_B, SHINGLED, MODERN, ARK}; return L > 17 ? ARK : H[(int64_t)std::llround(std::fabs(seed)) % 5]; } if (k == "tug") return TUG; if (k == "kayak") return KAYAK; if (k == "rowboat") return ROWBOAT; if (k == "sailboat") return SLOOP_BERTH;
   return -1;
 }
@@ -47,7 +47,7 @@ Own ownSize(int k) {
   switch (k) {
     case LUXEMOTOR: return {24, 4.6, .9}; case TRIPBOAT: return {40, 7.6, 1.0}; case RIVERBUS: return {25, 5.6, 1.0}; case WORKBARGE: return {38.5, 5.05, .8}; case SLOOP: case SLOOP_BERTH: return {11, 3.5, 1.0}; case KETCH: return {14.1, 4.2, 1.2}; case FERRY: return {40, 10, 2.4};
     case MOTORYACHT: return {14, 4.3, 1.35}; case SPEEDBOAT: return {6.8, 2.35, .7}; case CRUISER: return {10.5, 3.4, 1.05, .7, 1.5}; case POLICE: return {10.5, 3.4, .95}; case ROWBOAT: return {4.3, 1.45, .4}; case KAYAK: return {4.3, .64, .2}; case FISHER: return {12.6, 4.0, .6}; case TUG: return {26, 9.4, 1.4}; case PUSHER: return {20, 7.2, .7, .5, 1.45, .7, 1.4};
-    case VENUE: return {40, 11, 1.05, .67, 1.5, .8, 1.55}; case FLOATHOME: return {19, 8, .62, .65, 2.0, .7, 1.5}; case HOUSEBOAT: case HOUSEBOAT_B: return {13, 6, .62, .75, 1.5, .75, 1.4}; case SHINGLED: return {14, 7, .62, .7, 1.4, .7, 1.4}; case MODERN: return {14, 6.6, .62, .7, 1.4, .7, 1.4}; case ARK: return {18, 5.4, 1.0, .7, 1.5, .7, 1.5}; case TAJ: return {10.2, 18.2, .7}; case PONTOON: return {30, 6, .75, .4, 1.8, .7, 1.6};
+    case CARRIER: return {333, 77, 19, .96, 1.04, .96, 1.04}; case VENUE: return {40, 11, 1.05, .67, 1.5, .8, 1.55}; case FLOATHOME: return {19, 8, .62, .65, 2.0, .7, 1.5}; case HOUSEBOAT: case HOUSEBOAT_B: return {13, 6, .62, .75, 1.5, .75, 1.4}; case SHINGLED: return {14, 7, .62, .7, 1.4, .7, 1.4}; case MODERN: return {14, 6.6, .62, .7, 1.4, .7, 1.4}; case ARK: return {18, 5.4, 1.0, .7, 1.5, .7, 1.5}; case TAJ: return {10.2, 18.2, .7}; case PONTOON: return {30, 6, .75, .4, 1.8, .7, 1.6};
   }
   return {38.5, 5.05, 1.38};
 }

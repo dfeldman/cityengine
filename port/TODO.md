@@ -156,3 +156,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - People's carried things (people.md): look at the colours after the winding fix (GP_LINEUP test row), then real walkers and cyclists in both cities; frame time with/without GP_NOCARRY=1; memory of the six runner bodies.
 - GOAL (owner, 23 Dec 21:05, until 24 Dec 21:05): all outstanding projects done, and Mac, WASM/Chrome and iOS builds functional.
 - Car wear (cars.md): close look 2-3 m, a moving car, buses/taxis/police; Paris has 11 % shabby instead of 5; Mac frame time.
+- Bandshell: no distance levels for landmarks (32k triangles); golden lines of landmarks_test/transit_test for bandshell and Transit Center differ on purpose: renew them.

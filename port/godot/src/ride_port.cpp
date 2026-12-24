@@ -1482,6 +1482,7 @@ void RidePort::_process(double delta) {
     const double t0 = nowMs(); m.fPre = t0 - f0;
     if (m.freeRider) { barsS = barsHeld ? barsS + dt : 0; m.freeRider->steer = fastWanted || std::fabs(barsHeld) < 1 || barsS > PICK_TAP_S ? barsHeld : 0; m.freeRider->wet = lk::state().WETNESS; }   // free rider (where turns are picked, a tap picks and a held key steers)
     m.out = m.loop->step(dt);
+    { static const char* wob = std::getenv("GP_WOBBLE"); static double wl = 0, ws = 0; static const bool on = wob && std::sscanf(wob, "%lf,%lf", &wl, &ws) == 2; if (on) { m.out.pose.lean = wl; m.out.pose.steer = ws; } }      // (test: "lean,steer" in radians, held)
     m.haveOut = true;
     const geo::ride::FrameOut& o = m.out; if (energy) { if (o.riding) energy->spend(0, dt); else if (m.loop->holdWhy.empty()) energy->spend(std::max(0.0, energy->allowed(power)), dt); }   // game.ts:3778
     const bool finite = std::isfinite(o.at.x) && std::isfinite(o.at.z) && std::isfinite(o.groundY) && std::isfinite(o.state.speed) && std::isfinite(o.heading)

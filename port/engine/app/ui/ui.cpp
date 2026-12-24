@@ -1,5 +1,8 @@
 // app/ui/ui.cpp — see ui.hpp
 #include "ui.hpp"
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -131,7 +134,17 @@ bool pointer(int kind, float x, float y, float a) {
   }
 }
 bool pressedOn(const Rect& r) { return down.on && r.in(down.x0, down.y0) && r.in(down.x, down.y); }
-bool finger() { return byFinger; } void finger(bool on) { byFinger = on; }
+/** a phone or tablet: no keyboard, so no key letters from the first moment on, and it stays so */
+bool handheld() {
+#ifdef ENGINE_IOS
+  return true;
+#elif defined(__EMSCRIPTEN__)
+  static const bool on = MAIN_THREAD_EM_ASM_INT({ return typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches ? 1 : 0; }) != 0; return on;
+#else
+  return false;
+#endif
+}
+bool finger() { return byFinger || handheld(); } void finger(bool on) { byFinger = on; }
 void button(const Rect& r, const std::string& label, const std::string& key, Style s, std::function<void()> press) {
   const float U = u(), px = std::min(14.5f * U, r.h * 0.42f); const bool held = pressedOn(r); if (s == QUIET) { box(r, r.h / 2, {255, 255, 255, (uint8_t)(held ? 50 : 14)}); ring(r, r.h / 2, 1.5f * U, {255, 255, 255, 120}); } else box(r, r.h / 2, s == GO ? (held ? Col{225, 160, 20, 255} : AMBER) : Col{(uint8_t)(held ? 84 : 44), (uint8_t)(held ? 94 : 52), (uint8_t)(held ? 112 : 64), 235});
   const Col c = s == GO ? DARK : INK; const float kw = key.empty() || byFinger ? 0 : width(key, px * 0.78f, true) + 7 * U, lw = std::min(width(label, px, true), r.w - kw - 12 * U), x = r.cx() - (lw + kw) / 2; text(x, r.cy(), label, px, true, c, -1, lw + 1); if (kw > 0) text(x + lw + 7 * U, r.cy(), key, px * 0.78f, true, c.with(0.6f)); hit(r, std::move(press));

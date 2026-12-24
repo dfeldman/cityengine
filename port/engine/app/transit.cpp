@@ -6,6 +6,7 @@
 #include "app.hpp"
 #include "game/transit_loop.hpp"
 #include "pills.hpp"
+#include "ui/ui.hpp"
 #include "render.hpp"
 #include "ride_port.h"
 #include "sokol_app.h"   // key codes only
@@ -43,7 +44,7 @@ void card(const std::string& title, const std::string& sub, const std::vector<st
 void fade(float a) { if (a <= 0) return; const float w = (float)args().w, h = (float)args().h; const uint8_t A = (uint8_t)(std::min(1.f, a) * 255); const eng::Vert2D p{0, 0, 0, {0, 0, 0, A}}, q{w, 0, 0, {0, 0, 0, A}}, c{w, h, 0, {0, 0, 0, A}}, e{0, h, 0, {0, 0, 0, A}}; eng::draw2D({p, q, c, p, c, e}); }
 bool over(float x, float y) { for (auto& r : rects) if (x >= r.x && y >= r.y && x <= r.x + r.w && y <= r.y + r.h) return true; return false; }
 bool press(float x, float y) { for (size_t i = rects.size(); i-- > 0;) { const Rect& r = rects[i]; if (x < r.x || y < r.y || x > r.x + r.w || y > r.y + r.h) continue; const auto act = r.act; act(); return true; } return false; }
-bool touch() { return finger; } void touched(bool f) { finger = f; }
+bool touch() { return finger || ui::handheld(); } void touched(bool f) { finger = f; }
 }  // namespace pills
 
 using geo::game::Station;

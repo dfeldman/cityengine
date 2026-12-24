@@ -30,7 +30,7 @@ void hit(const Rect& r, std::function<void()> press, std::function<void()> hover
 void scroll(const Rect& view, float* at, float most);     // what is given in `view` slides: a finger, a drag or the wheel
 bool pointer(int kind, float x, float y, float a = 0);    // 0 down, 1 up, 2 move, 3 wheel (a), 4 cancelled. True: it was the interface's
 bool pressedOn(const Rect& r);                            // a finger or the button is down on it
-bool finger(); void finger(bool on);                      // the last press was a finger's
+bool handheld(); bool finger(); void finger(bool on);                      // the last press was a finger's
 enum Style { GO, QUIET, PLAIN };
 void button(const Rect& r, const std::string& label, const std::string& key, Style s, std::function<void()> press);
 void round(float cx, float cy, float r, Icon i, std::function<void()> press);

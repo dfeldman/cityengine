@@ -15,9 +15,10 @@ varying vec3 vC; varying vec4 vD;   // the hull's colour; the deck house's, sail
 varying vec3 vP; varying vec2 vZ;   // where she points
 vec3 unpack(float v) { float r = floor(v / 65536.0), g = floor((v - r * 65536.0) / 256.0); return vec3(r, g, v - r * 65536.0 - g * 256.0) / 255.0; }
 void vertex() {
-  float z = floor(INSTANCE_CUSTOM.z + 0.5), w = floor(INSTANCE_CUSTOM.w + 0.5), L = mod(z, 2048.0) / 20.0, B = mod(floor(z / 2048.0), 256.0) / 20.0, sp = mod(w, 256.0) / 10.0, fb = mod(floor(w / 256.0), 64.0) / 10.0, top = mod(floor(w / 16384.0), 128.0) / 5.0, sail = floor(w / 2097152.0);
+  float z = floor(INSTANCE_CUSTOM.z + 0.5), w = floor(INSTANCE_CUSTOM.w + 0.5), L = mod(z, 2048.0) / 20.0, B = mod(floor(z / 2048.0), 256.0) / 20.0, sp = mod(w, 256.0) / 10.0, fb = mod(floor(w / 256.0), 64.0) / 10.0, top = mod(floor(w / 16384.0), 128.0) / 5.0, sail = floor(w / 2097152.0), form = floor(z / 524288.0); if (form > 4.5) { L *= 2.0; B *= 2.0; form = 1.0; }   // 5: a ship over 200 m, sent at half her size
+ 
   float far_ = max(top * 3.5, 8.0) + sail * 26.0, tail = L + (sp > 0.05 ? sp * WAKE_LEN * 2.4 + 6.0 : far_), wide = B + max(far_, sp > 0.05 ? (tail + L) * KELVIN + 2.0 : 0.0);
-  vec2 q = vec2(VERTEX.x * wide, VERTEX.z > 0.0 ? L + far_ : -tail); vA = vec4(q, L, B); vB = vec4(sp, fb, top, floor(z / 524288.0)); vC = tr_lin(unpack(INSTANCE_CUSTOM.x)); vD = vec4(tr_lin(unpack(INSTANCE_CUSTOM.y)), sail);
+  vec2 q = vec2(VERTEX.x * wide, VERTEX.z > 0.0 ? L + far_ : -tail); vA = vec4(q, L, B); vB = vec4(sp, fb, top, form); vC = tr_lin(unpack(INSTANCE_CUSTOM.x)); vD = vec4(tr_lin(unpack(INSTANCE_CUSTOM.y)), sail);
   mat4 M = bjs_F * MODEL_MATRIX; vec4 p = M * vec4(q.x, 0.0, q.y, 1.0); vP = p.xyz; vZ = normalize((M * vec4(0.0, 0.0, 1.0, 0.0)).xz); vec3 e = CAMERA_POSITION_WORLD * vec3(1.0, 1.0, -1.0); p.xyz = e + (p.xyz - e) * 0.9985;   // (a hair nearer: over the water it lies on, however far)
   POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * p;
 }

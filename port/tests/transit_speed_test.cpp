@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
   put(p); for (int i = 0; i < 20 * 25; i++) step();
   if (mode == "board") {   // argv[4] V: 1 a moving car, 0 one that stands; +2 the other way. As the player: B when it is offered, then hands off for 120 s (TS_S)
     const int V = argc > 4 ? std::atoi(argv[4]) : 0; const double S = std::getenv("TS_S") ? std::atof(std::getenv("TS_S")) : 120; const std::string& is = spotIs[(size_t)spot]; double waited = 0;
-    for (; waited < 240 && !tl.aboard(); waited += dt) { step(); const auto& b = tl.transit.boardable(); if (!b || b->kind == game::TransitKind::wheel) continue; if (b->kind != game::TransitKind::gondola && (b->dwelling == (V & 1) || (std::sin(b->heading) + .3 * std::cos(b->heading) > 0) == (bool)(V & 2))) continue; tl.action(); }
+    for (; waited < 150 && !tl.aboard(); waited += dt) { step(); const auto& b = tl.transit.boardable(); if (!b || b->kind == game::TransitKind::wheel) continue; if (b->kind != game::TransitKind::gondola && (b->dwelling == (V & 1) || (std::sin(b->heading) + .3 * std::cos(b->heading) > 0) == (bool)(V & 2))) continue; tl.action(); }
     if (!tl.aboard()) { std::printf("BOARD\t%s\t%d\tNOCAR\n", is.c_str(), V); return 0; }
     const int me = std::atoi(tl.transit.aboard()->id.c_str()); double s = 0, first = -1, still = 0, most = 0, off = 0, offMost = 0, m = 0; Point x0{tl.transit.aboard()->x, tl.transit.aboard()->z}, was = x0; std::string why = "aboard", hold; const double wait0 = T.trains[(size_t)me].wait; double mostAt = 0;
     for (; s < S; s += dt) { step(); if (!tl.aboard()) { why = "off:" + lastBan; break; } const auto q = T.train(me); if (!q) { why = "gone"; break; } const Point z{q->x, q->z}; m += std::hypot(z.x - was.x, z.z - was.z); was = z;

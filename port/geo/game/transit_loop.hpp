@@ -30,7 +30,14 @@ class TransitLoop {
 
   TransitLoop(ride::Navigator& n, const ride::RideGraph& g, ride::RiderFrame& f) : nav(n), graph(g), frame(f) {}
   bool aboard() const { return transit.aboard().has_value(); }
-  std::string prompt() const { return on ? transit.prompt() : ""; }
+  std::string prompt() const {
+    if (!on) return ""; std::string s = transit.prompt(), w = waits(); const size_t i = w.empty() ? std::string::npos : s.find(" \u00b7 B to get off"); if (i != std::string::npos) s.insert(i, " \u00b7 " + w); return s;
+  }
+  /** aboard a car that stands: why, in a few words ("" = it runs) */
+  std::string waits() const {
+    if (!aboard() || !trains || transit.vehicleLost() || transit.aboard()->kind == TransitKind::wheel) return ""; const size_t i = (size_t)std::atoi(transit.aboard()->id.c_str()); if (i >= trains->trains.size()) return "";
+    const auto& t = trains->trains[i]; if (t.wait > 0) return "leaves in " + std::to_string((int)std::ceil(t.wait)) + " s"; return t.v < 0.3 && t.still > 1.5 ? "waiting for the track to clear" : "";
+  }
 
   // game.ts:2685 transitViews
   std::vector<VehicleView> views() {
@@ -115,6 +122,7 @@ class TransitLoop {
     if (aboard()) return "riding"; if (runs && nav.edge().name == GONDOLA_NAME) return "gondola"; if (nav.edge().name == LIFT_NAME && liftUsed != nav.position().edgeId) return "lift"; return "";
   }
 
+  std::optional<double> gondolaLook;   // which way he faces in it
   /** where the vehicle has the rider (game.ts:3911-3930) */
   std::optional<ride::OnBoard> onBoard() {
     if (!aboard()) return std::nullopt; const VehicleView& v = *transit.aboard(); ride::OnBoard b; b.x = v.x; b.z = v.z; b.y = v.y; b.heading = v.heading; b.cable = v.kind == TransitKind::cable; b.inside = v.kind == TransitKind::streetcar || v.kind == TransitKind::wheel;
@@ -122,6 +130,10 @@ class TransitLoop {
       const int id = std::atoi(v.id.c_str()); double len = 8.4; for (auto& t : trains->transitBodies) if (t.id == v.id + ":0") len = t.len;
       if (const auto p = trains->carPoint(id, len > 8.8 ? 3.15 : 2.35, 0.92)) { b.x = p->x; b.z = p->z; b.heading = p->heading; b.y = p->y; }
     }
+    if (v.kind == TransitKind::gondola && !paris) {   // PORT-ONLY: Salesforce Park's cabin (park_cabin.hpp, parkCabinInside): he stands at its rear and looks ahead through the panes, slowly from side to side; the bicycle is out of sight
+      constexpr double EYE = .54 + 1.62, REAR = 1.15; if (!gondolaLook) gondolaLook = v.heading; double turn = std::remainder(v.heading - *gondolaLook, 2 * M_PI); if (std::fabs(turn) > M_PI / 2) turn = std::remainder(turn - M_PI, 2 * M_PI);   // (one that sets off backwards does not spin him round)
+      *gondolaLook += turn * .1; const double h = *gondolaLook, look = h + .55 * std::sin(aboardFor * .22); b.inside = b.cam = true; b.eye = {v.x - std::sin(h) * REAR, v.y + EYE, v.z - std::cos(h) * REAR}; b.look = {b.eye[0] + std::sin(look) * 10, b.eye[1] - 1.4, b.eye[2] + std::cos(look) * 10};
+    } else gondolaLook.reset();
     if (v.kind == TransitKind::wheel) if (const auto c = rides.cameraAboard()) { b.cam = true; b.eye = {c->eye[0], c->eye[1], c->eye[2]}; b.look = {c->look[0], c->look[1], c->look[2]}; }
     return b;
   }

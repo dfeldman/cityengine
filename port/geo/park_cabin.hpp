@@ -31,5 +31,19 @@ inline Car parkCabin(int fine, bool open = false) {
   c.box({0, 4.56, 0}, {.16, .10, .24}, GREY); c.box({0, 4.62, 0}, {.10, .07, 1.1}, ACCENT); for (int e : {-1, 1}) for (double z : {.45, 1.0}) { c.rod({-.40, 4.70 + .16, e * z}, {.40, 4.70 + .16, e * z}, .03, 6, IRON); c.box({0, 4.76, e * z}, {.07, .12, .07}, GREY); for (int s : {-1, 1}) c.lathe({s * .29, 4.86, e * z}, {(double)s, 0, 0}, {{0, .001}, {0, .14}, {.03, .14}, {.05, .10}, {.07, .14}, {.10, .14}, {.10, .001}}, fine > 1 ? 14 : 7, IRON); }
   return c;
 }
+/** the same cabin from within, for the one who rides in it (the panes left out: only their frames): floor, lining, benches at both ends, poles with straps, the ceiling's lamps */
+constexpr double CABIN_FLOOR = .54;
+inline Car parkCabinInside() {
+  Car c; c.fine = 2; c.wheelR = .14; c.paint(LOWER, GLOSS, {.70, .71, .69}); c.paint(ROOFC, GLOSS, {.78, .79, .78}); c.paint(MASK, DULL, {.07, .075, .08}); c.paint(ALU, STEEL, {0, 0, 0}); c.paint(GREY, DULL, {.17, .18, .19}); c.paint(LETTER, LIT, {1, .93, .78}); c.paint(BELT, DULL, {.10, .28, .52}); c.paint(ACCENT, DULL, {.88, .62, .10});
+  const double W = 1.66, L = 2.29, B = .50, SILL = 1.04, HEAD = 3.0, UP = 3.14; struct Q { double x, z; }; const std::array<Q, 8> r{{{W, -L + B}, {W, L - B}, {W - B, L}, {-W + B, L}, {-W, L - B}, {-W, -L + B}, {-W + B, -L}, {W - B, -L}}};
+  const auto wall = [&](double y0, double y1, Mat m) { for (int k = 0; k < 8; k++) { const Q a = r[(size_t)k], b = r[(size_t)((k + 1) % 8)]; c.quad({b.x, y0, b.z}, {b.x, y1, b.z}, {a.x, y1, a.z}, {a.x, y0, a.z}, m); } };
+  wall(CABIN_FLOOR, SILL, LOWER); wall(HEAD, UP, LOWER);
+  for (int k = 0; k < 8; k++) { const Q a = r[(size_t)k], b = r[(size_t)((k + 1) % 8)]; c.quad({0, CABIN_FLOOR, 0}, {a.x, CABIN_FLOOR, a.z}, {(a.x + b.x) / 2, CABIN_FLOOR, (a.z + b.z) / 2}, {b.x, CABIN_FLOOR, b.z}, GREY); c.quad({0, UP, 0}, {b.x, UP, b.z}, {(a.x + b.x) / 2, UP, (a.z + b.z) / 2}, {a.x, UP, a.z}, ROOFC);
+    c.rod({a.x, SILL, a.z}, {a.x, HEAD, a.z}, .045, 10, ALU); for (double y : {SILL, HEAD}) c.rod({a.x, y, a.z}, {b.x, y, b.z}, .032, 8, ALU); }
+  for (int s : {-1, 1}) { for (double z : {-.62, 0.0, .62}) c.box({s * W, (CABIN_FLOOR + HEAD) / 2, z}, {.025, (HEAD - CABIN_FLOOR) / 2, .035}, MASK); c.box({s * W, HEAD + .07, 0}, {.05, .06, 1.25}, ALU); c.box({s * (W - .12), CABIN_FLOOR + .012, 0}, {.10, .008, .62}, ACCENT);   // the doors' leaves, their rail, the yellow line before them
+    c.box({0, CABIN_FLOOR + .43, s * (L - .24)}, {1.0, .035, .21}, BELT); c.box({0, CABIN_FLOOR + .20, s * (L - .12)}, {.9, .20, .04}, GREY); c.rod({-1.0, 1.42, s * (L - .05)}, {1.0, 1.42, s * (L - .05)}, .018, 8, ALU); c.rod({s * .62, CABIN_FLOOR, .95}, {s * .62, UP, .95}, .02, 10, ALU); c.rod({s * .62, UP - .24, -1.4}, {s * .62, UP - .24, 1.4}, .016, 8, ALU);
+    c.box({s * 1.05, UP - .012, 0}, {.05, .01, 1.5}, LETTER); for (double z : {-.8, -.3, .2, .6}) c.box({s * .62, UP - .36, z}, {.012, .11, .03}, MASK); }
+  return c;
+}
 }  // namespace railcars
 }  // namespace geo
