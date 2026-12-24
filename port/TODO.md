@@ -131,3 +131,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Street furniture: litter beside San Francisco cans, wire bin film, level change while riding, night and shader cost not checked; Paris yellow wall letter box missing.
 - Owner's builds: header edits during a build give a crashing game (CastFleet::begin); ride it, rebuild, only then try-build. Better: build from a frozen commit.
 - Survey of San Francisco bridges (data/bridges-sf.txt): afterwards one helper looks at them in the game.
+- Garden draws (93-175 for the kit at the pond, aim 60): plan in garden.md 'Fourth job', count first; low priority, the Mac is fast enough; needed for phones.
