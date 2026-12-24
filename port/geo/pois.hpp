@@ -11,6 +11,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "word.hpp"
 
 namespace geo {
 namespace pois {
@@ -18,10 +19,10 @@ namespace pois {
 /** source: 0 OSM, 1 AllThePlaces, 2 Overture (several sources), 3 Foursquare alone, 4 BrightQuery alone */
 struct Poi {
   double x = 0, z = 0;  // local metres
-  std::string name, trade, kind;  // kind: which shop of that trade, where the survey or the map says (a room kind of shop_rooms.hpp; the file's "trade/kind"); trade: a shop_interiors.hpp TRADES name of the city's region ("cafe"/"coffee": any of its rooms)
+  std::string name; Word trade, kind;  // kind: which shop of that trade, where the survey or the map says (a room kind of shop_rooms.hpp; the file's "trade/kind"); trade: a shop_interiors.hpp TRADES name of the city's region ("cafe"/"coffee": any of its rooms)
   int source = 0;
-  std::string sign, han;  // what its board says instead of a name that is only its trade, and the same in characters (shop_names_sf.hpp christen; empty: the name)
-  const std::string& shown() const { return sign.empty() ? name : sign; }
+  Word sign, han;  // what its board says instead of a name that is only its trade, and the same in characters (shop_names_sf.hpp christen; empty: the name)
+  const std::string& shown() const { return sign.empty() ? name : sign.str(); }
   int facing = 255;  // the direction to its address street, 0..254 of a turn from +x towards +z; 255 unknown
 };
 
@@ -88,7 +89,7 @@ struct Index {
         get(x); get(z); get(trade); get(source); get(facing);
         Poi p; p.name = str();
         if (!ok || trade >= trades.size()) { ok = false; break; }
-        p.x = x / 100.0; p.z = z / 100.0; p.trade = trades[trade]; if (const size_t q = p.trade.find('/'); q != std::string::npos) { p.kind = p.trade.substr(q + 1); p.trade.resize(q); } p.source = source; p.facing = facing;
+        p.x = x / 100.0; p.z = z / 100.0; const std::string& tk = trades[trade]; const size_t q = tk.find('/'); p.trade = tk.substr(0, q); if (q != std::string::npos) p.kind = tk.substr(q + 1); p.source = source; p.facing = facing;
         add(p);
       }
     }

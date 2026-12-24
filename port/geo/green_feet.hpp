@@ -3,6 +3,7 @@
 #pragma once
 #include <algorithm>
 #include <memory>
+#include <mutex>
 #include <unordered_map>
 #include <unordered_set>
 #include "city_furniture.hpp"
@@ -29,24 +30,39 @@ inline Ground ground(const TileBuild& T) {
         const float y = (float)(a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])); if (g.rank[q] == r && y < g.y[q] && r != 2) continue; g.rank[q] = (uint8_t)r; g.c[q] = w; g.y[q] = y; } } }
   return g;
 }
-/** the ride graph's lanes in squares of 25 m: some of its edges are in no tile. Set once, before any tile is built; read only after */
-struct Lanes { struct S { float ax, az, bx, bz; uint32_t edge; }; struct E { double id; float half; }; std::vector<E> edges; std::vector<S> segs; std::vector<long long> keys; std::vector<uint32_t> from, which; size_t n = 0;   // square k: which[from[k] .. from[k + 1]], keys in order (a list for each square was 40 MB)
+/** the ride graph's lanes in squares of 25 m: some of its edges are in no tile. Only which edges come near each block of 200 m is kept for the city; a block's own lanes are laid out when a tile first asks, the last LANE_BLOCKS stay.
+ *  The graph must stay where it is till the next setLanes (ride_port.cpp loads the next city's before any tile of it is built) */
+TUNE(int, LANE_BLOCKS, 48);
+struct Lanes {
+  struct S { float ax, az, bx, bz, half; double id; }; struct Block { std::vector<S> segs; std::vector<uint32_t> in[64]; };
+  std::vector<std::pair<long long, uint32_t>> near; const ride::RideGraph* g = nullptr; size_t n = 0;   // (block, edge's place in edgeList), in order
+  mutable std::mutex mu; mutable std::vector<std::pair<long long, std::shared_ptr<const Block>>> held;   // the last used one at the end
   static long long key(int q, int r) { return (long long)q * 4000003LL + r; }
-  template <class F> void in(long long k, F f) const { const auto it = std::lower_bound(keys.begin(), keys.end(), k); if (it == keys.end() || *it != k) return; const size_t at = (size_t)(it - keys.begin()); for (uint32_t w = from[at]; w < from[at + 1]; w++) f(segs[which[w]]); } };
+  static int down(int v) { return v >= 0 ? v / 8 : -((7 - v) / 8); }
+  std::shared_ptr<const Block> block(int Q, int R) const;
+  template <class F> void in(int q, int r, F f) const { const auto b = block(down(q), down(r)); for (uint32_t w : b->in[(q & 7) * 8 + (r & 7)]) f(b->segs[w]); }
+};
 inline std::shared_ptr<const Lanes>& lanes() { static std::shared_ptr<const Lanes> l; return l; }
 /** half of what is ridden of a street: without its parking strips */
 inline double laneHalf(double w, bool foot) { return foot ? std::min(w / 2, PATH_HALF) : std::max(w / 2 - 2.1, std::min(w / 2, std::min(2.6, w * .24) + .5)); }
+template <class F> inline void laneSquares(const ride::Point& a, const ride::Point& b, F f) { for (int q = (int)std::floor((std::min(a.x, b.x) - 9) / 25); q <= (int)std::floor((std::max(a.x, b.x) + 9) / 25); q++) for (int r = (int)std::floor((std::min(a.z, b.z) - 9) / 25); r <= (int)std::floor((std::max(a.z, b.z) + 9) / 25); r++) f(q, r); }
+inline std::shared_ptr<const Lanes::Block> Lanes::block(int Q, int R) const {
+  const long long k = key(Q, R); std::lock_guard<std::mutex> l(mu); for (size_t i = held.size(); i--;) if (held[i].first == k) { if (i + 1 < held.size()) std::rotate(held.begin() + (long)i, held.begin() + (long)i + 1, held.end()); return held.back().second; }
+  auto B = std::make_shared<Block>(); for (auto it = std::lower_bound(near.begin(), near.end(), std::pair<long long, uint32_t>(k, 0)); it != near.end() && it->first == k; ++it) { const auto& e = g->edgeList[it->second]; const float h = (float)laneHalf(e.width, e.foot);
+    for (size_t i = 1; i < e.points.size(); i++) { const auto &a = e.points[i - 1], &b = e.points[i]; const uint32_t me = (uint32_t)B->segs.size(); bool any = false; laneSquares(a, b, [&](int q, int r) { if (down(q) == Q && down(r) == R) { B->in[(q & 7) * 8 + (r & 7)].push_back(me); any = true; } }); if (any) B->segs.push_back({(float)a.x, (float)a.z, (float)b.x, (float)b.z, h, (double)e.id}); } }
+  if ((int)held.size() >= LANE_BLOCKS) held.erase(held.begin()); held.push_back({k, B}); return B;
+}
 inline void setLanes(const ride::RideGraph& g) {
-  auto L = std::make_shared<Lanes>(); std::vector<std::pair<long long, uint32_t>> all; for (const auto& e : g.edgeList) { if (!onSurface(e)) continue; const double h = laneHalf(e.width, e.foot); if (!(h > 0)) continue; L->edges.push_back({(double)e.id, (float)h}); for (size_t i = 1; i < e.points.size(); i++) { const auto &a = e.points[i - 1], &b = e.points[i]; L->n++; const uint32_t me = (uint32_t)L->segs.size(); L->segs.push_back({(float)a.x, (float)a.z, (float)b.x, (float)b.z, (uint32_t)L->edges.size() - 1});
-    for (int q = (int)std::floor((std::min(a.x, b.x) - 9) / 25); q <= (int)std::floor((std::max(a.x, b.x) + 9) / 25); q++) for (int r = (int)std::floor((std::min(a.z, b.z) - 9) / 25); r <= (int)std::floor((std::max(a.z, b.z) + 9) / 25); r++) all.push_back({Lanes::key(q, r), me}); } }
-  std::sort(all.begin(), all.end()); L->which.reserve(all.size()); for (const auto& p : all) { if (L->keys.empty() || L->keys.back() != p.first) { L->keys.push_back(p.first); L->from.push_back((uint32_t)L->which.size()); } L->which.push_back(p.second); } L->from.push_back((uint32_t)L->which.size()); L->segs.shrink_to_fit(); L->edges.shrink_to_fit(); L->keys.shrink_to_fit(); L->from.shrink_to_fit();
+  auto L = std::make_shared<Lanes>(); L->g = &g; for (size_t k = 0; k < g.edgeList.size(); k++) { const auto& e = g.edgeList[k]; if (!onSurface(e) || !(laneHalf(e.width, e.foot) > 0)) continue; const size_t was = L->near.size();
+    for (size_t i = 1; i < e.points.size(); i++) { L->n++; laneSquares(e.points[i - 1], e.points[i], [&](int q, int r) { const std::pair<long long, uint32_t> p{Lanes::key(Lanes::down(q), Lanes::down(r)), (uint32_t)k}; if (std::find(L->near.begin() + (long)was, L->near.end(), p) == L->near.end()) L->near.push_back(p); }); } }
+  std::sort(L->near.begin(), L->near.end()); L->near.shrink_to_fit();
   std::fprintf(stderr, "GREENFEET lanes %zu\n", L->n); lanes() = L;
 }
 /** the lanes near a tile, but for those the tiles know to run above or below the ground */
 inline std::unordered_set<double> notOnGround(City& c, const TileBuild& T) { std::unordered_set<double> o; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const auto* l = c.edgesIn.find(City::key(T.tx + i, T.tz + j))) for (const PackedEdge& e : *l) if (!onSurface(e)) o.insert((double)e.id); return o; }
 inline double laneAway(double x, double z, const std::unordered_set<double>& no) {
   const auto& L = lanes(); if (!L) return 1e9; double best = 1e9;
-  L->in(Lanes::key((int)std::floor(x / 25), (int)std::floor(z / 25)), [&](const Lanes::S& s) { const double dx = s.bx - s.ax, dz = s.bz - s.az, l = dx * dx + dz * dz, t = l > 0 ? std::max(0., std::min(1., ((x - s.ax) * dx + (z - s.az) * dz) / l)) : 0, d = std::hypot(x - s.ax - t * dx, z - s.az - t * dz) - L->edges[s.edge].half; if (d < best && !no.count(L->edges[s.edge].id)) best = d; });
+  L->in((int)std::floor(x / 25), (int)std::floor(z / 25), [&](const Lanes::S& s) { const double dx = s.bx - s.ax, dz = s.bz - s.az, l = dx * dx + dz * dz, t = l > 0 ? std::max(0., std::min(1., ((x - s.ax) * dx + (z - s.az) * dz) / l)) : 0, d = std::hypot(x - s.ax - t * dx, z - s.az - t * dz) - s.half; if (d < best && !no.count(s.id)) best = d; });
   return best;
 }
 inline double ridden(City& c, const TileBuild& T, double x, double z) {   // m from the nearest ridden path's or road's edge (under 0: on it)

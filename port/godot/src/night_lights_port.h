@@ -50,7 +50,7 @@ inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, 
     for (const auto& b : q->buildings) { if (b.minHeight.value_or(0) >= 1.5 || b.ring.size() < 6) continue; double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (size_t k = 0; k + 1 < b.ring.size(); k += 2) { x0 = std::min(x0, b.ring[k]); x1 = std::max(x1, b.ring[k]); z0 = std::min(z0, b.ring[k + 1]); z1 = std::max(z1, b.ring[k + 1]); }
       if (x1 < I.x0 - 15 || x0 > I.x0 + T + 15 || z1 < I.z0 - 15 || z0 > I.z0 + T + 15) continue; rings.push_back(&b.ring); for (size_t n = b.ring.size() / 2, a = 0, c = n - 1; a < n; c = a++) I.walls.push_back({{b.ring[2 * c], b.ring[2 * c + 1]}, {b.ring[2 * a], b.ring[2 * a + 1]}}); }
   }
-  if (const auto L = geo::feet::lanes()) { std::set<std::array<float, 4>> seen; for (int q = (int)std::floor((I.x0 - 5) / 25); q <= (int)std::floor((I.x0 + T + 5) / 25); q++) for (int r = (int)std::floor((I.z0 - 5) / 25); r <= (int)std::floor((I.z0 + T + 5) / 25); r++) L->in(geo::feet::Lanes::key(q, r), [&](const geo::feet::Lanes::S& s) {
+  if (const auto L = geo::feet::lanes()) { std::set<std::array<float, 4>> seen; for (int q = (int)std::floor((I.x0 - 5) / 25); q <= (int)std::floor((I.x0 + T + 5) / 25); q++) for (int r = (int)std::floor((I.z0 - 5) / 25); r <= (int)std::floor((I.z0 + T + 5) / 25); r++) L->in(q, r, [&](const geo::feet::Lanes::S& s) {
     if (seen.insert({s.ax, s.az, s.bx, s.bz}).second) I.ridden.push_back({{{s.ax, s.az}, {s.bx, s.bz}}, std::max(0.6, (double)L->edges[s.edge].half), 0}); }); }
   size_t plan0 = 0; std::map<std::pair<long, long>, size_t> spot;
   {   // the trees exactly as drawn: the middle level's copies (veg_port.h VegTile), each with its model's own height and width

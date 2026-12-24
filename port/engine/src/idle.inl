@@ -42,6 +42,10 @@ static void idleStep(double now) {
 static void saySlow(double t0, double t1, double commit) {   // a picture that took long: which part of it
   if (t1 - t0 > SLOW_MS) std::printf("PHONE-SLOW draw=%.0f idle=%.1f read=%.1f wake=%.1f/%d drain=%.1f up=%.1f/%d/%.1fMB pipes=%.1f/%d list=%.1f shaders=%.1f/%d commit=%.1f rest=%.1f\n", t1 - t0, slow.idle, slow.read, slow.wake, slow.wakes, slow.drain, slow.up, slow.ups, slow.upBytes / 1048576.0, slow.pipe, slow.pipes, slow.list, slow.shader, slow.shaders, commit, t1 - t0 - slow.idle - slow.drain - slow.list - commit), std::fflush(stdout);
 }
+std::string bufKinds() {   // MB on the card by kind, not drawn for 2 s / in all, number of meshes; the largest first
+  std::map<std::string, std::array<double, 3>> k; const double now = ms(); for (auto& w : kept) if (auto g = w.lock()) { auto& q = k[g->kind]; q[1] += g->bytes / 1048576.0; if (now - g->drawn >= 2000) q[0] += g->bytes / 1048576.0; q[2]++; }
+  std::vector<std::pair<double, std::string>> v; for (auto& e : k) { char b[120]; std::snprintf(b, sizeof b, " %s=%.0f/%.0f/%.0f", e.first.c_str(), e.second[0], e.second[1], e.second[2]); v.push_back({-e.second[1], b}); } std::sort(v.begin(), v.end()); std::string s; for (size_t i = 0; i < v.size() && i < 12; i++) s += v[i].second; return s;
+}
 BufSplit bufSplit() {
   BufSplit s; const double now = ms(); int64_t shown = 0, idle = 0; for (auto& w : kept) if (auto g = w.lock()) { s.n++; (now - g->drawn < 2000 ? shown : idle) += g->bytes; } s.shown = shown / 1048576.0; s.idle = idle / 1048576.0; s.inst = instBytes / 1048576.0; s.packed = packedBytes / 1048576.0; return s;
 }

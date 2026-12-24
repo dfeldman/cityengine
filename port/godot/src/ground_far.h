@@ -128,6 +128,7 @@ struct FarGround {
       Ref<ArrayMesh> m = buildChunk(ch);
       ch.dirty = false; ndirty--;
       if (m.is_valid()) {
+        if (gq::cfg().mobile) m->park();   // (most of them lie behind the rider and are not drawn for long)
         m->surface_set_material(0, mat);
         if (!ch.mi) { ch.mi = memnew(MeshInstance3D); ch.mi->set_name(String(("ground:far:" + std::to_string(kv.first.first) + "," + std::to_string(kv.first.second)).c_str())); root->add_child(ch.mi); }
         ch.mi->set_mesh(m); ch.mi->show();

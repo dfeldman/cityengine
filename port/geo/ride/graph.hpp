@@ -9,12 +9,14 @@
 #include <functional>
 #include <limits>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <unordered_map>
 #include <memory>
 #include <unordered_set>
 #include <vector>
 #include "../tune.hpp"
+#include "../word.hpp"
 #include "jsnum.hpp"
 #include "projection.hpp"
 
@@ -46,7 +48,7 @@ struct RideEdge {
   Id id = 0, a = 0, b = 0;
   std::vector<Point> points;
   double length = 0;
-  std::string surface, name, kind, service;  // empty = absent
+  Word surface, name, kind, service;  // empty = absent
   double width = NAN, walk = NAN;
   bool foot = false, oneway = false, onewayBack = false, tunnel = false, bore = false, raised = false, bridge = false, trail = false,
        crossing = false, passage = false, noBike = false, slip = false, authored = false, ridden = false, park = false, onModel = false;  // park, onModel: the map graph only (package.ts), never set by ridebin
@@ -70,9 +72,9 @@ struct RideColumns {
 // push_back keeps valid (a pruned edge is a tombstone: out of edgeIdx, `id` 0, its arrays freed; see game/map_graph.hpp)
 struct RideGraph {
   std::deque<RideEdge> edgeList;
-  std::unordered_map<Id, size_t> edgeIdx;
+  IdMap edgeIdx;
   std::deque<Node> nodeList;
-  std::unordered_map<Id, size_t> nodeIdx;
+  IdMap nodeIdx;
   RideColumns columns;
   // the streamed map graph: pruned slots are taken again by later edges / nodes (so a ride of hours does not pile up tombstones); `refilled` lists the edge
   // slots taken again since the crowd last looked (crowd.hpp roads()); `version` moves on every add / prune (deliveries.hpp ensure())
@@ -81,7 +83,7 @@ struct RideGraph {
   size_t version = 0;
   std::shared_ptr<const RideGraph> before;   // the junctions whose stair streets were closed to bikes (stairs.hpp), with their edges, as the map has them: the street signs' (asMapped)
   const RideEdge* findEdge(Id id) const { auto it = edgeIdx.find(id); return it == edgeIdx.end() ? nullptr : &edgeList[it->second]; }
-  const RideEdge& edge(Id id) const { return edgeList[edgeIdx.at(id)]; }  // edges.get(id)!
+  const RideEdge& edge(Id id) const { const auto it = edgeIdx.find(id); if (it == edgeIdx.end()) throw std::out_of_range("RideGraph::edge"); return edgeList[it->second]; }  // edges.get(id)!
   const Node* findNode(Id id) const { auto it = nodeIdx.find(id); return it == nodeIdx.end() ? nullptr : &nodeList[it->second]; }
 };
 

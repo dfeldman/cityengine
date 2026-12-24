@@ -151,14 +151,20 @@ inline double againstCost(const RideEdge& e, Id from) {   // from: the end it is
 // route.ts:226 planRoute
 // the graph's adjacency, by node: built once per graph (the same per-edge order as the TS loop, so the heap sees the same ties). The TS rebuilds it on every
 // planRoute call; on paris-centre (59,750 edges) that was 12-40 ms per GPS replan, once a second.
-inline const std::unordered_map<Id, std::vector<Id>>& adjacencyOf(const RideGraph& g) {
+struct Adjacency {   // (port) one flat list: a node's edges are ids[from[k] .. from[k + 1]]
+  struct Run { const Id *b = nullptr, *e = nullptr; const Id* begin() const { return b; } const Id* end() const { return e; } };
+  std::vector<Id> nodes, ids; std::vector<uint32_t> from;
+  Run of(Id n) const { const auto it = std::lower_bound(nodes.begin(), nodes.end(), n); if (it == nodes.end() || *it != n) return {}; const size_t k = (size_t)(it - nodes.begin()); return {ids.data() + from[k], ids.data() + from[k + 1]}; }
+};
+inline const Adjacency& adjacencyOf(const RideGraph& g) {
   struct AdjKey { const RideGraph* data; size_t n; bool operator<(const AdjKey& o) const { return data != o.data ? data < o.data : n < o.n; } };
-  static std::map<AdjKey, std::unordered_map<Id, std::vector<Id>>> adjCache;
+  static std::map<AdjKey, Adjacency> adjCache;
   auto ac = adjCache.find({&g, g.edgeList.size()});
   if (ac == adjCache.end()) {
-    std::unordered_map<Id, std::vector<Id>> built;
-    for (const RideEdge& e : g.edgeList) for (Id n : {e.a, e.b}) built[n].push_back(e.id);
-    ac = adjCache.emplace(AdjKey{&g, g.edgeList.size()}, std::move(built)).first;
+    std::vector<std::pair<Id, Id>> all; all.reserve(g.edgeList.size() * 2); for (const RideEdge& e : g.edgeList) for (Id n : {e.a, e.b}) all.push_back({n, e.id});
+    std::stable_sort(all.begin(), all.end(), [](const auto& p, const auto& q) { return p.first < q.first; });
+    Adjacency A; A.ids.reserve(all.size()); for (const auto& p : all) { if (A.nodes.empty() || A.nodes.back() != p.first) { A.nodes.push_back(p.first); A.from.push_back((uint32_t)A.ids.size()); } A.ids.push_back(p.second); } A.from.push_back((uint32_t)A.ids.size()); A.nodes.shrink_to_fit(); A.from.shrink_to_fit();
+    ac = adjCache.emplace(AdjKey{&g, g.edgeList.size()}, std::move(A)).first;
   }
   return ac->second;
 }
@@ -191,7 +197,7 @@ inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point t
   const Id behindNode = from.reversed ? here.b : here.a;
   const double toAhead = from.reversed ? from.s : here.length - from.s;
   const double toBehind = here.length - toAhead;
-  const std::unordered_map<Id, std::vector<Id>>& adj = adjacencyOf(g);
+  const Adjacency& adj = adjacencyOf(g);
   std::unordered_map<Id, double> dist, surcharge;
   std::unordered_map<Id, std::pair<Id, Id>> via;  // node → (edge, prev)
   std::unordered_map<Id, bool> first;               // true = 'ahead'
@@ -215,9 +221,9 @@ inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point t
     if (d >= bestCost) break;
     const double gc = goalCost(n);
     if (d + gc < bestCost) { bestCost = d + gc; bestEnd = n; }
-    auto ai = adj.find(n);
-    if (ai == adj.end()) continue;
-    for (Id eid : ai->second) {
+    const auto ai = adj.of(n);
+    if (ai.b == ai.e) continue;
+    for (Id eid : ai) {
       if (eid == here.id) continue;
       const RideEdge& e = g.edge(eid);
       if (againstFreeway(e, n) || (keepOff && carsOnly(e))) continue;

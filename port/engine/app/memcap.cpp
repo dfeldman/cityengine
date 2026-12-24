@@ -54,6 +54,7 @@ void step(bool playing) {
 #endif
   lad.reserve = CAP_RESERVE; lad.back = CAP_BACK; lad.calmS = CAP_CALM_S; lad.warnShare = CAP_WARN;
   lad.step(t, used, left, limit > 0 || left > 0, most > 0 ? most : low ? CAP_LOW : CAP_MIDDLE, warned.exchange(false)); level = lad.level; if (lad.trim) trim = lad.trim;
+  static double kindsAt = 0; if (t - kindsAt >= 60) { kindsAt = t; say("PHONE-BUFS t=%.0f%s", t - begun, eng::bufKinds().c_str()); }
   const char* why = lad.why ? lad.why : t - told > (limit > 0 || most > 0 ? 15 : 60) ? "still" : nullptr; if (!why) return; told = t;
   const auto b = eng::bufSplit(); char mem[160] = "";
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)

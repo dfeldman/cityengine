@@ -50,7 +50,7 @@ namespace godot {
 struct GpuTexture { sg_image img{}; sg_view view{}; int64_t bytes = 0; ~GpuTexture() { if (img.id) { std::lock_guard<std::mutex> g(dropMu); dropTex.push_back({img, view}); eng::stats.texBytes -= bytes; } } };
 static double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 struct Slow { double shader = 0, idle = 0, read = 0, wake = 0, up = 0, drain = 0, pipe = 0, list = 0; int shaders = 0, wakes = 0, ups = 0, pipes = 0; int64_t upBytes = 0; }; static Slow slow;   // of the picture being made: where its time went (PHONE-SLOW)
-struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; double drawn = 0; size_t nv = 0, stride = 0, ibSize = 0; bool wide = false, never = false; std::vector<uint8_t> pv, pi;   /* pv, pi: packed, off the card (idle.inl) */ ~GpuSurface() { packedBytes -= (int64_t)(pv.size() + pi.size()); std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
+struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; double drawn = 0; size_t nv = 0, stride = 0, ibSize = 0; bool wide = false, never = false; std::string kind; std::vector<uint8_t> pv, pi;   /* pv, pi: packed, off the card (idle.inl) */ ~GpuSurface() { packedBytes -= (int64_t)(pv.size() + pi.size()); std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
 struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t lastDirty = -1000, streamedAt = -1; size_t streamOff = 0; };
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
 struct Block { int slot, size; std::vector<Member> m; };
@@ -316,6 +316,10 @@ static void surfaceSplit(Surface& s, const GpuShader& g) {
   (void)w;
 }
 #include "idle.inl"
+static std::string kindOf(Material* mat, Node* n) {   // whose mesh, for the PHONE-BUFS line: the shader's file, or the material's or the node's name without its numbers
+  std::string s; if (auto* m = dynamic_cast<ShaderMaterial*>(mat)) if (m->shader.is_valid()) s = m->shader->path; if (s.empty()) s = mat->path; if (s.empty()) for (Node* q = n; q && s.empty(); q = q->parent) for (char c : q->name) if (std::isalpha((unsigned char)c)) s += c;
+  const size_t a = s.rfind('/'); if (a != std::string::npos) s = s.substr(a + 1); return s.substr(0, s.find('.'));
+}
 static bool surfaceUp(Surface& s, const GpuShader& sh) {   // false: packed, and this picture has unpacked enough
   if (s.gpu) { s.gpu->drawn = shownAt; return s.gpu->vb.id || wake(*s.gpu); } if (!s.nv) return true; const double upAt = ms(); s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
   while (s.ib.size() & 3) s.ib.push_back(0); d = {}; d.usage.index_buffer = true; d.data = {s.ib.data(), s.ib.size()}; g->ib = sg_make_buffer(&d);
@@ -374,7 +378,7 @@ static void add(GeometryInstance3D* n, Mesh* mesh, MultiMesh* mm) {
   for (size_t i = 0; i < mesh->surfaces.size(); i++) {
     Surface& s = mesh->surfaces[i]; if (!s.nv || !s.ni) continue; if (!mm && mesh->surfaces.size() > 1 && mask == 1 && !visible(x.xform(s.box))) continue;
     Material* mat = n->over.ptr(); if (!mat && n->kind == Node::MESH) { auto& so = static_cast<MeshInstance3D*>(n)->surfOver; if (i < so.size()) mat = so[i].ptr(); } if (!mat) mat = s.mat.ptr(); if (!mat) { static Ref<StandardMaterial3D> dm; if (dm.is_null()) dm.instantiate(); mat = dm.ptr(); }
-    const bool skin = sk && s.off[Surface::BONES] >= 0; MaterialGpu* g = materialOf(mat, skin); if (!g || !g->sh->ok) continue; const int cast = g->cast && g->cast->sh->ok ? mask : mask & 1; if (!cast) continue; if (!surfaceUp(s, *g->sh)) continue;
+    const bool skin = sk && s.off[Surface::BONES] >= 0; MaterialGpu* g = materialOf(mat, skin); if (!g || !g->sh->ok) continue; const int cast = g->cast && g->cast->sh->ok ? mask : mask & 1; if (!cast) continue; const bool fresh = !s.gpu; if (!surfaceUp(s, *g->sh)) continue; if (fresh && s.gpu) s.gpu->kind = kindOf(mat, n);
     Draw w; w.mask = cast; w.s = &s; w.m = g; w.sh = g->sh; w.first = 0; w.count = (uint32_t)s.ni; w.inst = ib; w.off = ioff; w.n = icount; w.skel = skin ? sk : nullptr; w.dist = cd; w.ring = !g->sh->trans && !dbg[6] ? (int)(RING * std::log2(1 + d)) : 0; w.xf = x; w.single = !mm; w.pip = pipelineOf(g->sh, &s, iflags, mirror, sceneT); w.cpip = cast > 1 ? pipelineOf(g->cast->sh, &s, iflags, mirror, {SG_PIXELFORMAT_NONE, SG_PIXELFORMAT_DEPTH, 1}) : sg_pipeline{};
     size_t level = 0; static const bool noLod = std::getenv("ENGINE_NOLOD"); if (!noLod) for (auto& l : s.lods) { if (l.error * scale * lodK > lodPx * d * n->lodBias) break; w.first = l.first; w.count = l.count; level++; }
     const uint64_t pr = (uint64_t)(mat->priority + 128) & 255;   // opaque: priority, shader, material; see-through after, by priority then far to near
