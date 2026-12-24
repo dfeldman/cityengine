@@ -1,6 +1,7 @@
 // furniture_port.cpp — see furniture_port.h
 #include "furniture_port.h"
 #include "../../geo/landmarks/models.hpp"
+namespace geo { using Rgb = std::array<double, 3>; }   // (as bridge_structures.hpp has it: letters3d.hpp needs it)
 #include "../../geo/letters3d.hpp"
 #include "furniture_fine.hpp"
 #include "greens.hpp"

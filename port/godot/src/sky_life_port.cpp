@@ -6,6 +6,8 @@
 #include "aircraft.hpp"
 #include "birds_presets.hpp"
 #include "bird_skin.hpp"
+#include "waterfowl.hpp"
+#include "water_kind.h"
 #include "critters_presets.hpp"
 
 #include <algorithm>
@@ -93,6 +95,43 @@ void fragment() {
   ALBEDO = tr_air(tr_lit(tr_mat(c, PLUME_ROUGH), tW, n, n, v), tW);
 })";
 
+// Ducks, geese and swans (geo/waterfowl.hpp): one mesh a kind. INSTANCE_CUSTOM: x flap or stride (0..127) + 128 open wings + 256 legs, the fraction half its brightness; y z where the head goes;
+// w pitch (0..511 over 4 rad) + yaw (the fraction, over 6.4). COLOR: follows the head, .5 a leg / 1 an open wing, sky it sees.
+const char* FOWL_SHADER = R"(shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled;
+#define TRACED_DONE 1
+uniform sampler2D plume : filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 headRest = vec3(0.0);
+varying vec3 tW; varying vec3 tN; varying vec2 vUv; varying vec2 vI;
+const vec3 GREEN = vec3(0.020, 0.170, 0.085), PURPLE = vec3(0.060, 0.050, 0.170);
+vec3 turnHead(vec3 p, float pitch, float yaw) { float c = cos(pitch), s = sin(pitch); p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c); c = cos(yaw); s = sin(yaw); p.xz = vec2(p.x * c + p.z * s, -p.x * s + p.z * c); return p; }
+void vertex() {
+  float q = floor(INSTANCE_CUSTOM.x), legs = floor(q / 256.0), open = floor(mod(q, 256.0) / 128.0), flap = mod(q, 128.0) / 63.5 - 1.0, w = COLOR.r;
+  float pw = floor(INSTANCE_CUSTOM.w), pitch = pw / 128.0 - 2.0, yaw = (INSTANCE_CUSTOM.w - pw) * 6.4 - 3.2; vec3 v = VERTEX, n = NORMAL;
+  if (COLOR.g > 0.75) { if (open < 0.5) v = vec3(0.0); else { float a = flap * 0.9 + 0.15, x = abs(v.x); v.y += x * sin(a); v.x *= cos(a); } }
+  else if (COLOR.g > 0.25) { if (legs < 0.5) v = vec3(0.0); else v.z += (VERTEX.x > 0.0 ? 1.0 : -1.0) * flap * max(0.0, -v.y) * 0.35; }
+  v = mix(v, turnHead(v - headRest, pitch, yaw) + headRest + vec3(0.0, INSTANCE_CUSTOM.y, INSTANCE_CUSTOM.z), w); n = mix(n, turnHead(n, pitch, yaw), w);
+  VERTEX = v; NORMAL = n; vUv = UV; vI = vec2((INSTANCE_CUSTOM.x - q) * 2.0, COLOR.b);
+  tW = (MODEL_MATRIX * vec4(v, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(n, 0.0)).xyz * vec3(1.0, 1.0, -1.0);
+}
+void fragment() {
+  vec3 v = normalize(tr_eye - tW), n = normalize(tN + vec3(0.0, 0.0001, 0.0)); if (dot(n, v) < 0.0) n = -n; vec4 t = texture(plume, vUv); vec3 c = tr_lin(t.rgb) * vI.x; float nv = max(dot(n, v), 0.0);
+  c = mix(c, mix(PURPLE, GREEN, clamp(nv * 1.6, 0.0, 1.0)), t.a * 0.6);
+  TrMat m = tr_mat(c, mix(0.7, 0.4, t.a)); m.ao = mix(0.5, 1.0, vI.y); m.f0 = mix(0.03, 0.08, t.a);
+  ALBEDO = tr_air(tr_lit(m, tW, n, n, v), tW);
+})";
+// The rings and the little wake a swimming bird leaves: a flat sheet just over the water, brighter and darker as the slopes turn to the sky. COLOR.rg: place in the sheet; INSTANCE_CUSTOM: speed, age, strength
+const char* FOWL_WAKE_SHADER = R"(shader_type spatial;
+render_mode unshaded, cull_disabled, fog_disabled, depth_draw_never, blend_mix;
+#define TRACED_DONE 1
+varying vec3 tW; varying vec2 vP; varying vec3 vC;
+void vertex() { vP = COLOR.rg * 2.0 - 1.0; vC = INSTANCE_CUSTOM.xyz; tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); }
+void fragment() {
+  float r = length(vP), ring = sin(r * 26.0 - vC.y * 5.0) * smoothstep(1.0, 0.35, r) * smoothstep(0.10, 0.25, r);
+  float arm = abs(vP.x) - max(0.0, 0.15 - vP.y) * 0.42, vee = (smoothstep(0.10, 0.0, abs(arm)) - 0.5 * smoothstep(0.10, 0.0, abs(arm - 0.10))) * smoothstep(1.0, 0.3, r) * step(vP.y, 0.2);
+  float s = mix(ring * 0.5, vee, clamp(vC.x * 4.0, 0.0, 1.0)) * vC.z;
+  ALBEDO = tr_air(s > 0.0 ? vec3(0.30, 0.36, 0.40) : vec3(0.01, 0.015, 0.015), tW); ALPHA = clamp(abs(s) * 0.38, 0.0, 0.5);
+})";
 // The birds' skin (geo/bird_skin.hpp): body, neck, head, tail and folded wings in one mesh with a painted picture. INSTANCE_CUSTOM: x packs open wings (16384), puff (0..63 x 256), brightness (0..255)
 // and the bird's own number (the fraction); y z where the head goes; w pitch (0..511 over 4 rad) + yaw (the fraction). COLOR: follows the head, folded wing, sky it sees.
 const char* BIRD_SKIN_SHADER = R"(shader_type spatial;
@@ -174,7 +213,7 @@ SkyTile skyOf(const geo::TileData& t, bool wantBirds) {
       d->buildings.push_back(std::move(o));
     }
     for (const geo::TileArea& a : t.areas) d->areas.push_back({a.kind, a.ring});
-    s.bird = std::move(d);
+    s.bird = std::move(d); s.fowl = std::make_shared<geo::fowl::Tile>(geo::fowl::tileOf(t));
   }
   for (const geo::TileArea& a : t.areas) if (a.kind == "water" && a.level) s.waters.push_back({a.ring, *a.level});
   for (const geo::PackedBuilding& b : t.buildings) {   // game.ts:1117 roofAt's own list: a ring of at least 3 points
@@ -324,6 +363,35 @@ struct SkyLife::Impl {
       q[12] = (float)((d.open ? 16384 : 0) + bits(d.puff * 63, 63) * 256 + bits((w.tint[0] + w.tint[1] + w.tint[2]) / 3 * 128, 255) + std::min(.99, own - std::floor(own))); q[13] = d.dy; q[14] = d.dz; q[15] = (float)(pw + yw);
     }
     for (int l = 0; l < 2; l++) { if (n[l]) b.smm[l]->set_buffer(b.sbuf[l]); b.smm[l]->set_visible_instance_count(n[l]); if (b.snode[l]->is_visible() != (n[l] > 0)) b.snode[l]->set_visible(n[l] > 0); }
+  }
+  // ---- ducks, geese and swans (geo/waterfowl.hpp)
+  struct FKind { Ref<MultiMesh> mm[2]; MultiMeshInstance3D* node[2] = {}; PackedFloat32Array buf[2]; int n[2] = {0, 0}; };
+  std::unique_ptr<geo::fowl::Land> fland; std::unique_ptr<geo::fowl::Fowl> fowl; std::vector<FKind> fkinds; FKind fwake; double fowlLog = 0, fpx = 0, fpz = 0; bool fowlOn = false;
+  static constexpr int FMOST = 400;
+  void fowlMM(FKind& k, int l, const Ref<ArrayMesh>& mesh, const std::string& name, bool shadow) {
+    k.mm[l].instantiate(); k.mm[l]->set_transform_format(MultiMesh::TRANSFORM_3D); k.mm[l]->set_use_colors(false); k.mm[l]->set_use_custom_data(true); k.mm[l]->set_mesh(mesh); k.mm[l]->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 6000, 40000))); k.mm[l]->set_instance_count(FMOST); k.mm[l]->set_visible_instance_count(0); k.buf[l].resize((int64_t)FMOST * 16);
+    auto* nd = k.node[l] = memnew(MultiMeshInstance3D); nd->set_name(String(name.c_str())); nd->set_multimesh(k.mm[l]); if (!shadow) nd->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); nd->set_visible(false); root->add_child(nd); }
+  static Ref<ArrayMesh> fowlMesh(const geo::fowl::Mesh& s, const Ref<ShaderMaterial>& mat) {
+    PackedVector3Array P, Q; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; const size_t n = s.pos.size() / 3; P.resize((int64_t)n); Q.resize((int64_t)n); U.resize((int64_t)n); C.resize((int64_t)n); I.resize((int64_t)s.idx.size());
+    for (size_t i = 0; i < n; i++) { P[(int64_t)i] = Vector3(s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]); Q[(int64_t)i] = Vector3(s.nrm[i * 3], s.nrm[i * 3 + 1], s.nrm[i * 3 + 2]); U[(int64_t)i] = Vector2(s.uv[i * 2], s.uv[i * 2 + 1]); C[(int64_t)i] = Color(s.col[i * 4], s.col[i * 4 + 1], s.col[i * 4 + 2], 1); }
+    for (size_t i = 0; i < s.idx.size(); i++) I[(int64_t)i] = (int32_t)s.idx[i];
+    Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = Q; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); mesh->surface_set_material(0, mat); return mesh; }
+  void makeFowl() {
+    namespace fw = geo::fowl; fland.reset(new fw::Land(TILE)); fw::World w; fland->fill(w); w.paris = region == "paris"; w.sea = [](double l) { return l < (double)WATER_TOP.load() + .6; }; w.ground = [this](double x, double z) { return cd->heightAt(x, z) + LAND_UP; };
+    if (!w.paris) { const geo::Projection proj(origin); const auto p = proj.toLocal({37.7675, -122.4695}); w.gift = [p](double x, double z) { return std::hypot(x - p.x, z - p.z) < 90 ? 3.0 : 1.0; }; }   // the Botanical Garden's Waterfowl Pond
+    fowl.reset(new fw::Fowl(std::move(w))); Ref<Shader> sh; sh.instantiate(); sh->set_code(FOWL_SHADER); fkinds.resize(fw::KINDS);
+    for (size_t i = 0; i < fw::KINDS; i++) { const fw::Kind& k = fw::kinds()[i]; const std::vector<uint8_t> px = fw::paintOf(k); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size()); Ref<Image> img = Image::create_from_data(256, 256, false, Image::FORMAT_RGBA8, d); img->generate_mipmaps();
+      Ref<ShaderMaterial> mat; mat.instantiate(); mat->set_shader(sh); mat->set_shader_parameter("plume", ImageTexture::create_from_image(img)); mat->set_shader_parameter("headRest", Vector3(0, (float)k.neck, (float)k.headFwd));
+      for (int l = 0; l < 2; l++) fowlMM(fkinds[i], l, fowlMesh(fw::meshOf(k, !l), mat), std::string(l ? "fowlfar_" : "fowl_") + k.key, !l); }
+    fw::Mesh q; q.pos = {-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1}; q.nrm = {0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0}; q.uv = {0, 0, 1, 0, 1, 1, 0, 1}; q.col = {0, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1}; q.idx = {0, 1, 2, 0, 2, 3};
+    Ref<Shader> ws; ws.instantiate(); ws->set_code(FOWL_WAKE_SHADER); Ref<ShaderMaterial> wm; wm.instantiate(); wm->set_shader(ws); fowlMM(fwake, 0, fowlMesh(q, wm), "fowl_wake", false);
+  }
+  void drawFowl(double dt, double x, double z, double cx, double cz) {
+    namespace fw = geo::fowl; const double v = dt > 1e-4 ? std::min(20.0, std::hypot(x - fpx, z - fpz) / dt) : 0; fpx = x; fpz = z; fowl->update(dt, x, z, v); for (FKind& k : fkinds) k.n[0] = k.n[1] = 0; fwake.n[0] = 0; const bool say = envOn("GP_BIRDPOS") && (fowlLog -= dt) < 0;
+    fowl->each([&](const fw::Bird& b) { const double d = std::hypot(b.p.x - cx, b.p.z - cz); FKind& k = fkinds[(size_t)b.kind]; const int l = d > fw::NEAR_M * (b.kind == fw::DUCKLING ? .5 : 1) ? 1 : 0; if (k.n[l] >= FMOST) return; fw::instance(b, k.buf[l].ptrw() + (int64_t)k.n[l]++ * 16);
+      if (say && d < 60) std::fprintf(stderr, "FOWLPOS %s act %d %.1f,%.1f,%.1f d=%.0f %s\n", fw::kinds()[(size_t)b.kind].key, b.act, b.p.x, b.p.y, b.p.z, d, b.ashore ? "ashore" : "afloat");
+      if (d < 30 && !b.ashore && b.act != fw::FLY && fwake.n[0] < FMOST) { const double s = fw::kinds()[(size_t)b.kind].len * (b.p.speed > .08 ? 2.1 : 1.5), h = b.p.heading, c = std::cos(h), sn = std::sin(h), strong = b.act == fw::SLEEP ? .25 : b.act == fw::DABBLE ? 1 : b.p.speed > .08 ? 1 : .45; const float q[16] = {(float)(c * s), 0, (float)(sn * s), (float)b.p.x, 0, 1, 0, (float)(b.p.y + .012), (float)(-sn * s), 0, (float)(c * s), (float)b.p.z, (float)b.p.speed, (float)std::fmod(b.clock, 62.8), (float)(strong * (1 - d / 30)), 0}; std::copy(q, q + 16, fwake.buf[0].ptrw() + (int64_t)fwake.n[0]++ * 16); } });
+    if (say) fowlLog = 2; const auto put = [](FKind& k, int l) { if (k.n[l]) k.mm[l]->set_buffer(k.buf[l]); k.mm[l]->set_visible_instance_count(k.n[l]); if (k.node[l]->is_visible() != (k.n[l] > 0)) k.node[l]->set_visible(k.n[l] > 0); }; for (FKind& k : fkinds) for (int l = 0; l < 2; l++) put(k, l); put(fwake, 0);
   }
   double atX = 0, atZ = 0, birdLog = 0, scareIn = 3;
   void drawBirds() {
@@ -493,6 +561,7 @@ SkyLife::SkyLife(Node3D* parent, geo::CityData* cd) : I(new Impl()) {
   if (m.wantAir && !envOn("GP_TSSKY")) ac::livelySky();
   if (m.wantAir) m.makeAircraft();
   if (m.wantBirds) m.makeBirds();
+  if (m.wantBirds && !envOn("GP_NOFOWL")) { m.makeFowl(); m.fowlOn = true; }
   if (m.wantCritters) m.makeCritters();
   m.adoptMax = nowMs() - t0;
 }
@@ -509,11 +578,13 @@ bool SkyLife::crittersOn() const { return I->wantCritters; }
 
 void SkyLife::tileIn(long key, int tx, int tz, SkyTile t) {
   if (!I->root) return;
+  if (I->fowlOn && t.fowl) I->fland->tiles[{tx, tz}] = t.fowl;
   I->tiles[{tx, tz}] = std::move(t); I->keys[key] = {tx, tz};
 }
 void SkyLife::tileOut(long key) {
   const auto it = I->keys.find(key);
   if (it == I->keys.end()) return;
+  if (I->fowlOn) I->fland->tiles.erase(it->second);
   I->tiles.erase(it->second); I->keys.erase(it);
 }
 
@@ -526,6 +597,7 @@ void SkyLife::update(double dt, double x, double z, const SkyCam& cam) {
     m.air->update(dt, {x, z}, c);
     m.drawAircraft();
   }
+  if (m.fowlOn) m.drawFowl(dt, x, z, cam.have ? cam.x : x, cam.have ? cam.z : z);
   if (m.birds) {
     if (static const char* sc = std::getenv("GP_BIRDSCARE"); sc && (m.scareIn -= dt) < 0) { m.scareIn = std::atof(sc); for (const auto& kv : m.birds->drawer().kinds()) if (!kv.second.who.empty()) { const auto& p = kv.second.who[0]->pose; m.birds->scares.push_back({p.x + .5, p.z + .5, 6}); } }   // for pictures: every so many seconds something runs at them
     m.birds->update(dt, x, z); m.atX = cam.have ? cam.x : x; m.atZ = cam.have ? cam.z : z; m.drawBirds();

@@ -14,6 +14,7 @@
 #include <memory>
 #include <vector>
 
+namespace geo { namespace fowl { struct Tile; } }
 namespace godot { class Node3D; }
 namespace geo { struct CityData; struct TileData; }
 
@@ -29,6 +30,7 @@ struct SkyTile {
   std::vector<SkyWater> waters;
   std::vector<SkyRoof> roofs;
   std::shared_ptr<SkyBirdData> bird;
+  std::shared_ptr<geo::fowl::Tile> fowl;   // its ponds and their banks (geo/waterfowl.hpp)
   struct Low { double x, y, z; bool perch; };   // benches' backs to sit on and taken cafe chairs to look for crumbs under (ride_port.cpp fills it when the tile comes in)
   std::vector<Low> low;
   void bench(const std::string& model, double x, double z, double heading);

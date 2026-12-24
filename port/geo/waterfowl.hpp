@@ -15,7 +15,7 @@
 #include "tile.hpp"
 #include "tune.hpp"
 namespace geo { namespace fowl {
-TUNE(double, PER_HA, 26);        // birds a hectare of pond, near the shore
+TUNE(double, PER_HA, 20);        // birds a hectare of pond, near the shore
 TUNE(double, OPEN_SHARE, .3);    // of that far out on a lake
 TUNE(double, SHORE_SHARE, .12);  // of that along the Bay (cormorants, pelicans, bufflehead)
 TUNE(double, CELL_CAP, 11);      // birds a square at most
@@ -39,11 +39,11 @@ struct Kind {   // lengths in metres; the waterline is y = 0
   const char *back, *flank, *breast, *hd, *nk, *billC, *legC; double leg, speed; bool graze, dabble; Look look;
 };
 inline const std::vector<Kind>& kinds() { static const std::vector<Kind> K = {
-  {"mallard",     .46, .20, .125, .060, .130, .225, .185, .040, .055, .024, .010, .028, "#8d8578", "#b9b6ae", "#5a3122", "#0f4a34", "#0f4a34", "#c9b437", "#d8692a", .055, .32, true, true, L_DRAKE},
-  {"mallardHen",  .43, .19, .115, .058, .110, .205, .170, .038, .052, .023, .010, .027, "#6f573c", "#947751", "#8a6b47", "#8d7450", "#94794f", "#a86f35", "#d2682c", .052, .32, true, true, L_HEN},
+  {"mallard",     .46, .20, .125, .060, .130, .200, .180, .040, .055, .024, .010, .034, "#8d8578", "#b9b6ae", "#5a3122", "#0f4a34", "#0f4a34", "#c9b437", "#d8692a", .055, .32, true, true, L_DRAKE},
+  {"mallardHen",  .43, .19, .115, .058, .110, .182, .165, .038, .052, .023, .010, .032, "#6f573c", "#947751", "#8a6b47", "#8d7450", "#94794f", "#a86f35", "#d2682c", .052, .32, true, true, L_HEN},
   {"duckling",    .13, .075, .055, .022, .045, .092, .048, .022, .020, .012, .003, .016, "#5b4a2c", "#cdb264", "#d9c075", "#d2b660", "#d2b660", "#57504a", "#6a5a40", .020, .36, false, false, L_DUCKLING},
-  {"coot",        .34, .17, .110, .055, .050, .185, .125, .033, .032, .014, .006, .026, "#2b2e31", "#303336", "#26292c", "#121315", "#17181a", "#eeeae2", "#8c9a72", .065, .26, true, false, L_COOT},
-  {"moorhen",     .29, .14, .095, .045, .095, .165, .115, .027, .030, .012, .005, .021, "#4a3a28", "#33383f", "#34393f", "#23262a", "#2a2e33", "#c8321f", "#a9b13e", .070, .24, true, false, L_MOORHEN},
+  {"coot",        .34, .17, .110, .055, .050, .165, .125, .033, .032, .014, .006, .029, "#2b2e31", "#303336", "#26292c", "#121315", "#17181a", "#eeeae2", "#8c9a72", .065, .26, true, false, L_COOT},
+  {"moorhen",     .29, .14, .095, .045, .095, .150, .115, .027, .030, .012, .005, .024, "#4a3a28", "#33383f", "#34393f", "#23262a", "#2a2e33", "#c8321f", "#a9b13e", .070, .24, true, false, L_MOORHEN},
   {"canadaGoose", .78, .32, .215, .110, .170, .520, .300, .052, .062, .030, .010, .036, "#6d5c49", "#93806a", "#c9bba4", "#131313", "#151515", "#161616", "#1c1c1c", .150, .36, true, true, L_GOOSE},
   {"muteSwan",   1.05, .44, .330, .130, .300, .760, .440, .070, .100, .034, .030, .046, "#f1efe8", "#f3f1ea", "#f3f1ea", "#efe8d8", "#f1ece0", "#d8702a", "#26262a", .130, .38, false, true, L_SWAN},
   {"grebe",       .42, .17, .085, .070, .060, .275, .150, .034, .058, .012, .002, .021, "#4a3a2f", "#8a6447", "#ece8e0", "#e9e2d8", "#e6e0d6", "#b0786a", "#4a5040", .040, .34, false, false, L_GREBE},
@@ -98,8 +98,8 @@ inline std::vector<uint8_t> paintOf(const Kind& k, int N = 256) {
   for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) { const double u = (x + .5) / N, v = (y + .5) / N, g = birds::gm::hash3(x * .13, y * .17, k.len); RGB c = back; double sheen = 0;
     if (v < BODY_V) { const double t = u, q = v / BODY_V;   // t tail .. breast, q belly .. back
       const double edge = .53 + .13 * ss(.45, .78, t) - .05 * ss(.4, 0, t) + .012 * std::sin(t * 60), wing = ss(edge - .035, edge + .035, q) * ss(.80, .70, t + .10 * (1 - q));   // the folded wing's lower line: lifts toward the shoulder
-      c = mix(flank, back, wing); c = mix(c, breast, ss(.70, .80, t + .05 * std::sin(q * 5)) ); const double row = t * 26, col = q * 15 + .5 * ((int)std::floor(row) & 1), fa = row - std::floor(row), fo = std::fabs(col - std::floor(col) - .5) * 2, lace = ss(.55, .95, std::hypot(1 - fa, fo * .75));   // feathers, one over the other
-      if (L == L_HEN) c = mix(c, {.24, .17, .11}, .62 * lace); else if (L == L_GOOSE) c = mix(c, {.80, .74, .65}, .42 * ss(.5, .1, fa) * ss(.2, .5, t)); else if (L == L_SWAN) c = birds::gm::shade(c, 1 - .07 * lace * wing); else c = birds::gm::shade(c, 1 - .16 * lace * (L == L_COOT || L == L_DUCKLING ? .4 : 1));
+      c = mix(flank, back, wing); c = mix(c, breast, ss(.70, .80, t + .05 * std::sin(q * 5)) ); const double row = t * 26, col = q * 15 + .5 * ((int)std::floor(row) & 1), fa = row - std::floor(row), fo = std::fabs(col - std::floor(col) - .5) * 2, lace = ss(.16, .03, std::fabs(fa - .86 + .55 * fo * fo)) * (.6 + .4 * birds::gm::hash3(std::floor(row), std::floor(col), 2));   // feathers, one over the other
+      if (L == L_HEN) c = mix(c, {.24, .17, .11}, .8 * lace); else if (L == L_GOOSE) c = mix(c, {.80, .74, .65}, .42 * ss(.5, .1, fa) * ss(.2, .5, t)); else if (L == L_SWAN) c = birds::gm::shade(c, 1 - .07 * lace * wing); else c = birds::gm::shade(c, 1 - .16 * lace * (L == L_COOT || L == L_DUCKLING ? .4 : 1));
       if (wing > .3 && L != L_SWAN && L != L_COOT && L != L_BUFFLE) c = mix(c, birds::gm::shade(back, .55), .7 * ss(.34, .20, t) * ss(.62, .74, q));   // the primaries over the tail
       if (L == L_DRAKE) { c = mix(c, black, ss(.21, .16, t + .03 * std::cos(q * 6)) * ss(.02, .08, t)); c = mix(c, white, ss(.10, .06, t)); c = mix(c, {.16, .22, .55}, ss(.018, .008, std::fabs(q - edge - .055)) * ss(.27, .30, t) * ss(.44, .40, t)); c = mix(c, white, .8 * (1 - ss(.006, .013, std::fabs(q - edge - .082))) * ss(.27, .30, t) * ss(.44, .40, t)); }
       if (L == L_HEN) c = mix(c, {.18, .24, .52}, ss(.018, .008, std::fabs(q - edge - .05)) * ss(.28, .31, t) * ss(.42, .38, t));
@@ -131,6 +131,7 @@ struct World {
   std::function<std::optional<double>(double, double)> level;   // the water's level, islands left out
   std::function<double(double, double)> ground;                 // the drawn ground's height
   std::function<bool(double, double)> lawn;                     // grass or garden, no paving, no building
+  std::function<bool(double, double)> soft;                     // lawn or wood
   std::function<double(double, double)> pathGap;                // m to the edge of the nearest street or path
   std::function<bool(double, double)> loaded;
   std::function<bool(double)> sea;                              // is this level the Seine's or the Bay's
@@ -139,22 +140,23 @@ struct World {
 /** what a tile knows of its ponds and what lies round them; empty where it has no water */
 struct Tile {
   struct Ring { std::vector<double> r; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; void set(const std::vector<double>& q) { r = q; for (size_t i = 0; i + 1 < r.size(); i += 2) { x0 = std::min(x0, r[i]); x1 = std::max(x1, r[i]); z0 = std::min(z0, r[i + 1]); z1 = std::max(z1, r[i + 1]); } } bool in(double x, double z) const { return x >= x0 && x <= x1 && z >= z0 && z <= z1 && birds::inRingXZ(r, x, z); } };
-  struct Water { Ring ring; std::vector<Ring> holes; double level = 0; }; struct Area { Ring ring; std::vector<Ring> holes; bool green = false; }; struct Way { Ring box; double half = 0; };
+  struct Water { Ring ring; std::vector<Ring> holes; double level = 0; }; struct Area { Ring ring; std::vector<Ring> holes; int soft = 0; };   // 0 paving, pitch, sand; 1 wood; 2 grass
+  struct Way { Ring box; double half = 0; };
   std::vector<Water> water; std::vector<Area> areas; std::vector<Ring> houses; std::vector<Way> ways;
 };
 inline bool greenKind(const std::string& k) { for (const char* g : {"grass", "park", "garden", "lawn", "meadow", "wood", "forest", "scrub", "green"}) if (k == g) return true; return false; }
 inline Tile tileOf(const TileData& t) { Tile o; const auto holes = [](const TileArea& a) { std::vector<Tile::Ring> h; for (const auto& q : a.holes) { h.emplace_back(); h.back().set(q); } return h; };
   for (const TileArea& a : t.areas) if (a.kind == "water" && a.level) { Tile::Water w; w.ring.set(a.ring); w.holes = holes(a); w.level = *a.level; o.water.push_back(std::move(w)); } if (o.water.empty()) return o;
-  for (const TileArea& a : t.areas) if (a.kind != "water") { Tile::Area q; q.ring.set(a.ring); q.holes = holes(a); q.green = greenKind(a.kind) && !a.surface; o.areas.push_back(std::move(q)); }
+  for (const TileArea& a : t.areas) if (a.kind != "water") { Tile::Area q; q.ring.set(a.ring); q.holes = holes(a); q.soft = a.surface || !greenKind(a.kind) ? 0 : a.kind == "wood" || a.kind == "forest" || a.kind == "scrub" ? 1 : 2; o.areas.push_back(std::move(q)); }
   for (const PackedBuilding& b : t.buildings) { o.houses.emplace_back(); o.houses.back().set(b.ring); } for (const PackedEdge& e : t.edges) { Tile::Way w; w.box.set(e.points); w.half = e.width / 2 + std::max(0.0, e.walk); o.ways.push_back(std::move(w)); } return o; }
 struct Land {   // the tiles in reach, for World's questions
   double T; std::map<std::pair<int, int>, std::shared_ptr<const Tile>> tiles; explicit Land(double tile) : T(tile) {}
   const Tile* at(double x, double z) const { const auto it = tiles.find({(int)std::floor(x / T), (int)std::floor(z / T)}); return it == tiles.end() ? nullptr : it->second.get(); }
   static bool holed(const std::vector<Tile::Ring>& h, double x, double z) { for (const auto& r : h) if (r.in(x, z)) return true; return false; }
   std::optional<double> level(double x, double z) const { if (const Tile* t = at(x, z)) for (const auto& w : t->water) if (w.ring.in(x, z) && !holed(w.holes, x, z)) return w.level; return std::nullopt; }
-  bool lawn(double x, double z) const { const Tile* t = at(x, z); if (!t) return false; bool g = false; for (const auto& a : t->areas) if (a.ring.in(x, z) && !holed(a.holes, x, z)) { if (!a.green) return false; g = true; } if (g) for (const auto& h : t->houses) if (x > h.x0 - 1 && x < h.x1 + 1 && z > h.z0 - 1 && z < h.z1 + 1) return false; return g; }
+  bool lawn(double x, double z, int least = 2) const { const Tile* t = at(x, z); if (!t) return false; bool g = false; for (const auto& a : t->areas) if (a.ring.in(x, z) && !holed(a.holes, x, z)) { if (a.soft < least) return false; g = true; } if (g) for (const auto& h : t->houses) if (x > h.x0 - 1 && x < h.x1 + 1 && z > h.z0 - 1 && z < h.z1 + 1) return false; return g; }
   double pathGap(double x, double z) const { double m = 99; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (const Tile* t = at(x + i * T, z + j * T)) for (const auto& w : t->ways) { const auto& p = w.box; const double far = w.half + 6; if (x < p.x0 - far || x > p.x1 + far || z < p.z0 - far || z > p.z1 + far) continue; for (size_t k = 0; k + 3 < p.r.size(); k += 2) m = std::min(m, birds::segDist({p.r[k], p.r[k + 1], p.r[k + 2], p.r[k + 3]}, x, z) - w.half); } return m; }
-  void fill(World& w) const { w.level = [this](double x, double z) { return level(x, z); }; w.lawn = [this](double x, double z) { return lawn(x, z); }; w.pathGap = [this](double x, double z) { return pathGap(x, z); }; w.loaded = [this](double x, double z) { return at(x, z) != nullptr; }; }
+  void fill(World& w) const { w.level = [this](double x, double z) { return level(x, z); }; w.lawn = [this](double x, double z) { return lawn(x, z); }; w.soft = [this](double x, double z) { return lawn(x, z, 1); }; w.pathGap = [this](double x, double z) { return pathGap(x, z); }; w.loaded = [this](double x, double z) { return at(x, z) != nullptr; }; }
 };
 struct Fowl {
   World w; std::map<std::pair<int, int>, std::vector<Group>> cells; int alive = 0; std::map<std::pair<int, int>, double> areas;
@@ -169,19 +171,21 @@ struct Fowl {
     for (int i = 0; i < 8; i++) for (int j = 0; j < 8; j++) { const double x = (cx + (i + .5) / 8) * CELL, z = (cz + (j + .5) / 8) * CELL; if (w.level(x, z)) { n++; wx = x; wz = z; } }
     if (!n) return out; const double lv = *w.level(wx, wz); const bool sea = w.sea(lv); if (sea && w.paris) return out;
     const double body_ = body(wx, wz, 6000); areas[{cx, cz}] = body_; if (body_ < MIN_AREA) return out;
+    if (body_ < 5900 && !sea) { int bank = 0; for (int k = 0; k < 16; k++) { const double dx = std::cos(k * .3927), dz = std::sin(k * .3927); double d = 0; while (d < 90 && w.level(wx + dx * d, wz + dz * d)) d += 1.5; for (double e : {1.5, 4.0, 7.0}) if (w.soft(wx + dx * (d + e), wz + dz * (d + e))) { bank++; break; } } if (bank < 5) return out; }   // a basin in paving is a fountain, a pond has green banks
     int dry = 0; for (int k = 0; k < 8; k++) dry += !w.level((cx + .5) * CELL + 55 * std::cos(k * .7854), (cz + .5) * CELL + 55 * std::sin(k * .7854)); if (sea && !dry) return out;
     const double gift = w.gift ? w.gift((cx + .5) * CELL, (cz + .5) * CELL) : 1; double want = PER_HA * n * 36 / 1e4 * (sea ? SHORE_SHARE : dry ? 1 : OPEN_SHARE) * gift; want = std::min(CELL_CAP * std::max(1.0, gift * .7), std::floor(want + r()));
     struct Mix { int what; double pond, lake; };   // the last three numbers of a kind of company: how likely on a pond, on a lake
-    static const Mix PARIS[] = {{0, 5, 5}, {1, 2.4, 1.6}, {2, 2, 3.2}, {3, 3, 1.4}, {4, .9, 1.6}, {5, .5, 1.5}, {6, .1, 1.3}}, SF[] = {{0, 5, 5}, {1, 2.4, 1.4}, {2, 2.6, 3.2}, {3, .3, .2}, {4, 1.6, 2.0}, {5, .04, .12}, {6, .2, .8}, {7, 1.0, 1.6}, {8, 1.4, 1.8}}, SEA[] = {{9, 2, 2}, {10, 3, 3}, {7, 1.5, 1.5}};
+    static const Mix PARIS[] = {{0, 5, 5}, {1, 2.4, 1.6}, {2, 2, 3.2}, {3, 3, 1.4}, {4, .7, 1.2}, {5, .35, .7}, {6, .1, 1.3}}, SF[] = {{0, 5, 5}, {1, 2.4, 1.4}, {2, 2.6, 3.2}, {3, .3, .2}, {4, 1.6, 2.0}, {5, .04, .12}, {6, .2, .8}, {7, 1.0, 1.6}, {8, 1.4, 1.8}}, SEA[] = {{9, 2, 2}, {10, 3, 3}, {7, 1.5, 1.5}};
     const Mix* M = sea ? SEA : w.paris ? PARIS : SF; const int nm = sea ? 3 : w.paris ? 7 : 9; const bool pond = body_ < 5900; int have = 0;
     for (int guard = 0; have < want && guard < 14; guard++) { double sum = 0; for (int i = 0; i < nm; i++) sum += pond ? M[i].pond : M[i].lake; double q = r() * sum; int what = M[nm - 1].what; for (int i = 0; i < nm; i++) if ((q -= pond ? M[i].pond : M[i].lake) < 0) { what = M[i].what; break; }
+      if (gift > 1) what = std::array<int, 9>{0, 4, 8, 2, 7, 1, 5, 3, 6}[(size_t)((cx * 4 + cz * 7 + guard) % 9 + 9) % 9];   // every kind in turn
       std::vector<int> who; const auto many = [&](int k, int lo, int hi) { for (int i = lo + (int)(r() * (hi - lo + 1)); i > 0; i--) who.push_back(k); };
       switch (what) { case 0: who = {MALLARD_HEN, MALLARD}; if (r() < .25) who.push_back(MALLARD); break; case 1: who = {MALLARD_HEN}; many(DUCKLING, 4, 8); break; case 2: many(COOT, 1, 3); break; case 3: many(MOORHEN, 1, 2); break; case 4: many(GOOSE, 2, 6); break; case 5: who = {SWAN, SWAN}; break; case 6: many(GREBE, 1, 2); break; case 7: many(BUFFLEHEAD, 2, 4); break; case 8: many(RUDDY, 2, 4); break; case 9: many(PELICAN, 1, 3); break; default: many(CORMORANT, 1, 3); }
       if (have + (int)who.size() > want + 2) continue; Group g; g.sea = sea; bool ok = false; const double need = kinds()[(size_t)who[0]].len + .9;
       for (int t = 0; t < 30 && !ok; t++) { g.hx = (cx + r()) * CELL; g.hz = (cz + r()) * CELL; ok = wet(g.hx, g.hz, need); for (const Group& o : out) ok = ok && std::hypot(o.hx - g.hx, o.hz - g.hz) > 3; } if (!ok) continue;
       g.rnd = birds::Rng((double)(uint32_t)(r() * 4e9)); g.left = 8 + 40 * r(); g.sx = g.hx; g.sz = g.hz; const double head = r() * 6.283;
       for (size_t i = 0; i < who.size(); i++) { Bird b; b.kind = who[i]; b.size = .94 + .12 * r(); b.seed = r(); const bool line = who[i] == DUCKLING; b.behind = i ? (line ? .30 + .20 * i : .55 + .45 * i) * (line ? 1 : kinds()[(size_t)who[i]].len / .45) : 0; b.side = i ? (line ? .05 * std::sin(i * 2.4) : (i & 1 ? .5 : -.5) * (1 + r()) * kinds()[(size_t)who[i]].len / .45) : 0; b.p.heading = head; b.left = 2 + 6 * r(); b.clock = r() * 50; b.p.bright = .92 + .16 * r();
-        b.p.x = g.hx - std::sin(head) * b.behind + std::cos(head) * b.side; b.p.z = g.hz - std::cos(head) * b.behind - std::sin(head) * b.side; if (!wet(b.p.x, b.p.z, room(b))) { b.p.x = g.hx; b.p.z = g.hz; } b.tx = b.p.x; b.tz = b.p.z; b.p.y = lv + FLOAT_UP; g.b.push_back(b); }
+        b.p.x = g.hx - std::sin(head) * b.behind + std::cos(head) * b.side; b.p.z = g.hz - std::cos(head) * b.behind - std::sin(head) * b.side; if (!wet(b.p.x, b.p.z, room(b))) { b.p.x = g.hx; b.p.z = g.hz; } b.tx = b.p.x; b.tz = b.p.z; b.p.y = w.level(b.p.x, b.p.z).value_or(lv) + FLOAT_UP; g.b.push_back(b); }
       have += (int)g.b.size(); out.push_back(std::move(g)); }
     return out;
   }
@@ -216,7 +220,7 @@ struct Fowl {
       case PREEN: dy = -(k.neck - k.up) * .62; dz = -k.headFwd * .55; hy = (b.seed > .5 ? 1 : -1) * (2.0 + .15 * std::sin(b.clock * 7)); hp = .55 + .12 * std::sin(b.clock * 9); break;
       case SLEEP: dy = -(k.neck - k.up) + k.head * .55; dz = -k.headFwd + k.len * .16; hy = (b.seed > .5 ? 1 : -1) * 2.75; hp = .22; rate = 2; break;
       default: p.flap = 0; }
-    if (b.kind == SWAN && (b.act == SWIM || b.act == REST)) hp += .12; if (stand && b.act != WALK) p.flap = 0;
+    if (b.kind == PELICAN && (b.act == SWIM || b.act == REST)) hp += .75; if (b.kind == SWAN && (b.act == SWIM || b.act == REST)) hp += .12; if (stand && b.act != WALK) p.flap = 0;
     ease(p.pitch, pitch, rate); ease(p.headDy, dy, rate); ease(p.headDz, dz, rate); ease(p.headPitch, hp, rate); ease(p.headYaw, hy, rate);
   }
   /** (rx, rz) the rider, rv his speed. One square decided a call */

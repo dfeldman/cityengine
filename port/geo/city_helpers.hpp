@@ -122,6 +122,7 @@ struct SubdivideSteps {
 inline void subdivideSteps(MeshBuilder& out, double maxEdge) { SubdivideSteps s(out, maxEdge); while (s.step()) {} }
 
 // city.ts:246 a triangle of a draped overlay steeper than maxGrade is dropped; returns how many
+inline std::vector<std::array<double, 10>>* DROPPED = nullptr;  // (tests only, tests/spikes.cpp: what dropSteep takes away, nine corners' numbers and the grade)
 inline double dropSteep(MeshBuilder& out, double maxGrade = OVERLAY_MAX_GRADE) {
   const auto& P = out.positions;
   auto& I = out.indices;
@@ -134,7 +135,7 @@ inline double dropSteep(MeshBuilder& out, double maxGrade = OVERLAY_MAX_GRADE) {
       const double ex = P[a * 3] - P[b * 3], ez = P[a * 3 + 2] - P[b * 3 + 2], l = std::sqrt(ex * ex + ez * ez);
       if (std::fabs(P[a * 3 + 1] - P[b * 3 + 1]) > maxGrade * jsMax(l, 1e-3)) steep = true;
     }
-    if (steep) { n++; continue; }
+    if (steep) { n++; if (DROPPED) { std::array<double, 10> d; for (int q = 0; q < 9; q++) d[q] = P[I[t + q / 3] * 3 + q % 3]; d[9] = maxGrade; DROPPED->push_back(d); } continue; }
     keep.push_back(I[t]); keep.push_back(I[t + 1]); keep.push_back(I[t + 2]);
   }
   if (n != 0) { I.clear(); for (uint32_t v : keep) I.push_back(v); }
