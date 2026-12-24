@@ -6,7 +6,7 @@
   Light: same uniforms, same inputs; big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
 import json, os, re, sys
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); O = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
-MOST = int(O.get('most', 1200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street,tr_ambient,tr_lamps,tr_pane,tr_behind,tr_blocks,po_cut,lf_shape').split(',')))
+MOST = int(O.get('most', 1200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street,tr_ambient,tr_lamps,tr_pane,tr_behind,tr_blocks,st_look,as_look,pv_look,tr_lay,coatColour,water_body,po_cut,lf_shape').split(',')))
 ALWAYS = set(O.get('always', 'tr_march,tr_mirror,tr_hitLight').split(','))   # emptied however short
 HEAD = re.compile(r'^(?:(?:highp|mediump|lowp) )?(\w+) (\w+)\(([^;{}]*)\)\s*\{', re.M)
 def functions(t):
@@ -28,9 +28,10 @@ def stub(ret, name, args):
         elif w[0] != 'out' and ty == ret and same is None and '[' not in nm: same = nm
     if ret == 'void': return b
     if name == 'tr_mirror': return b + 'return tr_skyAt(%s, 0.0);' % args.split(',')[1].split()[-1]
+    if name == 'wet_lit': return b + 'return tr_lit(%s);' % ', '.join(a.split()[-1] for a in args.split(',')[:5])   # a dry street
     if name == 'tr_street': return b + 'return tr_open(%s);' % args.split(',')[1].split()[-1]
     if ret in ZERO: return b + 'return %s;' % (same if ret == 'vec3' and same in COLOUR else 'vec3(0.05)' if name == 'gw_wall' else ZERO[ret])
-    m = re.search(r'struct %s\s*\{([^}]*)\}' % ret, STRUCTS); one = [x for x in ('rel', 'thru') if m and re.search(r'\b%s;' % x, m[1])]   # (a share of the colour, of the light: all of it)
+    m = re.search(r'struct %s\s*\{([^}]*)\}' % ret, STRUCTS); one = [x for x in ('rel', 'thru', 'ao', 'sun') if m and re.search(r'\b%s;' % x, m[1])]   # (a share of the colour, of the light: all of it)
     return b + '%s none_; %sreturn none_;' % (ret, ''.join('none_.%s = %s(1.0); ' % (x, re.search(r'(\w+) %s;' % x, m[1])[1]) for x in one))
 STRUCTS = ''
 def lite(t):

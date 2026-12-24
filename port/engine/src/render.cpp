@@ -538,7 +538,7 @@ void renderFrame(int W, int H, double time) {
   const Target L{LDR, SG_PIXELFORMAT_NONE, 1};
   for (size_t i = 0; i < gn; i++) { sg_pass q{}; q.action = LOAD_NONE(); q.attachments.colors[0] = ldr[i & 1].att; q.label = "display"; sg_begin_pass(&q); if (i == 0) finalPass(L); else canvasPass(canvas[i - 1], L, ldr[(i - 1) & 1].tex); sg_end_pass(); }
   sg_view pic{}; if (small) { const RT& l = ldr[(gn - 1) & 1]; pic = l.tex; if (upscaler == 2) { makeRT(upRT, W, H, LDR, 1, false); if (platformUpscale(l.img, upRT.img, w, h, W, H)) pic = upRT.tex; } F.vp[0] = (float)W; F.vp[1] = (float)H; F.vp[2] = 1.f / W; F.vp[3] = 1.f / H; }
-  sg_pass o{}; o.action = LOAD_NONE(); o.label = "out"; if (window) o.swapchain = sc; else o.attachments.colors[0] = outRT.att; sg_begin_pass(&o); if (small) blit(canvasShader("quad"), outT, {}, {{"pic", pic}}); else if (canvas.empty()) finalPass(outT); else canvasPass(canvas.back(), outT, ldr[(canvas.size() - 1) & 1].tex);
+  sg_pass o{}; o.action = LOAD_NONE(); o.label = "out"; if (window) o.swapchain = sc; else o.attachments.colors[0] = outRT.att; sg_begin_pass(&o); if (small) blit(canvasShader(sg_query_features().origin_top_left ? "quad" : "quadup"), outT, {}, {{"pic", pic}}); else if (canvas.empty()) finalPass(outT); else canvasPass(canvas.back(), outT, ldr[(canvas.size() - 1) & 1].tex);
   for (auto& q : hud) if (q.on && q.tex.is_valid() && q.tex->gpu) { sg_apply_viewport(q.x, q.y, q.w, q.h, true); blit(canvasShader("quad"), outT, {}, {{"pic", q.tex->gpu->view}}); }
   if (!batches.empty()) {
     static Surface s2; if (!s2.stride) { for (auto& o : s2.off) o = -1; s2.off[Surface::POS] = 0; s2.off[Surface::COL] = 12; s2.off[Surface::UV] = 16; s2.stride = 24; }
