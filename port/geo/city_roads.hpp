@@ -718,7 +718,7 @@ inline void buildCorridorEtc(City& c, TileBuild& T) {
     refineAtWalls(T.corridor, *c.terrain);
     { auto d = c.terrain->drapeSteps(T.corridor.positions); while (d.step()) {} }
     liftOnLids(c, T.corridor.positions);
-    if (c.regionId != "paris") { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (c.regionId == "san-francisco") searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
+    if (bankmend::here(c, T.tx, T.tz)) { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (c.regionId == "san-francisco") searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
     dropSteep(T.corridor, STREET_LAYER_MAX_GRADE);
     T.push("corridor:" + k, GROUP::corridor, "road:concrete:layer:corridor", std::move(T.corridor));
   }
@@ -809,7 +809,7 @@ inline void finishRoads(City& c, TileBuild& T) {
     if (WT_WALL_FACE_HIDE && isGround && !wallSteep.empty()) {
       std::vector<uint32_t> keep;
       for (size_t t = 0; t < out.indices.size(); t += 3) if (!wallSteep.count((double)t)) keep.insert(keep.end(), {out.indices[t], out.indices[t + 1], out.indices[t + 2]});
-      if (bankclose::ON && c.regionId != "paris") { auto& h = bankclose::held().faces; h.clear(); for (double t : wallSteep) h.push_back({(uint32_t)out.indices[(size_t)t], (uint32_t)out.indices[(size_t)t + 1], (uint32_t)out.indices[(size_t)t + 2]}); }      // (port: bank_close.hpp gives back what no wall covers)
+      if (bankclose::here(c, T.tx, T.tz)) { auto& h = bankclose::held().faces; h.clear(); for (double t : wallSteep) h.push_back({(uint32_t)out.indices[(size_t)t], (uint32_t)out.indices[(size_t)t + 1], (uint32_t)out.indices[(size_t)t + 2]}); }      // (port: bank_close.hpp gives back what no wall covers)
       out.indices = std::move(keep);
     }
     if (!isGround) {
@@ -860,7 +860,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
-  if (bankclose::ON && c.regionId != "paris") { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
+  if (bankclose::here(c, T.tx, T.tz)) { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); if (c.regionId != "paris") searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif

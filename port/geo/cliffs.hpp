@@ -194,7 +194,7 @@ inline MeshBuilder tile(const std::vector<Zone>& zones, Terrain& terrain, std::o
       const double g = terrain.rawHeightAt(cx, cz), gx = (terrain.rawHeightAt(cx + 5, cz) - terrain.rawHeightAt(cx - 5, cz)) / 10, gz = (terrain.rawHeightAt(cx, cz + 5) - terrain.rawHeightAt(cx, cz - 5)) / 10, slope = jsHypot({gx, gz});
       if (slope < STEEP * 0.95 || (sea && g < *sea + 0.5) || wet(cx, cz)) continue; const double hx = 1.5 + hash(cx * 3, cz * 7) * 2.2, hz = 1.0 + hash(cx * 9, cz * 2) * 1.3; if (onWay(cx, cz, jsHypot({hx, hz}) + 0.8)) continue;
       const double t = 0.52 + 0.14 * patch(cx, cz, 14) + 0.06 * hash(cx, cz);
-      rocks::rock(out, cx, cz, g - hz * slope - 0.4, g + 0.6 + std::min(LEDGE_MAX, slope * LEDGE) * 0.5 + hash(cx * 5, cz * 11) * (0.7 + slope), hx, hz, jsAtan2(-gx, -gz) + (hash(cx, cz * 5) - 0.5) * 0.8, {t, t * 0.985, t * 0.95}, ROCK_TAG, hash(cx, cz * 7) * 90, rocks::LOW);
+      rocks::rock(out, cx, cz, g - hz * slope - 0.4, g + 0.6 + std::min(LEDGE_MAX, slope * LEDGE) * 0.5 + hash(cx * 5, cz * 11) * (0.7 + slope), hx, hz, jsAtan2(-gx, -gz) + (hash(cx, cz * 5) - 0.5) * 0.8, {t, t * 0.985, t * 0.95}, ROCK_TAG, hash(cx, cz * 7) * 90, blockShare > 0.5 ? rocks::MIDDLE : rocks::LOW);  // (LOW places half the stones, and keeps 40 triangles each)
     }
     return out;
   }

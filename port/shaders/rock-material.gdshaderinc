@@ -58,7 +58,7 @@ void fragment() {
   vec4 bjs_out = vec4(0.0);
 
   vec3 n = normalize(vNormal);
-  vec3 fc = cross(dFdx(vPos), dFdy(vPos)); fc *= sign(dot(fc, n)); if (dot(fc, fc) > 1e-12) n = normalize(mix(n, normalize(fc), 0.55));   // (port, G9) broken faces, not a smooth hide
+  vec3 fc = cross(dFdx(vPos), dFdy(vPos)); fc *= sign(dot(fc, n)); if (dot(fc, fc) > 1e-12) n = normalize(mix(n, normalize(fc), RK_FACET));   // (port, G9) a hint of the facets: the lumps are rk_detail's
   vec3 w = pow(abs(n), vec3(4.0));
   w /= (w.x + w.y + w.z);
   // the rock, a texture every 3.5 m, and the same rock again at a third of the scale so it does not tile
@@ -75,7 +75,7 @@ void fragment() {
   rock = mix(rock, dark, 0.35 + 0.3 * noise(vPos.xy * 0.08 + vPos.zz * 0.05));
   rock *= vColour * 1.5;
   vec3 rb; vec2 rd = rk_detail(vPos, n, 1.0 - smoothstep(25.0, 80.0, vDepth), grey.g, rb);
-  rock = mix(rock * rd.x * mix(vec3(1.0), vec3(1.1, 0.98, 0.84), smoothstep(0.4, 0.7, noise(vPos.xz * 0.05 + 40.0))), vec3(0.2, 0.23, 0.13) * (0.6 + 0.8 * grey.g), rd.y * 0.5);
+  rock = rk_skin(rock, vPos, n, 1.0 - smoothstep(18.0, 60.0, vDepth), grey.g, rd);
   vec3 nr = normalize(n + rb);
   ALBEDO = tr_air(tr_lit(tr_mat(tr_lin(rock), 0.9), vPos, n, nr, normalize(tr_eye - vPos)), vPos);
 }

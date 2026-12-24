@@ -12,7 +12,8 @@
 #include "tune.hpp"
 namespace geo {
 namespace bankclose {
-TUNE(bool, ON, true);
+TUNE(bool, ON, true); TUNE(bool, PARIS, false);      // PARIS: there too (24 December)
+inline bool here(City& c, double tx, double tz) { return ON && (c.regionId != "paris" || (PARIS && bankmend::here(c, tx, tz))); }
 TUNE(double, REACH, 1.0);      // m a drawn wall's face may stand from the hole it covers
 TUNE(double, COVERS, 0.6);     // share of the face's height it must cover
 TUNE(bool, FOOT, true);        // a covered face is laid at the wall's foot instead of left out: nothing is open whatever the wall misses

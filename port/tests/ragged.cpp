@@ -31,7 +31,7 @@ int main(int argc, char** argv) {
   else { int a = 0, n = 1; if (const char* p = std::getenv("PART")) std::sscanf(p, "%d/%d", &a, &n); size_t i = 0; for (auto& k : avail) { if (i * n / avail.size() == (size_t)a) want.insert(k); i++; } }
   if (std::getenv("BEFORE")) const_cast<bool&>(conform::UNDER_LAYERS) = false;
   const char* pic = std::getenv("PIC"); const int PW = pic ? (int)((bx1 - bx0) / G) : 0, PH = pic ? (int)((bz1 - bz0) / G) : 0; std::vector<unsigned char> img(size_t(PW) * PH * 3, 30);
-  FILE* o = std::fopen(argv[2], "w"); double sumA[7] = {}, sumE[7] = {}, dropA = 0, dropE = 0; size_t tris = 0; std::vector<std::array<double, 10>> dropped; DROPPED = &dropped; const int N = (int)std::lround(T / G);
+  FILE* o = std::fopen(argv[2], "w"); double sumA[7] = {}, sumE[7] = {}, dropA = 0, dropE = 0, openA = 0; size_t tris = 0; std::vector<std::array<double, 10>> dropped; DROPPED = &dropped; const int N = (int)std::lround(T / G);
   for (auto& [tz, tx] : want) {
     std::vector<std::pair<int, int>> need; for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) if (avail.count({tz + z, tx + x}) && in.insert({tz + z, tx + x}).second) need.push_back({tx + x, tz + z}); for (auto& lt : cd.readSome(need)) if (lt.present) city.ingest(lt.t);
     dropped.clear(); FurnitureOut F; std::string err; TileBuild tb = buildTileFull(city, tileKeyStr(tx, tz), F, &err); conform::tile(tb, city);
@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
     for (auto& d : dropped) fill(&d[0], &d[3], &d[6], D.data(), 0);
     // what each cell shows: 0..6 the top layer, 10+L that layer burst by the bare ground, 20 a dropped triangle's hole
     std::vector<int> S(size_t(N) * N, 0); static const int ORDER[6] = {5, 4, 6, 3, 2, 1};
-    for (size_t k = 0; k < S.size(); k++) { int top = 0; for (int L : ORDER) if (H[size_t(L) * N * N + k] > -1e8) { top = L; break; } const float b = H[k]; if (top == 0) { S[k] = D[k] > -1e8 && b > -1e8 ? 20 : 0; continue; } S[k] = H[size_t(top) * N * N + k] > b - SEEN || b - H[size_t(top) * N * N + k] > 3 ? top : 10 + top; }
+    for (size_t k = 0; k < S.size(); k++) { int top = 0; for (int L : ORDER) if (H[size_t(L) * N * N + k] > -1e8) { top = L; break; } const float b = H[k]; if (top == 0) { S[k] = D[k] > -1e8 && b > -1e8 ? 20 : 0; if (D[k] > -1e8 && b < -1e8) openA += G * G; continue; } S[k] = H[size_t(top) * N * N + k] > b - SEEN || b - H[size_t(top) * N * N + k] > 3 ? top : 10 + top; }
     std::map<std::pair<int, int>, std::array<double, 8>> cell; // 8 m cells: burst m2, edge m, most, hole m2, layer
     for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) { const size_t k = size_t(j) * N + i; const int s = S[k];
       if (pic) { const int px = (int)((X0 + (i + .5) * G - bx0) / G), py = PH - 1 - (int)((Z0 + (j + .5) * G - bz0) / G); static const unsigned char COL[7][3] = {{70, 110, 50}, {150, 140, 110}, {190, 180, 160}, {120, 120, 125}, {70, 70, 80}, {170, 170, 175}, {160, 120, 80}}; if (px >= 0 && py >= 0 && px < PW && py < PH) { unsigned char* c = &img[(size_t(py) * PW + px) * 3]; if (s == 20) c[0] = 255, c[1] = 0, c[2] = 255; else if (s >= 10) c[0] = 255, c[1] = 40, c[2] = 0; else for (int q = 0; q < 3; q++) c[q] = COL[s][q]; } }
@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
     for (auto& [key, c] : cell) if (c[1] > 1) { const double x = c[5], z = c[6], h = city.terrain->heightAt(x, z); const size_t k = size_t(std::min(N - 1.0, (z - Z0) / G)) * N + size_t(std::min(N - 1.0, (x - X0) / G)); const int L = (int)c[4];
       std::fprintf(o, "%.1f\t%.2f\t%.2f\t%.2f\t%s\t%.6f,%.6f\tbase%+.2f layer%+.2f raw%+.2f grass%+.2f deck%d wall%d\n", c[1], c[0], c[2], c[3], L ? NAMES[L] : "hole", lat0 + z / KZ, lon0 + x / KX, H[k] - h, L ? H[size_t(L) * N * N + k] - h : 0., city.terrain->rawHeightAt(x, z) - h, city.terrain->grassHeightAt(x, z) - h, (int)city.grade.deckAt(x, z).has_value(), city.terrain->walls() ? (int)city.terrain->walls()->side(x, z, city.terrain->stepAt(x, z)) : 0); }
   }
-  std::printf("SUM tiles %zu tris %zu hole %.0f m2 %.0f m", want.size(), tris, dropA, dropE); for (int L = 1; L < 7; L++) std::printf(" | %s %.0f m2 %.0f m", NAMES[L], sumA[L], sumE[L]); std::printf("\n");
+  std::printf("SUM tiles %zu tris %zu hole %.0f m2 %.0f m", want.size(), tris, dropA, dropE); std::printf(" open %.0f m2", openA);   // open: a layer's triangles gone and no bare ground there either for (int L = 1; L < 7; L++) std::printf(" | %s %.0f m2 %.0f m", NAMES[L], sumA[L], sumE[L]); std::printf("\n");
   if (pic) { FILE* f = std::fopen(pic, "wb"); std::fprintf(f, "P6\n%d %d\n255\n", PW, PH); std::fwrite(img.data(), 1, img.size(), f); std::fclose(f); }
   std::fclose(o); std::fflush(nullptr); std::_Exit(0);
 }

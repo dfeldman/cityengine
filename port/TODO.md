@@ -204,3 +204,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Dusk: San Francisco very purple-red all over at 37.8078,-122.4750: less tint on asphalt and grass; red brick wall on the quai at 48.8530,2.3520 glows at night.
 - Free riding (geo/ride/wander.hpp): SF start 946,61 stays 504 s downtown; seawall steered against for minutes: bumps and stops.
 - Props (notes/props.md): lampheads need glowing glass; Lands End cliffs' own angular stones (cliff mesh) and Buena Vista cubes: what draws them?; redo list build/live/props/redo.sh after the food batch; assetmgr sealed entries for props.
+- Memory (notes/phone-memory.md, round six): next lever facade vertices smaller; ride graph by region; loading frames up to 375 ms; full game p95 40 -> 53 ms in ONE ride: repeat on a quiet machine before trusting.

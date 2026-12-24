@@ -624,8 +624,7 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid, inout float gEmit, inout vec3 gBump)
     vec3 rock = mix(r, r2, 0.4);
     rock = mix(bjs_v3(dot(rock, vec3(0.333))), rock, 0.3);
     vec3 rb; vec2 rd = rk_detail(vWorld, n, nearFade(25.0, 70.0), r.g, rb); gBump += rb;
-    vec3 lit_r = c * rock * 1.8 * rd.x;
-    return mix(lit_r, vec3(0.2, 0.25, 0.12) * (0.6 + 0.8 * r.g), rd.y * 0.55);
+    return rk_skin(c * rock * 1.8, vWorld, n, nearFade(18.0, 60.0), r.g, rd);
   }
   // 11 CLAPBOARD: horizontal boards 0.15 m, each with its shadow line
   float board = fract(p.y / 0.15);

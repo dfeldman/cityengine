@@ -15,6 +15,10 @@
 #include "tune.hpp"
 namespace geo {
 namespace bankmend {
+TUNE(bool, PARIS, false); TUNE(double, HILL, 20);   // m of rise within a 200 m tile from which Paris counts as steep (Montmartre, Belleville, Buttes-Chaumont): nothing of this in flat streets, on quays or in yards
+inline bool LOW = false;   // set by the game: at LOW Paris stays as it was (the closed banks cost a tenth more triangles there)
+inline thread_local bool PALE = false;   // Paris: its walls are limestone
+inline bool here(City& c, double tx, double tz) { PALE = c.regionId == "paris"; if (!PALE) return true; if (!PARIS || LOW) return false; double lo = 1e18, hi = -1e18; for (int j = 0; j <= 4; j++) for (int i = 0; i <= 4; i++) { const double h = c.terrain->rawHeightAt((tx + i / 4.) * City::TILE, (tz + j / 4.) * City::TILE); lo = std::min(lo, h); hi = std::max(hi, h); } return hi - lo >= HILL; }
 TUNE(bool, RAMP, true); TUNE(bool, WALLS, true);
 TUNE(double, STEP_MOST, 0.65);   // m: a higher step is a wall
 TUNE(double, STEP_GRADE, 0.55);  // an edge of the paving steeper than this is on a step
@@ -81,7 +85,7 @@ inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<
   for (const auto& f : faces) { int e[2], n = 0; for (int q = 0; q < 3 && n < 2; q++) { const uint32_t a = std::min(f[q], f[(q + 1) % 3]), b = std::max(f[q], f[(q + 1) % 3]); const auto &A = ends[a], &B = ends[b]; if (A[1] - A[0] < WALL_LEAST || B[1] - B[0] < WALL_LEAST) continue; const double fa = (P[a * 3 + 1] - A[0]) / (A[1] - A[0]) - .5, fb = (P[b * 3 + 1] - B[0]) / (B[1] - B[0]) - .5; if ((fa < 0) == (fb < 0)) continue;
       const double u = fa / (fa - fb); e[n++] = point(P[a * 3] + (P[b * 3] - P[a * 3]) * u, P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * u, A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); }
     if (n == 2 && e[0] != e[1]) { pts[e[0]].to.push_back(e[1]); pts[e[1]].to.push_back(e[0]); } }
-  MeshBuilder w; const double STONE = surfaceTag("concrete"); const V3 body{0.5, 0.485, 0.45}, cap{0.56, 0.545, 0.51}; const std::array<V2, 4> SIDE{V2{380, 0}, V2{380, 0}, V2{380, 3}, V2{380, 3}}, TOP{V2{320, 1}, V2{320, 1}, V2{320, 1}, V2{320, 1}};
+  MeshBuilder w; const double STONE = surfaceTag(PALE ? "ashlar" : "concrete"); const V3 body = PALE ? V3{0.56, 0.51, 0.42} : V3{0.5, 0.485, 0.45}, cap = PALE ? V3{0.61, 0.57, 0.48} : V3{0.56, 0.545, 0.51}; const std::array<V2, 4> SIDE{V2{380, 0}, V2{380, 0}, V2{380, 3}, V2{380, 3}}, TOP{V2{320, 1}, V2{320, 1}, V2{320, 1}, V2{320, 1}};
   const auto crossed = [&](double x, double z) { for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; std::vector<CityPoint> p; for (size_t i = 0; i + 1 < e->points.size(); i += 2) p.push_back({e->points[i], e->points[i + 1]}); for (size_t i = 1; i < p.size(); i++) { const double ex = p[i].x - p[i - 1].x, ez = p[i].z - p[i - 1].z, u = std::clamp(((x - p[i - 1].x) * ex + (z - p[i - 1].z) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); if (std::hypot(x - p[i - 1].x - ex * u, z - p[i - 1].z - ez * u) < e->width / 2 - .15) return true; } } return false; };
   const auto run = [&](int s) { std::vector<Pt> l; int v = s; while (v >= 0) { pts[v].used = true; l.push_back(pts[v]); int n = -1; for (int k : pts[v].to) if (!pts[k].used) { n = k; break; } v = n; }
     std::vector<Pt> r; double gone = PIECE; for (size_t i = 0; i < l.size(); i++) { if (i) gone += std::hypot(l[i].x - l[i - 1].x, l[i].z - l[i - 1].z); if (gone >= PIECE || i + 1 == l.size()) { if (i + 1 == l.size() && r.size() > 1 && gone < PIECE / 2) r.pop_back(); r.push_back(l[i]); gone = 0; } } const int N = (int)r.size(); if (N < 3) return;

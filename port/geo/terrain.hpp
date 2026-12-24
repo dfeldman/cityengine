@@ -116,6 +116,7 @@ class Terrain {
 
   // terrain.ts:182 the heights changed: every cached height is forgotten
   void invalidateHeights() { gen++; }
+  int32_t heights() const { return gen; }
 
   // terrain.ts:185 regions.json `terrainTweaks`, in local metres: applied to each fine block as it lands
   const std::vector<TerrainTweak>& tweaks() const { return _tweaks; }

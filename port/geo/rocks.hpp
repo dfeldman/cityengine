@@ -11,7 +11,7 @@
 #include "mesh_builder.hpp"
 namespace geo {
 namespace rocks {
-TUNE(double, FOOT_DARK, 0.62); TUNE(double, ROUGH, 0.2);  // the soil's tone on the foot; how far a corner strays inward, share of the radius
+TUNE(double, FOOT_DARK, 0.62); TUNE(double, ROUGH, 0.3); TUNE(double, ROUND, 2.15); TUNE(double, CROWN, 1.9); TUNE(double, SHOULDER, 0.62);  // the soil's tone on the foot; how far a corner strays inward, share of the radius; ROUND 2 = an oval plan, 4 = a block; CROWN, SHOULDER: how early and how softly the sides turn over (2.6, 0.55 = the old upright sides)
 struct Level { int sides, rings; };
 constexpr Level NEAR{12, 7}, MIDDLE{9, 5}, LOW{8, 3}, FAR_{6, 2}, PEBBLE{8, 4};  // 156, 81, 40, 18, 56 triangles
 constexpr int tris(Level l) { return l.sides * (2 * l.rings - 1); }
@@ -37,15 +37,15 @@ inline uint32_t vertex(MeshBuilder& out, double x, double y, double z, const V3&
 /** One stone. A rounded, uneven block: two joint planes cut its sides flat here and there, the crown leans. Turned by yaw as cliffs::block is. */
 inline void rock(MeshBuilder& out, double cx, double cz, double y0, double y1, double hx, double hz, double yaw, const V3& tint, double tag, double seed, Level lv = LOW) {
   const size_t v0 = out.vertexCount(), i0 = out.indices.size(); const double c = jsCos(yaw), s = jsSin(yaw), H = y1 - y0, lean = h(seed, 1) - 0.5, leanZ = h(seed, 2) - 0.5;
-  const double cut = h(seed, 3) * 6.283, cut2 = cut + 1.7 + h(seed, 4), flat = 0.68 + 0.2 * h(seed, 5);
+  const double cut = h(seed, 3) * 6.283, cut2 = cut + 1.7 + h(seed, 4), flat = 0.8 + 0.2 * h(seed, 5), wide = 1 + 0.12 * h(seed, 8);
   for (int r = 0; r < lv.rings; r++) {
-    const double t = (double)r / lv.rings, y = y0 + H * (1 - (1 - t) * (1 - t) * 0.25 - (1 - t) * 0.75), grow = std::pow(1 - std::pow(t, 2.6), 0.55);  // steep sides, a rounded shoulder
+    const double t = (double)r / lv.rings, y = y0 + H * (1 - (1 - t) * (1 - t) * 0.25 - (1 - t) * 0.75), grow = std::pow(1 - std::pow(t, CROWN), SHOULDER) * wide;  // sides that lean in from the foot, a rounded shoulder
     for (int k = 0; k < lv.sides; k++) {
       const double a = (k + 0.35 * (h(seed + k, 6) - 0.5) + (r & 1) * 0.5) / lv.sides * 6.283185307179586;
       double m = 1 - ROUGH * h(seed + k * 3.1, r + 7); for (const double q : {cut, cut2}) { const double d = jsCos(a - q); if (d > 0) m = std::min(m, flat / d); }
-      const double ca = jsCos(a), sa = jsSin(a), sq = 1 / std::pow(std::pow(std::fabs(ca), 2.8) + std::pow(std::fabs(sa), 2.8), 1 / 2.8);  // between round and square
+      const double ca = jsCos(a), sa = jsSin(a), sq = 1 / std::pow(std::pow(std::fabs(ca), ROUND) + std::pow(std::fabs(sa), ROUND), 1 / ROUND);  // between round and square
       const double lx = hx * ca * std::min(sq, 1.12) * m * grow + lean * hx * 0.35 * t, lz = hz * sa * std::min(sq, 1.12) * m * grow + leanZ * hz * 0.35 * t;
-      const double yy = r == 0 ? y : y + H * 0.1 * (h(seed + k, r + 20) - 0.5) + H * 0.1 * t * (lean * ca + leanZ * sa), shade = r == 0 ? FOOT_DARK : 0.9 + 0.14 * t;
+      const double yy = r == 0 ? y : y + H * 0.16 * (h(seed + k, r + 20) - 0.5) + H * 0.34 * t * (lean * ca + leanZ * sa), shade = r == 0 ? FOOT_DARK : 0.9 + 0.14 * t;
       vertex(out, cx + lx * c + lz * s, std::min(yy, y1), cz - lx * s + lz * c, {tint[0] * shade, tint[1] * shade, tint[2] * shade}, tag);
     }
   }

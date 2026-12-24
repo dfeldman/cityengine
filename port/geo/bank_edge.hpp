@@ -12,7 +12,7 @@
 #include "tune.hpp"
 namespace geo {
 namespace bankedge {
-TUNE(bool, ON, true);
+TUNE(bool, ON, true); TUNE(bool, PARIS, false);
 TUNE(double, MIN_DROP, 1.0);   // m the ground must fall within OVER of the edge
 TUNE(double, OVER, 1.5);
 TUNE(double, LIP, 0.3);        // m below the way's middle where its edge is taken to be
@@ -44,7 +44,7 @@ struct At { double x, z, nx, nz, top, out, drop; bool ok; };
 struct Lines { std::vector<CityPoint> p; double half; double id; };
 inline double away(const std::vector<CityPoint>& p, double x, double z) { double m = 1e18; for (size_t i = 1; i < p.size(); i++) { const double ex = p[i].x - p[i - 1].x, ez = p[i].z - p[i - 1].z, u = std::clamp(((x - p[i - 1].x) * ex + (z - p[i - 1].z) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); m = std::min(m, std::hypot(p[i - 1].x + ex * u - x, p[i - 1].z + ez * u - z)); } return m; }
 inline size_t tile(City& c, TileBuild& T) {
-  PIECES.clear(); if (!ON || c.regionId == "paris") return 0; Terrain& t = *c.terrain; const auto H = [&](double x, double z) { return t.heightAt(x, z); };
+  PIECES.clear(); if (!ON || (!PARIS && c.regionId == "paris")) return 0; Terrain& t = *c.terrain; const auto H = [&](double x, double z) { return t.heightAt(x, z); };
   const auto paved = [](const std::string& s) { return s == "asphalt" || s == "concrete" || s == "paving_stones" || s == "paving" || s == "sett" || s == "setts" || s == "brick" || s == "cobblestone"; };
   std::vector<Lines> ways; for (const PackedEdge* e : T.aroundEdges) if (!e->tunnel) ways.push_back({pts2(e->points), e->foot ? e->width / 2 : e->width / 2 + std::max(e->walk, 0.), e->id});
   std::vector<std::vector<At>> runs;
