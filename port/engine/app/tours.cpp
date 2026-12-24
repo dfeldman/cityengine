@@ -70,7 +70,7 @@ void toursPick() {
     rows.push_back({t.name, t.blurb, m + std::to_string(n) + " stops", s.ok ? difficultyOf(s) : "", [&t] { begin(t); }});
   }
   if (!guide) rows.push_back({"Free ride", "No route: ride wherever you like, with a note on each sight as you pass it.", "", "", [] { ride->set_deliveries(false); settings::set("deliveries", 0.0); freeRide(); }});
-  pick = {true, true, 0, 0, 0}; card.on = card.on && !card.end; endIn = -1; ride->hold(0);
+  fromSplash = false; pick = {true, true, 0, 0, 0}; card.on = card.on && !card.end; endIn = -1; ride->hold(0);
 }
 bool toursOpen() { return pick.on; }
 bool toursEnded() { return over; }
@@ -146,7 +146,7 @@ void toursStep(double dt) {
   if (!ready) { ready = true; if (guide) { from.m = h.dist - (lastM - from.m); from.s = h.sim - (lastS - from.s); lastCardAt = -1e18; ride->set_deliveries(false); aim(); lastS = h.sim; fresh(); } }   // (the same tour in a new ride: its distances begin again)
   if (wanted == "pick") { if (!loading()) { wanted.clear(); asked = false; if (!guide) { toursPick(); fromSplash = pick.on; } } }   // the splash page's Tours: the picker, once the street is up
   else if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : toursFor(cityIs).tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
-  if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > (fromSplash ? SPLASH_PICK_S : PICK_S)) { if (fromSplash && pick.focus < (int)rows.size()) { const auto f = rows[(size_t)pick.focus].run; take(f); } else shut(); } } else fromSplash = fromSplash && !wanted.empty();
+  if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > (fromSplash ? SPLASH_PICK_S : PICK_S)) { if (fromSplash && pick.focus < (int)rows.size()) { const auto f = rows[(size_t)pick.focus].run; take(f); } else shut(); } }
   else if (!loading() && !ride->get_paused()) {
     guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; const auto* due = guide ? guide->target() : nullptr; const bool coming = card.stop >= 0 && due && due->i == card.stop;   // a stop's card stays until the stop is reached (its approach begins 140 m off: 16 s end short of it)
     if (card.on && !waits && (card.left -= w) <= (coming ? -CARD_WAIT_S : 0)) { if (card.end) freeRide(); card.on = false; }
