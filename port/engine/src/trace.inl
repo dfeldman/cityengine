@@ -1,7 +1,7 @@
 // engine/trace.inl — the traced light's passes and textures (part of render.cpp, namespace eng). Shader side: port/shaders/traced.gdshaderinc, whose b_tr[] is Tr below.
 // Each frame: the grid's changes go up -> the sky's picture (a strip of the next one each frame, SKY_STRIPS in all; SKY_HURRY at once when the light has changed; at the start the whole of it) -> the sun's shadow pictures -> a share of the bounced light -> the scene reads them all.
 // ---- tunables ----
-static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_MIPS = 6, SKY_STRIPS = 16, SKY_HURRY = 4, TR_VEC4 = 89, TR_LAMP0 = 24;
+static int SHADOW_PX = 2048; constexpr int CASCADES = 3, SKY_MIPS = 6, SKY_STRIPS = 32, SKY_HURRY = 8, TR_VEC4 = 89, TR_LAMP0 = 24;
 constexpr int PROBE_W = 792, PROBE_H = 528, PROBE_EVERY = 6, PROBE_RAYS = 6, PROBE_KEEP = 40; constexpr double PROBE_CELL[2] = {3, 16};
 constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 700; constexpr int CAS_EVERY[CASCADES] = {1, 2, 5};
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
@@ -109,7 +109,7 @@ static RT skyTmp;   // WebGL2 has no views of one level, and a texture being dra
 #endif
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }
 /** the sky's picture: the next one is drawn a strip a frame while the last is shown (its clouds are marched through, traced-sky.gdshaderinc: too dear for one frame) */
-TUNE(float, SKY_NEW, 0.25f); TUNE(float, SKY_NEW_HURRY, 0.45f);
+TUNE(float, SKY_NEW, 0.34f); TUNE(float, SKY_NEW_HURRY, 0.45f);
 static void skyPass(double time) {
   static float was[16]; float now[16]; std::memcpy(now, Tr[0], 32); std::memcpy(now + 8, Tr[84], 16); std::memcpy(now + 12, Tr[85], 16); now[3] = now[15] = 0;
   static int strip = 0, late = 0; static bool first = true, hurry = false; const float all = Tr[85][3]; time = std::fmod(time, 36000.0);

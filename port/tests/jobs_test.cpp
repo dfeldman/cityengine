@@ -8,6 +8,7 @@
 #include "game/rating.hpp"
 #include "game/tour.hpp"
 #include "game/tours_data.hpp"
+static const double TRACE = std::getenv("TRACE") ? std::atof(std::getenv("TRACE")) : 0;
 struct Watch {   // what is counted over a job or a tour
   double s = 0, m = 0, climb = 0, low = NAN, motor = 0, against = 0, still = 0, most = 0, stopped = 0, solid = 0; Point mark, mostAt; std::string mostWhy; long falls0 = 0, bumps0 = 0; std::map<std::string, double> kinds, againstOn; bool on = false;
 };
@@ -45,9 +46,11 @@ int main(int argc, char** argv) {
   const game::Tour& T = all.tours[(size_t)k]; if (!c.goTo(T.stops[0].lat, T.stops[0].lon)) return 1; at = c.nav->at(); game::TourGuide g(T, local); game::Sights si(all, local);
   const auto aim = [&] { const auto* q = g.target(); c.frame->tourMode = c.frame->guided = q != nullptr; c.frame->deliveryRouted = false; if (!q) { c.frame->clearRoute(); return; } c.frame->destination = Point{q->x, q->z}; c.frame->tour.reset(); c.frame->replan(); };   // ride_port.cpp tour_route
   const auto card = [&](const char* what, const std::string& n, Point q) { Card d; d.what = what; d.name = n; d.at = q; d.d0 = hyp(at, q); d.a0 = ang(q); d.clear0 = clear(q); cards.push_back(d); };
+  if (const char* f = std::getenv("FROM")) { g.next = std::atoi(f); const auto& b = T.stops[(size_t)g.next - 1]; c.goTo(b.lat, b.lon); at = c.nav->at(); }   // begins at an earlier stop
   aim(); double none = 0, nearest = 1e18, nearAt = 0, lastCard = -1e18, sightT = 0, legS = 0; int passed = 0; std::vector<game::TourPt> own; for (auto& s : g.stops) if (s.n) own.push_back({s.x, s.z});
   while (!g.done() && w.s < 6 * 3600) {   // engine/app/tours.cpp guideStep
     step(); legS += dt; auto& r = c.frame->route; const double left = r ? r->length : -1; none = r ? 0 : none + dt; if (r && left < nearest - 20) { nearest = left; nearAt = w.s; }
+    if (TRACE && std::fmod(legS, TRACE) < dt) { const auto& e = c.nav->edge(); std::printf("T %.0f to %s left %.0f at %.0f,%.0f v %.1f e%lld %s %s one %d rev %d end %.0f,%.0f nodes %zu turn %d\n", legS, g.target()->name.c_str(), left, at.x, at.z, c.loop->out.state.speed, (long long)e.id, e.kind.c_str(), e.name.c_str(), (int)e.oneway, (int)c.nav->position().reversed, r ? r->target.at.x : 0, r ? r->target.at.z : 0, r ? r->nodes.size() : 0, r ? (int)r->turnRound : -1); }
     const auto* t = g.target(); if (!c.frame->destination || c.frame->destination->x != t->x) aim(); std::vector<game::GuideEvent> ev; if (none > 20 || w.s - nearAt > 900) { passed++; std::printf("PASSED OVER %s at %.0f,%.0f (no way %.0f s)\n", t->name.c_str(), at.x, at.z, none); if (auto e = g.skip()) ev.push_back(*e); }
     else ev = g.update({at.x, at.z}, r ? std::optional<double>(left) : std::nullopt, r ? std::optional<game::TourPt>(game::TourPt{r->target.at.x, r->target.at.z}) : std::nullopt);
     for (auto& e : ev) { if (e.kind == game::GuideEvent::approach) { lastCard = w.m; card("stop", e.stop.name, {e.stop.x, e.stop.z}); } else { none = 0; nearest = 1e18; nearAt = w.s; legS = 0; if (!g.done()) aim(); } }

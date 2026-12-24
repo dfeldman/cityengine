@@ -56,7 +56,7 @@ void vertex() {
 }
 
 // the lamps of the banks on the water after dark: a long broken streak below each, narrow across, tall along the look
-const float WL_WIDE = 0.022, WL_TALL = 0.17, WL_GAIN = 0.055, WL_HALO = 0.05;   // how wide and tall (tangents), how bright; the faint wide sheen round it
+const float WL_WIDE = 0.022, WL_TALL = 0.17, WL_GAIN = 0.14, WL_HALO = 0.05;   // how wide and tall (tangents), how bright; the faint wide sheen round it
 vec3 water_lamps(vec3 p, vec3 rs) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); float up = max(rs.y, 0.0) / max(length(rs.xz), 1e-3); vec2 f = normalize(rs.xz + 1e-5);
   for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec2 v = L.xz - p.xz; float d = length(v), a = dot(f, v) / max(d, 1e-3); if (a < 0.9 || L.w < 0.0) continue; float x = (f.x * v.y - f.y * v.x) / max(d, 1e-3) / WL_WIDE, y = (up - max(L.y - p.y, 0.0) / max(d, 1.0)) / WL_TALL; s += tr_lampC(i).rgb / (1.0 + d * 0.012) * exp(-y * y) * (exp(-x * x) + WL_HALO * exp(-x * x * 0.06)); }

@@ -1453,7 +1453,7 @@ void RidePort::_process(double delta) {
       m.loop.reset(new geo::game::GameLoop(*m.graph, *m.mapGraph, *m.nav, *m.frame, *m.traffic, *m.crowd, std::move(w)));
       // game.ts:2111 new Delivery(...) with modes.ts trainer's autoAccept 12 s: the hands-off rider's whole route (offer -> pickup -> drop-off -> next offer)
       m.dglue.reset(new geo::game::DeliveryGlue(m.rideCity.tiles, *m.mapGraph, *m.graph, m.rideCity.index, [rc](double x, double z) { return rc->heightAt(x, z); }));
-      m.ddrv.reset(new geo::game::DeliveryDriver(*m.dglue, geo::game::DeliveryDriver::config(*m.dglue, m.rideCity.index, m.root, true, play == "couch" ? std::optional<double>() : std::optional<double>(12.0), true), (double)seed));
+      m.ddrv.reset(new geo::game::DeliveryDriver(*m.dglue, geo::game::DeliveryDriver::config(*m.dglue, m.rideCity.index, m.root, true, std::optional<double>(12.0)   /* couch too: nobody has a hand free (the owner) */, true), (double)seed));
       if (!std::getenv("GP_KEEPLEGACY")) { for (auto& kv : m.rideCity.index.o) if (kv.first == "tiles") kv.second = geo::Json(); }  // memory (port-only): read just above, never again
       m.ddrv->attach(*m.loop); m.ddrv->onEvent = [this](const geo::game::DeliveryEvent& e, std::optional<geo::Point>) { if (onJob) onJob(e); }; if (delivered0) set_delivered(delivered0);
       { auto* dd = m.ddrv.get(); bool* on = &jobs; m.loop->deliver = [dd, on](double dt, geo::Point at, bool hold, double) { if (*on) dd->update(dt, at, hold); }; }
@@ -1892,7 +1892,7 @@ std::vector<RidePort::Sight> RidePort::landmarkPlaces() const { std::vector<Sigh
 double RidePort::speedup() const { return play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; }
 void RidePort::set_steering(int how) { steering = how; set_mode(play); }
 void RidePort::set_mode(const std::string& mode) {
-  play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = play == "couch" ? std::optional<double>() : std::optional<double>(12.0); m.frame->ride.speedup = speedup(); fastFrom(); m.nav->fast = fastWanted && !m.freeRider;
+  play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = std::optional<double>(12.0)   /* couch too: nobody has a hand free (the owner) */; m.frame->ride.speedup = speedup(); fastFrom(); m.nav->fast = fastWanted && !m.freeRider;
 }
 void RidePort::set_energy(bool on) { if (!on) energy.reset(); else if (!energy) energy = std::make_shared<geo::sim::Energy>(); }
 void RidePort::refill() { if (energy) { energy->level = 1; energy->bonked = false; } }
