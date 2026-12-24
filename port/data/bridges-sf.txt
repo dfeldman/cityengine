@@ -1,0 +1,13 @@
+# bridges-sf.txt: San Francisco's bridges set by hand, one a line. A line here wins over the general rule (tests/foot_low_make.cpp); a bridge without a line gets the rule.
+# Fields, parted by '|':   id | lat,lon | kind | height | width | rail | note
+#   id      a short name of your own, unique, no spaces (pond-bridge)
+#   lat,lon the middle of the bridge; matched to the nearest bridge middle within 12 m (MATCH in foot_low_make.cpp). A line that matches nothing prints one warning
+#   kind    timber | stone | steel | overpass | boardwalk (low timber, plain thin rails) | tea-arch (bowed, for gardens) | none (leave it wholly as it is baked)
+#   height  metres from what lies under the middle (water, ground, or the way beneath) up to the walking surface, as far as a slope of 7.5 % allows; '-' = by the rule. The ends always stay on their paths
+#   width   metres between the rails; '-' = as mapped
+#   rail    post (posts, top rail, two thin rails) | plain (posts, top rail, one thin rail) | curb (a low beam only) | none | '-' = the kind's own
+#   note    free text: source, what stands there
+# Only foot and cycle bridges are changed so far; lines for road bridges are read and counted, not yet used. A mapped bridge in several pieces: one line each piece that matters.
+# After an edit run  zsh tools/foot-low.sh  (about a minute, on builder): it writes geo/ride/foot_low_data.hpp, which deck, ride graph and collision all read; then build the game.
+waterfowl-pond | 37.768209,-122.470074 | boardwalk | 0.65 | - | plain | Botanical Garden, Waterfowl Pond: owner says just over the surface of the pond; a 2010 photograph shows the garden's plain wooden boardwalks close by, none of this bridge was found
+tea-garden-d4 | 37.770248,-122.470070 | tea-arch | 2.7 | - | post | Japanese Tea Garden: floated without ends (owner's list D4)

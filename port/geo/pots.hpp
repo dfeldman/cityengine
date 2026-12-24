@@ -19,7 +19,7 @@ struct Rnd { uint32_t s; double operator()() { s ^= s << 13; s ^= s >> 17; s ^= 
 inline Rnd seeded(double x, double y, double z) { uint32_t h = (uint32_t)(int32_t)std::floor(x * 8) * 73856093u ^ (uint32_t)(int32_t)std::floor(z * 8) * 19349663u ^ (uint32_t)(int32_t)std::floor(y * 2) * 83492791u; h = (h ^ (h >> 15)) * 2246822519u; h ^= h >> 13; Rnd r{h | 1u}; r(); r(); return r; }
 /** what: 0 beside a door or shop, 1 a long box on the pavement, 2 a balcony's box */
 inline Set choose(bool paris, int what, Rnd& r) {
-  using namespace fine::pot; static const fine::Tint GLAZE[7] = {{.055, .075, .105}, {.10, .16, .145}, {.06, .06, .07}, {.36, .14, .08}, {.20, .32, .16}, {.72, .66, .52}, {.20, .32, .38}}, BOX[4] = {{.05, .085, .065}, {.82, .81, .76}, {.05, .055, .06}, {.26, .30, .29}}, STEEL[4] = {{.05, .055, .06}, {.36, .20, .12}, {.20, .22, .23}, {.42, .43, .42}};
+  using namespace fine::pot; static const fine::Tint GLAZE[7] = {{.09, .15, .25}, {.14, .25, .22}, {.06, .06, .07}, {.36, .14, .08}, {.20, .32, .16}, {.72, .66, .52}, {.20, .32, .38}}, BOX[4] = {{.05, .085, .065}, {.82, .81, .76}, {.05, .055, .06}, {.26, .30, .29}}, STEEL[4] = {{.05, .055, .06}, {.36, .20, .12}, {.20, .22, .23}, {.42, .43, .42}};
   struct P { int pot, plant; }; const auto of = [&](const std::vector<P>& v) { return v[std::min(v.size() - 1, (size_t)(r() * (double)v.size()))]; }; P p;
   if (what == 2) p = paris ? of({{ZINC_LONG, GERANIUM}, {CLAY_LONG, GERANIUM}, {ZINC_LONG, IVY}, {CLAY_LONG, PANSIES}, {ZINC_LONG, LAVENDER}, {CLAY_LONG, CYCLAMEN}}) : of({{CLAY_LONG, SUCCULENTS}, {ZINC_LONG, GRASS}, {CLAY_LONG, ROSEMARY}, {ZINC_LONG, PANSIES}, {CLAY_LONG, GERANIUM}});
   else if (what == 1) p = paris ? of({{STEEL_LONG, BAMBOO}, {STEEL_LONG, BALL}, {STEEL_LONG, LAVENDER}, {STEEL_LONG, HYDRANGEA}, {STEEL_LONG, GERANIUM}, {ORANGERY, OLIVE}, {ORANGERY, BAY}}) : of({{STEEL_LONG, GRASS}, {STEEL_LONG, BAMBOO}, {STEEL_LONG, AGAVE}, {STEEL_LONG, FERN}, {BARREL, CITRUS}, {CONCRETE_BOWL, SUCCULENTS}, {STEEL_LONG, ROSEMARY}});
@@ -49,7 +49,7 @@ inline int restyle(std::vector<fine::Mark>& m, bool paris) {
 template <class H> inline void row(std::vector<fine::Mark>& m, const H& h, double tx, double tz) {
   static const char* e = std::getenv("GP_POTROW"); double x = 0, z = 0; if (!e || std::sscanf(e, "%lf,%lf", &x, &z) != 2 || std::hypot(tx - x, tz - z) > 1500) return; static bool done = false; if (done) return; done = true; using namespace fine::pot;
   for (int k = 0; k < 24; k++) { Rnd r = seeded(k * 3.1, 0, 7.7); const int pot = k < POTS_N ? k : (const int[]){CLAY, GLAZE_BULB, ZINC_TALL, GLAZE_TALL, CLAY, ORANGERY, CLAY_BOWL, GLAZE_BULB}[k - POTS_N], plant = (const int[]){GERANIUM, PANSIES, OLIVE, AGAVE, FERN, LAVENDER, CONE, CITRUS, SUCCULENTS, PALM, BAY, IVY, GRASS, GERANIUM, CYCLAMEN, ROSEMARY, BALL, HYDRANGEA, TULIPS, BAMBOO, DEAD, BALL, SUCCULENTS, HYDRANGEA}[k];
-    const fine::Tint T[4] = {{.055, .075, .105}, {.10, .16, .145}, {.05, .085, .065}, {.36, .14, .08}}; const double px = x + (k % 8 - 3.5) * 1.25, pz = z + (k / 8) * 1.3; lay(m, {pot, plant, T[k % 4], 1}, px, h(px, pz) + .02, pz, 0, r); }
+    const fine::Tint T[4] = {{.09, .15, .25}, {.14, .25, .22}, {.05, .085, .065}, {.36, .14, .08}}; const double px = x + (k % 8 - 3.5) * 1.25, pz = z + (k / 8) * 1.3; lay(m, {pot, plant, T[k % 4], 1}, px, h(px, pz) + .02, pz, 0, r); }
 }
 /** the pots at house doors and on stoops, one for one */
 inline int doors(std::vector<fine::Mark>& m, bool paris) {

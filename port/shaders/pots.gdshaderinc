@@ -16,7 +16,7 @@ float po_leaf(vec2 p, float l, float w) { float t = p.x / l; return w * max(1.0 
 vec4 po_strew(vec2 p, float g, float l, float w, float seed) {
   vec4 best = vec4(-1.0, 1.0, 0.0, 0.0); float top = -1.0; vec2 c = floor(p * g);
   for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { vec2 e = c + vec2(float(i), float(j)); float h = tr_hash(e + seed * 7.3), h1 = tr_hash(e + seed * 3.1 + 19.7), h2 = tr_hash(e + seed + 53.1); vec2 m = (e + 0.5 + 0.7 * (vec2(h, h1) - 0.5)) / g; if (length(m - 0.5) > 0.5 - 0.55 * l / g) continue;
-    float a = h2 * 6.2832; vec2 r = vec2(cos(a), sin(a)), q = p - m; q = vec2(dot(q, r), dot(q, vec2(-r.y, r.x))) * g; float d = po_leaf(q, l * (0.8 + 0.3 * h), w * (0.8 + 0.3 * h1)); float o = tr_hash(e + seed * 5.0 + 91.0); if (d > 0.0 ? o > top : top < 0.0 && d > best.x) { best = vec4(d, 0.68 + 0.72 * o * o + (abs(q.y) < 0.035 ? 0.12 : 0.0), (vec2(h, h2) - 0.5) * 1.1 + vec2(-r.y, r.x) * sign(q.y) * 0.22); if (d > 0.0) top = o; } }
+    float a = h2 * 6.2832; vec2 r = vec2(cos(a), sin(a)), q = p - m; q = vec2(dot(q, r), dot(q, vec2(-r.y, r.x))) * g; float d = po_leaf(q, l * (0.8 + 0.3 * h), w * (0.8 + 0.3 * h1)); float o = tr_hash(e + seed * 5.0 + 91.0); if (d > 0.0 ? o > top : top < 0.0 && d > best.x) { best = vec4(d, 0.66 + 0.50 * o * o + (abs(q.y) < 0.035 ? 0.12 : 0.0), (vec2(h, h2) - 0.5) * 1.1 + vec2(-r.y, r.x) * sign(q.y) * 0.22); if (d > 0.0) top = o; } }
   best.x /= g; return best;
 }
 vec4 po_cut(int c, vec2 p, float seed) {   // u across, v from the foot to the tip
@@ -37,7 +37,7 @@ void fragment() {
   vec2 cell = floor(vU * 0.5), uv = vU - cell * 2.0, dx = dFdx(vU), dy = dFdy(vU);
   if (vU.x > 1.5 && vU.x < 40.0) {
     vec4 q = po_cut(int(cell.x), uv, cell.y); float px = max(length(dx) + length(dy), 1e-5) * 0.6; if (q.x / px + 0.5 + 0.35 * smoothstep(0.01, 0.05, px) < 0.15 + 0.7 * dith) discard;
-    vec3 T = normalize(cross(dy.y * dFdx(vP) - dx.y * dFdy(vP), ng) + vec3(1e-5)); n = normalize(ng + (T * q.z + cross(ng, T) * q.w) * scan); if (q.y < 0.0) { c = vec3(0.06, 0.10, 0.03); q.y = 1.0; } m.alb = c * mix(1.0, q.y, 0.35 + 0.65 * scan) * (k == 15.0 ? 1.0 : mix(0.9, 1.1, vB.w)); m.rough = k == 15.0 ? 0.65 : 0.46; m.ao = mix(0.55, 1.0, smoothstep(0.0, 0.22, p.y));
+    vec3 T = normalize(cross(dy.y * dFdx(vP) - dx.y * dFdy(vP), ng) + vec3(1e-5)); n = normalize(ng + (T * q.z + cross(ng, T) * q.w) * scan); if (q.y < 0.0) { c = vec3(0.06, 0.10, 0.03); q.y = 1.0; } m.alb = c * mix(1.0, q.y, 0.35 + 0.65 * scan) * (k == 15.0 ? 1.0 : mix(0.9, 1.1, vB.w)); m.rough = 0.68; m.f0 = 0.025; m.ao = mix(0.55, 1.0, smoothstep(0.0, 0.22, p.y));
     vec3 rad = tr_lit(m, vP, ng, n, v); float thru = max(-dot(n, tr_sunDir), 0.0); if (thru > 0.02 && dot(tr_sun, vec3(1.0)) > 0.003) rad += m.alb * vec3(1.1, 1.05, 0.5) * tr_sun * thru * PO_THRU * tr_sunSeen(vP, -ng, false); ALBEDO = tr_air(rad, vP);
   } else {
     if (dot(ng, v) < 0.0) { ng = -ng; n = ng; } vec3 nl = normalize(vL), a = abs(nl), ax = a.y > max(a.x, a.z) ? vec3(0.0, sign(nl.y), 0.0) : a.x > a.z ? vec3(sign(nl.x), 0.0, 0.0) : vec3(0.0, 0.0, sign(nl.z)); float turn = atan(p.z, p.x), blot = tr_noise(vec2(turn * 3.0 + vB.w * 50.0, p.y * 14.0)) * 0.6 + tr_noise(p.xz * 40.0 + p.y * 33.0) * 0.4, r = 0.6; vec3 b = c * (0.88 + 0.24 * blot);
