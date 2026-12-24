@@ -51,6 +51,9 @@ TUNE(int, SEEDS, 4);                       // street-fleet.ts:106 seeds per arch
 // street-fleet.ts:235 `headlights = NIGHT > 0.3`: the lamps lit (the look is fixed for the run), and after dark (:99 FAR_M_NIGHT) carkit reaches farther: the stand-ins have no lamps
 inline bool lightsOn() { return gq::cfg().carLights && lk::state().NIGHT > 0.3; }
 #define FAR_M (lightsOn() ? gq::cfg().carFarNight : gq::cfg().carFar)
+// how worn the cars are (car-wear.gdshaderinc draws it; its master switch is WEAR_ON there): shares of all private cars; the rest are ordinary
+TUNE(double, WEAR_CLEAN, 0.15); TUNE(double, WEAR_DIRTY, 0.20); TUNE(double, WEAR_SHABBY, 0.05);
+TUNE(double, WEAR_WORK_MIN, 0.30); TUNE(double, WEAR_WORK_MAX, 0.58);   // taxis, police, buses: dirty from work, but looked after
 TUNE(double, FAR_HYST, 8);                 // street-fleet.ts:131 metres either side of FAR_M before a car changes over
 TUNE(double, BOX_HEIGHT, 1.95);            // street-fleet.ts:137 taller than this the stand-in is the bus box
 TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a standing car swings round at
@@ -530,6 +533,13 @@ inline void ackermann(const ck::CarLayout& L, double steer, double& left, double
 }
 }  // namespace
 
+/** a car's wear for RealFleet::put(): the same car always gets the same, parked or moving */
+static int wearOf(double phase, float paint, int body, bool work, bool paris) {
+  const uint32_t h = hashId((int)std::lround(phase * 100) * 7919 + (int)paint + body * 131); const double u = (h % 1000) / 1000.0, t = ((h >> 12) % 1000) / 1000.0, bad = 1 - WEAR_SHABBY, dirty = bad - WEAR_DIRTY;
+  const double w = work ? WEAR_WORK_MIN + (WEAR_WORK_MAX - WEAR_WORK_MIN) * t : u < WEAR_CLEAN ? 0.09 * t : u < dirty ? 0.24 + 0.26 * t : u < bad ? 0.56 + 0.22 * t : 0.88 + 0.12 * t;
+  return (paris ? 1 : 0) + 2 * (int)std::lround(std::clamp(w, 0.0, 1.0) * 63) + (work ? 128 : 0);
+}
+
 CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
   I->parent = parent; I->paris = paris;
   const bool letters = gq::cfg().carLetters != 0;
@@ -551,7 +561,7 @@ void CarFleet::begin(double dt, double camX, double camZ, bool have) {
   Impl& m = *I;
   m.frame++; m.dt = dt; m.camX = camX; m.camZ = camZ; m.haveCam = have;
   m.nearN = 0; m.wheelN = 0; m.haveNear = false;
-  m.drainShapes(); m.real.ready(m.parent); m.real.begin();
+  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.paris ? 1.0f : 0.0f); m.real.begin();
   for (auto& kv : m.shapes) kv.second->n = 0;
 }
 
@@ -662,7 +672,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   const Transform3D body(B, Vector3((float)pose.x, (float)pose.y, (float)pose.z));
   // who is in it: a driver always, now and then somebody beside or behind (the car's own number says)
   { const double a = (hashId((int)v.id + 7001) % 1000) / 1000.0; bits += 128 + (a < BESIDE ? 256 : 0) + (a > 1 - BEHIND ? 512 : 0); }
-  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? (m.paris ? 2 : 1) : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade);
+  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? (m.paris ? 2 : 1) : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade, wearOf(t.phase, packRgb(t.paint), t.real, t.kit >= 0 || t.real >= AMBULANCE, m.paris));
   if (t.real < 0 && t.shape) { const double H = L.max[1]; const bool cab = H > 1.75; bits += 1024 * std::clamp((int)std::lround((L.frontAxleZ - (cab ? 0.35 : 1.05) + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((std::min(H - 0.25, cab ? 1.55 : 1.18) - 0.9) / 0.05), 0, 63);   // (where the driver's head is)
     Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
   if (t.kit >= 0) m.real.put(t.kit, dc, m.real.onRoof(t.real, body), packRgb(t.sign ? (m.paris ? ck::Rgb{0.15, 0.85, 0.30} : ck::Rgb{1.0, 0.93, 0.70}) : (m.paris ? ck::Rgb{0.90, 0.12, 0.10} : ck::Rgb{0.62, 0.60, 0.52})), 0, 0, bits, 0, t.phase);   // (free or taken, by its sign)
@@ -720,7 +730,7 @@ void CarFleet::drawParked(const ck::HeightFn& groundAt, double focusX, double fo
     if (p.real >= 0) {
       if (!m.real.up) { if (!m.real.on()) p.real = -1; continue; }
       if (!p.placed) m.placeParked(p, groundAt);
-      m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase); m.parkedNowN++; continue;
+      m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase, -1, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.paris)); m.parkedNowN++; continue;
     }
     if (!p.shape) { p.shape = m.shapeFor(p.key, p.spec); if (!p.shape) continue; }   // its body is still on the worker
     Impl::Shape& sh = *p.shape;
