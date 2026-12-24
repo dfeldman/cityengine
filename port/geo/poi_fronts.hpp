@@ -176,6 +176,7 @@ inline Tile decide(const pois::Index& places, const std::vector<const PackedBuil
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the building's side
+TUNE(double, HOME_GROUND, 1); TUNE(double, HOME_REACH, 38); TUNE(double, HOME_SHOPS, 2);   // San Francisco: a ground floor is a home's unless this many open shops stand within so many m (0: a front guessed to be shops stays one)
 TUNE(double, KEEP_OFFICE, 0.5);     // share of the office blocks and towers whose glass ground floor stays though the survey found no shop there
 TUNE(double, SURVEY_CELL, 100);     // m: the survey has been where one of its shops is in this cell or one beside it
 TUNE(double, ROW_REACH, 30);        // m: a place one list alone knows (San Francisco) has a window only where another stands this near
@@ -230,6 +231,10 @@ struct Decider {
     f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->paris = paris;
     const bool office = b.archetype && (*b.archetype == "office" || *b.archetype == "tower");
     f->only = paris && surveyed(cx, cz) && !(office && shop_wish::chance(f->seed, 77) < KEEP_OFFICE);
+    if (!paris && !office && HOME_GROUND > .5) {
+      int shops = 0; for (const pois::Poi* q : places->within(cx - HOME_REACH, cz - HOME_REACH, cx + HOME_REACH, cz + HOME_REACH)) if (q->trade != "office" && q->source <= 2 && !poi_bays::isClosed(*q) && std::hypot(q->x - cx, q->z - cz) < HOME_REACH) shops++;
+      f->only = shops < HOME_SHOPS;
+    }
     const auto it = std::lower_bound(tile.begin(), tile.end(), b.id, [](const Front& a, double id) { return a.id < id; });
     if (it == tile.end() || it->id != b.id) return f;
     std::vector<const Want*> ws; for (const Want& w : it->wants) if (worthy(*w.p, b, it->guess)) ws.push_back(&w);

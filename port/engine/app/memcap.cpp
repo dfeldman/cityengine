@@ -44,7 +44,7 @@ void step(bool playing) {
 #else
   static const bool on = (limit > 0 || most > 0 || fake > 0) && arg("memcap", 1) != 0;
 #endif
-  using namespace geo::memcap; if (!on) return; const double t = now(); static double next = 0, begun = t, settle = 0, calm = 0, wait = CAP_CALM_S, sticky = 1e9, trimmed = -1e9, warnAt = -1e9, told = 0; static int over = 0; static bool faked = false, stepped = false;
+  using namespace geo::memcap; if (!on) return; phone = true; const double t = now(); static double next = 0, begun = t, settle = 0, calm = 0, wait = CAP_CALM_S, sticky = 1e9, trimmed = -1e9, warnAt = -1e9, told = 0; static int over = 0; static bool faked = false, stepped = false;
   if (fake > 0 && !faked && playing && t - begun > fake) { faked = true; warned = true; } if (!warned && t < next) return; next = t + 1;
   const double used = footprint(); double left = limit > 0 ? limit - used : 0;
 #if defined(__APPLE__) && TARGET_OS_IPHONE

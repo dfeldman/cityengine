@@ -60,10 +60,10 @@ const float FIRE_SHARE = 0.005;   // ... with a fire in the grate
 const float TV_LIGHT = 0.42;
 const float FIRE_LIGHT = 0.5;
 float beat(float t) { float i = floor(t), f = t - i; return mix(fract(sin(i * 12.9898) * 43758.5453), fract(sin((i + 1.0) * 12.9898) * 43758.5453), f * f * (3.0 - 2.0 * f)); }
-// a television: each shot has its own brightness and tint, held for a second or three and cut hard, with movement inside it
-vec3 tvLight(float t) { float shot = floor(t * 0.45 + beat(t * 0.3)), a = fract(sin(shot * 78.233) * 43758.5453), b = fract(a * 57.3); return mix(vec3(0.42, 0.62, 1.0), vec3(0.85, 0.80, 0.95), b * b) * (0.25 + 0.75 * a) * (0.75 + 0.5 * beat(t * 5.0)) * TV_LIGHT; }
+// a television: brightness and tint drift from shot to shot, slow and faint (owner, 24 Dec: nothing that flashes)
+vec3 tvLight(float t) { float a = beat(t * 0.45), b = beat(t * 0.23 + 40.0); return mix(vec3(0.42, 0.62, 1.0), vec3(0.85, 0.80, 0.95), b * b) * (0.62 + 0.30 * a + 0.08 * beat(t * 1.3)) * TV_LIGHT; }
 // a fire: low in the room, never still
-vec3 fireLight(float t, float up) { float f = 0.55 + 0.3 * beat(t * 6.0) + 0.25 * beat(t * 13.0) - 0.2 * beat(t * 1.7); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
+vec3 fireLight(float t, float up) { float f = 0.62 + 0.18 * beat(t * 1.3) + 0.08 * beat(t * 2.6); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
 const float ROOM_GLOW = 0.42;     // of a lit room's light comes evenly from its walls, the rest from what the pane shows (curtains, furniture)
 const float PANE_DAY = 2.0;     // a painted room or curtain by day, x the daylight that comes in
 const float NIGHT_ROOM = 1.9;   // how bright a lit room is after dark (port/tune/shaders.conf)
@@ -473,6 +473,9 @@ vec3 roomMap(vec3 view, vec3 n, vec3 uAxis, vec2 pf, float r) {
 const float SHOP_OPEN_NIGHT = 0.7;   // (as in shop-interiors.gdshaderinc: shutters by night need it without the rooms)
 #endif
 #include "./facade-stuff.gdshaderinc"
+#if FACADE_DETAIL > 0
+#include "./home-windows.gdshaderinc"
+#endif
 
 #include "./glass.gdshaderinc"
 void vertex() {
@@ -608,7 +611,8 @@ void fragment() {
     ? vWorld - ((wpx * wuy.y - wpy * wux.y) * duv.x + (wpy * wux.x - wpx * wuy.x) * duv.y) / wdet : vWorld;
   // which way the pane's u runs in the world (interior mapping's across-axis), from the same Jacobian
   vec3 paneU = abs(wdet) > 1e-14 ? (wpx * wuy.y - wpy * wux.y) / wdet : vec3(1.0, 0.0, 0.0);
-  float winR = windowNo() > 0.5 ? fHash(vec2(windowNo(), 7.0)) : kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
+  float hwCover = -1.0, hwThrough = 0.0; vec3 hwStuff = vec3(0.0);   // a home's curtains: how much they hide, what they let through
+  float winR = homeWindow() ? fHash(vec2(windowNo(), 7.0 + floor(vFoot.y * 64.0 + 0.5))) : windowNo() > 0.5 ? fHash(vec2(windowNo(), 7.0)) : kindInt > 0.5 ? fHash(floor(wc.xz * 2.0) + floor(wc.y * 2.0) * vec2(17.0, 31.0))
                              : fHash(floor(vUV) + vFoot.y * 97.0);
 #if FACADE_DETAIL > 0 && PAGE_ARRAY == 0
   // WINDOW DEPTH: every painted window, shop front and gate stands back in the wall (facade-openings.gdshaderinc: where its opening is, how deep). The eye's ray goes in through the opening:
@@ -732,7 +736,16 @@ void fragment() {
       behind *= gcode < 0.0 ? vec3(1.0) : glassTint * 1.4;
       vec3 dress = G_SHEER * (0.94 + 0.12 * r2);
       float cover_l = 0.0;
-      if (r1 < glassMix.x) {
+      if (homeWindow() && kindInt > 0.5 && kindInt < 1.5 && gcode < 0.0) {   // a home's: home-windows.gdshaderinc
+#if PAGE_ARRAY == 0
+        float hy_ = mod(foC.y, 65536.0); vec4 hr = foD > 0.0 ? vec4(mod(foC.x, 256.0), floor(foC.x / 256.0), mod(hy_, 256.0), floor(hy_ / 256.0)) / 240.0 : vec4(0.1, 0.9, 0.08, 0.92);
+#else
+        vec4 hr = vec4(0.1, 0.9, 0.08, 0.92);
+#endif
+        vec2 hs = max(hr.yw - hr.xz, vec2(0.05)), hm = vec2(length(paneU) * G_ART / G_ATLAS.x, abs(wdet) > 1e-14 ? length((wpy * wux.x - wpx * wuy.x) / wdet) * G_ART / G_ATLAS.y : 2.0) * hs;
+        vec4 hd = homeDress(clamp((wf - hr.xz) / hs, 0.0, 1.0), clamp(hm, 0.3, 4.0), winR, fHash(vec2(floor((windowNo() - HW_FIRST) / 3.0 + 0.01) + 3.0, floor(vFoot.y * 64.0 + 0.5))), max(length(wpx), length(wpy)), night, hwThrough);
+        dress = hd.rgb; cover_l = hd.a; hwCover = hd.a; hwStuff = hd.rgb;
+      } else if (r1 < glassMix.x) {
         cover_l = G_SHEER_COVER;
 #if FACADE_DETAIL > 1
         float fw = fwidth(wf.x) * G_FOLDS;
@@ -850,14 +863,15 @@ shopIMk = 0.0;
        */
       // (port: winR is that one random now, a number the window's four corners carry)
       float r = fract(winR * 19.37);
-      float on = step(0.58, r) * night * (1.0 - shopIMk);
+      float on = step(hwCover < 0.0 ? 0.58 : 1.0 - HW_LIT, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       vec3 lamp = tr_warm(fract(r * 5.7)) * (0.16 + 0.34 * fract(r * 11.3)) * NIGHT_ROOM;
       // now and then the only light in a room is a television's, or a fire's
       float who = fract(winR * 83.3); vec3 glim = vec3(0.0);
-      if (who < TV_SHARE) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;
+      if (who < (hwCover < 0.0 ? TV_SHARE : HW_TV)) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;
       if (glim.r > 0.0) { lamp = glim; on = night * (1.0 - shopIMk); }
-      inL = mix(inL, lamp * (ROOM_GLOW + 1.1 * tr_lin(interior * 1.5)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
+      if (hwCover >= 0.0) inL = mix(inL, lamp * mix(vec3(ROOM_GLOW) + 1.1 * tr_lin(interior * 1.5), tr_lin(hwStuff) * hwThrough * HW_GLOW / HW_OPEN, hwCover) * HW_OPEN * (1.0 - 0.35 * smoothstep(0.35, 1.0, length((wf - vec2(0.5, 0.55)) * vec2(1.0, 0.8)) * 1.8)), on * (1.0 - shopP));   // (a lamp in the room glows through the cloth)
+      else inL = mix(inL, lamp * (ROOM_GLOW + 1.1 * tr_lin(interior * 1.5)) * (1.0 - 0.45 * smoothstep(0.5, 1.0, abs(wf.x - 0.5) * 2.0)), on * (1.0 - shopP));
     }
 #if SHOP_IM > 0
     // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face

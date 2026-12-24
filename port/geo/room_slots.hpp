@@ -33,6 +33,7 @@ inline bool grand(uint8_t use, double wall, const std::string& ground) { using n
 inline uint8_t fitting(uint8_t use, double area) { using namespace building_use; return ((use == Mall || use == Store) && area < STORE_AREA) || (use == Theatre && area < THEATRE_AREA) ? (uint8_t)Unknown : use; }
 TUNE(double, OPEN_BAY, 0.24);          // San Francisco's bay windows
 
+TUNE(double, OPEN_GROUND, 0.16);       // San Francisco: ground floor windows of homes with a room to be seen
 TUNE(double, HALL_CELL_USE, 2.4);      // ... and enough for a theatre, a mall, a store, a hotel, a church, a museum: the map says there is one
 enum Lit { Home, Work, Closed, Public };   // after dark: one flat in three; one office in two; hardly any school; most halls
 struct Slot { int room = 0, side = 0, lit = Home; float code() const { return (float)(room * 16 + lit * 4 + side); } };
@@ -50,7 +51,7 @@ inline const Set& setOf(int city) {
       using namespace building_use;
       hall("lobby", {Office, Hospital, Museum}); hall("mall", {Mall}); hall("store", {Store}); hall("theatre", {Theatre}); hall("hotel", {Hotel}); hall("church", {Church});
       add("living", true, Home, &s.living); add("desks", true, Work, &s.office); add("classroom", true, Closed, &s.school); add("library", true, Closed, &s.library); add("museum", true, Closed, &s.museum); add("gym", true, Work, &s.gym);
-      add("kitchen", false, Home, &s.kitchen, &s.small); add("bedroom", false, Home, &s.bed, &s.small); add("study", false, Home, &s.small); add("dining", false, Home, &s.small); add("child", false, Home, &s.small); add("stairs", false, Public, &s.stairs); add("backkitchen", false, Public, &s.back);
+      add("kitchen", false, Home, &s.kitchen, &s.small); add("bedroom", false, Home, &s.bed); add("study", false, Home, &s.small); add("dining", false, Home, &s.small); add("child", false, Home, nullptr); add("stairs", false, Public, &s.stairs); add("backkitchen", false, Public, &s.back);
     }
     return o;
   }();
@@ -61,9 +62,9 @@ inline double unit(uint32_t h) { return (mix(h) >> 8) / 16777216.0; }
 
 /** one wall's draw: give it every window with rooms possible, storey by storey from the left; -1: curtained or dark */
 struct Wall {
-  const Set* s = nullptr; uint8_t use = 0; uint32_t seed = 0; bool stairs = false; int stairBay = 0;
+  const Set* s = nullptr; bool sf = false; uint8_t use = 0; uint32_t seed = 0; bool stairs = false; int stairBay = 0;
   int storey = -1, left = 0, k = 0, flat = 0, style = 0; bool open = false; double lastX = -1e9; int pending = -1;
-  Wall(int city, uint8_t use_, uint32_t seed_, int bays, int storeys) : s(&setOf(city)), use(use_), seed(mix(seed_ * 2654435761u + 77)) {
+  Wall(int city, uint8_t use_, uint32_t seed_, int bays, int storeys) : s(&setOf(city)), sf(city == 1), use(use_), seed(mix(seed_ * 2654435761u + 77)) {
     stairs = use == building_use::Homes && storeys >= 3 && bays >= 4 && !s->stairs.empty() && unit(seed ^ 0x51u) < STAIRS; stairBay = 1 + (int)(unit(seed ^ 0x52u) * std::max(1, bays - 2));
   }
   static int of(const std::vector<int>& v, uint32_t h) { return v.empty() ? -1 : v[mix(h) % v.size()]; }
@@ -76,7 +77,8 @@ struct Wall {
     if (st != storey) { storey = st; left = 0; flat = 0; lastX = -1e9; pending = -1; }
     const bool gap = x0 - lastX > 1.6; lastX = x1;   // (a pier or a stair between: another flat)
     if (use == None || use == Church || use == Theatre || use == Mall || use == Store || use == Unknown) return -1;
-    if (ground && use == Homes) return -1;
+    if (ground && use == Homes && (!sf || shut || unit(mix(seed ^ 0x71u) + (uint32_t)(int)(x0 * 4) * 31u) > OPEN_GROUND)) return -1;
+    if (ground && use == Homes) { const uint32_t h = mix(seed ^ (uint32_t)(int)(x0 * 4)); const int l = of(s->living, h); return unit(h ^ 3) < .6 && l >= 0 ? l + (int)(h & 1) : of(s->small, h); }   // (a parlour, a kitchen, a study)
     if (stairs && b == stairBay && !ground) { left = 0; pending = -1; return shut ? -1 : of(s->stairs, seed); }
     if (left <= 0 || gap) {   // a new flat, or a new office
       flat++; k = 0; const uint32_t h = mix(seed + (uint32_t)st * 7919u + (uint32_t)flat * 104729u);

@@ -4,6 +4,7 @@
 #pragma once
 #include <atomic>
 #include "balcony_spots.hpp"
+#include "home_windows.hpp"
 #include "room_slots.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -669,7 +670,7 @@ TUNE(double, CORNER_TURN, 0.94);     // cosine: walls that turn less than this a
 TUNE(double, BLIND_WALLS, 0.35); TUNE(double, BLIND_LEN, 8); TUNE(double, BLIND_HEIGHT, 7);   // San Francisco: this share of the shop buildings have side walls so long and high without windows
 constexpr double CORNER_CODE = 100;  // added to uv2.y's integer part
 constexpr double WINDOW_CODE = 256;  // times 1..WINDOW_KINDS, added to the same: one number a window (worked out per pixel from where the window stands, it broke into speckle)
-constexpr uint32_t WINDOW_KINDS = room_slots::FIRST - 1;   // (from FIRST on the number says which room is behind: room_slots.hpp)
+constexpr uint32_t WINDOW_KINDS = home_windows::HOME_FIRST - 1;   // (from FIRST on the number says which room is behind: room_slots.hpp)
 struct WallRole { bool front = false, face = false; bool shutStart = false, shutEnd = false; int foot = 0; };   // foot (port): the one wall with the house's door
 inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& plan, const AtlasManifest& atlas, double seed, double baseY,
                  std::optional<StreetFacing> street = std::nullopt,
@@ -818,6 +819,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
         const std::string kind = c.element.substr(c.element.rfind('/') + 1); int slot = -1; const int st = storeyAt(c.y0);
         if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) slot = dark ? -1 : inside.hall(len);
         if (slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
+        if (slot < 0 && home_windows::HOMES_ON > .5 && plan.use == building_use::Homes && (kind == "window" || kind == "dormer")) slot = home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, plan.storeys[(size_t)st].kind == "ground", st, c.x0);   // (what hangs in it)
         if (slot >= 0) out.rooms.push_back({(uint32_t)out.vertexCount() - 4, (uint32_t)slot});
       }
     } else {
@@ -873,6 +875,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     else if (f.kind == "fireEscape") fireEscape(out, f, at, nx, nz);
     else if (f.kind == "gable") gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth);
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, finePlan ? *finePlan : plan);
+    if ((f.kind == "bay" || f.kind == "turret") && f.x0 && plan.use == building_use::Homes && home_windows::HOMES_ON > .5)
+      for (const uint32_t q : out.panes) if (q >= fv0) out.rooms.push_back({q, (uint32_t)(home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, false, storeyAt(out.positions[(size_t)q * 3 + 1] - baseY + .3), *f.x0 + (q - fv0) * .07))});   // (the bay's own room, if it has one, comes after and wins)
     if (f.kind == "bay" && plan.use && storeyAt(f.y0) > 0 && !(role.shutStart && *f.x0 < CORNER_CLEAR) && !(role.shutEnd && len - *f.x1 < CORNER_CLEAR))   // (its front pane alone)
       if (const int slot = inside.bay(storeyAt(f.y0), (int)*f.x0); slot >= 0) for (const uint32_t q : out.panes) if (q >= fv0 && out.normals[(size_t)q * 3] * nx + out.normals[(size_t)q * 3 + 2] * nz > 0.99) { out.rooms.push_back({q, (uint32_t)slot}); break; }
     if (f.kind == "bay" || f.kind == "turret") for (size_t v = fv0; v < out.vertexCount(); v++)   // a bay's cheeks and a turret's sides stand round a corner from its front
@@ -1215,7 +1219,7 @@ inline void buildBuilding(MeshBuilder& out, const Ring& ring, const FacadePlan& 
   out.closed.clear();
   std::unordered_map<uint32_t, uint32_t> roomAt; for (const auto& q : out.rooms) roomAt[q[0]] = q[1];   // (only windows of a facade are in there, never a shop's glass)
   out.rooms.clear();
-  for (const uint32_t q : out.panes) if (q >= v0 && q + 4 <= nv) { uint32_t h = ((q - (uint32_t)v0) / 4 + (uint32_t)(std::fabs(sd) * 1e6)) * 2654435761u; h ^= h >> 15; for (uint32_t i = 0; i < 4; i++) out.uvs2[(size_t)(q + i) * 2 + 1] += WINDOW_CODE * (roomAt.count(q) ? room_slots::FIRST + roomAt[q] : 1 + h % WINDOW_KINDS); }
+  for (const uint32_t q : out.panes) if (q >= v0 && q + 4 <= nv) { uint32_t h = ((q - (uint32_t)v0) / 4 + (uint32_t)(std::fabs(sd) * 1e6)) * 2654435761u; h ^= h >> 15; for (uint32_t i = 0; i < 4; i++) out.uvs2[(size_t)(q + i) * 2 + 1] += WINDOW_CODE * (roomAt.count(q) ? (roomAt[q] >= (uint32_t)home_windows::DRESS ? home_windows::HOME_FIRST + roomAt[q] - home_windows::DRESS : room_slots::FIRST + roomAt[q]) : 1 + h % WINDOW_KINDS); }
   out.panes.clear();
   const std::optional<std::string> hex = (plan.dress && plan.dress->glassTint) ? plan.dress->glassTint : plan.glassTint;
   if (!truthy(hex)) return;
