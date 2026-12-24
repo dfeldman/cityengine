@@ -158,10 +158,10 @@ inline void treeBed(Piece& m, int edge, double half) {
 TUNE(double, TURF_DROP, 0);   // (.07 till 24 Dec: the lawn is paint and writes no depth, so the soil dipping under it was seen through it, dark splinters)
 TUNE(double, TURF_SOIL, .035);   // m the soil reaches into the lawn
 TUNE(double, TURF_LIGHT, 1.5);   // the blades against the lawn's own colour
-TUNE(bool, EDGING, true); TUNE(double, EDGING_OVER, .055); TUNE(double, EDGING_WIDE, .10); TUNE(double, EDGING_AT, -.075);   // a strip of stone (Paris) or concrete (San Francisco) between lawn and paving, look 1 only; not at LOW. m over the ground, m wide, its middle
+TUNE(bool, EDGING, true); TUNE(double, EDGING_OVER, .03); TUNE(double, EDGING_WIDE, .10); TUNE(double, EDGING_AT, -.075);   // a strip of stone (Paris) or concrete (San Francisco) between lawn and paving, look 1 only; not at LOW. m over the ground, m wide, its middle
 inline int EDGING_LOOK = 1; inline bool EDGING_LOW = false;   // 1 stone, 2 concrete: green_feet.hpp settle(); LOW: furniture_port.cpp
 inline void turfEdge(Piece& m, int look) {
-  if (look == 1 && EDGING && !EDGING_LOW) { const bool sf = EDGING_LOOK == 2; const Mat st = sf ? m.look(STONE, .50, .49, .47) : m.look(STONE, .43, .42, .39); const double h = (EDGING_OVER + .10) / 2, w = EDGING_WIDE / 2 * (sf ? 1.2 : 1); m.block({0, EDGING_OVER - h, EDGING_AT}, .512, h, w, m.near() ? .008 : 0, st); }
+  if (look == 1 && EDGING && !EDGING_LOW) { const bool sf = EDGING_LOOK == 2; const Mat st = sf ? m.look(PAINTED, .47, .46, .44) : m.look(PAINTED, .43, .41, .37); const double h = (EDGING_OVER + .10) / 2, w = EDGING_WIDE / 2 * (sf ? 1.2 : 1); m.block({0, EDGING_OVER - h, EDGING_AT}, .60, h, w, m.near() ? .008 : 0, st); }
   Dice d{0x3a7u + (uint32_t)look * 7331u}; const Mat soil = m.look(SOIL, .135, .102, .068); const int n = m.near() ? 14 : 4; const auto top = [&](double z) { return .012 - TURF_DROP * std::min(1., std::max(0., (z + .02) / .20)); };
   std::vector<P3> g; for (int j = 0; j < 4; j++) for (int i = 0; i <= n; i++) { const double e = i == 0 || i == n ? .5 : d(), z = j == 0 ? -.035 - .055 * e : j == 1 ? -.02 : j == 2 ? TURF_SOIL * .4 : TURF_SOIL * (.6 + .8 * e); g.push_back({-.51 + 1.02 * i / n, j == 0 ? -.004 : j == 3 ? top(z) - .006 : top(z) + (i && i < n ? .008 * d() : 0), z}); }
   m.sheet(g, n + 1, 4, false, soil);

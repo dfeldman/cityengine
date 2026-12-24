@@ -909,6 +909,7 @@ struct GroundBuilder {
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
       geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true; geo::wires::WIRES_ON = true; geo::sports::SEE_NETS = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
+      geo::bankmend::LOW = !gq::cfg().litter;      // bank_mend.hpp
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);

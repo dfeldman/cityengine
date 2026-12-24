@@ -5,6 +5,7 @@
 #include "props.hpp"
 namespace geo {
 namespace rockplaces {
+TUNE(int, PLACES, 0);   // OFF: never yet seen in the game, see build/live/notes/rocks2.md
 TUNE(double, CROP_STEP, 3.4); TUNE(double, CROP_SHARE, 0.5); TUNE(double, CROP_STEEP, 0.24);   // hill tops: one try a so many metres, how many take a stone, from which slope on
 TUNE(double, RIP_STEP, 1.7); TUNE(double, RIP_LOW, -0.6); TUNE(double, RIP_HIGH, 2.6);          // the sea's stone bank: one stone a so many metres, from and to this height over the sea
 struct Hill { double lat, lon, r; }; struct Bank { double lat0, lon0, lat1, lon1, half; };

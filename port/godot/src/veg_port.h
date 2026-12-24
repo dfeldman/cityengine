@@ -49,6 +49,7 @@
 #include "litter_port.h"
 #include "../../geo/leaf_fall.hpp"
 #include "../../geo/boulders.hpp"
+#include "../../geo/rock_places.hpp"
 #include "../../geo/props.hpp"
 #include "../../geo/garden_kit.hpp"
 #include "../../geo/cliffs.hpp"
@@ -612,7 +613,7 @@ class VegShared {
       static const bool off = std::getenv("GP_NOPROPS") != nullptr, log = std::getenv("GP_PROPSLOG") != nullptr; geo::props::Out mine; const double X0 = tx * TILE, Z0 = tz * TILE;
       if (!off) { const std::vector<geo::veg::Planting> grown = geo::veg::unpackPlantings(td.plantings);
         geo::props::park(mine, td.edges, propsParis, X0, Z0, X0 + TILE, Z0 + TILE, h, [&](double x, double z, double r) { for (const auto& p : grown) if (std::hypot(p.x - x, p.z - z) < r + 0.7) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (const auto& w : waters) if (x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && (w.wet(x, z) || w.wet(x + r, z) || w.wet(x - r, z) || w.wet(x, z + r) || w.wet(x, z - r))) return true; return false; }); }
-      if (!off && !propsParis && gq::cfg().cliffBlockShare > 0.5) {  // geo/rock_places.hpp: chert on the hill tops, rubble by the sea; none on LOW
+      if (geo::rockplaces::PLACES && !off && !propsParis && gq::cfg().cliffBlockShare > 0.5) {  // geo/rock_places.hpp: chert on the hill tops, rubble by the sea; none on LOW
         static const double sea = -84.51; std::vector<geo::cliffs::Way> ways; for (const auto& e : td.edges) { geo::cliffs::Way w; w.pts = e.points; w.half = (e.width > 0 ? e.width : 2) / 2 + e.walk; ways.push_back(std::move(w)); } const geo::cliffs::WayIndex onWay(ways); const size_t n0 = mine.size();
         geo::rockplaces::tile(mine, X0, Z0, X0 + TILE, Z0 + TILE, sea, h, [&](double x, double z, double r) { if (onWay(x, z, std::min(4.4, r + 0.6))) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; return false; });
         if (mine.size() > n0) std::fprintf(stderr, "ROCKPLACES tile %d,%d: %zu\n", tx, tz, mine.size() - n0);

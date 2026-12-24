@@ -70,7 +70,7 @@ struct Cfg {
   int rayGlass = 2;             // glass walls (shaders/glass.gdshaderinc): 2 all of it, 1 no rooms and no depth of frames, 0 also only the sky in them
   int raySkyPx = 2048;          // the sky's picture, which mirrors and the eye read: how wide; read once, at the start
   int rayLean = 0;              // 1: the light worked out with less for each pixel, meant for a small picture without mirrors and bounce (traced.gdshaderinc tr_lean)
-  int rayLamps = 1;             // lamps light what is round them at night (0: painted pools only)
+  int rayLamps = 1;             // lamps light what is round them at night (0: painted pools only; 1: the nearest 30; more: that many at most)
   int msaa = 4;                 // Viewport.msaa_3d sample count: 0 off, 2, 4, 8 (mobile() overrides)
   int fxaa = 1;                 // Viewport.screen_space_aa FXAA after the 3D pass (0 off; owner 2026-12-18: on with MSAA, both tiers): catches what MSAA misses (shader discards, thin wires); costs a full-screen pass
   int alphaCover = 1;           // alpha-scissor foliage / cutouts also use alpha-to-coverage (smooth leaf and fence edges; only has an effect with msaa > 0)
