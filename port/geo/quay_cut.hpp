@@ -22,9 +22,9 @@ TUNE(double, TWIN, 3); TUNE(double, TWIN_TOP, 0.7); TUNE(double, TWIN_LOW, 0.6);
 TUNE(double, CUT_LEAST, 0.03);
 inline bool on() { static const bool off = std::getenv("GP_NOQUAYCUT") != nullptr; return ON && !off; }
 
-/** the ground a wall holds at (x, z) of its line: the highest within a few steps on its high side */
+/** the ground a wall holds at (x, z) of its line: two steps back on its high side */
 template <class H> double held(H&& height, double x, double z, double nx, double nz) {
-  double g = -1e9; for (double s : {1.2, 2.2, 3.2}) g = std::max(g, (double)height(x + nx * s, z + nz * s)); return g;
+  double g = -1e9; for (double s : {1.2, 2.2}) g = std::max(g, (double)height(x + nx * s, z + nz * s)); return g;
 }
 /** higher ground behind: this is a lower quay (two of three places along the wall say so) */
 template <class H> bool lowerQuay(H&& height, double x, double z, double ux, double uz, double top) {
@@ -39,7 +39,7 @@ inline bool twin(const std::vector<QuayWall>& ws, const std::vector<size_t>& nea
     const double x = w.ax + (w.bx - w.ax) * t, z = w.az + (w.bz - w.az) * t; bool hit = false;
     for (size_t i : near) {
       if (i == me) continue; const QuayWall& o = ws[i]; const double l = std::hypot(o.bx - o.ax, o.bz - o.az); if (l < .2) continue;
-      const double vx = (o.bx - o.ax) / l, vz = (o.bz - o.az) / l; if (vx * ux + vz * uz < .85) continue;   // the same way round: the same side high
+      const double vx = (o.bx - o.ax) / l, vz = (o.bz - o.az) / l; if (vx * ux + vz * uz < .75) continue;   // the same way round: the same side high
       const double s = (x - o.ax) * vx + (z - o.az) * vz, d = std::fabs((x - o.ax) * vz - (z - o.az) * vx); if (s < -.3 || s > l + .3 || d > TWIN || o.low > w.low + TWIN_LOW + (o.parapet ? .6 : 0)) continue;
       const bool deck = o.parapet.has_value(), mine = w.parapet.has_value(); if (mine && !deck) continue;
       if (deck == mine && (d < .05 || std::fabs(o.top - w.top) > TWIN_TOP || o.low > w.low + .05 || (std::fabs(o.low - w.low) <= .05 && i > me))) continue;
@@ -47,7 +47,7 @@ inline bool twin(const std::vector<QuayWall>& ws, const std::vector<size_t>& nea
     }
     in += hit;
   }
-  return in == 3;
+  return in >= (w.parapet ? 3 : 2);
 }
 }  // namespace quaycut
 }  // namespace geo

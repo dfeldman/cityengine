@@ -211,7 +211,7 @@ static int64_t heldAt = -9;   // the last picture that left things out (firstDra
 int shadersLate() { return (int)asked().size() + (frameNo - heldAt < 3 ? 1 : 0); }
 /** the whole texts take the place of the light ones while riding: one at a time, the cheap first, compiled aside; the first draw with each still holds the page (the browser makes the machine code there), so a dear one is followed by a long rest */
 TUNE(double, FULL_MOST_MS, 260);   // a whole text whose first draw holds the page longer waits for a quiet moment (eng::quiet: standing, a map or menu open, the loading screen)
-TUNE(double, QUIET_MOST_MS, 1000);   // and these, the landmarks', for one where nothing moves (eng::quiet = 2: a map, a menu, the loading screen)
+TUNE(double, QUIET_MOST_MS, 300);   // (dearer ones never come: tools/lite_shaders.py STAY_MS, their light text is made to be looked at) and these for one where nothing moves (eng::quiet = 2: a map, a menu, the loading screen)
 static int keptLight = 0;
 static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; for (auto& p : o->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(o->sh); g->key = key; *o = std::move(*g); delete g; }
 static void fullStep(double t, bool& any) {

@@ -456,6 +456,7 @@ struct QuaysLayer {
         ta = jsMin(ta, ga); tb = jsMin(tb, gb);
         if (jsMax(ta, tb) < w.low + quaycut::HOLDS) continue;
         const double cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2;
+        if (wet(cx + nx * 1.7, cz + nz * 1.7) && wet(cx + nx * 3.2, cz + nz * 3.2)) continue;   // it stood out in the river
         if (quaycut::twin(*wi->ws, wi->inRect({cx - 20, cz - 20, cx + 20, cz + 20}), wix)) continue;
       }
       const double ea = en[0], eb = en[1], half = (len + ea + eb) / 2;

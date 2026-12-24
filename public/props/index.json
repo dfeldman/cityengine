@@ -596,6 +596,24 @@
 ]
 },
 {
+"file": "prop-fruitstand-pa.glb",
+"kind": "crate",
+"city": "pa",
+"top": 1.1,
+"radius": 0.565,
+"pics": [
+"fruitstand-pa-0.jpg",
+"fruitstand-pa-1.jpg",
+"fruitstand-pa-2.jpg"
+],
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
 "file": "prop-fruitstand-sf.glb",
 "kind": "crate",
 "city": "sf",
@@ -1190,6 +1208,24 @@
 ]
 },
 {
+"file": "prop-sphinx.glb",
+"kind": "figure",
+"city": "pa",
+"top": 1.0,
+"radius": 0.736,
+"pics": [
+"sphinx-0.jpg",
+"sphinx-1.jpg",
+"sphinx-2.jpg"
+],
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
 "file": "prop-statue-bear.glb",
 "kind": "figure",
 "city": "sf",
@@ -1203,6 +1239,24 @@
 "open": false,
 "tris": [
 1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-boar.glb",
+"kind": "figure",
+"city": "",
+"top": 0.9,
+"radius": 0.498,
+"pics": [
+"statue-boar-0.jpg",
+"statue-boar-1.jpg",
+"statue-boar-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
 300,
 120
 ]
@@ -1604,6 +1658,24 @@
 ]
 },
 {
+"file": "prop-topiary-dino.glb",
+"kind": "figure",
+"city": "sf",
+"top": 2.6,
+"radius": 1.603,
+"pics": [
+"topiary-dino-0.jpg",
+"topiary-dino-1.jpg",
+"topiary-dino-2.jpg"
+],
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
 "file": "prop-topiary-dog.glb",
 "kind": "figure",
 "city": "",
@@ -1818,6 +1890,70 @@
 300,
 120
 ]
+},
+{
+"file": "prop-riprap-1.glb",
+"top": 0.602,
+"radius": 0.612,
+"kind": "riprap",
+"city": "both",
+"open": false
+},
+{
+"file": "prop-riprap-2.glb",
+"top": 0.728,
+"radius": 0.635,
+"kind": "riprap",
+"city": "both",
+"open": false
+},
+{
+"file": "prop-riprap-3.glb",
+"top": 0.654,
+"radius": 0.639,
+"kind": "riprap",
+"city": "both",
+"open": false
+},
+{
+"file": "prop-riprap-4.glb",
+"top": 0.796,
+"radius": 0.608,
+"kind": "riprap",
+"city": "both",
+"open": false
+},
+{
+"file": "prop-riprap-5.glb",
+"top": 0.645,
+"radius": 0.674,
+"kind": "riprap",
+"city": "both",
+"open": false
+},
+{
+"file": "prop-chertbed-1.glb",
+"top": 1.137,
+"radius": 1.05,
+"kind": "bed",
+"city": "sf",
+"open": false
+},
+{
+"file": "prop-chertbed-2.glb",
+"top": 1.35,
+"radius": 0.962,
+"kind": "bed",
+"city": "sf",
+"open": false
+},
+{
+"file": "prop-chertbed-3.glb",
+"top": 1.259,
+"radius": 0.933,
+"kind": "bed",
+"city": "sf",
+"open": false
 }
 ]
 }

@@ -58,7 +58,7 @@
 },
 {
 "order": "box of macarons",
-"file": "eclairs.glb"
+"file": "macarons.glb"
 },
 {
 "order": "cannoli",
@@ -66,7 +66,7 @@
 },
 {
 "order": "black-and-white cookies",
-"file": "eclairs.glb"
+"file": "cookies.glb"
 },
 {
 "order": "birthday cake",
@@ -122,7 +122,7 @@
 },
 {
 "order": "dozen escargots",
-"file": "cocotte.glb"
+"file": "escargots.glb"
 },
 {
 "order": "soupe à l'oignon",
@@ -186,7 +186,7 @@
 },
 {
 "order": "plateau de fruits de mer",
-"file": "lobster-bag.glb"
+"file": "seafood-tower.glb"
 },
 {
 "order": "gratin de homard",
@@ -194,11 +194,11 @@
 },
 {
 "order": "oyster dozen",
-"file": "lobster-bag.glb"
+"file": "oysters.glb"
 },
 {
 "order": "oysters on ice",
-"file": "lobster-bag.glb"
+"file": "oysters.glb"
 },
 {
 "order": "crab sandwich",
@@ -206,7 +206,7 @@
 },
 {
 "order": "clam chowder in a bread bowl",
-"file": "cocotte.glb"
+"file": "breadbowl.glb"
 },
 {
 "order": "steak frites",
@@ -298,11 +298,11 @@
 },
 {
 "order": "falafel pita",
-"file": "burrito.glb"
+"file": "pita.glb"
 },
 {
 "order": "shawarma plate",
-"file": "burrito.glb"
+"file": "pita.glb"
 },
 {
 "order": "super burrito",
@@ -310,7 +310,7 @@
 },
 {
 "order": "tacos al pastor",
-"file": "burrito.glb"
+"file": "tacos.glb"
 },
 {
 "order": "double cheeseburger",
@@ -386,27 +386,27 @@
 },
 {
 "order": "gyoza",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "steamed dumplings",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "pork buns",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "xiao long bao",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "sesame balls",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "sushi platter",
-"file": "bag-paper.glb"
+"file": "sushi.glb"
 },
 {
 "order": "salted caramel ice cream",
@@ -502,11 +502,11 @@
 },
 {
 "order": "emoji 🥟",
-"file": "noodle-box.glb"
+"file": "dimsum.glb"
 },
 {
 "order": "emoji 🍣",
-"file": "bag-paper.glb"
+"file": "sushi.glb"
 },
 {
 "order": "emoji 🍷",

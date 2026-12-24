@@ -67,6 +67,7 @@ CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
 LOOK = set(O.get('look', 'lmLook,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,fs_years,roofSurface,ld_ground,plazaSurface').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
+WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
 def main():
     global KEEP, MOST, ALWAYS
@@ -88,6 +89,7 @@ def main():
         s = dict(by[k]); first.append(s)
         if len(s['fs']) < LEAST or k in shadow: continue
 
+        KEEP = whole[0] - WALLS if s['mode'].get('up') and 'ld_ground(' in s['fs'] else whole[0]   # (the houses' text drawing the ground of parks and squares)
         l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['fs'] = l; stay += ms[k] > STAY_MS
         if ms[k] <= STAY_MS: s['lite'] = ms[k]
         s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)

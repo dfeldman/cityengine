@@ -11,18 +11,29 @@ def fnv(s):
     h = 1469598103934665603
     for c in s.encode(): h = ((h ^ c) * 1099511628211) & (2 ** 64 - 1)
     return '%016x' % h
-jobs = []
+jobs = []; M = 2 ** 64 - 1
+def fnvb(b):
+    h = 1469598103934665603
+    for c in b: h = ((h ^ c) * 1099511628211) & M
+    return str(h)
+def raw(k): return open(S + '/' + k if not k.startswith('kits/') else H + '/' + k[5:], 'rb').read()
 for l in open(S + '/port/build/web/index.txt'):
     size, k = l.rstrip('\n').split(' ', 1); d = k[:k.rfind('/') + 1]
     if not re.search(r'\.(png|jpe?g|webp)$', k) or ' ' in k: continue
     for r, flip, fmt, skip in RULES:
         if d == r: jobs.append((fnv('/repo/' + k.replace('kits/', 'kits/home/', 1) + '|0|%s|%s|%s|mobile|s%d' % (size, flip, fmt, skip)), k, flip, fmt, skip))
-T = S + '/port/build/texweb/'; new = [j for j in jobs if not all(os.path.isfile(T + c + '/' + j[0] + '.tex') for c in ('astc', 'bc'))]; print('%d pictures, %d to make' % (len(jobs), len(new)))
+T = S + '/port/build/texweb/'; keys_ = [l.rstrip('\n').split(' ', 1)[1] for l in open(S + '/port/build/web/index.txt')]; have = set(keys_); also = []
+for k in keys_:   # the people (cast_port.cpp layer()) and the cars' paint (cars_real.h page()): their keys go by the files' contents
+    if re.fullmatch(r'port/assets/people/p\d+_c\.jpg', k):
+        a = k[:-5] + 'a.jpg'; jobs.append((fnvb(raw(k) + (raw(a) if a in have else b'') + b'512astc42'), k, 'n', 'person', 512)); also += [a] if a in have else []
+    if re.search(r'/skin_\d\d\.webp$', k): jobs.append((fnvb(raw(k) + b'384astc4'), k, 'n', 'car', 384))
+made = {j[0] for j in jobs}; jobs += [(f[:-4], 'port/build/texweb/astc/' + f, 'n', 'astc', 0) for f in sorted(os.listdir(T + 'astc')) if f[:-4] not in made and not f.startswith('surf') and len(f) == 20]   # the rooms behind shop windows, as a ride left them (ENGINE_PUT_TEX=1)
+new = [j for j in jobs if not all(os.path.isfile(T + c + '/' + j[0] + '.tex') for c in ('astc', 'bc'))]; print('%d pictures, %d to make' % (len(jobs), len(new)))
 if '--keys' in sys.argv: [print(*j) for j in jobs]
 if not new or '--dry' in sys.argv: sys.exit(0)
 run = lambda c, **k: subprocess.run(c, check=True, **k); E = os.path.dirname(HERE)
 for base, pick in ((S, lambda k: not k.startswith('kits/')), (H, lambda k: k.startswith('kits/'))):
-    f = sorted({j[1][5 if base == H else 0:] for j in new if pick(j[1])})
+    f = sorted({k[5 if base == H else 0:] for k in [j[1] for j in new] + (also if new else []) if pick(k)})
     if f: run(['rsync', '-rtL', '--files-from=-', base + '/', HOST + ':texpack/in/' + ('kits/' if base == H else '')], input='\n'.join(f).encode())
 run(['rsync', '-rlt', '--delete', '--exclude=/build', '--exclude=/assets', '--exclude=/golden', '--exclude=__pycache__', os.path.dirname(E) + '/', HOST + ':texpack/port/'])
 sh = r'''cd ~/texpack && mkdir -p o out && E=port/engine T=port/engine/third_party && export E T
