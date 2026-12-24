@@ -246,7 +246,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
       const double l = 0.2126 * D.paint[0] + 0.7152 * D.paint[1] + 0.0722 * D.paint[2]; E.wall = l < 0.16 ? V3d{0.62, 0.57, 0.48} : mul(D.paint, 1.1);
       const shop_door::At Q = [&](double t, double y, double o) { return P(t, y, o); };
       shop_door::entrance(out, Q, V3{nx, 0, nz}, E, [&](double p, double q, double lo, double hi, double i0_, double i1_) {   // (the room beyond: rays start this far in)
-        const size_t w = out.vertexCount(); const V2 uv{wide, rid}; out.quad({P(p, lo, -i0_), P(q, lo, -i1_), P(q, hi, -i1_), P(p, hi, -i0_)}, {nx, 0, nz}, {uv, uv, uv, uv}, V3{0, 0, 0}, 1);
+        const size_t w = out.vertexCount(); const V2 uv{wide, rid}; out.quad({P(p, lo, -i0_), P(q, lo, -i1_), P(q, hi, -i1_), P(p, hi, -i0_)}, p == q ? (i1_ > i0_ ? V3{ux, 0, uz} : V3{-ux, 0, -uz}) : V3{nx, 0, nz}, {uv, uv, uv, uv}, V3{0, 0, 0}, 1); shop_door::asWall(out, w, V3{nx, 0, nz});
         for (size_t k = 0; k < 4; k++) { const bool one = k == 1 || k == 2; out.colors[(w + k) * 4] = PANE_CODE + s.room + (one ? i1_ : i0_) / 4; out.colors[(w + k) * 4 + 1] = (one ? q : p) - mid; out.colors[(w + k) * 4 + 2] = (k < 2 ? lo : hi) - y0; } });
       shop_door::MADE++; shop_door::VERTS += (long)(out.vertexCount() - v);
     } else {   // shut: the leaf in its frame, the room behind its glass

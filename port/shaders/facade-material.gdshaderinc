@@ -866,7 +866,12 @@ shopIMk = 0.0;
       vec3 gn = normalize(cross(dFdx(vWorld), dFdy(vWorld)) + vec3(0.0, 1e-9, 0.0)); if (dot(gn, view) > 0.0) gn = -gn;
       float out_ = 0.5 + 0.5 * dot(gn, n), c = dot(tr_sunDir, n), sunK = 0.0; vec3 amb = tr_ambient(vWorld + n * (deep + 0.12), n);
       if (c > 0.03) { float w = deep / c; if (abs(vTint.g + dot(tr_sunDir, vec3(-n.z, 0.0, n.x)) * w) < 0.47 && vTint.b + tr_sunDir.y * w < 2.25) sunK = tr_sunSeen(vWorld + tr_sunDir * w + n * 0.05, n, false) * max(dot(gn, tr_sunDir), 0.0); }
-      vec3 lampL = vec3(1.0, 0.86, 0.70) * shopLevel(vUV.y) * mix(1.35, 1.0, night) * tr_unexpose * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
+#if SHOP_IM > 0
+      float lampK = shopLevel(vUV.y);
+#else
+      float lampK = 0.42;   // (no photographed rooms in this variant: their usual lamps, shop-interiors.gdshaderinc SHOP_LAMP_DAY)
+#endif
+      vec3 lampL = vec3(1.0, 0.86, 0.70) * lampK * mix(1.35, 1.0, night) * tr_unexpose * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
       lit = col * (amb * mix(0.85, 0.30, smoothstep(0.0, 1.25, deep)) * (0.65 + 0.35 * out_) + tr_sun * sunK + lampL);
     } else if (told && vTint.r > 9.5 && fract(vTint.r) > 0.002 && fract(vTint.r) < 0.49) lit = inL;   // the open end of an entrance: no glass there
     else lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085));   // (a shop's pane is clean: hardly a mirror seen square on)

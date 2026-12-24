@@ -19,6 +19,8 @@ using C3 = std::array<double, 3>; using T3 = std::array<double, 3>;   // T3: alo
 using At = std::function<V3(double, double, double)>;
 enum class Kind { Glazed, Half, Slide };   // glass from kick plate to top rail; wood panels below, glass above; slid aside behind the pane
 
+/** a quad is wound by the normal it is given; what stands in the entrance then carries the wall's, for the shader */
+inline void asWall(MeshBuilder& out, size_t v, const V3& n) { for (size_t k = 0; k < 4; k++) for (size_t i = 0; i < 3; i++) out.normals[(v + k) * 3 + i] = n[i]; }
 struct Maker {
   MeshBuilder& out; const At& P; V3 n; double mid, y0, rid;   // mid: the doorway's middle, y0: its foot
   static double pack(const C3& c) { const auto q = [](double v) { return std::floor(std::clamp(v, 0., 1.) * 63 + .5); }; return q(c[0]) * 4096 + q(c[1]) * 64 + q(c[2]); }
@@ -27,7 +29,7 @@ struct Maker {
     const T3 a{q[1][0] - q[0][0], q[1][1] - q[0][1], q[1][2] - q[0][2]}, b{q[2][0] - q[0][0], q[2][1] - q[0][1], q[2][2] - q[0][2]}, x{a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]};
     if (x[0] * to[0] + x[1] * to[1] + x[2] * to[2] < 0) std::swap(q[1], q[3]);
     const size_t v = out.vertexCount(); const V2 uv{pack(c), rid}; std::array<V3, 4> p; for (int k = 0; k < 4; k++) p[k] = P(q[k][0], q[k][1], q[k][2]);
-    out.quad(p, n, {uv, uv, uv, uv}, V3{0, 0, 0}, 1);
+    const V3 f = P(q[0][0] + to[0], q[0][1] + to[1], q[0][2] + to[2]); out.quad(p, {f[0] - p[0][0], f[1] - p[0][1], f[2] - p[0][2]}, {uv, uv, uv, uv}, V3{0, 0, 0}, 1); asWall(out, v, n);
     for (size_t k = 0; k < 4; k++) { out.colors[(v + k) * 4] = ENTRY_CODE + 0.1 * std::max(0., -q[k][2]); out.colors[(v + k) * 4 + 1] = q[k][0] - mid; out.colors[(v + k) * 4 + 2] = q[k][1] - y0; }
   }
   /** a box in a frame that is turned about the upright: from `o`, u along it, w across it. skip: bits of the faces nobody sees (1 u-, 2 u+, 4 low, 8 top, 16 w-, 32 w+) */

@@ -117,3 +117,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - TOP PRIORITY (owner, 23 Dec ~22:30, riding game-1223-1910): downtown SF "very few cars and people, no street lines, little street furniture. feels like a ghost town" (near 37.7922,-122.4014 and 37.7908,-122.4049).
 - Owner, 23 Dec (19:10 copy): riding the streetcar, motion is very jittery (stop-start). Passed to the streetcar helper.
 - Owner, 23 Dec: "in sf at least, interior shaders are often at full brightness, not attenuated by the glass" (helper started).
+- Owner, 23 Dec: Moscone Center / Yerba Buena Center: own textures look pretty bad; few windows is accurate, "but the blank building faces need to look realistic" (helper started).

@@ -90,6 +90,7 @@
 #include "ferris_port.h"
 #include "game/park_gondola.hpp"
 #include "game/transit_loop.hpp"
+#include "game/ride_clock.hpp"
 #include "game/transit_lights.hpp"
 #include "skyline_port.h"
 #include "balloons_port.h"
@@ -499,6 +500,7 @@ struct RidePort::Impl {
   // game.ts:4083 / :4144 hud.banner after a bump (loop.hpp bumpBanner): the HUD shows it for BANNER_MS when bump_seq changes
   double tumbleTotal = 0;  // sim s spent tumbling (the RIDE-BUMPS line)
   long bumpSeq = 0; std::string bumpTitle, bumpSub; double bannerMs = geo::game::BANNER_MS;
+  bool tramsMoved = false;   // the rail vehicles have already moved and been drawn this frame (moveTrams)
   geo::game::TransitLights transitLights;   // green lights for the tram he sits in
   std::unique_ptr<geo::game::TransitLoop> transit;   // game/transit_loop.hpp: riding the vehicles
   std::map<std::string, int64_t> trisBy;  // cumulative triangles adopted, by category
@@ -545,6 +547,19 @@ static inline void flushFleet(RidePort::Impl::Fleet& f) {
 namespace {
 TUNE(double, PARKED_TWO_RANGE, 90); TUNE(double, PARKED_TWO_NEAR, 14); TUNE(double, PARKED_TWO_UP, .15);   // m from the camera within which parked scooters and motorcycles are drawn, and drawn in full; the pavement over the terrain (city_clutter.hpp's furniture)
 static RidePort::Impl::Fleet& machineFleet(RidePort::Impl& m, int kind, int look, bool close) { return kind == geo::twowheel::VESPA_K ? m.fLook[close ? 0 : 1][look] : close ? m.fTwoM[kind] : kind == geo::twowheel::KICK_K ? m.fKickFar : m.fMotoFar[kind - 2]; }
+/** the trains, trams and cable cars step and draw. With the rider aboard one it runs BEFORE his own steps (game/ride_clock.hpp), else his camera stands where the car was a frame ago and the car jerks before it */
+void moveTrams(RidePort::Impl& m, double dt) {
+  geo::CityData* rc = &m.rideCity;
+  if (m.trams) {  // game.ts:4167 life.update(dt, traffic.all.filter(!tunnels.hides), crowd.all, at, ..., focus): the trains step and draw (trams_port.cpp)
+    static std::vector<Obst> vs, ws; vs.clear(); ws.clear();
+    for (auto& vp : m.traffic->all()) { const Vehicle& v = *vp; if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue; vs.push_back({v.at.x, v.at.z, v.size ? v.size->len : 4.4, v.size ? v.size->wid : 1.9, v.speed, v.heading}); }
+    for (auto& wp : m.crowd->all()) { const Walker& w = *wp; if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue; ws.push_back({w.at.x, w.at.z}); }
+    const geo::Point at = m.haveOut ? m.out.at : geo::Point{m.camX, m.camZ};
+    if (m.haveCam) m.trams->setEye(m.camX, m.camZ);
+    m.trams->update(dt, vs, ws, at, at, [rc](double x, double z) { return rc->heightAt(x, z); });
+  }
+}
+
 void drawSims(RidePort::Impl& m, double dtDraw) {
   using namespace geo::sim;
   const double t0 = nowMs();
@@ -560,7 +575,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   // GP_PROFILE: where a slow draw went (printed when the whole draw passes 30 ms)
   char dsmBuf[256]; int dsmLen = 0; double dsmT = nowMs();
   auto DSM = [&](const char* n) { if (!geo::profOn()) return; const double t = nowMs(); if (dsmLen < 220) dsmLen += std::snprintf(dsmBuf + dsmLen, sizeof dsmBuf - dsmLen, " %s=%.1f", n, t - dsmT); dsmT = t; };
-  m.blobs.begin();
+  if (!m.tramsMoved) m.blobs.begin();
   m.lean.beginFrame();
   if (m.cars) m.cars->begin(dtDraw, m.camX, m.camZ, m.haveCam);
   for (auto& vp : m.traffic->all()) {
@@ -657,14 +672,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   DSM("crowd");
   flushFleet(m.fCar); flushFleet(m.fBus); flushFleet(m.fTwo); if (m.scoot) for (auto& t : m.fTwoM) flushFleet(t); if (m.motos) { for (auto& t : m.fMotoFar) flushFleet(t); const auto some = [](RidePort::Impl::Fleet& t) { if (t.n || t.mm->get_visible_instance_count()) flushFleet(t); }; some(m.fKickFar); for (auto& q : m.fLook) for (auto& t : q) some(t); } flushFleet(m.fWalk); flushFleet(m.fCycle);
   DSM("flush");
-  if (m.trams) {  // game.ts:4167 life.update(dt, traffic.all.filter(!tunnels.hides), crowd.all, at, ..., focus): the trains step and draw (trams_port.cpp)
-    static std::vector<Obst> vs, ws; vs.clear(); ws.clear();
-    for (auto& vp : m.traffic->all()) { const Vehicle& v = *vp; if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue; vs.push_back({v.at.x, v.at.z, v.size ? v.size->len : 4.4, v.size ? v.size->wid : 1.9, v.speed, v.heading}); }
-    for (auto& wp : m.crowd->all()) { const Walker& w = *wp; if (m.gmats.L && gp::layersHides(*m.gmats.L, w.edgeId)) continue; ws.push_back({w.at.x, w.at.z}); }
-    const geo::Point at = m.haveOut ? m.out.at : geo::Point{m.camX, m.camZ};
-    if (m.haveCam) m.trams->setEye(m.camX, m.camZ);
-    m.trams->update(dtDraw, vs, ws, at, at, [rc](double x, double z) { return rc->heightAt(x, z); });
-  }
+  if (!m.tramsMoved) moveTrams(m, dtDraw); m.tramsMoved = false;
   DSM("trams");
   if (m.statuePool) m.statuePool->tick(dtDraw, m.haveCam ? m.camX : m.haveOut ? m.out.at.x : m.camX, m.haveCam ? m.camZ : m.haveOut ? m.out.at.z : m.camZ);  // game.ts:4343 statues.update(camera.position): the nearest figures to the camera (not the rider: a fixed shot camera kept the rider's), loaded off-thread, placed a few a tick
   { static std::vector<gp::CableCar> cars; cars.clear(); if (m.trams) for (const auto& c : m.trams->sim().transitBodies) cars.push_back({c.x, c.y, c.z, c.heading, c.pitch, c.len, (double)c.seed, (int)c.kind});  // beach-crowd.ts, buskers.ts, cable-riders.ts update
@@ -1472,10 +1480,13 @@ void RidePort::_process(double delta) {
 
   // ---- the sim: game.ts frame order via RiderFrame::step ----
   int steps = 0; double dt = 0;
-  static double acc = 0;
+  static geo::game::RideClock clk;
   if (!paused) {
     if (fixed_dt > 0) { steps = 1; dt = fixed_dt; }
-    else { acc = std::min(acc + delta, 0.25); dt = SIM_DT; while (acc >= SIM_DT && steps < 8) { acc -= SIM_DT; steps++; } }
+    else {
+      const bool rail = m.trams && m.haveOut && m.transit && m.transit->aboard() && m.transit->transit.aboard()->kind != geo::game::TransitKind::wheel;
+      clk.frame(delta, rail); dt = clk.dt; steps = clk.steps; if (rail) { m.blobs.begin(); moveTrams(m, dt * steps); m.tramsMoved = true; }
+    }
   }
   for (int s = 0; s < steps; s++) {
     // the game's frame (game/loop.hpp): the rider, the sims, the collisions — and no driver: with no destination the rider holds the course (RIDE-PORT.md)
