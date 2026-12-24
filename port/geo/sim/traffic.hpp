@@ -49,7 +49,8 @@ struct Vehicle {
   std::string transit;  // traffic.ts:79 a streetcar or cable car standing in for a vehicle (setTransit): what to call it; "" = undefined
   Driver driver;
   // PORT-ONLY, a free rider (updateFree): how far the car is off its lane's middle to go round somebody, where it wants to be, until when it looks past people on foot, how it stands to its street
-  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, give = 0, out = 0, outX = 0, outZ = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
+  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, give = 0, out = 0, outX = 0, outZ = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false, roundFoot = false; Point roundAt{};   // (roundFoot: it goes round somebody on foot, at roundAt)
+ 
   /* rider_favour.hpp: how far it keeps off the kerb for him; s it has been stuck, since where; a red light at the head of its queue */ double keep = 0, jam = 0; Point jamAt; bool redAhead = false; double devWas = 0, byCycle = -1; int roomBy = -1;   // (roomBy: who fills the street it wants to turn into)
 };
 
@@ -174,7 +175,7 @@ class Traffic {
     watch.feet.clear();
     if constexpr (!std::is_same<W, std::vector<int>>::value) if (walkers) for (auto& wp : *walkers) {
       const auto& w = *wp;
-      if (w.kind == std::decay_t<decltype(w.kind)>::Cycle || std::fabs(w.at.x - pose.at.x) > FREE_SEE || std::fabs(w.at.z - pose.at.z) > FREE_SEE) continue;
+      if (w.kind == std::decay_t<decltype(w.kind)>::Cycle || std::fabs(w.at.x - pose.at.x) > (w.small ? CHILD_SEE : FREE_SEE) || std::fabs(w.at.z - pose.at.z) > (w.small ? CHILD_SEE : FREE_SEE)) continue;
       const double v = w.speed;
       watch.feet.push_back({w.at.x, w.at.z, std::sin(w.heading) * v, std::cos(w.heading) * v, w.y ? w.y : w.level, w.small});
     }
@@ -1449,20 +1450,26 @@ class Traffic {
     }
     return true;
   }
+  /** a child within the way it looks along: seen however far the rider is */
+  bool childNear(const Vehicle& v) const { for (const auto& f : watch.feet) if (f.child && std::fabs(f.x - v.at.x) < 56 && std::fabs(f.z - v.at.z) < 56) return true; return false; }
   /** once a step: how long the rider has held it up */
   void heldFree(Vehicle& v, double dt) { if (t - v.seenAt > 3 || v.speed > 2.5) v.held = 0; else if (v.speed < 0.6) v.held += dt; }
   void lookFree(Vehicle& v, const RideEdge& e, Id node, std::vector<std::pair<double, double>>& obstacles, std::vector<std::string>& whys, double& v0) {
     const double dx = watch.rider.at.x - v.at.x, dz = watch.rider.at.z - v.at.z, off = jsHypot({dx, dz}), hl = halfLen(v), hw = halfWid(v), still = jsMax(v.held, v.still.value_or(0)); (void)node;
-    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot - v.keep + v.give; return; }
-    const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && off < FREE_SEE;
-    if (v.rounding) {   // past him by now?
+    const bool kids = childNear(v);
+    if (off > FREE_SEE + 20 && !kids) { v.rounding = false; v.devWant = v.slot - v.keep + v.give; return; }
+    const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = kids || (!watch.feet.empty() && off < FREE_SEE);
+    if (!v.rounding) v.roundFoot = false;
+    if (v.rounding && v.roundFoot) {   // past the one on foot by now?
+      const double fx = v.roundAt.x - v.at.x, fz = v.roundAt.z - v.at.z; if (fx * std::sin(v.heading) + fz * std::cos(v.heading) < -(hl + 1.5) || jsHypot({fx, fz}) > 40) { v.rounding = v.roundFoot = false; v.devWant = v.slot - v.keep + v.give; }
+    } else if (v.rounding) {   // past him by now?
       const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot - v.keep + v.give; }
     }
     if (!rider && !people) { if (!v.rounding) v.devWant = v.slot - v.keep + v.give; return; }
     const double reach = jsMin(45, hl + 8 + v.speed * 1.5 + v.speed * v.speed / 4); const Way w = wayOf(v, e); PathPoint p[24]; int n = 0; double h = v.heading; const double from = hl * 0.6, step = jsMax(1.2, (reach - from) / 22);
     for (double d = from; d <= reach && n < 24; d += step) { const Point q = onWay(v, w, d, devAt(v, d - from), h); p[n++] = {q.x, q.z, d}; }
-    if (v.rounding && rider && favour) v0 = jsMax(v0, watch.rider.speed + PASS_LEAST);
-    if (v.rounding && rider) v0 = jsMin(v0, jsMax(3.5, jsMax(0, watch.rider.speed) + FREE_PASS_MORE));
+    if (v.rounding && v.roundFoot) v0 = jsMin(v0, FOOT_PASS); else if (v.rounding && rider && favour) v0 = jsMax(v0, watch.rider.speed + PASS_LEAST);
+    if (v.rounding && rider && !v.roundFoot) v0 = jsMin(v0, jsMax(3.5, jsMax(0, watch.rider.speed) + FREE_PASS_MORE));
     if (!v.rounding) v.devWant = v.slot - v.keep + v.give;
     const Sight a = watch.look(p, n, hw + (still > FREE_WAIT_LAST ? 0.1 : 0.3), rider, false);
     if (a.any()) {
@@ -1474,8 +1481,12 @@ class Traffic {
       if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot - v.keep + v.give; freeStats.releases++; }
     }
     if (people) {
-      const Sight f = watch.look(p, n, hw + 0.15, false, true, t < v.footOff);      // (out of patience it looks past grown-ups, never past a child)
-      if (f.any()) { obstacles.push_back({f.gap - hl - 0.2, jsMax(0, f.speed)}); whys.push_back("on foot"); if (still > FOOT_PATIENCE && f.gap - hl < 4) v.footOff = t + FOOT_OFF; }
+      const Sight f = watch.look(p, n, hw + 0.15, false, true, t < v.footOff || off >= FREE_SEE);      // (out of patience it looks past grown-ups, never past a child)
+      if (f.any() && still > FOOT_ROUND && std::fabs(f.speed) < 0.3 && f.gap - hl < 12 && t >= v.tryAt && (!v.rounding || v.roundFoot)) {   // he stays there: round him, if street and traffic leave room
+        v.tryAt = t + 0.25; int k = 0; while (k + 1 < n - 1 && p[k + 1].d < f.gap) k++;
+        const bool was = v.rounding; roundFree(v, e, w, f, f.gap - hl, true, false); if (v.rounding && !was) { v.roundFoot = true; const double u = p[k + 1].d > p[k].d ? (f.gap - p[k].d) / (p[k + 1].d - p[k].d) : 0; v.roundAt = {p[k].x + (p[k + 1].x - p[k].x) * u, p[k].z + (p[k + 1].z - p[k].z) * u}; }
+      }
+      if (f.any()) { const bool clearing = v.roundFoot && f.gap - hl > 0.6; obstacles.push_back({clearing ? f.gap - hl + 1.2 : f.gap - hl - 0.2 - (std::fabs(f.speed) < 0.3 && still < FOOT_ROUND ? FOOT_STAND_OFF : 0), clearing ? 1.0 : jsMax(0, f.speed)}); whys.push_back("on foot"); if (still > FOOT_PATIENCE && f.gap - hl < 4) v.footOff = t + FOOT_OFF; }
     }
   }
   /** go round him: the widest berth the street and the other traffic allow */
@@ -1503,7 +1514,7 @@ class Traffic {
   /** the last word: a vehicle never drives into the rider or somebody on foot */
   bool blockedFree(Vehicle& v, const RideEdge& e, double dt) {
     const double off = jsHypot({watch.rider.at.x - v.at.x, watch.rider.at.z - v.at.z}); const double reach = halfLen(v) + 3; const bool rider = watch.rider.on && !v.passed && off < reach && watch.level(levelOf(v), LEVELS); bool foot = false;
-    if (off < FREE_SEE + 10) for (const auto& f : watch.feet) if ((t >= v.footOff || f.child) && std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
+    for (const auto& f : watch.feet) if ((off < FREE_SEE + 10 || f.child) && (t >= v.footOff || f.child) && std::fabs(f.x - v.at.x) < reach && std::fabs(f.z - v.at.z) < reach) { foot = true; break; }
     const bool cars = helps() ? v.jam < (off > JAM_LOOK ? CAR_CLAMP : JAM_SORT) && v.still.value_or(0) < JAM_STILL : v.still.value_or(0) < CAR_CLAMP; if (!rider && !foot && !cars) return false;
     double h = v.heading; const Point q = onWay(v, wayOf(v, e), v.speed * dt, v.dev, h); const Box now = boxOfV(v), then = boxOf(q.x, q.z, h + v.yaw, sizeOf(v));
     auto runs = [&](Box o, double grow) { if (overlap(then, o) && !overlap(now, o)) return true; o.halfLen += grow; o.halfWid += grow; if (!overlap(then, o)) return false; return !overlap(now, o) || jsHypot({o.x - q.x, o.z - q.z}) <= jsHypot({o.x - v.at.x, o.z - v.at.z}); };

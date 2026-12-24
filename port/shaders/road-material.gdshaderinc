@@ -461,6 +461,13 @@ void fragment() {
 #if GRASS_GROUND > 0
   if (cliff > 1.5) {      // San Francisco's banks are bare ground with what grows wild on it, neither lawn nor cut stone: ice plant and dune grass by the ocean, scrub over brown rock on the hills
     vec3 bn = normalize(cross(dFdx(vRel), dFdy(vRel))); float face_ = abs(bn.y), up_ = min(clamp(vNormal.y, 0.0, 1.0), face_ < 0.5 ? face_ : 1.0), e_ = (tr_noise(vWorld.xz * 0.9) - 0.5) * 0.10, bank = 1.0 - smoothstep(BANK_STEEP, BANK_EASY, up_ + e_);
+    float marin_ = smoothstep(3900.0, 4100.0, vWorld.z) * (1.0 - smoothstep(0.955, 0.992, up_));   // north of the Golden Gate: straw-coloured grass, dark scrub in patches of 20 to 100 m, more of it on the steep and in the folds
+    if (marin_ > 0.001) {
+      vec2 h_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41); float px_ = max(length(dFdx(vRel)), length(dFdy(vRel))), wide = tr_noise(h_ * 0.012) * 0.45 + tr_noise(h_ * 0.041 + 9.0) * 0.35 + tr_noise(h_ * 0.13 + 3.0) * 0.20, k_ = 1.0 - smoothstep(1.5, 6.0, px_);
+      vec3 hill_ = mix(tr_lin(vec3(0.60, 0.53, 0.35)), tr_lin(vec3(0.25, 0.30, 0.17)), smoothstep(0.45, 0.56, wide + 0.35 * (0.93 - up_))) * (1.0 + (0.5 * tr_noise(h_ * 0.35) - 0.25) * k_);
+      hill_ = mix(hill_, tr_lin(vec3(0.43, 0.37, 0.30)) * (0.75 + 0.5 * tr_noise(h_ * 0.09 + 5.0)), (1.0 - smoothstep(0.55, 0.70, up_)) * smoothstep(0.35, 0.6, tr_noise(h_ * 0.05 + 21.0)));   // bare rock where it is steepest
+      marin_ *= 0.45 + 0.55 * smoothstep(0.04, 0.4, px_); base = mix(base, pow(max(hill_, vec3(0.0)), vec3(1.0 / 2.2)), marin_); lwOn *= 1.0 - marin_; bank *= 1.0 - 0.85 * marin_;
+    }
     if (bank > 0.001) {
       float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(0.66, 0.80, up_ + e_), rock = 1.0 - smoothstep(mix(0.42, 0.56, sea), mix(0.62, 0.76, sea), up_ + e_ * 1.5);   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
       vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);

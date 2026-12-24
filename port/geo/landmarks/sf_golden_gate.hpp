@@ -75,6 +75,7 @@ inline double cableY(double z) {
   return SADDLE + (anchorY - SADDLE) * t - 18 * jsSin(M_PI * t);
 }
 
+TUNE(int, CABLE_LIGHTS, 4); TUNE(double, CABLE_LIGHT, 0.28); TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
 TUNE(double, TOWER_LIT, 0.9); TUNE(double, TOWER_LIT_TOP, 0.35);   // after dark: how bright at the roadway, what is left at the top
 // golden-gate.ts:84 one tower, centred at z = zc, standing on its pier top at y = y0
 inline void tower(MeshBuilder& out, double zc, double y0) {
@@ -132,7 +133,6 @@ inline void tower(MeshBuilder& out, double zc, double y0) {
   floodlights(out, [&](const V3& p, const V3&, const Rgb&) { return Beam{p[1] < deck ? TOWER_LIT * 0.35 : TOWER_LIT * (1 - (1 - TOWER_LIT_TOP) * (p[1] - deck) / (TOWER_TOP - deck)), 0.3}; }, first);   // the lamps at the towers' feet, fading upwards
 }
 
-TUNE(int, CABLE_LIGHTS, 4); TUNE(double, CABLE_LIGHT, 0.28); TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
 // golden-gate.ts:133 the main cables over the whole length, as straight segments following the curve
 inline void cables(MeshBuilder& out) {
   const double ends = MAIN / 2 + SIDE;

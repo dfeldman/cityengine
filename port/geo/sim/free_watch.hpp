@@ -19,7 +19,7 @@ constexpr double FREE_KERB = 0.7, FREE_STAND_OFF = 2.6;          // that wheel; 
 constexpr double FREE_SLOPE = 0.22, FREE_SLOPE_SLOW = 0.5;       // m sideways per m driven, at speed / at walking pace
 constexpr double FREE_PASS_MORE = 5, FREE_SLOW_SHARE = 0.75;     // passed at his speed plus this; only somebody slower than this share of the car's own speed is passed
 constexpr double FREE_LOOK_T[4] = {0, 0.4, 0.8, 1.2};            // where he will be in these times counts as taken too
-constexpr double FOOT_R = 0.28, FOOT_PATIENCE = 10, FOOT_OFF = 4;   // people on foot: their size; how long a car waits for one who stands in the road, and how long it then looks past them
+constexpr double FOOT_R = 0.28, FOOT_PATIENCE = 10, FOOT_OFF = 4, CHILD_SEE = 160, FOOT_ROUND = 2.5, FOOT_PASS = 3, FOOT_STAND_OFF = 2.5;   // people on foot: their size; how long a car waits for one who stands in the road, and how long it then looks past them; children are seen this far from the rider; s until a car goes round one who stands there, how fast, and the m it leaves to pull out
 constexpr double SLOT_MIN_WIDTH = 8.5, SLOT_WIDE = 3.3, SLOT_KERB = 2.1, SLOT_AHEAD = 45;   // several abreast on one-way streets this wide: m between lanes, from the left kerb to the last one's middle, before a junction where the lane for the next street is taken
 constexpr double CAR_CLAMP = 12, CAR_SKIN = 0.08;                 // s a car stands rather than touch another one; what of their boxes may overlap
 constexpr double TRAM_RELEASE = 45, TRAM_PAST = 5;               // a tram held by the rider this long goes on through him for this long
