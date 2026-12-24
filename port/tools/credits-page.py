@@ -55,7 +55,7 @@ SOFTWARE = {'sokol': ('Andre Weissflog', 'Zlib', 'https://github.com/floooh/soko
             'streets-gl': ('StrandedKitty', 'MIT', 'https://github.com/StrandedKitty/streets-gl'), 'babylon-ktx2decoder': ('Babylon.js contributors', 'Apache-2.0', 'https://github.com/BabylonJS/Babylon.js'),
             'emscripten': ('Emscripten contributors', 'MIT', 'https://emscripten.org/')}
 
-entries, dropped = [], collections.Counter()
+entries, dropped, left = [], collections.Counter(), collections.Counter()
 
 
 def read(p, d=None):
@@ -381,13 +381,18 @@ def main():
     from_indexes(); from_targets(); from_statue_lists(); from_placed(); join_placed(); from_surfaces(); from_avatar_credits(); from_game_page(); from_fonts(); from_sounds(); from_software()
     for n, s, who, lic, page, note in HAND: add(s, n, who, lic, page, Notes=note)
     from_reference_tsv(); from_recipes(); join_recipes(); from_commons('--fetch' in sys.argv)
-    rows = merge(); write(rows)
+    rows = merge()
+    for e in rows:   # the owner, 24 Dec 2026: every picture given to Tripo came from Wikipedia; which file was not written down
+        if e['section'] == 'Statues and sculpture' and not e['pages'] and not e['licence']:
+            tripo = 'tripo' in ' '.join(e['more'].values()).lower(); left['Tripo, picture from Wikipedia' if tripo else e['name']] += 1
+            if tripo: e['maker'] = e['maker'] or 'a Wikipedia photographer, name not recorded'; e['licence'] = 'that of the Wikipedia picture, not recorded'; e['more']['Made from'] = 'A picture from Wikipedia; which one was not recorded.'
+    write(rows)
     count = lambda f: collections.Counter(e['section'] for e in rows if f(e))
     total, nolic, nomaker = count(lambda e: 1), count(lambda e: not e['licence']), count(lambda e: not e['maker'])
     print(f"{'section':45} {'all':>6} {'no licence':>11} {'no maker':>9}")
     for s in SECTIONS: print(f'{s:45} {total[s]:6} {nolic[s]:11} {nomaker[s]:9}')
     print(f"{'total':45} {len(rows):6} {sum(nolic.values()):11} {sum(nomaker.values()):9}   {os.path.getsize(OUT) / 1e6:.1f} MB  {os.path.relpath(OUT, REPO)}")
-    print('left out:', dict(dropped)); print('not found:', missing or 'nothing')
+    print('statues without a source page:', dict(left)); print('left out:', dict(dropped)); print('not found:', missing or 'nothing')
     if '--gaps' in sys.argv:
         for e in rows:
             if not e['licence'] or not e['maker']: print(f"{e['section'][:12]} | {e['name'][:60]} | {e['maker'][:30]} | {e['licence']} | {(e['pages'] or [''])[0][:70]}")
