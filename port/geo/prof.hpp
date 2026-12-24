@@ -43,9 +43,11 @@ inline double heapMB() {
 #endif
 }
 /** return freed heap to the OS (macOS keeps it in RSS otherwise) */
-inline void trimHeap(size_t goal = 0) {  // goal: stop after about this many bytes (0 = all)
+inline size_t trimHeap(size_t goal = 0) {  // goal: stop after about this many bytes (0 = all); what was handed back
 #if defined(__APPLE__)
-  malloc_zone_pressure_relief(nullptr, goal);
+  return malloc_zone_pressure_relief(nullptr, goal);
+#else
+  (void)goal; return 0;
 #endif
 }
 struct ProfTimer {

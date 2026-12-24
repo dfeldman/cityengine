@@ -3,7 +3,7 @@
 // tr_room / tr_window (traced.gdshaderinc, "rooms behind glass"). FACADE_DETAIL 1 (LOW, phones): plain shapes, no slats, folds or things on the sill.
 const float HW_FIRST = 24.0;
 const float HW_SHUT = 0.6;       // of the drapes and blinds, those pulled to after dark
-const float HW_DAY = 0.70;       // cloth by day, x a sheet of paper on the pane (tr_sheet)
+const float HW_DAY = 1.30;       // cloth by day, x a sheet of paper on the pane (tr_sheet)
 const float HW_LIT = 0.42;       // of the home windows, those with a light on after dark
 const float HW_TV = 0.06;        // ... with only a television
 const float HW_GLOW = 0.80;      // how much of a lamp's light the cloth passes on, x its own share

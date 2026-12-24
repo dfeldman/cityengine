@@ -141,7 +141,7 @@ TUNE(double, RIDE_EVT_MS, 2); TUNE(double, AHEAD_TILES, 2);
 // port-only (memory): after the worker forgets tiles, the freed heap pages go back to the OS (macOS keeps them in the footprint otherwise), at most
 // once every TRIM_EVERY_S wall seconds; 0 = off (GP_TRIMHEAP overrides). (Trimming after every build too, every 5 s, gave 26-48 ms sim steps on the
 // main thread in 2100-2700 s soaks: its allocations refault the released pages. None without the trim, none at this cadence.)
-TUNE(double, TRIM_EVERY_S, 10);
+TUNE(double, TRIM_EVERY_S, 10); TUNE(int, TRIM_PIECE_MB, 16); TUNE(double, TRIM_PIECE_S, 0.5);
 constexpr size_t TRIM_GOAL_MB = 0;  // bytes to give back per trim (malloc_zone_pressure_relief goal; 0 = all); GP_TRIMGOAL=<MB>
 using TKey = std::pair<int, int>;
 inline double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
@@ -409,7 +409,7 @@ struct RidePort::Impl {
   long rideIngested = 0, rideForgot = 0, dataForgot = 0, rebuilds = 0, mapPruned = 0;
   double maxRideEvtMs = 0;
   std::atomic<long> fringeTris{0}, fringeTiles{0};  // fringe.ts massing: far-building triangles / tiles that had any (worker -> stats)
-  bool trimDue = false; std::atomic<long> trims{0}; std::atomic<double> maxTrimMs{0}, trimT0{0}, trimT1{0};  // worker (-> stats): TRIM_EVERY_S (port-only)
+  bool trimDue = false; double pieceAt = -1e9; std::atomic<long> trims{0}; std::atomic<double> maxTrimMs{0}, trimT0{0}, trimT1{0};  // worker (-> stats): TRIM_EVERY_S (port-only)
   double fStep = 0, fEvt = 0, fAdopt = 0, fPre = 0, fStream = 0, fDraw = 0;
   double heapAt = 0, heapMb = 0;  // GP_FRAMEDBG: this frame's parts
   std::map<std::string, double> holdBy;
@@ -1075,7 +1075,7 @@ void RidePort::_job() {
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, crowd_level == 0 ? geo::sim::CROWD_none : crowd_level == 1 ? geo::sim::CROWD_some : crowd_level == 2 ? geo::sim::CROWD_busy : geo::sim::CROWD_crowded, gp::rules::zoneProp(m.rideCity.index, "crowd")));
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     m.crowd->fillNear = true;
-    if (m.region == "san-francisco") m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); };
+    if (m.region == "san-francisco") { m.crowd->more = [](geo::Point p) { return 1 + (geo::town::folk(p.x, p.z) - 1) * gq::cfg().townFolk; }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
     geo::cast::umbrellasUp = lk::state().POUR > 0.5 ? 0.62f : lk::state().POUR > 0 ? 0.15f : 0;
     if (lk::state().POUR > 0.5) m.crowd->density *= 0.45;   // a downpour: most have gone in
@@ -1113,7 +1113,11 @@ void RidePort::_job() {
       static const double trimEvery = std::getenv("GP_TRIMHEAP") ? std::atof(std::getenv("GP_TRIMHEAP")) : TRIM_EVERY_S;
       static double lastTrim = 0;
       if (!far.empty()) m.trimDue = true;
-      if (const int mb = geo::memcap::trim.exchange(0)) geo::trimHeap(mb < 0 ? 0 : (size_t)mb << 20);   // the memory cap (app/memcap.cpp)
+      // the memory cap (app/memcap.cpp): a piece at a time, so that nobody waits long for the heap; -1 ends when nothing more comes back
+      if (const int mb = geo::memcap::trim; mb && nowMs() - m.pieceAt >= TRIM_PIECE_S * 1000) {
+        const double t0 = nowMs(); const size_t got = geo::trimHeap((size_t)TRIM_PIECE_MB << 20); m.pieceAt = nowMs(); geo::memcap::trimWorst = std::max(geo::memcap::trimWorst.load(), m.pieceAt - t0); geo::memcap::trimGot = geo::memcap::trimGot + got / 1048576.0;
+        int was = mb; geo::memcap::trim.compare_exchange_strong(was, got < (size_t)1 << 20 ? 0 : mb < 0 ? -1 : std::max(0, mb - TRIM_PIECE_MB));   // (asked again meanwhile: the new wish stands)
+      }
       if (m.trimDue && trimEvery > 0 && nowMs() - lastTrim >= trimEvery * 1000) {
         static const size_t goal = std::getenv("GP_TRIMGOAL") ? (size_t)std::atof(std::getenv("GP_TRIMGOAL")) << 20 : (size_t)TRIM_GOAL_MB << 20;
         const double t0 = nowMs(); m.trimT0 = t0; m.trimT1 = t0 + 1e9; geo::trimHeap(goal); lastTrim = nowMs(); m.trimT1 = lastTrim; m.trimDue = false;
@@ -1409,7 +1413,7 @@ void RidePort::_process(double delta) {
     m.signals.reset(new geo::sim::Signals(*m.mapGraph, [mp](geo::ride::Id id) { return mp->litIds.count((double)id) > 0; },
       [mp](geo::ride::Id id) { const geo::ride::Node* n = mp->mapGraph->findNode(id); return n && mp->litTiles.count({(int)std::floor(n->at.x / mp->TILE), (int)std::floor(n->at.z / mp->TILE)}) > 0; }));
     geo::sim::TrafficOptions topt; topt.signals = m.signals.get(); topt.twoWheelers = paris ? geo::sim::SHARES_PARIS : geo::sim::SHARES_SF; gp::rules::fill(topt, m.rideCity, m.root, m.region);
-    m.traffic.reset(new geo::sim::Traffic(*m.mapGraph, traffic_level == 0 ? geo::sim::TRAFFIC_none : traffic_level == 1 ? geo::sim::TRAFFIC_some : traffic_level == 2 ? geo::sim::TRAFFIC_busy : geo::sim::TRAFFIC_dense, topt));
+    m.traffic.reset(new geo::sim::Traffic(*m.mapGraph, traffic_level == 0 ? geo::sim::TRAFFIC_none : traffic_level == 1 ? geo::sim::TRAFFIC_some : traffic_level == 2 ? geo::sim::TRAFFIC_busy : geo::sim::TRAFFIC_dense, topt)); if (m.region == "san-francisco") m.traffic->lazyFrom = gq::cfg().lazyCars;
     {
       geo::game::World w;
       w.edgesNear = [mp](double x, double z) {  // city.edgesNear (city.ts:7220): the ids of the 3x3 tiles' edge pieces, as map edges (game.ts:4000)

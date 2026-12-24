@@ -9,6 +9,7 @@
 #import <MetalFX/MetalFX.h>
 #endif
 #include <cmath>
+#include <cstring>
 #import <QuartzCore/CAMetalLayer.h>
 #include <malloc/malloc.h>
 #include <map>

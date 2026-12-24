@@ -44,7 +44,7 @@ struct Vehicle {
   std::optional<double> still;
   bool passed = false;
   std::optional<double> pass, lookOff;
-  bool taxi = false;
+  bool taxi = false; double owed = 0, due = 0;   // PORT-ONLY (Traffic::lazyFrom): s not driven yet; s to drive in this frame, 0: not its turn
   uint64_t uid = nextUid();  // object identity (the TS compares Vehicle objects: heldBy; ids are -1 for trams and parked cars)
   std::string transit;  // traffic.ts:79 a streetcar or cable car standing in for a vehicle (setTransit): what to call it; "" = undefined
   Driver driver;
@@ -153,6 +153,15 @@ class Traffic {
   // ---- PORT-ONLY: a FREE rider (free_watch.hpp). updateFree is update() for a rider who is only a pose: he is looked for along each vehicle's own path, followed, passed with
   // FREE_AIR where there is room, braked for when he swerves or comes the wrong way, and never waited for for ever. Without it nothing here changes (the goldens).
   FreeWatch watch;
+  double lazyFrom = 0;    // PORT-ONLY: m from the rider beyond which a vehicle is driven every 2nd frame, from LAZY_FAR times that every 4th, and rolls straight on in between (0: all, every frame, as the TS)
+  static constexpr double LAZY_FAR = 1.6, LAZY_MOST = 0.15; unsigned lazyTurn = 0;   // LAZY_MOST: s at most in one go
+  void takeTurns(double dt, Point at) {
+    lazyTurn++; for (auto& vp : vehicles) {
+      Vehicle& v = *vp; const double d = lazyFrom > 0 ? distance(v.at, at) : 0; const unsigned k = lazyFrom <= 0 || d < lazyFrom ? 1 : d < lazyFrom * LAZY_FAR ? 2 : 4;
+      if (k == 1 || (lazyTurn + (unsigned)v.id) % k == 0 || v.owed + 2 * dt > LAZY_MOST) { v.due = dt + v.owed; v.owed = 0; continue; }
+      v.due = 0; v.owed += dt; v.at.x += std::sin(v.heading) * v.speed * dt; v.at.z += std::cos(v.heading) * v.speed * dt;
+    }
+  }
   /** a street's height there (what the vehicles' `level` is) */
   std::optional<double> levelAt(const RideEdge& e, double s) { return hasHeights(e) ? std::optional<double>(profile(e, s).y) : std::nullopt; }
   bool free = false, abreast = true;   // abreast: several lanes on wide one-way streets (slotsOf)
@@ -286,12 +295,13 @@ class Traffic {
     near.clear();
     for (auto& vp : vehicles) near[cellKey(std::floor(vp->at.x / NEAR_CELL), std::floor(vp->at.z / NEAR_CELL))].push_back(vp.get());
     gone_.clear();
-    for (auto& vp : vehicles) drive(*vp, dt, lanes, boxes, who);
+    takeTurns(dt, at);
+    for (auto& vp : vehicles) if (vp->due > 0) drive(*vp, vp->due, lanes, boxes, who);
 
     std::vector<Collision> hits;
     for (int i = (int)vehicles.size() - 1; i >= 0; i--) {
-      Vehicle* v = vehicles[i].get();
-      move(*v, dt);
+      Vehicle* v = vehicles[i].get(); if (v->due <= 0) continue;
+      const double dt = v->due; move(*v, dt);
       if (distance(v->at, at) > cfg.range * 1.4 && hidden(v->at, 1.4)) { bury((size_t)i); continue; }
       v->still = v->speed < 0.1 ? (v->still.value_or(0)) + dt : 0;
       if ((v->bumped || v->passed) && who && jsHypot({v->at.x - who->at.x, v->at.z - who->at.z}) > 40) { v->bumped = false; v->passed = false; }

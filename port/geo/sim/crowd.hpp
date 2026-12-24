@@ -33,6 +33,7 @@ struct Walker {
   Point dogAt;
   double dogLead = 0;
   bool chair = false, pram = false, skate = false;
+  double owed = 0;         // PORT-ONLY (Crowd::lazyFrom): s not walked yet
   double aside = 0, asideX = 0, asideZ = 0;   // PORT-ONLY: m stepped off the track for the rider's tram, and which way
   bool small = false;      // PORT-ONLY, set by strollers.hpp: a child. A car never stops looking out for one
 };
@@ -126,6 +127,7 @@ class Crowd {
  public:
   double cycling = 1, density = 1;
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
+  double lazyFrom = 0; unsigned lazyTurn = 0;   // PORT-ONLY: m from the rider beyond which people (too far to be drawn) walk every 4th frame only (0: all, every frame, as the TS)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
   CrowdGlobals G;
   bool fillNear = false;   // PORT-ONLY (the goldens and the TS: off): after a start or a jump the near pavements fill at once, not only those the first step knew
@@ -398,10 +400,13 @@ class Crowd {
     const auto pt2 = std::chrono::steady_clock::now();
     profNear = std::chrono::duration<double, std::milli>(pt2 - pt1).count();
     std::vector<Id> gone;  // Set of ids; insertion order irrelevant (only deletes)
+    lazyTurn++; const double dtNow = dt;
     for (int i = (int)walkers.size() - 1; i >= 0; i--) {
       Walker& w = *walkers[i];
       const RideEdge* ep = g.findEdge(w.edgeId);
       if (!ep) { walkers.erase(walkers.begin() + i); continue; }
+      if (lazyFrom > 0 && tramWay.empty() && (lazyTurn + (unsigned)(w.leader ? *w.leader : w.id)) % 4 && w.nx && distance(w.at, rider) > lazyFrom) { w.owed += dtNow; continue; }
+      const double dt = dtNow + w.owed; w.owed = 0;
       const RideEdge& e = *ep;
       Walker* lead = nullptr;
       if (w.leader) { auto it = byId.find(*w.leader); if (it != byId.end()) lead = it->second; }

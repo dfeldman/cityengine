@@ -11,6 +11,7 @@
 namespace geo::sim {
 namespace stroll {   // tunables
 template <class T> struct Two { const T &lo, &hi; const T& operator[](int i) const { return i ? hi : lo; } };
+TUNE(double, OWED_MOST, .1);   // s a far person may be behind (step() takes no more at once)
 TUNE(double, OLD_SHARE, .13); TUNE(double, HURRY_SHARE, .22); TUNE(double, STROLL_SHARE, .27);      // of people alone; the rest walk at an ordinary pace
 TUNE(double, PACE_OLD_LO, .72); TUNE(double, PACE_OLD_HI, .95); inline const Two<double> PACE_OLD{PACE_OLD_LO, PACE_OLD_HI}; TUNE(double, PACE_STROLL_LO, .88); TUNE(double, PACE_STROLL_HI, 1.12); inline const Two<double> PACE_STROLL{PACE_STROLL_LO, PACE_STROLL_HI}; TUNE(double, PACE_PLAIN_LO, 1.12); TUNE(double, PACE_PLAIN_HI, 1.42); inline const Two<double> PACE_PLAIN{PACE_PLAIN_LO, PACE_PLAIN_HI}; TUNE(double, PACE_HURRY_LO, 1.45); TUNE(double, PACE_HURRY_HI, 1.92); inline const Two<double> PACE_HURRY{PACE_HURRY_LO, PACE_HURRY_HI}; TUNE(double, PACE_GROUP_LO, .80); TUNE(double, PACE_GROUP_HI, 1.58); inline const Two<double> PACE_GROUP{PACE_GROUP_LO, PACE_GROUP_HI};      // m/s
 TUNE(double, PAUSE_SHARE, .5); TUNE(double, PAUSE_EVERY_LO, 20); TUNE(double, PAUSE_EVERY_HI, 80); inline const Two<double> PAUSE_EVERY{PAUSE_EVERY_LO, PAUSE_EVERY_HI}; TUNE(double, PAUSE_FOR_LO, 5); TUNE(double, PAUSE_FOR_HI, 15); inline const Two<double> PAUSE_FOR{PAUSE_FOR_LO, PAUSE_FOR_HI};      // s: who stops now and then, how often, for how long
@@ -43,6 +44,7 @@ struct Shove { int id = 0; bool hit = false; double speed = 0; int side = 1; Poi
 
 struct Stroller {
   int id = 0, person = 0, walkA = 0, walkB = 0, stand = 0; float mixW = 0, size = 1, head = 1; int carry = 0; bool child = false, runs = false, fresh = true; cast::Dress dress;
+  double owed = 0, slidX = 0, slidZ = 0;   // PORT-ONLY glide(): s not stepped yet, and how far it was slid meanwhile
   double x = 0, z = 0, y = 0; float yaw = 0, v = 0, w = 0, phase = 0, idle = 0, cruise = 1.2f, simV = 0, lag = 0; Point last; bool moving = true;
   float lookYaw = 0, lookPitch = 0, phone = 0, talk = 0, lean = 0; int doing = 0; float face = 0;      // doing: 0 going, 1 window, 2 phone, 3 talk, 4 kerb
   struct Foot { bool down = false; int which = 0; double ax = 0, az = 0; bool air = false; double hx = 0, hz = 0; float ayaw = 0, ox = 0, oz = 0, oyaw = 0, step = -1, sx = 0, sz = 0, syaw = 0; } foot[2];
@@ -93,8 +95,13 @@ class Strollers {
   }
 
   /** the body of w a frame on. ground: height under a place; near: feet are set down exactly (nobody sees it far off) */
+  /** somebody far off in a frame between two of his steps: the pose stays, the body slides on; step() makes up for it. nullptr: he must be stepped (new, or OWED_MOST s behind) */
+  Stroller* glide(const Walker& w, double groundY, double dt) {
+    auto it = live.find(w.id); if (it == live.end()) return nullptr; Stroller& s = it->second; if (s.seen < frame - 1 || s.react || s.owed + 2 * dt > stroll::OWED_MOST) return nullptr;
+    const double a = std::sin(s.yaw) * s.v * dt, b = std::cos(s.yaw) * s.v * dt; s.x += a; s.z += b; s.slidX += a; s.slidZ += b; s.owed += dt; s.y = groundY; s.seen = frame; return &s;
+  }
   template <class Ground> Stroller& step(const Walker& w, double groundY, double dtD, bool near, const Ground& ground) {
-    using namespace cast; const float dt = (float)std::clamp(dtD, 0., .1); auto [it, isNew] = live.try_emplace(w.id); Stroller& s = it->second; if (isNew || s.seen < frame - 90) born(s, w); s.seen = frame; s.calm = std::max(0.f, s.calm - dt);
+    using namespace cast; auto [it, isNew] = live.try_emplace(w.id); Stroller& s = it->second; const float dt = (float)std::clamp(dtD + s.owed, 0., .1); s.x -= s.slidX; s.z -= s.slidZ; s.owed = s.slidX = s.slidZ = 0; if (isNew || s.seen < frame - 90) born(s, w); s.seen = frame; s.calm = std::max(0.f, s.calm - dt);
     const Person& P = C.people[s.person]; double tx = w.at.x - s.x, tz = w.at.z - s.z; if (std::hypot(tx, tz) > stroll::LOST) { s.x = w.at.x; s.z = w.at.z; s.yaw = (float)w.heading; s.foot[0].down = s.foot[1].down = false; tx = tz = 0; s.last = w.at; }
     // ---- where to and how fast
     const double mvx = w.at.x - s.last.x, mvz = w.at.z - s.last.z, mv = std::hypot(mvx, mvz); s.last = w.at; if (dt > 0 && mv < .8) s.simV += ((float)std::min(6., mv / dt) - s.simV) * std::min(1.f, dt * 5);

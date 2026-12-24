@@ -55,6 +55,7 @@ inline bool lightsOn() { return gq::cfg().carLights && lk::state().NIGHT > 0.3; 
 // how worn the cars are (car-wear.gdshaderinc draws it; its master switch is WEAR_ON there): shares of all private cars; the rest are ordinary
 TUNE(double, WEAR_CLEAN, 0.15); TUNE(double, WEAR_DIRTY, 0.20); TUNE(double, WEAR_SHABBY, 0.05);
 TUNE(double, WEAR_WORK_MIN, 0.30); TUNE(double, WEAR_WORK_MAX, 0.58);   // taxis, police, buses: dirty from work, but looked after
+TUNE(double, POSE_THIN, 60);               // m from the eye: a moving car farther off stands on the ground under its two ends, not under every wheel
 TUNE(double, FAR_HYST, 8);                 // street-fleet.ts:131 metres either side of FAR_M before a car changes over
 TUNE(double, BOX_HEIGHT, 1.95);            // street-fleet.ts:137 taller than this the stand-in is the bus box
 TUNE(double, TURN_RATE, 3.141592653589793);  // street-fleet.ts:176 rad/s a standing car swings round at
@@ -639,7 +640,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     pose = ck::slopePose(px, *v.y, pz, poseHeading, t.grade);
     drops.assign(L.wheels.size(), 0.0);
     t.hasLast = false;
-  } else if (t.real >= 0 && gq::cfg().carThin > 0 && dc >= gq::cfg().carThin) {   // a thin body far off: the ground under its two ends says enough
+  } else if (t.real >= 0 && ((gq::cfg().carThin > 0 && dc >= gq::cfg().carThin) || dc >= POSE_THIN)) {   // a thin body far off: the ground under its two ends says enough
     const double c = std::cos(poseHeading), s = std::sin(poseHeading), h = L.wheelbase / 2, a = groundAt(px + s * h, pz + c * h), b = groundAt(px - s * h, pz - c * h); pose = ck::slopePose(px, (a + b) / 2, pz, poseHeading, (a - b) / (2 * h)); t.hasLast = false;
   } else {
     // on the ground, but hardly rolled, and on the street's own profile (street-fleet.ts:366-410)

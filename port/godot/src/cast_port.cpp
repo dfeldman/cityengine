@@ -26,6 +26,7 @@ namespace cityport {
 namespace {
 constexpr int LEVELS = geo::cast::LODS + 1; TUNE(int, THIN_FOLK, 240); TUNE(double, THIN_BAGS, 60);   // the fourth body, for the phones (gq folkThin): triangles; m to which they carry things
 TUNE(double, LOD_NEAR, 9); TUNE(double, LOD_FAR, 27); TUNE(double, LOD_KEEP, 1.5);      // m from the eye: full body, middle body, far body; and how far past the line before it changes back
+TUNE(double, EVERY2, 60); TUNE(double, EVERY3, 85);            // m: from here on people are stepped every 2nd, every 3rd frame
 TUNE(double, FEET, 32);                                        // m: nearer than this the feet are set down exactly
 TUNE(int, SITTERS, 160);                                        // most people sitting at cafes and on benches at once, nearest first
 constexpr int COLS = 70 + geo::cast::FINGER_BONES * 3, STRIDE = 16, GROW = 8, ROWS0 = 192;       // the pose texture's width: 63 bone texels, 5 garments, hair, skin, 12 for the fingers
@@ -37,7 +38,7 @@ struct CastFleet::Impl {
   struct Dummy { geo::cast::Pose p; geo::cast::Placed j; geo::cast::Dress d; int person = 0; double x, y, z, heading; };
   Node3D* parent; std::string root; geo::cast::Cast cast; std::unique_ptr<geo::sim::Strollers> S; const geo::ride::RideGraph& map; Ref<ShaderMaterial> mat; Ref<ImageTexture> poseTex; PackedByteArray poseBuf; int rows = ROWS0, row = 0;
   std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false, bags = false, paris = false;      // stage: 1 loaded, -1 no cast
-  std::vector<Batch> batches; std::vector<char> lodWas; std::map<int, Dummy> dummies; std::map<long, std::vector<geo::sim::StrollPost>> postsAt; int nextDummy = 1; std::unordered_map<int, int> lods; double dt = 0, cx = 0, cz = 0, t0 = 0, spent = 0, sum = 0; long frames = 0; Stats st;
+  std::vector<Batch> batches; std::vector<char> lodWas; std::map<int, Dummy> dummies; std::map<long, std::vector<geo::sim::StrollPost>> postsAt; int nextDummy = 1, turn = 0; std::unordered_map<int, int> lods; double dt = 0, cx = 0, cz = 0, t0 = 0, spent = 0, sum = 0; long frames = 0; Stats st;
   std::vector<Head> heads;
   std::unordered_map<long, std::vector<Seat>> seats; std::vector<std::pair<double, Seat>> sat; double satX = 1e9, satZ = 1e9, clock = 0; bool satDirty = false;
 
@@ -101,16 +102,17 @@ CastFleet::Stats CastFleet::stats() const { Stats s = I->st; s.people = (int)I->
 
 void CastFleet::begin(double dt, double camX, double camZ, geo::sim::Crowd& crowd, const std::vector<geo::sim::StrollCar>& cars, const geo::sim::StrollRider& rider) {
   Impl& m = *I; if (!m.up) { if (!m.failed && m.stage == 1) m.adopt(); if (!m.up) return; }
-  m.t0 = nowMs(); m.spent = 0; m.dt = dt; m.cx = camX; m.cz = camZ; m.view.at(m.parent); m.row = 0; m.st.drawn = 0; for (auto& b : m.batches) b.n = 0; if (m.S->onShove == nullptr && onShove) m.S->onShove = [this](const geo::sim::Shove& s) { onShove(s); };
+  m.t0 = nowMs(); m.spent = 0; m.dt = dt; m.turn++; m.cx = camX; m.cz = camZ; m.view.at(m.parent); m.row = 0; m.st.drawn = 0; for (auto& b : m.batches) b.n = 0; if (m.S->onShove == nullptr && onShove) m.S->onShove = [this](const geo::sim::Shove& s) { onShove(s); };
   m.S->direct(crowd, dt, cars); m.S->meet(rider); m.spent += nowMs() - m.t0;
 }
 const geo::sim::Stroller* CastFleet::draw(const geo::sim::Walker& w, double groundY, const Ground& ground) {
-  Impl& m = *I; if (!m.up || !geo::sim::Strollers::takes(w)) return nullptr; const double t = nowMs(), d = std::hypot(w.at.x - m.cx, w.at.z - m.cz), RANGE = gq::cfg().crowdRange, SOFT = gq::cfg().crowdGrow; if (d > RANGE + 5) return nullptr;
-  geo::sim::Stroller& s = m.S->step(w, groundY, m.dt, d < FEET, ground); if (auto* M = CastRiders::now()) { if (s.runs) M->mark(29, s.x, s.z, s.yaw); else if (s.child) { M->mark(22, s.x, s.z, s.yaw); if (s.skip > .5f) M->mark(26, s.x, s.z, s.yaw); if (m.cast.people[(size_t)s.person].is('R')) M->mark(27, s.x, s.z, s.yaw); } else if (!s.runs && s.v > .6) M->mark(23, s.x, s.z, s.yaw); else if (s.doing == 3 && s.v < .1) M->mark(25, s.x, s.z, s.yaw); } const double e = std::hypot(s.x - m.cx, s.z - m.cz); const float grow = (float)std::clamp((RANGE - e) / SOFT, 0., 1.);
+  Impl& m = *I; if (!m.up || !geo::sim::Strollers::takes(w)) return nullptr; const double d = std::hypot(w.at.x - m.cx, w.at.z - m.cz), RANGE = gq::cfg().crowdRange, SOFT = gq::cfg().crowdGrow; if (d > RANGE + 5) return nullptr;
+  geo::sim::Stroller* far = d > EVERY2 && (m.turn + w.id) % (d > EVERY3 ? 3 : 2) ? m.S->glide(w, groundY, m.dt) : nullptr;   // (far people move every 2nd or 3rd frame and slide between)
+  geo::sim::Stroller& s = far ? *far : m.S->step(w, groundY, m.dt, d < FEET, ground); if (auto* M = CastRiders::now()) { if (s.runs) M->mark(29, s.x, s.z, s.yaw); else if (s.child) { M->mark(22, s.x, s.z, s.yaw); if (s.skip > .5f) M->mark(26, s.x, s.z, s.yaw); if (m.cast.people[(size_t)s.person].is('R')) M->mark(27, s.x, s.z, s.yaw); } else if (!s.runs && s.v > .6) M->mark(23, s.x, s.z, s.yaw); else if (s.doing == 3 && s.v < .1) M->mark(25, s.x, s.z, s.yaw); } const double e = std::hypot(s.x - m.cx, s.z - m.cz); const float grow = (float)std::clamp((RANGE - e) / SOFT, 0., 1.);
   if (w.dog && grow > .02f && e < LOD_FAR && !w.chair) {      // the hand on the dog's lead is where geo/dogs.hpp has the lead's end (its HAND, in the walker's own frame)
     const auto& P = m.cast.people[(size_t)s.person]; geo::cast::Figure f; f.p = s.pose; f.j = s.joints; const float sg = w.dog->side > 0 ? 1.f : -1.f, k = (float)(.94 + (w.height - .9) * .5) / s.size; geo::cast::hold(P, f, sg > 0, {sg * .24f * k, .80f * k, .12f * k}, {sg * .1f, -.55f, .83f}, {-sg * .8f, -.4f, -.3f}, {sg * .4f, -.6f, -1}); f.j = geo::cast::Cast::place(P, f.p);
-    m.put(s.person, m.lodOf(w.id, e), f.p, f.j, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, f.curl); m.carried(s.person, s.carry, (uint32_t)w.id, f.p, f.j, s.x, s.y, s.z, s.yaw, s.size * grow); m.spent += nowMs() - t; return &s; }
-  static const float GRIP[2] = {.95f, 0}; if (grow > .02f) { m.put(s.person, m.lodOf(w.id, e), s.pose, s.joints, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, geo::cast::inHand(s.carry) ? GRIP : nullptr); m.carried(s.person, s.carry, (uint32_t)w.id, s.pose, s.joints, s.x, s.y, s.z, s.yaw, s.size * grow); } m.spent += nowMs() - t; return &s;
+    m.put(s.person, m.lodOf(w.id, e), f.p, f.j, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, f.curl); m.carried(s.person, s.carry, (uint32_t)w.id, f.p, f.j, s.x, s.y, s.z, s.yaw, s.size * grow); return &s; }
+  static const float GRIP[2] = {.95f, 0}; if (grow > .02f) { m.put(s.person, m.lodOf(w.id, e), s.pose, s.joints, s.dress, s.x, s.y, s.z, s.yaw, s.size * grow, s.head, geo::cast::unit((uint32_t)w.id, 5), false, geo::cast::inHand(s.carry) ? GRIP : nullptr); m.carried(s.person, s.carry, (uint32_t)w.id, s.pose, s.joints, s.x, s.y, s.z, s.yaw, s.size * grow); } return &s;
 }
 const geo::sim::Stroller* CastFleet::walk(const geo::sim::Walker& w, double groundY, const Ground& ground) { Impl& m = *I; if (!m.up || away(w.at.x, w.at.z) > gq::cfg().crowdRange + 5) return nullptr; return &m.S->step(w, groundY, m.dt, away(w.at.x, w.at.z) < FEET, ground); }
 void CastFleet::setPosts(long key, const std::vector<geo::sim::StrollPost>& at) { I->postsAt[key] = at; if (at.empty()) I->postsAt.erase(key); if (I->S) I->S->setPosts(key, at); }
