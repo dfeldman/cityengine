@@ -42,7 +42,7 @@ void cw_skin(inout TrMat m, CwCar c, vec3 o, vec3 ln, float paint, float bare, f
   }
   // dirt
   float dust = up * CW_DUST * (0.04 + 0.42 * w + 0.60 * w * w + 0.07 * (1.0 - c.paris) * cw_dull(w)) * (0.55 + 0.7 * n0 + 0.3 * (n2 - 0.5));
-  float low = (1.0 - smoothstep(0.10, mix(0.40, 1.05, w), o.y + (n0 - 0.5) * 0.36)); low = low * mix(low, 1.0, 0.35 * w) * mix(0.16, 1.0, smoothstep(0.0, 0.68, w)) * (0.30 + 1.0 * n1) * CW_GRIME, spray = 0.0;
+  float low = (1.0 - smoothstep(0.10, mix(0.40, 1.05, w), o.y + (n0 - 0.5) * 0.36)); low = low * mix(low, 1.0, 0.35 * w) * mix(0.16, 1.0, smoothstep(0.0, 0.68, w)) * (0.30 + 1.0 * n1) * CW_GRIME; float spray = 0.0;
   if (c.r > 0.0) { vec2 b = vec2(c.ends.x, c.ends.y) - c.r - o.z; b = clamp(b, vec2(-0.1), vec2(9.0)); vec2 s = smoothstep(vec2(-0.1), vec2(0.03), b) * exp(-max(b, 0.0) * 3.2); spray = max(s.x, s.y) * side * (1.0 - smoothstep(0.25, 0.45 + 0.55 * w, o.y + (n1 - 0.5) * 0.2)) * CW_SPRAY * smoothstep(0.0, 0.6, w) * (0.6 + 0.6 * n1); }
   float tail = smoothstep(0.6, 0.9, -ln.z) * (1.0 - smoothstep(0.35, 1.25, o.y)) * CW_REAR * w * (0.5 + 0.9 * n0);
   if (mid > 0.0 && side > 0.0) {   // rain runs down from the mirrors, the handles, the window's foot
