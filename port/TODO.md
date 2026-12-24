@@ -173,3 +173,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Delivery times: with the busy downtown in, ride about 40 deliveries hands-off per city (builder, kerb_soak style, trainer mode, 100 to 200 W) and set DELIVERY_TIME so that a normal ride gets 4 to 5 stars, also downtown; maybe more time in busy zones.
 
 **iPHONE: the owner needs it back at about 07:25 on 24 Dec 2026. Finish all phone work by 07:00; leave the newest good build installed (LOW, 30 fps), game closed.**
+
+- Glass leftovers (build/live/glass.jpg, 23 Dec): 430 Bush St has a plain red box on the stone wall (sign or flag without a texture?); Les Miroirs (La Defense) lobby glass has speckled vertical lines and torn edges at the foot; Black arches left of 430 Bush are empty.
