@@ -32,7 +32,7 @@ def stub(ret, name, args):
     if name == 'tr_street': return b + 'return tr_open(%s);' % args.split(',')[1].split()[-1]
     if ret in ZERO: return b + 'return %s;' % (same if ret == 'vec3' and same in COLOUR else 'vec3(0.05)' if name == 'gw_wall' else ZERO[ret])
     m = re.search(r'struct %s\s*\{([^}]*)\}' % ret, STRUCTS); one = [x for x in ('rel', 'thru', 'ao', 'sun') if m and re.search(r'\b%s;' % x, m[1])]   # (a share of the colour, of the light: all of it)
-    return b + '%s none_; %sreturn none_;' % (ret, ''.join('none_.%s = %s(1.0); ' % (x, re.search(r'(\w+) %s;' % x, m[1])[1]) for x in one))
+    return b + '%s none_; %s return none_;' % (ret, ''.join('none_.%s = %s(1.0); ' % (x, re.search(r'(\w+) %s;' % x, m[1])[1]) for x in one) + (' none_.alb = vec3(0.13); none_.rough = 0.9;' if m and re.search(r'\balb;', m[1]) and re.search(r'\brough;', m[1]) else ''))
 STRUCTS = ''
 def lite(t):
     global STRUCTS; STRUCTS = t

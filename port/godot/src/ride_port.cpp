@@ -1877,6 +1877,7 @@ bool RidePort::go_to_xz(double x, double z, double face) {
   { const geo::Point at = geo::ride::pointAlong(m.graph->edge(on->edgeId).points, on->s); constexpr double GO_MAX = 1500; if (std::hypot(at.x - x, at.z - z) > GO_MAX) return false; }   // outside the baked city
   if (m.transit) m.transit->jumped(); observe(false);
   if (m.ddrv) m.ddrv->onDelivery(m.ddrv->delivery.forfeit());
+  if (const char* fe = std::getenv("GP_FACE"); fe && *fe && !std::isfinite(face)) face = std::atof(fe);   // (development: a pasted ride starts this way; 0 north, 3.14 south)
   m.nav->placeAt({on->edgeId, on->s, false}); if (std::isfinite(face) && std::cos(m.nav->heading() - face) < 0) m.nav->turnAround(); m.frame->clearRoute(); m.frame->ownChoiceAt.reset();
   m.startReleased = false; m.holdFrom = m.loop->simT; m.stillFor = 0;   // held until the tile there is drawn, as at the start
   return true;
