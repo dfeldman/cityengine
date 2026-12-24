@@ -10,6 +10,7 @@
 #endif
 #include <cmath>
 #import <QuartzCore/CAMetalLayer.h>
+#include <malloc/malloc.h>
 #include <map>
 #include <utility>
 #include <memory>
@@ -109,6 +110,7 @@ Gauge platformGaugeRead(bool keep) {   // keep: the counts since the last read s
 #if TARGET_OS_IPHONE
   g.leftMB = os_proc_available_memory() / 1048576.0;
 #endif
+  { malloc_statistics_t m; malloc_zone_statistics(nullptr, &m); g.heapMB = m.size_in_use / 1048576.0; g.heapHeldMB = m.size_allocated / 1048576.0; g.metalMB = ((__bridge id<MTLDevice>)sg_mtl_device()).currentAllocatedSize / 1048576.0; }
   g.heat = (int)NSProcessInfo.processInfo.thermalState; g.card = ((__bridge id<MTLDevice>)sg_mtl_device()).name.UTF8String ?: ""; return g;
 }
 std::string platformPasses() {   // vertex+fragment, ms a frame

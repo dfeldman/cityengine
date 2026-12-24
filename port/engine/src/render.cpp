@@ -10,6 +10,7 @@
 #include <fstream>
 #include <map>
 #include <sstream>
+#include <string_view>
 #include <thread>
 #include <unordered_map>
 #include <unordered_set>
@@ -65,7 +66,8 @@ constexpr sg_pixel_format HDR = SG_PIXELFORMAT_RGBA16F, LDR = SG_PIXELFORMAT_RGB
 struct Frame { float proj[16], view[16], inv[16], cam[4], vp[4], sun[4], sunCol[4], amb[4], fog[4], clip[4]; };
 static_assert(sizeof(Frame) == 304, "bake_shaders.py FRAME");
 
-static std::unordered_map<std::string, std::string>& bundle() { static auto& b = *new std::unordered_map<std::string, std::string>; return b; }   // key -> json text of the entry
+static std::string& bundleText() { static auto& t = *new std::string; return t; }   // the file (55 MB), once
+static std::unordered_map<std::string, std::string_view>& bundle() { static auto& b = *new std::unordered_map<std::string, std::string_view>; return b; }   // key -> json text of the entry
 static std::unordered_map<uint64_t, GpuShader*> shaders; static std::string bundlePath; static bool canBake = false; static int nextShader = 1, nextMat = 1; static std::vector<std::string> missed;
 static sg_buffer defBuf, quadBuf, streamBuf; static size_t streamCap = 0; static std::vector<uint8_t> stream; static Ref<Texture2D> white, black, whiteArr;
 static int64_t frameNo = 0;
@@ -78,8 +80,8 @@ static bool loadBundle() {   // one entry a line would be simpler to split, but 
 #endif
     std::stringstream b; b << f.rdbuf(); t = b.str(); }   // (the bundle is part of the game: packs alone do not hold it)
   if (t.empty()) { std::string e = "engine: no shader bundle " + bundlePath + "\n"; std::fputs(e.c_str(), stderr); return false; }
-  bundle().clear(); size_t i = t.find("\"shaders\": ["); if (i == std::string::npos) return false; i += 12; int d = 0; bool q = false; size_t at = 0;
-  for (; i < t.size(); i++) { const char c = t[i]; if (q) { if (c == '\\') i++; else if (c == '"') q = false; continue; } if (c == '"') q = true; else if (c == '{') { if (d++ == 0) at = i; } else if (c == '}') { if (--d == 0) { std::string e = t.substr(at, i - at + 1); const size_t k = e.rfind("\"key\": \""); bundle()[e.substr(k + 8, 16)] = std::move(e); } } else if (c == ']' && d == 0) break; }
+  bundle().clear(); bundleText().swap(t); std::string().swap(t); const std::string_view T = bundleText(); size_t i = T.find("\"shaders\": ["); if (i == std::string::npos) return false; i += 12; int d = 0; bool q = false; size_t at = 0;
+  for (; i < T.size(); i++) { const char c = T[i]; if (q) { if (c == '\\') i++; else if (c == '"') q = false; continue; } if (c == '"') q = true; else if (c == '{') { if (d++ == 0) at = i; } else if (c == '}') { if (--d == 0) { const std::string_view e = T.substr(at, i - at + 1); const size_t k = e.rfind("\"key\": \""); bundle()[std::string(e.substr(k + 8, 16))] = e; } } else if (c == ']' && d == 0) break; }
   return true;
 }
 static const std::string* nm(const std::string& s) { return StringName(s.c_str()).p; }
@@ -96,7 +98,11 @@ static std::unordered_map<uint64_t, uint64_t>& lateShaders() { static auto& m = 
 #endif
 /** aside (the web): only start compiling; its number, 0: cannot */
 static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr) {
-  const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++; g->text = text; sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
+  const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++;
+#ifndef __EMSCRIPTEN__
+  g->text = text;   // (reloadShaders compares)
+#endif
+  sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
   auto keep = [&](const std::string& s) { g->keep.push_back(s); return g->keep.back().c_str(); }; auto stage = [](const std::string& s) { return s[0] == 'v' ? SG_SHADERSTAGE_VERTEX : SG_SHADERSTAGE_FRAGMENT; }; auto I = [](const geo::Json& v) { return v.type == geo::Json::Str ? std::atoi(v.s.c_str()) : (int)v.n; };
   d.vertex_func.source = keep(j["vs"].s); d.fragment_func.source = keep(j["fs"].s); const bool msl = sg_query_backend() != SG_BACKEND_GLES3 && sg_query_backend() != SG_BACKEND_GLCORE; d.vertex_func.entry = d.fragment_func.entry = msl ? "main0" : "main";
   static const std::map<std::string, int> SEM{{"POS", 0}, {"NRM", 1}, {"COL", 2}, {"UV", 3}, {"UV2", 4}, {"CUS0", 5}, {"CUS1", 6}, {"CUS2", 7}, {"BONES", 8}, {"WEIGHTS", 9}, {"M0", 10}, {"M1", 11}, {"M2", 12}, {"ICOL", 13}, {"ICUS", 14}, {"FSQ", 15}};
@@ -128,7 +134,7 @@ static bool shaderNow = false;   // (the web: compile at once, the page waits: w
 static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   auto it = shaders.find(key);
 #ifdef __EMSCRIPTEN__
-  if (shaderNow && it != shaders.end() && lateShaders().erase(key)) { GpuShader* g = makeShader(bundle().find(hex(key))->second); g->key = key; *it->second = std::move(*g); }
+  if (shaderNow && it != shaders.end() && lateShaders().erase(key)) { GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; *it->second = std::move(*g); }
 #endif
   if (it != shaders.end()) return it->second; const auto e = bundle().find(hex(key));
   if (e == bundle().end()) {
@@ -143,17 +149,17 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
     return shaders[key] = new GpuShader();
   }
 #ifdef __EMSCRIPTEN__
-  { uint64_t id = 0; static const bool say = std::getenv("ENGINE_WARMLOG") != nullptr; if (say) std::fprintf(stderr, "WARM %s\n", hex(key).c_str()); GpuShader* g = shaderNow || lateShaders().count(key) ? makeShader(e->second) : makeShader(e->second, &id); if (!g) { lateShaders()[key] = id; g = new GpuShader(); } g->key = key; return shaders[key] = g; }
+  { uint64_t id = 0; static const bool say = std::getenv("ENGINE_WARMLOG") != nullptr; if (say) std::fprintf(stderr, "WARM %s\n", hex(key).c_str()); GpuShader* g = shaderNow || lateShaders().count(key) ? makeShader(std::string(e->second)) : makeShader(std::string(e->second), &id); if (!g) { lateShaders()[key] = id; g = new GpuShader(); } g->key = key; return shaders[key] = g; }
 #endif
-  GpuShader* g = makeShader(e->second); g->key = key; return shaders[key] = g;
+  GpuShader* g = makeShader(std::string(e->second)); g->key = key; return shaders[key] = g;
 }
 #ifdef __EMSCRIPTEN__
 int shadersLate() { return (int)lateShaders().size(); }
 /** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
 static void shadersPoll() {
-  static bool warm = false; if (!warm) { warm = true; std::string t; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); std::string k; int n = 0; while (s >> k) { const uint64_t key = std::strtoull(k.c_str(), nullptr, 16); const auto e = bundle().find(k); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(e->second, &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } n++; } std::fprintf(stderr, "engine: %d shaders begun ahead\n", n); } }
+  static bool warm = false; if (!warm) { warm = true; std::string t; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); std::string k; int n = 0; while (s >> k) { const uint64_t key = std::strtoull(k.c_str(), nullptr, 16); const auto e = bundle().find(k); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } n++; } std::fprintf(stderr, "engine: %d shaders begun ahead\n", n); } }
   constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
-  for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); GpuShader* g = makeShader(bundle().find(hex(key))->second); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
+  for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
 }
 #else
@@ -179,7 +185,7 @@ int reloadShaders() {
 #else
   if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' --slang " + platformSlang() + " 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
   if (!loadBundle()) return -1; int n = 0;
-  for (auto& q : shaders) { const auto e = bundle().find(hex(q.first)); if (e == bundle().end() || q.second->text == e->second) continue; GpuShader* g = makeShader(e->second); if (!g->ok) { sg_destroy_shader(g->sh); delete g; continue; } for (auto& p : q.second->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(q.second->sh); *q.second = std::move(*g); delete g; n++; }
+  for (auto& q : shaders) { const auto e = bundle().find(hex(q.first)); if (e == bundle().end() || q.second->text == e->second) continue; GpuShader* g = makeShader(std::string(e->second)); if (!g->ok) { sg_destroy_shader(g->sh); delete g; continue; } for (auto& p : q.second->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(q.second->sh); *q.second = std::move(*g); delete g; n++; }
   shaderGen++; return n;
 #endif
 }

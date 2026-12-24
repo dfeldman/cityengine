@@ -222,7 +222,7 @@ std::vector<Option>& all() {
   add({"travel", "World", "Travel by ferry and Metro", two, true});
   add({"observe", "World", "Viewpoints to go up", two, true});
   // Weather and time
-  add({"graphics.weather", "Weather and time", "Weather", {{0, "auto", "Clear"}, {0, "overcast", "Overcast"}, {0, "rain", "Rain"}}, true});
+  add({"graphics.weather", "Weather and time", "Weather", {{0, "auto", "Clear"}, {0, "overcast", "Overcast"}, {0, "rain", "Drizzle"}, {0, "downpour", "Downpour"}}, true});
   add({"graphics.time", "Weather and time", "Time of day", {{0, "auto", "Day"}, {0, "dawn", "Dawn"}, {0, "dusk", "Dusk"}, {0, "night", "Night"}, {0, "real", "Real time in the city"}}, true});
   add({"graphics.fog", "Weather and time", "Fog", two, true});
   // HUD layout

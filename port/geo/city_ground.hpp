@@ -6,6 +6,7 @@
 // TODO (garden.ts FLOWER_GARDENS): see garden_tiles.hpp.
 #pragma once
 #include <algorithm>
+#include "bank_close.hpp"
 #include "town.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -435,7 +436,7 @@ inline void buildAreas(City& c, TileBuild& T) {
   {
     bool armoured = false;
     for (const AreaIn& a : areasHere) if (a.kind == "sand") { armoured = true; break; }
-    if (armoured) for (const auto& wall : revetments(c, k)) {
+    if (armoured && bankclose::RIPRAP) for (const auto& wall : revetments(c, k)) {
       shore::revetmentBand(wall, 0.025,
         [&](double x, double y, double z, const shore::C3& col) {
           const int i = (int)(T.areas.positions.size() / 3);

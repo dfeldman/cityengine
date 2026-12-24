@@ -45,6 +45,7 @@ class CrowdFleet {
   void rider(double crank, double speed, bool coasting, double steer = 0);
   // first person (rider.ts setFirstPerson): the arms and the bike alone, posed for a camera at the eyes; `faceSeen` (applyFace): the camera is where it can see the face
   void riderView(bool firstPerson, bool faceSeen);
+  void riderArms(bool on, const float T[12], const float look[9], const float skin[3], const float cloth[3], double steer);      // first person: his own hands and sleeves (geo/fpv_arms.hpp); T: the bicycle, look: the camera's axes (columns), colours linear
   void bikeLights(float lit);    // the lamps on his bike: 0 off, 1 on
   void riderStanding(bool on);   // rider.ts setStanding: on his feet, the bike put away (aboard a cable car)
   bool riderEye(double crank, double out[3]) const;   // the eyes in the rider's own frame; false until the body is built

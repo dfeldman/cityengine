@@ -90,7 +90,7 @@ bool envOn(const char* k, bool dflt) {
   return !(v == "0" || v == "false");
 }
 TimeOfDay hourOf(const String& s) { return s == "dawn" ? TimeOfDay::dawn : s == "dusk" ? TimeOfDay::dusk : s == "night" ? TimeOfDay::night : TimeOfDay::day; }
-Weather weatherOf(const String& s) { return s == "overcast" ? Weather::overcast : s == "rain" ? Weather::rain : Weather::clear; }
+Weather weatherOf(const String& s) { return s == "overcast" ? Weather::overcast : s == "rain" || s == "drizzle" ? Weather::rain : s == "downpour" ? Weather::downpour : Weather::clear; }
 Color toColor(const V3& v) { return Color((float)v.x, (float)v.y, (float)v.z); }  // display-space; Godot linearises light/env colours itself
 }  // namespace
 

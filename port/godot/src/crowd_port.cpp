@@ -53,6 +53,7 @@
 #include "avatarkit/rider_view.hpp"
 #include "tex_compress.h"
 #include "city_bike.hpp"
+#include "fpv_arms.hpp"
 
 using namespace godot;
 
@@ -374,12 +375,24 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
       arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = N; arr[Mesh::ARRAY_COLOR] = C; if (U.size()) arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_INDEX] = I;
       Ref<ArrayMesh> am; am.instantiate();
       am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
-      if (lacquer.is_valid()) { static const float LIFT[7] = {-1, -1, .42f, .42f, .40f, .3f, .3f}; Ref<ShaderMaterial> own; own.instantiate(); own->set_shader(lacquer->get_shader()); own->set_shader_parameter("lift", LIFT[p.node]); am->surface_set_material(0, own); } else am->surface_set_material(0, mat);
+      if (lacquer.is_valid()) { static const float LIFT[7] = {-1, -1, .42f, .42f, .40f, .3f, .3f}; Ref<ShaderMaterial> own; own.instantiate(); own->set_shader(lacquer->get_shader()); own->set_shader_parameter("lift", LIFT[p.node]); own->set_shader_parameter("front", rb.first ? 1.f : 0.f); bikeMats.push_back(own); am->surface_set_material(0, own); } else am->surface_set_material(0, mat);
       MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_mesh(am);
       mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON);
       bk.n[p.node]->add_child(mi);
     }
     bikeLight(bk.n[1], bm.lampAt, true, bm.ownLamps); bikeLight(bk.n[0], bm.tailAt, false, bm.ownLamps); bk.ok = true;
+  }
+  std::vector<Ref<ShaderMaterial>> bikeMats; int bikeShows = -1;
+  Node3D* arm[5] = {}; Ref<ShaderMaterial> armMat;      // his hands, the sleeves' lower parts, their upper parts
+  void armPart(int n, const geo::citybike::Part& p, Node3D* on, float k) {
+    const int64_t nv = (int64_t)p.pos.size() / 3; PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array ix; P.resize(nv); N.resize(nv); C.resize(nv); U.resize(nv); ix.resize((int64_t)p.idx.size()); int32_t* w = ix.ptrw(); for (size_t i = 0; i < p.idx.size(); i++) w[i] = (int32_t)p.idx[i];
+    for (int64_t i = 0; i < nv; i++) { P.set(i, Vector3(p.pos[i * 3], p.pos[i * 3 + 1], p.pos[i * 3 + 2]) * k); N.set(i, Vector3(p.nor[i * 3], p.nor[i * 3 + 1], p.nor[i * 3 + 2])); C.set(i, Color(p.col[i * 4], p.col[i * 4 + 1], p.col[i * 4 + 2], p.col[i * 4 + 3])); U.set(i, Vector2(p.uv[i * 2], p.uv[i * 2 + 1])); }
+    Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> am; am.instantiate(); am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); am->surface_set_material(0, armMat);
+    MeshInstance3D* mi = memnew(MeshInstance3D); mi->set_mesh(am); mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_ON); arm[n] = memnew(Node3D); arm[n]->add_child(mi); on->add_child(arm[n]);
+  }
+  void buildArms(const float skin[3], const float cloth[3], float k) {
+    auto hex = [](const float* c) { uint32_t o = 0; for (int e = 0; e < 3; e++) o = o << 8 | (uint32_t)std::lround(255 * std::pow(std::clamp(c[e], 0.f, 1.f), 1 / 2.2f)); return o; }; const uint32_t s = hex(skin), c = hex(cloth); Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/city-bike.gdshader"); if (sh.is_null()) return;
+    armMat.instantiate(); armMat->set_shader(sh); armMat->set_shader_parameter("lift", 1.f); armMat->set_shader_parameter("front", 1.f); armPart(0, geo::fpv::hands(s), bk.n[1], k); const auto low = geo::fpv::forearm(s, c), up = geo::fpv::upper(c); for (int i = 0; i < 2; i++) { armPart(1 + i, low, bk.n[0], k); armPart(3 + i, up, bk.n[0], k); }
   }
   // bike.ts:157 update(crank, distance) and :171 steer(angle), on the nodes
   void animateBike(double crank, double distance, double steer) {
@@ -601,9 +614,15 @@ void CrowdFleet::riderView(bool first, bool faceSeen) {
   Impl& m = *I; if (!m.riderOk) return; Impl::RiderBody& r = m.rb; faceSeen = faceSeen && !first;
   if (first != r.first) {
     r.first = first; for (auto& mt : r.mats) { mt->set_shader_parameter("bake", first ? r.fpvBake : r.bake); mt->set_shader_parameter("clip_z", first ? (float)geo::avatarkit::FPV_CLIP_Z : -100.f); }
-    if (m.bk.ok) m.bk.n[0]->set_position(Vector3(0, 0, first ? (float)geo::avatarkit::FPV_SHIFT : 0.f));
+    if (m.bk.ok) m.bk.n[0]->set_position(Vector3(0, 0, first ? (float)geo::avatarkit::FPV_SHIFT : 0.f)); for (auto& mt : m.bikeMats) mt->set_shader_parameter("front", first ? 1.f : 0.f);
   }
   if (faceSeen != r.faceOn) { r.faceOn = faceSeen; for (size_t i = 0; i < r.nodes.size(); i++) if (r.face[i]) r.nodes[i]->set_visible(faceSeen && !m.rAway); }
+}
+void CrowdFleet::riderArms(bool on, const float T[12], const float look[9], const float skin[3], const float cloth[3], double steer) {
+  Impl& m = *I; if (!m.bk.ok || !m.rAway || !m.rb.first) on = false; if (!on) { for (auto* a : m.arm) if (a) a->set_visible(false); return; } const float k = m.bk.model.steerPivot[1] / geo::citybike::onAxis(.62f).y; if (!m.arm[0]) m.buildArms(skin, cloth, k); if (!m.arm[0]) return;
+  geo::cast::Vec v[3]; for (int c = 0; c < 3; c++) v[c] = {T[0] * look[c] + T[4] * look[3 + c] + T[8] * look[6 + c], T[1] * look[c] + T[5] * look[3 + c] + T[9] * look[6 + c], T[2] * look[c] + T[6] * look[3 + c] + T[10] * look[6 + c]}; const geo::cast::Vec eye{(float)m.rEye[0], (float)m.rEye[1], (float)m.rEye[2]}; m.arm[0]->set_visible(true);
+  for (int s = 0; s < 2; s++) { const auto a = geo::fpv::arm(s, k, (float)steer, 0, eye - geo::cast::Vec{0, 0, (float)geo::avatarkit::FPV_SHIFT}, v[0], v[1], v[2]); auto lay = [&](Node3D* n, geo::cast::Vec p, geo::cast::Vec q, float full) { const auto d = q - p; const Vector3 z(d.x, d.y, d.z), Z = z.normalized(), X = Vector3(0, 1, 0).cross(Z).normalized(), Y = Z.cross(X); n->set_transform(Transform3D(Basis(X, Y, Z * (z.length() / full)), Vector3(p.x, p.y, p.z))); n->set_visible(true); };
+    lay(m.arm[1 + s], a.wrist, a.elbow, geo::fpv::FOREARM * k); lay(m.arm[3 + s], a.elbow, a.shoulder, geo::fpv::UPPER * k); }
 }
 void CrowdFleet::bikeLights(float lit) { Impl& m = *I; if (!m.bk.ok || lit == m.bikeLit) return; m.bikeLit = lit; for (auto& mt : m.bikeLights) mt->set_shader_parameter("lit", lit); }
 void CrowdFleet::riderStanding(bool on) {
@@ -621,6 +640,7 @@ void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) 
   (void)speed; (void)coasting;
   const float fr = m.rb.standing ? (float)std::fmod(m.time * m.rb.standFps, (double)FRAMES) : (float)(crankPhase(crank) * FRAMES);
   for (auto& mt : m.rb.mats) mt->set_shader_parameter("frame", fr);
+  if (const int v = (int)std::lround(std::min(99., std::fabs(speed) < .3 ? 0. : std::fabs(speed) * (m.paris ? 3.6 : 2.23694))); m.bk.ok && v != m.bikeShows) { m.bikeShows = v; for (auto& mt : m.bikeMats) mt->set_shader_parameter("speed", (float)v); }
   if (m.bk.ok) m.animateBike(crank, speed * m.dt, steer);   // rider.ts:554 the wheels turn with the distance rolled, the cranks with the legs' angle
 }
 
@@ -665,7 +685,7 @@ void CrowdFleet::showBike(Node3D* on, bool paris, double size, double crank, dou
 void CrowdFleet::castUp() { I->cast = true; }   // people
 void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
   Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);
-  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(m.paris, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
+  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeMats.clear(); m.bikeShows = -1; for (auto& a : m.arm) a = nullptr; m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(m.paris, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
 }
 void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }

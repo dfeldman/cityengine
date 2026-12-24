@@ -23,6 +23,7 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_unexpose b_tr[19].y      // what a display colour is multiplied by to come out as painted
 #define tr_time b_tr[19].z
 #define tr_wet b_tr[19].w
+#define tr_pour b_tr[20].w         // how hard it rains: 0.12 a drizzle, 1 a downpour
 #define tr_skyUp b_tr[20].rgb       // the sky's mean light on a flat roof
 #define tr_skyLow b_tr[21].rgb      // ... and what comes back up from the ground
 #define tr_eye b_tr[22].xyz
@@ -197,7 +198,8 @@ vec3 tr_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v) {
   if (m.coat > 0.0) { float Fc = m.coat * (0.045 + 0.955 * pow(1.0 - max(dot(ng, v), 0.02), 5.0)); rad = rad * (1.0 - Fc) + tr_mirror(p + ng * 0.12, reflect(-v, ng)) * Fc + tr_sun * m.coat * pow(max(dot(ng, hv), 0.0), 1800.0) * 9.0 * sh; }
   return rad;
 }
-vec3 tr_air(vec3 rad, vec3 p) { vec3 e = p - tr_eye; float d = length(e); return mix(tr_fogOf(e / max(d, 1e-3)), rad, exp(-d * tr_fogD)); }
+const float TR_MIST = 2.2, TR_MIST_H = 0.7;
+vec3 tr_air(vec3 rad, vec3 p) { vec3 e = p - tr_eye; float d = length(e); return mix(tr_fogOf(e / max(d, 1e-3)), rad, exp(-d * tr_fogD * (tr_pour > 0.5 ? 1.0 + TR_MIST * exp(-max(p.y - tr_eye.y + 1.3, 0.0) / TR_MIST_H) : 1.0))); }   // (a downpour: a mist of burst drops lies on the street)
 
 vec3 tr_show(vec3 c) { return tr_lin(c) * tr_unexpose; }   // a colour that shines: comes out on the screen about as painted
 // a pane: what is inside (linear, already lit) behind a coat that mirrors the street. f0: what it throws back square on
@@ -210,6 +212,7 @@ vec3 tr_pane(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0) 
 // THE RULE (the owner: "in all cases, the shader shouldn't be full brightness, the glass blocks a lot"): whatever lies behind a building's pane gets its light from tr_room() or tr_sheet()
 // and goes to the screen by tr_window() (or tr_behind(), where a shader has its own mirror). Never tr_pane() and never x tr_unexpose, which keeps a room as bright as painted at noon. tools/check-rooms.py finds who breaks it.
 const float TR_ROOM_LAMP = 0.48;    // a room's lamps at level 1, in the light of the scene: the same at noon as at night (a sunlit wall is about 1); never more than as painted
+const float TR_ROOM_DUSK = 0.80;    // ... and once dusk falls and everybody switches on (at full night the hour's own exposure is the limit)
 const float TR_ROOM_SKY = 0.55;     // of the sky's light on the front, and of the sun's, what comes in at the window
 const float TR_ROOM_SUN = 0.10;
 const float TR_ROOM_DAYNIGHT = 0.25;   // what is left of the two after dark
@@ -219,7 +222,7 @@ const float TR_GLASS = 0.80;        // what a clear pane lets through, and a tin
 const float TR_GLASS_DARK = 0.42;
 const float TR_ROOM_DEBUG = 0.0;    // 1: all that comes through the shared glass is magenta; a room in its own colours skips it
 vec4 tr_face(vec3 p, vec3 n) { float s = max(dot(n, tr_sunDir), 0.0); if (s > 0.0) s *= tr_sunSeen(p, n, false); return vec4(tr_ambient(p, n), s); }   // the light on a front: the sky's, and how much of the sun
-float tr_roomLamp() { return min(tr_unexpose, TR_ROOM_LAMP); }
+float tr_roomLamp() { return min(tr_unexpose, mix(TR_ROOM_LAMP, TR_ROOM_DUSK, smoothstep(0.0, 0.4, tr_night))); }
 vec3 tr_room(vec3 lamp, vec3 day, vec4 face) { return lamp * tr_roomLamp() + day * (face.rgb * TR_ROOM_SKY + tr_sun * face.w * TR_ROOM_SUN) * mix(1.0, TR_ROOM_DAYNIGHT, tr_night); }   // lamp, day: the room as its lamps and as its window light it
 vec3 tr_sheet(vec3 alb, vec4 face) { return alb * (face.rgb + tr_sun * face.w) * 0.8; }   // paper, boards, whitewash on the inside of the pane
 vec3 tr_behind(vec3 inside, vec4 face, float glass) {

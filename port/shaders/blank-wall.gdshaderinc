@@ -45,7 +45,7 @@ void bwWall(int kind, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   c *= 1.0 - BW_RUN * 0.55 * runs * smoothstep(0.45, 0.8, s) * exp(-(sz.y - b.at.y) / (0.35 + 0.9 * r)) * fine_;
   if (lQ.y > 0.0 && lS.y < 90.0) { float t = vnoise(vec2(lP.x * 1.7, 4.0)) * 0.55 + vnoise(vec2(lP.x * 6.1, 9.0)) * 0.45; c *= 1.0 - BW_RUN * runs * smoothstep(0.38, 0.75, t) * exp(-down / (0.8 + 4.5 * vnoise(vec2(lP.x * 0.8, 21.0)))) * lmFar(0.4, 0.4, 1.4); }
   c *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 0.30, side));
-  m.alb = lmWeather(c, kind == 1 ? 0.5 : kind == 0 ? 0.9 : 0.6, 0.6 * runs);
+  m.alb = lmWeather(c, kind == 1 ? 0.5 : kind == 0 ? 0.9 : kind == 5 ? 0.6 : 0.3, 0.6 * runs);
   if (vDepth < 140.0 && lPx < 0.3) {   // at the foot: a plinth of darker stone with a lit upper edge, splashes, the shade on the ground line
     float h = vWorld.y - tr_ground(vWorld.xz + lN.xz * 1.2, vWorld.y - 99.0), e = max(lF.y, 0.004), pl = 1.0 - smoothstep(BW_PLINTH - e, BW_PLINTH + e, h);
     if (h > -1.0 && h < 3.0) { m.alb = mix(m.alb, vec3(dot(m.alb, vec3(0.333))) * BW_PLINTH_DARK, pl); m.rough = mix(m.rough, 0.75, pl); float lip = pl * smoothstep(BW_PLINTH - 0.05 - e, BW_PLINTH - 0.05, h); m.alb *= 1.0 + 0.5 * lip; lean.y += 0.4 * lip; m.alb *= 1.0 - BW_CONTACT * exp(-max(h, 0.0) / 0.22); }

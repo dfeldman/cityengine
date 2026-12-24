@@ -943,13 +943,13 @@ inline void ybcaTheatre_24563077(MeshBuilder& out, const Fit& fit) {
   }
 
   const double heading = jsAtan2(nx, nz);  // :924
-  const std::string NAME = "Blue Shield of California Theater";  // :1243
+  const std::string NAME = "Yerba Buena Theater";   // (port) our own words, no sponsor  // :1243
   {
     const double capH = cLen * 0.034;
     const P2 p = pt(cMid, cubeFace);  // :1246
     { SignSpec ss; ss.type = "flat"; ss.text = NAME; ss.h = capH; ss.face = "grotesque"; ss.colour = Rgb{0.97, 0.97, 0.98}; ss.tracking = 0.06; ss.lit = "front"; ss.w = cw * 2.6; ss.standoff = 0.08; sign(out, ss, signPoint(p.x, deck + (Hcube - deck) * 0.68, p.z, heading)); }  // :1247
     const P2 hx = pt(cMid + cw * 1.35, cubeFace);
-    (hexLogo)(out, hx.x, deck + (Hcube - deck) * 0.68, hx.z, nx, nz, capH * 1.5, Rgb{0.93, 0.94, 0.95});
+    if (!blank_wall::BW_ON) (hexLogo)(out, hx.x, deck + (Hcube - deck) * 0.68, hx.z, nx, nz, capH * 1.5, Rgb{0.93, 0.94, 0.95});   // (port) a sponsor's mark: left out
   }
   {
     const double tLen = !axisZ ? tb.x1 - tb.x0 : tb.z1 - tb.z0;
@@ -958,7 +958,7 @@ inline void ybcaTheatre_24563077(MeshBuilder& out, const Fit& fit) {
     const P2 p = pt(tMid, frontT);  // :1256
     { SignSpec ss; ss.type = "flat"; ss.text = NAME; ss.h = capH; ss.face = "grotesque"; ss.colour = Rgb{0.42, 0.44, 0.47}; ss.tracking = 0.06; ss.lit = "none"; ss.w = tLen * 0.62; ss.standoff = 0.08; sign(out, ss, signPoint(p.x, H * 0.74, p.z, heading)); }  // :1258
     const P2 hx = pt(tMid - tLen * 0.38, frontT);
-    (hexLogo)(out, hx.x, H * 0.74, hx.z, nx, nz, capH * 1.6, Rgb{0.42, 0.44, 0.47});
+    if (!blank_wall::BW_ON) (hexLogo)(out, hx.x, H * 0.74, hx.z, nx, nz, capH * 1.6, Rgb{0.42, 0.44, 0.47});   // (port) a sponsor's mark: left out
   }
 }
 

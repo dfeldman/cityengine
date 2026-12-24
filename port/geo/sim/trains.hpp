@@ -211,7 +211,7 @@ class Trains {
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
     Link back; std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
       // path: the ways ahead; ended: no way beyond the last; role: Role
-    double since = 1e9; int home = -1; double cross = 0;   // cross: metres of a crossover still to run
+    double since = 1e9; int home = -1; double turnBy = M_PI /* how far it turns at a line's end: the track beside is not quite parallel */, cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
   };
 
@@ -226,7 +226,8 @@ class Trains {
   bool riderAboard = false; int forced = 0;   // PORT-ONLY: times his car went on past something after all (the last way out: must stay 0)
   bool lineEnd = false;   // PORT-ONLY: his car (of more than one part) stands at the end of its line and will change ends: he gets off first (transit_loop.hpp)
   /** how far a car that turns round on the spot still stands off its way: body, rider and camera all by this */
-  static double spun(const Train& t) { const double s = t.spin.value_or(0); if (s >= 0) return s; const double x = jsMin(1, -s / M_PI); return -M_PI * x * x * (3 - 2 * x); }
+  static double spun(const Train& t) { const double s = t.spin.value_or(0); if (s >= 0) return s; const double x = jsMin(1, -s / M_PI); return -t.turnBy * x * x * (3 - 2 * x); }
+  double netHeading(const Train& t) const { const Point a = netAt(t, 0); const auto e0 = netTry(t, 2), b0 = netTry(t, -2); const Point e = e0 ? *e0 : a, b = b0 ? *b0 : a; return jsAtan2(e.x - b.x, e.z - b.z) + spun(t); }
   int riderCar = -1; bool askOff = false;   // PORT-ONLY: the car he sits in; he wants off: it stops at the next stop
   TramWay rideWay;                          // PORT-ONLY: the same from behind its tail, for people and cars to get out of its way
   std::vector<Point> wayAhead;              // PORT-ONLY: the track before his car, a point every 8 m: what drives there makes way (Traffic::clearWay)
@@ -351,7 +352,7 @@ class Trains {
     const double s = jsMax(0, jsMin(r.length, t.s));
     const double y = r.heights ? profileAt(r.points, &*r.heights, s).y : (heightAt ? heightAt(p.x, p.z) : 0);
     const auto* kd = kindOf(r.kind);
-    if (onNet(r)) { const Point a = netAt(t, 0); const auto e0 = netTry(t, 2), b0 = netTry(t, -2); const Point e = e0 ? *e0 : a, b = b0 ? *b0 : a; p = a; return TrainInfo{id, r.kind, a.x, a.z, netY(t, 0) + RAIL_Y + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(e.x - b.x, e.z - b.z) + spun(t), t.v, t.wait, (int)r.stops.size()}; }
+    if (onNet(r)) { const Point a = netAt(t, 0); p = a; return TrainInfo{id, r.kind, a.x, a.z, netY(t, 0) + RAIL_Y + (kd && kd->deck ? *kd->deck : 0.9), netHeading(t), t.v, t.wait, (int)r.stops.size()}; }
     return TrainInfo{id, r.kind, p.x, p.z, y + 0.25 + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(p.x - q.x, p.z - q.z), t.v, t.wait, (int)r.stops.size()};
   }
   std::vector<TrainInfo> trainInfo() const {
@@ -703,8 +704,8 @@ class Trains {
       const Rail& q = rails[j]; if ((int)j == t.rail || q.dead || q.kind != r.kind || q.length < 20) continue; const auto s = stopAlong(q.points, p, best); if (!s) continue; const int f = runs((int)j);
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
-    if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
-    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (cars == 1 && seen) { t.spin = -M_PI; t.wait = jsMax(t.wait, +TR_SPIN_S); }
+    const double was = netHeading(t); if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
+    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (cars == 1 && seen) { t.spin = 0; t.turnBy = std::remainder(netHeading(t) - was, 2 * M_PI); if (t.turnBy <= 0) t.turnBy += 2 * M_PI; t.spin = -M_PI; t.wait = jsMax(t.wait, +TR_SPIN_S); }
     if (t.role == Mine) lineEnd = false;
   }
   /** a car to about SPACE_M of track, and none on a stub that leads nowhere */

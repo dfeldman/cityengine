@@ -589,12 +589,13 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   char dsmBuf[256]; int dsmLen = 0; double dsmT = nowMs();
   auto DSM = [&](const char* n) { if (!geo::profOn()) return; const double t = nowMs(); if (dsmLen < 220) dsmLen += std::snprintf(dsmBuf + dsmLen, sizeof dsmBuf - dsmLen, " %s=%.1f", n, t - dsmT); dsmT = t; };
   if (!m.tramsMoved) m.blobs.begin();
-  m.lean.beginFrame();
+  m.lean.beginFrame(); m.rain.cars.clear();
   if (m.cars) m.cars->begin(dtDraw, m.camX, m.camZ, m.haveCam);
   for (auto& vp : m.traffic->all()) {
     Vehicle& v = *vp;
     if (m.gmats.L && gp::layersHides(*m.gmats.L, v.edgeId)) continue;  // game.ts:4167 life.update(traffic.all.filter(!tunnels.hides(v.edgeId)))
     const double y = ground(v.y, v.at.x, v.at.z), pitch = v.slope ? std::atan(*v.slope) : 0;
+    if (m.rain.splashes() && nearCam(v.at.x, v.at.z)) { const bool bus = v.kind == VehicleKind::Bus; const Size q = v.size ? *v.size : bus ? SIZE_bus : v.ride != TwoWheel::None ? TWO_SIZE[(int)v.ride] : SIZE_car; m.rain.cars.push_back({v.at.x, v.at.z, y, v.heading, v.speed, q.len, q.wid, bus ? 3.1 : v.ride != TwoWheel::None ? 1.0 : 1.45}); }   // roofs that drops burst on, wheels that throw spray
     if (m.blobs.on() && nearCam(v.at.x, v.at.z) && !(m.cars && v.ride == TwoWheel::None)) {  // life.ts:518 (a carkit car lays its own, spec-sized: CarFleet::draw, street-fleet.ts:381)
       const bool bus = v.kind == VehicleKind::Bus;
       const Size bs = v.size ? *v.size : bus ? SIZE_bus : v.ride != TwoWheel::None ? TWO_SIZE[(int)v.ride] : SIZE_car;
@@ -680,7 +681,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer);
     if (dressed && m.haveOut && std::isfinite(m.out.at.x) && std::isfinite(m.out.groundY)) {   // people: the player, in the frame his node is given further down this tick
       const geo::ride::FrameOut& o = m.out; const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt; const Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch); const float at[3] = {(float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z};
-      cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.aimed = m.fpvOn && m.fpvAimed; if (p.aimed) std::memcpy(p.look, m.fpvLook, sizeof p.look); p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) m.crowdF->riderElsewhere(m.castR->playerBike(), e); }
+      cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.aimed = m.fpvOn && m.fpvAimed; if (p.aimed) std::memcpy(p.look, m.fpvLook, sizeof p.look); p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) { m.crowdF->riderElsewhere(m.castR->playerBike(), e); float sk[3], cl[3]; if (m.castR->sleeves(sk, cl)) m.crowdF->riderArms(p.first && p.aimed && !p.standing && !p.hidden, p.T, p.look, sk, cl, p.steer); } }
     m.crowdF->end(); }
   DSM("crowd");
   flushFleet(m.fCar); flushFleet(m.fBus); flushFleet(m.fTwo); if (m.scoot) for (auto& t : m.fTwoM) flushFleet(t); if (m.motos) { for (auto& t : m.fMotoFar) flushFleet(t); const auto some = [](RidePort::Impl::Fleet& t) { if (t.n || t.mm->get_visible_instance_count()) flushFleet(t); }; some(m.fKickFar); for (auto& q : m.fLook) for (auto& t : q) some(t); } flushFleet(m.fWalk); flushFleet(m.fCycle);
@@ -1072,6 +1073,7 @@ void RidePort::_job() {
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     if (m.region == "san-francisco") m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); };
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
+    if (lk::state().POUR > 0.5) m.crowd->density *= 0.45;   // a downpour: most have gone in
     if (m.ground.city) {  // game.ts:1661 crowd.setWater(wholeWater(pkg)): a footway over water is a bridge's, its walkers live on the deck's own edges
       std::vector<std::pair<std::vector<geo::Point>, std::vector<std::vector<geo::Point>>>> rings;
       auto pts = [](const geo::Flat& f) { std::vector<geo::Point> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; };
@@ -1465,7 +1467,7 @@ void RidePort::_process(double delta) {
       mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }); };
     }
     if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)), m.castF->inParis(paris); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, paris, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
-    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
+    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, paris, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() && lk::state().POUR < 0.5 ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
     // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
     m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest
     m.loop->dogWhere = [mp](int id, double& x, double& z, double& h, double hand[2]) { const cityport::DogsPort* d = mp->crowdF ? mp->crowdF->dogs() : nullptr; return d && d->where(id, x, z, h, hand); };
@@ -1544,8 +1546,9 @@ void RidePort::_process(double delta) {
 
   if (cam && m.simRoot && (gq::cfg().steam || gq::cfg().bags)) { const Vector3 cp = cam->get_global_position(); m.air.step(m.simRoot, paused ? 0 : delta, cp.x, cp.y, -cp.z, m.trace.get(), [&m](double x, double z) { return m.rideCity.heightAt(x, z); }); }   // steam, blown bags (rideCity: m.env is the worker's)
   if (cam && lk::state().WETNESS > 0) {   // game.ts:1240 (rain.ts)
-    if (!m.rain.on() && m.simRoot && !std::getenv("GP_NORAIN")) m.rain.build(m.simRoot);
-    const Vector3 cp = cam->get_global_position(); m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, lk::state().d.horizon, lk::state().NIGHT);
+    if (!m.rain.on() && m.simRoot && !std::getenv("GP_NORAIN")) m.rain.build(m.simRoot, lk::state().POUR, gq::cfg().rain);
+    const Vector3 cp = cam->get_global_position(); const Vector3 cf = -cam->get_global_transform().basis.get_column(2);
+    m.rain.step(paused ? 0 : delta, cp.x, cp.y, -cp.z, cf.x, -cf.z, m.trace.get(), m.haveOut ? m.out.at.x : 0, m.haveOut ? m.out.groundY : 0, m.haveOut ? m.out.at.z : 0, m.haveOut ? m.out.pose.heading : 0, m.haveOut ? m.out.state.speed : -1);
   }
   if (cam) { const Vector3 cp = cam->get_global_position(); m.litter.step(cp.x, -cp.z); }   // game.ts updateLeafMap
   if (cam && m.simRoot) { const Vector3 cp = cam->get_global_position(); const double hd = m.haveOut ? m.out.pose.heading : 0; m.leaves.step(m.simRoot, paused ? 0 : delta, cp.x, -cp.z, m.haveOut, m.haveOut ? m.out.at.x : 0, m.haveOut ? m.out.at.z : 0, std::sin(hd), std::cos(hd), m.haveOut ? m.out.state.speed : 0, [&m](double x, double z) { return m.rideCity.heightAt(x, z); }); }   // fallen leaves (leaves_port.h)

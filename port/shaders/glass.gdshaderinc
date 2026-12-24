@@ -24,7 +24,7 @@ const float GL_HALL_W = 2.7;
 const float GL_HALL_DAY = 0.25;
 const float GL_HALL_NIGHT = 0.11;
 // a lobby told by its builder (tower.hpp glassCode, a tower's base): stone or metal piers at the builder's own bays, panes between them, a transom, a plinth that follows the pavement, here and there an entrance standing back
-const float GL_LOB_PANE = 1.5;     // a pane's width, about, m
+// panes a bay: 1, 2, 4 or 6. The steps (2.3, 4.6, 7.6 m) keep clear of the usual bays of 3 to 4 m: a bay's width is measured per pixel, and one on a step has a mullion that comes and goes
 const float GL_LOB_PIER = 0.46;    // a pier's width and how far it stands out, m
 const float GL_LOB_PIER_D = 0.22;
 const float GL_LOB_TRANSOM = 2.95; // the bar over the door height, in storeys taller than 4.3 m
@@ -74,7 +74,7 @@ vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, f
 vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   float nv = max(dot(v, w.n), 0.03); vec2 s = clamp(vec2(dot(v, w.T), dot(v, w.B)) / nv, -12.0, 12.0); bool full = gw_level > 1.5;
   bool lob = w.hall && w.sheet; if (lob && w.up > 90.0) w.up = w.p.y;   // (the ground there is not known yet: the wall's own foot)
-  bool foot = w.sheet && !lob && w.up < GL_HALL && w.up - w.p.y < 1.5, hall = w.hall || foot; vec2 cell = lob ? vec2(w.cell.x / max(floor(w.cell.x / GL_LOB_PANE + 0.5), 1.0), w.cell.y) : foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
+  bool foot = w.sheet && !lob && w.up < GL_HALL && w.up - w.p.y < 1.5, hall = w.hall || foot; vec2 cell = lob ? vec2(w.cell.x / (w.cell.x < 2.3 ? 1.0 : w.cell.x < 4.6 ? 2.0 : w.cell.x < 7.6 ? 4.0 : 6.0), w.cell.y) : foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
   float big = max(f.x, f.y), k = 1.0 - smoothstep(0.30, 1.0, big);   // 1: every pane can be told from the next .. 0: only their average
   float level = floor((P.y - (hall ? 0.0 : q.y * cell.y)) / cell.y + 0.137);   // which storey, over all the faces of a building
   bool plant = w.sheet && !hall && w.up > GL_PLANT_UP && mod(level + floor(w.house * GL_PLANT), GL_PLANT) < 0.5;

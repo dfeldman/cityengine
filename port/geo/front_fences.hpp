@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 #include "door_side.hpp"
+#include "furniture_fine.hpp"      // (fence_parts.hpp comes at its end: BED_IRON, BED_ARCS)
 #include "fences.hpp"
 #include "tune.hpp"
 namespace geo {

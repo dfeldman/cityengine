@@ -26,7 +26,7 @@ struct SkyLook {
   double night = 0;
 };
 enum class TimeOfDay { dawn, day, dusk, night };
-enum class Weather { clear, overcast, rain };
+enum class Weather { clear, overcast, rain, downpour };   // rain: a drizzle
 
 // facade-material.ts:902
 inline const SkyLook& LOOK(TimeOfDay t) {
@@ -42,7 +42,7 @@ inline const SkyLook& LOOK(TimeOfDay t) {
 // facade-material.ts:1016 DAYLIGHT (starts as the day look) and the module lets NIGHT / OVERCAST / WETNESS (951, 991, 988)
 struct State {
   SkyLook d = LOOK(TimeOfDay::day);
-  double NIGHT = 0, OVERCAST = 0, WETNESS = 0;
+  double NIGHT = 0, OVERCAST = 0, WETNESS = 0, POUR = 0;   // POUR: how hard it falls (0.12 a drizzle, 1 a downpour)
 };
 
 // facade-material.ts:954
@@ -94,7 +94,7 @@ inline void flatten(V3& c, double desaturate, double gain) {
 }
 // facade-material.ts:1002
 inline void setWeather(State& st, Weather w) {
-  st.WETNESS = w == Weather::rain ? 1 : 0;
+  st.WETNESS = w == Weather::rain || w == Weather::downpour ? 1 : 0; st.POUR = w == Weather::downpour ? 1 : w == Weather::rain ? 0.12 : 0;
   st.OVERCAST = w == Weather::clear ? 0 : 1;
   if (w == Weather::clear) return;
   SkyLook& d = st.d;
@@ -104,7 +104,7 @@ inline void setWeather(State& st, Weather w) {
   flatten(d.fogColour, 0.78, 0.94);
   flatten(d.zenith, 0.70, 0.86);
   flatten(d.horizon, 0.78, 0.90);
-  d.fogDensity *= w == Weather::rain ? 3.2 : 2.1;
+  d.fogDensity *= w == Weather::downpour ? 4.5 : w == Weather::rain ? 3.2 : 2.1;
 }
 
 // the whole game.ts:493-500 sequence. fog = settings().fog (game.ts:500: off clears the air)

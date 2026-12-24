@@ -14,7 +14,15 @@ const float WET_LOW = 0.65;        // where water stands: the height of the nois
 const float WET_BANK = 0.09;
 
 // how much water stands at a place, 0..1; gutter: 1 at the kerb
-float wet_puddle(vec2 w, float gutter) { float h = tr_noise(w * 0.21 + 3.0) * 0.72 + tr_noise(w * 0.93 + 11.0) * 0.20 + tr_noise(w * 4.1) * 0.08 + 0.13 * gutter; return smoothstep(WET_LOW, WET_LOW + WET_BANK, h); }
+float wet_puddle(vec2 w, float gutter) { float h = tr_noise(w * 0.21 + 3.0) * 0.72 + tr_noise(w * 0.93 + 11.0) * 0.20 + tr_noise(w * 4.1) * 0.08 + 0.13 * gutter; float low = WET_LOW - WET_POUR * max(tr_pour - 0.12, 0.0); return smoothstep(low, low + WET_BANK, h); }
+const float WET_POUR = 0.10;       // how much lower the banks of the puddles lie in a downpour
+const float WET_RING = 0.10, WET_RING_CELL = 0.34;   // the rings of falling drops: how steep, and how far apart (m)
+vec2 wet_rings(vec2 w, float px) {   // the lean of the water where drops have just fallen
+  vec2 s = vec2(0.0); float far_ = 1.0 - smoothstep(0.01, 0.05, px); if (tr_pour < 0.01 || far_ <= 0.0) return s; float many = mix(0.25, 1.0, tr_pour);
+  for (int k = 0; k < 2; k++) { vec2 g = w / WET_RING_CELL + float(k) * 7.37, c = floor(g); float h = tr_hash(c + 3.1), t = tr_time * 1.6 + h, n = floor(t), a = t - n; vec2 q = vec2(tr_hash(c + n * 1.7), tr_hash(c.yx + n * 2.3 + 5.0)); if (tr_hash(c + n * 0.61 + 9.0) > many) continue;
+    vec2 d = g - c - 0.35 - 0.3 * q; float l = length(d), r = a * 0.34, b = (l - r) / 0.045; s += d / max(l, 1e-3) * sin(b * 2.2) * exp(-b * b * 0.5) * (1.0 - a); }
+  return s * WET_RING * far_;
+}
 // what is seen in the water along d. soft: 1 a film, 0 a puddle
 vec3 wet_see(vec3 p, vec3 d, float soft) {
   vec3 sky = tr_skyAt(d, mix(1.5, 5.0, soft)), dull = tr_ambient(p, d) * (1.0 / TR_FILL); if (tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > tr_reach) return mix(dull, sky, 0.2);   // (no mirrors: the light of the street, not a bright sky between houses)
@@ -31,7 +39,7 @@ vec3 wet_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v, float film, float pud, fl
   m.coat = 0.0; m.rough = mix(m.rough, 0.9, film); vec3 rad = tr_lit(m, p, ng, n, v);
   // the film follows the stones a little, water is level; the tilt runs toward the eye, so what stands tall stays upright and is drawn out
   vec2 w = p.xz; float n1 = 1.0 - smoothstep(0.3, 1.0, px / 0.05), n2 = 1.0 - smoothstep(0.3, 1.0, px / 0.30), dry = 1.0 - pud, t = WET_TILT * dry * (1.3 * (tr_noise(w / 0.05) - 0.5) * n1 + 1.0 * (tr_noise(w / 0.30 + 7.0) - 0.5) * n2) + 0.004 * pud * (tr_noise(w * 6.0 + tr_time * 0.7) - 0.5) * n2;
-  vec3 e = v - ng * dot(v, ng); e /= max(length(e), 1e-3); vec3 nw = normalize(mix(ng, n, 0.18 * dry) + e * t); float nv = max(dot(nw, v), 0.02);
+  vec3 e = v - ng * dot(v, ng); e /= max(length(e), 1e-3); vec2 rings = wet_rings(w, px) * (0.15 + 0.85 * pud); vec3 nw = normalize(mix(ng, n, 0.18 * dry) + e * t + vec3(rings.x, 0.0, rings.y)); float nv = max(dot(nw, v), 0.02);
   float F = film * mix(WET_FILM * (0.03 + 0.97 * pow(1.0 - nv, 5.0)), 0.02 + 0.98 * pow(1.0 - nv, 5.0), pud); vec3 r = reflect(-v, nw); if (r.y < 0.03) r = normalize(r + vec3(0.0, 0.04 - r.y, 0.0));
   rad = rad * (1.0 - F) + wet_see(p + ng * 0.12, r, dry) * F;
   // lamps and headlights: the grid does not hold them. A flat angle draws each into a streak by itself

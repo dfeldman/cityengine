@@ -8,6 +8,7 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include "bank_close.hpp"
 #include "ribbon.hpp"
 #include "tune.hpp"
 #include <regex>
@@ -763,6 +764,7 @@ inline void finishRoads(City& c, TileBuild& T) {
     if (WT_WALL_FACE_HIDE && isGround && !wallSteep.empty()) {
       std::vector<uint32_t> keep;
       for (size_t t = 0; t < out.indices.size(); t += 3) if (!wallSteep.count((double)t)) keep.insert(keep.end(), {out.indices[t], out.indices[t + 1], out.indices[t + 2]});
+      if (bankclose::ON && c.regionId != "paris") { auto& h = bankclose::held().faces; h.clear(); for (double t : wallSteep) h.push_back({(uint32_t)out.indices[(size_t)t], (uint32_t)out.indices[(size_t)t + 1], (uint32_t)out.indices[(size_t)t + 2]}); }      // (port: bank_close.hpp gives back what no wall covers)
       out.indices = std::move(keep);
     }
     if (!isGround) {
@@ -813,6 +815,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
+  if (bankclose::ON && c.regionId != "paris") bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k);
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif
