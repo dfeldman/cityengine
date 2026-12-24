@@ -1,5 +1,5 @@
 // idle.inl — meshes on the card that nobody has drawn for a while: read back, packed without loss (a third to a half) and let go; the next draw unpacks them. Only where the memory cap is at work (geo/mem_cap.hpp). In render.cpp.
-TUNE(double, IDLE_ALWAYS_S, 60); TUNE(double, IDLE_S, 25); TUNE(double, IDLE_WARN_S, 4); TUNE(int, IDLE_KB, 256); TUNE(int, IDLE_MOST_KB, 1024); TUNE(int, IDLE_LOOK, 400);   // seconds undrawn; after a warning; packed a frame (at least one mesh); larger ones stay (a hitch when they come back); looked at a frame
+TUNE(double, IDLE_ALWAYS_S, 60); TUNE(double, IDLE_S, 25); TUNE(double, IDLE_WARN_S, 4); TUNE(int, IDLE_KB, 256); TUNE(int, IDLE_MOST_KB, 4096); TUNE(int, IDLE_LOOK, 400);   // seconds undrawn; after a warning; packed a frame (at least one mesh); larger ones stay (a hitch when they come back); looked at a frame
 static std::vector<std::weak_ptr<GpuSurface>> kept; static double shownAt = 0;   // ms: of the picture being made
 TUNE(double, SLOW_MS, 200); TUNE(double, IDLE_MS, 1); TUNE(double, WAKE_MS, 2); TUNE(double, IDLE_REST_S, 10);   // a frame: reading back at most so long; unpacking at most so long (what is left over is drawn a frame later); a card that made us wait for a read is left alone so long
 /** packed meshes come back on the frame's thread, one at least, WAKE_MS in all; false: not this time */
