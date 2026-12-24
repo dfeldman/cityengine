@@ -118,3 +118,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 23 Dec (19:10 copy): riding the streetcar, motion is very jittery (stop-start). Passed to the streetcar helper.
 - Owner, 23 Dec: "in sf at least, interior shaders are often at full brightness, not attenuated by the glass" (helper started).
 - Owner, 23 Dec: Moscone Center / Yerba Buena Center: own textures look pretty bad; few windows is accurate, "but the blank building faces need to look realistic" (helper started).
+- Owner, 23 Dec: Macy's (Union Square) shows shop windows on a ground floor that is partly underground: looks odd; the whole building is the store. Rule for slopes: shop windows only where the pavement meets the floor; a department store is ONE shop (same name and displays all round). With the ground-floor glass helper; if it runs out, a fresh one.
