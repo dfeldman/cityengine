@@ -1,0 +1,540 @@
+{
+"orders": [
+{
+"order": "baguette tradition",
+"file": "bag-baguettes.glb"
+},
+{
+"order": "baguette",
+"file": "bag-baguettes.glb"
+},
+{
+"order": "baguette and brie",
+"file": "bag-baguettes.glb"
+},
+{
+"order": "pain au chocolat",
+"file": "croissants.glb"
+},
+{
+"order": "dozen croissants",
+"file": "croissants.glb"
+},
+{
+"order": "chausson aux pommes",
+"file": "croissants.glb"
+},
+{
+"order": "kouign-amann",
+"file": "croissants.glb"
+},
+{
+"order": "morning buns",
+"file": "croissants.glb"
+},
+{
+"order": "babka",
+"file": "sourdough.glb"
+},
+{
+"order": "pain de campagne",
+"file": "sourdough.glb"
+},
+{
+"order": "sourdough loaf",
+"file": "sourdough.glb"
+},
+{
+"order": "focaccia",
+"file": "sourdough.glb"
+},
+{
+"order": "éclair au café",
+"file": "eclairs.glb"
+},
+{
+"order": "mille-feuille",
+"file": "eclairs.glb"
+},
+{
+"order": "box of macarons",
+"file": "eclairs.glb"
+},
+{
+"order": "cannoli",
+"file": "cannoli.glb"
+},
+{
+"order": "black-and-white cookies",
+"file": "eclairs.glb"
+},
+{
+"order": "birthday cake",
+"file": "cake.glb"
+},
+{
+"order": "tarte tatin",
+"file": "tart.glb"
+},
+{
+"order": "tarte aux pommes",
+"file": "tart.glb"
+},
+{
+"order": "egg tarts",
+"file": "tart.glb"
+},
+{
+"order": "quiche lorraine",
+"file": "quiche.glb"
+},
+{
+"order": "quiche aux poireaux",
+"file": "quiche.glb"
+},
+{
+"order": "quiche du jour",
+"file": "quiche.glb"
+},
+{
+"order": "gratin dauphinois",
+"file": "quiche.glb"
+},
+{
+"order": "camembert de Normandie",
+"file": "camembert.glb"
+},
+{
+"order": "baked camembert",
+"file": "camembert.glb"
+},
+{
+"order": "wedge of comté",
+"file": "cheese.glb"
+},
+{
+"order": "plateau de fromages",
+"file": "cheese.glb"
+},
+{
+"order": "salade de chèvre chaud",
+"file": "cheese.glb"
+},
+{
+"order": "dozen escargots",
+"file": "cocotte.glb"
+},
+{
+"order": "soupe à l'oignon",
+"file": "cocotte.glb"
+},
+{
+"order": "onion soup gratinée",
+"file": "cocotte.glb"
+},
+{
+"order": "bœuf bourguignon",
+"file": "cocotte.glb"
+},
+{
+"order": "blanquette de veau",
+"file": "cocotte.glb"
+},
+{
+"order": "ratatouille",
+"file": "cocotte.glb"
+},
+{
+"order": "hot and sour soup",
+"file": "cocotte.glb"
+},
+{
+"order": "matzo ball soup",
+"file": "cocotte.glb"
+},
+{
+"order": "choucroute garnie",
+"file": "choucroute.glb"
+},
+{
+"order": "cassoulet",
+"file": "choucroute.glb"
+},
+{
+"order": "couscous royal",
+"file": "tagine.glb"
+},
+{
+"order": "tagine aux pruneaux",
+"file": "tagine.glb"
+},
+{
+"order": "bouillabaisse",
+"file": "bouillabaisse.glb"
+},
+{
+"order": "moules marinière",
+"file": "mussels.glb"
+},
+{
+"order": "moules-frites",
+"file": "mussels.glb"
+},
+{
+"order": "sole meunière",
+"file": "fish.glb"
+},
+{
+"order": "plateau de fruits de mer",
+"file": "lobster-bag.glb"
+},
+{
+"order": "gratin de homard",
+"file": "lobster-bag.glb"
+},
+{
+"order": "oyster dozen",
+"file": "lobster-bag.glb"
+},
+{
+"order": "oysters on ice",
+"file": "lobster-bag.glb"
+},
+{
+"order": "crab sandwich",
+"file": "crab.glb"
+},
+{
+"order": "clam chowder in a bread bowl",
+"file": "cocotte.glb"
+},
+{
+"order": "steak frites",
+"file": "steak-frites.glb"
+},
+{
+"order": "dry-aged ribeye",
+"file": "steak-frites.glb"
+},
+{
+"order": "confit de canard",
+"file": "chicken.glb"
+},
+{
+"order": "coq au vin",
+"file": "chicken.glb"
+},
+{
+"order": "cuisses de grenouille",
+"file": "chicken.glb"
+},
+{
+"order": "duck with rice",
+"file": "chicken.glb"
+},
+{
+"order": "roast duck",
+"file": "chicken.glb"
+},
+{
+"order": "pied de cochon",
+"file": "charcuterie.glb"
+},
+{
+"order": "pot de rillettes",
+"file": "charcuterie.glb"
+},
+{
+"order": "foie gras",
+"file": "charcuterie.glb"
+},
+{
+"order": "planche de charcuterie",
+"file": "charcuterie.glb"
+},
+{
+"order": "œufs mayonnaise",
+"file": "charcuterie.glb"
+},
+{
+"order": "croque-monsieur",
+"file": "baguette-sandwich.glb"
+},
+{
+"order": "jambon-beurre",
+"file": "baguette-sandwich.glb"
+},
+{
+"order": "sandwich au saucisson",
+"file": "baguette-sandwich.glb"
+},
+{
+"order": "bánh mì",
+"file": "baguette-sandwich.glb"
+},
+{
+"order": "pastrami on rye",
+"file": "pastrami.glb"
+},
+{
+"order": "bagel with salmon",
+"file": "bagels.glb"
+},
+{
+"order": "bagel pastrami",
+"file": "bagels.glb"
+},
+{
+"order": "everything bagel",
+"file": "bagels.glb"
+},
+{
+"order": "bagel dozen",
+"file": "bagels.glb"
+},
+{
+"order": "lox and schmear",
+"file": "bagels.glb"
+},
+{
+"order": "falafel pita",
+"file": "burrito.glb"
+},
+{
+"order": "shawarma plate",
+"file": "burrito.glb"
+},
+{
+"order": "super burrito",
+"file": "burrito.glb"
+},
+{
+"order": "tacos al pastor",
+"file": "burrito.glb"
+},
+{
+"order": "double cheeseburger",
+"file": "burger.glb"
+},
+{
+"order": "tarte flambée",
+"file": "pizza.glb"
+},
+{
+"order": "margherita pizza",
+"file": "pizza.glb"
+},
+{
+"order": "garlic knots",
+"file": "croissants.glb"
+},
+{
+"order": "galette complète",
+"file": "crepes.glb"
+},
+{
+"order": "crêpe Suzette",
+"file": "crepes.glb"
+},
+{
+"order": "masala dosa",
+"file": "crepes.glb"
+},
+{
+"order": "picnic hamper",
+"file": "hamper.glb"
+},
+{
+"order": "butter chicken",
+"file": "curry.glb"
+},
+{
+"order": "lamb vindaloo",
+"file": "curry.glb"
+},
+{
+"order": "garlic naan",
+"file": "curry.glb"
+},
+{
+"order": "chicken kottu roti",
+"file": "curry.glb"
+},
+{
+"order": "kung pao chicken",
+"file": "noodle-box.glb"
+},
+{
+"order": "lo mein",
+"file": "noodle-box.glb"
+},
+{
+"order": "dan dan noodles",
+"file": "noodle-box.glb"
+},
+{
+"order": "tonkotsu ramen",
+"file": "ramen.glb"
+},
+{
+"order": "phở bò",
+"file": "ramen.glb"
+},
+{
+"order": "pho tai",
+"file": "ramen.glb"
+},
+{
+"order": "gyoza",
+"file": "noodle-box.glb"
+},
+{
+"order": "steamed dumplings",
+"file": "noodle-box.glb"
+},
+{
+"order": "pork buns",
+"file": "noodle-box.glb"
+},
+{
+"order": "xiao long bao",
+"file": "noodle-box.glb"
+},
+{
+"order": "sesame balls",
+"file": "noodle-box.glb"
+},
+{
+"order": "sushi platter",
+"file": "bag-paper.glb"
+},
+{
+"order": "salted caramel ice cream",
+"file": "icecream.glb"
+},
+{
+"order": "mint chip pint",
+"file": "icecream.glb"
+},
+{
+"order": "pistachio gelato",
+"file": "icecream.glb"
+},
+{
+"order": "brown butter ice cream",
+"file": "icecream.glb"
+},
+{
+"order": "bottle of cabernet",
+"file": "wine.glb"
+},
+{
+"order": "bottle of pinot noir",
+"file": "wine.glb"
+},
+{
+"order": "champagne",
+"file": "champagne.glb"
+},
+{
+"order": "tray of lattes",
+"file": "coffee-tray.glb"
+},
+{
+"order": "affogato kit",
+"file": "coffee-tray.glb"
+},
+{
+"order": "mint tea",
+"file": "coffee-tray.glb"
+},
+{
+"order": "horchata",
+"file": "milkshake.glb"
+},
+{
+"order": "chocolate milkshake",
+"file": "milkshake.glb"
+},
+{
+"order": "bag of beans",
+"file": "bag-paper.glb"
+},
+{
+"order": "emoji 🥖",
+"file": "bag-baguettes.glb"
+},
+{
+"order": "emoji 🥐",
+"file": "croissants.glb"
+},
+{
+"order": "emoji 🍞",
+"file": "sourdough.glb"
+},
+{
+"order": "emoji 🥧",
+"file": "tart.glb"
+},
+{
+"order": "emoji 🧀",
+"file": "cheese.glb"
+},
+{
+"order": "emoji 🍲",
+"file": "cocotte.glb"
+},
+{
+"order": "emoji 🥘",
+"file": "cocotte.glb"
+},
+{
+"order": "emoji 🍕",
+"file": "pizza.glb"
+},
+{
+"order": "emoji 🥡",
+"file": "noodle-box.glb"
+},
+{
+"order": "emoji 🍜",
+"file": "ramen.glb"
+},
+{
+"order": "emoji 🥟",
+"file": "noodle-box.glb"
+},
+{
+"order": "emoji 🍣",
+"file": "bag-paper.glb"
+},
+{
+"order": "emoji 🍷",
+"file": "wine.glb"
+},
+{
+"order": "emoji ☕",
+"file": "coffee-tray.glb"
+},
+{
+"order": "emoji 🦞",
+"file": "lobster-bag.glb"
+},
+{
+"order": "emoji 🍔",
+"file": "burger.glb"
+},
+{
+"order": "emoji 🍦",
+"file": "icecream.glb"
+},
+{
+"order": "emoji 🍨",
+"file": "icecream.glb"
+},
+{
+"order": "*",
+"file": "bag-paper.glb"
+}
+]
+}
