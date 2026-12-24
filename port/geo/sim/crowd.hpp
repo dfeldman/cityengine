@@ -45,7 +45,7 @@ constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 18
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
 TUNE(double, RUN_SPREAD, 0.7);
 TUNE(double, TW_FOOT_S, 4.5);     // s before the rider's tram: from then on people get off the track
-TUNE(double, TW_FOOT_AIR, 0.6);   // m of air they leave beside the car
+TUNE(double, TW_FOOT_AIR, 0.9);   // m of air they leave beside the car
 TUNE(double, TW_FOOT_PACE, 1.9);  // m/s sideways
 TUNE(double, TW_CYCLE_S, 3);      // s before it: a cyclist close to the track waits beside it
 constexpr double PRAM_SHARE = 0.01, PRAM_GROUPS_PER_PERSON = 0.32, SKATE_OF_RUNNERS = 0.08;

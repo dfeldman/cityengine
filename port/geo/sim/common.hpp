@@ -65,11 +65,11 @@ inline Box boxOf(double x, double z, double heading, Size s) { return {x, z, hea
 constexpr double LEAD_REACH = 0.08;
 /** PORT-ONLY: the track the rider's own car runs over next, from behind its tail on (Trains::rideWay): people, cyclists and cars look at it and get out of the way */
 struct TramWay {
-  static constexpr double STEP = 4; std::vector<Point> p; double nose = 0, half = 1.3, v = 0;   // nose: metres from p[0] to the car's front; half its width; its speed
+  static constexpr double STEP = 4; std::vector<Point> p; double nose = 0, half = 1.3, v = 0, more = 0;   // more: m further aside, the longer it is held; a point that is not known is NAN; nose: metres from p[0] to the car's front; half its width; its speed
   struct At { double lat = 0, ahead = 0, ux = 0, uz = 1; };   // lat: metres to the side, + on (uz, -ux); ahead of the front (beside the car: negative)
   bool empty() const { return p.size() < 2; }
   std::optional<At> at(Point q, double wide) const {
-    std::optional<At> o; if (empty()) return o; for (size_t k = 1; k < p.size(); k++) { const Point a = p[k - 1], b = p[k]; if (std::fabs(b.x - q.x) > wide + STEP || std::fabs(b.z - q.z) > wide + STEP) continue; const double l = jsHypot({b.x - a.x, b.z - a.z}); if (l < 0.5) continue;
+    std::optional<At> o; if (empty()) return o; for (size_t k = 1; k < p.size(); k++) { const Point a = p[k - 1], b = p[k]; if (std::fabs(b.x - q.x) > wide + STEP || std::fabs(b.z - q.z) > wide + STEP) continue; const double l = jsHypot({b.x - a.x, b.z - a.z}); if (!(l >= 0.5)) continue;
       const double ux = (b.x - a.x) / l, uz = (b.z - a.z) / l, f = (q.x - a.x) * ux + (q.z - a.z) * uz, lat = (q.x - a.x) * uz - (q.z - a.z) * ux; if (f < -0.3 || f > l + 0.3 || std::fabs(lat) > wide || (o && std::fabs(o->lat) <= std::fabs(lat))) continue; o = At{lat, (double)(k - 1) * STEP + f - nose, ux, uz}; }
     return o;
   }

@@ -437,7 +437,7 @@ struct QuaysLayer {
     };
     std::vector<QuayWall> near9; std::unique_ptr<WallIndex> own;   // the unmapped ones, with the next tiles' for the joints
     if (steps && !steps->empty()) { const double T = rect.x1 - rect.x0; for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) { const auto it = steps->find(tileKeyStr(std::floor(rect.x0 / T + .5) + a, std::floor(rect.z0 / T + .5) + b)); if (it != steps->end()) near9.insert(near9.end(), it->second.begin(), it->second.end()); } if (!near9.empty()) own = std::make_unique<WallIndex>(near9); }
-    for (const WallIndex* wi : {walls.get(), (const WallIndex*)own.get()}) if (wi) for (size_t wix : wi->inRect(rect)) {
+    for (const WallIndex* wi : {(const WallIndex*)walls.get(), (const WallIndex*)own.get()}) if (wi) for (size_t wix : wi->inRect(rect)) {
       const QuayWall& w = (*wi->ws)[wix];
       const double len = jsHypot({w.bx - w.ax, w.bz - w.az});
       if (len < 0.2) continue;

@@ -110,3 +110,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 
 ## Transit follow-up (queued 23 Dec, start when a helper place is free; notes/trams.md has the steps)
 - SF streetcar 1.37x -> 1.5x (people beside the track); a boarded ride in the game with seconds of missing tiles; the car drives on past what blocks it after 4 s: must not cut through people or cars (they step or pull aside); trams_test, sim_transit_test, traffic tests, long hands-off ride.
+
+## Arcades follow-up (notes/arcades.md)
+- One picture round: vault flap at 48.872143,2.301235, walk fronts 48.84053,2.31821 and 37.76895,-122.44960; then leftovers 48.84615,2.37629 (71 m), 48.83088,2.28928 (39 m), 37.78093,-122.47004 (22 m).
+- Bofill Place de Catalogne: the TypeScript game's manifest on other branches has the same mix-up (montsud.json).

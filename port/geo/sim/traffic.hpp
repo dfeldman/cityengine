@@ -180,13 +180,14 @@ class Traffic {
   void rollOut(Vehicle& v, double dt) {
     double want = 0; const auto a = tramWay.at(v.at, 10);
     if (a && a->ahead < TW_OUT_S * tramWay.v + 10 && (v.speed < 1.5 || v.out > 0.05)) {
-      const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz), s = std::sqrt(jsMax(0, 1 - c * c)), need = tramWay.half + halfWid(v) * c + halfLen(v) * s + TW_GIVE_AIR;
+      const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz), s = std::sqrt(jsMax(0, 1 - c * c)), need = tramWay.half + halfWid(v) * c + halfLen(v) * s + TW_GIVE_AIR + tramWay.more;
       if (std::fabs(a->lat) < need) {
         const auto far = [&](double x, double z) { const double n = x * a->uz - z * a->ux; return std::fabs(n) < 0.2 ? 99.0 : (need - a->lat * (n > 0 ? 1 : -1)) / std::fabs(n); };
         if (v.out > 0.05) want = far(v.outX, v.outZ);
         else { double best = 1e9; const double dx = s > 0.5 ? sh : a->uz, dz = s > 0.5 ? ch : -a->ux; for (int k = -1; k <= 1; k += 2) { const double m = far(dx * k, dz * k); Box b = boxOf(v.at.x + dx * k * m, v.at.z + dz * k * m, v.heading, sizeOf(v)); double cost = m + (s > 0.5 && k < 0 ? 1.5 : 0); for (Vehicle* o : withTrams()) if (o != &v && std::fabs(o->at.x - b.x) < 14 && std::fabs(o->at.z - b.z) < 14 && overlap(b, boxOfV(*o))) { cost += 8; break; } if (cost < best) { best = cost; want = m; v.outX = dx * k; v.outZ = dz * k; } } if (want > 0.05) trackMoved++; }
         want = jsMin(want, 9);
       }
+      if (v.out > 0.05) want = jsMax(want, v.out);   // (not back before it is by)
     }
     const double r = (want > v.out ? +TW_OUT : 0.8) * dt; v.out += clamp(want - v.out, -r, r); v.at.x += v.outX * v.out; v.at.z += v.outZ * v.out;
   }

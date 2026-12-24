@@ -85,7 +85,8 @@ struct Cfg {
 };
 inline Cfg& cfg() { static Cfg c; return c; }
 
-TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42);   // garden_kit.hpp: cell of a group, first and second change of level, m
+TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42); TUNE(double, ROCK_A, 22); TUNE(double, ROCK_B, 55);   // named rocks and boulders: changes of level, m (they were drawn at the finest one at every distance)
+   // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
 struct Group {
   Ref<ArrayMesh> mesh; double ox = 0, oz = 0; float rb = 0, re = 0; PackedFloat32Array buf; int n = 0; int tier = 0; int kind = 0;  // kind 0 tree, 1 palm, 2 plant, 3 crown / core
@@ -520,6 +521,10 @@ class VegShared {
       const double ox = a.g.ox, oz = a.g.oz;
       a.m.insert(a.m.end(), {m4[0], m4[4], m4[8], (float)(m4[12] - ox), m4[1], m4[5], m4[9], m4[13], m4[2], m4[6], m4[10], (float)(m4[14] - oz)});
     };
+    const auto rockLevels = [&](const std::string& part0, double x, const float* m4, int kind, float far) {   // three levels by distance; `part0` ends in LOD0_primitive0
+      const float cut[4] = {0.f, (float)ROCK_A, (float)ROCK_B, far}; std::string part = part0; const size_t at = part.rfind(":LOD0_");
+      for (int l = 0; l < 3; l++) { part[at + 4] = (char)('0' + l); put(20 + l, part, x, m4, kind, cut[l], cut[l + 1], GARDEN_CELL); }
+    };
     // trees and palms: seat on the terrain, then every tier from the same matrices (a tree is in all three tiers' groups; the visibility range picks one)
     if (C.trees || C.palms) {
       std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness));
@@ -582,7 +587,7 @@ class VegShared {
     if (boulders) for (const auto& kv : *boulders) {   // boulders.ts
       const auto& b = kv.second; if (!assets.fileDir.count(kv.first)) continue; const float c = (float)std::cos(b.yaw), s = (float)std::sin(b.yaw), k = (float)b.sx;
       const float m4[16] = {c * k, 0, -s * k, 0, 0, (float)b.sy, 0, 0, s * k, 0, c * k, 0, (float)b.x, (float)b.y, (float)b.z, 1};
-      put(4, geo::veg::treePart(kv.first, 0), b.x, m4, 2, 0.f, (float)C.boulderFar, C.cell[1]);
+      rockLevels(geo::veg::treePart(kv.first, 0), b.x, m4, 2, (float)C.boulderFar);
     }
     // plants: all inside plantThin, one in three out to plantFar (plants.ts update() thins like this in Paris; mobile does it everywhere)
     if (C.plants) {
@@ -624,6 +629,7 @@ class VegShared {
         for (const lmk::Output::Plant& q : *lmPlants) plants.loadNamed(q.species, L);
       }
       const geo::veg::Plants::Out po = plants.update(std::nullopt);
+      std::set<std::string> rockIds; for (const geo::Json& r : rockIdx["rocks"].a) rockIds.insert(geo::veg::treePart(r["file"].s, 0));
       for (const std::string& id : po.order) {
         const bool core = id == "plants:core";
         if (core && !C.core) continue;
@@ -633,6 +639,7 @@ class VegShared {
           const float* m4 = &v[i];
           const bool keep = nm[i / 16] || geo::veg::plantsHash(m4[12], m4[14], 41) <= C.plantKeep;  // plants.ts:556 a landmark's own named plants stay
           out.plants += core ? 0 : 1;
+          if (nm[i / 16] && rockIds.count(id)) { rockLevels(id, m4[12], m4, 2, (float)C.plantFar); continue; }
           put(keep ? 4 : 5, id, m4[12], m4, core ? 3 : 2, 0.f, keep ? (float)C.plantFar : (float)C.plantThin, C.cell[1]);
         }
       }
