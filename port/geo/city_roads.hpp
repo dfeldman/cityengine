@@ -561,6 +561,7 @@ inline void townLane(TileBuild& T, const std::vector<CityPoint>& pts, double off
 }
 inline void townStopWord(TileBuild& T, const std::vector<CityPoint>& pts, double s, double left) {   // STOP, read by who drives towards the junction: its foot is the far end, its right the arm's left
   static const double G[4][5][4] = {{{0, 0, 1, .14}, {.72, .14, 1, .43}, {0, .43, 1, .57}, {0, .57, .28, .86}, {0, .86, 1, 1}}, {{.36, 0, .64, .86}, {0, .86, 1, 1}, {}, {}, {}}, {{0, 0, 1, .14}, {0, .14, .28, .86}, {.72, .14, 1, .86}, {0, .86, 1, 1}, {}}, {{0, 0, .28, 1}, {.28, .43, 1, .57}, {.72, .57, 1, .86}, {.28, .86, 1, 1}, {}}};
+  if (town::counting()) { const LinePoint p = alongLine(pts, s + town::WORD_H); std::fprintf(stderr, "STOPWORD %s %.1f,%.1f from %.2f,%.2f left %.1f\n", T.k.c_str(), p.x, p.z, p.ux, p.uz, left); }
   const double W = town::WORD_W, H = town::WORD_H, lw = W / 4 * 0.74; const auto at = [&](double x, double y) { const LinePoint p = alongLine(pts, s + H * (1 - y)); const double l = left - W / 2 + x; return V3{p.x - p.uz * l, 0.064, p.z + p.ux * l}; };
   for (int i = 0; i < 4; i++) for (const auto& r : G[i]) if (r[2] > 0) { const double x0 = i * W / 4 + r[0] * lw, x1 = i * W / 4 + r[2] * lw; T.markings.quad({at(x0, r[3]), at(x0, r[1]), at(x1, r[1]), at(x1, r[3])}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, V3c{0.88, 0.87, 0.82}, 0); }
 }
