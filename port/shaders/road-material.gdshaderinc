@@ -468,14 +468,17 @@ void fragment() {
       hill_ = mix(hill_, tr_lin(vec3(0.43, 0.37, 0.30)) * (0.75 + 0.5 * tr_noise(h_ * 0.09 + 5.0)), (1.0 - smoothstep(0.55, 0.70, up_)) * smoothstep(0.35, 0.6, tr_noise(h_ * 0.05 + 21.0)));   // bare rock where it is steepest
       marin_ *= 0.45 + 0.55 * smoothstep(0.04, 0.4, px_); base = mix(base, pow(max(hill_, vec3(0.0)), vec3(1.0 / 2.2)), marin_); lwOn *= 1.0 - marin_; bank *= 1.0 - 0.85 * marin_;
     }
+    // the ocean's cliffs (Cliff House to the Golden Gate) and the bank under the seawall: one ground by slope, no lawn in it; a wide ragged change of kind, by the smoothed normal alone
+    float wild_ = (1.0 - smoothstep(-8690.0, -8640.0, vWorld.x)) * smoothstep(-3200.0, -3150.0, vWorld.z) * (1.0 - smoothstep(-300.0, 0.0, vWorld.z)); vec2 w_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
+    if (wild_ > 0.001) { float n_ = (tr_noise(w_ * 0.23 + 3.0) - 0.5) * 0.16 + (tr_noise(w_ * 0.9) - 0.5) * 0.12 + (tr_noise(w_ * 4.1 + 7.0) - 0.5) * 0.08; up_ = mix(up_, clamp(vNormal.y, 0.0, 1.0), wild_); e_ = mix(e_, n_, wild_); bank = max(bank, wild_); }
     if (bank > 0.001) {
-      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(0.66, 0.80, up_ + e_), rock = 1.0 - smoothstep(mix(0.42, 0.56, sea), mix(0.62, 0.76, sea), up_ + e_ * 1.5);   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
+      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(mix(0.66, 0.62, wild_), mix(0.80, 0.96, wild_), up_ + e_), rock = 1.0 - smoothstep(mix(mix(0.42, 0.56, sea), 0.58, wild_), mix(mix(0.62, 0.76, sea), 0.88, wild_), up_ + e_ * 1.5);   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
       vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
       float big_ = tr_noise(q_ * 0.33), mid_ = tr_noise(q_ * 1.7), fine_ = tr_noise(q_ * 9.0), px_ = max(length(dFdx(vRel)), length(dFdy(vRel))), nearB = 1.0 - smoothstep(0.03, 0.15, px_);
       vec3 al = mix(tr_lin(vec3(0.50, 0.43, 0.33)), tr_lin(vec3(0.70, 0.62, 0.48)), sea * soft_) * (0.78 + 0.44 * mid_), nm_ = bn * sign(bn.y + 1e-5); float ro_ = 0.95;
       tr_lay(M_SOIL, 0.0, 0.8, 0.0, 0.0, 0.0, vWorld, dFdx(vWorld), dFdy(vWorld), nm_, al, nm_, ro_);
       float bed = vWorld.y * 1.9 + big_ * 2.2 + vWorld.x * 0.35; al = mix(al, tr_lin(vec3(0.47, 0.41, 0.34)) * (0.62 + 0.5 * mid_ + 0.22 * smoothstep(0.35, 0.5, abs(fract(bed) - 0.5)) * nearB), rock * (1.0 - 0.4 * sea * soft_));      // greywacke in tilted beds
-      float grows = smoothstep(0.40, 0.56, big_ * 0.62 + mid_ * 0.38 + 0.13 * sea - 0.16 * rock);
+      float grows = smoothstep(mix(0.40, 0.34, wild_), mix(0.56, 0.70, wild_), big_ * 0.62 + mid_ * 0.38 + 0.13 * sea - 0.16 * rock);
       vec3 scrub = mix(tr_lin(vec3(0.27, 0.31, 0.17)), tr_lin(vec3(0.42, 0.42, 0.25)), smoothstep(0.35, 0.7, tr_noise(q_ * 0.8 + 17.0))), ice = mix(tr_lin(vec3(0.34, 0.45, 0.20)), tr_lin(vec3(0.52, 0.30, 0.19)), smoothstep(0.55, 0.75, tr_noise(q_ * 0.6 + 31.0)) * 0.8); ice = mix(ice, tr_lin(vec3(0.66, 0.62, 0.40)), smoothstep(0.60, 0.72, tr_noise(q_ * 0.21 + 5.0)));
       al = mix(al, mix(scrub, ice, sea * (0.25 + 0.5 * soft_)) * mix(1.0, 0.55 + 0.9 * fine_, nearB), grows);
       base = mix(base, pow(max(al, vec3(0.0)), vec3(1.0 / 2.2)), bank); lwOn *= 1.0 - bank;

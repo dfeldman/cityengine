@@ -13,6 +13,11 @@ using namespace geo::shore;
 static double wsum(const std::vector<double>& a) { double s = 0; for (size_t i = 0; i < a.size(); i++) s += a[i] * (double)((i % 97) + 1); return s; }
 static std::vector<ShorePoint> pts(const Json& flat) { std::vector<ShorePoint> o; for (size_t i = 0; i + 1 < flat.a.size(); i += 2) o.push_back({flat.a[i].n, flat.a[i + 1].n}); return o; }
 
+#ifdef __linux__
+static constexpr double REV_EPS = 1e-8;   // (sums over a whole tile against a golden made on a Mac, whose libm rounds otherwise)
+#else
+static constexpr double REV_EPS = 1e-9;
+#endif
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "san-francisco";
   const Json index = Json::parse(readFile("public/cities/" + city + "/v3/index.json"));
@@ -75,7 +80,7 @@ int main(int argc, char** argv) {
       }
       Json m = Json::object(); m.set("tile", Json(tile)); m.set("runs", runs); m.set("nv", Json((double)P.size() / 3)); m.set("ni", Json((double)I.size()));
       m.set("P", Json(wsum(P))); m.set("C", Json(wsum(C))); m.set("I", Json(wsum(I)));
-      if (auto d = jsonDiff(rv, m, 1e-9); !d.empty()) fail("rev", tile + " " + d);
+      if (auto d = jsonDiff(rv, m, REV_EPS); !d.empty()) fail("rev", tile + " " + d);
     }
   }
   size_t nfiled = filed.size();

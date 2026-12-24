@@ -11,6 +11,7 @@
 #include "terrain.hpp"
 #include "grade.hpp"
 #include "carriageways.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
@@ -24,7 +25,7 @@ static Json segJ(const CwSeg& s) {
   return o;
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));

@@ -5,10 +5,11 @@
 #include "city_bridges.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "neuilly-mini";
   lt::Bake B(city);
   std::ifstream f("port/golden/out/covers-" + city + ".jsonl");

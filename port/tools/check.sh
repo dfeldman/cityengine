@@ -10,7 +10,7 @@ LIBS=${LIBS:--lz}
 mkdir -p port/build
 # test name | args (one run per line); env prefix allowed
 RUNS=(
-  "caps_test|" "tiles_test|" "facade_test|" "roofs_test|" "terrain_test|" "grade_test|"
+  "caps_test|" "tiles_test|" "facade_test|" "roofs_test|" "terrain_test|" "grade_test|" "open_ground_test|"
   "rec_building_test|" "rec_callsite_test|" "callsite_extra_test|" "rec_city_helpers_test|"
   "city_buildings_test|" "city_state_test|cite-mini" "city_state_test|sf-mini"
   "city_ground_test|cite-mini" "city_roads_test|cite-mini" "city_roads_test|maillot-mini"

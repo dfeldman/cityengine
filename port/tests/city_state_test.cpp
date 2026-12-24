@@ -6,6 +6,7 @@
 #include <fstream>
 #include "city_state.hpp"
 #include "compare.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
@@ -95,7 +96,7 @@ static void dumpState(City& c, const std::string& stage) {
   { Json j = Json::array(); for (auto& kv : c.gradeRefs) { Json r = Json::array(); r.push(N(kv.first)); r.push(N(kv.second)); j.push(r); } cmp(S("gradeRefs"), want(S("gradeRefs")), j); }
 }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   std::ifstream gf("port/golden/out/city-state-" + city + ".jsonl");

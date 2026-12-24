@@ -131,7 +131,7 @@ vec3 tr_street(vec3 p, vec3 n) {
     sum += 1.0 - most; }
   sum /= 3.0; return mix(TR_SHUT, TR_FREE, sum) * mix(vec3(1.14, 1.0, 0.8), vec3(1.0), sum);   // (what comes off the houses is warmer than the sky)
 }
-const vec3 TR_CITYGLOW = vec3(0.75, 0.95, 1.45);   // at full night the glow of the city in the sky, this much more of the open sky's light: squares, parks and quays away from the lamps are dim and blue, not black
+const vec3 TR_CITYGLOW = vec3(1.15, 1.35, 1.90);   // at full night the glow of the city in the sky, this much more of the open sky's light: squares, parks and quays away from the lamps are dim and blue, not black
 vec3 tr_glow() { return TR_FILL * (vec3(1.0) + TR_CITYGLOW * smoothstep(0.6, 1.0, tr_night)); }
 vec3 tr_ambient(vec3 p, vec3 n) {
   if (tr_pwin(1).w < 0.5 && tr_pwin(0).w < 0.5) return max(tr_open(n) * tr_street(p, n), tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * tr_glow();

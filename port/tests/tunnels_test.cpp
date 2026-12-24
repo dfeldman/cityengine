@@ -5,10 +5,11 @@
 #include "sf_tunnels.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   lt::Bake B(city);
   const std::string gpath = "port/golden/out/tunnels-" + city + (argc > 2 && std::string(argv[2]) == "sf" ? "-sf" : "") + ".jsonl";

@@ -6,6 +6,7 @@
 #include "compare.hpp"
 #include "prepare.hpp"
 #include "tile_golden.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
@@ -14,7 +15,7 @@ using namespace geo;
 
 static uint32_t hexv(const std::string& s) { return (uint32_t)std::strtoul(s.c_str(), nullptr, 16); }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   tg::changed() = {{"street:", "furniture and planting of the port"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";

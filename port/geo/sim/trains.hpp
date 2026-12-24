@@ -211,7 +211,7 @@ class Trains {
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
-    Link back; double joinAt = 0; /* where on its own way the join to `back` lies */ std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
+    Link back; std::array<double, 3> rest{0, 0, 0}; /* with `shift`, after a line's end: what the track beside ends short, and its height */ double joinAt = 0; /* where on its own way the join to `back` lies */ std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
       // path: the ways ahead; ended: no way beyond the last; role: Role
     double since = 1e9; int home = -1; double turnBy = M_PI /* how far it turns at a line's end: the track beside is not quite parallel */, cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
@@ -698,6 +698,7 @@ class Trains {
     }
     return -1;
   }
+  static double crossed(const Train& t, double d) { const double k = jsMax(0, jsMin(1, (t.cross - d) / CROSS_M)); return t.cross > 0 ? k * k * (3 - 2 * k) : 0; }
   /** the ends of two ways that meet lie up to JOIN_M apart: both are bent towards the middle over TR_JOIN_BLEND metres, so that a car, its seat and its height run through. What to add d metres before it: x, height, z */
   std::array<double, 3> joinShift(const Train& t, double d) const {
     std::array<double, 3> o{0, 0, 0}; const auto yOf = [&](const Rail& q, double z, const Point& p) { return q.heights ? profileAt(q.points, &*q.heights, z).y : heightAt ? heightAt(p.x, p.z) : 0.0; };
@@ -720,11 +721,12 @@ class Trains {
     else { const bool on = false; const Train::Link& l = t.back; const double over = bj > 0 ? bj : s < 0 ? -s : s - r.length; if (l.rail >= 0 && !rails[l.rail].dead) { const Rail& q = rails[l.rail]; const double z = l.enter + (on ? l.dir : -l.dir) * over; if (z >= 0 && z <= q.length) p = along(q.points, z); else if (over < 60) p = along(q.points, z); } else if (over < 0.5) p = along(r.points, s); }
     if (p) { const auto o = joinShift(t, d); p->x += o[0]; p->z += o[2]; }
     if (p && t.cross > 0 && t.shift != 0) { const Point u = dirAt(r, jsMax(0, jsMin(r.length, s)), t.dir); const double k = jsMax(0, jsMin(1, (t.cross - d) / CROSS_M)), o = t.shift * k * k * (3 - 2 * k); p->x += u.z * o; p->z -= u.x * o; }
+    if (p && t.cross > 0) { const double k = crossed(t, d); p->x += t.rest[0] * k; p->z += t.rest[2] * k; }
     return p;
   }
   Point netAt(const Train& t, double d) const { if (const auto p = netTry(t, d)) return *p; const Rail& r = rails[t.rail]; return along(r.points, jsMax(0, jsMin(r.length, t.s + t.dir * d))); }
   double netY(const Train& t, double d) const {
-    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; const Rail* q = &r; double z = jsMax(0, jsMin(r.length, s)); const double bj = behindJoin(t, d), dy = joinShift(t, d)[1];
+    const Rail& r = rails[t.rail]; const double s = t.s + t.dir * d; const Rail* q = &r; double z = jsMax(0, jsMin(r.length, s)); const double bj = behindJoin(t, d), dy = joinShift(t, d)[1] + t.rest[1] * crossed(t, d);
     if (bj > 0 || s < 0 || s > r.length) if (bj <= 0 && d > 0) { int j; double w = z; beyond(t, s < 0 ? -s : s - r.length, j, w); if (j >= 0) { q = &rails[j]; z = jsMax(0, jsMin(q->length, w)); } } else { const Train::Link& l = t.back; if (l.rail >= 0 && !rails[l.rail].dead) { q = &rails[l.rail]; z = jsMax(0, jsMin(q->length, l.enter - l.dir * (bj > 0 ? bj : s < 0 ? -s : s - r.length))); } }
     if (q->heights) return profileAt(q->points, &*q->heights, z).y + dy; const Point p = along(q->points, z); return heightAt ? heightAt(p.x, p.z) + dy : 0;
   }
@@ -756,8 +758,8 @@ class Trains {
       const Rail& q = rails[j]; if ((int)j == t.rail || q.dead || q.kind != r.kind || q.length < 20) continue; const auto s = stopAlong(q.points, p, best); if (!s) continue; const int f = runs((int)j);
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
-    t.s = e; const double was = netHeading(t); if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
-    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (cars == 1 && seen) { t.spin = 0; t.turnBy = std::remainder(netHeading(t) - was, 2 * M_PI); if (t.turnBy <= 0) t.turnBy += 2 * M_PI; t.spin = -M_PI; t.wait = jsMax(t.wait, +TR_SPIN_S); }
+    t.s = e; const double was = netHeading(t), wasY = netY(t, 0); const Point from = netAt(t, 0); t.rest = {0, 0, 0}; if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
+    t.back = {}; t.path.clear(); if (bi >= 0) { const Point now = netAt(t, 0); const double nowY = netY(t, 0); t.rest = {from.x - now.x, wasY - nowY, from.z - now.z}; } t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (cars == 1 && seen) { t.spin = 0; t.turnBy = std::remainder(netHeading(t) - was, 2 * M_PI); if (t.turnBy <= 0) t.turnBy += 2 * M_PI; t.spin = -M_PI; t.wait = jsMax(t.wait, +TR_SPIN_S); }
     if (t.role == Mine) lineEnd = false;
   }
   /** a car to about SPACE_M of track, and none on a stub that leads nowhere */

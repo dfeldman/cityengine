@@ -12,7 +12,7 @@ TUNE(double, WK_SMALL, 0.075);       // of the others: a few cones, a skip, bags
 TUNE(double, WK_STEEP, 0.045); TUNE(double, WK_STEEP_SMALL, 0.09);   // no set, no small one where the street is steeper
 TUNE(double, WK_SET_WALK, 0.05); TUNE(double, WK_SMALL_WALK, 0.10);   // the same of the 5 m steps along San Francisco's broad pavements (most fall out: driveways, trees)
 TUNE(double, WK_WALK, 2.95); TUNE(double, WK_KERB, 0.18);   // m of pavement it takes; m from the kerb to the works
-TUNE(double, WK_LINE, 0.95);         // m from the middle line of a street to any piece
+TUNE(double, WK_LINE, 1.25);         // m from the middle line of a street to any piece (the line that is ridden can lie half a metre beside it where streets meet)
 TUNE(double, WK_ROOM, 26);           // m from a set to any other works
 inline double draw(double id, unsigned salt) { uint32_t h = (uint32_t)(int64_t)id ^ (salt * 2654435761u); h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h / 4294967296.0; }
 /** San Francisco: places on the kerb side of broad pavements, already chosen (works 1 or 3); needs pots::ready() of the tile */

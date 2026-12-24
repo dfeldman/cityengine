@@ -61,6 +61,7 @@ int main(int argc, char** argv) {
     const std::vector<double> ring{mx - r, mz, mx, mz - r, mx + r, mz, mx, mz + r};
     Options od = base; od.dry = [&](double x, double z) { return inRing(ring, x, z); };
     auto dcells = rasterTile(td.areas, &td.edges, rect, od, td.courts); for (uint8_t& x : dcells) if (x == 5) x = 0;   // (5: dry grass of the port; the old game left it bare)
+    for (auto& x : dcells) if (x == 5) x = GRASS_MEADOW;   // (dry grass has its own kind, 5, since 5b371fec; the old game drew it as meadow)
     auto dcnt = count(dcells);
     bool dok = fnvBytesAll(dcells.data(), dcells.size()) == hexv(t["hd"].s);
     for (int k = 0; k < 5; k++) dok = dok && dcnt[k] == (int)t["cntd"][k].n;

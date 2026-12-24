@@ -76,7 +76,7 @@ inline double cableY(double z) {
 }
 
 TUNE(int, CABLE_LIGHTS, 4); TUNE(double, CABLE_LIGHT, 0.28); TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
-TUNE(double, TOWER_LIT, 0.9); TUNE(double, TOWER_LIT_TOP, 0.35);   // after dark: how bright at the roadway, what is left at the top
+TUNE(double, TOWER_LIT, 1.9); TUNE(double, TOWER_LIT_TOP, 0.9);   // after dark: how bright at the roadway, what is left at the top
 // golden-gate.ts:84 one tower, centred at z = zc, standing on its pier top at y = y0
 inline void tower(MeshBuilder& out, double zc, double y0) {
   const double deck = goldenGateDeckY(MAIN / 2); const size_t first = out.positions.size() / 3;

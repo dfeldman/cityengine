@@ -4,10 +4,11 @@
 #include "landmarks/sf_lyon_steps.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   std::unique_ptr<stairs::StairsLayer> layer;
   auto build = [&](lt::Bake& B, const Near& near, const Rect& rect, const std::string&) {
     if (!layer) { layer.reset(new stairs::StairsLayer()); layer->terrain = B.c->terrain.get(); layer->special = lyon::specialStairway; for (const Json& r : B.c->region["rainbowStairs"].a) { const Point q = B.c->proj->toLocal({r["lat"].n, r["lon"].n}); layer->painted.push_back({q.x, q.z, r["radius"].n}); } if (B.c->regionId != "paris") layer->named = {"Lyon Street"}; }

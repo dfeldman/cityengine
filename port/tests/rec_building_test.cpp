@@ -15,7 +15,8 @@ using namespace geo;
 
 static std::optional<double> numOrNone(const Json& j) { return j.type == Json::Num ? std::optional<double>(j.n) : std::nullopt; }
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tune::apply({{"buildings.BURY_RAISE", 0}});   // (openings of a storey a climbing street buries stand at the pavement since 5e8e63f2: the TypeScript has plain wall there)
+ 
   const std::string file = argc > 1 ? argv[1] : "port/golden/out/rec-cite-mini.jsonl";
   loadStyles("src/city/styles.json");
   const AtlasManifest atlas = AtlasManifest::fromJson(Json::parse(readFile("public/facades/atlas.json")));
@@ -131,7 +132,9 @@ int main(int argc, char** argv) {
       setWallGround(nullptr);
       std::string d = recMbDiff(rec, 0, out);
       if (d.empty()) {  // U2 (recMbDiff leaves it out)
-        const std::vector<double> w = recNums(rec["mb"][(size_t)0]["U2"]);
+        std::vector<double> w = recNums(rec["mb"][(size_t)0]["U2"]);
+        // the house's number in U2's second half is kept off the half steps of 1/64 since 2a08ba2c (the shaders' floor() speckled there): the same shift on the recorded one
+        const double u = (double)(uint32_t)imul((double)toInt32(seed), 2654435761.0) / 4294967296.0, sd0 = 0.75 + 62.5 * u, shift = (std::floor(sd0 + .5) + (sd0 - std::floor(sd0 + .5)) * .2) / 64 - (0.001 + 0.998 * u); for (size_t i = 1; i < w.size(); i += 2) w[i] += shift;
         if (w.size() != out.uvs2.size()) d = "U2 length want " + std::to_string(w.size()) + " got " + std::to_string(out.uvs2.size());
         // (port) the codes the recorded web version does not know, whole numbers on top of its value: the window's number and the closed corner (buildings.hpp WINDOW_CODE, CORNER_CODE)
         else for (size_t i = 1; i < w.size(); i += 2) if (out.uvs2[i] >= CORNER_CODE) { double& v = out.uvs2[i]; v -= WINDOW_CODE * std::floor(v / WINDOW_CODE); if (v >= CORNER_CODE) v -= CORNER_CODE; coded++; }

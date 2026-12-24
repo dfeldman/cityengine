@@ -46,7 +46,8 @@ TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere 
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
 TUNE(double, DECK_LONG, 150);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
-TUNE(double, DECK_FOLK, 3); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
+TUNE(double, DECK_LANE, 0.95); TUNE(double, DECK_WHEEL, 0.5); TUNE(double, DECK_SWAY, 0.45);   // m from the middle of a walk 3.6 m wide between its rails
+TUNE(double, DECK_FOLK, 4); TUNE(double, DECK_OTHER, 1.5); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
@@ -217,12 +218,12 @@ class Crowd {
     const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;
-      const bool deck = longDeck(e); double win0 = 0, win1 = e.length; bool deckFill = false;
+      const bool deck = longDeck(e); double win0 = 0, win1 = e.length, folk = DECK_FOLK; bool deckFill = false;
       if (deck) {   // the whole bridge is one edge of 2.8 km: only the stretch round the rider has people
         auto& left = deckLook[e.id]; if (populated.count(e.id) && (left -= dt) > 0) continue;
         left = DECK_EVERY; double d = INFINITY, at = 0, run = 0;
         for (size_t i = 1; i < e.points.size(); i++) { const Point p = e.points[i - 1], q = e.points[i]; const double dx = q.x - p.x, dz = q.z - p.z, l = std::sqrt(dx * dx + dz * dz), t = l > 0 ? jsMax(0, jsMin(1, ((rider.x - p.x) * dx + (rider.z - p.z) * dz) / (l * l))) : 0, dd = distance(rider, {p.x + dx * t, p.z + dz * t}); if (dd < d) d = dd, at = run + t * l; run += l; }
-        if (d > cfg.range) { populated.erase(e.id); continue; }
+        if (d > cfg.range) { populated.erase(e.id); continue; } if (d > 8) folk = DECK_OTHER;
         win0 = jsMax(0, at - cfg.range); win1 = jsMin(e.length, at + cfg.range); deckFill = !populated.count(e.id);
       } else
       if (populated.count(e.id)) continue;
@@ -237,8 +238,8 @@ class Crowd {
       if (!deck && e.foot && bridge(e)) continue;
 
       Rng r((double)(toInt32((double)e.id) ^ (int32_t)0x51ed270b ^ imul((double)(++generation), (double)0x9e3779b9)), 0x2545f491u);
-      double want = deck ? (win1 - win0) / 1000 * cfg.perKm * DECK_FOLK : (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
-      if (deck && !deckFill) { for (auto& w : walkers) if (w->edgeId == e.id && !w->leader) want--; want = jsMax(0, want); }
+      double want = deck ? (win1 - win0) / 1000 * cfg.perKm * folk : (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
+      if (deck && !deckFill) { for (auto& w : walkers) if (w->edgeId == e.id && !w->leader && distance(w->at, rider) < cfg.range) want--; want = jsMax(0, want); }
       int n = (int)std::floor(want);
       if (r() < want - n && !(deck && !deckFill)) n++;
       for (int i = 0; i < n; i++) {
@@ -453,13 +454,14 @@ class Crowd {
       const double len = jsOr1(jsHypot({dx, dz}));
       dx /= len; dz /= len;
       w.heading = w.dir > 0 ? std::atan2(dx, dz) : std::atan2(-dx, -dz);
-      const double lane = w.kind == WalkerKind::Cycle ? cycleLane(eNow)
+      const bool deckNow = longDeck(eNow);   // PORT-ONLY: between the rails: people to the sides, wheels nearer the middle
+      const double lane = deckNow ? (w.kind == WalkerKind::Cycle ? DECK_WHEEL : DECK_LANE) : w.kind == WalkerKind::Cycle ? cycleLane(eNow)
         : eNow.foot ? 0
         : bridge(eNow) ? jsMax(0.6, eNow.width / 2 - 0.5) : eNow.width / 2 + eNow.walk * 0.5;
-      const double vergeGoal = w.yielding ? 0.7 : 0;
+      const double vergeGoal = w.yielding ? (longDeck(eNow) ? 0.3 : 0.7) : 0;
       const double v0 = w.verge ? *w.verge : 0;
       w.verge = v0 + jsMax(-dt * 1.2, jsMin(dt * 1.2, vergeGoal - v0));
-      const double halfWalk = (w.kind == WalkerKind::Cycle ? 0.4 : eNow.foot ? jsMax(0.3, eNow.width / 2 - 0.3) : jsMax(0.2, eNow.walk / 2 - 0.25)) + *w.verge;
+      const double halfWalk = (w.kind == WalkerKind::Cycle ? 0.4 : deckNow ? DECK_SWAY : eNow.foot ? jsMax(0.3, eNow.width / 2 - 0.3) : jsMax(0.2, eNow.walk / 2 - 0.25)) + *w.verge;
       const double keepGoal = eNow.foot && w.kind != WalkerKind::Cycle && !w.yielding ? w.side * jsMax(0, eNow.width / 2 - 0.3) * 0.55 : 0;
       w.keepNow = !w.keepNow ? keepGoal : *w.keepNow + jsMax(-dt * 1.2, jsMin(dt * 1.2, keepGoal - *w.keepNow));
       const double keep = *w.keepNow;
