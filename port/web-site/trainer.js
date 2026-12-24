@@ -23,7 +23,7 @@
   // the keys, when the framing page has the focus and we have not (its half: the 'focus' message)
   if (framed) setInterval(() => { if (!document.hasFocus()) parent.postMessage({ dh: 'focus' }, host) }, 500)
   // ---- the cards: big, short, never a question that must be answered
-  const card = document.createElement('div'); card.style.cssText = 'position:fixed;left:50%;top:14vh;transform:translateX(-50%);z-index:20;max-width:80vw;padding:20px 32px;border-radius:20px;background:#121a26e6;color:#eef3f8;font:600 26px/1.35 system-ui,sans-serif;text-align:center;display:none;white-space:pre-line'
+  const card = document.createElement('div'); card.style.cssText = 'position:fixed;left:50%;top:27vh;transform:translateX(-50%);z-index:20;max-width:80vw;padding:20px 32px;border-radius:20px;background:#121a26e6;color:#eef3f8;font:600 26px/1.35 system-ui,sans-serif;text-align:center;display:none;white-space:pre-line'
   document.body.append(card); let shown = ''
   const show = t => { if (t !== shown) { shown = t; card.textContent = t; card.style.display = t ? 'block' : 'none'; if (t) log('card: ' + t.replace(/\n/g, ' / ')) } }
   // ---- the session

@@ -22,7 +22,7 @@ static bool on_ = false, held = false, placed = false; static double watts = 0, 
 bool on() { return on_; } double cadence() { return cad; } double heart() { return heart_; }
 void step(godot::RidePort* r, double dt, double grade) {
   double v[8]; if (!(on_ = web_trainer(v) != 0)) return;
-  if (!placed) { placed = true; if (v[5] || v[6]) { double x, z; const auto p = r->place(); if (p.ok && r->to_xz(v[5], v[6], x, z) && std::hypot(x - p.x, z - p.z) > RESUME_FAR) r->go_to_xz(x, z); } }   // where the last ride stopped, on whatever computer that was
+  if (!placed && r->place().ok) { placed = true; if (v[5] || v[6]) { double x, z; const auto p = r->place(); if (r->to_xz(v[5], v[6], x, z) && std::hypot(x - p.x, z - p.z) > RESUME_FAR) r->go_to_xz(x, z); } }   // where the last ride stopped, on whatever computer that was
   // one reading a second, eased; none (a dropout, a lost line) is no push: the ride rolls out and waits
   const double want = v[3] ? 0 : std::clamp(v[0], 0.0, (double)WATTS_MOST); watts += (want - watts) * (1 - std::exp(-dt / WATTS_TAU)); if (want == 0 && watts < 3) watts = 0;
   r->set_power(watts); cad = v[1]; heart_ = v[2]; grade_ += (grade - grade_) * (1 - std::exp(-dt / GRADE_TAU));

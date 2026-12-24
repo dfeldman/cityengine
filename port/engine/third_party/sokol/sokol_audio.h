@@ -2201,7 +2201,7 @@ _SOKOL_PRIVATE bool _saudio_coreaudio_backend_init(void) {
         /* activate audio session */
         AVAudioSession* session = [AVAudioSession sharedInstance];
         SOKOL_ASSERT(session != nil);
-        [session setCategory: AVAudioSessionCategoryPlayback error:nil];
+        [session setCategory: AVAudioSessionCategoryAmbient withOptions: AVAudioSessionCategoryOptionMixWithOthers error:nil];   /* cityride: was Playback, which stops the podcast of another app the moment the session is active */
         [session setActive:true error:nil];
 
         /* create interruption handler */

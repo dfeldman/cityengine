@@ -51,6 +51,28 @@ HAND = {'gw_lobby': 'return vec4(0.34, 0.31, 0.27, 0.0);', 'gw_room': 'return ve
   highp float bar_ = 0.03 + 0.03 * w.mull, m_ = max(1.0 - smoothstep(bar_, bar_ + w.f.x + 0.004, e_.x), 1.0 - smoothstep(bar_, bar_ + w.f.y + 0.004, e_.y)); m_ = mix(0.12, m_, k_) * step(0.05, w.mull); highp float sp_ = w.span > 0.0 && !w.hall ? mix(w.span, step(q_.y, w.span), k_) : 0.0;
   highp float bl_ = mix(0.15, step(h_, 0.42) * step(0.25 + 0.7 * l_, q_.y), k_); highp vec3 in_ = (vec3(0.055, 0.050, 0.043) + 0.12 * w.glass) * (0.7 + 0.6 * l_ * k_); in_ = mix(in_, w.blind * 0.45, bl_) * amb_; in_ = mix(in_, w.glass * 0.30 * amb_, sp_);
   in_ += night_ * mix(0.35, step(0.62, l_), k_) * vec3(1.0, 0.76, 0.48) * 0.45 * (1.0 - 0.6 * sp_); highp float co_ = w.coat + (1.0 - w.coat) * pow(1.0 - nv_, 5.0); return mix(mix(in_, tr_mirror(p_, r_), co_), w.metal * amb_, m_);'''}
+# A landmark's or a San Francisco house's walls: each material only says which scan, how much, its blocks and tones (lLate, lHow, lCut); late_() lays it once, after lmLook (each lmLay written out a dozen times was what cost)
+LATE = {'lmBrick': 'highp float L_ = dot(m.alb, vec3(0.3, 0.59, 0.11)), w_ = hash2(floor(m.alb.xy * 90.0) + 3.0); m.rough = 0.88; if (lWall) lLate = m.alb.y > 0.62 * m.alb.x ? 38 : L_ < 0.055 ? 37 : w_ < 0.35 ? 35 : w_ < 0.6 ? 36 : 34; lHow = vec3(1.0, 1.0, 0.40); m.alb = mix(m.alb, L_ * vec3(1.35, 0.95, 0.72), 0.28);',
+  'lmConcrete': 'm.rough = 0.88; lLate = lWall ? (hash2(floor(m.alb.xy * 90.0) + 3.0) < 0.5 ? 69 : 67) : 6; lHow = vec3(0.65, 0.7, 0.0); if (lWall && min(lS.x, lS.y) > 1.0) lCut = vec4(3.0, 1.8, 0.0, 0.010);',
+  'lmGranite': 'm.rough = mix(0.72, 0.34, gloss); m.f0 = 0.045; lLate = lWall ? 21 : 22; lHow = vec3(0.8, 0.3, 0.0); if (lWall) lCut = vec4(1.5, 0.9, 0.0, 0.006);',
+  'lmTerracotta': 'm.rough = 0.45; m.f0 = 0.05; lLate = 1; lHow = vec3(0.25, 0.25, 0.0); if (lWall && min(lS.x, lS.y) > 0.3) lCut = vec4(0.60, 0.45, 0.5, 0.006);',
+  'lmTile': 'm.rough = 0.8; lLate = 1; lHow = vec3(0.4, 0.4, 0.0); lCut = vec4(0.22, 0.30, 0.5, 0.012);', 'lmCopper': 'm.rough = 0.62; lLate = 63; lHow = vec3(0.6, 0.4, 0.0); if (min(lS.x, lS.y) > 0.9) lCut = vec4(0.6, 1.8, 0.0, 0.012);',
+  'lmBoards': 'm.rough = 0.55; lLate = 4; lHow = vec3(0.3, 0.4, 0.0); if (lWall && min(lS.x, lS.y) > 0.5) lCut = vec4(3.4, 0.14, 0.37, 0.012);', 'lmPlanks': 'm.rough = 0.72; lLate = 54; lHow = vec3(0.6, 0.6, 0.0); lCut = lWall && lS.x < 3.5 ? vec4(0.14, 40.0, 0.0, 0.006) : vec4(2.6, 0.20, 0.37, 0.006);',
+  'lmMetal': 'highp float L_ = dot(paint, vec3(0.3, 0.59, 0.11)); m.rough = L_ < 0.24 ? 0.46 : 0.5; m.f0 = 0.045; lLate = 59; lHow = vec3(0.6, 0.4, 0.0); if (lLand && lWall && min(lS.x, lS.y) > 2.2 && L_ > 0.3) lCut = vec4(1.2, 2.4, 0.0, 0.010);',
+  'bwWall': 'm.rough = 0.8; lLate = kind == 5 ? 1 : kind == 0 ? 69 : 59; lHow = vec3(0.6, 0.6, 0.0); lCut = kind == 0 ? vec4(3.0, 1.8, 0.0, 0.018) : kind == 1 ? vec4(0.20, 0.10, 0.0, 0.006) : kind == 3 ? vec4(0.20, 3.6, 0.0, 0.03) : kind == 6 ? vec4(1.30, 0.62, 0.5, 0.018) : kind == 5 ? vec4(4.2, 3.4, 0.0, 0.012) : vec4(3.0, 1.2, 0.0, 0.018);'}
+LATE_DO = '''void late_(inout TrMat m, inout highp vec2 lean, highp vec3 gx, highp vec3 gy) {
+  highp vec3 c_ = m.alb; if (lCut.x > 0.0) { highp vec2 q_ = lP / lCut.xy; q_.x += lCut.z * floor(q_.y); highp vec2 i_ = floor(q_), f_ = q_ - i_, e_ = min(f_, 1.0 - f_) * lCut.xy, b_ = max(lF, vec2(1e-3)), g_ = 1.0 - clamp((e_ - 0.5 * lCut.w) / b_ + 0.5, 0.0, 1.0); g_ *= min(vec2(1.0), lCut.w / b_);
+    highp float k_ = 1.0 - smoothstep(0.35, 1.1, max(lF.x / lCut.x, lF.y / lCut.y)); c_ *= (1.0 + 0.10 * (hash2(i_ + 3.0) - 0.5) * k_) * (1.0 - 0.5 * max(g_.x, g_.y)); }
+  if (lLate >= 0) lmLay(lLate, lHow.x, lHow.y, lHow.z, gx, gy, c_, lean, m.rough); highp float d_ = 0.7, r_ = 0.8; m.alb = lmWeather(c_, d_, r_); }
+'''
+# the drawn ornament round a window without its relief: lintel, surround and sill as flat pieces with the shadow they throw, a string course, dentils, a rainwater pipe
+HAND['wr_look'] = '''WrOut o; o.shift = vec2(0.0); o.lean = vec2(0.0); o.sun = 1.0; o.ao = 1.0; o.dirt = 0.0; highp float b_ = max(0.006, 0.6 * px), h_ = 0.0, s_ = 0.0;
+  if (k < 3) { highp float c_ = 0.5 * S.x, dx_ = abs(p.x - c_) - (c_ - 0.34), dy_ = p.y - (S.y - 0.52), w_ = 1.0 - smoothstep(0.17, 0.17 + 2.0 * b_, dx_); h_ = smoothstep(-0.02 - b_, -0.02, dy_) * (1.0 - smoothstep(0.24, 0.24 + b_, dy_)) * w_;
+    if (k > 0) h_ = max(h_, w_ * smoothstep(-0.03 - b_, -0.03, dx_) * step(0.42, p.y) * step(dy_, 0.1)); h_ = max(h_, w_ * smoothstep(0.30 - b_, 0.30, p.y) * (1.0 - smoothstep(0.42, 0.42 + b_, p.y))); s_ = w_ * smoothstep(0.14, 0.29, p.y) * step(p.y, 0.30) + 0.5 * w_ * smoothstep(-0.10, -0.02, dy_) * step(dy_, -0.02); }
+  else if (k == 3 || k == 4) { h_ = smoothstep(0.05 - b_, 0.05, p.y) * (1.0 - smoothstep(0.40, 0.40 + b_, p.y)); if (k == 4 && p.y > 0.19 && p.y < 0.35) h_ *= mix(0.5, step(abs(fract(p.x / 0.21) - 0.5), 0.31), 1.0 - smoothstep(0.05, 0.12, px)); s_ = 0.6 * smoothstep(-0.12, 0.05, p.y) * step(p.y, 0.05) + (k == 4 ? 0.35 * (1.0 - h_) * step(0.05, p.y) * step(p.y, 0.4) : 0.0); }
+  else if (k == 5) h_ = 1.0 - smoothstep(0.055, 0.055 + b_, abs(p.x - 0.5 * S.x)); o.high = 0.03 * h_; o.sun = 1.0 - 0.8 * s_; o.ao = 1.0 - 0.4 * s_; return o;'''
+HAND['lmDoor'] = '''highp vec2 n_ = vec2(lS.x > 1.3 ? 2.0 : 1.0, 3.0), q_ = lQ * n_, i_ = floor(q_), f_ = q_ - i_, e_ = min(f_, 1.0 - f_) * lS / n_; highp float b_ = max(0.006, lPx), g_ = min(e_.x, e_.y), l_ = smoothstep(0.11 - b_, 0.11, g_) * (1.0 - smoothstep(0.14, 0.14 + b_, g_)); m.rough = 0.45; m.alb *= 1.0 - 0.55 * l_;
+  if (i_.y > 1.5 && g_ > 0.14 && hash2(floor(m.alb.xy * 90.0) + 9.0) < 0.4) { m.alb = vec3(0.03); m.rough = 0.1; } m.alb *= mix(0.35, 1.0, smoothstep(0.0, 0.26, (1.0 - lQ.y) * lS.y)) * (n_.x > 1.5 ? smoothstep(0.0, 0.01, abs(lQ.x - 0.5) * lS.x) * 0.6 + 0.4 : 1.0);'''
 STRUCTS = ''
 FLOOR = ' inside = max(inside, tr_ambient(p, ng) * vec3(0.125, 0.110, 0.090));'
 FLOOR_W = ' %s = max(%s, (face.xyz + 0.2 * b_trace[1].xyz * face.w) * vec3(0.125, 0.110, 0.090));'
@@ -72,6 +94,16 @@ def homes(t):
     t = t.replace('(homeWindow() && ', '((homeWindow() || (windowNo() > 47.5 && !%s && %s * shopCell(%s) < 0.5)) && ' % (b[1], a[2], c[1])).replace(no, 'homeNo()')
     m = re.search(r'^(?:highp )?vec4 homeDress\(', t, re.M)
     return t[:m.start()] + HOMES + ' { highp float w_ = windowNo(); if (w_ < 47.5) return floor(w_ - 23.5); highp float k_ = fract(sin(w_ * 12.9898 + floor(vFoot.y * 64.0 + 0.5) * 78.233) * 43758.5453); return k_ < 0.72 ? floor(k_ * 8.34) : 6.0 + floor((k_ - 0.72) * 32.0); }\n' + t[m.start():]
+def later(t):
+    """The walls' materials laid once (LATE): lmLook as it is, then late_()."""
+    h = re.search(r'^int lmLook\(([^;{}]*)\)\s*\{', t, re.M)
+    if not h or not re.search(r'^highp vec3 lmWeather\(', t, re.M): return t
+    a = [x.strip().split() for x in h[1].split(',')]; e = [x for x in functions(t) if x[4] == 'lmLook'][0]; n = [x[-1] for x in a]
+    w = '\n' + LATE_DO + 'int lmLook(%s) { lLate = -1; lCut = vec4(0.0); int k_ = lmLook0_(%s); if (lLate >= 0) late_(%s); return k_; }\n' % (h[1], ', '.join(n), ', '.join((n[-2], n[-1], n[-4], n[-3])))
+    t = t[:h.start()] + t[h.start():e[2]].replace('int lmLook(', 'int lmLook0_(', 1) + w + t[e[2]:]
+    for s, b, z, ret, name, args in reversed(functions(t)):
+        if name in LATE: t = t[:b] + ' ' + LATE[name] + ' }' + t[z:]
+    at = functions(t)[0][0]; return t[:at] + 'int lLate; highp vec3 lHow; highp vec4 lCut;\n' + t[at:]
 def lite(t):
     global STRUCTS; STRUCTS = t
     f = functions(t); names = {x[4] for x in f}; big = []
@@ -87,8 +119,10 @@ def lite(t):
         t = re.sub(r'mix\(lit, tr_lit\((param_\d+), param_\d+, (param_\d+), [^()]*\), ', r'mix(lit, \1.alb * (tr_open(\2) * 0.75 + 0.5 * b_trace[1].xyz * max(dot(\2, b_trace[0].xyz), 0.0)), ', t)
     if 'surfaceLook' in names and 'surfaceLook' in KEEP: t = common(t)
     if 'homeDress' in names and 'homeDress' not in (ALWAYS - KEEP) and HOMES not in t: t = homes(t)
+    if 'lmLook' in names and 'lmLook' in KEEP and 'lLate' not in t: t = later(t)
     f = functions(t)
     for s, h, e, ret, name, args in reversed(f):
+        if name in LATE and 'lLate' in t: continue
         if name in KEEP or not (name in ALWAYS or e - h > MOST): continue
         b = stub(ret, name, args)
         if name in HAND and (name not in ('gw_wall', 'tr_mirror') or {'tr_skyAt', 'tr_open', 'tr_mirror'} <= names) and (name[:2] != 'lm' or {'vnoise', 'hash2'} <= names): b = HAND[name]
@@ -106,7 +140,7 @@ def lite(t):
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
-LOOK = set(O.get('look', 'lmLook,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
+LOOK = set(O.get('look', 'lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
 WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
 def main():
@@ -115,7 +149,7 @@ def main():
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
     f = P + '/engine/shaders/cut-ms.txt'; cutMs = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())} if os.path.exists(f) else {}   # measured for the cut texts (web-shaders.mjs --lite)
-    size = {k: len(s['fs']) for k, s in by.items()}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
+    size = {k: len(s['fs']) for k, s in by.items()}; tall = {k: s['fs'] for k, s in by.items() if 'lmTower(' in s['fs']}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
     for k in set(keys) & set(by) - shadow:   # one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
         if size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
     KEEP = KEEP | SHOP | LOOK; whole = (KEEP, MOST, ALWAYS)
@@ -127,6 +161,7 @@ def main():
     for k in dict.fromkeys(keys):
         if k not in by: continue
         s = dict(by[k]); first.append(s)
+        if k in tall and k not in shadow and ms.get(k, 0) > STAY_MS: s['fs'] = tall[k]   # (it stays: a tower's panes in it, by gw_wall's short hand)
         if len(s['fs']) < LEAST or k in shadow: continue
 
         KEEP = whole[0] - WALLS if s['mode'].get('up') and 'ld_ground(' in s['fs'] else whole[0]   # (the houses' text drawing the ground of parks and squares)
