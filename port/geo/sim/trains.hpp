@@ -205,7 +205,7 @@ class Trains {
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
-    Link back; std::vector<Link> path; double still = 0; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
+    Link back; std::vector<Link> path; double still = 0, stoodAt = -1e9; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
       // path: the ways ahead; ended: no way beyond the last; role: Role
     double since = 1e9; int home = -1; double cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
@@ -403,7 +403,7 @@ class Trains {
         const double A = net ? +TR_BRAKE : 0.9;
         double target = jsMin(cruise, std::sqrt(2 * A * jsMax(0, brake))); t.lim = target < cruise ? 's' : 0; if (fast) { const double b = bendsAndEnd(t, A); if (b < target) { target = b; t.lim = 'b'; } }
         const double patience = fast && riderAboard && t.role == Mine ? +TR_LAST : fast ? +TR_PATIENCE : watch && t.byRider ? TRAM_RELEASE : 20;
-        if (fast && riderAboard && t.role == Mine) { t.still = t.v < 0.3 ? t.still + dt : 0; if (t.still > TR_LAST && t.held < patience) t.held = patience; }   // (standing for whatever reason, `held` begun anew or not: it goes)
+        if (fast && riderAboard && t.role == Mine) { t.still = t.v < 0.3 ? t.still + dt : 0; if (t.still > 3) t.stoodAt = clock; if (t.still > TR_LAST && t.held < patience) t.held = patience; }   // (standing for whatever reason, `held` begun anew or not: it goes)
         if (street && t.held < patience) {
           Point head0 = along(rail.points, t.s);
           const Point h0 = along(rail.points, jsMax(0, jsMin(rail.length, t.s + t.dir * 3)));
@@ -695,7 +695,7 @@ class Trains {
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
     if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
-    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || t.held > 3 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
+    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
   }
   /** a car to about SPACE_M of track, and none on a stub that leads nowhere */
   bool roomFor(int i) {
