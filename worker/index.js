@@ -42,10 +42,15 @@ export default {
      * what is named per bake (`?b=<bake>`) or per build (assets/, content-hashed) can never change, so it is cached hard.
      */
     const stamped = url.searchParams.has('b')
-    headers.set('cache-control', key.startsWith('assets/') || stamped ? 'public, max-age=31536000, immutable'
-      : ext === 'html' || ext === 'json' || ext === 'webmanifest' ? 'private, no-cache'
+    headers.set('cache-control', key.startsWith('assets/') || key.startsWith('g/') || stamped ? 'public, max-age=31536000, immutable'
+      : ext === 'html' || (ext === 'js' && !key.includes('/')) || ext === 'json' || ext === 'webmanifest' ? 'private, no-cache'
       : 'public, max-age=3600')
     headers.set('access-control-allow-origin', '*')
+    // the C++ game (index.html, ride.html; its files, named per build, under g/) uses threads: its pages are cross-origin isolated
+    headers.set('cross-origin-resource-policy', 'cross-origin')
+    if (key === 'index.html' || key === 'ride.html') { headers.set('cross-origin-opener-policy', 'same-origin'); headers.set('cross-origin-embedder-policy', 'require-corp') }
+    // a file stored packed goes out as it lies (else the Worker packs it a second time)
+    const encodeBody = obj.httpMetadata?.contentEncoding ? 'manual' : 'automatic'
 
     // a conditional request the object already satisfies: no body
     if (!('body' in obj)) return new Response(null, { status: 304, headers })
@@ -54,8 +59,8 @@ export default {
       const start = 'offset' in r ? r.offset : 'suffix' in r ? obj.size - r.suffix : 0
       const len = 'length' in r ? r.length : obj.size - start
       headers.set('content-range', `bytes ${start}-${start + len - 1}/${obj.size}`)
-      return new Response(request.method === 'HEAD' ? null : obj.body, { status: 206, headers })
+      return new Response(request.method === 'HEAD' ? null : obj.body, { status: 206, headers, encodeBody })
     }
-    return new Response(request.method === 'HEAD' ? null : obj.body, { headers })
+    return new Response(request.method === 'HEAD' ? null : obj.body, { headers, encodeBody })
   },
 }
