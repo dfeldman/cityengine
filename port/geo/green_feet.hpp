@@ -1,7 +1,11 @@
 // green_feet.hpp — PORT-ONLY: where grass ends and where a tree's bed may lie, read off the ground AS DRAWN (a grid over the tile's ground layers in their paint order), not off the map's rings, which
 // pavements and roads are laid over. Beds and grilles (marked in city_furniture.hpp "tree pits") keep off lawns, roads and ridden paths; the lawns' borders get their strip of worn turf (furniture_fine2.hpp).
 #pragma once
+#include <memory>
+#include <unordered_map>
+#include <unordered_set>
 #include "city_furniture.hpp"
+#include "ride/graph.hpp"
 
 namespace geo {
 namespace feet {
@@ -24,6 +28,23 @@ inline Ground ground(const TileBuild& T) {
         const float y = (float)(a[1] + u * (b[1] - a[1]) + v * (c[1] - a[1])); if (g.rank[q] == r && y < g.y[q] && r != 2) continue; g.rank[q] = (uint8_t)r; g.c[q] = w; g.y[q] = y; } } }
   return g;
 }
+/** the ride graph's lanes in squares of 25 m: some of its edges are in no tile. Set once, before any tile is built; read only after */
+struct Lanes { struct S { float ax, az, bx, bz, half; double id; }; std::unordered_map<long long, std::vector<S>> by; size_t n = 0; static long long key(int q, int r) { return (long long)q * 4000003LL + r; } };
+inline std::shared_ptr<const Lanes>& lanes() { static std::shared_ptr<const Lanes> l; return l; }
+/** half of what is ridden of a street: without its parking strips */
+inline double laneHalf(double w, bool foot) { return foot ? std::min(w / 2, PATH_HALF) : std::max(w / 2 - 2.1, std::min(w / 2, std::min(2.6, w * .24) + .5)); }
+inline void setLanes(const ride::RideGraph& g) {
+  auto L = std::make_shared<Lanes>(); for (const auto& e : g.edgeList) { if (!onSurface(e)) continue; const double h = laneHalf(e.width, e.foot); if (!(h > 0)) continue; for (size_t i = 1; i < e.points.size(); i++) { const auto &a = e.points[i - 1], &b = e.points[i]; L->n++;
+    for (int q = (int)std::floor((std::min(a.x, b.x) - 9) / 25); q <= (int)std::floor((std::max(a.x, b.x) + 9) / 25); q++) for (int r = (int)std::floor((std::min(a.z, b.z) - 9) / 25); r <= (int)std::floor((std::max(a.z, b.z) + 9) / 25); r++) L->by[Lanes::key(q, r)].push_back({(float)a.x, (float)a.z, (float)b.x, (float)b.z, (float)h, (double)e.id}); } }
+  std::fprintf(stderr, "GREENFEET lanes %zu\n", L->n); lanes() = L;
+}
+/** the lanes near a tile, but for those the tiles know to run above or below the ground */
+inline std::unordered_set<double> notOnGround(City& c, const TileBuild& T) { std::unordered_set<double> o; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const auto* l = c.edgesIn.find(City::key(T.tx + i, T.tz + j))) for (const PackedEdge& e : *l) if (!onSurface(e)) o.insert((double)e.id); return o; }
+inline double laneAway(double x, double z, const std::unordered_set<double>& no) {
+  const auto& L = lanes(); if (!L) return 1e9; const auto it = L->by.find(Lanes::key((int)std::floor(x / 25), (int)std::floor(z / 25))); double best = 1e9; if (it == L->by.end()) return best;
+  for (const auto& s : it->second) { const double dx = s.bx - s.ax, dz = s.bz - s.az, l = dx * dx + dz * dz, t = l > 0 ? std::max(0., std::min(1., ((x - s.ax) * dx + (z - s.az) * dz) / l)) : 0, d = std::hypot(x - s.ax - t * dx, z - s.az - t * dz) - s.half; if (d < best && !no.count(s.id)) best = d; }
+  return best;
+}
 inline double ridden(City& c, const TileBuild& T, double x, double z) {   // m from the nearest ridden path's or road's edge (under 0: on it)
   double best = 1e9; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const auto* l = c.edgesIn.find(City::key(T.tx + i, T.tz + j))) for (const PackedEdge& e : *l) { if (!onSurface(e)) continue; const double h = e.foot ? std::min(e.width / 2, PATH_HALF) : e.width / 2; const auto& p = e.points;
     for (size_t k = 0; k + 3 < p.size(); k += 2) { if (std::min(p[k], p[k + 2]) > x + 12 || std::max(p[k], p[k + 2]) < x - 12) continue; const double dx = p[k + 2] - p[k], dz = p[k + 3] - p[k + 1], L = dx * dx + dz * dz, t = L > 0 ? std::max(0., std::min(1., ((x - p[k]) * dx + (z - p[k + 1]) * dz) / L)) : 0; best = std::min(best, std::hypot(x - p[k] - t * dx, z - p[k + 1] - t * dz) - h); } }
@@ -31,8 +52,8 @@ inline double ridden(City& c, const TileBuild& T, double x, double z) {   // m f
 }
 /** beds that lie on a lawn, in a road or on a ridden path go, or shrink and step up to PIT_SHIFT from their trunk; the rest lie on the drawn surface. Then the lawns' borders. Marks: y over Terrain::heightAt */
 inline void settle(const TileBuild& T, City& c, std::vector<fine::Mark>& ms) {
-  if (plantOld()) return; const Ground g = ground(T); const auto cls = [&](double x, double z) { const int q = g.at(x, z); return q < 0 ? (uint8_t)HARD : g.c[(size_t)q]; };
-  const auto fits = [&](double x, double z, double h) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const uint8_t k = cls(x + i * h, z + j * h); if (k == GREEN || k == ROAD) return false; } return ridden(c, T, x, z) > h * 1.05; };
+  if (plantOld()) return; const Ground g = ground(T); const auto no = notOnGround(c, T); const auto cls = [&](double x, double z) { const int q = g.at(x, z); return q < 0 ? (uint8_t)HARD : g.c[(size_t)q]; };
+  const auto fits = [&](double x, double z, double h) { for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const uint8_t k = cls(x + i * h, z + j * h); if (k == GREEN || k == ROAD) return false; } return ridden(c, T, x, z) > h * 1.05 && laneAway(x, z, no) > h * 1.05; };
   std::vector<std::array<double, 5>> gone; std::vector<fine::Mark> out; out.reserve(ms.size()); std::vector<std::array<double, 3>> beds;
   for (fine::Mark m : ms) if (isPit(m.kind)) { const double x = m.x, z = m.z; bool ok = false; for (double w = 1; w >= PIT_LEAST - 1e-6 && !ok; w -= .19) for (int k = 0; k < 9 && !ok; k++) { const double a = k * M_PI / 4, d = k ? PIT_SHIFT : 0; if (fits(x + std::cos(a) * d, z + std::sin(a) * d, PIT_HALF * w)) { ok = true; m.x = x + std::cos(a) * d; m.z = z + std::sin(a) * d; m.wide = w; } }
     double top = 0; if (ok) { const int q = g.at(m.x, m.z); if (q >= 0) top = g.rank[(size_t)q] > 1 ? g.y[(size_t)q] - c.terrain->heightAt(m.x, m.z) : 0; m.y = std::max(PIT_LIFT, std::min(.30, top + PIT_LIFT)); } gone.push_back({x, z, ok ? 1. : 0., m.y, m.x * 0}); if (ok) out.push_back(m); }
