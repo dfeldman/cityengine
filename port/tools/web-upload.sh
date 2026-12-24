@@ -10,6 +10,7 @@ ACCT=$(print -r -- $DEPLOY_ENDPOINT | sed -E 's#https?://([^.]+)\..*#\1#'); SEC=
 KID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACCT/tokens/verify" | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['id'])")
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare RCLONE_CONFIG_R2_ACCESS_KEY_ID=$KID RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$SEC RCLONE_CONFIG_R2_ENDPOINT=$DEPLOY_ENDPOINT RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
 B=r2:$DEPLOY_BUCKET
+if [[ $1 == check ]]; then rclone check $OUT/g $B/g --size-only --one-way --checkers 32 2>&1 | tail -4; exit; fi   # what of g/ is missing in the bucket
 python3 - $1 $T <<'P'
 import sys, os, collections
 mode, t = sys.argv[1:]; groups = collections.OrderedDict()
