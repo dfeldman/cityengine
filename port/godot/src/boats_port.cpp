@@ -314,6 +314,7 @@ void BoatFleet::update(double dt, double x, double z, double fx, double fz) {
     p.tr->update(STILL ? 0.0 : std::min(dt, 0.25), x, z, waterAt, p.poses, range);
     for (size_t i = 0; i < p.poses.size() && i < p.nodes.size(); i++) {
       const rt::Pose& s = p.poses[i]; Node3D* n = p.nodes[i];
+      if (!n && p.tr->boats[i].kind == "carrier") { static const bool LOG = envOn("GP_BOATLOG"); static double next = 0; if (LOG && m.clock > next) { next = m.clock + 5; std::fprintf(stderr, "CARRIER x=%.0f z=%.0f y=%.1f heading=%.2f %s\n", s.x, s.z, s.y, s.ry, s.enabled ? "drawn" : "out of range"); } }
       if (!n) { if (!own || !s.enabled) continue; const rt::Boat& b = p.tr->boats[i]; OwnBoat o; o.kind = b.kind == "sailboat" ? (i % 4 == 3 ? geo::boatfleet::KETCH : geo::boatfleet::SLOOP) : b.kind == "peniche" ? geo::boatfleet::WORKBARGE : ownKind(b.kind, b.bodyL * 2, 0); o.x = s.x; o.z = s.z; o.y = m.waterAt(s.x, s.z).value_or(s.y); o.heading = s.ry; o.seed = 7919.0 * ((double)i + 1); o.speed = b.speed; stretch(o, b.bodyL * 2, b.bodyB * 2); own->put(o, m.clock, x, z, fx, fz); m.drawn++; continue; }
       if (!s.enabled) { if (n->is_visible()) n->set_visible(false); continue; }
       n->set_transform(Transform3D(Basis::from_euler(Vector3((real_t)s.rx, (real_t)s.ry, (real_t)s.rz)), Vector3((real_t)s.x, (real_t)s.y, (real_t)s.z)));  // Babylon yaw-pitch-roll = Godot YXZ

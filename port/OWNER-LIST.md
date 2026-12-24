@@ -102,4 +102,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - LATER, only once things change less quickly (owner, 23 Dec): tidy the file tree: builds are everywhere (~/CityRide, ~/cr-web-frozen, build/*, port-test worktree), everything lives in a worktree off the main branch, and not every asset may be in assetmgr. First an inventory and a plan for the owner's yes; delete or move nothing before that.
 - Owner, 23 Dec, iPhone: much z-fighting on the small fences around trees.
 - Owner, 23 Dec, iPhone: boxes turn into cars, and pedestrians appear, only when quite close.
-- Owner, 23 Dec, phone: no key letters (Y, N, O, R, K, Esc) where there is no keyboard; the hint itself must be a button to tap.
+- Owner, 23 Dec, phone: no key letters (Y, N, O, R, K, Esc) where there is no keyboard; the hint itself must be a button to tap. (in the code 23 Dec, not seen on the phone yet)

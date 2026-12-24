@@ -7,19 +7,22 @@
 #include <godot_cpp/classes/texture2d_array.hpp>
 #include "datafs_godot.h"
 #include "tex_compress.h"
+#include "far_form.hpp"
+#include "far_view.h"
 #include "tune.hpp"
 #include "work_vans.hpp"
 namespace cityport { namespace {
-TUNE(double, REAL_LOD0, 16); TUNE(double, REAL_LOD1, 48);   // metres: the full body, then the simpler ones (7,000 / 2,400 / 420 triangles)
+TUNE(double, REAL_LOD0, 16); TUNE(double, REAL_LOD1, 48);   // metres: the full body, then the simpler ones (7,000 / 3,000 / 1,100 triangles); the phones have a fourth of THIN_CAR from gq carThin on
 TUNE(double, REAL_FAR, 1.6);                                // x carFar: a simple body costs little more than the box stand-in, so they reach farther
 TUNE(double, ROOF_BACK, 1.35); TUNE(double, HEAD_BACK, 1.22); TUNE(double, CAB_BACK, 0.85); TUNE(double, HEAD_UNDER, 0.17);   // m from the windscreen's foot back to a driver's head, in a car and in a cab; from the glass's top down to it
+TUNE(int, THIN_CAR, 380);
 enum RealCar { COMPACT, COUPE, HATCH, MINIVAN, OFFROAD, PICKUP, SEDAN, SPORT, SUV, WAGON, AMBULANCE, CITYBUS, FIRETRUCK, GARBAGE, POLICE, SERVICE, SCHOOLBUS, YELLOWCAB, TOWTRUCK, POSTVAN, NREAL, NBODY = NREAL + geo::vans::KINDS };   // after the packs': the port's own working vehicles (geo/work_vans.hpp)
 struct RealFleet {
-  static constexpr int LODS = 3, LAYERS = 24, SIZE = 768;
+  static constexpr int LODS = 3, LEVELS = 4, LAYERS = 24, SIZE = 768;
   struct Lod { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, last = 0, cap = 0; };
   struct Body { ck::CarLayout L; double length = 0, width = 0, height = 0, headY = 1.18, headZ = 0.29, roofY = 1.45;   // headY, headZ: a driver's head, from where the glass is
-    Lod lod[LODS]; };
-  Body body[NBODY]; const char* const* trades = nullptr; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; Ref<Texture2DArray> skins;
+    Lod lod[LEVELS]; };
+  Body body[NBODY]; const char* const* trades = nullptr; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; Ref<Texture2DArray> skins; FarView view;
   bool on() const { return stage.load() >= 0; }
 
   void start(const std::string& root, const char* const* names) { trades = names; th = std::thread([this, root] { load(root); }); }
@@ -36,7 +39,7 @@ struct RealFleet {
       const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n); I.resize((int64_t)q.i.size());
       for (int64_t i = 0; i < n; i++) { const auto& a = q.v[(size_t)i]; const auto k = geo::vans::look(a.mat); P.set(i, Vector3(a.p[0], a.p[1], a.p[2])); N.set(i, Vector3(a.n[0], a.n[1], a.n[2])); C.set(i, Color((float)k.mat / 255.f, (float)k.c[0], (float)k.c[1], (float)k.c[2])); U.set(i, Vector2(a.axle[0], a.axle[1])); U2.set(i, Vector2((float)q.hub, 0)); }
       for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) U2.set(i, Vector2((float)q.hub, (float)(1 + r.trade))); for (size_t i = 0; i < q.i.size(); i++) I.set((int64_t)i, (int32_t)q.i[i]);
-      Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a); }
+      Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a); if (l == LODS - 1) arrays.push_back(a); }   // (their farthest is thin enough)
   }
   void load(const std::string& root) {
     const std::string dir = root + "/port/assets/cars/"; std::string z; uint32_t raw = 0; if (!geo::datafs::read(dir + "cars.bin", z) || z.size() < 8) { stage = -1; return; }
@@ -54,7 +57,12 @@ struct RealFleet {
         // a corner of the body (not of a wheel) carries what the shader's dirt must know: UV2 = the front end in cm + the front axle / 10, the same behind with a minus; COLOR.a a wheel's radius (car-wear.gdshaderinc)
         const Vector2 span((float)(std::floor(std::max(0.f, e[1]) * 100) + std::clamp(ax[0], 0.f, 9.9f) / 10), -(float)(std::floor(std::max(0.f, -e[0]) * 100) + std::clamp(-ax[1], 0.f, 9.9f) / 10)); for (uint32_t i : loose) { U2.set(i, span); Color k = C[i]; k.a = std::min(ax[2], 0.99f); C.set(i, k); }
         for (uint32_t i = 0; i < h[1]; i++) { if (ix[i] >= h[0]) { ok = false; break; } I.set(i, (int32_t)ix[i / 3 * 3 + (i % 3 ? 3 - i % 3 : 0)]); }   // (the mirrored root turns every triangle over: wound the other way here)
-        Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a); }
+        Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a);
+        if (l == LODS - 1) {   // the thin one, out of this one
+          std::vector<char> gl(h[0]), wh(h[0]); std::vector<float> p(h[0] * 3), n(h[0] * 3), ax2(h[0] * 2); for (uint32_t i = 0; i < h[0]; i++) { const In& q = v[i]; gl[i] = q.c[0] < 20; wh[i] = q.c[2] > 0; for (int j = 0; j < 3; j++) p[i * 3 + j] = q.p[j], n[i * 3 + j] = N[i][j]; ax2[i * 2] = q.ax[0]; ax2[i * 2 + 1] = q.ax[1]; }
+          std::vector<uint32_t> jx(h[1]); for (uint32_t i = 0; i < h[1]; i++) jx[i] = (uint32_t)I[i]; const auto t = geo::farform::car(p.data(), n.data(), gl, wh, ax2.data(), h[0], jx, (size_t)THIN_CAR); const int64_t m = (int64_t)t.keep.size(); PackedVector3Array P2, N2; PackedColorArray C2; PackedVector2Array V, V2; PackedInt32Array J; P2.resize(m); N2.resize(m); C2.resize(m); V.resize(m); V2.resize(m); J.resize((int64_t)t.index.size());
+          for (int64_t i = 0; i < m; i++) { const int64_t o = t.keep[(size_t)i]; const float *a3 = &t.p[(size_t)i * 3], *b3 = &t.n[(size_t)i * 3]; P2.set(i, Vector3(a3[0], a3[1], a3[2])); N2.set(i, Vector3(b3[0], b3[1], b3[2])); C2.set(i, C[o]); V.set(i, U[o]); V2.set(i, U2[o]); } for (size_t i = 0; i < t.index.size(); i++) J.set((int64_t)i, (int32_t)t.index[i]);
+          Array f; f.resize(Mesh::ARRAY_MAX); f[Mesh::ARRAY_VERTEX] = P2; f[Mesh::ARRAY_NORMAL] = N2; f[Mesh::ARRAY_COLOR] = C2; f[Mesh::ARRAY_TEX_UV] = V; f[Mesh::ARRAY_TEX_UV2] = V2; f[Mesh::ARRAY_INDEX] = J; arrays.push_back(f); } }
       if (glass[0] > -9) { const bool tall = mx[1] > 2.3; B.headZ = glass[0] - (tall ? CAB_BACK : HEAD_BACK); B.headY = std::min(glass[1] - HEAD_UNDER, std::max(1.12, glass[2] + (tall ? 0.45 : 0.27))); static const bool log = std::getenv("GP_CARLOG") != nullptr; if (log) std::fprintf(stderr, "CARHEAD %d z %.2f y %.2f glass front %.2f top %.2f sill %.2f high %.2f\n", c, B.headZ, B.headY, glass[0], glass[1], glass[2], mx[1]); }
       B.length = e[1] - e[0]; B.width = 2 * mx[0] - 0.12; B.height = mx[1]; double f = -9, r = 9, tr = 0;
       for (auto& [k, w] : wheels) { ck::WheelSlot s; s.side = k.second; s.x = k.second * (w[2] < 0.3 ? w[3] - 0.13 : (w[2] + w[3]) / 2); s.y = w[0]; s.z = w[4]; s.radius = std::max(0.2f, w[1]); s.width = 0.24; s.steers = s.z > 0; B.L.wheels.push_back(s); f = std::max(f, s.z); r = std::min(r, s.z); tr = std::max(tr, 2 * std::fabs(s.x)); }
@@ -66,19 +74,20 @@ struct RealFleet {
   bool ready(Node* parent) {   // main thread, once a frame: a few meshes at a time
     if (up || stage.load() != 1) return up;
     if (!made) { th.join(); Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/car-real.gdshader"); Ref<Shader> vs = ResourceLoader::get_singleton()->load("res://shaders/port/van.gdshader"); if (sh.is_null() || vs.is_null()) { stage = -1; return false; } vanMat.instantiate(); vanMat->set_shader(vs); mat.instantiate(); mat->set_shader(sh); Array ims; for (auto& p : pages) ims.push_back(p); skins.instantiate(); skins->create_from_images(ims); mat->set_shader_parameter("skins", skins); pages.clear(); }
-    for (int k = 0; k < 6 && made < NBODY * LODS; k++, made++) { Lod& d = body[made / LODS].lod[made % LODS]; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays[(size_t)made]); m->surface_set_material(0, made / LODS < NREAL ? mat : vanMat); arrays[(size_t)made] = Array();
+    for (int k = 0; k < 6 && made < NBODY * LEVELS; k++, made++) { Lod& d = body[made / LEVELS].lod[made % LEVELS]; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays[(size_t)made]); m->surface_set_material(0, made / LEVELS < NREAL ? mat : vanMat); arrays[(size_t)made] = Array();
       d.mm.instantiate(); d.mm->set_transform_format(MultiMesh::TRANSFORM_3D); d.mm->set_use_custom_data(true); d.mm->set_mesh(m); d.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 2000, 40000))); room(d, 8); d.mm->set_visible_instance_count(0);
-      d.node = memnew(MultiMeshInstance3D); { const int c = made / LODS; d.node->set_name(((c < NREAL ? "real_car_" + std::to_string(c) : "work_van_" + std::to_string(c - NREAL)) + "_" + std::to_string(made % LODS)).c_str()); } d.node->set_multimesh(d.mm); if (made % LODS == 2) d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); d.node->set_visible(false); parent->add_child(d.node); }
-    if (made == NBODY * LODS) { up = true; arrays.clear(); } return up;
+      d.node = memnew(MultiMeshInstance3D); { const int c = made / LEVELS; d.node->set_name(((c < NREAL ? "real_car_" + std::to_string(c) : "work_van_" + std::to_string(c - NREAL)) + "_" + std::to_string(made % LEVELS)).c_str()); } d.node->set_multimesh(d.mm); if (made % LEVELS >= 2) d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); d.node->set_visible(false); parent->add_child(d.node); }
+    if (made == NBODY * LEVELS) { up = true; arrays.clear(); } return up;
   }
   void room(Lod& d, int cap) { PackedFloat32Array was = d.buf; d.cap = cap; d.mm->set_instance_count(cap); d.buf.resize((int64_t)cap * 16); std::memset(d.buf.ptrw(), 0, (size_t)d.buf.size() * 4); if (!was.is_empty()) std::memcpy(d.buf.ptrw(), was.ptr(), (size_t)std::min(was.size(), d.buf.size()) * 4); }
   void begin() { if (up) for (auto& b : body) for (auto& d : b.lod) d.n = 0; }
   void end() { if (up) for (auto& b : body) for (auto& d : b.lod) { if (d.n || d.last) { d.mm->set_buffer(d.buf); d.mm->set_visible_instance_count(d.n); d.node->set_visible(d.n > 0); } d.last = d.n; } }
   /** steer in rad, spin in rad */
   void put(int c, double dist, const Transform3D& x, float paint, double steer, double spin, int bits, int tint, double phase, int trade = -1, int wear = 0) {   // bits: + 128, 256, 512 who is in it; trade: the name on a working vehicle's side; wear: 1 Paris + 2 x wear (0 to 63) + 128 looked after (car-wear.gdshaderinc)
+    const auto& q = gq::cfg(); if (q.carThin > 0 && view.behind(x.origin.x, x.origin.z)) return;
     if (c >= NREAL) bits = (bits & ~64) + (trade >= 0 ? 64 : 0);
     bits += 1024 * std::clamp((int)std::lround((body[c].headZ + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((body[c].headY - 0.9) / 0.05), 0, 63);
-    Lod& d = body[c].lod[dist < REAL_LOD0 ? 0 : dist < REAL_LOD1 ? 1 : 2]; if (d.n >= d.cap) room(d, d.cap * 2);
+    Lod& d = body[c].lod[q.carThin > 0 && dist >= q.carThin ? 3 : dist < REAL_LOD0 * q.carNear ? 0 : dist < REAL_LOD1 * q.carNear ? 1 : 2]; if (d.n >= d.cap) room(d, d.cap * 2);
     double s = std::fmod(spin / (2 * PI), 1.0); if (s < 0) s += 1; const float turn = (float)(std::floor((std::clamp(steer, -0.9, 0.9) + 1) * 1000) * 1024 + std::min(1023.0, std::floor(s * 1024)) + (c >= NREAL && trade > 0 ? 2097152 * (trade & 7) : 0));
     float* o = d.buf.ptrw() + (int64_t)d.n * 16; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) o[r * 4 + k] = (float)x.basis.rows[r][k]; o[r * 4 + 3] = (float)x.origin[r]; } o[12] = paint; o[13] = turn; o[14] = (float)bits; o[15] = (float)(tint + (c < NREAL ? 4 * wear : 0) + std::clamp(phase, 0.0, 0.99)); d.n++;
   }

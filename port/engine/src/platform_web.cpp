@@ -53,8 +53,14 @@ void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, 
 // Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
 static std::string texKey(const std::string& k) { return std::string("port/build/texweb/") + (eng::astcOk() ? "astc/" : "bc/") + k; }
 EM_JS(void, web_put, (const char* key, const char* p, double n), { const x = new XMLHttpRequest(); try { x.open("POST", "data/" + UTF8ToString(key), false); x.send(HEAPU8.slice(p >>> 0, (p >>> 0) + n)); } catch (e) { } });
+void platformPutShader(const std::string& k, const std::string& code) { web_put(("port/engine/shaders/variants/" + k + ".gdshader").c_str(), code.data(), (double)code.size()); }
 namespace tc { bool webTexRead(const std::string& k, std::string& out) { return webFetch(texKey(k), out); } void webTexWrite(const std::string& k, const std::string& b) { static const bool put = std::getenv("ENGINE_PUT_TEX") != nullptr; if (put) web_put(texKey(k).c_str(), b.data(), (double)b.size()); } }
 
+void platformLevels(sg_image img, int a, int b) { const sg_gl_image_info i = sg_gl_query_image_info(img); glBindTexture(GL_TEXTURE_2D, i.tex[i.active_slot]); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, a); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, b); glBindTexture(GL_TEXTURE_2D, 0); sg_reset_state_cache(); }
+void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h) {
+  const sg_gl_image_info a = sg_gl_query_image_info(from), b = sg_gl_query_image_info(to); static GLuint f = 0; if (!f) glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, a.tex[a.active_slot], 0);
+  glBindTexture(GL_TEXTURE_2D, b.tex[b.active_slot]); glCopyTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, 0, 0, w, h); glBindTexture(GL_TEXTURE_2D, 0); glBindFramebuffer(GL_FRAMEBUFFER, 0); sg_reset_state_cache();
+}
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   GLuint f = 0; if (img.id) { const sg_gl_image_info i = sg_gl_query_image_info(img); glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, i.tex[i.active_slot], 0); } else glBindFramebuffer(GL_FRAMEBUFFER, 0);
   const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; if (ok) { glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out); }

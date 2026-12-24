@@ -86,6 +86,18 @@ static void traceValues(double time) {
   const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, (float)topts.glass, (float)skyMore, (float)std::fmod(time, 36000.0));
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, 0); }
 }
+#ifdef __EMSCRIPTEN__
+static RT skyTmp;   // WebGL2 has no views of one level, and a texture being drawn into may not be read at all: each smaller sky is drawn aside, then copied in
+#define SKY_LEVEL(img, a, b) platformLevels(img, a, b)
+#define SKY_ASIDE() { makeRT(skyTmp, SKY_W / 2, SKY_H / 2, HDR, 1, false); p.attachments.colors[0] = skyTmp.att; }
+#define SKY_VIEW() sg_apply_viewport(0, 0, w, h, false)
+#define SKY_BACK() platformCopyLevel(skyTmp.img, tSky[back].img, i, w, h)
+#else
+#define SKY_LEVEL(img, a, b)
+#define SKY_ASIDE()
+#define SKY_VIEW()
+#define SKY_BACK()
+#endif
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }
 /** the sky's picture: the next one is drawn a strip a frame while the last is shown (its clouds are marched through, traced-sky.gdshaderinc: too dear for one frame) */
 static void skyPass(double time) {
@@ -98,7 +110,8 @@ static void skyPass(double time) {
     const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {}, {}); sg_end_pass(); strip += n;
   }
   if (strip >= SKY_STRIPS) {
-    for (int i = 1; i < SKY_MIPS + skyMore; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[back][i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); sg_begin_pass(&p); blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 + skyMore ? 2.f : 1.f, 0}}}, {{"src", skyLvl[back][i - 1]}}); sg_end_pass(); }
+    for (int i = 1; i < SKY_MIPS + skyMore; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[back][i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); SKY_LEVEL(tSky[back].img, i - 1, i - 1); SKY_ASIDE(); sg_begin_pass(&p); SKY_VIEW(); blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 + skyMore ? 2.f : 1.f, 0}}}, {{"src", skyLvl[back][i - 1]}}); sg_end_pass(); SKY_BACK(); }
+    SKY_LEVEL(tSky[back].img, 0, SKY_MIPS + skyMore - 1);
     skyFront = back; strip = 0; first = false; hurry = late; late = 0;
   }
   Tr[85][3] = all; Tr[86][3] = (float)std::max(0.0, time - skyBegun[skyFront]);

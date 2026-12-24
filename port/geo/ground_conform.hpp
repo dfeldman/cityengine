@@ -22,6 +22,7 @@ TUNE(double, LEAST, 1.5);     // no edge shorter than this is cut (the crease of
 TUNE(int, PASSES, 5);
 TUNE(double, STEEP, 1.6);     // an edge steeper than this is a bank's or a wall's face (refine_walls.hpp made it): left alone
 TUNE(double, SINK, 0.12);     // the bare ground under a carriageway lies this much lower: it is never seen there, so it need not be cut to follow the road
+TUNE(double, SINK_GARDEN, 0.3);   // and under a formal garden, whose flats may dip by NEAR twice (here and in ground_thin.hpp)
 TUNE(bool, LEVEL_PARKS, true);
 TUNE(double, OFF_MOST, 1.0);  // a corner this far off the ground is not lying on it (a deck, a lid)
 
@@ -36,7 +37,7 @@ struct Counts { size_t before = 0, after = 0; };
 // under a formal garden's gravel and lawns (garden_tiles.hpp) the bare ground is hidden as it is under a road: the same closeness and SINK, or its grass comes through the gravel in shards (Luxembourg, Tuileries)
 inline bool inGarden(City& c, double x, double z) {
   GardenTiles* g = c.gardenTiles(); if (!g) return false; struct Near { const City* c = nullptr; double tx = 0, tz = 0; std::vector<std::pair<std::array<double, 4>, Ring>> rings; }; static thread_local Near N; const double tx = std::floor(x / c.TILE), tz = std::floor(z / c.TILE);
-  if (N.c != &c || N.tx != tx || N.tz != tz) { N.c = &c; N.tx = tx; N.tz = tz; N.rings.clear(); for (GardenFlat& f : g->flatsIn(tx, tz)) { if (f.kind == "bed") continue; std::array<double, 4> b{INFINITY, INFINITY, -INFINITY, -INFINITY}; for (const auto& q : f.ring) b = {std::min(b[0], q.x), std::min(b[1], q.z), std::max(b[2], q.x), std::max(b[3], q.z)}; N.rings.push_back({b, std::move(f.ring)}); } }
+  if (N.c != &c || N.tx != tx || N.tz != tz) { N.c = &c; N.tx = tx; N.tz = tz; N.rings.clear(); for (GardenFlat& f : g->flatsIn(tx, tz)) { std::array<double, 4> b{INFINITY, INFINITY, -INFINITY, -INFINITY}; for (const auto& q : f.ring) b = {std::min(b[0], q.x), std::min(b[1], q.z), std::max(b[2], q.x), std::max(b[3], q.z)}; N.rings.push_back({b, std::move(f.ring)}); } }
   for (const auto& [b, q] : N.rings) { if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; }
   return false;
 }
@@ -44,7 +45,7 @@ inline bool bare(const TileMesh& m) { return m.mat.rfind("road:", 0) == 0 && m.m
 inline Counts mesh(MeshBuilder& b, City& c, double near = NEAR, bool base = false) {
   Counts n{b.indices.size() / 3, 0}; Terrain& t = *c.terrain; std::vector<double> off; const auto offsets = [&](size_t from) { off.resize(b.positions.size() / 3); for (size_t i = from; i < off.size(); i++) off[i] = b.positions[i * 3 + 1] - t.heightAt(b.positions[i * 3], b.positions[i * 3 + 2]); };
   const auto under = [&](double x, double z) { return base && (c.grade.deckAt(x, z).has_value() || inGarden(c, x, z)); };   // (beneath a carriageway)
-  if (base) for (size_t i = 0; i < b.positions.size(); i += 3) { const double x = b.positions[i], z = b.positions[i + 2], y = b.positions[i + 1], g = t.heightAt(x, z); if (std::fabs(y - g) > 0.05) continue; bool in = true; for (int k = 0; k < 4 && in; k++) in = under(x + (k == 0 ? .7 : k == 1 ? -.7 : 0), z + (k == 2 ? .7 : k == 3 ? -.7 : 0)); if (in) b.positions[i + 1] = y - SINK; }
+  if (base) for (size_t i = 0; i < b.positions.size(); i += 3) { const double x = b.positions[i], z = b.positions[i + 2], y = b.positions[i + 1], g = t.heightAt(x, z); if (std::fabs(y - g) > 0.05) continue; bool in = true; for (int k = 0; k < 4 && in; k++) in = under(x + (k == 0 ? .7 : k == 1 ? -.7 : 0), z + (k == 2 ? .7 : k == 3 ? -.7 : 0)); if (in) b.positions[i + 1] = y - (inGarden(c, x, z) ? SINK_GARDEN : SINK); }
   offsets(0); const auto wall = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };   // (beside a quay wall refine_walls.hpp has cut the step already)
   const auto tol = [&](double x, double z) { return under(x, z) ? near + SINK * 0.6 : c.gradeAt(x, z) || inGarden(c, x, z) ? near : WIDE; };
   std::unordered_map<uint64_t, int64_t> cut;   // the edge -> the new corner in its middle, -1: stays whole

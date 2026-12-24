@@ -493,7 +493,8 @@ class Trains {
             if (rail.kind == 3) t.spin = jsMin(M_PI, t.spin.value_or(0) + dt * M_PI / 8);
           }
         } else {
-          t.dir = -t.dir; t.s = jsMax(0, jsMin(rail.length, t.s)); t.last = -1;
+          t.dir = -t.dir; t.s = jsMax(0, jsMin(rail.length, t.s)); t.last = network && rail.kind == 5 && std::fabs(t.last - t.s) < 3 ? t.s : -1;   // (a gondola that has stood at this station does not stand there again)
+         
           if (rail.kind == 3) { t.spin = -M_PI; t.wait = jsMax(t.wait, 9); }
         }
       }

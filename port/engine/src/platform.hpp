@@ -17,7 +17,8 @@ bool platformClipZeroOne();           // clip z is 0..w
 bool platformRead(sg_image img, int w, int h, uint8_t* rgba);   // of the last committed frame
 int platformSamples(int n);            // the MSAA the GPU has for n: the simulator's has 4 but not 2
 void platformAudioMix();              // the phone: beside the player's own music, silent with the ring switch
-const char* platformSlang(); bool platformCanBake();
+const char* platformSlang(); bool platformCanBake(); void platformLevels(sg_image img, int first, int last); void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h); void platformPutShader(const std::string& key, const std::string& code);   // (the web: to serve.mjs, which writes it into shaders/variants)
+
 struct Gauge { double gpuMs = 0, gpuWorst = 0, leftMB = 0; int frames = 0, heat = -1; std::string card; };   // whole frames of the GPU since the last read; what the system still grants (iOS); heat 0 cool .. 3 critical
 void platformGauge(bool on); Gauge platformGaugeRead(); std::string platformDocs();   // app/measure.cpp; the phone's Documents folder (Mac: the user's folder)
 /** a file over HTTP into `file`, on another thread. `done` last: the rest is final then. sha256 of the bytes on the disk, in hex. */

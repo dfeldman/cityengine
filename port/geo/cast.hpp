@@ -43,7 +43,7 @@ struct Vertex { float p[3], uv[2]; int8_t n[3]; uint8_t zones, mat, bone[3], lay
 struct Mesh { std::vector<Vertex> v; std::vector<uint32_t> i; };
 struct Person {
   std::string name, tags; float height = 1.7f, male = 0, age = .5f, african = 0, hair[3] = {}; Slot wear[SLOTS] = {}; std::array<Vec, BONES> joint; Mesh lod[LODS];
-  float scale = 1, sole = 0; std::array<Q, BONES> fit; std::vector<float> low;      // against the reference body: leg length; how far under the ankle's rest the shoe goes; per clip: what lifts its feet onto the ground
+  float scale = 1, sole = 0; std::array<Q, BONES> fit; float hole[2] = {-1, -1}; std::vector<float> low;      // against the reference body: leg length; how far under the ankle's rest the shoe goes; per clip: what lifts its feet onto the ground
   bool is(char c) const { return tags.find(c) != std::string::npos; }
 };
 // outfits that stay torn after tools/people/mend.hpp: nobody on the pavement wears them (GP_CAST_ONLY=20,3,6: for a picture, only these people walk)

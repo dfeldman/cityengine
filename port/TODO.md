@@ -157,3 +157,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - GOAL (owner, 23 Dec 21:05, until 24 Dec 21:05): all outstanding projects done, and Mac, WASM/Chrome and iOS builds functional.
 - Car wear (cars.md): close look 2-3 m, a moving car, buses/taxis/police; Paris has 11 % shabby instead of 5; Mac frame time.
 - Bandshell: no distance levels for landmarks (32k triangles); golden lines of landmarks_test/transit_test for bandshell and Transit Center differ on purpose: renew them.
+- iPhone: let the resolution (and a 30 cap) follow the heat and the frame time by itself (owner asked for lower resolution; LOW is at 0.5 already); look at MetalFX spatial upscaling on the A16.

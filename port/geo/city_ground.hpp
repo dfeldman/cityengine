@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <map>
 #include "city_helpers.hpp"
 #include "city_state.hpp"
 #include "clip_mesh.hpp"
@@ -376,9 +377,24 @@ inline void buildAreas(City& c, TileBuild& T) {
   {
     const double bx0 = ktx * TILE, bz0 = ktz * TILE;
     if (GardenTiles* g = c.gardenTiles()) {
-      // (port) the park's own green runs on under all of it, a centimetre lower, and either may leave the ground by ground_conform.hpp NEAR: sunk well below, or it comes through the gravel in triangles
-      static const double UNDER_GARDEN = 0.14; const auto laid = g->flatsIn(ktx, ktz); const auto covered = [&](double x, double z) { for (const GardenFlat& f : laid) { const Ring& q = f.ring; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; } return false; };
-      if (!laid.empty()) for (size_t v = 0; v + 2 < T.areas.positions.size(); v += 3) { const double x = T.areas.positions[v], z = T.areas.positions[v + 2]; if (covered(x + .3, z) && covered(x - .3, z) && covered(x, z + .3) && covered(x, z - .3)) T.areas.positions[v + 1] -= UNDER_GARDEN; }
+      // (port) the park's own green runs on under all of it, a centimetre lower, and came through the gravel in triangles: what of it the garden covers is taken out, cut finer along the garden's edge only
+      const auto laid = g->flatsIn(ktx, ktz);
+      if (!laid.empty() && !T.areas.indices.empty()) {
+        static const double RIM = 1.5, OPEN = 4;   // m: the longest edge of a triangle on the garden's edge, and of one beside it
+        std::vector<std::array<double, 4>> box; for (const GardenFlat& f : laid) { std::array<double, 4> b{INFINITY, INFINITY, -INFINITY, -INFINITY}; for (const auto& q : f.ring) b = {std::min(b[0], (double)q.x), std::min(b[1], (double)q.z), std::max(b[2], (double)q.x), std::max(b[3], (double)q.z)}; box.push_back(b); }
+        const auto covered = [&](double x, double z) { for (size_t n = 0; n < laid.size(); n++) { if (x < box[n][0] || z < box[n][1] || x > box[n][2] || z > box[n][3]) continue; const Ring& q = laid[n].ring; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; } return false; };
+        auto& m = T.areas; std::vector<uint32_t> todo(m.indices.begin(), m.indices.end()), next, keep; std::map<std::pair<uint32_t, uint32_t>, uint32_t> mids;
+        const auto mid = [&](uint32_t i, uint32_t j) { const auto k = std::minmax(i, j); if (auto it = mids.find(k); it != mids.end()) return it->second; const uint32_t at = (uint32_t)(m.positions.size() / 3); const auto mean = [&](auto& v, size_t w) { if (v.size() < at * w) return; for (size_t q = 0; q < w; q++) { const auto e = (v[i * w + q] + v[j * w + q]) / 2; v.push_back(e); } }; const bool two = !m.uvs2.empty(); mean(m.positions, 3); mean(m.normals, 3); mean(m.uvs, 2); mean(m.colors, 4); if (two) mean(m.uvs2, 2); mids[k] = at; return at; };
+        for (int pass = 0; pass < 8 && !todo.empty(); pass++, todo.swap(next)) { next.clear(); for (size_t t = 0; t + 2 < todo.size(); t += 3) {
+          const uint32_t A = todo[t], B = todo[t + 1], C = todo[t + 2]; const auto X = [&](uint32_t v) { return m.positions[v * 3]; }; const auto Z = [&](uint32_t v) { return m.positions[v * 3 + 2]; };
+          const double x0 = std::min({X(A), X(B), X(C)}), x1 = std::max({X(A), X(B), X(C)}), z0 = std::min({Z(A), Z(B), Z(C)}), z1 = std::max({Z(A), Z(B), Z(C)}); bool near = false; for (const auto& b : box) if (b[0] < x1 && b[2] > x0 && b[1] < z1 && b[3] > z0) { near = true; break; }
+          if (!near) { keep.insert(keep.end(), {A, B, C}); continue; }
+          const double L = std::max({std::hypot(X(A) - X(B), Z(A) - Z(B)), std::hypot(X(B) - X(C), Z(B) - Z(C)), std::hypot(X(C) - X(A), Z(C) - Z(A))}); const int in = covered(X(A), Z(A)) + covered(X(B), Z(B)) + covered(X(C), Z(C)) + covered((X(A) + X(B) + X(C)) / 3, (Z(A) + Z(B) + Z(C)) / 3);
+          if (L <= (in == 0 ? OPEN : RIM) || pass == 7) { if (in < 3) keep.insert(keep.end(), {A, B, C}); continue; }
+          if (in == 4 && L <= OPEN) continue;
+          const uint32_t ab = mid(A, B), bc = mid(B, C), ca = mid(C, A); next.insert(next.end(), {A, ab, ca, ab, B, bc, ca, bc, C, ab, bc, ca}); } }
+        m.indices.assign(keep.begin(), keep.end());
+      }
       // (port) gravel, lawn and bed lie 1.5 cm apart and each may leave the ground by 5 (ground_conform.hpp NEAR): laid over one another the gravel stood through the lawns in triangles. Each is cut out of what lies under it.
       struct Laid { Ring ring; int level; std::array<double, 4> box; }; std::vector<Laid> cutters;
       const auto levelOf = [](const GardenFlat& f) { return f.kind == "gravel" ? 0 : f.kind == "lawn" ? 1 : 2; };

@@ -75,7 +75,8 @@ inline float armHole(const Person& P, const Mesh& m, int side) {
   for (int r = ROWS - 1; r >= 0; r--) { int n = 0; for (bool b : on[r]) n += b; if (n < ROUND) return (r + 1.f) / ROWS; } return 0;
 }
 TUNE(float, HOLE_MOST, .47f);      // the player only wears what is whole from here down
-inline bool wholeArms(const Person& P) { return armHole(P, P.lod[0], 0) < HOLE_MOST && armHole(P, P.lod[0], 1) < HOLE_MOST; }
+inline float holeOf(const Person& P, int side) { return P.hole[side] >= 0 ? P.hole[side] : armHole(P, P.lod[0], side); }      // (P.hole: measured before the corners go to the card and are forgotten, cast_port.cpp)
+inline bool wholeArms(const Person& P) { return holeOf(P, 0) < HOLE_MOST && holeOf(P, 1) < HOLE_MOST; }
 /** P with longer upper arms: solve with it, draw P, and stretch the upper arms' matrices (stretchArms) */
 TUNE(float, AIM_DOWN, 1.2f); TUNE(float, AIM_FWD, .3f); TUNE(float, AIM_PITCH, .45f); TUNE(float, AIM_LONG, 12.f); TUNE(float, AIM_REACH, .985f);      // first person, where the camera is known (Ride::aimed): the shoulders keep to the camera, m below its axis and ahead of the eye (whatever the bike does, the cut ends of the arms are never in the picture); how far it looks down as a rule; the most an upper arm is lengthened; how straight
 inline Person longArms(const Person& P, float ka = FPV_ARM, float kb = FPV_ARM) { Person L; L.name = P.name; L.height = P.height; L.joint = P.joint; L.sole = P.sole; L.tags = P.tags; L.scale = P.scale; L.fit = P.fit; L.low = P.low; L.age = P.age; L.male = P.male; for (int up : {(int)UPPERARM_A, (int)UPPERARM_B}) { const Vec d = (P.joint[up + 1] - P.joint[up]) * ((up == UPPERARM_A ? ka : kb) - 1); L.joint[up + 1] = L.joint[up + 1] + d; L.joint[up + 2] = L.joint[up + 2] + d; } return L; }

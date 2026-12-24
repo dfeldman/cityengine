@@ -39,7 +39,8 @@ struct Wall { fence::Pt a, b; };
 struct Shape { double r = 0; bool palm = false; };   // of a tree as drawn: half its crown's width, m (0: not known)
 struct In {
   bool paris = true; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<Shape> shapes; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls; std::vector<Round> always; std::vector<Front> fronts;
-  std::function<double(double, double)> ground; std::function<bool(double, double)> solid;   // solid: in a house or in water
+  std::function<double(double, double)> ground; std::function<bool(double, double)> solid;
+  std::function<double(double, double)> top;   // solid: in a house or in water; top: the highest drawn ground within a metre (paving, kerbs, turf), if it is known
 };
 using C3 = std::array<double, 3>;
 inline constexpr C3 WARM{1.0, 0.86, 0.60}, COLD{0.86, 0.93, 1.0};
@@ -94,7 +95,7 @@ inline void moon(Out& o, const In& in) {
       const int i0 = std::max(0, (int)std::ceil((std::min(ax, bx) - R) / s)), i1 = std::min(n, (int)std::floor((std::max(ax, bx) + R) / s)), j0 = std::max(0, (int)std::ceil((std::min(az, bz) - R) / s)), j1 = std::min(n, (int)std::floor((std::max(az, bz) + R) / s));
       for (int j = j0; j <= j1; j++) for (int q = i0; q <= i1; q++) { double t = std::clamp((fence::pd({q * s, j * s}, {ax, az}, {bx, bz}) - h) / MOON_SIDE, 0.0, 1.0); t = 1 - t * t * (3 - 2 * t); float& v = k[(size_t)j * (n + 1) + q]; if (t > v) { v = (float)t; any = true; } } } }
   if (!any) return; std::vector<int> id(k.size(), -1); MeshBuilder& m = o.moon;
-  const auto v = [&](int q, int j) { int& d = id[(size_t)j * (n + 1) + q]; if (d < 0) { const double x = in.x0 + q * s, z = in.z0 + j * s; d = (int)(m.positions.size() / 3); m.positions.insert(m.positions.end(), {x, in.ground(x, z) + MOON_LIFT, z}); m.colors.insert(m.colors.end(), {k[(size_t)j * (n + 1) + q], 0, 0, 1}); m.uvs.insert(m.uvs.end(), {0, 0}); } return (uint32_t)d; };
+  const auto v = [&](int q, int j) { int& d = id[(size_t)j * (n + 1) + q]; if (d < 0) { const double x = in.x0 + q * s, z = in.z0 + j * s; d = (int)(m.positions.size() / 3); m.positions.insert(m.positions.end(), {x, std::max(in.ground(x, z) + MOON_LIFT, in.top ? in.top(x, z) + 0.04 : -1e9), z}); m.colors.insert(m.colors.end(), {k[(size_t)j * (n + 1) + q], 0, 0, 1}); m.uvs.insert(m.uvs.end(), {0, 0}); } return (uint32_t)d; };
   for (int j = 0; j < n; j++) for (int q = 0; q < n; q++) { const size_t a = (size_t)j * (n + 1) + q; if (std::max({k[a], k[a + 1], k[a + n + 1], k[a + n + 2]}) < 0.02f) continue; const uint32_t A = v(q, j), B = v(q + 1, j), C = v(q + 1, j + 1), D = v(q, j + 1); m.indices.insert(m.indices.end(), {A, B, C, A, C, D}); }
 }
 inline Out tile(const In& in) {

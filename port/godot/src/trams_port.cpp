@@ -84,7 +84,7 @@ Ref<ArrayMesh> ownMesh(const geo::railcars::Car& b, const Ref<ShaderMaterial>& m
 }
 // a model drawn in place of the TypeScript's: [near, further], two slots after the rest
 struct OwnCar { int kind, variant, role; double wheelR = .33; int slot = -1; geo::railcars::Car body[4]; };   // the fourth: only the gondola, from within, while the camera is in it
-//   // the third: near, its doors open
+   // (the third: near, its doors open)
 std::vector<OwnCar> ownCars(bool paris) {
   std::vector<OwnCar> o; if (paris) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); o.push_back({5, 0, 0}); }
   return o;
@@ -244,7 +244,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     const bool tail = !head && car == kd->cars - 1 && tm.hasTail;
     const int role = head ? 1 : tail ? 2 : 0;
     int si = m.slotOf[(size_t)kind][(size_t)variant][(size_t)role];
-    const OwnCar* own = nullptr; for (auto& o : m.own) if (o.slot >= 0 && o.kind == kind && o.variant == variant && o.role == role) { own = &o; si = o.slot + (std::hypot(p.x - (m.haveEye ? m.eye.x : at.x), p.z - (m.haveEye ? m.eye.z : at.z)) > CABLE_NEAR + vp.shadow[0] / 2 ? 1 : m.trains.trains[train].wait > 1.5 ? 2 : 0); if (kind == 5 && !m.paris && m.haveEye && std::hypot(p.x - m.eye.x, p.z - m.eye.z) < 1.9 && !m.trains.riderCar.empty()) si = o.slot + 3; break; }
+    const OwnCar* own = nullptr; for (auto& o : m.own) if (o.slot >= 0 && o.kind == kind && o.variant == variant && o.role == role) { own = &o; si = o.slot + (std::hypot(p.x - (m.haveEye ? m.eye.x : at.x), p.z - (m.haveEye ? m.eye.z : at.z)) > CABLE_NEAR + vp.shadow[0] / 2 ? 1 : m.trains.trains[train].wait > 1.5 ? 2 : 0); if (kind == 5 && !m.paris && m.haveEye && std::hypot(p.x - m.eye.x, p.z - m.eye.z) < 1.9 && m.trains.riderCar == (int)train) si = o.slot + 3; break; }
     if (si < 0) return;
     if (m.blobs && m.blobs->on()) m.blobs->push(p.x, p.z, heading, vp.shadow[0], vp.shadow[1], vp.shadow[2], groundAt);   // life.ts:742 the blob under each car drawn
     TramSlot& s = m.slots[(size_t)si];

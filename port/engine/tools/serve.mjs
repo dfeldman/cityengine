@@ -17,7 +17,7 @@ let sent = 0, files = 0; const missing = new Set()   // /served: what went out s
 createServer((q, r) => {
   const H = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-cache' }
   if (q.method === 'POST' && SHOTS && q.url.startsWith('/shot/')) { const b = []; q.on('data', d => b.push(d)).on('end', () => { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, basename(decodeURIComponent(q.url.slice(6)))), Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
-  if (q.method === 'POST' && /^\/data\/port\/build\/texweb\/(bc|astc)\/[0-9a-f]{16}\.tex$/.test(q.url)) { const b = []; q.on('data', d => b.push(d)).on('end', () => { const f = REPO + q.url.slice(5); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
+  if (q.method === 'POST' && /^\/data\/port\/build\/texweb\/(bc|astc)\/[0-9a-z]{8,20}\.tex$|^\/data\/port\/engine\/shaders\/variants\/[0-9a-f]{16}\.gdshader$/.test(q.url)) { const b = []; q.on('data', d => b.push(d)).on('end', () => { const f = REPO + q.url.slice(5); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
   if (q.url === '/served') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); r.end(JSON.stringify({ MB: +(sent / 1e6).toFixed(1), files, missing: [...missing] })); sent = files = 0; missing.clear(); return }
   let f = null, st = null; try { f = file(q.url); st = f && statSync(f) } catch { }
   if (!st || !st.isFile()) { missing.add(q.url); r.writeHead(404, H); r.end(); return }

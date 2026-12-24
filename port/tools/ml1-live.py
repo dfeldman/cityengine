@@ -182,7 +182,7 @@ elif a[0] == 'start':
     SAME = STOP.replace('live/*/pid', f'live/{a[1]}/pid')
     if far_: goto(True); ssh(SAME if on == 'rent' else STOP, check=False); goto(False); os.remove(f'{WHERE}/{name}')
     if on == 'rent': print('on the rented machine', flush=True); carry(); goto(True); os.makedirs(WHERE, exist_ok=True); open(f'{WHERE}/{name}', 'w').write('rent')
-    box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
+    box('start', 'python3', f'{P}/tools/live.py', *a, *[f'--{k}={v}' for k, v in opt.items() if k in ('size', 'view', 'phone') or k.startswith('q.')], env=f'{ENV}; export LIVE_BIN={P}/build/traced/run; cd {P};')
 elif a[0] == 'shaders':
     if opt.get('only'): send()
     else:

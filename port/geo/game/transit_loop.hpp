@@ -71,7 +71,7 @@ class TransitLoop {
       rides.boarded(v.id); const BoardRide* r = rides.current(); const RideWords* w = r ? r->words() : nullptr;
       ban("Aboard the " + (r ? r->rideName : std::string("wheel")), w ? w->sub + " \u00b7 " + w->wait : "once round, over the city \u00b7 " + offAt + " at the bottom");
     } else if (v.kind == TransitKind::gondola) {
-      gondolaFrom = Point{v.x, v.z};
+      gondolaFrom = v.dwelling ? Point{v.x, v.z} : stationBy(riderAt).value_or(Point{v.x, v.z});   // (one on its way in: the station he waits at, else it would put him off there at once)
       if (paris) { const auto top = gondolaTop(v.x, v.z); ban("Aboard the funicular", top && v.y < *top - 10 ? "up to the Sacré-Cœur" : "down to the Place Saint-Pierre"); }
       else ban("Aboard the gondola", v.y - ground(v.x, v.z) > 8 ? "down to Salesforce Plaza" : "up to Salesforce Park");
     } else ban("Aboard the " + (!v.name.empty() ? v.name : v.kind == TransitKind::cable ? "cable car" : paris ? "tram" : "streetcar"), offAt + " anywhere there is a street");
@@ -83,7 +83,7 @@ class TransitLoop {
 
   /** one frame, before the hold: at, y, the rider as last drawn. Returns why they are held, "" when they ride */
   std::string step(double dt, Point at, double y) {
-    if (!on) { if (aboard()) letGo(); return ""; }
+    riderAt = at; if (!on) { if (aboard()) letGo(); return ""; }
     if (aboard() || frames % 6 == 0) {   // game.ts:3532
       transit.update(at.x, at.z, views()); if (transit.vehicleLost()) { letGo(); ban("Off the transit", "the vehicle is no longer running"); }
     }
@@ -146,6 +146,10 @@ class TransitLoop {
   }
 
  private:
+  Point riderAt{0, 0};
+  std::optional<Point> stationBy(Point p) const {
+    std::optional<Point> o; double bd = INFINITY; if (trains) for (auto& r : trains->rails) if (!r.dead && r.kind == 5 && !r.points.empty()) for (auto* e : {&r.points[0], &r.points.back()}) { const double d = jsHypot({e->x - p.x, e->z - p.z}); if (d < bd) { bd = d; o = Point{e->x, e->z}; } } return o;
+  }
   static constexpr double AUTOBOARD_AFTER_S = 20;
   ride::Navigator& nav; const ride::RideGraph& graph; ride::RiderFrame& frame;
   std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;

@@ -562,7 +562,7 @@ void CarFleet::begin(double dt, double camX, double camZ, bool have) {
   Impl& m = *I;
   m.frame++; m.dt = dt; m.camX = camX; m.camZ = camZ; m.haveCam = have;
   m.nearN = 0; m.wheelN = 0; m.haveNear = false;
-  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.paris ? 1.0f : 0.0f); m.real.begin();
+  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.paris ? 1.0f : 0.0f); m.real.begin(); m.real.view.at(m.parent);
   for (auto& kv : m.shapes) kv.second->n = 0;
 }
 
@@ -613,7 +613,7 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   const double ds = std::hypot(v.at.x - t.x, v.at.z - t.z);
   // near or far (FAR_M), with hysteresis
   const double dc = m.haveCam ? std::hypot(px - m.camX, pz - m.camZ) : 0;
-  const double reach = FAR_M * (t.real >= 0 ? (double)REAL_FAR : 1.0); t.far = t.far ? dc > reach - FAR_HYST : dc > reach + FAR_HYST;
+  const double reach = t.real >= 0 && gq::cfg().carReach > 0 ? std::max(gq::cfg().carReach, FAR_M * (double)REAL_FAR) : FAR_M * (t.real >= 0 ? (double)REAL_FAR : 1.0); t.far = t.far ? dc > reach - FAR_HYST : dc > reach + FAR_HYST;
   auto done = [&](bool drawn) {
     t.x = v.at.x; t.z = v.at.z; t.heading = v.heading; t.y = v.y;
     return drawn;
@@ -639,6 +639,8 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     pose = ck::slopePose(px, *v.y, pz, poseHeading, t.grade);
     drops.assign(L.wheels.size(), 0.0);
     t.hasLast = false;
+  } else if (t.real >= 0 && gq::cfg().carThin > 0 && dc >= gq::cfg().carThin) {   // a thin body far off: the ground under its two ends says enough
+    const double c = std::cos(poseHeading), s = std::sin(poseHeading), h = L.wheelbase / 2, a = groundAt(px + s * h, pz + c * h), b = groundAt(px - s * h, pz - c * h); pose = ck::slopePose(px, (a + b) / 2, pz, poseHeading, (a - b) / (2 * h)); t.hasLast = false;
   } else {
     // on the ground, but hardly rolled, and on the street's own profile (street-fleet.ts:366-410)
     const ck::HeightFn ground = ck::carGround(px, pz, poseHeading, t.spec.length, v.level, v.slope, groundAt);   // carkit/car_ground.hpp

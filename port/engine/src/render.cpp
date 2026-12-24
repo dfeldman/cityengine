@@ -120,6 +120,9 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   if (e == bundle().end()) {
     stats.missingShaders++; std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(key).c_str());
     if (canBake) { std::ofstream f(geo::datafs::root() + "/port/engine/shaders/variants/" + hex(key) + ".gdshader", std::ios::binary); f << code; missed.push_back(hex(key)); }
+#ifdef __EMSCRIPTEN__
+    else if (std::getenv("ENGINE_COLLECT")) platformPutShader(hex(key), code);
+#endif
 #ifdef ENGINE_IOS   // a phone cannot bake: it leaves the code in its Documents (tools/phone.sh shaders fetches, splits)
     { static std::set<uint64_t> said; if (said.insert(key).second) { std::ofstream f(platformDocs() + "/shaders.txt", std::ios::binary | std::ios::app); f << "\n//////// " << hex(key) << "\n" << code; } }
 #endif
@@ -411,7 +414,7 @@ void renderFrame(int W, int H, double time) {
       if (env->glowLevel[i] > 0) { lv[(size_t)i] = env->glowLevel[i] / (env->glowNorm ? sum : 1) * env->glowIntensity; fin.push_back({GN[i], glow[i].tex}); }
     }
   }
-  { const Frame keep = F; eyePass(env->glow && glow[2].tex.id ? glow[2].tex : color.tex); F = keep; } fin.push_back({"eye", eyeRT[eyeAt].tex});
+  { const Frame keep = F; eyePass(color.tex);   /* the whole picture: the glow holds only what is brighter than its threshold, and an eye that looked there saw a black street and stood wide open all day */ F = keep; } fin.push_back({"eye", eyeRT[eyeAt].tex});
   // 3. to the display's space, the grade, the HUD
   sg_swapchain sc{}; const bool window = !drawAside && platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
   const Target outT = window ? Target{sc.color_format, sc.depth_format, sc.sample_count} : Target{LDR, SG_PIXELFORMAT_NONE, 1}; if (!window) makeRT(outRT, W, H, LDR, 1, false);
