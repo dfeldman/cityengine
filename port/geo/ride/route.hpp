@@ -139,6 +139,13 @@ inline bool bikeSkips(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e); }
 inline double tourEdgeCost(const RideEdge& e) { return bikeSkips(e) ? MOTORWAY_COST : isTunnel(e) ? TOUR_TUNNEL_COST : 1; }
 inline bool tourSkips(const RideEdge& e) { return isTunnel(e) || bikeSkips(e); }
 using CostFn = std::function<double(const RideEdge&)>;
+TUNE(double, AGAINST_BIG, 3);      // a guided ride against a one-way street: worth this many times its length round about, on a street with much traffic
+TUNE(double, AGAINST_SMALL, 1.7);   // and on a small one (in Paris most are open to bicycles both ways)
+inline double againstCost(const RideEdge& e, Id from) {   // from: the end it is entered by
+  if (!e.oneway || e.foot || (e.onewayBack ? e.b : e.a) == from) return 1;
+  for (const char* k : {"primary", "secondary", "tertiary", "trunk"}) if (e.kind.compare(0, std::strlen(k), k) == 0) return AGAINST_BIG;
+  return AGAINST_SMALL;
+}
 
 // route.ts:226 planRoute
 // the graph's adjacency, by node: built once per graph (the same per-edge order as the TS loop, so the heap sees the same ties). The TS rebuilds it on every
@@ -160,7 +167,7 @@ inline void warmRoute(const RideGraph& g) {
   if (!g.edgeList.empty() && !g.edgeList[0].points.empty()) nearestOnGraph(g, g.edgeList[0].points[0]);
 }
 
-inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point target, std::optional<OnGraph> onGraph, const CostFn& cost = nullptr, bool anyRoad = false) {
+inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point target, std::optional<OnGraph> onGraph, const CostFn& cost = nullptr, bool anyRoad = false, bool oneWays = false) {
   const RideEdge* herep = g.findEdge(from.edgeId);
   if (!herep || !onGraph) return std::nullopt;
   const RideEdge& here = *herep;
@@ -215,7 +222,7 @@ inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point t
       if (againstFreeway(e, n) || (keepOff && carsOnly(e))) continue;
       const Id m = e.a == n ? e.b : e.a;
       const bool twin = n == aheadNode && m == behindNode && e.length < TWIN_LOOP;
-      const double extra = cost ? e.length * (cost(e) - 1) : 0;
+      const double extra = cost ? e.length * (cost(e) * (oneWays ? againstCost(e, n) : 1) - 1) : 0;
       const double nd = d + e.length + (twin ? TURN_ROUND_COST : 0) + extra;
       if (nd < distOf(m)) {
         dist[m] = nd;

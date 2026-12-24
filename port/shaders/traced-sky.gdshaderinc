@@ -22,18 +22,18 @@ const float SK_FEW = 0.74;         // the noise a cloud needs at no cover, and a
 const float SK_MANY = 0.54;
 const float SK_WIND_X = 0.0085, SK_WIND_Z = 0.0032;   // drift, km a second
 #define SK_FAR (sk_kind >= 3.0 ? 9.0 : 22.0)         // haze takes a cloud this far off, km
-const float SK_TOP_SUN = 0.80, SK_TOP_SKY = 0.42, SK_BASE_SKY = 0.44;   // what lights a cloud: the sun on its tops, the sky on them, what is left under its base
+const float SK_TOP_SUN = 0.80, SK_TOP_SKY = 0.42, SK_BASE_SKY = 0.54;   // what lights a cloud: the sun on its tops, the sky on them, what is left under its base
 const float SK_DIM = 1.7;          // how quickly the sun is lost inside
 const float SK_DENSE = 24.0;       // how much of the light a km of full cloud takes: a thin part lets it through
 const float SK_SOFT = 0.22;        // from the edge to full cloud, in thicknesses
-const float SK_CIRRUS = 0.62;      // the high streaks at their thickest
+const float SK_CIRRUS = 0.75;      // the high streaks at their thickest
 const float SK_GLOW_LOW = 0.80, SK_GLOW_HIGH = 0.20;   // the town's light on the clouds at night: near the horizon, overhead
 float sk_jit = 0.5;                // where in its first step the ray begins
 const float SK_EYE = 0.84;         // what the eye gets of a fair day's sky, of what the streets get (a camera exposed for the street burns its clouds out)
 const int SK_STEPS = 40;
 const float SK_STRIDE = 0.028;      // the shortest step, km
-const float SK_SWELL = 1.40;       // how high a cloud's middle stands, in thicknesses; how deep the creases between its heads go
-const float SK_EAT = 0.72;
+const float SK_SWELL = 1.55;       // how high a cloud's middle stands, in thicknesses; how deep the creases between its heads go
+const float SK_EAT = 0.88;
 const float SK_SUN_FAR = 0.93, SK_SUN_NEAR = 0.985;   // cosines round the sun between which the clouds thin out to nothing: the street is in the sun, so none may stand before it
 const float SK_SUN_RAGGED = 0.07;  // (else they end in a circle round it)
 float sk_hash(vec2 p) { vec3 q = fract(vec3(p.x, p.y, p.x) * 0.1031); q += dot(q, vec3(q.y, q.z, q.x) + 33.33); return fract((q.x + q.y) * q.z); }
@@ -62,7 +62,7 @@ vec3 sk_air(vec3 d) {
   return col;
 }
 // a cloud's thickness over the place p (km), 0 .. 1; the clouds stand in groups
-float sk_cell(vec2 p) { p /= SK_CELL; float n = 0.60 * sk_noise(p) + 0.28 * sk_noise(p * 2.13 + 7.7) + 0.24 * sk_noise(p * 0.21 + 3.1), e = mix(SK_FEW, SK_MANY, clamp(sk_cover * 2.0, 0.0, 1.0)) + (sk_kind == 1.0 ? -0.02 : sk_kind == 0.0 ? 0.04 : 0.11); return clamp((n - e) / 0.30, 0.0, 1.0); }
+float sk_cell(vec2 p) { p /= SK_CELL; float n = 0.60 * sk_noise(p) + 0.28 * sk_noise(p * 2.13 + 7.7) + 0.24 * sk_noise(p * 0.21 + 3.1), e = mix(SK_FEW, SK_MANY, clamp(sk_cover * 2.0, 0.0, 1.0)) + (sk_kind == 1.0 ? -0.02 : sk_kind == 0.0 ? 0.07 : sk_kind == 2.0 ? 0.17 : 0.13); return clamp((n - e) / 0.30, 0.0, 1.0); }
 vec4 sk_clouds(vec3 d) {   // light x cover, cover
   float R = 6371.0, y = max(d.y, 0.0), t0 = R * (sqrt(y * y + 2.0 * SK_LOW / R) - y), t1 = R * (sqrt(y * y + 2.0 * (SK_LOW + SK_THICK) / R) - y); if (t0 > SK_FAR * 3.0) return vec4(0.0);
   float dt = max((t1 - t0) / float(SK_STEPS), SK_STRIDE), t = t0 + dt * sk_jit, T = 1.0, cp = max(dot(d, sk_sun), 0.0), glow = 1.2 * pow(cp, 6.0) + 2.5 * pow(cp, 40.0), f2 = 1.0 - smoothstep(0.16, 0.60, dt), f3 = 1.0 - smoothstep(0.07, 0.30, dt);   // (billows finer than the steps are left out)
@@ -89,7 +89,7 @@ float sk_cirrus(vec3 d) {
 }
 // fog lying on the sea: a low bank all along the west, its top torn and soft, thin arms before it
 float sk_bank(vec3 d) {
-  if (sk_kind != 4.0 || d.y > 0.25) return 0.0; vec2 a = normalize(vec2(d.x, d.z) + 1e-5); float west = smoothstep(-0.25, 0.65, -a.x), n = sk_fbm(vec2(a.y * 5.0 + sk_time * 0.0015, d.y * 11.0)), top_ = west * (0.045 + 0.115 * n); return west * (1.0 - smoothstep(top_ * 0.45, top_ * 1.15 + 0.004, d.y));
+  if (sk_kind != 4.0 || d.y > 0.25) return 0.0; vec2 a = normalize(vec2(d.x, d.z) + 1e-5); float west = smoothstep(-0.25, 0.65, -a.x), n = sk_fbm(vec2(a.y * 5.0 + sk_time * 0.0015, d.y * 11.0)), top_ = west * (0.07 + 0.22 * n * n + 0.05 * n); return west * (1.0 - smoothstep(top_ * 0.45, top_ * 1.15 + 0.004, d.y));
 }
 vec4 tr_skyMap(vec3 d) {   // the picture: colour; how much of it is cloud
   vec3 col = sk_air(d); float a = 0.0, up = max(d.y, 0.0), grey = smoothstep(0.5, 0.95, sk_cover);
@@ -99,7 +99,7 @@ vec4 tr_skyMap(vec3 d) {   // the picture: colour; how much of it is cloud
     vec2 q = vec2(d.x, d.z) / (d.y + 0.06) * 1.35 + vec2(sk_time * 0.004, sk_time * 0.0013); float n = sk_fbm(q + 0.6 * vec2(sk_noise(q * 0.7), sk_noise(q * 0.7 + 9.0))), e = mix(0.66, 0.30, sk_cover), dens = smoothstep(e - 0.05, e + 0.28, n), n2 = sk_fbm(q + normalize(vec2(b_tr[0].x, b_tr[0].z) + 1e-4) * 0.11 + 0.6 * vec2(sk_noise(q * 0.7), sk_noise(q * 0.7 + 9.0)));
     float lit = clamp(0.55 + (n - n2) * 4.5, 0.0, 1.0) * (1.0 - 0.45 * smoothstep(0.35, 1.0, dens)); vec3 body = mix(mix(b_tr[84].rgb, b_tr[85].rgb, 0.7) * 0.75, sk_sunCol * 0.42 + b_tr[85].rgb * 0.45, lit); col = mix(col, body, dens * 0.93 * smoothstep(0.01, 0.16, d.y) * grey);
   }
-  float fog = sk_bank(d); if (fog > 0.0) { a = max(a, fog); col = mix(col, (sk_low(sk_away(d)) * 0.62 + sk_sunCol * 0.11) * (0.86 + 0.9 * max(d.y, 0.0) / 0.12 * 0.25), fog * 0.95); }
+  float fog = sk_bank(d); if (fog > 0.0) { a = max(a, fog); col = mix(col, (sk_low(sk_away(d)) * 0.66 + sk_sunCol * 0.17) * (0.86 + 0.9 * max(d.y, 0.0) / 0.12 * 0.25), fog * 0.95); }
   return vec4(max(mix(col, b_tr[86].rgb, smoothstep(0.0, -0.06, d.y)), vec3(0.0)), a);
 }
 // the eye's sky. m: the picture at the place the clouds have drifted from (sk_uv(sk_from(d))), its level 0

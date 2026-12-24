@@ -9,7 +9,6 @@
 #include "facade.hpp"
 #include "greens.hpp"
 #include "hand_looks.hpp"
-#include "pots_fine.hpp"
 #include "sf_houses.hpp"
 #include "stilts.hpp"
 
@@ -160,7 +159,7 @@ template <class St, class H> inline void planting(MeshBuilder& out, const Ring& 
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 1.5) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; const bool st = street((int)i);
     for (double t = .4; t < l - .3; t += MARIN_GREEN_EVERY * (.7 + .6 * rnd())) { const double o = .7 + (rnd() < .3 ? 1.5 * rnd() : .25 * rnd()), k = rnd(), big = rnd(), turn = rnd(), tone = .72 + .4 * rnd(), warm = rnd(); if (k > MARIN_GREEN || n >= MARIN_GREEN_MOST) continue; const double x = a.x + dx * t + nx * o, z = a.z + dz * t + nz * o; bool door = false;
       if (st) for (size_t j = marks0; j < marks1 && !door; j++) { const int q = M[j].kind; const double d = std::hypot(M[j].x - x, M[j].z - z); door = d < (q >= fine::GARAGE_DOOR && q < fine::GARAGE_DOOR + 8 ? 2.2 : (q >= fine::FRONT_DOOR && q <= fine::STOOP_WOOD) || q >= fine::DOOR_STEPS ? (q >= fine::FENCE && q < fine::FENCE + 17 ? .25 : 1.3) : 0); }
-      if (door || !free(x, z, .7)) continue; static const struct { int kind; double tall, wide; } BUSH[] = {{fine::pot::HYDRANGEA, 2.0, 2.6}, {fine::pot::BALL, 2.3, 2.7}, {fine::pot::ROSEMARY, 2.0, 3.4}, {fine::pot::FERN, 1.9, 2.3}, {fine::pot::GRASS, 1.5, 2.4}, {fine::pot::HYDRANGEA, 2.9, 3.2}};   // (the scanned shrub is a stem with a dozen leaves: placed, and seen by nobody)
+      if (door || !free(x, z, .7)) continue; static const struct { int kind; double tall, wide; } BUSH[] = { /* pots_fine.hpp Plant: hydrangea, box ball, rosemary, fern, grass */ {6, 2.0, 2.6}, {1, 2.3, 2.7}, {18, 2.0, 3.4}, {4, 1.9, 2.3}, {14, 1.5, 2.4}, {6, 2.9, 3.2}};   // (the scanned shrub is a stem with a dozen leaves: placed, and seen by nobody)
       const auto& B = BUSH[(int)(warm * 5.99)]; M.push_back({fine::PLANT + B.kind, x, ground(x, z) - .05, z, turn * 6.283, {tone, tone, tone * .92}, {1, 1, 1}, B.tall * (.75 + .5 * big), B.wide * (.75 + .5 * big)}); n++; }
     if (!mail && st && l > 4) { mail = true; const double t = l * (rnd() < .5 ? .12 : .88), x0 = a.x + dx * t, z0 = a.z + dz * t; double o = 1; for (; o < 14 && free(x0 + nx * o, z0 + nz * o, .55); o += .25) {} o -= .25; if (o < 1.6 || o > 13) continue;
       const double x = x0 + nx * o, z = z0 + nz * o, y = ground(x, z); const V3 wood{.30, .25, .19}, box = rnd() < .5 ? V3{.09, .09, .10} : rnd() < .5 ? V3{.42, .43, .43} : V3{.13, .22, .18}; const through::Tool q{out, wood, wood, y - 3}; post(q, x, z, y - .3, y + 1.02, .09, wood);

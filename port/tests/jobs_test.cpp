@@ -15,7 +15,7 @@ struct Card { std::string what, name; Point at; double s = 0, seen = 0, d0 = 0, 
 int main(int argc, char** argv) {
   const std::string mode = argv[1], city = argv[2]; const int k = std::atoi(argv[3]); const bool jobs = mode == "jobs"; const int N = jobs ? std::atoi(argv[4]) : 0; const double watts = std::atof(argv[jobs ? 5 : 4]), dt = .05;
   const auto& all = game::toursFor(city); if (!jobs && k >= (int)all.tours.size()) return 0;
-  sim::CROWD_some = sim::CROWD_busy; Town c(city, 3); c.watts = watts; const bool paris = c.cd.regionId == "paris";
+  sim::CROWD_some = sim::CROWD_busy; Town c(city, 3); c.watts = watts; const double SP = std::getenv("SPEEDUP") ? std::atof(std::getenv("SPEEDUP")) : 1; c.frame->ride.speedup = SP; const bool paris = c.cd.regionId == "paris";
   if (paris) { c.crowd->cycling = 1.6; c.crowd->density = 2; }
   const auto local = [&](double la, double lo) { const auto z = c.cd.proj->toLocal({la, lo}); return game::TourPt{z.x, z.z}; };
   game::DeliveryGlue glue(c.cd.tiles, c.map, c.rides, c.cd.index, [&](double x, double z) { return c.cd.heightAt(x, z); }); std::unique_ptr<game::DeliveryDriver> drv;
@@ -38,7 +38,7 @@ int main(int argc, char** argv) {
       if (e.kind == game::DeliveryEvent::accepted) { std::printf("NEXT order taken after %.0f s\n", now - acceptedAt); fresh(); from = at; }
       if (e.kind == game::DeliveryEvent::pickedUp) std::printf("PICK %.0f s %.0f m\n", w.s, w.m);
       if (e.kind == game::DeliveryEvent::spoiled || e.kind == game::DeliveryEvent::forfeit) { spoiled++; std::printf("LOST %d %.0f s\n", (int)e.kind, w.s); acceptedAt = now; }
-      if (e.kind == game::DeliveryEvent::delivered) { done++; acceptedAt = now; const double x = game::expectedSeconds(e.job.metres, game::STEADY_PACE, paris); const auto r = game::rate(e.job.metres, e.seconds, e.bumps, 1, game::STEADY_PACE, .5, paris);
+      if (e.kind == game::DeliveryEvent::delivered) { done++; acceptedAt = now; const double x = game::expectedSeconds(e.job.metres, game::STEADY_PACE * SP, paris); const auto r = game::rate(e.job.metres, e.seconds, e.bumps, 1, game::STEADY_PACE * SP, .5, paris);
         std::printf("JOB\t%s\t%d\t%.0fW\t%.0f s\tof %.0f\t%.2f\t%d*\tcrow %.0f m\trode %.0f m\tclimb %.0f\tstood %.0f most %.0f at %.0f,%.0f %s\tmotor %.0f\tagainst %.0f %s\tfalls %ld bumps %d wall %.1f\n", city.c_str(), k, watts, e.seconds, x, e.seconds / x, r.stars, e.job.metres, w.m, w.climb, w.stopped, w.most, w.mostAt.x, w.mostAt.z, w.mostWhy.c_str(), w.motor, w.against, w.againstOn.empty() ? "" : w.againstOn.begin()->first.c_str(), c.tumbles - w.falls0, e.bumps, w.solid); std::fflush(stdout); } };
     for (; done + spoiled < N && now < N * 3600.0; now += dt) step(); if (done + spoiled < N) std::printf("JOB\t%s\t%d\tNEVER phase %d at %.0f,%.0f ridden %.0f m\n", city.c_str(), k, (int)drv->delivery.phase, at.x, at.z, w.m); (void)waited; return 0;
   }

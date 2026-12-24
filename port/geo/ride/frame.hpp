@@ -95,8 +95,8 @@ class RiderFrame {
     const auto p0 = std::chrono::steady_clock::now();
     const auto onGraph = nearestOnGraph(rides, *destination, tourMode ? tourSkips : bikeSkips);
     const auto p1 = std::chrono::steady_clock::now();
-    route = planRoute(rides, nav.position(), *destination, onGraph, tourMode ? tourEdgeCost : bikeEdgeCost);
-    if (!route && tourMode) route = planRoute(rides, nav.position(), *destination, onGraph, tourEdgeCost, true);   // the one tour over the Bay Bridge says itself that nobody can ride there in real life
+    route = planRoute(rides, nav.position(), *destination, onGraph, tourMode ? tourEdgeCost : bikeEdgeCost, false, true);
+    if (!route && tourMode) route = planRoute(rides, nav.position(), *destination, onGraph, tourEdgeCost, true, true);   // the one tour over the Bay Bridge says itself that nobody can ride there in real life
     const auto p2 = std::chrono::steady_clock::now();
     profNearestMs = std::chrono::duration<double, std::milli>(p1 - p0).count(); profPlanMs = std::chrono::duration<double, std::milli>(p2 - p1).count();  // GP_PROFILE
     replans++;
