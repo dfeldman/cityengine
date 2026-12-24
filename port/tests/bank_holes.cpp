@@ -15,6 +15,7 @@ int main(int argc, char** argv) {
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail, in; for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
   City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
+  if (std::getenv("BEFORE")) const_cast<bool&>(bankclose::ON) = false;      // as it was before bank_close.hpp
   struct Cell { float top = -1e9f, slope = 0; int8_t kind = 0; bool down = false; float under = -1e9f; }; double sum[5] = {};
   for (int i = 2; i < argc; i++) { double la, lo, half = 20, step = .5; std::sscanf(argv[i], "%lf,%lf,%lf,%lf", &la, &lo, &half, &step); const double X = (lo - lon0) * KX, Z = (la - lat0) * KZ; const int N = (int)(2 * half / step); std::vector<Cell> G((size_t)N * N);
     std::map<std::string, int> mats; for (int tz = (int)std::floor((Z - half) / T); tz <= (int)std::floor((Z + half) / T); tz++) for (int tx = (int)std::floor((X - half) / T); tx <= (int)std::floor((X + half) / T); tx++) { if (!avail.count({tx, tz})) continue;

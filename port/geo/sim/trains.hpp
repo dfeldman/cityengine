@@ -577,6 +577,8 @@ class Trains {
   }
 
   /** PORT-ONLY: a point of its way d metres before it, over the joins; none where no track is known */
+  /** a car of several parts that comes to the end of its line within m: it is not offered until it has changed ends (he would be set down again at once) */
+  bool endsWithin(int id, double m) const { if (id < 0 || id >= (int)trains.size()) return false; const Train& t = trains[id]; const Rail& r = rails[t.rail]; return !r.dead && onNet(r) && kindOf(r.kind) && kindOf(r.kind)->cars > 1 && t.ended && left(t) < m; }
   std::optional<Point> ahead(int id, double d) const { if (id < 0 || id >= (int)trains.size() || rails[trains[id].rail].dead || !onNet(rails[trains[id].rail])) return std::nullopt; return d > left(trains[id]) ? std::nullopt : netTry(trains[id], d); }
 
  private:
@@ -704,7 +706,7 @@ class Trains {
       const Rail& q = rails[j]; if ((int)j == t.rail || q.dead || q.kind != r.kind || q.length < 20) continue; const auto s = stopAlong(q.points, p, best); if (!s) continue; const int f = runs((int)j);
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
-    const double was = netHeading(t); if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
+    t.s = e; const double was = netHeading(t); if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
     t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || clock - t.stoodAt < 20 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (cars == 1 && seen) { t.spin = 0; t.turnBy = std::remainder(netHeading(t) - was, 2 * M_PI); if (t.turnBy <= 0) t.turnBy += 2 * M_PI; t.spin = -M_PI; t.wait = jsMax(t.wait, +TR_SPIN_S); }
     if (t.role == Mine) lineEnd = false;
   }

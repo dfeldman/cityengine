@@ -3,13 +3,14 @@
 // Rigid, one mesh a kind, drawn by CastRiders::carry (godot/src/cast_riders.cpp); only the straps are cut to each body. Body frame as cast.hpp: +z ahead, y up, metres.
 #include "cast_riding.hpp"
 namespace geo::cast {
-enum Carry { NOTHING, PACK, TOTE, HANDBAG, PAPER, CUP, UMBRELLA, CASE, BAGUETTE, NET, CARRIES };
+enum Carry { NOTHING, PACK, TOTE, HANDBAG, PAPER, CUP, UMBRELLA, CASE, BAGUETTE, NET, OPENED, CARRIES };   // OPENED: an umbrella up, only in a downpour
+inline float umbrellasUp = 0;                                  // the share of walkers under one (ride_port.cpp, by the weather)
 // of a hundred grown-up walkers, how many have each (San Francisco, Paris)
-constexpr float CARRY_SHARE[2][CARRIES] = {{0, 18, 7, 4, 6, 6, 1, 1, 0, 0}, {0, 10, 8, 5, 7, 2, 2, 1.5f, 4.5f, 2}};
+constexpr float CARRY_SHARE[2][CARRIES] = {{0, 18, 7, 4, 6, 6, 1, 1, 0, 0, 0}, {0, 10, 8, 5, 7, 2, 2, 1.5f, 4.5f, 2, 0}};
 constexpr float CASE_LONG = 1.02f, CARRY_SWING = .28f, BIKE_PACKS = .25f;      // m from the grip to the wheels; what is left of the swing of an arm with a load; cyclists with a backpack
 inline bool inHand(int c) { return c >= PAPER; }
 /** backOnly: the hands are taken (a dog's lead, a child) */
-inline int carries(uint32_t id, bool paris, bool man, bool backOnly) { float u = unit(id, 401) * 100; for (int c = 1; c < CARRIES; c++) { u -= CARRY_SHARE[paris][c]; if (u < 0) { if (man && c == HANDBAG) c = PACK; return backOnly && inHand(c) ? (int)NOTHING : c; } } return NOTHING; }
+inline int carries(uint32_t id, bool paris, bool man, bool backOnly) { if (umbrellasUp > 0 && !backOnly && unit(id, 407) < umbrellasUp) return OPENED; float u = unit(id, 401) * 100; for (int c = 1; c < CARRIES; c++) { u -= CARRY_SHARE[paris][c]; if (u < 0) { if (man && c == HANDBAG) c = PACK; return backOnly && inHand(c) ? (int)NOTHING : c; } } return NOTHING; }
 
 /** where things lie on one body, at rest */
 struct CarryFit { float back = -.12f, top = 1.4f, side = .2f, sg = 1; bool longHair = false; };
@@ -23,6 +24,7 @@ inline CarryFit carryFit(const Person& P) {
 inline void carryArm(const Person& P, Pose& p, Placed& j, int c, float k = 1) {
   if (c == NOTHING || c == PACK || k <= .01f) return; const float sg = P.joint[UPPERARM_A].x > 0 ? 1.f : -1.f, S = P.scale; const Vec u = j.p[UPPERARM_A], h = j.p[HAND_A]; const float L = len(P.joint[FOREARM_A] - P.joint[UPPERARM_A]) + len(P.joint[HAND_A] - P.joint[FOREARM_A]), sw = (h.z - u.z) * CARRY_SWING; Vec to, pole{sg * .6f, -.4f, -1};
   switch (c) {
+    case OPENED: to = {u.x - sg * .02f, u.y - .20f * S, u.z + .24f * S}; pole = {sg * .35f, -1, -.4f}; break;
     case CUP: to = {u.x - sg * .01f, u.y - .24f * S, u.z + .30f * S + sw * .3f}; pole = {sg * .35f, -1, -.4f}; break;
     case BAGUETTE: to = {u.x + sg * .03f, u.y - .30f * S, u.z + .27f * S + sw * .3f}; pole = {sg * .35f, -1, -.4f}; break;
     case TOTE: case HANDBAG: to = {u.x + sg * .15f, u.y - L * .93f, u.z + .05f + sw}; break;
@@ -36,7 +38,7 @@ inline CarryAt onChest(const Person& P, const Pose& p, const Placed& j, Vec rest
 inline CarryAt carryAt(const Person& P, const CarryFit& f, const Pose& p, const Placed& j, int c) {
   if (c == PACK) return onChest(P, p, j, {0, f.top - .03f, f.back + .012f}); if (c == TOTE || c == HANDBAG) return onChest(P, p, j, {f.sg * (f.side + .048f), f.top, P.joint[CHEST].z - .02f});
   const HandRest r = handRest(P, 0); const float K = handSize(P); CarryAt a; a.at = j.p[HAND_A] + turn(p.q[HAND_A], r.D * (HOLD_ALONG * K) + r.N * (HOLD_UNDER * K));
-  if (c == CASE) { const float down = std::min(CASE_LONG * .96f, a.at.y); a.y = norm(Vec{0, down, std::sqrt(CASE_LONG * CASE_LONG - down * down)}); a.z = cross(a.x, a.y); } else if (c == BAGUETTE) { a.y = norm(Vec{f.sg * .10f, .80f, .55f}); a.x = norm(cross(a.y, Vec{0, 0, 1})); a.z = cross(a.x, a.y); } else if (c == UMBRELLA) { a.y = norm(Vec{0, 1, .16f}); a.z = cross(a.x, a.y); }
+  if (c == CASE) { const float down = std::min(CASE_LONG * .96f, a.at.y); a.y = norm(Vec{0, down, std::sqrt(CASE_LONG * CASE_LONG - down * down)}); a.z = cross(a.x, a.y); } else if (c == BAGUETTE) { a.y = norm(Vec{f.sg * .10f, .80f, .55f}); a.x = norm(cross(a.y, Vec{0, 0, 1})); a.z = cross(a.x, a.y); } else if (c == OPENED) { a.y = norm(Vec{f.sg * -.10f, 1, .06f}); a.x = norm(cross(a.y, Vec{0, 0, 1})); a.z = cross(a.x, a.y); } else if (c == UMBRELLA) { a.y = norm(Vec{0, 1, .16f}); a.z = cross(a.x, a.y); }
   return a; }
 
 // ---- the things: positions, normals, colour (display) with the share of the owner's own colour in alpha
@@ -55,6 +57,7 @@ inline CarryMesh carryMesh(int c, bool far = false) {
     case PACK: { m.ink(1, 1, 1, 1); if (far) { m.blob({0, -.22f, -.075f}, {.145f, .22f, .080f}, 8, 4); break; } m.blob({0, -.22f, -.070f}, {.145f, .22f, .078f}, 12, 7); m.ink(.10f, .10f, .11f, .72f); m.blob({0, -.29f, -.140f}, {.112f, .120f, .038f}, 8, 4); m.ink(.06f, .06f, .065f); m.strap({{0, -.035f, -.150f}, {0, -.012f, -.128f}, {0, .000f, -.09f}}, {.118f, 0, 0}, {0, -.2f, -.07f}); m.strap({{0, .0f, -.05f}, {0, .035f, -.035f}, {0, .035f, -.015f}, {0, -.01f, 0}}, {.014f, 0, 0}, {0, -.1f, -.03f}); break; }
     case TOTE: case HANDBAG: { const float h = c == TOTE ? .34f : .19f, w = c == TOTE ? .165f : .125f, t = c == TOTE ? .034f : .042f, y0 = c == TOTE ? -.40f : -.50f; m.ink(1, 1, 1, 1); m.blob({0, y0 - h / 2, 0}, {t, h / 2, w}, 8, far ? 4 : 6, c == TOTE ? .3f : .45f); if (c == HANDBAG) { m.ink(.72f, .60f, .32f); m.blob({0, y0 - .06f, 0}, {t + .006f, .012f, .020f}, 4, 3); } break; }      // (x: 0 is moved out by the half thickness when it is put on)
     case PAPER: { const float t = .055f, w = .145f, y0 = -.15f, y1 = -.50f; m.ink(1, 1, 1, 1); for (float s : {-1.f, 1.f}) { m.quad({s * t, y0, -w}, {s * t, y0, w}, {s * t, y1, w}, {s * t, y1, -w}, {s, 0, 0}); m.quad({-t, y0, s * w}, {0, y0, s * w * .93f}, {0, y1, s * w * .97f}, {-t, y1, s * w}, {0, 0, s}); m.quad({0, y0, s * w * .93f}, {t, y0, s * w}, {t, y1, s * w}, {0, y1, s * w * .97f}, {0, 0, s}); } m.quad({-t, y1, -w}, {t, y1, -w}, {t, y1, w}, {-t, y1, w}, {0, -1, 0}); m.ink(.93f, .92f, .90f); m.quad({-t, y0 - .03f, -w}, {t, y0 - .03f, -w}, {t, y0 - .03f, w}, {-t, y0 - .03f, w}, {0, 1, 0}); m.blob({0, y0 - .02f, .03f}, {.040f, .045f, .085f}, 6, 3, .8f); m.ink(.35f, .30f, .25f, .3f); for (float s : {-1.f, 1.f}) { m.tube({s * t, y0, -.06f}, {0, 0, -.035f}, .0032f, .0032f, 3); m.tube({s * t, y0, .06f}, {0, 0, .035f}, .0032f, .0032f, 3); } m.tube({0, 0, -.036f}, {0, 0, .036f}, .004f, .004f, 4); break; }
+    case OPENED: m.ink(.20f, .12f, .07f); m.tube({0, -.09f, 0}, {0, .03f, 0}, .012f, .012f, 6); m.ink(.55f, .55f, .57f); m.tube({0, .03f, 0}, {0, .88f, 0}, .006f, .006f, 4); m.ink(1, 1, 1, 1); m.tube({0, .64f, 0}, {0, .75f, 0}, .53f, .40f, 8); m.tube({0, .75f, 0}, {0, .83f, 0}, .40f, .20f, 8); m.tube({0, .83f, 0}, {0, .86f, 0}, .20f, .01f, 8); break;
     case CUP: m.ink(.95f, .94f, .92f); m.tube({0, -.050f, 0}, {0, .062f, 0}, .029f, .040f, 10, true); m.ink(.60f, .43f, .28f, .5f); m.tube({0, -.022f, 0}, {0, .036f, 0}, .0335f, .0388f, 10); m.ink(.12f, .10f, .09f); m.tube({0, .060f, 0}, {0, .072f, 0}, .0425f, .038f, 10, true); break;
     case UMBRELLA: m.ink(1, 1, 1, 1); m.tube({0, -.10f, 0}, {0, -.20f, 0}, .014f, .030f, 7); m.tube({0, -.20f, 0}, {0, -.60f, 0}, .030f, .010f, 7); m.ink(.62f, .62f, .63f); m.tube({0, -.60f, 0}, {0, -.67f, 0}, .005f, .003f, 4); m.ink(.20f, .12f, .07f); m.tube({0, -.10f, 0}, {0, .03f, 0}, .010f, .010f, 6); m.tube({0, .03f, 0}, {0, .06f, .03f}, .010f, .010f, 5); m.tube({0, .06f, .03f}, {0, .03f, .065f}, .010f, .010f, 5, true); break;
     case CASE: { const float g = -CASE_LONG; m.ink(1, 1, 1, 1); m.blob({0, g + .335f, .02f}, {.185f, .285f, .115f}, 12, 6, .3f); m.ink(.10f, .10f, .11f); m.blob({0, g + .335f, .02f}, {.188f, .012f, .118f}, 12, 3, .3f); for (float s : {-1.f, 1.f}) { m.tube({s * .13f - .018f, g + .03f, -.06f}, {s * .13f + .018f, g + .03f, -.06f}, .030f, .030f, 8, true); m.ink(.66f, .67f, .69f); m.tube({s * .085f, g + .60f, -.06f}, {s * .085f, 0, -.01f}, .007f, .007f, 5); m.ink(.10f, .10f, .11f); } m.tube({-.095f, 0, -.01f}, {.095f, 0, -.01f}, .012f, .012f, 6, true); break; }
@@ -72,5 +75,5 @@ inline CarryMesh carryStraps(const Person& P, const CarryFit& f, int c) {
   return m; }
 inline Vec carryColour(uint32_t id, int c) {      // display
   static const Vec PACKS[10] = {{.12f, .13f, .15f}, {.16f, .22f, .36f}, {.45f, .12f, .12f}, {.24f, .30f, .22f}, {.50f, .51f, .52f}, {.12f, .13f, .15f}, {.72f, .52f, .18f}, {.18f, .40f, .44f}, {.40f, .28f, .20f}, {.55f, .32f, .42f}}, CLOTHS[6] = {{.86f, .82f, .72f}, {.15f, .15f, .16f}, {.80f, .76f, .66f}, {.55f, .20f, .18f}, {.22f, .32f, .45f}, {.42f, .45f, .32f}}, HIDES[6] = {{.38f, .22f, .13f}, {.09f, .09f, .10f}, {.55f, .35f, .20f}, {.50f, .10f, .12f}, {.72f, .62f, .50f}, {.16f, .19f, .30f}}, PAPERS[6] = {{.72f, .56f, .38f}, {.93f, .92f, .90f}, {.72f, .56f, .38f}, {.10f, .10f, .11f}, {.72f, .20f, .22f}, {.40f, .62f, .60f}}, CASES[5] = {{.14f, .15f, .17f}, {.20f, .30f, .44f}, {.60f, .62f, .64f}, {.62f, .16f, .16f}, {.72f, .66f, .52f}};
-  const float u = unit(id, 402) * .9999f; return c == PACK ? PACKS[(int)(u * 10)] : c == TOTE ? CLOTHS[(int)(u * 6)] : c == HANDBAG ? HIDES[(int)(u * 6)] : c == PAPER ? PAPERS[(int)(u * 6)] : c == CASE ? CASES[(int)(u * 5)] : c == UMBRELLA ? HIDES[(int)(u * 6)] : CLOTHS[(int)(u * 6)]; }
+  const float u = unit(id, 402) * .9999f; return c == PACK ? PACKS[(int)(u * 10)] : c == TOTE ? CLOTHS[(int)(u * 6)] : c == HANDBAG ? HIDES[(int)(u * 6)] : c == PAPER ? PAPERS[(int)(u * 6)] : c == CASE ? CASES[(int)(u * 5)] : c == OPENED ? (u < .5f ? Vec{.07f, .07f, .08f} : PACKS[(int)(u * 10)]) : c == UMBRELLA ? HIDES[(int)(u * 6)] : CLOTHS[(int)(u * 6)]; }
 }  // namespace geo::cast

@@ -12,7 +12,7 @@ namespace geo {
 namespace game {
 inline const std::string GONDOLA_NAME = "Salesforce Park Gondola", LIFT_NAME = "Salesforce Park Lift";   // city/sf/bridges.ts:326, :359
 constexpr double LIFT_SECONDS = 6;                                                                       // game.ts:103
-constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2, STREET_NEAR_M = 25;                       // PORT-ONLY
+constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2, END_NEAR_M = 80, STREET_NEAR_M = 25;                       // PORT-ONLY
 constexpr double RAIL_GONDOLA_ID = -573719373;                                                           // game.ts:1713
 
 class TransitLoop {
@@ -44,7 +44,7 @@ class TransitLoop {
     if (transit.aboard() && transit.aboard()->kind == TransitKind::wheel) return rides.views();
     std::vector<VehicleView> v; if (!trains) return transit.aboard() ? v : rides.views();
     if (transit.aboard()) { if (auto t = trains->train(std::atoi(transit.aboard()->id.c_str()))) v.push_back(view(*t)); return v; }
-    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if (k != 2 && k != 3 && k != 5) continue; if (auto t = trains->train((int)i)) v.push_back(view(*t)); }
+    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if ((k != 2 && k != 3 && k != 5) || trains->endsWithin((int)i, END_NEAR_M)) continue; if (auto t = trains->train((int)i)) v.push_back(view(*t)); }
     for (auto& r : rides.views()) v.push_back(r); return v;
   }
   // game.ts:2704 placeOnGraph

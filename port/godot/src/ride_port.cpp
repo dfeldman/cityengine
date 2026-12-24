@@ -1073,6 +1073,7 @@ void RidePort::_job() {
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     if (m.region == "san-francisco") m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); };
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
+    geo::cast::umbrellasUp = lk::state().POUR > 0.5 ? 0.62f : lk::state().POUR > 0 ? 0.15f : 0;
     if (lk::state().POUR > 0.5) m.crowd->density *= 0.45;   // a downpour: most have gone in
     if (m.ground.city) {  // game.ts:1661 crowd.setWater(wholeWater(pkg)): a footway over water is a bridge's, its walkers live on the deck's own edges
       std::vector<std::pair<std::vector<geo::Point>, std::vector<std::vector<geo::Point>>>> rings;
