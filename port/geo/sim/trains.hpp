@@ -44,7 +44,7 @@ TUNE(double, TR_PEOPLE_SEE, 24);     // m: people on the track further off than 
 TUNE(double, TR_PEOPLE_BESIDE, 0.45); // m closer than the others it goes past people beside the track
 TUNE(double, TR_BRAKE_PEOPLE, 3.5);  // m/s2 it can count on when somebody is on the track
 TUNE(double, TR_AIR, 0.1);           // m of air it wants between itself and a car
-TUNE(double, TR_LAST, 25);           // s behind something that will not go: then on past it after all (counted: Trains::forced)
+TUNE(double, TR_LAST, 15);           // s behind something that will not go: then on past it after all (counted: Trains::forced)
 TUNE(double, TR_BESIDE, 0.6);        // m closer than the others it goes past a car that made way
 TUNE(double, TR_AHEAD, 270);         // m of track looked up before it (braking, stops, lights)
 TUNE(double, TR_CALL_AFTER, 3);      // s standing by a stop: from then on a car comes

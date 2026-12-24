@@ -1,0 +1,38 @@
+// garden_ground — the planted shore of garden_kit.hpp by numbers, without the game: a map of what is set round a place and how each part's foot lies to the ground AS DRAWN.
+//   tools/ml1.sh build garden_ground ; tools/ml1.sh run 'ENGINE_REPO=/scratch/ce bin/garden_ground CITY lat,lon,half [STYLE]'
+#include <cstdio>
+#include <cstdlib>
+#include <set>
+#include "city_buildings.hpp"
+#include "datafs.hpp"
+#include "tile_full.hpp"
+#include "ground_conform.hpp"
+#include "cliffs.hpp"
+#include "garden_kit.hpp"
+using namespace geo; namespace gk = geo::garden;
+int main(int argc, char** argv) {
+  const std::string name = argv[1], root = std::getenv("ENGINE_REPO") ? std::getenv("ENGINE_REPO") : "/Users/dfeldman/cityengine";
+  tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
+  CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail; for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
+  City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
+  double la, lo, half = 20; std::sscanf(argv[2], "%lf,%lf,%lf", &la, &lo, &half); const double X = (lo - lon0) * KX, Z = (la - lat0) * KZ; const unsigned style = argc > 3 ? std::atoi(argv[3]) : gk::WOODLAND;
+  std::vector<gk::Water> all; for (const Json& a : cd.index["legacy"]["water"].a) { gk::Water w; const auto ring = [&](const Json& q) { gk::RingF f; for (const Json& v : q.a) f.push_back(v.n); if (f.size() >= 6) w.add(f); }; ring(a["ring"]); for (const Json& q : a["holes"].a) ring(q); all.push_back(std::move(w)); }
+  int body = -1; double bd = 1e9; for (size_t i = 0; i < all.size(); i++) if (!all[i].rings.empty()) { const double d = all[i].off(X, Z); if (d < bd) { bd = d; body = (int)i; } } const gk::Water& W = all[body]; std::printf("x %.1f z %.1f body %d box %.1f %.1f .. %.1f %.1f T %.0f\n", X, Z, body, W.x0, W.z0, W.x1, W.z1, T);
+  std::vector<gk::Item> items; std::map<std::pair<int, int>, TileBuild> built; std::vector<std::unique_ptr<cliffs::WayIndex>> idx; std::map<std::pair<int, int>, cliffs::WayIndex*> pathOf; double level = 0;
+  for (int tx = (int)std::floor((X - half) / T); tx <= (int)std::floor((X + half) / T); tx++) for (int tz = (int)std::floor((Z - half) / T); tz <= (int)std::floor((Z + half) / T); tz++) { if (!avail.count({tx, tz})) continue;
+    std::vector<std::pair<int, int>> need; for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) if (avail.count({tx + x, tz + z})) need.push_back({tx + x, tz + z}); for (auto& q : need) { const TileData* t = cd.tileAt(tileKeyStr(q.first, q.second)); if (t && !city.edgesIn.find(tileKeyStr(q.first, q.second))) city.ingest(*t); }
+    FurnitureOut F; std::string err; TileBuild tb = buildTileFull(city, tileKeyStr(tx, tz), F, &err); conform::tile(tb, city); const TileBuild& B = built.emplace(std::make_pair(tx, tz), std::move(tb)).first->second; (void)B;
+    std::vector<cliffs::Way> ways; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const TileData* t = cd.tileAt(tileKeyStr(tx + dx, tz + dz))) for (const PackedEdge& e : t->edges) { cliffs::Way q; q.pts = e.points; q.half = (e.width > 0 ? e.width : 2) / 2 + e.walk; ways.push_back(std::move(q)); }
+    idx.push_back(std::make_unique<cliffs::WayIndex>(ways)); cliffs::WayIndex* paths = idx.back().get(); pathOf[{tx, tz}] = paths;
+    gk::Site s; bool known = false; for (double x = std::max(tx * T, W.x0) + 1; x < std::min(tx * T + T, W.x1) && !known; x += 2) for (double z = std::max(tz * T, W.z0) + 1; z < std::min(tz * T + T, W.z1); z += 2) if (W.wet(x, z)) if (const auto l = city.waterLevelAt(x, z)) { s.level = *l; known = true; break; }
+    level = s.level; s.ground = [&](double x, double z) { return cd.heightAt(x, z); }; s.x0 = tx * T; s.z0 = tz * T; s.x1 = s.x0 + T; s.z1 = s.z0 + T; s.onPath = [=](double x, double z, double r) { return (*paths)(x, z, r); }; s.keepOff = [&](double x, double z) { for (size_t i = 0; i < all.size(); i++) if ((int)i != body && all[i].wet(x, z)) return true; return false; };
+    gk::Count c; for (auto& q : gk::lay(W, style, s, &c)) items.push_back(q);
+    std::printf("tile %d,%d level %.2f %s bank %.2f/%.2f/%.2f shore %.0f stones %d pads %d plants %d trees %d cover %d; not set: path %d place %d room %d low %d\n", tx, tz, level, known ? "" : "(guess)", c.bankLow, c.bankMid, c.bankHigh, c.shore, c.stones, c.pads, c.plants, c.trees, c.cover, c.noPath, c.noPlace, c.noRoom, c.noLow); }
+  const auto drawn = [&](double x, double z) { double best = -1e9; const auto it = built.find({(int)std::floor(x / T), (int)std::floor(z / T)}); if (it == built.end()) return best; for (const auto& m : it->second.meshes) { if (!(m.name.rfind("areas:", 0) == 0 || m.name.rfind("road:", 0) == 0 || m.name.rfind("trail:", 0) == 0 || m.name.rfind("corridor:", 0) == 0 || m.name.rfind("walks:", 0) == 0) || m.mat == "occluder") continue; const auto &P = m.b.positions; const auto& I = m.b.indices;
+      for (size_t k = 0; k + 2 < I.size(); k += 3) { const double *a = &P[I[k] * 3], *b = &P[I[k + 1] * 3], *q = &P[I[k + 2] * 3], d = (b[0] - a[0]) * (q[2] - a[2]) - (b[2] - a[2]) * (q[0] - a[0]); if (std::fabs(d) < 1e-9) continue; const double u = ((x - a[0]) * (q[2] - a[2]) - (z - a[2]) * (q[0] - a[0])) / d, v = ((b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0])) / d; if (u >= 0 && v >= 0 && u + v <= 1) best = std::max(best, a[1] + u * (b[1] - a[1]) + v * (q[1] - a[1])); } } return best; };
+  std::map<std::pair<int, int>, char> at; const auto& P = gk::parts(); static const char* L[] = {"o", ".", "p", "r", "g", "f", "c", "*", "S", "D", "A", "T"}; (void)L; int n = 0; std::map<std::string, std::vector<double>> byKind;
+  for (const auto& q : items) { if (std::fabs(q.x - X) > half || std::fabs(q.z - Z) > half) continue; const auto& p = P[q.part]; const char c = p.kind == gk::ROCK ? 'o' : p.kind == gk::SHINGLE ? '.' : p.kind == gk::PAD ? 'p' : p.kind == gk::REED ? 'r' : p.kind == gk::GROUND ? 'g' : p.kind == gk::FERN ? 'F' : p.kind == gk::COVER ? 'c' : p.kind == gk::FLOWER ? '*' : p.kind == gk::SHRUB ? 'S' : p.kind == gk::TREE ? 'T' : 'A';
+    auto& m = at[{(int)std::floor((q.x - X) * 2), (int)std::floor((q.z - Z) * 2)}]; if (!m || m == 'c' || m == '.') m = c; if (!W.wet(q.x, q.z)) { const double d = q.y - drawn(q.x, q.z); byKind[p.name].push_back(p.kind == gk::ROCK || p.kind == gk::SHINGLE ? d + q.h : d); if (p.kind != gk::COVER && p.kind != gk::SHINGLE && !pathOf.empty() && W.off(q.x, q.z) < 4 && n++ < 30) std::printf("  %-18s off %.1f h %.2f given %.2f drawn %.2f  shows %.2f\n", p.name, W.off(q.x, q.z), q.h, q.y, drawn(q.x, q.z), q.y + q.h - drawn(q.x, q.z)); } }
+  for (auto& [k, v] : byKind) { std::sort(v.begin(), v.end()); std::printf("%-20s %4zu  foot (stones: top) over the drawn ground: %.2f / %.2f / %.2f\n", k.c_str(), v.size(), v.front(), v[v.size() / 2], v.back()); }
+  for (int j = (int)(half * 2) - 1; j >= -(int)(half * 2); j--) { std::string l; for (int i = -(int)(half * 2); i < (int)(half * 2); i++) { const double x = X + i / 2.0 + .25, z = Z + j / 2.0 + .25; const auto it = at.find({i, j}); const auto pt = pathOf.find({(int)std::floor(x / T), (int)std::floor(z / T)}); l += it != at.end() ? it->second : W.wet(x, z) ? '~' : pt != pathOf.end() && (*pt->second)(x, z, 0) ? '#' : ' '; } std::puts(l.c_str()); }
+}

@@ -14,15 +14,15 @@ namespace geo {
 namespace door_side {
 /** a San Francisco front with a door of its own, kept for the boards beside it (front_fences.hpp) */
 struct Front { double ax, az, ux, uz, nx, nz, len, seed; };
-struct Side { std::vector<fine::Mark> marks; bool paris = true; std::vector<Front> fronts; };
+struct Side { std::vector<fine::Mark> marks; bool paris = true; std::vector<Front> fronts; std::function<double(double, double)> off; };   // off: m to the edge of the nearest mapped way (front_fences.hpp)
 /** a test's count of what became of each front: by style and ground storey: [0] fronts, [1] no door of its own, [2] too short, [3] pavement too narrow, [4] left out by the dice, [5] no room beside door and garage, [6] tight iron at the wall, [7] front garden; [8..] pavement under 1.8, 2.2, 2.6, 3.3, over */
 inline thread_local std::map<std::string, std::array<int, 13>>* FRONT_LOG = nullptr;
 inline thread_local Side* SIDE = nullptr;
 using Seen = std::function<void(const WallPlan&, const FacadePlan&, int foot, int street, double ax, double az, double nx, double nz, double ux, double uz, double len, double baseY, double seed, size_t marks0)>; inline Seen SEEN;   // tests only: each wall as built; street 0 none, 1 an alley, 2 a real one
 inline thread_local bool PLINTH_UNDER = false;
 struct Collect { explicit Collect(Side* s) { SIDE = s; } ~Collect() { SIDE = nullptr; } };
-TUNE(double, FRONT_FREE, 1.8); TUNE(double, FRONT_DEEP, 1.4); TUNE(double, FRONT_SHARE, 0.8);   // front gardens, San Francisco, m: what stays free of the pavement, how deep one is at most; share of the fronts with room (times FENCE_DENSITY)
-TUNE(double, FRONT_GARDEN, 0.8); TUNE(double, FRONT_TIGHT, 0.34); TUNE(double, FRONT_TIGHT_TALL, 0.8); TUNE(double, FRONT_RUN, 0.6);   // m: from this depth a garden fence or pickets, else low iron this far from the wall, its height (share of the area fence's), the shortest piece
+TUNE(double, FRONT_FREE, 1.8); TUNE(double, FRONT_DEEP, 1.4); TUNE(double, FRONT_SHARE, 0.8); TUNE(double, FRONT_STUCCO, 0.5);   // front gardens, San Francisco, m: what stays free of the pavement, how deep one is at most; share of the fronts with room (times FENCE_DENSITY)
+TUNE(double, FRONT_GARDEN, 0.8); TUNE(double, FRONT_TIGHT, 0.2); TUNE(double, FRONT_TIGHT_TALL, 0.8); TUNE(double, FRONT_RUN, 0.6);   // m: from this depth a garden fence or pickets, else low iron this far from the wall, its height (share of the area fence's), the shortest piece
 TUNE(double, DS_KERB, 0.15);        // m: a pavement over the ground
 TUNE(double, DS_PIPE, 0.75); TUNE(double, DS_CELLAR, 0.45); TUNE(double, DS_HATCH, 0.40); TUNE(double, DS_METER, 0.65); TUNE(double, DS_LAMP, 0.30); TUNE(double, DS_POTS, 0.16); TUNE(double, DS_SCRAPER, 0.25); TUNE(double, DS_BOX, 0.60);   // how many fronts have one
 TUNE(double, DS_STEP_PAVE, 1.7); TUNE(double, DS_STOOP_PAVE, 3.3); TUNE(double, DS_STOOP, 1.36); TUNE(double, DS_STEEP, 0.35);   // m: the pavement a flight of steps needs, its landing, how much a front's ground may fall over a door's width
@@ -58,13 +58,14 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
       if (pave < DS_STOOP_PAVE || y1 < DS_STOOP + 2.3) continue;
       t = m; hw = .62; y = foot(t); const double land = y + DS_STOOP; if (land - baseY + 2.3 > y1) { t = -1; continue; } const bool wood = r() < .5; const fine::Tint c2 = wood ? fine::Tint{.55, .53, .49} : fine::Tint{.40, .39, .36}; put(wood ? fine::STOOP_WOOD : fine::STOOP_IRON, t, y, .02, wood ? fine::Tint{.70, .68, .62} : fine::Tint{.05, .05, .055}, c2); const double h = std::min(2.45, y1 - (land - baseY) - .12); put(r() < .5 ? fine::FRONT_DOOR_GLASS : fine::FRONT_DOOR, t, land, .03, one(SF_DOORS), trim, h / 2.45); top = land - baseY + h; y = land; taken.push_back({t - 1.0, t + 1.0}); break; }
   if (!paris) {   // a low iron fence or pickets before the house, open at door, steps and garage, turned back to the wall there; where the pavement is narrow low iron tight to the wall (fence_parts.hpp). front_fences.hpp then takes out what stands in a way
-    int why = 0; const double room = pave - FRONT_FREE;
-    if (t < 0) why = 1; else if (len < 3) why = 2; else if (room < FRONT_TIGHT) why = 3; else if (fence::h01(seed + 5) >= fence::FENCE_DENSITY * FRONT_SHARE) why = 4; else {
+    int why = 0; double room = pave - FRONT_FREE;
+    if (t < 0) why = 1; else if (len < 3) why = 2; else if (fence::h01(seed + 5) >= fence::FENCE_DENSITY * (plan.style == "stucco" ? FRONT_STUCCO : FRONT_SHARE)) why = 4; else if (S.off) for (int j = 0; j <= 4; j++) room = std::min(room, S.off(ax + ux * len * j / 4, az + uz * len * j / 4) - fence::FENCE_WAY_CLEAR - .02);
+    if (!why && room < FRONT_TIGHT - .01) why = 3; if (!why) {
       std::vector<Gap> g = taken; g.push_back({t - std::max(hw, .62) - .35, t + std::max(hw, .62) + .35}); for (const Cell* c : low) if (c->element.find("/garage") != std::string::npos) g.push_back({c->x0 - .25, c->x1 + .25}); std::sort(g.begin(), g.end(), [](const Gap& a, const Gap& b) { return a.a < b.a; });
       const bool garden = room >= FRONT_GARDEN; const double D = garden ? std::min(FRONT_DEEP, room) : FRONT_TIGHT, tall = garden ? 1 : FRONT_TIGHT_TALL; const int part = !garden || fence::h01(seed + 6) < .6 ? 5 : 8; fine::Tint c; fence::paint(part, seed, c.data()); const double turn = M_PI / 2; why = 5;
       const auto run = [&](double a, double b) { if (b - a < FRONT_RUN) return; why = garden ? 7 : 6; const int k = std::max({1, (int)std::lround((b - a) / 2), (int)std::ceil(std::fabs(foot(b) - foot(a)) / .16)}); const double s = (b - a) / k;
         for (int j = 0; j <= k; j++) { put(fine::FENCE + part + 1, a + j * s, foot(a + j * s), D, c, c, tall); if (j < k) put(fine::FENCE + part, a + (j + .5) * s, foot(a + (j + .5) * s), D, c, c, tall, s / 2); }
-        for (double e : {a, b}) S.marks.push_back({fine::FENCE + part, ax + ux * e + nx * D / 2, foot(e), az + uz * e + nz * D / 2, yaw + turn, c, c, tall, D / 2}); };
+        if (garden) for (double e : {a, b}) S.marks.push_back({fine::FENCE + part, ax + ux * e + nx * D / 2, foot(e), az + uz * e + nz * D / 2, yaw + turn, c, c, tall, D / 2}); };
       double at = .12; for (const Gap& q : g) { run(at, std::min(q.a, len - .12)); at = std::max(at, q.b); } run(at, len - .12);
       if (why == 7 && part == 5 && D > .95) S.marks.push_back({fine::FENCE + 7, ax + ux * (t - hw - .28) + nx * (D - .46), foot(t), az + uz * (t - hw - .28) + nz * (D - .46), yaw + turn + .12, c, c, 1, 1});   // its gate, open
     }

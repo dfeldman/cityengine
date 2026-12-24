@@ -49,7 +49,7 @@ struct Vehicle {
   std::string transit;  // traffic.ts:79 a streetcar or cable car standing in for a vehicle (setTransit): what to call it; "" = undefined
   Driver driver;
   // PORT-ONLY, a free rider (updateFree): how far the car is off its lane's middle to go round somebody, where it wants to be, until when it looks past people on foot, how it stands to its street
-  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, give = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
+  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, give = 0, out = 0, outX = 0, outZ = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
   /* rider_favour.hpp: how far it keeps off the kerb for him; s it has been stuck, since where; a red light at the head of its queue */ double keep = 0, jam = 0; Point jamAt; bool redAhead = false; double devWas = 0, byCycle = -1; int roomBy = -1;   // (roomBy: who fills the street it wants to turn into)
 };
 
@@ -176,10 +176,30 @@ class Traffic {
   void bury(size_t i) { gone_.push_back(std::move(vehicles[i])); vehicles.erase(vehicles.begin() + i); }
   // ---- in the rider's favour (rider_favour.hpp)
   std::vector<Point> clearWay; static constexpr double CLEAR_STEP = 8; int trackMoved = 0; TramWay tramWay;   // tramWay: the same from behind its tail (Trains::rideWay)
+  /** a car that stands across or on the track before the tram rolls out of its way: along its own nose or tail, or sideways, where there is room; back when the tram is by */
+  void rollOut(Vehicle& v, double dt) {
+    double want = 0; const auto a = tramWay.at(v.at, 10);
+    if (a && a->ahead < TW_OUT_S * tramWay.v + 10 && (v.speed < 1.5 || v.out > 0.05)) {
+      const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz), s = std::sqrt(jsMax(0, 1 - c * c)), need = tramWay.half + halfWid(v) * c + halfLen(v) * s + TW_GIVE_AIR;
+      if (std::fabs(a->lat) < need) {
+        const auto far = [&](double x, double z) { const double n = x * a->uz - z * a->ux; return std::fabs(n) < 0.2 ? 99.0 : (need - a->lat * (n > 0 ? 1 : -1)) / std::fabs(n); };
+        if (v.out > 0.05) want = far(v.outX, v.outZ);
+        else { double best = 1e9; const double dx = s > 0.5 ? sh : a->uz, dz = s > 0.5 ? ch : -a->ux; for (int k = -1; k <= 1; k += 2) { const double m = far(dx * k, dz * k); Box b = boxOf(v.at.x + dx * k * m, v.at.z + dz * k * m, v.heading, sizeOf(v)); double cost = m + (s > 0.5 && k < 0 ? 1.5 : 0); for (Vehicle* o : withTrams()) if (o != &v && std::fabs(o->at.x - b.x) < 14 && std::fabs(o->at.z - b.z) < 14 && overlap(b, boxOfV(*o))) { cost += 8; break; } if (cost < best) { best = cost; want = m; v.outX = dx * k; v.outZ = dz * k; } } if (want > 0.05) trackMoved++; }
+        want = jsMin(want, 9);
+      }
+    }
+    const double r = (want > v.out ? +TW_OUT : 0.8) * dt; v.out += clamp(want - v.out, -r, r); v.at.x += v.outX * v.out; v.at.z += v.outZ * v.out;
+  }
+  /** m to where its way goes over the track the tram is about to run over; none */
+  std::optional<double> trackAhead(const Vehicle& v, const RideEdge& e) {
+    if (!tramWay.at(v.at, 32)) return std::nullopt; const Way w = wayOf(v, e); const double hl = halfLen(v), hw = halfWid(v), most = hl + 4 + v.speed * v.speed / 5;
+    for (double d = 0; d <= most; d += 1) { double h = v.heading; const Point q = onWay(v, w, d, v.dev, h); const auto a = tramWay.at(q, 6); if (!a) continue; const double c = std::fabs(std::sin(h) * a->ux + std::cos(h) * a->uz); if (std::fabs(a->lat) > tramWay.half + hw * c + 0.4) continue; if (d < hl || c > 0.8) return std::nullopt; return a->ahead < TW_CROSS_S * tramWay.v + 6 ? std::optional<double>(d - hl) : std::nullopt; }
+    return std::nullopt;
+  }
   /** how far a car goes aside for the tram, + to the kerb: just off the track, until the tram is by */
   double giveFor(const Vehicle& v) const {
     const auto a = tramWay.at(v.at, 7); if (!a || a->ahead > TW_GIVE_AT) return 0; const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz); if (c < 0.7) return 0;
-    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r, need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
+    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r - v.out * (v.outX * a->uz - v.outZ * a->ux), need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
     if (std::fabs(right) >= need) return 0; return clamp(right > -0.5 ? need - right : -need - right, -TW_GIVE, TW_GIVE);
   }
      // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
@@ -1088,6 +1108,7 @@ class Traffic {
         whys.push_back(o->transit.empty() ? "tram" : o->transit);
       }
     }
+    if (!tramWay.empty()) if (const auto d = trackAhead(v, e); d && *d > v.speed * v.speed / 14) { obstacles.push_back({*d - 0.3, 0}); whys.push_back("the tram's track"); }
     if (free) { heldFree(v, dt); lookFree(v, e, node, obstacles, whys, v0); }
     else if (rider && rider->edgeId == v.edgeId && !v.bumped && !v.passed) {
       const double ahead = (rider->s - v.s) * v.dir;
@@ -1516,6 +1537,7 @@ class Traffic {
       v.heading = h;
     }
     if (free) v.heading += v.yaw;
+    if (!tramWay.empty() || v.out > 0) rollOut(v, dt);
     v.y = e->raised ? std::optional<double>(profile(*e, v.s).y) : std::nullopt;
     v.level = hasHeights(*e) ? std::optional<double>(profile(*e, v.s).y) : std::nullopt;
     v.slope = hasHeights(*e) ? std::optional<double>((profile(*e, clamp(v.s + v.dir * 1.5, 0, e->length)).y - profile(*e, clamp(v.s - v.dir * 1.5, 0, e->length)).y) / 3) : std::nullopt;

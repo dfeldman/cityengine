@@ -400,6 +400,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
   env.beginTile(k);
   auto it = city.buildingsIn.find(k);
   if (it == city.buildingsIn.end()) return;
+  if (door_side::SIDE) fence::readyFronts(env.nearEdges, *door_side::SIDE);
   std::optional<std::vector<std::vector<CityPoint>>> blockRings;  // (ivy's, above)
   std::vector<double> blockTops;   // ... and how high each reaches (the murals')
   for (const PackedBuilding& b0 : it->second) {
