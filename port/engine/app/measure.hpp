@@ -4,5 +4,5 @@
 #include <string>
 namespace godot { class RidePort; }
 namespace app::measure {
-void init(const std::map<std::string, std::string>& o); bool on(); void step(godot::RidePort* r, double dt, double stepMs);
+void init(const std::map<std::string, std::string>& o); bool on(); void say(const char* fmt, ...); void stillInit(const std::map<std::string, std::string>& o); bool stillOn(); int extra(); bool stillStep(godot::RidePort* r, double dist);   /* still.cpp */ void step(godot::RidePort* r, double dt, double stepMs);
 }

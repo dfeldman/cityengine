@@ -302,6 +302,7 @@ void hudPlace(int slot, int x, int y, bool on) { hud[slot].x = x; hud[slot].y = 
 struct Batch2D { size_t off; int n; Texture2D* tex; Clip2D clip; }; static std::vector<Batch2D> batches; static std::vector<uint8_t> verts2; static sg_buffer buf2; static size_t cap2 = 0; static bool covered = false;
 void cover3D(bool on) { covered = on; }
 void draw2D(const std::vector<Vert2D>& t, Texture2D* tex, Clip2D c) { static_assert(sizeof(Vert2D) == 24, "Vert2D"); if (headless || t.empty()) return; const size_t n = t.size() * sizeof(Vert2D); if (!batches.empty()) { auto& b = batches.back(); if (b.tex == tex && b.clip.x == c.x && b.clip.y == c.y && b.clip.w == c.w && b.clip.h == c.h) { b.n += (int)t.size(); const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); return; } } const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); batches.push_back({at, (int)t.size(), tex, c}); }
+int upscaler = 0; bool shadersWanted = false; std::vector<ShaderUse> shadersShown; static RT upRT;
 static Frame F; static sg_pass_action LOAD_NONE() { sg_pass_action a{}; a.colors[0].load_action = SG_LOADACTION_DONTCARE; a.depth.load_action = SG_LOADACTION_DONTCARE; a.stencil.load_action = SG_LOADACTION_DONTCARE; return a; }
 static sg_view engView(const std::string& n); static sg_sampler cmpSmp{}; static float Tr[88][4];
 static bool bindTextures(sg_bindings& b, GpuShader* g, const std::vector<Ref<Texture2D>>& tx, sg_view screen) {
@@ -395,14 +396,14 @@ void renderFrame(int W, int H, double time) {
   }
   // 0. the light: the grid's changes, the sky, the sun's shadows, what has bounced
   gridUpload(); traceValues(time); { const Frame keep = F; skyPass(time); F = keep; }
-  for (int k = 0; k < CASCADES; k++) if (casNow[k] && !dbg[5]) { sg_pass q{}; q.action.depth.load_action = SG_LOADACTION_CLEAR; q.action.depth.clear_value = 0; q.action.depth.store_action = SG_STOREACTION_STORE; q.attachments.depth_stencil = casAtt[k]; q.label = "sun shadow"; sg_begin_pass(&q); drawList(casts[k], shadowFrame(F, k), true); sg_end_pass(); }
+  for (int k = 0; k < CASCADES; k++) if (casNow[k] && !dbg[5]) { sg_pass q{}; q.action.depth.load_action = SG_LOADACTION_CLEAR; q.action.depth.clear_value = 0; q.action.depth.store_action = SG_STOREACTION_STORE; q.attachments.depth_stencil = casAtt[k]; q.label = "sun shadow"; sg_begin_pass(&q); shadowPass = sg_query_backend() == SG_BACKEND_GLES3 || sg_query_backend() == SG_BACKEND_GLCORE; drawList(casts[k], shadowFrame(F, k), true); shadowPass = false; sg_end_pass(); }
   { const Frame keep = F; probePass(); F = keep; }
   // 1. the scene
   sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = samples > 1 ? SG_STOREACTION_DONTCARE : SG_STOREACTION_STORE; { const Color c = env->bg.srgb_to_linear(); p.action.colors[0].clear_value = {c.r, c.g, c.b, 1}; } p.action.depth.load_action = SG_LOADACTION_CLEAR; p.action.depth.clear_value = 0; p.action.depth.store_action = SG_STOREACTION_DONTCARE; p.action.stencil.load_action = SG_LOADACTION_CLEAR; p.action.stencil.clear_value = 0; p.action.stencil.store_action = SG_STOREACTION_DONTCARE;
   stats.listMs = ms() - t0;
   if (samples > 1) { p.attachments.colors[0] = colorMS.att; p.attachments.resolves[0] = color.res; } else p.attachments.colors[0] = color.att; p.attachments.depth_stencil = depth.att; p.label = "scene"; sg_begin_pass(&p);
   const int64_t prims = drawList(shown, F, false);
-  sg_end_pass(); stats.draws = (int)shown.size(); stats.prims = prims;
+  sg_end_pass(); stats.draws = (int)shown.size(); stats.prims = prims; if (std::exchange(shadersWanted, false)) { std::map<int, ShaderUse> u; for (auto& d : shown) { auto& q = u[d.sh->id]; q.id = d.sh->id; q.draws += 1; q.prims += (int64_t)d.count / 3 * d.n; q.key = hex(d.sh->key); } shadersShown.clear(); for (auto& q : u) shadersShown.push_back(q.second); }
 
   // 2. glow
   std::vector<std::pair<const char*, sg_view>> fin{{"hdr", color.tex}}; std::vector<float> lv(7); static const char* GN[] = {"g0", "g1", "g2", "g3", "g4", "g5", "g6"};
@@ -418,13 +419,15 @@ void renderFrame(int W, int H, double time) {
   // 3. to the display's space, the grade, the HUD
   sg_swapchain sc{}; const bool window = !drawAside && platformSwapchain(sc); if (window && sc.invalid) { sg_commit(); return; }
   const Target outT = window ? Target{sc.color_format, sc.depth_format, sc.sample_count} : Target{LDR, SG_PIXELFORMAT_NONE, 1}; if (!window) makeRT(outRT, W, H, LDR, 1, false);
-  auto finalPass = [&](const Target& t) { const Vals vals{{"lv", lv}, {"exposure", {env->exposure}}, {"fx", {1.f / w, 1.f / h, root->ssaa == Viewport::SCREEN_SPACE_AA_FXAA ? 1.f : 0.f, 0.f}}}; blit(canvasShader("final"), t, vals, fin); };
-  for (size_t i = 0; i < canvas.size(); i++) makeRT(ldr[i & 1], W, H, LDR, 1, false);
-  F.vp[0] = (float)W; F.vp[1] = (float)H; F.vp[2] = 1.f / W; F.vp[3] = 1.f / H;
+  auto finalPass = [&](const Target& t) { const Vals vals{{"lv", lv}, {"exposure", {env->exposure}}, {"fx", {1.f / w, 1.f / h, root->ssaa == Viewport::SCREEN_SPACE_AA_FXAA ? 1.f : 0.f, env->glow ? 1.f : 0.f}}}; blit(canvasShader("final"), t, vals, fin); };
+  const bool small = upscaler > 0 && (w < W || h < H); const int gw = small ? w : W, gh = small ? h : H; const size_t gn = canvas.size() + (small ? 1 : 0);   // the grade at the size of the scene; the last pass only stretches
+  for (size_t i = 0; i < gn; i++) makeRT(ldr[i & 1], gw, gh, LDR, 1, false);
+  F.vp[0] = (float)gw; F.vp[1] = (float)gh; F.vp[2] = 1.f / gw; F.vp[3] = 1.f / gh;
   auto canvasPass = [&](CanvasItem* c, const Target& t, sg_view screen) { MaterialGpu* g = c->mat->gpu; if (!g || !g->sh->ok) return; sg_apply_pipeline(pipelineOf(g->sh, nullptr, 0, false, t)); sg_bindings b{}; b.vertex_buffers[0] = quadBuf; bindTextures(b, g->sh, g->texs, screen); sg_apply_bindings(&b); if (g->sh->frameFs) { const sg_range r{&F, sizeof F}; sg_apply_uniforms(1, &r); } for (size_t i = 0; i < g->blocks.size(); i++) { const sg_range r{g->blocks[i].data(), g->blocks[i].size()}; sg_apply_uniforms(g->sh->blocks[i].slot, &r); } sg_draw(0, 3, 1); };
   const Target L{LDR, SG_PIXELFORMAT_NONE, 1};
-  for (size_t i = 0; i < canvas.size(); i++) { sg_pass q{}; q.action = LOAD_NONE(); q.attachments.colors[0] = ldr[i & 1].att; q.label = "display"; sg_begin_pass(&q); if (i == 0) finalPass(L); else canvasPass(canvas[i - 1], L, ldr[(i - 1) & 1].tex); sg_end_pass(); }
-  sg_pass o{}; o.action = LOAD_NONE(); o.label = "out"; if (window) o.swapchain = sc; else o.attachments.colors[0] = outRT.att; sg_begin_pass(&o); if (canvas.empty()) finalPass(outT); else canvasPass(canvas.back(), outT, ldr[(canvas.size() - 1) & 1].tex);
+  for (size_t i = 0; i < gn; i++) { sg_pass q{}; q.action = LOAD_NONE(); q.attachments.colors[0] = ldr[i & 1].att; q.label = "display"; sg_begin_pass(&q); if (i == 0) finalPass(L); else canvasPass(canvas[i - 1], L, ldr[(i - 1) & 1].tex); sg_end_pass(); }
+  sg_view pic{}; if (small) { const RT& l = ldr[(gn - 1) & 1]; pic = l.tex; if (upscaler == 2) { makeRT(upRT, W, H, LDR, 1, false); if (platformUpscale(l.img, upRT.img, w, h, W, H)) pic = upRT.tex; } F.vp[0] = (float)W; F.vp[1] = (float)H; F.vp[2] = 1.f / W; F.vp[3] = 1.f / H; }
+  sg_pass o{}; o.action = LOAD_NONE(); o.label = "out"; if (window) o.swapchain = sc; else o.attachments.colors[0] = outRT.att; sg_begin_pass(&o); if (small) blit(canvasShader("quad"), outT, {}, {{"pic", pic}}); else if (canvas.empty()) finalPass(outT); else canvasPass(canvas.back(), outT, ldr[(canvas.size() - 1) & 1].tex);
   for (auto& q : hud) if (q.on && q.tex.is_valid() && q.tex->gpu) { sg_apply_viewport(q.x, q.y, q.w, q.h, true); blit(canvasShader("quad"), outT, {}, {{"pic", q.tex->gpu->view}}); }
   if (!batches.empty()) {
     static Surface s2; if (!s2.stride) { for (auto& o : s2.off) o = -1; s2.off[Surface::POS] = 0; s2.off[Surface::COL] = 12; s2.off[Surface::UV] = 16; s2.stride = 24; }

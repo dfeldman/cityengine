@@ -12,6 +12,7 @@
 #include "poi_bays.hpp"
 #include "shop_interiors.hpp"
 #include "shop_wish.hpp"
+#include "lane_before.hpp"
 #include "shop_theme.hpp"
 #include "shop_things.hpp"
 #include "tune.hpp"
@@ -181,7 +182,7 @@ inline shop_interiors::RoomTheme roomTheme(const shop_wish::Span& s, const Desig
 
 /** one shop. wallTint: the wall's own colour, for the strip over the fascia; pavement: how far an awning may reach */
 inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement) {
-  const Design D = design(s, paris); const std::array<V2, 4> FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
+  Design D = design(s, paris); const std::array<V2, 4> FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
   const auto P = [&](double t, double y, double d) -> V3 { const V3 p = at(t, y); return {p[0] + nx * d, p[1], p[2] + nz * d}; };
   const auto box = [&](double a, double b, double lo, double hi, double d, const V3& c, bool under = false, bool over = true) {   // (over: false where something stands on it)
     out.quad({P(a, lo, d), P(b, lo, d), P(b, hi, d), P(a, hi, d)}, {nx, 0, nz}, FLAT, c, 0); if (over) out.quad({P(a, hi, d), P(b, hi, d), P(b, hi, 0), P(a, hi, 0)}, {0, 1, 0}, FLAT, c, 0);
@@ -226,6 +227,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) face(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
     else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) face(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
   };
+  if (D.open && door) { const V3 q = P((e + f) / 2, y0, 0); D.open = lane_before::opens(q[0], q[2], nx, nz); }   // (never into a lane)
   const double sill = y0 + D.sill; s.g0 = g0; s.g1 = g1; s.sill = sill; s.floor = y0; s.pave = pavement; s.lintel = D.transom && head - sill > 1.2 ? head - 0.46 : head; if (door) { s.d0 = e; s.d1 = f; } s.leaf = door && D.open;
   if (!door) { pane(g0, g1, sill, head); base(g0, g1); }
   else { pane(g0, e, sill, head); base(g0, e); pane(f, g1, sill, head); base(f, g1); }

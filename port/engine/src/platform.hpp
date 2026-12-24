@@ -19,8 +19,8 @@ int platformSamples(int n);            // the MSAA the GPU has for n: the simula
 void platformAudioMix();              // the phone: beside the player's own music, silent with the ring switch
 const char* platformSlang(); bool platformCanBake(); void platformLevels(sg_image img, int first, int last); void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h); void platformPutShader(const std::string& key, const std::string& code);   // (the web: to serve.mjs, which writes it into shaders/variants)
 
-struct Gauge { double gpuMs = 0, gpuWorst = 0, leftMB = 0; int frames = 0, heat = -1; std::string card; };   // whole frames of the GPU since the last read; what the system still grants (iOS); heat 0 cool .. 3 critical
-void platformGauge(bool on); Gauge platformGaugeRead(); std::string platformDocs();   // app/measure.cpp; the phone's Documents folder (Mac: the user's folder)
+struct Gauge { double gpuMs = 0, gpuWorst = 0, leftMB = 0, busyAll = 0; int64_t framesAll = 0; int frames = 0, heat = -1; std::string card; };   // whole frames of the GPU since the last read; what the system still grants (iOS); heat 0 cool .. 3 critical
+void platformGauge(bool on, bool passes = false); std::string platformPasses(); bool platformUpscale(sg_image from, sg_image to, int w, int h, int W, int H);   /* busyAll, framesAll: since the start, never set back (busy: time in which the GPU did anything, overlaps counted once); passes: with the pass counters, their text since the last call; platformUpscale: MetalFX, false = there is none */ Gauge platformGaugeRead(); std::string platformDocs();   // app/measure.cpp; the phone's Documents folder (Mac: the user's folder)
 /** a file over HTTP into `file`, on another thread. `done` last: the rest is final then. sha256 of the bytes on the disk, in hex. */
 struct Download { std::atomic<bool> done{false}; std::atomic<int64_t> bytes{0}; std::string file, error, sha256; };
 std::shared_ptr<Download> platformDownload(const std::string& url, const std::string& to);

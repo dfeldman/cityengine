@@ -32,6 +32,8 @@
 #include "roofs.hpp"
 #include "sliver.hpp"
 #include "front_fences.hpp"
+#include "lane_before.hpp"
+#include "shop_goods.hpp"
 
 namespace geo {
 
@@ -358,7 +360,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (env.uses) {
     uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf); u = room_slots::fitting(u, ringArea(b.ring));
     const std::string kind = b.archetype.value_or(""); if (!u) u = kind == "office" ? building_use::Office : kind == "hospital" ? building_use::Hospital : kind == "civic" ? building_use::None : building_use::Unknown;   // (the bake's own guess)
-    c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris;
+    c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris; if (tinyHouse(b)) c.plan.use = building_use::None;   // (no photographed room in a hut)
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
   if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
@@ -404,6 +406,9 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
                           const std::function<void(const BuildingCall&, const std::exception&)>& onError = {}) {
   CityData& city = *env.city;
   env.beginTile(k);
+  // (port) the lanes round the tile, for what stands or opens at the foot of a wall
+  std::optional<goods::Streets> lanes; if (lane_before::DOOR_CLEAR > 0) lanes.emplace(env.nearEdges); const std::function<double(double, double, double, double)> laneAt = [&lanes](double x, double z, double nx, double nz) { return lanes->lane(x, z, nx, nz, lane_before::RIDDEN); };
+  struct LaneOff { ~LaneOff() { lane_before::AT = nullptr; } } laneOff; lane_before::AT = lanes ? &laneAt : nullptr;
   auto it = city.buildingsIn.find(k);
   if (it == city.buildingsIn.end()) return;
   if (door_side::SIDE) fence::readyFronts(env.nearEdges, *door_side::SIDE);

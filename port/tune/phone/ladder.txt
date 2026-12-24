@@ -6,22 +6,22 @@ low-shadow-0 --phone=low --q.rayShadows=0
 low-shadow-near --phone=low --q.rayShadows=1
 low-scale-40 --phone=low --q.scale3d=0.4
 low-scale-70 --phone=low --q.scale3d=0.7
-+msaa2 --phone=low --q.msaa=2
-+fxaa --phone=low --q.fxaa=1
-+bounce --phone=low --q.rayBounce=1
-+mirrors-short --phone=low --q.rayMirrors=1 --q.rayMirrorSteps=40 --q.rayMirrorReach=40
-+glass --phone=low --q.rayGlass=1
+with-msaa2 --phone=low --q.msaa=2
+with-fxaa --phone=low --q.fxaa=1
+with-bounce --phone=low --q.rayBounce=1
+with-mirrors-short --phone=low --q.rayMirrors=1 --q.rayMirrorSteps=40 --q.rayMirrorReach=40
+with-glass --phone=low --q.rayGlass=1
 cool 60
 low-again --phone=low
-+scans-512 --phone=low --q.rayScanPx=512
-+glow --phone=low --q.glow=1
-+grass --phone=low --q.grass=1
-+plants --phone=low --q.plants=1
-+people-60m --phone=low --q.crowdRange=60 --q.crowdGrow=10
-+cars-60m --phone=low --q.carFar=60 --q.parkedRange=60
-+tiles-ring2 --phone=low --q.viewRing=2
-+clutter --phone=low --q.terraces=1 --q.murals=1 --q.flags=1 --q.ivy=1 --q.affiches=1
-+animals --phone=low --q.dogs=1 --q.birds=1 --q.critters=1
+with-scans-512 --phone=low --q.rayScanPx=512
+with-glow --phone=low --q.glow=1
+with-grass --phone=low --q.grass=1
+with-plants --phone=low --q.plants=1
+with-people-60m --phone=low --q.crowdRange=60 --q.crowdGrow=10
+with-cars-60m --phone=low --q.carFar=60 --q.parkedRange=60
+with-tiles-ring2 --phone=low --q.viewRing=2
+with-clutter --phone=low --q.terraces=1 --q.murals=1 --q.flags=1 --q.ivy=1 --q.affiches=1
+with-animals --phone=low --q.dogs=1 --q.birds=1 --q.critters=1
 middle --phone=middle
 high --phone=high
 cool 60

@@ -19,8 +19,8 @@ json() { python3 -I -c 'import json,sys; print(json.dumps({"GP_ARGS": " ".join(s
 docs() { xcrun simctl get_app_container $SIM $ID data; }
 put() { if [[ -n $SIM ]]; then cp -c $1 "$(docs)/Documents/$2"; else phone; xcrun devicectl device copy to -d $PHONE --source $1 --destination Documents/$2 --domain-type appDataContainer --domain-identifier $ID; fi; }
 get() { if [[ -n $SIM ]]; then cp "$(docs)/Documents/$1" $2 2>/dev/null; else phone; xcrun devicectl device copy from -q -d $PHONE --source Documents/$1 --destination $2 --domain-type appDataContainer --domain-identifier $ID >/dev/null 2>&1; fi; }
-fetch() { rm -f $R/ride-$1.log $R/ride-$1.png; get ride-$1.log $R/ride-$1.log || print "no log for $1"; get ride-$1.png $R/ride-$1.png && { sips -Z 700 -s format jpeg $R/ride-$1.png --out $R/$1.jpg >/dev/null; rm -f $R/ride-$1.png; }; grep -h '^PHONE-SUM' $R/ride-$1.log 2>/dev/null || { print "NOT FINISHED (ended by the system, or a crash). Its last line:"; tail -1 $R/ride-$1.log 2>/dev/null; }; }
-run() { local n=$1 s=$2; shift 2; local a=($BASE --measure=$s --measure-skip=${SKIP:-10} --label=$n "$@")
+fetch() { set -- ${1//[^A-Za-z0-9._-]/_}; rm -f $R/ride-$1.log $R/ride-$1.png; get ride-$1.log $R/ride-$1.log || print "no log for $1"; get ride-$1.png $R/ride-$1.png && { sips -Z 700 -s format jpeg $R/ride-$1.png --out $R/$1.jpg >/dev/null; rm -f $R/ride-$1.png; }; grep -h '^PHONE-SUM' $R/ride-$1.log 2>/dev/null || { print "NOT FINISHED (ended by the system, or a crash). Its last line:"; tail -1 $R/ride-$1.log 2>/dev/null; }; }
+run() { local n=${1//[^A-Za-z0-9._-]/_} s=$2; shift 2; local a=($BASE --measure=$s --measure-skip=${SKIP:-10} --label=$n "$@")
   if [[ -n $SIM ]]; then SIMCTL_CHILD_GP_TIME=day SIMCTL_CHILD_GP_WEATHER=clear SIMCTL_CHILD_GP_ARGS="$a" xcrun simctl launch --console-pty --terminate-running-process $SIM $ID > $R/$n.out 2>&1
   else phone; xcrun devicectl device process launch -d $PHONE --terminate-existing --console -t $(( ${s%.*} + 300 )) -e "$(json $a)" $ID > $R/$n.out 2>&1; fi; fetch $n; }
 table() { python3 -I - $R <<'PY'
@@ -50,7 +50,7 @@ case $c in
  data) [[ -f $ZIP ]] || die "first: $0 pack"; put $ZIP sf-phone.zip ;;
  run) run "$@" ;;
  ladder) F=${1:-$P/tune/phone/ladder.txt}; T=${2:-40}; : > $R/order.txt; print "warm-up ride (first shaders and pictures; not counted)"; run warm-up 60 --phone=low
-   while read -r n a; do [[ -z $n || $n == \#* ]] && continue; [[ $n == cool ]] && { print "cooling ${a} s"; sleep $a; continue; }; print $n >> $R/order.txt; run $n $T ${=a} </dev/null; done < $F; table ;;
+   while read -r n a; do [[ -z $n || $n == \#* ]] && continue; n=${n//[^A-Za-z0-9._-]/_}; [[ $n == cool ]] && { print "cooling ${a} s"; sleep $a; continue; }; print $n >> $R/order.txt; run $n $T ${=a} </dev/null; done < $F; table ;;
  shaders) rm -f $R/shaders.txt; get shaders.txt $R/shaders.txt; python3 -I - $R/shaders.txt $P/engine/shaders/variants $B/src/port/engine/shaders/variants <<'PY'
 import re, sys, os
 t = re.split(r'\n//////// ([0-9a-f]{16})\n', open(sys.argv[1]).read()); n = 0

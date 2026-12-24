@@ -22,7 +22,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] C1 SF houses: better, more varied garage doors in logical places (often two face each other inches apart); most have no ordinary door; all flat roofs? "we should revise these generic models" (sf-houses) | 23 Dec evening: seen in build/live/facades-2.jpg: one stucco house with a red front door, ground windows back on sloping streets; Victorian and Edwardian mouldings right. Still open: many Victorians without a visible door or garage (street more than about 1.4 m up the wall), no garage door seen yet, one door sunk in the pavement (corrected after the picture, not seen), roofs flat | 23 Dec night: garage doors and front doors SEEN on Sunset houses, a Noe Valley stoop house right (odds-2.jpg); blank street walls 19,297 > 4,284 by test; still open: flat roofs, steep fronts not seen
 - [ ] C2 Marin and Sausalito: house style too uniform and cartoony (sf-houses)
 - [x] C3 Doors placed in the middle of windows (doors-before-windows); doors in glass fronts should be glass doors (doors-in-glass) (shops) (rule written and counted 23 Dec, seen in 3 streets, shops-6.jpg: notes/wharf.md)
-- [ ] C4 Extremely small buildings with a room far bigger than the house: no interior there (tiny-building) (shops) (rule written and counted 23 Dec, not yet seen: notes/wharf.md)
+- [x] C4 Extremely small buildings with a room far bigger than the house: no interior there (tiny-building) (shops) (rule written and counted 23 Dec, seen by day at 37.769623,-122.385816; notes/wharf.md)
 - [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (Isle House: counted, NO faces in one place, so another cause; open, notes/arcades.md)
 
 ## D. Landmarks and sights
@@ -93,8 +93,8 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] H10 Their 3D map view is better looking; ours is more logical and easier to find things in: keep ours, borrow the looks
 - Owner, 23 Dec: in first person the hands are STILL almost always covered by the rider's sleeves (sleeve must end at the wrist, all outfits).
 - Owner, 23 Dec: when the bike wobbles in first person, the disconnected ends of the arms show (with the sleeves helper).
-- Owner, 23 Dec: 37.770515,-122.386548 buildings stand right on the street without a sidewalk, and their OPEN doors stand in the traffic. No door may open into a lane, in either city; is a sidewalk missing there?
-- Owner, 23 Dec: 37.769623,-122.385816 a tiny building still has a rendered interior (C4).
+- Owner, 23 Dec: 37.770515,-122.386548 buildings stand right on the street without a sidewalk, and their OPEN doors stand in the traffic. No door may open into a lane, in either city; is a sidewalk missing there? -- DOORS DONE, 23 Dec, seen by day at 37.771304,-122.387314 (Mission Bay Blvd North, 100 m from there): no ordinary house's door opens and no step stands within 1.5 m of a lane, both cities. SIDEWALK STILL OPEN: our data make that street 16 m wide, so it reaches the wall and lies over the mapped sidewalk (wharf.md, seventh job)
+- [x] Owner, 23 Dec: 37.769623,-122.385816 a tiny building still has a rendered interior (C4). -- DONE, seen 23 Dec by day: plain dark windows
 - Owner, 23 Dec: "the open doors overall in shops look kinda bad": close looks in both cities; real leaf (thickness, frame, glass, handle, hinge side, inward swing, floor and threshold behind it), fewer of them. After the doors-into-traffic helper (same files).
 - Owner, 23 Dec (second time): desktop against bikenyc: "something is odd about our color grading. everything is considerably brighter and more washed out in our version."
 - Owner, 23 Dec (again): boarded an Embarcadero streetcar at Fisherman's Wharf "and again it did not move at all".

@@ -1,5 +1,7 @@
 #include <cmath>
 #include <algorithm>
+#include <utility>
+#include "measure.hpp"
 #include "pills.hpp"
 #include "ui/menu.hpp"
 #include "ui/ui.hpp"
@@ -34,7 +36,7 @@ static void onFrame() {
 #ifdef ENGINE_GPU_TIME
   gpuTime(true); eng::renderFrame(a.w, a.h, app::now()); gpuTime(false); app::rendered();
 #else
-  eng::renderFrame(a.w, a.h, app::now()); app::rendered();
+  eng::renderFrame(a.w, a.h, app::now()); app::rendered(); for (int k = app::measure::extra(); k > 0; k--) { const bool was = std::exchange(eng::drawAside, true); eng::renderFrame(a.w, a.h, app::now()); eng::drawAside = was; }   // (app/still.cpp: a GPU that is never idle)
 #endif
   eng::stats.frames++; if (godot::SceneTree::get()->quitting) leave();
   // ENGINE_WINLOG=1: what a window's frames cost, every 2 s (a drawable or the GPU held back shows in render, not step)

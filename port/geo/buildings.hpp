@@ -22,6 +22,7 @@
 
 #include "facade.hpp"
 #include "door_side.hpp"
+#include "lane_before.hpp"
 #include "facade_fine.hpp"
 #include "shopfront.hpp"
 #include "json.hpp"
@@ -434,7 +435,7 @@ inline void shopDoors(MeshBuilder& out, const std::vector<Cell>& cells, double s
       DOORS_MADE.all++; if (t0 - DOOR_FRAME < gl - 1e-6 || t1 + DOOR_FRAME > gr + 1e-6) DOORS_MADE.offGlass++;
       const double y0 = c->y0 + 0.02, top = y0 + DOOR_H;
       const V3 col = DOOR_COLOURS[(size_t)std::floor(r() * (double)DOOR_COLOURS.size())];
-      const bool glass = r() < 0.75 || GLASS_DOORS, open = SHOP_FRAMES && r() < SHOP_OPEN;
+      const bool glass = r() < 0.75 || GLASS_DOORS, ajar = SHOP_FRAMES && r() < SHOP_OPEN; const V3 mid = at((t0 + t1) / 2, y0); const bool open = ajar && lane_before::opens(mid[0], mid[2], nx, nz);
       if (open) {   // the leaf stands out over the step, the doorway behind it dark and warm
         face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col); face(t0, t1, y0, top, DOOR_OUT * 0.5, {0.13, 0.10, 0.075}); face(t0, t1, y0, y0 + 0.5, DOOR_OUT * 0.6, {0.26, 0.21, 0.16});
         const bool left = r() < 0.5; const double h = left ? t0 : t1, lean = (left ? -1 : 1) * 0.22; auto o = [&](double e, double y) -> V3 { const V3 p = at(h + lean * e, y); return {p[0] + nx * e * DOOR_W * 0.97, p[1], p[2] + nz * e * DOOR_W * 0.97}; }; const V3 q0 = o(0, y0), q1 = o(1, y0); const double lx = q1[0] - q0[0], lz = q1[2] - q0[2], ll = std::hypot(lx, lz);
@@ -880,7 +881,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     }
   }
   const size_t marks0 = door_side::SIDE ? door_side::SIDE->marks.size() : 0;
-  if (door_side::SIDE && arches.empty() && (role.front || role.foot || (street && !street->alley))) door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, street && street->pavement ? *street->pavement : 2.0, wallGround);   // (port)
+  if (door_side::SIDE && arches.empty() && (role.front || role.foot || (street && !street->alley))) { double pave = street && street->pavement ? *street->pavement : 2.0; const int k = std::max(2, (int)std::ceil(len / 3)); if (lane_before::DOOR_CLEAR > 0) for (int i = 0; i <= k; i++) { const double t = w.door ? *w.door + ((double)i / k - .5) * 1.5 : len * i / k; pave = std::min(pave, lane_before::before(a.x + ux * t, a.z + uz * t, nx, nz)); }   // (at its door, or all along)
+    door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, pave, wallGround); }   // (port)
   if (door_side::SEEN) door_side::SEEN(w, plan, role.foot, !street ? 0 : street->alley ? 1 : 2, a.x, a.z, nx, nz, ux, uz, len, baseY, seed, marks0);
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
   if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }

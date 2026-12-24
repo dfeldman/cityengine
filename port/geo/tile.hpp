@@ -3,6 +3,7 @@
 // FRAME: v3 {x, y} cm from the tile corner → {x, z} metres; v3 z (cm above zFloor) → metres.
 #pragma once
 #include "tune.hpp"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <optional>
@@ -62,7 +63,10 @@ struct PackedBuilding {
   bool vault = false;  // prepare.ts: a landmark's claimed building the city's passage vault is drawn into
 };
 TUNE(double, TINY_HOUSE, 0.0);   // m2 of ground (port): smaller than this, and there is no shop glass with a room behind it (the rooms are 6 m deep); 0 in the code, set in tune/city.conf
-inline bool tinyHouse(const PackedBuilding& b) { if (b.partOf || TINY_HOUSE <= 0) return false; double a = 0; const size_t n = b.ring.size() / 2; for (size_t i = 0; i < n; i++) { const size_t j = (i + 1) % n; a += b.ring[i * 2] * b.ring[j * 2 + 1] - b.ring[j * 2] * b.ring[i * 2 + 1]; } return std::fabs(a) / 2 < TINY_HOUSE; }
+TUNE(double, NARROW_HOUSE, 0.0);   // m: nor in one whose narrowest side is under this
+inline bool tinyHouse(const PackedBuilding& b) { if (b.partOf || TINY_HOUSE <= 0) return false; double a = 0; const size_t n = b.ring.size() / 2; for (size_t i = 0; i < n; i++) { const size_t j = (i + 1) % n; a += b.ring[i * 2] * b.ring[j * 2 + 1] - b.ring[j * 2] * b.ring[i * 2 + 1]; } if (std::fabs(a) / 2 < TINY_HOUSE) return true;
+  if (NARROW_HOUSE > 0) for (size_t i = 0; i < n; i++) { const size_t j = (i + 1) % n; const double ex = b.ring[j * 2] - b.ring[i * 2], ez = b.ring[j * 2 + 1] - b.ring[i * 2 + 1], l = std::hypot(ex, ez); if (l < .3) continue; double lo = 1e9, hi = -1e9; for (size_t k = 0; k < n; k++) { const double d = (b.ring[k * 2] * ez - b.ring[k * 2 + 1] * ex) / l; lo = std::min(lo, d); hi = std::max(hi, d); } if (hi - lo < NARROW_HOUSE) return true; }   // (its narrowest side)
+  return false; }
 struct PackedFringe {
   Flat ring; double height = 0; std::string style; double id = 0; std::string roof; double roofHeight = 0; std::array<double, 3> roofColour{};
   Json palette; std::optional<double> baseY;

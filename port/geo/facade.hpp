@@ -177,7 +177,7 @@ struct FacadePlan {
   double bayWidth = 0;
   struct Window { std::string kind; double widthFrac = 0, heightFrac = 0, sill = 0; } window;
   std::string ground;
-  std::optional<bool> institution;
+  std::optional<bool> institution; bool tiny = false;   // (port) tiny: tile.hpp tinyHouse, no shop glass by any way
   std::string top;
   std::function<bool(int)> hasBalconyAt;
   std::optional<std::string> glassTint;
@@ -877,7 +877,7 @@ inline FacadePlan planFacade(const StyleId& styleId, double seed, const Osm& osm
   plan.window.heightFrac = between(r, st.window.heightFrac);
   plan.window.sill = st.window.sill;
   plan.ground = (osm.noShops && st.ground == "shopfront") || (osm.tiny && (st.ground == "shopfront" || st.ground == "glazed" || st.ground == "recessed")) ? "plain" : st.ground;
-  if (osm.noShops) plan.institution = true;
+  if (osm.noShops) plan.institution = true; plan.tiny = osm.tiny;
   // (the roof holds the mansard storey: the wall's top is its cornice, not a second row of dormers)
   plan.top = osm.attic && st.top == "mansard" ? "cornice" : st.top;
   plan.hasBalconyAt = [bl = balconyLevelsV](int level) { return includes(bl, (double)level); };
@@ -1418,6 +1418,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   bool hasMix = d && d->ground && shown != nullptr;
   std::vector<GroundBay> mix;
   if (hasMix) mix = groundBays(bays, *d->ground);
+  if (hasMix && plan.tiny) for (auto& m : mix) if (m == "shop") m = "window";
   for (int b = 0; hasMix && role.wish && b < (int)mix.size(); b++) if (mine(b)) mix[(size_t)b] = "shop"; else if (none(b) && mix[(size_t)b] == "shop") mix[(size_t)b] = "window";
   // (port) the house's own door on its front, where the ground floor is windows and shops and has no carriage door: the free bay nearest a shop, or the middle one
   int doorBay = -1;

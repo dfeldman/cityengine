@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <vector>
 #include "app.hpp"
+#include "governor.hpp"
 #include "platform.hpp"
 #include "prof.hpp"
 #include "render.hpp"
@@ -14,16 +15,17 @@
 namespace app::measure {
 #if !defined(__APPLE__) || defined(ENGINE_NULL)
 }
-void platformGauge(bool) {} Gauge platformGaugeRead() { return {}; } std::string platformDocs() { return eng::userDir(); }
+void platformGauge(bool, bool) {} std::string platformPasses() { return {}; } bool platformUpscale(sg_image, sg_image, int, int, int, int) { return false; } Gauge platformGaugeRead() { return {}; } std::string platformDocs() { return eng::userDir(); }
 namespace app::measure {
 #endif
+#define line say
 static double most = 0, skip = 10; static std::string label = "ride"; static FILE* out = nullptr; constexpr double LOAD_MOST = 240;   // seconds: a load that never ends is a result too
 void init(const std::map<std::string, std::string>& o) {
   auto get = [&](const char* k, const char* d) { const auto i = o.find(k); return i == o.end() ? std::string(d) : i->second; };
-  most = std::atof(get("measure", "0").c_str()); skip = std::min(std::atof(get("measure-skip", "10").c_str()), most / 2); label = get("label", "ride"); for (char& c : label) if (!std::isalnum((unsigned char)c) && c != '-' && c != '_' && c != '.') c = '_';
+  most = std::atof(get("measure", "0").c_str()); skip = std::min(std::atof(get("measure-skip", "10").c_str()), most / 2); label = get("label", "ride"); for (char& c : label) if (!std::isalnum((unsigned char)c) && c != '-' && c != '_' && c != '.') c = '_'; stillInit(o);
 }
 bool on() { return most > 0; }
-static void line(const char* fmt, ...) {
+void say(const char* fmt, ...) {
   char b[700]; va_list a; va_start(a, fmt); std::vsnprintf(b, sizeof b, fmt, a); va_end(a); std::printf("%s\n", b); std::fflush(stdout); if (out) { std::fprintf(out, "%s\n", b); std::fflush(out); }   // (each line at once: a game ended for its memory leaves its last)
 }
 static const char* heatName(int h) { static const char* n[] = {"cool", "fair", "serious", "critical"}; return h >= 0 && h < 4 ? n[h] : "?"; }
@@ -39,10 +41,11 @@ void step(godot::RidePort* r, double dt, double stepMs) {
   if (phase == 3) { if (--shotIn == 0) { const std::string f = platformDocs() + "/ride-" + label + ".png"; line("PHONE-SHOT %s", eng::capture(f) ? "ok" : "failed"); if (out) std::fclose(out); out = nullptr; most = 0; godot::SceneTree::get()->quit(0); } return; }
   sec.n++; sec.dt += dt * 1000; sec.worst = std::max(sec.worst, dt * 1000); sec.step += stepMs; sec.cpu += T.cpuMs; if (phase == 2) { all.n++; all.dt += dt * 1000; all.worst = std::max(all.worst, dt * 1000); all.step += stepMs; all.cpu += T.cpuMs; frames.push_back(dt * 1000); }
   if (readyAt < 0 && r->is_ready() && !loadingUp()) { readyAt = t; phase = 1; line("PHONE-READY after=%.1f", t - begun); }
+  static bool stood = false; if (phase == 2 && stillOn() && !stood) { if (!stillStep(r, r->hud().dist)) { stood = true; most = 0.1; next = 0; } else if (extra()) return; }
   if (t < next) return; next = t + 1; const Gauge g = platformGaugeRead(); const double mem = geo::footprintMB(); memMost = std::max(memMost, mem); if (g.leftMB > 0) leftLeast = std::min(leftLeast, g.leftMB);
   if (phase == 2) { all.gpu += g.gpuMs * g.frames; all.gpuN += g.frames; all.gpuWorst = std::max(all.gpuWorst, g.gpuWorst); }
   const godot::Dictionary q = r->is_ready() ? r->get_stats() : godot::Dictionary(); auto num = [&](const char* k) { return q.get(k, 0).num(); }; const double n = std::max(1, sec.n); const auto h = r->is_ready() ? r->hud() : godot::RidePort::Hud(); const float sc = godot::SceneTree::get()->root->scale3d;
-  line("PHONE t=%.0f %s fps=%.1f frame=%.1f worst=%.1f gpu=%.1f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s tiles=%d stalls=%d hold=%.1f px=%dx%d scale=%.2f draws=%d mtri=%.2f noshader=%d gpuerr=%d at=%.0f,%.0f dist=%.0f", t - begun, phase == 0 ? "load" : phase == 1 ? "skip" : "ride", 1000 * n / std::max(1.0, sec.dt), sec.dt / n, sec.worst, g.gpuMs, g.gpuWorst, sec.step / n, sec.cpu / n, mem, g.leftMB, heatName(g.heat), (int)num("tiles_loaded"), (int)num("stalls"), num("hold_s"), args().w, args().h, sc, T.draws, T.prims / 1e6, T.missingShaders, T.gpuErrors, h.x, h.z, h.dist);
+  line("PHONE t=%.0f %s fps=%.1f frame=%.1f worst=%.1f gpu=%.1f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s tiles=%d stalls=%d hold=%.1f px=%dx%d scale=%.2f draws=%d mtri=%.2f noshader=%d gpuerr=%d at=%.0f,%.0f dist=%.0f gov=%d,%d,%d", t - begun, phase == 0 ? "load" : phase == 1 ? "skip" : "ride", 1000 * n / std::max(1.0, sec.dt), sec.dt / n, sec.worst, g.gpuMs, g.gpuWorst, sec.step / n, sec.cpu / n, mem, g.leftMB, heatName(g.heat), (int)num("tiles_loaded"), (int)num("stalls"), num("hold_s"), args().w, args().h, sc, T.draws, T.prims / 1e6, T.missingShaders, T.gpuErrors, h.x, h.z, h.dist, governor::state().moves, governor::state().cuts, (int)governor::state().slow);
   sec.clear(); if (phase == 1 && t - readyAt >= skip) phase = 2;
   const bool late = phase == 0 && t - begun > LOAD_MOST; if (!late && !(phase == 2 && t - readyAt >= most)) return;
   std::sort(frames.begin(), frames.end()); const double N = std::max(1, all.n);

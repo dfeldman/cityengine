@@ -32,7 +32,9 @@ static void traceMake() {
   { sg_sampler_desc d{}; d.min_filter = d.mag_filter = SG_FILTER_LINEAR; d.compare = SG_COMPAREFUNC_GREATER_EQUAL; d.wrap_u = d.wrap_v = SG_WRAP_CLAMP_TO_EDGE; cmpSmp = sg_make_sampler(&d); }
 }
 #include "materials.inl"
+static bool shadowPass = false; static EngTex tNoShadow;   // GL: a picture being drawn may not be read, and some shadow throwers (cut-out leaves, railings) carry the sun's shadow among their textures
 static sg_view engView(const std::string& n) {
+  if (shadowPass && n == "tr_shadow") { if (!tNoShadow.img.id) { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = 4; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tNoShadow = texOf(d, "no shadow"); } return tNoShadow.view; }
   if (n == "tr_H") return tH.view; if (n == "tr_V") return tV.view; if (n == "tr_C") return tC.view; if (n == "tr_M") return tM.view; if (n == "tr_sky") return tSky[skyFront].view; if (n == "tr_shadow") return tShadow.view; if (n == "tr_probe") return probe[probeAt].tex; return matView(n);
 }
 /** the grid's changes: through one staging buffer, whole blocks */

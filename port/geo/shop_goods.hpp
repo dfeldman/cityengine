@@ -88,6 +88,11 @@ struct Streets {
   bool beside(double x, double z, double ux, double uz, double half) const { bool yes = false; const auto f = [&](double more) { return [&yes, more, ux, uz, half](const StreetSeg& g, double qx, double qz, double sx, double sz) { yes = yes || (g.half >= half + more && std::hypot(qx, qz) < g.half + BESIDE && std::fabs(ux * sx + uz * sz) > .88); }; }; near(roads, x, z, f(-99)); near(lanes, x, z, f(.8)); return yes; }
   /** from the wall out to the kerb of the carriageway before it; below 0: none */
   double kerb(double x, double z, double nx, double nz) const { double best = 1e9; near(roads, x, z, [&](const StreetSeg& g, double qx, double qz, double, double) { const double d = std::hypot(qx, qz); if (d < g.half + SEES && qx * nx + qz * nz > .7 * d) best = std::min(best, std::max(0., d - g.half)); }); return best < 1e8 ? best : -1; }
+  /** from the wall out to the nearest lane, a carriageway's edge or `ridden` from the middle of a foot way that is no pavement; below 0: the wall stands in it (lane_before.hpp) */
+  double lane(double x, double z, double nx, double nz, double ridden) const { double best = 1e9; const auto see = [&](double qx, double qz, double half) { const double d = std::hypot(qx, qz); if (d < half || qx * nx + qz * nz > .2 * d) best = std::min(best, d - half); };
+    near(roads, x, z, [&](const StreetSeg& g, double qx, double qz, double, double) { see(qx, qz, g.half); });
+    for (const Way& w : ways) { if (std::min(w.ax, w.bx) > x + 6 || std::max(w.ax, w.bx) < x - 6 || std::min(w.az, w.bz) > z + 6 || std::max(w.az, w.bz) < z - 6) continue; const double sx = w.bx - w.ax, sz = w.bz - w.az, t = std::clamp(((x - w.ax) * sx + (z - w.az) * sz) / std::max(1e-6, sx * sx + sz * sz), 0., 1.); see(w.ax + sx * t - x, w.az + sz * t - z, std::min(w.half, ridden)); }
+    return best; }
   /** how far from the wall at (x, z) goods may reach, at most `want`: 0 none */
   double room(double x, double z, double nx, double nz, double want) const {
     double got = want; const double k = kerb(x, z, nx, nz); bool street = k >= 0; if (street) got = std::min(got, k - std::clamp(k - NARROW_DEEP, (double)WALK_LEAST, (double)WALK_FREE));

@@ -16,6 +16,8 @@ struct Hud;
 bool renderInit(const std::string& bundle, bool headless);   // the shader bundle of this backend
 void renderFrame(int fbW, int fbH, double time);             // the scene's current camera into the swapchain
 extern bool drawAside;   // the next frames go into a texture instead of the window, so that capture() can read them (a phone has no other way)
+extern int upscaler;   // 0: graded at full size, straight from the small picture; 1: graded small, then stretched; 2: graded small, then MetalFX
+struct ShaderUse { int id, draws; int64_t prims; std::string key; }; extern bool shadersWanted; extern std::vector<ShaderUse> shadersShown;   // of the next frame, once (app/still.cpp)
 bool capture(const std::string& png);                        // the last finished frame (GPU readback)
 bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as bytes
 void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one
