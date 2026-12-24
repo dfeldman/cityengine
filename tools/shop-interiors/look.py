@@ -39,7 +39,7 @@ def look(kind, fn, v, seed, paris):
         if m: m[1] += w
         else: L.append([p, w, arr(col)])
     return dict(floor=sh[2], floorOf=sh[1], wall=np.minimum(sh[4] * (BRICK if sh[3] == 'brick' else 1), 1), wallOf=sh[3], dado=sh[5], seat=arr(max(seats, key=seats.get)) if seats else None, clear=near, display=disp, light=(lambda c: c / c.max())(sum(q[1] * q[2] for q in L)) if L else arr([1, 1, 1]), lamps=sorted(L, key=lambda q: -q[1])[:6])
-src = open(f'{PORT}/geo/shop_rooms.hpp').read(); FRESH = eval(re.search(r'^FRESH = (\{.*?\})', open(HERE + '/pack.py').read(), re.M).group(1))
+src = open(f'{PORT}/geo/shop_rooms.hpp').read(); SRC = open(HERE + '/pack.py').read(); NOPHONE, NOPHONE_ROOM = (eval(re.search(rf'^{q} = (\{{.*?\}})', SRC, re.M).group(1)) for q in ('NOPHONE', 'NOPHONE_ROOM')); FRESH = eval(re.search(r'^FRESH = (\{.*?\})', open(HERE + '/pack.py').read(), re.M).group(1))
 runs = {n: [(a, int(b), int(c)) for a, b, c in re.findall(r'\{"(\w+)", (\d+), (\d+)\}', re.search(rf'RoomRun> {n}\{{(.*?)\}};', src).group(1))] for n in ('paris', 'sf', 'parisM', 'sfM')}
 def srgb(c): c = np.clip(c, 0, 1); return np.where(c < .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
 def code(c): return -1 if c is None else int(np.dot(np.round(srgb(c) * 255), (65536, 256, 1)))
@@ -53,7 +53,8 @@ for city in ('paris', 'sf'):
         assert n == len(by[kind]), (city, kind, n, len(by[kind]))
         for i, r in enumerate(by[kind]): looks[first + i] = (r[0], look(*r[1:], city == 'paris'))
     out[city] = [looks[i] for i in range(len(looks))]; few = []
-    for kind, first, n in runs[city]: f = min(FRESH.get(kind, 0), n - 2); few += list(range(first, first + n)) if n <= 2 else [first + f, first + n - 1]
+    for kind, first, n in runs[city]:   # as pack.py
+        slim = [i for i in range(first, first + n) if kind not in NOPHONE and (city, looks[i][0]) not in NOPHONE_ROOM]; n = len(slim); f = min(FRESH.get(kind, 0), n - 2); few += slim if n <= 2 else [slim[f], slim[-1]]
     assert len(few) == sum(r[2] for r in runs[city + 'M']); out[city + 'M'] = [looks[i] for i in few]
 if '--list' in sys.argv:
     for city in ('paris', 'sf'):

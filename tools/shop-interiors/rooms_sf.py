@@ -45,7 +45,7 @@ def bars(k, v, paris):
     b = BARS[v]; sort, i = v // 2, v % 2; shell(k, **b['shell']); wc, tp, sc, side, mt = b['wood'], b['top'], b['seat'], b['side'], b['metal']; L = 4.4 if side == 'B' else 4.2; sg = -1 if side == 'L' else 1; other = 'R' if side == 'L' else 'L'; ou = -3 if side == 'L' else 3
     with (k.wall('B') if side == 'B' else k.wall(side, 3.5 * -sg)):   # behind the bar
         k.box('wood', -L / 2, L / 2, -.4, 0, 0, .95, wc); k.box('marble' if sort < 2 else 'wood', -L / 2, L / 2, -.42, 0, .95, .99, tp)
-        if sort == 4: winerack(k, L - .6, 2.6, .3, wc) if i == 0 else [k.at(q, 0).__enter__() and (winerack(k, 1.3, 2.7, .3, wc), k.T.pop()) for q in (-1.4, 1.4)]
+        if sort == 4: [k.at(q, 0).__enter__() and (winerack(k, ww, 2.6 + .1 * i, .3, wc), k.T.pop()) for q, ww in ([(-(L - .6) / 2, L - .6)] if i == 0 else [(-2.05, 1.3), (.75, 1.3)])]
         elif sort == 3: screen_(k, 0, 1.75, 1.9 if side == 'B' else 1.7, v); [screen_(k, q, 1.95, 1.05, v + 1 + (q > 0)) for q in (-1.55, 1.55)]; boards(k, L - .4, [1.35], .22, wc, fill=SP)
         else:
             mirror(k, 0, 1.1, L - .5, 1.75, sort == 0); boards(k, L - .3, [1.08, 1.52, 1.96], .24, wc, fill=SP); [k.box('shade', -L / 2 + .2, L / 2 - .2, -.03, -.025, z - .03, z - .01, (WARM if sort != 1 else [H('ffb060'), H('ff7a50')][i]) * .9) for z in (1.35, 1.79, 2.24)]
@@ -121,7 +121,7 @@ def eats(k, v, paris):   # 0-1 a dim sum hall, 2-3 a sushi counter, 4-5 white cl
             with k.wall(w, u):
                 if (w == 'L') != bool(i): banquette(k, 5.0, sc, 1.1, WALNUT); mirror(k, 0, 1.35, 3.6, 1.35, True); [sconce(k, q, 2.1) for q in (-2.1, 2.1)]
                 else: [painting(k, q, 1.35, 1.1, 1.3, [[H('d8c8a8'), H('8a9a7a'), H('4a5a3a'), H('c8783a')], [H('24302c'), H('c8a060'), H('8a4a34'), H('e0d0b0')]][i], j * 3, GILT) for j, q in enumerate((-1.6, 1.6))]; sconce(k, 0, 2.0)
-        with k.at(0, D): (panelwall(k, -2.4, -.9, [(1.15, 2.9)], 2, H('f4efe4')), doubledoor(k, wd, 1.5, 2.4, True)) if i == 0 else (winerack(k, 3.2, 2.7, .32, WALNUT), k.light(0, -.5, 2.9, 26, .4, WARM))
+        with k.at(0, D): (panelwall(k, -2.4, -.9, [(1.15, 2.9)], 2, H('f4efe4')), doubledoor(k, wd, 1.5, 2.4, True)) if i == 0 else (k.at(-1.6, 0).__enter__() and (winerack(k, 3.2, 2.7, .32, WALNUT), k.T.pop()), k.light(0, -.5, 2.9, 26, .4, WARM))
         with k.on(1):
             for j, (x, y) in enumerate(((-1.45, 1.8), (1.4, 2.2), (-1.45, 3.4), (1.4, 3.9), (-1.45, 4.9)) if i == 0 else ((1.45, 1.8), (-1.3, 2.4), (1.45, 3.3), (-1.3, 4.3), (1.45, 4.8))):
                 cloth(k, x, y, .42, WHITE, bool(i), 2); vase(k, x, y, .752, WHITE, .14, [H('b8303a'), H('f0d0c0')][i], 5); [chair(k, x, y + q * .78, 0 if q > 0 else 180, 'bentwood', [H('e0d4bc'), WALNUT][i], sc) for q in (-1, 1)]; candlestick(k, x + .15, y, .752, .14)

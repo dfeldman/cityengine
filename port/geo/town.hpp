@@ -35,9 +35,10 @@ inline double built(double x, double z) { const double u = x / 200 - .5, v = z /
   return (cell(i, j) * (1 - a) + cell(i + 1, j) * a) * (1 - b) + (cell(i, j + 1) * (1 - a) + cell(i + 1, j + 1) * a) * b; }
 /** 0 ordinary .. 1 downtown */
 inline double heat(double x, double z) { if (!on()) return 0; const double t = std::fmin(1, std::fmax(0, (built(x, z) - HEAT_LO) / std::fmax(1e-6, HEAT_HI - HEAT_LO))); return t * t * (3 - 2 * t); }
-inline double cars(double x, double z) { return 1 + (CARS_DOWN - 1) * heat(x, z); }
+inline double carsShare = 1, folkShare = 1;   // of what downtown adds: quality townCars, townFolk (weak machines), set before the ride
+inline double cars(double x, double z) { return 1 + (CARS_DOWN - 1) * heat(x, z) * carsShare; }
 inline double taxis(double x, double z) { return 1 + (TAXI_DOWN - 1) * heat(x, z); }
-inline double folk(double x, double z) { return !on() ? 1 : FOLK_CITY + (FOLK_DOWN - FOLK_CITY) * heat(x, z); }
+inline double folk(double x, double z) { return !on() ? 1 : 1 + (FOLK_CITY + (FOLK_DOWN - FOLK_CITY) * heat(x, z) - 1) * folkShare; }
 /** has a two-way street the double yellow? The through streets have; of the small ones the wide, those with a bus or bicycle lane, and downtown */
 inline bool centred(const std::string& kind, double width, int paint, double x, double z) { return (kind != "residential" && kind != "unclassified" && kind != "living_street") || width >= CENTRE_SMALL || (paint & 3) || heat(x, z) >= CENTRE_DOWN; }
 inline bool paved(int tx, int tz) { return on() && cell(tx, tz) >= PAVE_FROM; }

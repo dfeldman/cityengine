@@ -4,6 +4,7 @@
 // Loading is lazy (the TS preloads, then builds synchronously): a proxy or target is read on first use and cached.
 #pragma once
 #include "../datafs.hpp"
+#include "../mem_cap.hpp"
 #include <mutex>
 #include <algorithm>
 #include <cstdint>
@@ -140,15 +141,25 @@ inline OrderedWeights targetWeights(const Macros& macros, const std::vector<std:
 }
 
 // mhmodifiers.ts:119  packed targets: <root>/targets/<t>.bin = uint32 n, float32 step, uint16 idx[n] (padded to 4), int16 d[3n]
+/** what was read last, up to `most` bytes on a phone (geo/mem_cap.hpp), everything elsewhere; whoever holds a pointer keeps his piece */
+template <class T> struct AssetCache {
+  struct Row { std::shared_ptr<const T> p; size_t bytes = 0; uint64_t at = 0; };
+  std::unordered_map<std::string, Row> rows; std::mutex mu; size_t held = 0; uint64_t clock = 0;
+  std::shared_ptr<const T> find(const std::string& k) { auto it = rows.find(k); if (it == rows.end()) return nullptr; it->second.at = ++clock; return it->second.p; }
+  std::shared_ptr<const T> put(const std::string& k, std::shared_ptr<const T> p, size_t bytes, size_t most) {
+    rows[k] = {p, bytes, ++clock}; held += bytes;
+    while (geo::memcap::phone && held > most && rows.size() > 1) { auto old = rows.begin(); for (auto i = rows.begin(); i != rows.end(); ++i) if (i->second.at < old->second.at) old = i; held -= old->second.bytes; rows.erase(old); }
+    return p;
+  }
+};
+constexpr size_t TARGETS_MOST = 6u << 20, PROXIES_MOST = 8u << 20;
 struct PackedTarget { std::vector<uint16_t> idx; std::vector<int16_t> d; float step = 0; };
-inline const PackedTarget& loadTarget(const std::string& t) {
-  static std::unordered_map<std::string, std::unique_ptr<PackedTarget>> cache;
-  static std::mutex mu;  // (port: the crowd, entertainer and main-thread bakes fill this cache at once; an unlocked rehash was a worker segfault)
-  std::lock_guard<std::mutex> lk(mu);
-  auto it = cache.find(t);
-  if (it != cache.end()) return *it->second;
+inline std::shared_ptr<const PackedTarget> loadTarget(const std::string& t) {
+  static AssetCache<PackedTarget> cache;  // (port: the crowd, entertainer and main-thread bakes fill this cache at once; an unlocked rehash was a worker segfault)
+  std::lock_guard<std::mutex> lk(cache.mu);
+  if (auto had = cache.find(t)) return had;
   std::string buf = akReadFile(assetRootRef() + "targets/" + t + ".bin");
-  auto px = std::make_unique<PackedTarget>();
+  auto px = std::make_shared<PackedTarget>();
   uint32_t n;
   std::memcpy(&n, buf.data(), 4);
   std::memcpy(&px->step, buf.data() + 4, 4);
@@ -157,13 +168,13 @@ inline const PackedTarget& loadTarget(const std::string& t) {
   px->d.resize((size_t)n * 3);
   std::memcpy(px->idx.data(), buf.data() + 8, n * 2);
   std::memcpy(px->d.data(), buf.data() + 8 + pad, (size_t)n * 3 * 2);
-  return *(cache[t] = std::move(px));
+  return cache.put(t, px, (size_t)n * 8, TARGETS_MOST);
 }
 // mhmodifiers.ts:154  applyTargets: adds the targets' moves to the base mesh positions P (metres, every vertex)
 inline void applyTargets(std::vector<double>& P, const Macros& macros, const std::vector<std::pair<std::string, double>>& mods) {
   OrderedWeights tw = targetWeights(macros, mods);
   for (auto& kv : tw.items) {
-    const PackedTarget& px = loadTarget(kv.first);
+    const auto held = loadTarget(kv.first); const PackedTarget& px = *held;
     double s = kv.second * (double)px.step;
     for (size_t k = 0; k < px.idx.size(); k++) {
       size_t v = 3 * (size_t)px.idx[k];
@@ -238,14 +249,14 @@ inline MhProxy decodeProxy(const std::string& buf) {
 }
 
 // mhassets.ts:140  loadProxy / loadedProxy
-inline const MhProxy& loadProxy(const std::string& kind, const std::string& id) {
-  static std::unordered_map<std::string, std::unique_ptr<MhProxy>> cache;
-  static std::mutex mu;  // (port: filled from several bake threads at once, as loadTarget)
-  std::lock_guard<std::mutex> lk(mu);
+inline std::shared_ptr<const MhProxy> loadProxy(const std::string& kind, const std::string& id) {
+  static AssetCache<MhProxy> cache;  // (port: filled from several bake threads at once, as loadTarget)
+  std::lock_guard<std::mutex> lk(cache.mu);
   std::string key = kind + "/" + id;
-  auto it = cache.find(key);
-  if (it != cache.end()) return *it->second;
-  return *(cache[key] = std::make_unique<MhProxy>(decodeProxy(akReadFile(assetRootRef() + "proxy/" + kind + "/" + id + ".bin"))));
+  if (auto had = cache.find(key)) return had;
+  auto p = std::make_shared<MhProxy>(decodeProxy(akReadFile(assetRootRef() + "proxy/" + kind + "/" + id + ".bin")));
+  const size_t bytes = p->fit.size() * sizeof(FitRow) + p->uv.size() * 8 + (p->tris.size() + p->lodMedium.size() + p->lodLow.size() + p->deleteVerts.size()) * 4;
+  return cache.put(key, p, bytes, PROXIES_MOST);
 }
 
 // mhassets.ts:114  garmentSlot(id): the designer slot from index.json (every asset, the withdrawn too)

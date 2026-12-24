@@ -621,9 +621,9 @@ struct MakeHumanMesh { Rig rig; BodyMesh body; EyeMesh eyes; std::vector<ProxyMe
 inline MakeHumanMesh buildMakeHuman(const AvatarSpec& spec, const std::vector<WornProxy>& worn, Quality quality, double grip = 0) {
   using namespace detail;
   const MhBase& A = mhBase();
-  std::vector<const MhProxy*> wear;
+  std::vector<const MhProxy*> wear; std::vector<std::shared_ptr<const MhProxy>> held;  // held: the cache may let them go meanwhile
   std::vector<std::optional<std::string>> tints;
-  for (auto& w : worn) { wear.push_back(&loadProxy(w.kind, w.id)); tints.push_back(w.tint); }
+  for (auto& w : worn) { held.push_back(loadProxy(w.kind, w.id)); wear.push_back(held.back().get()); tints.push_back(w.tint); }
   std::vector<double> P = A.positions;
   size_t N = P.size() / 3;
   applyTargets(P, spec.macros, spec.modifiers);
@@ -797,7 +797,7 @@ inline MakeHumanMesh buildMakeHuman(const AvatarSpec& spec, const std::vector<Wo
   for (size_t i = 0; i < n; i++) { size_t v = body.src[i]; body.ao[i] = (float)(v < A.ao.size() ? A.ao[v] : 1.0); }
   body.tone.resize(n * 4);
   for (size_t i = 0; i < n; i++) for (int k = 0; k < 4; k++) body.tone[4 * i + k] = tone[4 * body.src[i] + k];
-  if (quality == Quality::Low) body = lowPolyBody(loadProxy("body", lowBodyFor(spec)), P, welded, bi, bw, hidden, tone, A.ao);
+  if (quality == Quality::Low) body = lowPolyBody(*loadProxy("body", lowBodyFor(spec)), P, welded, bi, bw, hidden, tone, A.ao);
 
   // clothes are fitted to a body whose chest curve is eased; everything else follows the skin
   bool anyClothes = false;
