@@ -33,6 +33,8 @@ static Json xyz(Vec3 p) { Json o = Json::object(); o.set("x", p.x); o.set("y", p
 static Json optId(const std::optional<Id>& v) { return v ? Json((double)*v) : Json(); }
 
 int main(int argc, char** argv) {
+  tune::apply({{"route.AGAINST_BIG", 1}, {"route.AGAINST_SMALL", 1}});   // a guided ride keeps to one-way streets since commit cc11945e (24 December); the TypeScript did not: compared without that rule
+
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   RideGraph g = loadRide("public/cities/" + city + "/v3");
   {  // game.ts:474-487 (golden/ride.ts mirrors it before the runs): the graph's foot walks near a model take its levels; a city with no modelWalks is untouched

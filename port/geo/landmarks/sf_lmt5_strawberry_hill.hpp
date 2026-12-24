@@ -59,7 +59,7 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
     for (int n = 0; n < 12; n++) {  // and large stones bedded in it, at the banks and the foot
       k++; const double sz = n % 2 ? 1 : -1, z = sz * (3.4 + h(k, 1) * (W - 3.4)), r = 0.9 + h(k, 2) * 0.9; const bool foot = n >= 8; const double x = foot ? xf + 2.2 + h(k, 3) * 1.2 : x0 + 1 + h(k, 3) * (xf - x0 - 1);
       const double cz = zAt(x) + z, base = foot ? next : bedAt(ti, x) + 0.3 + (std::fabs(z) / W) * 0.8; if (!foot && ti < 2 && std::fabs(x - xf + 2.5) < 2.2 && std::fabs(z) < 5) continue;  // the bridge
-      rocks::rock(out, x, cz, base - 0.9, base + r * (0.7 + 0.5 * h(k, 5)), r * 1.15, r * 0.95, h(k, 13) * M_PI, rockC(k), ROCK_TAG, k, rocks::LOW);
+      rocks::rock(out, x, cz, base - 0.9, base + r * (0.7 + 0.5 * h(k, 5)), r * 1.15, r * 0.95, h(k, 13) * M_PI, rockC(k), ROCK_TAG, k, foot ? rocks::MIDDLE : rocks::LOW);
     }
     const double zc = zAt(xf);  // :99
     {  // the water on the bed: three reaches, a small moving step between them

@@ -30,10 +30,10 @@ inline void read(const Json& j) { static const char* N[KINDS] = {"rock", "pot", 
   for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s == "pa" ? 1 : q["city"].s == "sf" ? 2 : 0, q["top"].num(1), q["radius"].num(.5), q["open"].b});
   for (const Model& m : L.all) L.by[m.file] = &m; }
 inline std::vector<const Model*> here(Kind k, bool paris) { std::vector<const Model*> r; for (const Model& m : lib().all) if (m.kind == k && (m.city == 0 || m.city == (paris ? 1 : 2))) r.push_back(&m); return r; }
-/** San Francisco's stones by the ground they lie on (x east, z south, metres): red chert only where the hills are made of it (Twin Peaks, Corona Heights, Buena Vista, Glen Canyon, Strawberry Hill; the
+/** San Francisco's stones by the ground they lie on (x east, z north, metres): red chert only where the hills are made of it (Twin Peaks, Corona Heights, Buena Vista, Glen Canyon, Strawberry Hill; the
  *  Marin headlands), green serpentine from Fort Point through the Presidio and on Potrero Hill, brown and grey sandstone everywhere else (Lands End). A model and its tint "~tone,r,g,b": few tints, each is a mesh of its own. */
-inline bool chertAt(double x, double z) { return z < -3300 || (x > -6300 && x < -1700 && z > 2350 && z < 6900); }
-inline bool serpentineAt(double x, double z) { return (x > -6000 && x < -3300 && z < 300 && z > -2300) || (x > 700 && x < 1900 && z > 3300 && z < 4700); }
+inline bool chertAt(double x, double z) { return z > 3300 || (x > -6300 && x < -1700 && z < -2350 && z > -6900); }
+inline bool serpentineAt(double x, double z) { return (x > -6000 && x < -3300 && z > -300 && z < 2300) || (x > 700 && x < 1900 && z < -3300 && z > -4700); }
 inline std::vector<std::pair<const Model*, std::string>> stones(double x, double z) {
   std::vector<std::pair<const Model*, std::string>> r; const bool red = chertAt(x, z), green = !red && serpentineAt(x, z);
   for (const Model& m : lib().all) if (m.kind == ROCK) {

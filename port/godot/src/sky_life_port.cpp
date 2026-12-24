@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <future>
 #include <map>
 #include <random>
 
@@ -323,8 +324,14 @@ struct SkyLife::Impl {
     { const geo::daylight::V3 s = lk::state().d.sun; bmat->set_shader_parameter("sunG", Vector3((float)s.x, (float)s.y, (float)-s.z)); }
   }
   /** one species' ten part meshes (built the first frame it is drawn: at most one a frame) */
-  bool makeKind(const std::string& name, const br::Kind& k, BKind& b) {
-    br::BirdGeometry g = br::buildBird(*k.spec); g[br::P_LEG_L] = g[br::P_LEG_R] = br::skin::legOf(*k.spec); makeSkin(name, k, b);
+  struct BirdPre { br::BirdGeometry g; Ref<Image> img; br::skin::Skin s[2]; }; std::map<std::string, std::future<BirdPre>> birdPre; std::map<std::string, std::future<cr::CritterGeometry>> critPre;   // a species took 50 to 64 ms of one frame
+  template <class T> static bool readyPre(const std::future<T>& f) { return f.wait_for(std::chrono::seconds(0)) == std::future_status::ready; }
+  static BirdPre birdOf(const std::decay_t<decltype(*std::declval<br::Kind>().spec)>& spec) {
+    BirdPre q; q.g = br::buildBird(spec); q.g[br::P_LEG_L] = q.g[br::P_LEG_R] = br::skin::legOf(spec); const int N = br::skin::SKIN_TEX; const std::vector<uint8_t> px = br::skin::paintOf(spec, N); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size());
+    q.img = Image::create_from_data(N, N, false, Image::FORMAT_RGBA8, d); q.img->generate_mipmaps(); for (int l = 0; l < 2; l++) q.s[l] = br::skin::skinOf(spec, l ? BIRD_FAR_FINE : 1.0); return q;
+  }
+  bool makeKind(const std::string& name, const br::Kind& k, BKind& b, const BirdPre& pre) {
+    const br::BirdGeometry& g = pre.g; makeSkin(name, k, b, pre);
     for (int p = br::P_TAIL; p < br::P_COUNT; p++) {   // body, neck and head: the skin has them
       b.mm[p].instantiate();
       b.mm[p]->set_transform_format(MultiMesh::TRANSFORM_3D); b.mm[p]->set_use_colors(false); b.mm[p]->set_use_custom_data(true);
@@ -337,14 +344,13 @@ struct SkyLife::Impl {
     }
     return true;
   }
-  void makeSkin(const std::string& name, const br::Kind& k, BKind& b) {
-    const int N = br::skin::SKIN_TEX; const std::vector<uint8_t> px = br::skin::paintOf(*k.spec, N); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size());
-    Ref<Image> img = Image::create_from_data(N, N, false, Image::FORMAT_RGBA8, d); img->generate_mipmaps();
+  void makeSkin(const std::string& name, const br::Kind& k, BKind& b, const BirdPre& pre) {
+    const Ref<Image>& img = pre.img;
     if (sshader.is_null()) { sshader.instantiate(); sshader->set_code(BIRD_SKIN_SHADER); }
     Ref<ShaderMaterial> mat; mat.instantiate(); mat->set_shader(sshader); mat->set_shader_parameter("plume", ImageTexture::create_from_image(img)); mat->set_shader_parameter("pigeon", name.rfind("pigeon", 0) == 0 && name != "pigeonPale" ? 1.0f : 0.0f);
     b.line.reset(new br::skin::Line(*k.spec));
     for (int lod = 0; lod < 2; lod++) {
-      const br::skin::Skin s = br::skin::skinOf(*k.spec, lod ? BIRD_FAR_FINE : 1.0); if (!lod) mat->set_shader_parameter("headRest", Vector3((float)s.headRest[0], (float)s.headRest[1], (float)s.headRest[2]));
+      const br::skin::Skin& s = pre.s[lod]; if (!lod) mat->set_shader_parameter("headRest", Vector3((float)s.headRest[0], (float)s.headRest[1], (float)s.headRest[2]));
       PackedVector3Array P, Q; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; const size_t n = s.pos.size() / 3; P.resize((int64_t)n); Q.resize((int64_t)n); U.resize((int64_t)n); C.resize((int64_t)n); I.resize((int64_t)s.idx.size());
       for (size_t i = 0; i < n; i++) { P[(int64_t)i] = Vector3(s.pos[i * 3], s.pos[i * 3 + 1], s.pos[i * 3 + 2]); Q[(int64_t)i] = Vector3(s.nrm[i * 3], s.nrm[i * 3 + 1], s.nrm[i * 3 + 2]); U[(int64_t)i] = Vector2(s.uv[i * 2], s.uv[i * 2 + 1]); C[(int64_t)i] = Color(s.col[i * 4], s.col[i * 4 + 1], s.col[i * 4 + 2], 1); }
       for (size_t i = 0; i < s.idx.size(); i++) I[(int64_t)i] = (int32_t)s.idx[i];
@@ -400,7 +406,8 @@ struct SkyLife::Impl {
       const br::Kind& k = kv.second;
       if (k.n == 0 && !bkinds.count(kv.first)) continue;
       auto it = bkinds.find(kv.first);
-      if (it == bkinds.end()) { if (built >= 1) continue; built++; it = bkinds.emplace(kv.first, BKind()).first; makeKind(kv.first, k, it->second); }
+      if (it == bkinds.end()) { if (built >= 1) continue; const auto f = birdPre.find(kv.first); if (f == birdPre.end()) { if (birdPre.empty()) birdPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { return birdOf(spec); }); continue; }
+        if (!readyPre(f->second)) continue; const BirdPre pre = f->second.get(); birdPre.erase(f); built++; it = bkinds.emplace(kv.first, BKind()).first; makeKind(kv.first, k, it->second, pre); }
       BKind& b = it->second;
       if (b.cap < k.cap) {   // the drawer's cap doubled: more instances
         for (int l = 0; l < 2; l++) { b.smm[l]->set_instance_count(k.cap); b.smm[l]->set_visible_instance_count(0); b.sbuf[l].resize((int64_t)k.cap * 16); }
@@ -438,8 +445,7 @@ struct SkyLife::Impl {
     { const geo::daylight::V3 s = lk::state().d.sun; cmat->set_shader_parameter("sunG", Vector3((float)s.x, (float)s.y, (float)-s.z)); }
   }
   /** one coat's twenty part meshes (built the first frame it is drawn: at most one a frame) */
-  void makeCKind(const std::string& name, const cr::Kind& k, CKind& b) {
-    const cr::CritterGeometry g = cr::buildCritter(*k.spec);
+  void makeCKind(const std::string& name, const cr::Kind& k, CKind& b, const cr::CritterGeometry& g) {
     for (int p = 0; p < cr::P_COUNT; p++) {
       b.mm[p].instantiate();
       b.mm[p]->set_transform_format(MultiMesh::TRANSFORM_3D); b.mm[p]->set_use_colors(false); b.mm[p]->set_use_custom_data(true);
@@ -457,7 +463,8 @@ struct SkyLife::Impl {
       const cr::Kind& k = kv.second;
       if (k.n == 0 && !ckinds.count(kv.first)) continue;
       auto it = ckinds.find(kv.first);
-      if (it == ckinds.end()) { if (built >= 1) continue; built++; it = ckinds.emplace(kv.first, CKind()).first; makeCKind(kv.first, k, it->second); }
+      if (it == ckinds.end()) { if (built >= 1) continue; const auto f = critPre.find(kv.first); if (f == critPre.end()) { if (critPre.empty()) critPre[kv.first] = std::async(std::launch::async, [spec = *k.spec] { return cr::buildCritter(spec); }); continue; }
+        if (!readyPre(f->second)) continue; const cr::CritterGeometry g = f->second.get(); critPre.erase(f); built++; it = ckinds.emplace(kv.first, CKind()).first; makeCKind(kv.first, k, it->second, g); }
       CKind& b = it->second;
       if (b.cap < k.cap) {   // the drawer's cap doubled: more instances
         for (int p = 0; p < cr::P_COUNT; p++) { b.mm[p]->set_instance_count(k.cap); b.mm[p]->set_visible_instance_count(0); b.buf[p].resize((int64_t)k.cap * 16); }

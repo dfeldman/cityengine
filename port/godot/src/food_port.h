@@ -26,7 +26,8 @@ class Food {
   float ax = 0, az = 0, vx = 0, vz = 0, hop = 0, vh = 0, lastV = 0, lastS = 0, toBump = 3; unsigned seed = 7;
   float rnd() { seed = seed * 1664525u + 1013904223u; return (float)(seed >> 8) / 16777216.f; }
   void list() { if (read) return; read = true;
-    try { const geo::Json j = geo::Json::parse(geo::cityReadFile(dir + "/index.json")); if (const geo::Json* l = j.find("orders")) for (const auto& e : l->a) of[e["order"].str()] = e["file"].str(); } catch (...) { std::fprintf(stderr, "[food] no index\n"); } }
+    bool ok = false; const PackedByteArray b = gp::dfBytes(dir + "/index.json", &ok); const std::string text((const char*)b.ptr(), (size_t)b.size());
+    try { const geo::Json j = geo::Json::parse(text); if (const geo::Json* l = j.find("orders")) for (const auto& e : l->a) of[e["order"].str()] = e["file"].str(); } catch (...) { std::fprintf(stderr, "[food] no index\n"); } }
   static void load(std::shared_ptr<Job> j, std::string path) {
     bool ok = false; const PackedByteArray b = gp::dfBytes(path, &ok); Ref<GLTFDocument> d; d.instantiate(); Ref<GLTFState> st; st.instantiate();
     if (ok && d->append_from_buffer(b, String(), st, 0) == OK) if (Node* n = d->generate_scene(st)) {
@@ -42,7 +43,7 @@ public:
   void view(bool first) { if (mat.is_valid()) mat->set_shader_parameter("front", first ? 1.f : 0.f); }
   /** order: what he fetches or carries ("" for nothing); carried: it is in the basket; on: the node that turns with the bars; size: the bicycle's */
   void tick(const std::string& order, const std::string& emoji, bool carried, Node3D* on, float size, bool first, float dt, float speed, float steer) {
-    std::string want; if (!order.empty()) { dir = repo + "/public/food"; list(); if (order[0] == '=') want = order.substr(1) + ".glb"; auto i = want.empty() ? of.find(order) : of.end(); if (want.empty() && i == of.end()) i = of.find("emoji " + emoji); if (want.empty() && i == of.end()) i = of.find("*"); if (i != of.end()) want = i->second; }
+    dir = repo + "/public/food"; list(); std::string want; if (!order.empty()) { if (order[0] == '=') want = order.substr(1) + ".glb"; auto i = want.empty() ? of.find(order) : of.end(); if (want.empty() && i == of.end()) i = of.find("emoji " + emoji); if (want.empty() && i == of.end()) i = of.find("*"); if (i != of.end()) want = i->second; }
     if (want != have) { if (!have.empty()) say("freed", have); have = want; if (node) { node->queue_free(); lost(); } now = Loaded(); job.reset();
       if (!want.empty()) { job = std::make_shared<Job>(); job->name = want; auto j = job; const std::string p = dir + "/" + want; std::thread([j, p] { load(j, p); }).detach(); } }
     if (job && job->done) { now = job->got; say(now.ok ? "read" : "MISSING", job->name); job.reset(); }

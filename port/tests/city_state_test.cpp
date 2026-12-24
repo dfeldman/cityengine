@@ -104,7 +104,7 @@ int main(int argc, char** argv) { tsGround();
   std::string line;
   while (std::getline(gf, line)) { const Json j = Json::parse(line); G[j["sec"].s] = j["v"]; }
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const Json regions = tsRegions(Json::parse(readFile("src/city/regions.json")));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, regions, dir);
 

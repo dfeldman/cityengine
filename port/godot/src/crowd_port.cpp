@@ -255,7 +255,7 @@ struct CrowdFleet::Impl {
   size_t planAt = 0;
   bool riderTried = false;
   // the bakes (pure C++, no Godot types) run on one worker thread, rider first then the plan; begin() adopts one finished body a frame on the main thread
-  struct Done { bool rider = false, diner = false, ride = false; CrowdBody b; std::vector<Ref<Image>> pictures; };   // pictures: the rider's, read there too
+  std::mutex hairMu; struct Done { bool rider = false, diner = false, ride = false; CrowdBody b; std::vector<Ref<Image>> pictures; Ref<ArrayMesh> mesh; Ref<Texture2D> bake; };   // pictures: the rider's, read there too
   int dinerBodies = 0, rideBodies = 0;
   std::vector<Variant> rvars;             // two-wheelers.ts `variants`: the riders' bodies, in the order built (stand, seat, moto, `rideBodies` each)
   int rDrawn = 0, rDrawnMax = 0;
@@ -276,22 +276,22 @@ struct CrowdFleet::Impl {
         for (int k = 0; k < nr; k++, i++) {
           if (stop.load() || cast.load()) return;   // people
           Done d; d.ride = true; d.b = bakeRideBody(i, pose);
-          std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+          prep(d); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
         }
       for (const auto& [i, cyc] : pl) {
         if (stop.load() || cast.load()) return;
         Done d; d.b = bakeCrowdBody(i, cyc);
-        std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+        prep(d); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
       }
       for (const int g : {G_PRAM, G_SKATE, G_CHAIR}) for (int i = 0; i < ROLLING_BODIES && rolling; i++) {   // :226..252, after the walkers: they are rare
         if (stop.load() || cast.load()) return;
         Done d; d.b = bakeRolling(i, g);
-        std::lock_guard<std::mutex> l(mu); done.push_back(std::move(d));
+        prep(d); std::lock_guard<std::mutex> l(mu); done.push_back(std::move(d));
       }
       for (int i = 0; i < nd; i++) {   // cafe-diners.ts:76 build(): after the street crowd has built its own, one body at a time
         if (stop.load() || cast.load()) return;
         Done d; d.diner = true; d.b = bakeDinerBody(i);
-        std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
+        prep(d); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d));
       }
     });
   }
@@ -429,7 +429,7 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     return ImageTexture::create_from_image(img);
   }
   Ref<Texture2D> hairTexture(const std::string& path) {
-    if (path.empty()) return Ref<Texture2D>();
+    if (path.empty()) return Ref<Texture2D>(); std::lock_guard<std::mutex> hairLock(hairMu);
     auto it = hairTex.find(path);
     if (it != hairTex.end()) return it->second;
     Ref<Texture2D> t;
@@ -463,22 +463,29 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     return arr;
   }
   // one body into a Variant: the ArrayMesh, the bake texture, the material, the MultiMesh (cap instances)
-  bool adopt(Variant& v, const CrowdBody& b, int cap, Node3D* where) {
+  /** a body's mesh with its levels (any thread) */
+  static Ref<ArrayMesh> meshOf(const CrowdBody& b) {
+    Ref<ArrayMesh> mesh;
     const Array arr = bodyArrays(b.positions, b.normals, b.uvs, b.colours, b.boneIndices, b.boneWeights, b.indices);
     const uint64_t f = Mesh::ARRAY_CUSTOM_RGBA_FLOAT;
     const uint64_t flags = (f << Mesh::ARRAY_FORMAT_CUSTOM0_SHIFT) | (f << Mesh::ARRAY_FORMAT_CUSTOM1_SHIFT) | (f << Mesh::ARRAY_FORMAT_CUSTOM2_SHIFT);
-    v.mesh.instantiate();
+    mesh.instantiate();
     if (gq::cfg().crowdLod && b.indices.size() / 3 >= 600) {   // mobile: simplified index buffers share the vertices (the bake texture still reads bone ids per vertex)
       Ref<ImporterMesh> im; im.instantiate();
       im->add_surface(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), Ref<Material>(), "", flags);
       im->generate_lods(60, 25, Array());
       Ref<ArrayMesh> lm = im->get_mesh();
-      if (lm.is_valid() && lm->get_surface_count() > 0) v.mesh = lm; else v.mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+      if (lm.is_valid() && lm->get_surface_count() > 0) mesh = lm; else mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
     } else
-    v.mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+    mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), flags);
+    return mesh;
+  }
+  void prep(Done& d) { if (d.rider || d.b.positions.empty() || d.b.bake.empty()) return; d.mesh = meshOf(d.b); d.bake = bakeTexture(d.b.bake); hairTexture(d.b.hairTexture); }   // by the baking thread: 25 to 40 ms a body on the frame before
+  bool adopt(Variant& v, const CrowdBody& b, int cap, Node3D* where, const Done& d) {
+    v.mesh = d.mesh.is_valid() ? d.mesh : meshOf(b);
     v.mat.instantiate();
     v.mat->set_shader(shader);
-    v.mat->set_shader_parameter("bake", bakeTexture(b.bake));
+    v.mat->set_shader_parameter("bake", d.bake.is_valid() ? d.bake : bakeTexture(b.bake));
     Ref<Texture2D> ht = hairTexture(b.hairTexture);
     v.mat->set_shader_parameter("hair_tex", ht.is_valid() ? ht : white);
     v.mat->set_shader_parameter("haircut", ht.is_valid() ? 1.0f : 0.0f);
@@ -560,7 +567,7 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
     CrowdBody& b = d.b;
     if (b.ok && b.pose >= 0) {
       Impl::Variant v;
-      if (m.adopt(v, b, RIDE_CAP, m.parent)) {
+      if (m.adopt(v, b, RIDE_CAP, m.parent, d)) {
         v.pose = b.pose;
         v.fit.low = b.rideFit[0];
         v.fit.hip = {b.rideFit[1], b.rideFit[2], b.rideFit[3]}; v.fit.hand = {b.rideFit[4], b.rideFit[5], b.rideFit[6]}; v.fit.foot = {b.rideFit[7], b.rideFit[8], b.rideFit[9]};
@@ -572,14 +579,14 @@ void CrowdFleet::begin(double dt, double rx, double rz) {
     CrowdBody& b = d.b;
     if (b.ok) {
       Impl::Variant v;
-      if (m.adopt(v, b, 16, m.parent)) { v.lift = -b.lowestY; m.trisAll += v.tris; m.dvars.push_back(std::move(v)); m.dDirty = true; }
+      if (m.adopt(v, b, 16, m.parent, d)) { v.lift = -b.lowestY; m.trisAll += v.tris; m.dvars.push_back(std::move(v)); m.dDirty = true; }
       if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("diner body ") + String::num_int64(b.index) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts lowest " + String::num(b.lowestY) + " fps " + String::num(b.fps));
     } else UtilityFunctions::printerr(String("CrowdFleet: diner body ") + String::num_int64(b.index) + " did not build");
   } else if (have) {   // one variant a frame
     CrowdBody& b = d.b;
     if (b.ok) {
       Impl::Variant v;
-      v.lift = b.lift; if (m.adopt(v, b, b.gait >= G_CHAIR ? 16 : CAP0, m.parent)) { m.trisAll += v.tris; m.variants.push_back(std::move(v)); }
+      v.lift = b.lift; if (m.adopt(v, b, b.gait >= G_CHAIR ? 16 : CAP0, m.parent, d)) { m.trisAll += v.tris; m.variants.push_back(std::move(v)); }
       if (std::getenv("GP_CROWDLOG")) UtilityFunctions::print(String("crowd body ") + String::num_int64(b.index) + " gait " + String::num_int64(b.gait) + " " + String::num_int64((int64_t)b.positions.size() / 3) + " verts " + b.clothes.c_str() + " lowest " + String::num(b.lowestY) + " stride " + String::num(b.stride) + " adopt_ms " + String::num(nowMs() - t0));
     } else UtilityFunctions::printerr(String("CrowdFleet: body ") + String::num_int64(b.index) + " did not build");
   }

@@ -55,7 +55,7 @@ vec3 rk_skin(vec3 rock, vec3 p, vec3 n, float near, float grain, vec2 rd) {
   c *= mix(vec3(1.0), vec3(1.10, 0.99, 0.84), smoothstep(0.35, 0.85, layer * 0.5 + wide * 0.5) * RK_WARM);
   float mean = dot(c, vec3(0.333)), ragged = wide * 0.5 + fine * 0.3 + clamp(grain, 0.0, 1.0) * 0.4;
   c = mix(c, mean * mix(vec3(1.22, 1.24, 1.14), vec3(1.26, 1.12, 0.78), smoothstep(0.4, 0.75, layer)), smoothstep(0.55, 0.85, wide * 0.4 + fine * 0.6) * RK_LICHEN * near);
-  float shade = smoothstep(0.0, 0.9, -n.z) * smoothstep(-0.4, 0.4, n.y), damp = clamp(0.7 * shade + rd.y, 0.0, 1.0);
+  float shade = smoothstep(0.0, 0.9, n.z) * smoothstep(-0.4, 0.4, n.y), damp = clamp(0.7 * shade + rd.y, 0.0, 1.0);
   c = mix(c, mean * vec3(0.80, 0.93, 0.52), damp * smoothstep(0.3, 0.8, ragged) * RK_MOSS);
   return mix(c, mean * vec3(0.98, 0.82, 0.62), smoothstep(0.86, 1.0, n.y) * smoothstep(0.4, 0.8, 1.1 - ragged) * RK_SOIL);
 }

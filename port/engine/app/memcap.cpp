@@ -47,7 +47,7 @@ void step(bool playing) {
   static const bool on = (limit > 0 || most > 0 || fake > 0) && arg("memcap", 1) != 0;
 #endif
   using namespace geo::memcap; if (!on) return; const double t = now(); static double next = 0, begun = t, told = 0; static bool faked = false; static Ladder lad;
-  phone = true; geo::stage::always = true; const bool low = gq::cfg().rayScanPx <= 256; lean = low;
+  phone = true; geo::stage::always = true; const bool low = gq::cfg().rayScanPx <= 256; lean = low; packs = gq::cfg().rayScanPx <= 512;
   if (fake > 0 && !faked && playing && t - begun > fake) { faked = true; warned = true; } if (!warned && t < next) return; next = t + 1;
   const double used = footprint(); double left = limit > 0 ? limit - used : 0;
 #if defined(__APPLE__) && TARGET_OS_IPHONE

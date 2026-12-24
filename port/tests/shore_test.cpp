@@ -13,11 +13,7 @@ using namespace geo::shore;
 static double wsum(const std::vector<double>& a) { double s = 0; for (size_t i = 0; i < a.size(); i++) s += a[i] * (double)((i % 97) + 1); return s; }
 static std::vector<ShorePoint> pts(const Json& flat) { std::vector<ShorePoint> o; for (size_t i = 0; i + 1 < flat.a.size(); i += 2) o.push_back({flat.a[i].n, flat.a[i + 1].n}); return o; }
 
-#ifdef __linux__
-static constexpr double REV_EPS = 1e-8;   // (sums over a whole tile against a golden made on a Mac, whose libm rounds otherwise)
-#else
 static constexpr double REV_EPS = 1e-9;
-#endif
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "san-francisco";
   const Json index = Json::parse(readFile("public/cities/" + city + "/v3/index.json"));

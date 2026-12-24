@@ -5,15 +5,16 @@
 #include "compare.hpp"
 #include "prepare.hpp"
 #include "tile_golden.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) { tsGround();
   tg::changed() = {{"road:", "setts and bumps drawn by the shader, fewer cuts"}, {"ground:occluder:road", "follows road:"}, {"markings:", "own crossings and bays"}, {"corridor:", "pavement with laid stone, fewer cuts"}, {"retaining:", "wall_says uv"}, {"ground:occluder:retaining", "follows retaining:"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const Json regions = tsRegions(Json::parse(readFile("src/city/regions.json")));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, regions, dir);
   // PREPARE=1: the golden was made with tiles through render/prepare.ts tilePreparer (tiles-sections.mjs prepare=1): park ways, garden walks, trails

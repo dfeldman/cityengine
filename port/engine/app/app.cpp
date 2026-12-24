@@ -84,7 +84,7 @@ static void startRide(const std::map<std::string, std::string>& o) {
   { const std::string w = "," + (has("without") ? o.at("without") : std::string()) + ","; auto sw = [&](const char* k) { return w.find("," + std::string(k) + ",") == std::string::npos && settings::get(k, 1.0) > 0; }; transitInit(r, sw("transit"), sw("travel")); viewInit(r, sw("observe")); }   // --without=transit,travel,observe
   if (has("no-lod")) r->set_lod(false); if (has("lod")) { r->set_lod(true); r->set_lod_threshold(num(o.at("lod"))); }
   r->set_traffic_level(has("traffic") ? (int)num(o.at("traffic")) : options::traffic(r->get_traffic_level())); r->set_crowd_level(has("crowd") ? (int)num(o.at("crowd")) : options::crowd(r->get_crowd_level()));
-  r->set_steering((int)settings::get("steering", 0.0)); r->set_energy(!A.test && mode_ == "couch"); ui::size(settings::get("hud.size", 1.0)); ui::opacity(settings::get("hud.opacity", 0.8)); jobs::init(r); menu::init(r); toursInit(r, has("tour") ? o.at("tour") : "");
+  r->set_steering((int)settings::get("steering", 0.0)); r->set_energy(!A.test && mode_ == "couch"); ui::size(settings::get("hud.size", 1.0)); ui::opacity(settings::get("hud.opacity", 0.8)); jobs::init(r); menu::init(r); toursInit(r, has("tour") ? o.at("tour") : has("game") && o.at("game") == "tour" ? "pick" : "");
   s.sky->set_city(r->get_city()); s.sky->build(); s.wall0 = now(); if (studio::on()) { auto* st = new StudioPort(); st->set_name("StudioPort"); s.main->add_child(st); st->start(s.port->get_repo_root().s, r->get_city().s); s.noHud = true; } else r->start(); options::started();   // (GP_STUDIO=1: one thing on a plain ground, studio_port.h)
 }
 std::string playMode() { return mode_; }
@@ -222,6 +222,10 @@ void start(int argc, char** argv) {
   A.mode = has("headless") ? HEADLESS : has("offscreen") || film::on() || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (const char* q = std::getenv("GP_SAFE")) std::sscanf(q, "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("safe")) std::sscanf(o["safe"].c_str(), "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
   settings::init((A.mode == WINDOW || (A.mode == OFFSCREEN && std::getenv("ENGINE_DO") && std::getenv("ENGINE_USER_DIR"))) && !A.test && !measure::on() && s.rideMode);   // (a scripted run without a window may use a folder of its own)
+  // the splash page's choices (web-site/index.html: ?game=delivery|tour|free&time=dawn|day|dusk|night&graphics=auto|low|medium|high) become the settings, so the menu shows them and can change them
+  if (has("game")) settings::set("deliveries", o["game"] == "delivery" ? 1.0 : 0.0);
+  if (has("time")) { const std::string v = o["time"]; if (v == "day" || v == "dawn" || v == "dusk" || v == "night") settings::set("graphics.time", v == "day" ? std::string("auto") : v); }
+  if (has("graphics")) { const std::string v = o["graphics"]; if (v == "auto" || v == "low" || v == "medium" || v == "high") settings::set("graphics.quality", v); }
   std::string repo = has("repo") ? o["repo"] : ENGINE_REPO; if (PHONE && !has("repo") && access((repo + "/public/cities").c_str(), R_OK)) { repo = "/packroot"; s.packsOnly = true; }   // (a simulator reads this Mac's disk, a phone its packs)
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h));
   GDREGISTER_CLASS(DataPacks); GDREGISTER_CLASS(CityPort); GDREGISTER_CLASS(RidePort); GDREGISTER_CLASS(SkyPort); GDREGISTER_CLASS(StatueGltfExt); GDREGISTER_CLASS(StatuePool); GDREGISTER_CLASS(RotorSpin);

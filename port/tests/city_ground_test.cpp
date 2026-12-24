@@ -4,15 +4,17 @@
 #include "city_ground.hpp"
 #include "compare.hpp"
 #include "tile_golden.hpp"
+#include "ts_ground.hpp"
 
 using namespace geo;
 
-int main(int argc, char** argv) {
-  tg::changed() = {{"areas:", "setts, slabs and dry ground in the colour stream (setts.hpp, dry_ground.hpp)"}};
+int main(int argc, char** argv) { tsGround();
+  tg::changed() = {{"areas:", "setts, slabs and dry ground in the colour stream (setts.hpp, dry_ground.hpp)"},
+                   {"water:1,2", "park and lake water has its own dry rule (city_ground.hpp waterRise, commit 2151ded3); with the old rule all 22 are the golden's"}, {"water:2,-2", "the same"}, {"water:2,-3", "the same"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const Json regions = tsRegions(Json::parse(readFile("src/city/regions.json")));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, regions, dir);
   for (const Json& t : index["tiles"].a) {

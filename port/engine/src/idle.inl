@@ -17,7 +17,7 @@ static void packOne(Pack& p) {
   if (p.pv.empty() || (n && p.pi.empty()) || p.pv.size() + p.pi.size() > (p.a.size() + p.b.size()) * 3 / 4) { p.pv.clear(); p.pi.clear(); } std::vector<uint8_t>(p.pv).swap(p.pv); std::vector<uint8_t>(p.pi).swap(p.pi); std::vector<uint8_t>().swap(p.a); std::vector<uint8_t>().swap(p.b);
 }
 static void idleStep(double now) {
-  static size_t at = 0; static double rest = 0; static std::future<std::vector<Pack>> work; const int level = geo::memcap::level; const double old = level >= 4 ? IDLE_WARN_S : level >= 2 ? IDLE_S : IDLE_ALWAYS_S; const bool pack = level >= 2 || geo::memcap::phone;
+  static size_t at = 0; static double rest = 0; static std::future<std::vector<Pack>> work; const int level = geo::memcap::level; const double old = level >= 4 ? IDLE_WARN_S : level >= 2 ? IDLE_S : IDLE_ALWAYS_S; const bool pack = geo::memcap::packs && (level >= 2 || geo::memcap::phone);
   if (work.valid()) {
     if (work.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
     for (Pack& p : work.get()) {
@@ -26,6 +26,7 @@ static void idleStep(double now) {
     }
     return;
   }
+  if (!pack) for (int i = 0; i < 40 && !kept.empty(); i++) { if (at >= kept.size()) { at = 0; break; } if (kept[at].expired()) { kept[at] = std::move(kept.back()); kept.pop_back(); } else at++; }   // (the full game: only forget the meshes that are gone)
   if (!pack || now < rest) return; std::vector<Pack> batch; int64_t did = 0; const double t0 = ms();
   for (int i = 0; i < IDLE_LOOK && !kept.empty(); i++) {
     if (at >= kept.size()) { at = 0; if (i) break; } auto g = kept[at].lock(); if (!g) { kept[at] = std::move(kept.back()); kept.pop_back(); continue; } at++;

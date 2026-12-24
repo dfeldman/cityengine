@@ -18,7 +18,7 @@
 #include "viewport_aa.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
-EM_JS(int, web_phone, (), { return navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) <= 500 ? 1 : 0; });
+EM_JS(int, web_phone, (), { const u = navigator.userAgent; return globalThis.rideLighter || (/AppleWebKit/.test(u) && !/Chrom|Edg|Android/.test(u)) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) <= 500) ? 1 : 0; });   // (Safari too: it gives the context up sooner)
 #endif
 namespace app::options {
 using namespace godot;

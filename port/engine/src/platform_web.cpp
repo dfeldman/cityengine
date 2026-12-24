@@ -52,9 +52,12 @@ EM_JS(int, web_clip, (), { const e = GLctx.getExtension("EXT_clip_control"); if 
 void platformReady() { clip01 = web_clip() != 0; if (!clip01) std::fprintf(stderr, "engine: no EXT_clip_control, distant depth is coarse\n"); }   // (reverse-Z needs z in 0..w: -w..w throws the float's precision away)
 
 // A synchronous request: datafs callers block, as they do on a disk. A worker takes an ArrayBuffer; the page's own thread may not set responseType, so there the bytes come as text.
-EM_JS_DEPS(web_deps, "$UTF8ToString,$FS");
-EM_JS(double, web_get, (const char* key), {
-  const url = "data/" + UTF8ToString(key).split("/").map(encodeURIComponent).join("/"), page = typeof document !== "undefined";
+EM_JS_DEPS(web_deps, "$UTF8ToString,$stringToUTF8,$FS");
+static std::string webStamp;   // of a published copy: ?b=..., so that what is stamped may be kept for ever
+EM_JS(void, web_stamp, (char* to), { stringToUTF8(globalThis.rideStamp || "", to, 40); });
+extern "C" EMSCRIPTEN_KEEPALIVE void web_lost() { app::saveNow(); }   // the page (shell.html) calls it when the browser took the graphics away, then loads itself again
+EM_JS(double, web_get, (const char* key, const char* stamp), {
+  const url = ((typeof document !== "undefined" && globalThis.rideBase) || "") + "data/" + UTF8ToString(key).split("/").map(encodeURIComponent).join("/") + (HEAPU8[stamp >>> 0] ? "?b=" + UTF8ToString(stamp) : ""), page = typeof document !== "undefined";
   for (let n = 0; n < 4; n++) {
     try {
       const x = new XMLHttpRequest(); x.open("GET", url, false); if (page) x.overrideMimeType("text/plain; charset=x-user-defined"); else x.responseType = "arraybuffer"; x.send();
@@ -66,9 +69,9 @@ EM_JS(double, web_get, (const char* key), {
   err("engine: gave up on " + url); return -1;
 });
 EM_JS(void, web_take, (char* to), { HEAPU8.set(globalThis.webGot, to >>> 0); globalThis.webGot = null; });
-static bool webFetch(const std::string& key, std::string& out) { const double n = web_get(key.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
+static bool webFetch(const std::string& key, std::string& out) { const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
 static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) app::saveNow(); return false; }
-void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
+void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); { char b[40] = ""; web_stamp(b); webStamp = b; } std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 
 // Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
 static std::string texKey(const std::string& k) { return std::string("port/build/texweb/") + (eng::astcOk() ? "astc/" : "bc/") + k; }

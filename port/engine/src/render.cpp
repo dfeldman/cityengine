@@ -1,3 +1,4 @@
+#include <deque>
 #include <set>
 // engine/render.cpp — the scene on sokol_gfx. One frame: walk the tree and cull, sort the draws, upload what is new and stream the moving instances, then the passes:
 // the HDR scene (MSAA) -> glow pyramid -> sRGB -> the glue's grade -> the HUD. Any thread may make or drop resources; every sg_ call is here, on the main thread.
@@ -55,7 +56,7 @@ struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
 struct Block { int slot, size; std::vector<Member> m; };
 struct TexSlot { const std::string* name; int slot; bool array, nearest, screen, black, eng; };
-struct GpuShader {
+struct GpuShader { double chars = 0;
   sg_shader sh{}; bool ok = false, canvas = false, trans = false, zwrite = true, ztest = true, skin = false, stencil = false, stRead = false, stWrite = false; int cull = 1, blend = 0, stRef = 0, id = 0; sg_compare_func stCmp = SG_COMPAREFUNC_ALWAYS;
   std::vector<int> attrs; std::vector<Block> blocks; std::vector<TexSlot> texs; std::vector<std::pair<int, sg_sampler>> smps; std::unordered_map<uint64_t, sg_pipeline> pips; bool frameVs = false, frameFs = false, trace = false, shadow = false;
   std::string text; uint64_t key = 0; std::vector<std::array<float, 4>> cuts; bool up = false; std::vector<std::string> keep;   // names the desc points at while the shader is made
@@ -163,7 +164,7 @@ static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr)
   for (auto& s : j["smps"].a) if (s["cmp"].b) g->smps.push_back({I(s["slot"]), sg_sampler{0}}); else g->smps.push_back({I(s["slot"]), samplerOf(s["nearest"].b, s["mip"].b, s["aniso"].b, s["repeat"].b)});
   for (auto& c : m["cuts"].a) g->cuts.push_back({(float)c[(size_t)0].n, (float)c[1].n, (float)c[2].n, (float)c[3].n}); g->up = m["up"].b; g->canvas = m["canvas"].b; g->shadow = m["shadow"].b; g->trans = m["trans"].b; g->zwrite = m["zwrite"].b; g->ztest = m["ztest"].b; g->skin = m["skin"].b; g->cull = m["cull"].s == "back" ? 1 : m["cull"].s == "front" ? 2 : 0; g->blend = m["blend"].s == "add" ? 1 : m["blend"].s == "mul" ? 2 : 0;
   if (m["stencil"].type == geo::Json::Obj) { const geo::Json& s = m["stencil"]; g->stencil = true; g->stRead = s["read"].b; g->stWrite = s["write"].b; g->stRef = I(s["ref"]); static const std::map<std::string, sg_compare_func> C{{"always", SG_COMPAREFUNC_ALWAYS}, {"equal", SG_COMPAREFUNC_EQUAL}, {"not_equal", SG_COMPAREFUNC_NOT_EQUAL}, {"less", SG_COMPAREFUNC_LESS}, {"greater", SG_COMPAREFUNC_GREATER}, {"less_or_equal", SG_COMPAREFUNC_LESS_EQUAL}, {"greater_or_equal", SG_COMPAREFUNC_GREATER_EQUAL}}; auto it = C.find(s["cmp"].s); g->stCmp = it == C.end() || !g->stRead ? SG_COMPAREFUNC_ALWAYS : it->second; }
-  const std::string label = j["key"].s; d.label = label.c_str(); 
+  const std::string label = j["key"].s; d.label = label.c_str(); g->chars = (double)j["fs"].s.size();
 #ifdef __EMSCRIPTEN__
   if (aside) { *aside = platformProgramStart(d.vertex_func.source, d.fragment_func.source); if (*aside) { delete g; return nullptr; } }
 #endif
@@ -206,8 +207,11 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
   GpuShader* g = makeShader(std::string(e->second)); g->key = key; return shaders[key] = g;
 }
 #ifdef __EMSCRIPTEN__
-int shadersLate() { return (int)asked().size(); }
+static int64_t heldAt = -9;   // the last picture that left things out (firstDraw)
+int shadersLate() { return (int)asked().size() + (frameNo - heldAt < 3 ? 1 : 0); }
 /** the whole texts take the place of the light ones while riding: one at a time, the cheap first, compiled aside; the first draw with each still holds the page (the browser makes the machine code there), so a dear one is followed by a long rest */
+TUNE(double, FULL_MOST_MS, 180);   // a whole text whose first draw holds the page longer stays light for good
+static int keptLight = 0;
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.04;   // after the last thing the picture lacked; between two; holds are at most this share of the time
   static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
@@ -218,7 +222,7 @@ static void fullStep(double t, bool& any) {
     id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = at.key; *shaders[at.key] = std::move(*g); any = true; id = 0; } }
   if (id && !platformProgramDone(id)) return;
   if (id) { GpuShader* g = makeShader(std::string(restB().all.find(hex(at.key))->second)); g->key = at.key; *shaders[at.key] = std::move(*g); any = true; }
-  std::fprintf(stderr, "engine: whole %s, %d ms expected\n", hex(at.key).c_str(), at.ms); next = t + std::max(GAP_S, at.ms * 0.001 / REST); done++; sum += at.ms; at.key = 0; if (fulls.empty()) std::fprintf(stderr, "engine: %d whole shaders in the place of light ones\n", done);
+  std::fprintf(stderr, "engine: whole %s, %d ms expected\n", hex(at.key).c_str(), at.ms); next = t + std::max(GAP_S, at.ms * 0.001 / REST); done++; sum += at.ms; at.key = 0; if (fulls.empty()) std::fprintf(stderr, "engine: %d whole shaders in the place of light ones, %d dear ones stay light\n", done, keptLight);
 }
 /** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
 static void shadersPoll() {
@@ -227,7 +231,7 @@ static void shadersPoll() {
   for (; begun < ahead.size() && lateShaders().size() < AT_ONCE; begun++) { const uint64_t key = std::strtoull(ahead[begun].c_str(), nullptr, 16); const auto e = bundle().find(ahead[begun]); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } }
   constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
   for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); asked().erase(key); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true;
-    if (firstOnly) { const std::string_view s = bundle().find(hex(key))->second; const size_t l = s.rfind("\"lite\": "); if (l != s.npos && l + 60 > s.size()) fulls.push_back({key, std::atoi(std::string(s.substr(l + 8, 8)).c_str())}); } }
+    if (firstOnly) { const std::string_view s = bundle().find(hex(key))->second; const size_t l = s.rfind("\"lite\": "); if (l != s.npos && l + 60 > s.size()) { const int ms = std::atoi(std::string(s.substr(l + 8, 8)).c_str()); if (ms <= FULL_MOST_MS) fulls.push_back({key, ms}); else keptLight++; } } }
   if (firstOnly) fullStep(t0, any);
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
 }
@@ -320,10 +324,10 @@ static std::string kindOf(Material* mat, Node* n) {   // whose mesh, for the PHO
   std::string s; if (auto* m = dynamic_cast<ShaderMaterial*>(mat)) if (m->shader.is_valid()) s = m->shader->path; if (s.empty()) s = mat->path; if (s.empty()) for (Node* q = n; q && s.empty(); q = q->parent) for (char c : q->name) if (std::isalpha((unsigned char)c)) s += c;
   const size_t a = s.rfind('/'); if (a != std::string::npos) s = s.substr(a + 1); return s.substr(0, s.find('.'));
 }
-TUNE(double, UP_MS, 6); TUNE(double, UP_MB, 4); TUNE(double, UP_FAST_MS, 25); TUNE(double, UP_FAST_MB, 16);   // new meshes in one picture, at least one; the rest a picture later (fast: behind the loading screen)
+TUNE(double, UP_MS, 4); TUNE(double, UP_LEAN_MS, 3); TUNE(double, UP_MB, 4); TUNE(double, UP_FAST_MS, 25); TUNE(double, UP_FAST_MB, 16);   // new meshes in one picture, at least one; the rest a picture later (fast: behind the loading screen)
 static bool surfaceUp(Surface& s, const GpuShader& sh) {   // false: packed, and this picture has unpacked enough
   if (s.gpu) { s.gpu->drawn = shownAt; if (s.gpu->vb.id || wake(*s.gpu)) return true; slow.late++; return false; } if (!s.nv) return true;
-  if (slow.ups && (slow.up > (upFast ? UP_FAST_MS : UP_MS) || slow.upBytes > (int64_t)((upFast ? UP_FAST_MB : UP_MB) * 1048576))) { slow.late++; return false; } const double upAt = ms(); s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
+  if (slow.ups && (slow.up > (upFast ? UP_FAST_MS : geo::memcap::lean ? UP_LEAN_MS : UP_MS) || slow.upBytes > (int64_t)((upFast ? UP_FAST_MB : UP_MB) * 1048576))) { slow.late++; return false; } const double upAt = ms(); s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
   while (s.ib.size() & 3) s.ib.push_back(0); d = {}; d.usage.index_buffer = true; d.data = {s.ib.data(), s.ib.size()}; g->ib = sg_make_buffer(&d);
   g->nv = (size_t)s.nv; g->stride = (size_t)s.stride; g->ibSize = s.ib.size(); g->wide = s.wide; g->drawn = shownAt; g->never = g->stride % 4 || g->stride > 256 || !g->ibSize; kept.push_back(g);
   g->bytes = (int64_t)(s.vb.size() + s.ib.size()); stats.bufBytes += g->bytes; slow.upBytes += g->bytes; std::vector<uint8_t>().swap(s.vb); std::vector<uint8_t>().swap(s.ib); s.gpu = g; slow.ups++; slow.up += ms() - upAt; return true;
@@ -344,6 +348,7 @@ static void materialFill(MaterialGpu* g, GpuShader* sh, Material* m) {
 static GpuTexture* textureOf(Texture2D* t) {
   t->prepare(); if (!t->dirty && t->gpu) return t->gpu;
   { std::lock_guard<std::mutex> g(t->mu); for (auto& i : t->pending) if (i.is_valid()) slow.texBytes += (int64_t)i->data.size(); }
+  if (upFast && slow.texs && slow.tex > UP_FAST_MS) { slow.late++; return t->gpu; }   // (behind the loading screen: the other pictures a frame later; the screen waits for them)
   const double t0 = ms(); GpuTexture* g = textureUp(t); slow.tex += ms() - t0; slow.texs++; return g;
 }
 static MaterialGpu* materialOf(Material* m, bool skin) {
@@ -439,6 +444,14 @@ static void blit(GpuShader* g, const Target& t, const Vals& vals, const std::vec
 }
 
 #include "trace.inl"
+#ifdef __EMSCRIPTEN__
+// The browser makes a program's machine code at its first draw, on its one graphics thread. Many in one picture hold it for seconds, and WebKit gives the context up after 15 s: so only so much a picture, the rest wait (not drawn) for the next ones.
+TUNE(double, FIRST_MS, 90); TUNE(double, FIRST_CHARS_MS, 1500);   // most a picture, by a guess: so many letters of shader text take 1 ms
+static bool firstDraw(uint32_t pip, const GpuShader* sh) {
+  static auto& known = *new std::unordered_set<uint32_t>; static int64_t at = -1; static double sum = 0; if (known.count(pip)) return true; if (at != frameNo) { at = frameNo; sum = 0; }
+  const double t = sh->chars / std::max(1.0, (double)FIRST_CHARS_MS); if (sum > 0 && sum + t > FIRST_MS) { heldAt = frameNo; return false; } sum += std::max(t, 0.1); known.insert(pip); return true;
+}
+#endif
 /** the draws of one picture (bit 0 the scene, then the sun's), sorted; single meshes: runs of the same draw share one instanced call, their transforms go to the stream */
 static void drawsFor(int bit, std::vector<Draw>& out) {
   out.clear(); static std::vector<size_t> ix; ix.clear(); for (size_t i = 0; i < draws.size(); i++) if (draws[i].mask & bit) ix.push_back(i);
@@ -452,6 +465,9 @@ static int64_t drawList(const std::vector<Draw>& list, const Frame& f, bool cast
   uint32_t lastPip = 0; const MaterialGpu* lastMat = nullptr; int64_t prims = 0; static std::vector<float> bones((size_t)MAX_BONES * 12); static const int skip = std::getenv("ENGINE_SKIP") ? std::atoi(std::getenv("ENGINE_SKIP")) : 0;
   for (auto& d : list) {
     MaterialGpu* m = cast ? d.m->cast : d.m; GpuShader* sh = m->sh; const sg_pipeline pip = cast ? d.cpip : d.pip; if (skip && sh->id == skip) continue; if (!cast && ((dbg[0] && d.sh->id == (int)dbg[0]) || (dbg[4] && d.sh->id != (int)dbg[4]))) continue;
+#ifdef __EMSCRIPTEN__
+    if (!firstDraw(pip.id, sh)) continue;
+#endif
     if (pip.id != lastPip) { sg_apply_pipeline(pip); lastPip = pip.id; lastMat = nullptr; const sg_range r{&f, sizeof f}; if (sh->frameVs) sg_apply_uniforms(0, &r); if (sh->frameFs) sg_apply_uniforms(1, &r); if (sh->trace) { const sg_range q{Tr, sizeof Tr}; sg_apply_uniforms(5, &q); } }
     sg_bindings b{}; b.vertex_buffers[0] = d.s->gpu->vb; b.index_buffer = d.s->gpu->ib; b.vertex_buffers[1] = d.inst.id ? d.inst : streamBuf; b.vertex_buffer_offsets[1] = d.inst.id ? 0 : (int)d.off;
     bool def = false; for (int q : sh->attrs) def |= q < Surface::N_ATTR ? d.s->off[q] < 0 : q >= 13; if (def) b.vertex_buffers[2] = defBuf; bindTextures(b, sh, m->texs, {}); sg_apply_bindings(&b);
@@ -461,9 +477,14 @@ static int64_t drawList(const std::vector<Draw>& list, const Frame& f, bool cast
   }
   return prims;
 }
+// Letting buffers and pictures go: one that the card still reads makes the Linux driver wait for the whole picture (35 to 90 ms), however few they are. So they rest DRAIN_AGE pictures first, then go in slices; where the driver waits all the same, DRAIN_ONCE_MS go in that one wait and the next is DRAIN_REST pictures away.
+TUNE(double, DRAIN_MS, 4); TUNE(double, DRAIN_LEAN_MS, 3); TUNE(int, DRAIN_AGE, 8); TUNE(int, DRAIN_REST, 90); TUNE(double, DRAIN_WAIT_MS, 2); TUNE(double, DRAIN_ONCE_MS, 20);
 static void drain() {
+  struct Gone { int64_t at; sg_buffer b; sg_image i; sg_view v; }; static std::deque<Gone> q; static int64_t rest = 0; const int64_t now = (int64_t)frameNo;
   std::vector<sg_buffer> b; std::vector<std::pair<sg_image, sg_view>> t; std::vector<MaterialGpu*> m; std::vector<GpuInstances*> in; { std::lock_guard<std::mutex> g(dropMu); b.swap(dropBuf); t.swap(dropTex); m.swap(dropMat); in.swap(dropInst); }
-  for (auto* x : m) delete x; for (auto* x : in) { if (x->buf.id) { sg_destroy_buffer(x->buf); stats.bufBytes -= x->bytes; instBytes -= x->bytes; } delete x; } for (auto& x : b) if (x.id) sg_destroy_buffer(x); for (auto& x : t) { sg_destroy_view(x.second); sg_destroy_image(x.first); }
+  for (auto* x : m) delete x; for (auto* x : in) { if (x->buf.id) { q.push_back({now, x->buf, {}, {}}); stats.bufBytes -= x->bytes; instBytes -= x->bytes; } delete x; } for (auto& x : b) if (x.id) q.push_back({now, x, {}, {}}); for (auto& x : t) q.push_back({now, {}, x.first, x.second});
+  const bool tight = geo::memcap::level >= 3; if (now < rest && !tight) return; const double t0 = ms(), most = geo::memcap::lean ? DRAIN_LEAN_MS : DRAIN_MS; bool waited = false;
+  while (!q.empty() && (tight || now - q.front().at >= DRAIN_AGE)) { const Gone g = q.front(); q.pop_front(); const double g0 = ms(); if (g.b.id) sg_destroy_buffer(g.b); else { sg_destroy_view(g.v); sg_destroy_image(g.i); } const double g1 = ms(); if (g1 - g0 > DRAIN_WAIT_MS) { waited = true; rest = now + DRAIN_REST; } if (!tight && g1 - t0 > (waited ? DRAIN_ONCE_MS : most)) break; }
 }
 
 // ENGINE_COLLECT=1 (native, with --headless --pack-sweep): writes every shader the scene holds, drawn or not, to shaders/variants, for the web's bundle, which cannot bake what it lacks

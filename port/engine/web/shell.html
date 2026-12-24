@@ -2,12 +2,24 @@
 <style>html,body{margin:0;height:100%;background:#1b2430;overflow:hidden;font:15px system-ui,sans-serif;color:#dfe6ee}canvas{display:block;width:100vw;height:100vh;outline:none}#s{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center}</style></head>
 <body><canvas id="canvas" tabindex="0"></canvas><div id="s">Loading…</div><script>
 // ?city=paris-centre&ride becomes --city=paris-centre --ride; UPPER_CASE names become environment variables
+// The browser may take the graphics away (Safari above all): the place is saved, the page loads again by itself, one step lighter, and the ride goes on there. More than three times in five minutes: it rests a minute first.
+const lost = JSON.parse(sessionStorage.getItem('lost') || '[]'); globalThis.rideLighter = lost.length > 0;
 const q = new URLSearchParams(location.search), args = [], env = {}, s = document.getElementById('s'), c = document.getElementById('canvas');
 for (const [k, v] of q) if (/^[A-Z_0-9]+$/.test(k)) env[k] = v; else args.push('--' + k + (v === '' ? '' : '=' + v));
+if (lost.length) { if (!q.has('ride')) args.push('--ride'); const f = args.indexOf('--fresh'); if (f >= 0) args.splice(f, 1); if (lost.length > 1) { const p = args.findIndex(a => a.startsWith('--phone=')); if (p >= 0) args.splice(p, 1); args.push('--phone=low'); } }
 if (q.get('size')) { const [w, h] = q.get('size').split('x'); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone) return; gone = true; console.warn('RIDE-LOST the graphics are gone, loading again'); s.textContent = 'One moment…'; c.style.visibility = 'hidden';
+  const now = Date.now(), l = lost.filter(t => now - t < 3e5).concat(now); sessionStorage.setItem('lost', JSON.stringify(l)); let once = false; const again = () => { if (once) return; once = true; setTimeout(() => location.reload(), l.length > 3 ? 6e4 : 300); };
+  setTimeout(again, 3000); try { Module._web_lost(); Module.FS.syncfs(false, again); } catch (x) { again(); } }, true);
 c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
 var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
   Module.FS.mount(Module.IDBFS, {}, '/user'); Module.addRunDependency('user'); Module.FS.syncfs(true, e => { if (e) console.warn('settings: not read: ' + e); Module.removeRunDependency('user'); }); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
-if (!self.crossOriginIsolated) { s.textContent = 'This page needs the COOP and COEP headers (port/engine/tools/serve.mjs sends them).'; Module = null; }
+// Threads need two headers that a plain bucket cannot send: our own service worker (web-site/ride-sw.js) adds them. First visit: it is put in place, the page loads once more, nothing big has been fetched.
+if (!self.crossOriginIsolated) { Module = null; const no = t => { s.textContent = t; };
+  if (!navigator.serviceWorker) no('City Ride needs a normal window: this browser (or its private window) does not allow what the game runs on.');
+  else (async () => { const n = +(sessionStorage.getItem('isolate') || 0); if (n > 2) { sessionStorage.removeItem('isolate'); no('This browser does not let the game start. A current Chrome, Edge, Firefox or Safari does.'); return; } sessionStorage.setItem('isolate', n + 1);
+    const up = r => new Promise(k => { const w = r.installing || r.waiting; if (r.active || !w) k(); else w.onstatechange = () => { if (w.state === 'activated' || w.state === 'redundant') k(); }; });
+    for (const scope of ['ride.html', 'g/']) await up(await navigator.serviceWorker.register('ride-sw.js', { scope })); location.reload(); })().catch(e => no('The game could not start: ' + e.message));
+} else sessionStorage.removeItem('isolate');
 if (!document.createElement('canvas').getContext('webgl2')) { s.textContent = 'This browser has no WebGL 2.'; Module = null; }
 </script>{{{ SCRIPT }}}</body></html>

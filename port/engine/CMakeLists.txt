@@ -75,7 +75,7 @@ add_executable(cityride ${ENGINE} ${GLUE})
 target_include_directories(cityride PRIVATE include src app ${PORT}/geo ${PORT}/godot/src ${T}/stb ${T}/cgltf ${T}/sokol ${T}/sokol/util)
 target_compile_options(cityride PRIVATE -ffp-contract=off $<$<NOT:$<BOOL:${EMSCRIPTEN}>>:-fexceptions> -w)
 if(EMSCRIPTEN)
-  target_compile_options(cityride PRIVATE -sUSE_ZLIB=1)
+  target_compile_options(cityride PRIVATE -sUSE_ZLIB=1 "-ffile-prefix-map=${REPO}/=/repo/")   # (a published program names no folder of ours)
   # The pool holds every thread at once (6 workers, 8 loaders, the crowd, cars, dogs...): one more made while the page's thread waits would never start.
   target_link_options(cityride PRIVATE -sUSE_ZLIB=1 -pthread -fwasm-exceptions -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sALLOW_MEMORY_GROWTH=1 -sINITIAL_MEMORY=512MB -sMAXIMUM_MEMORY=4GB
     -sSTACK_SIZE=8MB -sDEFAULT_PTHREAD_STACK_SIZE=4MB -sPTHREAD_POOL_SIZE=24 -sMALLOC=mimalloc -sENVIRONMENT=web,worker -sEXPORTED_RUNTIME_METHODS=ENV,FS,IDBFS,addRunDependency,removeRunDependency -lidbfs.js -sFORCE_FILESYSTEM=1 -Wl,--wrap=__wasi_fd_write -Wno-pthreads-mem-growth
