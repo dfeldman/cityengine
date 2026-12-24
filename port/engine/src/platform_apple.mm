@@ -99,6 +99,9 @@ void platformGauge(bool on, bool passes) {
   { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; passTimes.by.clear(); } profOn = on; wholeOnly = on && !passes;
 #if TARGET_OS_IPHONE
   UIApplication.sharedApplication.idleTimerDisabled = YES;
+  if (const char* turn = std::getenv("GP_TURN"); on && turn) if (@available(iOS 16.0, *)) {   // a measured ride on its side with the phone lying flat: left or right (tools/phone.sh, TURN=)
+    static bool once = false; if (UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); w && !std::exchange(once, true)) { UIWindowSceneGeometryPreferencesIOS* p = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:turn[0] == 'l' ? UIInterfaceOrientationMaskLandscapeLeft : UIInterfaceOrientationMaskLandscapeRight]; [w.windowScene requestGeometryUpdateWithPreferences:p errorHandler:^(NSError* e) { std::printf("PHONE-TURN %s\n", e.localizedDescription.UTF8String); }]; }
+  }
 #endif
 }
 Gauge platformGaugeRead(bool keep) {   // keep: the counts since the last read stay for the other reader

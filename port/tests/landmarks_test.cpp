@@ -1595,7 +1595,8 @@ static std::string runPlace(const Json& c) {
 }
 
 int main(int argc, char** argv) {
-  tune::apply({{"tower.TOWER_SHEETS", 0}});   // (curtain walls of flat strips, as the old game has them)
+  const bool blankCount = std::getenv("BLANK_COUNT") != nullptr;   // (port) how many walls of which buildings get blank_wall.hpp: names and fits are enough, no mesh
+  tune::apply({{"tower.TOWER_SHEETS", 0}, {"blank_wall.BW_ON", blankCount ? 1.0 : 0.0}});   // (curtain walls of flat strips, as the old game has them)
   std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/landmarks.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;
@@ -1612,6 +1613,7 @@ int main(int argc, char** argv) {
     if (k == "landmark" && j["name"].s == "ediculeDauphine") { std::printf("SKIP landmark ediculeDauphine (port's Guimard colours)\n"); continue; }
     if (k == "prim") { MeshBuilder m; runPrim(j["name"].s, j["args"], m); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
     else if (k == "data") err = jsonDiff(j["result"], runData(j["name"].s, j["args"]), EPS, "result");
+    else if (blankCount) { if (k == "landmark") { const int n0 = geo::blank_wall::COUNT; MeshBuilder m; build(j["name"].s, m, j["fit"]); if (const int n = geo::blank_wall::COUNT - n0) std::printf("BLANK %s %d %zu\n", j["name"].s.c_str(), n, m.vertexCount()); } }
     else if (k == "landmark") { g_curLandmark = j["name"].s; MeshBuilder m; build(j["name"].s, m, j["fit"]); err = cmpMesh(j["mesh"], m); verts += m.vertexCount(); }
     else if (k == "place") err = runPlace(j);
     cases++; tally[k].first++;

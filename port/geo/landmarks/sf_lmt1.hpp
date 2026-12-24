@@ -364,6 +364,16 @@ inline void cliffHouse_168942988(MeshBuilder& out, const Fit& fit) {
   const double cx = e.a.x + e.tx * e.L * 0.5, cz = e.a.z + e.tz * e.L * 0.5;
   boxAlong(out, cx + e.nx * 3, 5, cz + e.nz * 3, e.L * 0.42, 3.6, 3, e.heading, Rgb{0.32, 0.42, 0.46}, surfaceTag("glass"));
   boxAlong(out, cx + e.nx * 3, 8.75, cz + e.nz * 3, e.L * 0.44, 0.15, 3.2, e.heading, Rgb{0.9, 0.9, 0.88}, surfaceTag("metal"));
+  {  // (port) the dining room's glass wing stood on nothing: a concrete base down into the rock, a floor, posts and rails before the glass
+    constexpr double BASE = -9, SILL = 1.4, HEAD = 8.6, OUT = 3, POST = 0.09, PITCH = 2.4; const double hw = e.L * 0.42;
+    const Rgb frame{0.86, 0.86, 0.84}, base{0.62, 0.6, 0.56};
+    auto put = [&](double t, double y, double n, double hx, double hy, double hz, const Rgb& c, const char* m) { boxAlong(out, cx + e.tx * t + e.nx * n, y, cz + e.tz * t + e.nz * n, hx, hy, hz, e.heading, c, surfaceTag(m)); };
+    put(0, (BASE + SILL) / 2, OUT, hw + 0.12, (SILL - BASE) / 2, OUT + 0.12, base, "concrete");
+    for (const double y : {SILL + 0.1, 5.0, HEAD - 0.1}) put(0, y, OUT, hw + 0.08, 0.12, OUT + 0.08, frame, "metal");
+    const int n = std::max(2, (int)std::lround(2 * hw / PITCH)), m = 3;
+    for (int k = 0; k <= n; k++) put(-hw + 2 * hw * k / n, (SILL + HEAD) / 2, 2 * OUT + 0.04, POST, (HEAD - SILL) / 2, POST, frame, "metal");
+    for (int k = 0; k < m; k++) for (const double q : {-1.0, 1.0}) put(q * (hw + 0.04), (SILL + HEAD) / 2, 2 * OUT * k / m, POST, (HEAD - SILL) / 2, POST, frame, "metal");
+  }
   double fbest = -1;
   int fi = 0;
   for (int i = 0; i < (int)ring.size(); i++) { const EdgeAt f = edgeAt(ring, i); const double score = f.nx * f.L; if (score > fbest) { fbest = score; fi = i; } }  // oddities.ts:364

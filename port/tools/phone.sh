@@ -16,7 +16,7 @@ die() { print -u2 "$*"; exit 1; }
 phone() { if [[ -z $PHONE ]]; then PHONE=$(xcrun devicectl list devices -q -j $B/devices.json >/dev/null 2>&1; python3 -I -c 'import json,sys
 d=[x for x in json.load(open(sys.argv[1]))["result"]["devices"] if x.get("hardwareProperties",{}).get("platform")=="iOS"]; d=[x for x in d if x.get("connectionProperties",{}).get("tunnelState")!="unavailable"] or d
 print(d[0]["identifier"] if len(d)==1 else "")' $B/devices.json); fi; [[ -n $PHONE ]] || die "no phone, or several: PHONE=<udid> (xcrun devicectl list devices)"; }
-json() { python3 -I -c 'import json,sys; print(json.dumps({"GP_ARGS": " ".join(sys.argv[1:]), "GP_TIME": "day", "GP_WEATHER": "clear"}))' "$@"; }
+json() { TURN=$TURN python3 -I -c 'import json,sys; print(json.dumps({"GP_ARGS": " ".join(sys.argv[1:]), "GP_TIME": "day", "GP_WEATHER": "clear", **({"GP_TURN": __import__("os").environ["TURN"]} if __import__("os").environ.get("TURN") else {})}))' "$@"; }
 docs() { xcrun simctl get_app_container $SIM $ID data; }
 put() { if [[ -n $SIM ]]; then cp -c $1 "$(docs)/Documents/$2"; else phone; xcrun devicectl device copy to -d $PHONE --source $1 --destination Documents/$2 --domain-type appDataContainer --domain-identifier $ID; fi; }
 get() { if [[ -n $SIM ]]; then cp "$(docs)/Documents/$1" $2 2>/dev/null; else phone; xcrun devicectl device copy from -q -d $PHONE --source Documents/$1 --destination $2 --domain-type appDataContainer --domain-identifier $ID >/dev/null 2>&1; fi; }

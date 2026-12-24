@@ -351,7 +351,7 @@ class Trains {
     const double s = jsMax(0, jsMin(r.length, t.s));
     const double y = r.heights ? profileAt(r.points, &*r.heights, s).y : (heightAt ? heightAt(p.x, p.z) : 0);
     const auto* kd = kindOf(r.kind);
-    if (onNet(r)) { const Point a = netAt(t, 0), b = netAt(t, -5); p = a; return TrainInfo{id, r.kind, a.x, a.z, netY(t, 0) + RAIL_Y + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(a.x - b.x, a.z - b.z) + spun(t), t.v, t.wait, (int)r.stops.size()}; }
+    if (onNet(r)) { const Point a = netAt(t, 0); const auto e0 = netTry(t, 2), b0 = netTry(t, -2); const Point e = e0 ? *e0 : a, b = b0 ? *b0 : a; p = a; return TrainInfo{id, r.kind, a.x, a.z, netY(t, 0) + RAIL_Y + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(e.x - b.x, e.z - b.z) + spun(t), t.v, t.wait, (int)r.stops.size()}; }
     return TrainInfo{id, r.kind, p.x, p.z, y + 0.25 + (kd && kd->deck ? *kd->deck : 0.9), jsAtan2(p.x - q.x, p.z - q.z), t.v, t.wait, (int)r.stops.size()};
   }
   std::vector<TrainInfo> trainInfo() const {

@@ -89,7 +89,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
     if (cell.y > 4.3) { float tr = gw_box(u.y, (GL_LOB_TRANSOM - 0.05 + sy) / cell.y, 0.10 / cell.y, f.y); front = max(front, tr); all_ = max(all_, tr); }
     float pier = gw_box(pu, px - 0.5 * pw, pw, pf), pside = gw_box(pu, min(px, 0.0) - 0.5 * pw, pw + abs(px), pf), foot_ = clamp((GL_LOB_PLINTH - w.up) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0);
     if (bay > 0.5 && w.cell.x > 2.6 && w.f.x < 0.25 && mod(bay + floor(w.house * 97.0) + floor(atan(w.n.x, w.n.z) * 4.0), GL_LOB_DOORS) < 0.5) {   // (its floor is the pavement in front of its middle)
-      dGx = w.p.x - (bay + 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - w.p.y); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
+      dGx = (fract(pu) - 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - w.p.y); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
     }
     front = max(front, max(pier, foot_)); all_ = max(all_, max(pside, foot_)); if (door) { front = 0.0; all_ = 0.0; }
   }
@@ -101,7 +101,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   // what is behind it
   vec3 through = (w.glass / gm * 0.55 + 0.25) * clamp(0.2 + 5.0 * gm, 0.3, 1.0), in_ = w.glass * amb * 0.16 + 0.018 * amb; vec2 mid = (q - 0.5) * cell;
   if (hall) {
-    float lit = mix(GL_HALL_DAY, GL_HALL_NIGHT, night_) * tr_roomLamp(); vec2 rm = vec2(0.6, 0.12); if (full && k > 0.0) { float bay = floor(u.x / 4.0); rm = mix(rm, gw_room(v, w.n, w.T, w.B, vec2(pos.x - (bay * 4.0 + 2.0) * cell.x, mid.y), vec2(2.0 * cell.x, 0.5 * cell.y), 9.0, tr_hash(vec2(bay, w.key + face))), k); }
+    float lit = mix(GL_HALL_DAY, GL_HALL_NIGHT, night_) * tr_roomLamp(); vec2 rm = vec2(0.6, 0.12); if (full && k > 0.0) { float bay = floor(u.x / 4.0); rm = mix(rm, gw_room(v, w.n, w.T, w.B, vec2((u.x - bay * 4.0 - 2.0) * cell.x, mid.y), vec2(2.0 * cell.x, 0.5 * cell.y), 9.0, tr_hash(vec2(bay, w.key + face))), k); }
     in_ = mix(vec3(1.0, 0.86, 0.68), vec3(0.85, 0.50, 0.26), step(0.62, tr_hash(vec2(floor(u.x / 4.0), face + 9.0))) * k) * lit * (rm.x + 5.0 * rm.y) + rm.x * 0.12 * amb; through = vec3(0.9);
   } else {
     float down = h1 < 0.5 ? h3 : h0, whole = step(0.35, w.blinds), bl = step(h2, w.blinds) * max(whole, smoothstep(-0.02, 0.02, q.y - (0.95 - 0.75 * floor(down * 5.0) / 4.0))); bl = mix(w.blinds * mix(0.55, 1.0, whole), bl, k);
