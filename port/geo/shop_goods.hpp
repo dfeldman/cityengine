@@ -27,7 +27,7 @@ constexpr int MOST_STANDS = 7;    // stands in a row before one shop
 enum class Trade { None, Fruit, Flowers, Books, Cards, Clothes, Bread, Wine };
 using fine::Mark; using fine::Tint;
 struct Spot { double x = 0, z = 0, r = 0; };          // what people walk round
-struct Laid { std::vector<Mark> marks; std::vector<Spot> posts; int fruit = 0, flowers = 0, books = 0, cards = 0, clothes = 0, bread = 0, wine = 0, narrow = 0, wanted = 0; std::vector<double> tight; };   // tight: how much room there was where it was too little
+struct Laid { std::vector<Mark> marks; std::vector<Spot> posts; int fruit = 0, flowers = 0, books = 0, cards = 0, clothes = 0, bread = 0, wine = 0, narrow = 0, wanted = 0, boards = 0, doorside = 0; std::vector<double> tight; };   // tight: how much room there was where it was too little
 
 inline Trade tradeOf(const shop_wish::Span& s, Rnd& r, bool& strong) {
   const std::string &t = s.trade, &k = s.kind; const double q = r(); const auto is = [&](const char* a) { return k == a || t == a; }; strong = true;
@@ -45,6 +45,18 @@ inline Trade tradeOf(const shop_wish::Span& s, Rnd& r, bool& strong) {
   if (is("boulangerie") || is("bakery")) return q < P_BREAD ? Trade::Bread : Trade::None;
   if (is("wine") || is("caviste")) return q < P_WINE ? Trade::Wine : Trade::None;
   return Trade::None;
+}
+
+// ---- by the door: the folding board of who serves food, and what a late shop keeps outside. SF: ice, a drinks machine, propane, firewood, water; Paris: a drinks fridge, crates, a gas cage
+TUNE(double, P_BOARD_PARIS, 0.62); TUNE(double, P_BOARD_SF, 0.55); TUNE(double, P_DOORSIDE_SF, 0.85); TUNE(double, P_DOORSIDE_PARIS, 0.6); TUNE(double, P_SECOND, 0.5); TUNE(double, BOARD_ACROSS, 0.70); TUNE(double, BOARD_FLAT, 0.47);
+enum class Town { Both, Paris, SanFrancisco };
+inline Town townOf(int k) { return k >= ICE_CHEST && k <= WATER ? Town::SanFrancisco : k >= FRIDGE && k <= DRINK_CRATES ? Town::Paris : Town::Both; }
+struct Bulk { double half, deep; };
+inline Bulk bulkOf(int k) { switch (k) { case ICE_CHEST: return {.51, .65}; case DRINKS: return {.47, .77}; case PROPANE: return {.57, .50}; case FIREWOOD: return {.43, .41}; case WATER: return {.43, .37}; case FRIDGE: return {.33, .64}; case GAS_CAGE: return {.52, .46}; default: return {.36, .36}; } }
+inline bool hasBoard(const shop_wish::Span& s) { for (const char* t : {"restaurant", "bistrot", "diner", "asian", "pizza", "cafe", "cafe-zinc", "taqueria", "salon-the", "caviste", "coffee", "coffee-shop", "bakery", "boulangerie", "patisserie", "bar", "wine"}) if (s.trade == t) return true; return false; }
+inline std::vector<int> doorsideOf(const shop_wish::Span& s, bool paris, Rnd& r) {
+  const bool small = s.trade == "corner" || s.trade == "liquor" || (s.trade == "epicerie" && s.kind.empty()) || s.kind == "grocer", big = s.kind == "supermarket"; if ((!small && !big) || r() > (paris ? (double)P_DOORSIDE_PARIS : (double)P_DOORSIDE_SF)) return {};
+  std::vector<int> v = paris ? (big ? std::vector<int>{GAS_CAGE, DRINK_CRATES} : std::vector<int>{FRIDGE, DRINK_CRATES, FRIDGE, GAS_CAGE}) : big ? std::vector<int>{PROPANE, FIREWOOD, WATER} : std::vector<int>{ICE_CHEST, DRINKS, WATER, FIREWOOD, PROPANE}; for (size_t i = v.size() - 1; i > 0; i--) std::swap(v[i], v[(size_t)(r() * (double)(i + 1))]); return v;
 }
 
 struct Ware { int kind; Tint a, b; bool green; };
@@ -89,7 +101,7 @@ struct Site { double x, z, ux, uz, nx, nz; };         // the wall's beginning, a
 
 /** the goods of one shop. taken: is there something at (x, z) within r already */
 inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, bool paris, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& taken, Laid& out) {
-  Rnd r{s.seed * 2654435761u ^ 0x5bd1e995u ^ (uint32_t)(int32_t)std::lround(w.x * 3 + w.z * 5 + s.t0 * 11)}; r(); bool strong = true; const Trade tr = tradeOf(s, r, strong); if (tr == Trade::None) return; out.wanted++;
+  Rnd r{s.seed * 2654435761u ^ 0x5bd1e995u ^ (uint32_t)(int32_t)std::lround(w.x * 3 + w.z * 5 + s.t0 * 11)}; r(); bool strong = true; const Trade tr = tradeOf(s, r, strong); const bool folds = !s.shut && hasBoard(s); Rnd e{s.seed * 2246822519u ^ 0x9e3779b9u}; e(); const std::vector<int> side = s.shut ? std::vector<int>{} : doorsideOf(s, paris, e); if (tr == Trade::None && !folds && side.empty()) return; if (tr != Trade::None) out.wanted++;
   const double a = s.g1 > s.g0 ? s.g0 - .1 : s.t0 + .35, b = s.g1 > s.g0 ? s.g1 + .1 : s.t1 - .35, off = std::max(0., s.out) + OFF_WALL, yaw = std::atan2(w.nx, w.nz);
   std::vector<std::array<double, 2>> free; if (s.d1 > s.d0) { free.push_back({a, s.d0 - DOOR_FREE}); free.push_back({s.d1 + DOOR_FREE, b}); } else free.push_back({a, b});
   // (a piece's own x runs along (cos yaw, -sin yaw): the wall's way or against it)
@@ -100,6 +112,16 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
   const auto put = [&](const Place& p, int kind, double x, double y, double z, double turn = 0, Tint c = {1, 1, 1}, Tint d = {1, 1, 1}, double tall = 1, double wide = 1) { Mark m; m.kind = kind; m.x = p.x + x * cs + z * sn; m.y = p.y + y; m.z = p.z - x * sn + z * cs; m.yaw = yaw + turn; m.a = c; m.b = d; m.tall = tall; m.wide = wide; out.marks.push_back(m); };
   const auto post = [&](const Place& p, double reach, double rad) { out.posts.push_back({p.x + w.nx * reach / 2, p.z + w.nz * reach / 2, rad}); };
   const auto row = [&](double pitch, double want, double least, int most, const std::function<void(const Place&, int)>& f) { int n = 0; for (const auto& g : free) { const double len = g[1] - g[0]; const int k = std::min(most - n, (int)std::floor((len + .06) / pitch)); if (k < 1) continue; const double lead = r() < .5 ? 0 : (len - k * pitch) * (r() < .5 ? 1 : .5); for (int i = 0; i < k; i++) { const Place p = place(g[0] + lead + pitch * (i + .5), pitch / 2 - .04, want); if (!p.ok || p.room < least) { if (p.room < least) { out.narrow++; out.tight.push_back(p.room); } continue; } f(p, i); n++; } } return n; };
+
+  const auto cut = [&](double c0, double c1) { std::vector<std::array<double, 2>> q; for (const auto& g : free) { if (c1 <= g[0] || c0 >= g[1]) { q.push_back(g); continue; } if (c0 - g[0] > .3) q.push_back({g[0], c0}); if (g[1] - c1 > .3) q.push_back({c1, g[1]}); } free = q; };
+  static const bool plain = [] { const char* v = std::getenv("GP_NODOORSIDE"); return v && *v && *v != '0'; }();
+  if (folds && !plain && e() < (paris ? (double)P_BOARD_PARIS : (double)P_BOARD_SF)) {   // beside the door, across the way where there is room for it, else along the wall
+    const bool door = s.d1 > s.d0, left = !door || s.d0 - a > b - s.d1; for (int side_ = 0; side_ < 2; side_++) { const bool l = side_ ? !left : left; const double hw = .36, t = !door ? a + hw : l ? s.d0 - DOOR_FREE - hw : s.d1 + DOOR_FREE + hw; if (t - hw < s.t0 + .05 || t + hw > s.t1 - .05) continue;
+      const Place p = place(t, hw, BOARD_ACROSS); const bool across = p.room >= BOARD_ACROSS - 1e-6; if (!p.ok || p.room < BOARD_FLAT) continue; const int cell = (int)(e() * 15.99); const double turn = across ? (e() < .5 ? 1 : -1) * (.75 + .5 * e()) : (e() - .5) * .12; static const Tint PAINT[4] = {{.12, .12, .12}, {.55, .12, .09}, {.12, .30, .24}, {.80, .77, .68}};
+      put(p, e() < .6 ? BOARD : BOARD_PAINTED, 0, 0, across ? .36 : .235, turn, PAINT[(int)(e() * 3.99)], {(cell % 4) / 3., (cell / 4) / 3., 0}); post(p, across ? .72 : .46, .4); out.boards++; cut(t - hw - .1, t + hw + .1); break; } }
+  if (!plain) { int n = 0; const int most = e() < P_SECOND ? 2 : 1; for (int k : side) { if (n >= most) break; const Bulk u = bulkOf(k); if (!out.marks.empty() && out.marks.back().kind == k) continue; for (size_t i = free.size(); i-- > 0;) { const auto g = free[i]; if (g[1] - g[0] < 2 * u.half + .04) continue; const bool end = s.d1 > s.d0 ? g[0] >= s.d1 : false; const double t = end ? g[1] - u.half - .02 : g[0] + u.half + .02;   // (at the end away from the door)
+        const Place p = place(t, u.half, u.deep); if (!p.ok || p.room < u.deep - 1e-6) continue; put(p, k, 0, 0, 0); post(p, u.deep, std::max(u.half, u.deep / 2)); out.doorside++; n++; cut(t - u.half - .06, t + u.half + .06); break; } } }
+  if (tr == Trade::None) return;
 
   switch (tr) {
     case Trade::Fruit: {

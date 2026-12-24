@@ -9,10 +9,10 @@ namespace geo {
 namespace goods {
 using moto::P3; using moto::Mat; using fine::Piece;
 enum Kind : int { FIRST = 1000, STAND = FIRST, STAND_WOOD, SHELF, SHELF_WOOD, CRATE_ROUND, CRATE_BIG, CRATE_SMALL, CRATE_LONG, CRATE_FAT, CRATE_BANANA, CRATE_LEAF, CRATE_LOAF, CRATE_WINE, CRATE_EMPTY, CARD, SLATE, STEPS, PAIL_ROUND, PAIL_TULIP, PAIL_SUN, PAIL_SPRAY,
-  BOOKS, SPINNER, RAIL, BAGUETTES, LAST };
+  BOOKS, SPINNER, RAIL, BAGUETTES, BOARD, BOARD_PAINTED, ICE_CHEST, DRINKS, PROPANE, FIREWOOD, WATER, FRIDGE, GAS_CAGE, DRINK_CRATES, LAST };
 inline bool is(int k) { return k >= FIRST && k < LAST; }
 /** what a surface is (goods.gdshaderinc). A look with r < 0 carries two numbers of its own a vertex in place of a colour: its piece's chance, and where on it this is */
-enum Surface : uint8_t { G_WOOD = 0, G_PAINT = 1, G_FRUIT = 2, G_LEAF = 3, G_CARD = 4, G_SLATE = 5, G_CLOTH = 6, G_METAL = 7, G_PETAL = 8, G_SPINE = 10, G_PAIL = 11, G_CRUST = 12, G_GLASS = 13, G_VIEW = 14, G_HEAP = 15, G_PLAIN = 16, G_PUNNET = 17 };
+enum Surface : uint8_t { G_WOOD = 0, G_PAINT = 1, G_FRUIT = 2, G_LEAF = 3, G_CARD = 4, G_SLATE = 5, G_CLOTH = 6, G_METAL = 7, G_PETAL = 8, G_SPINE = 10, G_PAIL = 11, G_CRUST = 12, G_GLASS = 13, G_VIEW = 14, G_HEAP = 15, G_PLAIN = 16, G_PUNNET = 17, G_BOARD = 18, G_FRONT = 19, G_GLOW = 20 };   // G_BOARD: a cell of assets/signs/boards-CITY.png by the second colour (light below .75: the board's back); G_FRONT, G_GLOW: the page's last row, light = (column + .5) / 4; GLOW: lit from inside
 TUNE(double, LEAN, 0.30);                                             // a crate's lean to the street, radians
 TUNE(double, CR_X, 0.245); TUNE(double, CR_Z, 0.165); TUNE(double, CR_H, 0.105);   // half its length and depth, its height
 constexpr double PITCH = 1.04;                                        // one stand: two crates side by side
@@ -164,6 +164,67 @@ struct Maker {
   }
 };
 
+/** the folding boards and what stands by a corner shop's door. Near under 1,200 triangles, far under 150 */
+struct Doorside : Maker {
+  using Maker::Maker;
+  void face(P3 c, P3 X, P3 U, double hx, double hy, Mat k) { const P3 n = moto::unit(moto::cross(X, U)); const uint32_t b = (uint32_t)m.v.size(); for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) put(c + X * ((2 * i - 1) * hx) + U * ((2 * j - 1) * hy), n, k, i, j); tri(b, b + 1, b + 2); tri(b + 1, b + 3, b + 2); }
+  void front(P3 c, double hx, double hy, int col, bool lit = false) { face(c, {1, 0, 0}, {0, 1, 0}, hx, hy, mine(lit ? G_GLOW : G_FRONT, (col + .5) / 4)); }
+  /** a round thing standing at foot: rings of (radius, height) */
+  void turn(P3 foot, std::initializer_list<std::array<double, 2>> ring, int seg, Mat k) {
+    const std::vector<std::array<double, 2>> q(ring); const uint32_t b = (uint32_t)m.v.size(); const int n = (int)q.size();
+    for (int j = 0; j < n; j++) { const auto &lo = q[(size_t)std::max(0, j - 1)], &hi = q[(size_t)std::min(n - 1, j + 1)]; for (int s = 0; s < seg; s++) { const double a = 6.2831853 * s / seg, c = std::cos(a), d = std::sin(a); put({foot.x + c * q[(size_t)j][0], foot.y + q[(size_t)j][1], foot.z + d * q[(size_t)j][0]}, moto::unit({c * (hi[1] - lo[1] + 1e-4), lo[0] - hi[0], d * (hi[1] - lo[1] + 1e-4)}), k, .5, .5); } }
+    for (int j = 0; j + 1 < n; j++) for (int s = 0; s < seg; s++) { const uint32_t p = b + (uint32_t)(j * seg + s), t = b + (uint32_t)(j * seg + (s + 1) % seg); tri(p, p + (uint32_t)seg, t); tri(t, p + (uint32_t)seg, t + (uint32_t)seg); }
+  }
+  /** the A-frame: two framed leaves leaning together, hinged at the head, stays between them; .62 wide, 1.06 high. Its middle at the origin */
+  void board(bool painted) {
+    const double T = .19, c = std::cos(T), s = std::sin(T), H = 1.06, hw = .31, th = .011; const Mat f = painted ? paint : look(G_WOOD, .46, .30, .17); const bool nr = m.near();
+    for (double q : {1., -1.}) { const P3 X{q, 0, 0}, U{0, c, -s * q}, N{0, s, c * q}, foot{0, 0, q * (H * s + .012)}; const auto at = [&](double x, double v, double d) { return foot + X * x + U * v + N * d; }; const double ch = nr ? .003 : 0;
+      if (nr) { for (double e : {-1., 1.}) m.block(at(e * (hw - .022), H / 2, 0), X, U, .022, H / 2, th, ch, f); m.block(at(0, H - .025, 0), X, U, hw - .044, .025, th - .001, ch, f); m.block(at(0, .16, 0), X, U, hw - .044, .025, th - .001, ch, f); m.block(at(0, .61, -.002), X, U, hw - .044, .43, .004, 0, f); }
+      else m.block(at(0, H / 2 + .06, 0), X, U, hw, H / 2 - .06, th, 0, f);
+      face(at(0, .61, nr ? .003 : th + .001), X, U, hw - .044, .425, mine(G_BOARD, q > 0 ? 1 : .5)); }
+    if (!nr) return; for (double x : {-.2, .2}) { box({x, H * c + .004, 0}, .03, .004, .020, metal); turn({x, H * c + .001, 0}, {{.007, 0}, {.007, .012}}, 6, metal); }   // hinges
+    for (double x : {-.292, .292}) box({x, .40, 0}, .003, .006, (H - .40) * s + .01, metal);   // the stays
+  }
+  void legs(double hx, double z0, double z1, double h, Mat k) { for (double x : {-hx + .05, hx - .05}) for (double z : {z0 + .05, z1 - .05}) box({x, h / 2, z}, .025, h / 2, .025, k); }
+  void ice() {   // a slant-fronted ice merchandiser
+    const Mat w = look(G_PLAIN, .80, .82, .82), g = look(G_METAL, .50, .52, .53); const double hx = .5, z = .62; const bool nr = m.near(); if (nr) legs(hx, .02, z, .10, g); box({0, .74, z / 2}, hx, .64, z / 2 - .02, w, false, nr ? .015 : 0); front({0, .76, z - .016}, hx - .03, .60, 0);
+    if (nr) { box({hx - .10, .82, z + .012}, .014, .11, .018, g, false, .004); for (double y : {.17, 1.35}) box({0, y, z - .012}, hx - .01, .012, .008, g); for (int i = 0; i < 6; i++) box({-.3 + i * .12, .125, z - .016}, .045, .012, .004, look(G_PLAIN, .08, .08, .09)); box({0, 1.395, z / 2}, hx - .06, .018, z / 2 - .07, g, false, .005); }
+  }
+  void machine() {
+    const Mat w = look(G_PLAIN, .10, .16, .20), g = look(G_METAL, .5, .5, .5), k = look(G_PLAIN, .03, .03, .035); const bool nr = m.near(); const double hx = .46, z = .74; box({0, .95, z / 2}, hx, .89, z / 2 - .01, w, false, nr ? .012 : 0); if (nr) box({0, .035, z / 2}, hx - .04, .035, z / 2 - .05, k); front({0, .97, z - .006}, hx - .025, .85, 1, true);
+    if (nr) { for (double x : {-hx + .012, hx - .012}) box({x, .95, z - .004}, .012, .87, .012, g, false, .003); box({.03, .29, z + .004}, .22, .012, .02, g, false, .003); box({.36, .95, z + .004}, .04, .05, .01, g, false, .003); box({0, 1.835, z / 2}, hx, .012, z / 2, g); }
+  }
+  /** an open cage of bars with a roof, two floors of bottles in it, a notice on its front */
+  void cage(double hx, double z, double H, int cols, Mat bar, int col, bool gaz) {
+    const bool nr = m.near(); for (double y : {.07, H * .5, H}) box({0, y, z / 2}, hx, .014, z / 2 - .01, bar); for (double x : {-hx, hx}) for (double q : {.02, z - .01}) box({x, H / 2, q}, .016, H / 2, .016, bar);
+    if (!nr) { box({0, H * .27, z / 2}, hx - .05, H * .17, z / 2 - .06, look(G_PLAIN, gaz ? .20 : .66, gaz ? .30 : .67, gaz ? .46 : .65)); box({0, H * .70, z / 2}, hx - .05, H * .17, z / 2 - .06, look(G_PLAIN, gaz ? .62 : .66, gaz ? .28 : .67, gaz ? .10 : .65)); }
+    else { const int bars = (int)(hx * 2 / .115); for (int i = 1; i < bars; i++) box({-hx + 2 * hx * i / bars, H / 2, z - .01}, .0035, H / 2, .0035, bar); for (double y : {.30, .82}) box({0, H * y, z - .008}, hx, .005, .004, bar); for (double x : {-hx, hx}) for (int i = 1; i < 4; i++) box({x, H / 2, z * i / 4}, .0035, H / 2, .0035, bar);
+      static const double C[3][3] = {{.14, .27, .52}, {.72, .30, .07}, {.66, .67, .66}}; for (int f = 0; f < 2; f++) for (int i = 0; i < cols; i++) { const int t = gaz ? (int)(r() * 2.6) : 2; const Mat k = look(G_PLAIN, C[t][0], C[t][1], C[t][2]); const double R = std::min(.145, hx / cols * .92), y = (f ? H * .5 : .07) + .014; const P3 at{-hx + hx / cols * (2 * i + 1), y, z * .52}; const double h = std::min(.40, H * .5 - .20);
+          turn(at, {{R * .8, 0}, {R, .04}, {R, h - .07}, {R * .55, h - .005}, {.03, h}, {.03, h + .03}}, 9, k); turn({at.x, y + h - .01, at.z}, {{R * .55, 0}, {R * .58, .09}}, 7, k); } }
+    front({0, H * .74, z + .008}, .17, .20, col);
+  }
+  void firewood() {   // bundles of split logs in twine, on a pallet
+    const Mat a = look(G_WOOD, .60, .44, .27), b = look(G_WOOD, .40, .28, .18), pal = look(G_WOOD, .50, .42, .32); const bool nr = m.near(); for (double z : {.05, .21, .37}) box({0, .04, z}, .42, .035, .035, pal);
+    if (!nr) { box({0, .32, .21}, .40, .24, .17, a); return; }
+    for (int rw = 0; rw < 3; rw++) for (int i = 0; i < 3 - rw / 2; i++) { const double cx = (i - (2 - rw / 2) / 2.) * .265, cy = .165 + rw * .175; for (int k = 0; k < 7; k++) { const double an = k * 1.047 + rw, R = k < 6 ? .062 : 0; const P3 X = moto::unit({std::cos(an + r()), std::sin(an + r()), 0}), U{-X.y, X.x, 0}; m.block({cx + R * std::cos(an), cy + R * std::sin(an), .21 + (r() - .5) * .03}, X, U, .034 + r() * .010, .026 + r() * .008, .18, 0, k & 1 ? a : b); }
+      const Mat s = look(G_PLAIN, .62, .30, .10); for (double z : {.12, .30}) turn({cx, cy, z}, {{.001, 0}}, 3, s); box({cx, cy + .100, .21}, .05, .002, .012, s); }
+  }
+  void water() {   // shrink-wrapped cases, the label outward
+    const Mat w = look(G_GLASS, .46, .58, .66), cap = look(G_PLAIN, .20, .40, .62); const bool nr = m.near(); const int N[2] = {4, 3}; for (int c = 0; c < 2; c++) for (int f = 0; f < N[c]; f++) { const double x = (c - .5) * .42, y = .03 + .125 + f * .25, z = .19 + (nr ? (r() - .5) * .03 : 0); box({x, y, z}, .2, .122, .15, w, false, nr ? .02 : 0); front({x, y, z + .152}, .185, .115, 3); if (nr && f == N[c] - 1) for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) turn({x - .16 + i * .064, y + .12, z - .11 + j * .073}, {{.014, 0}, {.014, .014}, {.001, .015}}, 5, cap); }
+    box({0, .015, .19}, .42, .015, .17, look(G_WOOD, .50, .42, .32));
+  }
+  void fridge() {
+    const Mat w = look(G_PLAIN, .70, .71, .70), g = look(G_METAL, .5, .5, .5); const bool nr = m.near(); const double hx = .32, z = .60; box({0, .98, z / 2}, hx, .92, z / 2 - .012, w, false, nr ? .012 : 0); front({0, 1.0, z - .008}, hx - .03, .86, 0, true); if (!nr) return;
+    legs(hx, .02, z, .07, g); for (double x : {-hx + .02, hx - .02}) box({x, 1.0, z - .002}, .014, .87, .014, g, false, .003); for (double y : {.13, 1.87, 1.665}) box({0, y, z - .003}, hx - .01, .012, .012, g, false, .003); box({hx - .055, 1.05, z + .03}, .009, .17, .009, g, false, .003); for (double y : {.90, 1.20}) box({hx - .055, y, z + .012}, .008, .008, .02, g);
+  }
+  void drinkCrates() {   // stacked plastic crates, bottles in the uppermost
+    static const double C[4][3] = {{.50, .07, .05}, {.06, .22, .42}, {.09, .30, .14}, {.66, .46, .06}}; const bool nr = m.near(); const int N[2] = {4, 2}; const Mat gl = look(G_GLASS, .05, .14, .07), cap = look(G_PLAIN, .72, .60, .22), in = look(G_PLAIN, .03, .03, .03);
+    for (int c = 0; c < 2; c++) for (int f = 0; f < N[c]; f++) { const double* q = C[(c * 2 + f + (f > 1)) % 4]; const Mat k = look(G_PLAIN, q[0], q[1], q[2]); const double x = (c - .5) * .35 + (nr ? (r() - .5) * .02 : 0), y = f * .245, z = .20; if (!nr) { box({x, y + .12, z}, .165, .118, .13, k); continue; }
+        for (double s : {-1., 1.}) { for (const auto& e : {std::array<double, 2>{.05, .048}, {.21, .028}}) { box({x, y + e[0], z + s * .13}, .165, e[1], .007, k, false, .002); box({x + s * .165, y + e[0], z}, .007, e[1], .13, k); } for (double e : {-1., 0., 1.}) box({x + e * .15, y + .14, z + s * .13}, .014, .045, .006, k); } box({x, y + .02, z}, .16, .008, .125, in); box({x, y + .13, z}, .150, .05, .112, in);
+        if (f == N[c] - 1) for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) if (r() < .9) { const P3 at{x - .114 + i * .076, y + .12, z - .078 + j * .078}; turn(at, {{.030, 0}, {.030, .09}, {.013, .15}, {.013, .185}}, 6, gl); turn({at.x, at.y + .18, at.z}, {{.015, 0}, {.015, .012}, {.001, .013}}, 5, cap); } }
+  }
+};
+
 inline Piece build(int kind, bool near) {
   Piece m(near); Maker k(m, kind);
   switch (kind) {
@@ -171,7 +232,8 @@ inline Piece build(int kind, bool near) {
     case CRATE_ROUND: k.rounds(.0365, .93, 8, 3, 3); break; case CRATE_BIG: k.rounds(.058, .95, 10, 4, 2); break; case CRATE_SMALL: k.smalls(); break; case CRATE_LONG: k.longs(false); break; case CRATE_FAT: k.longs(true); break; case CRATE_BANANA: k.bananas(); break;
     case CRATE_LEAF: k.leaves(); break; case CRATE_LOAF: k.loaves(); break; case CRATE_WINE: k.wine(); break; case CRATE_EMPTY: k.crate(false, .2); break; case CARD: k.card(false); break; case SLATE: k.card(true); break; case STEPS: k.steps(); break;
     case PAIL_ROUND: case PAIL_TULIP: case PAIL_SUN: case PAIL_SPRAY: k.pail(kind); break; case BOOKS: k.books(); break; case SPINNER: k.spinner(); break; case RAIL: k.rail(); break; case BAGUETTES: k.baguettes(); break;
-    default: break;
+    default: { Doorside d(m, kind); const Mat grey = d.look(G_METAL, .42, .43, .44); switch (kind) { case BOARD: d.board(false); break; case BOARD_PAINTED: d.board(true); break; case ICE_CHEST: d.ice(); break; case DRINKS: d.machine(); break; case PROPANE: d.cage(.55, .48, 1.30, 4, grey, 2, false); break;
+      case FIREWOOD: d.firewood(); break; case WATER: d.water(); break; case FRIDGE: d.fridge(); break; case GAS_CAGE: d.cage(.50, .44, 1.45, 3, grey, 1, true); break; case DRINK_CRATES: d.drinkCrates(); break; default: break; } }
   }
   return m;
 }

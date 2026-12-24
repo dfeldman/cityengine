@@ -24,7 +24,7 @@ namespace {
 TUNE(double, GOODS_NEAR, 13); TUNE(double, GOODS_NEAR_BIG, 20); TUNE(double, GOODS_FAR, 170); TUNE(double, CARD_FAR, 32);   // m from the camera: every fruit; stands, rails, books in full; anything; the price cards
 constexpr int STRIDE = 16, SCRIPTS = 2000;   // SCRIPTS: not goods but the shops' second lines (geo/sign_scripts.hpp)
 bool flag(const char* n) { const char* e = std::getenv(n); return e && *e && std::string(e) != "0"; }
-double nearOf(int k) { return k <= gg::SHELF_WOOD || k == gg::STEPS || k == gg::BOOKS || k == gg::SPINNER || k == gg::RAIL ? GOODS_NEAR_BIG : GOODS_NEAR; }
+double nearOf(int k) { return k >= gg::BOARD || k <= gg::SHELF_WOOD || k == gg::STEPS || k == gg::BOOKS || k == gg::SPINNER || k == gg::RAIL ? GOODS_NEAR_BIG : GOODS_NEAR; }
 double farOf(int k) { return k == gg::CARD || k == gg::SLATE ? CARD_FAR : GOODS_FAR; }
 Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colour, or the vertex's own two numbers and the light that gets there, in the vertex colour
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)b.i.size());
@@ -33,7 +33,8 @@ Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colo
   Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); return m;
 }
 const geo::fine::Piece& farPiece(int kind) { static std::mutex mu; static std::map<int, geo::fine::Piece> q; std::lock_guard<std::mutex> l(mu); auto it = q.find(kind); if (it == q.end()) it = q.emplace(kind, gg::build(kind, false)).first; return it->second; }
-Ref<ShaderMaterial> material() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/goods.gdshader")); } return m; }
+Ref<Image> boardPage; std::once_flag boardOnce;   // the boards' faces: read on the worker, handed over by the first node
+Ref<ShaderMaterial> material() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/goods.gdshader")); if (boardPage.is_valid()) m->set_shader_parameter("boards", ImageTexture::create_from_image(boardPage)); } return m; }
 Ref<ArrayMesh> nearMesh(int kind) { static std::map<int, Ref<ArrayMesh>> q; Ref<ArrayMesh>& m = q[kind]; if (!m.is_valid()) m = meshOf(gg::build(kind, true)); return m; }
 Ref<MultiMesh> many(const Ref<ArrayMesh>& mesh, int n) { Ref<MultiMesh> mm; mm.instantiate(); mm->set_transform_format(MultiMesh::TRANSFORM_3D); mm->set_use_custom_data(true); mm->set_mesh(mesh); mm->set_instance_count(n); return mm; }
 Ref<Image> scriptPage; std::once_flag scriptOnce;   // read on the worker, handed over by the first node
@@ -51,6 +52,7 @@ void scriptPart(geo::MeshBuilder& lines, const std::string& key, TileGround& out
 }
 void GoodsBuilder::tile(const geo::CityData& cd, geo::City& city, const std::string& root, const std::string& key, int tx, int tz, const std::map<double, std::vector<geo::DrawnWall>>& walls, TileGround& out) {
   static const bool off = flag("GP_NOGOODS"), log = flag("GP_GOODSLOG"); if (off) return;
+  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + (cd.regionId == "paris" ? "paris-centre" : "san-francisco") + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
   bool any = false; for (const auto& w : walls) for (const auto& d : w.second) any = any || !d.spans.empty(); if (!any) return;
   const geo::TileData* own = cd.tileAt(key); if (!own) return;
   std::vector<geo::PackedEdge> edges; std::vector<const geo::PackedEdge*> refs; std::set<double> once;

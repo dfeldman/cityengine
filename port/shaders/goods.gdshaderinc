@@ -2,6 +2,7 @@
 // COLOR.r: the surface (shop_goods_mesh.hpp Surface) / 255; gba: its colour, or (piece's chance, where on it, how much light gets to it). custom: rgb the first colour, w the second, 5-6-5 bits as a number
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
+uniform sampler2D boards : filter_linear_mipmap_anisotropic, repeat_disable;   // assets/signs/boards-CITY.png (tools/chalk-boards.py): 4 x 5 cells
 varying vec4 vA;    // local place, surface
 varying vec4 vB;    // colour or the three numbers; a number of its own for every instance
 varying vec3 vP; varying vec3 vN; varying vec3 vC; varying vec3 vD;   // vC, vD: the instance's colours
@@ -69,6 +70,11 @@ void fragment() {
     m.alb = mix(vec3(0.60), pic, step(0.06, u) * step(u, 0.94) * step(0.05, at) * step(at, 0.95)); m.rough = 0.25; m.coat = 0.6;
   } else if (k < 15.5) { float n = tr_noise(vA.xz * 34.0 + vB.w * 20.0 + vA.y * 20.0); m.alb = mix(a, b, 0.35 * at + 0.25 * n) * (0.55 + 0.6 * smoothstep(0.25, 0.65, n)); m.rough = 0.5; m.coat = 0.2; m.ao = vB.b; }   // a heap seen from far
   else if (k < 16.5) { m.alb = c; m.rough = 0.8; }
+  else if (k > 17.5) {   // a board's face, or a machine's printed front
+    vec2 cell = vec2(floor(vB.b * 4.0), 4.0); if (k < 18.5) { float n = floor(vD.r * 3.0 + 0.5) + 4.0 * floor(vD.g * 3.0 + 0.5); if (vB.b < 0.75) n = mod(n + 5.0, 16.0); cell = vec2(mod(n, 4.0), floor(n / 4.0)); }
+    vec2 u = clamp(vec2(one, 1.0 - at), 0.008, 0.992), g = 1.0 / vec2(4.0, 5.0); m.alb = tr_lin(textureGrad(boards, (cell + u) * g, dFdx(vec2(one, -at)) * g, dFdy(vec2(one, -at)) * g).rgb) * (0.88 + 0.16 * blot); m.rough = k < 18.5 ? 0.75 : 0.3; m.coat = k < 18.5 ? 0.0 : 0.4;
+    if (k > 19.5) { ALBEDO = tr_air(tr_lit(m, vP, ng, ng, v) + m.alb * tr_unexpose * mix(0.10, 0.9, tr_night), vP); return; }
+  }
   else { m.alb = mix(vec3(0.10, 0.22, 0.12), vec3(0.42, 0.46, 0.44), step(0.45, vB.w)); m.rough = 0.35; }   // a punnet
   ALBEDO = tr_air(tr_lit(m, vP, ng, ng, v), vP);
 }

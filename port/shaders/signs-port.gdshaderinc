@@ -112,6 +112,35 @@ void neonPicture(vec2 p, int id, out vec3 d, out vec3 k0, out vec3 k1, out vec3 
   else if (id == 12) { d.x = min(sgSeg(p, vec2(-0.75, 0.4), vec2(-0.55, -0.15)), min(sgSeg(p, vec2(-0.55, -0.15), vec2(0.35, -0.42)), min(sgSeg(p, vec2(0.35, -0.42), vec2(0.85, -0.45)), sgSeg(p, vec2(-0.75, 0.4), vec2(0.75, -0.25))))); d.x = min(d.x, sgSeg(p, vec2(-0.72, 0.3), vec2(-0.66, -0.5))); k0 = PINK; }
   else { d.x = min(sgSeg(vec2(ax, p.y), vec2(0.0, -0.75), vec2(0.75, 0.2)), min(sgSeg(vec2(ax, p.y), vec2(0.75, 0.2), vec2(0.42, 0.55)), sgSeg(vec2(ax, p.y), vec2(0.42, 0.55), vec2(0.0, 0.55)))); d.y = min(sgSeg(vec2(ax, p.y), vec2(0.0, 0.2), vec2(0.75, 0.2)), sgSeg(vec2(ax, p.y), vec2(0.0, -0.75), vec2(0.26, 0.2))); k0 = BLUE; k1 = WHITE; }
 }
+// what is pushed against the pane. q: metres from the strip's left foot, m wide, h high; k: three numbers of its own; n: another. a = 0: nothing there
+vec4 shopClutter(vec2 q, float m, float h, int id, vec3 k, float n) {
+  if (q.x < 0.0 || q.x > m || q.y < 0.0 || q.y > h) return vec4(0.0); vec3 c = vec3(0.5); vec2 s = vec2(n * 37.0, k.r * 53.0);
+  if (id == 0) {   // tins and packets, stacked by the run
+    float i = floor(q.x / 0.078), run = floor(i / 3.0 + 0.4 * sin(i)), f = abs(fract(q.x / 0.078) - 0.5) * 2.0, tall = 0.10 + 0.05 * step(0.6, tr_hash(vec2(run, 9.0) + s)), lv = floor(q.y / tall), y = fract(q.y / tall); if (lv >= 1.0 + floor(tr_hash(vec2(run, 2.0) + s) * h / tall) || f > 0.94) return vec4(0.0);
+    vec3 e = 0.5 + 0.5 * cos(6.2832 * (tr_hash(vec2(run, 4.0) + s) + vec3(0.0, 0.33, 0.67))); bool tin = tall < 0.12; c = mix(e, vec3(0.75, 0.70, 0.60), 0.25) * (y > 0.30 && y < 0.62 && f < 0.75 ? 1.0 : 0.72); if (y > 0.36 && y < 0.56 && f < 0.6) c = mix(vec3(0.88, 0.85, 0.76), e * 0.4, step(0.5, fract(q.x * 120.0 + y * 3.0)) * 0.5);
+    if (tin) { c *= 0.45 + 0.65 * sqrt(max(0.0, 1.0 - f * f)); if (y < 0.05 || y > 0.94) c = vec3(0.52); } else if (y > 0.96) c *= 0.5;
+  } else if (id == 1) {   // bottles, now and then a wooden box among them
+    float i = floor(q.x / 0.086), run = floor(i / 4.0), f = abs(fract(q.x / 0.086) - 0.5) * 2.0, w = tr_hash(vec2(run, 3.0) + s); if (w < 0.22) { float y = q.y / 0.19; if (y > 1.0) return vec4(0.0); c = vec3(0.60, 0.44, 0.27) * (0.8 + 0.3 * tr_noise(vec2(q.x * 9.0, q.y * 90.0) + s)) * (abs(fract(y * 3.0) - 0.5) > 0.45 ? 0.3 : 1.0); return vec4(c, 1.0); }
+    float tall = 0.27 + 0.05 * tr_hash(vec2(run, 6.0) + s), y = q.y / tall, r = y < 0.58 ? 0.84 : y < 0.74 ? mix(0.84, 0.28, smoothstep(0.58, 0.74, y)) : 0.28; if (y > 1.0 || f > r || tr_hash(vec2(i, 8.0) + s) < 0.07) return vec4(0.0);
+    c = w < 0.5 ? vec3(0.06, 0.17, 0.08) : w < 0.68 ? vec3(0.30, 0.13, 0.04) : w < 0.86 ? vec3(0.62, 0.56, 0.34) : vec3(0.10, 0.05, 0.07); vec3 e = 0.5 + 0.5 * cos(6.2832 * (tr_hash(vec2(run, 5.0) + s) + vec3(0.0, 0.2, 0.5))); c += 0.35 * smoothstep(0.12, 0.0, abs(f / r - 0.55)) * step(fract(q.x / 0.086), 0.5); if (y > 0.18 && y < 0.46) c = mix(vec3(0.86, 0.82, 0.70), e * 0.6, step(0.38, y)) * (0.6 + 0.45 * sqrt(max(0.0, 1.0 - f * f))); if (y > 0.86) c = e * 0.7;
+  } else if (id == 2) {   // cartons nobody has unpacked
+    float x = q.x / 0.40 + 0.3 * k.g, i = floor(x), t0 = 0.24 + 0.12 * tr_hash(vec2(i, 1.0) + s), up = step(t0, q.y), x2 = up > 0.5 ? x + 0.18 : x; i = floor(x2) + up * 31.0; float f = fract(x2), wd = 0.80 + 0.18 * tr_hash(vec2(i, 2.0) + s), tl = up > 0.5 ? 0.18 + 0.1 * tr_hash(vec2(i, 7.0) + s) : t0, y = (q.y - up * t0) / tl; if (f > wd || y > 1.0 || (up > 0.5 && tr_hash(vec2(i, 3.0) + s) < 0.45)) return vec4(0.0);
+    f /= wd; c = mix(vec3(0.62, 0.46, 0.29), vec3(0.74, 0.62, 0.45), tr_hash(vec2(i, 4.0) + s)) * (0.85 + 0.2 * tr_noise(q * 14.0 + s)); if (abs(f - 0.5) < 0.07 && (y > 0.72 || y < 0.10)) c = vec3(0.70, 0.62, 0.46); if (f > 0.60 && f < 0.90 && y > 0.25 && y < 0.58) c = vec3(0.84, 0.82, 0.76) * (fract(y * 18.0) < 0.35 && f < 0.85 ? 0.3 : 1.0); if (f < 0.35 && f > 0.1 && y > 0.3 && y < 0.5) c *= 0.45; c *= 0.55 + 0.45 * smoothstep(0.0, 0.04, min(min(f, 1.0 - f), min(y, 1.0 - y)));
+  } else if (id == 3) {   // books, face out
+    float i = floor(q.x / 0.17), f = fract(q.x / 0.17), w = 0.78 + 0.14 * tr_hash(vec2(i, 1.0) + s), y = q.y / (0.20 + 0.06 * tr_hash(vec2(i, 2.0) + s)); if (f > w || y > 1.0) return vec4(0.0); f /= w; float g = tr_hash(vec2(i, 3.0) + s); c = g < 0.35 ? vec3(0.86, 0.81, 0.68) : 0.42 + 0.36 * cos(6.2832 * (g * 3.0 + vec3(0.0, 0.3, 0.6))); vec3 e = g < 0.35 ? vec3(0.55, 0.08, 0.07) : vec3(0.92, 0.88, 0.78);
+    if (abs(y - 0.76) < 0.07 && abs(f - 0.5) < 0.34) c = e; else if (abs(y - 0.60) < 0.025 && abs(f - 0.5) < 0.22) c = e; else if (length((vec2(f, y) - vec2(0.5, 0.32)) * vec2(1.0, 1.4)) < 0.16 + 0.1 * g) c = mix(c, e, 0.6); if (f < 0.05) c *= 0.6;
+  } else if (id == 4) {   // the cat, asleep on its cushion
+    vec2 p = q - vec2(m * 0.5, 0.0); if (k.r > 0.5) p.x = -p.x; vec3 fur = k.g < 0.3 ? vec3(0.76, 0.42, 0.16) : k.g < 0.5 ? vec3(0.07, 0.065, 0.06) : k.g < 0.78 ? vec3(0.42, 0.38, 0.33) : vec3(0.80, 0.76, 0.68), rug = k.b < 0.5 ? vec3(0.50, 0.12, 0.10) : vec3(0.16, 0.26, 0.38); float a = 0.0;
+    vec2 u = (p - vec2(0.0, 0.04)) / vec2(0.255, 0.042); if (dot(u, u) < 1.0) { a = 1.0; c = rug * (0.6 + 0.4 * u.y); } u = (p - vec2(0.03, 0.115)) / vec2(0.175, 0.085); float st = 0.80 + 0.20 * step(0.0, sin(p.x * 95.0 + 5.0 * p.y)); if (dot(u, u) < 1.0 && p.y > 0.05) { a = 1.0; c = fur * st * (0.55 + 0.45 * smoothstep(-0.8, 0.7, u.y)); }
+    vec2 g = p - vec2(-0.125, 0.105); vec2 e = vec2(abs(g.x) - 0.038, g.y - 0.055); if (e.y > -0.02 && e.y < 0.035 && abs(e.x) < 0.024 * (1.0 - (e.y + 0.02) / 0.055)) { a = 1.0; c = fur * 0.8; } u = g / vec2(0.066, 0.056); if (dot(u, u) < 1.0) { a = 1.0; c = fur * (0.75 + 0.3 * u.y); vec2 z = vec2(abs(g.x) - 0.026, g.y - 0.006 - 9.0 * (abs(g.x) - 0.026) * (abs(g.x) - 0.026)); if (abs(z.x) < 0.014 && abs(z.y) < 0.003) c *= 0.15; if (length(g - vec2(0.0, -0.014)) < 0.007) c = vec3(0.55, 0.25, 0.22); }
+    float ta = abs(length((p - vec2(0.02, 0.085)) * vec2(0.62, 1.4)) - 0.095); if (ta < 0.014 && p.y < 0.085 && p.x > -0.07) { a = 1.0; c = fur * 0.9 * st; } return vec4(c, a);
+  } else {   // a hanging plant: cords, a pot, shoots with leaves down over it
+    vec2 p = q - vec2(0.25, h - 0.34); float a = 0.0; if (p.y > 0.0 && abs(abs(p.x) - 0.10 * (1.0 - p.y / 0.34)) < 0.003) { a = 1.0; c = vec3(0.45, 0.38, 0.28); } if (p.y < 0.01 && p.y > -0.14 && abs(p.x) < 0.105 + 0.25 * p.y) { a = 1.0; c = (k.r < 0.5 ? vec3(0.60, 0.29, 0.17) : vec3(0.72, 0.70, 0.65)) * (0.6 + 0.4 * sqrt(max(0.0, 1.0 - p.x * p.x / 0.0115))); }
+    for (float i = 0.0; i < 7.0; i++) { float g = tr_hash(vec2(i, 3.0) + s), x0 = (i - 3.0) * 0.034, len = 0.16 + 0.34 * g, t = clamp((0.05 - p.y) / len, 0.0, 1.0), x = p.x - x0 - (i - 3.0) * 0.022 * sqrt(t) - 0.012 * sin(p.y * 30.0 + i * 2.0); if (p.y > 0.06 || p.y < 0.05 - len) continue; float r = fract(p.y / 0.036 + g), sd = mod(floor(p.y / 0.036 + g), 2.0) * 2.0 - 1.0; vec2 l = vec2(x - sd * 0.018, (r - 0.5) * 0.036 + abs(x) * 0.3); if (abs(x) < 0.002 || length(l * vec2(1.0, 1.7)) < 0.021 * (1.1 - 0.5 * t)) { a = 1.0; c = mix(vec3(0.16, 0.34, 0.12), vec3(0.42, 0.56, 0.24), 0.6 * fract(g * 7.0 + floor(p.y / 0.036) * 0.37)) * (0.75 + 0.5 * r); } }
+    return vec4(c, a);
+  }
+  return vec4(c, 1.0);
+}
 vec3 signNormal() { vec3 c = cross(dFdy(tW), dFdx(tW)); float l = dot(c, c); c = l > 1e-24 ? c * inversesqrt(l) : normalize(tr_eye - tW); return dot(c, tr_eye - tW) < 0.0 ? -c : c; }   // (before any discard: past one the neighbours it is worked out from may be gone, and it was no number at all: black specks in the letters, a smear round the sign)
 vec3 shopSignLit(vec3 fn) {
   // far off a tube is thinner than a pixel and would break into sparks as one rides: it fades, and the board behind takes over its light, evenly. far: 0 near .. 1 (a pixel is 4 cm wide, about 70 m)
@@ -123,6 +152,11 @@ vec3 shopSignLit(vec3 fn) {
   if (mode == 9.0 || mode == 10.0) {
     float w = max(fwidth(vUV.x), fwidth(vUV.y)); vec4 q = mode == 9.0 ? shopPicture(vUV, int(c + 0.5), vTint, w * 1.2) : shopPaper(vUV, int(c + 0.5), vTint, w); if (q.a < 0.5) discard;
     return tr_lit(tr_mat(tr_lin(q.rgb), 0.5), tW, fn, fn, v) + tr_lin(q.rgb) * tr_unexpose * (0.05 + 0.10 * night);   // (the shop's own light comes through it a little)
+  }
+  if (mode == 16.0) {   // clutter behind the pane: c = what + 8 * width (tenths) + 1024 * height (twentieths)
+    if (length(tW - tr_eye) > 34.0) discard; float id = mod(c, 8.0), m = mod(floor(c / 8.0), 128.0) * 0.1, h = floor(c / 1024.0) * 0.05, dep = id > 4.5 ? 0.22 : 0.09; vec3 u = normalize(vec3(-fn.z, 0.0, fn.x));
+    vec2 q = (vUV * 0.5 + 0.5) * vec2(m, h) + dep * vec2(dot(-v, u), -v.y) / max(dot(v, fn), 0.25); if (id < 4.5) q.y = max(q.y, 0.001); vec4 k = shopClutter(q, m, h, int(id + 0.5), vTint, fract(vNum * 97.0)); if (k.a < 0.5) discard;
+    float rid = (vNum - 0.001) / 0.998, lamp = mix(0.45, rid < 0.7 ? 0.6 : 0.05, night); vec3 a = tr_lin(k.rgb); return tr_pane(tW, fn, fn, v, a * (tr_unexpose * lamp * vec3(1.0, 0.93, 0.82) + tr_ambient(tW, fn) * 1.6 * (1.0 - 0.8 * night)), vec3(1.0), 0.05);
   }
   if (mode == 13.0) {   // a thing standing behind the glass: c = its cell + 32 * size (20ths of a metre) + 2048 * depth (20ths) + 65536 if it hangs; vUV: metres from its foot's middle, on the pane
     float hangs = step(65535.5, c); c -= hangs * 65536.0; float dep = floor(c / 2048.0) / 20.0; c = mod(c, 2048.0); float size = floor(c / 32.0) / 20.0, id = mod(c, 32.0);

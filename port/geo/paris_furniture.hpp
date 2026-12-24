@@ -464,8 +464,10 @@ namespace pf {
 inline const Rgb COLOURS[6] = {{0.85, 0.3, 0.25}, {0.95, 0.78, 0.3}, {0.3, 0.5, 0.75}, {0.62, 0.42, 0.22}, {0.55, 0.25, 0.45}, {0.3, 0.55, 0.32}};  // :456
 }
 // :430 THE CAFE BOARD
+TUNE(int, BOARDS_BY_SHOP, 1);
 inline void cafeBoard(MeshBuilder& out, double seed = 0) {
   using namespace pf;
+  if (BOARDS_BY_SHOP && fine::collecting) return;   // (port) shop_goods.hpp sets the boards by their doors, with words on them
   const bool white = hash(seed, 1) < 0.5;
   const Rgb frame = white ? Rgb{0.9, 0.9, 0.88} : Rgb{0.12, 0.12, 0.13};
   const bool slate = hash(seed, 2) < 0.65;

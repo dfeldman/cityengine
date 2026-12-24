@@ -331,10 +331,11 @@ struct CityData {
       if (!b.baseY || !b.height || b.minHeight || b.partOf || b.ring.size() < 6) continue;
       double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (size_t i = 0; i + 1 < b.ring.size(); i += 2) x0 = std::min(x0, b.ring[i]), x1 = std::max(x1, b.ring[i]), z0 = std::min(z0, b.ring[i + 1]), z1 = std::max(z1, b.ring[i + 1]);
       double low = 1e18; for (const PackedEdge& e : t.edges) {
-        if (!e.heights || e.foot || e.bridge || e.tunnel || e.ramp) continue; const auto& H = *e.heights;
+        if (!e.heights || e.foot || e.bridge || e.tunnel || e.ramp) continue; const auto& H = *e.heights; const double W = e.width / 2;
         for (size_t k = 1; k * 2 + 1 < e.points.size() && k < H.size(); k++) { const double ax = e.points[k * 2 - 2], az = e.points[k * 2 - 1], bx = e.points[k * 2], bz = e.points[k * 2 + 1];
-          if (std::max(ax, bx) < x0 || std::min(ax, bx) > x1 || std::max(az, bz) < z0 || std::min(az, bz) > z1) continue; const int n = std::max(1, (int)std::ceil(std::hypot(bx - ax, bz - az)));
-          for (int q = 0; q <= n; q++) { const double u = (double)q / n; if (inFlat_(b.ring, ax + (bx - ax) * u, az + (bz - az) * u)) low = std::min(low, H[k - 1] + (H[k] - H[k - 1]) * u); } } }
+          if (std::max(ax, bx) + W < x0 || std::min(ax, bx) - W > x1 || std::max(az, bz) + W < z0 || std::min(az, bz) - W > z1) continue; const int n = std::max(1, (int)std::ceil(std::hypot(bx - ax, bz - az)));
+          for (int q = 0; q <= n; q++) { const double u = (double)q / n; const double L = std::max(1e-6, std::hypot(bx - ax, bz - az)), nx = (bz - az) / L * W, nz = (ax - bx) / L * W;
+            for (double s : {-1.0, 0.0, 1.0}) if (inFlat_(b.ring, ax + (bx - ax) * u + nx * s, az + (bz - az) * u + nz * s)) low = std::min(low, H[k - 1] + (H[k] - H[k - 1]) * u); } } }
       const double roof = *b.baseY + *b.height; if (low < 1e17 && low - *b.baseY > STREET_OVER_HOUSE && roof > low - 0.4 && roof < low + STREET_ROOF_UP) { b.height = low - 0.6 - *b.baseY; b.roof = "flat"; b.roofHeight = 0; }
     }
   }

@@ -32,7 +32,7 @@ INK = (40, 36, 34); INKR = (150, 34, 28)
 def menu(t, a, b, p, d, c, bg=SL): return (bg, [(t, HAND, 44, c)] + [(x, HAND, 33, WHITE) for x in a] + [('- ' + x if x else ' ', THIN, 34, WHITE) for x in b] + [(p, PEN, 40, c)], d, c)
 PARIS = [
  menu('Plat du jour', ['Blanquette', 'de veau'], ['riz, carottes'], '14,50 €', 'pot', YEL), menu('Formule midi', ['Entrée + plat', 'ou plat + dessert'], ['café compris'], '17 €', 'glass', PINK),
- menu('Plat du jour', ['Dos de cabillaud'], ['beurre blanc', 'poireaux'], '16,50 €', 'fish', BLUE), menu('Formule', ['Croque + salade'], ['+ une boisson'], '11,90 €', 'cup', GRN),
+ menu('Plat du jour', ['Dos de cabillaud'], ['beurre blanc', 'poireaux'], '16,50 €', 'fish', BLUE), menu('Formule', ['Croque + salade'], ['avec une boisson'], '11,90 €', 'cup', GRN),
  menu('Ce midi', ['Parmentier', 'de canard'], ['salade verte'], '15 €', 'pot', ORG), menu('Goûter', ['Boisson chaude', '+ tarte maison'], ['de 15h à 18h'], '7,50 €', 'croissant', PINK, GREEN),
  menu("L'ardoise", ['Oeufs mayo 5 €', 'Bavette 16 €', 'Île flottante 7 €'], [], 'fait maison', 'heart', YEL), menu('Petit déj', ['Café, jus', 'tartine beurrée'], ["jusqu'à 11h30"], '8,50 €', 'croissant', YEL),
  menu('Apéro', ['Verre de vin', '+ planche'], ['de 17h à 20h'], '12 €', 'glass', PINK), menu('Soupe du jour', ['Potimarron', 'et châtaigne'], ['pain au levain'], '8 €', 'bowl', ORG),
