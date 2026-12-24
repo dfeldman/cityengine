@@ -1,6 +1,7 @@
 // glass.gdshaderinc — the glass wall of a modern building: panes that each mirror the sky a little differently, mullions that stand out, spandrels, blinds, lit rooms, plant floors and a lobby.
 // One face, all worked out per pixel: no triangles, no pictures. Thin things are the share of the pixel they cover (gw_box), so near and far agree and nothing shimmers.
 // Used by landmark-surface.gdshaderinc (custom towers) and facade-material.gdshaderinc (generic ones). b_tr[23].y: how much of it (quality.h rayGlass): 2 all, 1 no rooms and no depth, 0 also no city in it
+const float GL_CALM = 0.65;        // how much of the mirrored town is evened out 110 m away (none within 30 m)
 const float GL_TILT = 0.0060;      // how far a pane leans out of its wall, radians
 const float GL_BOW = 0.0075;       // how much more its edge leans than its middle: a mirrored cloud bends in every pane
 const float GL_TONE = 0.16;        // panes are from several batches: their brightness, +-
@@ -50,7 +51,8 @@ vec3 gw_sky(vec3 d, float lod) { return d.y > 0.015 ? tr_skyAt(d, lod) : tr_skyL
 vec3 gw_mirror(vec3 p, vec3 d, float lod, float wide) {
   if (gw_level < 0.5 || tr_mirrors < 0.5 || !tr_on || length(p - tr_eye) > min(tr_reach, GL_FAR_MIRROR)) return gw_sky(d, lod);
   TrHit h = tr_march(p, d, 320.0); if (h.kind == 0 || h.kind == 4) return mix(vec3(0.03, 0.045, 0.02) * (tr_sun * 0.5 + tr_skyUp), gw_sky(d, lod), h.thru);
-  return mix(tr_hitLight(p, d, h, true, wide), tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD));
+  vec3 seen = mix(tr_hitLight(p, d, h, true, wide), tr_fogOf(d), 1.0 - exp(-h.t * tr_fogD));
+  return mix(seen, (tr_skyLow * 0.5 + tr_ambient(p, d)) * 0.35, GL_CALM * smoothstep(30.0, 110.0, length(p - tr_eye)));   // (from afar what a pane mirrors is one tone more than a picture: thin bright columns ran along the walls with every step)
 }
 // a room behind a pane, met by the eye's ray: rel from the pane's middle, m. x: how bright a wall, a floor or a ceiling is there; y: 1 on a lamp in the ceiling
 vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, float k) {

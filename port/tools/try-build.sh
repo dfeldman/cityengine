@@ -11,7 +11,7 @@ for f in $R/public/*; do if [[ -L $f ]]; then ln -s ${f:A} $N/public/${f:t}; els
 for d in data src tools assetkit node_modules; do [[ -e $R/$d ]] && ln -s ${R}/$d $N/$d; done
 print "$(date '+%d %B %Y %H:%M'), commit $(git -C $P log -1 --format='%h %s')" > $T/VERSION.txt
 # a ride that is going on keeps its own files: every build has its folder, and folders that no running game uses go, but for the newest two
-for d in ${(On)$(print -l $T/game* $T/old(N))}; do [[ -d $d ]] || continue; (( ++k > 2 )) && ! ps -Ao command | grep -qE "[r]epo=$d |$d/cityride" && rm -rf $d; done
+for d in ${(On)$(print -l $T/game* $T/old(N))}; do [[ -d $d ]] || continue; (( ++k > 2 )) && ! ps -Ao command | grep -qE "[r]epo=$d |$d/[c]ityride" && rm -rf $d; done
 for c in "Paris:paris-centre" "San Francisco:san-francisco"; do f="$T/${c%%:*}.command"; print -r -- '#!/bin/zsh
 cd "${0:A:h}"; [[ -f .graphics-reset.py ]] && python3 -I .graphics-reset.py && rm -f .graphics-reset.py; exec ./'$G'/cityride --repo="$PWD/'$G'" --city='${c##*:}' "$@"' > $f; chmod +x $f; done
 cat $T/VERSION.txt

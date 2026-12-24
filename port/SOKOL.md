@@ -103,7 +103,18 @@ node port/tools/trailer.mjs --tour=paris-seine --speed=4 --hud       # a whole t
 - `curl localhost:PORT/served`: megabytes sent since the last look, and files asked for that are not there. `web-run.mjs 'ride&phone=low&measure=50&label=x'` prints one PHONE-SUM line.
 - Compile on builder.internal (`source ~/tools/emsdk/emsdk_env.sh`, cmake in /scratch/ce/tools/cmake/bin): 4 minutes from nothing; on a busy Mac 15.
 
-@@TABLE@@
+Measured in Chromium (Playwright, headless, 1280x800, M4, ride of 50 s with seed 1; the Mac was crowded, load 15 to 90, so these are upper limits):
+
+| Preset (scale) | Paris: mean / p95 ms | load s | WASM MB | sent MB | San Francisco: mean / p95 ms | load s | WASM MB | sent MB |
+|---|---|---|---|---|---|---|---|---|
+| low (0.5) | 16.7 / 16.7 | 40 | 1679 | 217 | 17.0 / 16.7 | 23 | 1571 | 202 |
+| middle (0.65) | 20.2 / 33.3 | 41 | 1807 | 223 | 18.0 / 33.3 | 26 | 1699 | 206 |
+| high (0.8) | 28.0 / 50.0 | 72 | 1936 | 238 | 25.7 / 50.0 | 36 | 1827 | 222 |
+
+The worst frame reads 100 ms everywhere: the step is cut there, the true one may be longer. Pictures already encoded in `texweb`; without them the first load is longer.
+Firefox 155, low: starts, 10 fps, 201 s to the street (one frame of 12 s: shaders compiling). WebKit 26.6, low: **context lost** after 190 s, before the ride began.
+Open: the 92 scans are packed again at every load (6 to 38 s, WebKit 124 s): keep the packed arrays in `texweb`. On a slow machine the loading screen gives up and the ride starts over an empty sea. Low is brighter in the shade than high (San Francisco, nearly the same place: 95 against 77 of 255).
+
 ## Measured with the old drawing (M4, 1280x800, Paris, 2026-12-22)
 
 | Where | Mobile quality | Desktop quality |
