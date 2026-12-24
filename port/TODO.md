@@ -163,3 +163,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - (owner: no better collision for now) Only for looks: bollards on the ridden line: steel one at 48.862568,2.310942 (27 passes) and 79 potelets; last cone and bicycle near a lane (works_test, kerb_test FAIL 1 in Paris).
 - Player's outfits are down to 4 bodies in many colours since the arm-end cure (cowboy shirt and grey-green dropped: elbows puff up): more bodies with whole sleeves.
 - HUD look-over for the distracted player (phone first): size of speed/time/next turn from 1 m away, prompts that pass by themselves, tap targets 60 pt or more, room for a picture-in-picture video in a corner.
+- Fleet Week's two destroyers and the amphibious ship are still boxes (boats.md: reuse the carrier's hull and jets); gondola banner 'down to Salesforce Plaza' at the park.

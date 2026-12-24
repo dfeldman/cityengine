@@ -112,3 +112,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 23 Dec: all new GLBs into assetmgr for safekeeping, since we will switch worktrees (inventory helper started; then record and upload; raw files whose licence forbids passing on not to a public bucket).
   - Owner, 23 Dec: "we can obfuscate the files; since the game is delivered over the web in wasm builds, they sort of do have to be available online in some form." So: public = our packed, converted form (assets/*.bin and the data packs, not openable as a model); the raw third-party originals only to a private place.
   - Owner, 23 Dec: a feature in assetmgr (~/assetmgr, own repo) to obfuscate contents. Plan, after the inventory: per-entry "sealed" flag: encrypt on upload, open on restore, with a key kept in assetmgr's .env (AES-GCM; as easy as XOR in Node's crypto and really closed), content hash of the plain file kept in the index. Restore must be tested on another folder before anything is deleted.
+- Owner, 23 Dec: some downtown building styles have messed-up glass on the first floor: 37.792174,-122.401369, 7 m up, facing 7.
+  - same glass fault, second place: 37.790816,-122.404891, 8 m up, facing 281.
+- TOP PRIORITY (owner, 23 Dec ~22:30, riding game-1223-1910): downtown SF "very few cars and people, no street lines, little street furniture. feels like a ghost town" (near 37.7922,-122.4014 and 37.7908,-122.4049).
+- Owner, 23 Dec (19:10 copy): riding the streetcar, motion is very jittery (stop-start). Passed to the streetcar helper.
