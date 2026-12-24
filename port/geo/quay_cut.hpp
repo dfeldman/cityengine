@@ -23,6 +23,11 @@ TUNE(double, TWIN, 3); TUNE(double, TWIN_TOP, 0.7); TUNE(double, TWIN_LOW, 0.6);
 TUNE(double, CUT_LEAST, 0.03);
 inline bool on() { static const bool off = std::getenv("GP_NOQUAYCUT") != nullptr; return ON && !off; }
 
+/** what became of each baked wall, for tests/quay_ends.cpp: K kerb, P parapet, O bare top, S stairs, s stray, h holds nothing, r in the river, t twin, m at a canal's mouth */
+struct Drawn { size_t w; char what; double ax, az, bx, bz, ta, tb, low; };
+inline thread_local std::vector<Drawn>* log = nullptr;
+inline void say(size_t i, const QuayWall& w, char what, double ta, double tb) { if (log) log->push_back({i, what, w.ax, w.az, w.bx, w.bz, ta, tb, w.low}); }
+
 /** the ground a wall holds at (x, z) of its line: two steps back on its high side */
 template <class H> double held(H&& height, double x, double z, double nx, double nz) {
   double g = -1e9; for (double s : {1.2, 2.2}) g = std::max(g, (double)height(x + nx * s, z + nz * s)); return g;
