@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Light texts of the big fragment shaders, for a browser's first minutes (it makes a shader's machine code at its first draw, on the one thread that serves the page: 25 s for a cold start).
-  python3 -I port/engine/tools/lite_shaders.py [--least=30000] [--keep=a,b] [--out=FILE]     after bake_shaders.py; reads build/shaders/glsl300es.json, writes glsl300es-first.json: the shaders of
-  warm.txt, each with "lite" (its light fragment text) where that is much shorter. Same uniforms, same inputs: big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
+  python3 -I port/engine/tools/lite_shaders.py [--least=30000] [--keep=a,b] [--out=FILE]     after bake_shaders.py; reads build/shaders/glsl300es.json, writes
+  glsl300es-first.json: the shaders of warm.txt, the long ones as light texts ("lite": ms their whole text took at its first draw, engine/shaders/draw-ms.txt, made by web-shaders.mjs --ms=FILE), and
+  glsl300es-rest.json: all, whole, fetched while riding; the dearest (over CUT_MS) lose mirrors and lobbies for good. render.cpp (shadersPoll) puts the whole ones in, one at a time.
+  Light: same uniforms, same inputs; big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
 import json, os, re, sys
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); O = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
 MOST = int(O.get('most', 2200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street').split(',')))
@@ -48,14 +50,24 @@ def lite(t):
         dead = [x for x in f if x[4] != 'main' and n.get(x[4], 0) <= have[x[4]]]
         if not dead: return t, big
         for s, h, e, *_ in reversed(dead): t = t[:s] + t[e:]
+CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
+CUT_MS = 3000
 def main():
-    d = json.load(open(P + '/build/shaders/glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/warm.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; out = []; n = a = b = 0; texts = set()
+    global KEEP, MOST, ALWAYS
+    D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/warm.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = 0; texts = set()
+    ms = {}; f = P + '/engine/shaders/draw-ms.txt'
+    if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
+    whole = (KEEP, MOST, ALWAYS)
+    for k, m in ms.items():
+        if m < CUT_MS or k not in by: continue
+        MOST = 1 << 30; ALWAYS = CUT; KEEP = set(); by[k]['fs'] = lite(by[k]['fs'])[0]; cut += 1
+    KEEP, MOST, ALWAYS = whole
     for k in dict.fromkeys(keys):
         if k not in by: continue
-        s = dict(by[k]); out.append(s)
+        s = dict(by[k]); first.append(s)
         if len(s['fs']) < LEAST: continue
-        l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['lite'] = l; s['key'] = s.pop('key')
-        if '--say' in sys.argv: print(k, len(s['fs']), len(l), ' '.join(big)[:150])
-    json.dump(dict(frame=d['frame'], shaders=out), open(O.get('out', P + '/build/shaders/glsl300es-first.json'), 'w'))
-    print('lite: %d of %d shaders, %d different texts, %.1f MB -> %.1f MB' % (n, len(out), len(texts), a / 1e6, b / 1e6))
+        l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['fs'] = l; s['lite'] = ms.get(k, 200); s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
+        if '--say' in sys.argv: print(k, len(by[k]['fs']), len(l), ' '.join(big)[:150])
+    json.dump(dict(frame=d['frame'], shaders=first), open(O.get('out', D + 'glsl300es-first.json'), 'w')); json.dump(d, open(O.get('rest', D + 'glsl300es-rest.json'), 'w'))
+    print('first: %d shaders, %d of them light (%d different texts), %.1f MB -> %.1f MB; %d cut for good' % (len(first), n, len(texts), a / 1e6, b / 1e6, cut))
 main()

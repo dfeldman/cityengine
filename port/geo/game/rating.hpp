@@ -11,8 +11,9 @@ namespace game {
 struct Rating { int stars = 0; double fee = 0, tip = 0; std::string line; };
 constexpr double PARIS_TIME_FACTOR = 1.8, STEADY_PACE = 6.5;   // delivery.ts:500; game.ts:2316 (times the mode's speedup)
 TUNE(double, DELIVERY_TIME, 3);        // (owner: "at least triple the target time": the rider meets red lights, hills and tired legs) times the old target
+TUNE(double, DELIVERY_ODD, 60);        // seconds whatever the way, before the factor (was 15): a short order's way is often twice the crow's, round one-way streets and hills
 TUNE(int, DELIVERY_BUMP_STARS, 1);      // the most stars that bumps can cost: small collisions may slide
-inline double expectedSeconds(double metres, double pace, bool paris) { return (metres * 1.35 / pace + 15) * (paris ? PARIS_TIME_FACTOR : 1) * DELIVERY_TIME; }
+inline double expectedSeconds(double metres, double pace, bool paris) { return (metres * 1.35 / pace + DELIVERY_ODD) * (paris ? PARIS_TIME_FACTOR : 1) * DELIVERY_TIME; }
 inline double payHalf(double v) { return std::floor(v * 2 + 0.5) / 2; }   // Math.round
 inline double payBoost(int level) { return 1 + 0.25 * (std::max(1, level) - 1); }
 inline double feeFor(double metres, int level) { return payHalf((3 + 2 * metres / 1000) * payBoost(level)); }

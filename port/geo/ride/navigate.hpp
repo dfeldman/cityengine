@@ -80,6 +80,13 @@ class Navigator {
   std::optional<Id> turnedAroundAt;               // :228
   double travelled = 0;                           // :230
 
+  /** the ways on at a node; the GPS's own always among them. Some (a foot way through a park, a station's forecourt) are not offered to a rider, and where one other way was left the node was ridden straight through: the route's turn was missed, again and again (Bison Paddock, Gare du Nord) */
+  std::vector<Exit> exitsAt(Id n, std::optional<Id> from) const {
+    std::vector<Exit> xs = exitsOf(*g, n, from); const std::optional<Id> want = routeAt ? routeAt(n) : std::nullopt; if (!want || (from && *want == *from)) return xs;
+    for (const Exit& x : xs) if (x.edgeId == *want) return xs;
+    for (const Exit& x : exits(*g, n, from)) if (x.edgeId == *want) { xs.insert(std::upper_bound(xs.begin(), xs.end(), x, [](const Exit& p, const Exit& q) { return std::fabs(p.angle) < std::fabs(q.angle); }), x); break; }   // (by angle, as exits() sorts them)
+    return xs;
+  }
   Navigator(const RideGraph& graph, Position start, ExitsOf exitsOf_ = plainExitsOf) : g(&graph), pos(start), exitsOf(std::move(exitsOf_)) {}
 
   // :207 ask for this exit (an edge leaving the junction ahead)
@@ -138,7 +145,7 @@ class Navigator {
       pos.s = pos.reversed ? pos.s + metres : pos.s - metres;
     } else {
       const Id node = pos.reversed ? e.b : e.a;
-      const std::vector<Exit> xs = exitsOf(*g, node, e.id);
+      const std::vector<Exit> xs = exitsAt(node, e.id);
       const Exit* back = nullptr;
       for (const Exit& x : xs) if (x.turn == Turn::Straight) { back = &x; break; }
       if (!back && !xs.empty()) back = &xs[0];
@@ -236,13 +243,13 @@ class Navigator {
     Id nodeId = pos.reversed ? e.a : e.b;
     double ahead = pos.reversed ? pos.s : e.length - pos.s;
     Id edgeId = pos.edgeId;
-    std::vector<Exit> xs = exitsOf(*g, nodeId, edgeId);
+    std::vector<Exit> xs = exitsAt(nodeId, edgeId);
     for (int guard = 0; guard < 50 && isPassThrough(xs) && ahead < LOOK_PAST; guard++) {
       const RideEdge& on = g->edge(xs[0].edgeId);
       ahead += on.length;
       edgeId = on.id;
       nodeId = xs[0].to;
-      xs = exitsOf(*g, nodeId, edgeId);
+      xs = exitsAt(nodeId, edgeId);
     }
     Junction j;
     for (const Exit& x : xs) {
@@ -441,7 +448,7 @@ class Navigator {
       }
       remaining -= toEnd;
       const Id nodeId = pos.reversed ? e.a : e.b;
-      const std::vector<Exit> xs = exitsOf(*g, nodeId, pos.edgeId);
+      const std::vector<Exit> xs = exitsAt(nodeId, pos.edgeId);
       if (e.length >= COURSE_EDGE && distance(e.points[0], e.points.back()) >= e.length * COURSE_STRAIGHT) course = arrivalBearing(*g, e.id, nodeId);
       if (isPassThrough(xs)) {
         handOver(nodeId, xs[0].edgeId);
@@ -513,7 +520,7 @@ class Navigator {
     arcAhead.reset();
     const double commit = commitDistance(sp);
     if (toEnd > commit) return;
-    const std::vector<Exit> xs = exitsOf(*g, nodeId, e.id);
+    const std::vector<Exit> xs = exitsAt(nodeId, e.id);
     if (xs.empty()) return;
     std::optional<Exit> byEdge;
     if (wantEdge) {
@@ -542,7 +549,7 @@ class Navigator {
     if (link.length > JOG_MAX_EDGE || std::fabs(chosen.angle) > JOG_MAX_TURN) return std::nullopt;
     const Id v = link.a == u ? link.b : link.a;
     if (v == u) return std::nullopt;
-    const std::vector<Exit> xs2 = exitsOf(*g, v, link.id);
+    const std::vector<Exit> xs2 = exitsAt(v, link.id);
     std::optional<Exit> x2;
     const std::optional<Id> want = routeAt ? routeAt(v) : std::nullopt;
     if (want) {
