@@ -85,7 +85,7 @@ struct Cfg {
 };
 inline Cfg& cfg() { static Cfg c; return c; }
 
-TUNE(double, GARDEN_CELL, 16); TUNE(double, LOD_A, 17); TUNE(double, LOD_B, 42);   // garden_kit.hpp: cell of a group, first and second change of level, m
+TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42);   // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
 struct Group {
   Ref<ArrayMesh> mesh; double ox = 0, oz = 0; float rb = 0, re = 0; PackedFloat32Array buf; int n = 0; int tier = 0; int kind = 0;  // kind 0 tree, 1 palm, 2 plant, 3 crown / core
@@ -676,6 +676,7 @@ class VegShared {
         const double big = P.kind == gk::TREE || P.kind == gk::ACCENT ? 1.35 : 1, a = LOD_A * big, b = LOD_B * big, far = stone ? std::min(P.far, 45 + 90 * q.h) : P.far;
         if (P.level >= 2) { put(12, geo::veg::treePart(M.file, 2), m, 0.f, (float)far); continue; }
         if (P.level == 1) { put(11, geo::veg::treePart(M.file, 1), m, 0.f, (float)a); put(12, geo::veg::treePart(M.file, 2), m, (float)a, (float)std::max(far, a + 1)); continue; }
+        if (P.tris < 120) { const double c2 = std::min(far, 0.75 * b); put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)c2); if (far > c2) put(12, geo::veg::treePart(M.file, 2), m, (float)c2, (float)far); continue; }   // (light parts: two levels, a draw saved)
         put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)a); put(11, geo::veg::treePart(M.file, 1), m, (float)a, (float)std::min(b, far)); if (far > b) put(12, geo::veg::treePart(M.file, 2), m, (float)b, (float)far); }
       std::fprintf(stderr, "GARDEN %s tile %d,%d: level %.2f%s bank %.2f/%.2f/%.2f shore %.0f m stones %d pads %d plants %d trees %d cover %d, %ld k triangles if all were near; a 100 m2: %.0f near, %.0f behind (land %.0f, %.0f m2); not set: path %d, place %d, room %d, low %d, by a park tree %d\n", G.name.c_str(), tx, tz, s.level, G.known ? "" : " (guessed)", c.bankLow, c.bankMid, c.bankHigh, c.shore, c.stones, c.pads, c.plants, c.trees, c.cover, c.tris / 1000, c.near * 100 / std::max(1.0, c.landNear), c.back * 100 / std::max(1.0, c.landBack), c.landNear, c.landBack, c.noPath, c.noPlace, c.noRoom, c.noLow, lost); }
   }

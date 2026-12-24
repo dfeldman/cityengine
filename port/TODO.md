@@ -107,3 +107,6 @@ Cause: where the bare ground is steeper than about 39 degrees, `finishRoads` (ge
 
 ## Tests left (23 Dec, 17:45): build/live/notes/tests.md
 Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms no trade draws; garden_roses 1,1; city_furniture -3,2; Concorde statues; 149 landmark cases; a rule test for houses seated at their street front; one full round before the end.
+
+## Transit follow-up (queued 23 Dec, start when a helper place is free; notes/trams.md has the steps)
+- SF streetcar 1.37x -> 1.5x (people beside the track); a boarded ride in the game with seconds of missing tiles; the car drives on past what blocks it after 4 s: must not cut through people or cars (they step or pull aside); trams_test, sim_transit_test, traffic tests, long hands-off ride.

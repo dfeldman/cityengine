@@ -137,9 +137,12 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
     const auto arc = [&](const S& v, double a) { return (v.hi - v.lo) / 2 - std::cos(a) * (v.hi + v.lo) / 2; };   // (the vault springs from side to side)
     for (size_t i = 1; i < w.p.size(); i++) { const P2 &a = w.p[i - 1], &b = w.p[i]; const double l = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; const int n = std::max(1, (int)std::ceil(l / 0.75));
       for (int k = i == 1 ? 0 : 1; k <= n; k++) { P2 nn{-uz, ux}; if (k == n && i + 1 < w.p.size()) { const P2& c = w.p[i + 1]; const double m = std::hypot(c.x - b.x, c.z - b.z); P2 v{-uz - (c.z - b.z) / m, ux + (c.x - b.x) / m}; const double g = v.x * v.x + v.z * v.z; if (g > 0.5) nn = {v.x * 2 / g, v.z * 2 / g}; } put({a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n}, nn); } }
+    // the vault ends at the house's wall, as wide there as just inside: a station where the way's middle goes through it
+    for (size_t k = 1; k < s.size(); k++) if (s[k].in != s[k - 1].in) { const S &i = s[k].in ? s[k] : s[k - 1], &o = s[k].in ? s[k - 1] : s[k]; double a = 0, b = 1; for (int j = 0; j < 14; j++) { const double m = (a + b) / 2; (within(P, i.c.x + (o.c.x - i.c.x) * m, i.c.z + (o.c.z - i.c.z) * m) ? a : b) = m; }
+      S x = i; x.c = {i.c.x + (o.c.x - i.c.x) * a, i.c.z + (o.c.z - i.c.z) * a}; s.insert(s.begin() + (long)k, x); k++; }
     const auto at = [&](const S& q, double o, double y) { return V3{q.c.x + q.n.x * o, y, q.c.z + q.n.z * o}; }; const auto other = [&](double x, double z) { for (size_t k = 0; k < P.ways.size(); k++) if (k != wi && toWay(P.ways[k], x, z) < P.ways[k].half - 0.05) return true; return false; };
     for (size_t k = 1; k < s.size(); k++) {
-      const S &p = s[k - 1], &q = s[k]; if (!p.in && !q.in) continue; const bool row = p.row && q.row; const double sp = baseY + (row ? w.top + 0.15 : w.top * 0.7), rise = row ? 0 : w.top * 0.3 + 0.02;
+      const S &p = s[k - 1], &q = s[k]; if (!p.in || !q.in) continue; const bool row = p.row && q.row; const double sp = baseY + (row ? w.top + 0.15 : w.top * 0.7), rise = row ? 0 : w.top * 0.3 + 0.02;
       const auto lies = [&](double op, double oq) { return within(P, (p.c.x + q.c.x + p.n.x * op + q.n.x * oq) / 2, (p.c.z + q.c.z + p.n.z * op + q.n.z * oq) / 2); };
       for (int sd : {-1, 1}) { const double op = sd * (sd > 0 ? p.hi : p.lo), oq = sd * (sd > 0 ? q.hi : q.lo); if (row && (sd > 0 ? p.hi != w.half : p.lo != w.half)) continue;   // (the piers' side)
         const V3 A = at(p, op, 0), B = at(q, oq, 0); if (!lies(op, oq) || (!(p.by[sd > 0] && q.by[sd > 0]) && other((A[0] + B[0]) / 2, (A[2] + B[2]) / 2))) continue;   // (a wall stays though a second way runs along it too)
