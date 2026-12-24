@@ -14,7 +14,7 @@ namespace ride {
 TUNE(double, WANDER_ON, 1); TUNE(double, WANDER_HORIZON, 1500); TUNE(double, WANDER_FRESH, 500);   // m planned; left of it when the next is made
 TUNE(double, WANDER_CELL, 32); TUNE(double, WANDER_FADE, 12000); TUNE(double, WANDER_AGAIN, 2.5);     // m; m ridden; dearer by this for each time there (at most 4)
 TUNE(double, WANDER_CHARM, 1.1); TUNE(double, WANDER_AWAY, 0.35);                                     // how much charm counts; metres of cost a metre of net way is worth
-TUNE(double, WANDER_TURN, 20); TUNE(double, WANDER_LEAVE_WATER, 200); TUNE(double, WANDER_ROUND, 250); TUNE(double, WANDER_CLIMB, 12);   // metres of cost: a turn, a street away from the water, turning round, a metre climbed
+TUNE(double, WANDER_TURN, 20); TUNE(double, WANDER_LEAVE_WATER, 200); TUNE(double, WANDER_ROUND, 250); TUNE(double, WANDER_DEAD, 600); TUNE(double, WANDER_CLIMB, 12);   // metres of cost: a turn, a street away from the water, turning round where he stands, at a dead end, a metre climbed
 class Wander {
  public:
   explicit Wander(const RideGraph& g) : g_(g) {}
@@ -91,7 +91,7 @@ class Wander {
       std::vector<Exit> xs = rideExits(g_, s.node, s.edge); for (const Exit& x : exits(g_, s.node, s.edge)) { bool in = false; for (const Exit& y : xs) in |= y.edgeId == x.edgeId; const RideEdge& q = g_.edge(x.edgeId); if (!in && !carsOnly(q) && !q.noBike && q.kind != "steps" && !againstFreeway(q, s.node) && std::fabs(x.angle) < 2.6 && (q.trail || q.length >= 40)) xs.push_back(x); }
       const Charm here = charm(e);
       for (const Exit& x : xs) { const RideEdge& q = g_.edge(x.edgeId); if (q.kind == "steps" && xs.size() > 1) continue; const double a = std::fabs(x.angle); double k = cost(q, s.node); if (a > .6 && xs.size() > 1) k += WANDER_TURN * (a > 1.8 ? 2.5 : 1); if (here.water >= .3 && charm(q).water < .1) k += WANDER_LEAVE_WATER; push(x.edgeId, x.to, i, s.cost + k, s.len + q.length); }
-      if (xs.empty()) push(s.edge, s.node == e.b ? e.a : e.b, i, s.cost + WANDER_ROUND + cost(e, s.node), s.len + e.length);   // a dead end: round, and back
+      if (xs.empty()) push(s.edge, s.node == e.b ? e.a : e.b, i, s.cost + WANDER_DEAD + cost(e, s.node) * (1 + WANDER_AGAIN), s.len + e.length);   // a dead end: round, and back
     }
     return false;
   }

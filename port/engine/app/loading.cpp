@@ -34,13 +34,13 @@ bool loadingUp() { return L.up; }
 void loadingStep(RidePort* r, double dt) {
   dt = std::min(dt, 0.25); const double at = r->loading(); L.city = r->get_city().s; const auto p = r->place();
   if (p.ok) { if (L.at && std::hypot(p.x - L.x, p.z - L.z) > JUMP_M) { L.jumped = true; L.waited = 0; } L.x = p.x; L.z = p.z; L.at = true; }   // (riding on into streets that are late is not a jump)
-  if (L.up && at >= 1 && eng::shadersLate()) L.late += dt; else L.late = 0;
+  if (L.up && at >= 1 && (eng::shadersLate() || eng::upLate > 0)) L.late += dt; else L.late = 0;
   const bool wait = (at < 1 && L.waited < LONGEST_S) || (L.late > 0 && L.late < SHADERS_MOST_S);
   if (!r->is_ready() && L.made < MADE_MOST_S) { L.made += dt; L.waited = 0; }   // (nothing to ride on yet: without the city there is only sea. A slow browser needs minutes)
   if (at >= 1) { L.waited = 0; L.had = 0; } else { if (at > L.had + 1e-3 && r->is_ready()) L.waited = 0; L.had = at; L.waited += dt; }   // LONGEST_S is without a new tile
   if (at >= 1) L.jumped = false; if (!L.up && L.jumped && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.jumped = false; L.shown = L.bar = 0; L.fade = 0; }
   if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; if (L.fade > FADE_S) L.up = L.first = false; } }
-  r->loadingScreen = (L.up && !L.fade) || rush; if (L.up) loadingDraw(); if (!L.up || L.fade) eng::streetUp = true;
+  r->loadingScreen = (L.up && !L.fade) || rush; eng::upFast = r->loadingScreen; if (L.up) loadingDraw(); if (!L.up || L.fade) eng::streetUp = true;
 }
 void loadingDraw() {
   const Args& A = args(); const float W = (float)A.w, H = (float)A.h, d = std::max(1.f, std::min(W, H) / 640.f), a = (float)std::clamp(1 - L.fade / FADE_S, 0.0, 1.0); hudOff(); box(0, 0, W, H, BACK_TOP, BACK_LOW, a);

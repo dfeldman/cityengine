@@ -1,7 +1,7 @@
 // idle.inl — meshes on the card that nobody has drawn for a while: read back, packed without loss (a third to a half) and let go; the next draw unpacks them. Only where the memory cap is at work (geo/mem_cap.hpp). In render.cpp.
 TUNE(double, IDLE_ALWAYS_S, 60); TUNE(double, IDLE_S, 25); TUNE(double, IDLE_WARN_S, 4); TUNE(int, IDLE_KB, 256); TUNE(int, IDLE_MOST_KB, 4096); TUNE(int, IDLE_LOOK, 400);   // seconds undrawn; after a warning; packed a frame (at least one mesh); larger ones stay (a hitch when they come back); looked at a frame
 static std::vector<std::weak_ptr<GpuSurface>> kept; static double shownAt = 0;   // ms: of the picture being made
-TUNE(double, SLOW_MS, 200); TUNE(double, IDLE_MS, 1); TUNE(double, WAKE_MS, 2); TUNE(double, IDLE_REST_S, 10);   // a frame: reading back at most so long; unpacking at most so long (what is left over is drawn a frame later); a card that made us wait for a read is left alone so long
+TUNE(double, SLOW_MS, 50); TUNE(double, IDLE_MS, 1); TUNE(double, WAKE_MS, 2); TUNE(double, IDLE_REST_S, 10);   // a frame: reading back at most so long; unpacking at most so long (what is left over is drawn a frame later); a card that made us wait for a read is left alone so long
 /** packed meshes come back on the frame's thread, one at least, WAKE_MS in all; false: not this time */
 static bool wake(GpuSurface& g) {
   if (slow.wake >= WAKE_MS) return false; const double t0 = ms();
@@ -40,7 +40,8 @@ static void idleStep(double now) {
     for (Pack& p : b) packOne(p); return std::move(b); });
 }
 static void saySlow(double t0, double t1, double commit) {   // a picture that took long: which part of it
-  if (t1 - t0 > SLOW_MS) std::printf("PHONE-SLOW draw=%.0f idle=%.1f read=%.1f wake=%.1f/%d drain=%.1f up=%.1f/%d/%.1fMB pipes=%.1f/%d list=%.1f shaders=%.1f/%d commit=%.1f rest=%.1f\n", t1 - t0, slow.idle, slow.read, slow.wake, slow.wakes, slow.drain, slow.up, slow.ups, slow.upBytes / 1048576.0, slow.pipe, slow.pipes, slow.list, slow.shader, slow.shaders, commit, t1 - t0 - slow.idle - slow.drain - slow.list - commit), std::fflush(stdout);
+  if (t1 - t0 <= SLOW_MS) return; std::shared_ptr<GpuSurface> big; for (size_t k = 0; k < (size_t)slow.ups && k < kept.size(); k++) if (auto g = kept[kept.size() - 1 - k].lock(); g && (!big || g->bytes > big->bytes)) big = g;   // (the largest mesh of this picture)
+  std::printf("PHONE-SLOW draw=%.0f ours=%.0f tex=%.1f/%d/%.1fMB late=%d idle=%.1f read=%.1f wake=%.1f/%d drain=%.1f up=%.1f/%d/%.1fMB pipes=%.1f/%d list=%.1f shaders=%.1f/%d commit=%.1f rest=%.1f big=%s/%.1fMB\n", t1 - t0, t1 - t0 - slow.shader, slow.tex, slow.texs, slow.texBytes / 1048576.0, slow.late, slow.idle, slow.read, slow.wake, slow.wakes, slow.drain, slow.up, slow.ups, slow.upBytes / 1048576.0, slow.pipe, slow.pipes, slow.list, slow.shader, slow.shaders, commit, t1 - t0 - slow.idle - slow.drain - slow.list - commit), std::fflush(stdout, big ? big->kind.c_str() : "-", big ? big->bytes / 1048576.0 : 0.0);
 }
 std::string bufKinds() {   // MB on the card by kind, not drawn for 2 s / in all, number of meshes; the largest first
   std::map<std::string, std::array<double, 3>> k; const double now = ms(); for (auto& w : kept) if (auto g = w.lock()) { auto& q = k[g->kind]; q[1] += g->bytes / 1048576.0; if (now - g->drawn >= 2000) q[0] += g->bytes / 1048576.0; q[2]++; }

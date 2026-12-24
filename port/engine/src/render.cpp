@@ -49,7 +49,7 @@ std::vector<godot::MaterialGpu*>& dropMat = *new std::vector<godot::MaterialGpu*
 namespace godot {
 struct GpuTexture { sg_image img{}; sg_view view{}; int64_t bytes = 0; ~GpuTexture() { if (img.id) { std::lock_guard<std::mutex> g(dropMu); dropTex.push_back({img, view}); eng::stats.texBytes -= bytes; } } };
 static double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
-struct Slow { double shader = 0, idle = 0, read = 0, wake = 0, up = 0, drain = 0, pipe = 0, list = 0; int shaders = 0, wakes = 0, ups = 0, pipes = 0; int64_t upBytes = 0; }; static Slow slow;   // of the picture being made: where its time went (PHONE-SLOW)
+struct Slow { double tex = 0; int texs = 0, late = 0; int64_t texBytes = 0; double shader = 0, idle = 0, read = 0, wake = 0, up = 0, drain = 0, pipe = 0, list = 0; int shaders = 0, wakes = 0, ups = 0, pipes = 0; int64_t upBytes = 0; }; static Slow slow;   // of the picture being made: where its time went (PHONE-SLOW)
 struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; double drawn = 0; size_t nv = 0, stride = 0, ibSize = 0; bool wide = false, never = false; std::string kind; std::vector<uint8_t> pv, pi;   /* pv, pi: packed, off the card (idle.inl) */ ~GpuSurface() { packedBytes -= (int64_t)(pv.size() + pi.size()); std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
 struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t lastDirty = -1000, streamedAt = -1; size_t streamOff = 0; };
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
@@ -289,8 +289,8 @@ static sg_pipeline pipelineOf(GpuShader* g, const Surface* s, int inst, bool mir
 static sg_pixel_format pixelFormat(Image::Format f) {
   switch (f) { case Image::FORMAT_R8: return SG_PIXELFORMAT_R8; case Image::FORMAT_RG8: return SG_PIXELFORMAT_RG8; case Image::FORMAT_RGBA8: return SG_PIXELFORMAT_RGBA8; case Image::FORMAT_RF: return SG_PIXELFORMAT_R32F; case Image::FORMAT_RGBAF: return SG_PIXELFORMAT_RGBA32F; case Image::FORMAT_DXT1: return SG_PIXELFORMAT_BC1_RGBA; case Image::FORMAT_DXT5: return SG_PIXELFORMAT_BC3_RGBA; case Image::FORMAT_ASTC_4x4: return SG_PIXELFORMAT_ASTC_4x4_RGBA; case Image::FORMAT_ASTC_8x8: return SG_PIXELFORMAT_ASTC_8x8_RGBA; default: return SG_PIXELFORMAT_NONE; }
 }
-static GpuTexture* textureOf(Texture2D* t) {
-  t->prepare(); if (!t->dirty && t->gpu) return t->gpu; std::vector<Ref<Image>> ims; { std::lock_guard<std::mutex> g(t->mu); ims.swap(t->pending); t->dirty = false; }   // (nothing stays here once it is on the card)
+static GpuTexture* textureUp(Texture2D* t) {
+  std::vector<Ref<Image>> ims; { std::lock_guard<std::mutex> g(t->mu); ims.swap(t->pending); t->dirty = false; }   // (nothing stays here once it is on the card)
   if (ims.empty() || ims[0].is_null()) return t->gpu;
   for (auto& i : ims) if (i->fmt == Image::FORMAT_L8 || i->fmt == Image::FORMAT_LA8 || i->fmt == Image::FORMAT_RGB8) { Ref<Image> c; c.instantiate(); c->w = i->w; c->h = i->h; c->mips = i->mips; c->fmt = i->fmt; c->data = i->data; const bool mm = c->mips; c->convert(Image::FORMAT_RGBA8); if (mm) c->generate_mipmaps(); i = c; }
   const Image& a = *ims[0].ptr(); sg_image_desc d{}; d.type = t->array ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; d.width = a.w; d.height = a.h; d.num_slices = t->array ? (int)ims.size() : 1; d.num_mipmaps = a.mips ? Image::levels(a.w, a.h) : 1; d.pixel_format = pixelFormat(a.fmt);
@@ -320,8 +320,10 @@ static std::string kindOf(Material* mat, Node* n) {   // whose mesh, for the PHO
   std::string s; if (auto* m = dynamic_cast<ShaderMaterial*>(mat)) if (m->shader.is_valid()) s = m->shader->path; if (s.empty()) s = mat->path; if (s.empty()) for (Node* q = n; q && s.empty(); q = q->parent) for (char c : q->name) if (std::isalpha((unsigned char)c)) s += c;
   const size_t a = s.rfind('/'); if (a != std::string::npos) s = s.substr(a + 1); return s.substr(0, s.find('.'));
 }
+TUNE(double, UP_MS, 6); TUNE(double, UP_MB, 4); TUNE(double, UP_FAST_MS, 25); TUNE(double, UP_FAST_MB, 16);   // new meshes in one picture, at least one; the rest a picture later (fast: behind the loading screen)
 static bool surfaceUp(Surface& s, const GpuShader& sh) {   // false: packed, and this picture has unpacked enough
-  if (s.gpu) { s.gpu->drawn = shownAt; return s.gpu->vb.id || wake(*s.gpu); } if (!s.nv) return true; const double upAt = ms(); s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
+  if (s.gpu) { s.gpu->drawn = shownAt; if (s.gpu->vb.id || wake(*s.gpu)) return true; slow.late++; return false; } if (!s.nv) return true;
+  if (slow.ups && (slow.up > (upFast ? UP_FAST_MS : UP_MS) || slow.upBytes > (int64_t)((upFast ? UP_FAST_MB : UP_MB) * 1048576))) { slow.late++; return false; } const double upAt = ms(); s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
   while (s.ib.size() & 3) s.ib.push_back(0); d = {}; d.usage.index_buffer = true; d.data = {s.ib.data(), s.ib.size()}; g->ib = sg_make_buffer(&d);
   g->nv = (size_t)s.nv; g->stride = (size_t)s.stride; g->ibSize = s.ib.size(); g->wide = s.wide; g->drawn = shownAt; g->never = g->stride % 4 || g->stride > 256 || !g->ibSize; kept.push_back(g);
   g->bytes = (int64_t)(s.vb.size() + s.ib.size()); stats.bufBytes += g->bytes; slow.upBytes += g->bytes; std::vector<uint8_t>().swap(s.vb); std::vector<uint8_t>().swap(s.ib); s.gpu = g; slow.ups++; slow.up += ms() - upAt; return true;
@@ -338,6 +340,11 @@ static void materialFill(MaterialGpu* g, GpuShader* sh, Material* m) {
     g->blocks.push_back(std::move(d));
   }
   for (auto& t : sh->texs) { const ParamValue* p = t.eng ? nullptr : m->param(t.name); g->texs.push_back(p ? p->tex : Ref<Texture2D>()); }
+}
+static GpuTexture* textureOf(Texture2D* t) {
+  t->prepare(); if (!t->dirty && t->gpu) return t->gpu;
+  { std::lock_guard<std::mutex> g(t->mu); for (auto& i : t->pending) if (i.is_valid()) slow.texBytes += (int64_t)i->data.size(); }
+  const double t0 = ms(); GpuTexture* g = textureUp(t); slow.tex += ms() - t0; slow.texs++; return g;
 }
 static MaterialGpu* materialOf(Material* m, bool skin) {
   if (m->shader.is_null()) return nullptr; MaterialGpu* g = m->gpu; if (!g) { g = m->gpu = new MaterialGpu(); g->id = nextMat++; }
@@ -553,7 +560,7 @@ void renderFrame(int W, int H, double time) {
     }
     batches.clear(); verts2.clear();
   }
-  sg_end_pass(); const double commitAt = ms(); sg_commit(); lastW = W; lastH = H; const double t1 = ms(); saySlow(t0, t1, t1 - commitAt); static double last = 0, avg = 16; if (last > 0) avg += (t1 - last - avg) * 0.05; last = t1; stats.fps = 1000 / std::max(0.01, avg); stats.cpuMs = t1 - t0;
+  sg_end_pass(); upLate = slow.late; const double commitAt = ms(); sg_commit(); lastW = W; lastH = H; const double t1 = ms(); saySlow(t0, t1, t1 - commitAt); static double last = 0, avg = 16; if (last > 0) avg += (t1 - last - avg) * 0.05; last = t1; stats.fps = 1000 / std::max(0.01, avg); stats.cpuMs = t1 - t0;
 }
 // (a window's frame is read from the screen: platform_web.cpp can, within the frame)
 bool grab(std::vector<uint8_t>& px, int& w, int& h) { if (headless) return false; w = outRT.img.id ? outRT.w : lastW; h = outRT.img.id ? outRT.h : lastH; px.resize((size_t)w * h * 4); return platformRead(outRT.img, w, h, px.data()); }

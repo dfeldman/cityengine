@@ -7,11 +7,13 @@
 #include <fstream>
 #include <shared_mutex>
 #include <sstream>
+#include <typeinfo>
 #include <unordered_set>
 #include "datafs.hpp"
 #include "engine/gd.hpp"
 #include "meshoptimizer.h"
 #include "render.hpp"
+#include "../../geo/stage_ms.hpp"
 
 namespace godot {
 // ---- names and objects (leaked on purpose: glue statics outlive main) -----------------------------------------------------------
@@ -238,7 +240,8 @@ SceneTree* SceneTree::get() { static SceneTree* t = new SceneTree(); return t; }
 void SceneTree::call_group(const StringName& g, const StringName&, const Variant& a) { for (Node* n : groups[*g.p]) if (Node3D* q = dynamic_cast<Node3D*>(n)) q->set_visible((bool)a); }   // (set_visible is the only call the glue makes)
 static void processAll(Node* n, double dt) {
   if (!n->readyDone) { n->readyDone = true; for (size_t i = 0; i < n->kids.size(); i++) processAll(n->kids[i], 0); n->_ready(); if (dt == 0) return; n->_process(dt); return; }
-  n->_process(dt); for (size_t i = 0; i < n->kids.size(); i++) processAll(n->kids[i], dt);
+  if (geo::stage::always) { const double t0 = geo::stage::now(); n->_process(dt); const double d = geo::stage::now() - t0; if (d > 5) geo::stage::add(typeid(*n).name(), d); } else n->_process(dt);
+  for (size_t i = 0; i < n->kids.size(); i++) processAll(n->kids[i], dt);
 }
 void SceneTree::process(double dt) { processAll(root, dt); flush(); }
 void SceneTree::flush() { while (!dead.empty()) { Node* n = dead.back(); dead.pop_back(); n->dying = false; delete n; } }

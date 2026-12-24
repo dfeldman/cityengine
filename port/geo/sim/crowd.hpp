@@ -129,6 +129,7 @@ inline Nearest nearest(const std::vector<Point>& points, Point p) {  // crowd.ts
 class Crowd {
  public:
   double cycling = 1, density = 1;
+  std::function<Point(Point)> deckMiddle;   // PORT-ONLY: a long bridge's walk as the model has it: the map's line runs up to a metre nearer the rail (people walked outside it)
   bool longDecks = false; std::unordered_map<Id, double> deckLook;   // PORT-ONLY: s until the next look at a long bridge's walk (DECK_LONG)
   bool longDeck(const RideEdge& e) const { return longDecks && e.bridge && (e.foot || e.kind == "cycleway") && e.length > DECK_LONG; }
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
@@ -476,12 +477,13 @@ class Crowd {
       const double off = !w.offNow || dt <= 0 ? offGoal : *w.offNow + jsMax(-2.95 * dt, jsMin(2.95 * dt, offGoal - *w.offNow));
       w.offNow = off;
       const double l = lane * w.side + off;
-      w.at = {p.x - dz * l, p.z + dx * l};
+      const Point pm = deckNow && deckMiddle ? deckMiddle(p) : p;   // PORT-ONLY
+      w.at = {pm.x - dz * l, pm.z + dx * l};
       if (w.dog) {
         const double dogOff = jsMax(-halfWalk, jsMin(halfWalk, off + (w.dog->across - w.across) * w.dir));
         const double ld = lane * w.side + dogOff;
         const bool front = std::fabs(dogOff - off) < DOG_MIN_GAP;
-        w.dogAt = front ? w.at : Point{p.x - dz * ld, p.z + dx * ld};
+        w.dogAt = front ? w.at : Point{pm.x - dz * ld, pm.z + dx * ld};
         w.dogLead = front ? DOG_FRONT : 0;
       }
       if (!tramWay.empty() || w.aside > 0) stepAside(w, dt);

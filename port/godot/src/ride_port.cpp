@@ -1081,7 +1081,7 @@ void RidePort::_job() {
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, crowd_level == 0 ? geo::sim::CROWD_none : crowd_level == 1 ? geo::sim::CROWD_some : crowd_level == 2 ? geo::sim::CROWD_busy : geo::sim::CROWD_crowded, gp::rules::zoneProp(m.rideCity.index, "crowd")));
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     m.crowd->fillNear = true;
-    if (m.region == "san-francisco") { m.crowd->longDecks = true; geo::town::carsShare = gq::cfg().townCars; geo::town::folkShare = gq::cfg().townFolk; m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
+    if (m.region == "san-francisco") { m.crowd->longDecks = true; geo::game::attachDeck(*m.crowd, m.rideCity); geo::town::carsShare = gq::cfg().townCars; geo::town::folkShare = gq::cfg().townFolk; m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
     geo::cast::umbrellasUp = lk::state().POUR > 0.5 ? 0.62f : lk::state().POUR > 0 ? 0.15f : 0;
     if (lk::state().POUR > 0.5) m.crowd->density *= 0.45;   // a downpour: most have gone in
@@ -1315,7 +1315,7 @@ void RidePort::_job() {
       if (geo::profOn()) std::fprintf(stderr, "GP_TILE meshed %d,%d %.0f ms\n", out->tx, out->tz, nowMs() - t0);
       std::lock_guard<std::mutex> lk(m.mu); m.pending.push_back(std::move(out)); if (--inHand == 0 && !building) m.busy = false;
     });
-    if (geo::memcap::level >= 2) meshing.wait();   // the cap: one after the other, a lower peak
+    if (geo::memcap::lean || geo::memcap::level >= 2) meshing.wait();   // the cap: one after the other, a lower peak
   }
   if (meshing.valid()) meshing.wait();
 }
@@ -1689,7 +1689,7 @@ void RidePort::_process(double delta) {
         MeshInstance3D* mi = memnew(MeshInstance3D);
         if (md.level) { mi->set_custom_aabb(t.houses); if (md.level == 1) mi->set_visibility_range_end(FAR_HOUSE_M); else mi->set_visibility_range_begin(FAR_HOUSE_M); }
         mi->set_mesh(mesh); mi->set_name(md.style.empty() ? String("ground") : String(("b_" + md.style).c_str()));
-        m.curRoot->add_child(mi);
+        m.curRoot->add_child(mi); t.meshes[m.curIdx].mesh.unref();
       } else if (m.curIdx < np) {
         const gp::Part& pt = t.extra.parts[m.curIdx - nb];
         m.trisBy[pt.mat + (pt.tag.empty() ? "" : "/" + pt.tag)] += pt.nt * std::max<int64_t>(1, pt.ninst);
@@ -1738,9 +1738,9 @@ void RidePort::_process(double delta) {
       if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : obsOn ? ADOPT_FLY_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
-    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; m.trace->update(ax, az); eng::traceGrid(m.trace.get()); { lamps::warmTown() = city.s.rfind("paris", 0) == 0; lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
+    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; { const double q0 = nowMs(); m.trace->update(ax, az); geo::stage::add("trace", nowMs() - q0); } eng::traceGrid(m.trace.get()); { lamps::warmTown() = city.s.rfind("paris", 0) == 0; lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
        nlp::sw(); tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
-    if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
+    if (m.farGround) { const double q0 = nowMs(); m.farGround->frame(this, m.gmats); geo::stage::add("farground", nowMs() - q0); }  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }
 
   // ---- the rider and the chase camera (TS frame -> Godot world: z negated) ----
@@ -1843,6 +1843,7 @@ void RidePort::_process(double delta) {
       godot::Transform3D stand; const bool far = m.skyline && m.skyline->standIn("skyline:Tour Eiffel", stand); geo::CityData* ec = &m.rideCity;
       m.eiffelNight.step(m.simRoot, cam, ts, far ? &stand : nullptr, *ec->proj, [ec](double x, double z) { return ec->heightAt(x, z); }, lk::state().NIGHT, paused ? 0 : delta);
     }
+    if (geo::stage::on()) { using geo::stage::add; add("fine", q1 - q0); add("gmats", p0 - q1); add("shop", p1 - p0); add("statues", p2 - p1); add("skyline", nowMs() - p2); }
     if (geo::profOn() && nowMs() - p0 > 5) std::fprintf(stderr, "GP_PROFILE post shop=%.1f statues=%.1f skyline=%.1f ms\n", p1 - p0, p2 - p1, nowMs() - p2);
     fm0 = nowMs();
     if (m.farMass) {  // game.ts:1143 f.update(cam, city.ringAt.x, city.ringAt.z, force): AGL over the ground under the eye; the hole round the rider's streaming tile
@@ -1929,7 +1930,7 @@ bool RidePort::eat() { if (!I || !I->ddrv) return false; const auto e = I->ddrv-
 // free rider ----
 void RidePort::set_free(bool on) {
   freeOn = on; if (!I || !I->loop) return; Impl& m = *I; if (!m.freeWorld) on = false;
-  if (on && !m.freeRider) { m.freeRider.reset(new geo::ride::FreeRider(*m.nav, *m.graph, *m.frame, *m.freeWorld)); geo::game::attachFree(*m.loop, *m.freeRider); m.nav->hold(0); m.lastAxis = 0; }
+  if (on && !m.freeRider) { m.freeRider.reset(new geo::ride::FreeRider(*m.nav, *m.graph, *m.frame, *m.freeWorld)); geo::game::attachFree(*m.loop, *m.freeRider); geo::game::attachWander(*m.freeRider, m.rideCity); m.nav->hold(0); m.lastAxis = 0; }
   if (!on && m.freeRider) { m.loop->freeStep = nullptr; m.freeWorld->open = nullptr; m.freeWorld->level = nullptr; m.freeRider.reset(); m.frame->ride.set(std::max(0.0, m.out.state.speed)); }
   m.nav->fast = fastWanted && !m.freeRider; set_view(viewWanted);
 }

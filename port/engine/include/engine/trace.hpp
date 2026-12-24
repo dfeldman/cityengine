@@ -17,7 +17,7 @@ void traceHim(float x, float y, float z, bool on);   // the rider seen from behi
 void traceGrid(geo::trace::TraceGrid* g);         // main thread, after each TraceGrid::update (it keeps that frame's dirty rectangles); null: the grid is gone
 // shadows: how many of the three rings (13, 52, 210 m) are drawn; shadowPx: each ring's picture (read once, at the start); mirrorReach: metres from the eye within which glass and lacquer show the city, further they show the sky; mirrorSteps: how far a mirror's ray looks
 // glass (shaders/glass.gdshaderinc): 2 all, 1 no rooms and no depth of frames, 0 also only the sky in it; skyPx: how wide the sky's picture is, read once at the start
-struct TraceOpts { int shadows = 3, shadowPx = 2048, mirrors = 1, mirrorSteps = 110; double mirrorReach = 1e4; bool probes = true, scans = true, lamps = true, on = true; int glass = 2, skyPx = 2048, grass = 2, scanPx = 1024; };   // scanPx: the scanned surfaces, read once at the start; grass (shaders/lawn.gdshaderinc): 0 one flat picture, 1 tufts, 2 blades too
+struct TraceOpts { int shadows = 3, shadowPx = 2048, mirrors = 1, mirrorSteps = 110; double mirrorReach = 1e4; bool probes = true, scans = true, lamps = true, on = true, lean = false; int glass = 2, skyPx = 2048, grass = 2, scanPx = 1024; };   // scanPx: the scanned surfaces, read once at the start; grass (shaders/lawn.gdshaderinc): 0 one flat picture, 1 tufts, 2 blades too
 //   // the graphics settings' part
 TraceOpts& traceOpts();
 }

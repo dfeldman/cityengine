@@ -202,3 +202,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Golden Gate (notes/gg.md): people outside the rail at the south end; dark line in the air by the tower; farthest Marin hills green; Fulton ramp and beach path not ridden; C5: loose grey rods above Isle House (37.819444,-122.372336).
 - Ragged edges (notes/ragged.md): humps in squares, kerb or edging strip round lawns, toothed holes on steep ground (Paris 105,000 m2), LOW look.
 - Dusk: San Francisco very purple-red all over at 37.8078,-122.4750: less tint on asphalt and grass; red brick wall on the quai at 48.8530,2.3520 glows at night.
+- Free riding (geo/ride/wander.hpp): SF start 946,61 stays 504 s downtown; seawall steered against for minutes: bumps and stops.

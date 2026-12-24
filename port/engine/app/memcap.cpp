@@ -2,6 +2,7 @@
 // while, one rung back. The budget is the preset's, or less where the system leaves less. The system's own warning: all rungs at once for a moment, everything free handed back piece by piece, and a lower budget until there is room again.
 // On an iPhone always (--memcap=0: off); elsewhere with --memlimit=MB, which plays a phone whose apps may have that much. GP_MEMWARN=seconds: a warning, made up. Its lines: PHONE-CAP.
 #include "memcap.hpp"
+#include "../../geo/stage_ms.hpp"
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -46,7 +47,7 @@ void step(bool playing) {
   static const bool on = (limit > 0 || most > 0 || fake > 0) && arg("memcap", 1) != 0;
 #endif
   using namespace geo::memcap; if (!on) return; const double t = now(); static double next = 0, begun = t, told = 0; static bool faked = false; static Ladder lad;
-  phone = true; const bool low = gq::cfg().rayScanPx <= 256; lean = low;
+  phone = true; geo::stage::always = true; const bool low = gq::cfg().rayScanPx <= 256; lean = low;
   if (fake > 0 && !faked && playing && t - begun > fake) { faked = true; warned = true; } if (!warned && t < next) return; next = t + 1;
   const double used = footprint(); double left = limit > 0 ? limit - used : 0;
 #if defined(__APPLE__) && TARGET_OS_IPHONE

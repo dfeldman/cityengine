@@ -17,6 +17,11 @@ inline void attachFree(GameLoop& loop, ride::FreeRider& r) {
   l->handsOff = [&r] { return TUNE_HANDS_OFF_SPARED && !r.person(); };
   r.onHit = [l](const ride::FreeHit& h) { if (!h.vehicle && !l->tumbling()) { l->tumble(h.side); if (l->collided) l->collided(); } };
 }
+/** the Golden Gate's walks: their middles lie 11.7 m each side of the model's own axis (landmarks/sf_golden_gate.hpp: guard 9.85, rail 13.5; place and bearing: public/landmarks/san-francisco/bridges.json) */
+inline void attachDeck(sim::Crowd& crowd, const CityData& cd) {
+  if (!cd.proj || cd.regionId == "paris") return; const Point c = cd.proj->toLocal({37.819756, -122.478558}); const double a = -5.259 * 3.14159265358979 / 180, ux = std::sin(a), uz = std::cos(a); constexpr double MID = 11.7, NEAR = 3;
+  crowd.deckMiddle = [=](Point p) { const double o = (p.x - c.x) * uz - (p.z - c.z) * ux, k = std::copysign(MID, o) - o; return std::fabs(k) > NEAR || std::fabs(p.z - c.z) > 1200 ? p : Point{p.x + k * uz, p.z - k * ux}; };
+}
 /** free riding with no goal: the bike leads itself (ride/wander.hpp). Water: the sea and the Seine by the ground's height; sights: the tours' and the ones ridden past */
 inline void attachWander(ride::FreeRider& r, CityData& cd) {
   auto w = std::make_shared<ride::Wander>(r.rides); CityData* c = &cd; const bool sf = cd.regionId != "paris"; const double level = sf ? -85.0 : -5.9;

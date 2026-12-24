@@ -28,6 +28,7 @@ uniform sampler2DArrayShadow tr_shadow : engine_tex, filter_linear, repeat_disab
 #define tr_skyLow b_tr[21].rgb      // ... and what comes back up from the ground
 #define tr_eye b_tr[22].xyz
 #define tr_mirrors b_tr[22].w       // 0: the sky only, 1: the city too
+#define tr_lean (tr_mirrors < -0.5) // LOW (quality rayLean): how open the street is, asked once for a pixel with half the looks. A fifth of LOW's time for a pixel (24 Dec, build/live/notes/low)
 #define tr_reach b_tr[87].x         // metres from the eye within which a mirror shows the city
 #define tr_steps b_tr[87].y
 #define tr_scans (b_tr[87].z > 0.5)
@@ -127,7 +128,7 @@ const float TR_SHUT = 0.5; const float TR_FREE = 1.35;
 vec3 tr_street(vec3 p, vec3 n) {
   if (!tr_on) return vec3(1.0); float l = length(n.xz); vec2 b = l > 0.3 ? n.xz / l : vec2(1.0, 0.0); float a = l > 0.3 ? 0.9 : 2.0944, sum = 0.0;
   for (int i = -1; i <= 1; i++) { float c = cos(a * float(i)), s = sin(a * float(i)), most = 0.0; vec2 d = vec2(b.x * c - b.y * s, b.x * s + b.y * c);
-    for (int k = 0; k < 2; k++) { float r = k == 0 ? 4.0 : 12.0; uvec4 h, v; ivec3 at; if (tr_at(p.xz + d * r, h, v, at) == 2 || h.y == 0u) continue; float up = max(tr_y(h.y) - p.y, 0.0); most = max(most, up / sqrt(up * up + r * r)); }
+    int K = tr_lean ? 1 : 2; for (int k = 0; k < K; k++) { float r = tr_lean ? 7.0 : k == 0 ? 4.0 : 12.0; uvec4 h, v; ivec3 at; if (tr_at(p.xz + d * r, h, v, at) == 2 || h.y == 0u) continue; float up = max(tr_y(h.y) - p.y, 0.0); most = max(most, up / sqrt(up * up + r * r)); }
     sum += 1.0 - most; }
   sum /= 3.0; return mix(TR_SHUT, TR_FREE, sum) * mix(vec3(1.14, 1.0, 0.8), vec3(1.0), sum);   // (what comes off the houses is warmer than the sky)
 }
@@ -207,11 +208,12 @@ vec3 tr_stone(vec3 a) { float m = max(a.r, max(a.g, a.b)); return m > TR_PALE ? 
 vec3 tr_lit(TrMat m, vec3 p, vec3 ng, vec3 n, vec3 v) {
   float nv = max(dot(n, v), 0.02), nl = dot(n, tr_sunDir); if (dot(ng, tr_sunDir) <= 0.0) nl = 0.0; nl = max(nl, 0.0);
   float sh = nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.003 ? tr_sunSeen(p, ng, true) * tr_selfSun : 0.0; vec3 dif = tr_stone(m.alb) * (1.0 - m.metal), f0 = mix(vec3(m.f0), m.alb, m.metal), hv = normalize(v + tr_sunDir);
-  vec3 amb = tr_ambient(p, normalize(mix(n, ng, 0.3))) * m.ao; if (tr_lampN > 0.5) amb += tr_lamps(p, n);
+  vec3 na = normalize(mix(n, ng, 0.3)), st = tr_lean ? tr_street(p, na) : vec3(0.0), least = tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST;
+  vec3 amb = (tr_lean ? max(tr_open(na) * st, least) * tr_glow() : tr_ambient(p, na)) * m.ao; if (tr_lampN > 0.5) amb += tr_lamps(p, n);
   float a = max(m.rough * m.rough, 0.002), a2 = a * a, nh = max(dot(n, hv), 0.0), dd = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (dd * dd), vis = 0.25 / mix(2.0 * nl * nv + 1e-4, nl + nv + 1e-4, a); vec3 F = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
   vec3 rad = dif * amb + tr_sun * nl * sh * (dif + min(D * vis, 60.0) * F), r = reflect(-v, n), k = f0 + (max(vec3(1.0 - m.rough), f0) - f0) * pow(1.0 - nv, 5.0);
   if (dot(r, ng) < 0.02) r = normalize(r + ng * (0.04 - dot(r, ng)));
-  vec3 env = tr_ambient(p, r) * m.ao; if (m.mirror > 0.0) env = mix(env, tr_mirror(p + ng * 0.12, r), m.mirror);
+  vec3 env = (tr_lean ? max(tr_open(r) * st, least) * tr_glow() : tr_ambient(p, r)) * m.ao; if (m.mirror > 0.0) env = mix(env, tr_mirror(p + ng * 0.12, r), m.mirror);
   rad += env * k + m.shine;
   if (m.coat > 0.0) { float Fc = m.coat * (0.045 + 0.955 * pow(1.0 - max(dot(ng, v), 0.02), 5.0)); rad = rad * (1.0 - Fc) + tr_mirror(p + ng * 0.12, reflect(-v, ng)) * Fc + tr_sun * m.coat * pow(max(dot(ng, hv), 0.0), 1800.0) * 9.0 * sh; }
   return rad;
