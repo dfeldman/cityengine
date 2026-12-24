@@ -228,7 +228,7 @@ std::vector<Option>& all() {
   // HUD layout
   add({"hidden", "HUD layout", "Display (key K)", {{0, nullptr, "Shown"}, {1, nullptr, "Hidden"}}, false, [] { setHidden(settings::get("hidden", 0.0) > 0); }});
   for (auto& e : ELEMENTS) { if (std::string(e.key) == "hud.time") add({e.key, "HUD layout", e.label, three, false, nullptr, [] { return yes(playMode() != "couch"); }}); else add({e.key, "HUD layout", e.label, two}); }
-  add({"hud.size", "HUD layout", "Size", {{0.8, nullptr, "Small"}, {1, nullptr, "Normal"}, {1.35, nullptr, "Large"}}, false, [] { ui::size(settings::get("hud.size", 1.0)); }, nullptr, 1});
+  add({"hud.size", "HUD layout", "Size", {{0.8, nullptr, "Small"}, {1, nullptr, "Normal"}, {1.35, nullptr, "Large"}, {2.2, nullptr, "TV"}}, false, [] { ui::size(settings::get("hud.size", 1.0)); }, nullptr, 1});
   add({"hud.position", "HUD layout", "Numbers at", {{0, "top", "Top"}, {0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom", "Bottom"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
   add({"hud.order_at", "HUD layout", "Order card at", {{0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
   add({"hud.opacity", "HUD layout", "Panels", {{0, nullptr, "Clear"}, {0.4, nullptr, "Light"}, {0.8, nullptr, "Usual"}, {1, nullptr, "Solid"}}, false, [] { ui::opacity(settings::get("hud.opacity", 0.8)); }, nullptr, 2});

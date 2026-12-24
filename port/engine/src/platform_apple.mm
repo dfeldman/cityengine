@@ -22,6 +22,7 @@
 #include "ui/menu.hpp"
 #include "platform.hpp"
 #include "render.hpp"
+#include "../../geo/mem_cap.hpp"
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
 #define SOKOL_METAL
 #define SOKOL_NO_ENTRY
@@ -100,8 +101,11 @@ void platformGauge(bool on, bool passes) {
   { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; passTimes.by.clear(); } profOn = on; wholeOnly = on && !passes;
 #if TARGET_OS_IPHONE
   UIApplication.sharedApplication.idleTimerDisabled = YES;
-  static bool told = false; if (!std::exchange(told, true)) for (NSNotificationName n : {UISceneWillDeactivateNotification, UISceneDidActivateNotification, UISceneDidEnterBackgroundNotification, UISceneWillEnterForegroundNotification})   // what the system did to the game, in the ride's log: a soak once stood still and nothing said why
+  static bool told = false; if (!std::exchange(told, true)) {
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:nil usingBlock:^(NSNotification*) { geo::memcap::warned = true; std::printf("PHONE-APP %.1f memory warning\n", app::now()); std::fflush(stdout); }];
+    for (NSNotificationName n : {UISceneWillDeactivateNotification, UISceneDidActivateNotification, UISceneDidEnterBackgroundNotification, UISceneWillEnterForegroundNotification})   // what the system did to the game, in the ride's log: a soak once stood still and nothing said why
     [NSNotificationCenter.defaultCenter addObserverForName:n object:nil queue:nil usingBlock:^(NSNotification* q) { std::printf("PHONE-APP %.1f %s\n", app::now(), q.name.UTF8String); std::fflush(stdout); }];
+  }
   if (const char* turn = std::getenv("GP_TURN"); on && turn) if (@available(iOS 16.0, *)) {   // a measured ride on its side with the phone lying flat: left or right (tools/phone.sh, TURN=)
     static bool once = false; if (UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); w && !std::exchange(once, true)) { UIWindowSceneGeometryPreferencesIOS* p = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:turn[0] == 'l' ? UIInterfaceOrientationMaskLandscapeLeft : UIInterfaceOrientationMaskLandscapeRight]; [w.windowScene requestGeometryUpdateWithPreferences:p errorHandler:^(NSError* e) { std::printf("PHONE-TURN %s\n", e.localizedDescription.UTF8String); }]; }
   }
@@ -139,6 +143,7 @@ static std::string profStop() {
   profOn = false; std::lock_guard<std::mutex> g(passTimes.mu); const double n = std::max(1, passTimes.frames); char b[96]; std::snprintf(b, sizeof b, "gpu=%.2f", passTimes.gpu / n); std::string s = b; for (auto& p : passTimes.by) { std::snprintf(b, sizeof b, " | %s %.2f+%.2f", p.first.c_str(), p.second.v / n, p.second.f / n); s += b; } return s;
 }
 bool platformClipZeroOne() { return true; }
+bool platformBufferRead(sg_buffer b, void* out, size_t n) { const sg_mtl_buffer_info i = sg_mtl_query_buffer_info(b); id<MTLBuffer> m = (__bridge id<MTLBuffer>)i.buf[i.active_slot]; if (!m || m.storageMode == MTLStorageModePrivate || m.length < n) return false; std::memcpy(out, m.contents, n); return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   if (!img.id) return false;
   @autoreleasepool {

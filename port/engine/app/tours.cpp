@@ -10,6 +10,7 @@
 #include "game/tours_data.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
+#include "ui/stage.hpp"
 #include "sokol_app.h"   // key codes only
 #include "transit.hpp"
 #include "ui/jobs.hpp"
@@ -98,11 +99,12 @@ static void drawPick() {
   }
   scroll(list, nullptr, 0); clip(nullptr); if (sum > list.h + 1) box({r.right() - 6 * U, list.y + list.h * pick.at / sum, 3 * U, list.h * list.h / sum}, 1.5f * U, {255, 255, 255, 70}); if (!finger()) text(r.cx(), r.foot() - 14 * U, "Up and down choose  \u00b7  Enter rides  \u00b7  Esc goes back", 11 * U, false, MUTED, 0);
 }
+static bool waits = false;   // the card is not up yet (ui/stage.hpp): its time stands
 /** bottom left over the energy; on an upright screen under the numbers */
 static void drawCard() {
-  const float U = u(), P = 14 * U, W = std::min(screen().w - 2 * EDGE * U, CARD_W * U), in = W - 2 * P; const Rect s = screen(); const auto name = wrap(card.name, 18 * U, true, in, 2), words = wrap(card.text, 13 * U, false, in, 6); const float a = (float)std::clamp(card.left / 0.4, 0.0, 1.0);
+  const float U = u(), P = 14 * U, W = std::min(screen().w - 2 * EDGE * U, CARD_W * U), in = W - 2 * P; const Rect s = screen(); const auto name = wrap(card.name, 18 * U, true, in, 2), words = wrap(card.text, 13 * U, false, in, 3); const float a = (float)std::clamp(card.left / 0.4, 0.0, 1.0);
   const std::string by = transitState(); const bool pill = by.find(" station=") != std::string::npos || by.find("prompt=''") == std::string::npos;   // a pill of the transit's: the card stands clear of it
-  const float H = 2 * P + 20 * U + name.size() * 22 * U + words.size() * 17.5f * U + (card.next.empty() ? 0 : 20 * U) + (card.end ? 50 * U : 0); const Rect r{s.x + EDGE * U, portrait() ? std::max(hudTop(), s.y) + 46 * U : s.foot() - (EDGE + 40 + (pill ? 44 : 0)) * U - H, W, H}; box(r, 16 * U, SOLID.with(a)); ring(r, 16 * U, 1.2f * U, LINE.with(a)); hit(r, nullptr);
+  const float H = 2 * P + 20 * U + name.size() * 22 * U + words.size() * 17.5f * U + (card.next.empty() ? 0 : 20 * U) + (card.end ? 50 * U : 0); Rect r{s.x + EDGE * U, portrait() ? std::max(hudTop(), s.y) + 46 * U : s.foot() - (EDGE + 40 + (pill ? 50 : 0)) * U - H, W, H}; if (!portrait() && r.right() > s.cx() - 110 * U) r.y = std::min(r.y, args().h - hudFoot() - 8 * U - H); box(r, 16 * U, SOLID.with(a)); ring(r, 16 * U, 1.2f * U, LINE.with(a)); hit(r, nullptr);
   const float pw = width(card.pill, 11 * U, true) + 16 * U; box({r.x + P, r.y + P - 2 * U, pw, 19 * U}, 10 * U, AMBER.with(a)); text(r.x + P + pw / 2, r.y + P + 7.5f * U, card.pill, 11 * U, true, DARK.with(a), 0); { const Rect b{r.right() - 40 * U, r.y + 2 * U, 38 * U, 36 * U}; icon(CLOSE, b.cx(), b.cy(), 14 * U, MUTED.with(a)); hit(b, [] { if (card.end) freeRide(); card.on = false; }); }
   float y = r.y + P + 33 * U; for (auto& l : name) { text(r.x + P, y, l, 18 * U, true, INK.with(a)); y += 22 * U; } y -= 1 * U; for (auto& l : words) { text(r.x + P, y, l, 13 * U, false, INK.with(a)); y += 17.5f * U; }
   if (card.end) { const float g = 6 * U, w = (in - 2 * g) / 3; const Rect b{r.x + P, y - 2 * U, w, 38 * U}; button(b, "Keep riding", "", GO, [] { freeRide(); }); button({b.x + w + g, b.y, w, b.h}, "Another", "", QUIET, toursPick); button({b.x + 2 * (w + g), b.y, w, b.h}, "End ride", "", QUIET, [] { card.on = false; menu::endRide(); }); y += 48 * U; }
@@ -142,13 +144,12 @@ void toursStep(double dt) {
   if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : toursFor(cityIs).tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
   if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > PICK_S) shut(); }
   else if (!loading() && !ride->get_paused()) {
-    guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; if (card.on && (card.left -= w) <= 0) { if (card.end) freeRide(); card.on = false; }
+    guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; if (card.on && !waits && (card.left -= w) <= 0) { if (card.end) freeRide(); card.on = false; }
     if (endIn >= 0 && (endIn -= w) <= 0) { endIn = -1; card = {true, true, END_S, "Tour complete", endName, endText, "Rides on by itself"}; }
   }
-  lastM = h.dist; lastS = h.sim; if (args().mode == HEADLESS || loading() || mapOn() || menu::isOpen()) return; static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1";
-  if (pick.on) drawPick(); else if (!hidden() && !off && !viewOn()) { drawLine(h); if (card.on) drawCard(); }
+  waits = false; lastM = h.dist; lastS = h.sim; if (args().mode == HEADLESS || loading() || mapOn() || menu::isOpen()) return; static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1";
+  if (pick.on) drawPick(); else if (!hidden() && !off && !viewOn()) { drawLine(h); if (card.on) { waits = !stage::ask(stage::STOP); if (!waits) drawCard(); } }
 }
-bool toursCard() { return card.on; }   // a stop's card is up: the landmark note would lie under it
 std::string toursState() {
   std::string s = std::string(" tour=") + (guide ? guide->tour.id : "no"); if (guide) { const StopAt* t = guide->upcoming(); s += " stop=" + std::to_string(t ? t->n : guide->count()) + "/" + std::to_string(guide->count()) + " left=" + std::to_string((int)(ride ? ride->route_left() : -1)); }
   if (card.on) s += " card='" + card.pill + ": " + card.name + "'"; if (pick.on) s += " picker=" + std::to_string(pick.focus) + "/" + std::to_string(rows.size()) + (pick.focus < (int)rows.size() ? " '" + rows[(size_t)pick.focus].name + "'" : ""); if (asked) s += " tour_over=" + std::to_string((int)over); return s;

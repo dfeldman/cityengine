@@ -8,6 +8,7 @@
 #include "../../geo/statues.hpp"
 #include "../../geo/landmarks/rich_switch.hpp"
 #include "../../geo/tune.hpp"
+#include "../../geo/mem_cap.hpp"
 #include "../../geo/vases.hpp"
 #include "../../geo/bridge_masks.hpp"
 #include "../../geo/ride/overrides.hpp"
@@ -489,7 +490,7 @@ void StatuePool::tick(double dt, double x, double z) {
     if ((int)wanted.size() >= q.statueMaxPlaced) break;
     const std::string k = gs::keyFor(S.entries[i], lodOf(i), S.models);
     if (k.empty()) { if (!S.entries[i].asset.empty()) { m.slots[i].failed = true; m.why(0, S.entries[i].asset); } continue; }
-    if (!keys.count(k) && (int)keys.size() >= q.statueMaxLoaded) continue;
+    if (!keys.count(k) && (int)keys.size() >= geo::memcap::fewer(q.statueMaxLoaded)) continue;
     keys.insert(k); wanted.insert(i); wantKey[i] = k;
   }
   auto release = [&](Impl::Slot& s, const std::string& key) {
@@ -509,7 +510,7 @@ void StatuePool::tick(double dt, double x, double z) {
     if (!s.holder) continue;
     const bool farAway = dist(i) > slotRange(S.entries[i]) * (1 + gs::LOD_HYSTERESIS);
     const bool waiting = std::any_of(wanted.begin(), wanted.end(), [&](size_t w) { return !m.slots[w].holder; });
-    const bool crowded = !wanted.count(i) && waiting && ((int)m.models.size() >= q.statueMaxLoaded || m.copiesNow() >= q.statueMaxPlaced);
+    const bool crowded = !wanted.count(i) && waiting && ((int)m.models.size() >= geo::memcap::fewer(q.statueMaxLoaded) || m.copiesNow() >= q.statueMaxPlaced);
     if (farAway || crowded) unload(s);
   }
   // copies of loaded files go in (a few a tick); a missing file is read, one at a time
@@ -521,7 +522,7 @@ void StatuePool::tick(double dt, double x, double z) {
     auto it = m.models.find(k);
     if (it == m.models.end()) {
       if (m.inflight >= 2) continue;
-      if (!(s.holder) && (int)m.models.size() >= q.statueMaxLoaded) continue;
+      if (!(s.holder) && (int)m.models.size() >= geo::memcap::fewer(q.statueMaxLoaded)) continue;
       // the file: the asset's LOD under the kit, or a hand-made GLB under public/models
       std::string path;
       if (e.asset.empty()) path = S.repo + "/public/models/" + e.model;

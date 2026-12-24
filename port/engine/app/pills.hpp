@@ -6,7 +6,7 @@
 namespace app::pills {
 enum Style { AMBER, DARK };                                   // hud.ts .sr-transit / .sr-action
 void begin(bool show);                                        // once a frame, before the pills are given; show: the display is on (K)
-void add(const std::string& words, Style s, std::function<void()> press);   // stacked over the job line, the first at the bottom
+void add(const std::string& words, Style s, std::function<void()> press, bool wayOut = false);   // over the ways on. An invitation takes its turn (ui/stage.hpp); wayOut: always there, or a finger could not get off again
 void card(const std::string& title, const std::string& sub, const std::vector<std::pair<std::string, std::function<void()>>>& rows);   // in the middle; each row a button
 void fade(float a);                                           // black over everything
 bool over(float x, float y);                                  // true: a press there would be one

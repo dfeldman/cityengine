@@ -45,8 +45,8 @@ inline const ObservePoint* nearTop(const std::vector<ObservePoint>& all, double 
 }
 /** what the pill offers (game.ts:3117) */
 inline std::string offerText(const ObservePoint& o, bool touch) {
-  std::string w = o.obscura ? "look in " + o.name : o.skyspace ? "sit in " + o.name : o.aloft ? "observe from " + o.name + ", aloft" : "observe from the top of " + o.name;
-  if (!touch) return "Press O to " + w; w[0] = (char)std::toupper((unsigned char)w[0]); return w;
+  std::string w = o.obscura ? "look in " + o.name : o.skyspace ? "sit in " + o.name : o.aloft ? "view from over " + o.name : "view from " + o.name;
+  if (!touch) return "O \u00b7 " + w; w[0] = (char)std::toupper((unsigned char)w[0]); return w;
 }
 struct Banner { std::string title, sub; };
 inline Banner upBanner(const ObservePoint& o, bool touch) {

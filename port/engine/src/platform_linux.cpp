@@ -61,6 +61,7 @@ const char* platformSlang() { return "glsl430"; }
 bool platformCanBake() { return std::getenv("ENGINE_NO_BAKE") == nullptr; }
 std::string eng::userHome() { const char* h = std::getenv("HOME"); const std::string d = std::string(h ? h : "/tmp") + "/.cityride"; mkdir(d.c_str(), 0755); return d; }
 void platformReady() { glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE); clip01 = true; }   // reverse-Z needs z in 0..w (platform_web.cpp)
+bool platformBufferRead(sg_buffer b, void* out, size_t n) { const sg_gl_buffer_info i = sg_gl_query_buffer_info(b); const GLuint id = i.buf[i.active_slot]; if (!id) return false; if (n) { glBindBuffer(GL_COPY_READ_BUFFER, id); glGetBufferSubData(GL_COPY_READ_BUFFER, 0, (GLsizeiptr)n, out); glBindBuffer(GL_COPY_READ_BUFFER, 0); } return true; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   if (!img.id) return false; GLuint f = 0; const sg_gl_image_info i = sg_gl_query_image_info(img); glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, i.tex[i.active_slot], 0);
   const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; if (ok) { glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out); }

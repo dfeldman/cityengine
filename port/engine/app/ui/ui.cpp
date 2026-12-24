@@ -14,12 +14,13 @@
 #include "text.hpp"
 extern const unsigned char kFoodPng[]; extern const unsigned kFoodPngLen;   // tools/embed.py
 namespace app::ui {
-constexpr float TAU = 6.2831853f, SHORT = 390, GROW = 1400, U_MIN = 0.8f, CAP = 0.357f, SLOP = 8;   // SHORT: the short side, in points, up to which one point is one; past it u() grows by 1 in GROW points. CAP: half the height of the capitals
+constexpr float TAU = 6.2831853f, SHORT = 390, GROW = 1400, U_MIN = 0.8f, CAP = 0.357f, SLOP = 8, ROOM = 330;   // SHORT: the short side, in points, up to which one point is one; past it u() grows by 1 in GROW points. CAP: half the height of the capitals
 static float scale = 1, own = 1; static std::vector<eng::Vert2D> v; static eng::Clip2D clipNow; static bool byFinger = false;
 void size(double k) { own = (float)k; }
 static float solid = 0.8f; void opacity(double k) { solid = (float)k; } Col panel() { return {18, 22, 30, (uint8_t)(255 * solid)}; }
 void frame() {
-  const Args& a = args(); const float s = std::min(a.w, a.h) / std::max(0.5f, a.dpi); scale = std::max(U_MIN, (s <= SHORT ? s / SHORT : 1 + (s - SHORT) / GROW) * own) * std::max(0.5f, a.dpi);
+  const Args& a = args(); const float s = std::min(a.w, a.h) / std::max(0.5f, a.dpi), base = s <= SHORT ? s / SHORT : 1 + (s - SHORT) / GROW; const char* e = std::getenv("GP_HUD_SIZE"); const float k = e ? (float)std::atof(e) : own;   // (GP_HUD_SIZE, GP_HANDHELD: test aids)
+  scale = std::max(U_MIN, k > 1 ? std::min(base * k, std::max(base, s / ROOM)) : base * k) * std::max(0.5f, a.dpi);   // (ROOM: made larger, the short side still holds that many points, or the cards would meet)
   extern void atlasFrame(); atlasFrame(); extern void pressFrame(); pressFrame(); v.clear(); clipNow = {};
 }
 float u() { return scale; }
@@ -141,7 +142,7 @@ bool handheld() {
 #elif defined(__EMSCRIPTEN__)
   static const bool on = MAIN_THREAD_EM_ASM_INT({ return typeof matchMedia == 'function' && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches ? 1 : 0; }) != 0; return on;
 #else
-  return false;
+  static const bool on = std::getenv("GP_HANDHELD") != nullptr; return on;
 #endif
 }
 bool finger() { return byFinger || handheld(); } void finger(bool on) { byFinger = on; }

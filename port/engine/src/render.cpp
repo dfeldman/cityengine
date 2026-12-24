@@ -17,6 +17,8 @@
 #include "astcenc.h"
 #include "stb_dxt.h"
 #include "surf_pack.hpp"
+#include "meshoptimizer.h"
+#include "mem_cap.hpp"
 #include "datafs.hpp"
 #include "tune.hpp"
 #include "engine/gd.hpp"
@@ -37,11 +39,12 @@ namespace eng { Stats stats; float dbg[12] = {}; }   // dbg 0: a shader id not d
 namespace {
 // (never destroyed: a static picture, text say, is let go after them when the program ends)
 std::mutex& dropMu = *new std::mutex; std::vector<sg_buffer>& dropBuf = *new std::vector<sg_buffer>; std::vector<std::pair<sg_image, sg_view>>& dropTex = *new std::vector<std::pair<sg_image, sg_view>>; bool headless = false, up = false;
+std::atomic<int64_t> packedBytes{0}, instBytes{0};
 std::vector<godot::MaterialGpu*>& dropMat = *new std::vector<godot::MaterialGpu*>; std::vector<godot::GpuInstances*>& dropInst = *new std::vector<godot::GpuInstances*>;
 }
 namespace godot {
 struct GpuTexture { sg_image img{}; sg_view view{}; int64_t bytes = 0; ~GpuTexture() { if (img.id) { std::lock_guard<std::mutex> g(dropMu); dropTex.push_back({img, view}); eng::stats.texBytes -= bytes; } } };
-struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; ~GpuSurface() { std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
+struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; double drawn = 0; size_t nv = 0, stride = 0, ibSize = 0; bool wide = false, never = false; std::vector<uint8_t> pv, pi;   /* pv, pi: packed, off the card (idle.inl) */ ~GpuSurface() { packedBytes -= (int64_t)(pv.size() + pi.size()); std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
 struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t lastDirty = -1000, streamedAt = -1; size_t streamOff = 0; };
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
 struct Block { int slot, size; std::vector<Member> m; };
@@ -252,6 +255,8 @@ static GpuTexture* textureOf(Texture2D* t) {
   const Image& a = *ims[0].ptr(); sg_image_desc d{}; d.type = t->array ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; d.width = a.w; d.height = a.h; d.num_slices = t->array ? (int)ims.size() : 1; d.num_mipmaps = a.mips ? Image::levels(a.w, a.h) : 1; d.pixel_format = pixelFormat(a.fmt);
   if (d.pixel_format == SG_PIXELFORMAT_NONE || !sg_query_pixelformat(d.pixel_format).sample) { static int said = 0; if (said++ < 8) std::fprintf(stderr, "engine: no texture format for %d (%dx%d)\n", (int)a.fmt, a.w, a.h); { std::lock_guard<std::mutex> g(t->mu); t->pending.clear(); } return t->gpu; }   // (asked every draw: it filled a log with millions of lines)
   std::vector<uint8_t> all; if (ims.size() == 1) { d.data = {a.data.ptr(), (size_t)a.data.size()}; } else { int64_t at = 0; for (int l = 0; l < d.num_mipmaps; l++) { const int64_t n = Image::levelBytes(a.fmt, std::max(1, a.w >> l), std::max(1, a.h >> l)); for (auto& i : ims) { if (i->fmt != a.fmt || i->w != a.w || i->h != a.h || i->data.size() < at + n) { std::fprintf(stderr, "engine: an array texture's layers differ\n"); return t->gpu; } all.insert(all.end(), i->data.ptr() + at, i->data.ptr() + at + n); } at += n; } d.data = {all.data(), all.size()}; }
+  if (const int big = geo::memcap::level >= 4 ? 1024 : geo::memcap::level >= 3 ? 2048 : 0; big && d.num_mipmaps > 3 && std::max(d.width, d.height) >= big && d.width % 16 == 0 && d.height % 16 == 0) {   // the memory cap: from now on without their largest level
+    const size_t skip = (size_t)Image::levelBytes(a.fmt, a.w, a.h) * ims.size(); d.data = {(const uint8_t*)d.data.ptr + skip, d.data.size - skip}; d.width /= 2; d.height /= 2; d.num_mipmaps--; }
   GpuTexture* g = new GpuTexture(); g->img = sg_make_image(&d); sg_view_desc v{}; v.texture.image = g->img; g->view = sg_make_view(&v); g->bytes = (int64_t)d.data.size; stats.texBytes += g->bytes; delete t->gpu; return t->gpu = g;
 }
 /** each index list in two parts, the triangles without holes first (Surface::plain says how many indices): the GPU skips hidden surfaces only where a shader has no `discard`. ENGINE_UP: they also face up, so their backs can be culled */
@@ -269,9 +274,11 @@ static void surfaceSplit(Surface& s, const GpuShader& g) {
   }
   (void)w;
 }
+#include "idle.inl"
 static void surfaceUp(Surface& s, const GpuShader& sh) {
-  if (s.gpu || !s.nv) return; s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
+  if (s.gpu) { s.gpu->drawn = shownAt; if (!s.gpu->vb.id) wake(*s.gpu); return; } if (!s.nv) return; s.unpark(); if (sh.up || !sh.cuts.empty()) surfaceSplit(s, sh); auto g = std::make_shared<GpuSurface>(); sg_buffer_desc d{}; d.usage.vertex_buffer = true; d.data = {s.vb.data(), s.vb.size()}; g->vb = sg_make_buffer(&d);
   while (s.ib.size() & 3) s.ib.push_back(0); d = {}; d.usage.index_buffer = true; d.data = {s.ib.data(), s.ib.size()}; g->ib = sg_make_buffer(&d);
+  g->nv = (size_t)s.nv; g->stride = (size_t)s.stride; g->ibSize = s.ib.size(); g->wide = s.wide; g->drawn = shownAt; g->never = g->stride % 4 || g->stride > 256 || !g->ibSize; kept.push_back(g);
   g->bytes = (int64_t)(s.vb.size() + s.ib.size()); stats.bufBytes += g->bytes; std::vector<uint8_t>().swap(s.vb); std::vector<uint8_t>().swap(s.ib); s.gpu = g;
 }
 static size_t streamPut(const void* p, size_t n) { const size_t at = stream.size(); stream.resize(at + n); std::memcpy(stream.data() + at, p, n); return at; }
@@ -313,13 +320,13 @@ static void add(GeometryInstance3D* n, Mesh* mesh, MultiMesh* mm) {
   if (mm) {
     icount = mm->shown(); if (icount <= 0) return; iflags = (mm->colors ? 1 : 0) | (mm->custom ? 2 : 0); GpuInstances* g = mm->gpu; if (!g) g = mm->gpu = new GpuInstances(); const size_t st = (size_t)mm->stride() * 4;
     const bool moved = !(x.basis.rows[0] == Vector3(1, 0, 0) && x.basis.rows[1] == Vector3(0, 1, 0) && x.basis.rows[2] == Vector3(0, 0, 1) && x.origin == Vector3());
-    if (mm->dirty) { mm->dirty = false; g->churn = frameNo - g->lastDirty < SETTLE_FRAMES ? g->churn + 1 : 0; g->lastDirty = frameNo; if (g->buf.id) { std::lock_guard<std::mutex> l(dropMu); dropBuf.push_back(g->buf); stats.bufBytes -= g->bytes; g->buf = {}; } }
+    if (mm->dirty) { mm->dirty = false; g->churn = frameNo - g->lastDirty < SETTLE_FRAMES ? g->churn + 1 : 0; g->lastDirty = frameNo; if (g->buf.id) { std::lock_guard<std::mutex> l(dropMu); dropBuf.push_back(g->buf); stats.bufBytes -= g->bytes; instBytes -= g->bytes; g->buf = {}; } }
     if (moved || g->churn > STREAM_AFTER) {   // moving: this frame's stream (a node's own transform is folded into the instances here)
       if (g->churn > STREAM_AFTER && frameNo - g->lastDirty > SETTLE_FRAMES) g->churn = 0;
       if (moved || g->streamedAt != frameNo) { const size_t at = streamPut(mm->buf.ptr(), (size_t)icount * st); if (moved) for (int i = 0; i < icount; i++) { float* q = (float*)(stream.data() + at + (size_t)i * st); Transform3D t; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) t.basis.rows[r][c] = q[r * 4 + c]; t.origin[r] = q[r * 4 + 3]; } t = x * t; for (int r = 0; r < 3; r++) { for (int c = 0; c < 3; c++) q[r * 4 + c] = t.basis.rows[r][c]; q[r * 4 + 3] = t.origin[r]; } } g->streamOff = at; g->streamedAt = moved ? -1 : frameNo; }
       ioff = g->streamOff;
     } else {
-      if (!g->buf.id) { sg_buffer_desc bd{}; bd.usage.vertex_buffer = true; bd.data = {mm->buf.ptr(), (size_t)mm->count * st}; g->buf = sg_make_buffer(&bd); g->bytes = (int64_t)bd.data.size; stats.bufBytes += g->bytes; }
+      if (!g->buf.id) { sg_buffer_desc bd{}; bd.usage.vertex_buffer = true; bd.data = {mm->buf.ptr(), (size_t)mm->count * st}; g->buf = sg_make_buffer(&bd); g->bytes = (int64_t)bd.data.size; stats.bufBytes += g->bytes; instBytes += g->bytes; }
       ib = g->buf;
     }
   }
@@ -404,7 +411,7 @@ static int64_t drawList(const std::vector<Draw>& list, const Frame& f, bool cast
 }
 static void drain() {
   std::vector<sg_buffer> b; std::vector<std::pair<sg_image, sg_view>> t; std::vector<MaterialGpu*> m; std::vector<GpuInstances*> in; { std::lock_guard<std::mutex> g(dropMu); b.swap(dropBuf); t.swap(dropTex); m.swap(dropMat); in.swap(dropInst); }
-  for (auto* x : m) delete x; for (auto* x : in) { if (x->buf.id) { sg_destroy_buffer(x->buf); stats.bufBytes -= x->bytes; } delete x; } for (auto& x : b) if (x.id) sg_destroy_buffer(x); for (auto& x : t) { sg_destroy_view(x.second); sg_destroy_image(x.first); }
+  for (auto* x : m) delete x; for (auto* x : in) { if (x->buf.id) { sg_destroy_buffer(x->buf); stats.bufBytes -= x->bytes; instBytes -= x->bytes; } delete x; } for (auto& x : b) if (x.id) sg_destroy_buffer(x); for (auto& x : t) { sg_destroy_view(x.second); sg_destroy_image(x.first); }
 }
 static double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 
@@ -426,7 +433,7 @@ void renderFrame(int W, int H, double time) {
 #ifdef __EMSCRIPTEN__
   shadersPoll();
 #endif
-  const double t0 = ms(); frameNo++; Window* root = SceneTree::get()->root; Camera3D* cam = root->cam; if (!cam || W < 1 || H < 1) return; drain();
+  const double t0 = ms(); frameNo++; shownAt = t0; Window* root = SceneTree::get()->root; Camera3D* cam = root->cam; if (!cam || W < 1 || H < 1) return; idleStep(t0); drain();
   const Environment dflt; const Environment* env = root->world->env.is_valid() ? root->world->env.ptr() : &dflt;
   const float sc3 = dbg[2] > 0 ? dbg[2] : root->scale3d; const int w = std::max(1, (int)std::lround(W * sc3)), h = std::max(1, (int)std::lround(H * sc3)); int samples = root->msaa == Viewport::MSAA_DISABLED ? 1 : root->msaa == Viewport::MSAA_2X ? 2 : 4; if (!sg_query_pixelformat(HDR).msaa) samples = 1; if (sg_query_backend() == SG_BACKEND_GLES3 && samples == 2) samples = 4;
   if (dbg[1] > 0) samples = (int)dbg[1]; samples = platformSamples(samples); sceneT = {HDR, DEPTH, samples};

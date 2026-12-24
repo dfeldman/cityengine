@@ -14,6 +14,7 @@ sg_environment platformEnvironment();
 void platformReady();                 // after sg_setup
 bool platformSwapchain(sg_swapchain& s);   // false: no window
 bool platformClipZeroOne();           // clip z is 0..w
+bool platformBufferRead(sg_buffer b, void* out, size_t n);   // a buffer that is never written again; false where it cannot be read
 bool platformRead(sg_image img, int w, int h, uint8_t* rgba);   // of the last committed frame
 int platformSamples(int n);            // the MSAA the GPU has for n: the simulator's has 4 but not 2
 void platformAudioMix();              // the phone: beside the player's own music, silent with the ring switch

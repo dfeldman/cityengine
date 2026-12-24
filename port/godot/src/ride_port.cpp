@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <chrono>
 #include "prof.hpp"
+#include "../../geo/mem_cap.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <deque>
@@ -1105,10 +1106,11 @@ void RidePort::_job() {
     auto cheb = [](const TKey& a, const TKey& b) { return std::max(std::abs(a.first - b.first), std::abs(a.second - b.second)); };
     // game.ts:937 drop what is out of range (one ring past the data ring, so a rider along a boundary does not thrash)
     if (hf) {
-      std::vector<TKey> far; for (const TKey& k : m.ingested) if (cheb(k, f) > m.dataRing + DATA_KEEP) far.push_back(k); for (const TKey& k : far) forgetTile(m, k);
+      std::vector<TKey> far; for (const TKey& k : m.ingested) if (cheb(k, f) > m.dataRing + (int)geo::memcap::keep(DATA_KEEP)) far.push_back(k); for (const TKey& k : far) forgetTile(m, k);
       static const double trimEvery = std::getenv("GP_TRIMHEAP") ? std::atof(std::getenv("GP_TRIMHEAP")) : TRIM_EVERY_S;
       static double lastTrim = 0;
       if (!far.empty()) m.trimDue = true;
+      if (const int mb = geo::memcap::trim.exchange(0)) geo::trimHeap(mb < 0 ? 0 : (size_t)mb << 20);   // the memory cap (app/memcap.cpp)
       if (m.trimDue && trimEvery > 0 && nowMs() - lastTrim >= trimEvery * 1000) {
         static const size_t goal = std::getenv("GP_TRIMGOAL") ? (size_t)std::atof(std::getenv("GP_TRIMGOAL")) << 20 : (size_t)TRIM_GOAL_MB << 20;
         const double t0 = nowMs(); m.trimT0 = t0; m.trimT1 = t0 + 1e9; geo::trimHeap(goal); lastTrim = nowMs(); m.trimT1 = lastTrim; m.trimDue = false;
@@ -1300,6 +1302,7 @@ void RidePort::_job() {
       if (geo::profOn()) std::fprintf(stderr, "GP_TILE meshed %d,%d %.0f ms\n", out->tx, out->tz, nowMs() - t0);
       std::lock_guard<std::mutex> lk(m.mu); m.pending.push_back(std::move(out)); if (--inHand == 0 && !building) m.busy = false;
     });
+    if (geo::memcap::level >= 2) meshing.wait();   // the cap: one after the other, a lower peak
   }
   if (meshing.valid()) meshing.wait();
 }
@@ -1618,7 +1621,7 @@ void RidePort::_process(double delta) {
     auto dist = [&](const TKey& k) { return std::max(std::abs(k.first - rt.first), std::abs(k.second - rt.second)); };
     // drop (one per frame)
     for (auto it = m.tiles.begin(); it != m.tiles.end(); ++it) {
-      if (dist(it->first) > view_ring + gq::cfg().viewKeep) {
+      if (dist(it->first) > view_ring + geo::memcap::keep(gq::cfg().viewKeep)) {
         m.fineDrop(it->first); it->second->queue_free(); remove_child(it->second);
         { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(it->first); }
         if (m.cars) m.cars->unparkTile((long)it->first.first * 100003L + it->first.second);
@@ -1650,7 +1653,7 @@ void RidePort::_process(double delta) {
         // (first of all, and also from a tile that comes too late: a shared picture is loaded once a ride, by the first tile that needs it. Dropped with its tile it left every shop sign a row of blank boxes and every house of a style without its wall)
         for (auto& pg : t->pages) m.pageTex[pg.first] = ImageTexture::create_from_image(pg.second);
         m.gmats.addImages(t->extra.images);
-        if (dist(k) > view_ring + gq::cfg().viewKeep) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
+        if (dist(k) > view_ring + geo::memcap::keep(gq::cfg().viewKeep)) { std::lock_guard<std::mutex> lk(m.mu); m.claimed.erase(k); m.dropped++; continue; }
         m.leaves.put(k.first, k.second, std::move(t->veg.leaves), t->veg.fall); m.litter.put(k.first, k.second, std::move(t->veg.fall)); m.lamps.put(k.first, k.second, std::move(t->extra.heads)); m.litTiles.insert(k); for (double id : t->extra.lit) m.litIds.insert(id);  // city.lit / litTiles: published for the signals (city.ts:3893)
         m.curRoot = memnew(Node3D);
         m.curRoot->set_name(String::num_int64(k.first) + "_" + String::num_int64(k.second));

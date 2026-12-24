@@ -1,5 +1,6 @@
 // app/app.cpp — main.gd in C++: the command line, the scene, the static build with its shot, the ride with its smoke, shots and pack sweep
 #include "tune.hpp"
+#include "memcap.hpp"
 #include "light_port.h"
 #include "sound.hpp"
 #include "app.hpp"
@@ -219,7 +220,7 @@ void start(int argc, char** argv) {
   if (has("sweep-from")) A.sweepFrom = (int)num(o["sweep-from"]);
   A.uncap = has("uncap"); measure::init(o); if (has("cap")) A.cap = num(o["cap"]); film::init(o); if (film::on()) A.uncap = true;
   A.mode = has("headless") ? HEADLESS : has("offscreen") || film::on() || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
-  if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (has("safe")) std::sscanf(o["safe"].c_str(), "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
+  if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (const char* q = std::getenv("GP_SAFE")) std::sscanf(q, "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("safe")) std::sscanf(o["safe"].c_str(), "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
   settings::init((A.mode == WINDOW || (A.mode == OFFSCREEN && std::getenv("ENGINE_DO") && std::getenv("ENGINE_USER_DIR"))) && !A.test && !measure::on() && s.rideMode);   // (a scripted run without a window may use a folder of its own)
   std::string repo = has("repo") ? o["repo"] : ENGINE_REPO; if (PHONE && !has("repo") && access((repo + "/public/cities").c_str(), R_OK)) { repo = "/packroot"; s.packsOnly = true; }   // (a simulator reads this Mac's disk, a phone its packs)
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h));
@@ -239,7 +240,7 @@ bool step(double dt) {
   { static int n = 0; if (++n % 30 == 0) tune::poll(tuneRead); }
   if (film::on()) dt = film::before(s.ride, dt); if (again) renew(); followStep(s.ride); ui::frame(); SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h)); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); t->process(dt); const double stepMs = (Time::get_singleton()->get_ticks_usec() - u0) / 1000.0;
   frameTimes(dt, stepMs, s.rideSmoke > 0 && s.n > 1); if (A.mode != HEADLESS) { toolsStep(dt); static const bool tile = std::getenv("GP_STUDIO_TILE") != nullptr; if (tile) { if (s.ride) s.ride->loadingScreen = app::rush; A.uncap = true; } else if (s.rideMode && !A.test && !packing && !studio::on()) loadingStep(s.ride, dt); }
-  if (!packing) measure::step(s.ride, dt, stepMs); if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
+  if (!packing) { measure::step(s.ride, dt, stepMs); if (s.rideMode && s.ride) memcap::step(s.ride->is_ready() && !loadingUp()); } if (packing) packStep(); else if (s.rideMode) rideStep(); else flyStep(dt); settings::step(); if (s.rideMode && s.ride) options::tick(dt, stepMs + eng::stats.cpuMs, s.ride->is_ready() && !loadingUp() && !mapOn() && !s.ride->get_paused() && !film::on());
   if (s.framesAfter > 0 && ++s.framesAfter == 8) s.pendingShot = s.shot;
   return !t->quitting;
 }

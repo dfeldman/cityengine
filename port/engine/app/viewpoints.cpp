@@ -73,7 +73,7 @@ void viewStep(double dt) {
     const double k = std::min(dt, 0.1); auto h = [&](int i) { return keys[i] ? 1.0 : 0.0; }; const double a = h(0) - h(1), r = h(3) - h(2), u = h(5) - h(4); if (a || r || u) { alone = 0; orb.fly(k, a, r, u, fast); }
     if (up->obscura) { orb.yaw += dt * 2 * 3.14159265358979 / geo::game::OBSCURA_TURN_S; table->set_shader_parameter("aspect", (float)args().w / (float)std::max(1, args().h)); table->set_shader_parameter("clock", (float)std::fmod(clock_, 1000)); }
     if ((alone += dt) > ALONE_S) { viewDown(); return; }
-    ride->observe(true, orb.x, orb.z, !up->obscura && !up->skyspace); place(); if (!mapOn()) pills::add(pills::touch() ? (up->obscura || up->skyspace ? "Tap to come out" : "Tap to come down") : (up->obscura || up->skyspace ? "O \u00b7 come out" : "O \u00b7 come down"), pills::DARK, [] { viewDown(); }); return;
+    ride->observe(true, orb.x, orb.z, !up->obscura && !up->skyspace); place(); if (!mapOn()) pills::add(pills::touch() ? (up->obscura || up->skyspace ? "Tap to come out" : "Tap to come down") : (up->obscura || up->skyspace ? "O \u00b7 come out" : "O \u00b7 come down"), pills::DARK, [] { viewDown(); }, true); return;
   }
   static double next = 0; if ((next -= dt) <= 0) {
     next = 0.2; near_ = nullptr; if (on) { if (all.empty()) { double lat = 0, lon = 0; if (ride->to_ll(0, 0, lat, lon)) all = geo::game::gamePoints(ride->region() == "paris" ? "paris" : "san-francisco", geo::Projection({lat, lon})); } const auto p = ride->place(); if (p.ok) near_ = geo::game::nearTop(all, p.x, p.z); }

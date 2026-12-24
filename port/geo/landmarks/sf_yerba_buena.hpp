@@ -610,7 +610,7 @@ inline void mosconeSouthDeck(MeshBuilder& out, const Fit&) {
   for (int i = 0; i < (int)ring.size(); i++) {
     const Edge e = edge(ring, i);
     if (e.L < 2) continue;
-    if (now) { if (i <= 1) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false); }   // (port) one cast wall; the ring runs clockwise, so outwards is -n
+    if (now) { if (i <= 2) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false); }   // (port) one cast wall; the ring runs clockwise, so outwards is -n; 0 and 1 are the new front, 2 is the corner hall's own end
     else panelWall(out, e, 0, SOUTH_DECK_H, 5.0, 0.6, PRECAST, PRECAST_DK, CONC_TAG);
     if (i == 6 || i == 8 || i == 9) continue;
     const double um = e.L / 2;

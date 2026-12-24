@@ -81,6 +81,7 @@ void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h) {
   const sg_gl_image_info a = sg_gl_query_image_info(from), b = sg_gl_query_image_info(to); static GLuint f = 0; if (!f) glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, a.tex[a.active_slot], 0);
   glBindTexture(GL_TEXTURE_2D, b.tex[b.active_slot]); glCopyTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, 0, 0, w, h); glBindTexture(GL_TEXTURE_2D, 0); glBindFramebuffer(GL_FRAMEBUFFER, 0); sg_reset_state_cache();
 }
+bool platformBufferRead(sg_buffer, void*, size_t) { return false; }
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   GLuint f = 0; if (img.id) { const sg_gl_image_info i = sg_gl_query_image_info(img); glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, i.tex[i.active_slot], 0); } else glBindFramebuffer(GL_FRAMEBUFFER, 0);
   const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; if (ok) { glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out); }
