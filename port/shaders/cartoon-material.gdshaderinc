@@ -826,7 +826,7 @@ void fragment() {
   vec3 lit = tr_lit(m, vWorld, n, nb, v);
   if (pane > 0.01) {
     vec2 fp = faceCoords(n), cell = floor(fp / vec2(2.4, 3.6)); float k = hash2(cell + floor(n.xz * 5.0) * 7.0); vec3 room = mix(vec3(0.03, 0.026, 0.022), vec3(0.34, 0.31, 0.26), step(0.62, k) * 0.8) * tr_ambient(vWorld, n) + step(0.45, fract(k * 7.7)) * night * tr_warm(fract(k * 13.1)) * 0.4;
-    vec3 np = normalize(n + (vec3(hash2(cell), hash2(cell + 3.0), hash2(cell + 6.0)) - 0.5) * 0.014); lit = mix(lit, tr_pane(vWorld, n, np, v, room, vec3(1.0), 0.09), pane);
+    vec3 np = normalize(n + (vec3(hash2(cell), hash2(cell + 3.0), hash2(cell + 6.0)) - 0.5) * 0.014); lit = mix(lit, tr_window(vWorld, n, np, v, room, vec3(1.0), 0.09, vec4(tr_ambient(vWorld, n), 0.0), 1.0), pane);
   }
   if (tMir > 0.003) { vec3 r = reflect(-v, tMirN); if (dot(r, n) < 0.02) r = normalize(r + n * (0.04 - dot(r, n))); lit += tMir * tMirC * tr_mirror(vWorld + n * 0.15, r); }
   lit = mix(lit, tr_show(vColour.rgb) * mix(1.0, EMIT_GAIN_BULB, night), vColour.a * (0.35 + 0.65 * night));   // a lamp head, a headlight, a signal

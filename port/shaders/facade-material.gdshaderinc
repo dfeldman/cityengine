@@ -65,6 +65,7 @@ vec3 tvLight(float t) { float shot = floor(t * 0.45 + beat(t * 0.3)), a = fract(
 // a fire: low in the room, never still
 vec3 fireLight(float t, float up) { float f = 0.55 + 0.3 * beat(t * 6.0) + 0.25 * beat(t * 13.0) - 0.2 * beat(t * 1.7); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
 const float ROOM_GLOW = 0.42;     // of a lit room's light comes evenly from its walls, the rest from what the pane shows (curtains, furniture)
+const float PANE_DAY = 2.0;     // a painted room or curtain by day, x the daylight that comes in
 const float NIGHT_ROOM = 1.9;   // how bright a lit room is after dark (port/tune/shaders.conf)
 uniform vec3 camPos;
 varying vec2 vUV;
@@ -827,7 +828,8 @@ shopIMk = 0.0;
     vec3 toEye = -view, tgl = gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint * GLASS_SKY_GAIN, GLASS_SKY_MIX);
     float shopOn = max(shopP, shopIMk * step(paneY, 5.0));
     bool deadPane = told && vTint.r < 9.5;   // paper, boards, whitewash: a surface in the street's light, no room with lamps
-    vec3 inL = tr_lin(interior) * (tr_ambient(vWorld, n) * (deadPane ? 1.2 : 2.6) + tr_sun * (deadPane ? 0.8 : 0.25) * max(dot(n, tr_sunDir), 0.0) + (deadPane ? night : 1.0) * shopOn * tr_unexpose * mix(0.30, 0.62, night)) * mix(1.0, step(0.5, shopOn) * (told && vTint.r < 9.5 ? 0.12 : 1.0), night);
+    vec4 face = tr_face(vWorld, n); float dayRoom = step(0.5, shopOn); vec3 inC = tr_lin(interior);   // (every room and every sheet goes through tr_window below: traced.gdshaderinc, "rooms behind glass")
+    vec3 inL = deadPane ? (tr_sheet(inC, face) + inC * night * shopOn * tr_roomLamp() * 0.62) * mix(1.0, dayRoom * 0.12, night) : tr_room(inC * shopOn * 0.62, inC * PANE_DAY, face) * mix(1.0, dayRoom, night);
 
     /*
      * After dark, some of the windows are on.
@@ -859,7 +861,7 @@ shopIMk = 0.0;
     }
 #if SHOP_IM > 0
     // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face
-    if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN) * mix(1.0, SHOP_DAY_NIGHT, night)) * imTint, shopIMk);
+    if (shopIMk > 0.0) inL = mix(inL, tr_room(imLamp, imDay * SHOP_DAY, face) * imTint, shopIMk);
 #endif
     if (entry) {   // lit by the room's lamps, the sky through the doorway and the sun where it falls in; its colour is packed in the uv
       float deep = max((vTint.r - 8.6) * 10.0, 0.0), pk = floor(vUV.x + 0.5), pr_ = floor(pk / 4096.0), pg_ = floor((pk - pr_ * 4096.0) / 64.0); vec3 col = tr_lin(vec3(pr_, pg_, pk - pr_ * 4096.0 - pg_ * 64.0) / 63.0 * 0.80);
@@ -871,10 +873,10 @@ shopIMk = 0.0;
 #else
       float lampK = 0.42;   // (no photographed rooms in this variant: their usual lamps, shop-interiors.gdshaderinc SHOP_LAMP_DAY)
 #endif
-      vec3 lampL = vec3(1.0, 0.86, 0.70) * lampK * mix(1.35, 1.0, night) * tr_unexpose * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
+      vec3 lampL = vec3(1.0, 0.86, 0.70) * lampK * mix(1.35, 1.0, night) * tr_roomLamp() * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
       lit = col * (amb * mix(0.85, 0.30, smoothstep(0.0, 1.25, deep)) * (0.65 + 0.35 * out_) + tr_sun * sunK + lampL);
-    } else if (told && vTint.r > 9.5 && fract(vTint.r) > 0.002 && fract(vTint.r) < 0.49) lit = inL;   // the open end of an entrance: no glass there
-    else lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085));   // (a shop's pane is clean: hardly a mirror seen square on)
+    } else if (told && vTint.r > 9.5 && fract(vTint.r) > 0.002 && fract(vTint.r) < 0.49) lit = tr_behind(inL, face, 1.0);   // the open end of an entrance: no glass there
+    else lit = tr_window(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085), face, gcode < 0.0 ? TR_GLASS : TR_GLASS_DARK);   // (a shop's pane is clean: hardly a mirror seen square on)
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.
     //

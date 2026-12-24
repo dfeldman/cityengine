@@ -206,6 +206,29 @@ vec3 tr_pane(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0) 
   vec3 c = inside * (1.0 - F) + tr_mirror(p + ng * 0.15, r) * tint * F; float s = max(dot(r, tr_sunDir), 0.0); if (s > 0.999) c += tr_sun * tr_sunSeen(p, ng, false) * smoothstep(0.9993, 0.9999, s) * 40.0 * F; return c;
 }
 
+// ---- rooms behind glass ----
+// THE RULE (the owner: "in all cases, the shader shouldn't be full brightness, the glass blocks a lot"): whatever lies behind a building's pane gets its light from tr_room() or tr_sheet()
+// and goes to the screen by tr_window() (or tr_behind(), where a shader has its own mirror). Never tr_pane() and never x tr_unexpose, which keeps a room as bright as painted at noon. tools/check-rooms.py finds who breaks it.
+const float TR_ROOM_LAMP = 0.48;    // a room's lamps at level 1, in the light of the scene: the same at noon as at night (a sunlit wall is about 1); never more than as painted
+const float TR_ROOM_SKY = 0.55;     // of the sky's light on the front, and of the sun's, what comes in at the window
+const float TR_ROOM_SUN = 0.10;
+const float TR_ROOM_DAYNIGHT = 0.25;   // what is left of the two after dark
+const float TR_ROOM_MOST = 0.85;    // by day nothing behind glass gets brighter than this share of the wall beside it, lit show windows too
+const float TR_ROOM_WALL = 0.40;    // that wall's albedo
+const float TR_GLASS = 0.80;        // what a clear pane lets through, and a tinted office pane
+const float TR_GLASS_DARK = 0.42;
+const float TR_ROOM_DEBUG = 0.0;    // 1: all that comes through the shared glass is magenta; a room in its own colours skips it
+vec4 tr_face(vec3 p, vec3 n) { float s = max(dot(n, tr_sunDir), 0.0); if (s > 0.0) s *= tr_sunSeen(p, n, false); return vec4(tr_ambient(p, n), s); }   // the light on a front: the sky's, and how much of the sun
+float tr_roomLamp() { return min(tr_unexpose, TR_ROOM_LAMP); }
+vec3 tr_room(vec3 lamp, vec3 day, vec4 face) { return lamp * tr_roomLamp() + day * (face.rgb * TR_ROOM_SKY + tr_sun * face.w * TR_ROOM_SUN) * mix(1.0, TR_ROOM_DAYNIGHT, tr_night); }   // lamp, day: the room as its lamps and as its window light it
+vec3 tr_sheet(vec3 alb, vec4 face) { return alb * (face.rgb + tr_sun * face.w) * 0.8; }   // paper, boards, whitewash on the inside of the pane
+vec3 tr_behind(vec3 inside, vec4 face, float glass) {
+  if (TR_ROOM_DEBUG > 0.5) return vec3(1.0, 0.0, 1.0);
+  const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float dark = smoothstep(0.0, 0.6, tr_night), most = TR_ROOM_MOST * TR_ROOM_WALL * dot(face.rgb + tr_sun * face.w, Y); vec3 c = inside * mix(glass, 1.0, dark);   // (the levels after dark were set as seen, glass and all)
+  return c / (1.0 + dot(c, Y) / max(most, 1e-4) * (1.0 - dark));
+}
+vec3 tr_window(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0, vec4 face, float glass) { return tr_pane(p, ng, n, v, tr_behind(inside, face, glass), tint, f0); }
+
 // ---- scanned materials ----
 #include "./materials.gdshaderinc"
 #include "./scan.gdshaderinc"

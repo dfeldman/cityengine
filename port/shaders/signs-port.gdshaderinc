@@ -156,7 +156,7 @@ vec3 shopSignLit(vec3 fn) {
   if (mode == 16.0) {   // clutter behind the pane: c = what + 8 * width (tenths) + 1024 * height (twentieths)
     if (length(tW - tr_eye) > 34.0) discard; float id = mod(c, 8.0), m = mod(floor(c / 8.0), 128.0) * 0.1, h = floor(c / 1024.0) * 0.05, dep = id > 4.5 ? 0.22 : 0.09; vec3 u = normalize(vec3(-fn.z, 0.0, fn.x));
     vec2 q = (vUV * 0.5 + 0.5) * vec2(m, h) + dep * vec2(dot(-v, u), -v.y) / max(dot(v, fn), 0.25); if (id < 4.5) q.y = max(q.y, 0.001); vec4 k = shopClutter(q, m, h, int(id + 0.5), vTint, fract(vNum * 97.0)); if (k.a < 0.5) discard;
-    float rid = (vNum - 0.001) / 0.998, lamp = mix(0.45, rid < 0.7 ? 0.6 : 0.05, night); vec3 a = tr_lin(k.rgb); return tr_pane(tW, fn, fn, v, a * (tr_unexpose * lamp * vec3(1.0, 0.93, 0.82) + tr_ambient(tW, fn) * 1.6 * (1.0 - 0.8 * night)), vec3(1.0), 0.05);
+    float rid = (vNum - 0.001) / 0.998, lamp = mix(0.45, rid < 0.7 ? 0.6 : 0.05, night); vec3 a = tr_lin(k.rgb); vec4 face = tr_face(tW, fn); return tr_window(tW, fn, fn, v, tr_room(a * lamp * vec3(1.0, 0.93, 0.82), a * 1.6, face), vec3(1.0), 0.05, face, TR_GLASS);
   }
   if (mode == 13.0) {   // a thing standing behind the glass: c = its cell + 32 * size (20ths of a metre) + 2048 * depth (20ths) + 65536 if it hangs; vUV: metres from its foot's middle, on the pane
     float hangs = step(65535.5, c); c -= hangs * 65536.0; float dep = floor(c / 2048.0) / 20.0; c = mod(c, 2048.0); float size = floor(c / 32.0) / 20.0, id = mod(c, 32.0);
@@ -164,8 +164,8 @@ vec3 shopSignLit(vec3 fn) {
     if (hangs > 0.5) q.y = min(q.y, 0.985); if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0 || length(tW - tr_eye) > 48.0) discard;
     vec2 cs = 0.9375 / vec2(8.0, 4.0); vec4 k = textureGrad(near, (vec2(mod(id, 8.0), floor(id / 8.0)) + 0.03125 + 0.9375 * vec2(q.x, 1.0 - q.y)) / vec2(8.0, 4.0), gx * cs * vec2(1.0, -1.0), gy * cs * vec2(1.0, -1.0)); if (k.a < 0.5) discard;
     float rid = (vNum - 0.001) / 0.998, lamp = mix(fract(rid * 13.3) < 0.08 ? 0.05 : 0.60, rid < 0.7 ? 0.75 : 0.05, night); vec3 a = tr_lin(k.rgb);
-    vec3 l = a * (tr_unexpose * lamp * vec3(1.0, 0.93, 0.82) + tr_ambient(tW, fn) * 1.3 * (1.0 - 0.8 * night)); if (id > 20.5 && id < 23.5) l += a * tr_unexpose * lamp * 1.6 * smoothstep(0.80, 0.95, dot(a, vec3(0.3333))) * vec3(1.0, 0.82, 0.58);
-    return tr_pane(tW, fn, fn, v, l, vec3(1.0), 0.05);
+    vec4 face = tr_face(tW, fn); vec3 l = tr_room(a * lamp * vec3(1.0, 0.93, 0.82), a * 1.6, face); if (id > 20.5 && id < 23.5) l += a * tr_roomLamp() * lamp * 1.6 * smoothstep(0.80, 0.95, dot(a, vec3(0.3333))) * vec3(1.0, 0.82, 0.58);
+    return tr_window(tW, fn, fn, v, l, vec3(1.0), 0.05, face, TR_GLASS);
   }
   float shut = mode > 10.5 && mode < 14.5 && vNum > 0.7 ? night : 0.0;   // (a shop that has closed for the night switches it off: SHOP_OPEN_NIGHT)
   if (mode == 11.0) {   // OPEN: a tube round a dark plate. c: how much wider than high, in eighths

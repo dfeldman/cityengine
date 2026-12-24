@@ -305,7 +305,7 @@ vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out 
   if (lit > 0.0) { vec2 half_ = tower ? vec2(2.1, max(sz.y, 2.6) * 0.5) : vec2(1.9, max(lS.y * 0.5 + 0.45, 1.4)), at = tower ? vec2((room_.x + 0.5 - hash2(vec2(room_.y, 2.0))) * 4.2, mid.y) : lC; inside += lit * lmRoom(v, lP - at, half_, key) * mix(tr_warm(tower ? 0.40 + 0.49 * k2 : k2 * 0.86), vec3(1.0, 0.76, 0.48), 0.45) * LM_LIT_POWER * (0.45 + 0.75 * fract(key * 37.1)) * (0.8 + 0.6 * cloth); }
   float shade_ = 1.0 - 0.55 * (1.0 - smoothstep(0.0, LM_REVEAL * 2.0, (1.0 - lQ.y) * lS.y)) - 0.25 * (1.0 - smoothstep(0.0, LM_REVEAL, o.x)); if (tower) shade_ = 1.0; inside *= shade_;
   vec3 np = normalize(lN + (vec3(hash2(cell + mid), hash2(cell + mid + 3.0), hash2(cell + mid + 6.0)) - 0.5) * (tower ? 0.010 : 0.012)), tint = mix(vec3(1.0), paint / max(max(paint.r, max(paint.g, paint.b)), 0.05), tower ? 0.55 : 0.1);
-  frame *= shade_; return tr_pane(vWorld, lN, np, v, inside, tint, tower ? mix(LM_GLASS_F0, LM_GLASS_COAT, smoothstep(0.2, 0.6, lum)) : LM_GLASS_F0);
+  frame *= shade_; return tr_window(vWorld, lN, np, v, inside, tint, tower ? mix(LM_GLASS_F0, LM_GLASS_COAT, smoothstep(0.2, 0.6, lum)) : LM_GLASS_F0, vec4(amb, 0.0), 1.0);
 }
 
 // the floodlights: from the ground up, a lamp every few metres. grand: a monument's stone
