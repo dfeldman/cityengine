@@ -94,11 +94,13 @@ inline void buildRetaining(City& c, TileBuild& T) {
           const double nu = jsMax(1, jsRound((hw * 2) / 2)), nv = jsMax(1, jsRound(l / 2));
           auto at = [&](double u, double v) -> V3 {
             const double t = v / nv, y = ha + (hb - ha) * t + LIFT, sd = -1 + (2 * u) / nu;
-            return {a.x + (b.x - a.x) * t + px * hw * sd, y, a.z + (b.z - a.z) * t + pz * hw * sd};
+            const double x = a.x + (b.x - a.x) * t + px * hw * sd, z = a.z + (b.z - a.z) * t + pz * hw * sd, g = terr.heightAt(x, z) + LIFT;
+            return {x, BLEND_FROM < 100 && std::fabs(g - y) < BLEND_MOST ? g : y, z};      // (port) as the ground lies where another carriageway runs into this one (grade.hpp blend): held flat, the slab hung over it like a shelf
           };
           for (double u = 0; u < nu; u++)
-            for (double v = 0; v < nv; v++)
-              out.quad({at(u, v), at(u, v + 1), at(u + 1, v + 1), at(u + 1, v)}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, {0.5, 0.5, 0.5}, 0);
+            for (double v = 0; v < nv; v++) {
+              if (BLEND_FROM < 100) { const V3 m = at(u + .5, v + .5); if (const auto g = c.gradeAt(m[0], m[2]); g && *g < m[1] - BLEND_MOST) continue; }      // (that part of it is another street's, far below)
+              out.quad({at(u, v), at(u, v + 1), at(u + 1, v + 1), at(u + 1, v)}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, {0.5, 0.5, 0.5}, 0); }
         }
       }
       for (int si = 0; si < 2; si++) {

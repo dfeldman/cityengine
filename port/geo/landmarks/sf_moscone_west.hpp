@@ -22,7 +22,7 @@ inline void entrance(MeshBuilder& out, const At& w, double u, double reach, doub
   for (int k = -1; k <= 1; k++) for (double s : {-.12, .12}) block(out, w, u + k * 2.35 + s, 1.1, .16, .018, .32, .04, moscone_hall::FRAME_LT, METAL);
   moscone_hall::flat(out, w, u - 3.5, u + 3.5, 0, 1.6, .014, true, {.10, .10, .105}, CONC);
   if (reach > 0) for (double s : {-.36, 0., .36}) moscone_hall::flat(out, w, u + s * wide - .5, u + s * wide + .5, reach * .5 - .07, reach * .5 + .07, y - .155, false, {.80, .78, .70}, METAL);
-  if (!name.empty()) moscone_hall::word(out, w, name, u, y + .14 + h * .62, reach + .02, h, wide, DARK, "front");
+  if (!name.empty()) moscone_hall::word(out, w, name, u, y + .14 + h * .62, reach + .02, h, wide, {.92, .92, .90}, "front");
 }
 
 inline Ring hullOf(Ring p) {   // counter-clockwise
@@ -47,7 +47,7 @@ inline bool build(MeshBuilder& out, const Fit& fit) {
       if (w.L > 3) for (double y : {Y1, Y2}) block(out, w, w.L / 2, y, 0, w.L / 2, .12, .04, STEEL, METAL); continue; }
     if (-(w.nx * mx + w.nz * mz) > .85 && (howard < 0 || w.L > E[(size_t)howard].L)) howard = (int)i; if (w.nx * fx + w.nz * fz > .85 && (fourth < 0 || w.L > E[(size_t)fourth].L)) fourth = (int)i;
     block(out, w, w.L / 2, -.15, 0, w.L / 2, .5, .05, DARK, CONC);
-    moscone_hall::glass(out, w, 0, w.L, .35, Y1 - .25, 0, WGLASS, moscone_hall::FRAME_LT, 1.9, 3.1, true); moscone_hall::glass(out, w, 0, w.L, Y1 + .25, Y2 - .25, 0, WGLASS, moscone_hall::FRAME_LT, 1.9, 3.4, true); moscone_hall::glass(out, w, 0, w.L, Y2 + .25, YR, 0, WGLASS, moscone_hall::FRAME_LT, 1.9, 3.5, true);
+    moscone_hall::glass(out, w, 0, w.L, .35, Y1 - .25, 0, WGLASS, moscone_hall::FRAME_DK, 1.9, 3.1, true); moscone_hall::glass(out, w, 0, w.L, Y1 + .25, Y2 - .25, 0, WGLASS, moscone_hall::FRAME_DK, 1.9, 3.4, true); moscone_hall::glass(out, w, 0, w.L, Y2 + .25, YR, 0, WGLASS, moscone_hall::FRAME_DK, 1.9, 3.5, true);
     for (double y : {Y1, Y2}) block(out, w, w.L / 2, y, 0, w.L / 2, .25, .09, WHITE, METAL);
     if (LM_LEVEL < 2 && w.L > 2.5) { const int k = std::max(1, (int)std::lround(w.L / MW_FIN_EVERY)); for (int j = 0; j < k; j++) block(out, w, w.L * (j + .5) / k, (.35 + YR) / 2, 0, .06, (YR - .35) / 2, .17, WHITE, METAL); }
   }
@@ -79,7 +79,7 @@ inline void northHall(MeshBuilder& out, const At& w, double deep = 6.6, double h
   if (LM_LEVEL < 2) { const int k = std::max(2, (int)std::lround(L / 4)); for (int i = 0; i <= k; i++) { const P2 p = f(std::clamp(L * i / k, .3, L - .3), .75); prism(out, p.x, p.z, 0, high + .02, .11, 8, STEEL, METAL, .11); } }
   block(out, w, L / 2, high + .2, 0, L / 2 + .8, .2, (deep + 1.5) / 2, WHITE, METAL); moscone_hall::flat(out, w, -.8, L + .8, 0, deep + 1.5, high - .005, false, moscone_hall::SOFFIT, PANEL);
   entrance(out, f, L / 2, 0, 0, "", 0, 0);
-  if (!LM_LEVEL) moscone_hall::word(out, f, "MOSCONE NORTH", L / 2, high + .4 + .5, 1.45, .8, std::min(L - 2, 13.0), DARK, "front");
+  if (!LM_LEVEL) moscone_hall::word(out, f, "MOSCONE NORTH", L / 2, high - .55, 1.0, .6, std::min(L - 2, 10.0), {.92, .92, .90}, "front");   // before the posts, under the roof: above it stands MOSCONE CENTER
 }
 }  // namespace moscone_west
 }  // namespace geo

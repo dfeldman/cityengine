@@ -619,7 +619,7 @@ inline void mosconeSouthDeck(MeshBuilder& out, const Fit&) {
     if (e.L < 2) continue;
     if (now) { if (i <= 2) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false);
       if (i == 8 && blank_wall::more()) {   // climbing plants on the long wall to the south-west, clear of its doors
-        const blank_wall::At w = blank_wall::along(e.b, e.a, -e.nx, -e.nz); const std::vector<double> doors = blank_wall::doorPlaces(w); geo::ivy::IvyOpts o; o.y = 0; o.reach = 5.2; o.vary = 2.2; o.max = SOUTH_DECK_H - .3; o.seed = 41;
+        const blank_wall::At w = blank_wall::along(e.b, e.a, -e.nx, -e.nz); const std::vector<double> doors = blank_wall::doorPlaces(w); geo::ivy::IvyOpts o; o.y = 0; o.reach = 5.2; o.vary = 2.2; o.max = SOUTH_DECK_H - .3; o.seed = 41; o.colour = Rgb{.13, .215, .10};
         o.skip = [doors](double u) { for (double d : doors) if (std::fabs(d - u) < 2.0) return true; return false; }; geo::ivy::ivyWall(out, w(0, 0), w(w.L, 0), P2{w.nx, w.nz}, o);
       } }   // (port) one cast wall; the ring runs clockwise, so outwards is -n; 0 and 1 are the new front, 2 is the corner hall's own end
     else panelWall(out, e, 0, SOUTH_DECK_H, 5.0, 0.6, PRECAST, PRECAST_DK, CONC_TAG);

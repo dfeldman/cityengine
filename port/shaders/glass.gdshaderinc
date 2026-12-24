@@ -77,8 +77,8 @@ vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, f
 // at: m from the stretch's middle and over the floor; hw, H: its half width and height; px: metres a pixel. rgb: how bright what is met; a: 1 on a lamp
 const float GL_LOBBY_W = 13.0;     // a stretch, about, m
 const float GL_LOBBY_D = 8.5;
-const float GL_LOBBY_LIT = 1.5;    // how strong its lamps
-const float GL_LOBBY_LOW = 4.0;    // storeys lower than this: two of them make one hall
+const float GL_LOBBY_LIT = 2.2;    // how strong its lamps
+const float GL_LOBBY_LOW = 5.5;    // storeys lower than this: two of them make one hall
 vec3 gw_slab(vec2 p, vec2 size, vec3 stone, float key, float px) {
   vec2 g = p / size; g.x += 0.5 * mod(floor(g.y), 2.0); vec2 i = floor(g), e = min(fract(g), 1.0 - fract(g)) * size; float vein = sin(p.x * 1.7 + 2.3 * sin(p.y * 1.3 + key * 20.0) + 6.0 * tr_hash(i + key * 9.0));
   return stone * (0.90 + 0.16 * tr_hash(i + key * 31.0) + 0.045 * vein) * (1.0 - 0.45 * (1.0 - smoothstep(0.006, 0.012 + px, min(e.x, e.y))) * min(1.0, 0.025 / max(px, 1e-3)));
@@ -138,7 +138,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   vec3 through = (w.glass / gm * 0.55 + 0.25) * clamp(0.2 + 5.0 * gm, 0.3, 1.0), in_ = w.glass * amb * 0.16 + 0.018 * amb; vec2 mid = (q - 0.5) * cell;
   if (hall) {
     float lit = mix(GL_HALL_DAY, GL_HALL_NIGHT, night_) * tr_roomLamp(), n_ = max(floor(GL_LOBBY_W / cell.x + 0.5), 1.0), bay = floor(u.x / n_), W_ = n_ * cell.x, rows = cell.y < GL_LOBBY_LOW ? 2.0 : 1.0, own = fract(w.house * 13.7 + 0.31); vec4 rm = vec4(vec3(0.42, 0.40, 0.37), 0.01);
-    if (full && k > 0.0) rm = mix(rm, gw_lobby(v, w.n, w.T, w.B, vec2(pos.x - (bay + 0.5) * W_, pos.y - floor(u.y / rows) * rows * cell.y), 0.5 * W_, rows * cell.y, own, tr_hash(vec2(bay + w.key, face)), max(w.f.x, w.f.y)), k);
+    if (full && k > 0.0) rm = mix(rm, gw_lobby(v, w.n, w.T, w.B, vec2((u.x - (bay + 0.5) * n_) * cell.x, (u.y - floor(u.y / rows) * rows) * cell.y), 0.5 * W_, rows * cell.y, own, tr_hash(vec2(bay + w.key, face)), max(w.f.x, w.f.y)), k);
     in_ = vec3(1.0, 0.90, 0.76) * lit * (rm.rgb * GL_LOBBY_LIT + 5.0 * rm.a) + rm.rgb * 0.16 * amb; through = vec3(0.9);
   } else {
     float down = h1 < 0.5 ? h3 : h0, whole = step(0.35, w.blinds), bl = step(h2, w.blinds) * max(whole, smoothstep(-0.02, 0.02, q.y - (0.95 - 0.75 * floor(down * 5.0) / 4.0))); bl = mix(w.blinds * mix(0.55, 1.0, whole), bl, k);

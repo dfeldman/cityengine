@@ -13,7 +13,7 @@ inline double keep(double rings) { return level >= 1 ? 0 : rings; }
 inline int fewer(int n) { return level >= 3 && n > 1 ? std::max(1, n / 2) : n; }
 /** What the cap decides, once a second, from what is used and what the system leaves (tests/mem_ladder_test.cpp rides it through made-up hours). MB and seconds. */
 struct Ladder {
-  double near = 0.93, reserve = 350, danger = 140, back = 0.93, settleS = 8, calmS = 45, calmMostS = 600, warnShare = 0.85, floor = 900, againS = 20, trimMB = 48, trimS = 12, roomS = 60, roomMB = 100;
+  double near = 0.93, reserve = 350, danger = 140, back = 0.93, settleS = 8, calmS = 45, calmMostS = 600, warnShare = 0.85, floor = 900, againS = 20, trimMB = 96, trimS = 12, roomS = 60, roomMB = 100;
   int level = 0, trim = 0; double sticky = 1e9, budget = 0; const char* why = nullptr;   // out: the rung, heap to hand back now (-1: all), the lowered budget, what happened
   double settle = 0, calm = 0, wait = 0, trimmed = -1e9, warnAt = -1e9, warnUsed = 1e9, again = 0, roomy = 0, now = 0; int over = 0; bool stepped = false;
   void step(double t, double used, double left, bool known, double base, bool warned) {
@@ -29,7 +29,7 @@ struct Ladder {
     if (stepped && t >= settle) { stepped = false; why = "after"; if (level == 4) level = 3; }   // the last rung is a moment, not a state
     if (level == 0 && used > budget * near && t - trimmed > trimS) { trim = (int)trimMB; trimmed = t; }   // free heap first: it costs nothing that anybody sees
     if (t < settle) return; over = used > budget ? over + 1 : 0;
-    if (over >= (level ? 2 : 10)) { calm = 0; if (t - trimmed > trimS) { trim = (int)trimMB; trimmed = t; } if (level < 3) { level++; wait = std::min(calmMostS, wait * 1.3); settle = t + settleS; stepped = true; why = "over"; } return; }
+    if (over >= (level ? 2 : 25)) { calm = 0; if (t - trimmed > trimS) { trim = (int)trimMB; trimmed = t; } if (level < 3) { level++; wait = std::min(calmMostS, wait * 1.3); settle = t + settleS; stepped = true; why = "over"; } return; }
     if (level > 0 && used < budget * back) { if ((calm += dt) >= wait) { calm = 0; level--; settle = t + settleS; why = "back"; } } else calm = 0;
   }
 };
