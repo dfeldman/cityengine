@@ -19,6 +19,7 @@
 #include "front_styles.hpp"
 #include "land.hpp"
 #include "bank_edge.hpp"
+#include "marin_trees.hpp"
 
 namespace geo {
 
@@ -63,7 +64,7 @@ struct TilePrep {
     { const char* e = std::getenv("GP_FRONTS"); FRONTS = !(e && std::string(e) == "0"); }   // richer fronts (front_styles.hpp)
     const auto cite = proj.toLocal({48.8550, 2.3470});
     const shoreland::Shore shore = shoreland::fromIndex(index);   // the land over the sea, the trails on the sand (shore_land.hpp)
-    cd.prepare = [this, shore, sea, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (paris) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); return r; };
+    cd.prepare = [this, shore, sea, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (paris) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); if (!paris) marin::trees(r, proj); return r; };
   }
 };
 

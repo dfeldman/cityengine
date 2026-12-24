@@ -46,7 +46,7 @@ TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere 
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
 TUNE(double, DECK_LONG, 150);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
-TUNE(double, DECK_LANE, 0.95); TUNE(double, DECK_WHEEL, 0.5); TUNE(double, DECK_SWAY, 0.45);   // m from the middle of a walk 3.6 m wide between its rails
+TUNE(double, DECK_LANE, 0.8); TUNE(double, DECK_WHEEL, 0.5); TUNE(double, DECK_SWAY, 0.35);   // m from the middle of a walk 3.6 m wide between its rails
 TUNE(double, DECK_FOLK, 4); TUNE(double, DECK_OTHER, 1.5); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;

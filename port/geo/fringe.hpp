@@ -28,7 +28,7 @@ TUNE(double, KIND_WALL_, 0);          // facade-material.ts KIND_WALL
 TUNE(double, PAGE_STRIDE, 8);         // facade-material.ts:1164
 
 /** fringe.ts:`PackedFringe & { minHeight?: number }` */
-struct Massing : PackedFringe { std::optional<double> minHeight; };
+struct Massing : PackedFringe { std::optional<double> minHeight; std::string wall; };   // wall: (port) a paint of its own (marin_houses.hpp)
 
 /** a mesh massing() builds: `name` as the TS names it; `style` the facadeMaterial style (`<st>-far` walls, `<st>` roofs) or "" for the merged page material (`pages`: 'far' / 'roof') */
 struct NamedMesh { std::string name; std::string style; std::string pages; bool roof = false; MeshBuilder mesh; };
@@ -61,6 +61,7 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Re
     const bool paris = reg.roadPaint == "paris";
     std::string wallHex = pal.wall;
     if (auto hl = handLook(f.id, std::nullopt); hl && hl->palette && hl->palette->has("wall") && (*hl->palette)["wall"].type == Json::Str) wallHex = (*hl->palette)["wall"].s;
+    if (!f.wall.empty()) wallHex = f.wall;
     Palette gp; gp.wall = wallHex; gp.roof = "#000000";
     const std::array<double, 3> tint = rgb(paris ? gradePalette(gp).wall : wallHex);
     // explicit Z (map format v3) when the city was baked with it: the same rule, decided at bake

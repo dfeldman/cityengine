@@ -34,7 +34,7 @@ inline std::string lighter(const std::string& hex, double k) { const long v = st
 inline double heightOf(double area, double height, double fall, double seed) { return area > 260 ? height : std::min(height, MARIN_LOW + MARIN_LOW_MORE * sf_houses::hash01(seed, 0xc209) + .8 * fall); }
 inline Palette paint(const char* wall, const char* trim, const char* roof, const char* accent) { Palette p; p.wall = wall; p.trim = trim; p.roof = roof; p.accent = accent; return p; }
 inline const std::vector<Palette>& paintsOf(Kind k) {
-  static const char *W = "#dedbd2", *O = "#e6e2d6", *D = "#4c4038", *G = "#5b5a55", *B = "#5a4c40", *C = "#4b4a49";   // white and off-white trim, dark trim; grey, brown, charcoal roofs
+  static const char *W = "#dedbd2", *O = "#e6e2d6", *D = "#4c4038", *G = "#625a4d", *B = "#5e4c3c", *C = "#4f473d";   // white and off-white trim, dark trim; grey, brown, charcoal roofs
   static const std::vector<Palette> shingle{paint("#6f5540", W, G, "#2f3d34"), paint("#7d6650", W, B, "#3a2f28"), paint("#5e4a3b", D, G, "#6a3024"), paint("#8a8273", W, G, "#2f3e4a"), paint("#77736a", O, C, "#3a4a3a"), paint("#6b5b49", O, B, "#24384a"), paint("#94897a", W, C, "#5a2f26")},
     boards{paint("#8b8f88", W, G, "#2f3e46"), paint("#6f7663", W, B, "#3b2f26"), paint("#a7a294", O, G, "#3e4a3a"), paint("#5f6a6c", W, C, "#6a3a2e"), paint("#c4beb0", O, G, "#2f3e4a"), paint("#7c6a56", O, B, "#2f3a30"), paint("#59614f", O, C, "#4a2a20"), paint("#b7b9b2", W, C, "#34485a")},
     craft{paint("#65604c", O, B, "#5a2f22"), paint("#6b523c", O, B, "#2f3a2c"), paint("#7a7d6a", O, G, "#4a2e22"), paint("#84755f", W, B, "#3a4a3e"), paint("#5b5f5c", W, C, "#6a4a2a")},
@@ -51,20 +51,20 @@ inline Pick pick(double x, double z, const std::string& style, double area, doub
   if (area > 70 && height > 4 && toStrip(x, z) < MARIN_STRIP) P.kind = SHOPS;
   else if (area < MARIN_SMALL || height < 3) P.kind = SHED;
   else if (area > MARIN_LARGE || height > 14) P.kind = a < .4 ? MODERN : a < .75 ? BOARDS : STUCCO;
-  else if (steep) P.kind = a < .30 ? SHINGLE : a < .52 ? BOARDS : a < .84 ? MODERN : a < .92 ? CRAFTSMAN : STUCCO;
+  else if (steep) P.kind = a < .36 ? SHINGLE : a < .64 ? BOARDS : a < .82 ? MODERN : a < .92 ? CRAFTSMAN : STUCCO;
   else P.kind = a < .26 ? SHINGLE : a < .50 ? BOARDS : height < 8.5 && a < .74 ? CRAFTSMAN : a < .74 ? SHINGLE : a < .83 ? VICTORIAN : a < .92 ? STUCCO : MODERN;
   static const char* STYLE[] = {"", "capecod", "presidio", "presidio", "bauhaus", "victorian", "stucco", "shopflats", "capecod"}; P.style = STYLE[P.kind];
   const auto& v = paintsOf(P.kind); P.paint = v[std::min(v.size() - 1, (size_t)(h(2) * (double)v.size()))]; if (P.kind != VICTORIAN && P.kind != STUCCO) P.paint.wall = lighter(P.paint.wall, P.kind == SHINGLE ? 1 + (MARIN_LIGHT - 1) * .6 : (double)MARIN_LIGHT); const double r = h(3); P.eave = MARIN_EAVE;
   switch (P.kind) {
-    case SHINGLE: P.roof = r < .72 ? "gabled" : "hipped"; P.rise = .50 + .25 * h(4); break;
-    case BOARDS: P.roof = r < .60 ? "gabled" : r < .85 ? "hipped" : "flat"; P.rise = .34 + .22 * h(4); break;
+    case SHINGLE: P.roof = r < .84 ? "gabled" : "hipped"; P.rise = .38 + .16 * h(4); break;
+    case BOARDS: P.roof = r < .82 ? "gabled" : "hipped"; P.rise = .32 + .16 * h(4); break;
     case CRAFTSMAN: P.roof = r < .75 ? "gabled" : "hipped"; P.rise = .30 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
-    case MODERN: P.roof = r < .75 ? "flat" : "gabled"; P.rise = .16 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
-    case VICTORIAN: P.roof = r < .7 ? "gabled" : "flat"; P.rise = .72; P.eave = .3; break;
-    case STUCCO: P.roof = r < .6 ? "hipped" : "flat"; P.rise = .36; break;
+    case MODERN: P.roof = r < .28 ? "flat" : "gabled"; P.rise = .20 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
+    case VICTORIAN: P.roof = r < .85 ? "gabled" : "flat"; P.rise = .55; P.eave = .3; break;
+    case STUCCO: P.roof = r < .75 ? "hipped" : "gabled"; P.rise = .34; break;
     case SHED: P.roof = r < .7 ? "gabled" : "flat"; P.rise = .4; P.eave = .2; break;
     default: P.roof = "flat"; }
-  if (area > MARIN_LARGE) { P.rise = std::min(P.rise, .3); if (r > .5) P.roof = "flat"; }
+  if (area > MARIN_LARGE) { P.rise = std::min(P.rise, .3); if (r > .7) P.roof = "flat"; }
   return P;
 }
 TUNE(double, MARIN_GREEN, 0.62); TUNE(double, MARIN_GREEN_EVERY, 1.6); TUNE(int, MARIN_GREEN_MOST, 22); TUNE(double, MARIN_MAIL, 0.55);   // planting at the walls: how full, m apart, most a house; houses with a letter box on a post
@@ -91,6 +91,49 @@ inline void eaves(MeshBuilder& out, const Ring& ring, const Pick& P, double y) {
     const auto at = [&](const P2& p, double o, double e, double h) { return V3{p.x + nx * o + dx * e, y + h, p.z + nz * o + dz * e}; }; const double e = std::min(E, .4);   // (e: past the corner, so two eaves meet)
     q.q({at(a, 0, -e, .06), at(b, 0, e, .06), at(b, E, e, .06 - drop), at(a, E, -e, .06 - drop)}, V3{0, 1, 0}, roof); q.q({at(a, E, -e, .06 - drop - T), at(b, E, e, .06 - drop - T), at(b, E, e, .06 - drop), at(a, E, -e, .06 - drop)}, V3{nx, 0, nz}, trim);
     q.q({at(a, 0, -e, -T), at(b, 0, e, -T), at(b, E, e, .06 - drop - T), at(a, E, -e, .06 - drop - T)}, V3{0, -1, 0}, dark(trim, .7)); }
+}
+/** the overhang of a low gable at its two ends: two strips of roof up to the ridge with a white board; only a house of four corners */
+inline void rakes(MeshBuilder& out, const Ring& ring, const Pick& P, double y) {
+  if (P.roof != "gabled" || P.eave < .05 || ring.size() != 4) return; double ux, uz; const double H = std::min(3.4, breadth(ring, &ux, &uz) / 2 * P.rise), s = area2(ring) > 0 ? 1 : -1, T = .2, E = P.eave, drop = P.rise * E; const V3 trim = rgb(P.paint.trim), roof = rgb(P.paint.roof); const through::Tool q{out, trim, trim, y - 3};
+  for (size_t i = 0; i < 4; i++) { const P2 &a = ring[i], &b = ring[(i + 1) % 4]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 1) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; if (std::fabs(dx * ux + dz * uz) >= .7) continue;
+    const auto at = [&](double t, double o, double h) { return V3{a.x + dx * t + nx * o, y + .07 + h, a.z + dz * t + nz * o}; };
+    for (int k = 0; k < 2; k++) { const double t0 = k ? l + E : -E, t1 = l / 2; const V3 up{dx * (k ? 1. : -1.) * .35, .93, dz * (k ? 1. : -1.) * .35};
+      q.q({at(t0, 0, -drop), at(t1, 0, H), at(t1, E, H), at(t0, E, -drop)}, up, roof); q.q({at(t0, E, -drop - T), at(t1, E, H - T), at(t1, E, H), at(t0, E, -drop)}, V3{nx, 0, nz}, trim); q.q({at(t0, 0, -drop - T), at(t1, 0, H - T), at(t1, E, H - T), at(t0, E, -drop - T)}, V3{0, -1, 0}, dark(trim, .7)); } }
+}
+TUNE(double, MARIN_AWNING, .75); TUNE(double, MARIN_BALCONY, .5); TUNE(double, MARIN_AWNING_UNDER, .55);   // Bridgeway: share of the shop bays with an awning, of the fronts with a balcony; m under the ground storey's top
+/** Bridgeway: canvas awnings over the shop windows, a timber balcony on brackets along the floor above */
+template <class St> inline void shopfront(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const Pick& P, double baseY, double seed, St&& street) {
+  if (P.kind != SHOPS || plan.storeys.empty()) return; const double s = area2(ring) > 0 ? 1 : -1; const auto h = [&](uint32_t k) { return sf_houses::hash01(seed, 0xc400 + k); };
+  static const V3 CANVAS[] = {{.05, .16, .11}, {.30, .05, .05}, {.06, .10, .22}, {.42, .38, .29}, {.34, .17, .06}, {.10, .10, .10}}; const V3 cloth = CANVAS[(int)(h(1) * 5.99)], trim = rgb(P.paint.trim), wood = h(2) < .5 ? trim : V3{.22, .16, .11};
+  for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 3.5 || !street((int)i)) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; const Storey& g = plan.storeys[0];
+    const double top = baseY + g.y1 - MARIN_AWNING_UNDER; const through::Tool q{out, cloth, cloth, baseY}; const auto at = [&](double t, double o, double y) { return V3{a.x + dx * t + nx * o, y, a.z + dz * t + nz * o}; };
+    const int n = std::max(1, (int)std::floor((l - .6) / 3.4)); const double w = (l - .6) / n; if (g.y1 > 2.9) for (int k = 0; k < n; k++) { if (h(10 + k + 20 * (uint32_t)i) >= MARIN_AWNING) continue; const double t0 = .3 + k * w + .18, t1 = .3 + (k + 1) * w - .18, D = 1.15, F = .62, V = .2;
+      q.q({at(t0, .04, top), at(t1, .04, top), at(t1, D, top - F), at(t0, D, top - F)}, V3{nx * .47, .88, nz * .47}, cloth); q.q({at(t0, .04, top - .03), at(t1, .04, top - .03), at(t1, D, top - F - .03), at(t0, D, top - F - .03)}, V3{-nx * .47, -.88, -nz * .47}, dark(cloth, .6));
+      for (double e : {1.0, -1.0}) q.q({at(t0, D, top - F - V), at(t1, D, top - F - V), at(t1, D, top - F), at(t0, D, top - F)}, V3{nx * e, 0, nz * e}, dark(cloth, e > 0 ? 1. : .7)); for (double t : {t0, t1}) for (double e : {1.0, -1.0}) q.q({at(t, .04, top - F), at(t, D, top - F), at(t, D, top - F), at(t, .04, top)}, V3{dx * e, 0, dz * e}, dark(cloth, .85)); }
+    if (plan.storeys.size() < 2 || l < 5 || h(3) >= MARIN_BALCONY) continue; const double y = baseY + plan.storeys[1].y0 + .02, D = 1.35, t0 = .35, t1 = l - .35; const V3 board = dark(wood, .8);
+    q.q({at(t0, 0, y), at(t1, 0, y), at(t1, D, y), at(t0, D, y)}, V3{0, 1, 0}, board); q.q({at(t0, 0, y - .06), at(t1, 0, y - .06), at(t1, D, y - .06), at(t0, D, y - .06)}, V3{0, -1, 0}, dark(board, .7)); beam(q, at(t0, D, y - .2), at(t1, D, y - .2), .07, .2, wood);
+    const int m = std::max(2, (int)std::ceil((t1 - t0) / 2.6)); for (int k = 0; k <= m; k++) { const double t = t0 + .06 + (t1 - t0 - .12) * k / m; beam(q, at(t, 0, y - .95), at(t, D - .1, y - .16), .08, .1, wood); const V3 p = at(t, D - .05, y); post(q, p[0], p[2], y, y + 1.02, .08, wood); }
+    const V3 c[4] = {at(t0, 0, y), at(t0, D - .05, y), at(t1, D - .05, y), at(t1, 0, y)}; for (int e = 0; e < 3; e++) { const auto up = [](V3 p, double d) { p[1] += d; return p; }; beam(q, up(c[e], 1.0), up(c[e + 1], 1.0), .09, .05, wood); for (double d : {.2, .4, .6, .8}) bar(q, up(c[e], d), up(c[e + 1], d), .03, wood); } }
+}
+TUNE(double, MARIN_CARPORT, .6);           // share of the houses with room before them
+/** a carport at the street's level on posts, and stairs down or up to the house */
+template <class St, class H> inline bool carport(MeshBuilder& out, const Ring& ring, const Pick& P, double seed, St&& street, const std::vector<stilts::Under>& others, const std::vector<through::Way>& ways, H&& ground) {
+  if (P.kind < SHINGLE || P.kind > STUCCO || sf_houses::hash01(seed, 0xc221) >= MARIN_CARPORT) return false; const double s = area2(ring) > 0 ? 1 : -1, W = 1.6, L = 5.2;
+  for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 4.5 || !street((int)i)) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s;
+    for (int side = 0; side < 2; side++) { const double t = side ^ (int)(sf_houses::hash01(seed, 0xc222) < .5) ? 1.7 : l - 1.7; const auto X = [&](double u, double o) { return P2{a.x + dx * (t + u) + nx * o, a.z + dz * (t + u) + nz * o}; };
+      const auto clear = [&](double u, double o, double r) { const P2 p = X(u, o); if (through::in(ring, p.x, p.z)) return false; for (const auto& w : ways) if (through::toWay(w, p.x, p.z) < w.half + r) return false; for (const auto& q : others) if (stilts::toRing(q.ring, p.x, p.z) < .5) return false; return true; };
+      double o = 1; while (o < 16 && clear(-W, o, 1.7) && clear(W, o, 1.7)) o += .25; o -= .25; if (o < L + .5 || o > 15) continue; bool ok = true; for (double u : {-W, 0., W}) for (double e = .8; e < o; e += .8) ok = ok && clear(u, e, 1.7); if (!ok) continue;
+      const P2 e0 = X(0, o); const double y = ground(e0.x, e0.z) + .05, in = o - L; const V3 wood = sf_houses::hash01(seed, 0xc223) < .5 ? V3{.25, .19, .135} : rgb(P.paint.trim), roof = rgb(P.paint.roof), slab{.36, .35, .33}; const through::Tool q{out, wood, wood, y - 3}; const auto at = [&](double u, double v, double h) { const P2 p = X(u, v); return V3{p.x, y + h, p.z}; };
+      double least = 1e9; for (double u : {-W, W}) { const P2 p = X(u, in); least = std::min(least, ground(p.x, p.z) - y); } if (least < -5) continue;
+      q.q({at(-W, in, 0), at(W, in, 0), at(W, o, 0), at(-W, o, 0)}, V3{0, 1, 0}, slab); if (least < -.2) { q.q({at(-W, in, -.24), at(W, in, -.24), at(W, o, -.24), at(-W, o, -.24)}, V3{0, -1, 0}, dark(slab, .6)); beam(q, at(-W, in, -.24), at(W, in, -.24), .1, .24, wood); for (double u : {-W, W}) beam(q, at(u, in, -.24), at(u, o, -.24), .1, .24, wood); }
+      for (double u : {-W + .1, W - .1}) for (double v : {in + .15, o - .3}) { const P2 p = X(u, v); post(q, p.x, p.z, std::min(y - .2, (double)ground(p.x, p.z) - .3), y + 2.4, .13, wood); }
+      const double R0 = 2.5, R1 = 2.32, k = .3; q.q({at(-W - k, in - k, R1), at(W + k, in - k, R1), at(W + k, o + .1, R0), at(-W - k, o + .1, R0)}, V3{0, 1, 0}, roof); q.q({at(-W - k, in - k, R1 - .16), at(W + k, in - k, R1 - .16), at(W + k, o + .1, R0 - .16), at(-W - k, o + .1, R0 - .16)}, V3{0, -1, 0}, dark(wood, .7));
+      const V3 r[4] = {at(-W - k, in - k, R1 - .16), at(W + k, in - k, R1 - .16), at(W + k, o + .1, R0 - .16), at(-W - k, o + .1, R0 - .16)}; for (int e = 0; e < 4; e++) beam(q, r[e], r[(e + 1) % 4], .06, .17, wood);
+      if (least < -.6) for (double h : {.5, 1.0}) beam(q, at(-W, in + .03, h), at(W - 1.0, in + .03, h), .06, .06, wood);
+      const P2 f = X(W - .5, .5); const double dh = ground(f.x, f.z) - y, run = in - .4; const int n = (int)std::ceil(std::fabs(dh) / .18); if (n >= 2 && run / n > .2) { const double g = std::min(.3, run / n); for (int j = 1; j <= n; j++) { const double v1 = in - g * (j - 1), v0 = in - g * j, h = dh * j / n; q.q({at(W - 1, v0, h), at(W, v0, h), at(W, v1, h), at(W - 1, v1, h)}, V3{0, 1, 0}, slab); const double lo = std::min(h, dh * (j - 1) / n), hi = std::max(h, dh * (j - 1) / n), v = dh < 0 ? v1 : v1; for (double e : {1.0, -1.0}) q.q({at(W - 1, v, lo), at(W, v, lo), at(W, v, hi), at(W - 1, v, hi)}, V3{nx * e, 0, nz * e}, dark(slab, .85)); }
+        for (double u : {W - 1, W}) { beam(q, at(u, in, -.2), at(u, in - g * n, dh - .2), .07, .24, wood); beam(q, at(u, in, .95), at(u, in - g * n, dh + .95), .06, .06, wood); for (int j = 0; j <= 2; j++) { const P2 p = X(u, in - g * n * j / 2); post(q, p.x, p.z, y + dh * j / 2 - .3, y + dh * j / 2 + .97, .07, wood); } } }
+      return true; } }
+  return false;
 }
 /** the deck on the side the ground falls to: boards on beams and posts, a rail with bars. Never on a street front, a way or another house */
 template <class St, class H> inline bool deck(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const Pick& P, double baseY, double seed, St&& street, const std::vector<stilts::Under>& others, const std::vector<through::Way>& ways, H&& ground) {

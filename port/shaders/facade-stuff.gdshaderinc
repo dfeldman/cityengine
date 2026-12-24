@@ -45,6 +45,8 @@ float fs_sill(float much, vec3 p, vec3 ng, float high, float seed) {
   return 1.0 - FS_SILL * clamp(much, 0.0, 1.0) * r * (0.25 + 0.75 * fs_age(seed));
 }
 // high: metres above the house's foot; seed 0..1; tint: the wall's colour as painted
+#define FS_MARIN_Z (-5600.0)   // m: 37.8437 north, in San Francisco's frame
+#define FS_BATTEN 0.38         // m from batten to batten
 void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, vec3 gy, vec3 ng, inout vec3 alb, inout vec3 n, inout float rough) {
   float a = fract(seed * 57.31), b = fract(seed * 191.7), hi = max(tint.r, max(tint.g, tint.b)), sat = (hi - min(tint.r, min(tint.g, tint.b))) / max(hi, 0.01), lum = dot(tint, vec3(0.3, 0.59, 0.11)); int i = int(a * 7.99);
   vec3 T, B; tr_face(ng, T, B); vec2 q = vec2(dot(p, T), high), qx = vec2(dot(gx, T), gx.y), qy = vec2(dot(gy, T), gy.y); alb *= (1.0 + FS_TONE * (fract(seed * 23.9) - 0.5)) * (1.0 + vec3(1.0, 0.1, -1.0) * (FS_WARM * (fract(seed * 143.3) - 0.5)));
@@ -58,9 +60,13 @@ void fs_wall(float stuff, float high, float seed, vec3 tint, vec3 p, vec3 gx, ve
   int k = M_CONCRETE; float own = 0.0, size = 0.0, much = FS_AMOUNT;
   if (stuff < 2.5) { k = fract(b * 29.3) < 0.05 ? M_PLASTER_PEEL : FS_RENDER[int(fract(seed * 311.7) * 7.99)]; own = lum > 0.5 ? FS_SOFT_OWN * fs_age(seed) : 0.0; much *= 0.55 + 0.45 * fs_age(seed); }
   else if (stuff < 3.5) { if (sat < 0.2 && lum > 0.6) k = a < 0.5 ? M_BRICK_PAINTED : M_BRICK_WHITEWASH; else { own = FS_OWN; if (lum < 0.28) k = M_BRICK_DARK; else if (tint.g > 0.76 * tint.r) k = a < 0.6 ? M_BRICK_YELLOW : M_BRICK_BROWN; else k = FS_BRICK[i]; } }
-  else if (stuff < 4.5) { k = a < 0.7 ? M_CLAPBOARD : M_CLAPBOARD_OLD; size = 1.15; }
+  else if (stuff < 4.5) { k = a < 0.7 ? M_CLAPBOARD : M_CLAPBOARD_OLD; size = 1.15; if (p.z < FS_MARIN_Z && b < 0.55) much *= 0.12; }
   else if (stuff < 5.5) { k = M_SHINGLE; own = 0.2; size = 1.7; }
   else if (stuff < 6.5) k = FS_CONC[int(a * 3.99)];
   else { k = M_METAL_PAINT; much = 0.35; }
   tr_lay(k, size, much, FS_BUMP, own, seed, p, gx, gy, ng, alb, n, rough);
+  if (stuff > 3.5 && stuff < 4.5 && p.z < FS_MARIN_Z && b < 0.55) {   // north of the Golden Gate: boards upright, a batten over each joint (they fade before they are finer than a pixel)
+    float u = fract(q.x / FS_BATTEN), w = max(length(vec2(qx.x, qy.x)) / FS_BATTEN, 0.02), on = 1.0 - smoothstep(0.12, 0.4, w), e = 0.06, m = smoothstep(e + w, e, abs(u - 0.5)), sh = smoothstep(e + 0.05 + w, e + 0.05, abs(u - 0.5 - 0.04)) * (1.0 - m);
+    alb *= 1.0 + on * (0.10 * m - 0.42 * sh); n = normalize(n + T * (on * 0.5 * m * clamp((u - 0.5) / e, -1.0, 1.0)));
+  }
 }

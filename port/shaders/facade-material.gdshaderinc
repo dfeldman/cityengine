@@ -387,7 +387,7 @@ vec3 roofSurface(float k, vec3 tint_l, vec3 pos, vec3 n, float depth, float uvv,
     float cx = q.x / ROOF_SLATE_W + 0.5 * mod(row, 2.0);
     vec2 id = vec2(floor(cx), row);
     vec2 f = vec2(fract(cx), fract(q.y / ROOF_SLATE_H));
-    c = (wallStuff > 3.5 && wallStuff < 5.5 && tint_l.r > tint_l.b ? tint_l * 1.25 : ROOF_SLATE) * (0.7 + 0.8 * L) * tone;   // (a wooden house: its shingles in their own brown or grey)
+    c = (wallStuff > 3.5 && wallStuff < 5.5 && tint_l.r > tint_l.b || tint_l.r > tint_l.b * 1.3 ? tint_l * 1.25 : ROOF_SLATE) * (0.7 + 0.8 * L) * tone;   // (a wooden house: its shingles in their own brown or grey)
     c *= 1.0 + (fHash(id + seed * 50.0) - 0.5) * 0.3 * (0.4 + 0.6 * fine);
     c = mix(c, c * vec3(1.15, 1.05, 0.9), step(0.93, fHash(id + 7.0)) * fine);
     float gap = max(1.0 - smoothstep(0.0, 0.05, f.x), 1.0 - smoothstep(0.0, 0.1, f.y)) * fine;

@@ -470,9 +470,9 @@ void fragment() {
     }
     // the ocean's cliffs (Cliff House to the Golden Gate) and the bank under the seawall: one ground by slope, no lawn in it; a wide ragged change of kind, by the smoothed normal alone
     float wild_ = (1.0 - smoothstep(-8690.0, -8640.0, vWorld.x)) * smoothstep(-3200.0, -3150.0, vWorld.z) * (1.0 - smoothstep(-300.0, 0.0, vWorld.z)); vec2 w_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
-    if (wild_ > 0.001) { float n_ = (tr_noise(w_ * 0.23 + 3.0) - 0.5) * 0.16 + (tr_noise(w_ * 0.9) - 0.5) * 0.12 + (tr_noise(w_ * 4.1 + 7.0) - 0.5) * 0.08; up_ = mix(up_, clamp(vNormal.y, 0.0, 1.0), wild_); e_ = mix(e_, n_, wild_); bank = max(bank, wild_); }
+    if (wild_ > 0.001) { float n_ = (tr_noise(w_ * 0.23 + 3.0) - 0.5) * 0.26 + (tr_noise(w_ * 0.9) - 0.5) * 0.24 + (tr_noise(w_ * 4.1 + 7.0) - 0.5) * 0.12; up_ = mix(up_, clamp(vNormal.y, 0.0, 1.0), wild_); e_ = mix(e_, n_, wild_); bank = max(bank, wild_); }
     if (bank > 0.001) {
-      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(mix(0.66, 0.62, wild_), mix(0.80, 0.96, wild_), up_ + e_), rock = 1.0 - smoothstep(mix(mix(0.42, 0.56, sea), 0.58, wild_), mix(mix(0.62, 0.76, sea), 0.88, wild_), up_ + e_ * 1.5);   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
+      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(mix(0.66, 0.62, wild_), mix(0.80, 1.02, wild_), up_ + e_), rock = 1.0 - smoothstep(mix(mix(0.42, 0.56, sea), 0.52, wild_), mix(mix(0.62, 0.76, sea), 0.94, wild_), up_ + e_ * mix(1.5, 1.0, wild_));   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
       vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
       float big_ = tr_noise(q_ * 0.33), mid_ = tr_noise(q_ * 1.7), fine_ = tr_noise(q_ * 9.0), px_ = max(length(dFdx(vRel)), length(dFdy(vRel))), nearB = 1.0 - smoothstep(0.03, 0.15, px_);
       vec3 al = mix(tr_lin(vec3(0.50, 0.43, 0.33)), tr_lin(vec3(0.70, 0.62, 0.48)), sea * soft_) * (0.78 + 0.44 * mid_), nm_ = bn * sign(bn.y + 1e-5); float ro_ = 0.95;
