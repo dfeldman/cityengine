@@ -82,7 +82,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 
 ## H. Seen in bikenyc by the owner, 23 December (evening): "want to get an idea more about what's possible"; not all of it suits Paris or San Francisco
 - [ ] H1 CARS: "while all our cars are realistic, none have ANY dirt or dents or anything, which immediately reads as fake... some cars are freshly cleaned, but most have imperfections and aren't so shiny" (car-dirt helper) FIRST
-- [ ] H2 Building sites: cones, pallets, holes in the ground (street works; French and US barriers differ)
+- [ ] H2 Building sites: cones, pallets, holes in the ground (street works; French and US barriers differ) — 23 Dec: works in both cities, seen; OPEN: ride past them hands-off, workers, one cone too near a lane, wear of the road mostly unseen (works.md)
 - [ ] H3 People with backpacks or shopping bags sometimes
 - [x] H4 More clutter in shop windows — in and seen 23 Dec
 - [ ] H5 Window air conditioners (SF rarely, Paris hardly: courtyard and shop condensers instead)
