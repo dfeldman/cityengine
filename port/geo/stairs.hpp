@@ -116,6 +116,8 @@ inline std::optional<Cut> kerbTrim(const std::vector<Pt>& pts, const std::vector
 struct Painted { double x, z, radius; };
 
 struct StairsLayer {
+  bool worn = false;   // (port: the game sets it, the comparison with the TypeScript does not) side walls of weathered concrete: along a slope they stand 2 m high and were the palest thing in the street
+
   Terrain* terrain;
   std::set<std::string> named;                       // the region's named stairways (SF: SF_STAIRWAYS, 'Lyon Street'): built whole as flights
   /** builds one named (`name`) or quay (name '') flight whole into `out`: line = x,z,y triples, `width` the way's own (stairs.ts:176 stairway(out, line, spec.width ?? max(1.6, e.width || 2.4), spec.style) + decorate) */
@@ -212,7 +214,7 @@ struct StairsLayer {
       const double treadTag = !stone && !cobbled ? concreteT : cobbled ? settsT : graniteT;
       const Rgb noseRgb = stone || cobbled ? STONE_NOSE : NOSING;
       const double noseTag = stone || cobbled ? graniteT : concreteT;
-      const Rgb cheekRgb = stone ? ASHLAR_CHEEK : CONCRETE, copeRgb = stone ? ASHLAR_COPE : NOSING;
+      const Rgb cheekRgb = stone ? ASHLAR_CHEEK : worn ? Rgb{0.44, 0.425, 0.39} : CONCRETE, copeRgb = stone ? ASHLAR_COPE : worn ? Rgb{0.50, 0.485, 0.45} : NOSING;
       const double cheekTag = stone ? ashlarT : concreteT;
       const double ramp = STONE_STEPS && e.sideRamp ? jsMin(RAMP_MAX, half * RAMP_SHARE) : 0;
       const double th = half - ramp;

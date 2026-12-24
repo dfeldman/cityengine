@@ -1,14 +1,14 @@
 // turn-arrow.gdshaderinc -- see turn-arrow.gdshader
 #include "./bjs-common.gdshaderinc"
-const float TA_SHAFT = 0.17;     // half a shaft's width, m; the head's half width and length; how soft the edges are
-const float TA_HEAD = 0.62;
-const float TA_HEAD_L = 1.7;
-const float TA_SOFT = 0.13;
+const float TA_SHAFT = 0.27;     // half a shaft's width, m; the head's half width and length; how soft the edges are
+const float TA_HEAD = 1.05;
+const float TA_HEAD_L = 2.9;
+const float TA_SOFT = 0.16;
 const float TA_NEAR = 26.0;      // m from the eye: full until here, gone at the second
 const float TA_FAR = 42.0;
 const float TA_PAST = 7.5;       // m from the eye: gone nearer than this, he rides over it
 const float TA_DAY = 1.0;       // how bright, as painted, by day and at full night
-const float TA_NIGHT = 0.95;
+const float TA_NIGHT = 0.72;
 const float TA_STRONG = 1.35;    // times the strength the game gives
 const float TA_PULL = 0.6;       // m: drawn this much nearer than it lies, so that a crowned road does not cut it
 varying vec4 vTurn;

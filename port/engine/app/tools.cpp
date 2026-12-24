@@ -93,7 +93,7 @@ static void pathsUpdate() {
   r.show(pathNode, "paths");
 }
 // ---- the ways out of the next junction: soft arrows on the road (shaders/turn-arrow), a breath of pathmap.ts's colours: left violet, straight on white, right orange; the one that will be taken wider and plainer ----
-constexpr double TURN_WITHIN = 45, TURN_LENGTH = 11; constexpr float TURN_W = 1.6f, TURN_CHOSEN_K = 1.45f, TURN_LIFT = 0.22f, TURN_FROM = 2.5f, TURN_IN = 3.5f, TURN_A = 0.34f, TURN_CHOSEN_A = 0.62f;   // m: seen from, long, a strip's width (the chosen one's share more), over the road, begins at and is full after; how strong
+constexpr double TURN_WITHIN = 45, TURN_LENGTH = 15; constexpr float TURN_W = 2.6f, TURN_CHOSEN_K = 1.f, TURN_LIFT = 0.22f, TURN_FROM = 2.5f, TURN_IN = 3.5f, TURN_A = 0.34f, TURN_CHOSEN_A = 0.62f;   // m: seen from, long, a strip's width (the chosen one's share more), over the road, begins at and is full after; how strong
 static MeshInstance3D* turnNode = nullptr;
 static void turnsUpdate() {
   const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !hidden();   // the ways on at the next junction, the one that will be taken brightest

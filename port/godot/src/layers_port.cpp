@@ -285,7 +285,7 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   if (m.doLayers) {
     m.quays.reset(new geo::quays::QuaysLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), city.region["lowerQuays"], city.quayWalls)); m.quays->steps = &city.stepWalls;
     m.bridges.reset(new geo::bridges::BridgeStructuresLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), m.paris, [&city](double id) { return city.coversOutline && city.coversOutline(id); }));  // bridge-structures.ts:393 City.coversOutline
-    m.stairs.reset(new geo::stairs::StairsLayer());
+    m.stairs.reset(new geo::stairs::StairsLayer()); m.stairs->worn = true;
     m.stairs->terrain = city.terrain.get();
     m.stairs->special = [](geo::MeshBuilder& out, const std::string& name, const std::vector<double>& line, double width) {  // stairs.ts:167 the named / quay flights, built whole (landmarks_port.cpp)
       lmk::StairOut so;
