@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """patch_sokol.py : our changes to third_party/sokol/sokol_gfx.h: ASTC 8x8 textures (the packed textures of the mobile profile), and GL instance step rates over 127. Run again after updating sokol."""
+# (by hand, not in this script: SG_GL_PROGRAM in _sg_gl_create_shader: a program compiled aside by platform_web.cpp is taken as it is)
 import os, re
 p = os.path.dirname(os.path.abspath(__file__)) + '/../third_party/sokol/sokol_gfx.h'; s = open(p).read()
 def six(s):   # ASTC 6x6 beside every 8x8 (engine/src/materials.inl)

@@ -350,8 +350,10 @@ void lmDoor(vec3 v, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   if (glass > 0.5) { m.alb = vec3(0.022, 0.021, 0.020); m.rough = 0.10; m.f0 = 0.05; m.alb += vec3(0.16, 0.15, 0.13) * step(0.45, s2) * (0.7 + 0.3 * sin(p.x * 60.0)) * (p.y > top ? 0.0 : 1.0); return; }   // some with a net curtain behind
   m.alb = paint * (1.0 - dark); vec2 l2 = vec2(0.0); lmScan(M_WOOD_PAINT, 1.1, 0.35, 0.35, 0.2, vec2(seed, s2), gx, gy, m.alb, l2, m.rough); m.alb *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.35, p.y)) * (0.4 + 0.6 * vnoise(p * 9.0)); lean += l1 + l2;
 }
+#include "./blank-wall.gdshaderinc"   // big walls without windows
 int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   lLand = monument; float hi = max(paint.r, max(paint.g, paint.b)), lo = min(paint.r, min(paint.g, paint.b)), sat = (hi - lo) / max(hi, 0.01), L = dot(paint, vec3(0.3, 0.59, 0.11)), cool = paint.b / max(paint.r, 0.004); int s = int(sid + 0.5); lMoves = !monument && (s == 7 || s == 8);
+  if (lWall && monument && vUV.x > 39.5 && vUV.x < 51.5) { bwWall(int((vUV.x - 39.5) * 0.5), gx, gy, m, lean); return 1; }
   if (s == 0) {
     if (!monument) return 0;
     if (stony && flood < 0.5 && (sat < 0.08 || sat > 0.4 || L < 0.3)) { lmPlaster(m, lean, gx, gy, 0.35); return 1; }   // on the quays only the parapets are stone: parasols, loungers, lamp posts, book boxes are paint

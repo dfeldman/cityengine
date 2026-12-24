@@ -9,6 +9,7 @@
 #include <vector>
 #include "fit.hpp"
 #include "models.hpp"
+#include "blank_wall.hpp"
 #include "../tune.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
@@ -209,6 +210,7 @@ inline void faceBand(MeshBuilder& out, const Ring& ring, double y0, double y1, c
     };
     switch (f.kind) {
       case FaceKind::blank:  // tower.ts:277
+        if (const int k = f.glassIsWall ? -1 : blank_wall::byRule(L, y0, y1, W); k >= 0) { blank_wall::wall(out, a, b, nx, nz, y0, y1, f.wall, k, y0 < .3); break; }   // (port) a big one: cladding, coping, doors, vents, pipes
         rect(0, L, y0, y1, f.wall, 0, f.glassIsWall ? GL : W);
         break;
       case FaceKind::punched: {  // tower.ts:280

@@ -12856,8 +12856,13 @@ _SOKOL_PRIVATE sg_resource_state _sg_gl_create_shader(_sg_shader_t* shd, const s
     const bool has_fs = 0 != desc->fragment_func.source;
     const bool has_cs = 0 != desc->compute_func.source;
     SOKOL_ASSERT((has_vs && has_fs) || has_cs);
-    GLuint gl_prog = glCreateProgram();
-    if (has_vs && has_fs) {
+    #ifdef SG_GL_PROGRAM   // (cityride: a program the browser compiled aside, platform_web.cpp)
+    GLuint gl_prog = (has_vs && has_fs) ? SG_GL_PROGRAM(desc->vertex_func.source, desc->fragment_func.source) : 0; const bool gl_aside = gl_prog != 0; if (!gl_aside) { gl_prog = glCreateProgram(); }
+    #else
+    GLuint gl_prog = glCreateProgram(); const bool gl_aside = false;
+    #endif
+    if (gl_aside) {
+    } else if (has_vs && has_fs) {
         GLuint gl_vs = _sg_gl_compile_shader(SG_SHADERSTAGE_VERTEX, desc->vertex_func.source);
         GLuint gl_fs = _sg_gl_compile_shader(SG_SHADERSTAGE_FRAGMENT, desc->fragment_func.source);
         if (!(gl_vs && gl_fs)) {

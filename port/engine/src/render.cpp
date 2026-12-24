@@ -91,7 +91,12 @@ static sg_sampler samplerOf(bool nearest, bool mip, bool aniso, bool repeat) {
   sg_sampler_desc d{}; d.min_filter = d.mag_filter = nearest ? SG_FILTER_NEAREST : SG_FILTER_LINEAR; d.mipmap_filter = nearest ? SG_FILTER_NEAREST : SG_FILTER_LINEAR; d.max_lod = mip ? 1000.f : 0.f; d.min_lod = 0; d.wrap_u = d.wrap_v = d.wrap_w = repeat ? SG_WRAP_REPEAT : SG_WRAP_CLAMP_TO_EDGE; if (aniso && mip && !nearest) d.max_anisotropy = 4;
   if (!mip) d.max_lod = 0.001f; return c[k] = sg_make_sampler(&d);
 }
-static GpuShader* makeShader(const std::string& text) {
+#ifdef __EMSCRIPTEN__
+uint64_t platformProgramStart(const char* vs, const char* fs); bool platformProgramDone(uint64_t k);   // platform_web.cpp
+static std::unordered_map<uint64_t, uint64_t>& lateShaders() { static auto& m = *new std::unordered_map<uint64_t, uint64_t>; return m; }   // shader key -> the program being compiled aside
+#endif
+/** aside (the web): only start compiling; its number, 0: cannot */
+static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr) {
   const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++; g->text = text; sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
   auto keep = [&](const std::string& s) { g->keep.push_back(s); return g->keep.back().c_str(); }; auto stage = [](const std::string& s) { return s[0] == 'v' ? SG_SHADERSTAGE_VERTEX : SG_SHADERSTAGE_FRAGMENT; }; auto I = [](const geo::Json& v) { return v.type == geo::Json::Str ? std::atoi(v.s.c_str()) : (int)v.n; };
   d.vertex_func.source = keep(j["vs"].s); d.fragment_func.source = keep(j["fs"].s); const bool msl = sg_query_backend() != SG_BACKEND_GLES3 && sg_query_backend() != SG_BACKEND_GLCORE; d.vertex_func.entry = d.fragment_func.entry = msl ? "main0" : "main";
@@ -111,13 +116,22 @@ static GpuShader* makeShader(const std::string& text) {
   for (auto& s : j["smps"].a) if (s["cmp"].b) g->smps.push_back({I(s["slot"]), sg_sampler{0}}); else g->smps.push_back({I(s["slot"]), samplerOf(s["nearest"].b, s["mip"].b, s["aniso"].b, s["repeat"].b)});
   for (auto& c : m["cuts"].a) g->cuts.push_back({(float)c[(size_t)0].n, (float)c[1].n, (float)c[2].n, (float)c[3].n}); g->up = m["up"].b; g->canvas = m["canvas"].b; g->shadow = m["shadow"].b; g->trans = m["trans"].b; g->zwrite = m["zwrite"].b; g->ztest = m["ztest"].b; g->skin = m["skin"].b; g->cull = m["cull"].s == "back" ? 1 : m["cull"].s == "front" ? 2 : 0; g->blend = m["blend"].s == "add" ? 1 : m["blend"].s == "mul" ? 2 : 0;
   if (m["stencil"].type == geo::Json::Obj) { const geo::Json& s = m["stencil"]; g->stencil = true; g->stRead = s["read"].b; g->stWrite = s["write"].b; g->stRef = I(s["ref"]); static const std::map<std::string, sg_compare_func> C{{"always", SG_COMPAREFUNC_ALWAYS}, {"equal", SG_COMPAREFUNC_EQUAL}, {"not_equal", SG_COMPAREFUNC_NOT_EQUAL}, {"less", SG_COMPAREFUNC_LESS}, {"greater", SG_COMPAREFUNC_GREATER}, {"less_or_equal", SG_COMPAREFUNC_LESS_EQUAL}, {"greater_or_equal", SG_COMPAREFUNC_GREATER_EQUAL}}; auto it = C.find(s["cmp"].s); g->stCmp = it == C.end() || !g->stRead ? SG_COMPAREFUNC_ALWAYS : it->second; }
-  const std::string label = j["key"].s; d.label = label.c_str(); const double shT = eng::wallS(); g->sh = sg_make_shader(&d); { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; n++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
+  const std::string label = j["key"].s; d.label = label.c_str(); 
+#ifdef __EMSCRIPTEN__
+  if (aside) { *aside = platformProgramStart(d.vertex_func.source, d.fragment_func.source); if (*aside) { delete g; return nullptr; } }
+#endif
+  const double shT = eng::wallS(); g->sh = sg_make_shader(&d); { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; n++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
   g->keep.clear(); return g;
 }
 static int shaderGen = 0;   // (reloadShaders: materials look their shader up again)
 static uint64_t fnv(const std::string& s) { uint64_t h = 1469598103934665603ull; for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; } return h; }
+static bool shaderNow = false;   // (the web: compile at once, the page waits: what draws the whole picture)
 static GpuShader* shaderOf(const std::string& code, uint64_t key) {
-  auto it = shaders.find(key); if (it != shaders.end()) return it->second; const auto e = bundle().find(hex(key));
+  auto it = shaders.find(key);
+#ifdef __EMSCRIPTEN__
+  if (shaderNow && it != shaders.end() && lateShaders().erase(key)) { GpuShader* g = makeShader(bundle().find(hex(key))->second); g->key = key; *it->second = std::move(*g); }
+#endif
+  if (it != shaders.end()) return it->second; const auto e = bundle().find(hex(key));
   if (e == bundle().end()) {
     stats.missingShaders++; std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(key).c_str());
     if (canBake) { std::ofstream f(geo::datafs::root() + "/port/engine/shaders/variants/" + hex(key) + ".gdshader", std::ios::binary); f << code; missed.push_back(hex(key)); }
@@ -129,8 +143,23 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
 #endif
     return shaders[key] = new GpuShader();
   }
+#ifdef __EMSCRIPTEN__
+  { uint64_t id = 0; static const bool say = std::getenv("ENGINE_WARMLOG") != nullptr; if (say) std::fprintf(stderr, "WARM %s\n", hex(key).c_str()); GpuShader* g = shaderNow || lateShaders().count(key) ? makeShader(e->second) : makeShader(e->second, &id); if (!g) { lateShaders()[key] = id; g = new GpuShader(); } g->key = key; return shaders[key] = g; }
+#endif
   GpuShader* g = makeShader(e->second); g->key = key; return shaders[key] = g;
 }
+#ifdef __EMSCRIPTEN__
+int shadersLate() { return (int)lateShaders().size(); }
+/** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
+static void shadersPoll() {
+  static bool warm = false; if (!warm) { warm = true; std::string t; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); std::string k; int n = 0; while (s >> k) { const uint64_t key = std::strtoull(k.c_str(), nullptr, 16); const auto e = bundle().find(k); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(e->second, &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } n++; } std::fprintf(stderr, "engine: %d shaders begun ahead\n", n); } }
+  constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
+  for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); GpuShader* g = makeShader(bundle().find(hex(key))->second); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
+  if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
+}
+#else
+int shadersLate() { return 0; }
+#endif
 /** development: bake what this run asked for and lacked, then carry on */
 #ifdef ENGINE_IOS
 static void bakeMissed() {}   // (a phone cannot start a program)
@@ -142,7 +171,7 @@ static void bakeMissed() {
   if (loadBundle()) for (auto it = shaders.begin(); it != shaders.end();) { if (!it->second->sh.id) { stats.missingShaders--; it = shaders.erase(it);   /* (the placeholder stays: shaders and materials still point at it) */ } else ++it; }
 }
 #endif
-static GpuShader* canvasShader(const char* file) { static std::map<std::string, GpuShader*> c; GpuShader*& g = c[file]; if (!g || !g->ok) { const std::string t = std::string("#include \"res://engine/") + file + ".gdshader\"\n"; g = shaderOf(t, fnv(t)); } return g; }
+static GpuShader* canvasShader(const char* file) { static std::map<std::string, GpuShader*> c; GpuShader*& g = c[file]; if (!g || !g->ok) { const std::string t = std::string("#include \"res://engine/") + file + ".gdshader\"\n"; shaderNow = true; g = shaderOf(t, fnv(t)); shaderNow = false; } return g; }
 
 /** development: the shader files as they are on disk now, in the running game */
 int reloadShaders() {
@@ -363,6 +392,9 @@ static void collect(Node* n) {
 void renderFrame(int W, int H, double time) {
   static const bool collecting = std::getenv("ENGINE_COLLECT") != nullptr; static int tick = 0; if (collecting && ++tick % 8 == 0) collect(SceneTree::get()->root);
   if (headless) { std::vector<MaterialGpu*> m; std::vector<GpuInstances*> in; { std::lock_guard<std::mutex> g(dropMu); m.swap(dropMat); in.swap(dropInst); } for (auto* x : m) delete x; for (auto* x : in) delete x; return; }
+#ifdef __EMSCRIPTEN__
+  shadersPoll();
+#endif
   const double t0 = ms(); frameNo++; Window* root = SceneTree::get()->root; Camera3D* cam = root->cam; if (!cam || W < 1 || H < 1) return; drain();
   const Environment dflt; const Environment* env = root->world->env.is_valid() ? root->world->env.ptr() : &dflt;
   const float sc3 = dbg[2] > 0 ? dbg[2] : root->scale3d; const int w = std::max(1, (int)std::lround(W * sc3)), h = std::max(1, (int)std::lround(H * sc3)); int samples = root->msaa == Viewport::MSAA_DISABLED ? 1 : root->msaa == Viewport::MSAA_2X ? 2 : 4; if (!sg_query_pixelformat(HDR).msaa) samples = 1; if (sg_query_backend() == SG_BACKEND_GLES3 && samples == 2) samples = 4;

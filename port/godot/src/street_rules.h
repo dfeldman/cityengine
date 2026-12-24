@@ -11,6 +11,7 @@
 #include "../../geo/projection.hpp"
 #include "../../geo/ride/graph.hpp"
 #include "../../geo/sim/traffic.hpp"
+#include "../../geo/town.hpp"
 
 namespace gp::rules {
 using Edge = geo::ride::RideEdge;

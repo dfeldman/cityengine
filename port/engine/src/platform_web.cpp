@@ -11,13 +11,33 @@
 #include "platform.hpp"
 #include "render.hpp"
 #include "datafs.hpp"
+#include <unordered_map>
+#include <wasi/api.h>
 #define SOKOL_IMPL
 #define SOKOL_GLES3
 #define SOKOL_NO_ENTRY
+unsigned int webProgram(const char* vs, const char* fs);
+#define SG_GL_PROGRAM(vs, fs) webProgram(vs, fs)
 #include "sokol_app.h"
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
 #include "sokol_log.h"
+// Shaders compiled aside: the browser does it on threads of its own, and the page asks from time to time (KHR_parallel_shader_compile). Asked at once, each stops the page for 0.1 to 1 s, and every thread that waits for the page with it.
+EM_JS(int, web_parallel, (), { return GLctx.getExtension("KHR_parallel_shader_compile") ? 1 : 0; });
+static std::unordered_map<uint64_t, GLuint>& programs() { static auto& m = *new std::unordered_map<uint64_t, GLuint>; return m; }
+static uint64_t programKey(const char* vs, const char* fs) { uint64_t h = 1469598103934665603ull; for (const char* s : {vs, fs}) for (; *s; s++) { h ^= (unsigned char)*s; h *= 1099511628211ull; } return h; }
+uint64_t platformProgramStart(const char* vs, const char* fs) {
+  static const bool can = web_parallel() != 0; if (!can) return 0; const uint64_t k = programKey(vs, fs); if (programs().count(k)) return k;
+  const GLuint p = glCreateProgram(); for (int i = 0; i < 2; i++) { const char* s = i ? fs : vs; const GLuint h = glCreateShader(i ? GL_FRAGMENT_SHADER : GL_VERTEX_SHADER); glShaderSource(h, 1, &s, nullptr); glCompileShader(h); glAttachShader(p, h); glDeleteShader(h); } glLinkProgram(p); programs()[k] = p; return k;
+}
+bool platformProgramDone(uint64_t k) { const auto it = programs().find(k); if (it == programs().end()) return true; GLint v = 1; glGetProgramiv(it->second, 0x91B1 /* COMPLETION_STATUS_KHR */, &v); return v != 0; }
+unsigned int webProgram(const char* vs, const char* fs) { const auto it = programs().find(programKey(vs, fs)); if (it == programs().end()) return 0; const GLuint p = it->second; programs().erase(it); return p; }
+// What the threads print goes to the console from where they are. By the library's own way each line waits for the page's thread (the build of the first tile: 11 of 16 s). Linked with --wrap=__wasi_fd_write.
+EM_JS(void, web_say, (int err, const char* p), { const t = UTF8ToString(p); if (err) console.warn(t); else console.log(t); });
+extern "C" { __wasi_errno_t __real___wasi_fd_write(__wasi_fd_t fd, const __wasi_ciovec_t* v, size_t n, __wasi_size_t* out);
+__wasi_errno_t __wrap___wasi_fd_write(__wasi_fd_t fd, const __wasi_ciovec_t* v, size_t n, __wasi_size_t* out) {
+  if (fd != 1 && fd != 2) return __real___wasi_fd_write(fd, v, n, out); static thread_local char line[2][1024]; static thread_local int at[2]; char* l = line[fd - 1]; int& a = at[fd - 1]; __wasi_size_t sum = 0;
+  for (size_t i = 0; i < n; i++) { sum += v[i].buf_len; for (size_t k = 0; k < v[i].buf_len; k++) { const char c = (char)v[i].buf[k]; if (c != '\n') l[a++] = c; if (c == '\n' || a == 1023) { l[a] = 0; web_say(fd == 2, l); a = 0; } } } *out = sum; return 0; } }
 static bool window = true, clip01 = false, grabFrame = false;
 bool platformOffscreen() { return false; }
 void platformPool(const std::function<void()>& f) { f(); }

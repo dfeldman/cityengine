@@ -223,7 +223,8 @@ inline void (panelWall)(MeshBuilder& out, const P2& a, const P2& b, double y0, d
   const double d = jsMin(0.35, L * 0.02);
   if (y0 > 0.01) out.quad({{at(0, d * 1.5, 0), at(L, d * 1.5, 0), at(L, d * 1.5, y0), at(0, d * 1.5, y0)}}, {nx, 0, nz}, UVQ, STONE, T_GRANITE);
   out.quad({{at(0, 0, y0), at(L, 0, y0), at(L, 0, sill), at(0, 0, sill)}}, {nx, 0, nz}, UVQ, GLASS, T_GLASS);
-  out.quad({{at(0, d, sill), at(L, d, sill), at(L, d, top), at(0, d, top)}}, {nx, 0, nz}, UVQ, PANEL_WHITE, T_STUCCO);
+  if (blank_wall::BW_ON && L > 5) { const V3 p = at(0, d, 0), q = at(L, d, 0); blank_wall::wall(out, {p[0], p[2]}, {q[0], q[2]}, nx, nz, sill, top, PANEL_WHITE, blank_wall::PANELS, false); }   // (port)
+  else out.quad({{at(0, d, sill), at(L, d, sill), at(L, d, top), at(0, d, top)}}, {nx, 0, nz}, UVQ, PANEL_WHITE, T_STUCCO);
   out.quad({{at(0, d, sill), at(L, d, sill), at(L, 0, sill), at(0, 0, sill)}}, {0, 1, 0}, UVQ, STONE, T_CONCRETE);
 }
 
@@ -590,6 +591,7 @@ inline void ybcaGalleries_24563073(MeshBuilder& out, const Fit& fit) {
 inline void (gridPanelWall)(MeshBuilder& out, const P2& a, const P2& b, double y1, double base, const Rgb& colour) {
   const double L = jsHypot({b.x - a.x, b.z - a.z});
   if (L < 0.4) return;
+  if (blank_wall::BW_ON && L > 5) { blank_wall::wall(out, a, b, (b.z - a.z) / L, -(b.x - a.x) / L, 0, y1, colour, blank_wall::PANELS, true); return; }   // (port) thin joints from the shader, not strips 20 cm wide
   const double tx = (b.x - a.x) / L;
   const double tz = (b.z - a.z) / L;
   const double nx = tz;
@@ -773,6 +775,7 @@ inline void ybcaTheatre_24563077(MeshBuilder& out, const Fit& fit) {
       const double ez = -(b.x - a.x) / L;
       const double outward = crossX ? ex : ez;
       if (outward * sgn < -0.7 && y1 > baseCourse * 2 && y0 < 0.01) (gridPanelWall)(out, a, b, y1, baseCourse, PANEL_WHITE);
+      else if (blank_wall::BW_ON && L > 5 && y1 - y0 > 3) blank_wall::wall(out, a, b, ex, ez, y0, y1, colour, colour[0] < 0.45 ? blank_wall::TILES : blank_wall::PANELS, y0 < .3);   // (port)
       else out.quad({{{a.x, y0, a.z}, {b.x, y0, b.z}, {b.x, y1, b.z}, {a.x, y1, a.z}}}, {ex, 0, ez}, UVQ, colour, tag);
     }
   };
