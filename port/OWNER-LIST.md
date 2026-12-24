@@ -124,3 +124,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
   - Rule for ALL rooms (owner, 23 Dec): "in all cases, the shader should not be full brightness. the glass blocks a lot."
   - HOMES: "and MOST homes have curtains or shutters or blinds" (owner, 23 Dec): default share about 80 % of home windows covered or partly covered (TUNE), one style per flat, drawn more often at night and on the ground floor; both cities (Paris: voilage net curtains, shutters outside).
   - PARIS (owner, 23 Dec): "paris proper has very few private homes, and those that exist are mostly behind walls or hedges, so seeing inside is unlikely": ground floor = shop, entrance hall or well-curtained flat; private-house rooms for San Francisco only.
+- Owner, 23 Dec: "very few street lines in SF for some reason (yellow and white lane lines)": the whole city, not only downtown (with the downtown helper).
