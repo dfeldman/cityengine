@@ -40,8 +40,10 @@ vec2 rock_detail(vec3 p, vec3 n, float near) {
   float layer = fract(bed), tone = 0.9 + 0.22 * noise(vec2(floor(bed) * 7.3, 2.0));
   float seam = smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.9, 1.0, layer) * 0.5);
   vec2 q = abs(n.x) > abs(n.z) ? p.zy : p.xy; q = mix(p.xz, q, step(abs(n.y), 0.75));
-  float j1 = abs(noise(q * vec2(1.1, 0.45) + 9.0) - 0.5), j2 = abs(noise(q * 2.3 + 31.0) - 0.5);   // joints: the level lines of a slow noise
-  float crack = min(smoothstep(0.0, 0.022, j1), mix(1.0, smoothstep(0.0, 0.03, j2), 0.5));
+  // joints: two sets of steep straight breaks, each bed's shifted and many missing (level lines of a noise read as a map's contours)
+  float b = floor(bed), u = q.x + q.y * 0.18 + b * 2.37 + noise(q * 1.4) * 0.35, k = floor(u * 0.55), f1 = fract(u * 0.55);
+  float miss = step(0.45, fract(sin(k * 91.7 + b * 47.3) * 4375.85)), wide = 0.02 + 0.05 * noise(q * 2.1);
+  float crack = 1.0 - miss * (1.0 - smoothstep(0.0, wide, min(f1, 1.0 - f1))) * side;
   tone = mix(1.0, tone * mix(0.62, 1.0, seam), side * 0.8) * mix(1.0, mix(0.5, 1.0, crack), near);
   float moss = smoothstep(0.5, 0.95, n.y) * smoothstep(0.52, 0.72, noise(p.xz * 0.7 + 5.0) * 0.7 + noise(p.xz * 3.1) * 0.3);
   return vec2(tone, moss);
@@ -70,6 +72,7 @@ void fragment() {
   vec4 bjs_out = vec4(0.0);
 
   vec3 n = normalize(vNormal);
+  vec3 fc = cross(dFdx(vPos), dFdy(vPos)); fc *= sign(dot(fc, n)); if (dot(fc, fc) > 1e-12) n = normalize(mix(n, normalize(fc), 0.55));   // (port, G9) broken faces, not a smooth hide
   vec3 w = pow(abs(n), vec3(4.0));
   w /= (w.x + w.y + w.z);
   // the rock, a texture every 3.5 m, and the same rock again at a third of the scale so it does not tile
@@ -84,7 +87,7 @@ void fragment() {
   grey = mix(bjs_v3(gl), grey, 0.35) * vec3(0.97, 0.99, 1.02);
   vec3 rock = mix(grey, mix(cracked, bjs_v3(dot(cracked, vec3(0.33))), 0.7), m * 0.35);
   rock = mix(rock, dark, 0.35 + 0.3 * noise(vPos.xy * 0.08 + vPos.zz * 0.05));
-  rock *= vColour * 1.05;
+  rock *= vColour * 1.5;
   vec2 rd = rock_detail(vPos, n, 1.0 - smoothstep(25.0, 80.0, vDepth));
   rock = mix(rock * rd.x * mix(vec3(1.0), vec3(1.1, 0.98, 0.84), smoothstep(0.4, 0.7, noise(vPos.xz * 0.05 + 40.0))), vec3(0.2, 0.23, 0.13) * (0.6 + 0.8 * grey.g), rd.y * 0.5);
   float h_l = dot(rock, vec3(0.333)); vec3 nr = normalize(n - 0.05 * vec3(dFdx(h_l), 0.0, dFdy(h_l)));
