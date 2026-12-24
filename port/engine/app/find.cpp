@@ -34,7 +34,9 @@ std::string follow; int nth = 0; Vector3 last; bool have = false;
 }  // namespace
 /** "word radius": every kind of drawn thing near, with how many and where the nearest one is */
 void who(RidePort* r, const std::string& spec) {
-  char w[200] = ""; float rad = 300; std::sscanf(spec.c_str(), "%199s %f", w, &rad); const Vector3 e = eyeOf(r); Vector3 flat = e; std::map<std::string, std::pair<int, Seen>> by;
+  char w[200] = ""; float rad = 300; std::sscanf(spec.c_str(), "%199s %f", w, &rad); if (std::string(w) == "TOWN") { std::map<int, int> k; int n = 0; const Vector3 e = eyeOf(r); for (auto& q : find("furn:0-9999", e, rad)) { k[std::atoi(q.name.c_str() + q.name.rfind(':') + 1)]++; n++; }
+    std::printf("%s | furniture %d:", r->townCensus(rad).c_str(), n); for (auto& [a, b] : k) std::printf(" %d=%d", a, b); std::printf("\n"); std::fflush(stdout); return; }
+  const Vector3 e = eyeOf(r); Vector3 flat = e; std::map<std::string, std::pair<int, Seen>> by;
   for (auto& s : find(std::string(w) == "*" ? "" : w, flat, rad)) { auto it = by.find(s.name); if (it == by.end()) by[s.name] = {1, s}; else it->second.first++; }
   std::printf("WHO %s %.0f m round %.0f,%.0f: %zu kinds\n", w, rad, e.x, -e.z, by.size()); for (auto& [n, v] : by) std::printf("  %-34s %4d  x=%.1f y=%.1f z=%.1f  %.0f m, size %.1f\n", n.c_str(), v.first, v.second.at.x, v.second.at.y, -v.second.at.z, v.second.away, v.second.size); std::fflush(stdout);
 }

@@ -165,3 +165,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - HUD look-over for the distracted player (phone first): size of speed/time/next turn from 1 m away, prompts that pass by themselves, tap targets 60 pt or more, room for a picture-in-picture video in a corner.
 - Fleet Week's two destroyers and the amphibious ship are still boxes (boats.md: reuse the carrier's hull and jets); gondola banner 'down to Salesforce Plaza' at the park.
 - Sight card (Palais Garnier) draws over the delivery offer card when both show at once (seen in Paris, small window): stack them or hold one back.
+- Flicker leftovers (notes/flicker.md): Isle House at 80 m; Salesforce Park ponds seen from the deck; Golden Gate: no walkers, not drawn with --view=1 from the saddle (test tool only?), Marin step lines; Longchamp; 20 metro mouths with the new low stone form not looked at.

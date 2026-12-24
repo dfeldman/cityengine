@@ -704,6 +704,14 @@ RidePort::~RidePort() {
   if (task >= 0) WorkerThreadPool::get_singleton()->wait_for_task_completion(task);
 }
 
+std::string RidePort::townCensus(double r) {
+  Impl& m = *I; const double x = m.out.at.x, z = m.out.at.z; const auto in = [&](double a, double b) { return std::hypot(a - x, b - z) < r; }; int car = 0, taxi = 0, bus = 0, two = 0, still = 0, parked = 0, walk = 0, cyc = 0, all = 0;
+  if (m.traffic) { for (auto& v : m.traffic->all()) { all++; if (!in(v->at.x, v->at.z)) continue; if (v->kind == geo::sim::VehicleKind::Bus) bus++; else if (v->ride != geo::sim::TwoWheel::None) two++; else if (v->taxi) taxi++; else car++; if (v->speed < 0.3) still++; } }
+  if (m.cars) for (auto& s : m.cars->parkedNear(x, z, r)) if (in(s.x, s.z)) parked++;
+  if (m.crowd) for (auto& w : m.crowd->all()) if (in(w->at.x, w->at.z)) { if (w->kind == geo::sim::WalkerKind::Cycle) cyc++; else walk++; }
+  int n[geo::town::PAINTS] = {}; { std::lock_guard<std::mutex> g(geo::town::PM); for (auto& s : geo::town::SPOTS) if (in(s.x, s.z)) n[s.k]++; }
+  char b[600]; std::snprintf(b, sizeof b, "TOWN %.0f m round %.0f,%.0f heat %.2f: cars %d taxis %d buses %d two %d (standing %d, all %d) parked %d walkers %d cyclists %d | m of centre %d edge %d lane %d, bays %d stop %d cross %d", r, x, z, geo::town::heat(x, z), car, taxi, bus, two, still, all, parked, walk, cyc, n[0] * 2, n[1] * 2, n[2] * 2, n[3], n[4], n[5]); return b;
+}
 void RidePort::_bind_methods() {
   ClassDB::bind_method(D_METHOD("set_repo_root", "v"), &RidePort::set_repo_root);
   ClassDB::bind_method(D_METHOD("get_repo_root"), &RidePort::get_repo_root);
@@ -1050,6 +1058,7 @@ void RidePort::_job() {
     { geo::ProfTimer pt("crowd");  // game.ts:1651 the crowd on the map graph; its road grid follows the graph as it grows (crowd.ts:382)
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, crowd_level == 0 ? geo::sim::CROWD_none : crowd_level == 1 ? geo::sim::CROWD_some : crowd_level == 2 ? geo::sim::CROWD_busy : geo::sim::CROWD_crowded, gp::rules::zoneProp(m.rideCity.index, "crowd")));
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
+    if (m.region == "san-francisco") m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); };
     if (m.region == "paris") { m.crowd->cycling = 1.6; m.crowd->density = 2; m.crowd->G.tops = &geo::sim::PARIS_TOPS; m.crowd->G.bottoms = &geo::sim::PARIS_BOTTOMS; }
     if (m.ground.city) {  // game.ts:1661 crowd.setWater(wholeWater(pkg)): a footway over water is a bridge's, its walkers live on the deck's own edges
       std::vector<std::pair<std::vector<geo::Point>, std::vector<std::vector<geo::Point>>>> rings;

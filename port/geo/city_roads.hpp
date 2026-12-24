@@ -13,6 +13,7 @@
 #include <regex>
 #include "city_ground.hpp"
 #include "parking.hpp"
+#include "town.hpp"
 
 namespace geo {
 
@@ -118,7 +119,7 @@ inline std::function<bool(double, double, double, double, double)> kerbTest(City
   };
 }
 
-TUNE(bool, BAYS_BY_PIECE, true);
+TUNE(bool, BAYS_BY_PIECE, true); TUNE(double, CROSS_LEAST, 12);   // m beyond the mouth an arm must have to get a crosswalk and a stop line of ours
 struct KerbBay { double side; double s; std::vector<CityPoint> pts; };
 // city.ts:2157 PARIS'S KERB BAYS
 inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
@@ -128,10 +129,12 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
   if (slot) return *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);
-  if (c.region["roadPaint"].s != "paris" || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
+  const bool sf = c.regionId == "san-francisco"; const int sfBays = sf && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;   // (port) San Francisco: town.hpp
+  if ((c.region["roadPaint"].s != "paris" && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
   static const std::set<std::string> KINDS{"residential", "tertiary", "secondary", "primary", "unclassified", "living_street"};
   if (!KINDS.count(e.kind)) return out;
   std::vector<double> sides = e.oneway ? (e.width >= 5.6 ? std::vector<double>{1} : std::vector<double>{}) : e.width >= 11.6 ? std::vector<double>{-1, 1} : std::vector<double>{};
+  if (sf) { sides.clear(); if (sfBays & 1) sides.push_back(-1); if (sfBays & 2) sides.push_back(1); }
   if (sides.empty()) return out;
   const auto pts = slice(pts2(e.points), c.cutback(e.a) + 6, c.cutback(e.b) + 6);
   if (pts.size() < 2) return out;
@@ -144,7 +147,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
     for (int dx = -1; dx <= 1; dx++)
       if (const auto* l = c.pointsIn.find(City::key(tx + dx, tz + dz)))
         for (const PackedFurniture& f : *l) {
-          const double r = f.kind == "busstop" ? 12 : f.kind == "bikeshare" ? 16 : f.kind == "motoparking" || f.kind == "bikeparking" ? 6 : 0;
+          const double r = f.kind == "busstop" ? (sf ? (double)town::BAY_STOP : 12) : sf && f.kind == "hydrant" ? (double)town::BAY_HYDRANT : f.kind == "bikeshare" ? 16 : f.kind == "motoparking" || f.kind == "bikeparking" ? 6 : 0;
           if (r != 0) near.push_back({f.x, f.z, r});
         }
   for (double side : sides) {
@@ -401,6 +404,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
             for (size_t q = 0; q < R.size(); q++) dashedLine(T.markings, inner, ((double)q - 2.5) * (W / 6), 0.064, W / 6 + 0.01, 1, 1, R[q]);
             continue;
           }
+          town::note(town::CROSS, inner);
           if (crossings == "bands") zebra(T.markings, inner, jsMax(3, jsMin(5, e.width + 1)), 0.5, 0.8);
           else if (crossings == "continental") zebra(T.markings, inner, jsMax(3, jsMin(4.5, e.width)), 0.6, 0.6);
           else zebra(T.markings, inner, jsMax(2.2, jsMin(4, e.width)));
@@ -506,9 +510,40 @@ inline void paintOnSetts(City& c, TileBuild& T) {
   }
 }
 
+// ---- PORT-ONLY: San Francisco's lines (town.hpp): lane lines where the traffic's lanes meet (sim/traffic.hpp slotsOf: the same numbers), marks between the parked cars, at the lights a stop line and, where the map has none, a crosswalk ----
+inline void offsetNote(int k, const std::vector<CityPoint>& pts, double off) { if (!town::counting()) return; std::vector<CityPoint> q; for (size_t i = 0; i < pts.size(); i++) { const CityPoint a = pts[i ? i - 1 : 0], b = pts[i ? i : 1]; const double L = jsOr1(jsHypot({b.x - a.x, b.z - a.z})); q.push_back({pts[i].x - (b.z - a.z) / L * off, pts[i].z + (b.x - a.x) / L * off}); } town::note(k, q); }
+inline void townLines(City& c, TileBuild& T, const PackedEdge& e, const std::vector<CityPoint>& pts, int bays) {
+  const double w = e.width, LANE = jsMin(2.6, w * 0.24), WIDE = 3.3;   // traffic.hpp laneOf, free_watch.hpp SLOT_WIDE
+  if (e.oneway && w >= 8.5) { const int n = (int)std::floor((LANE + w / 2 - 2.1 - (bays & 2 ? (double)town::BAY_DEEP : 0)) / WIDE); for (int i = 0; i < n; i++) { const double off = -LANE + WIDE / 2 + WIDE * i; dashedLine(T.markings, pts, off, 0.063, town::LINE_W, town::LANE_ON, town::LANE_EVERY); offsetNote(town::LANE, pts, off); } }
+  for (const KerbBay& b : kerbBays(c, e)) {
+    const double in = b.side * (w / 2 - town::BAY_DEEP); town::note(town::PARK, std::vector<CityPoint>{{alongLine(b.pts, b.s).x, alongLine(b.pts, b.s).z}, {alongLine(b.pts, b.s + 2).x, alongLine(b.pts, b.s + 2).z}});
+    const auto bar = [&](double s0, double s1, double o0, double o1) { const LinePoint m = alongLine(b.pts, s0), n = alongLine(b.pts, s1); const double a = jsMin(o0, o1), z = jsMax(o0, o1); const auto at = [&](const LinePoint& q, double o) { return V3{q.x - q.uz * o, 0.064, q.z + q.ux * o}; }; T.markings.quad({at(m, a), at(n, a), at(n, z), at(m, z)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.86, 0.85, 0.79}, 0); };
+    for (double s : {b.s, b.s + town::BAY_LONG - 0.1}) { bar(s, s + 0.1, in, in + b.side * 0.9); bar(jsMax(0, s - 0.35), s + 0.45, in, in - b.side * 0.1); }   // the T between two meters
+  }
+}
+inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const std::string& crossings) {
+  for (double id : X.lights) {
+    const Junction* n = c.nodes.find(id); if (!n || n->park) continue; int drive = 0; for (const Arm& a : n->arms) if (!a.foot && a.half >= 2.7) drive++; if (drive < 2) continue;
+    for (const Arm& a : n->arms) {
+      if (a.foot || a.half < 2.7 || a.raised) continue; const PackedEdge* me = nullptr; for (const PackedEdge* e : T.aroundEdges) if (e->id == a.edgeId) { me = e; break; } if (!me || me->bridge || me->tunnel || me->kind == "service") continue;
+      const double R = c.cutback(id), L = lengthOf(pts2(me->points)); if (L < R + CROSS_LEAST) continue;
+      double best = INFINITY; for (const PackedEdge* e : T.aroundEdges) if (e->crossing) { const auto q = pts2(e->points); for (size_t i = 1; i < q.size(); i++) {   // where a mapped crossing cuts the arm's middle
+        const double ax = q[i - 1].x - n->at.x, az = q[i - 1].z - n->at.z, bx = q[i].x - n->at.x, bz = q[i].z - n->at.z, sa = -ax * a.uz + az * a.ux, sb = -bx * a.uz + bz * a.ux; if (sa * sb > 0 || std::fabs(sa - sb) < 0.5) continue;
+        const double t = sa / (sa - sb), d = (ax + (bx - ax) * t) * a.ux + (az + (bz - az) * t) * a.uz; if (d > 0.5 && d < R + town::CROSS_SEEK) best = jsMin(best, d); } }
+      const bool mapped = best < INFINITY; const double d = mapped ? best : R + town::CROSS_OUT + town::CROSS_WIDE / 2, wide = mapped ? 3.0 : (double)town::CROSS_WIDE;
+      const auto at = [&](double along, double left) { return CityPoint{n->at.x + a.ux * along - a.uz * left, n->at.z + a.uz * along + a.ux * left}; };
+      if (!mapped && crossings != "none" && n->walk >= 0.5) { const std::vector<CityPoint> q{at(d, -a.half + 0.3), at(d, a.half - 0.3)}; zebra(T.markings, q, town::CROSS_WIDE, 0.6, 0.6); town::note(town::CROSS, q); }
+      if (!a.arrives) continue; const double s0 = d + wide / 2 + town::STOP_GAP, s1 = s0 + town::STOP_W; if (s1 > L - 3) continue;
+      const double l0 = me->oneway ? -a.half + 0.4 : 0.25, l1 = a.half - 0.4;   // who comes in drives on the right: seen from the junction that is the left of the arm
+      const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0);
+      town::note(town::STOP, std::vector<CityPoint>{at(s0, (l0 + l1) / 2)});
+    }
+  }
+}
 // ---- S6 (city.ts:4464-4573) ----
 inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
-  const std::string centreLine = c.region["centreLine"].type == Json::Str ? c.region["centreLine"].s : "";
+  const std::string centreLine = c.region["centreLine"].type == Json::Str ? c.region["centreLine"].s : ""; const bool town_ = c.regionId == "san-francisco" && town::on();
+  if (town_) townJunctions(c, T, X, c.region["crossings"].type == Json::Str ? c.region["crossings"].s : "");
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
     if (e.foot || (e.width < 5.4 && !(e.paint && e.kind == "busway"))) continue;
@@ -534,10 +569,13 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
       if (centreLine == "doubleYellow") {
         const bool trackStreet = e.name && (*e.name == "Market Street" || *e.name == "The Embarcadero");
         if (!e.oneway && !trackStreet) for (double side : {-1.0, 1.0}) dashedLine(T.markings, pts, side * 0.1, 0.063, 0.1, 1, 1, YELLOW);
+        if (!e.oneway && !trackStreet) town::note(town::CENTRE, pts);
       } else {
         dashedLine(T.markings, pts, 0, 0.063, 0.12, 3, 9);
       }
-      if (!X.parisPaint) for (double side : {-1.0, 1.0}) dashedLine(T.markings, pts, side * (e.width / 2 - 0.5), 0.063, 0.10, 1, 1);
+      const int bays_ = town_ && !e.bridge && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;
+      if (!X.parisPaint) for (double side : {-1.0, 1.0}) if (!(bays_ & (side < 0 ? 1 : 2))) { dashedLine(T.markings, pts, side * (e.width / 2 - 0.5), 0.063, 0.10, 1, 1); offsetNote(town::EDGE, pts, side * (e.width / 2 - 0.5)); }
+      if (town_) townLines(c, T, e, pts, bays_);
     }
     if (X.parisPaint) {
       for (const PackedFurniture& f : X.busStops) {

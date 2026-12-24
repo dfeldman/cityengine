@@ -36,6 +36,8 @@ inline std::function<double(geo::Point)> zoneProp(const geo::Json& index, const 
 }
 inline void fill(geo::sim::TrafficOptions& o, const geo::CityData& cd, const std::string& root, const std::string& region) {
   const bool sf = region == "san-francisco"; o.zoneFactor = zoneProp(cd.index, "traffic"); double zS = 1, zN = 0;
+  if (sf && geo::town::on()) { auto z = o.zoneFactor; o.zoneFactor = [z](geo::Point p) { return z(p) * geo::town::cars(p.x, p.z); }; o.taxis = [](geo::Point p) { return geo::town::taxis(p.x, p.z); };
+    o.bayLeft = [](const Edge& e) { return e.oneway && !e.bridge && !e.tunnel && !e.park && (geo::town::bays(e.width, std::isnan(e.walk) ? 0 : e.walk, true, e.kind, e.name) & 2) ? (double)geo::town::BAY_DEEP : 0.0; }; }
   if (sf) o.carFree = [](const Edge& e) { return e.name == "Market Street" && !e.points.empty() && middle(e).x > MARKET_CAR_FREE_X; };
   if (sf && cd.proj) { zN = cd.proj->toLocal({37.7655, -122.509}).z; zS = cd.proj->toLocal({37.7354, -122.507}).z; }
   o.closed = [zS, zN](const Edge& e) {

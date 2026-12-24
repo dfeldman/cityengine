@@ -5,6 +5,8 @@
 // shore.ts is ported (shore.hpp): shoreIndex() (city.ts:3392), the sand's beach bands (city.ts:4079, 4136) and S3's revetment band (city.ts:4171) are here.
 // TODO (garden.ts FLOWER_GARDENS): see garden_tiles.hpp.
 #pragma once
+#include <algorithm>
+#include "town.hpp"
 #include "tune.hpp"
 #include <algorithm>
 #include <cmath>
@@ -260,6 +262,8 @@ inline void buildAreas(City& c, TileBuild& T) {
   const std::vector<AreaIn>& areasHere = ap ? *ap : none;
   std::vector<const AreaIn*> ordered;
   for (const AreaIn& a : areasHere) ordered.push_back(&a);
+  AreaIn bare; if (c.regionId == "san-francisco" && town::paved((int)T.tx, (int)T.tz) && std::none_of(areasHere.begin(), areasHere.end(), [](const AreaIn& a) { return a.kind == "water"; })) {   // (port) town.hpp: what the map leaves open downtown is paved, not lawn
+    const double x0 = T.tx * TILE, z0 = T.tz * TILE; bare.kind = "paved"; bare.ring = {x0, z0, x0 + TILE, z0, x0 + TILE, z0 + TILE, x0, z0 + TILE}; bare.tint = std::array<double, 3>{0.50, 0.49, 0.47}; ordered.insert(ordered.begin(), &bare); }
   std::stable_sort(ordered.begin(), ordered.end(), [&](const AreaIn* p, const AreaIn* q) { return rank(*p) - rank(*q) < 0; });
   bool isShoreTile = false;
   if (const auto* b = c.buildingsIn.find(k)) isShoreTile = !b->empty();

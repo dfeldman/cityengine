@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <map>
 #include "furniture_fine.hpp"
-#include "front_fences.hpp"
+#include "city_buildings.hpp"
 using namespace geo; using V = std::array<double, 3>;
 struct Tri { V p[3], n; int from; };
 static V sub(V a, V b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; } static double dot(V a, V b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; } static V cross(V a, V b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }

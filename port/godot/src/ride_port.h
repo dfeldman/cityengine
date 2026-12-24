@@ -19,6 +19,7 @@ namespace godot {
 class RidePort : public Node3D {
   GDCLASS(RidePort, Node3D)
  public:
+  std::string townCensus(double r);   // "who TOWN 60": what moves, stands and is painted within r m of the rider (geo/town.hpp)
   struct Impl;
   RidePort();
   ~RidePort();

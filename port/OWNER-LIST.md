@@ -15,15 +15,15 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] B2 37.808582,-122.410484: road in the air (ground) — seen 23 Dec: the bank of earth under the pier's wooden ramp is gone, the ramp stands alone (grade.hpp)
 - [x] B3 37.808615,-122.410432: a hole in the side of a hill near the Wharf's buildings (ground) — seen 23 Dec: same cause as B2, no hill there any more
 - [x] B4 37.797871,-122.395049: a whole parking lot partly under water; there is code that lifts docks above water (ground) — land and yards stand 0.6 m over the sea: 23,456 m2 of car park under water before, 16 after
-- [ ] B5 Salesforce Park: water floating above the deck (salesforce-water, salesforce-under) (decks)
-- [ ] B6 37.780588,-122.514184: much flicker in the cliff's water; the cubical boulders there look bad with the new renderer (ground)
+- [ ] B5 Salesforce Park: water floating above the deck (salesforce-water, salesforce-under) (decks) — 24 Dec: ponds rebuilt (kerb, own water in the bed; one stuck out past its bed); seen from 50 m up only, not from the deck (notes/flicker.md)
+- [x] B6 37.780588,-122.514184: much flicker in the cliff's water; the cubical boulders there look bad with the new renderer (ground) — 24 Dec: cured and seen: surf ran through the Sutro pools; cubes are round rocks
 
 ## C. Houses
 - [ ] C1 SF houses: better, more varied garage doors in logical places (often two face each other inches apart); most have no ordinary door; all flat roofs? "we should revise these generic models" (sf-houses) | 23 Dec evening: seen in build/live/facades-2.jpg: one stucco house with a red front door, ground windows back on sloping streets; Victorian and Edwardian mouldings right. Still open: many Victorians without a visible door or garage (street more than about 1.4 m up the wall), no garage door seen yet, one door sunk in the pavement (corrected after the picture, not seen), roofs flat | 23 Dec night: garage doors and front doors SEEN on Sunset houses, a Noe Valley stoop house right (odds-2.jpg); blank street walls 19,297 > 4,284 by test; still open: flat roofs, steep fronts not seen
 - [ ] C2 Marin and Sausalito: house style too uniform and cartoony (sf-houses)
 - [x] C3 Doors placed in the middle of windows (doors-before-windows); doors in glass fronts should be glass doors (doors-in-glass) (shops) (rule written and counted 23 Dec, seen in 3 streets, shops-6.jpg: notes/wharf.md)
 - [x] C4 Extremely small buildings with a room far bigger than the house: no interior there (tiny-building) (shops) (rule written and counted 23 Dec, seen by day at 37.769623,-122.385816; notes/wharf.md)
-- [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (Isle House: counted, NO faces in one place, so another cause; open, notes/arcades.md)
+- [ ] C5 Shimmering, z-fighting building at 37.819444,-122.372336 (Isle House: counted, NO faces in one place, so another cause; open, notes/arcades.md) — 24 Dec: still open: steady at 130 and 250 m in stills, unsteady at 80 m (window slits, streaks on the base), cause not proven
 
 ## D. Landmarks and sights
 - [x] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats) — 23 Dec: seen by day: the 435 real ones at Waldo Point in five shapes and 15 colours, rows down the docks round the Taj Mahal, which is built in code
@@ -52,12 +52,12 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 ## F. Found in the 19 tour films (list with places: build/live/notes/films.md)
 - [x] F1 City missing on three Paris films: only the filming (it raced at 6x once its wait ran out; fixed in film.cpp, films to be made again later)
 - [x] F2 Sausalito 37.84656,-122.47838: rider sunk under a white slab, stopped — tested by numbers 23 Dec, not yet seen from the saddle: the house below Alexander Avenue came 1.1 m out through the road; roofs now end under a street above them (city_data.hpp lowerUnderStreets)
-- [ ] F3 Longchamp 48.85831,2.24588: flat green structure fills the view; canal 48.87836,2.37065: flat dark green wedge — 23 Dec: canal wedge STILL THERE (TODO); Longchamp: nothing green in the free camera, the saddle picture did not load
+- [ ] F3 Longchamp 48.85831,2.24588: flat green structure fills the view; canal 48.87836,2.37065: flat dark green wedge — 23 Dec: canal wedge STILL THERE (TODO); Longchamp: nothing green in the free camera, the saddle picture did not load — 24 Dec: canal wedge CURED and seen (it was the earth bank of a metro mouth); Longchamp still open
 - [ ] F4 Tour on rail tracks and inside a station, 48.8827,2.3553 to 48.8807,2.3543
 - [ ] F5 Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816; also trees and trucks — 23 Dec: NOT JUDGED, both saddle pictures showed bare ground without a city (TODO)
 - [x] F6 Mount Sutro 37.75696,-122.45756: torn brown shards in the ground — seen 23 Dec: shards gone, here and at Strawberry Hill; one small dark opening beside the path is left (TODO)
 - [x] F7 Flat purple/orange lines across roads: no fault, the ribbons of the turn choices (seen in canal-8)
-- [ ] F8 Golden Gate Bridge from the saddle: fine striped shimmer on the roadway, no cars or people, bare deck; Marin's cliffs look like cut steps (bridges, land) — 23 Dec: shimmer gone, deck and cars seen (bridges-2.jpg); open: people on the walks, the cliffs
+- [ ] F8 Golden Gate Bridge from the saddle: fine striped shimmer on the roadway, no cars or people, bare deck; Marin's cliffs look like cut steps (bridges, land) — 23 Dec: shimmer gone, deck and cars seen (bridges-2.jpg); open: people on the walks, the cliffs — 24 Dec: from the saddle: deck, rails, cars seen, no stripes; still no walkers; cliffs open
 - [x] F9 Ocean Beach: the trail across the sand is a dark asphalt line; should be trodden sand (ground) — seen 23 Dec at 37.7560,-122.5095: narrow paths over a beach are sand
 - [ ] F10 Narrow alley near 37.7896,-122.4079 almost black at noon from the saddle; sleeves of the pink rider swollen in first person (light, clothes)
 - [x] F11 Owner: "The hands are purple?": in first person the sleeves cover the hands, no skin, cuffs closed (clothes; perhaps from the mending of 23 Dec). DONE 23 Dec: sleeves ran 5 to 20 cm past the wrist in the outfits themselves; now they end there, hands seen on the grips in first person (build/live/hands.jpg)

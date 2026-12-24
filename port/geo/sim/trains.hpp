@@ -30,6 +30,7 @@ TUNE(double, TR_CABLE, 7);           // m/s, cable car, up as down
 TUNE(double, TR_GONDOLA, 4.5);       // m/s, gondola and funicular, for everybody
 TUNE(double, TR_START, 1.5);         // m/s2 away from a stop
 TUNE(double, TR_BRAKE, 1.3);         // m/s2 to a stop, to a bend, behind a car
+TUNE(double, TR_BRAKE_SOFT, 1.8);    // m/s2 at most for a stop or a bend, with the rider aboard
 TUNE(double, TR_BRAKE_HARD, 5);      // m/s2, somebody steps before it
 TUNE(double, TR_BEND, 1.8);          // m/s2 sideways in a bend, at most
 TUNE(double, TR_STOP_S, 6);        // s at a stop
@@ -462,7 +463,7 @@ class Trains {
           if (fast && t.role == Mine && riderAboard && t.held < patience + dt * 1.5) forced++; t.held = t.held + dt;
           if (t.held > patience + (watch && t.byRider && !fast ? TRAM_PAST : 4)) t.held = 0;
         }
-        t.v = t.v < target ? jsMin(target, t.v + (net ? +TR_START : A) * dt) : net ? jsMax(target, t.v - TR_BRAKE_HARD * dt) : target;
+        t.v = t.v < target ? jsMin(target, t.v + (net ? +TR_START : A) * dt) : net ? jsMax(target, t.v - (t.role == Mine && (t.lim == 's' || t.lim == 'b' || !t.lim) ? +TR_BRAKE_SOFT : +TR_BRAKE_HARD) * dt) : target;
         if (brake < 0.4 && t.v < 0.5) {
           t.wait = network && rail.kind == 5 ? (t.role == Called ? 1.5 : +TR_STOP_S) : fast ? (t.role == Called ? +TR_CALL_S : +TR_STOP_S) : rail.kind == 1 ? 18 + (double)(t.rail % 4) * 3 : 8 + (double)(t.rail % 3) * 3;
           t.last = t.s + t.dir * brake;

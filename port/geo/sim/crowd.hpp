@@ -121,6 +121,7 @@ inline Nearest nearest(const std::vector<Point>& points, Point p) {  // crowd.ts
 class Crowd {
  public:
   double cycling = 1, density = 1;
+  std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
   CrowdGlobals G;
 
@@ -210,7 +211,7 @@ class Crowd {
       if (e.foot && bridge(e)) continue;
 
       Rng r((double)(toInt32((double)e.id) ^ (int32_t)0x51ed270b ^ imul((double)(++generation), (double)0x9e3779b9)), 0x2545f491u);
-      const double want = (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density);
+      const double want = (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
       int n = (int)std::floor(want);
       if (r() < want - n) n++;
       for (int i = 0; i < n; i++) {

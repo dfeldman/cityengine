@@ -111,6 +111,8 @@ inline double segmentDistance(Point p0, Point p1, Point q0, Point q1) {
 struct TrafficOptions {
   Signals* signals = nullptr;
   std::function<double(Point)> zoneFactor = [](Point) { return 1.0; };
+  std::function<double(Point)> taxis = [](Point) { return 1.0; };             // PORT-ONLY: x the share of taxis here (town.hpp)
+  std::function<double(const RideEdge&)> bayLeft = [](const RideEdge&) { return 0.0; };   // PORT-ONLY: m the cars parked at a one-way street's left kerb take
   bool lookAhead = true;
   std::function<bool(const RideEdge&)> carFree = [](const RideEdge&) { return false; };
   std::function<bool(const RideEdge&)> closed = [](const RideEdge&) { return false; };
@@ -121,7 +123,7 @@ struct TrafficOptions {
 class Traffic {
  public:
 
-  Traffic(const RideGraph& graph, TrafficConfig cfg, TrafficOptions opt = TrafficOptions()) : g(graph), cfg(cfg), signals(opt.signals), zoneFactor(opt.zoneFactor),
+  Traffic(const RideGraph& graph, TrafficConfig cfg, TrafficOptions opt = TrafficOptions()) : g(graph), cfg(cfg), signals(opt.signals), zoneFactor(opt.zoneFactor), taxis(opt.taxis), bayLeft(opt.bayLeft),
     carFree(opt.carFree), closed(opt.closed), edgeFactor(opt.edgeFactor), lookAhead(opt.lookAhead), twoShares(opt.twoWheelers), r(0xc0ffee) {}
 
   // traffic.ts:327 `all`
@@ -564,7 +566,7 @@ class Traffic {
   const RideGraph& g;
   TrafficConfig cfg;
   Signals* signals;
-  std::function<double(Point)> zoneFactor;
+  std::function<double(Point)> zoneFactor, taxis; std::function<double(const RideEdge&)> bayLeft;
   std::function<bool(const RideEdge&)> carFree, closed;
   std::function<double(const RideEdge&)> edgeFactor;
   bool lookAhead;
@@ -768,7 +770,7 @@ class Traffic {
         if (t > 1.5 && !(helps() && t < fillUntil) ? !hidden(p) : distance(p, at) < 25) continue;
         const bool free_ = carFree(e);
         const bool bus = (free_ ? rr() < BUS_SHARE_CARFREE : (rr() < BUS_SHARE && e.width >= 8)) && busRun(e, dir) >= cfg.range * BUS_RUN;
-        const bool taxi = !bus && (free_ || (toUint32((double)nextId * 2654435761.0) % 100) < 8);
+        const bool taxi = !bus && (free_ || (toUint32((double)nextId * 2654435761.0) % 100) < 8 * taxis(mid));
         const TwoWheel ride = bus || taxi ? TwoWheel::None : twoWheelOf(nextId, twoShares);
         const double half = (ride != TwoWheel::None ? TWO_SIZE[(int)ride] : bus ? SIZE_bus : SIZE_car).len / 2;
         bool crowded = false;
@@ -1389,7 +1391,7 @@ class Traffic {
   }
   std::unordered_map<int64_t, bool> traps;
   /** wide one-way streets (the ring of the Etoile, SF's Fell or Mission) are driven several abreast: slot 0 is the port's lane, the others lie to its left. How many there are: */
-  int slotsOf(const RideEdge& e) { return abreast && e.oneway && e.width >= SLOT_MIN_WIDTH ? (int)jsMax(0, std::floor((laneOf(e) + e.width / 2 - SLOT_KERB) / SLOT_WIDE)) : 0; }
+  int slotsOf(const RideEdge& e) { return abreast && e.oneway && e.width >= SLOT_MIN_WIDTH ? (int)jsMax(0, std::floor((laneOf(e) + e.width / 2 - SLOT_KERB - bayLeft(e)) / SLOT_WIDE)) : 0; }
   bool sameTrack(const Vehicle& v, const Vehicle& o) { const double a = jsMin(v.dev, v.slot), b = jsMax(v.dev, v.slot), hw = halfWid(v) + halfWid(o) + 0.15; return o.dev > a - hw && o.dev < b + hw; }
   void slotFree(Vehicle& v, const RideEdge& e, double toGo_) {
     v.keep = keepFree(v, e);
