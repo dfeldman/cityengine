@@ -134,3 +134,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 24 Dec: rain mode has wet streets ("looks great") but no rain falling. Wanted: DRIZZLE and DOWNPOUR modes; in a downpour visible rain and splashing.
 - Owner, 24 Dec: "i'd like to support down to the iphone 13 if possible": A15 (4 graphics cores), 4 GB: LOW at 30 there; needs the 1.4 GB cap; our test phone stands in with a tighter budget (GPU 30 % less, memory limit 2 GB).
   - "probably can skip 12" (owner, 24 Dec): iPhone 13 is the oldest target.
+- LATER (owner, 24 Dec): "also want to eventually run on apple tv which is lower ram". To keep open now: no touch-only screens (everything works by a remote or controller focus), no reliance on files kept on the device (tvOS keeps only caches), memory budget taken from the system at start, 1080p picture scaled from less, HUD readable at 3 m with overscan margin.
