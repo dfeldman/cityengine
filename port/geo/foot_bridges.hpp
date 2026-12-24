@@ -8,9 +8,13 @@ namespace footb {
 inline const Rgb WOOD{0.36, 0.27, 0.18}, WOOD_PALE{0.45, 0.38, 0.29}, PAINT{0.20, 0.30, 0.27}, CAST{0.60, 0.60, 0.57}, RUSTIC{0.60, 0.53, 0.42}, MESH{0.42, 0.45, 0.46};
 TUNE(double, BOARD, 0.28); TUNE(double, POST_EVERY, 1.8); TUNE(double, PILE_EVERY, 5.0); TUNE(double, RAIL_H, 1.1); TUNE(double, STRING_END, 0.62); TUNE(double, STRING_MID, 0.34);
 TUNE(double, BAY, 2.2); TUNE(double, PICKET, 0.24); TUNE(double, PICKETS_TO, 45); TUNE(double, SLAB, 0.55); TUNE(double, CAGE_BAY, 2.5); TUNE(double, PIER_EVERY, 22);
-TUNE(double, MAIN_ROAD, 10); TUNE(double, STONE_TO, 22); TUNE(double, TREAD, 0.32); TUNE(double, RISER, 0.165); TUNE(double, STEP_FROM, 0.25); TUNE(double, STEP_TO, 2.5);
+TUNE(double, BOARDWALK, 0.26); TUNE(double, MAIN_ROAD, 10); TUNE(double, STONE_TO, 22); TUNE(double, TREAD, 0.32); TUNE(double, RISER, 0.165); TUNE(double, STEP_FROM, 0.25); TUNE(double, STEP_TO, 2.5);
 
 inline Rgb STEEL_POST() { return {0.36, 0.40, 0.42}; }
+/** walkStyle: "sf-KIND", from the hand table (data/bridges-sf.txt) also "sf-KIND:RAIL" */
+inline std::string kindIn(const std::string& s) { return s.substr(0, s.find(':')); }
+inline std::string railIn(const std::string& s) { const size_t i = s.find(':'); return i == std::string::npos ? "" : s.substr(i + 1); }
+inline bool wooden(const std::string& s) { const std::string k = kindIn(s); return k == "sf-timber" || k == "sf-boardwalk" || k == "sf-tea-arch"; }
 inline bool mine(const PackedEdge& e) { return e.walkStyle.rfind("sf-", 0) == 0; }
 /** Golden Gate Park, the Presidio, the parks and gardens the map has: metres from the map's origin (37.793, -122.412) */
 inline bool parkPlace(const PackedEdge& e, double x, double z) {
@@ -78,7 +82,7 @@ inline std::vector<Frame> fine(const std::vector<Frame>& f, double step) {
   std::sort(s.begin(), s.end()); for (double v : s) if (r.empty() || v - r.back().s > 0.05) r.push_back(frameAt(f, v)); return r;
 }
 inline void surface(MeshBuilder& out, const std::vector<Frame>& f, double outer, const std::string& kind, const Rgb& paving) {
-  if (kind == "sf-timber") planks(out, f, -outer, outer, 0.05, WOOD_PALE, false); else strip(out, f, -outer, outer, 0.05, kind == "sf-overpass" ? CAST : paving);
+  if (wooden(kind)) planks(out, f, -outer, outer, 0.05, WOOD_PALE, false); else strip(out, f, -outer, outer, 0.05, kindIn(kind) == "sf-overpass" ? CAST : paving);
 }
 /** the deck's edge, its depth given along the way: a bowed string under a level deck */
 inline void edgeBeam(MeshBuilder& out, const std::vector<Frame>& f, double o, double top, const std::function<double(double)>& low, const Rgb& c, int side) {
@@ -104,9 +108,9 @@ inline void ends(MeshBuilder& out, const std::vector<Frame>& f, double outer, do
   }
 }
 inline void build(MeshBuilder& out, const PackedEdge& e, const std::vector<Frame>& f0, double outer, const Ground& ground, const Under& under, const Pred3& beside) {
-  const std::string& kind = e.walkStyle; const bool wood = kind == "sf-timber", stone = kind == "sf-stone", steel = kind == "sf-steel", cast = kind == "sf-overpass";
+  const std::string kind = kindIn(e.walkStyle), rail = railIn(e.walkStyle); const bool low_ = kind == "sf-boardwalk", plain = rail == "plain" || (low_ && rail.empty()), wood = wooden(kind), stone = kind == "sf-stone", steel = kind == "sf-steel", cast = kind == "sf-overpass";
   const double L = f0.back().s, top = 0.05; const std::vector<Frame> f = fine(f0, stone ? 0.75 : 2.0); if (L < 0.5) return;
-  const auto low = [&](double s) { const double t = 2 * s / L - 1; return -(STRING_MID + (STRING_END - STRING_MID) * t * t); };
+  const auto low = [&](double s) { if (low_) return -BOARDWALK; const double t = 2 * s / L - 1; return -(STRING_MID + (STRING_END - STRING_MID) * t * t); };
   const auto put = [&](double s, double hw, double t, double y0, const Rgb& c) { const Frame p = frameAt(f0, s); const double w = jsMax(0.25, outer * 0.62); (void)hw;   // what carries it: never in a road's way
     if (under && under(p.x, p.z, w + t, p.y - 0.6)) return; const double g = ground(p.x, p.z), y1 = p.y + y0; if (y1 - g < 0.4) return; const double h = std::atan2(p.nx, p.nz);
     if (cast) { pier(out, p.x, p.z, g - 1, y1, 0.35, jsMax(0.45, outer * 0.45), h, c); pier(out, p.x, p.z, y1 - 0.45, y1, 0.4, outer * 0.9, h, c); return; }
@@ -131,11 +135,12 @@ inline void build(MeshBuilder& out, const PackedEdge& e, const std::vector<Frame
   }
   if (!stone) for (double ev = wood ? PILE_EVERY : steel ? 14 : PIER_EVERY, n = std::floor(L / ev), i = 1; i <= n; i++) { Uv* u = wood ? new Uv(out, POSTS) : nullptr; put(L * i / (n + 1), 0, wood ? 0.11 : 0.13, wood ? -0.3 : steel ? -0.7 : -SLAB, wood ? WOOD : steel ? PAINT : CAST); delete u; }
   for (int s : {-1, 1}) for (const auto& run0 : openRuns(f, s * (outer + 0.8), beside)) {
-    if (run0.size() < 2) continue; const double r0 = run0[0].s, len = run0.back().s - r0; if (len < 0.4) continue; const std::vector<Frame>& run = run0;
+    if (rail == "none") continue; if (run0.size() < 2) continue; const double r0 = run0[0].s, len = run0.back().s - r0; if (len < 0.4) continue; const std::vector<Frame>& run = run0;
     const auto posts = [&](double every, const std::function<void(const Frame&)>& at) { const int n = std::max(1, (int)std::lround(len / every)); for (int i = 0; i <= n; i++) at(frameAt(f, r0 + 0.08 + (len - 0.16) * i / n)); };
-    if (wood) { const double o = s * (outer + 0.13);
+    if (rail == "curb") { Uv u(out, wood ? RAILS : 0); bar(out, run, s * (outer - 0.08), top, 0.2, 0.08, wood ? WOOD : CAST); }
+    else if (wood) { const double o = s * (outer + 0.13);
       { Uv u(out, POSTS); posts(POST_EVERY, [&](const Frame& p) { const V3 v = on(p, o, 0); pier(out, v[0], v[2], p.y - 0.34, p.y + RAIL_H + 0.06, 0.06, 0.06, std::atan2(p.nx, p.nz), WOOD); }); }
-      Uv u(out, RAILS); bar(out, run, s * (outer + 0.05), RAIL_H - 0.09, RAIL_H, 0.05, WOOD); for (double y : {0.32, 0.68}) bar(out, run, s * (outer + 0.05), y, y + 0.1, 0.022, WOOD);
+      Uv u(out, RAILS); bar(out, run, s * (outer + 0.05), RAIL_H - 0.09, RAIL_H, 0.05, WOOD); for (double y : plain ? std::vector<double>{0.5} : std::vector<double>{0.32, 0.68}) bar(out, run, s * (outer + 0.05), y, y + 0.1, 0.022, WOOD);
     } else if (stone) { const double i0 = s * outer, i1 = s * (outer + 0.28);
       wall(out, run, i0, top, 0.92, RUSTIC, -s); wall(out, run, i1, top, 0.92, RUSTIC, s); const double c0 = s * (outer - 0.04), c1 = s * (outer + 0.34); strip(out, run, jsMin(c0, c1), jsMax(c0, c1), 1.02, RUSTIC); wall(out, run, c0, 0.92, 1.02, RUSTIC, -s); wall(out, run, c1, 0.92, 1.02, RUSTIC, s);
       for (const Frame& p : {run[0], run.back()}) { const double d = &p == &run[0] ? 1 : 1; (void)d; const V3 v = on(p, s * (outer + 0.17), 0); pier(out, v[0], v[2], p.y - 0.5, p.y + 1.12, 0.24, 0.24, std::atan2(p.nx, p.nz), RUSTIC); }

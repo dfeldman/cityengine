@@ -24,7 +24,7 @@ struct Page {
   void load(const std::string& root, const std::string& set) {
     const geo::Json j = geo::Json::parse(geo::cityReadFile(root + "/src/city/affiches/" + set + ".json")); std::map<std::string, int> count;
     auto str = [](const geo::Json& e, const char* k) { const geo::Json* v = e.find(k); return v && v->type == geo::Json::Str ? v->s : std::string(); };
-    for (const geo::Json& e : j.a) { const std::string f = str(e, "family"); const int i = count[f]++; ads.push_back({f, str(e, "kind"), str(e, "topic")}); nth.push_back(i); byKind[f].push_back(i); byKind[f + ":" + str(e, "kind")].push_back(i); }
+    for (const geo::Json& e : j.a) { const std::string f = str(e, "family"); const int i = count[f]++; ads.push_back({f, str(e, "kind"), str(e, "topic"), str(e, "id")}); nth.push_back(i); byKind[f].push_back(i); byKind[f + ":" + str(e, "kind")].push_back(i); }
     double y = 0;
     for (const Family& f : FAMILIES) { const int per = PAGE_W / (f.w + GUTTER * 2), n = count[f.name]; for (int i = 0; i < n; i++) rects[f.name].push_back({(double)(i % per * (f.w + GUTTER * 2) + GUTTER), y + i / per * (f.h + GUTTER * 2) + GUTTER, (double)f.w, (double)f.h}); y += (n + per - 1) / per * (f.h + GUTTER * 2); }
     height = std::ceil(y / PAGE_STEP) * PAGE_STEP;
@@ -48,11 +48,11 @@ template <class Ground> void furniture(const Page& page, const std::vector<geo::
   }
 }
 template <class Ground> void column(const Page& page, double x, double z, Ground ground, Meshes& out) {
-  const double g = ground(x, z) + DRUM_FOOT, seed = std::fabs(std::floor(x * 13 + z * 7 + 0.5)), TAU = 6.283185307179586; const auto* spot = page.plan.spotAt(x, z, "portrait");
+  const double g = ground(x, z) + DRUM_FOOT, seed = std::fabs(std::floor(x * 13 + z * 7 + 0.5)), TAU = 6.283185307179586; const std::vector<int> wear = page.plan.columnWear(x, z);
   // (geo/ad_plan.hpp) three great bills round it, both tiers high; or a third, two thirds, all of it in small ones, four a third
-  const size_t n = spot ? spot->wear.size() : 0; const int small = n >= 3 ? std::min(3, (int)(n - 3) / 3) : 3; struct Bill { double from, to, y0, y1; std::array<double, 4> uv; }; std::vector<Bill> bills;
-  for (int t = 0; t < 3; t++) if (t >= small) bills.push_back({t / 3.0, (t + BIG_W) / 3.0, g, g + 1 + POSTER_H, page.uvOf(spot->wear[(size_t)t])});
-    else for (int i = 0; i < 4; i++) { const int tier = i / 2, k = t * 4 + i; const double f = t * 2 + i % 2 + (small == 3 ? tier * 0.5 : 0); bills.push_back({f / ROUND, (f + 0.94) / ROUND, g + tier, g + tier + POSTER_H, n >= 3 ? page.uvOf(spot->wear[(size_t)(i ? 2 + 3 * t + i : t)]) : page.cell("portrait", seed + k * 5, "event")}); }
+  const size_t n = wear.size(); const int small = n >= 3 ? std::min(3, (int)(n - 3) / 3) : 3; struct Bill { double from, to, y0, y1; std::array<double, 4> uv; }; std::vector<Bill> bills;
+  for (int t = 0; t < 3; t++) if (t >= small) bills.push_back({t / 3.0, (t + BIG_W) / 3.0, g, g + 1 + POSTER_H, page.uvOf(wear[(size_t)t])});
+    else for (int i = 0; i < 4; i++) { const int tier = i / 2, k = t * 4 + i; const double f = t * 2 + i % 2 + (small == 3 ? tier * 0.5 : 0); bills.push_back({f / ROUND, (f + 0.94) / ROUND, g + tier, g + tier + POSTER_H, n >= 3 ? page.uvOf(wear[(size_t)(i ? 2 + 3 * t + i : t)]) : page.cell("portrait", seed + k * 5, "event")}); }
   for (const Bill& b : bills) {
     const double a0 = b.from * TAU, a1 = b.to * TAU, y0 = b.y0, y1 = b.y1; const auto& uv = b.uv; const int FACETS = b.to - b.from > 0.2 ? FACETS_BIG : gp::affiches::FACETS; out.faces++;
     if (std::getenv("GP_AFFICHELOG")) { const double m = (a0 + a1) / 2; std::fprintf(stderr, "AFFICHE column portrait %.2f,%.2f,%.2f n=%.2f,%.2f bills=%d\n", x + std::sin(m) * DRUM_R, (y0 + y1) / 2, z + std::cos(m) * DRUM_R, std::sin(m), std::cos(m), (int)bills.size()); }

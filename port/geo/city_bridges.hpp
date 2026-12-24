@@ -1076,7 +1076,8 @@ inline void buildBridges(City& c, TileBuild& T) {
     for (const PackedEdge* part0 : parts) {
       PackedEdge part = *part0;
       if (wide > part0->width) part.width = wide;
-      if (!paris && part.foot && part.bridge && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
+      if (!paris && footb::mine(part) && c.structured(e)) part.walkStyle.clear();   // (its mapped outline draws it)
+      if (!paris && part.foot && part.bridge && part.walkStyle.empty() && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
       if (footb::mine(part)) part.paint = footb::goesOn(part, near9);
       std::optional<double> dw; if (const double* w = c.deckWalk.find(e.id)) dw = *w;
       bool elevated = false;

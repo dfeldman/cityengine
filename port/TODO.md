@@ -127,3 +127,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 ## Fences follow-up (notes/fences.md)
 - Chain-link wire too faint at 10 m; see boards, tree-bed iron, terraces, hoops; crossing test for bed and terrace iron; frame-time average; a Tuileries spear stretch stands inside a hedge.
 ## Statues batch 2 (notes/statues.md "Fit and check, batch 2"): 11 subjects, 30 runs queued on ml1 (/scratch/bh/statue-queue.txt)
+- Props (24 Dec): 144 of 150 pictures good; models run on ml1 until about 12:30-14:30 UTC. Then: judge sheets (haiku), fit.py, library rows, studio (props.md). Judge statues sm-v2-trel-7 and k-palissy-trel-1234 first. log-1, rock-serpentine, basin-tsukubai, statue-owl/-pelican/-eagle have no picture; 44 ideas in list-later.txt.
+- Street furniture: litter beside San Francisco cans, wire bin film, level change while riding, night and shader cost not checked; Paris yellow wall letter box missing.
+- Owner's builds: header edits during a build give a crashing game (CastFleet::begin); ride it, rebuild, only then try-build. Better: build from a frozen commit.
+- Survey of San Francisco bridges (data/bridges-sf.txt): afterwards one helper looks at them in the game.

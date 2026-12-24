@@ -1,0 +1,99 @@
+// night_lights.hpp — PORT-ONLY (owner's list G5): fairy lights wound round trunks and hung in crowns, garlands across pedestrian streets, low lights along park paths, uplights under fine trees.
+// Pure placement and geometry, no engine: tile() gives bulbs and one far glow a tree in the vertex layout of lampGlowMesh (material `lampGlow`: colour alpha = half size of the quad, m; uv +-1), the lamps for the
+// lamp book (lamp_glow.hpp), the stands (bodies of the path lights) and the wires seen by day. Every choice is a hash of the place: the same trees are lit on each visit. State and next steps: build/live/notes/lights.md
+#pragma once
+#include "fences.hpp"
+#include "lamp_glow.hpp"
+#include "tile.hpp"
+#include "tune.hpp"
+#include "veg/trees.hpp"
+namespace geo { namespace nightlights {
+TUNE(bool, LIGHTS_ON, true);                                                         // the master switch
+TUNE(double, SHOP_NEAR, 40); TUNE(int, SHOP_COUNT, 6); TUNE(double, STREET_SHARE, 0.35);   // a street with so many shops within so many m is a shopping street; the share of those that are lit
+TUNE(double, STREET_TREES, 0.7); TUNE(double, SQUARE_SHARE, 0.4); TUNE(double, SQUARE_TREES, 0.4); TUNE(double, SQUARE_MOST, 30000);   // share of its trees; squares lit, of their trees, largest square m2
+TUNE(double, CAFE_NEAR, 9); TUNE(double, CAFE_TREES, 0.35); TUNE(double, WHITE_SHARE, 0.12); TUNE(int, TREES_MOST, 24);   // a tree so near a cafe; cold white ones; the most in one tile
+TUNE(double, FESTIVE, 1.0);                                                         // times every share: 2 for December
+TUNE(double, TREE_LEAST, 5); TUNE(double, TRUNK_R, 0.022); TUNE(double, BULB_STEP, 0.16); TUNE(double, TURN_RISE, 0.22);   // m; trunk radius per m of height; between bulbs; rise of one turn
+TUNE(int, STRANDS, 7); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.16); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
+TUNE(double, STREET_EVERY, 14); TUNE(double, STREET_HIGH, 5.6); TUNE(double, SAG, 0.6); TUNE(double, REACH_WALL, 11); TUNE(double, GARLAND_SHARE, 0.4);
+TUNE(double, PATH_SHARE, 0.6); TUNE(double, PATH_NEAR, 8); TUNE(double, PATH_FAR, 12); TUNE(double, PATH_OFF, 0.55); TUNE(double, PATH_KEEP, 0.35); TUNE(double, PATH_PART, 0.16); TUNE(double, PATH_POOL, 2.4); TUNE(int, PATH_MOST, 60);
+TUNE(double, FR_HIGH, 0.62); TUNE(double, US_HIGH, 0.50); TUNE(double, SPOT_SHARE, 0.08); TUNE(double, SPOT_TREE, 11); TUNE(double, SPOT_PART, 0.3);   // lens heights m; fine trees with an uplight, from this height
+enum { FR_BOLLARD, US_HOOD, SPOT };
+struct Stand { double x, y, z, yaw; int kind; };
+struct Out { MeshBuilder bulbs, far; std::vector<LampLight> lamps; std::vector<Stand> stands; std::vector<std::array<double, 6>> wires; int trees = 0, garlands = 0, paths = 0, spots = 0; long nBulbs = 0; };
+struct Wall { fence::Pt a, b; };
+struct In {
+  bool paris = true; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls;
+  std::function<double(double, double)> ground; std::function<bool(double, double)> solid;   // solid: in a house or in water
+};
+using C3 = std::array<double, 3>;
+inline constexpr C3 WARM{1.0, 0.74, 0.40}, COLD{0.70, 0.84, 1.0};
+inline double hash(double x, double z, double k) { return fence::h01(std::floor(x * 4) * 0.731 + std::floor(z * 4) * 1.377 + k * 7.13); }
+inline double nameHash(const std::string& s, double k) { uint32_t h = 2166136261u; for (unsigned char c : s) h = (h ^ c) * 16777619u; return fence::h01((h % 100003) * 0.37 + k); }
+inline void quad(MeshBuilder& m, double x, double y, double z, const C3& c, double gain, double half) {
+  const uint32_t v = (uint32_t)(m.positions.size() / 3);
+  for (auto [u, w] : {std::pair{-1., -1.}, {1., -1.}, {1., 1.}, {-1., 1.}}) { m.positions.insert(m.positions.end(), {x, y, z}); m.colors.insert(m.colors.end(), {c[0] * gain, c[1] * gain, c[2] * gain, half}); m.uvs.insert(m.uvs.end(), {u, w}); }
+  m.indices.insert(m.indices.end(), {v, v + 1, v + 2, v, v + 2, v + 3});
+}
+struct P3 { double x, y, z; };
+/** bulbs along a line at even steps, and its wire */
+inline void strung(Out& o, const std::vector<P3>& p, const C3& c, double step) {
+  double left = step / 2;
+  for (size_t i = 1; i < p.size(); i++) {
+    const P3 &a = p[i - 1], &b = p[i]; const double L = std::hypot(std::hypot(b.x - a.x, b.y - a.y), b.z - a.z); o.wires.push_back({a.x, a.y, a.z, b.x, b.y, b.z});
+    for (; left < L; left += step) { const double t = left / L, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; quad(o.bulbs, x, a.y + (b.y - a.y) * t, z, c, BULB_GAIN * (0.75 + 0.5 * hash(x * 9, z * 9, 5)), BULB_HALF); o.nBulbs++; }
+    left -= L;
+  }
+}
+/** one lit tree: a spiral up the trunk, then strings from the top down the outside of the crown (nominal shapes: the models' own limbs are not known here) */
+inline void tree(Out& o, const veg::Planting& t, double y, const C3& c, bool trunkOnly) {
+  const double h = t.height, r0 = std::max(0.09, h * TRUNK_R) + 0.03, y1 = h * (trunkOnly ? 0.75 : 0.30); std::vector<P3> p; const int n = (int)(y1 / TURN_RISE * 10);
+  for (int i = 0; i <= n; i++) { const double u = (double)i / n, a = i * 2 * M_PI / 10 + t.spin, r = r0 * (1 - 0.3 * u); p.push_back({t.x + r * std::sin(a), y + 0.25 + (y1 - 0.25) * u, t.z + r * std::cos(a)}); } strung(o, p, c, BULB_STEP);
+  if (!trunkOnly) for (int s = 0; s < STRANDS; s++) {
+    p.clear(); const double a0 = t.spin + s * 2 * M_PI / STRANDS, R = h * 0.24 * (0.85 + 0.3 * hash(t.x + s, t.z, 6));
+    for (int i = 0; i <= 12; i++) { const double u = i / 12.0, q = 0.15 + u * 0.62 * M_PI, a = a0 + 0.35 * std::sin(u * 5 + s); p.push_back({t.x + R * std::sin(q) * std::sin(a), y + h * 0.62 + h * 0.31 * std::cos(q), t.z + R * std::sin(q) * std::cos(a)}); } strung(o, p, c, BULB_STEP * 2);
+  }
+  quad(o.far, t.x, y + h * (trunkOnly ? 0.4 : 0.58), t.z, c, FAR_GAIN, h * (trunkOnly ? 0.2 : 0.32)); LampLight L; L.x = t.x; L.z = t.z; L.h = trunkOnly ? 2 : std::max(2.2, h * 0.3); L.r = 3.0; L.warm = 0.2; L.part = TREE_PART; o.lamps.push_back(L); o.trees++;
+}
+inline double clearOf(const std::vector<fence::Way>& ws, fence::Pt p) { double d = 1e9; for (const auto& w : ws) for (size_t i = 1; i < w.p.size(); i++) d = std::fmin(d, fence::pd(p, w.p[i - 1], w.p[i]) - w.half - w.walk); return d; }
+inline bool inRing(const Flat& r, double x, double z) { bool in = false; const size_t n = r.size() / 2; for (size_t i = 0, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) != (r[2 * j + 1] > z) && x < (r[2 * j] - r[2 * i]) * (z - r[2 * i + 1]) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) in = !in; return in; }
+inline Out tile(const In& in) {
+  Out o; if (!LIGHTS_ON) return o; const auto mine = [&](double x, double z) { return x >= in.x0 && z >= in.z0 && x < in.x0 + in.T && z < in.z0 + in.T; };
+  std::vector<fence::Way> ways = in.ridden; for (const auto& e : in.edges) { fence::Way w; w.half = e.width / 2; w.walk = e.foot ? 0 : std::max(0.0, e.walk); for (size_t i = 0; i + 1 < e.points.size(); i += 2) w.p.push_back({e.points[i], e.points[i + 1]}); ways.push_back(std::move(w)); }
+  const auto shops = [&](double x, double z, double r, bool food) { int n = 0; for (const auto& p : in.pois) n += (!food || p.kind == "food") && std::hypot(p.x - x, p.z - z) < r; return n; };
+  // trees
+  for (const auto& t : in.trees) {
+    if (o.trees >= TREES_MOST) break; if (t.y || t.height < TREE_LEAST || !mine(t.x, t.z)) continue; const double q = hash(t.x, t.z, 1); double share = 0; std::string of;
+    const PackedEdge* e = nullptr; double bd = 22; for (const auto& k : in.edges) if (!k.foot && k.name && !k.bridge && !k.tunnel) for (size_t i = 3; i < k.points.size(); i += 2) { const double d = fence::pd({t.x, t.z}, {k.points[i - 3], k.points[i - 2]}, {k.points[i - 1], k.points[i]}); if (d < bd) { bd = d; e = &k; } }
+    const bool palms = e && e->name->find("Embarcadero") != std::string::npos;
+    if (e) { of = *e->name; const bool known = palms || of.find("Champs-Élysées") != std::string::npos || of == "Avenue Montaigne"; if (known || (nameHash(of, 2) < STREET_SHARE * FESTIVE && shops(t.x, t.z, SHOP_NEAR, false) >= SHOP_COUNT)) share = STREET_TREES; }
+    if (shops(t.x, t.z, CAFE_NEAR, true)) share = std::max(share, CAFE_TREES * FESTIVE);
+    if (!share) for (const auto& a : in.areas) if ((a.kind == "park" || a.kind == "garden") && a.ring.size() >= 6 && inRing(a.ring, t.x, t.z)) { std::vector<fence::Pt> r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]}); if (std::fabs(fence::area2(r)) / 2 < SQUARE_MOST && hash(a.ring[0], a.ring[1], 3) < SQUARE_SHARE * FESTIVE && clearOf(ways, {t.x, t.z}) < 12) { share = SQUARE_TREES; of = std::to_string((long)a.ring[0]); } break; }
+    if (q < share) tree(o, t, t.ground ? *t.ground : in.ground(t.x, t.z), nameHash(of, 4) < WHITE_SHARE ? COLD : WARM, palms);
+    else if (t.park && t.height > SPOT_TREE && hash(t.x, t.z, 7) < SPOT_SHARE) { const double a = t.spin, x = t.x + 1.3 * std::sin(a), z = t.z + 1.3 * std::cos(a); if (clearOf(ways, {x, z}) < PATH_KEEP || in.solid(x, z)) continue; o.stands.push_back({x, in.ground(x, z), z, a + M_PI, SPOT}); LampLight L; L.x = x; L.z = z; L.h = 0.35; L.r = 1.6; L.warm = 0.1; L.part = SPOT_PART; o.lamps.push_back(L); o.spots++; }
+  }
+  // garlands from house to house over pedestrian streets, and the low lights of the paths
+  for (const auto& e : in.edges) {
+    if (e.bridge || e.tunnel || e.bore || e.passage || e.cut || e.ramp || e.stepPitch || e.points.size() < 4) continue; const bool path = e.foot && e.park && !e.crossing, street = e.kind == "pedestrian" && e.name && !e.park;
+    if (path ? fence::h01(e.id * 0.013 + 1) >= PATH_SHARE : !street || nameHash(*e.name, 8) >= GARLAND_SHARE * FESTIVE) continue; const C3 col = street && nameHash(*e.name, 4) < WHITE_SHARE ? COLD : WARM; double left = path ? 4 : 7; int k = 0;
+    for (size_t i = 3; i < e.points.size(); i += 2) {
+      const double ax = e.points[i - 3], az = e.points[i - 2], dx = e.points[i - 1] - ax, dz = e.points[i] - az, L = std::hypot(dx, dz); if (L < 1e-6) continue; const double ux = dx / L, uz = dz / L;
+      for (; left < L; left += path ? PATH_NEAR + (PATH_FAR - PATH_NEAR) * hash(ax + ux * left, az + uz * left, 9) : STREET_EVERY) {
+        const double x = ax + ux * left, z = az + uz * left; const int side = k++ % 2 ? 1 : -1; if (!mine(x, z)) continue;
+        if (path) {
+          if (o.paths >= PATH_MOST) continue; const double off = side * (e.width / 2 + PATH_OFF), px = x - uz * off, pz = z + ux * off; if (clearOf(ways, {px, pz}) < PATH_KEEP || in.solid(px, pz)) continue;
+          bool hit = false; for (const auto& t : in.trees) hit |= std::hypot(t.x - px, t.z - pz) < 0.8; for (const auto& s : o.stands) hit |= std::hypot(s.x - px, s.z - pz) < 5; if (hit) continue;
+          const double y = in.ground(px, pz), hi = in.paris ? FR_HIGH : US_HIGH; o.stands.push_back({px, y, pz, std::atan2(uz * side, -ux * side), in.paris ? FR_BOLLARD : US_HOOD}); quad(o.bulbs, px, y + hi, pz, WARM, 0.5, 0.16);
+          LampLight l; l.x = px; l.z = pz; l.h = hi; l.r = PATH_POOL; l.warm = in.paris ? 0.15 : 0.35; l.part = PATH_PART; o.lamps.push_back(l); o.paths++;
+        } else {
+          double t[2] = {1e9, 1e9}; for (const Wall& w : in.walls) { const double wx = w.b.x - w.a.x, wz = w.b.z - w.a.z, nx = -uz, nz = ux, det = nx * wz - nz * wx; if (std::fabs(det) < 1e-9) continue; const double qx = w.a.x - x, qz = w.a.z - z, s = (qx * wz - qz * wx) / det, u = (qx * nz - qz * nx) / det; if (u < 0 || u > 1) continue; double& b = t[s > 0]; b = std::min(b, std::fabs(s)); }
+          if (t[0] > REACH_WALL || t[1] > REACH_WALL || t[0] + t[1] < 3) continue; const double y = in.ground(x, z) + STREET_HIGH; std::vector<P3> p;
+          for (int j = 0; j <= 12; j++) { const double u = j / 12.0, s = -t[0] + (t[0] + t[1]) * u; p.push_back({x - uz * s, y - SAG * 4 * u * (1 - u), z + ux * s}); } strung(o, p, col, BULB_STEP * 1.6); quad(o.far, x, y - SAG / 2, z, col, FAR_GAIN * 0.6, 1.4); o.garlands++;
+        }
+      }
+      left -= L;
+    }
+  }
+  return o;
+}
+} }  // namespace geo::nightlights

@@ -24,6 +24,7 @@
 #include "grade.hpp"
 #include "package.hpp"
 #include "projection.hpp"
+#include "ride/foot_low.hpp"
 #include "ride/model_walks.hpp"
 #include "roofs.hpp"
 #include "terrain.hpp"
@@ -192,6 +193,7 @@ struct CityData {
           if (!readTileText(f, text)) continue;
           const Json m = Json::parse(text);
           lt.t = adaptTile(m, idx);
+          footlow::lower(footlow::tableOf(dir), lt.t.edges);  // (port) footbridges down to their banks (ride/foot_low.hpp)
           if (modelLevel) ride::liftPackedWalks(modelLevel, lt.t.edges);  // map/store.ts:77
           if (prepare) lt.t = prepare(lt.t);
           lt.tx = m["tx"].n; lt.ty = m["ty"].n; lt.present = true;

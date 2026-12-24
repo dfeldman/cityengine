@@ -9,5 +9,5 @@
 #   note    free text: source, what stands there
 # Only foot and cycle bridges are changed so far; lines for road bridges are read and counted, not yet used. A mapped bridge in several pieces: one line each piece that matters.
 # After an edit run  zsh tools/foot-low.sh  (about a minute, on builder): it writes geo/ride/foot_low_data.hpp, which deck, ride graph and collision all read; then build the game.
-waterfowl-pond | 37.768209,-122.470074 | boardwalk | 0.65 | - | plain | Botanical Garden, Waterfowl Pond: owner says just over the surface of the pond; a 2010 photograph shows the garden's plain wooden boardwalks close by, none of this bridge was found
-tea-garden-d4 | 37.770248,-122.470070 | tea-arch | 2.7 | - | post | Japanese Tea Garden: floated without ends (owner's list D4)
+waterfowl-pond | 37.768208,-122.470168 | boardwalk | 0.65 | - | plain | Botanical Garden, Waterfowl Pond: owner says just over the surface of the pond; a 2010 photograph shows the garden's plain wooden boardwalks close by, none of this bridge was found
+tea-garden-d4 | 37.770248,-122.470155 | tea-arch | 2.7 | - | post | Japanese Tea Garden: floated without ends (owner's list D4)

@@ -62,6 +62,7 @@ inline void lump(MeshBuilder& out, double cx, double cy, double cz, double rx, d
 struct Waterfall { std::function<LP(double, double)> at; std::vector<double> level; };
 
 // :106
+TUNE(bool, LONG_BRIDGE, false);
 inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
   const auto g = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x, z) : 0.0; };
   const double ROCK = surfaceTag("rock");
@@ -286,8 +287,8 @@ inline void teaGardenLandscape(MeshBuilder& out, const Fit& fit) {
     for (const double sd : {-1.0, 1.0}) strut(out, {fx - nx * 5.5 * sd, y + 0.4, fz - nz * 5.5 * sd}, {fx - nx * 2.4 * sd, y + 0.4, fz - nz * 2.4 * sd}, 0.25, 0.4, BRICK_DK);
     for (const double sd : {-1.0, 1.0}) box(out, fx + nx * 2.4 * sd, y + 0.35, fz + nz * 2.4 * sd, 0.25, 0.35, 0.25, BRICK_DK, 0);
   }
-  // :385 the Long Bridge
-  {
+  // :385 the Long Bridge. (port) off: the mapped footbridge in the same place is drawn, as a tea-arch on its banks (data/bridges-sf.txt), and this one stood half a metre over them
+  if (LONG_BRIDGE) {
     const LP A = L(-5109.4, -2525.4), Bp = L(-5122.2, -2540.0);
     const double ax = A[0], az = A[1], bx = Bp[0], bz = Bp[1];
     const double dx = bx - ax, dz = bz - az, len = jsHypot({dx, dz}), nx = -dz / len, nz = dx / len, w = 0.9;
