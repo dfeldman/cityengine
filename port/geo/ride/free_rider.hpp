@@ -50,7 +50,7 @@ TUNE(double, STEP_BACK, 0.03); TUNE(double, FALL_AT, 4.5); TUNE(double, SHOVE_AT
 // ---- nothing may hold him (the owner, 24 December): he rides an exercise bike with his eyes elsewhere. Pedalling and not getting on: the bike turns itself to the nearest way it can ride, whoever's hands are on the bars
 TUNE(double, HELP_M, 1.0); TUNE(double, HELP_WIDE_M, 3.0); TUNE(double, HELP_WIDE_S, 3);   // metres that count as getting on; rocking about in so wide a place counts too, after so many seconds more
 TUNE(double, HELP_NOSE_S, 0.6); TUNE(double, HELP_S, 1.4); TUNE(double, HELP_WALK_S, 3); TUNE(double, HELP_SOFT_S, 6.5);   // seconds: nose to something, or for no reason to be seen: help; walked through; moved softly onto the street
-TUNE(double, HELP_FREE_M, 3.5); TUNE(double, HELP_MOST_S, 14); TUNE(double, SOFT_V, 3); TUNE(double, SOFT_FAR, 25);   // his own again after so many metres; the soft move's speed at the least, and from how far it is a jump
+TUNE(double, HELP_FREE_M, 3.5); TUNE(double, HELP_MOST_S, 14); TUNE(double, SOFT_V, 3); TUNE(double, SOFT_FAR, 25); TUNE(double, SOFT_MOST, 10); TUNE(double, TRAIL_V, 5); TUNE(double, SET_BACK, 3); TUNE(int, TRAIL_MOST, 200);   // his own again after so many metres; the soft move's speed at the least, and from how far it is a jump
 TUNE(double, FALL_PERSON, 7);   // m/s into a wall with hands on the bars: only a hard hit throws him; slower ones stop or slide
 TUNE(double, CAR_FROM_V, 4.5); TUNE(double, CAR_DEC, 1.8); TUNE(double, CAR_ROOM, 3); TUNE(double, CAR_SLOW, 2.5); TUNE(double, CAR_SIDE, 0.6); TUNE(double, CAR_FAR, 60); TUNE(double, CAR_TICK, 0.1);   // hands off: cars on its way are braked for from here on, this gently (m/s2), to this many metres, never under CAR_SLOW (the rest is `round`'s and the leader's)
 // ---- the hands
@@ -92,6 +92,7 @@ class FreeCamera {
   int chosen = 2, view = 2; long switches = 0; double blockedS = 0, insideS = 0, headS = 0;   /* headS: his own head in the leaves: no view is better */ 
   double heading = 0, blend = 1, y = 0, side = 0, aimY = 0; bool set = false;
   Vec3 eye, target;
+  std::function<void(const char*, double)> camNote;
   static bool open(FreeWorld& w, const Vec3& a, const Vec3& b, double* upTo = nullptr) {   // from a to b, the end with some air round it
     const double dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, L = std::sqrt(dx * dx + dy * dy + dz * dz); const int n = std::max(1, (int)std::ceil((L + CAM_SKIN) / CAM_PROBE));
     for (int i = 1; i <= n; i++) { const double k = std::min(L + CAM_SKIN, i * CAM_PROBE) / std::max(L, 1e-6); if (w.blocks(a.x + dx * k, a.y + dy * k, a.z + dz * k)) { if (upTo) *upTo = std::max(0.0, ((i - 1) * CAM_PROBE - CAM_SKIN) / std::max(L, 1e-6)); return false; } }
@@ -130,7 +131,10 @@ class FreeCamera {
     { const double L = std::hypot(arm, rise - CAM_HEAD); const int n = std::max(2, (int)std::ceil((L + 0.2) / 0.3)); double free = 1; for (int i = 1; i <= n; i++) { const double k = std::min(1.0 + 0.2 / L, i * 0.3 / L), hy = head.y + (eye.y - head.y) * k, hx = at.x + (eye.x - at.x) * k, hz = at.z + (eye.z - at.z) * k; if (w.hard(hx, hy, hz) && hy > floorOf(w, {hx, hy, hz}, y, under) + 0.1) { free = std::max(0.0, (i - 1) * 0.3 / L - 0.2 / L); break; } }   // a wall between all the same (a corner): in quickly, but not in one step
       const double to = std::max(ARM_WALL, arm * free); if (free < 1 && to < arm) { const double was = arm; arm = std::max(to, arm - WALL_IN * dt); armV = std::min(armV, (arm - was) / dt * 0.5); eye = eyeAt(arm); blockedS += dt; } }
     { const double want = std::max(0.0, floorOf(w, eye, y, under) + EYE_OVER - eye.y); lift = glide(lift, want, liftV, EYE_LIFT_S, dt); eye.y += std::max(0.0, lift); const double low = floorOf(w, eye, y, under) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }
-    const CamRig r = rigOf(arm); target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = blend = std::clamp((arm - CAM_CLOSE.back) / (CAM_FAR.back - CAM_CLOSE.back), 0.0, 1.0); tight = false; wasSeen = view; if (w.hard(eye.x, eye.y, eye.z)) insideS += dt;
+    if (w.hard(eye.x, eye.y, eye.z)) {   // the last guard: in a wall the glide has no say, along the line to his head until the eye is out, in this very frame
+      const Vec3 far = eye; const double L = std::max(0.1, std::hypot(far.x - head.x, far.y - head.y, far.z - head.z)); for (double k = 1 - 0.1 / L;; k -= 0.1 / L) { k = std::max(0.0, k); eye = {head.x + (far.x - head.x) * k, head.y + (far.y - head.y) * k, head.z + (far.z - head.z) * k}; if (k <= 0 || !w.hard(eye.x, eye.y, eye.z)) { arm = std::max(+ARM_WALL, arm * k); armV = std::min(armV, 0.0); break; } }
+    }
+    const CamRig r = rigOf(arm); target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = blend = std::clamp((arm - CAM_CLOSE.back) / (CAM_FAR.back - CAM_CLOSE.back), 0.0, 1.0); tight = false; wasSeen = view; if (w.hard(eye.x, eye.y, eye.z)) { insideS += dt; if (camNote) camNote(w.hard(head.x, head.y, head.z) ? "head too" : "eye", arm); }
   }
   void step(double dt, FreeWorld& w, Point at, double groundY, double bikeHeading, double aheadY, double speed = 0) {
     if (CAM_CALM > 0.5 && chosen >= 1) { calm(dt, w, at, groundY, bikeHeading, aheadY, speed); return; }
@@ -176,7 +180,7 @@ class FreeRider {
   double x = 0, z = 0, y = 0, heading = 0, v = 0, lean = 0, leanV = 0, yaw = 0, bars = 0, press = 0, slip = 0, skid = 0, dive = 0, diveV = 0, bob = 0, bobV = 0, slope = 0;
   double yF = 0, yR = 0, vF = 0, vR = 0; bool air = false, seated = false; double airT = 0;
   enum Mode { Person, Follow, Join, Back, Walk } mode = Follow;
-  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0, helps = 0, softs = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
+  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0, helps = 0, softs = 0, trails = 0, across = 0; double stepMost = 0, stepX = 0, stepZ = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
     w.covered = [this](double px, double pz, double py) { for (const Raised& r : raised) { if (!r.in) continue; const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0, q = r.ya + (r.yb - r.ya) * u; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) < r.half + 1 && py > q - 1 && py < q + 6) return true; } return false; };
@@ -192,7 +196,7 @@ class FreeRider {
   void place() {
     const Smoothed s = nav.smoothed(); x = s.point.x; z = s.point.z; heading = s.heading; raise(); shoved = 0; const double ey = nav.elevation().y; const Point in = level(nav, {x, z}); x = in.x; z = in.z;
     const FreeGround g = world.ground(x, z, (nav.edge().hasHeights ? ey : heightAt ? heightAt(x, z) : 0) + 0.3);
-    y = yF = yR = g.ok ? g.y : ey; v = std::min(v, 0.0); lean = leanV = yaw = bars = press = slip = skid = dive = diveV = bob = bobV = vF = vR = 0; air = false; seated = true; mode = Follow; path.clear(); stuck = 0; tries = 0; softly = helping = false; helped = 0; slowT = wideT = 0; avoid.clear(); mine(); cam.set = false;
+    y = yF = yR = g.ok ? g.y : ey; v = std::min(v, 0.0); lean = leanV = yaw = bars = press = slip = skid = dive = diveV = bob = bobV = vF = vR = 0; air = false; seated = true; mode = Follow; path.clear(); stuck = 0; tries = 0; softly = helping = false; helped = 0; slowT = wideT = 0; avoid.clear(); trail.clear(); goodX = x; goodZ = z; goodY = y; walledT = sunkT = trapT = 0; buried = false; wasX = x; wasZ = z; mine(); cam.set = false;
   }
 
   FrameOut step(const FrameIn& f) {
@@ -247,12 +251,13 @@ class FreeRider {
 
     // the Navigator, kept abeam
     std::vector<Id> crossed;
-    if (!f.hold) { const Id was = nav.position().edgeId; if (mode == Person || mode == Join || mode == Walk) { if ((look -= dt) <= 0) { look = 0.15; seat(mode == Person ? 25 : 40, false); } } else crossed = track(dt); if (crossed.empty() && nav.position().edgeId != was) crossed.push_back(0); if (!crossed.empty() && crossed[0] == 0) crossed.clear(); frame.simSeconds += dt; if (v < 0.3 && mode == Follow) nav.sidestep(dt); }
+    if (!f.hold) { const Id was = nav.position().edgeId; if (softly) {} else if (mode == Person || mode == Join || mode == Walk) { if ((look -= dt) <= 0) { look = 0.15; seat(mode == Person ? 25 : 40, false); } } else crossed = track(dt); if (crossed.empty() && nav.position().edgeId != was) crossed.push_back(0); if (!crossed.empty() && crossed[0] == 0) crossed.clear(); frame.simSeconds += dt; if (v < 0.3 && mode == Follow) nav.sidestep(dt); }
     if (!f.hold) held(dt, asking_(f) && brake <= 0 && !back && !reverse && !hop, own && lead.has_value() && ride.limit == "leader");
     // whatever went wrong: a bike that has not got back to its line by itself in all this time is put on it
-    { const Smoothed s = nav.smoothed(); if (!own || f.hold || (mode == Follow && std::hypot(s.point.x - x, s.point.z - z) < 4 && world.ground(x, z, y).ok)) awayT = 0; else awayT += dt; if (awayT > RESCUE_S || buried) { buried = false; awayT = 0; if (note) note("put back"); stats.rescues++; seat(60, true); const Smoothed q = nav.smoothed(); if (std::hypot(q.point.x - x, q.point.z - z) <= SOFT_FAR) { softly = true; softT = 0; path.clear(); mode = Walk; walkT = WALK_S; } else place(); } }
+    { const Smoothed s = nav.smoothed(); if (!own || f.hold || (mode == Follow && std::hypot(s.point.x - x, s.point.z - z) < 4 && world.ground(x, z, y).ok)) awayT = 0; else awayT += dt; if (awayT > RESCUE_S || buried) { buried = false; awayT = 0; if (note) note("put back"); stats.rescues++; if (!softly) softStart(); } }
     mine();
 
+    { const double m = std::hypot(x - wasX, z - wasZ); if (wasX < 1e17 && m > stats.stepMost) { stats.stepMost = m; stats.stepX = x; stats.stepZ = z; } wasX = x; wasZ = z; }   // (the furthest he was ever moved between two frames)
     ride.set(std::max(0.0, v)); state.speed = std::max(0.0, v); state.reverse = v < 0 ? -v : 0; state.braking = press > 0.05 && v > 0.1; if (state.braking) state.coasting = false; frame.lastState = state;
     FrameOut o; o.crossed = std::move(crossed); o.state = state; o.limit = ride.limit; o.at = {x, z}; o.heading = heading; o.lean = -lean; o.groundY = y; o.pose = {wrap(heading + slip), -lean, std::clamp(2.0 * std::atan(BIKE_BASE * (std::fabs(v) > 0.3 ? yaw / std::max(std::fabs(v), 1.5) : k)), -BARS_DRAWN, +BARS_DRAWN)};
     o.pitch = slope + dive; o.bob = bob; o.skid = skid; o.airborne = air; o.bump = bump_; o.walled = hits_ > 0; if (std::isfinite(radius)) o.radius = radius;
@@ -290,16 +295,44 @@ class FreeRider {
     if (person) { mode = Follow; ease = 0; stuck = 0; tries = 0; stats.handovers++; quiet = HANDS_OFF_S; wayKept = false; } if (person || stage > 1) { seat(60, true); onward(); }
     if (stage == 1) { avoid.push_back({x + std::sin(heading) * 0.9, z + std::cos(heading) * 0.9}); if (!search()) { mode = Walk; walkT = WALK_S; } }
     else if (stage == 2) { const Smoothed s = nav.smoothed(); if (through(s.point) && search()) return; mode = Walk; walkT = WALK_S; path.clear(); stats.walks++; }
-    else { softly = true; softT = 0; path.clear(); mode = Walk; walkT = WALK_S; stats.softs++; }
+    else { softStart(); stats.softs++; }
   }
   /** does the straight way there go through a building */
-  bool through(Point b) { const double L = std::hypot(b.x - x, b.z - z); for (double d = 0.4; d < L; d += 0.4) if (world.solid(x + (b.x - x) * d / L, z + (b.z - z) * d / L, y)) return true; return false; }
-  /** the last resort: the bike glides onto its street's line, turning as it goes */
+  bool through(Point b) { return through(b, y); }
+  bool through(Point b, double yb) { const double L = std::hypot(b.x - x, b.z - z); for (double d = 0.4; d < L; d += 0.4) if (world.solid(x + (b.x - x) * d / L, z + (b.z - z) * d / L, y + (yb - y) * d / L)) return true; return false; }
+  /** his own last good places, a metre apart: the way back that is known to be free */
+  struct Crumb { double x, z, y; }; std::vector<Crumb> trail; bool aimed = false; double lookT = 0, wasX = 1e18, wasZ = 0;
+  void crumb() {
+    if (trail.size()) { const double d = std::hypot(x - trail.back().x, z - trail.back().z); if (d < 1) return; if (d > SET_BACK) trail.clear(); }
+    if ((int)trail.size() >= TRAIL_MOST) trail.erase(trail.begin(), trail.begin() + TRAIL_MOST / 4); trail.push_back({x, z, y});
+  }
+  /** the nearest street with no house between him and it; the Navigator is set down there */
+  bool openStreet(double R) {
+    struct Way { double score; Position p; Point at; double y; }; std::vector<Way> ways; const RideColumns& c = rides.columns;
+    segments(x, z, R, [&](size_t i, double ax, double az, double bx, double bz) {
+      const double dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz; if (L2 <= 0) return; const double u = std::clamp(((x - ax) * dx + (z - az) * dz) / L2, 0.0, 1.0), qx = ax + dx * u, qz = az + dz * u, d = std::hypot(x - qx, z - qz); if (d > R) return;
+      const size_t ei = edgeOfPoint(c, i); const RideEdge* e = rides.findEdge((Id)c.ids[ei]); if (!e || e->noBike || e->tunnel || e->kind == "steps") return; const size_t j = i - c.pOff[ei]; if (j >= e->points.size()) return;
+      const double hy = e->hasHeights && j < e->heights.size() ? e->heights[j - 1] + (e->heights[j] - e->heights[j - 1]) * u : heightAt ? heightAt(qx, qz) : y; if (std::fabs(hy - y) > 1.5 + 0.35 * d) return;
+      const double al = std::sin(heading) * dx + std::cos(heading) * dz; double s = 0; for (size_t k = 1; k < j; k++) s += distance(e->points[k - 1], e->points[k]);
+      ways.push_back({d + std::fabs(hy - y) + (e->foot ? 4 : 0), {e->id, s + std::sqrt(L2) * u, e->oneway ? e->onewayBack : al < 0}, {qx, qz}, hy});
+    });
+    std::sort(ways.begin(), ways.end(), [](const Way& a, const Way& b) { return a.score < b.score; }); int tried = 0;
+    for (const Way& w : ways) { if (tried++ > 30) break; if (through(w.at, w.y)) continue; nav.placeAt(w.p); mine(); if (through(level(nav, nav.smoothed().point), w.y)) continue; stats.seats++; return true; }
+    return false;
+  }
+  void softStart() { softly = true; aimed = false; softT = lookT = 0; path.clear(); mode = Walk; walkT = WALK_S; if (trail.size() && std::hypot(trail.back().x - x, trail.back().z - z) > 8) trail.clear(); }
+  /** the last resort: the bike glides onto a street's line, turning as it goes; with houses between, first back the way it came until a street lies open */
   void soften(double dt) {
-    const Smoothed s = nav.smoothed(); const Point to = level(nav, s.point); const double dx = to.x - x, dz = to.z - z, d = std::hypot(dx, dz), go = std::max(SOFT_V, d / 1.5) * dt; const bool wall = softT == 0 && through(to); softT += dt;   // (a house between: set over at once, never seen inside it)
-    if (wall || d <= go + 0.05 || d > SOFT_FAR || softT > 6) { const double w = heading; const bool set = cam.set; softly = false; helping = false; place(); if (d <= SOFT_FAR) cam.set = set; if (std::fabs(wrap(w - heading)) > 0.5 && d <= SOFT_FAR) heading = w; v = 2; return; }
-    x += dx / d * go; z += dz / d * go; const double ey = nav.edge().hasHeights ? nav.elevation().y : heightAt ? heightAt(x, z) : y; y += (ey - y) * std::min(1.0, go / d); yF = yR = y; vF = vR = 0; air = false; lean *= 1 - std::min(1.0, dt * 4); leanV = yaw = 0; v = 2;
-    heading = wrap(heading + std::clamp(wrap(s.heading - heading), -PIVOT * 1.5 * dt, PIVOT * 1.5 * dt)); goodX = x; goodZ = z; goodY = y; awayT = 0;
+    mode = Walk; walkT = WALK_S; awayT = 0; softT += dt; lean *= 1 - std::min(1.0, dt * 4); leanV = yaw = 0; vF = vR = 0; air = false;
+    if (!aimed && softT >= lookT) { lookT = softT + 0.3; const bool in = world.solid(x, z, y); if ((!in || trail.empty()) && openStreet(SOFT_FAR)) aimed = true; else if (trail.empty()) { if (!openStreet(60)) { seat(60, true); stats.across++; if (note) note("glides across"); } aimed = true; } else if (softT <= dt * 1.5) { stats.trails++; if (note) note("back on his trail"); } }
+    if (!aimed) {   // back along the trail
+      double go = TRAIL_V * dt; while (go > 0 && trail.size()) { const Crumb& c = trail.back(); const double d = std::hypot(c.x - x, c.z - z); if (d <= go) { x = c.x; z = c.z; y = c.y; go -= d; trail.pop_back(); } else { x += (c.x - x) / d * go; z += (c.z - z) / d * go; y += (c.y - y) * go / d; go = 0; } }
+      yF = yR = y; v = 0; goodX = x; goodZ = z; goodY = y; return;
+    }
+    const Smoothed s = nav.smoothed(); const Point to = level(nav, s.point); const double dx = to.x - x, dz = to.z - z, d = std::hypot(dx, dz), go = std::clamp(d / 1.5, +SOFT_V, +SOFT_MOST) * dt;
+    if (d <= go + 0.05) { const double w = heading, wx = wasX, wz = wasZ; const bool set = cam.set; softly = false; helping = false; place(); cam.set = set; wasX = wx; wasZ = wz; if (std::fabs(wrap(w - heading)) > 0.5) heading = w; v = 2; onward(); return; }
+    x += dx / d * go; z += dz / d * go; const double ey = nav.edge().hasHeights ? nav.elevation().y : heightAt ? heightAt(x, z) : y; y += (ey - y) * std::min(1.0, go / d); yF = yR = y; v = 2;
+    heading = wrap(heading + std::clamp(wrap(s.heading - heading), -PIVOT * 1.5 * dt, PIVOT * 1.5 * dt)); goodX = x; goodZ = z; goodY = y;
   }
   // ---- the cars ahead
   double carMost = INFINITY, carT = 0; std::vector<MovingBox> cars;
@@ -387,12 +420,12 @@ class FreeRider {
     // never inside anything: whatever pushed it there, back out; and out of what has come to stand round it
     const FreeGround here = world.ground(x, z, y + 0.05);
     if (mode != Walk && !air && deckNow && here.ok && here.y < y - DROP_MOST && goodY > here.y + DROP_MOST && std::hypot(goodX - x, goodZ - z) < 3 && world.ground(goodX, goodZ, goodY).ok) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; v *= 0.5; }   // (pushed off a deck by whatever: back onto it)
-    else if (!world.solid(x, z, y) && here.ok) { if (here.y > y - DROP_MOST) { goodX = x; goodZ = z; goodY = std::min(y, here.y + 0.02); } walledT = 0; }   // (a place to stand, not one in the air over a drop)
+    else if (!world.solid(x, z, y) && here.ok) { if (here.y > y - DROP_MOST) { goodX = x; goodZ = z; goodY = std::min(y, here.y + 0.02); crumb(); } walledT = 0; }   // (a place to stand, not one in the air over a drop)
     else if (mode != Walk) {
       if (std::hypot(goodX - x, goodZ - z) < 3 && !world.solid(goodX, goodZ, goodY) && world.ground(goodX, goodZ, goodY).ok) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; walledT = 0; v *= 0.5; }
       else if ((walledT += h) > 0.4) { walledT = 0; path.clear(); if (note) note("walled in"); buried = true; }
-    } else if (world.solid(x, z, y)) { x = goodX; z = goodZ; buried = true; }   // (on foot into a wall: straight onto the line)
-    if (heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK) { if ((sunkT += h) > SUNK_S || mode == Walk) { sunkT = 0; path.clear(); if (mode != Walk && goodX < 1e17 && std::hypot(goodX - x, goodZ - z) < 12 && !world.solid(goodX, goodZ, goodY)) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; v = 0; if (note) note("up again"); } else buried = true; } } else sunkT = 0;   // off a quay's edge, with nothing under him and the terrain over him
+    } else if (world.solid(x, z, y)) { if (std::hypot(goodX - x, goodZ - z) < SET_BACK) { x = goodX; z = goodZ; y = yF = yR = goodY; } buried = true; }   // (on foot into a wall: back, and round by where he came from)
+    if (heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK) { if ((sunkT += h) > SUNK_S || mode == Walk) { sunkT = 0; path.clear(); if (mode != Walk && goodX < 1e17 && std::hypot(goodX - x, goodZ - z) < SET_BACK && !world.solid(goodX, goodZ, goodY)) { x = goodX; z = goodZ; y = yF = yR = goodY; vF = vR = 0; air = false; v = 0; if (note) note("up again"); } else buried = true; } } else sunkT = 0;   // off a quay's edge, with nothing under him and the terrain over him
     wheels(h);
     { bool in = false; for (const MovingBox& b : near) { const double dx = x - b.box.x - b.vx * t, dz = z - b.box.z - b.vz * t, s = std::sin(b.box.heading), c = std::cos(b.box.heading); if (std::fabs(dx * s + dz * c) < b.box.halfLen - 0.25 && std::fabs(dx * c - dz * s) < b.box.halfWid - 0.25) { in = true; break; } } if (in && !insideBox && shoved <= 0) { stats.through++; if (note) note("THROUGH a vehicle"); } insideBox = in; }
     { const bool sunk = heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK; trapT = world.solid(x, z, y) || sunk ? trapT + h : std::max(0.0, trapT - h / 2); if (trapT > TRAP_S) { trapT = 0; path.clear(); if (note) note("trapped"); buried = true; } }   // set back again and again to a place it cannot stay in

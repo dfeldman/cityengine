@@ -214,6 +214,7 @@ class Crowd {
       fillAt = rider;
       if (fillUntil < 0 && fillClock < fillGiveUp) for (const RideEdge* e : edgesNear) if (walkable(*e) && nearest(e->points, rider).d < 40) { fillUntil = fillClock + FILL_S; break; }
     }
+    if (static const bool say = std::getenv("GP_DECKS") != nullptr; say) { static int n = 0; if (n++ % 200 == 0) { int decks = 0, on = 0; double m = 1e9, y = 0; for (const RideEdge* e : edgesNear) decks += longDeck(*e); for (auto& w : walkers) { const RideEdge* e = g.findEdge(w->edgeId); on += e && longDeck(*e); if (const double d = distance(w->at, rider); d < m) m = d, y = w->y ? *w->y : -999; } std::fprintf(stderr, "DECKS rider %.0f,%.0f near %zu decks %d walkers %zu on decks %d nearest %.0f m y %.1f long %d perKm %.0f\n", rider.x, rider.z, edgesNear.size(), decks, walkers.size(), on, m, y, (int)longDecks, cfg.perKm); } }
     const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;
