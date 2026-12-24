@@ -145,3 +145,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - iPhone frame rate (owner, 23 Dec): steady 30, "definitely not 60"; 25 would pace unevenly on a 60 Hz screen, so the picture gets cheaper instead.
 - Owner, 23 Dec: the Mac compiles only the Mac and iPhone builds; every Linux build on the builder (tools/cc.py waits for a place there).
 - Owner, 24 Dec: seal key saved by them. Raw statue shapes (ml1 /scratch/bh/raw, 16 GB) need no backup: can be made again from the source pictures (public URLs). May be cleared if ml1 runs out of room (ask first).
+- Owner, 24 Dec: Tripo models were made by hand by the owner from images mostly copied and pasted: no recorded source, stop looking. FLUX source pictures: store them in assetmgr.

@@ -9,7 +9,7 @@
 namespace geo {
 namespace fence {
 TUNE(double, SIDE_SHARE, 0.8); TUNE(double, SIDE_BACK, 0.9); TUNE(double, SIDE_MIN, 0.7); TUNE(double, SIDE_MAX, 3.4);   // boards between two houses: share, m behind the front, the gap's breadth from, to
-TUNE(double, BED_SHARE, 0.4); TUNE(double, BED_CELL, 110); TUNE(double, BED_TALL, 0.42);   // low iron round tree beds, San Francisco: share of the street stretches of BED_CELL m, height as a share of the area fence's
+TUNE(double, BED_SHARE, 0.4); TUNE(double, BED_CELL, 110); TUNE(double, BED_SHARE_PARIS, 0.3);   // low iron round the open tree beds: share of the street stretches of BED_CELL m, San Francisco and Paris
 inline bool isFence(int k) { return k >= fine::FENCE && k < fine::FENCE + 15; }
 inline bool isPanel(int k) { const int p = k - fine::FENCE; return isFence(k) && p != 1 && p != 3 && p != 6 && p != 9 && p != 12 && p != 14; }
 inline double halfOf(const fine::Mark& m) { return m.kind == fine::FENCE + 7 ? .44 : m.wide; }
@@ -48,11 +48,10 @@ template <class City, class Edges, class Ground> int settleFronts(City& city, co
   S.marks.swap(keep); return out;
 }
 /** low iron on all four sides of a street tree's bed; a whole stretch of street has it or not. The bed's mark: middle, yaw, wide (half .78 * wide) */
-inline int beds(bool paris, std::vector<fine::Mark>& ms) {
-  if (paris || FENCE_DENSITY <= 0) return 0; const size_t n = ms.size(); int done = 0; ms.reserve(n + 64);
-  for (size_t i = 0; i < n; i++) { const fine::Mark m = ms[i]; if (m.kind != fine::TREE_PIT && m.kind != fine::BED_STEEL && m.kind != fine::BED_SETTS && m.kind != fine::BED_BRICK) continue;
-    if (h01(std::floor(m.x / BED_CELL) * 7.13 + std::floor(m.z / BED_CELL) * 3.71) >= FENCE_DENSITY * BED_SHARE) continue; const double h = .74 * m.wide; fine::Tint c{.035, .036, .04}; done++;
-    for (int s = 0; s < 4; s++) { const double y = m.yaw + s * M_PI / 2; ms.push_back({fine::FENCE + 5, m.x + std::sin(y) * h, m.y, m.z + std::cos(y) * h, y, c, c, BED_TALL, h}); } }
+inline int beds(bool paris, std::vector<fine::Mark>& ms) {   // one piece round each open bed (fence_parts.hpp BED_IRON, BED_ARCS); never round a grating: that has none
+  if (FENCE_DENSITY <= 0) return 0; const size_t n = ms.size(); int done = 0; ms.reserve(n + 64); const double share = paris ? BED_SHARE_PARIS + 0. : BED_SHARE + 0.; const fine::Tint c = paris ? fine::Tint{.040, .070, .052} : fine::Tint{.035, .036, .04};
+  for (size_t i = 0; i < n; i++) { const fine::Mark m = ms[i]; if (m.kind != fine::BED_STEEL && m.kind != fine::BED_SETTS && m.kind != fine::BED_BRICK) continue;
+    if (h01(std::floor(m.x / BED_CELL) * 7.13 + std::floor(m.z / BED_CELL) * 3.71) >= FENCE_DENSITY * share) continue; done++; ms.push_back({fine::FENCE + (paris ? BED_ARCS : BED_IRON), m.x, m.y, m.z, m.yaw, c, c, 1, m.wide}); }
   return done;
 }
 }  // namespace fence

@@ -30,6 +30,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "roofs.hpp"
+#include "landmarks/blank_wall.hpp"
 #include "sf_rooftops.hpp"
 
 namespace geo {
@@ -893,6 +894,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     door_side::wall(w, plan, seed, a.x, a.z, ux, uz, nx, nz, len, baseY, pave, wallGround); }   // (port)
   if (door_side::SEEN) door_side::SEEN(w, plan, role.foot, !street ? 0 : street->alley ? 1 : 2, a.x, a.z, nx, nz, ux, uz, len, baseY, seed, marks0);
   if (w.door && !w.cells.empty()) houseDoor(out, w, plan, seed, at, nx, nz);
+  if (blind && blank_wall::BW_ON) { blank_wall::things(out, blank_wall::along({a.x, a.z}, {b.x, b.z}, nx, nz), baseY, baseY + plan.height, {.52, .51, .49}, true, false, KIND_WALL); blank_wall::COUNT++; }   // (port) a side wall without windows: doors, vents, pipes
   if (wallSink) { recordWall(*wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches); wallSink->back().decided = plan.shops != nullptr; wallSink->back().spans = w.spans; wallSink->back().shopY0 = shopY0; wallSink->back().blank = blind; }
 }
 

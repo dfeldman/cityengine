@@ -12,7 +12,7 @@ namespace geo {
 namespace game {
 inline const std::string GONDOLA_NAME = "Salesforce Park Gondola", LIFT_NAME = "Salesforce Park Lift";   // city/sf/bridges.ts:326, :359
 constexpr double LIFT_SECONDS = 6;                                                                       // game.ts:103
-constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90;                       // PORT-ONLY
+constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2;                       // PORT-ONLY
 constexpr double RAIL_GONDOLA_ID = -573719373;                                                           // game.ts:1713
 
 class TransitLoop {
@@ -117,6 +117,8 @@ class TransitLoop {
       if ((k == TransitKind::streetcar || k == TransitKind::cable) && aboardFor > AUTO_OFF_S && (transit.aboard()->dwelling || aboardFor > AUTO_OFF_S + 60) && off()) ban("Off you get", where());
       else if (aboardFor > AUTO_OFF_MAX_S) { letGo(); ban("Off the transit", "put back on the nearest street"); }
     }
+    // PORT-ONLY: a tram of several parts changes ends at the end of its line: he is set down there, after it has stood a moment
+    if (aboard() && trains && trains->lineEnd && transit.aboard()->kind != TransitKind::wheel) { if ((endFor += dt) > LINE_END_S) { endFor = 0; if (off()) { trains->lineEnd = false; ban("End of the line", where()); } } } else endFor = 0;
     if (!aboard()) { stoodAt.reset(); stoodFor = 0; }
     frames++;
     if (aboard()) return "riding"; if (runs && nav.edge().name == GONDOLA_NAME) return "gondola"; if (nav.edge().name == LIFT_NAME && liftUsed != nav.position().edgeId) return "lift"; return "";
@@ -152,7 +154,7 @@ class TransitLoop {
   }
   static constexpr double AUTOBOARD_AFTER_S = 20;
   ride::Navigator& nav; const ride::RideGraph& graph; ride::RiderFrame& frame;
-  std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
+  std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0, endFor = 0; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
   std::string where() const { return placeName ? placeName() : nav.edge().name; }
   void ban(const std::string& a, const std::string& b) { if (banner) banner(a, b); }
   void say(const std::string& s) { if (note) note(s); }

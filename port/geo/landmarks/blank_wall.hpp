@@ -30,8 +30,8 @@ inline void block(MeshBuilder& out, const At& w, double u, double y, double o, d
   out.quad({{P(hu, -hy, 1), P(hu, -hy, 0), P(hu, hy, 0), P(hu, hy, 1)}}, {w.tx, 0, w.tz}, q, c, tag); out.quad({{P(-hu, -hy, 0), P(-hu, -hy, 1), P(-hu, hy, 1), P(-hu, hy, 0)}}, {-w.tx, 0, -w.tz}, q, c, tag);
   out.quad({{P(-hu, hy, 1), P(hu, hy, 1), P(hu, hy, 0), P(-hu, hy, 0)}}, {0, 1, 0}, q, c, tag); if (hy < .4) out.quad({{P(-hu, -hy, 0), P(hu, -hy, 0), P(hu, -hy, 1), P(-hu, -hy, 1)}}, {0, -1, 0}, q, c, tag);
 }
-inline void things(MeshBuilder& out, const At& w, double y0, double y1, const Rgb& c, bool foot, bool coping = true) {
-  const double METAL = surfaceTag("metal"), CONC = surfaceTag("concrete"); const Rgb pale{std::min(.8, c[0] * .92), std::min(.8, c[1] * .92), std::min(.8, c[2] * .93)}, grey{.36, .37, .38}, dark{.10, .10, .11};
+inline void things(MeshBuilder& out, const At& w, double y0, double y1, const Rgb& c, bool foot, bool coping = true, double kind = -1) {   // kind: an ordinary building's mesh wants its own (KIND_WALL)
+  const double METAL = kind < 0 ? surfaceTag("metal") : kind, CONC = kind < 0 ? surfaceTag("concrete") : kind; const Rgb pale{std::min(.8, c[0] * .92), std::min(.8, c[1] * .92), std::min(.8, c[2] * .93)}, grey{.36, .37, .38}, dark{.10, .10, .11};
   if (coping) { block(out, w, w.L / 2, y1 - .14, 0, w.L / 2 + .06, .16, .07, pale, METAL); block(out, w, w.L / 2, y1 - .335, 0, w.L / 2, .035, .025, dark, METAL); }   // the coping, the shadow gap under it
   if (!foot || y1 - y0 < 4) return;
   const uint32_t seed = (uint32_t)(int64_t)std::llround((w.a.x * 13 + w.a.z * 7 + w.L * 31) * 4) * 2654435761u; const auto rnd = [&](int i) { uint32_t h = seed ^ (uint32_t)(i * 374761393); h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 1023) / 1023.0; };

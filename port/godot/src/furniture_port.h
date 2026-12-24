@@ -32,6 +32,7 @@ class FurnField : public Node3D {
   void setup(const Ref<MultiMesh>& far, int kind);
   void _process(double dt) override;
  private:
+  void beds(double x, double z, double R0, double F);   // the low iron round street trees
   Ref<MultiMesh> farM, nearM; MultiMeshInstance3D *farN = nullptr, *nearN = nullptr; PackedFloat32Array all; std::vector<uint8_t> isNear; int kind = 0, count = 0; double cx = 0, cz = 0, reach = 0, lastX = 1e18, lastZ = 1e18, wait = 0; bool any = false;
 };
 }  // namespace godot

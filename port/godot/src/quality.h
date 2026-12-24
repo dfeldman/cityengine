@@ -31,6 +31,8 @@ struct Cfg {
   // the phones' thin bodies (geo/far_form.hpp: a car of 380 triangles, a person of 240), so that nobody sees a box become a car or people pop up. 0: none, all as before
   double carNear = 1, folkNear = 1;     // x the distances at which the full and the middle body end (cars_real.h REAL_LOD0/1, cast_port.cpp LOD_NEAR/FAR)
   double carThin = 0, folkThin = 0;     // m from which the thin body is drawn; whoever is behind the eye is then left out (far_view.h)
+  // the low iron round street trees (fence_parts.hpp BED_): m to which it has all its bars (they sink into its lower rail over the last 1.5 m), m at which it has sunk away; the other iron fences: m to which they are full, 1: beyond that rails and broad bars instead of the shader's field
+  double bedBars = 14, bedFar = 90, fenceNear = 20; int fencePlain = 0;
   double carReach = 0;                  // m to which moving cars are real ones, then the box (0: carFar x REAL_FAR); parked ones: parkedRange
   double carFarNight = 180;     // street-fleet.ts:99 FAR_M_NIGHT: after dark (NIGHT > 0.3) the stand-ins have no lamps, so carkit reaches this far (mobile: shorter)
   int carLetters = 1;           // carkit render/letters.ts: the cars' lettering (TAXI, POLICE, a baker's name) on an atlas page; 0 = none (a discard in the car fragment shader costs a tiler its early-z)
@@ -236,6 +238,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "texWallsAstc8") c.texWallsAstc8 = v != 0; else if (k == "texRoadsAstc8") c.texRoadsAstc8 = v != 0;
   else if (k == "crowdRange") c.crowdRange = v; else if (k == "crowdGrow") c.crowdGrow = v; else if (k == "carFar") c.carFar = v; else if (k == "parkedRange") c.parkedRange = v;
   else if (k == "carNear") c.carNear = v; else if (k == "folkNear") c.folkNear = v; else if (k == "carThin") c.carThin = v; else if (k == "folkThin") c.folkThin = v; else if (k == "carReach") c.carReach = v;
+  else if (k == "bedBars") c.bedBars = v; else if (k == "bedFar") c.bedFar = v; else if (k == "fenceNear") c.fenceNear = v; else if (k == "fencePlain") c.fencePlain = (int)v;
   else if (k == "carFarNight") c.carFarNight = v; else if (k == "carLetters") c.carLetters = (int)v; else if (k == "carLights") c.carLights = (int)v;
   else if (k == "viewRing") c.viewRing = (int)v; else if (k == "viewKeep") c.viewKeep = (int)v; else if (k == "midRing") c.midRing = (int)v; else if (k == "lodThreshold") c.lodThreshold = v; else if (k == "fogMul") c.fogMul = v;
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;

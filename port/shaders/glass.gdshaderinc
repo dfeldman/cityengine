@@ -118,7 +118,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
     float sunA = nv > 0.0 ? across * sh * step(0.02, sunN) : 0.0; vec3 fr = w.metal * shone + gloss, side = w.metal * (amb * 0.62 + tr_sun * sunA); c = c * (1.0 - all_) + side * (all_ - front) + fr * front;   // (the front lies over its own side)
   }
   if (door) {   // the entrance: a box let into the wall, met by the eye's ray; two glass leaves and side lights at its back
-    float x2 = dGx - GL_LOB_DEEP * s.x, y2 = dGy - GL_LOB_DEEP * s.y; vec3 lamp = vec3(1.0, 0.80, 0.55) * (GL_LOB_LAMP * night_ * tr_unexpose), room_ = amb * 0.55 + lamp * 0.25; vec3 got;
+    float x2 = dGx - GL_LOB_DEEP * s.x, y2 = dGy - GL_LOB_DEEP * s.y; vec3 lamp = vec3(1.0, 0.80, 0.55) * (GL_LOB_LAMP * night_ * tr_roomLamp()), room_ = amb * 0.55 + lamp * 0.25; vec3 got;
     float ty = s.y < 0.0 ? (GL_LOB_DOOR_H - dGy) / max(-s.y, 1e-3) : dGy / max(s.y, 1e-3), tx = (dHalf + dGx * sign(s.x)) / max(abs(s.x), 1e-3);
     if (min(tx, ty) < GL_LOB_DEEP) {
       if (tx < ty) got = w.metal * room_; else if (s.y < 0.0) { vec2 g = vec2(dGx - ty * s.x, ty - 0.5 * GL_LOB_DEEP); got = w.metal * room_ * 0.8 + lamp * 0.8 * smoothstep(0.13, 0.09, length(vec2(abs(g.x) - 0.7, g.y))); } else got = vec3(0.22, 0.21, 0.20) * room_;

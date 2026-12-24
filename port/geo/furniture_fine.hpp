@@ -346,7 +346,7 @@ inline void cannon(Piece& m) {
 namespace geo {
 namespace fine {
 inline Piece build(int kind, bool near, bool close = false) {
-  if (kind >= FENCE && kind < FENCE + 15) return fence::build(kind - FENCE, near);
+  if (kind >= FENCE && kind < WORKS) return fence::build(kind - FENCE, near);
   Piece m(near); if (kind >= WORKS && kind < WORKS + works::N) { works::build(m, kind - WORKS); return m; } if (kind >= KERB && kind < KERB + kerb::N) { kerb::build(m, kind - KERB); return m; } m.close = near && close; if (kind >= NEWS_LOW) m.farSeg = 8; if (kind == TRIPLE_BIN || kind == BILLBOARD || kind == NEWSSTAND || kind == SANISETTE || kind == PLAY_TOWER) m.farSmall = kind == BILLBOARD ? .13 : .075; switch (kind) {
     case CHAIR: parkChair(m, SENAT); break; case ARMCHAIR: parkChair(m, SENAT_ARMS); break; case RECLINER: parkChair(m, SENAT_LOW); break; case PARIS_BENCH: parisBench(m); break; case SF_BENCH: sfBench(m); break; case PLANK_BENCH: plankBench(m); break;
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
@@ -370,7 +370,7 @@ inline Piece build(int kind, bool near, bool close = false) {
   return m;
 }
 inline const char* nameOf(int kind) {
-  if (kind >= FENCE && kind < FENCE + 15) return fence::partName(kind - FENCE);
+  if (kind >= FENCE && kind < WORKS) return fence::partName(kind - FENCE);
   if (kind >= WORKS && kind < WORKS + works::N) return works::NAME[kind - WORKS]; if (kind >= KERB && kind < KERB + kerb::N) return kerb::NAME[kind - KERB];
   static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post", "bed steel", "bed setts", "bed brick", "front door", "front door glass", "porte", "door step", "stoop iron", "stoop wood", "letter box", "meter box", "meter hatch", "door phone", "number paris", "number sf", "scraper", "guard iron", "guard stone", "downpipe", "cellar", "cellar glass", "door lamp", "door pot", "door bush", "lamp column", "lantern", "cabinet paris", "cabinet sf", "cover paris", "cover sf", "turf edge", "turf edge b", "gully", "signal paris", "signal us", "signal us mast", "signal arm", "signal head", "steel bollard", "terrace screen", "container", "container 20", "yard mast", "big belly"}; if (kind >= PLANT) return kind - PLANT < pot::PLANTS_N ? pot::PLANT_NAME[kind - PLANT] : "plant"; if (kind >= POT) return pot::SHAPE[kind - POT].name; return kind >= GARAGE_DOOR ? (kind == DOOR_STEPS ? "door steps" : "garage door") : N[kind] ? N[kind] : "green";
 }

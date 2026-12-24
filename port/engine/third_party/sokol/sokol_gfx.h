@@ -18872,7 +18872,11 @@ _SOKOL_PRIVATE void _sg_mtl_end_pass(const _sg_attachments_ptrs_t* atts) {
     }
     // if this is a swapchain pass, present the drawable
     if (nil != _sg.mtl.cur_drawable) {
+        #ifdef SOKOL_MTL_PRESENT
+        SOKOL_MTL_PRESENT(_sg.mtl.cmd_buffer, _sg.mtl.cur_drawable);   // (cityride: an even pace under a frame cap)
+        #else
         [_sg.mtl.cmd_buffer presentDrawable:_sg.mtl.cur_drawable];
+        #endif
         _sg.mtl.cur_drawable = nil;
     }
 }

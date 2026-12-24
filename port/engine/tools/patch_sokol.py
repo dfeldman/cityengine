@@ -25,5 +25,6 @@ sub('        _sg_pixelformat_sf(&_sg.formats[SG_PIXELFORMAT_BC7_SRGBA]);\n    #e
 i = s.index('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n') + len('return MTLPixelFormatBC7_RGBAUnorm_sRGB;\n')
 s = s[:i] + '        case SG_PIXELFORMAT_ASTC_4x4_RGBA:          return MTLPixelFormatASTC_4x4_LDR;   // (cityride)\n        case SG_PIXELFORMAT_ASTC_4x4_SRGBA:         return MTLPixelFormatASTC_4x4_sRGB;\n        case SG_PIXELFORMAT_ASTC_8x8_RGBA:          return MTLPixelFormatASTC_8x8_LDR;\n' + s[i:]
 sub('    int8_t divisor;         // -1', '    int divisor;            // (cityride: was int8_t, a large step_rate wrapped to 0) -1')
+sub('        [_sg.mtl.cmd_buffer presentDrawable:_sg.mtl.cur_drawable];\n', '        #ifdef SOKOL_MTL_PRESENT\n        SOKOL_MTL_PRESENT(_sg.mtl.cmd_buffer, _sg.mtl.cur_drawable);   // (cityride: an even pace under a frame cap)\n        #else\n        [_sg.mtl.cmd_buffer presentDrawable:_sg.mtl.cur_drawable];\n        #endif\n')
 sub('gl_attr->divisor = (int8_t) step_rate;', 'gl_attr->divisor = step_rate;')
 open(p, 'w').write(six(s)); print('patched')

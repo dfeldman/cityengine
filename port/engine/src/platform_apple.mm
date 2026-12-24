@@ -9,6 +9,7 @@
 #import <MetalFX/MetalFX.h>
 #endif
 #include <cmath>
+#import <QuartzCore/CAMetalLayer.h>
 #include <map>
 #include <utility>
 #include <memory>
@@ -25,6 +26,8 @@
 #define SOKOL_NO_ENTRY
 static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLCommandBuffer> c);
 #define SOKOL_MTL_PASS_HOOK(d, label, c) passHook(d, label, c)
+static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d);
+#define SOKOL_MTL_PRESENT(c, d) present(c, d)
 #include "sokol_app.h"
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
@@ -80,12 +83,14 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
   if (!profOn) return; constexpr int SLOTS = 4, MOST = 64; static id<MTLCounterSampleBuffer> sb[SLOTS]; static __unsafe_unretained id<MTLCommandBuffer> cur = nil; static int slot = 0; static std::shared_ptr<std::vector<std::string>> names; id<MTLDevice> dev = c.device; static double tick = 0;
   static const bool can = [&] { if (![dev supportsCounterSampling:MTLCounterSamplingPointAtStageBoundary]) return false; for (id<MTLCounterSet> q in dev.counterSets) if ([q.name isEqualToString:MTLCommonCounterSetTimestamp]) { for (auto& x : sb) { MTLCounterSampleBufferDescriptor* e = [MTLCounterSampleBufferDescriptor new]; e.counterSet = q; e.sampleCount = MOST * 4; e.storageMode = MTLStorageModeShared; x = [dev newCounterSampleBufferWithDescriptor:e error:nil]; if (!x) return false; } return true; } return false; }();
   if (can && !wholeOnly && !tick) { MTLTimestamp c0, g0, c1, g1; [dev sampleTimestamps:&c0 gpuTimestamp:&g0]; [NSThread sleepForTimeInterval:0.05]; [dev sampleTimestamps:&c1 gpuTimestamp:&g1]; tick = g1 > g0 ? (double)(c1 - c0) / (double)(g1 - g0) * 1e-6 : 1e-6; }   // ms a tick
-  if (c != cur) { cur = c; slot = (slot + 1) % SLOTS; names = std::make_shared<std::vector<std::string>>(); auto ns = names; id<MTLCounterSampleBuffer> b = can && !wholeOnly ? sb[slot] : nil;
+  static uint32_t frame = 0; if (c != cur || frame != _sg.frame_index) { frame = _sg.frame_index; cur = c;   /* (the next buffer may lie at the same address) */ slot = (slot + 1) % SLOTS; names = std::make_shared<std::vector<std::string>>(); auto ns = names; id<MTLCounterSampleBuffer> b = can && !wholeOnly ? sb[slot] : nil;
     [c addCompletedHandler:^(id<MTLCommandBuffer> q) {
       std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu += (q.GPUEndTime - q.GPUStartTime) * 1000; passTimes.frames++; passTimes.all++; passTimes.busy += std::max(0.0, q.GPUEndTime - std::max(q.GPUStartTime, passTimes.end)) * 1000; passTimes.end = std::max(passTimes.end, q.GPUEndTime); passTimes.worst = std::max(passTimes.worst, (q.GPUEndTime - q.GPUStartTime) * 1000); if (!b || ns->empty()) return; NSData* r = [b resolveCounterRange:NSMakeRange(0, ns->size() * 4)]; if (!r) return; const auto* t = (const MTLCounterResultTimestamp*)r.bytes;
       for (size_t i = 0; i < ns->size(); i++) { auto& o = passTimes.by[(*ns)[i]]; const auto dt = [&](size_t a) { const uint64_t x = t[i * 4 + a].timestamp, y = t[i * 4 + a + 1].timestamp; return x == MTLCounterErrorValue || y == MTLCounterErrorValue || y < x ? 0.0 : (double)(y - x) * tick; }; o.v += dt(0); o.f += dt(2); o.n++; } }]; }
   if (!can || wholeOnly || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
 }
+/** under a cap of 30 every picture stands two refreshes: "the next one after the GPU is done" gives 1 and 3 by turns whenever the GPU's end lies near a refresh (seen on the phone) */
+static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d) { const double cap = app::args().cap; if (cap > 0 && cap < 59) [c presentDrawable:d afterMinimumDuration:1 / cap - 0.004]; else [c presentDrawable:d]; }
 /** when each picture really reached the screen: an even pace is what the eye sees, not the frame's own time */
 static void notePresented(const void* p) {
   if (!profOn || !p) return; [(__bridge id<CAMetalDrawable>)p addPresentedHandler:^(id<MTLDrawable> d) { const double t = d.presentedTime; if (t <= 0) return; std::lock_guard<std::mutex> g(passTimes.mu); const int n = (int)std::lround((t - passTimes.shownAt) * 60); passTimes.shownAt = t; passTimes.shown++; if (n != passTimes.stood) passTimes.uneven++; passTimes.stood = n; }];
@@ -176,6 +181,13 @@ void platformAudioMix() {}
 #endif
 #if TARGET_OS_IPHONE
 std::string platformShaders() { @autoreleasepool { return [[NSBundle mainBundle] pathForResource:@(platformSlang()) ofType:@"json"].UTF8String ?: ""; } }
-void platformSafe(int (&px)[4]) { UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); const UIEdgeInsets i = w ? w.safeAreaInsets : UIEdgeInsetsZero; const float k = sapp_dpi_scale(); px[0] = (int)(i.top * k); px[1] = (int)(i.left * k); px[2] = (int)(i.bottom * k); px[3] = (int)(i.right * k); }
+void platformSafe(int (&px)[4]) {
+  UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); UIEdgeInsets i = w ? w.safeAreaInsets : UIEdgeInsetsZero; const float k = sapp_dpi_scale();
+  // on its side iOS gives both sides the notch's margin; the side without it needs only the rounded corner
+  constexpr CGFloat CORNER = 20; const UIInterfaceOrientation o = w.windowScene.interfaceOrientation;
+  if (o == UIInterfaceOrientationLandscapeRight) i.right = MIN(i.right, CORNER);   // (the notch is at the left)
+  if (o == UIInterfaceOrientationLandscapeLeft) i.left = MIN(i.left, CORNER);
+  px[0] = (int)(i.top * k); px[1] = (int)(i.left * k); px[2] = (int)(i.bottom * k); px[3] = (int)(i.right * k);
+}
 #endif
 #include "window.inl"

@@ -506,6 +506,7 @@ struct RidePort::Impl {
   // game.ts:4083 / :4144 hud.banner after a bump (loop.hpp bumpBanner): the HUD shows it for BANNER_MS when bump_seq changes
   double tumbleTotal = 0;  // sim s spent tumbling (the RIDE-BUMPS line)
   long bumpSeq = 0; std::string bumpTitle, bumpSub; double bannerMs = geo::game::BANNER_MS;
+  bool ridesMoved = false;   // the big wheel and the balloons likewise (moveRides)
   bool tramsMoved = false;   // the rail vehicles have already moved and been drawn this frame (moveTrams)
   geo::game::TransitLights transitLights;   // green lights for the tram he sits in
   std::unique_ptr<geo::game::TransitLoop> transit;   // game/transit_loop.hpp: riding the vehicles
@@ -565,6 +566,11 @@ void moveTrams(RidePort::Impl& m, double dt) {
     if (m.haveCam) m.trams->setEye(m.camX, m.camZ);
     m.trams->update(dt, vs, ws, at, at, [rc](double x, double z) { return rc->heightAt(x, z); });
   }
+}
+
+/** the balloons rise and fall, the wheel turns (balloons.ts, ferris.ts update); aboard one BEFORE the rider's steps, as moveTrams */
+void moveRides(RidePort::Impl& m, double dt) {
+  const double x = m.haveOut ? m.out.at.x : m.camX, z = m.haveOut ? m.out.at.z : m.camZ; if (m.balloons) m.balloons->update(dt, x, z); if (m.ferris) m.ferris->update(dt, x, z);
 }
 
 void drawSims(RidePort::Impl& m, double dtDraw) {
@@ -693,8 +699,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.skyLife) { cityport::SkyCam sc; sc.have = m.haveCam; sc.x = m.camX; sc.y = m.camY; sc.z = m.camZ; sc.fx = m.camFx; sc.fy = m.camFy; sc.fz = m.camFz; m.skyLife->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, sc); }  // game.ts:4159 birds.update / :4177 aircraft.update(dt, at)
   DSM("sky");
   if (m.boatFleet) m.boatFleet->update(dtDraw, m.haveCam || !m.haveOut ? m.camX : m.out.at.x, m.haveCam || !m.haveOut ? m.camZ : m.out.at.z, m.haveCam ? m.camFx : 0, m.haveCam ? m.camFz : 0);  // river-traffic.ts update(dt, rider): the boats step and are posed
-  if (m.balloons) m.balloons->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // game.ts: the balloons rise and fall (balloons.ts update)
-  if (m.ferris) m.ferris->update(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);  // game.ts: the wheel turns (ferris.ts update)
+  if (!m.ridesMoved) moveRides(m, dtDraw); m.ridesMoved = false;
   DSM("boats+");
   m.blobs.end();   // (after the trains: life.ts:742 each drawn car lays its blob inside the same begin / end)
   DSM("end"); if (geo::profOn() && nowMs() - t0 > 30) std::fprintf(stderr, "GP_PROFILE draw %.1f ms:%.*s\n", nowMs() - t0, dsmLen, dsmBuf);
@@ -1500,8 +1505,8 @@ void RidePort::_process(double delta) {
   if (!paused) {
     if (fixed_dt > 0) { steps = 1; dt = fixed_dt; }
     else {
-      const bool rail = m.trams && m.haveOut && m.transit && m.transit->aboard() && m.transit->transit.aboard()->kind != geo::game::TransitKind::wheel;
-      clk.frame(delta, rail); dt = clk.dt; steps = clk.steps; if (rail) { m.blobs.begin(); moveTrams(m, dt * steps); m.tramsMoved = true; }
+      const bool up = m.haveOut && m.transit && m.transit->aboard(), wheel = up && m.transit->transit.aboard()->kind == geo::game::TransitKind::wheel, rail = up && !wheel && m.trams;
+      clk.frame(delta, rail || wheel); if (wheel) { moveRides(m, clk.dt * clk.steps); m.ridesMoved = true; } dt = clk.dt; steps = clk.steps; if (rail) { m.blobs.begin(); moveTrams(m, dt * steps); m.tramsMoved = true; }
     }
   }
   for (int s = 0; s < steps; s++) {
