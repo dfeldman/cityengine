@@ -3195,7 +3195,7 @@
       "type": "audio",
       "subtype": "soundeffect",
       "assetKeywords": [
-        "other",
+        "boats",
         "ship horn"
       ],
       "assetFiles": [
@@ -3226,7 +3226,7 @@
       "type": "audio",
       "subtype": "soundeffect",
       "assetKeywords": [
-        "other",
+        "boats",
         "ferry horn"
       ],
       "assetFiles": [
@@ -4891,6 +4891,1644 @@
         "cityengine": {
           "path": "data/sound/originals/freesound/424893__emirdemirel__toprak_altered3.aiff",
           "seconds": 42.48
+        }
+      }
+    },
+    {
+      "id": "706256-timmydes-street-drumming-marseilles-june-2023",
+      "name": "drums: Marseille waterfront (Street drumming Marseilles June 2023.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/timmydes/sounds/706256/",
+      "artist": "timmydes",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "drums: Marseille waterfront"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bf97e52ee8-buskers-drums-marseille-waterfront.wav",
+          "hash": "bf97e52ee813a58007156f258ed1c3c6acf326794d2fef2f76e05651f726ecb9",
+          "size": 13709046,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/706256__timmydes__street-drumming-marseilles-june-2023.wav",
+          "seconds": 77.09
+        }
+      }
+    },
+    {
+      "id": "48518-martian-tube-busker-african-drums",
+      "name": "drums: African drums, London Underground (tube busker african drums.WAV)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/martian/sounds/48518/",
+      "artist": "martian",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "drums: African drums, London Underground"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1de4daa9b3-buskers-drums-african-london-underground.wav",
+          "hash": "1de4daa9b3c1baed740522133f124504baa60acfd35ef346c03a933662847c28",
+          "size": 14991404,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/48518__martian__tube-busker-african-drums.wav",
+          "seconds": 78.08
+        }
+      }
+    },
+    {
+      "id": "758112-valerie-vivegnis-street-musician-marketplace-liege-belgium",
+      "name": "drums: African drums, Liège market (Street musician - marketplace - Liège - Belgium)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Valerie-Vivegnis/sounds/758112/",
+      "artist": "Valerie-Vivegnis",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "drums: African drums, Liège market"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-58969a69f8-buskers-drums-african-liege-market.m4a",
+          "hash": "58969a69f8433af164af54dc16423916668b852789bdfa431111555dbe107b41",
+          "size": 1025689,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/758112__valerie-vivegnis__street-musician-marketplace-liege-belgium.m4a",
+          "seconds": 60.93
+        }
+      }
+    },
+    {
+      "id": "321777-skjor1-busker-music-hang-drum-park-guell-barcelona-02",
+      "name": "hang drum: Barcelona 2 (Busker Music Hang Drum [Park Guell - Barcelona] 02)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Skjor1/sounds/321777/",
+      "artist": "Skjor1",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "hang drum: Barcelona 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bfafcc2384-buskers-hang-drum-barcelona-2.wav",
+          "hash": "bfafcc23846c00a87bf19f5768de7015139e6fa1e8fcbf5d4d18808703fe00aa",
+          "size": 20607020,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/321777__skjor1__busker-music-hang-drum-park-guell-barcelona-02.wav",
+          "seconds": 71.55
+        }
+      }
+    },
+    {
+      "id": "321776-skjor1-busker-music-hang-drum-park-guell-barcelona-01",
+      "name": "hang drum: Barcelona 1 (Busker Music Hang Drum [Park Guell - Barcelona] 01)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Skjor1/sounds/321776/",
+      "artist": "Skjor1",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "hang drum: Barcelona 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-80df7c8dab-buskers-hang-drum-barcelona-1.wav",
+          "hash": "80df7c8dab96a8854bd14f6889981cb73cae915d1c6e59bb9a863d853781b707",
+          "size": 13174316,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/321776__skjor1__busker-music-hang-drum-park-guell-barcelona-01.wav",
+          "seconds": 45.74
+        }
+      }
+    },
+    {
+      "id": "516525-psubhashish-djembe-practice",
+      "name": "drums: djembe practice (Djembe practice)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Djembe practice\" by psubhashish, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/psubhashish/sounds/516525/",
+      "sourceUrl": "https://freesound.org/people/psubhashish/sounds/516525/",
+      "artist": "psubhashish",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "drums: djembe practice"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6e4e20039c-buskers-drums-djembe-practice.wav",
+          "hash": "6e4e20039cd09555124e7c2eeb0ae8a1c6201d345438244208e7f4f109dfcf9d",
+          "size": 17662922,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/516525__psubhashish__djembe-practice.wav",
+          "seconds": 61.29
+        }
+      }
+    },
+    {
+      "id": "417963-emirdemirel-hikmet-naturalmin",
+      "name": "trumpet: minor solo (hikmet_naturalmin.aiff)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/417963/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "trumpet: minor solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d5a4df2624-buskers-trumpet-minor-solo.aiff",
+          "hash": "d5a4df26245046eb8dcb74370bab92b22dd0b856e57dbef069fba7c54fc2e05b",
+          "size": 6793828,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/417963__emirdemirel__hikmet_naturalmin.aiff",
+          "seconds": 77.03
+        }
+      }
+    },
+    {
+      "id": "651202-trumpetplayer-trumpet-blues-chorus",
+      "name": "trumpet: blues chorus (Trumpet Blues Chorus.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/trumpetplayer/sounds/651202/",
+      "artist": "trumpetplayer",
+      "notes": "Tune: a twelve-bar blues, improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "trumpet: blues chorus"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1e12cb2900-buskers-trumpet-blues-chorus.wav",
+          "hash": "1e12cb2900771094c703f1af1879cedfed1fb793aa2cd330c05e99de0a05723b",
+          "size": 5900480,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/651202__trumpetplayer__trumpet-blues-chorus.wav",
+          "seconds": 22.27
+        }
+      }
+    },
+    {
+      "id": "416026-emirdemirel-trumpetsolo0-hikmet",
+      "name": "trumpet: free solo (trumpetsolo0_hikmet.aiff)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/416026/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "trumpet: free solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3e4653f8fe-buskers-trumpet-free-solo.aiff",
+          "hash": "3e4653f8fe3b086b0ebf86c1ea101dd1f05da0d411dc3204b0ae7d4c003c3c1d",
+          "size": 3400166,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/416026__emirdemirel__trumpetsolo0_hikmet.aiff",
+          "seconds": 38.55
+        }
+      }
+    },
+    {
+      "id": "568316-valentinsosnitskiy-classical-guitar-sweet-espanol-melody",
+      "name": "classical guitar: gentle Spanish melody (Classical guitar sweet español melody)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Classical guitar sweet español melody\" by ValentinSosnitskiy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/ValentinSosnitskiy/sounds/568316/",
+      "sourceUrl": "https://freesound.org/people/ValentinSosnitskiy/sounds/568316/",
+      "artist": "ValentinSosnitskiy",
+      "notes": "Tune: the player's own",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "classical guitar: gentle Spanish melody"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-19ef09d12c-buskers-classical-guitar-gentle-spanish-melody.wav",
+          "hash": "19ef09d12c99a6be378fd8698d8837ddd543f47de1b411472e9d8a037041b756",
+          "size": 6174044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/568316__valentinsosnitskiy__classical-guitar-sweet-espanol-melody.wav",
+          "seconds": 35
+        }
+      }
+    },
+    {
+      "id": "627168-valentinpetiteau-nylon-guitar-spanish-pattern-e-major",
+      "name": "classical guitar: Spanish pattern (Nylon guitar - spanish pattern - E major.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/ValentinPetiteau/sounds/627168/",
+      "artist": "ValentinPetiteau",
+      "notes": "Tune: a short pattern, no named tune",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "classical guitar: Spanish pattern"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-397b4ed8e9-buskers-classical-guitar-spanish-pattern.wav",
+          "hash": "397b4ed8e9b820c5126403dc3cbede54b322eab4f04f06cad2d7da8cf912ecdb",
+          "size": 7341704,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/627168__valentinpetiteau__nylon-guitar-spanish-pattern-e-major.wav",
+          "seconds": 25.49
+        }
+      }
+    },
+    {
+      "id": "573380-brylie-bco-guitar-2021-05-31",
+      "name": "classical guitar: open tuning (BCO guitar 2021-05-31)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"BCO guitar 2021-05-31\" by brylie, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/brylie/sounds/573380/",
+      "sourceUrl": "https://freesound.org/people/brylie/sounds/573380/",
+      "artist": "brylie",
+      "notes": "Tune: not named by the player check: Tune not named: probably improvised, listen first.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "classical guitar: open tuning"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dfad18423b-buskers-classical-guitar-open-tuning.flac",
+          "hash": "dfad18423b3b9d73dea373737fb2f989993f63a0246a12f4867d0d1da03746aa",
+          "size": 27721288,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/573380__brylie__bco-guitar-2021-05-31.flac",
+          "seconds": 169.01
+        }
+      }
+    },
+    {
+      "id": "390309-pflanigan-070714-banjo",
+      "name": "banjo: noodling (070714 banjo.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/pflanigan/sounds/390309/",
+      "artist": "pflanigan",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "banjo: noodling"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-07c00ebefb-buskers-banjo-noodling.mp3",
+          "hash": "07c00ebefbf50130077e4f8b1f97ae04e948700aad0079fc8ac322c1066a1486",
+          "size": 227332,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/390309__pflanigan__070714-banjo.mp3",
+          "seconds": 22.52
+        }
+      }
+    },
+    {
+      "id": "671464-wipeoutpop-banjo-1",
+      "name": "banjo: loop in D minor (Banjo 1.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wipeoutpop/sounds/671464/",
+      "artist": "wipeoutpop",
+      "notes": "Tune: not named by the player check: Tune not named, and it may be made from samples: listen first.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "banjo: loop in D minor"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d188ca6b54-buskers-banjo-loop-in-d-minor.wav",
+          "hash": "d188ca6b54f7ca637473c54a6dcd1145bdda391fdcc826723de14d341b057a9c",
+          "size": 16607662,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/671464__wipeoutpop__banjo-1.wav",
+          "seconds": 62.68
+        }
+      }
+    },
+    {
+      "id": "558146-nox-sound-vehicle-car-peugeot-bipper-door-open-close-mono",
+      "name": "car door, open and close, van (Vehicle_Car_Peugeot_Bipper_Door_Open_Close_Mono.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/558146/",
+      "artist": "Nox_Sound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car door, open and close, van"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-918f2ee3c0-cars-car-door-open-and-close-van.wav",
+          "hash": "918f2ee3c0f69b5ef16dc3b357925216b6352b58ff1daf440dd932a1cc697f00",
+          "size": 950364,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/558146__nox_sound__vehicle_car_peugeot_bipper_door_open_close_mono.wav",
+          "seconds": 6.59
+        }
+      }
+    },
+    {
+      "id": "784747-djfigs1-car-door-open-close",
+      "name": "car door, open and close (Car Door Open & Close)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/djfigs1/sounds/784747/",
+      "artist": "djfigs1",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car door, open and close"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-673c24d82f-cars-car-door-open-and-close.wav",
+          "hash": "673c24d82fea6f621284a573f77bf3f38a90af370600da58e36456ea4a67974d",
+          "size": 844336,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/784747__djfigs1__car-door-open-close.wav",
+          "seconds": 2.18
+        }
+      }
+    },
+    {
+      "id": "522332-cyoung510-cardoor-slam",
+      "name": "car door slam (cardoor-slam.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/cyoung510/sounds/522332/",
+      "artist": "cyoung510",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car door slam"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f6eeccfb5f-cars-car-door-slam.wav",
+          "hash": "f6eeccfb5fe28ae5855c1b944558baf41dad470f3b5d1e98f5865aff04c01431",
+          "size": 340834,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/522332__cyoung510__cardoor-slam.wav",
+          "seconds": 0.58
+        }
+      }
+    },
+    {
+      "id": "387983-dcpoke-car-door-open-and-close-01",
+      "name": "car door, open and close, outdoors (Car Door Open and Close 01.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DCPoke/sounds/387983/",
+      "artist": "DCPoke",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car door, open and close, outdoors"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9c7355fd4b-cars-car-door-open-and-close-outdoors.wav",
+          "hash": "9c7355fd4bef5ecf71aa3ceec50acaf3d992c869f4d98dcf83b7a7810919c28a",
+          "size": 2299908,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/387983__dcpoke__car-door-open-and-close-01.wav",
+          "seconds": 3.25
+        }
+      }
+    },
+    {
+      "id": "630549-mincedbeats-classic-car-ford-mustang-driver-door",
+      "name": "car door, Ford Mustang (Classic Car Ford Mustang Driver Door.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/mincedbeats/sounds/630549/",
+      "artist": "mincedbeats",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car door, Ford Mustang"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e57df3a646-cars-car-door-ford-mustang.wav",
+          "hash": "e57df3a6465921d24c71013d20f1d92612118504bcf9bfe06234da1503e4ef47",
+          "size": 2518510,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/630549__mincedbeats__classic-car-ford-mustang-driver-door.wav",
+          "seconds": 8.74
+        }
+      }
+    },
+    {
+      "id": "825474-curious-world-on-youtube-car-alarm",
+      "name": "car alarm, London (Car Alarm)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Car Alarm\" by curious_world_on_youtube, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/curious_world_on_youtube/sounds/825474/",
+      "sourceUrl": "https://freesound.org/people/curious_world_on_youtube/sounds/825474/",
+      "artist": "curious_world_on_youtube",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car alarm, London"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e29fa3a4ea-cars-car-alarm-london.m4a",
+          "hash": "e29fa3a4eae839ba375fdcb933058af90fb2dabbe98146501cbd4d722d0db968",
+          "size": 135488,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/825474__curious_world_on_youtube__car-alarm.m4a",
+          "seconds": 21.35
+        }
+      }
+    },
+    {
+      "id": "98973-fraioscar-outdoor-car-alarm",
+      "name": "car alarm, outdoors (Outdoor Car Alarm.aif)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Outdoor Car Alarm.aif\" by fraioscar, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/fraioscar/sounds/98973/",
+      "sourceUrl": "https://freesound.org/people/fraioscar/sounds/98973/",
+      "artist": "fraioscar",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car alarm, outdoors"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-250dfd245c-cars-car-alarm-outdoors.aiff",
+          "hash": "250dfd245cd3b5b4d119b12c6e159b4f821f77d6859c51e189738165b682c0c0",
+          "size": 2031616,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/98973__fraioscar__outdoor-car-alarm.aiff",
+          "seconds": 11.15
+        }
+      }
+    },
+    {
+      "id": "523685-veromarengere-car-alarm-system-during-rainfall",
+      "name": "car alarm in rain (Car Alarm System during Rainfall.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/vero.marengere/sounds/523685/",
+      "artist": "vero.marengere",
+      "notes": "check: Rain can be heard.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car alarm in rain"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0b26731aad-cars-car-alarm-in-rain.wav",
+          "hash": "0b26731aadb2d68890fb924159b434308d4093aa5c22d7c7da7f9b475b9ddaf3",
+          "size": 13248044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/523685__veromarengere__car-alarm-system-during-rainfall.wav",
+          "seconds": 46
+        }
+      }
+    },
+    {
+      "id": "733086-itinerantmonk108-car-alarm-shift",
+      "name": "car alarm, changing pitch (Car alarm shift)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/itinerantmonk108/sounds/733086/",
+      "artist": "itinerantmonk108",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car alarm, changing pitch"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2b767429ab-cars-car-alarm-changing-pitch.wav",
+          "hash": "2b767429ab73778eb65b845efeb53cb7e7299bde496e963471d6c53f8a69de40",
+          "size": 844642,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/733086__itinerantmonk108__car-alarm-shift.wav",
+          "seconds": 5.85
+        }
+      }
+    },
+    {
+      "id": "478597-kinoton-car-bmw-m6-start-idle-accelerate",
+      "name": "fast car: start, idle, accelerate (Car, BMW M6, Start, Idle, Accelerate)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Kinoton/sounds/478597/",
+      "artist": "Kinoton",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "fast car: start, idle, accelerate"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d4536fd60d-cars-fast-car-start-idle-accelerate.wav",
+          "hash": "d4536fd60d148b75387a3295db19c41c45768165e6311af1dcb6c65e81d01d9d",
+          "size": 5993890,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/478597__kinoton__car-bmw-m6-start-idle-accelerate.wav",
+          "seconds": 41.55
+        }
+      }
+    },
+    {
+      "id": "36832-csproductions-car-leave-4",
+      "name": "car pulling away 1 (car-leave-4.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/csproductions/sounds/36832/",
+      "artist": "csproductions",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car pulling away 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-756e299e87-cars-car-pulling-away-1.wav",
+          "hash": "756e299e871168a14096eb8953bd7976fcbbe854b1ba2f894828824c1c0fb548",
+          "size": 1671168,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/36832__csproductions__car-leave-4.wav",
+          "seconds": 9.43
+        }
+      }
+    },
+    {
+      "id": "36831-csproductions-car-leave-3",
+      "name": "car pulling away 2 (car-leave-3.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/csproductions/sounds/36831/",
+      "artist": "csproductions",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car pulling away 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-459aea4acb-cars-car-pulling-away-2.wav",
+          "hash": "459aea4acbf3cdc76e3149117be9117de0ca7ef81d216e0e9048a57419813e4c",
+          "size": 1101824,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/36831__csproductions__car-leave-3.wav",
+          "seconds": 6.2
+        }
+      }
+    },
+    {
+      "id": "36830-csproductions-car-leave-2",
+      "name": "car pulling away 3 (car-leave-2.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/csproductions/sounds/36830/",
+      "artist": "csproductions",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car pulling away 3"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-38aa261f35-cars-car-pulling-away-3.wav",
+          "hash": "38aa261f35a2a24ac9144aaa9975c134461a27c10c4c69e434dc59773cd0e4f6",
+          "size": 1191936,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/36830__csproductions__car-leave-2.wav",
+          "seconds": 6.73
+        }
+      }
+    },
+    {
+      "id": "401558-giocosound-sfx-car-engine-outside-start",
+      "name": "car engine start (SFX_Car_Engine_Outside_Start.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/GiocoSound/sounds/401558/",
+      "artist": "GiocoSound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car engine start"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-30eaef4117-cars-car-engine-start.wav",
+          "hash": "30eaef41175be0448eac04695d89ee3454f9bbc981f6acbdc3975d03628201ea",
+          "size": 725344,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/401558__giocosound__sfx_car_engine_outside_start.wav",
+          "seconds": 2.52
+        }
+      }
+    },
+    {
+      "id": "362944-alexanderche-car-engine-start-and-stop-chevrolet-lacetti-14",
+      "name": "car engine start and stop, from inside (car, engine, start and stop, Chevrolet Lacetti 1.4)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/AlexanderChe/sounds/362944/",
+      "artist": "AlexanderChe",
+      "notes": "check: Recorded inside the car.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car engine start and stop, from inside"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b2491a083c-cars-car-engine-start-and-stop-from-inside.wav",
+          "hash": "b2491a083c079d6cf0fec02e024fea1744562d187f12aa5c846aa30a3865adee",
+          "size": 3142304,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/362944__alexanderche__car-engine-start-and-stop-chevrolet-lacetti-14.wav",
+          "seconds": 17.81
+        }
+      }
+    },
+    {
+      "id": "141240-lovretta-renault-19-underhood-acceleration",
+      "name": "car engine, hard acceleration (Renault 19 underhood acceleration)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/lovretta/sounds/141240/",
+      "artist": "lovretta",
+      "notes": "check: Recorded under the bonnet, with a tyre skid.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car engine, hard acceleration"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-16ce6837d1-cars-car-engine-hard-acceleration.flac",
+          "hash": "16ce6837d14f63487096d8450f82dec364dfffaaf8349812e22703f2090d0734",
+          "size": 15652944,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/141240__lovretta__renault-19-underhood-acceleration.flac",
+          "seconds": 82.25
+        }
+      }
+    },
+    {
+      "id": "1043-rhumphries-rbh-harley-by-02",
+      "name": "Harley passing (rbh Harley by 02.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"rbh Harley by 02.wav\" by RHumphries, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/RHumphries/sounds/1043/",
+      "sourceUrl": "https://freesound.org/people/RHumphries/sounds/1043/",
+      "artist": "RHumphries",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "Harley passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-80d60c807a-cars-harley-passing.wav",
+          "hash": "80d60c807a92a9ca930934dd0d0d687c997a65fc406f6ed8178f0e9cacd3e059",
+          "size": 4691842,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/1043__rhumphries__rbh-harley-by-02.wav",
+          "seconds": 16.29
+        }
+      }
+    },
+    {
+      "id": "545764-samuelgremaud-harley-davidson-1",
+      "name": "Harley on a road (HARLEY DAVIDSON - 1)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/545764/",
+      "artist": "SamuelGremaud",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "Harley on a road"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bea5ae70ae-cars-harley-on-a-road.wav",
+          "hash": "bea5ae70ae64dfeda3f226ce3ab00635c50e17b89dec2a913b59d909c85ca1ec",
+          "size": 6912044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/545764__samuelgremaud__harley-davidson-1.wav",
+          "seconds": 24
+        }
+      }
+    },
+    {
+      "id": "869327-valeriocn-harley-davidson-roadking-mcj-aftermarket-pipes",
+      "name": "Harley start and accelerate (Harley Davidson RoadKing MCJ aftermarket pipes)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/valeriocn/sounds/869327/",
+      "artist": "valeriocn",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "Harley start and accelerate"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8b08d860f4-cars-harley-start-and-accelerate.wav",
+          "hash": "8b08d860f49d7746854f49b317447b2f95c8805594c611c912fd0e47657407d1",
+          "size": 8330540,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/869327__valeriocn__harley-davidson-roadking-mcj-aftermarket-pipes.wav",
+          "seconds": 43.39
+        }
+      }
+    },
+    {
+      "id": "436532-kikevilaplana-harley-davidson-engine-start",
+      "name": "Harley start (Harley Davidson Engine Start)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/KikeVilaplana/sounds/436532/",
+      "artist": "KikeVilaplana",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "Harley start"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a4e9f36107-cars-harley-start.wav",
+          "hash": "a4e9f36107951ee77cdec01d9fee2809af17874db70c04a60d99f2955d8731a9",
+          "size": 3093636,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/436532__kikevilaplana__harley-davidson-engine-start.wav",
+          "seconds": 16.11
+        }
+      }
+    },
+    {
+      "id": "3185-pingel-passingmoped01",
+      "name": "moped passing (PassingMoped01.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Pingel/sounds/3185/",
+      "artist": "Pingel",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "moped passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-10df23695a-cars-moped-passing.wav",
+          "hash": "10df23695a2417a0b00c24aabd72cd00ed2704600781ccafc6f0aaffd54062eb",
+          "size": 1627306,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/3185__pingel__passingmoped01.wav",
+          "seconds": 18.4
+        }
+      }
+    },
+    {
+      "id": "198611-extrafonia-moped-passing",
+      "name": "moped passing, vintage (moped passing.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"moped passing.wav\" by extrafonia, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/extrafonia/sounds/198611/",
+      "sourceUrl": "https://freesound.org/people/extrafonia/sounds/198611/",
+      "artist": "extrafonia",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "moped passing, vintage"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-71d1e916a1-cars-moped-passing-vintage.wav",
+          "hash": "71d1e916a10a1620298d374d5c7117e601ddd067f5583674415c96a820ca16f4",
+          "size": 2363480,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/198611__extrafonia__moped-passing.wav",
+          "seconds": 13.4
+        }
+      }
+    },
+    {
+      "id": "737350-skyhigh57-water-flowing-over-rocks",
+      "name": "creek over rocks (Water flowing over rocks)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Skyhigh57/sounds/737350/",
+      "artist": "Skyhigh57",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "creek over rocks"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dd36923ee8-water-and-wind-creek-over-rocks.wav",
+          "hash": "dd36923ee8f355933a5a811fb2dfebaa0970fca693591c8a2dbab03072ce4c6b",
+          "size": 29376044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/737350__skyhigh57__water-flowing-over-rocks.wav",
+          "seconds": 102
+        }
+      }
+    },
+    {
+      "id": "730299-heckfricker-stream-close-perspective-02",
+      "name": "stream over rocks, close (Stream, Close Perspective 02)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/HECKFRICKER/sounds/730299/",
+      "artist": "HECKFRICKER",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "stream over rocks, close"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7a40239d5e-water-and-wind-stream-over-rocks-close.wav",
+          "hash": "7a40239d5e698a0a60d5b933395866568afffce0624a6cdd10cc661917b99c01",
+          "size": 13196284,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/730299__heckfricker__stream-close-perspective-02.wav",
+          "seconds": 74.81
+        }
+      }
+    },
+    {
+      "id": "653597-gadesound-forest-stream",
+      "name": "forest stream, small (Forest stream)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/gadesound/sounds/653597/",
+      "artist": "gadesound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "forest stream, small"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ee6fcdaca7-water-and-wind-forest-stream-small.wav",
+          "hash": "ee6fcdaca72dc1d022c2ebda387a37fe9bce1cb77ca66147af46366c4d90ec26",
+          "size": 21853038,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/653597__gadesound__forest-stream.wav",
+          "seconds": 75.88
+        }
+      }
+    },
+    {
+      "id": "826443-realsquink-stream-flowing-bubbling",
+      "name": "stream, bubbling (Stream - Flowing, bubbling)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/RealSquink/sounds/826443/",
+      "artist": "RealSquink",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "stream, bubbling"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-505f9a88ce-water-and-wind-stream-bubbling.wav",
+          "hash": "505f9a88ce6d790b65449d98c5138a2aeea7a5d3e5beaefd392cdd1164ca261b",
+          "size": 17922860,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/826443__realsquink__stream-flowing-bubbling.wav",
+          "seconds": 62.23
+        }
+      }
+    },
+    {
+      "id": "698306-nox-sound-ambiance-waterfall-small-close-loop-02-stereo",
+      "name": "small waterfall, close, looped (Ambiance_Waterfall_Small_Close_Loop_02_Stereo)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/698306/",
+      "artist": "Nox_Sound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "small waterfall, close, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ecae50653f-water-and-wind-small-waterfall-close-looped.wav",
+          "hash": "ecae50653fb1a89b8f6366de4528cf3914d873931bbc2a27448dfc774e3750a2",
+          "size": 25922290,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/698306__nox_sound__ambiance_waterfall_small_close_loop_02_stereo.wav",
+          "seconds": 45
+        }
+      }
+    },
+    {
+      "id": "800738-whisperingearth-small-waterfall-in-a-park",
+      "name": "small waterfall in a park (Small Waterfall in a park)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/WhisperingEarth/sounds/800738/",
+      "artist": "WhisperingEarth",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "small waterfall in a park"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1f877d60d3-water-and-wind-small-waterfall-in-a-park.mp3",
+          "hash": "1f877d60d3d1d1f245a2fd3316a4c4d51ba509fec12a7f80bf42511680d81c63",
+          "size": 965613,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/800738__whisperingearth__small-waterfall-in-a-park.mp3",
+          "seconds": 60.31
+        }
+      }
+    },
+    {
+      "id": "617253-ultraaccel-running-water-downstream-from-waterfall-in-a-california-forest",
+      "name": "stream below a waterfall (Running Water - Downstream from Waterfall in a California Forest)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/ultraaccel/sounds/617253/",
+      "artist": "ultraaccel",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "stream below a waterfall"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-136353e0f0-water-and-wind-stream-below-a-waterfall.wav",
+          "hash": "136353e0f082c9e8b62fd8ec20637fbd9b3c3dd4332be95e88e98f9f7bf8dd93",
+          "size": 11357104,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/617253__ultraaccel__running-water-downstream-from-waterfall-in-a-california-forest.wav",
+          "seconds": 39.43
+        }
+      }
+    },
+    {
+      "id": "414905-dangasior-rapid-wide-mountain-river",
+      "name": "rapid wide river (Rapid Wide Mountain River.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DanGasior/sounds/414905/",
+      "artist": "DanGasior",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "rapid wide river"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6a4a53b2bb-water-and-wind-rapid-wide-river.wav",
+          "hash": "6a4a53b2bbd9c1a57ae04b6ba555fc68639946c5d13cb1dd1d915101cdc8ead3",
+          "size": 40471600,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/414905__dangasior__rapid-wide-mountain-river.wav",
+          "seconds": 140.49
+        }
+      }
+    },
+    {
+      "id": "175675-rhapsodize-water-creek",
+      "name": "creek, close to the surface (Water_creek)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/rhapsodize/sounds/175675/",
+      "artist": "rhapsodize",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "creek, close to the surface"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-098c8bbde7-water-and-wind-creek-close-to-the-surface.wav",
+          "hash": "098c8bbde7622c9a0fa1b4bd3ddab5c9f83efe4a238798641235e08ff532e7ef",
+          "size": 6903636,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/175675__rhapsodize__water_creek.wav",
+          "seconds": 39.14
+        }
+      }
+    },
+    {
+      "id": "528429-richwise-stream-1",
+      "name": "small stream, quiet (Stream 1)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/richwise/sounds/528429/",
+      "artist": "richwise",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "small stream, quiet"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7f58a23fe3-water-and-wind-small-stream-quiet.wav",
+          "hash": "7f58a23fe39ee9b8a27d2a86a5f7c59085aa304b5cf25145bb31c0dd18f6d17c",
+          "size": 43960580,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/528429__richwise__stream-1.wav",
+          "seconds": 152.64
+        }
+      }
+    },
+    {
+      "id": "162350-felixblume-boat-horn",
+      "name": "cruise boat horn, three times (Boat Horn)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/felix.blume/sounds/162350/",
+      "artist": "felix.blume",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "cruise boat horn, three times"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ca8ef49c34-boats-cruise-boat-horn-three-times.wav",
+          "hash": "ca8ef49c345bf5047686dda9190912800f91b0240b1e09465af28c02aad29ce3",
+          "size": 8938726,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/162350__felixblume__boat-horn.wav",
+          "seconds": 31.03
+        }
+      }
+    },
+    {
+      "id": "577494-trp-120616-boat-horn-harbour-tour-nyc",
+      "name": "tour boat horn (120616 Boat horn, harbour tour, NYC.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/TRP/sounds/577494/",
+      "artist": "TRP",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "tour boat horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-64960ba1b1-boats-tour-boat-horn.flac",
+          "hash": "64960ba1b18eb1ced5a09cb12d96385a4aa5429c63ee5f573e05d8922bcc58b3",
+          "size": 1891971,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/577494__trp__120616-boat-horn-harbour-tour-nyc.flac",
+          "seconds": 11.31
+        }
+      }
+    },
+    {
+      "id": "817280-urkki69-port-horn",
+      "name": "harbour horn (Port Horn)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Urkki69/sounds/817280/",
+      "artist": "Urkki69",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "harbour horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9f1de76444-boats-harbour-horn.m4a",
+          "hash": "9f1de76444a91c165337d9c9119738904075bf30485631027bf6c21d11dce963",
+          "size": 159113,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/817280__urkki69__port-horn.m4a",
+          "seconds": 18.9
+        }
+      }
+    },
+    {
+      "id": "504567-dominikbraun-ship-horn-blast-wav",
+      "name": "ship horn blast (Ship Horn Blast (wav))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Ship Horn Blast (wav)\" by DominikBraun, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/DominikBraun/sounds/504567/",
+      "sourceUrl": "https://freesound.org/people/DominikBraun/sounds/504567/",
+      "artist": "DominikBraun",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "ship horn blast"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-69724fa3fa-boats-ship-horn-blast.wav",
+          "hash": "69724fa3face8543d2319f2970b256b6684c9530799f6f09fd9502e3490e9d92",
+          "size": 2259904,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/504567__dominikbraun__ship-horn-blast-wav.wav",
+          "seconds": 12.8
+        }
+      }
+    },
+    {
+      "id": "451402-kyles-fishing-boat-throaty-engine-pass-by-fast-farty-great-or-motorcycle-india",
+      "name": "fishing boat passing (fishing boat throaty engine pass by fast farty great or motorcycle India.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/451402/",
+      "artist": "kyles",
+      "notes": "check: The description says fishing boat or motorcycle: listen first.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "fishing boat passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6c31278b4b-boats-fishing-boat-passing.flac",
+          "hash": "6c31278b4b8da28d6dd372a77622ba156ad0c2f7a208227cf61bb0ed75bdec5f",
+          "size": 4488169,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/451402__kyles__fishing-boat-throaty-engine-pass-by-fast-farty-great-or-motorcycle-india.flac",
+          "seconds": 22.94
+        }
+      }
+    },
+    {
+      "id": "417555-wakerone-engine-ship-ambience",
+      "name": "river boat engine (Engine Ship Ambience)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Wakerone/sounds/417555/",
+      "artist": "Wakerone",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "boats",
+        "river boat engine"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1e91e2e8b2-boats-river-boat-engine.wav",
+          "hash": "1e91e2e8b288dc6e2be9613a37eaa74c06fca792b8d53f9f2d5fcc0bde210b64",
+          "size": 43293316,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/417555__wakerone__engine-ship-ambience.wav",
+          "seconds": 75.16
         }
       }
     }

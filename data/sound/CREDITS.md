@@ -24,6 +24,14 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "Improvisation on Minor Scale - Saxophone" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/430271/. Changes: none yet.
 - "toprak_mixolydian2" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424899/. Changes: none yet.
 - "toprak_altered3" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424893/. Changes: none yet.
+- "Djembe practice" by psubhashish, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/psubhashish/sounds/516525/. Changes: none yet.
+- "Classical guitar sweet español melody" by ValentinSosnitskiy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/ValentinSosnitskiy/sounds/568316/. Changes: none yet.
+- "BCO guitar 2021-05-31" by brylie, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/brylie/sounds/573380/. Changes: none yet.
+- "Car Alarm" by curious_world_on_youtube, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/curious_world_on_youtube/sounds/825474/. Changes: none yet.
+- "Outdoor Car Alarm.aif" by fraioscar, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/fraioscar/sounds/98973/. Changes: none yet.
+- "rbh Harley by 02.wav" by RHumphries, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/RHumphries/sounds/1043/. Changes: none yet.
+- "moped passing.wav" by extrafonia, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/extrafonia/sounds/198611/. Changes: none yet.
+- "Ship Horn Blast (wav)" by DominikBraun, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/DominikBraun/sounds/504567/. Changes: none yet.
 
 ## CC0, with thanks
 
@@ -145,3 +153,47 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "Serbian accordion Improvisation" by EKVelika, https://freesound.org/people/EKVelika/sounds/426938/
 - "sax solo dry" by DieRechnug, https://freesound.org/people/DieRechnug/sounds/607303/
 - "saximpov_rhythm_changes.aiff" by emirdemirel, https://freesound.org/people/emirdemirel/sounds/416063/
+- "Street drumming Marseilles June 2023.wav" by timmydes, https://freesound.org/people/timmydes/sounds/706256/
+- "tube busker african drums.WAV" by martian, https://freesound.org/people/martian/sounds/48518/
+- "Street musician - marketplace - Liège - Belgium" by Valerie-Vivegnis, https://freesound.org/people/Valerie-Vivegnis/sounds/758112/
+- "Busker Music Hang Drum [Park Guell - Barcelona] 02" by Skjor1, https://freesound.org/people/Skjor1/sounds/321777/
+- "Busker Music Hang Drum [Park Guell - Barcelona] 01" by Skjor1, https://freesound.org/people/Skjor1/sounds/321776/
+- "hikmet_naturalmin.aiff" by emirdemirel, https://freesound.org/people/emirdemirel/sounds/417963/
+- "Trumpet Blues Chorus.wav" by trumpetplayer, https://freesound.org/people/trumpetplayer/sounds/651202/
+- "trumpetsolo0_hikmet.aiff" by emirdemirel, https://freesound.org/people/emirdemirel/sounds/416026/
+- "Nylon guitar - spanish pattern - E major.wav" by ValentinPetiteau, https://freesound.org/people/ValentinPetiteau/sounds/627168/
+- "070714 banjo.mp3" by pflanigan, https://freesound.org/people/pflanigan/sounds/390309/
+- "Banjo 1.wav" by wipeoutpop, https://freesound.org/people/wipeoutpop/sounds/671464/
+- "Vehicle_Car_Peugeot_Bipper_Door_Open_Close_Mono.wav" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/558146/
+- "Car Door Open & Close" by djfigs1, https://freesound.org/people/djfigs1/sounds/784747/
+- "cardoor-slam.wav" by cyoung510, https://freesound.org/people/cyoung510/sounds/522332/
+- "Car Door Open and Close 01.wav" by DCPoke, https://freesound.org/people/DCPoke/sounds/387983/
+- "Classic Car Ford Mustang Driver Door.wav" by mincedbeats, https://freesound.org/people/mincedbeats/sounds/630549/
+- "Car Alarm System during Rainfall.wav" by vero.marengere, https://freesound.org/people/vero.marengere/sounds/523685/
+- "Car alarm shift" by itinerantmonk108, https://freesound.org/people/itinerantmonk108/sounds/733086/
+- "Car, BMW M6, Start, Idle, Accelerate" by Kinoton, https://freesound.org/people/Kinoton/sounds/478597/
+- "car-leave-4.wav" by csproductions, https://freesound.org/people/csproductions/sounds/36832/
+- "car-leave-3.wav" by csproductions, https://freesound.org/people/csproductions/sounds/36831/
+- "car-leave-2.wav" by csproductions, https://freesound.org/people/csproductions/sounds/36830/
+- "SFX_Car_Engine_Outside_Start.wav" by GiocoSound, https://freesound.org/people/GiocoSound/sounds/401558/
+- "car, engine, start and stop, Chevrolet Lacetti 1.4" by AlexanderChe, https://freesound.org/people/AlexanderChe/sounds/362944/
+- "Renault 19 underhood acceleration" by lovretta, https://freesound.org/people/lovretta/sounds/141240/
+- "HARLEY DAVIDSON - 1" by SamuelGremaud, https://freesound.org/people/SamuelGremaud/sounds/545764/
+- "Harley Davidson RoadKing MCJ aftermarket pipes" by valeriocn, https://freesound.org/people/valeriocn/sounds/869327/
+- "Harley Davidson Engine Start" by KikeVilaplana, https://freesound.org/people/KikeVilaplana/sounds/436532/
+- "PassingMoped01.wav" by Pingel, https://freesound.org/people/Pingel/sounds/3185/
+- "Water flowing over rocks" by Skyhigh57, https://freesound.org/people/Skyhigh57/sounds/737350/
+- "Stream, Close Perspective 02" by HECKFRICKER, https://freesound.org/people/HECKFRICKER/sounds/730299/
+- "Forest stream" by gadesound, https://freesound.org/people/gadesound/sounds/653597/
+- "Stream - Flowing, bubbling" by RealSquink, https://freesound.org/people/RealSquink/sounds/826443/
+- "Ambiance_Waterfall_Small_Close_Loop_02_Stereo" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/698306/
+- "Small Waterfall in a park" by WhisperingEarth, https://freesound.org/people/WhisperingEarth/sounds/800738/
+- "Running Water - Downstream from Waterfall in a California Forest" by ultraaccel, https://freesound.org/people/ultraaccel/sounds/617253/
+- "Rapid Wide Mountain River.wav" by DanGasior, https://freesound.org/people/DanGasior/sounds/414905/
+- "Water_creek" by rhapsodize, https://freesound.org/people/rhapsodize/sounds/175675/
+- "Stream 1" by richwise, https://freesound.org/people/richwise/sounds/528429/
+- "Boat Horn" by felix.blume, https://freesound.org/people/felix.blume/sounds/162350/
+- "120616 Boat horn, harbour tour, NYC.flac" by TRP, https://freesound.org/people/TRP/sounds/577494/
+- "Port Horn" by Urkki69, https://freesound.org/people/Urkki69/sounds/817280/
+- "fishing boat throaty engine pass by fast farty great or motorcycle India.flac" by kyles, https://freesound.org/people/kyles/sounds/451402/
+- "Engine Ship Ambience" by Wakerone, https://freesound.org/people/Wakerone/sounds/417555/

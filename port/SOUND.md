@@ -57,7 +57,7 @@ Ears are at the rider's head in first person. In the close and far views they st
 | Shouts when hit | `Bump`; the words are the ones `bumpBanner` already shows, so voice and caption agree | generated speech |
 | Overheard talk | walkers in pairs and groups, cafe terraces, queues | generated speech |
 | Crowd murmur | number of people within 40 m | recorded, no clear words |
-| Buskers | `Busk.what`: guitar, accordion, trumpet (their code is written but not yet confirmed in a picture, `TODO.md`); other acts get claps and laughter | Recorded clips first (group "Buskers" in `data/sound/sources.json`: guitar, violin, accordion, saxophone); ACE-Step for what is missing |
+| Buskers | `Busk.what`: guitar, accordion, trumpet (their code is written but not yet confirmed in a picture, `TODO.md`); other acts get claps and laughter | Recorded clips first (group "Buskers" in `data/sound/sources.json`: guitar, classical guitar, violin, accordion, saxophone, trumpet, banjo, drums, hang drum); ACE-Step for what is missing |
 | Birds | `Flock` species and mode; wing clatter on `alarm`; song from trees by hour of day | recorded |
 | Fountains, waterfalls | `water_features` jets and sheets: loudness from height and width. OSM fountains and `painted_water` pools need a position list | recorded: trickle, fountain, heavy fall |
 | Sea, river | nearest shore | recorded |

@@ -39,6 +39,7 @@ for (const e of JSON.parse(await readFile(join(ROOT, 'data/sound/sources.json'),
   }); added++
 }
 const mine = repo.indexes.find((l) => l.name === INDEX), rows = JSON.parse(await readFile(join(ROOT, 'data/sound/sources.json'), 'utf8'))
+for (const e of rows) { const a = mine.index.assets.find((a) => a.extra?.cityengine?.path === `data/sound/${e.file}`); if (a) a.assetKeywords = [e.group.toLowerCase(), e.use] }
 for (const e of rows) if (e.how) Object.assign(mine.index.assets.find((a) => a.extra?.cityengine?.path === `data/sound/${e.file}`) ?? {}, how(e))
 await saveIndex(mine)
 console.log(`added ${added}`)
