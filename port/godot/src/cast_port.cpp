@@ -30,7 +30,7 @@ double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::s
 }
 struct CastFleet::Impl {
   struct Batch { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, cap = 0, shown = 0; Vector3 lo, hi; };      // one body at one level
-  void carried(int person, int what, uint32_t id, const geo::cast::Pose& p, const geo::cast::Placed& j, double x, double y, double z, float yaw, float size) { if (what) if (auto* R = CastRiders::now()) R->carry(person, what, id, p, j, x, y, z, yaw, size, std::hypot(x - cx, z - cz)); }
+  void carried(int person, int what, uint32_t id, const geo::cast::Pose& p, const geo::cast::Placed& j, double x, double y, double z, float yaw, float size) { if (what) if (auto* R = CastRiders::now()) if (R->mark(30, x, z, yaw); true) R->carry(person, what, id, p, j, x, y, z, yaw, size, std::hypot(x - cx, z - cz)); }
   struct Dummy { geo::cast::Pose p; geo::cast::Placed j; geo::cast::Dress d; int person = 0; double x, y, z, heading; };
   Node3D* parent; std::string root; geo::cast::Cast cast; std::unique_ptr<geo::sim::Strollers> S; const geo::ride::RideGraph& map; Ref<ShaderMaterial> mat; Ref<ImageTexture> poseTex; PackedByteArray poseBuf; int rows = ROWS0, row = 0;
   std::thread worker; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; std::vector<Array> arrays; std::vector<Ref<Image>> layers; std::vector<char> layerOk; size_t made = 0; bool up = false, failed = false, bags = false, paris = false;      // stage: 1 loaded, -1 no cast
@@ -110,15 +110,18 @@ int CastFleet::mannequin(double x, double y, double z, double heading, uint32_t 
   Impl::Dummy d; d.person = person; d.p = m.cast.stand(P, c, geo::cast::unit(seed, 3)); d.j = geo::cast::Cast::place(P, d.p); d.d = geo::cast::dress(P, seed); d.x = x; d.y = y; d.z = z; d.heading = heading; m.dummies[m.nextDummy] = d; return m.nextDummy++;
 }
 void CastFleet::dropMannequins(const std::vector<int>& ids) { for (int i : ids) I->dummies.erase(i); }
+void CastFleet::lineup(const Ground& ground) {
+  static const char* line = std::getenv("GP_LINEUP"); Impl& m = *I; if (!line || !m.up) return; double q[6] = {0, 0, 0, 0, 7, 0}; std::sscanf(line, "%lf,%lf,%lf,%lf,%lf,%lf", q, q + 1, q + 2, q + 3, q + 4, q + 5);
+    // (test) sixth number 1: rows about the eye, 6.5 m off: walkers with everything there is to carry ahead (+z, faces) and behind (backs), runners to both sides
+    if (q[5] > 0) for (int row = 0; row < 4; row++) for (int k = 0; k < (int)q[4]; k++) { const bool run = row > 1; const int nr = (int)m.cast.people.size() - m.cast.sport; if (run && nr < 1) continue; const int w2 = run ? m.cast.sport + k % nr : ((int)q[3] + k * 7) % m.cast.town, what = run ? 0 : 1 + k % (geo::cast::CARRIES - 1); const uint32_t id = 40u + (uint32_t)k; const auto& B = m.cast.people[(size_t)w2];
+      geo::cast::Pose bp = run ? geo::sim::Strollers::runner(m.cast, B, std::max({0, m.cast.clip("jog"), m.cast.clip("runa")}), .13f * k, 3.f) : m.cast.stand(B, std::max(0, m.cast.clip("plaina")), .13f * k); auto bj = geo::cast::Cast::place(B, bp); geo::cast::carryArm(B, bp, bj, what); auto bd = geo::cast::dress(B, id); if (run) geo::cast::sporty(bd, B, id);
+      const double o = (k - (q[4] - 1) / 2) * .9, far = row & 1 ? -5 : 5, x = m.cx + (run ? far : o), z = m.cz + (run ? o : far), g = ground(x, z), yaw = run ? -M_PI / 2 : M_PI; static const float GR[2] = {.95f, 0}; m.put(w2, 0, bp, bj, bd, x, g, z, (float)yaw, 1, 1, .3f, false, geo::cast::inHand(what) ? GR : nullptr); m.carried(w2, what, id, bp, bj, x, g, z, (float)yaw, 1); }
+}
 void CastFleet::end(const Ground& ground) {
   Impl& m = *I; if (!m.up) return; const double t = nowMs(); m.S->end(); m.clock += m.dt;
   for (auto& kv : m.seats) if (!kv.second.empty() && kv.second[0].who < 0) { geo::cast::seatAll(m.cast, kv.second); m.satDirty = true; }
   static const char* line = std::getenv("GP_LINEUP"); if (line) {      // (test) "x,z,yaw,first,count": people standing in a row there, to look at from any distance
     double q[6] = {0, 0, 0, 0, 7, 0}; std::sscanf(line, "%lf,%lf,%lf,%lf,%lf,%lf", q, q + 1, q + 2, q + 3, q + 4, q + 5);      /* (a sixth number: 1 walkers with everything there is to carry, 2 runners) */ 
-    // (test) sixth number 1: rows about the eye, 6.5 m off: walkers with everything there is to carry ahead (+z, faces) and behind (backs), runners to both sides
-    if (q[5] > 0) for (int row = 0; row < 4; row++) for (int k = 0; k < (int)q[4]; k++) { const bool run = row > 1; const int nr = (int)m.cast.people.size() - m.cast.sport; if (run && nr < 1) continue; const int w2 = run ? m.cast.sport + k % nr : ((int)q[3] + k * 7) % m.cast.town, what = run ? 0 : 1 + k % (geo::cast::CARRIES - 1); const uint32_t id = 40u + (uint32_t)k; const auto& B = m.cast.people[(size_t)w2];
-      geo::cast::Pose bp = run ? geo::sim::Strollers::runner(m.cast, B, std::max({0, m.cast.clip("jog"), m.cast.clip("runa")}), .13f * k, 3.f) : m.cast.stand(B, std::max(0, m.cast.clip("plaina")), .13f * k); auto bj = geo::cast::Cast::place(B, bp); geo::cast::carryArm(B, bp, bj, what); auto bd = geo::cast::dress(B, id); if (run) geo::cast::sporty(bd, B, id);
-      const double o = (k - (q[4] - 1) / 2) * .9, far = row & 1 ? -6.5 : 6.5, x = m.cx + (run ? far : o), z = m.cz + (run ? o : far), g = ground(x, z), yaw = run ? -M_PI / 2 : M_PI; static const float GR[2] = {.95f, 0}; m.put(w2, 0, bp, bj, bd, x, g, z, (float)yaw, 1, 1, .3f, false, geo::cast::inHand(what) ? GR : nullptr); m.carried(w2, what, id, bp, bj, x, g, z, (float)yaw, 1); }
     for (int k = 0; k < (int)q[4]; k++) { const int who = ((int)q[3] + k * 7) % (int)m.cast.people.size(); const auto& P = m.cast.people[(size_t)who]; const double o = (k - (q[4] - 1) / 2) * .62, x = q[0] + std::cos(q[2]) * o, z = q[1] - std::sin(q[2]) * o; if (q[5] > 0) continue;
       const auto p = m.cast.stand(P, std::max(0, m.cast.clip("standa")), .1f * k); m.put(who, m.lodOf(-1000 - k, away(x, z)), p, geo::cast::Cast::place(P, p), geo::cast::dress(P, 40u + (uint32_t)k), x, ground(x, z), z, (float)q[2], 1, 1, .3f, false); } }
   if (!m.seats.empty() || !m.sat.empty()) {      // the cafes' guests and people on benches: the nearest seats, picked again as the eye moves on

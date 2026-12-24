@@ -35,6 +35,7 @@ class CastFleet {
   const geo::sim::Stroller* walk(const geo::sim::Walker& w, double groundY, const Ground& ground);      // as draw(), for people who push something: posed, not drawn
   void inParis(bool yes);      // children carry school bags there on weekdays (GP_SCHOOLDAY=0/1 says otherwise)
   static CastFleet* now();      // the one that is up, or null
+  void lineup(const Ground& ground);      // (test) GP_LINEUP's rows, before the riders' end
   void end(const Ground& ground);
   bool ready() const;
   std::function<void(const geo::sim::Shove&)> onShove;      // the rider touched someone (hit), or someone jumped out of the way

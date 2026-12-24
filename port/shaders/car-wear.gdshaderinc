@@ -21,7 +21,7 @@ const float CW_SCUFF_SF = 0.16;
 const float CW_RUST = 0.85;
 const float CW_PANEL = 0.06;        // the share with one panel of another colour
 const float CW_BIRD = 0.22;         // the share of parked cars under a bird's perch or a tree
-const float CW_GLASS = 0.30;
+const float CW_GLASS = 0.42;
 const float CW_BRAKE = 0.60;        // brake dust on the rims
 const vec3 CW_DUST_C = vec3(0.25, 0.225, 0.185);
 const vec3 CW_GRIME_C = vec3(0.115, 0.100, 0.080);
@@ -41,12 +41,12 @@ void cw_skin(inout TrMat m, CwCar c, vec3 o, vec3 ln, float paint, float bare, f
     m.alb = mix(m.alb, mix(vec3(g), m.alb, 0.65) * 0.85 + 0.055, min(sun, 1.0) * CW_CHALK); m.coat *= (1.0 - CW_SATIN * dull * (0.75 + 0.5 * n0)) * (1.0 - 0.8 * min(sun, 1.0)); m.rough = mix(m.rough, CW_SATIN_ROUGH + 0.16 * (n0 - 0.5) + 0.10 * (n2 - 0.5), dull * paint);
   }
   // dirt
-  float dust = up * CW_DUST * (0.05 + 0.18 * w + 0.75 * w * w + 0.07 * (1.0 - c.paris) * cw_dull(w)) * (0.55 + 0.7 * n0 + 0.3 * (n2 - 0.5));
-  float low = (1.0 - smoothstep(0.12, mix(0.34, 0.95, w), o.y + (n0 - 0.5) * 0.3)) * mix(0.18, 1.0, smoothstep(0.05, 0.75, w)) * (0.45 + 0.75 * n1) * CW_GRIME, spray = 0.0;
+  float dust = up * CW_DUST * (0.04 + 0.42 * w + 0.60 * w * w + 0.07 * (1.0 - c.paris) * cw_dull(w)) * (0.55 + 0.7 * n0 + 0.3 * (n2 - 0.5));
+  float low = (1.0 - smoothstep(0.12, mix(0.40, 1.02, w), o.y + (n0 - 0.5) * 0.42)) * mix(0.14, 1.0, smoothstep(0.02, 0.62, w)) * (0.30 + 1.0 * n1) * CW_GRIME, spray = 0.0;
   if (c.r > 0.0) { vec2 b = vec2(c.ends.x, c.ends.y) - c.r - o.z; b = clamp(b, vec2(-0.1), vec2(9.0)); vec2 s = smoothstep(vec2(-0.1), vec2(0.03), b) * exp(-max(b, 0.0) * 3.2); spray = max(s.x, s.y) * side * (1.0 - smoothstep(0.25, 0.45 + 0.55 * w, o.y + (n1 - 0.5) * 0.2)) * CW_SPRAY * smoothstep(0.0, 0.6, w) * (0.6 + 0.6 * n1); }
   float tail = smoothstep(0.6, 0.9, -ln.z) * (1.0 - smoothstep(0.35, 1.25, o.y)) * CW_REAR * w * (0.5 + 0.9 * n0);
   if (mid > 0.0 && side > 0.0) {   // rain runs down from the mirrors, the handles, the window's foot
-    float run = smoothstep(0.66, 0.92, tr_noise(vec2(o.z * 31.0, o.y * 1.3) + off)) * smoothstep(0.35, 0.6, n0), mir = exp(-pow((o.z - c.foot + 0.42) / 0.035, 2.0)); tail += side * cw_band(o.y, 0.45, c.top - 0.40, 0.14) * max(run, mir * 0.9) * CW_STREAK * smoothstep(0.1, 0.7, w) * mid; }
+    float run = smoothstep(0.66, 0.92, tr_noise(vec2(o.z * 47.0, o.y * 1.3) + off)) * smoothstep(0.35, 0.6, n0), mir = exp(-pow((o.z - c.foot + 0.42) / 0.035, 2.0)); tail += side * cw_band(o.y, 0.45, c.top - 0.40, 0.14) * max(run, mir * 0.9) * CW_STREAK * smoothstep(0.1, 0.7, w) * mid; }
   float grime = (1.0 - min(low, 1.0)) * (1.0 - min(spray, 1.0)) * (1.0 - min(tail, 1.0)); grime = (1.0 - grime) * (1.0 - 0.75 * bare); dust = min(dust, 0.9) * (1.0 - 0.6 * bare);
   m.alb = mix(m.alb, CW_DUST_C, dust); m.alb = mix(m.alb, mix(CW_GRIME_C, CW_DUST_C, 0.55 * cw_h(c, 5.0)), min(grime, 0.93));
   float d = 1.0 - (1.0 - dust) * (1.0 - grime); m.rough = mix(m.rough, 0.88, d); m.coat *= 1.0 - min(1.0, d * 1.5); m.metal *= 1.0 - d; m.mirror *= 1.0 - d;

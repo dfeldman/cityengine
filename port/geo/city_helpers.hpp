@@ -50,7 +50,7 @@ TUNE(double, ROOF_OVER_MIN, 2.2); TUNE(double, ROOF_OVER_MAX, 9); TUNE(double, R
 TUNE(double, BRIDGE_TREE_PAD, 4);
 #endif
 TUNE(double, BRIDGE_CROWN_REACH, 0.5);                // city.ts:7329
-TUNE(double, WATER_DRY_RISE, 1.5); TUNE(double, WATER_LAWN_RISE, 0.05); TUNE(double, WATER_THIN_RISE, 1.1); TUNE(double, WATER_THIN, 0.35); TUNE(double, WATER_DECK_NEAR, 14); TUNE(double, WATER_DECK_FAR, 26);  // THIN: narrow water the coarse ground fills (less than this share of it lies free) and water by a bridge is shown under so much ground, or the bridge stands over a lawn (waterRise)
+TUNE(double, WATER_DRY_RISE, 1.5); TUNE(double, WATER_LAWN_RISE, 0.05); TUNE(double, WATER_THIN_RISE, 1.7); TUNE(double, WATER_THIN, 0.35); TUNE(double, WATER_DECK_NEAR, 14); TUNE(double, WATER_DECK_FAR, 26);  // THIN: narrow water the coarse ground fills (less than this share of it lies free) and water by a bridge is shown under so much ground, or the bridge stands over a lawn (waterRise)
   // the second: inland water. The ground writes no depth inside a mapped water, so water left under a lawn is painted over it (Monceau: a flat green sheet)
                                         // city.ts:7352
 TUNE(double, LID_GROW, 6); TUNE(double, LID_GROW_EDGE, 25); TUNE(double, LID_GROW_DH, 1);            // city.ts:7385

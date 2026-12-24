@@ -17,7 +17,7 @@ inline double draw(double id, unsigned salt) { uint32_t h = (uint32_t)(int64_t)i
 /** San Francisco: places on the kerb side of broad pavements, already chosen (works 1 or 3); needs pots::ready() of the tile */
 template <class C> void walkSide(C& c, const std::string& key, std::vector<Stall>& st) {
   const size_t comma = key.find(','); const double tx = std::strtod(key.c_str(), nullptr), tz = std::strtod(key.c_str() + comma + 1, nullptr); const auto* l = c.edgesIn.find(key); if (!l) return; const pots::Keep& K = pots::keep();
-  std::vector<std::pair<double, double>> at; const auto free = [&](double x, double z) { if (pots::bars(K, x, z, .28, false)) return false;
+  std::vector<std::pair<double, double>> at; const auto free = [&](double x, double z) { if (pots::bars(K, x, z, .1, false)) return false;
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const std::string k = C::key(tx + i, tz + j); if (const auto* q = c.pointsIn.find(k)) for (const PackedFurniture& f : *q) if (std::hypot(f.x - x, f.z - z) < (f.kind == "busstop" ? 8 : f.kind == "crossing" ? 4 : 1.1)) return false;
       if (const auto* q = c.plantingsIn.find(k)) for (size_t n = 0; n + 1 < q->size(); n += 5) if (std::hypot((*q)[n] - x, (*q)[n + 1] - z) < 1.0) return false; } return true; };
   for (const PackedEdge& e : *l) { if (e.foot || e.bridge || e.tunnel || e.park || e.walk < WK_WALK || e.width < 6) continue; const auto p = unpackPoints(e.points); std::vector<CityPoint> pts; for (const auto& q : p) pts.push_back({q.x, q.z}); double L = 0; for (size_t i = 1; i < pts.size(); i++) L += std::hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
@@ -39,7 +39,7 @@ template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stal
   using namespace fine::works; for (const Stall& s : st) { if (s.works != 1 && s.works != 3) continue; const double mid = s.works == 1 ? s.run / 2 : 0, yaw = std::atan2(s.ux, s.uz);
     // a: m along the street from the middle; o: m towards the lane; t: turned
     const auto put = [&](int k, double a, double o, double t = 0, fine::Tint A = {1, 1, 1}, fine::Tint B = {1, 1, 1}) { const double u = a + mid, w = -s.side * o * (s.lift > 0 ? .8 : 1), x = s.x + s.ux * u - s.uz * w, z = s.z + s.uz * u + s.ux * w; fine::Mark m; m.kind = fine::WORKS + k; m.x = x; m.z = z; m.y = height(x, z) + s.lift; m.yaw = yaw + t; m.a = A; m.b = B;
-      for (const auto& g : pots::keep().gates) if (pots::inGate(g, x, z, .3)) return; for (const auto& W : pots::keep().ways) if (W.half < 1.7) { m.wide = 0; if (fence::wayOff(m, {W}) < .45) return; m.wide = 1; } out.push_back(m); };   // (a path that leaves the kerb here, a door on a narrow pavement: that piece stays away)
+      for (const auto& g : pots::keep().gates) if (pots::inGate(g, x, z, .3)) return; for (const auto& W : pots::keep().ways) { m.wide = 0; if (fence::wayOff(m, {W}) < (W.half < 1.7 ? .45 : -2.05)) return; m.wide = 1; } out.push_back(m); };   // (a path that leaves the kerb here, a door on a narrow pavement: that piece stays away)
     const auto r = [&](unsigned k) { return draw(s.id, 40 + k); }; const int cone = paris ? CONE_P : CONE_SF; const double Q = M_PI / 2, on = std::cos(s.heading - yaw) > 0 ? -1 : 1;   // on: the end traffic comes from
     const fine::Tint brick = paris ? fine::Tint{.36, .33, .29} : fine::Tint{.36, .13, .08}, loo = paris ? fine::Tint{.05, .20, .12} : r(9) < .5 ? fine::Tint{.04, .15, .36} : fine::Tint{.03, .24, .22};
     if (s.works == 1) { const double E = mid + 1.95; const bool hut = r(1) < .35; put(TRENCH, -.9 * on, -.12, 0); put(HEAP, (hut ? 1.55 : 1.75) * on, -.05, r(2) * 6.28); put(r(3) < .5 ? KERBS : BRICKS, 3.35 * on, -.15, .12 * (r(4) - .5), brick); if (hut) put(TOILET, -3.35 * on, -.3, -s.side * Q, loo);
@@ -47,9 +47,9 @@ template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stal
       else { for (int k = 0; k < 5; k++) put(k & 1 ? cone : BARREL, -3.6 + 1.8 * k, .72, r(10 + k) * 6); for (double e : {-1., 1.}) { put(TRESTLE, e * E, .15, e < 0 ? M_PI : 0); } for (int k = 0; k < 3; k++) put(cone, -2.6 + 2.6 * k, -.80, r(20 + k)); }
       put(paris ? SIGN_P : SIGN_SF, (E + .42) * on, -.2, on < 0 ? M_PI : 0);
     } else { const double q = r(1); const int bar = paris ? BARRIER_P : TRESTLE;
-      if (q < .34) { put(bar, 1.5 * on, .1, (on < 0 ? M_PI : 0) + .3 * (r(2) - .5)); put(cone, .5 * on, .55, 1); put(cone, -.7 * on, .62, 2); if (r(3) < .6) put(cone, -1.7 * on, .3, 3); if (r(4) < .4) put(PLATE, -.6 * on, -.1); }
-      else if (q < .54) { put(SKIP, 0, 0, 0, r(2) < .4 ? fine::Tint{.50, .27, .02} : r(2) < .7 ? fine::Tint{.05, .16, .10} : fine::Tint{.07, .12, .22}); for (double e : {-1., 1.}) put(cone, e * 2.05, .6, e); }
-      else if (q < .72) { for (int k = 0; k < 2 + (r(2) < .5); k++) put(BAG, -1.1 + 1.12 * k, -.3 + .2 * r(5 + k), .4 * (r(8 + k) - .5), {1, 1, 1}, r(3) < .5 ? fine::Tint{.42, .33, .20} : fine::Tint{.24, .23, .22}); put(cone, 1.95 * on, .6, 2); if (r(4) < .5) put(cone, -1.95 * on, .6, 2); }
+      if (q < .34) { put(bar, 1.5 * on, .1, (on < 0 ? M_PI : 0) + .3 * (r(2) - .5)); put(cone, .5 * on, .55, 1); put(cone, -.7 * on, .52, 2); if (r(3) < .6) put(cone, -1.7 * on, .3, 3); if (r(4) < .4) put(PLATE, -.6 * on, -.1); }
+      else if (q < .54) { put(SKIP, 0, 0, 0, r(2) < .4 ? fine::Tint{.50, .27, .02} : r(2) < .7 ? fine::Tint{.05, .16, .10} : fine::Tint{.07, .12, .22}); for (double e : {-1., 1.}) put(cone, e * 2.05, .5, e); }
+      else if (q < .72) { for (int k = 0; k < 2 + (r(2) < .5); k++) put(BAG, -1.1 + 1.12 * k, -.3 + .2 * r(5 + k), .4 * (r(8 + k) - .5), {1, 1, 1}, r(3) < .5 ? fine::Tint{.42, .33, .20} : fine::Tint{.24, .23, .22}); put(cone, 1.95 * on, .5, 2); if (r(4) < .5) put(cone, -1.95 * on, .5, 2); }
       else if (q < .86) { put(BRICKS, .75, -.2, .15 * (r(2) - .5), brick); put(r(3) < .5 ? KERBS : BRICKS, -.75, -.25, .15 * (r(4) - .5), brick); put(cone, 1.8, .55, 1); put(cone, -1.8, .55, 1); }
       else { put(PLATE, 0, -.05); put(cone, 1.75, .55, 0); put(cone, -1.75, .55, 0); put(bar, 1.95 * on, -.3, on < 0 ? M_PI : 0); } }
   }

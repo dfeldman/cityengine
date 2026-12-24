@@ -327,13 +327,16 @@ inline void buildAreas(City& c, TileBuild& T) {
     else if (a.beds) tint = a.moss ? MOSS : BEDS;
     else if (wet) tint = WET_ROCK;
     else { tintId = AREA_TINT(a.kind); tint = *tintId; }
+    // (port) a wood inside a park: the map gives both, two sheets at one height that came through each other in brown and green shards; the wood takes the park's ground
+    bool parkWood = false; if (BASE_SUB_ERR_ON && a.kind == "wood" && tintId && a.ring.size() > 5) { size_t in = 0; const size_t n = a.ring.size() / 2; for (size_t i = 0; i < n; i++) { const size_t k2 = (i + n / 3) % n; const double x = (a.ring[i * 2] * 0.98 + a.ring[k2 * 2] * 0.02), z = (a.ring[i * 2 + 1] * 0.98 + a.ring[k2 * 2 + 1] * 0.02); for (const AreaIn& p : areasHere) if ((p.kind == "park" || p.kind == "grass") && pointInFlatRing(p.ring, x, z)) { in++; break; } } parkWood = in * 2 > n; }
+    if (parkWood) { tintId = AREA_TINT("park"); tint = *tintId; }
     double pz = 0;
     const int laid = a.kind == "paved" && !hasSurface && !a.brick ? setts::square(c, aring) : -1;   // setts, as OpenStreetMap has them (setts.hpp)
     if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = PARIS_SQUARE; tint[2] = setts::code(laid); }
     else if (setts::ON && FACADE_DETAIL != 0 && a.kind == "paved" && a.brick && !hasSurface) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(6); }
     else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(paris, aring);
     else if (a.kind == "lot" && land::on() && setts::ON && FACADE_DETAIL != 0) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(a.parking ? land::CARPARK : land::BALLAST); }   // land.hpp
-    GrassArea ga; ga.kind = a.kind; ga.beds = a.beds; ga.brick = a.brick; ga.surface = a.surface;
+    GrassArea ga; ga.kind = parkWood ? "park" : a.kind; ga.beds = a.beds; ga.brick = a.brick; ga.surface = a.surface;
     double kind = grassKind(ga, tintId);
     if (kind == 0) kind = pz != 0 ? plazaCode(pz) : 0;
     std::vector<Ring> rings{aring};

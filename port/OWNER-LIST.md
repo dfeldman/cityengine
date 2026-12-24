@@ -29,7 +29,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats) — 23 Dec: seen by day: the 435 real ones at Waldo Point in five shapes and 15 colours, rows down the docks round the Taj Mahal, which is built in code
 - [ ] D2 Aircraft carrier too primitive (carrier) (boats)
 - [ ] D3 Salesforce gondola could look a lot better (sf-landmarks)
-- [ ] D4 Japanese Garden: footbridge at 37.770368,-122.470508 floats without ends (sf-landmarks)
+- [x] D4 Japanese Garden: footbridge at 37.770368,-122.470508 floats without ends (sf-landmarks) — seen 23 Dec: arched, red-brown, both ends on the bank
 - [ ] D5 "Press O to observe from the three gems" is offered far too far away, in the Japanese garden; there should be a view from the pagoda (sf-landmarks)
 - [ ] D6 The garden's Buddha: made with an older program, very low quality: redo from photos (photo models)
 - [ ] D7 Golden Gate Park bandshell: another pass (bandshell-real is a real photo) (sf-landmarks)
@@ -77,8 +77,8 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] G9 Owner: "We need better rocks too. The cubical rocks we use in a few places in SF don't suit the new, more realistic render style": find every box-shaped or low-sided rock (shore riprap, headlands, parks, landmarks), replace by a small family of real rocks (scans CC0 or sculpted), by local stone: SF chert, sandstone, serpentine, granite riprap; Paris limestone, Fontainebleau sandstone, cement rockwork at Buttes-Chaumont (rocks helper)
 - [ ] G10 Owner: "Did we ever do ducks, geese and swans? Since it's a waterfowl park": floating and grazing waterfowl on every pond, lake and calm canal: mallard pairs with ducklings, Canada geese on lawns, coots, moorhens, mute swans (Paris), ruddy duck, bufflehead, cormorant and pelican by city; swimming, dabbling, preening, wake rings, coming ashore, taking off when ridden at (waterfowl helper)
 - [x] G11 Botanical Garden: the Waterfowl Pond's footbridge is a bare concrete slab: a wooden park bridge (greens)
-- [ ] G12 Owner: "The bare footbridges from OSM all look pretty ugly in SF. In Paris I believe we used a nicer model since they're common": footbridge kinds for San Francisco by place: timber park bridge with rails (Golden Gate Park, Presidio, gardens), arched stone or rustic, steel truss, concrete overpass with mesh cage over freeways; includes G11 (footbridge helper)
-- [ ] G13 Bridges: SAN FRANCISCO has few, so every one is examined and set by hand (data/bridges-sf.txt wins over the rule); PARIS has hundreds, so the general rule must be good there (owner, 23 December).
+- [x] G12 Owner: "The bare footbridges from OSM all look pretty ugly in SF. In Paris I believe we used a nicer model since they're common": footbridge kinds for San Francisco by place: timber park bridge with rails (Golden Gate Park, Presidio, gardens), arched stone or rustic, steel truss, concrete overpass with mesh cage over freeways; includes G11 (footbridge helper) — 23 Dec: kinds and heights in place, seen
+- [ ] G13 Bridges: SAN FRANCISCO has few, so every one is examined and set by hand (data/bridges-sf.txt wins over the rule); PARIS has hundreds, so the general rule must be good there (owner, 23 December). — 23 Dec: footbridges of SF set, Paris 8 of 9 right; OPEN: SF road bridges, Marin, hard water edges, other inland waters
 
 ## H. Seen in bikenyc by the owner, 23 December (evening): "want to get an idea more about what's possible"; not all of it suits Paris or San Francisco
 - [ ] H1 CARS: "while all our cars are realistic, none have ANY dirt or dents or anything, which immediately reads as fake... some cars are freshly cleaned, but most have imperfections and aren't so shiny" (car-dirt helper) FIRST

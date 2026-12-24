@@ -18,6 +18,7 @@ TUNE(double, SFR_ON, 1);                  // 0: the flat tops as they were
 TUNE(double, SFR_PITCH, 0.62); TUNE(double, SFR_RISE, 3.0); TUNE(double, SFR_LOW, 0.30);   // rise over half the breadth; m at most; the same for a low roof behind a false front
 TUNE(double, SFR_WIDE, 13); TUNE(double, SFR_TALL, 14.5);        // m: no pitched roof on a broader or a taller house
 TUNE(double, SFR_FRONT_DEEP, 2.6);        // m: what stands no further back than this belongs to the front
+TUNE(double, SFR_OTHER, 0.55);   // the Victorians that give up facade.hpp's front gable for one of these
 TUNE(double, SFR_THICK, 0.22); TUNE(double, SFR_FRINGE, 0.55); TUNE(double, SFR_EAVE, 0.32);
 TUNE(double, SFR_STAIR, 0.38); TUNE(double, SFR_CHIMNEY, 0.42); TUNE(double, SFR_VENTS, 0.85); TUNE(double, SFR_SOLAR, 0.13); TUNE(double, SFR_TANK, 0.16);   // shares of the roofs
 inline thread_local bool ON = false;
@@ -28,10 +29,10 @@ struct Top { std::string pitched, front; bool low = false, fringe = false; };   
 inline Top topOf(const std::string& s, double seed) {
   const double a = sf_houses::hash01(seed, 0x7a01), b = sf_houses::hash01(seed, 0x7a02); Top t;
   if (s == "victorian" || s == "capecod") { if (a < .42) { t.pitched = "gabled"; } else if (a < .52) t.pitched = "hipped"; else if (a < .92) { t.front = b < .45 ? "flat" : b < .75 ? "pointed" : "stepped"; t.low = b < .45; } }
-  else if (s == "edwardian") { if (a < .16) t.pitched = "gabled"; else if (a < .30) t.pitched = "hipped"; else if (a < .74) { t.front = b < .4 ? "flat" : b < .65 ? "stepped" : b < .85 ? "curved" : "pointed"; t.low = b < .4; } }
-  else if (s == "stucco" || s == "presidioStucco") { if (a < .30) t.fringe = true; else if (a < .44) t.pitched = "gabled"; else if (a < .52) t.pitched = "hipped"; else if (a < .80) t.front = b < .40 ? "curved" : b < .75 ? "stepped" : "pointed"; }
-  else if (s == "flatsstucco" || s == "aptmed" || s == "shopflatsstucco") { if (a < .42) t.fringe = true; else if (a < .62) t.front = b < .6 ? "curved" : "stepped"; }
-  else if (s == "shopflats" || s == "storefront" || s == "brick" || s == "wharf") { if (a < .38) t.front = b < .55 ? "stepped" : b < .8 ? "flat" : "pointed"; }
+  else if (s == "edwardian") { if (a < .16) t.pitched = "gabled"; else if (a < .30) t.pitched = "hipped"; else if (a < .90) { t.front = b < .4 ? "flat" : b < .65 ? "stepped" : b < .85 ? "curved" : "pointed"; t.low = b < .4; } }
+  else if (s == "stucco" || s == "presidioStucco") { if (a < .30) t.fringe = true; else if (a < .44) t.pitched = "gabled"; else if (a < .52) t.pitched = "hipped"; else if (a < .92) t.front = b < .40 ? "curved" : b < .75 ? "stepped" : "pointed"; }
+  else if (s == "flatsstucco" || s == "aptmed" || s == "shopflatsstucco") { if (a < .45) t.fringe = true; else if (a < .85) t.front = b < .6 ? "curved" : "stepped"; }
+  else if (s == "shopflats" || s == "storefront" || s == "brick" || s == "wharf") { if (a < .60) t.front = b < .55 ? "stepped" : b < .8 ? "flat" : "pointed"; }
   return t;
 }
 struct Pen { MeshBuilder& out; void quad(V3 a, V3 b, V3 c, V3 d, const V3& n, const V3& tint, double kind) {   // turned the way the walls are: the cross of its first sides against its normal
@@ -45,6 +46,8 @@ struct Plane { double a, b, c; double at(const P2& p) const { return a * p.x + b
 inline Ring cut(const Ring& r, const Plane& p, const Plane& q) { Ring o; for (size_t i = 0; i < r.size(); i++) { const P2 &a = r[i], &b = r[(i + 1) % r.size()]; const double f = p.at(a) - q.at(a), g = p.at(b) - q.at(b); if (f <= 1e-9) o.push_back(a); if ((f < -1e-9 && g > 1e-9) || (f > 1e-9 && g < -1e-9)) { const double t = f / (f - g); o.push_back({a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t}); } } return o; }
 inline bool inside(const Ring& r, double x, double z) { bool in = false; for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < (r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x) in = !in; return in; }
 
+/** a flat roof's own covering: tar, gravel, grey felt, silver paint */
+inline V3 flatOf(const V3& c, double seed) { const double k = .42 + .62 * sf_houses::hash01(seed, 0x7a05), w = (sf_houses::hash01(seed, 0x7a06) - .5) * .08; return {c[0] * (k + w), c[1] * k, c[2] * (k - w)}; }
 /** foot: the wall with the house's door; gabled: that wall has drawn a gable of its own (facade.hpp gableOn); eaves: the top of the walls */
 inline void build(MeshBuilder& out, const Ring& ring, bool holes, const FacadePlan& plan, int foot, bool gabled, double eaves, double seed) {
   if (SFR_ON < .5 || foot < 0 || ring.size() < 3) return; const size_t n = ring.size(); const P2 A = ring[(size_t)foot], B = ring[((size_t)foot + 1) % n]; const double L = std::hypot(B.x - A.x, B.z - A.z); if (L < 2) return;
@@ -56,7 +59,7 @@ inline void build(MeshBuilder& out, const Ring& ring, bool holes, const FacadePl
   if (gabled) t = Top{};   // (it has its roofline already)
   if (deep < 4 || area < 30) return; if (wide > SFR_WIDE || tall > SFR_TALL || holes || wide < 3.4 || rise > .8 || area < .5 * wide * deep) { t.pitched.clear(); t.low = false; } if (wide > 26 || tall > 24) t.front.clear(); if (tall > 18) t.fringe = false;
   const bool tiles = plan.style == "stucco" || plan.style == "flatsstucco" || plan.style == "presidioStucco"; const double h3 = sf_houses::hash01(seed, 0x7a03), h4 = sf_houses::hash01(seed, 0x7a04);
-  const V3 tileC = h3 < .5 ? V3{.50, .25, .15} : V3{.44, .24, .17}, shingle = h3 < .4 ? V3{.27, .27, .29} : h3 < .75 ? V3{.33, .29, .25} : V3{.24, .29, .27};
+  const V3 tileC = h3 < .5 ? V3{.35, .165, .10} : V3{.30, .165, .115}, shingle = h3 < .4 ? V3{.27, .27, .29} : h3 < .75 ? V3{.33, .29, .25} : V3{.24, .29, .27};
   std::vector<size_t> face; for (size_t i = 0; i < n; i++) { const P2 &p = ring[i], &q = ring[(i + 1) % n]; const double l = std::hypot(q.x - p.x, q.z - p.z); if (l > .05 && D(p) < SFR_FRONT_DEEP && D(q) < SFR_FRONT_DEEP) face.push_back(i); }   // the pieces of the front with the sides of its bays
   const auto say = [&](const std::string& k) { if (LOG) (*LOG)[k]++; };
   // a gable or a hip

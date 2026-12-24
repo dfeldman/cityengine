@@ -1132,6 +1132,7 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
   // (a FLAT stucco roof is tar and gravel: the palette's roof is the colour of its tiles, and on a flat top it painted the Sunset and the Marina as acres of orange slabs)
   if (roofSpec && roofSpec->colour) spec.colour = *roofSpec->colour;
   else spec.colour = ((low || shapeIn == "flat") && plan.style == "stucco") ? V3{0.5, 0.49, 0.47} : rgb(plan.palette.roof);
+  if (sf_rooftops::ON && spec.shape == "flat") spec.colour = sf_rooftops::flatOf(spec.colour, seed);   // (port)
   const double reached = !holes.empty() ? buildRoofAroundCourts(out, ring, holes, spec) : buildRoof(out, ring, spec);
   // a pitched roof whose insets folded on an awkward outline is drawn flat (roofs.ts) — and the roofscape must know, or its lucarnes stand in the air
   RoofSpec drawn = spec;

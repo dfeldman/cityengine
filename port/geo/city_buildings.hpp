@@ -388,6 +388,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   // (a label's dormers, or none where it saw none)
   c.roofscape = *region.roofscape;
   c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
+  if (c.skyline && c.plan.style == "victorian" && sf_rooftops::SFR_ON > .5 && sf_houses::hash01(b.id, 0x7a07) < sf_rooftops::SFR_OTHER) { if (c.plan.top == "gable") c.plan.top = "cornice"; if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; }   // (not every Victorian the same gable)
   if (look && look->dormers) c.roofscape.dormers = *look->dormers;
   if (!env.off.count("courts")) for (const Flat& h : b.holes) c.holes.push_back(ringOfXZ(h));
   if (special && special->part == "canopy") c.arches = [](int) { return std::vector<Arch>(); };
