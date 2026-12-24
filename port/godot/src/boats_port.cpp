@@ -273,7 +273,8 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
     for (size_t k = 0; k < trs.size(); k++) {
       auto& bs = trs[k]->boats; size_t w = 0; for (size_t i = 0; i < bs.size(); i++) if (keep[k][i]) { if (w != i) bs[w] = std::move(bs[i]); w++; } bs.resize(w); if (!w) continue;
       Impl::Path p; p.tr = std::move(trs[k]); p.name = specs[k].name;
-      for (rt::Boat& b : p.tr->boats) { if (ours(b)) p.packed.push_back({}); else p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }
+      for (rt::Boat& b : p.tr->boats) { if (b.kind == "carrier") b.lane = 30;   // (77 m wide: 110 m to the right of the route took her along the pier heads)
+        if (ours(b)) p.packed.push_back({}); else p.packed.push_back({gp::pack(b.body, true), gp::pack(b.wake, false)}); b.body = geo::MeshBuilder(); b.wake = geo::MeshBuilder(); }
       if (envOn("GP_BOATLOG")) { std::string l; for (const rt::Boat& b : p.tr->boats) l += " " + b.kind + (ours(b) ? "*" : ""); std::fprintf(stderr, "BOATPATH %s:%s\n", p.name.c_str(), l.c_str()); }
       mp->total += (int)p.tr->boats.size(); mp->paths.push_back(std::move(p));
     }

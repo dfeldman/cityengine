@@ -265,7 +265,7 @@ inline void park(MeshBuilder& out, const Fit& fit) {
     const double cx = (x0 + x1) / 2, rx = (x1 - x0) / 2, top = DECK + bedTop + 0.14, kerb = 0.3; const auto rim = lozenge(cx, 0, rx, rz), in = lozenge(cx, 0, rx - kerb, rz - kerb);
     faceBand(out, rim, DECK, top, blank(CURB, "concrete"));
     for (size_t i = 0; i < rim.size(); i++) { const size_t j = (i + 1) % rim.size(); capPolygon(out, {rim[i], rim[j], in[j], in[i]}, top, CURB, STONE()); }
-    capPolygon(out, in, top - 0.08, WATER, GLASS());
+    out.water.push_back(water::poolF(in, top - 0.08, {WATER[0], WATER[1], WATER[2]}));
   };
   pond(-E + 3, -154, core(-172) * 0.55, 0.2);
   boardwalk(out, -E + 6, -154, core(-172) * 0.15);

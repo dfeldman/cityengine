@@ -27,7 +27,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 
 ## D. Landmarks and sights
 - [x] D1 Houseboats: only a few, should be dozens, and the Taj Mahal houseboat among them (boats) — 23 Dec: seen by day: the 435 real ones at Waldo Point in five shapes and 15 colours, rows down the docks round the Taj Mahal, which is built in code
-- [ ] D2 Aircraft carrier too primitive (carrier) (boats)
+- [x] D2 Aircraft carrier too primitive (carrier) (boats) — 23 Dec: Nimitz-class ship built in code (56,000 / 12,000 / 2,300 triangles), seen in the studio and on the Bay by day (build/live/notes/boats.md)
 - [x] D3 Salesforce gondola could look a lot better (sf-landmarks) — 23 Dec: new cabin (panes, doors, hanger, cables on portals); seen in the game from below beside the track, not close up, not at night
 - [x] D4 Japanese Garden: footbridge at 37.770368,-122.470508 floats without ends (sf-landmarks) — seen 23 Dec: arched, red-brown, both ends on the bank
 - [x] D5 "Press O to observe from the three gems" is offered far too far away, in the Japanese garden; there should be a view from the pagoda (sf-landmarks) — 23 Dec: Three Gems offered within 16 m only (was 100); view from the top of the pagoda added, seen in the game
@@ -109,3 +109,5 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
   - Owner, 23 Dec: Hunyuan statues are FINE ("this is all noncommercial. we give credit when needed"): keep them, in the trailer too; credit the tool.
 - MAYBE LATER (owner, 23 Dec): redo the Hunyuan statues with TRELLIS: "about 10x slower, but better quality, and a more permissive license". List: build/live/statue-makers.tsv (671 Paris, 33 SF); most visible first; good filler for ml1's card when idle. Read Trellis2's licence file first. The source photo or picture of each must still be at hand.
   - (Trellis, owner: backlog, "things to think about". It is better, "but also more prone to random weird things like disconnected floating blobs": after each model drop loose pieces that are small and touch nothing, and look at each one before use.)
+- Owner, 23 Dec: all new GLBs into assetmgr for safekeeping, since we will switch worktrees (inventory helper started; then record and upload; raw files whose licence forbids passing on not to a public bucket).
+  - Owner, 23 Dec: "we can obfuscate the files; since the game is delivered over the web in wasm builds, they sort of do have to be available online in some form." So: public = our packed, converted form (assets/*.bin and the data packs, not openable as a model); the raw third-party originals only to a private place.

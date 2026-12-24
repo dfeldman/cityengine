@@ -390,7 +390,7 @@ class Trains {
       const bool street = rail.kind >= 2 && rail.kind <= 4;
       const bool net = onNet(rail); if (net) plan(t);
       if (t.wait > 0) {
-        t.wait -= dt; t.still = 0;
+        t.wait -= dt; t.still += dt;   // (one clock for the stop and what stands before it afterwards)
       } else {
         const bool fast = net && t.role != Plain; const double cruise = cruiseOf(t, rail);
         double brake = INFINITY;
@@ -620,7 +620,7 @@ class Trains {
     if (!riderAboard) boarded = -1;
     for (Train& t : trains) t.role = Plain; wayAhead.clear(); rideWay.p.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
-      stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (riderCar != boarded) { boarded = riderCar; me.wait = jsMin(me.wait, +TR_BOARD_S); me.held = me.still = 0; } if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
+      stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (riderCar != boarded) { boarded = riderCar; me.wait = jsMin(me.wait, +TR_BOARD_S); me.held = me.still = 0; me.stoodAt = -1e9; } if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
       { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.fill(); rideWay.bends(h); }
       std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);

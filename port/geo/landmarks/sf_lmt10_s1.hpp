@@ -12,6 +12,8 @@
 #include "tower.hpp"
 #include "parts.hpp"
 #include "../jsnum.hpp"
+#include "../rocks.hpp"
+#include "../tune.hpp"
 
 namespace geo {
 namespace lmt10 {
@@ -74,6 +76,7 @@ inline void s1_presidio_theatre_32650566(MeshBuilder& out, const Fit& fit) {
            {e.nx, 0.7, e.nz}, {{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, STUCCO_CREAM, stucco);
 }
 
+TUNE(double, BATHS_WATER, 0.42);   // (port) the pools' water over the ruin's foot: under their walls' tops (0.6), over the sea's swell, which runs through under it (OSM's coast is the pools' inner edge)
 // s1.ts:123
 inline void s1_sutro_baths_32776564(MeshBuilder& out, const Fit& fit) {
   const double concrete = surfaceTag("concrete");
@@ -84,6 +87,7 @@ inline void s1_sutro_baths_32776564(MeshBuilder& out, const Fit& fit) {
   const Rgb POOL{0.08, 0.15, 0.14};
   const double bx0 = -W, bx1 = W * 0.15;
   box(out, (bx0 + bx1) / 2, -0.05, 0, (bx1 - bx0) / 2, 0.08, L * 0.9, POOL, 0);
+  out.water.push_back(water::poolF({{bx0, -L * 0.9}, {bx1, -L * 0.9}, {bx1, L * 0.9}, {bx0, L * 0.9}}, BATHS_WATER, {POOL[0], POOL[1], POOL[2]}));
   auto wall = [&](double x0, double z0, double x1, double z1, double h = 1.1, double t = 0.9, const Rgb* cp = nullptr) {
     const Rgb& c = cp ? *cp : OLD;
     const double cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -101,7 +105,7 @@ inline void s1_sutro_baths_32776564(MeshBuilder& out, const Fit& fit) {
   wall(bx0 - 2, -L * 0.95, bx0 - 2, L * 0.15, 3.2, 3.2, &DARK);
   wall(bx0 - 2, L * 0.32, bx0 - 2, L * 0.95, 3.2, 3.2, &DARK);
   const double zs[3][2] = {{L * 0.2, 1.6}, {L * 0.24, 1.1}, {L * 0.28, 1.4}};
-  for (const auto& zsv : zs) { const double z = zsv[0], s = zsv[1]; box(out, bx0 - 3 + s * 0.3, s * 0.3, z, s, s * 0.7, s, DARK, concrete); }
+  for (const auto& zsv : zs) { const double z = zsv[0], s = zsv[1]; rocks::rock(out, bx0 - 3 + s * 0.3, z, -s * 0.4, s, s * 1.1, s, z, DARK, surfaceTag("rock"), z, rocks::LOW); }
   auto gAt = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x, z) : 0; };
   for (int t = 0; t < 4; t++) {
     const double x0 = bx1 + 2 + t * ((W - bx1) / 4), hw = (W - bx1) / 8, xc = x0 + hw, hl = L * (0.8 - t * 0.12);
@@ -109,7 +113,7 @@ inline void s1_sutro_baths_32776564(MeshBuilder& out, const Fit& fit) {
     for (int k = -4; k <= 4; k++) y = jsMin(y, gAt(xc, ((double)k / 4) * hl));
     y = jsMax(1, y + 0.3);
     box(out, xc, y - 0.6, 0, hw, 0.6, hl, OLD, concrete);
-    for (int k = -4; k <= 4; k++) box(out, x0 + 2, y + 0.6, k * L * 0.16 * (hl / (L * 0.8)), 0.5, 0.6, 0.5, DARK, concrete);
+    for (int k = -4; k <= 4; k++) { const double q = k * 2.7 + t * 1.9, s = 0.5 + 0.25 * jsSin(q * 5); rocks::rock(out, x0 + 2 + 0.6 * jsSin(q * 3), k * L * 0.16 * (hl / (L * 0.8)) + jsSin(q), y - 0.15, y + s, s * 1.35, s, q, DARK, surfaceTag("rock"), q, rocks::LOW); }
   }
   box(out, bx0 + 6, 4, L * 0.98, 6, 4, 3, DARK, concrete);
   box(out, bx0 + 6, 2.2, L * 0.98 - 3.05, 2.2, 2.4, 0.1, {0.06, 0.06, 0.07}, 0);

@@ -28,6 +28,7 @@ inline constexpr double SUNK = 4.5;
 inline constexpr double PARAPET = 1.1;
 inline constexpr double BANK_SLOPE = 1.6;
 inline const Rgb BANK = {0.09, 0.17, 0.05};
+inline constexpr double METRO_ROOM = 5.2, METRO_TAIL = 1.9;   // (port) a metro mouth in a street (height under 6 in portals.json): its height, and its tail's length for each metre of it
 inline constexpr double ROAD_PORTAL_SUNK = 3.5;  // extras.ts:68
 
 // civic.ts:14 — area of an outline (twice, signed)
@@ -111,14 +112,16 @@ inline void mairie5e(MeshBuilder& out, const Fit& fit) { fitted(out, fit, HX, HZ
 // extras.ts:68 — the portal's mouth: rail (road false) or road
 inline void portal(MeshBuilder& out, const Fit& fit, const Rgb& stone, bool road) {
   const double ash = surfaceTag("ashlar");
-  const double hx = fit.hx, hz = fit.hz;
+  double hx = fit.hx; const double hz = fit.hz;
   auto g = [&](double x, double z) -> double { return fit.groundAt ? fit.groundAt(x, z) : 0; };
   double track = g(hx * -0.8, hz + 2);
   for (double f : {-0.4, 0.0, 0.4, 0.8}) track = jsMin(track, g(hx * f, hz + 2));
   const double street = jsMax(jsMax(g(0, -hz - 5), g(-hx * 0.6, -hz - 5)), g(hx * 0.6, -hz - 5)) - track;
   if (road && street < ROAD_PORTAL_SUNK) return;
+  const bool metro = !road && fit.height < 6 && street < SUNK;
   const double span = road ? jsMax(4.5, hx - 3) : jsMax(jsMin(4.5, hx - 0.8), hx - 3);
-  const double room = street > 7 ? street - 0.4 : street > SUNK ? street + PARAPET : jsMax(7, fit.height);
+  if (metro) hx = jsMin(hx, span + 0.7);
+  const double room = metro ? jsMax(METRO_ROOM, street + 1) : street > 7 ? street - 0.4 : street > SUNK ? street + PARAPET : jsMax(7, fit.height);
   const double rise = road ? 0.5 : jsMax(1.2, jsMin(jsMin(span * 0.75, 5.5), room - 5));
   const double springing = road ? jsMin(5, room - rise - 0.5) : jsMin(4, room - rise - 0.5);
   const double top = track + jsMax(room, springing + rise + 0.5);
@@ -147,7 +150,15 @@ inline void portal(MeshBuilder& out, const Fit& fit, const Rgb& stone, bool road
   box(out, 0, top + 0.05, 0, span + 0.35, 0.05, hz - 0.5, stone, ash);
   // extras.ts:120 — from BEHIND, a bank of earth over it
   const double behind = jsMax(jsMax(g(-hx * 0.6, -hz - 2), g(hx * 0.6, -hz - 2)), g(0, -hz - 2));
-  if (!road && top - behind > 1.5) {
+  if (metro && top - behind > 0.5) {   // the roof goes down into the street between two walls, a pale coping on each
+    const double W = span + 0.37, z0 = -hz - 0.02, z1 = z0 - (top - behind) * METRO_TAIL, lo = behind - 0.3, up = top + 0.1;
+    quadN(out, {{V3{-W, up, z0}, V3{W, up, z0}, V3{W, lo, z1}, V3{-W, lo, z1}}}, V3{0, 1, -0.5}, shade(stone, 0.8), ash);
+    for (double sg : {-1.0, 1.0}) {
+      quadN(out, {{V3{sg * W, up, z0}, V3{sg * W, lo, z1}, V3{sg * W, lo, z0}, V3{sg * W, (up + lo) / 2, z0}}}, V3{sg, 0, 0}, stone, ash);
+      strut(out, V3{sg * W, up + 0.05, z0}, V3{sg * W, lo + 0.05, z1}, 0.45, 0.35, shade(stone, 1.2), ash);
+    }
+  }
+  if (!road && !metro && top - behind > 1.5) {
     const double W = hx + 0.3, L = (top - behind) * BANK_SLOPE, z0 = -hz - 0.02, z1 = z0 - L, lo = behind - 0.3;
     quadN(out, {{V3{-W, top + 0.25, z0}, V3{W, top + 0.25, z0}, V3{W + L * 0.5, lo, z1}, V3{-W - L * 0.5, lo, z1}}}, V3{0, 1, -0.5}, BANK, FIXED_);
     for (double sg : {-1.0, 1.0}) {

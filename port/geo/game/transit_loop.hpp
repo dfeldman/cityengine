@@ -36,7 +36,7 @@ class TransitLoop {
   /** aboard a car that stands: why, in a few words ("" = it runs) */
   std::string waits() const {
     if (!aboard() || !trains || transit.vehicleLost() || transit.aboard()->kind == TransitKind::wheel) return ""; const size_t i = (size_t)std::atoi(transit.aboard()->id.c_str()); if (i >= trains->trains.size()) return "";
-    const auto& t = trains->trains[i]; if (t.wait > 0) return "leaves in " + std::to_string((int)std::ceil(t.wait)) + " s"; return t.v < 0.3 && t.still > 1.5 ? "waiting for the track to clear" : "";
+    const auto& t = trains->trains[i]; if (t.wait > 0) return "leaves in " + std::to_string((int)std::ceil(t.wait)) + " s"; return t.v < 0.3 && t.held > 1.5 ? "waiting for the track to clear" : "";
   }
 
   // game.ts:2685 transitViews

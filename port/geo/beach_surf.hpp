@@ -291,6 +291,10 @@ inline const std::vector<double>& rockRows() {
 TUNE(double, SPRAY_H, 7); TUNE(double, SPRAY_OUT, 0.6); TUNE(double, SPRAY_LEAN, 2.5);  // :49-51
 struct SurfMesh { std::vector<double> pos, uvs, cols; std::vector<uint32_t> idx; };
 struct SurfTile { SurfMesh surf, spray; };  // surf: 'beachSurf:<x0>,<z0>' (group 3, alphaIndex 1); spray: 'rockSpray:<x0>,<z0>' (group 3, alphaIndex 2)
+/** (port) water behind a wall that OSM's coastline takes for the sea: no surf, no spray in it. Centre, half sizes (local metres, San Francisco). */
+struct Calm { double x, z, hx, hz; };
+inline constexpr Calm CALM[] = {{-9009, -1429, 39, 80}};   // the Sutro Baths' pools, their sea wall counted in
+inline bool calm(double x, double z) { for (const Calm& c : CALM) if (std::fabs(x - c.x) < c.hx && std::fabs(z - c.z) < c.hz) return true; return false; }
 inline SurfTile surfTile(const std::vector<Run>& runs, double rx0, double rz0, double rx1, double rz1, const std::function<double(double, double)>& rawHeightAt, double sea) {
   SurfTile o;
   auto& pos = o.surf.pos; auto& uvs = o.surf.uvs; auto& cols = o.surf.cols; auto& idx = o.surf.idx;
@@ -326,11 +330,12 @@ inline SurfTile surfTile(const std::vector<Run>& runs, double rx0, double rz0, d
           scol.insert(scol.end(), {jsMax(0, fade), 0, 0, 1, jsMax(0, fade), 0, 0, 1});
         }
       }
-      if (run.rock) {
+      if (run.rock && !calm(mx, mz)) {
         const uint32_t sb = (uint32_t)(sp.size() / 3) - 4;
         sidx.insert(sidx.end(), {sb, sb + 1, sb + 3, sb, sb + 3, sb + 2});
       }
       for (uint32_t r = 0; r + 1 < nR; r++) {
+        const double off = (rows[r] + rows[r + 1]) / 2; if (calm(mx + (nx[i] + nx[i + 1]) / 2 * off, mz + (nz[i] + nz[i + 1]) / 2 * off)) continue;
         const uint32_t a = base + r, b = base + r + 1, c = base + (uint32_t)nR + r + 1, e = base + (uint32_t)nR + r;
         idx.insert(idx.end(), {a, b, c, a, c, e});
       }
