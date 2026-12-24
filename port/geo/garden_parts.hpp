@@ -9,8 +9,9 @@ enum Where : unsigned { WATER = 1, EDGE = 2, BANK = 4, OPEN = 8, PAVED = 16 };  
 enum Light : unsigned { SUN = 1, SHADE = 2, BOTH = 3 };
 /** model: a species of the plant kit; "rock:" + a species of the rock library; "tree:" + one of the tree library; "kit:pad" a mesh of our own.
  *  h0..h1 its height, m (a pad: its breadth); spread: half its breadth as a share of the height; tone: its brightness, from the first of its models to the last; light: asked by lay() (under a tree or not);
+ *  weight: how often a drift is of this part, against 1 of the others; a mean tone over 1.15 also takes the softer light of the tree crowns (veg_port.h glb): for what stands in shade; model may be one file of the kit
  *  variants: how many of the kit's models are used (each is a draw call a cell and level); level: the level of detail it starts at (stones and domes 1: their finest is for a museum); far: drawn to, m; tris: at that level; tr, tg, tb: a tint on what is cut out of the pale straw picture (grass_tall_atlas), linear */
-struct Part { const char* name; const char* model; Kind kind; unsigned styles; double h0, h1; unsigned where, light; double spread, tone0, tone1; int variants, level; double far; int tris; double tr = 1, tg = 1, tb = 1; };
+struct Part { const char* name; const char* model; Kind kind; unsigned styles; double h0, h1; unsigned where, light; double spread, tone0, tone1; int variants, level; double far; int tris; double tr = 1, tg = 1, tb = 1, weight = 1; };
 inline const std::vector<Part>& parts() {
   static const std::vector<Part> T = {
     // rocks: the tea garden's five (two of five mossy)
@@ -30,8 +31,8 @@ inline const std::vector<Part>& parts() {
     {"deer grass", "deer_grass", GROUND, ENGLISH | ALPINE | WOODLAND, 0.45, 0.85, EDGE | BANK | OPEN, SUN, 0.6, 0.8, 1.1, 1, 0, 80, 46, 0.5, 0.6, 0.42},
     {"tussock", "meadow_tussock", GROUND, ENGLISH | ALPINE, 0.35, 0.8, EDGE | BANK | OPEN, SUN, 0.5, 0.8, 1.1, 1, 0, 80, 46, 0.44, 0.56, 0.45},
     {"heather", "heather", GROUND, JAPANESE | ALPINE, 0.31, 0.6, BANK | OPEN, SUN, 0.7, 0.9, 1.1, 1, 0, 110, 72},
-    {"fern", "fern", FERN, JAPANESE | ENGLISH | WOODLAND, 0.65, 1.25, EDGE | BANK, SHADE, 0.7, 0.75, 1.15, 1, 0, 90, 24},
-    {"bracken", "bracken", FERN, JAPANESE | WOODLAND, 0.75, 1.45, BANK, SHADE, 0.55, 0.75, 1.1, 1, 0, 100, 42},
+    {"fern", "fern", FERN, JAPANESE | ENGLISH | WOODLAND, 0.65, 1.25, EDGE | BANK, SHADE, 0.7, 1.25, 1.45, 1, 0, 90, 24},
+    {"bracken", "bracken", FERN, JAPANESE | WOODLAND, 0.75, 1.45, BANK, SHADE, 0.55, 1.2, 1.4, 1, 0, 100, 42},
     {"clover carpet", "clover", COVER, JAPANESE | ENGLISH | WOODLAND, 0.24, 0.42, EDGE | BANK, BOTH, 1.6, 0.42, 0.75, 1, 0, 48, 56},   // closes the ground between the rest: lies under everything, keeps no place free
     // flowers at the bank
     {"arum lily", "calla_lily", FLOWER, WOODLAND | ENGLISH, 0.6, 1.0, EDGE | BANK, SHADE, 0.4, 0.95, 1.05, 1, 0, 55, 340},
@@ -39,16 +40,17 @@ inline const std::vector<Part>& parts() {
     {"day iris", "japanese_iris", FLOWER, ENGLISH | JAPANESE, 0.65, 0.95, EDGE | BANK, SUN, 0.35, 0.95, 1.05, 1, 0, 55, 700, 0.5, 0.62, 0.42},
     // shrubs
     {"azalea", "azalea", SHRUB, JAPANESE | ENGLISH | WOODLAND, 0.6, 1.15, BANK | OPEN, BOTH, 0.65, 0.8, 1.1, 1, 0, 110, 414},
-    {"rhododendron", "rhododendron", SHRUB, JAPANESE | ENGLISH | WOODLAND, 1.2, 2.2, BANK | OPEN, SHADE, 0.55, 0.8, 1.1, 1, 0, 140, 655},
+    {"rhododendron", "rhododendron", SHRUB, JAPANESE | ENGLISH | WOODLAND, 1.2, 2.2, BANK | OPEN, SHADE, 0.55, 1.2, 1.4, 1, 0, 140, 655},
     {"mountain pine", "mugo_pine", SHRUB, JAPANESE | ALPINE, 0.72, 1.8, BANK | OPEN, SUN, 0.6, 0.9, 1.1, 2, 0, 180, 456},
     {"creeping juniper", "juniper_scrub", SHRUB, JAPANESE | ALPINE, 0.6, 1.2, BANK | OPEN, SUN, 0.8, 0.9, 1.1, 2, 0, 180, 579},
     {"hydrangea", "hydrangea", SHRUB, ENGLISH, 0.9, 1.5, BANK | OPEN, SHADE, 0.6, 0.9, 1.1, 1, 0, 160, 386},
     {"red dogwood", "dogwood", SHRUB, ENGLISH, 1.0, 1.7, EDGE | BANK, BOTH, 0.5, 0.9, 1.1, 1, 0, 160, 736},
-    {"flax", "nz_flax", SHRUB, WOODLAND, 1.0, 1.9, EDGE | BANK, SUN, 0.5, 0.9, 1.1, 1, 0, 180, 48},
+    {"flax", "nz_flax_002.glb", SHRUB, WOODLAND, 0.9, 1.5, EDGE | BANK, SUN, 0.5, 0.9, 1.1, 1, 0, 180, 48, 1, 1, 1, 0.4},   // green; by its file: most of the kit's flaxes are red
+    {"bronze flax", "nz_flax_004.glb", SHRUB, WOODLAND, 0.9, 1.5, EDGE | BANK, SUN, 0.5, 0.9, 1.1, 1, 0, 180, 48, 1, 1, 1, 0.15},
     {"willow scrub", "willow_scrub", SHRUB, ENGLISH, 1.2, 2.0, EDGE | BANK, SUN, 0.5, 0.9, 1.1, 1, 0, 180, 826},
-    {"fuchsia", "fuchsia", SHRUB, ENGLISH | WOODLAND, 0.7, 1.4, EDGE | BANK, SHADE, 0.8, 0.8, 1.05, 1, 0, 120, 204},
+    {"fuchsia", "fuchsia", SHRUB, ENGLISH | WOODLAND, 0.7, 1.4, EDGE | BANK, SHADE, 0.8, 1.2, 1.4, 1, 0, 120, 204},
     {"ceanothus", "ceanothus", SHRUB, WOODLAND, 0.75, 1.6, BANK | OPEN, SUN, 0.75, 0.85, 1.1, 1, 0, 120, 182},
-    {"hazel", "hazel", SHRUB, ENGLISH | WOODLAND, 1.7, 3.0, BANK | OPEN, BOTH, 0.5, 0.8, 1.05, 1, 0, 160, 899},
+    {"hazel", "hazel", SHRUB, ENGLISH | WOODLAND, 1.7, 3.0, BANK | OPEN, BOTH, 0.5, 1.3, 1.5, 1, 0, 160, 899, 1, 1, 1, 0.45},
     {"clipped dome", "karikomi", DOME, JAPANESE | FORMAL, 0.6, 1.1, BANK | OPEN, BOTH, 0.8, 0.9, 1.1, 2, 1, 180, 1222},
     // what one looks at
     {"cloud pine", "niwaki", ACCENT, JAPANESE, 2.6, 4.6, BANK, SUN, 0.45, 0.95, 1.05, 2, 0, 200, 2251},

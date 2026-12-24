@@ -62,6 +62,7 @@
 #include "farmass_port.h"
 #include "trace_grid_port.h"  // trace grid
 #include "shadows_port.h"
+#include "night_lights_port.h"
 #include "veg_port.h"
 #include "city_buildings.hpp"
 #include "city_helpers.hpp"   // withinRing
@@ -1213,6 +1214,7 @@ void RidePort::_job() {
           if (!m.veg.waterAt && m.ground.city) { geo::City* gc = m.ground.city.get(); m.veg.waterAt = [gc](double x, double z) { return gc->waterLevelAt(x, z); }; }
           m.veg.drawnParts = &out->extra.parts; if (td) out->veg = m.veg.tile(*td, k.first, k.second, m.TILE, [bc](double x, double z) { return bc->heightAt(x, z); }, &out->extra.decks, &out->extra.lmPlants, &out->extra.quayTrees, &out->extra.boulders); m.veg.drawnParts = nullptr;
           sp::addLeafPart(out->extra, out->veg.leaf, key);  // vegetation.ts:180 the tile's tree shade
+          if (td) try { nlp::tile(out->extra, *m.ground.city, city, out->veg, *td, key, k.first, k.second, m.TILE); } catch (const std::exception& e) { UtilityFunctions::printerr(String("night lights: ") + e.what()); }
         }
       } else {
       // ground: one grid per tile (city_port.cpp)
@@ -1490,6 +1492,7 @@ void RidePort::_process(double delta) {
       const TKey a{(int)std::floor((o.at.x + std::sin(o.heading) * 60) / m.TILE), (int)std::floor((o.at.z + std::cos(o.heading) * 60) / m.TILE)};
       if (m.avail.count(u) && !m.tiles.count(u)) m.unbuiltUnder += dt;
       if (m.avail.count(a) && !m.tiles.count(a)) m.unbuiltAhead += dt;
+      { static const bool LOG = std::getenv("GP_TRAMLOG") != nullptr; static long n = 0; if (LOG && ++n % 300 == 0) std::fprintf(stderr, "UNBUILT under %.1f s, ahead %.1f s\n", (double)m.unbuiltUnder, (double)m.unbuiltAhead); }
      }
       m.dist += o.state.speed * dt; m.maxSpeed = std::max(m.maxSpeed, o.state.speed);
       // the test-only watchdog: a stall = under WATCHDOG_SPEED for more than WATCHDOG_STILL_S while not held (trainer-soak.ts)

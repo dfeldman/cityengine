@@ -293,7 +293,8 @@ class Assets {
         readAccessor(j, d, binOff, (int)at["TEXCOORD_0"].num(-1), U, cu);
         readAccessor(j, d, binOff, (int)at["COLOR_0"].num(-1), C, cc);
         const bool hasI = pr.has("indices") && readAccessor(j, d, binOff, (int)pr["indices"].n, I, ci);
-        const size_t nv = P.size() / 3; float tw[3] = {tn[0], tn[0], tn[0]};
+        const size_t nv = P.size() / 3; const bool lit = tl != std::string::npos && tn[0] > 1.15f; float tw[3] = {lit ? 1.f : tn[0], lit ? 1.f : tn[0], lit ? 1.f : tn[0]};   // lit: a plant for the shade; a vertex colour stops at 1, so its tone goes to the material
+       
         if (tl != std::string::npos) { const int mi = (int)pr["material"].num(-1); if (mi >= 0 && (size_t)mi < j["materials"].a.size()) { const int ti = (int)j["materials"].a[(size_t)mi]["pbrMetallicRoughness"]["baseColorTexture"]["index"].num(-1); if (ti >= 0 && (size_t)ti < j["textures"].a.size()) { const int si = (int)j["textures"].a[(size_t)ti]["source"].num(-1); if (si >= 0 && (size_t)si < j["images"].a.size() && j["images"].a[(size_t)si]["uri"].s.find("grass_tall") != std::string::npos) for (int q = 0; q < 3; q++) tw[q] *= tn[q + 1]; } } }
         PackedVector3Array pa, na; PackedVector2Array ua; PackedColorArray ca; PackedInt32Array ia;
         pa.resize((int64_t)nv); na.resize((int64_t)nv); ua.resize((int64_t)nv); ca.resize((int64_t)nv);
@@ -329,7 +330,9 @@ class Assets {
           if (pbr.has("baseColorFactor") && pbr["baseColorFactor"].a.size() >= 3) col = Color((float)pbr["baseColorFactor"][0].n, (float)pbr["baseColorFactor"][1].n, (float)pbr["baseColorFactor"][2].n);
           if (pbr.has("roughnessFactor")) rough = pbr["roughnessFactor"].n;
         }
-        am->surface_set_material(am->get_surface_count() - 1, material(tex, cut, two, col, rough, cc >= 3));
+        if (lit) col = Color(col.r * tn[0], col.g * tn[0], col.b * tn[0]);
+        const Ref<Material> mt = material(tex, cut, two, col, rough, cc >= 3); if (lit && cut) if (ShaderMaterial* sm = dynamic_cast<ShaderMaterial*>(mt.ptr())) sm->set_shader_parameter("leaf_cut", 0.5f);
+        am->surface_set_material(am->get_surface_count() - 1, mt);
       }
       if (am->get_surface_count() > 0) { G.lod[lod] = am; G.tri[lod] = tri; }
     }
@@ -704,7 +707,7 @@ class VegShared {
   struct KitModel { std::string file; double top = 1, radius = 1; }; std::map<std::string, std::vector<KitModel>> kitFile;   // part of garden_parts.hpp -> its GLB files (with the part's tone), their heights and half breadths, the first few
   const std::vector<KitModel>& kitFiles(const geo::garden::Part& P) {
     auto it = kitFile.find(P.name); if (it != kitFile.end()) return it->second; auto& v = kitFile[P.name]; const std::string m = P.model; const bool rock = m.rfind("rock:", 0) == 0, tree = m.rfind("tree:", 0) == 0; const std::string sp = rock || tree ? m.substr(5) : m;
-    for (const geo::Json& t : (rock ? rockIdx["rocks"] : tree ? treeIdx["trees"] : plantIdx["trees"]).a) { if ((int)v.size() >= P.variants) break; if (t["species"].s != sp || !assets.fileDir.count(t["file"].s)) continue; if (rock && t.has("form") && t["form"].s != "single") continue; if (t.has("season") && t["season"].s == "winter") continue; const double top = rock ? t["bounds"]["top"].num(1) : t["height"].num(1); if (rock && t["bounds"]["radius"].num(1) > 1.3 * top) continue;   /* (a slab: hardly seen when bedded) */ if (top > 0) v.push_back({t["file"].s, top, std::max(0.05, t["bounds"]["radius"].num(1))}); }
+    for (const geo::Json& t : (rock ? rockIdx["rocks"] : tree ? treeIdx["trees"] : plantIdx["trees"]).a) { if ((int)v.size() >= P.variants) break; if ((t["species"].s != sp && t["file"].s != sp) || !assets.fileDir.count(t["file"].s)) continue; if (rock && t.has("form") && t["form"].s != "single") continue; if (t.has("season") && t["season"].s == "winter") continue; const double top = rock ? t["bounds"]["top"].num(1) : t["height"].num(1); if (rock && t["bounds"]["radius"].num(1) > 1.3 * top) continue;   /* (a slab: hardly seen when bedded) */ if (top > 0) v.push_back({t["file"].s, top, std::max(0.05, t["bounds"]["radius"].num(1))}); }
     if (!tree) for (size_t i = 0; i < v.size(); i++) { char q[64]; std::snprintf(q, sizeof q, "~%.2f,%.2f,%.2f,%.2f", P.tone0 + (P.tone1 - P.tone0) * (v.size() > 1 ? (double)i / (double)(v.size() - 1) : 0.5), P.tr, P.tg, P.tb); v[i].file += q; }   // every model of a part has its own tone: no more draws for it
     if (v.empty()) std::fprintf(stderr, "GARDEN no model for %s\n", P.model); return v;
   }

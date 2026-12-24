@@ -1304,6 +1304,8 @@ struct GroundMats {
       float a = 4, b = 4, h = 1.3f, w = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f", &a, &b, &h, &w); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
     } else if (p.mat == "wires") {  // geo/wires.hpp
       m->set_shader(shaderRaw("wires", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled")); look(m);
+    } else if (p.mat == "nightBulb") {  // geo/night_lights.hpp: additive at night, pale glass by day
+      m->set_shader(p.tag == "day" ? shaderRaw("night-bulb-day", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled") : shaderRaw("night-bulb", "unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled")); look(m); m->set_shader_parameter("night", (float)lk::state().NIGHT); m->set_shader_parameter("fogDensity", (float)lk::state().d.fogDensity);
     } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
       lamps::material(m);
     } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)

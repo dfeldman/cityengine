@@ -12,7 +12,7 @@ using namespace geo;
 constexpr double OVER_WATER = 0.65, WATER_LEAST = 0.5, OVER_BANK = 0.3, CLEAR_WAY = 2.4, CLEAR_ROAD = 4.5, DEPTH = 0.45, SLOPE = 0.075, ARCH_FROM = 12, ARCH = 0.012, STEP = 2.0, BIG_WATER = 150000, LESS = 0.25, RISE = 0.3, LONG = 60, MATCH = 12;
 static bool inR(const Flat& r, double x, double z) { bool o = false; for (size_t i = 0, n = r.size() / 2, j = n - 1; i < n; j = i++) if ((r[2*i+1] > z) != (r[2*j+1] > z) && x < (r[2*j] - r[2*i]) * (z - r[2*i+1]) / (r[2*j+1] - r[2*i+1]) + r[2*i]) o = !o; return o; }
 static double smin(double a, double b) { const double k = 0.25, h = std::max(0., k - std::fabs(a - b)) / k; return std::min(a, b) - h * h * k / 4; }   // the crest rounded
-struct S { double s, x, z, old, g, req = -1e9, y = 0, water = -1e9; };
+struct S { double s, x, z, old, g, req = -1e9, und = -1e9, y = 0, water = -1e9; };
 struct W { const PackedEdge* e; std::vector<S> p; double len = 0; };
 struct Hand { std::string id, kind, rail; double x, z, h = -1, w = 0; double edge = 0; };
 int main(int argc, char** argv) {
@@ -47,13 +47,13 @@ int main(int argc, char** argv) {
   FILE* out = std::fopen(argc > 2 ? argv[2] : "foot_low.tsv", "w"); std::map<std::string, int> why;
   for (int c = 0; c < nc; c++) {
     std::string no; bool road = false, way = false, water = false, bridge = false; std::map<double, double> fix; std::set<double> nodes; double most = 0; bool byHand = false;
-    for (double id : cs[c]) { W& w = F[id]; bridge = bridge || w.e->bridge; byHand = byHand || handOf(id); nodes.insert(w.e->a); nodes.insert(w.e->b);
+    for (double id : cs[c]) { W& w = F[id]; bridge = bridge || w.e->bridge; { const Hand* hd = handOf(id); byHand = byHand || (hd && hd->h > 0); } nodes.insert(w.e->a); nodes.insert(w.e->b);
       for (S& p : w.p) { p.g = G(p.x, p.z); const int k = wet(p.x, p.z); if (k >= 0) { water = true; p.water = lv[k]; if (city.water[k].river || city.water[k].sea || ringArea(city.water[k].ring) > BIG_WATER) no = "bigwater"; }
         if (!w.e->bridge) continue;
         for (const Seg& s : sg[{(int)std::floor(p.x / C), (int)std::floor(p.z / C)}]) { if (s.e && (s.e == w.e || (F.count(s.e->id) && !s.e->bridge && (s.e->a == w.e->a || s.e->a == w.e->b || s.e->b == w.e->a || s.e->b == w.e->b)))) continue;
           const Flat& q = s.e ? s.e->points : s.r->points; const size_t j = s.j; const double ax = q[2*j-2], az = q[2*j-1], dx = q[2*j] - ax, dz = q[2*j+1] - az, u = std::clamp(((p.x - ax) * dx + (p.z - az) * dz) / std::max(1e-6, dx * dx + dz * dz), 0., 1.), half = s.e ? s.e->width / 2 : 2; if (std::hypot(ax + dx * u - p.x, az + dz * u - p.z) > half + w.e->width / 2) continue;
           const auto& h = s.e ? s.e->heights : s.r->heights; const double y = h ? (*h)[j-1] + ((*h)[j] - (*h)[j-1]) * u : G(ax + dx * u, az + dz * u); if (y > p.old - 1.5) continue;
-          if (s.r) { no = "rail"; continue; } if (!s.e->foot) road = true; else way = true; p.req = std::max(p.req, y + (s.e->foot ? CLEAR_WAY : CLEAR_ROAD) + DEPTH); } } }
+          if (s.r) { no = "rail"; continue; } if (!s.e->foot) road = true; else way = true; p.und = std::max(p.und, y); if (const Hand* hd = handOf(id); !hd || hd->h <= 0) p.req = std::max(p.req, y + (s.e->foot ? CLEAR_WAY : CLEAR_ROAD) + DEPTH); } } }
     if (!bridge) continue; if (cs[c].size() > 60) no = "network";
     for (double nd : nodes) { bool ground = false, deck = false, ramp = false; double h = 0; int others = 0; for (auto& q : at[nd]) { if (F.count(q.first->id)) { if (!q.first->bridge) ramp = true; others++; continue; } others++; if (isRaised(*q.first) && q.first->heights) { deck = true; h = q.second ? q.first->heights->back() : q.first->heights->front(); } else ground = true; }
       const W* w = nullptr; bool rev = false; for (double id : cs[c]) { if (F[id].e->a == nd) { w = &F[id]; rev = false; } else if (F[id].e->b == nd) { w = &F[id]; rev = true; } } const S& p = rev ? w->p.back() : w->p.front();
@@ -62,13 +62,13 @@ int main(int argc, char** argv) {
     std::map<double, double> Y = fix; if (no.empty()) { for (double nd : nodes) if (!Y.count(nd)) Y[nd] = fix.begin()->second; for (int it = 0; it < 2000; it++) for (double nd : nodes) if (!fix.count(nd)) { double a = 0, b = 0; for (auto& q : at[nd]) if (F.count(q.first->id)) { const double l = std::max(0.5, F[q.first->id].len); a += Y[q.second ? q.first->a : q.first->b] / l; b += 1 / l; } Y[nd] = a / b; }
       // the needed height, falling off at SLOPE along the ways
       std::map<double, double> N = Y;
-      if (!byHand) for (int it = 0; it < 60; it++) for (double id : cs[c]) { W& w = F[id]; double &a = N[w.e->a], &b = N[w.e->b]; for (const S& p : w.p) { a = std::max(a, p.req - SLOPE * p.s); b = std::max(b, p.req - SLOPE * (w.len - p.s)); } a = std::max(a, b - std::max(SLOPE * w.len, std::fabs(Y[w.e->a] - Y[w.e->b]))); b = std::max(b, a - std::max(SLOPE * w.len, std::fabs(Y[w.e->a] - Y[w.e->b]))); }
+      for (int it = 0; it < 60; it++) for (double id : cs[c]) { W& w = F[id]; double &a = N[w.e->a], &b = N[w.e->b]; for (const S& p : w.p) { a = std::max(a, p.req - SLOPE * p.s); b = std::max(b, p.req - SLOPE * (w.len - p.s)); } a = std::max(a, b - std::max(SLOPE * w.len, std::fabs(Y[w.e->a] - Y[w.e->b]))); b = std::max(b, a - std::max(SLOPE * w.len, std::fabs(Y[w.e->a] - Y[w.e->b]))); }
       double off = 0; for (auto& f : fix) { bool held = at[f.first].size() == 1; for (auto& q : at[f.first]) if (!F.count(q.first->id)) held = true; if (held) off = std::max(off, N[f.first] - f.second); }
-      if (off > 0.05 && !byHand) no = "no room for ramps";
+      if (off > 0.05) no = "no room for ramps";
       for (double id : cs[c]) { W& w = F[id]; const double ya = N[w.e->a], yb = N[w.e->b]; const Hand* hd = handOf(id); const bool tea = hd && hd->kind == "tea-arch"; const double arch = !w.e->bridge || (hd && hd->h > 0) ? 0 : tea ? std::min(0.45, w.len * 0.018) : w.len > ARCH_FROM ? std::min(OVER_BANK, w.len * ARCH) : 0; double top = -1e9;
         for (S& p : w.p) { const double t = p.s / std::max(1e-6, w.len); double base = ya + (yb - ya) * t + arch * 4 * t * (1 - t); if (!w.e->bridge) base = w.e->kind == "steps" ? std::max(p.g, ya + (yb - ya) * t) : p.g + std::max(0., std::max(ya - w.p.front().g - SLOPE * p.s, yb - w.p.back().g - SLOPE * (w.len - p.s)));
           if (!hd || hd->h <= 0) for (const S& q : w.p) if (q.req > -1e8) base = std::max(base, q.req - SLOPE * std::fabs(q.s - p.s)); p.y = base; if (p.water > -1e8 && w.e->bridge) top = std::max(top, std::min(p.water + OVER_WATER, std::max(ya, yb) + OVER_BANK)); }
-        if (hd && hd->h > 0) { const S& m = w.p[w.p.size() / 2]; double under = m.req; for (const S& q : w.p) if (std::fabs(q.s - m.s) < 3) under = std::max(under, q.req); top = (under > -1e8 ? under - CLEAR_WAY - DEPTH : m.water > -1e8 ? m.water : m.g) + hd->h; }
+        if (hd && hd->h > 0) { const S& m = w.p[w.p.size() / 2]; double under = m.und; for (const S& q : w.p) if (std::fabs(q.s - m.s) < 3) under = std::max(under, q.und); top = (under > -1e8 ? under : m.water > -1e8 ? m.water : m.g) + hd->h; }
         if (w.e->bridge && top > -1e8) for (S& p : w.p) p.y = std::max(p.y, smin(smin(ya + SLOPE * p.s, yb + SLOPE * (w.len - p.s)), top));   // up at a walkable slope, level over the water, down again
       } }
     double before = 0, after = 0, rise = 0; const std::vector<double>& ids = cs[c]; for (double id : ids) for (const S& p : F[id].p) { if (F[id].e->bridge) { before = std::max(before, p.old - (p.water > -1e8 ? p.water : p.g)); after = std::max(after, p.y - (p.water > -1e8 ? p.water : p.g)); } most = std::max(most, p.old - p.y); rise = std::max(rise, p.y - p.old); }

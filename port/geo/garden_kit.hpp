@@ -19,9 +19,9 @@ TUNE(double, SEE_WATER, 0.9);     // between a path and the water nothing grows 
 TUNE(double, PATH_CLEAR, 0.45);   // free beside a path, m
 TUNE(double, SINK, 0.36);         // of a stone's height that is under the water or the ground
 TUNE(double, VEIL, 1.7);          // ... but on half of the shore, where shrubs may stand between, this, m
-TUNE(double, VEILED, 0.5);        // that share
+TUNE(double, VEILED, 0.35);        // that share
 TUNE(double, DRY, 0.06);          // the shore is where the ground lies this much under the water, m: a lawn is drawn 2 to 7 cm over the ground, and by a path the ground stands above the water inside the mapped outline
-TUNE(double, SHORE_IN, 9);        // how far inside the outline that shore is looked for, m
+TUNE(double, SHORE_IN, 30);        // how far inside the outline that shore is looked for, m
 TUNE(double, LEAN, 0.34);         // the most a tree by the water leans over it
 constexpr double STEP = 0.5, REACH = 14;
 using RingF = std::vector<double>;
@@ -126,7 +126,7 @@ inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, C
           const double d = L.d0 + (L.d1 - L.d0) * q(); at((q() - 0.5) * STEP, d, x, z); const double off = d; if (nearWet(x, z, std::min(L.d0, d) * 0.8)) continue;
           const bool byPath = L.kind != TREE && site.onPath(x, z, 4.2); const double most = byPath ? (noise1(s, 11, seed + 401) < VEILED ? VEIL : SEE_WATER) : 1e9; const unsigned where = off < 1 ? EDGE : BANK;
           std::vector<int> can = choose(L.kind, style, where, most, shaded(x, z) ? SHADE : SUN); if (can.empty()) can = choose(L.kind, style, where, most); if (can.empty()) { C.noPath += byPath; continue; }
-          const double cx = std::floor(x / L.drift + 0.5 * noise1(z, 6, seed)), cz = std::floor(z / L.drift + 0.5 * noise1(x, 6, seed)); int p = can[0]; { double best = -1; for (const int c : can) { const double v = seeded(cx * 5.1 + seed, cz * 5.3, 300 + (int)li * 64 + c)(); if (v > best) { best = v; p = c; } } } const Part& P = T[(size_t)p];   // a drift: neighbours are the same, whatever else the light or the path rules out
+          const double cx = std::floor(x / L.drift + 0.5 * noise1(z, 6, seed)), cz = std::floor(z / L.drift + 0.5 * noise1(x, 6, seed)); int p = can[0]; { double best = -1; for (const int c : can) { const double v = std::pow(seeded(cx * 5.1 + seed, cz * 5.3, 300 + (int)li * 64 + c)(), 1 / std::max(0.01, T[(size_t)c].weight)); if (v > best) { best = v; p = c; } } } const Part& P = T[(size_t)p];   // a drift: neighbours are the same, whatever else the light or the path rules out
           double h = P.h0 + (P.h1 - P.h0) * std::pow(q(), 1.3); h = std::min(h, most);
           const double foot = P.kind == TREE ? 0.5 : h * P.spread, room = P.kind == TREE ? 1.6 : P.kind == ACCENT ? 1.0 : foot * 0.42; if (site.onPath(x, z, std::min(4.3, foot * (P.kind == TREE ? 1 : 0.55) + PATH_CLEAR * (P.kind == COVER || P.kind == GROUND ? 0.35 : 1)))) { C.noPath++; continue; } if (site.keepOff(x, z)) { C.noPlace++; continue; }
           if (P.kind == ROCK) { stone({p}, x, z, h, q, false); continue; } if (P.kind != COVER && !free(x, z, room)) { C.noRoom++; continue; } const double g = site.ground(x, z); if (g < site.level - 0.15) { C.noLow++; continue; }
