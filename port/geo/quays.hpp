@@ -374,7 +374,7 @@ struct QuaysLayer {
         auto at = [&](double o) { return terrain->heightAt(mx - uz * side * o, mz + ux * side * o); };
         const double street = at(d);
         double capY = NAN;
-        if (st.hasWall) { off = st.wo - QW_PARAPET_IN + (st.toe > 0 ? st.toe + .06 : 0); capY = st.wtop + QW_CAP_UP; }
+        if (st.hasWall) { off = st.wo - QW_PARAPET_IN + (st.toe > 0 ? st.toe + .06 : 0); capY = st.wtop + (quaycut::on() ? -0.07 : QW_CAP_UP); }
         if (st.berge) {
           const double footY = street - st.drop;
           const double wall = foot - BERGE_WALL_INSET;
@@ -462,7 +462,7 @@ struct QuaysLayer {
       const double ea = en[0], eb = en[1], half = (len + ea + eb) / 2;
       const double mx = (w.ax + w.bx) / 2 + ux * (eb - ea) / 2, mz = (w.az + w.bz) / 2 + uz * (eb - ea) / 2;
       const double slope = (tb - ta) / len, r = slope * half;
-      const double top = (ta + tb) / 2 + slope * (eb - ea) / 2 + QW_CAP_UP;
+      const double top = (ta + tb) / 2 + slope * (eb - ea) / 2 + (cut ? quaycut::CAP_UP : QW_CAP_UP);
       const double toe = w.parapet ? QW_DECK_TOE : 0;
       const bool capped = !inMouth(mx, mz);
       const bool inWater = wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5));
@@ -475,7 +475,7 @@ struct QuaysLayer {
         double level = w.low; if (inWater) for (const Water& q : water) { const double x = mx - nx * (toe + 1.5), z = mz - nz * (toe + 1.5); if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && q.wet(x, z)) { level = q.level; break; } }
         const double up = top - level;
         const bool lower = inWater && (up < quaycut::LOW_ALWAYS || (up < quaycut::LOW_MOST && quaycut::lowerQuay([&](double x, double z) { return terrain->heightAt(x, z); }, mx, mz, ux, uz, top)));
-        if (lower) boxAt(out, {mx - nx * (toe - quaycut::KERB_W / 2), mz - nz * (toe - quaycut::KERB_W / 2)}, top - 0.05, ux, uz, half, quaycut::KERB_W / 2, quaycut::KERB_H + 0.05 - QW_CAP_UP, CAP, FIXED, &STONE_TOP, r, true, 320);
+        if (lower) boxAt(out, {mx - nx * (toe - quaycut::KERB_W / 2), mz - nz * (toe - quaycut::KERB_W / 2)}, top - 0.05, ux, uz, half, quaycut::KERB_W / 2, quaycut::KERB_H + 0.05 - quaycut::CAP_UP, CAP, FIXED, &STONE_TOP, r, true, 320);
         else if (w.parapet ? *w.parapet > 0 : top - w.low >= QW_PARAPET_DROP) {
           const double in = w.parapet ? 0.24 - toe : QW_PARAPET_IN, tall = w.parapet ? jsMin(*w.parapet, quaycut::PARAPET) : (double)quaycut::PARAPET; const XZ pc{mx + nx * in, mz + nz * in};
           boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, tall, STONE, FIXED, &STONE_TOP, r, true, 320);
@@ -495,10 +495,10 @@ struct QuaysLayer {
         }
         continue;
       }
-      if (shelf && (cut ? top - QW_CAP_UP : w.top) - w.low >= BERGE_MIN_DROP) {
+      if (shelf && (cut ? top - quaycut::CAP_UP : w.top) - w.low >= BERGE_MIN_DROP) {
         const double rnd = hash01(jsRound(mx * 10), jsRound(mz * 10));
         if (rnd < len / BERGE_STAIR_PITCH) {
-          const double n = std::ceil(((cut ? top - QW_CAP_UP : w.top) - w.low) / BERGE_STAIR_RISE);
+          const double n = std::ceil(((cut ? top - quaycut::CAP_UP : w.top) - w.low) / BERGE_STAIR_RISE);
           for (double k = 0; k < n; k++) {
             const double along = (k + 0.5) * BERGE_STAIR_TREAD - len / 2;
             const XZ sp{mx + ux * along - nx * (BERGE_STAIR_W / 2), mz + uz * along - nz * (BERGE_STAIR_W / 2)};

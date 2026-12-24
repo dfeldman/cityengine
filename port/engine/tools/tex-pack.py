@@ -17,10 +17,12 @@ def fnvb(b):
     for c in b: h = ((h ^ c) * 1099511628211) & M
     return str(h)
 def raw(k): return open(S + '/' + k if not k.startswith('kits/') else H + '/' + k[5:], 'rb').read()
-for l in open(S + '/port/build/web/index.txt'):
+lines = open(S + '/port/build/web/index.txt').read().split('\n')[:-1]; listed = {l.split(' ', 1)[1] for l in lines}
+for a, _, fs in os.walk(H + '/avatarkit/public/mh/tex'): lines += [l for l in ('%d kits/%s/%s' % (os.path.getsize(a + '/' + f), a[len(H) + 1:], f) for f in fs if '.lo.' in f) if l.split(' ', 1)[1] not in listed]   # as web-pack.py adds them
+for l in lines:
     size, k = l.rstrip('\n').split(' ', 1); d = k[:k.rfind('/') + 1]
     if not re.search(r'\.(png|jpe?g|webp)$', k) or ' ' in k: continue
-    for r, flip, fmt, skip in RULES:
+    for r, flip, fmt, skip in RULES + ([(d, 'n', 'astc4', 0)] if d.startswith('kits/avatarkit/public/mh/tex/') and '.lo.' in k and d != 'kits/avatarkit/public/mh/tex/hair/' else []):   # (the people's small pictures)
         if d == r: jobs.append((fnv('/repo/' + k.replace('kits/', 'kits/home/', 1) + '|0|%s|%s|%s|mobile|s%d' % (size, flip, fmt, skip)), k, flip, fmt, skip))
 T = S + '/port/build/texweb/'; keys_ = [l.rstrip('\n').split(' ', 1)[1] for l in open(S + '/port/build/web/index.txt')]; have = set(keys_); also = []
 for k in keys_:   # the people (cast_port.cpp layer()) and the cars' paint (cars_real.h page()): their keys go by the files' contents

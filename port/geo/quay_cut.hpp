@@ -11,7 +11,8 @@
 namespace geo {
 namespace quaycut {
 TUNE(bool, ON, true);
-TUNE(double, PARAPET, 0.9);        // a street's parapet over the wall's top (with coping and cap 1.04 over the ground)
+TUNE(double, PARAPET, 0.9);        // a street's parapet over the wall's top (with coping and cap 0.99 over the ground)
+TUNE(double, CAP_UP, 0.03);        // the paving over the stone, above the ground
 TUNE(double, COPING_HW, 0.25);
 TUNE(double, KERB_H, 0.24); TUNE(double, KERB_W, 0.45);
 TUNE(double, HOLDS, 0.4);          // a wall whose ground stands less than this over its foot holds nothing
