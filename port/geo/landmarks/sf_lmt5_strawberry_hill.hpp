@@ -1,10 +1,13 @@
 // landmarks/sf/strawberry-hill.ts — huntingtonFalls, goldenGatePavilion, goldenGateCarousel, tideGaugeHouse. `// strawberry-hill.ts:N`.
 // NOT ported: musicConcourse (out.decks trees side channel). out.water pushes go to MeshBuilder.water.
 #pragma once
+#include <cstdio>
+#include <cstdlib>
 #include <array>
 #include <cmath>
 #include <string>
 #include <vector>
+#include "../tune.hpp"
 #include "kit.hpp"
 #include "../cliffs.hpp"
 #include "../rocks.hpp"
@@ -16,6 +19,7 @@
 namespace geo {
 namespace sf_lmt5_strawberry_hill_ts {
 
+TUNE(double, FALLS_LIP, 0.45);  // a lip over its ground, share of the tier's whole drop (1 = the old level beds)
 inline double h(double a, double b) { const double v = jsSin(a * 127.1 + b * 311.7) * 43758.5453; return v - std::floor(v); }  // :28
 
 // strawberry-hill.ts:30
@@ -31,10 +35,14 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   };
   auto zAt = [](double x) -> double { return -3 + ((x + 26) / 48) * 6; };  // :58
   std::array<std::array<double, 3>, 3> tiers = {{{-28, -15, g(-28, zAt(-28)) + 0.6}, {-14, -1, g(-14, zAt(-14)) - 0.5}, {0, 12, g(0, zAt(0)) - 0.5}}};  // :60
+  // (port) G9: each bed goes down towards its own ground by two small steps. Held level for its 13 m a tier stood 8 m over its foot and hid the falls above it
+  const auto lipOf = [&](size_t ti) { const double f = g(tiers[ti][1], zAt(tiers[ti][1])); return jsMin(tiers[ti][2], f + (tiers[ti][2] - f) * FALLS_LIP); };
+  const auto bedAt = [&](size_t ti, double x) { const double t = (x - tiers[ti][0]) / (tiers[ti][1] - tiers[ti][0]), d = tiers[ti][2] - lipOf(ti), a = jsMax(0, jsMin(1, (t - 0.30) / 0.05)), b = jsMax(0, jsMin(1, (t - 0.64) / 0.05)); return tiers[ti][2] - d * 0.5 * (a + b); };
+  if (std::getenv("ROCK_LOG")) for (size_t ti = 0; ti < 3; ti++) std::printf("FALLS tier %d top %.1f lip %.1f ground at x0 %.1f lip %.1f foot %.1f, sides %.1f %.1f\n", (int)ti, tiers[ti][2], lipOf(ti), g(tiers[ti][0], zAt(tiers[ti][0])), g(tiers[ti][1], zAt(tiers[ti][1])), g(tiers[ti][1] + 3, zAt(tiers[ti][1] + 3)), g(tiers[ti][1], zAt(tiers[ti][1]) - 7), g(tiers[ti][1], zAt(tiers[ti][1]) + 7));
   const double W = 8;
   double k = 0;
   for (size_t ti = 0; ti < tiers.size(); ti++) {  // :66
-    const double x0 = tiers[ti][0], xf = tiers[ti][1], top = tiers[ti][2];
+    const double x0 = tiers[ti][0], xf = tiers[ti][1], top = lipOf(ti);  // (port) top: the lip
     const double next = ti + 1 < tiers.size() ? tiers[ti + 1][2] : g(xf + 4, zAt(xf + 4));
     // (port) G9: one jointed face instead of the boxes: the bed from behind to the lip, then over it and down to the next pool; the channel (|z| < 2.2) stays free for the water
     const auto n2 = [](double a, double b, double scale) { return cliffs::patch(a + 400, b + 400, scale); };
@@ -43,18 +51,26 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
       const double z = (u * 2 - 1) * (W + 1), az = std::fabs(z), bank = jsMax(0, jsMin(1, (az - 2.0) / 1.6)), s = bank * bank * (3 - 2 * bank), vv = v * (NB + NF), jag = n2(z * 1.7, ti * 40 + vv * 0.9, 1.5) - 0.5;
       const double reach = 0.5 + s * (0.5 + 1.6 * n2(z, ti * 31, 2.3)); double x, y;  // how far the face stands out from the lip's line
       const double lift = -0.25 + s * (0.75 + (az / W) * 2.6 * n2(z + 9, ti * 17 + (vv <= NB ? vv : NB) * 2.0, 3.2));
-      if (vv <= NB) { const double t = vv / NB; x = x0 - 1.5 + (xf + reach * 0.75 - x0 + 1.5) * t + s * jag * 0.8; y = top + lift - (t == 0 ? 1.2 : 0) + s * jag * 0.3; }
+      if (vv <= NB) { static const double T[7] = {0, 0.34, 0.41, 0.66, 0.73, 0.88, 1}; const double t = T[(int)(vv + 0.5)]; x = x0 - 1.5 + (xf + reach * 0.75 - x0 + 1.5) * t + s * jag * 0.8; y = bedAt(ti, jsMin(x, xf)) + lift - (t == 0 ? 1.2 : 0) + s * jag * 0.3; }
       else { const double t = (vv - NB) / NF, ledge = std::floor(t * 3.999) / 4; y = top + lift + (next - 0.7 - top - lift) * t + (t < 1 ? s * jag * 0.35 : 0); x = xf + reach * (0.8 + 0.5 * t) + s * (ledge * 1.1 + jag * 0.8) + (1 - s) * 0.12 * jag; }
       const double cz = (vv <= NB ? zAt(x) : lipZ) + z; if (u == 0 || u == 1) y = jsMin(y, g(x, cz)) - 0.5;
       const double wet = 1 - jsMax(0, jsMin(1, (az - 2.4) / 1.6)), tone = (0.86 + 0.3 * n2(x * 2, z * 2 + y * 3, 2.1)) * (1 - 0.42 * wet), weed = wet * 0.5 + (n2(x + 70, z + y, 2.6) > 0.62 ? 0.35 : 0);
       const Rgb dry{0.36, 0.305, 0.25}, green{0.23, 0.27, 0.16}; for (int q = 0; q < 3; q++) c[q] = (dry[q] + (green[q] - dry[q]) * weed) * tone; p = {x, y, cz}; });
     for (int n = 0; n < 12; n++) {  // and large stones bedded in it, at the banks and the foot
       k++; const double sz = n % 2 ? 1 : -1, z = sz * (3.4 + h(k, 1) * (W - 3.4)), r = 0.9 + h(k, 2) * 0.9; const bool foot = n >= 8; const double x = foot ? xf + 2.2 + h(k, 3) * 1.2 : x0 + 1 + h(k, 3) * (xf - x0 - 1);
-      const double cz = zAt(x) + z, base = foot ? next : top + 0.3 + (std::fabs(z) / W) * 0.8; if (!foot && ti < 2 && std::fabs(x - xf + 2.5) < 2.2 && std::fabs(z) < 5) continue;  // the bridge
+      const double cz = zAt(x) + z, base = foot ? next : bedAt(ti, x) + 0.3 + (std::fabs(z) / W) * 0.8; if (!foot && ti < 2 && std::fabs(x - xf + 2.5) < 2.2 && std::fabs(z) < 5) continue;  // the bridge
       rocks::rock(out, x, cz, base - 0.9, base + r * (0.7 + 0.5 * h(k, 5)), r * 1.15, r * 0.95, h(k, 13) * M_PI, rockC(k), ROCK_TAG, k, rocks::LOW);
     }
     const double zc = zAt(xf);  // :99
-    out.quad({{{x0 + 2, top + 0.12, zAt(x0 + 2) + 1.2}, {xf + 0.9, top + 0.12, zc + 1.4}, {xf + 0.9, top + 0.12, zc - 1.4}, {x0 + 2, top + 0.12, zAt(x0 + 2) - 1.2}}}, {0, 1, 0}, UVQ, WATER, 0);  // :103
+    {  // the water on the bed: three reaches, a small moving step between them
+      const double L = xf - x0, at[4] = {x0 + 0.5, x0 + 0.30 * L, x0 + 0.64 * L, xf + 0.9};
+      for (int q = 0; q < 3; q++) {
+        const double a = at[q] + (q ? 1.0 : 0), b = at[q + 1], y = bedAt(ti, b < xf ? b - 0.05 : xf) + 0.12;
+        out.quad({{{a, y, zAt(a) + 1.3}, {b, y, zAt(b) + 1.4}, {b, y, zAt(b) - 1.4}, {a, y, zAt(a) - 1.3}}}, {0, 1, 0}, UVQ, WATER, 0);  // :103
+        const double drop = (tiers[ti][2] - top) * 0.5;
+        if (q < 2 && drop > 0.2) { out.water.push_back(water::sheetF({b, y, zAt(b) - 1.3}, {b, y, zAt(b) + 1.3}, 0.8, drop)); out.water.push_back(water::splashF({b + 1.1, y - drop + 0.1, zAt(b)}, 0.8)); }
+      }
+    }
     {  // :103 the falls themselves, MOVING: each a sheet leaving the lip eastward, white where it lands
       const double rib0[2][2] = {{-0.8, 1.0}, {0.8, 0.7}}, rib1[1][2] = {{-0.2, 1.6}};
       const int nrib = ti == 0 ? 2 : 1;
@@ -69,13 +85,13 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
       k++;
       const double x = x0 + h(k, 1) * (xf - x0 + 1);
       const double z = (h(k, 2) < 0.5 ? -1 : 1) * (1.8 + h(k, 3) * (W - 1.5));
-      const double y = top + (std::fabs(z) / W > 0.35 ? 0.6 + (std::fabs(z) / W) * 1.5 * h(k, 5) : 0);
+      const double y = bedAt(ti, jsMin(x, xf)) + (std::fabs(z) / W > 0.35 ? 0.6 + (std::fabs(z) / W) * 1.5 * h(k, 5) : 0);
       if (n % 3) continue;  // (port) G9: a fern or bracken of the library (24 and 42 triangles), a third as many, instead of a flat-sided green prism
       PlantReq q; q.x = x; q.z = zAt(x) + z; q.species = n % 2 ? "bracken" : "fern"; q.h = 0.7 + 0.6 * h(k, 6); q.spin = h(k, 7) * M_PI * 2; q.hasDy = true; q.dy = y - g(q.x, q.z); out.plants.push_back(q);
     }
   }
   for (int bi = 0; bi < 2; bi++) {  // :128
-    const double bx = tiers[bi][1] - 2.5, top = tiers[bi][2];
+    const double bx = tiers[bi][1] - 2.5, top = lipOf(bi);
     const double zc = zAt(bx), y = top + 0.9, half = 3.4;
     box(out, bx, y, zc, 0.8, 0.07, half, WOOD, 0);
     for (double sx : {-0.75, 0.75}) {

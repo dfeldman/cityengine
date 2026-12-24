@@ -172,6 +172,8 @@ class CityFreeWorld : public FreeWorld {
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) {
       const FreeTile::Edge& e = *q.second; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk) continue;
       const double off = lat - e.half; if (off < low) { low = off; under = &e; }
+      if (e.heights && (u <= 0 || u >= 1)) {   // (port) past its end, where the way's next piece holds the place: that one speaks (else a slope or a crest rode up to .15 m over the deck)
+        const auto& all = q.first->edges; const FreeTile::Edge* o = u >= 1 ? &e + 1 : &e - 1; if (!all.empty() && o >= all.data() && o < all.data() + all.size() && o->heights && (u >= 1 ? o->ax == e.bx && o->az == e.bz : o->bx == e.ax && o->bz == e.az)) { double v, l2; along(*o, x, z, v, l2); if (u >= 1 ? v > 0 : v < 1) continue; } }
       if (!e.heights || isShaft(e.ya, e.yb, std::hypot(e.bx - e.ax, e.bz - e.az))) continue; double y = e.ya + (e.yb - e.ya) * u + pastEnd(e.ax, e.az, e.bx, e.bz, e.ya, e.yb, x, z); if (y > nearY + GROUND_STEP + DECK_GAP) continue;
       bool deck = false;
       if (e.deck || std::fabs(y - T) > DECK_GAP) { const double Tc = height(e.ax + (e.bx - e.ax) * u, e.az + (e.bz - e.az) * u); deck = std::fabs(y - Tc) > DECK_GAP || (e.deck && std::fabs(y - Tc) > 0.3); if (!deck && std::fabs(T - Tc) < 0.5) y += T - Tc; else if (!deck && T < y && lat > e.half) y = T; }   // a street on the ground follows it across its width (frame.hpp groundY)

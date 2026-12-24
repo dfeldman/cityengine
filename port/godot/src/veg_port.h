@@ -656,6 +656,8 @@ class VegShared {
       out.inst += a.g.n; if (a.g.tier == 0 || a.g.tier == 4 || a.g.tier == 5) out.tris += (long)a.g.n * a.g.tris;
       out.groups.push_back(std::move(a.g));
     }
+    if (C.log) { long n = 0, lv[3] = {0, 0, 0}; for (const auto& g : out.groups) if (g.tier >= 20 && g.tier < 23) { lv[g.tier - 20] += (long)g.n * g.tris; if (g.tier == 20) n += g.n; }   // the library's rocks: how many, triangles if all were drawn at each level (G9)
+      if (n) UtilityFunctions::print(String("VEG rocks ") + String::num_int64(tx) + "_" + String::num_int64(tz) + " n " + String::num_int64(n) + " tris " + String::num_int64(lv[0]) + " " + String::num_int64(lv[1]) + " " + String::num_int64(lv[2])); }
     out.ms = (long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
     stats.trees += out.trees; stats.palms += out.palms; stats.plants += out.plants; stats.inst += out.inst; stats.groups += (long)out.groups.size(); stats.ms += out.ms; stats.tiles++;
     stats.maxMs = std::max<long>(stats.maxMs, out.ms);

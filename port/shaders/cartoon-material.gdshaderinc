@@ -136,22 +136,7 @@ vec3 dressed(vec3 c, vec3 n) {
 // along the face, so every building is cut from the same brick and stone. Detail fades with distance, where it
 // would only shimmer. NOTE no semicolons in comments here.
 float nearFade(float a, float b) { return 1.0 - smoothstep(a, b, vDepth); }
-// (port, G9) what the low shapes leave out: x a tone (joints dark, beds in turn light and dark, grain), y how much moss. Seen near only; the outline is the mesh's.
-vec2 rock_detail(vec3 p, vec3 n, float near) {
-  float warp = vnoise(p.xz * 0.35) * 2.2 + vnoise(p.zy * 0.6) * 1.3;
-  float bed = p.y * 1.9 + warp + (p.x + p.z * 0.6) * 0.22, side = 1.0 - smoothstep(0.55, 0.9, abs(n.y));
-  float layer = fract(bed), tone = 0.9 + 0.22 * vnoise(vec2(floor(bed) * 7.3, 2.0));
-  float seam = smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.9, 1.0, layer) * 0.5);
-  seam = mix(1.0, seam, smoothstep(0.45, 0.7, vnoise(p.xz * 0.5 + p.y * 0.4 + 60.0)));   // a bed shows here and there only: whole courses read as masonry
-  vec2 q = abs(n.x) > abs(n.z) ? p.zy : p.xy; q = mix(p.xz, q, step(abs(n.y), 0.75));
-  // joints: two sets of steep straight breaks, each bed's shifted and many missing (level lines of a noise read as a map's contours)
-  float b = floor(bed), u = q.x + q.y * 0.18 + b * 2.37 + vnoise(q * 1.4) * 0.9, k = floor(u * 0.55), f1 = fract(u * 0.55);
-  float miss = step(0.72, fract(sin(k * 91.7 + b * 47.3) * 4375.85)), wide = 0.02 + 0.05 * vnoise(q * 2.1);
-  float crack = 1.0 - miss * (1.0 - smoothstep(0.0, wide, min(f1, 1.0 - f1))) * side;
-  tone = mix(1.0, tone * mix(0.62, 1.0, seam), side * 0.8) * mix(1.0, mix(0.68, 1.0, crack), near);
-  float moss = smoothstep(0.5, 0.95, n.y) * smoothstep(0.52, 0.72, vnoise(p.xz * 0.7 + 5.0) * 0.7 + vnoise(p.xz * 3.1) * 0.3);
-  return vec2(tone, moss);
-}
+#include "./rock-detail.gdshaderinc"
 // cartoon-material.ts:196
 vec2 faceCoords(vec3 n) {
   if (abs(n.y) > 0.7) return vWorld.xz;
@@ -638,7 +623,7 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid, inout float gEmit, inout vec3 gBump)
     vec3 r2 = texture(rockTex, q2.zy).rgb * w.x + texture(rockTex, q2.xz).rgb * w.y + texture(rockTex, q2.xy).rgb * w.z;
     vec3 rock = mix(r, r2, 0.4);
     rock = mix(bjs_v3(dot(rock, vec3(0.333))), rock, 0.3);
-    vec2 rd = rock_detail(vWorld, n, nearFade(25.0, 70.0));
+    vec3 rb; vec2 rd = rk_detail(vWorld, n, nearFade(25.0, 70.0), r.g, rb); gBump += rb;
     vec3 lit_r = c * rock * 1.8 * rd.x;
     return mix(lit_r, vec3(0.2, 0.25, 0.12) * (0.6 + 0.8 * r.g), rd.y * 0.55);
   }

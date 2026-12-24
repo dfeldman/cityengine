@@ -11,3 +11,184 @@
 # After an edit run  zsh tools/foot-low.sh  (about a minute, on builder): it writes geo/ride/foot_low_data.hpp, which deck, ride graph and collision all read; then build the game.
 waterfowl-pond | 37.768208,-122.470168 | boardwalk | 0.65 | - | plain | Botanical Garden, Waterfowl Pond: owner says just over the surface of the pond; a 2010 photograph shows the garden's plain wooden boardwalks close by, none of this bridge was found
 tea-garden-d4 | 37.770248,-122.470155 | tea-arch | 2.7 | - | post | Japanese Tea Garden: floated without ends (owner's list D4)
+# ---- survey of 23 December (San Francisco bridges, survey; all in one sweep, build/live/bridges-sf/write.py). known = the KIND is from the source named; every HEIGHT here is judged from what lies under it.
+sf-1 | 37.815884,-122.529050 | steel | - | - | post | judged: Point Bonita footbridge (path name in OSM; suspension bridge from memory, not looked up); WANTS: suspension; 48 m long, now up to 15.1 m
+sf-2 | 37.816286,-122.528890 | timber | 1.5 | - | post | judged: short approach bridge on the Point Bonita path, bare ground; 22 m long, now up to 3.7 m
+sf-8 | 37.831945,-122.526112 | boardwalk | 1.0 | - | plain | judged: over the lagoon's edge; 15 m long, now up to 2.8 m
+sf-21 | 37.832481,-122.515048 | timber | 1.2 | - | plain | judged: small stream; 20 m long, now up to 3.0 m
+sf-29 | 37.770210,-122.509761 | none | - | - | - | judged: road underpass at JFK Drive: the path beneath is not sunk; 23 m long, now up to 0.9 m
+sf-30 | 37.770054,-122.509792 | none | - | - | - | judged: as above, other side; 26 m long, now up to 1.0 m
+sf-32 | 37.784719,-122.505423 | timber | 0.3 | - | curb | judged: step over a gully; 8 m long, now up to 0.3 m
+sf-33 | 37.783945,-122.505092 | timber | 1.0 | - | plain | known: wood (OSM surface); bare ground; 13 m long, now up to 2.8 m
+sf-38 | 37.768683,-122.502067 | timber | 0.3 | - | curb | judged: bare ground; 6 m long, now up to 0.1 m
+sf-39 | 37.783568,-122.502068 | boardwalk | 0.4 | - | curb | known: boardwalk (OSM); 8 m long, now up to 1.0 m
+sf-44 | 37.767572,-122.498934 | timber | 0.4 | - | curb | judged: stream, 3 m; 3 m long, now up to 0.1 m
+sf-45 | 37.767534,-122.498706 | timber | 0.4 | - | curb | judged: stream, 3 m; 3 m long, now up to 0.0 m
+sf-55 | 37.778366,-122.497145 | boardwalk | 0.3 | - | curb | known: boardwalk (OSM); 3 m long, now up to 0.0 m
+sf-72 | 37.787946,-122.490730 | none | - | - | - | judged: China Beach: a building's terrace; one end free at 6.2 m; 9 m long, now up to 9.1 m
+sf-73 | 37.828211,-122.490274 | timber | 0.3 | - | curb | judged: bare ground; 6 m long, now up to 0.2 m
+sf-93 | 37.793740,-122.483184 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); bluff; 79 m long, now up to 9.3 m
+sf-95 | 37.799286,-122.480650 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); bluff, slope below falsifies the height; 19 m long, now up to 21.7 m
+sf-98 | 37.770782,-122.479115 | stone | - | - | - | judged: over JFK Drive and a path, clear 6.1; WANTS: concrete; 37 m long, now up to 6.5 m
+sf-99 | 37.796093,-122.479034 | timber | 0.3 | - | curb | known: wood (OSM material); 6 m long, now up to 0.3 m
+sf-100 | 37.828883,-122.480022 | none | - | - | - | judged: over a service road by the Golden Gate's north end; mapped outline; 49 m long, now up to 19.6 m
+sf-107 | 37.767940,-122.476443 | stone | 2.4 | - | - | known: Rustic Bridge, stone (web: built 1892-93, boulder faced); that this southern one is it: judged by place; 23 m long, now up to 2.4 m
+sf-108 | 37.795028,-122.476413 | boardwalk | 0.6 | - | plain | known: wooden boardwalk (OSM); 14 m long, now up to 3.3 m
+sf-109 | 37.805786,-122.476630 | boardwalk | 0.8 | - | plain | known: wood (OSM surface); bare ground; 33 m long, now up to 3.4 m
+sf-113 | 37.768811,-122.474306 | stone | 0.6 | - | none | judged: stream at Huntington Falls, 5 m; 5 m long, now up to 0.6 m
+sf-114 | 37.769480,-122.474641 | stone | 3.0 | - | - | known: Roman Bridge, concrete, plain (web); that this northern one is it: judged by place; WANTS: smooth concrete; 24 m long, now up to 4.7 m
+sf-115 | 37.768859,-122.473985 | stone | 0.8 | - | none | judged: stream at Huntington Falls, 10 m; 10 m long, now up to 1.0 m
+sf-116 | 37.768268,-122.473639 | timber | 0.4 | - | curb | judged: stream, 5 m; 5 m long, now up to 0.1 m
+sf-119 | 37.833938,-122.474571 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); 94 m long, now up to 4.1 m
+sf-121 | 37.766378,-122.471653 | boardwalk | 0.3 | - | curb | judged: pond edge, woodchip path; deck lies at water level now; 2 m long, now up to 0.0 m
+sf-122 | 37.766568,-122.471765 | boardwalk | 0.3 | - | curb | known: wood (OSM); deck lies at water level now; 5 m long, now up to 0.0 m
+sf-123 | 37.799733,-122.472852 | timber | 1.5 | - | post | judged: with steps, bare ground; 22 m long, now up to 4.4 m
+sf-124 | 37.832548,-122.472858 | none | - | - | - | judged: Battery Yates: lies on the ground; 12 m long, now up to 0.0 m
+sf-127 | 37.770167,-122.469849 | tea-arch | 1.8 | - | - | known: Drum Bridge (OSM name); steep half-round arch, a 7.5 % slope is too flat for it; 6 m long, now up to 1.0 m
+sf-133 | 37.800495,-122.470628 | none | - | - | - | judged: Schofield Road over Dragonfly Creek in a pipe; 11 m long, now up to 0.5 m
+sf-134 | 37.766795,-122.468118 | boardwalk | 0.5 | - | plain | known: wooden boardwalk (OSM); 29 m long, now up to 2.8 m
+sf-135 | 37.798060,-122.467333 | timber | 0.3 | - | curb | judged: Park Trail, bare ground; 6 m long, now up to 0.3 m
+sf-136 | 37.797723,-122.467596 | timber | 0.3 | - | curb | judged: bare ground; 10 m long, now up to 0.3 m
+sf-141 | 37.805321,-122.467117 | boardwalk | 0.8 | - | plain | judged: bare ground, Presidio north shore; 15 m long, now up to 2.0 m
+sf-142 | 37.805555,-122.466921 | boardwalk | 1.0 | - | plain | judged: one end free at 2.1 m; path beneath a service road's line; 12 m long, now up to 2.1 m
+sf-144 | 37.804822,-122.464905 | boardwalk | 0.8 | - | plain | known: wooden boardwalk (OSM); lookout, one end free; 46 m long, now up to 2.6 m
+sf-146 | 37.752998,-122.456010 | overpass | - | - | - | judged: over a main road; 96 m long, now up to 7.5 m
+sf-148 | 37.768996,-122.454951 | none | - | - | - | known: Alvord Lake Bridge's pavement (OSM name); the bridge is a concrete arch, path in a tunnel; 7 m long, now up to 0.2 m
+sf-149 | 37.769036,-122.454793 | none | - | - | - | known: as above, other pavement; 7 m long, now up to 0.9 m
+sf-150 | 37.797743,-122.454399 | boardwalk | 0.8 | - | plain | known: Lovers' Lane, wooden boardwalk (OSM), El Polin creek; 52 m long, now up to 3.5 m
+sf-153 | 37.802184,-122.453966 | steel | 1.2 | - | plain | known: metal deck (OSM), marsh; 31 m long, now up to 3.2 m
+sf-154 | 37.804858,-122.453965 | boardwalk | 1.0 | - | plain | known: wood (OSM), marsh; 71 m long, now up to 2.8 m
+sf-158 | 37.804233,-122.453723 | none | - | - | - | judged: pavement of Mason Street's bridge, goes with the road; 22 m long, now up to 2.0 m
+sf-161 | 37.803847,-122.452445 | steel | 1.2 | - | plain | known: metal deck (OSM), Tennessee Hollow marsh; 22 m long, now up to 2.0 m
+sf-163 | 37.799676,-122.449274 | timber | 0.5 | - | curb | judged: stream; 8 m long, now up to 0.5 m
+sf-164 | 37.800274,-122.448761 | stone | 0.4 | - | none | known: paving stones (OSM); stream and pond; 8 m long, now up to 0.1 m
+sf-166 | 37.805511,-122.447286 | boardwalk | 1.2 | - | plain | judged: pier over water, one end free; 60 m long, now up to 1.8 m
+sf-169 | 37.752209,-122.442817 | overpass | - | - | - | judged: over Market Street; 160 m long, now up to 15.2 m
+sf-170 | 37.756387,-122.440993 | overpass | - | - | - | judged: over Market Street; 89 m long, now up to 9.7 m
+sf-171 | 37.762170,-122.435739 | none | - | - | - | judged: Harvey Milk Plaza: edge of the station's pit; 34 m long, now up to 4.7 m
+sf-176 | 37.784354,-122.433046 | none | - | - | - | judged: pavement of Fillmore Street over Geary, goes with the road; 26 m long, now up to 6.5 m
+sf-177 | 37.784385,-122.432844 | none | - | - | - | judged: as above; 26 m long, now up to 6.5 m
+sf-178 | 37.784741,-122.431029 | overpass | - | - | - | judged: Geary at Webster; WANTS: plain concrete with solid sides (unsure); 137 m long, now up to 6.0 m
+sf-179 | 37.785099,-122.431313 | none | - | - | - | known: indoors (OSM): a building over Webster Street; WANTS: building bridge; 36 m long, now up to 5.9 m
+sf-180 | 37.790869,-122.431989 | none | - | - | - | judged: threshold of a building; 7 m long, now up to 0.2 m
+sf-181 | 37.759711,-122.427985 | steel | - | - | post | judged: over the tram cutting beside Dolores Park; rails not found under it in the data; 17 m long, now up to 6.1 m
+sf-182 | 37.783907,-122.425315 | none | - | - | - | judged: terrace on a podium, not a bridge; 304 m long, now up to 6.7 m
+sf-184 | 37.784933,-122.425523 | none | - | - | - | judged: paved terrace; 50 m long, now up to 1.5 m
+sf-187 | 37.827053,-122.424337 | none | - | - | - | judged: Alcatraz, on a building's level; 6 m long, now up to 0.9 m
+sf-189 | 37.805904,-122.423164 | none | - | - | - | judged: threshold; 7 m long, now up to 0.2 m
+sf-190 | 37.809105,-122.421442 | boardwalk | 1.8 | - | plain | judged: pier, one end free; 27 m long, now up to 2.7 m
+sf-191 | 37.826999,-122.422052 | none | - | - | - | judged: Alcatraz, over the service road; 17 m long, now up to 5.5 m
+sf-192 | 37.827139,-122.422222 | none | - | - | - | judged: Alcatraz; 6 m long, now up to 1.1 m
+sf-194 | 37.803665,-122.420225 | timber | 1.0 | - | post | known: wooden stairs (OSM: Bruce's Stairs); 26 m long, now up to 6.2 m
+sf-195 | 37.804365,-122.421467 | boardwalk | 0.8 | - | post | known: wood (OSM); on the park's slope; 133 m long, now up to 7.3 m
+sf-196 | 37.826691,-122.421002 | boardwalk | 0.8 | - | curb | judged: landing stage; 8 m long, now up to 0.5 m
+sf-198 | 37.796322,-122.418385 | none | - | - | - | judged: pavement of Hyde Street's bridge, goes with the road; 21 m long, now up to 5.6 m
+sf-199 | 37.796298,-122.418586 | none | - | - | - | judged: as above; 21 m long, now up to 5.6 m
+sf-202 | 37.809269,-122.415195 | steel | 1.8 | - | post | judged: gangway, one end free; 12 m long, now up to 2.1 m
+sf-203 | 37.809394,-122.415081 | steel | 1.8 | - | post | judged: gangway, one end free; 38 m long, now up to 2.4 m
+sf-204 | 37.809207,-122.412415 | boardwalk | 0.8 | - | curb | judged: jetty; 10 m long, now up to 0.3 m
+sf-205 | 37.809368,-122.412114 | boardwalk | 0.8 | - | curb | judged: jetty; 10 m long, now up to 0.2 m
+sf-207 | 37.808247,-122.410538 | overpass | - | - | post | judged: over The Embarcadero at Pier 39, with stairs; 122 m long, now up to 6.0 m
+sf-208 | 37.808925,-122.411114 | boardwalk | 1.8 | - | plain | judged: pier; 19 m long, now up to 1.8 m
+sf-209 | 37.808864,-122.410773 | boardwalk | 0.8 | - | plain | judged: pier; 11 m long, now up to 0.5 m
+sf-210 | 37.809014,-122.410048 | timber | - | - | post | known: wood (OSM); upper level at Pier 39; 15 m long, now up to 5.3 m
+sf-211 | 37.809771,-122.410347 | none | - | - | - | judged: Pier 39 deck, lies on the model's level; 10 m long, now up to -0.2 m
+sf-212 | 37.810175,-122.410472 | none | - | - | - | judged: as above; 8 m long, now up to -0.2 m
+sf-213 | 37.810342,-122.410518 | none | - | - | - | judged: as above; 6 m long, now up to -0.2 m
+sf-218 | 37.810985,-122.410744 | none | - | - | - | judged: as above; 6 m long, now up to -0.2 m
+sf-219 | 37.811091,-122.410796 | none | - | - | - | judged: as above; 9 m long, now up to -0.2 m
+sf-223 | 37.784143,-122.408420 | none | - | - | - | judged: 0.6 m over a path line: two levels of one plaza; 12 m long, now up to 0.8 m
+sf-224 | 37.762234,-122.405959 | overpass | - | - | - | judged: 18th Street, over US 101; 100 m long, now up to 7.6 m
+sf-235 | 37.754432,-122.403060 | none | - | - | - | judged: pavement of 23rd Street over US 101, goes with the road; 39 m long, now up to 6.6 m
+sf-236 | 37.756862,-122.403505 | overpass | - | - | - | judged: over US 101, cage seen in the game already; 50 m long, now up to 8.2 m
+sf-240 | 37.793359,-122.403849 | none | - | - | - | judged: threshold; 10 m long, now up to 0.1 m
+sf-242 | 37.806834,-122.404316 | steel | 1.8 | - | post | known: metal (OSM); gangway; 13 m long, now up to 2.7 m
+sf-243 | 37.752334,-122.402878 | overpass | - | - | - | judged: over US 101 and a ramp; data gives 2.7 m over one carriageway at an end; 61 m long, now up to 6.7 m
+sf-245 | 37.754559,-122.403074 | none | - | - | - | judged: pavement of 23rd Street over US 101; 39 m long, now up to 6.3 m
+sf-247 | 37.783820,-122.402001 | steel | - | - | post | judged: Howard Street at the convention centre; mapped outline; 75 m long, now up to 6.0 m
+sf-248 | 37.783358,-122.400990 | none | - | - | - | judged: threshold; 10 m long, now up to 0.0 m
+sf-249 | 37.783444,-122.401085 | none | - | - | - | judged: threshold; 4 m long, now up to 0.0 m
+sf-250 | 37.784122,-122.402264 | none | - | - | - | judged: Yerba Buena Gardens terrace; 13 m long, now up to 5.5 m
+sf-251 | 37.784652,-122.401523 | none | - | - | - | judged: terrace stairs; 14 m long, now up to 2.0 m
+sf-252 | 37.784325,-122.401398 | none | - | - | - | judged: both ends free at 5.6 m: inside the convention centre's buildings; WANTS: building bridge; 44 m long, now up to 5.6 m
+sf-253 | 37.784726,-122.401517 | none | - | - | - | judged: lies on the ground; 20 m long, now up to 0.0 m
+sf-254 | 37.802654,-122.401282 | stone | 0.3 | - | none | judged: Levi's Plaza, step over the fountain; 4 m long, now up to 0.0 m
+sf-258 | 37.783123,-122.401609 | none | - | - | - | judged: roof garden's edge; 199 m long, now up to 6.2 m
+sf-259 | 37.788099,-122.398447 | none | - | - | - | judged: transit centre's roof park; 1279 m long, now up to 20.7 m
+sf-260 | 37.795716,-122.398234 | none | - | - | - | judged: Embarcadero Center and Golden Gateway upper walks: a network of terraces; 2459 m long, now up to 13.0 m
+sf-261 | 37.798269,-122.398597 | steel | - | - | post | judged: Golden Gateway, over a street; WANTS: concrete; 25 m long, now up to 5.6 m
+sf-262 | 37.797909,-122.399121 | none | - | - | - | judged: 2.0 m over a path line in Sydney Walton Square; 13 m long, now up to 2.0 m
+sf-274 | 37.796592,-122.397652 | none | - | - | - | judged: plaza level; 96 m long, now up to 12.9 m
+sf-275 | 37.798017,-122.398116 | none | - | - | - | judged: lies on the ground; 15 m long, now up to 0.0 m
+sf-276 | 37.801714,-122.398140 | steel | 1.5 | - | post | known: Fog Bridge (OSM name), between the piers; 46 m long, now up to 1.5 m
+sf-277 | 37.802457,-122.397026 | steel | 1.2 | - | post | judged: pier link; 13 m long, now up to 0.9 m
+sf-278 | 37.802603,-122.396788 | steel | 1.5 | - | post | judged: pier link; 7 m long, now up to 1.9 m
+sf-290 | 37.794696,-122.396042 | none | - | - | - | judged: plaza; 20 m long, now up to 2.0 m
+sf-291 | 37.797451,-122.394839 | steel | 2.0 | - | post | judged: ferry landing; 23 m long, now up to 3.6 m
+sf-292 | 37.798217,-122.394248 | steel | 2.0 | - | post | judged: ferry gangway, end free at 5.0 m; 36 m long, now up to 5.0 m
+sf-293 | 37.798456,-122.394867 | steel | 2.0 | - | post | judged: ferry gangway, end free at 4.8 m; 29 m long, now up to 5.1 m
+sf-294 | 37.798649,-122.394458 | steel | 2.0 | - | post | judged: ferry gangway, end free at 5.0 m; 40 m long, now up to 5.0 m
+sf-295 | 37.799742,-122.394971 | boardwalk | 2.2 | - | post | judged: pier promenade; WANTS: concrete pier; 375 m long, now up to 3.2 m
+sf-298 | 37.755055,-122.392532 | none | - | - | - | known: pavement of 23rd Street Overhead (OSM); 24 m long, now up to 6.4 m
+sf-299 | 37.755196,-122.392492 | none | - | - | - | known: as above; 29 m long, now up to 6.4 m
+sf-303 | 37.757619,-122.392429 | none | - | - | - | known: pavement of 22nd Street Overhead (OSM); 36 m long, now up to 4.8 m
+sf-304 | 37.757771,-122.392443 | none | - | - | - | known: as above; 36 m long, now up to 4.4 m
+sf-309 | 37.764180,-122.392897 | none | - | - | - | judged: pavement of Mariposa Street's bridge; 43 m long, now up to 6.8 m
+sf-312 | 37.775068,-122.392328 | steel | 2.5 | - | post | known: 4th Street Bridge's pavement, wood deck, movable (OSM); 13.5 m over the creek now; 57 m long, now up to 13.5 m
+sf-313 | 37.774947,-122.392446 | steel | 2.5 | - | post | known: as above, other pavement; 64 m long, now up to 13.5 m
+sf-321 | 37.794543,-122.391612 | steel | 1.8 | - | post | judged: ferry gangway; 35 m long, now up to 2.1 m
+sf-322 | 37.794910,-122.391942 | steel | 1.8 | - | post | judged: ferry gangway; 35 m long, now up to 2.1 m
+sf-323 | 37.796608,-122.393628 | steel | 2.0 | - | post | known: metal (OSM); gangway; 30 m long, now up to 4.3 m
+sf-324 | 37.795796,-122.392312 | steel | 1.5 | - | post | known: roofed (OSM); landing stage; WANTS: roof; 10 m long, now up to 2.2 m
+sf-325 | 37.795566,-122.392849 | steel | 1.2 | - | post | known: roofed (OSM); landing stage; WANTS: roof; 10 m long, now up to 1.4 m
+sf-333 | 37.776791,-122.390125 | none | - | - | - | known: Lefty O'Doul Bridge's pavement (OSM), movable; height plausible; 46 m long, now up to 2.7 m
+sf-334 | 37.776683,-122.390340 | none | - | - | - | known: as above; 46 m long, now up to 2.0 m
+sf-337 | 37.785308,-122.390836 | none | - | - | - | judged: pavement of Bryant Street's bridge, end 12 m off; 81 m long, now up to 12.1 m
+sf-338 | 37.787531,-122.391297 | none | - | - | - | known: pavement of Harrison Street's bridge (OSM), end 7.8 m off; 51 m long, now up to 8.0 m
+sf-339 | 37.787389,-122.391122 | none | - | - | - | known: as above, end 8.0 m off; 52 m long, now up to 8.2 m
+sf-341 | 37.794179,-122.391274 | steel | 2.0 | - | post | known: metal (OSM); pier gangway; 52 m long, now up to 3.2 m
+sf-342 | 37.762791,-122.387232 | none | - | - | - | judged: Crane Cove Park, on the ground; 9 m long, now up to 0.0 m
+sf-343 | 37.769947,-122.388288 | none | - | - | - | judged: stairs; 13 m long, now up to 2.0 m
+sf-344 | 37.770220,-122.387926 | boardwalk | 0.8 | - | post | judged: shore walk; 81 m long, now up to 2.0 m
+sf-345 | 37.775042,-122.386890 | steel | 1.5 | - | post | judged: shore to jetty; 31 m long, now up to 2.6 m
+sf-346 | 37.778210,-122.387380 | boardwalk | 0.8 | - | curb | judged: marina jetty; 26 m long, now up to 1.0 m
+sf-347 | 37.778101,-122.387751 | boardwalk | 0.8 | - | curb | judged: marina jetty; 27 m long, now up to 1.0 m
+sf-348 | 37.779208,-122.387516 | boardwalk | 0.8 | - | curb | judged: marina jetty; 21 m long, now up to 0.8 m
+sf-349 | 37.780411,-122.387624 | boardwalk | 0.8 | - | curb | judged: marina jetty; 53 m long, now up to 0.8 m
+sf-350 | 37.781395,-122.387663 | boardwalk | 0.8 | - | curb | judged: marina jetty; 14 m long, now up to 1.0 m
+sf-351 | 37.781480,-122.386986 | steel | 1.5 | - | post | judged: marina gangway; 54 m long, now up to 4.1 m
+sf-354 | 37.771659,-122.386335 | steel | 0.8 | - | post | known: metal (OSM); deck lies at water level now; 7 m long, now up to 0.0 m
+sf-355 | 37.772381,-122.386701 | steel | 1.5 | - | post | known: metal (OSM); jetty gangway; 23 m long, now up to 2.9 m
+sf-359 | 37.816434,-122.372639 | boardwalk | 0.8 | - | post | judged: Clipper Cove jetty; 101 m long, now up to 1.3 m
+sf-360 | 37.816127,-122.370733 | boardwalk | 0.6 | - | curb | judged: Clipper Cove jetty; deck lies at water level now; 11 m long, now up to 0.0 m
+sf-361 | 37.816340,-122.370048 | boardwalk | 0.8 | - | curb | judged: Clipper Cove jetty; 21 m long, now up to 0.9 m
+sf-7 | 37.831954,-122.526057 | none | - | - | - | judged: road: Bunker Road over the lagoon's outlet; about 2 m would do; WANTS: concrete road bridge; 16 m long, now up to 2.8 m
+sf-31 | 37.770147,-122.509784 | none | - | - | - | judged: road: JFK Drive over a path, 0.5 m headroom; 22 m long, now up to 0.8 m
+sf-54 | 37.764581,-122.496012 | none | - | - | - | judged: road: Lincoln Way, mapped outline; 73 m long, now up to 7.1 m
+sf-62 | 37.764670,-122.496019 | none | - | - | - | judged: road: Lincoln Way, mapped outline; 73 m long, now up to 7.8 m
+sf-137 | 37.801186,-122.468578 | boardwalk | 0.8 | - | plain | known: wood (OSM), Presidio Promenade, cycle way; 19 m long, now up to 3.0 m
+sf-145 | 37.770562,-122.459703 | none | - | - | - | judged: road: Nancy Pelosi Drive, tunnel beneath; WANTS: stone arch faces; 9 m long, now up to 0.5 m
+sf-147 | 37.769014,-122.454879 | none | - | - | - | known: road: Alvord Lake Bridge (OSM), concrete arch; WANTS: stone arch faces; 7 m long, now up to 0.4 m
+sf-155 | 37.805539,-122.454207 | boardwalk | 0.8 | - | plain | known: wood (OSM), cycle way; mapped outline; 26 m long, now up to 2.0 m
+sf-156 | 37.804348,-122.453743 | boardwalk | 1.0 | - | plain | judged: cycle way beside Mason Street over the creek; 23 m long, now up to 2.2 m
+sf-157 | 37.804274,-122.453731 | stone | 1.5 | - | - | judged: road: Mason Street over the creek; WANTS: concrete road bridge; 22 m long, now up to 2.0 m
+sf-175 | 37.784370,-122.432936 | none | - | - | - | judged: road: Fillmore Street over Geary, height right; 34 m long, now up to 6.5 m
+sf-197 | 37.796309,-122.418478 | none | - | - | - | judged: road: Hyde Street, height right; 21 m long, now up to 6.1 m
+sf-244 | 37.754493,-122.403066 | none | - | - | - | judged: road: 23rd Street over US 101, height right; 39 m long, now up to 6.5 m
+sf-264 | 37.771556,-122.398334 | boardwalk | 0.4 | - | curb | known: wood (OSM), cycle way over a drain; 11 m long, now up to 0.0 m
+sf-297 | 37.755129,-122.392497 | none | - | - | - | known: road: 23rd Street Overhead (OSM); 30 m long, now up to 6.4 m
+sf-302 | 37.757697,-122.392436 | none | - | - | - | known: road: 22nd Street Overhead (OSM); 4.6 m; 36 m long, now up to 4.6 m
+sf-307 | 37.764091,-122.392863 | none | - | - | - | judged: road: Mariposa Street; 42 m long, now up to 6.2 m
+sf-311 | 37.775032,-122.392375 | steel | 2.5 | - | - | known: road: 4th Street Bridge, movable (OSM); 13.5 m over the creek now; 57 m long, now up to 13.5 m
+sf-327 | 37.760311,-122.391474 | none | - | - | - | judged: road: 20th Street over I-280 and the railway; 21 m at its highest, looks too much; 245 m long, now up to 21.2 m
+sf-328 | 37.762853,-122.391924 | none | - | - | - | judged: road: 18th Street; 18 m at its highest, looks too much; 174 m long, now up to 18.4 m
+sf-329 | 37.776744,-122.390190 | none | - | - | - | known: road: Lefty O'Doul Bridge (OSM), movable; height right; 45 m long, now up to 2.6 m
+sf-330 | 37.776764,-122.390149 | none | - | - | - | known: as above, cycle way; 44 m long, now up to 2.7 m
+sf-331 | 37.776715,-122.390247 | none | - | - | - | known: as above; 45 m long, now up to 2.2 m
+sf-332 | 37.776685,-122.390312 | none | - | - | - | known: as above; 44 m long, now up to 1.9 m
+sf-335 | 37.785343,-122.390893 | none | - | - | - | judged: road: Bryant Street's bridge; 84 m long, now up to 11.6 m
+sf-340 | 37.787465,-122.391196 | none | - | - | - | judged: road: Harrison Street's bridge; 52 m long, now up to 8.0 m
+sf-352 | 37.790102,-122.388255 | none | - | - | - | judged: road: pier access; 30 m long, now up to 2.9 m
+sf-353 | 37.790045,-122.387901 | none | - | - | - | judged: cycle way: Bay Bridge path on piles; 129 m long, now up to 5.3 m
+sf-364 | 37.811866,-122.365438 | none | - | - | - | judged: road: Macalla Road on the slope; 123 m long, now up to 2.6 m
+sf-366 | 37.810090,-122.363683 | none | - | - | - | judged: road: Treasure Island Road, 2.0 m over a ramp; 25 m long, now up to 3.6 m

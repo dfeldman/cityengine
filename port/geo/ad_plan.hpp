@@ -15,6 +15,7 @@
 namespace geo::ad_plan {
 constexpr double APART = 300, BESIDE = 60, FIND = 30, HERE = 1.5;                                    // metres: the same ad again, a neighbour, a piece of furniture moved to its kerb, a place of the plan file
 constexpr double W_AGAIN = 10, W_TOPIC = 60, W_KIND = 15, W_QUARTER = 25, /* an ad of another kind than asked for (a column wants events): as bad as the same one 70 m nearer */ W_JITTER = 30, W_OTHER = 700, W_TWICE = 5000;  // how much each counts against an ad (W_TWICE: hangs already within APART at all)
+constexpr int TURNS = 80;   // how often what still hangs twice is chosen anew, off line
 constexpr int COLUMN_BIG = 3, COLUMN_SPARE = 14;   // a column's bills: three great ones round the drum; a third of it takes four small ones instead (6, 9, 12 bills) while so many ads more are still unseen within APART
 struct Ad { std::string family, kind, topic, id; };
 /** an ad place as the city is built: its faces' ads in the order they are asked for, by the kind each wants; rank: who chooses first */
@@ -67,13 +68,13 @@ struct Plan {
     solve(v);
   }
   void build(const std::vector<Ad>& a, const std::string& c, double la, double lo, const std::vector<Place>& places) {
-    start(a, c, la, lo); std::vector<Want> v; for (const Place& p : places) v.push_back({{p.x, p.z, p.family, {}, p.column}, p.kinds, p.rank}); solve(v); whole = true;
+    start(a, c, la, lo); std::vector<Want> v; for (const Place& p : places) v.push_back({{p.x, p.z, p.family, {}, p.column}, p.kinds, p.rank}); whole = true; solve(v);
   }
   void solve(std::vector<Want>& v) {
     std::sort(v.begin(), v.end(), [](const Want& p, const Want& q) { if (p.first != q.first) return p.first < q.first; const uint32_t i = placeHash(p.s.x, p.s.z, 1), j = placeHash(q.s.x, q.s.z, 1); return i != j ? i < j : p.s.x != q.s.x ? p.s.x < q.s.x : p.s.z < q.s.z; });
     for (size_t j = 0; j < v.size(); j++) { Want& w = v[j]; for (int k = 0; k < (int)w.kinds.size(); k++) if (const int i = choose(w.s.x, w.s.z, w.s.family, w.kinds[(size_t)k], 7 + (uint32_t)k, hung); i >= 0) { w.s.wear.push_back(i); hung.add(w.s.x, w.s.z, i); } }
     // what still hangs twice is taken down and chosen anew, a few times over: the others have moved meanwhile, or give way themselves
-    for (int turn = 0; turn < 12; turn++) { long moved = 0;
+    for (int turn = 0; turn < (whole ? TURNS : 12); turn++) { long moved = 0;
       for (size_t j = 0; j < v.size(); j++) for (size_t k = 0; k < v[j].s.wear.size(); k++) { Spot& s = v[j].s; const int i = s.wear[k]; int same = 0; hung.around(s.x, s.z, [&](int b, double) { same += b == i; }); if (same < 2) continue;
         hung.drop(s.x, s.z, i); s.wear[k] = choose(s.x, s.z, s.family, v[j].kinds[k], 7 + (uint32_t)(k + 97 * (turn + 1)), hung); hung.add(s.x, s.z, s.wear[k]); moved++; }
       if (!moved) break; }
