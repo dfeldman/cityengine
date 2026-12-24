@@ -50,7 +50,8 @@ TUNE(double, ROOF_OVER_MIN, 2.2); TUNE(double, ROOF_OVER_MAX, 9); TUNE(double, R
 TUNE(double, BRIDGE_TREE_PAD, 4);
 #endif
 TUNE(double, BRIDGE_CROWN_REACH, 0.5);                // city.ts:7329
-TUNE(double, WATER_DRY_RISE, 1.5);                                         // city.ts:7352
+TUNE(double, WATER_DRY_RISE, 1.5); TUNE(double, WATER_LAWN_RISE, 0.05);  // the second: inland water. The ground writes no depth inside a mapped water, so water left under a lawn is painted over it (Monceau: a flat green sheet)
+                                        // city.ts:7352
 TUNE(double, LID_GROW, 6); TUNE(double, LID_GROW_EDGE, 25); TUNE(double, LID_GROW_DH, 1);            // city.ts:7385
 TUNE(double, WATER_SAMPLES, 5); TUNE(double, WATER_CLIP_EDGE, 2);                       // city.ts:7428
 TUNE(int, WATER_CLIP_ITERS, 6);
@@ -1074,6 +1075,7 @@ struct DropDryWaterSteps {
   double y;
   std::function<double(double, double)> heightAt;
   std::function<std::optional<double>(double, double)> wallSide;
+  double rise = WATER_DRY_RISE;
   std::vector<uint32_t> tris;
   double tint[4];
   double uvS;
@@ -1096,7 +1098,7 @@ struct DropDryWaterSteps {
     std::optional<double> w;
     if (wallSide) w = wallSide(x, z);
     const double h = heightAt(x, z);
-    return w && h > y - WATER_BED_WET ? *w : h - y - WATER_DRY_RISE;
+    return w && h > y - WATER_BED_WET ? *w : h - y - rise;
   }
   uint32_t vert(double x, double z) {
     const uint32_t v = (uint32_t)(out.positions.size() / 3);
@@ -1166,8 +1168,8 @@ struct DropDryWaterSteps {
   }
 };
 inline void dropDryWater(MeshBuilder& out, size_t i0, double y, std::function<double(double, double)> heightAt,
-                         std::function<std::optional<double>(double, double)> wallSide = nullptr) {
-  DropDryWaterSteps g(out, i0, y, std::move(heightAt), std::move(wallSide));
+                         std::function<std::optional<double>(double, double)> wallSide = nullptr, double rise = WATER_DRY_RISE) {
+  DropDryWaterSteps g(out, i0, y, std::move(heightAt), std::move(wallSide)); g.rise = rise;
   while (g.step()) {}
 }
 

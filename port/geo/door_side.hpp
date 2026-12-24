@@ -14,7 +14,8 @@ namespace geo {
 namespace door_side {
 /** a San Francisco front with a door of its own, kept for the boards beside it (front_fences.hpp) */
 struct Front { double ax, az, ux, uz, nx, nz, len, seed; };
-struct Side { std::vector<fine::Mark> marks; bool paris = true; std::vector<Front> fronts; std::function<double(double, double)> off; };   // off: m to the edge of the nearest mapped way (front_fences.hpp)
+struct Low { double ax, az, ux, uz, nx, nz, len, pave, seed; std::vector<std::array<double, 2>> shops; };   // a wall with shop bays: from, to (pot_places.hpp)
+struct Side { std::vector<fine::Mark> marks; bool paris = true; std::vector<Front> fronts; std::vector<Low> lows; std::function<double(double, double)> off; };   // off: m to the edge of the nearest mapped way (front_fences.hpp)
 /** a test's count of what became of each front: by style and ground storey: [0] fronts, [1] no door of its own, [2] too short, [3] pavement too narrow, [4] left out by the dice, [5] no room beside door and garage, [6] tight iron at the wall, [7] front garden; [8..] pavement under 1.8, 2.2, 2.6, 3.3, over */
 inline thread_local std::map<std::string, std::array<int, 13>>* FRONT_LOG = nullptr;
 inline thread_local Side* SIDE = nullptr;
@@ -41,6 +42,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
   const auto buried = [&] { for (const Cell& c : w.cells) if (c.element == "buried" && c.y0 < .5 && c.y1 > .5) taken.push_back({c.x0, c.x1}); };   // (after a San Francisco house's own door: that one stands at the pavement, however the street climbs, while the storey leaves it the height)
   if (paris || (plan.ground != "garage" && plan.ground != "stoop" && plan.ground != "recessed")) buried();
   std::vector<double> piers; std::vector<const Cell*> low; for (const Cell& c : w.cells) if (c.y0 < .5 && c.element != "buried" && c.element != "plinth") { low.push_back(&c); const auto& e = c.element; const auto is = [&](const char* q) { return e.find(q) != std::string::npos; }; if (is("/shop") || is("/glazed") || is("/garage") || is("/arcade") || is("/recessed")) taken.push_back({c.x0, c.x1}); else if (c.x0 > .5) piers.push_back(c.x0); }
+  { Low q{ax, az, ux, uz, nx, nz, len, pave, seed, {}}; for (const Cell* c : low) if (c->element.find("/shop") != std::string::npos || c->element.find("/glazed") != std::string::npos) q.shops.push_back({c->x0, c->x1}); if (!q.shops.empty()) S.lows.push_back(std::move(q)); }
   // San Francisco's garage doors, one kind and colour a house (garage_doors.hpp), over the painted one
   if (!paris) { const double h1 = sf_houses::hash01(seed, 0x6a71), h2 = sf_houses::hash01(seed, 0x6a72); const int k = (int)(h1 * 8); const fine::Tint paint = h2 < .45 ? fine::Tint{.70, .68, .62} : h2 < .55 ? fine::Tint{.42, .40, .36} : SF_DOORS[(size_t)((h2 - .55) / .4501 * (double)SF_DOORS.size())];
     for (const Cell* c : low) if (c->element.find("/garage") != std::string::npos && !c->tint) { const double w1 = c->x1 - c->x0, at = std::max(baseY + .02, foot((c->x0 + c->x1) / 2) - DS_KERB), h = std::min({2.45, (c->y1 - c->y0) * .80, baseY + c->y1 - .3 - at}); if (w1 > 1.7 && h > 1.7) put(fine::GARAGE_DOOR + k, (c->x0 + c->x1) / 2, at, .02, k == 6 ? fine::Tint{.55, .56, .57} : paint, {.70, .68, .62}, h / 2.33, std::min(3.0, w1 * .92) / 2.72); } }

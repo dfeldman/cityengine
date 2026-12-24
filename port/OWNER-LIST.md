@@ -79,3 +79,15 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [x] G11 Botanical Garden: the Waterfowl Pond's footbridge is a bare concrete slab: a wooden park bridge (greens)
 - [ ] G12 Owner: "The bare footbridges from OSM all look pretty ugly in SF. In Paris I believe we used a nicer model since they're common": footbridge kinds for San Francisco by place: timber park bridge with rails (Golden Gate Park, Presidio, gardens), arched stone or rustic, steel truss, concrete overpass with mesh cage over freeways; includes G11 (footbridge helper)
 - [ ] G13 Bridges: SAN FRANCISCO has few, so every one is examined and set by hand (data/bridges-sf.txt wins over the rule); PARIS has hundreds, so the general rule must be good there (owner, 23 December).
+
+## H. Seen in bikenyc by the owner, 23 December (evening): "want to get an idea more about what's possible"; not all of it suits Paris or San Francisco
+- [ ] H1 CARS: "while all our cars are realistic, none have ANY dirt or dents or anything, which immediately reads as fake... some cars are freshly cleaned, but most have imperfections and aren't so shiny" (car-dirt helper) FIRST
+- [ ] H2 Building sites: cones, pallets, holes in the ground (street works; French and US barriers differ)
+- [ ] H3 People with backpacks or shopping bags sometimes
+- [ ] H4 More clutter in shop windows
+- [ ] H5 Window air conditioners (SF rarely, Paris hardly: courtyard and shop condensers instead)
+- [ ] H6 Ice machines and vending machines at convenience stores (SF; in Paris drinks fridge and gas bottles)
+- [ ] H7 Better sandwich boards at cafés
+- [ ] H8 Really good looking pedestrian underpasses
+- [ ] H9 Generic buildings: more variety, interesting rooflines, always something going on at street level (some of ours are empty there)
+- [ ] H10 Their 3D map view is better looking; ours is more logical and easier to find things in: keep ours, borrow the looks

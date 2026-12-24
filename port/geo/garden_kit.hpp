@@ -40,7 +40,7 @@ inline const std::vector<Place>& places() {
   static const std::vector<Place> P = {
     {"paris", "Parc Monceau, the Naumachie", ENGLISH, 48.87988, 2.31035, true},
     {"sf", "Botanical Garden, the Waterfowl Pond", WOODLAND, 37.76830, -122.46999, true},
-    {"paris", "Buttes-Chaumont, the lake", ENGLISH, 48.87985, 2.38283, false},
+    {"paris", "Buttes-Chaumont, the lake", ENGLISH, 48.87985, 2.38283, true},
     {"paris", "Bagatelle, pond by the Grand Rocher", ENGLISH, 48.87119, 2.24821, false}, {"paris", "Bagatelle, water-lily pond", ENGLISH, 48.87087, 2.24741, false},
     {"paris", "Bagatelle, south pond", ENGLISH, 48.87017, 2.24762, false},
     {"paris", "Albert-Kahn, the Japanese garden", JAPANESE, 48.84162, 2.22853, false}, {"paris", "Albert-Kahn, the marsh", WOODLAND, 48.84178, 2.22667, false},

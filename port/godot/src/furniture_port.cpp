@@ -88,6 +88,7 @@ void FurnField::setup(const Ref<MultiMesh>& far, int k) {
   const float* d = all.ptr(); double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (int i = 0; i < count; i++) { const double x = d[i * 16 + 3], z = d[i * 16 + 11]; x0 = std::min(x0, x); x1 = std::max(x1, x); z0 = std::min(z0, z); z1 = std::max(z1, z); } cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; reach = std::hypot(x1 - x0, z1 - z0) / 2; set_process(true);
 }
 void FurnField::_process(double) {
+  if (furn::isPot(kind)) { const char* off = std::getenv("GP_NOPOTS"); const bool show = !off || *off != '1'; if (is_visible() != show) set_visible(show); }   // (a live switch: `do "env GP_NOPOTS=1"`)
   Camera3D* cam = get_viewport() ? get_viewport()->get_camera_3d() : nullptr; if (!cam || !count) return; const Vector3 e = cam->get_global_position(); const double x = e.x, z = -e.z; if (std::hypot(x - lastX, z - lastZ) < wait) return; lastX = x; lastZ = z;   // (the camera stands in the engine's frame, the furniture in the city's)
   const double far = std::hypot(x - cx, z - cz) - reach, R0 = furn::nearOf(kind), F = furn::farOf(kind), R = furn::isTurf(kind) ? F : R0; farN->set_visible(far < F); wait = far > R ? std::max(.25, std::min(far - R, std::fabs(far - F))) : furn::isTurf(kind) ? 1. : .25;   // (nothing can change before the camera has gone that far)
   if (far > R && !any) return;

@@ -14,7 +14,7 @@ TUNE(double, SHOP_POTS, 0.42); TUNE(double, FOOD_POTS, 0.62);   // of the shops,
 TUNE(double, PAIR, 0.45);        // of those: one at either side
 TUNE(double, WALL_WEEDS, 0.13); TUNE(double, WALL_BACK, 2.4);  // weeds a metre of wall foot
 TUNE(double, POT_OUT, 0.34);     // a pot's middle from the wall, m
-TUNE(double, BALCONY_GREEN, 0.05);   // of the balconies: have flower boxes or pots
+TUNE(double, BALCONY_GREEN, 0.09);   // of the balconies: have flower boxes or pots
 struct Places { std::vector<fine::Mark> marks; int pots = 0, weeds = 0, boxes = 0; };
 /** a pot or box with what grows in it, standing at x, y, z; yaw: its back to the wall. Returns how far it reaches along the wall, m */
 inline double potted(std::vector<fine::Mark>& out, int look, double x, double y, double z, double yaw, leaffall::Rnd& r) {

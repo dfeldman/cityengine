@@ -137,6 +137,7 @@ struct Covers {
   // city.ts:3219 takeEdge: one raised edge against one declared footprint; true when it was taken
   bool takeEdge(const Area& a, const PackedEdge& e) {
     if (!c->raisedIds.has(e.id) || c->coveredDecks.has(e.id)) return false;
+    if (e.walkStyle.compare(0, 11, "sf-tea-arch") == 0) return false;   // (port) the tea garden's mapped bridge: the garden model leaves it to the city (LONG_BRIDGE off)
     const size_t mid = (size_t)std::floor((double)e.points.size() / 4) * 2;
     if (mid + 1 >= e.points.size()) return false;   // (undefined coordinates compare false in the TS: no midpoint, no take)
     const double mx = e.points[mid], mz = e.points[mid + 1];

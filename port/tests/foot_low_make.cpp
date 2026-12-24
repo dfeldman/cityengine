@@ -57,7 +57,7 @@ int main(int argc, char** argv) {
     if (!bridge) continue; if (cs[c].size() > 60) no = "network";
     for (double nd : nodes) { bool ground = false, deck = false, ramp = false; double h = 0; int others = 0; for (auto& q : at[nd]) { if (F.count(q.first->id)) { if (!q.first->bridge) ramp = true; others++; continue; } others++; if (isRaised(*q.first) && q.first->heights) { deck = true; h = q.second ? q.first->heights->back() : q.first->heights->front(); } else ground = true; }
       const W* w = nullptr; bool rev = false; for (double id : cs[c]) { if (F[id].e->a == nd) { w = &F[id]; rev = false; } else if (F[id].e->b == nd) { w = &F[id]; rev = true; } } const S& p = rev ? w->p.back() : w->p.front();
-      if (deck) fix[nd] = h; else if (ground || ramp) { if (ground && p.old - p.g > 4) no = "high end"; fix[nd] = p.g; } else if (others == 1) { if (std::fabs(p.old - p.g) > 2.5) no = "dangling"; fix[nd] = p.g; } }
+      if (deck) fix[nd] = h; else if (ground || ramp) { if (ground && p.old - p.g > 4) no = "high end"; fix[nd] = p.g; } else if (others == 1) { if (std::fabs(p.old - p.g) > 2.5 && !byHand) no = "dangling"; fix[nd] = p.g; } }
     if (fix.empty() && no.empty()) no = "no ground";
     std::map<double, double> Y = fix; if (no.empty()) { for (double nd : nodes) if (!Y.count(nd)) Y[nd] = fix.begin()->second; for (int it = 0; it < 2000; it++) for (double nd : nodes) if (!fix.count(nd)) { double a = 0, b = 0; for (auto& q : at[nd]) if (F.count(q.first->id)) { const double l = std::max(0.5, F[q.first->id].len); a += Y[q.second ? q.first->a : q.first->b] / l; b += 1 / l; } Y[nd] = a / b; }
       // the needed height, falling off at SLOPE along the ways

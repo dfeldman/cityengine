@@ -19,7 +19,7 @@
 namespace geo {
 namespace sf_lmt5_strawberry_hill_ts {
 
-TUNE(double, FALLS_LIP, 0.45);  // a lip over its ground, share of the tier's whole drop (1 = the old level beds)
+TUNE(double, FALLS_LIP, 0.45); TUNE(double, FALLS_LIP_MID, 0.18);  // a lip over its ground, share of the tier's whole drop (1 = the old level beds)
 inline double h(double a, double b) { const double v = jsSin(a * 127.1 + b * 311.7) * 43758.5453; return v - std::floor(v); }  // :28
 
 // strawberry-hill.ts:30
@@ -36,7 +36,7 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   auto zAt = [](double x) -> double { return -3 + ((x + 26) / 48) * 6; };  // :58
   std::array<std::array<double, 3>, 3> tiers = {{{-28, -15, g(-28, zAt(-28)) + 0.6}, {-14, -1, g(-14, zAt(-14)) - 0.5}, {0, 12, g(0, zAt(0)) - 0.5}}};  // :60
   // (port) G9: each bed goes down towards its own ground by two small steps. Held level for its 13 m a tier stood 8 m over its foot and hid the falls above it
-  const auto lipOf = [&](size_t ti) { const double f = g(tiers[ti][1], zAt(tiers[ti][1])); return jsMin(tiers[ti][2], f + (tiers[ti][2] - f) * FALLS_LIP); };
+  const auto lipOf = [&](size_t ti) { const double f = g(tiers[ti][1], zAt(tiers[ti][1])); return jsMin(tiers[ti][2], f + (tiers[ti][2] - f) * (ti == 1 ? FALLS_LIP_MID : FALLS_LIP)); };
   const auto bedAt = [&](size_t ti, double x) { const double t = (x - tiers[ti][0]) / (tiers[ti][1] - tiers[ti][0]), d = tiers[ti][2] - lipOf(ti), a = jsMax(0, jsMin(1, (t - 0.30) / 0.05)), b = jsMax(0, jsMin(1, (t - 0.64) / 0.05)); return tiers[ti][2] - d * 0.5 * (a + b); };
   if (std::getenv("ROCK_LOG")) for (size_t ti = 0; ti < 3; ti++) std::printf("FALLS tier %d top %.1f lip %.1f ground at x0 %.1f lip %.1f foot %.1f, sides %.1f %.1f\n", (int)ti, tiers[ti][2], lipOf(ti), g(tiers[ti][0], zAt(tiers[ti][0])), g(tiers[ti][1], zAt(tiers[ti][1])), g(tiers[ti][1] + 3, zAt(tiers[ti][1] + 3)), g(tiers[ti][1], zAt(tiers[ti][1]) - 7), g(tiers[ti][1], zAt(tiers[ti][1]) + 7));
   const double W = 8;
@@ -107,6 +107,15 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   }
   const double xl = tiers[2][1] + 6, zl = zAt(xl), yl = g(xl, zl);  // :142
   prism(out, xl, zl, yl - 0.2, yl + 0.05, 6.5, 16, {0.16, 0.22, 0.2}, 0);
+  {  // (port) G9: from the last splash down to the pool the hill's own grass covered the rock and the pool's near half: a stony run laid on that ground, water in its middle
+    const double xa = tiers[2][1] + 0.9, xb = xl - 1.5; const auto over = [&](double x, double z) { return jsMax(g(x, z), yl) + 0.12; };
+    rocks::sheet(out, 8, 6, ROCK_TAG, true, [&](double u, double v, V3& p, V3& c) {
+      const double z = (u * 2 - 1) * (3.2 + 1.3 * cliffs::patch(v * 5 + 400, u * 3 + 90, 1.4)), x = xa + (xb - xa) * v, az = std::fabs(u * 2 - 1), n = cliffs::patch(x * 1.6 + 70, z * 1.6 + 400, 1.3), cz = zAt(x) + z;
+      const bool rim = u == 0 || u == 1 || v == 1; const double y = rim ? over(x, cz) - 0.6 : over(x, cz) + (az > 0.4 ? 0.2 + 0.6 * n : 0.02), tone = (0.7 + 0.4 * n) * (az > 0.4 ? 1 : 0.7); p = {x, y, cz}; c = {0.33 * tone, 0.29 * tone, 0.24 * tone}; });
+    V3 q0{xa + 0.8, over(xa + 0.8, zAt(xa + 0.8)) + 0.16, zAt(xa + 0.8)};
+    for (int i = 1; i <= 3; i++) { const double x = xa + 0.8 + (xb - xa - 0.8) * i / 3; const V3 q{x, over(x, zAt(x)) + 0.16, zAt(x)}; const double fall = q0[1] - q[1];
+      if (fall > 0.05) out.water.push_back(water::sheetF({q0[0], q0[1], q0[2] - 0.8}, {q0[0], q0[1], q0[2] + 0.8}, q[0] - q0[0], fall)); q0 = q; }
+  }
   {  // :137-139 foot ring and its pool
     std::vector<P2> foot;
     for (int i = 0; i < 24; i++) { const double a = (i / 24.0) * M_PI * 2; foot.push_back({xl + jsCos(a) * 6.4, zl + jsSin(a) * 6.4}); }

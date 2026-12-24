@@ -65,6 +65,12 @@ inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, 
     g.indices = std::move(pools); add(out, "nl:pools:" + key, "lampGlow", "glow", g, false, 0); tris += (long)(o.far.indices.size() + g.indices.size()) / 3;
     std::vector<geo::LampAt> at; for (const auto& L : o.lamps) at.push_back({(float)L.x, (float)(city.terrain->heightAt(L.x, L.z) + L.h), (float)L.z, (float)L.warm.value_or(0), (float)L.part}); geo::LampBook& b = geo::lampBook(); std::lock_guard<std::mutex> lk(b.mu); b.tiles["nl:" + key] = std::move(at); b.version++;
   }
+  if (std::getenv("GP_NLDEBUG") && cd.proj) {   // cameras: one of each kind, along its way (tools/ml1-live.py shot "ll=… bearing=…")
+    const auto say = [&](const char* n, int count, double x, double z, double yaw) { const auto g = cd.proj->toLatLon({x, z}); std::fprintf(stderr, "NLAT %s %03d %.6f,%.6f %.0f\n", n, count, g.lat, g.lon, std::fmod(yaw * 180 / M_PI + 720, 360)); };
+    if (o.trees) for (const auto& L : o.lamps) if (L.r.value_or(0) == 3.0) { say("tree", o.trees, L.x, L.z, 0.5); break; }
+    if (o.garlands && o.wires.size() > 6) { const auto& w = o.wires[o.wires.size() - 6]; say("garland", o.garlands, w[0], w[2], std::atan2(w[3] - w[0], w[5] - w[2]) + M_PI / 2); }
+    if (o.paths) { const nl::Stand* s = nullptr; for (const auto& q : o.stands) if (q.kind != nl::SPOT && (!s || std::hypot(q.x - I.x0 - T / 2, q.z - I.z0 - T / 2) < std::hypot(s->x - I.x0 - T / 2, s->z - I.z0 - T / 2))) s = &q; if (s) say("path", o.paths, s->x + 1.5 * std::sin(s->yaw), s->z + 1.5 * std::cos(s->yaw), s->yaw + M_PI / 2); }
+  }
   if (std::getenv("GP_NLDEBUG")) std::fprintf(stderr, "NLIGHTS %s: %d trees, %d garlands, %d path, %d spots, %ld bulbs, %ld tris, %.1f ms\n", key.c_str(), o.trees, o.garlands, o.paths, o.spots, o.nBulbs, tris, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
 }
 }  // namespace nlp
