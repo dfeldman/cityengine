@@ -186,3 +186,21 @@ Window air conditioners (12) are common there but hardly belong in either of our
 ### Not seen in this look
 Pallets, open holes in the ground, vending machines, backpacks, the pedestrian underpass from inside (only the steel viaduct at 12 Avenue and the Park Avenue bridge from outside). All are the owner's sightings; the stone underpass is described further up. Rain, snow and moving signs' animation were not looked at.
 Weak there too: people's faces and hands are coarse, some shop windows show a grey smear, the same heap of bags and the same hire bikes repeat.
+
+## Colour grading (23 December 2026, evening)
+Measured from the saddle by day: ten streets of bikenyc, six of San Francisco, seven of Paris (upper 64 % of the picture, so no handlebar; 0..255). Before = the tree of 21:00.
+| | p1 | p5 | p25 | p50 | p75 | p95 | p99 | saturation % |
+|---|---|---|---|---|---|---|---|---|
+| bikenyc | 17 | 30 | 60 | 92 | 130 | 188 | 216 | 21 |
+| San Francisco before | 17 | 33 | 80 | 126 | 161 | 215 | 227 | 28 |
+| San Francisco now | 8 | 18 | 54 | 95 | 136 | 201 | 218 | 31 |
+| Paris before | 29 | 47 | 92 | 123 | 151 | 199 | 223 | 18 |
+| Paris now | 17 | 32 | 68 | 100 | 139 | 194 | 218 | 20 |
+
+By region, before (theirs / ours): lit asphalt 97-147 / 115-133; asphalt in shade 71-114 / 44-84; lit wall 110-114 / 146-175; wall in shade 59-72 / 85-103. The saturation was never lower than theirs: "washed out" was brightness.
+- **Cause: the eye measured the wrong picture** (engine/src/render.cpp, since 22 December). It read the third step of the glow, which by day holds only what is brighter than the glow's threshold, so nearly nothing. It took every street for black and stood wide open all day (EYE_MOST x the hour's exposure). The cure of 10:49 (a third less gain) was undone by the same commit's EYE_MOST 2.2. It now reads the whole picture, 48 x 36 places (exposure.gdshader).
+- Then two numbers: EYE_KEY 0.17 -> 0.19 (tune/light.conf), and shader.traced.TR_FILL 1.55 -> 1.3 (tune/shaders.conf: shade was lifted by half on top of the sky's true light).
+- Not the cause: asphalt's albedo (0.112 worn, 0.066 new: right), sRGB (made once, in final.gdshader), the Mac window (sokol_app.h tags the Metal layer kCGColorSpaceSRGB, as a browser does a page; 8-bit, no HDR. Read in the code and in the symbols of the owner's copies, not measured on the screen).
+- Do not judge exposure from one still taken at once: the eye needs a second or two to settle.
+- Left over: our walls are paler than New York's brick, and our skies hold more white cloud. That is the cities, not the curve.
+Sheet: build/live/yard/colour-grading.jpg (before, now, bikenyc). Measuring: build/live/notes/colour-measure.py GLOB...
