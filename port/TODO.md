@@ -164,3 +164,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Player's outfits are down to 4 bodies in many colours since the arm-end cure (cowboy shirt and grey-green dropped: elbows puff up): more bodies with whole sleeves.
 - HUD look-over for the distracted player (phone first): size of speed/time/next turn from 1 m away, prompts that pass by themselves, tap targets 60 pt or more, room for a picture-in-picture video in a corner.
 - Fleet Week's two destroyers and the amphibious ship are still boxes (boats.md: reuse the carrier's hull and jets); gondola banner 'down to Salesforce Plaza' at the park.
+- Sight card (Palais Garnier) draws over the delivery offer card when both show at once (seen in Paris, small window): stack them or hold one back.
