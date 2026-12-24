@@ -19,7 +19,7 @@
 namespace geo {
 namespace sf_lmt5_strawberry_hill_ts {
 
-TUNE(double, FALLS_LIP, 0.45); TUNE(double, FALLS_LIP_MID, 0.18);  // a lip over its ground, share of the tier's whole drop (1 = the old level beds)
+TUNE(double, FALLS_LIP, 0.45); TUNE(double, FALLS_LIP_MID, 0.45);  // a lip over its ground, share of the tier's whole drop (1 = the old level beds)
 inline double h(double a, double b) { const double v = jsSin(a * 127.1 + b * 311.7) * 43758.5453; return v - std::floor(v); }  // :28
 
 // strawberry-hill.ts:30
@@ -53,7 +53,7 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
       const double lift = -0.25 + s * (0.75 + (az / W) * 2.6 * n2(z + 9, ti * 17 + (vv <= NB ? vv : NB) * 2.0, 3.2));
       if (vv <= NB) { static const double T[7] = {0, 0.34, 0.41, 0.66, 0.73, 0.88, 1}; const double t = T[(int)(vv + 0.5)]; x = x0 - 1.5 + (xf + reach * 0.75 - x0 + 1.5) * t + s * jag * 0.8; y = bedAt(ti, jsMin(x, xf)) + lift - (t == 0 ? 1.2 : 0) + s * jag * 0.3; }
       else { const double t = (vv - NB) / NF, ledge = std::floor(t * 3.999) / 4; y = top + lift + (next - 0.7 - top - lift) * t + (t < 1 ? s * jag * 0.35 : 0); x = xf + reach * (0.8 + 0.5 * t) + s * (ledge * 1.1 + jag * 0.8) + (1 - s) * 0.12 * jag; }
-      const double cz = (vv <= NB ? zAt(x) : lipZ) + z; if (u == 0 || u == 1) y = jsMin(y, g(x, cz)) - 0.5;
+      const double cz = (vv <= NB ? zAt(x) : lipZ) + z + s * 1.9 * (n2(vv * 1.3 + u * 40, ti * 23 + 11, 1.6) - 0.5); if (u == 0 || u == 1) y = jsMin(y, g(x, cz)) - 0.5;
       const double wet = 1 - jsMax(0, jsMin(1, (az - 2.4) / 1.6)), tone = (0.86 + 0.3 * n2(x * 2, z * 2 + y * 3, 2.1)) * (1 - 0.42 * wet), weed = wet * 0.5 + (n2(x + 70, z + y, 2.6) > 0.62 ? 0.35 : 0);
       const Rgb dry{0.36, 0.305, 0.25}, green{0.23, 0.27, 0.16}; for (int q = 0; q < 3; q++) c[q] = (dry[q] + (green[q] - dry[q]) * weed) * tone; p = {x, y, cz}; });
     for (int n = 0; n < 12; n++) {  // and large stones bedded in it, at the banks and the foot
