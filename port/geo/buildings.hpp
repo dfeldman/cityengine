@@ -784,7 +784,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   struct Hole { int arch; double x0, x1, y1; };
   std::vector<Hole> holes;  // a Map<Arch, …>: insertion order
   const bool shut = role.shutStart || role.shutEnd;
-  room_slots::Wall inside(plan.sf ? 1 : 0, plan.use, (uint32_t)(int64_t)(seed + std::floor(a.x) * 31 + std::floor(a.z) * 17), (int)w.bays, (int)plan.storeys.size());
+  room_slots::Wall inside(plan.sf ? 1 : 0, plan.use, (uint32_t)(int64_t)(seed + std::floor(a.x) * 31 + std::floor(a.z) * 17), (int)w.bays, (int)plan.storeys.size(), (uint32_t)(int64_t)seed, std::fabs(nx) > std::fabs(nz) ? 1 : 0);
   std::map<int, int> bayOf;   // (how many windows of each storey so far)
   const auto storeyAt = [&](double y0) { int i = 0; for (size_t q = 0; q < plan.storeys.size(); q++) if (plan.storeys[q].y0 <= y0 + 0.6) i = (int)q; return i; };
   auto closeFrom = [&](size_t v) { for (; v < out.vertexCount(); v++) out.closed.push_back((uint32_t)v); };
@@ -817,7 +817,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (dark) closeFrom(out.vertexCount() - 4);
       if (plan.use) {   // the room behind it
         const std::string kind = c.element.substr(c.element.rfind('/') + 1); int slot = -1; const int st = storeyAt(c.y0);
-        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) slot = dark ? -1 : inside.hall(len);
+        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) { slot = dark ? -1 : inside.hall(len); if (room_slots::hallSpy) room_slots::hallSpy(plan.use, (int)plan.storeys.size(), slot, at((c.x0 + c.x1) / 2, 0)[0], at((c.x0 + c.x1) / 2, 0)[2], nx, nz, len); }
         if (slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
         if (slot < 0 && home_windows::HOMES_ON > .5 && plan.use == building_use::Homes && (kind == "window" || kind == "dormer")) slot = home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, plan.storeys[(size_t)st].kind == "ground", st, c.x0);   // (what hangs in it)
         if (slot >= 0) out.rooms.push_back({(uint32_t)out.vertexCount() - 4, (uint32_t)slot});

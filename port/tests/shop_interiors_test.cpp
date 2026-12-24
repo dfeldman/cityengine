@@ -35,6 +35,9 @@ static long roomChecks(long& bad) {
     const auto kindAt = [&](int q) { for (const auto& run : si::roomRuns((int)r)) if (q >= run.first && q < run.first + run.count) return std::string(run.kind); return std::string(); };
     const std::vector<std::array<std::string, 3>> named = r == si::Region::Paris ? std::vector<std::array<std::string, 3>>{{"boutique", "Coiffure Élégance", "hair"}, {"epicerie", "Boucherie du Marché", "butcher"}, {"epicerie", "Fromagerie Laurent", "cheese"}, {"epicerie", "Poissonnerie", "fish"}, {"mode", "Chaussures Léon", "shoes"}, {"mode", "Bijouterie d'Or", "jewels"}, {"boutique", "Pressing Rapide", "laundry"}}
                                                                                  : std::vector<std::array<std::string, 3>>{{"boutique", "Mission Barber", "hair"}, {"coffee", "Boba Time", "boba"}, {"boutique", "Valencia Vintage", "thrift"}, {"books", "Vinyl Records", "records"}, {"corner", "Hill Meat Co", "butcher"}};
+    if (r == si::Region::Sf) for (const auto& q : std::vector<std::array<std::string, 4>>{{"bar", "bar", "Hayes Wine Cellar", "winebar"}, {"bar", "bar", "Geary Sports Grill", "sportsbar"}, {"bar", "bar", "The Velvet Lounge", "cocktail"}, {"bar", "bar", "Old Anchor Tavern", "dive"},
+      {"chinese", "", "Tanuki Sushi", "sushi"}, {"chinese", "", "Jade Dim Sum", "dimsum"}, {"diner", "restaurant", "Chez Lucien", "whitecloth"}, {"hall-lobby", "", "The Andrews Hotel", "inn"}}) if (si::roomsOf(1, q[3]).second) for (int turn : {-1, 0, 7})
+      check(kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[2], 5, 9, q[1], turn)) == q[3], c + " \"" + q[2] + "\" is a " + q[3]);
     for (const auto& q : named) if (si::roomsOf((int)r, q[2]).second) check(kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[1], 5, 9)) == q[2], c + " \"" + q[1] + "\" is a " + q[2] + ", got " + kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[1], 5, 9)));
   }
   return n;

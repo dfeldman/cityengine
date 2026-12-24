@@ -158,8 +158,8 @@ struct ShopInteriorsPort {
     PackedVector4Array sl; sl.resize(geo::room_slots::MOST / 4); const auto& slots = geo::room_slots::setOf((int)reg.region).slots; const auto sc = [&](int i) { return i < (int)slots.size() ? slots[(size_t)i].code() : -1.0f; };
     for (int i = 0; i < geo::room_slots::MOST / 4; i++) sl.set(i, Vector4(sc(i * 4), sc(i * 4 + 1), sc(i * 4 + 2), sc(i * 4 + 3)));
     m->set_shader_parameter("shopSlots", sl);
-    PackedVector4Array lk; lk.resize(224); const int city = (int)reg.region, nr = si::roomCount(city);   // what the rooms are made of: a shop's own colours go on that (shop_theme.hpp)
-    for (int i = 0; i < 112; i++) {
+    PackedVector4Array lk; lk.resize(320); const int city = (int)reg.region, nr = si::roomCount(city);   // what the rooms are made of: a shop's own colours go on that (shop_theme.hpp)
+    for (int i = 0; i < 160; i++) {
       const bool ok = i < nr; const si::RoomLook& q = si::roomLook(city, ok ? i : 0); const auto c = [&](int v) { return ok ? (float)(v + 1) : 0.0f; };
       lk.set(i * 2, Vector4(c(q.wall), c(q.floor), c(q.base), c(q.seat))); lk.set(i * 2 + 1, Vector4(c(q.light), 0, 0, 0));
     }

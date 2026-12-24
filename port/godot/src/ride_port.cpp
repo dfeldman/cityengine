@@ -1802,6 +1802,7 @@ void RidePort::_process(double delta) {
       }
     }
   }
+  eng::traceHim((float)m.out.at.x, (float)m.out.groundY + 1.2f, (float)m.out.at.z, cam && m.haveOut && !m.fpvOn && !freeCamera && !lookCam.on && !m.out.riding);   // (leaves before him: foliage_lit.h)
   if (cam && m.crowdF && m.haveOut && m.rider) {   // rider.ts applyFace: his face is there while a camera can see it
     constexpr double FACE_Y = 1.5, FACE_COS = -0.35; const Transform3D t = m.rider->get_transform(); const Vector3 c = cam->get_global_position(), h = t.xform(Vector3(0, (float)FACE_Y, 0)), d = (Vector3(c.x, c.y, -c.z) - h).normalized();
     m.crowdF->riderView(m.fpvOn, d.dot(t.basis.get_column(2)) > FACE_COS);

@@ -25,10 +25,17 @@ TUNE(double, HALLS, 0.75);             // tall glass at the foot that is a lobby
 constexpr double HALL_CELL = 4.5;      // m: glass this tall (shaders/shop-interiors.gdshaderinc SHOP_HALL_CELL)
 TUNE(double, HALL_WALL, 8.0);          // m of wall a hall needs, and a mall's or a department store's
 TUNE(double, STORE_WALL, 12.0);
+TUNE(double, TOWER_STOREYS, 8.0);      // San Francisco: offices from so many storeys, and hotels, have their lobby at the street whatever ground floor the style drew
+TUNE(double, HOTEL_STOREYS, 5.0);
+TUNE(double, FOYER_WALL, 4.5);         // m of wall such a lobby needs
 TUNE(double, STORE_AREA, 900.0);       // m2 of ground: less, and what the map calls a mall is a shop in one; a theatre
 TUNE(double, THEATRE_AREA, 200.0);
+/** San Francisco: a building that has a hall at its foot whatever ground floor its style drew */
+inline bool foyer(uint8_t use, int storeys) { using namespace building_use; return (use == Office && storeys >= TOWER_STOREYS) || (use == Hotel && storeys >= HOTEL_STOREYS) || (use == Museum && storeys >= 2); }
 /** a wall whose ground storey keeps its style's own tall glass between the real shops (facade.hpp planWall): a hall is behind it */
-inline bool grand(uint8_t use, double wall, const std::string& ground) { using namespace building_use; return use == Mall || use == Store ? wall >= STORE_WALL : use == Theatre ? wall >= HALL_WALL : use == Office && ground == "glazed" && wall >= HALL_WALL; }
+inline bool grand(uint8_t use, double wall, const std::string& ground, bool sf = false, int storeys = 0) {
+  using namespace building_use; if (sf && wall >= FOYER_WALL && foyer(use, storeys)) return true;   // (a bank's tower, a hotel, a museum has its hall at the foot, not a guessed clothes shop; the real shops keep theirs)
+  using namespace building_use; return use == Mall || use == Store ? wall >= STORE_WALL : use == Theatre ? wall >= HALL_WALL : use == Office && ground == "glazed" && wall >= HALL_WALL; }
 /** the use, where the building is large enough for it */
 inline uint8_t fitting(uint8_t use, double area) { using namespace building_use; return ((use == Mall || use == Store) && area < STORE_AREA) || (use == Theatre && area < THEATRE_AREA) ? (uint8_t)Unknown : use; }
 TUNE(double, OPEN_BAY, 0.24);          // San Francisco's bay windows
@@ -39,7 +46,7 @@ enum Lit { Home, Work, Closed, Public };   // after dark: one flat in three; one
 struct Slot { int room = 0, side = 0, lit = Home; float code() const { return (float)(room * 16 + lit * 4 + side); } };
 struct Set {
   std::vector<Slot> slots; std::array<std::vector<int>, 14> halls;   // by use
-  std::vector<int> living, small, office, school, library, museum, gym, bed, stairs, kitchen, back;   // the first slot of each (a pair's: Left, Right follows)
+  std::vector<int> living, small, office, school, library, museum, gym, bed, stairs, kitchen, back, tower;   // the first slot of each (a pair's: Left, Right follows)
 };
 inline const Set& setOf(int city) {
   static const std::array<Set, 2> both = [] {
@@ -49,9 +56,12 @@ inline const Set& setOf(int city) {
       const auto add = [&](const char* kind, bool pair, int lit, std::vector<int>* a, std::vector<int>* b = nullptr) { const auto [f, n] = shop_interiors::roomsOf(c, kind); for (int i = 0; i < n; i++) { const int at = (int)s.slots.size(); if (at + 2 > MOST) return; if (pair) { s.slots.push_back({f + i, Left, lit}); s.slots.push_back({f + i, Right, lit}); } else s.slots.push_back({f + i, Mid, lit}); if (a) a->push_back(at); if (b) b->push_back(at); } };
       const auto hall = [&](const char* kind, std::initializer_list<int> uses) { const auto [f, n] = shop_interiors::roomsOf(c, kind); for (int i = 0; i < n; i++) { if ((int)s.slots.size() >= MOST) return; for (int u : uses) s.halls[(size_t)u].push_back((int)s.slots.size()); s.slots.push_back({f + i, Hall, Public}); } };
       using namespace building_use;
-      hall("lobby", {Office, Hospital, Museum}); hall("mall", {Mall}); hall("store", {Store}); hall("theatre", {Theatre}); hall("hotel", {Hotel}); hall("church", {Church});
+      const auto has = [&](const char* k) { return shop_interiors::roomsOf(c, k).second > 0; };   // (a phone's sheet and Paris have none of the last three)
+      if (has("musehall")) hall("lobby", {Office, Hospital}); else hall("lobby", {Office, Hospital, Museum}); hall("mall", {Mall}); hall("store", {Store}); hall("theatre", {Theatre}); hall("hotel", {Hotel}); hall("church", {Church});
       add("living", true, Home, &s.living); add("desks", true, Work, &s.office); add("classroom", true, Closed, &s.school); add("library", true, Closed, &s.library); add("museum", true, Closed, &s.museum); add("gym", true, Work, &s.gym);
       add("kitchen", false, Home, &s.kitchen, &s.small); add("bedroom", false, Home, &s.bed); add("study", false, Home, &s.small); add("dining", false, Home, &s.small); add("child", false, Home, nullptr); add("stairs", false, Public, &s.stairs); add("backkitchen", false, Public, &s.back);
+      hall("tower", {}); { const auto [f, n] = shop_interiors::roomsOf(c, "tower"); for (int i = 0; i < (int)s.slots.size(); i++) if (n && s.slots[(size_t)i].room >= f && s.slots[(size_t)i].room < f + n) s.tower.push_back(i); }   // (an austere office lobby: high buildings only)
+      hall("mhotel", {Hotel}); hall("musehall", {Museum});   // last: too many slots drop these, not the flats
     }
     return o;
   }();
@@ -60,17 +70,20 @@ inline const Set& setOf(int city) {
 inline uint32_t mix(uint32_t h) { h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ (h >> 16); }
 inline double unit(uint32_t h) { return (mix(h) >> 8) / 16777216.0; }
 
+inline void (*hallSpy)(uint8_t use, int storeys, int slot, double x, double z, double nx, double nz, double wall) = nullptr;   // (tests/rooms_sf_count.cpp: what every tall glass at the street got)
 /** one wall's draw: give it every window with rooms possible, storey by storey from the left; -1: curtained or dark */
 struct Wall {
-  const Set* s = nullptr; bool sf = false; uint8_t use = 0; uint32_t seed = 0; bool stairs = false; int stairBay = 0;
+  const Set* s = nullptr; bool sf = false; uint8_t use = 0; uint32_t seed = 0; bool stairs = false, foot = false; uint32_t house = 0; int face = -1;   // (face: which quarter it looks to; walls round a corner get two different halls)
+  int stairBay = 0;
   int storey = -1, left = 0, k = 0, flat = 0, style = 0; bool open = false; double lastX = -1e9; int pending = -1;
-  Wall(int city, uint8_t use_, uint32_t seed_, int bays, int storeys) : s(&setOf(city)), sf(city == 1), use(use_), seed(mix(seed_ * 2654435761u + 77)) {
+  Wall(int city, uint8_t use_, uint32_t seed_, int bays, int storeys, uint32_t house_ = 0, int face_ = -1) : s(&setOf(city)), sf(city == 1), use(use_), seed(mix(seed_ * 2654435761u + 77)) {
+    foot = sf && foyer(use, storeys); house = mix(house_ + 91); face = face_;
     stairs = use == building_use::Homes && storeys >= 3 && bays >= 4 && !s->stairs.empty() && unit(seed ^ 0x51u) < STAIRS; stairBay = 1 + (int)(unit(seed ^ 0x52u) * std::max(1, bays - 2));
   }
   static int of(const std::vector<int>& v, uint32_t h) { return v.empty() ? -1 : v[mix(h) % v.size()]; }
-  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : HALL_WALL)) return -1; const auto& v = s->halls[use < 14 ? use : 0]; return v.empty() || (use != building_use::Mall && use != building_use::Store && use != building_use::Theatre && unit(seed ^ 0x61u) > HALLS) ? -1 : of(v, seed ^ 0x62u); }
+  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : foot ? FOYER_WALL : HALL_WALL)) return -1; const auto& v = foot && use == building_use::Office && !s->tower.empty() ? s->tower : s->halls[use < 14 ? use : 0]; return v.empty() || (!foot && use != building_use::Mall && use != building_use::Store && use != building_use::Theatre && unit(seed ^ 0x61u) > HALLS) ? -1 : sf && face >= 0 ? v[(house + (uint32_t)(face & 1)) % v.size()] : of(v, seed ^ 0x62u); }
   /** is glass this tall at the foot a hall's? */
-  bool tall(double h) const { using namespace building_use; return h >= HALL_CELL || (h >= HALL_CELL_USE && (use == Theatre || use == Mall || use == Store || use == Hotel || use == Church || use == Museum)); }
+  bool tall(double h) const { using namespace building_use; return h >= HALL_CELL || (h >= HALL_CELL_USE && (foot || use == Theatre || use == Mall || use == Store || use == Hotel || use == Church || use == Museum)); }
   /** a window from x0 to x1 on this storey, the b-th of it; ground: on the ground storey; shut: too near a corner */
   int window(int st, int b, double x0, double x1, bool ground, bool shut) {
     using namespace building_use;

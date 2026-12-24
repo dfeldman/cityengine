@@ -223,16 +223,38 @@ inline const std::vector<KindOdds>& neutralOf(Region r, const std::string& t) {
   for (const auto& kv : all) if (kv.first == t) return kv.second;
   return kindsOf(r, t);
 }
+/** San Francisco: the finer kind a name gives away, over what the map says ("bar" is a tag on 466 rows): bars by sort, tables by kitchen, a hotel's own lobby, art. Only kinds the sheet has (a phone has none of them: the coarse kind stays). */
+inline std::string refined(Region r, const std::string& trade, const std::string& kind, const std::string& name, uint32_t h) {
+  if (r != Region::Sf) return kind;
+  struct Fine { const char* group; detail::Word w; };
+  static const std::vector<Fine> all{
+    {"bar", detail::W(LR"(\bhotel\b|\binn\b)", "hotelbar")}, {"bar", detail::W(LR"(sport|\bgames?\b|stadium|arena|dugout|bleacher|champion|\bales?\b|\btaps?\b|brew|beer|\bpub\b|irish)", "sportsbar")}, {"bar", detail::W(LR"(\bwines?\b|\bvino|\bvin\b|enotec|cellar|cork|barrel|somm)", "winebar")},
+    {"bar", detail::W(LR"(cocktail|lounge|speakeasy|\bclub\b|spirits|\brum\b|\bgin\b|whisk|martini|parlou?r|social|\bden\b)", "cocktail")}, {"bar", detail::W(LR"(tavern|saloon|\bdive\b|\bbar\b|\binn\b|\broom\b|'s$|\bold\b)", "dive")},
+    {"chinese", detail::W(LR"(sushi|japan|izakaya|omakase|sashimi|\broll\b|nigiri|\bmaki)", "sushi")}, {"chinese", detail::W(LR"(dim ?sum|dumpling|\bbao\b|\bbun\b|tea ?house|seafood|palace|garden)", "dimsum")},
+    {"diner", detail::W(LR"(sushi|izakaya|omakase|sashimi)", "sushi")}, {"diner", detail::W(LR"(dim ?sum|dumpling)", "dimsum")}, {"diner", detail::W(LR"(\bwine)", "winebar")},
+    {"diner", detail::W(LR"(french|steak|\bchop|oyster|brasserie|bistro|\bchez\b|\ble\b|\bla table|\bmaison\b|prime|\bclub\b|\bfine\b|\btable\b|\bhouse\b)", "whitecloth")},
+  };
+  const std::string g = kind == "bar" || trade == "bar" ? "bar" : kind == "asian" || trade == "chinese" ? "chinese" : (trade == "diner" && (kind.empty() || kind == "restaurant")) ? "diner" : trade == "hall-lobby" ? "hall" : "";
+  if (g.empty() || !(kind.empty() || kind == "bar" || kind == "asian" || kind == "restaurant" || kind == "lobby" || kind == "hotel")) return kind;
+  const auto have = [&](const char* k) { return roomsOf((int)r, k).second > 0; };
+  if (g == "hall") { static const detail::Word stage = detail::W(LR"(theat|cinema|playhouse|\bopera|ballroom)", "theatre"); return have("inn") && !std::regex_search(detail::foldLower(name), stage.re) ? "inn" : kind; }
+  const std::wstring w = detail::foldLower(name);
+  for (const Fine& f : all) if (g == f.group && have(f.w.trade.c_str()) && std::regex_search(w, f.w.re)) return f.w.trade;
+  if (g == "bar" && have("dive")) { const char* const some[] = {"", "", "cocktail", "dive", "sportsbar", "winebar"}; const std::string k = some[mix32(h ^ 0x5bd1u) % 6]; return k.empty() ? kind : k; }   // (a bar whose name says nothing may be any of them)
+  return kind;
+}
 /** the room of a named shop at a place (cm): the same one every time it loads; kind: what the survey or the map says it is */
-inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& kind = "") {
+/** turn: 0..11 where the neighbours are known (poi_fronts.hpp): two of a kind side by side get two rooms */
+inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& said = "", int turn = -1) {
   const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";
   uint32_t h = 2166136261u; for (const unsigned char c : name) h = (h ^ c) * 16777619u; h = mix32(h ^ (uint32_t)(int32_t)std::floor(x) * 73856093u ^ (uint32_t)(int32_t)std::floor(z) * 19349663u);
-  if (kind != "mall" && kind != "store" && !kind.empty()) if (const int q = roomOfKind(r, kind, h); q >= 0) return q;   // (a theatre's lobby is a theatre's alone; a mall or a department store is never behind one shop's front: room_slots.hpp has those)
+  const uint32_t one = turn < 0 ? h : (uint32_t)turn; const std::string kind = refined(r, t, said, name, h);
+  if (kind != "mall" && kind != "store" && !kind.empty()) if (const int q = roomOfKind(r, kind, one); q >= 0) return q;   // (a theatre's lobby is a theatre's alone; a mall or a department store is never behind one shop's front: room_slots.hpp has those)
   if (t == "hall-mall") return roomOfTrade(r, "boutique", h);
-  if (const std::string k = kindNamed(r, t, name); !k.empty()) return roomOfKind(r, k, h);
+  if (const std::string k = kindNamed(r, t, name); !k.empty()) return roomOfKind(r, k, one);
   double sum = 0; for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second) sum += o.w;
   double at = (double)(mix32(h ^ 0x9e3779b9u) & 0xffffff) / 16777216.0 * sum;
-  for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second && (at -= o.w) < 0) return roomOfKind(r, o.kind, mix32(h));
+  for (const KindOdds& o : neutralOf(r, t)) if (roomsOf((int)r, o.kind).second && (at -= o.w) < 0) return roomOfKind(r, o.kind, turn < 0 ? mix32(h) : one);
   return roomOfTrade(r, t, h);
 }
 constexpr int PICK_N = 128;

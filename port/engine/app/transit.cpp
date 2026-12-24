@@ -33,7 +33,8 @@ static void box(float x, float y, float w, float h, float r, Rgb c) {   // round
 static float font() { return FONT * ui::u(); }
 void begin(bool show) { static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1"; shown = show && !off && !loadingUp(); rects.clear(); const float f = font(); stack = args().h - args().safe[2] - std::max({args().h * FOOT, f * 2.6f, hudFoot() - args().safe[2]}); if (hudFoot() > 0) stack = args().h - hudFoot(); if (++frame % 600 == 0) for (auto i = words.begin(); i != words.end();) i = frame - i->second.used > 600 ? words.erase(i) : std::next(i); }
 void add(const std::string& s, Style st, std::function<void()> act, bool wayOut) {
-  if (!shown || (!wayOut && !stage::invite(s.c_str()))) return; const ui::Rect S = ui::screen(); float f = font(); float w = (float)word(s, f, true).w; const float most = S.w - f * 3.4f; if (w > most) { f = std::max(10.f, std::floor(f * most / w)); w = (float)word(s, f, true).w; }
+  if (!shown || (!wayOut && !stage::invite(s.c_str()))) return; ui::Rect S = ui::screen(); if (ui::portrait() && ui::finger()) S.w -= 56 * ui::u();   // (beside the buttons for the thumb)
+  float f = font(); float w = (float)word(s, f, true).w; const float most = S.w - f * 3.4f; if (w > most) { f = std::max(10.f, std::floor(f * most / w)); w = (float)word(s, f, true).w; }
   const float wh = (float)word(s, f, true).h, h = std::max(wh + f * PAD_Y * 2, ui::finger() ? TAP * ui::u() : 0.f), W = w + f * PAD_X * 2, x = S.cx() - W / 2, y = stack - h; stack = y - f * GAP; if (st == DARK) box(x - 2, y - 2, W + 4, h + 4, h, AMBER_C); box(x, y, W, h, h, st == AMBER ? AMBER_C : DARK_C); text(s, x + f * PAD_X, y + (h - wh) / 2, f, true, st == AMBER ? ON_AMBER : TEXT); rects.push_back({x, y, W, h, std::move(act)});
 }
 void card(const std::string& title, const std::string& sub, const std::vector<std::pair<std::string, std::function<void()>>>& rows) {

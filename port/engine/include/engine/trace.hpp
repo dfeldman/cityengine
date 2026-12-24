@@ -13,6 +13,7 @@ Light& light();                                   // set, read at the next frame
 struct Lamp { float x, y, z, reach, r, g, b; };
 void lamps(std::vector<Lamp> near);               // the nearest ones, at most MAX_LAMPS are used
 constexpr int MAX_LAMPS = 30;
+void traceHim(float x, float y, float z, bool on);   // the rider seen from behind (x, z as the tiles have them): leaves between the lens and him are not drawn; off: first person, free camera
 void traceGrid(geo::trace::TraceGrid* g);         // main thread, after each TraceGrid::update (it keeps that frame's dirty rectangles); null: the grid is gone
 // shadows: how many of the three rings (13, 52, 210 m) are drawn; shadowPx: each ring's picture (read once, at the start); mirrorReach: metres from the eye within which glass and lacquer show the city, further they show the sky; mirrorSteps: how far a mirror's ray looks
 // glass (shaders/glass.gdshaderinc): 2 all, 1 no rooms and no depth of frames, 0 also only the sky in it; skyPx: how wide the sky's picture is, read once at the start

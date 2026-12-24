@@ -1378,7 +1378,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   // (port) the real shops of this wall: `mine` a bay one has (or an empty shop), `none` a bay that is not one
   std::vector<int> own;
   if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); }
-  const bool grand = role.wish && street && !street->alley && room_slots::grand(plan.use, wallLength, plan.ground);   // (a mall, a department store, a theatre, an office's lobby: glass, no blank wall)
+  const bool grand = role.wish && street && !street->alley && room_slots::grand(plan.use, wallLength, plan.ground, plan.sf, (int)plan.storeys.size());   // (a mall, a department store, a theatre, an office's lobby: glass, no blank wall)
   const bool only = !grand && role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
   auto mine = [&](int b) -> bool { return b >= 0 && b < (int)own.size() && own[(size_t)b] != shop_wish::NOBODY; };
   auto none = [&](int b) -> bool { return only && !mine(b); };

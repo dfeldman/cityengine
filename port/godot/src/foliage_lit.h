@@ -60,6 +60,8 @@ inline Ref<Shader> shader(bool cut, bool twoSided) {
     "void vertex() { tW = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz * vec3(1.0, 1.0, -1.0); tN = (MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz * vec3(1.0, 1.0, -1.0); vec3 o_ = (MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 0.0)).xyz * vec3(1.0, 1.0, -1.0); tO = vec3(o_.x, 0.6 + 0.5 * length(o_.xz), o_.z); }\n"
     "void fragment() {\n"
     "  vec4 t = has_tex ? texture(tex, UV) : vec4(1.0);\n"
+    + std::string(cut ? "  if (tr_him.w > 0.5) { vec3 d_ = tW - tr_eye, a_ = tr_him.xyz - tr_eye; float A_ = max(length(a_), 0.1); a_ /= A_; float s_ = dot(d_, a_), r_ = length(d_ - a_ * s_);\n"   // the camera behind the rider: leaves at the lens, and those between it and him, thin out
+    "    float k_ = max(1.0 - smoothstep(1.3, 2.8, length(d_)), (1.0 - smoothstep(1.0, 1.9, r_)) * step(s_, A_ + 0.3)); if (tr_hash(floor(FRAGCOORD.xy)) < k_) discard; }\n" : "") +
     "  vec3 n = normalize(tN), v = normalize(tr_eye - tW), base = t.rgb * col * COLOR.rgb * (1.0 - metallic) * FOLIAGE_GAIN;\n";
   // a leaf: lit from either side, the light that comes through it is greener; bark and trunks: an ordinary surface
   if (cut) code += "  float leafK = 0.0; if (leaf_cut > 0.0) { n = normalize(mix(n, normalize(tO), LEAF_ROUND)); }\n"

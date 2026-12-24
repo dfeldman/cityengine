@@ -88,7 +88,7 @@ float shopPart(vec3 a, int l) { return l == 0 ? a.x : l == 1 ? a.y : a.z; }
 vec2 shopUV(vec3 p) { float w = 0.5 / (1.0 + SHOP_K * p.z); return vec2(0.5 + p.x * w, 0.5 - p.y * w); }
 // ---- a shop's own colours on a photographed room (geo/shop_theme.hpp: the palettes, the packing). What each room is made of: shopLooks[room * 2] wall, floor, panelling, seats, as 0xrrggbb + 1
 // (0: it has none); [room * 2 + 1].x the lamps' colour. A pixel takes the shop's colour where it lies on that surface and still has the surface's own colour: pictures, goods and tables stay.
-uniform vec4 shopLooks[224];
+uniform vec4 shopLooks[320];
 const vec3 SHOP_WALLS[15] = vec3[](vec3(0.863, 0.761, 0.578), vec3(0.687, 0.392, 0.042), vec3(0.527, 0.144, 0.065), vec3(0.332, 0.023, 0.016), vec3(0.102, 0.010, 0.018), vec3(0.716, 0.392, 0.352), vec3(0.347, 0.434, 0.323), vec3(0.018, 0.061, 0.042), vec3(0.392, 0.631, 0.503), vec3(0.392, 0.578, 0.687), vec3(0.028, 0.133, 0.168), vec3(0.018, 0.037, 0.102), vec3(0.479, 0.468, 0.434), vec3(0.034, 0.037, 0.042), vec3(0.839, 0.823, 0.776));
 const vec3 SHOP_FLOORS[7] = vec3[](vec3(0.527, 0.296, 0.127), vec3(0.153, 0.058, 0.022), vec3(0.392, 0.102, 0.045), vec3(0.323, 0.323, 0.314), vec3(0.745, 0.687, 0.578), vec3(0.144, 0.254, 0.188), vec3(0.068, 0.080, 0.098));
 const vec3 SHOP_SEATS[15] = vec3[](vec3(0.434, 0.012, 0.012), vec3(0.102, 0.007, 0.009), vec3(0.687, 0.162, 0.023), vec3(0.687, 0.314, 0.023), vec3(0.807, 0.527, 0.030), vec3(0.144, 0.144, 0.030), vec3(0.023, 0.102, 0.051), vec3(0.254, 0.527, 0.392), vec3(0.014, 0.144, 0.162), vec3(0.023, 0.102, 0.323), vec3(0.013, 0.025, 0.080), vec3(0.687, 0.279, 0.352), vec3(0.807, 0.776, 0.716), vec3(0.392, 0.188, 0.065), vec3(0.012, 0.012, 0.013));

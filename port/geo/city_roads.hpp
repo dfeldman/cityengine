@@ -502,7 +502,7 @@ inline void paintOnSetts(City& c, TileBuild& T) {
     const auto pts = pts2(e.points); if (pts.size() < 2) continue; const double h = e.width / 2; double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const CityPoint& p : pts) { x0 = jsMin(x0, p.x - h); x1 = jsMax(x1, p.x + h); z0 = jsMin(z0, p.z - h); z1 = jsMax(z1, p.z + h); }
     const CityPoint mid = pointOn(pts, lengthOf(pts) / 2); const double kind = stones ? 1 + setts::street(c, mid.x, mid.z) : -h;
     for (size_t q = 0; q < quads; q++) {
-      const double mx = (m.positions[q * 12] + m.positions[q * 12 + 6]) / 2, mz = (m.positions[q * 12 + 2] + m.positions[q * 12 + 8]) / 2; if (mx < x0 || mx > x1 || mz < z0 || mz > z1 || std::fabs(m.colors[q * 16 + 3]) > 0.5) continue;
+      const double mx = (m.positions[q * 12] + m.positions[q * 12 + 6]) / 2, mz = (m.positions[q * 12 + 2] + m.positions[q * 12 + 8]) / 2; if (mx < x0 || mx > x1 || mz < z0 || mz > z1 || std::fabs(m.colors[q * 16 + 3]) > 0.2) continue;   // (marked already; San Francisco's lanes, words and stop lines keep their own marks: as a wide mark on tar they wore off in big flakes)
       if (!stones) { const double w0 = std::hypot(m.positions[q * 12] - m.positions[q * 12 + 3], m.positions[q * 12 + 2] - m.positions[q * 12 + 5]), w1 = std::hypot(m.positions[q * 12 + 3] - m.positions[q * 12 + 6], m.positions[q * 12 + 5] - m.positions[q * 12 + 8]); if (jsMin(w0, w1) < 0.38) continue; }
       double run = 0, best = h, at = 0; size_t seg = 0; for (size_t i = 1; i < pts.size(); i++) { const double dx = pts[i].x - pts[i - 1].x, dz = pts[i].z - pts[i - 1].z, L = std::hypot(dx, dz); if (L < 1e-6) continue; const double t = std::clamp(((mx - pts[i - 1].x) * dx + (mz - pts[i - 1].z) * dz) / (L * L), 0.0, 1.0), d = std::hypot(mx - pts[i - 1].x - dx * t, mz - pts[i - 1].z - dz * t); if (d < best) { best = d; seg = i; at = run; } run += L; }
       if (seg == 0) continue; const CityPoint a = pts[seg - 1], b = pts[seg]; const double L = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
@@ -563,7 +563,7 @@ inline void townStopWord(TileBuild& T, const std::vector<CityPoint>& pts, double
   static const double G[4][5][4] = {{{0, 0, 1, .14}, {.72, .14, 1, .43}, {0, .43, 1, .57}, {0, .57, .28, .86}, {0, .86, 1, 1}}, {{.36, 0, .64, .86}, {0, .86, 1, 1}, {}, {}, {}}, {{0, 0, 1, .14}, {0, .14, .28, .86}, {.72, .14, 1, .86}, {0, .86, 1, 1}, {}}, {{0, 0, .28, 1}, {.28, .43, 1, .57}, {.72, .57, 1, .86}, {.28, .86, 1, 1}, {}}};
   if (town::counting()) { const LinePoint p = alongLine(pts, s + town::WORD_H); std::fprintf(stderr, "STOPWORD %s %.1f,%.1f from %.2f,%.2f left %.1f\n", T.k.c_str(), p.x, p.z, p.ux, p.uz, left); }
   const double W = town::WORD_W, H = town::WORD_H, lw = W / 4 * 0.74; const auto at = [&](double x, double y) { const LinePoint p = alongLine(pts, s + H * (1 - y)); const double l = left - W / 2 + x; return V3{p.x - p.uz * l, 0.064, p.z + p.ux * l}; };
-  for (int i = 0; i < 4; i++) for (const auto& r : G[i]) if (r[2] > 0) { const double x0 = i * W / 4 + r[0] * lw, x1 = i * W / 4 + r[2] * lw; T.markings.quad({at(x0, r[3]), at(x0, r[1]), at(x1, r[1]), at(x1, r[3])}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, V3c{0.88, 0.87, 0.82}, 0); }
+  for (int i = 0; i < 4; i++) for (const auto& r : G[i]) if (r[2] > 0) { const double x0 = i * W / 4 + r[0] * lw, x1 = i * W / 4 + r[2] * lw; T.markings.quad({at(x0, r[3]), at(x0, r[1]), at(x1, r[1]), at(x1, r[3])}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, V3c{0.88, 0.87, 0.82}, 0.28); }
 }
 inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const TownNet& N, const std::string& crossings) {
   const auto* ids = c.nodesIn.find(T.k); if (!ids) return;
@@ -576,7 +576,7 @@ inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const TownNet& N, c
       if (lit && !A.mapped && crossings != "none" && n->walk >= 0.5) { const std::vector<CityPoint> q{at(A.cross, -A.half + 0.3), at(A.cross, A.half - 0.3)}; zebra(T.markings, q, town::CROSS_WIDE, 0.6, 0.6); town::note(town::CROSS, q); }
       if ((me->oneway && me->b != id) || (kind == 3 && me->width >= ws[1])) continue;
       const double s0 = A.mapped || lit ? A.stop : c.cutback(id) + town::STOP_GAP, s1 = s0 + town::STOP_W, l0 = me->oneway ? -A.half + 0.4 : 0.25, l1 = A.half - 0.4;   // who comes in drives on the right: seen from the junction that is the left of the arm
-      const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0);
+      const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0.28);
       town::note(town::STOP, std::vector<CityPoint>{at(s0, (l0 + l1) / 2)});
       if (kind >= 2 && lengthOf(A.pts) > s1 + town::WORD_GAP + town::WORD_H + 2) townStopWord(T, A.pts, s1 + town::WORD_GAP, me->oneway ? (me->width >= 8.5 ? jsMin(2.6, me->width * 0.24) : 0) : jsMin(l1 / 2 + 0.12, 1.7));   // (one-way with a lane line: in the right lane, not across the line)
     }
