@@ -9,6 +9,7 @@
 #include "tower.hpp"
 #include "parts.hpp"
 #include "facade.hpp"
+#include "sf_moscone_hall.hpp"
 #include "models.hpp"
 #include "fit.hpp"
 #include "../jsnum.hpp"
@@ -139,6 +140,10 @@ inline void mosconeHallHoward(MeshBuilder& out, const Fit& fit) {
   const EdgeAt e = edgeAt(ring, longestEdge(ring));
   const double L = e.L;
   const double D = depthFrom(ring, e);
+  if (moscone_hall::on()) {   // (port) one long hall, as built in 2019: u from 3rd Street to the deck's half of it (sf_yerba_buena.hpp mosconeSouthDeck)
+    moscone_hall::Hall h; h.U = UNDERCROFT_H; h.T = 20; h.D = D; h.nearGlass = true; h.doors = {jsMin(12.5, L / 2), jsMin(52, L - 8)}; h.name = "MOSCONE SOUTH";
+    moscone_hall::hall(out, blank_wall::along(e.a, e.b, e.nx, e.nz), h); solar(out, e, 3, L - 3, D, h.T - .2); return;
+  }
   std::vector<double> ts;
   for (const P2& p : ring) {
     const double t = jsRound(((p.x - e.a.x) * e.tx + (p.z - e.a.z) * e.tz) * 10) / 10;

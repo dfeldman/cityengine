@@ -80,7 +80,7 @@ struct PlacedSign { SignSpec spec; double x = 0, y = 0, z = 0, heading = 0; };
 /** buildings.ts:109 plants entry: a library plant the landmark places itself, in its own frame (render/plants.ts addPlants); `dy` undefined unless a bed sits off the raw slope */
 struct PlantReq { double x = 0, z = 0; std::string species; double h = 0, spin = 0; bool hasDy = false; double dy = 0; };
 /** (port) a shop window of a landmark: the pane a -> b along the wall at the foot y, h high, facing (nx, nz); `kind`: the room behind it (shop_rooms.hpp). Drawn by ground_port.h with the shops' own glass */
-struct ShopPane { double ax = 0, az = 0, bx = 0, bz = 0, y = 0, h = 0, nx = 0, nz = 0, foot = 0; std::string kind; double seed = 0; std::string name; };   // name: the shop's (and what it says it sells); it decides the room, else kind
+struct ShopPane { double ax = 0, az = 0, bx = 0, bz = 0, y = 0, h = 0, nx = 0, nz = 0, foot = 0, top = 0; std::string kind; double seed = 0; std::string name; };   // name: the shop's (and what it says it sells); it decides the room, else kind
 struct Rotor;  // buildings.ts:80 a turning part (render/rotors.ts); defined after MeshBuilder, which it holds
 
 struct MeshBuilder {

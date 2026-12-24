@@ -353,7 +353,7 @@ void lmDoor(vec3 v, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
 #include "./blank-wall.gdshaderinc"   // big walls without windows
 int lmLook(float sid, vec3 paint, bool monument, bool stony, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   lLand = monument; float hi = max(paint.r, max(paint.g, paint.b)), lo = min(paint.r, min(paint.g, paint.b)), sat = (hi - lo) / max(hi, 0.01), L = dot(paint, vec3(0.3, 0.59, 0.11)), cool = paint.b / max(paint.r, 0.004); int s = int(sid + 0.5); lMoves = !monument && (s == 7 || s == 8);
-  if (lWall && monument && vUV.x > 39.5 && vUV.x < 51.5) { bwWall(int((vUV.x - 39.5) * 0.5), gx, gy, m, lean); return 1; }
+  if (lWall && monument && vUV.x > 39.5 && vUV.x < 53.5) { bwWall(int((vUV.x - 39.5) * 0.5), gx, gy, m, lean); return 1; }
   if (s == 0) {
     if (!monument) return 0;
     if (stony && flood < 0.5 && (sat < 0.08 || sat > 0.4 || L < 0.3)) { lmPlaster(m, lean, gx, gy, 0.35); return 1; }   // on the quays only the parapets are stone: parasols, loungers, lamp posts, book boxes are paint

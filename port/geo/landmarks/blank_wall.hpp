@@ -11,7 +11,7 @@
 
 namespace geo {
 namespace blank_wall {
-enum BwKind : int { PRECAST = 0, TILES = 1, PANELS = 2, RIBS = 3, PERFORATED = 4, RENDER = 5 };
+enum BwKind : int { PRECAST = 0, TILES = 1, PANELS = 2, RIBS = 3, PERFORATED = 4, RENDER = 5, SHINGLES = 6 };
 TUNE(int, BW_ON, 1);            // 0: as the TypeScript draws it (the golden tests)
 TUNE(double, BW_LONG, 10.0);    // by rule: walls this long and high, m
 TUNE(double, BW_HIGH, 5.0);
@@ -57,8 +57,8 @@ inline void things(MeshBuilder& out, const At& w, double y0, double y1, const Rg
   }
 }
 inline void wall(MeshBuilder& out, const P2& a, const P2& b, double nx, double nz, double y0, double y1, const Rgb& c, int kind, bool foot, bool coping = true) {
-  static const double T[6] = {surfaceTag("concrete"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("stucco")};
-  out.quad({{{a.x, y0, a.z}, {b.x, y0, b.z}, {b.x, y1, b.z}, {a.x, y1, a.z}}}, {nx, 0, nz}, uv(kind), c, T[std::clamp(kind, 0, 5)]);
+  static const double T[7] = {surfaceTag("concrete"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("panel"), surfaceTag("stucco"), surfaceTag("panel")};
+  out.quad({{{a.x, y0, a.z}, {b.x, y0, b.z}, {b.x, y1, b.z}, {a.x, y1, a.z}}}, {nx, 0, nz}, uv(kind), c, T[std::clamp(kind, 0, 6)]);
   things(out, along(a, b, nx, nz), y0, y1, c, foot, coping); COUNT++;
 }
 // the rule for a builder's plain face: its kind, or -1 (short, low, or of a stuff with its own look: brick, cut stone, glass)

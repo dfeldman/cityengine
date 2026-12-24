@@ -34,8 +34,11 @@ inline std::vector<Run> runs(double p, double q, double y0, double head, double 
   return out;
 }
 /** a landmark's window (its bottom y, its height h, its room's floor) in front of which the pavement stands at g: false where no window is left */
-inline bool seat(double& y, double& h, double& floor, double g, bool paris) {
-  if (STEPS < .5 || g - y + STEP_KICK <= tol(paris)) return true;
+inline bool seat(double& y, double& h, double& floor, double g, bool paris, double glassTop = 0) {   // glassTop: the glass itself reaches so high (a storey over the shop's moves up with it)
+  static constexpr double ROOM = 3.35;   // shop_glass.hpp TALL
+  const bool over = y == floor && glassTop > 0; const double low = over ? floor - ROOM : floor;
+  if (STEPS < .5 || (over ? g - low : g - y + STEP_KICK) <= tol(paris)) return true;
+  if (glassTop > 0) { floor = std::max(low, g) + (over ? ROOM : 0); y = over ? floor : std::max(y, floor + .35); const double top = std::min(glassTop, floor + ROOM); if (!over && top - y < STEP_GLASS) y = std::max(floor + STEP_KICK, top - STEP_GLASS); h = top - y; return h >= STEP_GLASS - 1e-6; }
   const double top = y + h; if (g > floor) floor = g; y = std::max(y, std::max(g + STEP_KICK, std::min(g + .35, top - STEP_GLASS))); h = top - y; return h >= STEP_GLASS - 1e-6;
 }
 }  // namespace shop_steps

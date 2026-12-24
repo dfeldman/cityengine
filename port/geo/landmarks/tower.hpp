@@ -3,6 +3,7 @@
 // Naming: tower.ts exports `interface Face`, which kit.hpp already owns as an enum (a kit pane's wall), so it is `TowerFace` here.
 // Optional TS fields are std::optional (null/undefined alike); a `material` of "" is undefined. Local frame: the fitted footprint's, +y up.
 #pragma once
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -587,6 +588,15 @@ inline Ring towerRing(const Fit& fit) {
 }
 
 // tower.ts:636
+// (port) on a hill the street floor reaches up to a shop's height over the highest pavement beside it, or its windows would lie in the ground (Macy's stands 5 m deep on Geary Street)
+TUNE(double, BASE_CLEAR, 4.2);   // m of street floor over the highest pavement
+TUNE(double, BASE_SUNK, 0.6);    // ... where that pavement stands more than this over the model's foot
+inline thread_local std::function<double(double, double)> TOWER_GROUND;   // the ground at a point of the model, over its foot (landmarks_port.cpp sets it for the builder's run)
+inline double baseOver(const Ring& ring, double h, double H) {
+  if (!TOWER_GROUND || ring.size() < 3) return h; double top = 0;
+  for (size_t i = 0; i < ring.size(); i++) { const auto &a = ring[i], &b = ring[(i + 1) % ring.size()]; const int n = std::max(1, (int)std::ceil(std::hypot(b.x - a.x, b.z - a.z) / 4)); for (int k = 0; k < n; k++) top = std::max(top, TOWER_GROUND(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n)); }
+  return top > BASE_SUNK ? std::max(h, std::min(top + BASE_CLEAR, std::max(h, H * 0.45))) : h;
+}
 inline void tower(MeshBuilder& out, const Fit& fit, const TowerSpec& spec) {
   using namespace tower_ts;
   const Ring ring0 = towerRing(fit);
@@ -597,10 +607,11 @@ inline void tower(MeshBuilder& out, const Fit& fit, const TowerSpec& spec) {
   struct Band { double from, to; Ring ring; };
   std::vector<Band> bands;
   if (spec.base) {
-    faceBand(out, ring, 0, spec.base->height, spec.base->face, nullptr, true);
-    if (spec.base->canopy) cornice(out, ring, spec.base->height - 0.4, spec.base->canopy->depth, 0.3, spec.base->canopy->colour);
-    bands.push_back({0, spec.base->height, ring});
-    y = spec.base->height;
+    const double baseH = baseOver(ring, spec.base->height, H);
+    faceBand(out, ring, 0, baseH, spec.base->face, nullptr, true);
+    if (spec.base->canopy) cornice(out, ring, baseH - 0.4, spec.base->canopy->depth, 0.3, spec.base->canopy->colour);
+    bands.push_back({0, baseH, ring});
+    y = baseH;
   }
   for (const Tier& t : spec.tiers) {
     const double top = t.to <= 1.5 ? t.to * H : t.to;

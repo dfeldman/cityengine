@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
     if (std::getenv("SUNK")) {   // SUNK=1: its shop windows against the pavement in front (geo/shop_steps.hpp): builder, place, windows, sunk over 0.3 m before / after, taken away, the deepest before / after
       lmk::Output q; const auto hAt = [&](double a, double b) { return cd.terrain->heightAt(a, b); }; try { lmk::build(I, hAt, q); } catch (...) {} if (q.shopPanes.empty()) continue; int n0 = 0, n1 = 0, gone = 0; double d0 = 0, d1 = 0; V3 at{};
       for (auto o : q.shopPanes) { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, hAt(o.a[0] + (o.b[0] - o.a[0]) * f + o.n[0] * .8, o.a[2] + (o.b[2] - o.a[2]) * f + o.n[1] * .8)); const double under = g - o.a[1]; n0 += under > .3; if (under > d0) { d0 = under; at = {o.a[0], 0, o.a[2]}; }
-        double y = o.a[1], h = o.h, fl = o.foot; if (!shop_steps::seat(y, h, fl, g, paris)) { gone++; continue; } n1 += g - y > .3; d1 = std::max(d1, g - y); }
+        double y = o.a[1], h = o.h, fl = o.foot; if (!shop_steps::seat(y, h, fl, g, paris, o.top)) { gone++; continue; } n1 += g - y > .3; d1 = std::max(d1, g - y); }
       const auto ll = cd.proj->toLatLon({at[0], at[2]}); std::lock_guard<std::mutex> lk(mu); std::printf("SUNK\t%s\t%.6f,%.6f\t%zu\t%d\t%d\t%d\t%.2f\t%.2f\n", I.proc.c_str(), ll.lat, ll.lon, q.shopPanes.size(), n0, n1, gone, d0, d1); continue; }
     if (std::getenv("PANES")) {   // PANES=1: the rooms behind its shop glass (geo/landmarks/shop_glass.hpp), against what the shader and an ordinary shop (geo/shopfront.hpp) take for granted: one line a pane and one a landmark, no colours
       const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; int bad[7] = {0, 0, 0, 0, 0, 0, 0}, any = 0, lit = 0, thin = 0;

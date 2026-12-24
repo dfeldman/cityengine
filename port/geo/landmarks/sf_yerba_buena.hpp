@@ -17,6 +17,7 @@
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
 #include "signage.hpp"
+#include "sf_moscone_hall.hpp"
 
 namespace geo {
 namespace sf_yerba_buena_ts {
@@ -562,7 +563,7 @@ inline void mosconeSkybridge(MeshBuilder& out, const Fit&) {
   const double Y = BRIDGE_H - 0.4;
   const double W = 5.0;
   const double D = 2.6;
-  const Ring& SB = SKYBRIDGE();
+  Ring SB = SKYBRIDGE(); if (moscone_hall::on()) SB.back() = {21.6, -21.9};   // (port) on into the hall of 2019, whose front stands 8 m further back
   for (int i = 0; i + 1 < (int)SB.size(); i++) {
     const Edge e = edge(SB, i);
     const double ang = e.h;
@@ -601,10 +602,16 @@ inline const Ring& SOUTH_RING() {  // :917
 inline void mosconeSouthDeck(MeshBuilder& out, const Fit&) {
   const Ring& ring = SOUTH_RING();
   capPolygon(out, ring, SOUTH_DECK_H, PAVING, CONC_TAG, 6);
+  const bool now = moscone_hall::on();
+  if (now) {   // (port) the hall of 2019 along Howard Street, from the corner hall to the deck's end, on the deck's own edge
+    moscone_hall::Hall h; h.U = SOUTH_DECK_H; h.T = 20; h.D = 20; h.nearEnd = false; h.doors = {33, 66}; h.name = "MOSCONE SOUTH"; h.portal = 16.7; h.seed = 3;
+    moscone_hall::hall(out, blank_wall::along({11.1, 46.5}, {-46.19, -13.12}, -.7209, .6930), h);
+  }
   for (int i = 0; i < (int)ring.size(); i++) {
     const Edge e = edge(ring, i);
     if (e.L < 2) continue;
-    panelWall(out, e, 0, SOUTH_DECK_H, 5.0, 0.6, PRECAST, PRECAST_DK, CONC_TAG);
+    if (now) { if (i <= 1) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false); }   // (port) one cast wall; the ring runs clockwise, so outwards is -n
+    else panelWall(out, e, 0, SOUTH_DECK_H, 5.0, 0.6, PRECAST, PRECAST_DK, CONC_TAG);
     if (i == 6 || i == 8 || i == 9) continue;
     const double um = e.L / 2;
     const double ang = e.h;
@@ -613,7 +620,7 @@ inline void mosconeSouthDeck(MeshBuilder& out, const Fit&) {
   }
   const Edge up = edge(ring, 0);  // :985
   const int steps = (int)jsRound(SOUTH_DECK_H / 0.17);
-  for (int i = 0; i < steps; i++) {
+  if (!now) for (int i = 0; i < steps; i++) {   // (port: these steps lay hidden under the deck)
     const double y = (i * SOUTH_DECK_H) / steps;
     const double outw = 0.32 * (steps - i);
     const double um = up.L / 2;

@@ -52,7 +52,7 @@ inline size_t behind(MeshBuilder& mb, const std::string& name) {
     const int n = std::max(1, (int)std::ceil((u1 - u0) / WIDE)); const double w = (u1 - u0) / n, d = d1 + (vitrine ? OUT_VITRINE : OUT);
     for (int q = 0; q < n; q++) { const double a = u0 + w * q, e = a + w; ShopPane p; p.ax = tx * a + nx * d; p.az = tz * a + nz * d; p.bx = tx * e + nx * d; p.bz = tz * e + nz * d; p.nx = nx; p.nz = nz; const double floor = std::min(y0, 0.0); if (hidden(P, I, {p.ax, y0, p.az}, {p.bx, y0, p.bz}, std::min(y1 - y0, TALL), nx, nz)) continue;
       p.seed = std::floor(std::fabs(a * 13 + d * 7)); p.kind = k->second[(size_t)(p.seed / 3) % k->second.size()];
-      for (int f = 0; f < 2; f++) { p.foot = floor + f * TALL; p.y = f ? p.foot : y0; p.h = std::min(y1, p.foot + TALL) - p.y; if (f && p.h < REST) break; p.seed += f; (f ? over : mb.shopPanes).push_back(p); } }   // a room of a storey's true height, its ceiling TALL over its floor however high the glass begins; what is left of a tall window shows the floor over it
+      for (int f = 0; f < 2; f++) { p.foot = floor + f * TALL; p.top = y1; p.y = f ? p.foot : y0; p.h = std::min(y1, p.foot + TALL) - p.y; if (f && p.h < REST) break; p.seed += f; (f ? over : mb.shopPanes).push_back(p); } }   // a room of a storey's true height, its ceiling TALL over its floor however high the glass begins; what is left of a tall window shows the floor over it
   }
   for (const ShopPane& p : over) if (mb.shopPanes.size() < MOST) mb.shopPanes.push_back(p);
   return mb.shopPanes.size();

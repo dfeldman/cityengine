@@ -802,7 +802,7 @@ struct GroundBuilder {
       if (!lmSide.shopPanes.empty()) {  // its shop windows: the glass of our own shops (geo/shopfront.hpp), each with a photographed room
         geo::MeshBuilder b; const geo::shop_interiors::Region R = paris ? geo::shop_interiors::Region::Paris : geo::shop_interiors::Region::Sf;
         for (lmk::Output::Pane q : lmSide.shopPanes) {
-          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, city->terrain->heightAt(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, paris)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
+          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, city->terrain->heightAt(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, paris, q.top)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
           const uint32_t h = geo::shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = geo::shop_interiors::roomOfKind(R, geo::shop_interiors::kindSaid(R, q.name, q.kind), h); if (room < 0) continue;
           const double w = std::hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]), wide = geo::shop_interiors::themedWide(w, {}), rid = (h % 997) / 997.0; const size_t v = b.vertexCount(); const geo::V2 uv{wide, rid};
           b.quad({geo::V3{q.a[0], q.a[1], q.a[2]}, geo::V3{q.b[0], q.b[1], q.b[2]}, geo::V3{q.b[0], q.b[1] + q.h, q.b[2]}, geo::V3{q.a[0], q.a[1] + q.h, q.a[2]}}, {q.n[0], 0, q.n[1]}, {uv, uv, uv, uv}, geo::V3{0, 0, 0}, 1);
