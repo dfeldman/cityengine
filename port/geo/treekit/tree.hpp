@@ -1,5 +1,6 @@
 // treekit/tree.hpp — tools/treekit/tree.py: generators linked parent to child (trunk, boughs, branches, twigs, leaves)
 #pragma once
+#include <deque>
 #include <memory>
 
 #include "mesh.hpp"
@@ -38,7 +39,7 @@ struct Tree {  // tree.py:65
   int64_t seed = 0;
   double height = 0;
   std::vector<std::unique_ptr<Node>> nodes;
-  std::vector<Leaf> leaves;
+  std::deque<Leaf> leaves;  // (not a vector: half a million of 200 bytes, twice while it grew, 120 MB for a moment)
   V3 crown_center;
   double crown_radius = 0;
   int cells = 2;

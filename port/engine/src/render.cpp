@@ -49,7 +49,7 @@ std::vector<godot::MaterialGpu*>& dropMat = *new std::vector<godot::MaterialGpu*
 namespace godot {
 struct GpuTexture { sg_image img{}; sg_view view{}; int64_t bytes = 0; ~GpuTexture() { if (img.id) { std::lock_guard<std::mutex> g(dropMu); dropTex.push_back({img, view}); eng::stats.texBytes -= bytes; } } };
 static double ms() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
-struct Slow { double idle = 0, read = 0, wake = 0, up = 0, drain = 0, pipe = 0, list = 0; int wakes = 0, ups = 0, pipes = 0; int64_t upBytes = 0; }; static Slow slow;   // of the picture being made: where its time went (PHONE-SLOW)
+struct Slow { double shader = 0, idle = 0, read = 0, wake = 0, up = 0, drain = 0, pipe = 0, list = 0; int shaders = 0, wakes = 0, ups = 0, pipes = 0; int64_t upBytes = 0; }; static Slow slow;   // of the picture being made: where its time went (PHONE-SLOW)
 struct GpuSurface { sg_buffer vb{}, ib{}; int64_t bytes = 0; double drawn = 0; size_t nv = 0, stride = 0, ibSize = 0; bool wide = false, never = false; std::vector<uint8_t> pv, pi;   /* pv, pi: packed, off the card (idle.inl) */ ~GpuSurface() { packedBytes -= (int64_t)(pv.size() + pi.size()); std::lock_guard<std::mutex> g(dropMu); dropBuf.push_back(vb); dropBuf.push_back(ib); eng::stats.bufBytes -= bytes; } };
 struct GpuInstances { sg_buffer buf{}; int64_t bytes = 0; int churn = 0; int64_t lastDirty = -1000, streamedAt = -1; size_t streamOff = 0; };
 struct Member { const std::string* name; int n, off, count; std::vector<float> dv; };
@@ -152,7 +152,7 @@ static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr)
 #ifdef __EMSCRIPTEN__
   if (aside) { *aside = platformProgramStart(d.vertex_func.source, d.fragment_func.source); if (*aside) { delete g; return nullptr; } }
 #endif
-  const double shT = eng::wallS(); g->sh = sg_make_shader(&d); { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; n++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
+  const double shT = eng::wallS(); g->sh = sg_make_shader(&d); { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; n++; slow.shader += t * 1000; slow.shaders++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
   g->keep.clear(); return g;
 }
 static int shaderGen = 0;   // (reloadShaders: materials look their shader up again)

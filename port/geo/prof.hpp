@@ -3,6 +3,9 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#ifdef __linux__
+#include <malloc.h>
+#endif
 #if defined(__APPLE__)
 #include <mach/mach.h>
 #include <malloc/malloc.h>
@@ -46,6 +49,9 @@ inline double heapMB() {
 inline size_t trimHeap(size_t goal = 0) {  // goal: stop after about this many bytes (0 = all); what was handed back
 #if defined(__APPLE__)
   return malloc_zone_pressure_relief(nullptr, goal);
+#elif defined(__GLIBC__)
+  static const bool play = std::getenv("GP_MALLOCTRIM") != nullptr; if (!play) return 0;   // measuring on Linux what the phone's heap does
+  auto rss = [] { long a = 0, r = 0; if (FILE* f = std::fopen("/proc/self/statm", "r")) { if (std::fscanf(f, "%ld %ld", &a, &r) != 2) r = 0; std::fclose(f); } return (size_t)r * 4096; }; const size_t was = rss(); malloc_trim(0); const size_t is = rss(); return was > is ? was - is : 0;
 #else
   (void)goal; return 0;
 #endif

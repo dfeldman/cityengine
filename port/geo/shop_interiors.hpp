@@ -244,6 +244,19 @@ inline std::string refined(Region r, const std::string& trade, const std::string
   return kind;
 }
 /** the room of a named shop at a place (cm): the same one every time it loads; kind: what the survey or the map says it is */
+/** a neighbour has all the rooms of this kind already: a kind that a passer-by takes for the same trade (San Francisco has one or two rooms of many) */
+inline std::vector<std::string> nearKinds(const std::string& kind) {
+  static const std::map<std::string, std::vector<std::string>> all{{"gifts", {"thrift", "clothes"}}, {"coffee", {"bakery"}}, {"bar", {"dive", "cocktail"}}, {"dive", {"bar"}}, {"cocktail", {"bar"}}, {"sportsbar", {"dive", "bar"}}, {"winebar", {"cocktail"}}, {"restaurant", {"diner", "italian"}}, {"diner", {"restaurant"}}, {"italian", {"restaurant"}},
+    {"asian", {"dimsum"}}, {"dimsum", {"asian"}}, {"whitecloth", {"restaurant"}}, {"corner", {"grocer"}}, {"grocer", {"corner"}}, {"agency", {"desks"}}, {"clothes", {"thrift"}}, {"thrift", {"clothes"}}};
+  const auto it = all.find(kind); return it == all.end() ? std::vector<std::string>{} : it->second;
+}
+inline std::string kindOfRoom(Region r, int room) { for (const auto& k : roomRuns((int)r)) if (room >= k.first && room < k.first + k.count) return k.kind; return ""; }
+inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& said, int turn);
+/** the room by a place's whole number (poi_fronts.hpp Decider): turn % 12 which of the kind, turn / 12 % 8 which near kind, if not its own */
+inline int roomByTurn(Region r, int trade, const std::string& name, double x, double z, const std::string& said, int turn) {
+  if (turn < 0) return roomFor(r, trade, name, x, z, said, -1); const int q = roomFor(r, trade, name, x, z, said, turn % 12), a = turn / 12 % 8; if (!a) return q;
+  const auto alt = nearKinds(kindOfRoom(r, q)); const int o = a <= (int)alt.size() ? roomOfKind(r, alt[(size_t)a - 1], (uint32_t)(turn % 12)) : -1; return o >= 0 ? o : q;
+}
 /** turn: 0..11 where the neighbours are known (poi_fronts.hpp): two of a kind side by side get two rooms */
 inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& said = "", int turn = -1) {
   const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";

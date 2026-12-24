@@ -95,7 +95,11 @@ inline Design design(const shop_wish::Span& s, bool paris) {
 }
 
 /** 0..1, over 0.7 (SHOP_OPEN_NIGHT) shut after dark. Who has goods on the pavement is open late: nobody leaves fruit before a closed shutter */
-inline double openNumber(const shop_wish::Span& s) { const double q = dice(s.seed, 44); return isOf(s.trade, {"epicerie", "corner", "fleuriste", "librairie", "books"}) || s.kind == "florist" || s.kind == "grocer" ? q * 0.69 : q; }
+inline double openNumber(const shop_wish::Span& s) {
+  const double q = dice(s.seed, 44), v = isOf(s.trade, {"epicerie", "corner", "fleuriste", "librairie", "books"}) || s.kind == "florist" || s.kind == "grocer" ? q * 0.69 : q; if (!s.look) return v;
+  const auto turned = [](double r) { const double f = r * 29.7; return f - std::floor(f) < 0.5; };   // (shop-interiors.gdshaderinc: these are drawn mirrored)
+  if (turned(v) == ((s.look & 1) != 0)) return v; const double o = 0.5 / 29.7, up = v + o; return up < 1 && (v < 0.69) == (up < 0.69) ? up : v - o >= 0 ? v - o : up;   // (open or shut at night as before)
+}
 /** the lettering a trade goes for (numbers: shop_signs.hpp FACE) */
 inline int faceOf(const shop_wish::Span& s, bool paris) {
   using F = std::vector<int>; static const F SWEET{0, 1, 3, 4, 17, 21, 14, 0}, CAFE{8, 6, 2, 0, 5, 18, 3}, EAT{5, 0, 3, 11, 14, 6, 21}, CHIC{12, 17, 7, 13, 21, 12}, BOOK{5, 7, 21, 6}, PLAIN{13, 12, 11}, FOOD{15, 14, 9, 0, 11, 3}, ASIA{16, 15, 18, 13},
@@ -179,7 +183,7 @@ TUNE(double, ROOM_OWN, 0.65);   // of the shops: walls in a colour of their own;
 inline shop_interiors::RoomTheme roomTheme(const shop_wish::Span& s, const Design& d, bool paris) {
   namespace si = shop_interiors; si::RoomTheme t; const uint32_t h = s.seed; if (isTheatre(s) || s.trade == "office") return t; const auto D = shop_display::of(s, paris); t.clear = !D.stand.empty();
   const bool eat = shop_display::eats(s) || isOf(s.trade, {"bar", "coffee", "coffee-shop", "coffee-mod", "tabac", "salon-the"}), snug = eat || isOf(s.trade, {"caviste", "librairie", "books"}); if (isOf(s.trade, {"pharmacie", "pharmacy", "laundromat"})) return t;
-  if (dice(h, 120) < ROOM_OWN) { const int near = si::nearest(si::WALLS, d.paint[0], d.paint[1], d.paint[2]); const bool deep = near == 4 || near == 5 || near == 8 || near == 11 || near == 12 || near == 14;
+  if (s.look & 2 || (!s.look && dice(h, 120) < ROOM_OWN)) { const int near = si::nearest(si::WALLS, d.paint[0], d.paint[1], d.paint[2]); const bool deep = near == 4 || near == 5 || near == 8 || near == 11 || near == 12 || near == 14;
     static const std::array<int, 6> WARM{2, 1, 3, 2, 4, 6}, SOFT{6, 7, 9, 10, 1, 13}; t.wall = (snug || !deep) && dice(h, 121) < (d.mono ? 0.7 : 0.35) ? near : (eat ? WARM : SOFT)[(size_t)(dice(h, 122) * 6) % 6]; }
   if (eat) { const double r = dice(h, 123); t.floor = r < 0.2 ? 3 : r < 0.35 ? 2 : r < 0.45 ? 5 : 0; if (dice(h, 124) < 0.6) t.seat = si::nearest(si::SEATS, d.paint[0], d.paint[1], d.paint[2]); t.base = t.seat && dice(h, 125) < 0.5; } else if (dice(h, 123) < 0.3) t.floor = 1 + (int)(dice(h, 126) * 5);
   return t;

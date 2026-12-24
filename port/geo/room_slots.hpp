@@ -81,7 +81,7 @@ struct Wall {
     stairs = use == building_use::Homes && storeys >= 3 && bays >= 4 && !s->stairs.empty() && unit(seed ^ 0x51u) < STAIRS; stairBay = 1 + (int)(unit(seed ^ 0x52u) * std::max(1, bays - 2));
   }
   static int of(const std::vector<int>& v, uint32_t h) { return v.empty() ? -1 : v[mix(h) % v.size()]; }
-  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : foot ? FOYER_WALL : HALL_WALL)) return -1; const auto& v = foot && use == building_use::Office && !s->tower.empty() ? s->tower : s->halls[use < 14 ? use : 0]; return v.empty() || (!foot && use != building_use::Mall && use != building_use::Store && use != building_use::Theatre && unit(seed ^ 0x61u) > HALLS) ? -1 : sf && face >= 0 ? v[(house + (uint32_t)(face & 1)) % v.size()] : of(v, seed ^ 0x62u); }
+  int hall(double wall) const { if (wall < (use == building_use::Mall || use == building_use::Store ? STORE_WALL : foot ? 0 : HALL_WALL)) return -1; const auto& v = foot && use == building_use::Office && !s->tower.empty() ? s->tower : s->halls[use < 14 ? use : 0]; return v.empty() || (!foot && use != building_use::Mall && use != building_use::Store && use != building_use::Theatre && unit(seed ^ 0x61u) > HALLS) ? -1 : sf && face >= 0 ? v[(house + (uint32_t)(face & 1)) % v.size()] : of(v, seed ^ 0x62u); }
   /** is glass this tall at the foot a hall's? */
   bool tall(double h) const { using namespace building_use; return h >= HALL_CELL || (h >= HALL_CELL_USE && (foot || use == Theatre || use == Mall || use == Store || use == Hotel || use == Church || use == Museum)); }
   /** a window from x0 to x1 on this storey, the b-th of it; ground: on the ground storey; shut: too near a corner */

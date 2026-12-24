@@ -248,7 +248,9 @@ vec3 shopTold(vec3 view, vec3 n, vec3 told, float wide, float rid, out vec3 day)
 vec4 shopHall(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
   day = vec3(0.0);
   float k = shopFade();
-  if (k <= 0.0 || shopHalls.y < 0.5 || shopFits(SHOP_HALL_MIN_D) < 0.5) return vec4(0.0);
+  vec3 slot = shopSlot(); bool given = slot.z > 2.5;   // (given: the building has its hall here, so a shallow or corner pane shows it less deep, never a guessed shop)
+  if (k <= 0.0 || !given && (shopHalls.y < 0.5 || shopFits(SHOP_HALL_MIN_D) < 0.5)) return vec4(0.0);
+  float deep = !given || roomD() < 0.5 ? SHOP_HALL_D : paneClosed() ? SHOP_CORNER_D : clamp(roomD() - 1.0 - SHOP_BACK, SHOP_CORNER_D, SHOP_HALL_D);
   vec3 nh, t;
   shopFrame(n, nh, t);
   vec2 kk; float sc0 = 0.0, sw0 = 0.0; if (shopSigned(pc, nh, t, sc0, sw0, kk) >= 0.0) return vec4(0.0);   // a shop with its name up is that shop, however tall its storey
@@ -257,11 +259,11 @@ vec4 shopHall(vec3 view, vec3 n, float footH, vec3 pc, out vec3 day) {
   float seg = floor(sc / SHOP_HALL_W);
   float centre = (seg + 0.5) * SHOP_HALL_W;
   float r = shopHash(seg, wallId);
-  vec3 slot = shopSlot(); if (slot.z < 2.5 && windowNo() > 0.5) return vec4(0.0);   // (only a landmark's glass, which has no number, draws by lot)
+  if (!given && windowNo() > 0.5) return vec4(0.0);   // (only a landmark's glass, which has no number, draws by lot)
   float trade = slot.z > 2.5 ? slot.x : shopHalls.x + floor(r * shopHalls.y * 0.999);
   float rid = fract(r * 7.13 + 0.21);
   vec3 o = vec3(clamp((s - centre) / (SHOP_HALL_W * 0.5), -0.99, 0.99), clamp(footH / SHOP_HALL_H * 2.0 - 1.0, -0.99, 0.99), 0.0);
-  vec3 v = vec3(dot(view, t) / (SHOP_HALL_W * 0.5), view.y / (SHOP_HALL_H * 0.5), max(dot(view, -nh), 0.02) / SHOP_HALL_D);
+  vec3 v = vec3(dot(view, t) / (SHOP_HALL_W * 0.5), view.y / (SHOP_HALL_H * 0.5), max(dot(view, -nh), 0.02) / deep);
   vec3 lamp = shopRoomRay(o, v, trade, rid, shopLod(), day) * shopLevel(rid);
   if (slot.z > 2.5) lamp *= mix(1.0, SHOP_HALL_NIGHT, night);
   return vec4(lamp, k);
