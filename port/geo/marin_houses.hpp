@@ -9,6 +9,7 @@
 #include "facade.hpp"
 #include "greens.hpp"
 #include "hand_looks.hpp"
+#include "pots_fine.hpp"
 #include "sf_houses.hpp"
 #include "stilts.hpp"
 
