@@ -192,7 +192,7 @@ inline void rideDeck(MeshBuilder& out, double z0, double z1) {
 inline void lampPost(MeshBuilder& out, int side, double z) {
   const double x = side * GUARD_X, y = goldenGateDeckY(z);
   box(out, x, y + 0.45, z, 0.24, 0.45, 0.24, ORANGE, F); box(out, x, y + 3.2, z, 0.14, 2.4, 0.14, ORANGE, F); box(out, x, y + 7.1, z, 0.1, 1.6, 0.1, ORANGE, F);
-  beam(out, V3{x, y + 8.5, z}, V3{x - side * 1.7, y + 8.9, z}, 0.14, 0.16, ORANGE, false); box(out, x - side * 1.75, y + 8.72, z, 0.42, 0.12, 0.2, ORANGE_DARK, F); box(out, x - side * 1.75, y + 8.56, z, 0.34, 0.05, 0.16, LAMP, F);
+  beam(out, V3{x, y + 8.5, z}, V3{x - side * 1.7, y + 8.9, z}, 0.14, 0.16, ORANGE, false); box(out, x - side * 1.75, y + 8.72, z, 0.42, 0.12, 0.2, ORANGE_DARK, F); box(out, x - side * 1.75, y + 8.56, z, 0.34, 0.05, 0.16, LAMP, EMIT);   // (lit after dark; its light: sim/bridge_cars.hpp lampsOn)
 }
 
 // golden-gate.ts:159 the roadway and its stiffening trusses from z0 to z1, lamp standards along both edges

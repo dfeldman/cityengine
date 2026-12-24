@@ -745,6 +745,11 @@ void fragment() {
         vec2 hs = max(hr.yw - hr.xz, vec2(0.05)), hm = vec2(length(paneU) * G_ART / G_ATLAS.x, abs(wdet) > 1e-14 ? length((wpy * wux.x - wpx * wuy.x) / wdet) * G_ART / G_ATLAS.y : 2.0) * hs;
         vec4 hd = homeDress(clamp((wf - hr.xz) / hs, 0.0, 1.0), clamp(hm, 0.3, 4.0), winR, fHash(vec2(floor((windowNo() - HW_FIRST) / 3.0 + 0.01) + 3.0, floor(vFoot.y * 64.0 + 0.5))), max(length(wpx), length(wpy)), night, hwThrough);
         cover_l = 0.0; hwCover = hd.a; hwStuff = hd.rgb;
+#if FACADE_DETAIL > 1
+        if (hd.a < 0.97) interior = roomMap(view, n, paneU, vec2(wf.x, 1.0 - wf.y), winR) * HW_ROOM;   // a dim room between the drapes, not a black pane
+#else
+        interior = vec3(0.60, 0.55, 0.47) * HW_ROOM * (1.0 - 0.45 * wf.y);
+#endif
       } else if (r1 < glassMix.x) {
         cover_l = G_SHEER_COVER;
 #if FACADE_DETAIL > 1
@@ -892,7 +897,7 @@ shopIMk = 0.0;
       vec3 lampL = vec3(1.0, 0.86, 0.70) * lampK * mix(1.35, 1.0, night) * tr_roomLamp() * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
       lit = col * (amb * mix(0.85, 0.30, smoothstep(0.0, 1.25, deep)) * (0.65 + 0.35 * out_) + tr_sun * sunK + lampL);
     } else if (told && vTint.r > 9.5 && fract(vTint.r) > 0.002 && fract(vTint.r) < 0.49) lit = tr_behind(inL, face, 1.0);   // the open end of an entrance: no glass there
-    else lit = tr_window(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085), face, gcode < 0.0 ? TR_GLASS : TR_GLASS_DARK);   // (a shop's pane is clean: hardly a mirror seen square on)
+    else lit = tr_window(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085), face, gcode < 0.0 ? TR_GLASS : TR_GLASS_DARK, max(hwCover, 0.0) * (1.0 - night));   // (a shop's pane is clean: hardly a mirror seen square on)
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.
     //

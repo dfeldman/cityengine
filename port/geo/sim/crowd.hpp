@@ -45,6 +45,8 @@ constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
 TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere else (as rider_favour.hpp CALM_JUMP)
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
+TUNE(double, DECK_LONG, 800);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
+TUNE(double, DECK_FOLK, 1.1); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
@@ -126,6 +128,8 @@ inline Nearest nearest(const std::vector<Point>& points, Point p) {  // crowd.ts
 class Crowd {
  public:
   double cycling = 1, density = 1;
+  bool longDecks = false; std::unordered_map<Id, double> deckLook;   // PORT-ONLY: s until the next look at a long bridge's walk (DECK_LONG)
+  bool longDeck(const RideEdge& e) const { return longDecks && e.foot && e.length > DECK_LONG && bridge(e); }
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double lazyFrom = 0; unsigned lazyTurn = 0;   // PORT-ONLY: m from the rider beyond which people (too far to be drawn) walk every 4th frame only (0: all, every frame, as the TS)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
@@ -213,28 +217,37 @@ class Crowd {
     const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;
+      const bool deck = longDeck(e); double win0 = 0, win1 = e.length; bool deckFill = false;
+      if (deck) {   // the whole bridge is one edge of 2.8 km: only the stretch round the rider has people
+        auto& left = deckLook[e.id]; if (populated.count(e.id) && (left -= dt) > 0) continue;
+        left = DECK_EVERY; double d = INFINITY, at = 0, run = 0;
+        for (size_t i = 1; i < e.points.size(); i++) { const Point p = e.points[i - 1], q = e.points[i]; const double dx = q.x - p.x, dz = q.z - p.z, l = std::sqrt(dx * dx + dz * dz), t = l > 0 ? jsMax(0, jsMin(1, ((rider.x - p.x) * dx + (rider.z - p.z) * dz) / (l * l))) : 0, dd = distance(rider, {p.x + dx * t, p.z + dz * t}); if (dd < d) d = dd, at = run + t * l; run += l; }
+        if (d > cfg.range) { populated.erase(e.id); continue; }
+        win0 = jsMax(0, at - cfg.range); win1 = jsMin(e.length, at + cfg.range); deckFill = !populated.count(e.id);
+      } else
       if (populated.count(e.id)) continue;
       profFresh++;
       // (the range test first: an edge out of range ends as it began, neither populated nor counted, whether or not it is walkable, and walkable() is the costly
       //  part: a tile crossing used to run it on ~450 edges at once, a 55 ms frame)
       const Point mid = e.points[(size_t)std::floor((double)e.points.size() / 2)];
-      if (distance(mid, rider) > cfg.range && !(e.foot && bridge(e))) continue;
-      const bool onFoot = walkable(e);
+      if (!deck && distance(mid, rider) > cfg.range && !(e.foot && bridge(e))) continue;
+      const bool onFoot = deck || walkable(e);
       if (!onFoot && !bikeWay(e)) continue;
       populated.insert(e.id);
-      if (e.foot && bridge(e)) continue;
+      if (!deck && e.foot && bridge(e)) continue;
 
       Rng r((double)(toInt32((double)e.id) ^ (int32_t)0x51ed270b ^ imul((double)(++generation), (double)0x9e3779b9)), 0x2545f491u);
-      const double want = (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
+      double want = deck ? (win1 - win0) / 1000 * cfg.perKm * DECK_FOLK : (e.length / 1000) * cfg.perKm * zoneFactor(mid) * (parkOf(e) ? 1 : density * more(mid));
+      if (deck && !deckFill) { for (auto& w : walkers) if (w->edgeId == e.id && !w->leader) want--; want = jsMax(0, want); }
       int n = (int)std::floor(want);
-      if (r() < want - n) n++;
+      if (r() < want - n && !(deck && !deckFill)) n++;
       for (int i = 0; i < n; i++) {
         const int dir = r() < 0.5 ? 1 : -1;
-        double s0 = r() * e.length;
-        if (filling) { if (distance(pointAlong(e.points, s0), rider) < FILL_CLEAR) continue; }
+        double s0 = win0 + r() * (win1 - win0);
+        if (filling || deckFill) { if (distance(pointAlong(e.points, s0), rider) < FILL_CLEAR) continue; }
         else if (!first || fillNear) {
           int tries = 0;
-          while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = r() * e.length; tries++; }
+          while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = win0 + r() * (win1 - win0); tries++; }
           if (tries == 8) continue;
         }
         int side = r() < 0.75 ? dir : -dir;
@@ -245,7 +258,7 @@ class Crowd {
         if (med & (side > 0 ? 1 : 2)) side = -side;
         Walker base;
         base.edgeId = e.id; base.s = s0; base.dir = dir;
-        const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : bikeWay(e) ? 0.15 : 0) * cycling;
+        const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : deck ? DECK_CYCLE : bikeWay(e) ? 0.15 : 0) * cycling;
         if (roll < cyc) {
           auto w = std::make_unique<Walker>(base);
           w->id = G.nextWalkerId++; w->side = -dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5;
@@ -256,7 +269,7 @@ class Crowd {
         if (!onFoot) continue;
         const bool trail = e.foot || zoneFactor(mid) > 1.2;
         const bool festival = zoneFactor(mid) >= 3;
-        if (roll < cyc + (festival ? 0.02 : trail ? 0.35 : 0.14)) {
+        if (roll < cyc + (deck ? DECK_RUN : festival ? 0.02 : trail ? 0.35 : 0.14)) {
           const double skateDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x1b873593), (double)0xcc9e2d51)) % 100000) / 100000;
           const bool skate = e.kind != "steps" && skateDraw < G.skateShare;
           auto w = std::make_unique<Walker>(base);
@@ -473,6 +486,7 @@ class Crowd {
       w.park = parkOf(eNow);
 
       const Point mid = eNow.points[(size_t)std::floor((double)eNow.points.size() / 2)];
+      if (longDeck(eNow)) { if (distance(w.at, rider) > cfg.range * 1.4) walkers.erase(walkers.begin() + i); continue; }
       if (distance(mid, rider) > cfg.range * 1.4) {
         walkers.erase(walkers.begin() + i);
         gone.push_back(eNow.id);

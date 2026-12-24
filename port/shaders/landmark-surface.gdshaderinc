@@ -67,8 +67,11 @@ const float LM_REVEAL = 0.14;       // the shade of the wall's thickness on a pa
 const float LM_GLASS_F0 = 0.075;    // what clear glass gives back square on, and a coated tower's
 const float LM_GLASS_COAT = 0.24;
 const float LM_LIT = 0.17;          // the share of windows lit after dark, ...
+const float LM_LIT_BLOCK = 0.27;    // (an ordinary block of offices or flats)
 const float LM_LIT_TOWER = 0.24;
-const float LM_LIT_POWER = 0.085;
+const float LM_LIT_POWER = 0.21;
+const float LM_WHOLE = 0.08;        // of a tower's storeys: lit from end to end; gone home
+const float LM_HOME = 0.28;
 const float LM_ROOF_GLOW = 0.10;    // glass roofs after dark
 const float LM_ROOM_DEEP = 4.0;     // a lit room's depth, m
 const float LM_CURTAIN = 0.34;      // the share with a curtain to be seen by day; a tower's with a blind
@@ -301,8 +304,8 @@ vec3 lmGlass(vec3 paint, bool tagged, vec3 v, float night_, out vec3 frame, out 
   if (key < (tower ? LM_BLIND : LM_CURTAIN)) { if (tower) cloth = smoothstep(-0.02, 0.02, q.y - (0.35 + 0.6 * k2)) * 0.4; else if (!grand) { float w = 0.12 + 0.22 * k2; cloth = (1.0 - smoothstep(w - 0.03, w, min(lQ.x, 1.0 - lQ.x))) * (0.82 + 0.18 * sin(lQ.x * lS.x * 46.0) * lmFar(0.14, 0.2, 0.7)); } }
   if (pal) cloth = smoothstep(-0.01, 0.01, lQ.y - 1.0 + (key < 0.62 ? 0.25 + 0.75 * k2 : 0.0)) * (0.9 + 0.1 * k3);
   vec3 inside = room + cloth * vec3(0.42, 0.40, 0.35) * amb * 0.55;
-  float lit = step(1.0 - (tower ? LM_LIT_TOWER : LM_LIT), k3) * night_; if (tower && abs(lUp) > 0.2) { lit = 0.0; inside += night_ * vec3(1.0, 0.74, 0.44) * LM_ROOF_GLOW * exp(-max(vWorld.y - tr_ground(vWorld.xz, vWorld.y - 6.0), 0.0) / 9.0); }   // a glass roof glows from the hall below it
-  if (lit > 0.0) { vec2 half_ = tower ? vec2(2.1, max(sz.y, 2.6) * 0.5) : vec2(1.9, max(lS.y * 0.5 + 0.45, 1.4)), at = tower ? vec2((room_.x + 0.5 - hash2(vec2(room_.y, 2.0))) * 4.2, mid.y) : lC; inside += lit * lmRoom(v, lP - at, half_, key) * mix(tr_warm(tower ? 0.40 + 0.49 * k2 : k2 * 0.86), vec3(1.0, 0.76, 0.48), 0.45) * LM_LIT_POWER * (0.45 + 0.75 * fract(key * 37.1)) * (0.8 + 0.6 * cloth); }
+  float fl_ = hash2(vec2(room_.y, floor(lN.x * 5.0) + 3.7)), late_ = tower ? (fl_ > 1.0 - LM_WHOLE ? 0.94 : fl_ < LM_HOME ? 0.04 : LM_LIT_TOWER * mix(0.5, 2.0, fract(fl_ * 7.7))) : (grand || pal ? LM_LIT : LM_LIT_BLOCK) * mix(0.5, 1.9, fl_), lit = step(1.0 - late_, k3) * night_; if (tower && abs(lUp) > 0.2) { lit = 0.0; inside += night_ * vec3(1.0, 0.74, 0.44) * LM_ROOF_GLOW * exp(-max(vWorld.y - tr_ground(vWorld.xz, vWorld.y - 6.0), 0.0) / 9.0); }   // a glass roof glows from the hall below it
+  if (lit > 0.0) { vec2 half_ = tower ? vec2(2.1, max(sz.y, 2.6) * 0.5) : vec2(1.9, max(lS.y * 0.5 + 0.45, 1.4)), at = tower ? vec2((room_.x + 0.5 - hash2(vec2(room_.y, 2.0))) * 4.2, mid.y) : lC; inside += lit * lmRoom(v, lP - at, half_, key) * mix(tr_warm(tower ? 0.40 + 0.49 * k2 : k2 * 0.86), vec3(1.0, 0.76, 0.48), tower ? 0.12 : 0.45) * LM_LIT_POWER * (0.45 + 0.75 * fract(key * 37.1)) * (0.8 + 0.6 * cloth); }
   float shade_ = 1.0 - 0.55 * (1.0 - smoothstep(0.0, LM_REVEAL * 2.0, (1.0 - lQ.y) * lS.y)) - 0.25 * (1.0 - smoothstep(0.0, LM_REVEAL, o.x)); if (tower) shade_ = 1.0; inside *= shade_;
   vec3 np = normalize(lN + (vec3(hash2(cell + mid), hash2(cell + mid + 3.0), hash2(cell + mid + 6.0)) - 0.5) * (tower ? 0.010 : 0.012)), tint = mix(vec3(1.0), paint / max(max(paint.r, max(paint.g, paint.b)), 0.05), tower ? 0.55 : 0.1);
   frame *= shade_; return tr_window(vWorld, lN, np, v, inside, tint, tower ? mix(LM_GLASS_F0, LM_GLASS_COAT, smoothstep(0.2, 0.6, lum)) : LM_GLASS_F0, vec4(amb, 0.0), 1.0);

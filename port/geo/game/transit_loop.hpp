@@ -31,7 +31,7 @@ class TransitLoop {
   TransitLoop(ride::Navigator& n, const ride::RideGraph& g, ride::RiderFrame& f) : nav(n), graph(g), frame(f) {}
   bool aboard() const { return transit.aboard().has_value(); }
   std::string prompt() const {
-    if (!on) return ""; std::string s = transit.prompt(), w = waits(); const size_t i = w.empty() ? std::string::npos : s.find(" \u00b7 B to get off"); if (i != std::string::npos) s.insert(i, " \u00b7 " + w); return s;
+    if (!on) return ""; std::string s = transit.prompt(), w = waits(); if (paris) for (size_t k; (k = s.find("streetcar")) != std::string::npos;) s.replace(k, 9, "tram"); const size_t i = w.empty() ? std::string::npos : s.find(" \u00b7 B to get off"); if (i != std::string::npos) s.insert(i, " \u00b7 " + w); return s;
   }
   /** aboard a car that stands: why, in a few words ("" = it runs) */
   std::string waits() const {

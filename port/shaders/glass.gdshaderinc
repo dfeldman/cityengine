@@ -14,15 +14,17 @@ const float GL_BLIND = 0.24;       // the share of panes with a blind down, by d
 const float GL_SHUTTERS = 0.46;   // the share of wooden shutters where a builder asks for them (the national library)
 const float GL_DAYLIT = 0.22;      // rooms with their lamps on by day; their light
 const float GL_DAYLAMP = 0.22;
-const float GL_LATE = 0.42;        // after dark: the share of rooms still lit on a middling floor; their light
-const float GL_LAMP = 0.32;
+const float GL_LATE = 0.30;        // after dark: the share of rooms still lit on a middling floor; their light
+const float GL_LAMP = 0.85;
+const float GL_WHOLE = 0.09;       // storeys lit from end to end: the cleaners, a trading floor; storeys gone home
+const float GL_HOME = 0.30;
 const float GL_TINTED = 0.42;      // how much the glass's own colour tints what it mirrors
 const float GL_PLANT = 17.0;       // one storey in so many is louvres (a sheet of a whole tower only)
 const float GL_PLANT_UP = 25.0;    // none lower than this, m
 const float GL_HALL = 5.4;         // the street level: its height, a pane's width there, m; its light by day and night
 const float GL_HALL_W = 2.7;
 const float GL_HALL_DAY = 0.25;
-const float GL_HALL_NIGHT = 0.11;
+const float GL_HALL_NIGHT = 0.24;
 // a lobby told by its builder (tower.hpp glassCode, a tower's base): stone or metal piers at the builder's own bays, panes between them, a transom, a plinth that follows the pavement, here and there an entrance standing back
 // panes a bay: 1, 2, 4 or 6. The steps (2.3, 4.6, 7.6 m) keep clear of the usual bays of 3 to 4 m: a bay's width is measured per pixel, and one on a step has a mullion that comes and goes
 const float GL_LOB_PIER = 0.46;    // a pier's width and how far it stands out, m
@@ -142,7 +144,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
     in_ = vec3(1.0, 0.90, 0.76) * lit * (rm.rgb * GL_LOBBY_LIT + 5.0 * rm.a) + rm.rgb * 0.16 * amb; through = vec3(0.9);
   } else {
     float down = h1 < 0.5 ? h3 : h0, whole = step(0.35, w.blinds), bl = step(h2, w.blinds) * max(whole, smoothstep(-0.02, 0.02, q.y - (0.95 - 0.75 * floor(down * 5.0) / 4.0))); bl = mix(w.blinds * mix(0.55, 1.0, whole), bl, k);
-    float late = mix(0.25, 1.7, h4 * h4) * GL_LATE, on_ = mix(late, step(fract(h3 * 7.31), late), k) * night_, day = mix(GL_DAYLIT, step(fract(h3 * 3.7), GL_DAYLIT), k) * (1.0 - night_); vec2 rm = vec2(0.55, 0.13);
+    float late = h4 > 1.0 - GL_WHOLE ? 0.94 : h4 < GL_HOME ? 0.04 : GL_LATE * mix(0.4, 1.9, fract(h4 * 7.7)), on_ = mix(late, step(fract(h3 * 7.31), late), k) * night_, day = mix(GL_DAYLIT, step(fract(h3 * 3.7), GL_DAYLIT), k) * (1.0 - night_); vec2 rm = vec2(0.55, 0.13);
     if (full && k > 0.0 && on_ + day > 0.01) rm = mix(rm, gw_room(v, w.n, w.T, w.B, mid, vec2(1.6 * cell.x, 0.5 * cell.y), 5.5, h3), k);
     vec3 lamp = mix(vec3(1.0, 0.78, 0.52), vec3(0.86, 0.94, 1.0), step(0.6, fract(h4 * 5.1 + 0.3 * step(0.8, h3)))) * tr_roomLamp() * (0.6 + 0.8 * fract(h3 * 13.0));
     in_ = in_ * (1.0 - bl) + bl * w.blind * (amb * 0.62 + tr_sun * sunN * 0.22) + lamp * (on_ * GL_LAMP + day * GL_DAYLAMP) * mix(rm.x + 5.0 * rm.y, 0.55, bl);

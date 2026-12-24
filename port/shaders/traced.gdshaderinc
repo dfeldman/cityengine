@@ -137,10 +137,11 @@ vec3 tr_ambient(vec3 p, vec3 n) {
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
 const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
+const float TR_LAMPSPILL = 0.38;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);
-  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * (L.w < 0.0 ? 1.0 : smoothstep(-0.25, 0.35, v.y / d)) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * (L.w < 0.0 ? 1.0 : smoothstep(-0.25, 0.35, v.y / d) * mix(TR_LAMPSPILL, 1.0, smoothstep(0.25, 0.85, v.y / d))) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
   return s;
 }
 
@@ -229,6 +230,7 @@ const float TR_ROOM_SUN = 0.10;
 const float TR_ROOM_DAYNIGHT = 0.25;   // what is left of the two after dark
 const float TR_ROOM_MOST = 0.85;    // by day nothing behind glass gets brighter than this share of the wall beside it, lit show windows too
 const float TR_ROOM_WALL = 0.40;    // that wall's albedo
+const float TR_CLOTH_MOST = 0.75;   // ... a curtain at the glass (an off-white one then comes to about .35 of the light, still under the wall beside it)
 const float TR_GLASS = 0.80;        // what a clear pane lets through, and a tinted office pane
 const float TR_GLASS_DARK = 0.42;
 const float TR_ROOM_DEBUG = 0.0;    // 1: all that comes through the shared glass is magenta; a room in its own colours skips it
@@ -236,11 +238,13 @@ vec4 tr_face(vec3 p, vec3 n) { float s = max(dot(n, tr_sunDir), 0.0); if (s > 0.
 float tr_roomLamp() { return min(tr_unexpose, mix(TR_ROOM_LAMP, TR_ROOM_DUSK, smoothstep(0.0, 0.4, tr_night))); }
 vec3 tr_room(vec3 lamp, vec3 day, vec4 face) { return lamp * tr_roomLamp() + day * (face.rgb * TR_ROOM_SKY + tr_sun * face.w * TR_ROOM_SUN) * mix(1.0, TR_ROOM_DAYNIGHT, tr_night); }   // lamp, day: the room as its lamps and as its window light it
 vec3 tr_sheet(vec3 alb, vec4 face) { return alb * (face.rgb + tr_sun * face.w) * 0.8; }   // paper, boards, whitewash on the inside of the pane
-vec3 tr_behind(vec3 inside, vec4 face, float glass) {
+vec3 tr_behind(vec3 inside, vec4 face, float glass, float cloth) {   // cloth: the share of it that hangs at the pane
   if (TR_ROOM_DEBUG > 0.5) return vec3(1.0, 0.0, 1.0);
-  const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float dark = smoothstep(0.0, 0.6, tr_night), most = TR_ROOM_MOST * TR_ROOM_WALL * dot(face.rgb + tr_sun * face.w, Y); vec3 c = inside * mix(glass, 1.0, dark);   // (the levels after dark were set as seen, glass and all)
+  const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float dark = smoothstep(0.0, 0.6, tr_night), most = mix(TR_ROOM_MOST * TR_ROOM_WALL, TR_CLOTH_MOST, cloth) * dot(face.rgb + tr_sun * face.w, Y); vec3 c = inside * mix(glass, 1.0, dark);   // (the levels after dark were set as seen, glass and all)
   return c / (1.0 + dot(c, Y) / max(most, 1e-4) * (1.0 - dark));
 }
+vec3 tr_behind(vec3 inside, vec4 face, float glass) { return tr_behind(inside, face, glass, 0.0); }
+vec3 tr_window(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0, vec4 face, float glass, float cloth) { return tr_pane(p, ng, n, v, tr_behind(inside, face, glass, cloth), tint, f0); }
 vec3 tr_window(vec3 p, vec3 ng, vec3 n, vec3 v, vec3 inside, vec3 tint, float f0, vec4 face, float glass) { return tr_pane(p, ng, n, v, tr_behind(inside, face, glass), tint, f0); }
 
 // ---- scanned materials ----
