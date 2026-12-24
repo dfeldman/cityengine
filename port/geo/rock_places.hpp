@@ -6,7 +6,8 @@
 #include "props.hpp"
 namespace geo {
 namespace rockplaces {
-TUNE(int, PLACES, 1);
+TUNE(int, PLACES, 1); TUNE(int, BANKS, 0);   // BANKS off: the places are right, but every stone of the library is a smooth loaf there (build/live/rocks3.jpg): wants a broken quarry stone
+
 TUNE(double, CROP_STEP, 3.4); TUNE(double, CROP_SHARE, 0.3); TUNE(double, CROP_STEEP, 0.24);   // hill tops: one try a so many metres, how many take a stone, from which slope on
 TUNE(double, RIP_FLAT, 0.7); TUNE(double, RIP_STEP, 2.0); TUNE(double, RIP_LOW, -0.6);          // the sea's stone bank: one stone a so many metres, from and to this height over the sea
 struct Hill { double lat, lon, r; }; struct Bank { double lat0, lon0, lat1, lon1, half, steep = 0.13, high = 2.6; };   // steep: from which slope on above the wash; high: up to this height over the sea
@@ -26,7 +27,7 @@ inline void tile(props::Out& o, double x0, double z0, double x1, double z1, doub
     for (double x = x0; x < x1; x += CROP_STEP) for (double z = z0; z < z1; z += CROP_STEP) { const double px = x + CROP_STEP * boulders::hash(x, z, 61), pz = z + CROP_STEP * boulders::hash(x, z, 62), d = std::hypot(px - cx, pz - cz); if (d > q.r) continue;
       const double slope = std::hypot(h(px + 2, pz) - h(px - 2, pz), h(px, pz + 2) - h(px, pz - 2)) / 4, crowd = cliffs::patch(px + 700, pz + 700, 11);   // in groups, more on steep ground and round the top
       if (boulders::hash(px, pz, 63) > CROP_SHARE || crowd + std::min(0.3, slope * 0.6) + (d < 18 ? 0.12 : 0) < 0.72 || (slope < CROP_STEEP && d > 25)) continue; lay(px, pz, 0.5 + 2.2 * std::pow(boulders::hash(px, pz, 64), 1.8), 0.4, 65); } }
-  for (const Bank& q : banks()) { const double ax = X(q.lon0), az = Z(q.lat0), dx = X(q.lon1) - ax, dz = Z(q.lat1) - az, LL = dx * dx + dz * dz;
+  if (BANKS) for (const Bank& q : banks()) { const double ax = X(q.lon0), az = Z(q.lat0), dx = X(q.lon1) - ax, dz = Z(q.lat1) - az, LL = dx * dx + dz * dz;
     if (std::min(ax, ax + dx) - q.half > x1 || std::max(ax, ax + dx) + q.half < x0 || std::min(az, az + dz) - q.half > z1 || std::max(az, az + dz) + q.half < z0) continue;
     for (double x = x0; x < x1; x += RIP_STEP) for (double z = z0; z < z1; z += RIP_STEP) { const double px = x + RIP_STEP * boulders::hash(x, z, 71), pz = z + RIP_STEP * boulders::hash(x, z, 72), t = ((px - ax) * dx + (pz - az) * dz) / LL; if (t < 0 || t > 1 || std::hypot(px - ax - t * dx, pz - az - t * dz) > q.half) continue;
       const double y = h(px, pz) - sea; if (y < RIP_LOW || y > q.high) continue; if (y > RIP_FLAT && std::hypot(h(px + 2, pz) - h(px - 2, pz), h(px, pz + 2) - h(px, pz - 2)) / 4 < q.steep) continue;   // the level promenade stays free

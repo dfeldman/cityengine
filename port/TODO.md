@@ -210,3 +210,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Smoothness (notes/smooth.md): 18 alternating rides queued on the rented machine (look: zsh build/live/smooth/look.sh, END = done) answer whether full quality got slower; LOW loading 3 frames >100 ms (284); big textures while riding 32-47 ms; one big mesh still whole.
 - Food (notes/food-game.md): 11 redos + props redo running on ml1 until ~18:45 UTC, then judge, swap stand-ins; sway in motion and rain not seen.
 - Tests: 197 of 207 pass; suspect ride_run (another turn from step 2304, between cc11945e and b1e4e5a8); landmarks/tsport_lm 269 cases want their commits named once rocks are settled; city_furniture cite-mini new; signs, stairs SF, kerb, cloth, garden_roses.
+- Rocks (notes/rocks3.md): riprap wants a broken-stone model (off); chert nearly black, lighten; Buttes-Chaumont island and pillar never seen; two falls stones angular from 25 m; Grande Cascade.
