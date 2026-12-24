@@ -14,7 +14,7 @@ TUNE(double, STREET_TREES, 0.7); TUNE(double, SQUARE_SHARE, 0.4); TUNE(double, S
 TUNE(double, CAFE_NEAR, 9); TUNE(double, CAFE_TREES, 0.35); TUNE(double, WHITE_SHARE, 0.12); TUNE(int, TREES_MOST, 24);   // a tree so near a cafe; cold white ones; the most in one tile
 TUNE(double, FESTIVE, 1.0);                                                         // times every share: 2 for December
 TUNE(double, TREE_LEAST, 5); TUNE(double, TRUNK_R, 0.022); TUNE(double, BULB_STEP, 0.16); TUNE(double, TURN_RISE, 0.22);   // m; trunk radius per m of height; between bulbs; rise of one turn
-TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 1.0); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
+TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 0.88); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
 TUNE(double, STREET_EVERY, 14); TUNE(double, STREET_HIGH, 5.6); TUNE(double, SAG, 0.6); TUNE(double, REACH_WALL, 11); TUNE(double, GARLAND_SHARE, 0.4);
 TUNE(double, PATH_SHARE, 0.6); TUNE(double, PATH_NEAR, 8); TUNE(double, PATH_FAR, 12); TUNE(double, PATH_OFF, 0.55); TUNE(double, PATH_KEEP, 0.35); TUNE(double, PATH_PART, 0.42); TUNE(double, PATH_POOL, 5.5); TUNE(int, PATH_MOST, 60);
 TUNE(double, FR_HIGH, 0.62); TUNE(double, US_HIGH, 0.50); TUNE(double, SPOT_SHARE, 0.08); TUNE(double, SPOT_TREE, 11); TUNE(double, SPOT_PART, 0.3);   // lens heights m; fine trees with an uplight, from this height
@@ -113,7 +113,7 @@ inline Out tile(const In& in) {
     if (shops(t.x, t.z, CAFE_NEAR, true)) share = std::max(share, CAFE_TREES * FESTIVE);
     if (sure) share = std::max(share, (double)ALWAYS_TREES);
     if (!share) for (const auto& a : in.areas) if ((a.kind == "park" || a.kind == "garden") && a.ring.size() >= 6 && inRing(a.ring, t.x, t.z)) { std::vector<fence::Pt> r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]}); if (std::fabs(fence::area2(r)) / 2 < SQUARE_MOST && hash(a.ring[0], a.ring[1], 3) < SQUARE_SHARE * FESTIVE && clearOf(ways, {t.x, t.z}) < 12) { share = SQUARE_TREES; of = std::to_string((long)a.ring[0]); } break; }
-    if (q < share) tree(o, t, t.ground ? *t.ground : in.ground(t.x, t.z), nameHash(of, 4) < WHITE_SHARE ? COLD : WARM, palms, sh.r);
+    if (q < share) tree(o, t, t.ground ? *t.ground : in.ground(t.x, t.z), !sure && nameHash(of, 4) < WHITE_SHARE ? COLD : WARM, palms, sh.r);
     else if (t.park && t.height > SPOT_TREE && hash(t.x, t.z, 7) < SPOT_SHARE) { const double a = t.spin, x = t.x + 1.3 * std::sin(a), z = t.z + 1.3 * std::cos(a); if (clearOf(ways, {x, z}) < PATH_KEEP || in.solid(x, z)) continue; o.stands.push_back({x, in.ground(x, z), z, a + M_PI, SPOT}); LampLight L; L.x = x; L.z = z; L.h = 0.35; L.r = 1.6; L.warm = 0.1; L.part = SPOT_PART; o.lamps.push_back(L); o.spots++; }
   }
   // the low lights of the paths: too many in a tile, and all of them stand further apart (a path is lit along its whole length or not at all)
@@ -150,7 +150,7 @@ inline Out tile(const In& in) {
       left -= L;
     }
   }
-  for (const Front& f : in.fronts) if (f.along >= TERRACE_LEAST && (named(f.x, f.z) || hash(f.x, f.z, 11) < TERRACE_SHARE * FESTIVE)) terrace(o, in, f, hash(f.x, f.z, 12) < WHITE_SHARE ? COLD : WARM);
+  for (const Front& f : in.fronts) if (f.along >= TERRACE_LEAST && (named(f.x, f.z) || hash(f.x, f.z, 11) < TERRACE_SHARE * FESTIVE)) terrace(o, in, f, !named(f.x, f.z) && hash(f.x, f.z, 12) < WHITE_SHARE ? COLD : WARM);
   moon(o, in); return o;
 }
 } }  // namespace geo::nightlights
