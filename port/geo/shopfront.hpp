@@ -14,6 +14,7 @@
 #include "shop_wish.hpp"
 #include "lane_before.hpp"
 #include "shop_door.hpp"
+#include "shop_steps.hpp"
 #include "shop_theme.hpp"
 #include "shop_things.hpp"
 #include "tune.hpp"
@@ -153,7 +154,7 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
 }
 
 /** what a wall's shops are, before anything is drawn: the ground storey is y0..y1 over the foot; `low`: the first thing in the way over the glass (a string course) */
-inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, double y0, double y1, double low) {
+inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, double y1, double low) {
   namespace si = shop_interiors; const si::Region R = paris ? si::Region::Paris : si::Region::Sf;
   for (shop_wish::Span& s : spans) {
     std::string label;   // (what its sign will say, signs.hpp hangSpans: the room is that trade's)
@@ -165,6 +166,7 @@ inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, dou
     }
     if (s.shut) s.room = -1; else if (s.room < 0) s.room = si::roomFor(R, si::tradeNamed(R, s.trade, label), label, s.t0 * 100 + s.seed % 1000, s.t1 * 100);
     const double top = std::min(y1 - 0.06, low); s.top = y1; s.band = top - 0.05;
+    const double y0 = s.floor;   // (its own door's pavement: buildings.hpp)
     s.head = std::min(y0 + std::max((double)HEAD, std::min(3.3, (y1 - y0) * 0.68)), top - BAND_MIN); if (s.head < y0 + 2.15) s.head = std::min(y0 + 2.15, top - 0.1);
     const Design d = design(s, paris); s.out = d.style == Style::Stone ? 0.02 : (double)OUT;
     s.sign = signOf(s, d, paris, s.t0 + 0.06, s.t1 - 0.06, s.head + 0.07, std::min(top - 0.1, s.head + 0.07 + BAND_MAX - 0.12));
@@ -183,8 +185,12 @@ inline shop_interiors::RoomTheme roomTheme(const shop_wish::Span& s, const Desig
   return t;
 }
 
+/** where its door is, along the wall (none: both far beyond the glass) */
+inline std::array<double, 2> doorAt(const shop_wish::Span& s, const Design& D) {
+  const double post = D.style == Style::Stone ? 0.34 : (double)POST_W, g0 = s.t0 + 0.06 + post, g1 = s.t1 - 0.06 - post, dw = std::min((double)DOOR, (g1 - g0) * 0.45); if (!(g1 - g0 > 1.5)) return {g1 + 9, g1 + 9};
+  const double dx = D.door == 0 ? g0 : D.door == 1 || g1 - g0 < 4 ? g1 - dw : (g0 + g1 - dw) / 2; return {dx, dx + dw}; }
 /** one shop. wallTint: the wall's own colour, for the strip over the fascia; pavement: how far an awning may reach */
-inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement, bool corner = false) {   // corner: too near the house's corner for an entrance behind the wall
+inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement, bool corner = false, const shop_steps::Pave& pave = {}) {   // corner: too near the house's corner for an entrance behind the wall
   Design D = design(s, paris); const std::array<V2, 4> FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
   const auto P = [&](double t, double y, double d) -> V3 { const V3 p = at(t, y); return {p[0] + nx * d, p[1], p[2] + nz * d}; };
   const auto box = [&](double a, double b, double lo, double hi, double d, const V3& c, bool under = false, bool over = true) {   // (over: false where something stands on it)
@@ -197,7 +203,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   const auto stone = [&](double p, double q, double lo, double hi) { if (q - p > 0.01 && hi - lo > 0.01) out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {{{p / W, hi / W}, {q / W, hi / W}, {q / W, lo / W}, {p / W, lo / W}}}, wallTint, 0); };
   const bool plainStone = D.style == Style::Stone;
   const double post = plainStone ? 0.34 : (double)POST_W, g0 = i0 + post, g1 = i1 - post;   // the glass lies between the posts
-  stone(a, g0, y0, s.top); stone(g1, b, y0, s.top); stone(g0, g1, head, s.top);
+  const double wall0 = std::min(0.0, y0); stone(a, g0, wall0, s.top); stone(g1, b, wall0, s.top); stone(g0, g1, head, s.top);
   // the fascia, its cornice, the posts
   const double bandTop = std::min(std::min(s.top - 0.06, low) - 0.01, head + 0.07 + BAND_MAX);
   if (!plainStone) {
@@ -214,7 +220,7 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
   // ---- the glass: one pane from post to post beside the door, and the door's own; each corner says which room, and how far from the shop's middle it is
   const double wide = shop_interiors::themedWide(g1 - g0, roomTheme(s, D, paris)), rid = openNumber(s);   // (a pane's uv: how wide the room is and its number, the same all over)
   const double mid = (g0 + g1) / 2, dw = std::min((double)DOOR, (g1 - g0) * 0.45); const bool door = g1 - g0 > 1.5;
-  const double dx = D.door == 0 ? g0 : D.door == 1 || g1 - g0 < 4 ? g1 - dw : (g0 + g1 - dw) / 2, e = !door ? g1 + 9 : dx, f = !door ? g1 + 9 : dx + dw;
+  const auto ef = doorAt(s, D); const double e = ef[0], f = ef[1];
   const auto pane = [&](double p, double q, double lo, double hi) {
     const size_t v = out.vertexCount(); if (q - p < 0.05) return;
     out.quad({P(p, lo, 0), P(q, lo, 0), P(q, hi, 0), P(p, hi, 0)}, {nx, 0, nz}, {V2{wide, rid}, V2{wide, rid}, V2{wide, rid}, V2{wide, rid}}, V3{0, 0, 0}, 1);
@@ -224,17 +230,29 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     grid(D.style == Style::Brasserie ? 1.1 : (double)PANE_W);
     if (D.transom && hi - lo > 1.2) { face(p, q, hi - 0.46, hi - 0.41, 0.055, D.frame); if (!paris) { const int n = std::max(2, (int)std::lround((q - p) / 0.55)); for (int k = 1; k < n; k++) { const double x = p + (q - p) * k / n; face(x - 0.015, x + 0.015, hi - 0.41, hi, 0.03, D.frame); } } }
   };
-  const auto base = [&](double p, double q) {   // panelled wood, or tiles
+  const auto base = [&](double p, double q, double si, double foot) {   // panelled wood, or tiles
     if (q - p < 0.1) return;
-    const double si = y0 + D.sill; box(p, q, y0, si, 0.07, D.base); box(p - 0.01, q + 0.01, si - 0.04, si, 0.11, plainStone ? D.paint : D.style == Style::Tile ? mul(D.base, 0.6) : D.dark);
+    box(p, q, foot, si, 0.07, D.base); box(p - 0.01, q + 0.01, si - 0.04, si, 0.11, plainStone ? D.paint : D.style == Style::Tile ? mul(D.base, 0.6) : D.dark);
     if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) face(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
     else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) face(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
   };
   if (shop_door::PARTS && (corner || !door || dw < 0.95 || s.room < 0)) D.open = false;
   if (D.open && door) { const V3 q = P((e + f) / 2, y0, 0); D.open = lane_before::opens(q[0], q[2], nx, nz); }   // (never into a lane)
   const double sill = y0 + D.sill; s.g0 = g0; s.g1 = g1; s.sill = sill; s.floor = y0; s.pave = pavement; s.lintel = D.transom && head - sill > 1.2 ? head - 0.46 : head; if (door) { s.d0 = e; s.d1 = f; } s.leaf = door && D.open;
-  if (!door) { pane(g0, g1, sill, head); base(g0, g1); }
-  else { pane(g0, e, sill, head); base(g0, e); pane(f, g1, sill, head); base(f, g1); }
+  // on a hill the windows follow the pavement bay by bay (shop_steps.hpp); a bay with too little glass left is wall: a plinth, and a vent or a framed bill
+  const auto blind = [&](double p, double q, double g) {
+    box(p, q, wall0, head, 0.07, D.base); box(p, q, wall0, g + 0.3, 0.1, mul(D.base, 0.6)); const double m = (p + q) / 2, hw = std::min(0.55, (q - p) / 2 - 0.2), lo = g + 0.5, hi = std::min(head - 0.15, lo + 1.25); if (hw < 0.25 || hi - lo < 0.35) return;
+    if (dice(s.seed + (uint32_t)std::lround(std::fabs(p) * 10), 130) < 0.5 || hi - lo < 0.7) { const double top_ = std::min(hi, lo + 0.6); face(m - hw, m + hw, lo, top_, 0.078, V3{0.05, 0.05, 0.05}); for (double y = lo + 0.03; y + 0.05 < top_; y += 0.1) face(m - hw, m + hw, y, y + 0.05, 0.09, mul(D.base, 0.8)); }
+    else { box(m - hw, m + hw, lo, hi, 0.1, D.frame); face(m - hw + 0.05, m + hw - 0.05, lo + 0.05, hi - 0.05, 0.106, V3{0.74, 0.70, 0.60}); face(m - hw + 0.1, m + hw - 0.1, hi - 0.38, hi - 0.12, 0.11, D.paint); face(m - hw + 0.1, m + hw - 0.1, lo + 0.14, lo + 0.2, 0.11, D.dark); }
+  };
+  s.panes.clear(); double w0 = 1e9, w1 = -1e9, most = -1e9;
+  const auto front = [&](double p, double q) { if (q - p < 0.05) return; double last = NAN;
+    for (const shop_steps::Run& r : shop_steps::runs(p, q, y0, head, D.sill, PANE_W, pave, paris)) { s.panes.push_back({r.p, r.q, r.sill, r.plain ? 1.0 : 0.0});
+      if (!std::isnan(last)) box(r.p - 0.05, r.p + 0.05, std::min(last, r.sill), head, 0.08, D.frame, false, false); last = r.sill;
+      if (r.plain) { blind(r.p, r.q, r.ground); continue; } pane(r.p, r.q, r.sill, head); base(r.p, r.q, r.sill, r.ground == y0 ? y0 : wall0); w0 = std::min(w0, r.p); w1 = std::max(w1, r.q); most = std::max(most, r.sill); } };
+  if (!door) front(g0, g1); else { front(g0, e); front(f, g1); }
+  if (door) { w0 = std::min(w0, e); w1 = std::max(w1, f); } if (w1 > w0) { s.g0 = w0; s.g1 = w1; } if (most > s.sill) { s.sill = most; s.lintel = D.transom && head - most > 1.2 ? head - 0.46 : head; }   // (what stands in the window and sticks to the glass: only where there is glass)
+  if (door && pave) { const double under = y0 - pave((e + f) / 2); if (under > shop_steps::tol(paris)) { const int n = std::max(1, (int)std::ceil(under / shop_steps::STEP_RISER) - 1); for (int k = 0; k < n; k++) box(e - 0.05, f + 0.05, y0 - under - 0.1, y0 - under * (k + 1) / (n + 1), 0.16 + 0.28 * (k + 1), V3{0.42, 0.41, 0.39}); } }   // the pavement falls away under the door: steps
   if (door && shop_door::PARTS) {
     const double dt = std::min(y0 + 2.28, head - 0.25), J = 0.06, l0 = e + J, l1 = f - J; const bool metal = std::fabs(D.frame[0] - D.frame[1]) + std::fabs(D.frame[1] - D.frame[2]) < 0.09 && (!paris || D.style == Style::Stone), right = D.door == 1; const V3 brass{0.66, 0.53, 0.28}, steel{0.60, 0.60, 0.58};
     const bool half = !metal && dice(s.seed, 70) < (paris ? 0.55 : 0.4);

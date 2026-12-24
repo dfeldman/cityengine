@@ -341,8 +341,8 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, m.reg.roadPaint == "paris");   // gleam: their light on the pavement after dark
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
-    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
-    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, w.shopY0, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
+    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
     scriptLine(lines, w, f.span);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }

@@ -14,6 +14,7 @@
 #include "prepare.hpp"
 #include "shop_interiors.hpp"
 #include "landmarks/shop_glass.hpp"
+#include "shop_steps.hpp"
 using namespace geo;
 static V3 sub(const V3& a, const V3& b) { return {a[0] - b[0], a[1] - b[1], a[2] - b[2]}; }
 static V3 cross(const V3& a, const V3& b) { return {a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]}; }
@@ -57,6 +58,11 @@ int main(int argc, char** argv) {
     else if (j.has("lat")) { const Point p = cd.proj->toLocal({j["lat"].n, j["lon"].n}); x = I.pointX = p.x; z = I.pointZ = p.z; I.atPoint = I.hasSize; } else continue;
     double dr = 1e9, dt = 1e9; const int cx = (int)std::floor(x / 100), cz = (int)std::floor(z / 100); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (auto it = road.find({cx + a, cz + b}); it != road.end()) for (auto& q : it->second) dr = std::min(dr, std::hypot(q.first - x, q.second - z)); for (auto& q : stops) dt = std::min(dt, std::hypot(q.first - x, q.second - z));
     lmk::Output o; bool ok = false; try { ok = lmk::build(I, [&](double, double) { return 20.0; }, o); } catch (...) {} 
+    if (std::getenv("SUNK")) {   // SUNK=1: its shop windows against the pavement in front (geo/shop_steps.hpp): builder, place, windows, sunk over 0.3 m before / after, taken away, the deepest before / after
+      lmk::Output q; const auto hAt = [&](double a, double b) { return cd.terrain->heightAt(a, b); }; try { lmk::build(I, hAt, q); } catch (...) {} if (q.shopPanes.empty()) continue; int n0 = 0, n1 = 0, gone = 0; double d0 = 0, d1 = 0; V3 at{};
+      for (auto o : q.shopPanes) { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, hAt(o.a[0] + (o.b[0] - o.a[0]) * f + o.n[0] * .8, o.a[2] + (o.b[2] - o.a[2]) * f + o.n[1] * .8)); const double under = g - o.a[1]; n0 += under > .3; if (under > d0) { d0 = under; at = {o.a[0], 0, o.a[2]}; }
+        double y = o.a[1], h = o.h, fl = o.foot; if (!shop_steps::seat(y, h, fl, g, paris)) { gone++; continue; } n1 += g - y > .3; d1 = std::max(d1, g - y); }
+      const auto ll = cd.proj->toLatLon({at[0], at[2]}); std::lock_guard<std::mutex> lk(mu); std::printf("SUNK\t%s\t%.6f,%.6f\t%zu\t%d\t%d\t%d\t%.2f\t%.2f\n", I.proc.c_str(), ll.lat, ll.lon, q.shopPanes.size(), n0, n1, gone, d0, d1); continue; }
     if (std::getenv("PANES")) {   // PANES=1: the rooms behind its shop glass (geo/landmarks/shop_glass.hpp), against what the shader and an ordinary shop (geo/shopfront.hpp) take for granted: one line a pane and one a landmark, no colours
       const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; int bad[7] = {0, 0, 0, 0, 0, 0, 0}, any = 0, lit = 0, thin = 0;
       for (const auto& q : o.shopPanes) { const double ux = q.b[0] - q.a[0], uz = q.b[2] - q.a[2], w = std::hypot(ux, uz), nl = std::hypot(q.n[0], q.n[1]), lo = q.a[1] - q.foot, nx = q.n[0], nz = q.n[1], mx = (q.a[0] + q.b[0]) / 2, mz = (q.a[2] + q.b[2]) / 2;

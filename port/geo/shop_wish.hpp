@@ -39,6 +39,7 @@ struct Span {
   int bays = 1; bool shut = false; int room = -1; std::string trade, kind; uint32_t seed = 0;   // shopfront.hpp: closed for good; the room behind the glass
   double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall
   double g0 = 0, g1 = 0, d0 = 0, d1 = 0, sill = 0, lintel = 0, floor = 0, pave = 0; bool leaf = false;   // the glass from end to end, the door in it (d1 0: none), where the panes begin and what crosses them near the top; the door stands open; the pavement at the door and how deep it is
+  std::vector<std::array<double, 4>> panes;   // (port) the windows left and right of the door as drawn, bay by bay: from, to, where the glass begins, 1 where it is plain wall (shop_steps.hpp)
   std::array<double, 2> awning{0, 0};                 // lowest edge, how far out; 0: none
 };
 constexpr int NOBODY = -1, EMPTY = -2;

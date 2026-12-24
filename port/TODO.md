@@ -175,3 +175,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 **iPHONE: the owner needs it back at about 07:25 on 24 Dec 2026. Finish all phone work by 07:00; leave the newest good build installed (LOW, 30 fps), game closed.**
 
 - Glass leftovers (build/live/glass.jpg, 23 Dec): 430 Bush St has a plain red box on the stone wall (sign or flag without a texture?); Les Miroirs (La Defense) lobby glass has speckled vertical lines and torn edges at the foot; Black arches left of 430 Bush are empty.
+
+- NEXT HELPER (transit, when game places are free; notes/trams.md): ride in the real game one Ferris wheel, one balloon, one Embarcadero streetcar, one cable car, one Paris tram to its end, all with pictures/log of the seat's motion. Test a car parked on the track for good (pushing past, 1.2 m/s for 8 s, never yet exercised). Leftovers: cable car seat jump 1.8 m; one Paris tram end with no street near (view flips, rider put 1.46 km back); funicular sets down on a foot way.
