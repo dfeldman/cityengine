@@ -6,6 +6,7 @@
 #include <godot_cpp/classes/time.hpp>
 #include "engine/trace.hpp"
 #include "ride_port.h"
+#include "../../geo/sound_scene.hpp"
 
 #include "tex_compress.h"
 #include "quality.h"
@@ -396,7 +397,8 @@ struct RidePort::Impl {
   int dataRing = 3;                  // tiles within this of the rider's tile are in all three copies (game.ts FULL = VIEW + 2: every tile a built tile or its neighbourhood reads)
   std::set<TKey> ingested;           // worker: in buildCity + the ground City
   std::unique_ptr<geo::ride::CityFreeWorld> freeWorld; std::unique_ptr<geo::ride::FreeRider> freeRider;   // free rider
-  struct RideEvt { std::unique_ptr<geo::ride::FreeTile> free; bool drop = false; std::string key; geo::TileData t; double tx = 0, ty = 0; int x = 0, z = 0; };
+  std::map<std::string, snd::Places> soundPlaces;   // sound: parks, water, fountains of the tiles here
+  struct RideEvt { snd::Places sound; std::unique_ptr<geo::ride::FreeTile> free; bool drop = false; std::string key; geo::TileData t; double tx = 0, ty = 0; int x = 0, z = 0; };
   std::deque<RideEvt> rideIn;        // worker -> main (under mu): the ride copy's tiles in and out, in order
   // game.ts:838 the mid ring's landmarks (gp::LM::ring): each its own build, keyed by its index in ground.lms, built and dropped by the worker as the focus moves
   struct LmEvt { bool drop = false; int id = 0; std::unique_ptr<gp::TileGround> g; };
@@ -902,8 +904,9 @@ geo::trace::TraceGrid* RidePort::trace_grid() const { return I && ready ? I->tra
 // the ride copy's side of a tile arriving / leaving (main thread once the ride runs; the worker before it starts): City.ingest / forget of the copy the sims read,
 // the map graph's streets filed (game.ts:866 addEdges + fileTileEdges) or unfiled (:946 unfileTileEdges; pruned by the caller)
 static void applyRide(RidePort::Impl& m, RidePort::Impl::RideEvt& e) {
-  if (e.drop) { if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
+  if (e.drop) { m.soundPlaces.erase(e.key); if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
   if (m.rideCity.has(e.key)) return;
+  m.soundPlaces[e.key] = std::move(e.sound);
   double lapT = nowMs(); const auto lap = [&lapT](const char* n) { const double t = nowMs(); geo::stage::add(n, t - lapT); lapT = t; };
   if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); m.freeWorld->walls(*rc); geo::ride::roofSlabs(*m.freeWorld, *rc); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
   lap("in.free"); geo::game::addTileEdges(*m.mapGraph, e.t); lap("in.map");
@@ -921,7 +924,7 @@ static void ingestBatch(RidePort::Impl& m, const std::vector<TKey>& ks, bool dir
   for (geo::CityData::LoadedTile& lt : lts) {
     m.ingested.insert({lt.x, lt.z});
     if (!lt.present) continue;
-    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); if (m.ground.city) geo::ride::openTents(*e.free, *m.ground.city, lt.t, e.key); if (m.ground.city) geo::ride::openSquares(*e.free, lt.t, [&](const geo::TileArea& a) { return geo::setts::underWheels(*m.ground.city, a); }); if (m.env.galleries) { const double T = m.buildCity.TILE; geo::walks::openFree(*e.free, {lt.x * T, lt.z * T, (lt.x + 1) * T, (lt.z + 1) * T}); } e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
+    RidePort::Impl::RideEvt e; e.key = lt.t.key.empty() ? geo::tileKeyStr(lt.tx, lt.ty) : lt.t.key; e.free = geo::ride::makeFreeTile(lt.t); e.sound = snd::placesOf(lt.t); if (m.ground.city) geo::ride::openTents(*e.free, *m.ground.city, lt.t, e.key); if (m.ground.city) geo::ride::openSquares(*e.free, lt.t, [&](const geo::TileArea& a) { return geo::setts::underWheels(*m.ground.city, a); }); if (m.env.galleries) { const double T = m.buildCity.TILE; geo::walks::openFree(*e.free, {lt.x * T, lt.z * T, (lt.x + 1) * T, (lt.z + 1) * T}); } e.t = geo::CityData::slimCopy(lt.t); e.tx = lt.tx; e.ty = lt.ty; e.x = lt.x; e.z = lt.z;
     if (!m.simpleGround) { auto r = m.ground.addTile(lt.t, exists); re.insert(re.end(), r.begin(), r.end()); }
     m.buildCity.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true);
     if (direct) applyRide(m, e);
@@ -1905,6 +1908,20 @@ void RidePort::refill() { if (energy) { energy->level = 1; energy->bonked = fals
 void RidePort::set_delivered(int n) { delivered0 = n; if (I && I->ddrv) { I->ddrv->delivered = n; I->ddrv->delivery.level = geo::game::DeliveryDriver::levelFor(n); } }
 void RidePort::take_exit(double edge) {
   if (!I || !ready || !I->nav || (I->transit && I->transit->aboard())) return; const auto j = I->nav->next(); for (const auto& x : j.exits) if ((double)x.edgeId == edge) { if (!I->nav->isCommitted()) I->nav->request(x.turn); I->nav->requestEdge(x.edgeId); I->frame->ownChoiceAt = j.nodeId; }
+}
+std::string RidePort::sound_city() const { return I && I->region == "paris" ? "paris" : "sf"; }
+bool RidePort::sound_world(snd::World& w, bool full) {
+  if (!I || !ready || !I->haveOut || !I->loop || paused) return false; Impl& m = *I; const auto& o = m.out; w.t = m.simT(); w.x = o.at.x; w.z = o.at.z; w.y = o.groundY; w.heading = o.heading; w.speed = o.state.speed; if (!full) return true;
+  if (m.haveCam && std::hypot(m.camFx, m.camFz) > .2) w.heading = std::atan2(m.camFx, m.camFz);   // the ears look where the picture looks
+  w.city = sound_city(); w.coasting = o.state.coasting; w.working = o.state.working; w.braking = o.state.braking; w.aboard = m.transit && m.transit->aboard();
+  if (const geo::ride::RideEdge* e = m.nav ? m.graph->findEdge(m.nav->mapEdgeId()) : nullptr) { w.surface = e->surface.str(); w.streetKind = e->kind.str(); w.width = std::isnan(e->width) ? 6 : e->width; w.tunnel = e->tunnel; }
+  if (!w.xz) { double a0 = 0, o0 = 0, a1 = 0, o1 = 0; if (to_ll(0, 0, a0, o0) && to_ll(1000, 1000, a1, o1)) w.xz = [=](double la, double lo) { return std::pair<double, double>{(lo - o0) / (o1 - o0) * 1000, (la - a0) / (a1 - a0) * 1000}; }; }
+  w.places.clear(); const double T = m.buildCity.TILE; for (auto& p : m.soundPlaces) { int a = 0, b = 0; if (std::sscanf(p.first.c_str(), "%d_%d", &a, &b) == 2 && std::abs(a - (int)std::floor(w.x / T)) <= 1 && std::abs(b - (int)std::floor(w.z / T)) <= 1) w.places.push_back(&p.second); }
+  w.cars.clear(); w.dogs.clear(); w.trains.clear(); w.busks.clear(); w.birds.clear(); auto near = [&](double x, double z, double r) { return std::fabs(x - w.x) < r && std::fabs(z - w.z) < r; };
+  if (m.traffic) for (const auto& v : m.traffic->all()) if (v->id >= 0 && v->ride != geo::sim::TwoWheel::Kick && near(v->at.x, v->at.z, 130)) w.cars.push_back({v->uid, v->at.x, v->y ? *v->y : w.y, v->at.z, v->heading, v->speed, v->ride != geo::sim::TwoWheel::None ? 2 : v->kind == geo::sim::VehicleKind::Bus ? 1 : 0, v->speed < .6});
+  if (m.crowd) for (const auto& p : m.crowd->all()) if (p->dog && near(p->dogAt.x, p->dogAt.z, 12)) w.dogs.push_back({(uint64_t)p->id, p->dogAt.x, p->y ? *p->y : w.y, p->dogAt.z, 0, 0, p->dog->seed > .6 ? 1 : 0, false});
+  if (m.trams) for (const auto& t : m.trams->sim().trainInfo()) if (near(t.x, t.z, 120)) w.trains.push_back({(uint64_t)t.id, t.x, t.y, t.z, t.heading, std::fabs(t.v), t.kind == 3 ? 1 : t.kind <= 1 ? 2 : 0, false});
+  gp::busksNear(m.simRoot, w.x, w.z, 70, w.busks); if (m.skyLife) m.skyLife->soundBirds(w.x, w.z, 40, w.birds); return true;
 }
 RidePort::Hud RidePort::hud() const {
   Hud h; if (!I || !ready || !I->haveOut || !I->loop) return h; Impl& m = *I; h.ok = true; h.speed = paused ? 0 : m.out.state.speed; h.dist = m.dist; h.sim = m.simT(); h.held = !m.loop->holdWhy.empty(); h.region = m.region; h.x = m.out.at.x; h.z = m.out.at.z; h.heading = m.out.heading;

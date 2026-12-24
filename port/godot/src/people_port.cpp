@@ -2,6 +2,7 @@
 #include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "people_port.h"
+#include "../../geo/sound_scene.hpp"
 #include "baked_people.h"
 #include "quality.h"
 #include "look_port.h"
@@ -222,6 +223,7 @@ bool off() { static const bool o = envOn("GP_NOPEOPLE") || envOn("GP_NOEXTRAS");
 }  // namespace
 
 void peopleSetTile(Node3D* root, long key, const std::shared_ptr<PeopleTile>& t) { if (!root || off()) return; Fleet* f = fleetFor(root); f->handed.clear(); f->dirty = true; if (t) f->tiles[key] = t; else f->tiles.erase(key); }
+void busksNear(Node3D* root, double x, double z, double r, std::vector<snd::Mover>& out) { if (!root || off()) return; Fleet* f = fleetFor(root); for (const auto& t : f->tiles) if (t.second) for (const auto& b : t.second->busks) if (std::hypot(b.x - x, b.z - z) < r) out.push_back({(uint64_t)(int64_t)std::llround(b.x * 1000 + b.z * 7) & 0xffffffffffull, b.x, b.y, b.z, b.yaw, 0, b.what, true}); }
 void peopleDropTile(Node3D* root, long key) { if (!root || !g_fleet || g_fleet->rootId != (uint64_t)root->get_instance_id()) return; if (g_fleet->tiles.erase(key)) { g_fleet->dirty = true; g_fleet->handed.clear(); } }
 void peopleTick(Node3D* root, double dt, double x, double z, const std::vector<CableCar>& cars, const HeightAt& h) { if (root && !off()) fleetFor(root)->tick(dt, x, z, cars, h); }
 void courtPlayersTick(Node3D* root, double dt, double x, double z, const std::function<void(const geo::sim::Walker&)>& draw, const HeightAt& h) { geo::sim::players::GUARDIANS = true; if (root && !off() && gq::cfg().courtPlayers) fleetFor(root)->courts(dt, x, z, draw, h); }

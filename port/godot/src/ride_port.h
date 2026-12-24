@@ -14,6 +14,7 @@
 #include <godot_cpp/variant/dictionary.hpp>
 
 #include <vector>
+namespace snd { struct World; }
 namespace geo { namespace trace { class TraceGrid; } namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
 namespace godot {
 class RidePort : public Node3D {
@@ -99,6 +100,7 @@ class RidePort : public Node3D {
     bool energyOn = false, bonked = false; double energy = 1; double bumpSeq = 0, bumpMs = 0; std::string bumpTitle, bumpSub;
   };
   Hud hud() const;
+  std::string sound_city() const; bool sound_world(snd::World& w, bool full);   // app/sound.cpp: what can be heard round the rider (geo/sound_scene.hpp); full: the cars, birds and places too. False: paused
   struct Sight { std::string name; double x, z; };
   /** a picture's camera (tools/look.py): looking at the point (x, z), `aim` over its ground, from `dist` away on the compass side `bearing` (degrees from north: 90 = seen from the east), `up` over the ground there */
   struct Look { bool on = false; double car = 0, x = 0, z = 0, aim = 5, dist = 30, bearing = 180, up = 6, fov = 50, turn = 0, y = std::nan(""); };   // (y: a thing in the air or on the water, the heights are over it then)

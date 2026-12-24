@@ -499,7 +499,8 @@ struct QuaysLayer {
       }
       if (shelf && (cut ? top - quaycut::CAP_UP : w.top) - w.low >= BERGE_MIN_DROP) {
         const double rnd = hash01(jsRound(mx * 10), jsRound(mz * 10));
-        if (rnd < len / BERGE_STAIR_PITCH) {
+        bool foot = true; if (cut) for (double al : {-len / 2, 0., len / 2, len / 2 + 2}) for (double o : {.4, BERGE_STAIR_W, 3.}) if (terrain->heightAt(mx + ux * al - nx * o, mz + uz * al - nz * o) > w.low + .5) foot = false;   // an invented flight stands on the lower quay, never half buried in a pavement (white steps on Quai d'Orsay)
+        if (foot && rnd < len / BERGE_STAIR_PITCH) {
           quaycut::say(wix, w, 'S', ta, tb);
           const double n = std::ceil(((cut ? top - quaycut::CAP_UP : w.top) - w.low) / BERGE_STAIR_RISE);
           for (double k = 0; k < n; k++) {

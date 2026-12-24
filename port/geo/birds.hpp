@@ -823,6 +823,7 @@ class Birds {
   size_t cellsDecided() const { return cells_.size(); }
   size_t pending() const { return pending_.size(); }
   size_t liveCount() const { return live_.size(); }
+  const std::vector<Flock*>& live() const { return live_; }   // PORT-ONLY (sound_scene.hpp)
 
  private:
   struct Cell { int cx, cz; std::vector<Flock> flocks; };

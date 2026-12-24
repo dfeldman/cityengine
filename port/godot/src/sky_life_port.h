@@ -18,6 +18,7 @@ namespace geo { namespace fowl { struct Tile; } }
 namespace godot { class Node3D; }
 namespace geo { struct CityData; struct TileData; }
 
+namespace snd { struct BirdsNear; }
 namespace cityport {
 
 /** a water area's outline (flat x, z) and level, copied off a tile on the worker (the float planes and hot-air balloons fly over the water's surface) */
@@ -47,6 +48,7 @@ class SkyLife {
   ~SkyLife();
   bool aircraftOn() const;
   bool birdsOn() const;
+  void soundBirds(double x, double z, double r, std::vector<snd::BirdsNear>& out) const;   // sound: the flocks here, and how many of each are in the air
   bool crittersOn() const;
   void tileIn(long key, int tx, int tz, SkyTile t);
   void tileOut(long key);

@@ -37,7 +37,7 @@ void sayRide(const Dictionary& s, bool bad, double wall0, double gpu_sum, double
   say("RIDE-RIDERS riders_max=%d riders_now=%d rider_bodies=%d fitted=%d two_wheelers_max=%d", {G("riders_max"), G("riders_drawn"), G("rider_bodies"), G("riders_fitted"), G("two_max")});
   say("RIDE-BUMPS bumps=%d dog_bumps=%d lead_bumps=%d car_bumps=%d collisions=%d tumble_s=%.1f", {G("bumps"), G("dog_bumps"), G("lead_bumps"), G("car_bumps"), G("collisions"), G("tumble_s")});
   say("RIDE-HOUSES tiles=%d houses=%d tris=%d", {G("houses_tiles"), G("houses"), G("houses_tris")});
-  if (sound::played()) say("RIDE-SOUND cues=%d loudest=%.2f", {(int64_t)sound::played(), sound::level()});
+  if (sound::played()) say("RIDE-SOUND cues=%d loudest=%.2f", {(int64_t)sound::played(), sound::level()}); { const std::string q = sound::report(); std::printf("%s\n", q.c_str()); }
   say("RIDE-RULES cars=%d where_not_allowed=%d signal_lamps=%d", {G("cars_all"), G("cars_not_allowed"), G("signal_lamps")});
   say("RIDE-AFFICHES faces=%d", {G("affiche_faces")});
   say("RIDE-MOSAICS tiles=%d pieces=%d halls=%d squares=%d", {G("mosaic_tiles"), G("mosaic_pieces"), G("mosaic_halls"), G("mosaic_squares")});

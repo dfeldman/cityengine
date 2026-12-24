@@ -22,10 +22,10 @@ TUNE(double, LOW_MOST, 5.8);       // and up to this where higher ground lies be
 TUNE(double, BEHIND, 45); TUNE(double, BEHIND_UP, 2.2); TUNE(double, ALONG, 12);
 TUNE(double, TWIN, 3); TUNE(double, TWIN_TOP, 0.7); TUNE(double, TWIN_LOW, 0.6);
 TUNE(double, FACE, 0.42);          // a deck zone's stone stands this far before its line (the ground ends 0 to 0.3 m before it), not WG_TOE's 1.1: the parapet meets the pavement, no strip of bare stone
-TUNE(double, UNDER, 0.02);         // the paving over the stone lies this much UNDER the ground: it shows only where the drawn ground has a hole behind the wall
+TUNE(double, UNDER, -0.01);        // the paving over the stone lies this much under the ground (minus: over it): it shows only where the drawn ground has a hole behind the wall
 TUNE(double, FOOTING, 0.12);       // where the river begins farther out than the face: a footing out to WG_TOE, this much over the water
 TUNE(double, RAISE_LEAST, 0.12); TUNE(double, RAISE_MOST, 1.6); TUNE(double, RAISE_FLAT, 0.35);   // ground standing over the baked top, level behind the wall: the wall is raised to it (its parapet was sunk in the earth: gaps)
-constexpr double PAVING[3] = {0.40, 0.405, 0.41};
+constexpr double PAVING[3] = {0.40, 0.39, 0.375};
 inline bool on() { static const bool off = std::getenv("GP_NOQUAYCUT") != nullptr; return ON && !off; }
 
 /** what became of each baked wall, for tests/quay_ends.cpp: K kerb, P parapet, O bare top, S stairs, s stray, h holds nothing, r in the river, t twin, m at a canal's mouth */

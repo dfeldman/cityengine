@@ -1,5 +1,6 @@
 // sky_life_port.cpp — see sky_life_port.h. Counterparts: render/aircraft.ts (geo/aircraft.hpp), render/birds.ts + assetkit/birdkit (geo/birds.hpp).
 #include "sky_life_port.h"
+#include "../../geo/sound_scene.hpp"
 #include "city_data.hpp"   // (first of the geo headers: see layers_port.cpp)
 #include "quality.h"
 #include "look_port.h"
@@ -620,6 +621,9 @@ int SkyLife::craftShown() const { return I->craftShownV; }
 int SkyLife::craftMax() const { return I->craftMaxV; }
 int SkyLife::birdsShown() const { return I->birdsShownV; }
 int SkyLife::birdsMax() const { return I->birdsMaxV; }
+void SkyLife::soundBirds(double x, double z, double r, std::vector<snd::BirdsNear>& out) const {
+  if (!I->birds) return; for (const auto* f : I->birds->live()) { if (std::hypot(f->x - x, f->z - z) > r) continue; snd::BirdsNear b; b.name = f->spec->name; b.x = f->x; b.y = f->birds.empty() ? 0 : f->birds[0].pose.y; b.z = f->z; b.n = (int)f->birds.size(); b.id = (uint64_t)(uintptr_t)f; for (const auto& q : f->birds) b.flying += q.mode != geo::birds::Mode::Ground && q.mode != geo::birds::Mode::Perch; out.push_back(b); }
+}
 int SkyLife::flocksLive() const { return I->flocksV; }
 int SkyLife::crittersShown() const { return I->crittersShownV; }
 int SkyLife::crittersMax() const { return I->crittersMaxV; }

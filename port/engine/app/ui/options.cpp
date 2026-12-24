@@ -221,6 +221,10 @@ std::vector<Option>& all() {
   switchesOf("Performance");
   add({"facts", "HUD layout", "Landmark notes (I)", two, false, nullptr, nullptr, 1});
   add({"speedlines", "HUD layout", "Speed streaks on fast descents", two, false, nullptr, nullptr, 1});
+  add({"sound.all", "HUD layout", "All sound", two, false, nullptr, nullptr, 1});   // (off: the audio device is given back, app/sound.cpp)
+  add({"sound.street", "HUD layout", "Street sounds", {{0, nullptr, "Off"}, {0.45, nullptr, "Quiet"}, {0.8, nullptr, "Normal"}, {1.2, nullptr, "Loud"}}, false, nullptr, nullptr, 0});
+  add({"sound.bike", "HUD layout", "Street sounds: the bike", {{0, nullptr, "Off"}, {0.5, nullptr, "Quiet"}, {1, nullptr, "Normal"}}, false, nullptr, nullptr, 1});
+  add({"sound.nature", "HUD layout", "Street sounds: birds, wind, water", {{0, nullptr, "Off"}, {0.5, nullptr, "Quiet"}, {1, nullptr, "Normal"}}, false, nullptr, nullptr, 1});
   add({"sound", "HUD layout", "Sounds (short cues)", two, false, nullptr, nullptr, 1});
   add({"hud.fps", "Performance", "Show frames a second", two, false, nullptr, nullptr, 1});
   // World
