@@ -181,3 +181,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Paris 48.8790,2.3398: white strip and violet patch on the ground.
 - Bike console: MPH/KM/H goes by city, not by the unit setting.
 - WEB, next helper (after the memory helper's cuts are in; notes/web.md): first visit 18-45 s (pipelines one by one), memory Paris 1679 MB, Firefox and WebKit, tunnel light; downtown SF flat dark green ground at LOW where HIGH has paving (37.7922,-122.4014); new frozen copy with everyone's changes.
+- Rain leftovers (notes/rain.md, `zsh build/live/notes/rain-all.sh`): first person, umbrellas, Paris drizzle, drips, awnings, car spray after the cut, phone level never run or timed; wipers, faster steps. Start when the rented machine has graphics again.

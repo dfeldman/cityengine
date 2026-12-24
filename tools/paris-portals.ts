@@ -79,11 +79,17 @@ const inAusterlitzCut = (m: RailMouth): boolean => {
   return u > -195 && u < 195 && v > -40 && v < 50
 }
 const made = all.filter((m) => !atDecks.has(m) && !inAusterlitzCut(m))
+/** a métro line that dives in the middle of a street: height 5 asks railPortal (C++) for a low stone mouth with a walled tail in place of the 8 m one under a hill */
+const metro = (m: RailMouth): boolean => {
+  let best = 12, kind = ''
+  for (const r of pkg.rails) for (let i = 0; i + 1 < r.points.length; i += 2) { const d = Math.hypot(r.points[i] - m.x + m.ox * 3, r.points[i + 1] - m.z + m.oz * 3); if (d < best) { best = d; kind = r.kind } }
+  return kind === 'subway'
+}
 const out = made.map((m, i) => {
   // (a point entry's `front` turns local −z to that bearing, and this model's opening is on +z: it looks out along the track, so the other way)
   const front = Math.round(((Math.atan2(m.ox, m.oz) * 180) / Math.PI + 540) % 360)
   return { name: `railway tunnel mouth ${i + 1}`, procedural: 'railPortal', lat: +(48.8605 + (m.z - m.oz * 3) / 111320).toFixed(6), lon: +(2.332 + (m.x - m.ox * 3) / 73270).toFixed(6),
-    size: [Math.round(2 * m.half), 6], front, height: 8, shadow: false, sign: false, note: 'Written by tools/paris-portals.ts: where OSM takes this track under something.' }
+    size: [Math.round(2 * m.half), 6], front, height: metro(m) ? 5 : 8, shadow: false, sign: false, note: 'Written by tools/paris-portals.ts: where OSM takes this track under something.' }
 })
 /*
  * …and the roads' (owner, 2026-10-30, the Périphérique under the Parc des Princes' end of the Bois, 48.847060, 2.254609: "this is actually a
