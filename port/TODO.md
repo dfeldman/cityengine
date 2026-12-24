@@ -119,6 +119,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Budget done 23 Dec late (pots about 350, plants about 400 near; cards and shader). Left: new places round terraces, courtyards, squares, stoop steps with a test (never at a door or on a ride path); triangles per tile and frame time with GP_OLDPOTS=1 against without; see balconies, a cafe terrace, the change-over at 8 and 20 m, night; seasons.
 
 ## Footbridges follow-up (notes/bridges.md)
+- Low footbridges (notes/bridges.md, last part): not seen in the game yet; first D4 at 37.770248,-122.470155 (is a bridge still drawn?); ride graph still high at some (tests/foot_low_test.cpp); run free_rider_test; road lines of data/bridges-sf.txt unused.
 - D4: which bridge floats at 37.770368,-122.470508 (edge 34470 or a tea garden model: deck_stack EDGES=40); grey block between two timber decks 37.766721,-122.468043 and steep green bank at the pond; see stone, steel, steps close by; ends test on the built mesh (128 of 1016 over 5 cm before); 31 with mapped outline; triangles.
 
 ## Invented walls at ground steps (notes/ground.md; off: geo/step_walls.hpp ON = false)
