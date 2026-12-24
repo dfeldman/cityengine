@@ -1,7 +1,7 @@
 // car-wear.gdshaderinc — what the street does to a vehicle: dull paint, dirt where it gathers, scratches, dents, rust. For car-real.gdshaderinc and van.gdshaderinc, in the vehicle's own frame
 // (x across, y up from the road, z forward), so it sits right on every model. Everything comes from one wear number (0 washed .. 1 a wreck: cars_port.cpp wearOf()) and one seed a car. No triangles, no pictures.
 // All numbers can be set in tune/shaders.conf as shader.car-wear.NAME. Fine things fade out by CW_NEAR to CW_NEAR2 metres, before the simpler body comes.
-const float WEAR_ON = 1.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
+const float WEAR_ON = 0.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
 const float CW_NEAR = 9.0;
 const float CW_NEAR2 = 17.0;
 const float CW_MID = 24.0;
@@ -44,7 +44,7 @@ void cw_skin(inout TrMat m, CwCar c, vec3 o, vec3 ln, float paint, float bare, f
   float dust = up * CW_DUST * (0.04 + 0.42 * w + 0.60 * w * w + 0.07 * (1.0 - c.paris) * cw_dull(w)) * (0.55 + 0.7 * n0 + 0.3 * (n2 - 0.5));
   float low = (1.0 - smoothstep(0.10, mix(0.40, 1.05, w) * max(1.0, c.top / 1.55), o.y + (n0 - 0.5) * 0.36)); low = low * mix(low, 1.0, 0.35 * w) * mix(0.16, 1.0, smoothstep(0.0, 0.68, w)) * (0.30 + 1.0 * n1) * CW_GRIME; float spray = 0.0;
   if (c.r > 0.0) { vec2 b = vec2(c.ends.x, c.ends.y) - c.r - o.z; b = clamp(b, vec2(-0.1), vec2(9.0)); vec2 s = smoothstep(vec2(-0.1), vec2(0.03), b) * exp(-max(b, 0.0) * 3.2); spray = max(s.x, s.y) * side * (1.0 - smoothstep(0.25, 0.45 + 0.55 * w, o.y + (n1 - 0.5) * 0.2)) * CW_SPRAY * smoothstep(0.0, 0.6, w) * (0.6 + 0.6 * n1); }
-  float tail = smoothstep(0.6, 0.9, -ln.z) * (1.0 - smoothstep(0.35, max(1.25, c.top * 1.05), o.y)) * CW_REAR * w * (0.5 + 0.9 * n0);
+  float tail = smoothstep(0.6, 0.9, -ln.z) * (1.0 - smoothstep(0.35, max(1.25, c.top * 1.05), o.y)) * CW_REAR * smoothstep(0.0, 0.8, w) * (0.35 + 0.9 * n0);
   if (mid > 0.0 && side > 0.0) {   // rain runs down from the mirrors, the handles, the window's foot
     float run = smoothstep(0.66, 0.92, tr_noise(vec2(o.z * 47.0, o.y * 1.3) + off)) * smoothstep(0.35, 0.6, n0), mir = exp(-pow((o.z - c.foot + 0.42) / 0.035, 2.0)); tail += side * cw_band(o.y, 0.45, c.top - 0.40, 0.14) * max(run, mir * 0.9) * CW_STREAK * smoothstep(0.1, 0.7, w) * mid; }
   float grime = (1.0 - min(low, 1.0)) * (1.0 - min(spray, 1.0)) * (1.0 - min(tail, 1.0)); grime = (1.0 - grime) * (1.0 - 0.75 * bare); dust = min(dust, 0.9) * (1.0 - 0.6 * bare);

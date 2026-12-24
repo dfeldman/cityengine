@@ -16,7 +16,7 @@
 #include "models.hpp"
 namespace geo {
 namespace wallwork {
-enum Kind : int { PLAIN = 0, MOULDED, HOODED, STRING, DENTILS, PIPE, DOOR };   // surrounds: lintel and sill; architrave with keystone; ... with a hood; then strips; a door's leaves (drawn by lmDoor of landmark-surface.gdshaderinc)
+enum Kind : int { PLAIN = 0, MOULDED, HOODED, STRING, DENTILS, PIPE, DOOR, CARVED };   // surrounds: lintel and sill; architrave with keystone; ... with a hood; then strips; a door's leaves (drawn by lmDoor of landmark-surface.gdshaderinc)
 constexpr double SIDE = 0.34, HEAD = 0.52, FOOT = 0.42, STRING_H = 0.50, DENTIL_H = 0.55, PIPE_W = 0.36;   // the shader's WR_SIDE ...
 TUNE(double, RELIEF_OUT, 0.012);   // how far a carrier stands before its wall, m
 TUNE(double, RELIEF_TOP, 45.0);   // windows higher over the foot than this get none: nobody sees a sill up there
@@ -135,7 +135,7 @@ inline const std::unordered_map<std::string, wallwork::Style>& reliefTable() {
   static const std::unordered_map<std::string, Style> T = [] {
     std::unordered_map<std::string, Style> t;
     // carved by their own builders, or nothing for a mason: left alone
-    for (const char* n : {"hotelDeVille", "sacreCoeurFull", "notreDameFull", "cityHall", "palaceOfFineArts_3301_lyon", "palacePeristyle", "palaceHall", "pantheonFull", "eiffelTower", "sainteChapelle", "invalides", "saintSulpice", "operaGarnierFull", "centrePompidou", "fondationLouisVuitton", "sutroTowerNear", "goldenGateBridgeNear", "bayBridgeNear"}) t[n] = NONE;
+    for (const char* n : {"spreckelsTempleOfMusic", "hotelDeVille", "sacreCoeurFull", "notreDameFull", "cityHall", "palaceOfFineArts_3301_lyon", "palacePeristyle", "palaceHall", "pantheonFull", "eiffelTower", "sainteChapelle", "invalides", "saintSulpice", "operaGarnierFull", "centrePompidou", "fondationLouisVuitton", "sutroTowerNear", "goldenGateBridgeNear", "bayBridgeNear"}) t[n] = NONE;
     // great stone fronts: an order of storeys, dentils under the eaves
     for (const char* n : {"placeVendome", "gabrielPalaces", "hotelSaintFlorentin", "beauxArts", "legionHonneur", "institutWings", "ecoleDeDroit", "palaisAlma", "prefecturePolice", "palaisJusticeMai", "grandHotel"}) t[n] = {MOULDED, 2, true, false};
     t["hotelDeCluny"] = t["conciergerie"] = {-1, 1, false, true};

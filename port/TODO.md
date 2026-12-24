@@ -154,3 +154,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - One hands-off soak in both cities past everything new on the kerb (works, bins, pots, boards, fences): no stop longer than 15 s, no contact; then move the two pieces too near a lane (cone 48.881931,2.341205; bicycle near Mouffetard).
 - Furniture rest (furniture-look.md, cameras there): Luxembourg grass through paths (second cure unseen), San Francisco pieces after the rust cure (terminal, stoop, basket, container), Morris domes, lamp bases, shelter panels, tree guards, sanisette door side.
 - People's carried things (people.md): look at the colours after the winding fix (GP_LINEUP test row), then real walkers and cyclists in both cities; frame time with/without GP_NOCARRY=1; memory of the six runner bodies.
+- GOAL (owner, 23 Dec 21:05, until 24 Dec 21:05): all outstanding projects done, and Mac, WASM/Chrome and iOS builds functional.

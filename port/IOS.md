@@ -1,7 +1,7 @@
 # The game on an iPhone (rewritten 23 December 2026)
 
 Our own C++ engine (sokol, Metal), the new traced renderer, no Godot. Target: iPhone 15 (A16, 6 GB, iOS 27). Everything goes through `tools/phone.sh`; each step stands alone.
-**State: PENDING**
+**State (23 Dec, evening): compiles for the phone (566 shaders, 0 failed), 101 MB, signed locally. The three presets, the measured ride and the ladder have not run anywhere yet, not even on the Mac or in the simulator; `STREET_SKY` is a guess.**
 
 ## Tonight, in order (phone plugged in, unlocked)
 
@@ -73,4 +73,5 @@ Without bounced light a street gets a fixed share of the open sky instead (`STRE
 - A phone cannot bake shaders: a new shader text must be in `engine/shaders/variants` (a ride on the Mac with the same `--phone=` writes it), then `build`.
 - `shader.*` lines of `tune/shaders.conf` are baked in; `quality.*` and plain numbers are read from the pack.
 - The simulator needs its own app (`SIM=<udid> tools/phone.sh build keep`, `install`, `data`, `run`): its frame times are the Mac's.
+- The pack holds whole folders plus what one logged ride read (`build/ios/files.log`, GP_FILELOG=1): without that log it lacks the kits and `src/` files and the app ends at once. A file only another place or person needs may still be missing.
 - Stack: the main thread has 8 MB (`-stack_size` in CMakeLists); a phone gives 1 MB otherwise.

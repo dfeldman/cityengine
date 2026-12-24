@@ -23,6 +23,10 @@ const float WR_BOLD = 1.45;        // all of it that much bolder than drawn: fro
 float wr_h0(int k, vec2 p, vec2 S) {
   if (k == 3) { float h = 0.045 * wr_box(p.y, 0.05, 0.40) + 0.03 * wr_box(p.y, 0.16, 0.40) + 0.055 * wr_box(p.y, 0.29, 0.40); return h; }   // fascia, ovolo, corona
   if (k == 4) { float x = (fract(p.x / WR_DENTIL) - 0.5) * WR_DENTIL; return 0.03 * wr_box(p.y, 0.04, 0.60) + 0.03 * wr_box(p.y, 0.09, 0.60) + 0.07 * wr_box(p.y, 0.19, 0.35) * wr_box(x, -0.065, 0.065) + 0.07 * wr_box(p.y, 0.37, 0.60); }
+  if (k == 7) {   // carved scrolls with leaves, one to a square, turning in turn: a frieze, or the spandrels of an arch (sf_temple_of_music.hpp)
+    vec2 q = p / min(S.y, 1.75), f = fract(q) - 0.5, id = floor(q); f.x *= mod(id.x + id.y, 2.0) * 2.0 - 1.0; float r = length(f), a = atan(f.y, f.x), t = abs(fract(a / 6.28318 + r * 2.4) - 0.5) * 2.0, m = min(min(p.y, S.y - p.y), min(p.x, S.x - p.x));
+    float h = 0.075 * smoothstep(0.45, 0.9, t) * (1.0 - smoothstep(0.42, 0.5, r)) + 0.055 * smoothstep(-0.1, 0.7, cos(a * 9.0 + r * 16.0)) * smoothstep(0.24, 0.34, r) * (1.0 - smoothstep(0.50, 0.62, r)) + 0.09 * (1.0 - smoothstep(0.05, 0.12, r));
+    return max(h, 0.05 * smoothstep(0.55, 0.62, r) * abs(sin(f.x * 24.0))) * smoothstep(0.03, 0.09, m) + 0.05 * (1.0 - smoothstep(0.03, 0.05, m)); }
   if (k == 5) { float x = abs(p.x - 0.5 * S.x), v = fract(p.y / 2.1) * 2.1, r = v < 0.06 ? 0.075 : 0.055; return x < r ? 0.03 + sqrt(r * r - x * x) : 0.0; }
   float c = 0.5 * S.x, w = c - WR_SIDE, ax = abs(p.x - c), dx = ax - w, dy = p.y - (S.y - WR_HEAD), up = p.y - WR_FOOT, h = 0.0;   // half the pane's width; metres outside it, over its head, over its foot
   if (k == 0) h = 0.022 * wr_box(dy, -0.02, 0.24) * (1.0 - smoothstep(0.15, 0.15 + 2.0 * wr_e, dx));

@@ -91,3 +91,5 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] H8 Really good looking pedestrian underpasses
 - [ ] H9 Generic buildings: more variety, interesting rooflines, always something going on at street level (some of ours are empty there)
 - [ ] H10 Their 3D map view is better looking; ours is more logical and easier to find things in: keep ours, borrow the looks
+- Owner, 23 Dec: in first person the hands are STILL almost always covered by the rider's sleeves (sleeve must end at the wrist, all outfits).
+- Owner, 23 Dec: when the bike wobbles in first person, the disconnected ends of the arms show (with the sleeves helper).

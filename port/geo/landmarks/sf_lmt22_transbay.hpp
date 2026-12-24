@@ -355,14 +355,15 @@ inline void gondola(MeshBuilder& out, const Fit&) {
   };
   for (double s : {-1.0, 1.0}) {  // transbay.ts:470
     const V3 a = on(0), b = on(1);
-    gg::beam(out, {a[0] + s * 2.8, a[1], a[2]}, {b[0] + s * 2.8, b[1], b[2]}, 0.42, 0.7, SKIN);
+    (void)a; (void)b;
   }
-  gg::beam(out, on(0, 0), on(1, 0), 0.1, 0.1, STEEL);
-  for (double f : {0.25, 0.5, 0.75}) {
-    const V3 p = on(f);
-    for (double s : {-1.0, 1.0}) box(out, p[0] + s * 2.8, (p[1] - 0.7) / 2 + lower[1] / 2, p[2], 0.42, (p[1] - 0.7 - lower[1]) / 2, 0.42, SKIN, METAL());
-    box(out, p[0], p[1] - 0.5, p[2], 3.3, 0.3, 0.5, SKIN, METAL());
-  }
+  // PORT-ONLY (the owner, D3): the cabin hangs from two cables CABLE_UP over its path (park_cabin.hpp), carried by portals that stand clear of it; before, it ran on beams and through their cross pieces
+  { const double CABLE_UP = 4.75; const auto way = [&](double f, double x, double up) -> V3 { return {lower[0] + f * (upper[0] - lower[0]) + x, lower[1] + f * (upper[1] - lower[1]) + up, lower[2] + f * (upper[2] - lower[2])}; };
+    for (double s : {-1.0, 1.0}) gg::beam(out, way(-0.05, s * 0.34, CABLE_UP), way(1.04, s * 0.34, CABLE_UP), 0.035, 0.035, STEEL);
+    gg::beam(out, way(-0.05, 0, CABLE_UP + 0.42), way(1.04, 0, CABLE_UP + 0.42), 0.02, 0.02, STEEL);
+    for (double f : {0.3, 0.52, 0.74, 1.04}) { const V3 p = way(f, 0, CABLE_UP); const double foot = f > 1 ? upper[1] - 0.3 : lower[1];
+      for (double s : {-1.0, 1.0}) { gg::beam(out, {p[0] + s * 3.3, foot, p[2]}, {p[0] + s * 2.7, p[1] + 1.05, p[2]}, 0.24, 0.24, SKIN); gg::beam(out, {p[0] + s * 0.34, p[1] + 0.95, p[2]}, {p[0] + s * 0.34, p[1] + 0.03, p[2]}, 0.05, 0.12, STEEL); box(out, p[0] + s * 0.34, p[1] + 0.06, p[2], 0.05, 0.05, 0.5, STEEL, METAL()); box(out, p[0] + s * 3.3, foot + 0.1, p[2], 0.45, 0.12, 0.45, SKIN, METAL()); }
+      box(out, p[0], p[1] + 1.05, p[2], 2.95, 0.22, 0.26, SKIN, METAL()); } }
   const double zs = lower[2] + MISSION * 4.5;  // transbay.ts:484 the lower station
   box(out, X, lower[1] + 0.25, zs, 6.5, 0.25, 5.5, PAVING, STONE());
   box(out, X, lower[1] + 5.4, zs, 7.0, 0.3, 6.0, SKIN, METAL());

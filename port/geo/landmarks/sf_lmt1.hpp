@@ -3,6 +3,7 @@
 // tierA-1..4,model-opus,model-2,civic-1,parks,rebuild-e15,fidi-3}.ts, sf/oddities.ts, sf/experiments/{e9,e14}.ts, sf/batches/{b3,b4,b11}.ts.
 // The signs side channel (sign()/signText) is a documented no-op.
 #pragma once
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -10,6 +11,7 @@
 #include "facade.hpp"
 #include "sf_lmt2_common.hpp"
 #include "signage.hpp"
+#include "sf_temple_of_music.hpp"
 
 namespace geo {
 namespace lmt1 {
@@ -1018,6 +1020,13 @@ inline void spreckelsTempleOfMusic(MeshBuilder& out, const Fit& fit) {
     prism(out, ex, ez, 10, 11.4, 0.7, 10, Rgb{0.8, 0.77, 0.7}, st, 0.35);
   }
 }
+// PORT-ONLY: the true shape (sf_temple_of_music.hpp) in place of the one above: the outermost wall that faces the way of the front is the pavilion's
+inline void templeOfMusic(MeshBuilder& out, const Fit& fit) {
+  Ring ring = fit.ring && fit.ring->size() >= 4 ? *fit.ring : towerRing(fit); double ar = 0; for (size_t i = 0; i < ring.size(); i++) { const P2 a = ring[i], b = ring[(i + 1) % ring.size()]; ar += a.x * b.z - b.x * a.z; } const Ring old = towerRing(fit); double ao = 0; for (size_t i = 0; i < old.size(); i++) { const P2 a = old[i], b = old[(i + 1) % old.size()]; ao += a.x * b.z - b.x * a.z; } if (ar * ao < 0) std::reverse(ring.begin(), ring.end());
+  EdgeAt e = edgeAt(ring, edgeFacing(ring)); double far = e.mid.x * e.nx + e.mid.z * e.nz; const double nx = e.nx, nz = e.nz;
+  for (size_t i = 0; i < ring.size(); i++) { const EdgeAt q = edgeAt(ring, (int)i); const double d = q.mid.x * nx + q.mid.z * nz; if (q.nx * nx + q.nz * nz > .97 && q.L > 8 && d > far + .3) { far = d; e = q; } }
+  sf_temple_music::build(out, fit, e.mid, e.tx, e.tz, e.nx, e.nz);
+}
 // manual-1.ts:181
 inline void stJohnColtraneChurch(MeshBuilder& out, const Fit& fit) {
   const Ring ring = towerRing(fit);
@@ -1411,7 +1420,7 @@ inline const std::vector<std::pair<const char*, Fn>>& table() {
   {"operaPlazaCourtyard", operaPlazaCourtyard},
   {"presidioOfficersClub", presidioOfficersClub},
   {"randallMuseum_705309578", randallMuseum_705309578},
-  {"spreckelsTempleOfMusic", spreckelsTempleOfMusic},
+  {"spreckelsTempleOfMusic", templeOfMusic},
   {"stJohnColtraneChurch", stJohnColtraneChurch},
   {"theIndependent", theIndependent},
   {"transbayTransitionStructure", transbayTransitionStructure},

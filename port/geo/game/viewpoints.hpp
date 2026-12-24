@@ -1,5 +1,6 @@
 // viewpoints.hpp — going up to look: game.ts:2985-3112 (OBSERVE, nearTop, goUp), game/observe-points.ts and ui/debug.ts OrbitLook (the camera there). No engine.
 #pragma once
+#include "../tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>
@@ -28,6 +29,14 @@ inline std::vector<ObservePoint> observePoints(const std::string& region, const 
     add("The Link", 48.887268, 2.2479, 242); add("Hekla", 48.889033, 2.235087, 221); add("Tour Majunga", 48.888878, 2.243601, 195);
     add("the Ballon de Paris", 48.841365, 2.273985, 150, 150, true, true); add("the Vasque", 48.862889, 2.3292925, 60, 150, true, true);
   }
+  return v;
+}
+constexpr double PAGODA_LAT = 37.7701108, PAGODA_LON = -122.4704;   // OSM way 34221099
+TUNE(double, GEMS_REACH, 16); TUNE(double, PAGODA_REACH, 22);
+/** PORT-ONLY (the owner, D5): what the game offers. Three Gems only at its own door, not over in the Japanese garden; there the pagoda instead */
+inline std::vector<ObservePoint> gamePoints(const std::string& region, const Projection& pr) {
+  auto v = observePoints(region, pr); for (auto& o : v) if (o.skyspace) o.reach = GEMS_REACH;
+  if (region == "san-francisco") { ObservePoint o; o.name = "the Tea Garden's pagoda"; o.lat = PAGODA_LAT; o.lon = PAGODA_LON; o.top = 22; o.reach = PAGODA_REACH; const auto p = pr.toLocal({o.lat, o.lon}); o.x = p.x; o.z = p.z; v.push_back(o); }
   return v;
 }
 /** the nearest in reach (game.ts:3029), null = none */

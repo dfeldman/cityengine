@@ -29,6 +29,7 @@
 #include "mesh_builder.hpp"
 #include "trains_models.hpp"
 #include "rail_cars.hpp"
+#include "park_cabin.hpp"
 
 using namespace godot;
 namespace gs = geo::sim;
@@ -84,12 +85,12 @@ Ref<ArrayMesh> ownMesh(const geo::railcars::Car& b, const Ref<ShaderMaterial>& m
 // a model drawn in place of the TypeScript's: [near, further], two slots after the rest
 struct OwnCar { int kind, variant, role; double wheelR = .33; int slot = -1; geo::railcars::Car body[3]; };   // the third: near, its doors open
 std::vector<OwnCar> ownCars(bool paris) {
-  std::vector<OwnCar> o; if (paris) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); }
+  std::vector<OwnCar> o; if (paris) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); o.push_back({5, 0, 0}); }
   return o;
 }
 void buildOwn(OwnCar& o, bool paris) {
   namespace rc = geo::railcars; for (int k = 0; k < 3; k++) { const int fine = k == 1 ? 1 : 2; const bool open = k == 2; if (open && (o.kind == 3 || o.kind == 1)) { o.body[2] = o.body[0]; continue; } rc::Car& c = o.body[k];
-    if (paris) c = o.kind == 1 ? rc::mp73(o.role, fine) : rc::citadis(o.role, fine, open); else if (o.kind == 3) { static_cast<geo::cablecar::Car&>(c) = geo::cablecar::build(o.variant, fine); c.wheelR = .28; } else c = o.kind == 4 ? rc::lrv(fine, open) : o.variant < 6 ? rc::pcc(o.variant, fine, open) : rc::witt(fine, open); }
+    if (paris) c = o.kind == 1 ? rc::mp73(o.role, fine) : rc::citadis(o.role, fine, open); else if (o.kind == 3) { static_cast<geo::cablecar::Car&>(c) = geo::cablecar::build(o.variant, fine); c.wheelR = .28; } else c = o.kind == 5 ? rc::parkCabin(fine, open) : o.kind == 4 ? rc::lrv(fine, open) : o.variant < 6 ? rc::pcc(o.variant, fine, open) : rc::witt(fine, open); }
   o.wheelR = o.body[0].wheelR;
 }
 }  // namespace
@@ -249,7 +250,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     if (!vp.liveries.empty()) col = vp.liveries[(size_t)rail % vp.liveries.size()];                 // life.ts: liveries[t.rail % n]
     (void)train;
     // the model is built in metres, facing +z: its own size, placed by heading and pitch (life.ts: the car's rotation)
-    const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), (float)pitch);   // pitch: life.ts (Babylon: positive drops the nose) = Godot +X rotation of the car's nose
+    const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), kind == 5 && !m.paris ? 0.f : (float)pitch);   // (San Francisco's gondola hangs level from its cable) pitch: life.ts (Babylon: positive drops the nose) = Godot +X rotation of the car's nose
     const Vector3 a = b.get_column(0), u = b.get_column(1), w = b.get_column(2);
     float* d = s.buf.ptrw() + (int64_t)s.n * 16;
     d[0] = a.x; d[1] = u.x; d[2] = w.x; d[3] = (float)p.x;
