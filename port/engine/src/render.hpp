@@ -22,7 +22,7 @@ bool capture(const std::string& png);                        // the last finishe
 bool grab(std::vector<uint8_t>& rgba, int& w, int& h);      // the same, as bytes
 void clockHold(); void clockStep(double s); double wallS();  // Time's clock taken over: it moves by clockStep alone (budgets read the steady clock themselves). wallS: the true one
 void renderShutdown(); int reloadShaders();                  // development: bakes and swaps in what changed on disk; how many
-bool astcOk(); bool bcOk(); bool matsReady();   // matsReady: the scanned surfaces are on the card
+bool astcOk(); bool bcOk(); bool matsReady(); inline std::atomic<bool> streetUp{false};   // matsReady: the scanned surfaces are on the card
 }  // namespace eng
 #include <vector>
 namespace eng {

@@ -15,6 +15,7 @@
 #include <unordered_set>
 #include "astcenc.h"
 #include "stb_dxt.h"
+#include "surf_pack.hpp"
 #include "datafs.hpp"
 #include "tune.hpp"
 #include "engine/gd.hpp"

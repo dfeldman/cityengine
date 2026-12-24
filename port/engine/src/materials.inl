@@ -5,28 +5,28 @@ constexpr int MAT_COOKS = 4, MAT_PLAIN_PX = 256, MAT_VERSION = 2;
 struct MatSet { int n = 0, px = 0; sg_pixel_format f[2]; std::vector<uint8_t> b[2]; std::vector<std::array<float, 3>> mean; bool list() {
     std::string t; if (!geo::datafs::read(geo::datafs::root() + "/public/traced/lib/layers.txt", t)) return false; std::istringstream s(t); int k; std::string name; float w; std::array<float, 3> m; while (s >> k >> name >> w >> m[0] >> m[1] >> m[2]) mean.push_back(m); n = (int)mean.size(); return n > 0; } };
 static MatSet& matNew = *new MatSet; static std::atomic<int> matState{0};   // 0 nothing, 1 being packed, 2 packed, 3 on the card
+static std::atomic<bool> matMore{false};   // sharper ones follow (matStream)
 bool matsReady() { return matState == 0 || matState == 3; }
-static int matBlock(sg_pixel_format f) { return f == SG_PIXELFORMAT_ASTC_6x6_RGBA ? 6 : f == SG_PIXELFORMAT_RGBA8 ? 1 : 4; }
-static size_t matBytes(sg_pixel_format f, int w) { const int d = matBlock(f), q = (w + d - 1) / d; return (size_t)q * q * (f == SG_PIXELFORMAT_RGBA8 ? 4 : f == SG_PIXELFORMAT_BC1_RGBA ? 8 : 16); }
-/** one block of BC7 in mode 6: one line through the 16 colours, 16 steps on it */
-static void bc7Block(const uint8_t* px, uint8_t* out) {
-  static const int W[16] = {0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64}; float mean[4] = {}, cov[4][4] = {}; for (int i = 0; i < 16; i++) for (int c = 0; c < 4; c++) mean[c] += px[i * 4 + c] / 16.f;
-  for (int i = 0; i < 16; i++) for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) cov[a][b] += (px[i * 4 + a] - mean[a]) * (px[i * 4 + b] - mean[b]);
-  float v[4] = {1, 1, 1, 0.5f}; for (int k = 0; k < 4; k++) { float q[4] = {}, l = 0; for (int a = 0; a < 4; a++) { for (int b = 0; b < 4; b++) q[a] += cov[a][b] * v[b]; l += q[a] * q[a]; } if (l < 1e-6f) break; l = 1 / std::sqrt(l); for (int a = 0; a < 4; a++) v[a] = q[a] * l; }
-  float l2 = 0; for (float q : v) l2 += q * q; float lo = 1e9f, hi = -1e9f; for (int i = 0; i < 16; i++) { float d = 0; for (int c = 0; c < 4; c++) d += (px[i * 4 + c] - mean[c]) * v[c]; d /= l2; lo = std::min(lo, d); hi = std::max(hi, d); }
-  int e[2][4], p[2]; for (int s = 0; s < 2; s++) { float best = 1e9f; for (int pb = 0; pb < 2; pb++) { float er = 0; int t[4]; for (int c = 0; c < 4; c++) { const float want = std::clamp(mean[c] + (s ? hi : lo) * v[c], 0.f, 255.f); t[c] = std::clamp((int)std::lround((want - pb) / 2), 0, 127); er += std::fabs(t[c] * 2 + pb - want); } if (er < best) { best = er; p[s] = pb; std::memcpy(e[s], t, sizeof t); } } }
-  int E[2][4], ix[16]; for (int s = 0; s < 2; s++) for (int c = 0; c < 4; c++) E[s][c] = e[s][c] * 2 + p[s]; float d[4], dd = 0; for (int c = 0; c < 4; c++) { d[c] = (float)(E[1][c] - E[0][c]); dd += d[c] * d[c]; }
-  for (int i = 0; i < 16; i++) { float t = 0; for (int c = 0; c < 4; c++) t += (px[i * 4 + c] - E[0][c]) * d[c]; ix[i] = dd > 0 ? std::clamp((int)std::lround(t / dd * 15), 0, 15) : 0; } (void)W;
-  if (ix[0] > 7) { std::swap(p[0], p[1]); for (int c = 0; c < 4; c++) std::swap(e[0][c], e[1][c]); for (int& i : ix) i = 15 - i; }
-  uint64_t w[2] = {}; int at = 0; auto put = [&](uint64_t x, int n) { for (int i = 0; i < n; i++, at++) w[at >> 6] |= ((x >> i) & 1) << (at & 63); }; put(64, 7); for (int c = 0; c < 4; c++) { put((uint64_t)e[0][c], 7); put((uint64_t)e[1][c], 7); } put((uint64_t)p[0], 1); put((uint64_t)p[1], 1); put((uint64_t)ix[0], 3); for (int i = 1; i < 16; i++) put((uint64_t)ix[i], 4); std::memcpy(out, w, 16);
-}
-static void matPack(sg_pixel_format f, const uint8_t* s, int w, uint8_t* o, astcenc_context* ctx) {
-  if (f == SG_PIXELFORMAT_RGBA8) { std::memcpy(o, s, (size_t)w * w * 4); return; }
-  if (ctx) { void* sl = (void*)s; astcenc_image im; im.dim_x = im.dim_y = (unsigned)w; im.dim_z = 1; im.data_type = ASTCENC_TYPE_U8; im.data = &sl; const astcenc_swizzle sw{ASTCENC_SWZ_R, ASTCENC_SWZ_G, ASTCENC_SWZ_B, ASTCENC_SWZ_A}; astcenc_compress_image(ctx, &im, &sw, o, matBytes(f, w), 0); astcenc_compress_reset(ctx); return; }
-  for (int y = 0; y < w; y += 4) for (int x = 0; x < w; x += 4) { uint8_t b[64]; for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) std::memcpy(b + (j * 4 + i) * 4, s + ((size_t)std::min(w - 1, y + j) * w + std::min(w - 1, x + i)) * 4, 4); if (f == SG_PIXELFORMAT_BC7_RGBA) { bc7Block(b, o); o += 16; } else { stb_compress_dxt_block(o, b, 0, STB_DXT_NORMAL); o += 8; } }
-}
 static std::string matFile(int k, const char* c) { const std::string d = geo::datafs::root() + "/public/traced/", n = "m" + std::to_string(k) + c + ".jpg"; geo::datafs::Info i; return geo::datafs::stat(d + "lib/" + n, i) ? d + "lib/" + n : d + n; }
 static Ref<Image> matImage(const std::string& f, int px) { geo::datafs::Info i; if (!geo::datafs::stat(f, i)) return Ref<Image>(); Ref<Image> im = Image::load_from_file(String(f.c_str())); if (im.is_null() || im->is_empty()) return Ref<Image>(); im->convert(Image::FORMAT_RGBA8); if (im->get_width() != px) im->resize(px, px, Image::INTERPOLATE_LANCZOS); return im; }
+/** the web: packed at build time (tools/surf-pack.cpp). Small ones at once, the sharp ones when the street is up. False: no such files, or made from other pictures */
+#ifdef __EMSCRIPTEN__
+}  namespace tc { bool webTexRead(const std::string& key, std::string& out); }  namespace eng {
+constexpr double MAT_WAIT_S = 25;   // ... or after this long
+static bool matStream(MatSet& m) {
+  std::vector<std::array<int64_t, 3>> sz((size_t)m.n); for (int k = 0; k < m.n; k++) for (int c = 0; c < 3; c++) { geo::datafs::Info i; sz[(size_t)k][(size_t)c] = geo::datafs::stat(matFile(k, c == 0 ? "_c" : c == 1 ? "_n" : "_a"), i) ? (int64_t)i.size : 0; }
+  const uint64_t key = surfKey(sz); auto add = [&](int w, int c, std::vector<uint8_t>& to) { std::string t; uint64_t k = 0; if (!tc::webTexRead(surfName(w, c), t) || t.size() < 8) return false; std::memcpy(&k, t.data(), 8); if (k != key) { std::fprintf(stderr, "engine: surf%d is of other pictures: run tools/surf-pack\n", w); return false; } to.insert(to.end(), t.begin() + 8, t.end()); return true; };
+  auto size = [&](int c, int px) { size_t a = 0; for (int w = px; w; w >>= 1) a += matBytes(m.f[c], w) * (size_t)m.n; return a; };
+  std::vector<uint8_t> tail[2]; const int full = m.px; for (int c = 0; c < 2; c++) if (!add(SURF_TAIL_PX, c, tail[c]) || tail[c].size() != size(c, SURF_TAIL_PX)) return false;
+  const auto t0 = std::chrono::steady_clock::now(); auto since = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); }; auto nap = [] { std::this_thread::sleep_for(std::chrono::milliseconds(20)); };
+  matMore = full > SURF_TAIL_PX; for (int c = 0; c < 2; c++) m.b[c] = tail[c]; m.px = SURF_TAIL_PX; matState = 2; std::fprintf(stderr, "engine: %d surfaces, small\n", m.n); if (!matMore) return true;
+  while (matState != 1) nap(); while (!streetUp && since() < MAT_WAIT_S) nap();
+  for (int c = 0; c < 2; c++) { std::vector<uint8_t> b; b.reserve(size(c, full)); for (int w = full; w > SURF_TAIL_PX; w >>= 1) if (!add(w, c, b)) { std::fprintf(stderr, "engine: surfaces stay small\n"); matMore = false; matState = 3; return true; } b.insert(b.end(), tail[c].begin(), tail[c].end()); m.b[c].swap(b); }
+  m.px = full; matMore = false; matState = 2; std::fprintf(stderr, "engine: %d surfaces, sharp\n", m.n); return true;
+}
+#else
+static bool matStream(MatSet&) { return false; }
+#endif
 static void matCook(MatSet& m) {
   const auto t0 = std::chrono::steady_clock::now(); uint64_t key = 1469598103934665603ull; auto mix = [&](const std::string& s) { for (unsigned char c : s) key = (key ^ c) * 1099511628211ull; };
   mix(std::to_string(MAT_VERSION) + " " + std::to_string(m.px) + " " + std::to_string((int)m.f[0]) + " " + std::to_string((int)m.f[1]) + " " + std::to_string(m.n)); for (int k = 0; k < m.n; k++) for (auto c : {"_c", "_n", "_a"}) { geo::datafs::Info i; const bool is = geo::datafs::stat(matFile(k, c), i); mix(is ? std::to_string(i.size) + "/" + std::to_string(i.mtime) : "-"); }
@@ -54,12 +54,13 @@ static sg_view matView(const std::string& n) {
     for (int c = 0; c < 2; c++) { std::vector<uint8_t> b; for (int w = 4; w; w >>= 1) for (int k = 0; k < m.n; k++) for (int i = 0; i < w * w; i++) for (int e = 0; e < 4; e++) { float v = 0.5f; if (!c && e < 3) { float lo = 0, hi = 1; for (int s = 0; s < 12; s++) { v = (lo + hi) / 2; (v * v * (0.3f + 0.7f * v) < m.mean[(size_t)k][(size_t)e] ? lo : hi) = v; } } b.push_back(c ? (e < 2 ? 128 : e == 2 ? (k == 8 ? 128 : 210) : 0) : e == 3 ? 255 : (uint8_t)std::lround(v * 255)); } *now[c] = matTex(m, c, SG_PIXELFORMAT_RGBA8, 4, b); }
     if (topts.scans && m.n > 1) {
       const bool astc = sg_query_pixelformat(SG_PIXELFORMAT_ASTC_6x6_RGBA).sample && gAstc, bc = sg_query_pixelformat(SG_PIXELFORMAT_BC7_RGBA).sample && gBc; m.f[0] = astc ? SG_PIXELFORMAT_ASTC_6x6_RGBA : bc ? SG_PIXELFORMAT_BC1_RGBA : SG_PIXELFORMAT_RGBA8; m.f[1] = astc ? SG_PIXELFORMAT_ASTC_4x4_RGBA : bc ? SG_PIXELFORMAT_BC7_RGBA : SG_PIXELFORMAT_RGBA8;
-      m.px = astc || bc ? topts.scanPx : std::min(topts.scanPx, MAT_PLAIN_PX); matState = 1; std::thread([] { matCook(matNew); matState = 2; }).detach();
+      m.px = astc || bc ? topts.scanPx : std::min(topts.scanPx, MAT_PLAIN_PX); matState = 1; std::thread([] { if (matStream(matNew)) return; matCook(matNew); matState = 2; }).detach();
     }
   }
+  static int64_t gone = 0;
   if (matState == 2) {   // one array a frame, so that neither is felt
-    static int c = 0; static int64_t last = -1; if (last != frameNo) { last = frameNo; old[c] = *now[c]; *now[c] = matTex(matNew, c, matNew.f[c], matNew.px, matNew.b[c]); stats.texBytes += (int64_t)matNew.b[c].size(); std::vector<uint8_t>().swap(matNew.b[c]); if (++c == 2) matState = 3; }
+    static int c = 0; static int64_t last = -1; if (last != frameNo) { last = frameNo; if (old[c].img.id) { sg_destroy_view(old[c].view); sg_destroy_image(old[c].img); } old[c] = *now[c]; *now[c] = matTex(matNew, c, matNew.f[c], matNew.px, matNew.b[c]); stats.texBytes += (int64_t)matNew.b[c].size(); std::vector<uint8_t>().swap(matNew.b[c]); if (++c == 2) { c = 0; gone = 0; matState = matMore ? 1 : 3; } }
   }
-  static int64_t gone = 0; if (matState == 3 && old[0].img.id) { if (!gone) gone = frameNo + 8; else if (frameNo > gone) for (auto& t : old) { sg_destroy_view(t.view); sg_destroy_image(t.img); t = {}; } }
+  if (matState != 2 && old[0].img.id) { if (!gone) gone = frameNo + 8; else if (frameNo > gone) for (auto& t : old) if (t.img.id) { sg_destroy_view(t.view); sg_destroy_image(t.img); t = {}; } }
   return n == "tr_matN" ? tMatN.view : tMatC.view;
 }

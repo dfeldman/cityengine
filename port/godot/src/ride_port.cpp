@@ -123,7 +123,13 @@ TUNE(double, ADOPT_MS, 3); TUNE(double, ADOPT_FLY_MS, 9); TUNE(double, ADOPT_HOL
 TUNE(double, WATCHDOG_SPEED, 0.3); TUNE(double, WATCHDOG_STILL_S, 20);
 // game.ts:3765 START_HOLD: the one hold at the start, until the tile under the rider is drawn (released after this many sim s so a missing tile cannot hold forever)
 constexpr double PICK_TAP_S = 0.25, BOB_BIKE = 0.25;   // free rider: a key held longer than this steers where turns are picked; the part of the body's dip the bike itself is drawn with
-TUNE(double, START_HOLD_MAX_S, 20);
+TUNE(double, START_HOLD_MAX_S, 20); TUNE(double, SCREEN_HOLD_MAX_S, 180);   // ... behind the loading screen, which lets go by itself (app/loading.cpp)
+#ifdef __EMSCRIPTEN__
+TUNE(double, LOAD_NEAR_M, 45); TUNE(double, LOAD_AHEAD_M, 90);   // the screen waits for the tiles this near the rider and a place ahead; the others come while he rides
+#else
+TUNE(double, LOAD_NEAR_M, 1e4); TUNE(double, LOAD_AHEAD_M, 0);   // all round him
+#endif
+
 TUNE(double, JUMP_TILES, 2); TUNE(double, ADOPT_SCREEN_MS, 45); TUNE(double, LOAD_MADE, 0.4); TUNE(double, LOAD_MADE_S, 6); constexpr int LOAD_RING = 1;   // under the loading screen: ms a frame for taking tiles in; the bar's share for making the ride, and about how long that takes; the tiles it waits for, each way
 // streaming (game.ts wantTiles): tiles' data stays DATA_KEEP rings past the data ring before it is dropped; READ_BATCH tiles are read at once (in parallel);
 // the main thread takes in the ride copy's tiles for at most RIDE_EVT_MS a frame (at least one); the rings are ordered by distance to a point AHEAD_TILES ahead
@@ -549,6 +555,7 @@ TUNE(double, PARKED_TWO_RANGE, 90); TUNE(double, PARKED_TWO_NEAR, 14); TUNE(doub
 static RidePort::Impl::Fleet& machineFleet(RidePort::Impl& m, int kind, int look, bool close) { return kind == geo::twowheel::VESPA_K ? m.fLook[close ? 0 : 1][look] : close ? m.fTwoM[kind] : kind == geo::twowheel::KICK_K ? m.fKickFar : m.fMotoFar[kind - 2]; }
 /** the trains, trams and cable cars step and draw. With the rider aboard one it runs BEFORE his own steps (game/ride_clock.hpp), else his camera stands where the car was a frame ago and the car jerks before it */
 void moveTrams(RidePort::Impl& m, double dt) {
+  using geo::sim::Obst; using geo::sim::Vehicle; using geo::sim::Walker;
   geo::CityData* rc = &m.rideCity;
   if (m.trams) {  // game.ts:4167 life.update(dt, traffic.all.filter(!tunnels.hides), crowd.all, at, ..., focus): the trains step and draw (trams_port.cpp)
     static std::vector<Obst> vs, ws; vs.clear(); ws.clear();
@@ -1410,7 +1417,7 @@ void RidePort::_process(double delta) {
         return want;
       };
       w.loading = [mp, this]() {
-        if (loadingScreen && loading() < 1 && mp->loop->simT - mp->holdFrom < START_HOLD_MAX_S) return true;   // (nobody rides off behind the loading screen)
+        if (loadingScreen && loading() < 1 && mp->loop->simT - mp->holdFrom < SCREEN_HOLD_MAX_S) return true;   // (nobody rides off behind the loading screen)
         // START_HOLD: nobody rides off onto a tile that is not drawn yet; the one hold at the start (released once the tile under them is in)
         if (mp->startReleased) return false;
         const geo::Point at = mp->nav->at();
@@ -1841,7 +1848,8 @@ bool RidePort::go_to_xz(double x, double z, double face) {
 }
 double RidePort::loading() const {
   static double t0 = nowMs(); if (!ready || !I || !I->loop) return LOAD_MADE * (1 - std::exp(-(nowMs() - t0) / 1000 / LOAD_MADE_S)); const Impl& m = *I; const geo::Point at = m.nav->at(); int want = 0, have = 0;
-  const int tx = (int)std::floor(at.x / m.TILE), tz = (int)std::floor(at.z / m.TILE); for (int dz = -LOAD_RING; dz <= LOAD_RING; dz++) for (int dx = -LOAD_RING; dx <= LOAD_RING; dx++) { const TKey k{tx + dx, tz + dz}; if (m.avail.count(k)) { want++; have += (int)m.tiles.count(k); } }
+  const double hd = m.nav->heading(); auto near = [&](const TKey& k) { for (int i = 0; i < 2; i++) { const double x = at.x + i * LOAD_AHEAD_M * std::cos(hd), z = at.z + i * LOAD_AHEAD_M * std::sin(hd); if (std::hypot(x - std::clamp(x, k.first * m.TILE, (k.first + 1) * m.TILE), z - std::clamp(z, k.second * m.TILE, (k.second + 1) * m.TILE)) <= LOAD_NEAR_M) return true; } return false; };
+  const int tx = (int)std::floor(at.x / m.TILE), tz = (int)std::floor(at.z / m.TILE); for (int dz = -LOAD_RING; dz <= LOAD_RING; dz++) for (int dx = -LOAD_RING; dx <= LOAD_RING; dx++) { const TKey k{tx + dx, tz + dz}; if (!near(k)) continue; if (m.avail.count(k)) { want++; have += (int)m.tiles.count(k); } }
   return want == have ? 1 : LOAD_MADE + (1 - LOAD_MADE) * have / want;
 }
 void RidePort::set_play(const std::string& mode, bool deliveries) { play = mode; jobs = deliveries; }

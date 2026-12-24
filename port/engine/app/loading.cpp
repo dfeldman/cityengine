@@ -10,11 +10,11 @@
 using namespace godot;
 namespace app {
 bool rush = false, resting = false;   // ENGINE_LIVE (src/window.inl script(), main.cpp): a script waits for tiles; a game with no steps to do
-constexpr double LONGEST_S = 60, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
+constexpr double LONGEST_S = 60, MADE_MOST_S = 300, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
 constexpr uint8_t BACK_TOP[3] = {22, 32, 46}, BACK_LOW[3] = {52, 74, 96}, BAR[3] = {255, 190, 70}, INK[3] = {240, 244, 248}, DIM[3] = {168, 182, 198};
 static const char* const TIPS[] = {"Left and right turn at the next junction", "Up and down change your power", "M opens the map: click a street to go there", "H looks through the rider's eyes", "Space stops the ride and lets you look round",
                                    "Y takes an order, X turns it down", "Paste a latitude and longitude to go there", "J shows where you can ride"};
-static struct { bool up = true; double shown = 0, waited = 0, fade = 0, bar = 0; bool first = true, jumped = false; double x = 0, z = 0; bool at = false; std::string city; } L;
+static struct { bool up = true; double shown = 0, waited = 0, fade = 0, bar = 0; bool first = true, jumped = false; double had = 0, made = 0, x = 0, z = 0; bool at = false; std::string city; } L;
 struct Line { Ref<ImageTexture> tex; int w = 0, h = 0; };
 static const Line& line(const std::string& t, float px, bool bold) {
   static std::map<std::string, Line> c; if (c.size() > 24) c.clear(); Line& l = c[std::to_string((int)px) + (bold ? "b" : "r") + t]; if (l.tex.is_valid()) return l;
@@ -30,10 +30,11 @@ void loadingStep(RidePort* r, double dt) {
   dt = std::min(dt, 0.25); const double at = r->loading(); L.city = r->get_city().s; const auto p = r->place();
   if (p.ok) { if (L.at && std::hypot(p.x - L.x, p.z - L.z) > JUMP_M) { L.jumped = true; L.waited = 0; } L.x = p.x; L.z = p.z; L.at = true; }   // (riding on into streets that are late is not a jump)
   const bool wait = at < 1 && L.waited < LONGEST_S;
-  if (at >= 1) L.waited = 0; else L.waited += dt;
+  if (!r->is_ready() && L.made < MADE_MOST_S) { L.made += dt; L.waited = 0; }   // (nothing to ride on yet: without the city there is only sea. A slow browser needs minutes)
+  if (at >= 1) { L.waited = 0; L.had = 0; } else { if (at > L.had + 1e-3 && r->is_ready()) L.waited = 0; L.had = at; L.waited += dt; }   // LONGEST_S is without a new tile
   if (at >= 1) L.jumped = false; if (!L.up && L.jumped && wait && L.waited > JUMP_AFTER_S && !mapOn()) { L.up = true; L.jumped = false; L.shown = L.bar = 0; L.fade = 0; }
   if (L.up) { L.shown += dt; L.bar = std::max(L.bar, L.bar + (at - L.bar) * std::min(1.0, dt * 8)); if (!wait) { L.fade += dt; if (L.fade > FADE_S) L.up = L.first = false; } }
-  r->loadingScreen = (L.up && !L.fade) || rush; if (L.up) loadingDraw();
+  r->loadingScreen = (L.up && !L.fade) || rush; if (L.up) loadingDraw(); if (!L.up || L.fade) eng::streetUp = true;
 }
 void loadingDraw() {
   const Args& A = args(); const float W = (float)A.w, H = (float)A.h, d = std::max(1.f, std::min(W, H) / 640.f), a = (float)std::clamp(1 - L.fade / FADE_S, 0.0, 1.0); hudOff(); box(0, 0, W, H, BACK_TOP, BACK_LOW, a);

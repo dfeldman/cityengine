@@ -23,6 +23,17 @@ const float GL_HALL = 5.4;         // the street level: its height, a pane's wid
 const float GL_HALL_W = 2.7;
 const float GL_HALL_DAY = 0.10;
 const float GL_HALL_NIGHT = 0.11;
+// a lobby told by its builder (tower.hpp glassCode, a tower's base): stone or metal piers at the builder's own bays, panes between them, a transom, a plinth that follows the pavement, here and there an entrance standing back
+const float GL_LOB_PANE = 1.5;     // a pane's width, about, m
+const float GL_LOB_PIER = 0.46;    // a pier's width and how far it stands out, m
+const float GL_LOB_PIER_D = 0.22;
+const float GL_LOB_TRANSOM = 2.95; // the bar over the door height, in storeys taller than 4.3 m
+const float GL_LOB_PLINTH = 0.38;  // over the pavement, m
+const float GL_LOB_DOORS = 6.0;    // one bay in so many is an entrance; its height, how far it stands back, a leaf's width, m
+const float GL_LOB_DOOR_H = 2.75;
+const float GL_LOB_DEEP = 1.1;
+const float GL_LOB_LEAF = 0.95;
+const float GL_LOB_LAMP = 0.5;     // the light in its ceiling after dark
 const float GL_FAR_MIRROR = 900.0; // beyond this a pane mirrors the sky alone, m
 #define gw_level b_tr[23].y
 
@@ -62,15 +73,25 @@ vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, f
 }
 vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   float nv = max(dot(v, w.n), 0.03); vec2 s = clamp(vec2(dot(v, w.T), dot(v, w.B)) / nv, -12.0, 12.0); bool full = gw_level > 1.5;
-  bool foot = w.sheet && w.up < GL_HALL, hall = w.hall || foot; vec2 cell = foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
+  bool lob = w.hall && w.sheet, foot = w.sheet && !lob && w.up < GL_HALL, hall = w.hall || foot; vec2 cell = lob ? vec2(w.cell.x / max(floor(w.cell.x / GL_LOB_PANE + 0.5), 1.0), w.cell.y) : foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
   float big = max(f.x, f.y), k = 1.0 - smoothstep(0.30, 1.0, big);   // 1: every pane can be told from the next .. 0: only their average
   float level = floor((P.y - (hall ? 0.0 : q.y * cell.y)) / cell.y + 0.137);   // which storey, over all the faces of a building
   bool plant = w.sheet && !hall && w.up > GL_PLANT_UP && mod(level + floor(w.house * GL_PLANT), GL_PLANT) < 0.5;
   float face = floor(atan(w.n.x, w.n.z) * 4.0) + floor(w.house * 97.0) * 5.0; vec2 me = vec2(id.x + w.key * 3.0, level) + face * vec2(1.7, 11.3); float h0 = tr_hash(me), h1 = tr_hash(me + 31.7), h2 = tr_hash(me + 77.1), h4 = tr_hash(vec2(level, floor(w.house * 97.0)) + 3.3), h3 = tr_hash(vec2(floor(id.x / 3.0 + h4 * 3.0) + w.key * 3.0, level) + face * vec2(2.3, 7.1));   // h3: one room, a few panes wide; h4: one storey
   // what stands before the glass: mullions and rails, each with a front and the side the eye sees of it
-  float mw = GL_MULL * w.mull * (hall ? 1.8 : 1.0), md = full ? GL_MULL_D * w.mull : 0.0, rw = GL_RAIL * max(w.mull, 0.6), rd = full ? GL_RAIL_D * w.mull : 0.0, sx = -md * s.x, sy = -rd * s.y;
+  float mw = GL_MULL * w.mull * (lob ? 1.1 : hall ? 1.8 : 1.0), md = full ? GL_MULL_D * w.mull : 0.0, rw = GL_RAIL * max(w.mull, 0.6), rd = full ? GL_RAIL_D * w.mull : 0.0, sx = -md * s.x, sy = -rd * s.y;
   float vf = gw_box(u.x, (sx - 0.5 * mw) / cell.x, mw / cell.x, f.x), va = gw_box(u.x, (min(sx, 0.0) - 0.5 * mw) / cell.x, (mw + abs(sx)) / cell.x, f.x), hf = gw_box(u.y, (sy - 0.5 * rw) / cell.y, rw / cell.y, f.y), ha = gw_box(u.y, (min(sy, 0.0) - 0.5 * rw) / cell.y, (rw + abs(sy)) / cell.y, f.y);
   float front = vf + hf - vf * hf, all_ = max(va + ha - va * ha, front), span = w.span > 0.0 && !hall ? gw_box(u.y, 0.0, w.span, f.y) : 0.0;
+  bool door = false; float dGy = 0.0, dGx = 0.0, dHalf = 0.5 * (w.cell.x - GL_LOB_PIER);
+  if (lob) {
+    float pu = w.p.x / w.cell.x, pf = w.f.x / w.cell.x, pw = GL_LOB_PIER / w.cell.x, px = full ? -GL_LOB_PIER_D * s.x / w.cell.x : 0.0, bay = floor(pu);
+    if (cell.y > 4.3) { float tr = gw_box(u.y, (GL_LOB_TRANSOM - 0.05 + sy) / cell.y, 0.10 / cell.y, f.y); front = max(front, tr); all_ = max(all_, tr); }
+    float pier = gw_box(pu, px - 0.5 * pw, pw, pf), pside = gw_box(pu, min(px, 0.0) - 0.5 * pw, pw + abs(px), pf), foot_ = clamp((GL_LOB_PLINTH - w.up) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0);
+    if (bay > 0.5 && w.cell.x > 2.6 && w.f.x < 0.25 && mod(bay + floor(w.house * 97.0) + floor(atan(w.n.x, w.n.z) * 4.0), GL_LOB_DOORS) < 0.5) {   // (its floor is the pavement in front of its middle)
+      dGx = w.p.x - (bay + 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - 99.0); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
+    }
+    front = max(front, max(pier, foot_)); all_ = max(all_, max(pside, foot_)); if (door) { front = 0.0; all_ = 0.0; }
+  }
   // the mirror
   vec2 lean = ((vec2(h0, h1) - 0.5) * 2.0 * GL_TILT + (q - 0.5) * 2.0 * GL_BOW * (0.35 + h2)) * k; float swing = 2.0 * (GL_TILT + GL_BOW), lod = (1.0 - k) * log2(1.0 + swing * 325.0);   // (panes too small to see: the sky they scatter, blurred that much)
   vec3 np = normalize(w.n + w.T * lean.x + w.B * lean.y), r = reflect(-v, np); if (dot(r, w.n) < 0.02) r = normalize(r + w.n * (0.03 - dot(r, w.n)));
@@ -94,6 +115,17 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
     vec3 sp = w.glass * 0.55 * shone * (1.0 - F * GL_DULL) + mir * F * GL_DULL; c = mix(c, sp, span);
     if (plant) { float slat = gw_box(pos.y / 0.24, 0.0, 0.42, w.f.y / 0.24); c = w.metal * shone * mix(0.62, 0.10, slat); }
     float sunA = nv > 0.0 ? across * sh * step(0.02, sunN) : 0.0; vec3 fr = w.metal * shone + gloss, side = w.metal * (amb * 0.62 + tr_sun * sunA); c = c * (1.0 - all_) + side * (all_ - front) + fr * front;   // (the front lies over its own side)
+  }
+  if (door) {   // the entrance: a box let into the wall, met by the eye's ray; two glass leaves and side lights at its back
+    float x2 = dGx - GL_LOB_DEEP * s.x, y2 = dGy - GL_LOB_DEEP * s.y; vec3 lamp = vec3(1.0, 0.80, 0.55) * (GL_LOB_LAMP * night_ * tr_unexpose), room_ = amb * 0.55 + lamp * 0.25; vec3 got;
+    float ty = s.y < 0.0 ? (GL_LOB_DOOR_H - dGy) / max(-s.y, 1e-3) : dGy / max(s.y, 1e-3), tx = (dHalf + dGx * sign(s.x)) / max(abs(s.x), 1e-3);
+    if (min(tx, ty) < GL_LOB_DEEP) {
+      if (tx < ty) got = w.metal * room_; else if (s.y < 0.0) { vec2 g = vec2(dGx - ty * s.x, ty - 0.5 * GL_LOB_DEEP); got = w.metal * room_ * 0.8 + lamp * 0.8 * smoothstep(0.13, 0.09, length(vec2(abs(g.x) - 0.7, g.y))); } else got = vec3(0.22, 0.21, 0.20) * room_;
+    } else {
+      float ax = abs(x2), e = max(w.f.x, w.f.y) + 0.004; float bar = max(1.0 - smoothstep(0.03, 0.03 + e, abs(ax - GL_LOB_LEAF)), max(1.0 - smoothstep(0.035, 0.035 + e, ax), max(1.0 - smoothstep(0.12, 0.12 + e, y2), max(1.0 - smoothstep(0.05, 0.05 + e, abs(y2 - 2.25)), smoothstep(GL_LOB_DOOR_H - 0.07 - e, GL_LOB_DOOR_H - 0.07, y2)))));
+      float pull = (1.0 - smoothstep(0.014, 0.014 + e, abs(ax - 0.13))) * (1.0 - smoothstep(0.35, 0.35 + e, abs(y2 - 1.1))); got = mix(c * 0.85, w.metal * 0.7 * room_ + mir * 0.05, bar); got = mix(got, vec3(0.45) * room_ + mir * 0.25, pull);
+    }
+    c = mix(got, c, smoothstep(0.12, 0.25, w.f.x));
   }
   return c;
 }
