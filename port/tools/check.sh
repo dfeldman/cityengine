@@ -29,8 +29,8 @@ RUNS=(
   "front_fences_test|. san-francisco 2" "CITY=san-francisco front_life_test|37.7600,-122.4200,300" "CITY=paris-centre front_life_test|48.8735,2.3400,300" "front_styles_test|. paris-centre"
   "green_wave_test|" "hands_test|" "jam_test|paris-centre rand 30 0/1 1" "kerb_test|. san-francisco 2" "kerb_test|. paris-centre 2" "lane_doors_test|count san-francisco 37.7600 -122.4200 300"
   "marin_test|37.7600,-122.4200,300" "mem_ladder_test|" "motion_test|" "night_lights_test|. san-francisco 2" "night_lights_test|. paris-centre 2" "paris_furniture_test|" "poi_bays_test|"
-  "pots_test|. san-francisco 2" "pots_test|. paris-centre 2" "ride_big_test|" "square_benches_test|" "street_rails_test|" "strollers_test|" "traffic_flow_test|" "trams_test|san-francisco" "trams_test|paris-centre"
-  "transit_speed_test|san-francisco streetcar 3" "transit_speed_test|san-francisco cable 3" "tsport_lm_test|" "us_furniture_test|" "waterfowl_test|public/cities/paris-centre paris" "works_test|. san-francisco 2" "works_test|. paris-centre 2"
+  "pots_test|. san-francisco 2" "pots_test|. paris-centre 2" "ride_big_test|" "square_benches_test|" "street_rails_test|" "strollers_test|" "traffic_flow_test|" "trams_test|san-francisco track" "trams_test|paris-centre track"
+  "transit_speed_test|san-francisco streetcar 3" "transit_speed_test|san-francisco cable 3" "tsport_lm_test|" "us_furniture_test|" "waterfowl_test|public/cities/paris-centre/v3 paris" "works_test|. san-francisco 2" "works_test|. paris-centre 2"
 )
 # Runs that no longer say anything, with the reason: "test args: why"
 RETIRED=(
@@ -68,7 +68,8 @@ one() {  # one run: its verdict goes to $2
   [ "$pre" != "$t" ] && env=${pre% *}
   if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error port/build/$t.err))"; return; fi
   log=$2.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
-  bash port/tools/capped.sh "${CHECK_MAX:-900}" "${CHECK_IDLE:-300}" "$log" env $env "port/build/$t" $args; rc=$?; out=$(cat "$log")
+  local d=. bin="port/build/$t"; case $t in beach_life_test|cast_follow_test|cast_riding_test|fpv_test|hands_test) d=port; bin="build/$t" ;; esac  # these read assets/ from port/
+  ( cd $d && exec bash "$OLDPWD/port/tools/capped.sh" "${CHECK_MAX:-900}" "${CHECK_IDLE:-300}" "$OLDPWD/$log" env $env "$bin" $args ); rc=$?; out=$(cat "$log")
   bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
   if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'
   else echo "ok    $env $t $args: $(echo "$out" | tail -1 | cut -c1-90)"; fi
