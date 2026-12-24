@@ -20,12 +20,12 @@ TUNE(double, BAY_TWOWAY, 11.6);      // m of carriageway from which a two-way st
 TUNE(double, BAY_ONEWAY, 9.0); TUNE(double, BAY_ONEWAY2, 11.6);   // m from which a one-way street has cars on its left side; on both
 TUNE(double, BAY_HYDRANT, 4.6); TUNE(double, BAY_STOP, 14);       // m kept free of parked cars by a hydrant, by a bus stop
 TUNE(double, LANE_ON, 3.0); TUNE(double, LANE_EVERY, 9.0); TUNE(double, LINE_W, 0.12);   // m: a lane line's dash, dash and gap, its width
-TUNE(double, STOP_W, 0.45); TUNE(double, STOP_GAP, 1.2); TUNE(double, CROSS_WIDE, 3.4);   // m: a stop line's width, from the crosswalk to it; a crosswalk we lay ourselves
+TUNE(double, LANE_LEAST, 2.5); TUNE(double, STOP_W, 0.45); TUNE(double, STOP_GAP, 1.2); TUNE(double, CROSS_WIDE, 3.4);   // m: a stop line's width, from the crosswalk to it; a crosswalk we lay ourselves
 TUNE(double, CROSS_OUT, 0.6);        // m from the junction's mouth to such a crosswalk
 TUNE(double, CROSS_SEEK, 11);        // m out from the mouth in which a mapped crossing counts as that arm's
 TUNE(double, ARM_FAR, 40);           // m beyond the mouth an arm is followed through the map's cuts
 TUNE(double, LIT_NEAR, 25);          // m from a junction with lights within which none has stop signs
-TUNE(double, WORD_GAP, 1.2); TUNE(double, WORD_H, 2.4); TUNE(double, WORD_W, 1.9);   // m: from the stop line to the word STOP; its height along the street, its width
+TUNE(double, WORD_GAP, 1.2); TUNE(double, WORD_H, 3.6); TUNE(double, WORD_W, 2.2);   // m: from the stop line to the word STOP; its height along the street, its width
 TUNE(double, CENTRE_SMALL, 11.6);    // m of carriageway from which a residential street or a lane has the double yellow (nearly all are 9 m: none)
 TUNE(double, CENTRE_DOWN, 0.3);      // or this far downtown (heat)
 inline bool on() { static const bool v = std::getenv("GP_NOTOWN") == nullptr; return v; }

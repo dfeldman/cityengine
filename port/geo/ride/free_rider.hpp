@@ -67,6 +67,14 @@ TUNE(double, AIM_STEP, 2); TUNE(double, AIM_RISE, 0.5); TUNE(double, AIM_JUMP, 0
 TUNE(double, CAM_FLOOR, 0.45); TUNE(double, MAP_WINS, 2.5);   // metres: the camera over the ground at least; the ride graph's height off the map's street by less than this is an error, by more a deck
 TUNE(double, CAM_CLEAR_S, 2); TUNE(double, CAM_CLEAR_MOST_S, 30); TUNE(double, CAM_FORGET_S, 60); TUNE(double, CAM_EASE, 3.2); TUNE(double, CAM_BLOCK_S, 0.12); TUNE(double, CAM_PROBE, 0.35); TUNE(double, CAM_SKIN, 0.35); TUNE(double, CAM_HEAD, 1.5); TUNE(double, CAM_TIGHT, 1.1);
 
+// the calm camera (24 December): it knows a second or two before what will hide him, and glides in, under or up; the rider's own eyes only when they are asked for
+TUNE(double, CAM_CALM, 1); TUNE(double, ARM_LEAST, 1.7); TUNE(double, ARM_STEPS, 7); TUNE(double, ARM_UP, 0.12);   // 0: as before; metres behind him at the nearest, and how many places between there and the chosen view; metres higher for each metre nearer than the close view
+TUNE(double, PEEK_S, 0.8); TUNE(double, ARM_IN_S, 0.45); TUNE(double, ARM_OUT_S, 1.6); TUNE(double, ARM_WAIT_S, 1.5); TUNE(double, EYE_LIFT_S, 0.5);   // two looks ahead, this many seconds apart; how long it takes in, out again, how long clear before that; up and down
+TUNE(double, EYE_LOW, 2.05); TUNE(double, EYE_OVER, 1.1); TUNE(double, ROAD_AHEAD, 8); TUNE(double, LEAF_MOST, 0.4);   // metres: the eye at its lowest under leaves; over the ground behind him; the piece of road that must be seen; leaves that one sees through
+TUNE(double, TURN_S, 0.42); TUNE(double, TURN_MOST, 1.1); TUNE(double, STEP_S, 0.3); TUNE(double, AIM_S, 0.45);   // how long it takes to swing round after him, rad/s at most; to follow the ground under him, and the ground ahead
+TUNE(double, ARM_WALL, 0.8);   // metres behind him with a wall at his back
+TUNE(double, CAM_TICK, 0.1); TUNE(double, WALL_IN, 9);   // seconds between two looks round; m/s, the quickest way in when a wall does stand between
+
 struct MovingBox { sim::Box box; double vx = 0, vz = 0; };
 struct Passer { double x = 0, z = 0, vx = 0, vz = 0; };
 struct FreeHit { double speed = 0; int side = 1; bool vehicle = false; };
@@ -82,7 +90,41 @@ class FreeCamera {
     for (int i = 1; i <= n; i++) { const double k = std::min(L + CAM_SKIN, i * CAM_PROBE) / std::max(L, 1e-6); if (w.blocks(a.x + dx * k, a.y + dy * k, a.z + dz * k)) { if (upTo) *upTo = std::max(0.0, ((i - 1) * CAM_PROBE - CAM_SKIN) / std::max(L, 1e-6)); return false; } }
     if (upTo) *upTo = 1; return true;
   }
-  void step(double dt, FreeWorld& w, Point at, double groundY, double bikeHeading, double aheadY) {
+  static double glide(double x, double to, double& v, double time, double dt) {   // a critically damped spring: no jump in place or speed
+    const double w = 2 / std::max(1e-3, time), q = w * dt, e = 1 / (1 + q + 0.48 * q * q + 0.235 * q * q * q), d = x - to, t = (v + w * d) * dt; v = (v - w * t) * e; return to + (d + t) * e;
+  }
+  static CamRig rigOf(double back) { const double k = std::clamp((back - CAM_CLOSE.back) / (CAM_FAR.back - CAM_CLOSE.back), 0.0, 1.0), over = std::max(0.0, CAM_CLOSE.back - back); auto mix = [&](double a, double b) { return a + (b - a) * k; }; return {back, mix(CAM_CLOSE.up, CAM_FAR.up) + over * ARM_UP, mix(CAM_CLOSE.ahead, CAM_FAR.ahead), mix(CAM_CLOSE.aim, CAM_FAR.aim)}; }
+  /** is he, and the road before him, to be seen from an eye this far behind and this high, when he is at p */
+  /** the lowest the eye may be: the ground, but the floor he rides on when he is under the ground himself (a tunnel, a cut) */
+  static double floorOf(FreeWorld& w, const Vec3& e, double hisY, bool under) { const double f = w.floorAt(e.x, e.y, e.z); return under ? std::min(f, std::max(hisY - 1, w.floorAt(e.x, hisY + 1.2, e.z))) : f; }
+  static bool sees(FreeWorld& w, const Vec3& p, double fx, double fz, double back, double up, double aheadY, bool thin = false, bool under = false) {
+    const Vec3 head{p.x, p.y + CAM_HEAD, p.z}; Vec3 e{p.x - fx * back, p.y + up, p.z - fz * back}; e.y = std::max(e.y, floorOf(w, e, p.y, under) + EYE_OVER); const double dx = e.x - head.x, dy = e.y - head.y, dz = e.z - head.z, L = std::sqrt(dx * dx + dy * dy + dz * dz); const int n = std::max(2, (int)std::ceil((L + CAM_SKIN) / CAM_PROBE)); double leaves = 0; if (thin && w.post(head.x, head.z, e.x, e.z, std::min(head.y, e.y))) return false;
+    for (int i = 1; i <= n; i++) { const double k = std::min(L + CAM_SKIN, i * CAM_PROBE) / L, x = head.x + dx * k, y = head.y + dy * k, z = head.z + dz * k; if (w.hard(x, y, z)) return false; if (w.veil(x, y, z) && ((leaves += CAM_PROBE) > LEAF_MOST || i >= n - 1)) return false; }
+    const Vec3 r{p.x + fx * ROAD_AHEAD, aheadY + 0.8, p.z + fz * ROAD_AHEAD}; const double M = back + ROAD_AHEAD; const int m = (int)std::ceil(M / 0.5); leaves = 0;
+    for (int i = 1; i < m; i++) { const double k = (double)i / m; if (w.veil(e.x + (r.x - e.x) * k, e.y + (r.y - e.y) * k, e.z + (r.z - e.z) * k) && (leaves += 0.5) > LEAF_MOST) return false; }
+    return true;
+  }
+  void calm(double dt, FreeWorld& w, Point at, double groundY, double bikeHeading, double aheadY, double speed) {
+    const bool fresh = !set || std::hypot(at.x - lastAt.x, at.z - lastAt.z) > 12 || lastChosen != chosen; const bool put = !set || std::hypot(at.x - lastAt.x, at.z - lastAt.z) > 12; lastAt = at; if (put) { heading = bikeHeading; y = groundY; aimY = aheadY; headV = yV = aimV = 0; set = true; }
+    { const double h = glide(0, wrap(bikeHeading - heading), headV, TURN_S, dt), H = TURN_MOST * dt; headV = std::clamp(headV, -TURN_MOST, +TURN_MOST); heading = wrap(heading + std::clamp(h, -H, H)); } y = glide(y, groundY, yV, STEP_S, dt); aimY = glide(aimY, aheadY, aimV, AIM_S, dt); if (std::fabs(groundY - y) > 3) y = groundY, yV = 0;
+    slowFor = std::fabs(speed) < 1.5 ? slowFor + dt : 0; const bool thin = slowFor > 0.7;   // (standing, or nearly: then a trunk between them stays there)
+    const double fx = std::sin(heading), fz = std::cos(heading), most = chosen >= 2 ? CAM_FAR.back : CAM_CLOSE.back, grade = std::clamp((aheadY - groundY) / 12, -0.5, 0.5); clock += dt; view = chosen; lastChosen = chosen; const bool under = w.floorAt(at.x, 1e6, at.z) > y + 1.5;
+    if (fresh || clock - looked >= CAM_TICK) {   // the furthest place, at its own height or under the leaves, from which he is seen now and in a moment
+      looked = clock; const int N = std::max(2, (int)ARM_STEPS); double b = ARM_LEAST, u = rigOf(ARM_LEAST).up; bool found = false;
+      for (int i = 0; i < N && !found; i++) { const double B = most + (ARM_LEAST - most) * i / (N - 1), U = rigOf(B).up; for (int j = 0; j < 3 && !found; j++) { const double V = j == 0 ? U : j == 1 ? (U + EYE_LOW) / 2 : EYE_LOW; if (j && U - EYE_LOW < 0.25) break; bool ok = true;
+        for (int t = 0; t < 3 && ok; t++) { const double d = std::max(0.0, speed) * PEEK_S * t; ok = sees(w, {at.x + fx * d, y + grade * d, at.z + fz * d}, fx, fz, B, V, (t ? y + grade * (d + ROAD_AHEAD) : aimY), thin && !t, under); } if (ok) { b = B; u = V; found = true; } } }
+      const bool better = b > armTo + 0.05 || u > upTo_ + 0.05; if (!better || fresh) { armTo = b; upTo_ = u; clearFor = 0; bestB = most; bestU = 9; } else { clearFor += CAM_TICK; bestB = std::min(bestB, b); if (bestB == b) bestU = u; if (clearFor >= ARM_WAIT_S) { armTo = bestB; upTo_ = bestU; clearFor = 0; bestB = most; } }   // (nearer or lower at once, back out when it has been clear for a while, and only as far as it was all that time)
+    }
+    if (put) { arm = armTo; rise = upTo_; armV = riseV = liftV = lift = 0; }
+    arm = glide(arm, armTo, armV, armTo < arm ? ARM_IN_S : ARM_OUT_S, dt); rise = glide(rise, upTo_, riseV, upTo_ < rise ? ARM_IN_S : ARM_OUT_S, dt); arm = std::max(ARM_WALL, arm);
+    const Vec3 head{at.x, y + CAM_HEAD, at.z}; auto eyeAt = [&](double b) { return Vec3{at.x - fx * b, y + rise, at.z - fz * b}; }; eye = eyeAt(arm);
+    { const double L = std::hypot(arm, rise - CAM_HEAD); const int n = std::max(2, (int)std::ceil((L + 0.2) / 0.3)); double free = 1; for (int i = 1; i <= n; i++) { const double k = std::min(1.0 + 0.2 / L, i * 0.3 / L), hy = head.y + (eye.y - head.y) * k, hx = at.x - fx * arm * k, hz = at.z - fz * arm * k; if (w.hard(hx, hy, hz) && hy > floorOf(w, {hx, hy, hz}, y, under) + 0.1) { free = std::max(0.0, (i - 1) * 0.3 / L - 0.2 / L); break; } }   // a wall between all the same (a corner): in quickly, but not in one step
+      const double to = std::max(ARM_WALL, arm * free); if (free < 1 && to < arm) { const double was = arm; arm = std::max(to, arm - WALL_IN * dt); armV = std::min(armV, (arm - was) / dt * 0.5); eye = eyeAt(arm); blockedS += dt; } }
+    { const double want = std::max(0.0, floorOf(w, eye, y, under) + EYE_OVER - eye.y); lift = glide(lift, want, liftV, EYE_LIFT_S, dt); eye.y += std::max(0.0, lift); const double low = floorOf(w, eye, y, under) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }
+    const CamRig r = rigOf(arm); target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = blend = std::clamp((arm - CAM_CLOSE.back) / (CAM_FAR.back - CAM_CLOSE.back), 0.0, 1.0); tight = false; wasSeen = view; if (w.hard(eye.x, eye.y, eye.z)) insideS += dt;
+  }
+  void step(double dt, FreeWorld& w, Point at, double groundY, double bikeHeading, double aheadY, double speed = 0) {
+    if (CAM_CALM > 0.5 && chosen >= 1) { calm(dt, w, at, groundY, bikeHeading, aheadY, speed); return; }
     if (!set) { heading = bikeHeading; y = groundY; aimY = aheadY; view = chosen; blend = chosen == 2 ? 1 : 0; set = true; }
     heading += wrap(bikeHeading - heading) * std::min(1.0, dt * 4.5); y += (groundY - y) * std::min(1.0, dt * 6); aimY += (aheadY - aimY) * std::min(1.0, dt * 6); if (std::fabs(groundY - y) > 3) y = groundY;
     const double fx = std::sin(heading), fz = std::cos(heading); Vec3 head{at.x, y + CAM_HEAD, at.z}; for (int i = 0; i < 5 && w.blocks(head.x, head.y, head.z); i++) head.y += 0.4; const bool headIn = w.blocks(head.x, head.y, head.z); if (headIn) { head.y = y + CAM_HEAD; headS += dt; }   // (climbing out of a step in the ground)
@@ -106,6 +148,7 @@ class FreeCamera {
   int seen() const { return tight ? 0 : view; }   // what to draw
   double back() const { return CAM_CLOSE.back + (CAM_FAR.back - CAM_CLOSE.back) * k_; }
  private:
+  Point lastAt; double headV = 0, yV = 0, aimV = 0, slowFor = 0, looked = -1e9, armTo = 7.5, upTo_ = 3.5, arm = 7.5, rise = 3.5, armV = 0, riseV = 0, lift = 0, liftV = 0, bestB = 9, bestU = 9;
   int lastChosen = 2, low = 2; double clearFor = 0, shut = 0, need = CAM_CLEAR_S, clock = 0, backAt = -1e9, pull = 1, k_ = 1;
 };
 
@@ -201,7 +244,7 @@ class FreeRider {
     ride.set(std::max(0.0, v)); state.speed = std::max(0.0, v); state.reverse = v < 0 ? -v : 0; state.braking = press > 0.05 && v > 0.1; if (state.braking) state.coasting = false; frame.lastState = state;
     FrameOut o; o.crossed = std::move(crossed); o.state = state; o.limit = ride.limit; o.at = {x, z}; o.heading = heading; o.lean = -lean; o.groundY = y; o.pose = {wrap(heading + slip), -lean, std::clamp(2.0 * std::atan(BIKE_BASE * (std::fabs(v) > 0.3 ? yaw / std::max(std::fabs(v), 1.5) : k)), -BARS_DRAWN, +BARS_DRAWN)};
     o.pitch = slope + dive; o.bob = bob; o.skid = skid; o.airborne = air; o.bump = bump_; o.walled = hits_ > 0; if (std::isfinite(radius)) o.radius = radius;
-    const double fx = std::sin(cam.heading), fz = std::cos(cam.heading); cam.step(dt, world, {x, z}, y, heading, wayOn(fx, fz, 12));
+    const double fx = std::sin(cam.heading), fz = std::cos(cam.heading); cam.step(dt, world, {x, z}, y, heading, wayOn(fx, fz, 12), v);
     o.eye = cam.eye; o.target = cam.target; o.camHeading = cam.heading; o.camBack = cam.back(); o.camHeight = cam.eye.y; o.tuck = 0; o.view = cam.seen();
     frame.camHeading = cam.heading; frame.camHeight = cam.eye.y; frame.lastDrawn = RiderFrame::Drawn{x, z, heading}; frame.uTurn.reset();
     return o;

@@ -1090,6 +1090,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   static const bool ownBoats = [] { const char* v = std::getenv("GP_BOXBOATS"); return !(v && *v && std::string(v) != "0"); }(); geo::harbour::Catch berths(ownBoats);   // a harbour's boats: boats_own.h
   geo::MeshBuilder mb;
   auto close = std::make_shared<geo::MeshBuilder>(); struct Near { geo::MeshBuilder* was; explicit Near(geo::MeshBuilder* m) : was(geo::walks::LM_NEAR) { geo::walks::LM_NEAR = m; } ~Near() { geo::walks::LM_NEAR = was; } } nearOn(in.drape ? nullptr : close.get());
+  struct Off { ~Off() { geo::TOWER_GROUND = nullptr; } } off; geo::TOWER_GROUND = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - w[1]) / p.scale; };
   const auto it = table().find(in.proc);
   if (it == table().end()) {
     try { if (in.paris && in.proc == "notreDameDesVictoires") geo::paris_audit::notreDameDesVictoires(mb, p.built);  // else SF's church (lmf5)
@@ -1097,7 +1098,6 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
     catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
   }
   else if (it->second) {
-    struct Off { ~Off() { geo::TOWER_GROUND = nullptr; } } off; geo::TOWER_GROUND = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - w[1]) / p.scale; };
     it->second(mb, p, in);
   }
   else if (in.proc == "wallFountain") {

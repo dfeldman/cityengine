@@ -283,5 +283,13 @@ inline std::optional<Route> planRoute(const RideGraph& g, Position from, Point t
   return planRoute(g, from, target, nearestOnGraph(g, target), cost);
 }
 
+/** where a jump on the map may not set him down: ways on foot, motorways, tunnels, bits of a crossing (nearestOnGraph's skip) */
+inline bool landSkip(const RideEdge& e) { return e.foot || e.noBike || e.tunnel || e.bore || e.passage || e.crossing || e.length < 10 || carsOnly(e); }
+inline bool landSkipSome(const RideEdge& e) { return e.tunnel || e.bore || e.passage || e.length < 5 || carsOnly(e); }   // far from every street (a park): its paths too
+TUNE(double, LAND_STREET, 60);   // metres: a street this near is taken before a path (below 0: whatever is nearest, as before)
+inline std::optional<OnGraph> landOn(const RideGraph& g, Point p) {
+  const auto far = [&](const std::optional<OnGraph>& o) { const Point q = pointAlong(g.edge(o->edgeId).points, o->s); return std::hypot(q.x - p.x, q.z - p.z); };
+  if (LAND_STREET < 0) return nearestOnGraph(g, p); const auto a = nearestOnGraph(g, p, landSkip); if (a && far(a) <= LAND_STREET) return a; const auto b = nearestOnGraph(g, p, landSkipSome); return b && (!a || far(b) < far(a) * 0.6) ? b : a ? a : nearestOnGraph(g, p);
+}
 }  // namespace ride
 }  // namespace geo

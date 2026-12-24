@@ -41,6 +41,10 @@ struct CrowdConfig { double perKm = 0, range = 0; };
 inline CrowdConfig CROWD_none{0, 0}, CROWD_some{26, 150}, CROWD_busy{58, 165}, CROWD_crowded{95, 260};
 
 constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
+TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere else (as rider_favour.hpp CALM_JUMP)
+TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
+TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
+TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
 TUNE(double, RUN_SPREAD, 0.7);
@@ -124,6 +128,7 @@ class Crowd {
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
   CrowdGlobals G;
+  bool fillNear = false;   // PORT-ONLY (the goldens and the TS: off): after a start or a jump the near pavements fill at once, not only those the first step knew
 
   Crowd(const RideGraph& graph, CrowdConfig cfg, std::function<double(Point)> zoneFactor = [](Point) { return 1.0; }) : g(graph), cfg(cfg), zoneFactor(std::move(zoneFactor)) {}
 
@@ -197,6 +202,13 @@ class Crowd {
     if (cfg.perKm == 0) return;
     const auto pt0 = std::chrono::steady_clock::now();
     profFresh = 0;
+    if (fillNear) {
+      fillClock += dt;
+      if (distance(rider, fillAt) > FILL_JUMP) { walkers.clear(); populated.clear(); goals.clear(); fillUntil = -1; fillGiveUp = fillClock + FILL_WAIT; }   // a cut: who was here belongs to the old picture
+      fillAt = rider;
+      if (fillUntil < 0 && fillClock < fillGiveUp) for (const RideEdge* e : edgesNear) if (walkable(*e) && nearest(e->points, rider).d < 40) { fillUntil = fillClock + FILL_S; break; }
+    }
+    const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;
       if (populated.count(e.id)) continue;
@@ -217,7 +229,8 @@ class Crowd {
       for (int i = 0; i < n; i++) {
         const int dir = r() < 0.5 ? 1 : -1;
         double s0 = r() * e.length;
-        if (!first) {
+        if (filling) { if (distance(pointAlong(e.points, s0), rider) < FILL_CLEAR) continue; }
+        else if (!first || fillNear) {
           int tries = 0;
           while (tries < 8 && distance(pointAlong(e.points, s0), rider) < SPAWN_BEYOND) { s0 = r() * e.length; tries++; }
           if (tries == 8) continue;
@@ -477,6 +490,7 @@ class Crowd {
   bool hasLastRider = false, hasRiderDir = false;
   int generation = 0;
   bool first = true;
+  Point fillAt{1e9, 1e9}; double fillClock = 0, fillUntil = -1, fillGiveUp = 0;
   std::unordered_map<Id, bool> walkableCache;
   std::unordered_map<Id, int> medianCache;
   std::unordered_map<int64_t, std::vector<const RideEdge*>> roadGrid;
