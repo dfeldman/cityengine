@@ -133,3 +133,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 24 Dec: iOS memory must be CAPPED: "ios devices can have as little as 4gb memory for relatively recent devices". Goal: LOW at most 1.4 GB at the peak (start included), MIDDLE 2.0 GB and only with 6 GB or more; a budget over all pools that throws out the oldest; reacts to iOS's warning. The web build gains from the same budget (1.6 to 1.9 GB now).
 - Owner, 24 Dec: rain mode has wet streets ("looks great") but no rain falling. Wanted: DRIZZLE and DOWNPOUR modes; in a downpour visible rain and splashing.
 - Owner, 24 Dec: "i'd like to support down to the iphone 13 if possible": A15 (4 graphics cores), 4 GB: LOW at 30 there; needs the 1.4 GB cap; our test phone stands in with a tighter budget (GPU 30 % less, memory limit 2 GB).
+  - "probably can skip 12" (owner, 24 Dec): iPhone 13 is the oldest target.
