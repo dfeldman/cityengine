@@ -14,7 +14,7 @@ TUNE(double, STREET_TREES, 0.7); TUNE(double, SQUARE_SHARE, 0.4); TUNE(double, S
 TUNE(double, CAFE_NEAR, 9); TUNE(double, CAFE_TREES, 0.35); TUNE(double, WHITE_SHARE, 0.12); TUNE(int, TREES_MOST, 24);   // a tree so near a cafe; cold white ones; the most in one tile
 TUNE(double, FESTIVE, 1.0);                                                         // times every share: 2 for December
 TUNE(double, TREE_LEAST, 5); TUNE(double, TRUNK_R, 0.022); TUNE(double, BULB_STEP, 0.16); TUNE(double, TURN_RISE, 0.22);   // m; trunk radius per m of height; between bulbs; rise of one turn
-TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 0.78); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
+TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 1.0); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
 TUNE(double, STREET_EVERY, 14); TUNE(double, STREET_HIGH, 5.6); TUNE(double, SAG, 0.6); TUNE(double, REACH_WALL, 11); TUNE(double, GARLAND_SHARE, 0.4);
 TUNE(double, PATH_SHARE, 0.6); TUNE(double, PATH_NEAR, 8); TUNE(double, PATH_FAR, 12); TUNE(double, PATH_OFF, 0.55); TUNE(double, PATH_KEEP, 0.35); TUNE(double, PATH_PART, 0.22); TUNE(double, PATH_POOL, 2.4); TUNE(int, PATH_MOST, 60);
 TUNE(double, FR_HIGH, 0.62); TUNE(double, US_HIGH, 0.50); TUNE(double, SPOT_SHARE, 0.08); TUNE(double, SPOT_TREE, 11); TUNE(double, SPOT_PART, 0.3);   // lens heights m; fine trees with an uplight, from this height

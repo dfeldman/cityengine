@@ -50,12 +50,13 @@ struct Person {
 inline bool leftOut(const Person& P, int k) { static const std::string only = [] { const char* e = std::getenv("GP_CAST_ONLY"); return e ? "," + std::string(e) + "," : std::string(); }(); return only.empty() ? P.name.rfind("outwear-_look-3", 0) == 0 : only.find("," + std::to_string(k) + ",") == std::string::npos; }
 }  // namespace geo::cast
 #include "cast_children.hpp"
+#include "cast_runner.hpp"
 namespace geo::cast {
 struct Pose { std::array<Q, BONES> q; Vec root; };
 struct Placed { std::array<Vec, BONES> p; };      // where the joints are
 
 struct Cast {
-  std::vector<Person> people; int town = 0, kids = 0; std::vector<Clip> clips; std::array<Vec, BONES> ref; int layers = 0; std::string error;
+  std::vector<Person> people; int town = 0, kids = 0, sport = 0; std::vector<Clip> clips; std::array<Vec, BONES> ref; int layers = 0; std::string error;
   int clip(const std::string& n) const { for (size_t i = 0; i < clips.size(); i++) if (clips[i].name == n) return (int)i; return -1; }
 
   bool load(const std::string& bytes) {
@@ -78,7 +79,8 @@ struct Cast {
     };
     for (uint32_t p = 0; p < np && !bad; p++) person();
     town = (int)people.size(); if (!bad && end - at >= 8 && u32() == 0x43414542u) for (uint32_t n2 = u32(), p = 0; p < std::min(n2, 256u) && !bad; p++) person();      // the beach's own, tag B
-    kids = (int)people.size(); if (!bad) for (const ChildFrom& f : CHILD_FROM) for (int k = 0; k < town; k++) if (people[(size_t)k].name == f.name) for (int b = 0; b <= (f.bag ? 1 : 0); b++) { Person q = asChild(people[(size_t)k], b, f.girl, f.summer); measure(q); people.push_back(std::move(q)); }      // the children, tag K, last (town <= the beach's < kids <= children)
+    kids = (int)people.size(); if (!bad) for (const ChildFrom& f : CHILD_FROM) for (int k = 0; k < town; k++) if (people[(size_t)k].name == f.name) for (int b = 0; b <= (f.bag ? 1 : 0); b++) { Person q = asChild(people[(size_t)k], b, f.girl, f.summer); measure(q); people.push_back(std::move(q)); }      // the children, tag K (town <= the beach's < kids <= children < sport <= runners)
+    sport = (int)people.size(); if (!bad) for (const RunnerFrom& f : RUNNER_FROM) for (int k = 0; k < town; k++) if (people[(size_t)k].name == f.name) { Person q; if (!asRunner(people[(size_t)k], f.shorts, q)) continue; measure(q); people.push_back(std::move(q)); break; }      // tag J
     if (bad) { error = "a damaged cast.bin"; people.clear(); clips.clear(); return false; } return true;
   }
   // The recorded people bend: brisk ones 10 to 17 degrees at the waist, old ones 37, and nearly all look at their feet. Each motion keeps its own sway, about a mean that ordinary people have

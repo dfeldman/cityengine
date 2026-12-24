@@ -159,7 +159,7 @@ struct BuildingsEnv {
 
 // everything one pass of the loop body works out and hands buildBuilding (city.ts:6862-6969)
 struct BuildingCall {
-  bool seated = false;   // (port) its floor stands at the street front, over a plinth
+  bool skyline = false; bool seated = false;   // (port) its floor stands at the street front, over a plinth
   const PackedBuilding* b0 = nullptr;
   PackedBuilding b;                       // after sliverTamed (a copy)
   Ring ring;                              // simplifyRing(unpackPoints(b0.ring))
@@ -343,12 +343,16 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   Look pl; const Look* plp = nullptr;
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
+  // (port) a San Francisco house with its garage below lives on the floor above it: what the map has as one low storey (it measures from the yard behind) stands two storeys high
+  const bool twoUp = FRONTS && !paris && sf_houses::SFH_LOW > 0 && !look && !special && mh < .5 && height && c.plan.ground == "garage" && !b.partOf && ringArea(b.ring) > sf_houses::SFH_LOW_AREA;
+  const auto lifted = [&](double h) { return twoUp && h > 2.6 && h < sf_houses::SFH_LOW ? sf_houses::SFH_LOW + .7 * sf_houses::hash01(b.id, 0x51f7) : h; };
   // (port) San Francisco's houses on a slope: the floor at the height of the street front, not of the lowest corner; the top stays where the map has it, the storeys below the street go, a plinth stands under the rest
   if (FRONTS && !paris && sf_houses::SFH_SEAT > .5 && !look && !special && mh < .5 && height && (c.plan.ground == "garage" || c.plan.ground == "stoop" || c.plan.ground == "recessed")) {
     const FacesStreetFn so = makeStreetOf(env, ring, foot); Streets st; for (size_t i = 0; i < ring.size(); i++) st.push_back(so((int)i)); const std::vector<WallRole> roles = fronts(ring, st); double lo = 1e9, hi = -1e9;
     for (size_t i = 0; i < roles.size(); i++) if (roles[i].foot && st[i] && !st[i]->alley) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; const double l = std::max(.1, std::hypot(q.x - p.x, q.z - p.z)), ox = (q.z - p.z) / l * .5, oz = -(q.x - p.x) / l * .5; for (double f : {.08, .3, .5, .7, .92}) { const double g = env.heightAt(p.x + (q.x - p.x) * f + ox, p.z + (q.z - p.z) * f + oz) - (foot + .16); lo = std::min(lo, g); hi = std::max(hi, g); } }
     const double lift = hi > lo - 1 ? std::max(lo, hi - sf_houses::SFH_SEAT_TOL) : 0;
-    if (lift > .15 && lift < 14) { c.seated = true; foot += lift; c.foot = foot; const double left = std::max((double)sf_houses::SFH_SEAT_MIN, *height - lift); if (osm.levels) osm.levels = std::min(*osm.levels, std::max(1.0, std::floor(left / 2.75))); height = left; c.height = left; osm.height = left; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
+    if (lift > .15 && lift < 14) { c.seated = true; foot += lift; c.foot = foot; const double low = std::max((double)sf_houses::SFH_SEAT_MIN, *height - lift), left = lifted(low); if (left > low) osm.levels = 2; else if (osm.levels) osm.levels = std::min(*osm.levels, std::max(1.0, std::floor(left / 2.75))); height = left; c.height = left; osm.height = left; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
+    else if (const double up = lifted(*height); up > *height) { height = up; c.height = up; osm.height = up; osm.levels = 2; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
   }
   // what it is for, by the map's tags or by its style: the rooms upstairs (room_slots.hpp)
   if (env.uses) {
@@ -383,6 +387,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   }
   // (a label's dormers, or none where it saw none)
   c.roofscape = *region.roofscape;
+  c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
   if (look && look->dormers) c.roofscape.dormers = *look->dormers;
   if (!env.off.count("courts")) for (const Flat& h : b.holes) c.holes.push_back(ringOfXZ(h));
   if (special && special->part == "canopy") c.arches = [](int) { return std::vector<Arch>(); };
@@ -413,7 +418,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     if (env.off.count("bury")) setWallGround(nullptr); else setWallGround([&city](double x, double z) { return city.groundAtWall(x, z); });
     // (each wall as drawn, for the shop signs: city.ts:6956)
     if (env.drawn) { std::vector<DrawnWall>& dw = (*env.drawn)[b.id]; dw.clear(); recordWalls(&dw); }
-    PLINTH = door_side::PLINTH_UNDER = c->seated; struct PlinthOff { ~PlinthOff() { PLINTH = door_side::PLINTH_UNDER = false; } } plinthOff;
+    PLINTH = door_side::PLINTH_UNDER = c->seated; sf_rooftops::ON = c->skyline; struct PlinthOff { ~PlinthOff() { PLINTH = door_side::PLINTH_UNDER = sf_rooftops::ON = false; } } plinthOff;
     try {
       // (port) a house over a covered walk (gallery_rows.hpp): the storeys under the arches' foot stand back, those above on the whole footprint
       std::optional<walks::Cut> walk; if (env.galleries && !c->special && b.minHeight.value_or(0) < 1) walk = walks::cutOf(c->ring, c->baseY, [&](double x, double z) { return env.heightAt(x, z); });

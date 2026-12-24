@@ -26,6 +26,7 @@ TUNE(double, BIKE_FAR, 60);      // m from the eye: farther bikes keep their cra
 constexpr int STRIDE = 16;
 double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
 // (the shader of the scooters and motorcycles, ride_port.cpp VEHICLE_SHADER)
+constexpr double CARRY_NEAR = 16, CARRY_STRAPS = 18, CARRY_SMALL = 27, CARRY_SEEN = 70;      // m from the eye: the full bag; its straps; cups and umbrellas; any
 const char* MACHINE_SHADER = R"(shader_type spatial;
 render_mode cull_disabled;
 varying vec3 tint;
@@ -64,7 +65,7 @@ struct CastRiders::Impl {
   }
   void adopt() {
     Ref<Shader> sh; sh.instantiate(); sh->set_code(MACHINE_SHADER); mat.instantiate(); mat->set_shader(sh); static const char* PART[7] = {"frame", "bars", "wheelR", "wheelF", "crank", "pedalL", "pedalR"}; for (auto& p : bike.parts) if (p.node != 3) pool(PART[p.node], p);
-    pool("pram", mc.pram); pool("chair", mc.chair); pool("chairWheels", mc.chairWheels); pool("board", mc.board); pool("helmet", cap); pool("lid", lid); mc = {}; for (auto& p : bike.parts) p = {}; const Cast& C = *CastFleet::now()->cast();
+    pool("pram", mc.pram); pool("chair", mc.chair); pool("chairWheels", mc.chairWheels); pool("board", mc.board); pool("helmet", cap); pool("lid", lid); for (int c = 1; c < CARRIES; c++) for (int far = 0; far < 2; far++) pool(carryName(c, far).c_str(), partOf(carryMesh(c, far))); mc = {}; for (auto& p : bike.parts) p = {}; const Cast& C = *CastFleet::now()->cast();
     for (size_t k = 0; k < (size_t)C.town; k++) { const Person& P = C.people[k]; if (canRide(P)) riders.push_back((int)k); if (canRide(P) && closeSleeves(P)) close.push_back((int)k); { bool hat = hooded(P); for (auto& w : P.wear) hat = hat || w.type == W_HAT; if (canDrive(P) && !hat) drivers.push_back((int)k); } if (canPush(P)) chairs.push_back((int)k); any.push_back((int)k); } up = true;
   }
   const Person& P(int k) const { return CastFleet::now()->cast()->people[(size_t)k]; }
@@ -74,6 +75,16 @@ struct CastRiders::Impl {
     Man& m = men[key]; if (m.person >= 0 && m.seen >= frame - 120) return m; m = Man(); const uint32_t id = (uint32_t)key * 2654435761u ^ 0x51f15e5u; m.person = choose(from, id); m.dress = geo::cast::dress(P(m.person), id); m.lx = x; m.lz = z; m.yaw = yaw; m.r.crank = unit(id, 74) * 6.28f; m.helmet = unit(id, 73) < (paris ? HELMETS_PARIS : HELMETS_SF) && !hooded(P(m.person)); for (auto& s : P(m.person).wear) if (s.type == W_HAT) m.helmet = false; std::memcpy(m.shell, SHELLS[(int)(unit(id, 72) * 6.99f)], 12); std::memcpy(m.paint, FRAMES_[(int)(unit(id, 71) * 9.99f)], 12); m.seen = 0; return m;
   }
   // the head's own turn on top of a pose: a helmet on it
+  static std::string carryName(int c, bool far) { return "carry" + std::to_string(c) + (far ? "far" : ""); }
+  static BikePart partOf(CarryMesh m) { BikePart b; b.positions = std::move(m.p); b.normals = std::move(m.n); b.colours = std::move(m.c); b.indices = std::move(m.i); return b; }
+  std::unordered_map<int, CarryFit> fits; long carried = 0;
+  /** T: the body's place; what hangs on the person as posed */
+  void carry(int person, int what, uint32_t id, const Pose& p, const Placed& j, const Transform3D& T, double away) {
+    static const bool off = [] { const char* e = std::getenv("GP_NOCARRY"); return e && *e == '1'; }(); if (off || !up || what <= NOTHING || what >= CARRIES || away > CARRY_SEEN || (away > CARRY_SMALL && (what == CUP || what == UMBRELLA))) return; const Person& B = P(person); auto it = fits.find(person); if (it == fits.end()) it = fits.emplace(person, carryFit(B)).first; const CarryFit& f = it->second; if (what == PACK && f.longHair) what = TOTE;
+    const Vec c = carryColour(id, what); const float col[3] = {c.x, c.y, c.z}; auto at = [&](const CarryAt& a) { return T * Transform3D(Basis(Vector3(a.x.x, a.x.y, a.x.z), Vector3(a.y.x, a.y.y, a.y.z), Vector3(a.z.x, a.z.y, a.z.z)), Vector3(a.at.x, a.at.y, a.at.z)); };
+    put(carryName(what, away > CARRY_NEAR).c_str(), at(carryAt(B, f, p, j, what)), col); carried++;
+    if (what <= HANDBAG && away < CARRY_STRAPS) { const std::string n = "strap" + std::to_string(what) + "." + std::to_string(person); if (!pools.count(n)) pool(n.c_str(), partOf(carryStraps(B, f, what))); put(n.c_str(), at(onChest(B, p, j, {0, 0, 0})), col); }
+  }
   void wearHelmet(const Man& m, const Figure& f, const Transform3D& T, bool motor = false) {
     const auto& h = CastFleet::now()->head(m.person); const Person& p = P(m.person); const Vec c = f.j.p[HEAD] + turn(f.p.q[HEAD], h.mid + Vec{0, h.half.y * .12f, 0} - p.joint[HEAD]); const Q& q = f.p.q[HEAD]; const Basis b(Quaternion(q.x, q.y, q.z, q.w)); put(motor ? "lid" : "helmet", T * Transform3D(b.scaled_local(Vector3(h.half.x + .024f, h.half.y * .88f + .020f, h.half.z + .022f)), Vector3(c.x, c.y, c.z)), m.shell); st.helmets++;
   }
@@ -93,6 +104,7 @@ bool CastRiders::ready() const { return I->up; }
 CastRiders* CastRiders::now() { return g_riders && g_riders->I->up && CastFleet::now() ? g_riders : nullptr; }
 void CastRiders::note(int kind, double x, double z, double h) { I->spots.push_back({kind, x, z, h}); }
 bool CastRiders::nearest(int kind, double& x, double& z, double& h) const { double b = 1e9; double ox = x, oz = z; for (const auto& s : I->spotsWas) if (s.kind == kind) if (const double d = std::hypot(s.x - ox, s.z - oz); d < b) { b = d; x = s.x; z = s.z; h = s.h; } return b < 1e8; }
+void CastRiders::carry(int person, int what, uint32_t id, const Pose& p, const Placed& j, double x, double y, double z, float yaw, float size, double away) { I->carry(person, what, id, p, j, Transform3D(Basis(Vector3(0, 1, 0), yaw) * size, Vector3((float)x, (float)y, (float)z)), away); }
 CastRiders::Stats CastRiders::stats() const { return I->st; }
 void CastRiders::begin(double dt) { Impl& m = *I; if (!m.up) { if (m.stage == 1 && CastFleet::now()) m.adopt(); else return; } m.dt = std::clamp(dt, 0., .1); m.clock += m.dt; m.frame++; m.spent = 0; { const char* ct = std::getenv("GP_CHAIRTEST"); m.chairTest = ct && *ct == '1'; } m.spotsWas.swap(m.spots); m.spots.clear(); const double most = m.st.msMost; m.st = {}; m.st.msMost = most; for (auto& kv : m.pools) kv.second.n = 0; }
 
@@ -115,7 +127,7 @@ bool CastRiders::walker(const geo::sim::Walker& w, double groundY, bool onOwn, c
   const bool coast = q.slope < -.03 || (q.slope < .02 && q.v > 2 && unit(id, 5000u + bn) < COAST_SHARE); q.pedal += ((coast || q.down > 0 ? 0 : 1) - q.pedal) * std::min(1., dt * 4); q.r.crank = (float)std::fmod(q.r.crank + rolled / k / METRES_A_TURN * 2 * M_PI * q.pedal, 2 * M_PI); q.wheel = std::fmod(q.wheel + rolled / (bicycle().wheel * k), 2 * M_PI);
   q.r.effort += ((float)std::clamp(.25 + q.slope * 8, 0., 1.) - q.r.effort) * (float)std::min(1., dt * 2); const bool stands = !q.down && q.v > .8 && q.v < 7 && unit(id, 93) < .45f && (q.slope > STAND_SLOPE || (unit(id, 6000u + bn / 2) < .05f && q.pedal > .9)); q.r.up = Impl::ease(q.r.up, stands ? 1 : 0, dt / .7); const float sg = unit(id, 7000u + bn), arm = q.v > 1.5 && !stands && sg < SIGNAL_SHARE && beat - std::floor(beat) < .55 ? (sg < SIGNAL_SHARE * .5f ? -1.f : 1.f) : 0; q.r.signal = Impl::ease(q.r.signal, arm, dt / .45);
   const double bend = q.v > .3 ? -std::atan(q.v * q.w / 9.8) * TURN_LEAN : 0; const float sway = .045f * q.r.up * std::sin(q.r.crank) + .012f * (float)(q.v > .3) * std::sin(q.r.crank) * q.r.effort; q.r.roll += ((float)(std::clamp(bend, -TURN_LEAN_MOST, TURN_LEAN_MOST) * (1 - q.r.down) + STOP_LEAN * smooth(0, 1, q.r.down)) - q.r.roll) * (float)std::min(1., dt * 6); q.r.steer += ((float)std::clamp(q.w * 1.0 / std::max(1.2, q.v), -.55, .55) + .02f * (float)std::sin(m.clock * 2.1 + id) - .12f * q.r.down - q.r.steer) * (float)std::min(1., dt * 8);
-  const float roll = q.r.roll; q.r.roll = roll + sway; const Transform3D B = T * Transform3D(Basis(Vector3(0, 0, 1), q.r.roll), Vector3()); const Figure f = cycle(C, P, q.r, id, m.clock); q.r.roll = roll; m.figure(q, f, B, unit(id, 5), q.helmet ? m.brim(q) : 0); if (q.helmet) m.wearHelmet(q, f, B); m.bikeParts(B, q, k, d < BIKE_FAR); m.st.cyclists++; m.spent += nowMs() - t0; return true;
+  const float roll = q.r.roll; q.r.roll = roll + sway; const Transform3D B = T * Transform3D(Basis(Vector3(0, 0, 1), q.r.roll), Vector3()); const Figure f = cycle(C, P, q.r, id, m.clock); q.r.roll = roll; m.figure(q, f, B, unit(id, 5), q.helmet ? m.brim(q) : 0); if (q.helmet) m.wearHelmet(q, f, B); if (unit(id, 403) < BIKE_PACKS) m.carry(q.person, PACK, id, f.p, f.j, B, d); m.bikeParts(B, q, k, d < BIKE_FAR); m.st.cyclists++; m.spent += nowMs() - t0; return true;
 }
 
 geo::twowheel::Fit CastRiders::fit(int kind) {      // measured on the kit's first body of each pose (two-wheeler.ts measureRideFit): the machines keep their shapes

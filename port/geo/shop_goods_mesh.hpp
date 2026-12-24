@@ -210,7 +210,7 @@ struct Doorside : Maker {
       const Mat s = look(G_PLAIN, .62, .30, .10); for (double z : {.12, .30}) turn({cx, cy, z}, {{.001, 0}}, 3, s); box({cx, cy + .100, .21}, .05, .002, .012, s); }
   }
   void water() {   // shrink-wrapped cases, the label outward
-    const Mat w = look(G_GLASS, .46, .58, .66), cap = look(G_PLAIN, .20, .40, .62); const bool nr = m.near(); const int N[2] = {4, 3}; for (int c = 0; c < 2; c++) for (int f = 0; f < N[c]; f++) { const double x = (c - .5) * .42, y = .03 + .125 + f * .25, z = .19 + (nr ? (r() - .5) * .03 : 0); box({x, y, z}, .2, .122, .15, w, false, nr ? .02 : 0); front({x, y, z + .152}, .185, .115, 3); if (nr && f == N[c] - 1) for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) turn({x - .16 + i * .064, y + .12, z - .11 + j * .073}, {{.014, 0}, {.014, .014}, {.001, .015}}, 5, cap); }
+    const Mat w = look(G_GLASS, .46, .58, .66), cap = look(G_PLAIN, .20, .40, .62); const bool nr = m.near(); const int N[2] = {4, 3}; for (int c = 0; c < 2; c++) for (int f = 0; f < N[c]; f++) { const double x = (c - .5) * .42, y = .03 + .125 + f * .25, z = .19 + (nr ? (r() - .5) * .03 : 0); box({x, y, z}, .2, .122, .15, w, false, nr ? .02 : 0); front({x, y, z + .152}, .185, .115, 3); if (nr && f == N[c] - 1) for (int i = 0; i < 6; i++) for (int j = 0; j < 4; j++) turn({x - .16 + i * .064, y + .12, z - .11 + j * .073}, {{.016, 0}, {.001, .016}}, 5, cap); }
     box({0, .015, .19}, .42, .015, .17, look(G_WOOD, .50, .42, .32));
   }
   void fridge() {
@@ -220,8 +220,8 @@ struct Doorside : Maker {
   void drinkCrates() {   // stacked plastic crates, bottles in the uppermost
     static const double C[4][3] = {{.50, .07, .05}, {.06, .22, .42}, {.09, .30, .14}, {.66, .46, .06}}; const bool nr = m.near(); const int N[2] = {4, 2}; const Mat gl = look(G_GLASS, .05, .14, .07), cap = look(G_PLAIN, .72, .60, .22), in = look(G_PLAIN, .03, .03, .03);
     for (int c = 0; c < 2; c++) for (int f = 0; f < N[c]; f++) { const double* q = C[(c * 2 + f + (f > 1)) % 4]; const Mat k = look(G_PLAIN, q[0], q[1], q[2]); const double x = (c - .5) * .35 + (nr ? (r() - .5) * .02 : 0), y = f * .245, z = .20; if (!nr) { box({x, y + .12, z}, .165, .118, .13, k); continue; }
-        for (double s : {-1., 1.}) { for (const auto& e : {std::array<double, 2>{.05, .048}, {.21, .028}}) { box({x, y + e[0], z + s * .13}, .165, e[1], .007, k, false, .002); box({x + s * .165, y + e[0], z}, .007, e[1], .13, k); } for (double e : {-1., 0., 1.}) box({x + e * .15, y + .14, z + s * .13}, .014, .045, .006, k); } box({x, y + .02, z}, .16, .008, .125, in); box({x, y + .13, z}, .150, .05, .112, in);
-        if (f == N[c] - 1) for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) if (r() < .9) { const P3 at{x - .114 + i * .076, y + .12, z - .078 + j * .078}; turn(at, {{.030, 0}, {.030, .09}, {.013, .15}, {.013, .185}}, 6, gl); turn({at.x, at.y + .18, at.z}, {{.015, 0}, {.015, .012}, {.001, .013}}, 5, cap); } }
+        box({x, y + .10, z}, .160, .098, .125, k); box({x, y + .14, z + .1255}, .10, .035, .001, in); for (double e : {-1., 1.}) { box({x, y + .215, z + e * .13}, .167, .020, .007, k); box({x + e * .16, y + .215, z}, .007, .020, .13, k); }
+        if (f == N[c] - 1) { box({x, y + .199, z}, .152, .002, .122, in); for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) if (r() < .9) { const P3 at{x - .114 + i * .076, y + .20, z - .078 + j * .078}; turn(at, {{.029, 0}, {.013, .07}, {.013, .11}}, 5, gl); turn({at.x, at.y + .108, at.z}, {{.016, 0}, {.001, .013}}, 5, cap); } } }
   }
 };
 

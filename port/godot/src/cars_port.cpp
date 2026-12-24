@@ -721,13 +721,13 @@ void CarFleet::drawParked(const ck::HeightFn& groundAt, double focusX, double fo
   // life.ts:510 a blob under every parked car within BLOB_M of the focus (4.6 by 1.9, 1.5 tall: the TS lays one size for all)
   if (m.blobs && m.blobs->on()) {
     const double B = gq::cfg().blobRange;
-    for (auto& kv : m.parked) for (const Impl::Parked& p : kv.second) if (std::hypot(p.st.x - focusX, p.st.z - focusZ) < B) m.blobs->push(p.st.x, p.st.z, p.st.heading, 4.6, 1.9, 1.5, groundAt);
+    for (auto& kv : m.parked) for (const Impl::Parked& p : kv.second) if (!p.st.works && std::hypot(p.st.x - focusX, p.st.z - focusZ) < B) m.blobs->push(p.st.x, p.st.z, p.st.heading, 4.6, 1.9, 1.5, groundAt);
   }
   if (!m.haveCam) return;
   const double R = gq::cfg().parkedRange, R2 = R * R;
   for (auto& kv : m.parked) for (Impl::Parked& p : kv.second) {
     const double dx = p.st.x - m.camX, dz = p.st.z - m.camZ;
-    if (dx * dx + dz * dz > R2) continue;
+    if (dx * dx + dz * dz > R2 || p.st.works) continue;   // (works: geo/works.hpp stand there, no car)
     if (p.real >= 0) {
       if (!m.real.up) { if (!m.real.on()) p.real = -1; continue; }
       if (!p.placed) m.placeParked(p, groundAt);

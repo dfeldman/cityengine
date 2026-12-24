@@ -26,7 +26,7 @@ inline void carryArm(const Person& P, Pose& p, Placed& j, int c, float k = 1) {
     case CUP: to = {u.x - sg * .01f, u.y - .24f * S, u.z + .30f * S + sw * .3f}; pole = {sg * .35f, -1, -.4f}; break;
     case BAGUETTE: to = {u.x + sg * .03f, u.y - .30f * S, u.z + .27f * S + sw * .3f}; pole = {sg * .35f, -1, -.4f}; break;
     case TOTE: case HANDBAG: to = {u.x + sg * .15f, u.y - L * .93f, u.z + .05f + sw}; break;
-    case CASE: to = {u.x + sg * .10f, u.y - L * .96f, u.z - .14f + sw * .3f}; break;
+    case CASE: to = {u.x + sg * .19f, u.y - L * .96f, u.z - .14f + sw * .3f}; break;
     default: to = {u.x + sg * (c == UMBRELLA ? .09f : .15f), u.y - L * .97f, u.z + .02f + sw}; }
   Pose q = p; Placed o = j; Cast::reach(P, q, o, UPPERARM_A, to, &pole); q.q[HAND_A] = q.q[FOREARM_A]; if (k >= 1) p = q; else for (int b : {UPPERARM_A, FOREARM_A, HAND_A}) p.q[b] = mix(p.q[b], q.q[b], k); j = Cast::place(P, p); }
 
@@ -34,7 +34,7 @@ inline void carryArm(const Person& P, Pose& p, Placed& j, int c, float k = 1) {
 struct CarryAt { Vec x{1, 0, 0}, y{0, 1, 0}, z{0, 0, 1}, at; };
 inline CarryAt onChest(const Person& P, const Pose& p, const Placed& j, Vec rest) { CarryAt a; const Q q = p.q[CHEST]; a.x = turn(q, a.x); a.y = turn(q, a.y); a.z = turn(q, a.z); a.at = j.p[CHEST] + turn(q, rest - P.joint[CHEST]); return a; }
 inline CarryAt carryAt(const Person& P, const CarryFit& f, const Pose& p, const Placed& j, int c) {
-  if (c == PACK) return onChest(P, p, j, {0, f.top - .03f, f.back + .012f}); if (c == TOTE || c == HANDBAG) return onChest(P, p, j, {f.sg * (f.side + .012f), f.top, P.joint[CHEST].z - .02f});
+  if (c == PACK) return onChest(P, p, j, {0, f.top - .03f, f.back + .012f}); if (c == TOTE || c == HANDBAG) return onChest(P, p, j, {f.sg * (f.side + .048f), f.top, P.joint[CHEST].z - .02f});
   const HandRest r = handRest(P, 0); const float K = handSize(P); CarryAt a; a.at = j.p[HAND_A] + turn(p.q[HAND_A], r.D * (HOLD_ALONG * K) + r.N * (HOLD_UNDER * K));
   if (c == CASE) { const float down = std::min(CASE_LONG * .96f, a.at.y); a.y = norm(Vec{0, down, std::sqrt(CASE_LONG * CASE_LONG - down * down)}); a.z = cross(a.x, a.y); } else if (c == BAGUETTE) { a.y = norm(Vec{f.sg * .10f, .80f, .55f}); a.x = norm(cross(a.y, Vec{0, 0, 1})); a.z = cross(a.x, a.y); } else if (c == UMBRELLA) { a.y = norm(Vec{0, 1, .16f}); a.z = cross(a.x, a.y); }
   return a; }
@@ -43,7 +43,7 @@ inline CarryAt carryAt(const Person& P, const CarryFit& f, const Pose& p, const 
 struct CarryMesh { std::vector<float> p, n, c; std::vector<uint32_t> i; float col[4] = {1, 1, 1, 1};
   void ink(float r, float g, float b, float own = 0) { col[0] = r; col[1] = g; col[2] = b; col[3] = own; }
   uint32_t v(Vec q, Vec m) { m = norm(m); p.insert(p.end(), {q.x, q.y, q.z}); n.insert(n.end(), {m.x, m.y, m.z}); c.insert(c.end(), col, col + 4); return (uint32_t)(p.size() / 3 - 1); }
-  void tri(uint32_t a, uint32_t b, uint32_t d) { const auto P = [&](uint32_t k) { return Vec{p[k * 3], p[k * 3 + 1], p[k * 3 + 2]}; }; const Vec m{n[a * 3], n[a * 3 + 1], n[a * 3 + 2]}; if (dot(cross(P(b) - P(a), P(d) - P(a)), m) > 0) std::swap(b, d); i.insert(i.end(), {a, b, d}); }      // (clockwise from outside, as Godot has it)
+  void tri(uint32_t a, uint32_t b, uint32_t d) { const auto P = [&](uint32_t k) { return Vec{p[k * 3], p[k * 3 + 1], p[k * 3 + 2]}; }; const Vec m{n[a * 3], n[a * 3 + 1], n[a * 3 + 2]}; if (dot(cross(P(b) - P(a), P(d) - P(a)), m) < 0) std::swap(b, d); i.insert(i.end(), {a, b, d}); }      // (the same way round as the helmets)
   void quad(Vec a, Vec b, Vec d, Vec e, Vec out) { Vec m = cross(b - a, e - a); if (dot(m, out) < 0) m = m * -1.f; const uint32_t q[4] = {v(a, m), v(b, m), v(d, m), v(e, m)}; tri(q[0], q[1], q[2]); tri(q[0], q[2], q[3]); }
   void blob(Vec mid, Vec half, int U, int W, float sq = .4f) { auto pw = [](float q, float e) { return (q < 0 ? -1.f : 1.f) * std::pow(std::fabs(q), e); }; const uint32_t o = (uint32_t)(p.size() / 3); for (int j = 0; j <= W; j++) for (int k = 0; k <= U; k++) { const float a = 6.2831853f * (k + .5f) / U, b = 3.14159265f * (j / (float)W - .5f); const Vec d{pw(std::cos(b), sq) * pw(std::cos(a), sq), pw(std::sin(b), sq), pw(std::cos(b), sq) * pw(std::sin(a), sq)}; const float e = 2 / sq - 1; v(mid + Vec{d.x * half.x, d.y * half.y, d.z * half.z}, {pw(d.x, e) / half.x, pw(d.y, e) / half.y, pw(d.z, e) / half.z}); }
     for (int j = 0; j < W; j++) for (int k = 0; k < U; k++) { const uint32_t a = o + (uint32_t)(j * (U + 1) + k), b = a + 1, d = a + (uint32_t)U + 1; if (j) tri(a, b, d); if (j < W - 1) tri(b, d + 1, d); } }

@@ -32,6 +32,7 @@
 #include "air_port.h"
 #include "leaves_port.h"
 #include "../../geo/pots.hpp"
+#include "../../geo/works.hpp"
 #include "../../geo/pot_places.hpp"
 #include "../../geo/greens.hpp"
 #include "eiffel_night_port.h"
@@ -1135,7 +1136,8 @@ void RidePort::_job() {
         geo::door_side::Side doorSide; doorSide.paris = m.ground.paris; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
         out->fine = std::make_shared<geo::facade_fine::Set>(); geo::facade_fine::Collect fineOn(m.simpleGround ? nullptr : out->fine.get());   // the fronts' moulded parts, as pieces
         geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
-        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!std::getenv("GP_OLDPOTS")) { const auto h = [&](double x, double z) { return m.env.heightAt(x, z); }; geo::pots::doors(doorSide.marks, m.ground.paris); geo::pots::ready(*m.env.city, key, m.env.nearEdges, doorSide); geo::pots::sweep(doorSide.marks, h, false); std::vector<geo::fine::Mark> more; geo::pots::street(more, doorSide, out->fine.get(), h); doorSide.marks.insert(doorSide.marks.end(), more.begin(), more.end()); } if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
+        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!std::getenv("GP_OLDPOTS")) { const auto h = [&](double x, double z) { return m.env.heightAt(x, z); }; geo::pots::doors(doorSide.marks, m.ground.paris); geo::pots::ready(*m.env.city, key, m.env.nearEdges, doorSide); geo::pots::sweep(doorSide.marks, h, false); std::vector<geo::fine::Mark> more; geo::pots::street(more, doorSide, out->fine.get(), h); doorSide.marks.insert(doorSide.marks.end(), more.begin(), more.end()); } if (m.ground.city && gq::cfg().parked && !std::getenv("GP_NOPARKED")) { auto sts = geo::stallsIn(*m.ground.city, key); if (!m.simpleGround && furn::on() && !std::getenv("GP_NOWORKS")) { geo::works::claim(sts); geo::works::lay(doorSide.marks, sts, m.ground.paris, [&](double x, double z) { return m.env.heightAt(x, z); }); } for (geo::Stall& st : sts) if (st.occupied) out->stalls.push_back(std::move(st)); }   // road works in some kerb bays
+        if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
         // fringe.ts massing (render/fringe.ts fringeLayer.build): the tile's `lod: far` buildings as plain walls in the style's FAR page (key "<style>-far") and the roof in the style's own;
         // the TS's non-merged fallback path (geo/fringe.hpp massing merge=false). Tile data only the bake's far ring has.
         if (gq::cfg().fringe && !std::getenv("GP_NOFRINGE")) {
@@ -1193,7 +1195,7 @@ void RidePort::_job() {
           for (const std::string& gk : m.ground.groundRe) { int x = 0, z = 0; if (std::sscanf(gk.c_str(), "%d,%d", &x, &z) == 2 && m.claimed.erase({x, z})) m.rebuilds++; }
           m.ground.groundRe.clear();
         }
-        if (m.ground.city && gq::cfg().parked && !std::getenv("GP_NOPARKED")) for (geo::Stall& st : geo::stallsIn(*m.ground.city, key)) if (st.occupied) out->stalls.push_back(std::move(st));
+        if (out->stalls.empty() && m.ground.city && gq::cfg().parked && !std::getenv("GP_NOPARKED")) for (geo::Stall& st : geo::stallsIn(*m.ground.city, key)) if (st.occupied) out->stalls.push_back(std::move(st));
         if (const geo::TileData* td = city.tileAt(key)) {  // life.addStops / addRails (game.ts:1778): the tile's railways and tram stops
           out->waters = cityport::waterOf(*td);
           out->sky = cityport::skyOf(*td, gq::cfg().birds && !std::getenv("GP_NOBIRDS"));

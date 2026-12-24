@@ -9,11 +9,17 @@ const float AS_CLOUD = 0.20;
 const float AS_TRACK = 0.16;      // wheel tracks: paler and smoother
 const float AS_OIL = 0.58;        // how dark a stain is; its cell, m; the share of cells with one
 const float AS_OIL_M = 5.5;
-const float AS_OIL_ODDS = 0.42;
+const float AS_OIL_ODDS = 0.50;
+const float AS_OIL_BIG = 0.80;    // m: the radius of the largest stain
 const float AS_CRACK_W = 0.014;   // m
 const float AS_CRACK = 0.88;
-const float AS_POUR_W = 0.055;    // a crack poured shut, m wide
+const float AS_POUR_W = 0.095;    // a crack poured shut, m wide
 const float AS_POUR = 0.52;
+const float AS_RUN = 0.55;        // the share of 26 m of street with a poured seam that wanders along the lane; its width, m
+const float AS_RUN_W = 0.10;
+const float AS_CRAZE = 0.30;      // crazed areas: the share of 7 m squares with one; the size of a piece, m
+const float AS_CRAZE_M = 0.17;
+const float AS_SPRAY = 0.14;      // the share of 9 m squares with a sprayed mark
 const float AS_TRENCH_M = 23.0;   // m of street a trench may lie in; the share that have one
 const float AS_TRENCH = 0.40;
 const float AS_SCAN = 0.60;       // how much of the scanned grain, and of the broad scanned stains
@@ -52,11 +58,22 @@ AsOut as_look(vec2 p, float half_, float px, float track, float oily, float kerb
   c *= 1.0 + AS_TRACK * track * (0.5 + old_); rough -= 0.10 * track; c *= 1.0 - 0.22 * oily * smoothstep(0.3, 0.7, tr_noise(p * vec2(1.6, 0.35) + 77.0));
   if (half_ > 2.4) { float k = floor(p.y / 28.0), h = tr_hash(vec2(k, 211.0)); if (h < AS_SKID) { float y = p.y - (k + 0.15) * 28.0, L = 5.0 + 9.0 * fract(h * 77.0), t = y / L, x = p.x - (fract(h * 311.0) - 0.5) * half_ * 1.1 - (fract(h * 91.0) - 0.5) * 1.6 * t * t; float two = fract(h * 57.0) < 0.5 ? abs(abs(x) - 0.76) : abs(x), s = (1.0 - smoothstep(0.07, 0.10 + px, two)) * smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.93, 1.0, t)) * (0.55 + 0.45 * tr_noise(vec2(p.x * 40.0, p.y * 1.2))); c *= 1.0 - AS_SKID_DARK * s; rough -= 0.12 * s; } }
   // stains: dark ragged spots with drips round them
-  { vec2 k = floor(w2 / AS_OIL_M); float h = tr_hash(k + 3.0); if (h < AS_OIL_ODDS) { vec2 m_ = (k + 0.3 + 0.4 * vec2(fract(h * 37.0), fract(h * 91.0))) * AS_OIL_M, e = w2 - m_; float r = mix(0.10, 0.48, fract(h * 13.0) * fract(h * 29.0)), rag = tr_noise(w2 * 3.4 + 2.0) + 0.5 * tr_noise(w2 * 11.0), d = length(e * vec2(1.0, 0.75 + 0.5 * fract(h * 57.0))) + r * 0.9 * (rag - 0.75); float s = (1.0 - smoothstep(r * 0.72, r + px, d)) + 0.5 * (1.0 - smoothstep(0.55, 0.62, tr_noise(w2 * 9.0 + 40.0) * 0.6 + length(e) / (r * 5.0))) * 0.8; s = clamp(s, 0.0, 1.0); c *= 1.0 - AS_OIL * s; rough -= 0.22 * s; } }
+  { vec2 k = floor(w2 / AS_OIL_M); float h = tr_hash(k + 3.0); if (h < AS_OIL_ODDS) { vec2 m_ = (k + 0.3 + 0.4 * vec2(fract(h * 37.0), fract(h * 91.0))) * AS_OIL_M, e = w2 - m_; float r = mix(0.10, AS_OIL_BIG, fract(h * 13.0) * fract(h * 29.0)), rag = tr_noise(w2 * 3.4 + 2.0) + 0.5 * tr_noise(w2 * 11.0), d = length(e * vec2(1.0, 0.75 + 0.5 * fract(h * 57.0))) + r * 0.9 * (rag - 0.75); float s = (1.0 - smoothstep(r * 0.72, r + px, d)) + 0.5 * (1.0 - smoothstep(0.55, 0.62, tr_noise(w2 * 9.0 + 40.0) * 0.6 + length(e) / (r * 5.0))) * 0.8; s = clamp(s, 0.0, 1.0); c *= 1.0 - AS_OIL * s; rough -= 0.22 * s; } }
   // cracks: thin ones where the tar is old, some poured shut
   if (px < 0.12) { float where_ = smoothstep(0.42, 0.54, tr_noise(w2 * 0.17 + 61.0)) * (0.35 + 0.65 * old_) * (1.0 - own); if (where_ > 0.01) { float d = as_line(w2, 0.42, 13.0), w = AS_CRACK_W * (0.5 + tr_noise(w2 * 2.1)), k = as_cover(d, w, px) * where_; c *= 1.0 - AS_CRACK * k; c *= 1.0 + 0.10 * where_ * as_cover(d, 0.05, px) * (1.0 - k); }
-    float pw = smoothstep(0.50, 0.55, tr_noise(w2 * 0.09 + 7.0)); if (pw > 0.01) seam = max(seam, pw * as_cover(as_line(w2 + 40.0, 0.19, 87.0), AS_POUR_W * (0.7 + 0.6 * tr_noise(w2 * 3.0)), px)); }
+    float pw = smoothstep(0.47, 0.52, tr_noise(w2 * 0.09 + 7.0)) * smoothstep(0.10, 0.35, old_); if (pw > 0.01) seam = max(seam, pw * as_cover(as_line(w2 + 40.0, 0.19, 87.0), AS_POUR_W * (0.7 + 0.6 * tr_noise(w2 * 3.0)), px)); }
+  if (half_ > 1.8) { float k = floor(p.y / 26.0), h = tr_hash(vec2(k, 307.0 + floor(half_ * 7.0))); if (h < AS_RUN * smoothstep(0.10, 0.5, old_)) {   // one long seam: it wanders, breaks off, begins anew
+      float y = p.y - k * 26.0, x0 = (fract(h * 91.0) - 0.5) * half_ * 1.3 + 1.5 * (tr_noise(vec2(p.y * 0.17, h * 50.0)) - 0.5) + 0.30 * (tr_noise(vec2(p.y * 0.9, h * 70.0)) - 0.5) + 0.07 * (tr_noise(vec2(p.y * 5.0, h * 90.0)) - 0.5), ends = smoothstep(0.3, 0.8, y - 4.0 * fract(h * 37.0)) * (1.0 - smoothstep(-0.8, -0.3, y - 26.0 + 5.0 * fract(h * 53.0)));
+      seam = max(seam, ends * (1.0 - own) * as_cover(abs(p.x - x0), AS_RUN_W * (0.6 + 0.8 * tr_noise(vec2(p.y * 2.3, h * 20.0))), px)); } }
+  if (px < 0.05) { vec2 k = floor(w2 / 7.0); float h = tr_hash(k + 823.0); if (h < AS_CRAZE * smoothstep(0.35, 0.75, old_)) {   // crazed like a crocodile's back
+      vec2 e = w2 - (k + 0.35 + 0.3 * vec2(fract(h * 77.0), fract(h * 191.0))) * 7.0; float on = 1.0 - smoothstep(0.75, 1.15, length(e * vec2(1.0, 0.62)) / 1.25 + 0.7 * (tr_noise(w2 * 1.7) - 0.5)); if (on > 0.01) {
+        vec2 u = w2 / AS_CRAZE_M + 0.35 * vec2(tr_noise(w2 * 9.0), tr_noise(w2 * 9.0 + 40.0)), b = floor(u); float d1 = 9.0, d2 = 9.0, id = 0.0; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 q_ = b + vec2(float(i), float(j)); float a = tr_hash(q_ + 5.0); float d = length(q_ + 0.15 + 0.7 * vec2(a, fract(a * 57.0)) - u); if (d < d1) { d2 = d1; d1 = d; id = a; } else if (d < d2) d2 = d; }
+        float g_ = as_cover((d2 - d1) * 0.5 * AS_CRAZE_M, 0.011, px); c *= 1.0 + on * 0.16 * (id - 0.5); c *= 1.0 - 0.80 * on * g_; o.lean *= 1.0 - 0.5 * on * g_; } } }
   c = mix(c, vec3(0.036, 0.035, 0.036), seam * AS_POUR * 1.3); rough = mix(rough, 0.52, seam); o.lean *= 1.0 - seam;
+  if (px < 0.06) { vec2 k = floor(w2 / 9.0); float h = tr_hash(k + 607.0); if (h < AS_SPRAY) {   // what the utilities spray: a loose ring, an arrow, a T, a dashed run
+      float a = fract(h * 313.0) * 6.2832, ty = fract(h * 97.0) * 4.0; vec2 cs = vec2(cos(a), sin(a)), e = w2 - (k + 0.3 + 0.4 * vec2(fract(h * 77.0), fract(h * 191.0))) * 9.0, u = vec2(dot(e, cs), dot(e, vec2(-cs.y, cs.x))); u += 0.05 * (vec2(tr_noise(w2 * 5.0), tr_noise(w2 * 5.0 + 9.0)) - 0.5); vec2 v_ = abs(u); float d = 9.0;
+      if (ty < 1.0) d = abs(length(u * vec2(1.0, 1.25)) - 0.30); else if (ty < 2.0) d = min(max(v_.y, v_.x - 0.42), max(abs(v_.y - (0.42 - u.x)) * 0.7, max(0.24 - u.x, u.x - 0.42))); else if (ty < 3.0) d = min(max(v_.y, v_.x - 0.30), max(abs(u.x - 0.30), v_.y - 0.22)); else d = v_.x < 2.2 ? max(v_.y, abs(fract(u.x / 0.7) - 0.5) * 0.7 - 0.20) : 9.0;
+      float s = (1.0 - smoothstep(0.016, 0.038 + px, d)) * smoothstep(0.2, 0.55, tr_noise(w2 * 26.0) + 0.25), t = fract(h * 41.0) * 4.0; vec3 ink = t < 1.7 ? vec3(0.60, 0.13, 0.03) : t < 2.5 ? vec3(0.50, 0.03, 0.03) : t < 3.2 ? vec3(0.50) : vec3(0.05, 0.17, 0.45); c = mix(c, ink, 0.66 * s); } }
   // the gutter: soil, sand and black damp
   float dirt = kerb_ * smoothstep(0.15, 0.7, 0.55 * tr_noise(p * vec2(3.0, 0.8) + 9.0) + 0.6 * tr_noise(p * vec2(9.0, 5.0)) + 0.25 * kerb_ - 0.1); c = mix(c, AS_SOIL * (0.7 + 0.6 * s2), AS_DIRT * dirt); c *= 1.0 - 0.25 * kerb_ * kerb_;
   if (half_ > 2.0 && px < 0.10) {   // an iron grate in the gutter

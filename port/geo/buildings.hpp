@@ -28,6 +28,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "roofs.hpp"
+#include "sf_rooftops.hpp"
 
 namespace geo {
 
@@ -1148,6 +1149,11 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
     if (d1) ctx.dormerUV = DormerUV{d1->u0, d1->v0, d1->u1, d1->v1};
     const auto scape = addRoofscape(out, ring, drawn, *roofscape, ctx);
     if (facade_fine::COLLECT) for (const auto& q : scape.dormers) facade_fine::dormer(ring, plan, q.x, q.z, q.y, 1.2, 1.5);   // (port)
+  }
+  if (sf_rooftops::ON && drawn.shape == "flat") {   // (port) San Francisco's roofline (sf_rooftops.hpp)
+    int foot = -1; bool gabled = false; const auto gable = plan.dress ? plan.dress->gable : std::optional<bool>();
+    for (size_t i = 0; i < ring.size(); i++) { if (roles[i].foot == 1 || roles[i].foot == 2) foot = (int)i; if (roles[i].front && (gable ? *gable : plan.top == "gable")) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; gabled = std::hypot(q.x - p.x, q.z - p.z) <= (gable && *gable ? 12 : 9.5); } }   // (as facade.hpp gableOn)
+    sf_rooftops::build(out, ring, !holes.empty(), plan, foot, gabled, eaves, seed);
   }
 }
 

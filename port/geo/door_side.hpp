@@ -26,6 +26,7 @@ TUNE(double, FRONT_FREE, 1.8); TUNE(double, FRONT_DEEP, 1.4); TUNE(double, FRONT
 TUNE(double, FRONT_GARDEN, 0.8); TUNE(double, FRONT_TIGHT, 0.2); TUNE(double, FRONT_TIGHT_TALL, 0.8); TUNE(double, FRONT_RUN, 0.6);   // m: from this depth a garden fence or pickets, else low iron this far from the wall, its height (share of the area fence's), the shortest piece
 TUNE(double, DS_KERB, 0.15);        // m: a pavement over the ground
 TUNE(double, DS_PIPE, 0.75); TUNE(double, DS_CELLAR, 0.45); TUNE(double, DS_HATCH, 0.40); TUNE(double, DS_METER, 0.65); TUNE(double, DS_LAMP, 0.30); TUNE(double, DS_POTS, 0.16); TUNE(double, DS_SCRAPER, 0.25); TUNE(double, DS_BOX, 0.60);   // how many fronts have one
+TUNE(double, DS_BARE, 4.4);   // m of street wall without anything on it
 TUNE(double, DS_STEP_PAVE, 1.7); TUNE(double, DS_STOOP_PAVE, 3.3); TUNE(double, DS_STOOP, 1.36); TUNE(double, DS_STEEP, 0.35);   // m: the pavement a flight of steps needs, its landing, how much a front's ground may fall over a door's width
 inline const std::vector<fine::Tint> PARIS_DOORS{{.075, .15, .12}, {.085, .12, .22}, {.24, .06, .06}, {.21, .13, .07}, {.065, .065, .07}, {.30, .19, .10}, {.19, .24, .28}, {.36, .35, .31}};
 inline const std::vector<fine::Tint> SF_DOORS{{.42, .08, .06}, {.07, .18, .16}, {.08, .11, .24}, {.30, .17, .08}, {.07, .07, .075}, {.70, .67, .58}, {.52, .33, .06}, {.24, .30, .22}};
@@ -41,6 +42,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
   for (const auto& s : w.spans) taken.push_back({s.t0 - .15, s.t1 + .15});
   const auto buried = [&] { for (const Cell& c : w.cells) if (c.element == "buried" && c.y0 < .5 && c.y1 > .5) taken.push_back({c.x0, c.x1}); };   // (after a San Francisco house's own door: that one stands at the pavement, however the street climbs, while the storey leaves it the height)
   if (paris || (plan.ground != "garage" && plan.ground != "stoop" && plan.ground != "recessed")) buried();
+  const auto buriedAt = [&](double t, double h) { return std::fabs(foot(t - h) - foot(t + h)) > DS_STEEP; };   // (the ground falls too much over a gate's breadth)
   std::vector<double> piers; std::vector<const Cell*> low; for (const Cell& c : w.cells) if (c.y0 < .5 && c.element != "buried" && c.element != "plinth") { low.push_back(&c); const auto& e = c.element; const auto is = [&](const char* q) { return e.find(q) != std::string::npos; }; if (is("/shop") || is("/glazed") || is("/garage") || is("/arcade") || is("/recessed")) taken.push_back({c.x0, c.x1}); else if (c.x0 > .5) piers.push_back(c.x0); }
   { Low q{ax, az, ux, uz, nx, nz, len, pave, seed, {}}; for (const Cell* c : low) if (c->element.find("/shop") != std::string::npos || c->element.find("/glazed") != std::string::npos) q.shops.push_back({c->x0, c->x1}); if (!q.shops.empty()) S.lows.push_back(std::move(q)); }
   // San Francisco's garage doors, one kind and colour a house (garage_doors.hpp), over the painted one
@@ -90,6 +92,16 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
     if (r() < DS_HATCH && !piers.empty()) { const double at = piers[(size_t)std::floor(r() * (double)piers.size())]; if (free_(at, .22)) put(fine::METER_HATCH, at, foot(at) + .45, .015, r() < .5 ? fine::Tint{.52, .50, .46} : fine::Tint{.36, .37, .36}); } }
   else { if (r() < DS_METER) { const double at = r() < .5 ? .75 : len - .75; if (free_(at, .3)) { const int n = 1 + (int)(r() * 3); for (int k = 0; k < n; k++) { const double x = at < len / 2 ? at + k * .42 : at - k * .42; if (free_(x, .2)) put(fine::METER_BOX, x, foot(x) + .9, .015); } taken.push_back({at - 1.2, at + 1.2}); } }
     if (r() < DS_CELLAR) for (const Cell* c : low) { const double m = (c->x0 + c->x1) / 2; if (c->x1 - c->x0 > 1.3 && foot(m) - baseY < .3 && free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + .08, .015, {.50, .48, .44}); taken.push_back({m - .5, m + .5}); } } }
+  // San Francisco: a long stretch of bare wall on a street gets what belongs there: a steel service door, a roller shutter, meters, a cellar's vent
+  if (!paris && pave > 0 && len > DS_BARE) {
+    std::vector<Gap> open = taken; for (const Cell* c : low) if (c->element.find("/window") != std::string::npos || c->element.find("/stoop") != std::string::npos || c->element.find("/carriage") != std::string::npos) open.push_back({c->x0, c->x1});
+    std::sort(open.begin(), open.end(), [](const Gap& a, const Gap& b) { return a.a < b.a; }); std::vector<Gap> bare; double e = .2; for (const Gap& g : open) { if (g.a - e > DS_BARE) bare.push_back({e, g.a}); e = std::max(e, g.b); } if (len - .2 - e > DS_BARE) bare.push_back({e, len - .2});
+    int i = (int)(sf_houses::hash01(seed, 0x6b01) * 4); for (const Gap& g : bare) { const int n = std::max(1, (int)std::floor((g.b - g.a) / 4.2)); for (int k = 0; k < n; k++, i++) { const double m = g.a + (g.b - g.a) * (k + .5) / n, f = foot(m) - DS_KERB, room = baseY + y1 - .25 - f, h = sf_houses::hash01(seed + k, 0x6b02);
+      const fine::Tint steel = h < .4 ? fine::Tint{.30, .32, .33} : h < .7 ? fine::Tint{.20, .26, .24} : fine::Tint{.46, .45, .42};
+      if (i % 4 == 0 && room > 2.0 && free_(m, .6)) { put(fine::FRONT_DOOR, m, f + .03, .02, steel, steel, std::min(2.2, room / 1.035) / 2.45, .8); if (h < .6) put(fine::DOOR_LAMP, m, f + 2.35, .04); taken.push_back({m - .6, m + .6}); }
+      else if (i % 4 == 2 && room > 2.2 && !buriedAt(m, 1.4) && free_(m, 1.45)) { put(fine::GARAGE_DOOR + 6, m, f + .02, .02, steel, steel, std::min(2.45, room) / 2.33, 1); taken.push_back({m - 1.45, m + 1.45}); }
+      else if (i % 4 == 1 && free_(m, .75)) { for (int j = -1; j <= 1; j++) put(fine::METER_BOX, m + j * .45, foot(m + j * .45) + .9, .015); taken.push_back({m - .75, m + .75}); }
+      else if (free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + .08, .015, {.40, .40, .39}); taken.push_back({m - .5, m + .5}); } } } }
 }
 }  // namespace door_side
 }  // namespace geo

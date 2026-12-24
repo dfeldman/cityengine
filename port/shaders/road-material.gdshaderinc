@@ -628,13 +628,14 @@ void fragment() {
       if (hh < 0.4200) {
         float ha = (hc + 0.3 + 0.4 * fract(hh * 7.7)) * 31.0000;
         float hx = (fract(hh * 13.3) < 0.5 ? -1.0 : 1.0) * vHalf * (0.25 + 0.4 * fract(hh * 4.1));
-        float r = length(vec2(along - ha, across - hx));
-        float fw = fwA + fwC;
-        float disc = 1.0 - smoothstep(0.3300 - fw, 0.3300 + fw, r);
-        float hatch = step(0.5, fract((along + across) * 7.0)) * (1.0 - smoothstep(0.02, 0.06, fw));
-        vec3 iron = bjs_v3(dot(base, vec3(0.333))) * vec3(0.8, 0.76, 0.72) * (0.85 + 0.25 * hatch);
+        float fw = fwA + fwC, kind_ = fract(hh * 57.0);   // alone; a second and a small one beside it; the first in a square of newer tar
+        vec2 mp = vec2(along - ha, across - hx); float r = length(mp), disc = 1.0 - smoothstep(0.3300 - fw, 0.3300 + fw, r), rim_ = line(r - 0.3300, 0.05, fw);
+        if (kind_ > 0.30) { float sq = max(abs(mp.x), abs(mp.y)) - 0.62; base *= 1.0 - 0.24 * (1.0 - smoothstep(-fw, fw, sq)) * (kind_ > 0.62 ? 1.0 : 0.0); base *= 1.0 - 0.45 * line(sq, 0.05, fw) * (kind_ > 0.62 ? 1.0 : 0.0); }
+        if (kind_ < 0.55) { vec2 m2 = mp - vec2(1.15 + kind_, -0.35), m3 = mp - vec2(0.55, 0.75); float r2 = length(m2), q3 = max(abs(m3.x), abs(m3.y)); disc = max(disc, max(1.0 - smoothstep(0.30 - fw, 0.30 + fw, r2), 1.0 - smoothstep(0.11 - fw, 0.11 + fw, q3))); rim_ = max(rim_, max(line(r2 - 0.30, 0.05, fw), line(q3 - 0.11, 0.03, fw))); r = min(r, r2); }
+        float near_ = 1.0 - smoothstep(0.02, 0.06, fw), hatch = kind_ < 0.5 ? step(0.5, fract((along + across) * 7.0)) : step(0.5, fract(r * 13.0)); hatch = mix(0.5, hatch, near_);
+        vec3 iron = bjs_v3(dot(base, vec3(0.333))) * vec3(0.74, 0.69, 0.64) * (0.78 + 0.36 * hatch);
         base = mix(base, iron, disc);
-        base *= 1.0 - line(r - 0.3300, 0.06, fw) * 0.5;
+        base *= 1.0 - rim_ * 0.6;
         gloss += disc * 0.8;
       }
     }

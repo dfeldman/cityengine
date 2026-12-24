@@ -13,6 +13,7 @@ TUNE(double, SFH_GARAGE_EVERY, 5);        // bays a garage in a front wider than
 TUNE(double, SFH_STOOP_PAVE, 3.3); TUNE(double, SFH_STOOP_STOREY, 3.85);   // m: the pavement and the ground storey a flight of steps needs (door_side.hpp DS_STOOP)
 TUNE(double, SFH_ROOFS, 0);               // 1: pitched roofs on (not looked at yet: build/live/notes/odds.md PLAN)
 TUNE(double, SFH_SEAT, 1); TUNE(double, SFH_SEAT_TOL, 0.55); TUNE(double, SFH_SEAT_MIN, 3.4);   // a house on a slope stands at its street front's ground (0: at its lowest corner); m: what the ground may climb over that height along the front; the least wall left over it
+TUNE(double, SFH_LOW, 6.0); TUNE(double, SFH_LOW_AREA, 65);   // m: a garage house lower than this gets its second storey; m2: smaller ones are sheds
 TUNE(double, SFH_PIECE, 5.2);              // m: a front piece shorter than this leaves the garage to the next piece
 TUNE(double, SFH_PITCH, 0.36);            // rise of a pitched roof over the house's breadth
 TUNE(double, SFH_ROOF_VICTORIAN, 0.65); TUNE(double, SFH_ROOF_EDWARDIAN, 0.22); TUNE(double, SFH_ROOF_STUCCO, 0.18);   // the share with one

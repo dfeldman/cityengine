@@ -1358,6 +1358,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   double usable = wallLength - 2 * minMargin;
   int bays = (int)jsMax(0, jsRound(usable / plan.bayWidth));
   while (bays > 0 && usable / bays < MIN_BAY) bays--;
+  if (FRONTS && role.foot && bays == 1 && usable > 3.55 && (plan.ground == "garage" || plan.ground == "stoop")) bays = 2;   // (port) a San Francisco house's door has a garage or a window beside it
 
   auto cell = [&](double x0, double x1, double y0, double y1, const std::string& element, double variant) {
     Cell c; c.x0 = x0; c.x1 = x1; c.y0 = y0; c.y1 = y1; c.element = element; c.variant = variant; return c;
