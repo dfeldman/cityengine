@@ -167,7 +167,7 @@ struct BuildingCall {
   PackedBuilding b;                       // after sliverTamed (a copy)
   Ring ring;                              // simplifyRing(unpackPoints(b0.ring))
   double foot = 0;
-  std::string styleId; marin::Pick marin;   // (port) marin: the house's kind across the Golden Gate
+  std::string styleId; marin::Pick marin; bool marinLow = false;   // (port) marin: the house's kind across the Golden Gate
   const Special* special = nullptr;
   std::optional<AppearanceLook> look;
   std::optional<double> height, minHeight;
@@ -319,6 +319,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   // (a raised deck through the footprint: the building stands under it, render/deck-cap.ts)
   std::optional<double> height = height0;
   if (height0) height = capUnderDecks(b.ring, *height0, b.minHeight.value_or(0), foot, env.nearEdges);
+  if (c.marin.kind && c.marin.kind != marin::SHOPS && height) { double lo = 1e18, hi = -1e18; for (const P2& p : ring) { const double h = heightAt(p.x, p.z); lo = std::min(lo, h); hi = std::max(hi, h); } const double was = *height; height = marin::heightOf(ringArea(b.ring), was, hi - lo, b.id); c.marinLow = *height < was - .5; }
   c.height = height;
   // (a pump canopy's edge is a fascia a metre deep, whatever thin slab the map gives it)
   std::optional<double> minHeight;
@@ -340,7 +341,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (attic) {
     osm.levels = jsMin(atticN, atticCap); osm.stretch = atticN > atticCap; osm.height = *height - b.roofHeight; osm.minHeight = minHeight; osm.noShops = b.noShops; osm.tiny = tinyHouse(b); osm.attic = true;
   } else {
-    osm.levels = lv ? lv : b.levels;  // `lv ?? b.levels`
+    osm.levels = lv ? lv : c.marinLow ? std::optional<double>() : b.levels;  // `lv ?? b.levels`
     osm.height = height; osm.minHeight = minHeight; osm.stretch = (b.stretch && *b.stretch) || lvT; osm.noShops = b.noShops; osm.tiny = tinyHouse(b);
   }
   std::vector<Palette> own;

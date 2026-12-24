@@ -104,6 +104,7 @@ static void turnsUpdate() {
     for (size_t i = 0; i < l.at.size(); i++) { if (i) s += (l.at[i] - l.at[i - 1]).length(); Color q = c; q.a = most * std::min(1.f, std::max(0.f, (s - TURN_FROM) / TURN_IN)); for (int j = 0; j < 2; j++) { r.c.set(first + 2 * (int)i + j, q); r.uv.push_back(Vector2((j ? -.5f : .5f) * TURN_W, whole - s)); } }
   }
   r.show(turnNode, "turns", "res://shaders/port/turn-arrow.gdshader");
+  if (std::getenv("GP_TURNLOG")) { const auto p = ride->place(); std::fprintf(stderr, "TURNS %s lines %d verts %d uv %d him %.1f %.1f %.1f", key.c_str(), (int)ls.size(), (int)r.v.size(), (int)r.uv.size(), p.x, p.ok ? ride->ground(p.x, p.z) : -1.0, p.z); for (auto& l : ls) std::fprintf(stderr, " | %d%s %.1f %.1f %.1f (%.1f)", l.turn, l.chosen ? "*" : "", l.at[0].x, l.at[0].y, l.at[0].z, ride->ground(l.at[0].x, l.at[0].z)); std::fprintf(stderr, "\n"); }
 }
 
 // ---- paused: the camera turns round, slides over and closes in on a point ----

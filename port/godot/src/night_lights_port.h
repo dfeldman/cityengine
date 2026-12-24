@@ -18,6 +18,11 @@ inline geo::MeshBuilder body(int kind) {
   if (kind == nl::FR_BOLLARD) { prism(m, 0, 0, -0.1, 0.05, 0.075, 8, green, B); prism(m, 0, 0, 0.05, 0.56, 0.05, 8, green, B); prism(m, 0, 0, 0.56, 0.67, 0.046, 8, lens, E); prism(m, 0, 0, 0.67, 0.71, 0.066, 8, green, B, 0.03); }
   else if (kind == nl::US_HOOD) { prism(m, 0, 0, -0.1, 0.45, 0.018, 6, bronze, B); prism(m, 0, 0, 0.45, 0.50, 0.035, 6, lens, E); prism(m, 0, 0, 0.50, 0.57, 0.13, 10, bronze, B, 0.025); }
   else if (kind == nl::POLE) { prism(m, 0, 0, -0.1, 0.03, 0.13, 10, black, B); prism(m, 0, 0, 0.03, nl::TERRACE_POLE + 0.03, 0.02, 6, black, B); }
+  else if (kind == nl::MAST_FR || kind == nl::MAST_US) {   // a fluted post on a stepped foot, a lantern with a cap (French, dark green) or an acorn globe (American, black)
+    const bool fr = kind == nl::MAST_FR; const geo::Rgb c = fr ? green : black; const double H = nl::MAST_HIGH; prism(m, 0, 0, -0.15, 0.12, 0.17, 8, c, B); prism(m, 0, 0, 0.12, 0.75, 0.10, 8, c, B, 0.07); prism(m, 0, 0, 0.75, 0.82, 0.095, 8, c, B); prism(m, 0, 0, 0.82, H - 0.30, 0.05, 8, c, B, 0.036); prism(m, 0, 0, H - 0.30, H - 0.22, 0.11, 8, c, B, 0.13);
+    if (fr) { prism(m, 0, 0, H - 0.22, H + 0.20, 0.12, 6, lens, E, 0.19); prism(m, 0, 0, H + 0.20, H + 0.38, 0.22, 6, c, B, 0.05); prism(m, 0, 0, H + 0.38, H + 0.50, 0.025, 6, c, B); }
+    else { prism(m, 0, 0, H - 0.22, H + 0.02, 0.12, 10, lens, E, 0.19); prism(m, 0, 0, H + 0.02, H + 0.26, 0.19, 10, lens, E, 0.07); prism(m, 0, 0, H + 0.26, H + 0.36, 0.06, 8, c, B, 0.01); }
+  }
   else { prism(m, 0, 0, -0.1, 0.06, 0.03, 6, black, B); prism(m, 0, 0, 0.06, 0.20, 0.05, 8, black, B, 0.07); prism(m, 0, 0, 0.20, 0.205, 0.06, 8, lens, E); }
   return m;
 }
@@ -75,7 +80,7 @@ inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, 
   const double diag = T / C * 0.71;
   for (size_t v = 0; v + 3 < o.bulbs.positions.size() / 3; v += 4) { geo::MeshBuilder& b = bulbs[cell(o.bulbs.positions[v * 3], o.bulbs.positions[v * 3 + 2])]; const uint32_t at = (uint32_t)(b.positions.size() / 3); b.positions.insert(b.positions.end(), &o.bulbs.positions[v * 3], &o.bulbs.positions[v * 3] + 12); b.colors.insert(b.colors.end(), &o.bulbs.colors[v * 4], &o.bulbs.colors[v * 4] + 16); b.uvs.insert(b.uvs.end(), &o.bulbs.uvs[v * 2], &o.bulbs.uvs[v * 2] + 8); b.indices.insert(b.indices.end(), {at, at + 1, at + 2, at, at + 2, at + 3}); }
   for (const auto& w : o.wires) wire(wires[cell(w[0], w[2])], w);
-  const geo::MeshBuilder kinds[4] = {body(0), body(1), body(2), body(3)}; for (const auto& s : o.stands) append(stands, kinds[s.kind], s.x, s.y, s.z, s.yaw);
+  const geo::MeshBuilder kinds[6] = {body(0), body(1), body(2), body(3), body(4), body(5)}; for (const auto& s : o.stands) append(stands, kinds[s.kind], s.x, s.y, s.z, s.yaw);
   const std::string tag = dark ? "glow" : "day"; long tris = (long)stands.indices.size() / 3;
   for (size_t i = 0; i < bulbs.size(); i++) { const std::string at = key + ":" + std::to_string(i); add(out, "nl:bulbs:" + at, "nightBulb", tag, bulbs[i], false, (dark ? BULBS_FAR : WIRES_FAR) + diag); add(out, "nl:wires:" + at, "wires", "", wires[i], true, WIRES_FAR + diag); tris += (long)(bulbs[i].indices.size() + wires[i].indices.size()) / 3; }
   add(out, "nl:stands:" + key, "cartoonStatic", "solid", stands, true, STANDS_FAR + T * 0.71);

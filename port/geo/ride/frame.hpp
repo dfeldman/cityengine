@@ -239,7 +239,8 @@ class RiderFrame {
     camHeading += d * jsMin(1, dt * 4.5);
     const double fx = std::sin(camHeading), fz = std::cos(camHeading);
     const bool high = false, riding = f.onBoard.has_value(), onCable = riding && f.onBoard->cable;
-    camSide += ((onCable && !high ? 4.2 : 0) - camSide) * jsMin(1, dt * 3);
+    constexpr double CABLE_SIDE = 1.9;   // PORT-ONLY (was 4.2: over the pavement, through its trees and lamp posts)
+    camSide += ((onCable && !high ? CABLE_SIDE : 0) - camSide) * jsMin(1, dt * 3);
     const double centring = -0.85 * nav.sideOffset();
     camCentre += ((riding || high ? 0 : !nav.fast ? centring : tucked ? jsMax(-1.2, jsMin(1.2, centring)) : 0) - camCentre) * jsMin(1, dt * 1.5);
     const double through = f.through;

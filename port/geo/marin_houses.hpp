@@ -28,6 +28,10 @@ inline double toStrip(double x, double z) {   // downtown Bridgeway, south to no
   static const double L[6][2] = {{37.8536, -122.4796}, {37.8549, -122.4794}, {37.8557, -122.4788}, {37.8566, -122.4787}, {37.8577, -122.4803}, {37.8590, -122.4822}};
   through::Way w; for (const auto& q : L) { const Point p = handProj->toLocal({q[0], q[1]}); w.p.push_back({p.x, p.z}); } return through::toWay(w, x, z);
 }
+TUNE(double, MARIN_LIGHT, 1.32);           // the paints below, lighter by this (the scan of a boarded wall takes it away again)
+TUNE(double, MARIN_LOW, 6.0); TUNE(double, MARIN_LOW_MORE, 2.7);   // m: a house of up to 260 m2 is this high over the top of its ground, some that much higher (the map says 12 m of most)
+inline std::string lighter(const std::string& hex, double k) { const long v = std::strtol(hex.c_str() + 1, nullptr, 16); char b[8]; std::snprintf(b, 8, "#%02x%02x%02x", (int)std::min(235., (v >> 16 & 255) * k), (int)std::min(235., (v >> 8 & 255) * k), (int)std::min(235., (v & 255) * k)); return b; }
+inline double heightOf(double area, double height, double fall, double seed) { return area > 260 ? height : std::min(height, MARIN_LOW + MARIN_LOW_MORE * sf_houses::hash01(seed, 0xc209) + .8 * fall); }
 inline Palette paint(const char* wall, const char* trim, const char* roof, const char* accent) { Palette p; p.wall = wall; p.trim = trim; p.roof = roof; p.accent = accent; return p; }
 inline const std::vector<Palette>& paintsOf(Kind k) {
   static const char *W = "#dedbd2", *O = "#e6e2d6", *D = "#4c4038", *G = "#5b5a55", *B = "#5a4c40", *C = "#4b4a49";   // white and off-white trim, dark trim; grey, brown, charcoal roofs
@@ -50,12 +54,12 @@ inline Pick pick(double x, double z, const std::string& style, double area, doub
   else if (steep) P.kind = a < .30 ? SHINGLE : a < .52 ? BOARDS : a < .84 ? MODERN : a < .92 ? CRAFTSMAN : STUCCO;
   else P.kind = a < .26 ? SHINGLE : a < .50 ? BOARDS : height < 8.5 && a < .74 ? CRAFTSMAN : a < .74 ? SHINGLE : a < .83 ? VICTORIAN : a < .92 ? STUCCO : MODERN;
   static const char* STYLE[] = {"", "capecod", "presidio", "presidio", "bauhaus", "victorian", "stucco", "shopflats", "capecod"}; P.style = STYLE[P.kind];
-  const auto& v = paintsOf(P.kind); P.paint = v[std::min(v.size() - 1, (size_t)(h(2) * (double)v.size()))]; const double r = h(3); P.eave = MARIN_EAVE;
+  const auto& v = paintsOf(P.kind); P.paint = v[std::min(v.size() - 1, (size_t)(h(2) * (double)v.size()))]; if (P.kind != VICTORIAN && P.kind != STUCCO) P.paint.wall = lighter(P.paint.wall, P.kind == SHINGLE ? 1 + (MARIN_LIGHT - 1) * .6 : (double)MARIN_LIGHT); const double r = h(3); P.eave = MARIN_EAVE;
   switch (P.kind) {
     case SHINGLE: P.roof = r < .72 ? "gabled" : "hipped"; P.rise = .50 + .25 * h(4); break;
     case BOARDS: P.roof = r < .60 ? "gabled" : r < .85 ? "hipped" : "flat"; P.rise = .34 + .22 * h(4); break;
     case CRAFTSMAN: P.roof = r < .75 ? "gabled" : "hipped"; P.rise = .30 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
-    case MODERN: P.roof = r < .45 ? "flat" : "gabled"; P.rise = .16 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
+    case MODERN: P.roof = r < .75 ? "flat" : "gabled"; P.rise = .16 + .10 * h(4); P.eave = MARIN_EAVE_CRAFT; break;
     case VICTORIAN: P.roof = r < .7 ? "gabled" : "flat"; P.rise = .72; P.eave = .3; break;
     case STUCCO: P.roof = r < .6 ? "hipped" : "flat"; P.rise = .36; break;
     case SHED: P.roof = r < .7 ? "gabled" : "flat"; P.rise = .4; P.eave = .2; break;
@@ -63,7 +67,7 @@ inline Pick pick(double x, double z, const std::string& style, double area, doub
   if (area > MARIN_LARGE) { P.rise = std::min(P.rise, .3); if (r > .5) P.roof = "flat"; }
   return P;
 }
-TUNE(double, MARIN_GREEN, 0.62); TUNE(double, MARIN_GREEN_EVERY, 1.25); TUNE(int, MARIN_GREEN_MOST, 30); TUNE(double, MARIN_MAIL, 0.55);   // planting at the walls: how full, m apart, most a house; houses with a letter box on a post
+TUNE(double, MARIN_GREEN, 0.62); TUNE(double, MARIN_GREEN_EVERY, 1.6); TUNE(int, MARIN_GREEN_MOST, 22); TUNE(double, MARIN_MAIL, 0.55);   // planting at the walls: how full, m apart, most a house; houses with a letter box on a post
 /** the breadth across the longest wall: what a roof's height goes by */
 inline double breadth(const Ring& ring, double* ux = nullptr, double* uz = nullptr) {
   double best = 0, x = 1, z = 0; for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l > best) { best = l; x = (b.x - a.x) / l; z = (b.z - a.z) / l; } }
@@ -110,9 +114,9 @@ template <class St, class H> inline void planting(MeshBuilder& out, const Ring& 
   if (!door_side::SIDE || P.kind == NONE || P.kind == SHOPS) return; auto& M = door_side::SIDE->marks; const size_t marks1 = M.size(); uint32_t salt = 0xc300; const auto rnd = [&] { return sf_houses::hash01(seed, salt++); }; const double s = area2(ring) > 0 ? 1 : -1; int n = 0; bool mail = rnd() >= MARIN_MAIL || P.kind == SHED;
   const auto free = [&](double x, double z, double r) { if (through::in(ring, x, z)) return false; for (const auto& w : ways) if (through::toWay(w, x, z) < w.half + r) return false; for (const auto& q : others) if (stilts::toRing(q.ring, x, z) < .4) return false; return true; };
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 1.5) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; const bool st = street((int)i);
-    for (double t = .4; t < l - .3; t += MARIN_GREEN_EVERY * (.7 + .6 * rnd())) { const double o = .5 + (rnd() < .3 ? 1.5 * rnd() : .25 * rnd()), k = rnd(), big = rnd(), turn = rnd(), tone = .72 + .4 * rnd(), warm = rnd(); if (k > MARIN_GREEN || n >= MARIN_GREEN_MOST) continue; const double x = a.x + dx * t + nx * o, z = a.z + dz * t + nz * o; bool door = false;
+    for (double t = .4; t < l - .3; t += MARIN_GREEN_EVERY * (.7 + .6 * rnd())) { const double o = .7 + (rnd() < .3 ? 1.5 * rnd() : .25 * rnd()), k = rnd(), big = rnd(), turn = rnd(), tone = .72 + .4 * rnd(), warm = rnd(); if (k > MARIN_GREEN || n >= MARIN_GREEN_MOST) continue; const double x = a.x + dx * t + nx * o, z = a.z + dz * t + nz * o; bool door = false;
       if (st) for (size_t j = marks0; j < marks1 && !door; j++) { const int q = M[j].kind; const double d = std::hypot(M[j].x - x, M[j].z - z); door = d < (q >= fine::GARAGE_DOOR && q < fine::GARAGE_DOOR + 8 ? 2.6 : q >= fine::FENCE && q < fine::FENCE + 17 ? .3 : 1.5); }
-      if (door || !free(x, z, .7)) continue; M.push_back({fine::GREEN + greens::SHRUB_A + std::min(3, (int)(warm * 4)), x, ground(x, z) - .04, z, turn * 6.283, {tone, tone, tone * .92}, {1, 1, 1}, .9 + 1.0 * big, 1.0 + .7 * big}); n++; }
+      if (door || !free(x, z, .7)) continue; M.push_back({fine::GREEN + (warm < .8 ? greens::SHRUB_D : greens::SHRUB_C), x, ground(x, z) - .04, z, turn * 6.283, {tone, tone, tone * .92}, {1, 1, 1}, warm < .8 ? .42 + .5 * big : 1.2 + big, warm < .8 ? .6 + .45 * big : 1.4}); n++; }
     if (!mail && st && l > 4) { mail = true; const double t = l * (rnd() < .5 ? .12 : .88), x0 = a.x + dx * t, z0 = a.z + dz * t; double o = 1; for (; o < 14 && free(x0 + nx * o, z0 + nz * o, .55); o += .25) {} o -= .25; if (o < 1.6 || o > 13) continue;
       const double x = x0 + nx * o, z = z0 + nz * o, y = ground(x, z); const V3 wood{.30, .25, .19}, box = rnd() < .5 ? V3{.09, .09, .10} : rnd() < .5 ? V3{.42, .43, .43} : V3{.13, .22, .18}; const through::Tool q{out, wood, wood, y - 3}; post(q, x, z, y - .3, y + 1.02, .09, wood);
       const auto at = [&](double u, double v, double h) { return V3{x + nx * u + dx * v, y + 1.02 + h, z + nz * u + dz * v}; }; beam(q, at(-.26, 0, 0), at(.24, 0, 0), .19, .20, box); beam(q, at(-.25, 0, .2), at(.23, 0, .2), .11, .04, box); for (double e : {-.26, .24}) q.q({at(e, -.095, 0), at(e, .095, 0), at(e, .095, .2), at(e, -.095, .2)}, V3{nx * (e > 0 ? 1. : -1.), 0, nz * (e > 0 ? 1. : -1.)}, box); } }

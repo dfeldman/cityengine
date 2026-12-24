@@ -8,6 +8,7 @@
 #define sk_time b_tr[85].w      // of the picture being drawn
 #define sk_late b_tr[86].w      // seconds since the picture that is shown was begun
 #define sk_now b_tr[23].w       // the clouds' clock
+const vec3 SK_TOWN = vec3(1.25, 1.10, 1.0);   // the city's own light in the haze low over the roofs and trees at full night, times the horizon
 const float SK_HOR = 0.875;        // the share of the picture's height that is above the horizon
 const float SK_BLUE = 0.74;        // how much deeper the clear air is overhead than the light it gives (b_tr[84]): a clear sky is dark blue, its clouds make up the light
 const float SK_BLUE_SAT = 1.65;    // ... and how much bluer
@@ -50,6 +51,7 @@ vec3 sk_air(vec3 d) {
   vec3 deep = max(mix(vec3(zm), z, SK_BLUE_SAT), vec3(0.0)) * SK_BLUE; z = mix(z, deep, day);
   vec3 col = mix(h, z, 1.0 - exp(-up * mix(3.4, SK_PALE, day))); float side = dot(normalize(vec2(d.x, d.z) + 1e-4), normalize(vec2(b_tr[0].x, b_tr[0].z) + 1e-4)) * 0.5 + 0.5, lowSun = 1.0 - smoothstep(0.05, 0.55, b_tr[0].y);
   col *= mix(1.0, 0.55 + 0.75 * side, lowSun * exp(-up * 1.6)); col += h * vec3(1.0, 0.55, 0.28) * lowSun * pow(side, 5.0) * exp(-up * 7.0) * 0.9 * (1.0 - sk_night);
+  col += h * SK_TOWN * exp(-up * 5.5) * smoothstep(0.6, 1.0, sk_night);
   col += sk_sunCol * (pow(cp, 9.0) * 0.045 + pow(cp, 70.0) * 0.12 + pow(cp, 900.0) * 0.9);
   return col;
 }

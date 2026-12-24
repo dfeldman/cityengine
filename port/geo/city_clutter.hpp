@@ -871,6 +871,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
   // ---- the street mesh (6793)
   if (furniture.indices.size() / 3 > 0 && !offFurniture) {
     drapeRigid(furniture, *c.terrain);
+    for (size_t i = 0; i + 2 < furniture.normals.size(); i += 3) { auto& N = furniture.normals; const double l = std::hypot(N[i], N[i + 1], N[i + 2]); if (l > 1e-9 && std::fabs(l - 1) > 0.05) for (int j = 0; j < 3; j++) N[i + j] /= l; }   // some placed pieces keep their scale in the normal (1.2 to 3.2 long)
     T.push("street:" + k, GROUP::building, "cartoonStatic", furniture);
     if (!wires::STREET.indices.empty()) T.push("wires:" + k, GROUP::building, "wires", std::move(wires::STREET));
     wires::STREET = MeshBuilder();

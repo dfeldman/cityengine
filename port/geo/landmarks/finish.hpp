@@ -41,8 +41,8 @@ inline const std::unordered_map<std::string, std::vector<FinishRow>>& finishTabl
     {"salesforceTower", {{{0.5, 0.62, 0.74}, "glass"}, {{0.62, 0.72, 0.8}, "glass"}, {{0.62, 0.68, 0.76}, "glass"}, {{0.86, 0.88, 0.9}, "metal"}, {{0.74, 0.8, 0.86}, "metal", 0.95}}},
     {"coitTower", {{{0.6, 0.6, 0.58}, "concrete"}, {{0.56, 0.53, 0.49}, "concrete"}}},
     {"palaceOfFineArts_3301_lyon", {{{0.80, 0.73, 0.60}, "stucco"}, {{0.74, 0.60, 0.52}, "stucco"}}},
-    {"goldenGateBridgeNear", {{{0.78, 0.25, 0.14}, "metal"}, {{0.8, 0.78, 0.72}, "concrete"}, {{0.6, 0.6, 0.58}, "concrete"}, {{0.66, 0.64, 0.6}, "concrete"}, {{0.58, 0.56, 0.52}, "concrete"}}},
-    {"goldenGateBridge", {{{0.78, 0.25, 0.14}, "metal"}, {{0.6, 0.6, 0.58}, "concrete"}}},
+    {"goldenGateBridgeNear", {{{0.755, 0.305, 0.225}, "metal"}, {{0.6, 0.235, 0.17}, "metal"}, {{0.8, 0.78, 0.72}, "concrete"}, {{0.6, 0.6, 0.58}, "concrete"}, {{0.66, 0.64, 0.6}, "concrete"}, {{0.58, 0.56, 0.52}, "concrete"}}},
+    {"goldenGateBridge", {{{0.755, 0.305, 0.225}, "metal"}, {{0.6, 0.235, 0.17}, "metal"}, {{0.6, 0.6, 0.58}, "concrete"}}},
     {"bayBridgeNear", {{{0.7, 0.72, 0.74}, "metal"}, {{0.86, 0.86, 0.82}, "metal"}, {{0.74, 0.72, 0.68}, "concrete"}, {{0.46, 0.36, 0.28}, "metal"}}},
     {"bayBridge", {{{0.7, 0.72, 0.74}, "metal"}, {{0.74, 0.72, 0.68}, "concrete"}}},
     {"paintedLady", {{{0.93, 0.92, 0.88}, "stucco"}, {{0.3, 0.3, 0.31}, "tile"}}},   // (all seven)

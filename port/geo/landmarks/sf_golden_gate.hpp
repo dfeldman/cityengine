@@ -36,8 +36,9 @@ using sf_bridges::goldenGateDeckY;
 constexpr double F = 0;
 
 // golden-gate.ts:31-38
-constexpr Rgb ORANGE{0.78, 0.25, 0.14};
-constexpr Rgb ORANGE_DARK{0.6, 0.19, 0.11};
+constexpr Rgb ORANGE{0.755, 0.305, 0.225};   // (was .78 .25 .14: fire red in the traced light, whose shade deepens a colour; finish.hpp knows it by these numbers)
+constexpr Rgb ORANGE_DARK{0.6, 0.235, 0.17};
+constexpr Rgb BEACON{1.0, 0.10, 0.05};
 constexpr Rgb CONCRETE{0.8, 0.78, 0.72};
 constexpr Rgb PYLON_SHADE{0.58, 0.56, 0.52};
 constexpr Rgb ROAD{0.2, 0.2, 0.21};
@@ -101,6 +102,7 @@ inline void tower(MeshBuilder& out, double zc, double y0) {
     const double cx = side * (LEG_X - 5.2 + (11 - 6 * 0.9) / 2);
     bx(out, cx, TOWER_TOP - 3, zc, 3.4, 3, 5, ORANGE, F);
     bx(out, cx, TOWER_TOP + 0.6, zc, 2, 0.6, 3, ORANGE_DARK, F);
+    box(out, cx, TOWER_TOP + 1.2 + TOP_LIGHT, zc, TOP_LIGHT * 0.7, TOP_LIGHT, TOP_LIGHT * 0.7, BEACON, EMIT);   // PORT-ONLY: the red beacon
   }
   // the portal struts above the deck, the openings between them growing shorter to the top
   const double inner = LEG_X - 5.2;
@@ -130,6 +132,7 @@ inline void tower(MeshBuilder& out, double zc, double y0) {
   floodlights(out, [&](const V3& p, const V3&, const Rgb&) { return Beam{p[1] < deck ? TOWER_LIT * 0.35 : TOWER_LIT * (1 - (1 - TOWER_LIT_TOP) * (p[1] - deck) / (TOWER_TOP - deck)), 0.3}; }, first);   // the lamps at the towers' feet, fading upwards
 }
 
+TUNE(int, CABLE_LIGHTS, 4); TUNE(double, CABLE_LIGHT, 0.28); TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
 // golden-gate.ts:133 the main cables over the whole length, as straight segments following the curve
 inline void cables(MeshBuilder& out) {
   const double ends = MAIN / 2 + SIDE;
@@ -138,6 +141,7 @@ inline void cables(MeshBuilder& out) {
     for (double z = -ends; z < ends; z += step) {
       const double z1 = std::min(ends, z + step);
       beam(out, V3{x, cableY(z), z}, V3{x, cableY(z1), z1}, 0.95, 0.95, ORANGE, false);
+      if (const int k = (int)std::lround((z + ends) / step); k % CABLE_LIGHTS == 2) box(out, x, cableY(z) + 0.75, z, CABLE_LIGHT, CABLE_LIGHT, CABLE_LIGHT, BEACON, EMIT);   // PORT-ONLY: the red lights along the cables
     }
   }
 }
@@ -214,9 +218,10 @@ inline void deck(MeshBuilder& out, double z0, double z1, bool lamps) {
     // skip the stretch that passes through a tower's legs
     const bool atTower = std::fabs(std::fabs(zm) - MAIN / 2) < 9;
     // the roadway slab and its curbs, four panels at a time
-    const bool group = std::fmod(jsRound(za / panel), 4) == 0;  // golden-gate.ts:172 Math.round(za / panel) % 4 === 0
+    // (golden-gate.ts:172 Math.round(za / panel) % 4 === 0; here also at z0: a deck that begins between two groups had no road for its first panels, 46 m past the north pylon)
+    const int m4 = ((int)jsRound(za / panel) % 4 + 4) % 4; const bool group = m4 == 0 || z == z0;
     if (group) {
-      const double zg = std::min(z1, za + 4 * panel);
+      const double zg = std::min(z1, za + (4 - m4) * panel);
       const double zgm = (za + zg) / 2;
       // the graded slab target: 16 m over the main span, 6 m near shore, 4 m at NEAR
       const bool nearShore = std::fabs(zgm) > MAIN / 2 - 20;

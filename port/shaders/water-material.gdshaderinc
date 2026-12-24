@@ -55,6 +55,14 @@ void vertex() {
   POSITION = bjs_pos;
 }
 
+// the lamps of the banks on the water after dark: a long broken streak below each, narrow across, tall along the look
+const float WL_WIDE = 0.055, WL_TALL = 0.30, WL_GAIN = 0.55, WL_HALO = 0.10;   // how wide and tall (tangents), how bright; the faint wide sheen round it
+vec3 water_lamps(vec3 p, vec3 rs) {
+  vec3 s = vec3(0.0); int N = int(tr_lampN); float up = max(rs.y, 0.0) / max(length(rs.xz), 1e-3); vec2 f = normalize(rs.xz + 1e-5);
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec2 v = L.xz - p.xz; float d = length(v), a = dot(f, v) / max(d, 1e-3); if (a < 0.9 || L.w < 0.0) continue; float x = (f.x * v.y - f.y * v.x) / max(d, 1e-3) / WL_WIDE, y = (up - max(L.y - p.y, 0.0) / max(d, 1.0)) / WL_TALL; s += tr_lampC(i).rgb * exp(-y * y) * (exp(-x * x) + WL_HALO * exp(-x * x * 0.06)); }
+  return s * WL_GAIN;
+}
+
 void fragment() {
   vec4 bjs_out = vec4(0.0);
 
@@ -73,5 +81,5 @@ void fragment() {
   bool open_ = water_open(vWorld.xz);
   vec3 body = water_body(vWorld, away) * (tr_sun * max(tr_sunDir.y, 0.0) * seen + (open_ ? tr_skyUp : tr_ambient(vWorld, up))), rs = reflect(view, normalize(n + chop * 0.22 * near)); rs.y = abs(rs.y);
   vec3 sun_l = tr_sun * seen * pow(max(dot(normalize(rs), tr_sunDir), 0.0), mix(700.0, 220.0, far_)) * mix(GLINT, 5.0, far_);
-  ALBEDO = tr_air(mix(body, open_ ? tr_skyAt(r, 0.0) : tr_mirror(vWorld + up * 0.1, r), F) + sun_l * (0.1 + F), vWorld); ALPHA = 1.0;
+  ALBEDO = tr_air(mix(body, open_ ? tr_skyAt(r, 0.0) : tr_mirror(vWorld + up * 0.1, r), F) + sun_l * (0.1 + F) + (tr_lampN > 0.5 ? water_lamps(vWorld, rs) * (0.06 + F) : vec3(0.0)), vWorld); ALPHA = 1.0;
 }

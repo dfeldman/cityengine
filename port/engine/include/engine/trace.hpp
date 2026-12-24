@@ -10,7 +10,7 @@ struct Light {
   float night = 0, cover = 0.35f, wet = 0, fog = 0.0009f, exposure = 0.42f;         // cover: of clouds, 0..1; fog: a metre; exposure: the hour's, the eye moves it a little
 };
 Light& light();                                   // set, read at the next frame
-struct Lamp { float x, y, z, reach, r, g, b; };
+struct Lamp { float x, y, z, reach, r, g, b, globe = 0; };   // globe 0..1: a lantern that shines all round, up into the crowns too; 0: a street lamp, down only
 void lamps(std::vector<Lamp> near);               // the nearest ones, at most MAX_LAMPS are used
 constexpr int MAX_LAMPS = 30;
 void traceHim(float x, float y, float z, bool on);   // the rider seen from behind (x, z as the tiles have them): leaves between the lens and him are not drawn; off: first person, free camera

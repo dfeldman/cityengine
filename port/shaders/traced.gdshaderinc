@@ -90,6 +90,7 @@ TrHit tr_march(vec3 o, vec3 d, float tmax) {
 }
 
 // ---- the sun: the shadow pictures near by, the grid beyond them ----
+const float TR_HILLSELF = 45.0;   // m
 float tr_sunSeen(vec3 p, vec3 n, bool soft) {
   float away = distance(p, tr_eye);
   for (int k = 0; k < 3; k++) {
@@ -101,7 +102,9 @@ float tr_sunSeen(vec3 p, vec3 n, bool soft) {
     return (texture(tr_shadow, vec4(uv, float(k), s.z)) * 2.0 + texture(tr_shadow, vec4(uv + vec2(r, 0.4 * r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(-r, -0.4 * r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(-0.4 * r, r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(0.4 * r, -r), float(k), s.z))) / 6.0;
   }
   if (away > 1500.0) return 1.0;
-  TrHit h = tr_march(p + n * 0.9 + tr_sunDir * 0.3, tr_sunDir, 700.0); return h.kind == 0 || h.kind == 4 ? h.thru : 0.0;
+  TrHit h = tr_march(p + n * 0.9 + tr_sunDir * 0.3, tr_sunDir, 700.0);
+  if (h.kind == 1 && h.t < TR_HILLSELF) h = tr_march(p + n * 0.9 + tr_sunDir * TR_HILLSELF, tr_sunDir, 700.0);   // the hill's own steps (cells of 4 m, coarse far triangles), not a hill in the way: they drew dark level lines on steep slopes
+  return h.kind == 0 || h.kind == 4 ? h.thru : 0.0;
 }
 
 // ---- light that has bounced: what a small white board at p, facing n, gets from everywhere but the sun itself ----
@@ -137,14 +140,14 @@ vec3 tr_ambient(vec3 p, vec3 n) {
 }
 
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
-const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
+const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.9, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
-const float TR_LOBBYGLOW = 2.0;    // the foot of a tall building, a lobby lit all night, gives the pavement this much more
+const float TR_LOBBYGLOW = 3.0;    // the foot of a tall building, a lobby lit all night, gives the pavement this much more
 const float TR_LAMPSPILL = 0.42;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);
-  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * (L.w < 0.0 ? 1.0 : smoothstep(-0.25, 0.35, v.y / d) * mix(TR_LAMPSPILL, 1.0, smoothstep(0.25, 0.85, v.y / d))) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
+  for (int i = 0; i < N; i++) { vec4 L = tr_lamp(i); vec3 v = L.xyz - p; float d2 = dot(v, v); if (d2 > L.w * L.w) continue; float hid = in_ && !tr_roofed(L.xyz) ? TR_LAMPIN : 1.0; float d = sqrt(d2), k = 1.0 - d2 / (L.w * L.w); s += tr_lampC(i).rgb * max(dot(n, v) / d * 0.85 + 0.15, 0.0) * (L.w < 0.0 ? 1.0 : mix(smoothstep(-0.25, 0.35, v.y / d) * mix(TR_LAMPSPILL, 1.0, smoothstep(0.25, 0.85, v.y / d)), 1.0, tr_lampC(i).w)) * k * k * hid / (1.0 + d2 * TR_LAMPFALL); }
   return s;
 }
 
