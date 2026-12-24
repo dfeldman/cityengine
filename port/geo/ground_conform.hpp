@@ -31,6 +31,7 @@ inline bool lies(const TileMesh& m) {
   return m.mat.rfind("road:", 0) == 0 && m.name.rfind("flatroad:", 0) != 0 && m.name.rfind("lid", 0) != 0;
 }
 
+TUNE(double, UNDER_GARDEN, 0.026);   // an area no higher than this over the ground lies under a formal garden's flats
 inline double nearOf(const TileMesh& m) { return m.mat.find(":layer:corridor") != std::string::npos ? PAVED : NEAR; }
 struct Counts { size_t before = 0, after = 0; };
 // under a formal garden's gravel and lawns (garden_tiles.hpp) the bare ground is hidden as it is under a road: the same closeness and SINK, or its grass comes through the gravel in shards (Luxembourg, Tuileries)
@@ -85,6 +86,8 @@ inline Counts tile(TileBuild& T, City& c) {
   // paths and lawns in parks come draped on the raw ground (the TypeScript drew them over everything); here the bare ground is levelled under every path and would hide them in shards on a slope (Mount Sutro)
   if (LEVEL_PARKS) for (TileMesh& m : T.meshes) { const bool trail = m.name.rfind("trail:", 0) == 0; if (!trail && m.name.rfind("areas:", 0) != 0) continue; auto& P = m.b.positions;
     for (size_t i = 0; i + 2 < P.size(); i += 3) { const double x = P[i], z = P[i + 2], raw = trail ? t.rawHeightAt(x, z) : t.grassHeightAt(x, z), up = t.heightAt(x, z) - raw; if (up > 0.02 && std::fabs(P[i + 1] - raw) < OFF_MOST && (trail || !c.grade.deckAt(x, z))) P[i + 1] = trail ? std::min(P[i + 1] + up, std::max(P[i + 1], raw + up + 0.18)) : P[i + 1] + up; } }
+  // a park's own green (.02 over the ground) runs on under a formal garden's gravel and lawns (.03 to .06), and either may leave the ground by NEAR: sunk like the bare ground, or it comes through the paths in triangles
+  if (c.gardenTiles()) for (TileMesh& m : T.meshes) if (m.name.rfind("areas:", 0) == 0) { auto& P = m.b.positions; for (size_t i = 0; i + 2 < P.size(); i += 3) { const double x = P[i], z = P[i + 2], o = P[i + 1] - t.heightAt(x, z); if (o < -0.03 || o > UNDER_GARDEN) continue; bool in = true; for (int k = 0; k < 4 && in; k++) in = inGarden(c, x + (k == 0 ? .3 : k == 1 ? -.3 : 0), z + (k == 2 ? .3 : k == 3 ? -.3 : 0)); if (in) P[i + 1] -= SINK; } }
   for (TileMesh& m : T.meshes) if (lies(m) && !m.b.indices.empty()) {
     const double near = nearOf(m); const bool base = bare(m); const Counts q = mesh(m.b, c, near, base); n.before += q.before; if (whole) { n.after += q.after; continue; }
     R.tol = [&, near, base](double x, double z) { const bool g = inGarden(c, x, z); return base && (g || c.grade.deckAt(x, z)) ? near + SINK * 0.6 : g || c.gradeAt(x, z) ? near : WIDE; }; n.after += thin::mesh(m.b, R); }

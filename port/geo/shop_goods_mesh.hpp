@@ -167,7 +167,8 @@ struct Maker {
 /** the folding boards and what stands by a corner shop's door. Near under 1,200 triangles, far under 150 */
 struct Doorside : Maker {
   using Maker::Maker;
-  void face(P3 c, P3 X, P3 U, double hx, double hy, Mat k) { const P3 n = moto::unit(moto::cross(X, U)); const uint32_t b = (uint32_t)m.v.size(); for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) put(c + X * ((2 * i - 1) * hx) + U * ((2 * j - 1) * hy), n, k, i, j); tri(b, b + 1, b + 2); tri(b + 1, b + 3, b + 2); }
+  void face(P3 c, P3 X, P3 U, double hx, double hy, Mat k) { const P3 n = moto::unit(moto::cross(X, U)); const uint32_t b = (uint32_t)m.v.size(); for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) put(c + X * ((2 * i - 1) * hx) + U * ((2 * j - 1) * hy), n, k, 1 - i /* the world is drawn mirrored */, j);
+    tri(b, b + 1, b + 2); tri(b + 1, b + 3, b + 2); }
   void front(P3 c, double hx, double hy, int col, bool lit = false) { face(c, {1, 0, 0}, {0, 1, 0}, hx, hy, mine(lit ? G_GLOW : G_FRONT, (col + .5) / 4)); }
   /** a round thing standing at foot: rings of (radius, height) */
   void turn(P3 foot, std::initializer_list<std::array<double, 2>> ring, int seg, Mat k) {

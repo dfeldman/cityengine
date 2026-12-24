@@ -94,14 +94,15 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double seed, double 
     if (r() < DS_CELLAR) for (const Cell* c : low) { const double m = (c->x0 + c->x1) / 2; if (c->x1 - c->x0 > 1.3 && foot(m) - baseY < .3 && free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + .08, .015, {.50, .48, .44}); taken.push_back({m - .5, m + .5}); } } }
   // San Francisco: a long stretch of bare wall on a street gets what belongs there: a steel service door, a roller shutter, meters, a cellar's vent
   if (!paris && pave > 0 && len > DS_BARE) {
+    taken.erase(std::remove_if(taken.begin(), taken.end(), [&](const Gap& g) { for (const Cell& c : w.cells) if (c.element == "buried" && c.x0 == g.a && c.x1 == g.b) return true; return false; }), taken.end());   // (a storey sunk into a climbing street is bare too: what follows stands at the pavement)
     std::vector<Gap> open = taken; for (const Cell* c : low) if (c->element.find("/window") != std::string::npos || c->element.find("/stoop") != std::string::npos || c->element.find("/carriage") != std::string::npos) open.push_back({c->x0, c->x1});
     std::sort(open.begin(), open.end(), [](const Gap& a, const Gap& b) { return a.a < b.a; }); std::vector<Gap> bare; double e = .2; for (const Gap& g : open) { if (g.a - e > DS_BARE) bare.push_back({e, g.a}); e = std::max(e, g.b); } if (len - .2 - e > DS_BARE) bare.push_back({e, len - .2});
     int i = (int)(sf_houses::hash01(seed, 0x6b01) * 4); for (const Gap& g : bare) { const int n = std::max(1, (int)std::floor((g.b - g.a) / 4.2)); for (int k = 0; k < n; k++, i++) { const double m = g.a + (g.b - g.a) * (k + .5) / n, f = foot(m) - DS_KERB, room = baseY + y1 - .25 - f, h = sf_houses::hash01(seed + k, 0x6b02);
       const fine::Tint steel = h < .4 ? fine::Tint{.30, .32, .33} : h < .7 ? fine::Tint{.20, .26, .24} : fine::Tint{.46, .45, .42};
       if (i % 4 == 0 && room > 2.0 && free_(m, .6)) { put(fine::FRONT_DOOR, m, f + .03, .02, steel, steel, std::min(2.2, room / 1.035) / 2.45, .8); if (h < .6) put(fine::DOOR_LAMP, m, f + 2.35, .04); taken.push_back({m - .6, m + .6}); }
       else if (i % 4 == 2 && room > 2.2 && !buriedAt(m, 1.4) && free_(m, 1.45)) { put(fine::GARAGE_DOOR + 6, m, f + .02, .02, steel, steel, std::min(2.45, room) / 2.33, 1); taken.push_back({m - 1.45, m + 1.45}); }
-      else if (i % 4 == 1 && free_(m, .75)) { for (int j = -1; j <= 1; j++) put(fine::METER_BOX, m + j * .45, foot(m + j * .45) + .9, .015); taken.push_back({m - .75, m + .75}); }
-      else if (free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + .08, .015, {.40, .40, .39}); taken.push_back({m - .5, m + .5}); } } } }
+      else if ((i % 4 == 1 || i % 4 == 0) && room > 1.7 && free_(m, .75)) { for (int j = -1; j <= 1; j++) put(fine::METER_BOX, m + j * .45, foot(m + j * .45) + .9, .015); taken.push_back({m - .75, m + .75}); }
+      else if (room > .8 && free_(m, .5)) { put(fine::CELLAR_GLASS, m, foot(m) + (room > 2 ? .5 : .08), .015, {.40, .40, .39}); taken.push_back({m - .5, m + .5}); } } } }
 }
 }  // namespace door_side
 }  // namespace geo

@@ -10,7 +10,7 @@ namespace geo {
 namespace fine {
 using moto::P3; using moto::Mat;
 /** what a surface is (furniture.gdshaderinc). TINT, TINT2: the instance's own colours, as painted */
-enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26, PRINT = 27, STUCK = 28, SOME = 29, FENCE_FIELD = 30 };   // STUCK: TINT paint that people put stickers on
+enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26, PRINT = 27, STUCK = 28, SOME = 29, FENCE_FIELD = 30, OLD_IRON = 32, TINT_BOARD = 33 };   // OLD_IRON: TINT that flakes and rusts (all other paint is sound); TINT_BOARD: boards in the TINT. 31 is the shader's own.   // STUCK: TINT paint that people put stickers on
 
 struct Look { uint8_t surface; float r, g, b; };
 
@@ -104,18 +104,21 @@ inline void parkChair(Piece& m, const ChairShape& c) {
 // ---- benches ---------------------------------------------------------------------------------------------------------------------------------------------------
 /** the Paris double bench: two seats of slats back to back on cast iron, one broad board and a rail for a back between them. The seat ahead is where the TS's is: top .470, front .245, back -.165 */
 inline void parisBench(Piece& m) {
-  const Mat iron = m.look(IRON, .075, .10, .085); const double L = .98, mid = -.222; const P3 X{1, 0, 0};
+  const Mat iron = m.look(IRON, .075, .10, .085), arms = m.look(IRON, .17, .25, .20); const double L = .98, mid = -.222; const P3 X{1, 0, 0};
   const Mat w[3] = {m.look(BOARD, .13, .27, .19), m.look(BOARD, .12, .25, .18), m.look(BOARD, .14, .285, .20)};
   for (double s : {1.0, -1.0}) { const double at[4] = {.425, .330, .235, .150}; for (int k = 0; k < 4; k++) m.block({0, .458 - (k == 3 ? .004 : k == 0 ? .003 : 0), mid + s * at[k]}, X, {0, 1, 0}, L, .0125, k == 3 ? .030 : .041, .005, w[k % 3]); }
   m.block({0, .845, mid}, X, {0, 1, 0}, L, .085, .016, .007, w[0]); m.block({0, .650, mid}, X, {0, 1, 0}, L, .040, .014, .006, w[1]);
   for (double x : {-.80, .80}) {
     for (double s : {1.0, -1.0}) {
       const auto P = [&](double z, double y) { return P3{x, y, mid + s * z}; };
-      m.bar({P(.02, .30), P(.13, .30), P(.235, .235), P(.275, .12), P(.335, .035), P(.43, .012)}, X, .046, .032, iron, 4);        // the leg, an S
-      m.bar({P(.0, .432), P(.18, .436), P(.36, .432), P(.455, .438), P(.475, .455)}, X, .046, .024, iron, 3);                       // the seat's bearer
-      if (m.near()) { std::vector<P3> scroll; for (int k = 0; k <= 16; k++) { const double t = k / 16.0, a = -2.0 + t * 7.4, r = .062 * (1 - .78 * t); scroll.push_back(P(.31 + std::cos(a) * r, .345 + std::sin(a) * r)); } m.bar(scroll, X, .030, .014, iron, 1); m.bar({P(.235, .235), P(.262, .30), P(.29, .287)}, X, .030, .014, iron, 3);
+      m.bar({P(.02, .30), P(.13, .30), P(.235, .235), P(.275, .12), P(.335, .035), P(.43, .012)}, X, .046, .032, iron, 2);        // the leg, an S
+      m.bar({P(.0, .432), P(.18, .436), P(.36, .432), P(.455, .438), P(.475, .455)}, X, .046, .024, iron, 1);                       // the seat's bearer
+      if (m.near()) { std::vector<P3> scroll; for (int k = 0; k <= 11; k++) { const double t = k / 11.0, a = -2.0 + t * 7.4, r = .062 * (1 - .78 * t); scroll.push_back(P(.31 + std::cos(a) * r, .345 + std::sin(a) * r)); } m.bar(scroll, X, .030, .014, iron, 1); m.bar({P(.235, .235), P(.262, .30), P(.29, .287)}, X, .030, .014, iron, 1);
         m.lathe(P(.43, .0), {0, 1, 0}, {{0, 0}, {0, .038}, {.012, .036}, {.018, .018}}, 10, iron, true); for (double z : {.425, .330, .235}) m.lathe(P(z, .4695), {0, 1, 0}, {{0, .008}, {.003, .006}, {.004, 0}}, 8, iron, true); }
     }
+    if (m.near()) for (double s : {-1.0, 1.0}) {   // the city's arms on a boss: a shield with its ship under a crown of towers
+      const P3 o{x + s * .024, .372, mid}; m.lathe(o, {s, 0, 0}, {{-.006, .070}, {.004, .070}, {.008, .064}, {.005, 0}}, 10, iron); const auto q = [&](double z, double y, double l) { return o + P3{s * l, y, z}; }; const P3 N{s, 0, 0};
+      m.face(q(-.030, -.008, .010), q(.030, -.008, .010), q(.030, .026, .010), q(-.030, .026, .010), N, arms); m.face(q(-.030, -.008, .010), q(0, -.044, .010), q(0, -.044, .010), q(.030, -.008, .010), N, arms); m.face(q(-.020, -.012, .012), q(.020, -.012, .012), q(.026, -.002, .012), q(-.026, -.002, .012), N, iron); m.face(q(-.002, -.002, .012), q(.016, .002, .012), q(.002, .022, .012), q(-.002, .022, .012), N, iron); for (int k = -1; k < 2; k++) m.face(q(k * .020 - .007, .030, .010), q(k * .020 + .007, .030, .010), q(k * .020 + .007, .042 + (k ? 0 : .006), .010), q(k * .020 - .007, .042 + (k ? 0 : .006), .010), N, arms); }
     m.block({x, .515, mid}, .024, .215, .020, .006, iron); m.block({x, .86, mid}, .022, .13, .021, .005, iron); if (m.near()) m.turned({x, .985, mid}, {{0, .020}, {.008, .026}, {.02, .014}, {.034, .022}, {.052, .018}, {.064, 0}}, 10, iron);
   }
   m.tube({{-.80, .30, mid}, {.80, .30, mid}}, .010, iron, 6);
@@ -309,7 +312,7 @@ inline void sfShelter(Piece& m) {
 
 // ---- posts and pumps -----------------------------------------------------------------------------------------------------------------------------------------------
 /** the Paris potelet: a turned post, 1 m high (an instance stretches it), with its collar and round head; TINT */
-inline void potelet(Piece& m) { const Mat p = m.look(TINT_IRON); if (m.near()) m.turned({0, 0, 0}, {{0, .062}, {.015, .062}, {.025, .050}, {.06, .047}, {.10, .043}, {.12, .0385}, {.80, .034}, {.82, .042}, {.835, .046}, {.85, .042}, {.862, .034}, {.88, .033}, {.895, .046}, {.92, .057}, {.95, .058}, {.975, .046}, {.992, .024}, {1.0, 0}}, 18, p); else m.lathe({0, 0, 0}, {0, 1, 0}, {{0, .05}, {.80, .037}, {.90, .045}, {.95, .058}, {1.0, .012}}, 12, p); }
+inline void potelet(Piece& m) { const Mat p = m.look(OLD_IRON); if (m.near()) m.turned({0, 0, 0}, {{0, .062}, {.015, .062}, {.025, .050}, {.06, .047}, {.10, .043}, {.12, .0385}, {.80, .034}, {.82, .042}, {.835, .046}, {.85, .042}, {.862, .034}, {.88, .033}, {.895, .046}, {.92, .057}, {.95, .058}, {.975, .046}, {.992, .024}, {1.0, 0}}, 18, p); else m.lathe({0, 0, 0}, {0, 1, 0}, {{0, .05}, {.80, .037}, {.90, .045}, {.95, .058}, {1.0, .012}}, 12, p); }
 /** a hydrant: TINT its barrel, TINT2 its bonnet; .78 high */
 inline void hydrant(Piece& m) {
   const Mat b = m.look(TINT_IRON), t = m.look(TINT2), st = m.look(STEEL, .55, .55, .53); const int s = 20; if (!m.near()) { m.lathe({0, 0, 0}, {0, 1, 0}, {{0, .17}, {.08, .165}, {.09, .115}, {.6, .115}}, 14, b, true); m.lathe({0, 0, 0}, {0, 1, 0}, {{.6, .15}, {.66, .15}, {.74, .09}, {.78, .02}}, 14, t); for (double x : {-1.0, 1.0}) m.lathe({x * .10, .45, 0}, {x, 0, 0}, {{0, .05}, {.10, .05}, {.10, 0}}, 12, b, true); m.lathe({0, .42, .10}, {0, 0, 1}, {{0, .07}, {.09, .07}, {.09, 0}}, 12, b, true); return; }
@@ -331,6 +334,7 @@ inline void cannon(Piece& m) {
 }  // namespace geo
 #include "street_details.hpp"
 #include "furniture_fine2.hpp"
+#include "furniture_fine4.hpp"
 #include "furniture_fine3.hpp"
 #include "pots_fine.hpp"
 #include "garage_doors.hpp"
@@ -338,11 +342,12 @@ inline void cannon(Piece& m) {
 #include "land_shapes.hpp"
 #include "fence_parts.hpp"
 #include "works_fine.hpp"
+#include "kerb_fine.hpp"
 namespace geo {
 namespace fine {
 inline Piece build(int kind, bool near, bool close = false) {
   if (kind >= FENCE && kind < FENCE + 15) return fence::build(kind - FENCE, near);
-  Piece m(near); if (kind >= WORKS && kind < WORKS + works::N) { works::build(m, kind - WORKS); return m; } m.close = near && close; if (kind >= NEWS_LOW) m.farSeg = 8; if (kind == TRIPLE_BIN || kind == BILLBOARD || kind == NEWSSTAND || kind == SANISETTE || kind == PLAY_TOWER) m.farSmall = kind == BILLBOARD ? .13 : .075; switch (kind) {
+  Piece m(near); if (kind >= WORKS && kind < WORKS + works::N) { works::build(m, kind - WORKS); return m; } if (kind >= KERB && kind < KERB + kerb::N) { kerb::build(m, kind - KERB); return m; } m.close = near && close; if (kind >= NEWS_LOW) m.farSeg = 8; if (kind == TRIPLE_BIN || kind == BILLBOARD || kind == NEWSSTAND || kind == SANISETTE || kind == PLAY_TOWER) m.farSmall = kind == BILLBOARD ? .13 : .075; switch (kind) {
     case CHAIR: parkChair(m, SENAT); break; case ARMCHAIR: parkChair(m, SENAT_ARMS); break; case RECLINER: parkChair(m, SENAT_LOW); break; case PARIS_BENCH: parisBench(m); break; case SF_BENCH: sfBench(m); break; case PLANK_BENCH: plankBench(m); break;
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
     case CAGE_BIN: cageBin(m); break; case HOOP_BIN: hoopBin(m); streetDetails(m, kind); break; case SF_BIN: sfBin(m); streetDetails(m, kind); break; case POSTE_BOX: posteBox(m); streetDetails(m, kind); break; case USPS_BOX: uspsBox(m); streetDetails(m, kind); break; case HORODATEUR: horodateur(m); break; case METER: meter(m); break;
@@ -366,7 +371,7 @@ inline Piece build(int kind, bool near, bool close = false) {
 }
 inline const char* nameOf(int kind) {
   if (kind >= FENCE && kind < FENCE + 15) return fence::partName(kind - FENCE);
-  if (kind >= WORKS && kind < WORKS + works::N) return works::NAME[kind - WORKS];
+  if (kind >= WORKS && kind < WORKS + works::N) return works::NAME[kind - WORKS]; if (kind >= KERB && kind < KERB + kerb::N) return kerb::NAME[kind - KERB];
   static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post", "front door", "front door glass", "porte", "door step", "stoop iron", "stoop wood", "letter box", "meter box", "meter hatch", "door phone", "number paris", "number sf", "scraper", "guard iron", "guard stone", "downpipe", "cellar", "cellar glass", "door lamp", "door pot", "door bush", "lamp column", "lantern", "cabinet paris", "cabinet sf", "cover paris", "cover sf", "gully", "signal paris", "signal us", "signal us mast", "signal arm", "signal head", "steel bollard", "terrace screen", "container", "container 20", "yard mast", "big belly"}; if (kind >= PLANT) return kind - PLANT < pot::PLANTS_N ? pot::PLANT_NAME[kind - PLANT] : "plant"; if (kind >= POT) return pot::SHAPE[kind - POT].name; return kind >= GARAGE_DOOR ? (kind == DOOR_STEPS ? "door steps" : "garage door") : N[kind] ? N[kind] : "green";
 }
 }  // namespace fine

@@ -13,7 +13,7 @@ TUNE(double, MB_LIFT, 0.0009);   // m between two layers
 /** a pane that shows the plan: its middle and the way it looks (0 +z, 1 +x, 2 -z, 3 -x) in the piece's frame, half its width and height, metres of city across its width */
 struct Pane { double x, y, z; int look; double hx, hy, across; };
 inline std::vector<Pane> panesOf(int kind) {
-  switch (kind) { case fine::PARIS_SHELTER: return {{-1.7455, 1.4, -.15, 1, .40, .50, 620}, {-1.8080, 1.38, -.15, 3, .52, .74, 900}}; case fine::SF_SHELTER: return {{-.9, 1.6, -.7590, 0, .275, .395, 700}}; case fine::VELIB_TERMINAL: return {{.0926, 1.46, 0, 1, .15, .20, 420}}; case fine::MAP_KIOSK: return {{0, 1.30, .1185, 0, .385, .68, 700}, {0, 1.30, -.1185, 2, .385, .68, 700}}; default: return {}; }
+  switch (kind) { case fine::PARIS_SHELTER: return {{-1.7455, 1.4, -.15, 1, .40, .50, 620}, {-1.8080, 1.38, -.15, 3, .52, .74, 900}}; case fine::SF_SHELTER: return {{-.9, 1.6, -.7590, 0, .275, .395, 700}}; case fine::VELIB_TERMINAL: return {{.0930, 1.50, 0, 1, .195, .270, 420}}; case fine::MAP_KIOSK: return {{0, 1.30, .1185, 0, .385, .68, 700}, {0, 1.30, -.1185, 2, .385, .68, 700}}; default: return {}; }
 }
 using Poly = std::vector<std::array<double, 2>>;
 /** the part of a ring inside a rectangle about the origin */

@@ -5,7 +5,11 @@ namespace geo { namespace land {
 /** the shapes; long along x */
 inline void container(fine::Piece& m, double L) {
   const double hx = L / 2, H = CONT_H, hz = CONT_W / 2; const auto t = m.look(fine::Surface::TINT), d = m.look(fine::Surface::STEEL, .16, .16, .16);
-  if (!m.near()) { m.block({0, H / 2, 0}, hx, H / 2, hz, 0, t); return; }
+  const auto wh = m.look(fine::Surface::PRINT, .84, .84, .80), k_ = m.look(fine::Surface::PRINT, .10, .10, .11); static const char* const LINE[2] = {"NORDVIK", "TRAMONT"}; const char* line = L > 8 ? LINE[0] : LINE[1];   // (invented lines)
+  if (!m.near()) { m.block({0, H / 2, 0}, hx - .02, H / 2, hz - .06, 0, t); const int n = L > 8 ? 16 : 9; const double p = (L - .1) / n; for (double s : {-1., 1.}) { const fine::Face f{{0, 0, s * (hz - .05)}, {0, 0, s}}; for (int i = 0; i < n; i++) { const double x = -hx + .05 + i * p; m.face({x, .12, s * (hz - .05)}, {x + p * .5, .12, s * hz}, {x + p * .5, H - .1, s * hz}, {x, H - .1, s * (hz - .05)}, fine::unit(fine::P3{-.35, 0, s}), t); m.face({x + p * .5, .12, s * hz}, {x + p, .12, s * (hz - .05)}, {x + p, H - .1, s * (hz - .05)}, {x + p * .5, H - .1, s * hz}, fine::unit(fine::P3{.35, 0, s}), t); } fine::quadOn(m, f, -L * .17, 1.35, L * .17, 1.72, .056, wh); }
+    const fine::Face e{{hx - .02, 0, 0}, {1, 0, 0}}; for (double q : {-.84, -.24, .24, .84}) fine::quadOn(m, e, q - .025, .12, q + .025, H - .12, .012, d); fine::quadOn(m, e, .30, 1.7, .78, 2.1, .010, wh); return; }
+  for (double s : {-1., 1.}) { const fine::Face f{{0, 0, s * (hz - .015)}, {0, 0, s}}; fine::wordOn(m, f, 0, 1.55, L > 8 ? .62 : .44, line, .003, wh); fine::wordOn(m, f, hx - 1.05, 2.30, .11, "NVKU", .003, wh); }
+  { const fine::Face e{{hx - .034, 0, 0}, {1, 0, 0}}; fine::wordOn(m, e, .54, 2.25, .10, "NVKU", .002, wh); for (int j = 0; j < 5; j++) fine::quadOn(m, e, .33, 2.08 - j * .075, j % 2 ? .62 : .74, 2.11 - j * .075, .002, wh); fine::quadOn(m, e, -.74, 1.62, -.44, 1.92, .002, wh); fine::quadOn(m, e, -.70, 1.66, -.48, 1.88, .003, k_); for (double q : {-.54, .54}) for (int j = 0; j < 4; j++) fine::quadOn(m, e, q - .5, .45 + j * .55, q + .5, .47 + j * .55, .001, d); }
   for (double x : {-hx + .08, hx - .08}) for (double z : {-hz + .08, hz - .08}) m.block({x, H / 2, z}, .08, H / 2, .08, 0, t);   // posts and rails
   for (double z : {-hz + .05, hz - .05}) for (double y : {.08, H - .06}) m.block({0, y, z}, hx - .1, y < 1 ? .08 : .06, .05, 0, t);
   for (double x : {-hx + .05, hx - .05}) for (double y : {.08, H - .08}) m.block({x, y, 0}, .05, .08, hz - .1, 0, t);

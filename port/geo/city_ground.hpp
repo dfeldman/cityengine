@@ -22,6 +22,22 @@ namespace geo {
 
 // ---- constants (city.ts:455-490, garden.ts:34, plaza-glsl.ts:15, bridge-structures.ts:441, city.ts:7375-7383) ----
 TUNE(double, SAND_MAX_EDGE, 4);                                   // city.ts:463
+/** how much ground may lie over an inland water that is still shown. The terrain is too coarse for a stream or a narrow arm, its lawn lies over the water: there, and where a deck crosses, up to
+ *  WATER_THIN_RISE; else WATER_LAWN_RISE (a wide lake's green margins stay lawn). By the whole water, not its piece in a tile, so tiles agree */
+inline std::function<double(double, double)> waterRise(const City& c, const MeshBuilder& o, size_t i0, double y, const std::vector<const PackedEdge*>& around) {
+  if (i0 + 2 >= o.indices.size()) return nullptr;
+  const auto in = [](const Flat& r, double x, double z) { bool k = false; for (size_t i = 0, n = r.size() / 2, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) != (r[2 * j + 1] > z) && x < (r[2 * j] - r[2 * i]) * (z - r[2 * i + 1]) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) k = !k; return k; };
+  double px = 0, pz = 0; for (int k = 0; k < 3; k++) { px += o.positions[3 * o.indices[i0 + k]] / 3; pz += o.positions[3 * o.indices[i0 + k] + 2] / 3; }
+  double free = 1; for (const auto& w : c.water) { if (w.ring.size() < 6 || !in(w.ring, px, pz)) continue;
+    double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (size_t i = 0; i + 1 < w.ring.size(); i += 2) { x0 = std::min(x0, w.ring[i]); x1 = std::max(x1, w.ring[i]); z0 = std::min(z0, w.ring[i + 1]); z1 = std::max(z1, w.ring[i + 1]); }
+    int n = 0, wet = 0; const int N = 40; for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) { const double x = x0 + (x1 - x0) * (i + 0.5) / N, z = z0 + (z1 - z0) * (j + 0.5) / N; if (!in(w.ring, x, z)) continue; bool hole = false; for (const auto& h : w.holes) hole = hole || in(h, x, z); if (hole) continue; n++; if (c.terrain->heightAt(x, z) < y + WATER_LAWN_RISE) wet++; }
+    if (n) free = (double)wet / n; break; }
+  if (free < WATER_THIN) return [](double, double) { return WATER_THIN_RISE; };
+  std::vector<std::array<double, 4>> deck; for (const PackedEdge* e : around) if (e->bridge) for (size_t i = 2; i + 1 < e->points.size(); i += 2) deck.push_back({e->points[i - 2], e->points[i - 1], e->points[i], e->points[i + 1]});
+  if (deck.empty()) return nullptr;
+  return [deck](double x, double z) { double d = 1e9; for (const auto& s : deck) { const double dx = s[2] - s[0], dz = s[3] - s[1], t = std::clamp(((x - s[0]) * dx + (z - s[1]) * dz) / std::max(1e-6, dx * dx + dz * dz), 0., 1.); d = std::min(d, std::hypot(s[0] + dx * t - x, s[1] + dz * t - z)); }
+    return WATER_LAWN_RISE + (WATER_THIN_RISE - WATER_LAWN_RISE) * std::clamp((WATER_DECK_FAR - d) / (WATER_DECK_FAR - WATER_DECK_NEAR), 0., 1.); };
+}
 inline const V3c BEDS{0.47, 0.44, 0.37};                              // city.ts:469
 inline const V3c MOSS{0.27, 0.36, 0.18};                              // city.ts:471
 inline const V3c WET_ROCK{0.22, 0.21, 0.2};                           // city.ts:473
@@ -264,10 +280,11 @@ inline void buildAreas(City& c, TileBuild& T) {
       for (const Flat& h : a.holes) rings.push_back(ringOf(h));
       capPolygonWithHoles(T.water, rings, y, {0, 0, 0}, 0, 2.4, isShoreTile ? WATER_SHORE_MAX_EDGE : 0);
       if (isShoreTile) {
+        const bool inland = a.level && !(seaLevel && *a.level < *seaLevel + 0.5);
         WallGround* WW = c.waterWalls.get();
         dropDryWater(T.water, i0, y, [&](double x, double z) { return c.terrain->heightAt(x, z); },
                      WW ? std::function<std::optional<double>(double, double)>([&, WW](double x, double z) { return WW->signed_(x, z, jsMax(WATER_WALL_STEP, c.terrain->stepAt(x, z))); }) : nullptr,
-                     a.level && !(seaLevel && *a.level < *seaLevel + 0.5) ? WATER_LAWN_RISE : WATER_DRY_RISE);
+                     inland ? WATER_LAWN_RISE : WATER_DRY_RISE, inland ? waterRise(c, T.water, i0, y, T.aroundEdges) : nullptr);
       }
       continue;
     }

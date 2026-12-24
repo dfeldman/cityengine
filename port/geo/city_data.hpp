@@ -328,7 +328,7 @@ struct CityData {
   static bool inFlat_(const Flat& r, double x, double z) { bool o = false; for (size_t i = 0, j = r.size() - 2; i + 1 < r.size(); j = i, i += 2) if ((r[i + 1] > z) != (r[j + 1] > z) && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; }
   static void lowerUnderStreets(TileData& t) {
     for (PackedBuilding& b : t.buildings) {
-      if (!b.baseY || !b.height || b.minHeight || b.partOf || b.ring.size() < 6) continue;
+      if (!b.baseY || !b.height || (b.minHeight && *b.minHeight > 0.1) || b.partOf || b.ring.size() < 6) continue;
       double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (size_t i = 0; i + 1 < b.ring.size(); i += 2) x0 = std::min(x0, b.ring[i]), x1 = std::max(x1, b.ring[i]), z0 = std::min(z0, b.ring[i + 1]), z1 = std::max(z1, b.ring[i + 1]);
       double low = 1e18; for (const PackedEdge& e : t.edges) {
         if (!e.heights || e.foot || e.bridge || e.tunnel || e.ramp) continue; const auto& H = *e.heights; const double W = e.width / 2;

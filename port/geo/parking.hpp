@@ -16,7 +16,7 @@ struct Stall {
   double id = 0;
   std::optional<double> y, grade;
   bool kerb = false;
-  double side = 0, run = 0; int works = 0;   // (port) a kerb bay's side of its street; road works stand in it: geo/works.hpp
+  double side = 0, run = 0, spare = 9, lift = 0; int works = 0;   // (port) a kerb bay's side of its street; road works stand in it: geo/works.hpp
 };
 
 constexpr double PK_W = 2.6, PK_D = 5.2, PK_A = 6.6, PK_P = 2 * PK_D + PK_A;  // parking.ts:41-44
