@@ -213,3 +213,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Rocks (notes/rocks3.md): riprap wants a broken-stone model (off); chert nearly black, lighten; Buttes-Chaumont island and pillar never seen; two falls stones angular from 25 m; Grande Cascade.
 - Web (notes/web.md, web7): PC textures (BC) not in the pack; landmark shader swap holds 2.3-2.8 s; final pack ridden only 88 s a city; cold start, warm revisit, dawn, Mac comparison, landmarks not tested; mirrors and rooms off also on High.
 - Stones (rocks4): LOW and frame cost of riprap/chert not measured; run tools/stones.py after every props pack.py; remade food not yet seen in the basket.
+- iPhone LOW/MIDDLE: shop panes plain brown and homes without curtains, same causes as the web (notes/web.md web9, web10): give them the cheap room and the table of homes, measure on the phone.

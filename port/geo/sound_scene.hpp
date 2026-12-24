@@ -24,7 +24,7 @@ enum { A_PARK, A_WOOD, A_CEMETERY, A_WATER, A_SEA, A_SQUARE };
 struct Places { std::vector<Ring> rings; std::vector<std::array<float, 3>> fountains; };
 inline Places placesOf(const geo::TileData& t) {
   Places o; for (const auto& a : t.areas) {
-    const std::string& k = a.kind; const int q = k == "park" || k == "garden" ? A_PARK : k == "wood" || k == "forest" ? A_WOOD : k == "cemetery" ? A_CEMETERY : k == "water" ? (a.sea ? A_SEA : A_WATER) : k == "sand" && a.sea ? A_SEA : k == "plaza" || k == "square" ? A_SQUARE : -1; if (q < 0 || a.ring.size() < 6) continue;
+    const std::string& k = a.kind; const int q = k == "park" || k == "garden" ? A_PARK : k == "wood" || k == "forest" ? A_WOOD : k == "cemetery" ? A_CEMETERY : k == "water" ? (a.sea ? A_SEA : A_WATER) : k == "sand" && a.sea ? A_SEA : k == "paved" ? A_SQUARE : -1; if (q < 0 || a.ring.size() < 6) continue;
     Ring r; r.kind = q; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) { const float x = (float)a.ring[i], z = (float)a.ring[i + 1]; r.p.push_back(x); r.p.push_back(z); r.x0 = std::min(r.x0, x); r.x1 = std::max(r.x1, x); r.z0 = std::min(r.z0, z); r.z1 = std::max(r.z1, z); } o.rings.push_back(std::move(r));
   }
   for (const auto& f : t.furniture) if (f.kind == "fountain") o.fountains.push_back({(float)f.x, (float)f.z, f.wallace ? 1.f : 0.f}); return o;
@@ -77,11 +77,11 @@ class Scene {
   void around(const World& w) {
     double parkD = 1e9, woodD = 1e9, cemD = 1e9, sqD = 1e9; waterD_ = seaD_ = 1e9; founts_.clear();
     for (const Places* p : w.places) {
-      for (const Ring& r : p->rings) { double nx = 0, nz = 0; const double d = toRing(r, w.x, w.z, nx, nz, 150); if (d > 1e8) continue; if (r.kind == A_WATER) { const bool pond = std::max(r.x1 - r.x0, r.z1 - r.z0) < 60; if (!pond && d < waterD_) waterD_ = d, wx_ = nx, wz_ = nz; } else if (r.kind == A_SEA) { if (d < seaD_) seaD_ = d, sx_ = nx, sz_ = nz; } else { double& o = r.kind == A_PARK ? parkD : r.kind == A_WOOD ? woodD : r.kind == A_CEMETERY ? cemD : sqD; o = std::min(o, d); } }
+      for (const Ring& r : p->rings) { double nx = 0, nz = 0; const double d = toRing(r, w.x, w.z, nx, nz, r.kind == A_SEA ? 260 : 60); if (d > 1e8 || (r.kind == A_SQUARE && std::min(r.x1 - r.x0, r.z1 - r.z0) < 35)) continue; if (r.kind == A_WATER) { const bool pond = std::max(r.x1 - r.x0, r.z1 - r.z0) < 60; if (!pond && d < waterD_) waterD_ = d, wx_ = nx, wz_ = nz; } else if (r.kind == A_SEA) { if (d < seaD_) seaD_ = d, sx_ = nx, sz_ = nz; } else { double& o = r.kind == A_PARK ? parkD : r.kind == A_WOOD ? woodD : r.kind == A_CEMETERY ? cemD : sqD; o = std::min(o, d); } }
       for (const auto& f : p->fountains) if (std::hypot(f[0] - w.x, f[1] - w.z) < S_WATER_REACH) founts_.push_back({f[0], w.y, f[1], f[2]});
     }
     double b = 0; for (const Mover& c : w.cars) { const double d = std::hypot(c.x - w.x, c.z - w.z); if (d < 130) b += (c.still ? .35 : .5 + c.speed / 14) * (1 - d / 130); } busy_ += (b - busy_) * .15;   // the traffic round here, seen over some seconds
-    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : seaD_ < 130 ? (sf && w.x < -5000 ? "ocean" : "bay") : waterD_ < 45 ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
+    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : seaD_ < 240 ? (sf && w.x < -5000 ? "ocean" : "bay") : waterD_ < 45 ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
     if (zone.empty()) zone = now, zoneAt_ = w.t; if (now != next_) next_ = now, nextAt_ = w.t; if (next_ != zone && w.t - nextAt_ >= S_ZONE_STAY) zone = next_, zoneAt_ = w.t;
     if (auto z = zones.find(zone); z != zones.end() && !z->second.music.empty() && z->second.music != musicArea && w.t - musicAt_ >= S_MUSIC_STAY) musicArea = z->second.music, musicAt_ = w.t;
   }
@@ -98,7 +98,7 @@ class Scene {
   }
   void beds(const World& w, std::vector<Want>& out) {
     const auto z = zones.find(zone); if (z == zones.end()) return; const double gust = .82 + .18 * std::sin(w.t * .071) * std::sin(w.t * .0213 + 1), most = std::clamp(.35 + busy_ / 10, .35, 1.15);
-    for (const auto& b : z->second.beds) if (have(b.first)) { const bool cars = b.first == "bed.city"; Want q; q.key = key(2, std::hash<std::string>{}(b.first) & 0xffffffff); q.clip = b.first; q.group = b.first.rfind("bed.", 0) == 0 ? G_STREET : G_NATURE; const double night = w.night ? (b.first == "birds" ? .12 : cars ? .6 : .85) : 1; q.level = (float)(S_BED * b.second * (cars ? most : b.first == "leaves" ? gust : 1) * night); q.fadeIn = 5; q.fadeOut = 6; q.wide = true; out.push_back(q); }
+    for (const auto& b : z->second.beds) if (have(b.first)) { const bool cars = b.first == "bed.city"; Want q; q.key = key(2, std::hash<std::string>{}(b.first) & 0xffffffff); q.clip = b.first; q.group = b.first.rfind("bed.", 0) == 0 ? G_STREET : G_NATURE; const double night = w.night ? (b.first == "birds" ? .12 : cars ? .6 : .85) : 1; q.level = (float)(S_BED * b.second * (cars ? most : b.first == "leaves" ? gust : b.first.rfind("waves", 0) == 0 ? std::clamp(1.15 - seaD_ / 260, .2, 1.0) * gust : 1) * night); q.fadeIn = 5; q.fadeOut = 6; q.wide = true; out.push_back(q); }
     for (const auto& c : z->second.calls) if (have(c.first)) {
       auto& next = callAt_[c.first]; if (next == 0) next = w.t + c.second * (.15 + rnd()); if (w.t < next) continue; next = w.t + c.second * (.55 + .9 * rnd()); if (w.night && c.first != "gull" && c.first != "duck") continue;
       const double a = rnd() * 6.283185, d = c.first == "crow" || c.first == "gull" || c.first == "swift" ? 25 + 30 * rnd() : 9 + 16 * rnd(); Want q = shot(c.first, G_NATURE, S_CALL); q.fadeIn = .06f; at(q, w.x + d * std::sin(a), w.y + 5 + 8 * rnd(), w.z + d * std::cos(a)); out.push_back(q);

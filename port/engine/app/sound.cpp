@@ -95,7 +95,7 @@ void streetStep(godot::RidePort* r, double dt) {
   const double level = street(); if (level <= 0) { hush(); return; } const double t0 = clockS(); ready(); if (!open_ && !recTo()) return;
   if (!st) st = new Street(); Street& s = *st;
   if (!s.asked) { s.asked = true; const std::string c = r->sound_city(); if (recTo()) { s.wav = std::fopen(recTo(), "wb+"); s.log = std::fopen((std::string(recTo()) + ".txt").c_str(), "w"); if (!s.wav || !s.log) { std::fprintf(stderr, "SOUND cannot write %s\n", recTo()); std::exit(1); } wavHead(0); load(c); } else s.loader = std::thread(load, c); }
-  if (!s.loaded) return; if (!recTo() && !s.run) { s.run = true; s.feeder = std::thread([] { while (st->run) { const double a = clockS(); mx->feed(); feedS = feedS + (clockS() - a); std::this_thread::sleep_for(std::chrono::milliseconds(10)); } }); }
+  if (!s.loaded) return; const double t1 = clockS(); if (!recTo() && !s.run) { s.run = true; s.feeder = std::thread([] { while (st->run) { const double a = clockS(); mx->feed(); feedS = feedS + (clockS() - a); std::this_thread::sleep_for(std::chrono::milliseconds(10)); } }); }
   const float bike = (float)settings::get("sound.bike", 1.0), nature = (float)settings::get("sound.nature", 1.0); mx->group[snd::BIKE] = (float)level * bike; mx->group[snd::STREET] = (float)level; mx->group[snd::NATURE] = (float)level * nature; mx->group[snd::MUSIC] = (float)settings::get("sound.music", 0.0); mx->group[snd::VOICES] = (float)settings::get("sound.voices", 0.0);
   const bool go = r->sound_world(s.w, s.t >= s.next); s.t = s.w.t;   // (false: paused, nothing is wanted)
   if (!go) hush(); else {
@@ -107,7 +107,7 @@ void streetStep(godot::RidePort* r, double dt) {
     for (size_t i = 0; i < s.later.size();) if (s.later[i].delay <= s.t) { const snd::Want w = s.later[i]; s.later.erase(s.later.begin() + (long)i); begin(w, 0); } else i++;
     for (size_t i = 0; i < s.live.size();) { Live& l = s.live[i]; snd::Slot& q = mx->s[l.slot]; const int state = q.st; if (q.tag != l.tag || state == snd::Slot::FREE || state == snd::Slot::ENDED) { s.live.erase(s.live.begin() + (long)i); continue; } if (l.w.loop && l.seen != s.round) { q.fade = l.w.fadeOut; q.stop = true; s.live.erase(s.live.begin() + (long)i); continue; } l.w.x += l.w.vx * dt; l.w.z += l.w.vz * dt; place(l, false); i++; }
   }
-  const double ms = clockS() - t0; s.gameS += ms; s.gameMost = std::max(s.gameMost, ms); s.frames++; if (s.wav) record(dt);
+  (void)t0; const double ms = clockS() - t1; s.gameS += ms; s.gameMost = std::max(s.gameMost, ms); s.frames++; if (s.wav) record(dt);
 }
 }
 void chime(int stars) { static const double F[] = {523.25, 659.25, 783.99, 1046.5}; const int n = std::max(1, std::min(4, stars - 1)); for (int i = 0; i < n; i++) cue({{F[i], i * 0.11, 0.6, 0.12, TRIANGLE, 0}}); }
