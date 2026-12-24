@@ -1,0 +1,4344 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-sounds",
+  "description": "Sound effects for CityEngine: original recordings (Freesound, Wikimedia Commons) and simple calculated sounds",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine"
+  },
+  "assets": [
+    {
+      "id": "156996-donkpow-freewheel-clicks",
+      "name": "freewheel clicks, close (Freewheel clicks.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/donkpow/sounds/156996/",
+      "artist": "donkpow",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "freewheel clicks, close"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a2ffe0a5ff-bike-freewheel-clicks-close.wav",
+          "hash": "a2ffe0a5fff43e5b2954550a449671037e681d22abcd579135d41e51d1bdb25b",
+          "size": 3450572,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/156996__donkpow__freewheel-clicks.wav",
+          "seconds": 17.97
+        }
+      }
+    },
+    {
+      "id": "494328-stib-freewheel",
+      "name": "freewheel slowing down (freewheel.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/stib/sounds/494328/",
+      "artist": "stib",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "freewheel slowing down"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5c60c3f984-bike-freewheel-slowing-down.wav",
+          "hash": "5c60c3f98460849633528e6f371861b147329f4a249397b33b857bc4a9b358aa",
+          "size": 4652982,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/494328__stib__freewheel.wav",
+          "seconds": 16.14
+        }
+      }
+    },
+    {
+      "id": "274481-yurkobb-bike-wheel-free-looped",
+      "name": "freewheel, looped (bike-wheel-free-looped.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/yurkobb/sounds/274481/",
+      "artist": "yurkobb",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "freewheel, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-df959a16f7-bike-freewheel-looped.flac",
+          "hash": "df959a16f79f9381a5e9381ff18ca5ebf004934b2d519aa0bfe8296e57d14c1f",
+          "size": 285179,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/274481__yurkobb__bike-wheel-free-looped.flac",
+          "seconds": 2.03
+        }
+      }
+    },
+    {
+      "id": "751077-ienba-bicycle-spokes-and-chain",
+      "name": "chain and spokes (Bicycle Spokes And Chain)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/IENBA/sounds/751077/",
+      "artist": "IENBA",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "chain and spokes"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1c0f2e283f-bike-chain-and-spokes.wav",
+          "hash": "1c0f2e283f2cd24f567f06f3f2f8fef6d7c9499305b9f1a94ccd2b92abba88ad",
+          "size": 2592736,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/751077__ienba__bicycle-spokes-and-chain.wav",
+          "seconds": 18
+        }
+      }
+    },
+    {
+      "id": "380288-dawidwmika-bicycle-forward-movement",
+      "name": "pedalling at several speeds (bicycle forward movement)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/dawidwmika/sounds/380288/",
+      "artist": "dawidwmika",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "pedalling at several speeds"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3fd8da4f0c-bike-pedalling-at-several-speeds.wav",
+          "hash": "3fd8da4f0c6998e9d3af2f64488c11a08c9ef077901fd6b1b249ee6f3eff785e",
+          "size": 27072736,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/380288__dawidwmika__bicycle-forward-movement.wav",
+          "seconds": 47
+        }
+      }
+    },
+    {
+      "id": "482723-kalhan-rickety-fixie-bicycle-ride",
+      "name": "whole ride on a rattly bike: road, bumps, rattles (Rickety Fixie Bicycle Ride)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kalhan/sounds/482723/",
+      "artist": "kalhan",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "whole ride on a rattly bike: road, bumps, rattles"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d02b807e8c-bike-whole-ride-on-a-rattly-road-bumps-rattles.wav",
+          "hash": "d02b807e8c0db37d37261a45784499767e883eb0f5b692c4606fb3584f8d9d0f",
+          "size": 85676154,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/482723__kalhan__rickety-fixie-bicycle-ride.wav",
+          "seconds": 295.91
+        }
+      }
+    },
+    {
+      "id": "524115-garuda1982-bicycle-tires-on-dirt-road-or-gravel",
+      "name": "tyres on gravel (bicycle tires on dirt road or gravel)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/524115/",
+      "artist": "Garuda1982",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "tyres on gravel"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c25ea14297-bike-tyres-on-gravel.wav",
+          "hash": "c25ea1429798cb31141d5be2ae202bf40ecac645b3ac53f352e3b6502523599c",
+          "size": 136912544,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/524115__garuda1982__bicycle-tires-on-dirt-road-or-gravel.wav",
+          "seconds": 118.85
+        }
+      }
+    },
+    {
+      "id": "218301-splicesound-bike-tire-on-dirt-road",
+      "name": "tyre on earth (Bike tire on dirt road.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/SpliceSound/sounds/218301/",
+      "artist": "SpliceSound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "tyre on earth"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-79ac38f9cb-bike-tyre-on-earth.wav",
+          "hash": "79ac38f9cbbdfe692e34c1b46aeb2bf4ead4cb55bfe92eeb6323e292365602b0",
+          "size": 3592230,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/218301__splicesound__bike-tire-on-dirt-road.wav",
+          "seconds": 24.55
+        }
+      }
+    },
+    {
+      "id": "826605-submergent-bicycle-rideby-stereo-02",
+      "name": "another bike riding by (bicycle_rideby_stereo_02)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/submergent/sounds/826605/",
+      "artist": "submergent",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "another bike riding by"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-25676d17e3-bike-another-riding-by.wav",
+          "hash": "25676d17e33009f92224b388e6cd291d8d717a2d8ea7b81e59568170759d4a2e",
+          "size": 1404386,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/826605__submergent__bicycle_rideby_stereo_02.wav",
+          "seconds": 4.84
+        }
+      }
+    },
+    {
+      "id": "437537-prsvl-braking-on-gravel-bike",
+      "name": "braking on gravel (Braking on gravel (bike))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/prsvl/sounds/437537/",
+      "artist": "prsvl",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "braking on gravel"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9c7727dd1c-bike-braking-on-gravel.wav",
+          "hash": "9c7727dd1c7810be8294af42f537bb47973a03e3379b0c34fd031754cb342fb2",
+          "size": 819464,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/437537__prsvl__braking-on-gravel-bike.wav",
+          "seconds": 2.8
+        }
+      }
+    },
+    {
+      "id": "267904-chemicatz-bike-brake2",
+      "name": "brake (bike_brake2.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/ChemiCatz/sounds/267904/",
+      "artist": "ChemiCatz",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "brake"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b11f6eecff-bike-brake.wav",
+          "hash": "b11f6eecffa2a7bce2a5c2335aac87ca9820157a0483becba1f405514a7ef13a",
+          "size": 2459010,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/267904__chemicatz__bike_brake2.wav",
+          "seconds": 12.8
+        }
+      }
+    },
+    {
+      "id": "574120-chilsville-cycling-brakes",
+      "name": "brakes (Cycling brakes.m4a)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Chilsville/sounds/574120/",
+      "artist": "Chilsville",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "brakes"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a263faf6e4-bike-brakes.m4a",
+          "hash": "a263faf6e4f9f73c150da5c72963f7db27c13727fb4d39bd876960f879610a73",
+          "size": 123575,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/574120__chilsville__cycling-brakes.m4a",
+          "seconds": 14.3
+        }
+      }
+    },
+    {
+      "id": "433537-cupido-1-bycicle-stop",
+      "name": "bike stopping (bycicle stop.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/cupido-1/sounds/433537/",
+      "artist": "cupido-1",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "bike stopping"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f6a0de15fc-bike-stopping.wav",
+          "hash": "f6a0de15fcb58009bd195a6ba4056e7b391f5445a9d6ed9cc9da2322a496aba0",
+          "size": 821548,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/433537__cupido-1__bycicle-stop.wav",
+          "seconds": 4.65
+        }
+      }
+    },
+    {
+      "id": "534161-bouncyballblue-bicycle-crash-5",
+      "name": "bike crash (bicycle crash 5.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/bouncyballblue/sounds/534161/",
+      "artist": "bouncyballblue",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bike",
+        "bike crash"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a2103a9410-bike-crash.wav",
+          "hash": "a2103a9410fe129e3794f1c2874638a69a762e50b1954520b7a3c1227c817f6b",
+          "size": 256812,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/534161__bouncyballblue__bicycle-crash-5.wav",
+          "seconds": 1.34
+        }
+      }
+    },
+    {
+      "id": "546371-panosa-bicycle-bell",
+      "name": "bell (Bicycle Bell.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/PanosA/sounds/546371/",
+      "artist": "PanosA",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells",
+        "bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-03ee19b8b2-bells-bell.wav",
+          "hash": "03ee19b8b25ba8aaffd782d469cc2112ad4bb0c9b1a1b58ec74a28ccecc47a5d",
+          "size": 2176414,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/546371__panosa__bicycle-bell.wav",
+          "seconds": 6.17
+        }
+      }
+    },
+    {
+      "id": "547408-ian-g-bike-bell",
+      "name": "bell, short (bike bell)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Ian_G/sounds/547408/",
+      "artist": "Ian_G",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells",
+        "bell, short"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-967b227eaf-bells-bell-short.wav",
+          "hash": "967b227eaf835fc0127f9d281c52408c2a2c3d0d7b4485f7e67d51fab971c4bd",
+          "size": 147008,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/547408__ian_g__bike-bell.wav",
+          "seconds": 0.83
+        }
+      }
+    },
+    {
+      "id": "383631-newagesoup-bicycle-bell-19",
+      "name": "bell (bicycle-bell_19.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/newagesoup/sounds/383631/",
+      "artist": "newagesoup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells",
+        "bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ec95727267-bells-bell.wav",
+          "hash": "ec957272677fee279c1bcbc456eac7eb0c6177fbf46e0f7bf458263ada669b97",
+          "size": 988192,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/383631__newagesoup__bicycle-bell_19.wav",
+          "seconds": 3.43
+        }
+      }
+    },
+    {
+      "id": "684102-hockinfinger-bike-bell",
+      "name": "bell (bike bell.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Hockinfinger/sounds/684102/",
+      "artist": "Hockinfinger",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells",
+        "bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9925de7ef2-bells-bell.mp3",
+          "hash": "9925de7ef2aba96223acd115ea10e06d8d785b0ff7d30603507251154924b650",
+          "size": 83408,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/684102__hockinfinger__bike-bell.mp3",
+          "seconds": 3.47
+        }
+      }
+    },
+    {
+      "id": "417076-garuda1982-field-recording-bicycle-bell-recording-with-zoom-h2n",
+      "name": "bell, outdoors (Field recording bicycle bell recording with zoom h2n)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/417076/",
+      "artist": "Garuda1982",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells",
+        "bell, outdoors"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2071495d7b-bells-bell-outdoors.wav",
+          "hash": "2071495d7bbfa20cb6f87f32d53b40a64b82dee65ef72b46a80bfc323a0a42ce",
+          "size": 3643496,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/417076__garuda1982__field-recording-bicycle-bell-recording-with-zoom-h2n.wav",
+          "seconds": 6.33
+        }
+      }
+    },
+    {
+      "id": "534125-extrafonia2-car-fiat-punto-pass-by",
+      "name": "small car passing (Car Fiat Punto pass by.WAV)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/extrafonia2/sounds/534125/",
+      "artist": "extrafonia2",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "small car passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a9699719b0-cars-small-car-passing.wav",
+          "hash": "a9699719b058fcba6a2d1431ff3c513964ff23e6828f943d066eb072813b2d9a",
+          "size": 3472256,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/534125__extrafonia2__car-fiat-punto-pass-by.wav",
+          "seconds": 11.94
+        }
+      }
+    },
+    {
+      "id": "98692-wniebelski-car-passing",
+      "name": "car passing (car passing .wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wniebelski/sounds/98692/",
+      "artist": "wniebelski",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7cbd8bbd4a-cars-car-passing.wav",
+          "hash": "7cbd8bbd4a6f91e7fd983b27d66f35f7317a0cd396ce2985c4e2de06e344d3d5",
+          "size": 1502850,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/98692__wniebelski__car-passing.wav",
+          "seconds": 8.5
+        }
+      }
+    },
+    {
+      "id": "695969-wniebelski-passing-car-summer",
+      "name": "car passing, summer (passing car- summer.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wniebelski/sounds/695969/",
+      "artist": "wniebelski",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car passing, summer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f46b8aa6e6-cars-car-passing-summer.wav",
+          "hash": "f46b8aa6e6e385138dd937705f09c9c30c8368f183f11380fc814b1b60df29bf",
+          "size": 3718362,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/695969__wniebelski__passing-car-summer.wav",
+          "seconds": 21.07
+        }
+      }
+    },
+    {
+      "id": "828205-ienba-traffic-passing-by",
+      "name": "traffic passing (Traffic Passing By)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/IENBA/sounds/828205/",
+      "artist": "IENBA",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "traffic passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-75da59dbf7-cars-traffic-passing.wav",
+          "hash": "75da59dbf776f5fe4df3562c0aa5e789b03006ed87b1a16fd7d271aeac87d119",
+          "size": 3785754,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/828205__ienba__traffic-passing-by.wav",
+          "seconds": 13.14
+        }
+      }
+    },
+    {
+      "id": "629645-garuda1982-car-with-trailer-drives-over-cobblestones",
+      "name": "car over cobbles (car with trailer drives over cobblestones)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/629645/",
+      "artist": "Garuda1982",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car over cobbles"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c4cd6b2ef7-cars-car-over-cobbles.wav",
+          "hash": "c4cd6b2ef789ab614ce66f6c0206c8245651ff4bf4c119c148a8573f8701969a",
+          "size": 14642354,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/629645__garuda1982__car-with-trailer-drives-over-cobblestones.wav",
+          "seconds": 25.42
+        }
+      }
+    },
+    {
+      "id": "522225-nox-sound-vehicle-car-peugeot-308-idle-exterior-loop-mono-02",
+      "name": "car idling, looped (Vehicle_Car_Peugeot_308_Idle_Exterior_Loop_Mono_02.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Nox_Sound/sounds/522225/",
+      "artist": "Nox_Sound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car idling, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8c0cb464b8-cars-car-idling-looped.wav",
+          "hash": "8c0cb464b8e12467dd903811d9bb13f2504c8c38de31172b569677f92fd62228",
+          "size": 3984346,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/522225__nox_sound__vehicle_car_peugeot_308_idle_exterior_loop_mono_02.wav",
+          "seconds": 27.66
+        }
+      }
+    },
+    {
+      "id": "369054-andrewalexander-car-idle-ext-loop",
+      "name": "car idling, looped (car_idle_ext_loop.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/AndrewAlexander/sounds/369054/",
+      "artist": "AndrewAlexander",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "car idling, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-15db44a53e-cars-car-idling-looped.wav",
+          "hash": "15db44a53e99804569f2cfbca8607d32af0f73e55b7fe20eceba46117b1239a2",
+          "size": 771942,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/369054__andrewalexander__car_idle_ext_loop.wav",
+          "seconds": 4.34
+        }
+      }
+    },
+    {
+      "id": "535044-freecarsoundsgaming-truck-idle",
+      "name": "lorry idling (Truck_Idle.ogg)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/FreeCarSoundsGaming/sounds/535044/",
+      "artist": "FreeCarSoundsGaming",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "lorry idling"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2f8a96b2e4-cars-lorry-idling.ogg",
+          "hash": "2f8a96b2e4255a6cfc7a62edf86c762441e291fd172021cf07f5a8ce6b4a4400",
+          "size": 38003,
+          "fileFormat": "ogg",
+          "extension": "ogg",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/535044__freecarsoundsgaming__truck_idle.ogg",
+          "seconds": 3.11
+        }
+      }
+    },
+    {
+      "id": "671908-tom-kaszuba-truck-passing-by",
+      "name": "lorry passing (Truck passing by.)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Tom_Kaszuba/sounds/671908/",
+      "artist": "Tom_Kaszuba",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "lorry passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b23e46e2dd-cars-lorry-passing.wav",
+          "hash": "b23e46e2dd624cd3f1e5e721a9667908065f8c38c8898d654d03ae83bb605ed7",
+          "size": 3759288,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/671908__tom_kaszuba__truck-passing-by.wav",
+          "seconds": 13.05
+        }
+      }
+    },
+    {
+      "id": "443321-davestalker-diesel-drive-by-3-mz000007",
+      "name": "diesel driving by (Diesel Drive by #3 MZ000007.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DAVESTALKER/sounds/443321/",
+      "artist": "DAVESTALKER",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "diesel driving by"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c92c789499-cars-diesel-driving-by.wav",
+          "hash": "c92c78949944031660c59a8f99117532234a2d921f7ccb1cb2dcb20105cb5f3f",
+          "size": 767320,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/443321__davestalker__diesel-drive-by-3-mz000007.wav",
+          "seconds": 8.67
+        }
+      }
+    },
+    {
+      "id": "831721-pnwheeler-diesel-bus-pulling-away",
+      "name": "bus pulling away (Diesel bus pulling away)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/pnwheeler/sounds/831721/",
+      "artist": "pnwheeler",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "bus pulling away"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a112bcb139-cars-bus-pulling-away.wav",
+          "hash": "a112bcb13921d4782dc16995c111618fdbc89041f70e7f72467ed729d0bb2dc0",
+          "size": 2800994,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/831721__pnwheeler__diesel-bus-pulling-away.wav",
+          "seconds": 15.88
+        }
+      }
+    },
+    {
+      "id": "393763-bcatalog-bus-leaving-from-a-bus-stop",
+      "name": "bus leaving a stop (Bus Leaving From a Bus Stop)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/bcatalog/sounds/393763/",
+      "artist": "bcatalog",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "bus leaving a stop"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6ac7eea4f5-cars-bus-leaving-a-stop.wav",
+          "hash": "6ac7eea4f50dea163cbc3cffbe604f55f94dafea800ae20e335e27216038d1e5",
+          "size": 610192,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/393763__bcatalog__bus-leaving-from-a-bus-stop.wav",
+          "seconds": 6.92
+        }
+      }
+    },
+    {
+      "id": "536173-sebnx-motorcycle-passing-by",
+      "name": "motorcycle passing (Motorcycle Passing By)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/sebnx/sounds/536173/",
+      "artist": "sebnx",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "motorcycle passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c1c5286e2f-cars-motorcycle-passing.wav",
+          "hash": "c1c5286e2f9ee3a351c8cf2f9c4976ffefbeb598082b36f401f9180662bca3bf",
+          "size": 13637718,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/536173__sebnx__motorcycle-passing-by.wav",
+          "seconds": 23.68
+        }
+      }
+    },
+    {
+      "id": "432304-richwise-xsr700-tickover-loop",
+      "name": "motorcycle idling, looped (XSR700 tickover loop.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/richwise/sounds/432304/",
+      "artist": "richwise",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "motorcycle idling, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-afaaa066f6-cars-motorcycle-idling-looped.wav",
+          "hash": "afaaa066f60c40430105fbc6727913d244a160bac8fa6ac7b1856a52d5483d6e",
+          "size": 4123806,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/432304__richwise__xsr700-tickover-loop.wav",
+          "seconds": 10.74
+        }
+      }
+    },
+    {
+      "id": "861358-qubodup-vespa-driveby-tunnel",
+      "name": "scooter driving by (Vespa Driveby Tunnel)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "attribution": "\"Vespa Driveby Tunnel\" by qubodup, CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/), https://freesound.org/people/qubodup/sounds/861358/",
+      "sourceUrl": "https://freesound.org/people/qubodup/sounds/861358/",
+      "artist": "qubodup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "cars",
+        "scooter driving by"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4573f18ae6-cars-scooter-driving-by.flac",
+          "hash": "4573f18ae6c3bfa977a3bcf1fc82dba3f0f4dcc71a1e73f4317784b2396cfa46",
+          "size": 5812334,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/861358__qubodup__vespa-driveby-tunnel.flac",
+          "seconds": 15.79
+        }
+      }
+    },
+    {
+      "id": "827215-mihacappy-honkhonk",
+      "name": "horn, two honks (honkhonk.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Mihacappy/sounds/827215/",
+      "artist": "Mihacappy",
+      "notes": "check: Very quiet recording (peak -26 dB): may be noisy once raised.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn, two honks"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4d567f9371-horns-and-sirens-horn-two-honks.wav",
+          "hash": "4d567f9371d34703f780dc4733bb19651cc651516f8b52d10d2604829c0eb281",
+          "size": 99462,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/827215__mihacappy__honkhonk.wav",
+          "seconds": 0.52
+        }
+      }
+    },
+    {
+      "id": "734253-yfjesse-car-horn",
+      "name": "horn (Car Horn)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/yfjesse/sounds/734253/",
+      "artist": "yfjesse",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-189aea079a-horns-and-sirens-horn.wav",
+          "hash": "189aea079aa5972180b0c3484105877cbbc8a1ed04e80d51896e98173436b947",
+          "size": 89708,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/734253__yfjesse__car-horn.wav",
+          "seconds": 1
+        }
+      }
+    },
+    {
+      "id": "705723-mudflea2-double-car-horn",
+      "name": "horn, double (Double car horn)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/mudflea2/sounds/705723/",
+      "artist": "mudflea2",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn, double"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b5c36a3f44-horns-and-sirens-horn-double.wav",
+          "hash": "b5c36a3f444804a35f4ad0eb20086a42ba18a2c5693348688c1ffb208cf45e7a",
+          "size": 760468,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/705723__mudflea2__double-car-horn.wav",
+          "seconds": 1.3
+        }
+      }
+    },
+    {
+      "id": "457425-boedie-boedie-alfa-romeo-mito-honking-car-horn",
+      "name": "horn, Alfa Romeo (boedie_alfa_romeo_MiTo_honking_car_horn.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/boedie/sounds/457425/",
+      "artist": "boedie",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn, Alfa Romeo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4bad174527-horns-and-sirens-horn-alfa-romeo.wav",
+          "hash": "4bad1745278bbb97b718fc99e4bac8e52d06fe8a313730f49320c565a37ba59c",
+          "size": 1198768,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/457425__boedie__boedie_alfa_romeo_mito_honking_car_horn.wav",
+          "seconds": 6.79
+        }
+      }
+    },
+    {
+      "id": "721413-fartmuffin-honk-honk-high-pitched-car-horn",
+      "name": "horn, high (Honk Honk High Pitched Car Horn)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/FartMuffin/sounds/721413/",
+      "artist": "FartMuffin",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn, high"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a19736959c-horns-and-sirens-horn-high.mp3",
+          "hash": "a19736959c407ecad89cca952daa54b3dce689c36c4de984ef2dff5a1619ba33",
+          "size": 28578,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/721413__fartmuffin__honk-honk-high-pitched-car-horn.mp3",
+          "seconds": 0.82
+        }
+      }
+    },
+    {
+      "id": "349922-devern-car-horn-honk",
+      "name": "horn (Car Horn Honk.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DeVern/sounds/349922/",
+      "artist": "DeVern",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2df8a1bec1-horns-and-sirens-horn.wav",
+          "hash": "2df8a1bec1c604d1cf51158466ed7ed5b08be3a9b2e4d5d6522507744781fc41",
+          "size": 1129422,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/349922__devern__car-horn-honk.wav",
+          "seconds": 3.2
+        }
+      }
+    },
+    {
+      "id": "553150-brettbutter-car-horn-honk-01-single-distant-ext-day-brooklyn-street-corner-ambience",
+      "name": "horn, distant (Car Horn Honk 01- Single, Distant - EXT Day Brooklyn Street corner ambience.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Brett+Butter/sounds/553150/",
+      "artist": "Brett+Butter",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "horn, distant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-74bbfb752f-horns-and-sirens-horn-distant.wav",
+          "hash": "74bbfb752fcfa17e412cd61615953e1b8bf6ee05df95d13ea34c946e1e7cfcdd",
+          "size": 1275834,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/553150__brettbutter__car-horn-honk-01-single-distant-ext-day-brooklyn-street-corner-ambience.wav",
+          "seconds": 4.4
+        }
+      }
+    },
+    {
+      "id": "139324-mxsmanic-parisian-fire-truck-siren",
+      "name": "Paris fire engine siren (Parisian fire truck siren)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Mxsmanic/sounds/139324/",
+      "artist": "Mxsmanic",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "Paris fire engine siren"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-18dfa4c05c-horns-and-sirens-paris-fire-engine-siren.wav",
+          "hash": "18dfa4c05c4f36724aae85f68324d918046bb7c329000a5d9c589ffeaf3dec3d",
+          "size": 3366290,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/139324__mxsmanic__parisian-fire-truck-siren.wav",
+          "seconds": 5.84
+        }
+      }
+    },
+    {
+      "id": "536387-snapssound-siren-firetruck",
+      "name": "fire engine siren (Siren_FireTruck.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/snapssound/sounds/536387/",
+      "artist": "snapssound",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "fire engine siren"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1c5c9f3621-horns-and-sirens-fire-engine-siren.wav",
+          "hash": "1c5c9f3621659ee4140b39b56f3fe1e763e5509956758abf818540621b49af1b",
+          "size": 3360046,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/536387__snapssound__siren_firetruck.wav",
+          "seconds": 23.33
+        }
+      }
+    },
+    {
+      "id": "535457-exe2be-single-bark-of-a-dog",
+      "name": "single bark (Single bark of a dog)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/exe2be/sounds/535457/",
+      "artist": "exe2be",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "single bark"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d4a2980088-dogs-single-bark.ogg",
+          "hash": "d4a29800880ca41f02fa5413669e45994b4d4e5240e1d458fdd22b2e47dea201",
+          "size": 9407,
+          "fileFormat": "ogg",
+          "extension": "ogg",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/535457__exe2be__single-bark-of-a-dog.ogg",
+          "seconds": 0.45
+        }
+      }
+    },
+    {
+      "id": "519283-se2001-dog-barks-01",
+      "name": "barks (Dog Barks 01.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/se2001/sounds/519283/",
+      "artist": "se2001",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "barks"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-374e475104-dogs-barks.mp3",
+          "hash": "374e475104b0952470ad138b2cdecac1cfc817155973152c2c47b7bc40f24f6f",
+          "size": 191801,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/519283__se2001__dog-barks-01.mp3",
+          "seconds": 9.06
+        }
+      }
+    },
+    {
+      "id": "819516-whynickk-pug-barking",
+      "name": "pug (Pug Barking)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/WhyNickk/sounds/819516/",
+      "artist": "WhyNickk",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "pug"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ab9aad5a5e-dogs-pug.mp3",
+          "hash": "ab9aad5a5e8cfee8f7ba611f73267399b8900ccadb71c64b68e0ae871123e554",
+          "size": 33481,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/819516__whynickk__pug-barking.mp3",
+          "seconds": 2.09
+        }
+      }
+    },
+    {
+      "id": "786602-xadoc-golden-doodle-barking",
+      "name": "large dog (Golden Doodle Barking)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Xadoc/sounds/786602/",
+      "artist": "Xadoc",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "large dog"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9c78cbd4c8-dogs-large-dog.wav",
+          "hash": "9c78cbd4c82926f6e96800d9ea37536dfbe7ed2b2ca86cba7fbc05802ada8f42",
+          "size": 1602898,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/786602__xadoc__golden-doodle-barking.wav",
+          "seconds": 8.3
+        }
+      }
+    },
+    {
+      "id": "789579-rowan-leohawks-two-dogs-barking",
+      "name": "two dogs (Two Dogs barking)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Rowan_LeoHawks/sounds/789579/",
+      "artist": "Rowan_LeoHawks",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "two dogs"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-237dd375eb-dogs-two.wav",
+          "hash": "237dd375ebcbc9b0625e235ed781a151f341bc364ec9f7deed53c98d36951480",
+          "size": 3468964,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/789579__rowan_leohawks__two-dogs-barking.wav",
+          "seconds": 9
+        }
+      }
+    },
+    {
+      "id": "827539-qubodup-dog-long-greeting-yelp",
+      "name": "yelp (Dog Long Greeting Yelp)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/qubodup/sounds/827539/",
+      "artist": "qubodup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "yelp"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0c6182c5b0-dogs-yelp.wav",
+          "hash": "0c6182c5b00c15ed5aa80c96b69b0503aa6e909bc81ba0714415913d19fc403c",
+          "size": 479704,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/827539__qubodup__dog-long-greeting-yelp.wav",
+          "seconds": 2.72
+        }
+      }
+    },
+    {
+      "id": "452180-kyles-bark-yelp-dog-small-int",
+      "name": "small dog, bark and yelp (bark yelp dog small int.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/452180/",
+      "artist": "kyles",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "dogs",
+        "small dog, bark and yelp"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-207d2b6333-dogs-small-dog-bark-and-yelp.flac",
+          "hash": "207d2b633388da45a07851ab06149bdc8281bec124b1ba37a758b659ddb1a65c",
+          "size": 194627,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/452180__kyles__bark-yelp-dog-small-int.flac",
+          "seconds": 3.09
+        }
+      }
+    },
+    {
+      "id": "169254-skyko-fountain-2",
+      "name": "fountain (Fountain_2.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/skyko/sounds/169254/",
+      "artist": "skyko",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "fountain"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4c74fce4e8-water-and-wind-fountain.wav",
+          "hash": "4c74fce4e86993b2bf0aa5622791a4c2a04de6df9e68ca11c5f31edb02b87ec4",
+          "size": 17535788,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/169254__skyko__fountain_2.wav",
+          "seconds": 60.89
+        }
+      }
+    },
+    {
+      "id": "738777-cheatinsloth-fountain-babbling",
+      "name": "fountain, babbling (Fountain Babbling)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/CheatinSloth/sounds/738777/",
+      "artist": "CheatinSloth",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "fountain, babbling"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-401ded5498-water-and-wind-fountain-babbling.wav",
+          "hash": "401ded549872933c61ea24e6deb4d0d1c8aea0a7a4ac1a52c4f1fc5ebf4ea98e",
+          "size": 5527680,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/738777__cheatinsloth__fountain-babbling.wav",
+          "seconds": 28.79
+        }
+      }
+    },
+    {
+      "id": "505970-jedg-water-fountain-no-motor-spill",
+      "name": "fountain, clean (Water Fountain no motor spill.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/jedg/sounds/505970/",
+      "artist": "jedg",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "fountain, clean"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7b059a2d3b-water-and-wind-fountain-clean.wav",
+          "hash": "7b059a2d3ba2f3b1be2d5c1910d1ecaf98e81fd7401f510550c3df9d51ca65e7",
+          "size": 4390646,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/505970__jedg__water-fountain-no-motor-spill.wav",
+          "seconds": 30
+        }
+      }
+    },
+    {
+      "id": "463265-julien-matthey-jm-natural-elements-waterfall-01-medium",
+      "name": "waterfall (JM_NATURAL ELEMENTS_Waterfall 01 - Medium.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Julien_Matthey/sounds/463265/",
+      "artist": "Julien_Matthey",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "waterfall"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b8715f406a-water-and-wind-waterfall.wav",
+          "hash": "b8715f406a3d3c27d4af5ac8ba1324dfd1f16028818baf1e09ad808f22fe61d0",
+          "size": 17728694,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/463265__julien_matthey__jm_natural-elements_waterfall-01-medium.wav",
+          "seconds": 61.56
+        }
+      }
+    },
+    {
+      "id": "760050-colonnades-rushing-waterfall",
+      "name": "waterfall, rushing (Rushing Waterfall)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Colonnades/sounds/760050/",
+      "artist": "Colonnades",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "waterfall, rushing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8a7d680368-water-and-wind-waterfall-rushing.wav",
+          "hash": "8a7d6803689712206f17627bd032e7f0e890aa58f593e9659e2fd9d11e7eef87",
+          "size": 6339584,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/760050__colonnades__rushing-waterfall.wav",
+          "seconds": 35.75
+        }
+      }
+    },
+    {
+      "id": "817192-craigsmith-wind-through-leaves",
+      "name": "wind in leaves (Wind Through Leaves)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/craigsmith/sounds/817192/",
+      "artist": "craigsmith",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "wind in leaves"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d70fc9002c-water-and-wind-in-leaves.wav",
+          "hash": "d70fc9002c2eaffdf770d08a594649ff3eb19f381b92a9823a75064fb8680c41",
+          "size": 9536140,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/817192__craigsmith__wind-through-leaves.wav",
+          "seconds": 66.21
+        }
+      }
+    },
+    {
+      "id": "865353-valerie-vivegnis-260717-wind-in-tree-leaves",
+      "name": "wind in tree (26.07.17- Wind in Tree Leaves)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Valerie-Vivegnis/sounds/865353/",
+      "artist": "Valerie-Vivegnis",
+      "notes": "check: Very quiet recording (peak -31 dB): may be noisy once raised.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "wind in tree"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-31c3e4b55e-water-and-wind-in-tree.wav",
+          "hash": "31c3e4b55e162ae09def87cab416781d63834dcf193dedeab4895f10a09620bb",
+          "size": 2646690,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/865353__valerie-vivegnis__260717-wind-in-tree-leaves.wav",
+          "seconds": 10
+        }
+      }
+    },
+    {
+      "id": "709210-madamdata-waves-at-punggol-beach",
+      "name": "waves (Waves at Punggol Beach)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/madamdata/sounds/709210/",
+      "artist": "madamdata",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "waves"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-31295180e3-water-and-wind-waves.wav",
+          "hash": "31295180e349cf0c90b6d36b05eb885e3a8009a82f217d1df1844e50d2846dbe",
+          "size": 17100546,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/709210__madamdata__waves-at-punggol-beach.wav",
+          "seconds": 59.38
+        }
+      }
+    },
+    {
+      "id": "517945-jackmichaelking-ocean-gentle-waves-on-beach-fizzing-bubbles",
+      "name": "gentle waves (Ocean gentle waves on beach fizzing bubbles.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/jackmichaelking/sounds/517945/",
+      "artist": "jackmichaelking",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "gentle waves"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-20e4042dee-water-and-wind-gentle-waves.wav",
+          "hash": "20e4042dee9c32d510f3960636853e2f7f2c0ce71d18805804ee3ec5ef517f13",
+          "size": 15230590,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/517945__jackmichaelking__ocean-gentle-waves-on-beach-fizzing-bubbles.wav",
+          "seconds": 39.64
+        }
+      }
+    },
+    {
+      "id": "318064-ceich93-water-lapping-river",
+      "name": "river lapping (Water_Lapping_River.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/ceich93/sounds/318064/",
+      "artist": "ceich93",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "river lapping"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c7a0b34227-water-and-wind-river-lapping.wav",
+          "hash": "c7a0b3422706881720cbbb7e9aeba551d9da1cb17fb85b71ad57c233d9bc850b",
+          "size": 10456848,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/318064__ceich93__water_lapping_river.wav",
+          "seconds": 59.28
+        }
+      }
+    },
+    {
+      "id": "851906-biofonik-bfnk-isq-riverwaveswall-h1n-20260426",
+      "name": "river against a wall (BFNK_ISQ_RiverWavesWall_H1n_20260426)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Biofonik/sounds/851906/",
+      "artist": "Biofonik",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "water and wind",
+        "river against a wall"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5fb01ed86f-water-and-wind-river-against-a-wall.wav",
+          "hash": "5fb01ed86f20cdaf5e506594325e494f0c139dfc410ba62cb2f6e41a76b98c22",
+          "size": 4245804,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/851906__biofonik__bfnk_isq_riverwaveswall_h1n_20260426.wav",
+          "seconds": 14.74
+        }
+      }
+    },
+    {
+      "id": "700948-froey-background-traffic-noise",
+      "name": "traffic, far (Background traffic noise)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Froey_/sounds/700948/",
+      "artist": "Froey_",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "traffic, far"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e381a86399-backgrounds-traffic-far.wav",
+          "hash": "e381a863999886cc8c2d62019a40eb83b480c240072cda98d53a65bde9439a27",
+          "size": 15195508,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/700948__froey__background-traffic-noise.wav",
+          "seconds": 79.14
+        }
+      }
+    },
+    {
+      "id": "479561-craigsmith-r20-05-distant-traffic-in-city",
+      "name": "traffic, distant, city (R20-05-Distant Traffic in City.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/craigsmith/sounds/479561/",
+      "artist": "craigsmith",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "traffic, distant, city"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8850747346-backgrounds-traffic-distant-city.wav",
+          "hash": "8850747346357d0e2417c474b4778f79dfde41dfedb6194f3bdd1e3c510f8b9e",
+          "size": 14917102,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/479561__craigsmith__r20-05-distant-traffic-in-city.wav",
+          "seconds": 103.58
+        }
+      }
+    },
+    {
+      "id": "548383-steaq-spring-birds-loop-with-low-cut-new-jersey-looped-and-cleaned",
+      "name": "spring birds, looped (spring birds loop with low cut new jersey LOOPED AND CLEANED)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/steaq/sounds/548383/",
+      "artist": "steaq",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "spring birds, looped"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2021b66345-backgrounds-spring-birds-looped.wav",
+          "hash": "2021b6634568bb53f6e9f7c0b6197473feaee2325ed3d78dd75e2794342b03f5",
+          "size": 23040388,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/548383__steaq__spring-birds-loop-with-low-cut-new-jersey-looped-and-cleaned.wav",
+          "seconds": 120
+        }
+      }
+    },
+    {
+      "id": "834339-ienba-outdoors-walla",
+      "name": "people outdoors, no clear words (Outdoors Walla)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/IENBA/sounds/834339/",
+      "artist": "IENBA",
+      "notes": "hold: People talking and laughing in Spanish: against \"no voice\" for version 1, and the wrong language for either city.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "people outdoors, no clear words"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-70887ace3d-backgrounds-people-outdoors-no-clear-words.wav",
+          "hash": "70887ace3d95d594c313d0cfd366c18661d2f8791bbc1b731f11ace031882602",
+          "size": 7056690,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/834339__ienba__outdoors-walla.wav",
+          "seconds": 40
+        }
+      }
+    },
+    {
+      "id": "634880-brunoboselli-generic-exterior-walla",
+      "name": "people outdoors, no clear words (Generic Exterior Walla)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/brunoboselli/sounds/634880/",
+      "artist": "brunoboselli",
+      "notes": "hold: Spanish-speaking crowd with faint music behind it: against \"no voice, no music\" for version 1.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "people outdoors, no clear words"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6a5bca6f37-backgrounds-people-outdoors-no-clear-words.wav",
+          "hash": "6a5bca6f379cb81c554729f7927468bfbc31b8ca77d6c088305689b776c7fac7",
+          "size": 8940288,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/634880__brunoboselli__generic-exterior-walla.wav",
+          "seconds": 31
+        }
+      }
+    },
+    {
+      "id": "745624-airtotem-ambient-bar-fucsia-bancone-bar-counter-sound-people-talking-south-italy",
+      "name": "cafe counter and cups (ambient_bar_fucsia_bancone_bar_counter_sound_people_talking_south_italy)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/air.totem/sounds/745624/",
+      "artist": "air.totem",
+      "notes": "hold: People chatting in an Italian bar, with cups: against \"no voice\" for version 1 unless only the cups are cut out.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "backgrounds",
+        "cafe counter and cups"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f7b880a7e0-backgrounds-cafe-counter-and-cups.mp3",
+          "hash": "f7b880a7e0a3b457f97547e2c08e13ed8697c29d4e8f577fb9ecc0cbc8edeaa0",
+          "size": 1561760,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/745624__airtotem__ambient_bar_fucsia_bancone_bar_counter_sound_people_talking_south_italy.mp3",
+          "seconds": 38.81
+        }
+      }
+    },
+    {
+      "id": "625330-ikakomura-dove-in-the-chimney",
+      "name": "dove cooing (Dove in the chimney)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Ika.Komura/sounds/625330/",
+      "artist": "Ika.Komura",
+      "notes": "check: Very quiet recording (peak -31 dB): may be noisy once raised.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "dove cooing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-33c867acb7-birds-dove-cooing.wav",
+          "hash": "33c867acb7fc3f31b84ed229bad60976870cfad9371aa28ea36c71f413b3e1d9",
+          "size": 1704904,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/625330__ikakomura__dove-in-the-chimney.wav",
+          "seconds": 8.88
+        }
+      }
+    },
+    {
+      "id": "607224-d4xx-wood-pigeon-call",
+      "name": "wood pigeon (Wood Pigeon Call)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/D4XX/sounds/607224/",
+      "artist": "D4XX",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "wood pigeon"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c570604ba7-birds-wood-pigeon.wav",
+          "hash": "c570604ba753c57faab5fcf5b4e42fa966c3ffd58a37e9bb7a06df5111052222",
+          "size": 544542,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/607224__d4xx__wood-pigeon-call.wav",
+          "seconds": 3.09
+        }
+      }
+    },
+    {
+      "id": "689998-kinoton-pigeon-flies-away-flapping-wings",
+      "name": "pigeon flying off (Pigeon, Flies Away, Flapping Wings)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Kinoton/sounds/689998/",
+      "artist": "Kinoton",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "pigeon flying off"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2b65d0a8ae-birds-pigeon-flying-off.wav",
+          "hash": "2b65d0a8ae0c006568fb23349348deba342507cc3eb84d667e8a3e05ba3782fe",
+          "size": 1629566,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/689998__kinoton__pigeon-flies-away-flapping-wings.wav",
+          "seconds": 5.63
+        }
+      }
+    },
+    {
+      "id": "479605-craigsmith-r21-40b-bird-wings-flapping",
+      "name": "wings flapping (R21-40b-Bird Wings Flapping.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/craigsmith/sounds/479605/",
+      "artist": "craigsmith",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "wings flapping"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-da93f0824e-birds-wings-flapping.wav",
+          "hash": "da93f0824e6a68a250bfe687f4e1420ffbb09beccad19650aa66023fabffb6be",
+          "size": 2995162,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/479605__craigsmith__r21-40b-bird-wings-flapping.wav",
+          "seconds": 20.79
+        }
+      }
+    },
+    {
+      "id": "333214-larryblag-sparrows",
+      "name": "sparrows (Sparrows.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/larryblag/sounds/333214/",
+      "artist": "larryblag",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "sparrows"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bbe42da155-birds-sparrows.mp3",
+          "hash": "bbe42da1558772bc66f8a1513b51551ae4faa30385adf2b6b1adafa81075b55a",
+          "size": 537216,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/333214__larryblag__sparrows.mp3",
+          "seconds": 33.51
+        }
+      }
+    },
+    {
+      "id": "171463-kvgarlic-songsparrowsongmarch52012",
+      "name": "song sparrow (SongSparrowSongMarch52012.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kvgarlic/sounds/171463/",
+      "artist": "kvgarlic",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "song sparrow"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5c812c4cf2-birds-song-sparrow.wav",
+          "hash": "5c812c4cf26d5995b51a25423bb0ad3851e555f2905db4af99dac3cdd0737f78",
+          "size": 5942370,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/171463__kvgarlic__songsparrowsongmarch52012.wav",
+          "seconds": 33.67
+        }
+      }
+    },
+    {
+      "id": "813114-qubodup-crow-call",
+      "name": "crow call (Crow Call)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/qubodup/sounds/813114/",
+      "artist": "qubodup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "crow call"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f2e59b8960-birds-crow-call.flac",
+          "hash": "f2e59b89605fdfe5d0f8c4d30952dfbf004b4d3c30f75249d5217dde09b4afb8",
+          "size": 36765,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/813114__qubodup__crow-call.flac",
+          "seconds": 0.84
+        }
+      }
+    },
+    {
+      "id": "440805-puzzleaudio-crow",
+      "name": "crow (Crow.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/PuzzleAudio/sounds/440805/",
+      "artist": "PuzzleAudio",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "crow"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ef0a05b491-birds-crow.wav",
+          "hash": "ef0a05b491b931f2550b374105d789660fbe301a8bfc43c5cfcf3dcfaad85dd6",
+          "size": 4234822,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/440805__puzzleaudio__crow.wav",
+          "seconds": 24
+        }
+      }
+    },
+    {
+      "id": "331685-louisdirector-gullschatter",
+      "name": "gulls (GullsChatter.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/LouisDirector/sounds/331685/",
+      "artist": "LouisDirector",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "gulls"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-50f162e532-birds-gulls.wav",
+          "hash": "50f162e5324045c1897d78a7634742cc834d81c045a727a9ed4d14ec289108cf",
+          "size": 4930572,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/331685__louisdirector__gullschatter.wav",
+          "seconds": 27.95
+        }
+      }
+    },
+    {
+      "id": "507380-svenne2000-seagulls-in-kiel",
+      "name": "gulls (Seagulls in Kiel.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/svenne2000/sounds/507380/",
+      "artist": "svenne2000",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "gulls"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1e25cf15e7-birds-gulls.wav",
+          "hash": "1e25cf15e7d593f519f1e6054bc20545d05e6bb903ab472f17dad5c2ff32f933",
+          "size": 2396286,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/507380__svenne2000__seagulls-in-kiel.wav",
+          "seconds": 12.48
+        }
+      }
+    },
+    {
+      "id": "811988-richwise-blackbird-isolated",
+      "name": "blackbird song (Blackbird (isolated))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/richwise/sounds/811988/",
+      "artist": "richwise",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "blackbird song"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5d5674427f-birds-blackbird-song.wav",
+          "hash": "5d5674427f69c69306b225f370b1cf61b217124a90875a29dfce50b14f4568b2",
+          "size": 16956560,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/811988__richwise__blackbird-isolated.wav",
+          "seconds": 58.88
+        }
+      }
+    },
+    {
+      "id": "430067-beeproductive-swifts-on-nest",
+      "name": "swifts (Swifts on nest.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/BeeProductive/sounds/430067/",
+      "artist": "BeeProductive",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "swifts"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-be39ac0487-birds-swifts.wav",
+          "hash": "be39ac0487420d56443a8a5fc63eb7bebed25fcfebaa4803c94422308d7be618",
+          "size": 20928474,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/430067__beeproductive__swifts-on-nest.wav",
+          "seconds": 72.61
+        }
+      }
+    },
+    {
+      "id": "555096-naturenotesuk-eurasian-magpie-calling",
+      "name": "magpie (Eurasian Magpie Calling)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/naturenotesuk/sounds/555096/",
+      "artist": "naturenotesuk",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "magpie"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4098d121ee-birds-magpie.wav",
+          "hash": "4098d121ee6058fff863a9297606ae1d026160ccc49bf490802b7c86e87afe0d",
+          "size": 12664142,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/555096__naturenotesuk__eurasian-magpie-calling.wav",
+          "seconds": 43.97
+        }
+      }
+    },
+    {
+      "id": "547263-imafoley-ducks-in-the-park",
+      "name": "ducks (Ducks in the park)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/ImAFoley/sounds/547263/",
+      "artist": "ImAFoley",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "ducks"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-beedaa94f1-birds-ducks.wav",
+          "hash": "beedaa94f10f85c3e912dad3ca7da24fc35824d21de063cd51bcabd53892a4d6",
+          "size": 9655366,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/547263__imafoley__ducks-in-the-park.wav",
+          "seconds": 33.39
+        }
+      }
+    },
+    {
+      "id": "517792-samuelgremaud-female-duck-1",
+      "name": "duck (FEMALE DUCK - 1)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/SamuelGremaud/sounds/517792/",
+      "artist": "SamuelGremaud",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "birds",
+        "duck"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7276d79989-birds-duck.wav",
+          "hash": "7276d7998988fc51989b26d62462aa7f1b5b0403fda211bd64c073bb6a0ec1c0",
+          "size": 738290,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/517792__samuelgremaud__female-duck-1.wav",
+          "seconds": 2.56
+        }
+      }
+    },
+    {
+      "id": "351992-tec-studio-cable-car-bell-ringers-2003-2016-edit-mp3",
+      "name": "cable car bell ringers (Cable Car Bell Ringers 2003_2016 edit. mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Cable Car Bell Ringers 2003_2016 edit. mp3\" by tec_studio, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/tec_studio/sounds/351992/",
+      "sourceUrl": "https://freesound.org/people/tec_studio/sounds/351992/",
+      "artist": "tec_studio",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "cable car bell ringers"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d38ea1e27a-san-francisco-cable-car-bell-ringers.mp3",
+          "hash": "d38ea1e27a4d38f0755ee7248a06b4ec0535d959c69e30821899b55ece807ff8",
+          "size": 818437,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/351992__tec_studio__cable-car-bell-ringers-2003_2016-edit-mp3.mp3",
+          "seconds": 34.01
+        }
+      }
+    },
+    {
+      "id": "136628-mgalloway-sf-cablecar-cable",
+      "name": "cable in its slot (SF cablecar cable.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-3.0",
+      "attribution": "\"SF cablecar cable.wav\" by mgalloway, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/mgalloway/sounds/136628/",
+      "sourceUrl": "https://freesound.org/people/mgalloway/sounds/136628/",
+      "artist": "mgalloway",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "cable in its slot"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-143036bde9-san-francisco-cable-in-its-slot.wav",
+          "hash": "143036bde9f69050cdab06c45587e7163ec7edc54a069b832f5e71e62f5443ce",
+          "size": 708962,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/136628__mgalloway__sf-cablecar-cable.wav",
+          "seconds": 7.99
+        }
+      }
+    },
+    {
+      "id": "494805-halfofthesky-sf-cable-car-sfmt-bell-rings-moving-january-2019",
+      "name": "cable car, bell and moving (SF Cable car (SFMT) Bell rings, moving. January 2019.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"SF Cable car (SFMT) Bell rings, moving. January 2019.wav\" by Halfofthesky, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/Halfofthesky/sounds/494805/",
+      "sourceUrl": "https://freesound.org/people/Halfofthesky/sounds/494805/",
+      "artist": "Halfofthesky",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "cable car, bell and moving"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c7dddf17ee-san-francisco-cable-car-bell-and-moving.wav",
+          "hash": "c7dddf17ee33cf8449265bc1a27f11db07ba9667d07e6e28afadbee8d9cf6882",
+          "size": 7283682,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/494805__halfofthesky__sf-cable-car-sfmt-bell-rings-moving-january-2019.wav",
+          "seconds": 41.24
+        }
+      }
+    },
+    {
+      "id": "238230-mhtaylor67-cable-car-leaving-stop",
+      "name": "cable car leaving (Cable Car Leaving Stop)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/mhtaylor67/sounds/238230/",
+      "artist": "mhtaylor67",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "cable car leaving"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-754dd6b03e-san-francisco-cable-car-leaving.wav",
+          "hash": "754dd6b03ed41dcfeb4d3e014b0c77bed6f2b9b86f73184847ac4104a13d8186",
+          "size": 5650748,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/238230__mhtaylor67__cable-car-leaving-stop.wav",
+          "seconds": 32
+        }
+      }
+    },
+    {
+      "id": "237501-mhtaylor67-tram-on-san-franciscos-market-street",
+      "name": "streetcar on Market Street (Tram on San Francisco's Market Street)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/mhtaylor67/sounds/237501/",
+      "artist": "mhtaylor67",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "streetcar on Market Street"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-22388460bf-san-francisco-streetcar-on-market-street.wav",
+          "hash": "22388460bf2896825bb4da47dd1beeafe88b89fef03825abcf3e141479149342",
+          "size": 3775420,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/237501__mhtaylor67__tram-on-san-franciscos-market-street.wav",
+          "seconds": 21.37
+        }
+      }
+    },
+    {
+      "id": "424145-yfjesse-bart-train-sound",
+      "name": "BART (BART Train Sound)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/yfjesse/sounds/424145/",
+      "artist": "yfjesse",
+      "notes": "check: The maker says it comes from a speaker inside a BART train: may be a chime, not the train itself.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "BART"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a52bcdcb0d-san-francisco-bart.wav",
+          "hash": "a52bcdcb0dcf05742f76fd7858fa579a12d672fa840ceab0a6d106bc31cf443d",
+          "size": 5406024,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/424145__yfjesse__bart-train-sound.wav",
+          "seconds": 30.65
+        }
+      }
+    },
+    {
+      "id": "749340-filthyphil9-passing-bart-train-sound-in-hayward-california",
+      "name": "BART passing (Passing BART Train sound in Hayward, California)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/filthyphil9/sounds/749340/",
+      "artist": "filthyphil9",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "BART passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-92ddf81454-san-francisco-bart-passing.wav",
+          "hash": "92ddf814544b2194ae77cb3c58e08a7ff6b9364e97a78e92122e7d4454155228",
+          "size": 2015054,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/749340__filthyphil9__passing-bart-train-sound-in-hayward-california.wav",
+          "seconds": 11.42
+        }
+      }
+    },
+    {
+      "id": "507471-danjocross-long-distant-foghorn",
+      "name": "foghorn, far off (Long Distant Foghorn.aiff)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Danjocross/sounds/507471/",
+      "artist": "Danjocross",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "foghorn, far off"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-130091f819-san-francisco-foghorn-far-off.aiff",
+          "hash": "130091f81973b3e7452eecc28189345d13c594d8227d1a0770bb185e43589fb6",
+          "size": 2370460,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/507471__danjocross__long-distant-foghorn.aiff",
+          "seconds": 8.22
+        }
+      }
+    },
+    {
+      "id": "184491-vflefevre-sea-lions-in-santa-cruz",
+      "name": "sea lions (Sea Lions in Santa Cruz)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/vflefevre/sounds/184491/",
+      "artist": "vflefevre",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "sea lions"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0e35904215-san-francisco-sea-lions.wav",
+          "hash": "0e3590421508b26815dbb128c321b92f88c2fcc158bbb14edf99d6eb8fea926a",
+          "size": 37377678,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/184491__vflefevre__sea-lions-in-santa-cruz.wav",
+          "seconds": 97.34
+        }
+      }
+    },
+    {
+      "id": "884929-evile-under-the-dock-with-some-sealions",
+      "name": "sea lions under a dock (Under the Dock with some sealions)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/_Evile/sounds/884929/",
+      "artist": "_Evile",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "sea lions under a dock"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ee6c92a2f1-san-francisco-sea-lions-under-a-dock.wav",
+          "hash": "ee6c92a2f1cba7d180201f78ad765deb38bf7c6102256433fac1b9fb8e937288",
+          "size": 31421710,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/884929__evile__under-the-dock-with-some-sealions.wav",
+          "seconds": 109.1
+        }
+      }
+    },
+    {
+      "id": "510932-wlabarron-paris-metro-doors-closing",
+      "name": "Metro doors closing (Paris Metro doors closing)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wlabarron/sounds/510932/",
+      "artist": "wlabarron",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Metro doors closing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-007c816727-paris-metro-doors-closing.wav",
+          "hash": "007c8167271840d31db8a8ee53917c6463ad2351e4d98c329e05082ec07bef01",
+          "size": 652040,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/510932__wlabarron__paris-metro-doors-closing.wav",
+          "seconds": 6.79
+        }
+      }
+    },
+    {
+      "id": "181927-schafferdavid-subwaystartsequence",
+      "name": "Metro starting (subwaystartsequence.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"subwaystartsequence.wav\" by schafferdavid, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/schafferdavid/sounds/181927/",
+      "sourceUrl": "https://freesound.org/people/schafferdavid/sounds/181927/",
+      "artist": "schafferdavid",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Metro starting"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e49674573b-paris-metro-starting.wav",
+          "hash": "e49674573be195bedb678a025426954f08657c377cd575046beb5eab48a9bc2e",
+          "size": 8395534,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/181927__schafferdavid__subwaystartsequence.wav",
+          "seconds": 14.57
+        }
+      }
+    },
+    {
+      "id": "185762-schafferdavid-metroentrant",
+      "name": "Metro arriving (metroentrant.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/schafferdavid/sounds/185762/",
+      "artist": "schafferdavid",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Metro arriving"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d930fcf607-paris-metro-arriving.wav",
+          "hash": "d930fcf607ba7b7e44bc4001f506e5bdcb02beae283f048319ea80345fabf095",
+          "size": 8626336,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/185762__schafferdavid__metroentrant.wav",
+          "seconds": 32.6
+        }
+      }
+    },
+    {
+      "id": "181929-schafferdavid-subwayleaving",
+      "name": "Metro leaving (subwayleaving.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"subwayleaving.wav\" by schafferdavid, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/schafferdavid/sounds/181929/",
+      "sourceUrl": "https://freesound.org/people/schafferdavid/sounds/181929/",
+      "artist": "schafferdavid",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Metro leaving"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ebd04b358d-paris-metro-leaving.wav",
+          "hash": "ebd04b358d731bbb9ea676d5257b7b68037699d91775362a60d0bf9700dd5152",
+          "size": 27570574,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/181929__schafferdavid__subwayleaving.wav",
+          "seconds": 47.86
+        }
+      }
+    },
+    {
+      "id": "750533-noisymichael-tram-flyby-x2",
+      "name": "tram passing (tram_flyby_x2)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/noisymichael/sounds/750533/",
+      "artist": "noisymichael",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "tram passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8dac2e267a-paris-tram-passing.flac",
+          "hash": "8dac2e267a42e48e7874585edb428587e817e267b52742b673d6267bfe5d14f5",
+          "size": 10165402,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/750533__noisymichael__tram_flyby_x2.flac",
+          "seconds": 52.2
+        }
+      }
+    },
+    {
+      "id": "543825-profispiesser-fxsasc-berlin-tram-train-ring-bell-alexanderplatz",
+      "name": "tram bell (FXSaSc Berlin Tram Train Ring Bell Alexanderplatz.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Profispiesser/sounds/543825/",
+      "artist": "Profispiesser",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "tram bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e4f0a13b1c-paris-tram-bell.wav",
+          "hash": "e4f0a13b1c941b85f3c9e47f4ebfa6aafb1049107a3fdc9e31646342104415fa",
+          "size": 1204436,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/543825__profispiesser__fxsasc-berlin-tram-train-ring-bell-alexanderplatz.wav",
+          "seconds": 6.24
+        }
+      }
+    },
+    {
+      "id": "497561-16hpanskawillheimova-sara-11-3-tram-bell",
+      "name": "tram bell (11-3 Tram bell)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497561/",
+      "artist": "16HPanskaWillheimova_Sara",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "tram bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bf91cd44ce-paris-tram-bell.wav",
+          "hash": "bf91cd44cec78ec8ffbeba67200a907284fc81188a34cad3fb02e92274c35760",
+          "size": 703958,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/497561__16hpanskawillheimova_sara__11-3-tram-bell.wav",
+          "seconds": 2.42
+        }
+      }
+    },
+    {
+      "id": "207439-sinewave1khz-church-bell-2",
+      "name": "church bell (church_bell_2)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/sinewave1kHz/sounds/207439/",
+      "artist": "sinewave1kHz",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "church bell"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7797bec815-paris-church-bell.wav",
+          "hash": "7797bec815c55c1c989e7fb018f71fa7ed4f003c2445bfff3c9cafac85cf42d6",
+          "size": 12804071,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/207439__sinewave1khz__church_bell_2.wav",
+          "seconds": 88.92
+        }
+      }
+    },
+    {
+      "id": "451731-florianreichelt-city-ambience-with-distant-church-bells",
+      "name": "church bells far off in a city (City Ambience with distant church bells)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/florianreichelt/sounds/451731/",
+      "artist": "florianreichelt",
+      "notes": "check: Recorded on a trip through Hawaii, not in Paris.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "church bells far off in a city"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-513b699ce4-paris-church-bells-far-off-in-a-city.wav",
+          "hash": "513b699ce462a04de9820fb56b34aadc8b74580dbb57d2cad16d0d4e93cf7838",
+          "size": 6444686,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/451731__florianreichelt__city-ambience-with-distant-church-bells.wav",
+          "seconds": 36.53
+        }
+      }
+    },
+    {
+      "id": "753412-mjptack-church-bells-pont-barer-la-drome-france",
+      "name": "church bells, France (Church bells Pont Barer, la Drôme France)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/MJPtack/sounds/753412/",
+      "artist": "MJPtack",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "church bells, France"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4d22e4df37-paris-church-bells-france.m4a",
+          "hash": "4d22e4df3710fb34d3bbdc38ce53bfd3ac743671cafe01e9ca0c983013b096a5",
+          "size": 91596,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/753412__mjptack__church-bells-pont-barer-la-drome-france.m4a",
+          "seconds": 10.6
+        }
+      }
+    },
+    {
+      "id": "352374-kinoton-cruise-ship-horn-3x",
+      "name": "ship horn (Cruise Ship Horn, 3x)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Kinoton/sounds/352374/",
+      "artist": "Kinoton",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "other",
+        "ship horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8b704aebf2-other-ship-horn.wav",
+          "hash": "8b704aebf23b01d129a1469d4acc92a05e0e64c146a2c127701c3587735a1132",
+          "size": 8077878,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/352374__kinoton__cruise-ship-horn-3x.wav",
+          "seconds": 28
+        }
+      }
+    },
+    {
+      "id": "261846-nathanvladimirovich-staten-island-ferry-horn",
+      "name": "ferry horn (Staten Island Ferry Horn.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/nathanvladimirovich/sounds/261846/",
+      "artist": "nathanvladimirovich",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "other",
+        "ferry horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b76a124ec5-other-ferry-horn.mp3",
+          "hash": "b76a124ec5b944707bc34bb004a7bb10e5113d5e5af3465144268007ca0e8dfa",
+          "size": 86213,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/261846__nathanvladimirovich__staten-island-ferry-horn.mp3",
+          "seconds": 5.3
+        }
+      }
+    },
+    {
+      "id": "161579-doctor567-helicopter-flyover",
+      "name": "helicopter (Helicopter Flyover)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/doctor567/sounds/161579/",
+      "artist": "doctor567",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "other",
+        "helicopter"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f936dc4562-other-helicopter.wav",
+          "hash": "f936dc456245ce889cd1f638b1a7b0a1fd12f1f7af149607e5f284dc18982828",
+          "size": 3900934,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/161579__doctor567__helicopter-flyover.wav",
+          "seconds": 14.74
+        }
+      }
+    },
+    {
+      "id": "573942-trp-helicopter-good-overhead-pass-77mel-190918",
+      "name": "helicopter overhead (Helicopter good overhead pass 77mel 190918.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/TRP/sounds/573942/",
+      "artist": "TRP",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "other",
+        "helicopter overhead"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-eedbe82866-other-helicopter-overhead.flac",
+          "hash": "eedbe8286665a4482ea86545dc57f70a14278e17b311932e49fe3ee5c4f49789",
+          "size": 10846470,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/573942__trp__helicopter-good-overhead-pass-77mel-190918.flac",
+          "seconds": 59.35
+        }
+      }
+    },
+    {
+      "id": "243765-bruno-garcez-skateboard-rolling-down-concrete-ramp",
+      "name": "skateboard (Skateboard rolling down concrete ramp.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Bruno_Garcez/sounds/243765/",
+      "artist": "Bruno_Garcez",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "other",
+        "skateboard"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e85dee2431-other-skateboard.wav",
+          "hash": "e85dee2431d135e3e3ac1d20ed420d03262757a6140a8ebd8d039489a14816a6",
+          "size": 6373832,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/243765__bruno_garcez__skateboard-rolling-down-concrete-ramp.wav",
+          "seconds": 22.13
+        }
+      }
+    },
+    {
+      "id": "east-brother-foghorn",
+      "name": "foghorn, East Brother Island (Original foghorn at East Brother Island Lighthouse.ogg)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Original_foghorn_at_East_Brother_Island_Lighthouse.ogg",
+      "artist": "Elwood P. Dowd",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "foghorn, East Brother Island"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7cd6c6495f-san-francisco-foghorn-east-brother-island.ogg",
+          "hash": "7cd6c6495f7925a609a3d23d9748aa379d8251d1165a8bec8f870ad55e9ad702",
+          "size": 44221,
+          "fileFormat": "ogg",
+          "extension": "ogg",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/commons/east-brother-foghorn.ogg",
+          "seconds": 5
+        }
+      }
+    },
+    {
+      "id": "air-past-ears",
+      "name": "air past ears",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Air past the ears: periodic low noise with a slow swell, so it loops without a seam.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "band_hz": [
+            40,
+            420
+          ],
+          "slope": -0.6,
+          "swell_s": [
+            4,
+            1.5
+          ]
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "air past ears"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6e664c1dbc-made-air-past-ears.wav",
+          "hash": "6e664c1dbc88b912130f94dfb205cd65b36103cd0467b3c556f2f218cdd21dea",
+          "size": 1152044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/air-past-ears.wav",
+          "seconds": 12
+        }
+      }
+    },
+    {
+      "id": "electric-car",
+      "name": "electric car",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Electric car: four steady sine tones over periodic band-limited noise, so it loops without a seam.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            220,
+            440,
+            1100,
+            2200
+          ],
+          "band_hz": [
+            120,
+            900
+          ],
+          "slope": -0.5
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "electric car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ee5c58fee4-made-electric-car.wav",
+          "hash": "ee5c58fee48d05a053f524ad3b52ccc87323d28f7676fda7117ee373552df182",
+          "size": 384044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/electric-car.wav",
+          "seconds": 4
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-1",
+      "name": "freewheel click 1",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-52251cba69-made-freewheel-click-1.wav",
+          "hash": "52251cba693feb4cc18eaad80cbf4cff02c1283d7d87abac8d149dd399342421",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-1.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-2",
+      "name": "freewheel click 2",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9032709518-made-freewheel-click-2.wav",
+          "hash": "9032709518c4827ba46bbcd5657315b0fbc891f61d37e329665f8e880033d6a2",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-2.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-3",
+      "name": "freewheel click 3",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 3"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fe18094b1f-made-freewheel-click-3.wav",
+          "hash": "fe18094b1f60eba4f929f37d9869c43c5db5cc4784b358b7d01315e99ea8026d",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-3.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-4",
+      "name": "freewheel click 4",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 4"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-026f270170-made-freewheel-click-4.wav",
+          "hash": "026f270170a76510cdb17bd8c8fb2df045de83cc8b97f2f952dc235e1aa61ef4",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-4.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-5",
+      "name": "freewheel click 5",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 5"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-69130d9645-made-freewheel-click-5.wav",
+          "hash": "69130d96454dbdd5c609461f312612db3e226f4e14533b311a2e2e911c1fff43",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-5.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "freewheel-click-6",
+      "name": "freewheel click 6",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Freewheel pawl: a tick and a quieter rebound 4 to 5 ms later, each of three decaying sine tones plus a burst of noise. The six differ by random detune and rebound time.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "tones_hz": [
+            2600,
+            4300,
+            7100
+          ],
+          "decay_s": [
+            0.0035,
+            0.0025,
+            0.0015
+          ],
+          "detune": 0.05,
+          "rebound_gain": 0.35
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "freewheel click 6"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-194f55e9be-made-freewheel-click-6.wav",
+          "hash": "194f55e9be4e34dadc33ac1c954264143ce92a1f1ba7eb6ad154940b86e8f4d6",
+          "size": 2924,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/freewheel-click-6.wav",
+          "seconds": 0.03
+        }
+      }
+    },
+    {
+      "id": "siren-fr-police",
+      "name": "siren fr police",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "French police two-tone siren: a tone with two harmonics through tanh, switching between two notes every half second.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "notes_hz": [
+            435,
+            580
+          ],
+          "period_s": 1,
+          "drive": 2.5
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "siren fr police"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fc4eb9079c-made-siren-fr-police.wav",
+          "hash": "fc4eb9079c40086cb522417cf56bae488de9fa540d0e0c624aa80dbfc597a1fc",
+          "size": 768044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/siren-fr-police.wav",
+          "seconds": 8
+        }
+      }
+    },
+    {
+      "id": "siren-us-wail",
+      "name": "siren us wail",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "US police wail: a tone with two harmonics through tanh, sweeping slowly up and down, with whole cycles so that it loops.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "sweep_hz": [
+            650,
+            1400
+          ],
+          "period_s": 4.5,
+          "drive": 2.5
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "siren us wail"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1cb42bc05d-made-siren-us-wail.wav",
+          "hash": "1cb42bc05d8d03905ded598588e9f30d5adc2e9090f74e4e90ecaab819830317",
+          "size": 864044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/siren-us-wail.wav",
+          "seconds": 9
+        }
+      }
+    },
+    {
+      "id": "siren-us-yelp",
+      "name": "siren us yelp",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "US police yelp: the same tone as the wail, sweeping fast, with whole cycles so that it loops.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "sweep_hz": [
+            650,
+            1400
+          ],
+          "period_s": 0.3,
+          "drive": 2.5
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "siren us yelp"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-17b4eff9c1-made-siren-us-yelp.wav",
+          "hash": "17b4eff9c1464ea241f1d1dd3e29fd817ce1b080b8cad676945dfa5cf43eaecf",
+          "size": 576044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/siren-us-yelp.wav",
+          "seconds": 6
+        }
+      }
+    },
+    {
+      "id": "tyre-smooth",
+      "name": "tyre smooth",
+      "folder": "sounds",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "notes": "Tyre on smooth asphalt: periodic band-limited noise, so it loops without a seam.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "generator": {
+        "script": "data/sound/made/made.py",
+        "hash": "60c7f3718099af84af728b30981cbbc20002e33c12585a3942b1fe71d2e450ca",
+        "params": {
+          "band_hz": [
+            250,
+            2600
+          ],
+          "slope": -0.4
+        }
+      },
+      "seed": 7,
+      "assetKeywords": [
+        "made",
+        "tyre smooth"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3a8df73d41-made-tyre-smooth.wav",
+          "hash": "3a8df73d41b7429a5ad7ac57df44e8cef1b5bbaa32bbe73edf0dc10b6420bf37",
+          "size": 768044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/made/tyre-smooth.wav",
+          "seconds": 8
+        }
+      }
+    },
+    {
+      "id": "139110-mxsmanic-largest-bell-ringing-at-notre-dame-de-paris-cathedral",
+      "name": "Notre-Dame, largest bell (Emmanuel) alone (Largest bell ringing at Notre Dame de Paris Cathedral)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Mxsmanic/sounds/139110/",
+      "artist": "Mxsmanic",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Notre-Dame, largest bell (Emmanuel) alone"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c38cf759e3-paris-notre-dame-largest-bell-emmanuel-alone.wav",
+          "hash": "c38cf759e366b062db73030aaeb8543ad91302f064d96111809df1e3ceeb75b8",
+          "size": 18670694,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/139110__mxsmanic__largest-bell-ringing-at-notre-dame-de-paris-cathedral.wav",
+          "seconds": 32.41
+        }
+      }
+    },
+    {
+      "id": "131483-lmartins-notre-dame-bells-paris",
+      "name": "Notre-Dame bells (Notre Dame Bells, Paris)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/lmartins/sounds/131483/",
+      "artist": "lmartins",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Notre-Dame bells"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a2d99d678d-paris-notre-dame-bells.wav",
+          "hash": "a2d99d678d89e1595ec0b3abd5b6b55ad98380b1032e049b86648b65abc36e7f",
+          "size": 5343378,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/131483__lmartins__notre-dame-bells-paris.wav",
+          "seconds": 60.58
+        }
+      }
+    },
+    {
+      "id": "263527-alcappuccino-paris-notre-dame-outside",
+      "name": "Notre-Dame bells with traffic (Paris Notre-Dame outside)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Alcappuccino/sounds/263527/",
+      "artist": "Alcappuccino",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Notre-Dame bells with traffic"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-047e7d1d14-paris-notre-dame-bells-with-traffic.wav",
+          "hash": "047e7d1d14bb7ca71883dc2a6d75050fbe5ca86e5118dee9966f899b46680e1e",
+          "size": 4181622,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/263527__alcappuccino__paris-notre-dame-outside.wav",
+          "seconds": 21.72
+        }
+      }
+    },
+    {
+      "id": "873376-kevp888-260825-184633-1-fr-several-church-bells-at-notre-dame-de-paris-cathedral",
+      "name": "Notre-Dame, several bells at 7 pm (260825_184633-1_FR_Several_church_bells_at_Notre_Dame_de_Paris_Cathedral)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"260825_184633-1_FR_Several_church_bells_at_Notre_Dame_de_Paris_Cathedral\" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/873376/",
+      "sourceUrl": "https://freesound.org/people/kevp888/sounds/873376/",
+      "artist": "kevp888",
+      "notes": "check: Voices at the start of the recording: cut to the bells.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Notre-Dame, several bells at 7 pm"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d9ceb573e1-paris-notre-dame-several-bells-at-7-pm.wav",
+          "hash": "d9ceb573e1686a5f77b2b252e23dfe9e2d149cb88cb927ae8253394dbd393b68",
+          "size": 106881110,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/873376__kevp888__260825_184633-1_fr_several_church_bells_at_notre_dame_de_paris_cathedral.wav",
+          "seconds": 371.11
+        }
+      }
+    },
+    {
+      "id": "441110-kevp888-ls-33334-fr-sacrecoeurbells",
+      "name": "Sacré-Cœur bells (LS_33334_FR_SacreCoeurBells.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"LS_33334_FR_SacreCoeurBells.wav\" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/441110/",
+      "sourceUrl": "https://freesound.org/people/kevp888/sounds/441110/",
+      "artist": "kevp888",
+      "notes": "check: People passing by can be heard: cut to the bells.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Sacré-Cœur bells"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-36b2d5e232-paris-sacre-c-ur-bells.wav",
+          "hash": "36b2d5e232b1772df676570bf68b2f37f2da75852cddc419191ae3f91a312872",
+          "size": 13058672,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/441110__kevp888__ls_33334_fr_sacrecoeurbells.wav",
+          "seconds": 74.03
+        }
+      }
+    },
+    {
+      "id": "625193-kevp888-220322-1805-fr-montmartremidday",
+      "name": "noon on Montmartre (220322_1805_FR_MontmartreMidday.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"220322_1805_FR_MontmartreMidday.wav\" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/625193/",
+      "sourceUrl": "https://freesound.org/people/kevp888/sounds/625193/",
+      "artist": "kevp888",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "noon on Montmartre"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-20afc04bbc-paris-noon-on-montmartre.wav",
+          "hash": "20afc04bbc2ef6f61c1d7a1cf2c1c7ab07877954eda7fd90bc9c982a6d8dd71e",
+          "size": 106232510,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/625193__kevp888__220322_1805_fr_montmartremidday.wav",
+          "seconds": 368.86
+        }
+      }
+    },
+    {
+      "id": "164776-milo-batignolles-bells",
+      "name": "Sainte-Marie des Batignolles bells (batignolles_bells.aif)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/milo/sounds/164776/",
+      "artist": "milo",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Sainte-Marie des Batignolles bells"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dcada3442e-paris-sainte-marie-des-batignolles-bells.aiff",
+          "hash": "dcada3442e6c3e660312b72210778ae8cea717d2b6591d322152a6afda74666a",
+          "size": 16746668,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/164776__milo__batignolles_bells.aiff",
+          "seconds": 94.92
+        }
+      }
+    },
+    {
+      "id": "578082-graihwing-san-francisco-ferry-building-clock-tower-at-noon",
+      "name": "Ferry Building clock at noon (San Francisco Ferry Building Clock Tower at Noon)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/graihwing/sounds/578082/",
+      "artist": "graihwing",
+      "notes": "check: Some conversation and a gull at the end: cut to the bells.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "san francisco",
+        "Ferry Building clock at noon"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d5b8a2eccd-san-francisco-ferry-building-clock-at-noon.wav",
+          "hash": "d5b8a2eccd805a2a05a54f0de35499a118c25f6216cf7ce531cb26cedb542f3d",
+          "size": 14298568,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/578082__graihwing__san-francisco-ferry-building-clock-tower-at-noon.wav",
+          "seconds": 74.47
+        }
+      }
+    },
+    {
+      "id": "219045-jarredgibb-church-clock-strikes-11",
+      "name": "clock strikes eleven (Church Clock Strikes 11.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/JarredGibb/sounds/219045/",
+      "artist": "JarredGibb",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells of any church",
+        "clock strikes eleven"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ed19bc09a1-bells-of-any-church-clock-strikes-eleven.wav",
+          "hash": "ed19bc09a12759bed25d2d9f7cd2d5645520ecd83d0ddfbedf0c4b25f160b17e",
+          "size": 8562488,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/219045__jarredgibb__church-clock-strikes-11.wav",
+          "seconds": 29.73
+        }
+      }
+    },
+    {
+      "id": "633208-igroglaz-old-church-bell-no-noise",
+      "name": "single old bell, clean (Old Church Bell (no noise))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/igroglaz/sounds/633208/",
+      "artist": "igroglaz",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells of any church",
+        "single old bell, clean"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-586fc84864-bells-of-any-church-single-old-bell-clean.wav",
+          "hash": "586fc84864db1e45c559abddac530a3b726a4f674f0cdd08b2abd9ecb354ff7e",
+          "size": 426550,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/633208__igroglaz__old-church-bell-no-noise.wav",
+          "seconds": 4.44
+        }
+      }
+    },
+    {
+      "id": "252789-disasterservices-church-bell",
+      "name": "church bells (church bell.WAV)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DisasterServices/sounds/252789/",
+      "artist": "DisasterServices",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "bells of any church",
+        "church bells"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8c50f977d2-bells-of-any-church.wav",
+          "hash": "8c50f977d2384f4b4753b00ed96db813923b7bcfb473592f9c44a154d139d3f2",
+          "size": 6320128,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/252789__disasterservices__church-bell.wav",
+          "seconds": 21.93
+        }
+      }
+    },
+    {
+      "id": "873535-kevp888-260825-184633-2-fr-greatest-chimes-at-notre-dame-de-paris-cathedral",
+      "name": "Notre-Dame, greatest chimes (260825_184633-2_FR_Greatest_chimes_at_Notre_Dame_de_Paris_Cathedral)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"260825_184633-2_FR_Greatest_chimes_at_Notre_Dame_de_Paris_Cathedral\" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/873535/",
+      "sourceUrl": "https://freesound.org/people/kevp888/sounds/873535/",
+      "artist": "kevp888",
+      "notes": "check: Tourists talking at the start: cut to the bells.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Notre-Dame, greatest chimes"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bb2285bbc0-paris-notre-dame-greatest-chimes.wav",
+          "hash": "bb2285bbc0438739ca955a7f7355e63f8f205e95e237e898d2698fbd59840fae",
+          "size": 196401422,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/873535__kevp888__260825_184633-2_fr_greatest_chimes_at_notre_dame_de_paris_cathedral.wav",
+          "seconds": 681.95
+        }
+      }
+    },
+    {
+      "id": "501115-felixblume-peal-of-church-bells-on-sunday-in-paris",
+      "name": "Sunday peal, Ménilmontant (Peal of church bells on Sunday in Paris)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/felix.blume/sounds/501115/",
+      "artist": "felix.blume",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "paris",
+        "Sunday peal, Ménilmontant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-29a1410d3c-paris-sunday-peal-menilmontant.wav",
+          "hash": "29a1410d3c0928ef698333add88132e4f6a87df1d3fb1f51de762631b5c796a7",
+          "size": 343721092,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/501115__felixblume__peal-of-church-bells-on-sunday-in-paris.wav",
+          "seconds": 596.74
+        }
+      }
+    }
+  ]
+}

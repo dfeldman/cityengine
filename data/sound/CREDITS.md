@@ -1,0 +1,130 @@
+# Sound credits
+
+From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers are thanked though they do not ask for it.
+
+## Must be credited
+
+- "Vespa Driveby Tunnel" by qubodup, CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/), https://freesound.org/people/qubodup/sounds/861358/. Changes: none yet.
+- "Cable Car Bell Ringers 2003_2016 edit. mp3" by tec_studio, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/tec_studio/sounds/351992/. Changes: none yet.
+- "SF cablecar cable.wav" by mgalloway, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/mgalloway/sounds/136628/. Changes: none yet.
+- "SF Cable car (SFMT) Bell rings, moving. January 2019.wav" by Halfofthesky, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/Halfofthesky/sounds/494805/. Changes: none yet.
+- "subwaystartsequence.wav" by schafferdavid, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/schafferdavid/sounds/181927/. Changes: none yet.
+- "subwayleaving.wav" by schafferdavid, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/schafferdavid/sounds/181929/. Changes: none yet.
+- "260825_184633-1_FR_Several_church_bells_at_Notre_Dame_de_Paris_Cathedral" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/873376/. Changes: none yet.
+- "LS_33334_FR_SacreCoeurBells.wav" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/441110/. Changes: none yet.
+- "220322_1805_FR_MontmartreMidday.wav" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/625193/. Changes: none yet.
+- "260825_184633-2_FR_Greatest_chimes_at_Notre_Dame_de_Paris_Cathedral" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/873535/. Changes: none yet.
+
+## CC0, with thanks
+
+- "Freewheel clicks.wav" by donkpow, https://freesound.org/people/donkpow/sounds/156996/
+- "freewheel.wav" by stib, https://freesound.org/people/stib/sounds/494328/
+- "bike-wheel-free-looped.flac" by yurkobb, https://freesound.org/people/yurkobb/sounds/274481/
+- "Bicycle Spokes And Chain" by IENBA, https://freesound.org/people/IENBA/sounds/751077/
+- "bicycle forward movement" by dawidwmika, https://freesound.org/people/dawidwmika/sounds/380288/
+- "Rickety Fixie Bicycle Ride" by kalhan, https://freesound.org/people/kalhan/sounds/482723/
+- "bicycle tires on dirt road or gravel" by Garuda1982, https://freesound.org/people/Garuda1982/sounds/524115/
+- "Bike tire on dirt road.wav" by SpliceSound, https://freesound.org/people/SpliceSound/sounds/218301/
+- "bicycle_rideby_stereo_02" by submergent, https://freesound.org/people/submergent/sounds/826605/
+- "Braking on gravel (bike)" by prsvl, https://freesound.org/people/prsvl/sounds/437537/
+- "bike_brake2.wav" by ChemiCatz, https://freesound.org/people/ChemiCatz/sounds/267904/
+- "Cycling brakes.m4a" by Chilsville, https://freesound.org/people/Chilsville/sounds/574120/
+- "bycicle stop.wav" by cupido-1, https://freesound.org/people/cupido-1/sounds/433537/
+- "bicycle crash 5.wav" by bouncyballblue, https://freesound.org/people/bouncyballblue/sounds/534161/
+- "Bicycle Bell.wav" by PanosA, https://freesound.org/people/PanosA/sounds/546371/
+- "bike bell" by Ian_G, https://freesound.org/people/Ian_G/sounds/547408/
+- "bicycle-bell_19.wav" by newagesoup, https://freesound.org/people/newagesoup/sounds/383631/
+- "bike bell.mp3" by Hockinfinger, https://freesound.org/people/Hockinfinger/sounds/684102/
+- "Field recording bicycle bell recording with zoom h2n" by Garuda1982, https://freesound.org/people/Garuda1982/sounds/417076/
+- "Car Fiat Punto pass by.WAV" by extrafonia2, https://freesound.org/people/extrafonia2/sounds/534125/
+- "car passing .wav" by wniebelski, https://freesound.org/people/wniebelski/sounds/98692/
+- "passing car- summer.wav" by wniebelski, https://freesound.org/people/wniebelski/sounds/695969/
+- "Traffic Passing By" by IENBA, https://freesound.org/people/IENBA/sounds/828205/
+- "car with trailer drives over cobblestones" by Garuda1982, https://freesound.org/people/Garuda1982/sounds/629645/
+- "Vehicle_Car_Peugeot_308_Idle_Exterior_Loop_Mono_02.wav" by Nox_Sound, https://freesound.org/people/Nox_Sound/sounds/522225/
+- "car_idle_ext_loop.wav" by AndrewAlexander, https://freesound.org/people/AndrewAlexander/sounds/369054/
+- "Truck_Idle.ogg" by FreeCarSoundsGaming, https://freesound.org/people/FreeCarSoundsGaming/sounds/535044/
+- "Truck passing by." by Tom_Kaszuba, https://freesound.org/people/Tom_Kaszuba/sounds/671908/
+- "Diesel Drive by #3 MZ000007.wav" by DAVESTALKER, https://freesound.org/people/DAVESTALKER/sounds/443321/
+- "Diesel bus pulling away" by pnwheeler, https://freesound.org/people/pnwheeler/sounds/831721/
+- "Bus Leaving From a Bus Stop" by bcatalog, https://freesound.org/people/bcatalog/sounds/393763/
+- "Motorcycle Passing By" by sebnx, https://freesound.org/people/sebnx/sounds/536173/
+- "XSR700 tickover loop.wav" by richwise, https://freesound.org/people/richwise/sounds/432304/
+- "honkhonk.wav" by Mihacappy, https://freesound.org/people/Mihacappy/sounds/827215/
+- "Car Horn" by yfjesse, https://freesound.org/people/yfjesse/sounds/734253/
+- "Double car horn" by mudflea2, https://freesound.org/people/mudflea2/sounds/705723/
+- "boedie_alfa_romeo_MiTo_honking_car_horn.wav" by boedie, https://freesound.org/people/boedie/sounds/457425/
+- "Honk Honk High Pitched Car Horn" by FartMuffin, https://freesound.org/people/FartMuffin/sounds/721413/
+- "Car Horn Honk.wav" by DeVern, https://freesound.org/people/DeVern/sounds/349922/
+- "Car Horn Honk 01- Single, Distant - EXT Day Brooklyn Street corner ambience.wav" by Brett+Butter, https://freesound.org/people/Brett+Butter/sounds/553150/
+- "Parisian fire truck siren" by Mxsmanic, https://freesound.org/people/Mxsmanic/sounds/139324/
+- "Siren_FireTruck.wav" by snapssound, https://freesound.org/people/snapssound/sounds/536387/
+- "Single bark of a dog" by exe2be, https://freesound.org/people/exe2be/sounds/535457/
+- "Dog Barks 01.mp3" by se2001, https://freesound.org/people/se2001/sounds/519283/
+- "Pug Barking" by WhyNickk, https://freesound.org/people/WhyNickk/sounds/819516/
+- "Golden Doodle Barking" by Xadoc, https://freesound.org/people/Xadoc/sounds/786602/
+- "Two Dogs barking" by Rowan_LeoHawks, https://freesound.org/people/Rowan_LeoHawks/sounds/789579/
+- "Dog Long Greeting Yelp" by qubodup, https://freesound.org/people/qubodup/sounds/827539/
+- "bark yelp dog small int.flac" by kyles, https://freesound.org/people/kyles/sounds/452180/
+- "Fountain_2.wav" by skyko, https://freesound.org/people/skyko/sounds/169254/
+- "Fountain Babbling" by CheatinSloth, https://freesound.org/people/CheatinSloth/sounds/738777/
+- "Water Fountain no motor spill.wav" by jedg, https://freesound.org/people/jedg/sounds/505970/
+- "JM_NATURAL ELEMENTS_Waterfall 01 - Medium.wav" by Julien_Matthey, https://freesound.org/people/Julien_Matthey/sounds/463265/
+- "Rushing Waterfall" by Colonnades, https://freesound.org/people/Colonnades/sounds/760050/
+- "Wind Through Leaves" by craigsmith, https://freesound.org/people/craigsmith/sounds/817192/
+- "26.07.17- Wind in Tree Leaves" by Valerie-Vivegnis, https://freesound.org/people/Valerie-Vivegnis/sounds/865353/
+- "Waves at Punggol Beach" by madamdata, https://freesound.org/people/madamdata/sounds/709210/
+- "Ocean gentle waves on beach fizzing bubbles.wav" by jackmichaelking, https://freesound.org/people/jackmichaelking/sounds/517945/
+- "Water_Lapping_River.wav" by ceich93, https://freesound.org/people/ceich93/sounds/318064/
+- "BFNK_ISQ_RiverWavesWall_H1n_20260426" by Biofonik, https://freesound.org/people/Biofonik/sounds/851906/
+- "Background traffic noise" by Froey_, https://freesound.org/people/Froey_/sounds/700948/
+- "R20-05-Distant Traffic in City.wav" by craigsmith, https://freesound.org/people/craigsmith/sounds/479561/
+- "spring birds loop with low cut new jersey LOOPED AND CLEANED" by steaq, https://freesound.org/people/steaq/sounds/548383/
+- "Outdoors Walla" by IENBA, https://freesound.org/people/IENBA/sounds/834339/
+- "Generic Exterior Walla" by brunoboselli, https://freesound.org/people/brunoboselli/sounds/634880/
+- "ambient_bar_fucsia_bancone_bar_counter_sound_people_talking_south_italy" by air.totem, https://freesound.org/people/air.totem/sounds/745624/
+- "Dove in the chimney" by Ika.Komura, https://freesound.org/people/Ika.Komura/sounds/625330/
+- "Wood Pigeon Call" by D4XX, https://freesound.org/people/D4XX/sounds/607224/
+- "Pigeon, Flies Away, Flapping Wings" by Kinoton, https://freesound.org/people/Kinoton/sounds/689998/
+- "R21-40b-Bird Wings Flapping.wav" by craigsmith, https://freesound.org/people/craigsmith/sounds/479605/
+- "Sparrows.mp3" by larryblag, https://freesound.org/people/larryblag/sounds/333214/
+- "SongSparrowSongMarch52012.wav" by kvgarlic, https://freesound.org/people/kvgarlic/sounds/171463/
+- "Crow Call" by qubodup, https://freesound.org/people/qubodup/sounds/813114/
+- "Crow.wav" by PuzzleAudio, https://freesound.org/people/PuzzleAudio/sounds/440805/
+- "GullsChatter.wav" by LouisDirector, https://freesound.org/people/LouisDirector/sounds/331685/
+- "Seagulls in Kiel.wav" by svenne2000, https://freesound.org/people/svenne2000/sounds/507380/
+- "Blackbird (isolated)" by richwise, https://freesound.org/people/richwise/sounds/811988/
+- "Swifts on nest.wav" by BeeProductive, https://freesound.org/people/BeeProductive/sounds/430067/
+- "Eurasian Magpie Calling" by naturenotesuk, https://freesound.org/people/naturenotesuk/sounds/555096/
+- "Ducks in the park" by ImAFoley, https://freesound.org/people/ImAFoley/sounds/547263/
+- "FEMALE DUCK - 1" by SamuelGremaud, https://freesound.org/people/SamuelGremaud/sounds/517792/
+- "Cable Car Leaving Stop" by mhtaylor67, https://freesound.org/people/mhtaylor67/sounds/238230/
+- "Tram on San Francisco's Market Street" by mhtaylor67, https://freesound.org/people/mhtaylor67/sounds/237501/
+- "BART Train Sound" by yfjesse, https://freesound.org/people/yfjesse/sounds/424145/
+- "Passing BART Train sound in Hayward, California" by filthyphil9, https://freesound.org/people/filthyphil9/sounds/749340/
+- "Long Distant Foghorn.aiff" by Danjocross, https://freesound.org/people/Danjocross/sounds/507471/
+- "Sea Lions in Santa Cruz" by vflefevre, https://freesound.org/people/vflefevre/sounds/184491/
+- "Under the Dock with some sealions" by _Evile, https://freesound.org/people/_Evile/sounds/884929/
+- "Paris Metro doors closing" by wlabarron, https://freesound.org/people/wlabarron/sounds/510932/
+- "metroentrant.wav" by schafferdavid, https://freesound.org/people/schafferdavid/sounds/185762/
+- "tram_flyby_x2" by noisymichael, https://freesound.org/people/noisymichael/sounds/750533/
+- "FXSaSc Berlin Tram Train Ring Bell Alexanderplatz.wav" by Profispiesser, https://freesound.org/people/Profispiesser/sounds/543825/
+- "11-3 Tram bell" by 16HPanskaWillheimova_Sara, https://freesound.org/people/16HPanskaWillheimova_Sara/sounds/497561/
+- "church_bell_2" by sinewave1kHz, https://freesound.org/people/sinewave1kHz/sounds/207439/
+- "City Ambience with distant church bells" by florianreichelt, https://freesound.org/people/florianreichelt/sounds/451731/
+- "Church bells Pont Barer, la Drôme France" by MJPtack, https://freesound.org/people/MJPtack/sounds/753412/
+- "Cruise Ship Horn, 3x" by Kinoton, https://freesound.org/people/Kinoton/sounds/352374/
+- "Staten Island Ferry Horn.mp3" by nathanvladimirovich, https://freesound.org/people/nathanvladimirovich/sounds/261846/
+- "Helicopter Flyover" by doctor567, https://freesound.org/people/doctor567/sounds/161579/
+- "Helicopter good overhead pass 77mel 190918.flac" by TRP, https://freesound.org/people/TRP/sounds/573942/
+- "Skateboard rolling down concrete ramp.wav" by Bruno_Garcez, https://freesound.org/people/Bruno_Garcez/sounds/243765/
+- "Original foghorn at East Brother Island Lighthouse.ogg" by Elwood P. Dowd, https://commons.wikimedia.org/wiki/File:Original_foghorn_at_East_Brother_Island_Lighthouse.ogg
+- "Largest bell ringing at Notre Dame de Paris Cathedral" by Mxsmanic, https://freesound.org/people/Mxsmanic/sounds/139110/
+- "Notre Dame Bells, Paris" by lmartins, https://freesound.org/people/lmartins/sounds/131483/
+- "Paris Notre-Dame outside" by Alcappuccino, https://freesound.org/people/Alcappuccino/sounds/263527/
+- "batignolles_bells.aif" by milo, https://freesound.org/people/milo/sounds/164776/
+- "San Francisco Ferry Building Clock Tower at Noon" by graihwing, https://freesound.org/people/graihwing/sounds/578082/
+- "Church Clock Strikes 11.wav" by JarredGibb, https://freesound.org/people/JarredGibb/sounds/219045/
+- "Old Church Bell (no noise)" by igroglaz, https://freesound.org/people/igroglaz/sounds/633208/
+- "church bell.WAV" by DisasterServices, https://freesound.org/people/DisasterServices/sounds/252789/
+- "Peal of church bells on Sunday in Paris" by felix.blume, https://freesound.org/people/felix.blume/sounds/501115/

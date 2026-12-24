@@ -1,0 +1,4 @@
+# no audio in git: originals and made sounds are in the asset bucket (indexes/asset-index-cityengine-sounds.json);
+# sources.json says where each came from or how it was made; made/made.py makes the made ones again
+originals/
+*.wav
