@@ -180,3 +180,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - plain `fpv_test` fails since the new modelled hands (6 cut points: it measures the scanned arms); rewrite or drop.
 - Paris 48.8790,2.3398: white strip and violet patch on the ground.
 - Bike console: MPH/KM/H goes by city, not by the unit setting.
+- WEB, next helper (after the memory helper's cuts are in; notes/web.md): first visit 18-45 s (pipelines one by one), memory Paris 1679 MB, Firefox and WebKit, tunnel light; downtown SF flat dark green ground at LOW where HIGH has paving (37.7922,-122.4014); new frozen copy with everyone's changes.

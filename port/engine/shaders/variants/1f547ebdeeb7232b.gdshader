@@ -1,0 +1,8 @@
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_opaque, fog_disabled;
+#define KERB 1
+#define COBBLE 1
+#define ST_KIND 6
+#define SETTS 0
+#define GRASS_DETAIL 0
+#include "res://shaders/port/road-material.gdshaderinc"

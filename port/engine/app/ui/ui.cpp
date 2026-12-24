@@ -147,7 +147,7 @@ bool handheld() {
 bool finger() { return byFinger || handheld(); } void finger(bool on) { byFinger = on; }
 void button(const Rect& r, const std::string& label, const std::string& key, Style s, std::function<void()> press) {
   const float U = u(), px = std::min(14.5f * U, r.h * 0.42f); const bool held = pressedOn(r); if (s == QUIET) { box(r, r.h / 2, {255, 255, 255, (uint8_t)(held ? 50 : 14)}); ring(r, r.h / 2, 1.5f * U, {255, 255, 255, 120}); } else box(r, r.h / 2, s == GO ? (held ? Col{225, 160, 20, 255} : AMBER) : Col{(uint8_t)(held ? 84 : 44), (uint8_t)(held ? 94 : 52), (uint8_t)(held ? 112 : 64), 235});
-  const Col c = s == GO ? DARK : INK; const float kw = key.empty() || byFinger ? 0 : width(key, px * 0.78f, true) + 7 * U, lw = std::min(width(label, px, true), r.w - kw - 12 * U), x = r.cx() - (lw + kw) / 2; text(x, r.cy(), label, px, true, c, -1, lw + 1); if (kw > 0) text(x + lw + 7 * U, r.cy(), key, px * 0.78f, true, c.with(0.6f)); hit(r, std::move(press));
+  const Col c = s == GO ? DARK : INK; const float kw = key.empty() || finger() ? 0 : width(key, px * 0.78f, true) + 7 * U, lw = std::min(width(label, px, true), r.w - kw - 12 * U), x = r.cx() - (lw + kw) / 2; text(x, r.cy(), label, px, true, c, -1, lw + 1); if (kw > 0) text(x + lw + 7 * U, r.cy(), key, px * 0.78f, true, c.with(0.6f)); hit(r, std::move(press));
 }
 void round(float cx, float cy, float r, Icon i, std::function<void()> press) { const Rect q{cx - r, cy - r, r * 2, r * 2}; box(q, r, pressedOn(q) ? Col{70, 80, 98, 235} : panel()); icon(i, cx, cy, r * 0.95f, INK); hit(q, std::move(press)); }
 }  // namespace app::ui
