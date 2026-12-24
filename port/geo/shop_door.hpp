@@ -4,6 +4,7 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cmath>
 #include <functional>
 #include "mesh_builder.hpp"
@@ -61,6 +62,7 @@ inline double odds(const std::string& trade, const std::string& kind) {
   if (is({"cafe", "cafe-zinc", "coffee", "coffee-shop", "coffee-mod", "bistrot", "tabac", "bar", "salon-the", "mode", "clothes", "boutique", "librairie", "books"})) return .20;
   return .07;
 }
+inline std::atomic<long> MADE{0}, VERTS{0};   // (tests: open doors, their corners)
 struct Entry { double t0, t1, y0, top; bool right; Kind kind; bool metal; C3 paint, wood, brass, floor, wall; double rid; bool bell; };
 /** everything behind the opening t0..t1, y0..top but the pane at its end: that is `pane(a, b, lo, hi, in0, in1)`, a see-through face from the depth in0 at a to in1 at b */
 template <class PaneFn> void entrance(MeshBuilder& out, const At& P, const V3& n, const Entry& e, const PaneFn& pane) {
@@ -69,8 +71,8 @@ template <class PaneFn> void entrance(MeshBuilder& out, const At& P, const V3& n
   m.box({a, 0, 0}, 0, 0, w, fl, fl + .012, -.075, .02, {.55, .50, .40}, 7);                                                           // the brass strip one steps over
   m.box({a + w * .14, 0, 0}, 0, 0, w * .72, fl, fl + .014, -.80, -.24, {.13, .12, .11}, 4); m.box({a + w * .14 + .03, 0, 0}, 0, 0, w * .72 - .06, fl + .014, fl + .016, -.77, -.27, {.21, .18, .15}, 55);   // the mat
   for (const int s : {0, 1}) { const double x = s ? b : a, in = s ? -1 : 1; const T3 to{in, 0, 0};
-    m.face({T3{x, fl, 0}, {x, fl, -D}, {x, rail, -D}, {x, rail, 0}}, to, e.wall); m.box({x, 0, 0}, 0, s ? -.02 : 0, s ? 0 : .02, fl, fl + .10, -D, -.08, cap, s ? 6 : 5);   // the low side wall, its skirting
-    m.box({x, 0, 0}, 0, s ? -.03 : 0, s ? 0 : .03, rail, rail + .05, -D, -.08, cap, s ? 2 : 1); m.box({x, 0, 0}, 0, s ? -.045 : 0, s ? 0 : .045, fl, e.top, -D, -D + .05, cap, s ? 6 : 5);   // its rail, the post at its end
+    m.face({T3{x, fl, 0}, {x, fl, -D}, {x, rail, -D}, {x, rail, 0}}, to, e.wall); m.box({x, 0, 0}, 0, s ? -.02 : 0, s ? 0 : .02, fl, fl + .10, -D, -.24, cap, s ? 6 : 5);   // the low side wall, its skirting
+    m.box({x, 0, 0}, 0, s ? -.03 : 0, s ? 0 : .03, rail, rail + .05, -D, -.24, cap, s ? 2 : 1); m.box({x, 0, 0}, 0, s ? -.045 : 0, s ? 0 : .045, fl, e.top, -D, -D + .05, cap, s ? 6 : 5);   // its rail, the post at its end
     pane(x, x, rail, e.top, s ? D : 0., s ? 0. : D); }
   pane(a, b, fl, e.top, D, D);
   const double lo = fl + .012, hi = e.top - .012;

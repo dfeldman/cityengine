@@ -363,7 +363,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris; if (tinyHouse(b)) c.plan.use = building_use::None;   // (no photographed room in a hut)
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
-  if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) c.plan.shops = env.poi->front(b, ring, *env.poiTile);
+  if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b, true) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) { c.plan.shops = env.poi->front(b, ring, *env.poiTile); if (c.plan.shops && c.plan.shops->shops.empty() && tinyHouse(b)) c.plan.shops = nullptr; }
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
   if (paris) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source

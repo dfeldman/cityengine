@@ -556,6 +556,7 @@ void fragment() {
     : vec3(floor(gcode / 256.0), mod(floor(gcode / 16.0), 16.0), mod(gcode, 16.0)) / 15.0;
   float foSide = 0.0, foAO = 1.0, foSun = 1.0, foSill = 0.0; vec3 foN = vec3(0.0), foP = vec3(0.0);   // (from the pixel's place on the wall to where its light is asked)
   vec4 albedo = mix(w, a, step(0.5, kindInt));
+  bool entry = vTint.r > 8.55 && vTint.r < 8.8 && kindInt > 0.5 && kindInt < 1.5;   // what stands in a shop's open entrance, behind the wall's plane (geo/shop_door.hpp ENTRY_CODE)
   bool told = vTint.r > 8.5 && kindInt > 0.5 && kindInt < 1.5;   // a pane of a drawn shopfront (geo/shopfront.hpp): its colour says which room is behind it
 #if GRASS_AREAS > 0
   // a grass polygon's type (render/grass-glsl.ts): 1 manicured .. 4 meadow, in the alpha's fraction above the glass codes. All derivatives
@@ -860,7 +861,15 @@ shopIMk = 0.0;
     // a photographed room carries its own light: its lamps as painted at this exposure, its window by the daylight on this face
     if (shopIMk > 0.0) inL = mix(inL, (imLamp * tr_unexpose + imDay * (tr_ambient(vWorld, n) * SHOP_DAY_SKY + tr_sun * max(dot(n, tr_sunDir), 0.0) * SHOP_DAY_SUN) * mix(1.0, SHOP_DAY_NIGHT, night)) * imTint, shopIMk);
 #endif
-    lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085));   // (a shop's pane is clean: hardly a mirror seen square on)
+    if (entry) {   // lit by the room's lamps, the sky through the doorway and the sun where it falls in; its colour is packed in the uv
+      float deep = max((vTint.r - 8.6) * 10.0, 0.0), pk = floor(vUV.x + 0.5), pr_ = floor(pk / 4096.0), pg_ = floor((pk - pr_ * 4096.0) / 64.0); vec3 col = tr_lin(vec3(pr_, pg_, pk - pr_ * 4096.0 - pg_ * 64.0) / 63.0 * 0.80);
+      vec3 gn = normalize(cross(dFdx(vWorld), dFdy(vWorld)) + vec3(0.0, 1e-9, 0.0)); if (dot(gn, view) > 0.0) gn = -gn;
+      float out_ = 0.5 + 0.5 * dot(gn, n), c = dot(tr_sunDir, n), sunK = 0.0; vec3 amb = tr_ambient(vWorld + n * (deep + 0.12), n);
+      if (c > 0.03) { float w = deep / c; if (abs(vTint.g + dot(tr_sunDir, vec3(-n.z, 0.0, n.x)) * w) < 0.47 && vTint.b + tr_sunDir.y * w < 2.25) sunK = tr_sunSeen(vWorld + tr_sunDir * w + n * 0.05, n, false) * max(dot(gn, tr_sunDir), 0.0); }
+      vec3 lampL = vec3(1.0, 0.86, 0.70) * shopLevel(vUV.y) * mix(1.35, 1.0, night) * tr_unexpose * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
+      lit = col * (amb * mix(0.85, 0.30, smoothstep(0.0, 1.25, deep)) * (0.65 + 0.35 * out_) + tr_sun * sunK + lampL);
+    } else if (told && vTint.r > 9.5 && fract(vTint.r) > 0.002 && fract(vTint.r) < 0.49) lit = inL;   // the open end of an entrance: no glass there
+    else lit = tr_pane(vWorld, n, nj, toEye, inL, tgl, told ? 0.05 : max(f0, 0.085));   // (a shop's pane is clean: hardly a mirror seen square on)
   } else {
     // The tint mask: alpha says how much of the building's palette colour multiplies this pixel.
     //

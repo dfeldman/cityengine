@@ -13,6 +13,7 @@
 #include "shop_interiors.hpp"
 #include "shop_wish.hpp"
 #include "lane_before.hpp"
+#include "shop_door.hpp"
 #include "shop_theme.hpp"
 #include "shop_things.hpp"
 #include "tune.hpp"
@@ -51,6 +52,7 @@ struct Design { Style style = Style::Wood; V3d paint{}, dark{}, base{}, cloth{},
 inline bool isOf(const std::string& t, std::initializer_list<const char*> l) { for (const char* k : l) if (t == k) return true; return false; }
 /** a theatre or a cinema (tools/poi/build.py: the map says so): a lit canopy over the pavement */
 inline bool isTheatre(const shop_wish::Span& s) { return s.kind == "theatre"; }
+inline double openNumber(const shop_wish::Span& s);
 inline Design design(const shop_wish::Span& s, bool paris) {
   static const std::array<V3d, 12> PARIS{V3d{0.07, 0.17, 0.13}, V3d{0.33, 0.06, 0.07}, V3d{0.08, 0.13, 0.26}, V3d{0.055, 0.055, 0.06}, V3d{0.21, 0.33, 0.37}, V3d{0.40, 0.26, 0.11}, V3d{0.27, 0.13, 0.21},
     V3d{0.47, 0.55, 0.47}, V3d{0.80, 0.76, 0.66}, V3d{0.62, 0.36, 0.10}, V3d{0.55, 0.62, 0.68}, V3d{0.16, 0.10, 0.07}};
@@ -72,6 +74,7 @@ inline Design design(const shop_wish::Span& s, bool paris) {
   d.dark = mul(d.paint, 0.7); d.base = d.style == Style::Tile ? of(TILES, 6) : d.paint;
   d.sill = d.style == Style::Brasserie ? (double)SILL_LOW : d.style == Style::Stone ? 0.38 : (double)SILL;
   d.transom = !paris || dice(h, 7) < 0.3; d.door = (int)(dice(h, 8) * 3) % 3; d.open = dice(h, 9) < 0.14 && !s.shut;
+  if (shop_door::PARTS) d.open = !s.shut && s.room >= 0 && dice(h, 9) < shop_door::odds(s.trade, s.kind) * shop_door::OPEN_K && openNumber(s) < 0.69;   // (by trade; and none that shuts at nightfall: SHOP_OPEN_NIGHT)
   const double want = d.style == Style::Brasserie ? 0.95 : d.style == Style::Stone ? 0.7 : d.style == Style::Bakery ? 0.45 : paris ? 0.2 : 0.42;
   d.awn = dice(h, 10) < want && !s.shut && !isTheatre(s) ? (dice(h, 11) < 0.18 ? 0.45 : 0.95 + 0.45 * dice(h, 12)) : 0; d.stripes = dice(h, 13) < 0.35 && d.style != Style::Brasserie;   // (a few half rolled up)
   if (s.trade == "pharmacie" || (paris && s.trade == "tabac")) d.awn = 0;   // (nothing before the green cross, the red diamond)
@@ -181,7 +184,7 @@ inline shop_interiors::RoomTheme roomTheme(const shop_wish::Span& s, const Desig
 }
 
 /** one shop. wallTint: the wall's own colour, for the strip over the fascia; pavement: how far an awning may reach */
-inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement) {
+inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at, double ux, double uz, double nx, double nz, double y0, double low, const V3& wallTint, const V3& trim, double pavement, bool corner = false) {   // corner: too near the house's corner for an entrance behind the wall
   Design D = design(s, paris); const std::array<V2, 4> FLAT{{{0.02, 0.02}, {0.03, 0.02}, {0.03, 0.03}, {0.02, 0.03}}};
   const auto P = [&](double t, double y, double d) -> V3 { const V3 p = at(t, y); return {p[0] + nx * d, p[1], p[2] + nz * d}; };
   const auto box = [&](double a, double b, double lo, double hi, double d, const V3& c, bool under = false, bool over = true) {   // (over: false where something stands on it)
@@ -227,11 +230,32 @@ inline void build(MeshBuilder& out, shop_wish::Span& s, bool paris, const At& at
     if (D.style == Style::Tile) { for (const double k : {0.36, 0.68}) face(p, q, y0 + D.sill * k - 0.008, y0 + D.sill * k + 0.008, 0.074, mul(D.base, 0.55)); }
     else if (!plainStone && D.sill > 0.3) { const int n = std::max(1, (int)std::lround((q - p) / 1.3)); for (int k = 0; k < n; k++) face(p + (q - p) * k / n + 0.1, p + (q - p) * (k + 1) / n - 0.1, y0 + 0.12, si - 0.11, 0.085, D.dark); }
   };
+  if (shop_door::PARTS && (corner || !door || dw < 0.95 || s.room < 0)) D.open = false;
   if (D.open && door) { const V3 q = P((e + f) / 2, y0, 0); D.open = lane_before::opens(q[0], q[2], nx, nz); }   // (never into a lane)
   const double sill = y0 + D.sill; s.g0 = g0; s.g1 = g1; s.sill = sill; s.floor = y0; s.pave = pavement; s.lintel = D.transom && head - sill > 1.2 ? head - 0.46 : head; if (door) { s.d0 = e; s.d1 = f; } s.leaf = door && D.open;
   if (!door) { pane(g0, g1, sill, head); base(g0, g1); }
   else { pane(g0, e, sill, head); base(g0, e); pane(f, g1, sill, head); base(f, g1); }
-  if (door) {
+  if (door && shop_door::PARTS) {
+    const double dt = std::min(y0 + 2.28, head - 0.25), J = 0.06, l0 = e + J, l1 = f - J; const bool metal = std::fabs(D.frame[0] - D.frame[1]) + std::fabs(D.frame[1] - D.frame[2]) < 0.09 && (!paris || D.style == Style::Stone), right = D.door == 1; const V3 brass{0.66, 0.53, 0.28}, steel{0.60, 0.60, 0.58};
+    const bool half = !metal && dice(s.seed, 70) < (paris ? 0.55 : 0.4);
+    for (const double x : {e, f - J}) box(x, x + J, y0, head, 0.075, D.frame, false, false);
+    box(l0, l1, dt, dt + 0.07, 0.07, D.frame, true); if (head - dt > 0.2) pane(l0, l1, dt + 0.07, head);   // the head, a light over it
+    if (D.open) {
+      const size_t v = out.vertexCount(); shop_door::Entry E{l0, l1, y0, dt, right, half ? shop_door::Kind::Half : metal && isOf(s.trade, {"epicerie", "corner"}) && dice(s.seed, 71) < 0.6 ? shop_door::Kind::Slide : shop_door::Kind::Glazed, metal, D.frame, D.paint, brass, {}, {}, rid, paris && !metal && dice(s.seed, 72) < 0.6};
+      static const std::array<V3d, 6> FLOOR{V3d{0.62, 0.58, 0.50}, V3d{0.47, 0.33, 0.21}, V3d{0.36, 0.35, 0.34}, V3d{0.55, 0.30, 0.20}, V3d{0.70, 0.67, 0.60}, V3d{0.40, 0.27, 0.17}}; E.floor = FLOOR[(size_t)(dice(s.seed, 73) * 6) % 6];
+      const double l = 0.2126 * D.paint[0] + 0.7152 * D.paint[1] + 0.0722 * D.paint[2]; E.wall = l < 0.16 ? V3d{0.62, 0.57, 0.48} : mul(D.paint, 1.1);
+      const shop_door::At Q = [&](double t, double y, double o) { return P(t, y, o); };
+      shop_door::entrance(out, Q, V3{nx, 0, nz}, E, [&](double p, double q, double lo, double hi, double i0_, double i1_) {   // (the room beyond: rays start this far in)
+        const size_t w = out.vertexCount(); const V2 uv{wide, rid}; out.quad({P(p, lo, -i0_), P(q, lo, -i1_), P(q, hi, -i1_), P(p, hi, -i0_)}, {nx, 0, nz}, {uv, uv, uv, uv}, V3{0, 0, 0}, 1);
+        for (size_t k = 0; k < 4; k++) { const bool one = k == 1 || k == 2; out.colors[(w + k) * 4] = PANE_CODE + s.room + (one ? i1_ : i0_) / 4; out.colors[(w + k) * 4 + 1] = (one ? q : p) - mid; out.colors[(w + k) * 4 + 2] = (k < 2 ? lo : hi) - y0; } });
+      shop_door::MADE++; shop_door::VERTS += (long)(out.vertexCount() - v);
+    } else {   // shut: the leaf in its frame, the room behind its glass
+      const double st = metal ? 0.06 : 0.09, kick = y0 + (half ? 0.85 : 0.28), o = 0.045; pane(l0, l1, kick, dt); box(e, f, y0, y0 + 0.05, 0.14, V3{0.5, 0.49, 0.46});
+      box(l0, l1, y0 + 0.05, kick, o, half ? D.frame : metal ? steel : D.dark); if (half) face(l0 + 0.14, l1 - 0.14, y0 + 0.2, kick - 0.12, o + 0.006, D.dark);
+      for (const double x : {l0 + 0.006, l1 - st - 0.006}) box(x, x + st, kick, dt - 0.006, o, D.frame, false, false); box(l0 + st, l1 - st, dt - (metal ? 0.07 : 0.11), dt - 0.006, o, D.frame, true, false);
+      const double hx = right ? l0 + st * 0.5 : l1 - st * 0.5; if (metal) box(hx - 0.013, hx + 0.013, y0 + 0.9, y0 + 1.35, 0.10, steel, true); else { box(hx - 0.02, hx + 0.02, y0 + 0.95, y0 + 1.17, o + 0.008, brass, true); const double g = right ? 0.10 : -0.10; box(std::min(hx, hx + g), std::max(hx, hx + g), y0 + 1.05, y0 + 1.072, o + 0.05, brass, true); }
+    }
+  } else if (door) {
     const double kick = y0 + 0.22, dt = std::min(y0 + 2.2, head - 0.25); pane(e + 0.07, f - 0.07, kick, head);
     for (const double x : {e, f - 0.07}) box(x, x + 0.07, y0, head, 0.075, D.frame, false, false);
     face(e, f, dt, dt + 0.07, 0.07, D.frame); box(e, f, y0, y0 + 0.05, 0.14, V3{0.5, 0.49, 0.46});
