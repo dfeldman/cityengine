@@ -14,6 +14,16 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "LS_33334_FR_SacreCoeurBells.wav" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/441110/. Changes: none yet.
 - "220322_1805_FR_MontmartreMidday.wav" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/625193/. Changes: none yet.
 - "260825_184633-2_FR_Greatest_chimes_at_Notre_Dame_de_Paris_Cathedral" by kevp888, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/kevp888/sounds/873535/. Changes: none yet.
+- "Home Sweet Home" by lucasgonze, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/lucasgonze/sounds/168659/. Changes: none yet.
+- "LucasGonze-AnnaWaltz 49s plus 2s fade.wav" by lucasgonze, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/lucasgonze/sounds/170433/. Changes: none yet.
+- "swing guitar short clip" by busabx, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/busabx/sounds/731452/. Changes: none yet.
+- "Sad bluesy violin" by TheFlyFishingFilmmaker, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/TheFlyFishingFilmmaker/sounds/641699/. Changes: none yet.
+- "street accordeonist.wav" by reinsamba, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/reinsamba/sounds/21684/. Changes: none yet.
+- "accord_melody Long3.wav" by shorthopper, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/shorthopper/sounds/172557/. Changes: none yet.
+- "Sax Dushan by Matija no.2.wav" by Tomlija, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/Tomlija/sounds/99710/. Changes: none yet.
+- "Improvisation on Minor Scale - Saxophone" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/430271/. Changes: none yet.
+- "toprak_mixolydian2" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424899/. Changes: none yet.
+- "toprak_altered3" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424893/. Changes: none yet.
 
 ## CC0, with thanks
 
@@ -128,3 +138,10 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "Old Church Bell (no noise)" by igroglaz, https://freesound.org/people/igroglaz/sounds/633208/
 - "church bell.WAV" by DisasterServices, https://freesound.org/people/DisasterServices/sounds/252789/
 - "Peal of church bells on Sunday in Paris" by felix.blume, https://freesound.org/people/felix.blume/sounds/501115/
+- "LucasGonze-MoodyBumper-3.aiff" by lucasgonze, https://freesound.org/people/lucasgonze/sounds/90067/
+- "violin improv.wav" by christopherbrooks, https://freesound.org/people/christopherbrooks/sounds/276887/
+- "Miss shepherd-ethereal reverb .wav" by elp43, https://freesound.org/people/elp43/sounds/473977/
+- "Baroque 08 - Up & Down Scale Ornamentations.wav" by Cunningar0807, https://freesound.org/people/Cunningar0807/sounds/401898/
+- "Serbian accordion Improvisation" by EKVelika, https://freesound.org/people/EKVelika/sounds/426938/
+- "sax solo dry" by DieRechnug, https://freesound.org/people/DieRechnug/sounds/607303/
+- "saximpov_rhythm_changes.aiff" by emirdemirel, https://freesound.org/people/emirdemirel/sounds/416063/

@@ -4339,6 +4339,560 @@
           "seconds": 596.74
         }
       }
+    },
+    {
+      "id": "168659-lucasgonze-home-sweet-home",
+      "name": "guitar: Home Sweet Home (Home Sweet Home)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Home Sweet Home\" by lucasgonze, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/lucasgonze/sounds/168659/",
+      "sourceUrl": "https://freesound.org/people/lucasgonze/sounds/168659/",
+      "artist": "lucasgonze",
+      "notes": "Tune: Home! Sweet Home! by Henry Bishop, 1823, in an 1898 arrangement: out of copyright. Guitar and mandolin.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "guitar: Home Sweet Home"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f58dc24d01-buskers-guitar-home-sweet.wav",
+          "hash": "f58dc24d018ef8ea2b0795a832d71b1a84743de6cd06b1a56941994a42bd90d6",
+          "size": 13631532,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/168659__lucasgonze__home-sweet-home.wav",
+          "seconds": 77.28
+        }
+      }
+    },
+    {
+      "id": "170433-lucasgonze-lucasgonze-annawaltz-49s-plus-2s-fade",
+      "name": "guitar: Anna Waltz (LucasGonze-AnnaWaltz 49s plus 2s fade.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"LucasGonze-AnnaWaltz 49s plus 2s fade.wav\" by lucasgonze, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/lucasgonze/sounds/170433/",
+      "sourceUrl": "https://freesound.org/people/lucasgonze/sounds/170433/",
+      "artist": "lucasgonze",
+      "notes": "Tune: Anna Waltz by D. E. Jannon, 1854: out of copyright.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "guitar: Anna Waltz"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cd1d663251-buskers-guitar-anna-waltz.wav",
+          "hash": "cd1d6632510ca8e382128d1928711f68d9ac8b4e21e49429868483793a724d67",
+          "size": 14024536,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/170433__lucasgonze__lucasgonze-annawaltz-49s-plus-2s-fade.wav",
+          "seconds": 53
+        }
+      }
+    },
+    {
+      "id": "90067-lucasgonze-lucasgonze-moodybumper-3",
+      "name": "guitar: moody blues (LucasGonze-MoodyBumper-3.aiff)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/lucasgonze/sounds/90067/",
+      "artist": "lucasgonze",
+      "notes": "Tune: the player's own",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "guitar: moody blues"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f2eeca6b00-buskers-guitar-moody-blues.aiff",
+          "hash": "f2eeca6b003b2649cf71499ce23f72e583ccaa51083c5abdfa6500ba9b90187b",
+          "size": 3035422,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/90067__lucasgonze__lucasgonze-moodybumper-3.aiff",
+          "seconds": 34.41
+        }
+      }
+    },
+    {
+      "id": "731452-busabx-swing-guitar-short-clip",
+      "name": "guitar: swing chords (swing guitar short clip)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"swing guitar short clip\" by busabx, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/busabx/sounds/731452/",
+      "sourceUrl": "https://freesound.org/people/busabx/sounds/731452/",
+      "artist": "busabx",
+      "notes": "Tune: the player's own",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "guitar: swing chords"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9e8bec4b90-buskers-guitar-swing-chords.wav",
+          "hash": "9e8bec4b907c508987f6c9ef2b9baa5f306c100e4df11c4fcb7970e1e133a00b",
+          "size": 34085110,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/731452__busabx__swing-guitar-short-clip.wav",
+          "seconds": 59.15
+        }
+      }
+    },
+    {
+      "id": "276887-christopherbrooks-violin-improv",
+      "name": "violin: free improvisation (violin improv.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/christopherbrooks/sounds/276887/",
+      "artist": "christopherbrooks",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "violin: free improvisation"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b7ba008b9a-buskers-violin-free-improvisation.wav",
+          "hash": "b7ba008b9a96d5c489969a527e2c515e0ae6b793ad318ad311085a7d2fe6b5c5",
+          "size": 14112044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/276887__christopherbrooks__violin-improv.wav",
+          "seconds": 36.75
+        }
+      }
+    },
+    {
+      "id": "473977-elp43-miss-shepherd-ethereal-reverb",
+      "name": "violin: Miss Shepherd (Miss shepherd-ethereal reverb .wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/elp43/sounds/473977/",
+      "artist": "elp43",
+      "notes": "Tune: Miss Shepherd by James Scott Skinner, who died in 1927: out of copyright.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "violin: Miss Shepherd"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4b396c930a-buskers-violin-miss-shepherd.wav",
+          "hash": "4b396c930a46528ba62bf8eaf9ba65d7847d5916ac5776148b14884099ba486d",
+          "size": 4458988,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/473977__elp43__miss-shepherd-ethereal-reverb.wav",
+          "seconds": 25.25
+        }
+      }
+    },
+    {
+      "id": "401898-cunningar0807-baroque-08-up-down-scale-ornamentations",
+      "name": "violin: baroque phrases (Baroque 08 - Up & Down Scale Ornamentations.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Cunningar0807/sounds/401898/",
+      "artist": "Cunningar0807",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "violin: baroque phrases"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2bc3995080-buskers-violin-baroque-phrases.wav",
+          "hash": "2bc3995080298e05a01b55d6548fc2c9be18044f3b016d1642c5e68e1c310351",
+          "size": 9015328,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/401898__cunningar0807__baroque-08-up-down-scale-ornamentations.wav",
+          "seconds": 25.55
+        }
+      }
+    },
+    {
+      "id": "641699-theflyfishingfilmmaker-sad-bluesy-violin",
+      "name": "violin: sad blues (Sad bluesy violin)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Sad bluesy violin\" by TheFlyFishingFilmmaker, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/TheFlyFishingFilmmaker/sounds/641699/",
+      "sourceUrl": "https://freesound.org/people/TheFlyFishingFilmmaker/sounds/641699/",
+      "artist": "TheFlyFishingFilmmaker",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "violin: sad blues"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-202934c4e3-buskers-violin-sad-blues.wav",
+          "hash": "202934c4e3e64f6c3273516ea02a7f547ebb169481b32cb2dad8c007fb3067ab",
+          "size": 5271854,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/641699__theflyfishingfilmmaker__sad-bluesy-violin.wav",
+          "seconds": 29.88
+        }
+      }
+    },
+    {
+      "id": "426938-ekvelika-serbian-accordion-improvisation",
+      "name": "accordion: Balkan improvisation (Serbian accordion Improvisation)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/EKVelika/sounds/426938/",
+      "artist": "EKVelika",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "accordion: Balkan improvisation"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b28cfff937-buskers-accordion-balkan-improvisation.wav",
+          "hash": "b28cfff937da8563497b0873b2a9331721ff0b1da96c3025cd5002d4d1c48c83",
+          "size": 4094764,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/426938__ekvelika__serbian-accordion-improvisation.wav",
+          "seconds": 46.43
+        }
+      }
+    },
+    {
+      "id": "21684-reinsamba-street-accordeonist",
+      "name": "accordion: tango, street recording (street accordeonist.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"street accordeonist.wav\" by reinsamba, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/reinsamba/sounds/21684/",
+      "sourceUrl": "https://freesound.org/people/reinsamba/sounds/21684/",
+      "artist": "reinsamba",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "accordion: tango, street recording"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1e37a80514-buskers-accordion-tango-street-recording.wav",
+          "hash": "1e37a80514b8679b35fef1bf2b04e70ac0725e3eb0ff8465c9d7696af3d83202",
+          "size": 18717552,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/21684__reinsamba__street-accordeonist.wav",
+          "seconds": 106.11
+        }
+      }
+    },
+    {
+      "id": "172557-shorthopper-accord-melody-long3",
+      "name": "accordion: short melody (accord_melody Long3.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"accord_melody Long3.wav\" by shorthopper, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/shorthopper/sounds/172557/",
+      "sourceUrl": "https://freesound.org/people/shorthopper/sounds/172557/",
+      "artist": "shorthopper",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "accordion: short melody"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-882d0b31f5-buskers-accordion-short-melody.wav",
+          "hash": "882d0b31f5f0a146b71b81586c4723a9aa42b37ec30f3ab5dbd5bb5d16a1ec52",
+          "size": 3343576,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/172557__shorthopper__accord_melody-long3.wav",
+          "seconds": 18.95
+        }
+      }
+    },
+    {
+      "id": "99710-tomlija-sax-dushan-by-matija-no2",
+      "name": "saxophone: street improvisation (Sax Dushan by Matija no.2.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-3.0",
+      "attribution": "\"Sax Dushan by Matija no.2.wav\" by Tomlija, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/Tomlija/sounds/99710/",
+      "sourceUrl": "https://freesound.org/people/Tomlija/sounds/99710/",
+      "artist": "Tomlija",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: street improvisation"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-24c31c5cdb-buskers-saxophone-street-improvisation.wav",
+          "hash": "24c31c5cdb15a1c57ca479551afd27fe67c0b04dd7b9cd02e17fbaca03a920f0",
+          "size": 8357604,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/99710__tomlija__sax-dushan-by-matija-no2.wav",
+          "seconds": 47.37
+        }
+      }
+    },
+    {
+      "id": "607303-dierechnug-sax-solo-dry",
+      "name": "saxophone: slow solo (sax solo dry)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DieRechnug/sounds/607303/",
+      "artist": "DieRechnug",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: slow solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-24106a3cff-buskers-saxophone-slow-solo.wav",
+          "hash": "24106a3cff0f38c567cf32d238a611dc9ac8b09df4fb386e189396e055018a4c",
+          "size": 33423360,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/607303__dierechnug__sax-solo-dry.wav",
+          "seconds": 116
+        }
+      }
+    },
+    {
+      "id": "416063-emirdemirel-saximpov-rhythm-changes",
+      "name": "saxophone: jazz solo with band (saximpov_rhythm_changes.aiff)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/416063/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised check: Tenor saxophone with drums, double bass and electric guitar: a street band, not a lone player.",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: jazz solo with band"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-03dbe943c2-buskers-saxophone-jazz-solo-with-band.aiff",
+          "hash": "03dbe943c2d7c5d7d03f8ae2bb8e8a307ec9d991f95ee610e6d0568b016cef19",
+          "size": 9772492,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/416063__emirdemirel__saximpov_rhythm_changes.aiff",
+          "seconds": 110.8
+        }
+      }
+    },
+    {
+      "id": "430271-emirdemirel-improvisation-on-minor-scale-saxophone",
+      "name": "saxophone: minor scale solo (Improvisation on Minor Scale - Saxophone)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Improvisation on Minor Scale - Saxophone\" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/430271/",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/430271/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: minor scale solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f60d83a3ee-buskers-saxophone-minor-scale-solo.mp3",
+          "hash": "f60d83a3ee787e1c5606ac57c01014048ffb1de11174d291bcff1a84bbfda003",
+          "size": 609259,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/430271__emirdemirel__improvisation-on-minor-scale-saxophone.mp3",
+          "seconds": 52.27
+        }
+      }
+    },
+    {
+      "id": "424899-emirdemirel-toprak-mixolydian2",
+      "name": "saxophone: mixolydian solo (toprak_mixolydian2)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"toprak_mixolydian2\" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424899/",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/424899/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: mixolydian solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9be9e61e59-buskers-saxophone-mixolydian-solo.aiff",
+          "hash": "9be9e61e59419aca5b0e54a2cc0485debb1103467bd55928482188ca2dc62c71",
+          "size": 5317066,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/424899__emirdemirel__toprak_mixolydian2.aiff",
+          "seconds": 60.28
+        }
+      }
+    },
+    {
+      "id": "424893-emirdemirel-toprak-altered3",
+      "name": "saxophone: altered scale solo (toprak_altered3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "\"toprak_altered3\" by emirdemirel, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/emirdemirel/sounds/424893/",
+      "sourceUrl": "https://freesound.org/people/emirdemirel/sounds/424893/",
+      "artist": "emirdemirel",
+      "notes": "Tune: improvised",
+      "type": "audio",
+      "subtype": "soundtrack",
+      "assetKeywords": [
+        "buskers",
+        "saxophone: altered scale solo"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0742218df0-buskers-saxophone-altered-scale-solo.aiff",
+          "hash": "0742218df09c3e61fcc5219fc59bd3cb8ae43392eeb2f4e1f1685ae8ed5a770e",
+          "size": 3746916,
+          "fileFormat": "aiff",
+          "extension": "aiff",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/424893__emirdemirel__toprak_altered3.aiff",
+          "seconds": 42.48
+        }
+      }
     }
   ]
 }

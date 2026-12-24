@@ -158,3 +158,24 @@ Effects only: no speech, no music. Each clip: open the link, check the licence o
 - [x] [church bells](https://freesound.org/people/DisasterServices/sounds/252789/) (DisasterServices, 252789)
 - [x] [Notre-Dame, greatest chimes](https://freesound.org/people/kevp888/sounds/873535/) (kevp888, 873535)
 - [x] [Sunday peal, Ménilmontant](https://freesound.org/people/felix.blume/sounds/501115/) (felix.blume, 501115)
+
+
+## Buskers
+
+- [x] [guitar: Home Sweet Home](https://freesound.org/people/lucasgonze/sounds/168659/) (lucasgonze, 168659)
+- [x] [guitar: Anna Waltz](https://freesound.org/people/lucasgonze/sounds/170433/) (lucasgonze, 170433)
+- [x] [guitar: moody blues](https://freesound.org/people/lucasgonze/sounds/90067/) (lucasgonze, 90067)
+- [x] [guitar: swing chords](https://freesound.org/people/busabx/sounds/731452/) (busabx, 731452)
+- [x] [violin: free improvisation](https://freesound.org/people/christopherbrooks/sounds/276887/) (christopherbrooks, 276887)
+- [x] [violin: Miss Shepherd](https://freesound.org/people/elp43/sounds/473977/) (elp43, 473977)
+- [x] [violin: baroque phrases](https://freesound.org/people/Cunningar0807/sounds/401898/) (Cunningar0807, 401898)
+- [x] [violin: sad blues](https://freesound.org/people/TheFlyFishingFilmmaker/sounds/641699/) (TheFlyFishingFilmmaker, 641699)
+- [x] [accordion: Balkan improvisation](https://freesound.org/people/EKVelika/sounds/426938/) (EKVelika, 426938)
+- [x] [accordion: tango, street recording](https://freesound.org/people/reinsamba/sounds/21684/) (reinsamba, 21684)
+- [x] [accordion: short melody](https://freesound.org/people/shorthopper/sounds/172557/) (shorthopper, 172557)
+- [x] [saxophone: street improvisation](https://freesound.org/people/Tomlija/sounds/99710/) (Tomlija, 99710)
+- [x] [saxophone: slow solo](https://freesound.org/people/DieRechnug/sounds/607303/) (DieRechnug, 607303)
+- [x] [saxophone: jazz solo with band](https://freesound.org/people/emirdemirel/sounds/416063/) (emirdemirel, 416063)
+- [x] [saxophone: minor scale solo](https://freesound.org/people/emirdemirel/sounds/430271/) (emirdemirel, 430271)
+- [x] [saxophone: mixolydian solo](https://freesound.org/people/emirdemirel/sounds/424899/) (emirdemirel, 424899)
+- [x] [saxophone: altered scale solo](https://freesound.org/people/emirdemirel/sounds/424893/) (emirdemirel, 424893)

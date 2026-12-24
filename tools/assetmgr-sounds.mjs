@@ -28,11 +28,11 @@ for (const e of JSON.parse(await readFile(join(ROOT, 'data/sound/sources.json'),
   await addFile(repo, {
     index: INDEX, indexDir: 'indexes', src,
     asset: {
-      id, name: made ? e.use : `${e.use} (${e.title})`, type: 'audio', subtype: 'soundeffect', folder: 'sounds', assetKeywords: [e.group.toLowerCase(), e.use],
+      id, name: made ? e.use : `${e.use} (${e.title})`, type: 'audio', subtype: e.tune ? 'soundtrack' : 'soundeffect', folder: 'sounds', assetKeywords: [e.group.toLowerCase(), e.use],
       license: made ? 'LicenseRef-CityEngine' : e.licence.replace('CC0 ', 'CC0-').replace('CC BY ', 'CC-BY-'), artist: e.maker,
       ...(made ? { ...how(e) } : { sourceUrl: e.page }),
       ...(e.credit_required ? { attribution: `"${e.title}" by ${e.maker}, ${e.licence} (${e.licence_url}), ${e.page}` } : {}),
-      ...(e.status_why ? { notes: `${e.status}: ${e.status_why}` } : {}),
+      ...(e.tune || e.status_why ? { notes: [e.tune && `Tune: ${e.tune}`, e.status_why && `${e.status}: ${e.status_why}`].filter(Boolean).join(' ') } : {}),
       extra: { cityengine: { path: `data/sound/${e.file}`, seconds: e.seconds } },
     },
     file: made ? { isProd: true } : { isSource: true },
