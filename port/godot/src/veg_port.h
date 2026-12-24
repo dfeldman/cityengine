@@ -338,6 +338,7 @@ class Assets {
           if (pbr.has("roughnessFactor")) rough = pbr["roughnessFactor"].n;
         }
         if (lit) col = Color(col.r * tn[0], col.g * tn[0], col.b * tn[0]);
+        if (tl != std::string::npos && (file.rfind("prop-rock", 0) == 0 || file.rfind("prop-riprap", 0) == 0 || file.rfind("prop-chertbed", 0) == 0)) col = Color(col.r * tn[1], col.g * tn[2], col.b * tn[3]);   // stones: the tint goes to the material (until 24 Dec it reached the grass picture alone)
         const Ref<Material> mt = material(tex, cut, two, col, rough, cc >= 3); if (lit && cut) if (ShaderMaterial* sm = dynamic_cast<ShaderMaterial*>(mt.ptr())) sm->set_shader_parameter("leaf_cut", 0.5f);
         am->surface_set_material(am->get_surface_count() - 1, mt);
       }

@@ -21,12 +21,12 @@ TUNE(double, PROP_STREET, 4.5);     // m kept from a street's kerb: its pavement
 TUNE(double, PROP_CELL, 50);        // m: the same model at most once in such a square, and never in the next one: 50 m or more from its twin, over tile borders too
 TUNE(double, PROP_SHOP, 0.022);     // shops without goods outside that have a pair of pots at the door
 TUNE(double, PROP_CRATES, 0.33);    // fruit and flower shops with a crate or a pail of ours in front
-enum Kind : int { ROCK = 0, POT, FIGURE, BENCH, TAP, CRATE, FLOWERS, LAMP, BASE, KINDS };
+enum Kind : int { ROCK = 0, POT, FIGURE, BENCH, TAP, CRATE, FLOWERS, LAMP, BASE, RIPRAP, BED, KINDS };
 struct Model { std::string file; Kind kind = ROCK; int city = 0; double top = 1, radius = 0.5; bool open = false; };   // city: 0 both, 1 Paris, 2 San Francisco
 struct Lib { std::vector<Model> all; std::map<std::string, const Model*> by; };
 inline Lib& lib() { static Lib L; return L; }
 /** once, before the first tile */
-inline void read(const Json& j) { static const char* N[KINDS] = {"rock", "pot", "figure", "bench", "tap", "crate", "flowers", "lamp", "base"}; Lib& L = lib(); L.all.clear(); L.by.clear();
+inline void read(const Json& j) { static const char* N[KINDS] = {"rock", "pot", "figure", "bench", "tap", "crate", "flowers", "lamp", "base", "riprap", "bed"}; Lib& L = lib(); L.all.clear(); L.by.clear();
   for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s == "pa" ? 1 : q["city"].s == "sf" ? 2 : 0, q["top"].num(1), q["radius"].num(.5), q["open"].b});
   for (const Model& m : L.all) L.by[m.file] = &m; }
 inline std::vector<const Model*> here(Kind k, bool paris) { std::vector<const Model*> r; for (const Model& m : lib().all) if (m.kind == k && (m.city == 0 || m.city == (paris ? 1 : 2))) r.push_back(&m); return r; }

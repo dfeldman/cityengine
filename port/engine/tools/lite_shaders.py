@@ -73,6 +73,7 @@ def main():
         if k not in by: continue
         s = dict(by[k]); first.append(s)
         if len(s['fs']) < LEAST or k in shadow: continue
+        if re.search(r'\bld_ground\(', s['fs']): continue   # the ground of parks, quays and paths: dark slate in the light text, and the rider stands on it. Whole (cut) from the start, about 0.5 s each
         l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['fs'] = l; s['lite'] = ms[k]; s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
         if '--say' in sys.argv: print(k, len(by[k]['fs']), len(l), ' '.join(big)[:150])
     json.dump(dict(frame=d['frame'], shaders=first), open(O.get('out', D + 'glsl300es-first.json'), 'w')); json.dump(d, open(O.get('rest', D + 'glsl300es-rest.json'), 'w'))
