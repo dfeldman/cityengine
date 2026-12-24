@@ -15,8 +15,8 @@ TUNE(double, GW_KEEP, 8.5);                     // s into his green: held from h
 TUNE(double, GW_SLACK, 2);                      // s to spare when he comes through on what is left of a green
 // 2) a calm start
 TUNE(double, CALM_JUMP, 25);                    // m in one step: he was put somewhere else
-TUNE(double, CALM_S, 45); TUNE(double, CALM_R, 60); TUNE(double, CALM_AHEAD, 120); TUNE(double, CALM_SIDE, 7);   // s; m round him without a car; and so far on, this far to either side of his way
-TUNE(double, CALM_FILL, 1.5);                   // s after a jump in which cars may appear in view (everything else does too)
+TUNE(double, CALM_S, 45); TUNE(double, CALM_R, 28); TUNE(double, CALM_AHEAD, 120); TUNE(double, CALM_SIDE, 7);   // s; m round him without a car; and so far on, this far to either side of his way
+TUNE(double, CALM_FILL, 2.5); TUNE(double, CALM_WAIT, 40); TUNE(double, CALM_SEEN, 80);   // s after a jump in which cars may appear in view (everything else does too), counted from the first street known within CALM_SEEN m; that is waited for so long at most
 // 3) room to filter past a queue
 TUNE(double, FILTER_GAP, 2); TUNE(double, FILTER_FAR, 80); TUNE(double, FILTER_BACK, 15); TUNE(double, FILTER_SIDE, 9); TUNE(double, FILTER_MOST, 1.6); TUNE(double, FILTER_LEFT, 0.1); TUNE(double, FILTER_OVER, 0.2); TUNE(double, FILTER_ABREAST, 0.4); TUNE(double, FILTER_CREEP, 0.2); TUNE(double, FILTER_UNSEEN, 20);   // m between a car and the kerb (or the parked cars); cars so far ahead of and behind him, so far to the side; the most a car moves over; what it leaves to the middle of the street; how far over the left kerb of a one-way lane; what stays between cars side by side; m/s sideways for one that stands, if he is so many m away
 TUNE(double, CYCLE_PASS, 15);                   // m: a cyclist of the crowd who stands so near ahead is gone round the same way

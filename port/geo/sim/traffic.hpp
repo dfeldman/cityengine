@@ -211,13 +211,13 @@ class Traffic {
     if (std::fabs(right) >= need) return 0; return clamp(right > -0.5 ? need - right : -need - right, -TW_GIVE, TW_GIVE);
   }
      // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
-  bool favour = true; RiderAhead ahead; double calmUntil = -1, fillUntil = -1; Point wasAt{1e9, 1e9}; struct FavourStats { long turned = 0, sorted = 0, gone = 0, wedged = 0; } favourStats;
+  bool favour = true; RiderAhead ahead; double calmUntil = -1, fillUntil = -1; bool fillWaits = false; Point wasAt{1e9, 1e9}; struct FavourStats { long turned = 0, sorted = 0, gone = 0, wedged = 0; } favourStats;
   bool helps() const { return free && favour; }
   /** how far he has come since `ahead` was looked up */
   double aheadGone() const { return ahead.path.empty() ? 0 : distance(ahead.path[0], watch.rider.at); }
   /** started, or put somewhere else: the cars close to him go */
   void calmFree(const FreePose& pose) {
-    const bool jumped = distance(pose.at, wasAt) > CALM_JUMP; wasAt = pose.at; if (!jumped || !favour) return; calmUntil = t + CALM_S; fillUntil = t + CALM_FILL; ahead.clear();
+    const bool jumped = distance(pose.at, wasAt) > CALM_JUMP; wasAt = pose.at; if (!jumped || !favour) return; calmUntil = t + CALM_S; fillUntil = t + CALM_WAIT; fillWaits = true; ahead.clear();
     for (size_t i = vehicles.size(); i-- > 0;) if (calmAt(vehicles[i]->at, pose.at, pose.heading)) bury(i);
   }
   /** he pedals and gets nowhere: what stands round him lets him through */
@@ -735,6 +735,7 @@ class Traffic {
     for (const RideEdge* e : edgesNear) {
       if (!drives(*e) || e->length < 12) continue;
       const Point mid = pointAlong(e->points, e->length / 2);
+      if (fillWaits && distance(mid, at) < CALM_SEEN) { fillWaits = false; fillUntil = t + CALM_FILL; }   // (the map round him came late: the seconds in which cars may appear count from here)
       if (distance(mid, at) > cfg.range) continue;
       nearE.push_back(e);
       auto it = target.find(e->id);

@@ -57,7 +57,7 @@ void step(bool playing) {
     const bool sys = warned; warned = false; warnAt = t; sticky = std::max((double)CAP_FLOOR, std::min(sticky, used * CAP_WARN)); level = 4; trim = -1; trimmed = t; settle = t + CAP_SETTLE_S; calm = 0; stepped = true; line(sys ? "WARNING" : "DANGER"); return;
   }
   warned = false; if (stepped && t >= settle) { stepped = false; line("after"); }
-  if (t - told > 60) line("still");
+  if (t - told > (limit > 0 || most > 0 ? 15 : 60)) line("still");
   if (t < settle) return; over = used > budget ? over + 1 : 0;
   if (over >= 2) {
     calm = 0; if (t - trimmed > CAP_TRIM_S) { trim = (int)CAP_TRIM_MB; trimmed = t; }

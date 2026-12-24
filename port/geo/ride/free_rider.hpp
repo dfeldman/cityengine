@@ -73,6 +73,7 @@ TUNE(double, PEEK_S, 0.8); TUNE(double, ARM_IN_S, 0.45); TUNE(double, ARM_OUT_S,
 TUNE(double, EYE_LOW, 2.05); TUNE(double, EYE_OVER, 1.1); TUNE(double, ROAD_AHEAD, 8); TUNE(double, LEAF_MOST, 0.4);   // metres: the eye at its lowest under leaves; over the ground behind him; the piece of road that must be seen; leaves that one sees through
 TUNE(double, TURN_S, 0.42); TUNE(double, TURN_MOST, 1.1); TUNE(double, STEP_S, 0.3); TUNE(double, AIM_S, 0.45);   // how long it takes to swing round after him, rad/s at most; to follow the ground under him, and the ground ahead
 TUNE(double, ARM_WALL, 0.8);   // metres behind him with a wall at his back
+TUNE(double, SIDE_M, 0.9); TUNE(double, SIDE_S, 0.7);   // metres to the side of a trunk that stands in line, and how long that takes
 TUNE(double, CAM_TICK, 0.1); TUNE(double, WALL_IN, 9);   // seconds between two looks round; m/s, the quickest way in when a wall does stand between
 
 struct MovingBox { sim::Box box; double vx = 0, vz = 0; };
@@ -113,12 +114,14 @@ class FreeCamera {
       looked = clock; const int N = std::max(2, (int)ARM_STEPS); double b = ARM_LEAST, u = rigOf(ARM_LEAST).up; bool found = false;
       for (int i = 0; i < N && !found; i++) { const double B = most + (ARM_LEAST - most) * i / (N - 1), U = rigOf(B).up; for (int j = 0; j < 3 && !found; j++) { const double V = j == 0 ? U : j == 1 ? (U + EYE_LOW) / 2 : EYE_LOW; if (j && U - EYE_LOW < 0.25) break; bool ok = true;
         for (int t = 0; t < 3 && ok; t++) { const double d = std::max(0.0, speed) * PEEK_S * t; ok = sees(w, {at.x + fx * d, y + grade * d, at.z + fz * d}, fx, fz, B, V, (t ? y + grade * (d + ROAD_AHEAD) : aimY), thin && !t, under); } if (ok) { b = B; u = V; found = true; } } }
+      auto stands = [&](double sd) { for (int t = 0; t < 3; t++) { const double d = std::max(0.0, speed) * PEEK_S * t, hx = at.x + fx * d, hz = at.z + fz * d; if (w.post(hx, hz, hx - fx * b + fz * sd, hz - fz * b - fx * sd, y + grade * d + CAM_HEAD)) return true; } return false; };   // a trunk on the line: half a pace to the side, slowly
+      if (stands(sideTo)) { for (double sd : {0.0, SIDE_M, -SIDE_M}) if (sd != sideTo && !stands(sd) && !w.hard(at.x - fx * b + fz * sd, y + u, at.z - fz * b - fx * sd)) { sideTo = sd; break; } sideFor = 0; } else if ((sideFor += CAM_TICK) > ARM_WAIT_S && !stands(0)) sideTo = 0;
       const bool better = b > armTo + 0.05 || u > upTo_ + 0.05; if (!better || fresh) { armTo = b; upTo_ = u; clearFor = 0; bestB = most; bestU = 9; } else { clearFor += CAM_TICK; bestB = std::min(bestB, b); if (bestB == b) bestU = u; if (clearFor >= ARM_WAIT_S) { armTo = bestB; upTo_ = bestU; clearFor = 0; bestB = most; } }   // (nearer or lower at once, back out when it has been clear for a while, and only as far as it was all that time)
     }
-    if (put) { arm = armTo; rise = upTo_; armV = riseV = liftV = lift = 0; }
+    if (put) { arm = armTo; rise = upTo_; armV = riseV = liftV = lift = sideV = 0; side = sideTo; }
     arm = glide(arm, armTo, armV, armTo < arm ? ARM_IN_S : ARM_OUT_S, dt); rise = glide(rise, upTo_, riseV, upTo_ < rise ? ARM_IN_S : ARM_OUT_S, dt); arm = std::max(ARM_WALL, arm);
-    const Vec3 head{at.x, y + CAM_HEAD, at.z}; auto eyeAt = [&](double b) { return Vec3{at.x - fx * b, y + rise, at.z - fz * b}; }; eye = eyeAt(arm);
-    { const double L = std::hypot(arm, rise - CAM_HEAD); const int n = std::max(2, (int)std::ceil((L + 0.2) / 0.3)); double free = 1; for (int i = 1; i <= n; i++) { const double k = std::min(1.0 + 0.2 / L, i * 0.3 / L), hy = head.y + (eye.y - head.y) * k, hx = at.x - fx * arm * k, hz = at.z - fz * arm * k; if (w.hard(hx, hy, hz) && hy > floorOf(w, {hx, hy, hz}, y, under) + 0.1) { free = std::max(0.0, (i - 1) * 0.3 / L - 0.2 / L); break; } }   // a wall between all the same (a corner): in quickly, but not in one step
+    const Vec3 head{at.x, y + CAM_HEAD, at.z}; auto eyeAt = [&](double b) { const double sd = side * std::min(1.0, b / ARM_LEAST); return Vec3{at.x - fx * b + fz * sd, y + rise, at.z - fz * b - fx * sd}; }; side = glide(side, sideTo, sideV, SIDE_S, dt); eye = eyeAt(arm);
+    { const double L = std::hypot(arm, rise - CAM_HEAD); const int n = std::max(2, (int)std::ceil((L + 0.2) / 0.3)); double free = 1; for (int i = 1; i <= n; i++) { const double k = std::min(1.0 + 0.2 / L, i * 0.3 / L), hy = head.y + (eye.y - head.y) * k, hx = at.x + (eye.x - at.x) * k, hz = at.z + (eye.z - at.z) * k; if (w.hard(hx, hy, hz) && hy > floorOf(w, {hx, hy, hz}, y, under) + 0.1) { free = std::max(0.0, (i - 1) * 0.3 / L - 0.2 / L); break; } }   // a wall between all the same (a corner): in quickly, but not in one step
       const double to = std::max(ARM_WALL, arm * free); if (free < 1 && to < arm) { const double was = arm; arm = std::max(to, arm - WALL_IN * dt); armV = std::min(armV, (arm - was) / dt * 0.5); eye = eyeAt(arm); blockedS += dt; } }
     { const double want = std::max(0.0, floorOf(w, eye, y, under) + EYE_OVER - eye.y); lift = glide(lift, want, liftV, EYE_LIFT_S, dt); eye.y += std::max(0.0, lift); const double low = floorOf(w, eye, y, under) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }
     const CamRig r = rigOf(arm); target = {at.x + fx * r.ahead, aimY + r.aim, at.z + fz * r.ahead}; k_ = blend = std::clamp((arm - CAM_CLOSE.back) / (CAM_FAR.back - CAM_CLOSE.back), 0.0, 1.0); tight = false; wasSeen = view; if (w.hard(eye.x, eye.y, eye.z)) insideS += dt;
@@ -148,7 +151,7 @@ class FreeCamera {
   int seen() const { return tight ? 0 : view; }   // what to draw
   double back() const { return CAM_CLOSE.back + (CAM_FAR.back - CAM_CLOSE.back) * k_; }
  private:
-  Point lastAt; double headV = 0, yV = 0, aimV = 0, slowFor = 0, looked = -1e9, armTo = 7.5, upTo_ = 3.5, arm = 7.5, rise = 3.5, armV = 0, riseV = 0, lift = 0, liftV = 0, bestB = 9, bestU = 9;
+  Point lastAt; double sideTo = 0, sideV = 0, sideFor = 0, headV = 0, yV = 0, aimV = 0, slowFor = 0, looked = -1e9, armTo = 7.5, upTo_ = 3.5, arm = 7.5, rise = 3.5, armV = 0, riseV = 0, lift = 0, liftV = 0, bestB = 9, bestU = 9;
   int lastChosen = 2, low = 2; double clearFor = 0, shut = 0, need = CAM_CLEAR_S, clock = 0, backAt = -1e9, pull = 1, k_ = 1;
 };
 

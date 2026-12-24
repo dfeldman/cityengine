@@ -38,6 +38,6 @@ float factsDraw(RidePort* ride, const RidePort::Hud& h, double dt, float x, floa
   seen = std::max(0.0, std::min(1.0, seen + (up ? dt : -dt) * FADE)); if (seen <= 0 || name.empty()) return 0;
   const Fact& f = notes[name]; const float U = ui::u(), w = std::min(300 * U, args().w * 0.44f), p = 14 * U, k = (float)seen; const auto lines = ui::wrap(f.text, 13 * U, false, w - 2 * p, std::max(1, fit)); const float H = 62 * U + lines.size() * 17 * U, y = foot - H + (1 - k) * 8 * U;
   ui::box({x, y, w, H}, 16 * U, ui::panel().with(k)); ui::text(x + p, y + 20 * U, name, 17 * U, true, ui::INK.with(k), -1, w - 2 * p); ui::text(x + p, y + 39 * U, f.kind + (f.year.empty() ? "" : " \u00b7 " + f.year), 12 * U, true, ui::MUTED.with(k), -1, w * 0.5f); ui::text(x + w - p, y + 39 * U, where, 12 * U, true, ui::AMBER.with(k), 1);
-  float ty = y + 60 * U; for (const auto& l : lines) { ui::text(x + p, ty, l, 13 * U, false, ui::INK.with(0.92f * k)); ty += 17 * U; } return H;
+  float ty = y + 60 * U; for (const auto& l : lines) { ui::text(x + p, ty, l, 13 * U, false, ui::INK.with(0.92f * k), -1, w - 2 * p); ty += 17 * U; } return H;
 }
 }

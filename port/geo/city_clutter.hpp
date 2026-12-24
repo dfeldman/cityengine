@@ -568,7 +568,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       const double d = (i - (n - 1) / 2) * ms::ROW_PITCH;
       const double off = (side - 0.5) * ms::ROW_GAP;
       const double x = cx + ax * d + az * off, z = cz + az * d - ax * off;
-      if (!stallFree(x, z) || !stallFree(x + ax * 1.5, z + az * 1.5) || !stallFree(x - ax * 1.5, z - az * 1.5)) continue;
+      if (!stallFree(x, z) || !stallFree(x + ax * 1.5, z + az * 1.5) || !stallFree(x - ax * 1.5, z - az * 1.5) || !ms::stallClear(around, x, z)) continue;
       const double sh = side == 0 ? h : h + M_PI;
       const double st = seed + i * 7 + side;
       placeClosure(furniture, "marketStall", ms::marketStall(st, style), x, 0.15, z, sh);

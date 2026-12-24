@@ -335,6 +335,11 @@ inline void tent(MeshBuilder& out, const Rgb& c, const Rgb& banner) {  // :169
   box(out, cx + S + 0.012, H + 0.1, 0, 0.004, 0.08, 0.9, banner, FIXED);
 }
 // :175 the stall's builder for (seed, style): a fresh closure per call
+TUNE(double, STALL_WAY, 2.45);   // metres from the middle of every street and path: nobody rides or walks through a stall
+template <class Edges> bool stallClear(const Edges& edges, double x, double z) {
+  for (const auto& e : edges) for (size_t i = 2; i + 1 < e.points.size(); i += 2) { const double ax = e.points[i - 2], az = e.points[i - 1], dx = e.points[i] - ax, dz = e.points[i + 1] - az, u = std::max(0.0, std::min(1.0, ((x - ax) * dx + (z - az) * dz) / std::max(1e-9, dx * dx + dz * dz))); if (std::hypot(x - ax - dx * u, z - az - dz * u) < STALL_WAY) return false; }
+  return true;
+}
 inline std::function<void(MeshBuilder&)> marketStall(double seed, Style style) {
   return [seed, style](MeshBuilder& out) {
     Picker r = picker(seed);

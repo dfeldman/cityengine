@@ -57,7 +57,7 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
   const geo::Projection pr({index["origin"]["lat"].n, index["origin"]["lon"].n});
   const std::string region = index["region"].type == geo::Json::Str ? index["region"].s : cityId;
   const auto add = [&](sky::Item& d, Impl::Item& it) {
-    geo::MeshBuilder mb; mb.positions = d.positions; mb.normals = d.normals; mb.uvs = d.uvs; mb.colors = d.colors; mb.indices = d.indices;
+    geo::MeshBuilder mb; const size_t tris = d.indices.size() / 3; mb.positions = std::move(d.positions); mb.normals = std::move(d.normals); mb.uvs = std::move(d.uvs); mb.colors = std::move(d.colors); mb.indices = std::move(d.indices);
     gp::Part pt; pt.name = "skyline:" + d.name; pt.mat = "cartoonStatic"; pt.tag = "solid"; pt.pri = 0;
     pt.d = gp::pack(mb, true); pt.mesh = gp::toMesh(pt.d, false); pt.d = gp::PackedMesh();
     Ref<ShaderMaterial> base = m.mats->get(pt);  // landmarks.ts:1258 skyMaterial: one material per stand-in, each fogged for its own true distance
@@ -65,9 +65,9 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
     it.mi = memnew(MeshInstance3D); it.mi->set_name(String(pt.name.c_str())); it.mi->set_mesh(pt.mesh); it.mi->set_material_override(it.mat);
     it.mi->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); it.mi->set_visible(false);
     parent->add_child(it.mi);
-    m.tris += (long)d.indices.size() / 3;
-    if (m.log) std::fprintf(stderr, "[skyline] %s anchor local (%.0f, %.0f) ground %.1f height %.0f: %zu triangles\n", d.name.c_str(), it.x, it.z, d.ground, d.heightM, d.indices.size() / 3);
-    d.positions.clear(); d.normals.clear(); d.uvs.clear(); d.colors.clear(); d.indices.clear();
+    m.tris += (long)tris;
+    if (m.log) std::fprintf(stderr, "[skyline] %s anchor local (%.0f, %.0f) ground %.1f height %.0f: %zu triangles\n", d.name.c_str(), it.x, it.z, d.ground, d.heightM, tris);
+    { auto let = [](auto& v) { std::decay_t<decltype(v)>().swap(v); }; let(d.positions); let(d.normals); let(d.uvs); let(d.colors); let(d.indices); }   // (clear() keeps the memory: 35 MB of doubles)
     it.d = std::move(d); m.items.push_back(std::move(it));
   };
   // ---- landmarks.ts:1268 the package's skyline (pkg.skyline: tools/cities.ts `skyline`, baked into the index), every city

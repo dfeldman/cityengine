@@ -552,6 +552,13 @@ inline double townCut(City& c, const TownNet& N, const RoadCtx& X, double id, co
   const auto v = townArms(N, id); if (v.size() == 2) { for (const PackedEdge* x : N.at.at(id)) if (x->crossing) return 1.5 + town::STOP_GAP + town::STOP_W; return 0; }
   const double plain = c.cutback(id) + 2.5; if (v.size() < 3 || !townDrives(e)) return plain; const int k = townControl(c, N, X, id); if (!k) return plain; const TownArm A = townArm(c, N, id, e); return A.room && (A.mapped || X.lights.count(id)) ? jsMax(plain, A.stop + town::STOP_W) : plain;
 }
+/** a red or green lane; San Francisco's knows its measures: uv = metres from its left edge and along, vertex alpha = 0.30 + its width / 100 (shaders/road-paint: even, faded, darker under the wheels). Elsewhere as it was */
+inline void townLane(TileBuild& T, const std::vector<CityPoint>& pts, double offset, double y, double width, const V3c& colour, bool sf) {
+  MeshBuilder& m = T.markings; const size_t n0 = m.positions.size() / 3; dashedLine(m, pts, offset, y, width, 1, 1, colour); if (!sf || pts.empty()) return;
+  const size_t strips = (size_t)jsMax(1, std::ceil(width / 1.2)); double along = std::fmod(std::fabs(pts[0].x * 7.3 + pts[0].z * 3.1), 400), len = 0;
+  for (size_t v = n0, q = 0; v + 3 < m.positions.size() / 3; v += 4, q++) { const size_t k = q % strips; if (k == 0) { along += len; len = std::hypot(m.positions[(v + 2) * 3] - m.positions[(v + 1) * 3], m.positions[(v + 2) * 3 + 2] - m.positions[(v + 1) * 3 + 2]); }
+    for (int i = 0; i < 4; i++) { m.uvs[(v + i) * 2] = width * (double)(k + (i == 0 || i == 3 ? 1 : 0)) / (double)strips; m.uvs[(v + i) * 2 + 1] = along + (i >= 2 ? len : 0); m.colors[(v + i) * 4 + 3] = 0.30 + jsMin(width, 9) / 100; } }
+}
 inline void townStopWord(TileBuild& T, const std::vector<CityPoint>& pts, double s, double left) {   // STOP, read by who drives towards the junction: its foot is the far end, its right the arm's left
   static const double G[4][5][4] = {{{0, 0, 1, .14}, {.72, .14, 1, .43}, {0, .43, 1, .57}, {0, .57, .28, .86}, {0, .86, 1, 1}}, {{.36, 0, .64, .86}, {0, .86, 1, 1}, {}, {}, {}}, {{0, 0, 1, .14}, {0, .14, .28, .86}, {.72, .14, 1, .86}, {0, .86, 1, 1}, {}}, {{0, 0, .28, 1}, {.28, .43, 1, .57}, {.72, .57, 1, .86}, {.28, .86, 1, 1}, {}}};
   const double W = town::WORD_W, H = town::WORD_H, lw = W / 4 * 0.74; const auto at = [&](double x, double y) { const LinePoint p = alongLine(pts, s + H * (1 - y)); const double l = left - W / 2 + x; return V3{p.x - p.uz * l, 0.064, p.z + p.ux * l}; };
@@ -584,16 +591,16 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
     const auto full = pts2(e.points);
     const auto pts = town_ ? slice(full, townCut(c, net, X, e.a, e), townCut(c, net, X, e.b, e)) : slice(full, c.cutback(e.a) + 2.5, c.cutback(e.b) + 2.5);
     const auto paintPts = e.paint ? slice(full, 3, 3) : std::vector<CityPoint>{};
-    if (e.paint && (e.paint & 1) && e.kind == "busway" && paintPts.size() >= 2) dashedLine(T.markings, paintPts, 0, 0.058, e.width + 0.2, 1, 1, BUS_RED);
+    if (e.paint && (e.paint & 1) && e.kind == "busway" && paintPts.size() >= 2) townLane(T, paintPts, 0, 0.058, e.width + 0.2, BUS_RED, town_);
     if (e.paint && e.width >= 5 && paintPts.size() >= 2) {
       if ((e.paint & 1) && !buswayBeside(X, e, paintPts) && !redUnderWider(X, e, paintPts)) {
         const double W = jsMin(3.4, e.width / 2 - 0.5);
-        if (e.oneway) dashedLine(T.markings, paintPts, e.width / 2 - 0.4 - W / 2, 0.058, W, 1, 1, BUS_RED);
-        else dashedLine(T.markings, paintPts, 0, 0.058, jsMin(6.6, e.width - 4), 1, 1, BUS_RED);
+        if (e.oneway) townLane(T, paintPts, e.width / 2 - 0.4 - W / 2, 0.058, W, BUS_RED, town_);
+        else townLane(T, paintPts, 0, 0.058, jsMin(6.6, e.width - 4), BUS_RED, town_);
       }
       if (e.paint & 2) {
         const double W = 1.7;
-        for (double side : e.oneway ? std::vector<double>{-1} : std::vector<double>{-1, 1}) dashedLine(T.markings, paintPts, side * (e.width / 2 - 0.3 - W / 2), 0.0585, W, 1, 1, BIKE_GREEN);
+        for (double side : e.oneway ? std::vector<double>{-1} : std::vector<double>{-1, 1}) townLane(T, paintPts, side * (e.width / 2 - 0.3 - W / 2), 0.0585, W, BIKE_GREEN, town_);
       }
     }
     if (e.width < 5.4) continue;
@@ -647,7 +654,7 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
         const int bit = q == 0 ? 1 : 2;
         const double side = q == 0 ? -1 : 1;
         if (!(e.busSide & bit)) continue;
-        if (!X.parisPaint) { dashedLine(T.markings, pts, side * (e.width / 2 - 0.55 - W / 2), 0.058, W, 1, 1, BUS_RED); continue; }
+        if (!X.parisPaint) { townLane(T, pts, side * (e.width / 2 - 0.55 - W / 2), 0.058, W, BUS_RED, town_); continue; }
         dashedLine(T.markings, pts, side * (e.width / 2 - 0.55 - W), 0.064, 0.15, 1, 1);
         const double total = lengthOf(pts);
         const bool ahead = side < 0 || e.oneway;
