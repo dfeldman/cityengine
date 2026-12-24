@@ -45,7 +45,7 @@ constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
 TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere else (as rider_favour.hpp CALM_JUMP)
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
-TUNE(double, DECK_LONG, 800);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
+TUNE(double, DECK_LONG, 150);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
 TUNE(double, DECK_FOLK, 1.1); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
@@ -129,7 +129,7 @@ class Crowd {
  public:
   double cycling = 1, density = 1;
   bool longDecks = false; std::unordered_map<Id, double> deckLook;   // PORT-ONLY: s until the next look at a long bridge's walk (DECK_LONG)
-  bool longDeck(const RideEdge& e) const { return longDecks && e.foot && e.length > DECK_LONG && bridge(e); }
+  bool longDeck(const RideEdge& e) const { return longDecks && e.bridge && (e.foot || e.kind == "cycleway") && e.length > DECK_LONG && bridge(e); }
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double lazyFrom = 0; unsigned lazyTurn = 0;   // PORT-ONLY: m from the rider beyond which people (too far to be drawn) walk every 4th frame only (0: all, every frame, as the TS)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
@@ -184,7 +184,7 @@ class Crowd {
     roads();
     auto it = walkableCache.find(e.id);
     if (it != walkableCache.end()) return it->second;
-    bool v = !e.crossing && !(e.foot && wet(e)) && (e.foot
+    bool v = longDeck(e) || !e.crossing && !(e.foot && wet(e)) && (e.foot
       ? !(e.length < 15 && touchesRoad(e.a, e.id) && touchesRoad(e.b, e.id)) && !overRoad(e)
       : e.walk >= 1.2);
     walkableCache[e.id] = v;
@@ -287,7 +287,7 @@ class Crowd {
         const double pramDraw = (double)(toUint32((double)imul((double)(G.nextWalkerId ^ 0x7feb352d), (double)0x846ca68b)) % 100000) / 100000;
         const bool pram = !chair && size <= 3 && e.kind != "steps" && pramDraw < jsMin(1, G.pramShare / PRAM_GROUPS_PER_PERSON);
         if (chair) pace = CHAIR_PACE[0] + std::fmod(chairDraw * 7919, 1.0) * (CHAIR_PACE[1] - CHAIR_PACE[0]);
-        const bool abreast = e.foot ? e.width >= 2.2 : e.walk >= 2.2;
+        const bool abreast = deck ? true : e.foot ? e.width >= 2.2 : e.walk >= 2.2;
         const int leader = G.nextWalkerId;
         for (int k = 0; k < size; k++) {
           const bool child = size >= 3 && k == size - 1;

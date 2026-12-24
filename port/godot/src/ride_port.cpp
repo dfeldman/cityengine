@@ -119,6 +119,7 @@ using namespace godot;
 namespace {
 // tunables
 // two-wheelers.ts:34 RANGE (tunable): a two-wheeler further than this from the camera is not drawn at all (the TS has no impostor; crowd_port.cpp RIDE_RANGE is the same number)
+TUNE(double, TILE_TAKEN_MS, 4000);   // under the cap: the most a finished tile is waited for before the next is built
 TUNE(double, RIDE_RANGE, 120);
 constexpr double SIM_DT = 1.0 / 60;         // real-time mode: sim step (the golden uses 0.05; any dt works, the frame loop takes the dt of the frame)
 TUNE(double, ADOPT_MS, 3); TUNE(double, ADOPT_FLY_MS, 9); TUNE(double, ADOPT_HOLD_MS, 3); TUNE(double, ADOPT_SKIP_DRAW_MS, 10);  // main thread: stop adopting finished tiles after this much in one frame (ADOPT_HOLD_MS while the start hold waits on the tile under the rider)
@@ -1311,6 +1312,7 @@ void RidePort::_job() {
       std::lock_guard<std::mutex> lk(m.mu); m.pending.push_back(std::move(out)); if (--inHand == 0 && !building) m.busy = false;
     });
     if (geo::memcap::level >= 2) meshing.wait();   // the cap: one after the other, a lower peak
+    if (geo::memcap::level >= 2) for (const double t0 = nowMs(); !m.stop && nowMs() - t0 < TILE_TAKEN_MS; std::this_thread::sleep_for(std::chrono::milliseconds(10))) { std::lock_guard<std::mutex> lk(m.mu); if (m.pending.empty()) break; }   // ... and the next one only when the ride has taken this one
   }
   if (meshing.valid()) meshing.wait();
 }

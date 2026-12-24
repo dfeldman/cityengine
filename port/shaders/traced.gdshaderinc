@@ -139,6 +139,7 @@ vec3 tr_ambient(vec3 p, vec3 n) {
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
 const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
+const float TR_LOBBYGLOW = 2.0;    // the foot of a tall building, a lobby lit all night, gives the pavement this much more
 const float TR_LAMPSPILL = 0.50;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
@@ -173,7 +174,7 @@ vec3 tr_hitLight(vec3 o, vec3 d, TrHit h, bool fineLook, float wide) {
       float u = q.x * -n.z + q.z * n.x, fl = floor((v - 4.2) / 3.1), w = v - 4.2 - fl * 3.1, b = floor(u / 2.5), fu = abs(u - (b + 0.5) * 2.5), sf = 0.03 + h.t * max(0.004, wide), in_, r2 = tr_hash(floor(q.xz * 0.4) + fl * 13.0);
       if (v < 4.0) in_ = smoothstep(sf, -sf, fu - 1.05) * smoothstep(0.4, 0.6, v) * smoothstep(3.3, 3.0, v); else in_ = smoothstep(sf, -sf, fu - 0.55) * smoothstep(0.2 - sf, 0.2 + sf, w) * smoothstep(2.5 + sf, 2.5 - sf, w);
       in_ = mix(in_, v < 4.0 ? 0.45 : 0.3, fineLook ? smoothstep(0.25, 1.1, sf) : 1.0);
-      alb = mix(alb, vec3(0.03), in_); shine_ = in_ * (tr_skyAt(vec3(n.x * 0.6, 0.55, n.z * 0.6), 5.0) * 0.08 + step(v < 4.0 ? 0.3 : 0.55, fineLook ? r2 : 0.7) * tr_warm(fract(r2 * 7.0)) * tr_night * (v < 4.0 ? (fineLook ? 0.7 : TR_SHOPGLOW) : (fineLook ? 0.35 : TR_ROOMGLOW * 0.4)));
+      alb = mix(alb, vec3(0.03), in_); shine_ = in_ * (tr_skyAt(vec3(n.x * 0.6, 0.55, n.z * 0.6), 5.0) * 0.08 + step(v < 4.0 ? 0.3 : 0.55, fineLook ? r2 : 0.7) * tr_warm(fract(r2 * 7.0)) * tr_night * (v < 4.0 ? (fineLook ? 0.7 : TR_SHOPGLOW * (tall > 28.0 ? TR_LOBBYGLOW : 1.0)) : (fineLook ? 0.35 : TR_ROOMGLOW * 0.4)));
     }
   }
   q += n * 0.15; float nl = max(dot(n, tr_sunDir), 0.0); if (nl > 0.0 && dot(tr_sun, vec3(1.0)) > 0.02) nl *= tr_sunSeen(q, n, false); else nl = 0.0;

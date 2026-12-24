@@ -34,6 +34,7 @@ struct Sum { double shown = 0, uneven = 0, dt = 0, worst = 0, step = 0, cpu = 0,
 void step(godot::RidePort* r, double dt, double stepMs) {
   if (!on() || !r) return; static double next = 0, readyAt = -1, begun = now(), memMost = 0, leftLeast = 1e9; static Sum sec, all; static std::vector<double> frames; static int phase = 0, shotIn = 0; 
   auto& T = eng::stats; const double t = now();
+  static double was = t; dt = t - was; was = t;   // (by the wall: the game's own dt ends at 0.1 s and would hide every longer stall)
   if (!out) {
     out = std::fopen((platformDocs() + "/ride-" + label + ".log").c_str(), "w"); platformGauge(true); const Gauge g = platformGaugeRead(); const float sc = godot::SceneTree::get()->root->scale3d;
     line("PHONE-START label=%s preset=%s px=%dx%d scale=%.2f dpi=%.1f mem=%.0f left=%.0f limit=%.0f heat=%s gpu=\"%s\" astc=%d", label.c_str(), preset(), args().w, args().h, sc, args().dpi, geo::footprintMB(), g.leftMB, g.leftMB > 0 ? geo::footprintMB() + g.leftMB : 0, heatName(g.heat), g.card.c_str(), (int)eng::astcOk());

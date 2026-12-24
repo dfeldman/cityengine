@@ -53,6 +53,7 @@ inline size_t ramp(MeshBuilder& m, Terrain& t) {
 TUNE(bool, BANKS, true); TUNE(double, BANK_FROM, 0.45);   // the ground's grade over 1.5 m from which a bank is no place for paving (streets climb .4 at most)
 TUNE(double, BANK_KEEP, 0.5);    // m beside a way that stay paved whatever the grade
 TUNE(double, BANK_LIP, 0.3);     // m the cut edge goes down
+TUNE(bool, BANK_LIES, true);
 inline thread_local double BARED = 0;   // (tests) m2 taken off
 inline void banks(TileBuild& T, MeshBuilder& m, Terrain& t) {
   BARED = 0; if (!BANKS) return; auto& P = m.positions; const std::vector<uint32_t> I = m.indices; const size_t V = P.size() / 3; struct Way { double ax, az, bx, bz, half; }; std::vector<Way> ways;
@@ -61,7 +62,9 @@ inline void banks(TileBuild& T, MeshBuilder& m, Terrain& t) {
     double g = 0; for (int k = 0; k < 4; k++) { const double a = k * M_PI / 4, c = std::cos(a) * .75, d = std::sin(a) * .75; g = std::max(g, std::fabs(t.heightAt(x + c, z + d) - t.heightAt(x - c, z - d)) / 1.5); } double f = (BANK_FROM - g) * 4; if (f > 0) return it->second = f;
     double far = 1e9; for (const Way& w : ways) { const double ex = w.bx - w.ax, ez = w.bz - w.az, u = std::clamp(((x - w.ax) * ex + (z - w.az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); far = std::min(far, std::hypot(x - w.ax - ex * u, z - w.az - ez * u) - w.half); } return it->second = std::max(f, BANK_KEEP - far); };
   std::vector<double> f(V, 1); for (uint32_t v : I) f[v] = field(P[v * 3], P[v * 3 + 2]); bool any = false; for (uint32_t v : I) any |= f[v] < 0; if (!any) return; m.indices.clear();
-  const auto mix = [&](uint32_t a, uint32_t b, double u, double down) { const uint32_t n = (uint32_t)(P.size() / 3); const auto put = [&](std::vector<double>& q, int K) { for (int k = 0; k < K; k++) { const double x = q[a * K + k] + (q[b * K + k] - q[a * K + k]) * u; q.push_back(x); } }; put(P, 3); put(m.normals, 3); put(m.uvs, 2); put(m.colors, 4); P[n * 3 + 1] -= down; return n; };
+  const auto mix = [&](uint32_t a, uint32_t b, double u, double down) { const uint32_t n = (uint32_t)(P.size() / 3); const auto put = [&](std::vector<double>& q, int K) { for (int k = 0; k < K; k++) { const double x = q[a * K + k] + (q[b * K + k] - q[a * K + k]) * u; q.push_back(x); } }; put(P, 3); put(m.normals, 3); put(m.uvs, 2); put(m.colors, 4);
+    if (BANK_LIES) { const auto off = [&](uint32_t v) { return P[v * 3 + 1] - t.heightAt(P[v * 3], P[v * 3 + 2]); }; const double oa = off(a), ob = off(b); if (std::max(std::fabs(oa), std::fabs(ob)) < 1) P[n * 3 + 1] = t.heightAt(P[n * 3], P[n * 3 + 2]) + oa + (ob - oa) * u; }   // the new corner lies on the ground as its two ends do: left on their straight line it hung up to 1 m over a dip, and ground_conform.hpp keeps whatever a corner is off
+    P[n * 3 + 1] -= down; return n; };
   for (size_t i = 0; i + 2 < I.size(); i += 3) { const uint32_t v[3] = {I[i], I[i + 1], I[i + 2]}; const int n = (f[v[0]] < 0) + (f[v[1]] < 0) + (f[v[2]] < 0); const auto area = [&]() { return std::fabs((P[v[1] * 3] - P[v[0] * 3]) * (P[v[2] * 3 + 2] - P[v[0] * 3 + 2]) - (P[v[1] * 3 + 2] - P[v[0] * 3 + 2]) * (P[v[2] * 3] - P[v[0] * 3])) / 2; };
     if (!n) { m.indices.insert(m.indices.end(), v, v + 3); continue; } BARED += area() * n / 3; if (n == 3) continue;
     std::vector<uint32_t> poly; uint32_t out = 0, in = 0, outL = 0, inL = 0; for (int q = 0; q < 3; q++) { const uint32_t a = v[q], b = v[(q + 1) % 3]; if (f[a] >= 0) poly.push_back(a); if ((f[a] < 0) != (f[b] < 0)) { const double u = f[a] / (f[a] - f[b]); const uint32_t c = mix(a, b, u, 0), l = mix(a, b, u, BANK_LIP); poly.push_back(c); if (f[a] >= 0) { out = c; outL = l; } else { in = c; inL = l; } } }

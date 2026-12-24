@@ -10,6 +10,8 @@
 #include <array>
 #include "../js_trig.hpp"
 #include "../models.hpp"
+#include "../tune.hpp"
+#include "floodlights.hpp"
 #include "golden_gate.hpp"
 #include "kit.hpp"
 #include "models.hpp"
@@ -72,9 +74,10 @@ inline double cableY(double z) {
   return SADDLE + (anchorY - SADDLE) * t - 18 * jsSin(M_PI * t);
 }
 
+TUNE(double, TOWER_LIT, 0.9); TUNE(double, TOWER_LIT_TOP, 0.35);   // after dark: how bright at the roadway, what is left at the top
 // golden-gate.ts:84 one tower, centred at z = zc, standing on its pier top at y = y0
 inline void tower(MeshBuilder& out, double zc, double y0) {
-  const double deck = goldenGateDeckY(MAIN / 2);
+  const double deck = goldenGateDeckY(MAIN / 2); const size_t first = out.positions.size() / 3;
   // the legs: stepping in at each strut level, the across-face narrowing on the OUTSIDE
   const std::vector<double> steps = {y0, 60, 105, 142, 174, 202, TOWER_TOP - 6};
   for (int side : {-1, 1}) {
@@ -124,6 +127,7 @@ inline void tower(MeshBuilder& out, double zc, double y0) {
     }
     bx(out, 0, yb, zc, inner, 1.2, 5, ORANGE, F);
   }
+  floodlights(out, [&](const V3& p, const V3&, const Rgb&) { return Beam{p.y < deck ? TOWER_LIT * 0.35 : TOWER_LIT * (1 - (1 - TOWER_LIT_TOP) * (p.y - deck) / (TOWER_TOP - deck)), 0.3}; }, first);   // the lamps at the towers' feet, fading upwards
 }
 
 // golden-gate.ts:133 the main cables over the whole length, as straight segments following the curve

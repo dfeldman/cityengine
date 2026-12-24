@@ -156,7 +156,7 @@ TUNE(double, BURY_SHOP, 0.8);      // (port) ... more than this where a real sho
 inline thread_local bool PLINTH = false;   // set round one building's build
 TUNE(double, BURY_SILL, 0.05); TUNE(double, BURY_GARAGE, 0.9);   // (port) m: a window stays whose sill is this far over the ground; a garage up to this deep
 TUNE(double, BURY_RAISE, 2.45);    // (port) m: where a climbing street buries a ground storey's window, shop or gate but leaves this much of the storey over it, the opening stands at the pavement there, shorter (0: plain wall, as before)
-TUNE(double, BURY_RAISE_SHOP, 2.9);   // ... and this much for a shop that is drawn in the round: it has its own floor (shop_steps.hpp)
+TUNE(double, BURY_RAISE_UP, 1.7); TUNE(double, BURY_RAISE_SHOP, 2.9);   // ... and this much for a shop that is drawn in the round: it has its own floor (shop_steps.hpp)
 TUNE(double, BURY_OUT, 0.8);       // how far out from the wall the ground is read (m): clear of the building's own flattening
 TUNE(double, BURY_STEP, 1.5);      // samples along a cell, at least two
 // buildings.ts:338
@@ -193,6 +193,7 @@ inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, d
     if (const size_t cut = c.element.rfind('/'); BURY_RAISE > 0 && storey > 0 && c.y0 < .5 && c.y1 <= storey + .05 && cut != std::string::npos && c.y1 - top >= BURY_RAISE) {
       const std::string k = c.element.substr(cut + 1); if (k == "window" || k == "shopfront" || k == "glazed" || k == "carriage" || k == "arcade" || (k == "recessed" && door_side::SIDE && door_side::SIDE->paris)) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }
     }
+    if (BURY_RAISE > 0 && storey > 0 && c.y0 >= .5 && c.y1 - top >= BURY_RAISE_UP && c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/window") == 0) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }   // (the storey over a buried one)
     out.push_back(d);
   }
   return any ? out : cells;
