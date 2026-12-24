@@ -24,6 +24,7 @@ namespace app {
 using namespace ui; using namespace geo::game;
 constexpr double CARD_S = 16, END_AFTER_S = 9, SIGHT_GAP = 250, SIGHT_CLEAR = 250, SIGHT_EVERY_S = 0.25;   // ui/tour.ts, game.ts: metres between a tour's cards, and how far off the next stop must be for a sight's
 constexpr double CARD_THERE_S = 7, CARD_WAIT_S = 40;   // a stop's card: after the arrival at least this long; before it at most this much longer than usual
+static bool fromSplash = false; constexpr double SPLASH_PICK_S = 25;   // chose Tours on the splash page: with no answer the marked tour starts by itself
 constexpr double PICK_S = 120, END_S = 45, NO_ROUTE_S = 20, NO_NEARER_S = 900, NEARER_M = 20;              // PORT-ONLY: nobody answers; a stop with no way to it, or none nearer after so long, is passed over (seconds of the ride)
 constexpr float CARD_W = 380, PICK_W = 680, TOUR_H = 84, PLAIN_H = 44, EDGE = 12;
 static RidePort* ride = nullptr; static std::unique_ptr<TourGuide> guide; static std::unique_ptr<Sights> sights; static std::string cityIs, wanted; static bool ready = false, asked = false, over = false, jobsWere = false;
@@ -143,9 +144,9 @@ static void guideStep(const RidePort::Hud& h, double dt) {
 void toursStep(double dt) {
   if (!ride || !ride->is_ready()) return; const RidePort::Hud h = ride->hud(); if (!h.ok) return;
   if (!ready) { ready = true; if (guide) { from.m = h.dist - (lastM - from.m); from.s = h.sim - (lastS - from.s); lastCardAt = -1e18; ride->set_deliveries(false); aim(); lastS = h.sim; fresh(); } }   // (the same tour in a new ride: its distances begin again)
-  if (wanted == "pick") { if (!loading()) { wanted.clear(); asked = false; if (!guide) toursPick(); } }   // the splash page's Tours: the picker, once the street is up
+  if (wanted == "pick") { if (!loading()) { wanted.clear(); asked = false; if (!guide) { toursPick(); fromSplash = pick.on; } } }   // the splash page's Tours: the picker, once the street is up
   else if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : toursFor(cityIs).tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
-  if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > PICK_S) shut(); }
+  if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > (fromSplash ? SPLASH_PICK_S : PICK_S)) { if (fromSplash && pick.focus < (int)rows.size()) { const auto f = rows[(size_t)pick.focus].run; take(f); } else shut(); } } else fromSplash = fromSplash && !wanted.empty();
   else if (!loading() && !ride->get_paused()) {
     guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; const auto* due = guide ? guide->target() : nullptr; const bool coming = card.stop >= 0 && due && due->i == card.stop;   // a stop's card stays until the stop is reached (its approach begins 140 m off: 16 s end short of it)
     if (card.on && !waits && (card.left -= w) <= (coming ? -CARD_WAIT_S : 0)) { if (card.end) freeRide(); card.on = false; }
