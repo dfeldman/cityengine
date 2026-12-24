@@ -12,7 +12,7 @@
 namespace geo {
 
 TUNE(bool, RW_SAYS, true);
-TUNE(bool, RW_SEEK, true); constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.5, RW_SEEK_MAX = 6, RW_FOOT_DH = 0.3, RW_FOOT_PAD = 0.1, RW_STEP_GRADE = 0.6;  // city.ts:7422
+TUNE(double, RW_PAVE_MOST, 0.8); TUNE(bool, RW_SEEK, true); constexpr double RW_SEEK_STEP = 4, RW_SEEK_CELLS = 1.5, RW_SEEK_MAX = 6, RW_FOOT_DH = 0.3, RW_FOOT_PAD = 0.1, RW_STEP_GRADE = 0.6;  // city.ts:7422
 
 // ---- S8 (city.ts:4738-4790): the sports courts (render/sports.ts), draped raw: the flat part (surface, lines) in the road group, the nets and posts up in the walk group ----
 // (COURT_FLAT_Y, splitFlat: city_helpers.hpp)
@@ -160,11 +160,14 @@ inline void buildRetaining(City& c, TileBuild& T) {
             walls.quad({V3{f0.x, g0, f0.z}, V3{f1.x, g1, f1.z}, V3{p1.x, h1 + 0.02, p1.z}, V3{p0.x, h0 + 0.02, p0.z}}, slope, UV, face, faceTag);
             continue;
           }
-          q(p0, p1, terr.rawHeightAt(p0.x + nx * 0.6, p0.z + nz * 0.6) - 0.3, terr.rawHeightAt(p1.x + nx * 0.6, p1.z + nz * 0.6) - 0.3, h1 + parapet, h0 + parapet, face, faceTag, n);
+          // (port, Paris) the parapet stands over the pavement beside it, not over the way's own profile, which lies up to half a metre higher: it was 1.3 m tall beside a person
+          const auto down = [&](double t, double h) { if (!paris || parapet < .2 || RW_PAVE_MOST <= 0) return 0.; const CityPoint p = P(t); const double g = jsMax(terr.heightAt(p.x - nx * .9, p.z - nz * .9), terr.heightAt(p.x - nx * 1.8, p.z - nz * 1.8)); return h - g > RW_PAVE_MOST ? 0. : jsMax(0, h - g - .06); };
+          const double q0 = h0 - down(t0, h0), q1 = h1 - down(t1, h1);
+          q(p0, p1, terr.rawHeightAt(p0.x + nx * 0.6, p0.z + nz * 0.6) - 0.3, terr.rawHeightAt(p1.x + nx * 0.6, p1.z + nz * 0.6) - 0.3, q1 + parapet, q0 + parapet, face, faceTag, n);
           if (parapet > 0.2) {
             const CityPoint i0{p0.x - nx * 0.3, p0.z - nz * 0.3}, i1{p1.x - nx * 0.3, p1.z - nz * 0.3};
-            q(i1, i0, h1, h0, h0 + parapet, h1 + parapet, stone, ASHLAR, {-nx, 0, -nz});
-            walls.quad({V3{p0.x, h0 + parapet, p0.z}, V3{p1.x, h1 + parapet, p1.z}, V3{i1.x, h1 + parapet, i1.z}, V3{i0.x, h0 + parapet, i0.z}}, {0, 1, 0}, CUT, cap, ASHLAR);
+            q(i1, i0, q1, q0, q0 + parapet, q1 + parapet, stone, ASHLAR, {-nx, 0, -nz});
+            walls.quad({V3{p0.x, q0 + parapet, p0.z}, V3{p1.x, q1 + parapet, p1.z}, V3{i1.x, q1 + parapet, i1.z}, V3{i0.x, q0 + parapet, i0.z}}, {0, 1, 0}, CUT, cap, ASHLAR);
           }
         }
       }

@@ -48,7 +48,7 @@ HAND = [
     ('Modly', 11, 'the Modly project', 'see page', '', 'The program that ran the model makers on our own machine.'),
     ('Blender', 11, 'Blender Foundation', 'GPL-3.0-or-later (the program, not what it makes)', 'https://www.blender.org/', 'Repairing and simplifying models.'),
 ]
-SOFTWARE = {'sokol': ('Andre Weissflog', 'Zlib', 'https://github.com/floooh/sokol'), 'stb': ('Sean Barrett', 'MIT', 'https://github.com/nothings/stb'),
+SOFTWARE = {'sokol': ('Andre Weissflog', 'Zlib', 'https://github.com/floooh/sokol'), 'stb': ('Sean Barrett', 'MIT', 'https://github.com/nothings/stb'), 'stb_vorbis': ('Sean Barrett', 'MIT', 'https://github.com/nothings/stb/blob/master/stb_vorbis.c'),
             'cgltf': ('Johannes Kuhlmann', 'MIT', 'https://github.com/jkuhlmann/cgltf'), 'meshoptimizer': ('Arseny Kapoulkine', 'MIT', 'https://github.com/zeux/meshoptimizer'),
             'astc-encoder': ('Arm Limited', 'Apache-2.0', 'https://github.com/ARM-software/astc-encoder'), 'libwebp': ('Google', 'BSD-3-Clause', 'https://chromium.googlesource.com/webm/libwebp'),
             'streets-gl': ('StrandedKitty', 'MIT', 'https://github.com/StrandedKitty/streets-gl'), 'babylon-ktx2decoder': ('Babylon.js contributors', 'Apache-2.0', 'https://github.com/BabylonJS/Babylon.js'),
@@ -288,7 +288,7 @@ def from_sounds():
 
 
 def from_software():
-    here = [os.path.basename(p) for p in glob.glob(f'{REPO}/port/engine/third_party/*') + glob.glob(f'{REPO}/src/vendor/*')] + ['emscripten']
+    here = [os.path.basename(p) for p in glob.glob(f'{REPO}/port/engine/third_party/*') + glob.glob(f'{REPO}/src/vendor/*')] + ['emscripten'] + ['stb_vorbis'] * os.path.exists(f'{REPO}/port/engine/third_party/stb/stb_vorbis.c')
     for n in sorted(set(here)):
         if n in SOFTWARE: w, l, u = SOFTWARE[n]; add(10, n, w, l, u)
         elif n not in ('fonts', 'beacons'): add(10, n)

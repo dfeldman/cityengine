@@ -1870,10 +1870,12 @@ EM_JS(int, saudio_js_init, (int sample_rate, int num_channels, int buffer_size),
     Module._saudio_context = null;
     Module._saudio_node = null;
     if (typeof AudioContext !== 'undefined') {
+        try {   /* cityride: a browser that refuses is a browser without sound */
         Module._saudio_context = new AudioContext({
             sampleRate: sample_rate,
             latencyHint: 'interactive',
         });
+        } catch (e) { console.warn('sokol_audio.h: ' + e); }
     }
     else {
         Module._saudio_context = null;

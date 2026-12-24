@@ -136,6 +136,7 @@ function render() {
   $("#hero-img").src = shot(choice.city, choice.time);
 }
 function wire() {
+  for (const a of document.querySelectorAll("a.play")) a.addEventListener("click", () => { try { sessionStorage.setItem("tapped", "1"); } catch {} });   // the ride may make sound: somebody has clicked (engine/app/sound.cpp)
   for (const group of document.querySelectorAll("[data-choice]")) {
     const key = group.dataset.choice;
     group.addEventListener("click", (e) => {

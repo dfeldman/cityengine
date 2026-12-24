@@ -215,3 +215,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Stones (rocks4): LOW and frame cost of riprap/chert not measured; run tools/stones.py after every props pack.py; remade food not yet seen in the basket.
 - iPhone LOW/MIDDLE: shop panes plain brown and homes without curtains, same causes as the web (notes/web.md web9, web10): give them the cheap room and the table of homes, measure on the phone.
 - Full quality is about 4-5 ms a frame (14-15 %) slower than commit 7e34071f on the rented machine (notes/smooth.md, last section): find which addition costs it.
+- Sound: check on Mac/iPhone (podcast keeps playing)/web; banks into the packs; credits page; quality of compression; freewheel, trams, metro, foghorn, sea lions never heard; level-up and bumps on screen too (notes/sound.md).

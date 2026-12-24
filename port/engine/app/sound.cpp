@@ -20,6 +20,20 @@
 #include <memory>
 #include <thread>
 #include <vector>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+/** may the page make sound yet? A browser wants a click or a key first: on this page, or on the splash (splash.js leaves "tapped"). Any trouble: no, and the game rides on without sound */
+EM_JS(int, sound_touched, (void), {
+  try {
+    if (!Module.soundTouch) {
+      const t = Module.soundTouch = { on: sessionStorage.getItem("tapped") === "1" };
+      for (const e of ["pointerdown", "touchend", "keydown"]) addEventListener(e, () => { t.on = true; }, { capture: true, passive: true });
+    }
+    return Module.soundTouch.on ? 1 : 0;
+  } catch (e) { return 0; }
+});
+EM_JS(void, sound_unhook, (void), { if (Module._saudio_node) Module._saudio_node.onaudioprocess = null; });   // (a call already on its way finds no mixer)
+#endif
 namespace app::sound {
 namespace {
 enum Wave { TRIANGLE, SINE, SAW };
@@ -40,6 +54,10 @@ void mix(float* out, int n, double rate) {
   mx->finish(out, n); mixS = mixS + (clockS() - t0); playedS = playedS + n * dt;
 }
 void stream(float* b, int frames, int channels) {
+  if (!mx) { std::fill(b, b + frames * channels, 0.f); return; }
+#ifdef __EMSCRIPTEN__
+  if (channels == 2) { for (int at = 0; at < frames; at += BLOCK) mix(b + 2 * at, std::min(BLOCK, frames - at), saudio_sample_rate()); return; }
+#endif
   static float two[BLOCK * 2]; if (channels == 2) return mix(b, frames, saudio_sample_rate());
   for (int at = 0; at < frames;) { const int n = std::min(BLOCK, frames - at); mix(two, n, saudio_sample_rate()); for (int i = 0; i < n; i++) for (int c = 0; c < channels; c++) b[(at + i) * channels + c] = channels == 1 ? (two[2 * i] + two[2 * i + 1]) * .5f : c < 2 ? two[2 * i + c] : 0; at += n; }
 }
@@ -49,7 +67,14 @@ bool all() { static const char* e = std::getenv("GP_SOUND"); return !(e && *e ==
 bool on() { return all() && settings::get("sound", 1.0) > 0; }
 double street() { static const char* e = std::getenv("GP_SOUND"); return !all() ? 0 : e && *e ? std::atof(e) : settings::get("sound.street", 0.0); }
 void ready() {   // a window only; the first sound opens the device
-  mixer(); if (open_ || failed || recTo() || args().mode != WINDOW) return; saudio_desc d{}; d.sample_rate = RATE; d.num_channels = 2; d.stream_cb = stream; saudio_setup(&d); open_ = saudio_isvalid(); failed = !open_; if (open_) platformAudioMix();
+#ifdef __EMSCRIPTEN__
+  if (!open_ && !recTo() && !sound_touched()) return;
+#endif
+  mixer(); if (open_ || failed || recTo() || args().mode != WINDOW) return; saudio_desc d{};
+#ifdef __EMSCRIPTEN__
+  d.buffer_frames = 4096;   // the page's own thread mixes, between two pictures: enough for a slow one
+#endif
+  d.sample_rate = RATE; d.num_channels = 2; d.stream_cb = stream; saudio_setup(&d); open_ = saudio_isvalid(); failed = !open_; if (open_) platformAudioMix();
 }
 void cue(std::initializer_list<Note> v) {
   cues++; if (!on()) return; ready(); for (Note n : v) for (NoteSlot& q : notes) if (!q.on.load(std::memory_order_acquire)) { n.at += LEAD; q.n = n; q.on.store(true, std::memory_order_release); break; }
@@ -63,11 +88,12 @@ struct Street {
 };
 Street* st = nullptr;
 std::pair<snd::Bank*, const std::vector<int>*> clipOf(const std::string& n) { for (auto i = st->banks.rbegin(); i != st->banks.rend(); ++i) if (auto k = (*i)->takes.find(n); k != (*i)->takes.end()) return {i->get(), &k->second}; return {nullptr, nullptr}; }
-void load(std::string city) {   // (its own thread: the browser fetches here, and only now)
+void load_(std::string city) {   // (its own thread: the browser fetches here, and only now)
   std::string e; for (const std::string& n : {std::string("shared"), city}) { auto b = snd::Bank::read(n, e); if (b) st->banks.push_back(b); else std::fprintf(stderr, "SOUND %s\n", e.c_str()); }
   std::string conf; if (!geo::datafs::read("port/tune/sound/zones.conf", conf) || conf.empty()) { conf.clear(); for (auto& b : st->banks) conf += b->conf; }
   st->scene.conf(conf); st->scene.has = [](const std::string& n) { return clipOf(n).first != nullptr; }; st->loaded = true;
 }
+void load(std::string city) { try { load_(city); } catch (const std::exception& x) { std::fprintf(stderr, "SOUND %s\n", x.what()); st->banks.clear(); st->loaded = true; } }   // (no sound, but a ride)
 void place(Live& l, bool first) {
   snd::Slot& s = mx->s[l.slot]; const snd::Want& w = l.w; float g = w.level * l.r->gain, pan = l.side, dull = 1; if (w.placed) { const snd::Heard h = snd::heard(w.x - st->w.x, w.y - st->w.y - 1.6, w.z - st->w.z, std::sin(st->w.heading), std::cos(st->w.heading), l.r->near); g *= h.gain; pan = h.pan; dull = h.dull; }
   const float p = w.pitch * (l.side > 0 ? 1.013f : l.side < 0 ? .988f : 1); if (first) { mx->ask(l.slot, clipOf(w.clip).first->clip(*l.r), w.group, w.loop, w.fadeIn, g, pan, dull, p, w.loop ? ((st->seed = st->seed * 1664525u + 1013904223u) >> 8) / 16777216.0 * .9 : 0, l.tag); s.fade = w.fadeOut; }
@@ -86,6 +112,9 @@ void record(double dt) {
 void wavHead(uint32_t bytes) { std::fseek(st->wav, 0, SEEK_SET); auto u = [](uint32_t v, int n) { std::fwrite(&v, 1, (size_t)n, st->wav); }; std::fwrite("RIFF", 1, 4, st->wav); u(bytes + 36, 4); std::fwrite("WAVEfmt ", 1, 8, st->wav); u(16, 4); u(1, 2); u(2, 2); u(RATE, 4); u(RATE * 4, 4); u(4, 2); u(16, 2); std::fwrite("data", 1, 4, st->wav); u(bytes, 4); }
 /** everything goes: the device is given back, the banks and the unpackers are dropped */
 void shut() {
+#ifdef __EMSCRIPTEN__
+  sound_unhook(); if (st && st->asked && !st->loaded) { if (open_) { saudio_shutdown(); open_ = false; } return; }   // (banks still coming: the page must not wait for them; step() asks again)
+#endif
   if (st) { st->run = false; if (st->feeder.joinable()) st->feeder.join(); if (st->loader.joinable()) st->loader.join(); if (st->wav) { wavHead((uint32_t)(st->recS * RATE) * 4); std::fclose(st->wav); std::fclose(st->log); } }
   if (open_) { saudio_shutdown(); open_ = false; } if (st) { delete st; st = nullptr; } mx.reset(); for (NoteSlot& q : notes) q.on = false; failed = false;
 }

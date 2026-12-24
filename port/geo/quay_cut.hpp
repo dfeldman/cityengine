@@ -25,6 +25,9 @@ TUNE(double, FACE, 0.42);          // a deck zone's stone stands this far before
 TUNE(double, UNDER, -0.01);        // the paving over the stone lies this much under the ground (minus: over it): it shows only where the drawn ground has a hole behind the wall
 TUNE(double, FOOTING, 0.12);       // where the river begins farther out than the face: a footing out to WG_TOE, this much over the water
 TUNE(double, RAISE_LEAST, 0.12); TUNE(double, RAISE_MOST, 1.6); TUNE(double, RAISE_FLAT, 0.35);   // ground standing over the baked top, level behind the wall: the wall is raised to it (its parapet was sunk in the earth: gaps)
+TUNE(double, RAISE_STREET, 4.5);
+TUNE(double, STRIP_DEEP, 0.9); TUNE(double, STRIP_JUMP, 0.2); TUNE(double, STRIP_MOST, 3.4);   // a sunk strip between the wall and the pavement, this deep and at most this wide: paved over
+TUNE(double, BED, 2.2);             // the bed of paving under the ground beside a parapet reaches this far from the wall's line
 constexpr double PAVING[3] = {0.40, 0.39, 0.375};
 inline bool on() { static const bool off = std::getenv("GP_NOQUAYCUT") != nullptr; return ON && !off; }
 
@@ -38,10 +41,21 @@ template <class H> double held(H&& height, double x, double z, double nx, double
   double g = -1e9; for (double s : {1.2, 2.2}) g = std::max(g, (double)height(x + nx * s, z + nz * s)); return g;
 }
 /** the top at one place of its line: the ground it holds, neither over it nor sunk in it */
-template <class H> double topAt(H&& height, double baked, double x, double z, double nx, double nz) {
+template <class H> double topAt(H&& height, double baked, double x, double z, double nx, double nz, bool street = false) {
   const double g = held(height, x, z, nx, nz); if (g <= baked + RAISE_LEAST) return std::min(baked, g);
   const double a = height(x + nx * 1.2, z + nz * 1.2), b = height(x + nx * 2.2, z + nz * 2.2), c = height(x + nx * 3.4, z + nz * 3.4);
+  if (street && std::min(a, b) - baked < RAISE_STREET) return std::max(baked, std::min(a, b));   // a street's wall: its parapet never sinks in the ground beside it, level or not (it left open drops)
   return std::fabs(a - b) < RAISE_FLAT && std::fabs(c - b) < RAISE_FLAT && g - baked < RAISE_MOST ? std::min(a, b) : baked;
+}
+/** how far the paving reaches back from the wall's line: over its thickness, or over a sunk strip to the pavement behind it. low(x, z): a stair or a way runs down there */
+template <class H, class W> double paved(H&& height, W&& low, double top, double x, double z, double ux, double uz, double half, double thick) {
+  const double nx = uz, nz = -ux; double far = thick;
+  for (double a : {-half * .9, 0., half * .9}) {
+    const auto h = [&](double s) { return height(x + ux * a + nx * s, z + uz * a + nz * s) - top; }; if (h(thick + .3) > -STRIP_DEEP) continue;
+    double s = thick + .3; while (s <= STRIP_MOST && h(s) < -.2) s += .2; if (s > STRIP_MOST || h(s + .4) < -.3 || h(s) - h(s - .4) < STRIP_JUMP) return thick;   // no pavement at the wall's height behind it
+    for (double q = thick; q < s; q += .4) if (low(x + ux * a + nx * q, z + uz * a + nz * q)) return thick; far = std::max(far, s + .1);
+  }
+  return far;
 }
 /** higher ground behind: this is a lower quay (two of three places along the wall say so) */
 template <class H> bool lowerQuay(H&& height, double x, double z, double ux, double uz, double top) {

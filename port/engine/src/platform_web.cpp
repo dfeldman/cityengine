@@ -69,7 +69,9 @@ EM_JS(double, web_get, (const char* key, const char* stamp), {
   err("engine: gave up on " + url); return -1;
 });
 EM_JS(void, web_take, (char* to), { HEAPU8.set(globalThis.webGot, to >>> 0); globalThis.webGot = null; });
-static bool webFetch(const std::string& key, std::string& out) { const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
+// A published copy's index names all it holds but the numbered tiles: what it lacks is not asked for (some twenty 404s a visit). The index does not change after platformFiles().
+static bool inPack(const std::string& key) { if (webStamp.empty() || key.find("/v3/") != std::string::npos) return true; const auto& ix = geo::datafs::state().index; if (ix.empty() || ix.count(key) > 0) return true; std::fprintf(stderr, "engine: not in pack %s\n", key.c_str()); return false; }
+static bool webFetch(const std::string& key, std::string& out) { if (!inPack(key)) return false; const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
 static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) app::saveNow(); return false; }
 void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); { char b[40] = ""; web_stamp(b); webStamp = b; } std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 

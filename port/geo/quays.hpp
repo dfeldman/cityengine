@@ -457,7 +457,8 @@ struct QuaysLayer {
       const bool cut = quaycut::on() && !w.found; double ta = en[2], tb = en[3];
       if (cut) {   // quay_cut.hpp: no higher than the ground it holds; nothing held, or a second wall beside it: none
         const auto hAt = [&](double x, double z) { return terrain->heightAt(x, z); };
-        ta = quaycut::topAt(hAt, ta, w.ax + ux * .3, w.az + uz * .3, nx, nz); tb = quaycut::topAt(hAt, tb, w.bx - ux * .3, w.bz - uz * .3, nx, nz);
+        const bool street = w.parapet && *w.parapet > 0 && !(wet((w.ax + w.bx) / 2 - nx * (QW_DECK_TOE + 1.5), (w.az + w.bz) / 2 - nz * (QW_DECK_TOE + 1.5)) && w.top - w.low < quaycut::LOW_MOST);
+        ta = quaycut::topAt(hAt, ta, w.ax + ux * .3, w.az + uz * .3, nx, nz, street); tb = quaycut::topAt(hAt, tb, w.bx - ux * .3, w.bz - uz * .3, nx, nz, street);
         if (jsMax(ta, tb) < w.low + quaycut::HOLDS) { quaycut::say(wix, w, 'h', ta, tb); continue; }
         const double cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2;
         if (wet(cx + nx * 1.7, cz + nz * 1.7) && wet(cx + nx * 3.2, cz + nz * 3.2)) { quaycut::say(wix, w, 'r', ta, tb); continue; }   // it stood out in the river
@@ -478,7 +479,13 @@ struct QuaysLayer {
       if (!capped) { quaycut::say(wix, w, 'm', ta, tb); continue; }
       static const Rgb paving{quaycut::PAVING[0], quaycut::PAVING[1], quaycut::PAVING[2]};
       if (cut) {   // paved over its whole thickness; at the face a kerb (the water's edge of a lower quay), or the street's parapet
-        boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, top - quaycut::CAP_UP - quaycut::UNDER - QW_CAP_T, ux, uz, half, (QW_THICK + toe) / 2, QW_CAP_T, paving, FIXED, &paving, r, true);
+        const auto lowWay = [&](double x, double z) { for (const PackedEdge* e : around) if (!e->tunnel || e->kind == "steps") { const double r = jsMax(e->width, 2.4) / 2 + .5; for (size_t i = 0; i + 3 < e->points.size(); i += 2) { const double ax = e->points[i], az = e->points[i + 1], dx = e->points[i + 2] - ax, dz = e->points[i + 3] - az, t = jsMax(0, jsMin(1, ((x - ax) * dx + (z - az) * dz) / jsMax(1e-6, dx * dx + dz * dz))); if (jsHypot({ax + dx * t - x, az + dz * t - z}) > r) continue; if (e->kind == "steps" || !e->heights || (i / 2 + 1 < e->heights->size() && (*e->heights)[i / 2] + ((*e->heights)[i / 2 + 1] - (*e->heights)[i / 2]) * t < top - quaycut::STRIP_DEEP)) return true; } } return false; };
+        const double back = w.parapet && *w.parapet > 0 ? quaycut::paved([&](double x, double z) { return terrain->heightAt(x, z); }, lowWay, top, mx, mz, ux, uz, half, (double)QW_THICK) : (double)QW_THICK;
+        boxAt(out, {mx + nx * (back - toe) / 2, mz + nz * (back - toe) / 2}, top - quaycut::CAP_UP - quaycut::UNDER - QW_CAP_T, ux, uz, half, (back + toe) / 2, QW_CAP_T, paving, FIXED, &paving, r, true);
+        if (w.parapet && *w.parapet > 0 && back == QW_THICK) {   // the drawn ground is pressed down 0.3 to 0.4 m beside a pavement: a gutter along the wall; a bed of paving just under the ground's own level fills it
+          bool even = true; for (double a : {-half * .9, 0., half * .9}) for (double q : {.9, 1.5, quaycut::BED + .1}) { const double x = mx + ux * a + nx * q, z = mz + uz * a + nz * q; even = even && std::fabs(terrain->heightAt(x, z) - (top - quaycut::CAP_UP + slope * a)) < .12 && !lowWay(x, z); }
+          if (even) boxAt(out, {mx + nx * (QW_THICK + quaycut::BED) / 2, mz + nz * (QW_THICK + quaycut::BED) / 2}, top - quaycut::CAP_UP - .04 - .5, ux, uz, half, (quaycut::BED - QW_THICK) / 2, .5, paving, FIXED, &paving, r, true);
+        }
         const double up = top - level;
         const bool lower = inWater && (up < quaycut::LOW_ALWAYS || (up < quaycut::LOW_MOST && quaycut::lowerQuay([&](double x, double z) { return terrain->heightAt(x, z); }, mx, mz, ux, uz, top)));
         quaycut::say(wix, w, lower ? 'K' : (w.parapet ? *w.parapet > 0 : top - w.low >= QW_PARAPET_DROP) ? 'P' : 'O', ta, tb);
