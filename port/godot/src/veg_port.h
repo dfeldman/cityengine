@@ -9,6 +9,7 @@
 // Tree GLBs are read from the asset kit (NOT copied into the repo): <kit>/trees (+ <repo>/public/<flora.library>), <kit>/plants; palms are procedural (public/palms/*.png).
 // Tunables: environment variables (VEG_*), listed in Cfg.
 #pragma once
+#include <mutex>
 #include "datafs_godot.h"
 #include "tex_compress.h"
 #include <algorithm>
@@ -89,6 +90,10 @@ TUNE(double, KERB_KEEP, 0.3); TUNE(int, TWO_LEVELS, 420);   // free round kerbs,
 TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42); TUNE(double, ROCK_A, 22); TUNE(double, ROCK_B, 55);   // named rocks and boulders: changes of level, m (they were drawn at the finest one at every distance)
    // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
+/** where a tree model's vertices are: height, distance from the trunk's axis (some thousand of each part): night_lights_port.h hangs its strings on that outline */
+struct Outlines { std::mutex mu; std::map<const void*, std::vector<std::pair<float, float>>> of; };
+inline Outlines& outlines() { static Outlines o; return o; }
+inline void outline(const void* mesh, const PackedVector3Array& p) { Outlines& o = outlines(); std::lock_guard<std::mutex> g(o.mu); auto& v = o.of[mesh]; const int64_t n = p.size(), step = std::max<int64_t>(1, n / 3000); for (int64_t i = 0; i < n; i += step) { const Vector3& q = p.ptr()[i]; v.push_back({(float)q.y, (float)std::hypot(q.x, q.z)}); } }
 struct Group {
   Ref<ArrayMesh> mesh; double ox = 0, oz = 0; float rb = 0, re = 0; PackedFloat32Array buf; int n = 0; int tier = 0; int kind = 0;  // kind 0 tree, 1 palm, 2 plant, 3 crown / core
   std::string name; int tris = 0;
@@ -252,7 +257,7 @@ class Assets {
         std::memcpy(ia.ptrw(), m.idx.data(), m.idx.size() * sizeof(int32_t));
         Array arr; arr.resize(Mesh::ARRAY_MAX);
         arr[Mesh::ARRAY_VERTEX] = pa; arr[Mesh::ARRAY_NORMAL] = na; arr[Mesh::ARRAY_TEX_UV] = ua; arr[Mesh::ARRAY_COLOR] = ca; arr[Mesh::ARRAY_INDEX] = ia;
-        am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+        am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); outline(am.ptr(), pa);
         am->surface_set_material(am->get_surface_count() - 1, pi == 0 ? mBark : mLeaf);
         tri += (int)(m.idx.size() / 3);
       }
@@ -312,7 +317,7 @@ class Assets {
         for (size_t i = 0; i < ni; i++) { const size_t k = turn && i / 3 * 3 + 2 < ni && i % 3 ? i / 3 * 3 + 3 - i % 3 : i; ia.set((int64_t)i, hasI ? (int32_t)I[k] : (int32_t)k); }
         Array arr; arr.resize(Mesh::ARRAY_MAX);
         arr[Mesh::ARRAY_VERTEX] = pa; arr[Mesh::ARRAY_NORMAL] = na; arr[Mesh::ARRAY_TEX_UV] = ua; arr[Mesh::ARRAY_COLOR] = ca; arr[Mesh::ARRAY_INDEX] = ia;
-        am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr);
+        am->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); outline(am.ptr(), pa);
         tri += (int)(ni / 3);
         // the glTF material -> a StandardMaterial3D (base colour texture + factor; the bark's normal / ARM maps are left out on mobile)
         const int mi = (int)pr["material"].num(-1);

@@ -14,7 +14,7 @@ TUNE(double, STREET_TREES, 0.7); TUNE(double, SQUARE_SHARE, 0.4); TUNE(double, S
 TUNE(double, CAFE_NEAR, 9); TUNE(double, CAFE_TREES, 0.35); TUNE(double, WHITE_SHARE, 0.12); TUNE(int, TREES_MOST, 24);   // a tree so near a cafe; cold white ones; the most in one tile
 TUNE(double, FESTIVE, 1.0);                                                         // times every share: 2 for December
 TUNE(double, TREE_LEAST, 5); TUNE(double, TRUNK_R, 0.022); TUNE(double, BULB_STEP, 0.16); TUNE(double, TURN_RISE, 0.22);   // m; trunk radius per m of height; between bulbs; rise of one turn
-TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 0.88); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
+TUNE(int, STRANDS, 7); TUNE(double, CROWN_IN, 0.88); TUNE(double, CROWN_ON, 0.97); TUNE(double, BULB_HALF, 0.035); TUNE(double, BULB_GAIN, 1.6); TUNE(double, FAR_GAIN, 0.24); TUNE(double, TREE_PART, 0.22);   // strings down the crown; half size m; brightness; the far glow; its light, of a street lamp
 TUNE(double, STREET_EVERY, 14); TUNE(double, STREET_HIGH, 5.6); TUNE(double, SAG, 0.6); TUNE(double, REACH_WALL, 11); TUNE(double, GARLAND_SHARE, 0.4);
 TUNE(double, PATH_SHARE, 0.6); TUNE(double, PATH_NEAR, 8); TUNE(double, PATH_FAR, 12); TUNE(double, PATH_OFF, 0.55); TUNE(double, PATH_KEEP, 0.35); TUNE(double, PATH_PART, 0.42); TUNE(double, PATH_POOL, 5.5); TUNE(int, PATH_MOST, 60);
 TUNE(double, FR_HIGH, 0.62); TUNE(double, US_HIGH, 0.50); TUNE(double, SPOT_SHARE, 0.08); TUNE(double, SPOT_TREE, 11); TUNE(double, SPOT_PART, 0.3);   // lens heights m; fine trees with an uplight, from this height
@@ -36,14 +36,14 @@ struct Front { double x, z, ux, uz, nx, nz, along, depth; int rows; };   // a ca
 struct Stand { double x, y, z, yaw; int kind; };
 struct Out { MeshBuilder bulbs, far, moon; std::vector<LampLight> lamps; std::vector<Stand> stands; std::vector<std::array<double, 6>> wires; int trees = 0, garlands = 0, paths = 0, spots = 0, terraces = 0; long nBulbs = 0; };
 struct Wall { fence::Pt a, b; };
-struct Shape { double r = 0; bool palm = false; };   // of a tree as drawn: half its crown's width, m (0: not known)
+struct Shape { double r = 0; bool palm = false; std::array<float, 10> band{}; };   // of a tree as drawn: half its crown's width, m (0: not known); band: how far its leaves reach at each tenth of its height, m
 struct In {
   bool paris = true; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<Shape> shapes; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls; std::vector<Round> always; std::vector<Front> fronts;
   std::function<double(double, double)> ground; std::function<bool(double, double)> solid;
   std::function<double(double, double)> top;   // solid: in a house or in water; top: the highest drawn ground within a metre (paving, kerbs, turf), if it is known
 };
 using C3 = std::array<double, 3>;
-inline constexpr C3 WARM{1.0, 0.86, 0.60}, COLD{0.86, 0.93, 1.0};
+inline constexpr C3 WARM{1.0, 0.76, 0.42}, COLD{0.86, 0.93, 1.0};
 inline double hash(double x, double z, double k) { return fence::h01(std::floor(x * 4) * 0.731 + std::floor(z * 4) * 1.377 + k * 7.13); }
 inline double nameHash(const std::string& s, double k) { uint32_t h = 2166136261u; for (unsigned char c : s) h = (h ^ c) * 16777619u; return fence::h01((h % 100003) * 0.37 + k); }
 inline void quad(MeshBuilder& m, double x, double y, double z, const C3& c, double gain, double half) {
@@ -62,10 +62,14 @@ inline void strung(Out& o, const std::vector<P3>& p, const C3& c, double step) {
   }
 }
 /** one lit tree: a spiral up the trunk, then strings from the top down the outside of the crown; crown: half its width where the model is known */
-inline void tree(Out& o, const veg::Planting& t, double y, const C3& c, bool trunkOnly, double crown = 0) {
+inline void tree(Out& o, const veg::Planting& t, double y, const C3& c, bool trunkOnly, const Shape& sh = {}) { const double crown = sh.r;
   const double h = t.height, r0 = std::max(0.09, h * TRUNK_R) + 0.03, y1 = h * (trunkOnly ? 0.75 : 0.30); std::vector<P3> p; const int n = (int)(y1 / TURN_RISE * 10);
   for (int i = 0; i <= n; i++) { const double u = (double)i / n, a = i * 2 * M_PI / 10 + t.spin, r = r0 * (1 - 0.3 * u); p.push_back({t.x + r * std::sin(a), y + 0.25 + (y1 - 0.25) * u, t.z + r * std::cos(a)}); } strung(o, p, c, BULB_STEP);
   if (!trunkOnly) for (int s = 0; s < STRANDS; s++) {
+    if (sh.band[6] + sh.band[7] > 0) {   // along the crown's own outline
+      p.clear(); const double a0 = t.spin + s * 2 * M_PI / STRANDS; const auto reach = [&](double f) { const double b = std::clamp(f * 10 - 0.5, 0.0, 9.0); const int i = std::min(8, (int)b); return sh.band[i] + (sh.band[i + 1] - sh.band[i]) * (b - i); };
+      double low = 0.36; while (low < 0.6 && reach(low) < 0.3 * std::max(sh.band[6], sh.band[7])) low += 0.04; for (int i = 0; i <= 14; i++) { const double u = i / 14.0, f = 0.985 + (low - 0.985) * u, R = std::max(0.12, reach(f) * CROWN_ON) * std::min(1.0, 0.25 + u * 5), a = a0 + 0.35 * std::sin(u * 5 + s); p.push_back({t.x + R * std::sin(a), y + h * f, t.z + R * std::cos(a)}); } strung(o, p, c, BULB_STEP * 2); continue;
+    }
     p.clear(); const double a0 = t.spin + s * 2 * M_PI / STRANDS, R = (crown > 0 ? std::clamp(crown * CROWN_IN, h * 0.08, h * 0.42) : h * 0.24) * (0.85 + 0.3 * hash(t.x + s, t.z, 6));
     for (int i = 0; i <= 12; i++) { const double u = i / 12.0, q = 0.15 + u * 0.62 * M_PI, a = a0 + 0.35 * std::sin(u * 5 + s); p.push_back({t.x + R * std::sin(q) * std::sin(a), y + h * 0.62 + h * 0.31 * std::cos(q), t.z + R * std::sin(q) * std::cos(a)}); } strung(o, p, c, BULB_STEP * 2);
   }
@@ -113,7 +117,7 @@ inline Out tile(const In& in) {
     if (shops(t.x, t.z, CAFE_NEAR, true)) share = std::max(share, CAFE_TREES * FESTIVE);
     if (sure) share = std::max(share, (double)ALWAYS_TREES);
     if (!share) for (const auto& a : in.areas) if ((a.kind == "park" || a.kind == "garden") && a.ring.size() >= 6 && inRing(a.ring, t.x, t.z)) { std::vector<fence::Pt> r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]}); if (std::fabs(fence::area2(r)) / 2 < SQUARE_MOST && hash(a.ring[0], a.ring[1], 3) < SQUARE_SHARE * FESTIVE && clearOf(ways, {t.x, t.z}) < 12) { share = SQUARE_TREES; of = std::to_string((long)a.ring[0]); } break; }
-    if (q < share) tree(o, t, t.ground ? *t.ground : in.ground(t.x, t.z), !sure && nameHash(of, 4) < WHITE_SHARE ? COLD : WARM, palms, sh.r);
+    if (q < share) tree(o, t, t.ground ? *t.ground : in.ground(t.x, t.z), !sure && nameHash(of, 4) < WHITE_SHARE ? COLD : WARM, palms, sh);
     else if (t.park && t.height > SPOT_TREE && hash(t.x, t.z, 7) < SPOT_SHARE) { const double a = t.spin, x = t.x + 1.3 * std::sin(a), z = t.z + 1.3 * std::cos(a); if (clearOf(ways, {x, z}) < PATH_KEEP || in.solid(x, z)) continue; o.stands.push_back({x, in.ground(x, z), z, a + M_PI, SPOT}); LampLight L; L.x = x; L.z = z; L.h = 0.35; L.r = 1.6; L.warm = 0.1; L.part = SPOT_PART; o.lamps.push_back(L); o.spots++; }
   }
   // the low lights of the paths: too many in a tile, and all of them stand further apart (a path is lit along its whole length or not at all)

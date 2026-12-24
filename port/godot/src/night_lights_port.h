@@ -47,12 +47,18 @@ inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, 
   }
   if (const auto L = geo::feet::lanes()) { std::set<std::array<float, 4>> seen; for (int q = (int)std::floor((I.x0 - 5) / 25); q <= (int)std::floor((I.x0 + T + 5) / 25); q++) for (int r = (int)std::floor((I.z0 - 5) / 25); r <= (int)std::floor((I.z0 + T + 5) / 25); r++) if (auto it = L->by.find(geo::feet::Lanes::key(q, r)); it != L->by.end())
     for (const auto& s : it->second) if (seen.insert({s.ax, s.az, s.bx, s.bz}).second) I.ridden.push_back({{{s.ax, s.az}, {s.bx, s.bz}}, std::max(0.6, (double)s.half), 0}); }
-  size_t plan0 = 0;
+  size_t plan0 = 0; std::map<std::pair<long, long>, size_t> spot;
   {   // the trees exactly as drawn: the middle level's copies (veg_port.h VegTile), each with its model's own height and width
     std::map<std::pair<long, long>, const geo::veg::Planting*> plan; const auto ps = geo::veg::unpackPlantings(td.plantings, nullptr); plan0 = ps.size(); for (const auto& p : ps) plan[{std::lround(p.x * 5), std::lround(p.z * 5)}] = &p;
     for (const vp::Group& g : veg.groups) { if (g.tier != 1 || g.kind > 1 || g.mesh.is_null()) continue; const godot::AABB b = g.mesh->get_aabb(); const float* a = g.buf.ptr();
+      std::array<float, 10> band{}; {   // the crown's outline in the model: nine tenths of the vertices of a height are within it
+        static std::mutex mu; static std::map<const void*, std::array<float, 10>> known; std::lock_guard<std::mutex> lk(mu); const auto it = known.find(g.mesh.ptr());
+        if (it != known.end()) band = it->second; else { vp::Outlines& o = vp::outlines(); std::lock_guard<std::mutex> l2(o.mu); std::vector<float> at[10]; const double top = b.position.y + b.size.y; if (const auto q = o.of.find(g.mesh.ptr()); q != o.of.end() && top > 0) { for (const auto& [y, r] : q->second) at[std::clamp((int)(y / top * 10), 0, 9)].push_back(r); }
+          for (int k = 0; k < 10; k++) if (at[k].size() > 5) { auto e = at[k].begin() + (long)(at[k].size() * 0.9); std::nth_element(at[k].begin(), e, at[k].end()); band[k] = *e; } known[g.mesh.ptr()] = band; } }
       for (int i = 0; i < g.n; i++, a += 12) { const double k = std::sqrt((double)a[0] * a[0] + a[4] * a[4] + a[8] * a[8]), ky = std::sqrt((double)a[1] * a[1] + a[5] * a[5] + a[9] * a[9]); geo::veg::Planting p; p.x = a[3] + g.ox; p.z = a[11] + g.oz; p.ground = a[7]; p.height = (b.position.y + b.size.y) * ky; p.spin = std::atan2((double)a[2], (double)a[0]);
-        const auto it = plan.find({std::lround(p.x * 5), std::lround(p.z * 5)}); p.park = it != plan.end() && it->second->park; I.trees.push_back(p); I.shapes.push_back({(b.size.x + b.size.z) / 4 * k, g.kind == 1}); } }
+        const auto it = plan.find({std::lround(p.x * 5), std::lround(p.z * 5)}); p.park = it != plan.end() && it->second->park; nl::Shape s; s.r = (b.size.x + b.size.z) / 4 * k; s.palm = g.kind == 1; for (int q = 0; q < 10; q++) s.band[q] = (float)(band[q] * k);
+        const auto [was, fresh] = spot.insert({{std::lround(p.x * 20), std::lround(p.z * 20)}, I.trees.size()}); if (fresh) { I.trees.push_back(p); I.shapes.push_back(s); continue; }   // (bark and leaves can be two groups: one tree)
+        nl::Shape& w = I.shapes[was->second]; w.r = std::max(w.r, s.r); I.trees[was->second].height = std::max(I.trees[was->second].height, p.height); for (int q = 0; q < 10; q++) w.band[q] = std::max(w.band[q], s.band[q]); } }
   }
   I.ground = [&](double x, double z) { return city.terrain->heightAt(x, z); }; I.solid = [&](double x, double z) { if (city.waterLevelAt(x, z)) return true; for (const auto* r : rings) if (nl::inRing(*r, x, z)) return true; return false; };
   // the drawn ground, highest point of each half metre: paving and turf lie over the terrain, and the moonlit paths must not be cut by them
