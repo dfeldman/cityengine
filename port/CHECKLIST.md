@@ -148,3 +148,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Owner, 24 Dec: Tripo models were made by hand by the owner from images mostly copied and pasted: no recorded source, stop looking. FLUX source pictures: store them in assetmgr.
 - Delivery stars (owner, 24 Dec: "unrealistically short... at least triple the target time", "with higher traffic and pedestrians it's even slower"): target x3 (geo/game/rating.hpp DELIVERY_TIME), bumps cost one star at most (DELIVERY_BUMP_STARS).
 - iPhone 15, LOW at 30, 15 min hands-off, portrait, plugged in (24 Dec): 30.0 fps every minute, heat "cool" throughout, 1.4 % of pictures uneven, memory 1.6 -> 1.8 GB (peak 2.0, 1.06 left): growth to be explained.
+- Paris open tree beds: about 30 % of street stretches now have a low arched fence (BED_SHARE_PARIS in geo/front_fences.hpp, 0 = none). My choice stands until the owner rides it.
