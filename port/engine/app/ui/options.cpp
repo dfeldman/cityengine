@@ -171,7 +171,7 @@ static bool governed() {   // a phone keeps itself smooth (governor.cpp); a meas
 static double cap() { return settings::get("graphics.frame_cap", 0.0); }
 constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {
-  if (governed()) { governor::step(dt, playing, given("--cap") ? args().cap : cap()); return; }
+  if (governed()) { governor::step(dt, playing, given("--cap") ? args().cap : 0); return; }
   if (!given("--cap")) args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
   if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = std::clamp(gq::cfg().scale3d, 0.5, 1.0); t = n = sum = cpu = 0;
   auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, 0.5, most); still = SETTLE_S; applyScale(); };

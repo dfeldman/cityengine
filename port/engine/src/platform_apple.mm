@@ -8,7 +8,9 @@
 #if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
 #import <MetalFX/MetalFX.h>
 #endif
+#include <cmath>
 #include <map>
+#include <utility>
 #include <memory>
 #include <mutex>
 #include <sstream>

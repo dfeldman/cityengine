@@ -11,7 +11,7 @@
 #   tools/phone.sh fetch NAME | table | play [switches]
 # PHONE=<name or udid> when more than one device is paired. SIM=<udid> takes a simulator instead (its app: build-ios.sh sim).
 setopt no_nomatch; P=${0:A:h:h}; B=$P/build/ios; R=$B/runs; ID=org.cityengine.cityride; export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}; mkdir -p $R
-APP=$B/signed/cityride.app; ZIP=$B/sf-phone.zip; BASE=(--city=san-francisco --fresh --free=0 --seed=1 --rider=0 --cap=60 --without=transit,travel,observe)
+APP=$B/signed/cityride.app; ZIP=$B/sf-phone.zip; BASE=(--city=san-francisco --fresh --free=0 --seed=1 --rider=0 --cap=30 --without=transit,travel,observe)
 die() { print -u2 "$*"; exit 1; }
 phone() { if [[ -z $PHONE ]]; then PHONE=$(xcrun devicectl list devices -q -j $B/devices.json >/dev/null 2>&1; python3 -I -c 'import json,sys
 d=[x for x in json.load(open(sys.argv[1]))["result"]["devices"] if x.get("hardwareProperties",{}).get("platform")=="iOS"]; d=[x for x in d if x.get("connectionProperties",{}).get("tunnelState")!="unavailable"] or d
@@ -50,7 +50,7 @@ case $c in
  install) if [[ -n $SIM ]]; then xcrun simctl install $SIM $B/src/port/build/engine-ios-sim/cityride.app; else phone; xcrun devicectl device install app -d $PHONE $APP; fi ;;
  data) [[ -f $ZIP ]] || die "first: $0 pack"; put $ZIP sf-phone.zip ;;
  run) run "$@" ;;
- still) n=$1 spec=$2; shift 2; run $n 1500 "--still=$spec" "$@"; python3 -I $P/tools/phone-still.py $n ;;
+ still) n=$1 spec=$2; shift 2; run $n 1500 --cap=60 "--still=$spec" "$@"; python3 -I $P/tools/phone-still.py $n ;;
  ladder) F=${1:-$P/tune/phone/ladder.txt}; T=${2:-40}; : > $R/order.txt; print "warm-up ride (first shaders and pictures; not counted)"; run warm-up 60 --phone=low
    while read -r n a; do [[ -z $n || $n == \#* ]] && continue; n=${n//[^A-Za-z0-9._-]/_}; [[ $n == cool ]] && { print "cooling ${a} s"; sleep $a; continue; }; print $n >> $R/order.txt; run $n $T ${=a} </dev/null; done < $F; table ;;
  shaders) rm -f $R/shaders.txt; get shaders.txt $R/shaders.txt; python3 -I - $R/shaders.txt $P/engine/shaders/variants $B/src/port/engine/shaders/variants <<'PY'
