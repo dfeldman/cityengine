@@ -218,7 +218,7 @@ inline void cables(MeshBuilder& out) {
     }
   }
   // PORT-ONLY: the lights on the suspenders (white, on the north side only, as the real ones hang) and the lamps along the upper deck
-  constexpr double BEAD = 0.34, BEAD_EVERY = 9, BEAD_ROW = 8, DECK_EVERY = 45; const Rgb WHITE_LED{0.93, 0.96, 1.0}, DECK_LAMP{1.0, 0.86, 0.62};
+  constexpr double BEAD = 0.55, BEAD_EVERY = 9, BEAD_ROW = 8, DECK_EVERY = 45; const Rgb WHITE_LED{0.93, 0.96, 1.0}, DECK_LAMP{1.0, 0.86, 0.62};
   for (double z = -END + 6; z < END - 6; z += BEAD_EVERY) {
     if (std::fabs(z) < BAY_ANCHOR_HALF + 4) continue; const double top = cableY(z), road = bayUpperY(z);
     for (double y = top; y > road + 3; y -= BEAD_ROW) box(out, CABLE_X + 1.5, y, z, BEAD, BEAD, BEAD, WHITE_LED, EMIT);

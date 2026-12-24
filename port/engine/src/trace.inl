@@ -77,18 +77,21 @@ static Frame shadowFrame(const Frame& f, int k) {
 static void set4(int i, float a, float b, float c, float d) { Tr[i][0] = a; Tr[i][1] = b; Tr[i][2] = c; Tr[i][3] = d; }
 static float him_[4] = {};
 void traceHim(float x, float y, float z, bool on) { him_[0] = x; him_[1] = y; him_[2] = z; him_[3] = on ? 1.f : 0.f; }
+/** the day's sky, GP_SKY=fair|broken|cirrus|haze|fog (godot/src/sky_port.cpp picks one when none is asked for); traced-sky.gdshaderinc sk_kind */
+TUNE(float, SKY_HAZE_AIR, 2.2f); TUNE(float, SKY_FOG_AIR, 1.8f);   // how much thicker the air is on those days
+static int skyKind() { const char* k = std::getenv("GP_SKY"); return !k ? 0 : !std::strcmp(k, "broken") ? 1 : !std::strcmp(k, "cirrus") ? 2 : !std::strcmp(k, "haze") ? 3 : !std::strcmp(k, "fog") ? 4 : 0; }
 /** b_tr[] for this frame */
 static void traceValues(double time) {
   const Light& L = light_; const float n = std::sqrt(L.toSun[0] * L.toSun[0] + L.toSun[1] * L.toSun[1] + L.toSun[2] * L.toSun[2]); const bool on = topts.on && gridUp && tgrid && !tgrid->coarse.valid.empty();
   set4(0, L.toSun[0] / n, L.toSun[1] / n, L.toSun[2] / n, on ? 1.f : 0.f); set4(1, L.sun[0], L.sun[1], L.sun[2], L.night);
   for (int l = 0; l < 2; l++) { const geo::trace::Rect r = on ? (l ? tgrid->coarse : tgrid->fine).valid : geo::trace::Rect(); set4(2 + l, (float)r.x0, (float)r.z0, (float)r.x1, (float)r.z1); const double c = PROBE_CELL[l]; set4(4 + l, (float)(std::floor(eye.x / c) - 32), (float)(std::floor(-eye.z / c) - 32), (float)c, on && topts.probes ? 1.f : 0.f); }
   for (int k = 0; k < CASCADES; k++) { const float* R = lightRot; const float s[3] = {1 / CAS_R[k], 1 / CAS_R[k], 0.5f / CAS_DEPTH}; float* m = Tr[6 + k * 4]; for (int r = 0; r < 3; r++) { m[r] = R[r * 3] * s[r]; m[4 + r] = R[r * 3 + 1] * s[r]; m[8 + r] = -R[r * 3 + 2] * s[r]; m[12 + r] = -casBox[k][r] * s[r] + (r == 2 ? 0.5f : 0.f); } m[3] = m[7] = m[11] = 0; m[15] = 1; Tr[18][k] = casDrawn[k] ? 2 * CAS_R[k] / SHADOW_PX : 0; }
-  set4(19, L.fog, 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
+  set4(19, L.fog * (L.cover > 0.9f ? 1.f : skyKind() == 3 ? SKY_HAZE_AIR : skyKind() == 4 ? SKY_FOG_AIR : 1.f), 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   const float cool = std::clamp((1 - L.horizon[2] / std::max(L.horizon[0], 1e-4f)) * std::clamp((0.55f - Tr[0][1]) * 2, 0.f, 1.f) * std::clamp((1 - L.night) * 2.5f, 0.f, 1.f) * 1.7f, 0.f, 1.f) * 0.7f, hl = (0.2126f * L.horizon[0] + 0.7152f * L.horizon[1] + 0.0722f * L.horizon[2]) * 0.72f, shade[3] = {0.80f, 0.94f, 1.62f};   // a low sun's fire is only on its own side (traced-sky.gdshaderinc SK_SHADE)
   for (int c = 0; c < 3; c++) { const float up = 0.55f * L.zenith[c] + 0.45f * (L.horizon[c] + (hl * shade[c] - L.horizon[c]) * cool); Tr[20][c] = up; Tr[21][c] = 0.17f * (L.sun[c] * sy * 0.5f + up * 0.7f); Tr[86][c] = 0.16f * (L.sun[c] * sy * dim + up); }
   Tr[20][3] = L.pour; set4(88, him_[0], him_[1], him_[2], him_[3]);
   if (!topts.probes) for (int c = 0; c < 3; c++) { Tr[20][c] *= STREET_SKY; Tr[21][c] *= STREET_GROUND; }   // no bounce (a phone): the open sky, dimmed to what a street gets of it, so the picture keeps its light
-  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, std::getenv("ENGINE_GRASS") ? (float)std::atof(std::getenv("ENGINE_GRASS")) : (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
+  set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, std::getenv("ENGINE_GRASS") ? (float)std::atof(std::getenv("ENGINE_GRASS")) : (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], std::min(L.cover, 0.999f) + (float)skyKind()); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
   const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, (float)topts.glass, (float)skyMore, (float)std::fmod(time, 36000.0));
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, p.globe); }
 }
@@ -106,19 +109,21 @@ static RT skyTmp;   // WebGL2 has no views of one level, and a texture being dra
 #endif
 static void vpOf(int w, int h) { F.vp[0] = (float)w; F.vp[1] = (float)h; F.vp[2] = 1.f / w; F.vp[3] = 1.f / h; }
 /** the sky's picture: the next one is drawn a strip a frame while the last is shown (its clouds are marched through, traced-sky.gdshaderinc: too dear for one frame) */
+TUNE(float, SKY_NEW, 0.18f); TUNE(float, SKY_NEW_HURRY, 0.45f);
 static void skyPass(double time) {
   static float was[16]; float now[16]; std::memcpy(now, Tr[0], 32); std::memcpy(now + 8, Tr[84], 16); std::memcpy(now + 12, Tr[85], 16); now[3] = now[15] = 0;
   static int strip = 0, late = 0; static bool first = true, hurry = false; const float all = Tr[85][3]; time = std::fmod(time, 36000.0);
   if (std::memcmp(was, now, sizeof now)) { std::memcpy(was, now, sizeof now); if (!hurry) { strip = 0; hurry = true; late = 0; } else late = 1; }   // (light that changes all the time still gets its pictures done)
   const int back = skyFront ^ 1, n = first ? SKY_STRIPS : hurry ? SKY_HURRY : 1; if (!strip) skyBegun[back] = time; Tr[85][3] = (float)skyBegun[back];
+  static int nth = 0, kept = 0; const float w = first ? 1.f : std::max(1.f / (kept + 1), hurry ? SKY_NEW_HURRY : SKY_NEW);   // laid over the shown picture: the steps' grain is gone after a few
   if (strip < SKY_STRIPS) {
     sg_pass p{}; p.action.colors[0].load_action = first ? SG_LOADACTION_CLEAR : SG_LOADACTION_LOAD; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = skyAtt[back][0]; p.label = "sky"; vpOf(SKY_W, SKY_H); sg_begin_pass(&p);
-    const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {}, {}); sg_end_pass(); strip += n;
+    const int h = SKY_H / SKY_STRIPS; sg_apply_scissor_rect(0, strip * h, SKY_W, n * h, true); blit(canvasShader("skymap"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"hist", {w, (float)(nth % 1024), (float)std::max(0.0, skyBegun[back] - skyBegun[skyFront]), 0}}}, {}); sg_end_pass(); strip += n;
   }
   if (strip >= SKY_STRIPS) {
     for (int i = 1; i < SKY_MIPS + skyMore; i++) { sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = skyAtt[back][i]; p.label = "sky"; const int w = SKY_W >> i, h = SKY_H >> i; vpOf(w, h); SKY_LEVEL(tSky[back].img, i - 1, i - 1); SKY_ASIDE(); sg_begin_pass(&p); SKY_VIEW(); blit(canvasShader("skydown"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"px", {0.5f / w, 0.5f / h, i > 3 + skyMore ? 2.f : 1.f, 0}}}, {{"src", skyLvl[back][i - 1]}}); sg_end_pass(); SKY_BACK(); }
     SKY_LEVEL(tSky[back].img, 0, SKY_MIPS + skyMore - 1);
-    skyFront = back; strip = 0; first = false; hurry = late; late = 0;
+    skyFront = back; strip = 0; first = false; nth++; kept++; hurry = late; late = 0;
   }
   Tr[85][3] = all; Tr[86][3] = (float)std::max(0.0, time - skyBegun[skyFront]);
 }

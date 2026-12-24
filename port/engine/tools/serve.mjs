@@ -13,16 +13,16 @@ function file(url) {
   if (p[1] === 'kits') return KITS[p[2]] ? under(KITS[p[2]], p.slice(3).join('/')) : null
   return ROOTS[p[1]] ? under(ROOTS[p[1]], p.slice(2).join('/')) : null
 }
-let sent = 0, files = 0; const missing = new Set()   // /served: what went out since the last look, as it went over the wire, and what was asked for and is not there
+let sent = 0, files = 0; const missing = new Set(), list = []; let since = 0   // /served: what went out since the last look, as it went over the wire, what was asked for and is not there, and each file: name, MB, seconds after the first
 createServer((q, r) => {
   const H = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'Cache-Control': 'no-cache' }
   if (q.method === 'POST' && SHOTS && q.url.startsWith('/shot/')) { const b = []; q.on('data', d => b.push(d)).on('end', () => { mkdirSync(SHOTS, { recursive: true }); writeFileSync(join(SHOTS, basename(decodeURIComponent(q.url.slice(6)))), Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
   if (q.method === 'POST' && /^\/data\/port\/build\/texweb\/(bc|astc)\/[0-9a-z]{8,20}\.tex$|^\/data\/port\/engine\/shaders\/variants\/[0-9a-f]{16}\.gdshader$/.test(q.url)) { const b = []; q.on('data', d => b.push(d)).on('end', () => { const f = REPO + q.url.slice(5); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, Buffer.concat(b)); r.writeHead(204, H); r.end() }); return }
-  if (q.url === '/served') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); r.end(JSON.stringify({ MB: +(sent / 1e6).toFixed(1), files, missing: [...missing] })); sent = files = 0; missing.clear(); return }
+  if (q.url === '/served') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); r.end(JSON.stringify({ MB: +(sent / 1e6).toFixed(1), files, missing: [...missing], list: list.map(x => [x[0], +(x[1].n / 1e6).toFixed(2), x[2]]).filter(x => x[1] >= 0.01) })); list.length = 0; since = 0; sent = files = 0; missing.clear(); return }
   let f = null, st = null; try { f = file(q.url); st = f && statSync(f) } catch { }
   if (!st || !st.isFile()) { missing.add(q.url); r.writeHead(404, H); r.end(); return }
   const tag = `"${st.size.toString(36)}-${Math.round(st.mtimeMs).toString(36)}"`; H.ETag = tag; if (q.headers['if-none-match'] === tag) { r.writeHead(304, H); r.end(); return }
   const ext = f.slice(f.lastIndexOf('.') + 1); H['Content-Type'] = TYPES[ext] ?? 'application/octet-stream'
   const gz = GZ.has(ext) && st.size > 1024 && /gzip/.test(q.headers['accept-encoding'] ?? ''); if (gz) H['Content-Encoding'] = 'gzip'; else H['Content-Length'] = st.size
-  r.writeHead(200, H); if (q.method === 'HEAD') { r.end(); return } const s = createReadStream(f); s.on('error', () => r.destroy()); const o = gz ? s.pipe(createGzip({ level: 1 })) : s; files++; o.on('data', d => { sent += d.length }); o.pipe(r)
+  r.writeHead(200, H); if (q.method === 'HEAD') { r.end(); return } const s = createReadStream(f); s.on('error', () => r.destroy()); const o = gz ? s.pipe(createGzip({ level: 1 })) : s; files++; const one = { n: 0 }; since ||= Date.now(); list.push([q.url, one, +((Date.now() - since) / 1000).toFixed(1)]); o.on('data', d => { sent += d.length; one.n += d.length }); o.pipe(r)
 }).listen(PORT, '127.0.0.1', () => console.log(`http://localhost:${PORT}/?ride&city=paris-centre`))

@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
     const double mx = (rect.x0 + rect.x1) / 2, mz = (rect.z0 + rect.z1) / 2, r = (rect.x1 - rect.x0) * 0.4;
     const std::vector<double> ring{mx - r, mz, mx, mz - r, mx + r, mz, mx, mz + r};
     Options od = base; od.dry = [&](double x, double z) { return inRing(ring, x, z); };
-    auto dcells = rasterTile(td.areas, &td.edges, rect, od, td.courts); for (uint8_t& x : dcells) if (x == 5) x = 0;   // (5: dry grass of the port; the old game left it bare)
+    auto dcells = rasterTile(td.areas, &td.edges, rect, od, td.courts); 
     for (auto& x : dcells) if (x == 5) x = GRASS_MEADOW;   // (dry grass has its own kind, 5, since 5b371fec; the old game drew it as meadow)
     auto dcnt = count(dcells);
     bool dok = fnvBytesAll(dcells.data(), dcells.size()) == hexv(t["hd"].s);

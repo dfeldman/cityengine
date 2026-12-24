@@ -11,6 +11,7 @@
 #include "engine/gd.hpp"
 #include "quality.h"
 #include "ride_port.h"
+#include "render.hpp"
 #include "settings.hpp"
 #include "sky_port.h"
 #include "ui.hpp"
@@ -144,11 +145,18 @@ static double autoScale = 1; static double scaleSetting() { return num("scale", 
 static Viewport* root() { return SceneTree::get()->root; }
 static bool scaleGiven() { return given("--q.scale3d") || given("--measure") || args().test; }
 double scaleNow() { return root()->scale3d; }
-static void applyScale() { if (scaleGiven()) return; const double v = scaleSetting(); root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : autoScale)); }
+// The browser: windows run from 1280 x 800 to a full Retina screen's 3420 x 1820, so there the preset gives a NUMBER of pixels, not a share of the window. autoScale is then the share of that number's side the hand below leaves.
+TUNE(double, WEB_PX_LOW, 1280 * 720); TUNE(double, WEB_PX_MIDDLE, 1600 * 900); TUNE(double, WEB_PX_HIGH, 1920 * 1200); TUNE(double, WEB_PX_LEAST, 880 * 495); TUNE(double, WEB_LOW_FPS, 28.5);   // ... fewer than LEAST never; below LOW_FPS it takes pixels away
+static double sideFor(double px) { return std::min(1.0, std::sqrt(px / std::max(1.0, (double)args().w * args().h))); }
+static double webMost() { const std::string f = phoneFile(); return sideFor(f == "low" ? WEB_PX_LOW : f == "middle" ? WEB_PX_MIDDLE : WEB_PX_HIGH); }
+static double webLeast() { return std::min(1.0, sideFor(WEB_PX_LEAST) / webMost()); }
+static void applyScale() {
+  if (WEB && !given("--q.scale3d") && !args().test) { const double v = scaleSetting(); eng::upscaler = 1; root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : std::clamp(autoScale, webLeast(), 1.0) * webMost())); return; }
+  if (scaleGiven()) return; const double v = scaleSetting(); root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : autoScale)); }
 void configure() {
   static const bool time = std::getenv("GP_TIME"), weather = std::getenv("GP_WEATHER"), fog = std::getenv("GP_FOG"); const std::string t = settings::get("graphics.time", "auto"), w = settings::get("graphics.weather", "auto");
   if (!time) environment("GP_TIME", t == "auto" ? nullptr : t == "real" ? realHour(ride ? ride->get_city().s : "") : t.c_str()); if (!weather) environment("GP_WEATHER", w == "auto" ? nullptr : w.c_str()); if (!fog) environment("GP_FOG", num("fog", 1) == 0 ? "0" : nullptr);
-  gq::cfg() = wanted(); autoScale = std::clamp(gq::cfg().scale3d, 0.5, 1.0); applyScale(); startedWith = rideValues();
+  gq::cfg() = wanted(); autoScale = WEB ? 1 : std::clamp(gq::cfg().scale3d, 0.5, 1.0); applyScale(); startedWith = rideValues();
 }
 void started() { applyScale(); }   // (RidePort::start has set the preset's own)
 bool pending() { return rideValues() != startedWith; }
@@ -172,14 +180,15 @@ static double cap() { return settings::get("graphics.frame_cap", 0.0); }
 constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {
   if (governed()) { governor::step(dt, playing, given("--cap") ? args().cap : 0); return; }
-  if (!given("--cap")) args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if (scaleGiven() || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
-  if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = std::clamp(gq::cfg().scale3d, 0.5, 1.0); t = n = sum = cpu = 0;
-  auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, 0.5, most); still = SETTLE_S; applyScale(); };
-  if (fps < want * LOW) {
+  if (WEB) { static int w = 0, h = 0; if (w != args().w || h != args().h) { w = args().w; h = args().h; applyScale(); } }   // (the window has another size)
+  if (!given("--cap")) args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if ((scaleGiven() && !(WEB && given("--gov=1"))) || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
+  if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = WEB ? 1 : std::clamp(gq::cfg().scale3d, 0.5, 1.0), least = WEB ? webLeast() : 0.5; t = n = sum = cpu = 0;
+  auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, least, most); still = SETTLE_S; applyScale(); };
+  if (fps < (WEB ? std::min((double)WEB_LOW_FPS, want * LOW) : want * LOW)) {
     goodFor = 0; if (raised) { raised = false; upAfter = std::min(UP_MOST_S, upAfter * 2); }
     if (busy > CPU_SHARE) return;   // it is the processor: fewer pixels would not help
     if (downs >= 2 && fps < before * GAIN) { downs = -15; go(autoScale + 2 * NOTCH); return; }   // two notches bought nothing (a slow display, a page held at 30): give them back, and leave it for half a minute
-    if (downs < 0) { downs++; return; } if (autoScale > 0.5) { if (!downs) before = fps; downs++; go(autoScale - NOTCH); }
+    if (downs < 0) { downs++; return; } if (autoScale > least + 1e-3) { if (!downs) before = fps; downs++; go(autoScale - NOTCH); }
   } else { downs = std::min(downs, 0); if (fps >= want * FULL && autoScale < most && (goodFor += LOOK_S) >= upAfter) { goodFor = 0; raised = true; go(autoScale + NOTCH); } }
 }
 

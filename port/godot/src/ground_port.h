@@ -712,7 +712,7 @@ struct GroundBuilder {
     if (j.has("coversRaised") && j["coversRaised"].b && covers) {
       m.coversRaised = true;
       lmk::Output o;
-      if (lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && o.hasCover) {
+      ownRoads(); if (lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && o.hasCover) {
         std::vector<geo::XZ> ring; for (int k = 0; k < 4; k++) ring.push_back({o.cover[k * 2], o.cover[k * 2 + 1]});
         covers->coverRaised(ring, o.coverY0, o.coverY1);
         double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
@@ -724,12 +724,14 @@ struct GroundBuilder {
     lms.push_back(std::move(m));
   }
 
+  /** no paving is laid over a carriageway. Before EVERY lmk::build: the worker thread outlives a world, and what the last one left here reads its freed streets (crash after a second change of city) */
+  void ownRoads() { geo::apart::ROAD = [this](double x, double z) { return city->grade.deckAt(x, z).has_value(); }; }
   bool buildLandmark(LM& m, geo::MeshBuilder& out, geo::MeshBuilder* shHard = nullptr, geo::MeshBuilder* shSoft = nullptr, std::vector<double>* clocks = nullptr, std::vector<lmk::Output::Rotor>* rotors = nullptr, lmk::Output* side = nullptr) {
     const auto hAt = [this](double x, double z) { return city->terrain->heightAt(x, z); };
     if (statues.replaces(m.name)) return false;   // a model stands there
     lmk::Output o;
     m.in.keepLocal = shHard && shSoft;
-    geo::apart::ROAD = [this](double x, double z) { return city->grade.deckAt(x, z).has_value(); };   // no paving is laid over a carriageway
+    ownRoads();
     if (!lmk::build(m.in, hAt, o)) return false;
     { gp::Placed q; q.name = m.name; q.x = o.cx; q.z = o.cz; q.y = o.y; q.height = o.modelH; gp::placedModels().add(q); }
     // landmarks.ts:1879 its baked shadow: from the footprint it STANDS ON and the height it reaches, so a model with its own datum (baseY), on piles over the water
@@ -847,7 +849,7 @@ struct GroundBuilder {
       if (levels > 1 && LM_NEAR_M > 0 && !std::getenv("GP_LMFULL")) {   // its coarser models: the same builder told to leave out what is too small to see from there; a long one in pieces (lmPiece), each with its own levels
         std::vector<Part> near = lmPieces(mb, cuts, "landmark_" + m.name, lmMat); const size_t n = near.size(); std::vector<Part> more; std::vector<int> last(n, -1); const bool keep = m.in.keepLocal; m.in.keepLocal = false; size_t tri[3] = {mb.indices.size() / 3, 0, 0};
         for (int l = 1; l < std::min(levels, 3); l++) {
-          geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;
+          geo::LM_LEVEL = l; geo::LM_CUTS.clear(); lmk::Output o; ownRoads(); const bool ok = lmk::build(m.in, [this](double x, double z) { return city->terrain->heightAt(x, z); }, o) && !o.indices.empty(); geo::LM_LEVEL = 0; const auto cl = std::move(geo::LM_CUTS); geo::LM_CUTS.clear(); if (!ok || cl.size() != cuts.size()) break;
           geo::MeshBuilder b; b.positions = std::move(o.positions); b.normals = std::move(o.normals); b.uvs = std::move(o.uvs); b.colors = std::move(o.colors); b.indices = std::move(o.indices); tri[l] = b.indices.size() / 3;
           std::vector<Part> q = lmPieces(b, cl, "landmark_" + m.name, lmMat); for (size_t i = 0; i < n; i++) { if (q[i].d.I.size() == 0 || near[i].d.I.size() == 0) continue; const float at = near[i].box.size.length() * 0.5f + (l == 1 ? LM_NEAR_M : LM_MID_M); (last[i] < 0 ? near[i] : more[(size_t)last[i]]).r1 = at; q[i].r0 = at; q[i].box = near[i].box; q[i].name += "~" + std::to_string(l); last[i] = (int)more.size(); more.push_back(std::move(q[i])); }
         }
