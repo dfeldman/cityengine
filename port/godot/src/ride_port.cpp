@@ -632,10 +632,10 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     const double d = std::hypot(q.x - m.camX, q.z - m.camZ); if (d > PARKED_TWO_RANGE) continue; const double tx = std::sin(q.yaw) * .65, tz = std::cos(q.yaw) * .65, yf = rc->heightAt(q.x + tx, q.z + tz), yb = rc->heightAt(q.x - tx, q.z - tz), y = (yf + yb) / 2 + PARKED_TWO_UP;   // (both wheels down on a slope)
     putInstance(machineFleet(m, q.kind, q.look, d < PARKED_TWO_NEAR), q.x, y, q.z, q.yaw, std::atan2(yf - yb, 1.3), 1, 1, 1, (float)q.paint[0], (float)q.paint[1], (float)q.paint[2], -1, q.roll); if (m.blobs.on() && nearCam(q.x, q.z)) m.blobs.push(q.x, q.z, q.yaw, 1.8, .6, 1.1, blobGround);
   }
-  DSM("traffic");
+  DSM("cars.draw");
   if (m.cars && !m.ground.paris) m.bridgeCars.each(dtDraw, m.camX, m.camZ, [&](Vehicle& v) { m.cars->draw(v, [&v](double, double) { return *v.y; }); });   // the Golden Gate's lanes
   if (m.cars) { m.cars->drawParked([rc](double x, double z) { return rc->heightAt(x, z); }, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ); m.cars->end(); }
-  DSM("parked");
+  DSM("parked.draw");
   if (m.crowdF) m.crowdF->begin(dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ);
   if (m.scoot && m.crowdF && !m.ridersFitted) {   // two-wheelers.ts:151 the machines fitted to the first body of each pose: rebuilt (stand-in rider boxes gone) once all three poses have their body
     geo::twowheel::Fit fit[4]; bool all = true;
@@ -686,7 +686,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
       const geo::ride::FrameOut& o = m.out; const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt; const Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch); const float at[3] = {(float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z};
       cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.aimed = m.fpvOn && m.fpvAimed; if (p.aimed) std::memcpy(p.look, m.fpvLook, sizeof p.look); p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) { m.crowdF->riderElsewhere(m.castR->playerBike(), e); float sk[3], cl[3]; if (m.castR->sleeves(sk, cl)) m.crowdF->riderArms(p.first && p.aimed && !p.standing && !p.hidden, p.T, p.look, sk, cl, p.steer); } }
     m.crowdF->end(); }
-  DSM("crowd");
+  DSM("folk.draw");
   flushFleet(m.fCar); flushFleet(m.fBus); flushFleet(m.fTwo); if (m.scoot) for (auto& t : m.fTwoM) flushFleet(t); if (m.motos) { for (auto& t : m.fMotoFar) flushFleet(t); const auto some = [](RidePort::Impl::Fleet& t) { if (t.n || t.mm->get_visible_instance_count()) flushFleet(t); }; some(m.fKickFar); for (auto& q : m.fLook) for (auto& t : q) some(t); } flushFleet(m.fWalk); flushFleet(m.fCycle);
   DSM("flush");
   if (!m.tramsMoved) moveTrams(m, dtDraw); m.tramsMoved = false;
