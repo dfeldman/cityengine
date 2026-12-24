@@ -98,11 +98,13 @@ static const std::vector<Switch>& switches() {
 static gq::Cfg medium() {
   gq::Cfg c; c.name = "medium"; c.viewRing = 2; c.midRing = 5; c.crowdRange = 85; c.carFar = 80; c.carFarNight = 120; c.parkedRange = 140; c.lodThreshold = 3; c.msaa = 2; c.grassNear = 0; c.shopInteriors = false; c.glowLevels = 0x1C; c.farMass = 0; c.cafeDinerRange = 90; c.entertainerRange = 100; c.blobRange = 100; c.leafNear = 25; c.leafFar = 70; c.dogMax = 12; c.birdDraw = 70; return c;
 }
-/** --phone=low|middle|high: port/tune/phone/<it>.conf over the mobile preset; an iPhone starts at low */
+/** --phone=low|middle|high: port/tune/phone/<it>.conf over the mobile preset; an iPhone starts at low, a browser at middle (a phone's: low) with port/tune/web.conf on top */
 static std::string phoneFile() {
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--phone=", 0) == 0) return a.s.substr(8);
 #ifdef ENGINE_IOS
   const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") ? "" : q == "medium" ? "middle" : q == "high" ? "high" : "low";
+#elif defined(__EMSCRIPTEN__)
+  const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") || std::getenv("GP_QUALITY") ? "" : q == "low" ? "low" : q == "medium" ? "middle" : q == "high" ? "high" : web_phone() ? "low" : "middle";
 #else
   return "";
 #endif
@@ -119,7 +121,8 @@ static gq::Cfg wanted() {
   preset = c;
   for (auto& s : switches()) { const double v = num(s.key); if (v < 0 || (v > 0 && s.on(c))) continue; for (auto& f : s.fields) gq::setField(c, f.first, v > 0 ? f.second : 0); }
   for (auto& [k, v] : tune::state().set) if (k.rfind("quality.", 0) == 0) gq::setField(c, k.substr(8), v);   // port/tune/flags.conf
-  if (const std::string f = phoneFile(); !f.empty()) { std::string t; std::map<std::string, double> m; if (geo::datafs::read(tune::state().dir + "/phone/" + f + ".conf", t)) tune::parse(t, f + ".conf", m); else std::fprintf(stderr, "no tune/phone/%s.conf\n", f.c_str()); for (auto& [k, v] : m) if (!gq::setField(c, k, v)) std::fprintf(stderr, "tune/phone/%s.conf: nothing reads %s\n", f.c_str(), k.c_str()); }
+  auto conf = [&](const std::string& f) { std::string t; std::map<std::string, double> m; if (geo::datafs::read(tune::state().dir + "/" + f, t)) tune::parse(t, f, m); else std::fprintf(stderr, "no tune/%s\n", f.c_str()); for (auto& [k, v] : m) if (!gq::setField(c, k, v)) std::fprintf(stderr, "tune/%s: nothing reads %s\n", f.c_str(), k.c_str()); };
+  if (const std::string f = phoneFile(); !f.empty()) { conf("phone/" + f + ".conf"); if (WEB) conf("web.conf"); }
   if (const double v = num("msaa"); v >= 0) c.msaa = (int)v; if (const double v = num("view_ring"); v > 0) c.viewRing = (int)v; if (const double v = num("detail"); v > 0) c.lodThreshold = v;
   if (const double v = num("distance"); v > 0) { c.crowdRange *= v; c.carFar *= v; c.carFarNight *= v; c.parkedRange *= v; }
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }

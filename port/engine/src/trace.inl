@@ -7,6 +7,7 @@ constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
 constexpr size_t STAGE_MIN = 4 << 20;
 TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 2.2f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
+TUNE(float, STREET_SKY, 0.6f); TUNE(float, STREET_GROUND, 1.f);   // without bounced light: the share of the open sky (and of the ground's light) that a street gets, on average
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
 static std::vector<Lamp> lampsNow; void lamps(std::vector<Lamp> v) { lampsNow = std::move(v); }
 static_assert(sizeof Tr == TR_VEC4 * 16, "bake_shaders.py TRACE_N");
@@ -80,6 +81,7 @@ static void traceValues(double time) {
   set4(19, L.fog, 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   const float cool = std::clamp((1 - L.horizon[2] / std::max(L.horizon[0], 1e-4f)) * std::clamp((0.55f - Tr[0][1]) * 2, 0.f, 1.f) * std::clamp((1 - L.night) * 2.5f, 0.f, 1.f) * 1.7f, 0.f, 1.f) * 0.7f, hl = (0.2126f * L.horizon[0] + 0.7152f * L.horizon[1] + 0.0722f * L.horizon[2]) * 0.72f, shade[3] = {0.80f, 0.94f, 1.62f};   // a low sun's fire is only on its own side (traced-sky.gdshaderinc SK_SHADE)
   for (int c = 0; c < 3; c++) { const float up = 0.55f * L.zenith[c] + 0.45f * (L.horizon[c] + (hl * shade[c] - L.horizon[c]) * cool); Tr[20][c] = up; Tr[21][c] = 0.17f * (L.sun[c] * sy * 0.5f + up * 0.7f); Tr[86][c] = 0.16f * (L.sun[c] * sy * dim + up); }
+  if (!topts.probes) for (int c = 0; c < 3; c++) { Tr[20][c] *= STREET_SKY; Tr[21][c] *= STREET_GROUND; }   // no bounce (a phone): the open sky, dimmed to what a street gets of it, so the picture keeps its light
   set4(22, eye.x, eye.y, -eye.z, (float)topts.mirrors); set4(87, (float)topts.mirrorReach, (float)topts.mirrorSteps, topts.scans ? 1.f : 0.f, std::getenv("ENGINE_GRASS") ? (float)std::atof(std::getenv("ENGINE_GRASS")) : (float)topts.grass); set4(84, L.zenith[0], L.zenith[1], L.zenith[2], L.cover); set4(85, L.horizon[0], L.horizon[1], L.horizon[2], (float)std::fmod(time, 36000.0));
   const Vector3 e(eye.x, eye.y, -eye.z); std::vector<std::pair<float, const Lamp*>> q; for (auto& p : lampsNow) { if (!topts.lamps) break; const float d = (Vector3(p.x, p.y, p.z) - e).length(); if (d < 140) q.push_back({d - p.reach, &p}); } const size_t m = std::min(q.size(), (size_t)MAX_LAMPS); std::partial_sort(q.begin(), q.begin() + (long)m, q.end(), [](auto& a, auto& b) { return a.first < b.first; }); set4(23, (float)m, (float)topts.glass, (float)skyMore, (float)std::fmod(time, 36000.0));
   for (size_t i = 0; i < m; i++) { const Lamp& p = *q[i].second; set4(TR_LAMP0 + (int)i * 2, p.x, p.y, p.z, p.reach); const float far_ = std::clamp((140 - q[i].first - p.reach) / 40, 0.f, 1.f); set4(TR_LAMP0 + 1 + (int)i * 2, p.r * far_, p.g * far_, p.b * far_, 0); }

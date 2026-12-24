@@ -1,73 +1,76 @@
-# iPhone build: status and steps
+# The game on an iPhone (rewritten 23 December 2026)
 
-Status 2026-12-15: the whole GDExtension compiles for iOS arm64 (0 errors), giving
-`godot/bin/libcityport.ios.template_release.arm64.dylib` (10 MB). It has not run on a device yet.
+Our own C++ engine (sokol, Metal), the new traced renderer, no Godot. Target: iPhone 15 (A16, 6 GB, iOS 27). Everything goes through `tools/phone.sh`; each step stands alone.
+**State: PENDING**
 
-## Build the library
+## Tonight, in order (phone plugged in, unlocked)
 
-Xcode is installed, but `xcode-select` points at the Command Line Tools, which have no iPhone SDK.
-Pass `DEVELOPER_DIR` instead of switching the system setting.
-
-Build in a separate copy. The iOS objects (`src/*.os`) have the same names as the macOS ones,
-so building in place forces a full macOS rebuild afterwards.
-
-```bash
-B=/tmp/iosbuild; mkdir -p $B/godot
-rsync -a --exclude '*.os' port/geo $B/
-rsync -a --exclude '*.os' port/godot/src port/godot/SConstruct $B/godot/
-(cd $B/godot && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer scons -j4 platform=ios arch=arm64 target=template_release)
-cp $B/godot/bin/libcityport.ios.template_release.arm64.dylib port/godot/bin/
+```
+cd port
+tools/phone.sh build                 # only after a change: frozen copy of HEAD in build/ios/src, 5 jobs, 5 min the first time ("build keep": the copy as it stands)
+tools/phone.sh pack                  # only after a data change: build/ios/sf-phone.zip
+tools/phone.sh sign auto build/live/phone/dev.mobileprovision      # local only; done once already
+tools/phone.sh install
+tools/phone.sh data                  # the pack into the app's Documents; stays there when the app is installed again
+tools/phone.sh run first 40 --phone=low
+tools/phone.sh ladder                # tune/phone/ladder.txt, 40 s each, first 10 s thrown away, one table
+tools/phone.sh play --phone=low      # free play, no measuring
 ```
 
-godot-cpp for iOS is already built (`~/godot-tools/ios-cpp.log`, 2026-12-10).
+`data` is `xcrun devicectl device copy to -d PHONE --source build/ios/sf-phone.zip --destination Documents/sf-phone.zip --domain-type appDataContainer --domain-identifier org.cityengine.cityride`.
+If it fails: the phone in Finder, Files, City Ride, drop the zip in (file sharing is on). `PHONE=<udid>` when several devices are paired.
+Two things may ask for the owner: trust the developer under Settings > General > VPN & Device Management, and "Trust this computer".
+The signing holds a week (the date is printed by `sign`). It carries no entitlement for more memory.
 
-## Still needed, in order
+## Presets: always the new renderer
 
-1. **Godot 4.5 export templates** (about 1 GB, from Godot's GitHub releases). Install them with
-   Editor → Manage Export Templates. Not downloaded yet: this needs the owner's OK.
-2. **Signing:** set `application/app_store_team_id` and a real `bundle_identifier` in
-   `godot/export_presets.cfg` (both are placeholders now).
-3. **Data packaging.** The game reads tiles and art from the repo's `public/` by absolute path:
+`tune/phone/low.conf`, `middle.conf`, `high.conf`: fields of `godot/src/quality.h` over its mobile preset. An iPhone starts at LOW; the settings' Medium and High are the other two.
+`--phone=low|middle|high`, and `--q.field=value` beats the file. Scanned surfaces, the walls' relief, colours and exposure stay in all three.
+Without bounced light a street gets a fixed share of the open sky instead (`STREET_SKY`, `STREET_GROUND` in `engine/src/trace.inl`), so the picture keeps its brightness.
 
-   | Data | Size |
-   |---|---|
-   | paris-centre v3 tiles | 553 MB JSON |
-   | san-francisco v3 tiles | 199 MB JSON |
-   | facades, models, landmarks, roads, palms, flags | about 60 MB |
+| Switch | What | LOW | MIDDLE | HIGH |
+|---|---|---|---|---|
+| scale3d | render scale, each side | 0.5 | 0.65 | 0.8 |
+| msaa | edge samples | 0 | 2 | 2 |
+| fxaa | edge filter | 0 | 1 | 1 |
+| rayShadows | sun shadow rings: 13, 52 m | 2 | 2 | 2 |
+| rayBounce | light between the houses | 0 | 0 | 1 |
+| rayMirrors | reflections of the city | 0 | 0 | 1 |
+| rayMirrorSteps | ... steps of a ray | - | - | 48 |
+| rayMirrorReach | ... metres from the eye | - | - | 60 |
+| rayGlass | glass walls | 0 | 0 | 1 |
+| rayScanPx | scanned surfaces, pixels | 256 | 512 | 512 |
+| raySkyPx | sky picture | 512 | 1024 | 1024 |
+| glow | glow | 0 | 1 | 1 |
+| viewRing | tiles round the rider | 1 | 1 | 2 |
+| midRing | landmarks, tiles | 3 | 4 | 5 |
+| lodThreshold | mesh error, pixels | 8 | 5 | 4 |
+| crowdRange | people, m | 30 | 60 | 80 |
+| carFar | moving cars, m | 30 | 45 | 60 |
+| parkedRange | parked cars, m | 30 | 60 | 90 |
+| grass | lawns: tufts | 0 | 1 | 1 |
+| plants | pots and shrubs | 0 | 1 | 1 |
+| terraces | cafe terraces | 0 | 1 | 1 |
+| murals | murals | 0 | 1 | 1 |
+| affiches | posters | 0 | 0 | 1 |
+| ivy | ivy | 0 | 0 | 1 |
+| dogs | dogs | 0 | 1 | 1 |
+| birds | birds | 0 | 1 | 1 |
+| critters | small animals | 0 | 0 | 1 |
 
-   An app bundle needs these under `res://` or downloaded into `user://`. This is the
-   asset-manager decision: what ships in the app and what downloads per city.
+`--cap=30|60` caps the frames (the measured rides use 60).
 
-   **Gzipped tiles already load.** When `x_z.json` is missing, the game reads `x_z.json.gz`
-   (`geo/city_data.hpp` readTileText; zlib is linked in SConstruct and check.sh).
-   Measured on a 319-tile sample, gzip -6 is 4.3x smaller, so paris-centre drops from about 553 MB
-   to about 127 MB. A cite-mini ride from gzip-only tiles matched plain tiles on load time and
-   tile waits. The repo still holds plain JSON; nothing in `public/` was changed.
+## Measuring
 
-   The iOS dylib in `godot/bin` was rebuilt with this change (2026-12-16) and links the system `/usr/lib/libz.1.dylib`.
-4. **Export:** run `Godot --headless --path port/godot --export-release iOS`, then open the
-   Xcode project, pick the device and run it. Measure with `GP_PROFILE=1` on the device.
-   Use the `--quality=mobile` defaults (`src/quality.h`).
+`--measure=40 --measure-skip=10 --label=NAME`: hands-off on one fixed route in real time, no settings read, a line a second to stdout and `Documents/ride-NAME.log`, a picture, the end (`engine/app/measure.cpp`).
+- `PHONE-START`: pixels, the memory limit (`limit` = footprint + what is left), the card, ASTC. `PHONE`: frame mean and worst, `gpu` (whole frames, from the command buffers), `step` + `draw` (CPU), `mem` (phys_footprint),
+  `left` (os_proc_available_memory), `heat` (thermalState), `stalls` and `hold` (waits for tiles), `noshader` (must be 0). `PHONE-SUM`: the whole ride. No `PHONE-SUM`: the system ended it, the last line says at what memory.
+- GPU ms compare features; frame ms sit at 16.7 as long as the phone keeps up. The first ride after an install packs textures and compiles shaders: `ladder` throws one ride away.
+- LOW stands first, in the middle and last in the ladder: what those differ by is heat and chance.
 
-## Simulator attempt (2026-12-16)
+## Traps
 
-- The xcframework `godot/bin/libcityport.ios.xcframework` holds a device slice (arm64) and a fat simulator slice
-  (arm64 + x86_64). Build it with `xcodebuild -create-xcframework` from the copies built as described above
-  (`ios_simulator=yes arch=arm64|x86_64`, combined with `lipo -create`).
-- Export works: `Godot --headless --path godot --export-release iOS ../build/ios/cityport.xcodeproj`.
-  It needed three project settings:
-  - ETC2/ASTC import on;
-  - `accessibility/general/accessibility_support=2`;
-  - a 1024 icon, `godot/app_icon_1024.png`.
-- **Blocker:** the official 4.8 templates' simulator engine (`libgodot.a`) is **x86_64 only**, and AccessKit has no
-  x86_64 simulator slice. An AccessKit stub plus `-arch x86_64` builds and installs, but under Rosetta the app hangs
-  before its first instruction: process state U, and even `simctl terminate` hangs.
-- **Next step:** build Godot 4.8's iOS template from source with `ios_simulator=yes arch=arm64`.
-  That is a long full-core compile.
-- **Root cause, found later the same day:** an unsigned device build (`-sdk iphoneos`, `CODE_SIGNING_ALLOWED=NO`) fails
-  to link on 5 iOS 26 SDK symbols: `CADynamicRange{Automatic,ConstrainedHigh,High,Standard}` and `MTLTensorDomain`.
-  The Godot 4.8 templates were built with Xcode 26, but this Mac's Xcode has the iOS 18.5 SDK.
-  **Update Xcode to 26 first.** After that, retry the device build, then the simulator: check whether the newer
-  template's simulator slice is still x86_64-only.
-- `SIMCTL_CHILD_GP_ARGS="--city=cite-mini --quality=mobile"` passes flags, because main.gd reads `GP_ARGS`.
-  With no flags on iOS, the hands-off ride starts.
+- A phone cannot bake shaders: a new shader text must be in `engine/shaders/variants` (a ride on the Mac with the same `--phone=` writes it), then `build`.
+- `shader.*` lines of `tune/shaders.conf` are baked in; `quality.*` and plain numbers are read from the pack.
+- The simulator needs its own app (`SIM=<udid> tools/phone.sh build keep`, `install`, `data`, `run`): its frame times are the Mac's.
+- Stack: the main thread has 8 MB (`-stack_size` in CMakeLists); a phone gives 1 MB otherwise.
