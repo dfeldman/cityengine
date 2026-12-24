@@ -25,7 +25,7 @@ inline const std::vector<EN> RING = {{-49, 7}, {-29, 14}, {-14, 28}, {-4, 38}, {
 inline const std::string A = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ+-=";
 // grand-rocher.ts:23-28
 constexpr double E0 = -50, N0 = 38, STEP = 2, SINK = 3, EDGE_K = 0.45;
-inline const Rgb ROCK = hex("#7d7b7a"), STREAK = hex("#5b5756"), RUST = hex("#8a6f5c"), MOSS = hex("#6f7262"), LEDGE = hex("#6c7556");
+inline const Rgb ROCK = hex("#7d7b7a"), STREAK = hex("#5b5756"), RUST = hex("#84766b"), MOSS = hex("#747468"), LEDGE = hex("#777869");
 constexpr double STREAK_F = 0.22, RUST_F = 0.06, LEDGE_NY = 0.8, MOSS_H = 7;
 // grand-rocher.ts:31 the height grid
 inline const std::vector<std::string> HF = {
@@ -91,10 +91,10 @@ inline void rockField(MeshBuilder& out, const Frame& F, const std::vector<std::s
     const double u[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, v[3] = {c[0] - a[0], c[1] - a[1], c[2] - a[2]};
     const double n[3] = {u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]};
     const double ny = std::fabs(n[1]) / jsOr1(jsHypot({n[0], n[1], n[2]}));
-    if (ny > LEDGE_NY && ha < 40) return enframe::tone(LEDGE, 0.85 + enframe::hash(i, ha) * 0.3);
+    if (ny > LEDGE_NY && ha < 40) return enframe::tone(LEDGE, 0.96 + enframe::hash(i, ha) * 0.08);
     const double s = enframe::hash(i * 3.1, 7), steep = 1 - ny;
     Rgb c0 = enframe::tone(ROCK, 0.92 + enframe::hash(i, std::floor(ha / 6)) * 0.14);
-    if (s < STREAK_F) c0 = enframe::mix(c0, STREAK, steep * (0.35 + enframe::hash(i, 2) * 0.4));
+    if (s < STREAK_F) c0 = enframe::mix(c0, STREAK, steep * (0.2 + enframe::hash(i, 2) * 0.15));
     else if (s > 1 - RUST_F) c0 = enframe::mix(c0, RUST, steep * 0.5);
     return ha < MOSS_H ? enframe::mix(MOSS, c0, ha / MOSS_H) : c0;
   };
