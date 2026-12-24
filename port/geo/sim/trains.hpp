@@ -379,7 +379,6 @@ class Trains {
     // the cars as they stood last frame (life.ts:565)
     const std::vector<TransitBody> others = transitBodies;
     transitBodies.clear(); clock += dt; if (network) roles(dt, at);
-    rideWay.body.clear(); if (!rideWay.empty()) { const std::string pre = std::to_string(riderCar) + ":"; for (const TransitBody& b : others) if (b.id.compare(0, pre.size(), pre) == 0) rideWay.body.push_back(boxOf(b.x, b.z, b.heading, {b.len, b.wid})); }
     for (size_t ti = 0; ti < trains.size(); ti++) {
       Train& t = trains[ti];
       Rail& rail = rails[t.rail];

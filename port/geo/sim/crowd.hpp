@@ -151,8 +151,7 @@ class Crowd {
       double nx = a->uz * (a->lat < 0 ? -1 : 1), nz = -a->ux * (a->lat < 0 ? -1 : 1); if (w.aside > 0.05 && nx * w.asideX + nz * w.asideZ < 0) { nx = -nx; nz = -nz; }   // (he stays on the side he chose)
       want = need - (a->lat * a->uz * nx - a->lat * a->ux * nz); w.asideX = nx; w.asideZ = nz;
     }
-    const double r = want > w.aside && a->ahead < 1 ? 1e9 : (want > w.aside ? +TW_FOOT_PACE : 0.9) * dt;   // (beside the car: never into it) w.aside += jsMax(-r, jsMin(r, want - w.aside)); w.at.x += w.asideX * w.aside; w.at.z += w.asideZ * w.aside; w.dogAt.x += w.asideX * w.aside; w.dogAt.z += w.asideZ * w.aside;
-    for (const Box& b : tramWay.body) { const double s = std::sin(b.heading), c = std::cos(b.heading), dx = w.at.x - b.x, dz = w.at.z - b.z, f = dx * s + dz * c, l = dx * c - dz * s, k = b.halfWid + 0.35; if (std::fabs(f) > b.halfLen + 0.35 || std::fabs(l) >= k) continue; const double m = (l < 0 ? -k : k) - l; w.at.x += c * m; w.at.z -= s * m; }
+    const double r = (want > w.aside ? (a->ahead < 1 ? 3 : 1) * TW_FOOT_PACE : 0.9) * dt; w.aside += jsMax(-r, jsMin(r, want - w.aside)); w.at.x += w.asideX * w.aside; w.at.z += w.asideZ * w.aside; w.dogAt.x += w.asideX * w.aside; w.dogAt.z += w.asideZ * w.aside;
   }
   /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): the grid lets go of them first */
   void forgetEdges(const std::unordered_set<Id>& ids) {

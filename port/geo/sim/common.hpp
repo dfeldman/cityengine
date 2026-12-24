@@ -67,7 +67,6 @@ constexpr double LEAD_REACH = 0.08;
 struct TramWay {
   static constexpr double STEP = 4; std::vector<Point> p; double nose = 0, half = 1.3, v = 0, more = 0;   // more: m further aside, the longer it is held; a point that is not known is NAN; nose: metres from p[0] to the car's front; half its width; its speed
   struct At { double lat = 0, ahead = 0, ux = 0, uz = 1, swing = 0; };   // lat: metres to the side, + on (uz, -ux); ahead of the front (beside the car: negative)
-  std::vector<Box> body;       // its cars as they stand
   std::vector<double> swing;   // m its ends stand out in a bend, a point
   bool empty() const { return p.size() < 2; }
   /** the car stands out over the end of its track: the line goes on straight there */
