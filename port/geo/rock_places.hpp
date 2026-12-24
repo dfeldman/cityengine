@@ -9,13 +9,13 @@ namespace rockplaces {
 TUNE(int, PLACES, 1); TUNE(int, BANKS, 1);
 TUNE(double, CROP_STEP, 3.4); TUNE(double, CROP_SHARE, 0.3); TUNE(double, CROP_STEEP, 0.24);   // hill tops: one try a so many metres, how many take a stone, from which slope on
 TUNE(double, CROP_SINK, 0.45);
-TUNE(double, RIP_LINE, 0.1); TUNE(double, RIP_UP, 4.0); TUNE(double, RIP_DOWN, 2.5); TUNE(double, RIP_STEP, 0.95); TUNE(double, RIP_SINK, 0.45); TUNE(double, RIP_PILE, 0.35);   // the sea's stone bank: the edge's height over the sea, metres up and down the shore from it, one stone a so many metres, the part of a stone in the ground, how many carry a second one
+TUNE(double, FOOT_STEEP, 0.17); TUNE(double, RIP_LINE, 0.1); TUNE(double, RIP_UP, 4.0); TUNE(double, RIP_DOWN, 2.5); TUNE(double, RIP_STEP, 0.95); TUNE(double, RIP_SINK, 0.45); TUNE(double, RIP_PILE, 0.35);   // the sea's stone bank: the edge's height over the sea, metres up and down the shore from it, one stone a so many metres, the part of a stone in the ground, how many carry a second one
 /** granite by the height of its top over the sea: black weed, wet, dry in two greys */
 inline const char* tint(double y, double u) { return y < 0.55 ? "~0.36,0.92,1,0.62" : y < 0.95 ? "~0.58,0.96,1,0.88" : u < 0.5 ? "" : "~0.84,1.02,1,0.95"; }
-struct Hill { double lat, lon, r; }; struct Bank { double lat0, lon0, lat1, lon1, half, steep = 0.13, high = 2.6; };   // steep: from which slope on above the wash; high: up to this height over the sea
+struct Hill { double lat, lon, r; }; struct Bank { double lat0, lon0, lat1, lon1, half; bool foot = false; double high = 2.6; };   // foot: the stones lie at the bluff's foot behind a beach, not at the water; high: up to this height over the sea
 
 inline const std::vector<Hill>& hills() { static const std::vector<Hill> H{{37.76515, -122.43865, 75}, {37.7683, -122.4415, 60}, {37.7405, -122.4420, 130}, {37.7544, -122.4477, 90}, {37.7517, -122.4476, 70}, {37.8256, -122.4996, 110}, {37.8290, -122.4860, 90}}; return H; }   // Corona Heights, Buena Vista, Glen Canyon, Twin Peaks
-inline const std::vector<Bank>& banks() { static const std::vector<Bank> B{{37.8089, -122.4715, 37.8107, -122.4766, 30}, {37.7352, -122.5075, 37.7285, -122.5062, 30, 0.04, 5.0}, {37.8078, -122.4700, 37.8089, -122.4715, 14}, {37.8061, -122.4515, 37.8073, -122.4462, 45}, {37.8075, -122.4434, 37.8086, -122.4398, 22}}; return B; }   // Marine Drive to Fort Point, Ocean Beach south of Sloat, the wharf, Crissy Field's east end, the Marina breakwater
+inline const std::vector<Bank>& banks() { static const std::vector<Bank> B{{37.8089, -122.4715, 37.8107, -122.4766, 30}, {37.7352, -122.5075, 37.7285, -122.5062, 110, true, 9.0}, {37.8078, -122.4700, 37.8089, -122.4715, 14}, {37.8061, -122.4515, 37.8073, -122.4462, 45}, {37.8075, -122.4434, 37.8086, -122.4398, 22}}; return B; }   // Marine Drive to Fort Point, Ocean Beach south of Sloat, the wharf, Crissy Field's east end, the Marina breakwater
 inline double X(double lon) { return (lon + 122.412) * 111320 * std::cos(37.793 * M_PI / 180); }
 inline double Z(double lat) { return (lat - 37.793) * 111320; }   // z runs NORTH here (24 Dec: it was mirrored, every place lay out at sea or in the wrong hills)
 /** One tile's stones. `blocked(x, z, r)`: a path, a plant, water of a pond or a house there */
@@ -34,9 +34,11 @@ inline void tile(props::Out& o, double x0, double z0, double x1, double z1, doub
   struct Laid { double x, z, r, top; }; std::vector<Laid> base; int hung = 0, upper = 0;
   for (const Bank& q : banks()) { const double ax = X(q.lon0), az = Z(q.lat0), dx = X(q.lon1) - ax, dz = Z(q.lat1) - az, LL = dx * dx + dz * dz;
     if (std::min(ax, ax + dx) - q.half > x1 || std::max(ax, ax + dx) + q.half < x0 || std::min(az, az + dz) - q.half > z1 || std::max(az, az + dz) + q.half < z0) continue;
+    if (q.foot && std::getenv("GP_PROPSLOG")) for (double u = -q.half; u <= q.half; u += 8) { const double L = std::sqrt(LL), px = ax + dx / 2 - dz / L * u, pz = az + dz / 2 + dx / L * u; if (px >= x0 && px < x1 && pz >= z0 && pz < z1) std::fprintf(stderr, "BLUFF %.0f m: %.1f %.1f over the sea %.1f\n", u, px, pz, h(px, pz) - sea); }
     for (double x = x0; x < x1; x += RIP_STEP) for (double z = z0; z < z1; z += RIP_STEP) { const double px = x + RIP_STEP * hash(x, z, 71), pz = z + RIP_STEP * hash(x, z, 72), t = ((px - ax) * dx + (pz - az) * dz) / LL; if (t < 0 || t > 1 || std::hypot(px - ax - t * dx, pz - az - t * dz) > q.half) continue;
       const double y = h(px, pz) - sea; if (y < -1.5 || y > q.high) continue; const double gx = (h(px + 1.5, pz) - h(px - 1.5, pz)) / 3, gz = (h(px, pz + 1.5) - h(px, pz - 1.5)) / 3, g = std::hypot(gx, gz); if (g < 0.02) continue;
-      const double out = (y - RIP_LINE) / g; if (out > RIP_UP + 1.2 * (hash(px, pz, 75) - 0.5) || out < -RIP_DOWN) continue;   // metres from the water's edge, up the bank: a band along the shore, however flat the beach
+      if (q.foot) { const double u = -gx / g, w = -gz / g, on = (h(px + 1.5 * u, pz + 1.5 * w) - h(px + 5 * u, pz + 5 * w)) / 3.5; if (y < 0.4 || g < FOOT_STEEP || on > FOOT_STEEP * 0.75) continue; }
+      const double out = (y - RIP_LINE) / g; if (!q.foot && (out > RIP_UP + 1.2 * (hash(px, pz, 75) - 0.5) || out < -RIP_DOWN)) continue;   // metres from the water's edge, up the bank: a band along the shore, however flat the beach
       const props::Model& m = *blocks[(size_t)(hash(px, pz, 74) * blocks.size()) % blocks.size()]; const double wide = 0.6 + 1.2 * std::pow(hash(px, pz, 73), 1.5), r = m.radius * wide; if (blocked(px, pz, r)) continue;
       const double foot = low(px, pz, r * 0.9); if (h(px, pz) - foot > m.top * wide * 0.7) continue;   // a wall's edge: it would hang there
       const double by = foot - RIP_SINK * m.top * wide, top = by + m.top * wide; put(m, tint(top - sea, hash(px, pz, 76)), px, by, pz, wide, 6.2832 * hash(px, pz, 77)); base.push_back({px, pz, r, top}); } }

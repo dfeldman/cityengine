@@ -42,13 +42,13 @@ int main(int argc, char** argv) {
     const auto probe = [&](const char* kind, double x, double z, double nx, double nz, double m, double btop, double blow, double base) {
       const auto g = [&](double s) { return ground.near(x + nx * s, z + nz * s, btop); };
       std::array<double, 81> h; h.fill(-1e9); std::string who; double top = -1e9; for (int i = 0; i <= 80; i++) { const double s = -4 + i * .1; for (auto& q : solid) { if (q.first == "bridge" || q.first == "ramp") continue; const double y = q.second.near(x + nx * s, z + nz * s, 1e4); if (!std::isnan(y) && y > h[i] && y < btop + 4) h[i] = y; } if (std::fabs(s) < 1.75 && h[i] > top) { top = h[i]; } }
-      if (top < -1e8) return; for (auto& q : solid) if ((q.first == "bridge" || q.first == "ramp") && !std::isnan(q.second.near(x, z, 1e4))) { sum[std::string(kind) + " under a bridge or ramp"][0] += m; return; }
+      if (top < -1e8) { sum[std::string(kind) + " nothing drawn"][0] += m; return; } for (auto& q : solid) if ((q.first == "bridge" || q.first == "ramp") && !std::isnan(q.second.near(x, z, 1e4))) { sum[std::string(kind) + " under a bridge or ramp"][0] += m; return; }
       double hi = NAN, lo = NAN; for (double s = 1.2; s <= 3.2 && std::isnan(hi); s += .5) hi = g(s); const bool w = wet(x - nx * 2.7, z - nz * 2.7); for (double s = -1.8; s >= -3.3 && std::isnan(lo); s -= .5) lo = g(s); if (std::isnan(hi)) { sum[std::string(kind) + " no ground above"][0] += m; return; }
       const double land = std::isnan(lo) || w ? hi : std::max(hi, lo), over = top - land; double low = std::isnan(lo) ? blow : lo; int n = 0; for (double y : h) if (y > land + .2 && y > top - 1.6) n++;
       // the lower quay: the water before it, and higher ground or a higher wall within 45 m behind it
       bool lower = false; if (w) for (double s = 6; s <= 45 && !lower; s += 3) { const double y = g(s); lower = !std::isnan(y) && y > hi + 2.2; }
       const std::string k = std::string(kind) + (w ? lower ? " LOWER QUAY AT THE WATER" : " street or canal at the water" : " dry, two levels");
-      auto& S = sum7[k]; S[0] += m; if (over > 1.2) S[1] += m; if (over > .5) S[2] += m; if (n * .1 > .65) S[3] += m; S[4] += over * m; S[5] += n * .1 * m; if (btop > hi + .3) S[6] += m; if (over > 1.2) { const int b = std::min(9, (int)(over)); hist[k][b] += m; }
+      auto& S = sum7[k]; S[0] += m; if (over > 1.2) S[1] += m; if (over > .5) S[2] += m; if (n * .1 > .75) S[3] += m; S[4] += over * m; S[5] += n * .1 * m; if (btop > hi + .3) S[6] += m; if (over > 1.2) { const int b = std::min(9, (int)(over)); hist[k][b] += m; }
       if (lines) std::printf("AT %-40s %.6f,%.6f top %6.2f hi %6.2f lo %6.2f over %5.2f thick %4.1f baked %6.2f %6.2f parapet %.1f\n", k.c_str(), lat0 + z / KZ, lon0 + x / KX, top, hi, low, over, n * .1, btop, blow, base);
     };
     const auto here = [&](double x, double z) { if (std::floor(x / T) != k.first || std::floor(z / T) != k.second) return false; if (spots.empty()) return true; for (auto& q : spots) if (std::hypot(x - q.x, z - q.z) < q.r) return true; return false; };

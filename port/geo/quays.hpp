@@ -15,6 +15,7 @@
 #include "mesh_builder.hpp"
 #include "js_trig.hpp"
 #include "package.hpp"
+#include "quay_cut.hpp"
 #include "wall_ground.hpp"
 
 namespace geo {
@@ -260,7 +261,7 @@ struct QuaysLayer {
 
  private:
   struct Mouth { std::vector<XZ> p; double r; };
-  struct Step { double mx, mz, ux, uz, l, run; double side; double edge, top, foot, drop; bool berge; bool hasWall = false; double wo = 0, wtop = 0; };
+  struct Step { double mx, mz, ux, uz, l, run; double side; double edge, top, foot, drop; bool berge; bool hasWall = false; double wo = 0, wtop = 0, toe = 0; };
 
   std::vector<TileMesh> buildQuays(const std::vector<PackedEdge>& edges, const Rect& rect, const std::string& name, const std::vector<const PackedEdge*>& around, std::vector<Planting>& trees) {
     std::vector<TileMesh> res;
@@ -336,7 +337,7 @@ struct QuaysLayer {
             st.berge = false;
             for (double o = d; o < jsMin(edge + 2, d + BERGE_REACH) && !st.hasWall; o += 0.5) {
               const QuayWall* w = wi->near(mx - uz * side * o, mz + ux * side * o, -uz * side, ux * side);
-              if (w) { st.hasWall = true; st.wo = o; st.wtop = w->top; }
+              if (w) { st.hasWall = true; st.wo = o; st.wtop = w->top; if (quaycut::on() && w->parapet) st.toe = QW_DECK_TOE; }
             }
           }
           steps.push_back(st);
@@ -373,7 +374,7 @@ struct QuaysLayer {
         auto at = [&](double o) { return terrain->heightAt(mx - uz * side * o, mz + ux * side * o); };
         const double street = at(d);
         double capY = NAN;
-        if (st.hasWall) { off = st.wo - QW_PARAPET_IN; capY = st.wtop + QW_CAP_UP; }
+        if (st.hasWall) { off = st.wo - QW_PARAPET_IN + (st.toe > 0 ? st.toe + .06 : 0); capY = st.wtop + QW_CAP_UP; }
         if (st.berge) {
           const double footY = street - st.drop;
           const double wall = foot - BERGE_WALL_INSET;
@@ -448,7 +449,16 @@ struct QuaysLayer {
         if (std::fabs(h1 - h2) < QW_STRAY_LEVEL && w.top - jsMax(h1, h2) > QW_STRAY_RISE) continue;
       }
       const auto en = wi->ends(wix);
-      const double ea = en[0], eb = en[1], ta = en[2], tb = en[3], half = (len + ea + eb) / 2;
+      const bool cut = quaycut::on() && !w.found; double ta = en[2], tb = en[3];
+      if (cut) {   // quay_cut.hpp: no higher than the ground it holds; nothing held, or a second wall beside it: none
+        const auto hAt = [&](double x, double z) { return terrain->heightAt(x, z); };
+        const double ga = quaycut::held(hAt, w.ax + ux * .3, w.az + uz * .3, nx, nz), gb = quaycut::held(hAt, w.bx - ux * .3, w.bz - uz * .3, nx, nz);
+        ta = jsMin(ta, ga); tb = jsMin(tb, gb);
+        if (jsMax(ta, tb) < w.low + quaycut::HOLDS) continue;
+        const double cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2;
+        if (quaycut::twin(*wi->ws, wi->inRect({cx - 20, cz - 20, cx + 20, cz + 20}), wix)) continue;
+      }
+      const double ea = en[0], eb = en[1], half = (len + ea + eb) / 2;
       const double mx = (w.ax + w.bx) / 2 + ux * (eb - ea) / 2, mz = (w.az + w.bz) / 2 + uz * (eb - ea) / 2;
       const double slope = (tb - ta) / len, r = slope * half;
       const double top = (ta + tb) / 2 + slope * (eb - ea) / 2 + QW_CAP_UP;
@@ -459,8 +469,21 @@ struct QuaysLayer {
       if (top - w.low > 1.5 && w.found < 2) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true, 320);
       if (inWater && !WALL_SAYS) boxAt(out, {mx - nx * (toe + 0.03), mz - nz * (toe + 0.03)}, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN);
       if (!capped) continue;
+      if (cut) {   // paved over its whole thickness; at the face a kerb (the water's edge of a lower quay), or the street's parapet
+        boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, top - QW_CAP_T, ux, uz, half, (QW_THICK + toe) / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, &PAVE, r, true);
+        double level = w.low; if (inWater) for (const Water& q : water) { const double x = mx - nx * (toe + 1.5), z = mz - nz * (toe + 1.5); if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && q.wet(x, z)) { level = q.level; break; } }
+        const double up = top - level;
+        const bool lower = inWater && (up < quaycut::LOW_ALWAYS || (up < quaycut::LOW_MOST && quaycut::lowerQuay([&](double x, double z) { return terrain->heightAt(x, z); }, mx, mz, ux, uz, top)));
+        if (lower) boxAt(out, {mx - nx * (toe - quaycut::KERB_W / 2), mz - nz * (toe - quaycut::KERB_W / 2)}, top - 0.05, ux, uz, half, quaycut::KERB_W / 2, quaycut::KERB_H + 0.05 - QW_CAP_UP, CAP, FIXED, &STONE_TOP, r, true, 320);
+        else if (w.parapet ? *w.parapet > 0 : top - w.low >= QW_PARAPET_DROP) {
+          const double in = w.parapet ? 0.24 - toe : QW_PARAPET_IN, tall = w.parapet ? jsMin(*w.parapet, quaycut::PARAPET) : (double)quaycut::PARAPET; const XZ pc{mx + nx * in, mz + nz * in};
+          boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, tall, STONE, FIXED, &STONE_TOP, r, true, 320);
+          boxAt(out, pc, top + tall - 0.1, ux, uz, half, quaycut::COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true, 320);
+        }
+        if (w.parapet) continue;
+      }
       const double c = QW_CAP_WIDE ? jsMax(w.cap, QW_THICK) : QW_THICK;
-      boxAt(out, {mx + nx * c / 2, mz + nz * c / 2}, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, w.found == 3 ? STEP_CONCRETE : PAVE, FIXED, w.found == 3 ? &STEP_CONCRETE : &PAVE, r, true);
+      if (!cut) boxAt(out, {mx + nx * c / 2, mz + nz * c / 2}, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, w.found == 3 ? STEP_CONCRETE : PAVE, FIXED, w.found == 3 ? &STEP_CONCRETE : &PAVE, r, true);
       if (w.found) continue;   // no stairs, trees or parapet
       const bool shelf = !wet(mx - nx * QW_SHELF_PROBE, mz - nz * QW_SHELF_PROBE);
       if (w.parapet) {
@@ -471,10 +494,10 @@ struct QuaysLayer {
         }
         continue;
       }
-      if (shelf && w.top - w.low >= BERGE_MIN_DROP) {
+      if (shelf && (cut ? top - QW_CAP_UP : w.top) - w.low >= BERGE_MIN_DROP) {
         const double rnd = hash01(jsRound(mx * 10), jsRound(mz * 10));
         if (rnd < len / BERGE_STAIR_PITCH) {
-          const double n = std::ceil((w.top - w.low) / BERGE_STAIR_RISE);
+          const double n = std::ceil(((cut ? top - QW_CAP_UP : w.top) - w.low) / BERGE_STAIR_RISE);
           for (double k = 0; k < n; k++) {
             const double along = (k + 0.5) * BERGE_STAIR_TREAD - len / 2;
             const XZ sp{mx + ux * along - nx * (BERGE_STAIR_W / 2), mz + uz * along - nz * (BERGE_STAIR_W / 2)};
@@ -489,7 +512,7 @@ struct QuaysLayer {
           }
         }
       }
-      if (w.top - w.low >= QW_PARAPET_DROP) {
+      if (!cut && w.top - w.low >= QW_PARAPET_DROP) {
         const XZ pc{mx + nx * QW_PARAPET_IN, mz + nz * QW_PARAPET_IN};
         boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, 1.05, STONE, FIXED, &STONE_TOP, r, true, 320);
         boxAt(out, pc, top + 0.95, ux, uz, half, QW_COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true, 320);

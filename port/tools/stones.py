@@ -95,7 +95,7 @@ def picture(name, base, warm, layers, spots, bands=0):
         px.append(tuple(max(0, min(255, int(base[k]*v*(1+h*(1, 0, -1)[k])))) for k in range(3)))
     im = Image.new('RGB', (W, W)); im.putdata(px); im.filter(ImageFilter.GaussianBlur(.5)).save(f'{O}/{name}', quality=86)
 picture('riprap.jpg', (134, 131, 125), .10, ((5, .22), (17, .22), (60, .22)), .07)
-picture('chertbed.jpg', (146, 82, 60), .14, ((4, .30), (13, .28), (50, .26)), .02, 5)
+picture('chertbed.jpg', (112, 76, 63), .10, ((4, .30), (13, .28), (50, .26)), .02, 5)
 new = []
 for i in range(5): new.append({**glb(f'prop-riprap-{i+1}', broken(31+i*7), 'riprap.jpg', .9, True), 'kind': 'riprap', 'city': 'both', 'open': False})
 for i in range(3): new.append({**glb(f'prop-chertbed-{i+1}', beds(11+i), 'chertbed.jpg', 1.1, False), 'kind': 'bed', 'city': 'sf', 'open': False})

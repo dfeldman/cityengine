@@ -18,7 +18,7 @@ namespace lmt14 {
 namespace buttes_ts {
 using bowl_ts::quadN;
 // buttes-bridges.ts:27
-inline const Rgb ROCK{0.66, 0.64, 0.6}, RAIL_RED{0.5, 0.16, 0.12}, DECK{0.58, 0.56, 0.52};
+inline const Rgb ROCK{0.38, 0.35, 0.30}, RAIL_RED{0.5, 0.16, 0.12}, DECK{0.58, 0.56, 0.52};
 inline double groundOr(const Fit& fit, double x, double z, double d) { return fit.groundAt ? fit.groundAt(x, z) : d; }
 // buttes-bridges.ts:32 a red mesh railing panel along a line, its posts and steel rail
 inline void meshRail(MeshBuilder& out, const V3& a, const V3& b, double h, double side) {

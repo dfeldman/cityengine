@@ -230,5 +230,45 @@
   "licence": "CC BY-SA 3.0",
   "grade": "likely",
   "why": "The one candidate showing the whole gun and its carriage."
+ },
+ "ashurbanipal": {
+  "file": "San Francisco Civic Center Historic District 09.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:San_Francisco_Civic_Center_Historic_District_09.jpg",
+  "by": "Almonroth",
+  "licence": "Public domain",
+  "grade": "likely",
+  "why": "The one close full view among the two usable pictures in the article."
+ },
+ "junipero-serra": {
+  "file": "Junípero Serra (Statue).JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Jun%C3%ADpero_Serra_(Statue).JPG",
+  "by": "Burkhard Mücke",
+  "licence": "CC BY-SA 4.0",
+  "grade": "likely",
+  "why": "The article's only picture of the statue, and the one saved with the model."
+ },
+ "philo-farnsworth": {
+  "file": "Farnsworth ldac.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Farnsworth_ldac.jpg",
+  "by": "Noukon (uploader to Commons)",
+  "licence": "Copyrighted free use",
+  "grade": "likely",
+  "why": "The article's only picture of the statue; same stand and box as the model."
+ },
+ "clemenceau": {
+  "file": "Statue Clemenceau Petit Palais Paris 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Statue_Clemenceau_Petit_Palais_Paris_4.jpg",
+  "by": "Chabe01",
+  "licence": "CC BY-SA 4.0",
+  "grade": "likely",
+  "why": "The article's only picture of the statue."
+ },
+ "genie-liberte": {
+  "file": "Genie de la bastille2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Genie_de_la_bastille2.jpg",
+  "by": "Richard Moch",
+  "licence": "FAL",
+  "grade": "likely",
+  "why": "The article's only close picture of the figure."
  }
 }

@@ -211,3 +211,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Food (notes/food-game.md): 11 redos + props redo running on ml1 until ~18:45 UTC, then judge, swap stand-ins; sway in motion and rain not seen.
 - Tests: 197 of 207 pass; suspect ride_run (another turn from step 2304, between cc11945e and b1e4e5a8); landmarks/tsport_lm 269 cases want their commits named once rocks are settled; city_furniture cite-mini new; signs, stairs SF, kerb, cloth, garden_roses.
 - Rocks (notes/rocks3.md): riprap wants a broken-stone model (off); chert nearly black, lighten; Buttes-Chaumont island and pillar never seen; two falls stones angular from 25 m; Grande Cascade.
+- Web (notes/web.md, web7): PC textures (BC) not in the pack; landmark shader swap holds 2.3-2.8 s; final pack ridden only 88 s a city; cold start, warm revisit, dawn, Mac comparison, landmarks not tested; mirrors and rooms off also on High.
