@@ -48,7 +48,7 @@ template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stal
       put(paris ? SIGN_P : SIGN_SF, (E + .42) * on, -.2, on < 0 ? M_PI : 0);
     } else { const double q = r(1); const int bar = paris ? BARRIER_P : TRESTLE;
       if (q < .34) { put(bar, 1.5 * on, .1, (on < 0 ? M_PI : 0) + .3 * (r(2) - .5)); put(cone, .5 * on, .55, 1); put(cone, -.7 * on, .52, 2); if (r(3) < .6) put(cone, -1.7 * on, .3, 3); if (r(4) < .4) put(PLATE, -.6 * on, -.1); }
-      else if (q < .54) { put(SKIP, 0, 0, 0, r(2) < .4 ? fine::Tint{.50, .27, .02} : r(2) < .7 ? fine::Tint{.05, .16, .10} : fine::Tint{.07, .12, .22}); for (double e : {-1., 1.}) put(cone, e * 2.05, .5, e); }
+      else if (q < .54) { put(SKIP, 0, 0, 0, r(2) < .4 ? fine::Tint{.50, .27, .02} : r(2) < .7 ? fine::Tint{.42, .13, .04} : fine::Tint{.17, .25, .34}); for (double e : {-1., 1.}) put(cone, e * 2.05, .5, e); }
       else if (q < .72) { for (int k = 0; k < 2 + (r(2) < .5); k++) put(BAG, -1.1 + 1.12 * k, -.3 + .2 * r(5 + k), .4 * (r(8 + k) - .5), {1, 1, 1}, r(3) < .5 ? fine::Tint{.42, .33, .20} : fine::Tint{.24, .23, .22}); put(cone, 1.95 * on, .5, 2); if (r(4) < .5) put(cone, -1.95 * on, .5, 2); }
       else if (q < .86) { put(BRICKS, .75, -.2, .15 * (r(2) - .5), brick); put(r(3) < .5 ? KERBS : BRICKS, -.75, -.25, .15 * (r(4) - .5), brick); put(cone, 1.8, .55, 1); put(cone, -1.8, .55, 1); }
       else { put(PLATE, 0, -.05); put(cone, 1.75, .55, 0); put(cone, -1.75, .55, 0); put(bar, 1.95 * on, -.3, on < 0 ? M_PI : 0); } }

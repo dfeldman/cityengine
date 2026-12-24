@@ -1,7 +1,7 @@
 // car-wear.gdshaderinc — what the street does to a vehicle: dull paint, dirt where it gathers, scratches, dents, rust. For car-real.gdshaderinc and van.gdshaderinc, in the vehicle's own frame
 // (x across, y up from the road, z forward), so it sits right on every model. Everything comes from one wear number (0 washed .. 1 a wreck: cars_port.cpp wearOf()) and one seed a car. No triangles, no pictures.
 // All numbers can be set in tune/shaders.conf as shader.car-wear.NAME. Fine things fade out by CW_NEAR to CW_NEAR2 metres, before the simpler body comes.
-const float WEAR_ON = 0.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
+const float WEAR_ON = 1.0;          // the master switch: 0 = every car as from the shop (costs nothing then)
 const float CW_NEAR = 9.0;
 const float CW_NEAR2 = 17.0;
 const float CW_MID = 24.0;

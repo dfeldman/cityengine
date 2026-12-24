@@ -148,3 +148,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - F6 Mount Sutro 37.75696,-122.45756: one dark opening beside the path, where the levelled path ends in a 1.4 m step within 0.3 m (StreetGrade has no shoulder): let the fill run out in a slope.
 - F2: look at Alexander Avenue 37.84656,-122.47838 from the saddle once.
 - Tests with stored results (grade_test, city_roads_test, city_ground_test) not run since these rules: wooden ramps, beach paths.
+- Far jumps work on the Mac (three jumps, 23 Dec); the empty city after a jump was the slow rented machine (raise its wait). F5 (camera in walls) still to be judged: do it on the Mac.
+- Look at the Bois de Boulogne's floor (wood-inside-park rule may have turned it green) and run grade_test, city_roads_test, city_ground_test.

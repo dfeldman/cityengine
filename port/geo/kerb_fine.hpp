@@ -35,11 +35,11 @@ inline void carton(Piece& m, P3 o, double hx, double hy, double hz, double yaw, 
   if (m.near() && tape) { const Mat t = m.look(PLASTIC, .56, .45, .27); m.block(o + P3{0, 2 * hy + .001, 0}, X, {0, 1, 0}, hx, .001, .024, 0, t); m.block(o + P3{0, 2 * hy - .06, 0} + X * (hx + .001), X, {0, 1, 0}, .001, .06, .024, 0, t); m.block(o + P3{0, hy * 1.1, 0} + Z * (hz + .001) + X * (hx * .3), X, {0, 1, 0}, .055, .035, .001, 0, m.look(PAINTED, .68, .67, .63)); }
 }
 inline void mattress(Piece& m) {
-  const double a = .20; const P3 X{1, 0, 0}, Y = unit({0, std::cos(a), -std::sin(a)}), Z = cross(X, Y); const Mat w = m.look(SACK, .60, .57, .50), s = m.look(SACK, .36, .40, .48), d = m.look(SACK, .43, .36, .26); const P3 c = Y * .69 + P3{0, .02, .15}; m.block(c, X, Y, .93, .69, .09, .035, w);
+  const double a = .20; const P3 X{1, 0, 0}, Y = unit({0, std::cos(a), -std::sin(a)}), Z = cross(X, Y); const Mat w = m.look(PAINTED, .60, .57, .50), s = m.look(PAINTED, .36, .40, .48), d = m.look(PAINTED, .43, .36, .26); const P3 c = Y * .69 + P3{0, .02, .15}; m.block(c, X, Y, .93, .69, .09, .035, w);
   if (m.near()) { for (double z : {-.086, .086}) m.tube({c - X * .90 - Y * .66 + Z * z, c + X * .90 - Y * .66 + Z * z, c + X * .90 + Y * .66 + Z * z, c - X * .90 + Y * .66 + Z * z, c - X * .90 - Y * .66 + Z * z}, .011, s, 5, 1); for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) m.lathe(c + X * (-.66 + .44 * i) + Y * (-.42 + .42 * j) + Z * .0905, Z, {{0, .022}, {.004, 0}}, 6, s, true); m.lathe(c + X * .28 - Y * .22 + Z * .0905, Z, {{0, .17}, {.001, 0}}, 11, d, true); }
 }
 inline void seat(Piece& m) {
-  const Mat c = m.look(SACK, .30, .13, .09), d = m.look(SACK, .36, .17, .12), k = m.look(WOOD, .16, .09, .05); m.block({0, .22, 0}, .40, .12, .38, .03, c); m.block({0, .62, -.31}, {1, 0, 0}, unit({0, 1, -.16}), .39, .36, .10, .05, c); for (double s : {-1., 1.}) m.block({s * .38, .40, .02}, .085, .20, .37, .045, c); m.block({.02, .39, .06}, {1, .05, 0}, {-.05, 1, .04}, .28, .075, .30, .045, d); if (m.near()) for (double x : {-.33, .33}) for (double z : {-.30, .30}) m.block({x, .05, z}, .025, .05, .025, 0, k);
+  const Mat c = m.look(PAINTED, .30, .13, .09), d = m.look(PAINTED, .36, .17, .12), k = m.look(WOOD, .16, .09, .05); m.block({0, .22, 0}, .40, .12, .38, .03, c); m.block({0, .62, -.31}, {1, 0, 0}, unit({0, 1, -.16}), .39, .36, .10, .05, c); for (double s : {-1., 1.}) m.block({s * .38, .40, .02}, .085, .20, .37, .045, c); m.block({.02, .39, .06}, {1, .05, 0}, {-.05, 1, .04}, .28, .075, .30, .045, d); if (m.near()) for (double x : {-.33, .33}) for (double z : {-.30, .30}) m.block({x, .05, z}, .025, .05, .025, 0, k);
 }
 /** a bicycle left at a pole, its front wheel gone, a lock round the frame */
 inline void noWheel(Piece& m) {
