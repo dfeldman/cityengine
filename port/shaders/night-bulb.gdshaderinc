@@ -4,12 +4,12 @@
 #define TRACED_DONE 1
 #endif
 #include "./bjs-common.gdshaderinc"
-const float NB_DOTS = 1.3;               // half the least width, dots
+const float NB_DOTS = 2.0;               // half the least width, dots; so small a bulb has a flat top (below), or its light would jump from dot to dot
 const vec2 NB_FAR = vec2(38.0, 85.0);    // m
 const vec2 NB_LENS = vec2(120.0, 180.0); // m: path lights go
 const float NB_GAIN = 7.0;               // a small bulb's light at night, over a street lamp's halo
 const float NB_GLASS = 0.62;             // by day: size against the glow at night
-varying vec4 vC; varying vec2 vS; varying vec3 vP;
+varying vec4 vC; varying vec3 vS; varying vec3 vP;
 uniform float night;
 uniform float fogDensity;
 void vertex() {
@@ -22,15 +22,15 @@ void vertex() {
   float h = max(a, NB_DOTS * dot_); k *= a * a / (h * h); if (k <= 0.002) h = 0.0;
   if (c.a < 0.1) k *= NB_GAIN;
   vec3 right = vec3(view[0][0], view[1][0], view[2][0]), up = vec3(view[0][1], view[1][1], view[2][1]); p += (right * UV.x + up * UV.y) * h;
-  vC = vec4(c.rgb, k); vS = UV; vP = p; POSITION = PROJECTION_MATRIX * view * vec4(p, 1.0);
+  vC = vec4(c.rgb, k); vS = vec3(UV, a / max(h, 1e-4)); vP = p; POSITION = PROJECTION_MATRIX * view * vec4(p, 1.0);
 }
 void fragment() {
-  float r = length(vS), d = length(vP - tr_eye);
+  float r = length(vS.xy), d = length(vP - tr_eye);
 #ifdef NB_DAY
   vec3 n = normalize(tr_eye - vP); float in_ = 1.0 - smoothstep(0.75, 1.0, r);
   ALBEDO = tr_air(mix(vec3(0.42), vC.rgb * 0.4, 0.3) * tr_ambient(vP, n), vP); ALPHA = in_ * min(1.0, vC.a / NB_GAIN) * 0.8;
 #else
-  float k = pow(max(0.0, 1.0 - r), 2.2) * vC.a * night * exp(-d * fogDensity);
+  float q = max(0.0, 1.0 - r * r), k = mix(q * q * 0.6, pow(max(0.0, 1.0 - r), 2.2), smoothstep(0.6, 1.0, vS.z)) * vC.a * night * exp(-d * fogDensity);
   ALBEDO = bjs_lin(vC.rgb) * k * EMIT_GAIN_POOL; ALPHA = 1.0;
 #endif
 }

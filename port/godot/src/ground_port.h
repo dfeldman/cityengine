@@ -52,6 +52,7 @@
 #include "green_feet.hpp"
 #include "square_benches.hpp"
 #include "cafe_guests.hpp"
+#include "walk_posts.hpp"
 #include "landmarks_port.h"
 #include "layers_port.h"
 #include "extras_port.h"
@@ -199,6 +200,7 @@ struct TileGround {
   std::vector<EntSpot> entSpots;  // street-entertainers.ts: the tile's acts (entertainers_port.cpp); the ride hands them to the entertainers while the tile stands
   std::vector<geo::BenchAt> benches;  // people: the tile's benches (cast_sitting.hpp puts people on some)
   std::vector<std::array<float, 3>> posts;  // people: what they walk round: x, z, radius
+  std::vector<std::array<double, 9>> terraceFronts;  // night_lights_port.h: garlands
   std::vector<DinerSeat> seats;  // terraces.ts / cafe-diners.ts: the tile's taken chairs; the ride hands them to the CrowdFleet's diners while the tile stands
   std::vector<lmk::Output::Plant> lmPlants;  // landmarks.ts:1820 the library plants the landmarks this tile owns place themselves (plants.ts addPlants), planted by the same veg job
   std::vector<double> quayTrees;  // quays.ts:307 plantWith: the lower quays' trees (x, z, height, spin, park) x n, planted by the same veg job as `quays:<key>`
@@ -215,7 +217,7 @@ struct TileGround {
 inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks, geo::City* city = nullptr) {
   geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });
   for (auto& q : marks) if (q.kind == geo::fine::SF_BIN) { const double h = q.x * 3.1 + q.z * 7.7; if (geo::fine::pick(h, 100) < 45) { q.kind = geo::fine::BIG_BELLY; static const geo::fine::Tint T[4] = {{.07, .17, .11}, {.055, .06, .065}, {.06, .15, .30}, {.19, .20, .20}}; q.a = T[geo::fine::pick(h + 5.3, 4)]; } }   // two sorts of bin on San Francisco's kerbs
-  for (const auto& q : marks) if (const float r = geo::postRadius(q.kind); r > 0) out.posts.push_back({(float)q.x, (float)q.z, r});   // people: San Francisco's pavement tables
+  geo::walkPosts(marks, [&](double x, double z, double r) { out.posts.push_back({(float)x, (float)z, (float)r}); });   // people walk round them (walk_posts.hpp)
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
   const auto make = [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind) + (kind == furn::PLAN ? "-" + std::to_string(out.parts.size()) : std::string()); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); };
   { using namespace geo::fine; for (auto& q : marks) if (q.kind == SF_BIN || q.kind == USPS_BOX || q.kind == POSTE_BOX) { const double h = q.x * 5.3 + q.z * 2.9; const double t = .92 + .04 * pick(h + 2.1, 5); static const Tint G[3] = {{.085, .235, .145}, {.07, .20, .13}, {.055, .06, .062}}; const Tint c = q.kind == SF_BIN ? G[pick(h, 3)] : q.kind == USPS_BOX ? Tint{.055, .135, .36} : Tint{.94, .73, .05}; q.a = {c[0] * t, c[1] * t, c[2] * t}; } }   // (their paint takes stickers: STUCK)
@@ -1307,6 +1309,8 @@ struct GroundMats {
       m->set_shader(shaderRaw("wires", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled")); look(m);
     } else if (p.mat == "nightBulb") {  // geo/night_lights.hpp: additive at night, pale glass by day
       m->set_shader(p.tag == "day" ? shaderRaw("night-bulb-day", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled") : shaderRaw("night-bulb", "unshaded, blend_add, cull_disabled, depth_draw_never, fog_disabled")); look(m); m->set_shader_parameter("night", (float)lk::state().NIGHT); m->set_shader_parameter("fogDensity", (float)lk::state().d.fogDensity);
+    } else if (p.mat == "pathMoon") {
+      m->set_shader(shaderRaw("path-moon", "unshaded, blend_mul, cull_disabled, depth_draw_never, fog_disabled")); look(m); m->set_shader_parameter("night", (float)lk::state().NIGHT);
     } else if (p.mat == "lampGlow") {  // render/lamp-glow.ts material(): additive, no depth write
       lamps::material(m);
     } else if (p.mat == "cartoonInst") {  // cemeteries.ts: cartoonMaterial (instanced): INSTANCE_CUSTOM is instColor (recolour where the vertex alpha is 1)
@@ -1376,6 +1380,7 @@ inline Node3D* makeNode(const Part& pt, const Ref<ShaderMaterial>& mat, const St
   MeshInstance3D* mi = memnew(MeshInstance3D);
   mi->set_name(name); mi->set_mesh(pt.mesh); if (pt.box.has_surface()) mi->set_custom_aabb(pt.box); if (pt.r0 > 0) mi->set_visibility_range_begin(pt.r0); if (pt.r1 > 0) mi->set_visibility_range_end(pt.r1);
   if (startsWith(pt.name, "arcades:fine:")) mi->set_visibility_range_end((float)gq::cfg().galleryRange);
+  if (startsWith(pt.name, "nl:")) { mi->add_to_group("night_lights"); mi->set_visible(gq::cfg().nightLights); }
   if (startsWith(pt.name, "ivy:") && gq::cfg().ivyRange > 0) mi->set_visibility_range_end((float)gq::cfg().ivyRange);  // building-ivy.ts: mobile draws the ivy of the walls near only
   if (pt.mat == "shadow" || pt.mat == "shadowSoft" || pt.mat == "shadowLeaf") { mi->add_to_group("gp_tun_hide"); mi->set_visible(false)  /* traced: the sun casts real shadows */; }  // tunnels.ts:265: no ground shadow decals while inside a bore
   if (pt.special == 1) layersRegister(pt, mi);  // a tunnel mesh: the visibility state machine toggles it

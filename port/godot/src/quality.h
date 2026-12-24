@@ -171,6 +171,7 @@ struct Cfg {
   bool parked = true;                 // the parked cars
   bool trams = true;                  // trams_port.cpp: streetcars, cable cars, trains (off: nothing to board either)
   bool lamps = true;                  // lamp_port.h: the street lamps' light after dark
+  bool nightLights = true;            // night_lights_port.h: fairy lights, garlands, path lights
   bool steam = true;                  // air_port.h: smoke from chimneys, steam from the street
   bool bags = true;                   // air_port.h: plastic bags blown about
   bool surf = true;                   // extras_port.cpp: the waves on the beaches
@@ -235,7 +236,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
-  else if (k == "steam") c.steam = v != 0; else if (k == "bags") c.bags = v != 0;
+  else if (k == "steam") c.steam = v != 0; else if (k == "nightLights") c.nightLights = v != 0; else if (k == "bags") c.bags = v != 0;
   else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayScanPx") c.rayScanPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
   else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v; else if (k == "rayGlass") c.rayGlass = (int)v; else if (k == "raySkyPx") c.raySkyPx = (int)v;
   else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;

@@ -114,7 +114,7 @@ inline void stamp(MeshBuilder& out, const MeshBuilder& part, double x, double y,
   for (uint32_t idx : part.indices) out.indices.push_back(base + idx);
 }
 
-struct Result { MeshBuilder mesh; int n = 0; std::vector<Seat> seats; std::vector<fine::Mark> fine; };   // fine: (port) the tables, chairs and planters furniture_port.h draws
+struct Result { MeshBuilder mesh; int n = 0; std::vector<Seat> seats; std::vector<fine::Mark> fine; std::vector<std::array<double, 8>> fronts; std::vector<int> rows; };   // fine: (port) the tables, chairs and planters furniture_port.h draws
 
 /**
  * :296 buildTerraces: `buildings` and `edges` are the 3x3 tiles' (nearOf), `pois` the tile's own. `heightAt` is the terrain's, `ground(x, z)` the drawn ground (see the file head).
@@ -237,6 +237,7 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
       stamp(out, b, x, ground(x, z), z, jsAtan2(B.ux, B.uz) + (rnd() - 0.5) * 0.3);
     }
     const double edge = 0.9 + (rows - 1) * 1.45 + 0.9;
+    R.fronts.push_back({B.x, B.z, B.ux, B.uz, B.nx, B.nz, along, B.depth}); R.rows.push_back(rows);   // (port) for the garlands (night_lights.hpp)
     // (port) glass wings at the ends, their dice their own: the TS's stay in step
     if (fine::collecting && along >= WING_LEAST && fine::pick(seedC + 17, 100) < WING_SHARE * 100) {
       static const fine::Tint FRAME[5] = {{.035, .038, .04}, {.05, .13, .09}, {.20, .035, .035}, {.17, .095, .05}, {.05, .08, .15}}; const fine::Tint f = FRAME[fine::pick(seedC + 23, 5)], brass{.55, .40, .16};

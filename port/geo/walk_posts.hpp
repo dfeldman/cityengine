@@ -1,6 +1,7 @@
 // walk_posts.hpp — PORT-ONLY: what people on foot walk round (sim/strollers.hpp setPosts), from the pieces noted on a tile: cafe_guests.hpp postRadius for the slim ones, and for the works, bins,
-// bags, bicycles, pots and boxes a row of circles along the piece's own foot (furniture_clear.hpp blockOf).
+// bags, bicycles, pots, benches, lamps and boxes a row of circles along the piece's own foot (furniture_clear.hpp blockOf).
 #pragma once
+#include "city_data.hpp"
 #include "cafe_guests.hpp"
 #include "furniture_clear.hpp"
 #include "furniture_fine.hpp"
@@ -9,7 +10,7 @@
 namespace geo {
 TUNE(double, WALK_PIECES, 1); TUNE(double, WALK_SLIM, .06);      // 1: the works and the kerb's things too; m at least, half a piece's thickness
 inline bool walkRound(int k) {
-  using namespace fine; if (k >= WORKS && k < WORKS + works::N) return k != WORKS + works::PLATE && k != WORKS + works::TAPE; if (k >= KERB && k < KERB + kerb::N) return k != KERB + kerb::TOPPING && k != KERB + kerb::VAN; return pots::isPot(k);
+  using namespace fine; if (k >= WORKS && k < WORKS + fine::works::N) return k != WORKS + fine::works::PLATE && k != WORKS + fine::works::TAPE; if (k >= KERB && k < KERB + fine::kerb::N) return k != KERB + fine::kerb::TOPPING && k != KERB + fine::kerb::VAN; return pots::isPot(k) || (k >= NEWS_LOW && k <= DOCK) || (k >= PARIS_BENCH && k <= STONE_BENCH) || k == LAMP_COLUMN || k == MAP_KIOSK || k == NEWSSTAND || k == MORRIS || k == DOOR_STEPS;
 }
 /** put(x, z, r) for each circle */
 template <class Put> inline void walkPosts(const std::vector<fine::Mark>& marks, const Put& put) {

@@ -1,12 +1,11 @@
 // lane_doors_test: what stands before a wall where the ground is a lane, and see-through rooms in houses too small for them. From the repo root (as poi_bays_test):
 //   bin/lane_doors_test site CITY lat lon [radius]   every house and road there: area, narrowest side, part, style, shops, walls and their kerbs
-#define main bays_test_main
+#define BAYS_MAIN bays_test_main
 #include "poi_bays_test.cpp"
-#undef main
 static double areaOf(const Flat& r) { double s = 0; const size_t m = r.size() / 2; for (size_t i = 0, j = m - 1; i < m; j = i++) s += r[j * 2] * r[i * 2 + 1] - r[i * 2] * r[j * 2 + 1]; return std::fabs(s) / 2; }
 static double segD(double x, double z, double ax, double az, double bx, double bz) { const double sx = bx - ax, sz = bz - az, t = std::clamp(((x - ax) * sx + (z - az) * sz) / std::max(1e-9, sx * sx + sz * sz), 0., 1.); return std::hypot(ax + sx * t - x, az + sz * t - z); }
 int main(int argc, char** argv) {
-  if (argc < 5) return 2;
+  if (argc < 5) return 2; loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
   tune::load("port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p, std::ios::binary); if (!f) return false; o.assign(std::istreambuf_iterator<char>(f), {}); return true; });
   const std::string mode = argv[1], city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const double lat = std::atof(argv[3]), lon = std::atof(argv[4]);
   if (mode == "site") {

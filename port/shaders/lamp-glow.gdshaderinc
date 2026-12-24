@@ -44,6 +44,7 @@ void fragment() {
 
   float k = 1.0;
   if (vColour.a <= 0.0) k = smoothstep(50.0, 110.0, vDepth);   // near by the lamps really shine (traced.gdshaderinc tr_lamps)
+  if (vColour.a < -0.1 && vColour.a > -0.5) k = mix(0.4, 1.0, smoothstep(16.0, 40.0, vDepth));   // the low lights of paths, cafe garlands (night_lights_port.h): their lamps shine only near
   if (vColour.a < -0.5) {   // strongest before the glass, gone at the sides and a few metres out; on wet ground longer and brighter
     float a = max(0.0, 1.0 - vUV.x * vUV.x), o = vUV.y;
     k = a * a * smoothstep(0.0, 0.06, o) * exp(-o * mix(4.2, 2.4, wetness)) * (1.0 - smoothstep(0.7, 1.0, o)) * mix(GLEAM_DRY, GLEAM_WET, wetness) * (1.0 - smoothstep(GLEAM_FAR * 0.6, GLEAM_FAR, vDepth));

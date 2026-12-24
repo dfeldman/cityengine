@@ -1685,7 +1685,7 @@ void RidePort::_process(double delta) {
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
     if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; m.trace->update(ax, az); eng::traceGrid(m.trace.get()); { lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
-       tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
+       nlp::sw(); tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
     if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }
 

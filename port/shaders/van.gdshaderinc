@@ -5,8 +5,8 @@
 #include "./bjs-common.gdshaderinc"
 #include "./car-people.gdshaderinc"
 #include "./car-wear.gdshaderinc"
-const float VAN_WEAR = 0.34;     // working-dirty, but cared for: from here ...
-const float VAN_WEAR2 = 0.66;    // ... to here
+const float VAN_WEAR = 0.46;     // working-dirty, but cared for: from here ...
+const float VAN_WEAR2 = 0.80;    // ... to here
 uniform float wear_paris = 1.0;
 const float LAMP_GAIN = 1.7;
 const float GLASS_F0 = 0.08;

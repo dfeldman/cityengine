@@ -134,7 +134,10 @@ static int count(const std::string& city, int N, int part, int parts) {
   return 0;
 }
 
-int main(int argc, char** argv) {
+#ifndef BAYS_MAIN
+#define BAYS_MAIN main   // (lane_doors_test.cpp includes this file)
+#endif
+int BAYS_MAIN(int argc, char** argv) {
   loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
   if (argc > 3 && std::string(argv[1]) == "count") return count(argv[2], std::atoi(argv[3]), argc > 4 ? std::atoi(argv[4]) : 0, argc > 5 ? std::atoi(argv[5]) : 1);
 

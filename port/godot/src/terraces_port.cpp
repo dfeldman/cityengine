@@ -67,6 +67,7 @@ void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   geo::fine::Collect fineOnes(furn::on());
   geo::terraces::Result r = geo::terraces::buildTerraces(buildings, edges, own->pois, hAt, ground, m.diners);
   if (r.n == 0) return;
+  for (size_t i = 0; i < r.fronts.size(); i++) { const auto& f = r.fronts[i]; out.terraceFronts.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], (double)r.rows[i]}); }
   if (!envOn("GP_OLDPOTS")) { geo::pots::terrace(r.fine, true); geo::pots::sweep(r.fine, hAt, false); }
   addFurniture(out, "terraces:" + key, r.fine);
   if (!r.mesh.indices.empty()) {

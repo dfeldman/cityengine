@@ -13,6 +13,7 @@
 #include "city_state.hpp"
 #include "clip_mesh.hpp"
 #include "land.hpp"
+#include "polygon_clipping.hpp"
 #include "refine_walls.hpp"
 #include "setts.hpp"
 #include "shore.hpp"
@@ -378,12 +379,21 @@ inline void buildAreas(City& c, TileBuild& T) {
       // (port) the park's own green runs on under all of it, a centimetre lower, and either may leave the ground by ground_conform.hpp NEAR: sunk well below, or it comes through the gravel in triangles
       static const double UNDER_GARDEN = 0.14; const auto laid = g->flatsIn(ktx, ktz); const auto covered = [&](double x, double z) { for (const GardenFlat& f : laid) { const Ring& q = f.ring; bool in = false; for (size_t i = 0, j = q.size() - 1; i < q.size(); j = i++) if ((q[i].z > z) != (q[j].z > z) && x < (q[j].x - q[i].x) * (z - q[i].z) / (q[j].z - q[i].z) + q[i].x) in = !in; if (in) return true; } return false; };
       if (!laid.empty()) for (size_t v = 0; v + 2 < T.areas.positions.size(); v += 3) { const double x = T.areas.positions[v], z = T.areas.positions[v + 2]; if (covered(x + .3, z) && covered(x - .3, z) && covered(x, z + .3) && covered(x, z - .3)) T.areas.positions[v + 1] -= UNDER_GARDEN; }
-      for (const GardenFlat& f : g->flatsIn(ktx, ktz)) {
-        const Ring piece = clipToBox(f.ring, bx0, bz0, bx0 + TILE, bz0 + TILE);
-        if (piece.size() >= 3)
-          capPolygonWithHoles(T.areas, {piece}, f.kind == "gravel" ? 0.03 : f.kind == "lawn" ? 0.045 : 0.06, GARDEN_TINT(f.kind),
-                              f.kind == "lawn" && GRASS_DETAIL > 0 ? grassCode(GRASS_TYPE_manicured) : 0, 30, AREA_MAX_EDGE);
-      }
+      // (port) gravel, lawn and bed lie 1.5 cm apart and each may leave the ground by 5 (ground_conform.hpp NEAR): laid over one another the gravel stood through the lawns in triangles. Each is cut out of what lies under it.
+      struct Laid { Ring ring; int level; std::array<double, 4> box; }; std::vector<Laid> cutters;
+      const auto levelOf = [](const GardenFlat& f) { return f.kind == "gravel" ? 0 : f.kind == "lawn" ? 1 : 2; };
+      for (const GardenFlat& f : laid) if (Laid k{clipToBox(f.ring, bx0, bz0, bx0 + TILE, bz0 + TILE), levelOf(f), {INFINITY, INFINITY, -INFINITY, -INFINITY}}; k.ring.size() >= 3) { for (const auto& q : k.ring) k.box = {std::min(k.box[0], (double)q.x), std::min(k.box[1], (double)q.z), std::max(k.box[2], (double)q.x), std::max(k.box[3], (double)q.z)}; cutters.push_back(std::move(k)); }
+      const auto closed = [](const Ring& r) { pc::Ring o; for (const auto& q : r) o.push_back({q.x, q.z}); o.push_back(o[0]); return o; };
+      const auto visible = [&](const Laid& k) {   // -> outlines with their holes
+        std::vector<pc::MultiPolygon> over; for (const Laid& o : cutters) if (o.level > k.level && o.box[0] < k.box[2] && o.box[2] > k.box[0] && o.box[1] < k.box[3] && o.box[3] > k.box[1]) over.push_back({{closed(o.ring)}});
+        std::vector<std::vector<Ring>> out; if (over.empty()) { out.push_back({k.ring}); return out; }
+        try { for (const pc::Polygon& poly : pc::difference(pc::MultiPolygon{{closed(k.ring)}}, over)) { std::vector<Ring> rs; for (const pc::Ring& r : poly) { Ring q; for (size_t i = 0; i + 1 < r.size(); i++) q.push_back({r[i][0], r[i][1]}); if (q.size() >= 3) rs.push_back(std::move(q)); } if (!rs.empty()) out.push_back(std::move(rs)); } }
+        catch (const std::exception&) { out.assign(1, {k.ring}); }   // (a ring the cutter cannot take: laid whole, as before)
+        return out;
+      };
+      for (const Laid& k : cutters) for (const auto& rings : visible(k))
+        capPolygonWithHoles(T.areas, rings, k.level == 0 ? 0.03 : k.level == 1 ? 0.045 : 0.06, GARDEN_TINT(k.level == 0 ? "gravel" : k.level == 1 ? "lawn" : "bed"),
+                            k.level == 1 && GRASS_DETAIL > 0 ? grassCode(GRASS_TYPE_manicured) : 0, 30, AREA_MAX_EDGE);
     }
   }
   // the paving landmarks asked for (`paveGround`), clipped to this tile, over every area

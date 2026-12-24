@@ -12,6 +12,7 @@ TUNE(double, WK_SMALL, 0.075);       // of the others: a few cones, a skip, bags
 TUNE(double, WK_STEEP, 0.045); TUNE(double, WK_STEEP_SMALL, 0.09);   // no set, no small one where the street is steeper
 TUNE(double, WK_SET_WALK, 0.05); TUNE(double, WK_SMALL_WALK, 0.10);   // the same of the 5 m steps along San Francisco's broad pavements (most fall out: driveways, trees)
 TUNE(double, WK_WALK, 2.95); TUNE(double, WK_KERB, 0.18);   // m of pavement it takes; m from the kerb to the works
+TUNE(double, WK_LINE, 0.95);         // m from the middle line of a street to any piece
 TUNE(double, WK_ROOM, 26);           // m from a set to any other works
 inline double draw(double id, unsigned salt) { uint32_t h = (uint32_t)(int64_t)id ^ (salt * 2654435761u); h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; h ^= h >> 16; return h / 4294967296.0; }
 /** San Francisco: places on the kerb side of broad pavements, already chosen (works 1 or 3); needs pots::ready() of the tile */
@@ -39,7 +40,7 @@ template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stal
   using namespace fine::works; for (const Stall& s : st) { if (s.works != 1 && s.works != 3) continue; const double mid = s.works == 1 ? s.run / 2 : 0, yaw = std::atan2(s.ux, s.uz);
     // a: m along the street from the middle; o: m towards the lane; t: turned
     const auto put = [&](int k, double a, double o, double t = 0, fine::Tint A = {1, 1, 1}, fine::Tint B = {1, 1, 1}) { const double u = a + mid, w = -s.side * o * (s.lift > 0 ? .8 : 1), x = s.x + s.ux * u - s.uz * w, z = s.z + s.uz * u + s.ux * w; fine::Mark m; m.kind = fine::WORKS + k; m.x = x; m.z = z; m.y = height(x, z) + s.lift; m.yaw = yaw + t; m.a = A; m.b = B;
-      for (const auto& g : pots::keep().gates) if (pots::inGate(g, x, z, .3)) return; for (const auto& W : pots::keep().ways) { m.wide = 0; if (fence::wayOff(m, {W}) < (W.half < 1.7 ? .45 : -2.05)) return; m.wide = 1; } out.push_back(m); };   // (a path that leaves the kerb here, a door on a narrow pavement: that piece stays away)
+      for (const auto& g : pots::keep().gates) if (pots::inGate(g, x, z, .3)) return; for (const auto& W : pots::keep().ways) { m.wide = 0; if (fence::wayOff(m, {W}) < (W.half < 1.7 ? .45 : std::max(-2.05, WK_LINE - W.half))) return; m.wide = 1; } out.push_back(m); };   // (a path that leaves the kerb here, a door on a narrow pavement: that piece stays away)
     const auto r = [&](unsigned k) { return draw(s.id, 40 + k); }; const int cone = paris ? CONE_P : CONE_SF; const double Q = M_PI / 2, on = std::cos(s.heading - yaw) > 0 ? -1 : 1;   // on: the end traffic comes from
     const fine::Tint brick = paris ? fine::Tint{.36, .33, .29} : fine::Tint{.36, .13, .08}, loo = paris ? fine::Tint{.05, .20, .12} : r(9) < .5 ? fine::Tint{.04, .15, .36} : fine::Tint{.03, .24, .22};
     if (s.works == 1) { const double E = mid + 1.95; const bool hut = r(1) < .35; put(TRENCH, -.9 * on, -.12, 0); put(HEAP, (hut ? 1.55 : 1.75) * on, -.05, r(2) * 6.28); put(r(3) < .5 ? KERBS : BRICKS, 3.35 * on, -.15, .12 * (r(4) - .5), brick); if (hut) put(TOILET, -3.35 * on, -.3, -s.side * Q, loo);

@@ -10,6 +10,7 @@ TUNE(double, KL_ON, 1);              // the master switch: 0 lays nothing (GP_NO
 TUNE(double, KL_WALK, 1.5);          // m that stay free for walkers beside every piece
 TUNE(double, KL_KERB, 0.14);         // m from the kerb's edge to a piece
 TUNE(double, KL_CORNER, 3.5); TUNE(double, KL_CROSS, 1.8);   // m kept from a junction's mouth and from a mapped crossing (their ramps)
+TUNE(double, KL_SURE, 0.85);         // m from any mapped line to the true foot of a piece
 TUNE(double, KL_LINE, 0.95);         // m either side of a mapped pavement's middle (pot_places.hpp PP_WALK)
 TUNE(double, KL_DAY, 0.30); TUNE(double, KL_DAY_CELL, 260);  // of San Francisco's districts: today is collection day; m, how big one is
 TUNE(double, KL_ROW, 0.80);          // of the houses on such a day: their carts at the kerb
@@ -114,6 +115,8 @@ inline std::vector<Mark> lay(const std::string& key, const std::vector<Mark>& st
   const double share = s.paris ? KL_BIKE_PARIS : s.mission ? KL_BIKE_MISSION : KL_BIKE_SF; const auto lock = [&](double x, double z, double r, double p, int salt) { if (draw(x, z, salt) >= p) return; const Kerb k = kerbOf(s, x, z); if (k.off > 3.5 || k.off < .05) return; const Block post{x, z, 0, r, r}; for (double e : {1., -1.}) { const double o = e * (r + .19); if (L.bike(x + k.nx * o + k.nz * .15, z + k.nz * o - k.nx * .15, k.nz, -k.nx, k.nx, k.nz, &post, salt + 1)) return; } };
   for (const Mark& m : street) if (m.kind == LAMP_COLUMN || m.kind == LANTERN || m.kind == METER || m.kind == SIGNAL_PARIS || m.kind == HORODATEUR) lock(m.x, m.z, m.kind == METER ? .05 : m.kind == HORODATEUR ? .2 : .09, share, 90); else if (m.kind == HOOP) { bool has = false; for (const Mark& q : street) has |= q.kind >= BIKE && q.kind <= BIKE_STEP_BASKET && std::hypot(q.x - m.x, q.z - m.z) < 1.1; if (!has && draw(m.x, m.z, 94) < KL_BIKE_RACK) { const Kerb k = kerbOf(s, m.x, m.z); const Block post = blockOf(m); const double ux = std::cos(m.yaw), uz = -std::sin(m.yaw); if (k.off < 6) L.bike(m.x + uz * .15, m.z - ux * .15, ux, uz, k.nx, k.nz, &post, 95); } }
   for (size_t i = 0; i + 4 < trees.size(); i += 5) lock(trees[i], trees[i + 1], .20, share * KL_BIKE_TREE, 97);
+  { std::vector<std::pair<double, double>> gone; const auto near = [&](const Mark& m) { const Block b = fine::blockOf(m); const double c = std::cos(b.yaw), n = std::sin(b.yaw); for (double i : {-1., 0., 1.}) for (double j : {-1., 0., 1.}) { const double x = b.x + i * b.hx * c + j * b.hz * n, z = b.z - i * b.hx * n + j * b.hz * c; for (const Edge& e : s.edges) if (onto(e, x, z) < KL_SURE) return true; for (const Edge& e : s.crossings) if (onto(e, x, z) < KL_SURE) return true; } return false; };   // the piece's true foot, handlebars and all, clear of every mapped line; what lies on it goes too
+    for (const Mark& m : out) if (m.kind != fine::KERB + fine::kerb::VAN && near(m)) gone.push_back({m.x, m.z}); out.erase(std::remove_if(out.begin(), out.end(), [&gone](const Mark& m) { for (const auto& g : gone) if (std::hypot(g.first - m.x, g.second - m.z) < .3) return true; return false; }), out.end()); }
   std::lock_guard<std::mutex> l(mu); if (done.size() > 700) done.clear(); done[key] = out; return out;
 }
 } }  // namespace geo::kerb_life

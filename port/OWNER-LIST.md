@@ -96,3 +96,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - Owner, 23 Dec: 37.770515,-122.386548 buildings stand right on the street without a sidewalk, and their OPEN doors stand in the traffic. No door may open into a lane, in either city; is a sidewalk missing there?
 - Owner, 23 Dec: 37.769623,-122.385816 a tiny building still has a rendered interior (C4).
 - Owner, 23 Dec: "the open doors overall in shops look kinda bad": close looks in both cities; real leaf (thickness, frame, glass, handle, hinge side, inward swing, floor and threshold behind it), fewer of them. After the doors-into-traffic helper (same files).
+- Owner, 23 Dec (second time): desktop against bikenyc: "something is odd about our color grading. everything is considerably brighter and more washed out in our version."
+- Owner, 23 Dec (again): boarded an Embarcadero streetcar at Fisherman's Wharf "and again it did not move at all".
+- Owner, 23 Dec, on the iPhone: many textures missing, "looks like riding on flat green" (missing shaders; being collected).
+- LATER, only once things change less quickly (owner, 23 Dec): tidy the file tree: builds are everywhere (~/CityRide, ~/cr-web-frozen, build/*, port-test worktree), everything lives in a worktree off the main branch, and not every asset may be in assetmgr. First an inventory and a plan for the owner's yes; delete or move nothing before that.

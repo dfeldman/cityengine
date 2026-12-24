@@ -155,3 +155,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Furniture rest (furniture-look.md, cameras there): Luxembourg grass through paths (second cure unseen), San Francisco pieces after the rust cure (terminal, stoop, basket, container), Morris domes, lamp bases, shelter panels, tree guards, sanisette door side.
 - People's carried things (people.md): look at the colours after the winding fix (GP_LINEUP test row), then real walkers and cyclists in both cities; frame time with/without GP_NOCARRY=1; memory of the six runner bodies.
 - GOAL (owner, 23 Dec 21:05, until 24 Dec 21:05): all outstanding projects done, and Mac, WASM/Chrome and iOS builds functional.
+- Car wear (cars.md): close look 2-3 m, a moving car, buses/taxis/police; Paris has 11 % shabby instead of 5; Mac frame time.

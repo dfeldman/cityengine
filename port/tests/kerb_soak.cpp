@@ -8,6 +8,7 @@
 #include "city_buildings.hpp"
 #include "walk_posts.hpp"
 #include "datafs.hpp"
+#include "green_feet.hpp"
 #include "kerb_life.hpp"
 #include "works.hpp"
 #include "sim/strollers.hpp"
@@ -25,8 +26,9 @@ struct Kerb {   // the tiles' pieces, kept for the whole ride
     BuildingsEnv env; env.city = &cd; env.galleries = true; std::map<std::string, MeshBuilder> by; door_side::Side S; S.paris = paris; { door_side::Collect on(&S); buildingsStep(env, key, by); }
     pots::doors(S.marks, paris); pots::ready(cd, key, env.nearEdges, S); pots::sweep(S.marks, h, false); { std::vector<fine::Mark> more; pots::street(more, S, nullptr, h); S.marks.insert(S.marks.end(), more.begin(), more.end()); } kerb_life::ready(cd, key, env.nearEdges, S);
     auto sts = stallsIn(*city, key); works::claim(sts); if (!paris) works::walkSide(*city, key, sts); std::vector<fine::Mark> wk; works::lay(wk, sts, paris, h); kerb_life::vans(sts); for (Stall& s : sts) if (s.occupied) stalls[{x, z}].push_back(s);
-    FurnitureOut F; std::string err; std::vector<fine::Mark> st; { fine::Collect on(true); buildTileFull(*city, key, F, &err); st = fine::take(F.furniture); fine::COURTS.clear(); } static const std::vector<double> none; const auto* tl = city->plantingsIn.find(key); const auto kl = kerb_life::lay(key, st, tl ? *tl : none);
-    const auto put = [&](const std::vector<fine::Mark>& ms, long& n) { for (const auto& m : ms) { if ((kerb_life::flat(m.kind) && !walkRound(m.kind)) || m.kind == fine::COVER_PARIS || m.kind == fine::WORKS + fine::works::PLATE || m.kind == fine::KERB + fine::kerb::TOPPING) continue; n++; S0.push_back({fine::blockOf(m), m.kind}); } geo::walkPosts(ms, [&](double a, double b, double r) { posts[{x, z}].push_back({(float)a, (float)b, (float)r}); }); };
+    FurnitureOut F; std::string err; std::vector<fine::Mark> st; { fine::Collect on(true); TileBuild T = buildTileFull(*city, key, F, &err); st = fine::take(F.furniture); st.insert(st.end(), fine::COURTS.begin(), fine::COURTS.end()); fine::COURTS.clear(); feet::settle(T, *city, st); fence::beds(paris, st); fine::clear(st, {}, F.signalKerb ? std::function<bool(double, double)>([&](double a, double b) { return F.signalKerb->inside(a, b, 0.3); }) : nullptr); }   // (as ground_port.h clearFurniture, less the metro stairs)
+     static const std::vector<double> none; const auto* tl = city->plantingsIn.find(key); const auto kl = kerb_life::lay(key, st, tl ? *tl : none);
+    const auto put = [&](const std::vector<fine::Mark>& ms, long& n) { for (const auto& m : ms) { if ((kerb_life::flat(m.kind) && !walkRound(m.kind)) || m.kind == fine::LANTERN || m.kind == fine::DOOR_LAMP || m.kind == fine::TREE_PIT || m.kind >= fine::BED_STEEL && m.kind <= fine::BED_BRICK || m.kind == fine::WORKS + fine::works::PLATE || m.kind == fine::KERB + fine::kerb::TOPPING) continue; n++; S0.push_back({fine::blockOf(m), m.kind}); } geo::walkPosts(ms, [&](double a, double b, double r) { posts[{x, z}].push_back({(float)a, (float)b, (float)r}); }); };
     put(wk, nWorks); put(kl, nKerb); put(S.marks, nDoor); put(st, nStreet); }
 };
 static std::string nm(int k) { return std::string(fine::nameOf(k)) + "#" + std::to_string(k); }
