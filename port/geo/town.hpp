@@ -23,6 +23,10 @@ TUNE(double, LANE_ON, 3.0); TUNE(double, LANE_EVERY, 9.0); TUNE(double, LINE_W, 
 TUNE(double, STOP_W, 0.45); TUNE(double, STOP_GAP, 1.2); TUNE(double, CROSS_WIDE, 3.4);   // m: a stop line's width, from the crosswalk to it; a crosswalk we lay ourselves
 TUNE(double, CROSS_OUT, 0.6);        // m from the junction's mouth to such a crosswalk
 TUNE(double, CROSS_SEEK, 11);        // m out from the mouth in which a mapped crossing counts as that arm's
+TUNE(double, ARM_FAR, 40);           // m beyond the mouth an arm is followed through the map's cuts
+TUNE(double, WORD_GAP, 1.2); TUNE(double, WORD_H, 2.4); TUNE(double, WORD_W, 1.9);   // m: from the stop line to the word STOP; its height along the street, its width
+TUNE(double, CENTRE_SMALL, 11.6);    // m of carriageway from which a residential street or a lane has the double yellow (nearly all are 9 m: none)
+TUNE(double, CENTRE_DOWN, 0.3);      // or this far downtown (heat)
 inline bool on() { static const bool v = std::getenv("GP_NOTOWN") == nullptr; return v; }
 inline double cell(int x, int z) { return x < HX || z < HZ || x >= HX + HW || z >= HZ + HD ? 0 : (HEAT[z - HZ][x - HX] - '0') / 10.0; }
 /** floor area over ground here, smooth from tile to tile (the city's metres) */
@@ -33,6 +37,8 @@ inline double heat(double x, double z) { if (!on()) return 0; const double t = s
 inline double cars(double x, double z) { return 1 + (CARS_DOWN - 1) * heat(x, z); }
 inline double taxis(double x, double z) { return 1 + (TAXI_DOWN - 1) * heat(x, z); }
 inline double folk(double x, double z) { return !on() ? 1 : FOLK_CITY + (FOLK_DOWN - FOLK_CITY) * heat(x, z); }
+/** has a two-way street the double yellow? The through streets have; of the small ones the wide, those with a bus or bicycle lane, and downtown */
+inline bool centred(const std::string& kind, double width, int paint, double x, double z) { return (kind != "residential" && kind != "unclassified" && kind != "living_street") || width >= CENTRE_SMALL || (paint & 3) || heat(x, z) >= CENTRE_DOWN; }
 inline bool paved(int tx, int tz) { return on() && cell(tx, tz) >= PAVE_FROM; }
 /** the sides of a San Francisco street with cars parked at the kerb: 1 the right one (as its line runs), 2 the left. busSide, paint: the tile's own bits, 0 where they are not known (the traffic) */
 inline int bays(double width, double walk, bool oneway, const std::string& kind, const std::string& name, int busSide = 0, int paint = 0) {

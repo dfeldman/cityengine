@@ -2,7 +2,6 @@
 // so riding draws the streaks out toward the rider by itself. Light: the sky's, and the lamps and headlights it passes (their cones show). Nothing under a roof: the height grid says so.
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
-#include "./traced.gdshaderinc"
 uniform vec3 shift;        // how far the drops have come against the eye, modulo 72 m (all boxes divide it)
 uniform vec3 vel;          // their way against the eye, m/s
 uniform float open_s;      // s: how long the eye holds a drop: the streak's length

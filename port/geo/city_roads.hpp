@@ -522,34 +522,66 @@ inline void townLines(City& c, TileBuild& T, const PackedEdge& e, const std::vec
     for (double s : {b.s, b.s + town::BAY_LONG - 0.1}) { bar(s, s + 0.1, in, in + b.side * 0.9); bar(jsMax(0, s - 0.35), s + 0.45, in, in - b.side * 0.1); }   // the T between two meters
   }
 }
-inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const std::string& crossings) {
-  for (double id : X.lights) {
-    const Junction* n = c.nodes.find(id); if (!n || n->park) continue; int drive = 0; for (const Arm& a : n->arms) if (!a.foot && a.half >= 2.7) drive++; if (drive < 2) continue;
-    for (const Arm& a : n->arms) {
-      if (a.foot || a.half < 2.7 || a.raised) continue; const PackedEdge* me = nullptr; for (const PackedEdge* e : T.aroundEdges) if (e->id == a.edgeId) { me = e; break; } if (!me || me->bridge || me->tunnel || me->kind == "service") continue;
-      const double R = c.cutback(id), L = lengthOf(pts2(me->points)); if (L < R + CROSS_LEAST) continue;
-      double best = INFINITY; for (const PackedEdge* e : T.aroundEdges) if (e->crossing) { const auto q = pts2(e->points); for (size_t i = 1; i < q.size(); i++) {   // where a mapped crossing cuts the arm's middle
-        const double ax = q[i - 1].x - n->at.x, az = q[i - 1].z - n->at.z, bx = q[i].x - n->at.x, bz = q[i].z - n->at.z, sa = -ax * a.uz + az * a.ux, sb = -bx * a.uz + bz * a.ux; if (sa * sb > 0 || std::fabs(sa - sb) < 0.5) continue;
-        const double t = sa / (sa - sb), d = (ax + (bx - ax) * t) * a.ux + (az + (bz - az) * t) * a.uz; if (d > 0.5 && d < R + town::CROSS_SEEK) best = jsMin(best, d); } }
-      const bool mapped = best < INFINITY; const double d = mapped ? best : R + town::CROSS_OUT + town::CROSS_WIDE / 2, wide = mapped ? 3.0 : (double)town::CROSS_WIDE;
-      const auto at = [&](double along, double left) { return CityPoint{n->at.x + a.ux * along - a.uz * left, n->at.z + a.uz * along + a.ux * left}; };
-      if (!mapped && crossings != "none" && n->walk >= 0.5) { const std::vector<CityPoint> q{at(d, -a.half + 0.3), at(d, a.half - 0.3)}; zebra(T.markings, q, town::CROSS_WIDE, 0.6, 0.6); town::note(town::CROSS, q); }
-      if (!a.arrives) continue; const double s0 = d + wide / 2 + town::STOP_GAP, s1 = s0 + town::STOP_W; if (s1 > L - 3) continue;
-      const double l0 = me->oneway ? -a.half + 0.4 : 0.25, l1 = a.half - 0.4;   // who comes in drives on the right: seen from the junction that is the left of the arm
+// The map cuts a street in two at every crosswalk, driveway and split: an arm is followed through such nodes to the next true junction, and only there do the lines stop.
+struct TownNet { std::unordered_map<double, std::vector<const PackedEdge*>> at; std::vector<const PackedEdge*> cross; };
+inline bool townDrives(const PackedEdge& e) { return !e.foot && e.width >= 5.4 && e.kind != "service" && e.kind != "track"; }
+inline TownNet townNet(const TileBuild& T) { TownNet n; for (const PackedEdge* e : T.aroundEdges) { if (e->crossing) n.cross.push_back(e); n.at[e->a].push_back(e); if (e->b != e->a) n.at[e->b].push_back(e); } return n; }
+inline std::vector<const PackedEdge*> townArms(const TownNet& N, double id) { std::vector<const PackedEdge*> v; if (const auto i = N.at.find(id); i != N.at.end()) for (const PackedEdge* e : i->second) if (townDrives(*e)) v.push_back(e); return v; }
+struct TownArm { std::vector<CityPoint> pts; double half = 0, cross = 0, wide = 0, stop = 0; bool mapped = false, room = false; };   // pts: from the junction outwards; m along it: the crosswalk's middle, where the stop line begins
+inline TownArm townArm(City& c, const TownNet& N, double id, const PackedEdge& first) {
+  TownArm A; A.half = first.width / 2; const double R = c.cutback(id); const PackedEdge* e = &first; double node = id, len = 0;
+  for (int hop = 0; hop < 12; hop++) {
+    auto q = pts2(e->points); if (e->a != node) std::reverse(q.begin(), q.end()); if (q.size() < 2) break; if (!A.pts.empty()) q.erase(q.begin()); A.pts.insert(A.pts.end(), q.begin(), q.end()); len = lengthOf(A.pts);
+    node = e->a == node ? e->b : e->a; if (len > R + town::ARM_FAR) break; const auto next = townArms(N, node); if (next.size() != 2) break; e = next[0] == e ? next[1] : next[0];
+  }
+  double best = INFINITY, run = 0; for (size_t i = 1; i < A.pts.size() && run < R + town::CROSS_SEEK; i++) { const CityPoint a = A.pts[i - 1], b = A.pts[i]; const double L = std::hypot(b.x - a.x, b.z - a.z); if (L < 1e-6) continue; const double ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
+    for (const PackedEdge* x : N.cross) { const auto& p = x->points; for (size_t k = 2; k + 1 < p.size(); k += 2) {   // where a mapped crossing cuts the arm's middle, or ends on it
+      const double ax = p[k - 2] - a.x, az = p[k - 1] - a.z, bx = p[k] - a.x, bz = p[k + 1] - a.z, sa = -ax * uz + az * ux, sb = -bx * uz + bz * ux; if ((sa > 0.3 && sb > 0.3) || (sa < -0.3 && sb < -0.3) || std::fabs(sa - sb) < 0.5) continue;
+      const double t = std::clamp(sa / (sa - sb), 0.0, 1.0), d = (ax + (bx - ax) * t) * ux + (az + (bz - az) * t) * uz; if (d > -0.3 && d < L + 0.3 && run + d > 0.5 && run + d < R + town::CROSS_SEEK) best = jsMin(best, run + d); } }
+    run += L; }
+  A.mapped = best < INFINITY; A.wide = A.mapped ? 3.0 : (double)town::CROSS_WIDE; A.cross = A.mapped ? best : R + town::CROSS_OUT + town::CROSS_WIDE / 2; A.stop = A.cross + A.wide / 2 + town::STOP_GAP; A.room = len >= R + CROSS_LEAST && A.stop + town::STOP_W < len - 3; return A;
+}
+/** 1 lights, 2 stop signs on every arm, 3 stop signs on the lesser arms (city_state.hpp lightsIn, sim/signals.hpp control: the same rules, the same for each tile that looks), 0 neither */
+inline int townControl(City& c, const TownNet& N, const RoadCtx& X, double id) {
+  if (X.lights.count(id)) return 1; const Junction* n = c.nodes.find(id); if (!n || n->park) return 0; int three = 0; for (const Arm& a : n->arms) if (!a.foot && a.half >= 3) three++; if (three >= 3 && n->walk >= 1.2) return 1;
+  const auto v = townArms(N, id); if (v.size() < 3) return 0; std::vector<double> w; for (const PackedEdge* e : v) w.push_back(e->width); std::sort(w.rbegin(), w.rend()); return w[1] >= w[2] * 1.35 ? 3 : 2;
+}
+/** how far from its end a street's lines stop: at the stop line; nowhere where the map only cut the street in two */
+inline double townCut(City& c, const TownNet& N, const RoadCtx& X, double id, const PackedEdge& e) {
+  const auto v = townArms(N, id); if (v.size() == 2) { for (const PackedEdge* x : N.at.at(id)) if (x->crossing) return 1.5 + town::STOP_GAP + town::STOP_W; return 0; }
+  const double plain = c.cutback(id) + 2.5; if (v.size() < 3 || !townDrives(e)) return plain; const int k = townControl(c, N, X, id); if (!k) return plain; const TownArm A = townArm(c, N, id, e); return A.room && (A.mapped || X.lights.count(id)) ? jsMax(plain, A.stop + town::STOP_W) : plain;
+}
+inline void townStopWord(TileBuild& T, const std::vector<CityPoint>& pts, double s, double left) {   // STOP, read by who drives towards the junction: its foot is the far end, its right the arm's left
+  static const double G[4][5][4] = {{{0, 0, 1, .14}, {.72, .14, 1, .43}, {0, .43, 1, .57}, {0, .57, .28, .86}, {0, .86, 1, 1}}, {{.36, 0, .64, .86}, {0, .86, 1, 1}, {}, {}, {}}, {{0, 0, 1, .14}, {0, .14, .28, .86}, {.72, .14, 1, .86}, {0, .86, 1, 1}, {}}, {{0, 0, .28, 1}, {.28, .43, 1, .57}, {.72, .57, 1, .86}, {.28, .86, 1, 1}, {}}};
+  const double W = town::WORD_W, H = town::WORD_H, lw = W / 4 * 0.74; const auto at = [&](double x, double y) { const LinePoint p = alongLine(pts, s + H * (1 - y)); const double l = left - W / 2 + x; return V3{p.x - p.uz * l, 0.064, p.z + p.ux * l}; };
+  for (int i = 0; i < 4; i++) for (const auto& r : G[i]) if (r[2] > 0) { const double x0 = i * W / 4 + r[0] * lw, x1 = i * W / 4 + r[2] * lw; T.markings.quad({at(x0, r[3]), at(x0, r[1]), at(x1, r[1]), at(x1, r[3])}, {0, 1, 0}, {V2{0, 0}, V2{0, 1}, V2{1, 1}, V2{1, 0}}, V3c{0.88, 0.87, 0.82}, 0); }
+}
+inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const TownNet& N, const std::string& crossings) {
+  const auto* ids = c.nodesIn.find(T.k); if (!ids) return;
+  for (double id : *ids) {
+    const Junction* n = c.nodes.find(id); if (!n || n->park) continue; const auto arms = townArms(N, id); const bool lit = X.lights.count(id) > 0; if (arms.size() < (lit ? 2 : 3)) continue; const int kind = townControl(c, N, X, id); if (!kind) continue;
+    std::vector<double> ws; for (const PackedEdge* e : arms) ws.push_back(e->width); std::sort(ws.rbegin(), ws.rend());
+    for (const PackedEdge* me : arms) {
+      if (me->bridge || me->tunnel || me->a == me->b || c.raisedIds.has(me->id)) continue; const TownArm A = townArm(c, N, id, *me); if (!A.room) continue;
+      const auto at = [&](double along, double left) { const LinePoint p = alongLine(A.pts, along); return CityPoint{p.x - p.uz * left, p.z + p.ux * left}; };
+      if (lit && !A.mapped && crossings != "none" && n->walk >= 0.5) { const std::vector<CityPoint> q{at(A.cross, -A.half + 0.3), at(A.cross, A.half - 0.3)}; zebra(T.markings, q, town::CROSS_WIDE, 0.6, 0.6); town::note(town::CROSS, q); }
+      if ((me->oneway && me->b != id) || (kind == 3 && me->width >= ws[1])) continue;
+      const double s0 = A.mapped || lit ? A.stop : c.cutback(id) + town::STOP_GAP, s1 = s0 + town::STOP_W, l0 = me->oneway ? -A.half + 0.4 : 0.25, l1 = A.half - 0.4;   // who comes in drives on the right: seen from the junction that is the left of the arm
       const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0);
       town::note(town::STOP, std::vector<CityPoint>{at(s0, (l0 + l1) / 2)});
+      if (kind >= 2 && lengthOf(A.pts) > s1 + town::WORD_GAP + town::WORD_H + 2) townStopWord(T, A.pts, s1 + town::WORD_GAP, me->oneway ? 0 : jsMin(l1 / 2 + 0.12, 1.7));
     }
   }
 }
 // ---- S6 (city.ts:4464-4573) ----
 inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
   const std::string centreLine = c.region["centreLine"].type == Json::Str ? c.region["centreLine"].s : ""; const bool town_ = c.regionId == "san-francisco" && town::on();
-  if (town_) townJunctions(c, T, X, c.region["crossings"].type == Json::Str ? c.region["crossings"].s : "");
+  const TownNet net = town_ ? townNet(T) : TownNet{}; if (town_) townJunctions(c, T, X, net, c.region["crossings"].type == Json::Str ? c.region["crossings"].s : "");
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
     if (e.foot || (e.width < 5.4 && !(e.paint && e.kind == "busway"))) continue;
     const auto full = pts2(e.points);
-    const auto pts = slice(full, c.cutback(e.a) + 2.5, c.cutback(e.b) + 2.5);
+    const auto pts = town_ ? slice(full, townCut(c, net, X, e.a, e), townCut(c, net, X, e.b, e)) : slice(full, c.cutback(e.a) + 2.5, c.cutback(e.b) + 2.5);
     const auto paintPts = e.paint ? slice(full, 3, 3) : std::vector<CityPoint>{};
     if (e.paint && (e.paint & 1) && e.kind == "busway" && paintPts.size() >= 2) dashedLine(T.markings, paintPts, 0, 0.058, e.width + 0.2, 1, 1, BUS_RED);
     if (e.paint && e.width >= 5 && paintPts.size() >= 2) {
@@ -564,13 +596,14 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
       }
     }
     if (e.width < 5.4) continue;
-    if (pts.size() < 2 || lengthOf(pts) < 6) continue;
+    if (pts.size() < 2 || lengthOf(pts) < (town_ ? 2 : 6)) continue;
     const bool parkLane = e.park && e.width < 9;
     if (!parkLane) {
       if (centreLine == "doubleYellow") {
         const bool trackStreet = e.name && (*e.name == "Market Street" || *e.name == "The Embarcadero");
-        if (!e.oneway && !trackStreet) for (double side : {-1.0, 1.0}) dashedLine(T.markings, pts, side * 0.1, 0.063, 0.1, 1, 1, YELLOW);
-        if (!e.oneway && !trackStreet) town::note(town::CENTRE, pts);
+        const bool centre = !e.oneway && !trackStreet && (!town_ || town::centred(e.kind, e.width, e.paint, pts[0].x, pts[0].z));
+        if (centre) for (double side : {-1.0, 1.0}) dashedLine(T.markings, pts, side * 0.1, 0.063, 0.1, 1, 1, YELLOW);
+        if (centre) town::note(town::CENTRE, pts);
       } else {
         dashedLine(T.markings, pts, 0, 0.063, 0.12, 3, 9);
       }
@@ -701,6 +734,7 @@ inline void finishMarkings(City& c, TileBuild& T) {
   }
   if (T.markings.indices.size() / 3 > 0 && !c.off.count("roads")) {
     paintOnSetts(c, T);
+    if (c.regionId == "san-francisco" && town::on()) for (size_t i = 3; i < T.markings.colors.size(); i += 4) { auto& a = T.markings.colors[i]; if (a == 0) a = 0.25; else if (a < -0.5) a -= 100; }   // PORT-ONLY: kept paint, worn little and evenly (shaders/road-paint)
     { auto d = c.terrain->drapeSteps(T.markings.positions); while (d.step()) {} }
     T.push("markings:" + T.k, GROUP::road, "cartoonStatic", std::move(T.markings));  // (m.position.y = 0.06: a transform, not in the vertex data)
   }
@@ -815,7 +849,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
-  if (bankclose::ON && c.regionId != "paris") bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k);
+  if (bankclose::ON && c.regionId != "paris") bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain);
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif

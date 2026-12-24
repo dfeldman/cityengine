@@ -2,7 +2,6 @@
 // its second: size (m), life (s), fall (m). INSTANCE_CUSTOM: born (s, the clock of `now`), kind, seed, strength.
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
-#include "./traced.gdshaderinc"
 uniform float now;
 uniform float gain;
 varying vec3 vP;

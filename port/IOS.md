@@ -98,7 +98,9 @@ Without bounced light a street gets a fixed share of the open sky instead (`STRE
 ## Thin bodies far off
 
 LOW and MIDDLE draw cars and people much farther than before, as thin bodies made at load from the simplest model (`geo/far_form.hpp`: a car 380 triangles with its own paint, glass and round wheels; a person 240 with bones and clothes; no shadow). `carNear` / `folkNear` end the full bodies sooner, and whoever is behind the eye is left out (`godot/src/far_view.h`): that pays for it.
-No new shader. HIGH has none yet (its fields are 0: as before). `carThin = 0`, `folkThin = 0` switch it off. State, numbers and what is open (the fences round tree beds too): `build/live/notes/far-forms.md`.
+No new shader. HIGH has none yet (its fields are 0: as before). `carThin = 0`, `folkThin = 0` switch it off. State, numbers and what is open: `build/live/notes/far-forms.md`.
+
+The flashing iron round street trees: bars of 5 to 9 mm under one pixel at half scale, and beyond 20 m a dot pattern fixed to the screen. LOW and MIDDLE now have rails and posts broad enough for a pixel (`bedBars bedFar fenceNear fencePlain`); garden fences and park rails get broad bars from `fenceNear` on. No shader changed. Pictures at `--phone=low` on the rented Linux card, not yet on the phone. State: `build/live/notes/tree-fences.md`.
 
 ## Measuring
 
