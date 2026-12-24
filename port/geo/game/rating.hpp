@@ -5,11 +5,14 @@
 #include <string>
 #include <vector>
 #include "delivery.hpp"
+#include "../tune.hpp"
 namespace geo {
 namespace game {
 struct Rating { int stars = 0; double fee = 0, tip = 0; std::string line; };
 constexpr double PARIS_TIME_FACTOR = 1.8, STEADY_PACE = 6.5;   // delivery.ts:500; game.ts:2316 (times the mode's speedup)
-inline double expectedSeconds(double metres, double pace, bool paris) { return (metres * 1.35 / pace + 15) * (paris ? PARIS_TIME_FACTOR : 1); }
+TUNE(double, DELIVERY_TIME, 3);        // (owner: "at least triple the target time": the rider meets red lights, hills and tired legs) times the old target
+TUNE(int, DELIVERY_BUMP_STARS, 1);      // the most stars that bumps can cost: small collisions may slide
+inline double expectedSeconds(double metres, double pace, bool paris) { return (metres * 1.35 / pace + 15) * (paris ? PARIS_TIME_FACTOR : 1) * DELIVERY_TIME; }
 inline double payHalf(double v) { return std::floor(v * 2 + 0.5) / 2; }   // Math.round
 inline double payBoost(int level) { return 1 + 0.25 * (std::max(1, level) - 1); }
 inline double feeFor(double metres, int level) { return payHalf((3 + 2 * metres / 1000) * payBoost(level)); }
@@ -28,7 +31,7 @@ inline const std::vector<std::string>& ateLines(bool paris) {
 inline const std::string& pickLine(const std::vector<std::string>& l, double pick) { return l[(size_t)std::floor(pick * (double)l.size()) % l.size()]; }
 inline Rating rate(double metres, double seconds, int bumps, int level, double pace, double pick, bool paris) {
   const double r = seconds / expectedSeconds(metres, pace, paris);
-  Rating o; o.stars = std::max(1, (r <= 0.8 ? 5 : r <= 1.0 ? 4 : r <= 1.3 ? 3 : r <= 1.7 ? 2 : 1) - bumps);
+  Rating o; o.stars = std::max(1, (r <= 0.8 ? 5 : r <= 1.0 ? 4 : r <= 1.3 ? 3 : r <= 1.7 ? 2 : 1) - std::min(bumps, (int)DELIVERY_BUMP_STARS));
   static const double TIP[6] = {0, 0, 0.5, 1.5, 2.5, 4}; o.fee = feeFor(metres, level); o.tip = payHalf(TIP[o.stars] * payBoost(level)); o.line = pickLine(customerLines(o.stars, paris), pick); return o;
 }
 }  // namespace game

@@ -48,10 +48,10 @@ template <class City, class Edges, class Ground> int settleFronts(City& city, co
   S.marks.swap(keep); return out;
 }
 /** low iron on all four sides of a street tree's bed; a whole stretch of street has it or not. The bed's mark: middle, yaw, wide (half .78 * wide) */
-inline int beds(bool paris, std::vector<fine::Mark>& ms) {   // one piece round each open bed (fence_parts.hpp BED_IRON, BED_ARCS); never round a grating: that has none
+inline int beds(bool paris, std::vector<fine::Mark>& ms) {   // one piece round each open bed (fence_parts.hpp BED_IRON 15, BED_ARCS 16); never round a grating: that has none
   if (FENCE_DENSITY <= 0) return 0; const size_t n = ms.size(); int done = 0; ms.reserve(n + 64); const double share = paris ? BED_SHARE_PARIS + 0. : BED_SHARE + 0.; const fine::Tint c = paris ? fine::Tint{.040, .070, .052} : fine::Tint{.035, .036, .04};
   for (size_t i = 0; i < n; i++) { const fine::Mark m = ms[i]; if (m.kind != fine::BED_STEEL && m.kind != fine::BED_SETTS && m.kind != fine::BED_BRICK) continue;
-    if (h01(std::floor(m.x / BED_CELL) * 7.13 + std::floor(m.z / BED_CELL) * 3.71) >= FENCE_DENSITY * share) continue; done++; ms.push_back({fine::FENCE + (paris ? BED_ARCS : BED_IRON), m.x, m.y, m.z, m.yaw, c, c, 1, m.wide}); }
+    if (h01(std::floor(m.x / BED_CELL) * 7.13 + std::floor(m.z / BED_CELL) * 3.71) >= FENCE_DENSITY * share) continue; done++; ms.push_back({fine::FENCE + (paris ? 16 : 15), m.x, m.y, m.z, m.yaw, c, c, 1, m.wide}); }
   return done;
 }
 }  // namespace fence

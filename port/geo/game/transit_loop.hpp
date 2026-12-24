@@ -12,7 +12,7 @@ namespace geo {
 namespace game {
 inline const std::string GONDOLA_NAME = "Salesforce Park Gondola", LIFT_NAME = "Salesforce Park Lift";   // city/sf/bridges.ts:326, :359
 constexpr double LIFT_SECONDS = 6;                                                                       // game.ts:103
-constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2;                       // PORT-ONLY
+constexpr double AUTO_OFF_S = 300, AUTO_OFF_MAX_S = 600, GONDOLA_WAIT_MAX_S = 240, STILL_OFF_S = 90, LINE_END_S = 2, STREET_NEAR_M = 25;                       // PORT-ONLY
 constexpr double RAIL_GONDOLA_ID = -573719373;                                                           // game.ts:1713
 
 class TransitLoop {
@@ -49,7 +49,8 @@ class TransitLoop {
   }
   // game.ts:2704 placeOnGraph
   std::optional<Placed> place(double x, double z, double heading) const {
-    const auto got = ride::nearestOnGraph(graph, {x, z}, [](const ride::RideEdge& e) { return e.name == GONDOLA_NAME || e.name == LIFT_NAME; });
+    const auto way = [](const ride::RideEdge& e) { return e.name == GONDOLA_NAME || e.name == LIFT_NAME; };
+    auto got = ride::nearestOnGraph(graph, {x, z}, [&](const ride::RideEdge& e) { return way(e) || e.foot; }); if (!got || got->d > STREET_NEAR_M) got = ride::nearestOnGraph(graph, {x, z}, way);   // PORT-ONLY: a street rather than a foot way, if one is as near as this
     if (!got) return std::nullopt; const ride::RideEdge& e = graph.edge(got->edgeId);
     const Point a = ride::pointAlong(e.points, jsMax(0, got->s - 2)), b = ride::pointAlong(e.points, jsMin(e.length, got->s + 2)); double d = heading - std::atan2(b.x - a.x, b.z - a.z);
     while (d > JS_PI) d -= 2 * JS_PI; while (d < -JS_PI) d += 2 * JS_PI;

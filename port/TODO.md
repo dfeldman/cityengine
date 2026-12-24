@@ -170,3 +170,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Night lights leftovers (notes/lights.md): strings hanging in loops outside the crown (place des Vosges, Washington Square); Vosges lime rows dark; terrace shimmer 9.9 %; SF not seen after the last change; Union Square, Ferry Building, Embarcadero palms, Tertre not looked at; tile build 50 ms worst (was 35).
 - Buses, Muni light rail (Metro) and the Paris metro cannot be boarded; only streetcars, cable cars, gondola, funicular and the like (trams.md).
 - Shop doors not seen yet (notes/shops.md): San Francisco after the last fix, sliding doors, Paris at night; dark entrances in black fronts.
+- Delivery times: with the busy downtown in, ride about 40 deliveries hands-off per city (builder, kerb_soak style, trainer mode, 100 to 200 W) and set DELIVERY_TIME so that a normal ride gets 4 to 5 stars, also downtown; maybe more time in busy zones.
