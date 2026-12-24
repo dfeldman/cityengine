@@ -155,6 +155,8 @@ TUNE(double, BURY_TOL, 0.35);      // a cell whose foot is more than this under 
 TUNE(double, BURY_SHOP, 0.8);      // (port) ... more than this where a real shop is known: it is there, a street that climbs hides the foot of its window
 inline thread_local bool PLINTH = false;   // set round one building's build
 TUNE(double, BURY_SILL, 0.05); TUNE(double, BURY_GARAGE, 0.9);   // (port) m: a window stays whose sill is this far over the ground; a garage up to this deep
+TUNE(double, BURY_RAISE, 2.45);    // (port) m: where a climbing street buries a ground storey's window, shop or gate but leaves this much of the storey over it, the opening stands at the pavement there, shorter (0: plain wall, as before)
+TUNE(double, BURY_RAISE_SHOP, 2.9);   // ... and this much for a shop that is drawn in the round: it has its own floor (shop_steps.hpp)
 TUNE(double, BURY_OUT, 0.8);       // how far out from the wall the ground is read (m): clear of the building's own flattening
 TUNE(double, BURY_STEP, 1.5);      // samples along a cell, at least two
 // buildings.ts:338
@@ -164,7 +166,7 @@ inline void setWallGround(std::function<double(double, double)> fn) { wallGround
 
 // buildings.ts:341
 inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, double ux, double uz, double nx, double nz, double baseY,
-                                  const std::function<double(double, double)>& ground, const std::vector<shop_wish::Span>& shops = {}) {
+                                  const std::function<double(double, double)>& ground, const std::vector<shop_wish::Span>& shops = {}, double storey = 0) {   // storey: the ground storey's height
   std::map<double, double> memo;
   auto grade = [&](double t) {
     const double k = jsRound(t * 4);
@@ -181,13 +183,16 @@ inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, d
     double top = -INFINITY;
     for (double i = 0; i < n; i++) top = jsMax(top, grade(c.x0 + (c.x1 - c.x0) * i / (n - 1)));
     if (c.y0 >= top - BURY_TOL) { out.push_back(c); continue; }
-    if (!shops.empty() && c.y0 >= top - BURY_SHOP) { bool shop = false; for (const auto& s : shops) shop = shop || ((c.x0 + c.x1) / 2 > s.t0 && (c.x0 + c.x1) / 2 < s.t1); if (shop) { out.push_back(c); continue; } }
+    if (!shops.empty() && (c.y0 >= top - BURY_SHOP || (BURY_RAISE > 0 && c.y0 < .5 && std::min(c.y1, storey) - top >= BURY_RAISE_SHOP))) { bool shop = false; for (const auto& s : shops) shop = shop || ((c.x0 + c.x1) / 2 > s.t0 && (c.x0 + c.x1) / 2 < s.t1); if (shop) { out.push_back(c); continue; } }
     // (port) a street that climbs a little hides the foot of a ground storey, not the storey: a window whose sill is clear stays, and a garage, whose door then stands at the pavement (door_side.hpp)
     if (FRONTS && c.y0 < .5) { const Opening* o = facade_fine::openingOf(c.element); const bool garage = c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/garage") == 0, window = c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/window") == 0;
       if ((window && o && c.y1 - (c.y1 - c.y0) * o->y1 >= top + BURY_SILL) || (garage && top < BURY_GARAGE)) { out.push_back(c); continue; } }
     any = true;
     Cell d = c;
     d.element = "buried";
+    if (const size_t cut = c.element.rfind('/'); BURY_RAISE > 0 && storey > 0 && c.y0 < .5 && c.y1 <= storey + .05 && cut != std::string::npos && c.y1 - top >= BURY_RAISE) {
+      const std::string k = c.element.substr(cut + 1); if (k == "window" || k == "shopfront" || k == "glazed" || k == "carriage" || k == "arcade" || (k == "recessed" && door_side::SIDE && door_side::SIDE->paris)) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }
+    }
     out.push_back(d);
   }
   return any ? out : cells;
@@ -712,7 +717,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     std::string stone; for (const Cell& c : w.cells) if (stone.empty() && c.element.size() > 5 && c.element.compare(c.element.size() - 5, 5, "/wall") == 0) stone = c.element;
     if (!stone.empty()) { w.cells.clear(); for (const auto& s : plan.storeys) { Cell c; c.x0 = 0; c.x1 = len; c.y0 = s.y0; c.y1 = s.y1; c.element = stone; w.cells.push_back(c); } std::vector<Feature> f; for (const Feature& q : w.features) if (!q.x0) f.push_back(q); w.features = f; w.spans.clear(); w.door.reset(); }
   }
-  if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround, w.spans);
+  if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround, w.spans, plan.storeys.empty() || plan.storeys[0].y0 > .5 ? 0 : plan.storeys[0].y1);
   // (port) a house seated at its street front (city_buildings.hpp): under its other walls a plinth, in steps, down to the ground
   if (PLINTH && wallGround) { const int n = std::max(1, (int)std::ceil(len / 2.4)); for (int i = 0; i < n; i++) { const double x0 = len * i / n, x1 = len * (i + 1) / n; double lo = 0; for (double t : {x0, (x0 + x1) / 2, x1}) for (double o : {.05, 1.0}) lo = std::min(lo, wallGround(a.x + ux * t + nx * o, a.z + uz * t + nz * o) - baseY); if (lo < -.02) { Cell c; c.x0 = x0; c.x1 = x1; c.y0 = lo - .35; c.y1 = 0; c.element = "plinth"; w.cells.push_back(c); } } }
   // (port) the shops of a decided wall are drawn by shopfront.hpp: their cells go, and what low thing of the facade crosses them is cut there

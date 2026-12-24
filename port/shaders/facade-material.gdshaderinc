@@ -64,6 +64,10 @@ float beat(float t) { float i = floor(t), f = t - i; return mix(fract(sin(i * 12
 vec3 tvLight(float t) { float a = beat(t * 0.45), b = beat(t * 0.23 + 40.0); return mix(vec3(0.42, 0.62, 1.0), vec3(0.85, 0.80, 0.95), b * b) * (0.62 + 0.30 * a + 0.08 * beat(t * 1.3)) * TV_LIGHT; }
 // a fire: low in the room, never still
 vec3 fireLight(float t, float up) { float f = 0.62 + 0.18 * beat(t * 1.3) + 0.08 * beat(t * 2.6); return vec3(1.0, 0.42, 0.12) * f * mix(1.15, 0.45, clamp(up, 0.0, 1.0)) * FIRE_LIGHT; }
+const float OFFICE_LIT = 0.30;    // offices after dark (tinted panes): the share of a middling storey still lit; storeys lit from end to end, storeys gone home; how much stronger their lamps, seen through tinted glass
+const float OFFICE_WHOLE = 0.09;
+const float OFFICE_HOME = 0.28;
+const float OFFICE_LAMP = 2.1;
 const float ROOM_GLOW = 0.42;     // of a lit room's light comes evenly from its walls, the rest from what the pane shows (curtains, furniture)
 const float PANE_DAY = 2.0;     // a painted room or curtain by day, x the daylight that comes in
 const float NIGHT_ROOM = 1.9;   // how bright a lit room is after dark (port/tune/shaders.conf)
@@ -873,8 +877,13 @@ shopIMk = 0.0;
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       vec3 lamp = tr_warm(fract(r * 5.7)) * (0.16 + 0.34 * fract(r * 11.3)) * NIGHT_ROOM;
       if (hwCover >= 0.0) lamp = tr_warm(fract(r * 5.7) * 0.94) * (0.15 + 0.27 * fract(r * 11.3)) * NIGHT_ROOM;
+      if (gcode >= 0.0 && hwCover < 0.0) {
+        float fl = fHash(vec2(floor(wc.y / 3.7), 5.0 + floor(vFoot.y * 64.0 + 0.5))), late = fl > 1.0 - OFFICE_WHOLE ? 0.95 : fl < OFFICE_HOME ? 0.04 : OFFICE_LIT * mix(0.4, 1.9, fract(fl * 7.7));
+        on = step(1.0 - late, r) * night * (1.0 - shopIMk); lamp = mix(vec3(1.0, 0.80, 0.55), vec3(0.88, 0.95, 1.0), fract(fl * 3.1 + 0.25 * r)) * (0.22 + 0.24 * fract(r * 11.3)) * NIGHT_ROOM * OFFICE_LAMP;
+      }
       // now and then the only light in a room is a television's, or a fire's
       float who = fract(winR * 83.3); vec3 glim = vec3(0.0);
+      if (gcode >= 0.0 && hwCover < 0.0) who = 0.5;
       if (who < (hwCover < 0.0 ? TV_SHARE : HW_TV)) glim = tvLight(TIME + winR * 500.0) * NIGHT_ROOM; else if (who > 1.0 - FIRE_SHARE) glim = fireLight(TIME + winR * 500.0, kindInt > 0.5 ? 1.0 - wf.y : wf.y) * NIGHT_ROOM;
       if (glim.r > 0.0) { lamp = glim; on = night * (1.0 - shopIMk); }
       if (hwCover >= 0.0) inL = mix(inL, lamp * mix(vec3(ROOM_GLOW) + 1.1 * tr_lin(interior * 1.5), tr_lin(hwStuff) * hwThrough * HW_GLOW / HW_OPEN, hwCover) * HW_OPEN * (1.0 - 0.35 * smoothstep(0.35, 1.0, length((wf - vec2(0.5, 0.55)) * vec2(1.0, 0.8)) * 1.8)), on * (1.0 - shopP));   // (a lamp in the room glows through the cloth)

@@ -128,16 +128,18 @@ vec3 tr_street(vec3 p, vec3 n) {
     sum += 1.0 - most; }
   sum /= 3.0; return mix(TR_SHUT, TR_FREE, sum) * mix(vec3(1.14, 1.0, 0.8), vec3(1.0), sum);   // (what comes off the houses is warmer than the sky)
 }
+const vec3 TR_CITYGLOW = vec3(0.75, 0.95, 1.45);   // at full night the glow of the city in the sky, this much more of the open sky's light: squares, parks and quays away from the lamps are dim and blue, not black
+vec3 tr_glow() { return TR_FILL * (vec3(1.0) + TR_CITYGLOW * smoothstep(0.6, 1.0, tr_night)); }
 vec3 tr_ambient(vec3 p, vec3 n) {
-  if (tr_pwin(1).w < 0.5 && tr_pwin(0).w < 0.5) return max(tr_open(n) * tr_street(p, n), tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * TR_FILL;
+  if (tr_pwin(1).w < 0.5 && tr_pwin(0).w < 0.5) return max(tr_open(n) * tr_street(p, n), tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * tr_glow();
   vec4 a = tr_probeAt(0, p + n * 1.3, n); vec3 l = a.rgb; if (a.w < 1.0) { vec4 b = tr_probeAt(1, p + n * 3.0, n); vec3 far_ = mix(tr_open(n), b.rgb, b.w); l = mix(far_, a.rgb, a.w); }
-  return max(l, tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * TR_FILL;
+  return max(l, tr_open(vec3(0.0, 1.0, 0.0)) * TR_LEAST) * tr_glow();
 }
 
 // ---- the lamps of the street after dark (engine: the nearest ones) ----
 const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
-const float TR_LAMPSPILL = 0.38;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
+const float TR_LAMPSPILL = 0.50;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);

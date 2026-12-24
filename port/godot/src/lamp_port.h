@@ -32,7 +32,7 @@ inline void material(const Ref<ShaderMaterial>& m) {
   m->set_shader_parameter("fogDensity", (float)s.d.fogDensity); m->set_shader_parameter("wetness", (float)s.WETNESS);
 }
 /** the lamps within LAMP_NEAR of the rider go to the traced light (engine: the nearest MAX_LAMPS shine on things). Called each frame, works when the rider has moved or tiles came */
-TUNE(double, LAMP_NEAR, 170); TUNE(float, LAMP_REACH, 27); TUNE(float, LAMP_POWER, 3.3f); TUNE(float, LAMP_G, 0.83f); TUNE(float, LAMP_B, 0.60f); TUNE(double, LAMP_OLD, 0.22); TUNE(double, LAMP_AREA, 170);   // (a white lamp's green and blue; the share of districts that still have the old orange ones, and their size, m)   // x its colour, over the square of the distance
+TUNE(double, LAMP_NEAR, 170); TUNE(float, LAMP_REACH, 27); TUNE(float, LAMP_POWER, 4.2f); TUNE(float, LAMP_G, 0.83f); TUNE(float, LAMP_B, 0.60f); TUNE(double, LAMP_OLD, 0.22); TUNE(double, LAMP_AREA, 170);   // (a white lamp's green and blue; the share of districts that still have the old orange ones, and their size, m)   // x its colour, over the square of the distance
 TUNE(double, LANTERN_NEAR, 48); TUNE(float, LANTERN_REACH, 11);   // the lanterns of the covered walks: only near the rider (there is room for few lamps), and they do not reach far
 /** the lights of the rider's own bike: on from dusk to dawn, a warm white pool ahead and a weak red one behind; `y` the road under him, `slope` its rise */
 TUNE(double, UNDER_NEAR, 90); TUNE(float, UNDER_REACH, 12); TUNE(double, UNDER_DAY, 7); TUNE(double, UNDER_NIGHT, 0.8);   // the lamps beneath decks and in tunnels (geo/underpass.hpp): lit day and night; by day the eye is less open, so they are fed brighter

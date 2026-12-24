@@ -170,7 +170,7 @@ class FreeRider {
   double x = 0, z = 0, y = 0, heading = 0, v = 0, lean = 0, leanV = 0, yaw = 0, bars = 0, press = 0, slip = 0, skid = 0, dive = 0, diveV = 0, bob = 0, bobV = 0, slope = 0;
   double yF = 0, yR = 0, vF = 0, vR = 0; bool air = false, seated = false; double airT = 0;
   enum Mode { Person, Follow, Join, Back, Walk } mode = Follow;
-  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
+  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0, helps = 0, softs = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
     w.covered = [this](double px, double pz, double py) { for (const Raised& r : raised) { if (!r.in) continue; const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0, q = r.ya + (r.yb - r.ya) * u; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) < r.half + 1 && py > q - 1 && py < q + 6) return true; } return false; };
