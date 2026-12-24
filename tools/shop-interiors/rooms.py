@@ -706,4 +706,4 @@ for i, (kind, fn, vs) in enumerate((('coffee', roaster, (0, 1)), ('coffee', cafe
     ('wine', caviste, (1,)), ('florist', fleuriste, (1,)), ('books', librairie, (1, 3)), ('records', records, (0,)), ('clothes', clothes, (1, 3, 4)), ('thrift', thrift, (0,)), ('shoes', shoeshop, (1,)), ('jewels', bijou, (1,)), ('optician', opticien, (2,)), ('pharmacy', pharmacie, (2,)), ('hair', coiffeur, (1, 2)), ('agency', office, (0, 1)), ('hardware', hardware, (1,)), ('phone', phoneshop, (1,)), ('gallery', galerie, (0, 1)),
     ('laundry', laundry, (0, 1)), ('gifts', concept, (1, 2)), ('desks', office, (3,)), ('lobby', lobby, (1,)), ('mall', mall, (0,)), ('kitchen', kitchen, (1,)), ('living', salon, (1, 2)), ('bedroom', bedroom, (1,)), ('italian', italian, (0, 1)), ('butcher', boucher, (0, 2)))): add(S, kind, fn, vs, i + 41)
 ROOMS = {'paris': P, 'sf': S}
-import rooms_more, rooms_home; rooms_more.extend(P, S, add); rooms_home.extend2(P, S, add)   # flats, offices, halls, schools
+import rooms_more, rooms_home, rooms_sf; rooms_more.extend(P, S, add); rooms_home.extend2(P, S, add); rooms_sf.extend3(P, S, add)   # flats, offices, halls, schools

@@ -8,6 +8,8 @@ COLS, ACOLS, NAMES = 12, 8, ('paris', 'sf')
 os.makedirs(OUT, exist_ok=True); runs = {}; phone = {}; size = None
 FRESH = {'living': 2, 'desks': 1, 'lobby': 1, 'mall': 1, 'kitchen': 1, 'bedroom': 1}   # a phone has PER rooms of a kind at most (some take no more than 256 layers): this one and the last
 PER = 2
+NOPHONE = {'hotelbar', 'cocktail', 'dive', 'sportsbar', 'winebar', 'dimsum', 'sushi', 'whitecloth', 'inn', 'mhotel', 'tower', 'musehall'}   # kinds a phone goes without (its cap on memory): geo/shop_interiors.hpp insteadOf() names what stands in
+NOPHONE_ROOM = {('sf', 'gallery2'), ('sf', 'gallery3'), ('sf', 'hotel1')}
 def webp(im, name, *how):
     t = f'{D}/_sheet.png'; im.save(t, compress_level=1); subprocess.run(['cwebp', '-quiet', '-mt', *how, t, '-o', f'{OUT}/{name}.webp'], check=True); os.remove(t); print(f'{name}.webp {im.width} x {im.height}, {os.path.getsize(f"{OUT}/{name}.webp") / 1e6:.2f} MB')
 for city in NAMES:
@@ -20,7 +22,8 @@ for city in NAMES:
             else: o.append([kind, i, 1])
         return o
     few = []
-    for k, i, n in runsof(have): f = min(FRESH.get(k, 0), n - 2); few += have[i:i + n] if n <= PER else [have[i + f], have[i + n - 1]]
+    slim = [r for r in have if r[1] not in NOPHONE and (city, r[0]) not in NOPHONE_ROOM]
+    for k, i, n in runsof(slim): f = min(FRESH.get(k, 0), n - 2); few += slim[i:i + n] if n <= PER else [slim[i + f], slim[i + n - 1]]
     runs[city], phone[city] = runsof(have), runsof(few); assert len(few) * 3 <= 256, f'{city}: {len(few)} rooms are too many for a phone'
     if not have: continue
     op = lambda r, k: Image.open(f'{D}/{city}/{r[0]}_{k}.png').convert('RGBA'); w, h = op(have[0], 0).size; aw, ah = op(have[0], 'd').size; size = (w, h, aw, ah)

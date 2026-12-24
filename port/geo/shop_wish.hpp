@@ -86,7 +86,7 @@ inline std::vector<int> allot(const WallWish& w, int bays, double margin, double
       freeBays--; grew = true;
     }
   }
-  if (w.only) for (int b = 0; b < bays && freeBays > hold; b++) {
+  if (w.only && w.paris) for (int b = 0; b < bays && freeBays > hold; b++) {   // (San Francisco: only is a street of homes, nothing stands empty there)
     if (own[(size_t)b] != NOBODY || chance(w.seed, (uint32_t)b) >= (w.main ? (double)VACANT_MAIN : (double)VACANT_SIDE)) continue;
     for (int n = 0; b < bays && own[(size_t)b] == NOBODY && freeBays > hold && (n + 1) * bayW <= std::max((double)VACANT_W, bayW); n++, b++) { own[(size_t)b] = EMPTY; freeBays--; }
   }

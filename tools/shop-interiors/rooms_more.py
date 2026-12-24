@@ -1,7 +1,7 @@
 # rooms_more.py -- the rooms that are not shops: flats, offices, a mall, a theatre, a school, a library. As in rooms.py: fn(k, v, paris), v = the layout; layer 0 the shell, k.on(1) what stands
 # free, k.on(2) the window. Rooms for windows upstairs are 5 x 3.4 x 6 m (the pane looks into the middle of the glass, |x| < ~.75, from z = SILL up); HALLS are 12 x 8.5 x 15 m, behind tall ground floors.
 from props_more import *
-HALLS = {k: (12, 8.5, 15) for k in ('theatre', 'store', 'hotel', 'church')}   # kinds in the big box besides lobby and mall (render.py DIM)
+HALLS = {k: (12, 8.5, 15) for k in ('theatre', 'store', 'hotel', 'church', 'mhotel', 'tower', 'musehall')}   # kinds in the big box besides lobby and mall (render.py DIM)
 
 def haussmann(k, v, paris):   # a Paris living room: v 0 cream and green, 1 dark blue, 2 pale and bare
     wall, sc, ac, cu, wood = [(H('e9e1cf'), FOREST, H('a8482c'), H('d9c9a8'), OAK), (H('3c5468'), H('c9a24a'), H('d8cfc0'), H('b8c0c4'), WALNUT), (H('ece9e2'), H('cfc4b2'), H('6a7f86'), H('e9e6de'), OAK)][v]
