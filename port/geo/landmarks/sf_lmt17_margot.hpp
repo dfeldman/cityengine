@@ -13,6 +13,7 @@
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"
 #include "signage.hpp"
+#include "blank_wall.hpp"
 
 namespace geo {
 namespace sf_lmt17_margot_ts {
@@ -232,7 +233,8 @@ inline void metreon_135_fourth(MeshBuilder& out, const Fit& fit) {
     const EdgeAt e = edgeAt(ring, i);
     if (e.L < 0.5) continue;
     if (i == gardenEdge) {
-      rect(out, e, 0, e.L, 0, deckY, DECK, T_CONC);
+      if (blank_wall::more()) { const blank_wall::At w = blank_wall::facing(e.a, e.b, e.nx, e.nz); blank_wall::wall(out, w(0, 0), w(w.L, 0), w.nx, w.nz, 0, deckY, {.46, .455, .44}, blank_wall::PRECAST, true); }   // (port) 82 m along 4th Street
+      else rect(out, e, 0, e.L, 0, deckY, DECK, T_CONC);
       rect(out, e, 0, e.L, deckY, roofMain, GARDEN_GLASS, T_GLASS);
       const double bays = jsMax(4, jsRound(e.L / 4));
       for (int k = 1; k < (int)bays; k++) {
@@ -243,7 +245,8 @@ inline void metreon_135_fourth(MeshBuilder& out, const Fit& fit) {
     } else {
       rect(out, e, 0, e.L, 0, canopyY, DARKGLASS, T_GLASS);
       rect(out, e, 0, e.L, canopyY - 0.3, canopyY, MULLION, T_METAL, 0.05);
-      rect(out, e, 0, e.L, canopyY, roofMain, PALE, T_METAL);
+      if (blank_wall::more() && e.L > 6) { const blank_wall::At w = blank_wall::facing(e.a, e.b, e.nx, e.nz); blank_wall::wall(out, w(0, 0), w(w.L, 0), w.nx, w.nz, canopyY, roofMain, PALE, blank_wall::PANELS, false, false); }
+      else rect(out, e, 0, e.L, canopyY, roofMain, PALE, T_METAL);
       const int slits = e.L > 30 ? 2 : 1;
       for (int k = 0; k < slits; k++) {
         const double u = e.L * (slits == 1 ? 0.5 : 0.28 + 0.44 * k);

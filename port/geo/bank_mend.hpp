@@ -1,0 +1,85 @@
+#pragma once
+// bank_mend.hpp — PORT-ONLY, not Paris (24 December). Two cures for ground that steps:
+// ramp(): paving over a small step (up to STEP_MOST: a quay's lip, two heights in the grid) got one corner up and one down, a dark triangle; the low side is lifted into a short even ramp, its open edges closed down to the ground.
+// walls(): a high step no retaining wall stands at showed the bare ground's own triangles, saw teeth on top, streaks of grass in the face: a concrete wall with a coping is laid over it, along the step's smoothed middle line, its top one line.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <queue>
+#include <unordered_map>
+#include <vector>
+#include "tile_build.hpp"
+#include "city_state.hpp"
+#include "city_helpers.hpp"
+#include "terrain.hpp"
+#include "tune.hpp"
+namespace geo {
+namespace bankmend {
+TUNE(bool, RAMP, true); TUNE(bool, WALLS, true);
+TUNE(double, STEP_MOST, 0.65);   // m: a higher step is a wall
+TUNE(double, STEP_GRADE, 0.55);  // an edge of the paving steeper than this is on a step
+TUNE(double, RAMP_GRADE, 0.35);  // how fast the lift runs out
+TUNE(double, WALL_LEAST, 0.8);   // m of step that gets a wall
+TUNE(double, WALL_WIDE, 1.5);    // m in plan the face may take: a wider one is a bank
+TUNE(double, REACH, 1.0);        // m round a corner in which the step's top and foot are looked for
+TUNE(double, PIECE, 0.75); TUNE(double, RUN_LEAST, 2.0);
+TUNE(double, COPING, 0.06);      // m the coping stands over the ground
+TUNE(double, COPING_THICK, 0.14); TUNE(double, OVERHANG, 0.06);
+inline thread_local size_t RAMPED = 0; inline thread_local double WALLED = 0;   // (tests) steps blended in the last tile; metres of wall
+inline int64_t cellOf(double x, double z, double C) { return ((int64_t)std::floor(x / C) << 32) ^ (uint32_t)(int)std::floor(z / C); }
+/** the step at (x, z) across the direction (ux, uz), the slope on both sides taken off */
+inline double stepHere(Terrain& t, double x, double z, double ux, double uz) { const auto h = [&](double d) { return t.heightAt(x + ux * d, z + uz * d); }; const double a = h(-1.6), b = h(-.8), c = h(.8), d = h(1.6); return std::fabs(c - b) - std::fabs((d - c) + (b - a)); }
+inline size_t ramp(MeshBuilder& m, Terrain& t) {
+  RAMPED = 0; if (!RAMP) return 0; auto& P = m.positions; auto& I = m.indices; const size_t V = P.size() / 3; if (!V) return 0;
+  std::vector<uint32_t> one(V); std::unordered_map<int64_t, uint32_t> at; for (uint32_t v = 0; v < V; v++) one[v] = at.emplace(((int64_t)std::llround(P[v * 3] * 64) << 32) ^ (uint32_t)(int)std::llround(P[v * 3 + 2] * 64), v).first->second;   // corners at one place move together
+  std::unordered_map<uint32_t, double> lift; std::priority_queue<std::pair<double, uint32_t>> q; std::unordered_map<int64_t, char> places;
+  for (size_t i = 0; i < I.size(); i++) { uint32_t a = one[I[i]], b = one[I[i % 3 == 2 ? i - 2 : i + 1]]; if (P[a * 3 + 1] < P[b * 3 + 1]) std::swap(a, b); const double ex = P[b * 3] - P[a * 3], ez = P[b * 3 + 2] - P[a * 3 + 2], l = std::hypot(ex, ez), dy = P[a * 3 + 1] - P[b * 3 + 1];
+    if (l < 1e-3 || dy < .12 || dy < STEP_GRADE * l || dy > STEP_MOST + .5 * l) continue; const double s = std::max({stepHere(t, P[a * 3] + ex / 2, P[a * 3 + 2] + ez / 2, ex / l, ez / l), stepHere(t, P[a * 3] + ex / 2, P[a * 3 + 2] + ez / 2, 1, 0), stepHere(t, P[a * 3] + ex / 2, P[a * 3 + 2] + ez / 2, 0, 1)});
+    if (s > STEP_MOST || s < .1) continue; const double up = dy - RAMP_GRADE * l; if (up < .03) continue; places[cellOf(P[a * 3], P[a * 3 + 2], 4)] = 1; auto& L = lift[b]; if (up > L) { L = up; q.push({up, b}); } }
+  if (lift.empty()) return 0;
+  std::unordered_map<uint32_t, std::vector<uint32_t>> next; for (size_t i = 0; i < I.size(); i++) { const uint32_t a = one[I[i]], b = one[I[i % 3 == 2 ? i - 2 : i + 1]]; if (a != b) { next[a].push_back(b); next[b].push_back(a); } }
+  while (!q.empty()) { const auto [L, v] = q.top(); q.pop(); if (L < lift[v] - 1e-9) continue;
+    for (uint32_t n : next[v]) { const double l = std::hypot(P[n * 3] - P[v * 3], P[n * 3 + 2] - P[v * 3 + 2]), up = std::min({L - RAMP_GRADE * l, P[v * 3 + 1] + L - P[n * 3 + 1], STEP_MOST}); if (up < .02) continue; auto& w = lift[n]; if (up > w + 1e-6) { w = up; q.push({up, n}); } } }
+  std::unordered_map<uint64_t, int> edges; const auto ek = [&](uint32_t a, uint32_t b) { return (uint64_t)one[a] << 32 | one[b]; }; for (size_t i = 0; i < I.size(); i++) edges[ek(I[i], I[i % 3 == 2 ? i - 2 : i + 1])]++;
+  const auto L = [&](uint32_t v) { auto it = lift.find(one[v]); return it == lift.end() ? 0. : it->second; }; const size_t n0 = I.size(); std::vector<std::array<uint32_t, 2>> open;
+  for (size_t i = 0; i < n0; i++) { const uint32_t a = I[i], b = I[i % 3 == 2 ? i - 2 : i + 1]; if (!edges.count(ek(b, a)) && std::max(L(a), L(b)) > .03) open.push_back({a, b}); }
+  std::vector<double> up(V); for (uint32_t v = 0; v < V; v++) up[v] = L(v); for (uint32_t v = 0; v < V; v++) P[v * 3 + 1] += up[v];
+  for (auto [a, b] : open) { uint32_t s[2]; int k = 0; for (uint32_t v : {a, b}) { s[k++] = (uint32_t)(P.size() / 3); const double p[3] = {P[v * 3], P[v * 3 + 1] - up[v] - .1, P[v * 3 + 2]}, n[3] = {m.normals[v * 3], m.normals[v * 3 + 1], m.normals[v * 3 + 2]}, u[2] = {m.uvs[v * 2], m.uvs[v * 2 + 1]}, c[4] = {m.colors[v * 4], m.colors[v * 4 + 1], m.colors[v * 4 + 2], m.colors[v * 4 + 3]};
+      P.insert(P.end(), p, p + 3); m.normals.insert(m.normals.end(), n, n + 3); m.uvs.insert(m.uvs.end(), u, u + 2); m.colors.insert(m.colors.end(), c, c + 4); }
+    I.insert(I.end(), {b, a, s[0], b, s[0], s[1]}); }
+  return RAMPED = places.size();
+}
+/** `faces`: the ground's steep triangles that no drawn wall covers, corners in P */
+inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<std::array<uint32_t, 3>>& faces) {
+  WALLED = 0; if (!WALLS || faces.empty()) return; std::unordered_map<int64_t, std::vector<uint32_t>> cells; std::unordered_map<uint32_t, std::array<double, 2>> ends;
+  for (const auto& f : faces) for (uint32_t v : f) if (ends.emplace(v, std::array<double, 2>{0, 0}).second) cells[cellOf(P[v * 3], P[v * 3 + 2], REACH)].push_back(v);
+  const auto round = [&](double x, double z, auto&& fn) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (auto it = cells.find(cellOf(x + i * REACH, z + j * REACH, REACH)); it != cells.end()) for (uint32_t w : it->second) if (std::hypot(P[w * 3] - x, P[w * 3 + 2] - z) <= REACH) fn(w); };
+  for (auto& [v, e] : ends) { double lo = 1e18, hi = -1e18; round(P[v * 3], P[v * 3 + 2], [&](uint32_t w) { lo = std::min(lo, P[w * 3 + 1]); hi = std::max(hi, P[w * 3 + 1]); }); e = {lo, hi}; }
+  struct Pt { double x, z, lo, hi, nx, nz, up, down; std::vector<int> to; bool used = false; }; std::vector<Pt> pts; std::unordered_map<int64_t, int> at;
+  const auto point = [&](double x, double z, double lo, double hi) { const int64_t k = ((int64_t)std::llround(x * 64) << 32) ^ (uint32_t)(int)std::llround(z * 64); auto [it, fresh] = at.emplace(k, (int)pts.size()); if (fresh) pts.push_back({x, z, lo, hi, 0, 0, 0, 0, {}}); return it->second; };
+  for (const auto& f : faces) { int e[2], n = 0; for (int q = 0; q < 3 && n < 2; q++) { const uint32_t a = std::min(f[q], f[(q + 1) % 3]), b = std::max(f[q], f[(q + 1) % 3]); const auto &A = ends[a], &B = ends[b]; if (A[1] - A[0] < WALL_LEAST || B[1] - B[0] < WALL_LEAST) continue; const double fa = (P[a * 3 + 1] - A[0]) / (A[1] - A[0]) - .5, fb = (P[b * 3 + 1] - B[0]) / (B[1] - B[0]) - .5; if ((fa < 0) == (fb < 0)) continue;
+      const double u = fa / (fa - fb); e[n++] = point(P[a * 3] + (P[b * 3] - P[a * 3]) * u, P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * u, A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); }
+    if (n == 2 && e[0] != e[1]) { pts[e[0]].to.push_back(e[1]); pts[e[1]].to.push_back(e[0]); } }
+  MeshBuilder w; const double STONE = surfaceTag("concrete"); const V3 body{0.5, 0.485, 0.45}, cap{0.56, 0.545, 0.51}; const std::array<V2, 4> SIDE{V2{380, 0}, V2{380, 0}, V2{380, 3}, V2{380, 3}}, TOP{V2{320, 1}, V2{320, 1}, V2{320, 1}, V2{320, 1}};
+  const auto crossed = [&](double x, double z) { for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; std::vector<CityPoint> p; for (size_t i = 0; i + 1 < e->points.size(); i += 2) p.push_back({e->points[i], e->points[i + 1]}); for (size_t i = 1; i < p.size(); i++) { const double ex = p[i].x - p[i - 1].x, ez = p[i].z - p[i - 1].z, u = std::clamp(((x - p[i - 1].x) * ex + (z - p[i - 1].z) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); if (std::hypot(x - p[i - 1].x - ex * u, z - p[i - 1].z - ez * u) < e->width / 2 - .15) return true; } } return false; };
+  const auto run = [&](int s) { std::vector<Pt> l; int v = s; while (v >= 0) { pts[v].used = true; l.push_back(pts[v]); int n = -1; for (int k : pts[v].to) if (!pts[k].used) { n = k; break; } v = n; }
+    std::vector<Pt> r; double gone = PIECE; for (size_t i = 0; i < l.size(); i++) { if (i) gone += std::hypot(l[i].x - l[i - 1].x, l[i].z - l[i - 1].z); if (gone >= PIECE || i + 1 == l.size()) { if (i + 1 == l.size() && r.size() > 1 && gone < PIECE / 2) r.pop_back(); r.push_back(l[i]); gone = 0; } } const int N = (int)r.size(); if (N < 3) return;
+    for (int k = 0; k < 4; k++) { auto o = r; for (int i = 1; i + 1 < N; i++) { r[i].x = (o[i - 1].x + 2 * o[i].x + o[i + 1].x) / 4; r[i].z = (o[i - 1].z + 2 * o[i].z + o[i + 1].z) / 4; } }
+    std::vector<char> ok(N, 1); for (int i = 0; i < N; i++) { auto& a = r[i]; const auto &p = r[std::max(0, i - 1)], &q = r[std::min(N - 1, i + 1)]; const double dx = q.x - p.x, dz = q.z - p.z, L = std::max(1e-6, std::hypot(dx, dz)); a.nx = -dz / L; a.nz = dx / L; double g = 0; round(a.x, a.z, [&](uint32_t c) { g += ((P[c * 3] - a.x) * a.nx + (P[c * 3 + 2] - a.z) * a.nz) * (P[c * 3 + 1] - (a.lo + a.hi) / 2); }); if (g > 0) a.nx = -a.nx, a.nz = -a.nz;      // n: downhill
+      round(a.x, a.z, [&](uint32_t c) { const double x = P[c * 3] - a.x, z = P[c * 3 + 2] - a.z, d = x * a.nx + z * a.nz; if (std::fabs(-x * a.nz + z * a.nx) > .5) return; a.down = std::max(a.down, d); a.up = std::max(a.up, -d); }); if (a.up + a.down > WALL_WIDE || a.hi - a.lo < WALL_LEAST || crossed(a.x, a.z)) ok[i] = 0; }
+    { auto o = r; const auto over = [&](int i, int R, auto&& f) { double m = -1e18; for (int j = std::max(0, i - R); j <= std::min(N - 1, i + R); j++) m = std::max(m, f(o[j])); return m; }; for (int i = 0; i < N; i++) { r[i].hi = over(i, 2, [](const Pt& p) { return p.hi; }); r[i].lo = -over(i, 1, [](const Pt& p) { return -p.lo; }); r[i].up = over(i, 1, [](const Pt& p) { return p.up; }); r[i].down = over(i, 1, [](const Pt& p) { return p.down; }); }
+      o = r; for (int i = 0; i < N; i++) { double s[3] = {0, 0, 0}, n = 0; for (int j = std::max(0, i - 2); j <= std::min(N - 1, i + 2); j++) { s[0] += o[j].hi; s[1] += std::min(o[j].up, .6); s[2] += o[j].down; n++; } r[i].hi = s[0] / n; r[i].up = s[1] / n; r[i].down = s[2] / n; } }
+    for (int i = 0; i < N;) { if (!ok[i]) { i++; continue; } int e = i; double len = 0; while (e + 1 < N && ok[e + 1] && std::hypot(r[e + 1].x - r[e].x, r[e + 1].z - r[e].z) < 3 * PIECE) { len += std::hypot(r[e + 1].x - r[e].x, r[e + 1].z - r[e].z); e++; } if (len < RUN_LEAST) { i = e + 1; continue; }
+      const auto at = [&](const Pt& a, double d, double y) { return V3{a.x + a.nx * d, y, a.z + a.nz * d}; }; const auto D = [&](const Pt& a) { return a.down + .05; }; WALLED += len;
+      for (int k = i; k < e; k++) { const Pt &a = r[k], &b = r[k + 1]; const double ya = a.hi + COPING, yb = b.hi + COPING, ca = ya - COPING_THICK, cb = yb - COPING_THICK; const V3 n{a.nx, 0, a.nz}, m{-a.nx, 0, -a.nz};
+        w.quad({at(a, D(a), a.lo - .5), at(b, D(b), b.lo - .5), at(b, D(b), cb), at(a, D(a), ca)}, n, SIDE, body, STONE); w.quad({at(a, D(a) + OVERHANG, ca), at(b, D(b) + OVERHANG, cb), at(b, D(b) + OVERHANG, yb), at(a, D(a) + OVERHANG, ya)}, n, SIDE, cap, STONE);
+        w.quad({at(a, D(a), ca), at(b, D(b), cb), at(b, D(b) + OVERHANG, cb), at(a, D(a) + OVERHANG, ca)}, {0, -1, 0}, TOP, body, STONE); w.quad({at(a, -a.up - .08, ya), at(b, -b.up - .08, yb), at(b, D(b) + OVERHANG, yb), at(a, D(a) + OVERHANG, ya)}, {0, 1, 0}, TOP, cap, STONE);
+        w.quad({at(b, -b.up - .08, cb - .2), at(a, -a.up - .08, ca - .2), at(a, -a.up - .08, ya), at(b, -b.up - .08, yb)}, m, SIDE, cap, STONE); }
+      for (int s : {0, 1}) { const Pt &a = r[s ? e : i], &o = r[s ? e - 1 : i + 1]; const double x = a.x - o.x, z = a.z - o.z, L = std::max(1e-6, std::hypot(x, z)), y = a.hi + COPING; w.quad({at(a, -a.up - .08, a.lo - .5), at(a, D(a), a.lo - .5), at(a, D(a), y), at(a, -a.up - .08, y)}, {x / L, 0, z / L}, SIDE, body, STONE); w.quad({at(a, D(a), y - COPING_THICK), at(a, D(a) + OVERHANG, y - COPING_THICK), at(a, D(a) + OVERHANG, y), at(a, D(a), y)}, {x / L, 0, z / L}, SIDE, cap, STONE); }
+      i = e + 1; } };
+  for (int i = 0; i < (int)pts.size(); i++) if (!pts[i].used && pts[i].to.size() == 1) run(i);
+  for (int i = 0; i < (int)pts.size(); i++) if (!pts[i].used && !pts[i].to.empty()) run(i);
+  if (!w.indices.empty()) T.push("bankwall:" + T.k, GROUP::base, "cartoonLandmark", std::move(w));
+}
+}  // namespace bankmend
+}  // namespace geo

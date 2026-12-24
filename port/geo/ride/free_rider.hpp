@@ -461,7 +461,8 @@ class FreeRider {
   /** a Navigator's point drawn in to the middle of its street where its own side hangs over a bank or a lower street */
   Point level(const Navigator& n, Point p) {
     if (!n.edge().hasHeights) return p; const double ey = n.elevation().y; const Point mid = pointAlong(n.edge().points, n.position().s), from = p;
-    for (int i = 1; i <= 4; i++) { const FreeGround q = world.ground(p.x, p.z, ey + 0.3); if (q.ok && std::fabs(q.y - ey) < 1.2 && !world.solid(p.x, p.z, ey)) break; p = {from.x + (mid.x - from.x) * i / 4, from.z + (mid.z - from.z) * i / 4}; }
+    const bool open = !n.edge().tunnel && !n.edge().bore && !world.buried(mid.x, mid.z, ey);      // (a street open to the sky: he keeps to the part of it that is)
+    for (int i = 1; i <= 4; i++) { const FreeGround q = world.ground(p.x, p.z, ey + 0.3); if (q.ok && std::fabs(q.y - ey) < 1.2 && !world.solid(p.x, p.z, ey) && !(open && world.buried(p.x, p.z, q.y))) break; p = {from.x + (mid.x - from.x) * i / 4, from.z + (mid.z - from.z) * i / 4}; }
     return p;
   }
   /** the point beside T that is ridden to with nothing standing or walking in the way (a post, a trunk, a wall's corner, a person); no way past: slowly, or not at all */
@@ -470,7 +471,7 @@ class FreeRider {
     double hit = far; int hereSteep = -1; auto free = [&](double o, bool straight = false) {
       const double fx = straight ? std::sin(heading) : (T.x - x) / L, fz = straight ? std::cos(heading) : (T.z - z) / L, rx = fz, rz = -fx, clearR = straight ? BODY_R + 0.07 : ROUND_R;
       FreeContact c; double hy = y; bool was = false, first = true; for (double d = 0.6; d <= far; d += 0.7) { const double k = std::min(1.0, d / std::max(1.8, L * 0.7)), px = x + fx * d + rx * o * k, pz = z + fz * d + rz * o * k; if (world.contact(px, pz, hy, clearR, c)) { hit = d; return false; }
-        const FreeGround g = world.ground(px, pz, hy); if (!g.ok || g.y > hy + (g.street ? STEP_STREET : STEP_MOST) || g.y < hy - DROP_MOST || (d < 4 && world.solid(px, pz, hy))) { hit = d; return false; } hy = g.y; { const bool st = !g.deck && world.steep(px, pz, g.y); if (st && first) { if (hereSteep < 0) hereSteep = steepAt(x, z, y); was = hereSteep > 0; } if (st && !was) { hit = d; return false; } was = st; first = false; }
+        const FreeGround g = world.ground(px, pz, hy); if (!g.ok || g.y > hy + (g.street ? STEP_STREET : STEP_MOST) || g.y < hy - DROP_MOST || (d < 4 && world.solid(px, pz, hy)) || (o != 0 && world.buried(px, pz, g.y) && !world.buried(x, z, y))) { hit = d; return false; } hy = g.y; { const bool st = !g.deck && world.steep(px, pz, g.y); if (st && first) { if (hereSteep < 0) hereSteep = steepAt(x, z, y); was = hereSteep > 0; } if (st && !was) { hit = d; return false; } was = st; first = false; }
         for (const sim::Box& b : stood) { const double bs = std::sin(b.heading), bc = std::cos(b.heading), dx = px - b.x, dz = pz - b.z; if (std::hypot(std::max(0.0, std::fabs(dx * bs + dz * bc) - b.halfLen), std::max(0.0, std::fabs(dx * bc - dz * bs) - b.halfWid)) < clearR) { hit = d; return false; } } }
       if (!straight) for (const Passer& w : walkers) { const double al = (w.x - x) * fx + (w.z - z) * fz, wv = w.vx * fx + w.vz * fz, t = std::clamp((al - 1) / std::max(0.6, v - wv), 0.0, SEE_S), wx = w.x + w.vx * t - x, wz = w.z + w.vz * t - z, d = wx * fx + wz * fz; if (al < 0.3 || d > far || d < 0) continue; const double k = std::min(1.0, d / std::max(1.8, L * 0.7)); if (std::fabs(wx * rx + wz * rz - o * k) < PASS_R) { hit = std::min(far, al); return false; } }
       return true; };

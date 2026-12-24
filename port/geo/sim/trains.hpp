@@ -578,6 +578,13 @@ class Trains {
 
   /** PORT-ONLY: a point of its way d metres before it, over the joins; none where no track is known */
   /** a car of several parts that comes to the end of its line within m: it is not offered until it has changed ends (he would be set down again at once) */
+  // PORT-ONLY: the stops still ahead of a car of several parts, over the joins, and where its line ends (nothing for one car, which goes on for ever)
+  std::vector<Point> aheadStops(int id) {
+    std::vector<Point> out; if (id < 0 || id >= (int)trains.size()) return out; const Train& t = trains[id]; const Rail& r0 = rails[t.rail]; if (r0.dead || !onNet(r0) || !kindOf(r0.kind) || kindOf(r0.kind)->cars < 2) return out;
+    int rail = t.rail, dir = t.dir; double s = t.s;
+    for (int n = 0; n < 60; n++) { const Rail& r = rails[rail]; for (double q : r.stops) if ((q - s) * dir > 5) out.push_back(along(r.points, q)); const auto next = follow(rail, dir, (unsigned)(t.home * 7 + t.stopsMade)); if (next.rail < 0 || rails[next.rail].dead) { out.push_back(along(r.points, dir > 0 ? r.length : 0)); break; } rail = next.rail; dir = next.dir; s = next.enter; }
+    return out;
+  }
   bool endsWithin(int id, double m) const { if (id < 0 || id >= (int)trains.size()) return false; const Train& t = trains[id]; const Rail& r = rails[t.rail]; return !r.dead && onNet(r) && kindOf(r.kind) && kindOf(r.kind)->cars > 1 && t.ended && left(t) < m; }
   std::optional<Point> ahead(int id, double d) const { if (id < 0 || id >= (int)trains.size() || rails[trains[id].rail].dead || !onNet(rails[trains[id].rail])) return std::nullopt; return d > left(trains[id]) ? std::nullopt : netTry(trains[id], d); }
 

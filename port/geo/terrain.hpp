@@ -181,6 +181,7 @@ class Terrain {
   void setGrade(Hook v) { _grade = std::move(v); invalidateHeights(); }
   // terrain.ts:246 the level of a street in a cut here (StreetGrade `cutAt`), which wins over the ground
   const Hook& cut() const { return _cut; }
+  void setOpen(std::function<double(double, double, double)> v) { _open = std::move(v); invalidateHeights(); }      // (port) grade.hpp openAt
   void setCut(Hook v) { _cut = std::move(v); invalidateHeights(); }
 
   // terrain.ts:250
@@ -264,7 +265,7 @@ class Terrain {
   int32_t gen = 1;
   HeightCache hc, rc;
   std::vector<TerrainTweak> _tweaks;
-  Hook _grade, _cut;
+  Hook _grade, _cut; HeightHook _open;
   HeightHook _shore, _river;
   WallGround* _walls = nullptr;
 
@@ -284,7 +285,8 @@ class Terrain {
     const double raw = rawHeightAt(x, z);
     std::optional<double> g;
     if (_grade) g = _grade(x, z);
-    if (!g || *g <= raw) return raw;
+    if (!g) return raw;
+    if (*g <= raw) return _open ? _open(x, z, raw) : raw;      // (port) a street under the bare ground: grade.hpp openAt
     return WALL_LOW_NO_LIFT && lowOfWall(x, z) ? raw : *g;
   }
 

@@ -15,6 +15,7 @@
 #include <vector>
 #include "../tile.hpp"
 #include "../step_walls.hpp"
+#include "../low_walls.hpp"
 #include "../veg/trees.hpp"
 
 namespace geo {
@@ -43,6 +44,7 @@ struct FreeWorld {
   virtual bool barred(double, double, double, double, double) { return false; }   // (x0, z0, x1, z1, y) a retaining or quay wall's line runs between the two
   virtual double floorAt(double, double, double) { return -1e9; }              // (x, y, z) the lowest a camera at y may be here: the ground, or the floor of the tunnel it is in
   virtual bool hard(double x, double y, double z) { return blocks(x, y, z); }   // the same without the leaves: ground, walls, decks
+  virtual bool buried(double, double, double) { return false; }              // (x, z, y) the drawn ground lies over a wheel that stands at y: beside the line of a street that runs under another one's bank (upper Market Street's two carriageways)
   virtual bool post(double, double, double, double, double) { return false; }  // (x0, z0, x1, z1, y) a trunk or a post that reaches y stands on this line
   virtual bool veil(double, double, double) { return false; }                  // (x, y, z) in the leaves of a crown as drawn, or in a market stall's cloth
   virtual bool blocks(double x, double y, double z) = 0;                       // the camera's question: is this point inside a wall, a crown, a deck or the ground
@@ -53,9 +55,11 @@ constexpr double FREE_CELL = 16;   // metres: the index
 TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height still counts as the one there
 TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
 TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
+TUNE(double, BURIED, 0.5);   // the ground this much over a wheel buries it: no line is ridden there
 TUNE(double, TUBE_REACH, 2.2);   // a wheel this near a tunnel tube's floor is in the tube
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
 TUNE(double, DECK_THICK, 0.5);   // metres of structure under a deck's top, for the camera
+TUNE(bool, LOW_WALLS, true); TUNE(double, LOW_HALF, 0.14);   // the low walls along drops stop the bike sideways; half their thickness
 TUNE(double, WALL_FROM, 0.4); TUNE(double, WALL_TO, 1.7);   // the heights over the ground that a bike and its rider fill
 TUNE(double, WALK_USED, 1.0);   // how much of the pavement beside a street belongs to its surface, at least
 TUNE(double, POST_R, 0.12); TUNE(double, TRUNK_R, 0.22); TUNE(double, STALL_R, 0.8);
@@ -176,6 +180,7 @@ class CityFreeWorld : public FreeWorld {
   }
   size_t held() const { return tiles.size(); }
 
+  bool buried(double x, double z, double y) override { return height(x, z) > y + BURIED && !(covered && covered(x, z, y)); }
   FreeGround ground(double x, double z, double nearY) override {
     const double T = height(x, z); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) if (const FreeTile::Edge& e = *q.second; e.tube && e.heights) {   // in a tube its floor, whatever the hill's surface or a street beside the mouth does there: the drawn ground is open too (bore_cut.hpp)
@@ -234,6 +239,11 @@ class CityFreeWorld : public FreeWorld {
       for (auto& h : hits) if (h.nx * nx1 + h.nz * nz1 < -0.5) d2 = std::min(d2, h.d);
       if (d1 < 1e8) { const double keep = std::max(std::min(r, 0.28), std::min(R, (d1 + d2) / 2 - 0.02)); if (d1 < keep) take(nx1, nz1, keep - d1); } }
     { FreeContact w; w.depth = best.depth; bool hit = false; const double R = std::max(r, LINE_R); rims(x, z, R, y, [&](double ax, double az, double bx, double bz, double px, double pz, double d) { if (R - d <= w.depth) return; const double L = std::hypot(bx - ax, bz - az); w = d > 1e-4 ? FreeContact{(x - px) / d, (z - pz) / d, R - d} : FreeContact{(bz - az) / L, -(bx - ax) / L, R}; hit = true; }); if (hit && !street(x, z, y)) { best = w; any = true; } }
+    // low walls and rails along drops (bank_edge.hpp): one slides along them; between two close ones the middle is free
+    if (LOW_WALLS) { takeLow(); if (auto it = lowCells.find(key(cell(x), cell(z))); it != lowCells.end()) { const double R = r + LOW_HALF; double d1 = 1e9, d2 = 1e9, nx1 = 0, nz1 = 0; struct Hit { double d, nx, nz; }; static thread_local std::vector<Hit> near; near.clear();
+      for (uint32_t i : it->second) { const auto& w = low[i]; if (y > w[5] - .1 || y < w[4] - .3) continue; const double dx = w[2] - w[0], dz = w[3] - w[1], u = std::clamp(((x - w[0]) * dx + (z - w[1]) * dz) / std::max(1e-9, dx * dx + dz * dz), 0.0, 1.0), px = x - w[0] - dx * u, pz = z - w[1] - dz * u, d = std::hypot(px, pz); if (d >= 2 * R || d < 1e-4) continue; near.push_back({d, px / d, pz / d}); if (d < d1) { d1 = d; nx1 = px / d; nz1 = pz / d; } }
+      for (auto& h : near) if (h.nx * nx1 + h.nz * nz1 < -0.5) d2 = std::min(d2, h.d);
+      if (d1 < 1e8) { const double keep = std::max(std::min(R, LOW_HALF + 0.05), std::min(R, (d1 + d2) / 2 - 0.02)); if (d1 < keep) take(nx1, nz1, keep - d1); } } }
     bool post = false; FreeContact b; for (auto& q : c->posts) { const FreeTile::Post& p = *q.second; const double d = std::hypot(x - p.x, z - p.z), R = r + p.r; if (d >= R || R - d <= b.depth) continue; const double y0 = std::isfinite(p.y) ? p.y : height(p.x, p.z); if (y > y0 + p.h || y < y0 - 2) continue; b = d > 1e-4 ? FreeContact{(x - p.x) / d, (z - p.z) / d, R - d} : FreeContact{1, 0, R}; post = true; }
     if (post && b.depth > best.depth && !street(x - b.nx * r, z - b.nz * r, y, POST_CLEAR, POST_NARROW)) { best = b; any = true; }
     return any;
@@ -257,6 +267,10 @@ class CityFreeWorld : public FreeWorld {
   WallSpot wallNear(double x, double z, double R) const { WallSpot s; double best = R; if (const Cell* c = at(x, z)) for (auto& q : c->walls) { const Wall& w = q.second; if (w.ring->water) continue; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz; if (L2 < 4) continue; const double u = std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.1, 0.9), px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz), L = std::sqrt(L2); if (d >= best) continue; double nx = dz / L, nz = -dx / L; if (inside(w.ring->pts, px + nx * 0.2, pz + nz * 0.2)) { nx = -nx; nz = -nz; } best = d; s = {true, px, pz, nx, nz}; } return s; }
   double wallDist(double x, double z, double y) const { double best = 9; if (const Cell* c = at(x, z)) for (auto& q : c->walls) { const Wall& w = q.second; const double dx = w.x1 - w.x0, dz = w.z1 - w.z0, L2 = dx * dx + dz * dz; if (L2 <= 0) continue; const double u = std::clamp(((x - w.x0) * dx + (z - w.z0) * dz) / L2, 0.0, 1.0), px = w.x0 + dx * u, pz = w.z0 + dz * u, d = std::hypot(x - px, z - pz); if (d >= best || w.ring->water || !fills(*w.ring, x, z, y + WALL_FROM, y + WALL_TO) || passes(*c, w, px, pz, y)) continue; best = d; } return best < 9 && ringAt(x, z, y + WALL_FROM, y + WALL_TO) ? -best : best; }
   bool solidRing(double x, double z, double y) const { return ringAt(x, z, y + WALL_FROM, y + WALL_TO) != nullptr; }
+  // the drawn low walls of the tiles so far (low_walls.hpp), taken in when new ones lie there
+  std::vector<std::array<double, 6>> low; std::unordered_map<int64_t, std::vector<uint32_t>> lowCells; std::unordered_map<std::string, char> lowTiles; uint32_t lowSeen = 0;
+  void takeLow() { if (lowwalls::COUNT == lowSeen) return; std::lock_guard<std::mutex> g(lowwalls::LOCK); if (lowwalls::ALL.size() < lowSeen) { low.clear(); lowCells.clear(); lowTiles.clear(); lowSeen = 0; }
+    for (; lowSeen < lowwalls::ALL.size(); lowSeen++) { const auto& l = lowwalls::ALL[lowSeen]; if (!lowTiles.emplace(l.tile, 1).second) continue; for (const auto& w : l.pieces) { const uint32_t i = (uint32_t)low.size(); low.push_back(w); for (int a = cell(std::min(w[0], w[2]) - 1.8); a <= cell(std::max(w[0], w[2]) + 1.8); a++) for (int b = cell(std::min(w[1], w[3]) - 1.8); b <= cell(std::max(w[1], w[3]) + 1.8); b++) lowCells[key(a, b)].push_back(i); } } }
   size_t wallCount() const { return lines.size(); }
   bool atWall(double x, double z, double y, double r) { bool hit = false; rims(x, z, r, y, [&](double, double, double, double, double, double, double) { hit = true; }); return hit && !street(x, z, y); }
   bool barred(double x0, double z0, double x1, double z1, double y) override {

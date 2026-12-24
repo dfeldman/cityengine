@@ -18,6 +18,8 @@
 #include "../js_atrig.hpp"
 #include "signage.hpp"
 #include "sf_moscone_hall.hpp"
+#include "sf_moscone_west.hpp"
+#include "../building_ivy.hpp"
 
 namespace geo {
 namespace sf_yerba_buena_ts {
@@ -520,6 +522,10 @@ inline void mosconeNorth(MeshBuilder& out, const Fit& fit) {
   const double pu1 = jsMin(e.L * 0.40, e.L - cornerW - 2);
   const double pm = (pu0 + pu1) / 2;
   const double REACH = 7;
+  const bool more = moscone_hall::on() && blank_wall::more();
+  if (more) {   // (port) the glass entrance hall of 2019 in place of patio, stair and ring
+    if (!LM_LEVEL) LM_LEVELS = 3; const P2 a0 = at(pu0, 0), b0 = at(e.L - cornerW - 2.2, 0); moscone_west::northHall(out, blank_wall::facing(a0, b0, e.nx, e.nz));
+  } else {
   const P2 pc = at(pm, REACH / 2);
   boxAlong(out, pc.x, DECK_H - 0.15, pc.z, (pu1 - pu0) / 2, 0.15, REACH / 2, e.h, PAVING, CONC_TAG);
   const P2 pf = at(pm, REACH);
@@ -544,9 +550,10 @@ inline void mosconeNorth(MeshBuilder& out, const Fit& fit) {
     const V3 p1{sc.x + jsCos(a1) * R * 0.35, DECK_H + 0.4 + R + jsSin(a1) * R, sc.z + jsCos(a1) * R * 0.94};
     strut(out, p0, p1, 0.5, 0.22, {0.82, 0.83, 0.85}, METAL_TAG);
   }
+  }
   auto signAtM = [&](double u, double y, double off) { const P2 p = at(u, off); return signPoint(p.x, y, p.z, jsAtan2(e.nx, e.nz)); };  // :745
-  { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE CENTER"; ss.h = 1.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.96, 0.96, 0.97}; ss.tracking = 0.3; ss.lit = "front"; ss.w = jsMin(e.L * 0.62, 30); ss.standoff = 0.12; sign(out, ss, signAtM(e.L * 0.5, PATIO_H + DECK_H * 0.55, 0.2)); }  // :750
-  { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE NORTH"; ss.h = 0.5; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.2, 0.23}; ss.tracking = 0.18; ss.lit = "none"; ss.w = jsMin(e.L * 0.3, 12); ss.standoff = 0.1; sign(out, ss, signAtM(pu1 + (e.L - pu1) * 0.38, 3.3, 0.34)); }  // :754
+  { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE CENTER"; ss.h = 1.2; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.96, 0.96, 0.97}; ss.tracking = 0.3; ss.lit = "front"; const double right = cu - cornerW / 2 - .8; ss.w = more ? jsMin(30, right - 1.2) : jsMin(e.L * 0.62, 30); ss.standoff = 0.12; sign(out, ss, signAtM(more ? right - *ss.w / 2 : e.L * 0.5, PATIO_H + DECK_H * 0.55, 0.2)); }  // :750
+  if (!more) { SignSpec ss; ss.type = "flat"; ss.text = "MOSCONE NORTH"; ss.h = 0.5; ss.face = "grotesque"; ss.weight = "bold"; ss.colour = Rgb{0.2, 0.2, 0.23}; ss.tracking = 0.18; ss.lit = "none"; ss.w = jsMin(e.L * 0.3, 12); ss.standoff = 0.1; sign(out, ss, signAtM(pu1 + (e.L - pu1) * 0.38, 3.3, 0.34)); }  // :754
   for (int i = 0; i < 9; i++) {  // :767
     const P2 p = at(pu1 + 1.5 + i * 1.8, REACH + 1.4);
     prism(out, p.x, p.z, 0, 0.9, 0.12, 8, PALEMETAL, METAL_TAG);
@@ -610,7 +617,11 @@ inline void mosconeSouthDeck(MeshBuilder& out, const Fit&) {
   for (int i = 0; i < (int)ring.size(); i++) {
     const Edge e = edge(ring, i);
     if (e.L < 2) continue;
-    if (now) { if (i <= 2) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false); }   // (port) one cast wall; the ring runs clockwise, so outwards is -n; 0 and 1 are the new front, 2 is the corner hall's own end
+    if (now) { if (i <= 2) continue; blank_wall::wall(out, e.b, e.a, -e.nx, -e.nz, 0, SOUTH_DECK_H, {.40, .39, .37}, blank_wall::PRECAST, true, false);
+      if (i == 8 && blank_wall::more()) {   // climbing plants on the long wall to the south-west, clear of its doors
+        const blank_wall::At w = blank_wall::along(e.b, e.a, -e.nx, -e.nz); const std::vector<double> doors = blank_wall::doorPlaces(w); geo::ivy::IvyOpts o; o.y = 0; o.reach = 5.2; o.vary = 2.2; o.max = SOUTH_DECK_H - .3; o.seed = 41;
+        o.skip = [doors](double u) { for (double d : doors) if (std::fabs(d - u) < 2.0) return true; return false; }; geo::ivy::ivyWall(out, w(0, 0), w(w.L, 0), P2{w.nx, w.nz}, o);
+      } }   // (port) one cast wall; the ring runs clockwise, so outwards is -n; 0 and 1 are the new front, 2 is the corner hall's own end
     else panelWall(out, e, 0, SOUTH_DECK_H, 5.0, 0.6, PRECAST, PRECAST_DK, CONC_TAG);
     if (i == 6 || i == 8 || i == 9) continue;
     const double um = e.L / 2;

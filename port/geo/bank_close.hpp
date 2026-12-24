@@ -8,6 +8,7 @@
 #include <vector>
 #include "tile_build.hpp"
 #include "terrain.hpp"
+#include "bank_mend.hpp"
 #include "tune.hpp"
 namespace geo {
 namespace bankclose {
@@ -26,10 +27,10 @@ inline size_t close(TileBuild& T, const std::string& mesh, Terrain& terrain) {
     for (size_t t = 0; t + 2 < I.size(); t += 3) { const double *p[3] = {&P[I[t] * 3], &P[I[t + 1] * 3], &P[I[t + 2] * 3]}; Seg s{0, 0, 0, 0, std::min({p[0][1], p[1][1], p[2][1]}), std::max({p[0][1], p[1][1], p[2][1]})}; double L = -1;
       const double plan = std::fabs((p[1][0] - p[0][0]) * (p[2][2] - p[0][2]) - (p[1][2] - p[0][2]) * (p[2][0] - p[0][0])); if (s.hi - s.lo < .3) continue; for (int q = 0; q < 3; q++) { const double *a = p[q], *b = p[(q + 1) % 3], l = std::hypot(a[0] - b[0], a[2] - b[2]); if (l > L) { L = l; s.ax = a[0]; s.az = a[2]; s.bx = b[0]; s.bz = b[2]; } }
       if (L < .05 || plan / L > .3 * (s.hi - s.lo)) continue; const int k = (int)segs.size(); segs.push_back(s); const int n = std::max(1, (int)std::ceil(L / C * 2)); int64_t was = -1; for (int q = 0; q <= n; q++) if (const int64_t c = key(s.ax + (s.bx - s.ax) * q / n, s.az + (s.bz - s.az) * q / n); c != was) { at[c].push_back(k); was = c; } } }
-  for (TileMesh& m : T.meshes) if (m.name == mesh) { size_t back = 0; auto& P = m.b.positions; std::vector<std::array<uint32_t, 3>> foot; for (const auto& f : faces) { double x = 0, z = 0, lo = 1e18, hi = -1e18; for (uint32_t v : f) { x += P[v * 3] / 3; z += P[v * 3 + 2] / 3; lo = std::min(lo, (double)P[v * 3 + 1]); hi = std::max(hi, (double)P[v * 3 + 1]); }
+  for (TileMesh& m : T.meshes) if (m.name == mesh) { size_t back = 0; auto& P = m.b.positions; std::vector<std::array<uint32_t, 3>> foot, bare; for (const auto& f : faces) { double x = 0, z = 0, lo = 1e18, hi = -1e18; for (uint32_t v : f) { x += P[v * 3] / 3; z += P[v * 3 + 2] / 3; lo = std::min(lo, (double)P[v * 3 + 1]); hi = std::max(hi, (double)P[v * 3 + 1]); }
       bool covered = false; for (int i = -1; i <= 1 && !covered; i++) for (int j = -1; j <= 1 && !covered; j++) if (auto it = at.find(key(x + i * C, z + j * C)); it != at.end()) for (int k : it->second) { const Seg& s = segs[(size_t)k]; const double ex = s.bx - s.ax, ez = s.bz - s.az, u = std::clamp(((x - s.ax) * ex + (z - s.az) * ez) / (ex * ex + ez * ez), 0., 1.);
         if (std::hypot(s.ax + ex * u - x, s.az + ez * u - z) <= REACH && std::min(s.hi, hi) - std::max(s.lo, lo) >= COVERS * (hi - lo)) { covered = true; break; } }
-      if (!covered) { for (uint32_t v : f) m.b.indices.push_back(v); back++; } else foot.push_back(f); }
+      if (!covered) { bare.push_back(f); for (uint32_t v : f) m.b.indices.push_back(v); back++; } else foot.push_back(f); }
     if (FOOT && !foot.empty()) { std::unordered_map<uint32_t, uint32_t> low; std::unordered_map<uint64_t, int> edges; auto& b = m.b; const bool uv = b.uvs.size() == P.size() / 3 * 2, col = b.colors.size() == P.size() / 3 * 4;      // each corner once more, at the bare ground's own height under the street
       const auto down = [&](uint32_t v) { if (auto it = low.find(v); it != low.end()) return it->second; const uint32_t n = (uint32_t)(P.size() / 3); const double x = P[v * 3], y = P[v * 3 + 1], z = P[v * 3 + 2]; P.insert(P.end(), {x, std::min(y, terrain.rawHeightAt(x, z) - FOOT_SINK), z}); const double nn[3] = {b.normals[v * 3], b.normals[v * 3 + 1], b.normals[v * 3 + 2]}; b.normals.insert(b.normals.end(), nn, nn + 3);
         if (uv) { const double u[2] = {b.uvs[v * 2], b.uvs[v * 2 + 1]}; b.uvs.insert(b.uvs.end(), u, u + 2); } if (col) { const double q[4] = {b.colors[v * 4], b.colors[v * 4 + 1], b.colors[v * 4 + 2], b.colors[v * 4 + 3]}; b.colors.insert(b.colors.end(), q, q + 4); } return low[v] = n; };
@@ -37,7 +38,7 @@ inline size_t close(TileBuild& T, const std::string& mesh, Terrain& terrain) {
       for (const auto& f : foot) for (int q = 0; q < 3; q++) edges[ek(f[q], f[(q + 1) % 3])]++;
       for (const auto& f : foot) { const uint32_t l[3] = {down(f[0]), down(f[1]), down(f[2])}; b.indices.insert(b.indices.end(), l, l + 3);
         for (int q = 0; q < 3; q++) { const int r = (q + 1) % 3; if (edges.count(ek(f[r], f[q]))) continue; if (P[f[q] * 3 + 1] - P[l[q] * 3 + 1] < .06 && P[f[r] * 3 + 1] - P[l[r] * 3 + 1] < .06) continue; const uint32_t s[6] = {f[q], f[r], l[r], f[q], l[r], l[q]}; b.indices.insert(b.indices.end(), s, s + 6); } } }      // where the lowered ground ends, a skirt up to its neighbour
-    return back; }
+    { const std::vector<double> at = P; bankmend::walls(T, at, bare); } return back; }
   return 0;
 }
 }  // namespace bankclose

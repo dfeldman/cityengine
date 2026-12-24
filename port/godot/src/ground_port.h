@@ -1002,6 +1002,7 @@ struct GroundBuilder {
           if (SEA_RING_SINK_LOG && nCap) std::fprintf(stderr, "[searing] %s: %ld vertices capped, highest %.2f m over the cap, %zu rows\n", key.c_str(), nCap, hiMax, rows.size());
         }
       }
+      geo::lowwalls::lay(T.k, std::move(geo::bankedge::PIECES)); geo::bankedge::PIECES.clear();   // the bike slides along them (free_world.hpp)
       geo::conform::tile(T, *city);   // every layer cut finer where it leaves the ground the wheels and feet stand on (ground_conform.hpp)
       // merge per material, in the order the TS pushed them (the painted layers rely on draw order)
       struct Acc { std::string name; Kind kind; geo::MeshBuilder b; };

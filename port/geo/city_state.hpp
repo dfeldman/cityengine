@@ -485,6 +485,7 @@ class City {
     terrain.reset(new Terrain(hasT ? &pt : nullptr, TILE));
     terrain->setGrade([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : gradeAt(x, z); });
     terrain->grass = [this](double x, double z, double raw) { return off.count("grade") ? raw : grade.grassAt(x, z, raw); };
+    terrain->setOpen([this](double x, double z, double raw) { return off.count("grade") ? raw : grade.openAt(x, z, raw); });
     terrain->setCut([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : grade.cutAt(x, z); });
     if (proj) {
       std::vector<TerrainTweakSpec> specs = levelPlanTweaks(region["levelPlans"]);

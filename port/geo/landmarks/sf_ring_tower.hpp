@@ -7,6 +7,7 @@
 #include <vector>
 #include "kit.hpp"
 #include "tower.hpp"
+#include "sf_moscone_west.hpp"
 #include "../js_trig.hpp"
 #include "../jsnum.hpp"
 
@@ -207,6 +208,7 @@ inline bool has(const std::string& key) {
 }
 
 inline bool build(const std::string& key, MeshBuilder& out, const Fit& fit) {
+  if (key == "mosconeWest" && moscone_hall::on() && blank_wall::more() && moscone_west::build(out, fit)) return true;   // (port) three storeys, not a tower
   for (const auto& r : presetRows()) if (r.key == key) { ringTower(out, fit, r.p); return true; }
   return false;
 }

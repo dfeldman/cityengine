@@ -52,15 +52,22 @@ inline const std::vector<Congress>& congresses() {
   return C;
 }
 inline void banner(MeshBuilder& out, const At& w, double u, double yTop, double o, int which, double wide = 1.5, double high = 4.4) {
+  const bool more = blank_wall::more(); if (LM_LEVEL > 1) return; if (more) wide = std::max(wide, 2.7);
   const Congress& g = congresses()[(size_t)which % congresses().size()]; const double cloth = tagOf("stucco"), y = yTop - high / 2;
   blank_wall::block(out, w, u, yTop + .03, o - .03, wide / 2 + .08, .03, .04, FRAME_LT, tagOf("metal")); blank_wall::block(out, w, u, y, o, wide / 2, high / 2, .015, g.field, cloth);
   blank_wall::block(out, w, u, yTop - high * .80, o + .031, wide / 2, high * .035, .004, g.ink, cloth); blank_wall::block(out, w, u, yTop - high * .90, o + .031, wide / 2, high * .02, .004, g.ink, cloth);
+  if (LM_LEVEL) return;
+  if (more) {   // one word a line, to be read from the saddle
+    std::vector<std::string> W; for (const std::string& s : {std::string(g.a), std::string(g.b)}) { size_t i = 0; while (i < s.size()) { const size_t j = std::min(s.find(' ', i), s.size()); W.push_back(s.substr(i, j - i)); i = j + 1; } }
+    for (size_t i = 0; i < W.size(); i++) word(out, w, W[i], u, yTop - .62 - i * .6, o + .04, .38, wide * .9, g.ink, "none"); word(out, w, g.c, u, yTop - high * .66, o + .04, .24, wide * .85, g.ink, "none"); return;
+  }
   word(out, w, g.a, u, yTop - high * .20, o + .04, .24, wide * .88, g.ink, "none"); word(out, w, g.b, u, yTop - high * .30, o + .04, .24, wide * .88, g.ink, "none"); word(out, w, g.c, u, yTop - high * .62, o + .04, .15, wide * .7, g.ink, "none");
 }
 
 struct Hall { double U = 8, T = 20, D = 20; bool nearEnd = true, farEnd = true, back = true; bool nearGlass = false; int seed = 0; std::vector<double> doors; std::string name; double portal = -1; };   // near: at u = 0
 // the whole front from u = 0 to w.L; w runs along the box's glass
 inline void hall(MeshBuilder& out, const At& w, const Hall& h) {
+  if (!LM_LEVEL && blank_wall::more()) LM_LEVELS = 3; const int lv = LM_LEVEL;   // lm_level.hpp: 1 from some 150 m, 2 from 450 m
   using blank_wall::block; const double L = w.L, METAL = tagOf("metal"), PANEL = tagOf("panel"), CONC = tagOf("concrete"), B = MH_LOBBY_BACK, U = h.U, T = h.T, ledge = T - 5.0, eaves = T - 1.5, in = 2.2;
   // the street: glass two floors high, its sill, solid cores with service doors, columns, the soffit with its rows of lamps
   std::vector<std::array<double, 2>> cores; for (double u = 20; u < L - 14; u += 36) cores.push_back({u, u + 5.4}); double at = 0;
@@ -68,9 +75,9 @@ inline void hall(MeshBuilder& out, const At& w, const Hall& h) {
   for (const auto& c : cores) { lobby(at, c[0]); const At k = blank_wall::along(w(c[0], -B + .25), w(c[1], -B + .25), w.nx, w.nz); clad(out, k, 0, U - .9, {.42, .43, .43}, blank_wall::PANELS, true, false); for (int s : {0, 1}) { const At r = turned(w, c[(size_t)s], -B + .25, -B - .1, s ? 1 : -1); clad(out, r, 0, U - .9, {.42, .43, .43}, blank_wall::PANELS, false, false); } at = c[1]; }
   lobby(at, L);
   flat(out, w, 0, L, -B - .1, 0, U - .9, false, SOFFIT, PANEL);
-  for (double u = MH_COLUMN_EVERY / 2; u < L; u += MH_COLUMN_EVERY) { const P2 p = w(u, -1.0); prism(out, p.x, p.z, 0, U - .9, .36, 10, COLUMN, CONC, .36); prism(out, p.x, p.z, 0, .12, .46, 10, FASCIA, METAL, .46); }
-  for (double u = 2.25; u < L; u += 4.5) flat(out, w, u - .55, u + .55, -B * .62 - .07, -B * .62 + .07, U - .915, false, {.80, .78, .70}, METAL);
-  for (double u : h.doors) {   // a portal: a steel frame round three pairs of glass doors, the name over it
+  if (lv < 2) for (double u = MH_COLUMN_EVERY / 2; u < L; u += MH_COLUMN_EVERY) { const P2 p = w(u, -1.0); prism(out, p.x, p.z, 0, U - .9, .36, 10, COLUMN, CONC, .36); prism(out, p.x, p.z, 0, .12, .46, 10, FASCIA, METAL, .46); }
+  if (!lv) for (double u = 2.25; u < L; u += 4.5) flat(out, w, u - .55, u + .55, -B * .62 - .07, -B * .62 + .07, U - .915, false, {.80, .78, .70}, METAL);
+  if (!lv) for (double u : h.doors) {   // a portal: a steel frame round three pairs of glass doors, the name over it
     block(out, w, u, 2.75, -B, 3.7, .16, .32, FASCIA, METAL); for (int k = -1; k <= 1; k++) for (double s : {-1.05, 1.05}) block(out, w, u + k * 2.35 + s, 1.3, -B, .06, 1.3, .2, FASCIA, METAL);
     for (int k = -1; k <= 1; k++) { block(out, w, u + k * 2.35, 1.3, -B, .03, 1.3, .12, FASCIA, METAL); for (double s : {-.12, .12}) block(out, w, u + k * 2.35 + s, 1.1, -B + .1, .018, .32, .05, FRAME_LT, METAL); }
     flat(out, w, u - 3.5, u + 3.5, -B, -B + 1.6, .012, true, {.10, .10, .105}, CONC);
@@ -78,13 +85,14 @@ inline void hall(MeshBuilder& out, const At& w, const Hall& h) {
   }
   // the box: a dark fascia, the glass with its fine fins, a coping; the band of clear glass behind it; the roof
   block(out, w, L / 2, U - .3, 0, L / 2, .6, .06, FASCIA, METAL); glass(out, w, 0, L, U + .3, ledge, 0, SEA, FRAME_DK, 1.5, 4.0);
-  for (double u = MH_FIN_EVERY / 2; u < L; u += MH_FIN_EVERY) if (h.portal < 0 || std::fabs(u - h.portal) > 3.6) block(out, w, u, (U + .3 + ledge) / 2, 0, .035, (ledge - U - .3) / 2, .11, FRAME_LT, METAL);
+  if (!lv) for (double u = MH_FIN_EVERY / 2; u < L; u += MH_FIN_EVERY) if (h.portal < 0 || std::fabs(u - h.portal) > 3.6) block(out, w, u, (U + .3 + ledge) / 2, 0, .035, (ledge - U - .3) / 2, .11, FRAME_LT, METAL);
   block(out, w, L / 2, ledge, 0, L / 2, .16, .09, PALE, METAL); flat(out, w, 0, L, -in, .1, ledge + .16, true, {.40, .41, .41}, METAL);
   glass(out, w, 0, L, ledge + .16, eaves, -in, CLEAR, FRAME_LT, 3.0, 3.2);
   if (h.portal >= 0) { const double p = h.portal; for (int s : {-1, 1}) block(out, w, p + s * 3.25, (U + ledge) / 2, 0, .3, (ledge - U) / 2 + .1, .35, FASCIA, METAL); block(out, w, p, ledge - .25, 0, 3.55, .3, .35, FASCIA, METAL); block(out, w, p, (ledge + U + 4) / 2, 0, 2.95, (ledge - U - 4) / 2, .03, FASCIA, METAL); }
   const double R = MH_ROOF_REACH; block(out, w, L / 2, eaves + .30, R - .22, L / 2 + .4, .20, .11, PALE, METAL);   // the edge beam, the ribs, the louvres
-  for (double u = 0; u <= L + .01; u += MH_COLUMN_EVERY / 3) block(out, w, std::clamp(u, .1, L - .1), eaves + .30, -in, .06, .17, (R + in - .2) / 2, PALE, METAL);
-  for (double o = .25; o < R - .4; o += .42) block(out, w, L / 2, eaves + .30, o, L / 2, .10, .03, PALE, METAL);
+  if (lv) { flat(out, w, 0, L, -in, R - .22, eaves + .40, true, PALE, METAL); flat(out, w, 0, L, .15, R - .22, eaves + .20, false, PALE, METAL); }
+  if (!lv) for (double u = 0; u <= L + .01; u += MH_COLUMN_EVERY / 3) block(out, w, std::clamp(u, .1, L - .1), eaves + .30, -in, .06, .17, (R + in - .2) / 2, PALE, METAL);
+  if (!lv) for (double o = .25; o < R - .4; o += .42) block(out, w, L / 2, eaves + .30, o, L / 2, .10, .03, PALE, METAL);
   flat(out, w, 0, L, -in, .15, eaves, false, SOFFIT, PANEL);
   { const At p = blank_wall::along(w(0, -in + .1), w(L, -in + .1), w.nx, w.nz); clad(out, p, eaves, T, PALE, blank_wall::PANELS, false); }
   flat(out, w, 0, L, -h.D, -in + .1, T - .4, true, {.50, .50, .49}, CONC);

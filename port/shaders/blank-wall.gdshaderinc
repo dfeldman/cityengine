@@ -39,8 +39,8 @@ void bwWall(int kind, vec3 gx, vec3 gy, inout TrMat m, inout vec2 lean) {
   else {   // painted or anodised sheet, soft gloss; the middle of a sheet is a little hollow
     m.f0 = 0.05; m.rough = 0.40 + 0.12 * r3; lean += (b.at / sz - 0.5) * 0.02 * near; lmLay(M_METAL_PAINT, 0.45, 0.25, 0.0, gx, gy, c, lean, m.rough); m.rough = clamp(m.rough, 0.32, 0.62); runs = 0.7;
     if (kind == 3) { float u = lP.x / BW_RIB, f = fract(u), k = lmFar(BW_RIB, 0.25, 0.9); lean.x += (f > 0.40 && f < 0.52 ? 0.55 : f > 0.88 ? -0.55 : 0.0) * k; c *= 1.0 - 0.30 * k * smoothstep(0.50, 0.56, f) * (1.0 - smoothstep(0.84, 0.90, f)) - 0.15 * (1.0 - k); }
-    if (kind == 6) { vec2 q = lP / BW_SHINGLE; float row = floor(q.y); q.x += 0.5 * mod(row, 2.0); vec2 f = fract(q), id = vec2(floor(q.x), row); float k = lmFar(BW_SHINGLE.y, 0.25, 0.9), t = mod(id.x + floor(row * 0.5), 2.0) * 2.0 - 1.0, h = hash2(id + 7.0);
-      lean += vec2(t * BW_SHINGLE_TIP, 0.05 + 0.04 * h) * k; c *= 1.0 + (0.07 * t + 0.10 * (h - 0.5)) * k; c *= 1.0 - 0.42 * k * smoothstep(0.90, 0.99, f.y) - 0.25 * k * (1.0 - smoothstep(0.0, 0.02, f.x)); }
+    if (kind == 6) { vec2 q = lP / BW_SHINGLE; float row = floor(q.y); q.x += 0.5 * mod(row, 2.0); vec2 id = vec2(floor(q.x), row); float k = lmFar(BW_SHINGLE.y, 0.15, 0.60), tip = lmFar(BW_SHINGLE.y, 0.08, 0.45), t = mod(id.x + floor(row * 0.5), 2.0) * 2.0 - 1.0, h = hash2(id + 7.0);
+      lean += vec2(t * BW_SHINGLE_TIP, 0.05 + 0.04 * h) * tip; c *= 1.0 + (0.07 * t + 0.10 * (h - 0.5)) * k; c *= 1.0 - 0.42 * lmLine(q.y + 0.03, 0.06, lF.y / BW_SHINGLE.y) - 0.25 * lmLine(q.x, 0.015, lF.x / BW_SHINGLE.x); }
     if (kind == 4) { vec2 q = lP / BW_HOLE; q.x += 0.5 * mod(floor(q.y), 2.0); float k = lmFar(BW_HOLE, 0.25, 0.8); c *= mix(0.74, 1.0 - 0.85 * (1.0 - smoothstep(0.26, 0.34, length(fract(q) - 0.5))), k); }
   }
   if (kind == 1) { c = mix(c, BW_ALU, b.joint * 0.9); m.rough = mix(m.rough, 0.4, b.joint); } else { c *= 1.0 - BW_JOINT_DARK * (kind == 5 ? 0.55 : 1.0) * b.joint; lean += b.lean * 0.34; }

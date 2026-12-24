@@ -1,6 +1,8 @@
 // Port of src/city/grade.ts: the streets' own level (BUGS.md #38). Code frame: x east, z north, metres.
 #pragma once
 #include "tune.hpp"
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <memory>
 #include <optional>
@@ -21,6 +23,12 @@ TUNE(double, GRASS_DROP, 0.12);
 // grade.ts:35 how fast the cap rises away from the corridor (m per m)
 TUNE(double, GRASS_SLOPE, 0.5);
 
+// PORT-ONLY. Two carriageways side by side at different heights: the nearer one's level held up to the middle between them, a kerb of up to a metre across the road where the two run together (Geary Boulevard, Market Street, Sunset
+// Boulevard), and the wheels cut through its corner. Where both cover a point their levels now run into one another; over BLEND_MOST a wall stands between them, as before
+TUNE(double, BLEND_FROM, 0.15); TUNE(double, BLEND_FULL, 0.35); TUNE(double, BLEND_END, 1.3); TUNE(double, BLEND_MOST, 1.8);
+// PORT-ONLY. A street lies open to the sky: where the bare ground stands over its level it is cut down to it (terrain.hpp heightNow). Not under another street, not a path below ground, not deeper than OPEN_DEEP (an untagged tunnel)
+TUNE(bool, OPEN_CUTS, true); TUNE(double, OPEN_FROM, 0.3); TUNE(double, OPEN_FULL, 0.9); TUNE(double, OPEN_DEEP, 8.0); TUNE(double, OPEN_UNDER, 1.5);
+
 // grade.ts:16 a 10 m cell's key, as a number (15 bits each)
 inline int32_t gradeCellKey(double gx, double gz) { return ((toInt32(gx) & 0x7fff) << 15) | (toInt32(gz) & 0x7fff); }
 // grade.ts:17
@@ -30,7 +38,7 @@ inline std::string gradeEndKey(double x, double z) {
 
 // grade.ts:19
 struct GradeSeg {
-  double ax = 0, az = 0, bx = 0, bz = 0, ha = 0, hb = 0, half = 0; bool cut = false;
+  double ax = 0, az = 0, bx = 0, bz = 0, ha = 0, hb = 0, half = 0; bool cut = false, below = false;
   // the carriageway's own half-width (no pavement)
   double road = 0;
   // a ramp's first / last segment: its corridor stops SQUARE at that end
@@ -94,7 +102,7 @@ inline void gradeFile(GradeCells& cells, GradeSeg* sg, double reach, bool out = 
 // grade.ts:59
 class StreetGrade {
  public:
-  struct Hit { double h = 0; bool cut = false; };
+  struct Hit { double h = 0; bool cut = false, below = false; };
 
   // grade.ts:71 File a street (idempotent by id). Bridges, tunnels and streets without heights have no corridor.
   // true when the street was filed (the levels changed: Terrain's height cache is forgotten)
@@ -112,7 +120,7 @@ class StreetGrade {
       auto owned = std::make_unique<GradeSeg>();
       GradeSeg* sg = owned.get();
       sg->ax = e.points[i - 2]; sg->az = e.points[i - 1]; sg->bx = e.points[i]; sg->bz = i + 1 < e.points.size() ? e.points[i + 1] : NAN;
-      sg->ha = hAt(i / 2 - 1); sg->hb = hAt(i / 2); sg->half = half; sg->cut = !!e.cut; sg->road = e.foot ? 0 : e.width / 2;
+      sg->ha = hAt(i / 2 - 1); sg->hb = hAt(i / 2); sg->half = half; sg->cut = !!e.cut; sg->below = e.layer.value_or(0) < 0 && e.foot; sg->road = e.foot ? 0 : e.width / 2;
       // A ramp's corridor is its embankment's fill, and it ends SQUARE: the round cap spilled off the end of the embankment (Lincoln Blvd, 2026-10-03)
       if (e.ramp) { sg->squareA = i == 2; sg->squareB = i == e.points.size() - 2; }
       if (e.ramp && i == 2) rampEnds[gradeEndKey(sg->ax, sg->az)] += 1;
@@ -159,6 +167,13 @@ class StreetGrade {
     const Hit* n = nearest(x, z);
     if (n && n->cut) return n->h;
     return std::nullopt;
+  }
+
+  /** the ground over a street that lies open: its own level, run in from OPEN_FROM to OPEN_FULL metres of depth */
+  double openAt(double x, double z, double raw) {
+    const Hit* n = OPEN_CUTS ? nearest(x, z) : nullptr; if (!n || n->below) return raw; const double h = n->h, d = raw - h; if (d <= OPEN_FROM || d > OPEN_DEEP) return raw;
+    if (const auto top = deckAt(x, z); top && *top > h + OPEN_UNDER) return raw;
+    return d >= OPEN_FULL ? h : raw - (d - OPEN_FROM) / (OPEN_FULL - OPEN_FROM) * OPEN_FULL;
   }
 
   // grade.ts:138 The HIGHEST road surface over (x, z): every carriageway that covers the point. Null off every carriageway.
@@ -240,6 +255,11 @@ class StreetGrade {
     return r == rampEnds.end() ? 0 : r->second;
   }
 
+  static double blend(double own, const std::array<std::array<double, 2>, 12>& by, int n) {
+    double s = 0, w = 0, off = 0; for (int i = 0; i < n; i++) { const double d = std::fabs(by[i][0] - own); if (d > BLEND_MOST) continue; off = std::max(off, d); const double q = by[i][1] * by[i][1] * (d > BLEND_END ? (BLEND_MOST - d) / (BLEND_MOST - BLEND_END) : 1); s += q * by[i][0]; w += q; }
+    if (off <= BLEND_FROM || w <= 0) return own; return own + (s / w - own) * std::min(1.0, (off - BLEND_FROM) / (BLEND_FULL - BLEND_FROM));
+  }
+
   // grade.ts:194
   const Hit* nearestNow(double x, double z) {
     const Span sp = spanOf(tight, tightF, gradeCellKey(std::floor(x / 10), std::floor(z / 10)));
@@ -248,7 +268,7 @@ class StreetGrade {
     bool bestCut = false;
     double bd2 = INFINITY;
     // a carriageway covering the point wins over any nearer footway (FOOT_YIELDS)
-    double roadH = 0; bool roadCut = false; double roadD2 = INFINITY;
+    double roadH = 0; bool roadCut = false; double roadD2 = INFINITY; bool bestBelow = false; std::array<std::array<double, 2>, 12> by; int nBy = 0;
     for (const GradeSeg* const* pp = sp.first; pp != sp.second; ++pp) {
       const GradeSeg* sg = *pp;
       const double dx = sg->bx - sg->ax;
@@ -263,16 +283,17 @@ class StreetGrade {
       if (d2 > sg->half * sg->half) continue;
       if (FOOT_YIELDS && sg->road > 0) {
         if (d2 < roadD2) { roadD2 = d2; roadH = sg->ha + (sg->hb - sg->ha) * t; roadCut = sg->cut; }
+        if (nBy < (int)by.size()) by[nBy++] = {sg->ha + (sg->hb - sg->ha) * t, 1 - std::sqrt(d2) / sg->half};
         continue;
       }
       if (d2 >= bd2) continue;
       bd2 = d2;
       bestH = sg->ha + (sg->hb - sg->ha) * t;
-      bestCut = sg->cut;
+      bestCut = sg->cut; bestBelow = sg->below;
     }
-    if (roadD2 < INFINITY) { bestH = roadH; bestCut = roadCut; }
+    if (roadD2 < INFINITY) { bestH = roadH; bestCut = roadCut; bestBelow = false; if (nBy > 1) bestH = blend(roadH, by, nBy); }
     else if (bd2 == INFINITY) return nullptr;
-    hit.h = bestH; hit.cut = bestCut;
+    hit.h = bestH; hit.cut = bestCut; hit.below = bestBelow;
     return &hit;
   }
 };

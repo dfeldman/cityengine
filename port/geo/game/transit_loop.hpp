@@ -44,9 +44,11 @@ class TransitLoop {
     if (transit.aboard() && transit.aboard()->kind == TransitKind::wheel) return rides.views();
     std::vector<VehicleView> v; if (!trains) return transit.aboard() ? v : rides.views();
     if (transit.aboard()) { if (auto t = trains->train(std::atoi(transit.aboard()->id.c_str()))) v.push_back(view(*t)); return v; }
-    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if ((k != 2 && k != 3 && k != 5) || trains->endsWithin((int)i, END_NEAR_M)) continue; if (auto t = trains->train((int)i)) v.push_back(view(*t)); }
+    for (size_t i = 0; i < trains->trains.size(); i++) { const int k = trains->rails[(size_t)trains->trains[i].rail].kind; if ((k != 2 && k != 3 && k != 5) || trains->endsWithin((int)i, END_NEAR_M)) continue; if (auto t = trains->train((int)i); t && !(std::hypot(t->x - riderAt.x, t->z - riderAt.z) < 60 && noStreetAhead((int)i))) v.push_back(view(*t)); }
     for (auto& r : rides.views()) v.push_back(r); return v;
   }
+  /** PORT-ONLY: a tram of several parts with no street left to set him down on, at any stop ahead or at the end of its line (asked from the far end: one look as a rule) */
+  bool noStreetAhead(int id) { const auto p = trains->aheadStops(id); for (size_t i = p.size(); i-- > 0;) { const auto q = place(p[i].x, p[i].z, 0); if (q && q->d <= MAX_DROP) return false; } return !p.empty(); }
   // game.ts:2704 placeOnGraph
   std::optional<Placed> place(double x, double z, double heading) const {
     const auto way = [](const ride::RideEdge& e) { return e.name == GONDOLA_NAME || e.name == LIFT_NAME; };
@@ -118,6 +120,8 @@ class TransitLoop {
       if ((k == TransitKind::streetcar || k == TransitKind::cable) && aboardFor > AUTO_OFF_S && (transit.aboard()->dwelling || aboardFor > AUTO_OFF_S + 60) && off()) ban("Off you get", where());
       else if (aboardFor > AUTO_OFF_MAX_S) { letGo(); ban("Off the transit", "put back on the nearest street"); }
     }
+    // PORT-ONLY: the last stop with a street: no street at any stop further on, nor at the end, so he is set down here
+    if (aboard() && trains && transit.aboard()->kind == TransitKind::streetcar) { const bool stop = transit.aboard()->dwelling; if (stop && !wasDwell && aboardFor > 8 && noStreetAhead(std::atoi(transit.aboard()->id.c_str())) && off()) ban("End of the line", where()); wasDwell = stop; } else wasDwell = false;
     // PORT-ONLY: a tram of several parts changes ends at the end of its line: he is set down there, after it has stood a moment
     if (aboard() && trains && trains->lineEnd && transit.aboard()->kind != TransitKind::wheel) { if ((endFor += dt) > LINE_END_S) { endFor = 0; if (off()) { trains->lineEnd = false; ban("End of the line", where()); } } } else endFor = 0;
     if (!aboard()) { stoodAt.reset(); stoodFor = 0; }
@@ -155,7 +159,7 @@ class TransitLoop {
   }
   static constexpr double AUTOBOARD_AFTER_S = 20;
   ride::Navigator& nav; const ride::RideGraph& graph; ride::RiderFrame& frame;
-  std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0, endFor = 0; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
+  std::optional<Point> gondolaFrom, stoodAt; double stoodFor = 0, endFor = 0; bool wasDwell = false; double liftTime = 0, waited = 0, offFor = AUTOBOARD_AFTER_S; ride::Id liftUsed = -1; long frames = 0;
   std::string where() const { return placeName ? placeName() : nav.edge().name; }
   void ban(const std::string& a, const std::string& b) { if (banner) banner(a, b); }
   void say(const std::string& s) { if (note) note(s); }

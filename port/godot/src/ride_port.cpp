@@ -1326,7 +1326,7 @@ static void memAttrib(RidePort::Impl& m) {
     line += b; }
   auto step = [&line](const char* name, const std::function<void()>& f) { const double h0 = geo::heapMB(); f(); const double d = h0 - geo::heapMB(); char b[64]; std::snprintf(b, sizeof b, " %s=%.1f", name, d); line += b; };
   step("pending", [&] { m.pending.clear(); m.cur.reset(); m.rideIn.clear(); });
-  step("sims", [&] { m.transit.reset(); m.ddrv.reset(); m.dglue.reset(); m.freeRider.reset(); m.freeWorld.reset(); m.loop.reset(); m.traffic.reset(); m.crowd.reset(); m.signals.reset(); m.frame.reset(); m.nav.reset(); m.grid.clear(); });
+  step("sims", [&] { m.transit.reset(); m.ddrv.reset(); m.dglue.reset(); m.freeRider.reset(); m.freeWorld.reset(); geo::lowwalls::clear(); m.loop.reset(); m.traffic.reset(); m.crowd.reset(); m.signals.reset(); m.frame.reset(); m.nav.reset(); m.grid.clear(); });
   step("mapGraph", [&] { m.mapGraph.reset(); m.filer = geo::game::MapGraphFiler(); });
   step("rideGraph", [&] { m.graph.reset(); });
   if (m.ground.city) {
