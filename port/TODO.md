@@ -136,3 +136,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Next FLUX batch, together with list-later props: more flyers (SF), more upright ads (Paris shelters, columns); then rerun tools/ad-plan.sh. Rerun it after every bake too.
 - Posters seen in the game 23 Dec: plan file in use, no ad twice within 300 m among 9 spots looked at. Paris has too few upright ads: "Trois jours de pluie" three times within about 500 m. The outer/inner back of bus shelter ad panels is blank in both cities: hang a second ad there (different from the front), then rerun tools/ad-plan.sh.
 - Transit: 3 cars (SF) and 7 people (Paris) an hour still run through; UNBUILT line unread; no picture of people making way (trams.md).
+- Rocks/falls (rocks-3.jpg): pale torn sheets left of the Strawberry Hill falls; a hard-edged flat light-green triangle of lawn at the tea garden pond's near bank (tree in the falls' channel); library stones near the rider 1,280+ triangles: baked normal map plan in rocks.md.
+- Gardens: Jardin des Plantes' ground .3-.7 m above its pond's water; Buttes-Chaumont 1001 draws, 3.1 Mtri in one view: trim.
