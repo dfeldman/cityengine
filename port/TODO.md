@@ -134,3 +134,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Survey of San Francisco bridges (data/bridges-sf.txt): afterwards one helper looks at them in the game.
 - Garden draws (93-175 for the kit at the pond, aim 60): plan in garden.md 'Fourth job', count first; low priority, the Mac is fast enough; needed for phones.
 - Next FLUX batch, together with list-later props: more flyers (SF), more upright ads (Paris shelters, columns); then rerun tools/ad-plan.sh. Rerun it after every bake too.
+- Posters seen in the game 23 Dec: plan file in use, no ad twice within 300 m among 9 spots looked at. Paris has too few upright ads: "Trois jours de pluie" three times within about 500 m. The outer/inner back of bus shelter ad panels is blank in both cities: hang a second ad there (different from the front), then rerun tools/ad-plan.sh.
+- Transit: 3 cars (SF) and 7 people (Paris) an hour still run through; UNBUILT line unread; no picture of people making way (trams.md).
