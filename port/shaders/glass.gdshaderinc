@@ -73,7 +73,8 @@ vec2 gw_room(vec3 v, vec3 n, vec3 T, vec3 B, vec2 rel, vec2 half_, float deep, f
 }
 vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
   float nv = max(dot(v, w.n), 0.03); vec2 s = clamp(vec2(dot(v, w.T), dot(v, w.B)) / nv, -12.0, 12.0); bool full = gw_level > 1.5;
-  bool lob = w.hall && w.sheet, foot = w.sheet && !lob && w.up < GL_HALL, hall = w.hall || foot; vec2 cell = lob ? vec2(w.cell.x / max(floor(w.cell.x / GL_LOB_PANE + 0.5), 1.0), w.cell.y) : foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
+  bool lob = w.hall && w.sheet; if (lob && w.up > 90.0) w.up = w.p.y;   // (the ground there is not known yet: the wall's own foot)
+  bool foot = w.sheet && !lob && w.up < GL_HALL && w.up - w.p.y < 1.5, hall = w.hall || foot; vec2 cell = lob ? vec2(w.cell.x / max(floor(w.cell.x / GL_LOB_PANE + 0.5), 1.0), w.cell.y) : foot ? vec2(GL_HALL_W, GL_HALL) : w.cell; vec2 pos = foot ? vec2(w.p.x, w.up) : w.p, u = pos / cell, f = w.f / cell, id = floor(u), q = fract(u);
   float big = max(f.x, f.y), k = 1.0 - smoothstep(0.30, 1.0, big);   // 1: every pane can be told from the next .. 0: only their average
   float level = floor((P.y - (hall ? 0.0 : q.y * cell.y)) / cell.y + 0.137);   // which storey, over all the faces of a building
   bool plant = w.sheet && !hall && w.up > GL_PLANT_UP && mod(level + floor(w.house * GL_PLANT), GL_PLANT) < 0.5;
@@ -88,7 +89,7 @@ vec3 gw_wall(GlWall w, vec3 P, vec3 v, float night_) {
     if (cell.y > 4.3) { float tr = gw_box(u.y, (GL_LOB_TRANSOM - 0.05 + sy) / cell.y, 0.10 / cell.y, f.y); front = max(front, tr); all_ = max(all_, tr); }
     float pier = gw_box(pu, px - 0.5 * pw, pw, pf), pside = gw_box(pu, min(px, 0.0) - 0.5 * pw, pw + abs(px), pf), foot_ = clamp((GL_LOB_PLINTH - w.up) / max(w.f.y, 1e-3) + 0.5, 0.0, 1.0);
     if (bay > 0.5 && w.cell.x > 2.6 && w.f.x < 0.25 && mod(bay + floor(w.house * 97.0) + floor(atan(w.n.x, w.n.z) * 4.0), GL_LOB_DOORS) < 0.5) {   // (its floor is the pavement in front of its middle)
-      dGx = w.p.x - (bay + 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - 99.0); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
+      dGx = w.p.x - (bay + 0.5) * w.cell.x; vec3 at = P - w.T * dGx; dGy = P.y - tr_ground(at.xz + w.n.xz * 1.6, P.y - w.p.y); door = abs(dGx) < dHalf && dGy < GL_LOB_DOOR_H && w.p.y - dGy > -0.6;
     }
     front = max(front, max(pier, foot_)); all_ = max(all_, max(pside, foot_)); if (door) { front = 0.0; all_ = 0.0; }
   }

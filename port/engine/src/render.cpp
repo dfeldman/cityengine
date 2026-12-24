@@ -92,7 +92,6 @@ static sg_sampler samplerOf(bool nearest, bool mip, bool aniso, bool repeat) {
   if (!mip) d.max_lod = 0.001f; return c[k] = sg_make_sampler(&d);
 }
 #ifdef __EMSCRIPTEN__
-uint64_t platformProgramStart(const char* vs, const char* fs); bool platformProgramDone(uint64_t k);   // platform_web.cpp
 static std::unordered_map<uint64_t, uint64_t>& lateShaders() { static auto& m = *new std::unordered_map<uint64_t, uint64_t>; return m; }   // shader key -> the program being compiled aside
 #endif
 /** aside (the web): only start compiling; its number, 0: cannot */

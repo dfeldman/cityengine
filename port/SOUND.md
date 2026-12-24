@@ -103,7 +103,7 @@ One table: shared defaults, and each city names only what differs.
 | Voices | - | English, some Spanish and Chinese | French, some tourist English |
 | Sirens | - | wail, yelp, air horn | two-tone |
 | Rail | wheels, brakes | cable car bell and cable, streetcar, BART | tram gong, Metro door signal and rumble |
-| Birds | pigeon, sparrow, crow, duck | gulls, parrots of Telegraph Hill, hummingbird | blackbird, swifts in summer, magpie |
+| Birds | pigeon, sparrow, crow, duck | gulls | blackbird, swifts in summer, magpie |
 | Signature | bike, cars, dogs, water, wind | foghorn, sea lions at Pier 39, surf | church bells, cafe cups, accordion |
 
 - Birds sound by **group** (about 10), not one by one for all 41 plumages.
