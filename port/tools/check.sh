@@ -6,6 +6,8 @@ set -u
 cd "$(dirname "$0")/../.."
 J=${J:-4}
 CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src -Iport/geo/ride -Iport/geo/sim -Iport/engine/third_party/stb -Iport/engine/include -Iport/tools/people -Iport/engine/third_party/meshoptimizer/src -fno-access-control -w"
+# The goldens come from node on arm64, whose sin/cos/atan2/exp round a*b+c once: x86 needs the same (geo/v8_fma.hpp), or 0.4% of the sines are 1 ulp off
+[ "$(uname -m)" = x86_64 ] && CXX="$CXX -DGEO_EXACT_FMA -mfma"
 LIBS=${LIBS:--lz}
 mkdir -p port/build
 # test name | args (one run per line); env prefix allowed

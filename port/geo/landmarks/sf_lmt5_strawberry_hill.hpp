@@ -28,8 +28,8 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   const double ROCK_TAG = surfaceTag("rock");
   const Rgb WATER{0.42, 0.56, 0.6}, WOOD{0.46, 0.3, 0.2}, WOOD_DK{0.34, 0.22, 0.15};
   auto rockC = [&](double k) -> Rgb {  // :46
-    const double t = h(k, 4), m = h(k, 5);
-    const Rgb base = m < 0.25 ? Rgb{0.27, 0.28, 0.22} : t < 0.5 ? Rgb{0.37, 0.31, 0.25} : Rgb{0.29, 0.25, 0.21};
+    const double t = h(k, 4) * 0.35;  // (port) one stone for the whole hill, some a little darker: three colours by chance read as camouflage
+    const Rgb base{0.345 - 0.05 * t, 0.298 - 0.04 * t, 0.248 - 0.03 * t};
     const double v = 0.9 + h(k, 6) * 0.2;
     return {base[0] * v, base[1] * v, base[2] * v};
   };
@@ -54,7 +54,7 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
       if (vv <= NB) { static const double T[7] = {0, 0.34, 0.41, 0.66, 0.73, 0.88, 1}; const double t = T[(int)(vv + 0.5)]; x = x0 - 1.5 + (xf + reach * 0.75 - x0 + 1.5) * t + s * jag * 0.8; y = bedAt(ti, jsMin(x, xf)) + lift - (t == 0 ? 1.2 : 0) + s * jag * 0.3; }
       else { const double t = (vv - NB) / NF, ledge = std::floor(t * 3.999) / 4; y = top + lift + (next - 0.7 - top - lift) * t + (t < 1 ? s * jag * 0.35 : 0); x = xf + reach * (0.8 + 0.5 * t) + s * (ledge * 1.1 + jag * 0.8) + (1 - s) * 0.12 * jag; }
       const double cz = (vv <= NB ? zAt(x) : lipZ) + z + s * 1.9 * (n2(vv * 1.3 + u * 40, ti * 23 + 11, 1.6) - 0.5); if (u == 0 || u == 1) y = jsMin(y, g(x, cz)) - 0.5;
-      const double wet = 1 - jsMax(0, jsMin(1, (az - 2.4) / 1.6)), tone = (0.86 + 0.3 * n2(x * 2, z * 2 + y * 3, 2.1)) * (1 - 0.42 * wet), weed = wet * 0.5 + (n2(x + 70, z + y, 2.6) > 0.62 ? 0.35 : 0);
+      const double wet = 1 - jsMax(0, jsMin(1, (az - 2.4) / 1.6)), tone = (0.86 + 0.3 * n2(x * 2, z * 2 + y * 3, 2.1)) * (1 - 0.42 * wet), weed = wet * (0.25 + 0.35 * n2(x + 70, z + y, 2.6));
       const Rgb dry{0.36, 0.305, 0.25}, green{0.23, 0.27, 0.16}; for (int q = 0; q < 3; q++) c[q] = (dry[q] + (green[q] - dry[q]) * weed) * tone; p = {x, y, cz}; });
     for (int n = 0; n < 12; n++) {  // and large stones bedded in it, at the banks and the foot
       k++; const double sz = n % 2 ? 1 : -1, z = sz * (3.4 + h(k, 1) * (W - 3.4)), r = 0.9 + h(k, 2) * 0.9; const bool foot = n >= 8; const double x = foot ? xf + 2.2 + h(k, 3) * 1.2 : x0 + 1 + h(k, 3) * (xf - x0 - 1);

@@ -54,6 +54,7 @@
 #include "tex_compress.h"
 #include "city_bike.hpp"
 #include "fpv_arms.hpp"
+#include "food_port.h"
 #ifdef __EMSCRIPTEN__
 #include <atomic>
 namespace eng { inline std::atomic<bool> streetUp{false}; }   // engine/src/render.hpp: the ride has begun
@@ -390,6 +391,7 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     bikeLight(bk.n[1], bm.lampAt, true, bm.ownLamps); bikeLight(bk.n[0], bm.tailAt, false, bm.ownLamps); bk.ok = true;
   }
   std::vector<Ref<ShaderMaterial>> bikeMats; int bikeShows = -1;
+  foodport::Food food; std::string foodItem, foodEmoji; bool foodIn = false;      // the order in the basket
   Node3D* arm[5] = {}; Ref<ShaderMaterial> armMat;      // his hands, the sleeves' lower parts, their upper parts
   void armPart(int n, const geo::citybike::Part& p, Node3D* on, float k) {
     const int64_t nv = (int64_t)p.pos.size() / 3; PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U; PackedInt32Array ix; P.resize(nv); N.resize(nv); C.resize(nv); U.resize(nv); ix.resize((int64_t)p.idx.size()); int32_t* w = ix.ptrw(); for (size_t i = 0; i < p.idx.size(); i++) w[i] = (int32_t)p.idx[i];
@@ -621,7 +623,7 @@ void CrowdFleet::riderView(bool first, bool faceSeen) {
   Impl& m = *I; if (!m.riderOk) return; Impl::RiderBody& r = m.rb; faceSeen = faceSeen && !first;
   if (first != r.first) {
     r.first = first; for (auto& mt : r.mats) { mt->set_shader_parameter("bake", first ? r.fpvBake : r.bake); mt->set_shader_parameter("clip_z", first ? (float)geo::avatarkit::FPV_CLIP_Z : -100.f); }
-    if (m.bk.ok) m.bk.n[0]->set_position(Vector3(0, 0, first ? (float)geo::avatarkit::FPV_SHIFT : 0.f)); for (auto& mt : m.bikeMats) mt->set_shader_parameter("front", first ? 1.f : 0.f);
+    if (m.bk.ok) m.bk.n[0]->set_position(Vector3(0, 0, first ? (float)geo::avatarkit::FPV_SHIFT : 0.f)); for (auto& mt : m.bikeMats) mt->set_shader_parameter("front", first ? 1.f : 0.f); m.food.view(first);
   }
   if (faceSeen != r.faceOn) { r.faceOn = faceSeen; for (size_t i = 0; i < r.nodes.size(); i++) if (r.face[i]) r.nodes[i]->set_visible(faceSeen && !m.rAway); }
 }
@@ -641,6 +643,7 @@ bool CrowdFleet::riderEye(double crank, double out[3]) const {
   const auto& e = I->rb.eyes; if (!I->riderOk || e.size() < (size_t)FRAMES + 1) return false;
   const double f = crankPhase(crank) * FRAMES; const size_t a = std::min((size_t)f, (size_t)FRAMES - 1); const double k = f - (double)a; for (int i = 0; i < 3; i++) out[i] = e[a][i] * (1 - k) + e[a + 1][i] * k; return true;
 }
+void CrowdFleet::order(const std::string& repo, const std::string& item, const std::string& emoji, bool carried) { I->food.repo = repo; I->foodItem = item; I->foodEmoji = emoji; I->foodIn = carried; }
 void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) {
   Impl& m = *I;
   if (!m.riderOk) return;
@@ -648,6 +651,7 @@ void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) 
   const float fr = m.rb.standing ? (float)std::fmod(m.time * m.rb.standFps, (double)FRAMES) : (float)(crankPhase(crank) * FRAMES);
   for (auto& mt : m.rb.mats) mt->set_shader_parameter("frame", fr);
   if (const int v = (int)std::lround(std::min(99., std::fabs(speed) < .3 ? 0. : std::fabs(speed) * (m.paris ? 3.6 : 2.23694))); m.bk.ok && v != m.bikeShows) { m.bikeShows = v; for (auto& mt : m.bikeMats) mt->set_shader_parameter("speed", (float)v); }
+  if (m.bk.ok && m.bk.model.ownLamps) m.food.tick(m.foodItem, m.foodEmoji, m.foodIn, m.bk.n[1], (float)(m.bk.model.wheelRadius / geo::cast::bicycle().wheel), m.rb.first, (float)m.dt, (float)speed, (float)steer);
   if (m.bk.ok) m.animateBike(crank, speed * m.dt, steer);   // rider.ts:554 the wheels turn with the distance rolled, the cranks with the legs' angle
 }
 
@@ -692,7 +696,7 @@ void CrowdFleet::showBike(Node3D* on, bool paris, double size, double crank, dou
 void CrowdFleet::castUp() { I->cast = true; }   // people
 void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
   Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);
-  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.bikeMats.clear(); m.bikeShows = -1; for (auto& a : m.arm) a = nullptr; m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(m.paris, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
+  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.food.lost(); m.bikeMats.clear(); m.bikeShows = -1; for (auto& a : m.arm) a = nullptr; m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(m.paris, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
 }
 void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }

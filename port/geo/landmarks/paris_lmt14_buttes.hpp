@@ -11,6 +11,7 @@
 #include "kit.hpp"
 #include "models.hpp"
 #include "paris_venues_bowl.hpp"
+#include "../rocks.hpp"
 
 namespace geo {
 namespace lmt14 {
@@ -29,13 +30,11 @@ inline void meshRail(MeshBuilder& out, const V3& a, const V3& b, double h, doubl
 // buttes-bridges.ts:40 a faux-rock pylon
 inline void rockPylon(MeshBuilder& out, double x, double z, double y0, double h, double seed) {
   const double rk = surfaceTag("rock");
-  const int n = 5;
-  for (int k = 0; k < n; k++) {
-    const double t0 = (double)k / n, t1 = (double)(k + 1) / n;
-    const double r0 = 1.5 - 0.5 * t0 + 0.25 * jsSin(seed + k * 1.7);
-    const double r1 = 1.5 - 0.5 * t1 + 0.25 * jsSin(seed + (k + 1) * 1.7);
-    prism(out, x + 0.15 * jsSin(seed * 3 + k), z + 0.15 * jsCos(seed * 2 + k), y0 + h * t0, y0 + h * t1, r0, 7, ROCK, rk, k == n - 1 ? r1 * 0.55 : r1);
-  }
+  // (port) G9: one worn, bedded pillar with smooth normals instead of five stacked prisms
+  rocks::sheet(out, 11, 9, rk, false, [&](double u, double v, V3& p, V3& c) {
+    const double a = u * 6.283185307179586, k = v * 5, bed = 0.10 * jsSin(k * 6.1 + seed), side = 0.16 * jsSin(a * 2 + seed + k * 0.5) + 0.10 * jsSin(a * 3 + seed * 2 - k), top = v > 0.88 ? std::sqrt(jsMax(0, 1 - std::pow((v - 0.88) / 0.12, 2))) : 1;
+    const double r = (1.5 - 0.5 * v + 0.2 * jsSin(seed + k * 1.7) + bed + side) * top; p = {x + 0.15 * jsSin(seed * 3 + k) + r * jsCos(a), y0 + h * v, z + 0.15 * jsCos(seed * 2 + k) + r * jsSin(a)};
+    const double t = 0.92 + 0.12 * v + bed * 0.6; for (int q = 0; q < 3; q++) c[q] = ROCK[q] * t; });
 }
 }  // namespace buttes_ts
 

@@ -206,3 +206,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Props (notes/props.md): lampheads need glowing glass; Lands End cliffs' own angular stones (cliff mesh) and Buena Vista cubes: what draws them?; redo list build/live/props/redo.sh after the food batch; assetmgr sealed entries for props.
 - Memory (notes/phone-memory.md, round six): next lever facade vertices smaller; ride graph by region; loading frames up to 375 ms; full game p95 40 -> 53 ms in ONE ride: repeat on a quiet machine before trusting.
 - LOW (notes/low-bench.py): Sausalito +0.4 ms processor (plant draws 464 against 392); MIDDLE and Paris/Sausalito pictures after the lamp cut not checked.
+- Squares (notes/squares.md): 3,118 of 9,256 Paris areas still have bumps; steep Paris switches OFF until toothed holes are solved (Montmartre 208 -> 354 m2 with them on); edging cost not timed.
