@@ -116,7 +116,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Bofill Place de Catalogne: the TypeScript game's manifest on other branches has the same mix-up (montsud.json).
 
 ## Pots follow-up (notes/pots.md)
-- Too heavy near: pots 1,400 to 4,200 triangles and plants up to 5,600; owner wants a careful budget: pot about 300, plant about 800, detail by shading; tile cost and frame time; blue glaze too bright; see balconies, a cafe terrace, stoops, night; wet ring; seasons; new places round terraces, courtyards, squares.
+- Budget done 23 Dec late (pots about 350, plants about 400 near; cards and shader). Left: new places round terraces, courtyards, squares, stoop steps with a test (never at a door or on a ride path); triangles per tile and frame time with GP_OLDPOTS=1 against without; see balconies, a cafe terrace, the change-over at 8 and 20 m, night; seasons.
 
 ## Footbridges follow-up (notes/bridges.md)
 - D4: which bridge floats at 37.770368,-122.470508 (edge 34470 or a tea garden model: deck_stack EDGES=40); grey block between two timber decks 37.766721,-122.468043 and steep green bank at the pond; see stone, steel, steps close by; ends test on the built mesh (128 of 1016 over 5 cm before); 31 with mapped outline; triangles.
