@@ -1010,6 +1010,7 @@ void RidePort::_job() {
     { geo::ProfTimer pt("loadRide"); m.graph.reset(new geo::ride::RideGraph(geo::ride::loadRide(dir.substr(0, dir.size() - 1)))); }
     // game.ts:474-487 the ride graph's walks on a model's own paved levels take its levels (region modelWalks, the Trocadero's parvis); the map graph's tiles got theirs as they were read (map/store.ts:77)
     if (m.rideCity.proj) geo::ride::liftRideWalks(*m.graph, geo::ride::modelWalkSpecs(geo::regionField(m.rideCity.regions, m.rideCity.regionId, "modelWalks")), *m.rideCity.proj);
+    geo::shoreland::rides(*m.graph, geo::shoreland::fromIndex(m.rideCity.index));   // the ways along the shore stand on the land the tiles have there (shore_land.hpp)
     if (!m.simpleGround) geo::feet::setLanes(*m.graph);   // tree beds keep off every ridden lane (green_feet.hpp)
     if (!m.simpleGround) m.ground.signs.setJunctions(*m.graph);  // game.ts:1250 the signed junctions (signs_port.cpp)
     geo::ride::warmRoute(*m.graph);  // the GPS's adjacency + nearest grid, built here rather than in the first replan (12 + 7 ms)

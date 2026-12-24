@@ -25,11 +25,11 @@ int main(int argc, char** argv) {
   rs::hallSpy = [](uint8_t u, int st, int sl, double x, double z, double nx, double nz, double wall) { std::lock_guard<std::mutex> g(glassMu); glass.push_back({u, st, sl, x, z, nx, nz, wall}); };
   Area A(city, 37.7922, -122.3990, 1, &now); auto uses = std::make_shared<building_use::Table>(); uses->parse(slurp("port/assets/poi/" + city + "-use.bin")); A.env->uses = uses; glass.clear();
   { const Point p = A.city.proj->toLocal({37.7922, -122.3990}); const int tx = (int)std::floor(p.x / A.city.TILE), tz = (int)std::floor(p.z / A.city.TILE);
-    for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) { std::map<std::string, MeshBuilder> by; buildingsStep(*A.env, tileKeyStr(tx + dx, tz + dz), by, {}, [](const BuildingCall&, const std::exception&) {}); } }
+    for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) { std::map<std::string, MeshBuilder> by; buildingsStep(*A.env, tileKeyStr(tx + dx, tz + dz), by, {}, [](const BuildingCall&, const std::exception& e) { std::printf("NOT BUILT %.60s\n", e.what()); }); } }
   { // whose glass is it: a landmark's own model (drawn by glass.gdshaderinc gw_lobby) or one of ours? and cameras: from=CAMERA ll=WALL
     std::map<std::string, std::array<long, 3>> whose; std::map<std::string, int> given; std::vector<std::array<double, 2>> at_; const auto& st = rs::setOf(1);
     for (const Glass& g : glass) { const bool model = landmark_shops::inLandmark(A.city, g.x - g.nx * 1.5, g.z - g.nz * 1.5); const std::string k = g.slot < 0 ? "none" : kindAt(st.slots[(size_t)g.slot].room); whose[k][model ? 0 : 1]++;
-      if (g.slot < 0 || model || g.wall < 14) continue; bool near = false; for (const auto& q : at_) near = near || std::hypot(q[0] - g.x, q[1] - g.z) < 60; if (near || given[k]++ >= 5) continue; at_.push_back({g.x, g.z});
+      if (g.slot < 0 || model || (g.wall < 14 && k != "musehall")) continue; bool near = false; for (const auto& q : at_) near = near || std::hypot(q[0] - g.x, q[1] - g.z) < 60; if ((near && k != "musehall") || given[k]++ >= 5) continue; at_.push_back({g.x, g.z});
       const LatLon w = frame.proj->toLatLon({g.x, g.z}), c = frame.proj->toLatLon({g.x + g.nx * 9, g.z + g.nz * 9}); std::printf("HALL %s %d storeys wall %.0f: ll=%.6f,%.6f from=%.6f,%.6f up=1.6 aim=2.2\n", k.c_str(), g.storeys, g.wall, w.lat, w.lon, c.lat, c.lon); }
     for (const auto& kv : whose) std::printf("tall glass, %s: %ld inside a landmark's model, %ld ours\n", kv.first.c_str(), kv.second[0], kv.second[1]); }
   const auto& set = rs::setOf(1); std::map<std::string, long> got; std::vector<std::string> seen;

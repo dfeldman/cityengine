@@ -86,5 +86,12 @@ inline void tile(TileData& t, const Shore& S) {
   if (t.plantingY) for (size_t i = 0; i < t.plantingY->size() && i * 5 + 1 < t.plantings.size(); i++) (*t.plantingY)[i] = S.land(t.plantings[i * 5], t.plantings[i * 5 + 1], (*t.plantingY)[i]);
   if (S.face) t.areas.erase(std::remove_if(t.areas.begin(), t.areas.end(), [&](const TileArea& a) { if (a.kind != "water" || a.sea || !a.level || *a.level < S.sea + POND_OVER || a.ring.size() < 6) return false; double x = 0, z = 0; const double n = (double)(a.ring.size() / 2); for (size_t i = 0; i + 1 < a.ring.size(); i += 2) { x += a.ring[i] / n; z += a.ring[i + 1] / n; } return S.face(x, z, *a.level) < *a.level - POND_OVER; }), t.areas.end());
 }
+/** the ride graph's own copy of the same streets and paths, once after it is read: left as baked they lay up to 6 m under the land the tiles got (the piers' promenades, Aquatic Park). @return edges lifted */
+template <class Graph> inline int rides(Graph& G, const Shore& S) {
+  int n = 0; if (!S.has) return n;
+  for (auto& e : G.edgeList) { if (!e.hasHeights || e.heights.size() != e.points.size() || e.bridge || e.tunnel || e.bore || (e.layer && *e.layer != 0)) continue; const bool trail = e.foot && (e.surface == "dirt" || e.surface == "sand" || e.surface == "gravel" || e.surface == "grass"); bool any = false;
+    for (size_t i = 0; i < e.heights.size(); i++) { const double h = edgeHeight(S, e.points[i].x, e.points[i].z, e.heights[i], trail); any |= h != e.heights[i]; e.heights[i] = h; } n += any; }
+  return n;
+}
 }  // namespace shoreland
 }  // namespace geo

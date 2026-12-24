@@ -15,5 +15,6 @@ int main() {
   o = ride(3000, 1350, 1200, [](int, int l) { return 1200 - l * 20.; }, 300); want(o.most == 4 && o.warns == 1 && o.last == 0 && o.sticky > 1e8, "a warning, room after it: all the way back");
   o = ride(2048, 1350, 3600, [](int, int l) { return 1960 - l * 5.; }); want(o.warns < 12 && o.sticky > 1500, "always in danger, nothing helps: asked less and less often, one lowering"); std::printf("     warnings %d, sticky %.0f\n", o.warns, o.sticky);
   o = ride(0, 1350, 1800, [](int, int l) { return 1200 - l * 20.; }, 300); want(o.last == 0, "what is left is not known: back all the same");
+  { geo::memcap::Ladder l; double fr = 300; int most = 0; for (int t = 1; t < 1800; t++) { l.step(t, 1100 + fr, 1500, true, 1350, false); if (l.trim) fr = std::max(0., fr - 48); else fr += 1; most = std::max(most, l.level); } want(most <= 1 && l.level == 0, "only free heap over the budget: trimmed, not cut"); std::printf("     most %d\n", most); }
   return bad;
 }

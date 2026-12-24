@@ -717,7 +717,7 @@ inline void buildCorridorEtc(City& c, TileBuild& T) {
     refineAtWalls(T.corridor, *c.terrain);
     { auto d = c.terrain->drapeSteps(T.corridor.positions); while (d.step()) {} }
     liftOnLids(c, T.corridor.positions);
-    if (c.regionId != "paris") bankmend::ramp(T.corridor, *c.terrain);      // (port: bank_mend.hpp, paving over a small step in the ground)
+    if (c.regionId != "paris") { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
     dropSteep(T.corridor, STREET_LAYER_MAX_GRADE);
     T.push("corridor:" + k, GROUP::corridor, "road:concrete:layer:corridor", std::move(T.corridor));
   }

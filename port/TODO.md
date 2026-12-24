@@ -188,3 +188,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Hands-off: brake earlier for cars downhill (Lombard, Kearny: met at 9-12 m/s); low walls (bank_edge.hpp) are not in the bike collision, he rides through them.
 - ml1 /scratch runs full (126 GB): old test reference meshes golden/out in /scratch/ce/game/tests/port (9.8 GB) could move to the builder; needs the owner's yes. Until then prune the compile cache cc/ (files over 2 h old).
 - Home windows (notes/homes.md): nets grey by day (should be off-white); half-drawn drapes leave the pane dark; cat, plant, lamp, sheet, shutters, television unseen; black Sunset garage doors with white dots; LOW about 0.6 ms dearer, measure on the phone.
+- Downtown CPU (notes/downtown-cpu.md): 10.4 -> 6.6 ms full, LOW 7.2 -> 3.8; left: jerks of far walkers/cars in motion, Paris traffic steps every frame, sim_traffic_test, car-car touches 51 -> 94 in one run.

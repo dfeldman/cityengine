@@ -76,14 +76,14 @@ static void devDraw() {
 // ---- J: the ride graph on the ground ----
 static MeshInstance3D* pathNode = nullptr; static double pathX = 0, pathZ = 0; static size_t pathRoute = 0;
 struct Ribbons {   // flat strips on the ground, coloured by the vertex
-  PackedVector3Array v; PackedColorArray c; PackedInt32Array ix;
+  PackedVector3Array v; PackedColorArray c; PackedInt32Array ix; PackedVector2Array uv;   // (uv: the turn arrows only)
   void add(const std::vector<Vector3>& at, float width, Color col, float lift) {
     const float w = width * 0.5f;
     for (size_t i = 0; i < at.size(); i++) { const Vector3 a = at[i ? i - 1 : 0], b = at[std::min(i + 1, at.size() - 1)]; Vector3 d = b - a; d.y = 0; const float n = std::max(1e-4f, d.length()); const Vector3 s(d.z / n * w, 0, -d.x / n * w), up(0, lift, 0); const int k = (int)v.size(); v.push_back(at[i] + s + up); v.push_back(at[i] - s + up); c.push_back(col); c.push_back(col); if (i) for (int q : {k - 2, k - 1, k, k, k - 1, k + 1}) ix.push_back(q); }
   }
-  void show(MeshInstance3D*& node, const char* name) {
-    if (!node) { node = memnew(MeshInstance3D); node->set_name(name); ride->add_child(node); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/pathmap.gdshader")); node->set_material_override(m); }
-    node->set_visible(!ix.is_empty()); if (ix.is_empty()) return; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = v; a[Mesh::ARRAY_COLOR] = c; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); node->set_mesh(m);
+  void show(MeshInstance3D*& node, const char* name, const char* shader = "res://shaders/port/pathmap.gdshader") {
+    if (!node) { node = memnew(MeshInstance3D); node->set_name(name); ride->add_child(node); Ref<ShaderMaterial> m; m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load(shader)); node->set_material_override(m); }
+    node->set_visible(!ix.is_empty()); if (ix.is_empty()) return; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = v; a[Mesh::ARRAY_COLOR] = c; if (!uv.is_empty()) a[Mesh::ARRAY_TEX_UV] = uv; a[Mesh::ARRAY_INDEX] = ix; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); node->set_mesh(m);
   }
 };
 static void pathsUpdate() {
@@ -92,14 +92,18 @@ static void pathsUpdate() {
   for (auto& l : ride->path_lines(PATH_RADIUS)) r.add(l.at, l.route ? ROUTE_W : PATH_W, l.route ? Color(1.f, .55f, .1f) : l.noBike ? Color(.9f, .2f, .2f) : l.foot ? Color(.3f, .85f, .45f) : Color(.25f, .6f, 1.f), PATH_LIFT);
   r.show(pathNode, "paths");
 }
-// ---- the ways out of the next junction (pathmap.ts update(), its colours): left violet, straight on white, right orange; the one that will be taken wide and bright ----
-constexpr double TURN_WITHIN = 90, TURN_LENGTH = 26; constexpr float TURN_W = 0.35f, TURN_CHOSEN_W = 1.1f, TURN_LIFT = 0.3f, TURN_DIM = 0.55f;
+// ---- the ways out of the next junction: soft arrows on the road (shaders/turn-arrow), a breath of pathmap.ts's colours: left violet, straight on white, right orange; the one that will be taken wider and plainer ----
+constexpr double TURN_WITHIN = 45, TURN_LENGTH = 11; constexpr float TURN_W = 1.6f, TURN_CHOSEN_K = 1.45f, TURN_LIFT = 0.10f, TURN_FROM = 2.5f, TURN_IN = 3.5f, TURN_A = 0.24f, TURN_CHOSEN_A = 0.62f;   // m: seen from, long, a strip's width (the chosen one's share more), over the road, begins at and is full after; how strong
 static MeshInstance3D* turnNode = nullptr;
 static void turnsUpdate() {
   const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !hidden();   // the ways on at the next junction, the one that will be taken brightest
   static std::string was; std::string key; std::vector<RidePort::PathLine> ls; if (turnLines || paths) ls = ride->turn_lines(TURN_WITHIN, TURN_LENGTH, key); if (key == was && turnNode) return; was = key; Ribbons r;
-  for (auto& l : ls) { Color c = l.turn < 0 ? Color(.72f, .5f, 1.f) : l.turn > 0 ? Color(1.f, .6f, .2f) : Color(.95f, .95f, .95f); if (!l.chosen) c = Color(c.r * TURN_DIM, c.g * TURN_DIM, c.b * TURN_DIM); r.add(l.at, l.chosen ? TURN_CHOSEN_W : TURN_W, c, l.chosen ? TURN_LIFT + 0.03f : TURN_LIFT); }
-  r.show(turnNode, "turns");
+  for (auto& l : ls) {
+    float whole = 0; for (size_t i = 1; i < l.at.size(); i++) whole += (l.at[i] - l.at[i - 1]).length(); if (whole < TURN_FROM + TURN_IN) continue;
+    const Color c = l.turn < 0 ? Color(.88f, .80f, 1.f) : l.turn > 0 ? Color(1.f, .86f, .70f) : Color(.95f, .95f, .95f); const float most = l.chosen ? TURN_CHOSEN_A : TURN_A, k = l.chosen ? TURN_CHOSEN_K : 1.f; const int first = (int)r.v.size(); r.add(l.at, TURN_W * k, c, l.chosen ? TURN_LIFT + 0.02f : TURN_LIFT); float s = 0;
+    for (size_t i = 0; i < l.at.size(); i++) { if (i) s += (l.at[i] - l.at[i - 1]).length(); Color q = c; q.a = most * std::min(1.f, std::max(0.f, (s - TURN_FROM) / TURN_IN)); for (int j = 0; j < 2; j++) { r.c.set(first + 2 * (int)i + j, q); r.uv.push_back(Vector2((j ? -.5f : .5f) * TURN_W, whole - s)); } }
+  }
+  r.show(turnNode, "turns", "res://shaders/port/turn-arrow.gdshader");
 }
 
 // ---- paused: the camera turns round, slides over and closes in on a point ----

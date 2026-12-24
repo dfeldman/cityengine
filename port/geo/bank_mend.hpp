@@ -49,6 +49,24 @@ inline size_t ramp(MeshBuilder& m, Terrain& t) {
     I.insert(I.end(), {b, a, s[0], b, s[0], s[1]}); }
   return RAMPED = places.size();
 }
+/** the concrete that fills the ground between street and houses lay on steep banks as slanted slabs (Coit Tower, the phone, 24 December): away from every way it ends where the bank gets steep, on a smooth line, its edge closed; the ground's own scrub shows there */
+TUNE(bool, BANKS, true); TUNE(double, BANK_FROM, 0.45);   // the ground's grade over 1.5 m from which a bank is no place for paving (streets climb .4 at most)
+TUNE(double, BANK_KEEP, 0.5);    // m beside a way that stay paved whatever the grade
+TUNE(double, BANK_LIP, 0.3);     // m the cut edge goes down
+inline thread_local double BARED = 0;   // (tests) m2 taken off
+inline void banks(TileBuild& T, MeshBuilder& m, Terrain& t) {
+  BARED = 0; if (!BANKS) return; auto& P = m.positions; const std::vector<uint32_t> I = m.indices; const size_t V = P.size() / 3; struct Way { double ax, az, bx, bz, half; }; std::vector<Way> ways;
+  for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; const double half = e->foot ? e->width / 2 : e->width / 2 + std::max(e->walk, 0.); for (size_t i = 2; i + 1 < e->points.size(); i += 2) ways.push_back({e->points[i - 2], e->points[i - 1], e->points[i], e->points[i + 1], half}); }
+  std::unordered_map<int64_t, double> F; const auto field = [&](double x, double z) { auto [it, fresh] = F.emplace(((int64_t)std::llround(x * 64) << 32) ^ (uint32_t)(int)std::llround(z * 64), 0.); if (!fresh) return it->second;
+    double g = 0; for (int k = 0; k < 4; k++) { const double a = k * M_PI / 4, c = std::cos(a) * .75, d = std::sin(a) * .75; g = std::max(g, std::fabs(t.heightAt(x + c, z + d) - t.heightAt(x - c, z - d)) / 1.5); } double f = (BANK_FROM - g) * 4; if (f > 0) return it->second = f;
+    double far = 1e9; for (const Way& w : ways) { const double ex = w.bx - w.ax, ez = w.bz - w.az, u = std::clamp(((x - w.ax) * ex + (z - w.az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); far = std::min(far, std::hypot(x - w.ax - ex * u, z - w.az - ez * u) - w.half); } return it->second = std::max(f, BANK_KEEP - far); };
+  std::vector<double> f(V, 1); for (uint32_t v : I) f[v] = field(P[v * 3], P[v * 3 + 2]); bool any = false; for (uint32_t v : I) any |= f[v] < 0; if (!any) return; m.indices.clear();
+  const auto mix = [&](uint32_t a, uint32_t b, double u, double down) { const uint32_t n = (uint32_t)(P.size() / 3); const auto put = [&](std::vector<double>& q, int K) { for (int k = 0; k < K; k++) { const double x = q[a * K + k] + (q[b * K + k] - q[a * K + k]) * u; q.push_back(x); } }; put(P, 3); put(m.normals, 3); put(m.uvs, 2); put(m.colors, 4); P[n * 3 + 1] -= down; return n; };
+  for (size_t i = 0; i + 2 < I.size(); i += 3) { const uint32_t v[3] = {I[i], I[i + 1], I[i + 2]}; const int n = (f[v[0]] < 0) + (f[v[1]] < 0) + (f[v[2]] < 0); const auto area = [&]() { return std::fabs((P[v[1] * 3] - P[v[0] * 3]) * (P[v[2] * 3 + 2] - P[v[0] * 3 + 2]) - (P[v[1] * 3 + 2] - P[v[0] * 3 + 2]) * (P[v[2] * 3] - P[v[0] * 3])) / 2; };
+    if (!n) { m.indices.insert(m.indices.end(), v, v + 3); continue; } BARED += area() * n / 3; if (n == 3) continue;
+    std::vector<uint32_t> poly; uint32_t out = 0, in = 0, outL = 0, inL = 0; for (int q = 0; q < 3; q++) { const uint32_t a = v[q], b = v[(q + 1) % 3]; if (f[a] >= 0) poly.push_back(a); if ((f[a] < 0) != (f[b] < 0)) { const double u = f[a] / (f[a] - f[b]); const uint32_t c = mix(a, b, u, 0), l = mix(a, b, u, BANK_LIP); poly.push_back(c); if (f[a] >= 0) { out = c; outL = l; } else { in = c; inL = l; } } }
+    for (size_t k = 1; k + 1 < poly.size(); k++) m.indices.insert(m.indices.end(), {poly[0], poly[k], poly[k + 1]}); m.indices.insert(m.indices.end(), {in, out, outL, in, outL, inL}); }
+}
 /** `faces`: the ground's steep triangles that no drawn wall covers, corners in P */
 inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<std::array<uint32_t, 3>>& faces) {
   WALLED = 0; if (!WALLS || faces.empty()) return; std::unordered_map<int64_t, std::vector<uint32_t>> cells; std::unordered_map<uint32_t, std::array<double, 2>> ends;
