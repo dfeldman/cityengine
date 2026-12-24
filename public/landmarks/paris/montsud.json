@@ -91,23 +91,23 @@
   },
   {
     "osm": [
-      "relation/18110347",
       "way/79687439"
     ],
     "name": "Échelles du Baroque (Bofill)",
     "procedural": "bofillCatalogne",
     "height": 24,
-    "note": "montsud/atlantique.ts: owner photo 10; relation and its duplicate outer way both carry building",
+    "note": "montsud/atlantique.ts: owner photo 10",
     "madeBy": "claude-opus-5-5"
   },
   {
     "osm": [
+      "relation/18110347",
       "way/79687165"
     ],
     "name": "Place de Catalogne crescent (Bofill, south)",
     "procedural": "bofillCatalogneSouth",
     "height": 24,
-    "note": "montsud/atlantique.ts: owner photo 10",
+    "note": "montsud/atlantique.ts: owner photo 10; relation and its duplicate outer way both carry building",
     "madeBy": "claude-opus-5-5"
   },
   {

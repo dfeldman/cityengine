@@ -18,16 +18,18 @@ TUNE(double, STONES, 1);          // the stone families along the water, as a sh
 TUNE(double, SEE_WATER, 0.9);     // between a path and the water nothing grows higher than this, m
 TUNE(double, PATH_CLEAR, 0.45);   // free beside a path, m
 TUNE(double, SINK, 0.36);         // of a stone's height that is under the water or the ground
+TUNE(double, VEIL, 1.7);          // ... but on half of the shore, where shrubs may stand between, this, m
+TUNE(double, VEILED, 0.5);        // that share
 constexpr double STEP = 0.5, REACH = 14;
 using RingF = std::vector<double>;
 struct Item { int part = 0; double x = 0, y = 0, z = 0, h = 0, spin = 0, lean = 0, leanTo = 0, wide = 1; };   // leanTo: bearing it leans to (atan2(x, z)); y absolute
 struct Layer { Kind kind; unsigned where; double d0, d1, per100, drift; bool lowInOpen; };   // d0..d1: metres from the water; drift: length of a run of one part, m; lowInOpen: also where the lawn comes down to the water
 struct Rule { unsigned style; double family, big, open, shingle, reeds, pads; std::vector<Layer> layers; };   // family: metres between families of stones; big: size of the lead stone; open, shingle, reeds, pads: share of the shore
 inline const Rule& rule(unsigned style) {
-  static const Rule J{JAPANESE, 2.6, 0.80, 0.18, 0.16, 0.22, 0.30, {{GROUND, EDGE | BANK, 0.15, 2.5, 26, 5, true}, {FERN, EDGE | BANK, 0.5, 7, 7, 4, false}, {DOME, BANK, 0.9, 3.5, 5, 9, false}, {SHRUB, BANK, 2, 10, 8, 6, false}, {ROCK, BANK, 1, 8, 3, 5, true}, {ACCENT, BANK, 1.6, 8, 1.2, 9, false}, {TREE, BANK, 7, 13, 0.5, 20, false}}};
-  static const Rule E{ENGLISH, 3.4, 0.72, 0.30, 0.14, 0.30, 0.34, {{GROUND, EDGE | BANK, 0.15, 2.2, 30, 5, true}, {FERN, EDGE | BANK, 0.4, 5, 11, 4, false}, {FLOWER, EDGE | BANK, 0.2, 1.8, 13, 4, false}, {SHRUB, EDGE | BANK, 1.4, 6.5, 11, 6, false}, {ROCK, BANK, 0.9, 4, 3, 5, false}, {ACCENT, BANK, 3, 8, 0.4, 20, false}, {TREE, BANK, 1.3, 3.4, 1.5, 18, false}}};
-  static const Rule W{WOODLAND, 3.0, 0.78, 0.16, 0.10, 0.34, 0.26, {{GROUND, EDGE | BANK, 0.15, 3, 20, 5, true}, {FERN, EDGE | BANK, 0.3, 9, 18, 4, false}, {FLOWER, EDGE | BANK, 0.3, 3, 9, 5, false}, {SHRUB, EDGE | BANK, 1.4, 9, 9, 6, false}, {ROCK, BANK, 0.9, 6, 4, 5, false}, {ACCENT, BANK, 3, 8, 0.3, 20, false}, {TREE, BANK, 1.5, 7, 0.9, 14, false}}};
-  static const Rule A{ALPINE, 1.7, 1.05, 0.12, 0.26, 0.10, 0.06, {{ROCK, BANK, 0.8, 9, 14, 4, true}, {GROUND, BANK, 0.4, 9, 20, 4, true}, {SHRUB, BANK, 1.5, 10, 9, 5, false}, {TREE, BANK, 5, 13, 0.4, 18, false}}};
+  static const Rule J{JAPANESE, 4.2, 0.80, 0.18, 0.16, 0.22, 0.30, {{GROUND, EDGE | BANK, 0.15, 2.5, 26, 5, true}, {FERN, EDGE | BANK, 0.5, 7, 7, 4, false}, {DOME, BANK, 0.9, 3.5, 5, 9, false}, {SHRUB, BANK, 2, 10, 8, 6, false}, {COVER, EDGE | BANK, 0.25, 4, 150, 9, false}, {ROCK, BANK, 1, 8, 3, 5, true}, {ACCENT, BANK, 1.6, 8, 1.2, 9, false}, {TREE, BANK, 7, 13, 0.5, 20, false}}};
+  static const Rule E{ENGLISH, 5.0, 0.6, 0.30, 0.14, 0.24, 0.34, {{TREE, BANK, 1.3, 6, 1.6, 18, false}, {SHRUB, EDGE | BANK, 1.2, 10, 17, 6, false}, {FERN, EDGE | BANK, 0.4, 5, 18, 4, false}, {FLOWER, EDGE | BANK, 0.2, 1.8, 13, 4, false}, {GROUND, EDGE | BANK, 0.15, 2.6, 34, 5, true}, {GROUND, BANK, 2.6, 9, 9, 5, false}, {COVER, EDGE | BANK, 0.25, 3.6, 170, 9, false}, {ROCK, BANK, 0.9, 4, 3, 5, false}, {ACCENT, BANK, 3, 8, 0.4, 20, false}}};
+  static const Rule W{WOODLAND, 4.6, 0.62, 0.14, 0.10, 0.22, 0.26, {{TREE, BANK, 1.0, 5, 2.6, 14, false}, {TREE, BANK, 5, 13, 1.1, 14, false}, {SHRUB, EDGE | BANK, 1.0, 11, 20, 6, false}, {FERN, EDGE | BANK, 0.3, 10, 24, 4, false}, {FLOWER, EDGE | BANK, 0.3, 3, 8, 5, false}, {GROUND, EDGE | BANK, 0.15, 3, 26, 5, true}, {GROUND, BANK, 3, 10, 9, 5, false}, {COVER, EDGE | BANK, 0.25, 5.5, 190, 9, false}, {ROCK, BANK, 0.9, 6, 4, 5, false}, {ACCENT, BANK, 3, 8, 0.4, 20, false}}};
+  static const Rule A{ALPINE, 2.4, 1.05, 0.12, 0.26, 0.10, 0.06, {{ROCK, BANK, 0.8, 9, 14, 4, true}, {GROUND, BANK, 0.4, 9, 20, 4, true}, {SHRUB, BANK, 1.5, 10, 9, 5, false}, {TREE, BANK, 5, 13, 0.4, 18, false}}};
   return style & JAPANESE ? J : style & ALPINE ? A : style & WOODLAND ? W : E;
 }
 struct Place { const char* city; const char* name; unsigned style; double lat, lon; bool seen; };   // lat, lon: by the water's edge or in the middle; the nearest outline within 60 m is taken. seen: looked at, on
@@ -65,15 +67,17 @@ struct Site {   // what the kit asks of the city
   std::function<double(double, double)> ground;
   std::function<bool(double, double, double)> onPath;            // within r (at most 4.4) of a path, a road or a bridge
   std::function<bool(double, double)> keepOff;                   // other water, paving, buildings, a view kept free
+  std::function<bool(double, double)> shade;                     // under a tree that the park has already
   double x0 = -1e30, z0 = -1e30, x1 = 1e30, z1 = 1e30;           // the tile
 };
-struct Count { double shore = 0; int stones = 0, pads = 0, plants = 0, trees = 0; long tris = 0; double bankLow = 1e9, bankMid = 0, bankHigh = -1e9; };
+struct Count { double shore = 0, landNear = 0, landBack = 0; int near = 0, back = 0, noPath = 0, noPlace = 0, noRoom = 0, noLow = 0;   // land and what stands on it, to 2.5 m and to 10 m from the water; why a plant was not set
+  int stones = 0, pads = 0, plants = 0, trees = 0, cover = 0; long tris = 0; double bankLow = 1e9, bankMid = 0, bankHigh = -1e9; };
 /** the garden round one body of water */
 inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, Count* count = nullptr) {
-  std::vector<Item> out; if (DENSITY <= 0) return out; const Rule& R = rule(style); const auto& T = parts(); Count C; std::vector<double> banks;
-  struct Spot { double x, z, r; }; std::unordered_map<int64_t, std::vector<Spot>> taken; const auto cell = [](double x, double z) { return ((int64_t)(int32_t)std::floor(x / 2) << 32) ^ (uint32_t)(int32_t)std::floor(z / 2); };
+  std::vector<Item> out; if (DENSITY <= 0) return out; const Rule& R = rule(style); const auto& T = parts(); Count C; std::vector<double> banks;   struct Spot { double x, z, r; }; std::unordered_map<int64_t, std::vector<Spot>> taken; const auto cell = [](double x, double z) { return ((int64_t)(int32_t)std::floor(x / 2) << 32) ^ (uint32_t)(int32_t)std::floor(z / 2); };
+  std::vector<Spot> shades; const auto shaded = [&](double x, double z) { for (const Spot& s : shades) if (std::hypot(s.x - x, s.z - z) < s.r) return true; return site.shade && site.shade(x, z); };
   const auto free = [&](double x, double z, double r) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) { const auto it = taken.find(cell(x + i * 2, z + j * 2)); if (it != taken.end()) for (const Spot& s : it->second) if (std::hypot(s.x - x, s.z - z) < s.r + r) return false; } return true; };
-  const auto put = [&](Item q, double r) { taken[cell(q.x, q.z)].push_back({q.x, q.z, r}); if (q.x < site.x0 || q.x >= site.x1 || q.z < site.z0 || q.z >= site.z1) return; const Part& p = T[(size_t)q.part]; (p.kind == ROCK || p.kind == SHINGLE ? C.stones : p.kind == PAD ? C.pads : p.kind == TREE ? C.trees : C.plants)++; C.tris += p.tris; out.push_back(q); };
+  const auto put = [&](Item q, double r) { if (T[(size_t)q.part].kind != COVER) taken[cell(q.x, q.z)].push_back({q.x, q.z, r}); if (T[(size_t)q.part].kind == TREE) shades.push_back({q.x, q.z, q.h * 0.36}); if (q.x < site.x0 || q.x >= site.x1 || q.z < site.z0 || q.z >= site.z1) return; const Part& p = T[(size_t)q.part]; (p.kind == ROCK || p.kind == SHINGLE ? C.stones : p.kind == PAD ? C.pads : p.kind == TREE ? C.trees : p.kind == COVER ? C.cover : C.plants)++; C.tris += p.tris; if (p.kind != PAD && p.kind != SHINGLE && p.kind != COVER) { const double o = w.off(q.x, q.z); if (o < 2.5) C.near++; else if (o < 10 && !w.wet(q.x, q.z)) C.back++; } out.push_back(q); };
   /** a stone bedded at d metres from the water's edge (under 0: in the water) */
   const auto stone = [&](const std::vector<int>& from, double x, double z, double h, Rnd& r, bool touch) {
     if (from.empty()) return; const int p = from[(size_t)(r() * from.size()) % from.size()]; const double rad = h * T[(size_t)p].spread; if (site.onPath(x, z, std::min(4.3, rad + PATH_CLEAR)) || site.keepOff(x, z) || (!touch && !free(x, z, rad * 0.8))) return;
@@ -91,7 +95,7 @@ inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, C
       const size_t j = (i + 1) % n; if (len[i] < 1e-6) continue; const double t = std::min(1.0, (s - before) / len[i]), ax = ring[i * 2], az = ring[i * 2 + 1], ux = (ring[j * 2] - ax) / len[i], uz = (ring[j * 2 + 1] - az) / len[i], px = ax + ux * len[i] * t, pz = az + uz * len[i] * t;
       double nx = uz, nz = -ux; if (w.wet(px + nx * 0.12, pz + nz * 0.12)) { nx = -nx; nz = -nz; }   // n: to the land
       if (px < site.x0 - REACH - 8 || px > site.x1 + REACH + 8 || pz < site.z0 - REACH - 8 || pz > site.z1 + REACH + 8) { if (s > nextFamily) nextFamily = s + R.family * (0.55 + 0.9 * seeded(px, pz, 1)()); continue; }
-      Rnd r = seeded(px, pz, 2); if (!pass && px >= site.x0 && px < site.x1 && pz >= site.z0 && pz < site.z1) { C.shore += STEP; banks.push_back(site.ground(px + nx * 0.6, pz + nz * 0.6) - site.level); }
+      Rnd r = seeded(px, pz, 2); if (!pass && px >= site.x0 && px < site.x1 && pz >= site.z0 && pz < site.z1) { C.shore += STEP; for (const double d : {0.4, 1.25, 2.1, 3.5, 5.0, 6.5, 8.0, 9.5}) { const double lx = px + nx * d, lz = pz + nz * d; if (!w.wet(lx, lz) && w.off(lx, lz) > d * 0.95 && !site.onPath(lx, lz, 0.2) && !site.keepOff(lx, lz)) (d < 2.5 ? C.landNear : C.landBack) += STEP * (d < 2.5 ? 0.833 : 1.5); } banks.push_back(site.ground(px + nx * 0.6, pz + nz * 0.6) - site.level); }
       const bool open = noise1(s, 9, seed) < R.open * 0.82 + 0.06, pebbly = noise1(s, 5, seed + 31) < R.shingle * 0.9 + 0.04, reedy = noise1(s, 6, seed + 67) > 1.0 - R.reeds * 0.95;
       const auto at = [&](double along, double d, double& x, double& z) { x = px + ux * along + nx * d; z = pz + uz * along + nz * d; };
       double x, z;
@@ -114,12 +118,13 @@ inline std::vector<Item> lay(const Water& w, unsigned style, const Site& site, C
         const double thick = 0.45 + 1.1 * noise1(s, 8, seed + 200 + li * 17);   // some stretches fuller than others
         for (double k = L.per100 / 100 * STEP * (L.d1 - L.d0) * DENSITY * thick; k > 0; k--) { if (k < 1 && q() > k) break;
           const double d = L.d0 + (L.d1 - L.d0) * q(); at((q() - 0.5) * STEP, d, x, z); const double off = w.off(x, z); if (w.wet(x, z) || off < std::min(L.d0, d) * 0.8) continue;
-          const std::vector<int> can = choose(L.kind, style, off < 1 ? EDGE : BANK); if (can.empty()) continue;
+          const bool byPath = L.kind != TREE && site.onPath(x, z, 4.2); const double most = byPath ? (noise1(s, 11, seed + 401) < VEILED ? VEIL : SEE_WATER) : 1e9; const unsigned where = off < 1 ? EDGE : BANK;
+          std::vector<int> can = choose(L.kind, style, where, most, shaded(x, z) ? SHADE : SUN); if (can.empty()) can = choose(L.kind, style, where, most); if (can.empty()) { C.noPath += byPath; continue; }
           const double cx = std::floor(x / L.drift + 0.5 * noise1(z, 6, seed)), cz = std::floor(z / L.drift + 0.5 * noise1(x, 6, seed)); const int p = can[(size_t)(seeded(cx * 5.1 + seed, cz * 5.3, 300 + (int)li)() * can.size()) % can.size()]; const Part& P = T[(size_t)p];   // a drift: neighbours are the same
-          double h = P.h0 + (P.h1 - P.h0) * std::pow(q(), 1.3); const bool byPath = site.onPath(x, z, 4.2); if (byPath && P.kind != TREE && h > SEE_WATER) { if (P.h0 > SEE_WATER) continue; h = SEE_WATER; }
-          const double foot = P.kind == TREE ? 0.5 : h * P.spread, room = P.kind == TREE ? 1.6 : P.kind == ACCENT ? 1.0 : foot * 0.6; if (site.onPath(x, z, std::min(4.3, foot + PATH_CLEAR)) || site.keepOff(x, z)) continue;
-          if (P.kind == ROCK) { stone({p}, x, z, h, q, false); continue; } if (!free(x, z, room)) continue; const double g = site.ground(x, z); if (g < site.level - 0.15) continue;
-          Item it{p, x, g - 0.03, z, h, q() * 6.2832, 0, 0, 0.92 + 0.2 * q()}; if (P.kind == TREE && off < 5) { it.lean = 0.07 + 0.13 * q(); it.leanTo = std::atan2(-nx, -nz) + (q() - 0.5) * 0.8; it.y -= 0.12; } else if (P.kind == ACCENT) { it.lean = 0.04 + 0.05 * q(); it.leanTo = std::atan2(-nx, -nz); }
+          double h = P.h0 + (P.h1 - P.h0) * std::pow(q(), 1.3); h = std::min(h, most);
+          const double foot = P.kind == TREE ? 0.5 : h * P.spread, room = P.kind == TREE ? 1.6 : P.kind == ACCENT ? 1.0 : foot * 0.42; if (site.onPath(x, z, std::min(4.3, foot * (P.kind == TREE ? 1 : 0.55) + PATH_CLEAR))) { C.noPath++; continue; } if (site.keepOff(x, z)) { C.noPlace++; continue; }
+          if (P.kind == ROCK) { stone({p}, x, z, h, q, false); continue; } if (P.kind != COVER && !free(x, z, room)) { C.noRoom++; continue; } const double g = site.ground(x, z); if (g < site.level - 0.15) { C.noLow++; continue; }
+          Item it{p, x, g - 0.03, z, h, q() * 6.2832, 0, 0, P.kind == COVER ? 1.1 + 0.5 * q() : 1.0 + 0.3 * q()}; if (P.kind == TREE && off < 5) { it.lean = 0.10 + 0.20 * q(); it.leanTo = std::atan2(-nx, -nz) + (q() - 0.5) * 0.8; it.y -= 0.12; } else if ((P.kind == SHRUB || P.kind == FERN) && off < 1.6) { it.lean = 0.06 + 0.16 * q(); it.leanTo = std::atan2(-nx, -nz); } else if (P.kind == ACCENT) { it.lean = 0.04 + 0.05 * q(); it.leanTo = std::atan2(-nx, -nz); }
           put(it, room);
         } }
     } }

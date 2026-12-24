@@ -10,7 +10,7 @@ namespace geo {
 namespace fine {
 using moto::P3; using moto::Mat;
 /** what a surface is (furniture.gdshaderinc). TINT, TINT2: the instance's own colours, as painted */
-enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26, PRINT = 27, STUCK = 28, SOME = 29 };   // STUCK: TINT paint that people put stickers on
+enum Surface : uint8_t { PAINTED = 0, TINT = 1, TINT2 = 2, WOOD = 3, STEEL = 4, IRON = 5, STONE = 6, PANE = 7, SOIL = 8, LEAF = 9, PLASTIC = 10, SACK = 11, CANE = 12, CLEAR = 13, TINT_IRON = 14, PETAL = 15, NET = 16, ENAMEL = 17, BRASS_NO = 18, GLOW = 19, CAST = 20, LENS = 21, GALV = 22, LINEMAP = 23, BRUSHED = 24, BOARD = 25, DOOR_PAINT = 26, PRINT = 27, STUCK = 28, SOME = 29, FENCE_FIELD = 30 };   // STUCK: TINT paint that people put stickers on
 
 struct Look { uint8_t surface; float r, g, b; };
 
@@ -336,9 +336,11 @@ inline void cannon(Piece& m) {
 #include "garage_doors.hpp"
 #include "furniture_signals.hpp"
 #include "land_shapes.hpp"
+#include "fence_parts.hpp"
 namespace geo {
 namespace fine {
 inline Piece build(int kind, bool near, bool close = false) {
+  if (kind >= FENCE && kind < FENCE + 15) return fence::build(kind - FENCE, near);
   Piece m(near); m.close = near && close; if (kind >= NEWS_LOW) m.farSeg = 8; if (kind == TRIPLE_BIN || kind == BILLBOARD || kind == NEWSSTAND || kind == SANISETTE || kind == PLAY_TOWER) m.farSmall = kind == BILLBOARD ? .13 : .075; switch (kind) {
     case CHAIR: parkChair(m, SENAT); break; case ARMCHAIR: parkChair(m, SENAT_ARMS); break; case RECLINER: parkChair(m, SENAT_LOW); break; case PARIS_BENCH: parisBench(m); break; case SF_BENCH: sfBench(m); break; case PLANK_BENCH: plankBench(m); break;
     case STEEL_BENCH: steelBench(m, false); break; case STEEL_BACK_BENCH: steelBench(m, true); break; case STONE_BENCH: stoneBench(m); break; case BISTRO_CHAIR: bistroChair(m); break; case BISTRO_TABLE: bistroTable(m); break; case METAL_CHAIR: metalChair(m); break;
@@ -362,6 +364,7 @@ inline Piece build(int kind, bool near, bool close = false) {
   return m;
 }
 inline const char* nameOf(int kind) {
+  if (kind >= FENCE && kind < FENCE + 15) return fence::partName(kind - FENCE);
   static const char* N[KINDS] = {"chair", "armchair", "recliner", "paris bench", "sf bench", "plank bench", "steel bench", "steel bench, back", "stone bench", "bistro chair", "bistro table", "metal chair", "planter 0", "planter 1", "planter 2", "planter 3", "flower box 0", "flower box 1", "flower box 2", "flower box 3", "cage bin", "hoop bin", "sf bin", "la poste", "usps", "horodateur", "meter", "paris shelter", "sf shelter", "potelet", "hydrant", "cannon", "coffee", "wine", "beer", "salad", "steak", "news low", "news tall", "hoop", "bike", "bike step", "bike basket", "bike step basket", "dock", "terminal", "velib terminal", "picnic", "parasol", "triple bin", "poster board", "map kiosk", "billboard", "hut", "newsstand", "morris", "sucette", "sucette tall", "senior", "cafe slate", "cafe painted", "tap", "sanisette", "tree pit", "tree guard", "glass bell", "play tower", "swings 2", "swings 3", "swings 4", "climb net", "spring rider", "goal", "handball", "rugby", "gridiron", "basket", "net post", "front door", "front door glass", "porte", "door step", "stoop iron", "stoop wood", "letter box", "meter box", "meter hatch", "door phone", "number paris", "number sf", "scraper", "guard iron", "guard stone", "downpipe", "cellar", "cellar glass", "door lamp", "door pot", "door bush", "lamp column", "lantern", "cabinet paris", "cabinet sf", "cover paris", "cover sf", "gully", "signal paris", "signal us", "signal us mast", "signal arm", "signal head", "steel bollard", "terrace screen", "container", "container 20", "yard mast", "big belly"}; if (kind >= PLANT) return kind - PLANT < pot::PLANTS_N ? pot::PLANT_NAME[kind - PLANT] : "plant"; if (kind >= POT) return pot::SHAPE[kind - POT].name; return kind >= GARAGE_DOOR ? (kind == DOOR_STEPS ? "door steps" : "garage door") : N[kind] ? N[kind] : "green";
 }
 }  // namespace fine

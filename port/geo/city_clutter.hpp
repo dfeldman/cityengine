@@ -3,6 +3,7 @@
 // (city_furniture.hpp), in source order: furnitureS10S11 -> furnitureS12 -> gardenSection (garden_plant.hpp) -> furnitureS13 -> furnitureS16S17.
 // State the game wires into City (touristRings, lanternStretches, figureFree, guimardAt, ediculeAt, railGapAt) lives in `j6(c)`: empty in the golden.
 #pragma once
+#include "fences.hpp"
 #include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <map>
@@ -440,6 +441,14 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
       }
     }
   }
+  if (fine::collecting && fence::FENCE_DENSITY > 0) {   // (port) fences.hpp: mapped railings, greens, courts
+    const bool paris = c.region["id"].s.find("san-francisco") == std::string::npos; std::vector<fence::Way> ways; std::vector<std::vector<fence::Pt>> houses; std::vector<fence::Line> lines; std::vector<std::pair<fence::Pt, fence::Pt>> rails; const double size = c.index["tile"].n;
+    for (const PackedEdge* e : T.aroundEdges) if (!e->tunnel && !e->bridge && !e->bore) { std::vector<fence::Pt> q; for (const auto& o : unpackPoints(e->points)) q.push_back({o.x, o.z}); ways.push_back({q, e->width / 2, e->foot ? 0 : e->walk}); }
+    for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (const auto* it = c.buildingsIn.find(City::key(T.tx + i, T.tz + j))) for (const auto& b : *it) { std::vector<fence::Pt> q; for (size_t n = 0; n + 1 < b.ring.size(); n += 2) q.push_back({b.ring[n], b.ring[n + 1]}); houses.push_back(q); }
+    for (const RailPiece& r : railingsOf(c, T.k)) if (!r.wall && !r.retaining) rails.push_back({{r.a.x, r.a.z}, {r.b.x, r.b.z}});
+    fence::joined(paris, rails, lines); if (const auto* it = c.areasIn.find(T.k)) fence::greens(paris, *it, lines); if (const auto* it = c.courtsIn.find(T.k)) fence::courts(*it, lines);
+    fence::lay(lines, ways, houses, [](double, double) { return .15; }, [&](double x, double z) { return City::keyAt(x, z) == T.k; }, size, [&](const fence::Put& p) { if (p.mapped && S.railGapAt && S.railGapAt(p.x, p.z)) return; fine::Tint a; fence::paint(p.part, p.seed, a.data()); fine::mark(furniture, fine::FENCE + p.part, p.x, p.y, p.z, p.yaw, a, a, 1, p.wide); });
+  }
   // ---- Paris's park railings (5610)
   {
     const auto& list = railingsOf(c, T.k);
@@ -484,7 +493,7 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
             }, mx, 0, mz, heading);
             continue;
           }
-          const bool wall = rp.wall;
+          const bool wall = rp.wall; if (!wall && fine::collecting && fence::FENCE_DENSITY > 0) continue;   // (port) drawn above
           const double pp = p;
           placeClosure(furniture, "railing", [=](MeshBuilder& o) {
             if (wall) { box(o, 0, 1.3, 0, 0.18, 1.3, step / 2 + 0.02, stone, 0); box(o, 0, 2.65, 0, 0.24, 0.06, step / 2 + 0.02, {0.63, 0.6, 0.54}, 0); return; }

@@ -127,12 +127,12 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
   const Tool T{out, wall, trim, baseY}; const V3 inside = shadeRgb(wall, SHADE), ceil = shadeRgb(wall, 0.5 + SHADE / 2);
   for (const auto& kv : P.holes) { const Ring& r = kv.first >= COURT ? P.courts[(size_t)(kv.first / COURT - 1)] : P.ring; const size_t i = (size_t)(kv.first % COURT); for (const Arch& h : kv.second) mouth(T, r[i], r[(i + 1) % r.size()], h, !h.flat); }
   for (size_t wi = 0; wi < P.ways.size(); wi++) {
-    const Way& w = P.ways[wi]; struct S { P2 c, n; bool in; double lo, hi; bool row; }; std::vector<S> s;
+    const Way& w = P.ways[wi]; struct S { P2 c, n; bool in; double lo, hi; bool row; bool by[2] = {false, false}; }; std::vector<S> s;
     const auto put = [&](const P2& c, const P2& n) { S q{c, n, within(P, c.x, c.z), w.half, w.half, false};
       for (const Row& r : P.rows) { if (r.way != wi) continue; const P2 &a = P.ring[(size_t)r.wall], &b = P.ring[((size_t)r.wall + 1) % P.ring.size()]; const double L = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, t = (c.x - a.x) * ux + (c.z - a.z) * uz, d = -((c.x - a.x) * uz - (c.z - a.z) * ux); if (t < r.t0 - 0.3 || t > r.t1 + 0.3 || d < 0) continue;
         q.row = true; (n.x * uz - n.z * ux > 0 ? q.hi : q.lo) = std::max(0.2, d - REVEAL); }
       // the house's own wall stands nearer than the way is wide: the inner face stays CORNER behind it (where the hole in the end wall ends too), else that wall would be a sheet
-      if (!q.row && q.in) for (int sd : {-1, 1}) { const double l = std::hypot(n.x, n.z), o = wallBeside(P, c, {n.x / l * sd, n.z / l * sd}, w.half) / l; if (o < INFINITY) (sd > 0 ? q.hi : q.lo) = std::min(w.half, std::max(0.1, o - CORNER)); }
+      if (!q.row && q.in) for (int sd : {-1, 1}) { const double l = std::hypot(n.x, n.z), o = wallBeside(P, c, {n.x / l * sd, n.z / l * sd}, w.half) / l; if (o < INFINITY) { (sd > 0 ? q.hi : q.lo) = std::min(w.half, std::max(0.1, o - CORNER)); q.by[sd > 0] = true; } }
       s.push_back(q); };
     const auto arc = [&](const S& v, double a) { return (v.hi - v.lo) / 2 - std::cos(a) * (v.hi + v.lo) / 2; };   // (the vault springs from side to side)
     for (size_t i = 1; i < w.p.size(); i++) { const P2 &a = w.p[i - 1], &b = w.p[i]; const double l = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; const int n = std::max(1, (int)std::ceil(l / 0.75));
@@ -142,7 +142,8 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
       const S &p = s[k - 1], &q = s[k]; if (!p.in && !q.in) continue; const bool row = p.row && q.row; const double sp = baseY + (row ? w.top + 0.15 : w.top * 0.7), rise = row ? 0 : w.top * 0.3 + 0.02;
       const auto lies = [&](double op, double oq) { return within(P, (p.c.x + q.c.x + p.n.x * op + q.n.x * oq) / 2, (p.c.z + q.c.z + p.n.z * op + q.n.z * oq) / 2); };
       for (int sd : {-1, 1}) { const double op = sd * (sd > 0 ? p.hi : p.lo), oq = sd * (sd > 0 ? q.hi : q.lo); if (row && (sd > 0 ? p.hi != w.half : p.lo != w.half)) continue;   // (the piers' side)
-        const V3 A = at(p, op, 0), B = at(q, oq, 0); if (!lies(op, oq) || other((A[0] + B[0]) / 2, (A[2] + B[2]) / 2)) continue; const double ya = std::min(heightAt(A[0], A[2]), baseY) - 0.3, yb = std::min(heightAt(B[0], B[2]), baseY) - 0.3;
+        const V3 A = at(p, op, 0), B = at(q, oq, 0); if (!lies(op, oq) || (!(p.by[sd > 0] && q.by[sd > 0]) && other((A[0] + B[0]) / 2, (A[2] + B[2]) / 2))) continue;   // (a wall stays though a second way runs along it too)
+        const double ya = std::min(heightAt(A[0], A[2]), baseY) - 0.3, yb = std::min(heightAt(B[0], B[2]), baseY) - 0.3;
         T.q({V3{A[0], ya, A[2]}, V3{B[0], yb, B[2]}, V3{B[0], sp, B[2]}, V3{A[0], sp, A[2]}}, {-sd * p.n.x, 0, -sd * p.n.z}, inside); }
       const int n = row ? 1 : ARC; for (int i = 0; i < n; i++) { const auto f = [&](const S& v, int j, double& o, double& y) { if (row) { o = j ? v.hi : -v.lo; y = sp; return; } const double a = M_PI * j / ARC; o = arc(v, a); y = sp + std::sin(a) * rise; }; double o0, y0, o1, y1, u0, v0, u1, v1; f(p, i, o0, y0); f(p, i + 1, o1, y1); f(q, i, u0, v0); f(q, i + 1, u1, v1);
         if (!lies((o0 + o1) / 2, (u0 + u1) / 2)) continue; const double c = row ? 0 : std::clamp(((p.hi - p.lo) / 2 - (o0 + o1) / 2) / ((p.hi + p.lo) / 2), -1.0, 1.0); T.q({at(p, o0, y0), at(p, o1, y1), at(q, u1, v1), at(q, u0, v0)}, {p.n.x * c, -1 + std::fabs(c) * 0.6, p.n.z * c}, ceil); }

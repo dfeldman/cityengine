@@ -21,7 +21,7 @@ vec3 bits565(float w) { return vec3(floor(w / 2048.0) / 31.0, mod(floor(w / 32.0
 void vertex() {
   float k = floor(COLOR.r * 255.0 + 0.5); vA = vec4(VERTEX, k); vC = bits565(INSTANCE_CUSTOM.w);
   vec3 c = COLOR.gba; bool gone = false; if (k == 29.0) { gone = floor(COLOR.g * 4.0) != floor(fract(sin(dot(floor(MODEL_MATRIX[3].xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453 * 3.0) * 4.0); c = vec3(COLOR.b, COLOR.a, COLOR.a); vA.w = 27.0; }   // SOME: on one piece in four
-  if (k == 1.0 || k == 12.0 || k == 14.0 || k == 17.0 || k == 18.0 || k == 26.0 || k == 28.0) c = INSTANCE_CUSTOM.rgb; if (k == 2.0) c = vC;
+  if (k == 1.0 || k == 12.0 || k == 14.0 || k == 17.0 || k == 18.0 || k == 26.0 || k == 28.0 || k == 30.0) c = INSTANCE_CUSTOM.rgb; if (k == 30.0) vC = COLOR.gba; if (k == 2.0) c = vC;
   vec3 o = MODEL_MATRIX[3].xyz; vB = vec4(c, fract(sin(dot(floor(o.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453));
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(VERTEX, 1.0); vP = q.xyz; vN = mat3(w) * NORMAL; vL = NORMAL; vec3 x = normalize(w[0].xyz), z = normalize(w[2].xyz); vX = vec4(x.x, x.z, z.x, z.z);
   POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q; if (gone) POSITION = vec4(0.0, 0.0, 0.0, 1.0);
@@ -42,13 +42,27 @@ float fu_digit(vec2 p, int n) {   // distance to a digit's strokes; it stands 1 
 float fu_number(vec2 p, int v, float w) {   // the share of the pixel a number covers, its middle at the origin
   int n = v > 999 ? 4 : v > 99 ? 3 : v > 9 ? 2 : 1; float step_ = w * 1.18, x = p.x / step_ + float(n) * 0.5; int i = int(floor(x)); if (i < 0 || i >= n) return 0.0; int q = v; for (int j = i; j < n - 1; j++) q /= 10; q -= (q / 10) * 10; float d = fu_digit(vec2((fract(x) - 0.5) * step_, p.y) / w, q) * w, e = max(fwidth(p.y), 1e-5); return clamp((w * 0.115 - d) / e + 0.5, 0.0, 1.0);
 }
+// a railing's field (30, geo/fence_parts.hpp): how much of the pixel its bars, rails and heads cover. Exact shares (a box filter), so nothing crawls: sharp near by, an even veil from afar. t: how oblique it is seen (round bars keep their breadth)
+float fw_bars(float x, float n, float r, float t) { float w = max(fwidth(x * n), 1e-4), d = min(1.0, 2.0 * r * n / t), a = x * n + 0.5 * d - 0.5 * w + 0.5, b = a + w; return clamp((floor(b) * d + min(fract(b), d) - floor(a) * d - min(fract(a), d)) / w, 0.0, 1.0); }
+float fw_line(float y, float at, float h) { float w = max(fwidth(y), 1e-5); return clamp((min(y + 0.5 * w, at + h) - max(y - 0.5 * w, at - h)) / w, 0.0, 1.0); }
+float fw_rings(vec2 p) { vec2 q = vec2((fract(p.x * 3.5) - 0.5) / 3.5, p.y - 1.09); float w = max(max(fwidth(p.x), fwidth(p.y)), 1e-5); return mix(clamp((0.007 - abs(length(q) - 0.052)) / w + 0.5, 0.0, 1.0), 0.13, smoothstep(0.02, 0.06, w)); }
+float fw_cover(vec2 p, int f, float t) {
+  if (f == 4) { vec2 g = vec2(p.x + p.y, p.x - p.y) * 14.0; return min(1.0, 1.0 - (1.0 - fw_bars(g.x, 1.0, 0.026, 1.0)) * (1.0 - fw_bars(g.y, 1.0, 0.026, 1.0))); }
+  if (f == 3) return fw_rings(p);
+  float x = p.x, bar = fw_bars(x, 7.0, f == 0 ? 0.011 : 0.0098, t), top = f == 0 ? 1.67 : f == 1 ? 1.16 : 0.93, up = clamp((p.y - top) / (f == 0 ? 0.13 : 0.10), 0.0, 1.0), e = max(fwidth(p.y), 1e-5);
+  if (f != 1 && p.y > top) bar = fw_bars(x, 7.0, (f == 0 ? 0.024 : 0.021) * (1.0 - up), t);
+  float rail = f == 0 ? max(fw_line(p.y, 0.40, 0.018), fw_line(p.y, 1.52, 0.018)) : f == 2 ? max(fw_line(p.y, 0.12, 0.018), fw_line(p.y, 0.92, 0.018)) : max(fw_line(p.y, 0.14, 0.015), max(fw_line(p.y, 1.02, 0.015), fw_line(p.y, 1.16, 0.015)));
+  if (f == 1) { bar = max(bar, p.y > 1.02 ? fw_rings(p) : 0.0); }
+  return 1.0 - (1.0 - bar) * (1.0 - rail);
+}
 void fragment() {
   float k = floor(vA.w + 0.5); vec3 ng = normalize(vN), v = normalize(tr_eye - vP), nl = normalize(vL); if (dot(ng, v) < 0.0) { ng = -ng; nl = -nl; }
   float dist = length(tr_eye - vP), near = 1.0 - smoothstep(12.0, 40.0, dist), scan = 1.0 - smoothstep(FU_NEAR0, FU_NEAR1, dist), blot = tr_noise(vA.xz * 9.0 + vA.y * 7.0 + vB.w * 50.0), foot = smoothstep(0.35, 0.0, vA.y) * (0.4 + 0.6 * blot), old = fract(vB.w * 7.31);
   vec3 p = vA.xyz, gx = dFdx(p), gy = dFdy(p), a = abs(nl), ax = a.y > max(a.x, a.z) ? vec3(0.0, sign(nl.y), 0.0) : a.x > a.z ? vec3(sign(nl.x), 0.0, 0.0) : vec3(0.0, 0.0, sign(nl.z)), n = nl; vec2 flat_ = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;
   float bend = length(fwidth(normalize(vL))) / max(length(fwidth(p)), 1e-5), worn = (k == 28.0 ? 0.85 * smoothstep(9.0, 48.0, bend) : smoothstep(45.0, 130.0, bend)) * scan * smoothstep(0.30, 0.62, tr_noise(p.xz * 31.0 + p.y * 23.0 + vB.w * 40.0) * 0.6 + 0.35 * old + 0.12 * smoothstep(0.5, 0.0, p.y)) * FU_WEAR;   // 1/m: only small roundings bend so; there paint goes first
   vec3 c = tr_lin(vB.rgb); TrMat m = tr_mat(c, 0.6);
-  if (k < 2.5 || k == 14.0 || k == 5.0 || k == 28.0) {   // paint baked on steel, or thick on cast iron: scratches and dents, flakes gone on the old ones, rust from the foot up and in streaks, dust near the ground
+  if (k > 29.5) { int f = int(vC.r * 255.0 + 0.5); float h = fw_cover(vA.xy, f, max(abs(dot(ng, v)), 0.12)); if (h < fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))) * 0.98 + 0.01) discard; }
+  if (k < 2.5 || k > 29.5 || k == 14.0 || k == 5.0 || k == 28.0) {   // paint baked on steel, or thick on cast iron: scratches and dents, flakes gone on the old ones, rust from the foot up and in streaks, dust near the ground
     bool cast = k > 2.5 && k < 27.0; m.alb = c * (0.92 + 0.16 * blot); m.rough = (cast ? 0.5 : 0.42) + 0.14 * blot; m.metal = k == 5.0 ? 0.1 : 0.0; float r = m.rough; vec3 b = m.alb;
     if (scan > 0.01) {
       tr_lay(M_METAL_PAINT, 0.7, 0.55 * scan, (cast ? 0.6 : 0.35) * scan, 0.0, vB.w, p, gx, gy, ax, b, n, r); float box = k == 28.0 ? 1.0 : 0.0, f = smoothstep(FU_FLAKE, 1.0, old) * (1.0 - FU_BOX_FLAKE * box); if (f > 0.02) tr_lay(M_METAL_FLAKE, 0.8, 0.85 * f * scan, 0.5 * f * scan, 0.0, vB.w + 0.3, p, gx, gy, ax, b, n, r);

@@ -1,41 +1,44 @@
-// fence_parts.hpp — PORT-ONLY: fences by the panel, own shapes. A panel is 2 m along x about the origin, foot at y 0, its kerb and feet .4 deeper so that it can step down a slope.
-// A post stands at every joint and end. near: every bar; far: one flat field of the NET surface (furniture.gdshaderinc: a calm scatter from afar) between solid rails.
-// Each part has its country: Paris SPEAR SQUARE HOOPS; San Francisco AREA AREA_GATE PICKET BOARDS RAIL; CHAIN both. TINT_IRON is the mark's colour a.
+// fence_parts.hpp — PORT-ONLY: fences by the panel, own shapes; included at the end of furniture_fine.hpp's parts. A panel is 2 m along x about the origin, foot at y 0, its kerb and feet .3 deeper so that it can step down a slope.
+// A post stands at every joint and end. near (150 triangles at most): bars of three sides without caps, heads of three triangles. far: one upright field, its bars, rails and heads drawn by the shader as shares of
+// the pixel (furniture.gdshaderinc, surface FENCE: crisp in the middle distance, an even veil from afar), at the same places as the near bars. The mark's colour a is the paint.
+// Each part has its country: Paris SPEAR SQUARE HOOPS; San Francisco AREA AREA_GATE PICKET BOARDS RAIL; CHAIN both.
 #pragma once
-#include "furniture_fine.hpp"
-
 namespace geo {
 namespace fence {
 enum Part : int { SPEAR = 0, SPEAR_POST, SQUARE, SQUARE_POST, HOOPS, AREA, AREA_POST, AREA_GATE, PICKET, PICKET_POST, BOARDS, CHAIN, CHAIN_POST, RAIL, RAIL_POST, PARTS };
-inline const char* partName(int p) { static const char* n[] = {"spear", "spear post", "square", "square post", "hoops", "area", "area post", "area gate", "picket", "picket post", "boards", "chain", "chain post", "rail", "rail post"}; return n[p]; }
+inline const char* partName(int p) { static const char* n[] = {"fence spear", "fence spear post", "fence square", "fence square post", "fence hoops", "fence area", "fence area post", "fence area gate", "fence picket", "fence picket post", "fence boards", "fence chain", "fence chain post", "fence rail", "fence rail post"}; return n[p]; }
 using namespace fine;
-/** a small fixed unevenness of bar k: -1 .. 1 */
+enum Field { F_SPEAR = 0, F_SQUARE, F_AREA, F_RINGS, F_CHAIN };   // the shader's fw_ tables: bars a panel 14, 14, 14, rings, wire
 inline double odd(int k) { const double q = std::sin(k * 12.9898 + 4.1) * 43758.5453; return 2 * (q - std::floor(q)) - 1; }
-inline void bars(Piece& m, int n, double half, double y0, double y1, double r, Mat q, Mat rust, double head) {
-  for (int k = 0; k < n; k++) { const double x = -half + (k + .5) * 2 * half / n + odd(k) * .003, h = y1 + odd(k + 40) * .004;
-    m.block({x, (y0 + h) / 2, 0}, r, (h - y0) / 2, r, 0, q); m.block({x, y0 + .02, 0}, r * 1.5, .02, r * 1.5, 0, rust);
-    if (head > 0) m.lathe({x, h - .01, 0}, {0, 1, 0}, {{0, r}, {.012, r * 1.9}, {.03, r * 1.3}, {.055, r * 2.1}, {head, 0}}, 5, q); }
-}
-inline void field(Piece& m, double half, double y0, double y1, Mat net) { m.block({0, (y0 + y1) / 2, 0}, half, (y1 - y0) / 2, .004, 0, net); }
+/** an upright prism of n sides, open below; cap: its top */
+inline void prism(Piece& m, P3 c, double y0, double y1, double r, int n, Mat q, double r1 = -1, double turn = M_PI / 2) { if (r1 < 0) r1 = r; for (int k = 0; k < n; k++) { const double a = turn + 2 * M_PI * k / n, b = turn + 2 * M_PI * (k + 1) / n, h = (a + b) / 2; const P3 A{c.x + r * std::cos(a), y0, c.z + r * std::sin(a)}, B{c.x + r * std::cos(b), y0, c.z + r * std::sin(b)}, N{std::cos(h), 0, std::sin(h)};
+    if (r1 > 0) m.face(A, B, {c.x + r1 * std::cos(b), y1, c.z + r1 * std::sin(b)}, {c.x + r1 * std::cos(a), y1, c.z + r1 * std::sin(a)}, N, q); else { const uint32_t i = (uint32_t)m.v.size(); m.put(A, N, q); m.put(B, N, q); m.put({c.x, y1, c.z}, N, q); m.i.insert(m.i.end(), {i, i + 1, i + 2}); } } }
+/** a bar along x: front, back and top, no ends, no belly */
+inline void lie(Piece& m, double hx, double y, double z, double hy, double hz, Mat q) { m.face({-hx, y - hy, z + hz}, {hx, y - hy, z + hz}, {hx, y + hy, z + hz}, {-hx, y + hy, z + hz}, {0, 0, 1}, q); m.face({-hx, y - hy, z - hz}, {hx, y - hy, z - hz}, {hx, y + hy, z - hz}, {-hx, y + hy, z - hz}, {0, 0, -1}, q); m.face({-hx, y + hy, z + hz}, {hx, y + hy, z + hz}, {hx, y + hy, z - hz}, {-hx, y + hy, z - hz}, {0, 1, 0}, q); }
+inline void stand(Piece& m, double x, double z, double y0, double y1, double r, Mat q) { prism(m, {x, 0, z}, y0, y1, r * 1.4142, 4, q, -1, M_PI / 4); m.face({x - r, y1, z - r}, {x + r, y1, z - r}, {x + r, y1, z + r}, {x - r, y1, z + r}, {0, 1, 0}, q); }
+inline void field(Piece& m, double hx, double y0, double y1, int f) { m.face({-hx, y0, 0}, {hx, y0, 0}, {hx, y1, 0}, {-hx, y1, 0}, {0, 0, 1}, m.look(FENCE_FIELD, f / 255.0, 0, 0)); }
+inline void bars(Piece& m, int n, double hx, double y0, double y1, double r, Mat q, double head) { for (int k = 0; k < n; k++) { const double x = -hx + (k + .5) * 2 * hx / n + odd(k) * .003, h = y1 + odd(k + 40) * .004; prism(m, {x, 0, 0}, y0, h, r * 1.2, 3, q); if (head > 0) prism(m, {x, 0, 0}, h - .015, h + head, r * 2.5, 3, q, 0); } }
+inline void wire(Piece& m, const std::vector<P3>& p, double r, Mat q) { const uint32_t b = (uint32_t)m.v.size(); const int n = (int)p.size(); for (int j = 0; j < n; j++) { const P3 d = unit(p[(size_t)std::min(j + 1, n - 1)] - p[(size_t)std::max(j - 1, 0)]), u{0, 0, 1}, w = cross(d, u); for (int s = 0; s < 3; s++) { const double t = 2 * M_PI * s / 3 + .5; const P3 e = u * std::cos(t) + w * std::sin(t); m.put(p[(size_t)j] + e * r, e, q); } }
+  for (int j = 0; j + 1 < n; j++) for (int s = 0; s < 3; s++) { const uint32_t a = b + j * 3 + s, c = b + j * 3 + (s + 1) % 3; m.i.insert(m.i.end(), {a, c, c + 3, a, c + 3, a + 3}); } }
 inline Piece build(int part, bool near) {
-  Piece m(near); const Mat p = m.look(TINT_IRON), rust = m.look(IRON, .20, .085, .04), st = m.look(STONE, .50, .48, .43), net = m.look(NET, .05, .06, .055), gal = m.look(GALV, .55, .56, .56), wood = m.look(TINT), gnet = m.look(NET, .42, .43, .43);
-  const auto rail = [&](double y, double h, double t, Mat q) { m.block({0, y, 0}, 1, h, t, 0, q); };
+  Piece m(near); const Mat p = m.look(TINT_IRON), st = m.look(STONE, .50, .48, .43), gal = m.look(GALV, .55, .56, .56), wood = m.look(TINT);
   switch (part) {
-    case SPEAR: m.block({0, -.06, 0}, 1, .34, .15, near ? .02 : 0, st); rail(.40, .018, .018, p); rail(1.52, .018, .018, p); if (near) bars(m, 15, 1, .28, 1.68, .010, p, rust, .13); else field(m, 1, .42, 1.74, net); break;
-    case SPEAR_POST: m.block({0, -.05, 0}, .19, .36, .19, near ? .02 : 0, st); m.block({0, 1.02, 0}, .035, .72, .035, near ? .006 : 0, p); if (near) m.turned({0, 1.74, 0}, {{0, .05}, {.03, .055}, {.05, .03}, {.09, .05}, {.13, .052}, {.18, .03}, {.21, 0}}, 12, p); break;
-    case SQUARE: rail(.14, .016, .013, p); rail(1.02, .016, .013, p); rail(1.16, .013, .016, p); if (near) { bars(m, 17, 1, .10, 1.16, .0085, p, rust, 0); for (int k = 0; k < 8; k++) m.lathe({-1 + (k + .5) / 4, 1.09, -.006}, {0, 0, 1}, {{0, .05}, {.012, .05}, {.012, .036}, {0, .036}}, 12, p, true); } else field(m, 1, .14, 1.16, net); break;
-    case SQUARE_POST: m.block({0, .42, 0}, .024, .82, .024, near ? .005 : 0, p); if (near) { m.lathe({0, 1.24, 0}, {0, 1, 0}, {{0, .02}, {.02, .036}, {.045, .036}, {.07, 0}}, 10, p); m.block({0, .02, 0}, .05, .02, .05, 0, rust); } break;
-    case HOOPS: for (int k = 0; k < 5; k++) { const double x = -.8 + k * .4, w = .27; Piece::Path q; const int n = near ? 10 : 4; q.push_back({x - w, -.25, 0}); for (int j = 0; j <= n; j++) { const double a = M_PI * j / n; q.push_back({x - w * std::cos(a), .16 + (.24 + .006 * odd(k)) * std::sin(a), .012 * (k % 2 ? 1 : -1)}); } q.push_back({x + w, -.25, 0}); m.tube(q, near ? .009 : .011, p, near ? 6 : 3, 1); } break;
-    case AREA: rail(.12, .018, .014, p); rail(.92, .02, .022, p); if (near) { bars(m, 16, 1, -.2, .92, .009, p, rust, .10); } else field(m, 1, .12, 1.0, net); break;
-    case AREA_POST: m.block({0, .35, 0}, .03, .75, .03, near ? .005 : 0, p); if (near) m.turned({0, 1.10, 0}, {{0, .04}, {.02, .045}, {.035, .02}, {.07, .045}, {.105, .045}, {.14, 0}}, 12, p); break;
-    case AREA_GATE: for (double y : {.12, .92}) m.block({0, y, 0}, .45, .018, .014, 0, p); for (double x : {-.44, .44}) m.block({x, .52, 0}, .016, .46, .016, 0, p); if (near) { bars(m, 7, .43, .12, .92, .009, p, rust, .10); m.block({.40, .60, .02}, .035, .05, .018, .004, p); } else field(m, .45, .12, .98, net); break;
-    case PICKET: for (double y : {.28, .80}) m.block({0, y, -.028}, 1, .040, .018, 0, wood); for (int k = 0; k < 14; k++) { const double x = -1 + (k + .5) / 7, h = 1.02 + .012 * odd(k); m.block({x, h / 2 + .02, 0}, .036, h / 2 - .02, .010, near ? .003 : 0, wood); if (near) { m.slice({{0, h, -.010}, {0, h, .010}, {0, h + .045, 0}}, x - .036, x + .036, {x, h + .01, 0}, wood, wood); } } break;
-    case PICKET_POST: m.block({0, .36, -.075}, .045, .76, .045, near ? .006 : 0, wood); m.block({0, 1.13, -.075}, .058, .014, .058, 0, wood); break;
-    case BOARDS: for (double y : {.3, 1.0, 1.6}) m.block({0, y, -.04}, 1, .045, .02, 0, wood); if (near) for (int k = 0; k < 14; k++) m.block({-1 + (k + .5) / 7, .72 + .008 * odd(k), .003 * odd(k + 9)}, .0695, 1.06, .010, .002, wood); else m.block({0, .72, 0}, 1, 1.06, .010, 0, wood); m.block({0, 1.80, -.01}, 1, .016, .05, 0, wood); m.block({-1, .72, -.09}, .045, 1.08, .045, 0, wood); break;
-    case CHAIN: m.block({0, 2.36, 0}, 1, .021, .021, 0, gal); field(m, 1, .05, 2.34, gnet); if (near) m.block({0, .08 - .01, 0}, 1, .004, .004, 0, gal); break;
-    case CHAIN_POST: m.turned({0, -.4, 0}, {{0, .03}, {2.78, .03}, {2.80, .038}, {2.84, .03}, {2.86, 0}}, 10, gal); break;
-    case RAIL: for (double y : {.52, 1.02}) { Piece::Path q{{-1, y, 0}, {0, y - .006, 0}, {1, y, 0}}; m.tube(q, .024, gal, near ? 10 : 4, 1); } break;
-    case RAIL_POST: m.turned({0, -.4, 0}, {{0, .028}, {1.42, .028}, {1.45, 0}}, near ? 10 : 6, gal); break;
+    case SPEAR: lie(m, 1, 0, 0, .28, .15, st); if (near) { lie(m, 1, .40, 0, .018, .018, p); lie(m, 1, 1.52, 0, .018, .018, p); bars(m, 14, 1, .27, 1.67, .010, p, .13); } else field(m, 1, .27, 1.80, F_SPEAR); break;
+    case SPEAR_POST: stand(m, 0, 0, -.30, .31, .19, st); stand(m, 0, 0, .31, 1.74, .035, p); if (near) { prism(m, {0, 0, 0}, 1.74, 1.82, .025, 5, p, .055); prism(m, {0, 0, 0}, 1.82, 1.95, .055, 5, p, 0); } break;
+    case SQUARE: if (near) { for (double y : {.14, 1.02, 1.16}) lie(m, 1, y, 0, .015, .014, p); bars(m, 14, 1, -.05, 1.16, .0085, p, 0); field(m, 1, 1.03, 1.15, F_RINGS); } else field(m, 1, 0, 1.18, F_SQUARE); break;
+    case SQUARE_POST: stand(m, 0, 0, -.30, 1.24, .024, p); if (near) prism(m, {0, 0, 0}, 1.24, 1.31, .036, 5, p, 0); break;
+    case HOOPS: for (int k = 0; k < 4; k++) { const double x = -.75 + k * .5, w = .32, z = .012 * (k % 2 ? 1 : -1); std::vector<P3> q{{x - w, -.25, z}}; const int n = near ? 4 : 2; for (int j = 0; j <= n; j++) { const double a = M_PI * j / n; q.push_back({x - w * std::cos(a), .16 + (.25 + .006 * odd(k)) * std::sin(a), z}); } q.push_back({x + w, -.25, z}); if (near) wire(m, q, .010, p); else for (size_t j = 1; j < q.size(); j++) { const P3 a = q[j - 1], b = q[j], u = unit(cross(b - a, {0, 0, 1})) * .010; m.face(a - u, b - u, b + u, a + u, {0, 0, 1}, p); } } break;
+    case AREA: if (near) { lie(m, 1, .12, 0, .018, .014, p); lie(m, 1, .92, 0, .018, .020, p); bars(m, 14, 1, -.2, .93, .009, p, .10); } else field(m, 1, 0, 1.03, F_AREA); break;
+    case AREA_POST: stand(m, 0, 0, -.3, 1.10, .03, p); if (near) { prism(m, {0, 0, 0}, 1.10, 1.16, .02, 5, p, .045); prism(m, {0, 0, 0}, 1.16, 1.24, .045, 5, p, 0); } break;
+    case AREA_GATE: for (double x : {-.44, .44}) stand(m, x, 0, .04, .98, .016, p); if (near) { for (double y : {.12, .92}) lie(m, .44, y, 0, .018, .014, p); bars(m, 6, .43, .12, .93, .009, p, .10); stand(m, .40, .02, .55, .65, .02, p); } else field(m, .43, .06, 1.03, F_AREA); break;
+    case PICKET: for (double y : {.28, .80}) lie(m, 1, y, -.028, .040, .018, wood); for (int k = 0; k < (near ? 14 : 7); k++) { const double w = near ? .036 : .055, x = near ? -1 + (k + .5) / 7 : -1 + (k + .5) * 2 / 7, h = 1.02 + .012 * odd(k), y0 = .03; for (double z : {.010, -.010}) { if (!near && z < 0) continue; const P3 n{0, 0, z > 0 ? 1. : -1.}; m.face({x - w, y0, z}, {x + w, y0, z}, {x + w, h, z}, {x - w, h, z}, n, wood); const uint32_t i = (uint32_t)m.v.size(); m.put({x - w, h, z}, n, wood); m.put({x + w, h, z}, n, wood); m.put({x, h + .05, z}, n, wood); m.i.insert(m.i.end(), {i, i + 1, i + 2}); }
+        if (near) m.face({x + w, y0, -.01}, {x + w, y0, .01}, {x + w, h, .01}, {x + w, h, -.01}, {1, 0, 0}, wood); } break;
+    case PICKET_POST: stand(m, 0, -.09, -.3, 1.12, .045, wood); if (near) prism(m, {0, 0, -.09}, 1.12, 1.18, .08, 4, wood, 0, M_PI / 4); break;
+    case BOARDS: if (near) { for (double y : {.3, 1.0, 1.6}) lie(m, 1, y, -.04, .045, .02, wood); for (int k = 0; k < 14; k++) { const double x = -1 + (k + .5) / 7, z = .003 * odd(k + 9), w = .069, h = 1.78 + .008 * odd(k); for (double s : {.01, -.01}) m.face({x - w, -.3, z + s}, {x + w, -.3, z + s}, {x + w, h, z + s}, {x - w, h, z + s}, {0, 0, s > 0 ? 1. : -1.}, wood); } } else lie(m, 1, .74, 0, 1.04, .01, wood); lie(m, 1, 1.80, -.01, .016, .05, wood); stand(m, -1, -.09, -.3, 1.79, .045, wood); break;
+    case CHAIN: lie(m, 1, 2.36, 0, .020, .020, gal); field(m, 1, .05, 2.35, F_CHAIN); break;
+    case CHAIN_POST: prism(m, {0, 0, 0}, -.3, 2.40, .03, near ? 8 : 3, gal); prism(m, {0, 0, 0}, 2.40, 2.46, .038, near ? 8 : 3, gal, 0); break;
+    case RAIL: for (double y : {.52, 1.02}) { std::vector<P3> q{{-1, y, 0}, {0, y - .006, 0}, {1, y, 0}}; wire(m, q, .026, gal); } break;
+    case RAIL_POST: prism(m, {0, 0, 0}, -.3, 1.05, .028, near ? 8 : 3, gal); break;
   }
   return m;
 }

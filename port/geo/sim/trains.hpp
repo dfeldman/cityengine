@@ -28,18 +28,20 @@ using Rgb = std::array<double, 3>;
 TUNE(double, TR_TRAM, 13.6);         // m/s, streetcar and tram with the rider aboard
 TUNE(double, TR_CABLE, 7);           // m/s, cable car, up as down
 TUNE(double, TR_GONDOLA, 4.5);       // m/s, gondola and funicular, for everybody
-TUNE(double, TR_START, 1.3);         // m/s2 away from a stop
+TUNE(double, TR_START, 1.5);         // m/s2 away from a stop
 TUNE(double, TR_BRAKE, 1.3);         // m/s2 to a stop, to a bend, behind a car
 TUNE(double, TR_BRAKE_HARD, 5);      // m/s2, somebody steps before it
 TUNE(double, TR_BEND, 1.8);          // m/s2 sideways in a bend, at most
-TUNE(double, TR_STOP_S, 6.5);        // s at a stop
+TUNE(double, TR_STOP_S, 6);        // s at a stop
 TUNE(double, TR_END_S, 7);           // s at the end of the line
-TUNE(double, TR_SKIP, 0.65);         // share of stops where nobody gets on or off
+TUNE(double, TR_SKIP, 0.8);         // share of stops where nobody gets on or off
 TUNE(double, TR_SKIP_MOST, 900);     // m, further than this it does not go without a stop
 TUNE(double, TR_CLEAR, 300);         // m: cars this far before it on its track run on without stopping, a little faster
 TUNE(double, TR_CLEAR_MORE, 1.12);   // times its speed
 TUNE(double, TR_PATIENCE, 4);        // s it stands behind something in the street, then it goes on past
 TUNE(double, TR_PEOPLE_SEE, 24);     // m: people on the track further off than this are taken to be gone when it comes
+TUNE(double, TR_PEOPLE_BESIDE, 0.45); // m closer than the others it goes past people beside the track
+TUNE(double, TR_BRAKE_PEOPLE, 3.5);  // m/s2 it can count on when somebody is on the track
 TUNE(double, TR_BESIDE, 0.6);        // m closer than the others it goes past a car that made way
 TUNE(double, TR_AHEAD, 270);         // m of track looked up before it (braking, stops, lights)
 TUNE(double, TR_CALL_AFTER, 3);      // s standing by a stop: from then on a car comes
@@ -421,7 +423,7 @@ class Trains {
             for (const PP& p : path) {
               if (p.d < halfLen * 0.5) continue;
               if (fast && who == 'w' && p.d > halfLen + TR_PEOPLE_SEE) return;
-              if (jsHypot({x - p.x, z - p.z}) < halfWid + jsMin(hw, hl) + 0.3 - (fast ? who == 'c' ? +TR_BESIDE : who == 'w' ? 0.2 : 0 : 0)) { const double g = p.d - halfLen - hl * 0.5; if (lead > 0.5) { const double f = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 4)); if (f < free) { free = f; byFree = who; } if (g > 4) return; } if (g < gap) { gap = g; by = who; } return; }
+              if (jsHypot({x - p.x, z - p.z}) < halfWid + jsMin(hw, hl) + 0.3 - (fast ? who == 'c' ? +TR_BESIDE : who == 'w' ? +TR_PEOPLE_BESIDE : 0 : 0)) { const double g = p.d - halfLen - hl * 0.5; if (fast && who == 'w') { const double f = std::sqrt(2 * TR_BRAKE_PEOPLE * jsMax(0, g - 1.5)); if (f < free) { free = f; byFree = who; } if (g > 2) return; } else if (lead > 0.5) { const double f = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 4)); if (f < free) { free = f; byFree = who; } if (g > 4) return; } if (g < gap) { gap = g; by = who; } return; }
             }
           };
           if (watch) {

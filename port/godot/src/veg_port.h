@@ -85,7 +85,7 @@ struct Cfg {
 };
 inline Cfg& cfg() { static Cfg c; return c; }
 
-TUNE(double, GARDEN_CELL, 24); TUNE(double, LOD_A, 26); TUNE(double, LOD_B, 62);   // garden_kit.hpp: cell of a group, first and second change of level, m
+TUNE(double, GARDEN_CELL, 16); TUNE(double, LOD_A, 17); TUNE(double, LOD_B, 42);   // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
 struct Group {
   Ref<ArrayMesh> mesh; double ox = 0, oz = 0; float rb = 0, re = 0; PackedFloat32Array buf; int n = 0; int tier = 0; int kind = 0;  // kind 0 tree, 1 palm, 2 plant, 3 crown / core
@@ -264,10 +264,10 @@ class Assets {
     return G;
   }
 
-  GlbLods& glb(const std::string& file) {
-    auto it = glbs.find(file);
+  GlbLods& glb(const std::string& name) {   // name: the file, or file~tone,r,g,b (garden_parts.hpp: a brightness, and a tint for what is cut out of the pale grass picture)
+    auto it = glbs.find(name);
     if (it != glbs.end()) return it->second;
-    GlbLods& G = glbs[file];
+    GlbLods& G = glbs[name]; const size_t tl = name.find('~'); const std::string file = name.substr(0, tl); float tn[4] = {1, 1, 1, 1}; if (tl != std::string::npos) std::sscanf(name.c_str() + tl, "~%f,%f,%f,%f", tn, tn + 1, tn + 2, tn + 3);
     const auto fd = fileDir.find(file);
     if (fd == fileDir.end()) return G;
     const std::string dir = fd->second + "/", path = dir + file;
@@ -291,14 +291,15 @@ class Assets {
         readAccessor(j, d, binOff, (int)at["TEXCOORD_0"].num(-1), U, cu);
         readAccessor(j, d, binOff, (int)at["COLOR_0"].num(-1), C, cc);
         const bool hasI = pr.has("indices") && readAccessor(j, d, binOff, (int)pr["indices"].n, I, ci);
-        const size_t nv = P.size() / 3;
+        const size_t nv = P.size() / 3; float tw[3] = {tn[0], tn[0], tn[0]};
+        if (tl != std::string::npos) { const int mi = (int)pr["material"].num(-1); if (mi >= 0 && (size_t)mi < j["materials"].a.size()) { const int ti = (int)j["materials"].a[(size_t)mi]["pbrMetallicRoughness"]["baseColorTexture"]["index"].num(-1); if (ti >= 0 && (size_t)ti < j["textures"].a.size()) { const int si = (int)j["textures"].a[(size_t)ti]["source"].num(-1); if (si >= 0 && (size_t)si < j["images"].a.size() && j["images"].a[(size_t)si]["uri"].s.find("grass_tall") != std::string::npos) for (int q = 0; q < 3; q++) tw[q] *= tn[q + 1]; } } }
         PackedVector3Array pa, na; PackedVector2Array ua; PackedColorArray ca; PackedInt32Array ia;
         pa.resize((int64_t)nv); na.resize((int64_t)nv); ua.resize((int64_t)nv); ca.resize((int64_t)nv);
         for (size_t i = 0; i < nv; i++) {  // glTF -> the TS frame: z negated (the CityPort / RidePort root flips it back; the index order then stays front-facing under the mirror)
           pa.set((int64_t)i, Vector3((float)P[i * 3], (float)P[i * 3 + 1], -(float)P[i * 3 + 2]));
           na.set((int64_t)i, cn == 3 && N.size() >= nv * 3 ? Vector3((float)N[i * 3], (float)N[i * 3 + 1], -(float)N[i * 3 + 2]) : Vector3(0, 1, 0));
           ua.set((int64_t)i, cu == 2 && U.size() >= nv * 2 ? Vector2((float)U[i * 2], (float)U[i * 2 + 1]) : Vector2());
-          ca.set((int64_t)i, cc >= 3 && C.size() >= nv * (size_t)cc ? Color((float)C[i * (size_t)cc], (float)C[i * (size_t)cc + 1], (float)C[i * (size_t)cc + 2], 1.f) : Color(1, 1, 1, 1));
+          ca.set((int64_t)i, cc >= 3 && C.size() >= nv * (size_t)cc ? Color((float)C[i * (size_t)cc] * tw[0], (float)C[i * (size_t)cc + 1] * tw[1], (float)C[i * (size_t)cc + 2] * tw[2], 1.f) : Color(tw[0], tw[1], tw[2], 1));
         }
         const size_t ni = hasI ? I.size() : nv;
         ia.resize((int64_t)ni);
@@ -339,7 +340,7 @@ class Assets {
     if (e == std::string::npos || e < 2) return Ref<ArrayMesh>();
     const std::string file = part.substr(2, e - 2); const int lod = part[e + 4] - '0';
     if (lod < 0 || lod > 2) return Ref<ArrayMesh>();
-    GlbLods& G = genIn.count(file) ? generated(file) : glb(file);
+    const std::string plain = file.substr(0, file.find('~')); GlbLods& G = genIn.count(plain) ? generated(plain) : glb(file);
     t = G.tri[lod];
     return G.lod[lod];
   }
@@ -666,21 +667,26 @@ class VegShared {
       double low = 1e9; if (!G.known) for (const auto& r : w.rings) for (size_t i = 0; i + 1 < r.size(); i += 2) low = std::min(low, h(r[i], r[i + 1]));
       gk::Site s; s.level = G.known ? G.level : low + 0.03; s.ground = h; s.x0 = x0; s.z0 = z0; s.x1 = x0 + TILE; s.z1 = z0 + TILE; s.onPath = [&](double x, double z, double r) { return (*paths)(x, z, r); };
       s.keepOff = [&](double x, double z) { for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (size_t i = 0; i < waters.size(); i++) if ((int)i != G.body && x > waters[i].x0 && x < waters[i].x1 && z > waters[i].z0 && z < waters[i].z1 && waters[i].wet(x, z)) return true; return false; };
-      gk::Count c; const std::vector<gk::Item> items = gk::lay(w, G.style, s, &c); long near = 0;
-      for (const gk::Item& q : items) { const gk::Part& P = gk::parts()[(size_t)q.part]; if (P.kind == gk::TREE) { bool close = false; for (const auto& p : grown) close |= std::hypot(p.x - q.x, p.z - q.z) < 4; if (close) continue; }
+      s.shade = [&](double x, double z) { for (const auto& p : grown) if (std::hypot(p.x - x, p.z - z) < std::min(6.0, p.height * 0.3)) return true; return false; }; int lost = 0;
+      gk::Count c; const std::vector<gk::Item> items = gk::lay(w, G.style, s, &c);
+      for (const gk::Item& q : items) { const gk::Part& P = gk::parts()[(size_t)q.part]; if (P.kind == gk::TREE) { bool close = false; for (const auto& p : grown) close |= std::hypot(p.x - q.x, p.z - q.z) < 2.5; if (close) { lost++; continue; } }
         float m[16]; if (P.kind == gk::PAD) { gk::matrix(q, q.h, m); put(10, P.model, m, 0.f, (float)P.far); out.plants++; continue; }
-        const auto& f = kitFiles(P); if (f.empty()) continue; const auto& M = f[(size_t)(geo::veg::plantsHash(q.x, q.z, 12) * f.size()) % f.size()]; gk::matrix(q, q.h / M.second, m); out.plants++;
-        const double big = P.kind == gk::TREE ? 1.5 : 1, a = LOD_A * big, b = LOD_B * big; if (P.level >= 2) { put(12, geo::veg::treePart(M.first, 2), m, 0.f, (float)P.far); continue; }
-        put(10, geo::veg::treePart(M.first, 0), m, 0.f, (float)a); put(11, geo::veg::treePart(M.first, 1), m, (float)a, (float)std::min(b, P.far)); if (P.far > b) put(12, geo::veg::treePart(M.first, 2), m, (float)b, (float)P.far); near++; }
-      std::fprintf(stderr, "GARDEN %s tile %d,%d: level %.2f%s bank %.2f/%.2f/%.2f shore %.0f m stones %d pads %d plants %d trees %d, %ld k triangles if all were near\n", G.name.c_str(), tx, tz, s.level, G.known ? "" : " (guessed)", c.bankLow, c.bankMid, c.bankHigh, c.shore, c.stones, c.pads, c.plants, c.trees, c.tris / 1000); (void)near; }
+        const auto& f = kitFiles(P); if (f.empty()) continue; const KitModel& M = f[(size_t)(geo::veg::plantsHash(q.x, q.z, 12) * f.size()) % f.size()]; const bool stone = P.kind == gk::ROCK || P.kind == gk::SHINGLE; const double kk = stone ? std::min(q.h / M.top, 1.15 * q.h * P.spread / M.radius) : q.h / M.top;   // (a flat stone is not blown up to the height asked for)
+        gk::Item qq = q; if (stone) qq.y += (q.h - kk * M.top) * gk::SINK; gk::matrix(qq, kk, m); out.plants++;
+        const double big = P.kind == gk::TREE || P.kind == gk::ACCENT ? 1.35 : 1, a = LOD_A * big, b = LOD_B * big, far = stone ? std::min(P.far, 45 + 90 * q.h) : P.far;
+        if (P.level >= 2) { put(12, geo::veg::treePart(M.file, 2), m, 0.f, (float)far); continue; }
+        if (P.level == 1) { put(11, geo::veg::treePart(M.file, 1), m, 0.f, (float)a); put(12, geo::veg::treePart(M.file, 2), m, (float)a, (float)std::max(far, a + 1)); continue; }
+        put(10, geo::veg::treePart(M.file, 0), m, 0.f, (float)a); put(11, geo::veg::treePart(M.file, 1), m, (float)a, (float)std::min(b, far)); if (far > b) put(12, geo::veg::treePart(M.file, 2), m, (float)b, (float)far); }
+      std::fprintf(stderr, "GARDEN %s tile %d,%d: level %.2f%s bank %.2f/%.2f/%.2f shore %.0f m stones %d pads %d plants %d trees %d cover %d, %ld k triangles if all were near; a 100 m2: %.0f near, %.0f behind (land %.0f, %.0f m2); not set: path %d, place %d, room %d, low %d, by a park tree %d\n", G.name.c_str(), tx, tz, s.level, G.known ? "" : " (guessed)", c.bankLow, c.bankMid, c.bankHigh, c.shore, c.stones, c.pads, c.plants, c.trees, c.cover, c.tris / 1000, c.near * 100 / std::max(1.0, c.landNear), c.back * 100 / std::max(1.0, c.landBack), c.landNear, c.landBack, c.noPath, c.noPlace, c.noRoom, c.noLow, lost); }
   }
 
  private:
   struct Garden { std::string name; unsigned style; int body; geo::garden::Water water; bool known = false; double level = 0; }; std::vector<Garden> gardens; std::vector<geo::garden::Water> waters; geo::CityData* cityOf = nullptr;
-  std::map<std::string, std::vector<std::pair<std::string, double>>> kitFile;   // model of garden_parts.hpp -> GLB files and their heights, the first few
-  const std::vector<std::pair<std::string, double>>& kitFiles(const geo::garden::Part& P) {
-    const std::string key = std::string(P.model) + "#" + std::to_string(P.variants); auto it = kitFile.find(key); if (it != kitFile.end()) return it->second; auto& v = kitFile[key]; const std::string m = P.model; const bool rock = m.rfind("rock:", 0) == 0, tree = m.rfind("tree:", 0) == 0; const std::string sp = rock || tree ? m.substr(5) : m;
-    for (const geo::Json& t : (rock ? rockIdx["rocks"] : tree ? treeIdx["trees"] : plantIdx["trees"]).a) { if ((int)v.size() >= P.variants) break; if (t["species"].s != sp || !assets.fileDir.count(t["file"].s)) continue; if (rock && t.has("form") && t["form"].s != "single") continue; if (t.has("season") && t["season"].s == "winter") continue; const double top = rock ? t["bounds"]["top"].num(1) : t["height"].num(1); if (top > 0) v.push_back({t["file"].s, top}); }
+  struct KitModel { std::string file; double top = 1, radius = 1; }; std::map<std::string, std::vector<KitModel>> kitFile;   // part of garden_parts.hpp -> its GLB files (with the part's tone), their heights and half breadths, the first few
+  const std::vector<KitModel>& kitFiles(const geo::garden::Part& P) {
+    auto it = kitFile.find(P.name); if (it != kitFile.end()) return it->second; auto& v = kitFile[P.name]; const std::string m = P.model; const bool rock = m.rfind("rock:", 0) == 0, tree = m.rfind("tree:", 0) == 0; const std::string sp = rock || tree ? m.substr(5) : m;
+    for (const geo::Json& t : (rock ? rockIdx["rocks"] : tree ? treeIdx["trees"] : plantIdx["trees"]).a) { if ((int)v.size() >= P.variants) break; if (t["species"].s != sp || !assets.fileDir.count(t["file"].s)) continue; if (rock && t.has("form") && t["form"].s != "single") continue; if (t.has("season") && t["season"].s == "winter") continue; const double top = rock ? t["bounds"]["top"].num(1) : t["height"].num(1); if (rock && t["bounds"]["radius"].num(1) > 1.3 * top) continue;   /* (a slab: hardly seen when bedded) */ if (top > 0) v.push_back({t["file"].s, top, std::max(0.05, t["bounds"]["radius"].num(1))}); }
+    if (!tree) for (size_t i = 0; i < v.size(); i++) { char q[64]; std::snprintf(q, sizeof q, "~%.2f,%.2f,%.2f,%.2f", P.tone0 + (P.tone1 - P.tone0) * (v.size() > 1 ? (double)i / (double)(v.size() - 1) : 0.5), P.tr, P.tg, P.tb); v[i].file += q; }   // every model of a part has its own tone: no more draws for it
     if (v.empty()) std::fprintf(stderr, "GARDEN no model for %s\n", P.model); return v;
   }
   Assets assets;

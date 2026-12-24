@@ -10,7 +10,7 @@
 #include "wall_ground.hpp"
 namespace geo {
 namespace wallcut {
-TUNE(bool, ON, true);
+TUNE(bool, ON, false);     // off since 23 December: seen in pictures, what stands in the strip (grass tufts, San Francisco x -6558 z 5141) hangs over the sunk ground, and little is won (notes/bridges.md)
 TUNE(double, REACH, 2.5);   // metres before the face
 TUNE(double, BACK, 0.45);   // metres behind it, inside the stone, where the ground is at its own height again
 TUNE(double, TOE, 1.1);     // the foot of a deck zone's wall stands this much before its line (quays.hpp QW_DECK_TOE)

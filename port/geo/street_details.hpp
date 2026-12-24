@@ -7,7 +7,7 @@ using moto::unit;
 inline void (*WORDS)(Piece&, const char*, P3 c, double cap, double most, Mat) = nullptr;
 inline void words(Piece& m, const char* t, P3 c, double cap, double most, Mat q) { if (WORDS && m.close) WORDS(m, t, c, cap, most, q); }
 inline Mat some(Piece& m, int quarter, double red, double rest) { return m.look(SOME, (quarter + .5) / 4, red, rest); }
-inline void bolt(Piece& m, P3 p, P3 d, double r, Mat q) { m.lathe(p, d, {{0, r * 1.7}, {.002, r * 1.6}, {.0022, r}, {.0022 + r * .7, r * .9}, {.0022 + r * .75, 0}}, 6, q, true); }
+inline void boltHead(Piece& m, P3 p, P3 d, double r, Mat q) { m.lathe(p, d, {{0, r * 1.7}, {.002, r * 1.6}, {.0022, r}, {.0022 + r * .7, r * .9}, {.0022 + r * .75, 0}}, 6, q, true); }
 inline void rivet(Piece& m, P3 p, P3 d, Mat q) { m.lathe(p, d, {{0, .0055}, {.0022, .0042}, {.0032, 0}}, 6, q); }
 inline void hinge(Piece& m, P3 p, double half, Mat q) { m.lathe(p - P3{0, half, 0}, {0, 1, 0}, {{0, 0}, {0, .008}, {half * 2, .008}, {half * 2, 0}}, 8, q, true); m.block(p + P3{.018, 0, -.004}, .018, half, .002, .001, q); }
 inline void lock(Piece& m, P3 p, Mat st, Mat dk) { m.lathe(p, {0, 0, 1}, {{0, .015}, {.005, .014}, {.006, .010}, {.0045, 0}}, 12, st, true); m.block(p + P3{0, 0, .0062}, .0013, .005, .0006, 0, dk); }
@@ -23,7 +23,7 @@ inline void streetDetails(Piece& m, int kind) {
   if (!m.close) return; const Mat st = m.look(STEEL, .56, .57, .57), dk = m.look(PLASTIC, .02, .022, .024), wh = m.look(PRINT, .78, .77, .72); const size_t k0 = m.v.size();
   if (kind == NEWS_LOW || kind == NEWS_TALL) {
     const bool tall = kind == NEWS_TALL; const double y0 = tall ? .30 : .34, y1 = tall ? 1.13 : .95, dy0 = y0 + .06, dy1 = y1 - .07, cy = (dy0 + dy1) / 2; const Mat rust = m.look(IRON, .16, .13, .11);
-    for (double x : {-.15, .15}) for (double z : {-.13, .13}) bolt(m, {x, .022, z}, {0, 1, 0}, .010, rust);
+    for (double x : {-.15, .15}) for (double z : {-.13, .13}) boltHead(m, {x, .022, z}, {0, 1, 0}, .010, rust);
     for (double s : {-1.0, 1.0}) for (double y : {y0 + .03, cy, y1 - .03}) for (double z : {-.16, .15}) rivet(m, {s * .222, y, z}, {s, 0, 0}, st);
     lock(m, {.186, dy1 - .02, .2065}, st, dk); m.block({.0, y1 + .038, .0415}, .024, .012, .002, .001, dk); for (double x : {-.052, .052}) for (double y : {y1 + .050, y1 + .100}) rivet(m, {x, y, .043}, {0, 0, 1}, st);
     static const char* NAME[4] = {"THE BAY LANTERN", "FOG & FERRY", "HILLSIDE WEEKLY", "THE CABLE POST"}; static const char* HEAD[4][2] = {{"FERRY LATE AGAIN", "SEALS KEEP THE PIER"}, {"HILL WINS BY A BLOCK", "FOG STAYS ON"}, {"BAKER FINDS OLD BELL", "STAIRS TO REOPEN"}, {"PARROTS BACK IN TOWN", "WIND TAKES KITE FAIR"}};
@@ -32,18 +32,18 @@ inline void streetDetails(Piece& m, int kind) {
     for (int k = 0; k < 15; k++) { const double t = k / 14.0, x = -.03 + t * .30, y = .205 - .15 * std::sin(M_PI * t * .62), a = std::atan2(-.15 * std::cos(M_PI * t * .62) * M_PI * .62, .30); const P3 d{std::cos(a), std::sin(a), 0}, u = k % 2 ? P3{0, 0, 1} : P3{-d.y, d.x, 0}, c{x, y, .066}; Piece::Path p; for (int j = 0; j <= 8; j++) { const double b = 2 * M_PI * j / 8; p.push_back(c + d * (std::cos(b) * .016) + u * (std::sin(b) * .009)); } m.pipe(p, .0028, 4, st); }
     m.block({-.035, .165, .070}, .018, .017, .008, .004, m.look(STEEL, .60, .47, .22));
   } else if (kind == SF_BIN) {
-    for (double y : {.22, .72}) hinge(m, {-.268, y, .296}, .035, st); lock(m, {.235, .50, .291}, st, dk); for (double s : {-1.0, 1.0}) for (double z : {-.2, 0.0, .2}) { rivet(m, {s * .292, .90, z}, {s, 0, 0}, st); bolt(m, {s * .315, .0, z}, {0, 1, 0}, .010, st); }
+    for (double y : {.22, .72}) hinge(m, {-.268, y, .296}, .035, st); lock(m, {.235, .50, .291}, st, dk); for (double s : {-1.0, 1.0}) for (double z : {-.2, 0.0, .2}) { rivet(m, {s * .292, .90, z}, {s, 0, 0}, st); boltHead(m, {s * .315, .0, z}, {0, 1, 0}, .010, st); }
     m.block({0, .845, .305}, .19, .006, .010, .003, st); words(m, "LITTER", {0, .575, .297}, .040, .15, m.look(PRINT, .03, .12, .07)); words(m, "KEEP THE HILLS CLEAN", {0, .527, .297}, .013, .16, m.look(PRINT, .03, .12, .07)); litter(m, .30, 1.20);
   } else if (kind == BIG_BELLY) {
-    for (double s : {-1.0, 1.0}) for (double z : {-.24, .24}) { m.block({s * .335, .018, z}, .030, .018, .030, .004, st); bolt(m, {s * .345, .036, z}, {0, 1, 0}, .010, st); }
+    for (double s : {-1.0, 1.0}) for (double z : {-.24, .24}) { m.block({s * .335, .018, z}, .030, .018, .030, .004, st); boltHead(m, {s * .345, .036, z}, {0, 1, 0}, .010, st); }
     for (double x : {-.27, .27}) for (double y : {.14, .80, .87, 1.04}) rivet(m, {x, y, .337}, {0, 0, 1}, st); words(m, "TRASH", {0, .855, .3385}, .038, .3, wh); words(m, "PULL", {0, 1.030, .3385}, .018, .2, wh); litter(m, .34, 0);
   } else if (kind == USPS_BOX) {
-    for (double x : {-.235, .235}) for (double z : {-.21, .21}) bolt(m, {x + (x > 0 ? .030 : -.030), .016, z}, {0, 1, 0}, .009, st); for (double y : {.48, .76}) hinge(m, {-.236, y, .268}, .040, st); lock(m, {.17, .565, .266}, st, dk);
+    for (double x : {-.235, .235}) for (double z : {-.21, .21}) boltHead(m, {x + (x > 0 ? .030 : -.030), .016, z}, {0, 1, 0}, .009, st); for (double y : {.48, .76}) hinge(m, {-.236, y, .268}, .040, st); lock(m, {.17, .565, .266}, st, dk);
     for (double s : {-1.0, 1.0}) { for (double y : {.26, .50, .98}) for (double z : {-.22, .22}) rivet(m, {s * .285, y, z}, {s, 0, 0}, st); rivet(m, {s * .19, .985, .264}, {0, 0, 1}, st); }
     const Mat b = m.look(PRINT, .03, .06, .20); words(m, "LETTERS", {0, .945, .2665}, .040, .3, b); words(m, "COLLECTED MON - SAT 4 PM", {0, .885, .2665}, .013, .34, b);
   } else if (kind == POSTE_BOX) {   // (built here facing +z, turned to +x as the box)
     const Mat i = m.look(PRINT, .05, .06, .12); words(m, "LETTRES", {0, .848, .1962}, .015, .2, i); words(m, "PARIS", {-.09, 1.105, .1932}, .018, .12, i); words(m, "AUTRES", {.09, 1.105, .1932}, .018, .12, i); lock(m, {.17, .945, .194}, st, dk); for (double y : {.90, 1.12}) hinge(m, {-.212, y, .194}, .028, m.look(STUCK));
-    for (double x : {-.20, .20}) for (double y : {.84, 1.19}) rivet(m, {x, y, .190}, {0, 0, 1}, st); for (int k = 0; k < 4; k++) { const double a = M_PI / 4 + k * M_PI / 2; bolt(m, {std::cos(a) * .105, .012, std::sin(a) * .105}, {0, 1, 0}, .010, st); } m.turn(k0, M_PI / 2);
-  } else if (kind == HOOP_BIN) { for (int k = 0; k < 3; k++) { const double a = k * 2.1; bolt(m, {std::cos(a) * .043, .012, -.265 + std::sin(a) * .043}, {0, 1, 0}, .007, st); } m.lathe({0, .905, -.29}, {0, 1, 0}, {{0, .03}, {.02, .03}}, 12, st, true); words(m, "PROPRE", {0, 1.03, -.2545}, .030, .19, wh); litter(m, .16, 0); }
+    for (double x : {-.20, .20}) for (double y : {.84, 1.19}) rivet(m, {x, y, .190}, {0, 0, 1}, st); for (int k = 0; k < 4; k++) { const double a = M_PI / 4 + k * M_PI / 2; boltHead(m, {std::cos(a) * .105, .012, std::sin(a) * .105}, {0, 1, 0}, .010, st); } m.turn(k0, M_PI / 2);
+  } else if (kind == HOOP_BIN) { for (int k = 0; k < 3; k++) { const double a = k * 2.1; boltHead(m, {std::cos(a) * .043, .012, -.265 + std::sin(a) * .043}, {0, 1, 0}, .007, st); } m.lathe({0, .905, -.29}, {0, 1, 0}, {{0, .03}, {.02, .03}}, 12, st, true); words(m, "PROPRE", {0, 1.03, -.2545}, .030, .19, wh); litter(m, .16, 0); }
 }
 }}  // namespace geo::fine
