@@ -10,7 +10,12 @@
 using namespace godot;
 namespace app {
 bool rush = false, resting = false;   // ENGINE_LIVE (src/window.inl script(), main.cpp): a script waits for tiles; a game with no steps to do
-constexpr double LONGEST_S = 60, MADE_MOST_S = 300, SHADERS_MOST_S = 8, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
+constexpr double LONGEST_S = 60, MADE_MOST_S = 300, FADE_S = 0.45, TIP_S = 5, JUMP_AFTER_S = 0.15, JUMP_M = 100; constexpr int BAR_W = 420, BAR_H = 6;   // JUMP_AFTER_S: a jump to streets already there shows nothing
+#ifdef __EMSCRIPTEN__
+constexpr double SHADERS_MOST_S = 2.5;   // (a first visit: the last few come while riding)
+#else
+constexpr double SHADERS_MOST_S = 8;
+#endif
 constexpr uint8_t BACK_TOP[3] = {22, 32, 46}, BACK_LOW[3] = {52, 74, 96}, BAR[3] = {255, 190, 70}, INK[3] = {240, 244, 248}, DIM[3] = {168, 182, 198};
 static const char* const TIPS[] = {"Left and right turn at the next junction", "Up and down change your power", "M opens the map: click a street to go there", "H looks through the rider's eyes", "Space stops the ride and lets you look round",
                                    "Y takes an order, X turns it down", "Paste a latitude and longitude to go there", "J shows where you can ride"};

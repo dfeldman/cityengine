@@ -1027,6 +1027,7 @@ struct GroundBuilder {
         if (startsWith(mat, "road:")) need(out, "roads/" + roadSurface(mat), "/public/roads/" + roadSurface(mat) + ".png");
         else if (startsWith(mat, "facade:")) need(out, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png");
         if (startsWith(mat, "cartoon")) need(out, "rock", "/public/rocks/textures/rock_grey_diff.jpg", true);
+        a.b = geo::MeshBuilder();   // (packed: its doubles are four times the size)
       }
       if (geo::MeshBuilder ub = geo::underpass::lamps(*city, tx, tz, key); !ub.indices.empty()) { Part p; p.name = "underlamps:" + key; p.mat = "underLamp"; p.pri = 0; p.d = pack(ub, true); out.parts.push_back(std::move(p)); }   // the lamps of the underpasses, lit by day as well
       // city.ts:2596 distantGround: the coarse ground under the tile's own (fills the holes the wall-face hiding leaves; ground_distant.h)

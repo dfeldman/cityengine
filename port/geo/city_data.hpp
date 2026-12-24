@@ -272,6 +272,7 @@ struct CityData {
     }
     for (const Json& w : index["legacy"]["walls"].a) { const Json& rl = w["railing"]; const bool drawn = rl.type == Json::Str && !rl.s.empty(); if (drawn && rl.s != "retaining") continue; if (!drawn && w["sea"].type == Json::Bool && w["sea"].b) continue; const auto& p = w["points"].a;
       for (size_t i = 3; i < p.size(); i += 2) wallLines.push_back({(float)p[i - 3].n, (float)p[i - 2].n, (float)p[i - 1].n, (float)p[i].n, (float)(drawn && w["height"].type == Json::Num ? w["height"].n : 0)}); }
+    quays.shrink_to_fit(); wallLines.shrink_to_fit();
     wallGround.reset(new WallGround(quays));
     if (WG_ON && !quays.empty()) terrain->setWalls(wallGround.get());
 

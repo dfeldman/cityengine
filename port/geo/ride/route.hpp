@@ -134,9 +134,10 @@ inline bool isTunnel(const RideEdge& e) {
   return false;
 }
 TUNE(double, MOTORWAY_COST, 1000);   // for someone who stands on one: to its next way off
-inline double bikeEdgeCost(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e) ? MOTORWAY_COST : 1; }
-inline bool bikeSkips(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e); }
-inline double tourEdgeCost(const RideEdge& e) { return bikeSkips(e) ? MOTORWAY_COST : isTunnel(e) ? TOUR_TUNNEL_COST : 1; }
+TUNE(double, CLOSED_COST, 20);       // a way closed to bicycles (steps, platforms): only out of one, or where nothing else leads on
+inline double bikeEdgeCost(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e) ? MOTORWAY_COST : e.noBike ? CLOSED_COST : 1; }
+inline bool bikeSkips(const RideEdge& e) { return e.noBike || (NO_MOTORWAY && carsOnly(e)); }   // no destination on one either
+inline double tourEdgeCost(const RideEdge& e) { return NO_MOTORWAY && carsOnly(e) ? MOTORWAY_COST : e.noBike ? CLOSED_COST : isTunnel(e) ? TOUR_TUNNEL_COST : 1; }
 inline bool tourSkips(const RideEdge& e) { return isTunnel(e) || bikeSkips(e); }
 using CostFn = std::function<double(const RideEdge&)>;
 TUNE(double, AGAINST_BIG, 3);      // a guided ride against a one-way street: worth this many times its length round about, on a street with much traffic

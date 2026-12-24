@@ -21,6 +21,10 @@
 #include "datafs_godot.h"
 #include "quality.h"
 #include "tex_compress.h"
+#ifdef __EMSCRIPTEN__
+#include <atomic>
+namespace eng { inline std::atomic<bool> streetUp{false}; }   // engine/src/render.hpp: the ride has begun
+#endif
 using namespace godot;
 namespace cityport {
 namespace {
@@ -60,6 +64,9 @@ struct CastFleet::Impl {
     int32_t* x = I.ptrw(); for (size_t i = 0; i < m.i.size(); i++) x[i] = (int32_t)m.i[i]; Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; return a;
   }
   void load() {
+#ifdef __EMSCRIPTEN__
+    for (int n = 0; n < 1200 && !stop && !eng::streetUp; n++) std::this_thread::sleep_for(std::chrono::milliseconds(50));   // 28 MB with their pictures: fetched once the ride has begun
+#endif
     std::string b; if (!geo::datafs::read(root + "/port/assets/people/cast.bin", b) || !cast.load(b)) { stage = -1; return; }
     for (auto& w : cast.people) { geo::cast::Vec lo{9, 9, 9}, hi{-9, -9, -9}; for (auto& v : w.lod[1].v) if (v.bone[0] == geo::cast::HEAD && v.w[0] > 200 && v.mat == geo::cast::SKIN) { lo = {std::min(lo.x, v.p[0]), std::min(lo.y, v.p[1]), std::min(lo.z, v.p[2])}; hi = {std::max(hi.x, v.p[0]), std::max(hi.y, v.p[1]), std::max(hi.z, v.p[2])}; } heads.push_back({(lo + hi) * .5f, (hi - lo) * .5f}); for (auto& m : w.lod) geo::cast::fingers(w, m); if (geo::cast::canRide(w)) for (int s = 0; s < 2; s++) w.hole[s] = geo::cast::armHole(w, w.lod[0], s); }
     for (auto& w : cast.people) for (auto& m : w.lod) { if (stop) return; arrays.push_back(arraysOf(m)); st.meshMB += (m.v.size() * 40. + m.i.size() * 2.) / 1e6; if (&m == &w.lod[geo::cast::LODS - 1]) arrays.push_back(arraysOf(thinOf(m))); m.v = {}; m.i = {}; }      // (the corners are on the card from here on)

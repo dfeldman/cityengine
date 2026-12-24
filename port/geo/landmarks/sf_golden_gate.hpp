@@ -75,8 +75,8 @@ inline double cableY(double z) {
   return SADDLE + (anchorY - SADDLE) * t - 18 * jsSin(M_PI * t);
 }
 
-TUNE(int, CABLE_LIGHTS, 4); TUNE(double, CABLE_LIGHT, 0.28); TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
-TUNE(double, TOWER_LIT, 1.9); TUNE(double, TOWER_LIT_TOP, 0.9);   // after dark: how bright at the roadway, what is left at the top
+TUNE(int, CABLE_LIGHTS, 3); TUNE(double, CABLE_LIGHT, 0.55); TUNE(double, CABLE_LIGHT_FAR, 1.5); inline thread_local bool nearLevel = false; TUNE(double, TOP_LIGHT, 0.9);   // PORT-ONLY: a red light every so many cable pieces of 16 m; half sizes, m
+TUNE(double, TOWER_LIT, 3.0); TUNE(double, TOWER_LIT_TOP, 0.9);   // after dark: how bright at the roadway, what is left at the top
 // golden-gate.ts:84 one tower, centred at z = zc, standing on its pier top at y = y0
 inline void tower(MeshBuilder& out, double zc, double y0) {
   const double deck = goldenGateDeckY(MAIN / 2); const size_t first = out.positions.size() / 3;
@@ -141,7 +141,7 @@ inline void cables(MeshBuilder& out) {
     for (double z = -ends; z < ends; z += step) {
       const double z1 = std::min(ends, z + step);
       beam(out, V3{x, cableY(z), z}, V3{x, cableY(z1), z1}, 0.95, 0.95, ORANGE, false);
-      if (const int k = (int)std::lround((z + ends) / step); k % CABLE_LIGHTS == 2) box(out, x, cableY(z) + 0.75, z, CABLE_LIGHT, CABLE_LIGHT, CABLE_LIGHT, BEACON, EMIT);   // PORT-ONLY: the red lights along the cables
+      if (const int k = (int)std::lround((z + ends) / step); k % CABLE_LIGHTS == 2) { const double s = nearLevel ? CABLE_LIGHT : CABLE_LIGHT_FAR; box(out, x, cableY(z) + 0.6 + s, z, s, s, s, BEACON, EMIT); }   // PORT-ONLY: the red lights along the cables
     }
   }
 }
@@ -348,7 +348,7 @@ inline void goldenGateBridge(MeshBuilder& out, const std::optional<Fit>& fit = s
 inline void goldenGateBridgeNear(MeshBuilder& out, const Fit& fit) {
   using namespace goldengate;
   NEAR = true;
-  goldengate::goldenGateBridge(out, std::optional<Fit>(fit));
+  goldengate::nearLevel = true; goldengate::goldenGateBridge(out, std::optional<Fit>(fit)); goldengate::nearLevel = false;
   NEAR = false;
 }
 

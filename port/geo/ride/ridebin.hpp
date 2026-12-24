@@ -140,7 +140,12 @@ inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bik
   RideGraph g = decodeRide(readBytes(dir + "/ride-" + mode + ".bin"), readBytes(dir + "/ride-" + mode + ".side.json"));
   footlow::lower(footlow::tableOf(dir + "/"), g);   // (port) the same footbridges as in the tiles (foot_low.hpp)
   if (mode == "bike") closeStairs(g, dir.find("/san-francisco/") != std::string::npos ? "san-francisco" : dir.find("/paris-centre/") != std::string::npos ? "paris-centre" : "", footlow::goneRides(footlow::tableOf(dir + "/"), g));
-  markSlips(g); return g;
+  markSlips(g);
+  // (port) the whole city's streets stay for the ride: without the room their lists grew into
+  for (RideEdge& e : g.edgeList) { e.points.shrink_to_fit(); e.heights.shrink_to_fit(); e.over.shrink_to_fit(); }
+  for (Node& n : g.nodeList) n.edges.shrink_to_fit();
+  RideColumns& c = g.columns; c.px.shrink_to_fit(); c.pz.shrink_to_fit(); c.pOff.shrink_to_fit(); c.oOff.shrink_to_fit();
+  return g;
 }
 
 // ridebin.ts:278 the index (into the columns) of the first ride edge running over map edge `id`, or -1

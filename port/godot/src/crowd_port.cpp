@@ -54,6 +54,10 @@
 #include "tex_compress.h"
 #include "city_bike.hpp"
 #include "fpv_arms.hpp"
+#ifdef __EMSCRIPTEN__
+#include <atomic>
+namespace eng { inline std::atomic<bool> streetUp{false}; }   // engine/src/render.hpp: the ride has begun
+#endif
 
 using namespace godot;
 
@@ -264,6 +268,9 @@ struct CrowdFleet::Impl {
     const int nd = dinerBodies, nr = rideBodies; const bool rolling = gq::cfg().crowdExtras;
     worker = std::thread([this, wantRider, pl, nd, nr, rolling]() {
       if (wantRider && !stop.load()) { Done d; d.rider = true; d.b = bakeRiderBody(RIDER_SEED + riderPick, !gq::cfg().mobile); for (const RiderPart& p : d.b.parts) d.pictures.push_back(p.texture.empty() ? Ref<Image>() : tc::load(p.texture)); std::lock_guard<std::mutex> g(mu); done.push_back(std::move(d)); }
+#ifdef __EMSCRIPTEN__
+      for (int n = 0, late = 0; n < 2400 && late < 600 && !stop.load() && !cast.load(); n++) { std::this_thread::sleep_for(std::chrono::milliseconds(50)); if (eng::streetUp) late++; }   // the browser fetches the parts of these bodies only if the cast does not come within 30 s of the ride's start
+#endif
       for (int pose = 0, i = 0; pose < 3 && nr > 0; pose++)   // two-wheelers.ts:128 the riders' bodies, pose by pose, right after the rider's own: the machines wait for their fits
         for (int k = 0; k < nr; k++, i++) {
           if (stop.load() || cast.load()) return;   // people

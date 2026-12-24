@@ -83,6 +83,7 @@ inline void keepOffRoads(std::vector<Pt>& pts, const std::vector<RoadP>& roads, 
   }
 }
 
+TUNE(double, END_DROP, 0.5);   // m a stairway may end above the ground before it
 struct Cut { std::vector<Pt> pts; std::vector<double> ys; };
 
 // stairs.ts:361 kerbTrim
@@ -247,6 +248,12 @@ struct StairsLayer {
       const double riser = pitch == TREAD ? RISER : jsMax(RISER_MIN, jsMin(RISER_MAX, std::fabs(g.back() - g.front()) / jsMax(1, (double)at.size() - 1)));
       std::vector<double> y;
       for (double h : g) y.push_back(base + jsRound((h - base) / riser) * riser + 0.15);
+      if (worn && !park) for (int end : {0, 1}) {   // PORT-ONLY: a flight held up by the slope beside it (CROSS_LIFT_MAX) comes down to the street in steps, not cut off in the air
+        const size_t N = at.size(), e0 = end ? N - 1 : 0; const double sg = end ? 0.8 : -0.8, foot = terrain->heightAt(at[e0].x + at[e0].dx * sg, at[e0].z + at[e0].dz * sg);
+        if (y[e0] - foot < END_DROP) continue;
+        if (static const bool sl = std::getenv("GP_STAIRLOG") != nullptr; sl) std::printf("stairend %.1f %.1f drop %.2f own ground %.2f under %.2f steps %zu\n", at[e0].x, at[e0].z, y[e0] - foot, g0[e0], foot, N);
+        for (size_t k = 0; k < N; k++) { const size_t i = end ? N - 1 - k : k; const double cap = jsMax(foot + 0.15 + (double)k * RISER, g0[i] + 0.15); if (y[i] <= cap) break; y[i] = cap; }
+      }
       const std::array<V2, 4> UV = {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
       for (size_t i = 0; i + 1 < at.size(); i++) {
         const At& p = at[i]; const At& q = at[i + 1];

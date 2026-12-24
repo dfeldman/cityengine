@@ -89,14 +89,20 @@ class RiderFrame {
     };
   }
 
+  /** going round in circles: a street ridden onto for the third time on the way to one destination is dearer each time, until another way is taken (a foot bridge he is turned back from, a turn missed each time) */
+  static constexpr int AGAIN_FREE = 2; static constexpr double AGAIN_COST = 3;
+  std::unordered_map<Id, int> tried; std::optional<Point> triedFor; Id triedLast = 0; bool worn = false;
   // game.ts:2370
   void replan() {
     if (!destination) { route.reset(); return; }
+    if (!triedFor || triedFor->x != destination->x || triedFor->z != destination->z) { triedFor = destination; tried.clear(); triedLast = 0; worn = false; }
+    if (const Id on = nav.position().edgeId; on != triedLast) { triedLast = on; worn |= ++tried[on] > AGAIN_FREE; }
     const auto p0 = std::chrono::steady_clock::now();
     const auto onGraph = nearestOnGraph(rides, *destination, tourMode ? tourSkips : bikeSkips);
     const auto p1 = std::chrono::steady_clock::now();
-    route = planRoute(rides, nav.position(), *destination, onGraph, tourMode ? tourEdgeCost : bikeEdgeCost, false, true);
-    if (!route && tourMode) route = planRoute(rides, nav.position(), *destination, onGraph, tourEdgeCost, true, true);   // the one tour over the Bay Bridge says itself that nobody can ride there in real life
+    const CostFn base = tourMode ? tourEdgeCost : bikeEdgeCost, cost = !worn ? base : CostFn([&](const RideEdge& e) { const auto it = tried.find(e.id); return base(e) * (it == tried.end() || it->second <= AGAIN_FREE ? 1.0 : std::pow(AGAIN_COST, std::min(it->second - AGAIN_FREE, 4))); });
+    route = planRoute(rides, nav.position(), *destination, onGraph, cost, false, true);
+    if (!route && tourMode) route = planRoute(rides, nav.position(), *destination, onGraph, cost, true, true);   // the one tour over the Bay Bridge says itself that nobody can ride there in real life
     const auto p2 = std::chrono::steady_clock::now();
     profNearestMs = std::chrono::duration<double, std::milli>(p1 - p0).count(); profPlanMs = std::chrono::duration<double, std::milli>(p2 - p1).count();  // GP_PROFILE
     replans++;

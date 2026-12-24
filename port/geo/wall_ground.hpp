@@ -3,6 +3,9 @@
 // and a deck zone's wall (parapet set) WG_TOE more on the low side.
 // TODO wall-ground.ts:212 refineAtWalls (mesh refinement; needs Mesh3 + Terrain, not ported yet)
 #pragma once
+#include <cstring>
+#include <memory>
+#include <mutex>
 #include "tune.hpp"
 #include <array>
 #include <cmath>
@@ -42,7 +45,7 @@ TUNE(int, PF, 6);
 // wall-ground.ts:44 the pieces of a set of walls (PF numbers each). (The TS caches them per walls array in a WeakMap; here each
 // WallGround builds its own.)
 inline std::vector<double> piecesOf(const std::vector<QuayWall>& walls) {
-  std::vector<double> out;
+  std::vector<double> out; out.reserve(walls.size() * 6);
   for (const QuayWall& w : walls) {
     const double len = jsHypot({w.bx - w.ax, w.bz - w.az});
     if (len < 0.2) continue;
@@ -50,6 +53,22 @@ inline std::vector<double> piecesOf(const std::vector<QuayWall>& walls) {
   }
   return out;
 }
+
+// (port) a table that is only read once it is built. The two CityData and the ground City each make a WallGround of the same walls, for
+// threads of their own (the answers in it are reused); equal tables are held once: 25 MB in Paris
+template <class T> struct Table {
+  std::shared_ptr<std::vector<T>> v = std::make_shared<std::vector<T>>();
+  void operator=(std::vector<T>&& o) { v = std::make_shared<std::vector<T>>(std::move(o)); }
+  void assign(size_t n, T x) { v = std::make_shared<std::vector<T>>(n, x); }
+  size_t size() const { return v->size(); }
+  T& operator[](size_t i) { return (*v)[i]; }
+  const T& operator[](size_t i) const { return (*v)[i]; }
+  void pool() {
+    static std::mutex mu; static std::vector<std::weak_ptr<std::vector<T>>> all; if (v->empty()) return; std::lock_guard<std::mutex> g(mu);
+    for (size_t i = 0; i < all.size();) { auto o = all[i].lock(); if (!o) { all[i] = all.back(); all.pop_back(); continue; } if (o->size() == v->size() && std::memcmp(o->data(), v->data(), v->size() * sizeof(T)) == 0) { v = o; return; } i++; }
+    all.push_back(v);
+  }
+};
 
 // wall-ground.ts:56
 class WallGround {
@@ -98,6 +117,7 @@ class WallGround {
     ent.assign(at, 0);
     // (counts now holds each run's next free slot)
     for (size_t i = 0; i < n; i++) cells(i, [&](int32_t k) { const uint32_t s = (uint32_t)counts[k]; ent[s] = (uint32_t)i; counts[k] = s + 1; });
+    P.pool(); hk.pool(); hv.pool(); start.pool(); ent.pool();
   }
 
   // wall-ground.ts:177 where to read the ground for a point near a wall (nullptr: where it is), for ground shipped at `step` m.
@@ -145,13 +165,13 @@ class WallGround {
 
  private:
   /** the pieces, PF numbers each */
-  std::vector<double> P;
+  Table<double> P;
   double cell = 0;
   /** the hash: cell key, and (its run's number + 1), 0 = empty */
-  std::vector<int32_t> hk, hv;
+  Table<int32_t> hk, hv;
   int32_t mask = 0;
   /** run r's piece numbers are ent[start[r] .. start[r + 1]) */
-  std::vector<uint32_t> start, ent;
+  Table<uint32_t> start, ent;
   uint32_t r0 = 0, r1 = 0;
   /** `find`'s signed s for the piece it returned */
   double fs = 0;

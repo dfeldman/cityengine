@@ -93,6 +93,7 @@ struct Index {
       }
     }
     if (!ok) { tiles.clear(); count = 0; }
+    for (auto& t : tiles) t.second.shrink_to_fit();
     return ok;
   }
 };

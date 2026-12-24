@@ -207,6 +207,7 @@ inline void deck(MeshBuilder& out, double z0, double z1, double upperFrom) {
 inline void deck(MeshBuilder& out, double z0, double z1) { deck(out, z0, z1, z0); }
 
 // bay-bridge.ts:201 — the cables, two to a side, and the suspenders
+TUNE(double, BEAD, 0.8); TUNE(double, DECK_BULB, 1.0);   // PORT-ONLY: half sizes of the lights, m: larger than true, or they are thinner than a pixel from the Embarcadero
 inline void cables(MeshBuilder& out) {
   const double step = 16;
   for (double x : {-CABLE_X, CABLE_X}) {
@@ -218,12 +219,12 @@ inline void cables(MeshBuilder& out) {
     }
   }
   // PORT-ONLY: the lights on the suspenders (white, on the north side only, as the real ones hang) and the lamps along the upper deck
-  constexpr double BEAD = 0.55, BEAD_EVERY = 9, BEAD_ROW = 8, DECK_EVERY = 45; const Rgb WHITE_LED{0.93, 0.96, 1.0}, DECK_LAMP{1.0, 0.86, 0.62};
+  constexpr double BEAD_EVERY = 9, BEAD_ROW = 8, DECK_EVERY = 45; const Rgb WHITE_LED{0.93, 0.96, 1.0}, DECK_LAMP{1.0, 0.86, 0.62};
   for (double z = -END + 6; z < END - 6; z += BEAD_EVERY) {
     if (std::fabs(z) < BAY_ANCHOR_HALF + 4) continue; const double top = cableY(z), road = bayUpperY(z);
     for (double y = top; y > road + 3; y -= BEAD_ROW) box(out, CABLE_X + 1.5, y, z, BEAD, BEAD, BEAD, WHITE_LED, EMIT);
   }
-  for (double z = -END + 20; z < END; z += DECK_EVERY) if (std::fabs(z) > BAY_ANCHOR_HALF) for (int side : {-1, 1}) box(out, side * (CABLE_X - 1.2), bayUpperY(z) + 8.5, z, BEAD, BEAD * 0.7, BEAD, DECK_LAMP, EMIT);
+  for (double z = -END + 20; z < END; z += DECK_EVERY) if (std::fabs(z) > BAY_ANCHOR_HALF) for (int side : {-1, 1}) box(out, side * (CABLE_X - 1.2), bayUpperY(z) + 8.5, z, DECK_BULB, DECK_BULB * 0.7, DECK_BULB, DECK_LAMP, EMIT);
   // the suspenders
   for (double z = -END + 6; z < END - 6; z += 18) {
     bool skip = std::fabs(z) < BAY_ANCHOR_HALF + 4;

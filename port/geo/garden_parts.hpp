@@ -7,16 +7,17 @@ enum Kind : int { ROCK = 0, SHINGLE, PAD, REED, GROUND, FERN, FLOWER, SHRUB, DOM
 enum Style : unsigned { JAPANESE = 1, ENGLISH = 2, WOODLAND = 4, ALPINE = 8, FORMAL = 16, ANY = 31 };
 enum Where : unsigned { WATER = 1, EDGE = 2, BANK = 4, OPEN = 8, PAVED = 16 };   // in the water, at its edge (to 1 m), on the bank behind, away from water, on paving
 enum Light : unsigned { SUN = 1, SHADE = 2, BOTH = 3 };
-/** model: a species of the plant kit; "rock:" + a species of the rock library; "tree:" + one of the tree library; "kit:pad" a mesh of our own.
+/** model: a species of the plant kit; "rock:" + a species of the rock library; "prop:" + how the name of a prop in public/props begins; "tree:" + one of the tree library; "kit:pad" a mesh of our own.
  *  h0..h1 its height, m (a pad: its breadth); spread: half its breadth as a share of the height; tone: its brightness, from the first of its models to the last; light: asked by lay() (under a tree or not);
  *  weight: how often a drift is of this part, against 1 of the others; a mean tone over 1.15 also takes the softer light of the tree crowns (veg_port.h glb): for what stands in shade; model may be one file of the kit
  *  variants: how many of the kit's models are used (each is a draw call a cell and level); level: the level of detail it starts at (stones and domes 1: their finest is for a museum); far: drawn to, m; tris: at that level; tr, tg, tb: a tint on what is cut out of the pale straw picture (grass_tall_atlas), linear */
-struct Part { const char* name; const char* model; Kind kind; unsigned styles; double h0, h1; unsigned where, light; double spread, tone0, tone1; int variants, level; double far; int tris; double tr = 1, tg = 1, tb = 1, weight = 1; };
+struct Part { const char* name; const char* model; Kind kind; unsigned styles; double h0, h1; unsigned where, light; double spread, tone0, tone1; int variants, level; double far; int tris; double tr = 1, tg = 1, tb = 1, weight = 1; int city = 0; };   // city: 0 both, 1 Paris, 2 San Francisco (no French piece there, no US piece here)
+inline int& cityNow() { static int c = 0; return c; }
 inline const std::vector<Part>& parts() {
   static const std::vector<Part> T = {
     // rocks: the tea garden's five (two of five mossy)
-    {"mossy boulder", "rock:mossy", ROCK, ANY, 0.32, 1.3, EDGE | BANK | WATER, SHADE, 0.75, 0.85, 1.1, 2, 1, 140, 520},
-    {"mossy boulder, broad", "rock:mossy", ROCK, JAPANESE | ENGLISH | WOODLAND, 0.4, 1.0, EDGE | BANK | WATER, SHADE, 0.75, 0.85, 1.1, 2, 1, 140, 520},
+    {"mossy boulder", "prop:rock-mossy", ROCK, ANY, 0.32, 1.3, EDGE | BANK | WATER, SHADE, 0.75, 0.85, 1.1, 2, 1, 140, 520},
+    {"mossy boulder, broad", "prop:rock-mossy", ROCK, JAPANESE | ENGLISH | WOODLAND, 0.4, 1.0, EDGE | BANK | WATER, SHADE, 0.75, 0.85, 1.1, 2, 1, 140, 520},
     {"grey boulder", "rock:grey", ROCK, JAPANESE | ALPINE | ENGLISH, 0.3, 1.2, EDGE | BANK | WATER, BOTH, 0.75, 0.9, 1.1, 2, 1, 140, 320},
     {"lichen boulder", "rock:lichen", ROCK, JAPANESE | ALPINE | WOODLAND, 0.3, 1.1, EDGE | BANK, BOTH, 0.75, 0.9, 1.1, 2, 1, 140, 540},
     {"dark boulder", "rock:dark", ROCK, JAPANESE | WOODLAND, 0.3, 1.0, EDGE | WATER, SHADE, 0.75, 0.9, 1.1, 2, 1, 140, 320},
@@ -64,6 +65,6 @@ inline const std::vector<Part>& parts() {
 }
 /** the parts of a kind for a style at a place, as indices into parts() */
 inline std::vector<int> choose(Kind k, unsigned style, unsigned where, double maxH = 1e9, unsigned light = BOTH) {
-  std::vector<int> r; const auto& T = parts(); for (size_t i = 0; i < T.size(); i++) if (T[i].kind == k && (T[i].styles & style) && (T[i].where & where) && (T[i].light & light) && T[i].h0 <= maxH) r.push_back((int)i); return r;
+  std::vector<int> r; const auto& T = parts(); for (size_t i = 0; i < T.size(); i++) if (T[i].kind == k && (T[i].styles & style) && (T[i].where & where) && (T[i].light & light) && T[i].h0 <= maxH && (!T[i].city || T[i].city == cityNow())) r.push_back((int)i); return r;
 }
 } }

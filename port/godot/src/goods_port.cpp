@@ -15,6 +15,7 @@
 #include "../../geo/city_data.hpp"
 #include "../../geo/green_places.hpp"
 #include "../../geo/shop_goods.hpp"
+#include "../../geo/props.hpp"
 #include "../../geo/sign_scripts.hpp"
 #include "../../geo/signs.hpp"
 
@@ -61,7 +62,13 @@ void GoodsBuilder::tile(const geo::CityData& cd, geo::City& city, const std::str
   std::vector<std::array<double, 3>> there; if (furn::on() && !flag("GP_NOGREENS")) for (const auto& m : geo::greens::places(*own, refs, [&te](double x, double z) { return te.heightAt(x, z); }).marks) if (m.kind < geo::fine::GREEN + geo::greens::WEED) there.push_back({m.x, m.z, .3});   // the pots before the shops (terraces_port.cpp stands them there by the same rule)
   const auto taken = [&](double x, double z, double r) { for (const auto& q : there) if (std::hypot(q[0] - x, q[1] - z) < r + q[2]) return true; return false; };
   gg::Laid L; 
-  for (const auto& w : walls) for (const auto& d : w.second) { if (d.spans.empty() || d.len < 1) continue; const auto q = geo::signs::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz}; for (const auto& sp : d.spans) { const size_t n0 = L.marks.size(); gg::before(sp, s, st, paris, ground, taken, L); if (log && L.marks.size() > n0) std::fprintf(stderr, "GOODS %s/%s x=%.1f z=%.1f out=%.0f %zu\n", sp.trade.c_str(), sp.kind.c_str(), L.marks[n0].x, L.marks[n0].z, std::atan2(q.nx, q.nz) * 57.2958, L.marks.size() - n0); } }
+  for (const auto& w : walls) for (const auto& d : w.second) { if (d.spans.empty() || d.len < 1) continue; const auto q = geo::signs::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz}; for (const auto& sp : d.spans) { const size_t n0 = L.marks.size(); gg::before(sp, s, st, paris, ground, taken, L);
+    if (!sp.shut && sp.d1 > sp.d0 && !flag("GP_NOPROPS")) { namespace pr = geo::props; const double yaw = std::atan2(q.nx, q.nz), h = geo::boulders::hash(sp.t0 + d.ax, d.az, 41), g = geo::boulders::hash(sp.t0 + d.ax, d.az, 43); const auto at = [&](double t, double o) { return std::array<double, 2>{d.ax + q.ux * t + q.nx * o, d.az + q.uz * t + q.nz * o}; };   // geo/props.hpp: a crate or a pail of ours before the stand, or a pair of pots at the door
+      bool fruit = false, flowers = false; for (const char* w : {"fruit", "greengrocer", "grocer"}) fruit |= sp.trade.find(w) != std::string::npos; flowers = sp.trade.find("flor") != std::string::npos || sp.trade.find("flower") != std::string::npos;
+      const auto set = [&](const pr::Model& m, double t, double out_) { const auto p = at(t, out_); if (taken(p[0], p[1], m.radius + .1)) return; const double y = ground(p[0], p[1]); pr::put(out.boulders, m, p[0], y, p[1], yaw); out.posts.push_back({(float)p[0], (float)p[1], (float)m.radius}); there.push_back({p[0], p[1], m.radius}); };
+      const auto deep = [&](double t) { const auto p = at(t, 0); return st.room(p[0], p[1], q.nx, q.nz, 4); };
+      if ((fruit || flowers) && L.marks.size() > n0) { const auto v = pr::here(fruit ? pr::CRATE : pr::FLOWERS, paris); if (!v.empty() && h < pr::PROP_CRATES) for (int k = 0; k < (fruit ? 2 : 3); k++) { const double t = sp.d0 - .55 - .62 * k; if (t > sp.t0 + .3 && deep(t) > 3.0) set(*v[((size_t)(g * v.size()) + k) % v.size()], t, std::max(0., sp.out) + 1.35); } }
+      else if (L.marks.size() == n0 && h < pr::PROP_SHOP) { const auto v = pr::here(pr::POT, paris); if (!v.empty() && deep(sp.d0) > 2.6) { const pr::Model& m = *v[(size_t)(g * v.size()) % v.size()]; if (m.radius < .5) for (double t : {sp.d0 - .15 - m.radius, sp.d1 + .15 + m.radius}) set(m, t, std::max(0., sp.out) + .12 + m.radius); } } } if (log && L.marks.size() > n0) std::fprintf(stderr, "GOODS %s/%s x=%.1f z=%.1f out=%.0f %zu\n", sp.trade.c_str(), sp.kind.c_str(), L.marks[n0].x, L.marks[n0].z, std::atan2(q.nx, q.nz) * 57.2958, L.marks.size() - n0); } }
   if (log) std::fprintf(stderr, "[goods] %s: fruit %d flowers %d books %d cards %d clothes %d bread %d wine %d of %d wanted, %d places too narrow\n", key.c_str(), L.fruit, L.flowers, L.books, L.cards, L.clothes, L.bread, L.wine, L.wanted, L.narrow);
   if (log && !L.tight.empty()) { std::fprintf(stderr, "[goods] %s room:", key.c_str()); for (double q : L.tight) std::fprintf(stderr, " %.1f", q); std::fprintf(stderr, "\n"); }
   for (const auto& p : L.posts) out.posts.push_back({(float)p.x, (float)p.z, (float)p.r});

@@ -6,7 +6,7 @@
   Light: same uniforms, same inputs; big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
 import json, os, re, sys
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); O = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
-MOST = int(O.get('most', 2200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street').split(',')))
+MOST = int(O.get('most', 1200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street,tr_ambient,tr_lamps,tr_pane,tr_behind,tr_blocks,po_cut,lf_shape').split(',')))
 ALWAYS = set(O.get('always', 'tr_march,tr_mirror,tr_hitLight').split(','))   # emptied however short
 HEAD = re.compile(r'^(?:(?:highp|mediump|lowp) )?(\w+) (\w+)\(([^;{}]*)\)\s*\{', re.M)
 def functions(t):
@@ -57,16 +57,20 @@ def main():
     D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/first.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = 0; texts = set()
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
+    size = {k: len(s['fs']) for k, s in by.items()}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
+    for k in set(keys) & set(by) - shadow:   # one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
+        if size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
     whole = (KEEP, MOST, ALWAYS)
-    for k, m in ms.items():
-        if m < CUT_MS or k not in by: continue
-        MOST = 1 << 30; ALWAYS = CUT; KEEP = set(); by[k]['fs'] = lite(by[k]['fs'])[0]; cut += 1
+    for k in by:
+        if k in shadow:   # only its holes count: light for good
+            if size[k] >= LEAST: KEEP, MOST, ALWAYS = whole; by[k]['fs'] = lite(by[k]['fs'])[0]
+        elif ms.get(k, 0) >= CUT_MS: MOST = 1 << 30; ALWAYS = CUT; KEEP = set(); by[k]['fs'] = lite(by[k]['fs'])[0]; ms[k] = ms[k] * 6 // 10; cut += 1
     KEEP, MOST, ALWAYS = whole
     for k in dict.fromkeys(keys):
         if k not in by: continue
         s = dict(by[k]); first.append(s)
-        if len(s['fs']) < LEAST: continue
-        l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['fs'] = l; s['lite'] = ms.get(k, 200); s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
+        if len(s['fs']) < LEAST or k in shadow: continue
+        l, big = lite(s['fs']); a += len(s['fs']); b += len(l); n += 1; texts.add(l); s['fs'] = l; s['lite'] = ms[k]; s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
         if '--say' in sys.argv: print(k, len(by[k]['fs']), len(l), ' '.join(big)[:150])
     json.dump(dict(frame=d['frame'], shaders=first), open(O.get('out', D + 'glsl300es-first.json'), 'w')); json.dump(d, open(O.get('rest', D + 'glsl300es-rest.json'), 'w'))
     print('first: %d shaders, %d of them light (%d different texts), %.1f MB -> %.1f MB; %d cut for good' % (len(first), n, len(texts), a / 1e6, b / 1e6, cut))

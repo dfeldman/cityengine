@@ -680,8 +680,8 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
     const double bob = w.kind == WalkerKind::Cycle ? 0 : std::fabs(std::sin(w.phase)) * 0.03;
     putInstance(w.kind == WalkerKind::Cycle ? m.fCycle : m.fWalk, w.at.x, y + bob, w.at.z, w.heading, 0, k, k, k, top, bot, skin, 0);
   }
-  if (static const bool dl = std::getenv("GP_DECKLOG") != nullptr; dl && m.haveOut) { static double left = 0; if ((left -= dtDraw) < 0) { left = 4; int n = 0, near = 0; const Walker* q = nullptr; double best = 1e9; for (auto& wp : m.crowd->all()) { const auto& e = m.mapGraph->edge(wp->edgeId); if (!m.crowd->longDeck(e)) continue; n++; const double d = std::hypot(wp->at.x - m.out.at.x, wp->at.z - m.out.at.z); if (d < 60) near++; if (d < best) best = d, q = wp.get(); }
-    std::printf("decklog all %d deck %d within60 %d nearest %.1f y %.2f ground %.2f rider %.1f %.1f y %.2f walker %.1f %.1f kind %d\n", (int)m.crowd->all().size(), n, near, best, q && q->y ? *q->y : -999., q ? rc->heightAt(q->at.x, q->at.z) : 0., m.out.at.x, m.out.at.z, m.out.groundY, q ? q->at.x : 0., q ? q->at.z : 0., q ? (int)q->kind : -1); std::fflush(stdout); } }
+  if (static const bool dl = std::getenv("GP_DECKLOG") != nullptr; dl && m.haveOut) { static double left = 0; if ((left -= dtDraw) < 0) { left = 2; int n = 0, near = 0, view = 0, wheels = 0; const double hs_ = std::sin(m.out.pose.heading), hc_ = std::cos(m.out.pose.heading); const Walker* q = nullptr; double best = 1e9; for (auto& wp : m.crowd->all()) { const auto& e = m.mapGraph->edge(wp->edgeId); if (!m.crowd->longDeck(e)) continue; n++; const double d = std::hypot(wp->at.x - m.out.at.x, wp->at.z - m.out.at.z); if (d < 60) near++; { const double f_ = (wp->at.x - m.out.at.x) * hs_ + (wp->at.z - m.out.at.z) * hc_; if (d < 120 && f_ > 0.8 * d) { view++; if (wp->kind == WalkerKind::Cycle) wheels++; } } if (d < best) best = d, q = wp.get(); }
+    std::printf("decklog all %d deck %d within60 %d nearest %.1f y %.2f ground %.2f rider %.1f %.1f y %.2f walker %.1f %.1f kind %d view %d wheels %d speed %.2f tumble %d\n", (int)m.crowd->all().size(), n, near, best, q && q->y ? *q->y : -999., q ? rc->heightAt(q->at.x, q->at.z) : 0., m.out.at.x, m.out.at.z, m.out.groundY, q ? q->at.x : 0., q ? q->at.z : 0., q ? (int)q->kind : -1, view, wheels, m.out.state.speed, m.loop && m.loop->tumbleRoll() ? 1 : 0); std::fflush(stdout); } }
   if (m.crowdF) gp::courtPlayersTick(m.simRoot, dtDraw, m.haveOut ? m.out.at.x : m.camX, m.haveOut ? m.out.at.z : m.camZ, [&](const Walker& w) { if (m.blobs.on() && nearCam(w.at.x, w.at.z)) m.blobs.push(w.at.x, w.at.z, w.heading, 1.0, 0.8, 1.7 * w.height, blobGround); const double cy = rc->heightAt(w.at.x, w.at.z); if (!dressed || !m.castF->draw(w, cy, castGround)) m.crowdF->draw(w, cy); else m.castR->note(20, w.at.x, w.at.z, w.heading); }, [rc](double x, double z) { return rc->heightAt(x, z); });  // game.ts:4157 the games on the courts
   if (m.blobs.on() && m.haveOut) m.blobs.push(m.out.at.x, m.out.at.z, m.out.pose.heading, 2.0, 0.7, 1.6, blobGround);  // life.ts:746 the rider
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer);
@@ -1011,6 +1011,7 @@ void RidePort::_job() {
       if (lg.type == geo::Json::Obj) lg.o.erase(std::remove_if(lg.o.begin(), lg.o.end(), [](const std::pair<std::string, geo::Json>& kv) { return kv.first == "quayWalls" || kv.first == "water"; }), lg.o.end());
     }
     if (!std::getenv("GP_KEEPLEGACY")) for (geo::CityData* cd : {&m.rideCity, &m.buildCity}) { auto& o = cd->index.o; o.erase(std::remove_if(o.begin(), o.end(), [](const std::pair<std::string, geo::Json>& kv) { return kv.first == "legacy"; }), o.end()); }
+    std::vector<geo::QuayWall>().swap(m.buildCity.quays); decltype(m.buildCity.wallLines)().swap(m.buildCity.wallLines);   // (only the free rider reads them, from rideCity)
     { geo::ProfTimer pt("loadRide"); m.graph.reset(new geo::ride::RideGraph(geo::ride::loadRide(dir.substr(0, dir.size() - 1)))); }
     // game.ts:474-487 the ride graph's walks on a model's own paved levels take its levels (region modelWalks, the Trocadero's parvis); the map graph's tiles got theirs as they were read (map/store.ts:77)
     if (m.rideCity.proj) geo::ride::liftRideWalks(*m.graph, geo::ride::modelWalkSpecs(geo::regionField(m.rideCity.regions, m.rideCity.regionId, "modelWalks")), *m.rideCity.proj);
@@ -1226,7 +1227,7 @@ void RidePort::_job() {
         out->meshes.push_back(pack(kv.first, kv.second));
         out->meshes.back().tris = (int64_t)out->meshes.back().I.size() / 3;
         if (!out->far_.empty()) out->meshes.back().level = 1;
-        needPage(kv.first);
+        needPage(kv.first); kv.second = geo::MeshBuilder();   // (packed: its doubles go before the ground is built)
       }
       if (out->fine) for (const auto& c : out->fine->cells) needPage(c.style);
       for (auto& q : out->far_) { needPage(q.style); out->meshes.push_back(std::move(q)); } out->far_.clear();

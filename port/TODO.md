@@ -196,3 +196,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Coast (notes/cliffs.md): ride a ramp and beach path hands-off, seawall holds (it has no collision), coast ride Sutro-Chalet; Filbert Steps end 1.7 m above the street (37.8020,-122.4046); volleyball and beach fires missing?
 - Marin round three (notes/marin.md): from the water boxes with few trees; one floating bush; many houses still city houses; LOW cost +1.3 ms, 108 more draws (merge). Check roofs in Paris (warm tints keep their own colour now).
 - Clouds (notes/clouds.md): fog bank should cover the Gate itself; several cloud layouts; Mac and phone cost.
+- Deliveries/tours (notes/deliveries.md): 36 s stop on Broadway SF; 21 of 96 sight cards and 10 of 152 stop cards whose sight never comes into view; 12 % of Paris metres against one-way (contraflow lanes?).
