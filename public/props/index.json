@@ -1,0 +1,694 @@
+{
+"note": "props made by us (FLUX.2 klein pictures, Hunyuan 2.1 / Trellis 2 shapes); written by port/build/live/props/pack.py",
+"props": [
+{
+"file": "prop-barrel-half.glb",
+"kind": "pot",
+"city": "",
+"top": 0.45,
+"radius": 0.276,
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-bench-log.glb",
+"kind": "bench",
+"city": "sf",
+"top": 0.5,
+"radius": 0.936,
+"open": false,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-bench-stone.glb",
+"kind": "bench",
+"city": "",
+"top": 0.45,
+"radius": 0.756,
+"open": false,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-birdbath.glb",
+"kind": "figure",
+"city": "",
+"top": 0.85,
+"radius": 0.565,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-birdbath-castiron.glb",
+"kind": "figure",
+"city": "sf",
+"top": 0.7,
+"radius": 0.546,
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-crate-apples.glb",
+"kind": "crate",
+"city": "",
+"top": 0.3,
+"radius": 0.252,
+"open": false,
+"tris": [
+900,
+300,
+176
+]
+},
+{
+"file": "prop-crate-artichokes.glb",
+"kind": "crate",
+"city": "sf",
+"top": 0.35,
+"radius": 0.322,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-cabbages.glb",
+"kind": "crate",
+"city": "",
+"top": 0.35,
+"radius": 0.295,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-lemons.glb",
+"kind": "crate",
+"city": "",
+"top": 0.3,
+"radius": 0.223,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-oranges.glb",
+"kind": "crate",
+"city": "",
+"top": 0.3,
+"radius": 0.21,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-crate-tomatoes.glb",
+"kind": "crate",
+"city": "",
+"top": 0.3,
+"radius": 0.28,
+"open": false,
+"tris": [
+899,
+300,
+118
+]
+},
+{
+"file": "prop-drinking-fountain-pa.glb",
+"kind": "tap",
+"city": "pa",
+"top": 1.3,
+"radius": 0.228,
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-drinking-fountain-sf.glb",
+"kind": "tap",
+"city": "sf",
+"top": 1.0,
+"radius": 0.322,
+"open": false,
+"tris": [
+400,
+300,
+120
+]
+},
+{
+"file": "prop-flowers-bucket.glb",
+"kind": "flowers",
+"city": "",
+"top": 0.6,
+"radius": 0.284,
+"open": false,
+"tris": [
+1099,
+300,
+120
+]
+},
+{
+"file": "prop-flowers-hydrangea.glb",
+"kind": "flowers",
+"city": "",
+"top": 0.6,
+"radius": 0.256,
+"open": false,
+"tris": [
+1099,
+300,
+226
+]
+},
+{
+"file": "prop-flowers-roses.glb",
+"kind": "flowers",
+"city": "",
+"top": 0.55,
+"radius": 0.287,
+"open": false,
+"tris": [
+1099,
+300,
+120
+]
+},
+{
+"file": "prop-flowers-tulips.glb",
+"kind": "flowers",
+"city": "",
+"top": 0.5,
+"radius": 0.248,
+"open": false,
+"tris": [
+1099,
+300,
+254
+]
+},
+{
+"file": "prop-fountain-bowl-pa.glb",
+"kind": "figure",
+"city": "pa",
+"top": 1.6,
+"radius": 1.057,
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-jar-oil.glb",
+"kind": "pot",
+"city": "",
+"top": 0.9,
+"radius": 0.277,
+"open": true,
+"tris": [
+600,
+300,
+120
+]
+},
+{
+"file": "prop-lamphead-pa.glb",
+"kind": "lamp",
+"city": "pa",
+"top": 0.85,
+"radius": 0.278,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-lamphead-sf.glb",
+"kind": "lamp",
+"city": "sf",
+"top": 0.7,
+"radius": 0.157,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-lantern-post.glb",
+"kind": "figure",
+"city": "sf",
+"top": 1.0,
+"radius": 0.379,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-lantern-stone.glb",
+"kind": "figure",
+"city": "",
+"top": 1.4,
+"radius": 0.584,
+"open": false,
+"tris": [
+1000,
+300,
+120
+]
+},
+{
+"file": "prop-orangery-box.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.9,
+"radius": 0.786,
+"open": true,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-pot-concrete-round.glb",
+"kind": "pot",
+"city": "sf",
+"top": 0.6,
+"radius": 0.82,
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-pot-glaze-blue.glb",
+"kind": "pot",
+"city": "",
+"top": 0.5,
+"radius": 0.375,
+"open": true,
+"tris": [
+700,
+300,
+120
+]
+},
+{
+"file": "prop-pot-glaze-china.glb",
+"kind": "pot",
+"city": "sf",
+"top": 0.55,
+"radius": 0.708,
+"open": true,
+"tris": [
+1013,
+1013,
+1013
+]
+},
+{
+"file": "prop-pot-glaze-dragon.glb",
+"kind": "pot",
+"city": "sf",
+"top": 0.7,
+"radius": 0.228,
+"open": true,
+"tris": [
+700,
+300,
+120
+]
+},
+{
+"file": "prop-pot-terracotta.glb",
+"kind": "pot",
+"city": "",
+"top": 0.45,
+"radius": 0.312,
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-pot-terracotta-square.glb",
+"kind": "pot",
+"city": "",
+"top": 0.45,
+"radius": 0.306,
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-pot-terracotta-swag.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.6,
+"radius": 0.355,
+"open": true,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-rock-chert.glb",
+"kind": "rock",
+"city": "sf",
+"top": 1.0,
+"radius": 1.459,
+"open": false,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-rock-meuliere.glb",
+"kind": "rock",
+"city": "pa",
+"top": 0.7,
+"radius": 0.751,
+"open": false,
+"tris": [
+400,
+300,
+120
+]
+},
+{
+"file": "prop-rock-mossy-1.glb",
+"kind": "rock",
+"city": "",
+"top": 0.9,
+"radius": 0.74,
+"open": false,
+"tris": [
+700,
+300,
+120
+]
+},
+{
+"file": "prop-rock-mossy-3.glb",
+"kind": "rock",
+"city": "",
+"top": 1.3,
+"radius": 0.353,
+"open": false,
+"tris": [
+700,
+300,
+120
+]
+},
+{
+"file": "prop-rock-sandstone-pa.glb",
+"kind": "rock",
+"city": "pa",
+"top": 1.2,
+"radius": 0.927,
+"open": false,
+"tris": [
+400,
+300,
+120
+]
+},
+{
+"file": "prop-rockgroup-1.glb",
+"kind": "rock",
+"city": "",
+"top": 1.0,
+"radius": 0.817,
+"open": false,
+"tris": [
+899,
+300,
+120
+]
+},
+{
+"file": "prop-sack-potatoes.glb",
+"kind": "crate",
+"city": "",
+"top": 0.5,
+"radius": 0.209,
+"open": false,
+"tris": [
+800,
+300,
+118
+]
+},
+{
+"file": "prop-statue-bear.glb",
+"kind": "figure",
+"city": "sf",
+"top": 1.0,
+"radius": 0.527,
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-statue-frog.glb",
+"kind": "figure",
+"city": "",
+"top": 0.25,
+"radius": 0.186,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-statue-hare.glb",
+"kind": "figure",
+"city": "",
+"top": 0.5,
+"radius": 0.168,
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-statue-heron.glb",
+"kind": "figure",
+"city": "",
+"top": 1.1,
+"radius": 0.345,
+"open": false,
+"tris": [
+1400,
+350,
+126
+]
+},
+{
+"file": "prop-statue-sealion.glb",
+"kind": "figure",
+"city": "sf",
+"top": 0.8,
+"radius": 0.356,
+"open": false,
+"tris": [
+1100,
+300,
+120
+]
+},
+{
+"file": "prop-statue-snail.glb",
+"kind": "figure",
+"city": "pa",
+"top": 0.35,
+"radius": 0.256,
+"open": false,
+"tris": [
+800,
+300,
+120
+]
+},
+{
+"file": "prop-statue-stag-lying.glb",
+"kind": "figure",
+"city": "",
+"top": 0.7,
+"radius": 0.664,
+"open": false,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-stump-1.glb",
+"kind": "figure",
+"city": "",
+"top": 0.45,
+"radius": 0.563,
+"open": false,
+"tris": [
+800,
+300,
+120
+]
+},
+{
+"file": "prop-sundial.glb",
+"kind": "figure",
+"city": "",
+"top": 1.05,
+"radius": 0.299,
+"open": false,
+"tris": [
+800,
+300,
+120
+]
+},
+{
+"file": "prop-tortoise.glb",
+"kind": "figure",
+"city": "",
+"top": 0.3,
+"radius": 0.366,
+"open": false,
+"tris": [
+900,
+300,
+120
+]
+},
+{
+"file": "prop-trough-stone.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.45,
+"radius": 1.003,
+"open": true,
+"tris": [
+500,
+300,
+120
+]
+},
+{
+"file": "prop-urn-castiron-pa.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.7,
+"radius": 0.299,
+"open": true,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-urn-castiron-sf.glb",
+"kind": "pot",
+"city": "sf",
+"top": 0.8,
+"radius": 0.413,
+"open": true,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-urn-lionhead.glb",
+"kind": "pot",
+"city": "",
+"top": 0.8,
+"radius": 0.522,
+"open": true,
+"tris": [
+1200,
+300,
+120
+]
+},
+{
+"file": "prop-urn-medicis.glb",
+"kind": "pot",
+"city": "pa",
+"top": 0.75,
+"radius": 0.411,
+"open": true,
+"tris": [
+1200,
+300,
+120
+]
+}
+]
+}
