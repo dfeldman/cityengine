@@ -195,3 +195,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Tests (notes/tests.md): 189 of 207 pass; 18 left, 8 not looked into, 6 need Linux goldens.
 - Coast (notes/cliffs.md): ride a ramp and beach path hands-off, seawall holds (it has no collision), coast ride Sutro-Chalet; Filbert Steps end 1.7 m above the street (37.8020,-122.4046); volleyball and beach fires missing?
 - Marin round three (notes/marin.md): from the water boxes with few trees; one floating bush; many houses still city houses; LOW cost +1.3 ms, 108 more draws (merge). Check roofs in Paris (warm tints keep their own colour now).
+- Clouds (notes/clouds.md): fog bank should cover the Gate itself; several cloud layouts; Mac and phone cost.

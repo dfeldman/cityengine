@@ -12,7 +12,7 @@ static const double TRACE = std::getenv("TRACE") ? std::atof(std::getenv("TRACE"
 struct Watch {   // what is counted over a job or a tour
   double s = 0, m = 0, climb = 0, low = NAN, motor = 0, against = 0, still = 0, most = 0, stopped = 0, solid = 0; Point mark, mostAt; std::string mostWhy; long falls0 = 0, bumps0 = 0; std::map<std::string, double> kinds, againstOn; bool on = false;
 };
-struct Card { std::string what, name; Point at; double s = 0, seen = 0, d0 = 0, a0 = 0, dMin = 1e9; bool clear0 = false; };
+struct Card { std::string what, name; Point at; double s = 0, most = 16, seen = 0, d0 = 0, a0 = 0, dMin = 1e9; bool clear0 = false; };
 int main(int argc, char** argv) {
   const std::string mode = argv[1], city = argv[2]; const int k = std::atoi(argv[3]); const bool jobs = mode == "jobs"; const int N = jobs ? std::atoi(argv[4]) : 0; const double watts = std::atof(argv[jobs ? 5 : 4]), dt = .05;
   const auto& all = game::toursFor(city); if (!jobs && k >= (int)all.tours.size()) return 0;
@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
     if (std::isnan(w.low)) w.low = o.groundY; if (o.groundY > w.low + 1) { w.climb += o.groundY - w.low; w.low = o.groundY; } else w.low = std::min(w.low, o.groundY);
     const auto& e = c.nav->edge(); if (ride::carsOnly(e)) w.motor += dt; if (e.oneway && !e.foot && c.nav->position().reversed != e.onewayBack) { w.against += dt; w.againstOn[e.name] += dt; } w.kinds[(e.foot ? "foot:" : "") + e.kind + (e.passage ? ":passage" : "") + (e.tunnel ? ":tunnel" : "")] += dt; if (c.world->solid(c.rider->x, c.rider->z, c.rider->y)) w.solid += dt;
     if (hyp(at, w.mark) > 2) { w.mark = at; w.still = 0; } else { w.still += dt; if (w.still > 3) w.stopped += w.still - dt > 3 ? dt : 3; if (w.still > w.most) { w.most = w.still; w.mostAt = at; w.mostWhy = c.loop->holdWhy + "/" + e.name; } }
-    for (auto& q : cards) if (q.s < 16) { q.s += dt; const double d = hyp(at, q.at); q.dMin = std::min(q.dMin, d); if (ang(q.at) < 50 && clear(q.at)) q.seen += dt; }
+    for (auto& q : cards) if (q.s < q.most) { q.s += dt; const double d = hyp(at, q.at); q.dMin = std::min(q.dMin, d); if (ang(q.at) < 50 && clear(q.at)) q.seen += dt; }
   };
   const auto fresh = [&] { const Point p = w.mark; w = Watch{}; w.mark = p; w.falls0 = c.tumbles; w.bumps0 = c.loop->stats.collisions; };
   const auto start = [&] { drv = std::make_unique<game::DeliveryDriver>(glue, game::DeliveryDriver::config(glue, c.cd.index, c.root, true, 12.0, true), k + 1); drv->attach(*c.loop); drv->delivered = k % 5 * 3; drv->delivery.level = game::DeliveryDriver::levelFor(drv->delivered); };
@@ -53,8 +53,8 @@ int main(int argc, char** argv) {
     if (TRACE && std::fmod(legS, TRACE) < dt) { const auto& e = c.nav->edge(); std::printf("T %.0f to %s left %.0f at %.0f,%.0f v %.1f e%lld %s %s one %d rev %d end %.0f,%.0f nodes %zu turn %d\n", legS, g.target()->name.c_str(), left, at.x, at.z, c.loop->out.state.speed, (long long)e.id, e.kind.c_str(), e.name.c_str(), (int)e.oneway, (int)c.nav->position().reversed, r ? r->target.at.x : 0, r ? r->target.at.z : 0, r ? r->nodes.size() : 0, r ? (int)r->turnRound : -1); }
     const auto* t = g.target(); if (!c.frame->destination || c.frame->destination->x != t->x) aim(); std::vector<game::GuideEvent> ev; if (none > 20 || w.s - nearAt > 900) { passed++; std::printf("PASSED OVER %s at %.0f,%.0f (no way %.0f s)\n", t->name.c_str(), at.x, at.z, none); if (auto e = g.skip()) ev.push_back(*e); }
     else ev = g.update({at.x, at.z}, r ? std::optional<double>(left) : std::nullopt, r ? std::optional<game::TourPt>(game::TourPt{r->target.at.x, r->target.at.z}) : std::nullopt);
-    for (auto& e : ev) { if (e.kind == game::GuideEvent::approach) { lastCard = w.m; card("stop", e.stop.name, {e.stop.x, e.stop.z}); } else { none = 0; nearest = 1e18; nearAt = w.s; legS = 0; if (!g.done()) aim(); } }
-    if ((sightT -= dt) <= 0 && !g.done()) { sightT = .25; const bool on = !cards.empty() && cards.back().s < 16; if (auto q = si.update({at.x, at.z}, own, [&] { return !on && (left < 0 || left > 250) && w.m - lastCard > 250; }, true)) { lastCard = w.m; card("way", q->name, {q->x, q->z}); } }
+    for (auto& e : ev) { if (e.kind == game::GuideEvent::approach) { lastCard = w.m; card("stop", e.stop.name, {e.stop.x, e.stop.z}); cards.back().most = 56; } else { if (!cards.empty() && cards.back().most > 16) cards.back().most = std::max(16., cards.back().s + 7); none = 0; nearest = 1e18; nearAt = w.s; legS = 0; if (!g.done()) aim(); } }
+    if ((sightT -= dt) <= 0 && !g.done()) { sightT = .25; const bool on = !cards.empty() && cards.back().s < cards.back().most; if (auto q = si.update({at.x, at.z}, own, [&] { return !on && (left < 0 || left > 250) && w.m - lastCard > 250; }, true, c.loop->out.camHeading)) { lastCard = w.m; card("way", q->name, {q->x, q->z}); } }
   }
   const Watch tw = w; for (int i = 0; i < 320; i++) step();
   std::printf("TOUR\t%s\t%s\t%s\t%.0f min\t%.1f km of %.1f\tclimb %.0f\tpassed over %d\tstood %.0f most %.0f at %.0f,%.0f %s\tmotor %.0f\tagainst %.0f\tfalls %ld wall %.1f\n", city.c_str(), T.id.c_str(), g.done() ? "ends" : "NEVER ENDS", tw.s / 60, tw.m / 1000, T.stats.km, tw.climb, passed, tw.stopped, tw.most, tw.mostAt.x, tw.mostAt.z, tw.mostWhy.c_str(), tw.motor, tw.against, c.tumbles, tw.solid);

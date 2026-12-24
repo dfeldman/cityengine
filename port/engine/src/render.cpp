@@ -210,9 +210,10 @@ int shadersLate() { return (int)asked().size(); }
 /** the whole texts take the place of the light ones while riding: one at a time, the cheap first, compiled aside; the first draw with each still holds the page (the browser makes the machine code there), so a dear one is followed by a long rest */
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.015;   // after the last thing the picture lacked; between two; holds are at most this share of the time
-  static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty() || !up) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
-  if (restB().state == 0 && t - calm > 1 && !fulls.empty()) restStart(); restTake(); if (restB().state != 3 || t - calm < AFTER_S) return;
+  static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
+  if (restB().state == 0 && t - calm > 1 && !fulls.empty()) restStart(); restTake(); if (restB().state != 3) return;
   if (!lacking.empty()) { for (int n = 0; n < 4 && !lacking.empty(); n++) { const uint64_t k = lacking.back(); lacking.pop_back(); const auto e = bundle().find(hex(k)); if (e == bundle().end()) { std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(k).c_str()); continue; } uint64_t p = 0; if (GpuShader* g = makeShader(std::string(e->second), &p)) { g->key = k; *shaders[k] = std::move(*g); any = true; } else lateShaders()[k] = p; } return; }
+  if (t - calm < AFTER_S) return;
   if (!at.key) { if (t < next || fulls.empty()) return; const auto b = std::min_element(fulls.begin(), fulls.end(), [](auto& a, auto& c) { return a.ms < c.ms; }); at = *b; fulls.erase(b); const auto e = restB().all.find(hex(at.key)); if (e == restB().all.end()) { at.key = 0; return; }
     id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = at.key; *shaders[at.key] = std::move(*g); any = true; id = 0; } }
   if (id && !platformProgramDone(id)) return;

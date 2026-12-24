@@ -23,17 +23,18 @@ using namespace godot;
 namespace app {
 using namespace ui; using namespace geo::game;
 constexpr double CARD_S = 16, END_AFTER_S = 9, SIGHT_GAP = 250, SIGHT_CLEAR = 250, SIGHT_EVERY_S = 0.25;   // ui/tour.ts, game.ts: metres between a tour's cards, and how far off the next stop must be for a sight's
+constexpr double CARD_THERE_S = 7, CARD_WAIT_S = 40;   // a stop's card: after the arrival at least this long; before it at most this much longer than usual
 constexpr double PICK_S = 120, END_S = 45, NO_ROUTE_S = 20, NO_NEARER_S = 900, NEARER_M = 20;              // PORT-ONLY: nobody answers; a stop with no way to it, or none nearer after so long, is passed over (seconds of the ride)
 constexpr float CARD_W = 380, PICK_W = 680, TOUR_H = 84, PLAIN_H = 44, EDGE = 12;
 static RidePort* ride = nullptr; static std::unique_ptr<TourGuide> guide; static std::unique_ptr<Sights> sights; static std::string cityIs, wanted; static bool ready = false, asked = false, over = false, jobsWere = false;
 static struct { double m = 0, s = 0; } from; static double lastCardAt = -1e18, lastM = 0, lastS = 0, noRoute = 0, nearest = 1e18, nearAt = 0, sightT = 0, endIn = -1; static int stopsDone = 0;
-static struct Card { bool on = false, end = false; double left = 0; std::string pill, name, text, next; } card; static std::string endName, endText;
+static struct Card { bool on = false, end = false; int stop = -1; double left = 0; std::string pill, name, text, next; } card; static std::string endName, endText;
 static struct { bool on = false, follow = false; int focus = 0; float at = 0; double idle = 0; } pick; struct Row { std::string name, blurb, meta, diff; std::function<void()> run; }; static std::vector<Row> rows;
 
 static void log(const char* what, const std::string& name, int n, int of, const RidePort::Hud& h) { static const bool on = args().test || std::getenv("ENGINE_DO") || std::getenv("GP_DEBUG"); if (on) say("RIDE-TOUR %s '%s' %d/%d sim=%.0f dist=%.0f", {what, name.c_str(), n, of, h.sim, h.dist}); }
 static bool loading() { return loadingUp() && !args().test; }   // (a test has no loading screen, and its flag stays up)
 static TourPt local(double lat, double lon) { TourPt p; if (ride) ride->to_xz(lat, lon, p.x, p.z); return p; }
-static void show(const std::string& pill, const std::string& name, const std::string& text, const std::string& next) { card = {true, false, CARD_S, pill, name, text, next}; }
+static void show(const std::string& pill, const std::string& name, const std::string& text, const std::string& next) { card = {true, false, -1, CARD_S, pill, name, text, next}; }
 static void fresh() { noRoute = 0; nearest = 1e18; nearAt = lastS; }
 static void aim() { if (const StopAt* t = guide ? guide->target() : nullptr) ride->tour_route(true, t->x, t->z); }
 /** the tour given up or finished: what the rider had before comes back */
@@ -48,7 +49,8 @@ static bool begin(const Tour& t) {
 static void onGuide(const std::vector<GuideEvent>& evs, const RidePort::Hud& h) {
   for (auto& e : evs) {
     if (!guide) return;
-    if (e.kind == GuideEvent::approach) { const StopAt* n = guide->upcoming(e.stop.i + 1); lastCardAt = h.dist; show("Stop " + std::to_string(e.stop.n) + " of " + std::to_string(guide->count()), e.stop.name, e.stop.text, n ? "Next: " + n->name : "The last stop"); continue; }
+    if (e.kind == GuideEvent::approach) { const StopAt* n = guide->upcoming(e.stop.i + 1); lastCardAt = h.dist; show("Stop " + std::to_string(e.stop.n) + " of " + std::to_string(guide->count()), e.stop.name, e.stop.text, n ? "Next: " + n->name : "The last stop"); card.stop = e.stop.i; continue; }
+    if (card.on && card.stop == e.stop.i) { card.stop = -1; card.left = std::clamp(card.left, CARD_THERE_S, CARD_S); }   // (there: a look at it, then away)
     stopsDone++; fresh(); log("stop", e.stop.name, e.stop.n, guide->count(), h); if (e.next) { aim(); continue; }
     if (sights) { sights->seen(e.stop.name); for (auto& q : guide->stops) if (!q.name.empty() && std::hypot(q.x - e.stop.x, q.z - e.stop.z) < TourGuide::REVISIT) { sights->seen(q.name); break; } }
     endName = guide->tour.name; endText = jobs::far(h.dist - from.m, options::imperial(h.region)) + " in " + jobs::clock(h.sim - from.s) + " \u00b7 " + std::to_string(guide->count()) + " stops"; log("end", guide->tour.id, guide->count(), guide->count(), h); endIn = e.stop.n ? END_AFTER_S : 0; over = true; endTour();
@@ -133,8 +135,8 @@ static void guideStep(const RidePort::Hud& h, double dt) {
   }
   if ((sightT -= dt) <= 0 && !aboard && !ride->deliveries_on() && settings::get("hud.sights", 1.0) > 0) {   // a tour's sights on the way: not over a stop's card, not just before the next stop's, and spaced out
     sightT = SIGHT_EVERY_S; if (!sights) sights = std::make_unique<Sights>(toursFor(cityIs), local); std::optional<Sight> q;
-    if (guide) { std::vector<TourPt> own; for (auto& s : guide->stops) if (s.n) own.push_back({s.x, s.z}); const double left = ride->route_left(); q = sights->update(at, own, [&] { return !card.on && (left < 0 || left > SIGHT_CLEAR) && h.dist - lastCardAt > SIGHT_GAP; }, true); if (q) lastCardAt = h.dist; }
-    else q = sights->update(at, {}, [] { return !card.on && endIn < 0; });
+    if (guide) { std::vector<TourPt> own; for (auto& s : guide->stops) if (s.n) own.push_back({s.x, s.z}); const double left = ride->route_left(); q = sights->update(at, own, [&] { return !card.on && (left < 0 || left > SIGHT_CLEAR) && h.dist - lastCardAt > SIGHT_GAP; }, true, h.heading); if (q) lastCardAt = h.dist; }
+    else q = sights->update(at, {}, [] { return !card.on && endIn < 0; }, false, h.heading);
     if (q) { show(guide ? "On the way" : "Sight", q->name, q->text, q->meta); log("sight", q->name, 0, 0, h); }
   }
 }
@@ -144,8 +146,9 @@ void toursStep(double dt) {
   if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : toursFor(cityIs).tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
   if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > PICK_S) shut(); }
   else if (!loading() && !ride->get_paused()) {
-    guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; if (card.on && !waits && (card.left -= w) <= 0) { if (card.end) freeRide(); card.on = false; }
-    if (endIn >= 0 && (endIn -= w) <= 0) { endIn = -1; card = {true, true, END_S, "Tour complete", endName, endText, "Rides on by itself"}; }
+    guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; const auto* due = guide ? guide->target() : nullptr; const bool coming = card.stop >= 0 && due && due->i == card.stop;   // a stop's card stays until the stop is reached (its approach begins 140 m off: 16 s end short of it)
+    if (card.on && !waits && (card.left -= w) <= (coming ? -CARD_WAIT_S : 0)) { if (card.end) freeRide(); card.on = false; }
+    if (endIn >= 0 && (endIn -= w) <= 0) { endIn = -1; card = {true, true, -1, END_S, "Tour complete", endName, endText, "Rides on by itself"}; }
   }
   waits = false; lastM = h.dist; lastS = h.sim; if (args().mode == HEADLESS || loading() || mapOn() || menu::isOpen()) return; static const bool off = std::getenv("GP_NOHUD") && std::string(std::getenv("GP_NOHUD")) == "1";
   if (pick.on) drawPick(); else if (!hidden() && !off && !viewOn()) { drawLine(h); if (card.on) { waits = !stage::ask(stage::STOP); if (!waits) drawCard(); } }

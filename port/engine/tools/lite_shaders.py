@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Light texts of the big fragment shaders, for a browser's first minutes (it makes a shader's machine code at its first draw, on the one thread that serves the page: 25 s for a cold start).
   python3 -I port/engine/tools/lite_shaders.py [--least=30000] [--keep=a,b] [--out=FILE]     after bake_shaders.py; reads build/shaders/glsl300es.json, writes
-  glsl300es-first.json: the shaders of warm.txt, the long ones as light texts ("lite": ms their whole text took at its first draw, engine/shaders/draw-ms.txt, made by web-shaders.mjs --ms=FILE), and
+  glsl300es-first.json: those of first.txt, the long ones as light texts ("lite": ms their whole text took at its first draw, engine/shaders/draw-ms.txt, made by web-shaders.mjs --ms=FILE), and
   glsl300es-rest.json: all, whole, fetched while riding; the dearest (over CUT_MS) lose mirrors and lobbies for good. render.cpp (shadersPoll) puts the whole ones in, one at a time.
   Light: same uniforms, same inputs; big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
 import json, os, re, sys
@@ -54,7 +54,7 @@ CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_
 CUT_MS = 3000
 def main():
     global KEEP, MOST, ALWAYS
-    D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/warm.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = 0; texts = set()
+    D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/first.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = 0; texts = set()
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
     whole = (KEEP, MOST, ALWAYS)

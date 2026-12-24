@@ -87,7 +87,7 @@ class TourGuide {
 /** The points of interest ridden past: the ride-by sights, every announced stop of every tour once by name, and the landmarks with a note. */
 class Sights {
  public:
-  static constexpr double NEAR = 130, NEAR_NOTE = 190, AWAY = 400, SAME = 160;
+  static constexpr double NEAR = 130, NEAR_NOTE = 190, AWAY = 400, SAME = 160, AHEAD = 0.95;   // AHEAD: 54 degrees, about the picture's edge
   Sights(const CityTours& c, const ToLocal& toLocal) {
     std::set<std::string> had; auto add = [&](std::vector<Sight>& v, const std::string& n, const std::string& t, const std::string& m, double lat, double lon) { const TourPt p = toLocal(lat, lon); v.push_back({n, t, m, p.x, p.z}); };
     for (auto& s : c.sights) { had.insert(s.name); add(places, s.name, s.text, s.meta, s.lat, s.lon); }
@@ -96,9 +96,9 @@ class Sights {
   }
   void seen(const std::string& name) { if (!name.empty()) shown.insert(name); }
   /** the sight to show here, if any. skip: the points of the tour being ridden; canShow: while it says no a sight in range waits; once: never the same one twice */
-  std::optional<Sight> update(TourPt at, const std::vector<TourPt>& skip = {}, const std::function<bool()>& canShow = [] { return true; }, bool once = false) {
+  std::optional<Sight> update(TourPt at, const std::vector<TourPt>& skip = {}, const std::function<bool()>& canShow = [] { return true; }, bool once = false, double heading = NAN) {   // heading: only what lies ahead of it (radians, 0 = +z), the rest waits until it does
     std::optional<Sight> hit; auto look = [&](const Sight& p, double near) {
-      const double d = std::hypot(p.x - at.x, p.z - at.z); if (d > AWAY) { if (!once) shown.erase(p.name); return; } if (!(d < near) || shown.count(p.name) || hit) return;
+      const double d = std::hypot(p.x - at.x, p.z - at.z); if (d > AWAY) { if (!once) shown.erase(p.name); return; } if (!(d < near) || shown.count(p.name) || hit) return; if (d > 25 && std::fabs(std::remainder(std::atan2(p.x - at.x, p.z - at.z) - heading, 2 * M_PI)) > AHEAD) return;
       for (auto& q : skip) if (std::hypot(q.x - p.x, q.z - p.z) < SAME) { shown.insert(p.name); return; } if (canShow()) { shown.insert(p.name); hit = p; }
     };
     for (auto& p : places) look(p, NEAR); for (auto& p : notes) look(p, NEAR_NOTE); return hit;
