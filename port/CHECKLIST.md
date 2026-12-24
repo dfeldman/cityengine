@@ -138,3 +138,5 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - [x] Ground under the wheels sets the rolling resistance: 150 W gives 29 km/h on tarmac, 24 setts, 23 earth, 21 gravel, 16 lawn, 6 sand (tested, not yet ridden; free_rider.hpp ROLL_*)
 - [x] V from first person started inside the rider's head: starts 3.5 m behind now (not yet seen)
 - [ ] Ocean Beach 37.763946,-122.511047: step in the ground, water in the middle of the beach
+
+- Design choice (23 Dec): where the height data steps down sharply and no wall is mapped, the drawn ground gets an invented retaining wall along the step; height data and ride heights stay as they are. May change if better wall data is found.

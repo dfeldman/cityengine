@@ -8,7 +8,7 @@
 #include "ride/ridebin.hpp"
 using namespace geo;
 int main(int argc, char** argv) {
-  const std::string root = argv[1], name = "san-francisco"; CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail, in;
+  const std::string root = argv[1], name = "san-francisco"; CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n}); const double T = cd.TILE; std::set<std::pair<int, int>> avail, in;
   for (const Json& t : cd.index["tiles"].a) { const Json& ty = t["ty"]; avail.insert({(int)t["tx"].n, (int)(ty.type == Json::Null ? t["tz"].n : ty.n)}); }
   const ride::RideGraph g = ride::loadRide(root + "/public/cities/" + name + "/v3/"); std::map<std::pair<int, int>, std::vector<fence::Way>> rs;
   for (const auto& e : g.edgeList) { if (!onSurface(e)) continue; for (size_t i = 1; i < e.points.size(); i++) { const auto &a = e.points[i - 1], &b = e.points[i]; const int x0 = (int)std::floor((std::min(a.x, b.x) - 3) / T), x1 = (int)std::floor((std::max(a.x, b.x) + 3) / T), z0 = (int)std::floor((std::min(a.z, b.z) - 3) / T), z1 = (int)std::floor((std::max(a.z, b.z) + 3) / T); for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) rs[{x, z}].push_back({{{a.x, a.z}, {b.x, b.z}}, std::max(.6, std::min(1.2, e.width / 2)), 0}); } }
