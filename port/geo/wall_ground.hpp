@@ -20,6 +20,8 @@ struct QuayWall {
   double ax = 0, az = 0, bx = 0, bz = 0, top = 0, low = 0, cap = 0;
   /** a deck zone's wall: its parapet's height in metres (0: none) */
   std::optional<double> parapet;
+  /** (port) not mapped, laid along a step of the ground (step_walls.hpp): 1 limestone, 2 rendered stone, 3 concrete; 0: a mapped one */
+  int found = 0;
 };
 
 // wall-ground.ts:19 off: the ground read as shipped
@@ -53,6 +55,8 @@ inline std::vector<double> piecesOf(const std::vector<QuayWall>& walls) {
 class WallGround {
  public:
   size_t count;
+  /** (port) the unmapped walls (step_walls.hpp), asked where no mapped one reaches */
+  WallGround* more = nullptr;
   /** `land`: how much further the reach runs on the high side (m) */
   double land;
 
@@ -102,7 +106,7 @@ class WallGround {
     if (step > WG_MAX_STEP) return nullptr;
     const double c = clearFor(step);
     const int o = find(x, z, c);
-    if (o < 0) return nullptr;
+    if (o < 0) return more ? more->readAt(x, z, step) : nullptr;
     const double toe = P[o + 5], s = fs, mid = (WG_THICK - toe) / 2;
     const double to = s >= mid ? jsMax(s, WG_THICK + c) : jsMin(s, -toe - c);
     if (to == s) return nullptr;
@@ -134,7 +138,7 @@ class WallGround {
   double side(double x, double z, double step) {
     if (step > WG_MAX_STEP) return 0;
     const int o = find(x, z, clearFor(step));
-    return o >= 0 ? (fs >= (WG_THICK - P[o + 5]) / 2 ? 1 : -1) : 0;
+    return o >= 0 ? (fs >= (WG_THICK - P[o + 5]) / 2 ? 1 : -1) : more ? more->side(x, z, step) : 0;
   }
 
  private:

@@ -26,6 +26,7 @@
 #include "terrain_tweaks.hpp"
 #include "tile.hpp"
 #include "wall_ground.hpp"
+#include "step_walls.hpp"
 
 namespace geo {
 
@@ -375,6 +376,14 @@ class City {
   std::unique_ptr<Terrain> terrain;
   StreetGrade grade;
   std::vector<QuayWall> quayWalls;
+  /** (port) the unmapped walls of each tile held (step_walls.hpp), and the ground read beside them */
+  std::map<std::string, std::vector<QuayWall>> stepWalls; std::unique_ptr<WallGround> stepGround;
+  void fileStepWalls(const std::string& k, std::vector<QuayWall> w) {
+    if (!WG_ON) return; const auto it = stepWalls.find(k); if (w.empty() && it == stepWalls.end()) return;
+    if (w.empty()) stepWalls.erase(it); else stepWalls[k] = std::move(w);
+    std::vector<QuayWall> all; for (auto& q : stepWalls) all.insert(all.end(), q.second.begin(), q.second.end());
+    auto g = std::make_unique<WallGround>(all); wallGround->more = all.empty() ? nullptr : g.get(); stepGround = std::move(g); terrain->invalidateHeights();
+  }
   std::unique_ptr<WallGround> wallGround, waterWalls;
   std::vector<WaterBody> water;                       // pkg.water = wholeWater(pkg)
   std::set<std::string> off;                          // omit(): sections to leave out ('grade' is read here)
@@ -493,7 +502,8 @@ class City {
       if (w["parapet"].type == Json::Num) q.parapet = w["parapet"].n;
       quayWalls.push_back(q);
     }
-    if (WG_ON && !quayWalls.empty()) { wallGround.reset(new WallGround(quayWalls)); terrain->setWalls(wallGround.get()); }
+    if (WG_ON) { wallGround.reset(new WallGround(quayWalls)); if (!quayWalls.empty() || stepwall::ON) terrain->setWalls(wallGround.get()); }   // (port: also with none mapped, for step_walls.hpp)
+    if (!stepwall::mapped()) stepwall::setup(index);
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
     // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),
     // and the seabed off those beaches held under the sea (game.ts:662 seaShore: beach-surf.ts seaClamp, the data's offshore sandbars)
@@ -623,7 +633,7 @@ class City {
     if (light.has(t.key)) {
       light.erase(t.key);
       const auto [tx, tz] = keyTile(t.key);
-      terrain->addTile(tx, tz, t.terrain);
+      terrain->addTile(tx, tz, t.terrain); fileStepWalls(t.key, stepwall::find(t));
       buildingsIn.set(t.key, t.buildings);
       areasIn.set(t.key, areasOf());
       if (!t.courts.empty()) courtsIn.set(t.key, t.courts);
@@ -637,7 +647,7 @@ class City {
     if (region["viaduct"].type == Json::Str && region["viaduct"].s == "paris") addRailDecks(t);
     {
       const auto [tx, tz] = keyTile(t.key);
-      terrain->addTile(tx, tz, t.terrain);
+      terrain->addTile(tx, tz, t.terrain); fileStepWalls(t.key, stepwall::find(t));
     }
     fileTileGrade(t);
     const bool parisViaduct = region["viaduct"].type == Json::Str && region["viaduct"].s == "paris";
@@ -772,7 +782,7 @@ class City {
   void forgetDeep(const std::string& k) {
     if (!ingested.has(k)) return;
     forget(k);
-    ingested.erase(k); light.erase(k);
+    ingested.erase(k); light.erase(k); fileStepWalls(k, {});
     plantingsIn.erase(k); tramsIn.erase(k); tracksIn.erase(k); litTiles.erase(k);
     auto oi = own.find(k);
     if (oi == own.end()) return;

@@ -283,7 +283,7 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     sh->mask.reset(new geo::grassmask::GrassMask(geo::grassmask::Options{nullptr, nullptr, [s = sh.get()](double x, double z) { return s->heightAt(x, z); }, nullptr}));
   }
   if (m.doLayers) {
-    m.quays.reset(new geo::quays::QuaysLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), city.region["lowerQuays"], city.quayWalls));
+    m.quays.reset(new geo::quays::QuaysLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), city.region["lowerQuays"], city.quayWalls)); m.quays->steps = &city.stepWalls;
     m.bridges.reset(new geo::bridges::BridgeStructuresLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), m.paris, [&city](double id) { return city.coversOutline && city.coversOutline(id); }));  // bridge-structures.ts:393 City.coversOutline
     m.stairs.reset(new geo::stairs::StairsLayer());
     m.stairs->terrain = city.terrain.get();

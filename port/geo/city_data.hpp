@@ -34,6 +34,7 @@
 #include <zlib.h>
 #undef FAR  // (zconf.h defines FAR empty; geo uses FAR as a name: street_extras.hpp)
 #include "wall_ground.hpp"
+#include "step_walls.hpp"
 
 namespace geo {
 
@@ -233,7 +234,7 @@ struct CityData {
     // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
     if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
     regions = Json::parse(cityReadFile(root + "/src/city/regions.json"));
-    TILE = index["tile"].n;
+    TILE = index["tile"].n; stepwall::setup(index);
     regionId = index["region"].type == Json::Str ? index["region"].s : "";
     region = regionLite(regions, regionId);
     atlas = AtlasManifest::fromJson(Json::parse(cityReadFile(root + "/public/facades/atlas.json")));

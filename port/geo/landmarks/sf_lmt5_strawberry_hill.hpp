@@ -29,7 +29,6 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
     const double v = 0.9 + h(k, 6) * 0.2;
     return {base[0] * v, base[1] * v, base[2] * v};
   };
-  const std::array<Rgb, 4> GREENS = {{{0.13, 0.22, 0.09}, {0.17, 0.26, 0.11}, {0.11, 0.19, 0.09}, {0.2, 0.28, 0.12}}};
   auto zAt = [](double x) -> double { return -3 + ((x + 26) / 48) * 6; };  // :58
   std::array<std::array<double, 3>, 3> tiers = {{{-28, -15, g(-28, zAt(-28)) + 0.6}, {-14, -1, g(-14, zAt(-14)) - 0.5}, {0, 12, g(0, zAt(0)) - 0.5}}};  // :60
   const double W = 8;
@@ -70,9 +69,9 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
       k++;
       const double x = x0 + h(k, 1) * (xf - x0 + 1);
       const double z = (h(k, 2) < 0.5 ? -1 : 1) * (1.8 + h(k, 3) * (W - 1.5));
-      const double r = 0.6 + h(k, 4) * 1.1;
       const double y = top + (std::fabs(z) / W > 0.35 ? 0.6 + (std::fabs(z) / W) * 1.5 * h(k, 5) : 0);
-      prism(out, x, zAt(x) + z, y - 0.2, y + r * (0.8 + h(k, 6)), r, 6, GREENS[n % 4], 0, r * 0.35);
+      if (n % 3) continue;  // (port) G9: a fern or bracken of the library (24 and 42 triangles), a third as many, instead of a flat-sided green prism
+      PlantReq q; q.x = x; q.z = zAt(x) + z; q.species = n % 2 ? "bracken" : "fern"; q.h = 0.7 + 0.6 * h(k, 6); q.spin = h(k, 7) * M_PI * 2; q.hasDy = true; q.dy = y - g(q.x, q.z); out.plants.push_back(q);
     }
   }
   for (int bi = 0; bi < 2; bi++) {  // :128
@@ -99,7 +98,8 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   }
   for (int i = 0; i < 16; i++) {  // :148
     const double a = (i / 16.0) * M_PI * 1.6 - 0.8 + M_PI, r = 0.5 + h(i, 8) * 0.6;
-    prism(out, xl + jsCos(a) * 6.6, zl + jsSin(a) * 6.6, yl - 2.5, yl + r * 0.9, r, 6, rockC(i + 900), 0, r * 0.6);
+    const double sx = xl + jsCos(a) * 6.6, sz = zl + jsSin(a) * 6.6, sg = g(sx, sz);  // (port) G9: a real stone bedded in ITS ground: the prism from yl - 2.5 stood free as a pillar where the slope falls away
+    rocks::rock(out, sx, sz, sg - 0.4, jsMax(sg + r * 0.8, jsMin(yl + r * 0.9, sg + 1.4)), r * 1.15, r, h(i, 9) * M_PI, rockC(i + 900), ROCK_TAG, i + 900, rocks::LOW);
   }
 }
 

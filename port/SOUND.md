@@ -5,7 +5,7 @@ Written 2026-12-23. Nothing here is built yet. "Open" marks what has not been ch
 
 ## In short
 1. **Engine:** grow our own mixer in `engine/app/sound.cpp`. No sound library.
-2. **Sources:** recorded samples for nature, cars and the bike; calculated sound for sirens, wheel timing and air; ACE-Step for buskers; VibeVoice for people. All of it goes into one bank file per city, plus a shared one.
+2. **Sources:** recorded samples for nature, cars and the bike; calculated sound for sirens, wheel timing and air; ACE-Step for buskers; a speech model for people (VibeVoice for English; French needs another). All of it goes into one bank file per city, plus a shared one.
 3. **Spatial:** left/right, distance, dulling with distance, Doppler, buildings in the way, echo from walls. At most 24 sounds at once.
 4. **Variety:** one shared set. A city overrides only five things: voices, sirens, rail, birds, signature sounds.
 5. **Order:** bike first, then street, then voices, then city character. Each step ends in a try build, because only the owner's ears can judge it.
@@ -34,7 +34,7 @@ Ears are at the rider's head in first person. In the close and far views they st
 | Distance | -6 dB per doubling from a near distance per sound (person 1.5 m, car 4 m, train 10 m); dropped below a floor | 1 |
 | Air | low-pass that closes with distance | 1 |
 | Doppler | pitch from the closing speed: passing cars, sirens, trains | 2 |
-| Behind a building | one ray per sound about 3 times a second: duller and quieter | 2 |
+| Behind a building | about 3 times a second per sound, points along the line to it are asked of `FreeWorld::blocks` (`geo/ride/free_world.hpp`, the camera's own question): duller and quieter. Open: its cost at 24 sounds | 2 |
 | Street echo | rays left and right give wall distance: two short delays. Strong in a narrow street, none in a park, a long tail in tunnels and under bridges | 5 |
 | Headphones (HRTF) | later, a switch | - |
 
@@ -54,10 +54,10 @@ Ears are at the rider's head in first person. In the close and far views they st
 | Horns | a car `waiting` behind something for some seconds; rarely a distant one | recorded, 5-6 horns |
 | Sirens | mostly far off and out of sight, every 4-10 minutes; now and then a police car, ambulance or fire engine that is really there (its livery must be passed on from `cars_port`) | calculated |
 | Dogs | `Walker.dog`: a bark when the rider passes close, a yelp and bark when bumped | recorded: small, medium, large |
-| Shouts when hit | `Bump`; the words are the ones `bumpBanner` already shows, so voice and caption agree | VibeVoice |
-| Overheard talk | walkers in pairs and groups, cafe terraces, queues | VibeVoice |
+| Shouts when hit | `Bump`; the words are the ones `bumpBanner` already shows, so voice and caption agree | generated speech |
+| Overheard talk | walkers in pairs and groups, cafe terraces, queues | generated speech |
 | Crowd murmur | number of people within 40 m | recorded, no clear words |
-| Buskers | `Busk.what`: guitar, accordion, trumpet; other acts get claps and laughter | ACE-Step |
+| Buskers | `Busk.what`: guitar, accordion, trumpet (their code is written but not yet confirmed in a picture, `TODO.md`); other acts get claps and laughter | ACE-Step |
 | Birds | `Flock` species and mode; wing clatter on `alarm`; song from trees by hour of day | recorded |
 | Fountains, waterfalls | `water_features` jets and sheets: loudness from height and width. OSM fountains and `painted_water` pools need a position list | recorded: trickle, fountain, heavy fall |
 | Sea, river | nearest shore | recorded |
@@ -77,14 +77,18 @@ bikenyc does it with lines written for the game and computer-made voices. For us
 
 ## 3. Where the audio comes from
 **Recorded** (nature, animals, bike, cars, water, rail, crowds)
-- **Freesound**, CC0 and CC BY only, picked by hand on the site. We do not build on its API: commercial use of that is negotiated separately. This is also bikenyc's source: his credits list 22 recordings, all CC0 or CC BY.
+- **Freesound**, CC0 and CC BY only, picked by hand on the site. We do not build on its API: commercial use of that is negotiated separately. This is also bikenyc's source, under the same two licences.
 - **Sonniss GDC bundles**, for cars and city: free to use inside a game, no credit needed. The raw sounds may not be passed on and may not train AI. So the originals stay out of git, and players get a packed bank, not loose files. Open: read the licence once more against our public download packs before using them.
 - **Birds:** Freesound first. xeno-canto only one recording at a time: many there are non-commercial.
 - **Our own phone** for what nobody has: BART, a cable car's bell and cable hum, this bike's own freewheel.
 
 **Generated on ml1**
-- **Buskers, ACE-Step:** solo instrument, no singing, 60-90 s that loops, 3 pieces per instrument and city. Prompts never name an artist or a song. An older tune must be out of copyright.
-- **People, VibeVoice:** it runs at about the speed of speech, so 300 lines with 3 takes each is about 45 minutes of machine time. **Test French first, with 10 lines:** I expect it to be the weak spot, and if it is, only the French voice tool changes. No cloning of real people's voices. Open: the licence of the voice model for a public release.
+- **Buskers, ACE-Step:** solo instrument, no singing, loops of about 40 s, 3 pieces per instrument. Guitar is shared; accordion and trumpet are made per city. Its licence is MIT; its own README warns that a result can come out too close to an existing song, so each piece is listened to. Prompts never name an artist or a song. An older tune must be out of copyright.
+- **People, English: VibeVoice** (looked at on ml1 today). The code is MIT. It runs at about the speed of speech: 150 lines with 3 takes each is about 25 minutes of machine time.
+  - It speaks in the voice of a sample. ml1 has five English demo voices and one Indian English one, and `~/ml1-voices` is empty. Twelve voices need more samples: made-up voices from a model that builds a voice out of a written description (what bikenyc did), or friends who agree. Never a real person without a yes.
+  - Its README says it can add background music unasked, more so after "Hello" or "Welcome to", or when the sample has music. So leave out the sample marked `bgm` and check every take.
+  - Open: whether the demo voices and the model's weights may be used in a public release, and whether the sound carries a hidden mark.
+- **People, French: not VibeVoice as it stands.** Its notes speak of English and Chinese, and there is no French voice on ml1. First candidate: Qwen3-TTS (Apache 2.0, has a version that makes voices from a description, so it could solve the English voices too). Open: its French, and whether it fits ml1's 12 GB card (guides say 2-8 GB). **Try 10 French lines before writing 150.**
 - Both change ml1's mode, which stops a running 3D batch. All sound goes in one session, and only when that machine is free.
 
 **Calculated:** sirens, air, motor whine, the existing cues. The Paris police siren is two notes, 435 and 580 Hz (Bruitparif). Open: the pairs for fire, SAMU and gendarmerie. San Francisco: wail and yelp sweeps, and the fire engine's air horn.
@@ -107,7 +111,7 @@ One table: shared defaults, and each city names only what differs.
 - Beds follow place, not map area: big street, side street, park, waterside, square. Two fade into each other at most.
 - A new city works on day one with shared sounds only.
 
-**Size:** shared about 6 MB, each city about 8 MB (voices about half). Goes in the basic packs. Ceiling: 25 MB for everything.
+**Size:** shared about 6 MB. Each city about 7 MB: voices 3, busker loops 3 (music needs 96 kbit/s), the rest 1. Both cities together about 20 MB; ceiling 25. On a phone that is 13 MB for one city, in the packs `shared` and `<city>-basic`.
 
 **Keeping it bearable for hours**
 | Sound | At most |
@@ -128,7 +132,7 @@ A "Sound" page: Street sounds (off, quiet, normal), and levels for Bike, Traffic
 |---|---|---|
 | 1. Bike | mixer, bank, tool, settings; clicks, tyres, chain, brakes, air, bumps | owner rides asphalt, setts and gravel with eyes shut and can tell which is which |
 | 2. Street | cars, horns, beds, birds, water, wind, dogs, bells; Doppler, buildings in the way | a passing car is heard from behind, on the right side, before it is seen |
-| 3. People | shouts, 10-line French test, then the lines for both cities, murmur | owner has approved the lines and the voices |
+| 3. People | 10-line French test and the voices first; shouts, then the lines for both cities, murmur | owner has approved the lines and the voices |
 | 4. City | buskers, sirens, rail, church bells, foghorn, sea lions | somebody listening can name the city |
 | 5. Finish | street echo, tunnels, iOS and web, size, credits page | limits below hold on all of them |
 
@@ -136,10 +140,12 @@ Step 1 is worth having by itself: the bike is heard all the time.
 
 **Checks a machine can do** (extend `RIDE-SOUND` in `report.cpp`): a `--sound-out=ride.wav` that writes the mix of a test ride; no clipping, no silence, no loop left on, never over 24 voices, cooldowns kept; unit tests for pan, distance and Doppler; a 2 hour hands-off soak with steady memory. Mixer under 3 % of one core on the Mac, under 5 % on the phone. **Whether it sounds good, only listening tells.**
 
-**Risks:** French voices; clicks and seams in loops; a browser plays nothing before the first click; Bluetooth headphones lag, which shows on bumps first.
+**Risks:** French voices; too few English ones; clicks and seams in loops; a browser plays nothing before the first click; Bluetooth headphones lag, which shows on bumps first.
 
 ## 7. For the owner to decide
 1. On by default? Suggested: yes, on "quiet".
 2. Tone of the remarks: everyday, or funny like the shop names? Suggested: mostly everyday, one in five funny.
 3. Swearing when hit? Suggested: no.
 4. Can you record a few things by phone (the bike's freewheel, cable car, BART)?
+5. Voices: is it enough if they are fine for private use now, with licences settled before a public release?
+6. Size: is 13 MB more per phone download fine, or should voices and buskers go in the optional advanced pack?

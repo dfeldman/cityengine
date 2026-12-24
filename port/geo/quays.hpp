@@ -26,6 +26,8 @@ constexpr Rgb STONE{0.72, 0.66, 0.56};
 constexpr Rgb CAP{0.76, 0.7, 0.6};
 constexpr Rgb GREEN{0.13, 0.29, 0.2};
 constexpr Rgb BERGE_WALL{0.74, 0.68, 0.57};
+constexpr Rgb STEP_RENDER{0.66, 0.62, 0.54}, STEP_CONCRETE{0.6, 0.59, 0.56};   // unmapped walls (step_walls.hpp): rendered stone, concrete
+TUNE(double, STEP_SINK, 0.8);   // they go this far under their foot: the ground there is not as level as a quay
 constexpr Rgb STONE_TOP{0.36, 0.34, 0.29};
 constexpr Rgb CORDON{0.58, 0.53, 0.44};
 TUNE(double, QW_CORDON_OUT, 0.15); TUNE(double, QW_CORDON_H, 0.35);
@@ -242,6 +244,7 @@ struct QuaysLayer {
   std::set<std::string> lq; bool hasLq = false;
   std::unique_ptr<WallIndex> walls;
   std::vector<Water> water;
+  const std::map<std::string, std::vector<QuayWall>>* steps = nullptr;   // (port) the unmapped walls by tile (City::stepWalls, step_walls.hpp)
 
   QuaysLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop_, const Json& lowerQuays, const std::vector<QuayWall>& quayWalls) : terrain(&t), drop(drop_) {
     if (lowerQuays.type == Json::Arr) { hasLq = true; for (const Json& j : lowerQuays.a) lq.insert(j.s); }
@@ -432,7 +435,9 @@ struct QuaysLayer {
       }
       return false;
     };
-    if (wi) for (size_t wix : wi->inRect(rect)) {
+    std::vector<QuayWall> near9; std::unique_ptr<WallIndex> own;   // the unmapped ones, with the next tiles' for the joints
+    if (steps && !steps->empty()) { const double T = rect.x1 - rect.x0; for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) { const auto it = steps->find(tileKeyStr(std::floor(rect.x0 / T + .5) + a, std::floor(rect.z0 / T + .5) + b)); if (it != steps->end()) near9.insert(near9.end(), it->second.begin(), it->second.end()); } if (!near9.empty()) own = std::make_unique<WallIndex>(near9); }
+    for (const WallIndex* wi : {walls.get(), (const WallIndex*)own.get()}) if (wi) for (size_t wix : wi->inRect(rect)) {
       const QuayWall& w = (*wi->ws)[wix];
       const double len = jsHypot({w.bx - w.ax, w.bz - w.az});
       if (len < 0.2) continue;
@@ -450,12 +455,13 @@ struct QuaysLayer {
       const double toe = w.parapet ? QW_DECK_TOE : 0;
       const bool capped = !inMouth(mx, mz);
       const bool inWater = wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5));
-      boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3 - (capped ? QW_CAP_SINK : 0), BERGE_WALL, ASHLAR, &STONE_TOP, r, false, inWater ? 260 : 200, w.low);
-      if (top - w.low > 1.5) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true, 320);
+      boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, w.low - (w.found ? STEP_SINK : 0.3), ux, uz, half, (QW_THICK + toe) / 2, top - w.low + (w.found ? STEP_SINK : 0.3) - (capped ? QW_CAP_SINK : 0), w.found == 3 ? STEP_CONCRETE : w.found == 2 ? STEP_RENDER : BERGE_WALL, w.found > 1 ? FIXED : ASHLAR, &STONE_TOP, r, false, w.found > 1 ? 0 : inWater ? 260 : 200, w.low);
+      if (top - w.low > 1.5 && w.found < 2) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true, 320);
       if (inWater && !WALL_SAYS) boxAt(out, {mx - nx * (toe + 0.03), mz - nz * (toe + 0.03)}, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN);
       if (!capped) continue;
       const double c = QW_CAP_WIDE ? jsMax(w.cap, QW_THICK) : QW_THICK;
-      boxAt(out, {mx + nx * c / 2, mz + nz * c / 2}, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, &PAVE, r, true);
+      boxAt(out, {mx + nx * c / 2, mz + nz * c / 2}, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, w.found == 3 ? STEP_CONCRETE : PAVE, FIXED, w.found == 3 ? &STEP_CONCRETE : &PAVE, r, true);
+      if (w.found) continue;   // no stairs, trees or parapet
       const bool shelf = !wet(mx - nx * QW_SHELF_PROBE, mz - nz * QW_SHELF_PROBE);
       if (w.parapet) {
         if (*w.parapet > 0) {
