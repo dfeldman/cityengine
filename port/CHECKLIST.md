@@ -147,3 +147,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Owner, 24 Dec: seal key saved by them. Raw statue shapes (ml1 /scratch/bh/raw, 16 GB) need no backup: can be made again from the source pictures (public URLs). May be cleared if ml1 runs out of room (ask first).
 - Owner, 24 Dec: Tripo models were made by hand by the owner from images mostly copied and pasted: no recorded source, stop looking. FLUX source pictures: store them in assetmgr.
 - Delivery stars (owner, 24 Dec: "unrealistically short... at least triple the target time", "with higher traffic and pedestrians it's even slower"): target x3 (geo/game/rating.hpp DELIVERY_TIME), bumps cost one star at most (DELIVERY_BUMP_STARS).
+- iPhone 15, LOW at 30, 15 min hands-off, portrait, plugged in (24 Dec): 30.0 fps every minute, heat "cool" throughout, 1.4 % of pictures uneven, memory 1.6 -> 1.8 GB (peak 2.0, 1.06 left): growth to be explained.
