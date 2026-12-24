@@ -145,7 +145,8 @@ static void script() {
     } else if (s.act == "touch" && (n == 4 || n == 8)) {   // one finger x,y,x2,y2, or two: a's start and end, then b's
       const int f = n / 4; auto put = [&](float k) { return [&, k](sapp_event& e) { e.num_touches = f; for (int i = 0; i < f; i++) { const float* q = v + i * 4; e.touches[i].identifier = (uintptr_t)i + 1; e.touches[i].changed = true; e.touches[i].pos_x = q[0] + (q[2] - q[0]) * k; e.touches[i].pos_y = q[1] + (q[3] - q[1]) * k; } }; };
       send(SAPP_EVENTTYPE_TOUCHES_BEGAN, put(0)); for (int i = 1; i <= 8; i++) send(SAPP_EVENTTYPE_TOUCHES_MOVED, put(i / 8.f)); send(SAPP_EVENTTYPE_TOUCHES_ENDED, put(1));
-    } else if (s.act == "shot") { shot = s.arg; grabFrame = true; }
+    } else if (s.act == "shot") { shot = s.arg[0] == '/' ? s.arg : platformDocs() + "/" + s.arg; grabFrame = true; }   // (a bare name: into the phone's Documents)
+    else if (s.act == "city") app::restartRide(s.arg);   // the other city, as the menu does it
     else if (s.act == "look") { if (!app::look(s.arg)) std::printf("DO look: cannot read \"%s\"\n", s.arg.c_str()); }
     else if (s.act == "who") app::whoStep(s.arg);
     else if (s.act == "studio") app::studioStep(s.arg); else if (s.act == "clock" && n >= 1) { app::clockTo(v[0]); t0 = app::now() - s.t; }   // studio_port.h: the next thing on the plain ground
