@@ -818,7 +818,7 @@ Dictionary RidePort::get_stats() const {
   Dictionary s;
   if (!I) return s;
   Impl& m = *I;
-  s["sim_s"] = m.simT(); s["dist_m"] = m.dist; s["speed"] = m.haveOut ? m.out.state.speed : 0.0; s["max_speed"] = m.maxSpeed;
+  s["sim_s"] = m.simT(); s["dist_m"] = m.dist; s["speed"] = m.haveOut ? m.out.state.speed : 0.0; s["grade"] = m.haveOut ? m.out.state.grade : 0.0; s["max_speed"] = m.maxSpeed;
   s["footprint_mb"] = geo::footprintMB();
   if (m.simT() >= m.heapAt) { m.heapAt = m.simT() + 30; m.heapMb = geo::heapMB(); }  // malloc in use (soak: fragmentation vs growth); sampled, it walks every zone
   s["heap_mb"] = m.heapMb;

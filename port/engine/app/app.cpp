@@ -32,6 +32,7 @@
 #include "render.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
+#include "trainer.hpp"
 #include "rotors_port.h"
 #include "sky_port.h"
 #include "statues_port.h"
@@ -74,6 +75,7 @@ static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; started = false; options::bind(r, s.sky); options::configure(); r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
   if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
   if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
+  if (has("rider-kg")) geo::ride::riderKg() = std::clamp(num(o.at("rider-kg")), 30.0, 200.0);
   // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
   const bool still = A.test || measure::on(); mode_ = (!still && !film::on()) || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") && o.at("free") != "0" ? false : settings::get("deliveries", 1.0) > 0);
   r->set_free(has("free") && o.at("free") == "0" ? false : still || settings::get("ride.free", 1.0) > 0);   // free rider: --free=0 the ride on rails (--free alone: no deliveries)
@@ -117,7 +119,7 @@ static void rideStep() {
   if (!started) { started = true; say("RIDE-ON after %.1f s", {now()}); } if (s.sweep) { sweepStep(); return; }
   if (s.recAfter >= 0) { const int64_t f = eng::stats.frames; if (s.recFrame < 0) { s.recIdle = r->streaming_idle() ? s.recIdle + 1 : 0; if (s.recIdle >= 15) { s.recFrame = f; say("RIDE-READY frame=%d", {f}); } } else if (f - s.recFrame >= s.recAfter) { quit(0); return; } }
   const Dictionary st = r->get_stats(); auto n = [&](const char* k) { return st.get(k, 0).num(); };
-  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); { const auto h = r->hud(); speedLines(dt, h.aboard ? 0 : h.speed); } hudDraw(r, dt, !s.noHud); ui::flush(); uiUs += ((double)(Time::get_singleton()->get_ticks_usec() - u0) - uiUs) * 0.05; sound::step(r->hud().bumpSeq); pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); toursStep(dt); menu::draw(dt); ui::flush(); was = t; }
+  { static double was = now(); const double t = now(), dt = std::min(0.25, t - was); const uint64_t u0 = Time::get_singleton()->get_ticks_usec(); { const auto h = r->hud(); trainer::step(r, dt, n("grade")); speedLines(dt, h.aboard ? 0 : h.speed); } hudDraw(r, dt, !s.noHud); ui::flush(); uiUs += ((double)(Time::get_singleton()->get_ticks_usec() - u0) - uiUs) * 0.05; sound::step(r->hud().bumpSeq); pills::begin(!s.noHud && !menu::isOpen()); viewStep(t - was); transitStep(t - was); toursStep(dt); menu::draw(dt); ui::flush(); was = t; }
   if (n("sim_s") > 20) { s.cpuSum += eng::stats.cpuMs; s.n++; }
   if (!st.get("error", "").str().s.empty()) { std::fprintf(stderr, "RIDE error: %s\n", st.get("error", "").str().s.c_str()); quit(1); return; }
   if (s.rideSmoke > 0) {
@@ -147,7 +149,7 @@ void setHidden(bool on) { if (on != s.noHud) hudHint(on); s.noHud = on; if (on) 
 void tap(char c) {
   if (!s.rideMode || mapOn()) return; constexpr double POWER_STEP = 25, POWER_MAX = 1000;
   if (c == '+') s.ride->set_power(std::min(POWER_MAX, s.ride->get_power() + POWER_STEP)); else if (c == '-' && backHeld()) return; else if (c == '-') s.ride->set_power(std::max(POWER_STEP, s.ride->get_power() - POWER_STEP)); else if (c == 'k') setHidden(!s.noHud);
-  if (c == '+' || c == '-') settings::set("power", s.ride->get_power());
+  if ((c == '+' || c == '-') && !trainer::on()) settings::set("power", s.ride->get_power());
 }
 
 #ifdef ENGINE_IOS

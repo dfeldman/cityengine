@@ -8,6 +8,9 @@
       var GAME = { url: function (c) { return 'ride.html?' + new URLSearchParams({ city: c.city, game: c.game, time: c.time, graphics: c.graphics }) } };
       (function () {
         var q = new URLSearchParams(location.search), has = function (k) { return q.has(k) }
+        // (&new=1, or Dandyhorse's page asking for the new game: a real trainer's ride in ride.html, trainer.js. TRAINER_NEW = true makes that the rule)
+        var TRAINER_NEW = false
+        if (has('session') && (TRAINER_NEW || q.get('new') === '1')) { q.delete('new'); location.replace('ride.html?ride&' + q); return }
         if (has('session') || has('dandyhorse') || has('mode')) { location.replace('dash.html' + location.search + location.hash); return }
         if (has('splash') || !(has('city') || has('game') || has('time') || has('tour'))) return
         var one = function (v, list, or) { return list.indexOf(v) >= 0 ? v : or }

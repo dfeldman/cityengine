@@ -13,6 +13,7 @@ let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault
   setTimeout(again, 3000); try { Module._web_lost(); Module.FS.syncfs(false, again); } catch (x) { again(); } }, true);
 c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
 var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
+  if (globalThis.trainer) { Module.addRunDependency('trainer'); trainer.ready.then(a => { args.push(...a); Module.removeRunDependency('trainer'); }); }
   Module.FS.mount(Module.IDBFS, {}, '/user'); Module.addRunDependency('user'); Module.FS.syncfs(true, e => { if (e) console.warn('settings: not read: ' + e); Module.removeRunDependency('user'); }); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
 // Threads need two headers that a plain bucket cannot send: our own service worker (web-site/ride-sw.js) adds them. First visit: it is put in place, the page loads once more, nothing big has been fetched.
 if (!self.crossOriginIsolated) { Module = null; const no = t => { s.textContent = t; };
@@ -22,4 +23,5 @@ if (!self.crossOriginIsolated) { Module = null; const no = t => { s.textContent 
     for (const scope of ['ride.html', 'g/']) await up(await navigator.serviceWorker.register('ride-sw.js', { scope })); location.reload(); })().catch(e => no('The game could not start: ' + e.message));
 } else sessionStorage.removeItem('isolate');
 if (!document.createElement('canvas').getContext('webgl2')) { s.textContent = 'This browser has no WebGL 2.'; Module = null; }
+if (Module && q.get('session')) document.write('<script src="trainer.js"><\/script>');   // a real trainer through Dandyhorse: trainer.js asks its server first
 </script>{{{ SCRIPT }}}</body></html>

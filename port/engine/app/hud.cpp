@@ -6,6 +6,7 @@
 #include "render.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
+#include "trainer.hpp"
 #include "tune.hpp"
 #include "ui/jobs.hpp"
 #include "ui/menu.hpp"
@@ -44,7 +45,7 @@ static void bit(const Bit& b, float x, float y, float px) { if (b.pic) { icon(b.
 struct Numbers { std::string speed, unit; std::vector<Bit> v; bool tall = false; float big = 0, px = 0, sw = 0, w = 0, h = 0; };
 static Numbers measure(const RidePort::Hud& h, double watts, float room) {
   const float U = u(); const bool im = options::imperial(h.region); Numbers n; n.tall = portrait(); char d[24]; std::snprintf(d, sizeof d, "%.2f", jobs::session().metres / (im ? 1609.344 : 1000)); n.unit = im ? "mph" : "km/h";
-  if (options::hud("speed")) n.speed = h.speed < 0.3 ? "0" : std::to_string((int)std::lround(h.speed * (im ? 2.23694 : 3.6))); if (watts > 0 && options::hud("power")) n.v.push_back({BOLT, true, std::to_string((int)std::lround(watts)), "W"}); if (options::hud("distance")) n.v.push_back({ROAD, true, d, im ? "mi" : "km"}); if (options::clock(playMode())) n.v.push_back({CLOCK, true, jobs::clock(jobs::session().seconds), ""});
+  if (options::hud("speed")) n.speed = h.speed < 0.3 ? "0" : std::to_string((int)std::lround(h.speed * (im ? 2.23694 : 3.6))); if (trainer::on() || (watts > 0 && options::hud("power"))) n.v.push_back({BOLT, true, std::to_string((int)std::lround(watts)), "W"}); if (trainer::cadence() >= 0) n.v.push_back({BOLT, false, std::to_string((int)std::lround(trainer::cadence())), "rpm"}); if (trainer::heart() > 0) n.v.push_back({BOLT, false, std::to_string((int)std::lround(trainer::heart())), "bpm"}); if (options::hud("distance")) n.v.push_back({ROAD, true, d, im ? "mi" : "km"}); if (options::clock(playMode())) n.v.push_back({CLOCK, true, jobs::clock(jobs::session().seconds), ""});
   if (n.speed.empty() && n.v.empty()) return n; n.big = (n.tall ? 54 : 40) * U; n.px = 17 * U; n.sw = n.speed.empty() ? 0 : std::max(width("00", n.big, true), width(n.speed, n.big, true));
   if (n.tall) { float most = 0; for (auto& b : n.v) most = std::max(most, bitW(b, n.px)); n.h = n.speed.empty() ? (18 + 23 * n.v.size()) * U : 78 * U; n.w = std::min(room, 28 * U + n.sw + (n.v.empty() ? 0 : (n.speed.empty() ? 0 : 18 * U) + std::max(most, 96 * U))); return n; }
   n.h = 50 * U; n.w = 14 * U + (n.speed.empty() ? 0 : n.sw + 22 * U + width(n.unit, 12 * U, false)); for (auto& b : n.v) n.w += bitW(b, n.px) + 18 * U; return n;

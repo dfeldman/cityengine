@@ -36,27 +36,62 @@ def stub(ret, name, args):
 # by hand, short, in the place of what draws a window's inside: never a black pane (light and cut texts)
 HAND = {'gw_lobby': 'return vec4(0.34, 0.31, 0.27, 0.0);', 'gw_room': 'return vec2(0.55, 0.0);', 'lmRoom': 'return 0.7;', 'fs_years': 'return vec3(0.96 + 0.06 * sin(q.x * 1.7 + seed * 40.0) * sin(q.y * 0.6 + q.x * 0.31));',
   'tr_mirror': '''highp float a_ = atan(d.z, d.x) * 5.0, i_ = floor(a_), e_ = d.y / max(length(d.xz), 0.05), h_ = (0.35 + 0.45 * fract(sin(i_ * 12.9898) * 43758.5453)) * (1.0 - 0.8 * smoothstep(25.0, 90.0, p.y)); highp vec3 s_ = tr_skyAt(vec3(d.x, abs(d.y), d.z), 0.0); if (e_ > h_ + 0.03) return s_;
-  highp vec2 q_ = fract(vec2(a_ * 3.0, e_ * 7.0)); highp vec3 w_ = tr_ambient(p, vec3(-d.x, 0.0, -d.z)) * mix(vec3(0.62, 0.55, 0.46), vec3(0.42, 0.41, 0.42), fract(i_ * 0.37)) * (q_.x > 0.3 && q_.x < 0.7 && q_.y > 0.2 && q_.y < 0.8 && e_ > 0.0 ? 0.45 : 1.0); return mix(w_, s_, smoothstep(h_ - 0.03, h_ + 0.03, e_));''',   # no marching: a row of houses across the street, the sky over it
+  highp vec2 q_ = fract(vec2(a_ * 3.0, e_ * 7.0)); highp vec3 w_ = tr_open(vec3(-d.x, 0.0, -d.z)) * 0.75 * mix(vec3(0.62, 0.55, 0.46), vec3(0.42, 0.41, 0.42), fract(i_ * 0.37)) * (q_.x > 0.3 && q_.x < 0.7 && q_.y > 0.2 && q_.y < 0.8 && e_ > 0.0 ? 0.45 : 1.0); return mix(w_, s_, smoothstep(h_ - 0.03, h_ + 0.03, e_));''',   # no marching: a row of houses across the street, the sky over it
   'lmWeather': 'highp float n_ = vnoise(vec2(lP.x * 1.7, lP.y * 0.35)) - 0.5, o_ = vnoise(lP * 0.23 + 7.0) - 0.5; return c * (1.0 + (0.22 * n_ + 0.18 * o_) * (0.4 + dirt));',
   'lmSlate': 'highp vec2 u_ = vec2(lP.x / 0.22, lP.y / 0.16); highp float r_ = floor(u_.y), k_ = 1.0 - smoothstep(0.35, 1.1, max(lF.x / 0.22, lF.y / 0.16)); u_.x += 0.5 * mod(r_, 2.0); m.alb *= 1.0 + k_ * (0.34 * (hash2(vec2(floor(u_.x), r_)) - 0.5) - 0.45 * (1.0 - smoothstep(0.05, 0.16, fract(u_.y)))); m.rough = 0.6;',
   'lmZinc': 'highp float u_ = fract(lP.x / 0.6), k_ = 1.0 - smoothstep(0.35, 1.1, lF.x / 0.12); m.alb *= 1.0 + 0.16 * (vnoise(vec2(lP.x * 0.9, lP.y * 0.4)) - 0.5) - 0.40 * k_ * (1.0 - smoothstep(0.03, 0.09, min(u_, 1.0 - u_))); m.rough = 0.45;',
-  'roomMap': 'float t_ = fract(r * 7.3); return mix(vec3(0.34, 0.29, 0.22), vec3(0.21, 0.24, 0.27), t_) * (0.45 + 0.55 * smoothstep(0.1, 0.95, pf.y));',
+  'roomMap': '''highp vec3 t_ = normalize(vec3(uAxis.x, 0.0, uAxis.z) + vec3(1e-5, 0.0, 0.0)), w_ = vec3(dot(view, t_), view.y, max(-dot(view, n), 0.05)), a_ = vec3((pf.x - 0.5) * 3.2, pf.y * 2.9, 0.0); highp float D_ = 2.6 + 1.6 * fract(r * 3.7);
+  highp float x_ = ((w_.x > 0.0 ? 1.6 : -1.6) - a_.x) / (abs(w_.x) < 1e-4 ? 1e-4 : w_.x), y_ = ((w_.y > 0.0 ? 2.9 : 0.0) - a_.y) / (abs(w_.y) < 1e-4 ? 1e-4 : w_.y), z_ = D_ / w_.z, s_ = min(z_, min(x_, y_)); highp vec3 h_ = a_ + w_ * s_;
+  highp vec3 c_ = mix(vec3(0.72, 0.69, 0.62), vec3(0.58, 0.64, 0.66), fract(r * 5.31)); if (s_ == y_) return w_.y > 0.0 ? vec3(0.80, 0.78, 0.73) : vec3(0.42, 0.33, 0.24) * (0.85 + 0.15 * step(0.5, fract(h_.x * 3.0)));
+  highp vec2 q_ = vec2((s_ == z_ ? h_.x : h_.z) * 5.0, h_.y * 2.4), i_ = floor(q_), f_ = fract(q_); highp float k_ = fract(sin(dot(i_, vec2(12.9898, 78.233)) + r * 40.0) * 43758.5453), o_ = step(h_.y, 2.05) * step(0.12, h_.y);
+  highp vec3 g_ = mix(vec3(0.62, 0.40, 0.28), mix(vec3(0.30, 0.42, 0.46), vec3(0.78, 0.72, 0.55), fract(k_ * 7.0)), step(0.35, k_)); g_ = mix(vec3(0.36, 0.30, 0.23), g_, step(0.10, f_.x) * step(f_.x, 0.90) * step(0.10, f_.y) * step(f_.y, 0.45 + 0.45 * k_)); if (f_.y < 0.07) g_ = vec3(0.66, 0.58, 0.45);
+  return mix(c_, g_, o_ * (1.0 - smoothstep(18.0, 40.0, vDepth) * 0.6)) * (s_ == z_ ? 0.95 : 0.75) * (1.0 - 0.10 * h_.z / D_);''',   # a shop's or an office's room: back wall and sides with shelves and goods, floor, ceiling
   'gw_wall': '''highp vec2 u_ = w.p / w.cell, f_ = clamp(w.f / w.cell, vec2(0.002), vec2(1.0)), c_ = floor(u_), q_ = fract(u_), e_ = min(q_, 1.0 - q_) * w.cell; highp float k_ = 1.0 - smoothstep(0.3, 1.0, max(f_.x, f_.y));
-  highp float h_ = fract(sin(dot(c_ + w.key + floor(P.y / w.cell.y), vec2(12.9898, 78.233))) * 43758.5453), l_ = fract(h_ * 91.7), nv_ = max(dot(v, w.n), 0.0); highp vec3 amb_ = tr_ambient(P, w.n), r_ = reflect(-v, w.n), p_ = P;
+  highp float h_ = fract(sin(dot(c_ + w.key + floor(P.y / w.cell.y), vec2(12.9898, 78.233))) * 43758.5453), l_ = fract(h_ * 91.7), nv_ = max(dot(v, w.n), 0.0); highp vec3 amb_ = tr_open(w.n) * 0.8, r_ = reflect(-v, w.n), p_ = P;
   highp float bar_ = 0.03 + 0.03 * w.mull, m_ = max(1.0 - smoothstep(bar_, bar_ + w.f.x + 0.004, e_.x), 1.0 - smoothstep(bar_, bar_ + w.f.y + 0.004, e_.y)); m_ = mix(0.12, m_, k_) * step(0.05, w.mull); highp float sp_ = w.span > 0.0 && !w.hall ? mix(w.span, step(q_.y, w.span), k_) : 0.0;
   highp float bl_ = mix(0.15, step(h_, 0.42) * step(0.25 + 0.7 * l_, q_.y), k_); highp vec3 in_ = (vec3(0.055, 0.050, 0.043) + 0.12 * w.glass) * (0.7 + 0.6 * l_ * k_); in_ = mix(in_, w.blind * 0.45, bl_) * amb_; in_ = mix(in_, w.glass * 0.30 * amb_, sp_);
   in_ += night_ * mix(0.35, step(0.62, l_), k_) * vec3(1.0, 0.76, 0.48) * 0.45 * (1.0 - 0.6 * sp_); highp float co_ = w.coat + (1.0 - w.coat) * pow(1.0 - nv_, 5.0); return mix(mix(in_, tr_mirror(p_, r_), co_), w.metal * amb_, m_);'''}
 STRUCTS = ''
+FLOOR = ' inside = max(inside, tr_ambient(p, ng) * vec3(0.125, 0.110, 0.090));'
+FLOOR_W = ' %s = max(%s, (face.xyz + 0.2 * b_trace[1].xyz * face.w) * vec3(0.125, 0.110, 0.090));'
+HOMES = 'highp float homeNo()'
+def common(t):
+    """surfaceLook (a landmark's brick, stone, glass, metal by number) without its rare and dear ones: plain colour for love locks, the Philharmonie's tiles, the Institut du monde arabe's panels, flower beds."""
+    for n in ('20.5', '19.5', '18.5', '17.5', '16.5'):
+        for q in [x for x in functions(t) if x[4] == 'surfaceLook']:
+            m = re.search(r'if \(sid > %s\d*\)\s*\{' % re.escape(n), t[q[1]:q[2]])
+            if not m: continue
+            i = j = q[1] + m.end(); d = 1
+            while d: d += (t[j] == '{') - (t[j] == '}'); j += 1
+            if 'return' in t[i:j]: t = t[:i] + ' return c; ' + t[j - 1:]
+    return t
+def homes(t):
+    """A window with a room picture behind it (numbers from 48: shop-interiors.gdshaderinc) has no picture in the light text and was a black hole: it is dressed as a home's (nets, drapes, blinds), but for shop panes."""
+    a = re.search(r'float (_\d+) = (_\d+) \* step\((_\d+), 1\.5\);', t); b = re.search(r'if \((_\d+)\)\s*\{\s*shopP = 1\.0', t); c = re.search(r'param_\d+ = (_\d+);\s*highp float _\d+ = \(?%s \* shopCell' % (a[1] if a else 'x'), t); no = 'floor(windowNo() + (-23.5))'
+    if not (a and b and c and no in t and t.count('(homeWindow() && ') == 1): print('homes: not this text', bool(a), bool(b), bool(c), no in t, t.count('(homeWindow() && ')); return t
+    t = t.replace('(homeWindow() && ', '((homeWindow() || (windowNo() > 47.5 && !%s && %s * shopCell(%s) < 0.5)) && ' % (b[1], a[2], c[1])).replace(no, 'homeNo()')
+    m = re.search(r'^(?:highp )?vec4 homeDress\(', t, re.M)
+    return t[:m.start()] + HOMES + ' { highp float w_ = windowNo(); if (w_ < 47.5) return floor(w_ - 23.5); highp float k_ = fract(sin(w_ * 12.9898 + floor(vFoot.y * 64.0 + 0.5) * 78.233) * 43758.5453); return k_ < 0.72 ? floor(k_ * 8.34) : 6.0 + floor((k_ - 0.72) * 32.0); }\n' + t[m.start():]
 def lite(t):
     global STRUCTS; STRUCTS = t
     f = functions(t); names = {x[4] for x in f}; big = []
-    if 'tr_ambient' in names:   # behind every pane at least a dim room, never black
-        for q in [x for x in f if x[4] == 'tr_pane' and 'vec3 inside' in x[5] and 'vec3 ng' in x[5]][:1]: t = t[:q[1]] + ' inside = max(inside, tr_ambient(p, ng) * vec3(0.085, 0.074, 0.060));' + t[q[1]:]
-        f = functions(t)
+    if 'tr_ambient' in names and FLOOR not in t and FLOOR_W[-30:] not in t:   # behind every pane at least a dim room, never black (by the light on the wall, which tr_window has at hand; tr_ambient once more costs 25 ms a call)
+        w = [x for x in f if x[4] == 'tr_window' and 'vec4 face' in x[5] and re.search(r'(param_\d+) = tr_behind\([^;]*;', t[x[1]:x[2]])]
+        for q in w: m = re.search(r'(param_\d+) = tr_behind\([^;]*;', t[q[1]:q[2]]); t = t[:q[1] + m.end()] + FLOOR_W % (m[1], m[1]) + t[q[1] + m.end():]
+        if not w:
+            for q in [x for x in f if x[4] == 'tr_pane' and 'vec3 inside' in x[5] and 'vec3 ng' in x[5]][:1]: t = t[:q[1]] + FLOOR + t[q[1]:]
+    for q in [x for x in functions(t) if x[4] == 'tr_lit']:   # the light a surface mirrors is the light that falls on it: one look into the probes less a call (25 ms each)
+        w = list(re.finditer(r'(_\d+) = tr_ambient\([^;]*\);', t[q[1]:q[2]]))
+        if len(w) == 2: t = t[:q[1] + w[1].start()] + '%s = %s;' % (w[1][1], w[0][1]) + t[q[1] + w[1].end():]
+    if 'lmGlass' in names:   # the bars of a landmark's window: no light of their own worked out (60 ms), an open wall's
+        t = re.sub(r'mix\(lit, tr_lit\((param_\d+), param_\d+, (param_\d+), [^()]*\), ', r'mix(lit, \1.alb * (tr_open(\2) * 0.75 + 0.5 * b_trace[1].xyz * max(dot(\2, b_trace[0].xyz), 0.0)), ', t)
+    if 'surfaceLook' in names and 'surfaceLook' in KEEP: t = common(t)
+    if 'homeDress' in names and 'homeDress' not in (ALWAYS - KEEP) and HOMES not in t: t = homes(t)
+    f = functions(t)
     for s, h, e, ret, name, args in reversed(f):
         if name in KEEP or not (name in ALWAYS or e - h > MOST): continue
         b = stub(ret, name, args)
-        if name in HAND and (name not in ('gw_wall', 'tr_mirror') or {'tr_skyAt', 'tr_ambient', 'tr_mirror'} <= names) and (name[:2] != 'lm' or {'vnoise', 'hash2'} <= names): b = HAND[name]
+        if name in HAND and (name not in ('gw_wall', 'tr_mirror') or {'tr_skyAt', 'tr_open', 'tr_mirror'} <= names) and (name[:2] != 'lm' or {'vnoise', 'hash2'} <= names): b = HAND[name]
         if name in ('tr_mirror', 'tr_street') and not {'tr_mirror': 'tr_skyAt', 'tr_street': 'tr_open'}[name] in names: b = 'return vec3(0.3);'
         t = t[:h] + ' ' + b + ' }' + t[e:]; big.append(name)
     while True:   # what nobody calls (each round lets others fall)
@@ -71,7 +106,7 @@ def lite(t):
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
-LOOK = set(O.get('look', 'lmLook,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
+LOOK = set(O.get('look', 'lmLook,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
 WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
 def main():

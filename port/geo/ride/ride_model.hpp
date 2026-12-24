@@ -25,8 +25,9 @@ inline double SURFACE_TOP(const std::string& s) {
 }
 constexpr double FOOT_TOP = 0.6;
 
+inline double& riderKg() { static double kg = 75; return kg; }   // a trainer's rider: their own weight, set before the ride starts
 struct RideConfig {
-  double riderMassKg = 75, bikeMassKg = 9, cdA = 0.36, drivetrain = 0.97, cornerAccel = 2.6, brakeDecel = 2.4;
+  double riderMassKg = riderKg(), bikeMassKg = 9, cdA = 0.36, drivetrain = 0.97, cornerAccel = 2.6, brakeDecel = 2.4;
   double topSpeed = 15.6, topBand = 4.5;  // 35 mph, fully on by 45
 };
 struct Measured { std::optional<double> speed, power; };

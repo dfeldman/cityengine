@@ -3,6 +3,7 @@
 // street far behind: they stood up to 8 m free over the lower quay (owner: "way too high and thick, much taller than the people"); and every wall at the water got a street's parapet. Now, by the ground really there:
 //   no top over the ground on the high side; a wall that holds nothing, or runs beside another one, is not drawn; at the water's edge of a lower quay a kerb, no parapet; a parapet stands at the wall's face, the thickness lies under the paving.
 // Drawing only: the list itself, the ground at the walls and the rider's unseen limit at the water (free_world.hpp) stay as they were. GP_NOQUAYCUT=1: as before. Counted by tests/quay_shape.cpp.
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <vector>
@@ -20,7 +21,11 @@ TUNE(double, LOW_ALWAYS, 3.4);     // this little over the water: a kerb in any 
 TUNE(double, LOW_MOST, 5.8);       // and up to this where higher ground lies behind
 TUNE(double, BEHIND, 45); TUNE(double, BEHIND_UP, 2.2); TUNE(double, ALONG, 12);
 TUNE(double, TWIN, 3); TUNE(double, TWIN_TOP, 0.7); TUNE(double, TWIN_LOW, 0.6);
-TUNE(double, CUT_LEAST, 0.03);
+TUNE(double, FACE, 0.42);          // a deck zone's stone stands this far before its line (the ground ends 0 to 0.3 m before it), not WG_TOE's 1.1: the parapet meets the pavement, no strip of bare stone
+TUNE(double, UNDER, 0.02);         // the paving over the stone lies this much UNDER the ground: it shows only where the drawn ground has a hole behind the wall
+TUNE(double, FOOTING, 0.12);       // where the river begins farther out than the face: a footing out to WG_TOE, this much over the water
+TUNE(double, RAISE_LEAST, 0.12); TUNE(double, RAISE_MOST, 1.6); TUNE(double, RAISE_FLAT, 0.35);   // ground standing over the baked top, level behind the wall: the wall is raised to it (its parapet was sunk in the earth: gaps)
+constexpr double PAVING[3] = {0.40, 0.405, 0.41};
 inline bool on() { static const bool off = std::getenv("GP_NOQUAYCUT") != nullptr; return ON && !off; }
 
 /** what became of each baked wall, for tests/quay_ends.cpp: K kerb, P parapet, O bare top, S stairs, s stray, h holds nothing, r in the river, t twin, m at a canal's mouth */
@@ -32,6 +37,12 @@ inline void say(size_t i, const QuayWall& w, char what, double ta, double tb) { 
 template <class H> double held(H&& height, double x, double z, double nx, double nz) {
   double g = -1e9; for (double s : {1.2, 2.2}) g = std::max(g, (double)height(x + nx * s, z + nz * s)); return g;
 }
+/** the top at one place of its line: the ground it holds, neither over it nor sunk in it */
+template <class H> double topAt(H&& height, double baked, double x, double z, double nx, double nz) {
+  const double g = held(height, x, z, nx, nz); if (g <= baked + RAISE_LEAST) return std::min(baked, g);
+  const double a = height(x + nx * 1.2, z + nz * 1.2), b = height(x + nx * 2.2, z + nz * 2.2), c = height(x + nx * 3.4, z + nz * 3.4);
+  return std::fabs(a - b) < RAISE_FLAT && std::fabs(c - b) < RAISE_FLAT && g - baked < RAISE_MOST ? std::min(a, b) : baked;
+}
 /** higher ground behind: this is a lower quay (two of three places along the wall say so) */
 template <class H> bool lowerQuay(H&& height, double x, double z, double ux, double uz, double top) {
   const double nx = uz, nz = -ux; int yes = 0;
@@ -39,7 +50,7 @@ template <class H> bool lowerQuay(H&& height, double x, double z, double ux, dou
   return yes >= 2;
 }
 /** another wall runs beside w and is the one to keep: a deck zone's before a plain one, else the deeper */
-inline bool twin(const std::vector<QuayWall>& ws, const std::vector<size_t>& near, size_t me) {
+template <class H> bool twin(H&& height, double myTop, const std::vector<QuayWall>& ws, const std::vector<size_t>& near, size_t me) {
   const QuayWall& w = ws[me]; const double L = std::hypot(w.bx - w.ax, w.bz - w.az), ux = (w.bx - w.ax) / L, uz = (w.bz - w.az) / L; int in = 0;
   for (double t : {.15, .5, .85}) {
     const double x = w.ax + (w.bx - w.ax) * t, z = w.az + (w.bz - w.az) * t; bool hit = false;
@@ -49,6 +60,7 @@ inline bool twin(const std::vector<QuayWall>& ws, const std::vector<size_t>& nea
       const double s = (x - o.ax) * vx + (z - o.az) * vz, d = std::fabs((x - o.ax) * vz - (z - o.az) * vx); if (s < -.3 || s > l + .3 || d > TWIN || o.low > w.low + TWIN_LOW + (o.parapet ? .6 : 0)) continue;
       const bool deck = o.parapet.has_value(), mine = w.parapet.has_value(); if (mine && !deck) continue;
       if (deck == mine && (d < .05 || std::fabs(o.top - w.top) > TWIN_TOP || o.low > w.low + .05 || (std::fabs(o.low - w.low) <= .05 && i > me))) continue;
+      { const double rx = o.ax + vx * std::clamp(s, 0., l), rz = o.az + vz * std::clamp(s, 0., l), t = topAt(height, o.top, rx, rz, vz, -vx); if (t < o.low + HOLDS || t < myTop - TWIN_TOP) continue; }   // the other one, as drawn, must stand as high: else dropping this one opens the drop (Ile Saint-Louis)
       hit = true; break;
     }
     in += hit;

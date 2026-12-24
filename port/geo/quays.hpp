@@ -337,7 +337,7 @@ struct QuaysLayer {
             st.berge = false;
             for (double o = d; o < jsMin(edge + 2, d + BERGE_REACH) && !st.hasWall; o += 0.5) {
               const QuayWall* w = wi->near(mx - uz * side * o, mz + ux * side * o, -uz * side, ux * side);
-              if (w) { st.hasWall = true; st.wo = o; st.wtop = w->top; if (quaycut::on() && w->parapet) st.toe = QW_DECK_TOE; }
+              if (w) { st.hasWall = true; st.wo = o; st.wtop = w->top; if (quaycut::on() && w->parapet) st.toe = quaycut::FACE; }
             }
           }
           steps.push_back(st);
@@ -452,34 +452,35 @@ struct QuaysLayer {
       const bool cut = quaycut::on() && !w.found; double ta = en[2], tb = en[3];
       if (cut) {   // quay_cut.hpp: no higher than the ground it holds; nothing held, or a second wall beside it: none
         const auto hAt = [&](double x, double z) { return terrain->heightAt(x, z); };
-        const double ga = quaycut::held(hAt, w.ax + ux * .3, w.az + uz * .3, nx, nz), gb = quaycut::held(hAt, w.bx - ux * .3, w.bz - uz * .3, nx, nz);
-        ta = jsMin(ta, ga); tb = jsMin(tb, gb);
+        ta = quaycut::topAt(hAt, ta, w.ax + ux * .3, w.az + uz * .3, nx, nz); tb = quaycut::topAt(hAt, tb, w.bx - ux * .3, w.bz - uz * .3, nx, nz);
         if (jsMax(ta, tb) < w.low + quaycut::HOLDS) { quaycut::say(wix, w, 'h', ta, tb); continue; }
         const double cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2;
         if (wet(cx + nx * 1.7, cz + nz * 1.7) && wet(cx + nx * 3.2, cz + nz * 3.2)) { quaycut::say(wix, w, 'r', ta, tb); continue; }   // it stood out in the river
-        if (quaycut::twin(*wi->ws, wi->inRect({cx - 20, cz - 20, cx + 20, cz + 20}), wix)) { quaycut::say(wix, w, 't', ta, tb); continue; }
+        if (quaycut::twin(hAt, (ta + tb) / 2, *wi->ws, wi->inRect({cx - 20, cz - 20, cx + 20, cz + 20}), wix)) { quaycut::say(wix, w, 't', ta, tb); continue; }
       }
       const double ea = en[0], eb = en[1], half = (len + ea + eb) / 2;
       const double mx = (w.ax + w.bx) / 2 + ux * (eb - ea) / 2, mz = (w.az + w.bz) / 2 + uz * (eb - ea) / 2;
       const double slope = (tb - ta) / len, r = slope * half;
       const double top = (ta + tb) / 2 + slope * (eb - ea) / 2 + (cut ? quaycut::CAP_UP : QW_CAP_UP);
-      const double toe = w.parapet ? QW_DECK_TOE : 0;
+      const double toe = w.parapet ? cut ? (double)quaycut::FACE : (double)QW_DECK_TOE : 0;
       const bool capped = !inMouth(mx, mz);
-      const bool inWater = wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5));
+      const double wtoe = w.parapet ? (double)QW_DECK_TOE : 0; const bool inWater = wet(mx - nx * (wtoe + 1.5), mz - nz * (wtoe + 1.5));
+      double level = w.low; if (inWater) for (const Water& q : water) { const double x = mx - nx * (wtoe + 1.5), z = mz - nz * (wtoe + 1.5); if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && q.wet(x, z)) { level = q.level; break; } }
+      if (cut && w.parapet && inWater && !wet(mx - nx * (toe + .03), mz - nz * (toe + .03))) boxAt(out, {mx - nx * (toe + wtoe) / 2, mz - nz * (toe + wtoe) / 2}, w.low - 0.3, ux, uz, half, (wtoe - toe) / 2 + .02, jsMax(.1, level + quaycut::FOOTING - w.low + .3), BERGE_WALL, ASHLAR, &STONE_TOP, 0, true, 260, w.low);
       boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, w.low - (w.found ? STEP_SINK : 0.3), ux, uz, half, (QW_THICK + toe) / 2, top - w.low + (w.found ? STEP_SINK : 0.3) - (capped ? QW_CAP_SINK : 0), w.found == 3 ? STEP_CONCRETE : w.found == 2 ? STEP_RENDER : BERGE_WALL, w.found > 1 ? FIXED : ASHLAR, &STONE_TOP, r, false, w.found > 1 ? 0 : inWater ? 260 : 200, w.low);
       if (top - w.low > 1.5 && w.found < 2) boxAt(out, {mx - nx * (toe + QW_CORDON_OUT / 2), mz - nz * (toe + QW_CORDON_OUT / 2)}, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, &STONE_TOP, r, true, 320);
       if (inWater && !WALL_SAYS) boxAt(out, {mx - nx * (toe + 0.03), mz - nz * (toe + 0.03)}, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN);
       if (!capped) { quaycut::say(wix, w, 'm', ta, tb); continue; }
+      static const Rgb paving{quaycut::PAVING[0], quaycut::PAVING[1], quaycut::PAVING[2]};
       if (cut) {   // paved over its whole thickness; at the face a kerb (the water's edge of a lower quay), or the street's parapet
-        boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, top - QW_CAP_T, ux, uz, half, (QW_THICK + toe) / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, &PAVE, r, true);
-        double level = w.low; if (inWater) for (const Water& q : water) { const double x = mx - nx * (toe + 1.5), z = mz - nz * (toe + 1.5); if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && q.wet(x, z)) { level = q.level; break; } }
+        boxAt(out, {mx + nx * (QW_THICK - toe) / 2, mz + nz * (QW_THICK - toe) / 2}, top - quaycut::CAP_UP - quaycut::UNDER - QW_CAP_T, ux, uz, half, (QW_THICK + toe) / 2, QW_CAP_T, paving, FIXED, &paving, r, true);
         const double up = top - level;
         const bool lower = inWater && (up < quaycut::LOW_ALWAYS || (up < quaycut::LOW_MOST && quaycut::lowerQuay([&](double x, double z) { return terrain->heightAt(x, z); }, mx, mz, ux, uz, top)));
         quaycut::say(wix, w, lower ? 'K' : (w.parapet ? *w.parapet > 0 : top - w.low >= QW_PARAPET_DROP) ? 'P' : 'O', ta, tb);
-        if (lower) boxAt(out, {mx - nx * (toe - quaycut::KERB_W / 2), mz - nz * (toe - quaycut::KERB_W / 2)}, top - 0.05, ux, uz, half, quaycut::KERB_W / 2, quaycut::KERB_H + 0.05 - quaycut::CAP_UP, CAP, FIXED, &STONE_TOP, r, true, 320);
+        if (lower) boxAt(out, {mx - nx * (toe - quaycut::KERB_W / 2), mz - nz * (toe - quaycut::KERB_W / 2)}, top - 0.35, ux, uz, half, quaycut::KERB_W / 2, quaycut::KERB_H + 0.35 - quaycut::CAP_UP, CAP, FIXED, &STONE_TOP, r, true, 320);
         else if (w.parapet ? *w.parapet > 0 : top - w.low >= QW_PARAPET_DROP) {
           const double in = w.parapet ? 0.24 - toe : QW_PARAPET_IN, tall = w.parapet ? jsMin(*w.parapet, quaycut::PARAPET) : (double)quaycut::PARAPET; const XZ pc{mx + nx * in, mz + nz * in};
-          boxAt(out, pc, top - 0.05, ux, uz, half, 0.22, tall, STONE, FIXED, &STONE_TOP, r, true, 320);
+          boxAt(out, pc, top - 0.35, ux, uz, half, 0.22, tall + .3, STONE, FIXED, &STONE_TOP, r, true, 320);
           boxAt(out, pc, top + tall - 0.1, ux, uz, half, quaycut::COPING_HW, QW_COPING_H, CAP, FIXED, &STONE_TOP, r, true, 320);
         }
         if (w.parapet) continue;

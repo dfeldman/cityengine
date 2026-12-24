@@ -47,6 +47,7 @@ int main(int argc, char** argv) {
       if (lines) std::printf("\n");
       // an open drop: high ground, more than a metre down (or the river) and nothing between that stands .6 m over it
       if (d.what == 'S') continue; for (double t = std::min(1., L / 2); t < L; t += 2) { const double x = d.ax + ux * t, z = d.az + uz * t, m = std::min(2., L); double hi = ground.near(x + nx * 1.6, z + nz * 1.6, w.top); if (std::isnan(hi)) continue; double lo = ground.near(x - nx * 2.7, z - nz * 2.7, w.low); const bool q = wet(x - nx * 2.7, z - nz * 2.7); if (q) lo = std::min(std::isnan(lo) ? 1e9 : lo, w.low); if (std::isnan(lo) || hi - lo < 1 || wet(x + nx * 1.6, z + nz * 1.6)) continue; bool shut = false; for (double s = -4.4; s <= 4.4 && !shut; s += .1) { const double y = solid.near(x + nx * s, z + nz * s, 1e4); shut = !std::isnan(y) && y > hi + .6; }
+        for (const auto& o : made) if (!shut && o.what == 'K') { const double l = std::hypot(o.bx - o.ax, o.bz - o.az), vx = (o.bx - o.ax) / l, vz = (o.bz - o.az) / l, s = (x - o.ax) * vx + (z - o.az) * vz; shut = s > -1 && s < l + 1 && std::fabs((x - o.ax) * vz - (z - o.az) * vx) < 4.4; }
         if (shut || d.what == 'K') continue; sum["OPEN " + tag + (q ? " water" : " dry")][0] += m; if (std::getenv("OPENS")) std::printf("OPEN %-8s %.6f,%.6f hi %.2f lo %.2f baked %.2f %.2f%s\n", tag.c_str(), lat0 + z / KZ, lon0 + x / KX, hi, lo, w.top, w.low, q ? " water" : ""); } }
   }
   for (auto& q : sum) std::printf("SUM|%s|%.0f\n", q.first.c_str(), q.second[0]);

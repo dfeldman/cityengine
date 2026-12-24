@@ -69,7 +69,11 @@ struct ShopInteriorsPort {
   }
   /** what the city's buildings are for (tools/building-use.py), for the rooms upstairs; null with the interiors off */
   std::shared_ptr<const geo::building_use::Table> uses(const std::string& city) const {
+#ifdef __EMSCRIPTEN__   // the browser has no pictures of rooms below HIGH, but its homes have curtains (geo/home_windows.hpp) all the same; tools/lite_shaders.py homes() dresses the windows that wait for a room
+    if (envOn("GP_NOROOMS")) return nullptr;
+#else
     if (!on || envOn("GP_NOROOMS")) return nullptr;
+#endif
     auto t = std::make_shared<geo::building_use::Table>(); try { t->parse(geo::cityReadFile(root + "/port/assets/poi/" + city + "-use.bin")); } catch (const std::exception&) {}
     if (dbg) std::fprintf(stderr, "[rooms] %zu buildings with a use\n", t->of.size()); return t;   // (none known: by each building's style)
   }
