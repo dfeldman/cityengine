@@ -15,7 +15,7 @@
 namespace app::measure {
 #if !defined(__APPLE__) || defined(ENGINE_NULL)
 }
-void platformGauge(bool, bool) {} std::string platformPasses() { return {}; } bool platformUpscale(sg_image, sg_image, int, int, int, int) { return false; } Gauge platformGaugeRead() { return {}; } std::string platformDocs() { return eng::userDir(); }
+void platformGauge(bool, bool) {} std::string platformPasses() { return {}; } bool platformUpscale(sg_image, sg_image, int, int, int, int) { return false; } Gauge platformGaugeRead(bool) { return {}; } std::string platformDocs() { return eng::userDir(); }
 namespace app::measure {
 #endif
 #define line say
@@ -30,7 +30,7 @@ void say(const char* fmt, ...) {
 }
 static const char* heatName(int h) { static const char* n[] = {"cool", "fair", "serious", "critical"}; return h >= 0 && h < 4 ? n[h] : "?"; }
 static const char* preset() { for (auto& a : godot::OS::get_singleton()->args) if (a.s.rfind("--phone=", 0) == 0) return a.s.c_str() + 8; return gq::cfg().name; }
-struct Sum { double dt = 0, worst = 0, step = 0, cpu = 0, gpu = 0, gpuWorst = 0; int n = 0, gpuN = 0; void clear() { *this = Sum(); } };
+struct Sum { double shown = 0, uneven = 0, dt = 0, worst = 0, step = 0, cpu = 0, gpu = 0, gpuWorst = 0; int n = 0, gpuN = 0; void clear() { *this = Sum(); } };
 void step(godot::RidePort* r, double dt, double stepMs) {
   if (!on() || !r) return; static double next = 0, readyAt = -1, begun = now(), memMost = 0, leftLeast = 1e9; static Sum sec, all; static std::vector<double> frames; static int phase = 0, shotIn = 0; 
   auto& T = eng::stats; const double t = now();
@@ -43,13 +43,13 @@ void step(godot::RidePort* r, double dt, double stepMs) {
   if (readyAt < 0 && r->is_ready() && !loadingUp()) { readyAt = t; phase = 1; line("PHONE-READY after=%.1f", t - begun); }
   static bool stood = false; if (phase == 2 && stillOn() && !stood) { if (!stillStep(r, r->hud().dist)) { stood = true; most = 0.1; next = 0; } else if (extra()) return; }
   if (t < next) return; next = t + 1; const Gauge g = platformGaugeRead(); const double mem = geo::footprintMB(); memMost = std::max(memMost, mem); if (g.leftMB > 0) leftLeast = std::min(leftLeast, g.leftMB);
-  if (phase == 2) { all.gpu += g.gpuMs * g.frames; all.gpuN += g.frames; all.gpuWorst = std::max(all.gpuWorst, g.gpuWorst); }
+  if (phase == 2) { all.gpu += g.gpuMs * g.frames; all.gpuN += g.frames; all.shown += g.shown; all.uneven += g.uneven; all.gpuWorst = std::max(all.gpuWorst, g.gpuWorst); }
   const godot::Dictionary q = r->is_ready() ? r->get_stats() : godot::Dictionary(); auto num = [&](const char* k) { return q.get(k, 0).num(); }; const double n = std::max(1, sec.n); const auto h = r->is_ready() ? r->hud() : godot::RidePort::Hud(); const float sc = godot::SceneTree::get()->root->scale3d;
-  line("PHONE t=%.0f %s fps=%.1f frame=%.1f worst=%.1f gpu=%.1f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s tiles=%d stalls=%d hold=%.1f px=%dx%d scale=%.2f draws=%d mtri=%.2f noshader=%d gpuerr=%d at=%.0f,%.0f dist=%.0f gov=%d,%d,%d", t - begun, phase == 0 ? "load" : phase == 1 ? "skip" : "ride", 1000 * n / std::max(1.0, sec.dt), sec.dt / n, sec.worst, g.gpuMs, g.gpuWorst, sec.step / n, sec.cpu / n, mem, g.leftMB, heatName(g.heat), (int)num("tiles_loaded"), (int)num("stalls"), num("hold_s"), args().w, args().h, sc, T.draws, T.prims / 1e6, T.missingShaders, T.gpuErrors, h.x, h.z, h.dist, governor::state().moves, governor::state().cuts, (int)governor::state().slow);
+  line("PHONE t=%.0f %s fps=%.1f frame=%.1f worst=%.1f gpu=%.1f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s tiles=%d stalls=%d hold=%.1f px=%dx%d scale=%.2f draws=%d mtri=%.2f noshader=%d gpuerr=%d at=%.0f,%.0f dist=%.0f gov=%d,%d,%d shown=%d uneven=%d", t - begun, phase == 0 ? "load" : phase == 1 ? "skip" : "ride", 1000 * n / std::max(1.0, sec.dt), sec.dt / n, sec.worst, g.gpuMs, g.gpuWorst, sec.step / n, sec.cpu / n, mem, g.leftMB, heatName(g.heat), (int)num("tiles_loaded"), (int)num("stalls"), num("hold_s"), args().w, args().h, sc, T.draws, T.prims / 1e6, T.missingShaders, T.gpuErrors, h.x, h.z, h.dist, governor::state().moves, governor::state().cuts, (int)governor::state().slow, g.shown, g.uneven);
   sec.clear(); if (phase == 1 && t - readyAt >= skip) phase = 2;
   const bool late = phase == 0 && t - begun > LOAD_MOST; if (!late && !(phase == 2 && t - readyAt >= most)) return;
   std::sort(frames.begin(), frames.end()); const double N = std::max(1, all.n);
-  line("PHONE-SUM label=%s preset=%s %s frame=%.1f p95=%.1f worst=%.1f gpu=%.2f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s stalls=%d dist=%.0f px=%dx%d scale=%.2f noshader=%d", label.c_str(), preset(), late ? "NEVER-READY" : "ok", all.dt / N, frames.empty() ? 0 : frames[(size_t)(.95 * (frames.size() - 1))], all.worst, all.gpu / std::max(1, all.gpuN), all.gpuWorst, all.step / N, all.cpu / N, memMost, leftLeast < 1e9 ? leftLeast : 0, heatName(g.heat), (int)num("stalls"), h.dist, args().w, args().h, sc, T.missingShaders);
+  line("PHONE-SUM label=%s preset=%s %s frame=%.1f p95=%.1f worst=%.1f gpu=%.2f gpuworst=%.1f step=%.1f draw=%.1f mem=%.0f left=%.0f heat=%s stalls=%d dist=%.0f px=%dx%d scale=%.2f noshader=%d shown=%.0f uneven=%.0f", label.c_str(), preset(), late ? "NEVER-READY" : "ok", all.dt / N, frames.empty() ? 0 : frames[(size_t)(.95 * (frames.size() - 1))], all.worst, all.gpu / std::max(1, all.gpuN), all.gpuWorst, all.step / N, all.cpu / N, memMost, leftLeast < 1e9 ? leftLeast : 0, heatName(g.heat), (int)num("stalls"), h.dist, args().w, args().h, sc, T.missingShaders, all.shown, all.uneven);
   platformGauge(false); phase = 3; shotIn = 5; eng::drawAside = true;
 }
 }  // namespace app::measure

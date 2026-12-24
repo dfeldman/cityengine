@@ -65,10 +65,15 @@ static bool platformHidden() {
   NSWindow* w = (__bridge NSWindow*)sapp_macos_get_window(); return w && !(w.occlusionState & NSWindowOcclusionStateVisible);
 #endif
 }
-bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame || platformHidden()) return false; s = sglue_swapchain(); return true; }
+static void notePresented(const void* drawable);
+bool platformSwapchain(sg_swapchain& s) { if (!window || grabFrame || platformHidden()) return false; s = sglue_swapchain();
+#if TARGET_OS_IPHONE && !TARGET_OS_SIMULATOR
+  notePresented(s.metal.current_drawable);
+#endif
+  return true; }
 int platformSamples(int n) { id<MTLDevice> d = (__bridge id<MTLDevice>)sg_mtl_device(); for (int k = n; k <= 4; k *= 2) if ([d supportsTextureSampleCount:(NSUInteger)k]) return k; return 1; }
 // ---- the GPU's time, pass by pass (the script's "bench" step, window.inl): vertex and fragment stages from the timestamp counters, whole frames from the command buffers
-struct PassTime { double v = 0, f = 0; int n = 0; }; static struct { std::mutex mu; std::map<std::string, PassTime> by; double gpu = 0, worst = 0, busy = 0, end = 0; int frames = 0; int64_t all = 0; } passTimes; static bool profOn = false, wholeOnly = false;   // wholeOnly: no counters (the measured ride)
+struct PassTime { double v = 0, f = 0; int n = 0; }; static struct { std::mutex mu; std::map<std::string, PassTime> by; double gpu = 0, worst = 0, busy = 0, end = 0, shownAt = 0; int shown = 0, uneven = 0, stood = 0; int frames = 0; int64_t all = 0; } passTimes; static bool profOn = false, wholeOnly = false;   // wholeOnly: no counters (the measured ride)
 static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLCommandBuffer> c) {
   if (!profOn) return; constexpr int SLOTS = 4, MOST = 64; static id<MTLCounterSampleBuffer> sb[SLOTS]; static __unsafe_unretained id<MTLCommandBuffer> cur = nil; static int slot = 0; static std::shared_ptr<std::vector<std::string>> names; id<MTLDevice> dev = c.device; static double tick = 0;
   static const bool can = [&] { if (![dev supportsCounterSampling:MTLCounterSamplingPointAtStageBoundary]) return false; for (id<MTLCounterSet> q in dev.counterSets) if ([q.name isEqualToString:MTLCommonCounterSetTimestamp]) { for (auto& x : sb) { MTLCounterSampleBufferDescriptor* e = [MTLCounterSampleBufferDescriptor new]; e.counterSet = q; e.sampleCount = MOST * 4; e.storageMode = MTLStorageModeShared; x = [dev newCounterSampleBufferWithDescriptor:e error:nil]; if (!x) return false; } return true; } return false; }();
@@ -79,14 +84,18 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
       for (size_t i = 0; i < ns->size(); i++) { auto& o = passTimes.by[(*ns)[i]]; const auto dt = [&](size_t a) { const uint64_t x = t[i * 4 + a].timestamp, y = t[i * 4 + a + 1].timestamp; return x == MTLCounterErrorValue || y == MTLCounterErrorValue || y < x ? 0.0 : (double)(y - x) * tick; }; o.v += dt(0); o.f += dt(2); o.n++; } }]; }
   if (!can || wholeOnly || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
 }
+/** when each picture really reached the screen: an even pace is what the eye sees, not the frame's own time */
+static void notePresented(const void* p) {
+  if (!profOn || !p) return; [(__bridge id<CAMetalDrawable>)p addPresentedHandler:^(id<MTLDrawable> d) { const double t = d.presentedTime; if (t <= 0) return; std::lock_guard<std::mutex> g(passTimes.mu); const int n = (int)std::lround((t - passTimes.shownAt) * 60); passTimes.shownAt = t; passTimes.shown++; if (n != passTimes.stood) passTimes.uneven++; passTimes.stood = n; }];
+}
 void platformGauge(bool on, bool passes) {
   { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; passTimes.by.clear(); } profOn = on; wholeOnly = on && !passes;
 #if TARGET_OS_IPHONE
   UIApplication.sharedApplication.idleTimerDisabled = YES;
 #endif
 }
-Gauge platformGaugeRead() {
-  Gauge g; { std::lock_guard<std::mutex> l(passTimes.mu); g.frames = passTimes.frames; g.gpuMs = passTimes.gpu / std::max(1, g.frames); g.gpuWorst = passTimes.worst; g.busyAll = passTimes.busy; g.framesAll = passTimes.all; passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; }
+Gauge platformGaugeRead(bool keep) {   // keep: the counts since the last read stay for the other reader
+  Gauge g; { std::lock_guard<std::mutex> l(passTimes.mu); g.frames = passTimes.frames; g.gpuMs = passTimes.gpu / std::max(1, g.frames); g.gpuWorst = passTimes.worst; g.busyAll = passTimes.busy; g.framesAll = passTimes.all; g.shown = passTimes.shown; g.uneven = passTimes.uneven; if (!keep) { passTimes.shown = passTimes.uneven = 0; passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; } }
 #if TARGET_OS_IPHONE
   g.leftMB = os_proc_available_memory() / 1048576.0;
 #endif

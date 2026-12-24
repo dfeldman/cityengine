@@ -142,3 +142,4 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 - Design choice (23 Dec): where the height data steps down sharply and no wall is mapped, the drawn ground gets an invented retaining wall along the step; height data and ride heights stay as they are. May change if better wall data is found.
 - FINDS (small riddles at real places, as in bikenyc; LOOK-NOTES.md row 39): NOT NOW. The owner, 23 December: "note it as a possibility for later. I'm not sure it fits in with our exercise theme." If ever: about 20 a city, solved hands-off too, never stopping the rider. Do not start without asking.
 - Kerb pieces and the rider (owner, 23 Dec): POSTPONED. Small things (bollards, bins, parked bicycles) stay passable: the player rides hard with their hands full. Do not add collision for them.
+- iPhone frame rate (owner, 23 Dec): steady 30, "definitely not 60"; 25 would pace unevenly on a 60 Hz screen, so the picture gets cheaper instead.

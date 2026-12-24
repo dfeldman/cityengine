@@ -94,7 +94,17 @@ node port/tools/trailer.mjs --tour=paris-seine --speed=4 --hud       # a whole t
 - Ground shadows are lighter here than in Godot Mobile (measured on one street: about 0.51 of the lit ground's linear light against 0.18; `shadows.ts` asks for 0.62 to 0.72 before fog). This engine blends what the shader returns, so it is nearer the source; no side by side with the TypeScript game has been made.
 - `ENGINE_COLLECT=1 cityride --headless --pack-sweep --city=...` writes the shaders the visited tiles ask for. Run it for both cities after changing shaders or materials, before a web build. San Francisco takes about 10 minutes, Paris about 40; stop it at `SWEEP retry` when it was resumed with `--sweep-from=N` (a resumed sweep counts the skipped tiles as missing, so it never says PASS).
 
-## Measured (M4, 1280x800, Paris, 2026-12-22)
+## The web build of the traced renderer (2026-12-23)
+- Route: **WebGL2** (glsl300es). Every shader also translates to wgsl, but Playwright's Firefox and WebKit have no WebGPU, and WebGL2 needed nothing switched off. WebGPU would take: entry `main` and wgsl slots in `makeShader`,
+  `arrayStride` 0 where `step_rate` is 1<<24, `copy_buffer_to_image` in sokol's WebGPU backend (`gridUpload`), `platformRead` and `web_clip` without GL, ASTC 6x6 and 8x8 in `patch_sokol.py`.
+- Ladder: the phone's own, `tune/phone/low|middle|high.conf` (`phone=low` in the address, or Options), then `tune/web.conf` (LOW keeps the scans and the relief of the walls). A browser starts at middle, a phone's at low.
+- WebGL2 forbids reading a texture that is being drawn into, levels and layers included, and drops the draw without a crash ("Feedback loop" in the console): the smaller skies are drawn aside and copied in (`SKY_ASIDE`), shadow throwers get an empty shadow picture (`tNoShadow`).
+- Missing shaders: a surface whose shader is not in the bundle is not drawn (a road becomes flat green). `ENGINE_COLLECT=1` in the address sends what the ride lacks to `serve.mjs`, which writes it into `shaders/variants` of its own tree; bake again after. The headless sweep did not find those of the lower presets.
+- `curl localhost:PORT/served`: megabytes sent since the last look, and files asked for that are not there. `web-run.mjs 'ride&phone=low&measure=50&label=x'` prints one PHONE-SUM line.
+- Compile on builder.internal (`source ~/tools/emsdk/emsdk_env.sh`, cmake in /scratch/ce/tools/cmake/bin): 4 minutes from nothing; on a busy Mac 15.
+
+@@TABLE@@
+## Measured with the old drawing (M4, 1280x800, Paris, 2026-12-22)
 
 | Where | Mobile quality | Desktop quality |
 |---|---|---|

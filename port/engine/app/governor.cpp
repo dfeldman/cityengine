@@ -18,9 +18,9 @@ static State st; const State& state() { return st; }
 void step(double dt, bool playing, double userCap) {
   static double t = 0, busy0 = 0, quiet = 0, wait = 0, hot = 0, cool = 0, still = 3; static int n = 0, bad = 0; static int64_t f0 = 0; static bool begun = false, tried = false; static std::vector<std::pair<int, int>> off; auto* root = godot::SceneTree::get()->root;
   if (!begun) { begun = true; platformGauge(true); st.scale = root->scale3d; wait = GOV_UP_S; } const double most = std::max((double)GOV_FLOOR, gq::cfg().scale3d);
-  args().cap = st.slow ? 30 : userCap; if (!playing || dt > 0.25) { t = n = 0; still = 2; const Gauge g = platformGaugeRead(); busy0 = g.busyAll; f0 = g.framesAll; return; }
-  if (still > 0) { still -= dt; const Gauge g = platformGaugeRead(); busy0 = g.busyAll; f0 = g.framesAll; t = n = 0; return; }
-  t += dt; n++; if (t < 1) return; const Gauge g = platformGaugeRead(); const double want = args().cap > 0 ? std::min(60.0, args().cap) : 60, fps = n / t, b = (g.busyAll - busy0) / std::max<double>(1, (double)(g.framesAll - f0)), share = b * want / 1000; const double secs = t; busy0 = g.busyAll; f0 = g.framesAll; t = n = 0; st.gpu = b; st.heat = g.heat;
+  args().cap = st.slow ? 30 : userCap; if (!playing || dt > 0.25) { t = n = 0; still = 2; const Gauge g = platformGaugeRead(true); busy0 = g.busyAll; f0 = g.framesAll; return; }
+  if (still > 0) { still -= dt; const Gauge g = platformGaugeRead(true); busy0 = g.busyAll; f0 = g.framesAll; t = n = 0; return; }
+  t += dt; n++; if (t < 1) return; const Gauge g = platformGaugeRead(true); const double want = args().cap > 0 ? std::min(60.0, args().cap) : 60, fps = n / t, b = (g.busyAll - busy0) / std::max<double>(1, (double)(g.framesAll - f0)), share = b * want / 1000; const double secs = t; busy0 = g.busyAll; f0 = g.framesAll; t = n = 0; st.gpu = b; st.heat = g.heat;
   auto go = [&](double s) { st.scale = std::clamp(s, (double)GOV_FLOOR, most); root->set_scaling_3d_scale((float)st.scale); st.moves++; still = 0.4; };
   const bool over = share > GOV_FULL || (fps < want * GOV_FPS && share > 0.75);   // late, and not for the processor's sake
   if (over) bad++; else bad = 0; if (g.heat >= 2) hot += secs, cool = 0; else cool += secs, hot = 0;

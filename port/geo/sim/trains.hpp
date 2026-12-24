@@ -695,7 +695,7 @@ class Trains {
       for (int d : {1, -1}) { const Point v = dirAt(q, *s, d), z = along(q.points, *s); if (f == -d || u.x * v.x + u.z * v.z > -0.8 || (d > 0 ? q.length - *s : *s) < 20) continue; best = jsHypot({z.x - p.x, z.z - p.z}); bi = (int)j; bd = d; bs = *s; off = (p.x - z.x) * v.z - (p.z - z.z) * v.x; }
     }
     if (bi >= 0) { t.rail = bi; t.dir = bd; t.s = bs; t.shift = off; t.cross = CROSS_M; } else { t.dir = -t.dir; t.s = e; t.shift = 0; t.cross = 0; }
-    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
+    t.back = {}; t.path.clear(); t.ended = false; const bool stood = t.since < 60; t.v = 0; t.since = 0; const bool seen = jsHypot({p.x - focus.x, p.z - focus.z}) < 420; t.wait = !seen ? 1 : t.role == Mine ? (stood || t.held > 3 ? 1.5 : +TR_END_S) : t.role == Plain ? END_WAIT : 2; if (r.kind == 3 && seen) t.spin = -M_PI;
   }
   /** a car to about SPACE_M of track, and none on a stub that leads nowhere */
   bool roomFor(int i) {
