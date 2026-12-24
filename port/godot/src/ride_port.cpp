@@ -902,10 +902,11 @@ geo::trace::TraceGrid* RidePort::trace_grid() const { return I && ready ? I->tra
 static void applyRide(RidePort::Impl& m, RidePort::Impl::RideEvt& e) {
   if (e.drop) { if (m.freeWorld) m.freeWorld->forget(e.key); m.rideCity.forget(e.key); m.filer.unfileTileEdges(e.key); m.rideForgot++; return; }
   if (m.rideCity.has(e.key)) return;
+  double lapT = nowMs(); const auto lap = [&lapT](const char* n) { const double t = nowMs(); geo::stage::add(n, t - lapT); lapT = t; };
   if (e.free) { if (!m.freeWorld) { geo::CityData* rc = &m.rideCity; m.freeWorld.reset(new geo::ride::CityFreeWorld([rc](double x, double z) { return rc->heightAt(x, z); })); m.freeWorld->walls(*rc); geo::ride::roofSlabs(*m.freeWorld, *rc); } e.free->key = e.key; m.freeWorld->add(std::move(e.free)); }   // free rider
-  geo::game::addTileEdges(*m.mapGraph, e.t);
-  m.filer.fileTileEdges(e.key, e.t.edges);
-  m.rideCity.ingestOne(std::move(e.t), e.tx, e.ty, e.x, e.z, false);
+  lap("in.free"); geo::game::addTileEdges(*m.mapGraph, e.t); lap("in.map");
+  m.filer.fileTileEdges(e.key, e.t.edges); lap("in.file");
+  m.rideCity.ingestOne(std::move(e.t), e.tx, e.ty, e.x, e.z, false); lap("in.city");
   if (geo::TileData* td = const_cast<geo::TileData*>(m.rideCity.tileAt(e.key))) { std::vector<geo::PackedEdge>().swap(td->edges); td->terrain.reset(); }  // (filed: edgesIn, grade, the map graph)
   m.rideIngested++;
 }
@@ -1616,15 +1617,15 @@ void RidePort::_process(double delta) {
       for (;;) {
         Impl::RideEvt e;
         { std::lock_guard<std::mutex> lk(m.mu); if (m.rideIn.empty()) break; e = std::move(m.rideIn.front()); m.rideIn.pop_front(); }
-        applyRide(m, e); any = true;
+        const double a0 = nowMs(); applyRide(m, e); any = true; geo::stage::add(e.drop ? "evt.out" : "evt.in", nowMs() - a0);
         if (nowMs() - e0 > RIDE_EVT_MS) break;
       }
       if (any) {
-        std::unordered_set<geo::ride::Id> busy;
+        const double b0 = nowMs(); std::unordered_set<geo::ride::Id> busy;
         m.traffic->edgesInUse(busy); m.crowd->edgesInUse(busy);
         geo::sim::Crowd* cr = m.crowd.get(); geo::sim::Traffic* tr = m.traffic.get();
         m.mapPruned += (long)m.filer.prune(*m.mapGraph, busy, [cr, tr](const std::unordered_set<geo::ride::Id>& ids) { cr->forgetEdges(ids); tr->forgetEdges(ids); }).size();
-        m.dglue->refresh();
+        const double b1 = nowMs(); m.dglue->refresh(); geo::stage::add("evt.prune", b1 - b0); geo::stage::add("evt.glue", nowMs() - b1);
         m.fEvt = nowMs() - e0; m.maxRideEvtMs = std::max(m.maxRideEvtMs, m.fEvt);
       }
     }
@@ -1734,7 +1735,7 @@ void RidePort::_process(double delta) {
       if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : obsOn ? ADOPT_FLY_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
-    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; m.trace->update(ax, az); eng::traceGrid(m.trace.get()); { lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
+    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; m.trace->update(ax, az); eng::traceGrid(m.trace.get()); { lamps::warmTown() = city.s.rfind("paris", 0) == 0; lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
        nlp::sw(); tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
     if (m.farGround) m.farGround->frame(this, m.gmats);  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }

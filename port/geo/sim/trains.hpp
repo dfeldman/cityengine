@@ -667,15 +667,28 @@ class Trains {
   }
   /** metres along its way to the stop where he stands */
   double toCall(const Train& t) const { double best = INFINITY; eachStop(t, [&](double d, const Rail& r, double st) { if (d < 0 || d >= best) return; const Point p = along(r.points, st); if (jsHypot({p.x - callAt.x, p.z - callAt.z}) < 13) best = d; }); return best; }
-  /** a car that nobody sees is set on the track that leads to the stop, a good way up it */
+  /** the ways up the track from metre s of way i, against dir: every way that ends where this one begins, as deep as it takes to come `go` metres back. The first found that far, else the longest. path: the links from there to the stop's way */
+  struct Up { int rail = -1; double s = 0; int dir = 1; double back = 0; std::vector<Train::Link> path; };
+  void upFrom(int i, double s, int dir, double go, double got, std::vector<Train::Link>& links, Up& best, int& looks) {
+    const Rail& r = rails[i]; const double room = dir > 0 ? s : r.length - s;
+    if (got + room >= go) { best = {i, s - dir * (go - got), dir, go, {links.rbegin(), links.rend()}}; return; }
+    if (got + room > best.back + 1) best = {i, dir > 0 ? 0 : r.length, dir, got + room, {links.rbegin(), links.rend()}};
+    if (links.size() >= 30) return; const double e = dir > 0 ? 0 : r.length; const Point p = along(r.points, e), u = dirAt(r, e, dir);
+    for (size_t j = 0; j < rails.size() && best.back < go && --looks > 0; j++) {
+      const Rail& q = rails[j]; if ((int)j == i || q.dead || q.kind != r.kind || q.length < 1) continue; bool been = false; for (auto& l : links) been |= l.rail == (int)j; if (been) continue;
+      for (int d : {1, -1}) { const double z = d > 0 ? q.length : 0; const Point a = along(q.points, z); if (jsHypot({a.x - p.x, a.z - p.z}) > JOIN_M) continue; const Point v = dirAt(q, z, d); if (u.x * v.x + u.z * v.z < JOIN_COS || runs((int)j) == -d) continue;
+        links.push_back({i, dir, e}); upFrom((int)j, z, d, go, got + room, links, best, looks); links.pop_back(); if (best.back >= go) return; }
+    }
+  }
+  /** a car that nobody sees is set on the track that leads to the stop, a good way up it; its way down to the stop is given to it, so that it takes no other where the track forks */
   int setDown() {
-    for (size_t i = 0; i < rails.size(); i++) {
+    for (double put : {+TR_CALL_PUT, TR_CALL_PUT * 0.8, TR_CALL_PUT * 1.25}) for (double least : {put * 0.5, put * 0.3}) for (size_t i = 0; i < rails.size(); i++) {
       const Rail& r = rails[i]; if (r.dead || (r.kind != 2 && r.kind != 3)) continue; const auto s0 = stopAlong(r.points, callAt, 12); if (!s0) continue; const int f = runs((int)i);
       for (int dir : {1, -1}) {
-        if (f == -dir) continue; int j = (int)i, d = -dir; double s = *s0, go = TR_CALL_PUT; for (int n = 0; n < 40; n++) { const double m = d > 0 ? rails[j].length - s : s; if (m >= go) { s += d * go; go = 0; break; } go -= m; s = d > 0 ? rails[j].length : 0; const auto l = follow(j, d, 0); if (l.rail < 0) break; j = l.rail; d = l.dir; s = l.enter; }
-        const Point p = along(rails[j].points, s); if (go > TR_CALL_PUT * 0.5) continue; bool taken = false; int use = -1;
+        if (f == -dir) continue; Up up; std::vector<Train::Link> links; int looks = 4000; upFrom((int)i, *s0, dir, put, 0, links, up, looks); if (up.rail < 0 || up.back < least) continue;
+        const int j = up.rail; const Point p = along(rails[j].points, up.s); bool taken = false; int use = -1;
         for (size_t k = 0; k < trains.size(); k++) { const Rail& q = rails[trains[k].rail]; if (q.dead) { if (use < 0 || !rails[trains[use].rail].dead) use = (int)k; continue; } const Point z = along(q.points, trains[k].s); if (jsHypot({z.x - p.x, z.z - p.z}) < 30) taken = true; if (use < 0 && q.kind == rails[j].kind && jsHypot({z.x - callAt.x, z.z - callAt.z}) > 600) use = (int)k; }
-        if (taken) continue; Train t; t.rail = j; t.s = s; t.dir = -d; t.fixed = 0; t.speed = kindOf(rails[j].kind)->speed; t.last = -1; t.home = j; t.role = Called; t.variant = (int)((size_t)j % kindOf(rails[j].kind)->variants.size()); plan(t); if (toCall(t) == INFINITY) continue;
+        if (taken) continue; Train t; t.rail = j; t.s = up.s; t.dir = up.dir; t.path = up.path; t.fixed = 0; t.speed = kindOf(rails[j].kind)->speed; t.last = -1; t.home = j; t.role = Called; t.variant = (int)((size_t)j % kindOf(rails[j].kind)->variants.size()); plan(t); if (toCall(t) == INFINITY) continue;
         if (use < 0) { use = (int)trains.size(); trains.push_back(t); } else trains[use] = t; return use;
       }
     }

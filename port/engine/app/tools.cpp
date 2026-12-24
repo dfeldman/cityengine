@@ -93,7 +93,7 @@ static void pathsUpdate() {
   r.show(pathNode, "paths");
 }
 // ---- the ways out of the next junction: soft arrows on the road (shaders/turn-arrow), a breath of pathmap.ts's colours: left violet, straight on white, right orange; the one that will be taken wider and plainer ----
-constexpr double TURN_WITHIN = 45, TURN_LENGTH = 11; constexpr float TURN_W = 1.6f, TURN_CHOSEN_K = 1.45f, TURN_LIFT = 0.10f, TURN_FROM = 2.5f, TURN_IN = 3.5f, TURN_A = 0.24f, TURN_CHOSEN_A = 0.62f;   // m: seen from, long, a strip's width (the chosen one's share more), over the road, begins at and is full after; how strong
+constexpr double TURN_WITHIN = 45, TURN_LENGTH = 11; constexpr float TURN_W = 1.6f, TURN_CHOSEN_K = 1.45f, TURN_LIFT = 0.22f, TURN_FROM = 2.5f, TURN_IN = 3.5f, TURN_A = 0.24f, TURN_CHOSEN_A = 0.62f;   // m: seen from, long, a strip's width (the chosen one's share more), over the road, begins at and is full after; how strong
 static MeshInstance3D* turnNode = nullptr;
 static void turnsUpdate() {
   const bool turnLines = !args().test && settings::get("hud.turns", 1.0) > 0 && !hidden();   // the ways on at the next junction, the one that will be taken brightest
@@ -103,6 +103,7 @@ static void turnsUpdate() {
     const Color c = l.turn < 0 ? Color(.88f, .80f, 1.f) : l.turn > 0 ? Color(1.f, .86f, .70f) : Color(.95f, .95f, .95f); const float most = l.chosen ? TURN_CHOSEN_A : TURN_A, k = l.chosen ? TURN_CHOSEN_K : 1.f; const int first = (int)r.v.size(); r.add(l.at, TURN_W * k, c, l.chosen ? TURN_LIFT + 0.02f : TURN_LIFT); float s = 0;
     for (size_t i = 0; i < l.at.size(); i++) { if (i) s += (l.at[i] - l.at[i - 1]).length(); Color q = c; q.a = most * std::min(1.f, std::max(0.f, (s - TURN_FROM) / TURN_IN)); for (int j = 0; j < 2; j++) { r.c.set(first + 2 * (int)i + j, q); r.uv.push_back(Vector2((j ? -.5f : .5f) * TURN_W, whole - s)); } }
   }
+  if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "TURNS %s: %zu ways, %d points\n", key.c_str(), ls.size(), (int)r.v.size());
   r.show(turnNode, "turns", "res://shaders/port/turn-arrow.gdshader");
 }
 

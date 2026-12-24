@@ -303,7 +303,7 @@ struct CityData {
       else t = lt.t;
       ingestOne(std::move(t), lt.tx, lt.ty, lt.x, lt.z, mode != 1);
     }
-    const double hF0 = heapMB();
+    const double hF0 = profOn() ? heapMB() : 0;
     grade.freeze();
     if (profOn()) std::fprintf(stderr, "GP_PROFILE grade.freeze mode %d: heap %.0f -> %.0f MB\n", mode, hF0, heapMB());
     // memory: the street grade's cell lists go compact (it is read only from here)
@@ -343,7 +343,7 @@ struct CityData {
   void ingestOne(TileData&& t, double tx, double ty, int x, int z, bool keepBuildingsIn) {
     const std::string key = t.key.empty() ? tileKeyStr(tx, ty) : t.key;
     if (tileIdx.count(key)) return;
-    struct H { double& a; double h0 = heapMB(); explicit H(double& x) : a(x) {} ~H() { if (profOn()) a += heapMB() - h0; } };
+    struct H { double& a; double h0 = profOn() ? heapMB() : 0; explicit H(double& x) : a(x) {} ~H() { if (profOn()) a += heapMB() - h0; } };
     { H h(hT_); terrain->addTile(tx, ty, t.terrain); }
     std::vector<double> mine;
     // city.ts:2840 ingest(): every surface way once (edgeSeen), a raised one whole, a ground one in pieces, each bucketed by its first point

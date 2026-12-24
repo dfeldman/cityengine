@@ -144,7 +144,7 @@ vec3 tr_ambient(vec3 p, vec3 n) {
 const float TR_LAMPFALL = 0.018, TR_SHOPGLOW = 1.5, TR_ROOMGLOW = 0.45;   // the fall with distance; what lit shop fronts and rooms give the street
 bool tr_roofed(vec3 p) { ivec2 c = ivec2(floor(p.xz / tr_cell(0))); if (!tr_on || !tr_in(0, c)) return false; uvec4 h = texelFetch(tr_H, ivec3(c & 1023, 0), 0); return h.z > 0u && tr_y(h.w) > p.y; }   // under a deck: a covered walk, a bridge
 const float TR_LOBBYGLOW = 2.0;    // the foot of a tall building, a lobby lit all night, gives the pavement this much more
-const float TR_LAMPSPILL = 0.50;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
+const float TR_LAMPSPILL = 0.42;   // a street lamp shines down: what of its light still goes out flat, to the walls and far along the road
 const float TR_LAMPIN = 0.2;   // what a lamp out in the street sends into a covered walk, between its piers
 vec3 tr_lamps(vec3 p, vec3 n) {
   vec3 s = vec3(0.0); int N = int(tr_lampN); bool in_ = N > 0 && tr_roofed(p + n * 0.6);

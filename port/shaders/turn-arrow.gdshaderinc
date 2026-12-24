@@ -6,9 +6,10 @@ const float TA_HEAD_L = 1.7;
 const float TA_SOFT = 0.13;
 const float TA_NEAR = 26.0;      // m from the eye: full until here, gone at the second
 const float TA_FAR = 42.0;
+const float TA_PAST = 7.5;       // m from the eye: gone nearer than this, he rides over it
 const float TA_DAY = 0.86;       // how bright, as painted, by day and at full night
 const float TA_NIGHT = 0.36;
-const float TA_PULL = 0.25;      // m: drawn this much nearer than it lies, so that a crowned road does not cut it
+const float TA_PULL = 0.6;       // m: drawn this much nearer than it lies, so that a crowned road does not cut it
 varying vec4 vTurn;
 varying vec3 vAt;   // across, to the tip, from the eye
 
@@ -27,5 +28,5 @@ void fragment() {
 #else
   c = bjs_lin(c);
 #endif
-  ALBEDO = c; ALPHA = clamp(max(shaft, head) * vTurn.a * (1.0 - smoothstep(TA_NEAR, TA_FAR, vAt.z)), 0.0, 1.0);
+  ALBEDO = c; ALPHA = clamp(max(shaft, head) * vTurn.a * (1.0 - smoothstep(TA_NEAR, TA_FAR, vAt.z)) * smoothstep(TA_PAST - 2.5, TA_PAST, vAt.z), 0.0, 1.0);
 }
