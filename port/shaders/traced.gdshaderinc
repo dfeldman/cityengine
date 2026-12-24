@@ -90,8 +90,6 @@ TrHit tr_march(vec3 o, vec3 d, float tmax) {
 }
 
 // ---- the sun: the shadow pictures near by, the grid beyond them ----
-const float TR_HILL = 0.985;        // steeper ground than this (the normal's upward part) starts its far sun ray clear of the grid's steps ...
-const float TR_HILL_AHEAD = 1.5;    // ... this many cells on
 float tr_sunSeen(vec3 p, vec3 n, bool soft) {
   float away = distance(p, tr_eye);
   for (int k = 0; k < 3; k++) {
@@ -103,9 +101,7 @@ float tr_sunSeen(vec3 p, vec3 n, bool soft) {
     return (texture(tr_shadow, vec4(uv, float(k), s.z)) * 2.0 + texture(tr_shadow, vec4(uv + vec2(r, 0.4 * r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(-r, -0.4 * r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(-0.4 * r, r), float(k), s.z)) + texture(tr_shadow, vec4(uv + vec2(0.4 * r, -r), float(k), s.z))) / 6.0;
   }
   if (away > 1500.0) return 1.0;
-  vec3 o = p + n * 0.9 + tr_sunDir * 0.3;
-  if (n.y > 0.3 && n.y < TR_HILL && dot(n, tr_sunDir) > 0.0) { int l = tr_in(0, ivec2(floor(p.xz / tr_cell(0)))) ? 0 : 1; o = p + n * 0.9 + tr_sunDir * (TR_HILL_AHEAD * tr_cell(l)); o.y = max(o.y, min(tr_ground(o.xz, o.y) + 0.3, o.y + TR_HILL_AHEAD * tr_cell(l))); }   // the grid's ground is a stair of cells: a hillside far off lay in the shade of its own steps (dark level lines on Marin's cliffs)
-  TrHit h = tr_march(o, tr_sunDir, 700.0); return h.kind == 0 || h.kind == 4 ? h.thru : 0.0;
+  TrHit h = tr_march(p + n * 0.9 + tr_sunDir * 0.3, tr_sunDir, 700.0); return h.kind == 0 || h.kind == 4 ? h.thru : 0.0;
 }
 
 // ---- light that has bounced: what a small white board at p, facing n, gets from everywhere but the sun itself ----

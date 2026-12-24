@@ -650,8 +650,7 @@ class Trains {
     for (Train& t : trains) t.role = Plain; wayAhead.clear(); rideWay.p.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
       stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (riderCar != boarded) { boarded = riderCar; lineEnd = false; me.wait = jsMin(me.wait, jsMax(+TR_BOARD_S, -me.spin.value_or(0) / M_PI * TR_SPIN_S)); me.held = me.still = 0; me.stoodAt = -1e9; } if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
-      { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.fill(); rideWay.bends(h); }
-      std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
+      layWay(me); std::vector<Point>& way = wayAhead; if (way.size() < 2) return;
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);
         for (size_t k = 1; k < way.size(); k++) if (jsHypot({p.x - way[k].x, p.z - way[k].z}) < 5 && u.x * (way[k].x - way[k - 1].x) + u.z * (way[k].z - way[k - 1].z) > 2) { t.role = Clear; t.wait = jsMin(t.wait, 1.5); break; } }
       return;
@@ -660,10 +659,15 @@ class Trains {
     if (jsHypot({at.x - stoodAt.x, at.z - stoodAt.z}) > 3) { stoodAt = at; stood = 0; called = -1; } else stood += dt; if (stood < TR_CALL_AFTER) return;
     for (Train& t : trains) { const Rail& r = rails[t.rail]; if (!r.dead && r.kind == 5) for (int e = 0; e < 2; e++) { const ProfPt& p = e ? r.points.back() : r.points[0]; if (jsHypot({p.x - at.x, p.z - at.z}) < 35 && std::fabs(t.s - (e ? r.length : 0)) > 3) t.role = Called; } }
     double bd = TR_CALL_NEAR; bool have = false; for (const Point& q : tramStops) { const double d = jsHypot({q.x - at.x, q.z - at.z}); if (d < bd) { bd = d; callAt = q; have = true; } } if (!have) return;
-    if (called >= 0) { Train& t = trains[called]; if (rails[t.rail].dead || (t.wait <= 0 && toCall(t) == INFINITY)) called = -1; else { t.role = Called; return; } }   // (gone by without him: the next one)
+    if (called >= 0) { Train& t = trains[called]; if (rails[t.rail].dead || (t.wait <= 0 && toCall(t) == INFINITY)) called = -1; else { t.role = Called; if (onNet(rails[t.rail]) && t.wait <= 0) layWay(t); return; } }   // (gone by without him: the next one)
     if (clock - putAt < 2) return; putAt = clock;
     double best = TR_CALL_MOST; for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; const Rail& r = rails[t.rail]; if (r.dead || (r.kind != 2 && r.kind != 3)) continue; const Point p = along(r.points, t.s); if (jsHypot({p.x - callAt.x, p.z - callAt.z}) > TR_CALL_MOST) continue; t.role = Called; plan(t); const double d = toCall(t); t.role = Plain; if (d < best) { best = d; called = (int)i; } }
     if (called < 0) called = setDown(); if (called >= 0) trains[called].role = Called;
+  }
+  /** the track before the rider's car, or the one that comes for him: people and cars get out of its way */
+  void layWay(const Train& me) {
+    { const TrainKind& k = *kindOf(rails[me.rail].kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.more = jsMin(4, jsMax(0, me.held - 0.8) * 1.2); rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); rideWay.p.push_back(p ? *p : Point{NAN, NAN}); if (!p && d > h + 8) break; } rideWay.fill(); rideWay.bends(h); }
+    for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; wayAhead.push_back(*p); }
   }
   /** metres along its way to the stop where he stands */
   double toCall(const Train& t) const { double best = INFINITY; eachStop(t, [&](double d, const Rail& r, double st) { if (d < 0 || d >= best) return; const Point p = along(r.points, st); if (jsHypot({p.x - callAt.x, p.z - callAt.z}) < 13) best = d; }); return best; }

@@ -8,14 +8,14 @@ const float TA_NEAR = 26.0;      // m from the eye: full until here, gone at the
 const float TA_FAR = 42.0;
 const float TA_PAST = 7.5;       // m from the eye: gone nearer than this, he rides over it
 const float TA_DAY = 0.86;       // how bright, as painted, by day and at full night
-const float TA_NIGHT = 0.36;
+const float TA_NIGHT = 0.42;
 const float TA_PULL = 0.6;       // m: drawn this much nearer than it lies, so that a crowned road does not cut it
 varying vec4 vTurn;
 varying vec3 vAt;   // across, to the tip, from the eye
 
 void vertex() {
-  vec4 p = PROJECTION_MATRIX * VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0);
-  vTurn = COLOR; vAt = vec3(UV, p.w); p.z *= 1.0 + TA_PULL / max(p.w, 1.0); POSITION = p;
+  vec4 v = VIEW_MATRIX * MODEL_MATRIX * vec4(VERTEX, 1.0), p = PROJECTION_MATRIX * v, q = PROJECTION_MATRIX * vec4(v.xyz * (1.0 - TA_PULL / max(length(v.xyz), 2.0 * TA_PULL)), 1.0);
+  vTurn = COLOR; vAt = vec3(UV, p.w); p.z = q.z / max(q.w, 1e-3) * p.w; POSITION = p;
 }
 
 void fragment() {
@@ -24,7 +24,7 @@ void fragment() {
   float head = 1.0 - smoothstep(-soft, soft, x - TA_HEAD * clamp(l / TA_HEAD_L, 0.0, 1.0)); head *= smoothstep(0.0, 0.25, l) * (1.0 - smoothstep(TA_HEAD_L, TA_HEAD_L + 0.2, l));
   vec3 c = vTurn.rgb * TA_DAY;
 #ifdef TRACED
-  c = tr_show(vTurn.rgb * mix(TA_DAY, TA_NIGHT, tr_night));
+  c = tr_lin(vTurn.rgb * mix(TA_DAY, TA_NIGHT, tr_night));   // (as painted: the baker multiplies a plain shader by tr_unexpose itself)
 #else
   c = bjs_lin(c);
 #endif

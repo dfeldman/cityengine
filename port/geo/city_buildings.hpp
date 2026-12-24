@@ -27,6 +27,7 @@
 #include "paris_grade.hpp"
 #include "passages.hpp"
 #include "passage_solid.hpp"
+#include "marin_houses.hpp"
 #include "stilts.hpp"
 #include "apart.hpp"
 #include "roofs.hpp"
@@ -166,7 +167,7 @@ struct BuildingCall {
   PackedBuilding b;                       // after sliverTamed (a copy)
   Ring ring;                              // simplifyRing(unpackPoints(b0.ring))
   double foot = 0;
-  std::string styleId;
+  std::string styleId; marin::Pick marin;   // (port) marin: the house's kind across the Golden Gate
   const Special* special = nullptr;
   std::optional<AppearanceLook> look;
   std::optional<double> height, minHeight;
@@ -249,14 +250,17 @@ inline std::vector<PassageEdge> passagesAt(BuildingsEnv& env, const PackedBuildi
   return pe;
 }
 /** (port) the piers of a house that starts above the street (stilts.hpp): what carries it already, and the ways that go under it */
-inline stilts::Plan stiltsOf(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double baseY, double foot) {
-  if (foot < stilts::FROM || foot > stilts::TO || ring.empty()) return {}; double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (const P2& p : ring) x0 = std::min(x0, p.x), x1 = std::max(x1, p.x), z0 = std::min(z0, p.z), z1 = std::max(z1, p.z);
+/** the other buildings and the ways within 12 m of an outline */
+inline void nearOf(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double baseY, std::vector<stilts::Under>& under, std::vector<through::Way>& ways) {
+  double x0 = 1e18, z0 = 1e18, x1 = -1e18, z1 = -1e18; for (const P2& p : ring) x0 = std::min(x0, p.x), x1 = std::max(x1, p.x), z0 = std::min(z0, p.z), z1 = std::max(z1, p.z);
   const auto far = [&](const auto& r) { double a = 1e18, c = 1e18, d = -1e18, e = -1e18; for (const auto& p : r) a = std::min(a, (double)p.x), d = std::max(d, (double)p.x), c = std::min(c, (double)p.z), e = std::max(e, (double)p.z); return a > x1 + 12 || d < x0 - 12 || c > z1 + 12 || e < z0 - 12; };
-  std::vector<stilts::Under> under; std::vector<through::Way> ways; const double T = env.city->TILE; const int tx = (int)std::floor(ring[0].x / T), tz = (int)std::floor(ring[0].z / T);
+  const double T = env.city->TILE; const int tx = (int)std::floor(ring[0].x / T), tz = (int)std::floor(ring[0].z / T);
   for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { const auto it = env.city->buildingsIn.find(tileKeyStr(tx + dx, tz + dz)); if (it == env.city->buildingsIn.end()) continue;
     for (const PackedBuilding& o : it->second) { if (o.id == b.id && o.minHeight.value_or(0) == b.minHeight.value_or(0)) continue; const auto r = unpackPoints(o.ring); if (r.size() < 3 || far(r)) continue; stilts::Under u; for (const XZ& p : r) u.ring.push_back({p.x, p.z}); const double y = o.baseY ? *o.baseY : env.heightAt(r[0].x, r[0].z); u.foot = y + o.minHeight.value_or(0) - baseY; u.top = y + (o.height ? *o.height : o.levels.value_or(2) * 3.2) - baseY; under.push_back(std::move(u)); } }
   for (const PackedEdge& e : env.nearEdges) { const auto r = unpackPoints(e.points); if (r.size() < 2 || far(r)) continue; through::Way w; for (const XZ& p : r) w.p.push_back({p.x, p.z}); w.half = e.width / 2; ways.push_back(std::move(w)); }
-  return stilts::plan(ring, foot, under, ways);
+}
+inline stilts::Plan stiltsOf(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double baseY, double foot) {
+  if (foot < stilts::FROM || foot > stilts::TO || ring.empty()) return {}; std::vector<stilts::Under> under; std::vector<through::Way> ways; nearOf(env, b, ring, baseY, under, ways); return stilts::plan(ring, foot, under, ways);
 }
 
 inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring& ring, double height) {
@@ -302,7 +306,9 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   c.look = look;
   // (a region with a post-war palette of its own draws its baked modern boxes as that: Paris, facade.ts PostwarDress)
   const std::string lookStyle = look && look->style ? *look->style : b.style;
-  const std::string styleId = lookStyle == "bauhaus" && !(look && look->style) && region.palettes.count("parismodern") ? "parismodern" : lookStyle;
+  if (!paris && !look && !special && !b.partOf && b.minHeight.value_or(0) < .5 && marin::here(ring[0].x, ring[0].z)) {   // (port) marin_houses.hpp
+    double lo = 1e18, hi = -1e18; for (const P2& p : ring) { const double h = heightAt(p.x, p.z); lo = std::min(lo, h); hi = std::max(hi, h); } c.marin = marin::pick(ring[0].x, ring[0].z, lookStyle, ringArea(b.ring), b.height.value_or(8), hi - lo, b.id); }
+  const std::string styleId = c.marin.kind ? c.marin.style : lookStyle == "bauhaus" && !(look && look->style) && region.palettes.count("parismodern") ? "parismodern" : lookStyle;
   c.styleId = styleId;
   // (a label's storey count wins, and the walls are kept within what that many storeys can be)
   const bool lvT = look && look->levels && *look->levels != 0;  // `lv` truthy
@@ -339,7 +345,8 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   }
   std::vector<Palette> own;
   const std::vector<Palette>* palp = nullptr;
-  if (!b.palette.isNull()) { own = {paletteFromJson(b.palette)}; palp = &own; }
+  if (c.marin.kind) { own = {c.marin.paint}; palp = &own; }
+  else if (!b.palette.isNull()) { own = {paletteFromJson(b.palette)}; palp = &own; }
   else if (const std::vector<Palette>* ap = areaPalettes(ring[0].x, ring[0].z, styleId)) palp = ap;
   else { auto it = region.palettes.find(styleId); if (it != region.palettes.end()) palp = &it->second; }
   Look pl; const Look* plp = nullptr;
@@ -385,11 +392,12 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     if (!b.roof.empty()) r.shape = b.roof;
     r.height = b.roofHeight; r.direction = b.roofDirection; r.colour = parisRoof; r.walled = paris;
     if (FRONTS && !paris && (b.roof.empty() || b.roof == "flat")) { double up = 0; const std::string s = sf_houses::roofOf(c.plan.style, c.ring, c.plan.height, b.id, up); if (!s.empty()) { r.shape = s; r.height = up; r.direction.reset(); } }   // (port)
+    if (c.marin.kind) { r.shape = c.marin.roof; r.direction.reset(); r.colour = rgb(c.marin.paint.roof); r.height = c.marin.roof == "flat" ? 0 : std::min(3.4, marin::breadth(c.ring) / 2 * c.marin.rise); if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; if (c.plan.top == "gable") c.plan.top = "cornice"; }
     c.roofSpec = r;
   }
   // (a label's dormers, or none where it saw none)
   c.roofscape = *region.roofscape;
-  c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
+  c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (!c.marin.kind || c.marin.kind == marin::SHOPS) && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
   if (c.skyline && c.plan.style == "victorian" && sf_rooftops::SFR_ON > .5 && sf_houses::hash01(b.id, 0x7a07) < sf_rooftops::SFR_OTHER) { if (c.plan.top == "gable") c.plan.top = "cornice"; if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; }   // (not every Victorian the same gable)
   if (look && look->dormers) c.roofscape.dormers = *look->dormers;
   if (!env.off.count("courts")) for (const Flat& h : b.holes) c.holes.push_back(ringOfXZ(h));
@@ -439,14 +447,19 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
         std::shared_ptr<through::Plan> thru;
         if (env.galleries) { if (c->plan.dress && c->plan.dress->postwar) c->plan.dress->postwar->inset = false;
           if (!(c->special && c->special->part == "canopy")) if (const auto pe = passagesAt(env, b, c->ring); !pe.empty()) { const FacesStreetFn& so = c->streetOf; const std::string& st = c->plan.style; thru = through::plan(c->ring, c->holes, pe, c->plan.height, [&so](int i) { return so && so(i).has_value(); }, st == "bauhaus" || st == "skyscraper" || st == "postwar" || (c->plan.dress && c->plan.dress->postwar)); } }
-        COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount();
+        ROOF_SAID = c->marin.kind && c->marin.paint.roof != "#7a4a34" && c->marin.paint.roof != "#74462f" ? (int)ROOF_KIND_SLATE : 0;   // (grey and brown shingles, or clay tiles)
+        COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount(); const size_t side0 = door_side::SIDE ? door_side::SIDE->marks.size() : 0;
         buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
-        COURT_ARCHES = false;
+        COURT_ARCHES = false; ROOF_SAID = 0;
         if (env.galleries && !c->special && out.vertexCount() > v0 && !c->plan.storeys.empty() && c->plan.storeys[0].y0 >= stilts::FROM) { const double y0 = c->plan.storeys[0].y0, sd = out.uvs2.empty() ? 0 : out.uvs2.back() - std::floor(out.uvs2.back()); const bool u2 = !out.uvs2.empty();
           if (const auto st = stiltsOf(env, b, c->ring, c->baseY, y0); !st.piers.empty()) { stilts::build(out, st, c->baseY + y0, rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (u2 && out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } } }
+        if (c->marin.kind && out.vertexCount() > v0) { const bool u2 = !out.uvs2.empty(); const double sd = u2 ? out.uvs2.back() - std::floor(out.uvs2.back()) : 0;   // the eaves and the deck
+          if (c->marin.kind != marin::SHOPS) marin::eaves(out, c->ring, c->marin, c->baseY + c->plan.height); std::vector<stilts::Under> under; std::vector<through::Way> ways; nearOf(env, b, c->ring, c->baseY, under, ways); const FacesStreetFn& so = c->streetOf;
+          marin::deck(out, c->ring, c->plan, c->marin, c->baseY, b.id, [&so](int i) { return so && so(i).has_value(); }, under, ways, [&](double x, double z) { return env.heightAt(x, z); });
+          marin::planting(out, c->ring, c->marin, b.id, [&so](int i) { return so && so(i).has_value(); }, under, ways, [&](double x, double z) { return env.heightAt(x, z); }, side0); while (u2 && out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } }
         if (thru && out.vertexCount() > v0) { const double sd = out.uvs2.back() - std::floor(out.uvs2.back()); through::build(out, *thru, c->baseY, rgb(c->plan.palette.wall), rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } }
       }
-    } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); if (!onError) throw; onError(*c, e); continue; }
+    } catch (const std::exception& e) { recordWalls(nullptr); setWallGround(nullptr); ROOF_SAID = 0; if (!onError) throw; onError(*c, e); continue; }
     recordWalls(nullptr);
     setWallGround(nullptr);
     // a pump canopy's columns: a pair or a row down its long axis, from the ground to its underside (city.ts:6972)

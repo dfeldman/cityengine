@@ -41,7 +41,7 @@ float as_line(vec2 p, float s, float seed) {
   return abs(a - 0.5) / max(length(vec2(b - a, c - a)) / h, 0.05);
 }
 // p: metres across (from the middle) and along; half_: the carriageway's half-width, 0 where it has none (a crossing); px: a pixel, m; track: in a wheel track; oily: where engines drip; w2: the place in the world
-AsOut as_look(vec2 p, float half_, float px, float track, float oily, float kerb_, vec2 w2) {
+AsOut as_look(vec2 p, float half_, float px, float track, float oily, float kerb_, float edge_, vec2 w2) {
   AsOut o; o.lean = vec2(0.0); float old_ = smoothstep(0.25, 0.7, tr_noise(w2 * 0.011 + 3.0)), tone = mix(AS_TONE_NEW, AS_TONE, old_), rough = 0.90, fine = 1.0;
   // trenches: across the street, or along one side of it; filled darker (new) or paler (old), a poured seam round them
   float seam = 0.0, own = 0.0; if (half_ > 1.5) {
@@ -76,7 +76,7 @@ AsOut as_look(vec2 p, float half_, float px, float track, float oily, float kerb
       float s = (1.0 - smoothstep(0.016, 0.038 + px, d)) * smoothstep(0.2, 0.55, tr_noise(w2 * 26.0) + 0.25), t = fract(h * 41.0) * 4.0; vec3 ink = t < 1.7 ? vec3(0.60, 0.13, 0.03) : t < 2.5 ? vec3(0.50, 0.03, 0.03) : t < 3.2 ? vec3(0.50) : vec3(0.05, 0.17, 0.45); c = mix(c, ink, 0.66 * s); } }
   // the gutter: soil, sand and black damp
   float dirt = kerb_ * smoothstep(0.15, 0.7, 0.55 * tr_noise(p * vec2(3.0, 0.8) + 9.0) + 0.6 * tr_noise(p * vec2(9.0, 5.0)) + 0.25 * kerb_ - 0.1); c = mix(c, AS_SOIL * (0.7 + 0.6 * s2), AS_DIRT * dirt); c *= 1.0 - 0.25 * kerb_ * kerb_;
-  if (half_ > 2.0 && px < 0.10) {   // an iron grate in the gutter
+  if (half_ > 2.0 && px < 0.10 && edge_ > 0.5) {   // an iron grate in the gutter (edge_: a real kerb stands here; two strips side by side have none between them)
     float sd = p.x > 0.0 ? 1.0 : 0.0, k = floor(p.y / AS_GRATE_M + 0.37 * sd), h = tr_hash(vec2(k, 57.0 + sd)), y = p.y - (k - 0.37 * sd + 0.2 + 0.6 * h) * AS_GRATE_M, x = half_ - abs(p.x) - AS_GRATE_X; vec2 e = vec2(0.20, 0.29) - abs(vec2(x, y)); float d = min(e.x, e.y); if (d > -0.05) { float in_ = smoothstep(-0.5 * px, 0.5 * px, d), n_ = 1.0 - smoothstep(0.008, 0.026, px), bar = abs(fract(y / 0.048) - 0.5) * 0.048, hole = (1.0 - smoothstep(0.010, 0.013 + px, bar)) * smoothstep(0.02, 0.03, d) * (1.0 - smoothstep(-0.012, -0.006, -abs(x))); c = mix(c * (1.0 - 0.4 * smoothstep(-0.05, 0.0, d)), vec3(0.070, 0.060, 0.052) * mix(0.62, 1.0 - 0.93 * hole, n_), in_); rough = mix(rough, 0.55, in_); o.lean *= 1.0 - in_; }
   }
   o.alb = max(c, vec3(0.008)); o.rough = clamp(rough, 0.35, 1.0); return o;

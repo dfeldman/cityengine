@@ -30,7 +30,7 @@ PvOut pv_look(vec2 p, vec2 f, vec2 w2, float side) {
     vec2 q = vec2((fract(b.x / sz.x) - 0.5) * sz.x, (fract(v) - 0.5) * sz.y), e = 0.5 * sz - abs(q); float rim = min(e.x, e.y), w = band_ ? 0.012 : 0.007;
     c = (fract(h * 31.0) < 0.2 ? vec3(1.07, 0.99, 0.92) : vec3(1.0, 1.0, 0.985)) * PV_GRANITE * (band_ ? 0.80 : 1.0) * (1.0 + 0.34 * (h - 0.5) * n); c *= 1.0 + 0.55 * sand * grain + 0.10 * soft + 0.14 * broad;
     float j = max(pv_joint(e.x, w, f.x), pv_joint(e.y, w, f.y)), near_ = 1.0 - smoothstep(0.004, 0.02, px); o.lean = vec2(e.x < e.y ? sign(q.x) : 0.0, e.x < e.y ? 0.0 : sign(q.y)) * (band_ ? 0.6 : 0.4) * (1.0 - smoothstep(0.003, band_ ? 0.028 : 0.012, rim)) * near_ + (vec2(h, fract(h * 7.0)) - 0.5) * 0.03 * n; c = mix(c, vec3(0.060, 0.056, 0.048), j * 0.75); o.rough = 0.80;
-  } else { AsOut a = as_look(p, 0.0, px, 0.0, 0.0, 0.0, w2 + 211.0); c = a.alb * PV_TAR; c = mix(vec3(dot(c, vec3(0.333))), c, 0.7); o.rough = a.rough; o.lean = a.lean * 0.6; o.tar = 1.0; }
+  } else { AsOut a = as_look(p, 0.0, px, 0.0, 0.0, 0.0, 0.0, w2 + 211.0); c = a.alb * PV_TAR; c = mix(vec3(dot(c, vec3(0.333))), c, 0.7); o.rough = a.rough; o.lean = a.lean * 0.6; o.tar = 1.0; }
 #endif
   // damp and old dirt, whatever slab it lies on; gum
   float d1 = tr_noise(w2 * 0.75 + 17.0) * 0.6 + tr_noise(w2 * 2.6 + 5.0) * 0.28 + tr_noise(w2 * 9.0) * 0.12, damp = smoothstep(0.58, 0.76, d1), dirt = smoothstep(0.42, 0.72, tr_noise(w2 * 0.31 + 91.0)); c *= 1.0 - PV_DAMP * damp; o.rough -= 0.10 * damp; c = mix(c, c * vec3(0.80, 0.77, 0.71), 0.6 * dirt);

@@ -92,7 +92,7 @@ inline TileBuild buildTileFull(City& c, const std::string& k, FurnitureOut& F, s
     if (!furnitureError) throw;
     *furnitureError = e.what();  // the ground sections stand without their street mesh (a caller that can draw the rest)
   }
-  bankedge::tile(c, T);      // (port: a low wall along drops, bank_edge.hpp; last, so that it sees what stands there already)
+  bankedge::tile(c, T); if (c.regionId == "san-francisco") searim::wall(T, *c.terrain, City::TILE);      // (port: a low wall along drops, bank_edge.hpp; last, so that it sees what stands there already)
   return T;
 }
 

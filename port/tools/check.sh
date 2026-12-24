@@ -5,7 +5,7 @@
 set -u
 cd "$(dirname "$0")/../.."
 J=${J:-4}
-CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src"
+CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src -Iport/geo/ride -Iport/geo/sim -Iport/engine/third_party/stb -Iport/engine/include -Iport/tools/people -Iport/engine/third_party/meshoptimizer/src -fno-access-control -w"
 LIBS=${LIBS:--lz}
 mkdir -p port/build
 # test name | args (one run per line); env prefix allowed
@@ -23,6 +23,14 @@ RUNS=(
   "aircraft_test|" "birds_test|" "critters_test|" "dogs_test|" "dogkit_test|" "far_clusters_test|" "golf_test|" "balloons_test|"
   "street_entertainers_test|spots cite-mini" "street_entertainers_test|spots paris-centre" "street_entertainers_test|spots san-francisco" "street_entertainers_test|props" "street_entertainers_test|layout" "street_entertainers_test|clips"
   "ferris_test|" "transit_test|" "tour_test|" "collide_test|" "trace_grid_test|paris-centre" "trace_grid_test|san-francisco" "free_rider_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
+  # tests of 23/24 December (the ones with a city argument run where public/ and data/ are: ".")
+  "arms_test|" "beach_life_test|" "cast_follow_test|" "cast_riding_test|" "cast_sitting_test|" "child_traffic_test|" "cloth_test|" "far_form_test|port/assets /tmp/far.ppm 380 240"
+  "fences_test|. paris-centre 48.8530 2.3400 900 2" "fences_test|. san-francisco 37.7760 -122.4330 900 2" "foot_low_test|san-francisco" "foot_low_test|paris-centre" "fpv_test|grips=1" "free_watch_test|"
+  "front_fences_test|. san-francisco 2" "CITY=san-francisco front_life_test|37.7600,-122.4200,300" "CITY=paris-centre front_life_test|48.8735,2.3400,300" "front_styles_test|. paris-centre"
+  "green_wave_test|" "hands_test|" "jam_test|paris-centre rand 30 0/1 1" "kerb_test|. san-francisco 2" "kerb_test|. paris-centre 2" "lane_doors_test|count san-francisco 37.7600 -122.4200 300"
+  "marin_test|37.7600,-122.4200,300" "mem_ladder_test|" "motion_test|" "night_lights_test|. san-francisco 2" "night_lights_test|. paris-centre 2" "paris_furniture_test|" "poi_bays_test|"
+  "pots_test|. san-francisco 2" "pots_test|. paris-centre 2" "ride_big_test|" "square_benches_test|" "street_rails_test|" "strollers_test|" "traffic_flow_test|" "trams_test|san-francisco" "trams_test|paris-centre"
+  "transit_speed_test|san-francisco streetcar 3" "transit_speed_test|san-francisco cable 3" "tsport_lm_test|" "us_furniture_test|" "waterfowl_test|public/cities/paris-centre paris" "works_test|. san-francisco 2" "works_test|. paris-centre 2"
 )
 # Runs that no longer say anything, with the reason: "test args: why"
 RETIRED=(
@@ -49,7 +57,8 @@ for r in "${RUNS[@]}"; do
   [ -f "port/tests/$t.cpp" ] || { echo "MISSING port/tests/$t.cpp"; fail=1; continue; }
   [ -n "${KEEP-}" ] && [ -x "port/build/$t" ] && continue
   rm -f "port/build/$t"
-  ( $CXX "port/tests/$t.cpp" $LIBS -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
+  X=""; [ $t = far_form_test ] && X="port/engine/third_party/meshoptimizer/src/*.cpp"
+  ( $CXX $X "port/tests/$t.cpp" $LIBS -o "port/build/$t" 2> "port/build/$t.err" || $CXX -std=c++20 $X "port/tests/$t.cpp" $LIBS -lpthread -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
 wait
@@ -59,14 +68,14 @@ one() {  # one run: its verdict goes to $2
   [ "$pre" != "$t" ] && env=${pre% *}
   if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error port/build/$t.err))"; return; fi
   log=$2.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
-  bash port/tools/capped.sh "${CHECK_MAX:-900}" 300 "$log" env $env "port/build/$t" $args; rc=$?; out=$(cat "$log")
+  bash port/tools/capped.sh "${CHECK_MAX:-900}" "${CHECK_IDLE:-300}" "$log" env $env "port/build/$t" $args; rc=$?; out=$(cat "$log")
   bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
   if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'
   else echo "ok    $env $t $args: $(echo "$out" | tail -1 | cut -c1-90)"; fi
 }
 mkdir -p port/build/check; n=0
 for r in "${RUNS[@]}"; do
-  n=$((n + 1)); ( one "$r" "port/build/check/$n" > "port/build/check/$n.txt" 2>&1 ) &
+  n=$((n + 1)); ( t0=$SECONDS; one "$r" "port/build/check/$n" > "port/build/check/$n.txt" 2>&1; echo "      [$((SECONDS - t0))s] $r" >> "port/build/check/$n.txt" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
 wait

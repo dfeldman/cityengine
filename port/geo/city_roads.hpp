@@ -8,6 +8,7 @@
 #include <atomic>
 #include <functional>
 #include <map>
+#include "sea_rim.hpp"
 #include "bank_close.hpp"
 #include "ribbon.hpp"
 #include "tune.hpp"
@@ -717,7 +718,7 @@ inline void buildCorridorEtc(City& c, TileBuild& T) {
     refineAtWalls(T.corridor, *c.terrain);
     { auto d = c.terrain->drapeSteps(T.corridor.positions); while (d.step()) {} }
     liftOnLids(c, T.corridor.positions);
-    if (c.regionId != "paris") { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
+    if (c.regionId != "paris") { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (c.regionId == "san-francisco") searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
     dropSteep(T.corridor, STREET_LAYER_MAX_GRADE);
     T.push("corridor:" + k, GROUP::corridor, "road:concrete:layer:corridor", std::move(T.corridor));
   }
@@ -859,7 +860,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
-  if (bankclose::ON && c.regionId != "paris") bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain);
+  if (bankclose::ON && c.regionId != "paris") { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif

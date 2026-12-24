@@ -46,7 +46,7 @@ TUNE(double, FILL_JUMP, 25);      // m in one step: the rider was put somewhere 
 TUNE(double, FILL_S, 2.5);        // s from the first street known near him: so long the pavements near him may fill in view, later nobody appears within SPAWN_BEYOND
 TUNE(double, FILL_WAIT, 40);      // s: that street is waited for so long at most
 TUNE(double, DECK_LONG, 150);     // PORT-ONLY (longDecks): a walk over water longer than this (Golden Gate, Bay Bridge path) has its own people, topped up round the rider
-TUNE(double, DECK_FOLK, 1.1); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
+TUNE(double, DECK_FOLK, 3); TUNE(double, DECK_CYCLE, 0.3); TUNE(double, DECK_RUN, 0.14); TUNE(double, DECK_EVERY, 1.5);   // times perKm; shares; s between looks
 TUNE(double, FILL_CLEAR, 4);      // m round him that stay free even then
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
@@ -214,7 +214,6 @@ class Crowd {
       fillAt = rider;
       if (fillUntil < 0 && fillClock < fillGiveUp) for (const RideEdge* e : edgesNear) if (walkable(*e) && nearest(e->points, rider).d < 40) { fillUntil = fillClock + FILL_S; break; }
     }
-    if (static const bool say = std::getenv("GP_DECKS") != nullptr; say) { static int n = 0; if (n++ % 200 == 0) { int decks = 0, on = 0; double m = 1e9, y = 0; for (const RideEdge* e : edgesNear) decks += longDeck(*e); for (auto& w : walkers) { const RideEdge* e = g.findEdge(w->edgeId); on += e && longDeck(*e); if (const double d = distance(w->at, rider); d < m) m = d, y = w->y ? *w->y : -999; } std::fprintf(stderr, "DECKS rider %.0f,%.0f near %zu decks %d walkers %zu on decks %d nearest %.0f m y %.1f long %d perKm %.0f\n", rider.x, rider.z, edgesNear.size(), decks, walkers.size(), on, m, y, (int)longDecks, cfg.perKm); } }
     const bool filling = fillNear && (fillUntil < 0 ? fillClock < fillGiveUp : fillClock < fillUntil);
     for (const RideEdge* ep : edgesNear) {
       const RideEdge& e = *ep;

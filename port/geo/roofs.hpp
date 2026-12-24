@@ -249,8 +249,10 @@ inline void skirt(MeshBuilder& out, const Ring& lower, const Ring& upper, double
 TUNE(int, ROOF_KIND_ZINC, 3); TUNE(int, ROOF_KIND_SLATE, 4); TUNE(int, ROOF_KIND_TILE, 5); TUNE(int, ROOF_KIND_FLAT, 6);
 TUNE(double, ROOF_TILE_RED, 1.18);    // a roof whose r exceeds g by this ratio (and b by 1.3x) is clay tile
 TUNE(double, ROOF_SLATE_ODDS, 0.35);  // of the grey pitched roofs, the share that is slate rather than zinc
+inline thread_local int ROOF_SAID = 0;   // (port) this covering whatever the odds, for one building (marin_houses.hpp)
 // roofs.ts:241
 inline int roofKindOf(const Ring& ring, const RoofSpec& spec) {
+  if (ROOF_SAID && spec.shape != "flat" && spec.height >= 0.3) return ROOF_SAID;
   if (spec.shape == "flat" || spec.height < 0.3) return ROOF_KIND_FLAT;
   const double r = spec.colour[0], g = spec.colour[1], b = spec.colour[2];
   if (r > g * ROOF_TILE_RED && r > b * 1.3) return ROOF_KIND_TILE;

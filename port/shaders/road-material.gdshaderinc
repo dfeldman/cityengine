@@ -460,16 +460,17 @@ void fragment() {
    */
 #if GRASS_GROUND > 0
   if (cliff > 1.5) {      // San Francisco's banks are bare ground with what grows wild on it, neither lawn nor cut stone: ice plant and dune grass by the ocean, scrub over brown rock on the hills
-    vec3 bn = normalize(cross(dFdx(vRel), dFdy(vRel))); float up_ = abs(bn.y), e_ = (tr_noise(vWorld.xz * 0.9) - 0.5) * 0.10, bank = 1.0 - smoothstep(BANK_STEEP, BANK_EASY, up_ + e_);
+    vec3 bn = normalize(cross(dFdx(vRel), dFdy(vRel))); float face_ = abs(bn.y), up_ = min(clamp(vNormal.y, 0.0, 1.0), face_ < 0.5 ? face_ : 1.0), e_ = (tr_noise(vWorld.xz * 0.9) - 0.5) * 0.10, bank = 1.0 - smoothstep(BANK_STEEP, BANK_EASY, up_ + e_);
     if (bank > 0.001) {
-      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), rock = 1.0 - smoothstep(0.42, 0.62, up_ + e_ * 1.5); vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
+      float sea = 1.0 - smoothstep(-8300.0, -8000.0, vWorld.x), soft_ = smoothstep(0.66, 0.80, up_ + e_), rock = 1.0 - smoothstep(mix(0.42, 0.56, sea), mix(0.62, 0.76, sea), up_ + e_ * 1.5);   // (by the sea sand lies on gentle ground only; a cliff is rock and scrub)
+      vec2 q_ = vWorld.xz + vWorld.y * vec2(0.53, 0.41);
       float big_ = tr_noise(q_ * 0.33), mid_ = tr_noise(q_ * 1.7), fine_ = tr_noise(q_ * 9.0), px_ = max(length(dFdx(vRel)), length(dFdy(vRel))), nearB = 1.0 - smoothstep(0.03, 0.15, px_);
-      vec3 al = mix(tr_lin(vec3(0.50, 0.43, 0.33)), tr_lin(vec3(0.70, 0.62, 0.48)), sea) * (0.78 + 0.44 * mid_), nm_ = bn * sign(bn.y + 1e-5); float ro_ = 0.95;
+      vec3 al = mix(tr_lin(vec3(0.50, 0.43, 0.33)), tr_lin(vec3(0.70, 0.62, 0.48)), sea * soft_) * (0.78 + 0.44 * mid_), nm_ = bn * sign(bn.y + 1e-5); float ro_ = 0.95;
       tr_lay(M_SOIL, 0.0, 0.8, 0.0, 0.0, 0.0, vWorld, dFdx(vWorld), dFdy(vWorld), nm_, al, nm_, ro_);
-      float bed = vWorld.y * 1.9 + big_ * 2.2 + vWorld.x * 0.35; al = mix(al, tr_lin(vec3(0.47, 0.41, 0.34)) * (0.62 + 0.5 * mid_ + 0.22 * smoothstep(0.35, 0.5, abs(fract(bed) - 0.5)) * nearB), rock * (1.0 - 0.4 * sea));      // greywacke in tilted beds
+      float bed = vWorld.y * 1.9 + big_ * 2.2 + vWorld.x * 0.35; al = mix(al, tr_lin(vec3(0.47, 0.41, 0.34)) * (0.62 + 0.5 * mid_ + 0.22 * smoothstep(0.35, 0.5, abs(fract(bed) - 0.5)) * nearB), rock * (1.0 - 0.4 * sea * soft_));      // greywacke in tilted beds
       float grows = smoothstep(0.40, 0.56, big_ * 0.62 + mid_ * 0.38 + 0.13 * sea - 0.16 * rock);
       vec3 scrub = mix(tr_lin(vec3(0.27, 0.31, 0.17)), tr_lin(vec3(0.42, 0.42, 0.25)), smoothstep(0.35, 0.7, tr_noise(q_ * 0.8 + 17.0))), ice = mix(tr_lin(vec3(0.34, 0.45, 0.20)), tr_lin(vec3(0.52, 0.30, 0.19)), smoothstep(0.55, 0.75, tr_noise(q_ * 0.6 + 31.0)) * 0.8); ice = mix(ice, tr_lin(vec3(0.66, 0.62, 0.40)), smoothstep(0.60, 0.72, tr_noise(q_ * 0.21 + 5.0)));
-      al = mix(al, mix(scrub, ice, sea) * mix(1.0, 0.55 + 0.9 * fine_, nearB), grows);
+      al = mix(al, mix(scrub, ice, sea * (0.25 + 0.5 * soft_)) * mix(1.0, 0.55 + 0.9 * fine_, nearB), grows);
       base = mix(base, pow(max(al, vec3(0.0)), vec3(1.0 / 2.2)), bank); lwOn *= 1.0 - bank;
     }
   } else
@@ -495,8 +496,11 @@ void fragment() {
 #if COBBLE > 0 || ASPHALT > 0
   {   // what the street is made of (setts.gdshaderinc, asphalt.gdshaderinc); all that follows lies on it
     float det = ux_.x * uy_.y - uy_.x * ux_.y; det = abs(det) < 1e-12 ? 1e-12 : det; rdU = normalize((gx_ * uy_.y - gy_ * ux_.y) / det + vec3(1e-7, 0.0, 0.0)); rdV = normalize((gy_ * ux_.x - gx_ * uy_.x) / det + vec3(0.0, 0.0, 1e-7));
-    float hw = lanes > 0.5 && vHalf > 0.5 ? vHalf : 0.0, tk = 0.0, oily = 0.0, kb = 0.0;
+    float hw = lanes > 0.5 && vHalf > 0.5 ? vHalf : 0.0, tk = 0.0, oily = 0.0, kb = 0.0, edge_ = 1.0;
     if (hw > 0.0) { float rl = abs(across) / hw, n_ = max(1.0, floor(hw / 3.4 + 0.35)), lx = fract(rl * n_); tk = (1.0 - smoothstep(0.05, 0.16, min(abs(lx - 0.27), abs(lx - 0.73)))) * (0.45 + 0.55 * tr_noise(vec2(along * 0.13, floor(rl * n_) * 5.0 + 23.0))); oily = 1.0 - smoothstep(0.03, 0.13, abs(lx - 0.5)); kb = 1.0 - smoothstep(0.15, 1.1, hw - abs(across) - (KERB == 2 ? 0.5 : 0.3)); }
+#if KERB > 0
+    edge_ = smoothstep(0.25, 0.65, vKerb); kb *= edge_;   // the gutter follows the kerb that is drawn, not every strip's edge (Geary: two strips met in mid-road)
+#endif
 #if COBBLE > 0
 #ifdef ST_KIND
     int stK = ST_KIND;
@@ -506,7 +510,7 @@ void fragment() {
     vec3 en = normalize(vNormal), ev = normalize(eye - vWorld); StOut so = st_look(stK, vec2(across, along), ux_, uy_, vec3(dot(ev, rdU), dot(ev, rdV), dot(ev, en)), vec3(dot(tr_sunDir, rdU), dot(tr_sunDir, rdV), dot(tr_sunDir, en)), tk, kb);
     base = pow(so.alb, vec3(1.0 / 2.2)); rdLean = so.lean; rdRough = so.rough; rdAo = so.ao; rdSun = so.sun; rdHigh = so.high; rdOff = so.off * so.near_; rdStone = 1.0 - so.tar;
 #else
-    AsOut ao_ = as_look(vec2(across, along), hw, 0.7 * length(fwidth(vRel.xz)), tk, oily, kb, vWorld.xz); base = pow(ao_.alb, vec3(1.0 / 2.2)); rdLean = ao_.lean; rdRough = ao_.rough;
+    AsOut ao_ = as_look(vec2(across, along), hw, 0.7 * length(fwidth(vRel.xz)), tk, oily, kb, edge_, vWorld.xz); base = pow(ao_.alb, vec3(1.0 / 2.2)); rdLean = ao_.lean; rdRough = ao_.rough;
 #endif
   }
 #endif
