@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 #include "kit.hpp"
+#include "../cliffs.hpp"
+#include "../rocks.hpp"
 #include "parts.hpp"
 #include "fit.hpp"
 #include "../jsnum.hpp"
@@ -28,11 +30,6 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
     return {base[0] * v, base[1] * v, base[2] * v};
   };
   const std::array<Rgb, 4> GREENS = {{{0.13, 0.22, 0.09}, {0.17, 0.26, 0.11}, {0.11, 0.19, 0.09}, {0.2, 0.28, 0.12}}};
-  auto both = [&](std::array<V3, 4> q, const V3& n, const Rgb& c) {  // :53
-    out.quad(q, n, UVQ, c, 0);
-    std::array<V3, 4> r = {{q[3], q[2], q[1], q[0]}};
-    out.quad(r, {-n[0], -n[1], -n[2]}, UVQ, c, 0);
-  };
   auto zAt = [](double x) -> double { return -3 + ((x + 26) / 48) * 6; };  // :58
   std::array<std::array<double, 3>, 3> tiers = {{{-28, -15, g(-28, zAt(-28)) + 0.6}, {-14, -1, g(-14, zAt(-14)) - 0.5}, {0, 12, g(0, zAt(0)) - 0.5}}};  // :60
   const double W = 8;
@@ -40,32 +37,24 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   for (size_t ti = 0; ti < tiers.size(); ti++) {  // :66
     const double x0 = tiers[ti][0], xf = tiers[ti][1], top = tiers[ti][2];
     const double next = ti + 1 < tiers.size() ? tiers[ti + 1][2] : g(xf + 4, zAt(xf + 4));
-    for (double x = x0; x <= xf; x += 2.1) {  // :69
-      for (double z = -W; z <= W; z += 2.2) {
-        k++;
-        const double cz = zAt(x) + z + (h(k, 1) - 0.5) * 0.8;
-        const double side = std::fabs(z) / W;
-        const double lift = side > 0.35 ? 0.6 + side * 3 * h(k, 2) : -0.25;
-        const double y1 = top + lift + (h(k, 3) - 0.5) * 0.4;
-        const double y0 = jsMin(g(x, cz) - 2.5 - h(k, 15) * 0.4, y1 - 0.5);
-        const double r = 1.4 + h(k, 7) * 0.8;
-        boxAlong(out, x + (h(k, 8) - 0.5) * 0.6, (y0 + y1) / 2, cz, r, (y1 - y0) / 2, r * (0.7 + h(k, 10) * 0.4), h(k, 13) * M_PI, rockC(k), ROCK_TAG);
-      }
-    }
-    for (double y = next - 0.5; y < top; y += 1.3) {  // :86
-      for (double z = -W + 1; z <= W - 1; z += 1.7) {
-        k++;
-        if (std::fabs(z) < 3) continue;
-        const double r = 1 + h(k, 7) * 1.1;
-        const double cx = xf + 0.2 + h(k, 2) * 1.6;
-        const double yy = y + (h(k, 11) - 0.5) * 0.8;
-        const double hh = r * (0.45 + h(k, 3) * 0.35);
-        boxAlong(out, cx, yy + hh, zAt(xf) + z + (h(k, 12) - 0.5) * 0.8, r, hh, r * (0.6 + h(k, 9) * 0.5), h(k, 14) * M_PI, rockC(k), ROCK_TAG);
-      }
+    // (port) G9: one jointed face instead of the boxes: the bed from behind to the lip, then over it and down to the next pool; the channel (|z| < 2.2) stays free for the water
+    const auto n2 = [](double a, double b, double scale) { return cliffs::patch(a + 400, b + 400, scale); };
+    const int NU = 18, NB = 6, NF = 8; const double lipZ = zAt(xf);
+    rocks::sheet(out, NU, NB + NF, ROCK_TAG, true, [&](double u, double v, V3& p, V3& c) {
+      const double z = (u * 2 - 1) * (W + 1), az = std::fabs(z), bank = jsMax(0, jsMin(1, (az - 2.0) / 1.6)), s = bank * bank * (3 - 2 * bank), vv = v * (NB + NF), jag = n2(z * 1.7, ti * 40 + vv * 0.9, 1.5) - 0.5;
+      const double reach = 0.5 + s * (0.5 + 1.6 * n2(z, ti * 31, 2.3)); double x, y;  // how far the face stands out from the lip's line
+      const double lift = -0.25 + s * (0.75 + (az / W) * 2.6 * n2(z + 9, ti * 17 + (vv <= NB ? vv : NB) * 2.0, 3.2));
+      if (vv <= NB) { const double t = vv / NB; x = x0 - 1.5 + (xf + reach * 0.75 - x0 + 1.5) * t + s * jag * 0.8; y = top + lift - (t == 0 ? 1.2 : 0) + s * jag * 0.3; }
+      else { const double t = (vv - NB) / NF, ledge = std::floor(t * 3.999) / 4; y = top + lift + (next - 0.7 - top - lift) * t + (t < 1 ? s * jag * 0.35 : 0); x = xf + reach * (0.8 + 0.5 * t) + s * (ledge * 1.1 + jag * 0.8) + (1 - s) * 0.12 * jag; }
+      const double cz = (vv <= NB ? zAt(x) : lipZ) + z; if (u == 0 || u == 1) y = jsMin(y, g(x, cz)) - 0.5;
+      const double wet = 1 - jsMax(0, jsMin(1, (az - 2.4) / 1.6)), tone = (0.86 + 0.3 * n2(x * 2, z * 2 + y * 3, 2.1)) * (1 - 0.42 * wet), weed = wet * 0.5 + (n2(x + 70, z + y, 2.6) > 0.62 ? 0.35 : 0);
+      const Rgb dry{0.36, 0.305, 0.25}, green{0.23, 0.27, 0.16}; for (int q = 0; q < 3; q++) c[q] = (dry[q] + (green[q] - dry[q]) * weed) * tone; p = {x, y, cz}; });
+    for (int n = 0; n < 12; n++) {  // and large stones bedded in it, at the banks and the foot
+      k++; const double sz = n % 2 ? 1 : -1, z = sz * (3.4 + h(k, 1) * (W - 3.4)), r = 0.9 + h(k, 2) * 0.9; const bool foot = n >= 8; const double x = foot ? xf + 2.2 + h(k, 3) * 1.2 : x0 + 1 + h(k, 3) * (xf - x0 - 1);
+      const double cz = zAt(x) + z, base = foot ? next : top + 0.3 + (std::fabs(z) / W) * 0.8; if (!foot && ti < 2 && std::fabs(x - xf + 2.5) < 2.2 && std::fabs(z) < 5) continue;  // the bridge
+      rocks::rock(out, x, cz, base - 0.9, base + r * (0.7 + 0.5 * h(k, 5)), r * 1.15, r * 0.95, h(k, 13) * M_PI, rockC(k), ROCK_TAG, k, rocks::LOW);
     }
     const double zc = zAt(xf);  // :99
-    both({{{xf + 0.4, next, zc - 2.8}, {xf + 0.4, next, zc + 2.8}, {xf + 0.4, top, zc + 2.8}, {xf + 0.4, top, zc - 2.8}}}, {1, 0, 0}, {0.2, 0.17, 0.14});
-    for (double sz : {-1.0, 1.0}) boxAlong(out, xf + 1.3, (next + top) / 2, zc + sz * 2.6, 1.2, (top - next) / 2, 0.4, 0, rockC(k + sz * 31), ROCK_TAG);  // :101
     out.quad({{{x0 + 2, top + 0.12, zAt(x0 + 2) + 1.2}, {xf + 0.9, top + 0.12, zc + 1.4}, {xf + 0.9, top + 0.12, zc - 1.4}, {x0 + 2, top + 0.12, zAt(x0 + 2) - 1.2}}}, {0, 1, 0}, UVQ, WATER, 0);  // :103
     {  // :103 the falls themselves, MOVING: each a sheet leaving the lip eastward, white where it lands
       const double rib0[2][2] = {{-0.8, 1.0}, {0.8, 0.7}}, rib1[1][2] = {{-0.2, 1.6}};

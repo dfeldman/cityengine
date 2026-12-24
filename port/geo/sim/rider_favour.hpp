@@ -32,6 +32,10 @@ TUNE(double, LANE_TURN, 0.1); TUNE(double, MINOR_WIDTH, 6);     // how much less
 TUNE(double, WEDGE_S, 5); TUNE(double, WEDGE_M, 2.5); TUNE(double, WEDGE_R, 4);   // he pedals and has come no further than so many m in so many s: the standing vehicles this near let him through (as the rail rider's stall valve, which a bike pushing to and fro never set off)
 
 /** the rider's way ahead, as the Navigator will take it (game/rider_ahead.hpp) */
+TUNE(double, TW_GIVE, 2.1);      // m to the kerb: cars before the tram the rider sits in give way by this
+TUNE(double, TW_GIVE_AT, 130);   // m before the tram: from there on they do
+TUNE(double, TW_HURRY, 14.5);    // m/s: what drives before it on its track drives at least as fast as this
+TUNE(double, TW_CREEP, 0.7);     // m/s sideways of a car that stands
 struct LightAhead { Id node = 0; double bearing = 0, dist = 0; };
 struct RiderAhead { std::vector<Point> path; std::vector<LightAhead> lights; void clear() { path.clear(); lights.clear(); } };
 }  // namespace sim

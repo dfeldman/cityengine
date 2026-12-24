@@ -49,6 +49,7 @@
 #include "covers.hpp"
 #include "tile_full.hpp"
 #include "ground_conform.hpp"
+#include "green_feet.hpp"
 #include "square_benches.hpp"
 #include "cafe_guests.hpp"
 #include "landmarks_port.h"
@@ -216,6 +217,7 @@ inline void addFurniture(TileGround& out, const std::string& name, std::vector<g
   for (const auto& q : marks) if (const float r = geo::postRadius(q.kind); r > 0) out.posts.push_back({(float)q.x, (float)q.z, r});   // people: San Francisco's pavement tables
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
   const auto make = [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind) + (kind == furn::PLAN ? "-" + std::to_string(out.parts.size()) : std::string()); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); };
+  { using namespace geo::fine; for (auto& q : marks) if (q.kind == SF_BIN || q.kind == USPS_BOX || q.kind == POSTE_BOX) { const double h = q.x * 5.3 + q.z * 2.9; const double t = .92 + .04 * pick(h + 2.1, 5); static const Tint G[3] = {{.085, .235, .145}, {.07, .20, .13}, {.055, .06, .062}}; const Tint c = q.kind == SF_BIN ? G[pick(h, 3)] : q.kind == USPS_BOX ? Tint{.055, .135, .36} : Tint{.94, .73, .05}; q.a = {c[0] * t, c[1] * t, c[2] * t}; } }   // (their paint takes stickers: STUCK)
   furn::parts(marks, make);
   if (city) for (const auto& q : marks) if (!geo::map_board::panesOf(q.kind).empty()) furn::plan(geo::map_board::build({q}, *city), q.x, q.z, make);   // the plan of the quarter on it
 }
@@ -903,7 +905,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
-      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); geo::land::marks(key, fineOnes); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); }
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); geo::feet::settle(T, *city, fineOnes); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); geo::land::marks(key, fineOnes); for (auto& q : fineOnes) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time

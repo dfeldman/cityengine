@@ -34,11 +34,13 @@ TUNE(double, TR_BRAKE_HARD, 5);      // m/s2, somebody steps before it
 TUNE(double, TR_BEND, 1.8);          // m/s2 sideways in a bend, at most
 TUNE(double, TR_STOP_S, 6.5);        // s at a stop
 TUNE(double, TR_END_S, 7);           // s at the end of the line
-TUNE(double, TR_SKIP, 0.5);          // share of stops where nobody gets on or off
+TUNE(double, TR_SKIP, 0.65);         // share of stops where nobody gets on or off
 TUNE(double, TR_SKIP_MOST, 900);     // m, further than this it does not go without a stop
 TUNE(double, TR_CLEAR, 300);         // m: cars this far before it on its track run on without stopping, a little faster
 TUNE(double, TR_CLEAR_MORE, 1.12);   // times its speed
 TUNE(double, TR_PATIENCE, 4);        // s it stands behind something in the street, then it goes on past
+TUNE(double, TR_PEOPLE_SEE, 24);     // m: people on the track further off than this are taken to be gone when it comes
+TUNE(double, TR_BESIDE, 0.6);        // m closer than the others it goes past a car that made way
 TUNE(double, TR_AHEAD, 270);         // m of track looked up before it (braking, stops, lights)
 TUNE(double, TR_CALL_AFTER, 3);      // s standing by a stop: from then on a car comes
 TUNE(double, TR_CALL_NEAR, 25);      // m from the stop
@@ -197,7 +199,8 @@ class Trains {
     double shift = 0; std::optional<double> spin;
     // PORT-ONLY (Trains::network): the way it came and the way it goes on, [behind, ahead]; metres since its last stop; its first line (the livery)
     struct Link { int rail = -1; int dir = 1; double enter = 0; };   // enter: where on that rail the join lies
-    Link back; std::vector<Link> path; bool ended = false; double askedAt = -1e9; int role = 0;   // path: the ways ahead; ended: no way beyond the last; role: Role
+    Link back; std::vector<Link> path; bool ended = false; double askedAt = -1e9; int role = 0; char lim = 0;   // lim: what its speed is held down by: s stop, b bend or the end, c car, w walker, t tram, r the rider, 0 nothing
+      // path: the ways ahead; ended: no way beyond the last; role: Role
     double since = 1e9; int home = -1; double cross = 0;   // cross: metres of a crossover still to run
     int stopsMade = 0;
   };
@@ -212,6 +215,7 @@ class Trains {
   std::vector<TransitBody> transitBodies;
   bool riderAboard = false;
   int riderCar = -1; bool askOff = false;   // PORT-ONLY: the car he sits in; he wants off: it stops at the next stop
+  std::vector<Point> wayAhead;              // PORT-ONLY: the track before his car, a point every 8 m: what drives there makes way (Traffic::clearWay)
   enum Role { Plain = 0, Mine = 1, Clear = 2, Called = 3 };
   const FreeWatch* watch = nullptr;  // PORT-ONLY: a free rider (free_watch.hpp): seen with his height and where he is going, and never waited for longer than TRAM_RELEASE
   std::function<std::optional<TrackDir>(const std::vector<ProfPt>&)> trackDirection;  // game.ts:1720; null function = none
@@ -390,7 +394,7 @@ class Trains {
           if (ahead >= -0.5 && ahead < brake && std::fabs(atS - t.last) > 1) brake = ahead;
         }
         const double A = net ? +TR_BRAKE : 0.9;
-        double target = jsMin(cruise, std::sqrt(2 * A * jsMax(0, brake))); if (fast) target = jsMin(target, bendsAndEnd(t, A));
+        double target = jsMin(cruise, std::sqrt(2 * A * jsMax(0, brake))); t.lim = target < cruise ? 's' : 0; if (fast) { const double b = bendsAndEnd(t, A); if (b < target) { target = b; t.lim = 'b'; } }
         const double patience = fast ? +TR_PATIENCE : watch && t.byRider ? TRAM_RELEASE : 20;
         if (street && t.held < patience) {
           Point head0 = along(rail.points, t.s);
@@ -402,7 +406,7 @@ class Trains {
           const double halfLen = vp.shadow[0] / 2;
           const double halfWid = vp.shadow[1] / 2;
           const double look = halfLen + 4 + (t.v * t.v) / (2 * A);
-          double gap = INFINITY, free = INFINITY; const double wide = net ? jsMax(40, look + 8) : 40, wideT = net ? jsMax(60, look + 16) : 60;   // free: the speed that keeps clear of what goes the same way
+          char who = 0, by = 0, byFree = 0; double gap = INFINITY, free = INFINITY; const double wide = net ? jsMax(40, look + 8) : 40, wideT = net ? jsMax(60, look + 16) : 60;   // free: the speed that keeps clear of what goes the same way
           struct PP { double x, z, d; };
           std::vector<PP> path;
           for (double d = 0; d <= look + 6; d += net && d > 20 ? 2 : 1) {
@@ -416,7 +420,8 @@ class Trains {
           auto consider = [&](double x, double z, double hl, double hw, double lead = 0) {
             for (const PP& p : path) {
               if (p.d < halfLen * 0.5) continue;
-              if (jsHypot({x - p.x, z - p.z}) < halfWid + jsMin(hw, hl) + 0.3) { const double g = p.d - halfLen - hl * 0.5; if (lead > 0.5) { free = jsMin(free, std::sqrt(lead * lead + 2 * A * jsMax(0, g - 4))); if (g > 4) return; } gap = jsMin(gap, g); return; }
+              if (fast && who == 'w' && p.d > halfLen + TR_PEOPLE_SEE) return;
+              if (jsHypot({x - p.x, z - p.z}) < halfWid + jsMin(hw, hl) + 0.3 - (fast ? who == 'c' ? +TR_BESIDE : who == 'w' ? 0.2 : 0 : 0)) { const double g = p.d - halfLen - hl * 0.5; if (lead > 0.5) { const double f = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 4)); if (f < free) { free = f; byFree = who; } if (g > 4) return; } if (g < gap) { gap = g; by = who; } return; }
             }
           };
           if (watch) {
@@ -424,16 +429,16 @@ class Trains {
             if (!riderAboard && w.rider.on && w.level(std::isfinite(t.seenY) ? std::optional<double>(t.seenY) : std::nullopt)) for (double s : FREE_LOOK_T) if (s == 0 || !w.standing()) consider(b.x + w.vx * s, b.z + w.vz * s, b.halfLen, b.halfWid + 0.15);
             t.byRider = gap < INFINITY;
           } else if (!riderAboard) consider(at.x, at.z, 0.9, 0.3);
-          for (const Obst& v : vehicles) if (std::fabs(v.x - head0.x) < wide && std::fabs(v.z - head0.z) < wide) consider(v.x, v.z, v.len / 2, v.wid / 2, net ? v.v * (jsSin(v.heading) * ux + jsCos(v.heading) * uz) : 0);
-          for (const Obst& w : walkers) if (std::fabs(w.x - head0.x) < 30 && std::fabs(w.z - head0.z) < 30) consider(w.x, w.z, 0.3, 0.3);
-          const std::string pre = std::to_string(ti) + ":";
+          who = 'c'; for (const Obst& v : vehicles) if (std::fabs(v.x - head0.x) < wide && std::fabs(v.z - head0.z) < wide) consider(v.x, v.z, v.len / 2, v.wid / 2, net ? v.v * (jsSin(v.heading) * ux + jsCos(v.heading) * uz) : 0);
+          who = 'w'; for (const Obst& w : walkers) if (std::fabs(w.x - head0.x) < 30 && std::fabs(w.z - head0.z) < 30) consider(w.x, w.z, 0.3, 0.3);
+          who = 't'; const std::string pre = std::to_string(ti) + ":";
           for (const TransitBody& o : others) {
             if (o.id.compare(0, pre.size(), pre) == 0 || std::fabs(o.x - head0.x) > wideT || std::fabs(o.z - head0.z) > wideT) continue;
             if (net) { if (jsCos(o.heading - jsAtan2(ux, uz)) < -0.5) continue; consider(o.x, o.z, o.len / 2, o.wid / 2 - 0.6, o.speed * jsCos(o.heading - jsAtan2(ux, uz))); continue; }   // (the one on the track beside passes)
             consider(o.x, o.z, o.len / 2, o.wid / 2);
           }
-          if (gap < INFINITY) target = jsMin(target, std::sqrt(2 * A * jsMax(0, gap - 1.5)));
-          target = jsMin(target, free);
+          if (gap < INFINITY) { const double g = std::sqrt(2 * A * jsMax(0, gap - 1.5)); if (g < target) { target = g; t.lim = by; } }
+          if (free < target) { target = free; t.lim = byFree; }
           t.held = target < 0.2 && gap < INFINITY ? t.held + dt : 0;
         } else if (t.held >= patience) {
           t.held = t.held + dt;
@@ -592,10 +597,10 @@ class Trains {
   /** who runs fast: the rider's car, those before it on its track; and when he stands at a stop, one that comes for him */
   Point stoodAt{1e9, 1e9}, callAt{1e9, 1e9}; double stood = 0, putAt = -1e9; int called = -1;
   void roles(double dt, Point at) {
-    for (Train& t : trains) t.role = Plain;
+    for (Train& t : trains) t.role = Plain; wayAhead.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
       stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
-      std::vector<Point> way; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
+      std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);
         for (size_t k = 1; k < way.size(); k++) if (jsHypot({p.x - way[k].x, p.z - way[k].z}) < 5 && u.x * (way[k].x - way[k - 1].x) + u.z * (way[k].z - way[k - 1].z) > 2) { t.role = Clear; t.wait = jsMin(t.wait, 1.5); break; } }
       return;

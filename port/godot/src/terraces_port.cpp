@@ -1,5 +1,6 @@
 // terraces_port.cpp — see terraces_port.h. Counterpart: render/terraces.ts terracesLayer.build (geo/terraces.hpp).
 #include "../../geo/green_places.hpp"
+#include "../../geo/pots.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "terraces_port.h"
 #include "quality.h"
@@ -44,7 +45,7 @@ void TerracesBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   if (!own) return;
   if (furn::on() && !envOn("GP_NOGREENS")) {   // pots before shops, weeds at the walls: both cities
     std::vector<const geo::PackedEdge*> near; std::set<double> once; for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const geo::TileData* t = m.tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : t->edges) if (once.insert(e.id).second) near.push_back(&e);
-    geo::Terrain& te = *m.city->terrain; geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (geo::greens::lib().ok) g.boxes = geo::greens::onBalconies(g.marks, rails); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
+    geo::Terrain& te = *m.city->terrain; geo::greens::Places g = geo::greens::places(*own, near, [&te](double x, double z) { return te.heightAt(x, z); }); if (geo::greens::lib().ok) g.boxes = geo::greens::onBalconies(g.marks, rails); const int ours = envOn("GP_OLDPOTS") ? 0 : geo::pots::restyle(g.marks, m.on); if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[pots] %s: %d of ours\n", key.c_str(), ours); geo::pots::row(g.marks, [&te](double x, double z) { return te.heightAt(x, z); }, near.empty() ? 1e9 : near[0]->points[0], near.empty() ? 1e9 : near[0]->points[1]); if (!g.marks.empty()) addFurniture(out, "greens:" + key, g.marks);
     if (m.debug || envOn("GP_TERDEBUG")) std::fprintf(stderr, "[greens] %s: %d pots, %d weeds, %d boxes on %zu balconies\n", key.c_str(), g.pots, g.weeds, g.boxes, rails.size());
   }
   if (!m.on) return;   // (San Francisco has the greens only)

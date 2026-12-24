@@ -9,6 +9,9 @@ const float FU_FLAKE = 0.50;      // pieces older than this (0 new .. 1) have lo
 const float FU_RUST = 0.62;       // how much noise it takes to rust; lower: more rust
 const float FU_WEAR = 0.85;       // how bare the edges of old pieces are, 0 .. 1
 const float FU_STICK = 0.26;      // the share of the sticker places on a cabinet, news box or big bin that are taken, on the most used ones
+const float FU_BOX_RUST = 0.09;   // sheet-metal boxes (STUCK) rust this much later than the rest
+const float FU_BOX_FLAKE = 0.45;  // and keep this share of the paint that would flake
+const float FU_FILL = 0.62;       // how high a clear bag is full, m, give or take
 const float FU_NUM_W = 0.030;     // a house number's digit, m wide
 varying vec4 vA;    // local place, surface
 varying vec4 vB;    // colour, a number of its own for every piece
@@ -17,10 +20,11 @@ varying vec3 vL; varying vec4 vX;                    // the local normal; the pi
 vec3 bits565(float w) { return vec3(floor(w / 2048.0) / 31.0, mod(floor(w / 32.0), 64.0) / 63.0, mod(w, 32.0) / 31.0); }
 void vertex() {
   float k = floor(COLOR.r * 255.0 + 0.5); vA = vec4(VERTEX, k); vC = bits565(INSTANCE_CUSTOM.w);
-  vec3 c = COLOR.gba; if (k == 1.0 || k == 12.0 || k == 14.0 || k == 17.0 || k == 18.0 || k == 26.0 || k == 28.0) c = INSTANCE_CUSTOM.rgb; if (k == 2.0) c = vC;
+  vec3 c = COLOR.gba; bool gone = false; if (k == 29.0) { gone = floor(COLOR.g * 4.0) != floor(fract(sin(dot(floor(MODEL_MATRIX[3].xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453 * 3.0) * 4.0); c = vec3(COLOR.b, COLOR.a, COLOR.a); vA.w = 27.0; }   // SOME: on one piece in four
+  if (k == 1.0 || k == 12.0 || k == 14.0 || k == 17.0 || k == 18.0 || k == 26.0 || k == 28.0) c = INSTANCE_CUSTOM.rgb; if (k == 2.0) c = vC;
   vec3 o = MODEL_MATRIX[3].xyz; vB = vec4(c, fract(sin(dot(floor(o.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453));
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(VERTEX, 1.0); vP = q.xyz; vN = mat3(w) * NORMAL; vL = NORMAL; vec3 x = normalize(w[0].xyz), z = normalize(w[2].xyz); vX = vec4(x.x, x.z, z.x, z.z);
-  POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q;
+  POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q; if (gone) POSITION = vec4(0.0, 0.0, 0.0, 1.0);
 }
 float fu_bar(vec2 p, vec2 a, vec2 b) { vec2 d = b - a, q = p - a; return length(q - d * clamp(dot(q, d) / max(dot(d, d), 1e-6), 0.0, 1.0)); }
 float fu_digit(vec2 p, int n) {   // distance to a digit's strokes; it stands 1 wide and 1.7 high about the origin
@@ -42,13 +46,13 @@ void fragment() {
   float k = floor(vA.w + 0.5); vec3 ng = normalize(vN), v = normalize(tr_eye - vP), nl = normalize(vL); if (dot(ng, v) < 0.0) { ng = -ng; nl = -nl; }
   float dist = length(tr_eye - vP), near = 1.0 - smoothstep(12.0, 40.0, dist), scan = 1.0 - smoothstep(FU_NEAR0, FU_NEAR1, dist), blot = tr_noise(vA.xz * 9.0 + vA.y * 7.0 + vB.w * 50.0), foot = smoothstep(0.35, 0.0, vA.y) * (0.4 + 0.6 * blot), old = fract(vB.w * 7.31);
   vec3 p = vA.xyz, gx = dFdx(p), gy = dFdy(p), a = abs(nl), ax = a.y > max(a.x, a.z) ? vec3(0.0, sign(nl.y), 0.0) : a.x > a.z ? vec3(sign(nl.x), 0.0, 0.0) : vec3(0.0, 0.0, sign(nl.z)), n = nl; vec2 flat_ = a.y > max(a.x, a.z) ? p.xz : a.x > a.z ? p.zy : p.xy;
-  float bend = length(fwidth(normalize(vL))) / max(length(fwidth(p)), 1e-5), worn = smoothstep(45.0, 130.0, bend) * scan * smoothstep(0.30, 0.62, tr_noise(p.xz * 31.0 + p.y * 23.0 + vB.w * 40.0) * 0.6 + 0.35 * old + 0.12 * smoothstep(0.5, 0.0, p.y)) * FU_WEAR;   // 1/m: only small roundings bend so; there paint goes first
+  float bend = length(fwidth(normalize(vL))) / max(length(fwidth(p)), 1e-5), worn = (k == 28.0 ? 0.85 * smoothstep(9.0, 48.0, bend) : smoothstep(45.0, 130.0, bend)) * scan * smoothstep(0.30, 0.62, tr_noise(p.xz * 31.0 + p.y * 23.0 + vB.w * 40.0) * 0.6 + 0.35 * old + 0.12 * smoothstep(0.5, 0.0, p.y)) * FU_WEAR;   // 1/m: only small roundings bend so; there paint goes first
   vec3 c = tr_lin(vB.rgb); TrMat m = tr_mat(c, 0.6);
   if (k < 2.5 || k == 14.0 || k == 5.0 || k == 28.0) {   // paint baked on steel, or thick on cast iron: scratches and dents, flakes gone on the old ones, rust from the foot up and in streaks, dust near the ground
     bool cast = k > 2.5 && k < 27.0; m.alb = c * (0.92 + 0.16 * blot); m.rough = (cast ? 0.5 : 0.42) + 0.14 * blot; m.metal = k == 5.0 ? 0.1 : 0.0; float r = m.rough; vec3 b = m.alb;
     if (scan > 0.01) {
-      tr_lay(M_METAL_PAINT, 0.7, 0.55 * scan, (cast ? 0.6 : 0.35) * scan, 0.0, vB.w, p, gx, gy, ax, b, n, r); float box = k == 28.0 ? 1.0 : 0.0, f = smoothstep(FU_FLAKE, 1.0, old) * (1.0 - 0.8 * box); if (f > 0.02) tr_lay(M_METAL_FLAKE, 0.8, 0.85 * f * scan, 0.5 * f * scan, 0.0, vB.w + 0.3, p, gx, gy, ax, b, n, r);
-      float rust = smoothstep(FU_RUST + 0.16 * box, FU_RUST + 0.10 + 0.16 * box, tr_noise(flat_ * 17.0 + vB.w * 90.0) * 0.5 + tr_noise(flat_ * 61.0) * 0.22 + 0.34 * foot * old + 0.10 * old) * scan; if (rust > 0.01) tr_lay(M_RUST, 0.6, 0.9 * rust, 0.6 * rust, rust, vB.w, p, gx, gy, ax, b, n, r);
+      tr_lay(M_METAL_PAINT, 0.7, 0.55 * scan, (cast ? 0.6 : 0.35) * scan, 0.0, vB.w, p, gx, gy, ax, b, n, r); float box = k == 28.0 ? 1.0 : 0.0, f = smoothstep(FU_FLAKE, 1.0, old) * (1.0 - FU_BOX_FLAKE * box); if (f > 0.02) tr_lay(M_METAL_FLAKE, 0.8, 0.85 * f * scan, 0.5 * f * scan, 0.0, vB.w + 0.3, p, gx, gy, ax, b, n, r);
+      float rust = smoothstep(FU_RUST + FU_BOX_RUST * box, FU_RUST + 0.10 + FU_BOX_RUST * box, tr_noise(flat_ * 17.0 + vB.w * 90.0) * 0.5 + tr_noise(flat_ * 61.0) * 0.22 + 0.34 * foot * old + 0.10 * old) * scan; if (rust > 0.01) tr_lay(M_RUST, 0.6, 0.9 * rust, 0.6 * rust, rust, vB.w, p, gx, gy, ax, b, n, r);
       float run = tr_noise(vec2(flat_.x * 70.0, flat_.y * 2.6) + vB.w * 30.0); b = mix(b, b * vec3(0.72, 0.52, 0.36), smoothstep(0.66, 0.95, run) * 0.55 * old * scan * step(a.y, 0.6));
     }
     b = mix(b, mix(vec3(0.20, 0.19, 0.18), vec3(0.11, 0.045, 0.02), smoothstep(0.45, 0.7, tr_noise(p.xy * 40.0 + p.z * 40.0)) * 0.7), worn); r = mix(r, 0.5, worn); m.metal = max(m.metal, 0.5 * worn);
@@ -57,7 +61,7 @@ void fragment() {
       if (h < FU_STICK * (0.25 + old) && p.y > 0.35) { q += (vec2(h1, h2) - 0.5) * 0.05; float t = (h3 - 0.5) * 0.8; q = mat2(vec2(cos(t), sin(t)), vec2(-sin(t), cos(t))) * q; vec2 s = vec2(mix(0.020, 0.046, h2), mix(0.016, 0.036, h1)), e = s - abs(q); float d = h1 > 0.6 ? s.y - length(q) : min(e.x, e.y), px = max(fwidth(p.y) + fwidth(p.x) + fwidth(p.z), 1e-5), torn = smoothstep(0.62, 0.66, tr_noise(q * 60.0 + h * 90.0) * 0.8 + 0.25 * h3), on = clamp(d / px + 0.5, 0.0, 1.0) * scan;
         vec3 ink = 0.04 + 0.62 * pow(0.5 + 0.5 * cos(6.2832 * (vec3(h3) + vec3(0.0, 0.33, 0.67))), vec3(2.0)); ink = mix(ink, vec3(dot(ink, vec3(0.333))), 0.35 + 0.4 * h2); float mark_ = step(0.55, tr_noise(q * vec2(70.0, 160.0) + h1 * 50.0)) * step(0.005, d); vec3 s_ = mix(vec3(0.60, 0.59, 0.55), mix(ink, vec3(0.55), mark_ * 0.8), step(0.003, d)); s_ = mix(s_, vec3(0.50, 0.48, 0.43), torn); b = mix(b, s_ * (0.75 + 0.25 * blot), on * (1.0 - torn * step(0.5, h2))); r = mix(r, 0.55, on); }
     }
-    m.alb = mix(b, vec3(0.13, 0.115, 0.09), 0.35 * foot); m.rough = r; m.coat = 0.35 * (1.0 - 0.6 * old);
+    m.alb = mix(b, vec3(0.13, 0.115, 0.09), (k == 28.0 ? 0.6 : 0.35) * foot); m.rough = r; m.coat = 0.35 * (1.0 - 0.6 * old);
   } else if (k < 3.5 || (k > 24.5 && k < 26.5)) {   // boards: bare and oiled (3), painted (25), a door in its own paint (26). The grain runs along x (a bench), up a door
     bool up = k == 26.0; vec3 b = c * (0.92 + 0.14 * blot), q = up ? p : p.yxz, qx = up ? gx : gx.yxz, qy = up ? gy : gy.yxz, qn = up ? ax : ax.yxz, nn = up ? n : n.yxz; float r = k < 3.5 ? 0.6 : 0.42;
     if (k < 3.5) { vec2 g = a.x > 0.7 ? vec2(vA.z, vA.y) : vec2(vA.x, vA.y + vA.z * 0.9); float e = tr_noise(vec2(g.x * 3.0, g.y * 95.0) + vB.w * 30.0); b *= mix(1.0, 0.78 + 0.40 * e, 0.35 + 0.65 * near * (1.0 - scan * 0.5)); if (scan > 0.01) tr_lay(M_WOOD_GREY, 0.8, 0.8 * scan, 0.5 * scan, 0.25 * old * scan, vB.w, q, qx, qy, qn, b, nn, r); }
@@ -70,7 +74,12 @@ void fragment() {
   else if (k < 8.5) { m.alb = c * (0.6 + 0.8 * tr_noise(vA.xz * 70.0)); m.rough = 0.95; float r = 0.95; if (scan > 0.01) tr_lay(M_SOIL, 0.5, 0.9 * scan, 0.7 * scan, 0.0, vB.w, p, gx, gy, ax, m.alb, n, r); }   // soil
   else if (k < 9.5) { m.alb = c * mix(0.75 + 0.5 * tr_noise(vA.xz * 26.0 + vA.y * 31.0), 0.8 + 0.4 * tr_noise(vA.xy * 60.0 + vA.z * 40.0), near); m.rough = 0.55; m.ao = mix(0.45, 1.0, smoothstep(0.55, 0.95, vA.y)); }   // leaves
   else if (k < 10.5) { m.alb = c * (0.94 + 0.12 * blot) + vec3(0.02) * foot; m.rough = 0.5 + 0.12 * tr_noise(flat_ * 130.0) * near; }   // plastic, rubber
-  else if (k < 11.5) { m.alb = c * (0.55 + 0.45 * smoothstep(0.2, 0.75, vA.y + 0.15 * blot)) * mix(vec3(0.75, 0.70, 0.62), vec3(1.0), smoothstep(0.35, 0.6, vA.y + 0.2 * blot)); m.rough = 0.25; m.coat = 0.7; vec2 cr = vec2(tr_noise(flat_ * vec2(34.0, 9.0) + vB.w * 9.0), tr_noise(flat_ * vec2(30.0, 11.0) + 17.0)) - 0.5; n = normalize(n + vec3(cr.x, 0.0, cr.y) * 0.9 * near); }   // a clear sack in folds, what is in it showing dimly
+  else if (k < 11.5) {   // clear film in folds, pressed against what is in it; empty above that
+    float fill = FU_FILL + 0.18 * (vB.w - 0.5) + 0.05 * sin(atan(p.z, p.x) * 2.0 + vB.w * 20.0), t = atan(p.z, p.x) * 0.19; vec2 g = vec2(t, p.y) / 0.062 + vB.w * 31.0, i = floor(g), at = i; float d0 = 9.0, d1 = 9.0;
+    for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = i + vec2(float(x), float(y)), q = o + vec2(tr_hash(o), tr_hash(o + 5.7)) - g; q.y *= 0.6 + tr_hash(o + 9.1); float d = dot(q, q); if (d < d0) { d1 = d0; d0 = d; at = o; } else d1 = min(d1, d); }
+    float h = tr_hash(at + 3.3), h1 = tr_hash(at + 21.0), gap = smoothstep(0.0, 0.16, d1 - d0); vec3 it = h < 0.34 ? vec3(0.42, 0.40, 0.36) : h < 0.56 ? vec3(0.22, 0.13, 0.065) : h < 0.68 ? vec3(0.34, 0.03, 0.025) : h < 0.78 ? vec3(0.03, 0.10, 0.24) : h < 0.88 ? vec3(0.05, 0.17, 0.05) : vec3(0.36, 0.25, 0.04);
+    it *= (0.6 + 0.6 * h1) * mix(0.18, 1.0, gap); float in_ = smoothstep(fill + 0.012, fill - 0.012, p.y), rim = smoothstep(0.895, 0.925, p.y); vec3 film = c * mix(0.20, 0.38, rim); m.alb = mix(film, it * mix(vec3(1.0), c, 0.35) + c * 0.035, in_);
+    vec2 cr = vec2(tr_noise(vec2(t * 95.0, p.y * 9.0) + vB.w * 9.0), tr_noise(vec2(t * 60.0, p.y * 26.0) + 17.0)) - 0.5; m.alb += c * 0.16 * smoothstep(0.24, 0.42, abs(cr.x)) * near; n = normalize(n + vec3(cr.x, cr.y * 0.5, cr.y) * 0.9 * near); m.rough = 0.22; m.coat = 0.8; }
   else if (k < 12.5) {   // woven cane: strands over and under, the second colour in every third
     vec2 g = vec2(vA.x, a.y > 0.6 ? vA.z : vA.y) * 90.0, i = floor(g), f = fract(g) - 0.5; float over = mod(i.x + i.y, 2.0), e = over > 0.5 ? abs(f.y) : abs(f.x); bool two = mod(i.x, 3.0) < 0.5 && mod(i.y, 3.0) < 0.5;
     vec3 b = two ? tr_lin(vC) : c; m.alb = mix(mix(c, tr_lin(vC), 0.111), b * (1.15 - 0.75 * smoothstep(0.25, 0.5, e)), near); m.rough = 0.45; m.coat = 0.25;

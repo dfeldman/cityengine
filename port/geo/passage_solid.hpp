@@ -24,6 +24,7 @@ TUNE(double, ROW_LEAST, 10.0);      // ... for at least this long
 TUNE(double, SHADE, 0.80);         // the walls inside, of the front's colour
 TUNE(double, CORNER, 0.35);         // a hole keeps this much of its wall at a corner
 TUNE(double, HOLE_LEAST, 1.3);      // what is left narrower is no hole
+TUNE(double, BESIDE, 0.90);        // a wall this parallel (cosine) to a way is beside it, not across it
 constexpr int COURT = 1000;        // wall i of court k is number COURT * (k + 1) + i
 constexpr int ARC = 10;
 
@@ -113,6 +114,14 @@ inline void mouth(const Tool& T, const P2& a, const P2& b, const Arch& h, bool b
   T.q({at(l, -REVEAL, -0.4), at(h.t - h.half, -REVEAL, -0.4), at(h.t - h.half, -REVEAL, up), at(l, -REVEAL, up)}, back, in); T.q({at(h.t + h.half, -REVEAL, -0.4), at(r, -REVEAL, -0.4), at(r, -REVEAL, up), at(h.t + h.half, -REVEAL, up)}, back, in);
   for (size_t i = 2; i + 1 < o.size(); i++) T.q({at(o[i - 1][0], -REVEAL, o[i - 1][1]), at(o[i][0], -REVEAL, o[i][1]), at(o[i][0], -REVEAL, up), at(o[i - 1][0], -REVEAL, up)}, back, in);
 }
+/** a way that runs along a wall nearer than its own half width: how far the wall is to that side of `c` (n: the unit normal to that side), INFINITY when none is; a wall open there does not count */
+inline double wallBeside(const Plan& P, const P2& c, const P2& n, double half) {
+  double best = INFINITY; for (int k = -1; k < (int)P.courts.size(); k++) { const Ring& r = k < 0 ? P.ring : P.courts[(size_t)k];
+    for (size_t i = 0; i < r.size(); i++) { const P2 &a = r[i], &b = r[(i + 1) % r.size()]; const double L = std::hypot(b.x - a.x, b.z - a.z); if (L < 0.05) continue; const double ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, across = n.x * uz - n.z * ux; if (std::fabs(across) < BESIDE) continue;
+      const double o = ((a.x - c.x) * uz - (a.z - c.z) * ux) / across, t = (c.x + n.x * o - a.x) * ux + (c.z + n.z * o - a.z) * uz; if (o <= 0 || o > half || t < -0.01 || t > L + 0.01) continue;
+      bool open = false; if (const auto h = P.holes.find(k < 0 ? (int)i : COURT * (k + 1) + (int)i); h != P.holes.end()) for (const Arch& q : h->second) open = open || std::fabs(q.t - t) < q.half + 0.1; if (!open) best = std::min(best, o); } }
+  return best;
+}
 /** all of it; `heightAt`: the ground */
 template <class H> inline void build(MeshBuilder& out, const Plan& P, double baseY, const V3& wall, const V3& trim, H&& heightAt) {
   const Tool T{out, wall, trim, baseY}; const V3 inside = shadeRgb(wall, SHADE), ceil = shadeRgb(wall, 0.5 + SHADE / 2);
@@ -122,7 +131,10 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
     const auto put = [&](const P2& c, const P2& n) { S q{c, n, within(P, c.x, c.z), w.half, w.half, false};
       for (const Row& r : P.rows) { if (r.way != wi) continue; const P2 &a = P.ring[(size_t)r.wall], &b = P.ring[((size_t)r.wall + 1) % P.ring.size()]; const double L = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / L, uz = (b.z - a.z) / L, t = (c.x - a.x) * ux + (c.z - a.z) * uz, d = -((c.x - a.x) * uz - (c.z - a.z) * ux); if (t < r.t0 - 0.3 || t > r.t1 + 0.3 || d < 0) continue;
         q.row = true; (n.x * uz - n.z * ux > 0 ? q.hi : q.lo) = std::max(0.2, d - REVEAL); }
+      // the house's own wall stands nearer than the way is wide: the inner face stays CORNER behind it (where the hole in the end wall ends too), else that wall would be a sheet
+      if (!q.row && q.in) for (int sd : {-1, 1}) { const double l = std::hypot(n.x, n.z), o = wallBeside(P, c, {n.x / l * sd, n.z / l * sd}, w.half) / l; if (o < INFINITY) (sd > 0 ? q.hi : q.lo) = std::min(w.half, std::max(0.1, o - CORNER)); }
       s.push_back(q); };
+    const auto arc = [&](const S& v, double a) { return (v.hi - v.lo) / 2 - std::cos(a) * (v.hi + v.lo) / 2; };   // (the vault springs from side to side)
     for (size_t i = 1; i < w.p.size(); i++) { const P2 &a = w.p[i - 1], &b = w.p[i]; const double l = std::hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / l, uz = (b.z - a.z) / l; const int n = std::max(1, (int)std::ceil(l / 0.75));
       for (int k = i == 1 ? 0 : 1; k <= n; k++) { P2 nn{-uz, ux}; if (k == n && i + 1 < w.p.size()) { const P2& c = w.p[i + 1]; const double m = std::hypot(c.x - b.x, c.z - b.z); P2 v{-uz - (c.z - b.z) / m, ux + (c.x - b.x) / m}; const double g = v.x * v.x + v.z * v.z; if (g > 0.5) nn = {v.x * 2 / g, v.z * 2 / g}; } put({a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n}, nn); } }
     const auto at = [&](const S& q, double o, double y) { return V3{q.c.x + q.n.x * o, y, q.c.z + q.n.z * o}; }; const auto other = [&](double x, double z) { for (size_t k = 0; k < P.ways.size(); k++) if (k != wi && toWay(P.ways[k], x, z) < P.ways[k].half - 0.05) return true; return false; };
@@ -132,13 +144,13 @@ template <class H> inline void build(MeshBuilder& out, const Plan& P, double bas
       for (int sd : {-1, 1}) { const double op = sd * (sd > 0 ? p.hi : p.lo), oq = sd * (sd > 0 ? q.hi : q.lo); if (row && (sd > 0 ? p.hi != w.half : p.lo != w.half)) continue;   // (the piers' side)
         const V3 A = at(p, op, 0), B = at(q, oq, 0); if (!lies(op, oq) || other((A[0] + B[0]) / 2, (A[2] + B[2]) / 2)) continue; const double ya = std::min(heightAt(A[0], A[2]), baseY) - 0.3, yb = std::min(heightAt(B[0], B[2]), baseY) - 0.3;
         T.q({V3{A[0], ya, A[2]}, V3{B[0], yb, B[2]}, V3{B[0], sp, B[2]}, V3{A[0], sp, A[2]}}, {-sd * p.n.x, 0, -sd * p.n.z}, inside); }
-      const int n = row ? 1 : ARC; for (int i = 0; i < n; i++) { const auto f = [&](const S& v, int j, double& o, double& y) { if (row) { o = j ? v.hi : -v.lo; y = sp; return; } const double a = M_PI * j / ARC; o = -std::cos(a) * w.half; y = sp + std::sin(a) * rise; }; double o0, y0, o1, y1, u0, v0, u1, v1; f(p, i, o0, y0); f(p, i + 1, o1, y1); f(q, i, u0, v0); f(q, i + 1, u1, v1);
-        if (!lies((o0 + o1) / 2, (u0 + u1) / 2)) continue; const double c = row ? 0 : -(o0 + o1) / 2 / w.half; T.q({at(p, o0, y0), at(p, o1, y1), at(q, u1, v1), at(q, u0, v0)}, {p.n.x * c, -1 + std::fabs(c) * 0.6, p.n.z * c}, ceil); }
+      const int n = row ? 1 : ARC; for (int i = 0; i < n; i++) { const auto f = [&](const S& v, int j, double& o, double& y) { if (row) { o = j ? v.hi : -v.lo; y = sp; return; } const double a = M_PI * j / ARC; o = arc(v, a); y = sp + std::sin(a) * rise; }; double o0, y0, o1, y1, u0, v0, u1, v1; f(p, i, o0, y0); f(p, i + 1, o1, y1); f(q, i, u0, v0); f(q, i + 1, u1, v1);
+        if (!lies((o0 + o1) / 2, (u0 + u1) / 2)) continue; const double c = row ? 0 : std::clamp(((p.hi - p.lo) / 2 - (o0 + o1) / 2) / ((p.hi + p.lo) / 2), -1.0, 1.0); T.q({at(p, o0, y0), at(p, o1, y1), at(q, u1, v1), at(q, u0, v0)}, {p.n.x * c, -1 + std::fabs(c) * 0.6, p.n.z * c}, ceil); }
     }
     for (int e : {0, 1}) { if (s.empty() || (e ? w.open1 : w.open0)) continue; const S& q = e ? s.back() : s.front(); if (!q.in) continue;   // ends inside the house: a wall across
       const double sp = w.top * 0.7; const double g = std::min(heightAt(q.c.x, q.c.z), baseY) - 0.3; const V3 n = e ? V3{-q.n.z, 0, q.n.x} : V3{q.n.z, 0, -q.n.x};
       T.q({at(q, -q.lo, g), at(q, q.hi, g), at(q, q.hi, baseY + (q.row ? w.top + 0.15 : sp)), at(q, -q.lo, baseY + (q.row ? w.top + 0.15 : sp))}, n, inside);
-      if (!q.row) for (int i = 0; i < ARC; i++) { const double a0 = M_PI * i / ARC, a1 = M_PI * (i + 1) / ARC; T.q({at(q, -std::cos(a0) * w.half, baseY + sp), at(q, -std::cos(a1) * w.half, baseY + sp), at(q, -std::cos(a1) * w.half, baseY + sp + std::sin(a1) * w.top * 0.3), at(q, -std::cos(a0) * w.half, baseY + sp + std::sin(a0) * w.top * 0.3)}, n, inside); } }
+      if (!q.row) for (int i = 0; i < ARC; i++) { const double a0 = M_PI * i / ARC, a1 = M_PI * (i + 1) / ARC; T.q({at(q, arc(q, a0), baseY + sp), at(q, arc(q, a1), baseY + sp), at(q, arc(q, a1), baseY + sp + std::sin(a1) * w.top * 0.3), at(q, arc(q, a0), baseY + sp + std::sin(a0) * w.top * 0.3)}, n, inside); } }
   }
 }
 }  // namespace through

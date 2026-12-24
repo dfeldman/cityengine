@@ -2,6 +2,7 @@
 // File-local names live in geo::batch1_parks_ts. Side channels: none of these builders calls sign()/clocks/water.
 // Ported so far: parkGate (PARK_GATES: the four Monceau gates), monceauPyramid, monceauArcade, monceauBridge.
 #pragma once
+#include "../rocks.hpp"
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -140,25 +141,8 @@ inline void monceauBridge(MeshBuilder& out, const Fit& fit) {
 inline const std::array<V2, 4> UVQ = batch1_parks_ts::UVQ;
 
 // parks.ts:124 — rock(out, cx, cz, y0, h, r, seed, c = ROCK): a lump with 7 corners and three bands
-inline void rock(MeshBuilder& out, double cx, double cz, double y0, double h, double r, double seed, const Rgb& c = ROCK) {
-  const int n = 7;
-  const std::array<double, 4> bands = {0, 0.4, 0.8, 1};
-  const double tag = surfaceTag("rock");
-  auto R = [&](int k, int b) -> V3 {
-    const double a = (static_cast<double>(k % n) / n) * M_PI * 2 + seed;
-    const double m = (1 - bands[b] * 0.72) * (0.74 + hash(seed + (k % n), b + seed) * 0.5);
-    return V3{cx + jsCos(a) * r * m, y0 + bands[b] * h, cz + jsSin(a) * r * m};
-  };
-  for (int b = 0; b + 1 < 4; b++) {
-    for (int k = 0; k < n; k++) {
-      const V3 a = R(k, b), d = R(k + 1, b), e = R(k + 1, b + 1), f = R(k, b + 1);
-      const double nx = jsCos(((k + 0.5) / n) * M_PI * 2 + seed), nz = jsSin(((k + 0.5) / n) * M_PI * 2 + seed);
-      out.quad({d, a, f, e}, V3{nx, 0.45, nz}, UVQ, shade(c, 0.86 + hash(k, b + seed) * 0.26), tag);
-    }
-  }
-  std::vector<V3> tops;
-  for (int k = 0; k < n; k++) tops.push_back(R(k, 3));
-  for (int k = 1; k + 1 < n; k++) out.quad({tops[0], tops[k + 1], tops[k], tops[k]}, V3{0, 1, 0}, UVQ, shade(c, 1.02), tag);
+inline void rock(MeshBuilder& out, double cx, double cz, double y0, double h, double r, double seed, const Rgb& c = ROCK) {  // (port) G9: moulded cement rockwork as one smooth-shaded stone
+  rocks::rock(out, cx, cz, y0, y0 + h, r, r, seed, c, surfaceTag("rock"), seed, rocks::LOW);
 }
 
 // parks.ts:143 — fall(out, x0, x1, z, y0, y1): a waterfall. The water sheet and splash go to MeshBuilder.water.

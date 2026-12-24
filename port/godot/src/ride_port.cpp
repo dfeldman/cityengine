@@ -31,6 +31,7 @@
 #include "rain_port.h"
 #include "air_port.h"
 #include "leaves_port.h"
+#include "../../geo/pots.hpp"
 #include "../../geo/greens.hpp"
 #include "eiffel_night_port.h"
 #include "beacon_port.h"
@@ -1131,7 +1132,7 @@ void RidePort::_job() {
         geo::door_side::Side doorSide; doorSide.paris = m.ground.paris; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
         out->fine = std::make_shared<geo::facade_fine::Set>(); geo::facade_fine::Collect fineOn(m.simpleGround ? nullptr : out->fine.get());   // the fronts' moulded parts, as pieces
         geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
-        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
+        m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!envOn("GP_OLDPOTS")) geo::pots::doors(doorSide.marks, m.ground.paris); if (!doorSide.marks.empty()) gp::addFurniture(out->extra, key + ":doors", std::move(doorSide.marks));
         // fringe.ts massing (render/fringe.ts fringeLayer.build): the tile's `lod: far` buildings as plain walls in the style's FAR page (key "<style>-far") and the roof in the style's own;
         // the TS's non-merged fallback path (geo/fringe.hpp massing merge=false). Tile data only the bake's far ring has.
         if (gq::cfg().fringe && !std::getenv("GP_NOFRINGE")) {
@@ -1423,7 +1424,7 @@ void RidePort::_process(double delta) {
     { geo::CityData* cdp = &m.rideCity; m.skyline.reset(new cityport::SkylinePort(m.simRoot, &m.gmats, m.root, m.cityId, [cdp](double x, double z) { return cdp->heightAt(x, z); })); if (!m.skyline->count()) m.skyline.reset(); }  // render/landmarks.ts placeSkyline + sf/far-clusters.ts
     if (auto sh = m.ground.statues.shared()) { m.statuePool = memnew(StatuePool); m.statuePool->set_name("statues"); m.simRoot->add_child(m.statuePool); m.statuePool->setup(sh, &m.gmats); }
     if (m.trams) {
-      m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); mp->trams->sim().watch = mp->loop->freeStep ? &mp->traffic->watch : nullptr; } };
+      m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->traffic->clearWay = mp->trams->sim().wayAhead; mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); mp->trams->sim().watch = mp->loop->freeStep ? &mp->traffic->watch : nullptr; } };
       // game.ts:1720 life.trackDirection: which way a street track runs, from where it lies in its street (the map graph's edges near the track's middle)
       mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }); };
     }

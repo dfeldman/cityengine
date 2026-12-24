@@ -27,6 +27,7 @@ class FurnField : public Node3D {
   GDCLASS(FurnField, Node3D)
  protected:
   static void _bind_methods() {}
+  Ref<MultiMesh> closeM; MultiMeshInstance3D* closeN = nullptr;   // within FURN_CLOSE: bolts, words, litter
  public:
   void setup(const Ref<MultiMesh>& far, int kind);
   void _process(double dt) override;

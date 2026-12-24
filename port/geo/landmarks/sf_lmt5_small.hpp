@@ -1,6 +1,7 @@
 // lmT5 small SF builders: county-jail, pitstop, weill, marina-library, footbridges, point-bonita, new-mission, wiggle, mural-alleys,
 // masonic, rocks, wharf. Line-by-line; `// file.ts:N`. sign()/signText are documented no-ops.
 #pragma once
+#include "../rocks.hpp"
 #include <array>
 #include <cmath>
 #include <string>
@@ -345,30 +346,9 @@ inline void masonicTemple(MeshBuilder& out, const Fit& fit) {
 
 // ---- rocks.ts ----
 inline double rh(double a, double b) { const double v = jsSin(a * 91.3 + b * 47.7) * 43758.5; return v - std::floor(v); }
-inline void crag(MeshBuilder& out, double cx, double cz, double y0, double y1, double hx, double hz, double yaw, double high, double tag) {
-  const double c = jsCos(yaw), s = jsSin(yaw);
-  auto P = [&](double lx, double y, double lz) -> V3 { return {cx + lx * c + lz * s, y, cz - lx * s + lz * c}; };
-  auto j = [&](double k) -> double { return rh(cx * 0.37 + k, cz * 0.53 + k * 3.1); };
-  const double H = y1 - y0;
-  const double t[4] = {y1 - j(1) * H * 0.15, y1 - j(2) * H * 0.15, y1 - j(3) * H * 0.15, y1 - j(4) * H * 0.15};
-  const double ix = hx * (0.7 + 0.2 * j(5)), iz = hz * (0.7 + 0.2 * j(6));
-  const V3 b[4] = {P(-hx, y0, -hz), P(hx, y0, -hz), P(hx, y0, hz), P(-hx, y0, hz)};
-  const V3 u[4] = {P(-ix, t[0], -iz), P(ix, t[1], -iz), P(ix, t[2], iz), P(-ix, t[3], iz)};
-  const V3 side{0.25 + 0.05 * j(7), 0.24 + 0.04 * j(7), 0.23};
-  const V3 top = high > 0.5 ? V3{0.62, 0.61, 0.58} : V3{0.3, 0.29, 0.27};
-  auto face = [&](const V3& a, const V3& bb, const V3& cc, const V3& d, const V3& col) {
-    const double e1[3] = {bb[0] - a[0], bb[1] - a[1], bb[2] - a[2]}, e2[3] = {d[0] - a[0], d[1] - a[1], d[2] - a[2]};
-    const double nn[3] = {e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]};
-    const double L = jsOr1(jsHypot({nn[0], nn[1], nn[2]}));
-    const double mx = (a[0] + cc[0]) / 2 - cx, my = (a[1] + cc[1]) / 2 - (y0 + y1) / 2, mz = (a[2] + cc[2]) / 2 - cz;
-    const double sg = nn[0] * mx + nn[1] * my + nn[2] * mz < 0 ? -1 : 1;
-    out.quad({{a, bb, cc, d}}, {sg * nn[0] / L, sg * nn[1] / L, sg * nn[2] / L}, UVQ, col, tag);
-  };
-  face(u[0], u[1], u[2], u[3], top);
-  face(b[3], b[2], u[2], u[3], side);
-  face(b[1], b[0], u[0], u[1], side);
-  face(b[2], b[1], u[1], u[2], side);
-  face(b[0], b[3], u[3], u[0], side);
+inline void crag(MeshBuilder& out, double cx, double cz, double y0, double y1, double hx, double hz, double yaw, double high, double tag) {  // (port) G9: a real stone in the box's place, triangles on its outline only
+  const double dark = 0.27 + 0.06 * rh(cx, cz); const V3 c = high > 0.5 ? V3{0.5, 0.485, 0.45} : V3{dark * 1.1, dark * 1.05, dark};
+  rocks::rock(out, cx, cz, y0, y1, hx, hz, yaw, c, tag, cx * 0.37 + cz * 0.53, rocks::LOW);
 }
 inline void seaStacks(MeshBuilder& out, const Fit& fit) {
   const double R = jsMax(10, jsMin(fit.hx, fit.hz));
@@ -381,13 +361,13 @@ inline void seaStacks(MeshBuilder& out, const Fit& fit) {
   }
   for (size_t si = 0; si < stacks.size(); si++) {
     const St& st = stacks[si];
-    const double n = jsRound(14 + st.r * 3.2);
+    const double n = jsMax(5, jsRound((14 + st.r * 3.2) * 0.25));  // (port) G9: a quarter as many, larger (stones of 40 triangles for boxes of 10)
     for (int k = 0; k < n; k++) {
       const double a = rh(si * 31 + k, 5) * M_PI * 2, d = std::sqrt(rh(si * 31 + k, 6)) * st.r;
       const double x = st.x + jsCos(a) * d, z = st.z + jsSin(a) * d;
       const double top = st.H * (1 - std::pow(d / st.r, 1.6)) * (0.7 + 0.45 * rh(si * 31 + k, 7));
       if (top < 0.6) continue;
-      const double hx = st.r * (0.14 + 0.18 * rh(si * 31 + k, 8)), hz = st.r * (0.12 + 0.16 * rh(si * 31 + k, 9));
+      const double hx = st.r * (0.28 + 0.2 * rh(si * 31 + k, 8)), hz = st.r * (0.24 + 0.18 * rh(si * 31 + k, 9));
       crag(out, x, z, -2.5, top, hx, hz, rh(si * 31 + k, 10) * M_PI, top / jsMax(1, st.H), rock);
     }
   }

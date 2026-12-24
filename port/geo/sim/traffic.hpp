@@ -49,7 +49,7 @@ struct Vehicle {
   std::string transit;  // traffic.ts:79 a streetcar or cable car standing in for a vehicle (setTransit): what to call it; "" = undefined
   Driver driver;
   // PORT-ONLY, a free rider (updateFree): how far the car is off its lane's middle to go round somebody, where it wants to be, until when it looks past people on foot, how it stands to its street
-  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
+  /* held: s behind the rider, creeping counts as standing (`still` starts again at every creep) */ double dev = 0, devWant = 0, give = 0, slot = 0, footOff = 0, tryAt = 0, yaw = 0, held = 0, seenAt = -9; bool rounding = false;
   /* rider_favour.hpp: how far it keeps off the kerb for him; s it has been stuck, since where; a red light at the head of its queue */ double keep = 0, jam = 0; Point jamAt; bool redAhead = false; double devWas = 0, byCycle = -1; int roomBy = -1;   // (roomBy: who fills the street it wants to turn into)
 };
 
@@ -175,6 +175,7 @@ class Traffic {
   std::vector<std::unique_ptr<Vehicle>> gone_;
   void bury(size_t i) { gone_.push_back(std::move(vehicles[i])); vehicles.erase(vehicles.begin() + i); }
   // ---- in the rider's favour (rider_favour.hpp)
+  std::vector<Point> clearWay; static constexpr double CLEAR_STEP = 8;   // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
   bool favour = true; RiderAhead ahead; double calmUntil = -1, fillUntil = -1; Point wasAt{1e9, 1e9}; struct FavourStats { long turned = 0, sorted = 0, gone = 0, wedged = 0; } favourStats;
   bool helps() const { return free && favour; }
   /** how far he has come since `ahead` was looked up */
@@ -1031,7 +1032,8 @@ class Traffic {
     const double toGo_ = toGo(v, e);
     const Id node = endNode(v, e);
     const Driver& d = v.driver;
-    double v0 = v.cruise;
+    double v0 = v.cruise; v.give = 0;
+    for (size_t k = 1; k < clearWay.size(); k++) { const Point a = clearWay[k - 1], b = clearWay[k]; if (std::fabs(b.x - v.at.x) > 5 || std::fabs(b.z - v.at.z) > 5 || (b.x - a.x) * std::sin(v.heading) + (b.z - a.z) * std::cos(v.heading) < 0.7 * CLEAR_STEP) continue; v0 = jsMax(v0, TW_HURRY); if (k * CLEAR_STEP < TW_GIVE_AT) v.give = TW_GIVE; break; }
     std::vector<std::pair<double, double>> obstacles;
     std::vector<std::string> whys;
     static const std::vector<Vehicle*> none;
@@ -1403,17 +1405,17 @@ class Traffic {
   void heldFree(Vehicle& v, double dt) { if (t - v.seenAt > 3 || v.speed > 2.5) v.held = 0; else if (v.speed < 0.6) v.held += dt; }
   void lookFree(Vehicle& v, const RideEdge& e, Id node, std::vector<std::pair<double, double>>& obstacles, std::vector<std::string>& whys, double& v0) {
     const double dx = watch.rider.at.x - v.at.x, dz = watch.rider.at.z - v.at.z, off = jsHypot({dx, dz}), hl = halfLen(v), hw = halfWid(v), still = jsMax(v.held, v.still.value_or(0)); (void)node;
-    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot - v.keep; return; }
+    if (off > FREE_SEE + 20) { v.rounding = false; v.devWant = v.slot - v.keep + v.give; return; }
     const auto lv = levelOf(v); const bool rider = watch.rider.on && !v.passed && !v.bumped && watch.level(lv, LEVELS), people = !watch.feet.empty() && off < FREE_SEE;
     if (v.rounding) {   // past him by now?
-      const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot - v.keep; }
+      const double f = dx * std::sin(v.heading) + dz * std::cos(v.heading); if (f < -(hl + 2) || off > 40 || !rider) { v.rounding = false; v.devWant = v.slot - v.keep + v.give; }
     }
-    if (!rider && !people) { if (!v.rounding) v.devWant = v.slot - v.keep; return; }
+    if (!rider && !people) { if (!v.rounding) v.devWant = v.slot - v.keep + v.give; return; }
     const double reach = jsMin(45, hl + 8 + v.speed * 1.5 + v.speed * v.speed / 4); const Way w = wayOf(v, e); PathPoint p[24]; int n = 0; double h = v.heading; const double from = hl * 0.6, step = jsMax(1.2, (reach - from) / 22);
     for (double d = from; d <= reach && n < 24; d += step) { const Point q = onWay(v, w, d, devAt(v, d - from), h); p[n++] = {q.x, q.z, d}; }
     if (v.rounding && rider && favour) v0 = jsMax(v0, watch.rider.speed + PASS_LEAST);
     if (v.rounding && rider) v0 = jsMin(v0, jsMax(3.5, jsMax(0, watch.rider.speed) + FREE_PASS_MORE));
-    if (!v.rounding) v.devWant = v.slot - v.keep;
+    if (!v.rounding) v.devWant = v.slot - v.keep + v.give;
     const Sight a = watch.look(p, n, hw + (still > FREE_WAIT_LAST ? 0.1 : 0.3), rider, false);
     if (a.any()) {
       if (a.gap - hl < 12) v.seenAt = t;
@@ -1421,7 +1423,7 @@ class Traffic {
       if (t >= v.tryAt && gap < 32 && (slow || coming || a.speed < v.cruise * FREE_SLOW_SHARE)) { v.tryAt = t + 0.25; roundFree(v, e, w, a, gap, slow, coming); }
       const bool clearing = v.rounding && gap > 0.6 && slow;   // pulling out: at walking pace, as far as the nose is clear
       obstacles.push_back({clearing ? gap + 1.2 : gap - (slow && still < FREE_WAIT_LAST ? FREE_STAND_OFF : 0.3), clearing ? 1.0 : jsMax(coming ? -6 : 0, a.speed)}); whys.push_back("rider in lane");
-      if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot - v.keep; freeStats.releases++; }
+      if (still > FREE_RELEASE && gap < 12) { v.passed = true; v.rounding = false; v.devWant = v.slot - v.keep + v.give; freeStats.releases++; }
     }
     if (people) {
       const Sight f = watch.look(p, n, hw + 0.15, false, true, t < v.footOff);      // (out of patience it looks past grown-ups, never past a child)
@@ -1447,7 +1449,7 @@ class Traffic {
     }
   }
   void shiftFree(Vehicle& v, const RideEdge& e, double dt) {
-    const double slope = v.speed < 3 ? FREE_SLOPE_SLOW : v.inBox && v.inBox->turn != Turn::Straight ? 0.4 : FREE_SLOPE, creep = v.rounding && jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_LAST ? 0.25 : v.keep > 0 && !v.rounding && distance(v.at, watch.rider.at) > FILTER_UNSEEN ? FILTER_CREEP : 0, step = jsMax(slope * v.speed, creep) * dt, d = clamp(v.devWant - v.dev, -step, step);
+    const double slope = v.speed < 3 ? FREE_SLOPE_SLOW : v.inBox && v.inBox->turn != Turn::Straight ? 0.4 : FREE_SLOPE, creep = v.give > 0 && !v.rounding ? +TW_CREEP : v.rounding && jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_LAST ? 0.25 : v.keep > 0 && !v.rounding && distance(v.at, watch.rider.at) > FILTER_UNSEEN ? FILTER_CREEP : 0, step = jsMax(slope * v.speed, creep) * dt, d = clamp(v.devWant - v.dev, -step, step);
     v.devWas = v.dev; v.dev += d; v.lane = laneOf(e) + v.dev; const double yaw = v.speed > 0.2 ? std::atan2(d, v.speed * dt) : v.yaw; v.yaw += clamp(yaw - v.yaw, -1.2 * dt, 1.2 * dt);
   }
   /** the last word: a vehicle never drives into the rider or somebody on foot */

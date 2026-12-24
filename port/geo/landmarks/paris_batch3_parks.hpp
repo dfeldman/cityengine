@@ -2,6 +2,7 @@
 // File-local names live in geo::batch3_parks_ts. out.water (sheets, splashes, jets) goes to MeshBuilder.water.
 // Ported so far: crag (shared boulder), rochersDansLeCiel, templeKiosk, templeRocher, legallObelisk, chapeauEve, lambertJet, eoleCourts.
 #pragma once
+#include "../rocks.hpp"
 #include <algorithm>
 #include <array>
 #include <functional>
@@ -43,29 +44,8 @@ namespace batch3_parks {
 using namespace batch3_parks_ts;
 
 // parks.ts:17 — crag(out, cx, y0, cz, rx, ry, rz, seed, c): a boulder, 8 × 5 facets with jittered corners and true normals
-inline void crag(MeshBuilder& out, double cx, double y0, double cz, double rx, double ry, double rz, double seed, const Rgb& c = ROCK) {
-  const int lon = 8, lat = 5;
-  auto P = [&](int i, int j) -> V3 {
-    const double a = ((double)(i % lon) / lon) * kPi * 2 + seed;
-    const double b = -0.25 + ((double)j / lat) * (kPi / 2 + 0.25);
-    const double m = j == lat ? 0.45 : 0.72 + hash(seed + (i % lon), j) * 0.5;
-    const double step = 0.86 + hash(seed, j) * 0.3;
-    return {cx + jsCos(a) * jsCos(b) * rx * m * step, y0 + jsSin(b) * ry * (0.9 + hash(j, seed) * 0.2), cz + jsSin(a) * jsCos(b) * rz * m * step};
-  };
-  for (int j = 0; j < lat; j++) {
-    for (int i = 0; i < lon; i++) {
-      const V3 a = P(i, j), b = P(i + 1, j), d = P(i + 1, j + 1), f = P(i, j + 1);
-      const double ux = d[0] - a[0], uy = d[1] - a[1], uz = d[2] - a[2], vx = f[0] - b[0], vy = f[1] - b[1], vz = f[2] - b[2];
-      V3 n = {uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx};
-      const double mx = (a[0] + d[0]) / 2 - cx, mz = (a[2] + d[2]) / 2 - cz;
-      if (n[0] * mx + n[2] * mz < 0) n = {-n[0], -n[1], -n[2]};
-      const double l = jsOr1(jsHypot({n[0], n[1], n[2]}));
-      const double up = n[1] / l;
-      const double strata = 0.82 + ((j + toInt32(seed)) % 2) * 0.13 + hash(i + seed, j) * 0.2;
-      const Rgb col = up > 0.72 && hash(i, j + seed) > 0.4 ? shade(MOSS, 0.9 + hash(j, i) * 0.3) : shade(c, strata);
-      out.quad({{a, b, d, f}}, n, UV, col, rockTag);
-    }
-  }
+inline void crag(MeshBuilder& out, double cx, double y0, double cz, double rx, double ry, double rz, double seed, const Rgb& c = ROCK) {  // (port) G9
+  rocks::rock(out, cx, cz, y0 - ry * 0.25, y0 + ry, rx, rz, seed, c, rockTag, seed, jsMax(rx, rz) > 3 ? rocks::MIDDLE : rocks::LOW);
 }
 
 // parks.ts:47 — rochersDansLeCiel: five boulders held up on thin steel legs, over the path

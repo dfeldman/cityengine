@@ -3,6 +3,7 @@
 // serresAuteuil, acclimVoliere, acclimSeoul, acclimRocher. Side channel `out.water` (pools, sheets) goes to MeshBuilder.water.
 // NOT ported: COULEE_VIADUCT (couleeViaduct1..8: needs sub-MeshBuilder `placed`, arcade/archRing, out.decks).
 #pragma once
+#include "../rocks.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -32,30 +33,8 @@ inline void tb(MeshBuilder& out, double x0, double x1, double z0, double z1, dou
 }
 
 // parks.ts:27 a crag of Alphand's layered artificial rock
-inline void crag(MeshBuilder& out, double cx, double cz, double y0, double h, double r, double seed, const Rgb& c) {
-  const int n = 8;
-  const double tag = surfaceTag("rock");
-  const double layers = jsMax(2, jsRound(h / 1.2));
-  auto ring = [&](double t, double s, double grow) {
-    std::vector<std::array<double, 2>> v;
-    for (int k = 0; k < n; k++) {
-      const double a = ((double)k / n) * M_PI * 2 + seed;
-      const double m = (1 - t * 0.55) * (0.72 + hash(seed + k, s) * 0.55) * grow;
-      v.push_back({cx + jsCos(a) * r * m, cz + jsSin(a) * r * m * (0.8 + hash(seed, k) * 0.35)});
-    }
-    return v;
-  };
-  for (int l = 0; l < layers; l++) {
-    const double t = l / layers, ya = y0 + (l * h) / layers, yb = y0 + ((l + 1) * h) / layers, tint0 = 0.8 + hash(seed, l + 9) * 0.45;
-    const Rgb tint = shade(c, tint0);
-    const auto lo = ring(t, l, 0.94), hi = ring(t, l, 1.04);
-    for (int k = 0; k < n; k++) {
-      const int j = (k + 1) % n;
-      const double nx = jsCos(((k + 0.5) / n) * M_PI * 2 + seed), nz = jsSin(((k + 0.5) / n) * M_PI * 2 + seed);
-      out.quad({{{lo[k][0], ya, lo[k][1]}, {lo[j][0], ya, lo[j][1]}, {hi[j][0], yb, hi[j][1]}, {hi[k][0], yb, hi[k][1]}}}, {nx, 0.15, nz}, UVQ, shade(tint, 0.84 + hash(k, l + seed) * 0.3), tag);
-    }
-    for (int k = 1; k + 1 < n; k++) out.quad({{{hi[0][0], yb, hi[0][1]}, {hi[k + 1][0], yb, hi[k + 1][1]}, {hi[k][0], yb, hi[k][1]}, {hi[k][0], yb, hi[k][1]}}}, {0, 1, 0}, UVQ, shade(tint, 1.05), tag);
-  }
+inline void crag(MeshBuilder& out, double cx, double cz, double y0, double h, double r, double seed, const Rgb& c) {  // (port) G9
+  rocks::rock(out, cx, cz, y0, y0 + h, r, r * 0.95, seed, c, surfaceTag("rock"), seed, h > 2.5 ? rocks::MIDDLE : rocks::LOW);
 }
 
 // parks.ts:166 colours of the glasshouses

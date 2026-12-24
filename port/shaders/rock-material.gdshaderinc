@@ -33,6 +33,20 @@ vec3 tri(sampler2D t, vec3 p, vec3 w, float scale) {
   return texture(t, p.zy * scale).rgb * w.x + texture(t, p.xz * scale).rgb * w.y + texture(t, p.xy * scale).rgb * w.z;
 }
 
+// (port, G9) what the low shapes leave out: x a tone (joints dark, beds in turn light and dark, grain), y how much moss. Seen near only; the outline is the mesh's.
+vec2 rock_detail(vec3 p, vec3 n, float near) {
+  float warp = noise(p.xz * 0.35) * 1.3 + noise(p.zy * 0.6) * 0.5;
+  float bed = p.y * 1.9 + warp + (p.x + p.z * 0.6) * 0.22, side = 1.0 - smoothstep(0.55, 0.9, abs(n.y));
+  float layer = fract(bed), tone = 0.9 + 0.22 * noise(vec2(floor(bed) * 7.3, 2.0));
+  float seam = smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.9, 1.0, layer) * 0.5);
+  vec2 q = abs(n.x) > abs(n.z) ? p.zy : p.xy; q = mix(p.xz, q, step(abs(n.y), 0.75));
+  float j1 = abs(noise(q * vec2(1.1, 0.45) + 9.0) - 0.5), j2 = abs(noise(q * 2.3 + 31.0) - 0.5);   // joints: the level lines of a slow noise
+  float crack = min(smoothstep(0.0, 0.022, j1), mix(1.0, smoothstep(0.0, 0.03, j2), 0.5));
+  tone = mix(1.0, tone * mix(0.62, 1.0, seam), side * 0.8) * mix(1.0, mix(0.5, 1.0, crack), near);
+  float moss = smoothstep(0.5, 0.95, n.y) * smoothstep(0.52, 0.72, noise(p.xz * 0.7 + 5.0) * 0.7 + noise(p.xz * 3.1) * 0.3);
+  return vec2(tone, moss);
+}
+
 void vertex() {
   vec4 bjs_pos = vec4(0.0);
   vec3 position = VERTEX;
@@ -71,6 +85,8 @@ void fragment() {
   vec3 rock = mix(grey, mix(cracked, bjs_v3(dot(cracked, vec3(0.33))), 0.7), m * 0.35);
   rock = mix(rock, dark, 0.35 + 0.3 * noise(vPos.xy * 0.08 + vPos.zz * 0.05));
   rock *= vColour * 1.05;
+  vec2 rd = rock_detail(vPos, n, 1.0 - smoothstep(25.0, 80.0, vDepth));
+  rock = mix(rock * rd.x * mix(vec3(1.0), vec3(1.1, 0.98, 0.84), smoothstep(0.4, 0.7, noise(vPos.xz * 0.05 + 40.0))), vec3(0.2, 0.23, 0.13) * (0.6 + 0.8 * grey.g), rd.y * 0.5);
   float h_l = dot(rock, vec3(0.333)); vec3 nr = normalize(n - 0.05 * vec3(dFdx(h_l), 0.0, dFdy(h_l)));
   ALBEDO = tr_air(tr_lit(tr_mat(tr_lin(rock), 0.9), vPos, n, nr, normalize(tr_eye - vPos)), vPos);
 }

@@ -17,12 +17,14 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "terrain.hpp"
+#include "rocks.hpp"
 #include "tile.hpp"
 
 namespace geo {
 namespace cliffs {
 using Rgb3 = std::array<double, 3>;
 TUNE(double, STEP, 2); TUNE(double, STEEP, 0.36); TUNE(double, SHORE, 18); TUNE(double, BLOCK_STEP, 2.4); TUNE(double, BLOCK_SHARE, 0.8);  // cliffs.ts:27-47
+TUNE(int, SCULPT, 1); TUNE(double, STONE_STEP, 4.8); TUNE(double, LEDGE, 1.5); TUNE(double, LEDGE_MAX, 2.0);  // (port) G9: 0 = the old boxes; one stone a so many metres; the ledges' height by the slope, and at most
 constexpr Rgb3 ROCK{0.6, 0.59, 0.57};
 constexpr double ROCK_TAG = 3.0 / 64.0;  // cliffs.ts:91 surfaceTag('granite') = SURFACES.granite / 64
 
@@ -152,7 +154,7 @@ struct WayIndex {
 
 /** cliffs.ts:196 cliffsLayer.build: one tile's rock. `zones` = the index zones with props.cliffs; water / ways from the tile and its neighbours. */
 inline MeshBuilder tile(const std::vector<Zone>& zones, Terrain& terrain, std::optional<double> sea, double rx0, double rz0, double rx1, double rz1,
-                        const std::vector<WaterPoly>& water, const std::vector<Way>& ways, double blockShare = BLOCK_SHARE) {
+                        const std::vector<WaterPoly>& water, const std::vector<Way>& ways, double blockShare = BLOCK_SHARE, bool sculpt = SCULPT != 0) {
   MeshBuilder out;
   std::vector<const Zone*> here;
   for (const Zone& z : zones) if (z.bbox[0] < rx1 && z.bbox[2] > rx0 && z.bbox[1] < rz1 && z.bbox[3] > rz0) here.push_back(&z);
@@ -164,6 +166,38 @@ inline MeshBuilder tile(const std::vector<Zone>& zones, Terrain& terrain, std::o
     return jsHypot({(terrain.rawHeightAt(x + 5, z) - terrain.rawHeightAt(x - 5, z)) / 10, (terrain.rawHeightAt(x, z + 5) - terrain.rawHeightAt(x, z - 5)) / 10});
   };
   static const std::array<std::array<double, 2>, 12> AROUND = [] { std::array<std::array<double, 2>, 12> a{}; for (int i = 0; i < 12; i++) a[(size_t)i] = {jsCos((i / 12.0) * 6.283185307179586), jsSin((i / 12.0) * 6.283185307179586)}; return a; }();
+  if (sculpt) {  // (port) G9: ONE surface over the rocky cells, its corners shared, lifted in ledges and let into the soil at its rim; large stones bedded in it
+    std::unordered_map<int64_t, int> cell; std::unordered_map<int64_t, std::array<double, 3>> corner; const auto id = [](int i, int j) { return ((int64_t)i << 32) ^ (uint32_t)j; };
+    const auto X = [&](int i) { return rx0 + i * STEP; }; const auto Z = [&](int j) { return rz0 + j * STEP; };
+    const auto isRock = [&](int i, int j) -> bool {
+      const auto it = cell.find(id(i, j)); if (it != cell.end()) return it->second != 0; int& r = cell[id(i, j)]; r = 0; const double x = X(i), z = Z(j), cx = x + STEP / 2, cz = z + STEP / 2; if (!inHere(cx, cz)) return false;
+      if (sea && std::max({terrain.rawHeightAt(x, z), terrain.rawHeightAt(x + STEP, z), terrain.rawHeightAt(x, z + STEP), terrain.rawHeightAt(x + STEP, z + STEP)}) < *sea + 0.3) return false;
+      if (wet(cx, cz) || onWay(cx, cz, 1.5)) return false;
+      if (wideSlope(cx, cz) < STEEP * (0.85 + 0.3 * hash(cx * 3, cz * 7))) { if (water.empty()) return false; const double reach = SHORE * (0.6 + 0.8 * patch(cx + 900, cz, 25)); bool near = false; for (const auto& d : AROUND) if (wet(cx + d[0] * reach, cz + d[1] * reach)) { near = true; break; } if (!near) return false; }
+      r = 1; return true; };
+    const auto at = [&](int i, int j) -> const std::array<double, 3>& {
+      const auto it = corner.find(id(i, j)); if (it != corner.end()) return it->second; double x = X(i), z = Z(j);
+      if (!(isRock(i, j) && isRock(i - 1, j) && isRock(i, j - 1) && isRock(i - 1, j - 1))) return corner[id(i, j)] = {x, terrain.rawHeightAt(x, z) - 0.12, z};
+      const double slope = wideSlope(x, z), t = patch(x + 60, z, 6.5) * 3, f = t - std::floor(t), up = std::min(LEDGE_MAX, 0.25 + slope * LEDGE) * (onWay(x, z, 3.5) ? 0.35 : 1);
+      const double lift = 0.12 + up * ((std::floor(t) + std::min(1.0, std::max(0.0, (f - 0.6) / 0.3))) / 3 * 0.8 + patch(x, z + 300, 2.7) * 0.35);
+      x += (hash(x * 3, z) - 0.5) * STEP * 0.45; z += (hash(x, z * 3) - 0.5) * STEP * 0.45; return corner[id(i, j)] = {x, terrain.rawHeightAt(x, z) + lift, z}; };
+    const int ni = (int)jsRound((rx1 - rx0) / STEP), nj = (int)jsRound((rz1 - rz0) / STEP);
+    std::unordered_map<int64_t, uint32_t> made; const auto vert = [&](int i, int j) -> uint32_t {
+      const auto it = made.find(id(i, j)); if (it != made.end()) return it->second; const std::array<double, 3> p = at(i, j), a = at(i - 1, j), b = at(i + 1, j), c = at(i, j - 1), d = at(i, j + 1);
+      const double u[3] = {b[0] - a[0], b[1] - a[1], b[2] - a[2]}, w[3] = {d[0] - c[0], d[1] - c[1], d[2] - c[2]}; double n[3] = {u[2] * w[1] - u[1] * w[2], u[0] * w[2] - u[2] * w[0], u[1] * w[0] - u[0] * w[1]}; if (n[1] < 0) for (double& q : n) q = -q;
+      const double L = std::max(1e-9, std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2])), hollow = std::min(0.22, std::max(-0.1, ((a[1] + b[1] + c[1] + d[1]) / 4 - p[1]) * 0.35)), v = (0.8 + 0.3 * patch(p[0], p[2], 9)) * (1 - hollow);
+      const uint32_t q = rocks::vertex(out, p[0], p[1], p[2], {ROCK[0] * v, ROCK[1] * v * 0.985, ROCK[2] * v * 0.95}, ROCK_TAG); for (int k = 0; k < 3; k++) out.normals[q * 3 + k] = n[k] / L; return made[id(i, j)] = q; };
+    for (int i = 0; i < ni; i++) for (int j = 0; j < nj; j++) if (isRock(i, j)) { const uint32_t a = vert(i, j), b = vert(i + 1, j), c = vert(i, j + 1), d = vert(i + 1, j + 1);
+      if (hash(X(i) * 5, Z(j) * 3) < 0.5) out.indices.insert(out.indices.end(), {a, b, c, b, d, c}); else out.indices.insert(out.indices.end(), {a, b, d, a, d, c}); }
+    for (double x = rx0; x < rx1; x += STONE_STEP) for (double z = rz0; z < rz1; z += STONE_STEP) {
+      const double cx = x + STONE_STEP * (0.15 + 0.7 * hash(x * 3, z)), cz = z + STONE_STEP * (0.15 + 0.7 * hash(x, z * 3)); if (hash(cx * 17, cz * 19) > blockShare || !inHere(cx, cz)) continue;
+      const double g = terrain.rawHeightAt(cx, cz), gx = (terrain.rawHeightAt(cx + 5, cz) - terrain.rawHeightAt(cx - 5, cz)) / 10, gz = (terrain.rawHeightAt(cx, cz + 5) - terrain.rawHeightAt(cx, cz - 5)) / 10, slope = jsHypot({gx, gz});
+      if (slope < STEEP * 0.95 || (sea && g < *sea + 0.5) || wet(cx, cz)) continue; const double hx = 1.5 + hash(cx * 3, cz * 7) * 2.2, hz = 1.0 + hash(cx * 9, cz * 2) * 1.3; if (onWay(cx, cz, jsHypot({hx, hz}) + 0.8)) continue;
+      const double t = 0.52 + 0.14 * patch(cx, cz, 14) + 0.06 * hash(cx, cz);
+      rocks::rock(out, cx, cz, g - hz * slope - 0.4, g + 0.6 + std::min(LEDGE_MAX, slope * LEDGE) * 0.5 + hash(cx * 5, cz * 11) * (0.7 + slope), hx, hz, jsAtan2(-gx, -gz) + (hash(cx, cz * 5) - 0.5) * 0.8, {t, t * 0.985, t * 0.95}, ROCK_TAG, hash(cx, cz * 7) * 90, rocks::LOW);
+    }
+    return out;
+  }
   for (double x = rx0; x < rx1; x += STEP) {
     for (double z = rz0; z < rz1; z += STEP) {
       const double cx = x + STEP / 2, cz = z + STEP / 2;

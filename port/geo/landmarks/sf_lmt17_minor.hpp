@@ -2,6 +2,7 @@
 // goethe-schiller, halleck, holocaust-memorial, huntington-park, pioneer-monument, prayerbook-cross, rickey, serra-ballast, sf-gap-pieces,
 // sf-figure-pedestals (doughboyRock), sugimoto-point-of-infinity). Line-by-line; `// <file>.ts:N` tags. File-local names in geo::sf_lmt17_minor_ts.
 #pragma once
+#include "../rocks.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -498,7 +499,7 @@ inline void doughboyRock(MeshBuilder& out, const Fit& fit) {
   MeshBuilder part, rock;
   LatheProfile rp;
   for (size_t i = 0; i < rockP.size(); i++) rp.push_back({rockP[i].first, i == 0 ? jsMin(rockP[i].second, sink) : rockP[i].second});
-  { LatheOpts lo; lo.hard = true; lathe(rock, 0, 0, rp, 11, colour, surfaceTag("rock"), lo); }
+  { LatheOpts lo; lo.hard = false; lathe(rock, 0, 0, rp, 11, colour, surfaceTag("rock"), lo); }
   for (size_t i = 0; i < rock.positions.size(); i += 3) {
     const double x = rock.positions[i], y = rock.positions[i + 1], z = rock.positions[i + 2];
     const double r = jsHypot({x, z});
@@ -509,6 +510,7 @@ inline void doughboyRock(MeshBuilder& out, const Fit& fit) {
     rock.positions[i + 2] = z * k * depth;
     if (y > top) rock.positions[i + 1] = top + (y - top) * 0.3;
   }
+  rocks::smooth(rock, 0, 0);  // (port) G9: a boulder, not a cut gem
   rotated(part, rock, 0);
   box(part, 0, plY, 1.82 * depth, plHx, plHy, 0.16, plC, surfaceTag("metal"));
   MeshBuilder m;

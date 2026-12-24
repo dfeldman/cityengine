@@ -70,7 +70,7 @@ static Json runCliff(const Json& in, const Json& probes, Json& heightsOut) {
   Json hs = Json::array();
   for (const Json& p : probes.a) hs.push(Json(terrain.rawHeightAt(p["x"].n, p["z"].n)));
   heightsOut = hs;
-  MeshBuilder m = cliffs::tile(zones, terrain, sea, r["x0"].n, r["z0"].n, r["x1"].n, r["z1"].n, water, ways);
+  MeshBuilder m = cliffs::tile(zones, terrain, sea, r["x0"].n, r["z0"].n, r["x1"].n, r["z1"].n, water, ways, cliffs::BLOCK_SHARE, false);  // the old boxes: the TS they are checked against
   return meshJ(m);
 }
 

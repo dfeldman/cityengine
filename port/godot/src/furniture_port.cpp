@@ -1,5 +1,6 @@
 // furniture_port.cpp — see furniture_port.h
 #include "furniture_port.h"
+#include "../../geo/letters3d.hpp"
 #include "furniture_fine.hpp"
 #include "greens.hpp"
 #include "tex_compress.h"
@@ -20,11 +21,12 @@ bool on() { static const bool q = [] { const char* e = std::getenv("GP_OLDFURN")
 TUNE(double, GREEN_NEAR, 9); TUNE(double, GREEN_FAR, 75);   // the scanned plants: in full, at all
 static bool isGreen(int k) { return k >= geo::fine::GREEN && k < geo::fine::GARAGE_DOOR; }
 static bool isDish(int k) { return k >= geo::fine::DISH && k < geo::fine::NEWS_LOW; }
-static double nearOf(int k) { using namespace geo::fine; return k == PLAN ? -1e9 : k >= CONTAINER && k <= YARD_MAST ? FURN_NEAR_TALL : isGreen(k) ? GREEN_NEAR : k >= SIGNAL_PARIS && k <= SIGNAL_HEAD ? FURN_NEAR_TALL : k == STOOP_IRON || k == STOOP_WOOD || k == PORTE || k >= GARAGE_DOOR || k == LAMP_COLUMN || k == LANTERN || k == CABINET_PARIS || k == CABINET_SF ? FURN_NEAR_BIG : k >= LETTER_BOX && k <= SCRAPER ? 9.0 : k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == BIG_BELLY || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : isDish(k) ? DISH_NEAR : k == BILLBOARD || k == RUGBY || k == GRIDIRON ? FURN_NEAR_TALL : (k >= PICNIC && k <= SENIOR) || k == SANISETTE || (k >= TREE_GUARD && k <= NET_POST && k != SPRING_RIDER) ? FURN_NEAR_BIG : FURN_NEAR; }
+TUNE(double, POTS_NEAR, 11); TUNE(double, POTS_FAR, 110);   // the pots and plants of geo/pots_fine.hpp: in full, at all
+static double nearOf(int k) { using namespace geo::fine; return k >= POT ? POTS_NEAR : k == PLAN ? -1e9 : k >= CONTAINER && k <= YARD_MAST ? FURN_NEAR_TALL : isGreen(k) ? GREEN_NEAR : k >= SIGNAL_PARIS && k <= SIGNAL_HEAD ? FURN_NEAR_TALL : k == STOOP_IRON || k == STOOP_WOOD || k == PORTE || k >= GARAGE_DOOR || k == LAMP_COLUMN || k == LANTERN || k == CABINET_PARIS || k == CABINET_SF ? FURN_NEAR_BIG : k >= LETTER_BOX && k <= SCRAPER ? 9.0 : k == PARIS_BENCH || k == SF_BENCH || k == PARIS_SHELTER || k == SF_SHELTER || (k >= PLANTER && k < CAGE_BIN) || k == SF_BIN || k == BIG_BELLY || k == USPS_BOX || k == HORODATEUR || k == POSTE_BOX || k == CANNON ? FURN_NEAR_BIG : isDish(k) ? DISH_NEAR : k == BILLBOARD || k == RUGBY || k == GRIDIRON ? FURN_NEAR_TALL : (k >= PICNIC && k <= SENIOR) || k == SANISETTE || (k >= TREE_GUARD && k <= NET_POST && k != SPRING_RIDER) ? FURN_NEAR_BIG : FURN_NEAR; }
 static bool isTiny(int k) { using namespace geo::fine; return (k >= LETTER_BOX && k <= SCRAPER) || (k >= COVER_PARIS && k <= GULLY); }   // (what nobody sees from across a square)
 TUNE(double, TINY_FAR, 70); TUNE(double, DOOR_FAR, 220);
 TUNE(double, PLAN_FAR, 45); TUNE(double, LAND_FAR, 900);
-static double farOf(int k) { return k == PLAN ? PLAN_FAR : k >= geo::fine::CONTAINER && k <= geo::fine::YARD_MAST ? LAND_FAR : isGreen(k) ? GREEN_FAR : isDish(k) ? DISH_FAR : k >= geo::fine::GARAGE_DOOR ? DOOR_FAR : isTiny(k) ? TINY_FAR : k >= geo::fine::FRONT_DOOR && k <= geo::fine::DOOR_BUSH ? DOOR_FAR : FURN_FAR; }
+static double farOf(int k) { return k >= geo::fine::POT ? POTS_FAR : k == PLAN ? PLAN_FAR : k >= geo::fine::CONTAINER && k <= geo::fine::YARD_MAST ? LAND_FAR : isGreen(k) ? GREEN_FAR : isDish(k) ? DISH_FAR : k >= geo::fine::GARAGE_DOOR ? DOOR_FAR : isTiny(k) ? TINY_FAR : k >= geo::fine::FRONT_DOOR && k <= geo::fine::DOOR_BUSH ? DOOR_FAR : FURN_FAR; }
 static Ref<ArrayMesh> meshAll(const PackedVector3Array& P, const PackedVector3Array& N, const PackedColorArray& C, const geo::fine::Piece& b) { PackedInt32Array I; I.resize((int64_t)b.i.size()); for (size_t i = 0; i < b.i.size(); i++) I.set((int64_t)i, (int32_t)b.i[i]); Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); return m; }   // (nothing but glass: as it was)
 static Ref<ArrayMesh> meshOf(const geo::fine::Piece& b) {   // the surface and its colour in the vertex colour; clear glass is the mesh's second surface (street-glass.gdshader)
   const int64_t n = (int64_t)b.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); I.resize((int64_t)b.i.size());
@@ -63,6 +65,12 @@ static Ref<ShaderMaterial> glassMaterial() { static Ref<ShaderMaterial> m; if (!
 static Ref<ShaderMaterial> materialOf(int kind) { return isGreen(kind) ? greenMaterial() : material(); }
 static void dress(const Ref<ArrayMesh>& m, int kind) { m->surface_set_material(0, materialOf(kind)); if (m->get_surface_count() > 1) m->surface_set_material(1, glassMaterial()); }
 static Ref<ArrayMesh> nearMesh(int kind) { static std::map<int, Ref<ArrayMesh>> q; Ref<ArrayMesh>& m = q[kind]; if (!m.is_valid()) { m = isGreen(kind) ? greenMesh(kind, 0) : meshOf(geo::fine::build(kind, true)); dress(m, kind); } return m; }
+TUNE(double, FURN_CLOSE, 8);   // m: bolts, words and litter on bins, news boxes, letter boxes, the kiosk
+static bool hasClose(int k) { using namespace geo::fine; return k == HOOP_BIN || k == SF_BIN || k == BIG_BELLY || k == USPS_BOX || k == POSTE_BOX || k == NEWS_LOW || k == NEWS_TALL || k == NEWSSTAND; }
+static void layWords(geo::fine::Piece& m, const char* t, geo::fine::P3 c, double cap, double most, geo::fine::Mat q) {
+  namespace L = geo::letters3d; const auto& f = L::font("grotesque"); const auto u = L::cps(t); const double w = L::length(f, u, .06), sx = std::min(cap, most / std::max(w, .01)); double x = -w / 2;
+  for (uint32_t g : u) { const auto i = f.g.find(g); if (i == f.g.end()) { x += .56; continue; } const auto& G = i->second; const uint32_t b = (uint32_t)m.v.size(); for (int k = 0; k < G.nv; k++) m.put(c + geo::fine::P3{(x + G.xy[k * 2] / 1000.0) * sx, (G.xy[k * 2 + 1] / 1000.0 - .5) * cap, 0}, {0, 0, 1}, q); for (int k = 0; k < G.nt * 3; k++) m.i.push_back(b + (uint32_t)G.tri[k]); x += G.adv + .06; } }
+static Ref<ArrayMesh> closeMesh(int kind) { static std::map<int, Ref<ArrayMesh>> q; geo::fine::WORDS = layWords; Ref<ArrayMesh>& m = q[kind]; if (!m.is_valid()) { const auto p = geo::fine::build(kind, true, true); std::fprintf(stderr, "FURNCLOSE %d triangles %zu middle %zu\n", kind, p.i.size() / 3, geo::fine::build(kind, true).i.size() / 3); m = meshOf(p); dress(m, kind); } return m; }
 Node3D* node(const Ref<MultiMesh>& far, int kind, const String& name) { FurnField* f = memnew(FurnField); f->set_name(name); f->setup(far, kind); return f; }
 }  // namespace furn
 
@@ -76,9 +84,13 @@ void FurnField::_process(double) {
   Camera3D* cam = get_viewport() ? get_viewport()->get_camera_3d() : nullptr; if (!cam || !count) return; const Vector3 e = cam->get_global_position(); const double x = e.x, z = -e.z; if (std::hypot(x - lastX, z - lastZ) < wait) return; lastX = x; lastZ = z;   // (the camera stands in the engine's frame, the furniture in the city's)
   const double far = std::hypot(x - cx, z - cz) - reach, R = furn::nearOf(kind), F = furn::farOf(kind); farN->set_visible(far < F); wait = far > R ? std::max(.25, std::min(far - R, std::fabs(far - F))) : .25;   // (nothing can change before the camera has gone that far)
   if (far > R && !any) return;
-  const float* d = all.ptr(); bool changed = false; int n = 0; for (int i = 0; i < count; i++) { const uint8_t q = std::hypot(d[i * 16 + 3] - x, d[i * 16 + 11] - z) < R; changed |= q != isNear[(size_t)i]; isNear[(size_t)i] = q; n += q; } if (!changed) return; any = n > 0;
+  const float* d = all.ptr(); bool changed = false; int n = 0; for (int i = 0; i < count; i++) { const double e = std::hypot(d[i * 16 + 3] - x, d[i * 16 + 11] - z); const uint8_t q = e < R ? (furn::hasClose(kind) && e < furn::FURN_CLOSE ? 2 : 1) : 0; changed |= q != isNear[(size_t)i]; isNear[(size_t)i] = q; n += q > 0; } if (!changed) return; any = n > 0;
   if (!nearN) { nearM.instantiate(); nearM->set_transform_format(MultiMesh::TRANSFORM_3D); nearM->set_use_custom_data(true); nearM->set_mesh(furn::nearMesh(kind)); nearM->set_instance_count(count); nearN = memnew(MultiMeshInstance3D); nearN->set_name("near"); nearN->set_multimesh(nearM); add_child(nearN); }
-  PackedFloat32Array a, b; a.resize((int64_t)count * 16); b.resize((int64_t)count * 16); float *pa = a.ptrw(), *pb = b.ptrw(); std::memset(pa, 0, (size_t)count * 64); std::memset(pb, 0, (size_t)count * 64); int na = 0, nb = 0; for (int i = 0; i < count; i++) std::memcpy(isNear[(size_t)i] ? pa + 16 * na++ : pb + 16 * nb++, d + i * 16, 64);
+  if (furn::hasClose(kind)) {
+    PackedFloat32Array c; c.resize((int64_t)count * 16); std::memset(c.ptrw(), 0, (size_t)count * 64); int nc = 0; for (int i = 0; i < count; i++) if (isNear[(size_t)i] == 2) std::memcpy(c.ptrw() + 16 * nc++, d + i * 16, 64);
+    if (nc && !closeN) { closeM.instantiate(); closeM->set_transform_format(MultiMesh::TRANSFORM_3D); closeM->set_use_custom_data(true); closeM->set_mesh(furn::closeMesh(kind)); closeM->set_instance_count(count); closeN = memnew(MultiMeshInstance3D); closeN->set_name("close"); closeN->set_multimesh(closeM); add_child(closeN); }
+    if (closeN) { closeM->set_buffer(c); closeM->set_visible_instance_count(nc); closeN->set_visible(nc > 0); } }
+  PackedFloat32Array a, b; a.resize((int64_t)count * 16); b.resize((int64_t)count * 16); float *pa = a.ptrw(), *pb = b.ptrw(); std::memset(pa, 0, (size_t)count * 64); std::memset(pb, 0, (size_t)count * 64); int na = 0, nb = 0; for (int i = 0; i < count; i++) if (isNear[(size_t)i] < 2) std::memcpy(isNear[(size_t)i] ? pa + 16 * na++ : pb + 16 * nb++, d + i * 16, 64);
   nearM->set_buffer(a); nearM->set_visible_instance_count(na); farM->set_buffer(b); farM->set_visible_instance_count(nb); nearN->set_visible(na > 0);
 }
 }  // namespace godot
