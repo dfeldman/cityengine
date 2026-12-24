@@ -9,6 +9,15 @@
 #include "game/transit_lights.hpp"
 #include "game/park_gondola.hpp"
 struct RailTile { std::vector<sim::TrainRailIn> rails; std::vector<Point> stops; };
+// what the rider's car runs through: its own boxes (every car of the train) against vehicles, parked cars and people; an entry counts once until they are apart again
+struct Hits { std::map<std::string, double> now; std::map<std::string, int> n; double foot = 0;
+  void look(const sim::Trains& T, int id, const sim::Traffic& tr, const sim::Crowd& cr, double dt, bool log, double s) {
+    std::vector<std::pair<sim::Box, double>> me; double tv = 0; const std::string pre = std::to_string(id) + ":"; for (auto& b : T.transitBodies) if (b.id.compare(0, pre.size(), pre) == 0) { sim::Box o = sim::boxOf(b.x, b.z, b.heading, {b.len, b.wid}); o.halfLen -= .05; o.halfWid -= .05; me.push_back({o, b.y}); tv = b.speed; }
+    std::map<std::string, double> t; const auto chk = [&](const std::string& kind, int k, const sim::Box& o, std::optional<double> lv, double v, double h) { for (auto& m : me) { if (std::hypot(m.first.x - o.x, m.first.z - o.z) > 25 || (lv && std::fabs(*lv - m.second) > 2.5) || !sim::overlap(m.first, o)) continue; const std::string key = kind + std::to_string(k); const auto was = now.find(key); t[key] = (was == now.end() ? 0 : was->second) + dt; if (was == now.end()) { n[kind]++; if (log) { const double f = (o.x - m.first.x) * std::sin(T.train(id)->heading) + (o.z - m.first.z) * std::cos(T.train(id)->heading); std::printf("HIT\t%s\t%d\tt %.1f\ttram v %.1f\tother v %.1f\tangle %.0f\talong %.1f of %.1f\tat %.0f,%.0f\n", kind.c_str(), k, s, tv, v, std::fabs(std::remainder(h - T.train(id)->heading, 2 * M_PI)) * 57.3, f, m.first.halfLen, o.x, o.z); } } return; } };
+    for (auto& v : tr.all()) chk("car", v->id, sim::boxOf(v->at.x, v->at.z, v->heading, v->size ? *v->size : sim::Size{4.4, 1.9}), v->level ? v->level : v->y, v->speed, v->heading);
+    int i = 0; for (auto* p : tr.parkedList()) chk("parked", i++, sim::boxOf(p->at.x, p->at.z, p->heading, p->size ? *p->size : sim::Size{4.4, 1.9}), p->y, 0, p->heading);
+    for (auto& w : cr.all()) chk(w->kind == sim::WalkerKind::Cycle ? "cycle" : "foot", w->id, sim::Box{w->at.x, w->at.z, w->heading, .2, .2}, w->level ? w->level : w->y, w->speed, w->heading);
+    now = t; } };
 int main(int argc, char** argv) {
   const std::string city = argv[1], mode = argv[2]; const int spot = std::atoi(argv[3]); const bool waits = mode == "wait"; const bool sf = city[0] == 's', LOGT = std::getenv("TS_LOG") != nullptr;
   const int want = mode == "cable" ? 3 : mode == "gondola" ? 5 : 2;
@@ -26,7 +35,7 @@ int main(int argc, char** argv) {
   if (sf && c.cd.proj) T.addRails({game::parkGondola(*c.cd.proj)}, "park");
   game::TransitLoop tl(*c.nav, c.rides, *c.frame); tl.trains = &T; tl.paris = !sf; tl.heightAt = T.heightAt; std::string lastBan; tl.banner = [&](const std::string& a, const std::string&) { lastBan = a; }; game::TransitLights lights;
   Point at = p; double groundY = 0; bool stand = true; const double dt = .05; double now = 0;
-  c.loop->beforeTraffic = [&] { c.traffic->setTransit(T.transitBodies); c.traffic->clearWay = T.wayAhead; T.riderAboard = tl.aboard(); T.watch = c.loop->freeStep ? &c.traffic->watch : nullptr; };
+  c.loop->beforeTraffic = [&] { c.traffic->setTransit(T.transitBodies); c.traffic->clearWay = T.wayAhead; c.traffic->tramWay = c.crowd->tramWay = T.rideWay; T.riderAboard = tl.aboard(); T.watch = c.loop->freeStep ? &c.traffic->watch : nullptr; };
   c.loop->heldFor = [&](double d) -> std::string { const auto& o = tl.transit.aboard(); lights.step(d, o && o->kind != game::TransitKind::wheel && o->kind != game::TransitKind::gondola ? std::atoi(o->id.c_str()) : -1, T, c.rides, *c.signals, c.traffic->clock()); const std::string w = tl.step(d, at, groundY); return !w.empty() ? w : stand ? "frozen" : ""; };
   c.loop->onBoard = [&] { return tl.onBoard(); };
   const auto put = [&](Point q) { const auto g = ride::nearestOnGraph(c.rides, q); if (!g) return; c.stream(q); c.nav->placeAt({g->edgeId, g->s, false}); c.rider->place(); at = {c.rider->x, c.rider->z}; };
@@ -44,13 +53,13 @@ int main(int argc, char** argv) {
   }
   if (id < 0) { std::printf("NOCAR\t%s\t%d\n", mode.c_str(), spot); return 0; }
   while (tl.aboard() && T.train(id) && T.train(id)->wait > 0) step();
-  const Point from = at; const double y0 = c.cd.heightAt(at.x, at.z); double m = 0, s = 0, stopS = 0, standS = 0, top = 0, one = 0, longest = 0; int stops = 0; bool was = false; Point w = at; std::string why = "time"; std::map<std::string, double> hot;
+  const Point from = at; const double y0 = c.cd.heightAt(at.x, at.z); double m = 0, s = 0, stopS = 0, standS = 0, top = 0, one = 0, longest = 0; int stops = 0; bool was = false; Hits hits; Point w = at; std::string why = "time"; std::map<std::string, double> hot;
   for (; s < 290; s += dt) {
-    step(); if (!tl.aboard()) { why = "off:" + lastBan; break; } const auto q = T.train(id); if (!q) { why = "gone"; break; } const double d = std::hypot(q->x - w.x, q->z - w.z); w = {q->x, q->z}; m += d; top = std::max(top, q->v); { const auto& t = T.trains[(size_t)id]; const std::string k = q->wait > 0 ? "wait" : (t.lim ? std::string(1, t.lim) : std::string("free")) + (q->v < .3 ? " still" : q->v < 6 ? " slow" : " fast"); hot[k] += dt; } if (q->wait > 0) stopS += dt; else if (q->v < .3) { standS += dt; one += dt; longest = std::max(longest, one); if (LOGT && std::fmod(one, 5) < dt) { std::printf("STAND %.0f s at %.0f,%.0f held %.1f\n", one, q->x, q->z, T.trains[(size_t)id].held); } } else one = 0;
+    step(); if (!tl.aboard()) { why = "off:" + lastBan; break; } const auto q = T.train(id); if (!q) { why = "gone"; break; } hits.look(T, id, *c.traffic, *c.crowd, dt, LOGT, s); const double d = std::hypot(q->x - w.x, q->z - w.z); w = {q->x, q->z}; m += d; top = std::max(top, q->v); { const auto& t = T.trains[(size_t)id]; const std::string k = q->wait > 0 ? "wait" : (t.lim ? std::string(1, t.lim) : std::string("free")) + (q->v < .3 ? " still" : q->v < 6 ? " slow" : " fast"); hot[k] += dt; } if (q->wait > 0) stopS += dt; else if (q->v < .3) { standS += dt; one += dt; longest = std::max(longest, one); if (LOGT && std::fmod(one, 5) < dt) { std::printf("STAND %.0f s at %.0f,%.0f held %.1f\n", one, q->x, q->z, T.trains[(size_t)id].held); } } else one = 0;
     if (q->wait > 0 && !was) { stops++; if (LOGT) std::printf("STOP %.0f s %.0f m\n", s, m); if (T.trains[(size_t)id].spin.value_or(0) < 0 || (want == 5 ? m > 20 : m > 1400)) { why = "there"; break; } } was = q->wait > 0; if (m > 3000) { why = "3 km"; break; }
   }
   if (LOGT) for (auto& h : hot) std::printf("LIM\t%s\t%.0f\n", h.first.c_str(), h.second);
   const Point to = w; const double climb = c.cd.heightAt(to.x, to.z) - y0; if (tl.aboard()) tl.escape(); stand = false; double bm = 0, bs = 0; bool there = false;
   if (want != 5 && std::hypot(to.x - from.x, to.z - from.z) > 250) { put(from); const auto goal = ride::nearestOnGraph(c.rides, to); Point g = to; if (goal) g = ride::pointAlong(c.rides.edge(goal->edgeId).points, goal->s); c.frame->clearRoute(); c.frame->destination = g; Point b = at; for (; bs < 1500 && !there; bs += dt) { step(); bm += std::hypot(at.x - b.x, at.z - b.z); b = at; there = std::hypot(at.x - g.x, at.z - g.z) < 30; if (!there && !c.frame->destination) c.frame->destination = g; } }
-  std::printf("RIDE\t%s\t%d\t%.0f\t%.0f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%s\t%.0f\t%.0f\n", mode.c_str(), spot, m, s, stops, stopS, standS, top * 3.6, climb, bm, bs, (int)there, why.c_str(), nameAt(from).c_str(), longest, std::hypot(to.x - from.x, to.z - from.z));
+  std::printf("RIDE\t%s\t%d\t%.0f\t%.0f\t%d\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%.0f\t%d\t%s\t%s\t%.0f\t%.0f\t%d\t%d\t%d\t%d\t%d\n", mode.c_str(), spot, m, s, stops, stopS, standS, top * 3.6, climb, bm, bs, (int)there, why.c_str(), nameAt(from).c_str(), longest, std::hypot(to.x - from.x, to.z - from.z), hits.n["car"], hits.n["parked"], hits.n["foot"], hits.n["cycle"], T.forced + c.traffic->trackMoved);
 }

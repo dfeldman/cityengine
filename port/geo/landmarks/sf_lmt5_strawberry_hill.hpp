@@ -33,7 +33,6 @@ inline void huntingtonFalls(MeshBuilder& out, const Fit& fit) {
   auto zAt = [](double x) -> double { return -3 + ((x + 26) / 48) * 6; };  // :58
   std::array<std::array<double, 3>, 3> tiers = {{{-28, -15, g(-28, zAt(-28)) + 0.6}, {-14, -1, g(-14, zAt(-14)) - 0.5}, {0, 12, g(0, zAt(0)) - 0.5}}};  // :60
   const double W = 8;
-  std::fprintf(stderr, "ROCKDBG tops %.1f %.1f %.1f g(4) %.1f g(16) %.1f g(18) %.1f g(30) %.1f\n", tiers[0][2], tiers[1][2], tiers[2][2], g(3, zAt(3)), g(16, zAt(16)), g(18, zAt(18)), g(30, zAt(30)));
   double k = 0;
   for (size_t ti = 0; ti < tiers.size(); ti++) {  // :66
     const double x0 = tiers[ti][0], xf = tiers[ti][1], top = tiers[ti][2];

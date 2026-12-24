@@ -339,6 +339,11 @@ inline void archSpans(MeshBuilder& out, const std::vector<Frame>& f, const Bridg
   }
 }
 
+}  // namespace br
+}  // namespace geo
+#include "foot_bridges.hpp"
+namespace geo {
+namespace br {
 // bridges.ts:~205 One raised edge as a deck.
 inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::optional<double> walk0, double drop, bool structured, bool hedged,
                  const Under& under, const Pred3& beside, const Pred3& onOther, const std::function<bool(double, double, double)>& overRail,
@@ -382,6 +387,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
     }
     wall(out, f, -road, 0.02, 0.15, PAVING, 1);
     wall(out, f, road, 0.02, 0.15, PAVING, -1);
+  } else if (footb::mine(e)) { footb::surface(out, f, outer, e.walkStyle, PAVING);   // (port)
   } else if (e.surface == "wood") {
     strip(out, f, -outer, outer, 0.05, {0.5, 0.47, 0.42});
     const double total = f.back().s;
@@ -411,6 +417,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
     }
   }
   if (structured) return;
+  if (footb::mine(e)) { footb::build(out, e, f, outer, ground, under, beside); return; }
   const BridgeStyle* style = e.bridge && e.name && !e.name->empty() ? bridgeStyle(*e.name) : nullptr;
   if (style) {
     for (int side : {-1, 1}) {
@@ -1069,6 +1076,8 @@ inline void buildBridges(City& c, TileBuild& T) {
     for (const PackedEdge* part0 : parts) {
       PackedEdge part = *part0;
       if (wide > part0->width) part.width = wide;
+      if (!paris && part.foot && part.bridge && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
+      if (footb::mine(part)) part.paint = footb::goesOn(part, near9);
       std::optional<double> dw; if (const double* w = c.deckWalk.find(e.id)) dw = *w;
       bool elevated = false;
       if (e.name) if (const Json& ew = c.region["elevatedWalks"]; ew.type == Json::Arr) for (const Json& w : ew.a) if (w["name"].type == Json::Str && w["name"].s == *e.name) { elevated = true; break; }

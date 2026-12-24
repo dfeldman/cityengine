@@ -31,6 +31,7 @@
 #include "apart.hpp"
 #include "roofs.hpp"
 #include "sliver.hpp"
+#include "front_fences.hpp"
 
 namespace geo {
 
@@ -492,6 +493,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     }
     // TODO city.ts:7005 look.sign: a label's sign mesh over the ground floor of its street walls (flatSignMesh, `fronts`)
   }
+  if (door_side::SIDE) fence::settleFronts(city, k, env.nearEdges, [&env](double x, double z) { return env.heightAt(x, z); }, *door_side::SIDE);   // (port) front_fences.hpp
   if (env.galleries && !env.off.count("apart")) apart::houses(byStyle);   // (port) no two faces in one place (apart.hpp)
 }
 

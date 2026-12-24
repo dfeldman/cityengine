@@ -35,16 +35,17 @@ vec3 tri(sampler2D t, vec3 p, vec3 w, float scale) {
 
 // (port, G9) what the low shapes leave out: x a tone (joints dark, beds in turn light and dark, grain), y how much moss. Seen near only; the outline is the mesh's.
 vec2 rock_detail(vec3 p, vec3 n, float near) {
-  float warp = noise(p.xz * 0.35) * 1.3 + noise(p.zy * 0.6) * 0.5;
+  float warp = noise(p.xz * 0.35) * 2.2 + noise(p.zy * 0.6) * 1.3;
   float bed = p.y * 1.9 + warp + (p.x + p.z * 0.6) * 0.22, side = 1.0 - smoothstep(0.55, 0.9, abs(n.y));
   float layer = fract(bed), tone = 0.9 + 0.22 * noise(vec2(floor(bed) * 7.3, 2.0));
   float seam = smoothstep(0.0, 0.07, layer) * (1.0 - smoothstep(0.9, 1.0, layer) * 0.5);
+  seam = mix(1.0, seam, smoothstep(0.45, 0.7, noise(p.xz * 0.5 + p.y * 0.4 + 60.0)));   // a bed shows here and there only: whole courses read as masonry
   vec2 q = abs(n.x) > abs(n.z) ? p.zy : p.xy; q = mix(p.xz, q, step(abs(n.y), 0.75));
   // joints: two sets of steep straight breaks, each bed's shifted and many missing (level lines of a noise read as a map's contours)
-  float b = floor(bed), u = q.x + q.y * 0.18 + b * 2.37 + noise(q * 1.4) * 0.35, k = floor(u * 0.55), f1 = fract(u * 0.55);
-  float miss = step(0.45, fract(sin(k * 91.7 + b * 47.3) * 4375.85)), wide = 0.02 + 0.05 * noise(q * 2.1);
+  float b = floor(bed), u = q.x + q.y * 0.18 + b * 2.37 + noise(q * 1.4) * 0.9, k = floor(u * 0.55), f1 = fract(u * 0.55);
+  float miss = step(0.72, fract(sin(k * 91.7 + b * 47.3) * 4375.85)), wide = 0.02 + 0.05 * noise(q * 2.1);
   float crack = 1.0 - miss * (1.0 - smoothstep(0.0, wide, min(f1, 1.0 - f1))) * side;
-  tone = mix(1.0, tone * mix(0.62, 1.0, seam), side * 0.8) * mix(1.0, mix(0.5, 1.0, crack), near);
+  tone = mix(1.0, tone * mix(0.62, 1.0, seam), side * 0.8) * mix(1.0, mix(0.68, 1.0, crack), near);
   float moss = smoothstep(0.5, 0.95, n.y) * smoothstep(0.52, 0.72, noise(p.xz * 0.7 + 5.0) * 0.7 + noise(p.xz * 3.1) * 0.3);
   return vec2(tone, moss);
 }

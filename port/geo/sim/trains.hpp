@@ -36,12 +36,15 @@ TUNE(double, TR_STOP_S, 6);        // s at a stop
 TUNE(double, TR_END_S, 7);           // s at the end of the line
 TUNE(double, TR_SKIP, 0.8);         // share of stops where nobody gets on or off
 TUNE(double, TR_SKIP_MOST, 900);     // m, further than this it does not go without a stop
+TUNE(double, TR_WAY, 150);           // m of track before the rider's car that people and cars look at
 TUNE(double, TR_CLEAR, 300);         // m: cars this far before it on its track run on without stopping, a little faster
 TUNE(double, TR_CLEAR_MORE, 1.12);   // times its speed
 TUNE(double, TR_PATIENCE, 4);        // s it stands behind something in the street, then it goes on past
 TUNE(double, TR_PEOPLE_SEE, 24);     // m: people on the track further off than this are taken to be gone when it comes
 TUNE(double, TR_PEOPLE_BESIDE, 0.45); // m closer than the others it goes past people beside the track
 TUNE(double, TR_BRAKE_PEOPLE, 3.5);  // m/s2 it can count on when somebody is on the track
+TUNE(double, TR_AIR, 0.1);           // m of air it wants between itself and a car
+TUNE(double, TR_LAST, 25);           // s behind something that will not go: then on past it after all (counted: Trains::forced)
 TUNE(double, TR_BESIDE, 0.6);        // m closer than the others it goes past a car that made way
 TUNE(double, TR_AHEAD, 270);         // m of track looked up before it (braking, stops, lights)
 TUNE(double, TR_CALL_AFTER, 3);      // s standing by a stop: from then on a car comes
@@ -215,8 +218,9 @@ class Trains {
   std::vector<Rail> rails;
   std::vector<Train> trains;
   std::vector<TransitBody> transitBodies;
-  bool riderAboard = false;
+  bool riderAboard = false; int forced = 0;   // PORT-ONLY: times his car went on past something after all (the last way out: must stay 0)
   int riderCar = -1; bool askOff = false;   // PORT-ONLY: the car he sits in; he wants off: it stops at the next stop
+  TramWay rideWay;                          // PORT-ONLY: the same from behind its tail, for people and cars to get out of its way
   std::vector<Point> wayAhead;              // PORT-ONLY: the track before his car, a point every 8 m: what drives there makes way (Traffic::clearWay)
   enum Role { Plain = 0, Mine = 1, Clear = 2, Called = 3 };
   const FreeWatch* watch = nullptr;  // PORT-ONLY: a free rider (free_watch.hpp): seen with his height and where he is going, and never waited for longer than TRAM_RELEASE
@@ -397,7 +401,7 @@ class Trains {
         }
         const double A = net ? +TR_BRAKE : 0.9;
         double target = jsMin(cruise, std::sqrt(2 * A * jsMax(0, brake))); t.lim = target < cruise ? 's' : 0; if (fast) { const double b = bendsAndEnd(t, A); if (b < target) { target = b; t.lim = 'b'; } }
-        const double patience = fast ? +TR_PATIENCE : watch && t.byRider ? TRAM_RELEASE : 20;
+        const double patience = fast && riderAboard && t.role == Mine ? +TR_LAST : fast ? +TR_PATIENCE : watch && t.byRider ? TRAM_RELEASE : 20;
         if (street && t.held < patience) {
           Point head0 = along(rail.points, t.s);
           const Point h0 = along(rail.points, jsMax(0, jsMin(rail.length, t.s + t.dir * 3)));
@@ -419,6 +423,15 @@ class Trains {
             if (t.shift != 0) { p.x += (qz / ql) * t.shift; p.z -= (qx / ql) * t.shift; }
             path.push_back({p.x, p.z, d});
           }
+          // a vehicle as it stands, with its length and the way it points (a car across the track is as wide as it is long)
+          const auto carBefore = [&](const Obst& v) {
+            for (size_t k = 1; k < path.size(); k++) {
+              const PP &p = path[k - 1], &q = path[k]; if (q.d < halfLen * 0.5) continue; const double l = jsHypot({q.x - p.x, q.z - p.z}); if (l < 0.3) continue; const double px = (q.x - p.x) / l, pz = (q.z - p.z) / l, f = (v.x - p.x) * px + (v.z - p.z) * pz, lat = (v.x - p.x) * pz - (v.z - p.z) * px;
+              const double c = std::fabs(jsSin(v.heading) * px + jsCos(v.heading) * pz), s = std::sqrt(jsMax(0, 1 - c * c)), el = v.len / 2 * c + v.wid / 2 * s, et = v.wid / 2 * c + v.len / 2 * s;
+              if (std::fabs(lat) > halfWid + et + TR_AIR || f < -el - 0.1 || f > l + el + 0.1) continue; const double g = p.d + f - halfLen - el; if (g < -el * 2) continue;
+              const double lead = v.v * (jsSin(v.heading) * px + jsCos(v.heading) * pz); if (lead > 0.5) { const double w = std::sqrt(lead * lead + 2 * A * jsMax(0, g - 2)); if (w < free) { free = w; byFree = 'c'; } if (g > 2) return; } if (g < gap) { gap = g; by = 'c'; } return;
+            }
+          };
           auto consider = [&](double x, double z, double hl, double hw, double lead = 0) {
             for (const PP& p : path) {
               if (p.d < halfLen * 0.5) continue;
@@ -431,7 +444,7 @@ class Trains {
             if (!riderAboard && w.rider.on && w.level(std::isfinite(t.seenY) ? std::optional<double>(t.seenY) : std::nullopt)) for (double s : FREE_LOOK_T) if (s == 0 || !w.standing()) consider(b.x + w.vx * s, b.z + w.vz * s, b.halfLen, b.halfWid + 0.15);
             t.byRider = gap < INFINITY;
           } else if (!riderAboard) consider(at.x, at.z, 0.9, 0.3);
-          who = 'c'; for (const Obst& v : vehicles) if (std::fabs(v.x - head0.x) < wide && std::fabs(v.z - head0.z) < wide) consider(v.x, v.z, v.len / 2, v.wid / 2, net ? v.v * (jsSin(v.heading) * ux + jsCos(v.heading) * uz) : 0);
+          who = 'c'; for (const Obst& v : vehicles) if (std::fabs(v.x - head0.x) < wide && std::fabs(v.z - head0.z) < wide) if (fast) carBefore(v); else consider(v.x, v.z, v.len / 2, v.wid / 2, net ? v.v * (jsSin(v.heading) * ux + jsCos(v.heading) * uz) : 0);
           who = 'w'; for (const Obst& w : walkers) if (std::fabs(w.x - head0.x) < 30 && std::fabs(w.z - head0.z) < 30) consider(w.x, w.z, 0.3, 0.3);
           who = 't'; const std::string pre = std::to_string(ti) + ":";
           for (const TransitBody& o : others) {
@@ -443,7 +456,7 @@ class Trains {
           if (free < target) { target = free; t.lim = byFree; }
           t.held = target < 0.2 && gap < INFINITY ? t.held + dt : 0;
         } else if (t.held >= patience) {
-          t.held = t.held + dt;
+          if (fast && t.role == Mine && riderAboard && t.held < patience + dt * 1.5) forced++; t.held = t.held + dt;
           if (t.held > patience + (watch && t.byRider && !fast ? TRAM_PAST : 4)) t.held = 0;
         }
         t.v = t.v < target ? jsMin(target, t.v + (net ? +TR_START : A) * dt) : net ? jsMax(target, t.v - TR_BRAKE_HARD * dt) : target;
@@ -452,7 +465,7 @@ class Trains {
           t.last = t.s + t.dir * brake;
           t.v = 0; t.since = 0; t.stopsMade++;
         }
-        const double step = jsMax(t.v, brake < INFINITY && !(watch && t.held > 0 && t.held < patience) ? 0.3 : 0) * dt;
+        const double step = jsMax(t.v, brake < INFINITY && !(fast && t.held > 0 && t.held < patience) && !(watch && t.held > 0 && t.held < patience) ? 0.3 : 0) * dt;
         t.s += t.dir * step; t.since += step; t.cross = jsMax(0, t.cross - step);
       }
       // a street track runs one way
@@ -599,10 +612,11 @@ class Trains {
   /** who runs fast: the rider's car, those before it on its track; and when he stands at a stop, one that comes for him */
   Point stoodAt{1e9, 1e9}, callAt{1e9, 1e9}; double stood = 0, putAt = -1e9; int called = -1;
   void roles(double dt, Point at) {
-    for (Train& t : trains) t.role = Plain; wayAhead.clear();
+    for (Train& t : trains) t.role = Plain; wayAhead.clear(); rideWay.p.clear();
     if (riderAboard && riderCar >= 0 && riderCar < (int)trains.size() && !rails[trains[riderCar].rail].dead) {
       stood = 0; called = -1; Train& me = trains[riderCar]; me.role = Mine; if (!onNet(rails[me.rail])) return; const int kind = rails[me.rail].kind;
       std::vector<Point>& way = wayAhead; for (double d = 0; d <= TR_CLEAR; d += 8) { const auto p = netTry(me, d); if (!p) break; way.push_back(*p); } if (way.size() < 2) return;
+      { const TrainKind& k = *kindOf(kind); const TrainVariant& vp = k.variants[me.variant]; const double h = vp.shadow[0] / 2, tail = (k.cars - 1) * vp.pitch + h + 1; rideWay.nose = tail + h; rideWay.half = vp.shadow[1] / 2; rideWay.v = me.wait > 1.5 ? 0 : jsMax(me.v, 3); for (double d = -tail; d <= TR_WAY; d += TramWay::STEP) { const auto p = netTry(me, d); if (p) rideWay.p.push_back(*p); else if (d > 0) break; else rideWay.nose -= TramWay::STEP; } }
       for (size_t i = 0; i < trains.size(); i++) { Train& t = trains[i]; if ((int)i == riderCar || rails[t.rail].dead || rails[t.rail].kind != kind) continue; const Point p = along(rails[t.rail].points, t.s); if (jsHypot({p.x - way[0].x, p.z - way[0].z}) > TR_CLEAR + 10) continue; const Point u = dirAt(rails[t.rail], t.s, t.dir);
         for (size_t k = 1; k < way.size(); k++) if (jsHypot({p.x - way[k].x, p.z - way[k].z}) < 5 && u.x * (way[k].x - way[k - 1].x) + u.z * (way[k].z - way[k - 1].z) > 2) { t.role = Clear; t.wait = jsMin(t.wait, 1.5); break; } }
       return;

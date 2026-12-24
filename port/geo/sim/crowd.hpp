@@ -33,6 +33,7 @@ struct Walker {
   Point dogAt;
   double dogLead = 0;
   bool chair = false, pram = false, skate = false;
+  double aside = 0, asideX = 0, asideZ = 0;   // PORT-ONLY: m stepped off the track for the rider's tram, and which way
   bool small = false;      // PORT-ONLY, set by strollers.hpp: a child. A car never stops looking out for one
 };
 
@@ -43,6 +44,10 @@ constexpr double STEPS_SPEED = 0.4, SPAWN_BEYOND = 120;
 constexpr double STRAIGHT_ON = (35 * JS_PI) / 180, MAX_TURN = (150 * JS_PI) / 180;
 constexpr double GROUPS_PER_PERSON = 0.36, DOG_GAP = 0.7, DOG_MIN_GAP = 0.45, DOG_FRONT = 0.9, CHAIR_SHARE = 0.004, SMALL_GROUPS_PER_PERSON = 0.25;
 TUNE(double, RUN_SPREAD, 0.7);
+TUNE(double, TW_FOOT_S, 4.5);     // s before the rider's tram: from then on people get off the track
+TUNE(double, TW_FOOT_AIR, 0.6);   // m of air they leave beside the car
+TUNE(double, TW_FOOT_PACE, 1.9);  // m/s sideways
+TUNE(double, TW_CYCLE_S, 3);      // s before it: a cyclist close to the track waits beside it
 constexpr double PRAM_SHARE = 0.01, PRAM_GROUPS_PER_PERSON = 0.32, SKATE_OF_RUNNERS = 0.08;
 constexpr double CHAIR_PACE[2] = {0.9, 1.25}, SKATE_PACE[2] = {2.8, 4.2};
 constexpr double CYCLE_KERB_GAP = 2.5, CYCLE_LANE_MIN = 0.4, CYCLE_KERB_DRIFT = 0.1, CYCLE_CAR_GAP = 1.2, CYCLE_CAR_LOOK = 12, CYCLE_CAR_SIDE = 0.4, CYCLE_CAR_EASE = 0.8;
@@ -132,6 +137,22 @@ class Crowd {
     overWater.clear(); walkableCache.clear();
   }
   const std::vector<std::unique_ptr<Walker>>& all() const { return walkers; }
+  TramWay tramWay;   // PORT-ONLY: the track before the tram the rider sits in (Trains::rideWay); empty: none
+  /** off the track before the tram comes: whoever is on it steps to the side he is nearer to, whoever is about to cross waits, a cyclist waits beside it */
+  void forTram(Walker& w) {
+    const auto a = tramWay.at({w.at.x, w.at.z}, tramWay.half + 3); if (!a || a->ahead > TW_FOOT_S * tramWay.v + 6) return;
+    const double need = tramWay.half + TW_FOOT_AIR, off = std::fabs(a->lat), across = (std::sin(w.heading) * a->uz - std::cos(w.heading) * a->ux) * (a->lat > 0 ? -1 : 1);   // across: how straight he goes for the track
+    const bool cycle = w.kind == WalkerKind::Cycle, waits = cycle ? off < need + 0.8 && a->ahead < TW_CYCLE_S * tramWay.v + 4 : (across > 0.4 && off < need + 1.2) || (std::fabs(across) > 0.4 && off < need && w.aside > 0);
+    if (waits) goals[w.id] = {w.dodge, 0};
+  }
+  void stepAside(Walker& w, double dt) {
+    double want = 0; const auto a = tramWay.at(w.at, tramWay.half + 1.5); const double need = tramWay.half + TW_FOOT_AIR;
+    if (a && a->ahead < TW_FOOT_S * tramWay.v + 6 && std::fabs(a->lat) < need) {
+      double nx = a->uz * (a->lat < 0 ? -1 : 1), nz = -a->ux * (a->lat < 0 ? -1 : 1); if (w.aside > 0.05 && nx * w.asideX + nz * w.asideZ < 0) { nx = -nx; nz = -nz; }   // (he stays on the side he chose)
+      want = need - (a->lat * a->uz * nx - a->lat * a->ux * nz); w.asideX = nx; w.asideZ = nz;
+    }
+    const double r = (want > w.aside ? +TW_FOOT_PACE : 0.9) * dt; w.aside += jsMax(-r, jsMin(r, want - w.aside)); w.at.x += w.asideX * w.aside; w.at.z += w.asideZ * w.aside; w.dogAt.x += w.asideX * w.aside; w.dogAt.z += w.asideZ * w.aside;
+  }
   /** the map graph is about to tombstone these edges (game/map_graph.hpp MapGraphFiler::prune): the grid lets go of them first */
   void forgetEdges(const std::unordered_set<Id>& ids) {
     for (auto it = roadGrid.begin(); it != roadGrid.end();) {
@@ -336,7 +357,7 @@ class Crowd {
     for (auto& wp : walkers) {
       Walker& w = *wp;
       const bool was = w.yielding;
-      w.yielding = false;
+      w.yielding = false; if (!tramWay.empty()) { w.yieldSide.reset(); if (!follows(w)) forTram(w); continue; }
       if (!hasRiderDir || w.kind == WalkerKind::Cycle || !w.nx || follows(w)) { w.yieldSide.reset(); continue; }
       const Point u = riderDir;
       const double rx = w.at.x - rider.x, rz = w.at.z - rider.z;
@@ -425,6 +446,7 @@ class Crowd {
         w.dogAt = front ? w.at : Point{p.x - dz * ld, p.z + dx * ld};
         w.dogLead = front ? DOG_FRONT : 0;
       }
+      if (!tramWay.empty() || w.aside > 0) stepAside(w, dt);
       w.nx = -dz;
       w.nz = dx;
       w.y = eNow.raised || eNow.onModel ? std::optional<double>(profile(eNow, w.s).y + (eNow.foot ? 0.05 : 0.15)) : std::nullopt;

@@ -4,6 +4,7 @@
 // found by picking the scene's meshes) are the caller's: `ground(x, z)` is a template parameter (the golden and the C++ test pass terrain.heightAt + 0.15, which is what the TS
 // returns when no ground mesh answers). `seats` is optional as in the TS: with none there are no dishes on the tables.
 #pragma once
+#include "fences.hpp"
 #include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -36,7 +37,7 @@ inline const Rgb3 WEAVE[13] = {{0.5, 0.36, 0.2}, {0.44, 0.3, 0.17}, {0.16, 0.24,
   {0.82, 0.78, 0.68}, {0.12, 0.12, 0.13}, {0.62, 0.16, 0.14}, {0.2, 0.36, 0.52}, {0.78, 0.62, 0.22}, {0.3, 0.45, 0.3},
   {0.55, 0.2, 0.35}, {0.9, 0.88, 0.84}};
 /** terraces.ts:41 the share of tables with somebody at them */
-TUNE(double, WING_SHARE, 0.45); TUNE(double, WING_LEAST, 4.0);   // (port) terraces with glass wings at their ends, and the shortest that has them
+TUNE(double, IRON_SHARE, 0.45); TUNE(double, WING_SHARE, 0.45); TUNE(double, WING_LEAST, 4.0);   // (port) terraces with glass wings at their ends, and the shortest that has them
 TUNE(double, OCCUPANCY, 0.5);
 /** :61 the chair seat's centre height; :63 the share of a taken table's chairs that are sat in */
 TUNE(double, SEAT_Y, 0.49);
@@ -240,6 +241,9 @@ inline Result buildTerraces(const std::vector<const PackedBuilding*>& buildings,
     if (fine::collecting && along >= WING_LEAST && fine::pick(seedC + 17, 100) < WING_SHARE * 100) {
       static const fine::Tint FRAME[5] = {{.035, .038, .04}, {.05, .13, .09}, {.20, .035, .035}, {.17, .095, .05}, {.05, .08, .15}}; const fine::Tint f = FRAME[fine::pick(seedC + 23, 5)], brass{.55, .40, .16};
       for (double sd : {-1.0, 1.0}) for (int r = 0; r < rows; r++) { const double a = sd * (along / 2 + 0.08), o = 0.22 + r * 1.31, x = B.x + B.ux * a + B.nx * o, z = B.z + B.uz * a + B.nz * o; fine::mark(out, fine::TERRACE_SCREEN, x, ground(x, z), z, face, f, brass); }
+    }
+    else if (fine::collecting && along >= WING_LEAST && fine::pick(seedC + 29, 100) < fence::FENCE_DENSITY * IRON_SHARE * 100) {   // or low iron there (fences.hpp)
+      fine::Tint c; fence::paint(5, seedC, c.data()); for (double sd : {-1.0, 1.0}) { const double a = sd * (along / 2 + 0.10), D = rows * 1.31, h = D / rows / 2; for (int r = 0; r <= rows; r++) for (int q = 0; q < (r < rows ? 2 : 1); q++) { const double o = 0.16 + (r + q * .5) * 1.31, x = B.x + B.ux * a + B.nx * o, z = B.z + B.uz * a + B.nz * o; fine::mark(out, fine::FENCE + (q ? 5 : 6), x, ground(x, z), z, std::atan2(B.ux, B.uz), c, c, .85, q ? h : 1); } }
     }
     if (rows == 2 && rnd() < 0.35 && edge < B.depth - 1.2) {
       MeshBuilder j; fine::fresh(j);

@@ -175,7 +175,14 @@ class Traffic {
   std::vector<std::unique_ptr<Vehicle>> gone_;
   void bury(size_t i) { gone_.push_back(std::move(vehicles[i])); vehicles.erase(vehicles.begin() + i); }
   // ---- in the rider's favour (rider_favour.hpp)
-  std::vector<Point> clearWay; static constexpr double CLEAR_STEP = 8;   // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
+  std::vector<Point> clearWay; static constexpr double CLEAR_STEP = 8; int trackMoved = 0; TramWay tramWay;   // tramWay: the same from behind its tail (Trains::rideWay)
+  /** how far a car goes aside for the tram, + to the kerb: just off the track, until the tram is by */
+  double giveFor(const Vehicle& v) const {
+    const auto a = tramWay.at(v.at, 7); if (!a || a->ahead > TW_GIVE_AT) return 0; const double sh = std::sin(v.heading), ch = std::cos(v.heading), c = std::fabs(sh * a->ux + ch * a->uz); if (c < 0.7) return 0;
+    const double r = ch * a->uz + sh * a->ux, lat = a->lat - v.dev * r, need = tramWay.half + halfWid(v) * c + halfLen(v) * std::sqrt(1 - c * c) * 0.7 + TW_GIVE_AIR, right = lat * r;   // right: metres its lane lies to the right of the track, as it looks
+    if (std::fabs(right) >= need) return 0; return clamp(right > -0.5 ? need - right : -need - right, -TW_GIVE, TW_GIVE);
+  }
+     // the track before the tram the rider sits in, a point every CLEAR_STEP m (Trains::wayAhead); empty: none
   bool favour = true; RiderAhead ahead; double calmUntil = -1, fillUntil = -1; Point wasAt{1e9, 1e9}; struct FavourStats { long turned = 0, sorted = 0, gone = 0, wedged = 0; } favourStats;
   bool helps() const { return free && favour; }
   /** how far he has come since `ahead` was looked up */
@@ -1033,7 +1040,8 @@ class Traffic {
     const Id node = endNode(v, e);
     const Driver& d = v.driver;
     double v0 = v.cruise; v.give = 0;
-    for (size_t k = 1; k < clearWay.size(); k++) { const Point a = clearWay[k - 1], b = clearWay[k]; if (std::fabs(b.x - v.at.x) > 5 || std::fabs(b.z - v.at.z) > 5 || (b.x - a.x) * std::sin(v.heading) + (b.z - a.z) * std::cos(v.heading) < 0.7 * CLEAR_STEP) continue; v0 = jsMax(v0, TW_HURRY); if (k * CLEAR_STEP < TW_GIVE_AT) v.give = TW_GIVE; break; }
+    for (size_t k = 1; k < clearWay.size(); k++) { const Point a = clearWay[k - 1], b = clearWay[k]; if (std::fabs(b.x - v.at.x) > 5 || std::fabs(b.z - v.at.z) > 5 || (b.x - a.x) * std::sin(v.heading) + (b.z - a.z) * std::cos(v.heading) < 0.7 * CLEAR_STEP) continue; v0 = jsMax(v0, TW_HURRY); break; }
+    if (!tramWay.empty()) v.give = giveFor(v);
     std::vector<std::pair<double, double>> obstacles;
     std::vector<std::string> whys;
     static const std::vector<Vehicle*> none;
@@ -1449,7 +1457,7 @@ class Traffic {
     }
   }
   void shiftFree(Vehicle& v, const RideEdge& e, double dt) {
-    const double slope = v.speed < 3 ? FREE_SLOPE_SLOW : v.inBox && v.inBox->turn != Turn::Straight ? 0.4 : FREE_SLOPE, creep = v.give > 0 && !v.rounding ? +TW_CREEP : v.rounding && jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_LAST ? 0.25 : v.keep > 0 && !v.rounding && distance(v.at, watch.rider.at) > FILTER_UNSEEN ? FILTER_CREEP : 0, step = jsMax(slope * v.speed, creep) * dt, d = clamp(v.devWant - v.dev, -step, step);
+    const double slope = v.speed < 3 ? FREE_SLOPE_SLOW : v.inBox && v.inBox->turn != Turn::Straight ? 0.4 : FREE_SLOPE, creep = v.give != 0 && !v.rounding ? +TW_CREEP : v.rounding && jsMax(v.held, v.still.value_or(0)) > FREE_WAIT_LAST ? 0.25 : v.keep > 0 && !v.rounding && distance(v.at, watch.rider.at) > FILTER_UNSEEN ? FILTER_CREEP : 0, step = jsMax(slope * v.speed, creep) * dt, d = clamp(v.devWant - v.dev, -step, step);
     v.devWas = v.dev; v.dev += d; v.lane = laneOf(e) + v.dev; const double yaw = v.speed > 0.2 ? std::atan2(d, v.speed * dt) : v.yaw; v.yaw += clamp(yaw - v.yaw, -1.2 * dt, 1.2 * dt);
   }
   /** the last word: a vehicle never drives into the rider or somebody on foot */

@@ -35,7 +35,7 @@ inline const Rule& rule(unsigned style) {
 struct Place { const char* city; const char* name; unsigned style; double lat, lon; bool seen; };   // lat, lon: by the water's edge or in the middle; the nearest outline within 60 m is taken. seen: looked at, on
 inline const std::vector<Place>& places() {
   static const std::vector<Place> P = {
-    {"paris", "Parc Monceau, the Naumachie", ENGLISH, 48.87988, 2.31035, false},
+    {"paris", "Parc Monceau, the Naumachie", ENGLISH, 48.87988, 2.31035, true},
     {"sf", "Botanical Garden, the Waterfowl Pond", WOODLAND, 37.76830, -122.46999, true},
     {"paris", "Buttes-Chaumont, the lake", ENGLISH, 48.87985, 2.38283, false},
     {"paris", "Bagatelle, pond by the Grand Rocher", ENGLISH, 48.87119, 2.24821, false}, {"paris", "Bagatelle, water-lily pond", ENGLISH, 48.87087, 2.24741, false},

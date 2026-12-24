@@ -5,8 +5,16 @@
 #define UL_JOINT 0.014
 #define UL_CONC vec3(0.53, 0.52, 0.49)   // cast concrete is never darker than this (the builder's piers are nearly as dark as tar)
 #define UL_CONC_STREAK 0.45 // cast concrete: the streaks at this share (at full strength a freeway's piers looked like brown planks)
+float up_grey(vec3 n) { return smoothstep(-0.2, 0.9, n.y); }
 void ulLook(float kind_, vec3 c, vec3 p, vec3 n, vec2 uv, vec2 ux, vec2 uy, vec3 gx, vec3 gy, inout TrMat m, inout vec3 nb) {
   float lum = dot(c, vec3(0.3, 0.59, 0.11)), big = tr_noise(p.xz * 0.23 + p.y * 0.31), mid = tr_noise(p.xz * 1.1 + vec2(p.y * 0.9, 3.0)), rough = 0.9; vec3 alb = tr_lin(c), T, B; tr_face(n, T, B);
+  if (uv.x < -50.0) {   // wood (geo/foot_bridges.hpp): under -500 planks across, -(1000 + metres along); -100 rails and beams, -200 posts
+    bool lay = uv.x < -500.0, post = uv.x < -150.0 && !lay; float a = lay ? -uv.x - 1000.0 : post ? dot(p, T) : dot(p, B), w = lay ? 0.145 : 0.16, fw = lay ? abs(ux.x) + abs(uy.x) : max(length(gx), length(gy)), id = floor(a / w), see = 1.0 - smoothstep(0.03, 0.12, fw);
+    float along = lay ? uv.y : post ? p.y : dot(p, T), grain = tr_noise(vec2(along * 1.7 + id * 5.3, a * 46.0)), tone = tr_noise(vec2(id * 7.31, 2.7)); rough = 0.93;
+    alb *= mix(0.92, 0.66 + 0.5 * tone, see) * mix(0.93, 0.8 + 0.3 * grain, see) * (0.84 + 0.28 * big);
+    if (lay) alb *= 1.0 - 0.75 * see * tr_line(abs(fract(a / w) - 0.5) * -w + 0.5 * w, 0.006, max(fw, 1e-4));   // the gaps between planks: gone where a plank is under a few pixels
+    alb = mix(alb, vec3(0.20, 0.195, 0.18), up_grey(n) * (0.35 + 0.3 * mid)); alb = mix(alb, vec3(0.055, 0.075, 0.028), 0.5 * smoothstep(0.55, 0.8, tr_noise(p.xz * 0.9 + p.y * 1.3)) * (lay ? 0.4 : 1.0));   // silvered by the sun on top, moss in patches
+    if (n.y < -0.5) alb *= 0.7; m.alb = alb; m.rough = rough; return; }
   bool vault = uv.x > 50.0, up = n.y > 0.6, iron = !up && c.b > c.r * 1.03 && lum < 0.62, under_ = n.y < -0.5 || vault, pale = !iron && c.r > c.b * 1.08 && (lum > 0.44 || vault);
   bool big_ = kind_ > 1.5; float hue = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)), rust_ = under_ ? 0.55 : 0.4;   // a landmark bridge: every colour is paint on steel (Golden Gate orange, the Bay Bridge's silver, green footbridges), its warm grey is cast concrete
   if (big_) { pale = false; iron = !up && (hue > 0.16 || c.b > c.r * 1.03); rust_ = c.r > c.b * 1.5 && lum < 0.42 ? 0.75 : under_ ? 0.3 : 0.14; }
