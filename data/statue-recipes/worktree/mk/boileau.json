@@ -1,0 +1,1 @@
+[{"id": "boileau-montrouge", "colour": [0.6, 0.58, 0.53], "dark": [0.22, 0.205, 0.18], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.14, "lods": [[12000, 1024], [4000, 512]], "parts": [{"raw": "boileau-solid", "yaw": 180, "h": 2.3, "x": -0.05, "y": -0.52}]}]

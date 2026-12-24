@@ -1,0 +1,1 @@
+[{"id": "pasteur-marnes", "colour": [0.42, 0.43, 0.42], "dark": [0.12, 0.125, 0.125], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.14, "lods": [[12000, 1024], [4000, 512]], "parts": [{"raw": "pasteurb-solid", "yaw": 180, "h": 1.0, "x": -0.0, "y": -0.255}]}]

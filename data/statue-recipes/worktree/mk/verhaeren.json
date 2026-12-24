@@ -1,0 +1,1 @@
+[{"id": "verhaeren-buste", "colour": [0.21, 0.2, 0.18], "dark": [0.05, 0.05, 0.045], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.14, "lods": [[12000, 1024], [4000, 512]], "parts": [{"raw": "verhaeren-solid", "yaw": 180, "h": 0.7, "x": 0.01, "y": -0.21}]}]
