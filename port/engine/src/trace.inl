@@ -47,9 +47,10 @@ static void gridUpload() {
   }
   for (int w = 0; w < 2; w++) if (mipUp[w]) { const GridWindow& g = w ? tgrid->coarse : tgrid->fine; for (int l = 5; l < 10; l++) put(tM.img, l, w, (const uint8_t*)g.mip[(size_t)l].data(), 512 >> l, 2, {0, 0, 512 >> l, 512 >> l}); mipUp[w] = false; }
   ups.clear(); if (b.empty()) return;
-  if (b.size() > stageCap) { if (stage.id) sg_destroy_buffer(stage); stageCap = std::max(STAGE_MIN, b.size() * 5 / 4) & ~(size_t)255; sg_buffer_desc d{}; d.size = stageCap; d.usage.staging_buffer = true; d.usage.write_transient = true; d.usage.copy_src = true; stage = sg_make_buffer(&d); }
+  if (b.size() > stageCap || (stageCap > 4 * STAGE_MIN && b.size() * 4 < stageCap)) { if (stage.id) sg_destroy_buffer(stage); stageCap = std::max(STAGE_MIN, b.size() * 5 / 4) & ~(size_t)255; sg_buffer_desc d{}; d.size = stageCap; d.usage.staging_buffer = true; d.usage.write_transient = true; d.usage.copy_src = true; stage = sg_make_buffer(&d); }
   sg_write_buffer_desc wd{}; wd.src.data = {b.data(), b.size()}; wd.dst.buffer = stage; wd.size = b.size(); sg_write_buffer_transient(&wd);
   for (auto& c : cs) { sg_copy_buffer_to_image_desc d{}; d.src.buffer = stage; d.src.offset = c.at; d.src.bytes_per_row = c.row; d.src.bytes_per_slice = c.row * c.h; d.dst.image = c.img; d.dst.mip_level = c.mip; d.dst.x = c.x; d.dst.y = c.y; d.dst.slice = c.layer; d.size.width = c.w; d.size.height = c.h; d.size.num_slices = 1; sg_copy_buffer_to_image(&d); }
+  if (b.capacity() > 2 * STAGE_MIN) std::vector<uint8_t>().swap(b);   // (the first upload is both whole windows, some 60 MB; the later ones are strips)
   gridUp = true;
 }
 static float mean3(const float* a) { return (a[0] + a[1] + a[2]) / 3; }

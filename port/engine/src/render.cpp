@@ -24,6 +24,12 @@
 #include "platform.hpp"
 #include "sokol_gfx.h"
 #include "sokol_log.h"
+#ifndef __EMSCRIPTEN__
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 #include "engine/trace.hpp"
 #include "trace_grid.hpp"
 
@@ -66,7 +72,16 @@ constexpr sg_pixel_format HDR = SG_PIXELFORMAT_RGBA16F, LDR = SG_PIXELFORMAT_RGB
 struct Frame { float proj[16], view[16], inv[16], cam[4], vp[4], sun[4], sunCol[4], amb[4], fog[4], clip[4]; };
 static_assert(sizeof(Frame) == 304, "bake_shaders.py FRAME");
 
-static std::string& bundleText() { static auto& t = *new std::string; return t; }   // the file (55 MB), once
+static std::string& bundleText() { static auto& t = *new std::string; return t; }   // the file (55 MB), where it cannot be mapped
+/** the file as pages of the disk: they cost no memory of ours, the system lets them go and reads them again. Empty: read it instead. (A new bake puts a new file in its place, so a mapped one never changes; an old map stays: shaders under way may point into it) */
+static std::string_view bundleMap(const std::string& p) {
+#ifdef __EMSCRIPTEN__
+  return {};
+#else
+  const int fd = ::open(p.c_str(), O_RDONLY); if (fd < 0) return {}; struct ::stat sb; void* m = ::fstat(fd, &sb) == 0 && sb.st_size > 0 ? ::mmap(nullptr, (size_t)sb.st_size, PROT_READ, MAP_PRIVATE, fd, 0) : MAP_FAILED; ::close(fd);
+  return m == MAP_FAILED ? std::string_view() : std::string_view((const char*)m, (size_t)sb.st_size);
+#endif
+}
 static std::unordered_map<std::string, std::string_view>& bundle() { static auto& b = *new std::unordered_map<std::string, std::string_view>; return b; }   // key -> json text of the entry
 static std::unordered_map<uint64_t, GpuShader*> shaders; static std::string bundlePath; static bool canBake = false; static int nextShader = 1, nextMat = 1; static std::vector<std::string> missed;
 static sg_buffer defBuf, quadBuf, streamBuf; static size_t streamCap = 0; static std::vector<uint8_t> stream; static Ref<Texture2D> white, black, whiteArr;
@@ -74,13 +89,13 @@ static int64_t frameNo = 0;
 
 static std::string hex(uint64_t k) { char b[20]; std::snprintf(b, sizeof b, "%016llx", (unsigned long long)k); return b; }
 static bool loadBundle() {   // one entry a line would be simpler to split, but json.dump writes one line: split at the depth-1 objects
-  std::string t; if (!geo::datafs::read(bundlePath, t)) { std::ifstream f(bundlePath, std::ios::binary);
+  std::string t; const std::string_view onDisk = bundleMap(bundlePath); if (onDisk.empty() && !geo::datafs::read(bundlePath, t)) { std::ifstream f(bundlePath, std::ios::binary);
 #ifdef ENGINE_REPO
     if (!f) f.open(std::string(ENGINE_REPO "/port/build/shaders/") + platformSlang() + ".json", std::ios::binary);
 #endif
     std::stringstream b; b << f.rdbuf(); t = b.str(); }   // (the bundle is part of the game: packs alone do not hold it)
-  if (t.empty()) { std::string e = "engine: no shader bundle " + bundlePath + "\n"; std::fputs(e.c_str(), stderr); return false; }
-  bundle().clear(); bundleText().swap(t); std::string().swap(t); const std::string_view T = bundleText(); size_t i = T.find("\"shaders\": ["); if (i == std::string::npos) return false; i += 12; int d = 0; bool q = false; size_t at = 0;
+  if (t.empty() && onDisk.empty()) { std::string e = "engine: no shader bundle " + bundlePath + "\n"; std::fputs(e.c_str(), stderr); return false; }
+  bundle().clear(); bundleText().swap(t); std::string().swap(t); const std::string_view T = onDisk.empty() ? std::string_view(bundleText()) : onDisk; size_t i = T.find("\"shaders\": ["); if (i == std::string::npos) return false; i += 12; int d = 0; bool q = false; size_t at = 0;
   for (; i < T.size(); i++) { const char c = T[i]; if (q) { if (c == '\\') i++; else if (c == '"') q = false; continue; } if (c == '"') q = true; else if (c == '{') { if (d++ == 0) at = i; } else if (c == '}') { if (--d == 0) { const std::string_view e = T.substr(at, i - at + 1); const size_t k = e.rfind("\"key\": \""); bundle()[std::string(e.substr(k + 8, 16))] = e; } } else if (c == ']' && d == 0) break; }
   return true;
 }
@@ -157,7 +172,9 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
 int shadersLate() { return (int)lateShaders().size(); }
 /** each frame: those the browser has finished come into use (an empty one stood for them: their things were not drawn). At the start those of shaders/warm.txt are begun, before anything asks */
 static void shadersPoll() {
-  static bool warm = false; if (!warm) { warm = true; std::string t; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); std::string k; int n = 0; while (s >> k) { const uint64_t key = std::strtoull(k.c_str(), nullptr, 16); const auto e = bundle().find(k); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } n++; } std::fprintf(stderr, "engine: %d shaders begun ahead\n", n); } }
+  static bool warm = false; static std::vector<std::string> ahead; static size_t begun = 0; if (!warm) { warm = true; std::string t, k; if (geo::datafs::read(geo::datafs::root() + "/port/engine/shaders/warm.txt", t)) { std::istringstream s(t); while (s >> k) ahead.push_back(k); } }
+  constexpr size_t AT_ONCE = 16;   // (no more: what the picture needs now would wait behind them all, 7 s the first time)
+  for (; begun < ahead.size() && lateShaders().size() < AT_ONCE; begun++) { const uint64_t key = std::strtoull(ahead[begun].c_str(), nullptr, 16); const auto e = bundle().find(ahead[begun]); if (e == bundle().end() || shaders.count(key)) continue; uint64_t id = 0; if (GpuShader* g = makeShader(std::string(e->second), &id)) { g->key = key; shaders[key] = g; } else { lateShaders()[key] = id; shaders[key] = new GpuShader(); } }
   constexpr double MOST_S = 0.012; const double t0 = eng::wallS(); bool any = false; auto& late = lateShaders(); static double first = 0; static size_t most = 0; if (late.size() > most) most = late.size(); if (!late.empty() && !first) first = t0;
   for (auto it = late.begin(); it != late.end() && eng::wallS() - t0 < MOST_S;) { if (!platformProgramDone(it->second)) { ++it; continue; } const uint64_t key = it->first; it = late.erase(it); GpuShader* g = makeShader(std::string(bundle().find(hex(key))->second)); g->key = key; GpuShader* old = shaders[key]; if (old) *old = std::move(*g); any = true; }
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
@@ -221,7 +238,8 @@ static sg_pixel_format pixelFormat(Image::Format f) {
   switch (f) { case Image::FORMAT_R8: return SG_PIXELFORMAT_R8; case Image::FORMAT_RG8: return SG_PIXELFORMAT_RG8; case Image::FORMAT_RGBA8: return SG_PIXELFORMAT_RGBA8; case Image::FORMAT_RF: return SG_PIXELFORMAT_R32F; case Image::FORMAT_RGBAF: return SG_PIXELFORMAT_RGBA32F; case Image::FORMAT_DXT1: return SG_PIXELFORMAT_BC1_RGBA; case Image::FORMAT_DXT5: return SG_PIXELFORMAT_BC3_RGBA; case Image::FORMAT_ASTC_4x4: return SG_PIXELFORMAT_ASTC_4x4_RGBA; case Image::FORMAT_ASTC_8x8: return SG_PIXELFORMAT_ASTC_8x8_RGBA; default: return SG_PIXELFORMAT_NONE; }
 }
 static GpuTexture* textureOf(Texture2D* t) {
-  t->prepare(); if (!t->dirty && t->gpu) return t->gpu; std::vector<Ref<Image>> ims; { std::lock_guard<std::mutex> g(t->mu); ims = t->pending; t->dirty = false; if (!t->array) t->pending.clear(); } if (ims.empty() || ims[0].is_null()) return t->gpu;
+  t->prepare(); if (!t->dirty && t->gpu) return t->gpu; std::vector<Ref<Image>> ims; { std::lock_guard<std::mutex> g(t->mu); ims.swap(t->pending); t->dirty = false; }   // (nothing stays here once it is on the card)
+  if (ims.empty() || ims[0].is_null()) return t->gpu;
   for (auto& i : ims) if (i->fmt == Image::FORMAT_L8 || i->fmt == Image::FORMAT_LA8 || i->fmt == Image::FORMAT_RGB8) { Ref<Image> c; c.instantiate(); c->w = i->w; c->h = i->h; c->mips = i->mips; c->fmt = i->fmt; c->data = i->data; const bool mm = c->mips; c->convert(Image::FORMAT_RGBA8); if (mm) c->generate_mipmaps(); i = c; }
   const Image& a = *ims[0].ptr(); sg_image_desc d{}; d.type = t->array ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; d.width = a.w; d.height = a.h; d.num_slices = t->array ? (int)ims.size() : 1; d.num_mipmaps = a.mips ? Image::levels(a.w, a.h) : 1; d.pixel_format = pixelFormat(a.fmt);
   if (d.pixel_format == SG_PIXELFORMAT_NONE || !sg_query_pixelformat(d.pixel_format).sample) { static int said = 0; if (said++ < 8) std::fprintf(stderr, "engine: no texture format for %d (%dx%d)\n", (int)a.fmt, a.w, a.h); { std::lock_guard<std::mutex> g(t->mu); t->pending.clear(); } return t->gpu; }   // (asked every draw: it filled a log with millions of lines)

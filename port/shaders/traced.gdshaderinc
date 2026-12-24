@@ -119,7 +119,7 @@ vec4 tr_probeAt(int w, vec3 p, vec3 n) {
 const float TR_FILL = 1.55;   // shade is lifted as an eye (or a camera's picture) lifts it
 const float TR_LEAST = 0.24;   // of the open sky's light: what gets in under a bridge by way of everything the probes are too coarse to see
 // Without bounced light (the lower presets): how much of a street's usual light gets to p. Three looks round, two steps each, at the city's heights: a narrow court or the foot of a wall is darker than a square. 1 = the ordinary street of trace.inl STREET_SKY
-const float TR_SHUT = 0.3; const float TR_FREE = 1.35;
+const float TR_SHUT = 0.42; const float TR_FREE = 1.35;
 float tr_street(vec3 p, vec3 n) {
   if (!tr_on) return 1.0; float l = length(n.xz); vec2 b = l > 0.3 ? n.xz / l : vec2(1.0, 0.0); float a = l > 0.3 ? 0.9 : 2.0944, sum = 0.0;
   for (int i = -1; i <= 1; i++) { float c = cos(a * float(i)), s = sin(a * float(i)), most = 0.0; vec2 d = vec2(b.x * c - b.y * s, b.x * s + b.y * c);

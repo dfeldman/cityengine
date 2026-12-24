@@ -7,7 +7,7 @@ using cast::Vec; using cast::dot; using cast::cross; using cast::norm; using cas
 constexpr int SKIN = 16, CLOTH = 17;
 TUNE(float, FINE, .0034f);                                   // m: the net the skin is drawn on
 TUNE(float, HAND_X, .270f); TUNE(float, BAR_R, .0178f);      // where on the bar a hand's middle is; the grip's radius (city_bike.hpp)
-TUNE(float, FOREARM, .27f); TUNE(float, UPPER, .5f);         // the sleeve's lower part; the length the upper part is modelled at (then stretched)
+TUNE(float, FOREARM, .27f); TUNE(float, UPPER, 1.6f);         // the sleeve's lower part; the length the upper part is modelled at (then stretched)
 TUNE(float, DOWN, 1.3f); TUNE(float, AHEAD, .3f); TUNE(float, WIDE, .21f); TUNE(float, FURTHER, .8f); TUNE(float, ELBOW_OUT, .16f);      // the shoulders from the eye, by the camera's axes; how much longer the arm then is, for a picture lying on its side; how far elbows stand out
 inline const Vec GRIP{HAND_X, 1.0344f, .3135f}, WRIST{.004f, .017f, -.077f};      // the bar's middle under the hand (right side, frame of the bicycle); the wrist from there
 inline float smin(float a, float b, float k) { const float h = std::max(k - std::fabs(a - b), 0.f) / k; return std::min(a, b) - h * h * k * .25f; }
@@ -52,7 +52,7 @@ inline Part forearm(uint32_t skinColour, uint32_t cloth) {
   k.turned({0, 0, 0}, {0, 0, 1}, f, 32, 0, 6.2831853f, true); return k.p[0];
 }
 /** from the elbow (0) along +z, UPPER long */
-inline Part upper(uint32_t cloth) { Kit k; k.mat(CLOTH, cloth); std::vector<std::array<float, 2>> f; for (int i = 0; i <= 5; i++) { const float a = 1.5707963f * (1 - i / 5.f); f.push_back({-.0480f * std::sin(a), .0480f * std::cos(a)}); } for (int i = 1; i <= 20; i++) { const float t = i / 20.f; f.push_back({UPPER * t, .0480f + .012f * t + .0014f * std::sin(t * 38)}); } f.push_back({UPPER, 0}); k.turned({0, 0, 0}, {0, 0, 1}, f, 32, 0, 6.2831853f, true); return k.p[0]; }
+inline Part upper(uint32_t cloth) { Kit k; k.mat(CLOTH, cloth); std::vector<std::array<float, 2>> f; for (int i = 0; i <= 60; i++) { const float t = i / 60.f; f.push_back({UPPER * t, .0492f + .012f * t + .0014f * std::sin(t * 110) * std::min(1.f, t * 12)}); }      /* (no round end: the lower part has one, and this is stretched) */ f.push_back({UPPER, 0}); k.turned({0, 0, 0}, {0, 0, 1}, f, 32, 0, 6.2831853f, true); return k.p[0]; }
 struct Arm { Vec wrist, elbow, shoulder; };
 /** where an arm goes, in the frame of the bicycle as it is drawn (`shift`: how far ahead first person draws it); s: 0 left, 1 right; R, U, F: the camera's axes in that frame */
 inline Arm arm(int s, float size, float steer, float shift, Vec eye, Vec R, Vec U, Vec F) {

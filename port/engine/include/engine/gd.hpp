@@ -138,7 +138,7 @@ class ImageTexture : public Texture2D {
 class Texture2DArray : public Texture2D {
  public:
   Error create_from_images(const Array& ims) { std::lock_guard<std::mutex> g(mu); pending.clear(); for (int64_t i = 0; i < ims.size(); i++) pending.push_back(ims[i].ref<Image>()); array = true; layers = (int)pending.size(); if (layers) { w = pending[0]->w; h = pending[0]->h; } dirty = true; return OK; }
-  void update_layer(const Ref<Image>& im, int layer);
+  void update_layer(const Ref<Image>& im, int layer);   // (only before the first draw: after it the layers are on the card alone)
   std::vector<std::pair<int, Ref<Image>>> layerUpdates;
 };
 typedef Texture2D ViewportTexture;

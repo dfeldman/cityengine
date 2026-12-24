@@ -56,7 +56,7 @@ void fragment() {
     float fine = 1.0 - smoothstep(0.0006, 0.0016, foot), blot = cb_n3(p * 70.0); m.alb = a * mix(vec3(1.0), vec3(1.05, 0.90, 0.88), blot) * (0.95 + 0.10 * cb_n3(p * 240.0) * fine); m.rough = 0.52 + 0.10 * blot; m.f0 = 0.028; h += (cb_n3(p * 260.0) - 0.5) * 0.00022 * fine;
     shine = a * vec3(0.30, 0.07, 0.03) * tr_sun * (1.0 - abs(dot(ng, tr_sunDir))) * 0.25 / max(tr_unexpose * LAMP_GAIN, 1e-4); }      // (light that went under the skin)
   else if (k > 16.5 && k < 17.5) {   // his sleeves: soft folds; no weave, which at this distance is as fine as the pixels
-    float f1 = cb_n3(p * vec3(26.0, 26.0, 48.0)), f2 = cb_n3(p * vec3(60.0, 60.0, 90.0) + 7.0); f1 = 1.0 - abs(2.0 * f1 - 1.0); h += f1 * f1 * 0.0040 + f2 * 0.0010; m.alb = a * (0.80 + 0.16 * f1 + 0.10 * f2); m.rough = 0.92; }
+    float f1 = cb_n3(p * vec3(26.0, 26.0, 48.0)), f2 = cb_n3(p * vec3(60.0, 60.0, 90.0) + 7.0); f1 = 1.0 - abs(2.0 * f1 - 1.0); h += f1 * f1 * 0.0024 + f2 * 0.0005; m.alb = a * (0.80 + 0.16 * f1 + 0.10 * f2); m.rough = 0.92; }
   else { m.alb = vec3(0.006); m.rough = 0.9; }
   // the street on it: a film of dust below, splashes thrown up behind the wheels
   if (k < 1.5 || (k > 2.5 && k < 8.5) || (k > 11.5 && k < 13.5)) { float low = smoothstep(0.78, 0.12, up), sp = smoothstep(0.64, 0.74, cb_n3(p * 290.0 + 5.0)) * smoothstep(0.85, 0.3, up), d = clamp((low * (0.12 + 0.5 * big) + sp * 0.4 + 0.06 * big) * DIRT, 0.0, 0.7); m.alb = mix(m.alb, vec3(0.12, 0.108, 0.09), d); m.rough = mix(m.rough, 0.85, d); m.metal *= 1.0 - d; m.mirror *= 1.0 - d; m.coat *= 1.0 - d; }

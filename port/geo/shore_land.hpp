@@ -62,10 +62,15 @@ inline Ramp landFloor(const std::vector<beachsurf::SeaRing>& seaRings, std::vect
   };
 }
 
-inline Shore fromIndex(const Json& index) {
+inline Shore buildShore(const Json& index) {
   Shore o; const auto s = beachsurf::indexShore(index); if (!s.has) return o; o.sea = s.sea; const auto runs = s.runs("beach"); const Ramp old = beachsurf::seaShore(runs, s.seaRings, s.sea); if (!ON || s.seaRings.empty()) { o.all = old; return o; }
   std::vector<std::vector<P>> ponds; for (const Json& a : index["legacy"]["water"].a) { if (a["sea"].type == Json::Bool && a["sea"].b) continue; std::vector<P> r; const Json& f = a["ring"]; for (size_t i = 0; i + 1 < f.a.size(); i += 2) r.push_back({f.a[i].n, f.a[i + 1].n}); if (r.size() > 2) ponds.push_back(std::move(r)); }
   o.has = true; o.face = beachsurf::shoreRamp(runs, s.sea); o.land = landFloor(s.seaRings, std::move(ponds), s.sea); const Ramp land = o.land; o.all = old ? Ramp([land, old](double x, double z, double h) { return old(x, z, land(x, z, h)); }) : land; return o;
+}
+/** the city's shore, made once and shared (it only answers questions): the ground, the city's data and the tile workers each asked for their own, 38 MB in San Francisco */
+inline Shore fromIndex(const Json& index) {
+  static std::mutex& mu = *new std::mutex; static std::string& of = *new std::string; static Shore& last = *new Shore; const std::string key = index["id"].s + "|" + index["baked"].s + "|" + std::to_string(index["legacy"]["water"].a.size()) + "|" + std::to_string(index["tiles"].a.size() + index["tiles"].o.size());
+  std::lock_guard<std::mutex> g(mu); if (of != key) { last = buildShore(index); of = key; } return last;
 }
 
 /** a street's or a path's baked height at a point: over the sea, and on a beach a trail's lies on the lowered sand */
