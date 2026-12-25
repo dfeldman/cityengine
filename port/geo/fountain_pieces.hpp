@@ -16,8 +16,9 @@ namespace geo {
 namespace fountains {
 using P3 = std::array<double, 3>;
 struct Piece {  // fountains.ts:30 Piece
-  enum Kind { Jet, Arc, Sheet, Lip, Foam } kind = Jet;
+  enum Kind { Jet, Arc, Sheet, Lip, Foam, Pool } kind = Jet;
   P3 at{}, from{}, to{}, a{}, b{};
+  double w = 0, d = 0;  // Pool: a flat water of w x d (sides >= 3: round), for the generic basins
   double height = 0, r = 0, rise = 0, radius = 0, drop = 0, out = 0; int sides = 24;
 };
 struct Spec {  // fountains.ts:40 FountainSpec
@@ -41,6 +42,7 @@ inline std::vector<Spec> parseManifest(const std::string& text) {
       else if (k == "sheet") { p.kind = Piece::Sheet; p.at = p3(q["at"]); p.radius = q["radius"].n; p.drop = q["drop"].n; if (q.has("sides")) p.sides = (int)q["sides"].n; }
       else if (k == "lip") { p.kind = Piece::Lip; p.a = p3(q["a"]); p.b = p3(q["b"]); p.drop = q["drop"].n; p.out = q["out"].n; }
       else if (k == "foam") { p.kind = Piece::Foam; p.at = p3(q["at"]); p.r = q["r"].n; }
+      else if (k == "pool") { p.kind = Piece::Pool; p.at = p3(q["at"]); p.w = q["w"].n; p.d = q["d"].n; p.sides = q.has("sides") ? (int)q["sides"].n : 4; }
       else continue;
       s.pieces.push_back(p);
     }
@@ -57,7 +59,11 @@ inline void buildPieces(MeshBuilder& out, const std::vector<Piece>& pieces, cons
   };
   const double TAU = 6.283185307179586;
   for (const Piece& q : pieces) {
-    if (q.kind == Piece::Jet) {
+    if (q.kind == Piece::Pool) {
+      const int N = q.sides; const double c = 1 / std::cos(TAU / 2 / N);
+      const auto P = [&](int i) -> P3 { const double a = (i + 0.5) / N * TAU; return {q.at[0] + jsSin(a) * c * q.w / 2, q.at[1], q.at[2] + jsCos(a) * c * q.d / 2}; };
+      for (int i = 0; i < N; i++) { const P3 a = P(i), b = P(i + 1); quad({q.at, a, b, b}, {UV{0, 0}, UV{a[0] - q.at[0], a[2] - q.at[2]}, UV{b[0] - q.at[0], b[2] - q.at[2]}, UV{b[0] - q.at[0], b[2] - q.at[2]}}, 1, 0.3); }
+    } else if (q.kind == Piece::Jet) {
       const int N = 8, steps = 10;
       for (int s = 0; s < steps; s++) {
         const double t0 = (double)s / steps, t1 = (double)(s + 1) / steps;

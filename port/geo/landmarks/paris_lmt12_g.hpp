@@ -7,6 +7,7 @@
 #include "models.hpp"
 #include "fit.hpp"
 #include "paris_monuments_common.hpp"
+#include "paris_foch.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../painted_water.hpp"
@@ -51,27 +52,7 @@ inline void horseman(MeshBuilder& out, double plinth, bool rearing, const std::s
 }
 }  // namespace
 inline void louisXIV(MeshBuilder& out, const Fit&) { equestrian_ts::horseman(out, 8.5, true, "#d9d0bd"); }  // equestrian.ts:46
-inline void fochTrocadero(MeshBuilder& out, const Fit&) {  // equestrian.ts:62
-  const double height = 8, platW = 5.0, platL = 7.6, platH = 0.6, plinthW = 2.8, plinthL = 4.6, plinthH = 0.5, shaftW = 1.8, shaftL = 2.0;
-  const int finN = 3;
-  const double finT = 0.4, finStep = 0.45, finDrop = 1.3;
-  const std::string stoneHex = "#d6cdb8";
-  const Rgb stone = hex(stoneHex);
-  auto slab = [&](double w, double l, double y0, double y1, const Rgb& col) { block(out, -w / 2, w / 2, -l / 2, l / 2, y0, y1, col); };
-  const double top = height;
-  const double y0 = platH + plinthH;
-  slab(platW, platL, 0, platH, shade(stone, 0.88));
-  slab(plinthW, plinthL, platH, y0, shade(stone, 0.94));
-  const double len = shaftL + finN * finT;
-  const double zHead = -len / 2;
-  block(out, -shaftW / 2, shaftW / 2, zHead, zHead + shaftL, y0, top, stone);
-  for (int i = 0; i < finN; i++) {
-    const double z0 = zHead + shaftL + i * finT;
-    const double h = top - finDrop - i * finStep;
-    block(out, -shaftW / 2, shaftW / 2, z0, z0 + finT, y0, h, shade(stone, 0.96 - 0.02 * i));
-  }
-  equestrian_ts::horseman(out, height, false, stoneHex, false);
-}
+inline void fochTrocadero(MeshBuilder& out, const Fit&) { fochStone(out); if (foch::HORSE_STANDIN) equestrian_ts::horseman(out, foch::TOP, false, "#cbc1ab", false); }  // the stone: paris_foch.hpp (port-only, after photographs)
 
 // ---- place-concorde.ts
 namespace place_concorde_ts {

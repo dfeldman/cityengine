@@ -142,6 +142,20 @@
     "https://commons.wikimedia.org/wiki/File:CF8540_Paris_9e_Place_Edouard_VII_statue_rwk.jpg"
    ],
    "why": "sculptor Paul Landowski, died 1961 (attribution from memory, not checked): in copyright in France to the end of 2031; the owner decides"
+  },
+  "briand-panneau": {
+   "licence": "CC BY 4.0",
+   "source": [
+    "https://commons.wikimedia.org/wiki/File:Monument_a_Aristide_Briand_Paris.jpg"
+   ],
+   "why": "photo free; sculptors died 1961 and 1960, work in copyright; the owner dropped the rule"
+  },
+  "foch-equestre": {
+   "licence": "CC BY-SA 2.0",
+   "source": [
+    "https://www.flickr.com/photos/24382531@N02/17388216292"
+   ],
+   "why": "the photo is free; the work itself (Robert Wlerick, died 1944, and Raymond Martin, death year not checked, probably 1992) is probably still in copyright in France. The owner asked for this statue by name."
   }
  }
 }

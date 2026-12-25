@@ -1499,11 +1499,11 @@
   {
     "name": "Foch — Place du Trocadéro",
     "procedural": "fochTrocadero",
-    "lat": 48.8629,
-    "lon": 2.2874,
-    "rotateDeg": 134,
+    "lat": 48.86287,
+    "lon": 2.28731,
+    "rotateDeg": 137.5,
     "stone": false,
-    "note": "Procedural pedestal (8 m tall per fr.wikipedia, shaft ~1.8 x 3.2 m on a 2.8 x 4.6 plinth and 5 x 7.6 m platform, estimated from a Commons photo against a seated person; constants FOCH_SOCLE in equestrian.ts); the bronze (Wlérick/Martin, cast 1951, walking horse facing the Eiffel Tower) is a stand-in horseman while FOCH_DRAW_STANDIN is true, to be replaced by the Modly piece foch-trocadero attached on top (queued in guided-queue).",
+    "note": "Pedestal in code (port geo/landmarks/paris_foch.hpp; the web game's equestrian.ts still draws its own older one). Middle, heading and heights from IGN's lidar surface model (long axis 137.5 degrees, 12.4 m from the pavement to the head), the rest from photographs; the front looks south-east. The bronze (Wlerick and Martin, 1951) is the photo model foch-equestre, attached on top (paris-statues.json).",
     "madeBy": "claude-sonnet-5-5"
   },
   {

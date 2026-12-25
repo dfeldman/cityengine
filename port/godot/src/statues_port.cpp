@@ -110,7 +110,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   const geo::Projection proj(geo::LatLon{cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   S.origin = {cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n};
   std::optional<double> sea; if (cd.index["datumMsl"].type == geo::Json::Num) sea = -cd.index["datumMsl"].n;  // adapt.ts:32 sea = -datumMsl
-  for (const char* r : {"sf", "paris"}) {
+  for (const char* r : {"sf", "paris", "generic"}) {
     const std::string t = readAll(root + "/port/assets/statue-models-" + r + ".json");
     if (!t.empty()) { try { gs::readModelIndex(geo::Json::parse(t), S.models); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] model index %s: %s\n", r, e.what()); } }
   }
@@ -124,7 +124,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   };
   for (const std::string& name : {cd.city, cd.regionId}) {
     std::vector<gs::Entry> own;
-    if (readList(name + "-statues.json", own)) { S.entries = std::move(own); readList(name + "-statues-img2glb.json", S.entries); break; }
+    if (readList(name + "-statues.json", own)) { S.entries = std::move(own); readList(name + "-statues-img2glb.json", S.entries); if (!envOn("GP_NOGENSTAT")) readList(name + "-statues-generic.json", S.entries); break; }
   }
   // the Sacré-Cœur's two riders stand on the piers of its porch (attached to it in the list); where a model cannot be drawn, the church's own plain riders do instead (geo/landmarks/paris_rich_1.hpp)
   { bool all = SC_PHOTO_RIDERS && gq::cfg().statueRange >= 100; int found = 0;
@@ -368,7 +368,11 @@ void StatuePool::_load(int jobId) {
         Transform3D xf = parent;
         if (Node3D* n3 = Object::cast_to<Node3D>(nd)) xf = parent * n3->get_transform();
         if (MeshInstance3D* mi = Object::cast_to<MeshInstance3D>(nd)) {
-          if (metal.is_valid()) mi->set_material_override(metal);
+          if (metal.is_valid() && job->metal.rfind("gs-", 0) == 0 && !fl::off() && mi->get_mesh().is_valid()) {   // the generic library: one of four looks over the model's own grey picture
+            const gs::Shader* s = gs::shaderFor(job->metal); const Ref<BaseMaterial3D> bm = mi->get_mesh()->get_surface_count() ? mi->get_mesh()->surface_get_material(0) : Ref<Material>();
+            Ref<ShaderMaterial> gm = sl::material(bm.is_valid() ? bm->get_texture(BaseMaterial3D::TEXTURE_ALBEDO) : Ref<Texture2D>(), false, Color((float)s->r, (float)s->g, (float)s->b), (float)s->metallic, (float)s->roughness);
+            gm->set_shader_parameter("patina", job->metal == "gs-green" ? 1.f : job->metal == "gs-bronze" ? 2.f : job->metal == "gs-steel" ? 0.f : 3.f); mi->set_material_override(gm);
+          } else if (metal.is_valid()) mi->set_material_override(metal);
           else if (!fl::off() && mi->get_mesh().is_valid()) {  // a textured model: its glTF PBR under the foliage lights (statues.ts:268), not Godot's Sun + sRGB ambient (foliage_lit.h)
             const Ref<Mesh> me = mi->get_mesh();
             for (int si = 0; si < me->get_surface_count(); si++) {

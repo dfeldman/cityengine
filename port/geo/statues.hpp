@@ -17,6 +17,7 @@
 #include "mesh_builder.hpp"
 #include "projection.hpp"
 #include "landmarks/models.hpp"
+#include "letters3d.hpp"
 
 namespace geo {
 namespace statues {
@@ -30,6 +31,7 @@ struct PedestalStage {
   double h = 0; V2 base{0, 0}, top{0, 0}; V2 prow{0, 0}; int sides = 0; V2 tilt{0, 0}; std::string colour;
   bool hasOpening = false; double opening[3] = {0, 0, 0}; double chamfer = 0;
   V3 at{0, 0, 0};  // parts only: its foot [across, up, forward]
+  double rim = 0, deep = 0;  // (port, generic fountains) a basin: the wall's thickness and the depth inside; 0 = solid
 };
 struct Posts { V2 across{0, 0}; std::array<double, 2> n{0, 0}; V2 size{0, 0}; std::string colour; double chain = 0; };
 struct Attach { std::string to; V3 at{0, 0, 0}; double bearing = 0; bool draped = false; };
@@ -45,6 +47,7 @@ struct Entry {
   std::optional<Posts> posts;
   std::optional<Attach> attach;
   std::vector<std::pair<double, double>> clear;
+  std::vector<std::string> text; std::array<double, 4> textAt{0, 0, 0, 0};  // (port, generic library) the name cut on the front: lines; [height of the block's middle, front face z, widest line, letter height]
 };
 
 inline std::array<double, 3> arr3(const Json& j) { return {j[0].n, j[1].n, j[2].n}; }
@@ -58,6 +61,7 @@ inline PedestalStage parseStage(const Json& j) {
   if (j.has("opening")) { g.hasOpening = true; for (int i = 0; i < 3; i++) g.opening[i] = j["opening"][(size_t)i].n; }
   if (j.has("chamfer")) g.chamfer = j["chamfer"].n;
   if (j.has("at")) g.at = arr3(j["at"]);
+  if (j.has("rim")) { g.rim = j["rim"].n; g.deep = j["deep"].n; }
   return g;
 }
 inline Entry parseEntry(const Json& j) {
@@ -86,6 +90,7 @@ inline Entry parseEntry(const Json& j) {
     t.to = a["to"].s; t.at = arr3(a["at"]); t.bearing = a["bearing"].n; t.draped = a.has("draped") && a["draped"].b;
     e.attach = t;
   }
+  if (j.has("text")) { for (const Json& v : j["text"].a) e.text.push_back(v.s); for (size_t i = 0; i < 4; i++) e.textAt[i] = j["textAt"][i].n; }
   if (j.has("clear")) for (const Json& v : j["clear"].a) e.clear.push_back({v[0].n, v[1].n});
   return e;
 }
@@ -197,6 +202,16 @@ inline void pedestalStage(MeshBuilder& pb, const PedestalStage& g, double y0, do
     if (nn[0] * (r0[i].x + r0[j].x) + nn[2] * (r0[i].z + r0[j].z) < 0) nn = {-nn[0], 0, -nn[2]};  // (away from the axis)
     pb.quad({{P(r0[i].x, y0, r0[i].z), P(r0[j].x, y0, r0[j].z), P(r1[j].x, yt(r1[j]), r1[j].z), P(r1[i].x, yt(r1[i]), r1[i].z)}}, nn, UVQ, col, 0);
   }
+  if (g.rim > 0) {  // an open basin: the rim's top, the wall inside, the floor
+    const std::vector<P2> in = ring({tp[0] - 2 * g.rim, tp[1] - 2 * g.rim}, 0); const double t = y0 + h, f = t - g.deep;
+    for (size_t i = 0; i < m; i++) {
+      const size_t j = (i + 1) % m; const double mx = in[i].x + in[j].x, mz = in[i].z + in[j].z, l = std::max(1e-6, std::hypot(mx, mz));
+      pb.quad({{P(r1[i].x, t, r1[i].z), P(r1[j].x, t, r1[j].z), P(in[j].x, t, in[j].z), P(in[i].x, t, in[i].z)}}, {0, 1, 0}, UVQ, shadec(col, 0.98), 0);
+      pb.quad({{P(in[i].x, f, in[i].z), P(in[j].x, f, in[j].z), P(in[j].x, t, in[j].z), P(in[i].x, t, in[i].z)}}, {-mx / l, 0, -mz / l}, UVQ, shadec(col, 0.8), 0);
+    }
+    Ring cap; for (size_t i = in.size(); i-- > 0;) cap.push_back({in[i].x + ox, in[i].z + oz});
+    capPolygonWithHoles(pb, {cap}, f, {0.13, 0.20, 0.19}, 0); return;   // (the water's own colour: the drawn water over it is nearly clear)
+  }
   if (tilt[0] == 0 && tilt[1] == 0) {
     Ring cap; for (size_t i = r1.size(); i-- > 0;) cap.push_back({r1[i].x + ox, r1[i].z + oz});
     capPolygonWithHoles(pb, {cap}, y0 + h, shadec(col, 0.95), 0);
@@ -253,6 +268,12 @@ inline MeshBuilder buildPlinth(const Entry& e) {
     block(pb, -w / 2 - b, w / 2 + b, -d / 2 - b, d / 2 + b, py, py + std::min(0.4, h * 0.15), shadec(stone, 0.92));
     block(pb, -w / 2, w / 2, -d / 2, d / 2, py + std::min(0.4, h * 0.15), py + h - 0.35, stone);
     block(pb, -w / 2 - 0.18, w / 2 + 0.18, -d / 2 - 0.18, d / 2 + 0.18, py + h - 0.35, py + h, shadec(stone, 0.95));
+  }
+  if (!e.text.empty()) {  // the name, cut into the front and darkened
+    namespace l3 = geo::letters3d; const l3::Font& f = l3::font("engraved"); l3::Look k; k.face = k.side = shadec(stone, 0.3); k.d0 = 0; k.d1 = 0.003;
+    const double lh = e.textAt[3], step = lh * 1.7; double v = e.textAt[0] + step * ((double)e.text.size() - 1) / 2 - lh / 2;
+    for (const std::string& t : e.text) { const auto c = l3::cps(t); const double nat = l3::length(f, c, 0.06) * lh, hh = nat > e.textAt[2] ? lh * e.textAt[2] / nat : lh;
+      l3::line(pb, f, c, hh, 0.06, 0, k, [&](double u, double y, double d) -> V3 { return {-u, v + y, e.textAt[1] + 0.002 + d}; }); v -= step; }
   }
   return pb;
 }
@@ -374,7 +395,9 @@ inline const Shader* shaderFor(const std::string& name) {
   static const std::map<std::string, Shader> S = {
     {"bronze", {0.2, 0.14, 0.09, 0.85, 0.5}}, {"copper", {0.6, 0.38, 0.28, 0.9, 0.4}}, {"copperoxide", {0.09, 0.16, 0.13, 0.2, 0.75}},
     {"marble", {0.78, 0.76, 0.72, 0, 0.35}}, {"plaster", {0.75, 0.73, 0.68, 0, 0.9}}, {"concrete", {0.5, 0.49, 0.46, 0, 0.95}},
-    {"whitestone", {0.75, 0.73, 0.68, 0, 0.85}}, {"silver", {0.7, 0.72, 0.74, 1, 0.3}}, {"gilt", {0.86, 0.64, 0.26, 0.85, 0.32}}};
+    {"whitestone", {0.75, 0.73, 0.68, 0, 0.85}}, {"silver", {0.7, 0.72, 0.74, 1, 0.3}},
+    // the generic library's four looks (port/assets/statue-models-generic.json; "gs-": the model's grey picture stays, as its crevices; statue_lit.h adds the weather)
+    {"gs-green", {0.30, 0.50, 0.42, 0.10, 0.75}}, {"gs-bronze", {0.26, 0.19, 0.13, 0.45, 0.5}}, {"gs-marble", {0.80, 0.78, 0.73, 0, 0.5}}, {"gs-stone", {0.62, 0.57, 0.47, 0, 0.9}}, {"gs-steel", {0.55, 0.56, 0.57, 0.8, 0.35}}, {"gilt", {0.86, 0.64, 0.26, 0.85, 0.32}}};
   const auto it = S.find(S.count(name) ? name : "bronze");
   return &it->second;
 }

@@ -78,7 +78,9 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
       try { text = geo::cityReadFile(root + "/public/landmarks/" + n + "-fountains.json"); } catch (...) { continue; }
       size_t k = text.find_first_not_of(" \t\r\n");
       if (k == std::string::npos || text[k] != '[') continue;
-      for (geo::fountains::Spec& s : geo::fountains::parseManifest(text)) {
+      std::vector<geo::fountains::Spec> specs = geo::fountains::parseManifest(text);
+      if (!envOn("GP_NOGENSTAT")) try { for (auto& s : geo::fountains::parseManifest(geo::cityReadFile(root + "/public/landmarks/" + n + "-fountains-generic.json"))) specs.push_back(std::move(s)); } catch (...) {}   // the generic library's water; its basins are statue entries without a model
+      for (geo::fountains::Spec& s : specs) {
         if (!s.hasLatLon) { m.skippedLandmark++; continue; }  // by landmark name: needs the landmark's placement (the Concorde, Versailles basins ... are unported builders)
         const geo::Point p = cd.proj->toLocal({s.lat, s.lon});
         Impl::Placed pl; pl.x = p.x; pl.z = p.z; pl.rot = s.bearing * DEG; pl.tx = (int)std::floor(p.x / cd.TILE); pl.tz = (int)std::floor(p.z / cd.TILE);

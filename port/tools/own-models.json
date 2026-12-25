@@ -352,6 +352,116 @@
    "plinth": {
     "state": "none"
    }
+  },
+  "palissy-boulogne": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.5,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/palissy-boulogne/palissy-boulogne.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "bastien-lepage-meudon": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.8,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/bastien-lepage-meudon/bastien-lepage-meudon.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "pierre-de-wissant": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.15,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/pierre-de-wissant/pierre-de-wissant.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "offenbach-tombe": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 0.95,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/offenbach-tombe/offenbach-tombe.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "bartholdi-tombe": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.6,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/bartholdi-tombe/bartholdi-tombe.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "becque-rodin": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 1.5,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/becque-rodin/becque-rodin.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "daphne-sainte-anne": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.2,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/daphne-sainte-anne/daphne-sainte-anne.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "gramme-cnam": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 2.2,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/gramme-cnam/gramme-cnam.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "briand-panneau": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 3.0,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/briand-panneau/briand-panneau.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
+  },
+  "foch-equestre": {
+   "front": "+z",
+   "axis": "y",
+   "metres": 4.55,
+   "material": "textured",
+   "lods": 2,
+   "path": "public/img2glb/webp/foch-equestre/foch-equestre.lod{lod}.glb",
+   "plinth": {
+    "state": "none"
+   }
   }
  }
 }
