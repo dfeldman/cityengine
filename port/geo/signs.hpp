@@ -1200,6 +1200,8 @@ struct Signs {
           if (t > s.t1 - 1.5) s.sign.blade = false;
           if (e - a < 0.8) s.sign.shape = shop_wish::Sign::None; else { s.sign.t = (a + e) / 2; s.sign.hw = (e - a) / 2; }
         }
+        for (auto o = R.fascias.rbegin(); o != R.fascias.rend() && o->wall == &w; ++o)   // one name, one board: the next bay of the same name within 1 m stays blank
+          if (o->span.sign.shape != shop_wish::Sign::None && o->name == name && std::fabs(o->span.sign.t - s.sign.t) - o->span.sign.hw - s.sign.hw < 1) s.sign.shape = shop_wish::Sign::None;
         R.fascias.push_back({&w, s, name, named});
         if (name.empty()) continue;
         if (s.sign.shape == shop_wish::Sign::None) c.bayUnsigned += s.bays; else placed++;
