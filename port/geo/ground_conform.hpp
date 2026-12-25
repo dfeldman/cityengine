@@ -12,6 +12,7 @@
 #include "bore_cut.hpp"
 #include "wall_cut.hpp"
 #include "quay_fill.hpp"
+#include "backing.hpp"
 #include "layer_cover.hpp"
 
 namespace geo {
@@ -103,6 +104,7 @@ inline Counts tile(TileBuild& T, City& c) {
   if (borecut::ON) if (const auto bores = borecut::around(c.boresSeen, T.tx * c.TILE, T.tz * c.TILE, c.TILE, c.regionId == "san-francisco"); !bores.empty()) for (TileMesh& m : T.meshes) if (lies(m)) { const size_t k = borecut::mesh(m.b, bores, bare(m) || m.mat.rfind("facade:", 0) == 0 ? -borecut::BELOW : 0.4); static const bool say = std::getenv("BORE_LOG"); if (say && k) std::printf("[bore] %s %s: %zu triangles opened, %zu tubes\n", T.k.c_str(), m.name.c_str(), k, bores.size()); }   // (the pavement before the mouth runs in a little way)
   wallcut::tile(T, c, [](const TileMesh& m) { return lies(m); });   // no earth through a wall's face (wall_cut.hpp)
   quayfill::tile(T, c, [](const TileMesh& m) { return lies(m); }, [](const TileMesh& m) { return bare(m); });   // the ground beside a quay's parapet up to the pavement (quay_fill.hpp)
+  backing::tile(T, c, [](const TileMesh& m) { return lies(m) || m.name.rfind("lidroad", 0) == 0 || m.name.rfind("lidtop", 0) == 0 || m.name.rfind("decks", 0) == 0 || m.name.rfind("ramp", 0) == 0; });   // a lid over what is missing between decks (backing.hpp)
   return n;
 }
 }  // namespace conform

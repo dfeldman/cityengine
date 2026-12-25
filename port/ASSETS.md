@@ -316,3 +316,7 @@ Pictures: FLUX.2 klein on the rented machine (71; prompts in `tools/kiosk/covers
 ## Magazines at the Paris news kiosks (`public/affiches/kiosk.webp`, `kiosk-lo.webp`, made by `tools/kiosk/`)
 
 Pictures: FLUX.2 klein on ml1 (80; prompts in `tools/kiosk/covers.txt`, run by `flux.py`), ours. Titles, headlines, barcodes and layout: this project (`covers.py`), all invented. Lettering: Google Fonts under the OFL or Apache (Poppins, Playfair Display, Oswald, Abril Fatface, Bebas Neue, Cormorant Garamond, Josefin Sans, Alfa Slab One, Righteous, Lobster, Pacifico, Cinzel, Limelight, Poiret One, Permanent Marker, Caveat Brush, Great Vibes). Shape of the kiosk: looked at two free photographs on Wikimedia Commons (avenue Marceau, CC0; boulevard Saint-Michel, CC BY-SA 4.0), nothing copied from them.
+
+## Street level over tunnels (`assets/upper/paris-centre.bin`)
+
+Heights: IGN, terrain model (MNT) from lidar, data.geopf.fr, Licence Ouverte / Open Licence 2.0 (Etalab). Used to give the ground beside covered roads its true level; made by the scripts in build/live/upper/.

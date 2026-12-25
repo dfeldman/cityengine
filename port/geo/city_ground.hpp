@@ -15,6 +15,7 @@
 #include <map>
 #include "city_helpers.hpp"
 #include "city_state.hpp"
+#include "upper_ground.hpp"
 #include "clip_mesh.hpp"
 #include "land.hpp"
 #include "polygon_clipping.hpp"
@@ -77,11 +78,15 @@ inline double lidLevel(City& c, LidOutline& o, double x, double z) {
         const auto* list = c.edgesIn.find(City::key(tx, tz));
         if (!list) continue;
         for (const PackedEdge& e : *list) {
-          if (seen.count(e.id) || !e.heights || e.tunnel || e.trench || e.cut || steeperThanWall(e)) continue;
+          if (seen.count(e.id) || (!e.heights && !upper::lids()) || e.tunnel || e.trench || e.cut || steeperThanWall(e)) continue;
           seen.insert(e.id);
           const auto p = unpackPoints(e.points);
           for (size_t i = 1; i < p.size(); i++) {
             const double mx = (p[i - 1].x + p[i].x) / 2, mz = (p[i - 1].z + p[i].z) / 2;
+            // (port) the streets beside the lid count too, so that its rim runs down to them instead of ending in a step
+            if (upper::lids() && (!e.heights || !inOutline(o.ring, mx, mz, 0.5))) { if (mx < o.x0 - upper::LID_ROUND || mx > o.x1 + upper::LID_ROUND || mz < o.z0 - upper::LID_ROUND || mz > o.z1 + upper::LID_ROUND) continue;
+              const double ha = e.heights ? (*e.heights)[i - 1] : c.terrain->heightAt(p[i - 1].x, p[i - 1].z), hb = e.heights ? (*e.heights)[i] : c.terrain->heightAt(p[i].x, p[i].z);
+              if (std::max(std::fabs(ha - o.y), std::fabs(hb - o.y)) <= LID_STREET_DH) segs.push_back({p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, ha, hb}); continue; }
             if (!inOutline(o.ring, mx, mz, 0.5)) continue;
             if (std::fabs(((*e.heights)[i - 1] + (*e.heights)[i]) / 2 - o.y) > LID_STREET_DH) continue;
             segs.push_back({p[i - 1].x, p[i - 1].z, p[i].x, p[i].z, (*e.heights)[i - 1], (*e.heights)[i]});
@@ -100,6 +105,7 @@ inline double lidLevel(City& c, LidOutline& o, double x, double z) {
     std::stable_sort(surf.begin(), surf.end(), [](const auto& a, const auto& b) { return b.second < a.second; });
     if (!surf.empty()) o.surface = surf[0].first; else o.surface.reset();
   }
+  if (upper::lids()) return jsMax(o.y, upper::among(o.segs, x, z, o.y));      // (port) between two streets a slope; the nearest one alone made steps of up to .9 m across the square
   double best = INFINITY, h = o.y;
   for (const LidSeg& s : o.segs) {
     const double dx = s.bx - s.ax, dz = s.bz - s.az, t = jsMax(0, jsMin(1, ((x - s.ax) * dx + (z - s.az) * dz) / jsOr1Eps(dx * dx + dz * dz)));

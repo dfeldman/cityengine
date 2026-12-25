@@ -860,7 +860,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
-  if (bankclose::here(c, T.tx, T.tz)) { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); if (c.regionId != "paris") searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
+  if (bankclose::here(c, T.tx, T.tz)) { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain, &c); if (c.regionId != "paris") searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif
