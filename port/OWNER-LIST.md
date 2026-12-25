@@ -165,3 +165,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
   - Owner, 24 Dec: "don't worry about copyright for foch": it goes into the public version too.
 - [ ] **OWNER, 24 Dec, ~23:45:** "perhaps we should have a library of completely synthetic generic statues, like busts, equestrians, female figures, etc. that we can use in place of smaller/more minor works when we do not have a specific model". Important works keep getting their own model.
 - **OWNER, 24 Dec, ~23:55:** "Put them back": all five Landowski works (Les Fils de Cain, Aristide Briand, Montaigne, Edouard VII, Sainte Genevieve) go into the public web version. Filter in build/live/web-pack.py is empty now; the next web version must hold them and CREDITS.html must name them.
+- [ ] **OWNER, 25 Dec, ~00:05:** "maybe do some generic fountains too": invented fountains in the generic statue library, for minor fountains without a model of their own.
