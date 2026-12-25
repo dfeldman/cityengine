@@ -172,6 +172,14 @@ inline Dress dress(const Person& w, uint32_t id) {
   float base[3]; for (int e = 0; e < 3; e++) base[e] = std::pow(std::max(.05f, w.hair[e]), 2.2f); const float r = unit(id, 41); int h = (int)(unit(id, 42) * (w.african > .5f ? 1.99f : 5.99f)); if (w.age > .65f) h = 6; const bool keep = r < HAIR_KEPT; for (int e = 0; e < 3; e++) o.hair[e] = keep ? 1 : std::clamp(HAIRS[h][e] / base[e], .1f, 12.f);
   const float light = w.african > .5f ? SKIN_DARK_LO + (SKIN_DARK_HI - SKIN_DARK_LO) * unit(id, 51) : SKIN_LO + (SKIN_HI - SKIN_LO) * unit(id, 51), warm = (unit(id, 52) - .5f) * .1f; o.skin[0] = light * (1 + warm * .3f); o.skin[1] = light; o.skin[2] = light * (1 - warm); return o;
 }
+/** rain (ride_port.cpp, by the weather; owner, 24 Dec: fewer people, and those in raincoats or under umbrellas): who has no umbrella wears a coat, and many coats take a raincoat's colour */
+inline bool rainy = false; TUNE(float, RAIN_COLOUR, .85f);      // the share of the coats that do
+inline bool coated(const Person& w) { for (const Slot& s : w.wear) if ((int)s.type == W_COAT) return true; return false; }
+inline void raincoat(Dress& o, const Person& w, uint32_t id, bool paris) {
+  static const uint32_t SF[9] = {0xe3b322, 0x24406e, 0xb8322c, 0x4f6b3c, 0x2f8f94, 0x3a3f47, 0xd9692a, 0x5b88b5, 0x6c7178}, FR[9] = {0xc9ad7f, 0x22335a, 0xb79a6c, 0x3a3f47, 0x4d5a3e, 0xe0b02a, 0x7a2a39, 0x55606e, 0x2f6f7a};
+  if (unit(id, 421) > RAIN_COLOUR) return; const uint32_t h = (paris ? FR : SF)[(int)(unit(id, 422) * 8.99f)];
+  for (int k = 0; k < SLOTS; k++) if ((int)w.wear[k].type == W_COAT) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow((h >> (16 - 8 * e) & 255) / 255.f, 2.2f), .006f, .8f); lift(o.dye[k], CLOTH_DARK); return; }      // (the outer one only)
+}
 /** what people run in: a clear, strong colour above, something quiet or matching below, light shoes */
 inline void sporty(Dress& o, const Person& w, uint32_t id) {
   static const uint32_t TOP[14] = {0xd8432f, 0xf07a2a, 0xf2c230, 0x9ccc3c, 0x2fa866, 0x1fa5a8, 0x2f86d6, 0x4a5fd0, 0x8a55c0, 0xd44a8e, 0xf08aa0, 0xe8e8e4, 0x7fb6e0, 0xb9c0c6}, LOW[8] = {0x3a3d46, 0x2f4468, 0x55606e, 0x6b7078, 0x34586a, 0x4a4468, 0x3f5a4c, 0x8a8f96}, SHOE[5] = {0xe9e8e4, 0xd8553a, 0x5a9bd0, 0xb8d65a, 0xc9cbce};
