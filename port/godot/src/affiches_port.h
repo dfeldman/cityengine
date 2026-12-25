@@ -39,11 +39,12 @@ struct Page {
     const Rect& r = rects.at(fam)[(size_t)it->second[(uint32_t)(int64_t)seed % it->second.size()]]; return {r.x / PAGE_W, 1 - (r.y + r.h) / height, (r.x + r.w) / PAGE_W, 1 - r.y / height};
   }
 };
-struct Meshes { geo::MeshBuilder lit, paper, kiosk; long faces = 0; };
+struct Meshes { geo::MeshBuilder lit, paper, kiosk; long faces = 0; bool sf = false; };
 template <class Ground> void furniture(const Page& page, const std::vector<geo::AfficheFace>& faces, Ground ground, Meshes& out) {
   geo::ad_plan::Plan::Tile tile(page.plan);
   for (const geo::AfficheFace& f : faces) {
     if (f.family == "kiosk") { geo::newskiosk::racks(out.kiosk, f.x, ground(f.ax.value_or(f.x), f.az.value_or(f.z)) + f.y, f.z, f.nx, f.nz, f.seed); continue; }   // (a news kiosk: its covers, papers, signs)
+    if (f.family == "kiosk-sf") { geo::newskiosk::racksSf(out.kiosk, f.x, ground(f.ax.value_or(f.x), f.az.value_or(f.z)) + f.y, f.z, f.nx, f.nz, f.seed); out.sf = true; continue; }
     geo::MeshBuilder& o = f.lit ? out.lit : out.paper; const double g = ground(f.ax.value_or(f.x), f.az.value_or(f.z)); const std::string fam = page.byKind.count(f.family) ? f.family : "portrait"; const int ad = tile.wear(f.ax.value_or(f.x), f.az.value_or(f.z), fam, f.kind.value_or(""), f.seed + f.k * 7, f.lit); const auto uv = ad >= 0 ? page.uvOf(ad) : page.cell(f.family, f.seed + f.k * 7, f.kind.value_or(""));
     if (std::getenv("GP_AFFICHELOG")) std::fprintf(stderr, "AFFICHE wears %s %.2f,%.2f,%.2f n=%.2f,%.2f size=%.2fx%.2f ad=%d nth=%d lit=%d\n", fam.c_str(), f.x, g + f.y, f.z, f.nx, f.nz, f.hw * 2, f.hh * 2, ad, ad >= 0 ? page.nth[(size_t)ad] : -1, (int)f.lit);
     const double rx = f.nz * RIGHT, rz = -f.nx * RIGHT, c = std::cos(f.tilt.value_or(0)), sn = std::sin(f.tilt.value_or(0)); auto at = [&](double s, double t) { const double a = f.hw * s * c - f.hh * t * sn, h = f.hw * s * sn + f.hh * t * c; return geo::V3{f.x + rx * a, g + f.y + h, f.z + rz * a}; };

@@ -4,6 +4,7 @@
 // Babylon-only parts (scene, materials, distantGround, groundOccluder, plog) are comments. Landmark covers (coverEdges, takeEdge, ...) and the
 // layers' callbacks are TODOs for J10; names follow the TS. Includes city_data.hpp (read only) for splitLong / tileKeyStr / cityReadFile.
 #pragma once
+#include "kiosk_spots.hpp"
 #include "tune.hpp"
 #include <algorithm>
 #include <cmath>
@@ -27,6 +28,7 @@
 #include "tile.hpp"
 #include "wall_ground.hpp"
 #include "step_walls.hpp"
+#include "upper_ground.hpp"
 
 namespace geo {
 
@@ -511,7 +513,7 @@ class City {
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
     // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),
     // and the seabed off those beaches held under the sea (game.ts:662 seaShore: beach-surf.ts seaClamp, the data's offshore sandbars)
-    if (auto ramp = shoreland::fromIndex(index).all) terrain->setShore(std::move(ramp));  // (shore_land.hpp: and the dry land over the sea)
+    if (auto ramp = upper::with(shoreland::fromIndex(index).all, v3dir, index["id"].type == Json::Str ? index["id"].s : "")) terrain->setShore(std::move(ramp));  // (shore_land.hpp: and the dry land over the sea)
     // RIVER_CLAMP (city.ts:2592): inside a river's outline the ground is held RIVER_CLAMP under the sheet, except on a quay wall's land side
     {
       std::vector<size_t> riv;
@@ -710,6 +712,8 @@ class City {
       if (f.kind == "signals") { signalGrid.getOrAdd(jsNumberToString(std::floor(f.x / 30)) + "," + jsNumberToString(std::floor(f.z / 30))).push_back(f); if (mine) mine->signals.push_back(f); }
       else { bucket(pointsIn, f.x, f.z, f); if (mine) mine->points.push_back({keyAt(f.x, f.z), f}); }
     }
+    if (regionId == "san-francisco") { const auto [tx, tz] = keyTile(t.key); for (const auto& s : kiosk_spots::SF) if (!s.mapped) { const auto [sx, sz] = kiosk_spots::at(*this, s.lat, s.lon); int nth = 0; for (const auto* q = kiosk_spots::SF; q != &s; q++) nth += !q->mapped && std::hypot((q->lat - s.lat) * 111000, (q->lon - s.lon) * 88000) < 30; const double along = 17 * (nth % 2 ? -1 : 1) * (1 + nth / 2), kx = sx + std::sin(s.bearing) * along, kz = sz + std::cos(s.bearing) * along; if (std::floor(kx / TILE) != tx || std::floor(kz / TILE) != tz) continue;   // (port) the city's own kiosks that OSM lacks, on the first named street of their corner
+      PackedFurniture k; k.x = kx; k.z = kz; k.kind = s.news ? "kiosk" : "column"; bucket(pointsIn, k.x, k.z, k); if (mine) mine->points.push_back({keyAt(k.x, k.z), k}); } }
     // a newsstand by every métro station (city.ts:2870), where the region has them
     if (region["pointFurniture"]["kiosk"].type == Json::Str && region["pointFurniture"]["kiosk"].s == "paris") {
       const auto [tx, tz] = keyTile(t.key);

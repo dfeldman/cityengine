@@ -790,6 +790,8 @@ inline void parisKiosk(MeshBuilder& out) {
   prism(out, 0, 0, 3.2, 3.5, 0.1, 6, g, FIXED, 0);
 }
 // models.ts:1166
+inline void sfStand(MeshBuilder& out) { fine::mark(out, fine::SF_STAND); }   // (port: geo/kiosk_spots.hpp)
+inline void sfColumn(MeshBuilder& out) { fine::mark(out, fine::SF_COLUMN); }
 inline void kiosk(MeshBuilder& out) {
   if (fine::mark(out, fine::HUT)) return;   // (port)
   box(out, 0, 1.2, 0, 1.2, 1.2, 0.9, {0.55, 0.57, 0.6}, FIXED);

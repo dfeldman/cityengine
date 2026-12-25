@@ -15,8 +15,11 @@ TUNE(double, TILT, .035); TUNE(double, CURL, .010);   // rad; m a cover bows out
 constexpr double POST_X = -.80, POST_Z = HALF + .62;   // the turning stand of postcards
 constexpr double INSET = .012;   // of a cell, so that the neighbour never shows
 
+namespace sf {   // San Francisco's round kiosk (furniture_fine2.hpp sfKiosk): its radius, the half angle of its opening, the doors and their swing, the posters' half width; the page kiosk-sf.webp
+constexpr double R = .825, OA = 1.05, HX = .716, HZ = .410, SILL = .84, HEAD = 2.24, BACK = -.30, WA = .50, DOOR = .74, PW = .50; constexpr int MAGS = 60, FLOWERS = 60, SNACKS = 64, COFFEE = 66, GIFTS = 68, MAPS = 71;
+}
 struct Racks {
-  MeshBuilder& o; double x, y, z, c, s; uint32_t r; int faces = 0;
+  MeshBuilder& o; double x, y, z, c, s; uint32_t r; int faces = 0, mags = MAGS;
   Racks(MeshBuilder& out, double x_, double y_, double z_, double nx, double nz, double seed) : o(out), x(x_), y(y_), z(z_), c(nz), s(nx), r((uint32_t)(int64_t)std::fabs(seed) * 2654435761u + 77u) { for (int k = 0; k < 4; k++) dice(); }
   double dice() { r = r * 1664525u + 1013904223u; return (r >> 8) / 16777216.0; }
   V3 out(V3 p) const { return {x + p[0] * c + p[2] * s, y + p[1], z + p[2] * c - p[0] * s}; }
@@ -34,9 +37,9 @@ struct Racks {
   }
   /** rows of covers: only what shows of each is drawn; the lowest `whole` rows are seen entire. The covers go by subject along a row (their order on the page), some lie there twice */
   void rack(const Board& b, double wide, int cols, int rows, double step, double h, int whole) {
-    const double w = h * .753, du = cols > 1 ? (wide - w) / (cols - 1) : 0; double v = 0; int cell = (int)(dice() * MAGS);
-    for (int j = 0; j < rows; j++) { const bool all = j < whole; const double show = all ? 1 : std::min(1.0, step / h + .16), hh = h * show; if (j % 2 == 0) cell = (int)(dice() * MAGS);
-      for (int i = 0; i < cols; i++) { if (dice() > .16) cell = (cell + 1) % MAGS; if (dice() < .035) continue;
+    const double w = h * .753, du = cols > 1 ? (wide - w) / (cols - 1) : 0; double v = 0; int cell = (int)(dice() * mags);
+    for (int j = 0; j < rows; j++) { const bool all = j < whole; const double show = all ? 1 : std::min(1.0, step / h + .16), hh = h * show; if (j % 2 == 0) cell = (int)(dice() * mags);
+      for (int i = 0; i < cols; i++) { if (dice() > .16) cell = (cell + 1) % mags; if (dice() < .035) continue;
         sheet(b, -wide / 2 + w / 2 + du * i + (dice() - .5) * .012, v + h - hh / 2 + (dice() - .5) * .016, .012 + (rows - j) * .011 + (i % 3) * .003, w, hh, cell, (dice() - .5) * 2 * TILT, 1 - show, 1, CURL * (.3 + dice())); }
       v += all && j + 1 < whole ? h + .02 : step; }
   }
@@ -59,8 +62,23 @@ struct Racks {
     for (int k = 0; k < 8; k++) { const double a = k * A, q = (k % 2 ? CUT : HALF) + .062; sign({q * std::sin(a), 2.385, q * std::cos(a), a, 0}, k % 2 ? .56 : 1.0, k % 2 ? .125 : .19, k == 0 ? 0 : k % 2 ? 1 + 2 * (int)(dice() * 2) : (int)(dice() * 6)); }
     return faces;
   }
+  /** a shelf front of goods: cells side by side from `first`, `count` kinds */
+  void goods(const Board& b, double wide, double h, int n, int rows, int first, int count) { for (int j = 0; j < rows; j++) for (int i = 0; i < n; i++) sheet(b, -wide / 2 + wide * (i + .5) / n, h * (j + .5) / rows, .014, wide / n - .01, h / rows - .02, first + (int)(dice() * count) % count); }
+  /** San Francisco: more than half sell papers; the others flowers, coffee, or snacks and souvenirs, as the rolled kind says */
+  int sfAll() {
+    using namespace sf; mags = sf::MAGS; const double what = dice(); const int k = what < .58 ? 0 : what < .74 ? 1 : what < .87 ? 2 : 3; const Board back{0, sf::SILL + .08, sf::BACK + .02, 0, .04}; const double DH = 1.80;
+    const auto door = [&](int s) { const double c = std::cos(WA), n = std::sin(WA), mx = s * HX + s * c * DOOR / 2 - s * n * .022, mz = HZ + n * DOOR / 2 + c * .022; return Board{mx, .32, mz, -s * WA, .02}; };
+    if (k == 0) { rack(back, 1.30, 7, 8, .140, .28, 0); for (int s : {-1, 1}) rack(door(s), DOOR - .06, 3, 10, .160, .28, 2); for (int j = 0; j < 3; j++) pile(-.42 + j * .42, .33, (dice() - .5) * .12, .03 + .09 * dice(), PAPER0 + (int)(dice() * PAPERS)); }
+    else if (k == 1) { goods(back, 1.34, 1.28, 3, 2, FLOWERS, 4); for (int s : {-1, 1}) goods(door(s), DOOR - .06, DH, 2, 4, FLOWERS, 4); goods({0, sf::SILL + .02, .46, 0, .9}, 1.30, .42, 4, 1, FLOWERS, 4); }
+    else if (k == 2) { goods(back, 1.34, 1.28, 2, 1, COFFEE, 2); goods(door(-1), DOOR - .06, DH, 1, 2, COFFEE, 2); rack(door(1), DOOR - .06, 3, 10, .160, .28, 2); }
+    else { goods(back, 1.34, 1.28, 3, 2, GIFTS, 3); goods(door(-1), DOOR - .06, DH, 1, 2, SNACKS, 2); goods(door(1), DOOR - .06, DH, 2, 4, MAPS, 4); }
+    sheet({0, sf::HEAD - .02, .10, 0, -M_PI / 2}, 0, 0, 0, .80, .16, LAMP);
+    for (int j = 0; j < 5; j++) { const double a = (j - 2) * .33, q = .16; const Board b{std::sin(a) * (R + .012), 2.72, std::cos(a) * (R + .012), a, 0}; const int strip = k == 0 ? 0 : k; sheet(b, 0, 0, 0, 2 * (R + .012) * std::tan(q + .005), .30, SIGNS, 0, 1 - (strip + 1) / 6.0, 1 - strip / 6.0, 0, (4 - j) / 5., (5 - j) / 5.); }   // the sign bends round the drum
+    return faces;
+  }
 
 };
 /** x, z, the ground's height, where the open side looks */
 inline int racks(MeshBuilder& out, double x, double ground, double z, double nx, double nz, double seed) { return Racks(out, x, ground, z, nx, nz, seed).all(); }
+inline int racksSf(MeshBuilder& out, double x, double ground, double z, double nx, double nz, double seed) { return Racks(out, x, ground, z, nx, nz, seed).sfAll(); }
 }  // namespace geo::kiosk

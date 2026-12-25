@@ -1,0 +1,48 @@
+surf1|A surfer in a black wetsuit riding a green wave at dawn|Glassy|pacifico|Dawn Patrol|Ten cold water breaks/Wax or no wax?
+surf2|A longboard leaning on a weathered wooden fence by a foggy beach|Salt & Foam|lobster|The Fog Issue|Fix your own dings/Beach fires
+cable1|A generic old wooden cable car climbing a steep street, bay in the distance, sunny|Grip & Bell|abrilfatface|Up the Hill Again|How the cable runs/Model corner
+rail1|A generic silver commuter train crossing a trestle over a salt marsh at sunset|Coast Rails|bebasneue|The Marsh Line|Night trains/Best window seats
+bur1|A huge burrito cut in half on foil, bright green table, seen from above|Foil|oswald|The Burrito Issue|Rice: yes or no?/21 salsas
+bur2|Three tacos with lime and radish on a paper plate, bright orange background|Taqueria Weekly|lobster|Taco Night|Handmade tortillas/Hot, hotter
+start1|An ordinary woman of 35 in a grey hoodie at a desk with a laptop in a bright loft|Runway Zero|poppins|She Said No to Millions|Office dogs/Do you need an app?
+start2|A cardboard box robot toy on a desk, plain blue background|Garage Door|oswald|Built in a Weekend|Pitch decks that failed/Coffee costs
+gard1|Succulents and agaves in terracotta pots, morning light|Drought Garden|playfairdisplay|Beauty Without Water|Agave care/Gravel paths
+gard2|Orange poppies on a hillside above the ocean|Western Plot|abrilfatface|Poppies Everywhere|Seeds to sow now/Snails
+cyc1|A cyclist in a plain red jersey climbing a steep city street with pastel houses|Steep|bebasneue|17% and Smiling|Low gears/Hill map
+cyc2|A steel gravel bicycle leaning on a redwood trunk|Spoke & Fog|josefinsans|Redwood Gravel|Pack light/Tire talk
+hike1|A hiker with a backpack on a ridge above a sea of fog|Switchback|oswald|Above the Fog|Six day hikes/Boots tested
+hike2|A granite valley with a waterfall and pine trees, morning|Trail & Pine|playfairdisplay|Valley in Winter|Bear lockers/Maps inside
+mus1|An electric guitar without brand on a velvet red armchair|Loud Room|bebasneue|Garage Bands Are Back|Pedal board/40 new records
+mus2|An ordinary jazz trumpeter of 60 in a hat on a dim blue stage|Blue Hour|poiretone|The Late Set|Small clubs/Vinyl
+mus3|A row of vinyl record crates in a sunny shop|Crate|poppins|Dig Deeper|Used gems/Needle care
+com1|Retro comic drawing of an invented heroine in a green cape flying over a hilly city at night|Captain Fog|lobster|Night of the Gulls!|No. 1 of 4/Full color
+com2|Retro comic drawing of a giant friendly octopus holding a bridge in a stormy bay|Tales of the Bay|bebasneue|It Came From Pier Nine!|All new/Three stories
+com3|Retro comic drawing of a cat detective in a trench coat in a foggy street with lamps|Whiskers, P.I.|abrilfatface|The Missing Sardine|Cold case/No. 27
+news1|An ordinary woman of 50 in a dark blazer, plain grey background, serious look|The Plain Week|playfairdisplay|The Mayor Next Door|Rents, explained/Water again
+news2|Electric power lines and solar panels in a golden valley at dawn|Pacific Report|oswald|Power Shift|The grid/Who pays?
+news3|Rows of wooden houses on a hill under dramatic clouds|Western Review|cormorantgaramond|Whose City?|Essays/Letters
+home1|A bright victorian living room with bay window and plants|Bay Window|josefinsans|Small Rooms, Big Light|Paint colors/Old floors
+home2|A mid century wooden house among oaks at dusk with lit windows|Redwood & Glass|poiretone|Houses That Breathe|Kitchens/Decks
+fash1|An ordinary woman of 40 in a long denim coat on a hilly street, fashion photo|Layer|cinzel|Dress for Four Seasons a Day|Coats/Boots
+fash2|An ordinary man of 45 in a green wool sweater, plain mustard background|Denim & Wool|oswald|Good Sweaters|Mend it/Hats
+fash3|An ordinary woman of 65 with grey hair in a red raincoat, plain pale blue background|Gold & Grey|abrilfatface|Style Has No Age|Color/Comfort
+wine1|Vineyard rows in autumn colors, hills behind|Crush|playfairdisplay|Harvest Notes|Under $20/Picnics
+food1|A round sourdough loaf broken open on a floured board|Starter|pacifico|Better Sourdough|Feed it right/Butter
+food2|A bowl of crab stew with bread on a blue table|Chowder|lobster|Crab Season|Easy suppers/Clams
+food3|Bowl of noodle soup with egg and greens, steam, from above|Steam|poppins|Noodles at Midnight|Broth basics/Dumplings
+dog1|A happy scruffy brown dog on a beach|Good Dog|lobster|Beach Day!|Leash manners/Treats
+cat1|A ginger cat asleep in a sunny window|Window Cat|pacifico|Why So Sleepy?|Vet answers/Toys
+sail1|A sailing boat heeling in a windy bay, whitecaps|Windward|josefinsans|Small Craft Warning|Knots/Moorings
+fish1|An ordinary older man fishing off a wooden pier at dawn|Pier & Line|oswald|Perch at Sunrise|Bait/Tides
+car1|A generic turquoise 1950s convertible without badges on a coast road|Chrome Coast|bebasneue|Top Down|Barn finds/Wax
+car2|A generic small white electric car without badges in a studio|Plug|poppins|Under $30,000|Range test/Home chargers
+moto1|A generic custom motorcycle without badges in front of a garage|Kickstand|oswald|Canyon Roads|Build it/Gloves
+sci1|A large observatory dome under the Milky Way|Long Look|cinzel|The Quiet Universe|Star map/New moons
+nat1|Sea lions on a rocky shore|Tidepool|josefinsans|Loud Neighbors|Kelp/Otters
+nat2|A pelican gliding low over the waves|Flyway|playfairdisplay|Pelicans Return|Birding spots/Lenses
+trav1|A desert highway with red rocks at sunset|Two Lane|bebasneue|Desert Miles|Motels/Diners
+yoga1|An ordinary woman of 50 stretching on a mat in a sunny park, full clothes|Easy Stretch|poppins|Ten Good Minutes|Sleep/Knees
+bas1|A baseball glove and ball on green grass|Extra Innings|abrilfatface|Spring Is Coming|Box scores/Peanuts
+art1|A colorful abstract street mural of birds and flowers on a wall|Wall|bebasneue|Paint the Alley|Murals/Studios
+knit1|Balls of wool in bright colors with needles in a basket|Purl|pacifico|Fog Scarf|Patterns/Socks
+kids1|Bright cartoon drawing of a smiling whale with a small boat|Splash!|lobster|Whale Hello|Stickers/Mazes

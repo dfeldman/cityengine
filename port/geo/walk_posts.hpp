@@ -10,7 +10,7 @@
 namespace geo {
 TUNE(double, WALK_PIECES, 1); TUNE(double, WALK_SLIM, .06);      // 1: the works and the kerb's things too; m at least, half a piece's thickness
 inline bool walkRound(int k) {
-  using namespace fine; if (k >= WORKS && k < WORKS + fine::works::N) return k != WORKS + fine::works::PLATE && k != WORKS + fine::works::TAPE; if (k >= KERB && k < KERB + fine::kerb::N) return k != KERB + fine::kerb::TOPPING && k != KERB + fine::kerb::VAN; return pots::isPot(k) || (k >= NEWS_LOW && k <= DOCK) || (k >= PARIS_BENCH && k <= STONE_BENCH) || k == LAMP_COLUMN || k == MAP_KIOSK || k == NEWSSTAND || k == MORRIS || k == DOOR_STEPS;
+  using namespace fine; if (k >= WORKS && k < WORKS + fine::works::N) return k != WORKS + fine::works::PLATE && k != WORKS + fine::works::TAPE; if (k >= KERB && k < KERB + fine::kerb::N) return k != KERB + fine::kerb::TOPPING && k != KERB + fine::kerb::VAN; return pots::isPot(k) || (k >= NEWS_LOW && k <= DOCK) || (k >= PARIS_BENCH && k <= STONE_BENCH) || k == LAMP_COLUMN || k == MAP_KIOSK || k == NEWSSTAND || k == SF_STAND || k == SF_COLUMN || k == MORRIS || k == DOOR_STEPS;
 }
 /** put(x, z, r) for each circle */
 template <class Put> inline void walkPosts(const std::vector<fine::Mark>& marks, const Put& put) {

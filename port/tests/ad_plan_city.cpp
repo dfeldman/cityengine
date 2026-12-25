@@ -27,7 +27,7 @@ struct Reader {
   void need(std::pair<int, int> w, int R) { std::vector<std::pair<int, int>> v; for (int z = -R; z <= R; z++) for (int x = -R; x <= R; x++) if (avail.count({w.first + x, w.second + z}) && in.insert({w.first + x, w.second + z}).second) v.push_back({w.first + x, w.second + z}); for (auto& lt : cd.readSome(v)) if (lt.present) { city->ingest(lt.t); cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); } }
   std::vector<Face> faces(std::pair<int, int> w, std::vector<XZ>& columns) {
     std::vector<Face> o; need(w, 2); FurnitureOut F; std::string err; fine::Collect on(true); buildTileFull(*city, tileKeyStr(w.first, w.second), F, &err); fine::take(F.furniture); fine::COURTS.clear(); if (!err.empty()) std::fprintf(stderr, "%d,%d: %s\n", w.first, w.second, err.c_str());
-    for (const AfficheFace& f : affichesOf(F.furniture)) o.push_back({f.ax.value_or(f.x), f.az.value_or(f.z), f.family, f.kind.value_or(""), f.seed + f.k * 7, f.lit}); AFFICHES.erase(&F.furniture);
+    for (const AfficheFace& f : affichesOf(F.furniture)) if (f.family != "kiosk" && f.family != "kiosk-sf") o.push_back({f.ax.value_or(f.x), f.az.value_or(f.z), f.family, f.kind.value_or(""), f.seed + f.k * 7, f.lit}); AFFICHES.erase(&F.furniture);
     if (const TileData* td = cd.tileAt(tileKeyStr(w.first, w.second))) for (const PackedFurniture& f : td->furniture) if (f.kind == "column") columns.push_back({f.x, f.z}); return o;
   }
 };

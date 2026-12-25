@@ -642,7 +642,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
         }
         continue;
       }
-      if (kerbOnly.count(f.kind) && pointKerb.whyNoFurniture(f.x, f.z) != nullptr) continue;
+      if (kerbOnly.count(f.kind) && !(american && fine::collecting && c.regionId == "san-francisco" && (f.kind == "kiosk" || f.kind == "column")) && pointKerb.whyNoFurniture(f.x, f.z) != nullptr) continue;
       if (f.kind == "billboard") {
         bool near = false;
         for (const P2& q : boards) if (jsHypot({q.x - f.x, q.z - f.z}) < 16) { near = true; break; }
@@ -701,6 +701,8 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       } else if (f.kind == "fountain" && f.wallace && fine::collecting && parisStreet) { const bool red = S.redWallace && jsHypot({S.redWallace->x - f.x, S.redWallace->z - f.z}) < 6;
         model = PlaceFn([red](MeshBuilder& o) { turned::wallace(o, red ? turned::V{0.62, 0.07, 0.06} : turned::V{0.075, 0.15, 0.105}); });
       } else if (f.kind == "fountain") model = PlaceFn(drinkingTapM);
+      else if (american && c.regionId == "san-francisco" && fine::collecting && (f.kind == "column" || f.kind == "kiosk")) { const double sd = jsRound(f.x * 7 + f.z * 11); const bool open = f.kind == "kiosk" || kiosk_spots::newsAt(c, f.x, f.z);   // (port) the round green kiosks: geo/kiosk_spots.hpp
+        model = PlaceFn([sd, open](MeshBuilder& o) { if (open) { sfStand(o); afficheFace(o, "kiosk-sf", 0, 0, 0, 0, 1, 1, 1, sd); } else sfColumn(o); for (int k = open ? 1 : 0; k < 3; k++) for (int r = 0; r < 2; r++) { const double a = k * 2.0944, d = newskiosk::sf::R * .866 + .094; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.54 : 1.06, std::cos(a) * d, std::sin(a), std::cos(a), .49, .72, sd + k * 5 + r * 3); } }); }
       else if (f.kind == "column" && fine::collecting) { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { morrisColumn(o); for (int k = 0; k < 6; k++) for (int r = 0; r < 2; r++) { const double a = (k + .5) * M_PI / 3, d = .5196 + US_AFFICHE_LIFT; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.10 : 1.03, std::cos(a) * d, std::sin(a), std::cos(a), .285, .42, sd + k * 5 + r * 3); } }); }   // (port) its posters
       else if (f.kind == "column") model = PlaceFn(morrisColumnM);
       else if (f.kind == "kiosk" && fine::collecting && pf["kiosk"].type == Json::Str && pf["kiosk"].s == "paris") { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { parisNewsstand(o); afficheFace(o, "kiosk", 0, 0, 0, 0, 1, 1, 1, sd);   // (its racks: kiosk_racks.hpp)
@@ -739,6 +741,9 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
         px = rs.x; pz = rs.z;
       }
       double turn = f.kind == "billboard" ? (std::fmod(jsRound(f.x * 7 + f.z * 13), 2) != 0 ? 1 : -1) * 0.61 : 0;
+      if (fine::collecting && kiosk_spots::SETTLE && (f.kind == "kiosk" || (f.kind == "column" && c.regionId == "san-francisco"))) {   // (port) its bay to the pavement, clear of everything
+        const bool sfo = c.regionId == "san-francisco"; const auto p = kiosk_spots::settle(c, pointKerb, inBlock0, px, pz, sfo ? kiosk_spots::Size{1.38, .92, .80} : kiosk_spots::Size{1.35, 1.25, 1.85}, sfo); if (!p.ok && sfo && (f.kind == "kiosk" || pointKerb.whyNoFurniture(px, pz) != nullptr)) continue; if (p.ok) { px = p.x; pz = p.z; } turn = p.yaw - heading;
+      }
       if (f.kind == "postbox" && parisStreet) {
         auto nrs = pointKerb.near(px, pz);
         std::stable_sort(nrs.begin(), nrs.end(), [](const CwNear& a, const CwNear& b) { return a.d < b.d; });
