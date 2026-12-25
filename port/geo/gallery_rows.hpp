@@ -18,7 +18,7 @@ namespace walks {
 struct RowT { Kind kind; double raise, depth; bool endWalls; std::vector<XZ> pts; };   // pts: the street lies on the side (dz, -dx) of each stretch; raise: from the buildings' foot to the first storey over the walk
 inline const std::vector<RowT>& rowTable() {
   static const std::vector<RowT> T = {
-    {Kind::RIVOLI, 8, 3.55, true, {{-564.31, 657.29}, {-508.36, 629.89}}},
+    {Kind::RIVOLI, 8, 3.55, true, {{-565.70, 654.20}, {-509.90, 626.80}}},
     {Kind::RIVOLI, 8, 3.55, true, {{-500.95, 622.30}, {-440.37, 592.47}}},
     {Kind::RIVOLI, 8, 4.0, true, {{-429.17, 586.93}, {-351.08, 548.43}, {-313.64, 605.27}}},                       // … rue de Castiglione, west side
     {Kind::RIVOLI, 8, 4.0, true, {{-308.05, 613.83}, {-264.25, 680.31}}},

@@ -615,7 +615,7 @@ inline std::array<V3, 4> plateQuad(const PackedLandmark& l, double width, double
 
 // ---------------------------------------------------------------------------------------------------------------- the corner signs
 // signs.ts:1337 the wall a corner plaque goes on
-inline std::optional<Spot> cornerWall(const BuildingIndex& index, XZ target, double dx, double dz, double rx, double rz, XZ junction) {
+inline std::optional<Spot> cornerWall(const BuildingIndex& index, XZ target, double dx, double dz, double rx, double rz, XZ junction, bool grounded = false) {   // grounded (port): not a storey that stands out over the pavement (rue de Rivoli): the plate hung in the air under it
   const double gx = std::floor(target.x / 100), gz = std::floor(target.z / 100);
   std::optional<Spot> best;
   double bestD = 7;
@@ -624,6 +624,7 @@ inline std::optional<Spot> cornerWall(const BuildingIndex& index, XZ target, dou
       auto it = index.find({gx + ox, gz + oz});
       if (it == index.end()) continue;
       for (const PackedBuilding* b : it->second) {
+        if (grounded && b->minHeight.value_or(0) > 2) continue;
         const std::vector<XZ> ring = unpackPoints(b->ring);
         for (size_t i = 0; i < ring.size(); i++) {
           const XZ a = ring[i];
@@ -665,7 +666,7 @@ inline int plaques(TextAtlas& atlas, const std::string& owner, const std::vector
       const double rx = dz, rz = -dx;
       const double reach = arm.width / 2 + arm.walk;
       const XZ target{j->at.x + dx * (reach + 2.5) + rx * (reach + 0.5), j->at.z + dz * (reach + 2.5) + rz * (reach + 0.5)};
-      std::optional<Spot> spot = cornerWall(index, target, dx, dz, rx, rz, j->at);
+      std::optional<Spot> spot = cornerWall(index, target, dx, dz, rx, rz, j->at, (bool)fit);
       if (!spot) continue;
       const std::optional<double> own = fit ? fit(*spot) : std::nullopt;
       if (own && std::isnan(*own)) continue;   // (no free wall, or another tile's house)
