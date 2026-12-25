@@ -150,5 +150,7 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - **OWNER, 24 Dec, evening:** "Do the new trailer as well, I would like a video I can post to generate a bit of hype (and it goes on the splash page)".
 - **OWNER, 24 Dec, evening:** "we should merge to main. The port will be the primary version going forward so we can archive typescript and rename the port dir". Also: "We probably have tons of old builds cluttering things" (clean up).
 - **OWNER, 24 Dec, 21:20:** "some of our hand-built seine roads still have flat shading / no texture. also many of the bridges and quais have holes still (longstanding issue)". NEXT after the Seine wall helper: a full list of holes first, then a general cure.
+  - Owner, 24 Dec, 21:30: holes at 48.860621,2.291199 (up 2 m, facing 162: by the Pont d'Iéna); "most bridge areas have holes in the meshes of roads nearby"; "constructed bridges still have flat shading".
 - **OWNER, 24 Dec, 21:20:** "in the bois du bologne there is some kind of shader or something that isn't loading and is flat gray 48.863820, 2.241050 up 2 m, facing 123"; "actually this is a LOT of grass". (Mac copy or live site: not said, check both.)
   - Owner, right after: "i am playing the wasm build": both faults (Seine roads, Bois grass) seen in the LIVE BROWSER version: compare web and native there first.
+- **OWNER, 24 Dec, ~21:50 (through the sound session), live site at High on an M4 MacBook Air, runs fine:** "all the grass is missing" (grassNear = 0 in tune/phone/high.conf; Bois helper has it).
