@@ -309,3 +309,7 @@ All furniture, goods, lamps, pictures and labels are our own, modelled in Python
 | Some wood, plaster, stone and brick surfaces: the scans already in `public/traced` | ambientCG | CC0 | nothing |
 
 To make them again: `tools/shop-interiors/make.sh DIR` (render and tone; the notes in it say how on ml1), then `python3 tools/shop-interiors/pack.py DIR`; rebuild, since the header changes with the sheets. A sheet and a header that do not match are refused (plain rooms).
+
+## Magazines at the Paris news kiosks (`public/affiches/kiosk.webp`, `kiosk-lo.webp`, made by `tools/kiosk/`)
+
+Pictures: FLUX.2 klein on ml1 (80; prompts in `tools/kiosk/covers.txt`, run by `flux.py`), ours. Titles, headlines, barcodes and layout: this project (`covers.py`), all invented. Lettering: Google Fonts under the OFL or Apache (Poppins, Playfair Display, Oswald, Abril Fatface, Bebas Neue, Cormorant Garamond, Josefin Sans, Alfa Slab One, Righteous, Lobster, Pacifico, Cinzel, Limelight, Poiret One, Permanent Marker, Caveat Brush, Great Vibes). Shape of the kiosk: looked at two free photographs on Wikimedia Commons (avenue Marceau, CC0; boulevard Saint-Michel, CC BY-SA 4.0), nothing copied from them.

@@ -10,6 +10,7 @@
 #include "../../geo/city_helpers.hpp"
 #include "../../geo/city_data.hpp"
 #include "../../geo/ad_plan.hpp"
+#include "../../geo/kiosk_racks.hpp"
 #include "../../geo/mesh_builder.hpp"
 
 namespace gp::affiches {
@@ -17,7 +18,8 @@ TUNE(int, PAGE_W, 2048); TUNE(int, GUTTER, 6); TUNE(int, PAGE_STEP, 256);
 struct Family { const char* name; int w, h; };
 constexpr Family FAMILIES[] = {{"portrait", 214, 315}, {"landscape", 328, 246}, {"wide", 500, 147}, {"flyer", 112, 146}};
 TUNE(double, LIT_DAY, 0.9); TUNE(double, LIT_NIGHT, 1.0); TUNE(double, PAPER_DAY, 0.7); TUNE(double, PAPER_NIGHT, 0.22); TUNE(double, RIGHT, -1);
-TUNE(double, DRUM_R, 0.625); TUNE(double, DRUM_FOOT, 0.65); TUNE(double, POSTER_H, 0.93); TUNE(double, BIG_W, 0.97); constexpr int ROUND = 6, FACETS = 4, FACETS_BIG = 8;   // posters.ts: six posters a tier, two tiers, bent in four
+TUNE(double, DRUM_R, 0.625); TUNE(double, DRUM_FOOT, 0.65); TUNE(double, POSTER_H, 0.93); TUNE(double, BIG_W, 0.97); TUNE(double, KIOSK_LIT, 0.40);   // how much of a lit box a kiosk's racks are after dark
+constexpr int ROUND = 6, FACETS = 4, FACETS_BIG = 8;   // posters.ts: six posters a tier, two tiers, bent in four
 
 struct Page {
   struct Rect { double x, y, w, h; }; std::map<std::string, std::vector<Rect>> rects; std::map<std::string, std::vector<int>> byKind; double height = 1; geo::ad_plan::Plan plan; std::vector<geo::ad_plan::Ad> ads; std::vector<int> nth;   // ads: in the list's order, nth: each one's number in its family
@@ -37,10 +39,11 @@ struct Page {
     const Rect& r = rects.at(fam)[(size_t)it->second[(uint32_t)(int64_t)seed % it->second.size()]]; return {r.x / PAGE_W, 1 - (r.y + r.h) / height, (r.x + r.w) / PAGE_W, 1 - r.y / height};
   }
 };
-struct Meshes { geo::MeshBuilder lit, paper; long faces = 0; };
+struct Meshes { geo::MeshBuilder lit, paper, kiosk; long faces = 0; };
 template <class Ground> void furniture(const Page& page, const std::vector<geo::AfficheFace>& faces, Ground ground, Meshes& out) {
   geo::ad_plan::Plan::Tile tile(page.plan);
   for (const geo::AfficheFace& f : faces) {
+    if (f.family == "kiosk") { geo::newskiosk::racks(out.kiosk, f.x, ground(f.ax.value_or(f.x), f.az.value_or(f.z)) + f.y, f.z, f.nx, f.nz, f.seed); continue; }   // (a news kiosk: its covers, papers, signs)
     geo::MeshBuilder& o = f.lit ? out.lit : out.paper; const double g = ground(f.ax.value_or(f.x), f.az.value_or(f.z)); const std::string fam = page.byKind.count(f.family) ? f.family : "portrait"; const int ad = tile.wear(f.ax.value_or(f.x), f.az.value_or(f.z), fam, f.kind.value_or(""), f.seed + f.k * 7, f.lit); const auto uv = ad >= 0 ? page.uvOf(ad) : page.cell(f.family, f.seed + f.k * 7, f.kind.value_or(""));
     if (std::getenv("GP_AFFICHELOG")) std::fprintf(stderr, "AFFICHE wears %s %.2f,%.2f,%.2f n=%.2f,%.2f size=%.2fx%.2f ad=%d nth=%d lit=%d\n", fam.c_str(), f.x, g + f.y, f.z, f.nx, f.nz, f.hw * 2, f.hh * 2, ad, ad >= 0 ? page.nth[(size_t)ad] : -1, (int)f.lit);
     const double rx = f.nz * RIGHT, rz = -f.nx * RIGHT, c = std::cos(f.tilt.value_or(0)), sn = std::sin(f.tilt.value_or(0)); auto at = [&](double s, double t) { const double a = f.hw * s * c - f.hh * t * sn, h = f.hw * s * sn + f.hh * t * c; return geo::V3{f.x + rx * a, g + f.y + h, f.z + rz * a}; };

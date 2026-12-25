@@ -447,7 +447,7 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
     for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (const auto* it = c.buildingsIn.find(City::key(T.tx + i, T.tz + j))) for (const auto& b : *it) { std::vector<fence::Pt> q; for (size_t n = 0; n + 1 < b.ring.size(); n += 2) q.push_back({b.ring[n], b.ring[n + 1]}); houses.push_back(q); }
     for (const RailPiece& r : railingsOf(c, T.k)) if (!r.wall && !r.retaining) rails.push_back({{r.a.x, r.a.z}, {r.b.x, r.b.z}});
     fence::joined(paris, rails, lines); if (const auto* it = c.areasIn.find(T.k)) fence::greens(paris, *it, lines); if (const auto* it = c.courtsIn.find(T.k)) fence::courts(*it, lines);
-    fence::lay(lines, ways, houses, [](double, double) { return .15; }, [&](double x, double z) { return City::keyAt(x, z) == T.k; }, size, [&](const fence::Put& p) { if (p.mapped && S.railGapAt && S.railGapAt(p.x, p.z)) return; fine::Tint a; fence::paint(p.part, p.seed, a.data()); fine::mark(furniture, fine::FENCE + p.part, p.x, p.y, p.z, p.yaw, a, a, 1, p.wide); });
+    fence::lay(lines, ways, houses, [](double, double) { return .15; }, [&](double x, double z) { return City::keyAt(x, z) == T.k; }, size, [&](const fence::Put& p) { if (S.railGapAt && S.railGapAt(p.x, p.z)) return; fine::Tint a; fence::paint(p.part, p.seed, a.data()); fine::mark(furniture, fine::FENCE + p.part, p.x, p.y, p.z, p.yaw, a, a, 1, p.wide); });
   }
   // ---- Paris's park railings (5610)
   {
@@ -703,6 +703,8 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       } else if (f.kind == "fountain") model = PlaceFn(drinkingTapM);
       else if (f.kind == "column" && fine::collecting) { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { morrisColumn(o); for (int k = 0; k < 6; k++) for (int r = 0; r < 2; r++) { const double a = (k + .5) * M_PI / 3, d = .5196 + US_AFFICHE_LIFT; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.10 : 1.03, std::cos(a) * d, std::sin(a), std::cos(a), .285, .42, sd + k * 5 + r * 3); } }); }   // (port) its posters
       else if (f.kind == "column") model = PlaceFn(morrisColumnM);
+      else if (f.kind == "kiosk" && fine::collecting && pf["kiosk"].type == Json::Str && pf["kiosk"].s == "paris") { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { parisNewsstand(o); afficheFace(o, "kiosk", 0, 0, 0, 0, 1, 1, 1, sd);   // (its racks: kiosk_racks.hpp)
+        for (int k = 1; k < 4; k++) { const double a = k * M_PI / 2, d = newskiosk::HALF + .012; afficheFace(o, "portrait", std::sin(a) * d, 1.42, std::cos(a) * d, std::sin(a), std::cos(a), .47, .69, sd + k * 5); } }); }
       else if (f.kind == "kiosk") model = PlaceFn(pf["kiosk"].type == Json::Str && pf["kiosk"].s == "paris" ? parisNewsstandM : kioskM);
       else if (f.kind == "bikeparking") { if (truthy(pf["bikeParking"])) model = PlaceFn(bikeParking(row, jsRound(f.x * 13 + f.z * 29))); }
       else if (f.kind == "motoparking") { if (truthy(pf["motoParking"]) && S.motoRows) { if (!(offDeck && offDeck(f.x, f.z))) S.motoRows->push_back({f.x, f.z, heading, row, jsRound(f.x * 19 + f.z * 23)}); } else if (truthy(pf["motoParking"])) model = PlaceFn(motoParking(row, jsRound(f.x * 19 + f.z * 23))); }
