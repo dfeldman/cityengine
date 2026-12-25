@@ -168,3 +168,4 @@ Tick when seen right in a picture. Pictures: build/live/owner/*.webp (on the Mac
 - [ ] **OWNER, 25 Dec, ~00:05:** "maybe do some generic fountains too": invented fountains in the generic statue library, for minor fountains without a model of their own.
 - **OWNER, 25 Dec, ~00:20:** "drop statue rule completely. we can remove later if necessary, but it's better to have the model available": no statue is left out because of its sculptor's copyright any more, neither from modelling nor from the public version. (Photographs still have to be free ones, credited.)
 - **OWNER, 25 Dec, ~00:30:** "you still have the rented machine for a few days, but try to finish up soon while getting maximum use out of it".
+- [ ] **OWNER, 25 Dec, ~01:10:** "Does SF have newsstands? Might be fun to have an equivalent": the green sidewalk kiosks of Market Street and downtown, with American invented magazines and papers.
