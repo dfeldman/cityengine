@@ -41,7 +41,7 @@ HAND = [
     ('Generic passenger car pack', 4, 'Comrade1280', 'CC-BY-4.0', 'https://sketchfab.com/comrade1280', 'Changed: lettering left out, repainted, resized, simplified.'),
     ('Generic civil service vehicles pack', 4, 'Comrade1280', 'CC-BY-4.0', 'https://sketchfab.com/comrade1280', 'Changed: lettering left out, repainted, resized, simplified.'),
     ('Noto Emoji', 8, 'Google', 'OFL-1.1', 'https://github.com/googlefonts/noto-emoji', 'Pictures of the orders. Parts of the project are under Apache 2.0.'),
-    ('FLUX', 11, 'Black Forest Labs', 'see page', 'https://bfl.ai/', 'Pictures for murals, posters, food and small props. Run on our own machine.'),
+    ('FLUX', 11, 'Black Forest Labs', 'see page', 'https://bfl.ai/', 'Pictures for murals, posters, food, small props, newsstand covers, painted truck sides, and the invented statues and fountains that stand where only "a statue" is mapped. Run on our own machine.'),
     ('Hunyuan3D 2.1', 11, 'Tencent', 'Tencent Hunyuan 3D 2.1 Community License', 'https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1', 'Shapes of many statues, from the photographs named here.'),
     ('TRELLIS.2', 11, 'Microsoft', 'see page', 'https://github.com/microsoft/TRELLIS.2', 'Shapes and paint of statues, food and small props.'),
     ('Tripo', 11, 'VAST', 'see page', 'https://www.tripo3d.ai/', 'Models of some statues, ships and boats, from pictures.'),

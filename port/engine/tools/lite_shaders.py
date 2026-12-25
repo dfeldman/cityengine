@@ -212,7 +212,7 @@ def lite(t):
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
-LOOK = set(O.get('look', 'toldRoom_,paneRoom_,roomAt_,roomDrawn_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook,lw_look,lw_place,st_high,st_cell,qwLook,ulLook,rk_skin,rk_detail,grassField,kerbPaint,marineLook,tr_steel,lmCave').split(','))   # (lw_ lawns, st_ setts, qw/ul quay and vault stone, rk_ rock: emptied they leave the ground black or flat for ever)
+LOOK = set(O.get('look', 'toldRoom_,paneRoom_,roomAt_,roomDrawn_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,litterWall,roofSurface,ld_ground,plazaSurface,surfaceLook,lw_look,lw_place,st_high,st_cell,qwLook,ulLook,rk_skin,rk_detail,grassField,kerbPaint,marineLook,tr_steel,lmCave').split(','))   # (lw_ lawns, st_ setts, qw/ul quay and vault stone, rk_ rock: emptied they leave the ground black or flat for ever)
 # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
 WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
