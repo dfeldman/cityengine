@@ -9,12 +9,14 @@
 #include <map>
 namespace snd {
 TUNE(double, S_CLICK, .16); TUNE(double, S_CHAIN, .10); TUNE(double, S_TYRE, .30); TUNE(double, S_AIR, .30); TUNE(double, S_BRAKE, .16); TUNE(double, S_RATTLE, .22);
-TUNE(double, S_CAR, .85); TUNE(double, S_IDLE, .22); TUNE(double, S_BED, .75); TUNE(double, S_CALL, .55); TUNE(double, S_WATER, .9); TUNE(double, S_BUSK, .9); TUNE(double, S_TRAIN, .8); TUNE(double, S_BELL, .5); TUNE(double, S_DOG, .35); TUNE(double, S_WINGS, .45);
-TUNE(int, S_CARS_NEAR, 3);        // so many cars with a place of their own; the rest is the bed
-TUNE(double, S_CAR_REACH, 45); TUNE(double, S_BUSK_REACH, 55); TUNE(double, S_WATER_REACH, 90); TUNE(double, S_FALL_REACH, 170); TUNE(double, S_TRAIN_REACH, 90);
+TUNE(double, S_CAR, 1); TUNE(double, S_IDLE, .22); TUNE(double, S_BED, .75); TUNE(double, S_CALL, .55); TUNE(double, S_WATER, .9); TUNE(double, S_BUSK, .9); TUNE(double, S_TRAIN, .8); TUNE(double, S_BELL, .5); TUNE(double, S_DOG, .35); TUNE(double, S_WINGS, .45);
+TUNE(int, S_CARS_NEAR, 6);        // so many cars with a place of their own; the rest is the bed
+TUNE(double, S_CAR_REACH, 90); TUNE(double, S_CAR_EDGE, 35); TUNE(double, S_BUSK_REACH, 55); TUNE(double, S_WATER_REACH, 90); TUNE(double, S_FALL_REACH, 110); TUNE(double, S_FOUNT_REACH, 60); TUNE(double, S_TRAIN_REACH, 90);
 TUNE(double, S_OCEAN_X, 8790);     // m west of the San Francisco origin: the waterline of Ocean Beach
 TUNE(double, S_ZONE_STAY, 6);     // s a new kind of area must last before the beds turn to it
 TUNE(double, S_MUSIC_STAY, 90);   // s a song's kind of area must last before another song may come (nothing plays yet)
+TUNE(double, S_SHORE_BAY, 90); TUNE(double, S_SHORE_RIVER, 45); TUNE(double, S_SHORE_FULL, 12);   // m from the water: no bay or river sound past this; full to FULL (they played as beds up to 240 m inland: "weird water noise that wasn't near water")
+TUNE(double, S_AWAY, .8); TUNE(double, S_AWAY_GAP, 5); TUNE(double, S_PASS, .7); TUNE(double, S_PASS_GAP, 9); TUNE(double, S_HORN, .5); TUNE(double, S_HORN_GAP, 50); TUNE(double, S_HORN_BUSY, 4);   // a car pulls away; one is heard passing; a horn, only in traffic: levels and s between two
 TUNE(double, S_DOG_GAP, 45); TUNE(double, S_WINGS_GAP, 14); TUNE(double, S_BELL_GAP, 40);
 TUNE(double, S_CLICKS_M, .087);   // m between two clicks: a 2.1 m wheel, 24 notches
 enum { G_BIKE = 1, G_STREET, G_NATURE, G_MUSIC, G_VOICES };   // (engine/app/sound_mix.hpp Group)
@@ -68,9 +70,10 @@ class Scene {
   double nearWater() const { return waterD_; }
  private:
   double last_ = -1, slow_ = 0, zoneAt_ = 0, waterD_ = 1e9, wx_ = 0, wz_ = 0, seaD_ = 1e9, sx_ = 0, sz_ = 0, busy_ = 0, clicks_ = 0, rattle_ = 0, dogAt_ = -99, wingsAt_ = -99, bellAt_ = -99, brakeAt_ = -99, musicAt_ = -1e9; std::string next_; double nextAt_ = 0; bool brakeWas_ = false;
-  std::map<std::string, double> callAt_; std::map<uint64_t, double> dogs_, flew_; std::map<uint64_t, bool> stood_; std::vector<uint64_t> near_; uint32_t seed_ = 7; std::vector<std::array<double, 4>> founts_;
+  std::map<std::string, double> callAt_; std::map<uint64_t, double> dogs_, flew_; std::map<uint64_t, bool> stood_, halted_; double awayAt_ = -99, passAt_ = 0, hornAt_ = 0; std::vector<uint64_t> near_; uint32_t seed_ = 7; std::vector<std::array<double, 4>> founts_;
   double rnd() { seed_ = seed_ * 1664525u + 1013904223u; return (seed_ >> 8) / 16777216.0; }
   static uint64_t key(int what, uint64_t id) { return (uint64_t)what << 48 ^ id; }
+  double shore(double most) const { const double d = std::min(waterD_, seaD_); return std::clamp((most - d) / (most - S_SHORE_FULL), 0.0, 1.0); }
   static double sq(double v) { return v * v; }
   bool have(const std::string& c) const { return !has || has(c); }
   Want shot(const std::string& c, int g, double level) { Want q; q.clip = c; q.group = g; q.level = (float)(level * (.8 + .4 * rnd())); q.pitch = (float)(.96 + .08 * rnd()); q.loop = false; q.fadeIn = .012f; return q; }
@@ -83,7 +86,7 @@ class Scene {
     }
     if (w.city == "sf" && w.z > -8000 && w.z < -1500) { const double d = std::max(0.0, w.x + S_OCEAN_X); if (d < 260 && d < seaD_) seaD_ = d, sx_ = -S_OCEAN_X, sz_ = w.z; }   // (the open sea is no area of the tiles: Ocean Beach runs straight north)
     double b = 0; for (const Mover& c : w.cars) { const double d = std::hypot(c.x - w.x, c.z - w.z); if (d < 130) b += (c.still ? .35 : .5 + c.speed / 14) * (1 - d / 130); } busy_ += (b - busy_) * .15;   // the traffic round here, seen over some seconds
-    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : seaD_ < 240 ? (sf && w.x < -5000 ? "ocean" : "bay") : waterD_ < 45 && !(sf && (parkD < 3 || w.park)) ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
+    const bool sf = w.city == "sf"; const std::string now = w.tunnel ? "tunnel" : sf && w.x < -5000 && seaD_ < 240 ? "ocean" : seaD_ < S_SHORE_BAY ? "bay" : waterD_ < S_SHORE_RIVER && !(sf && (parkD < 3 || w.park)) ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
     if (zone.empty()) zone = now, zoneAt_ = w.t; if (now != next_) next_ = now, nextAt_ = w.t; if (next_ != zone && w.t - nextAt_ >= S_ZONE_STAY) zone = next_, zoneAt_ = w.t;
     if (auto z = zones.find(zone); z != zones.end() && !z->second.music.empty() && z->second.music != musicArea && w.t - musicAt_ >= S_MUSIC_STAY) musicArea = z->second.music, musicAt_ = w.t;
   }
@@ -100,7 +103,7 @@ class Scene {
   }
   void beds(const World& w, std::vector<Want>& out) {
     const auto z = zones.find(zone); if (z == zones.end()) return; const double gust = .82 + .18 * std::sin(w.t * .071) * std::sin(w.t * .0213 + 1), most = std::clamp(.35 + busy_ / 10, .35, 1.15);
-    for (const auto& b : z->second.beds) if (have(b.first)) { const bool cars = b.first == "bed.city"; Want q; q.key = key(2, std::hash<std::string>{}(b.first) & 0xffffffff); q.clip = b.first; q.group = b.first.rfind("bed.", 0) == 0 ? G_STREET : G_NATURE; const double night = w.night ? (b.first == "birds" ? .12 : cars ? .6 : .85) : 1; q.level = (float)(S_BED * b.second * (cars ? most : b.first == "leaves" ? gust : b.first.rfind("waves", 0) == 0 ? std::clamp(1.15 - seaD_ / 260, .2, 1.0) * gust : 1) * night); q.fadeIn = 5; q.fadeOut = 6; q.wide = true; out.push_back(q); }
+    for (const auto& b : z->second.beds) if (have(b.first)) { const bool cars = b.first == "bed.city"; Want q; q.key = key(2, std::hash<std::string>{}(b.first) & 0xffffffff); q.clip = b.first; q.group = b.first.rfind("bed.", 0) == 0 ? G_STREET : G_NATURE; const double night = w.night ? (b.first == "birds" ? .12 : cars ? .6 : .85) : 1; q.level = (float)(S_BED * b.second * (cars ? most : b.first == "leaves" ? gust : b.first == "waves" ? std::clamp(1.15 - seaD_ / 260, .2, 1.0) * gust : b.first == "waves.soft" ? shore(S_SHORE_BAY) * gust : b.first == "river" ? shore(S_SHORE_RIVER) : 1) * night); q.fadeIn = 5; q.fadeOut = 6; q.wide = true; out.push_back(q); }
     for (const auto& c : z->second.calls) if (have(c.first)) {
       auto& next = callAt_[c.first]; if (next == 0) next = w.t + c.second * (.15 + rnd()); if (w.t < next) continue; next = w.t + c.second * (.55 + .9 * rnd()); if (w.night && c.first != "gull" && c.first != "duck") continue;
       const double a = rnd() * 6.283185, d = c.first == "crow" || c.first == "gull" || c.first == "swift" ? 25 + 30 * rnd() : 9 + 16 * rnd(); Want q = shot(c.first, G_NATURE, S_CALL); q.fadeIn = .06f; at(q, w.x + d * std::sin(a), w.y + 5 + 8 * rnd(), w.z + d * std::cos(a)); out.push_back(q);
@@ -110,11 +113,16 @@ class Scene {
     struct C { double s; const Mover* m; }; std::vector<C> c; for (const Mover& m : w.cars) { const double d = std::hypot(m.x - w.x, m.z - w.z); if (d > S_CAR_REACH) continue; const bool had = std::find(near_.begin(), near_.end(), m.id) != near_.end(); c.push_back({d * (had ? .7 : 1) + (m.still ? 14 : 0), &m}); }
     std::sort(c.begin(), c.end(), [](const C& a, const C& b) { return a.s < b.s; }); if ((int)c.size() > S_CARS_NEAR) c.resize((size_t)S_CARS_NEAR); near_.clear(); int idle = 0;
     for (const C& q : c) {
-      const Mover& m = *q.m; near_.push_back(m.id); const double d = std::hypot(m.x - w.x, m.z - w.z), edge = std::clamp((S_CAR_REACH - d) / 15, 0.0, 1.0), x = m.x, z = m.z; Want o; o.group = G_STREET; at(o, x, m.y + .5, z); o.fadeIn = .7f; o.fadeOut = .9f;
-      if (m.still || m.speed < .6) { if (idle++ > 0) continue; o.key = key(4, m.id); o.clip = "car.idle"; o.level = (float)(S_IDLE * edge); o.pitch = (float)((m.kind == 1 ? .7 : 1) * (.94 + .12 * ((m.id * 37 % 100) / 100.0))); }
+      const Mover& m = *q.m; near_.push_back(m.id); const double d = std::hypot(m.x - w.x, m.z - w.z), edge = std::clamp((S_CAR_REACH - d) / S_CAR_EDGE, 0.0, 1.0), x = m.x, z = m.z; Want o; o.group = G_STREET; at(o, x, m.y + .5, z); o.fadeIn = .7f; o.fadeOut = .9f;
+      if (m.still || m.speed < .6) { if (idle++ > 1) continue; o.key = key(4, m.id); o.clip = "car.idle"; o.level = (float)(S_IDLE * edge); o.pitch = (float)((m.kind == 1 ? .7 : 1) * (.94 + .12 * ((m.id * 37 % 100) / 100.0))); }
       else { o.key = key(3, m.id); o.clip = m.kind == 1 ? "bus.roll" : m.kind == 2 ? "moto.roll" : "car.roll"; o.level = (float)(S_CAR * edge * (.25 + .75 * std::min(1.0, m.speed / 13)) * (m.kind == 2 ? .6 : 1)); o.pitch = (float)((.72 + .034 * m.speed) * (.95 + .1 * ((m.id * 37 % 100) / 100.0))); o.vx = m.speed * std::sin(m.heading); o.vz = m.speed * std::cos(m.heading); }
       if (have(o.clip)) out.push_back(o);
+      const bool stands = m.still || m.speed < .6; bool& stood = halted_[m.id]; if (stood && !stands && m.kind == 0 && d < 45 && w.t - awayAt_ > S_AWAY_GAP && have("car.away")) { awayAt_ = w.t; Want a = shot("car.away", G_STREET, S_AWAY); a.fadeIn = .1f; a.vx = o.vx; a.vz = o.vz; at(a, x, m.y + .5, z); out.push_back(a); } stood = stands;
     }
+    if (halted_.size() > 300) halted_.clear();
+    if (c.empty()) return; const Mover& m = *c[(size_t)(rnd() * c.size()) % c.size()].m;   // (what the loops lack: a real car going by, a horn)
+    if (m.kind == 0 && m.speed > 4 && w.t >= passAt_ && have("car.pass")) { passAt_ = w.t + S_PASS_GAP * (.6 + rnd()); Want a = shot("car.pass", G_STREET, S_PASS); a.fadeIn = .4f; at(a, m.x, m.y + .5, m.z); out.push_back(a); }
+    if (busy_ > S_HORN_BUSY && m.kind != 2 && !w.night && w.t >= hornAt_ && have("horn")) { if (hornAt_ > 0) { Want a = shot("horn", G_STREET, S_HORN); at(a, m.x, m.y + 1, m.z); out.push_back(a); } hornAt_ = w.t + S_HORN_GAP * (.5 + rnd()); }
   }
   void water(const World& w, std::vector<Want>& out) {
     auto put = [&](uint64_t k, const std::string& c, double x, double y, double z, double reach, double level, int g = G_NATURE) { const double d = std::hypot(x - w.x, z - w.z); if (d > reach || !have(c)) return; Want q; q.key = key(5, k); q.clip = c; q.group = g; q.level = (float)(level * std::clamp((reach - d) / (reach * .4), 0.0, 1.0)); q.fadeIn = q.fadeOut = 2; at(q, x, y, z); out.push_back(q); };
@@ -123,7 +131,7 @@ class Scene {
     if (zone == "river" && waterD_ < 30) put(1, "quay", wx_, w.y - 2, wz_, 30, S_WATER * .4);
     for (size_t i = 0; i < spots.size(); i++) {
       Spot& s = spots[i]; if (s.city != w.city || !w.xz) continue; if (!s.put) { const auto p = w.xz(s.lat, s.lon); s.x = p.first; s.z = p.second; s.put = true; } const double d = std::hypot(s.x - w.x, s.z - w.z);
-      if (s.every <= 0) { put(100 + i, s.clip, s.x, w.y, s.z, s.clip == "sealions" ? 220 : (double)S_FALL_REACH, S_WATER * s.level); continue; }
+      if (s.every <= 0) { put(100 + i, s.clip, s.x, w.y, s.z, s.clip == "sealions" ? 220 : s.clip.rfind("fountain", 0) == 0 ? (s.clip == "fountain" ? (double)S_FOUNT_REACH : 25.0) : (double)S_FALL_REACH, S_WATER * s.level); continue; }
       const double reach = s.clip == "foghorn" ? 4000 : 700; if (d > reach || w.t - s.last < s.every || w.t < 12 + 5 * (double)(i % 4) || !have(s.clip)) continue; if (s.last < -1e8 && rnd() > .06) continue; s.last = w.t; Want q = shot(s.clip, G_STREET, S_BELL * s.level); q.pitch = 1; q.fadeIn = .3f; at(q, s.x, w.y + 40, s.z); out.push_back(q);
     }
   }

@@ -24,10 +24,13 @@ shared|brake|267904|hits:3:1.2|bike|1|0|32
 shared|air|air-past-ears|whole-loop|bike|1|0|24
 shared|bed.city|479561|loop:38|street|1|0|24
 shared|bed.far|700948|loop:31|street|1|0|16
-shared|car.roll|tyre-smooth@0.8+522225@1.6|loop:6|street|4|0|24
+shared|car.roll|tyre-smooth@0.8+522225@1.6|loop:6|street|7|2|24
+shared|car.pass|534125,98692,443321|cut:0:8.5|street|12|0|24
+shared|car.away|36832,36831,36830|cut:0:6|street|7|0|24
+shared|horn|734253,349922|cut:0:1.6|street|12|0|24
 shared|car.idle|522225|loop:14|street|3|0|22
-shared|bus.roll|831721|loop:4|street|5|0|24
-shared|moto.roll|432304@1.5|loop:5|street|4|0|24
+shared|bus.roll|831721|loop:4|street|8|0|24
+shared|moto.roll|432304@1.5|loop:5|street|7|0|24
 shared|dog.small|519283|hits:4:0.6|street|3|0|32
 shared|dog.large|786602|hits:3:0.7|street|3|0|32
 shared|leaves|817192|loop:37|nature|1|0|32
