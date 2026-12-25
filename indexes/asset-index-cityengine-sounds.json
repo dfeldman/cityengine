@@ -422,8 +422,8 @@
       "type": "audio",
       "subtype": "soundeffect",
       "assetKeywords": [
-        "bike",
-        "bike crash"
+        "falls and thuds",
+        "bike crash, metal on asphalt"
       ],
       "assetFiles": [
         {
@@ -6529,6 +6529,1385 @@
         "cityengine": {
           "path": "data/sound/originals/freesound/417555__wakerone__engine-ship-ambience.wav",
           "seconds": 75.16
+        }
+      }
+    },
+    {
+      "id": "744777-halbwachs-zh092-41-auto-police-passage-avec-sirene-procher",
+      "name": "French police car passing close, right channel (ZH092-41 Auto police passage avec sirène proche.R)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Halbwachs/sounds/744777/",
+      "artist": "Halbwachs",
+      "notes": "check: Right half of one stereo recording: join with 744776.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French police car passing close, right channel"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-637603161a-horns-and-sirens-french-police-car-passing-close-right-channel.wav",
+          "hash": "637603161a1b4dc411505c69d3e1090c734bd2d3277e09a18db519e1d2e0b785",
+          "size": 3599276,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/744777__halbwachs__zh092-41-auto-police-passage-avec-sirene-procher.wav",
+          "seconds": 24.75
+        }
+      }
+    },
+    {
+      "id": "744776-halbwachs-zh092-41-auto-police-passage-avec-sirene-prochel",
+      "name": "French police car passing close, left channel (ZH092-41 Auto police passage avec sirène proche.L)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Halbwachs/sounds/744776/",
+      "artist": "Halbwachs",
+      "notes": "check: Left half of one stereo recording: join with 744777.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French police car passing close, left channel"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ed79cfec60-horns-and-sirens-french-police-car-passing-close-left-channel.wav",
+          "hash": "ed79cfec60fd00c6a56658325f5dc8454e2638efc76d75368ff329b768a23871",
+          "size": 3599276,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/744776__halbwachs__zh092-41-auto-police-passage-avec-sirene-prochel.wav",
+          "seconds": 24.75
+        }
+      }
+    },
+    {
+      "id": "532683-vinztromb-police-in-paris",
+      "name": "French police siren, Paris street (police in Paris.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Vinztromb/sounds/532683/",
+      "artist": "Vinztromb",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French police siren, Paris street"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6acde9677d-horns-and-sirens-french-police-siren-paris-street.wav",
+          "hash": "6acde9677da037055d6ff0315cb7d2281be6b70920d9c319e9b47fa8b7a43877",
+          "size": 5719462,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/532683__vinztromb__police-in-paris.wav",
+          "seconds": 29.79
+        }
+      }
+    },
+    {
+      "id": "90014-thfc140491-police-siren-perpignan",
+      "name": "French police siren, Perpignan (police siren perpignan.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-4.0",
+      "attribution": "\"police siren perpignan.wav\" by thfc140491, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/thfc140491/sounds/90014/",
+      "sourceUrl": "https://freesound.org/people/thfc140491/sounds/90014/",
+      "artist": "thfc140491",
+      "notes": "check: People walking by can be heard.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French police siren, Perpignan"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4f8e8ed27b-horns-and-sirens-french-police-siren-perpignan.wav",
+          "hash": "4f8e8ed27b167b5b22262805a588f5676b898f49b10fe3ffb9912226bd4ce52a",
+          "size": 6252942,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/90014__thfc140491__police-siren-perpignan.wav",
+          "seconds": 35.44
+        }
+      }
+    },
+    {
+      "id": "767128-polymorpheva-siren",
+      "name": "French siren, Paris street by the Orsay (siren)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/polymorpheva/sounds/767128/",
+      "artist": "polymorpheva",
+      "notes": "check: The maker is not sure which service it is.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French siren, Paris street by the Orsay"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e343aa0a03-horns-and-sirens-french-siren-paris-street-by-the-orsay.wav",
+          "hash": "e343aa0a030fe61500127ba9286c0745a3656256c3e6fd7247453f6baa7672f8",
+          "size": 4314368,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/767128__polymorpheva__siren.wav",
+          "seconds": 14.87
+        }
+      }
+    },
+    {
+      "id": "883015-easzy-french-fire-brigade-siren-two-tone-435488-hz-pass-by-90-kmh",
+      "name": "French fire engine passing, calculated (French fire brigade siren, two-tone 435/488 Hz, pass-by 90 km/h)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-4.0",
+      "attribution": "\"French fire brigade siren, two-tone 435/488 Hz, pass-by 90 km/h\" by Easzy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/Easzy/sounds/883015/",
+      "sourceUrl": "https://freesound.org/people/Easzy/sounds/883015/",
+      "artist": "Easzy",
+      "notes": "check: Calculated by its maker to the French standard (435 and 488 Hz), not a recording.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "French fire engine passing, calculated"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cf0c275363-horns-and-sirens-french-fire-engine-passing-calculated.wav",
+          "hash": "cf0c27536379314db58d74c0439870f7a1d0e8756ae35a76b4effc9b4a973f90",
+          "size": 2592044,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/883015__easzy__french-fire-brigade-siren-two-tone-435488-hz-pass-by-90-kmh.wav",
+          "seconds": 18
+        }
+      }
+    },
+    {
+      "id": "159753-conleec-misc-police-siren-wailer-static-001",
+      "name": "US police siren, standing still (MISC_Police_Siren_Wailer_Static_001.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/conleec/sounds/159753/",
+      "artist": "conleec",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police siren, standing still"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7bfcc9b205-horns-and-sirens-us-police-siren-standing-still.wav",
+          "hash": "7bfcc9b2056aec7423f8119b2e108921d522898b66e92098136c176953cc47cd",
+          "size": 4937822,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/159753__conleec__misc_police_siren_wailer_static_001.wav",
+          "seconds": 17.15
+        }
+      }
+    },
+    {
+      "id": "159744-conleec-amb-siren-police-pass-004",
+      "name": "US police car passing 1 (AMB_Siren_Police_Pass_004.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/conleec/sounds/159744/",
+      "artist": "conleec",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police car passing 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4c3de86789-horns-and-sirens-us-police-car-passing-1.wav",
+          "hash": "4c3de86789740cd9307252c1cd92eb387851b8d15df84bb2ae154ba8cb81a550",
+          "size": 9986330,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/159744__conleec__amb_siren_police_pass_004.wav",
+          "seconds": 34.67
+        }
+      }
+    },
+    {
+      "id": "159742-conleec-amb-siren-police-pass-002",
+      "name": "US police car passing 2 (AMB_Siren_Police_Pass_002.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/conleec/sounds/159742/",
+      "artist": "conleec",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police car passing 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3c52f74230-horns-and-sirens-us-police-car-passing-2.wav",
+          "hash": "3c52f74230191363091d4fadb561d53a7cd61c70259e54eee14d61ccb4ad1e2f",
+          "size": 9520784,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/159742__conleec__amb_siren_police_pass_002.wav",
+          "seconds": 33.06
+        }
+      }
+    },
+    {
+      "id": "159747-conleec-amb-siren-police-pass-003",
+      "name": "US police car passing 3 (AMB_Siren_Police_Pass_003.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/conleec/sounds/159747/",
+      "artist": "conleec",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police car passing 3"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9af58f83f4-horns-and-sirens-us-police-car-passing-3.wav",
+          "hash": "9af58f83f428b0a302b7cd21386a44ce1c69552af423cd70cf2e679b79cc3b64",
+          "size": 13943840,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/159747__conleec__amb_siren_police_pass_003.wav",
+          "seconds": 48.42
+        }
+      }
+    },
+    {
+      "id": "165166-goose278-8-police-cars-passing-w-sirens",
+      "name": "US police cars passing, eight (8 police cars passing w sirens.WAV)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/goose278/sounds/165166/",
+      "artist": "goose278",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police cars passing, eight"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-98226badf5-horns-and-sirens-us-police-cars-passing-eight.wav",
+          "hash": "98226badf5d95b33c07404206f87d015a64b9dbc789b467eaceb758fd40ef791",
+          "size": 3928832,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/165166__goose278__8-police-cars-passing-w-sirens.wav",
+          "seconds": 22.09
+        }
+      }
+    },
+    {
+      "id": "451080-kyles-traffic-heavy-dense-nice-short-police-siren-woop-ny-ms",
+      "name": "US police whoop in New York traffic (traffic heavy dense nice short police siren woop NY MS.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/451080/",
+      "artist": "kyles",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police whoop in New York traffic"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-91909d965e-horns-and-sirens-us-police-whoop-in-new-york-traffic.wav",
+          "hash": "91909d965e5f2e1449d00a07052237e48fdfeb2e6ac444c45b544850625f7add",
+          "size": 17908584,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/451080__kyles__traffic-heavy-dense-nice-short-police-siren-woop-ny-ms.wav",
+          "seconds": 59.98
+        }
+      }
+    },
+    {
+      "id": "635741-kyles-siren-police-north-american-distant-city-echo-changes-behind-buildings-natural-nice-bassy-skyline-lowcut-to-taste",
+      "name": "US police siren, far off in the city (siren police north american distant city echo changes behind buildings natural nice +bassy skyline lowcut to taste.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/635741/",
+      "artist": "kyles",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US police siren, far off in the city"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-408c762dc4-horns-and-sirens-us-police-siren-far-off-in-the-city.flac",
+          "hash": "408c762dc436073bea923d8ca1db5a5a3e712ccae265b13583540348a1c0f072",
+          "size": 7005297,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/635741__kyles__siren-police-north-american-distant-city-echo-changes-behind-buildings-natural-nice-bassy-skyline-lowcut-to-taste.flac",
+          "seconds": 53.3
+        }
+      }
+    },
+    {
+      "id": "736884-bobvoldar-fire-engine-and-siren",
+      "name": "US fire engine with horn, New Jersey (Fire Engine and Siren)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Fire Engine and Siren\" by BobVoldar, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/BobVoldar/sounds/736884/",
+      "sourceUrl": "https://freesound.org/people/BobVoldar/sounds/736884/",
+      "artist": "BobVoldar",
+      "notes": "check: A hand-held radio can be heard near the end: cut it.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US fire engine with horn, New Jersey"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5dec8ebb7c-horns-and-sirens-us-fire-engine-with-horn-new-jersey.wav",
+          "hash": "5dec8ebb7ce0b910c9ecf4f71adb4aa1f89729b9050ca364d24f7afbe83e50ee",
+          "size": 7121754,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/736884__bobvoldar__fire-engine-and-siren.wav",
+          "seconds": 37.09
+        }
+      }
+    },
+    {
+      "id": "619087-mrrap4food-fire-truck-w-siren-air-horn",
+      "name": "US fire engine with air horn (Fire Truck w-Siren & Air Horn.mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/mrrap4food/sounds/619087/",
+      "artist": "mrrap4food",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US fire engine with air horn"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8e8874ac3b-horns-and-sirens-us-fire-engine-with-air-horn.mp3",
+          "hash": "8e8874ac3b32ccfb1c1cc7563c92d27ec12d9f5bc12faaa40bbaa436d58787b0",
+          "size": 532864,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/619087__mrrap4food__fire-truck-w-siren-air-horn.mp3",
+          "seconds": 22.19
+        }
+      }
+    },
+    {
+      "id": "670109-michaelsearsaudio-fire-truck",
+      "name": "US fire engine passing, Indiana (Fire Truck.m4a)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Fire Truck.m4a\" by MichaelSearsAudio, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/MichaelSearsAudio/sounds/670109/",
+      "sourceUrl": "https://freesound.org/people/MichaelSearsAudio/sounds/670109/",
+      "artist": "MichaelSearsAudio",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US fire engine passing, Indiana"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fee4812c80-horns-and-sirens-us-fire-engine-passing-indiana.m4a",
+          "hash": "fee4812c80dd7c3a43a7e6bc2f2cc88bcd74faedd31d0ca6e4dec572b0f2c32a",
+          "size": 209838,
+          "fileFormat": "m4a",
+          "extension": "m4a",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/670109__michaelsearsaudio__fire-truck.m4a",
+          "seconds": 24.38
+        }
+      }
+    },
+    {
+      "id": "635734-kyles-siren-fire-truck-north-american-distant-drive-by-one-block-over-echo-tree-wind-hiss",
+      "name": "US fire engine, far off (siren fire truck north american distant drive by one block over echo +tree wind hiss.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/kyles/sounds/635734/",
+      "artist": "kyles",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US fire engine, far off"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fae65fb611-horns-and-sirens-us-fire-engine-far-off.flac",
+          "hash": "fae65fb61117ae5a8563df3ffe07c32320230824590b7f69cd587751bfffbdfe",
+          "size": 17343351,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/635734__kyles__siren-fire-truck-north-american-distant-drive-by-one-block-over-echo-tree-wind-hiss.flac",
+          "seconds": 96.08
+        }
+      }
+    },
+    {
+      "id": "479898-craigsmith-r18-42-emergency-vehicle-arrives",
+      "name": "US mechanical siren, arrives and winds down (R18-42-Emergency Vehicle Arrives.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/craigsmith/sounds/479898/",
+      "artist": "craigsmith",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "US mechanical siren, arrives and winds down"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4fcf54a13b-horns-and-sirens-us-mechanical-siren-arrives-winds-down.wav",
+          "hash": "4fcf54a13b447e2f9efc1d1a53e385be416ba0f08a482e32d7240479753e873c",
+          "size": 7264658,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/479898__craigsmith__r18-42-emergency-vehicle-arrives.wav",
+          "seconds": 29.96
+        }
+      }
+    },
+    {
+      "id": "660843-tom-kaszuba-fire-truck-passing-by",
+      "name": "fire engine passing (Fire Truck passing by.)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Tom_Kaszuba/sounds/660843/",
+      "artist": "Tom_Kaszuba",
+      "notes": "check: Country not named: listen for a US or a European siren.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "horns and sirens",
+        "fire engine passing"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-275ca976c7-horns-and-sirens-fire-engine-passing.wav",
+          "hash": "275ca976c7098b08d2884de13525a58af669fd6a55c53b03c51d9de3538408d1",
+          "size": 24633604,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/660843__tom_kaszuba__fire-truck-passing-by.wav",
+          "seconds": 85.53
+        }
+      }
+    },
+    {
+      "id": "874368-sadiquecat-va-fr-mom-generic-lines-attention-nt5",
+      "name": "fr: attention, woman (VA FR - Mom - Generic lines - Attention - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874368/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: attention, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d1aa15a395-voices-fr-attention-woman.wav",
+          "hash": "d1aa15a395fd828e5ec4df4b1530410199eb611b890208f8405eb1714a9a844e",
+          "size": 124592,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874368__sadiquecat__va-fr-mom-generic-lines-attention-nt5.wav",
+          "seconds": 0.86
+        }
+      }
+    },
+    {
+      "id": "874389-sadiquecat-va-fr-mom-generic-lines-excusez-moi-nt5",
+      "name": "fr: excusez-moi, woman (VA FR - Mom - Generic lines - Excusez moi - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874389/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: excusez-moi, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9c746f5276-voices-fr-excusez-moi-woman.wav",
+          "hash": "9c746f5276ad548f4bfc7fd381241ef5bb6e008d1bcbad23d4b3e53d729f868d",
+          "size": 183422,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874389__sadiquecat__va-fr-mom-generic-lines-excusez-moi-nt5.wav",
+          "seconds": 1.27
+        }
+      }
+    },
+    {
+      "id": "874403-sadiquecat-va-fr-mom-generic-lines-merci-nt5",
+      "name": "fr: merci, woman (VA FR - Mom - Generic lines - Merci - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874403/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: merci, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2b59886c7d-voices-fr-merci-woman.wav",
+          "hash": "2b59886c7d40899d7a3937c5db27a54115e2d74541b0a0261d8d2cba9e0d79fb",
+          "size": 213922,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874403__sadiquecat__va-fr-mom-generic-lines-merci-nt5.wav",
+          "seconds": 1.48
+        }
+      }
+    },
+    {
+      "id": "874404-sadiquecat-va-fr-mom-generic-lines-merci-beaucoup-nt5",
+      "name": "fr: merci beaucoup, woman (VA FR - Mom - Generic lines - Merci beaucoup - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874404/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: merci beaucoup, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9d6b3d39d7-voices-fr-merci-beaucoup-woman.wav",
+          "hash": "9d6b3d39d729ee9a423d83d0a941f4da9688b59c728f341807782ce8b5f66cd6",
+          "size": 171548,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874404__sadiquecat__va-fr-mom-generic-lines-merci-beaucoup-nt5.wav",
+          "seconds": 1.18
+        }
+      }
+    },
+    {
+      "id": "874396-sadiquecat-va-fr-mom-generic-lines-je-suis-desole-nt5",
+      "name": "fr: je suis désolée, woman (VA FR - Mom - Generic lines - Je suis desolé - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874396/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: je suis désolée, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0f49bf8b41-voices-fr-je-suis-desolee-woman.wav",
+          "hash": "0f49bf8b41e43c4c3ddc863bc0b1c951c1323cb0db9a0d00a4d94ec8530559ed",
+          "size": 159538,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874396__sadiquecat__va-fr-mom-generic-lines-je-suis-desole-nt5.wav",
+          "seconds": 1.1
+        }
+      }
+    },
+    {
+      "id": "874431-sadiquecat-va-fr-mom-pack-rapide-onomatopees-aie-nt5",
+      "name": "fr: aïe, woman (VA FR - Mom - Pack rapide - Onomatopées - Aie - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874431/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: aïe, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ddcc5bd9d5-voices-fr-aie-woman.wav",
+          "hash": "ddcc5bd9d5f0fb3d4fe1443b6b3b0365120135dceba14a15ebf04e7ec85cd608",
+          "size": 181960,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874431__sadiquecat__va-fr-mom-pack-rapide-onomatopees-aie-nt5.wav",
+          "seconds": 1.26
+        }
+      }
+    },
+    {
+      "id": "874384-sadiquecat-va-fr-mom-generic-lines-de-rien-nt5",
+      "name": "fr: de rien, woman (VA FR - Mom - Generic lines - De rien - NT5)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/Sadiquecat/sounds/874384/",
+      "artist": "Sadiquecat",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "fr: de rien, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3da57d5805-voices-fr-de-rien-woman.wav",
+          "hash": "3da57d5805ba5ef3e94f861ec6665614d96630719e2e916e38e4886d31f9fb25",
+          "size": 82414,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/874384__sadiquecat__va-fr-mom-generic-lines-de-rien-nt5.wav",
+          "seconds": 0.57
+        }
+      }
+    },
+    {
+      "id": "619918-bjp09-excuse-me-woman",
+      "name": "en: excuse me, woman (excuse me_woman.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-3.0",
+      "attribution": "\"excuse me_woman.wav\" by BJP09, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/BJP09/sounds/619918/",
+      "sourceUrl": "https://freesound.org/people/BJP09/sounds/619918/",
+      "artist": "BJP09",
+      "notes": "check: Shouted, not polite.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: excuse me, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a241392817-voices-en-excuse-me-woman.wav",
+          "hash": "a24139281759e62455a879a5e4427154a4dadaba4622f8324b81bebbd667cb44",
+          "size": 136180,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/619918__bjp09__excuse-me_woman.wav",
+          "seconds": 1.43
+        }
+      }
+    },
+    {
+      "id": "458075-theuncertainman-im-sorry-npc-british-male",
+      "name": "en: sorry, British man (I'm sorry (NPC, British Male))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/theuncertainman/sounds/458075/",
+      "artist": "theuncertainman",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: sorry, British man"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b03e23cab4-voices-en-sorry-british-man.wav",
+          "hash": "b03e23cab48e4cebd075462d1edae72df2f9feae2c5396d6725774839c29bc0d",
+          "size": 229676,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/458075__theuncertainman__im-sorry-npc-british-male.wav",
+          "seconds": 1.2
+        }
+      }
+    },
+    {
+      "id": "429036-theuncertainman-thank-you-npc-british-male",
+      "name": "en: thank you, British man (Thank you (NPC, British Male))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/theuncertainman/sounds/429036/",
+      "artist": "theuncertainman",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: thank you, British man"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0e4958e655-voices-en-thank-you-british-man.wav",
+          "hash": "0e4958e65579749f2bcb54056566e01eae41c98d1a14adef9613c540742fee31",
+          "size": 445912,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/429036__theuncertainman__thank-you-npc-british-male.wav",
+          "seconds": 1.16
+        }
+      }
+    },
+    {
+      "id": "770763-aquarianthunderproductions-thankyou",
+      "name": "en: thank you (ThankYou :))",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/AquarianThunderProductions/sounds/770763/",
+      "artist": "AquarianThunderProductions",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: thank you"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9432bbc09a-voices-en-thank-you.wav",
+          "hash": "9432bbc09a1ffa6d504bddda3fca09dda03d2de4fd84488d13cf54f771d07ff6",
+          "size": 143832,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/770763__aquarianthunderproductions__thankyou.wav",
+          "seconds": 1.48
+        }
+      }
+    },
+    {
+      "id": "624079-djhamsammich-thank-you-anne",
+      "name": "en: thank you, woman (THANK YOU (ANNE).mp3)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/DjHamSammich/sounds/624079/",
+      "artist": "DjHamSammich",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: thank you, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1de714cdbd-voices-en-thank-you-woman.mp3",
+          "hash": "1de714cdbd5bdd02781021109a795effa0b05afde7dcea14a3ca177fa9d34e8c",
+          "size": 19116,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/624079__djhamsammich__thank-you-anne.mp3",
+          "seconds": 0.64
+        }
+      }
+    },
+    {
+      "id": "743350-qubodup-short-ouch",
+      "name": "en: ow, short 1 (Short Ouch)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/qubodup/sounds/743350/",
+      "artist": "qubodup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: ow, short 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7f2027ecfe-voices-en-ow-short-1.wav",
+          "hash": "7f2027ecfef791ec320dcf2fefcb214ccb9f065214bf933269355e13a99e73f8",
+          "size": 30914,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/743350__qubodup__short-ouch.wav",
+          "seconds": 0.7
+        }
+      }
+    },
+    {
+      "id": "743351-qubodup-short-oww",
+      "name": "en: ow, short 2 (Short Oww)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/qubodup/sounds/743351/",
+      "artist": "qubodup",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: ow, short 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9e5a7bb2c3-voices-en-ow-short-2.wav",
+          "hash": "9e5a7bb2c33627f1de80eccaa20bf2f3a7b3403e3db76a67e9e5c6fd5eda46a7",
+          "size": 26504,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/743351__qubodup__short-oww.wav",
+          "seconds": 0.6
+        }
+      }
+    },
+    {
+      "id": "362335-balloonhead-ow",
+      "name": "en: ow, man (Ow.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/balloonhead/sounds/362335/",
+      "artist": "balloonhead",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: ow, man"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-281ecd814d-voices-en-ow-man.wav",
+          "hash": "281ecd814d43c82b301e46b096815fe21a99c2cb2a2111f61d7973ce71ac5b9c",
+          "size": 112428,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/362335__balloonhead__ow.wav",
+          "seconds": 0.64
+        }
+      }
+    },
+    {
+      "id": "339162-girlhurl-ouch",
+      "name": "en: ouch, woman (ouch.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/girlhurl/sounds/339162/",
+      "artist": "girlhurl",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "voices",
+        "en: ouch, woman"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-58ef11de8d-voices-en-ouch-woman.wav",
+          "hash": "58ef11de8dabd1aab1bd09847435baee2a8f61d79b4202584030d96dc92c57c2",
+          "size": 217644,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/339162__girlhurl__ouch.wav",
+          "seconds": 2.47
+        }
+      }
+    },
+    {
+      "id": "78483-1sticky8-bike-wreck",
+      "name": "bike wreck: crash, body, wheel spinning (Bike_Wreck.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/1sticky8/sounds/78483/",
+      "artist": "1sticky8",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "bike wreck: crash, body, wheel spinning"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c2913512c8-falls-and-thuds-bike-wreck-crash-body-wheel-spinning.wav",
+          "hash": "c2913512c82b0158ad437d078f3c6c6fd40d456b7ca6e778cad6dd603296c93f",
+          "size": 995376,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/78483__1sticky8__bike_wreck.wav",
+          "seconds": 5.64
+        }
+      }
+    },
+    {
+      "id": "251577-primisteka-caida-bici-t1",
+      "name": "bike falling on its side (Caida bici T1.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC-BY-3.0",
+      "attribution": "\"Caida bici T1.wav\" by primisteka, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/primisteka/sounds/251577/",
+      "sourceUrl": "https://freesound.org/people/primisteka/sounds/251577/",
+      "artist": "primisteka",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "bike falling on its side"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-54ccf23892-falls-and-thuds-bike-falling-on-its-side.wav",
+          "hash": "54ccf2389203e8badae1c9053916d80bc40af8195cdeb632d39053396b7819a5",
+          "size": 373646,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/251577__primisteka__caida-bici-t1.wav",
+          "seconds": 4.24
+        }
+      }
+    },
+    {
+      "id": "707010-miomeg-bike-falling-over",
+      "name": "bike falling on brick (Bike falling over.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/MioMeg/sounds/707010/",
+      "artist": "MioMeg",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "bike falling on brick"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-99aa11a0bb-falls-and-thuds-bike-falling-on-brick.wav",
+          "hash": "99aa11a0bb9d57a76d2dee15e9a493dc687b963e65702e3b02173c1b1db987eb",
+          "size": 496776,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/707010__miomeg__bike-falling-over.wav",
+          "seconds": 1.87
+        }
+      }
+    },
+    {
+      "id": "419115-neospica-bike-drop2",
+      "name": "bike dropped 1 (bike_drop2.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/NeoSpica/sounds/419115/",
+      "artist": "NeoSpica",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "bike dropped 1"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-97e57389d5-falls-and-thuds-bike-dropped-1.wav",
+          "hash": "97e57389d5b93af01b827c0729fbf9939149415e11f8473570c14c32c359f86d",
+          "size": 217132,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/419115__neospica__bike_drop2.wav",
+          "seconds": 1.23
+        }
+      }
+    },
+    {
+      "id": "419116-neospica-bike-drop1",
+      "name": "bike dropped 2 (bike_drop1.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/NeoSpica/sounds/419116/",
+      "artist": "NeoSpica",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "bike dropped 2"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4010dd0c64-falls-and-thuds-bike-dropped-2.wav",
+          "hash": "4010dd0c644257e124050a6fa4c014b0066695725dc9dd35eafa99ee95e2501e",
+          "size": 212408,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/419116__neospica__bike_drop1.wav",
+          "seconds": 1.2
+        }
+      }
+    },
+    {
+      "id": "504626-leonelmail-body-fall-v-hvy-dirt",
+      "name": "body fall, heavy, on dirt (BODY FALL - V HVY - DIRT)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/leonelmail/sounds/504626/",
+      "artist": "leonelmail",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "body fall, heavy, on dirt"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d320ca97a5-falls-and-thuds-body-fall-heavy-on-dirt.mp3",
+          "hash": "d320ca97a5a21044722b59465764ada76c213fc3578953506cc69c5e9a4172b0",
+          "size": 26331,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/504626__leonelmail__body-fall-v-hvy-dirt.mp3",
+          "seconds": 1.65
+        }
+      }
+    },
+    {
+      "id": "673424-courtneyeck-falling-body-hits-the-floor",
+      "name": "body fall, on a floor (Falling body hits the floor)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/courtneyeck/sounds/673424/",
+      "artist": "courtneyeck",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "body fall, on a floor"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-41af4ed6db-falls-and-thuds-body-fall-on-a-floor.mp3",
+          "hash": "41af4ed6dbb88929275f45ad1050333473b19589cae32325c2ce1ed09d4cc5d7",
+          "size": 45369,
+          "fileFormat": "mp3",
+          "extension": "mp3",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/673424__courtneyeck__falling-body-hits-the-floor.mp3",
+          "seconds": 2.06
+        }
+      }
+    },
+    {
+      "id": "568799-wormletter-body-falls",
+      "name": "body fall, thud (Body falls.wav)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wormletter/sounds/568799/",
+      "artist": "wormletter",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "body fall, thud"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e8e3ee830d-falls-and-thuds-body-fall-thud.wav",
+          "hash": "e8e3ee830dbfc36f1e2c2c1583fe1b7428d0434b3a5e84c27084fea9b1beb2af",
+          "size": 2203780,
+          "fileFormat": "wav",
+          "extension": "wav",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/568799__wormletter__body-falls.wav",
+          "seconds": 7.65
+        }
+      }
+    },
+    {
+      "id": "616295-wwstudioswastaken-dull-thud-01",
+      "name": "dull thud (Dull_Thud_01.flac)",
+      "folder": "sounds",
+      "downloadDate": "2026-12-25",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://freesound.org/people/wwstudioswastaken/sounds/616295/",
+      "artist": "wwstudioswastaken",
+      "notes": "check: A washing machine lid on wood.",
+      "type": "audio",
+      "subtype": "soundeffect",
+      "assetKeywords": [
+        "falls and thuds",
+        "dull thud"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-737844291a-falls-and-thuds-dull-thud.flac",
+          "hash": "737844291aa4eb81bc5a503dac11b809da817d3be9f01f5f30b3bf24e0671f4c",
+          "size": 222276,
+          "fileFormat": "flac",
+          "extension": "flac",
+          "isSource": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "data/sound/originals/freesound/616295__wwstudioswastaken__dull_thud_01.flac",
+          "seconds": 1.34
         }
       }
     }

@@ -32,6 +32,12 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "rbh Harley by 02.wav" by RHumphries, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/RHumphries/sounds/1043/. Changes: none yet.
 - "moped passing.wav" by extrafonia, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/extrafonia/sounds/198611/. Changes: none yet.
 - "Ship Horn Blast (wav)" by DominikBraun, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/DominikBraun/sounds/504567/. Changes: none yet.
+- "police siren perpignan.wav" by thfc140491, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/thfc140491/sounds/90014/. Changes: none yet.
+- "French fire brigade siren, two-tone 435/488 Hz, pass-by 90 km/h" by Easzy, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/Easzy/sounds/883015/. Changes: none yet.
+- "Fire Engine and Siren" by BobVoldar, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/BobVoldar/sounds/736884/. Changes: none yet.
+- "Fire Truck.m4a" by MichaelSearsAudio, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://freesound.org/people/MichaelSearsAudio/sounds/670109/. Changes: none yet.
+- "excuse me_woman.wav" by BJP09, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/BJP09/sounds/619918/. Changes: none yet.
+- "Caida bici T1.wav" by primisteka, CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/), https://freesound.org/people/primisteka/sounds/251577/. Changes: none yet.
 
 ## CC0, with thanks
 
@@ -48,7 +54,6 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "bike_brake2.wav" by ChemiCatz, https://freesound.org/people/ChemiCatz/sounds/267904/
 - "Cycling brakes.m4a" by Chilsville, https://freesound.org/people/Chilsville/sounds/574120/
 - "bycicle stop.wav" by cupido-1, https://freesound.org/people/cupido-1/sounds/433537/
-- "bicycle crash 5.wav" by bouncyballblue, https://freesound.org/people/bouncyballblue/sounds/534161/
 - "Bicycle Bell.wav" by PanosA, https://freesound.org/people/PanosA/sounds/546371/
 - "bike bell" by Ian_G, https://freesound.org/people/Ian_G/sounds/547408/
 - "bicycle-bell_19.wav" by newagesoup, https://freesound.org/people/newagesoup/sounds/383631/
@@ -197,3 +202,42 @@ From `sources.json`. Clips under CC BY must be named in the game; the CC0 makers
 - "Port Horn" by Urkki69, https://freesound.org/people/Urkki69/sounds/817280/
 - "fishing boat throaty engine pass by fast farty great or motorcycle India.flac" by kyles, https://freesound.org/people/kyles/sounds/451402/
 - "Engine Ship Ambience" by Wakerone, https://freesound.org/people/Wakerone/sounds/417555/
+- "ZH092-41 Auto police passage avec sirène proche.R" by Halbwachs, https://freesound.org/people/Halbwachs/sounds/744777/
+- "ZH092-41 Auto police passage avec sirène proche.L" by Halbwachs, https://freesound.org/people/Halbwachs/sounds/744776/
+- "police in Paris.wav" by Vinztromb, https://freesound.org/people/Vinztromb/sounds/532683/
+- "siren" by polymorpheva, https://freesound.org/people/polymorpheva/sounds/767128/
+- "MISC_Police_Siren_Wailer_Static_001.wav" by conleec, https://freesound.org/people/conleec/sounds/159753/
+- "AMB_Siren_Police_Pass_004.wav" by conleec, https://freesound.org/people/conleec/sounds/159744/
+- "AMB_Siren_Police_Pass_002.wav" by conleec, https://freesound.org/people/conleec/sounds/159742/
+- "AMB_Siren_Police_Pass_003.wav" by conleec, https://freesound.org/people/conleec/sounds/159747/
+- "8 police cars passing w sirens.WAV" by goose278, https://freesound.org/people/goose278/sounds/165166/
+- "traffic heavy dense nice short police siren woop NY MS.wav" by kyles, https://freesound.org/people/kyles/sounds/451080/
+- "siren police north american distant city echo changes behind buildings natural nice +bassy skyline lowcut to taste.flac" by kyles, https://freesound.org/people/kyles/sounds/635741/
+- "Fire Truck w-Siren & Air Horn.mp3" by mrrap4food, https://freesound.org/people/mrrap4food/sounds/619087/
+- "siren fire truck north american distant drive by one block over echo +tree wind hiss.flac" by kyles, https://freesound.org/people/kyles/sounds/635734/
+- "R18-42-Emergency Vehicle Arrives.wav" by craigsmith, https://freesound.org/people/craigsmith/sounds/479898/
+- "Fire Truck passing by." by Tom_Kaszuba, https://freesound.org/people/Tom_Kaszuba/sounds/660843/
+- "VA FR - Mom - Generic lines - Attention - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874368/
+- "VA FR - Mom - Generic lines - Excusez moi - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874389/
+- "VA FR - Mom - Generic lines - Merci - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874403/
+- "VA FR - Mom - Generic lines - Merci beaucoup - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874404/
+- "VA FR - Mom - Generic lines - Je suis desolé - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874396/
+- "VA FR - Mom - Pack rapide - Onomatopées - Aie - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874431/
+- "VA FR - Mom - Generic lines - De rien - NT5" by Sadiquecat, https://freesound.org/people/Sadiquecat/sounds/874384/
+- "I'm sorry (NPC, British Male)" by theuncertainman, https://freesound.org/people/theuncertainman/sounds/458075/
+- "Thank you (NPC, British Male)" by theuncertainman, https://freesound.org/people/theuncertainman/sounds/429036/
+- "ThankYou :)" by AquarianThunderProductions, https://freesound.org/people/AquarianThunderProductions/sounds/770763/
+- "THANK YOU (ANNE).mp3" by DjHamSammich, https://freesound.org/people/DjHamSammich/sounds/624079/
+- "Short Ouch" by qubodup, https://freesound.org/people/qubodup/sounds/743350/
+- "Short Oww" by qubodup, https://freesound.org/people/qubodup/sounds/743351/
+- "Ow.wav" by balloonhead, https://freesound.org/people/balloonhead/sounds/362335/
+- "ouch.wav" by girlhurl, https://freesound.org/people/girlhurl/sounds/339162/
+- "Bike_Wreck.wav" by 1sticky8, https://freesound.org/people/1sticky8/sounds/78483/
+- "Bike falling over.wav" by MioMeg, https://freesound.org/people/MioMeg/sounds/707010/
+- "bike_drop2.wav" by NeoSpica, https://freesound.org/people/NeoSpica/sounds/419115/
+- "bike_drop1.wav" by NeoSpica, https://freesound.org/people/NeoSpica/sounds/419116/
+- "bicycle crash 5.wav" by bouncyballblue, https://freesound.org/people/bouncyballblue/sounds/534161/
+- "BODY FALL - V HVY - DIRT" by leonelmail, https://freesound.org/people/leonelmail/sounds/504626/
+- "Falling body hits the floor" by courtneyeck, https://freesound.org/people/courtneyeck/sounds/673424/
+- "Body falls.wav" by wormletter, https://freesound.org/people/wormletter/sounds/568799/
+- "Dull_Thud_01.flac" by wwstudioswastaken, https://freesound.org/people/wwstudioswastaken/sounds/616295/
