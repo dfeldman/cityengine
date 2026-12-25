@@ -4,6 +4,7 @@
 // The shader itself is shaders/shop-interiors.gdshaderinc; the sheet loader and the uniform feed are godot/src/shop_interiors_port.h.
 // Region 'paris' or 'sf' (shopRegionOf(roadPaint)).
 #pragma once
+#include <map>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -243,11 +244,22 @@ inline std::string refined(Region r, const std::string& trade, const std::string
   if (g == "bar" && have("dive")) { const char* const some[] = {"", "", "cocktail", "dive", "sportsbar", "winebar"}; const std::string k = some[mix32(h ^ 0x5bd1u) % 6]; return k.empty() ? kind : k; }   // (a bar whose name says nothing may be any of them)
   return kind;
 }
+/** a counter where one orders and carries a tray: by the name, whatever trade the map or the survey gave it (a burger chain is a "restaurant" there, and got white tablecloths); "" when it is none, or the trade sells no food */
+inline std::string trayKind(Region r, const std::string& trade, const std::string& name) {
+  static const std::vector<std::string> food{"restaurant", "bistrot", "cafe", "cafe-zinc", "salon-the", "coffee-shop", "boulangerie", "epicerie", "diner", "coffee", "coffee-mod", "corner", "bakery", "bar", "taqueria", "boutique"};
+  static const detail::Word sandwich = detail::W(LR"((^|\W)subway($|\W)|sandwich|\bsubs\b|submarine|panini|class.?croute|pomme de pain|jersey mike|quizno|jimmy john|togo.?s\b|cheesesteak|\bbagels?\b)", "sandwich");
+  static const detail::Word tray = detail::W(LR"(mc ?donald|\bmcdo\b|burger|\bkfc\b|kentucky fried|^quick$|five guys|popeye|taco bell|\bwendy.?s\b|jack in the box|carl.?s jr|in-n-out|\barby.?s\b|chick-?fil|shake shack|\bsuper duper\b|smash|o.?tacos|kebab|k[ée]bap|d[öo]ner|fast.?food|restauration rapide|fried chicken|\bwings\b|poulet frit|\bhot ?dogs?\b)", "fastfood");
+  static const detail::Word sure = detail::W(LR"(mc ?donald|burger king|\bkfc\b|subway|restauration rapide|fast.?food)", "");
+  if (name.empty() || std::find(food.begin(), food.end(), trade) == food.end()) return "";
+  const std::wstring w = detail::foldLower(name); if (trade == "boutique" && !std::regex_search(w, sure.re)) return "";   // (of a plain shop only what can be nothing else)
+  for (const detail::Word* q : {&sandwich, &tray}) if (roomsOf((int)r, q->trade).second > 0 && std::regex_search(w, q->re)) return q->trade;
+  return "";
+}
 /** the room of a named shop at a place (cm): the same one every time it loads; kind: what the survey or the map says it is */
 /** a neighbour has all the rooms of this kind already: a kind that a passer-by takes for the same trade (San Francisco has one or two rooms of many) */
 inline std::vector<std::string> nearKinds(const std::string& kind) {
   static const std::map<std::string, std::vector<std::string>> all{{"gifts", {"thrift", "clothes"}}, {"coffee", {"bakery"}}, {"bar", {"dive", "cocktail"}}, {"dive", {"bar"}}, {"cocktail", {"bar"}}, {"sportsbar", {"dive", "bar"}}, {"winebar", {"cocktail"}}, {"restaurant", {"diner", "italian"}}, {"diner", {"restaurant"}}, {"italian", {"restaurant"}},
-    {"asian", {"dimsum"}}, {"dimsum", {"asian"}}, {"whitecloth", {"restaurant"}}, {"corner", {"grocer"}}, {"grocer", {"corner"}}, {"agency", {"desks"}}, {"clothes", {"thrift"}}, {"thrift", {"clothes"}}};
+    {"asian", {"dimsum"}}, {"dimsum", {"asian"}}, {"whitecloth", {"restaurant"}}, {"fastfood", {"sandwich"}}, {"sandwich", {"fastfood"}}, {"corner", {"grocer"}}, {"grocer", {"corner"}}, {"agency", {"desks"}}, {"clothes", {"thrift"}}, {"thrift", {"clothes"}}};
   const auto it = all.find(kind); return it == all.end() ? std::vector<std::string>{} : it->second;
 }
 inline std::string kindOfRoom(Region r, int room) { for (const auto& k : roomRuns((int)r)) if (room >= k.first && room < k.first + k.count) return k.kind; return ""; }
@@ -261,7 +273,8 @@ inline int roomByTurn(Region r, int trade, const std::string& name, double x, do
 inline int roomFor(Region r, int trade, const std::string& name, double x, double z, const std::string& said = "", int turn = -1) {
   const auto& T = TRADES(r); const std::string t = trade >= 0 && trade < (int)T.size() ? T[(size_t)trade] : "boutique";
   uint32_t h = 2166136261u; for (const unsigned char c : name) h = (h ^ c) * 16777619u; h = mix32(h ^ (uint32_t)(int32_t)std::floor(x) * 73856093u ^ (uint32_t)(int32_t)std::floor(z) * 19349663u);
-  const uint32_t one = turn < 0 ? h : (uint32_t)turn; const std::string kind = refined(r, t, said, name, h);
+  const uint32_t one = turn < 0 ? h : (uint32_t)turn; if (const std::string k = trayKind(r, t, name); !k.empty()) return roomOfKind(r, k, one);
+  const std::string kind = refined(r, t, said, name, h);
   if (kind != "mall" && kind != "store" && !kind.empty()) if (const int q = roomOfKind(r, kind, one); q >= 0) return q;   // (a theatre's lobby is a theatre's alone; a mall or a department store is never behind one shop's front: room_slots.hpp has those)
   if (t == "hall-mall") return roomOfTrade(r, "boutique", h);
   if (const std::string k = kindNamed(r, t, name); !k.empty()) return roomOfKind(r, k, one);

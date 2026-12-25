@@ -8,7 +8,7 @@ sys.modules['bpy'] = types.ModuleType('bpy')   # (nothing is drawn here)
 import kit, props, rooms
 LOG = []
 def spy(name, note):   # every module that took the prop by name gets the noting one
-    for m in (props, rooms, rooms.rooms_more, rooms.rooms_home):
+    for m in (props, rooms, rooms.rooms_more, rooms.rooms_home, rooms.rooms_fast):
         if hasattr(m, name):
             f = getattr(m, name)
             def g(k, *a, _f=f, **kw): LOG.append(note(k, *a, **kw)); return _f(k, *a, **kw)

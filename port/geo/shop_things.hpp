@@ -28,6 +28,7 @@ inline std::string roomKind(const Span& s, bool paris) { for (const auto& r : sh
 /** the things that belong to a trade (paris: which city) */
 inline Display of(const Span& s, bool paris) {
   const auto dice = [&](uint32_t k) { return shop_wish::chance(s.seed, k * 7919u + 13u); }; Display d; if (s.kind == "theatre" || s.shut) return d; const std::string room = roomKind(s, paris);
+  if (isOneOf(room, {"fastfood", "sandwich"})) return d;   // (stools at the glass are in the room itself: no laid table, no lamp over it)
   const auto is = [&](std::initializer_list<const char*> l) { return isOneOf(s.kind, l) || (s.kind.empty() && isOneOf(room, l)) || isOneOf(s.trade, l); }; const auto pick = [&](std::initializer_list<int> l, uint32_t k) { return *(l.begin() + (size_t)(dice(k) * (double)l.size()) % l.size()); };
   if (is({"hair", "beauty"})) { d.stand = {HAIR_CHAIR, HAIR_PRODUCTS}; }
   else if (isOneOf(s.kind, {"butcher"}) || room == "butcher") { d.hang = SAUSAGES; }
