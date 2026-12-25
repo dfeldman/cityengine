@@ -5,6 +5,7 @@
 // Floral de Vincennes) are planted by rose::flowerBed / flowerBorder (garden.ts:445-515, 828-838); the others by `flowers`.
 #pragma once
 #include "tune.hpp"
+#include "hedge_clear.hpp"
 #include <algorithm>
 #include <map>
 #include "city_clutter.hpp"
@@ -75,8 +76,8 @@ inline void hedgeCap(MeshBuilder& out, const HRing& r, double ux, double uz, dou
   }
 }
 // :129 boxHedge
-inline void boxHedge(MeshBuilder& out, const Point& a, const Point& b, double h, double w, const Rgb& foot, const Rgb& side, const Rgb& top,
-                     const std::optional<Point>& prev, const std::optional<Point>& next, const HedgeLook& o = BOX_LOOK()) {
+inline void boxHedgeRaw(MeshBuilder& out, const Point& a, const Point& b, double h, double w, const Rgb& foot, const Rgb& side, const Rgb& top,
+                     const std::optional<Point>& prev, const std::optional<Point>& next, const HedgeLook& o = BOX_LOOK(), bool roundA = false, bool roundB = false) {
   const double L = jsHypot({b.x - a.x, b.z - a.z});
   if (L < 0.05) return;
   const double ux = (b.x - a.x) / L, uz = (b.z - a.z) / L;
@@ -113,11 +114,16 @@ inline void boxHedge(MeshBuilder& out, const Point& a, const Point& b, double h,
     shade.push_back({from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f, from[2] + (to[2] - from[2]) * f});
   }
   const double steps = jsMax(1, jsRound(L / o.step));
+  std::vector<double> ts; for (double s = 0; s <= steps; s++) ts.push_back(s / steps);
+  const double R = jsMin((double)hz::END_ROUND, L / 2);   // a cut end is clipped round, not sawn off
+  for (double q : {0.08, 0.3, 0.6, 1.0}) { if (roundA) ts.push_back(q * R / L); if (roundB) ts.push_back(1 - q * R / L); }
+  std::sort(ts.begin(), ts.end());
   auto ring = [&](double t) -> HRing {
     const double x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
     const double sx = ax + (bx - ax) * t, sz = az + (bz - az) * t;
-    const double ww = hw * (1 + (smooth(x, z, o.cell, 1) - 0.5) * 2 * o.wobbleW);
-    const double hh = h * (1 + (smooth(x, z, o.cell, 2) - 0.5) * 2 * o.wobbleH);
+    const double from = jsMin(roundA ? t * L : R, roundB ? (1 - t) * L : R), k = R > 0 ? std::sqrt(jsMax(0, 1 - (1 - from / R) * (1 - from / R))) : 1;
+    const double ww = hw * (1 + (smooth(x, z, o.cell, 1) - 0.5) * 2 * o.wobbleW) * (0.35 + 0.65 * k);
+    const double hh = h * (1 + (smooth(x, z, o.cell, 2) - 0.5) * 2 * o.wobbleH) * (0.7 + 0.3 * k);
     const double tone = 1 + (smooth(x, z, o.cell * 1.3, 3) - 0.5) * 2 * o.tone;
     HRing r;
     for (int j = -(K - 1); j <= K - 1; j++) {
@@ -139,16 +145,25 @@ inline void boxHedge(MeshBuilder& out, const Point& a, const Point& b, double h,
   };
   HRing r0 = ring(0);
   const HRing first = r0;
-  for (double s = 1; s <= steps; s++) {
-    HRing r1 = ring(s / steps);
+  for (size_t s = 1; s < ts.size(); s++) {
+    HRing r1 = ring(ts[s]);
     for (size_t j = 0; j + 1 < r0.p.size(); j++) {
       const V3 P4[4] = {r0.p[j], r1.p[j], r1.p[j + 1], r0.p[j + 1]}; const V3 N4[4] = {r0.n[j], r1.n[j], r1.n[j + 1], r0.n[j + 1]}; const Rgb C4[4] = {r0.c[j], r1.c[j], r1.c[j + 1], r0.c[j + 1]};
       smoothQuad(out, P4, N4, C4, CLIPPED_T);
     }
-    if (s == steps && capB) hedgeCap(out, r1, ux, uz, o.sky);
+    if (s + 1 == ts.size() && capB) hedgeCap(out, r1, ux, uz, o.sky);
     r0 = std::move(r1);
   }
   if (capA) hedgeCap(out, first, -ux, -uz, o.sky);
+}
+inline void boxHedge(MeshBuilder& out, const Point& a, const Point& b, double h, double w, const Rgb& foot, const Rgb& side, const Rgb& top,
+                     const std::optional<Point>& prev, const std::optional<Point>& next, const HedgeLook& o = BOX_LOOK()) {
+  if (o.lift > 0) return boxHedgeRaw(out, a, b, h, w, foot, side, top, prev, next, o);   // crowns on trunks: over heads
+  const hz::XZp pu{prev ? prev->x : 0, prev ? prev->z : 0}, nu{next ? next->x : 0, next ? next->z : 0};
+  for (const hz::Run& r : hz::clip(a.x, a.z, b.x, b.z, w, prev ? &pu : nullptr, next ? &nu : nullptr)) {
+    hz::sawHedge(r.ax, r.az, r.bx, r.bz, w);
+    boxHedgeRaw(out, {r.ax, r.az}, {r.bx, r.bz}, h, w, foot, side, top, r.joinA ? prev : std::nullopt, r.joinB ? next : std::nullopt, o, r.cutA, r.cutB);
+  }
 }
 inline void trunk(MeshBuilder& out, const Point& p, double y1, double seed = 0) {  // :234
   const double lean = (noise(seed, 11) - 0.5) * 0.12;
@@ -163,6 +178,7 @@ inline void bodyVertex(MeshBuilder& out, const V3& p, const V3& n, const Rgb& c,
   out.positions.insert(out.positions.end(), {p[0], p[1], p[2]}); out.normals.insert(out.normals.end(), {n[0], n[1], n[2]}); out.uvs.insert(out.uvs.end(), {u, v}); out.colors.insert(out.colors.end(), {c[0], c[1], c[2], kind});
 }
 inline void shrub(MeshBuilder& out, double x, double z, double h, double seed) {  // :260
+  if (!hz::bush(x, z, h * SHRUB_FAT)) return;
   const double pick = noise(seed, 3), form = noise(seed, 9), spin = seed * 0.7, R = h * (SHRUB_FAT + noise(seed, 5) * 0.26), widest = 0.30 + 0.22 * form, p1 = noise(seed, 21) * 6.28, p2 = noise(seed, 22) * 6.28, p3 = noise(seed, 23) * 6.28;
   const Rgb leaf = toned(pick < 0.1 ? SHRUB[SHRUB.size() - 1] : SHRUB[(size_t)std::fmod(std::floor(((pick - 0.1) / 0.9) * (SHRUB.size() - 1)), (double)(SHRUB.size() - 1))], 0.85 + 0.35 * noise(seed, 6));
   const int S = SHRUB_SIDES, K = SHRUB_RINGS; const size_t base = out.positions.size() / 3;
@@ -181,6 +197,7 @@ inline void shrub(MeshBuilder& out, double x, double z, double h, double seed) {
 }
 inline void topiary(MeshBuilder& out, double x, double z, double h, double shape, double seed) {  // :244
   if (shape == 3) return shrub(out, x, z, h, seed);
+  if (!hz::bush(x, z, shape == 0 ? h * 0.24 : shape == 2 ? h * 0.45 : h / 2)) return;
   const Rgb c = toned(YEW, 0.9 + noise(seed, 1) * 0.3);
   TopiaryOpts o; o.seed = seed;
   if (shape == 2) return tp::topiaryBox(out, x, 0, z, h * 0.9, h * 0.9, h, c, o, noise(seed, 4) * 0.3);
@@ -203,7 +220,7 @@ inline void flowers(MeshBuilder& out, const std::vector<Point>& ring, double see
     double best = s * s * 0.9, bx = x, bz = z; for (size_t a = 0, b = ring.size() - 1; a < ring.size(); b = a++) { const double ex = ring[a].x - ring[b].x, ez = ring[a].z - ring[b].z, L = ex * ex + ez * ez, t = L < 1e-9 ? 0 : std::min(1.0, std::max(0.0, ((x - ring[b].x) * ex + (z - ring[b].z) * ez) / L)), px = ring[b].x + ex * t, pz = ring[b].z + ez * t, d = (px - x) * (px - x) + (pz - z) * (pz - z); if (d < best) { best = d; bx = px; bz = pz; } }
     return {bx, BED_EDGE, bz}; };
   for (double i = std::ceil(x0 / s - 0.5); (i + 0.5) * s < x1; i++) for (double j = std::ceil(z0 / s - 0.5); (j + 0.5) * s < z1; j++) {
-    if (!in(i, j)) continue; const double G = 0.04; V3 T[4] = {corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)}; const double h[4] = {T[0][1], T[1][1], T[2][1], T[3][1]}; for (V3& t : T) t[1] += G;
+    if (!in(i, j) || !hz::bedCell((i + 0.5) * s, (j + 0.5) * s)) continue; const double G = 0.04; V3 T[4] = {corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)}; const double h[4] = {T[0][1], T[1][1], T[2][1], T[3][1]}; for (V3& t : T) t[1] += G;
     const Rgb c = palette[noise(std::floor(i / 3), std::floor(j / 3)) < 0.7 ? 0 : 1];
     { const uint32_t b = (uint32_t)(out.positions.size() / 3); for (int q = 0; q < 4; q++) bodyVertex(out, T[q], {0, 1, 0}, c, BED_UV - kind, h[q], BLOSSOM_T); out.indices.insert(out.indices.end(), {b, b + 1, b + 2, b, b + 2, b + 3}); }
     const double D[4][2] = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};   // the bank of soil round it
@@ -218,6 +235,9 @@ inline void hoops(MeshBuilder& out, const Point& a, const Point& b) {  // :321
   const double nx = -(b.z - a.z) / L, nz = (b.x - a.x) / L;
   auto at = [&](double k, double u, double y) -> V3 { const double t = (k + u) / n; return {a.x + (b.x - a.x) * t, y, a.z + (b.z - a.z) * t}; };
   const double shape[5][2] = {{0, 0}, {0.12, 0.34}, {0.5, 0.44}, {0.88, 0.34}, {1, 0}};
+  if (hz::clip(a.x, a.z, b.x, b.z, 0.1, nullptr, nullptr).size() != 1) return;
+  const auto whole = hz::clip(a.x, a.z, b.x, b.z, 0.1, nullptr, nullptr)[0];
+  if (std::hypot(whole.bx - whole.ax, whole.bz - whole.az) < L - 0.2) return;   // a hoop fence by a way: all or nothing
   for (double k = 0; k < n; k++) for (int i = 1; i < 5; i++) {
     const V3 p = at(k, shape[i - 1][0], shape[i - 1][1]), q = at(k, shape[i][0], shape[i][1]);
     const double lift = 0.025;
@@ -384,6 +404,7 @@ class GardenPlant {
 
   // garden.ts:533
   void lawnEdge(MeshBuilder& out, const std::vector<Point>& ring, double tx, double tz) const {
+    hz::ctx().src = "lawn edge";
     if (ring.size() < 3) return;
     double area = 0, cx = 0, cz = 0;
     for (size_t i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {
@@ -449,6 +470,7 @@ class GardenPlant {
 
   // garden.ts:605
   void squarePlanting(MeshBuilder& out, const SquareGround& g, double tx, double tz) const {
+    hz::ctx().src = "square planting";
     const double T = tile;
     const int N = RASTER;
     if (T != N) return;
@@ -692,6 +714,21 @@ inline void gardenSection(City& c, TileBuild& T, FurnitureOut& F) {
   if (std::getenv("NOGARDEN")) return;
   gd::GardenPlant* g = gardenPlantOf(c);
   MeshBuilder& furniture = F.furniture;
+  // every way here (this tile's and its neighbours'), for hedge_clear.hpp
+  hz::Ctx& hc = hz::ctx(); hc.ways.clear(); hc.paved.clear(); hc.formal.clear(); hc.src = "mapped"; hc.on = true; hc.cure = !std::getenv("NOHEDGECUT");
+  struct Off { ~Off() { hz::ctx().on = false; } } off;
+  for (const PackedEdge& e : F.kerbEdges) {
+    if (!onSurface(e)) continue;
+    const auto xz = unpackPoints(e.points);
+    const int kind = e.kind == "cycleway" ? 1 : e.foot ? 0 : 2;
+    for (size_t i = 1; i < xz.size(); i++) hc.ways.push_back({xz[i - 1].x, xz[i - 1].z, xz[i].x, xz[i].z, e.width / 2 + (e.foot ? 0 : e.walk), kind});
+  }
+  if (const auto* al = c.areasIn.find(T.k)) for (const AreaIn& a : *al) if (a.kind == "paved") {
+    hz::Ring pr; auto add = [&](const Flat& f) { std::vector<hz::XZp> r; for (const XZ& p : unpackPoints(f)) r.push_back({p.x, p.z}); pr.r.push_back(std::move(r)); };
+    add(a.ring); for (const Flat& h : a.holes) add(h); hc.paved.push_back(std::move(pr));
+  }
+  hc.index();
+  if (g) for (const auto& f : g->formal) { std::vector<hz::XZp> r; for (const Point& p : f) r.push_back({p.x, p.z}); hc.formal.push_back(std::move(r)); }
   if (!g) return;
   if (std::getenv("GDBG")) fprintf(stderr,"start %zu\n", furniture.positions.size()/3);
   g->plant(furniture, T.tx, T.tz);
