@@ -20,6 +20,9 @@ TUNE(double, EM_MIN, 0.17);     // m: smaller letters are no use from the street
 TUNE(double, EM_MAX, 0.46);
 TUNE(double, EM_OF, 0.68);      // of the board's height
 TUNE(double, LIFT, 0.007);
+TUNE(double, RAISE, 0.016);                                  // m: raised letters stand this far off the board,
+TUNE(double, SHADOW_X, 0.025); TUNE(double, SHADOW_Y, 0.035); // their shadow this much of the letter size right and down (a fixed 2 cm read as a second text),
+TUNE(double, SHADOW_DARK, 0.2);                              // and only under letters this much lighter than the board
 enum Mode { PAINT = 0, LETTER = 1, LIT_LETTER = 2, SPOT_FACE = 3, BOX_FACE = 4, TUBE = 5, HALO_FACE = 6, LAMP = 7, WALL_PAINT = 8, PICTURE = 9, PAPER = 10, OPEN_FRAME = 11, OPEN_WORD = 12, NEAR = 13, NEON_PIC = 14, GLASS_WORD = 15, CLUTTER = 16 };
 inline double code(Mode m, const V3& c = V3{0, 0, 0}) {
   const auto q = [](double v) { return std::floor(std::min(1.0, std::max(0.0, v)) * 63 + 0.5); };
@@ -145,19 +148,23 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
     const double sw = g.shape == S::Painted ? g.hw : hw; const int n = std::max(1, (int)std::lround(sw * 2 / 1.3));
     for (int k = 0; k < n; k++) { const double x = -sw + sw * 2 * (k + 0.5) / n; out.quad({P(x - 0.01, hh, 0.2), P(x + 0.01, hh, 0.2), P(x + 0.01, hh, 0), P(x - 0.01, hh, 0)}, {0, 1, 0}, UV0, V3{0.08, 0.08, 0.08}, code(PAINT)); out.quad({P(x + 0.004, hh - 0.014, 0.2), P(x + 0.004, hh - 0.014, 0), P(x + 0.004, hh, 0), P(x + 0.004, hh, 0.2)}, {W.ux, 0, W.uz}, UV0, V3{0.08, 0.08, 0.08}, code(PAINT)); box(x - 0.045, x + 0.045, hh - 0.055, hh - 0.005, 0.18, 0.26, V3{0.9, 0.82, 0.65}, code(LAMP)); }
   }
-  // the words: raised ones over their own shadow
+  // the words: each once; light raised ones over a close dark shadow
   std::vector<letters::GQuad> q; letters::Pen pen{G, q};
   const double base = T.lines.size() > 1 ? T.em * 0.52 : 0, down = g.shape == S::Arch ? hh * 0.14 : 0;
   for (size_t i = 0; i < T.lines.size(); i++) pen.fill(g.face, T.lines[i], 0, down + (T.lines.size() > 1 ? (i ? base : -base) : 0) + T.em * 0.03, T.em, T.track);
   if (scripts) for (auto& e : q) for (auto& p : e.p) p[0] += 0.53 * hw;
+  const size_t n1 = q.size();   // the name's quads; a second line's follow
   if (aside) { const double sw = pen.width(plain, second, small, trackOf(plain) * small), gap = (2 * hw - T.width - sw) / 3; for (auto& e : q) for (auto& p : e.p) p[0] += -hw + gap + T.width / 2; pen.fill(plain, second, hw - gap - sw / 2, T.em * 0.03, small, trackOf(plain) * small); }
   else if (!second.empty()) { for (auto& e : q) for (auto& p : e.p) p[1] -= room * 0.13; pen.fill(plain, second, 0, down + room * 0.31, small, trackOf(plain) * small); }
-  const bool raised = g.shape == S::Raised || (g.shape == S::Painted && !paris); const double lift = raised ? 0.032 : LIFT;
+  const bool raised = g.shape == S::Raised || (g.shape == S::Painted && !paris); const double lift = raised ? RAISE : LIFT;
   const auto lay = [&](double d, double sx, double sy, const V3& c, double k) { for (const auto& e : q) out.quad({P(e.p[0][0] + sx, -e.p[0][1] + sy, d), P(e.p[1][0] + sx, -e.p[1][1] + sy, d), P(e.p[2][0] + sx, -e.p[2][1] + sy, d), P(e.p[3][0] + sx, -e.p[3][1] + sy, d)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, c, k); };
-  if (raised) lay(front + 0.004, 0.014, -0.02, lit ? V3{1.0, 0.85, 0.6} : V3{g.back[0] * 0.35, g.back[1] * 0.35, g.back[2] * 0.35}, code(lit ? LIT_LETTER : LETTER));   // (its shadow; lit: the light behind it)
-  if (neon) lay(front + 0.004, 0.012, -0.016, black, code(LETTER));
+  const auto lum = [](const auto& c) { return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; };
+  if (raised && lum(g.ink) > lum(g.back) + SHADOW_DARK) {   // (its shadow; never a light one behind lit letters: that was the name a second time)
+    const auto all = q; for (int line = 0; line < 2; line++) { const double em = line ? small : T.em; q.assign(all.begin() + (line ? n1 : 0), line ? all.end() : all.begin() + n1);
+      lay(front + 0.006, SHADOW_X * em, -SHADOW_Y * em, V3{g.back[0] * 0.35, g.back[1] * 0.35, g.back[2] * 0.35}, code(LETTER)); } q = all; }
+  if (neon) { const auto all = q; for (int line = 0; line < 2; line++) { const double em = line ? small : T.em; q.assign(all.begin() + (line ? n1 : 0), line ? all.end() : all.begin() + n1); lay(front + 0.006, SHADOW_X * em, -SHADOW_Y * em, black, code(LETTER)); } q = all; }
   const V3 on = g.shape == S::Wall || (alone && s.out < 0.05) ? V3{0, 0, 0} : V3{std::max(0.02, g.back[0]), std::max(0.02, g.back[1]), std::max(0.02, g.back[2])};   // (what is behind the letters; none said on bare stone: cut out hard)
-  lay(front + lift, 0, 0, g.ink, code(neon ? (lit ? TUBE : LETTER) : lit && !raised ? LIT_LETTER : g.shape == S::Wall && s.out < 0.05 ? WALL_PAINT : LETTER, on));
+  lay(front + lift, 0, 0, g.ink, code(neon ? (lit ? TUBE : LETTER) : lit ? LIT_LETTER : g.shape == S::Wall && s.out < 0.05 ? WALL_PAINT : LETTER, on));
   out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991);
   for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num;   // (the tile is added by the caller)
   return true;
