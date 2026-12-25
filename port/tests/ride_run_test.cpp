@@ -33,7 +33,9 @@ static Json xyz(Vec3 p) { Json o = Json::object(); o.set("x", p.x); o.set("y", p
 static Json optId(const std::optional<Id>& v) { return v ? Json((double)*v) : Json(); }
 
 int main(int argc, char** argv) {
-  tune::apply({{"route.AGAINST_BIG", 1}, {"route.AGAINST_SMALL", 1}});   // a guided ride keeps to one-way streets since commit cc11945e (24 December); the TypeScript did not: compared without that rule
+  tune::apply({{"route.AGAINST_BIG", 1}, {"route.AGAINST_SMALL", 1}, {"navigate.GPS_WAY_KEPT", 0}, {"frame.AGAIN_COST", 1}});   // a guided ride keeps to one-way streets since commit cc11945e (24 December); the TypeScript did not: compared without that rule
+  // likewise since commit e7ec85b7 the GPS's way is kept among a node's exits (Navigator::exitsAt, GPS_WAY_KEPT)
+  // and since commit 0b35eba7 a street ridden round to again and again gets dearer (RiderFrame, AGAIN_COST)
 
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   RideGraph g = loadRide("public/cities/" + city + "/v3");

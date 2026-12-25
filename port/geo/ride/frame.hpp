@@ -54,6 +54,7 @@ struct FrameOut {
   bool riding = false, riderHidden = false, standing = false;  // game.ts:3922 aboard; out of sight inside; off the bike in a cable car's open section
 };
 
+TUNE(double, AGAIN_COST, 3);   // a street ridden onto too often (RiderFrame::tried) costs this many times more each further time (1: not at all, for ride_run)
 class RiderFrame {
  public:
   Navigator& nav;
@@ -92,7 +93,7 @@ class RiderFrame {
   }
 
   /** going round in circles: a street ridden onto for the third time on the way to one destination is dearer each time, until another way is taken (a foot bridge he is turned back from, a turn missed each time) */
-  static constexpr int AGAIN_FREE = 2; static constexpr double AGAIN_COST = 3;
+  static constexpr int AGAIN_FREE = 2;   // the price: AGAIN_COST, above
   std::unordered_map<Id, int> tried; std::optional<Point> triedFor; Id triedLast = 0; bool worn = false;
   // game.ts:2370
   void replan() {

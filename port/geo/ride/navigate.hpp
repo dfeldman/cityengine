@@ -73,6 +73,7 @@ struct Smoothed { Point point; double heading = 0, lean = 0; };
 struct Snapshot { Position pos; double offset = 0, offsetTarget = 0; std::optional<double> shown; double travelled = 0; };
 struct Elevation { double y = 0, grade = 0; };
 
+TUNE(double, GPS_WAY_KEPT, 1);   // the route's way is among a node's exits even where the rider is not offered it (0: as the TypeScript, for ride_run)
 class Navigator {
  public:
   std::function<std::optional<Id>(Id)> routeAt;  // :176
@@ -82,7 +83,7 @@ class Navigator {
 
   /** the ways on at a node; the GPS's own always among them. Some (a foot way through a park, a station's forecourt) are not offered to a rider, and where one other way was left the node was ridden straight through: the route's turn was missed, again and again (Bison Paddock, Gare du Nord) */
   std::vector<Exit> exitsAt(Id n, std::optional<Id> from) const {
-    std::vector<Exit> xs = exitsOf(*g, n, from); const std::optional<Id> want = routeAt ? routeAt(n) : std::nullopt; if (!want || (from && *want == *from)) return xs;
+    std::vector<Exit> xs = exitsOf(*g, n, from); const std::optional<Id> want = routeAt ? routeAt(n) : std::nullopt; if (!GPS_WAY_KEPT || !want || (from && *want == *from)) return xs;
     for (const Exit& x : xs) if (x.edgeId == *want) return xs;
     for (const Exit& x : exits(*g, n, from)) if (x.edgeId == *want) { xs.insert(std::upper_bound(xs.begin(), xs.end(), x, [](const Exit& p, const Exit& q) { return std::fabs(p.angle) < std::fabs(q.angle); }), x); break; }   // (by angle, as exits() sorts them)
     return xs;
