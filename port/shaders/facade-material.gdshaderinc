@@ -916,7 +916,7 @@ shopIMk = 0.0;
 #if SHOP_IM > 0
       float lampK = shopLevel(vUV.y);
 #else
-      float lampK = 0.42;   // (no photographed rooms in this variant: their usual lamps, shop-interiors.gdshaderinc SHOP_LAMP_DAY)
+      float lampK = mix(0.72, 0.42, night);   // (no photographed rooms in this variant: their usual lamps, shop-interiors.gdshaderinc SHOP_LAMP_DAY)
 #endif
       vec3 lampL = vec3(1.0, 0.86, 0.70) * lampK * mix(1.35, 1.0, night) * tr_roomLamp() * mix(0.45, 0.85, smoothstep(0.0, 1.2, deep)) * (0.72 + 0.28 * gn.y + 0.12 * (1.0 - out_));
       lit = col * (amb * mix(0.85, 0.30, smoothstep(0.0, 1.25, deep)) * (0.65 + 0.35 * out_) + tr_sun * sunK + lampL);

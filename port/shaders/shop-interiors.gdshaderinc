@@ -38,7 +38,7 @@ const float SHOP_MIRROR = 1.0;
 // texels a pixel per metre of distance, roughly: lod = log2(depth * this)
 const float SHOP_LOD_K = 0.13;
 // the lamps: by day, after dark, and what is left on in a closed shop
-const float SHOP_LAMP_DAY = 0.42;
+const float SHOP_LAMP_DAY = 0.72;
 const float SHOP_LAMP_NIGHT = 0.42;
 const float SHOP_CLOSED = 0.05;
 // by day a shop's lamps burn at a level in this range, and this share of shops is dark
@@ -46,7 +46,7 @@ const float SHOP_LIT_MIN = 0.35;
 const float SHOP_LIT_MAX = 1.6;
 const float SHOP_DARK_DAY = 0.08;
 // what comes in at the window: of the sky's light on the face, and of the sun's
-const float SHOP_DAY = 2.4;   // the daylight in the pictures, x what tr_room (traced.gdshaderinc) lets in
+const float SHOP_DAY = 3.3;   // the daylight in the pictures, x what tr_room (traced.gdshaderinc) lets in
 // odds a shop is open after dark
 const float SHOP_OPEN_NIGHT = 0.7;
 // odds a flat's light is on after dark, and how bright (a living room, not a shop)
