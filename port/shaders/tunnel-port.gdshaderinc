@@ -2,12 +2,15 @@
 // so the tube lights itself: its own row of lamps, one every TUN_EVERY metres, and what day comes in at the mouths. UV = (metres along the tube, metres to the nearer mouth), UV2 = (metres off the middle, metres over the floor).
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
+#include "./wet-seep.gdshaderinc"
+uniform float tunHalf = 0.0;   // half the roadway, m; 0: no puddles
 
 varying vec3 tW;
 varying vec3 tN;
 varying vec3 tC;
 varying vec4 tU;
 uniform vec4 tunLamps = vec4(4.0, 4.0, 1.3, 0.0);   // lamps at +-x and +-y off the middle, z over the floor; w: 1 where a pier parts two bores
+const float SEEP_MIRROR = 0.34, SEEP_WALL = 1.7, SEEP_LAMP = 3.6;   // puddles: how much they mirror from right above (larger than life), how bright walls and lamps stand in them
 #define TUN_EVERY 6.0
 #define TUN_LAMP 1.15       // how strong they are
 #define TUN_BOUNCE 0.055    // what the walls hand on
@@ -43,6 +46,7 @@ void fragment() {
       alb *= 1.0 - 0.6 * tuLine(d, 0.02, fu.x); float leak = exp(-abs(d) * 2.2) * smoothstep(0.45, 0.8, tr_noise(vec2(o * 1.3 + ring * 17.0, ring))); alb = mix(alb, vec3(0.5, 0.48, 0.43), 0.45 * leak * fine); alb = mix(alb, vec3(0.16, 0.075, 0.035), 0.5 * leak * smoothstep(0.5, 0.8, fine));
       alb *= 1.0 - 0.45 * smoothstep(-0.55, -1.0, n.y) * (0.5 + 0.7 * big); }
     else { tr_scan(6, 2.0, 0.7, 0.4, tW, gx, gy, n, alb, nb, rough); alb *= 0.8 + 0.3 * big; }
+    vec2 seep = (road || paint) && n.y > 0.9 && tunHalf > 0.5 ? seep_water(tW.xz, abs(o), tunHalf, smoothstep(0.0, 3.0, tU.y)) : vec2(0.0); alb *= 1.0 - seep.y * mix(0.35, 0.5, seep.x); nb = normalize(mix(nb, n, seep.x));
     float side = o < 0.0 ? -1.0 : 1.0, mid = tunLamps.w > 0.5 ? 0.5 * (tunLamps.x + tunLamps.y) : 0.0; vec3 q = vec3(o, h, s), m = vec3(tunLamps.w > 0.5 ? (abs(o) > mid ? -side : side) : -side, 0.0, 0.0); m = normalize(vec3(m.x * sqrt(max(1.0 - n.y * n.y, 0.0)), n.y, 0.0) + vec3(0.0, 0.0, 0.0) + 0.6 * vec3(0.0, nb.y - n.y, 0.0));
     vec3 e = vec3(0.0); float at = floor(s / TUN_EVERY + 0.5);
     for (int k = -2; k <= 2; k++) for (int w = 0; w < 4; w++) {
@@ -50,6 +54,16 @@ void fragment() {
       vec3 l = vec3(a * sg, tunLamps.z, (at + float(k)) * TUN_EVERY) - q; float d2 = dot(l, l) + 0.12, d = sqrt(d2); e += vec3(1.0, 0.86, 0.62) * (max(dot(m, l) / d, 0.0) * 0.9 + 0.1) / (1.0 + d2 * 0.42); }
     e = (e * TUN_LAMP + vec3(1.0, 0.88, 0.68) * TUN_BOUNCE) * tr_unexpose + tr_open(vec3(0.0, 1.0, 0.0)) * TUN_DAY * exp(-max(tU.y, 0.0) / TUN_DAY_REACH) * (0.7 + 0.3 * n.y);
     vec3 lit = tr_stone(alb) * e; if (wall) lit += e * 0.05 * pow(1.0 - max(dot(n, v), 0.0), 3.0);   // the glaze
+    if (seep.x > 0.0) {   // still water: the lamps' row, the wall and the vault over it, by hand (the grid knows no room in here)
+      float ds = gx.x * gy.z - gy.x * gx.z; ds = abs(ds) < 1e-9 ? 1e-9 : ds; vec2 sx = vec2(dFdx(tU.x), dFdy(tU.x)), ox = vec2(dFdx(o), dFdy(o));
+      vec2 As = vec2(sx.x * gy.z - sx.y * gx.z, sx.y * gx.x - sx.x * gy.x) / ds, Ao = vec2(ox.x * gy.z - ox.y * gx.z, ox.y * gx.x - ox.x * gy.x) / ds, wv = vec2(tr_noise(tW.xz * 5.0 + tr_time * 0.6), tr_noise(tW.zx * 5.0 - tr_time * 0.5)) - 0.5;
+      vec3 r = reflect(-v, normalize(n + vec3(wv.x, 0.0, wv.y) * 0.05)); r.y = max(r.y, 0.02); vec3 d = vec3(dot(r.xz, Ao), r.y, dot(r.xz, As)); float F = SEEP_MIRROR + (1.0 - SEEP_MIRROR) * pow(1.0 - max(dot(n, v), 0.0), 3.0), wallX = tunHalf + 0.9;
+      float tw = (sign(d.x) * wallX - o) / (abs(d.x) < 1e-4 ? 1e-4 : d.x), tv = (tunLamps.z + 0.6) / d.y; bool onWall = tw < tv; vec3 at_ = vec3(o, 0.0, s) + d * min(tw, tv);
+      vec3 see = (onWall ? vec3(0.34, 0.32, 0.27) * mix(0.45, 1.0, smoothstep(0.2, 1.4, at_.y)) : vec3(0.16, 0.15, 0.13)) * e * (0.75 + 0.5 * tr_noise(at_.zy * vec2(0.8, 1.7))) * SEEP_WALL;
+      float way = d.z * dot(sx, vec2(dFdx(tU.y), dFdy(tU.y))) < 0.0 ? 1.0 : 0.0, far = abs(d.z) * min(tw, tv); see = mix(see, tr_open(vec3(0.0, 1.0, 0.0)) * TUN_DAY * 1.3, way * smoothstep(0.75, 1.1, far / max(tU.y, 0.5)));   // the light at the nearer end
+      float tl = tunLamps.z / d.y; vec3 pl = vec3(o, 0.0, s) + d * tl; float sp = 0.17 + 0.02 * tl, dz = (fract(pl.z / TUN_EVERY + 0.5) - 0.5) * TUN_EVERY, dx = min(abs(abs(pl.x) - tunLamps.x), abs(abs(pl.x) - tunLamps.y));
+      see += vec3(1.0, 0.86, 0.62) * TUN_LAMP * SEEP_LAMP * tr_unexpose * exp(-(dx * dx + dz * dz * 0.12) / (sp * sp * 4.0)) / (1.0 + 0.02 * tl * tl);
+      lit = mix(lit, see, F * seep.x); float bank = seep.x * (1.0 - seep.x) * 4.0; lit += e * 0.16 * bank * (0.4 + 0.6 * F); }   // the bank: a soft bright line where the water ends
     ALBEDO = tr_air(lit, tW);
   }
 }

@@ -237,6 +237,9 @@ void vertex() {
 }
 
 #include "./wet.gdshaderinc"
+#if TRAIL == 0 && GRASS_GROUND == 0 && PAVE == 0
+#include "./wet-seep.gdshaderinc"
+#endif
 #if COBBLE > 0 || PAVE > 0
 #include "./setts.gdshaderinc"
 #endif
@@ -763,6 +766,9 @@ void fragment() {
   m.rough = mix(m.rough, 0.25, clamp(ltGloss, 0.0, 1.0));
 #endif
   float film = clamp(wetness * (0.45 + 0.55 * marked), 0.0, 1.0), pool = puddle;   // wet.gdshaderinc
+#if TRAIL == 0 && GRASS_GROUND == 0 && PAVE == 0
+  vec2 seep = marked > 0.5 ? seep_water(vWorld.xz, abs(across), vHalf, seep_under(vWorld)) : vec2(0.0);   // under a deck the road never quite dries
+#endif
   vec3 nm = n;
 #if COBBLE > 0 || ASPHALT > 0
   {
@@ -796,6 +802,9 @@ void fragment() {
 #endif
 #if TRAIL == 0 && GRASS_GROUND == 0 && COBBLE == 0 && ASPHALT == 0 && PAVE == 0
   tr_scan(marked > 0.5 ? 5 : 2, marked > 0.5 ? 2.6 : 2.2, 0.5 * (1.0 - 0.6 * wetness), 0.6 * (1.0 - puddle), vWorld, gx_, gy_, n, m.alb, nm, m.rough);
+#endif
+#if TRAIL == 0 && GRASS_GROUND == 0 && PAVE == 0
+  if (seep.y > 0.0) { float k = seep.y * (1.0 - wetness); m.alb *= 1.0 - k * mix(0.35, 0.62, seep.x); film = max(film, seep.x); pool = max(pool, seep.x); nm = normalize(mix(nm, n, seep.x)); }
 #endif
   vec3 lit = wet_lit(m, vWorld, n, nm, toEye, film, pool, 0.7 * length(fwidth(vWorld.xz)));
 #if GRASS_GROUND > 0
