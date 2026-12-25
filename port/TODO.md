@@ -217,3 +217,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Full quality is about 4-5 ms a frame (14-15 %) slower than commit 7e34071f on the rented machine (notes/smooth.md, last section): find which addition costs it.
 - Sound: check on Mac/iPhone (podcast keeps playing)/web; banks into the packs; credits page; quality of compression; freewheel, trams, metro, foghorn, sea lions never heard; level-up and bumps on screen too (notes/sound.md).
 - iPhone build of f86a26aa compiled 24 Dec 16:44 (build/ios/src), not signed, not on a phone; its data pack still lacks public/sound/*.bank.
+- 24 Dec 18:05: going live waits: the token in .env may not deploy Workers ("No access to the specified service"). The live Worker is another version than worker/index.js of the main checkout (dash.html comes with max-age=3600, / with a 301). After its deploy: check g/ files unpacked = same, then zsh tools/web-upload.sh pages, then live rides.
