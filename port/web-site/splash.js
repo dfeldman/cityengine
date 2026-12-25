@@ -50,12 +50,12 @@ function deviceWarnings() {
   return out;
 }
 function load() {
-  const base = { city: cities.find((c) => c.id === "san-francisco")?.id ?? cities[0].id, game: "delivery", time: "day", graphics: mobile ? "low" : "auto" };
+  const base = { city: cities.find((c) => c.id === "san-francisco")?.id ?? cities[0].id, game: "delivery", time: "day", graphics: "auto" };   // (on a phone or tablet the game takes Phone by itself)
   try {
     const kept = JSON.parse(localStorage.getItem(STORE) ?? "{}");
     const c = { ...base, ...kept };
     if (!cities.some((x) => x.id === c.city)) c.city = base.city;
-    if (!["auto", "low", "medium", "high"].includes(c.graphics)) c.graphics = base.graphics;
+    if (!["auto", "phone", "low", "medium", "high"].includes(c.graphics)) c.graphics = base.graphics;
     if (!["delivery", "tour", "free"].includes(c.game)) c.game = "delivery";
     if (!["dawn", "day", "dusk", "night"].includes(c.time)) c.time = "day";
     return c;
