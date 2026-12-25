@@ -22,7 +22,7 @@ struct RealFleet {
   struct Lod { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, last = 0, cap = 0; };
   struct Body { ck::CarLayout L; double length = 0, width = 0, height = 0, headY = 1.18, headZ = 0.29, roofY = 1.45;   // headY, headZ: a driver's head, from where the glass is
     Lod lod[LEVELS]; };
-  Body body[NBODY]; const char* const* trades = nullptr; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; Ref<Texture2DArray> skins; FarView view;
+  Body body[NBODY]; const char* const* trades = nullptr; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; std::string sidesFile; Ref<Image> sidesIm; Ref<ImageTexture> sidesTex; Ref<Texture2DArray> skins; FarView view;
   bool on() const { return stage.load() >= 0; }
 
   void start(const std::string& root, const char* const* names) { trades = names; th = std::thread([this, root] { load(root); }); }
@@ -38,10 +38,17 @@ struct RealFleet {
     for (int l = 0; l < LODS; l++) { const geo::vans::Van q = geo::vans::build(c - NREAL, LODS - 1 - l, trades); if (!l) { Body& B = body[c]; B.L = q.L; B.length = q.length; B.width = q.width; B.height = q.height; B.headY = q.headY; B.headZ = q.headZ; }
       const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n); I.resize((int64_t)q.i.size());
       for (int64_t i = 0; i < n; i++) { const auto& a = q.v[(size_t)i]; const auto k = geo::vans::look(a.mat); P.set(i, Vector3(a.p[0], a.p[1], a.p[2])); N.set(i, Vector3(a.n[0], a.n[1], a.n[2])); C.set(i, Color((float)k.mat / 255.f, (float)k.c[0], (float)k.c[1], (float)k.c[2])); U.set(i, Vector2(a.axle[0], a.axle[1])); U2.set(i, Vector2((float)q.hub, 0)); }
-      for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) U2.set(i, Vector2((float)q.hub, (float)(1 + r.trade))); for (size_t i = 0; i < q.i.size(); i++) I.set((int64_t)i, (int32_t)q.i[i]);
+      for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) { if (r.trade == geo::vans::SIDE_RUN) { const auto& p = q.v[i].p; const double u = std::clamp((p[2] - r.z0) / (r.z1 - r.z0), 0.0, 1.0), h = std::clamp((r.y1 - p[1]) / (r.y1 - r.y0), 0.0, 1.0); U2.set(i, Vector2((float)(r.s > 0 ? u : 1 - u), (float)(10 + h))); } else U2.set(i, Vector2((float)q.hub, (float)(1 + r.trade))); }   /* (a painted side: its picture's u, and 10 + v from the top) */ for (size_t i = 0; i < q.i.size(); i++) I.set((int64_t)i, (int32_t)q.i[i]);
       Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_TEX_UV2] = U2; a[Mesh::ARRAY_INDEX] = I; arrays.push_back(a); if (l == LODS - 1) arrays.push_back(a); }   // (their farthest is thin enough)
   }
+  /** the painted sides of a city's delivery trucks, 4 x 8 (tools/truck-sides.py); without the file they keep their one word */
+  Ref<Image> sides(const std::string& f) {
+    std::string b; if (f.empty() || !geo::datafs::read(f, b)) return {}; const tc::Fmt fmt = tc::format(); const std::string key = tc::cacheDir() + "/cars/" + std::to_string(tc::fnv(b + "sides" + (gq::cfg().mobile ? "m" : "") + tc::name(fmt))) + ".tex"; if (Ref<Image> im = tc::readCache(key); im.is_valid()) return im;
+    Ref<Image> im = gp::dfImage(f); if (im.is_null()) return im; im->convert(Image::FORMAT_RGBA8); if (gq::cfg().mobile) im->resize(im->get_width() / 2, im->get_height() / 2); im->generate_mipmaps();
+    if (fmt == tc::ETC2) im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC); else if (fmt != tc::RAW) im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, Image::ASTC_FORMAT_4x4); tc::writeCache(key, im); return im;
+  }
   void load(const std::string& root) {
+    sidesIm = sides(sidesFile.empty() ? "" : root + "/port/assets/cars/" + sidesFile);
     const std::string dir = root + "/port/assets/cars/"; std::string z; uint32_t raw = 0; if (!geo::datafs::read(dir + "cars.bin", z) || z.size() < 8) { stage = -1; return; }
     std::memcpy(&raw, z.data(), 4); std::string b(raw, 0); uLongf n = raw; if (raw > 200u << 20 || uncompress((Bytef*)&b[0], &n, (const Bytef*)z.data() + 4, z.size() - 4) != Z_OK || n != raw) { stage = -1; return; }
     size_t at = 0; bool ok = true; auto get = [&](void* o, size_t k) { if (at + k > b.size()) { ok = false; std::memset(o, 0, k); return; } std::memcpy(o, b.data() + at, k); at += k; };
@@ -73,7 +80,7 @@ struct RealFleet {
   }
   bool ready(Node* parent) {   // main thread, once a frame: a few meshes at a time
     if (up || stage.load() != 1) return up;
-    if (!made) { th.join(); Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/car-real.gdshader"); Ref<Shader> vs = ResourceLoader::get_singleton()->load("res://shaders/port/van.gdshader"); if (sh.is_null() || vs.is_null()) { stage = -1; return false; } vanMat.instantiate(); vanMat->set_shader(vs); mat.instantiate(); mat->set_shader(sh); Array ims; for (auto& p : pages) ims.push_back(p); skins.instantiate(); skins->create_from_images(ims); mat->set_shader_parameter("skins", skins); pages.clear(); }
+    if (!made) { th.join(); Ref<Shader> sh = ResourceLoader::get_singleton()->load("res://shaders/port/car-real.gdshader"); Ref<Shader> vs = ResourceLoader::get_singleton()->load("res://shaders/port/van.gdshader"); if (sh.is_null() || vs.is_null()) { stage = -1; return false; } vanMat.instantiate(); vanMat->set_shader(vs); mat.instantiate(); mat->set_shader(sh); Array ims; for (auto& p : pages) ims.push_back(p); skins.instantiate(); skins->create_from_images(ims); mat->set_shader_parameter("skins", skins); pages.clear(); if (sidesIm.is_valid()) { sidesTex = ImageTexture::create_from_image(sidesIm); vanMat->set_shader_parameter("sideTex", sidesTex); sidesIm.unref(); } vanMat->set_shader_parameter("sides_on", sidesTex.is_valid() ? 1.0f : 0.0f); }
     for (int k = 0; k < 6 && made < NBODY * LEVELS; k++, made++) { Lod& d = body[made / LEVELS].lod[made % LEVELS]; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arrays[(size_t)made]); m->park(); m->surface_set_material(0, made / LEVELS < NREAL ? mat : vanMat); arrays[(size_t)made] = Array();
       d.mm.instantiate(); d.mm->set_transform_format(MultiMesh::TRANSFORM_3D); d.mm->set_use_custom_data(true); d.mm->set_mesh(m); d.mm->set_custom_aabb(AABB(Vector3(-20000, -500, -20000), Vector3(40000, 2000, 40000))); room(d, 8); d.mm->set_visible_instance_count(0);
       d.node = memnew(MultiMeshInstance3D); { const int c = made / LEVELS; d.node->set_name(((c < NREAL ? "real_car_" + std::to_string(c) : "work_van_" + std::to_string(c - NREAL)) + "_" + std::to_string(made % LEVELS)).c_str()); } d.node->set_multimesh(d.mm); if (made % LEVELS >= 2) d.node->set_cast_shadows_setting(GeometryInstance3D::SHADOW_CASTING_SETTING_OFF); d.node->set_visible(false); parent->add_child(d.node); }

@@ -8,6 +8,10 @@
 const float VAN_WEAR = 0.46;     // working-dirty, but cared for: from here ...
 const float VAN_WEAR2 = 0.80;    // ... to here
 uniform float wear_paris = 1.0;
+uniform sampler2D sideTex : filter_linear_mipmap, repeat_disable;   // the deliveries' painted sides, 4 x 8 (tools/truck-sides.py)
+uniform float sides_on = 0.0;
+const float SIDE_PRINT = 0.92;   // how bright the print is
+varying vec2 vS;    // a painted side: where in the sheet
 const float LAMP_GAIN = 1.7;
 const float GLASS_F0 = 0.08;
 const float GRIME = 0.45;       // road dirt on the sills: these work for a living
@@ -29,7 +33,8 @@ void vertex() {
   vA = vec4(p, k); vB = vec4(k < 1.5 || k > 15.5 ? paint : k < 2.5 ? second : COLOR.gba, fract(INSTANCE_CUSTOM.w)); vC = second; vD = vec4(mod(floor(zb / 128.0), 8.0), mod(floor(zb / 1024.0), 128.0) * 0.05 - 1.0, floor(zb / 131072.0) * 0.05 + 0.9, mod(zb, 128.0));
   mat4 w = bjs_F * MODEL_MATRIX; vec4 q = w * vec4(p, 1.0); vP = q.xyz; vN = mat3(w) * n; vL = n; vX = w[0].xyz; vY = w[1].xyz; vZ = w[2].xyz; vE = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX);
   POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * q;
-  if (UV2.y > 0.5 && (zb - floor(zb / 128.0) * 128.0 < 63.5 || abs(UV2.y - 1.0 - trade) > 0.5)) POSITION = vec4(2.0, 2.0, 2.0, 1.0);   // another trade's letters: all three corners at one place
+  float pic = step(9.5, UV2.y), des = mod(trade + 8.0 * floor(fract(INSTANCE_CUSTOM.w) * 6.05), 32.0);   /* which of the 32 it carries: the same one all its life */ vS = (vec2(mod(des, 4.0), floor(des / 4.0)) + clamp(vec2(UV2.x, UV2.y - 10.0), 0.004, 0.996)) / vec2(4.0, 8.0);
+  if (UV2.y > 0.5 && (zb - floor(zb / 128.0) * 128.0 < 63.5 || abs(pic - sides_on) > 0.5 || (pic < 0.5 && abs(UV2.y - 1.0 - trade) > 0.5))) POSITION = vec4(2.0, 2.0, 2.0, 1.0);   // another trade's letters: all three corners at one place
 }
 void fragment() {
   float k = floor(vA.w + 0.5), bits = floor(vD.w + 0.5), brake = mod(bits, 2.0), ind = mod(floor(bits / 2.0), 4.0), head = mod(floor(bits / 8.0), 2.0), beacon = mod(floor(bits / 32.0), 2.0), t = TIME + vB.w;
@@ -57,6 +62,7 @@ void fragment() {
     else if (k < 12.5) { m.alb = vec3(0.6); m.rough = 0.15; m.coat = 1.0; }
     else if (k < 13.5) { m.alb = dot(vC, vec3(0.3, 0.6, 0.1)) > 0.45 ? vec3(0.012, 0.012, 0.016) : vec3(0.80, 0.78, 0.72); m.coat = 0.6; }   // the trade's name
     else if (k < 14.5) { m.alb = mix(vec3(0.02), vec3(0.07, 0.06, 0.05), dirt); m.rough = 0.9; }                                 // underneath
+    else if (k > 16.5) { m.alb = mix(tr_lin(texture(sideTex, vS).rgb) * SIDE_PRINT, vec3(0.12, 0.108, 0.09), low * 0.7); m.rough = 0.42; m.coat = 0.5; }
     else if (k > 15.5) { m.alb = tr_lin(vB.rgb) * 0.6; m.rough = 0.3; m.coat = 1.0; glow = tr_lin(vB.rgb) * mix(0.25, 0.9, tr_night); }   // a taxi's sign
     else { m.alb = vec3(0.62, 0.63, 0.64) * (1.0 - 0.3 * low); m.rough = 0.3; m.metal = 1.0; m.mirror = 0.4; }                   // bright metal
     if (WEAR_ON > 0.5) { if (k < 4.5) { vec3 bend; cw_skin(m, cw, vA.xyz, normalize(vL), k < 3.5 ? 1.0 : 0.0, 0.0, far, bend); if (dot(bend, bend) > 1e-6) ng = normalize(ng + vX * bend.x + vY * bend.y + vZ * bend.z); } else if (k > 5.5 && k < 7.5) cw_wheel(m, cw, step(6.5, k), 1.0); }

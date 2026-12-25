@@ -432,6 +432,7 @@ struct CarFleet::Impl {
       int x = (int)((h >> 8) % (uint32_t)total);
       const MixRow* pick = nullptr;
       for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].w; if (x < 0) { pick = &mix[i]; break; } }
+      if (static const bool trucks = std::getenv("GP_TRUCKS") != nullptr; trucks && !v.taxi) { static const MixRow T[] = {{"boxtruck", 1, "delivery"}, {"stepvan", 1, "delivery"}, {"truckus", 1, "delivery"}, {"trucheu", 1, "delivery"}}; pick = &T[(h >> 8) % 4]; }   // (test: every car a delivery, to look at their sides)
       livery = pick->livery;
       spec = ck::randomSpec(pick->arch, seed, livery);
       if (livery != "none") {  // the region's dress (street-fleet.ts:73 SF_DRESS, paris/cars.ts:33 dress)
@@ -555,7 +556,7 @@ CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker(); if (gq::cfg().carModels) I->real.start(geo::datafs::root(), I->paris ? FR_TRADES : SF_TRADES); else I->real.stage = -1;
+  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") ? "" : I->paris ? "sides-fr.webp" : "sides-sf.webp", I->real.start(geo::datafs::root(), I->paris ? FR_TRADES : SF_TRADES); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 
@@ -692,7 +693,8 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
     m.wheelN++;
   }
   { const bool lt = t.spec.text && !t.spec.text->empty(); const double d = std::hypot(pose.x - m.camX, pose.z - m.camZ);
-    if (!m.haveNear || (lt && !m.nearLetters) || (lt == m.nearLetters && d < m.nearD)) { m.haveNear = true; m.nearLetters = lt; m.nearD = d; m.nearX = pose.x; m.nearY = pose.y; m.nearZ = pose.z; m.nearH = pose.yaw; } }
+    if (!m.haveNear || (lt && !m.nearLetters) || (lt == m.nearLetters && d < m.nearD)) { m.haveNear = true; m.nearLetters = lt; m.nearD = d; m.nearX = pose.x; m.nearY = pose.y; m.nearZ = pose.z; m.nearH = pose.yaw;
+      if (static const bool say = std::getenv("GP_CARCAM") != nullptr; say) { static double last = -9; const double now = Time::get_singleton()->get_ticks_msec() / 1000.0; if (now - last > 2) { last = now; std::fprintf(stderr, "CARCAM id %d %s body %d trade %d bits %d far %.0f at %.0f,%.1f,%.0f sides %d\n", (int)v.id, t.spec.text ? t.spec.text->c_str() : "-", t.real, t.trade, bits & 127, d, pose.x, pose.y, pose.z, (int)m.real.sidesTex.is_valid()); } } } }
   m.nearN++;
   return done(true);
 }

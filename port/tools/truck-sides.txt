@@ -1,0 +1,65 @@
+# truck sides (owner, 24 Dec: 50 and more, not the same eight): city | id | company, invented | its line | side the words stand on | what the picture shows, its ground
+sf | bread | Foggy Loaf | Sourdough before sunrise | left | crusty sourdough loaves and a torn round loaf on a floured dark table, plain deep brown
+sf | fish | Pier & Tide | Landed this morning | right | a whole wild salmon, a crab and lemons on crushed ice, plain sea blue
+sf | milk | Clover Hollow | Milk, the short way | left | fresh milk splashing into a glass bottle, plain pale sky blue
+sf | pizza | Slope Street Pizza | Uphill. Still hot. | right | a blistered pizza with a slice pulled away, cheese strings, plain tomato red
+sf | flowers | Petal Freight | Handle with bees | left | a generous bunch of peonies, ranunculus and eucalyptus, plain blush pink
+sf | produce | Good Row Farms | Picked, packed, here | right | heirloom tomatoes, artichokes and citrus heaped in a row, water drops, plain leaf green
+sf | moving | Two Flights Up | Movers who like stairs | left | neatly stacked cardboard boxes, a floor lamp and a house plant, plain warm yellow
+sf | icecream | Cold Fog Creamery | Summer, eventually | right | three scoops of ice cream in a waffle cone, one starting to drip, plain mint green
+sf | coffee | Night Shift Roasters | Awake since four | left | glossy roasted coffee beans pouring from a steel scoop, plain burnt orange
+sf | tortillas | Dos Comales | Warm by the dozen | right | a stack of steaming corn tortillas in a woven cloth, plain turquoise
+sf | dumplings | Little Steam | Pleated by hand | left | dumplings in a bamboo steamer, wisps of steam, plain vermilion red
+sf | noodles | Long Pull Noodles | No short answers | right | fresh wheat noodles lifted high by chopsticks, plain black
+sf | tofu | Soft Corner Tofu | Quietly excellent | left | a trembling block of silken tofu with spring onion, plain pale jade
+sf | oysters | Halfshell Bros. | Shuck now, talk later | right | opened oysters with lemon on ice, plain slate grey
+sf | avocado | Ripe by Friday | We check. Gently. | left | halved avocados in a pattern, one with its stone, plain pale yellow
+sf | citrus | Sunday Citrus | Peel something | right | cut oranges, grapefruit and lemons seen from close, plain bright orange
+sf | strawberries | Red Row Berries | Gone by Tuesday | left | a heap of ripe strawberries with leaves, plain cream
+sf | honey | Rooftop Bees | Local traffic only | right | honey running from a wooden dipper, plain amber
+sf | cheese | Fern Valley Cheese | Aged. Like the van. | left | a cut wheel of cheese with a crumbling edge, plain forest green
+sf | eggs | Speckled Hen | Good morning, dozens | right | brown and blue eggs in a straw nest, plain light blue
+sf | chocolate | Dark Harbor Chocolate | For emergencies | left | broken slabs of dark chocolate with cocoa nibs, plain deep plum
+sf | donuts | Round Trip Donuts | There and back again | right | glazed ring donuts stacked in a leaning tower, plain hot pink
+sf | kombucha | Slow Fizz | Alive and on time | left | amber sparkling tea in a glass with ginger slices, plain lime green
+sf | plants | Leaf Lift | Caution: oxygen | right | big monstera and fern leaves crowded together, plain terracotta
+sf | laundry | Fold & Co. | Clean sheets, clean slate | left | a tall stack of folded white towels, plain powder blue
+sf | piano | Grand Haul Pianos | Careful on C sharp | right | the open lid and strings of a black grand piano, plain ivory
+sf | bikes | Spoke Too Soon | Repairs that roll up | left | a gleaming bicycle wheel and chain ring, plain cobalt blue
+sf | surf | Cold Water Boards | Wetsuits by Thursday | right | coloured surfboards standing side by side, plain sand
+sf | books | Second Chapter Books | Heavy reading | left | a leaning stack of old cloth-bound books, plain dark teal
+sf | ceramics | Kiln Hill | Mostly unbroken | right | hand-thrown glazed bowls in a row, plain clay pink
+sf | paint | Bay Window Paints | Forty kinds of white | left | thick ribbons of coloured paint flowing side by side, plain white
+sf | dogs | Wag Wagon | Baths for good dogs | right | a wet curly dog with foam on its head looking up, plain aqua
+fr | pain | Maison Levain-Doux | Debout avant vous | left | baguettes and a country loaf in a wicker basket, flour dust, plain cream
+fr | poisson | La Belle Marée d'Yvonne | Du port à la porte | right | a sea bream and samphire on crushed ice, plain deep navy
+fr | fromage | Les Affinés | Ça sent bon la route | left | a ripe soft cheese, a hard cheese wedge and a blue cheese on slate with grapes, plain dark green
+fr | fleurs | Tige & Pétale | Fraîches du matin | right | tulips, mimosa and anemones wrapped in brown paper, plain lilac
+fr | primeur | Le Bon Cageot | La saison, rien d'autre | left | cherries, leeks, radishes and apricots heaped in a row, plain pale green
+fr | boucherie | Boucherie Tournebroche | Bien ficelé | right | a tied roast with rosemary and garlic on butcher paper, plain burgundy
+fr | livraison | Vite & Doucement | Fragile, nous aussi | left | brown paper parcels tied with string on a hand cart, plain ochre
+fr | vins | Cave des Deux Ponts | Livré debout, servi assis | right | two unlabelled wine bottles, a glass of red wine and grapes, plain dark wine red
+fr | croissants | Feuille à Feuille | Vingt-sept couches | left | golden croissants with flaking layers, plain butter yellow
+fr | macarons | Petits Ronds | Un de chaque | right | macarons of many colours in a curved line, plain pale pink
+fr | glaces | Glacier Boréal | Il fait toujours beau | left | scoops of sorbet in a silver cup, plain ice blue
+fr | cafe | Brûlerie du Canal | Serré, s'il vous plaît | right | an espresso with dense crema and scattered beans, plain rust red
+fr | chocolat | Cacao Minuit | Noir, c'est noir | left | dark chocolate truffles dusted with cocoa, plain chocolate brown
+fr | huitres | L'Écaille Bleue | Ouvertes le dimanche | right | a platter of oysters with lemon and seaweed, plain pearl grey
+fr | champignons | Sous-Bois | Cueillis à l'aube | left | chanterelles and ceps with moss, plain dark moss green
+fr | tomates | Tomates & Cie | Rouges de plaisir | right | ribbed tomatoes of several colours with basil, plain sky blue
+fr | melons | Le Melon Roule | Mûr à point | left | halved orange-fleshed melons, plain light green
+fr | miel | Miel des Toits | Butiné au sixième | right | a honeycomb dripping golden honey, plain warm grey
+fr | olives | Sud Express Olives | Le soleil en bocal | left | green and black olives with oil and thyme, plain terracotta
+fr | epices | Comptoir du Safran | Ça réveille | right | cones of bright spices side by side, plain deep purple
+fr | couscous | La Bonne Semoule | Servez-vous encore | left | couscous with vegetables and chickpeas in a painted dish, plain cobalt blue
+fr | crepes | Crêpes Ker Lann | Beurre salé, bien sûr | right | a folded lace-edged crepe with melting butter, plain navy
+fr | confiture | Confitures Mamette | Le pot est vide ? | left | open jam jars with apricots and raspberries, plain gingham red
+fr | lait | Crèmerie du Pré Long | Tout est dans le pré | right | a jug pouring thick cream, plain grass green
+fr | the | Thés de la Rive | Trois minutes, pas plus | left | loose tea leaves and a steaming glass of tea, plain sage
+fr | linge | Blanchisserie Colombe | Propre comme un dimanche | right | white linen sheets billowing on a line, plain pale blue
+fr | demenagement | Déménagements Costaud | Même le piano | left | an armchair, boxes and a standing lamp stacked high, plain mustard yellow
+fr | luthier | Atelier Quatre Cordes | Accordé à l'arrivée | right | a violin body with warm varnish seen close, plain dark green
+fr | librairie | Trois Petits Points | Des livres en route… | left | old paperbacks stacked in a spiral, plain coral
+fr | velos | Cycles Pignon Libre | On répare sur place | right | a polished vintage bicycle handlebar and bell, plain light turquoise
+fr | jardin | Jardins Suspendus | Attention, ça pousse | left | lavender and box plants in clay pots, plain pale lavender
+fr | marionnettes | Théâtre Ficelle | Tournée générale | right | wooden string puppets with painted costumes, plain theatre red
