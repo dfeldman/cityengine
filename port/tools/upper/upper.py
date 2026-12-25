@@ -118,12 +118,12 @@ if sys.argv[1]=='judge':
         if o2 and len(o2)<len(out): write(W+i+'.bin',o2,[i] if rough else []); pickle.dump((a,b,w,o2,rough),open(W+i+'.pk','wb')); sys.exit(5)
     where=['%.6f,%.6f'%A[k][:2] for k in c['where'][:2]]; pickle.dump((a,b,w,out,rough,c,wc,len(Z)),open(W+i+'.pk2','wb')); print(i[-2:],'a',f(a),'| b',f(b),w,'| c',f(c),wc,len(out),where)
 if sys.argv[1]=='final':        # only what is on; OFF=ids: switched off by eye
-    out={}; rough=[]; t=open(W+'table.txt','w'); eye=os.environ.get('OFF','').split()
+    seen=[tuple(map(float,x.split()[0].split(','))) for x in open(os.path.dirname(os.path.abspath(__file__))+'/off.txt') if x.strip()]; out={}; rough=[]; t=open(W+'table.txt','w'); eye=os.environ.get('OFF','').split()
     for l in lids():
         i=l['id']
         if not os.path.exists(W+i+'.pk2'): print('missing',i); continue
         a,b,w,o,r,c,wc,n=pickle.load(open(W+i+'.pk2','rb'))
-        if i[-2:] in eye: wc=wc+['by hand or a neighbour']; w=w+['by hand or a neighbour']; r=True
+        if i[-2:] in eye or any(math.hypot((q[0]-l['ll'][0])*111e3,(q[1]-l['ll'][1])*73e3)<40 for q in seen): wc=wc+['by hand or a neighbour']; w=w+['by hand or a neighbour']; r=True
         if not wc: out.update(o)
         if r: rough.append(i)
         t.write('%s | %.6f,%.6f %s | %d | %s | %s | %s | %s | %s\n'%(i[-2:],*l['ll'],l['name'],l['m2'],f(a),f(b),f(c),'off: '+', '.join(w) if r else 'on','off: '+', '.join(wc) if wc else 'on, %d cells'%len(o)))
