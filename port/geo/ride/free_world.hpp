@@ -130,8 +130,13 @@ inline std::unique_ptr<FreeTile> makeFreeTile(const TileData& t) {
   for (const auto* bs : {&t.buildings, &t.claimedBuildings}) for (const PackedBuilding& b : *bs) ring(b.ring, b.holes, b.baseY.value_or(NAN), b.minHeight.value_or(0), b.height.value_or(b.levels.value_or(4) * 3.2), false);
   for (const TileArea& a : t.areas) if (a.kind == "water") ring(a.ring, a.holes, NAN, 0, 0, true); else if (a.kind == "paved") ring(a.ring, a.holes, NAN, 0, 0, false, true);
   auto tree = [&](double x, double z, double h, double y, int form) { { double r, lo; leavesOf(form, r, lo); f.veils.push_back({(float)x, (float)z, (float)(r * h), (float)(lo * h), (float)h, y}); } f.posts.push_back({(float)x, (float)z, (float)TRUNK_R, 3, y}); f.crowns.push_back({(float)x, (float)z, (float)std::max(1.0, h * CROWN_R), (float)std::max(CROWN_LEAST, h * CROWN_FROM), (float)std::max(CROWN_LEAST + 0.5, h), y}); };
-  for (const veg::Planting& p : veg::unpackPlantings(t.plantings, t.plantingY ? &*t.plantingY : nullptr)) tree(p.x, p.z, p.height, p.y ? *p.y : p.ground.value_or(NAN), p.form);
+  for (const veg::Planting& p : veg::offPaths(veg::unpackPlantings(t.plantings, t.plantingY ? &*t.plantingY : nullptr), t.edges)) tree(p.x, p.z, p.height, p.y ? *p.y : p.ground.value_or(NAN), p.form);
   land::solids(t.key, [&](const Flat& r, double high) { ring(r, {}, NAN, 0, high, false); });   // (port) containers and masts
+  if (t.key == "-17,1") for (const PackedEdge& e : t.edges) if (e.name && e.name->find("Trocad") != std::string::npos) {   // (port) Foch's stone, place du Trocadéro: the bike goes round it
+    const double cx = -3273.2, cz = 263.4, ux = 0.676, uz = -0.737; Flat r;   // its middle and long axis (landmarks/paris_foch.hpp)
+    for (auto& q : {std::pair<double, double>{3.6, -2.3}, {3.6, 2.3}, {-3.7, 2.3}, {-3.7, -2.3}}) { r.push_back(cx + q.first * ux - q.second * uz); r.push_back(cz + q.first * uz + q.second * ux); }
+    ring(r, {}, NAN, 0, 4, false); break;
+  }
   for (const PackedFurniture& q : t.furniture) {
     const bool big = q.kind == "kiosk" || q.kind == "sanisette" || q.kind == "statue" || q.kind == "fountain" || q.kind == "column" || q.kind == "recycling" || q.shelter;
     if (q.kind == "metro" || q.kind == "tramstop" || q.kind == "stop" || q.kind == "bikeparking" || q.kind == "motoparking" || q.kind == "market") continue;   // (open ground, or a thing of many parts)

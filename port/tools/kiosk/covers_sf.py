@@ -16,6 +16,7 @@ The Harbor Ledger|playfairdisplay|Crab Season Starts on Time|Boats leave before 
 s = s.replace('H = os.path.dirname(os.path.abspath(__file__))', f'H = {PICS!r}').replace("P = os.path.realpath(H + '/../../..')", f'P = {os.path.realpath(H0 + "/../..")!r}')
 s = re.sub(r"T = '''.*?'''\.split\('\\n'\)", lambda m: 'T = ' + repr(TT), s, flags=re.S); s = re.sub(r"N = '''.*?'''\.split\('\\n'\)", lambda m: 'N = ' + repr(NN.split('\n')), s, flags=re.S)
 s = re.sub(r"'(\d),(\d\d) €'", lambda m: f"'${int(m[1]) + 3}.{m[2][0]}9'", s); s = s.replace('Mensuel', 'Monthly').replace('Bimestriel', 'Quarterly').replace('Hebdomadaire', 'Weekly').replace('N° ', 'No. ').replace('Quotidien', 'Daily').replace('Décembre', 'December').replace('Janvier', 'January').replace('Hiver', 'Winter')
+s = s.replace("'greatvibes' if k in (0, 2) else 'cinzel', 430, 92 if k in (0, 2) else 60", "'playfairdisplay', 430, 80")   # plain serif signs: a script NEWS was hard to read
 s = re.sub(r"Jeudi 24 déc\w*", 'Thursday, December 24', s); s = s.replace("('Presse', 'Journaux', 'Presse', 'Revues', 'Cartes postales', 'Plans de Paris')", "('NEWS', 'FLOWERS', 'COFFEE', 'SOUVENIRS', 'MAGAZINES', 'MAPS')")
 s = re.sub(r"src = \(\[.*?\]\)\[k\]", "src = (['br1', 'vic1', 'br2', 'cable1', 'pier1', 'nat1', 'nat2', 'rail1', 'gard2', 'sail1', 'surf1', 'hike1'], ['br2', 'pier1', 'cable1', 'br1', 'wine1', 'vic1', 'surf2', 'hike2', 'trav1', 'cyc2', 'dog1', 'news3'])[k]", s, flags=re.S)
 GO = ['flo1', 'flo2', 'flo3', 'flo4', 'sna1', 'sna2', 'cof1', 'cof2', 'sou1', 'sou2', 'sou3', 'br1', 'br2', 'vic1', 'pier1']

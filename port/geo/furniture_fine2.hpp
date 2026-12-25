@@ -100,7 +100,7 @@ constexpr double PG[3] = {.075, .19, .135};   // the city's dark green
 /** the news kiosk after Davioud: eight-sided, four broad faces and four narrow, an open bay with its two wings toward +z, gilt signs under the cornice, a crest of scallops, the scaled dome on its drum and a lantern, 4 m. What it sells, the signs and the posters: kiosk_racks.hpp */
 inline void parisKiosk(Piece& m) {
   using namespace geo::newskiosk;
-  const Mat g = m.look(PAINTED, PG[0], PG[1], PG[2]), g2 = m.look(PAINTED, .10, .25, .18), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .42, .36, .27), w = m.look(WOOD, .40, .27, .16), go = m.look(STEEL, .62, .47, .18), st = m.look(STEEL, .5, .5, .5); const bool n = m.near(); const double A = M_PI / 4;
+  const Mat g = m.look(PAINTED, .105, .265, .19), g2 = m.look(PAINTED, .14, .33, .24), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .42, .36, .27), w = m.look(WOOD, .40, .27, .16), go = m.look(STEEL, .62, .47, .18), st = m.look(STEEL, .5, .5, .5); const bool n = m.near(); const double A = M_PI / 4;
   const auto ring = [&](double d, double y) { Piece::Path p; const double q = HALF + d, l = LONG + d * .4142; for (int k = 0; k < 4; k++) { const double a = k * M_PI / 2, c = std::cos(a), s = std::sin(a); for (double e : {-l, l}) p.push_back({e * c + q * s, y, q * c - e * s}); } return p; };
   const auto skirt = [&](double d0, double y0, double d1, double y1, Mat c) { const auto a = ring(d0, y0), b = ring(d1, y1); for (int k = 0; k < 8; k++) { const int j = (k + 1) % 8; P3 nn = unit(cross(a[j] - a[k], b[k] - a[k])); m.face(a[k], a[j], b[j], b[k], nn, c); } };
   skirt(.06, 0, .06, .13, dk); skirt(.06, .13, .0, .17, dk);
@@ -123,7 +123,7 @@ inline void parisKiosk(Piece& m) {
 /** San Francisco's kiosk of 1995 (the city's papers: round, 5'5" across, 14'4" high, green enamel with gold accents, fluting, a turret with its knob, three lit panels): open, two doors swung wide, it is a newsstand toward +z; shut, a column of posters */
 inline void sfKiosk(Piece& m, bool open) {
   using namespace geo::newskiosk::sf;
-  const Mat g = m.look(PAINTED, .055, .165, .115), g2 = m.look(PAINTED, .075, .21, .15), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .40, .37, .30), go = m.look(STEEL, .66, .50, .19), w = m.look(WOOD, .36, .24, .15); const bool n = m.near(); const int sg = n ? 32 : 12;
+  const Mat g = m.look(PAINTED, .10, .30, .21), g2 = m.look(PAINTED, .13, .37, .26), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .40, .37, .30), go = m.look(STEEL, .66, .50, .19), w = m.look(WOOD, .36, .24, .15); const bool n = m.near(); const int sg = n ? 32 : 12;
   const auto arc = [&](double a0, double a1, double r, double y0, double y1, double sgn, Mat c) { const int N = std::max(2, (int)std::ceil((a1 - a0) / (2 * M_PI) * sg)); for (int k = 0; k < N; k++) { const double p = a0 + (a1 - a0) * k / N, q = a0 + (a1 - a0) * (k + 1) / N; const P3 A{r * std::sin(p), y0, r * std::cos(p)}, B{r * std::sin(q), y0, r * std::cos(q)}, C{B.x, y1, B.z}, D{A.x, y1, A.z}; const P3 nn{sgn * std::sin((p + q) / 2), 0, sgn * std::cos((p + q) / 2)}; if (sgn > 0) m.face(A, B, C, D, nn, c); else m.face(B, A, D, C, nn, c); } };
   m.turned({0, 0, 0}, {{0, R + .06}, {.12, R + .06}, {.15, R + .02}, {.20, R}}, sg, dk); const double top = 3.42;
   if (!open) arc(0, 2 * M_PI, R, .18, top, 1, g);

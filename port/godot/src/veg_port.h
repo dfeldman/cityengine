@@ -92,10 +92,10 @@ TUNE(double, KERB_KEEP, 0.3); TUNE(int, TWO_LEVELS, 420);   // free round kerbs,
 TUNE(double, GARDEN_CELL, 28); TUNE(double, LOD_A, 19); TUNE(double, LOD_B, 42); TUNE(double, ROCK_A, 22); TUNE(double, ROCK_B, 55);   // named rocks and boulders: changes of level, m (they were drawn at the finest one at every distance)
    // garden_kit.hpp: cell of a group, first and second change of level, m
 // ---- worker output ------------------------------------------------------------------------------------------------------------------
-/** where a tree model's vertices are: height, distance from the trunk's axis (some thousand of each part): night_lights_port.h hangs its strings on that outline */
-struct Outlines { std::mutex mu; std::map<const void*, std::vector<std::pair<float, float>>> of; };
+/** where a tree model's vertices are: height, distance from the trunk's axis, side (some thousand of each part): night_lights_port.h hangs its strings on that outline */
+struct Outlines { std::mutex mu; std::map<const void*, std::vector<std::array<float, 3>>> of; };
 inline Outlines& outlines() { static Outlines o; return o; }
-inline void outline(const void* mesh, const PackedVector3Array& p) { Outlines& o = outlines(); std::lock_guard<std::mutex> g(o.mu); auto& v = o.of[mesh]; const int64_t n = p.size(), step = std::max<int64_t>(1, n / 3000); for (int64_t i = 0; i < n; i += step) { const Vector3& q = p.ptr()[i]; v.push_back({(float)q.y, (float)std::hypot(q.x, q.z)}); } }
+inline void outline(const void* mesh, const PackedVector3Array& p) { Outlines& o = outlines(); std::lock_guard<std::mutex> g(o.mu); auto& v = o.of[mesh]; const int64_t n = p.size(), step = std::max<int64_t>(1, n / 3000); for (int64_t i = 0; i < n; i += step) { const Vector3& q = p.ptr()[i]; v.push_back({(float)q.y, (float)std::hypot(q.x, q.z), (float)std::atan2(q.x, q.z)}); } }
 struct Group {
   Ref<ArrayMesh> mesh; double ox = 0, oz = 0; float rb = 0, re = 0; PackedFloat32Array buf; int n = 0; int tier = 0; int kind = 0;  // kind 0 tree, 1 palm, 2 plant, 3 crown / core
   std::string name; int tris = 0;
@@ -548,7 +548,7 @@ class VegShared {
     };
     // trees and palms: seat on the terrain, then every tier from the same matrices (a tree is in all three tiers' groups; the visibility range picks one)
     if (C.trees || C.palms) {
-      std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness));
+      std::vector<geo::veg::Planting> ps = veg.cleared(geo::veg::offPaths(geo::veg::thicken(geo::veg::unpackPlantings(td.plantings, td.plantingY ? &*td.plantingY : nullptr), td.edges, veg.thickness), td.edges));
       // game.ts:1864 quays.plantWith -> vegetation.ts:241 setTrees(`quays:${key}`): the lower quays' plane trees, cleared but not thickened (TileGround::quayTrees, x z height spin park)
       if (quayTrees && quayTrees->size() >= 5) {
         std::vector<geo::veg::Planting> qp;

@@ -113,6 +113,34 @@ inline std::vector<Planting> thicken(const std::vector<Planting>& ps, const std:
   return out;
 }
 
+// (port) No trunk on a path or cycleway. A tree there steps to the way's edge, or goes if the edge is another way or a roadway. A street tree beside a
+// roadway (its pit) stays where it is mapped, footway or not.
+TUNE(bool, TREES_OFF_PATHS, true); TUNE(double, TREE_PATH_ROOM, 0.3); TUNE(double, TREE_PATH_STEP, 0.5); TUNE(double, TREE_PIT_REACH, 0.5);
+inline std::vector<Planting> offPaths(std::vector<Planting> ps, const std::vector<PackedEdge>& edges, int* moved = nullptr, int* gone = nullptr) {
+  if (!TREES_OFF_PATHS || ps.empty() || edges.empty()) return ps;
+  std::vector<PackedEdge> paths, roads;
+  for (const PackedEdge& e : edges) { if (e.foot || e.kind == "cycleway") paths.push_back(e); if (!e.foot && e.kind != "cycleway") roads.push_back(e); }
+  if (paths.empty()) return ps;
+  const Carriageways way(paths, true), road(roads);
+  std::vector<Planting> out; out.reserve(ps.size());
+  for (Planting p : ps) {
+    if (!way.inside(p.x, p.z, TREE_PATH_ROOM) || (!p.park && road.onPaving(p.x, p.z, TREE_PIT_REACH))) { out.push_back(p); continue; }
+    bool placed = false;
+    for (const CwNear& n : way.near(p.x, p.z)) {   // out of the way it is on, to the side it already leans to
+      if (n.d >= n.s->half + TREE_PATH_ROOM) continue;
+      const double dx = n.s->bx - n.s->ax, dz = n.s->bz - n.s->az, L2 = dx * dx + dz * dz;
+      const double t = jsMax(0, jsMin(1, ((p.x - n.s->ax) * dx + (p.z - n.s->az) * dz) / L2));
+      const double fx = n.s->ax + t * dx, fz = n.s->az + t * dz, L = std::sqrt(L2);
+      double ux = n.d > 0.05 ? (p.x - fx) / n.d : -dz / L, uz = n.d > 0.05 ? (p.z - fz) / n.d : dx / L;
+      const double x = fx + ux * (n.s->half + TREE_PATH_STEP), z = fz + uz * (n.s->half + TREE_PATH_STEP);
+      if (!way.inside(x, z, TREE_PATH_ROOM) && !road.inside(x, z, TREE_PATH_ROOM)) { p.x = x; p.z = z; placed = true; }
+      break;
+    }
+    if (placed) { if (moved) ++*moved; out.push_back(p); } else if (gone) ++*gone;
+  }
+  return out;
+}
+
 // ---- flora.ts
 using Spec = std::vector<std::pair<std::string, double>>;
 struct Flora {
@@ -320,7 +348,7 @@ class Vegetation {
 
   // render/vegetation.ts:173 layer().build: unpack, thicken, clear
   void build(const std::string& key, const TileData& tile) {
-    std::vector<Planting> ps = cleared(thicken(unpackPlantings(tile.plantings, tile.plantingY ? &*tile.plantingY : nullptr), tile.edges, thickness));
+    std::vector<Planting> ps = cleared(offPaths(thicken(unpackPlantings(tile.plantings, tile.plantingY ? &*tile.plantingY : nullptr), tile.edges, thickness), tile.edges));
     for (auto& kv : byTile) if (kv.first == key) { kv.second = ps; return; }
     byTile.push_back({key, ps});
   }

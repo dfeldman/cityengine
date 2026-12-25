@@ -48,6 +48,11 @@ struct StructureStyle {
   std::optional<std::vector<double>> wetSpans, spans, pierAt;
   std::optional<double> width, depth, pier;
   bool figures = false, horsemen = false, nymphs = false, freewayDeck = false;
+  // a stone arcade by the bridge's own measurements (each opening, the piers, centred `shift` m off the middle, springing over the river)
+  struct Arcade { std::vector<double> spans; double pier, shift, spring, crown; };
+  std::optional<Arcade> arcade;
+  std::optional<double> cutwaterTop, capTop;   // cutwater faces / cap, as shares of the arch's rise over the springing
+  bool pilasters = false, hydroScale = false;
 };
 
 inline StructureStyle styleFromJson(const Json& j) {
@@ -67,6 +72,8 @@ inline StructureStyle styleFromJson(const Json& j) {
   if (const Json* p = j.find("metroArch"); p && p->type == Json::Obj) s.metroArch = (*p)["shift"].n;
   s.wetSpans = vec("wetSpans"); s.spans = vec("spans"); s.pierAt = vec("pierAt");
   s.width = num("width"); s.depth = num("depth"); s.pier = num("pier");
+  if (const Json* p = j.find("arcade"); p && p->type == Json::Obj) { StructureStyle::Arcade A{{}, (*p)["pier"].n, (*p)["shift"].n, (*p)["spring"].n, (*p)["crown"].n}; for (const Json& e : (*p)["spans"].a) A.spans.push_back(e.n); s.arcade = std::move(A); }
+  s.cutwaterTop = num("cutwaterTop"); s.capTop = num("capTop"); s.pilasters = flag("pilasters"); s.hydroScale = flag("hydroScale");
   s.figures = flag("figures"); s.horsemen = flag("horsemen"); s.nymphs = flag("nymphs"); s.freewayDeck = flag("freewayDeck");
   return s;
 }
@@ -737,9 +744,24 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
 
   struct Arch { double a, b, spring, rise; };
   std::vector<Arch> arches;
-  struct Pier { double s, w, spring; };
+  struct Pier { double s, w, spring; std::optional<double> rise = {}; };
   std::vector<Pier> piers;
-  if (style.kind != "girder") {
+  if (style.arcade) {   // laid out by its own measurements: centred on the structure, sprung over the river's surface under it
+    const auto& A = *style.arcade;
+    double total = ((double)A.spans.size() - 1) * A.pier; for (double v : A.spans) total += v;
+    double a = L / 2 + A.shift - total / 2, water = INFINITY, ground = INFINITY;
+    for (double s = jsMax(0, a); s <= jsMin(L, a + total); s += 1) { ground = jsMin(ground, under(s)); if (wetUnder(s)) water = jsMin(water, under(s)); }
+    const double spring = (water < INFINITY ? water : ground) + A.spring;
+    for (size_t i = 0; i < A.spans.size(); i++) {
+      const double w = A.spans[i], bb = a + w;
+      double deckMin = INFINITY;
+      for (int t = 0; t <= 12; t++) deckMin = jsMin(deckMin, top(a + ((bb - a) * t) / 12));
+      const double rise = jsMax(0.8, jsMin((w / 2) * (style.rise ? *style.rise : 0.5), deckMin - A.crown - spring));
+      arches.push_back({a, bb, spring, rise});
+      if (i > 0) piers.push_back({a - A.pier / 2, A.pier, spring, jsMin(rise, arches[i - 1].rise)});
+      a = bb + A.pier;
+    }
+  } else if (style.kind != "girder") {
     double total = 0;
     for (const Open& q : spans) total = total + (q.b - q.a);
     const double want = style.spans ? (double)style.spans->size() : style.arches ? *style.arches : jsMax(1, jsRound(total / (style.span ? *style.span : 28)));
@@ -783,6 +805,8 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
     const double f = style.shape == "segment" ? 1 - u * u : std::sqrt(jsMax(0, 1 - u * u));
     return jsMin(top(s) - 0.75, q.spring + q.rise * f);
   };
+  // is the arch's soffit under the ground there, across the whole width (an arch run into a quay)?
+  auto buried = [&](const Arch& q, double s) { return under(s) > intrados(q, s) + 0.2; };
   auto bottom = [&](double s) -> double { const Arch* q = archAt(s); return q ? jsMax(intrados(*q, s), under(s)) : under(s) - 0.5; };
 
   const double step = 0.5;
@@ -828,6 +852,7 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       double round_ = 0;
       for (double s = q.a; s < q.b - 1e-6; s += step / 2) {
         const double s1 = jsMin(q.b, s + step / 2);
+        if (style.arcade && buried(q, (s + s1) / 2)) continue;   // no soffit inside a quay
         quad({at(s, -hw, intrados(q, s)), at(s1, -hw, intrados(q, s1)), at(s1, hw, intrados(q, s1)), at(s, hw, intrados(q, s))}, {0, -1, 0}, lighter(stone, ROUND_VAULTS ? 0.8 : 0.6));
         if (ROUND_VAULTS) { const size_t v0 = out.positions.size() / 3 - 4; const double y0 = intrados(q, s), y1 = intrados(q, s1), l = std::hypot(s1 - s, y1 - y0);   // (port) rounded, its stones laid along the curve: shaders/under.gdshaderinc
           const auto nr = [&](double t) { const double e = 0.05, d = (intrados(q, jsMin(q.b, t + e)) - intrados(q, jsMax(q.a, t - e))) / jsMax(1e-6, jsMin(q.b, t + e) - jsMax(q.a, t - e)), k = std::hypot(1.0, d); return V3{ux * d / k, -1 / k, uz * d / k}; };
@@ -835,6 +860,13 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
       }
     }
   }
+  if (style.arcade) for (const Arch& q : arches)   // ...and walled up at the quay's face, from under the river to the soffit
+    for (double s = q.a + step; s < q.b - 1e-6; s += step) {
+      const bool was = buried(q, s - step), is = buried(q, s);
+      if (was == is) continue;
+      const double dir = is ? -1 : 1, y0 = q.spring - 2, y1 = intrados(q, s);
+      quad({at(s, -hw, y0), at(s, hw, y0), at(s, hw, y1), at(s, -hw, y1)}, {ux * dir, 0, uz * dir}, lighter(stone, 0.8));
+    }
   if (style.kind == "iron") {
     const double nr = jsMax(2, style.ribs ? *style.ribs : 4);
     for (const Arch& q : arches) {
@@ -866,17 +898,36 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
     if (style.kind == "iron") for (double side : {-1.0, 1.0}) quad({at(a, side * hw, g), at(bb, side * hw, g), at(bb, side * hw, yTop), at(a, side * hw, yTop)}, n0(side), stone);
     if (!style.cutwater.empty() && style.cutwater != "none") {
       for (double side : {-1.0, 1.0}) {
-        const double y1 = jsMin(yTop, p.spring + 1.2);
+        const double y1 = style.cutwaterTop ? p.spring + *style.cutwaterTop * p.rise.value_or(4) : jsMin(yTop, p.spring + 1.2);
+        const double capH = style.capTop ? *style.capTop * p.rise.value_or(4) : p.w * 0.55;
         if (style.cutwater == "pointed") {
           const XZ tip = W(p.s, side * (hw + p.w * 0.85)), l = W(a, side * hw), r = W(bb, side * hw);
           for (const auto& uv : {std::pair<XZ, XZ>{l, tip}, {tip, r}}) {
             const XZ u = uv.first, v = uv.second;
-            const double nx = (v.z - u.z) * side, nz = -(v.x - u.x) * side, ln = jsOr1(jsHypot({nx, nz}));
+            const double nx = -(v.z - u.z) * side, nz = (v.x - u.x) * side, ln = jsOr1(jsHypot({nx, nz}));
             quad({V3{u.x, g, u.z}, V3{v.x, g, v.z}, V3{v.x, y1, v.z}, V3{u.x, y1, u.z}}, {nx / ln, 0, nz / ln}, stone);
           }
           const XZ apex = W(p.s, side * hw);
-          quad({V3{l.x, y1, l.z}, V3{tip.x, y1, tip.z}, V3{apex.x, y1 + p.w * 0.55, apex.z}, V3{apex.x, y1 + p.w * 0.55, apex.z}}, {vx * side * 0.6, 0.8, vz * side * 0.6}, lighter(stone, 0.92));
-          quad({V3{tip.x, y1, tip.z}, V3{r.x, y1, r.z}, V3{apex.x, y1 + p.w * 0.55, apex.z}, V3{apex.x, y1 + p.w * 0.55, apex.z}}, {vx * side * 0.6, 0.8, vz * side * 0.6}, lighter(stone, 0.92));
+          // (the cap's two faces, each lit by its own normal; a coping course round its foot)
+          for (const auto& uv : {std::pair<XZ, XZ>{l, tip}, {tip, r}}) {
+            const XZ u = uv.first, v = uv.second;
+            const double e1x = v.x - u.x, e1z = v.z - u.z, e2x = apex.x - u.x, e2z = apex.z - u.z;
+            double cx = -e1z * capH, cy = e1z * e2x - e1x * e2z, cz = e1x * capH;
+            if (cy < 0) { cx = -cx; cy = -cy; cz = -cz; }
+            const double cl = jsOr1(std::hypot(cx, cy, cz));
+            quad({V3{u.x, y1, u.z}, V3{v.x, y1, v.z}, V3{apex.x, y1 + capH, apex.z}, V3{apex.x, y1 + capH, apex.z}}, {cx / cl, cy / cl, cz / cl}, lighter(stone, 0.92));
+            if (!style.capTop) continue;
+            const double fx = -e1z * side, fz = e1x * side, fl = jsOr1(jsHypot({fx, fz})), px = fx / fl * 0.1, pz = fz / fl * 0.1;
+            quad({V3{u.x + px, y1 - 0.3, u.z + pz}, V3{v.x + px, y1 - 0.3, v.z + pz}, V3{v.x + px, y1, v.z + pz}, V3{u.x + px, y1, u.z + pz}}, {fx / fl, 0, fz / fl}, lighter(stone, 1.06));
+            quad({V3{u.x, y1, u.z}, V3{v.x, y1, v.z}, V3{v.x + px, y1, v.z + pz}, V3{u.x + px, y1, u.z + pz}}, {0, 1, 0}, lighter(stone, 1.06));
+          }
+          if (style.hydroScale && (&p == &piers.front() || &p == &piers.back())) {   // the flood gauge: a dark board, a pale tick every metre
+            const XZ u = side < 0 ? l : tip, v = side < 0 ? tip : r;
+            const XZ A0{u.x + (v.x - u.x) * 0.55, u.z + (v.z - u.z) * 0.55}, A1{u.x + (v.x - u.x) * 0.62, u.z + (v.z - u.z) * 0.62};
+            const double nx = -(v.z - u.z) * side, nz = (v.x - u.x) * side, ln = jsOr1(jsHypot({nx, nz})), ox = nx / ln * 0.03, oz = nz / ln * 0.03, wl = g + 0.5;
+            quad({V3{A0.x + ox, wl, A0.z + oz}, V3{A1.x + ox, wl, A1.z + oz}, V3{A1.x + ox, y1 - 0.4, A1.z + oz}, V3{A0.x + ox, y1 - 0.4, A0.z + oz}}, {nx / ln, 0, nz / ln}, Rgb{0.12, 0.13, 0.15});
+            for (double y = wl + 1; y < y1 - 0.5; y += 1) quad({V3{A0.x + ox * 2, y, A0.z + oz * 2}, V3{A1.x + ox * 2, y, A1.z + oz * 2}, V3{A1.x + ox * 2, y + 0.07, A1.z + oz * 2}, V3{A0.x + ox * 2, y + 0.07, A0.z + oz * 2}}, {nx / ln, 0, nz / ln}, Rgb{0.85, 0.85, 0.8});
+          }
         } else {
           const double R = p.w / 2;
           const double seg = 8;
@@ -897,6 +948,10 @@ inline void buildStructure(MeshBuilder& out, const PackedBridge& b, const std::v
             const double w = p.w * 0.22;
             quad({at(p.s - w, side * (hw + 0.04), ny0), at(p.s + w, side * (hw + 0.04), ny0), at(p.s + w, side * (hw + 0.04), ny1), at(p.s - w, side * (hw + 0.04), ny1)}, n0(side), Rgb{0.32, 0.3, 0.27});
           }
+        }
+        if (style.pilasters && style.kind == "stone") {
+          const double y0 = y1 + capH * 0.85, yp = top(p.s) - 0.45;
+          if (yp - y0 > 0.5) blockAt(out, W(p.s, side * hw), y0, yp, p.w * 0.8 / 2, 0.14, ux, uz, lighter(stone, 1.03));
         }
         if (style.medallions) {
           const double y = (top(p.s) + p.spring + (arches.empty() ? 2 : arches[0].rise) * 0.5) / 2;

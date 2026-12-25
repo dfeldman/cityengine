@@ -24,6 +24,8 @@ struct Frame { double x, z, y, nx, nz, s; };
 
 TUNE(double, LAND_END_DY, 0.4); TUNE(double, LAND_END_SINK, 0.3);
 TUNE(bool, DECK_TRIM_ENDS_ONLY, true);
+// (port) raised roads this wide get a road surface and lines; DECK_LANES_WIDE and up, a lane line each side of the middle one
+TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045);
 TUNE(double, EMBANKMENT, 3.5);
 TUNE(double, WALK_POST_EVERY, 1.5); TUNE(double, WALK_GLAZED_H, 2.6);
 inline const Rgb WALK_GLASS{0.55, 0.68, 0.72};
@@ -347,7 +349,8 @@ namespace br {
 // bridges.ts:~205 One raised edge as a deck.
 inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::optional<double> walk0, double drop, bool structured, bool hedged,
                  const Under& under, const Pred3& beside, const Pred3& onOther, const std::function<bool(double, double, double)>& overRail,
-                 const DeckTones* tones, const Pred3& onGroundStreet) {
+                 const DeckTones* tones, const Pred3& onGroundStreet,
+                 const std::function<bool(const PackedEdge&, const std::vector<Frame>&)>& carriage = {}) {
   const Rgb PAVING = tones ? tones->paving : PAVING_DEFAULT;
   const Rgb STONE = tones ? tones->stone : STONE_DEFAULT;
   double walk = walk0 ? *walk0 : e.walk;
@@ -364,7 +367,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
         PackedEdge e2 = e;
         e2.points.clear(); e2.heights = std::vector<double>();
         for (const Frame& q : run) { e2.points.push_back(q.x); e2.points.push_back(q.z); e2.heights->push_back(q.y); }
-        deck(out, e2, terrain, walk, drop, structured, hedged, under, beside, onOther, overRail, tones, nullptr);
+        deck(out, e2, terrain, walk, drop, structured, hedged, under, beside, onOther, overRail, tones, nullptr, carriage);
       }
       return;
     }
@@ -376,7 +379,7 @@ inline void deck(MeshBuilder& out, const PackedEdge& e, Terrain& terrain, std::o
   const Ground ground = [&](double x, double z) { return terrain.heightAt(x, z); };
   bool railBank = false;
   if (road > 0) {
-    strip(out, f, -road, road, 0.02, ASPHALT);
+    if (!(carriage && carriage(e, f))) strip(out, f, -road, road, 0.02, ASPHALT);   // (port) a wide deck's roadway is drawn as a road
     for (int side : {-1, 1}) {
       const double mid = side * (road + outer) / 2;
       const double past = side * (outer + 2.5);
@@ -1044,6 +1047,33 @@ inline void buildBridges(City& c, TileBuild& T) {
   };
   auto footClear = [&](double self) -> Pred3 { Pred3 on = carriageOf(self); return [on, &onGroundStreet](double x, double z, double y) { return on(x, z, y) || onGroundStreet(x, z, y); }; };
   OMap<std::string, MeshBuilder> lidRoads;
+  // (port) A raised road looks like any road: its roadway goes into the road group, with lines of its own (T.markings is draped on the ground: not for decks).
+  MeshBuilder deckMarks;
+  const auto carriage = [&](const PackedEdge& e, const std::vector<Frame>& f) {
+    if (!DECK_ROADS || e.width < DECK_ROAD_WIDE || f.size() < 2) return false;
+    std::vector<CityPoint> pts; std::vector<double> hs;
+    for (const Frame& q : f) { pts.push_back({q.x, q.z}); hs.push_back(q.y); }
+    const auto lay = [&](MeshBuilder& o, MeshBuilder& b, double lift) {
+      for (size_t i = 0; i < b.positions.size(); i += 3) b.positions[i + 1] = lineLevel(pts, hs, b.positions[i], b.positions[i + 2]) + lift;
+      const uint32_t n0 = (uint32_t)(o.positions.size() / 3);
+      o.positions.insert(o.positions.end(), b.positions.begin(), b.positions.end());
+      o.normals.insert(o.normals.end(), b.normals.begin(), b.normals.end());
+      o.uvs.insert(o.uvs.end(), b.uvs.begin(), b.uvs.end());
+      o.colors.insert(o.colors.end(), b.colors.begin(), b.colors.end());
+      for (uint32_t ix : b.indices) o.indices.push_back(ix + n0);
+    };
+    MeshBuilder b; quadStrip(b, pts, e.width, 0, {0.5, 0.5, 0.5}, nullptr, true); subdivideSteps(b, LID_TOP_EDGE);
+    lay(lidRoads.getOrAdd(drawnSurface(e)), b, DECK_ROAD_LIFT);
+    if (e.surface == "cobblestone" || e.surface == "sett") return true;
+    MeshBuilder m;
+    if (c.region["centreLine"].type == Json::Str && c.region["centreLine"].s == "doubleYellow") {
+      if (!e.oneway) for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * 0.1, 0, 0.1, 1, 1, YELLOW);
+      for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * (e.width / 2 - 0.5), 0, 0.10, 1, 1);
+    } else dashedLine(m, pts, 0, 0, 0.12, 3, 9);
+    if (e.width >= DECK_LANES_WIDE) for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * e.width / 4, 0, 0.12, 3, 9);
+    lay(deckMarks, m, DECK_MARK_LIFT);
+    return true;
+  };
   const std::string ground = pkgGround(c);
   const double riverDrop = c.region["riverDrop"].num(0);
   if (const auto* edges = c.edgesIn.find(k)) for (const PackedEdge& e : *edges) {
@@ -1067,6 +1097,17 @@ inline void buildBridges(City& c, TileBuild& T) {
       continue;
     }
     if (steeperThanWall(e)) continue;
+    if (DECK_ROADS && e.foot && e.crossing && e.heights && e.points.size() >= 4) {   // (port) a crossing on a deck
+      const std::vector<CityPoint> pts = pts2(e.points);
+      MeshBuilder m; zebra(m, pts, jsMax(2.2, jsMin(4, e.width)));
+      for (size_t i = 0; i < m.positions.size(); i += 3) m.positions[i + 1] = lineLevel(pts, *e.heights, m.positions[i], m.positions[i + 2]) + DECK_MARK_LIFT;
+      const uint32_t n0 = (uint32_t)(deckMarks.positions.size() / 3);
+      deckMarks.positions.insert(deckMarks.positions.end(), m.positions.begin(), m.positions.end());
+      deckMarks.normals.insert(deckMarks.normals.end(), m.normals.begin(), m.normals.end());
+      deckMarks.uvs.insert(deckMarks.uvs.end(), m.uvs.begin(), m.uvs.end());
+      deckMarks.colors.insert(deckMarks.colors.end(), m.colors.begin(), m.colors.end());
+      for (uint32_t ix : m.indices) deckMarks.indices.push_back(ix + n0);
+    }
     const double wide = paris && e.ramp ? c.bridgeWidthAt(e) : 0;
     // (coveredDecks is empty without landmarks: outsideCovers(e) is [e])
     // city.ts:6368: a way a hand-built model draws is still drawn where it runs on outside the model's footprint
@@ -1086,7 +1127,7 @@ inline void buildBridges(City& c, TileBuild& T) {
       if (paris && c.overTracks(e)) overRail = trackAt;
       Pred3 gs = !paris ? Pred3() : e.foot ? footClear(e.id) : onGroundStreet;
       deck(decks, part, terrain, dw, riverDrop, e.bridge && c.structured(e), elevated, underDeck(e.id), besideOf(e.id), carriageOf(e.id), overRail,
-           paris ? &PARIS_DECK : nullptr, gs);
+           paris ? &PARIS_DECK : nullptr, gs, carriage);
     }
   }
   const std::string rc = c.region["elevatedRailColour"].type == Json::Str ? c.region["elevatedRailColour"].s : std::string("#000000");
@@ -1107,6 +1148,7 @@ inline void buildBridges(City& c, TileBuild& T) {
     if (kv.second.indices.size() / 3 == 0) continue;
     T.push("lidroad:" + kv.first + ":" + k, GROUP::road, kv.first == ground ? "road:" + kv.first : "road:" + kv.first + ":layer:carriage", std::move(kv.second));
   }
+  if (deckMarks.indices.size() / 3 > 0 && !c.off.count("roads")) T.push("markings:deck:" + k, GROUP::road, "cartoonStatic", std::move(deckMarks));
   if (decks.indices.size() / 3 > 0) T.push("decks:" + k, GROUP::building, "cartoonDeck", std::move(decks));
 }
 
