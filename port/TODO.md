@@ -221,3 +221,5 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Tests: 198 of 207 pass (notes/tests.md): quays cite-mini newly fails since 762be35b (six tiles without wall meshes, two without trees: look whether the quay change dropped too much).
 - Pont Royal: bring over the measured five-arch form (branch pont-royal-work, deec65b2 + feeab4c4, StructureStyle.arcade) after the Seine helper.
 - Steep ground, fourth list (notes/steep-ground.md, steep4): still open: Cliff House patches, 37.8020,-122.4046 (green teeth, raw wall end), Mount Sutro step, end of Filbert Steps; looks and frame time of the new walls elsewhere; one steered ride of 300 goes through a low wall.
+- NEXT WEB VERSION must have: nearly all statue models (missing from the live pack: 1,924 Paris files, 176 SF; web-index.py cured by the sound session, about 770 MB; check that no Landowski comes in under new names), grass in the Bois, Seine roads, low walls, page that fetches start files at once (startlist.py: record the lists again), new sound banks.
+- When ml1's card is free: tell the sound session (truck sides E3, FLUX).
