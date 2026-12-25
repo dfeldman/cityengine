@@ -214,7 +214,6 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - Web (notes/web.md, web7): PC textures (BC) not in the pack; landmark shader swap holds 2.3-2.8 s; final pack ridden only 88 s a city; cold start, warm revisit, dawn, Mac comparison, landmarks not tested; mirrors and rooms off also on High.
 - Stones (rocks4): LOW and frame cost of riprap/chert not measured; run tools/stones.py after every props pack.py; remade food not yet seen in the basket.
 - iPhone LOW/MIDDLE: shop panes plain brown and homes without curtains, same causes as the web (notes/web.md web9, web10): give them the cheap room and the table of homes, measure on the phone.
-- Full quality is about 4-5 ms a frame (14-15 %) slower than commit 7e34071f on the rented machine (notes/smooth.md, last section): find which addition costs it.
 - Sound: check on Mac/iPhone (podcast keeps playing)/web; banks into the packs; credits page; quality of compression; freewheel, trams, metro, foghorn, sea lions never heard; level-up and bumps on screen too (notes/sound.md).
 - iPhone build of f86a26aa compiled 24 Dec 16:44 (build/ios/src), not signed, not on a phone; its data pack still lacks public/sound/*.bank.
 - 24 Dec 18:05: going live waits: the token in .env may not deploy Workers ("No access to the specified service"). The live Worker is another version than worker/index.js of the main checkout (dash.html comes with max-age=3600, / with a 301). After its deploy: check g/ files unpacked = same, then zsh tools/web-upload.sh pages, then live rides.
