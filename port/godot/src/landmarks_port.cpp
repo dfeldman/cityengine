@@ -510,6 +510,7 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"hotelDeVille", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::rich1::hotelDeVilleRich(mb, p.built); }},
     {"madeleine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::madeleine(mb, p.built); }},
     {"ferryBuilding", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::ferryBuilding(mb, p.built); }},
+    {"eiffelTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; const int was = geo::LM_LEVEL; geo::LM_LEVEL = 3; geo::eiffelTowerFull(mb); geo::LM_LEVEL = was; }},   // the skyline's, past SKYLINE_SWAP: the same lattice, thicker bars
     {"eiffelTowerFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::eiffelTowerFull(mb); }},
     {"sutroTowerNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sutroTowerNear(mb, &p.built); }},
     {"sainteChapelle", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sainteChapelle(mb, p.built); }},

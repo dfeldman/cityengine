@@ -1,6 +1,8 @@
 // landmarks/paris/eiffel-tower-full.ts — the Eiffel Tower up close. Line-by-line; `// eiffel-tower-full.ts:N`.
 #pragma once
 #include "kit.hpp"
+#include "../lm_level.hpp"
+#include "../tune.hpp"
 
 namespace geo {
 namespace eiffel {
@@ -16,12 +18,18 @@ inline double half(double y) {
 }
 // :43 a leg's width at y: 25 m at the foot, narrowing; above the second floor the four are one shaft
 inline double legW(double y) { return y < 115.7 ? 25 - (y / 115.7) * 13 : 12 * (1 - (y - 115.7) / 200); }
+// (port) Seen from afar the lattice is redrawn, not simplified: the engine's simplifier takes whole bars away, and from 900 m the cap hung in the sky by itself. The same bars at
+// every level (all of it is some 25,000 triangles), only no thinner than a pixel can show: half-widths in m. Levels: lm_level.hpp, 1 from some 150 m, 2 from 450 m; the skyline's copy is level 3.
+TUNE(double, EIFFEL_BAR_1, 0.16); TUNE(double, EIFFEL_BAR_2, 0.34); TUNE(double, EIFFEL_BAR_3, 0.6);
+inline double bar(double r) { const int l = LM_LEVEL; return std::max(r, l == 0 ? 0.0 : l == 1 ? (double)EIFFEL_BAR_1 : l == 2 ? (double)EIFFEL_BAR_2 : (double)EIFFEL_BAR_3); }
 }  // namespace eiffel
 
 // :45
 inline void eiffelTowerFull(MeshBuilder& out) {
   using eiffel::half;
   using eiffel::legW;
+  const auto beam = [](MeshBuilder& o, const V3& a, const V3& b, double r, const Rgb& c) { geo::beam(o, a, b, eiffel::bar(r), c); };
+  if (!LM_LEVEL) LM_LEVELS = 3;
   const Rgb iron{0.34, 0.27, 0.205}, deck{0.27, 0.215, 0.165};
   using P = V3;
   auto legCorners = [&](double y, double sx, double sz) -> std::array<P, 4> {

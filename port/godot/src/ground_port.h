@@ -156,7 +156,7 @@ struct LodCfg {
   std::atomic<int64_t> meshes{0}, tris0{0}, trisLast{0}, ms{0};  // stats: LOD0 and coarsest-LOD triangles of the meshes that got LODs; wall ms spent
 };
 inline LodCfg lodCfg;
-inline Ref<ArrayMesh> toMesh(const PackedMesh& d, bool lod = false) {
+inline Ref<ArrayMesh> toMesh(const PackedMesh& d, bool lod = false, bool careful = false) {   // careful: a landmark, seen from afar against the sky (scene.cpp strays)
   Array arr; arr.resize(Mesh::ARRAY_MAX);
   arr[Mesh::ARRAY_VERTEX] = d.P; arr[Mesh::ARRAY_NORMAL] = d.N; arr[Mesh::ARRAY_TEX_UV] = d.U;
   if (d.hasU2) arr[Mesh::ARRAY_TEX_UV2] = d.U2;
@@ -167,7 +167,7 @@ inline Ref<ArrayMesh> toMesh(const PackedMesh& d, bool lod = false) {
     const auto t0 = std::chrono::steady_clock::now();
     Ref<ImporterMesh> im; im.instantiate();
     im->add_surface(Mesh::PRIMITIVE_TRIANGLES, arr, Array(), Dictionary(), Ref<Material>(), "", flags);
-    im->generate_lods(lodCfg.mergeAngle, lodCfg.splitAngle, Array());
+    im->generate_lods(careful ? -1.f : lodCfg.mergeAngle, lodCfg.splitAngle, Array());
     Ref<ArrayMesh> lm = im->get_mesh();
     const int nl = im->get_surface_lod_count(0);
     lodCfg.meshes++; lodCfg.tris0 += d.I.size() / 3;
@@ -886,7 +886,8 @@ struct GroundBuilder {
   bool meshesLater = false;
   static void meshParts(TileGround& out) {   // (biggest first: the helpers end together)
     std::vector<Part*> ps; for (Part& p : out.parts) if (p.special != 2 && !p.mesh.is_valid()) ps.push_back(&p); std::stable_sort(ps.begin(), ps.end(), [](const Part* a, const Part* b) { return a->d.I.size() > b->d.I.size(); });
-    par::each((int)ps.size(), [&](int i) { Part& p = *ps[(size_t)i]; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; const auto t0 = std::chrono::steady_clock::now(); p.mesh = toMesh(p.d, true); p.d = PackedMesh();
+    par::each((int)ps.size(), [&](int i) { Part& p = *ps[(size_t)i]; p.nv = p.d.P.size(); p.nt = p.d.I.size() / 3; const auto t0 = std::chrono::steady_clock::now(); p.mesh = toMesh(p.d, p.name.rfind("landmark_Tour Eiffel", 0) != 0, p.name.rfind("landmark_", 0) == 0); p.d = PackedMesh();   // (a lattice: its own levels, paris_eiffel_tower_full.hpp)
+     
       static const bool lg = std::getenv("GP_MESHLOG") != nullptr; if (lg) std::fprintf(stderr, "MESH %s tris=%lld ms=%.0f\n", p.name.c_str(), (long long)p.nt, std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count()); });
   }
   std::function<void(int, TileGround&)> beforeMesh;  // trace grid (trace_grid_port.h): a ring landmark's meshes before they are packed
@@ -929,6 +930,7 @@ struct GroundBuilder {
         affiches::furniture(affichePage, geo::affichesOf(F.furniture), ground, am); geo::AFFICHES.erase(&F.furniture);
         if (const geo::TileData* td = afficheCd->tileAt(key)) for (const geo::PackedFurniture& f : td->furniture) if (f.kind == "column") affiches::column(affichePage, f.x, f.z, ground, am);
         for (const bool lit : {true, false}) if (const geo::MeshBuilder& mb = lit ? am.lit : am.paper; !mb.indices.empty()) { Part ap; ap.name = std::string("affiches:") + key; ap.mat = lit ? "affiche:lit" : "affiche:paper"; ap.d = pack(mb, false); out.parts.push_back(std::move(ap)); }
+        if (!am.kiosk.indices.empty()) { Part kp; kp.name = "kiosk:" + key; kp.mat = "affiche:kiosk"; kp.d = pack(am.kiosk, false); out.parts.push_back(std::move(kp)); need(out, "kiosk", std::string("/public/affiches/kiosk") + (am.sf ? "-sf" : "") + (gq::cfg().mobile || !gq::cfg().litter ? "-lo.webp" : ".webp"), true); }   // (LOW, phones, the web: the small page)
         if (am.faces) { need(out, "affiches", "/public/affiches/" + afficheSet + ".webp", true); afficheFaces += am.faces; }
       }
       if (!furnErr.empty()) out.error += " furniture " + key + ": " + furnErr;
@@ -1257,7 +1259,7 @@ struct GroundMats {
       m->set_shader_parameter("skyTop", lk::v3(lk::state().d.zenith)); m->set_shader_parameter("skyLow", lk::v3(lk::state().d.horizon));
       m->set_shader_parameter("light", 1.0f); m->set_shader_parameter("time", 0.0f); m->set_shader_parameter("cameraPosition", Vector3(0, 1e5f, 0));
     } else if (startsWith(p.mat, "affiche:")) {
-      const double N = lk::state().NIGHT; const bool lit = p.mat == "affiche:lit"; m->set_shader(shaderRaw("affiches-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf("affiches")); m->set_shader_parameter("litBox", lit ? 1.0f : 0.0f);
+      const double N = lk::state().NIGHT; const bool lit = p.mat == "affiche:lit"; m->set_shader(shaderRaw("affiches-port", "unshaded, cull_disabled, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf(p.mat == "affiche:kiosk" ? "kiosk" : "affiches")); m->set_shader_parameter("litBox", lit ? 1.0f : p.mat == "affiche:kiosk" ? (float)affiches::KIOSK_LIT : 0.0f);
       m->set_shader_parameter("glow", (float)(lit ? affiches::LIT_DAY + (affiches::LIT_NIGHT - affiches::LIT_DAY) * N : affiches::PAPER_DAY + (affiches::PAPER_NIGHT - affiches::PAPER_DAY) * N)); look(m);
     } else if (startsWith(p.mat, "mural:")) {
       m->set_shader(shaderRaw("mural", "unshaded, cull_back, depth_draw_opaque, fog_disabled")); m->set_shader_parameter("page", texOf(p.mat)); look(m);
@@ -1310,7 +1312,7 @@ struct GroundMats {
       m->set_shader(shaderRaw("under-lamp-port", "unshaded, cull_back, fog_disabled"));
     } else if (p.mat == "tunnelUnlit") {  // the inside of a tunnel's tube lights itself (shaders/tunnel-port.gdshaderinc); the tag: where its lamps hang
       m->set_shader(shaderRaw("tunnel-port", "unshaded, cull_back, fog_disabled"));
-      float a = 4, b = 4, h = 1.3f, w = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f", &a, &b, &h, &w); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
+      float a = 4, b = 4, h = 1.3f, w = 0, half = 0; std::sscanf(p.tag.c_str(), "%f,%f,%f,%f,%f", &a, &b, &h, &w, &half); m->set_shader_parameter("tunHalf", half); m->set_shader_parameter("tunLamps", Vector4(a, b, h, w));
     } else if (p.mat == "wires") {  // geo/wires.hpp
       m->set_shader(shaderRaw("wires", "unshaded, blend_mix, cull_disabled, depth_draw_never, fog_disabled")); look(m);
     } else if (p.mat == "nightBulb") {  // geo/night_lights.hpp: additive at night, pale glass by day

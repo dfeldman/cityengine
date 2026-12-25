@@ -75,6 +75,9 @@ inline void boxSubdivided(MeshBuilder& out, double cx, double cy, double cz, dou
   out.quad({{P(-1, -1, -1), P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1)}}, {-1, 0, 0}, UVQ, colour, tag);
   quadGrid(out, {{P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1), P(-1, 1, -1)}}, {0, 1, 0}, UVQ, colour, tag, maxEdge);
   quadGrid(out, {{P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1), P(-1, -1, 1)}}, {0, -1, 0}, UVQ, colour, tag, maxEdge);
+  // PORT-ONLY: its two ends, forgotten in the TS too: seen along the Golden Gate, its towers had no legs, only the struts between them
+  out.quad({{P(-1, -1, 1), P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1)}}, {0, 0, 1}, UVQ, colour, tag);
+  out.quad({{P(1, -1, -1), P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1)}}, {0, 0, -1}, UVQ, colour, tag);
 }
 
 // models.ts:125 — A slab that follows a PROFILE (y(z) at the top)

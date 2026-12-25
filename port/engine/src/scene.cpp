@@ -138,8 +138,26 @@ void Mesh::addSurface(const Array& arr, const std::vector<std::pair<float, Packe
   if (lods) for (auto& l : *lods) { s.lods.push_back({l.first, first, (uint32_t)l.second.size()}); add(l.second.ptr(), l.second.size()); first += (uint32_t)l.second.size(); }
   surfaces.push_back(std::move(s));
 }
+/** How far a coarser index list strays from the first, m: 1, 2, 4 or 8, the smallest at which hardly any of either surface lies away from the other; 99: none. The simplifier's own error is
+ *  an average: a tower that lost its bars, or one triangle over half a glass dome, cost it next to nothing (Eiffel Tower, Grand Palais). Asked for the landmarks only (generate_lods with a negative angle) */
+static float strays(const Vector3* p, const unsigned* a, size_t na, const unsigned* b, size_t nb, float from) {
+  constexpr float SHARE = 0.004f; constexpr size_t MOST = 600000;   // of the samples may lie apart; samples of one surface: past that only a coarser look is taken
+  auto cells = [&](const unsigned* ix, size_t n, float c, std::vector<uint64_t>& o) {
+    o.clear(); for (size_t t = 0; t + 2 < n; t += 3) { Vector3 A = p[ix[t]], B = p[ix[t + 1]], C = p[ix[t + 2]]; const float ab = (B - A).length(), bc = (C - B).length(), ca = (A - C).length();
+      if (ab <= bc && ab <= ca) { const Vector3 q = C; C = B; B = q; } else if (bc <= ab && bc <= ca) { const Vector3 q = A; A = B; B = q; }   // A to C: the shortest side, so that a long thin one costs its length, not its length squared
+      const Vector3 U = B - A, V = C - A; const int ni = std::max(1, (int)std::ceil(std::min(U.length() / c, 2000.f))), nj = std::max(1, (int)std::ceil(std::min(V.length() / c, 2000.f)));
+      for (int i = 0; i <= ni; i++) { const float u = (float)i / ni; const int m = (int)std::ceil((1 - u) * nj); for (int k = 0; k <= m; k++) { const Vector3 q = A + U * u + V * (m ? (1 - u) * k / m : 0.f); const auto f = [&](float v) { return (uint64_t)((int64_t)std::floor(v / c) + (1 << 20)) & 0x1fffff; }; const uint64_t key = f(q.x) << 42 | f(q.y) << 21 | f(q.z); if (o.empty() || o.back() != key) o.push_back(key); } if (o.size() > MOST) return false; } }
+    std::sort(o.begin(), o.end()); o.erase(std::unique(o.begin(), o.end()), o.end()); return true; };
+  auto apart = [](const std::vector<uint64_t>& x, const std::vector<uint64_t>& y) { size_t n = 0; const size_t most = (size_t)(SHARE * (float)x.size()); for (uint64_t v : x) { bool near = std::binary_search(y.begin(), y.end(), v); for (int i = -1; i <= 1 && !near; i++) for (int j = -1; j <= 1 && !near; j++) { const uint64_t w = v + ((uint64_t)(int64_t)i << 42) + ((uint64_t)(int64_t)j << 21); auto it = std::lower_bound(y.begin(), y.end(), w - 1); near = it != y.end() && *it <= w + 1; } if (!near && ++n > most) return true; } return false; };
+  std::vector<uint64_t> x, y; for (float c = std::max(1.f, from); c <= 8; c *= 2) { if (!cells(a, na, c, x) || !cells(b, nb, c, y)) continue; if (!apart(x, y) && !apart(y, x)) return c; } return 99;
+}
+/** by how many metres a coarser list is lower or narrower than the first: a mast or a finial is too small a share of the surface for strays(), yet it is the building's height */
+static float shrunk(const Vector3* p, const unsigned* a, size_t na, const unsigned* b, size_t nb) {
+  auto box = [&](const unsigned* ix, size_t n) { AABB o; if (n) o.position = p[ix[0]]; for (size_t i = 1; i < n; i++) o.expand_to(p[ix[i]]); return o; }; const AABB A = box(a, na), B = box(b, nb); const Vector3 lo = B.position - A.position, hi = (A.position + A.size) - (B.position + B.size);
+  return std::max({lo.x, lo.y, lo.z, hi.x, hi.y, hi.z, 0.f});
+}
 /** Coarser index lists over the same vertices, each about half of the last (meshoptimizer, normals as attributes): Godot's ImporterMesh::generate_lods by result, not by text */
-void ImporterMesh::generate_lods(float, float, const Array&) {
+void ImporterMesh::generate_lods(float careful, float, const Array&) {
   const auto* P = arr[Mesh::ARRAY_VERTEX].as<PackedVector3Array>(Variant::PACKED_VECTOR3_ARRAY); const auto* N = arr[Mesh::ARRAY_NORMAL].as<PackedVector3Array>(Variant::PACKED_VECTOR3_ARRAY); const auto* I = arr[Mesh::ARRAY_INDEX].as<PackedInt32Array>(Variant::PACKED_INT32_ARRAY);
   if (!P || !I || I->size() < 60) return;
   const size_t nv = (size_t)P->size(), ni = (size_t)I->size();
@@ -173,7 +191,8 @@ void ImporterMesh::generate_lods(float, float, const Array&) {
     if (got == 0 || got > cur * 0.8) {   // stuck: once more with every corner free to go and normals worth little, for afar (what it costs in shape and colour still counts as error)
       if (loose || !na) break; loose = true; std::fill(lock.begin(), lock.end(), (unsigned char)0); if (N && N->size() == (int64_t)nv) for (int k = 0; k < 3; k++) w[(size_t)k] = NORMAL_FAR_M / scale; opt |= meshopt_SimplifyPrune; continue;
     }
-    err += e * scale; PackedInt32Array q; q.resize((int64_t)got); std::memcpy(q.ptrw(), out.data(), got * 4); lods.push_back({err, q}); std::copy(out.begin(), out.begin() + (long)got, src.begin()); cur = got;
+    err += e * scale; if (careful < 0) { const float far = strays(P->ptr(), (const unsigned*)I->ptr(), ni, out.data(), got, err); if (far > 50) break; err = std::max({err, far > 1 ? far : 0.f, shrunk(P->ptr(), (const unsigned*)I->ptr(), ni, out.data(), got)}); }
+    PackedInt32Array q; q.resize((int64_t)got); std::memcpy(q.ptrw(), out.data(), got * 4); lods.push_back({err, q}); std::copy(out.begin(), out.begin() + (long)got, src.begin()); cur = got;
   }
 }
 static void boxSurface(Mesh& m, const std::vector<Vector3>& p, const std::vector<Vector3>& nn, const std::vector<Vector2>& uv, const std::vector<int32_t>& ix) {
