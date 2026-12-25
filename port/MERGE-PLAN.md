@@ -2,6 +2,12 @@
 Done: master = port-traced (fast-forward, pushed). Old test copies removed on ml1 (37 GB) and the rented machine (42 GB).
 Next, in this order, only when no helper is editing:
 1. `git mv port game` (one commit, nothing else in it), then fix the paths: build scripts, tools/*.py lock and compile scripts, remote folders, ~/CityRide launchers, worker/upload scripts, .claude/launch.json, notes.
-2. TypeScript GAME to `archive/typescript/`: index/dash/devmaps pages, vite, src/render, src/ui, src/game.ts, its tests and old plans. NOT archived, because the C++ game or the city bake still uses it: public/ (models, cities, landmarks), data/, src/city and src/map tables, the tables in src/render that C++ reads (about 30 references), the bake in tools/. First a list by grep and by a build with the rest moved away; then the move.
+2. (owner, 24 Dec: yes) Move the 19 JSON tables the C++ game reads out of src/ (list: ~/cr-web-publish.tsv, g/data/src/) into the game's data folder; the bake and the packs read them there. No TypeScript is read by the game. Then the TypeScript GAME to `archive/typescript/`: pages, vite, src/render, src/ui, src/game.ts, its tests, old plans. NOT archived: public/, data/, the bake in tools/ with the src/city and src/map modules it imports.
 3. Proof before pushing: Mac, web and iPhone builds, the test suite, one bake of a mini city.
 Open: branch versailles-detail-regions (100 commits not in master, plus uncommitted files of other sessions in the main checkout; three files conflict).
+Old worktrees, examined 24 December (line by line against master, versailles-detail-regions and the main checkout):
+- seven agent-* : every change landed long ago; left over only superseded lines. amazing-kowalevski, strange-thompson: nothing of their own.
+- loving-bhaskara (branch pont-royal-work): WORTH BRINGING: Pont Royal's five measured arches (deec65b2, feeab4c4, bridge-structures.ts); the C++ game has the older plain form.
+- shop-interiors: painted shop atlas (77f6fc9a, e527dc37), superseded by the C++ rooms.
+- gtb, deploy-gtb: Grand Theft Bicycle quirks (about 3,700 lines); GTB is not in the C++ game (owner). Pigeons, mime, bakery, cafe terrace could give ideas.
+Deleting a worktree keeps its branch and commits.
