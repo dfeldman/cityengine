@@ -12,3 +12,7 @@ Old worktrees, examined 24 December (line by line against master, versailles-det
 - gtb, deploy-gtb: Grand Theft Bicycle quirks (about 3,700 lines); GTB is not in the C++ game (owner). Pigeons, mime, bakery, cafe terrace could give ideas.
 Deleting a worktree keeps its branch and commits.
 - GTB discarded (owner, 24 December: "It was a quick experiment and was not actually fun"): worktrees and branches gtb (041fed55), deploy-gtb (4d3694bb) deleted; src/gtb goes when the TypeScript is archived.
+
+## Under consideration (owner, 24 December): cities apart, bake reorganized. NOT started, not decided
+- Game: a folder per city (rules, styles, furniture, signs, tours, landmarks, tables); shared code asks the city instead of its name (179 such questions in general files, counted 24 December). Step by step, output compared before and after.
+- Bake: "Each city has some different data sources (on top of OSM and AWS lidar topo, which are universal). So the bakes will diverge more, for good reasons" (owner). So: a small shared core (OSM, terrain, roads, tile output, final checks) and one recipe per city that plugs in its own sources (Paris: IGN heights, BD TOPO roads), all ending in ONE output format, so the game never knows the source. Time the stages before moving anything to C++.

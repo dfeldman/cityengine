@@ -4,7 +4,7 @@
 #   zsh tools/web-upload.sh files   everything but the pages (nobody sees them yet)
 #   zsh tools/web-upload.sh pages   ride.html, scripts, CREDITS.html, then index.html last (the old one is kept as index-old.html)
 # Never deletes anything in the bucket.
-set -e; cd ${0:A:h}/../..; OUT=$HOME/cr-web-publish; T=$(mktemp -d); trap 'rm -r $T' EXIT
+MODE=$1; set -e; cd ${0:A:h}/../..; OUT=$HOME/cr-web-publish; T=$(mktemp -d); trap 'rm -r $T' EXIT
 E=.env; [[ -f $E ]] || E=../../../.env; set -a; . $E; set +a
 ACCT=$(print -r -- $DEPLOY_ENDPOINT | sed -E 's#https?://([^.]+)\..*#\1#'); SEC=$(printf %s "$CLOUDFLARE_API_TOKEN" | shasum -a 256 | cut -d' ' -f1)
 KID=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$ACCT/tokens/verify" | python3 -c "import sys,json; print(json.load(sys.stdin)['result']['id'])")
@@ -24,7 +24,7 @@ with open(t + '/groups', 'w') as g:
     for i, (k, v) in enumerate(groups.items()):
         open(f'{t}/list{i}', 'w').write('\n'.join(v) + '\n'); g.write('\t'.join((f'{t}/list{i}', k[0], k[1] or '-', k[2])) + '\n')
 P
-put() { local a=(--header-upload "Content-Type: $2" --header-upload "Cache-Control: $4"); [[ $3 != - ]] && a+=(--header-upload "Content-Encoding: $3"); rclone copy $OUT $B --files-from $1 --no-traverse --transfers 32 --checkers 32 --size-only --retries 5 --stats 60s --stats-one-line --stats-log-level NOTICE $a 2>&1 | tail -2; }
+put() { local a=(--header-upload "Content-Type: $2" --header-upload "Cache-Control: $4"); [[ $3 != - ]] && a+=(--header-upload "Content-Encoding: $3"); rclone copy $OUT $B --files-from $1 --no-traverse --transfers 32 --checkers 32 $([[ $MODE == pages ]] && echo --ignore-times || echo --size-only) --retries 5 --stats 60s --stats-one-line --stats-log-level NOTICE $a 2>&1 | tail -2; }
 while IFS=$'\t' read -r l typ enc cache; do echo "$(wc -l < $l) $typ $enc"; [[ $1 == pages ]] && touch -c $OUT/*.html; put $l $typ $enc $cache < /dev/null; done < $T/groups
 if [[ $1 == pages ]]; then
   rclone lsf $B/index-old.html 2>/dev/null | grep -q . || rclone copyto $B/index.html $B/index-old.html

@@ -25,10 +25,9 @@ export default {
     headers.set('access-control-allow-origin', '*')
     headers.set('cross-origin-resource-policy', 'cross-origin')
     // the game uses threads: its pages must be cross-origin isolated
-    if (key === 'index.html' || key === 'ride.html') {
-      headers.set('cross-origin-opener-policy', 'same-origin')
-      headers.set('cross-origin-embedder-policy', 'require-corp')
-    }
+    if (key === 'index.html' || key === 'ride.html') headers.set('cross-origin-opener-policy', 'same-origin')
+    // and so must be the scripts its threads start from, or the browser blocks them (ERR_BLOCKED_BY_RESPONSE)
+    if (key === 'index.html' || key === 'ride.html' || /^(g\/)?[^/]+\.js$/.test(key)) headers.set('cross-origin-embedder-policy', 'require-corp')
     // a file stored packed goes out as it lies (else it would be packed a second time)
     const encodeBody = obj.httpMetadata?.contentEncoding ? 'manual' : 'automatic'
 
