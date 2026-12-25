@@ -6,9 +6,9 @@
 #include "quays.hpp"
 int main() {
   struct Spot { const char* name; double la, lo; }; int bad = 0;
-  for (const Spot& q : {Spot{"Megisserie, below Pont Neuf", 48.858377, 2.341831}, Spot{"Port des Champs-Elysees", 48.863252, 2.316682}, Spot{"Port d'Austerlitz side", 48.836166, 2.378172}}) {
+  for (const Spot& q : {Spot{"Megisserie, below Pont Neuf", 48.858377, 2.341831}, Spot{"Port des Champs-Elysees", 48.863252, 2.316682}, Spot{"Port d'Austerlitz side", 48.836166, 2.378172}, Spot{"street: Tournelle", 48.849763, 2.355916}, Spot{"street: Grands Augustins", 48.854504, 2.342930}, Spot{"street: Orsay", 48.861245, 2.324020}, Spot{"Arsenal, wall drawn again", 48.848327, 2.366509}, Spot{"Tournelle below, wall drawn again", 48.850645, 2.356987}}) {
     Town c("paris-centre", 2); City city(c.cd.index, c.cd.regions, c.root + "/public/cities/paris-centre/v3/"); auto water = quays::prepareWater(city.water, *city.terrain, city.region["riverDrop"].num(0));
-    const auto wet = [&](double x, double z) { for (auto& w : water) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && w.wet(x, z)) return true; return false; };
+    const auto wet = [&](double x, double z) { for (auto& w : water) if (x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1 && w.wet(x, z)) return c.cd.heightAt(x, z) < w.level + .35; return false; };   // (the outline reaches under many a dry quay)
     const auto edgeAt = [&](double x, double z) { double d = 99; for (const QuayWall& w : city.quayWalls) { const double L2 = (w.bx - w.ax) * (w.bx - w.ax) + (w.bz - w.az) * (w.bz - w.az); if (L2 < .04) continue; const double t = std::clamp(((x - w.ax) * (w.bx - w.ax) + (z - w.az) * (w.bz - w.az)) / L2, 0., 1.); d = std::min(d, std::hypot(x - w.ax - t * (w.bx - w.ax), z - w.az - t * (w.bz - w.az))); } return d; };
     const Point p = c.cd.proj->toLocal({q.la, q.lo}); const ride::RideEdge* best = nullptr; double bd = 1e9, bs = 0;
     for (const auto& e : c.rides.edgeList) { double s = 0; for (size_t i = 1; i < e.points.size(); i++) { const auto &a = e.points[i - 1], &b = e.points[i]; const double L = std::hypot(b.x - a.x, b.z - a.z), t = L > 0 ? std::clamp(((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / (L * L), 0., 1.) : 0, d = std::hypot(p.x - a.x - t * (b.x - a.x), p.z - a.z - t * (b.z - a.z)); if (d < bd) { bd = d; best = &e; bs = s + L * t; } s += L; } }

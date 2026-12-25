@@ -16,6 +16,7 @@ TUNE(double, CURB, 0.12);          // where the ground beside lies level with th
 TUNE(double, DEEP, 0.5);           // ground beside this much higher or lower: a pit's side, an open side
 TUNE(double, THICK, 0.34); TUNE(double, COPE_H, 0.14); TUNE(double, COPE_OUT, 0.04);
 TUNE(double, MEETS, 0.75);         // an end this near to ground or to a bridge's way in height leads there
+TUNE(double, SLIM, 1.6); TUNE(double, JOIN, 4.5); TUNE(double, HEAD, 1.9);   // the pit's parapet runs on to the quay's, this far; not across the way in, where the treads lie less than HEAD under the pavement
 TUNE(double, WALL_NEAR, 1.3);      // a quay wall within this of the flight's side is its guard
 constexpr std::array<double, 3> STONE{0.72, 0.66, 0.56}, CAP{0.76, 0.7, 0.6}, TREADS{0.40, 0.39, 0.365}, RISERS{0.46, 0.44, 0.40}, TOPS{0.36, 0.34, 0.29};   // STONE, CAP, STONE_TOP of quays.hpp
 inline bool on() { static const bool off = std::getenv("GP_OLDQUAYSTEPS") != nullptr; return !off; }
@@ -33,7 +34,8 @@ template <class H, class W> bool leads(H&& height, W&& way, const std::vector<P3
 }
 
 /** height(x, z): the ground; wall(x, z, pavement): a quay wall with a parapet, as high as the pavement, is within WALL_NEAR */
-template <class H, class G> void build(MeshBuilder& out, const std::vector<P3>& path, double width, H&& height, G&& wall) {
+/** join(x, z, pavement): the nearest place of a quay's parapet within JOIN, y its top; false: none */
+template <class H, class G, class J> void build(MeshBuilder& out, const std::vector<P3>& path, double width, H&& height, G&& wall, J&& join) {
   const double half = std::max(.7, width / 2); std::vector<double> cum{0}; for (size_t i = 1; i < path.size(); i++) cum.push_back(cum.back() + std::hypot(path[i].x - path[i - 1].x, path[i].z - path[i - 1].z));
   const double total = cum.back(), rise = path.back().y - path.front().y; if (total < 1) return; const int n = std::max(1, (int)std::lround(std::fabs(rise) / RISE)); const double r = std::fabs(rise) / n, lo = std::min(path.front().y, path.back().y);
   struct At { double x, z, dx, dz, y; };   // y: the line's own height
@@ -55,6 +57,13 @@ template <class H, class G> void build(MeshBuilder& out, const std::vector<P3>& 
     // the pit's parapet is level with the pavement: it runs on to the head, where the treads come up to it
     int pits = 0, open = 0; for (const Side& q : v) { pits += q.kind == 2; open += q.kind == 1; }
     std::vector<double> top; for (size_t i = 0; i < v.size(); i++) { const Side& q = v[i]; double t = q.y + CURB; if (q.kind == 1) t = q.y + GUARD; if (q.kind == 2) t = q.g + GUARD; if (q.kind == 0 && !wall(q.a.x - q.a.dz * s * (half + THICK), q.a.z + q.a.dx * s * (half + THICK), q.g)) { for (int d : {-1, 1}) { const size_t j = i + d; if (j < v.size() && v[j].kind == 2) t = std::max(t, q.g + GUARD); if (j < v.size() && v[j].kind == 1) t = std::max(t, q.y + GUARD); } } top.push_back(t); }
+    // both ends of the pit's parapet run on to the quay's: it does not stand alone in the pavement
+    if (pits) for (int end : {0, 1}) { size_t i = end ? v.size() - 1 : 0; const auto high = [&](size_t j) { return v[j].kind != 1 && top[j] > v[j].g + .6; }; while (i < v.size() && !high(i)) i += end ? -1 : 1; if (i >= v.size()) continue;
+      const At& a = v[i].a; const double o = s * (half + THICK / 2), x = a.x - a.dz * o, z = a.z + a.dx * o; P3 to{x, z, 0}; if (!join(x, z, v[i].g, to)) continue; const double l = std::hypot(to.x - x, to.z - z); if (l < THICK) continue;
+      const double side = (to.x - a.x) * -a.dz + (to.z - a.z) * a.dx; const bool across = side * s < half; if (across && v[i].g - a.y < HEAD) continue;
+      const double dx = (to.x - x) / l, dz = (to.z - z) / l, h = THICK / 2, t0 = v[i].g + GUARD, t1 = to.y, f0 = v[i].g - (across ? .45 : .8), f1 = std::min(f0, t1 - 1.4); const At p{x - dx * h, z - dz * h, dx, dz, 0}, q{to.x, to.z, dx, dz, 0}; const auto hv = [&](double y) { return std::array<V2, 4>{V2{320, 0}, V2{320, 0}, V2{320, y}, V2{320, y}}; };
+      for (double e : {-1., 1.}) { const V3 n{-dz * e, 0, dx * e}; out.quad({P(p, e * h, f0), P(q, e * h, f1), P(q, e * h, t1), P(p, e * h, t0)}, n, hv(1.4), STONE, 0); out.quad({P(p, e * (h + COPE_OUT), t0 - COPE_H), P(q, e * (h + COPE_OUT), t1 - COPE_H), P(q, e * (h + COPE_OUT), t1), P(p, e * (h + COPE_OUT), t0)}, n, hv(COPE_H), CAP, 0); }
+      out.quad({P(p, -h - COPE_OUT, t0), P(p, h + COPE_OUT, t0), P(q, h + COPE_OUT, t1), P(q, -h - COPE_OUT, t1)}, {0, 1, 0}, hv(1), TOPS, 0); out.quad({P(p, -h, f0), P(p, h, f0), P(p, h, t0), P(p, -h, t0)}, {-dx, 0, -dz}, hv(1.4), STONE, 0); if (across) out.quad({P(p, -h, f0), P(p, h, f0), P(q, h, f1), P(q, -h, f1)}, {0, -1, 0}, hv(1), STONE, 0); }
     for (size_t i = 0; i + 1 < v.size(); i++) {
       const At &a = v[i].a, &b = v[i + 1].a; double ta = top[i], tb = top[i + 1]; if (std::fabs(ta - tb) > .75) ta = tb = std::max(ta, tb);   // a parapet begins upright, not in a slope
       const double i0 = s * half, o0 = s * (half + THICK), ci = i0 - s * COPE_OUT, co = o0 + s * COPE_OUT, nx = -a.dz * s, nz = a.dx * s, fa = v[i].foot, fb = v[i + 1].foot; const auto hv = [&](double x, double y) { return std::array<V2, 4>{V2{320, x}, V2{320, x}, V2{320, y}, V2{320, y}}; };

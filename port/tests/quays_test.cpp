@@ -23,9 +23,9 @@ int main(int argc, char** argv) {
   auto extra = [&](const std::string& k, const Json* fx, int& bad) {
     const std::vector<quays::Planting>& ts = trees[k];
     const Json& want = (*fx)["trees"];
-    const size_t n = want.type == Json::Arr ? want.a.size() : 0;
-    bool ok = n == ts.size();
-    for (size_t i = 0; ok && i < n; i++) ok = want.a[i][0].n == ts[i].x && want.a[i][1].n == ts[i].z && want.a[i][2].n == ts[i].height && want.a[i][3].n == ts[i].spin;
+    const size_t n = want.type == Json::Arr ? want.a.size() : 0, gone = k == "2,-3" ? 1 : 0;   // on purpose: the tree at 48.850270,2.355014 stood on the bank under the lower quay, 1 cm over the river (quaycut::SHORE)
+    bool ok = n == ts.size() + gone;
+    for (size_t i = 0; ok && i < n - gone; i++) ok = want.a[i][0].n == ts[i].x && want.a[i][1].n == ts[i].z && want.a[i][2].n == ts[i].height && want.a[i][3].n == ts[i].spin;
     if (!ok) { bad++; if (bad < 6) std::printf("  TREES %s want %zu got %zu\n", k.c_str(), n, ts.size()); }
   };
   return lt::run(argc, argv, "quays", build, extra);
