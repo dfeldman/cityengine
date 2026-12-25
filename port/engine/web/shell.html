@@ -8,6 +8,11 @@ const q = new URLSearchParams(location.search), args = [], env = {}, s = documen
 for (const [k, v] of q) if (/^[A-Z_0-9]+$/.test(k)) env[k] = v; else args.push('--' + k + (v === '' ? '' : '=' + v));
 if (lost.length) { if (!q.has('ride')) args.push('--ride'); const f = args.indexOf('--fresh'); if (f >= 0) args.splice(f, 1); if (lost.length > 1) { const p = args.findIndex(a => a.startsWith('--phone=')); if (p >= 0) args.splice(p, 1); args.push('--phone=low'); } }
 if (q.get('size')) { const [w, h] = q.get('size').split('x'); c.style.width = w + 'px'; c.style.height = h + 'px'; }
+// A phone or a tablet: the preset Phone (options.cpp) unless the menu says otherwise. A tab is killed at about 1.5 GB there: a smaller most for the game's memory (as much as this browser will set aside), and four hands, not ten.
+globalThis.rideHandheld = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+globalThis.rideTiny = rideHandheld || q.get('phone') === 'phone' || q.get('graphics') === 'phone';   // (the program linked for phones, CMakeLists.txt)
+if (rideTiny) { globalThis.ridePool ??= 17; try { Object.defineProperty(navigator, 'hardwareConcurrency', { value: Math.min(4, navigator.hardwareConcurrency || 4), configurable: true }); } catch (e) { }
+  const M = WebAssembly.Memory; WebAssembly.Memory = function (d) { for (const mb of [1536, 1280, 1024, 768]) try { return new M({ ...d, maximum: mb * 16 }); } catch (e) { console.warn('memory: no room for ' + mb + ' MB: ' + e.message); } throw new RangeError('no memory'); }; WebAssembly.Memory.prototype = M.prototype; }
 let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone) return; gone = true; console.warn('RIDE-LOST the graphics are gone, loading again'); s.textContent = 'One moment…'; c.style.visibility = 'hidden';
   const now = Date.now(), l = lost.filter(t => now - t < 3e5).concat(now); sessionStorage.setItem('lost', JSON.stringify(l)); let once = false; const again = () => { if (once) return; once = true; setTimeout(() => location.reload(), l.length > 3 ? 6e4 : 300); };
   setTimeout(again, 3000); try { Module._web_lost(); Module.FS.syncfs(false, again); } catch (x) { again(); } }, true);

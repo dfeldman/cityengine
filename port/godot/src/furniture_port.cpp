@@ -1,4 +1,5 @@
 // furniture_port.cpp — see furniture_port.h
+#include "../../geo/mem_cap.hpp"
 #include "furniture_port.h"
 #include "../../geo/landmarks/models.hpp"
 namespace geo { using Rgb = std::array<double, 3>; }   // (as bridge_structures.hpp has it: letters3d.hpp needs it)
@@ -49,13 +50,13 @@ static Ref<ArrayMesh> meshOf(const geo::fine::Piece& b, bool cut = false) {   //
   Array g; g.resize(Mesh::ARRAY_MAX); g[Mesh::ARRAY_VERTEX] = gp; g[Mesh::ARRAY_NORMAL] = gn; g[Mesh::ARRAY_COLOR] = gc; g[Mesh::ARRAY_INDEX] = gi; m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, g); return m;
 }
 static Ref<ArrayMesh> greenMesh(int kind, int level) {   // geo/greens.hpp; the layer and whether it is cut in the vertex colour
-  const auto& L = geo::greens::lib(); Ref<ArrayMesh> m; if (!L.ok || kind - geo::fine::GREEN >= (int)L.items.size()) return m; const auto& l = L.items[(size_t)(kind - geo::fine::GREEN)].level[level]; PackedVector3Array P, N; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; P.resize(l.nv); N.resize(l.nv); U.resize(l.nv); C.resize(l.nv); I.resize(l.ni);
+  const auto& L = geo::greens::lib(); Ref<ArrayMesh> m; if (!L.ok || geo::memcap::tiny || kind - geo::fine::GREEN >= (int)L.items.size()) return m; const auto& l = L.items[(size_t)(kind - geo::fine::GREEN)].level[level]; PackedVector3Array P, N; PackedVector2Array U; PackedColorArray C; PackedInt32Array I; P.resize(l.nv); N.resize(l.nv); U.resize(l.nv); C.resize(l.nv); I.resize(l.ni);
   for (uint32_t i = 0; i < l.nv; i++) { const auto& q = L.v[l.base + i]; P.set(i, Vector3(q.x, q.y, q.z)); N.set(i, Vector3(q.n[0] / 127.f, q.n[1] / 127.f, q.n[2] / 127.f)); U.set(i, Vector2(q.u / 32767.f, q.v / 32767.f)); C.set(i, Color((float)q.layer / 255.f, L.cut[q.layer] ? 1.f : 0.f, 0, 1)); } for (uint32_t i = 0; i < l.ni; i++) I.set(i, L.i[l.first + i]);
   Array a; a.resize(Mesh::ARRAY_MAX); a[Mesh::ARRAY_VERTEX] = P; a[Mesh::ARRAY_NORMAL] = N; a[Mesh::ARRAY_TEX_UV] = U; a[Mesh::ARRAY_COLOR] = C; a[Mesh::ARRAY_INDEX] = I; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); return m;
 }
 static std::vector<Ref<Image>> greenPages[2];
 static void greenPictures() {   // on a worker, once: the main thread only hands them to the card
-  static std::once_flag f; std::call_once(f, [] { const auto& L = geo::greens::lib(); if (!L.ok) return; for (int k = 0; k < 2; k++) { const Ref<Image> im = gp::dfImage(geo::greens::root() + "/port/assets/greens/greens-" + (k ? "n" : "c") + ".png");   // (not tc::load: its picture is compressed, and cannot be cut into layers)
+  static std::once_flag f; std::call_once(f, [] { const auto& L = geo::greens::lib(); if (!L.ok || geo::memcap::tiny) return; for (int k = 0; k < 2; k++) { const Ref<Image> im = gp::dfImage(geo::greens::root() + "/port/assets/greens/greens-" + (k ? "n" : "c") + ".png");   // (not tc::load: its picture is compressed, and cannot be cut into layers)
     if (im.is_null()) return; im->convert(Image::FORMAT_RGBA8); const PackedByteArray d = im->get_data(); const int w = im->get_width(); const int64_t one = (int64_t)w * w * 4;
     for (int i = 0; i < L.layers && (i + 1) * one <= d.size(); i++) { PackedByteArray e; e.resize(one); std::memcpy(e.ptrw(), d.ptr() + i * one, (size_t)one); Ref<Image> q = Image::create_from_data(w, w, false, Image::FORMAT_RGBA8, e); q->generate_mipmaps(); greenPages[k].push_back(q); } } });
 }

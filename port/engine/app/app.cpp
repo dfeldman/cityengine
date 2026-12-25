@@ -227,7 +227,7 @@ void start(int argc, char** argv) {
   // the splash page's choices (web-site/index.html: ?game=delivery|tour|free&time=dawn|day|dusk|night&graphics=auto|low|medium|high) become the settings, so the menu shows them and can change them
   if (has("game")) settings::set("deliveries", o["game"] == "delivery" ? 1.0 : 0.0);
   if (has("time")) { const std::string v = o["time"]; if (v == "day" || v == "dawn" || v == "dusk" || v == "night") settings::set("graphics.time", v == "day" ? std::string("auto") : v); }
-  if (has("graphics")) { const std::string v = o["graphics"]; if (v == "auto" || v == "low" || v == "medium" || v == "high") settings::set("graphics.quality", v); }
+  if (has("graphics")) { const std::string v = o["graphics"]; if (v == "auto" || v == "phone" || v == "low" || v == "medium" || v == "high") settings::set("graphics.quality", v); }
   if (has("game")) std::fprintf(stderr, "CHOICES deliveries=%.0f time=%s graphics=%s tour=%d\n", settings::get("deliveries", 1.0), settings::get("graphics.time", std::string("auto")).c_str(), settings::get("graphics.quality", std::string("auto")).c_str(), o["game"] == "tour");
   std::string repo = has("repo") ? o["repo"] : ENGINE_REPO; if (PHONE && !has("repo") && access((repo + "/public/cities").c_str(), R_OK)) { repo = "/packroot"; s.packsOnly = true; }   // (a simulator reads this Mac's disk, a phone its packs)
   SceneTree* t = SceneTree::get(); t->root->set_size(Vector2i(A.w, A.h));

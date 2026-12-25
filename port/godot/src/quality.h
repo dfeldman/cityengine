@@ -129,6 +129,7 @@ struct Cfg {
   bool fringe = true;           // fringe.ts: the far buildings the bake packs beyond the box (`lod: far`) as plain massing (ride_port.cpp, geo/fringe.hpp); GP_NOFRINGE=1 kills it
   bool terraces = true;         // terraces.ts: café tables, chairs, pots and boards in front of every Paris café (terraces_port.cpp); both profiles
   bool shopInteriors = true;    // shop-interiors.ts: the traced room behind each ground-floor shop window (the facade shader's SHOP_IM; shop_interiors_port.h); GP_NOINTERIORS=1 kills it. mobile off (a 50-layer array, a list scan per window pixel)
+  double webRooms = 0;          // the browser only: pictures behind the shop panes, 2: 320 x 216 a room (30 MB on the card), 1: 160 x 108 (7.5 MB), 0: drawn by trade (shop_interiors_port.h webRooms)
   int facadeDetail = 2;         // facade-material.gdshaderinc FACADE_DETAIL of the near walls: 2 adds soot, render grain, folds in the sheers and rooms behind office glass (one more texture read a pixel); mobile 1
   int grass = 2;                // grass-glsl.ts setGrassDetail (game.ts:513 Auto: 2, the ultra (phone) tier 1; 0 = the flat green): GRASS_DETAIL of the base grass ground (road-material.ts GRASS_GROUND) and the areas' lawns (facade-material.ts GRASS_AREAS). mobile 1
   int grassNear = -1;           // grass-near.ts cards + shells round the rider (game.ts:1176): -1 Auto (desktop at grass 2: high, medium past 3.5 MP), 0 off, 1 medium, 2 high; GP_GRASSQ=high|medium wins. mobile 0 (the TS ultra tier has none)
@@ -183,6 +184,7 @@ struct Cfg {
   bool trams = true;                  // trams_port.cpp: streetcars, cable cars, trains (off: nothing to board either)
   bool lamps = true;                  // lamp_port.h: the street lamps' light after dark
   bool nightLights = true;            // night_lights_port.h: fairy lights, garlands, path lights
+  int splash = 1;                     // splash_port.h: wheels and feet in puddles; 0 off (phones, LOW)
   int rain = 2;                       // rain_port.h: 2 all, 1 half the far drops, 0 one layer and splashes to 8 m (phone)
   bool steam = true;                  // air_port.h: smoke from chimneys, steam from the street
   bool bags = true;                   // air_port.h: plastic bags blown about
@@ -215,7 +217,7 @@ inline Cfg mobile() {
   c.shopInteriors = false;
   c.facadeDetail = 1;
   c.setts = 0;
-  c.rain = 0; c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
+  c.rain = 0; c.splash = 0; c.grass = 1; c.grassNear = 0; // game.ts:513 the ultra tier's grass detail 1 (the simple set), and no near-field grass (game.ts:1180 desktop only)
   c.cliffBlockShare = 0.4;      // half the crags (10 tris each): the rock cells stay
   c.blobRange = 70;
   c.leafNear = 14; c.leafFar = 40;  // the fleck noise is the costly fragment work: close only, a plain ellipse beyond
@@ -252,7 +254,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "wheelSides") c.wheelSides = (int)v; else if (k == "crowdLod") c.crowdLod = v != 0; else if (k == "crowdVisEnd") c.crowdVisEnd = v;
   else if (k == "tramCap") c.tramCap = (int)v; else if (k == "tramRange") c.tramRange = v; else if (k == "tramMainLine") c.tramMainLine = (int)v;
   else if (k == "scale3d") c.scale3d = v; else if (k == "msaa") c.msaa = (int)v;
-  else if (k == "rain") c.rain = (int)v; else if (k == "steam") c.steam = v != 0; else if (k == "nightLights") c.nightLights = v != 0; else if (k == "bags") c.bags = v != 0;
+  else if (k == "rain") c.rain = (int)v; else if (k == "splash") c.splash = (int)v; else if (k == "steam") c.steam = v != 0; else if (k == "nightLights") c.nightLights = v != 0; else if (k == "bags") c.bags = v != 0;
   else if (k == "rayShadows") c.rayShadows = (int)v; else if (k == "rayShadowPx") c.rayShadowPx = (int)v; else if (k == "rayScanPx") c.rayScanPx = (int)v; else if (k == "rayMirrors") c.rayMirrors = (int)v; else if (k == "rayMirrorReach") c.rayMirrorReach = v;
   else if (k == "rayMirrorSteps") c.rayMirrorSteps = (int)v; else if (k == "rayFar") c.rayFar = (int)v; else if (k == "rayMirrorFar") c.rayMirrorFar = (int)v; else if (k == "rayBounce") c.rayBounce = (int)v; else if (k == "rayScans") c.rayScans = (int)v; else if (k == "rayLamps") c.rayLamps = (int)v; else if (k == "rayGlass") c.rayGlass = (int)v; else if (k == "raySkyPx") c.raySkyPx = (int)v;
   else if (k == "fxaa") c.fxaa = (int)v; else if (k == "alphaCover") c.alphaCover = (int)v; else if (k == "glow") c.glow = (int)v; else if (k == "grade") c.grade = (int)v; else if (k == "film") c.film = (int)v; else if (k == "vignette") c.vignette = (int)v; else if (k == "grain") c.grain = (int)v; else if (k == "glowIntensity") c.glowIntensity = v; else if (k == "glowStrength") c.glowStrength = v;
@@ -268,6 +270,7 @@ inline bool setField(Cfg& c, const std::string& k, double v) {
   else if (k == "mosaicLift") c.mosaicLift = v;
   else if (k == "setts") c.setts = (int)v;
   else if (k == "shopInteriors") c.shopInteriors = v != 0;
+  else if (k == "webRooms") c.webRooms = v;
   else if (k == "facadeDetail") c.facadeDetail = (int)v;
   else if (k == "grass") c.grass = (int)v; else if (k == "grassNear") c.grassNear = (int)v;
   else if (k == "boulders") c.boulders = v != 0;

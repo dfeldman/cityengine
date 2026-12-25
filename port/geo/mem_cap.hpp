@@ -8,6 +8,7 @@ inline std::atomic<int> level{0}, trim{0};   // trim: MB of free heap still to h
 inline std::atomic<bool> warned{false};      // set by the system's own low memory warning (platform_apple.mm)
 inline std::atomic<bool> packs{false};      // LOW and MIDDLE pack meshes nobody sees, the full game never
 inline std::atomic<bool> lean{false};       // the lowest preset under the cap: pictures of 2048 and more without their largest level from the start
+inline std::atomic<bool> tiny{false};       // a phone's browser (tune/web-phone.conf): light shaders only, no picture above 512, no far blocks, no greens
 inline std::atomic<double> trimWorst{0}, trimGot{0};   // ms of the longest piece handed back; MB handed back in all
 inline std::atomic<bool> phone{false};      // the cap is at work: long unseen meshes are packed also at level 0
 inline double keep(double rings) { return level >= 1 ? 0 : rings; }

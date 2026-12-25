@@ -5,7 +5,7 @@
   glsl300es-rest.json: all, whole, fetched while riding; the dearest (over CUT_MS) lose mirrors and lobbies for good. render.cpp (shadersPoll) puts the whole ones in, one at a time.
   Light: same uniforms, same inputs; big functions are emptied (what goes in comes out), mirrors show the sky, nobody marches; what nothing calls any more is cut."""
 import json, os, re, sys
-P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); O = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a)
+O = dict(a[2:].split('=', 1) for a in sys.argv[1:] if '=' in a); P = O.get('port', os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 MOST = int(O.get('most', 1200)); LEAST = int(O.get('least', 30000)); KEEP = set(filter(None, O.get('keep', 'main,fragment,tr_lit,tr_probeAt,tr_sunSeen,tr_street,tr_ambient,tr_lamps,tr_pane,tr_behind,tr_blocks,st_look,as_look,pv_look,tr_lay,coatColour,water_body,po_cut,lf_shape').split(',')))
 ALWAYS = set(O.get('always', 'tr_march,tr_mirror,tr_hitLight,gw_wall,gw_lobby,gw_room,lmRoom,lmWeather,lmSlate,lmZinc').split(','))   # emptied however short
 HEAD = re.compile(r'^(?:(?:highp|mediump|lowp) )?(\w+) (\w+)\(([^;{}]*)\)\s*\{', re.M)
@@ -98,17 +98,67 @@ def homes(t):
     m = re.search(r'^(?:highp )?vec4 homeDress\(', t, re.M)
     return t[:m.start()] + HOMES + ' { highp float w_ = windowNo(); if (w_ < 47.5) return floor(w_ - 23.5); highp float k_ = fract(sin(w_ * 12.9898 + floor(vFoot.y * 64.0 + 0.5) * 78.233) * 43758.5453); return k_ < 0.72 ? floor(k_ * 8.34) : 6.0 + floor((k_ - 0.72) * 32.0); }\n' + t[m.start():]
 # a shopfront's own pane (geo/shopfront.hpp: vTint = 10 + the room, metres from the shop's middle, metres over its floor; vUV = its width, its number) without the room pictures: a room of the shop's true width
-TOLD = '''highp vec3 toldRoom_() { highp vec3 n = normalize(vec3(vNormal.x, 0.0, vNormal.z) + vec3(1e-5, 0.0, 0.0)), v_ = EYE_, t_ = vec3(-n.z, 0.0, n.x), w_ = vec3(dot(v_, t_), v_.y, max(-dot(v_, n), 0.05)); w_ += vec3(1.3e-4, 1.7e-4, 0.0); highp float r = fract(vUV.y * 7.13 + vTint.x * 0.37), W_ = 0.5 * max(mod(vUV.x, 32.0), 2.6) + 0.1, D_ = 4.2 + 2.0 * r;
-  highp vec3 a_ = vec3(clamp(vTint.y, 0.05 - W_, W_ - 0.05), clamp(vTint.z, 0.02, 3.15), 0.0), q_ = vec3(((w_.x > 0.0 ? W_ : -W_) - a_.x) / w_.x, ((w_.y > 0.0 ? 3.2 : 0.0) - a_.y) / w_.y, D_ / w_.z); highp float s_ = min(q_.x, min(q_.y, q_.z)); highp vec3 h_ = a_ + w_ * s_; highp float far_ = 1.0 - 0.35 * h_.z / D_;
-  if (s_ == q_.y) { if (w_.y < 0.0) return vec3(0.40, 0.31, 0.22) * (0.88 + 0.12 * step(0.5, fract(h_.x * 2.5))) * far_; highp vec2 l_ = abs(fract(vec2(h_.x / 1.6, h_.z / 1.4)) - 0.5); return vec3(0.62, 0.60, 0.55) * far_ + 0.9 * step(max(l_.x * 1.6, l_.y * 1.4), 0.14); }
-  highp vec3 c_ = mix(vec3(0.66, 0.60, 0.50), mix(vec3(0.42, 0.50, 0.50), vec3(0.60, 0.44, 0.38), step(0.6, fract(r * 9.7))), step(0.45, fract(r * 5.31))); highp vec2 u_ = vec2((s_ == q_.z ? h_.x : h_.z) * 4.0, h_.y * 2.4), i_ = floor(u_), f_ = fract(u_); highp float k_ = fract(sin(dot(i_, vec2(12.9898, 78.233)) + r * 40.0) * 43758.5453), far2_ = 1.0 - smoothstep(14.0, 34.0, vDepth);
-  highp vec3 g_ = mix(vec3(0.62, 0.36, 0.26), mix(vec3(0.28, 0.42, 0.46), vec3(0.80, 0.74, 0.58), fract(k_ * 7.0)), step(0.35, k_)); g_ = mix(vec3(0.22, 0.17, 0.12), g_, step(0.12, f_.x) * step(f_.x, 0.88) * step(0.08, f_.y) * step(f_.y, 0.40 + 0.45 * k_)); if (f_.y < 0.08) g_ = vec3(0.55, 0.47, 0.36);
-  return mix(c_, mix(vec3(0.42, 0.37, 0.30), g_, far2_), step(h_.y, 2.08) * step(0.12, h_.y)) * far_ * (s_ == q_.z ? 1.0 : 0.8); }
+# (24 Dec, webshops) with a picture: ONE look at the sheet of rooms (sampler ROOM_TEX, a layer a room, tools/shop-interiors/flat.py; engine: eng::roomPictures), where the ray leaves the room's box;
+# without (LOW, the Phone preset, or while the sheet comes: one pixel a room, its red the kind: godot/src/shop_interiors_port.h kindOf): a room drawn by its trade
+TOLD = '''highp vec3 roomDrawn_(highp vec3 h, int side, highp float W, highp float D, highp vec3 a, highp vec3 w, highp float k, highp float r) {   // side 0 back, 1 left or right, 2 floor, 3 ceiling; k the kind
+  highp float far = 1.0 - 0.35 * h.z / D; highp vec3 wall = mix(vec3(0.70, 0.64, 0.53), vec3(0.58, 0.62, 0.60), step(0.5, fract(r * 5.31))), wood = mix(vec3(0.36, 0.24, 0.14), vec3(0.55, 0.42, 0.27), fract(r * 9.7)), c; if (k > 14.5) k = floor(fract(r * 3.77) * 4.0) * 3.0;
+  bool cold = k == 4.0 || k == 7.0 || k == 8.0 || k == 9.0 || k == 11.0; if (cold) wall = vec3(0.78, 0.79, 0.78);
+  if (side == 2) c = (cold ? vec3(0.52, 0.51, 0.48) : wood) * (0.88 + 0.12 * step(0.5, fract(h.x * 2.5)));
+  else if (side == 3) { highp vec2 l = abs(fract(vec2(h.x / 1.6, h.z / 1.4)) - 0.5); c = vec3(0.62, 0.60, 0.55) + 0.9 * step(max(l.x * 1.6, l.y * 1.4), 0.14); }
+  else {
+    highp float x = side == 0 ? h.x : h.z + 0.3; highp vec2 g = vec2(4.0, 2.4); if (k == 2.0) g = vec2(9.0, 0.95); else if (k == 3.0) g = vec2(10.0, 2.3); else if (k == 4.0) g = vec2(7.0, 3.4); else if (k == 5.0) g = vec2(2.6, 2.0); else if (k == 6.0) g = vec2(20.0, 2.9); else if (k == 7.0) g = vec2(0.8, 0.45); else if (k == 8.0) g = vec2(7.5, 3.2); else if (k == 9.0) g = vec2(0.7, 0.4); else if (k == 11.0) g = vec2(1.35, 1.1); else if (k == 12.0) g = vec2(5.0, 1.8); else if (k == 1.0 || k == 10.0) g = vec2(0.6, 0.4);
+    highp vec2 u = vec2(x, h.y) * g, i = floor(u), f = fract(u), q = abs(f - 0.5); highp float n = fract(sin(dot(i, vec2(12.9898, 78.233)) + r * 40.0) * 43758.5453), m = fract(n * 7.0), on = step(0.12, h.y) * step(h.y, 2.1); highp vec3 dark = wood * 0.45, b = dark; c = wall;
+    highp vec3 mixed = mix(vec3(0.62, 0.30, 0.20), mix(vec3(0.22, 0.38, 0.46), vec3(0.82, 0.74, 0.54), m), step(0.35, n));
+    if (k == 0.0) b = mix(dark, mixed, step(q.x, 0.40) * step(f.y, 0.45 + 0.4 * n));
+    else if (k == 2.0) { b = mix(wall, mix(vec3(0.07, 0.07, 0.09), mix(vec3(0.62, 0.58, 0.50), mix(vec3(0.10, 0.16, 0.30), vec3(0.50, 0.14, 0.13), step(0.6, m)), step(0.4, m)), step(0.35, n)) * (0.8 + 0.4 * f.x), step(0.22 + 0.25 * n, f.y) * step(f.y, 0.88)); if (abs(f.y - 0.93) < 0.02) b = vec3(0.12); }
+    else if (k == 3.0) b = f.y < 0.07 ? wood * 1.3 : mix(dark, mix(vec3(0.05, 0.12, 0.06), mix(vec3(0.22, 0.04, 0.05), vec3(0.58, 0.44, 0.16), step(0.7, m)), step(0.4, n)) * (1.0 + 2.0 * step(q.x, 0.06)), max(step(q.x, 0.34) * step(f.y, 0.55), step(q.x, 0.12) * step(f.y, 0.82)));
+    else if (k == 4.0) { b = mix(vec3(0.55, 0.60, 0.62), mix(mixed, vec3(0.85, 0.87, 0.85), step(0.6, m)) * 1.25, step(q.x, 0.42) * step(f.y, 0.75)); highp float d = abs(fract(x / 0.8) - 0.5); if (d > 0.46) b = vec3(0.86); on *= step(0.25, h.y); }
+    else if (k == 5.0) { highp float e = length((vec2(fract(f.x * 3.0), f.y) - vec2(0.5, 0.36)) / vec2(0.42, 0.26)); b = f.y < 0.12 ? wood * 1.5 : mix(wood * 0.7, mix(vec3(0.62, 0.36, 0.13), vec3(0.76, 0.52, 0.24), n) * (1.15 - 0.4 * e), step(e, 1.0)); }
+    else if (k == 6.0) b = f.y < 0.08 ? wood : mix(dark * 0.6, mix(mixed, vec3(0.86, 0.83, 0.74), step(0.8, m)), step(q.x, 0.44) * step(f.y, 0.62 + 0.33 * n));
+    else if (k == 7.0) { on = step(q.x, 0.27) * step(0.95, h.y) * step(h.y, 2.05); b = q.x > 0.24 ? vec3(1.3, 1.2, 1.0) : vec3(0.36, 0.42, 0.45) + 0.25 * f.x; }
+    else if (k == 8.0) { b = f.y < 0.08 ? vec3(0.9) : mix(vec3(0.62), mix(vec3(0.88), mix(vec3(0.15, 0.50, 0.36), vec3(0.30, 0.46, 0.70), m), step(0.5, n)), step(q.x, 0.40) * step(f.y, 0.80)); highp vec2 z = abs(vec2(h.x, h.y - 2.55)); if (side == 0 && max(z.x, z.y) < 0.3 && min(z.x, z.y) < 0.1) { b = vec3(0.05, 0.95, 0.35); on = 1.0; } }
+    else if (k == 9.0) { on = step(q.x, 0.30) * step(1.05, h.y) * step(h.y, 1.95); b = q.x > 0.28 ? vec3(0.08) : mix(mixed, vec3(0.75, 0.66, 0.42), 0.5 + 0.5 * sin(h.y * 9.0 + x * 5.0 * m)); }
+    else if (k == 11.0) { highp float e = length((f - vec2(0.5, 0.45)) * vec2(1.0, 1.2)); b = e < 0.24 ? vec3(0.10, 0.13, 0.17) : e < 0.31 ? vec3(0.50) : max(q.x, q.y) > 0.47 ? vec3(0.35) : vec3(0.88); on = step(h.y, 1.82); }
+    else if (k == 12.0) { highp vec2 z = fract(u * 3.0) - 0.5; highp float v = fract(sin(dot(floor(u * 3.0), vec2(39.3, 11.1))) * 4375.85); b = f.y < 0.3 ? vec3(0.20, 0.22, 0.20) : mix(vec3(0.07, 0.17, 0.05), v < 0.4 ? vec3(0.85, 0.22, 0.34) : v < 0.7 ? vec3(0.90, 0.72, 0.25) : vec3(0.85, 0.80, 0.82), step(length(z), 0.36)); }
+    else { on = step(q.x, 0.25) * step(1.2, h.y) * step(h.y, 1.9); b = q.x > 0.22 ? wood * 0.5 : k == 1.0 ? mixed * 0.7 : vec3(0.80, 0.82, 0.80) - 0.35 * step(0.5, fract(h.y * 9.0)) * step(0.4, m); if (h.y < 0.95 && k == 1.0) { b = wood * 0.8; on = 1.0; } }
+    c = mix(c, mix((b + dark) * 0.5, b, 1.0 - smoothstep(14.0, 34.0, vDepth)), on) * (side == 0 ? 1.0 : 0.8);
+  }
+  highp float zm = 0.42 * D; highp vec3 p = a + w * ((zm - a.z) / w.z);   // what stands free: one flat row of it
+  if (zm < h.z && zm > a.z && p.y < 1.4 && abs(p.x) < W) {
+    highp float e = p.x / (k == 1.0 ? 1.15 : k == 7.0 ? 1.3 : k == 10.0 ? 1.8 : 2.6) + r, j = fract(e) - 0.5, z = abs(j); bool hit = false; highp vec3 o = wood * 1.1;
+    if (k == 1.0) { hit = (z < 0.30 && abs(p.y - 0.74) < 0.03) || (z < 0.03 && p.y < 0.74); if (abs(z - 0.40) < 0.10 && (abs(p.y - 0.46) < 0.03 || (p.y < 0.92 && abs(z - 0.47) < 0.03) || (p.y < 0.46 && abs(abs(z - 0.40) - 0.08) < 0.02))) { hit = true; o = mix(wood * 0.6, vec3(0.42, 0.10, 0.08), step(0.5, fract(r * 13.0))); } }
+    else if (k == 7.0) { hit = (z < 0.20 && p.y > 0.45 && p.y < 0.62) || (z < 0.16 && p.y > 0.62 && p.y < 1.05) || (z < 0.03 && p.y < 0.45) || (z < 0.14 && p.y < 0.05); o = vec3(0.05) + 0.10 * step(p.y, 0.45); }
+    else if (k == 10.0) { hit = (z < 0.40 && abs(p.y - 0.74) < 0.025) || (abs(z - 0.38) < 0.02 && p.y < 0.74); if (abs(j - 0.1) < 0.15 && p.y > 0.80 && p.y < 1.14) { hit = true; o = vec3(0.09, 0.11, 0.14); } }
+    else if (k == 5.0 || k == 8.0) { hit = z < 0.36 && p.y < 1.05; o = k == 8.0 ? vec3(0.82) : p.y > 0.95 ? vec3(0.75, 0.74, 0.70) : p.y > 0.55 ? mix(vec3(0.80, 0.66, 0.45), vec3(0.55, 0.22, 0.16), step(0.6, fract(p.x * 4.0))) * step(0.15, fract(p.x * 8.0)) : wood; }
+    else if (k == 2.0 || k == 6.0 || k == 0.0) { hit = z < 0.24 && p.y < 0.86 && (p.y > 0.70 || z > 0.21); if (p.y > 0.76) o = mix(vec3(0.70, 0.62, 0.50), vec3(0.24, 0.30, 0.42), step(0.5, fract(floor(p.x * 5.0) * 0.37))); }
+    if (hit) return o * 0.9;
+  }
+  return c * far;
+}
+highp vec3 roomAt_(highp vec3 a, highp vec3 w, highp float room, highp float W, highp float D, highp float flip, out highp vec3 h, out int side) {   // the picture; h: where the ray leaves the box
+  highp vec3 q = vec3(((w.x > 0.0 ? W : -W) - a.x) / w.x, ((w.y > 0.0 ? 3.4 : 0.0) - a.y) / w.y, (D - a.z) / w.z); highp float s = min(q.x, min(q.y, q.z)); h = a + w * s; side = s == q.z ? 0 : s == q.x ? 1 : w.y < 0.0 ? 2 : 3; highp float px = float(textureSize(ROOM_TEX, 0).x);
+  highp vec2 u = 0.5 + vec2(h.x / W * flip, 1.0 - h.y / 1.7) * 0.5 / (1.0 + 1.4 * h.z / D); highp vec3 c = pow(textureLod(ROOM_TEX, vec3(u, room), log2(max(vDepth * 0.0002 * px, 1.0))).xyz, vec3(2.2)); return mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.65) * 1.7;   // (paler: the lamps' warm colour comes on top)
+}
+highp vec3 toldRoom_() { highp vec3 n = normalize(vec3(vNormal.x, 0.0, vNormal.z) + vec3(1e-5, 0.0, 0.0)), v = EYE_, t = vec3(-n.z, 0.0, n.x), w = vec3(dot(v, t), v.y, max(-dot(v, n), 0.05));
+  highp float room = floor(vTint.x - 9.98), wide = max(mod(vUV.x, 32.0), 2.6), W = 0.5 * wide + 0.1, x = vTint.y, flip = fract(vUV.y * 29.7) < 0.5 ? -1.0 : 1.0, r = fract(vUV.y * 7.13 + vTint.x * 0.37);
+  if (wide > 8.0) { highp float m = x < 0.0 ? -1.0 : 1.0; W *= 0.5; x = x * m - W; w.x *= m; }   // a wide shop: two rooms, each the other's mirror
+  W = max(W, 1.9); w += vec3(1.3e-4, 1.7e-4, 0.0); highp vec3 a = vec3(clamp(x, 0.05 - W, W - 0.05), clamp(vTint.z, 0.02, 3.35), clamp((vTint.x - 10.0 - room) * 4.0, 0.0, 2.0)), h; int side; highp vec3 c = roomAt_(a, w, room, W, 5.2, flip, h, side);
+  if (textureSize(ROOM_TEX, 0).x < 8) c = roomDrawn_(h, side, W, 5.2, a, w, floor(texelFetch(ROOM_TEX, ivec3(0, 0, int(room)), 0).x * 15.9), r); return c; }
+highp vec3 paneRoom_(highp vec3 view, highp vec3 n, highp vec3 ax, highp vec2 pf, highp float r) {   // a shop window without a name: one of the first fifty rooms (all of them shops)
+  if (textureSize(ROOM_TEX, 0).x < 8) return roomMap(view, n, ax, pf, r); highp vec3 t = normalize(vec3(ax.x, 0.0, ax.z) + vec3(1e-5, 0.0, 0.0)), h; int side;
+  return roomAt_(vec3((pf.x - 0.5) * 3.2, clamp(pf.y, 0.01, 1.0) * 2.9, 0.0), vec3(dot(view, t) + 1.3e-4, view.y + 1.7e-4, max(-dot(view, n), 0.05)), floor(fract(r * 17.3) * 50.0), 2.3, 5.2, 1.0, h, side); }
 '''
-def told(t):
-    b = re.search(r'interior = vec3\(0\.41999[\d.]*, 0\.36000[\d.]*, 0\.28000[\d.]*\);', t); e = re.search(r'normalize\(vWorld - fs_mat\[\d+\]\.xyz\)', t); f = [x for x in functions(t) if x[4] == 'fragment']
-    if not (b and e and f and 'vDepth' in t and 'vNormal' in t): return t
-    t = t[:b.start()] + 'interior = toldRoom_();' + t[b.end():]; return t[:f[0][0]] + TOLD.replace('EYE_', e[0]) + t[f[0][0]:]
+ROOM_TEX = 'b_t_roomPics_fs_b_s_lma_c_fs'
+def told(s):
+    t = s['fs']; b = re.search(r'interior = vec3\(0\.41999[\d.]*, 0\.36000[\d.]*, 0\.28000[\d.]*\);', t); e = re.search(r'normalize\(vWorld - fs_mat\[\d+\]\.xyz\)', t); f = [x for x in functions(t) if x[4] == 'fragment']; y = s['y']
+    smp = [v for v in y['smps'].values() if v['name'] == 'b_s_lma_c_fs']
+    if s['mode'].get('shadow') or not (b and e and f and smp and 'vDepth' in t and 'vNormal' in t): return False
+    t = t[:b.start()] + 'interior = toldRoom_();' + t[b.end():]; t = t.replace('shopRoom = roomMap(', 'shopRoom = paneRoom_('); t = t[:f[0][0]] + TOLD.replace('EYE_', e[0]).replace('ROOM_TEX', ROOM_TEX) + t[f[0][0]:]
+    m = re.search(r'^uniform highp sampler2D \w+;', t, re.M); s['fs'] = t[:m.start()] + 'uniform highp sampler2DArray %s;\n' % ROOM_TEX + t[m.start():]
+    v = str(max(int(x['slot']) for x in y['views'].values()) + 1); n = str(max(int(x['slot']) for x in y['pairs']) + 1)
+    y['views']['b_t_roomPics_fs'] = dict(slot=v, stage='fragment', name='b_t_roomPics_fs', multisampled='false', type='array', sample_type='float')
+    y['pairs'].append(dict(slot=n, stage='fragment', name=ROOM_TEX, view_name='b_t_roomPics_fs', sampler_name='b_s_lma_c_fs', view_slot=v, sampler_slot=smp[0]['slot'], glsl_name=ROOM_TEX))
+    s['texs'].append(dict(stage='fs', eng=True, name='roomPics', view='b_t_roomPics_fs', slot=int(v), array=True, nearest=False, screen=False, black=False)); return True
 def later(t):
     """The walls' materials laid once (LATE): lmLook as it is, then late_()."""
     h = re.search(r'^int lmLook\(([^;{}]*)\)\s*\{', t, re.M)
@@ -139,7 +189,6 @@ def lite(t):
             for q in [x for x in functions(t) if x[4] == 'tr_pane' and 'vec3 inside' in x[5] and 'vec3 ng' in x[5]][:1]: t = t[:q[1]] + ' highp vec3 sl_ = ng; if (sl_.y > 0.3) inside += tr_open(sl_) * vec3(0.13, 0.19, 0.29);' + t[q[1]:]
     if 'surfaceLook' in names and 'surfaceLook' in KEEP: t = common(t)
     if 'homeDress' in names and 'homeDress' not in (ALWAYS - KEEP) and HOMES not in t: t = homes(t)
-    t = told(t)   # (cut texts too)
     if 'lmLook' in names and 'lmLook' in KEEP and 'lLate' not in t: t = later(t)
     f = functions(t)
     for s, h, e, ret, name, args in reversed(f):
@@ -161,12 +210,14 @@ def lite(t):
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
-LOOK = set(O.get('look', 'toldRoom_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook').split(','))   # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
+LOOK = set(O.get('look', 'toldRoom_,paneRoom_,roomAt_,roomDrawn_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook,lw_look,lw_place,st_high,st_cell,qwLook,ulLook,rk_skin,rk_detail,grassField').split(','))   # (lw_ lawns, st_ setts, qw/ul quay and vault stone, rk_ rock: emptied they leave the ground black or flat for ever)
+# the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
 WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
 def main():
     global KEEP, MOST, ALWAYS
     D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/first.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = stay = 0; texts = set()
+    print('rooms behind shop panes: %d texts' % sum(told(s) for s in d['shaders']))   # (whole, cut and light alike)
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
     f = P + '/engine/shaders/cut-ms.txt'; cutMs = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())} if os.path.exists(f) else {}   # measured for the cut texts (web-shaders.mjs --lite)

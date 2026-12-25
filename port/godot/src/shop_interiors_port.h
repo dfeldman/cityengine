@@ -33,6 +33,9 @@
 #include "../../geo/shop_interiors.hpp"
 #include "../../geo/room_slots.hpp"
 
+#ifdef __EMSCRIPTEN__
+namespace eng { void roomPictures(const godot::Ref<godot::Texture2D>& t); }   // engine/src/render.cpp
+#endif
 namespace gp {
 using namespace godot;
 namespace si = geo::shop_interiors;
@@ -64,6 +67,8 @@ struct ShopInteriorsPort {
     if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) {
 #ifndef __EMSCRIPTEN__   // (the browser's light text dresses those windows itself: tools/lite_shaders.py homes())
       geo::room_slots::ROOMS_ON = !gq::cfg().mobile;   // a phone has no pictures of rooms: no window waits for one, a home's is dressed instead
+#else
+      reg.region = paris ? si::Region::Paris : si::Region::Sf; si::phoneSheet = true; nRooms = si::roomCount((int)reg.region); webRooms();   // (the panes' numbers are the small sheet's)
 #endif
       return;
     }
@@ -73,6 +78,33 @@ struct ShopInteriorsPort {
     on = true;
     if (!magenta) th = std::thread([this] { load(); }); else done = true;
   }
+#ifdef __EMSCRIPTEN__
+  // ---- the browser's rooms: one flat picture each (tools/shop-interiors/flat.py), looked at once by tools/lite_shaders.py toldRoom_; HIGH 320 x 216, MIDDLE 160 x 108 a room; LOW and the Phone preset none: drawn by trade
+  static constexpr int WEB_COLS = 9;
+  /** what a room without a picture is drawn as (lite_shaders.py roomDrawn_): 0 shelves of goods, 1 tables and a counter, 2 clothes, 3 bottles, 4 fridges, 5 bread, 6 books, 7 mirrors and chairs, 8 pharmacy, 9 pictures and cases, 10 desks, 11 machines, 12 flowers */
+  static int kindOf(const std::string& k) {
+    static const std::map<std::string, int> K{{"boulangerie", 5}, {"patisserie", 5}, {"bakery", 5}, {"sweets", 5}, {"cafe", 1}, {"coffee", 1}, {"boba", 1}, {"diner", 1}, {"restaurant", 1}, {"asian", 1}, {"italian", 1}, {"taqueria", 1}, {"pizza", 1}, {"fastfood", 1}, {"burger", 1}, {"dining", 1}, {"bar", 3}, {"wine", 3},
+      {"supermarket", 4}, {"corner", 4}, {"butcher", 4}, {"fish", 4}, {"cheese", 4}, {"books", 6}, {"library", 6}, {"study", 6}, {"records", 6}, {"clothes", 2}, {"thrift", 2}, {"shoes", 2}, {"mall", 2}, {"hair", 7}, {"pharmacy", 8}, {"optician", 9}, {"jewels", 9}, {"gallery", 9}, {"museum", 9},
+      {"agency", 10}, {"desks", 10}, {"phone", 10}, {"classroom", 10}, {"laundry", 11}, {"florist", 12}};
+    const auto it = K.find(k); return it == K.end() ? 0 : it->second;
+  }
+  std::string webTail;
+  void webRooms() {
+    TypedArray<Ref<Image>> a; int n = 0; for (const si::RoomRun& r : si::roomRuns((int)reg.region)) for (int i = 0; i < r.count; i++, n++) { Ref<Image> im = Image::create(1, 1, false, Image::FORMAT_RGBA8); im->fill(Color(kindOf(r.kind) / 15.f, 0, 0, 1)); a.push_back(im); }
+    Ref<Texture2DArray> t; t.instantiate(); if (t->create_from_images(a) == OK) eng::roomPictures(t);
+    const char* g = std::getenv("GP_WEBROOMS"); const std::string s = g ? g : gq::cfg().webRooms > 1.5 ? "2" : gq::cfg().webRooms > 0.5 ? "1" : "0"; webTail = s == "2" ? "-web" : s == "1" ? "-web-s" : ""; if (webTail.empty()) return;
+    th = std::thread([this] { const long t0 = tc::nowMs(); const std::string path = root + "/public/shop-interiors/" + si::regionName(reg.region) + webTail + ".webp"; const int rows = (nRooms + WEB_COLS - 1) / WEB_COLS; int cw = 0, ch = 0;
+      Ref<Image> s = sheetOf(path, WEB_COLS, rows, cw, ch); if (s.is_valid()) { const PackedByteArray src = s->get_data(); for (int i = 0; i < nRooms; i++) layers.push_back(cellOf(src, s->get_width(), WEB_COLS, cw, ch, i)); }
+      loadMs = tc::nowMs() - t0; done = true; });
+  }
+  /** once the pictures are in: one texture of them all */
+  void webFrame(const Vector3& ts) {
+    if (static int no = 0; dbg && ++no % 240 == 0) { std::lock_guard<std::mutex> g(reg.mu); for (auto& kv : reg.fronts) for (const si::Front& f : kv.second) if (std::hypot(f.x - ts.x, f.z - ts.z) < 130) std::fprintf(stderr, "SHOP %.1f %.1f %.2f %.2f %d %.1f\n", f.x, f.z, f.nx, f.nz, f.room, f.hw); }
+    if (applied || !done.load() || on) return; applied = true; if (th.joinable()) th.join(); if (layers.empty()) { std::fprintf(stderr, "shop rooms: no %s; drawn by trade\n", webTail.c_str()); return; }
+    TypedArray<Ref<Image>> a; size_t mem = 0; for (const Ref<Image>& im : layers) { a.push_back(im); mem += (size_t)im->get_data().size(); } layers.clear(); layers.shrink_to_fit();
+    Ref<Texture2DArray> t; t.instantiate(); if (t->create_from_images(a) == OK) eng::roomPictures(t); std::fprintf(stderr, "shop rooms: %d pictures, %.1f MB on the card, read in %ld ms\n", nRooms, (double)mem / 1e6, loadMs);
+  }
+#endif
   /** what the city's buildings are for (tools/building-use.py), for the rooms upstairs; null with the interiors off */
   std::shared_ptr<const geo::building_use::Table> uses(const std::string& city) const {
 #ifdef __EMSCRIPTEN__   // the browser has no pictures of rooms below HIGH, but its homes have curtains (geo/home_windows.hpp) all the same; tools/lite_shaders.py homes() dresses the windows that wait for a room
@@ -83,7 +115,11 @@ struct ShopInteriorsPort {
     auto t = std::make_shared<geo::building_use::Table>(); try { t->parse(geo::cityReadFile(root + "/port/assets/poi/" + city + "-use.bin")); } catch (const std::exception&) {}
     if (dbg) std::fprintf(stderr, "[rooms] %zu buildings with a use\n", t->of.size()); return t;   // (none known: by each building's style)
   }
-  si::Registry* registry() { return on ? &reg : nullptr; }
+  si::Registry* registry() {
+#ifdef __EMSCRIPTEN__
+    if (dbg) return &reg;   // (GP_SHOPDEBUG=1: webFrame lists the shops round the rider)
+#endif
+    return on ? &reg : nullptr; }
 
   /** the facade shader with the interiors on: the default wrapper (shaders/facade-material.gdshader) plus SHOP_IM */
   Ref<Shader> shader(const std::string& defs = "") {
@@ -184,6 +220,9 @@ struct ShopInteriorsPort {
   }
   /** each frame (the eye in the TS frame): the sheet once it is in, and the nearest signed shops to every material that draws interiors */
   void frame(const Vector3& ts, const std::map<std::string, Ref<ShaderMaterial>>& mats) {
+#ifdef __EMSCRIPTEN__
+    webFrame(ts);
+#endif
     if (!on) return;
     if (!applied && done.load()) {
       applied = true;

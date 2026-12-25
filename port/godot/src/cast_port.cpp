@@ -67,12 +67,12 @@ struct CastFleet::Impl {
 #ifdef __EMSCRIPTEN__
     for (int n = 0; n < 1200 && !stop && !eng::streetUp; n++) std::this_thread::sleep_for(std::chrono::milliseconds(50));   // 28 MB with their pictures: fetched once the ride has begun
 #endif
-    std::string b; if (!geo::datafs::read(root + "/port/assets/people/cast.bin", b) || !cast.load(b)) { stage = -1; return; }
+    std::string b; if (!geo::datafs::read(root + "/port/assets/people/cast.bin", b) || !cast.load(b)) { stage = -1; return; } std::string().swap(b);
     for (auto& w : cast.people) { geo::cast::Vec lo{9, 9, 9}, hi{-9, -9, -9}; for (auto& v : w.lod[1].v) if (v.bone[0] == geo::cast::HEAD && v.w[0] > 200 && v.mat == geo::cast::SKIN) { lo = {std::min(lo.x, v.p[0]), std::min(lo.y, v.p[1]), std::min(lo.z, v.p[2])}; hi = {std::max(hi.x, v.p[0]), std::max(hi.y, v.p[1]), std::max(hi.z, v.p[2])}; } heads.push_back({(lo + hi) * .5f, (hi - lo) * .5f}); for (auto& m : w.lod) geo::cast::fingers(w, m); if (geo::cast::canRide(w)) for (int s = 0; s < 2; s++) w.hole[s] = geo::cast::armHole(w, w.lod[0], s); }
-    for (auto& w : cast.people) for (auto& m : w.lod) { if (stop) return; arrays.push_back(arraysOf(m)); st.meshMB += (m.v.size() * 40. + m.i.size() * 2.) / 1e6; if (&m == &w.lod[geo::cast::LODS - 1]) arrays.push_back(arraysOf(thinOf(m))); decltype(m.v)().swap(m.v); decltype(m.i)().swap(m.i); }      // (the corners are on the card from here on)
+    auto put = [&](const Array& a) { Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); m->park(); arrays.push_back(Array()); made0.push_back(m); };   // (one body after the other: all arrays at once held 110 MB; and here, not on the frame's thread: packing took 10 ms each)
+    for (auto& w : cast.people) for (auto& m : w.lod) { if (stop) return; put(arraysOf(m)); st.meshMB += (m.v.size() * 40. + m.i.size() * 2.) / 1e6; if (&m == &w.lod[geo::cast::LODS - 1]) put(arraysOf(thinOf(m))); decltype(m.v)().swap(m.v); decltype(m.i)().swap(m.i); }      // (the corners are on the card from here on)
     const int n = cast.layers; layers.resize((size_t)n); layerOk.assign((size_t)n, 0); std::atomic<int> next{0}; auto work = [&] { for (int l; !stop && (l = next++) < n;) { bool ok = false; layers[(size_t)l] = layer(l, ok); layerOk[(size_t)l] = ok; } }; std::thread more(work); work(); more.join(); if (stop) return;
     for (char ok : layerOk) if (!ok) { stage = -1; return; }      // never a body whose clothes are missing
-    for (Array& a : arrays) { if (stop) return; Ref<ArrayMesh> m; m.instantiate(); m->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, a); m->park(); a = Array(); made0.push_back(m); }   // (here and not on the frame's thread: packing took 10 ms each)
     stage = 1;
   }
   // ---- the scene (main thread)

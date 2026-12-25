@@ -13,12 +13,14 @@
 #include "ride_port.h"
 #include "render.hpp"
 #include "settings.hpp"
+#include "../../../geo/mem_cap.hpp"
 #include "sky_port.h"
 #include "ui.hpp"
 #include "viewport_aa.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 EM_JS(int, web_phone, (), { const u = navigator.userAgent; return globalThis.rideLighter || (/AppleWebKit/.test(u) && !/Chrom|Edg|Android/.test(u)) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) <= 500) ? 1 : 0; });   // (Safari too: it gives the context up sooner)
+EM_JS(int, web_handheld, (), { return globalThis.rideHandheld ? 1 : 0; });   // a phone or a tablet (web/shell.html)
 #endif
 namespace app::options {
 using namespace godot;
@@ -106,7 +108,7 @@ static std::string phoneFile() {
 #ifdef ENGINE_IOS
   const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") ? "" : q == "medium" ? "middle" : q == "high" ? "high" : "low";
 #elif defined(__EMSCRIPTEN__)
-  const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") || std::getenv("GP_QUALITY") ? "" : q == "low" ? "low" : q == "medium" ? "middle" : q == "high" ? "high" : web_phone() ? "low" : "middle";
+  const std::string q = settings::get("graphics.quality", "auto"); return given("--quality") || std::getenv("GP_QUALITY") ? "" : q == "low" ? "low" : q == "medium" ? "middle" : q == "high" ? "high" : q == "phone" ? "phone" : web_handheld() ? "phone" : web_phone() ? "low" : "middle";
 #else
   return "";
 #endif
@@ -124,7 +126,7 @@ static gq::Cfg wanted() {
   for (auto& s : switches()) { const double v = num(s.key); if (v < 0 || (v > 0 && s.on(c))) continue; for (auto& f : s.fields) gq::setField(c, f.first, v > 0 ? f.second : 0); }
   for (auto& [k, v] : tune::state().set) if (k.rfind("quality.", 0) == 0) gq::setField(c, k.substr(8), v);   // port/tune/flags.conf
   auto conf = [&](const std::string& f) { std::string t; std::map<std::string, double> m; if (geo::datafs::read(tune::state().dir + "/" + f, t)) tune::parse(t, f, m); else std::fprintf(stderr, "no tune/%s\n", f.c_str()); for (auto& [k, v] : m) if (!gq::setField(c, k, v)) std::fprintf(stderr, "tune/%s: nothing reads %s\n", f.c_str(), k.c_str()); };
-  if (const std::string f = phoneFile(); !f.empty()) { conf("phone/" + f + ".conf"); if (WEB) conf("web.conf"); }
+  if (const std::string f = phoneFile(); !f.empty()) { const bool tiny = WEB && f == "phone"; conf("phone/" + (tiny ? std::string("low") : f) + ".conf"); if (WEB) { conf("web.conf"); if (f == "high") conf("web-high.conf"); } if (tiny) { conf("web-phone.conf"); geo::memcap::tiny = geo::memcap::lean = geo::memcap::phone = geo::memcap::packs = true; } }
   if (const double v = num("msaa"); v >= 0) c.msaa = (int)v; if (const double v = num("view_ring"); v > 0) c.viewRing = (int)v; if (const double v = num("detail"); v > 0) c.lodThreshold = v;
   if (const double v = num("distance"); v > 0) { c.crowdRange *= v; c.carFar *= v; c.carFarNight *= v; c.parkedRange *= v; }
   for (const String& a : OS::get_singleton()->args) if (a.s.rfind("--q.", 0) == 0) { const size_t e = a.s.find('='); if (e != std::string::npos) gq::setField(c, a.s.substr(4, e - 4), std::atof(a.s.c_str() + e + 1)); }
@@ -146,10 +148,10 @@ static Viewport* root() { return SceneTree::get()->root; }
 static bool scaleGiven() { return given("--q.scale3d") || given("--measure") || args().test; }
 double scaleNow() { return root()->scale3d; }
 // The browser: windows run from 1280 x 800 to a full Retina screen's 3420 x 1820, so there the preset gives a NUMBER of pixels, not a share of the window. autoScale is then the share of that number's side the hand below leaves.
-TUNE(double, WEB_PX_LOW, 1280 * 720); TUNE(double, WEB_PX_MIDDLE, 1600 * 900); TUNE(double, WEB_PX_HIGH, 1920 * 1200); TUNE(double, WEB_PX_LEAST, 880 * 495); TUNE(double, WEB_LOW_FPS, 28.5);   // ... fewer than LEAST never; below LOW_FPS it takes pixels away
+TUNE(double, WEB_PX_LOW, 1280 * 720); TUNE(double, WEB_PX_MIDDLE, 1600 * 900); TUNE(double, WEB_PX_HIGH, 1920 * 1200); TUNE(double, WEB_PX_LEAST, 880 * 495); TUNE(double, WEB_LOW_FPS, 28.5); TUNE(double, WEB_PX_PHONE, 820 * 380); TUNE(double, WEB_PX_PHONE_LEAST, 560 * 260); TUNE(double, WEB_PHONE_FPS, 30);   // ... fewer than LEAST never; below LOW_FPS it takes pixels away
 static double sideFor(double px) { return std::min(1.0, std::sqrt(px / std::max(1.0, (double)args().w * args().h))); }
-static double webMost() { const std::string f = phoneFile(); return sideFor(f == "low" ? WEB_PX_LOW : f == "middle" ? WEB_PX_MIDDLE : WEB_PX_HIGH); }
-static double webLeast() { return std::min(1.0, sideFor(WEB_PX_LEAST) / webMost()); }
+static double webMost() { const std::string f = phoneFile(); return sideFor(f == "phone" ? WEB_PX_PHONE : f == "low" ? WEB_PX_LOW : f == "middle" ? WEB_PX_MIDDLE : WEB_PX_HIGH); }
+static double webLeast() { return std::min(1.0, sideFor(phoneFile() == "phone" ? WEB_PX_PHONE_LEAST : WEB_PX_LEAST) / webMost()); }
 static void applyScale() {
   if (WEB && !given("--q.scale3d") && !args().test) { const double v = scaleSetting(); eng::upscaler = 1; root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : std::clamp(autoScale, webLeast(), 1.0) * webMost())); return; }
   if (scaleGiven()) return; const double v = scaleSetting(); root()->set_scaling_3d_scale((float)(v > 0 ? std::clamp(v, 0.5, 1.0) : autoScale)); }
@@ -176,7 +178,7 @@ static bool governed() {   // a phone keeps itself smooth (governor.cpp); a meas
   return false;
 #endif
 }
-static double cap() { return settings::get("graphics.frame_cap", 0.0); }
+static double cap() { const double c = settings::get("graphics.frame_cap", 0.0); return geo::memcap::tiny ? (c > 0 ? std::min(c, (double)WEB_PHONE_FPS) : (double)WEB_PHONE_FPS) : c; }
 constexpr double WANT_FPS = 60, LOW = 0.9, FULL = 0.975, LOOK_S = 2, SETTLE_S = 1.5, NOTCH = 0.1, UP_FIRST_S = 12, UP_MOST_S = 400, CPU_SHARE = 0.85, GAIN = 1.04;
 void tick(double dt, double cpuMs, bool playing) {
   if (governed()) { governor::step(dt, playing, given("--cap") ? args().cap : 0); return; }
@@ -184,7 +186,7 @@ void tick(double dt, double cpuMs, bool playing) {
   if (!given("--cap")) args().cap = cap(); static double t = 0, n = 0, sum = 0, cpu = 0, still = 0, goodFor = 0, upAfter = UP_FIRST_S, before = 0; static int downs = 0; static bool raised = false; if ((scaleGiven() && !(WEB && given("--gov=1"))) || scaleSetting() > 0) return; if (!playing || dt > 0.25) { t = n = sum = cpu = 0; still = SETTLE_S; return; }
   if ((still -= dt) > 0) return; t += dt; n++; sum += dt; cpu += cpuMs; if (t < LOOK_S) return; const double want = cap() > 0 ? std::min(WANT_FPS, cap()) : WANT_FPS, fps = n / sum, busy = cpu / n / (1000 * sum / n), most = WEB ? 1 : std::clamp(gq::cfg().scale3d, 0.5, 1.0), least = WEB ? webLeast() : 0.5; t = n = sum = cpu = 0;
   auto go = [&](double s) { autoScale = std::clamp(std::round(s * 10) / 10, least, most); still = SETTLE_S; applyScale(); };
-  if (fps < (WEB ? std::min((double)WEB_LOW_FPS, want * LOW) : want * LOW)) {
+  if (fps < (geo::memcap::tiny ? want * LOW : WEB ? std::min((double)WEB_LOW_FPS, want * LOW) : want * LOW)) {
     goodFor = 0; if (raised) { raised = false; upAfter = std::min(UP_MOST_S, upAfter * 2); }
     if (busy > CPU_SHARE) return;   // it is the processor: fewer pixels would not help
     if (downs >= 2 && fps < before * GAIN) { downs = -15; go(autoScale + 2 * NOTCH); return; }   // two notches bought nothing (a slow display, a page held at 30): give them back, and leave it for half a minute
@@ -207,7 +209,12 @@ std::vector<Option>& all() {
   static std::vector<Option> t; if (!t.empty()) return t; auto add = [&](Option o) { t.push_back(std::move(o)); }; const std::vector<Choice> three = {{-1, nullptr, "Auto"}, {1, nullptr, "On"}, {0, nullptr, "Off"}};
   const std::vector<Choice> two = {{1, nullptr, "On"}, {0, nullptr, "Off"}};
   // Graphics
-  add({"graphics.quality", "Graphics", "Quality preset", {{0, "auto", "Auto"}, {0, "low", "Low"}, {0, "medium", "Medium"}, {0, "high", "High"}}, true, nullptr, [] { return std::string(preset.mobile ? "low" : std::string(preset.name) == "medium" ? "medium" : "high"); }});
+#ifdef __EMSCRIPTEN__
+#define WEB_PHONE_CHOICE {0, "phone", "Phone"},
+#else
+#define WEB_PHONE_CHOICE
+#endif
+  add({"graphics.quality", "Graphics", "Quality preset", {{0, "auto", "Auto"}, WEB_PHONE_CHOICE {0, "low", "Low"}, {0, "medium", "Medium"}, {0, "high", "High"}}, true, nullptr, [] { return std::string(geo::memcap::tiny ? "phone" : preset.mobile ? "low" : std::string(preset.name) == "medium" ? "medium" : "high"); }});
   auto switchesOf = [&](const char* g) { for (auto& s : switches()) if (std::string(s.group) == g) { const auto on = s.on; add({std::string("graphics.") + s.key, s.group, s.label, three, s.ride, s.ride ? std::function<void()>() : std::function<void()>(live), [on] { return yes(on(preset)); }}); } };
   add({"graphics.distance", "Graphics", "People and cars seen from", {{-1, nullptr, "Usual"}, {0.5, nullptr, "Half as far"}, {1.5, nullptr, "Half as far again"}, {2, nullptr, "Twice as far"}}, false, live});
   switchesOf("Graphics");

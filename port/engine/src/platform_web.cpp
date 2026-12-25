@@ -20,6 +20,7 @@ unsigned int webProgram(const char* vs, const char* fs);
 #define SG_GL_PROGRAM(vs, fs) webProgram(vs, fs)
 #include "sokol_app.h"
 #include "sokol_gfx.h"
+#include "../../geo/mem_cap.hpp"
 #include "sokol_glue.h"
 #include "sokol_log.h"
 // Shaders compiled aside: the browser does it on threads of its own, and the page asks from time to time (KHR_parallel_shader_compile). Asked at once, each stops the page for 0.1 to 1 s, and every thread that waits for the page with it.
@@ -68,10 +69,10 @@ EM_JS(double, web_get, (const char* key, const char* stamp), {
   }
   err("engine: gave up on " + url); return -1;
 });
-EM_JS(void, web_take, (char* to), { HEAPU8.set(globalThis.webGot, to >>> 0); globalThis.webGot = null; });
+EM_JS(void, web_take, (char* to, int tiny), { HEAPU8.set(globalThis.webGot, to >>> 0); if (tiny && globalThis.webGot.buffer.transfer) globalThis.webGot.buffer.transfer(0); globalThis.webGot = null; });   // (Phone: the copy goes at once, not when this thread next collects its garbage: 100 to 200 MB in WebKit)
 // A published copy's index names all it holds but the numbered tiles: what it lacks is not asked for (some twenty 404s a visit). The index does not change after platformFiles().
 static bool inPack(const std::string& key) { if (webStamp.empty() || key.find("/v3/") != std::string::npos) return true; const auto& ix = geo::datafs::state().index; if (ix.empty() || ix.count(key) > 0) return true; std::fprintf(stderr, "engine: not in pack %s\n", key.c_str()); return false; }
-static bool webFetch(const std::string& key, std::string& out) { if (!inPack(key)) return false; const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0]); return true; }
+static bool webFetch(const std::string& key, std::string& out) { if (!inPack(key)) return false; const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0], geo::memcap::tiny); return true; }
 static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) app::saveNow(); return false; }
 void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); { char b[40] = ""; web_stamp(b); webStamp = b; } std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 
@@ -86,7 +87,8 @@ void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h) {
   const sg_gl_image_info a = sg_gl_query_image_info(from), b = sg_gl_query_image_info(to); static GLuint f = 0; if (!f) glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, a.tex[a.active_slot], 0);
   glBindTexture(GL_TEXTURE_2D, b.tex[b.active_slot]); glCopyTexSubImage2D(GL_TEXTURE_2D, level, 0, 0, 0, 0, w, h); glBindTexture(GL_TEXTURE_2D, 0); glBindFramebuffer(GL_FRAMEBUFFER, 0); sg_reset_state_cache();
 }
-bool platformBufferRead(sg_buffer, void*, size_t) { return false; }
+EM_JS(int, web_buf, (int id, void* to, size_t n), { const g = GLctx, C = 0x8F36; try { g.bindBuffer(C, GL.buffers[id]); const b = new Uint8Array(n); g.getBufferSubData(C, 0, b); HEAPU8.set(b, to >>> 0); g.bindBuffer(C, null); return 1; } catch (e) { return 0; } });
+bool platformBufferRead(sg_buffer b, void* out, size_t n) { if (!geo::memcap::tiny) return false; const sg_gl_buffer_info i = sg_gl_query_buffer_info(b); const int id = (int)i.buf[i.active_slot]; return id && (!n || web_buf(id, out, n)); }   // (Phone only: meshes nobody sees go off the card, idle.inl)
 bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   GLuint f = 0; if (img.id) { const sg_gl_image_info i = sg_gl_query_image_info(img); glGenFramebuffers(1, &f); glBindFramebuffer(GL_FRAMEBUFFER, f); glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, i.tex[i.active_slot], 0); } else glBindFramebuffer(GL_FRAMEBUFFER, 0);
   const bool ok = glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE; if (ok) { glPixelStorei(GL_PACK_ALIGNMENT, 1); glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out); }

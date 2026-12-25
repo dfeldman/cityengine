@@ -6,7 +6,7 @@ constexpr int PROBE_W = 792, PROBE_H = 528, PROBE_EVERY = 6, PROBE_RAYS = 6, PRO
 constexpr float CAS_R[CASCADES] = {13, 52, 210}, CAS_AHEAD = 0.55f, CAS_DEPTH = 700; constexpr int CAS_EVERY[CASCADES] = {1, 2, 5};
 constexpr float CAS_SMALL[CASCADES] = {0, 0.12f, 0.5f};      // boxes smaller than this (m) throw no shadow there
 constexpr size_t STAGE_MIN = 4 << 20;
-TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 2.2f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f);   // the eye: how far it moves the hour's exposure, and how fast
+TUNE(float, EYE_KEY, 0.17f); TUNE(float, EYE_LEAST, 0.62f); TUNE(float, EYE_MOST, 2.2f); TUNE(float, EYE_MOST_NIGHT, 1.f); TUNE(float, EYE_RATE, 0.03f); TUNE(float, EYE_BRIGHT, 0.55f); TUNE(float, EYE_BRIGHT_LEAST, 0.22f); TUNE(float, EYE_BRIGHT_WET, 1.f);   // (EYE_BRIGHT: after dark and in rain the bright parts together, their mean square, may not come out brighter than this: the eye closes further, down to EYE_BRIGHT_LEAST)   // the eye: how far it moves the hour's exposure, and how fast
 TUNE(float, NOBOUNCE_R, 1.06f); TUNE(float, NOBOUNCE_G, 0.93f); TUNE(float, NOBOUNCE_B, 0.68f); TUNE(float, NIGHT_FILL, 0.022f); TUNE(float, NIGHT_FILL_UP, 0.55f); TUNE(float, NIGHT_FILL_FALL, 26.f); TUNE(float, NIGHT_FILL_MOST, 0.24f);   // the browser without bounced light: what the lamps round the rider and lit shops give walls and road by way of each other, a share of each lamp's light; how far a lamp counts, m; the most
 TUNE(float, STREET_SKY, 0.6f); TUNE(float, STREET_GROUND, 1.f);   // without bounced light: the share of the open sky (and of the ground's light) that a street gets, on average
 static Light light_; Light& light() { return light_; } static TraceOpts topts; TraceOpts& traceOpts() { return topts; }
@@ -34,7 +34,8 @@ static void traceMake() {
 }
 #include "materials.inl"
 static bool shadowPass = false; static EngTex tNoShadow;   // GL: a picture being drawn may not be read, and some shadow throwers (cut-out leaves, railings) carry the sun's shadow among their textures
-static sg_view engView(const std::string& n) {
+static sg_view engView(const std::string& n) { if (n == "roomPics") return ((roomPics.is_valid() && roomPics->gpu ? roomPics : whiteArr)->gpu)->view;   // (the browser's shop panes: tools/lite_shaders.py ROOM_TEX)
+ 
   if (shadowPass && n == "tr_shadow") { if (!tNoShadow.img.id) { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = 4; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tNoShadow = texOf(d, "no shadow"); } return tNoShadow.view; }
   if (n == "tr_H") return tH.view; if (n == "tr_V") return tV.view; if (n == "tr_C") return tC.view; if (n == "tr_M") return tM.view; if (n == "tr_sky") return tSky[skyFront].view; if (n == "tr_shadow") return tShadow.view; if (n == "tr_probe") return probe[probeAt].tex; return matView(n);
 }
@@ -148,5 +149,5 @@ static void probePass() {
 }
 static void eyePass(sg_view picture) {
   for (auto& r : eyeRT) if (!r.img.id) { makeRT(r, 1, 1, HDR, 1, false); sg_pass p{}; p.action.colors[0].load_action = SG_LOADACTION_CLEAR; p.action.colors[0].store_action = SG_STOREACTION_STORE; p.attachments.colors[0] = r.att; sg_begin_pass(&p); sg_end_pass(); }
-  const int to = eyeAt ^ 1; vpOf(1, 1); sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = eyeRT[to].att; p.label = "eye"; sg_begin_pass(&p); const float E = light_.exposure, k = EYE_KEY * (1 - 0.55f * light_.night); blit(canvasShader("exposure"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"k", {k, E * EYE_LEAST, E * (EYE_MOST + (EYE_MOST_NIGHT - EYE_MOST) * light_.night), EYE_RATE}}}, {{"src", picture}, {"was", eyeRT[eyeAt].tex}}); sg_end_pass(); eyeAt = to;
+  const int to = eyeAt ^ 1; vpOf(1, 1); sg_pass p{}; p.action = LOAD_NONE(); p.attachments.colors[0] = eyeRT[to].att; p.label = "eye"; sg_begin_pass(&p); const float E = light_.exposure, k = EYE_KEY * (1 - 0.55f * light_.night); blit(canvasShader("exposure"), {HDR, SG_PIXELFORMAT_NONE, 1}, {{"k", {k, E * EYE_LEAST, E * (EYE_MOST + (EYE_MOST_NIGHT - EYE_MOST) * light_.night), EYE_RATE}}, {"hi", {EYE_BRIGHT, E * EYE_BRIGHT_LEAST, std::min(1.f, std::max(light_.night, light_.wet * EYE_BRIGHT_WET)), E}}}, {{"src", picture}, {"was", eyeRT[eyeAt].tex}}); sg_end_pass(); eyeAt = to;
 }

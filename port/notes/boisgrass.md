@@ -1,0 +1,9 @@
+# Grey grass and missing blades in the browser (24 Dec)
+- CAUSE 1, seen: `lw_look` (all of a lawn's material) is longer than 1200 characters, so lite_shaders.py emptied it; its material starts black. Those texts take over 300 ms, so they stay light for ever: grey at Medium and High alike, every lawn of both cities. Native never had it. Rock (`rk_*`), setts (`st_*`), quay and vault stone (`qwLook`, `ulLook`) were emptied too.
+  CURE: they are in LOOK (lite_shaders.py). A new function that paints a whole material must go there as well.
+- CAUSE 2, seen: blades of a lawn are walked inside lw_look only at `grass = 2`; `grassNear` is only the tall tufts. tune/web-high.conf (read after web.conf, browser at High only: options.cpp) sets both. The iPhone app reads phone/high.conf, which is unchanged for grass. Low, Medium and Phone stay without.
+- With grass = 2 the road texts ask for GRASS_DETAIL 2. Texts the bundle lacks are not drawn (the asphalt was gone). build/live/boisgrass/twins.py writes the twin of each text with GRASS_DETAIL 1; run it again after new road texts. ENGINE_COLLECT=1 in the address sends lacking texts to the server.
+- Lacking in the published set at GRASS_DETAIL 1 (so not drawn there): KERB 2, a TRAIL 3 path, and two more road-material texts.
+- Still emptied for ever: wet_* (wet streets), fb_look (flower beds), cl_look (clipped hedges), ct_look (courts), lr_look (Louvre), wr_look (wall relief), kerbPaint in 2 texts, marineLook.
+- Time, headless Chrome 1100x700, no frame limit, Mac in use, Bois: High 49.9 / 52.1 ms without, 54.2 / 58.1 with. Medium: too noisy (36 to 64 ms), not judged.
+- Tests used the published program with my lists and an edited high.conf, NOT a program built with the new options.cpp. Not looked at: Vincennes, the Seine roads. Area not counted.

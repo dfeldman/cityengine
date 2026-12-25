@@ -217,6 +217,7 @@ static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; fo
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.04;   // after the last thing the picture lacked; between two; holds are at most this share of the time
   static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
+  if (geo::memcap::tiny && lacking.empty()) { if (auto& r = restB(); r.state == 3) { for (auto& e : r.all) if (const auto i = bundle().find(e.first); i != bundle().end() && i->second.data() == e.second.data()) bundle().erase(i); r.all.clear(); std::string().swap(r.text); r.state = 0; } return; }   // (Phone: what was lacking is made, the 60 MB of texts go again)
   if (restB().state == 0 && t - calm > 1 && streetUp && !fulls.empty()) restStart(); restTake(); if (restB().state != 3) return;
   if (!lacking.empty()) { for (int n = 0; n < 4 && !lacking.empty(); n++) { const uint64_t k = lacking.back(); lacking.pop_back(); const auto e = bundle().find(hex(k)); if (e == bundle().end()) { std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(k).c_str()); continue; } uint64_t p = 0; if (GpuShader* g = makeShader(std::string(e->second), &p)) { g->key = k; *shaders[k] = std::move(*g); any = true; } else lateShaders()[k] = p; } return; }
   if (t - calm < AFTER_S) return;
@@ -302,8 +303,9 @@ static GpuTexture* textureUp(Texture2D* t) {
   const Image& a = *ims[0].ptr(); sg_image_desc d{}; d.type = t->array ? SG_IMAGETYPE_ARRAY : SG_IMAGETYPE_2D; d.width = a.w; d.height = a.h; d.num_slices = t->array ? (int)ims.size() : 1; d.num_mipmaps = a.mips ? Image::levels(a.w, a.h) : 1; d.pixel_format = pixelFormat(a.fmt);
   if (d.pixel_format == SG_PIXELFORMAT_NONE || !sg_query_pixelformat(d.pixel_format).sample) { static int said = 0; if (said++ < 8) std::fprintf(stderr, "engine: no texture format for %d (%dx%d)\n", (int)a.fmt, a.w, a.h); { std::lock_guard<std::mutex> g(t->mu); t->pending.clear(); } return t->gpu; }   // (asked every draw: it filled a log with millions of lines)
   std::vector<uint8_t> all; if (ims.size() == 1) { d.data = {a.data.ptr(), (size_t)a.data.size()}; } else { int64_t at = 0; for (int l = 0; l < d.num_mipmaps; l++) { const int64_t n = Image::levelBytes(a.fmt, std::max(1, a.w >> l), std::max(1, a.h >> l)); for (auto& i : ims) { if (i->fmt != a.fmt || i->w != a.w || i->h != a.h || i->data.size() < at + n) { std::fprintf(stderr, "engine: an array texture's layers differ\n"); return t->gpu; } all.insert(all.end(), i->data.ptr() + at, i->data.ptr() + at + n); } at += n; } d.data = {all.data(), all.size()}; }
-  if (const int big = geo::memcap::level >= 4 ? 1024 : geo::memcap::level >= 3 || geo::memcap::lean ? 2048 : 0; big && d.num_mipmaps > 3 && std::max(d.width, d.height) >= big && d.width % 16 == 0 && d.height % 16 == 0) {   // the memory cap: from now on without their largest level
-    const size_t skip = (size_t)Image::levelBytes(a.fmt, a.w, a.h) * ims.size(); d.data = {(const uint8_t*)d.data.ptr + skip, d.data.size - skip}; d.width /= 2; d.height /= 2; d.num_mipmaps--; }
+  if (const int big = geo::memcap::tiny ? 1024 : geo::memcap::level >= 4 ? 1024 : geo::memcap::level >= 3 || geo::memcap::lean ? 2048 : 0; big && d.num_mipmaps > 3 && std::max(d.width, d.height) >= big && d.width % 16 == 0 && d.height % 16 == 0) {   // the memory cap: from now on without their largest level
+    // Phone: two levels of the scanned surfaces (8x8 blocks, and the one great stack of scans; never signs or posters): 256 across 2 m is what 820 x 380 pixels show from 3 m
+    for (int l = 0, n = geo::memcap::tiny && (a.fmt == Image::FORMAT_ASTC_8x8 || d.num_slices > 32) ? 2 : 1; l < n && d.width % 16 == 0 && d.height % 16 == 0; l++) { const size_t skip = (size_t)Image::levelBytes(a.fmt, d.width, d.height) * ims.size(); d.data = {(const uint8_t*)d.data.ptr + skip, d.data.size - skip}; d.width /= 2; d.height /= 2; d.num_mipmaps--; } }
   GpuTexture* g = new GpuTexture(); g->img = sg_make_image(&d); sg_view_desc v{}; v.texture.image = g->img; g->view = sg_make_view(&v); g->bytes = (int64_t)d.data.size; stats.texBytes += g->bytes; delete t->gpu; return t->gpu = g;
 }
 /** each index list in two parts, the triangles without holes first (Surface::plain says how many indices): the GPU skips hidden surfaces only where a shader has no `discard`. ENGINE_UP: they also face up, so their backs can be culled */
@@ -436,7 +438,7 @@ void cover3D(bool on) { covered = on; }
 void draw2D(const std::vector<Vert2D>& t, Texture2D* tex, Clip2D c) { static_assert(sizeof(Vert2D) == 24, "Vert2D"); if (headless || t.empty()) return; const size_t n = t.size() * sizeof(Vert2D); if (!batches.empty()) { auto& b = batches.back(); if (b.tex == tex && b.clip.x == c.x && b.clip.y == c.y && b.clip.w == c.w && b.clip.h == c.h) { b.n += (int)t.size(); const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); return; } } const size_t at = verts2.size(); verts2.resize(at + n); std::memcpy(verts2.data() + at, t.data(), n); batches.push_back({at, (int)t.size(), tex, c}); }
 int upscaler = 0; bool shadersWanted = false; std::vector<ShaderUse> shadersShown; static RT upRT;
 static Frame F; static sg_pass_action LOAD_NONE() { sg_pass_action a{}; a.colors[0].load_action = SG_LOADACTION_DONTCARE; a.depth.load_action = SG_LOADACTION_DONTCARE; a.stencil.load_action = SG_LOADACTION_DONTCARE; return a; }
-static sg_view engView(const std::string& n); static sg_sampler cmpSmp{}; static float Tr[89][4];
+static sg_view engView(const std::string& n); static Ref<Texture2D> roomPics; static sg_sampler cmpSmp{}; static float Tr[89][4];
 static bool bindTextures(sg_bindings& b, GpuShader* g, const std::vector<Ref<Texture2D>>& tx, sg_view screen) {
   for (size_t i = 0; i < g->texs.size(); i++) { const TexSlot& t = g->texs[i]; if (t.screen) { b.views[t.slot] = screen; continue; } if (t.eng) { b.views[t.slot] = engView(*t.name); continue; } Texture2D* x = i < tx.size() ? tx[i].ptr() : nullptr; GpuTexture* q = x ? x->gpu : nullptr; if (!q || (x->array != t.array)) q = (t.array ? whiteArr : t.black ? black : white)->gpu; b.views[t.slot] = q->view; }
   for (auto& s : g->smps) b.samplers[s.first] = s.second.id ? s.second : cmpSmp; return true;
@@ -529,6 +531,7 @@ void renderFrame(int W, int H, double time) {
   const bool top = sg_query_features().origin_top_left; const bool z01 = platformClipZeroOne(); F.clip[0] = z01 ? 1.f : 2.f; F.clip[1] = z01 ? 0.f : 1.f; F.clip[2] = top ? 0.f : 1.f; F.clip[3] = top ? 1.f : -1.f;
   std::stable_sort(draws.begin(), draws.end(), [](const Draw& a, const Draw& b) { const uint64_t p = a.key >> 54, q = b.key >> 54; return p != q ? p < q : a.holes != b.holes ? b.holes : a.ring != b.ring ? a.ring < b.ring : a.key < b.key; });
   static std::vector<Draw> casts[CASCADES], shown; drawsFor(1, shown); for (int k = 0; k < CASCADES; k++) drawsFor(2 << k, casts[k]);
+  if (roomPics.is_valid()) textureOf(roomPics.ptr());
   for (auto& d : draws) { for (auto& t : d.m->texs) if (t.is_valid()) textureOf(t.ptr()); if (d.mask > 1) for (auto& t : d.m->cast->texs) if (t.is_valid()) textureOf(t.ptr()); }
   for (auto* c : canvas) if (MaterialGpu* g = materialOf(c->mat.ptr(), false)) for (auto& t : g->texs) if (t.is_valid()) textureOf(t.ptr()); if (!missed.empty()) bakeMissed();
   for (auto& q : hud) if (q.on && q.tex.is_valid()) textureOf(q.tex.ptr());
@@ -611,5 +614,6 @@ bool renderInit(const std::string& b, bool hl) {
   const float def[20] = {1, 1, 1, 1}, q[6] = {-1, -1, 3, -1, -1, 3}; sg_buffer_desc bd{}; bd.usage.vertex_buffer = true; bd.data = {def, sizeof def}; defBuf = sg_make_buffer(&bd); bd.data = {q, sizeof q}; quadBuf = sg_make_buffer(&bd);
   Ref<Image> wi = Image::create(1, 1, false, Image::FORMAT_RGBA8), bi = Image::create(1, 1, false, Image::FORMAT_RGBA8); wi->fill(Color(1, 1, 1, 1)); bi->fill(Color(0, 0, 0, 1)); white = ImageTexture::create_from_image(wi); black = ImageTexture::create_from_image(bi); Ref<Texture2DArray> ta; ta.instantiate(); Array ar; ar.push_back(wi); ta->create_from_images(ar); whiteArr = ta; for (auto* t : {&white, &black, &whiteArr}) textureOf(t->ptr()); return ok;
 }
-void renderShutdown() { if (!up) return; for (auto& q : hud) q.tex = Ref<ImageTexture>(); white = black = whiteArr = Ref<Texture2D>(); drain(); sg_shutdown(); up = false; }
+void roomPictures(const Ref<Texture2D>& t) { roomPics = t; }   // one flat picture a room, a layer each; or one pixel a room, its red the kind
+void renderShutdown() { if (!up) return; for (auto& q : hud) q.tex = Ref<ImageTexture>(); white = black = whiteArr = roomPics = Ref<Texture2D>(); drain(); sg_shutdown(); up = false; }
 }  // namespace eng
