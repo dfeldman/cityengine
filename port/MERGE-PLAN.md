@@ -11,3 +11,4 @@ Old worktrees, examined 24 December (line by line against master, versailles-det
 - shop-interiors: painted shop atlas (77f6fc9a, e527dc37), superseded by the C++ rooms.
 - gtb, deploy-gtb: Grand Theft Bicycle quirks (about 3,700 lines); GTB is not in the C++ game (owner). Pigeons, mime, bakery, cafe terrace could give ideas.
 Deleting a worktree keeps its branch and commits.
+- GTB discarded (owner, 24 December: "It was a quick experiment and was not actually fun"): worktrees and branches gtb (041fed55), deploy-gtb (4d3694bb) deleted; src/gtb goes when the TypeScript is archived.

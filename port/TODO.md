@@ -219,3 +219,4 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - iPhone build of f86a26aa compiled 24 Dec 16:44 (build/ios/src), not signed, not on a phone; its data pack still lacks public/sound/*.bank.
 - 24 Dec 18:05: going live waits: the token in .env may not deploy Workers ("No access to the specified service"). The live Worker is another version than worker/index.js of the main checkout (dash.html comes with max-age=3600, / with a 301). After its deploy: check g/ files unpacked = same, then zsh tools/web-upload.sh pages, then live rides.
 - Tests: 198 of 207 pass (notes/tests.md): quays cite-mini newly fails since 762be35b (six tiles without wall meshes, two without trees: look whether the quay change dropped too much).
+- Pont Royal: bring over the measured five-arch form (branch pont-royal-work, deec65b2 + feeab4c4, StructureStyle.arcade) after the Seine helper.
