@@ -1,7 +1,7 @@
 // path-moon.gdshaderinc — geo/night_lights.hpp moon(): the ground along park paths a little paler at night, as eyes used to the dark see it. Multiplies what is drawn: the path keeps its look. CUSTOM0 red = how much.
 #define TRACED_DONE 1
 #include "./bjs-common.gdshaderinc"
-const float PM_GAIN = 2.0;                    // times the ground's light on the path
+const float PM_GAIN = 2.8;                    // times the ground's light on the path
 const vec3 PM_TINT = vec3(0.90, 0.98, 1.10);
 const vec2 PM_FAR = vec2(50.0, 90.0);         // m: it goes
 const float PM_PULL = 0.015;                   // towards the eye, of the distance: over the bumps of the drawn ground
