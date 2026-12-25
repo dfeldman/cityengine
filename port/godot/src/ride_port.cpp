@@ -489,7 +489,14 @@ struct RidePort::Impl {
   bool ridersFitted = false;  // the machines rebuilt round the first rider body of each pose (two-wheelers.ts:153), once those bodies are baked
   gp::Litter litter; gp::Leaves leaves; Ref<Shader> litterSh;
   Ref<Shader> litterShader() { if (litterSh.is_null()) { litterSh.instantiate(); litterSh->set_code(String(("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n" + facadeDefs() + litter.defines(0, true) + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); } return litterSh; }
-  static std::string facadeDefs() { return gq::cfg().facadeDetail > 1 ? "#define FACADE_DETAIL 2\n" : ""; }   // near walls (quality.h)
+  static const char* phoneRoom() {   // drawn rooms behind the shops' own panes, where a phone has no pictures of them (facade-material.gdshaderinc PHONE_ROOM; GP_NOTOLD=1: plain brown, as before)
+#ifdef __EMSCRIPTEN__
+    return "";   // (the browser's: tools/lite_shaders.py)
+#else
+    return gq::cfg().mobile && !gq::cfg().shopInteriors && !std::getenv("GP_NOTOLD") ? "#define PHONE_ROOM 1\n" : "";
+#endif
+  }
+  static std::string facadeDefs() { return (gq::cfg().facadeDetail > 1 ? "#define FACADE_DETAIL 2\n" : "") + std::string(phoneRoom()); }   // near walls (quality.h)
   double feltFov = 0;   // speedlines.ts fovFor: the view opens with speed (degrees more)
   gp::Rain rain; gp::Air air; gp::SignalLamps lamps; gp::Beacon beacon; gp::EiffelNight eiffelNight; Node3D* simRoot = nullptr;
   std::unique_ptr<cityport::CastRiders> castR;   // people: cast_riders.cpp, those who ride, push or roll
@@ -1396,7 +1403,8 @@ void RidePort::_process(double delta) {
     m.frame.reset(new geo::ride::RiderFrame(*m.graph, *m.nav));
     m.groundMat.instantiate();
     m.groundMat->set_shader(ResourceLoader::get_singleton()->load("res://shaders/ground_simple.gdshader"));
-    m.shader = ResourceLoader::get_singleton()->load("res://shaders/port/facade-material.gdshader");
+    if (!*Impl::phoneRoom()) m.shader = ResourceLoader::get_singleton()->load("res://shaders/port/facade-material.gdshader");
+    else { m.shader.instantiate(); m.shader->set_code(String((std::string("shader_type spatial;\nrender_mode unshaded, cull_back, depth_draw_opaque, fog_disabled;\n") + Impl::phoneRoom() + "#include \"res://shaders/port/facade-material.gdshaderinc\"\n").c_str())); }
     if (m.atlasImage.is_valid()) m.atlasTex = ImageTexture::create_from_image(m.atlasImage);
     if (m.litter.on) m.gmats.litter = &m.litter;
     m.gmats.atlas = m.atlasTex; m.gmats.paris = m.ground.paris; m.gmats.houses = [this](const std::string& s) { return I->facadeMat(s); };

@@ -823,8 +823,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (dark) closeFrom(out.vertexCount() - 4);
       if (plan.use) {   // the room behind it
         const std::string kind = c.element.substr(c.element.rfind('/') + 1); int slot = -1; const int st = storeyAt(c.y0);
-        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) { slot = dark && !inside.foot ? -1 : inside.hall(len);   /* (a foyer goes round the corner: never a guessed shop there) */ if (room_slots::hallSpy) room_slots::hallSpy(plan.use, (int)plan.storeys.size(), slot, at((c.x0 + c.x1) / 2, 0)[0], at((c.x0 + c.x1) / 2, 0)[2], nx, nz, len); }
-        if (slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
+        if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) { slot = !room_slots::ROOMS_ON || (dark && !inside.foot) ? -1 : inside.hall(len);   /* (a foyer goes round the corner: never a guessed shop there) */ if (room_slots::hallSpy) room_slots::hallSpy(plan.use, (int)plan.storeys.size(), slot, at((c.x0 + c.x1) / 2, 0)[0], at((c.x0 + c.x1) / 2, 0)[2], nx, nz, len); }
+        if (room_slots::ROOMS_ON && slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
         if (slot < 0 && home_windows::HOMES_ON > .5 && plan.use == building_use::Homes && (kind == "window" || kind == "dormer")) slot = home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, plan.storeys[(size_t)st].kind == "ground", st, c.x0);   // (what hangs in it)
         if (slot >= 0) out.rooms.push_back({(uint32_t)out.vertexCount() - 4, (uint32_t)slot});
       }
@@ -883,7 +883,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, finePlan ? *finePlan : plan);
     if ((f.kind == "bay" || f.kind == "turret") && f.x0 && plan.use == building_use::Homes && home_windows::HOMES_ON > .5)
       for (const uint32_t q : out.panes) if (q >= fv0) out.rooms.push_back({q, (uint32_t)(home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, false, storeyAt(out.positions[(size_t)q * 3 + 1] - baseY + .3), *f.x0 + (q - fv0) * .07))});   // (the bay's own room, if it has one, comes after and wins)
-    if (f.kind == "bay" && plan.use && storeyAt(f.y0) > 0 && !(role.shutStart && *f.x0 < CORNER_CLEAR) && !(role.shutEnd && len - *f.x1 < CORNER_CLEAR))   // (its front pane alone)
+    if (room_slots::ROOMS_ON && f.kind == "bay" && plan.use && storeyAt(f.y0) > 0 && !(role.shutStart && *f.x0 < CORNER_CLEAR) && !(role.shutEnd && len - *f.x1 < CORNER_CLEAR))   // (its front pane alone)
       if (const int slot = inside.bay(storeyAt(f.y0), (int)*f.x0); slot >= 0) for (const uint32_t q : out.panes) if (q >= fv0 && out.normals[(size_t)q * 3] * nx + out.normals[(size_t)q * 3 + 2] * nz > 0.99) { out.rooms.push_back({q, (uint32_t)slot}); break; }
     if (f.kind == "bay" || f.kind == "turret") for (size_t v = fv0; v < out.vertexCount(); v++)   // a bay's cheeks and a turret's sides stand round a corner from its front
       if (f.kind == "turret" || out.normals[v * 3] * nx + out.normals[v * 3 + 2] * nz < CORNER_TURN) out.closed.push_back((uint32_t)v);

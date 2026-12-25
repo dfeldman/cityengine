@@ -42,7 +42,7 @@ PY
 }
 c=$1; shift 2>/dev/null
 case $c in
- build) S=$B/src; if [[ ${1:-HEAD} != keep ]]; then mkdir -p $S; (cd $P/.. && git archive ${1:-HEAD} port) | tar -x -C $S; git -C $P log -1 --format=%h ${1:-HEAD} > $B/COMMIT; fi; J=${J:-5} nice -n 15 bash $S/port/engine/tools/build-ios.sh ${SIM:+sim}${SIM:-device} 2>&1 | grep -E 'baked|error|^built' ;;
+ build) S=$B/src; if [[ ${1:-HEAD} != keep ]]; then mkdir -p $S; (cd $P/.. && git archive ${1:-HEAD} port) | tar -x -C $S; git -C $P log -1 --format=%h ${1:-HEAD} > $B/COMMIT; fi; J=${J:-5} nice -n 15 bash $S/port/engine/tools/build-ios.sh $([[ -n $SIM ]] && print sim || print device) 2>&1 | grep -E 'baked|error|^built' ;;
  pack) nice -n 15 python3 $P/tools/phone-pack.py $ZIP ;;
  sign) [[ $# == 2 ]] || die "sign IDENTITY PROFILE"; I=$1; [[ $I == auto ]] && I=$(security find-identity -v -p codesigning | awk '/^ *1\)/{print $2}'); rm -rf $APP; mkdir -p $APP:h; cp -cR $B/src/port/build/engine-ios-device/cityride.app $APP; cp $2 $APP/embedded.mobileprovision
    security cms -D -i $2 > $B/p.plist 2>/dev/null; plutil -extract Entitlements xml1 -o $B/ent.plist $B/p.plist; print "profile good until $(plutil -extract ExpirationDate raw $B/p.plist)"; rm -f $B/p.plist

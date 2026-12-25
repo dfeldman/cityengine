@@ -204,6 +204,19 @@ float fHash(vec2 p) {
   return fract((p3.x + p3.y) * p3.z);
 }
 // facade-material.ts:196
+#ifdef PHONE_ROOM   // a phone has no pictures of rooms: behind a shop's pane that names its own room (told) a drawn one of its true width: floor, lamps, shelves of goods (as tools/lite_shaders.py TOLD for the browser)
+vec3 toldRoom(vec3 v, vec3 n0) {
+  vec3 n = normalize(vec3(n0.x, 0.0, n0.z) + vec3(1e-5, 0.0, 0.0)), w = vec3(dot(v, vec3(-n.z, 0.0, n.x)), v.y, max(-dot(v, n), 0.05)) + vec3(1.3e-4, 1.7e-4, 0.0);
+  float r = fract(vUV.y * 7.13 + vTint.x * 0.37), hw = 0.5 * max(mod(vUV.x, 32.0), 2.6) + 0.1, deep = 4.2 + 2.0 * r;
+  vec3 a = vec3(clamp(vTint.y, 0.05 - hw, hw - 0.05), clamp(vTint.z, 0.02, 3.15), 0.0), q = vec3(((w.x > 0.0 ? hw : -hw) - a.x) / w.x, ((w.y > 0.0 ? 3.2 : 0.0) - a.y) / w.y, deep / w.z);
+  float s = min(q.x, min(q.y, q.z)); vec3 h = a + w * s; float dim = 1.0 - 0.35 * h.z / deep;
+  if (s == q.y) { if (w.y < 0.0) return vec3(0.40, 0.31, 0.22) * (0.88 + 0.12 * step(0.5, fract(h.x * 2.5))) * dim; vec2 l = abs(fract(vec2(h.x / 1.6, h.z / 1.4)) - 0.5); return vec3(0.62, 0.60, 0.55) * dim + 0.9 * step(max(l.x * 1.6, l.y * 1.4), 0.14); }
+  vec3 wall = mix(vec3(0.66, 0.60, 0.50), mix(vec3(0.42, 0.50, 0.50), vec3(0.60, 0.44, 0.38), step(0.6, fract(r * 9.7))), step(0.45, fract(r * 5.31)));
+  vec2 u = vec2((s == q.z ? h.x : h.z) * 4.0, h.y * 2.4), i = floor(u), f = fract(u); float k = fract(sin(dot(i, vec2(12.9898, 78.233)) + r * 40.0) * 43758.5453), near = 1.0 - smoothstep(14.0, 34.0, vDepth);
+  vec3 g = mix(vec3(0.62, 0.36, 0.26), mix(vec3(0.28, 0.42, 0.46), vec3(0.80, 0.74, 0.58), fract(k * 7.0)), step(0.35, k)); g = mix(vec3(0.22, 0.17, 0.12), g, step(0.12, f.x) * step(f.x, 0.88) * step(0.08, f.y) * step(f.y, 0.40 + 0.45 * k)); if (f.y < 0.08) g = vec3(0.55, 0.47, 0.36);
+  return mix(wall, mix(vec3(0.42, 0.37, 0.30), g, near), step(h.y, 2.08) * step(0.12, h.y)) * dim * (s == q.z ? 1.0 : 0.8);
+}
+#endif
 float fNoise(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
@@ -816,6 +829,8 @@ shopIMk = 0.0;
         } else {
 #if SHOP_IM > 0
           vec3 sd; imLamp = shopTold(view, n, vTint, vUV.x, vUV.y, sd); imDay = sd; shopIMk = 1.0;
+#elif defined(PHONE_ROOM)
+          interior = toldRoom(view, n);
 #else
           interior = vec3(0.42, 0.36, 0.28);
 #endif

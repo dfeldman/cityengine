@@ -13,6 +13,7 @@
 
 namespace geo {
 namespace room_slots {
+inline bool ROOMS_ON = true;   // false: no pictures of rooms (a phone), no window gets a room's number; set before any tile is built
 constexpr int FIRST = 48, MOST = 80;   // (FIRST + MOST = 128 at most: the number shares a float with the wall's seed)
 enum Side { Mid, Left, Right, Hall };  // along the wall as its cells run
 TUNE(double, OPEN_HOMES, 0.27);        // flats one can see into (about two windows of three in them then show a room: one window in six)

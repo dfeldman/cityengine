@@ -59,8 +59,14 @@ struct ShopInteriorsPort {
 
   /** setup (any thread): the region, and the sheet loading in the background */
   void init(bool paris, const std::string& root_) {
-    if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) return;
-    root = root_;
+    root = root_;   // (uses() reads by it too, with the interiors off)
+    geo::room_slots::ROOMS_ON = true;
+    if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) {
+#ifndef __EMSCRIPTEN__   // (the browser's light text dresses those windows itself: tools/lite_shaders.py homes())
+      geo::room_slots::ROOMS_ON = !gq::cfg().mobile;   // a phone has no pictures of rooms: no window waits for one, a home's is dressed instead
+#endif
+      return;
+    }
     reg.region = paris ? si::Region::Paris : si::Region::Sf;
     si::phoneSheet = gq::cfg().mobile;   // (its sheets have fewer rooms: before any tile is built)
     nRooms = si::roomCount((int)reg.region);
@@ -72,7 +78,7 @@ struct ShopInteriorsPort {
 #ifdef __EMSCRIPTEN__   // the browser has no pictures of rooms below HIGH, but its homes have curtains (geo/home_windows.hpp) all the same; tools/lite_shaders.py homes() dresses the windows that wait for a room
     if (envOn("GP_NOROOMS")) return nullptr;
 #else
-    if (!on || envOn("GP_NOROOMS")) return nullptr;
+    if ((!on && !gq::cfg().mobile) || envOn("GP_NOROOMS")) return nullptr;   // (a phone, too, has curtains without pictures of rooms; the Mac's look stays)
 #endif
     auto t = std::make_shared<geo::building_use::Table>(); try { t->parse(geo::cityReadFile(root + "/port/assets/poi/" + city + "-use.bin")); } catch (const std::exception&) {}
     if (dbg) std::fprintf(stderr, "[rooms] %zu buildings with a use\n", t->of.size()); return t;   // (none known: by each building's style)

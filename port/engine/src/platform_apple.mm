@@ -93,10 +93,12 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
   if (!can || wholeOnly || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
 }
 /** under a cap of 30 every picture stands two refreshes: "the next one after the GPU is done" gives 1 and 3 by turns whenever the GPU's end lies near a refresh (seen on the phone) */
-static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d) { const double cap = app::args().cap; if (cap > 0 && cap < 59) [c presentDrawable:d afterMinimumDuration:1 / cap - 0.004]; else [c presentDrawable:d]; }
+static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d) { const double cap = TARGET_OS_SIMULATOR ? 0 : app::args().cap; if (cap > 0 && cap < 59) [c presentDrawable:d afterMinimumDuration:1 / cap - 0.004]; else [c presentDrawable:d]; }
 /** when each picture really reached the screen: an even pace is what the eye sees, not the frame's own time */
 static void notePresented(const void* p) {
+#if !TARGET_OS_SIMULATOR   // (the simulator has no such time)
   if (!profOn || !p) return; [(__bridge id<CAMetalDrawable>)p addPresentedHandler:^(id<MTLDrawable> d) { const double t = d.presentedTime; if (t <= 0) return; std::lock_guard<std::mutex> g(passTimes.mu); const int n = (int)std::lround((t - passTimes.shownAt) * 60); passTimes.shownAt = t; passTimes.shown++; if (n != passTimes.stood) passTimes.uneven++; passTimes.stood = n; }];
+#endif
 }
 void platformGauge(bool on, bool passes) {
   { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.gpu = passTimes.worst = 0; passTimes.frames = 0; passTimes.by.clear(); } profOn = on; wholeOnly = on && !passes;
