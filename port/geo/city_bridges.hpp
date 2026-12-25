@@ -25,7 +25,7 @@ struct Frame { double x, z, y, nx, nz, s; };
 TUNE(double, LAND_END_DY, 0.4); TUNE(double, LAND_END_SINK, 0.3);
 TUNE(bool, DECK_TRIM_ENDS_ONLY, true);
 // (port) raised roads this wide get a road surface and lines; DECK_LANES_WIDE and up, a lane line each side of the middle one
-TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045);
+TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045); TUNE(bool, DECK_ROAD_EXACT, true);
 TUNE(double, EMBANKMENT, 3.5);
 TUNE(double, WALK_POST_EVERY, 1.5); TUNE(double, WALK_GLAZED_H, 2.6);
 inline const Rgb WALK_GLASS{0.55, 0.68, 0.72};
@@ -1049,6 +1049,34 @@ inline void buildBridges(City& c, TileBuild& T) {
   OMap<std::string, MeshBuilder> lidRoads;
   // (port) A raised road looks like any road: its roadway goes into the road group, with lines of its own (T.markings is draped on the ground: not for decks).
   MeshBuilder deckMarks;
+  const auto append = [](MeshBuilder& o, const MeshBuilder& b) {
+    const uint32_t n0 = (uint32_t)(o.positions.size() / 3);
+    o.positions.insert(o.positions.end(), b.positions.begin(), b.positions.end());
+    o.normals.insert(o.normals.end(), b.normals.begin(), b.normals.end());
+    o.uvs.insert(o.uvs.end(), b.uvs.begin(), b.uvs.end());
+    o.colors.insert(o.colors.end(), b.colors.begin(), b.colors.end());
+    for (uint32_t ix : b.indices) o.indices.push_back(ix + n0);
+  };
+  // quads drawn along a straight run, cut at the frames and laid on them
+  const auto bend = [&](MeshBuilder& o, const MeshBuilder& m, const std::vector<Frame>& f, double lift) {
+    for (size_t i = 1; i < f.size(); i++) {
+      const Frame &p = f[i - 1], &q = f[i]; if (q.s - p.s < 0.02) continue;
+      for (size_t v = 0; v + 3 < m.positions.size() / 3; v += 4) {
+        double lo = INFINITY, hi = -INFINITY; for (size_t k = v; k < v + 4; k++) { lo = jsMin(lo, m.positions[3 * k]); hi = jsMax(hi, m.positions[3 * k]); }
+        if (jsMin(hi, q.s) - jsMax(lo, p.s) < 0.001) continue;
+        MeshBuilder c4;
+        for (size_t k = v; k < v + 4; k++) {
+          const double u = (jsMax(p.s, jsMin(q.s, (double)m.positions[3 * k])) - p.s) / (q.s - p.s), z = m.positions[3 * k + 2];
+          c4.positions.insert(c4.positions.end(), {(decltype(c4.positions)::value_type)(p.x + (q.x - p.x) * u - (p.nx + (q.nx - p.nx) * u) * z), (decltype(c4.positions)::value_type)(p.y + (q.y - p.y) * u + lift), (decltype(c4.positions)::value_type)(p.z + (q.z - p.z) * u - (p.nz + (q.nz - p.nz) * u) * z)});
+        }
+        c4.normals.assign(m.normals.begin() + 3 * v, m.normals.begin() + 3 * v + 12);
+        c4.uvs.assign(m.uvs.begin() + 2 * v, m.uvs.begin() + 2 * v + 8);
+        c4.colors.assign(m.colors.begin() + 4 * v, m.colors.begin() + 4 * v + 16);
+        for (uint32_t ix : m.indices) if (ix >= v && ix < v + 4) c4.indices.push_back(ix - (uint32_t)v);
+        append(o, c4);
+      }
+    }
+  };
   const auto carriage = [&](const PackedEdge& e, const std::vector<Frame>& f) {
     if (!DECK_ROADS || e.width < DECK_ROAD_WIDE || f.size() < 2) return false;
     std::vector<CityPoint> pts; std::vector<double> hs;
@@ -1062,16 +1090,26 @@ inline void buildBridges(City& c, TileBuild& T) {
       o.colors.insert(o.colors.end(), b.colors.begin(), b.colors.end());
       for (uint32_t ix : b.indices) o.indices.push_back(ix + n0);
     };
-    MeshBuilder b; quadStrip(b, pts, e.width, 0, {0.5, 0.5, 0.5}, nullptr, true); subdivideSteps(b, LID_TOP_EDGE);
-    lay(lidRoads.getOrAdd(drawnSurface(e)), b, DECK_ROAD_LIFT);
+    // Flat across and straight from point to point, as the rider and the cars go (and as the old strip lay): no overlap at a bend, nothing past the ends.
+    MeshBuilder b; const double road = e.width / 2;
+    if (DECK_ROAD_EXACT) {
+      for (size_t i = 1; i < f.size(); i++) {
+        const Frame &p = f[i - 1], &q = f[i]; if (q.s - p.s < 0.02) continue;
+        auto at = [&](const Frame& g, double o) { return V3{g.x + g.nx * o, g.y + DECK_ROAD_LIFT, g.z + g.nz * o}; };
+        b.quad({at(p, -road), at(p, road), at(q, road), at(q, -road)}, {0, 1, 0}, {V2{road, p.s}, V2{-road, p.s}, V2{-road, q.s}, V2{road, q.s}}, {0.5, 0.5, 0.5}, road);
+      }
+      subdivideSteps(b, LID_TOP_EDGE); append(lidRoads.getOrAdd(drawnSurface(e)), b);
+    } else { quadStrip(b, pts, e.width, 0, {0.5, 0.5, 0.5}, nullptr, true); subdivideSteps(b, LID_TOP_EDGE); lay(lidRoads.getOrAdd(drawnSurface(e)), b, DECK_ROAD_LIFT); }
     if (e.surface == "cobblestone" || e.surface == "sett") return true;
     MeshBuilder m;
+    // (lines are drawn along a straight run, x = metres along, z = across, and bent onto the road below)
+    const std::vector<CityPoint> line = DECK_ROAD_EXACT ? std::vector<CityPoint>{{0, 0}, {f.back().s, 0}} : pts;
     if (c.region["centreLine"].type == Json::Str && c.region["centreLine"].s == "doubleYellow") {
-      if (!e.oneway) for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * 0.1, 0, 0.1, 1, 1, YELLOW);
-      for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * (e.width / 2 - 0.5), 0, 0.10, 1, 1);
-    } else dashedLine(m, pts, 0, 0, 0.12, 3, 9);
-    if (e.width >= DECK_LANES_WIDE) for (double side : {-1.0, 1.0}) dashedLine(m, pts, side * e.width / 4, 0, 0.12, 3, 9);
-    lay(deckMarks, m, DECK_MARK_LIFT);
+      if (!e.oneway) for (double side : {-1.0, 1.0}) dashedLine(m, line, side * 0.1, 0, 0.1, 1, 1, YELLOW);
+      for (double side : {-1.0, 1.0}) dashedLine(m, line, side * (e.width / 2 - 0.5), 0, 0.10, 1, 1);
+    } else dashedLine(m, line, 0, 0, 0.12, 3, 9);
+    if (e.width >= DECK_LANES_WIDE) for (double side : {-1.0, 1.0}) dashedLine(m, line, side * e.width / 4, 0, 0.12, 3, 9);
+    if (DECK_ROAD_EXACT) bend(deckMarks, m, f, DECK_MARK_LIFT); else lay(deckMarks, m, DECK_MARK_LIFT);
     return true;
   };
   const std::string ground = pkgGround(c);
