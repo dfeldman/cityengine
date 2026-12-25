@@ -73,6 +73,8 @@ HAND['wr_look'] = '''WrOut o; o.shift = vec2(0.0); o.lean = vec2(0.0); o.sun = 1
   else if (k == 5) h_ = 1.0 - smoothstep(0.055, 0.055 + b_, abs(p.x - 0.5 * S.x)); o.high = 0.03 * h_; o.sun = 1.0 - 0.8 * s_; o.ao = 1.0 - 0.4 * s_; return o;'''
 HAND['lmDoor'] = '''highp vec2 n_ = vec2(lS.x > 1.3 ? 2.0 : 1.0, 3.0), q_ = lQ * n_, i_ = floor(q_), f_ = q_ - i_, e_ = min(f_, 1.0 - f_) * lS / n_; highp float b_ = max(0.006, lPx), g_ = min(e_.x, e_.y), l_ = smoothstep(0.11 - b_, 0.11, g_) * (1.0 - smoothstep(0.14, 0.14 + b_, g_)); m.rough = 0.45; m.alb *= 1.0 - 0.55 * l_;
   if (i_.y > 1.5 && g_ > 0.14 && hash2(floor(m.alb.xy * 90.0) + 9.0) < 0.4) { m.alb = vec3(0.03); m.rough = 0.1; } m.alb *= mix(0.35, 1.0, smoothstep(0.0, 0.26, (1.0 - lQ.y) * lS.y)) * (n_.x > 1.5 ? smoothstep(0.0, 0.01, abs(lQ.x - 0.5) * lS.x) * 0.6 + 0.4 : 1.0);'''
+# a scan without courses (walls, steel, concrete: under.gdshaderinc, the bridges and their ramps): one look, not two shifts and their seam; emptied, every such surface was flat for ever
+HAND['tr_picFree'] = 'return tr_pic(k, u, ux, uy);'
 STRUCTS = ''
 FLOOR = ' inside = max(inside, tr_ambient(p, ng) * vec3(0.125, 0.110, 0.090));'
 FLOOR_W = ' %s = max(%s, (face.xyz + 0.2 * b_trace[1].xyz * face.w) * vec3(0.125, 0.110, 0.090));'
@@ -210,10 +212,26 @@ def lite(t):
 CUT = set(filter(None, O.get('cut', 'tr_mirror,tr_march,tr_hitLight,gw_lobby,gw_room,lmTower').split(',')))   # emptied for good in those that took over CUT_MS
 CUT_MS = 180    # (24 Dec: mirrors, rooms and marching are half of a dear one's time)
 SHOP = set('shopPicture shopPaper shopClutter shopSignLit neonPicture'.split())   # without them shop windows and signs are black: kept in the light text
-LOOK = set(O.get('look', 'toldRoom_,paneRoom_,roomAt_,roomDrawn_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook,lw_look,lw_place,st_high,st_cell,qwLook,ulLook,rk_skin,rk_detail,grassField').split(','))   # (lw_ lawns, st_ setts, qw/ul quay and vault stone, rk_ rock: emptied they leave the ground black or flat for ever)
+LOOK = set(O.get('look', 'toldRoom_,paneRoom_,roomAt_,roomDrawn_,lmLook,lmLook0_,late_,lmTower,lmGlass,lmStone,lmBlocks,lmPlaster,lmScan,lmFace,lmLay,louvre,lvHeight,homeDress,hwCloth,fs_wall,roofSurface,ld_ground,plazaSurface,surfaceLook,lw_look,lw_place,st_high,st_cell,qwLook,ulLook,rk_skin,rk_detail,grassField,kerbPaint,marineLook,tr_steel,lmCave').split(','))   # (lw_ lawns, st_ setts, qw/ul quay and vault stone, rk_ rock: emptied they leave the ground black or flat for ever)
 # the walls and windows of houses and landmarks: in the light text too, for these stay light (STAY_MS)
 WALLS = set('fs_wall fs_years homeDress hwCloth roofSurface'.split())
 STAY_MS = 300   # a whole text that holds the page longer at its first draw never comes: the light one is made to be looked at
+TWIN = ('LITTER', 'GRASS_DETAIL')   # switches a preset turns on that make a new text of nearly every wall and road
+def twins(keys, by):
+    """{key: its sister in first.txt}: texts that differ from a listed one only in these switches. Unlisted, a sister was fetched WHOLE and drawn whole for ever (24 Dec: litter = 1 at High, +18 ms a frame before a shop)."""
+    V = P + '/engine/shaders/variants/'; seen = {}
+    def body(m):
+        for r in ('/shaders/', '/engine/shaders/'):
+            for q in (m[1], m[1].replace('port/', '')):
+                if os.path.exists(P + r + q): return open(P + r + q).read()
+        return m[0]
+    def plain(k):
+        if not os.path.exists(V + k + '.gdshader'): return None
+        t = re.sub(r'#include "res://shaders/((?:port/)?[\w-]+\.gdshader)"', body, open(V + k + '.gdshader').read()).replace('"./', '"res://shaders/port/')
+        t = re.sub(r'(?<!:)//[^\n]*', '', t); t = re.sub(r'#define (?:%s)\w* [-\w.]+' % '|'.join(TWIN), '', t); return re.sub(r'\s+', ' ', t).strip()
+    for k in keys:
+        if k in by and (t := plain(k)) is not None: seen.setdefault(t, k)
+    return {k: seen[t] for k in by if k not in set(keys) and (t := plain(k)) in seen}
 def main():
     global KEEP, MOST, ALWAYS
     D = P + '/build/shaders/'; d = json.load(open(D + 'glsl300es.json')); keys = open(O.get('keys', P + '/engine/shaders/first.txt')).read().split(); by = {s['key']: s for s in d['shaders']}; first = []; n = a = b = cut = stay = 0; texts = set()
@@ -221,6 +239,11 @@ def main():
     ms = {}; f = P + '/engine/shaders/draw-ms.txt'
     if os.path.exists(f): ms = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())}
     f = P + '/engine/shaders/cut-ms.txt'; cutMs = {k: int(v) for k, v in (l.split() for l in open(f) if l.strip())} if os.path.exists(f) else {}   # measured for the cut texts (web-shaders.mjs --lite)
+    listed = set(keys); tw = twins(keys, by)
+    for k, o in tw.items():
+        for m in (ms, cutMs):
+            if k not in m and o in m: m[k] = m[o]
+    keys = [x for k in keys for x in [k] + [t for t, o in tw.items() if o == k]]; print('twins of listed texts: %d' % len(tw))
     size = {k: len(s['fs']) for k, s in by.items()}; tall = {k: s['fs'] for k, s in by.items() if 'lmTower(' in s['fs']}; shadow = {k for k, s in by.items() if s['mode'].get('shadow')}
     for k in set(keys) & set(by) - shadow:   # one measured in 1 ms had its machine code from a sister (the same text but for a line): whichever comes first pays
         if size[k] >= LEAST: ms[k] = max([ms.get(k, size[k] // 250 if k not in ms else 0)] + [m for o, m in ms.items() if o in size and o not in shadow and abs(size[o] - size[k]) < 200])
