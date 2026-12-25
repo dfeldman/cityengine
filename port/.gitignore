@@ -10,3 +10,5 @@ godot/bin/*.dylib
 godot/*.png
 godot/bin/*.xcframework/
 !godot/app_icon_1024.png
+# in assetmgr, not in git (indexes/asset-index-cityengine-trucks.json)
+assets/cars/sides-*.webp

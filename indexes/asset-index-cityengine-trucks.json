@@ -1,0 +1,86 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-trucks",
+  "description": "Painted sides of the delivery trucks, 32 invented firms a city on a 4 x 8 sheet",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine"
+  },
+  "assets": [
+    {
+      "id": "truck-sides-sf",
+      "name": "Delivery truck sides, San Francisco",
+      "folder": "cars",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Pictures drawn by FLUX (port/tools/flux.py), lettered and packed by the script.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/truck-sides.py",
+        "hash": "35f18c13dff886938d04af4694c3cde627398cb4e2c1c24a6a9de8f38a20e3a0",
+        "params": {
+          "list": "port/tools/truck-sides.txt",
+          "wishes": "port/tools/flux-wishes.txt"
+        }
+      },
+      "assetKeywords": [
+        "truck",
+        "livery",
+        "San Francisco"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-38d0f7aeb5-truck-livery-san-francisco.webp",
+          "hash": "38d0f7aeb54af52c48d7d2aa3742826640ea3a5d071b0485485abc783e34f319",
+          "size": 587492,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "port/assets/cars/sides-sf.webp"
+        }
+      }
+    },
+    {
+      "id": "truck-sides-fr",
+      "name": "Delivery truck sides, Paris",
+      "folder": "cars",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Pictures drawn by FLUX (port/tools/flux.py), lettered and packed by the script.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/truck-sides.py",
+        "hash": "35f18c13dff886938d04af4694c3cde627398cb4e2c1c24a6a9de8f38a20e3a0",
+        "params": {
+          "list": "port/tools/truck-sides.txt",
+          "wishes": "port/tools/flux-wishes.txt"
+        }
+      },
+      "assetKeywords": [
+        "truck",
+        "livery",
+        "Paris"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-73d5f89de1-truck-livery-paris.webp",
+          "hash": "73d5f89de168c5bdcc4da9f923f1c40c3100fad962ecd6fef10444e2d00df1b6",
+          "size": 594586,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "path": "port/assets/cars/sides-fr.webp"
+        }
+      }
+    }
+  ]
+}
