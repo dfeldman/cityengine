@@ -25,7 +25,7 @@ enum class Footing : uint8_t { Asphalt, Cobbles, Gravel, Grass, Dirt, Sand };
 struct FreeGround { double y = 0; bool ok = false, deck = false, street = false; Footing footing = Footing::Asphalt; };   // ok false: nothing to stand on near that height (a wall, a drop)
 /** a level floor over the terrain that no street's line describes: a roof park's paving, lawns and planters; wall: a house on it up to y */
 struct Slab { Flat pts; double y = 0; Footing foot = Footing::Asphalt; bool wall = false; float x0 = 0, x1 = 0, z0 = 0, z1 = 0; };
-struct FreeContact { double nx = 0, nz = 0, depth = 0; };                                                   // the way out, and how far
+struct FreeContact { double nx = 0, nz = 0, depth = 0; bool low = false; };                                                   // the way out, and how far
 /** past a street's end its round cap goes on at its grade: held level, the cap of a steep one stood over the ground beyond like a ramp, and a bike coming down climbed it, 2 m up in the air (Crescent Avenue, 23 %). Only downwards: going on uphill, the cap of a ramp stood over the level street it runs into, and the bike's nose stuck on it over a drop (Macalla Road at the Bay Bridge, La Defense) */
 inline double pastEnd(double ax, double az, double bx, double bz, double ya, double yb, double x, double z) {
   const double dx = bx - ax, dz = bz - az, L = std::hypot(dx, dz); if (L < 0.5) return 0; const double t = ((x - ax) * dx + (z - az) * dz) / L; return std::min(0.0, (t < 0 ? t : t > L ? t - L : 0) * std::clamp((yb - ya) / L, -0.5, 0.5));
@@ -243,7 +243,7 @@ class CityFreeWorld : public FreeWorld {
     if (LOW_WALLS) { takeLow(); if (auto it = lowCells.find(key(cell(x), cell(z))); it != lowCells.end()) { const double R = r + LOW_HALF; double d1 = 1e9, d2 = 1e9, nx1 = 0, nz1 = 0; struct Hit { double d, nx, nz; }; static thread_local std::vector<Hit> near; near.clear();
       for (uint32_t i : it->second) { const auto& w = low[i]; if (y > w[5] - .1 || y < w[4] - .3) continue; const double dx = w[2] - w[0], dz = w[3] - w[1], u = std::clamp(((x - w[0]) * dx + (z - w[1]) * dz) / std::max(1e-9, dx * dx + dz * dz), 0.0, 1.0), px = x - w[0] - dx * u, pz = z - w[1] - dz * u, d = std::hypot(px, pz); if (d >= 2 * R || d < 1e-4) continue; near.push_back({d, px / d, pz / d}); if (d < d1) { d1 = d; nx1 = px / d; nz1 = pz / d; } }
       for (auto& h : near) if (h.nx * nx1 + h.nz * nz1 < -0.5) d2 = std::min(d2, h.d);
-      if (d1 < 1e8) { const double keep = std::max(std::min(R, LOW_HALF + 0.05), std::min(R, (d1 + d2) / 2 - 0.02)); if (d1 < keep) take(nx1, nz1, keep - d1); } } }
+      if (d1 < 1e8) { const double keep = std::max(std::min(R, LOW_HALF + 0.05), std::min(R, (d1 + d2) / 2 - 0.02)); if (d1 < keep && keep - d1 > best.depth) { take(nx1, nz1, keep - d1); best.low = true; } } } }
     bool post = false; FreeContact b; for (auto& q : c->posts) { const FreeTile::Post& p = *q.second; const double d = std::hypot(x - p.x, z - p.z), R = r + p.r; if (d >= R || R - d <= b.depth) continue; const double y0 = std::isfinite(p.y) ? p.y : height(p.x, p.z); if (y > y0 + p.h || y < y0 - 2) continue; b = d > 1e-4 ? FreeContact{(x - p.x) / d, (z - p.z) / d, R - d} : FreeContact{1, 0, R}; post = true; }
     if (post && b.depth > best.depth && !street(x - b.nx * r, z - b.nz * r, y, POST_CLEAR, POST_NARROW)) { best = b; any = true; }
     return any;

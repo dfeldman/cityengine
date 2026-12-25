@@ -20,6 +20,7 @@ TUNE(double, LEVEL, 2.5);      // m inland of it that are held level
 TUNE(double, THICK, 0.5); TUNE(double, HIGH, 0.5);   // the parapet: a wall to sit on
 TUNE(double, STEP, 4); TUNE(double, RAMP_L, 9);   // m a piece of wall; m a ramp goes out over the sand
 TUNE(double, STAIR_W, 4.0); TUNE(double, TREAD, 0.42); TUNE(double, RISE, 0.17);
+TUNE(double, COAST_X, -8690); TUNE(double, COAST_Z0, -3150); TUNE(double, COAST_Z1, -300); TUNE(double, COAST_D, 4);   // the cliffs of the ocean side: the slope is read over 8 m, so sand, scrub and rock do not change at every facet
 TUNE(double, BANK_A, 0.35); TUNE(double, BANK_B, 0.60);   // the grade over which the normals come in
 // z, x of the paving's edge (tests/rim_rows.cpp, every 5 m, the bays and landings left out), north along the coast
 inline constexpr double LINE[][2] = {{-3163, -8679.8}, {-2793, -8716.1}, {-2573, -8737.4}, {-2523, -8738.6}, {-2483, -8732.1}, {-2403, -8738.6}, {-2223, -8756.1}, {-1918, -8785.6}, {-1863, -8791.6}, {-1843, -8796.2}, {-1833, -8800.1}, {-1818, -8809.5}, {-1803, -8821.6}, {-1773, -8849.2}, {-1733, -8879.5}, {-1708, -8904.6}, {-1683, -8927.4}, {-1658, -8959.0}, {-1643, -8971.9}};
@@ -77,7 +78,7 @@ inline void wall(TileBuild& T, Terrain& t, double TILE) {
 }
 /** the bare ground's normals where it is steep */
 inline void smooth(TileBuild& T, const std::string& name, Terrain& t) {
-  if (!SMOOTH) return; for (auto& m : T.meshes) if (m.name == name) for (size_t v = 0; v * 3 + 2 < m.b.positions.size() && v * 3 + 2 < m.b.normals.size(); v++) { const double x = m.b.positions[v * 3], z = m.b.positions[v * 3 + 2], D = 1.6, gx = (t.heightAt(x + D, z) - t.heightAt(x - D, z)) / (2 * D), gz = (t.heightAt(x, z + D) - t.heightAt(x, z - D)) / (2 * D), g = std::hypot(gx, gz); double u = std::clamp((g - BANK_A) / (BANK_B - BANK_A), 0., 1.); if (u <= 0) continue; u = u * u * (3 - 2 * u); const double nx = -gx * u, nz = -gz * u, l = std::sqrt(1 + nx * nx + nz * nz); m.b.normals[v * 3] = nx / l; m.b.normals[v * 3 + 1] = 1 / l; m.b.normals[v * 3 + 2] = nz / l; }
+  if (!SMOOTH) return; for (auto& m : T.meshes) if (m.name == name) for (size_t v = 0; v * 3 + 2 < m.b.positions.size() && v * 3 + 2 < m.b.normals.size(); v++) { const double x = m.b.positions[v * 3], z = m.b.positions[v * 3 + 2], D = x < COAST_X && z > COAST_Z0 && z < COAST_Z1 ? COAST_D : 1.6, gx = (t.heightAt(x + D, z) - t.heightAt(x - D, z)) / (2 * D), gz = (t.heightAt(x, z + D) - t.heightAt(x, z - D)) / (2 * D), g = std::hypot(gx, gz); double u = D > 1.6 ? 1. : std::clamp((g - BANK_A) / (BANK_B - BANK_A), 0., 1.); if (u <= 0) continue; u = u * u * (3 - 2 * u); const double nx = -gx * u, nz = -gz * u, l = std::sqrt(1 + nx * nx + nz * nz); m.b.normals[v * 3] = nx / l; m.b.normals[v * 3 + 1] = 1 / l; m.b.normals[v * 3 + 2] = nz / l; }
 }
 }  // namespace searim
 }  // namespace geo

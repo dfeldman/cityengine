@@ -51,6 +51,7 @@ TUNE(double, STEP_BACK, 0.03); TUNE(double, FALL_AT, 4.5); TUNE(double, SHOVE_AT
 TUNE(double, HELP_M, 1.0); TUNE(double, HELP_WIDE_M, 3.0); TUNE(double, HELP_WIDE_S, 3);   // metres that count as getting on; rocking about in so wide a place counts too, after so many seconds more
 TUNE(double, HELP_NOSE_S, 0.6); TUNE(double, HELP_S, 1.4); TUNE(double, HELP_WALK_S, 3); TUNE(double, HELP_SOFT_S, 6.5);   // seconds: nose to something, or for no reason to be seen: help; walked through; moved softly onto the street
 TUNE(double, HELP_FREE_M, 3.5); TUNE(double, HELP_MOST_S, 14); TUNE(double, SOFT_V, 3); TUNE(double, SOFT_FAR, 25); TUNE(double, SOFT_MOST, 10); TUNE(double, TRAIL_V, 5); TUNE(double, SET_BACK, 3); TUNE(int, TRAIL_MOST, 200);   // his own again after so many metres; the soft move's speed at the least, and from how far it is a jump
+TUNE(bool, LOW_SLIDE, true); TUNE(double, LOW_LEAST, 1.5); TUNE(double, LOW_TURN, 0.12);   // low walls along drops: he slides along them, at least this fast (m/s), turned this far a step
 TUNE(double, FALL_PERSON, 7);   // m/s into a wall with hands on the bars: only a hard hit throws him; slower ones stop or slide
 TUNE(double, CAR_FROM_V, 4.5); TUNE(double, CAR_DEC, 1.8); TUNE(double, CAR_ROOM, 3); TUNE(double, CAR_SLOW, 2.5); TUNE(double, CAR_SIDE, 0.6); TUNE(double, CAR_FAR, 60); TUNE(double, CAR_TICK, 0.1);   // hands off: cars on its way are braked for from here on, this gently (m/s2), to this many metres, never under CAR_SLOW (the rest is `round`'s and the leader's)
 // ---- the hands
@@ -401,7 +402,7 @@ class FreeRider {
     const double ox = x, oz = z, oh = h0, turnedTo = heading; const bool could = fits(ox, oz, oh, at); double fx = std::sin(heading), fz = std::cos(heading); x += (fx + fx0) / 2 * v * h; z += (fz + fz0) / 2 * v * h;
     if (mode != Walk) {
       for (int pass = 0; pass < 2; pass++) for (int c = 1; c >= -1; c--) {
-        const double o = c * (BIKE_BASE / 2 + 0.05), px = x + fx * o, pz = z + fz * o; FreeContact q; if (world.contact(px, pz, y, BODY_R, q)) meet(q.nx, q.nz, q.depth, 0, 0, c, false);
+        const double o = c * (BIKE_BASE / 2 + 0.05), px = x + fx * o, pz = z + fz * o; FreeContact q; if (world.contact(px, pz, y, BODY_R, q)) meet(q.nx, q.nz, q.depth, 0, 0, c, false, q.low);
         for (size_t ni = 0; ni < near.size(); ni++) { const MovingBox b = near[ni]; const double bx = b.box.x + b.vx * t, bz = b.box.z + b.vz * t, s = std::sin(b.box.heading), cc = std::cos(b.box.heading), dx = px - bx, dz = pz - bz, lf = dx * s + dz * cc, lr = dx * cc - dz * s, cf = std::clamp(lf, -b.box.halfLen, b.box.halfLen), cr = std::clamp(lr, -b.box.halfWid, b.box.halfWid); double ef = lf - cf, er = lr - cr, d = std::hypot(ef, er), depth;
           if (d > BODY_R) continue; if (d > 1e-6) { depth = BODY_R - d; ef /= d; er /= d; } else { const double pf = b.box.halfLen - std::fabs(lf), pr = b.box.halfWid - std::fabs(lr); if (pf < pr) { ef = lf < 0 ? -1 : 1; er = 0; depth = pf + BODY_R; } else { er = lr < 0 ? -1 : 1; ef = 0; depth = pr + BODY_R; } }
           meet(ef * s + er * cc, ef * cc - er * s, std::min(depth, 0.25), b.vx, b.vz, c, true); }
@@ -434,10 +435,13 @@ class FreeRider {
   double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0, sunkT = 0, trapT = 0;
 
   /** the bike against something: pushed out, its speed into it gone; a slanting wall turns it along, a square one stops it. c: which circle, 1 the front */
-  void meet(double nx, double nz, double depth, double wx, double wz, int c, bool vehicle) {
+  void meet(double nx, double nz, double depth, double wx, double wz, int c, bool vehicle, bool low = false) {
     x += nx * depth; z += nz * depth; hits_++; const double fx = std::sin(heading), fz = std::cos(heading), rel = (fx * v - wx) * nx + (fz * v - wz) * nz; if (rel >= 0) return;
     const double in = -(fx * nx + fz * nz) * (v < 0 ? -1 : 1), hitV = -rel; bump_ = std::max(bump_, hitV); if (hitV > 0.8) { stats.hits++; bobV -= std::min(1.0, hitV * 0.12); diveV -= std::min(1.2, hitV * 0.15); }
     if (vehicle && hitV > SHOVE_AT && wx * wx + wz * wz > 1) { shoved = SHOVED_S; near.clear(); }   // (run into by a moving one: it and what follows it go by, or they would push the bike down the street)
+    if (low && LOW_SLIDE && v >= 0) {   // a low wall or rail: never over it, never stopped by it; he runs on along it, slower the squarer he met it
+      v = std::max(std::min(v, LOW_LEAST), v * std::sqrt(std::max(0.0, 1 - in * in))); if (c >= 0) { double tx = -nz, tz = nx; if (tx * fx + tz * fz < 0) { tx = -tx; tz = -tz; } const double off = wrap(std::atan2(tx + nx * 0.06, tz + nz * 0.06) - heading); heading = wrap(heading + std::clamp(off, -LOW_TURN, LOW_TURN)); leanV += std::clamp(off, -0.4, 0.4) * 1.5; } return;
+    }
     if (hitV > FALL_AT && mode != Person && spareHandsOff) { stats.spared++; if (note) note(vehicle ? "slid off a vehicle" : c > 1 ? "slid off a rise" : "slid off a wall"); }
     else if (hitV > (vehicle ? FALL_AT : FALL_PERSON)) { stats.falls++; if (note) note(vehicle ? "into a vehicle" : c > 1 ? "into a rise" : "into a wall"); if (onHit) onHit({hitV, fx * nz - fz * nx > 0 ? -1 : 1, vehicle}); }
     if (in > HEAD_ON || v < 0) { v = v < 0 ? 0 : std::max(-1.0, -REBOUND * hitV); press = 0; axNow = 0; return; }
