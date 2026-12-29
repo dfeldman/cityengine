@@ -110,6 +110,14 @@ static RestBundle& restB() { static auto& r = *new RestBundle; return r; }
 static bool firstOnly = false; struct FullShader { uint64_t key; int ms; }; static std::vector<FullShader> fulls; static std::vector<uint64_t> lacking;   // light ones in use; those the first bundle does not know
 static void restStart() { auto& r = restB(); if (!firstOnly || r.state) return; r.state = 1; std::thread([] { auto& r = restB(); std::string p = bundlePath; p.replace(p.rfind(".json"), 5, "-rest.json"); if (!geo::datafs::read(p, r.text)) geo::datafs::read(bundlePath, r.text); splitBundle(r.text, r.all); r.state = 2; }).detach(); }
 static void restTake() { auto& r = restB(); if (r.state != 2) return; r.state = 3; for (auto& e : r.all) bundle().insert(e); std::fprintf(stderr, "engine: all %d shaders are here, %d light ones in use, %d were lacking\n", (int)r.all.size(), (int)fulls.size(), (int)lacking.size()); }
+/** Phone: the whole texts are 125 MB unpacked, for one shader that lacks. It takes that shader's part instead (tools/lite_shaders.py: 256 of them, by the key's first two letters), on one thread, and keeps nothing */
+struct RestParts { std::mutex mu; std::vector<uint64_t> want; std::vector<std::pair<uint64_t, std::string>> got; bool busy = false; std::unordered_set<uint64_t> tried; };
+static RestParts& restP() { static auto& r = *new RestParts; return r; }
+static std::string partOf(const std::string& k) { std::string p = bundlePath, t; p.replace(p.rfind(".json"), 5, "-rest/" + k.substr(0, 2) + ".json"); std::unordered_map<std::string, std::string_view> m; if (geo::datafs::read(p, t)) splitBundle(t, m); const auto e = m.find(k); return e == m.end() ? std::string() : std::string(e->second); }
+static void partStart(uint64_t key) {
+  auto& r = restP(); std::lock_guard<std::mutex> l(r.mu); r.want.push_back(key); if (r.busy) return; r.busy = true;
+  std::thread([] { auto& r = restP(); for (;;) { uint64_t k; { std::lock_guard<std::mutex> l(r.mu); if (r.want.empty()) { r.busy = false; return; } k = r.want.back(); r.want.pop_back(); } std::string t = partOf(hex(k)); std::lock_guard<std::mutex> l(r.mu); r.got.push_back({k, std::move(t)}); } }).detach();
+}
 #endif
 static bool loadBundle() {   // one entry a line would be simpler to split, but json.dump writes one line: split at the depth-1 objects
   std::string t; const std::string_view onDisk = bundleMap(bundlePath);
@@ -186,7 +194,10 @@ static GpuShader* shaderOf(const std::string& code, uint64_t key) {
     return it->second; }
   const auto e = bundle().find(hex(key));
 #ifdef __EMSCRIPTEN__
-  if (e == bundle().end() && firstOnly && restB().state < 3) {   // it comes with the whole bundle: until then its things are not drawn; what draws the whole picture is waited for
+  if (geo::memcap::tiny && e == bundle().end() && firstOnly && restP().tried.insert(key).second) {
+    std::fprintf(stderr, "engine: shader %s is not in the first bundle\n", hex(key).c_str()); if (!shaderNow) { lacking.push_back(key); partStart(key); GpuShader* g = new GpuShader(); g->key = key; return shaders[key] = g; }
+    if (const std::string t = partOf(hex(key)); !t.empty()) { GpuShader* g = makeShader(t); g->key = key; return shaders[key] = g; } }
+  if (!geo::memcap::tiny && e == bundle().end() && firstOnly && restB().state < 3) {   // it comes with the whole bundle: until then its things are not drawn; what draws the whole picture is waited for
     std::fprintf(stderr, "engine: shader %s is not in the first bundle\n", hex(key).c_str()); restStart(); if (!shaderNow) { lacking.push_back(key); GpuShader* g = new GpuShader(); g->key = key; return shaders[key] = g; }
     while (restB().state < 2) std::this_thread::sleep_for(std::chrono::milliseconds(2)); restTake(); return shaderOf(code, key); }
 #endif
@@ -217,7 +228,10 @@ static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; fo
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.04;   // after the last thing the picture lacked; between two; holds are at most this share of the time
   static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
-  if (geo::memcap::tiny && lacking.empty()) { if (auto& r = restB(); r.state == 3) { for (auto& e : r.all) if (const auto i = bundle().find(e.first); i != bundle().end() && i->second.data() == e.second.data()) bundle().erase(i); r.all.clear(); std::string().swap(r.text); r.state = 0; } return; }   // (Phone: what was lacking is made, the 60 MB of texts go again)
+  if (geo::memcap::tiny) {   // (Phone: the lacking ones as their parts come, one a picture; the light ones stay)
+    std::pair<uint64_t, std::string> q{0, ""}; { auto& r = restP(); std::lock_guard<std::mutex> l(r.mu); if (r.got.empty()) return; q = std::move(r.got.back()); r.got.pop_back(); }
+    lacking.erase(std::remove(lacking.begin(), lacking.end(), q.first), lacking.end()); if (q.second.empty()) { std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(q.first).c_str()); return; }
+    uint64_t p = 0; if (GpuShader* g = makeShader(q.second, &p)) { g->key = q.first; *shaders[q.first] = std::move(*g); any = true; } else lateShaders()[q.first] = p; return; }
   if (restB().state == 0 && t - calm > 1 && streetUp && !fulls.empty()) restStart(); restTake(); if (restB().state != 3) return;
   if (!lacking.empty()) { for (int n = 0; n < 4 && !lacking.empty(); n++) { const uint64_t k = lacking.back(); lacking.pop_back(); const auto e = bundle().find(hex(k)); if (e == bundle().end()) { std::fprintf(stderr, "engine: shader %s is not in the bundle\n", hex(k).c_str()); continue; } uint64_t p = 0; if (GpuShader* g = makeShader(std::string(e->second), &p)) { g->key = k; *shaders[k] = std::move(*g); any = true; } else lateShaders()[k] = p; } return; }
   if (t - calm < AFTER_S) return;

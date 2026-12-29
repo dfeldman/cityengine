@@ -198,6 +198,32 @@ int BAYS_MAIN(int argc, char** argv) {
       MeshBuilder m; if (sign_scripts::lay(m, f.span, f.wall->ax, f.wall->az, q.ux, q.uz, q.nx, q.nz, f.wall->base)) { laid++; const double t = f.span.sign.t; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t}); std::printf("%.6f,%.6f n %.0f hw %.1f %s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.sign.hw, f.name.c_str(), sign_scripts::of(f.span)->text.c_str()); } } }
     std::printf("%ld signs, %ld with a made-up name in characters, %ld leave room for a second line, %ld were drawn from the walls, %ld are drawn from the signs\n", all, made, want, before, laid); return 0;
   }
+  if (argc > 4 && std::string(argv[1]) == "twice") {  // twice CITY lat lon [reach]: the same text twice within 1 m on one front, from the built quads
+    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; const bool paris = city.rfind("paris", 0) == 0;
+    Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); long signs = 0, layers = 0, shadows = 0, pairs = 0;
+    namespace ss = geo::shop_signs; const auto lum = [](double r, double g, double b) { return 0.3 * r + 0.59 * g + 0.11 * b; };
+    for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
+      struct B { const DrawnWall* w; std::string name; double t0, t1, y0, y1; }; std::vector<B> built;
+      for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); ss::Rect at; MeshBuilder m; const ss::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0};
+        if (!ss::build(m, glyphs(), P, f.span, f.name, paris, at)) continue; signs++; if (const char* dn = getenv("DUMP")) if (f.name == dn) { std::printf("dump %s %d %d %g %g %g\n", f.name.c_str(), (int)f.span.sign.shape, (int)f.span.sign.glow, f.span.sign.back[0], f.span.sign.back[1], f.span.sign.back[2]);
+          for (size_t v = 0; v + 3 < m.vertexCount(); v += 4) { const int mode = (int)((-m.colors[v * 4 + 3] - 1) / 262144); std::printf("q %d %g %g %g", mode, m.colors[v * 4], m.colors[v * 4 + 1], m.colors[v * 4 + 2]); for (int k = 0; k < 4; k++) std::printf(" %g %g %g %g %g", (m.positions[(v + k) * 3] - w.ax) * q.ux + (m.positions[(v + k) * 3 + 2] - w.az) * q.uz, (double)m.positions[(v + k) * 3 + 1], (m.positions[(v + k) * 3] - w.ax) * q.nx + (m.positions[(v + k) * 3 + 2] - w.az) * q.nz, (double)m.uvs[(v + k) * 2], (double)m.uvs[(v + k) * 2 + 1]); std::printf("\n"); } } built.push_back({&w, f.name, at.t0, at.t1, at.y0, at.y1});
+        struct Q { double x, y, z, h, l; }; std::map<std::array<float, 4>, std::vector<Q>> by; long twins = 0, dim = 0, letters = 0;
+        for (size_t v = 0; v + 3 < m.vertexCount(); v += 4) { const int mode = (int)((-m.colors[v * 4 + 3] - 1) / 262144); if (mode != ss::LETTER && mode != ss::LIT_LETTER && mode != ss::TUBE && mode != ss::WALL_PAINT) continue;
+          const auto c = [&](const auto& arr, size_t k) { return (arr[k] + arr[k + 6]) / 2; };   // the quad's centre
+          const Q me{(m.positions[v * 3] + m.positions[v * 3 + 6]) / 2, (m.positions[v * 3 + 1] + m.positions[v * 3 + 7]) / 2, (m.positions[v * 3 + 2] + m.positions[v * 3 + 8]) / 2, std::fabs(m.positions[v * 3 + 7] - m.positions[v * 3 + 1]), lum(m.colors[v * 4], m.colors[v * 4 + 1], m.colors[v * 4 + 2])}; (void)c;
+          auto& same = by[{(float)m.uvs[v * 2], (float)m.uvs[v * 2 + 1], (float)m.uvs[v * 2 + 4], (float)m.uvs[v * 2 + 5]}]; bool twin = false;
+          for (const Q& o : same) { const double d = std::hypot(std::hypot(me.x - o.x, me.z - o.z), me.y - o.y); if (d > std::min(0.05, 0.3 * me.h)) continue; twin = true;
+            // a shadow: far darker than the letters over it, darker than the board, and close to them (the back copy was laid first)
+            const double bl = lum(f.span.sign.back[0], f.span.sign.back[1], f.span.sign.back[2]); if (o.l < 0.6 * me.l && o.l <= bl && d < 0.15 * me.h) dim++; else { twins++; } }
+          if (!twin) letters++; same.push_back(me); }
+        if (twins * 2 > letters) { layers++; if (layers <= 6) { const LatLon g = a.city.proj->toLatLon({w.ax + q.ux * (at.t0 + at.t1) / 2, w.az + q.uz * (at.t0 + at.t1) / 2}); std::printf("  %s %.6f,%.6f facing %.0f shape %d glow %d\n", f.name.c_str(), g.lat, g.lon, std::fmod(std::atan2(-q.nx, q.nz) * 180 / 3.14159265 + 360, 360), (int)f.span.sign.shape, (int)f.span.sign.glow); } }
+        else if (dim * 2 > letters) shadows++; }
+      for (const sg::Hung& h : r.hung) if (h.span < 0) { signs++; const double y = h.slot.y - h.wall->base; built.push_back({h.wall, h.name, h.slot.t - h.slot.width / 2, h.slot.t + h.slot.width / 2, y - h.hh, y + h.hh}); }
+      for (size_t i = 0; i < built.size(); i++) for (size_t j = i + 1; j < built.size(); j++) { const B &p = built[i], &q = built[j]; if (p.w != q.w || sg::toUpper(p.name) != sg::toUpper(q.name)) continue;
+        if (std::max(p.t0, q.t0) - std::min(p.t1, q.t1) < 1 && std::max(p.y0, q.y0) - std::min(p.y1, q.y1) < 1) { pairs++; if (pairs <= 4) std::printf("  two boards: %s\n", p.name.c_str()); } } }
+    std::printf("TWICE %s %s,%s: %ld shop signs; the text twice on one board %ld; two boards of one name within 1 m %ld; (close dark shadows %ld)\n", city.c_str(), argv[3], argv[4], signs, layers, pairs, shadows);
+    return 0;
+  }
   if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
     const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
     const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon", "wall", "cloth"};

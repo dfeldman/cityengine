@@ -109,11 +109,18 @@ static void turnsUpdate() {
 
 // ---- paused: the camera turns round, slides over and closes in on a point ----
 void ridesRelease();
-static struct { bool on = false; Vector3 at; float yaw = 0, pitch = 0, dist = 8; bool fast = false; bool keys[6] = {}; } look3;
+static struct { bool on = false; Vector3 at; float yaw = 0, pitch = 0, dist = 8; bool fast = false; bool keys[6] = {}; bool away = false; double fx = 0, fz = 0; } look3;   // away: the streets load round what is looked at (lookStream), not round the rider
 static void lookPlace() { Camera3D* c = SceneTree::get()->root->cam; if (!c) return; const float cp = std::cos(look3.pitch); const Vector3 d(std::sin(look3.yaw) * cp, std::sin(look3.pitch), std::cos(look3.yaw) * cp); c->look_at_from_position(look3.at + d * look3.dist, look3.at, Vector3(0, 1, 0)); }
 static void pause(bool on) {
-  ride->set_paused(on); ride->freeCamera = look3.on = on; if (!on) return; Camera3D* c = SceneTree::get()->root->cam; const auto p = ride->place(); if (!c || !p.ok) return;
-  look3.at = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z); Vector3 d = c->get_global_position() - look3.at; look3.dist = std::max(ride->firstPerson ? 3.5f : 1.f, d.length()); look3.yaw = std::atan2(d.x, d.z); look3.pitch = std::asin(std::clamp(d.y / look3.dist, -1.f, 1.f)); lookPlace(); note("Paused: drag to turn, right-drag to move, wheel to zoom");
+  ride->set_paused(on); ride->freeCamera = look3.on = on; if (!on && look3.away) { look3.away = false; ride->observe(false); } if (!on) return; Camera3D* c = SceneTree::get()->root->cam; const auto p = ride->place(); if (!c || !p.ok) return;
+  look3.away = false; look3.fx = p.x; look3.fz = p.z; look3.at = Vector3((float)p.x, (float)p.y + 1.4f, -(float)p.z); Vector3 d = c->get_global_position() - look3.at; look3.dist = std::max(ride->firstPerson ? 3.5f : 1.f, d.length()); look3.yaw = std::atan2(d.x, d.z); look3.pitch = std::asin(std::clamp(d.y / look3.dist, -1.f, 1.f)); lookPlace(); note("Paused: drag to turn, right-drag to move, wheel to zoom");
+}
+constexpr double LOOK_REFOCUS = 40, LOOK_LEAD_S = 2.5, LOOK_LEAD_M = 380;   // m: moved so far, the streets are asked for there; and ahead of the way it goes: seconds of it, at most metres
+/** paused, the camera taken away over the city: tiles stream in round the point looked at, as in flight (V), so that large areas can be gone over quickly */
+static void lookStream(double dt) {
+  static double px = 0, pz = 0, vx = 0, vz = 0; if (!look3.on || !ride->is_ready()) { vx = vz = 0; return; } const double x = look3.at.x, z = -look3.at.z; if (dt > 0) { const double k = 1 - std::exp(-4 * dt), nx = (x - px) / dt, nz = (z - pz) / dt; if (std::hypot(x - px, z - pz) < 400) { vx += (nx - vx) * k; vz += (nz - vz) * k; } } px = x; pz = z;
+  if (std::hypot(x - look3.fx, z - look3.fz) > LOOK_REFOCUS) { look3.fx = x; look3.fz = z; look3.away = true; ride->observe(true, x, z, false); }
+  if (look3.away) { double lx = vx * LOOK_LEAD_S, lz = vz * LOOK_LEAD_S; const double l = std::hypot(lx, lz); if (l > LOOK_LEAD_M) { lx *= LOOK_LEAD_M / l; lz *= LOOK_LEAD_M / l; } ride->observeAhead(x + lx, z + lz); }
 }
 constexpr float LOOK_SPEED = 900, LOOK_FAST = 6, SLIDE_DIST = 14;   // WASD: pixels a second of the drag it stands for, times six with shift; close up it moves as if from SLIDE_DIST metres
 static void slide(float dx, float dy) { const float k = std::max(look3.dist, SLIDE_DIST) * 0.0016f, s = std::sin(look3.yaw), c = std::cos(look3.yaw); look3.at = look3.at + Vector3(-dx * c - dy * s, 0, dx * s - dy * c) * k; }
@@ -256,7 +263,7 @@ void toolsStep(double dt) {
   { static bool was = false; const bool away = viewOn() || mapOn() || menu::isOpen(); if (away && !was) ridesRelease(); was = away; }   // free rider
   if (noteUntil && now() > noteUntil) { eng::hudPlace(SLOT_NOTE, 0, 0, false); noteUntil = 0; } if (!ride || !ride->is_ready()) { if (dev) devDraw(); return; } mapStep(dt); if (dev) devDraw(); pathsUpdate(); turnsUpdate();
   if (backAt > 0 && now() >= backAt) { backAt = 0; ride->back(true); }
-  flyStep(dt);
+  lookStream(dt); flyStep(dt);
   if (look3.on) { const bool* k = look3.keys; const float v = LOOK_SPEED * (look3.fast ? LOOK_FAST : 1) * (float)dt; if (k[0] || k[1] || k[2] || k[3]) slide((float)(k[2] - k[3]) * v, (float)(k[0] - k[1]) * v); if (k[4] || k[5]) look3.at.y += (float)(k[5] - k[4]) * std::max(look3.dist, 20.f) * (look3.fast ? LOOK_FAST : 1) * (float)dt * 0.8f; lookPlace(); }
 }
 }  // namespace app

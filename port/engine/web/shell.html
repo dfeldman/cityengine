@@ -3,21 +3,37 @@
 <body><canvas id="canvas" tabindex="0"></canvas><div id="s">Loading…</div><script>
 // ?city=paris-centre&ride becomes --city=paris-centre --ride; UPPER_CASE names become environment variables
 // The browser may take the graphics away (Safari above all): the place is saved, the page loads again by itself, one step lighter, and the ride goes on there. More than three times in five minutes: it rests a minute first.
+globalThis.rideHandheld = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const lost = JSON.parse(sessionStorage.getItem('lost') || '[]'); globalThis.rideLighter = lost.length > 0;
 const q = new URLSearchParams(location.search), args = [], env = {}, s = document.getElementById('s'), c = document.getElementById('canvas');
 for (const [k, v] of q) if (/^[A-Z_0-9]+$/.test(k)) env[k] = v; else args.push('--' + k + (v === '' ? '' : '=' + v));
-if (lost.length) { if (!q.has('ride')) args.push('--ride'); const f = args.indexOf('--fresh'); if (f >= 0) args.splice(f, 1); if (lost.length > 1) { const p = args.findIndex(a => a.startsWith('--phone=')); if (p >= 0) args.splice(p, 1); args.push('--phone=low'); } }
+if (lost.length) { if (!q.has('ride')) args.push('--ride'); const f = args.indexOf('--fresh'); if (f >= 0) args.splice(f, 1); if (lost.length > 1 && !rideHandheld) { const p = args.findIndex(a => a.startsWith('--phone=')); if (p >= 0) args.splice(p, 1); args.push('--phone=low'); } }
+// The net under a phone's ride (touch only, nothing is ever said): `on` stands in localStorage while a ride is in view and goes at an orderly end (left, or put behind another app). A visit that still finds it follows a killed page:
+// one step leaner, and it stays there until a ride of ten minutes has gone well. Steps: what the player chose if that is more than Phone; Phone; lean (web-phone.conf with less of everything, fewer pixels).
+const net = { step: 0 }; if (rideHandheld) {
+  const K = 'ride-net', heavy = /^(low|medium|high|middle)$/.test(q.get('graphics') || q.get('phone') || ''), last = heavy ? 2 : 1, keep = () => { try { localStorage.setItem(K, JSON.stringify({ step: net.step, on: net.on })); } catch (e) { } };
+  try { Object.assign(net, JSON.parse(localStorage.getItem(K) || '{}')); } catch (e) { }
+  net.fall = () => { net.on = 0; net.step = Math.min(net.step + 1, last); keep(); }; net.gone = () => { net.on = 0; keep(); }; net.step = Math.min(net.step, last);   // (gone: the system took the graphics of a page behind another app: that is no fault of the ride's)
+  if (net.on) { net.fall(); const f = args.indexOf('--fresh'); if (f >= 0) args.splice(f, 1); if (!q.has('ride') && performance.getEntriesByType('navigation')[0]?.type === 'reload') args.push('--ride'); }   // (the browser loads a killed page again by itself: on with the ride, where it was)
+  const lean = net.step >= last, real = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio')?.get, dpr = Math.min(real ? real.call(window) : 2, lean ? 1.5 : 2);   // the picture behind the instruments: a phone's three pixels a point are 36 MB and more
+  if (real) try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(real.call(window), lean ? 1.5 : 2) }); } catch (e) { }
+  if (net.step) { for (let i = args.length; i--;) if (/^--(phone|graphics)=/.test(args[i])) args.splice(i, 1); args.push('--graphics=phone'); }
+  if (lean) args.push(...Object.entries({ scale3d: Math.min(1, Math.sqrt(19e4 / Math.max(1, innerWidth * innerHeight * dpr * dpr))).toFixed(3), lodThreshold: 18, crowdRange: 28, townFolk: 0.1, townCars: 0.1, carReach: 45, parkedRange: 30, rayShadowPx: 256, raySkyPx: 128, rayScanPx: 128, rayLamps: 3, statueMaxLoaded: 1, statueRange: 20, boatCap: 1 }).map(([k, v]) => '--q.' + k + '=' + v));
+  const seen = on => { net.on = on; keep(); const a = globalThis.Module?._saudio_context; if (a) (on ? a.resume() : a.suspend()).catch?.(() => { }); };   // (out of view: no sound is mixed either)
+  if (self.crossOriginIsolated) { seen(document.hidden ? 0 : 1); document.addEventListener('visibilitychange', () => { net.back = Date.now(); seen(document.hidden ? 0 : 1); }); addEventListener('pagehide', () => seen(0)); addEventListener('pageshow', e => { if (e.persisted) seen(1); });
+    let good = 0; setInterval(() => { if (document.hidden || !net.riding || (good += 10) < (globalThis.rideGood ?? 600)) return; good = -1e9; if (net.step) { net.step--; keep(); } }, 1e4); }
+  console.info('RIDE-NET step ' + net.step + (lean ? ' lean' : ''));
+}
 if (q.get('size')) { const [w, h] = q.get('size').split('x'); c.style.width = w + 'px'; c.style.height = h + 'px'; }
 // A phone or a tablet: the preset Phone (options.cpp) unless the menu says otherwise. A tab is killed at about 1.5 GB there: a smaller most for the game's memory (as much as this browser will set aside), and four hands, not ten.
-globalThis.rideHandheld = /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 globalThis.rideTiny = rideHandheld || q.get('phone') === 'phone' || q.get('graphics') === 'phone';   // (the program linked for phones, CMakeLists.txt)
 if (rideTiny) { globalThis.ridePool ??= 17; try { Object.defineProperty(navigator, 'hardwareConcurrency', { value: Math.min(4, navigator.hardwareConcurrency || 4), configurable: true }); } catch (e) { }
   const M = WebAssembly.Memory; WebAssembly.Memory = function (d) { for (const mb of [1536, 1280, 1024, 768]) try { return new M({ ...d, maximum: mb * 16 }); } catch (e) { console.warn('memory: no room for ' + mb + ' MB: ' + e.message); } throw new RangeError('no memory'); }; WebAssembly.Memory.prototype = M.prototype; }
-let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone) return; gone = true; console.warn('RIDE-LOST the graphics are gone, loading again'); s.textContent = 'One moment…'; c.style.visibility = 'hidden';
+let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault(); if (gone) return; gone = true; console.warn('RIDE-LOST the graphics are gone, loading again'); s.textContent = rideHandheld ? '' : 'One moment…'; c.style.visibility = 'hidden'; if (rideHandheld) { if (document.hidden || Date.now() - (net.back || 0) < 8e3) net.gone(); else net.fall(); }
   const now = Date.now(), l = lost.filter(t => now - t < 3e5).concat(now); sessionStorage.setItem('lost', JSON.stringify(l)); let once = false; const again = () => { if (once) return; once = true; setTimeout(() => location.reload(), l.length > 3 ? 6e4 : 300); };
   setTimeout(again, 3000); try { Module._web_lost(); Module.FS.syncfs(false, again); } catch (x) { again(); } }, true);
 c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
-var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => console.warn(t), setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
+var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => { if (t.startsWith('RIDE-SEEN')) net.riding = 1; console.warn(t); }, setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
   if (globalThis.trainer) { Module.addRunDependency('trainer'); trainer.ready.then(a => { args.push(...a); Module.removeRunDependency('trainer'); }); }
   Module.FS.mount(Module.IDBFS, {}, '/user'); Module.addRunDependency('user'); Module.FS.syncfs(true, e => { if (e) console.warn('settings: not read: ' + e); Module.removeRunDependency('user'); }); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
 // Threads need two headers that a plain bucket cannot send: our own service worker (web-site/ride-sw.js) adds them. First visit: it is put in place, the page loads once more, nothing big has been fetched.

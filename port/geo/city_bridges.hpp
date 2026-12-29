@@ -25,7 +25,7 @@ struct Frame { double x, z, y, nx, nz, s; };
 TUNE(double, LAND_END_DY, 0.4); TUNE(double, LAND_END_SINK, 0.3);
 TUNE(bool, DECK_TRIM_ENDS_ONLY, true);
 // (port) raised roads this wide get a road surface and lines; DECK_LANES_WIDE and up, a lane line each side of the middle one
-TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045); TUNE(bool, DECK_ROAD_EXACT, true);
+TUNE(bool, DECK_WEDGES, true); TUNE(double, DECK_WEDGE_TURN, 110); TUNE(double, DECK_WEDGE_DROP, 0.002); TUNE(double, DECK_WEDGE_STEP, 0.02); TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045); TUNE(bool, DECK_ROAD_EXACT, true);
 TUNE(double, EMBANKMENT, 3.5);
 TUNE(double, WALK_POST_EVERY, 1.5); TUNE(double, WALK_GLAZED_H, 2.6);
 inline const Rgb WALK_GLASS{0.55, 0.68, 0.72};
@@ -1057,6 +1057,9 @@ inline void buildBridges(City& c, TileBuild& T) {
     o.colors.insert(o.colors.end(), b.colors.begin(), b.colors.end());
     for (uint32_t ix : b.indices) o.indices.push_back(ix + n0);
   };
+  // (port) Two raised ways meeting at an angle end square: the wedge left open on the outer side of the node is closed by a fan (no lines on it).
+  struct DeckEnd { double id, x, y, z, nx, nz, s, ux, uz, half; std::string drawn; };
+  std::vector<DeckEnd> deckEnds;
   // quads drawn along a straight run, cut at the frames and laid on them
   const auto bend = [&](MeshBuilder& o, const MeshBuilder& m, const std::vector<Frame>& f, double lift) {
     for (size_t i = 1; i < f.size(); i++) {
@@ -1099,6 +1102,11 @@ inline void buildBridges(City& c, TileBuild& T) {
         b.quad({at(p, -road), at(p, road), at(q, road), at(q, -road)}, {0, 1, 0}, {V2{road, p.s}, V2{-road, p.s}, V2{-road, q.s}, V2{road, q.s}}, {0.5, 0.5, 0.5}, road);
       }
       subdivideSteps(b, LID_TOP_EDGE); append(lidRoads.getOrAdd(drawnSurface(e)), b);
+      for (bool last : {false, true}) {   // the run's two ends, u = into the run
+        const Frame& g = last ? f.back() : f.front(); const Frame& h = last ? f[f.size() - 2] : f[1];
+        const double d = jsOr1(jsHypot({h.x - g.x, h.z - g.z}));
+        deckEnds.push_back({(double)e.id, g.x, g.y, g.z, g.nx, g.nz, g.s, (h.x - g.x) / d, (h.z - g.z) / d, road, drawnSurface(e)});
+      }
     } else { quadStrip(b, pts, e.width, 0, {0.5, 0.5, 0.5}, nullptr, true); subdivideSteps(b, LID_TOP_EDGE); lay(lidRoads.getOrAdd(drawnSurface(e)), b, DECK_ROAD_LIFT); }
     if (e.surface == "cobblestone" || e.surface == "sett") return true;
     MeshBuilder m;
@@ -1182,6 +1190,25 @@ inline void buildBridges(City& c, TileBuild& T) {
     pv.twins = tileRails;
   }
   for (const PackedRail& r : *tileRails) railDeck(decks, r, terrain, {railColour[0], railColour[1], railColour[2]}, &railRect, paris ? &pv : nullptr);
+  if (DECK_WEDGES) for (const DeckEnd& a : deckEnds) for (const PackedEdge* o : near9) {
+    if (!c.raisedIds.has(o->id) || o->authored || !o->heights || o->width < DECK_ROAD_WIDE || (double)o->id < a.id) continue;
+    const std::vector<XZ> op = unpackPoints(o->points);
+    if (op.size() < 2 || o->heights->size() != op.size()) continue;
+    for (bool last : {false, true}) {
+      const size_t i = last ? op.size() - 1 : 0, j = last ? op.size() - 2 : 1;
+      if (std::fabs(op[i].x - a.x) > 0.05 || std::fabs(op[i].z - a.z) > 0.05 || std::fabs((*o->heights)[i] - a.y) > DECK_WEDGE_STEP) continue;
+      const double d = jsOr1(jsHypot({op[j].x - op[i].x, op[j].z - op[i].z})), bx = (op[j].x - op[i].x) / d, bz = (op[j].z - op[i].z) / d;
+      if (a.ux * bx + a.uz * bz > -std::cos(DECK_WEDGE_TURN * M_PI / 180)) continue;   // (a fork or a hairpin: the two overlap)
+      if ((double)o->id == a.id && std::make_pair(a.ux, a.uz) >= std::make_pair(bx, bz)) continue;   // (two pieces of one way: once)
+      const double ox = -(a.ux + bx), oz = -(a.uz + bz);   // the outer side of the bend
+      if (std::hypot(ox, oz) < 0.02) continue;
+      auto corner = [&](double ux, double uz, double half) { const double w = -uz * ox + ux * oz < 0 ? -half : half; return V3{a.x - uz * w, a.y + DECK_ROAD_LIFT - DECK_WEDGE_DROP, a.z + ux * w}; };
+      const V3 n = {a.x, a.y + DECK_ROAD_LIFT - DECK_WEDGE_DROP, a.z}, p = corner(a.ux, a.uz, a.half), q = corner(bx, bz, o->width / 2);
+      auto uv = [&](const V3& v) { const double dx = v[0] - a.x, dz = v[2] - a.z; return V2{-(dx * a.nx + dz * a.nz), a.s - dx * a.nz + dz * a.nx}; };
+      MeshBuilder m; m.quad({n, p, q, q}, {0, 1, 0}, {uv(n), uv(p), uv(q), uv(q)}, {0.5, 0.5, 0.5}, a.half);
+      append(lidRoads.getOrAdd(a.drawn), m);
+    }
+  }
   for (auto& kv : lidRoads) {
     if (kv.second.indices.size() / 3 == 0) continue;
     T.push("lidroad:" + kv.first + ":" + k, GROUP::road, kv.first == ground ? "road:" + kv.first : "road:" + kv.first + ":layer:carriage", std::move(kv.second));

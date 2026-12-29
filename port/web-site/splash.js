@@ -54,6 +54,7 @@ function load() {
   try {
     const kept = JSON.parse(localStorage.getItem(STORE) ?? "{}");
     const c = { ...base, ...kept };
+    if (mobile && !kept.phone && c.graphics === "low") c.graphics = "auto";   // (the page before 25 December chose Low on every phone by itself, and kept it)
     if (!cities.some((x) => x.id === c.city)) c.city = base.city;
     if (!["auto", "phone", "low", "medium", "high"].includes(c.graphics)) c.graphics = base.graphics;
     if (!["delivery", "tour", "free"].includes(c.game)) c.game = "delivery";
@@ -66,7 +67,7 @@ function load() {
 const choice = load();
 const save = () => {
   try {
-    localStorage.setItem(STORE, JSON.stringify(choice));
+    localStorage.setItem(STORE, JSON.stringify(mobile ? { ...choice, phone: 1 } : choice));
   } catch {
   }
 };

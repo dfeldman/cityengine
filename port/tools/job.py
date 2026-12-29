@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """tools/job.py — a helper's builds and pictures as one job that waits for the machines by itself.
-  run NAME 'commands'   start it apart from the caller and wait for its end (returns the moment it ends, or after 4 minutes)
+  run NAME 'commands'   start it apart from the caller and wait for its end (call it in the background: returns the moment it ends, or parks after 50 minutes)
   wait NAME             wait on
   parked                (main) block until a job that a helper left behind has ended, then name it
 Exit 0: ended well; 1: ended with an error; 9: still going, wait again; 7: long wait, the job is parked: write your note and end, main starts someone on the result."""
 import os, subprocess, sys, time
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../build/live/jobs"); os.makedirs(D, exist_ok=True)
-SLICE_S = 240      # under the 5 minutes a helper's history stays cached
-MOST_WAITS = 4     # then it is parked
+SLICE_S = 3000     # under the 1 hour a helper's history stays cached (subagentPromptCacheTtl)
+MOST_WAITS = 1     # then it is parked
 TAIL = 12
 def p(n, e): return os.path.join(D, n + "." + e)
 def rd(f, d=""): return open(f, errors="replace").read() if os.path.exists(f) else d

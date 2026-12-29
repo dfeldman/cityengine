@@ -265,5 +265,7 @@ def main():
         s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
         if '--say' in sys.argv: print(k, len(by[k]['fs']), len(l), ' '.join(big)[:150])
     json.dump(dict(frame=d['frame'], shaders=first), open(O.get('out', D + 'glsl300es-first.json'), 'w')); json.dump(d, open(O.get('rest', D + 'glsl300es-rest.json'), 'w'))
+    PARTS = O.get('rest', D + 'glsl300es-rest.json')[:-5] + '/'; os.makedirs(PARTS, exist_ok=True)   # the same in 256 parts by the key's first two letters: a phone takes one part, not 125 MB (render.cpp partOf)
+    for x in range(256): json.dump(dict(frame=d['frame'], shaders=[s for s in d['shaders'] if s['key'][:2] == '%02x' % x]), open(PARTS + '%02x.json' % x, 'w'))
     print('first: %d shaders, %d of them light (%d different texts), %.1f MB -> %.1f MB; %d cut for good, %d stay light' % (len(first), n, len(texts), a / 1e6, b / 1e6, cut, stay))
 main()

@@ -60,3 +60,4 @@ BDCOM 2023 by Apur, Ville de Paris and CCI Paris Île-de-France, ODbL 1.0; DataS
 the lettering of the shop signs (22 fonts from Google Fonts, SIL OFL 1.1 or Apache 2.0; licence texts: port/assets/signs/licences),
 the signs in other scripts (10 Noto fonts, SIL OFL 1.1, same folder; names from OpenStreetMap, ODbL),
 and the bridge statues' photographers. It ships with the game.
+Street levels beside the covered roads of Paris (port/assets/upper): LiDAR HD, © IGN, Licence Ouverte 2.0, reworked.
