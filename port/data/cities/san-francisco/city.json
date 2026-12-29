@@ -1,6 +1,10 @@
 {
   "id": "san-francisco",
   "name": "San Francisco",
+  "title": "San Francisco",
+  "tagline": "San Francisco, Marin County, and islands in the Bay",
+  "shot": "sf",
+  "order": 2,
   "lat": 37.793,
   "lon": -122.412,
   "radius": 3340,
@@ -9,7 +13,9 @@
   "language": "en",
   "timeZone": "America/Los_Angeles",
   "profile": {
-    "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park"],
+    "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park", "far-clusters"],
+    "transit": {"cabin": {"name": "gondola", "top": "Salesforce Park", "bottom": "Salesforce Plaza"}},
+    "sound": {"ocean": [-8790, -8000, -1500]},
     "bike": {"frame": "#b8452c", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "KARL", "number": "1 906"}
   }
 }

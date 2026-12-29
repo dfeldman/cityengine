@@ -5,6 +5,7 @@
 #include <cmath>
 #include <vector>
 #include "app.hpp"
+#include "../cities.hpp"
 #include "datafs.hpp"
 #include "jobs.hpp"
 #include "options.hpp"
@@ -20,8 +21,7 @@ constexpr float ROW_H = 44, INFO_H = 32, WIDE = 440;
 struct Item { enum Kind { ACT, SUB, CHOICE, INFO } kind = ACT; std::string label, value, note; std::function<void()> run; std::function<void(int)> step; std::function<std::vector<Item>()> sub; bool stay = false, off = false; };
 struct Level { std::string title; std::function<std::vector<Item>()> items; int focus = -1; float at = 0; bool follow = false; };
 static godot::RidePort* ride = nullptr; static std::vector<Level> stack; static std::vector<Item> items; static double idle = 0, sumLeft = 0; static bool summary = false, wasPaused = false; static float sumAt = 0; static std::function<void()> tours;
-struct City { const char *id, *name; }; constexpr City CITIES[] = {{"paris-centre", "Paris"}, {"san-francisco", "San Francisco"}};
-static std::string cityName(const std::string& id) { for (auto& c : CITIES) if (id == c.id) return c.name; return id; }
+static std::string cityName(const std::string& id) { return cities::title(id); }
 void init(godot::RidePort* r) { ride = r; stack.clear(); summary = false; }
 void setTours(std::function<void()> f) { tours = std::move(f); }
 static void held(bool on) { if (!ride) return; if (on) { wasPaused = ride->get_paused(); ride->hold(0); ride->set_paused(true); } else ride->set_paused(wasPaused); }
@@ -51,7 +51,7 @@ static Items keysPage() {
   return {info("\u2190 \u2192 or A D", "steer, or pick a turn"), ride && !ride->get_free() ? info("S", "straight on") : info("S  /  W", "brake / hop, held"), info("V", "fly around, V again to land"), info("U", "turn round"), info("1 to 9", "an exit of a big junction"), info("\u2191 \u2193 or + \u2212", "power"), info("\u2193 or \u2212, held", "brake; standing: walk backwards"), info("Y  /  X  /  E", "take / refuse / eat an order"), info("B  /  T  /  O", "board / travel / look out"), info("Space or P", "pause and look round"), info("H", "the three views"), info("M  /  G or /", "map / search"), info("C", "copy the place"), info("cmd V or ctrl V", "go to a pasted place"), info("J", "where you can ride"), info("Z, held", "coast"), info("N", "clear the route"), info("I", "landmark notes"), info("K", "hide or show the whole display"), info("F", "full screen"), info("F3", "developer panel"), info("Esc", "this menu")};
 }
 static Items sessionPage() {
-  const auto h = ride->hud(); const auto& s = jobs::session(); const bool im = options::imperial(h.region); const auto p = ride->place(); char ll[64]; std::snprintf(ll, sizeof ll, "%.5f, %.5f", p.lat, p.lon); char sp[32]; std::snprintf(sp, sizeof sp, im ? "%.1f mph" : "%.1f km/h", s.seconds > 0 ? s.metres / s.seconds * (im ? 2.23694 : 3.6) : 0.0); char d[32]; std::snprintf(d, sizeof d, im ? "%.2f mi" : "%.2f km", s.metres / (im ? 1609.344 : 1000));
+  const auto h = ride->hud(); const auto& s = jobs::session(); const bool im = options::imperial(ride->profile()); const auto p = ride->place(); char ll[64]; std::snprintf(ll, sizeof ll, "%.5f, %.5f", p.lat, p.lon); char sp[32]; std::snprintf(sp, sizeof sp, im ? "%.1f mph" : "%.1f km/h", s.seconds > 0 ? s.metres / s.seconds * (im ? 2.23694 : 3.6) : 0.0); char d[32]; std::snprintf(d, sizeof d, im ? "%.2f mi" : "%.2f km", s.metres / (im ? 1609.344 : 1000));
   Items v = {info("Riding time", jobs::clock(s.seconds)), info("Distance", d)}; if (s.seconds > 10) v.push_back(info("Average speed", sp)); if (h.energyOn) v.push_back(info("Energy", std::to_string((int)std::lround(h.energy * 100)) + " %")); v.push_back(info("Delivered here", std::to_string(jobs::delivered()))); v.push_back(info("Earned here", jobs::money(jobs::earned()))); v.push_back(info("Level", std::to_string(h.level))); v.push_back(info("Street", p.street.empty() ? "\u2014" : p.street)); v.push_back(info("Where", ll)); return v;
 }
 /** everybody whose work is in the game: assets/credits/credits.html and the statue photographers' list, as plain lines */
@@ -80,7 +80,7 @@ static Items creditsPage() {
   if (v.empty()) v.push_back(info("The credits are missing from this copy", "")); return v;
 }
 static Items aboutPage() { return {info("Map data", "\u00a9 OpenStreetMap contributors, ODbL"), info("Order pictures", "Noto Emoji, Google, OFL / Apache 2.0"), info("Letters", "Open Sans, OFL"), info("Graphics", "sokol, zlib licence"), sub("Everybody's work", "", creditsPage)}; }
-static Items cityPage() { Items v; for (auto& c : CITIES) { const std::string id = c.id; const bool here = ride->get_city().s == id; v.push_back(act(c.name, here ? "you are here" : "", [id, here] { if (!here) restartRide(id); })); } return v; }
+static Items cityPage() { Items v; for (auto& c : cities::all()) { const std::string id = c.id; const bool here = ride->get_city().s == id; v.push_back(act(c.title, here ? "you are here" : "", [id, here] { if (!here) restartRide(id); })); } return v; }
 static Items root() {
   const auto h = ride->hud(); Items v;
   v.push_back(act("Resume", hint("Esc"), [] {}));
@@ -119,7 +119,7 @@ bool key(int k, bool down) {
 // ---- the picture ----
 static void dim() { modal(); const Args& a = args(); rect(a.w / 2.f, a.h / 2.f, a.w + 4.f, a.h + 4.f, 0, {6, 8, 14, 150}); }
 static void drawSummary(double dt) {
-  if ((sumLeft -= dt) <= 0) { close(); return; } dim(); const float U = u(); const Rect s = screen(); const auto& t = jobs::session(); const auto h = ride->hud(); const bool im = options::imperial(h.region); int n = 0, rated = 0, stars = 0; double cash = 0; for (auto& d : t.done) { cash += d.dollars; if (d.how == jobs::Done::DELIVERED) { n++; rated++; stars += d.stars; } }
+  if ((sumLeft -= dt) <= 0) { close(); return; } dim(); const float U = u(); const Rect s = screen(); const auto& t = jobs::session(); const auto h = ride->hud(); const bool im = options::imperial(ride->profile()); int n = 0, rated = 0, stars = 0; double cash = 0; for (auto& d : t.done) { cash += d.dollars; if (d.how == jobs::Done::DELIVERED) { n++; rated++; stars += d.stars; } }
   const float W = std::min(s.w - 24 * U, 560 * U), rows = t.done.empty() ? 40 * U : t.done.size() * 52 * U, top = 168 * U, foot = 86 * U, H = std::min(s.h - 24 * U, top + rows + foot); const Rect r{s.cx() - W / 2, s.cy() - H / 2, W, H}; box(r, 20 * U, SOLID); ring(r, 20 * U, 1.5f * U, LINE);
   text(r.cx(), r.y + 30 * U, "Ride over", 26 * U, true, INK, 0); text(r.cx(), r.y + 56 * U, cityName(ride->get_city().s), 13 * U, false, MUTED, 0);
   char dist[32], avg[16]; std::snprintf(dist, sizeof dist, im ? "%.2f mi" : "%.2f km", t.metres / (im ? 1609.344 : 1000)); std::snprintf(avg, sizeof avg, "%.1f", rated ? stars / (double)rated : 0.0); std::vector<std::pair<std::string, const char*>> v = {{dist, "ridden"}, {jobs::clock(t.seconds), "riding time"}}; if (ride->deliveries_on() || !t.done.empty()) { v.push_back({std::to_string(n), n == 1 ? "delivery" : "deliveries"}); if (rated) v.push_back({avg, "stars"}); v.push_back({jobs::money(cash), "earned"}); }

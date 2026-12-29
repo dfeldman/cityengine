@@ -30,7 +30,7 @@ float factsDraw(RidePort* ride, const RidePort::Hud& h, double dt, float x, floa
       const double ahead = (dx * std::sin(h.heading) + dz * std::cos(h.heading)) / std::max(d, 1.0), score = d * (ahead < -0.3 ? 1.5 : 1); if (score < best) { best = score; got = it->first; bx = dx; bz = dz; bd = d; }   // (what comes up is what one wants to know about)
     }
     any = !got.empty(); if (any) {
-      if (got != name) { name = got; seen = 0; shownS = 0; } const double b = std::atan2(bx, bz) - h.heading, rel = std::atan2(std::sin(b), std::cos(b)); const char* side = std::fabs(rel) < 0.4 ? " ahead" : std::fabs(rel) > 2.6 ? " behind" : rel > 0 ? " on your right" : " on your left"; const bool im = options::imperial(h.region);
+      if (got != name) { name = got; seen = 0; shownS = 0; } const double b = std::atan2(bx, bz) - h.heading, rel = std::atan2(std::sin(b), std::cos(b)); const char* side = std::fabs(rel) < 0.4 ? " ahead" : std::fabs(rel) > 2.6 ? " behind" : rel > 0 ? " on your right" : " on your left"; const bool im = options::imperial(ride->profile());
       where = bd < HERE_M ? "here" : std::to_string((int)std::lround(bd * (im ? 3.28084 : 1) / 10) * 10) + (im ? " ft" : " m") + side;
     }
   }

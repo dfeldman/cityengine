@@ -43,8 +43,8 @@ static void bit(const Bit& b, float x, float y, float px) { if (b.pic) { icon(b.
 
 /** the numbers, as big as they need: measured first, then put somewhere */
 struct Numbers { std::string speed, unit; std::vector<Bit> v; bool tall = false; float big = 0, px = 0, sw = 0, w = 0, h = 0; };
-static Numbers measure(const RidePort::Hud& h, double watts, float room) {
-  const float U = u(); const bool im = options::imperial(h.region); Numbers n; n.tall = portrait(); char d[24]; std::snprintf(d, sizeof d, "%.2f", jobs::session().metres / (im ? 1609.344 : 1000)); n.unit = im ? "mph" : "km/h";
+static Numbers measure(const RidePort::Hud& h, bool im, double watts, float room) {
+  const float U = u(); Numbers n; n.tall = portrait(); char d[24]; std::snprintf(d, sizeof d, "%.2f", jobs::session().metres / (im ? 1609.344 : 1000)); n.unit = im ? "mph" : "km/h";
   if (options::hud("speed")) n.speed = h.speed < 0.3 ? "0" : std::to_string((int)std::lround(h.speed * (im ? 2.23694 : 3.6))); if (trainer::on() || (watts > 0 && options::hud("power"))) n.v.push_back({BOLT, true, std::to_string((int)std::lround(watts)), "W"}); if (trainer::cadence() >= 0) n.v.push_back({BOLT, false, std::to_string((int)std::lround(trainer::cadence())), "rpm"}); if (trainer::heart() > 0) n.v.push_back({BOLT, false, std::to_string((int)std::lround(trainer::heart())), "bpm"}); if (options::hud("distance")) n.v.push_back({ROAD, true, d, im ? "mi" : "km"}); if (options::clock(playMode())) n.v.push_back({CLOCK, true, jobs::clock(jobs::session().seconds), ""});
   if (n.speed.empty() && n.v.empty()) return n; n.big = (n.tall ? 54 : 40) * U; n.px = 17 * U; n.sw = n.speed.empty() ? 0 : std::max(width("00", n.big, true), width(n.speed, n.big, true));
   if (n.tall) { float most = 0; for (auto& b : n.v) most = std::max(most, bitW(b, n.px)); n.h = n.speed.empty() ? (18 + 23 * n.v.size()) * U : 78 * U; n.w = std::min(room, 28 * U + n.sw + (n.v.empty() ? 0 : (n.speed.empty() ? 0 : 18 * U) + std::max(most, 96 * U))); return n; }
@@ -71,7 +71,7 @@ float factsDraw(RidePort* ride, const RidePort::Hud& h, double dt, float x, floa
 static float ways(const RidePort::Hud& h, RidePort* ride, const Rect& s, float foot, float leftUsed) {
   exitIds.clear(); if (!h.picking) return foot; const bool arrows = options::hud("turns"); const float U = u(), z = (finger() ? 44 : 38) * U, bar = z + 6 * U, W = z * 4 + 22 * U; if (s.cx() - W / 2 < leftUsed + 6 * U) foot -= 36 * U; const Rect r{s.cx() - W / 2, foot - (arrows ? bar : 0), W, arrows ? bar : 0}; const bool live = h.junction && !h.deadEnd; if (arrows) {
   box(r, 22 * U, panel()); hit(r, nullptr);
-  if (h.deadEnd && h.junction) { icon(UTURN, r.x + 28 * U, r.cy(), 24 * U, AMBER); text(r.x + 48 * U, r.cy(), "dead end, " + jobs::far(h.ahead, options::imperial(h.region)), 13 * U, true, INK, -1, W - 60 * U); }
+  if (h.deadEnd && h.junction) { icon(UTURN, r.x + 28 * U, r.cy(), 24 * U, AMBER); text(r.x + 48 * U, r.cy(), "dead end, " + jobs::far(h.ahead, options::imperial(ride->profile())), 13 * U, true, INK, -1, W - 60 * U); }
   else for (int i = -1; i <= 1; i++) { const Rect b{r.x + 8 * U + (i + 1) * z, r.y + 3 * U, z, z}; const bool on = live && (h.offered >> (i + 1) & 1), pick = live && h.want == i; if (pressedOn(b)) box(b, z / 2, {255, 255, 255, 40}); icon(UP, b.cx(), b.cy(), 25 * U, pick ? (h.committed ? LIME : AMBER) : INK.with(on ? 0.8f : 0.2f), i * 1.5708f); hit(b, [ride, i] { ride->steer(i); }); }
   if (!h.deadEnd) { const Rect b{r.x + 14 * U + 3 * z, r.y + 3 * U, z, z}; line(b.x - 1 * U, r.y + 12 * U, b.x - 1 * U, r.foot() - 12 * U, 1.2f * U, LINE); if (pressedOn(b)) box(b, z / 2, {255, 255, 255, 40}); icon(UTURN, b.cx(), b.cy(), 23 * U, INK.with(0.7f)); hit(b, [ride] { ride->steer(2); }); }
   }
@@ -98,7 +98,7 @@ void hudDraw(RidePort* ride, double dt, bool show) {
   float top[3] = {s.y + e, s.y + e, s.y + e + R * 2 + gap}, low[3] = {s.foot() - e, s.foot() - e, s.foot() - e}; auto level = [&] { if (up) { top[0] = top[1] = top[2] = std::max({top[0], top[1], top[2]}); low[0] = low[1] = low[2] = std::min({low[0], low[1], low[2]}); } };
   auto side = [](const std::string& p) { return p.find("left") != std::string::npos ? 0 : p.find("right") != std::string::npos ? 2 : 1; }; auto atX = [&](int i, float w) { return i == 0 ? s.x + e : i == 2 ? s.right() - e - w : s.cx() - w / 2; };
   float bannerY = s.y + e;
-  { const std::string p = settings::get("hud.position", std::string("top")); const bool under = p.rfind("bottom", 0) == 0; const Numbers n = measure(h, ride->get_power(), s.w - 2 * e - (under ? 0 : buttons + gap)); if (n.w > 0) { int i = side(p); Rect r{atX(i, n.w), 0, n.w, n.h};
+  { const std::string p = settings::get("hud.position", std::string("top")); const bool under = p.rfind("bottom", 0) == 0; const Numbers n = measure(h, options::imperial(ride->profile()), ride->get_power(), s.w - 2 * e - (under ? 0 : buttons + gap)); if (n.w > 0) { int i = side(p); Rect r{atX(i, n.w), 0, n.w, n.h};
       if (under) { r.y = low[i] - n.h; low[i] = r.y - gap; } else { if (up) { i = 0; r.x = s.x + e; } r.y = top[i]; if (!up && i == 1 && r.right() > s.right() - e - buttons - gap) r.x = s.right() - e - buttons - gap - n.w; top[i] = r.foot() + gap; if (i == 1 && r.x < s.x + e + CARD * U + gap) top[0] = std::max(top[0], top[1]); } draw(n, r); level(); if (!under) bannerY = r.foot(); } }
   // the bottom: the purse at the left, the ways in the middle, the effort at the right
   const float used = purse(h, jobsOn, s.x + e, low[0]); const bool purseUp = used > s.x + e + 1; if (purseUp) low[0] -= 30 * U + gap; low[1] = std::min(low[1], ways(h, ride, s, up ? std::min(low[1], low[0]) : low[1], up ? 0 : used) - (h.picking ? gap : 0)); if (up) low[0] = low[1] = std::min(low[0], low[1]);

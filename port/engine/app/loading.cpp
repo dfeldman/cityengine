@@ -3,6 +3,7 @@
 #include <cmath>
 #include <map>
 #include "app.hpp"
+#include "cities.hpp"
 #include "render.hpp"
 #include "ride_port.h"
 #include "text.hpp"
@@ -46,8 +47,7 @@ void loadingStep(RidePort* r, double dt) {
 void loadingDraw() {
   const Args& A = args(); const float W = (float)A.w, H = (float)A.h, d = std::max(1.f, std::min(W, H) / 640.f), a = (float)std::clamp(1 - L.fade / FADE_S, 0.0, 1.0); hudOff(); box(0, 0, W, H, BACK_TOP, BACK_LOW, a);
   auto put = [&](const std::string& t, float px, bool bold, float y, const uint8_t* c) { const float room = W * 0.9f, w0 = eng::textWidth(t, px, bold); if (w0 > room) px *= room / w0; const Line& l = line(t, std::floor(px), bold); box((W - l.w) / 2, y - l.h / 2.f, (float)l.w, (float)l.h, c, c, a, l.tex.ptr()); };
-  const bool paris = L.city.find("paris") != std::string::npos || L.city.find("mini") != std::string::npos, sf = L.city.find("francisco") != std::string::npos || L.city.rfind("sf", 0) == 0;
-  put(sf ? "San Francisco" : paris ? "Paris" : "City Ride", 54 * d, true, H * 0.4f, INK); put(L.first ? (L.bar < 0.4 ? "Reading the city" : "Putting up the streets") : "On the way there", 20 * d, false, H * 0.4f + 58 * d, DIM);
+  const cities::City* c = cities::find(L.city); put(c ? c->title : "City Ride", 54 * d, true, H * 0.4f, INK); put(L.first ? (L.bar < 0.4 ? "Reading the city" : "Putting up the streets") : "On the way there", 20 * d, false, H * 0.4f + 58 * d, DIM);
   const float bw = std::min(BAR_W * d, W * 0.8f), bh = BAR_H * d, x = (W - bw) / 2, y = H * 0.4f + 96 * d; const uint8_t rail[3] = {90, 108, 128}; box(x, y, bw, bh, rail, rail, a * 0.6f); box(x, y, bw * (float)L.bar, bh, BAR, BAR, a);
   static const char* const TOUCH[] = {"Tap the left or right side to turn at the next junction", "The + and \u2212 buttons change your power", "The map button: tap a street to go there", "Tap the middle to stop and look round"};
   put(ui::handheld() ? TOUCH[(size_t)(L.shown / TIP_S + (L.first ? 0 : 3)) % (sizeof TOUCH / sizeof *TOUCH)] : TIPS[(size_t)(L.shown / TIP_S + (L.first ? 0 : 3)) % (sizeof TIPS / sizeof *TIPS)], 16 * d, false, H * 0.86f, DIM);

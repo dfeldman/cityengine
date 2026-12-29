@@ -3,6 +3,7 @@
 // Saved by settings.hpp. "graphics.<name>" is a number: -1 auto (what the quality preset has), 0 off, 1 on, or a level; graphics.quality, .time and .weather are words. "hud.<name>": the parts of the display 0/1, size, opacity, position and order_at.
 // An option on the command line (--quality, --q.*, --view, --traffic, --crowd, GP_TIME, GP_WEATHER, GP_FOG) wins. A test reads no settings, so it gets the preset untouched.
 #include <functional>
+namespace geo { struct Profile; }
 #include <string>
 #include <vector>
 namespace godot { class RidePort; class SkyPort; }
@@ -21,5 +22,5 @@ void tick(double dt, double cpuMs, bool playing);   // the resolution on Auto: d
 double scaleNow();
 bool hud(const char* name);                // "hud.<name>": this part of the display is on
 const std::vector<std::string>& hudPresets(); int hudPreset(); void setHudPreset(int i);   // -1: the rider's own mix
-bool imperial(const std::string& region); bool clock(const std::string& mode);
+bool imperial(const geo::Profile& city); bool clock(const std::string& mode);
 }

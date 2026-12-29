@@ -59,12 +59,12 @@ constexpr float LEG_H = 58, PAID_H = 112, LEVEL_H = 22; static float tapH() { re
 static float offer(const RidePort::Hud& h, float x, float y, float w) {
   const float U = u(), p = 12 * U, in = w - 2 * p, bh = tapH() * U; const Rect r{x, y, w, offerH() * U}; box(r, 16 * U, SOLID); hit(r, nullptr);
   food(h.emoji, {x + p, y + 10 * U, 46 * U, 46 * U}); const float tx = x + p + 56 * U, tag_ = h.fragile ? 58 * U : 0, nw = text(tx, y + 20 * U, h.item.empty() ? "New delivery" : big(h.item), 15 * U, true, INK, -1, in - 56 * U - tag_); if (h.fragile) tag(tx + nw + 7 * U, y + 20 * U, "FRAGILE", 9 * U, RED);
-  text(tx, y + 45 * U, far(h.metres, options::imperial(h.region)), 23 * U, true, INK); text(r.right() - p, y + 45 * U, money(geo::game::feeFor(h.metres, h.level)), 23 * U, true, GREEN, 1);
+  text(tx, y + 45 * U, far(h.metres, options::imperial(ride->profile())), 23 * U, true, INK); text(r.right() - p, y + 45 * U, money(geo::game::feeFor(h.metres, h.level)), 23 * U, true, GREEN, 1);
   y += 64 * U; const float bw = (in - 8 * U) / 2; button({x + p, y, bw, bh}, "Take it", "Y", GO, take); button({x + p + bw + 8 * U, y, bw, bh}, "Skip", "X", QUIET, leave);
   const double left = std::max(0.0, h.offerLasts - h.jobS); const float k = (float)std::clamp(left / std::max(1.0, h.offerLasts), 0.0, 1.0); y += bh + 6 * U; box({x + p, y, in, 3 * U}, 1.5f * U, ROW); if (k > 0.01f) box({x + p, y, in * k, 3 * U}, 1.5f * U, AMBER); return r.foot();
 }
 static float leg(const RidePort::Hud& h, float x, float y, float w) {
-  const float U = u(); const bool drop = h.phase == 3, im = options::imperial(h.region); const Col c = drop ? GREEN : AMBER; const Rect r{x, y, w, LEG_H * U}; box(r, 16 * U, panel()); box({x, y + 12 * U, 4 * U, 34 * U}, 2 * U, c); hit(r, nullptr);
+  const float U = u(); const bool drop = h.phase == 3, im = options::imperial(ride->profile()); const Col c = drop ? GREEN : AMBER; const Rect r{x, y, w, LEG_H * U}; box(r, 16 * U, panel()); box({x, y + 12 * U, 4 * U, 34 * U}, 2 * U, c); hit(r, nullptr);
   food(h.emoji, {x + 12 * U, y + 9 * U, 40 * U, 40 * U}); const float tx = x + 60 * U, room = w - 60 * U - 74 * U;
   text(tx, y + 14 * U, drop ? "Deliver near" : h.hasSource ? "Pick up at" : "Pick up near", 11 * U, false, MUTED, -1, room); text(tx, y + 29 * U, drop ? h.to : h.from, 15 * U, true, INK, -1, room); text(tx, y + 45.5f * U, (h.item.empty() ? std::string("Delivery") : big(h.item)) + " \u00b7 " + clock(h.jobS), 11.5f * U, false, MUTED, -1, room);
   if (h.hasTarget) { const double dx = h.targetX - h.x, dz = h.targetZ - h.z; icon(UP, r.right() - 38 * U, y + 20 * U, 25 * U, c, (float)(std::atan2(dx, dz) - h.heading)); text(r.right() - 38 * U, y + 44 * U, far(std::hypot(dx, dz), im), 17 * U, true, INK, 0); }

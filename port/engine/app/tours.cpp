@@ -7,7 +7,9 @@
 #include <memory>
 #include <vector>
 #include "app.hpp"
+#include "cities.hpp"
 #include "game/tours_data.hpp"
+#include "profile/profile.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
 #include "ui/stage.hpp"
@@ -54,7 +56,7 @@ static void onGuide(const std::vector<GuideEvent>& evs, const RidePort::Hud& h) 
     if (card.on && card.stop == e.stop.i) { card.stop = -1; card.left = std::clamp(card.left, CARD_THERE_S, CARD_S); }   // (there: a look at it, then away)
     stopsDone++; fresh(); log("stop", e.stop.name, e.stop.n, guide->count(), h); if (e.next) { aim(); continue; }
     if (sights) { sights->seen(e.stop.name); for (auto& q : guide->stops) if (!q.name.empty() && std::hypot(q.x - e.stop.x, q.z - e.stop.z) < TourGuide::REVISIT) { sights->seen(q.name); break; } }
-    endName = guide->tour.name; endText = jobs::far(h.dist - from.m, options::imperial(h.region)) + " in " + jobs::clock(h.sim - from.s) + " \u00b7 " + std::to_string(guide->count()) + " stops"; log("end", guide->tour.id, guide->count(), guide->count(), h); endIn = e.stop.n ? END_AFTER_S : 0; over = true; endTour();
+    endName = guide->tour.name; endText = jobs::far(h.dist - from.m, options::imperial(ride->profile())) + " in " + jobs::clock(h.sim - from.s) + " \u00b7 " + std::to_string(guide->count()) + " stops"; log("end", guide->tour.id, guide->count(), guide->count(), h); endIn = e.stop.n ? END_AFTER_S : 0; over = true; endTour();
   }
 }
 
@@ -62,7 +64,7 @@ static void onGuide(const std::vector<GuideEvent>& evs, const RidePort::Hud& h) 
 static void shut() { if (!pick.on) return; pick.on = false; if (ride) ride->set_paused(false); }
 static void take(std::function<void()> f) { shut(); f(); }
 void toursPick() {
-  if (!ride || !ride->is_ready() || pick.on) return; rows.clear(); const CityTours& c = toursFor(ride->get_city().s); const bool im = options::imperial(ride->region());
+  if (!ride || !ride->is_ready() || pick.on) return; rows.clear(); const CityTours& c = toursFor(ride->get_city().s); const bool im = options::imperial(ride->profile());
   if (guide) { rows.push_back({"Skip this stop", "", "", "", [] { if (guide) if (auto e = guide->skip()) onGuide({*e}, ride->hud()); }}); rows.push_back({"End the tour", "", "", "", freeRide}); }
   for (auto& t : c.tours) {
     int n = 0; for (auto& q : t.stops) n += !q.text.empty(); std::string m; char b[80]; const TourStats& s = t.stats;
@@ -90,7 +92,7 @@ bool toursKey(int k, bool down) {
 static void drawPick() {
   const float U = u(), P = 18 * U; const Rect s = screen(); modal(); rect(args().w / 2.f, args().h / 2.f, args().w + 4.f, args().h + 4.f, 0, {6, 8, 14, 190}); hit({0, 0, (float)args().w, (float)args().h}, shut);
   const float W = std::min(s.w - 20 * U, PICK_W * U), head = 92 * U, foot = finger() ? 12 * U : 30 * U; auto tall = [&](const Row& r) { return (r.blurb.empty() ? PLAIN_H : r.meta.empty() ? TOUR_H - 20 : TOUR_H) * U; }; float sum = 0; for (auto& r : rows) sum += tall(r); const float H = std::min(s.h - 20 * U, head + sum + foot); const Rect r{s.cx() - W / 2, s.cy() - H / 2, W, H};
-  box(r, 20 * U, SOLID); ring(r, 20 * U, 1.5f * U, LINE); hit(r, nullptr); text(r.x + P, r.y + 28 * U, std::string("Tours of ") + (ride->region() == "paris" ? "Paris" : "San Francisco"), 24 * U, true, INK);
+  box(r, 20 * U, SOLID); ring(r, 20 * U, 1.5f * U, LINE); hit(r, nullptr); text(r.x + P, r.y + 28 * U, std::string("Tours of ") + cities::title(ride->profile().city), 24 * U, true, INK);
   { const Rect b{r.right() - 50 * U, r.y + 6 * U, 44 * U, 42 * U}; icon(CLOSE, b.cx(), b.cy(), 18 * U, MUTED); hit(b, shut); } float y = r.y + 53 * U; for (auto& l : wrap("Pick a tour: the route guides you from stop to stop, and you can always turn off and find your own way.", 12.5f * U, false, W - 2 * P, 2)) { text(r.x + P, y, l, 12.5f * U, false, MUTED); y += 16 * U; }
   const Rect list{r.x + 8 * U, r.y + head, W - 16 * U, H - head - foot}; if (pick.follow) { pick.follow = false; float a = 0; for (int i = 0; i < pick.focus; i++) a += tall(rows[(size_t)i]); pick.at = std::clamp(pick.at, a + tall(rows[(size_t)pick.focus]) - list.h, a); }
   scroll(list, &pick.at, sum - list.h); flush(); clip(&list); y = list.y - pick.at;
@@ -115,7 +117,7 @@ static void drawCard() {
 }
 /** the way: which stop, how far to it, how far ridden of the whole (game.ts:3711) */
 static void drawLine(const RidePort::Hud& h) {
-  if (!guide || !options::hud("order")) return; const float U = u(); const bool im = options::imperial(h.region); const StopAt* n = guide->upcoming(); const double left = ride->route_left(), km = guide->tour.stats.km, k = im ? 1609.344 : 1000; char b[64];
+  if (!guide || !options::hud("order")) return; const float U = u(); const bool im = options::imperial(ride->profile()); const StopAt* n = guide->upcoming(); const double left = ride->route_left(), km = guide->tour.stats.km, k = im ? 1609.344 : 1000; char b[64];
   if (km > 0) std::snprintf(b, sizeof b, "%.1f of %.1f %s", (h.dist - from.m) / k, km * 1000 / k, im ? "mi" : "km"); else std::snprintf(b, sizeof b, "%.1f %s ridden", (h.dist - from.m) / k, im ? "mi" : "km");
   const std::string a = "Stop " + std::to_string(n ? n->n : guide->count()) + "/" + std::to_string(guide->count()) + (left >= 0 ? "  \u00b7  " + jobs::far(left, im) : ""), t = n ? n->name : ""; const Rect s = screen(); const float W = std::min((portrait() ? s.w - 2 * EDGE * U : s.w * 0.45f), std::max(width(a + "  \u00b7  " + b, 12 * U, false) + 24 * U, width(t, 14.5f * U, true) + 24 * U)); const Rect r{s.x + EDGE * U, std::max(hudTop() + 8 * U, s.y + EDGE * U), W, 44 * U};
   box(r, 14 * U, panel()); if (portrait() && card.on) { text(r.x + 12 * U, r.cy(), a + "  \u00b7  " + b, 12 * U, false, INK, -1, W - 24 * U); return; } text(r.x + 12 * U, r.y + 14 * U, t, 14.5f * U, true, INK, -1, W - 24 * U); text(r.x + 12 * U, r.y + 31 * U, a + "  \u00b7  " + b, 12 * U, false, MUTED, -1, W - 24 * U);

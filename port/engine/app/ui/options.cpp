@@ -2,11 +2,13 @@
 #include "tune.hpp"
 #include "datafs.hpp"
 #include "options.hpp"
+#include "profile/profile.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
 #include "app.hpp"
+#include "../cities.hpp"
 #include "governor.hpp"
 #include "engine/gd.hpp"
 #include "quality.h"
@@ -135,7 +137,7 @@ static gq::Cfg wanted() {
 }
 // the sun over the city now, by the date and the place (NOAA's short form): "real time in the city"
 static const char* realHour(const std::string& city) {
-  const bool sf = city.find("francisco") != std::string::npos || city.rfind("sf", 0) == 0; const double lat = sf ? 37.77 : 48.86, lon = sf ? -122.42 : 2.35, R = 3.14159265358979 / 180, LOW_SUN = 6; const std::time_t t = std::time(nullptr); std::tm u{}; gmtime_r(&t, &u);
+  const cities::City* c = cities::find(city); if (!c && ride) c = cities::find(ride->profile().city); const double lat = c ? c->lat : 48.86, lon = c ? c->lon : 2.35, R = 3.14159265358979 / 180, LOW_SUN = 6; const std::time_t t = std::time(nullptr); std::tm u{}; gmtime_r(&t, &u);
   const double h = u.tm_hour + u.tm_min / 60.0, g = 2 * R * 180 / 365 * (u.tm_yday + (h - 12) / 24), eq = 229.18 * (0.000075 + 0.001868 * std::cos(g) - 0.032077 * std::sin(g) - 0.014615 * std::cos(2 * g) - 0.040849 * std::sin(2 * g)), dec = 0.006918 - 0.399912 * std::cos(g) + 0.070257 * std::sin(g) - 0.006758 * std::cos(2 * g) + 0.000907 * std::sin(2 * g);
   double ha = (h * 60 + eq + 4 * lon) / 4 - 180; while (ha < -180) ha += 360; while (ha > 180) ha -= 360; const double up = std::asin(std::sin(lat * R) * std::sin(dec) + std::cos(lat * R) * std::cos(dec) * std::cos(ha * R)) / R; return up > LOW_SUN ? "day" : up < -LOW_SUN ? "night" : ha < 0 ? "dawn" : "dusk";
 }
@@ -201,7 +203,7 @@ bool hud(const char* name) { return settings::get(std::string("hud.") + name, 1.
 const std::vector<std::string>& hudPresets() { static const std::vector<std::string> v = {"Usual", "Everything", "Minimal"}; return v; }
 int hudPreset() { bool usual = true, every = true, least = true; for (auto& e : ELEMENTS) { const bool timed = std::string(e.key) == "hud.time"; const double v = settings::get(e.key, timed ? -1.0 : 1.0); usual &= timed ? v < 0 : v > 0; every &= v > 0; least &= (v > 0) == e.minimal && v >= 0; } return usual ? 0 : every ? 1 : least ? 2 : -1; }
 void setHudPreset(int i) { for (auto& e : ELEMENTS) settings::set(e.key, i == 2 ? (double)e.minimal : i == 0 && std::string(e.key) == "hud.time" ? -1.0 : 1.0); }
-bool imperial(const std::string& region) { const std::string u = settings::get("units", "auto"); return u == "mph" || (u != "kmh" && region != "paris"); }
+bool imperial(const geo::Profile& city) { const std::string u = settings::get("units", "auto"); return u == "mph" || (u != "kmh" && city.locale.imperial); }
 bool clock(const std::string& mode) { const double v = settings::get("hud.time", -1.0); return v < 0 ? mode != "couch" : v > 0; }
 static std::string yes(bool b) { return b ? "on" : "off"; }
 const std::vector<const char*>& groups() { static const std::vector<const char*> g = {"Graphics", "Performance", "World", "Weather and time", "HUD layout", "Ride"}; return g; }

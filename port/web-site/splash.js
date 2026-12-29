@@ -1,14 +1,8 @@
 // the splash page (index.html). Made by build/live/notes/splash-make.py from the old src/splash.ts
-const CITIES = [{ "id": "paris-centre", "name": "Central Paris" }, { "id": "san-francisco", "name": "San Francisco" }];
+import { CITIES } from "./cities.js";
 const STATS = { "paris-centre": { "name": "Central Paris", "roadKm": 3419, "pathKm": 5689, "buildings": 219669, "landmarks": 2083, "baked": "2026-12-04" }, "san-francisco": { "name": "San Francisco", "roadKm": 1535, "pathKm": 1655, "buildings": 111645, "landmarks": 1603, "baked": "2026-11-16" } };
 const TRAILER_URL = "trailer.mp4";
 const TRAILER_POSTER = "og.jpg";
-const SHOT_KEY = { "san-francisco": "sf", "paris-centre": "paris" };
-const BLURB = {
-  "san-francisco": "San Francisco, Marin County, and islands in the Bay",
-  "paris-centre": "Paris, La Défense, and Versailles"
-};
-const NAME = { "paris-centre": "Paris" };
 const MIN_MEMORY_GB = 8;
 const MIN_THREADS = 4;
 const STORE = "cycledash.splash";
@@ -83,7 +77,7 @@ const dist = (km) => {
   return imperial ? `${fmt(round(mi))} mi <small>(${fmt(round(km))} km)</small>` : `${fmt(round(km))} km <small>(${fmt(round(mi))} mi)</small>`;
 };
 const shot = (id, time) => {
-  const key = SHOT_KEY[id];
+  const key = CITIES.find((c) => c.id === id)?.shot;
   return key ? `splash/${key}-${time}.jpg` : "og.jpg";
 };
 function render() {
@@ -107,8 +101,8 @@ function render() {
       ${s ? `<dl><div><dt>Roads</dt><dd>${dist(s.roadKm)}</dd></div><div><dt>Paths &amp; trails</dt><dd>${dist(s.pathKm)}</dd></div>
       <div><dt>Buildings</dt><dd>${fmt(round(s.buildings))}+</dd></div>
       ${s.landmarks ? `<div><dt>Landmarks</dt><dd>${fmt(round(s.landmarks))}+</dd></div>` : ""}</dl>` : ""}</div>`;
-    card.querySelector("h3").textContent = NAME[c.id] ?? c.name;
-    card.querySelector(".blurb").textContent = BLURB[c.id] ?? "";
+    card.querySelector("h3").textContent = c.title;
+    card.querySelector(".blurb").textContent = c.tagline;
     const img = card.querySelector("img");
     img.onerror = () => {
       img.onerror = null;
@@ -132,7 +126,7 @@ function render() {
   const city = cities.find((c) => c.id === choice.city);
   for (const a of document.querySelectorAll("a.play")) {
     a.href = gameUrl(choice);
-    a.querySelector(".play-city").textContent = city ? NAME[city.id] ?? city.name : "";
+    a.querySelector(".play-city").textContent = city ? city.title : "";
   }
   $("#hero-img").src = shot(choice.city, choice.time);
 }
