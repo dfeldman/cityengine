@@ -106,4 +106,4 @@ Lower: (balloons.ts DONE 2026-12-15, see the table row; aircraft.ts and birds.ts
 - Still unchecked: head-on headlamps at night (only a tail-lamp view was taken).
 - (done) the tower rows are data now, port/data/landmarks/*.json; there is no generator to rerun.
 - Waiting on the owner: iPhone build needs Xcode 26 (then GPU memory and GPU cost on a phone); R2 upload of the packs; ~226 orphan statue models.
-- Packs: deterministic (port/tools/pack-sweep.sh, pack-verify.sh; ASSETS.md Inventory 2026-12-18); advanced is an add-on (owner 2026-12-18).
+- Packs: made from declared files (port/tools/packs.sh, pack-verify.sh; ASSETS.md, Declared files); advanced is an add-on (owner 2026-12-18).

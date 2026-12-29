@@ -254,9 +254,11 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - San Francisco, seed 2, `TUNE_side_DRIVE_SIDE=-1`: 162 car-to-car contacts and 31 rider touches in 10 minutes (right: 39 and 2); five other rides show no such jump. Cause not looked for.
 - One-way streets, roundabouts, mast-arm signals and mapped tram tracks still keep right: list in CITY-MODULES.md, "Driving side".
 
-## Packs: declare, do not guess (owner, 29 December)
-Today pack-lists.py derives the packs from logs of a sweep (what the game happened to read), with exceptions by hand and the city guessed from the path. Wanted:
-- Each feature declares its files in a small data file (which files or folder or catalogue, quality level, at the start or later); a city's files follow from its profile, language, places and landmarks.
-- A declared file that does not exist fails the pack build; reading an undeclared file is an error in development and tests.
-- Packs and web-site/start-*.txt are generated from the declarations. The sweep stays only as a test that nothing undeclared is read.
-- Fixed requirement (owner): the lists are known WITHOUT executing the game. One small JSON per feature (not comments); names that depend on data are declared as rules (folder, catalogue, profile/language key, places, landmarks) that a script expands. Code opens files by declared name; a static check rejects other paths in the source.
+## Packs: declared files (done 29 December; ASSETS.md, Declared files)
+Left:
+- `port/tools/phone-pack.py` still has its own list (whole folders and a logged ride); make it a user of files.py.
+- The site's `web-pack.py` (port/build/live, not in git) adds folders and `web-seen.txt` to the lists: with these lists it needs neither.
+- `greens-c.png` (7 MB) was in San Francisco's start list and is `later` now: look at the first seconds in the browser.
+- Code still opens files by path, not by declared name; the static check is what holds.
+- A full `pack-sweep.sh` (about an hour) has not been run against the declarations.
+

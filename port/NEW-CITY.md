@@ -15,9 +15,8 @@ The map keeps its own ground, houses and lists of places. Its landmarks are off,
 5. Take out `"map": false`; `python3 port/tools/postbake/city_list.py` (menu and web page). The menu picture is `shot`.
 6. **Post-bake**: `python3 port/tools/postbake.py <city>`. Then the lists of places, `cities/<city>/places/*.json` (CITY-MODULES.md, "Lists of places") and what is true of single places, `cities/<city>/profile/*.json`. None is required.
 7. **Landmarks**: `public/landmarks/<city>.json`. Use the city's name, not the region's, or a second city of the region gets them too.
-8. **Packs**: `pack-lists.py` has two cities by name (CITIES, STATUES, STATUE_ENTRIES and three more places): make that a field of city.json first. Then `pack-sweep.sh`.
-9. **Web**: `web-site/start-<city>.txt`, the files the first picture needs. Copy one, change the names; the browser's log shows what is missing.
-10. **Tests**: `tests/snap/tiles-<city>.txt` for world-snap; `RUN=headless bash port/tools/smoke.sh 60 <city>:desktop`; a soak of several seeds.
+8. **Packs and web**: nothing by hand. `python3 port/tools/files.py start` writes `web-site/start-<city>.txt`, `bash port/tools/packs.sh` the packs, both from the declared files (ASSETS.md); a file the city lacks is an error with its name.
+9. **Tests**: `tests/snap/tiles-<city>.txt` for world-snap; `RUN=headless bash port/tools/smoke.sh 60 <city>:desktop`; a soak of several seeds.
 
 ## What the trial showed (29 Dec 2026)
 60 s hands-off, headless: Paris and San Francisco as Montreal and as Tokyo all pass. Tokyo first crashed: a language without shop labels (mended for any language). Paris and San Francisco under their own names are unchanged (world-snap, quick).

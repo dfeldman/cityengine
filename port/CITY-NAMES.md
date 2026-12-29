@@ -593,7 +593,7 @@ Packs and tools: `pack-lists.py` (CITIES, STATUES, SHARED_ANYWAY, STATUE_ENTRIES
 
 Web: `port/web-site/start-paris-centre.txt` and `start-san-francisco.txt` name every file of the first picture (including public/landmarks/... and src/city/...): moving a file means making them again. `splash.js` has its own CITIES, STATS and blurbs; `trainer.js:32` a city name. About 50 files in `port/tests` read src/city or public/landmarks by path.
 
-Every file moved to `port/data` must be added to `pack-lists.py` and the start lists in the same commit, or phone and web miss it while the Mac, which reads the folder, does not notice.
+(29 December: `pack-lists.py` is gone and the start lists are generated; a file is declared in `port/data/files`, see ASSETS.md.)
 
 ## Upwards includes (the gate's second rule)
 

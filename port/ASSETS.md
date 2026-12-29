@@ -21,8 +21,7 @@ was confirmed by the owner on 2026-12-18.
 
 **Custom 3D (extruded) signs.** `node port/tools/sign-extruded.mjs` bakes every `model: 'signs/<name>.glb'` a landmark builder
 names into `port/assets/signs/ext-<name>.bin` and writes `ext-index.json` ({name: city}, from the builder's folder).
-`pack-lists.py` puts each one in its city's basic pack (a sign both cities use goes in shared), whether or not a logged ride
-loaded its tile. A new sign needs only its GLB (tools/signgen) and a builder naming it, then a rerun of the baker.
+The rule `ext-signs` (Declared files) puts each one in its city's basic pack. A new sign needs only its GLB (tools/signgen) and a builder naming it, then a rerun of the baker.
 
 ## Pack format
 
@@ -93,102 +92,53 @@ Nothing is uploaded to R2 without the owner's OK.
 
 Packs repackage existing files as they are. Converting tiles to a binary format is a separate decision.
 
-## Inventory (2026-12-18)
+## Declared files (2026-12-29)
 
-The pack lists come from a sweep of every tile plus rules, not from whatever a short ride happens to touch.
+What the game reads is written down, one small file per feature: `port/data/files/<feature>.json`. Nobody runs the game to
+find out. The packs, the page's start lists and the browser's index are all made from it by `port/tools/files.py`.
 
-**Pipeline.** Each script takes the gp lock per Godot run. Nothing is uploaded.
+An entry has
+- `name`, and either `path` (one or several; `*`, `{city}`, `{region}`, `{profile:shops.rooms.set}`, `{words:pictures.boards}`),
+  `first` (the first of these that exists), or `rule`: the names come from data. The rules are the functions of
+  `tools/files_rules.py`: a catalogue, the landmark list with its includes, the placed statues, tree species, ...
+- `pack`: `shared`, `city` (with `level`: basic, or `advanced` = desktop only), `web` (only the browser asks), `program`
+  (comes with the program or is only for developers: in no pack);
+- `when`: `start` puts it in `web-site/start-<city>.txt`, which the page fetches before the first picture;
+- `by`: the sources that hold the path. `why`, where it is not obvious. `optional`: a city may lack it. `if`: a module of
+  the profile. `not`, `only`: names left out or taken. `images`: also the pictures that its GLBs name. `made`: made by a
+  build, so it may be absent.
+
+**A new file or folder:** add an entry, or the source's name to `by` of an old one. `tools/check.sh` runs `files.py check`,
+which fails when
+- a declared file is not there;
+- a path in the sources (base, geo, godot/src, engine) belongs to no declaration that names that source. For a path that
+  the source writes otherwise, the entry has `literals`; what is no game data at all stands in `not-data.json`.
+The check does not see a name that comes only from data (a profile that names a file: such entries have an empty `by`), nor
+a literal that is only an ending (".png"). The guard is for those: with `GP_DECLARED=<list>` the game prints
+`GP_UNDECLARED <file>` for a read that no declaration covers. `smoke.sh` sets it and fails on such a line, and so does
+`pack-sweep.sh` (every tile of a city; a test only). Close a hole with a rule, never by adding the one file.
+
 ```
-bash port/tools/pack-sweep.sh      # sweeps -> port/build/packs/logs, then pack-lists.py, then build-packs.py -> port/build/packs
-bash port/tools/pack-verify.sh     # static check + pack-only sweep + soaks per city and quality; exit 1 on a file missing from the packs
+python3 port/tools/files.py check | start | lists | sizes | why <file>
+bash port/tools/packs.sh [OUT]         # check, lists, zips; the game is not run, nothing is uploaded
+bash port/tools/pack-verify.sh [OUT]   # test: rides from those packs alone
 ```
-- `SKIP_SWEEP=1 pack-sweep.sh` rebuilds the lists and packs from the existing logs, in about 30 s.
-- `NO_SWEEP=1 SEEDS=" " pack-verify.sh` runs only the static check.
 
-**Sweep.** `main.gd --pack-sweep --city=C --quality=Q` is the ordinary ride with one change: the streaming focus walks
-the city on a grid instead of following the rider.
-- It sets `DataPacks.sweep_focus`, which `geo::datafs::focusOr` reads. That is the one marked line in `ride_port.cpp`.
-- The grid stride is `2 view_ring + 1`, in serpentine order.
-- Every tile goes through the ride's own pipeline: ingest, `buildingsStep`, fringe, ground, landmarks, signs, veg,
-  shadows and adoption.
-- Start-up loads run too, and the ride's cars, crowd and rider keep riding throughout.
-- At each stop it waits until streaming has been idle for 10 frames, then records the adopted tile roots.
-- Tiles adopted and dropped between two looks get one retry stop each. The run fails (exit 1) unless every tile in the
-  index was built.
-- Run with `GP_FILELOG=1` and an empty `GP_TEXCACHE`.
+| Pack (files as they are, not zipped) | 18 December | Declared |
+|---|---|---|
+| shared | 2,331 files, 242 MB | 3,565 files, 456 MB |
+| paris-basic | 12,846, 550 MB | 12,901, 456 MB |
+| paris-advanced | 1,451, 995 MB | 1,685, 458 MB |
+| sf-basic | 9,360, 189 MB | 9,411, 163 MB |
+| sf-advanced | 100, 58 MB | 349, 154 MB |
 
-| Sweep | Tiles | Stops | Wall | Peak footprint | Files logged |
-|---|---|---|---|---|---|
-| paris-centre mobile | 12,774 | 1,521 | 27 min | 1.3 GB | 13,367 |
-| paris-centre desktop | 12,774 | 327 | 27 min | 3.0 GB | 13,348 |
-| san-francisco mobile | 9,206 | 1,104 | 8 min | 0.7 GB | 10,028 |
-| san-francisco desktop | 9,206 | 216 | 6 min | 1.3 GB | 10,030 |
-
-The whole `pack-sweep.sh` run takes 68 min.
-
-**Reads the sweep cannot be sure of.** These are picked at random or lazily, or depend on where the rider or camera
-is. Each is covered by a rule in `pack-lists.py`; a catalogue rule's files go to the cities that read the index's
-entries.
-- **Crowd bodies** (random clothes, hair and macros). The avatarkit `mh/index.json` brings every asset's
-  `proxy/<kind>/<id>.bin` and the hair textures. `mh/modifiers.json` brings every target. Shared.
-- **Plants** (`kits/assetkit/public/plants/index.json`), **rocks** (`public/rocks/index.json`, the kit's GLBs) and
-  **treekit species** (`tools/*/library.json` -> `species/<name>.json`): every file listed. Shared, because both cities
-  read entries.
-- **Statue GLBs**, which load near the rider: placed models only (the 2026-12-16 rule). Always the city's advanced
-  pack, even when a mobile sweep read them.
-  - New: an entry with a hand-made `model` and no `asset` brings `public/models/<model>`. That adds 12 Paris models,
-    10 of which no log had ever read and no pack had held.
-- **Static rules**, unchanged:
-  - the whole `public/cities/<city>` folder;
-  - shop interiors by city tag;
-  - `ext-index.json` signs.
-  - New: `public/models/<tag>/` belongs to that city.
-- **Mobile against desktop sweep:** the only non-tile differences are statues, crowd clothes and shop interiors, all
-  covered by rules. Everything else reads the same at both qualities.
-- **Listed on purpose as pulling nothing:**
-  - the tree GLB libraries (`trees/index.json`, `public/sftrees/index.json`), because the device generates trees, and
-    the few GLB fallbacks are read per tile, so the sweep logs them;
-  - the statue manifests;
-  - the city tile indexes.
-  - A new `*/index.json` with no rule stops `pack-lists.py`.
-
-**Result, against the 90 s-ride method run on fresh ride logs of today's code (same rules otherwise).**
-- No file a 90 s ride read is missing from the sweep logs.
-- The sweeps read 22,206 more files. All but 416 are tiles, which the tile-folder rule already shipped.
-- The packs gain 1,127 files and lose none. Every file in the 2026-12-16 lists and logs is still listed.
-  - 116 are reads only the sweep saw: rock GLBs, plant textures, tree fallback GLBs, facade wall pages, road textures
-    and two Paris models;
-  - 1,001 come from catalogue rules: 950 avatarkit files, rocks and treekit species;
-  - 10 come from the hand-made statue rule.
-- Shared grows from 1,216 to 2,331 files, and from 123 MB to 211 MB zipped:
-
-| Pack | Shipped 2026-12-16 (zip) | 90 s rides, today's rules | After (sweep + rules) |
-|---|---|---|---|
-| shared | 117.5 MB | 1,216 files, 123.0 MB | 2,331 files, 211.1 MB |
-| paris-basic | 151.2 MB | 12,846, 151.6 MB | 12,846, 151.6 MB |
-| paris-advanced | 1,001.8 MB | 1,439, 1,001.8 MB | 1,451, 1,010.5 MB |
-| sf-basic | 58.1 MB | 9,360, 58.7 MB | 9,360, 58.7 MB |
-| sf-advanced | 25.2 MB | 100, 71.0 MB | 100, 71.0 MB |
-
-sf-advanced grew between 2026-12-16 and today because of the statue-manifest fix (guided `sf-*` models), not because of
-the sweep.
-
-**Verify (2026-12-18): 0 missing in every run.**
-- **Static:** every file the disk sweeps read is in the city's pack set (shared + basic for mobile, plus advanced for
-  desktop).
-  - Paris mobile reads 25 statue GLBs that are by design only in advanced.
-- **Pack-only:** `--packs-only --repo=<empty dir>`, so nothing can come from loose files.
-  - The sweep and two 120 s soaks (seeds 3, 11) for each city and quality all report `missing=0`, with no `outside` and
-    no `corrupt`.
-  - The only misses are optional landmark JSONs that are not on disk either (`paris-centre*.json`, `*-fountains.json`,
-    `san-francisco-statues-img2glb.json`).
-  - In mobile, statues are probed with `exists()`, so they quietly stay bare pedestals.
-- **Paris desktop soaks:** both print the ride's FAIL (a 20 s start hold, `stalls=1`). A loose-file 90 s desktop ride
-  does the same, so this is not a pack problem. The verdict counts files, so these runs no longer fail it.
-- The whole verify took 72 min.
-- After the hand-made statue rule, the packs were rebuilt and checked again with
-  `NO_SWEEP=1 SEEDS=3 SECS=60 pack-verify.sh` (static check plus a 60 s pack-only soak each, 89 s): 0 missing.
-- **Exit codes:** a non-zero exit fails the run, except exit 1 from a soak whose log has a `RIDE-SMOKE ... FAIL` line.
+Against the lists of 18 December, which came from a sweep:
+- New in shared: scanned surfaces, walkers, zoo, murals, greens, food, props, cars, sound, tuning. The game of that day did
+  not read them. Also new: the pictures of the rider's clothes (small ones shared, full ones advanced), which no log had.
+- Broader than any ride read: the plant and rock catalogues, clothes and body shapes (picked at random), and 77 autumn
+  trees (30 MB; a sweep saw 7): `tree:<species>` in a garden takes the first ones of any season but winter.
+- Gone: `ride-*.json` (only the bake reads them; 84 MB in Paris), the old copies of the statues (`img2glb/paris`; the
+  lists of models now name `img2glb/webp`), arm and snow textures of trees.
 
 ## Status 2026-12-16
 
@@ -203,8 +153,8 @@ Done:
   relative later.
 - **Godot:** class `DataPacks`. main.gd takes `--packs=a.zip:b.zip` and `--packs-only`. On a phone it mounts every
   pack in user://packs (shared, then basic, then advanced), with the loose-file fallback off.
-- **Inventory (superseded 2026-12-18, see Inventory):** `GP_FILELOG=1` rides (90 s, mobile and desktop, empty
-  `GP_TEXCACHE`), then `tools/pack-lists.py` writes the lists, then `tools/build-packs.py` builds the packs. All packs
+- **Inventory (superseded, see Declared files):** `GP_FILELOG=1` rides (90 s, mobile and desktop, empty
+  `GP_TEXCACHE`), then a script wrote the lists, then `tools/build-packs.py` builds the packs. All packs
   verified byte-equal.
 
   | Pack | Files | Zip |
@@ -230,21 +180,21 @@ Done:
     - a tampered sha256 fails, keeps the installed pack and leaves no .part.
 
 To do:
-- **Statue manifests (2026-12-16 audit):** `statue_models()` reads every manifest, as `statues_port.cpp` and TS `modelInfo` do;
+- **Statue manifests (2026-12-16 audit):** the rule `statues` reads every manifest, as `statues_port.cpp` and TS `modelInfo` do;
   the guided `sf-*` models sit in the Paris manifest, so SF had been dropping 33 placed models. A placed key in no
   manifest stops the build. Paris: 966 models, 718 placed and shipped, 248 never placed (145 isolated img2glb
   outputs, 47 near-duplicates, 11 outside the box, versioned guided retries). SF: 109 placed, 51 have files, 58
   have no model yet (`path: null`, procedural stand-in). Report: scratchpad statue-unused-report.md.
 - **Paris advanced:** the owner (2026-12-16) said 1.3 GB is fine, but only for statues that are really used.
-  - `pack-lists.py` ships a statue model only if a placement uses it: an entry in the city's
+  - The rule `statues` ships a statue model only if a placement uses it: an entry in the city's
     `*-statues.json`/`-img2glb.json`/vases inside the city's box, or a statue attached to a landmark (no lat/lon of
     its own).
   - Result: 1.0 GB (1,439 files), down from 1.3 GB (966 models, every one in the manifest).
   - Proof: a pack-only ride started by the Louvre loads 23 statue models, 0 failed, the same as from loose files.
 - Downloader (Godot HTTPRequest, index -> .part -> sha256 -> rename), tested against a local server.
 - 10-minute pack-only rides (Paris mobile 2.9 km, SF desktop 2.2 km) both pass.
-  - The SF ride needed 4 plant models the short rides never read, so `pack-lists.py` now ships the whole plant
-    catalogue.
+  - The SF ride needed 4 plant models the short rides never read, so the whole plant
+    catalogue ships.
   - The only misses left are optional landmark JSONs that do not exist on disk either.
 
 ## Pictures on the delivery cards
