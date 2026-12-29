@@ -4,31 +4,21 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 
 | Part | State |
 |---|---|
-| Join of versailles-detail-regions | done, 0d2af041; bake results unchanged for cite-mini and sf-mini |
-| Runner: store, clean room, IDs, trace, tests, sources, assets, credits, use | done |
-| Originals pinned, recipes of ignored folders saved | done (30 sources, 15 indexes); only on the owner's Mac until they are uploaded through assetmgr |
-| Cut A, the old bake as one closed step | small areas equal byte for byte. Not baked for the cities: the split version is compared with the old command directly |
-| The two cities | Paris pinned; old command (reference), then the split bake, then the comparison; San Francisco after it |
-| Cut B, tiles and rides | done, c342e1ed |
-| Cut F, no pass asks which city it is in | done for `city`, 15a278ae: 53 passes for every map, 32 that a recipe adds. Left: single-place tables in `tools/`, French street words in lower-quays and sizes.ts |
-| Cuts C and D, ground, plants, walls, furniture | under way |
+| Join of versailles-detail-regions | done, 0d2af041 |
+| Runner: store, clean room, IDs, trace, tests, sources, assets, credits, use, Python/Node/C++/browser steps | done |
+| Originals pinned, in assetmgr | done: 4,863 files uploaded and checked from outside; map downloads (`cityengine-src-data`) after San Francisco is pinned |
+| The bake cut into steps, recipes switched | done, 35085a2f: 85 passes, none asks which city it is in; small maps equal byte for byte |
+| Places as data, Montréal test area | done, fc610dc1; NEW-MAP.md is the way for a new city |
+| paris-centre and san-francisco against the old bake | under way: Paris reference bake runs, then the new bake, then the comparison; San Francisco after it |
 | Packs and web files by content | done in bakery/; the game's side is with the runtime session |
-| Shops, uses, courts, setts, labels, herds | steps stand, in no recipe yet |
-| C++ steps: ad plan, low feet, upper storeys, land, town heat | steps stand, 9951bbe6, in no recipe yet; ad plan and low feet give newer tables than the tracked ones |
-| Painted sheets, pictures, sounds, script letters, statues | under way |
-| Browser sheets, web textures, shaders | to do |
-| Binaries out of Git | to do, after the steps above |
-| Montréal test area | to do |
-| Old bake deleted | last |
+| Planners in C++, shops, lists | in the recipes |
+| Pictures, letters, sounds, statues, browser sheets | steps in `shared`; what differs from today is not in use. MADE-ASSETS.md: what is no step |
+| Web textures, shaders, posters | under way |
+| Old bake's modules into bakery/, RETIRE.md | under way |
+| Old bake deleted | after the two cities agree |
+| Binaries out of Git | to do: needs the index files uploaded and the game's checkout step |
 
-## To swap or tidy when the city runs end
-- Recipes take the split steps; `old-bake` goes.
-- `shops-mapped`, `shops`, `building-use`, `courts`, `setts`, `building-labels`, `zoo-herds` into the recipes, and `places` reads them as products (lines: commit 786c0648 and its helper's report, kept below).
-
-Recipe lines: products of the same names in `standard` (all but `setts`, `building-labels`: paris-centre only); game: `"shops": "port/assets/poi", "building-use": "port/assets/poi"`. san-francisco params: `"courts": {"box": [-122.54, 37.70, -122.35, 37.88]}`. paris-centre params: `"courts": {"box": [2.215, 48.785, 2.445, 48.936]}, "building-labels": {"old_town": "paris"}, "setts": {"box": [2.07, 48.78, 2.42, 48.92], "lat": 48.86, "honour_west_of": 2.2, "kinds": {"Cour d'Honneur": 4, "Cour Royale": 4, "Place d'Armes": 4, "Esplanade du Grand Trianon": 4, "Place du Musée du Louvre": 2, "Cour Carrée": 2, "Place de la Concorde": 0, "Place Vendôme": 3, "Place du Tertre": 1, "Place Georges Pompidou": 0, "Place de la Sorbonne": 2, "Place Dauphine": 1}}`. zoo-herds: the hand-written input then drops its keepOut.
-
-Recipe lines of the C++ steps: products foot-low, town-heat, ad-plan, land in `standard`; paris-centre: `"upper": ["upper"]`, params `"upper": {"at": [[48.860621, 2.2912, 110]]}`. Game: ad-plan `port/assets`, land `port/assets/land`, upper `port/assets/upper`, foot-low `public/cities/{map}/post/places` (and out of port/data/cities), town-heat `public/cities/{map}/post`.
-
+## With the runtime session
 Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted by us then. foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
 
 ## Answered by the owner, 29 December 2026
