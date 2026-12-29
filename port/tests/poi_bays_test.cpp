@@ -104,7 +104,7 @@ static int count(const std::string& city, int N, int part, int parts) {
   }
   std::sort(tiles.begin(), tiles.end());
   std::mt19937 rng(11); std::shuffle(tiles.begin(), tiles.end(), rng);
-  const pois::Index before = places("public/cities/" + city + "/pois.bin"), now = places("port/assets/poi/" + city + ".bin");
+  const pois::Index before = ::places("public/cities/" + city + "/pois.bin"), now = ::places("port/assets/poi/" + city + ".bin");
   const pois::Index* use[4] = {nullptr, &before, &now, &now};  // 3: and the buildings built by them (poi_fronts.hpp)
   sg::Counts sum[4]; long named[4] = {}, wall[4] = {}, made[4] = {}; double ms[4] = {}, build[2] = {}; long verts[2] = {};
   Faults bad4; double signMs = 0; long signTris = 0;
@@ -149,7 +149,7 @@ int BAYS_MAIN(int argc, char** argv) {
 
 #ifndef BASE
   if (argc > 4 && std::string(argv[1]) == "plates") {  // plates CITY lat lon [reach]: how many street plates lie on a shop or on a sign
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.profile, junctionsOf(city), {}, {}, {}, a.city.TILE); Faults F;
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.profile, junctionsOf(city), {}, {}, {}, a.city.TILE); Faults F;
     std::vector<sg::PlateAt> all; for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now); F.add(faults(r, geo::profile::isParisLook(*a.city.profile))); all.insert(all.end(), r.plates.begin(), r.plates.end()); }
     long shop = 0, ledge = 0, each = 0, high = 0; double mean = 0;   // over tile borders: every plate against every wall
     for (size_t i = 0; i < all.size(); i++) { const auto& q = all[i]; bool s1 = false, l1 = false, e1 = false;
@@ -160,7 +160,7 @@ int BAYS_MAIN(int argc, char** argv) {
     std::printf("%s: %ld street plates, %ld on a shop; %ld signs: %ld on a plate, %ld on a ledge or bracket, %ld on each other, %ld on glass\n", city.c_str(), platesAll, platesOn, F.signs, F.plate, F.thing, F.each, F.glass); return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "doubled") {  // doubled CITY lat lon reach: name plates on, and shops hung next door to, buildings whose landmark model carries its own signs; before and after geo/landmark_shops.hpp
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
     for (const bool after : {false, true}) {
       Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now, after); const auto man = landmarkManifest("public/landmarks", city, a.city.profile->id); const auto all = landmark_shops::noSign(man), flagged = landmark_shops::noSign(man, false);
       const sg::Signs S(city, a.profile, {}, after ? all : std::set<double>{}, {}, {}, a.city.TILE); long plates = 0, own = 0, boards = 0, next = 0, inside = 0;
@@ -173,13 +173,13 @@ int BAYS_MAIN(int argc, char** argv) {
   }
   if (argc > 4 && std::string(argv[1]) == "tiny") {  // tiny CITY lat lon [reach]: doors in shop glass, and houses under 30 m2 with shop glass; compare with TUNE_GLASS_DOORS, TUNE_TINY_HOUSE
     tune::load("port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p, std::ios::binary); if (!f) return false; o.assign(std::istreambuf_iterator<char>(f), {}); return true; });   // (as the game has them)
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); long small = 0, glass = 0, real = 0;
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); long small = 0, glass = 0, real = 0;
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) if (const TileData* t = a.city.tileAt(tileKeyStr(a.centreX + dx, a.centreZ + dz))) for (const auto& b : t->buildings) { double s = 0; const size_t m = b.ring.size() / 2; for (size_t i = 0, j = m - 1; i < m; j = i++) s += b.ring[j * 2] * b.ring[i * 2 + 1] - b.ring[i * 2] * b.ring[j * 2 + 1]; const auto w = a.walls.find(b.id); if (b.partOf || std::fabs(s) / 2 >= 30 || w == a.walls.end()) continue;
       small++; bool g = false, q = false; for (const DrawnWall& d : w->second) { g |= !d.shops.empty(); q |= !d.spans.empty(); } glass += g; real += q; }
     std::printf("%s: %ld doors, %ld reach past the glass, %ld with a dark panel; %ld houses under 30 m2, %ld with shop glass, %ld with a mapped shop's front\n", city.c_str(), DOORS_MADE.all.load(), DOORS_MADE.offGlass.load(), DOORS_MADE.solid.load(), small, glass, real); return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "goods") {  // goods CITY lat lon [reach] [why]: which shops put goods out, and what stops the others
-    namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;
+    namespace gg = geo::goods; const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const bool why = argc > 6;
     const sg::Signs S(city, a.profile, {}, {}, {}, {}, a.city.TILE); std::map<std::string, std::array<int, 3>> sum; long door[5] = {0, 0, 0, 0, 0}; std::map<int, int> doorKinds, seenKind; std::set<const DrawnWall*> once;
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { a.signs(S, a.centreX + dx, a.centreZ + dz, &now); const std::string key = tileKeyStr(a.centreX + dx, a.centreZ + dz); const TileData* own = a.city.tileAt(key); if (!own) continue;
       std::vector<PackedEdge> edges; std::set<double> seen; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (const TileData* t = a.city.tileAt(tileKeyStr(a.centreX + dx + i, a.centreZ + dz + j))) for (const PackedEdge& e : t->edges) if (seen.insert(e.id).second) edges.push_back(e);
@@ -197,7 +197,7 @@ int BAYS_MAIN(int argc, char** argv) {
     return door[1] + door[2] + door[3] + door[4] ? 1 : 0;
   }
   if (argc > 4 && std::string(argv[1]) == "scripts") {  // scripts CITY lat lon [reach]: signs with a second line in another script; as laid from the walls (before) and from the finished signs
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); sign_scripts::where() = {".", city};
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); sign_scripts::where() = {".", city};
     const sg::Signs S(city, a.profile, {}, {}, {}, {}, a.city.TILE); long all = 0, made = 0, want = 0, before = 0, laid = 0;
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now); for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); all++; made += !f.span.han.empty(); want += sign_scripts::wants(f.span);
       for (const auto& s : f.wall->spans) if (std::fabs(s.t0 - f.span.t0) < 1e-6) { before += sign_scripts::wants(s); break; }
@@ -205,7 +205,7 @@ int BAYS_MAIN(int argc, char** argv) {
     std::printf("%ld signs, %ld with a made-up name in characters, %ld leave room for a second line, %ld were drawn from the walls, %ld are drawn from the signs\n", all, made, want, before, laid); return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "twice") {  // twice CITY lat lon [reach]: the same text twice within 1 m on one front, from the built quads
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; const bool paris = city.rfind("paris", 0) == 0;
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); const int n = argc > 5 ? std::atoi(argv[5]) : 0; const bool paris = city.rfind("paris", 0) == 0;
     Area a(city, std::atof(argv[3]), std::atof(argv[4]), n, &now); const sg::Signs S(city, a.profile, {}, {}, {}, {}, a.city.TILE); long signs = 0, layers = 0, shadows = 0, pairs = 0;
     namespace ss = geo::shop_signs; const auto lum = [](double r, double g, double b) { return 0.3 * r + 0.59 * g + 0.11 * b; };
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
@@ -231,7 +231,7 @@ int BAYS_MAIN(int argc, char** argv) {
     return 0;
   }
   if (argc > 4 && std::string(argv[1]) == "list") {  // list CITY lat lon [reach]: the shops round there: where to stand to look at each
-    const std::string city = argv[2]; const pois::Index now = places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
+    const std::string city = argv[2]; const pois::Index now = ::places("port/assets/poi/" + city + ".bin"); Area a(city, std::atof(argv[3]), std::atof(argv[4]), argc > 5 ? std::atoi(argv[5]) : 0, &now); const int n = argc > 5 ? std::atoi(argv[5]) : 0;
     const sg::Signs S(city, a.profile, {}, {}, {}, {}, a.city.TILE); static const char* SH[] = {"none", "painted", "board", "round", "arch", "notch", "oval", "raised", "enamel", "glass", "lit", "brass", "neon", "wall", "cloth"};
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
       for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); const double t = (f.span.t0 + f.span.t1) / 2; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t});
@@ -269,7 +269,7 @@ int BAYS_MAIN(int argc, char** argv) {
     w.shops.clear(); w.only = false; for (const int o : shop_wish::allot(w, 8, 0.5, 3)) check(o == -1, "no shops, nothing said"); }
 
   for (const bool built : {false, true}) for (const Spot6& s : {SPOTS[1], SPOTS[4]}) {
-    const pois::Index now = places("port/assets/poi/" + std::string(s.city) + ".bin"); pois::Index none, mixed;
+    const pois::Index now = ::places("port/assets/poi/" + std::string(s.city) + ".bin"); pois::Index none, mixed;
     Area a(s.city, s.lat, s.lon, 0, built ? &now : nullptr);
     check(!now.empty(), "port/assets/poi/" + a.id + ".bin");
     mixed.originLat = now.originLat; mixed.originLon = now.originLon;   // (the made-up names go by the place on the globe)

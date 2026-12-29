@@ -1,6 +1,7 @@
 // post_files.hpp — where the small files of the post-bake lie: <root>/public/cities/<city>/post/<name>.
-// A developer can look at a map dressed as another city (its region, language and habits; the map, its places and its landmarks
-// stay): `tools/postbake.py MAP --as CITY`, then the game with --as=CITY, or any program with CITY_AS=CITY in its environment.
+// A developer can look at a map dressed as another city (its region, language and habits). The map and its lists
+// of places stay; its landmarks do not, because their files go by the region. First `tools/postbake.py MAP --as CITY`, then
+// the game with --as=CITY, or any program with CITY_AS=CITY in its environment.
 // A map without such a folder keeps its own files.
 #pragma once
 #include <cstdlib>

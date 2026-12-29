@@ -40,6 +40,7 @@ static void street(const words::Words& W, const words::Words& other, const std::
 }
 
 int main() {
+  expect(!words::Words().shopLabels.unknown.empty(), "a language without labels still has a shop to draw");
   const auto paris = words::load(".", "paris-centre"), sf = words::load(".", "san-francisco");
   expect(paris->language == "fr" && !paris->shopNames.byPattern && paris->invented.trades.size() == 32, "Paris: French");
   expect(sf->language == "en" && sf->shopNames.byPattern && sf->quarterInvented.count("wharf") && sf->quarterInvented.count("zh"), "San Francisco: English, its quarters");

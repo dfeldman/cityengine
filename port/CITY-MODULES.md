@@ -36,6 +36,8 @@ Region and language are independent: Montreal is a North American region with Fr
 ## Post-bake
 `port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `city_profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
 
+A map in another city's dress, to look at a profile that has no map yet: `python3 port/tools/postbake.py paris-centre --as montreal`, then `cityride --city=paris-centre --as=montreal` (`tools/postbake/dress.py`, `base/post_files.hpp`). Run the first again after every change of the data. How to add a city: NEW-CITY.md.
+
 ## Lists of places
 `port/data/cities/<city>/places/<kind>.json` -> post-bake step `places` (checks, copies; a -mini gets its city's) -> `public/cities/<city>/post/places/` -> `profile.places<places::Kind>()`, read when first asked for (`port/geo/places/`, one small header a kind). The profile's `places` names the files that are there, so none is asked for in vain: `profile.placeFiles->has("golf-courses")`. A new kind: the JSON, its header, one line in `tests/places_test.cpp`, and its path in `web-site/start-<city>.txt` if the first picture needs it. The packs take the whole city folder. `profile.origin` is the origin of the map that is open.
 
@@ -71,7 +73,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [ ] 4 language (words and picture sets done; what is left in HANDOVER-WORDS.md)
 - [ ] 5 furniture and other catalogs
 - [x] 6 layer gate; engine free of geo
-- [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change
+- [x] 7 proof: Montreal and Tokyo are data and ride on the maps of Paris and San Francisco (NEW-CITY.md; it took a few general fixes in code, no city check; what still looks like the map's own city is listed there)
 - [x] 8 surfaces: plazas, holes, decks, tunnels (groundwork only: roof parks use it, plazas are OFF, the rest is data; SURFACES.md)
 - [x] 9 shaders: fewer programs, shorter compiles (numbers and what is left: `engine/shaders/README.md`)
 - [ ] 10 a few unported landmarks; one list of what is left
