@@ -11,9 +11,11 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs'
 import { join, dirname, resolve, relative } from 'node:path'
 import ts from 'typescript'
-import { PROCEDURAL } from '../../src/render/landmarks/procedural.ts'
 
-const ROOT = resolve(dirname(new URL(import.meta.url).pathname), '../..')
+// TS_REPO=<checkout> looks at another checkout's game; KEYS_OUT=<file> writes only `key file function lines` (tab separated) of every builder
+// and ends: that is what landmarks-left.py asks for (run with --config port/golden/vite-node.config.mjs)
+const ROOT = resolve(process.env.TS_REPO ?? resolve(dirname(new URL(import.meta.url).pathname), '../..'))
+const { PROCEDURAL } = await import(join(ROOT, 'src/render/landmarks/procedural.ts'))
 const LM = join(ROOT, 'src/render/landmarks')
 const walk = (d: string, ext: string, out: string[] = []): string[] => {
   for (const f of readdirSync(d)) {
@@ -124,6 +126,15 @@ for (const k of Object.keys(PROCEDURAL)) {
   if (!hit) hit = [...texts].find(([, t]) => t.includes('`' + pre + '_${') || t.includes('`' + pre + '${'))?.[0]
   if (!hit && m) hit = [...texts].find(([, t]) => t.includes('`' + m[1] + '${') || t.includes('`' + m[1] + '_${'))?.[0]
   if (hit) keyOwner.set(k, { file: viaImporter(hit), fn: '(computed)' })
+}
+
+if (process.env.KEYS_OUT) {
+  const row = (k: string) => {
+    const o = keyOwner.get(k)
+    return [k, o ? relative(LM, o.file) : '?', o?.fn ?? '?', o ? parse(o.file).lines : 0].join('\t')
+  }
+  writeFileSync(process.env.KEYS_OUT, Object.keys(PROCEDURAL).map(row).join('\n') + '\n')
+  process.exit(0)
 }
 
 // ---- manifest usage ----

@@ -1,4 +1,6 @@
 # Landmarks port (geometry core) — 2026-12-13
+**What is left: LANDMARKS-LEFT.md, computed by `tools/landmarks-left.py` (both games are asked; no list by hand). LANDMARKS-STATUS.md and landmarks-*.csv are of 16 December.**
+To run a golden generator here: `../../../node_modules/.bin/vite-node --config port/golden/vite-node.config.mjs port/golden/landmarks.ts out=FILE` with LMONLY=a,b.
 
 ## Module graph (TS)
 - `public/landmarks/<city>.json` (+ `include`d files: `paris/*.json`, `san-francisco/*.json`): a list of entries

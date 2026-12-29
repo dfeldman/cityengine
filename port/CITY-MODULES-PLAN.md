@@ -185,7 +185,7 @@ Treat Tokyo as the design stress-test, ideally *after* 1–5 but *budgeted for e
 If Tokyo needs a new *kind* of Profile field or hook, that's expected — add it once, data-driven, so the *other* nine benefit too. Do not special-case Tokyo by id.
 
 **Phase 8 — Port the unported landmarks (§ from LANDMARKS-PORT.md).**
-`paris-unported.txt` (544), `sf-unported.txt`/`sf-unported-placed.txt`, and the never-ported less-important landmarks from TS `render/paris/`, `render/sf/`. Do this *after* the module system so each landmark is a module/catalog entry with correct locale, not another `if`. Batch it per LANDMARKS-PORT discipline (per-landmark golden vs TS).
+`LANDMARKS-LEFT.md` (made by `tools/landmarks-left.py`), and the never-ported less-important landmarks from TS `render/paris/`, `render/sf/`. Do this *after* the module system so each landmark is a module/catalog entry with correct locale, not another `if`. Batch it per LANDMARKS-PORT discipline (per-landmark golden vs TS).
 
 **Phase 9 — Scale to 10+.**
 Remaining cities are pure authoring. Track a burn-down: "cities added with 0 `geo/` edits."

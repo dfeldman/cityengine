@@ -8,6 +8,7 @@
 #include "../engine/app/app.hpp"
 #include "../engine/src/render.hpp"
 #include "snap/city_lines.hpp"
+#include "snap/landmark_lines.hpp"
 #include "snap/scene_lines.hpp"
 #include "snap/tile_lines.hpp"
 
@@ -222,7 +223,10 @@ int ride(const std::string& city, int seconds) {
 
 int main(int argc, char** argv) {
   const std::vector<std::string> a(argv + 1, argv + argc);
-  if (a.size() < 2 || (a[0] == "tiles" && a.size() < 3)) fail("tiles CITY LIST [--quick] | ride CITY [SECONDS]");
+  if (a.size() == 1 && a[0] == "ported") return snap::ported();
+  if (a.size() == 1 && a[0] == "skyline") return snap::skyline();
+  if (a.size() == 2 && a[0] == "builders") return snap::builders(a[1].c_str());
+  if (a.size() < 2 || (a[0] == "tiles" && a.size() < 3)) fail("tiles CITY LIST [--quick] | ride CITY [SECONDS] | ported < NAMES | skyline < NAMES | builders NAMES");
   const int rc = a[0] == "tiles" ? tiles(a[1], a[2], a.size() > 3 && a[3] == "--quick") : ride(a[1], a.size() > 2 ? std::atoi(a[2].c_str()) : 10);
   std::fflush(stdout);
   std::_Exit(rc);  // (the worker waits for the next tile: no tidy end)
