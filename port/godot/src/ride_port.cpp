@@ -442,6 +442,8 @@ struct RidePort::Impl {
   int traceKeep = 6;
   bool busy = false;
   std::atomic<bool> stop{false}, workerDone{false};
+  std::function<void(const TileOut&)> onTile;   // (test: tests/world_snap.cpp) worker: a tile just built, while its meshes are still arrays
+  std::atomic<long> idles{0};                   // (the same) the worker's turns that found nothing to do
   std::set<std::string> pagesSent;  // worker
   // main thread
   std::map<TKey, Node3D*> tiles;
@@ -1180,7 +1182,7 @@ void RidePort::_job() {
       try { ingestBatch(m, miss, false); } catch (const std::exception& e) { UtilityFunctions::printerr(String("RidePort ingest: ") + e.what()); for (const TKey& d : miss) m.ingested.insert(d); }
       continue;
     }
-    if (!got) { if (lj < 0) std::this_thread::sleep_for(std::chrono::milliseconds(4)); continue; }
+    if (!got) { if (lj < 0) { m.idles++; std::this_thread::sleep_for(std::chrono::milliseconds(4)); } continue; }
     std::unique_ptr<TileOut> out(new TileOut());
     out->tx = k.first; out->tz = k.second;
     const double tb = nowMs();
@@ -1311,6 +1313,7 @@ void RidePort::_job() {
     // memory (port-only): the per-station street-furniture models (velib / bike / moto parking, keyed by count and seed) go after each build
     // instead of piling up for the whole ride (geo::forgetMemoModels); the next build that wants one makes it again, the same
     geo::forgetMemoModels({"velib|", "moto|", "parking|"});
+    if (m.onTile) m.onTile(*out);
     if (meshing.valid()) meshing.wait();
     { std::lock_guard<std::mutex> lk(m.mu); inHand++; building = false; }
     meshing = std::async(std::launch::async, [&m, &inHand, &building, o = out.release()] {
