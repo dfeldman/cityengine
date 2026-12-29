@@ -1,0 +1,48 @@
+# City modules: decisions and status
+The why is in CITY-MODULES-PLAN.md. This file wins where the two differ. Every helper reads it first. Keep it under 150 lines.
+
+## Rules for all new code
+- Small files, one purpose each (aim under 300 lines), readable line lengths, a comment at the top saying what the file is for. Split a big file when you touch it for this work.
+- No city name in shared code. Ask the profile for a value, a style key or a trait. No table of one city's data in a header: only tunables that never change without an app update (`TUNE`) stay in code.
+- 15 to 20 cities are coming. Montreal next (French, Canadian road signs, drives right), then Tokyo (left, Japanese, vertical signs, shops above shops, many decks, a much bigger map).
+- Files are read through `datafs`. On the web a file arrives only when asked for: nothing may assume a whole city is on disk, and a missing optional file means "none".
+- The TypeScript is no longer kept in step and is no longer the oracle. The oracle for a refactor is `tools/world-snap.sh`: both cities unchanged.
+- One commit per change, only your own files (`git add` by name), on branch `port-traced`. Never push.
+
+## Layers (an include may only go downwards)
+1. `engine/src`, `engine/include`: rendering, windows, files. Knows nothing of cities.
+2. `geo/`: city building and simulation.
+3. `godot/src`: brings what geo builds into scenes (the folder keeps its old name for now).
+4. `engine/app`: the game.
+
+## Where a city's data lives (written by hand, in git)
+| File | Holds |
+|---|---|
+| `port/data/cities/<city>.json` | id, name, origin, box, `region`, `language`, bike style, and overrides of any region value |
+| `port/data/regions/<region>.json` | how the place is built: road paint and texture, road signs, bins, lamps, signals, palettes, driving side, traffic mix, densities, clothing. `extends` names a parent (`default` <- `north-america` <- `san-francisco`) |
+| `port/data/languages/<lang>.json` | shop names, words on signs and boards, which picture sets (posters, graffiti, ads) are in that language |
+| `port/data/features/<city>/*.json` | places: golf courses, viewpoints, tours, kiosks, ad quarters |
+
+Region and language are independent: Montreal is a North American region with French. A district may have its own language (Chinatown).
+
+## Post-bake
+`port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
+
+## Selecting behaviour
+Parameter -> profile field. Variant -> style key and a `switch`. Family behaviour -> trait. One place only -> a data file that exists for that city alone, or a module named in the profile's `modules`. Data present -> on (a golf course is on because the city has one).
+
+## Surfaces to come (design now, so that the refactor leaves room)
+The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike.
+
+## Steps
+- [ ] 0 world-snap, gate on city names, inventory
+- [ ] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
+- [ ] 2 data out of headers
+- [ ] 3 modules instead of city names in geo, then godot/src and engine/app
+- [ ] 4 language
+- [ ] 5 furniture and other catalogs
+- [ ] 6 layer gate; engine free of geo
+- [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change
+- [ ] 8 surfaces: plazas, holes, decks, tunnels
+- [ ] 9 shaders: fewer programs, shorter compiles
+- [ ] 10 a few unported landmarks; one list of what is left
