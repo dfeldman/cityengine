@@ -61,7 +61,7 @@ Still assumes the right:
 - The faces of the signs themselves (a keep-right arrow, a roundabout's arrows): they come with the sign catalogue.
 
 ## Surfaces to come (design now, so that the refactor leaves room)
-The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike.
+The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike. Groundwork, map of today and plan: SURFACES.md.
 
 ## Steps
 - [ ] 0 world-snap, gate on city names, inventory
@@ -72,6 +72,6 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [ ] 5 furniture and other catalogs
 - [x] 6 layer gate; engine free of geo
 - [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change
-- [ ] 8 surfaces: plazas, holes, decks, tunnels
+- [x] 8 surfaces: plazas, holes, decks, tunnels (groundwork only: roof parks use it, plazas are OFF, the rest is data; SURFACES.md)
 - [x] 9 shaders: fewer programs, shorter compiles (numbers and what is left: `engine/shaders/README.md`)
 - [ ] 10 a few unported landmarks; one list of what is left

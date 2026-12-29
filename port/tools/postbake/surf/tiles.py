@@ -2,6 +2,7 @@
 import glob, json, math, os
 
 FOOT, BRIDGE, TUNNEL, PASSAGE, RAMP, BORE, CUT, TRENCH = 1, 4, 8, 16, 32, 256, 512, 32768
+DRY = 0.6         # m over the sea: geo/shore_land.hpp lifts the land to this
 PAVED = ("paved", "lot")
 
 
@@ -17,6 +18,7 @@ class Tiles:
 
     def __init__(self, ctx):
         self.T, self.zf = ctx.index["tile"], ctx.index["zFloor"]
+        self.dry = DRY - ctx.index["datumMsl"] if "datumMsl" in ctx.index else -1e9
         self.areas, self.posts, seen = {}, {}, {}
         names = ctx.index["dict"]["names"]
         for f in sorted(glob.glob(os.path.join(ctx.v3, "*_*.json"))):
@@ -58,4 +60,4 @@ class Tiles:
         fx, fz = (x - tx * T) / step, (z - tz * T) / step
         i, j = min(cols - 2, int(fx)), min(cols - 2, int(fz))
         u, v, k = fx - i, fz - j, j * cols + i
-        return (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + cols] * (1 - u) + h[k + cols + 1] * u) * v
+        return max(self.dry, (h[k] * (1 - u) + h[k + 1] * u) * (1 - v) + (h[k + cols] * (1 - u) + h[k + cols + 1] * u) * v)
