@@ -1,5 +1,6 @@
 {
   "_about": "Streets of the ride graph that are stairs on the map (geo/places/stairs.hpp).",
+  "byHand": ["Lyon Street"],
   "streets": [
     {"edge": 1002965, "at": [37.85584614, -122.47999064]},
     {"edge": 1002969, "at": [37.85086947, -122.48633386]},

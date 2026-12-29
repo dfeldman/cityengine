@@ -14,6 +14,9 @@
 #include "places/stairs.hpp"
 #include "places/stations.hpp"
 #include "places/tours.hpp"
+#include "places/night_lights.hpp"
+#include "places/calm_beaches.hpp"
+#include "places/tunnel_styles.hpp"
 #include "places/viewpoints.hpp"
 #include "places/ad_quarters.hpp"
 #include "places/rocks.hpp"
@@ -64,6 +67,9 @@ static void all(const Profile& p) {
   one<places::Entertainers>(p, [](auto& l) { return l.hotspots.size(); });
   one<places::FootLow>(p, [](auto& l) { return l.ways.size(); });
   one<places::Setts>(p, [](auto& l) { return l.squares.size(); });
+  one<places::NightLights>(p, [](auto& l) { return l.places.size() + l.streets.size(); });
+  one<places::CalmBeaches>(p, [](auto& l) { return l.beaches.size(); });
+  one<places::TunnelStyles>(p, [](auto& l) { return l.tunnels.size(); });
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 

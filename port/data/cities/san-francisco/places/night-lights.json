@@ -1,0 +1,13 @@
+{
+  "places": [
+    {"name": "Union Square", "at": [37.78795, -122.4075], "radius": 70},
+    {"name": "Washington Square", "at": [37.8008, -122.4101], "radius": 85},
+    {"name": "Ghirardelli Square", "at": [37.8058, -122.4229], "radius": 70},
+    {"name": "Ferry Building", "at": [37.7955, -122.3937], "radius": 110},
+    {"name": "Patricia's Green", "at": [37.7762, -122.4244], "radius": 50},
+    {"name": "Huntington Park", "at": [37.79215, -122.4121], "radius": 50},
+    {"name": "Yerba Buena Gardens", "at": [37.7852, -122.4025], "radius": 70},
+    {"name": "Pier 39", "at": [37.8087, -122.4098], "radius": 90}
+  ],
+  "streets": ["Embarcadero", "Belden", "Maiden Lane"]
+}

@@ -18,7 +18,7 @@
 #include <algorithm>
 #include <cstdio>
 #include "prof.hpp"
-#include "profile/legacy.hpp"
+#include "profile/profile.hpp"
 #include <sstream>
 #include "buildings.hpp"
 #include "facade.hpp"

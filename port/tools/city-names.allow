@@ -2,16 +2,13 @@
 names engine/app/app.cpp 2
 names engine/app/map/map_data.cpp 20
 names engine/app/ui/menu.cpp 1
-names geo/ad_plan.hpp 3
 names geo/aircraft.hpp 11
 names geo/balloons.hpp 2
 names geo/bank_close.hpp 2
 names geo/bank_edge.hpp 2
 names geo/bank_mend.hpp 3
-names geo/beach_life.hpp 3
 names geo/birds.hpp 11
 names geo/boat_fleet3.hpp 4
-names geo/bore_cut.hpp 2
 names geo/buildings.hpp 5
 names geo/carkit/body.hpp 1
 names geo/carkit/spec.hpp 2
@@ -47,8 +44,6 @@ names geo/kerb_life.hpp 3
 names geo/kiosk_spots.hpp 3
 names geo/marin_houses.hpp 2
 names geo/marin_trees.hpp 2
-names geo/night_lights.hpp 4
-names geo/profile/legacy.hpp 2
 names geo/props.hpp 1
 names geo/ride/foot_low.hpp 1
 names geo/river_traffic.hpp 17
@@ -62,7 +57,6 @@ names geo/shop_rooms.hpp 3
 names geo/sound_scene.hpp 1
 names geo/statues.hpp 1
 names geo/street_extras.hpp 7
-names geo/tile_full.hpp 2
 names geo/veg/trees.hpp 1
 names geo/waterfowl.hpp 4
 names geo/works.hpp 2
@@ -80,7 +74,7 @@ names godot/src/goods_port.cpp 1
 names godot/src/ground_port.h 5
 names godot/src/landmarks_port.cpp 1
 names godot/src/landmarks_port.h 1
-names godot/src/layers_port.cpp 4
+names godot/src/layers_port.cpp 2
 names godot/src/mosaics_port.cpp 1
 names godot/src/ride_port.cpp 1
 names godot/src/ride_port.h 1

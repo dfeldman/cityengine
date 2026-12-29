@@ -24,6 +24,9 @@ public/cities/san-francisco/post/places/stations.json
 public/cities/san-francisco/post/places/tours.json
 public/cities/san-francisco/post/places/viewpoints.json
 public/cities/san-francisco/post/places/zoo-herds.json
+public/cities/san-francisco/post/places/night-lights.json
+public/cities/san-francisco/post/places/calm-beaches.json
+public/cities/san-francisco/post/places/tunnel-styles.json
 src/city/styles.json
 port/data/landmarks/index.json
 data/appearance/specials.json

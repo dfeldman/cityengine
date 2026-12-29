@@ -50,7 +50,7 @@ Parameter -> profile field. Variant -> style key and a `switch`. Family behaviou
 3. Use: `CityData` and `City` own a `ProfilePtr profile`; everything else is handed a `const Profile&`, or only the value it needs. Do not parse the file again and do not pass JSON on. A trait is a bool in `traits.hpp` and a word in `traits`; a module is a word in `modules`, asked with `profile.modules.has("golf")`.
 4. The TypeScript game does not know new fields: name a new top-level one in `CPP_ONLY` in `port/tools/postbake/bake_regions.py`.
 
-`geo/profile/legacy.hpp` (`isParisLook`, `isSanFranciscoLook`) is the only place that still compares the region's name. It has to disappear: replace its users file by file, never add one. Functions that still take the region as a string (`transit.hpp`, `deliveries.hpp`, `street_entertainers.hpp`, `viewpoints.hpp` ...) are of the same kind.
+No code compares the region's name; `profile.id` is only for finding files. A test that needs a profile loads the city's: `profile::load(".", "san-francisco")`.
 
 ## Driving side
 `traffic.side` ("right", "left") -> `geo/traffic/side.hpp`. In the simulation a lane, a slot or a swerve is a KERB coordinate (+ towards the kerb one keeps to); `RideGraph::side` (+1, -1), set once from the profile, turns it into metres to the right. City building reads `profile->traffic.side`. Try it: `TUNE_side_DRIVE_SIDE=-1` before any program.

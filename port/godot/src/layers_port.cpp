@@ -3,7 +3,7 @@
 // The quays' lower-quay plantings (trees) go to the tile's TileGround::quayTrees, planted by the veg job. The bridge layer's `covered` (City.coversOutline) and the stairs' `drawnBy` (City.inCover) are: covers.hpp, ground_port.h GroundBuilder::covers.
 // tunnels.ts in Godot (one depth buffer, no depth-cleared groups): `hides` is applied in ride_port.cpp's draw loop (layersHides); the ground occluders and the portals' draw order
 //   (metadata.first) need nothing (the depth test is the occluder: a hill hides a portal seen from behind, a tube's faces are nearer than the ground over them); the ground's shadow
-//   decals are hidden while inside (gp_tun_hide group); the tube and mass are split per tile so they exist wherever the rider is; the SF styles' hand-built portals (sf/tunnels.ts) come from sf_tunnels.hpp.
+//   decals are hidden while inside (gp_tun_hide group); the tube and mass are split per tile so they exist wherever the rider is; the SF styles' hand-built portals (sf/tunnels.ts) come from tunnel_portals.hpp.
 #include "tune.hpp"
 #include "ground_port.h"  // first: city_bridges.hpp (through it) must be parsed before layers.hpp declares geo::Rect
 #include "layers_port.h"
@@ -41,7 +41,7 @@
 #include "stairs.hpp"
 #include "tunnels.hpp"
 #include "landmarks/finish.hpp"
-#include "sf_tunnels.hpp"
+#include "tunnel_portals.hpp"
 
 namespace gp {
 using namespace godot;
@@ -297,10 +297,11 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     };
     m.stairs->drawnBy = [&city](double x, double z) { return city.inCover && city.inCover(x, z); };  // game.ts:1770 City.inCover
     for (const geo::profile::Spot& r : city.profile->ground.rainbowStairs) { const geo::Point q = city.proj->toLocal(r.at); m.stairs->painted.push_back({q.x, q.z, r.radius}); }  // game.ts: Region rainbowStairs (stairs.ts:215)
-    if (city.proj) { const geo::Point q = city.proj->toLocal({48.886347, 2.343018}); if (std::hypot(q.x, q.z) < 60000) m.stairs->built.push_back({q.x, q.z, 15.5}); }   // the porch of the Sacre-Coeur (geo/landmarks/paris_rich_1.hpp)
-    if (!m.paris) m.stairs->named = {"Lyon Street"};  // game.ts: SF_STAIRWAYS (landmarks/sf/stairways.ts) handed to stairsLayer
+    const auto& stairs = city.profile->places<geo::places::Stairs>();
+  if (city.proj) for (const auto& r : stairs.built) { const geo::Point q = city.proj->toLocal(r.at); m.stairs->built.push_back({q.x, q.z, r.radius}); }
+    m.stairs->named = {stairs.byHand.begin(), stairs.byHand.end()};
   }
-  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), geo::profile::isSanFranciscoLook(*city.profile) ? geo::sftunnels::SF_TUNNELS() : std::map<std::string, geo::tunnels::TunnelStyle>()));  // game.ts:1764
+  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), geo::portals::stylesOf(city.profile->places<geo::places::TunnelStyles>())));  // game.ts:1764
 }
 
 std::vector<std::string> LayerBuilder::addTile(const geo::TileData& td) {

@@ -1,14 +1,15 @@
-// sf_tunnels.hpp — port of src/render/landmarks/sf/tunnels.ts: San Francisco's street tunnels' hand-built portals (the Stockton Tunnel's Beaux-Arts faces, the Broadway Tunnel's
-// two concrete portals, the Yerba Buena Tunnel's mouths) and SF_TUNNELS, the TunnelStyle table tunnels.hpp's Tunnels takes (`styles`). Line by line, `// sf/tunnels.ts:<line>`.
+// tunnel_portals.hpp — hand-built portals of single street tunnels (the Stockton Tunnel's Beaux-Arts faces, the Broadway Tunnel's
+// two concrete portals, the Yerba Buena Tunnel's mouths), named by places/tunnel_styles.hpp. From src/render/landmarks/sf/tunnels.ts, `// sf/tunnels.ts:<line>`.
 // Portals are built in the portal's own frame (tunnels.hpp PortalContext): x across, y up from the road at the mouth, z towards the viewer; the face is z = 0.
 #pragma once
 #include "tune.hpp"
 #include <cmath>
 #include <map>
+#include "places/tunnel_styles.hpp"
 #include "tunnels.hpp"
 
 namespace geo {
-namespace sftunnels {
+namespace portals {
 
 using tunnels::PortalContext;
 using tunnels::PortalParts;
@@ -360,40 +361,25 @@ inline PortalParts yerbaBuenaPortal(const PortalContext& c) {
   return out;
 }
 
-// sf/tunnels.ts:435 SF_TUNNELS
-inline std::map<std::string, TunnelStyle> SF_TUNNELS() {
-  std::map<std::string, TunnelStyle> m;
-  {
-    TunnelStyle s; s.vault = "segmental"; s.spring = 1.6; s.crown = 4.9;
-    s.wall = Rgb{0.93, 0.78, 0.45}; s.wallTop = 2.4; s.vaultColour = Rgb{0.72, 0.66, 0.52};
-    s.lamps = "springs"; s.walks = "both";
-    s.portal = [](const PortalContext& c) -> std::optional<PortalParts> { return stocktonPortal(c); };
-    m["Stockton Tunnel"] = s;
+/** the city's tunnels (places/tunnel_styles.hpp) with their portals, by street name or "name#layer": what tunnels::Tunnels takes */
+inline std::map<std::string, TunnelStyle> stylesOf(const places::TunnelStyles& list) {
+  static const std::map<std::string, std::function<std::optional<PortalParts>(const PortalContext&)>> PORTALS{
+    {"stockton", [](const PortalContext& c) { return stocktonPortal(c); }},
+    {"broadway", [](const PortalContext& c) { return c.facing == 'e' ? broadwayEast(c) : broadwayWest(c); }},
+    {"yerba-buena", [](const PortalContext& c) { return yerbaBuenaPortal(c); }},
+    {"bare", [](const PortalContext&) { return PortalParts{}; }}};
+  std::map<std::string, TunnelStyle> out;
+  for (const auto& e : list.tunnels) {
+    TunnelStyle s;
+    s.vault = e.vault; s.lamps = e.lamps; s.walks = e.walks;
+    s.spring = e.spring; s.crown = e.crown; s.twin = e.twin; s.wallTop = e.wallTop;
+    if (e.wall) s.wall = Rgb{(*e.wall)[0], (*e.wall)[1], (*e.wall)[2]};
+    if (e.vaultColour) s.vaultColour = Rgb{(*e.vaultColour)[0], (*e.vaultColour)[1], (*e.vaultColour)[2]};
+    if (const auto p = PORTALS.find(e.portal); p != PORTALS.end()) s.portal = p->second;
+    out[e.street + (e.layer ? "#" + std::to_string((int)*e.layer) : "")] = std::move(s);
   }
-  {
-    TunnelStyle s; s.vault = "round"; s.twin = 0.8; s.spring = 1.6;
-    s.wall = Rgb{0.9, 0.86, 0.42}; s.wallTop = 2.6; s.vaultColour = Rgb{0.86, 0.85, 0.72};
-    s.lamps = "crown"; s.walks = "catwalk";
-    s.portal = [](const PortalContext& c) -> std::optional<PortalParts> { return c.facing == 'e' ? broadwayEast(c) : broadwayWest(c); };
-    m["Broadway"] = s;
-  }
-  // the Yerba Buena tunnel: OSM names its ways for the freeway; the lower roadway is layer -2, the upper -1
-  {
-    TunnelStyle s; s.vault = "segmental"; s.spring = 5.4; s.crown = 6.6;
-    s.wall = Rgb{0.82, 0.8, 0.72}; s.wallTop = 3; s.vaultColour = Rgb{0.6, 0.6, 0.58};
-    s.lamps = "springs"; s.walks = "both";
-    s.portal = [](const PortalContext& c) -> std::optional<PortalParts> { return yerbaBuenaPortal(c); };
-    m["Dwight D. Eisenhower Highway#-2"] = s;
-  }
-  {
-    TunnelStyle s; s.vault = "segmental"; s.spring = 3; s.crown = YBI_ARCH - 0.4;
-    s.wall = Rgb{0.82, 0.8, 0.72}; s.wallTop = 3; s.vaultColour = Rgb{0.74, 0.73, 0.68};
-    s.lamps = "springs"; s.walks = "both";
-    s.portal = [](const PortalContext&) -> std::optional<PortalParts> { return PortalParts{}; };
-    m["Dwight D. Eisenhower Highway#-1"] = s;
-  }
-  return m;
+  return out;
 }
 
-}  // namespace sftunnels
+}  // namespace portals
 }  // namespace geo

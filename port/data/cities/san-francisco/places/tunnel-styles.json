@@ -1,0 +1,8 @@
+{
+  "tunnels": [
+    {"street": "Stockton Tunnel", "vault": "segmental", "lamps": "springs", "walks": "both", "spring": 1.6, "crown": 4.9, "wallTop": 2.4, "wall": [0.93, 0.78, 0.45], "vaultColour": [0.72, 0.66, 0.52], "portal": "stockton"},
+    {"street": "Broadway", "vault": "round", "lamps": "crown", "walks": "catwalk", "spring": 1.6, "twin": 0.8, "wallTop": 2.6, "wall": [0.9, 0.86, 0.42], "vaultColour": [0.86, 0.85, 0.72], "portal": "broadway"},
+    {"street": "Dwight D. Eisenhower Highway", "layer": -2, "vault": "segmental", "lamps": "springs", "walks": "both", "spring": 5.4, "crown": 6.6, "wallTop": 3.0, "wall": [0.82, 0.8, 0.72], "vaultColour": [0.6, 0.6, 0.58], "portal": "yerba-buena"},
+    {"street": "Dwight D. Eisenhower Highway", "layer": -1, "vault": "segmental", "lamps": "springs", "walks": "both", "spring": 3.0, "crown": 7.6, "wallTop": 3.0, "wall": [0.82, 0.8, 0.72], "vaultColour": [0.74, 0.73, 0.68], "portal": "bare"}
+  ]
+}

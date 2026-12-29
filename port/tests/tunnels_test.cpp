@@ -2,7 +2,7 @@
 // visibility state (inside, tube/entry/portal enabled, portal.first, cameraInside, occludersOff, hides, headroom) along the scripted camera path.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/tunnels_test.cpp -o port/build/tunnels_test && port/build/tunnels_test cite-mini
 #include "tunnels.hpp"
-#include "sf_tunnels.hpp"
+#include "tunnel_portals.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
 #include "ts_ground.hpp"
@@ -15,8 +15,8 @@ int main(int argc, char** argv) { tsGround();
   const std::string gpath = "port/golden/out/tunnels-" + city + (argc > 2 && std::string(argv[2]) == "sf" ? "-sf" : "") + ".jsonl";
   std::ifstream f(gpath);
   if (!f) { std::printf("no golden %s\n", gpath.c_str()); return 2; }
-  const bool sf = argc > 2 && std::string(argv[2]) == "sf";   // golden made with sf=1: SF_TUNNELS (sf_tunnels.hpp)
-  tunnels::Tunnels T(B.c->terrain.get(), sf ? sftunnels::SF_TUNNELS() : std::map<std::string, tunnels::TunnelStyle>());
+  const bool sf = argc > 2 && std::string(argv[2]) == "sf";   // golden made with sf=1: San Francisco's list (tunnel_portals.hpp)
+  tunnels::Tunnels T(B.c->terrain.get(), sf ? portals::stylesOf(profile::load(".", "san-francisco")->places<places::TunnelStyles>()) : std::map<std::string, tunnels::TunnelStyle>());
   for (const std::string& k : B.order) T.add(B.tiles[k].edges);
   std::vector<Json> meshes, tuns, vis;
   std::string line;

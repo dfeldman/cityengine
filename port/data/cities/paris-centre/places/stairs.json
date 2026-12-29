@@ -1,5 +1,8 @@
 {
   "_about": "Streets of the ride graph that are stairs on the map (geo/places/stairs.hpp).",
+  "built": [
+    {"name": "the porch of the Sacre-Coeur", "at": [48.886347, 2.343018], "radius": 15.5}
+  ],
   "streets": [
     {"edge": 1014427, "at": [48.89087204, 2.34213156]},
     {"edge": 1014908, "at": [48.88404484, 2.41459544]},

@@ -45,7 +45,7 @@ PeopleBuilder::~PeopleBuilder() {}
 void PeopleBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I; m.cd = &cd; m.city = &city; m.on = !envOn("GP_NOPEOPLE") && !envOn("GP_NOEXTRAS"); m.debug = envOn("GP_PEOPLEDEBUG"); m.region = cd.profile->id;
   if (!m.on || !gq::cfg().beachCrowd) return;
-  m.shore = bl::beachesOf(geo::beachsurf::indexShore(cd.index), geo::profile::isSanFranciscoLook(*m.cd->profile) && cd.proj, [&](double la, double lo) { return cd.proj->toLocal({la, lo}); });   // game.ts:996 beachShore.length
+  m.shore = bl::beachesOf(geo::beachsurf::indexShore(cd.index), cd.proj ? cd.profile->places<geo::places::CalmBeaches>() : geo::places::CalmBeaches{}, [&](double la, double lo) { return cd.proj->toLocal({la, lo}); });   // game.ts:996 beachShore.length
 }
 void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
   if (!I || !I->on) return;

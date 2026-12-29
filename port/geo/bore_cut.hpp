@@ -5,16 +5,16 @@
 #include "city_roads.hpp"
 #include "tile_build.hpp"
 #include "tunnels.hpp"
-#include "sf_tunnels.hpp"
+#include "tunnel_portals.hpp"
 
 namespace geo {
 namespace borecut {
 TUNE(bool, ON, true); TUNE(double, CELL, 0.3); TUNE(double, OUT, 0.4); TUNE(double, BELOW, 0.12); TUNE(double, OVER, 0.1);   // (metres: how fine the edge, how far before the mouth, from how far under the floor, how far into the vault)
 struct Bore { std::vector<tunnels::Pt> line; std::vector<double> cum, ys; tunnels::Section s; double x0, z0, x1, z1; bool mouth[2] = {true, true}; };
 /** the tubes round a tile. Those that fork have none (Tunnels::rebuild), nor a hole */
-inline std::vector<Bore> around(const std::map<double, PackedEdge>& bores, double tx, double tz, double T, bool sf) {
+inline std::vector<Bore> around(const std::map<double, PackedEdge>& bores, double tx, double tz, double T, const Profile& of) {
   std::vector<const PackedEdge*> edges; for (auto& q : bores) edges.push_back(&q.second); if (edges.empty()) return {};
-  static const std::map<std::string, tunnels::TunnelStyle> SFS = sftunnels::SF_TUNNELS(), NONE; const auto& styles = sf ? SFS : NONE; std::map<double, int> ends; std::set<double> seen; std::vector<Bore> out;
+  const auto styles = portals::stylesOf(of.places<places::TunnelStyles>()); std::map<double, int> ends; std::set<double> seen; std::vector<Bore> out;
   for (const PackedEdge* e : edges) if (e->bore && !e->foot && seen.insert(e->id).second) { ends[e->a]++; ends[e->b]++; } seen.clear();
   for (const PackedEdge* e : edges) { if (!e->bore || e->foot || !e->heights || !seen.insert(e->id).second || ends[e->a] > 2 || ends[e->b] > 2) continue; Bore b; b.line = unpackPoints(e->points); b.ys = *e->heights; if (b.line.size() < 2 || b.ys.size() != b.line.size()) continue;
     const std::string name = e->name ? *e->name : ""; tunnels::TunnelStyle st; if (auto s = styles.find(name + "#" + jsNumberToString(e->layer.value_or(0))); s != styles.end()) st = s->second; else if (auto s2 = styles.find(name); s2 != styles.end()) st = s2->second;

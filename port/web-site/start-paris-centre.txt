@@ -29,6 +29,7 @@ public/cities/paris-centre/post/places/stations.json
 public/cities/paris-centre/post/places/tours.json
 public/cities/paris-centre/post/places/viewpoints.json
 public/cities/paris-centre/post/places/zoo-herds.json
+public/cities/paris-centre/post/places/night-lights.json
 src/city/styles.json
 port/data/landmarks/index.json
 port/data/landmarks/paris-towers.json

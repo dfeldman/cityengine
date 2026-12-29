@@ -461,7 +461,7 @@ struct GroundBuilder {
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
     afficheCd = &cd; if (gq::cfg().affiches) try { if (afficheSet = cd.profile->words->pictures.posters; afficheSet.empty()) throw std::runtime_error("the language names no posters");
       affichePage.load(cd.root, afficheSet);
-      affichePage.plan.quarters = cd.profile->places<geo::places::AdQuarters>().quarters;
+      affichePage.plan.of(*cd.profile);
       const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
       if (!geo::datafs::read(cd.root + "/port/assets/ad-plan-" + cd.city + ".bin", b) || !affichePage.plan.read(b, affichePage.ads, afficheSet, la, lo)) { std::fprintf(stderr, "[affiches] no plan of the whole city %s: ads may repeat\n", cd.city.c_str()); affichePage.plan.build(affichePage.ads, afficheSet, la, lo, cd.tiles); } } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
@@ -1041,7 +1041,7 @@ struct GroundBuilder {
         std::vector<const geo::MeshBuilder*> drawn;  // (the ground the tile draws: the backing goes under all of it)
         for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
         geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
-        if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, geo::profile::isSanFranciscoLook(*city->profile)); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
+        if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, *city->profile); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
         if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
       }
       int gi = 0;

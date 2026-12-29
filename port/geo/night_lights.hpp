@@ -27,14 +27,6 @@ TUNE(double, MAST_NEAR, 23); TUNE(double, MAST_FAR, 29); TUNE(double, MAST_APART
 enum { FR_BOLLARD, US_HOOD, SPOT, POLE, MAST_FR, MAST_US };
 /** a way along the water: it gets lanterns though it is in no park */
 inline bool waterside(const std::string& n) { for (const char* k : {"Port ", "Quai", "Berge", "Promenade", "Embarcadero", "Voie Georges", "Marina"}) if (n.find(k) != std::string::npos) return true; return false; }
-/** places that are lit whatever the dice say: a circle, and streets by a part of their name */
-struct Place { const char* name; double lat, lon, r; };
-inline const std::vector<Place>& places(bool paris) {
-  static const std::vector<Place> P{{"Place des Vosges", 48.85555, 2.36550, 80}, {"Place du Tertre", 48.88650, 2.34085, 45}, {"Place Dauphine", 48.85645, 2.34245, 50}, {"Place de la Contrescarpe", 48.84470, 2.34950, 30}, {"Marche Sainte-Catherine", 48.85465, 2.36230, 32}, {"Place Saint-Sulpice", 48.85100, 2.33300, 60}},
-    S{{"Union Square", 37.78795, -122.40750, 70}, {"Washington Square", 37.80080, -122.41010, 85}, {"Ghirardelli Square", 37.80580, -122.42290, 70}, {"Ferry Building", 37.79550, -122.39370, 110}, {"Patricia's Green", 37.77620, -122.42440, 50}, {"Huntington Park", 37.79215, -122.41210, 50}, {"Yerba Buena Gardens", 37.78520, -122.40250, 70}, {"Pier 39", 37.80870, -122.40980, 90}};
-  return paris ? P : S;
-}
-inline bool streetAlways(const std::string& n) { for (const char* k : {"Champs-Élysées", "Avenue Montaigne", "Rue Montorgueil", "Rue Mouffetard", "Rue Cler", "Embarcadero", "Belden", "Maiden Lane"}) if (n.find(k) != std::string::npos) return true; return false; }
 struct Round { double x, z, r; };
 struct Front { double x, z, ux, uz, nx, nz, along, depth; int rows; };   // a cafe terrace (terraces.hpp): the wall's middle, along it, out from it, m of tables, of pavement
 struct Stand { double x, y, z, yaw; int kind; };
@@ -47,6 +39,8 @@ struct Shape { double r = 0; bool palm = false; std::array<std::array<float, 10>
 };   // of a tree as drawn: half its crown's width, m (0: not known); band: how far its leaves reach at each tenth of its height, m
 struct Row { double ax, az, bx, bz, w, y0; bool post; };   // a piece of a clipped row of trees on trunks (garden_plant.hpp Piece): m wide, its underside y0 over the ground
 struct In {
+  std::vector<std::string> streets;   // lit whatever the dice say (places/night_lights.hpp)
+  bool streetAlways(const std::string& n) const { for (const auto& k : streets) if (n.find(k) != std::string::npos) return true; return false; }
   std::vector<Row> rows;
   bool ringLens = true; double pathWarmth = 0.15; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<Shape> shapes; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls; std::vector<Round> always; std::vector<Front> fronts;
   std::function<double(double, double)> ground; std::function<bool(double, double)> solid;
@@ -131,7 +125,7 @@ inline Out tile(const In& in) {
     const bool sure = named(t.x, t.z); if (o.trees >= (sure ? ALWAYS_MOST : TREES_MOST)) continue; if (t.y || t.height < TREE_LEAST || !mine(t.x, t.z)) continue; const double q = hash(t.x, t.z, 1); double share = 0; std::string of;
     const PackedEdge* e = nullptr; double bd = 22; for (const auto& k : in.edges) if (!k.foot && k.name && !k.bridge && !k.tunnel) for (size_t i = 3; i < k.points.size(); i += 2) { const double d = fence::pd({t.x, t.z}, {k.points[i - 3], k.points[i - 2]}, {k.points[i - 1], k.points[i]}); if (d < bd) { bd = d; e = &k; } }
     const bool palms = sh.palm || (e && e->name->find("Embarcadero") != std::string::npos);
-    if (e) { of = *e->name; const bool known = streetAlways(of); if (known || (nameHash(of, 2) < STREET_SHARE * FESTIVE && shops(t.x, t.z, SHOP_NEAR, false) >= SHOP_COUNT)) share = STREET_TREES; }
+    if (e) { of = *e->name; const bool known = in.streetAlways(of); if (known || (nameHash(of, 2) < STREET_SHARE * FESTIVE && shops(t.x, t.z, SHOP_NEAR, false) >= SHOP_COUNT)) share = STREET_TREES; }
     if (shops(t.x, t.z, CAFE_NEAR, true)) share = std::max(share, CAFE_TREES * FESTIVE);
     if (sure) share = palms ? 1.0 : std::max(share, (double)ALWAYS_TREES);
     if (!share) for (const auto& a : in.areas) if ((a.kind == "park" || a.kind == "garden") && a.ring.size() >= 6 && inRing(a.ring, t.x, t.z)) { std::vector<fence::Pt> r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]}); if (std::fabs(fence::area2(r)) / 2 < SQUARE_MOST && hash(a.ring[0], a.ring[1], 3) < SQUARE_SHARE * FESTIVE && clearOf(ways, {t.x, t.z}) < 12) { share = SQUARE_TREES; of = std::to_string((long)a.ring[0]); } break; }
@@ -179,7 +173,7 @@ inline Out tile(const In& in) {
   // garlands from house to house over pedestrian streets
   for (const auto& e : in.edges) {
     if (!plain(e)) continue; const bool street = e.kind == "pedestrian" && e.name && !e.park;
-    if (!street || (nameHash(*e.name, 8) >= GARLAND_SHARE * FESTIVE && !streetAlways(*e.name) && !named(e.points[0], e.points[1]))) continue; const C3 col = nameHash(*e.name, 4) < WHITE_SHARE ? COLD : WARM; double left = 7;
+    if (!street || (nameHash(*e.name, 8) >= GARLAND_SHARE * FESTIVE && !in.streetAlways(*e.name) && !named(e.points[0], e.points[1]))) continue; const C3 col = nameHash(*e.name, 4) < WHITE_SHARE ? COLD : WARM; double left = 7;
     for (size_t i = 3; i < e.points.size(); i += 2) {
       const double ax = e.points[i - 3], az = e.points[i - 2], dx = e.points[i - 1] - ax, dz = e.points[i] - az, L = std::hypot(dx, dz); if (L < 1e-6) continue; const double ux = dx / L, uz = dz / L;
       for (; left < L; left += STREET_EVERY) {

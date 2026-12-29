@@ -8,6 +8,7 @@
 #include <vector>
 #include "cast_riding.hpp"
 #include "people.hpp"
+#include "places/calm_beaches.hpp"
 #include "tune.hpp"
 namespace geo::beachlife {
 namespace gb = geo::people::beach;
@@ -25,10 +26,9 @@ struct Ball { double x = 0, y = 0, z = 0; uint32_t id = 0; int n = 3, look = 0; 
 struct Tile { std::vector<Actor> people; std::vector<gb::PropAt> props; std::vector<uint32_t> propSet; std::vector<Ball> balls; };      // propSet: whose each thing is (Actor::set)
 /** the beaches people go to: those of the index, and the bay's small ones, which it does not have as beaches (no surf, no sloped face there: they are only for the people). calmFrom: the first of the latter in zones */
 struct Beaches { gb::ShoreFrame shore; std::vector<beachsurf::Zone> zones; size_t calmFrom; };
-struct CalmBeach { const char* name; double lat0, lon0, lat1, lon1; }; inline constexpr CalmBeach CALM_BEACHES[] = {{"Crissy Field", 37.8030, -122.4665, 37.8085, -122.4465}, {"Aquatic Park", 37.8050, -122.4265, 37.8085, -122.4205}};
-template <class ToLocal> std::unique_ptr<Beaches> beachesOf(const beachsurf::IndexShore& s, bool sf, const ToLocal& local) {      // local(lat, lon) -> {x, z}
+template <class ToLocal> std::unique_ptr<Beaches> beachesOf(const beachsurf::IndexShore& s, const places::CalmBeaches& calmOnes, const ToLocal& local) {      // local(lat, lon) -> {x, z}
   if (!s.has) return nullptr; auto runs = s.runs("beach"); std::vector<beachsurf::Zone> zones = s.zones; const size_t calm = zones.size();
-  if (sf) { beachsurf::IndexShore q = s; q.zones.clear(); for (const CalmBeach& c : CALM_BEACHES) { const auto a = local(c.lat0, c.lon0), b = local(c.lat1, c.lon1); const double x0 = std::min(a.x, b.x), x1 = std::max(a.x, b.x), z0 = std::min(a.z, b.z), z1 = std::max(a.z, b.z); beachsurf::Zone z; z.water = "beach"; z.ring = {x0, z0, x1, z0, x1, z1, x0, z1}; z.bbox[0] = x0; z.bbox[1] = z0; z.bbox[2] = x1; z.bbox[3] = z1; q.zones.push_back(z); zones.push_back(z); } for (auto& r : q.runs("beach")) runs.push_back(std::move(r)); }
+  if (!calmOnes.beaches.empty()) { beachsurf::IndexShore q = s; q.zones.clear(); for (const auto& c : calmOnes.beaches) { const auto a = local(c.south, c.west), b = local(c.north, c.east); const double x0 = std::min(a.x, b.x), x1 = std::max(a.x, b.x), z0 = std::min(a.z, b.z), z1 = std::max(a.z, b.z); beachsurf::Zone z; z.water = "beach"; z.ring = {x0, z0, x1, z0, x1, z1, x0, z1}; z.bbox[0] = x0; z.bbox[1] = z0; z.bbox[2] = x1; z.bbox[3] = z1; q.zones.push_back(z); zones.push_back(z); } for (auto& r : q.runs("beach")) runs.push_back(std::move(r)); }
   if (runs.empty()) return nullptr; return std::unique_ptr<Beaches>(new Beaches{gb::ShoreFrame(runs), std::move(zones), calm});
 }
 constexpr double STEP = 2;

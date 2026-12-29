@@ -90,7 +90,7 @@ struct Town {
     world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); })); world->walls(cd); if (!std::getenv("NO_SLABS")) ride::roofSlabs(*world, cd);
     ride::Position at{(ride::Id)cd.index["start"]["edgeId"].n, cd.index["start"]["s"].n, false}; if (!rides.edgeIdx.count(at.edgeId)) at = {rides.edgeList[rides.edgeList.size() / 2].id, 0, false};
     nav.reset(new ride::Navigator(rides, at, ride::rideExitsOf)); nav->fast = false; frame.reset(new ride::RiderFrame(rides, *nav)); stream(nav->at());
-    signals.reset(new sim::Signals(map, [](ride::Id i) { return i % 3 == 0; })); sim::TrafficOptions o; o.signals = signals.get(); o.twoWheelers = geo::profile::isParisLook(*cd.profile) ? sim::SHARES_MANY : sim::SHARES_FEW;
+    signals.reset(new sim::Signals(map, [](ride::Id i) { return i % 3 == 0; })); sim::TrafficOptions o; o.signals = signals.get(); for (int i = 0; i < 4; i++) o.twoWheelers.v[i] = cd.profile->traffic.twoWheelers[i];
     traffic.reset(new sim::Traffic(map, level == 0 ? sim::TRAFFIC_none : level == 1 ? sim::TRAFFIC_some : level == 2 ? sim::TRAFFIC_busy : sim::TRAFFIC_dense, o)); crowd.reset(new sim::Crowd(map, sim::CROWD_some));
     game::World w; w.edgesNear = [this](double x, double z) { std::vector<const ride::RideEdge*> out; const auto [a, b] = cd.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = cd.edgesIn.find(tileKeyStr(a + dx, b + dz)); if (it != cd.edgesIn.end()) for (const PackedEdge& e : it->second) if (const ride::RideEdge* g = map.findEdge((ride::Id)e.id)) out.push_back(g); } return out; };
     w.heightAt = [this](double x, double z) { return cd.heightAt(x, z); }; w.power = [this]() -> std::optional<double> { return watts; };

@@ -1,0 +1,6 @@
+{
+  "beaches": [
+    {"name": "Crissy Field", "south": 37.803, "west": -122.4665, "north": 37.8085, "east": -122.4465},
+    {"name": "Aquatic Park", "south": 37.805, "west": -122.4265, "north": 37.8085, "east": -122.4205}
+  ]
+}

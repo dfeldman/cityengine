@@ -12,6 +12,7 @@
 #include <string>
 #include <vector>
 #include "places/ad_quarters.hpp"
+#include "profile/profile.hpp"
 #include "tile.hpp"
 namespace geo::ad_plan {
 constexpr double APART = 300, BESIDE = 60, FIND = 30, HERE = 1.5;                                    // metres: the same ad again, a neighbour, a piece of furniture moved to its kerb, a place of the plan file
@@ -51,14 +52,21 @@ struct Plan {
       if (s < low) { low = s; best = (int)i; } }
     return best;
   }
+  std::string billboard = "wide";            // the shape of a billboard's posters
+  int facesEach = 1;                         // posters that take turns on a billboard or a shelter
+  /** what the city says: its quarters, the shape of its billboards */
+  void of(const Profile& p) {
+    quarters = p.places<places::AdQuarters>().quarters;
+    if (p.furnitureSet.billboard == "landscape-panel") { billboard = "landscape"; facesEach = 2; }
+  }
   struct Want { Spot s; std::vector<std::string> kinds; int first; };
   void start(const std::vector<Ad>& a, const std::string& c, double la, double lo) { ads = a; city = c; lat0 = la; lon0 = lo; hung = Hung(); spots.clear(); at.clear(); whole = false; }
   void build(const std::vector<Ad>& a, const std::string& c, double la, double lo, const std::vector<TileData>& tiles) {
-    start(a, c, la, lo); std::vector<Want> v; const bool paris = c == "paris"; const auto two = [&](size_t n) { return std::vector<std::string>(n); };
+    start(a, c, la, lo); std::vector<Want> v; const std::vector<std::string> faces((size_t)facesEach);
     for (const TileData& t : tiles) for (const PackedFurniture& f : t.furniture) {
       if (f.kind == "column") v.push_back({{f.x, f.z, "portrait", {}, true}, std::vector<std::string>(COLUMN_BIG, "event"), 0});
-      else if (f.kind == "billboard") v.push_back({{f.x, f.z, paris ? "landscape" : "wide", {}}, two(paris ? 2 : 1), 1});
-      else if (f.kind == "busstop" && f.shelter) v.push_back({{f.x, f.z, "portrait", {}}, two(paris ? 2 : 1), 2});
+      else if (f.kind == "billboard") v.push_back({{f.x, f.z, billboard, {}}, faces, 1});
+      else if (f.kind == "busstop" && f.shelter) v.push_back({{f.x, f.z, "portrait", {}}, faces, 2});
     }
     solve(v);
   }

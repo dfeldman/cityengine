@@ -7,7 +7,7 @@
 #include "datafs.hpp"
 #include "tile_full.hpp"
 #include "tunnels.hpp"
-#include "sf_tunnels.hpp"
+#include "tunnel_portals.hpp"
 #include "ride/ridebin.hpp"
 #include "ground_conform.hpp"
 using namespace geo;
@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
   City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180); std::map<double, PackedEdge> all, bores;
   const auto read = [&](int tx, int tz, int R) { std::vector<std::pair<int, int>> need; for (int z = -R; z <= R; z++) for (int x = -R; x <= R; x++) if (avail.count({tx + x, tz + z}) && in.insert({tx + x, tz + z}).second) need.push_back({tx + x, tz + z}); for (auto& lt : cd.readSome(need)) if (lt.present) { for (auto& e : lt.t.edges) { if ((e.tunnel || e.passage) && !e.foot) all.emplace(e.id, e); if (e.bore) bores.emplace(e.id, e); } city.ingest(lt.t); cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); } };
   for (auto& k : avail) read(k.first, k.second, 0);
-  tunnels::Tunnels tn(city.terrain.get(), geo::profile::isSanFranciscoLook(*city.profile) ? sftunnels::SF_TUNNELS() : std::map<std::string, tunnels::TunnelStyle>()); { std::vector<PackedEdge> v; for (auto& q : bores) v.push_back(q.second); tn.add(v); tn.update({1e6, 1e4, 1e6}); }
+  tunnels::Tunnels tn(city.terrain.get(), portals::stylesOf(city.profile->places<places::TunnelStyles>())); { std::vector<PackedEdge> v; for (auto& q : bores) v.push_back(q.second); tn.add(v); tn.update({1e6, 1e4, 1e6}); }
   std::printf("%s: %zu tunnel and passage streets, %zu bore edges, %zu tubes\n", name.c_str(), all.size(), bores.size(), tn.tunnels.size()); { std::set<double> have; for (auto& t : tn.tunnels) have.insert(t.edges.begin(), t.edges.end()); for (auto& q : bores) if (!q.second.foot && !have.count(q.first)) std::printf("bore without a tube: %s %s at %.0f,%.0f, %zu points\n", q.second.name ? q.second.name->c_str() : "-", q.second.kind.c_str(), q.second.points[0], q.second.points[1], q.second.points.size() / 2); }
   std::map<std::pair<int, int>, Soup> soups; const auto soupAt = [&](double x, double z) -> Soup& { const std::pair<int, int> k{(int)std::floor(x / T), (int)std::floor(z / T)}; auto it = soups.find(k); if (it != soups.end()) return it->second; if (soups.size() > 12) soups.clear(); Soup& s = soups[k]; read(k.first, k.second, 2); 
     for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) { if (!avail.count({k.first + a, k.second + b}) || (a && b)) continue; FurnitureOut F; std::string err; TileBuild tb = buildTileFull(city, tileKeyStr(k.first + a, k.second + b), F, &err); if (!std::getenv("GP_NOCONFORM")) conform::tile(tb, city); for (const TileMesh& m : tb.meshes) { if (m.name.rfind("markings", 0) == 0 || m.name.find("occluder") != std::string::npos || m.name.rfind("tree", 0) == 0) continue; s.add(m.name.substr(0, m.name.find(':')) + "|" + m.mat, m.b, 0); } }

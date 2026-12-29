@@ -1,0 +1,11 @@
+{
+  "places": [
+    {"name": "Place des Vosges", "at": [48.85555, 2.3655], "radius": 80},
+    {"name": "Place du Tertre", "at": [48.8865, 2.34085], "radius": 45},
+    {"name": "Place Dauphine", "at": [48.85645, 2.34245], "radius": 50},
+    {"name": "Place de la Contrescarpe", "at": [48.8447, 2.3495], "radius": 30},
+    {"name": "Marche Sainte-Catherine", "at": [48.85465, 2.3623], "radius": 32},
+    {"name": "Place Saint-Sulpice", "at": [48.851, 2.333], "radius": 60}
+  ],
+  "streets": ["Champs-Élysées", "Avenue Montaigne", "Rue Montorgueil", "Rue Mouffetard", "Rue Cler"]
+}

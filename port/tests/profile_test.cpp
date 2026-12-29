@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <fstream>
 #include <sstream>
-#include "profile/legacy.hpp"
+#include "profile/profile.hpp"
 using namespace geo;
 
 static int bad = 0, n = 0;
@@ -65,11 +65,11 @@ static void strangeFiles() {
 static void cities() {
   const ProfilePtr paris = profile::load(".", "paris-centre"), again = profile::load(".", "paris-centre");
   expect(paris == again, "the file is read once");
-  expect(profile::isParisLook(*paris) && paris->traits.quays && paris->traits.haussmann && paris->locale.language == "fr" && !paris->locale.imperial, "Paris: head and traits");
+  expect(paris->id == "paris" && paris->traits.quays && paris->traits.haussmann && paris->locale.language == "fr" && !paris->locale.imperial, "Paris: head and traits");
   expect(paris->furnitureSet.metro == "guimard" && paris->furnitureSet.kioskByMetro && paris->furniture.terraces && paris->water.lowerQuays.size() > 5, "Paris: furniture and quays");
   expect(!paris->ground.tweaks.empty() && !paris->ground.modelWalks.empty() && paris->buildings.historic == "marais" && paris->buildings.palettes.count("parismodern"), "Paris: ground and houses");
   const ProfilePtr sf = profile::load(".", "san-francisco");
-  expect(profile::isSanFranciscoLook(*sf) && sf->traits.seaWall && !sf->traits.quays && sf->modules.has("golf") && !sf->modules.has("chess"), "San Francisco: head, traits, modules");
+  expect(sf->id == "san-francisco" && sf->traits.seaWall && !sf->traits.quays && sf->modules.has("golf") && !sf->modules.has("chess"), "San Francisco: head, traits, modules");
   expect(sf->roads.signals == "mastArm" && sf->signs.road && sf->signs.road->catalogue == "us" && sf->furniture.hydrantPaint && sf->furniture.hydrantPaint->tops.size() == 4, "San Francisco: signals, signs, hydrants");
   expect(!sf->shops.districts.empty() && sf->shops.districts[0].language == "zh" && sf->shops.districts[0].ring.size() == 6 && sf->buildings.historic == "victorian", "San Francisco: Chinatown and houses");
   expect(profile::load(".", "cite-mini")->city == "paris-centre", "a test map has its big city's profile");
