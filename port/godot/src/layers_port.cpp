@@ -265,7 +265,7 @@ LayerBuilder::~LayerBuilder() {}
 void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
   I.reset(new Impl()); sh = std::make_shared<LayersShared>();
   Impl& m = *I;
-  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.paris = city.regionId == "paris"; sh->TILE = cd.TILE;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.paris = geo::profile::isParisLook(*city.profile); sh->TILE = cd.TILE;
   m.debug = envOn("GP_DEBUG");
   if (envOn("GP_NOLAYERS")) { m.doLayers = m.doTunnels = m.doGrass = false; return; }
   if (envOn("GP_NOQUAYS")) m.doLayers = false;
@@ -283,8 +283,8 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     sh->mask.reset(new geo::grassmask::GrassMask(geo::grassmask::Options{nullptr, nullptr, [s = sh.get()](double x, double z) { return s->heightAt(x, z); }, nullptr}));
   }
   if (m.doLayers) {
-    m.quays.reset(new geo::quays::QuaysLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), city.region["lowerQuays"], city.quayWalls)); m.quays->steps = &city.stepWalls;
-    m.bridges.reset(new geo::bridges::BridgeStructuresLayer(*city.terrain, city.water, city.region["riverDrop"].num(0), m.paris, [&city](double id) { return city.coversOutline && city.coversOutline(id); }));  // bridge-structures.ts:393 City.coversOutline
+    m.quays.reset(new geo::quays::QuaysLayer(*city.terrain, city.water, city.profile->water.riverDrop, city.profile->water.lowerQuays, city.quayWalls)); m.quays->steps = &city.stepWalls;
+    m.bridges.reset(new geo::bridges::BridgeStructuresLayer(*city.terrain, city.water, city.profile->water.riverDrop, m.paris, [&city](double id) { return city.coversOutline && city.coversOutline(id); }));  // bridge-structures.ts:393 City.coversOutline
     m.stairs.reset(new geo::stairs::StairsLayer()); m.stairs->worn = true;
     m.stairs->terrain = city.terrain.get(); m.stairs->quayWalls = &city.quayWalls;
     m.stairs->special = [](geo::MeshBuilder& out, const std::string& name, const std::vector<double>& line, double width) {  // stairs.ts:167 the named / quay flights, built whole (landmarks_port.cpp)
@@ -296,11 +296,11 @@ void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
       for (uint32_t i : so.indices) out.indices.push_back(i + base);
     };
     m.stairs->drawnBy = [&city](double x, double z) { return city.inCover && city.inCover(x, z); };  // game.ts:1770 City.inCover
-    for (const geo::Json& r : city.region["rainbowStairs"].a) { const geo::Point q = city.proj->toLocal({r["lat"].n, r["lon"].n}); m.stairs->painted.push_back({q.x, q.z, r["radius"].n}); }  // game.ts: Region rainbowStairs (stairs.ts:215)
-    if (city.regionId == "paris" && city.proj) { const geo::Point q = city.proj->toLocal({48.886347, 2.343018}); m.stairs->built.push_back({q.x, q.z, 15.5}); }   // the porch of the Sacre-Coeur (geo/landmarks/paris_rich_1.hpp)
+    for (const geo::profile::Spot& r : city.profile->ground.rainbowStairs) { const geo::Point q = city.proj->toLocal(r.at); m.stairs->painted.push_back({q.x, q.z, r.radius}); }  // game.ts: Region rainbowStairs (stairs.ts:215)
+    if (geo::profile::isParisLook(*city.profile) && city.proj) { const geo::Point q = city.proj->toLocal({48.886347, 2.343018}); m.stairs->built.push_back({q.x, q.z, 15.5}); }   // the porch of the Sacre-Coeur (geo/landmarks/paris_rich_1.hpp)
     if (!m.paris) m.stairs->named = {"Lyon Street"};  // game.ts: SF_STAIRWAYS (landmarks/sf/stairways.ts) handed to stairsLayer
   }
-  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), city.regionId == "san-francisco" ? geo::sftunnels::SF_TUNNELS() : std::map<std::string, geo::tunnels::TunnelStyle>()));  // game.ts:1764
+  if (m.doTunnels) m.T.reset(new geo::tunnels::Tunnels(city.terrain.get(), geo::profile::isSanFranciscoLook(*city.profile) ? geo::sftunnels::SF_TUNNELS() : std::map<std::string, geo::tunnels::TunnelStyle>()));  // game.ts:1764
 }
 
 std::vector<std::string> LayerBuilder::addTile(const geo::TileData& td) {

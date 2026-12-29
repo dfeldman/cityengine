@@ -292,12 +292,12 @@ struct RideGraphInputs {
 // package.ts:434 CityPackage.roundabouts entry
 struct FoundRoundabout { double lat = 0, lon = 0, r = 0, R = 0; std::optional<std::string> name; };
 
-// ridefile.ts:34 rideFor up to the rideGraph call. `regions`: regions.json; `region`: the package's region id ('' = none); heightAt feeds the hand walks' heights.
-inline RideGraphInputs rideGraphInputs(const std::string& city, const LatLon& origin, const std::vector<RideEdge>& edges, const std::string& region,
-                                       const std::function<double(double, double)>& heightAt, const Json& regions, const std::vector<FoundRoundabout>& found = {}) {
+// ridefile.ts:34 rideFor up to the rideGraph call. `profile`: the city's; heightAt feeds the hand walks' heights.
+inline RideGraphInputs rideGraphInputs(const std::string& city, const LatLon& origin, const std::vector<RideEdge>& edges, const Profile& profile,
+                                       const std::function<double(double, double)>& heightAt, const std::vector<FoundRoundabout>& found = {}) {
   const Projection proj(origin);
   const RideOverrideSet* o = rideOverridesFor(city);
-  if (!o && !region.empty()) o = rideOverridesFor(region);
+  if (!o) o = rideOverridesFor(profile.id);
   static const RideOverrideSet none;
   if (!o) o = &none;
   const std::vector<RoundaboutSpec>& hand = o->roundabouts;
@@ -322,9 +322,8 @@ inline RideGraphInputs rideGraphInputs(const std::string& city, const LatLon& or
   for (const CorridorSpec& c : o->corridors) in.corridors.push_back({c.street, proj.toLocal(c.from), proj.toLocal(c.to), c.lane});
   for (const std::vector<RoundaboutSpec>* v : {&hand, (const std::vector<RoundaboutSpec>*)&extra})
     for (const RoundaboutSpec& r : *v) { const Point p = proj.toLocal({r.lat, r.lon}); in.roundabouts.push_back({r.name, p.x, p.z, r.r, r.R}); }
-  in.oneDeck = region == "paris";
-  const Json& isl = regionField(regions, region.empty() ? city : region, "ferryIslands");
-  if (isl.type == Json::Arr) for (const Json& k : isl.a) { const Point p = proj.toLocal({k["lat"].n, k["lon"].n}); in.keep.push_back({p.x, p.z, k["radius"].n}); }
+  in.oneDeck = profile::isParisLook(profile);
+  for (const profile::Spot& k : profile.water.ferryIslands) { const Point p = proj.toLocal(k.at); in.keep.push_back({p.x, p.z, k.radius}); }
   return in;
 }
 

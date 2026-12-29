@@ -133,7 +133,7 @@ inline void cross(MeshBuilder& out, const V3& base, double h, const P2& t) {
 inline double onion(MeshBuilder& out, const P2& c, double y0, double R, double H, int sides) {
   const double raw[11][2] = {{R * 0.98, 0}, {R * 1.1, 0.1}, {R * 1.17, 0.22}, {R * 1.17, 0.33}, {R * 1.08, 0.45}, {R * 0.88, 0.57},
                              {R * 0.62, 0.69}, {R * 0.38, 0.79}, {R * 0.2, 0.88}, {R * 0.09, 0.95}, {R * 0.05, 1}};
-  Profile prof;
+  LatheProfile prof;
   for (const auto& q : raw) prof.push_back({q[0], y0 + q[1] * H});
   column_ts::lathe(out, c.x, c.z, prof, sides, GOLD, Tmetal());
   prism(out, c.x, c.z, y0 + H, y0 + H + 0.12 * R, R * 0.09, 6, GOLD, Tmetal(), R * 0.04);

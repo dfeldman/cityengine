@@ -12,7 +12,7 @@ int main(int argc, char** argv) {
   const std::string name = "san-francisco", root = std::getenv("ENGINE_REPO");
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail; for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["ty"].n, (int)t["tx"].n});
-  City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
+  City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
   const double z0 = (atof(argv[1]) - lat0) * KZ, z1 = (atof(argv[2]) - lat0) * KZ, st = atof(argv[3]), x0 = (atof(argv[4]) - lon0) * KX, x1 = (atof(argv[5]) - lon0) * KX; std::printf("T %.0f KX %.2f KZ %.2f lat0 %.7f lon0 %.7f\n", T, KX, KZ, lat0, lon0);
   std::vector<std::pair<int, int>> need; for (int z = (int)std::floor(z0 / T) - 1; z <= std::floor(z1 / T) + 1; z++) for (int x = (int)std::floor(x0 / T) - 1; x <= std::floor(x1 / T) + 1; x++) if (avail.count({z, x})) need.push_back({x, z}); for (auto& lt : cd.readSome(need)) if (lt.present) city.ingest(lt.t);
   const int nz = (z1 - z0) / st + 1, nx = (x1 - x0) / .5 + 1; std::vector<char> g(nz * nx, 0);

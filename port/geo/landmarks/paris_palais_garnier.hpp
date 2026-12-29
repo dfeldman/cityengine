@@ -357,7 +357,7 @@ inline void mass(MeshBuilder& q) {
   }
   prism(q, 0, dz, 43.4, 44.6, R + 1.4, 32, TRIM, FIXED);
   // the dome's skirt and the dome, low, as OSM's parts and the photograph have it
-  Profile prof;
+  LatheProfile prof;
   for (int i = 0; i <= 10; i++) {
     const double t = (static_cast<double>(i) / 10) * PI * 0.5;
     prof.push_back({jsCos(t) * R + 0.4, 44.6 + jsSin(t) * 7.6});
@@ -520,7 +520,7 @@ inline void mass(MeshBuilder& q) {
       panel(10.5, 17, 1.25, GLASS);
       box(q, x + jsSin(a + 0.32) * 0.2, 9, z + jsCos(a + 0.32) * 0.2, 0.25, 8.6, 0.25, TRIM, FIXED);
     }
-    Profile pr;
+    LatheProfile pr;
     for (int i = 0; i <= 8; i++) {
       const double t = (static_cast<double>(i) / 8) * PI * 0.5;
       pr.push_back({jsCos(t) * 8.2 + 0.2, 20.2 + jsSin(t) * 5.6});

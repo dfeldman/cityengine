@@ -68,14 +68,14 @@ void LettersBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   try {
     const geo::Json j = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/letters.json"));
     for (const geo::Json& r : j["signs"].a) {
-      if (r["city"].s != cd.regionId || !cd.proj) continue;
+      if (r["city"].s != cd.profile->id || !cd.proj) continue;
       Impl::Row q; q.j = r; q.name = r["name"].s; q.host = ls::str(r, "host"); q.face = ls::num(r, "face", 0); const geo::Point p = cd.proj->toLocal({r["at"].a[0].n, r["at"].a[1].n}); q.x = p.x; q.z = p.z;
       for (const std::string& g : ls::lines(r, "gone")) g_gone.insert(g);
       I->rows.push_back(std::move(q));
     }
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("letters.json: ") + e.what()); }
   l3::layHook = strokes;
-  if (logOn()) std::fprintf(stderr, "[letters] %zu signs in %s\n", I->rows.size(), cd.regionId.c_str());
+  if (logOn()) std::fprintf(stderr, "[letters] %zu signs in %s\n", I->rows.size(), cd.profile->id.c_str());
 }
 
 void LettersBuilder::host(const std::string& landmark, TileGround& out) {

@@ -13,9 +13,9 @@ int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
-  City c(index, regions, dir);
+  City c(index, profile, dir);
   // PREPARE=1: the golden was made with tiles through render/prepare.ts tilePreparer (tiles-sections.mjs prepare=1): park ways, garden walks, trails
   std::vector<Json> manifest;
   TilePreparer prep;
@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
     loadStyles("src/city/styles.json"); loadSpecials(readFile("data/appearance/specials.json"));
     manifest = landmarkManifest("public/landmarks", city, index["region"].type == Json::Str ? index["region"].s : "");
     park::loadParkRoads(readFile("src/city/park-roads.json"));
-    prep.init(manifest, index, regions, index["tile"].n);
+    prep.init(manifest, index, *profile, index["tile"].n);
   }
   for (const Json& t : index["tiles"].a) {
     std::ifstream f(dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json");

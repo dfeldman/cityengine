@@ -55,7 +55,7 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
   geo::Json index;
   try { index = geo::Json::parse(geo::cityReadFile(root + "/public/cities/" + cityId + "/v3/index.json")); } catch (const std::exception&) { return; }
   const geo::Projection pr({index["origin"]["lat"].n, index["origin"]["lon"].n});
-  const std::string region = index["region"].type == geo::Json::Str ? index["region"].s : cityId;
+  const geo::ProfilePtr profile = geo::profile::load(root, cityId); const std::string& region = profile->id;
   const auto add = [&](sky::Item& d, Impl::Item& it) {
     geo::MeshBuilder mb; const size_t tris = d.indices.size() / 3; mb.positions = std::move(d.positions); mb.normals = std::move(d.normals); mb.uvs = std::move(d.uvs); mb.colors = std::move(d.colors); mb.indices = std::move(d.indices);
     gp::Part pt; pt.name = "skyline:" + d.name; pt.mat = "cartoonStatic"; pt.tag = "solid"; pt.pri = 0;
@@ -117,7 +117,7 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
     std::fprintf(stderr, "[skyline] %zu package stand-ins, %ld triangles\n", m.items.size() - n0, m.tris - t0);
   }
   // ---- game.ts:80 withRuntimeSkyline: San Francisco's far clusters (those not already in the package's skyline)
-  if (!gq::cfg().farClusters || envOn("GP_NOFARCLUSTERS") || region != "san-francisco") return;
+  if (!gq::cfg().farClusters || envOn("GP_NOFARCLUSTERS") || !geo::profile::isSanFranciscoLook(*profile)) return;
   std::vector<sky::Item> v;
   if (!sky::buildFar(root, gq::cfg().farClusterMinH, v)) { std::fprintf(stderr, "[skyline] src/city/sf/far/*.json missing: no far clusters\n"); return; }
   const long t1 = m.tris; const size_t n1 = m.items.size();

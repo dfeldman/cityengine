@@ -122,7 +122,7 @@ inline void roundBay(MeshBuilder& out, const P2& at, double r, double yTop, doub
 
 // clarke-mansion.ts:104
 inline void bellDome(MeshBuilder& out, const P2& at, double y, double r) {
-  const Profile prof = {{r, y}, {r + 0.05, y + 0.45}, {r * 0.93, y + 1.1}, {r * 0.72, y + 1.75}, {r * 0.44, y + 2.3},
+  const LatheProfile prof = {{r, y}, {r + 0.05, y + 0.45}, {r * 0.93, y + 1.1}, {r * 0.72, y + 1.75}, {r * 0.44, y + 2.3},
     {r * 0.24, y + 2.75}, {r * 0.14, y + 3.15}, {0.02, y + 3.4}};
   column_ts::lathe(out, at.x, at.z, prof, 20, LEAD, MT());
   for (int i = 0; i < 12; i++) {

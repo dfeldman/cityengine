@@ -25,14 +25,24 @@ def differences(base, own):
     return out
 
 
+CPP_ONLY = {"traits", "modules", "facade"}   # fields that the TypeScript game does not know
+
+
+def for_typescript(profile):
+    out = {k: v for k, v in profile.items() if k not in CPP_ONLY}
+    if "pointFurniture" in out:
+        out["pointFurniture"] = {k: v for k, v in out["pointFurniture"].items() if k != "kioskByMetro"}
+    return out
+
+
 def regions():
     base = P.region("default")
     out = {"_note": NOTE, "default": {**base, "shopNames": "en"}}
     named = {f[:-5] for f in os.listdir(os.path.join(P.DATA, "regions"))} - {"default", "europe", "north-america", "united-states"}
     for name in sorted(named):
-        out[name] = differences(base, P.region(name))
+        out[name] = differences(base, for_typescript(P.region(name)))
     for c in P.cities():
-        p = P.profile(c)
+        p = for_typescript(P.profile(c))
         head = {"timeZone": p["timeZone"], "shopNames": p["language"]}
         out[p["id"]] = {**head, **differences(base, {k: v for k, v in p.items() if k not in ("city", "id", "language", "timeZone")})}
     return out

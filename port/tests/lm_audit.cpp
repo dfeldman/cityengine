@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
   std::vector<std::pair<double, double>> stops; const auto& T = paris ? game::parisTours() : game::sfTours(); for (auto& t : T.tours) for (auto& s : t.stops) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); } for (auto& s : T.sights) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); }
   std::fprintf(stderr, "%zu tiles, %zu buildings, %zu stops\n", ks.size(), ring.size(), stops.size());
   std::vector<Json> want; std::function<void(const std::string&, int)> rd = [&](const std::string& f, int d) { if (d > 4) return; Json a; try { a = Json::parse(cityReadFile(root + "/public/landmarks/" + f)); } catch (...) { return; }
-    if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s)) want.push_back(e); } }; rd(cd.regionId + ".json", 0);
+    if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s)) want.push_back(e); } }; rd(cd.profile->id + ".json", 0);
   std::map<std::string, Proc> P; std::mutex mu; std::atomic<size_t> next{0}; const char* only = std::getenv("ONLY");
   auto work = [&] { for (;;) { const size_t i = next++; if (i >= want.size()) return; const Json& j = want[i]; lmk::Input I; I.proc = j["procedural"].s; I.paris = paris; if (only && I.proc != only) continue;
     if (j.has("front") && j["front"].type == Json::Num) { I.hasFront = true; I.front = j["front"].n; } if (j.has("size")) { I.hasSize = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; } if (j.has("height")) { I.hasHeight = true; I.height = j["height"].n; }

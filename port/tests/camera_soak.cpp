@@ -9,7 +9,7 @@
 struct Leaf { double x, z, r, lo, hi, y; bool tent; };
 struct DrawnThings {
   CityData cd; std::unique_ptr<City> city; std::set<std::pair<int, int>> avail, in; std::map<std::pair<int, int>, std::vector<Leaf>> at; std::map<std::pair<int, int>, TileData> raw;
-  DrawnThings(const std::string& root, const std::string& n) { cd.setup(root, n); loadStyles(root + "/src/city/styles.json"); city.reset(new City(cd.index, cd.regions, root + "/public/cities/" + n + "/v3/")); for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); }
+  DrawnThings(const std::string& root, const std::string& n) { cd.setup(root, n); loadStyles(root + "/src/city/styles.json"); city.reset(new City(cd.index, cd.profile, root + "/public/cities/" + n + "/v3/")); for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); }
   static void shape(int form, double& r, double& lo) {   // tools: leaves of the models' finest level, 3 % lowest and 90 % widest, as shares of the height
     static const std::map<std::string, std::pair<double, double>> M = {{"plane", {.30, .36}}, {"laurel", {.27, .32}}, {"ficus", {.33, .55}}, {"myrtle", {.46, .36}}, {"olive", {.38, .36}}, {"bottlebrush", {.37, .30}}, {"plum", {.28, .37}}, {"blossom", {.27, .36}}, {"pear", {.26, .45}}, {"eucalyptus", {.31, .51}}, {"pine", {.20, .55}}, {"cypress", {.33, .29}}, {"ficusGiant", {.35, .59}}, {"columnar", {.08, .15}}, {"weeping", {.5, .30}}, {"canary", {.3, .75}}, {"fan", {.12, .85}}, {"queen", {.15, .8}}, {"spiky", {.15, .7}}, {"windmill", {.12, .75}}};
     const auto i = M.find(veg::formOf(form)); r = i == M.end() ? .32 : i->second.first; lo = i == M.end() ? .35 : i->second.second;

@@ -87,7 +87,7 @@ void waitWorker(Impl& m, const std::string& what) {
 void cityLines(RidePort* r, const std::string& city) {
   Impl& m = *r->I;
   snap::Lines L;
-  snap::regionLines(L, m.ground.city->region);
+  snap::regionLines(L, geo::Json::parse(geo::cityReadFile(geo::profile::pathOf(m.root, m.buildCity.city))));
   snap::lightLines(L, city);
   snap::tourLines(L, city);
   snap::viewpointLines(L, m.region, *m.rideCity.proj);

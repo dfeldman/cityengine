@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <set>
 #include "compare.hpp"
+#include "profile/profile.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/model_walks.hpp"
 #include "terrain_tweaks.hpp"
@@ -19,9 +20,8 @@ int main(int argc, char** argv) {
   std::ifstream gf("port/golden/out/model-walks-" + city + ".jsonl");
   if (!gf) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
-  const std::string rid = index["region"].type == Json::Str ? index["region"].s : "";
-  const std::vector<ModelWalkSpec> specs = modelWalkSpecs(regionField(regions, rid, "modelWalks"));
+  const ProfilePtr profile = profile::load(".", city);
+  const std::vector<ModelWalkSpec>& specs = profile->ground.modelWalks;
   const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
   const LevelAt levelAt = modelLevelAt(specs, proj);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};

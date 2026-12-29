@@ -77,7 +77,7 @@ void BoatsBuilder::init(const geo::CityData& cd, geo::City& city) {
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().boats && !envOn("GP_NOBOATS") && !envOn("GP_NOEXTRAS");
   if (!m.on) return;
-  if (cd.regionId == "paris") {
+  if (geo::profile::isParisLook(*cd.profile)) {
     m.lib = geo::boats::parisBoats(); m.haveLib = true;
     if (cd.proj) {  // game.ts:1083 the boats hand-placed off aerials, projected from the city origin
       try {
@@ -92,7 +92,7 @@ void BoatsBuilder::init(const geo::CityData& cd, geo::City& city) {
         }
       } catch (const std::exception&) {}
     }
-  } else if (cd.regionId == "san-francisco") { m.lib = geo::boats::sfBoats(); m.haveLib = true; }
+  } else if (geo::profile::isSanFranciscoLook(*cd.profile)) { m.lib = geo::boats::sfBoats(); m.haveLib = true; }
   if (!m.haveLib) m.on = false;
 }
 
@@ -107,7 +107,7 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   if (terrain.walls()) in.wallLandSide = [&terrain](double x, double z) { return terrain.walls()->side(x, z, terrain.stepAt(x, z)) == 1; };
   std::vector<cityport::OwnBoat> mine;
   if (ownBoats()) in.take = [&mine, &m](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
-    std::string kd = q.kind; if (m.cd && m.cd->proj && m.cd->regionId == "san-francisco") {
+    std::string kd = q.kind; if (m.cd && m.cd->proj && geo::profile::isSanFranciscoLook(*m.cd->profile)) {
       for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point p = m.cd->proj->toLocal(geo::LatLon{s.lat, s.lon}); if (std::hypot(p.x - q.x, p.z - q.z) < (s.kind == geo::boatfleet::TAJ ? 9 : 25)) return 1.0; }   // OSM's outline of a ship shipBerths() has
       const geo::Point w = m.cd->proj->toLocal(geo::LatLon{37.862, -122.4905}); if (q.x < w.x && q.z > w.z && (kd == "sailboat" || kd == "motorYacht") && (int64_t)std::llround(std::fabs(q.seed)) % 7) kd = "houseboat"; }   // Waldo Point: narrow outlines too are homes
     const int k = ownKind(kd, q.L, q.seed); if (k < 0) return std::nullopt;
@@ -215,8 +215,8 @@ struct BoatFleet::Impl {
 
 /** which water this is and how high it stands (water_kind.h): the sea's level, or the Seine's where its middle line crosses the first of these tiles that has it */
 static void whichWater(const geo::CityData& cd) {
-  WATER_BAY = cd.regionId == "san-francisco" ? 1.f : 0.f; WATER_TOP = 1e5f;
-  if (cd.regionId != "paris") { if (cd.index["sea"].type == geo::Json::Num) WATER_TOP = (float)cd.index["sea"].n; return; }
+  WATER_BAY = geo::profile::isSanFranciscoLook(*cd.profile) ? 1.f : 0.f; WATER_TOP = 1e5f;
+  if (!geo::profile::isParisLook(*cd.profile)) { if (cd.index["sea"].type == geo::Json::Num) WATER_TOP = (float)cd.index["sea"].n; return; }
   try {
     const geo::Json rj = geo::Json::parse(geo::cityReadFile(cd.root + "/public/cities/" + cd.city + "/v3/river.json")); const auto& q = rj["points"].a; const size_t n = q.size() / 2;
     for (int k = 0; k < 9 && n; k++) {
@@ -230,15 +230,15 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   m.on = gq::cfg().boats && !envOn("GP_NOBOATS"); whichWater(cd); if (envOn("GP_BOATLOG")) std::fprintf(stderr, "BOATWATER bay %.0f, level %.2f\n", WATER_BAY.load(), WATER_TOP.load());
   if (!m.on) return;
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
-  if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->bay = cd.regionId == "san-francisco"; m.own->start();
+  if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->bay = geo::profile::isSanFranciscoLook(*cd.profile); m.own->start();
     if (m.own->bay && cd.proj) for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point q = cd.proj->toLocal(geo::LatLon{s.lat, s.lon}); OwnBoat o; o.kind = s.kind; o.x = q.x; o.z = q.z; o.heading = s.bearing * M_PI / 180; o.seed = 1; m.ships.push_back(o); }
     struct L { double lat, lon, r; int n; }; static const L PARIS[] = {{48.8655, 2.2635, 520, 14}, {48.8318, 2.4140, 330, 10}, {48.8125, 2.1000, 700, 10}}, BAY[] = {{37.7686, -122.4745, 260, 10}};   // the lower lake of the Bois de Boulogne, Daumesnil, Versailles' great canal; Stow Lake
-    if (cd.proj) for (const L* l = cd.regionId == "paris" ? PARIS : BAY, *e = cd.regionId == "paris" ? std::end(PARIS) : cd.regionId == "san-francisco" ? std::end(BAY) : BAY; l < e; l++) { const geo::Point q = cd.proj->toLocal({l->lat, l->lon}); m.lakes.push_back({q.x, q.z, l->r, l->n, {}}); } }
+    if (cd.proj) for (const L* l = geo::profile::isParisLook(*cd.profile) ? PARIS : BAY, *e = geo::profile::isParisLook(*cd.profile) ? std::end(PARIS) : geo::profile::isSanFranciscoLook(*cd.profile) ? std::end(BAY) : BAY; l < e; l++) { const geo::Point q = cd.proj->toLocal({l->lat, l->lon}); m.lakes.push_back({q.x, q.z, l->r, l->n, {}}); } }
   if (!gq::cfg().riverTraffic) { m.built = true; return; }
   const int cap = std::getenv("GP_BOATDENSE") ? 100000 : std::max(0, gq::cfg().boatCap);
   struct Spec { std::string name; std::vector<double> pts; std::vector<rt::BoatKind> fleet; };
   std::vector<Spec> specs;
-  if (cd.regionId == "paris") {
+  if (geo::profile::isParisLook(*cd.profile)) {
     try {  // river-traffic.ts riverLine: the Seine's centre line, where the bake has one
       // (test aid GP_RIVERFROM=<city>: that city's river line shifted onto this city's origin, so a mini city beside the Seine gets traffic)
       const char* from = std::getenv("GP_RIVERFROM");
@@ -254,7 +254,7 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
       s.fleet = rt::parisFleet();
       if (s.pts.size() >= 4) specs.push_back(std::move(s));
     } catch (const std::exception&) {}
-  } else if (cd.regionId == "san-francisco" && cd.proj) {
+  } else if (geo::profile::isSanFranciscoLook(*cd.profile) && cd.proj) {
     for (const rt::BayRoute& r : rt::sfRoutes()) {
       Spec s; s.name = r.name; s.fleet = r.fleet;
       for (const auto& ll : r.points) { const geo::Point q = cd.proj->toLocal({ll[0], ll[1]}); s.pts.push_back(q.x); s.pts.push_back(q.z); }

@@ -29,7 +29,7 @@ int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
 
   PackedTerrain pt; bool hasT = false;
@@ -45,9 +45,7 @@ int main(int argc, char** argv) { tsGround();
   terrain.setGrade([&](double x, double z) { return grade.at(x, z); });
   terrain.grass = [&](double x, double z, double r) { return grade.grassAt(x, z, r); };
   terrain.setCut([&](double x, double z) { return grade.cutAt(x, z); });
-  const std::string rid = index["region"].type == Json::Str ? index["region"].s : "";
-  std::vector<TerrainTweakSpec> specs = levelPlanTweaks(regionField(regions, rid, "levelPlans"));
-  { auto more = specsFromJson(regionField(regions, rid, "terrainTweaks")); specs.insert(specs.end(), more.begin(), more.end()); }
+  const std::vector<TerrainTweakSpec>& specs = profile->ground.tweaks;
   if (index["origin"].type == Json::Obj) {
     Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
     terrain.setTweaks(prepareTweaks(specs, proj, [&](double x, double z) { return terrain.rawHeightAt(x, z); }));

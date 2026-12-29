@@ -15,7 +15,7 @@ int main(int argc, char** argv) {
   const std::string name = argv[1], root = std::getenv("ENGINE_REPO");
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); std::vector<std::pair<int, int>> want; for (const Json& t : cd.index["tiles"].a) want.push_back({(int)t["tx"].n, (int)t["ty"].n});
-  const std::string dir = root + "/public/cities/" + name + "/v3"; City city(cd.index, cd.regions, dir + "/"); const footlow::Table* tab = footlow::tableOf(dir + "/");
+  const std::string dir = root + "/public/cities/" + name + "/v3"; City city(cd.index, cd.profile, dir + "/"); const footlow::Table* tab = footlow::tableOf(dir + "/");
   ride::CityFreeWorld world([&](double x, double z) { return city.terrain->heightAt(x, z); }); std::map<double, PackedEdge> E; std::map<double, std::vector<std::pair<double, double>>> at;   // node: (edge, its height there)
   for (size_t i = 0; i < want.size(); i += 64) { std::vector<std::pair<int, int>> need(want.begin() + i, want.begin() + std::min(want.size(), i + 64)); for (auto& lt : cd.readSome(need)) if (lt.present) { for (auto& e : lt.t.edges) if (onSurface(e)) E.emplace(e.id, e); city.ingest(lt.t); bool some = false; for (auto& e : lt.t.edges) some = some || tab->count((long long)e.id); if (some) world.add(ride::makeFreeTile(lt.t)); } }
   ride::RideGraph g = ride::loadRide(dir); std::map<double, std::vector<std::pair<const ride::RideEdge*, const ride::OverEntry*>>> over; for (auto& e : g.edgeList) for (auto& o : e.over) over[o.id].push_back({&e, &o});

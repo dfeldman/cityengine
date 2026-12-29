@@ -92,18 +92,6 @@ inline Catalogue loadCatalogue(const Json& j) {
   return c;
 }
 
-/** the region's `roadSigns` (region.ts:289 own ?? base): the catalogue id and whether the city has kerb parking; false = the region has none */
-struct RegionSigns { bool on = false; std::string catalogue; bool parking = false; };
-inline RegionSigns regionSigns(const Json& regions, const std::string& rid) {
-  RegionSigns r;
-  const Json* v = regions.find("default");
-  const Json* own = rid.empty() ? nullptr : regions.find(rid);
-  const Json* rs = v ? v->find("roadSigns") : nullptr;
-  if (own && own->find("roadSigns")) rs = own->find("roadSigns");
-  if (rs && rs->type == Json::Obj) { r.on = true; r.catalogue = (*rs)["catalogue"].s; r.parking = (*rs)["parking"].b; }
-  return r;
-}
-
 /** spec.ts facesFor: the faces for a situation; for `midblock`, `parking` ones only where `parking` is true */
 inline std::vector<const Face*> facesFor(const Catalogue& cat, const std::string& use, bool parking = true) {
   std::vector<const Face*> out;

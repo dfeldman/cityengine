@@ -1,5 +1,6 @@
 {
   "extends": "united-states",
+  "facade": {"historic": "brownstone"},
   "defaultLevels": {"residential": 4, "commercial": 5, "house": 3, "industrial": 2},
   "levelInference": {"maxLevels": 8},
   "pointFurniture": {"busStop": "plain", "metro": "nyc", "callBox": "nyc", "callBoxFill": 0.4, "bikeColour": "#1f6fb8"},

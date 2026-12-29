@@ -41,11 +41,8 @@ int main(int argc, char** argv) {
   loadHandLooks(readFile("src/city/paris-looks.json"));
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   if (index["origin"].type == Json::Obj) setHandOrigin({index["origin"]["lat"].n, index["origin"]["lon"].n});
-  const std::string rid = index["region"].type == Json::Str ? index["region"].s : "";
-  const sg::RegionSigns reg = sg::regionSigns(regions, rid);
-  const RegionLite rl = regionLite(regions, rid);
   const AtlasManifest atlas = AtlasManifest::fromJson(Json::parse(readFile("public/facades/atlas.json")));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const double T = index["tile"].n;
@@ -104,7 +101,7 @@ int main(int argc, char** argv) {
     for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) c = !c;
     return c;
   };
-  sg::Signs signs(head["city"].s, reg, junctions, {}, [](double, double) { return false; },
+  sg::Signs signs(head["city"].s, profile, junctions, {}, [](double, double) { return false; },
                   [&](double x, double z) { for (const auto& r : districts) if (inRing(r, x, z)) return true; return false; }, T);
   for (const Json& d : head["destinations"].a) signs.destinations.push_back({d["name"].s, d["x"].n, d["z"].n});
 
@@ -125,8 +122,8 @@ int main(int argc, char** argv) {
     const PackedBuilding& b = *bi->second;
     Ring ring; for (const XZ& p : unpackPoints(b.ring)) ring.push_back({p.x, p.z});
     Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops;
-    auto pal = reg.palettes.find(b.style);
-    const FacadePlan plan = planFacade(b.style, b.id, osm, pal == reg.palettes.end() ? nullptr : &pal->second);
+    auto pal = profile->buildings.palettes.find(b.style);
+    const FacadePlan plan = planFacade(b.style, b.id, osm, pal == profile->buildings.palettes.end() ? nullptr : &pal->second);
     const int k = (int)std::fmod(std::fabs(b.id), 35.0);
     RoofIn rs; if (!b.roof.empty()) rs.shape = b.roof; rs.height = b.roofHeight; rs.direction = b.roofDirection; rs.colour = V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]};
     std::vector<Ring> holes; for (const auto& h : b.holes) { Ring r; for (const XZ& p : unpackPoints(h)) r.push_back({p.x, p.z}); holes.push_back(r); }
@@ -134,7 +131,7 @@ int main(int argc, char** argv) {
     recordWalls(&drawn);
     setWallGround(nullptr);
     MeshBuilder out;
-    buildBuilding(out, ring, plan, atlas, b.id, HEIGHT(ring[0].x, ring[0].z) + 0.16, rs, &*rl.roofscape,
+    buildBuilding(out, ring, plan, atlas, b.id, HEIGHT(ring[0].x, ring[0].z) + 0.16, rs, &profile->buildings.roofscape,
                   [&](int i) { return STREETS[(size_t)((k + i) % 5)]; }, holes,
                   [&](int i) -> std::vector<Arch> {
                     if ((k + i) % 7 != 3) return {};
@@ -147,7 +144,7 @@ int main(int argc, char** argv) {
     return &*(asked[id] = std::move(drawn));
   };
 
-  sg::Atlases A(reg);
+  sg::Atlases A(*profile);
   long tilesN = 0, tris = 0, nSigns = 0, nProj = 0, nPlaques = 0, nNamed = 0;
   std::vector<std::string> built;
   for (size_t li = 1; li + 1 < lines.size(); li++) {

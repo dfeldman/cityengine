@@ -555,33 +555,6 @@ inline TextAtlas wordAtlas() { return TextAtlas(Draw::Word, WORD_PAGE_W, WORD_PA
 inline TextAtlas plateAtlas(const std::string& textHex) { return TextAtlas(Draw::Plate, PLATE_PAGE, PLATE_PAGE, PLATE_W, PLATE_H, 2, hexColour(textHex), false); }  // signs.ts:1091
 inline TextAtlas bladeAtlas() { return TextAtlas(Draw::Blade, BLADE_PAGE, BLADE_PAGE, BLADE_W, BLADE_H, 3, {0.96, 0.96, 0.94}, true); }  // signs.ts:1198
 
-/** the region's sign settings (region.ts) */
-struct RegionSigns {
-  std::string shopNames = "en", streetSigns = "none", roadPaint;
-  std::string plateFill = "#3b2f27", plateText = "#e6d9b8";
-  std::map<std::string, std::vector<Palette>> palettes;
-};
-inline RegionSigns regionSigns(const Json& regions, const std::string& rid) {
-  RegionSigns r;
-  const Json* base = regions.find("default");
-  const Json* own = rid.empty() ? nullptr : regions.find(rid);
-  auto pick = [&](const char* f) -> const Json* { const Json* v = own ? own->find(f) : nullptr; if (v && !v->isNull()) return v; v = base ? base->find(f) : nullptr; return v && !v->isNull() ? v : nullptr; };
-  if (const Json* v = pick("shopNames"); v && v->type == Json::Str) r.shopNames = v->s;
-  if (const Json* v = pick("streetSigns"); v && v->type == Json::Str) r.streetSigns = v->s;
-  if (const Json* v = pick("roadPaint"); v && v->type == Json::Str) r.roadPaint = v->s;
-  for (const Json* src : {base, own}) {  // { ...base.landmarkPlate, ...own.landmarkPlate }
-    const Json* lp = src ? src->find("landmarkPlate") : nullptr;
-    if (!lp || lp->type != Json::Obj) continue;
-    if (const Json* v = lp->find("fill"); v && v->type == Json::Str) r.plateFill = v->s;
-    if (const Json* v = lp->find("text"); v && v->type == Json::Str) r.plateText = v->s;
-  }
-  for (const Json* src : {base, own}) {
-    const Json* ps = src ? src->find("palettes") : nullptr;
-    if (ps && ps->type == Json::Obj) for (auto& kv : ps->o) r.palettes[kv.first] = palettesFromJson(kv.second);
-  }
-  return r;
-}
-
 struct Arm { std::string name; double bearing = 0, width = 0, walk = 0; };
 struct SignedJunction { XZ at{0, 0}; std::vector<Arm> arms; };  // signs.ts:301
 struct Destination { std::string name; double x = 0, z = 0; };
@@ -593,9 +566,9 @@ struct Atlases {
   TextAtlas words = wordAtlas();
   TextAtlas plates;
   std::optional<TextAtlas> way;
-  explicit Atlases(const RegionSigns& reg) : plates(plateAtlas(reg.plateText)) {
-    if (reg.streetSigns == "plaque") corners = plaqueAtlas();
-    else if (reg.streetSigns == "blade") corners = bladeAtlas();
+  explicit Atlases(const Profile& profile) : plates(plateAtlas(profile.signs.plateText)) {
+    if (profile.signs.streets == "plaque") corners = plaqueAtlas();
+    else if (profile.signs.streets == "blade") corners = bladeAtlas();
   }
   void release(const std::string& k) { shops.release(k); if (corners) corners->release(k); words.release(k); plates.release(k); }
 };
@@ -869,9 +842,9 @@ inline Tint KIND_COLOUR(const std::string& k) {
   return {0.45, 0.47, 0.5};
 }
 // signs.ts:1097 the plates and totems of the named buildings in one tile
-inline int landmarkPlates(TextAtlas& atlas, const std::string& owner, const RegionSigns& reg, const std::vector<const PackedLandmark*>& list,
+inline int landmarkPlates(TextAtlas& atlas, const std::string& owner, const Profile& profile, const std::vector<const PackedLandmark*>& list,
                           const HeightAt& heightAt, std::vector<SignMesh>& meshes) {
-  const Tint tint = hexColour(reg.plateFill);
+  const Tint tint = hexColour(profile.signs.plateFill);
   PageOut pages;
   int shown = 0;
   for (const PackedLandmark* l : list) {
@@ -1155,7 +1128,7 @@ using WallsOf = std::function<const std::vector<DrawnWall>*(double)>;
 
 // signs.ts:396
 struct Signs {
-  RegionSigns reg;
+  ProfilePtr profile;
   std::set<double> noSign;
   std::vector<Invented> invented, chinatown, wharf;
   std::function<bool(double, double)> inPark;
@@ -1165,12 +1138,12 @@ struct Signs {
   double TILE = 200;
 
   // signs.ts:440
-  Signs(const std::string& cityId, const RegionSigns& r, const std::vector<SignedJunction>& junctions, std::set<double> noSign_ = {},
+  Signs(const std::string& cityId, ProfilePtr of, const std::vector<SignedJunction>& junctions, std::set<double> noSign_ = {},
         std::function<bool(double, double)> inPark_ = {}, std::function<bool(double, double)> zh = {}, double tile = 200)
-      : reg(r), noSign(std::move(noSign_)), inPark(std::move(inPark_)), inChinatown(std::move(zh)), TILE(tile) {
+      : profile(std::move(of)), noSign(std::move(noSign_)), inPark(std::move(inPark_)), inChinatown(std::move(zh)), TILE(tile) {
     uint32_t seed = 0x5eed;
     for (uint16_t ch : utf16(cityId)) seed = (seed ^ ch) * 0x01000193u;
-    invented = inventShopNames(reg.shopNames, INVENTED, seed);
+    invented = inventShopNames(profile->locale.language, INVENTED, seed);
     chinatown = inventShopNames("zh", 120, seed ^ 0x2au);
     wharf = inventShopNames("wharf", 120, seed ^ 0x3bu);
     for (const SignedJunction& j : junctions) junctionsIn[jsNumberToString(std::floor(j.at.x / TILE)) + "," + jsNumberToString(std::floor(j.at.z / TILE))].push_back(j);
@@ -1224,7 +1197,7 @@ struct Signs {
     if (auto it = junctionsIn.find(k); it != junctionsIn.end())
       for (const SignedJunction& j : it->second) if (!(inPark && inPark(j.at.x, j.at.z))) js.push_back(&j);
     if (A.corners && (!js.empty() || (near.places && !near.places->empty()))) {
-      if (reg.streetSigns == "plaque") {
+      if (profile->signs.streets == "plaque") {
         // With real shops: a tile hangs the plates of its OWN houses, whichever junction they belong to: only their walls are known for certain (a neighbour's may not be built yet, and the plate then lay on
         // his shop). At the corner on free stone 2.4 to 3.5 m up; where a shop fills it, over the fascia; else none (wall_taken.hpp: never on glass, a sign or a ledge).
         const bool real = near.places && !near.places->empty(); std::vector<const SignedJunction*> round = js;
@@ -1263,7 +1236,7 @@ struct Signs {
     }
     std::vector<const PackedLandmark*> lms;
     if (near.landmarks) for (const PackedLandmark& l : *near.landmarks) if (!noSign.count(l.id)) lms.push_back(&l);
-    c.named = landmarkPlates(A.plates, k, reg, lms, heightAt, R.meshes);
+    c.named = landmarkPlates(A.plates, k, *profile, lms, heightAt, R.meshes);
 
     static const std::vector<PackedPoi> none;
     const bool real = near.places && !near.places->empty();  // pois.bin's places claim bays first; the tile's own only fill in after
@@ -1286,15 +1259,15 @@ struct Signs {
       if (pi == plans.end()) {
         const PackedBuilding& b = *bi->second;
         Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight; osm.noShops = b.noShops; osm.tiny = tinyHouse(b);
-        auto pal = reg.palettes.find(b.style);
-        pi = plans.emplace(id, planFacade(b.style, b.id, osm, pal == reg.palettes.end() ? nullptr : &pal->second)).first;
+        auto pal = profile->buildings.palettes.find(b.style);
+        pi = plans.emplace(id, planFacade(b.style, b.id, osm, pal == profile->buildings.palettes.end() ? nullptr : &pal->second)).first;
       }
       return &*pi->second;
     };
     std::set<double>& waitFor = R.waitFor;
     std::set<double> signed_;
     std::vector<Hung>& hung = R.hung;
-    const bool french = reg.roadPaint == "paris";
+    const bool french = profile::isParisLook(*profile);
     std::map<const DrawnWall*, std::vector<WallObstacle>> onWall;
     struct Settled { Spot spot; BoardSlot slot; };
     auto settle = [&](const DrawnWall& w, double t, double width, double building) -> std::optional<Settled> {
@@ -1321,7 +1294,7 @@ struct Signs {
     if (real) {
       const PoiClaim& K = POI_CLAIM;
       auto ownIt = [&](const PackedBuilding& b) { const XZ mid = centreOf(b); return inTile(mid.x, mid.z); };
-      if (!near.fronts) workedOut = poi_fronts::decide(*near.places, near.buildings, open(), reg.palettes, ownIt);
+      if (!near.fronts) workedOut = poi_fronts::decide(*near.places, near.buildings, open(), profile->buildings.palettes, ownIt);
       struct Front { const PackedBuilding* b; };
       std::vector<Front> fronts; std::vector<std::vector<const pois::Poi*>> wants;
       for (const poi_fronts::Front& f : near.fronts ? *near.fronts : workedOut) {

@@ -38,8 +38,8 @@ inline std::array<double, 3> rgb(const std::string& h) {  // fringe.ts:`rgb`
   return {d(1), d(3), d(5)};
 }
 
-/** fringe.ts:massing — Plain massing, walls in the style's far page, roofs in its own, for buildings seen from afar. `reg` supplies roadPaint and palettes (RegionLite). */
-inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const RegionLite& reg, const std::function<double(double, double)>& heightAt, bool merge,
+/** fringe.ts:massing — Plain massing, walls in the style's far page, roofs in its own, for buildings seen from afar. `profile` supplies the look and palettes (RegionLite). */
+inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Profile& profile, const std::function<double(double, double)>& heightAt, bool merge,
                                        const std::function<int(const std::string&, const std::string&)>& pageLayer, const std::string& tag) {
   std::vector<NamedMesh> done;
   if (list.empty()) return done;
@@ -52,13 +52,13 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Re
     if (ringXZ.size() < 3) continue;
     Ring ring; for (auto& p : ringXZ) ring.push_back({p.x, p.z});
     // a building with no style takes the region's first, rather than throwing out of the frame loop
-    if (f.style.empty() || (!reg.palettes.count(f.style) && !BY_ID.count(f.style))) f.style = "sfapartment";
+    if (f.style.empty() || (!profile.buildings.palettes.count(f.style) && !BY_ID.count(f.style))) f.style = "sfapartment";
     const std::vector<Palette>* palettes = areaPalettes(ring[0].x, ring[0].z, f.style);
-    if (!palettes) { auto it = reg.palettes.find(f.style); if (it != reg.palettes.end()) palettes = &it->second; }
+    if (!palettes) { auto it = profile.buildings.palettes.find(f.style); if (it != profile.buildings.palettes.end()) palettes = &it->second; }
     if (!palettes) palettes = &style(f.style).palettes;
     // the palette the near city gives it (facade.ts planFacade), so a building does not change colour as its tile loads
     const Palette pal = paletteFor(f.id, *palettes);
-    const bool paris = reg.roadPaint == "paris";
+    const bool paris = profile::isParisLook(profile);
     std::string wallHex = pal.wall;
     if (auto hl = handLook(f.id, std::nullopt); hl && hl->palette && hl->palette->has("wall") && (*hl->palette)["wall"].type == Json::Str) wallHex = (*hl->palette)["wall"].s;
     if (!f.wall.empty()) wallHex = f.wall;

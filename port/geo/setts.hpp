@@ -12,7 +12,7 @@ TUNE(double, QUARTER, 170);      // m: streets this near each other have the sam
 TUNE(double, OLD_SHARE, 0.34);   // the share of Paris quarters with old, bigger setts
 TUNE(double, ARC_SHARE, 0.70);   // of the squares guessed to be setts, those in arcs; the rest slantwise
 inline double code(int k) { return 0.46 + 0.004 * k; }
-inline bool paris(const City& c) { return c.region["viaduct"].type == Json::Str && c.region["viaduct"].s == "paris"; }
+inline bool paris(const City& c) { return profile::isParisLook(*c.profile); }
 /** a street's setts, by the place */
 inline int street(const City& c, double x, double z) {
   if (!paris(c)) return 5;

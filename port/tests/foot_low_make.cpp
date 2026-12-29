@@ -20,7 +20,7 @@ int main(int argc, char** argv) {
   const std::string name = argc > 1 ? argv[1] : "san-francisco", root = std::getenv("ENGINE_REPO");
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); std::vector<std::pair<int, int>> want; for (const Json& t : cd.index["tiles"].a) want.push_back({(int)t["tx"].n, (int)t["ty"].n});
-  City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
+  City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);
   std::map<double, PackedEdge> E; std::vector<PackedRail> rails;
   for (size_t i = 0; i < want.size(); i += 64) { std::vector<std::pair<int, int>> need(want.begin() + i, want.begin() + std::min(want.size(), i + 64)); for (auto& lt : cd.readSome(need)) if (lt.present) { for (auto& e : lt.t.edges) if (onSurface(e)) E.emplace(e.id, e); for (auto& r : lt.t.rails) rails.push_back(r); for (auto& e : lt.t.edges) if (e.foot && e.ramp && !e.bridge && e.heights && !e.authored && !e.onModel) { e.heights.reset(); e.ramp = false; }   // the ground without the banks that carry these ramps
     city.ingest(lt.t); } }
@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
     if (!got) std::printf("WARNING %s: no bridge within %.0f m of %s\n", h.id.c_str(), MATCH, q[1].c_str()); else { h.edge = got->id; std::printf("HAND\t%s\tedge %.0f\toff %.1f m\t%s\n", h.id.c_str(), got->id, best, got->foot ? "foot" : "road (not used)"); if (got->foot) hand.push_back(h); } } }
   const auto handOf = [&](double id) -> const Hand* { for (auto& h : hand) if (h.edge == id) return &h; return nullptr; };
   const auto G = [&](double x, double z) { return city.terrain->heightAt(x, z); };
-  const auto lv = waterLevels(city.water, G, city.region["riverDrop"].num(0));
+  const auto lv = waterLevels(city.water, G, city.profile->water.riverDrop);
   std::map<std::pair<int, int>, std::vector<int>> wg; const double C = 50; for (size_t k = 0; k < city.water.size(); k++) { double a = 1e9, b = -1e9, c = 1e9, d = -1e9; const Flat& r = city.water[k].ring; for (size_t i = 0; i < r.size(); i += 2) { a = std::min(a, r[i]); b = std::max(b, r[i]); c = std::min(c, r[i+1]); d = std::max(d, r[i+1]); } for (int x = std::floor(a / C); x <= std::floor(b / C); x++) for (int z = std::floor(c / C); z <= std::floor(d / C); z++) wg[{x, z}].push_back((int)k); }
   const auto wet = [&](double x, double z) { auto it = wg.find({(int)std::floor(x / C), (int)std::floor(z / C)}); if (it != wg.end()) for (int k : it->second) if (inR(city.water[k].ring, x, z)) { bool h = false; for (auto& q : city.water[k].holes) h = h || inR(q, x, z); if (!h) return k; } return -1; };
   struct Seg { const PackedEdge* e; const PackedRail* r; size_t j; }; std::map<std::pair<int, int>, std::vector<Seg>> sg;

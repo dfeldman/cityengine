@@ -53,12 +53,12 @@ void scriptPart(geo::MeshBuilder& lines, const std::string& key, TileGround& out
 }
 void GoodsBuilder::tile(const geo::CityData& cd, geo::City& city, const std::string& root, const std::string& key, int tx, int tz, const std::map<double, std::vector<geo::DrawnWall>>& walls, TileGround& out) {
   static const bool off = flag("GP_NOGOODS"), log = flag("GP_GOODSLOG"); if (off) return;
-  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + (cd.regionId == "paris" ? "paris-centre" : "san-francisco") + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
+  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + (geo::profile::isParisLook(*cd.profile) ? "paris-centre" : "san-francisco") + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
   bool any = false; for (const auto& w : walls) for (const auto& d : w.second) any = any || !d.spans.empty(); if (!any) return;
   const geo::TileData* own = cd.tileAt(key); if (!own) return;
   std::vector<geo::PackedEdge> edges; std::vector<const geo::PackedEdge*> refs; std::set<double> once;
   for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const geo::TileData* t = cd.tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : t->edges) if (once.insert(e.id).second) { edges.push_back(e); refs.push_back(&e); }
-  geo::Terrain& te = *city.terrain; const auto ground = [&te](double x, double z) { return te.heightAt(x, z) + 0.15; }; const gg::Streets st(edges); const bool paris = cd.regionId == "paris";
+  geo::Terrain& te = *city.terrain; const auto ground = [&te](double x, double z) { return te.heightAt(x, z) + 0.15; }; const gg::Streets st(edges); const bool paris = geo::profile::isParisLook(*cd.profile);
   std::vector<std::array<double, 3>> there; if (furn::on() && !flag("GP_NOGREENS")) for (const auto& m : geo::greens::places(*own, refs, [&te](double x, double z) { return te.heightAt(x, z); }).marks) if (m.kind < geo::fine::GREEN + geo::greens::WEED) there.push_back({m.x, m.z, .3});   // the pots before the shops (terraces_port.cpp stands them there by the same rule)
   const auto taken = [&](double x, double z, double r) { for (const auto& q : there) if (std::hypot(q[0] - x, q[1] - z) < r + q[2]) return true; return false; };
   gg::Laid L; 

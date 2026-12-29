@@ -751,7 +751,7 @@ inline void gardenSection(City& c, TileBuild& T, FurnitureOut& F) {
     const auto lawn = ringOf(a.ring);
     for (const auto& r : parks) if (gd::ringHas(r, lawn[0].x, lawn[0].z)) { g->lawnEdge(furniture, lawn, T.tx, T.tz); break; }
   }
-  if (c.index["region"].type == Json::Str && c.index["region"].s == "paris") {
+  if (profile::isParisLook(*c.profile)) {
     gd::SquareGround sg;
     for (const AreaIn* a : parkAreas) { gd::SquareGround::Park p; p.ring = ringOf(a->ring); for (const Flat& h : a->holes) p.holes.push_back(ringOf(h)); sg.parks.push_back(std::move(p)); }
     for (const AreaIn& a : areasHere) if (a.kind != "park" && a.kind != "grass") sg.closed.push_back(ringOf(a.ring));

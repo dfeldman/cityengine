@@ -24,9 +24,8 @@ int main(int argc, char** argv) {
   loadHandLooks(readFile("src/city/paris-looks.json"));
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   if (index["origin"].type == Json::Obj) setHandOrigin({index["origin"]["lat"].n, index["origin"]["lon"].n});
-  const RegionLite region = regionLite(regions, index["region"].type == Json::Str ? index["region"].s : "");
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const double T = index["tile"].n;
   TileMap tiles;
@@ -66,7 +65,7 @@ int main(int argc, char** argv) {
     // buildArcades
     const auto [txd, tzd] = keyTile(k);
     const arcades::Rect4 rect{txd * T, tzd * T, (txd + 1) * T, (tzd + 1) * T};
-    const arcades::Result res = arcades::buildArcades(near.buildings, near.edges, HEIGHT, region, rect);
+    const arcades::Result res = arcades::buildArcades(near.buildings, near.edges, HEIGHT, *profile, rect);
     Json st = Json::object();
     st.set("arcades", res.stats.arcades); st.set("piers", res.stats.piers); st.set("dropped", res.stats.dropped); st.set("slid", res.stats.slid);
     st.set("lanterns", res.stats.lanterns); st.set("minClear", res.stats.minClear);

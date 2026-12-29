@@ -162,7 +162,7 @@ inline void drum(MeshBuilder& out) {
 // :155
 inline void dome(MeshBuilder& out) {
   // the lead, then the gold: ribs, a band at the spring, the trophies and garlands in each bay
-  Profile prof;
+  LatheProfile prof;
   for (int i = 0; i <= 12; i++) prof.push_back({DR(i / 12.0), DY(i / 12.0)});
   column_ts::lathe(out, 0, 0, prof, 36, LEAD);
   prism(out, 0, 0, 47.9, 48.5, 13, 36, GOLD, FIXED, 12.75, false);

@@ -42,7 +42,7 @@ inline void add(gp::TileGround& out, const std::string& name, const char* mat, c
 }
 inline void tile(gp::TileGround& out, geo::City& city, const geo::CityData& cd, const vp::VegTile& veg, const geo::TileData& td, const std::string& key, int tx, int tz, double T) {
   static const bool off = std::getenv("GP_NOEXTRAS") != nullptr; if (off || !nl::LIGHTS_ON || !gq::cfg().nightLights) return; const auto t0 = std::chrono::steady_clock::now(); const bool dark = lamps::wanted() > 0;
-  nl::In I; I.paris = city.regionId != "san-francisco"; I.x0 = tx * T; I.z0 = tz * T; I.T = T; I.areas = td.areas; for (const auto& f : out.terraceFronts) I.fronts.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], (int)f[8]});
+  nl::In I; I.paris = !geo::profile::isSanFranciscoLook(*city.profile); I.x0 = tx * T; I.z0 = tz * T; I.T = T; I.areas = td.areas; for (const auto& f : out.terraceFronts) I.fronts.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], (int)f[8]});
   if (cd.proj) for (const auto& p : nl::places(I.paris)) { const auto c = cd.proj->toLocal({p.lat, p.lon}); if (std::fabs(c.x - I.x0 - T / 2) < T / 2 + p.r + 10 && std::fabs(c.z - I.z0 - T / 2) < T / 2 + p.r + 10) I.always.push_back({c.x, c.z, p.r}); }
   if (!I.always.empty()) if (const auto* G = geo::gardenPlantOf(city)) if (const auto it = G->pieces.find(geo::City::key(tx, tz)); it != G->pieces.end()) for (const auto& p : it->second) if (p.y0 > 0) I.rows.push_back({p.a.x, p.a.z, p.b.x, p.b.z, p.w, p.y0, p.post});
   std::vector<const geo::Flat*> rings; std::set<double> once;

@@ -9,7 +9,7 @@ using namespace geo;
 int main(int argc, char** argv) {
   std::vector<std::string> cs(argv + 1, argv + argc); if (cs.empty()) cs = {"san-francisco", "paris-centre"}; int bad = 0;
   for (const std::string& c : cs) {
-    CityData cd; cd.load(".", c, 0, 0, 60); const std::string set = cd.regionId == "paris" ? "paris" : "sf"; std::vector<ad_plan::Ad> ads; std::map<std::string, std::vector<int>> by;
+    CityData cd; cd.load(".", c, 0, 0, 60); const std::string set = geo::profile::isParisLook(*cd.profile) ? "paris" : "sf"; std::vector<ad_plan::Ad> ads; std::map<std::string, std::vector<int>> by;
     const Json j = Json::parse(cityReadFile("src/city/affiches/" + set + ".json")); const auto str = [](const Json& e, const char* k) { const Json* v = e.find(k); return v && v->type == Json::Str ? v->s : std::string(); };
     for (const Json& e : j.a) { ads.push_back({str(e, "family"), str(e, "kind"), str(e, "topic")}); by[ads.back().family].push_back((int)ads.size() - 1); by[ads.back().family + ":" + ads.back().kind].push_back((int)ads.size() - 1); }
     ad_plan::Plan p, q; p.build(ads, set, cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n, cd.tiles); q.build(ads, set, p.lat0, p.lon0, cd.tiles); bool same = p.spots.size() == q.spots.size(); for (size_t i = 0; same && i < p.spots.size(); i++) same = p.spots[i].wear == q.spots[i].wear;

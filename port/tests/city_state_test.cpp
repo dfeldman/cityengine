@@ -1,4 +1,4 @@
-// Compares geo::City (city_state.hpp, BUILDSTEPS-MAP J0) with a fresh render/city.ts City: region(), the state ingest() leaves, the pure queries,
+// Compares geo::City (city_state.hpp, BUILDSTEPS-MAP J0) with a fresh render/city.ts City: the state ingest() leaves, the pure queries,
 // lightsIn, and the forget -> light re-ingest scenario. Golden: port/golden/city-state.mjs (needs the :5291 recorder server).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_state_test.cpp -o port/build/city_state_test
 //   port/build/city_state_test cite-mini      (run from the repo root; golden port/golden/out/city-state-<city>.jsonl)
@@ -104,11 +104,10 @@ int main(int argc, char** argv) { tsGround();
   std::string line;
   while (std::getline(gf, line)) { const Json j = Json::parse(line); G[j["sec"].s] = j["v"]; }
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = tsRegions(Json::parse(readFile("src/city/regions.json")));
+  const ProfilePtr profile = tsProfile(city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
-  City c(index, regions, dir);
+  City c(index, profile, dir);
 
-  cmp("region", want("region"), c.region);
   // the tiles, in the golden's order
   std::vector<std::string> order;
   for (const Json& k : want("meta")["order"].a) order.push_back(k.s);

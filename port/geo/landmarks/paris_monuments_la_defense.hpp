@@ -235,7 +235,7 @@ inline void domeImax(MeshBuilder& out, const Fit& fit) {
     const Rgb bar = hex("#b9d5d0");
     const double R = 19;
     const double yc = 27 - R;
-    Profile prof;
+    LatheProfile prof;
     for (int k = -3; k <= 9; k++) {
       const double p = (double(k) / 9) * (PI / 2);
       prof.push_back({std::max(0.05, jsCos(p) * R), yc + jsSin(p) * R});

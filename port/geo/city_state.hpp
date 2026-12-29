@@ -96,78 +96,6 @@ struct OSet {
   auto end() const { return items.end(); }
 };
 
-// ---- region.ts:269 region(id): the merged JSON, key order as the TS object literal (undefined keys are absent) ----
-inline Json jsSpread(const Json* a, const Json* b) {  // {...a, ...b}
-  Json out = Json::object();
-  for (const Json* s : {a, b}) if (s && s->type == Json::Obj) for (auto& kv : s->o) out.set(kv.first, kv.second);
-  return out;
-}
-inline Json regionMerged(const Json& all, const std::string& id) {
-  const Json* base = all.find("default");
-  const Json* own = id.empty() ? nullptr : all.find(id);
-  Json r = Json::object();
-  r.set("id", own ? id : std::string("default"));
-  auto pick = [&](const char* k) -> const Json* {  // own?.k ?? base.k
-    const Json* v = own ? own->find(k) : nullptr;
-    if (v && !v->isNull()) return v;
-    v = base ? base->find(k) : nullptr;
-    return v;
-  };
-  auto scalar = [&](const char* k) { const Json* v = pick(k); if (v) r.set(k, *v); };
-  auto spread = [&](const char* k) { r.set(k, jsSpread(base ? base->find(k) : nullptr, own ? own->find(k) : nullptr)); };
-  spread("palettes"); spread("furniture");
-  for (const char* k : {"crossings", "centreLine", "roadPaint", "hydrants", "hydrantPaint"}) scalar(k);
-  spread("park");
-  for (const char* k : {"signals", "streetWidth", "shopNames"}) scalar(k);
-  spread("defaultLevels"); spread("roofscape");
-  scalar("streetSigns");
-  {  // own?.roadSigns !== undefined ? own.roadSigns : base.roadSigns
-    const Json* v = own ? own->find("roadSigns") : nullptr;
-    if (!v) v = base ? base->find("roadSigns") : nullptr;
-    if (v) r.set("roadSigns", *v);
-  }
-  for (const char* k : {"awnings", "riverDrop", "riverLevel", "lowerQuays", "elevatedWalks", "footBridgeLayers", "ferryIslands", "pavedSquares", "courtSports",
-                        "wharfAprons", "brickStreets", "timeZone", "lanternStreets", "stripedStreets", "atGrade", "straightDecks", "rideFootBridges", "bareViaducts",
-                        "flatStreets", "levelGrounds", "surveyPins", "levelPlans", "deckZones", "bandExclude", "terrainTweaks", "retypeAreas", "modelWalks",
-                        "touristStrips", "rainbowCrossings", "rainbowStairs", "units", "streetPaint", "streetWidths", "shopDistricts", "stairways"}) scalar(k);
-  spread("pointFurniture"); spread("landmarkPlate");
-  for (const char* k : {"elevatedRailColour", "viaduct", "viaductStations"}) scalar(k);
-  {  // levelInference: {...base, ...own, types: {...base.types, ...own.types}}
-    const Json* bl = base ? base->find("levelInference") : nullptr;
-    const Json* ol = own ? own->find("levelInference") : nullptr;
-    Json li = jsSpread(bl, ol);
-    li.set("types", jsSpread(bl ? bl->find("types") : nullptr, ol ? ol->find("types") : nullptr));
-    r.set("levelInference", li);
-  }
-  return r;
-}
-
-// ---- model-walks.ts:18 modelLevelAt ----
-inline std::function<std::optional<double>(double, double)> modelLevelAt(const Json& specs, const Projection& proj) {
-  if (specs.type != Json::Arr || specs.a.empty()) return nullptr;
-  struct M { const Json* m; Point c; double cs, sn, lift; };
-  auto ms = std::make_shared<std::vector<M>>();
-  for (const Json& m : specs.a) {
-    const double r = (m["rotateDeg"].n * JS_PI) / 180;
-    ms->push_back({&m, proj.toLocal({m["at"][0].n, m["at"][1].n}), std::cos(r), std::sin(r), m["lift"].type == Json::Num ? m["lift"].n : 0.06});
-  }
-  auto keep = std::make_shared<Json>(specs);  // the M's point into this copy
-  for (size_t i = 0; i < ms->size(); i++) (*ms)[i].m = &keep->a[i];
-  return [ms, keep](double x, double z) -> std::optional<double> {
-    for (const M& q : *ms) {
-      const double dx = x - q.c.x, dz = z - q.c.z, lx = dx * q.cs - dz * q.sn, lz = dx * q.sn + dz * q.cs;
-      for (const Json& L : (*q.m)["levels"].a) {
-        const double x0 = L[0].n, x1 = L[1].n, z0 = L[2].n, z1 = L[3].n, ya = L[4].n, yb = L[5].n;
-        const bool alongX = L.size() > 6 && L[6].type == Json::Num && L[6].n != 0;
-        if (lx < x0 || lx > x1 || lz < z0 || lz > z1) continue;
-        const double t = alongX ? (lx - x0) / jsOr1(x1 - x0) : (lz - z0) / jsOr1(z1 - z0);
-        return (*q.m)["baseY"].n + ya + (yb - ya) * t + q.lift;
-      }
-    }
-    return std::nullopt;
-  };
-}
-
 // ---- small geometry (bridge-structures.ts:353,484; bridge-axis.ts:4,77; city.ts:7333; tiles.ts:188) ----
 inline bool insideEO(const std::vector<XZ>& r, double x, double z) {  // bridge-structures.ts:353 inside
   bool o = false;
@@ -371,8 +299,8 @@ class City {
  public:
   static constexpr double TILE = CITY_TILE_M;
   std::string repoRoot;
-  Json index, regions, region;  // region = regionMerged (region.ts)
-  std::string regionId;
+  Json index;
+  ProfilePtr profile;                                 // the kind of place it is (profile/profile.hpp); never null
   std::optional<Projection> proj;                     // pkg.origin
   PackedTerrain pt;
   std::unique_ptr<Terrain> terrain;
@@ -458,11 +386,9 @@ class City {
   std::function<void(const std::vector<XZ>&)> onBridgeOutline;  // city.ts:2370 (eachBridgeOutline)
 
   // `v3dir`: the bake's v3/ directory ("public/cities/<id>/v3/"), for the coarse ground's sidecar terrain.bin (tilestore.ts:17 readTerrainBin)
-  City(const Json& index_, const Json& regions_, const std::string& v3dir = "") : index(index_), regions(regions_) {
+  City(const Json& index_, ProfilePtr profile_, const std::string& v3dir = "") : index(index_), profile(std::move(profile_)) {
     // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
     if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
-    regionId = index["region"].type == Json::Str ? index["region"].s : "";
-    region = regionMerged(regions, regionId);
     if (index["origin"].type == Json::Obj) proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
     for (const Json& a : index["legacy"]["water"].a) {  // adaptIndex: water = legacy.water
       WaterBody w; for (const Json& v : a["ring"].a) w.ring.push_back(v.n);
@@ -493,13 +419,10 @@ class City {
       auto f = std::make_unique<squares::Field>(); Terrain* t = terrain.get(); f->paved = [this](double x, double z) { return pavedAt(x, z); }; f->step = [t](double x, double z) { return t->stepAt(x, z); };
       f->look = [t](double x, double z, double& off, double& raw) { bool s = false; raw = t->rawHeightAt(x, z); off = t->heightBase(x, z, s) - raw; return s; }; terrain->squares = std::move(f); }
     if (proj) {
-      std::vector<TerrainTweakSpec> specs = levelPlanTweaks(region["levelPlans"]);
-      { auto more = specsFromJson(region["terrainTweaks"]); specs.insert(specs.end(), more.begin(), more.end()); }
-      terrain->setTweaks(prepareTweaks(specs, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
-      for (const Json& r : region["retypeAreas"].a) {  // city.ts:2576
-        Retype t; t.from = r["from"].s; t.to = r["to"].s;
-        if (r["tint"].type == Json::Arr) t.tint = std::array<double, 3>{r["tint"][0].n, r["tint"][1].n, r["tint"][2].n};
-        for (const Json& ll : r["ring"].a) { const Point q = proj->toLocal({ll[0].n, ll[1].n}); t.ring.push_back(q.x); t.ring.push_back(q.z); }
+      terrain->setTweaks(prepareTweaks(profile->ground.tweaks, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
+      for (const profile::RetypeArea& r : profile->ground.retypes) {  // city.ts:2576
+        Retype t; t.from = r.from; t.to = r.to; t.tint = r.tint;
+        for (const LatLon& ll : r.ring) { const Point q = proj->toLocal(ll); t.ring.push_back(q.x); t.ring.push_back(q.z); }
         retypes.push_back(std::move(t));
       }
     }
@@ -509,7 +432,7 @@ class City {
       quayWalls.push_back(q);
     }
     if (WG_ON) { wallGround.reset(new WallGround(quayWalls)); if (!quayWalls.empty() || stepwall::on()) terrain->setWalls(wallGround.get()); }   // (port: also with none mapped, for step_walls.hpp)
-    if (!stepwall::mapped()) stepwall::setup(index);
+    if (!stepwall::mapped()) stepwall::setup(index, profile->traits.quays);
     if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
     // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),
     // and the seabed off those beaches held under the sea (game.ts:662 seaShore: beach-surf.ts seaClamp, the data's offshore sandbars)
@@ -519,7 +442,7 @@ class City {
       std::vector<size_t> riv;
       for (size_t i = 0; i < water.size(); i++) if (water[i].river) riv.push_back(i);
       if (!riv.empty()) {
-        const auto lv = waterLevels(water, [this](double x, double z) { return terrain->heightAt(x, z); }, region["riverDrop"].num(0));
+        const auto lv = waterLevels(water, [this](double x, double z) { return terrain->heightAt(x, z); }, profile->water.riverDrop);
         std::vector<WetBody> bodies;
         for (size_t i : riv) {
           const WaterBody& a = water[i];
@@ -589,7 +512,7 @@ class City {
   // city.ts:2113 onModelLevel
   bool onModelLevel(const PackedEdge& e) {
     if (!e.foot) return false;
-    if (!onModelTestSet) { onModelTestSet = true; onModelTest = proj ? modelLevelAt(region["modelWalks"], *proj) : nullptr; }
+    if (!onModelTestSet) { onModelTestSet = true; onModelTest = proj ? ride::modelLevelAt(profile->ground.modelWalks, *proj) : nullptr; }
     if (!onModelTest) return false;
     if (auto* v = onModelCache.find(e.id)) return *v;
     const auto ps = unpackPoints(e.points);
@@ -650,20 +573,20 @@ class City {
     ingested.add(t.key);
     TileOwn* mine = streetsForget ? &own[t.key] : nullptr;
     if (!t.plantings.empty()) plantingsIn.set(t.key, t.plantings);
-    if (region["viaduct"].type == Json::Str && region["viaduct"].s == "paris") addRailDecks(t);
+    if (profile->traits.quays) addRailDecks(t);
     {
       const auto [tx, tz] = keyTile(t.key);
       terrain->addTile(tx, tz, t.terrain); fileStepWalls(t.key, stepwall::find(t));
     }
     fileTileGrade(t);
-    const bool parisViaduct = region["viaduct"].type == Json::Str && region["viaduct"].s == "paris";
+    const bool quays = profile->traits.quays;
     for (const PackedBridge& b : t.bridges) {
       if (mine) { mine->bridges.push_back(b.id); bridgeRefs[b.id]++; }
       if (outlines.has(b.id)) continue;
       const auto ring = unpackXZ(b.ring);
       if (b.name && RAIL_ARCHES().count(*b.name) && !railLeaps.has(b.id)) railLeaps.set(b.id, ring);
       const bool bent = !straightOutline(ring) && !(b.name && *b.name == "Pont de l'Archev\xC3\xAA" "ch\xC3\xA9");  // FLARED_OUTLINES
-      if (bent && !parisViaduct) continue;
+      if (bent && !quays) continue;
       double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
       for (const XZ& q : ring) { x0 = std::min(x0, q.x); x1 = std::max(x1, q.x); z0 = std::min(z0, q.z); z1 = std::max(z1, q.z); }
       if (bent) bentOutlines.set(b.id, BentOutline{ring, x0, x1, z0, z1, false});
@@ -680,7 +603,7 @@ class City {
       if (whole.bore && !whole.foot) boresSeen.emplace(whole.id, whole);
       if (!onSurface(whole) || edgeSeen.has(whole.id)) continue;
       edgeSeen.add(whole.id);
-      const bool raised = isRaised(whole) && !(FLUSH_FOOT_RAMPS && parisViaduct && whole.foot && whole.ramp && !whole.bridge && whole.kind != "steps" && flushRamp(whole, false));
+      const bool raised = isRaised(whole) && !(FLUSH_FOOT_RAMPS && quays && whole.foot && whole.ramp && !whole.bridge && whole.kind != "steps" && flushRamp(whole, false));
       if (raised) raisedIds.add(whole.id);
       for (const PackedEdge& e : raised ? std::vector<PackedEdge>{whole} : splitLong(whole)) {
         bucket(edgesIn, e.points[0], e.points[1], e);
@@ -712,10 +635,10 @@ class City {
       if (f.kind == "signals") { signalGrid.getOrAdd(jsNumberToString(std::floor(f.x / 30)) + "," + jsNumberToString(std::floor(f.z / 30))).push_back(f); if (mine) mine->signals.push_back(f); }
       else { bucket(pointsIn, f.x, f.z, f); if (mine) mine->points.push_back({keyAt(f.x, f.z), f}); }
     }
-    if (regionId == "san-francisco") { const auto [tx, tz] = keyTile(t.key); for (const auto& s : kiosk_spots::SF) if (!s.mapped) { const auto [sx, sz] = kiosk_spots::at(*this, s.lat, s.lon); int nth = 0; for (const auto* q = kiosk_spots::SF; q != &s; q++) nth += !q->mapped && std::hypot((q->lat - s.lat) * 111000, (q->lon - s.lon) * 88000) < 30; const double along = 17 * (nth % 2 ? -1 : 1) * (1 + nth / 2), kx = sx + std::sin(s.bearing) * along, kz = sz + std::cos(s.bearing) * along; if (std::floor(kx / TILE) != tx || std::floor(kz / TILE) != tz) continue;   // (port) the city's own kiosks that OSM lacks, on the first named street of their corner
+    if (profile->modules.has("kiosk-spots")) { const auto [tx, tz] = keyTile(t.key); for (const auto& s : kiosk_spots::SF) if (!s.mapped) { const auto [sx, sz] = kiosk_spots::at(*this, s.lat, s.lon); int nth = 0; for (const auto* q = kiosk_spots::SF; q != &s; q++) nth += !q->mapped && std::hypot((q->lat - s.lat) * 111000, (q->lon - s.lon) * 88000) < 30; const double along = 17 * (nth % 2 ? -1 : 1) * (1 + nth / 2), kx = sx + std::sin(s.bearing) * along, kz = sz + std::cos(s.bearing) * along; if (std::floor(kx / TILE) != tx || std::floor(kz / TILE) != tz) continue;   // (port) the city's own kiosks that OSM lacks, on the first named street of their corner
       PackedFurniture k; k.x = kx; k.z = kz; k.kind = s.news ? "kiosk" : "column"; bucket(pointsIn, k.x, k.z, k); if (mine) mine->points.push_back({keyAt(k.x, k.z), k}); } }
     // a newsstand by every métro station (city.ts:2870), where the region has them
-    if (region["pointFurniture"]["kiosk"].type == Json::Str && region["pointFurniture"]["kiosk"].s == "paris") {
+    if (profile->pointFurniture.kioskByMetro) {
       const auto [tx, tz] = keyTile(t.key);
       std::vector<XZ> stands;
       for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
@@ -745,7 +668,7 @@ class City {
       }
       tramsIn.set(key(tx, tz), std::move(mine));
     }
-    if (parisViaduct) for (const PackedRail& r : t.rails) {
+    if (quays) for (const PackedRail& r : t.rails) {
       if (r.kind != "rail" || r.funicular) continue;
       const auto [tx, tz] = keyTile(t.key);
       for (size_t i = 2; i < r.points.size(); i += 2) {
@@ -999,7 +922,7 @@ class City {
     double raise = 0;
     for (const auto& q : v) raise = std::max(raise, t.heightAt(q[0], q[2]) - t.rawHeightAt(q[0], q[2]));
     if (raise < WT_WALL_FACE_RAISE) return false;
-    return !(region["viaduct"].type == Json::Str && region["viaduct"].s == "paris" && onOutline((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3));
+    return !(profile->traits.quays && onOutline((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3));
   }
 
   // ---- outlines and tracks (city.ts:2370-2470) ----

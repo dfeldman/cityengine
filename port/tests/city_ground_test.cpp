@@ -14,9 +14,9 @@ int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = tsRegions(Json::parse(readFile("src/city/regions.json")));
+  const ProfilePtr profile = tsProfile(city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
-  City c(index, regions, dir);
+  City c(index, profile, dir);
   for (const Json& t : index["tiles"].a) {
     std::ifstream f(dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json");
     if (!f) continue;

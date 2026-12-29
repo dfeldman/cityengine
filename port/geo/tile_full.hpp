@@ -49,22 +49,22 @@ struct TilePrep {
   void install(CityData& cd, const std::string& root, const std::string& cityId) {
     const std::string dir = root + "/public/cities/" + cityId + "/v3/";
     const Json index = Json::parse(cityReadFile(dir + "index.json"));
-    const Json regions = Json::parse(cityReadFile(root + "/src/city/regions.json"));
+    const ProfilePtr profile = profile::load(root, cityId);
     loadStyles(root + "/src/city/styles.json");
     loadSpecials(cityReadFile(root + "/data/appearance/specials.json"));
-    manifest = landmarkManifest(root + "/public/landmarks", cityId, index["region"].type == Json::Str ? index["region"].s : "");
+    manifest = landmarkManifest(root + "/public/landmarks", cityId, profile->id);
     park::loadParkRoads(cityReadFile(root + "/src/city/park-roads.json"));
-    prep.init(manifest, index, regions, index["tile"].n);
+    prep.init(manifest, index, *profile, index["tile"].n);
     installed = true;
-    golfOn = index["region"].type == Json::Str && index["region"].s == "san-francisco" && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
+    golfOn = profile->modules.has("golf") && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
     if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
     land::load(root + "/port/assets/land/" + cityId + ".txt", index["tile"].n);   // containers, masts (land.hpp)
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
-    const bool paris = index["region"].type == Json::Str && index["region"].s == "paris"; const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
+    const bool haussmann = profile->traits.haussmann, hillHouses = profile->traits.hillHouses, houseboats = profile->modules.has("houseboats"), paris = profile::isParisLook(*profile); const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
     { const char* e = std::getenv("GP_FRONTS"); FRONTS = !(e && std::string(e) == "0"); }   // richer fronts (front_styles.hpp)
     const auto cite = proj.toLocal({48.8550, 2.3470});
     const shoreland::Shore shore = shoreland::fromIndex(index);   // the land over the sea, the trails on the sand (shore_land.hpp)
-    cd.prepare = [this, shore, sea, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (paris) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (golfOn) { setAfloat(r, sea); const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); if (!paris) marin::trees(r, proj); return r; };
+    cd.prepare = [this, shore, sea, haussmann, hillHouses, houseboats, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (haussmann) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (houseboats) setAfloat(r, sea); if (golfOn) { const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); if (hillHouses) marin::trees(r, proj); return r; };
   }
 };
 
@@ -93,7 +93,7 @@ inline TileBuild buildTileFull(City& c, const std::string& k, FurnitureOut& F, s
     if (!furnitureError) throw;
     *furnitureError = e.what();  // the ground sections stand without their street mesh (a caller that can draw the rest)
   }
-  bankedge::tile(c, T); if (c.regionId == "san-francisco") { searim::wall(T, *c.terrain, City::TILE); searim::loosen(bankedge::PIECES); }      // (port: a low wall along drops, bank_edge.hpp; last, so that it sees what stands there already)
+  bankedge::tile(c, T); if (c.profile->traits.seaWall) { searim::wall(T, *c.terrain, City::TILE); searim::loosen(bankedge::PIECES); }      // (port: a low wall along drops, bank_edge.hpp; last, so that it sees what stands there already)
   return T;
 }
 

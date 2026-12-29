@@ -639,7 +639,7 @@ static void runPrim(const std::string& name, const Json& a, MeshBuilder& m) {
     const ColumnOpts o = a.size() > 6 ? toOpts(a[6]) : ColumnOpts{};
     if (name == "column") column(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), o); else classicalColumn(m, n(0), n(1), n(2), n(3), n(4), C(a[5]), o);
   } else if (name == "lathe") {
-    Profile p; for (size_t i = 0; i < a[2].size(); i++) p.push_back({nv(a[2][i][0]), nv(a[2][i][1])});
+    LatheProfile p; for (size_t i = 0; i < a[2].size(); i++) p.push_back({nv(a[2][i][0]), nv(a[2][i][1])});
     column_ts::lathe(m, n(0), n(1), p, (int)n(3), C(a[4]), opt(a, 5, FIXED), opt(a, 6, 0));
   } else if (name == "beam") beam(m, V(a[0]), V(a[1]), n(2), C(a[3]), a.size() > 4 && !nul(a[4]) ? n(4) : NAN);
   else if (name == "boxAlong") boxAlong(m, n(0), n(1), n(2), n(3), n(4), n(5), n(6), C(a[7]), opt(a, 8, 0));

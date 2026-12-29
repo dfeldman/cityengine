@@ -14,7 +14,7 @@ using namespace geo;
 
 struct Bake {
   std::string city, dir;
-  Json index, regions;
+  Json index;
   std::unique_ptr<City> c;
   TileMap tiles;
   std::set<std::string> exists;
@@ -23,10 +23,9 @@ struct Bake {
   Bake(const std::string& city_) : city(city_) {
     dir = "public/cities/" + city + "/v3/";
     index = Json::parse(readFile(dir + "index.json"));
-    regions = Json::parse(readFile("src/city/regions.json"));
     const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
     TILE = index["tile"].n;
-    c.reset(new City(index, regions, dir));
+    c.reset(new City(index, profile::load(".", city), dir));
     for (const Json& t : index["tiles"].a) exists.insert(tileKeyStr(t["tx"].n, t["ty"].n));
     for (const Json& t : index["tiles"].a) {
       const std::string f = dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json";

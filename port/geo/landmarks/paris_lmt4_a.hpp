@@ -53,7 +53,7 @@ inline void draw(MeshBuilder& q) {
   ColumnOpts co; co.order = ColumnOrder::tuscan;
   classicalColumn(q, 0, 0, y, y + SHAFT_H, SHAFT_R, STONE, co);
   y += SHAFT_H;
-  Profile prof;
+  LatheProfile prof;
   for (const auto& p : URN) prof.push_back({p[0], y + p[1]});
   column_ts::lathe(q, 0, 0, prof, 14, shade(STONE, 0.95));
   block(q, -SLAB_W / 2, SLAB_W / 2, SLAB_Z - SLAB_D / 2, SLAB_Z + SLAB_D / 2, G, G + SLAB_H, shade(STONE, 0.97));

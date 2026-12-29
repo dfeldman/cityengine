@@ -148,7 +148,7 @@ inline void versaillesNeptune(MeshBuilder& out, const Fit& fit) {
     bx(u - N_VASES_PIER / 2, u + N_VASES_PIER / 2, -N_VASES_PIER / 2, N_VASES_PIER / 2, by0, by0 + N_VASES_PIER_H, shade(STONE, 1.05), ASH);
     bx(u - N_VASES_PIER * 0.6, u + N_VASES_PIER * 0.6, -N_VASES_PIER * 0.6, N_VASES_PIER * 0.6, by0 + N_VASES_PIER_H,
        by0 + N_VASES_PIER_H + 0.12, shade(STONE, 1.1), ASH);
-    Profile prof;
+    LatheProfile prof;
     for (const auto& rt : urn) prof.push_back({rt.first, y + by0 + N_VASES_PIER_H + 0.12 + rt.second});
     column_ts::lathe(out, p.x, p.z, prof, 10, LEAD);
   }

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <map>
 #include "compare.hpp"
+#include "profile/profile.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/frame.hpp"
 #include "ride/model_walks.hpp"
@@ -41,8 +42,8 @@ int main(int argc, char** argv) {
   RideGraph g = loadRide("public/cities/" + city + "/v3");
   {  // game.ts:474-487 (golden/ride.ts mirrors it before the runs): the graph's foot walks near a model take its levels; a city with no modelWalks is untouched
     const Json index = Json::parse(readFile("public/cities/" + city + "/v3/index.json"));
-    const Json regions = Json::parse(readFile("src/city/regions.json"));
-    liftRideWalks(g, modelWalkSpecs(regionField(regions, index["region"].type == Json::Str ? index["region"].s : "", "modelWalks")), Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
+    const ProfilePtr profile = profile::load(".", city);
+    liftRideWalks(g, profile->ground.modelWalks, Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
   }
   std::ifstream in("port/golden/out/ride-run-" + city + ".jsonl");
   if (!in) { std::printf("no golden for %s\n", city.c_str()); return 2; }

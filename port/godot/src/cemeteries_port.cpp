@@ -81,7 +81,7 @@ void CemeteriesBuilder::init(const geo::CityData& cd, geo::City& city, const std
   if (!m.on) return;
   // game.ts:1553 cemeteryManifest(base, [city, region]): the first name that has a file
   std::string txt;
-  for (const std::string& n : {cd.city, cd.regionId}) {
+  for (const std::string& n : {cd.city, cd.profile->id}) {
     if (n.empty()) continue;
     const std::string t = readAll(cd.root + "/public/landmarks/" + n + "-cemeteries.json");
     size_t i = 0; while (i < t.size() && std::isspace((unsigned char)t[i])) i++;
@@ -166,7 +166,7 @@ void OverheadBuilder::tile(const std::string& key, int tx, int tz, TileGround& o
   if (!own || own->rails.empty()) return;
   geo::Terrain& terrain = *m.city->terrain;
   if (m.rails) {   // the track itself (street-rails.ts): under a street's corridor a Paris main line stays on its bed
-    geo::MeshBuilder t; const bool paris = m.cd->regionId == "paris"; const double x0 = tx * m.TILE, z0 = tz * m.TILE;
+    geo::MeshBuilder t; const bool paris = geo::profile::isParisLook(*m.cd->profile); const double x0 = tx * m.TILE, z0 = tz * m.TILE;
     geo::streetrails::streetRails(t, own->rails, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, [&terrain, paris](double x, double z) { const double h = terrain.heightAt(x, z); if (!paris) return h; const double raw = terrain.rawHeightAt(x, z); return h - raw > 1.5 ? raw : h; }, [&](double x, double z) { return x >= x0 && x < x0 + m.TILE && z >= z0 && z < z0 + m.TILE; });
     if (!t.indices.empty()) { Part p; p.name = "streetRails:" + key; p.mat = "cartoonStatic"; p.tag = "solid"; p.pri = 0; p.d = pack(t, true); out.parts.push_back(std::move(p)); m.nTrack += (long)t.indices.size() / 3; if (m.debug) std::fprintf(stderr, "[rails] %s: %zu lines %zu tris\n", key.c_str(), own->rails.size(), t.indices.size() / 3); }
   }

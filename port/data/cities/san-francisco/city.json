@@ -7,5 +7,8 @@
   "box": {"x0": -9800, "x1": 7800, "z0": -4500, "z1": 9300},
   "region": "san-francisco",
   "language": "en",
-  "timeZone": "America/Los_Angeles"
+  "timeZone": "America/Los_Angeles",
+  "profile": {
+    "modules": ["golf", "houseboats", "kiosk-spots"]
+  }
 }

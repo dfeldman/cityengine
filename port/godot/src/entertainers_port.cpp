@@ -72,7 +72,7 @@ void EntertainersBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().entertainers && !envOn("GP_NOENTERTAINERS") && !envOn("GP_NOEXTRAS");
-  m.region = cd.regionId.empty() ? "paris" : cd.regionId;
+  m.region = cd.profile->id.empty() ? "paris" : cd.profile->id;
   if (cd.proj) m.hot = se::hotsFor(m.region, *cd.proj);   // :376 this.hot: only when the package has an origin
 }
 

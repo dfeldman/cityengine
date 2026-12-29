@@ -8,7 +8,7 @@
 using namespace geo;
 int main(int argc, char** argv) {
   const std::string name = argv[1], root = std::getenv("ENGINE_REPO"); CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail, in;
-  for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); City city(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); const double la0 = cd.index["origin"]["lat"].n, lo0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la0 * M_PI / 180);
+  for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double la0 = cd.index["origin"]["lat"].n, lo0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la0 * M_PI / 180);
   const auto read = [&](int tx, int tz) { std::vector<std::pair<int, int>> need; for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) if (avail.count({tx + x, tz + z}) && in.insert({tx + x, tz + z}).second) need.push_back({tx + x, tz + z}); for (auto& lt : cd.readSome(need)) if (lt.present) { city.ingest(lt.t); cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); } };
   struct Hit { double area = 0, drop = 0, x = 0, z = 0; std::map<std::string, double> by; };
   for (int i = 2; i < argc; i++) {

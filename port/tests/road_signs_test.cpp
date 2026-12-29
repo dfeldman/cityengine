@@ -25,13 +25,13 @@ int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
-  const roadsigns::RegionSigns rs = roadsigns::regionSigns(regions, index["region"].type == Json::Str ? index["region"].s : "");
+  const ProfilePtr profile = profile::load(".", city);
+  const auto& rs = profile->signs.road;
   const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/road-signs-" + city + ".jsonl";
   std::ifstream gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
-  if (!rs.on) { std::printf("road signs %s: region has none (0 checks, ok)\n", city.c_str()); return 0; }
-  const roadsigns::Catalogue cat = roadsigns::loadCatalogue(Json::parse(readFile("port/assets/roadsigns/" + rs.catalogue + ".json")));
+  if (!rs) { std::printf("road signs %s: region has none (0 checks, ok)\n", city.c_str()); return 0; }
+  const roadsigns::Catalogue cat = roadsigns::loadCatalogue(Json::parse(readFile("port/assets/roadsigns/" + rs->catalogue + ".json")));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const double T = index["tile"].n;
   TileMap tiles;
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
     sim::Signals signals(graph, [](ride::Id id) { return id % 6 == 0; });
     const roadsigns::ControlFn control = [&](ride::Id id) { return signals.control(id); };
     const roadsigns::Rect rect{tx * T, tz * T, (tx + 1) * T, (tz + 1) * T};
-    const roadsigns::Result res = roadsigns::build(cat, rs.parking, tiles.at(k), edges, furn, graph, control, HEIGHT, [](double, double) { return false; }, rect);
+    const roadsigns::Result res = roadsigns::build(cat, rs->parking, tiles.at(k), edges, furn, graph, control, HEIGHT, [](double, double) { return false; }, rect);
     tilesN++;
     Json cj = Json::object(); for (const auto& kv : res.count) cj.set(kv.first, kv.second);
     checks++;

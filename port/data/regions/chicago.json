@@ -1,5 +1,6 @@
 {
   "extends": "united-states",
+  "facade": {"historic": "brick"},
   "defaultLevels": {"residential": 6, "commercial": 10, "house": 2, "industrial": 3},
   "levelInference": {"radius": 80, "percentile": 0.25, "maxLevels": 14},
   "pointFurniture": {"busStop": "plain", "metro": "cta", "bikeColour": "#3aa0d8"},

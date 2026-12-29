@@ -4,7 +4,7 @@
 //                   and the tile's taken chairs in `out.seats` (cafe-diners.ts Seat), which the ride adopts into the CrowdFleet's diners (crowd_port.h) with the tile.
 // Ground: the TS picks the highest DRAWN ground triangle near the kerb (groundSampler); here the chairs stand on terrain.heightAt + 0.15, the TS's fallback where no drawn ground answers.
 // Tunables: quality.h `terraces` (--q.terraces=0), `cafeDiners`; env GP_NOTERRACES=1 off (GP_NODINERS=1: terraces without anyone sitting, which also drops the dishes, as the TS does).
-//           Region gate: regions.json furniture.terraces (Paris), as game.ts:1013.
+//           Region gate: the profile's furniture.terraces (Paris), as game.ts:1013.
 #pragma once
 #include <atomic>
 #include <memory>

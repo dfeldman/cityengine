@@ -3,7 +3,7 @@
 // src/city/specials.ts. In the TS this is a slice of one 400-line generator method; here `buildingsStep` is the loop (name: what the TS
 // calls that section, `yield 'buildings'`), `planBuildingCall` is one pass of its body up to the `buildBuilding(...)` call (so a test can read
 // the arguments), and BuildingsEnv carries the City fields the body reads (`this.nearEdges`, `this.awningStreets`, `this.mainStreets`,
-// `this.passageGrid`, `this.region`, `this.terrain`, `this.buildingsIn`, `this.off`).
+// `this.passageGrid`, `this.profile`, `this.terrain`, `this.buildingsIn`, `this.off`).
 //
 // Not here (each a `// TODO city.ts:<line>` where it would sit): hand-placed sign meshes of a label (flatSignMesh), ivy (building-ivy.ts),
 // recordWalls/DRAWN_WALLS (signs.ts slotFor), the pickable spans, ZCHECK, `coversBuilding` (landmarks' claimed buildings), the parishouses layer.
@@ -114,7 +114,7 @@ inline AppearanceLook specialLook(const Special& s, const std::optional<Appearan
 
 // ---- the City state the loop reads ------------------------------------------------------------------------------------------
 struct BuildingsEnv {
-  CityData* city = nullptr;                     // this.region, this.terrain, this.atlas, this.buildingsIn, this.edgesIn
+  CityData* city = nullptr;                     // this.profile, this.terrain, this.atlas, this.buildingsIn, this.edgesIn
   std::set<std::string> off;                    // this.off: debug switches ('bury', 'courts', 'ivy', …)
   bool housesLayer = false;                     // city.ts:2517: the parishouses layer was added (it draws isParisHouse buildings itself)
   /** city.ts:3161 coversBuilding: a building a landmark / bridge model draws itself. TODO city.ts:3161: needs the landmarks' coverAreas (not ported) */
@@ -175,7 +175,7 @@ struct BuildingCall {
   FacadePlan plan;                        // after noFireEscape and gradePalette
   double baseY = 0;                       // 0.16 + foot
   std::optional<RoofIn> roofSpec;
-  Roofscape roofscape;                    // the 7th argument (always one: region.roofscape is always set)
+  Roofscape roofscape;                    // the 7th argument (the profile's)
   FacesStreetFn streetOf;
   std::vector<Ring> holes;
   ArchesFn arches;                        // empty = undefined
@@ -203,7 +203,7 @@ inline FacesStreetFn makeStreetOf(BuildingsEnv& env, const Ring& ring, double fo
     }
     const double nx = (c.z - a.z) / len;
     const double nz = -(c.x - a.x) / len;
-    const double rate = env.city->region.awnings;  // `this.region.awnings ?? 0.3`
+    const double rate = env.city->profile->buildings.awnings;
     const double rise = env.heightAt((a.x + c.x) / 2 + nx * 2, (a.z + c.z) / 2 + nz * 2) - (0.16 + foot);
     // sampled along the wall, not only at its middle
     const int n = (int)jsMax(1, jsMin(8, jsRound(len / 12)));
@@ -275,8 +275,8 @@ inline ArchesFn archesFor(BuildingsEnv& env, const PackedBuilding& b, const Ring
 inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std::string& k, const PackedBuilding& b0) {
   using namespace city_buildings_detail;
   CityData& city = *env.city;
-  const RegionLite& region = city.region;
-  const bool paris = region.roadPaint == "paris";
+  const profile::Buildings& looks = city.profile->buildings;
+  const bool paris = profile::isParisLook(*city.profile);
   // a `building:part` of a bridge a landmark draws itself (BUGS.md #211)
   if (env.coversBuilding && env.coversBuilding(b0)) return std::nullopt;
   // a suburban house is drawn by its own layer (render/paris-houses.ts), where the game has added it
@@ -308,7 +308,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   const std::string lookStyle = look && look->style ? *look->style : b.style;
   if (!paris && !look && !special && !b.partOf && b.minHeight.value_or(0) < .5 && marin::here(ring[0].x, ring[0].z)) {   // (port) marin_houses.hpp
     double lo = 1e18, hi = -1e18; for (const P2& p : ring) { const double h = heightAt(p.x, p.z); lo = std::min(lo, h); hi = std::max(hi, h); } c.marin = marin::pick(ring[0].x, ring[0].z, lookStyle, ringArea(b.ring), b.height.value_or(8), hi - lo, b.id); }
-  const std::string styleId = c.marin.kind ? c.marin.style : lookStyle == "bauhaus" && !(look && look->style) && region.palettes.count("parismodern") ? "parismodern" : lookStyle;
+  const std::string styleId = c.marin.kind ? c.marin.style : lookStyle == "bauhaus" && !(look && look->style) && looks.palettes.count("parismodern") ? "parismodern" : lookStyle;
   c.styleId = styleId;
   // (a label's storey count wins, and the walls are kept within what that many storeys can be)
   const bool lvT = look && look->levels && *look->levels != 0;  // `lv` truthy
@@ -349,7 +349,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (c.marin.kind) { own = {c.marin.paint}; palp = &own; }
   else if (!b.palette.isNull()) { own = {paletteFromJson(b.palette)}; palp = &own; }
   else if (const std::vector<Palette>* ap = areaPalettes(ring[0].x, ring[0].z, styleId)) palp = ap;
-  else { auto it = region.palettes.find(styleId); if (it != region.palettes.end()) palp = &it->second; }
+  else { auto it = looks.palettes.find(styleId); if (it != looks.palettes.end()) palp = &it->second; }
   Look pl; const Look* plp = nullptr;
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
@@ -397,7 +397,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     c.roofSpec = r;
   }
   // (a label's dormers, or none where it saw none)
-  c.roofscape = *region.roofscape;
+  c.roofscape = looks.roofscape;
   c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (!c.marin.kind || c.marin.kind == marin::SHOPS) && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
   if (c.skyline && c.plan.style == "victorian" && sf_rooftops::SFR_ON > .5 && sf_houses::hash01(b.id, 0x7a07) < sf_rooftops::SFR_OTHER) { if (c.plan.top == "gable") c.plan.top = "cornice"; if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; }   // (not every Victorian the same gable)
   if (look && look->dormers) c.roofscape.dormers = *look->dormers;

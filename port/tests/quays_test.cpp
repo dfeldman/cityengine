@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
   std::unique_ptr<quays::QuaysLayer> layer;
   std::map<std::string, std::vector<quays::Planting>> trees;
   auto build = [&](lt::Bake& B, const Near& near, const Rect& rect, const std::string& k) {
-    if (!layer) layer.reset(new quays::QuaysLayer(*B.c->terrain, B.c->water, B.c->region["riverDrop"].num(0), B.c->region["lowerQuays"], B.c->quayWalls));
+    if (!layer) layer.reset(new quays::QuaysLayer(*B.c->terrain, B.c->water, B.c->profile->water.riverDrop, B.c->profile->water.lowerQuays, B.c->quayWalls));
     std::vector<quays::Planting> ts;
     auto m = layer->build(near, rect, ts);
     trees[k] = ts;

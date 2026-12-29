@@ -24,9 +24,8 @@ int main(int argc, char** argv) {
   loadHandLooks(readFile("src/city/paris-looks.json"));
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   if (index["origin"].type == Json::Obj) setHandOrigin({index["origin"]["lat"].n, index["origin"]["lon"].n});
-  const RegionLite region = regionLite(regions, index["region"].type == Json::Str ? index["region"].s : "");
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/fringe-" + city + ".jsonl";
   std::ifstream gf(gpath);
@@ -66,12 +65,12 @@ int main(int argc, char** argv) {
     tilesN++;
     std::vector<fringe::Massing> fr;
     for (const PackedFringe& p : t.fringe) { fringe::Massing m; static_cast<PackedFringe&>(m) = p; fr.push_back(std::move(m)); }
-    cmpAll(k, "a", g["a"], fringe::massing(fr, region, HEIGHT, false, fakeLayer, k));
-    cmpAll(k, "b", g["b"], fringe::massing(fr, region, HEIGHT, true, fakeLayer, k));
+    cmpAll(k, "a", g["a"], fringe::massing(fr, *profile, HEIGHT, false, fakeLayer, k));
+    cmpAll(k, "b", g["b"], fringe::massing(fr, *profile, HEIGHT, true, fakeLayer, k));
     std::vector<fringe::Massing> all;
     for (const PackedBuilding& b : t.buildings) all.push_back(fringe::asMassing(b));
     for (const auto& m : fr) all.push_back(m);
-    cmpAll(k, "c", g["c"], fringe::massing(all, region, HEIGHT, false, fakeLayer, k));
+    cmpAll(k, "c", g["c"], fringe::massing(all, *profile, HEIGHT, false, fakeLayer, k));
     const MeshBuilder mid = fringe::midRoads(t.edges, HEIGHT);
     checks++;
     const Json& gd = g["d"]["meshes"];

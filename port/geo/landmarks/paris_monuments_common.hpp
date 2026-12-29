@@ -108,7 +108,7 @@ struct DomeOpts { std::optional<int> sides, steps; int ribs = 0; std::optional<R
 inline void domeOf(MeshBuilder& out, double cx, double cz, double y0, double r, double h, const Rgb& c, const std::function<double(double)>& shape, const DomeOpts& o = {}) {
   const int steps = o.steps ? *o.steps : 12;
   const int sides = o.sides ? *o.sides : 24;
-  Profile prof;
+  LatheProfile prof;
   for (int k = 0; k <= steps; k++) {
     const double t = (double)k / steps;
     prof.push_back({std::max(0.02, r * shape(t)), y0 + h * t});

@@ -9,8 +9,8 @@
 using namespace geo;
 struct Reader {
   std::string root, name; CityData cd; TilePrep prep; std::unique_ptr<City> city; std::set<std::pair<int, int>> avail, in; double lat0, lon0;
-  Reader(const std::string& r, const std::string& n) : root(r), name(n) { prep.install(cd, root, name); cd.setup(root, name); loadStyles(root + "/src/city/styles.json"); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); loadSpecials(cityReadFile(root + "/data/appearance/specials.json")); if (cd.index["origin"].type == Json::Obj) setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n}); for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); city = std::make_unique<City>(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); lat0 = cd.index["origin"]["lat"].n; lon0 = cd.index["origin"]["lon"].n; }
-  std::string set() const { return cd.regionId == "paris" ? "paris" : "sf"; }
+  Reader(const std::string& r, const std::string& n) : root(r), name(n) { prep.install(cd, root, name); cd.setup(root, name); loadStyles(root + "/src/city/styles.json"); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); loadSpecials(cityReadFile(root + "/data/appearance/specials.json")); if (cd.index["origin"].type == Json::Obj) setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n}); for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); city = std::make_unique<City>(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); lat0 = cd.index["origin"]["lat"].n; lon0 = cd.index["origin"]["lon"].n; }
+  std::string set() const { return geo::profile::isParisLook(*cd.profile) ? "paris" : "sf"; }
   void need(std::pair<int, int> w, int R) { std::vector<std::pair<int, int>> v; for (int z = -R; z <= R; z++) for (int x = -R; x <= R; x++) if (avail.count({w.first + x, w.second + z}) && in.insert({w.first + x, w.second + z}).second) v.push_back({w.first + x, w.second + z}); for (auto& lt : cd.readSome(v)) if (lt.present) { city->ingest(lt.t); cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); } }
 };
 int main(int c, char** v) {

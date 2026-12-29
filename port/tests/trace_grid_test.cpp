@@ -27,7 +27,7 @@ struct World {
     root = r; prep.install(cd, root, name); cd.setup(root, name);
     for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
     loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); if (cd.index["origin"].type == Json::Obj) setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
-    city = std::make_unique<City>(cd.index, cd.regions, root + "/public/cities/" + name + "/v3/"); env.city = &cd;
+    city = std::make_unique<City>(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); env.city = &cd;
   }
   void read(int tx, int tz) {
     std::vector<std::pair<int, int>> need; for (int z = -2; z <= 2; z++) for (int x = -2; x <= 2; x++) if (avail.count({tx + x, tz + z}) && in.insert({tx + x, tz + z}).second) need.push_back({tx + x, tz + z});

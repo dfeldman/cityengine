@@ -249,7 +249,7 @@ inline void saintBoniface(MeshBuilder& out, const Fit& fit) {
     roundel(out, side, side.L / 2, 26.5, 0.32, 0.22, CHURCH_GLASS, T_glass(), 8);
   }
   const double rr = bw * 0.94;
-  column_ts::lathe(out, tc.x, tc.z, Profile{{rr * 0.92, 25.4}, {rr, 26.6}, {rr * 1.03, 27.7}, {rr * 0.92, 28.9}, {rr * 0.66, 30.1}, {rr * 0.36, 31.0}, {0.9, 31.3}}, 16, ROSE, T_tile());
+  column_ts::lathe(out, tc.x, tc.z, LatheProfile{{rr * 0.92, 25.4}, {rr, 26.6}, {rr * 1.03, 27.7}, {rr * 0.92, 28.9}, {rr * 0.66, 30.1}, {rr * 0.36, 31.0}, {0.9, 31.3}}, 16, ROSE, T_tile());
   prism8(out, tc.x, tc.z, 31.3, 31.7, 1.05, H, CREAM);
   polyPrism(out, tc.x, tc.z, 31.7, 33.7, 0.7, 8, H, Rgb{0.22, 0.2, 0.2}, 0);
   for (int k = 0; k < 8; k++) {
@@ -273,7 +273,7 @@ inline void saintBoniface(MeshBuilder& out, const Fit& fit) {
     tf8.oz = c.z + F.nz * apothem - F.tz * 0.5;
     tf8.L = 1;
     for (const double y : {4.2, 8.0, 12.6, 16.6}) arch(out, tf8, 0.5, y, 0.5, y > 15 ? 2.3 : 2.0, 0.03, CHURCH_GLASS, T_glass(), 4);
-    column_ts::lathe(out, c.x, c.z, Profile{{tr * 1.05, 20.0}, {tr * 1.1, 20.8}, {tr * 0.95, 21.8}, {tr * 0.62, 22.8}, {tr * 0.32, 23.7}, {0.05, 24.6}}, 12, ROSE, T_tile());
+    column_ts::lathe(out, c.x, c.z, LatheProfile{{tr * 1.05, 20.0}, {tr * 1.1, 20.8}, {tr * 0.95, 21.8}, {tr * 0.62, 22.8}, {tr * 0.32, 23.7}, {0.05, 24.6}}, 12, ROSE, T_tile());
     cross(out, c.x, c.z, 24.5, 1.5, H, IRON, T_metal());
   }
 

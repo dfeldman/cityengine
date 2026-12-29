@@ -24,6 +24,7 @@
 
 #include "json.hpp"
 #include "jsnum.hpp"
+#include "palette.hpp"
 #include "room_slots.hpp"
 #include "shop_wish.hpp"
 
@@ -66,14 +67,6 @@ inline std::string hex2(double v) {
 using StyleId = std::string;
 
 // ---------------------------------------------------------------- types
-// facade.ts:65
-struct Palette {
-  std::string wall, trim, roof, accent;
-  std::optional<std::string> ground;  // the ground floor's own paint
-  std::optional<double> weight;       // how often drawn against the others (default 1)
-  std::optional<std::string> glass;   // the window glass's tint
-};
-
 // facade.ts:84
 struct Style {
   StyleId id;
@@ -212,14 +205,6 @@ inline std::optional<double> optNum(const Json& j, const char* k) { const Json* 
 inline std::optional<bool> optBool(const Json& j, const char* k) { const Json* p = j.find(k); if (p && p->type == Json::Bool) return p->b; return std::nullopt; }
 inline std::vector<double> numVec(const Json& j) { std::vector<double> v; for (auto& x : j.a) v.push_back(x.num()); return v; }
 inline std::array<double, 2> pair2(const Json& j) { return {j[(size_t)0].num(), j[(size_t)1].num()}; }
-
-inline Palette paletteFromJson(const Json& j) {
-  Palette p;
-  p.wall = j["wall"].s; p.trim = j["trim"].s; p.roof = j["roof"].s; p.accent = j["accent"].s;
-  p.ground = optStr(j, "ground"); p.weight = optNum(j, "weight"); p.glass = optStr(j, "glass");
-  return p;
-}
-inline std::vector<Palette> palettesFromJson(const Json& j) { std::vector<Palette> v; for (auto& x : j.a) v.push_back(paletteFromJson(x)); return v; }
 
 /** load styles.json (the `styles` array) */
 inline void loadStyles(const std::string& path) {

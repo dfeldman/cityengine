@@ -35,12 +35,20 @@ Region and language are independent: Montreal is a North American region with Fr
 ## Selecting behaviour
 Parameter -> profile field. Variant -> style key and a `switch`. Family behaviour -> trait. One place only -> a data file that exists for that city alone, or a module named in the profile's `modules`. Data present -> on (a golf course is on because the city has one).
 
+## How to add a field to the profile
+1. Data: write the value in the lowest file of `port/data` where it is true (`regions/default.json`, a region, a city's `city.json` under `profile`, or a file in its `profile/` folder), then `python3 port/tools/postbake.py all city_profile`.
+2. Code: add a member with its default to the struct of that subject in `port/geo/profile/<subject>.hpp`, and one `take(j, "field", x.member);` to the parse function below it. The default must equal `regions/default.json` (`port/tests/profile_test.cpp` compares them). A new subject is a new header, one member and one `parse` line in `profile.hpp`.
+3. Use: `CityData` and `City` own a `ProfilePtr profile`; everything else is handed a `const Profile&`, or only the value it needs. Do not parse the file again and do not pass JSON on. A trait is a bool in `traits.hpp` and a word in `traits`; a module is a word in `modules`, asked with `profile.modules.has("golf")`.
+4. The TypeScript game does not know new fields: name a new top-level one in `CPP_ONLY` in `port/tools/postbake/bake_regions.py`.
+
+`geo/profile/legacy.hpp` (`isParisLook`, `isSanFranciscoLook`) is the only place that still compares the region's name. It has to disappear: replace its users file by file, never add one. Functions that still take the region as a string (`transit.hpp`, `deliveries.hpp`, `street_entertainers.hpp`, `viewpoints.hpp` ...) are of the same kind.
+
 ## Surfaces to come (design now, so that the refactor leaves room)
 The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike.
 
 ## Steps
 - [ ] 0 world-snap, gate on city names, inventory
-- [ ] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
+- [x] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
 - [ ] 2 data out of headers
 - [ ] 3 modules instead of city names in geo, then godot/src and engine/app
 - [ ] 4 language

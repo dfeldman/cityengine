@@ -16,7 +16,7 @@ struct Card { std::string what, name; Point at; double s = 0, most = 16, seen = 
 int main(int argc, char** argv) {
   const std::string mode = argv[1], city = argv[2]; const int k = std::atoi(argv[3]); const bool jobs = mode == "jobs"; const int N = jobs ? std::atoi(argv[4]) : 0; const double watts = std::atof(argv[jobs ? 5 : 4]), dt = .05;
   const auto& all = game::toursFor(city); if (!jobs && k >= (int)all.tours.size()) return 0;
-  sim::CROWD_some = sim::CROWD_busy; Town c(city, 3); c.watts = watts; const double SP = std::getenv("SPEEDUP") ? std::atof(std::getenv("SPEEDUP")) : 1; c.frame->ride.speedup = SP; const bool paris = c.cd.regionId == "paris";
+  sim::CROWD_some = sim::CROWD_busy; Town c(city, 3); c.watts = watts; const double SP = std::getenv("SPEEDUP") ? std::atof(std::getenv("SPEEDUP")) : 1; c.frame->ride.speedup = SP; const bool paris = geo::profile::isParisLook(*c.cd.profile);
   if (paris) { c.crowd->cycling = 1.6; c.crowd->density = 2; }
   const auto local = [&](double la, double lo) { const auto z = c.cd.proj->toLocal({la, lo}); return game::TourPt{z.x, z.z}; };
   game::DeliveryGlue glue(c.cd.tiles, c.map, c.rides, c.cd.index, [&](double x, double z) { return c.cd.heightAt(x, z); }); std::unique_ptr<game::DeliveryDriver> drv;

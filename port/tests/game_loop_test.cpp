@@ -20,7 +20,7 @@ int main(int argc, char** argv) {
   const std::string dir = "public/cities/" + city + "/v3";
   ride::RideGraph rides = ride::loadRide(dir);
   // game.ts:474 the ride graph's walks on a model's paved levels take its levels (region modelWalks; only paris has one: the Trocadero's parvis)
-  if (cd.proj) ride::liftRideWalks(rides, ride::modelWalkSpecs(regionField(cd.regions, cd.regionId, "modelWalks")), *cd.proj);
+  if (cd.proj) ride::liftRideWalks(rides, cd.profile->ground.modelWalks, *cd.proj);
   ride::RideGraph map = game::mapGraph(cd.tiles);
   const Json idx = Json::parse(cityReadFile(dir + "/index.json"));
   ride::Position start{(ride::Id)idx["start"]["edgeId"].n, idx["start"]["s"].n, false};

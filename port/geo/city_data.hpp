@@ -1,5 +1,5 @@
-// city_data.hpp — the City state the building call site (city_buildings.hpp) reads, loaded from a v3 bake: region (regions.json
-// `region(id)`), facade atlas, Terrain + StreetGrade (city.ts:2559), the tiles' buildings (`buildingsIn`) and edges (`edgesIn`).
+// city_data.hpp — the City state the building call site (city_buildings.hpp) reads, loaded from a v3 bake: its profile
+// (profile/profile.hpp), facade atlas, Terrain + StreetGrade (city.ts:2559), the tiles' buildings (`buildingsIn`) and edges (`edgesIn`).
 // Shared by CityPort (port/godot) and port/tests/city_buildings_test.cpp. Not a port of one TS function: it is the nearest faithful
 // equivalent of what City.ingest() leaves on `this` once every tile of the area is in (see the TODOs).
 #pragma once
@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <cstdio>
 #include "prof.hpp"
+#include "profile/legacy.hpp"
 #include <sstream>
 #include "buildings.hpp"
 #include "facade.hpp"
@@ -63,40 +64,6 @@ inline std::string cityReadFile(const std::string& p) {
 // city.ts:351 `key = tileKey`: `${tx},${tz}`
 inline std::string tileKeyStr(double tx, double tz) { return jsNumberToString(tx) + "," + jsNumberToString(tz); }
 
-// region.ts:269 region(id): the fields the building call site reads (default ⊕ own, per key for the maps)
-struct RegionLite {
-  std::string id = "default";
-  std::string roadPaint;                                    // '' = undefined
-  double awnings = 0.3;                                     // `awnings ?? 0.3` at the use site; regions.json default has 0.2
-  std::optional<Roofscape> roofscape;                       // always set after load (default has one)
-  std::map<std::string, std::vector<Palette>> palettes;     // by style id
-};
-
-inline RegionLite regionLite(const Json& regions, const std::string& rid) {
-  RegionLite r;
-  const Json* base = regions.find("default");
-  const Json* own = rid.empty() ? nullptr : regions.find(rid);
-  r.id = own ? rid : "default";
-  auto pick = [&](const char* f) -> const Json* { const Json* v = own ? own->find(f) : nullptr; if (v && !v->isNull()) return v; v = base ? base->find(f) : nullptr; return v && !v->isNull() ? v : nullptr; };
-  if (const Json* v = pick("roadPaint"); v && v->type == Json::Str) r.roadPaint = v->s;
-  if (const Json* v = pick("awnings"); v && v->type == Json::Num) r.awnings = v->n;
-  for (const Json* src : {base, own}) {
-    const Json* ps = src ? src->find("palettes") : nullptr;
-    if (ps && ps->type == Json::Obj) for (auto& kv : ps->o) r.palettes[kv.first] = palettesFromJson(kv.second);
-  }
-  Roofscape rs;
-  for (const Json* src : {base, own}) {  // {...base.roofscape, ...own.roofscape}
-    const Json* j = src ? src->find("roofscape") : nullptr;
-    if (!j || j->type != Json::Obj) continue;
-    if (const Json* v = j->find("chimneys"); v && v->type == Json::Bool) rs.chimneys = v->b;
-    if (const Json* v = j->find("dormers"); v && v->type == Json::Bool) rs.dormers = v->b;
-    if (const Json* v = j->find("waterTanks"); v && v->type == Json::Bool) rs.waterTanks = v->b;
-    if (const Json* v = j->find("pots"); v && v->type == Json::Str) rs.pots = v->s;
-  }
-  r.roofscape = rs;
-  return r;
-}
-
 // city.ts:2041 splitLong — a long ground way in pieces of about 120 m that share their cut points (each drawn by the tile it starts in)
 #ifndef GEO_HAVE_SPLITLONG
 #define GEO_HAVE_SPLITLONG
@@ -136,10 +103,10 @@ struct CityData {
   CityData(const CityData&) = delete;
   CityData& operator=(const CityData&) = delete;
 
-  std::string root, city, regionId;
-  Json index, regions;
+  std::string root, city;
+  ProfilePtr profile = geo::profile::none();   // the kind of place it is (profile/profile.hpp); never null
+  Json index;
   double TILE = 200;
-  RegionLite region;
   AtlasManifest atlas;
   PackedTerrain pt;
   std::unique_ptr<Terrain> terrain;
@@ -236,10 +203,8 @@ struct CityData {
     index = Json::parse(cityReadFile(dir + "index.json"));
     // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
     if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
-    regions = Json::parse(cityReadFile(root + "/src/city/regions.json"));
-    TILE = index["tile"].n; stepwall::setup(index);
-    regionId = index["region"].type == Json::Str ? index["region"].s : "";
-    region = regionLite(regions, regionId);
+    profile = geo::profile::load(root, city);
+    TILE = index["tile"].n; stepwall::setup(index, profile->traits.quays);
     atlas = AtlasManifest::fromJson(Json::parse(cityReadFile(root + "/public/facades/atlas.json")));
 
     // Terrain + StreetGrade as city.ts:2559
@@ -260,11 +225,9 @@ struct CityData {
     terrain->grass = [this](double x, double z, double r) { return grade.grassAt(x, z, r); };
     terrain->setCut([this](double x, double z) { return grade.cutAt(x, z); }); terrain->setOpen([this](double x, double z, double raw) { return grade.openAt(x, z, raw); });
     if (auto ramp = upper::with(shoreland::fromIndex(index).all, root + "/public/", index["id"].type == Json::Str ? index["id"].s : "")) terrain->setShore(std::move(ramp));  // game.ts:655 the beach face and the seabed (as City: city_state.hpp)
-    std::vector<TerrainTweakSpec> specs = levelPlanTweaks(regionField(regions, regionId, "levelPlans"));
-    { auto more = specsFromJson(regionField(regions, regionId, "terrainTweaks")); specs.insert(specs.end(), more.begin(), more.end()); }
     if (index["origin"].type == Json::Obj) {
       proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
-      terrain->setTweaks(prepareTweaks(specs, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
+      terrain->setTweaks(prepareTweaks(profile->ground.tweaks, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
     }
     for (const Json& w : index["legacy"]["quayWalls"].a) {
       QuayWall q; q.ax = w["ax"].n; q.az = w["az"].n; q.bx = w["bx"].n; q.bz = w["bz"].n;
@@ -278,7 +241,7 @@ struct CityData {
     if (WG_ON && !quays.empty()) terrain->setWalls(wallGround.get());
 
     // map/store.ts:62 walks on a model's own paved levels take its levels as each tile loads (city/model-walks.ts); region modelWalks
-    modelLevel_ = proj ? ride::modelLevelAt(ride::modelWalkSpecs(regionField(regions, regionId, "modelWalks")), *proj) : nullptr;
+    modelLevel_ = proj ? ride::modelLevelAt(profile->ground.modelWalks, *proj) : nullptr;
   }
   /** City.ingest of the tiles, in order (the read may have run on any thread; this is the one serial part) */
   void ingest(const std::vector<LoadedTile>& pre) { ingestImpl(pre, 0); }

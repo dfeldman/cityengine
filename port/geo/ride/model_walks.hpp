@@ -2,8 +2,7 @@
 // game applies it: the ride graph as it loads (game.ts:474-487) and each tile's packed edges as it loads (map/store.ts:62,77 liftPackedWalks).
 // The walks on a level take the level's height instead of the lidar's, so the rider (felt grade = profileAt on the ride edge's OWN heights,
 // RIDE-PORT.md) and the walkers ride at the model's height. Numerics: Math.cos/sin through js_trig.hpp (V8 fdlibm), Math.hypot via jsHypot.
-// geo/city_state.hpp keeps its own modelLevelAt over the raw Json for the renderer's onModelLevel (city.ts:2113); this one is the typed copy the ride
-// side uses (no city_state.hpp include) and is compared to the TS at eps 0 (tests/model_walks_test.cpp).
+// Compared to the TS at eps 0 (tests/model_walks_test.cpp). The specs come from the profile (profile/ground.hpp).
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -16,6 +15,7 @@
 #include "../jsnum.hpp"
 #include "../projection.hpp"
 #include "../package.hpp"
+#include "../profile/ground.hpp"
 #include "../tile.hpp"
 #include "graph.hpp"
 
@@ -27,35 +27,8 @@ constexpr double MODEL_WALK_LIFT = 0.06;
 // model-walks.ts:46 `r + 1`: the circle holding all a spec's levels, grown by this
 constexpr double MODEL_WALK_CIRCLE_PAD = 1;
 
-// model-walks.ts:11 ModelLevel: a local rect [x0, x1, z0, z1, y at z0, y at z1], or with a 7th value 1 sloping along x (y at x0, y at x1)
-struct ModelLevel { double x0 = 0, x1 = 0, z0 = 0, z1 = 0, ya = 0, yb = 0; bool alongX = false; };
-// model-walks.ts:12 ModelWalkSpec
-struct ModelWalkSpec {
-  std::string name;
-  double lat = 0, lon = 0, rotateDeg = 0, baseY = 0;
-  std::optional<double> lift;
-  std::vector<ModelLevel> levels;
-};
-
-// the regions.json `modelWalks` array as specs (an absent / empty array is none)
-inline std::vector<ModelWalkSpec> modelWalkSpecs(const Json& specs) {
-  std::vector<ModelWalkSpec> out;
-  if (specs.type != Json::Arr) return out;
-  for (const Json& m : specs.a) {
-    ModelWalkSpec s;
-    if (m["name"].type == Json::Str) s.name = m["name"].s;
-    s.lat = m["at"][0].n; s.lon = m["at"][1].n; s.rotateDeg = m["rotateDeg"].n; s.baseY = m["baseY"].n;
-    if (m["lift"].type == Json::Num) s.lift = m["lift"].n;
-    for (const Json& L : m["levels"].a) {
-      ModelLevel l;
-      l.x0 = L[0].n; l.x1 = L[1].n; l.z0 = L[2].n; l.z1 = L[3].n; l.ya = L[4].n; l.yb = L[5].n;
-      l.alongX = L.size() > 6 && L[6].type == Json::Num && L[6].n != 0;  // `alongX` truthy
-      s.levels.push_back(l);
-    }
-    out.push_back(std::move(s));
-  }
-  return out;
-}
+using profile::ModelLevel;
+using profile::ModelWalkSpec;
 
 using LevelAt = std::function<std::optional<double>(double, double)>;
 

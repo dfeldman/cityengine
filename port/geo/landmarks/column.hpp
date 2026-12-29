@@ -19,14 +19,14 @@ struct ColumnOpts {
   std::optional<Rgb> trim;
 };
 
-using Profile = std::vector<std::pair<double, double>>;  // (r, y) rings
+using LatheProfile = std::vector<std::pair<double, double>>;  // (r, y) rings
 
 // column.ts:60
 inline ColumnTier tierFor(double height) { return height >= 12 ? ColumnTier::near : height >= 6 ? ColumnTier::mid : ColumnTier::far; }
 
 // column.ts:71 — a surface of revolution from a profile; `flute` alternates the radius vertex by vertex.
 namespace column_ts {
-inline void lathe(MeshBuilder& out, double cx, double cz, const Profile& prof, int sides, const Rgb& colour, double tag = FIXED, double flute = 0) {
+inline void lathe(MeshBuilder& out, double cx, double cz, const LatheProfile& prof, int sides, const Rgb& colour, double tag = FIXED, double flute = 0) {
   auto rAt = [&](double r, int i) { return flute > 0 && i % 2 == 1 ? r * (1 - flute) : r; };
   for (size_t k = 0; k + 1 < prof.size(); k++) {
     const double r0 = prof[k].first, y0 = prof[k].second;
@@ -90,18 +90,18 @@ inline void classicalColumn(MeshBuilder& out, double x, double z, double y0, dou
   // the base (column.ts:176)
   const double plinth = baseH * 0.38;
   turnBox(out, x, y0 + plinth / 2, z, r * 1.32, plinth / 2, r * 1.32, heading, trim, tag);
-  const Profile bp = near ? Profile{{r * 1.26, y0 + plinth}, {r * 1.3, y0 + plinth + (baseH - plinth) * 0.45}, {r * 1.04, sy}}
-                          : Profile{{r * 1.28, y0 + plinth}, {r * 1.04, sy}};
+  const LatheProfile bp = near ? LatheProfile{{r * 1.26, y0 + plinth}, {r * 1.3, y0 + plinth + (baseH - plinth) * 0.45}, {r * 1.04, sy}}
+                          : LatheProfile{{r * 1.28, y0 + plinth}, {r * 1.04, sy}};
   column_ts::lathe(out, x, z, bp, sides, trim, tag);
 
   // the shaft (column.ts:186)
   const int segs = near ? 3 : 1;
-  Profile shaft;
+  LatheProfile shaft;
   for (int k = 0; k <= segs; k++) shaft.push_back({entasis(r, (double)k / segs), sy + ((ty - sy) * k) / segs});
   column_ts::lathe(out, x, z, shaft, sides, colour, tag, flute);
 
   if (order == ColumnOrder::corinthian) {  // column.ts:192
-    Profile bell;
+    LatheProfile bell;
     const double bh = capH * 0.82;
     const int segsB = near ? 3 : 2;
     for (int k = 0; k <= segsB; k++) {
@@ -158,8 +158,8 @@ inline void classicalColumn(MeshBuilder& out, double x, double z, double y0, dou
 
   // Doric (and Tuscan at mid/near) (column.ts:255)
   const double eh = capH * 0.62;
-  const Profile ech = near ? Profile{{rTop * 1.05, ty - capH * 0.1}, {rTop * 1.1, ty + eh * 0.4}, {rTop * 1.36, ty + eh}}
-                           : Profile{{rTop, ty}, {rTop * 1.34, ty + eh}};
+  const LatheProfile ech = near ? LatheProfile{{rTop * 1.05, ty - capH * 0.1}, {rTop * 1.1, ty + eh * 0.4}, {rTop * 1.36, ty + eh}}
+                           : LatheProfile{{rTop, ty}, {rTop * 1.34, ty + eh}};
   column_ts::lathe(out, x, z, ech, sides, trim, tag);
   turnBox(out, x, ty + eh + (capH - eh) / 2, z, rTop * 1.5, (capH - eh) / 2, rTop * 1.5, heading, trim, tag);
 }

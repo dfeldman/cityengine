@@ -260,7 +260,7 @@ inline const std::vector<std::vector<shore::ShorePoint>>& revetments(City& c, co
 inline void buildAreas(City& c, TileBuild& T) {
   const std::string& k = T.k;
   const double TILE = City::TILE, ktx = T.tx, ktz = T.tz;
-  const bool paris = c.regionId == "paris";
+  const bool paris = profile::isParisLook(*c.profile);
   auto rank = [](const AreaIn& a) -> double {
     return a.top ? 1.2 : a.kind == "paved" || a.kind == "lot" ? 0 : a.kind == "sand" || a.kind == "dirt" ? 2 : a.beds ? 1.5 : a.kind == "grass" ? 1.6 : a.kind == "pitch" ? 1.7 : 1;
   };
@@ -269,7 +269,7 @@ inline void buildAreas(City& c, TileBuild& T) {
   const std::vector<AreaIn>& areasHere = ap ? *ap : none;
   std::vector<const AreaIn*> ordered;
   for (const AreaIn& a : areasHere) ordered.push_back(&a);
-  AreaIn bare; if (c.regionId == "san-francisco" && town::paved((int)T.tx, (int)T.tz) && std::none_of(areasHere.begin(), areasHere.end(), [](const AreaIn& a) { return a.kind == "water"; })) {   // (port) town.hpp: what the map leaves open downtown is paved, not lawn
+  AreaIn bare; if (profile::isSanFranciscoLook(*c.profile) && town::paved((int)T.tx, (int)T.tz) && std::none_of(areasHere.begin(), areasHere.end(), [](const AreaIn& a) { return a.kind == "water"; })) {   // (port) town.hpp: what the map leaves open downtown is paved, not lawn
     const double x0 = T.tx * TILE, z0 = T.tz * TILE; bare.kind = "paved"; bare.ring = {x0, z0, x0 + TILE, z0, x0 + TILE, z0 + TILE, x0, z0 + TILE}; bare.tint = std::array<double, 3>{0.50, 0.49, 0.47}; ordered.insert(ordered.begin(), &bare); }
   std::stable_sort(ordered.begin(), ordered.end(), [&](const AreaIn* p, const AreaIn* q) { return rank(*p) - rank(*q) < 0; });
   bool isShoreTile = false;
@@ -336,7 +336,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     else if (a.kind == "paved" && !hasSurface && !a.brick && paris) tint = PARIS_SQUARE;
     else if (hasSurface) tint = SURFACE_ON_PAGE(*a.surface);
     else if (a.kind == "sand") tint = SAND_ON_PAGE;
-    else if (a.brick && c.region["brickStreets"].type == Json::Obj) { const Json& col = c.region["brickStreets"]["colour"]; tint = {col[0].n, col[1].n, col[2].n}; }
+    else if (a.brick && c.profile->roads.brick) { const auto& col = c.profile->roads.brick->colour; tint = {col[0], col[1], col[2]}; }
     else if (a.beds) tint = a.moss ? MOSS : BEDS;
     else if (wet) tint = WET_ROCK;
     else { tintId = AREA_TINT(a.kind); tint = *tintId; }

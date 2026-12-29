@@ -1,5 +1,7 @@
 {
   "extends": "europe",
+  "traits": ["haussmann", "quays", "gardenWalks", "arcades"],
+  "facade": {"historic": "marais"},
   "palettes": {
     "brick": [
       {"wall": "#9a4d38", "trim": "#e3d8bf", "roof": "#6b7780", "accent": "#1e2022", "ground": "#e6dbc2"},
@@ -69,6 +71,7 @@
     "metro": "guimard",
     "fountain": "wallace",
     "kiosk": "paris",
+    "kioskByMetro": true,
     "bikeColour": "#4d5a60",
     "busStop": "paris",
     "bikeShare": "velib",

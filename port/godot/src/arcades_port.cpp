@@ -31,7 +31,7 @@ void ArcadesBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().arcades && !envOn("GP_NOARCADES") && !envOn("GP_NOEXTRAS");
-  if (m.on && cd.regionId != "paris") m.on = false;  // the strips are Paris-only (haussmann / marais / vosges / classical styles over a covered=arcade footway)
+  if (m.on && !geo::profile::isParisLook(*cd.profile)) m.on = false;  // the strips are Paris-only (haussmann / marais / vosges / classical styles over a covered=arcade footway)
 }
 
 void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
@@ -49,7 +49,7 @@ void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& ou
   }
   geo::Terrain& terrain = *m.city->terrain;
   const geo::arcades::Rect4 rect{tx * m.TILE, tz * m.TILE, (tx + 1) * m.TILE, (tz + 1) * m.TILE};
-  geo::arcades::Result r = geo::arcades::buildArcades(buildings, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, m.cd->region, rect, gq::cfg().galleryRange > 0 ? std::function<bool(const geo::arcades::ArcadeFront&)>(geo::walks::onRow) : nullptr);
+  geo::arcades::Result r = geo::arcades::buildArcades(buildings, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); }, *m.cd->profile, rect, gq::cfg().galleryRange > 0 ? std::function<bool(const geo::arcades::ArcadeFront&)>(geo::walks::onRow) : nullptr);
   // the walks of gallery_rows.hpp: a plain mesh for the tile, the fine parts in squares
   geo::MeshBuilder walks; std::map<std::pair<int, int>, geo::MeshBuilder> fine; std::vector<geo::walks::Light> lit;
   if (gq::cfg().galleryRange > 0) {

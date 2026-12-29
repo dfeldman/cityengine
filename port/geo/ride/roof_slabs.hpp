@@ -1,6 +1,6 @@
 #pragma once
 // roof_slabs.hpp — ground that no map tile knows: what a landmark's model lays out to be walked on high over the terrain (Salesforce Park on the Transit
-// Center's roof), and the paved levels of regions.json modelWalks (the Trocadero's parvis). For CityFreeWorld::slabs / modelLevel: the whole surface carries, not only its paths.
+// Center's roof), and the paved levels of the profile's modelWalks (the Trocadero's parvis). For CityFreeWorld::slabs / modelLevel: the whole surface carries, not only its paths.
 #include "../landmarks/sf_lmt22_transbay.hpp"
 #include "../game/park_gondola.hpp"
 #include "free_world.hpp"
@@ -14,7 +14,7 @@ inline std::vector<Slab> salesforcePark(const Projection& pr) {
   return out;
 }
 template <class C> void roofSlabs(CityFreeWorld& w, const C& city) {
-  if (!city.proj) return; if (city.regionId == "sf") w.slabs(salesforcePark(*city.proj)); w.modelLevel = modelLevelAt(modelWalkSpecs(regionField(city.regions, city.regionId, "modelWalks")), *city.proj);
+  if (!city.proj) return; if (city.profile->id == "sf") w.slabs(salesforcePark(*city.proj)); w.modelLevel = modelLevelAt(city.profile->ground.modelWalks, *city.proj);
 }
 }  // namespace ride
 }  // namespace geo

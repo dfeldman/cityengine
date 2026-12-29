@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <fstream>
 #include "compare.hpp"
+#include "profile/profile.hpp"
 #include "terrain.hpp"
 
 using namespace geo;
@@ -32,7 +33,7 @@ int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
 
   // adaptIndex: terrain is m.terrain (heights is the empty array: the bin is only read by the browser's readTerrainBin, not by the golden)
@@ -44,9 +45,7 @@ int main(int argc, char** argv) {
     hasT = true;
   }
   Terrain terrain(hasT ? &pt : nullptr, index["tile"].n);
-  const std::string rid = index["region"].type == Json::Str ? index["region"].s : "";
-  std::vector<TerrainTweakSpec> specs = levelPlanTweaks(regionField(regions, rid, "levelPlans"));
-  { auto more = specsFromJson(regionField(regions, rid, "terrainTweaks")); specs.insert(specs.end(), more.begin(), more.end()); }
+  const std::vector<TerrainTweakSpec>& specs = profile->ground.tweaks;
   if (index["origin"].type == Json::Obj) {
     Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
     terrain.setTweaks(prepareTweaks(specs, proj, [&](double x, double z) { return terrain.rawHeightAt(x, z); }));

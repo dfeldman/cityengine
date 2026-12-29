@@ -26,7 +26,7 @@ inline const Spec VASQUE{"vasque", "Vasque Paris 2024", 48.862889, 2.3292925, 0,
 inline void citroenBallonFloat(MeshBuilder& out) {
   const double y = -0.3;
   const double R = 11, c = y + 15.5; const Rgb BAL = hex("#efece2"); const int N = 14;
-  Profile prof;
+  LatheProfile prof;
   for (int k = 0; k <= N; k++) { const double a = -M_PI / 2 + ((double)k / N) * M_PI; prof.push_back({std::max(0.02, std::cos(a) * R), c + std::sin(a) * R}); }
   column_ts::lathe(out, 0, 0, prof, 22, BAL, 0);
   for (int i = 0; i < 12; i++) {

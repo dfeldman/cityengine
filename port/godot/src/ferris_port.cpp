@@ -66,8 +66,8 @@ FerrisPort::FerrisPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) 
   m.on = gq::cfg().ferris && !envOn("GP_NOFERRIS") && !envOn("GP_NOEXTRAS");
   if (!m.on) return;
   // game.ts:1815 the wheel by region: SkyStar for san-francisco, the Roue de Paris for paris
-  if (cd.regionId == "san-francisco") m.wheel.W = geo::ferris::SKYSTAR;
-  else if (cd.regionId == "paris") m.wheel.W = geo::ferris::ROUE_DE_PARIS;
+  if (geo::profile::isSanFranciscoLook(*cd.profile)) m.wheel.W = geo::ferris::SKYSTAR;
+  else if (geo::profile::isParisLook(*cd.profile)) m.wheel.W = geo::ferris::ROUE_DE_PARIS;
   else { m.on = false; return; }
   const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   const auto p = pr.toLocal({m.wheel.W.lat, m.wheel.W.lon});

@@ -31,10 +31,10 @@ int main(int argc, char** argv) {
 
   // render/prepare.ts tilePreparer, as game.ts:465 builds it: the city's manifest (else its region's), the park rules, the photographed road fixes
   const Json idxJ = Json::parse(readFile("public/cities/" + cityId + "/v3/index.json"));
-  const Json regionsJ = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", cityId);
   const std::vector<Json> manifest = landmarkManifest("public/landmarks", cityId, idxJ["region"].type == Json::Str ? idxJ["region"].s : "");
   park::loadParkRoads(readFile("src/city/park-roads.json"));
-  TilePreparer prep; prep.init(manifest, idxJ, regionsJ, idxJ["tile"].n);
+  TilePreparer prep; prep.init(manifest, idxJ, *profile, idxJ["tile"].n);
   std::printf("manifest: %zu entries\n", manifest.size());
   CityData city;
   if (!std::getenv("NOPREPARE")) city.prepare = [&](const TileData& t) { return prep(t); };
@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
   BuildingsEnv env; env.city = &city;
   long nb = 0;
   for (auto& kv : city.buildingsIn) nb += (long)kv.second.size();
-  std::printf("loaded %s: %zu tiles, %ld buildings, region %s (roadPaint '%s')\n", cityId.c_str(), city.tiles.size(), nb, city.region.id.c_str(), city.region.roadPaint.c_str());
+  std::printf("loaded %s: %zu tiles, %ld buildings, region %s\n", cityId.c_str(), city.tiles.size(), nb, city.profile->id.c_str());
 
   // the recorded calls, by seed
   std::vector<Json> recs;

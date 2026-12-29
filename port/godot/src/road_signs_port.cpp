@@ -50,12 +50,12 @@ void RoadSignsBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
   if (!gq::cfg().roadSigns || envOn("GP_NOROADSIGNS")) return;
-  const geo::roadsigns::RegionSigns rs = geo::roadsigns::regionSigns(cd.regions, cd.regionId);  // region.ts:289 roadSigns
-  if (!rs.on) return;
-  const std::string f = cd.root + "/port/assets/roadsigns/" + rs.catalogue + ".json";
+  const auto& rs = cd.profile->signs.road;
+  if (!rs) return;
+  const std::string f = cd.root + "/port/assets/roadsigns/" + rs->catalogue + ".json";
   m.cat = geo::roadsigns::loadCatalogue(geo::Json::parse(geo::cityReadFile(f)));
-  m.parking = rs.parking; m.catId = rs.catalogue;
-  m.parkStyle = geo::parkStyleOf(cd.regions, cd.regionId);
+  m.parking = rs->parking; m.catId = rs->catalogue;
+  m.parkStyle = cd.profile->park;
   m.on = true;
 }
 

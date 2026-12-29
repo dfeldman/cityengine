@@ -72,7 +72,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
     m.zones.push_back(std::move(z));
   }
   if (m.doFountains && cd.proj) {  // game.ts:1072 fountainManifest(base, [city, region]): the first that is a JSON array
-    for (const std::string& n : {cd.city, cd.regionId}) {
+    for (const std::string& n : {cd.city, cd.profile->id}) {
       if (n.empty()) continue;
       std::string text;
       try { text = geo::cityReadFile(root + "/public/landmarks/" + n + "-fountains.json"); } catch (...) { continue; }

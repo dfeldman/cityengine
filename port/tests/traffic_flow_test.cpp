@@ -24,7 +24,7 @@ struct Lit {
 static int oneRide(const std::string& city, double minutes, int seed, bool old, int level, bool verbose) {
   Town c(city, level); Lit lit(c); const auto& cfg = level == 0 ? sim::TRAFFIC_none : level == 1 ? sim::TRAFFIC_some : level == 2 ? sim::TRAFFIC_busy : sim::TRAFFIC_dense;
   { c.signals->~Signals(); new (c.signals.get()) sim::Signals(c.map, [&](ride::Id i) { return lit(i); }, [&](ride::Id i) { const auto* n = c.map.findNode(i); return n && std::max(std::abs(c.cd.tileOf(n->at.x, n->at.z).first - c.cx), std::abs(c.cd.tileOf(n->at.x, n->at.z).second - c.cz)) <= 1; });
-    sim::TrafficOptions o; o.signals = c.signals.get(); o.twoWheelers = c.cd.regionId == "paris" ? sim::SHARES_PARIS : sim::SHARES_SF; gp::rules::fill(o, c.cd, c.root, c.cd.regionId); c.traffic->~Traffic(); new (c.traffic.get()) sim::Traffic(c.map, cfg, o); }
+    sim::TrafficOptions o; o.signals = c.signals.get(); o.twoWheelers = geo::profile::isParisLook(*c.cd.profile) ? sim::SHARES_PARIS : sim::SHARES_SF; gp::rules::fill(o, c.cd, c.root, c.cd.profile->id); c.traffic->~Traffic(); new (c.traffic.get()) sim::Traffic(c.map, cfg, o); }
   c.traffic->favour = !old;
   c.jump(seed); const double DT = 0.05; const long N = (long)(minutes * 60 / DT); double stop = 0, slow = 0, near = 0, moving = 0, vsum = 0; long touches = 0, carCar = 0, stuck = 0, slowCars = 0, red = 0; double worst = 0, ghost = 0, calm = 0; long lights = 0, green = 0; ride::Id lastLight = -1; sim::RiderAhead way; std::map<std::string, double> why; std::map<std::string, int> roots; std::map<std::string, double> slowWhy; std::map<uint64_t, double> still, h0s; std::set<uint64_t> on, by; std::map<uint64_t, bool> wasBefore;
   for (long k = 0; k < N; k++) {

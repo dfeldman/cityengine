@@ -58,7 +58,7 @@ static const Spot6 SPOTS[] = {
 struct Area {
   CityData city; TilePrep prep;
   std::unique_ptr<BuildingsEnv> env;
-  sg::RegionSigns reg;
+  ProfilePtr profile;
   std::map<double, std::vector<DrawnWall>> walls;
   pois::Index places;
   std::string id;
@@ -71,8 +71,8 @@ struct Area {
     city.ingest(city.readAll(tx, tz, reach + 2));
     env.reset(new BuildingsEnv()); env->city = &city;
     env->drawn = &walls;
-    reg = sg::regionSigns(city.regions, city.regionId);
-    if (dec) { decider.init(*dec, reg.roadPaint == "paris", reg.palettes); env->poi = &decider; if (landmarksOwn) decider.taken = [this](double x, double z) { return landmark_shops::inLandmark(city, x, z); }; }
+    profile = city.profile;
+    if (dec) { decider.init(*dec, profile::isParisLook(*profile), profile->buildings.palettes); env->poi = &decider; if (landmarksOwn) decider.taken = [this](double x, double z) { return landmark_shops::inLandmark(city, x, z); }; }
     for (int dz = -reach - 1; dz <= reach + 1; dz++) for (int dx = -reach - 1; dx <= reach + 1; dx++) {
       std::map<std::string, MeshBuilder> byStyle;
       const auto t0 = std::chrono::steady_clock::now();
@@ -94,7 +94,7 @@ struct Area {
       for (const PackedBuilding& b : t->buildings) tin.buildings.push_back(&b);
     }
     if (used) *used = tin;
-    sg::Atlases A(reg);
+    sg::Atlases A(*profile);
     const double T = city.TILE;
     const sg::WallsOf wallsOf = [this](double b) -> const std::vector<DrawnWall>* { auto it = walls.find(b); return it == walls.end() ? nullptr : &it->second; };
     const sg::HeightAt ground = [this](double x, double z) { return env->heightAt(x, z); };
@@ -138,7 +138,7 @@ static int report() {
   std::printf("%-18s %6s | %-22s | %-22s\n", "3x3 tiles, 600 m", "bays", "before: named real inv", "after: named real inv");
   for (const Spot6& s : SPOTS) {
     Area a(s.city, s.lat, s.lon, 1);
-    const sg::Signs S(s.city, a.reg, {}, {}, {}, {}, a.city.TILE);
+    const sg::Signs S(s.city, a.profile, {}, {}, {}, {}, a.city.TILE);
     Tally t[2];
     double ms[2] = {0, 0};
     std::set<std::string> was, is;
@@ -200,7 +200,7 @@ static int find(int argc, char** argv) {
       if (all.size() > 40) break;
       const LatLon g = frame.proj->toLatLon({at->x, at->z});
       Area a(city, g.lat, g.lon, 0);
-      const sg::Signs S(city, a.reg, {}, {}, {}, {}, a.city.TILE);
+      const sg::Signs S(city, a.profile, {}, {}, {}, {}, a.city.TILE);
       bool hung = false;
       for (int dz = -1; dz <= 1 && !hung; dz++) for (int dx = -1; dx <= 1 && !hung; dx++) {
         sg::TileIn tin;
@@ -231,7 +231,7 @@ int main(int argc, char** argv) {
 
   // claiming, on 3x3 tiles round Rue Montorgueil
   Area a("paris-centre", 48.86500, 2.34680, 1);
-  const sg::Signs S("paris-centre", a.reg, {}, {}, {}, {}, a.city.TILE);
+  const sg::Signs S("paris-centre", a.profile, {}, {}, {}, {}, a.city.TILE);
   check(!a.places.empty(), "public/cities/paris-centre/pois.bin (port/tools/poi-bake.py)");
   pois::Index none, shuffled = a.places;
   std::mt19937 rng(1);

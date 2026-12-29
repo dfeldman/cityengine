@@ -46,7 +46,7 @@ std::string fmtInk(const sg::Tint& t, bool cull) {
 struct SignsBuilder::Impl {
   const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool on = false, debug = false, letters = true;
   std::string cityId, root;
-  sg::RegionSigns reg;
+  geo::ProfilePtr profile;
   std::unique_ptr<sg::Signs> signs;
   geo::poi_fronts::Decider fronts;  // which building each fronts: asked by the buildings' step, read again here
   geo::pois::Index places;  // the real shops (pois.bin, port/tools/poi-bake.py); empty without the file
@@ -86,7 +86,7 @@ struct SignsBuilder::Impl {
     return false;
   }
   void makeSigns(const std::vector<sg::SignedJunction>& junctions) {
-    signs.reset(new sg::Signs(cityId, reg, junctions, noSign, [this](double x, double z) { return inPark(x, z); }, [this](double x, double z) { return inChinatown(x, z); }, TILE));
+    signs.reset(new sg::Signs(cityId, profile, junctions, noSign, [this](double x, double z) { return inPark(x, z); }, [this](double x, double z) { return inChinatown(x, z); }, TILE));
     signs->destinations = destinations;
   }
 };
@@ -103,39 +103,36 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   m.root = root; m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG") || envOn("GP_SIGNDEBUG");
   m.letters = gq::cfg().signLetters != 0;
   m.cityId = cd.index["id"].type == geo::Json::Str ? cd.index["id"].s : cd.city;
-  m.reg = sg::regionSigns(cd.regions, cd.regionId);
-  m.parkStyle = geo::parkStyleOf(cd.regions, cd.regionId);
+  m.profile = cd.profile;
+  m.parkStyle = cd.profile->park;
   if (!envOn("GP_NOPOIS") && !envOn("GP_NOPOI")) {
     // tools/poi/build.py's file (the registers added, geo/poi_bays.hpp), else tools/poi-bake.py's; neither: the tile's own pois
     try { m.places.parse(geo::cityReadFile(root + "/port/assets/poi/" + cd.city + ".bin")); } catch (const std::exception&) {}
     if (m.places.empty()) try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}
     if (!m.places.empty() && std::fabs(m.places.originLat - cd.index["origin"]["lat"].n) + std::fabs(m.places.originLon - cd.index["origin"]["lon"].n) > 1e-7) m.places = geo::pois::Index();  // another bake's frame
-    if (m.reg.roadPaint != "paris" && !m.places.empty()) { const int n = geo::shop_names_sf::christen(m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
-    if (m.reg.roadPaint == "paris") geo::shop_names_sf::know(m.places);
+    if (!geo::profile::isParisLook(*m.profile) && !m.places.empty()) { const int n = geo::shop_names_sf::christen(m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
+    if (geo::profile::isParisLook(*m.profile)) geo::shop_names_sf::know(m.places);
     if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
-  m.fronts.init(m.places, m.reg.roadPaint == "paris", m.reg.palettes);
+  m.fronts.init(m.places, geo::profile::isParisLook(*m.profile), m.profile->buildings.palettes);
   m.fronts.taken = [&cd](double x, double z) { return geo::landmark_shops::inLandmark(cd, x, z); };
-  m.noSign = geo::landmark_shops::noSign(geo::landmarkManifest(root + "/public/landmarks", m.cityId, cd.regionId));
+  m.noSign = geo::landmark_shops::noSign(geo::landmarkManifest(root + "/public/landmarks", m.cityId, cd.profile->id));
   if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
   try {
     const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));
     m.glyphs = geo::letters::Glyphs::fromJson(g);
     // game.ts:1270 Paris's wayfinding boards name its stations (stations.ts, carried in the glyph file)
-    if (cd.regionId == "paris" && cd.proj)
+    if (geo::profile::isParisLook(*cd.profile) && cd.proj)
       for (const geo::Json& s : g["stations"].a) { const geo::Point p = cd.proj->toLocal({s["lat"].n, s["lon"].n}); m.destinations.push_back({s["name"].s, p.x, p.z}); }
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs glyphs: ") + e.what()); m.letters = false; }
   try { m.glyphsLm = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-lm.json"))); m.glyphsShop = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-shop.json"))); }
   catch (const std::exception& e) { UtilityFunctions::printerr(String("landmark sign glyphs: ") + e.what()); }
-  // game.ts:1260 Chinatown's rings (region shopDistricts), projected
-  const geo::Json* own = cd.regions.find(cd.regionId);
-  const geo::Json* sd = own ? own->find("shopDistricts") : nullptr;
-  if (!sd || sd->type != geo::Json::Arr) { const geo::Json* base = cd.regions.find("default"); sd = base ? base->find("shopDistricts") : nullptr; }
-  if (sd && sd->type == geo::Json::Arr && cd.proj)
-    for (const geo::Json& d : sd->a) {
-      if (d["lang"].type != geo::Json::Str || d["lang"].s != "zh") continue;
+  // game.ts:1260 Chinatown's rings (the profile's shops.districts), projected
+  if (cd.proj)
+    for (const geo::profile::ShopDistrict& d : cd.profile->shops.districts) {
+      if (d.language != "zh") continue;
       std::vector<geo::XZ> ring;
-      for (const geo::Json& ll : d["ring"].a) { const geo::Point p = cd.proj->toLocal({ll.a[0].n, ll.a[1].n}); ring.push_back({p.x, p.z}); }
+      for (const geo::LatLon& ll : d.ring) { const geo::Point p = cd.proj->toLocal(ll); ring.push_back({p.x, p.z}); }
       m.districts.push_back(std::move(ring));
     }
   m.makeSigns({});
@@ -270,7 +267,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   const sg::HeightAt hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
   std::lock_guard<std::mutex> g(m.mu);
   const sg::WallsOf wallsOf = [&m](double id) -> const std::vector<geo::DrawnWall>* { auto it = m.walls.find(id); return it == m.walls.end() ? nullptr : &it->second; };
-  sg::Atlases A(m.reg);
+  sg::Atlases A(*m.profile);
   const sg::Result r = m.signs->build(A, tin, tx * m.TILE, tz * m.TILE, (tx + 1) * m.TILE, (tz + 1) * m.TILE, hAt, wallsOf);
   // signs.ts:631 the shop behind each sign shows its trade (shop-interiors.ts registerShopFront; hung's `real` ones carry the OSM tag in the TS, which the packed POI here has none of)
   if (geo::shop_interiors::Registry* sr = m.shop.load()) {
@@ -338,10 +335,10 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     }
   }
   // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
-  geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, m.reg.roadPaint == "paris");   // gleam: their light on the pavement after dark
+  geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, geo::profile::isParisLook(*m.profile));   // gleam: their light on the pavement after dark
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
-    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const bool paris = m.reg.roadPaint == "paris";
+    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const bool paris = geo::profile::isParisLook(*m.profile);
     geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
     scriptLine(lines, w, f.span);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);

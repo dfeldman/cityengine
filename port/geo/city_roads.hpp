@@ -131,8 +131,8 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
   if (slot) return *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);
-  const bool sf = c.regionId == "san-francisco"; const int sfBays = sf && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;   // (port) San Francisco: town.hpp
-  if ((c.region["roadPaint"].s != "paris" && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
+  const bool sf = profile::isSanFranciscoLook(*c.profile); const int sfBays = sf && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;   // (port) San Francisco: town.hpp
+  if ((!profile::isParisLook(*c.profile) && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
   static const std::set<std::string> KINDS{"residential", "tertiary", "secondary", "primary", "unclassified", "living_street"};
   if (!KINDS.count(e.kind)) return out;
   std::vector<double> sides = e.oneway ? (e.width >= 5.6 ? std::vector<double>{1} : std::vector<double>{}) : e.width >= 11.6 ? std::vector<double>{-1, 1} : std::vector<double>{};
@@ -200,7 +200,7 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
       for (const Flat* r : near) if (pointInFlatRing(*r, x, z)) return true;
       return onWay(x, z);
     };
-    const bool paris = c.region["roadPaint"].type == Json::Str && c.region["roadPaint"].s == "paris";
+    const bool paris = profile::isParisLook(*c.profile);
     auto pathed = [&](const Flat& flat) -> bool {
       if (!paris) return false;
       for (const Way& w : ways) if (w.half > 0 && w.foot) for (const CityPoint& q : w.pts) if (pointInFlatRing(flat, q.x, q.z)) return true;
@@ -324,11 +324,10 @@ inline bool buswayBeside(const RoadCtx& X, const PackedEdge& e, const std::vecto
 inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
   const std::string& k = T.k;
   const double TILE = City::TILE;
-  const Json& brick = c.region["brickStreets"];
-  const bool hasBrick = brick.type == Json::Obj;
+  const std::optional<profile::BrickStreets>& brick = c.profile->roads.brick;
   auto ground = [&](double x, double z) { return c.terrain->heightAt(x, z); };
   auto rawG = [&](double x, double z) { return c.terrain->rawHeightAt(x, z); };
-  const std::string crossings = c.region["crossings"].type == Json::Str ? c.region["crossings"].s : "";
+  const std::string& crossings = c.profile->roads.crossings;
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
     const auto pts = pts2(e.points);
@@ -342,7 +341,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
       quadStrip(T.corridor, pts, e.width + 2 * e.walk + (e.foot ? 1 : 4.5), 0.15, ped, ground, false, e.foot ? 0 : e.width / 2);
       seamClip(T, X.seams, T.corridor, i0, e.id, pts);
     } else if (e.foot && e.kind != "steps" && !e.inSquare) {
-      const bool stabilise = c.regionId == "paris" && (e.kind == "footway" || e.kind == "path" || e.kind == "pedestrian") && (e.surface == "gravel" || e.surface == "asphalt" || e.surface == "concrete");
+      const bool stabilise = profile::isParisLook(*c.profile) && (e.kind == "footway" || e.kind == "path" || e.kind == "pedestrian") && (e.surface == "gravel" || e.surface == "asphalt" || e.surface == "concrete");
       const std::string page = stabilise || beach ? "sand" : TRAIL_PAGE(e.surface);
       MeshBuilder& out = T.trails.getOrAdd(page);
       const double w = e.kind == "footway" || e.kind == "path" ? jsMin(e.width, 2.2) : e.width;
@@ -350,15 +349,15 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
       quadStrip(out, pts, w + 2 * trailPad(page), 0.15, tint, rawG, trailDetail());
     }
     // a brick street's pavements
-    if (hasBrick && !e.foot && e.walk > 0) {
+    if (brick && !e.foot && e.walk > 0) {
       bool pick = false;
       const std::string nm = e.name ? *e.name : "";
-      for (const Json& n : brick["names"].a) if (n.s == nm) { pick = true; break; }
-      if (!pick && e.name && brick["share"].type == Json::Num && brick["share"].n != 0 && std::fmod(hashName(*e.name), 100) < brick["share"].n * 100) pick = true;
+      for (const std::string& n : brick->names) if (n == nm) { pick = true; break; }
+      if (!pick && e.name && brick->share != 0 && std::fmod(hashName(*e.name), 100) < brick->share * 100) pick = true;
       if (pick) {
         const size_t i0 = T.corridor.indices.size();
-        const Json& col = brick["colour"];
-        quadStrip(T.corridor, pts, e.width + 2 * e.walk + 1.5, 0.1505, V3c{col[0].n, col[1].n, col[2].n});
+        const auto& col = brick->colour;
+        quadStrip(T.corridor, pts, e.width + 2 * e.walk + 1.5, 0.1505, V3c{col[0], col[1], col[2]});
         seamClip(T, X.seams, T.corridor, i0, e.id, pts);
       }
     }
@@ -585,8 +584,8 @@ inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const TownNet& N, c
 }
 // ---- S6 (city.ts:4464-4573) ----
 inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
-  const std::string centreLine = c.region["centreLine"].type == Json::Str ? c.region["centreLine"].s : ""; const bool town_ = c.regionId == "san-francisco" && town::on();
-  const TownNet net = town_ ? townNet(T) : TownNet{}; if (town_) townJunctions(c, T, X, net, c.region["crossings"].type == Json::Str ? c.region["crossings"].s : "");
+  const std::string& centreLine = c.profile->roads.centreLine; const bool town_ = profile::isSanFranciscoLook(*c.profile) && town::on();
+  const TownNet net = town_ ? townNet(T) : TownNet{}; if (town_) townJunctions(c, T, X, net, c.profile->roads.crossings);
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
     if (e.foot || (e.width < 5.4 && !(e.paint && e.kind == "busway"))) continue;
@@ -718,7 +717,7 @@ inline void buildCorridorEtc(City& c, TileBuild& T) {
     refineAtWalls(T.corridor, *c.terrain);
     { auto d = c.terrain->drapeSteps(T.corridor.positions); while (d.step()) {} }
     liftOnLids(c, T.corridor.positions);
-    if (bankmend::here(c, T.tx, T.tz)) { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (c.regionId == "san-francisco") searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
+    if (bankmend::here(c, T.tx, T.tz)) { bankmend::ramp(T.corridor, *c.terrain); bankmend::banks(T, T.corridor, *c.terrain); if (profile::isSanFranciscoLook(*c.profile)) searim::clip(T.corridor, *c.terrain); }      // (port: bank_mend.hpp, paving over a small step in the ground)
     dropSteep(T.corridor, STREET_LAYER_MAX_GRADE);
     T.push("corridor:" + k, GROUP::corridor, "road:concrete:layer:corridor", std::move(T.corridor));
   }
@@ -745,7 +744,7 @@ inline void finishMarkings(City& c, TileBuild& T) {
   }
   if (T.markings.indices.size() / 3 > 0 && !c.off.count("roads")) {
     paintOnSetts(c, T);
-    if (c.regionId == "san-francisco" && town::on()) for (size_t i = 3; i < T.markings.colors.size(); i += 4) { auto& a = T.markings.colors[i]; if (a == 0) a = 0.25; else if (a < -0.5) a -= 100; }   // PORT-ONLY: kept paint, worn little and evenly (shaders/road-paint)
+    if (profile::isSanFranciscoLook(*c.profile) && town::on()) for (size_t i = 3; i < T.markings.colors.size(); i += 4) { auto& a = T.markings.colors[i]; if (a == 0) a = 0.25; else if (a < -0.5) a -= 100; }   // PORT-ONLY: kept paint, worn little and evenly (shaders/road-paint)
     { auto d = c.terrain->drapeSteps(T.markings.positions); while (d.step()) {} }
     T.push("markings:" + T.k, GROUP::road, "cartoonStatic", std::move(T.markings));  // (m.position.y = 0.06: a transform, not in the vertex data)
   }
@@ -765,7 +764,7 @@ inline void finishRoads(City& c, TileBuild& T) {
     refineAtWalls(out, *c.terrain, markedp);
     { auto d = c.terrain->drapeSteps(out.positions); while (d.step()) {} }
     if (!isGround) dropSteep(out, ROAD_MAX_GRADE);
-    if (isGround && CLIFF_SURFACES(surface) && c.region["viaduct"].type == Json::Str && c.region["viaduct"].s == "paris") {
+    if (isGround && CLIFF_SURFACES(surface) && profile::isParisLook(*c.profile)) {
       std::vector<double>& P = out.positions; std::vector<double>& C = out.colors;
       const double d = CLIFF_GRADE_RUN;
       Terrain& t = *c.terrain;
@@ -833,7 +832,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   X.lights = {};
   for (double id : c.lightsIn(k)) { X.lights.insert(id); c.lit.add(id); }
   c.litTiles.add(k);
-  X.parisPaint = c.region["roadPaint"].type == Json::Str && c.region["roadPaint"].s == "paris";
+  X.parisPaint = profile::isParisLook(*c.profile);
   if (X.parisPaint) if (const auto* l = c.pointsIn.find(k)) for (const PackedFurniture& f : *l) if (f.kind == "busstop") X.busStops.push_back(f);
   X.seams = seamIdsOf(c, T);
   for (const PackedEdge* n : T.aroundEdges) {
@@ -860,7 +859,7 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   finishRoads(c, T);
   finishWater(c, T);
   buildRetaining(c, T);
-  if (bankclose::here(c, T.tx, T.tz)) { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain, &c); if (c.regionId != "paris") searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
+  if (bankclose::here(c, T.tx, T.tz)) { bankclose::close(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain, &c); if (!profile::isParisLook(*c.profile)) searim::smooth(T, "road:" + pkgGround(c) + ":" + T.k, *c.terrain); }
 #ifndef NO_BRIDGES
   buildBridges(c, T);
 #endif

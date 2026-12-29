@@ -248,8 +248,8 @@ struct QuaysLayer {
   std::vector<Water> water;
   const std::map<std::string, std::vector<QuayWall>>* steps = nullptr;   // (port) the unmapped walls by tile (City::stepWalls, step_walls.hpp)
 
-  QuaysLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop_, const Json& lowerQuays, const std::vector<QuayWall>& quayWalls) : terrain(&t), drop(drop_) {
-    if (lowerQuays.type == Json::Arr) { hasLq = true; for (const Json& j : lowerQuays.a) lq.insert(j.s); }
+  QuaysLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop_, const std::set<std::string>& lowerQuays, const std::vector<QuayWall>& quayWalls) : terrain(&t), drop(drop_) {
+    lq = lowerQuays; hasLq = !lq.empty();
     if (!quayWalls.empty()) walls.reset(new WallIndex(quayWalls));
     water = prepareWater(bodies, t, drop);
   }

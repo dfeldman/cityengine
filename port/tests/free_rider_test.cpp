@@ -84,12 +84,12 @@ struct Town {
   double streamMs = 0; double watts = 160;
   Town(const std::string& c, int level = 2) : id(c) {
     tp.install(cd, root, id); cd.setup(root, id); cd.forgets = true; const std::string dir = root + "/public/cities/" + id + "/v3"; rides = ride::loadRide(dir);
-    if (cd.proj) ride::liftRideWalks(rides, ride::modelWalkSpecs(regionField(cd.regions, cd.regionId, "modelWalks")), *cd.proj);
+    if (cd.proj) ride::liftRideWalks(rides, cd.profile->ground.modelWalks, *cd.proj);
     for (auto& t : cd.index["tiles"].a) have.insert({(int)t["tx"].n, (int)t["ty"].n});
     world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); })); world->walls(cd); if (!std::getenv("NO_SLABS")) ride::roofSlabs(*world, cd);
     ride::Position at{(ride::Id)cd.index["start"]["edgeId"].n, cd.index["start"]["s"].n, false}; if (!rides.edgeIdx.count(at.edgeId)) at = {rides.edgeList[rides.edgeList.size() / 2].id, 0, false};
     nav.reset(new ride::Navigator(rides, at, ride::rideExitsOf)); nav->fast = false; frame.reset(new ride::RiderFrame(rides, *nav)); stream(nav->at());
-    signals.reset(new sim::Signals(map, [](ride::Id i) { return i % 3 == 0; })); sim::TrafficOptions o; o.signals = signals.get(); o.twoWheelers = cd.regionId == "paris" ? sim::SHARES_PARIS : sim::SHARES_SF;
+    signals.reset(new sim::Signals(map, [](ride::Id i) { return i % 3 == 0; })); sim::TrafficOptions o; o.signals = signals.get(); o.twoWheelers = geo::profile::isParisLook(*cd.profile) ? sim::SHARES_PARIS : sim::SHARES_SF;
     traffic.reset(new sim::Traffic(map, level == 0 ? sim::TRAFFIC_none : level == 1 ? sim::TRAFFIC_some : level == 2 ? sim::TRAFFIC_busy : sim::TRAFFIC_dense, o)); crowd.reset(new sim::Crowd(map, sim::CROWD_some));
     game::World w; w.edgesNear = [this](double x, double z) { std::vector<const ride::RideEdge*> out; const auto [a, b] = cd.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = cd.edgesIn.find(tileKeyStr(a + dx, b + dz)); if (it != cd.edgesIn.end()) for (const PackedEdge& e : it->second) if (const ride::RideEdge* g = map.findEdge((ride::Id)e.id)) out.push_back(g); } return out; };
     w.heightAt = [this](double x, double z) { return cd.heightAt(x, z); }; w.power = [this]() -> std::optional<double> { return watts; };

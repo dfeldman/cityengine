@@ -19,6 +19,7 @@
 #include "earcut.hpp"
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
+#include "profile/buildings.hpp"
 
 namespace geo {
 
@@ -38,9 +39,6 @@ struct RoofSpec {
   Colour colour{0, 0, 0};
   bool walled = false;              // a skillion's walls come up to its slope
 };
-
-// roofs.ts:489
-struct Roofscape { bool chimneys = false; bool dormers = false; std::optional<std::string> pots; bool waterTanks = false; };
 
 // roofs.ts:491
 struct DormerUV { double u0, v0, u1, v1; };

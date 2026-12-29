@@ -86,7 +86,7 @@ struct StudioPort::Impl {
     cd.setup(root, cityId); for (const geo::Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
     geo::loadStyles(root + "/src/city/styles.json"); geo::GRASS_DETAIL = gq::cfg().grass; ground.init(cd, root); ground.midRing = 0; ground.meshesLater = false;
     entries = std::move(ground.pendingLm); ground.pendingLm.clear();
-    try { const geo::Json w = geo::Json::parse(geo::cityReadFile(root + "/public/landmarks/" + cd.regionId + ".where.json")); for (const auto& kv : w["at"].o) { geo::Json e; e.type = geo::Json::Obj; geo::Json l; l.type = geo::Json::Arr; geo::Json s; s.type = geo::Json::Str; s.s = kv.first; l.a.push_back(s); e.o.emplace_back("osm", l); for (double id : geo::lm::packedIds(e)) where[id] = {kv.second[0].n, kv.second[1].n}; } } catch (const std::exception& e) { std::fprintf(stderr, "STUDIO no list of places: %s\n", e.what()); }
+    try { const geo::Json w = geo::Json::parse(geo::cityReadFile(root + "/public/landmarks/" + cd.profile->id + ".where.json")); for (const auto& kv : w["at"].o) { geo::Json e; e.type = geo::Json::Obj; geo::Json l; l.type = geo::Json::Arr; geo::Json s; s.type = geo::Json::Str; s.s = kv.first; l.a.push_back(s); e.o.emplace_back("osm", l); for (double id : geo::lm::packedIds(e)) where[id] = {kv.second[0].n, kv.second[1].n}; } } catch (const std::exception& e) { std::fprintf(stderr, "STUDIO no list of places: %s\n", e.what()); }
     trace.reset(new geo::trace::TraceGrid()); atlas = at.get();
   }
   std::vector<std::string> names(const std::string& kind) const {
@@ -113,7 +113,7 @@ struct StudioPort::Impl {
       if (h->hasPoint) { at = cd.proj->toLocal({h->e["lat"].n, h->e["lon"].n}); q = h; break; }
       for (double id : h->ids) if (auto it = where.find(id); it != where.end()) { at = cd.proj->toLocal({it->second.first, it->second.second}); q = h; break; } if (q) break;
     }
-    if (!q) { o.error = "\"" + name + "\" is in the list but its place is not known (public/landmarks/" + cd.regionId + ".where.json)"; return; }
+    if (!q) { o.error = "\"" + name + "\" is in the list but its place is not known (public/landmarks/" + cd.profile->id + ".where.json)"; return; }
     ground.byIdIndex.clear(); ground.partsOf.clear(); ground.seenTiles.clear(); ground.wantedIds.clear(); ground.pendingLm.clear(); ground.lms.clear(); for (double id : q->ids) ground.wantedIds.insert(id);
     flatten(NAN); double y = cd.terrain->heightAt(at.x, at.z);
     if (!q->ids.empty()) { std::vector<std::pair<int, int>> ks; const auto [tx, tz] = cd.tileOf(at.x, at.z); for (int dz = -DATA_RING; dz <= DATA_RING; dz++) for (int dx = -DATA_RING; dx <= DATA_RING; dx++) if (avail.count({tx + dx, tz + dz})) ks.push_back({tx + dx, tz + dz});

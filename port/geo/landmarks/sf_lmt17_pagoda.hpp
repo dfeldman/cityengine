@@ -78,7 +78,7 @@ inline double roof(MeshBuilder& out, const Tier& t, int fins, double rf) {
   const double yRim = ys + FASCIA;
   soffit(out, t, CN);
   column_ts::lathe(out, 0, 0, {{R, ys}, {R + 0.06, yRim}, {R - 0.12, yRim + 0.04}, {R - 0.2, over(t, R - 0.2) - 0.04}}, SIDES, WHITE, CN);
-  { Profile pr; for (double r : radii(R - 0.2, rc)) pr.push_back({r, over(t, r) - 0.04}); column_ts::lathe(out, 0, 0, pr, SIDES, ROOF, MT); }
+  { LatheProfile pr; for (double r : radii(R - 0.2, rc)) pr.push_back({r, over(t, r) - 0.04}); column_ts::lathe(out, 0, 0, pr, SIDES, ROOF, MT); }
   const int n = fins * 3;
   for (int i = 0; i < n; i++) {
     const double a = ((double)i / n) * M_PI * 2;

@@ -449,8 +449,8 @@ class VegShared {
     try {
       assets.stats = &stats; assets.repo = repo; assets.kit = C.kit;
       const geo::Json& idx = city.index;
-      const std::string region = idx["region"].type == geo::Json::Str ? idx["region"].s : "paris";
-      geo::veg::Flora flora = region == "paris" ? geo::veg::parisFlora()
+      const bool paris = geo::profile::isParisLook(*city.profile);
+      geo::veg::Flora flora = paris ? geo::veg::parisFlora()
         : geo::veg::sfFlora(geo::Projection({idx["origin"]["lat"].n, idx["origin"]["lon"].n}), geo::Json::parse(geo::cityReadFile(repo + "/src/city/sf/districts.json")));
       veg.flora = flora; veg.farCrowns = false; veg.thickness = 3;
       std::vector<geo::veg::LibEntry> lib = geo::veg::readLibrary(geo::Json::parse(geo::cityReadFile(C.kit + "/trees/index.json")), 0, true);
@@ -483,7 +483,7 @@ class VegShared {
         std::stable_sort(zones.zones.begin(), zones.zones.end(), [](const geo::veg::PlantZone& a, const geo::veg::PlantZone& b) { return b.priority < a.priority; });
         if (!zones.zones.empty()) plants.zones = &zones;
       }
-      plants.woodWalls = region == "paris";
+      plants.woodWalls = paris;
       const geo::Json pidx = geo::Json::parse(geo::cityReadFile(C.kit + "/plants/index.json"));
       for (const geo::Json& t : pidx["trees"].a) assets.fileDir[t["file"].s] = C.kit + "/plants";
       plants.load(pidx);
@@ -491,10 +491,10 @@ class VegShared {
       plantIdx = pidx; treeIdx = geo::Json::parse(geo::cityReadFile(C.kit + "/trees/index.json"));
       try { rockIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/rocks/index.json")); } catch (...) {}
       for (const geo::Json& t : treeIdx["trees"].a) if (!assets.fileDir.count(t["file"].s)) assets.fileDir[t["file"].s] = C.kit + "/trees";  // loadTree takes every season but winter (readLibrary above kept summer only)
-      try { propIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/props/index.json")); geo::props::read(propIdx); propsParis = (region == "paris"); geo::garden::cityNow() = (region == "paris") ? 1 : 2; } catch (...) { std::fprintf(stderr, "PROPS no public/props\n"); }
+      try { propIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/props/index.json")); geo::props::read(propIdx); propsParis = paris; geo::garden::cityNow() = paris ? 1 : 2; } catch (...) { std::fprintf(stderr, "PROPS no public/props\n"); }
       for (const geo::props::Model& m : geo::props::lib().all) assets.fileDir[m.file] = repo + "/public/props";
       for (const geo::Json& r : rockIdx["rocks"].a) if (!assets.fileDir.count(r["file"].s)) assets.fileDir[r["file"].s] = C.kit + "/rocks";
-      cityOf = &city; const bool paris = region == "paris";   // garden_kit.hpp: the bodies of water that get a planted shore
+      cityOf = &city;  // garden_kit.hpp: the bodies of water that get a planted shore
       std::vector<geo::garden::Water> all; for (const geo::Json& a : idx["legacy"]["water"].a) { geo::garden::Water w; const auto ring = [&](const geo::Json& q) { geo::garden::RingF f; for (const geo::Json& v : q.a) f.push_back(v.n); if (f.size() >= 6) w.add(f); }; ring(a["ring"]); for (const geo::Json& q : a["holes"].a) ring(q); all.push_back(std::move(w)); }
       const geo::Projection pj({idx["origin"]["lat"].n, idx["origin"]["lon"].n});
       if (!std::getenv("GP_NOGARDENS")) for (const auto& g : geo::garden::places()) { if (!g.seen && geo::garden::NEXT_PLACES < 0.5) continue; if ((std::string(g.city) == "paris") != paris) continue; const auto q = pj.toLocal({g.lat, g.lon}); int best = -1; double bd = 60; for (size_t i = 0; i < all.size(); i++) if (!all[i].rings.empty() && q.x > all[i].x0 - 60 && q.x < all[i].x1 + 60 && q.z > all[i].z0 - 60 && q.z < all[i].z1 + 60) { const double d = all[i].off(q.x, q.z); if (d < bd) { bd = d; best = (int)i; } } if (best >= 0) { bool twice = false; for (const Garden& o : gardens) twice |= o.body == best; if (!twice) gardens.push_back({g.name, g.style, best, all[(size_t)best]}); } }

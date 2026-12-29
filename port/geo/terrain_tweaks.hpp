@@ -1,4 +1,4 @@
-// Port of src/city/terrain-tweaks.ts (+ the bit of region.ts `region(id)` that yields levelPlans / terrainTweaks).
+// Port of src/city/terrain-tweaks.ts. The tweaks themselves come from the profile (profile/ground.hpp).
 // Runtime changes to the ground, applied to each tile's fine block as it streams in (Terrain::addTile).
 #pragma once
 #include <array>
@@ -10,29 +10,13 @@
 #include <vector>
 #include "json.hpp"
 #include "jsnum.hpp"
+#include "profile/ground.hpp"
 #include "projection.hpp"
 
 namespace geo {
 
 // Int16Array store: ToInt16 (ToInt32 then wrap to 16 bits)
 inline int16_t toInt16(double x) { return (int16_t)(uint16_t)toUint32(x); }
-
-// terrain-tweaks.ts:17 (names: pit | level)
-struct TerrainTweakSpec {
-  std::string name;
-  std::string kind;  // 'pit' | 'level'
-  std::vector<std::array<double, 2>> ring;
-  /** the level or the floor, in metres on the city's datum */
-  std::optional<double> y;
-  /** pit: metres below the coarse ground at the ring's centre, when no `y` */
-  std::optional<double> depth;
-  /** level: metres eased back into the ground outside the ring (default 8) */
-  std::optional<double> fade;
-  /** level: rings inside it left as they are */
-  std::vector<std::vector<std::array<double, 2>>> holes;
-  struct Slope { std::array<double, 2> from, to; double y1 = 0; };
-  std::optional<Slope> slope;
-};
 
 // terrain-tweaks.ts:49 A tweak in local metres, ready to apply: `ring` flat [x, z, …], `y` the floor in metres.
 struct TerrainTweak {
@@ -48,61 +32,6 @@ struct TerrainTweak {
   struct Slope { double x, z, dx, dz, l2, rise; };
   std::optional<Slope> slope;
 };
-
-// ---- JSON readers (regions.json shapes) ----
-inline std::array<double, 2> jsonLL(const Json& j) { return {j[0].n, j[1].n}; }
-inline std::vector<std::array<double, 2>> jsonRingLL(const Json& j) {
-  std::vector<std::array<double, 2>> r;
-  for (const Json& p : j.a) r.push_back(jsonLL(p));
-  return r;
-}
-inline std::optional<double> optN(const Json& o, const char* k) {
-  const Json* p = o.find(k);
-  if (p && p->type == Json::Num) return p->n;
-  return std::nullopt;
-}
-inline TerrainTweakSpec specFromJson(const Json& j) {
-  TerrainTweakSpec s;
-  s.name = j["name"].s; s.kind = j["kind"].s; s.ring = jsonRingLL(j["ring"]);
-  s.y = optN(j, "y"); s.depth = optN(j, "depth"); s.fade = optN(j, "fade");
-  for (const Json& h : j["holes"].a) s.holes.push_back(jsonRingLL(h));
-  if (j["slope"].type == Json::Obj) s.slope = TerrainTweakSpec::Slope{jsonLL(j["slope"]["from"]), jsonLL(j["slope"]["to"]), j["slope"]["y1"].n};
-  return s;
-}
-inline std::vector<TerrainTweakSpec> specsFromJson(const Json& arr) {
-  std::vector<TerrainTweakSpec> v;
-  for (const Json& j : arr.a) v.push_back(specFromJson(j));
-  return v;
-}
-
-// region.ts:311,318 `own?.levelPlans ?? base.levelPlans`, `own?.terrainTweaks ?? base.terrainTweaks` for region `id` (absent → default)
-inline const Json& regionField(const Json& regions, const std::string& id, const char* field) {
-  const Json* own = id.empty() ? nullptr : regions.find(id);
-  if (own) { const Json* v = own->find(field); if (v && !v->isNull()) return *v; }
-  const Json* base = regions.find("default");
-  static const Json none;
-  if (base) { const Json* v = base->find(field); if (v) return *v; }
-  return none;
-}
-
-// terrain-tweaks.ts:34 The runtime ground of regions.json `levelPlans`: each surface with `ground` a `level` tweak at its y,
-// over its own ring (`ground: true`) or the ring `ground` gives. `plans` is the levelPlans JSON array (or null).
-inline std::vector<TerrainTweakSpec> levelPlanTweaks(const Json& plans) {
-  std::vector<TerrainTweakSpec> out;
-  for (const Json& p : plans.a) {
-    for (const Json& s : p["surfaces"].a) {
-      const Json& g = s["ground"];
-      // `.filter((s) => s.ground)`: true or any array (an empty array is truthy too)
-      if (!(g.type == Json::Arr || (g.type == Json::Bool && g.b))) continue;
-      TerrainTweakSpec t;
-      t.name = s["name"].s; t.kind = "level"; t.y = s["y"].n;
-      t.fade = optN(s, "groundFade").value_or(4);
-      t.ring = jsonRingLL(g.type == Json::Bool ? s["ring"] : g);
-      out.push_back(std::move(t));
-    }
-  }
-  return out;
-}
 
 // terrain-tweaks.ts:62
 inline double distToRing(const std::vector<double>& r, double x, double z) {

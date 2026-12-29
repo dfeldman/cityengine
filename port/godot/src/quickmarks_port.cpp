@@ -18,11 +18,10 @@ void QuickMarksBuilder::init(const geo::CityData& d, geo::City& c) {
   const gq::Cfg& q = gq::cfg();
   doQuick = q.quickmarks != 0;
   doMetro = q.metroSigns != 0;
-  paris = d.index["region"].type == geo::Json::Str && d.index["region"].s == "paris";  // quickmarks.ts: region === 'paris'
+  paris = geo::profile::isParisLook(*d.profile);  // quickmarks.ts: region === 'paris'
   if (d.proj) geo::j6(c).railGapAt = geo::railGapTest(*d.proj);   // game.ts:648, before any tile draws its railings
   // game.ts:643 which Paris metro entrances are Guimard's own (guimard-sites.ts), before any tile places its furniture (city_clutter.hpp reads j6.guimardAt/ediculeAt)
-  const geo::Json& metro = c.region["pointFurniture"]["metro"];
-  if (gq::cfg().guimardSites != 0 && !getenv("GP_NOGUIMARDSITES") && d.proj && metro.type == geo::Json::Str && metro.s == "guimard") {
+  if (gq::cfg().guimardSites != 0 && !getenv("GP_NOGUIMARDSITES") && d.proj && c.profile->pointFurniture.metro == "guimard") {
     geo::J6State& S = geo::j6(c);
     S.guimardAt = geo::guimard::guimardTest(*d.proj);
     S.canopyAt = geo::guimard::guimardTest(*d.proj, 12, geo::guimard::GUIMARD_CANOPIES());

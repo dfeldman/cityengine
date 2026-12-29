@@ -18,6 +18,7 @@
 #include "city_buildings.hpp"
 #include "city_helpers.hpp"
 #include "facade.hpp"
+#include "profile/profile.hpp"
 #include "terrain_tweaks.hpp"
 #include "tile.hpp"
 
@@ -220,23 +221,6 @@ struct Restyles {  // landmarks.ts:537 `restyles` for a manifest: ids, name matc
 }  // namespace lm
 
 // ---- park-area.ts ----------------------------------------------------------------------------------------------------------------------
-struct ParkStyle {
-  double minPieceM2 = 10000, maxRoadWidth = 6.5, maxTrailWidth = 3; bool pavements = false; std::set<std::string> keepFurniture;
-};
-inline ParkStyle parkStyleOf(const Json& regions, const std::string& rid) {  // region.ts:282 `park: {...base.park, ...own.park}`
-  ParkStyle p;
-  for (const Json* src : {regions.find("default"), rid.empty() ? nullptr : regions.find(rid)}) {
-    const Json* pk = src ? src->find("park") : nullptr;
-    if (!pk || pk->type != Json::Obj) continue;
-    if (const Json* v = pk->find("minPieceM2"); v && v->type == Json::Num) p.minPieceM2 = v->n;
-    if (const Json* v = pk->find("maxRoadWidth"); v && v->type == Json::Num) p.maxRoadWidth = v->n;
-    if (const Json* v = pk->find("maxTrailWidth"); v && v->type == Json::Num) p.maxTrailWidth = v->n;
-    if (const Json* v = pk->find("pavements"); v && v->type == Json::Bool) p.pavements = v->b;
-    if (const Json* v = pk->find("keepFurniture"); v && v->type == Json::Arr) { p.keepFurniture.clear(); for (const Json& k : v->a) p.keepFurniture.insert(k.s); }
-  }
-  return p;
-}
-
 namespace park {
 using Mask = std::function<bool(double, double)>;  // empty = null
 inline double ringArea(const Flat& r) {
@@ -380,20 +364,20 @@ inline bool insideFlat(const Flat& r, double x, double z) {  // prepare.ts:25
 
 struct TilePreparer {
   const std::vector<Json>* entries = nullptr;
-  std::string regionId;
   double TILE = 200;
   ParkStyle parkStyle;
+  bool walksInGardens = false;           // traits.gardenWalks
+  std::string historic = "classical";    // the style of a historic house nobody has described
   std::set<double> replaced, vaulted;
   std::vector<Flat> planRings; std::vector<std::array<double, 4>> planBoxes;
   std::map<double, std::string> allKinds;
   Json landmarks;  // index.landmarks (id, name, kind)
   lm::Restyles rs;
 
-  /** `entries` must outlive the preparer. index = the v3 index.json; regions = src/city/regions.json. */
-  void init(const std::vector<Json>& es, const Json& index, const Json& regions, double tile) {
+  /** `entries` must outlive the preparer. index = the v3 index.json. */
+  void init(const std::vector<Json>& es, const Json& index, const Profile& profile, double tile) {
     entries = &es; TILE = tile;
-    regionId = index["region"].type == Json::Str ? index["region"].s : "";
-    parkStyle = parkStyleOf(regions, regionId);
+    parkStyle = profile.park; walksInGardens = profile.traits.gardenWalks; historic = profile.buildings.historic;
     replaced = lm::replacedIds(es);
     for (const Json& e : es) {
       const Json* v = e.find("vault");
@@ -418,10 +402,9 @@ struct TilePreparer {
     const double ktx = std::strtod(t0.key.c_str(), nullptr);
     const double ktz = std::strtod(t0.key.c_str() + t0.key.find(',') + 1, nullptr);
     const park::Bounds B{ktx * TILE, ktz * TILE, (ktx + 1) * TILE, (ktz + 1) * TILE};
-    const bool paris = regionId == "paris";
     TileData parked = park::parkTile(t0, parkStyle, B);
     TileData t = parked;
-    if (paris) {
+    if (walksInGardens) {
       std::vector<Flat> near;
       for (size_t i = 0; i < planRings.size(); i++) { const auto& b = planBoxes[i]; if (b[1] >= B[0] && b[0] <= B[2] && b[3] >= B[1] && b[2] <= B[3]) near.push_back(planRings[i]); }
       t = park::squareWalks(park::gardenWalks(std::move(parked), parkStyle, B, near), B);
@@ -443,9 +426,7 @@ struct TilePreparer {
     for (const TileArea& a : t.areas) if (a.kind == "park" || a.kind == "grass" || a.kind == "wood" || a.kind == "paved") parks.push_back(&a.ring);
     auto inPark = [&](const PackedBuilding& b) { const auto [x, z] = centre(b.ring); for (const Flat* r : parks) if (insideFlat(*r, x, z)) return true; return false; };
     auto footprint = [](const Flat& r) { double a = 0; for (size_t i = 0, j = r.size() - 2; i < r.size(); j = i, i += 2) a += r[j] * r[i + 1] - r[i] * r[j + 1]; return std::fabs(a / 2); };
-    static const std::map<std::string, std::string> HISTORIC{{"paris", "marais"}, {"san-francisco", "victorian"}, {"new-york", "brownstone"}, {"chicago", "brick"}};
-    std::map<std::string, std::string> QUICK{{"civic", "classical"}, {"museum", "classical"}, {"school", "brick"}, {"church", "classical"}};
-    { auto h = HISTORIC.find(regionId); QUICK["historic"] = h != HISTORIC.end() ? h->second : "classical"; }
+    std::map<std::string, std::string> QUICK{{"civic", "classical"}, {"museum", "classical"}, {"school", "brick"}, {"church", "classical"}, {"historic", historic}};
     std::vector<const Flat*> churchRings;
     for (const PackedBuilding& b : t.buildings) { auto it = byKind.find(b.id); if (it != byKind.end() && it->second == "church") churchRings.push_back(&b.ring); }
     auto inChurch = [&](const PackedBuilding& b) { const auto [x, z] = centre(b.ring); for (const Flat* r : churchRings) if (r != &b.ring && insideFlat(*r, x, z)) return true; return false; };

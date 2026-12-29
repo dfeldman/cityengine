@@ -1028,7 +1028,7 @@ inline void buildBridges(City& c, TileBuild& T) {
       return false;
     };
   };
-  const bool paris = c.region["viaduct"].type == Json::Str && c.region["viaduct"].s == "paris";
+  const bool paris = profile::isParisLook(*c.profile);
   auto trackAt = [&](double x, double z, double r) { return c.trackNear(x, z, r); };
   std::vector<Raised> groundHere;
   if (paris) for (const PackedEdge* o : near9) if (!o->foot && !o->tunnel && o->heights && !c.raisedIds.has(o->id))
@@ -1112,7 +1112,7 @@ inline void buildBridges(City& c, TileBuild& T) {
     MeshBuilder m;
     // (lines are drawn along a straight run, x = metres along, z = across, and bent onto the road below)
     const std::vector<CityPoint> line = DECK_ROAD_EXACT ? std::vector<CityPoint>{{0, 0}, {f.back().s, 0}} : pts;
-    if (c.region["centreLine"].type == Json::Str && c.region["centreLine"].s == "doubleYellow") {
+    if (c.profile->roads.centreLine == "doubleYellow") {
       if (!e.oneway) for (double side : {-1.0, 1.0}) dashedLine(m, line, side * 0.1, 0, 0.1, 1, 1, YELLOW);
       for (double side : {-1.0, 1.0}) dashedLine(m, line, side * (e.width / 2 - 0.5), 0, 0.10, 1, 1);
     } else dashedLine(m, line, 0, 0, 0.12, 3, 9);
@@ -1121,7 +1121,7 @@ inline void buildBridges(City& c, TileBuild& T) {
     return true;
   };
   const std::string ground = pkgGround(c);
-  const double riverDrop = c.region["riverDrop"].num(0);
+  const double riverDrop = c.profile->water.riverDrop;
   if (const auto* edges = c.edgesIn.find(k)) for (const PackedEdge& e : *edges) {
     if (!c.raisedIds.has(e.id) || e.authored) continue;
     LidOutline* lid = LID_TOP_GROUND && e.heights && e.kind != "steps" ? lidUnder(c, e) : nullptr;
@@ -1167,8 +1167,7 @@ inline void buildBridges(City& c, TileBuild& T) {
       if (!paris && part.foot && part.bridge && part.walkStyle.empty() && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
       if (footb::mine(part)) part.paint = footb::goesOn(part, near9);
       std::optional<double> dw; if (const double* w = c.deckWalk.find(e.id)) dw = *w;
-      bool elevated = false;
-      if (e.name) if (const Json& ew = c.region["elevatedWalks"]; ew.type == Json::Arr) for (const Json& w : ew.a) if (w["name"].type == Json::Str && w["name"].s == *e.name) { elevated = true; break; }
+      const bool elevated = e.name && c.profile->roads.elevatedWalks.count(*e.name);
       std::function<bool(double, double, double)> overRail;
       if (paris && c.overTracks(e)) overRail = trackAt;
       Pred3 gs = !paris ? Pred3() : e.foot ? footClear(e.id) : onGroundStreet;
@@ -1176,8 +1175,7 @@ inline void buildBridges(City& c, TileBuild& T) {
            paris ? &PARIS_DECK : nullptr, gs, carriage);
     }
   }
-  const std::string rc = c.region["elevatedRailColour"].type == Json::Str ? c.region["elevatedRailColour"].s : std::string("#000000");
-  const auto railColour = hexRgb(rc);
+  const auto railColour = hexRgb(c.profile->roads.elevatedRailColour);
   const Rect railRect{dtx * City::TILE, dtz * City::TILE, (dtx + 1) * City::TILE, (dtz + 1) * City::TILE};
   std::vector<std::vector<XZ>> leaps;
   ParisRail pv{&c.viaductStations, &leaps, nullptr};

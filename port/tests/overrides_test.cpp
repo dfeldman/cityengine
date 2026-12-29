@@ -76,7 +76,7 @@ int main(int argc, char** argv) {
   std::string line;
   while (std::getline(gf, line)) { Json j = Json::parse(line); G[j["k"].s] = j; }
   const Json index = Json::parse(readFile(dir + "index.json"));
-  const Json regions = Json::parse(readFile("src/city/regions.json"));
+  const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   // the map edges as the golden: every tile in sorted file-name order, an edge already in skipped (graph.ts addEdges)
   std::vector<std::string> files;
@@ -105,9 +105,8 @@ int main(int argc, char** argv) {
   if ((size_t)meta["input"].n != input.size()) { std::printf("FAIL input edges: want %.0f got %zu\n", meta["input"].n, input.size()); return 1; }
   std::vector<FoundRoundabout> found;
   for (const Json& f : meta["found"].a) found.push_back({f["lat"].n, f["lon"].n, f["r"].n, f["R"].n, f["name"].type == Json::Str ? std::optional<std::string>(f["name"].s) : std::nullopt});
-  const std::string region = meta["region"].type == Json::Str ? meta["region"].s : "";
-  const RideGraphInputs in = rideGraphInputs(city, {meta["origin"]["lat"].n, meta["origin"]["lon"].n}, input, region,
-    [](double x, double z) { return 30 + x * 0.013 - z * 0.007; }, regions, found);
+  const RideGraphInputs in = rideGraphInputs(city, {meta["origin"]["lat"].n, meta["origin"]["lon"].n}, input, *profile,
+    [](double x, double z) { return 30 + x * 0.013 - z * 0.007; }, found);
   // removed / changed / added / order
   std::set<Id> outIds;
   for (const RideEdge& e : in.edges) outIds.insert(e.id);

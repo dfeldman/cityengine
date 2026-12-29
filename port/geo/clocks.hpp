@@ -1,7 +1,7 @@
 // clocks.hpp -- port of src/render/clocks.ts: the public clocks tell the time. clockTime (the hour and minute in a region's time zone), handAngles, and the hands'
 // geometry (Clocks.raise: an hour and a minute hand quad per dial). The Babylon side (meshes parented to the model, rotated once a second) is the port's shader:
 // godot/src/clocks_port.cpp + shaders/clock-hands-port.gdshaderinc rotate the baked quads about their pivots by handAngles.
-// Time zones: Intl needs the tz database; the four the regions use (regions.json timeZone) are written out: the EU and US daylight-saving rules.
+// Time zones: Intl needs the tz database; the four the regions use (timeZone in port/data) are written out: the EU and US daylight-saving rules.
 // Line-by-line, `// clocks.ts:<line>`.
 #pragma once
 #include <cmath>

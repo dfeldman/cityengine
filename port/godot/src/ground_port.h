@@ -434,9 +434,9 @@ struct GroundBuilder {
     if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
     try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
-    city.reset(new geo::City(cd.index, cd.regions, dir)); geo::loadDryGround(*city, cd.index, cd.city);
+    city.reset(new geo::City(cd.index, cd.profile, dir)); geo::loadDryGround(*city, cd.index, cd.city);
     seaShore = geo::beachsurf::indexShore(cd.index);
-    paris = city->region["roadPaint"].type == geo::Json::Str && city->region["roadPaint"].s == "paris";
+    paris = geo::profile::isParisLook(*city->profile);
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
     covers.reset(new geo::covers::Covers(city.get()));  // game.ts:1227 landmarks.onCover = city.coverRaised; the City's hooks read it (empty = no landmark covers)
     { geo::covers::Covers* cv = covers.get();
@@ -459,7 +459,7 @@ struct GroundBuilder {
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
-    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = cd.regionId == "paris" ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
+    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = geo::profile::isParisLook(*cd.profile) ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
       if (!geo::datafs::read(cd.root + "/port/assets/ad-plan-" + cd.city + ".bin", b) || !affichePage.plan.read(b, affichePage.ads, afficheSet, la, lo)) { std::fprintf(stderr, "[affiches] no plan of the whole city %s: ads may repeat\n", cd.city.c_str()); affichePage.plan.build(affichePage.ads, afficheSet, la, lo, cd.tiles); } } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
     try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }
@@ -524,7 +524,7 @@ struct GroundBuilder {
         wantedEntries.push_back({e, ord});
       }
     };
-    rd(cd.regionId + ".json", 0);
+    rd(cd.profile->id + ".json", 0);
     if (cd.proj) proj = *cd.proj;
     for (auto& [e, o] : wantedEntries) {
       Pending q; q.ord = o; q.ids = geo::lm::packedIds(e);
@@ -877,7 +877,7 @@ struct GroundBuilder {
         for (size_t i = 0; i + 9 < lmClocks.size(); i += 10) { geo::ClockReq k; k.x = lmClocks[i]; k.y = lmClocks[i + 1]; k.z = lmClocks[i + 2]; k.nx = lmClocks[i + 3]; k.nz = lmClocks[i + 4]; k.r = lmClocks[i + 5]; k.hasHands = lmClocks[i + 6] != 0; k.hands = {lmClocks[i + 7], lmClocks[i + 8], lmClocks[i + 9]}; reqs.push_back(k); }
         geo::MeshBuilder hb; geo::clocks::raise(reqs, hb, [](double, double) { return 0.0; });  // (placed in world coordinates already: no ground to add)
         if (!hb.indices.empty()) {
-          Part cp; cp.name = "clockhands:lm:" + m.name; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)reqs.size();
+          Part cp; cp.name = "clockhands:lm:" + m.name; cp.mat = "clockHands"; cp.tag = city->profile->locale.timeZone; cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)reqs.size();
           std::fprintf(stderr, "[clocks] landmark %s: %d dial(s), hands baked\n", m.name.c_str(), (int)reqs.size());
         }
       }
@@ -923,7 +923,7 @@ struct GroundBuilder {
         geo::MeshBuilder hb;
         geo::Terrain& tr = *city->terrain;
         geo::clocks::raise(F.furniture.clocks, hb, [&tr](double x, double z) { return tr.heightAt(x, z); });
-        if (!hb.indices.empty()) { Part cp; cp.name = "clockhands:" + key; cp.mat = "clockHands"; cp.tag = city->region["timeZone"].type == geo::Json::Str ? city->region["timeZone"].s : std::string(); cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)F.furniture.clocks.size(); std::fprintf(stderr, "[clocks] %s: %d street clock dial(s), hands baked\n", key.c_str(), (int)F.furniture.clocks.size()); }
+        if (!hb.indices.empty()) { Part cp; cp.name = "clockhands:" + key; cp.mat = "clockHands"; cp.tag = city->profile->locale.timeZone; cp.d = pack(hb, false); out.parts.push_back(std::move(cp)); out.clockHands += (long)F.furniture.clocks.size(); std::fprintf(stderr, "[clocks] %s: %d street clock dial(s), hands baked\n", key.c_str(), (int)F.furniture.clocks.size()); }
       }
       if (!afficheSet.empty()) {   // city.ts:6805, posters.ts postersLayer
         geo::Terrain& tr = *city->terrain; auto ground = [&tr](double x, double z) { return tr.heightAt(x, z); }; affiches::Meshes am; if (std::getenv("GP_AFFICHELOG")) for (const geo::AfficheFace& f : geo::affichesOf(F.furniture)) std::fprintf(stderr, "AFFICHE %s %s %.2f,%.2f,%.2f n=%.2f,%.2f\n", key.c_str(), f.family.c_str(), f.x, ground(f.ax.value_or(f.x), f.az.value_or(f.z)) + f.y, f.z, f.nx, f.nz);
@@ -1038,7 +1038,7 @@ struct GroundBuilder {
         std::vector<const geo::MeshBuilder*> drawn;  // (the ground the tile draws: the backing goes under all of it)
         for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
         geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
-        if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, city->regionId == "san-francisco"); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
+        if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, geo::profile::isSanFranciscoLook(*city->profile)); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
         if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
       }
       int gi = 0;

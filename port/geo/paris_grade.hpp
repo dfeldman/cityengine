@@ -95,6 +95,7 @@ inline bool ok(const std::string& s) {
 // paris-grade.ts:61 a palette with its wall, ground storey and roof graded (hex colours in, hex out; anything else passes)
 inline Palette gradePalette(const Palette& p) {
   using namespace grade_detail;
+  using grade_detail::hex;
   Palette o = p;
   o.wall = ok(p.wall) ? toHex(gradeWall(hex(p.wall))) : p.wall;
   o.roof = ok(p.roof) ? toHex(gradeRoof(hex(p.roof))) : p.roof;
@@ -106,6 +107,7 @@ inline Palette gradePalette(const Palette& p) {
 TUNE(double, TRIM_LIGHTER, 1.05);
 inline std::string stoneTrim(const std::string& wall) {
   using namespace grade_detail;
+  using grade_detail::hex;
   if (!ok(wall)) return wall;
   GradeRgb c = hex(wall); for (auto& v : c) v = std::min(1.0, v * TRIM_LIGHTER);
   return toHex(c);
@@ -114,6 +116,7 @@ inline std::string stoneTrim(const std::string& wall) {
 // paris-grade.ts:61 …the same on a bare `{wall, roof, ground?, …}` object, whatever else it carries (the call sites pass partial palettes)
 inline Json gradePalette(const Json& p) {
   using namespace grade_detail;
+  using grade_detail::hex;
   Json o = p;
   const auto wall = optStr(p, "wall"), roof = optStr(p, "roof"), ground = optStr(p, "ground");
   if (wall) o.set("wall", Json(ok(*wall) ? toHex(gradeWall(hex(*wall))) : *wall));

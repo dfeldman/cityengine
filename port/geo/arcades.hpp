@@ -240,7 +240,7 @@ struct Result { MeshBuilder mesh; std::vector<LampLight> lights; Stats stats; bo
 inline V3 shade(const V3& c, double k) { return {c[0] * k, c[1] * k, c[2] * k}; }
 
 /** arcades.ts:104 the strip's wall colour, as the mesher picked it (city_buildings.hpp: the area's palettes, else the region's, then planFacade's draw) */
-inline V3 wallColour(const PackedBuilding& b, const RegionLite& region) {
+inline V3 wallColour(const PackedBuilding& b, const Profile& profile) {
   const std::vector<XZ> ring = unpackPoints(b.ring);
   const P r0 = ring[0];
   const std::string& style = b.style;
@@ -248,11 +248,11 @@ inline V3 wallColour(const PackedBuilding& b, const RegionLite& region) {
   const std::vector<Palette>* pal = nullptr;
   if (!b.palette.isNull()) { own = {paletteFromJson(b.palette)}; pal = &own; }
   else if (const std::vector<Palette>* ap = areaPalettes(r0.x, r0.z, style)) pal = ap;
-  else { auto it = region.palettes.find(style); if (it != region.palettes.end()) pal = &it->second; }
+  else { auto it = profile.buildings.palettes.find(style); if (it != profile.buildings.palettes.end()) pal = &it->second; }
   Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight;
   Palette wp = planFacade(style, b.id, osm, pal).palette;
   std::string wall = wp.wall;
-  if (region.roadPaint == "paris") { Palette g; g.wall = wall; g.roof = "#000000"; wall = gradePalette(g).wall; }
+  if (profile::isParisLook(profile)) { Palette g; g.wall = wall; g.roof = "#000000"; wall = gradePalette(g).wall; }
   return rgb(wall);
 }
 
@@ -424,7 +424,7 @@ inline bool frontArcade(MeshBuilder& out, std::vector<LampLight>& lights, Stats&
 
 /** :56 buildArcades up to the Babylon tail: the tile's arcades from its 3x3 neighbourhood (`buildings`, `edges` = near.around), the tile's rect `rect` */
 template <class HeightAt>
-inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, const std::vector<const PackedEdge*>& edges, HeightAt&& heightAt, const RegionLite& region, const Rect4& rect,
+inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, const std::vector<const PackedEdge*>& edges, HeightAt&& heightAt, const Profile& profile, const Rect4& rect,
                            /** (port) strips some other builder draws */ const std::function<bool(const ArcadeFront&)>& skip = {}) {
   Result res;
   std::vector<Arcade> arcs = findArcades(buildings, edges);
@@ -452,7 +452,7 @@ inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, 
   bool drew = false;
   for (const Arcade& arc : arcs) {
     const PackedBuilding& b = *byId[arc.id];
-    const V3 stone = wallColour(b, region);
+    const V3 stone = wallColour(b, profile);
     const V3 inner = shade(stone, ARC.shadeIn);
     const V3 under = shade(stone, ARC.shadeUnder);
     // the soffit the mesher drew: the strip's foot plus its raise (city.ts: b.baseY on a v3 city)

@@ -1,5 +1,7 @@
 {
   "extends": "united-states",
+  "traits": ["woodHouses", "hillHouses", "downtownGrid", "seaWall", "frontGardens"],
+  "facade": {"historic": "victorian"},
   "_palettes": "owner, 2026-10-21: commercial buildings need a more realistic variety. Main colours weighted by what the labelled photos of SoMa and Mission lofts and modern blocks show (data/appearance/training.json): mostly red brick, some buff, painted charcoal and black, a few painted light; modern blocks white, cream, sand and grey with dark trim",
   "palettes": {
     "sfapartment": [
