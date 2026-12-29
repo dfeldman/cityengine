@@ -34,3 +34,5 @@
 48.8049 2.1204 versailles             # palace court
 48.8075 2.1100 versailles-park        # garden, statues, vases
 48.8230 2.2100 sevres                 # hill suburb houses
+48.8614474 2.3341126 inverted-pyramid  # tile 0,0: the hole under the Carrousel roundabout
+48.8377287 2.3796483 bercy-canyon      # tile 17,-13: the sunken fountain court (a hole)
