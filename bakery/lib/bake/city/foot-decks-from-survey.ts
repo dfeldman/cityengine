@@ -3,9 +3,9 @@
  *
  * Takes: proj, streetRegion, kept, groundAt, walkDatum.
  */
-import { btSegs, fetchBdTopo, fillNoZ, segIndex } from '../../../../tools/bdtopo-zones.ts'
-import { btFootDecks, btOffset } from '../../../../tools/defense-decks.ts'
 import type { Given, State } from './state.ts'
+import { btFootDecks, btOffset } from '../foot-decks.ts'
+import { btSegs, fetchBdTopo, fillNoZ, segIndex } from '../survey-roads.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { less } = given

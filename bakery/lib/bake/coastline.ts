@@ -1,15 +1,15 @@
 /** Closes the pieces of coastline to the polygons of the sea. */
 import type { Projection } from '../../../src/city/geo.ts'
 import { packPoints, unpackPoints } from '../../../src/city/package.ts'
-import type { Bbox, LatLon, OsmWay } from '../../../tools/overpass.ts'
 import { DEBUG } from './sizes.ts'
+import type { Bbox, LatLon, OsmWay } from './osm-answers.ts'
 
 /**
  * The ocean and the bay (BUGS.md #159). OSM never maps a coastline as a closed polygon the way a pond is
  * mapped: `natural=coastline` is a pile of open ways, split arbitrarily, each carrying land on its LEFT and
  * water on its RIGHT in the direction it was drawn — the standard OSM convention, maintained by editors, so a
  * way is never flipped here (flipping would swap which side is water). `areaKind`/the water loop above only
- * ever look at closed rings, so the coast was fetched (tools/overpass.ts's wide query) and never used.
+ * ever look at closed rings, so the coast was fetched (lib/bake/osm-queries.ts's wide query) and never used.
  *
  * Three steps:
  *  1. **Stitch** the ways end-to-end into chains, by matching endpoints — exactly the bay city's coastline

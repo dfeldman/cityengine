@@ -7,13 +7,13 @@
 import { Carriageways } from '../../../../src/city/carriageways.ts'
 import type { PackedFurniture } from '../../../../src/city/package.ts'
 import { cityParkMask } from '../../../../src/city/park-area.ts'
-import { furnitureQuery } from '../../../../tools/overpass.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { PARK_RING_M2 } from '../park-rings.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'
 import { type KindRule, fits } from '../kind-rules.ts'
+import { furnitureQuery } from '../osm-queries.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less, fixes } = given

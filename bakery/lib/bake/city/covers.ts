@@ -5,14 +5,14 @@
  * Takes: proj, streetRegion, kept, areas, inRing, zones.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { centroid } from '../../../../tools/heights.ts'
-import { applyStreetPaint, markBrickSquares } from '../../../../tools/street-paint.ts'
 import { ccw } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { centroid } from '../storeys.ts'
+import { applyStreetPaint, markBrickSquares } from '../street-paint.ts'
 
 export function pass(s: State, _given: Given): void {
   // (not the region's authored ways: their heights are their own, and nothing is ramped up to them)
-  // the region's street paint and brick squares (tools/street-paint.ts: Market Street, owner 2026-10-04)
+  // the region's street paint and brick squares (lib/bake/street-paint.ts: Market Street, owner 2026-10-04)
   const painted = applyStreetPaint(s.kept, (s.streetRegion.streetPaint ?? []).map((r) => ({ street: r.street, paint: r.paint,
     from: s.proj.toLocal({ lat: r.from[0], lon: r.from[1] }), to: s.proj.toLocal({ lat: r.to[0], lon: r.to[1] }) })))
   const bricked = markBrickSquares(s.areas, s.kept, s.streetRegion.brickStreets?.names ?? [])

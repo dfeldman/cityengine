@@ -1,20 +1,20 @@
 /**
  * Makes short covered trenches under a street low bores with a lid, and fills the ground over them.
  *
- * Takes: proj, river, bandAt, bandAny, streetRegion, kept, groundFine, lidSlabsOut.
+ * Takes: lidRoadIds, lidDeckIds, proj, river, bandAt, bandAny, streetRegion, kept, groundFine, lidSlabsOut.
  */
 import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
 import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
-import { btMatchEdge, btSegs, btSol, edgeIndex, fetchBdTopo, fillNoZ, segIndex } from '../../../../tools/bdtopo-zones.ts'
-import { LID_MAX, lidTunnels } from '../../../../tools/tunnels.ts'
 import type { Given, State } from './state.ts'
 import { deckZoneRings } from '../deck-zone-rings.ts'
+import { btMatchEdge, btSegs, btSol, edgeIndex, fetchBdTopo, fillNoZ, segIndex } from '../survey-roads.ts'
+import { LID_MAX, lidTunnels } from '../underpass-lids.ts'
 
 /** the band (BDTOPO_BAND=1): an untagged OSM road matched to BD TOPO sol −1 over this share of its vertices is an underpass (BAND_BT_UNDERPASS) */
 const BAND_BT_UNDER_FRAC = 0.7
 
 export async function pass(s: State, _given: Given): Promise<void> {
-  // short covered trenches under a street: ridden through as low bores, the ground filled to the street (tools/tunnels.ts `lidTunnels`)
+  // short covered trenches under a street: ridden through as low bores, the ground filled to the street (lib/bake/tunnels.ts `lidTunnels`)
   const { rings: dzRings, near: nearDz } = deckZoneRings(s.streetRegion.deckZones ?? [], s.bandAt, (q) => s.proj.toLocal(q))
   /*
    * THE BAND'S UNDERPASSES (2026-11-10, owner at 48.8305, 2.3863: the Quai de Bercy under the Avenue des Terroirs de France
@@ -42,7 +42,7 @@ export async function pass(s: State, _given: Given): Promise<void> {
     }
     console.log(`  band underpasses: ${btTagged.length} OSM roads BD TOPO has under ground (sol −1) made tunnels for the lids${btTagged.length ? ` (${[...new Set(btTagged.map((e) => e.name ?? e.id))].join(', ')})` : ''}`)
   }
-  const drop = lidTunnels(s.kept, (name, why) => console.log(`  ${name}: ${why}`), lidSkip, s.lidSlabsOut, s.groundFine)
+  const drop = lidTunnels({ roads: s.lidRoadIds, decks: s.lidDeckIds }, s.kept, (name, why) => console.log(`  ${name}: ${why}`), lidSkip, s.lidSlabsOut, s.groundFine)
   for (const e of btTagged) if (e.tunnel && !e.bore) delete e.tunnel
   if (drop.size) { const k = s.kept.filter((e) => !drop.has(e.id)); s.kept.length = 0; for (const e of k) s.kept.push(e); console.log(`  ${drop.size} near-miss joins at lid mouths dropped`) }
 }

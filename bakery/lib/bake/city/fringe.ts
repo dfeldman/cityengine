@@ -8,11 +8,12 @@ import { chooseStyle } from '../../../../src/city/facade.ts'
 import { packPoints } from '../../../../src/city/package.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
 import { detailBboxOf, detailOf } from '../place.ts'
-import { detailTest, regionBbox, regionsOf } from '../../../../tools/detail.ts'
-import { type Bbox, type OsmWay, fringeQuery, overpassTiled } from '../../../../tools/overpass.ts'
 import { roofFor, styleFor } from '../building-tags.ts'
 import { area, ccw, centroidOf } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { detailTest, regionBbox, regionsOf } from '../detail-regions.ts'
+import { type Bbox, type OsmWay, overpassTiled } from '../osm-answers.ts'
+import { fringeQuery } from '../osm-queries.ts'
 
 /** how far beyond the box the fringe of plain massing reaches, metres */
 const FRINGE = 700

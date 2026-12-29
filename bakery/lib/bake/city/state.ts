@@ -11,14 +11,15 @@ import type { Region } from '../../../../src/city/region.ts'
 import type { PackedTerrain } from '../../../../src/city/terrain.ts'
 import type { GroundModel } from '../../../../src/map/ground.ts'
 import type { LocalZone } from '../../../../src/map/zones.ts'
-import type { bridgeHeights } from '../../../../tools/bridges.ts'
 import type { lambert } from '../cog.ts'
-import type { CitySpec } from '../place.ts'
-import type { DeckZone } from '../../../../tools/deck-zones.ts'
-import type { Bbox, OsmNode, OsmRelation, OsmWay } from '../../../../tools/overpass.ts'
-import type { ParcelFacts } from '../../../../tools/sf-parcels.ts'
-import type { LidSlab } from '../../../../tools/tunnels.ts'
 import type { Baked } from '../parts.ts'
+import type { bridgeHeights } from '../bridges.ts'
+import type { DeckZone } from '../deck-zones.ts'
+import type { Register } from '../planning-office.ts'
+import type { CitySpec } from '../map-spec.ts'
+import type { Bbox, OsmNode, OsmRelation, OsmWay } from '../osm-answers.ts'
+import type { ParcelFacts } from '../property-roll.ts'
+import type { LidSlab } from '../underpass-lids.ts'
 
 /** the river's band: which ground belongs to it */
 export type Band = {
@@ -54,6 +55,12 @@ export type Params = {
   'trees-per-km2': number
   /** ground-measured's: a survey in GeoTIFFs, one for each square of the grid; {square} in `files` is <column>_<row> */
   cog: { files: string; folder: string; credit: string; lambert: Parameters<typeof lambert>[0]; squares: { metres: number; west: number; south: number } }
+  /** ground-measured's: whom the elevation tiles are credited to */
+  'elevation-credit': string
+  /** the city's own register of footprints with year and height: an ArcGIS layer, and the name of its files in the source */
+  'footprint-register': Register
+  /** the module with the decks that bridge models declare, and its table: 'path.ts#NAME' */
+  'bridge-decks': string
   islands: string
   ponds: string
 }
@@ -270,8 +277,9 @@ export type State = {
   decks: ReturnType<typeof bridgeHeights>
   /** the lids over underpasses */
   lidSlabsOut: LidSlab[]
-  /** outlines that no step wall stands under */
-  stepSkipRings: { x: number; z: number }[][]
+  /** the streets that dip under a lid, by id, and the pieces of street that run over one */
+  lidRoadIds: Set<number>
+  lidDeckIds: Set<number>
   /** the zones with authored levels */
   deckZones: DeckZone[]
   /** were the bike ramps laid before the levels were solved? */
@@ -321,7 +329,8 @@ export const startState = () => ({
   plateWays: new Set(),
   plateEnds: [],
   walkDatum: undefined,
-  stepSkipRings: [],
+  lidRoadIds: new Set(),
+  lidDeckIds: new Set(),
   earlyRamps: false,
   streetTrees: undefined,
   garden: undefined,

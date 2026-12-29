@@ -1,0 +1,11 @@
+{
+  "name": "stamp",
+  "does": "Names every file of the city's folder `post` with its size and checksum: the game says in its log which one is missing or from another bake, and the data packs take their list from it.",
+  "reads": {
+    "places": ["product:places", "product:foot-low"],
+    "post": ["product:profile", "product:words", "product:surfaces", "product:town-heat"]
+  },
+  "writes": ["stamp.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

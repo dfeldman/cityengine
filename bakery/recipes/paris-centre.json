@@ -9,6 +9,7 @@
       "raised-approaches": true,
       "bridges-clear-rails": false,
       "disused-rails": true,
+      "footprint-register": {"layer": "https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0", "name": "emprise-paris"},
       "storey-height": 3.1,
       "paving-stones-are-setts": true,
       "cobbled-service-roads": "^Port (de|du|des|d') ",

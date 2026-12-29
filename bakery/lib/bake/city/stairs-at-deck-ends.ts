@@ -3,8 +3,8 @@
  *
  * Takes: kept, layerCaps.
  */
-import { stairsAtDeckEnds } from '../../../../tools/defense-decks.ts'
 import type { Given, State } from './state.ts'
+import { stairsAtDeckEnds } from '../foot-decks.ts'
 
 export function pass(s: State, _given: Given): void {
   const st = stairsAtDeckEnds(s.kept.filter((e) => !e.authored), s.layerCaps)

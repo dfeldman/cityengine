@@ -54,6 +54,29 @@ class Kitchen(unittest.TestCase):
 
     # what runs, and when
 
+    def test_reuses_what_it_made_before(self):
+        """a file for each piece of the input: only new pieces are worked on, and --fresh works on all"""
+        self.step("each", """import hashlib, os, job
+known, new = job._job["known"], 0
+for n in "abc":
+    text = open(os.path.join(job.folder("data"), "cities/x/pieces", n), "rb").read()
+    name = "p/" + hashlib.sha256(text).hexdigest()
+    old = os.path.join(known, name)
+    new += not os.path.isfile(old)
+    job.write(name, open(old, "rb").read() if os.path.isfile(old) else text * 2)
+if new != job.params["new"]:
+    raise SystemExit(f"{new} new")
+""", reads={"data": "data:cities/{data}/pieces/*"}, writes=["p/*"], reuses=["p/*"], params={"new": {"type": "number", "default": 3}})
+        self.recipe = {"data": "x", "products": {"e": ["each"]}}
+        for n in "abc":
+            self.file(f"port/data/cities/x/pieces/{n}", n)
+        self.assertEqual(self.ran(), ["e/1-each"])
+        self.file("port/data/cities/x/pieces/b", "B")
+        with self.assertRaisesRegex(engine.Failed, "1 new"):
+            self.bake()   # (it wants 3 new ones)
+        self.file("port/data/cities/x/pieces/b", "b")
+        self.assertEqual(self.ran(fresh=True), ["e/1-each"])
+
     def test_runs_once(self):
         self.assertEqual(self.ran(), ["n/1-first", "m/1-double"])
         self.assertEqual(self.made("m", "m.json"), 2)
@@ -637,30 +660,19 @@ const n = import(s)
 
 # what still knows a city: the one file through which the
 # passes reach modules of tools/ and src/ that have a city in their names (plans/bake-refactor/SPLIT.md, cut F)
-OLD_BAKE = """
-lib/bake/old-tools.ts
-""".split()
-
-
 class Rules(unittest.TestCase):
     def test_no_step_knows_a_city(self):
         """a city's name may stand in recipes and data, not in the runner, the library or a step"""
         ids = [os.path.basename(p) for d in ("cities", "regions") for p in os.listdir(os.path.join(REPO, "port/data", d))]
         words = {w for i in ids for w in [i.removesuffix(".json").split("-")[0]]} - {"default", "north", "san", "new", "united"}
         names = re.compile(r"(?i)" + "|".join(sorted(words | {"francisco", "new.?york", "seine"})))
-        hits, old = [], set()
+        hits = []
         for part in ("runner", "lib", "steps"):
             for d, _, files in os.walk(os.path.join(BAKERY, part)):
                 for f in (f for f in files if not f.endswith(".pyc")):
-                    path = os.path.relpath(os.path.join(d, f), BAKERY)
                     with open(os.path.join(d, f), encoding="utf-8") as h:
-                        found = [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
-                    if path in OLD_BAKE and found:
-                        old.add(path)
-                    else:
-                        hits += found
+                        hits += [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
         self.assertEqual(hits, [])
-        self.assertEqual(sorted(set(OLD_BAKE) - old), [], "they know no city any more: take them off the list")
 
     def test_every_recipe_is_sound(self):
         r = recipes.Recipes()

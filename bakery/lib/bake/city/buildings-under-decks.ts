@@ -3,9 +3,9 @@
  *
  * Takes: kept, buildings, groundAt, layerCaps.
  */
-import { capUnderDecks } from '../../../../tools/defense-decks.ts'
 import { landmarkClaims } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
+import { capUnderDecks } from '../foot-decks.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given

@@ -3,55 +3,23 @@
  * walls. The lists in the package are the lists of the state, not copies.
  *
  * Takes: copyright, timestamp, proj, ext, kept, roundabouts, start, boatWays, buildings, areas, islands, rails, skylineGround,
- *   terrainCredit, datumRaw, seaLevel, terrain, shipped, quayWallsOf, lidSlabsOut, stepSkipRings, deckZones, fringe.
+ *   terrainCredit, datumRaw, seaLevel, terrain, shipped, quayWallsOf, deckZones, fringe.
  * Leaves: quayWalls, pkg.
  */
-import { type QuayWall, packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
-import { TILE } from '../../../../src/city/tiles.ts'
-import { DZ_WALL_PAIR, DZ_WALL_TOP_TOL, DZ_WALL_YIELD, dedupeWalls, wallNear } from '../../../../tools/deck-zones.ts'
-import { detailOutlines, regionsOf } from '../../../../tools/detail.ts'
-import { stepWalls } from '../../../../tools/step-walls.ts'
-import { clearTrailsOfBuildings } from '../../../../tools/trail-clear.ts'
+import { type QuayWall, packPoints } from '../../../../src/city/package.ts'
 import { loadZones } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
+import { DZ_WALL_PAIR, DZ_WALL_TOP_TOL, DZ_WALL_YIELD, dedupeWalls, wallNear } from '../deck-zone-walls.ts'
+import { detailOutlines, regionsOf } from '../detail-regions.ts'
+import { clearTrailsOfBuildings } from '../trail-clear.ts'
 
 /** what a bake cannot know about itself: the runner's record holds the real one */
 const BAKED = '2000-01-01'
-/** a step wall within this of a wall already there (m), or this near a structure's outline (m) or a trench road's corridor (m), is not built */
-const SW_NEAR_WALL = 3, SW_STRUCT_PAD = 1.5, SW_TRENCH_PAD = 2
 
 export function pass(s: State, given: Given): void {
   const { spec } = given
-  // the ground's own steps as walls (tools/step-walls.ts), clear of the walls already there, the structures, the lids and the trench roads
-  const withStepWalls = (w: QuayWall[]): QuayWall[] => {
-    const near = wallNear(w, SW_NEAR_WALL)
-    const rings = [...s.stepSkipRings, ...s.lidSlabsOut.map((l) => l.ring)].map((r) => {
-      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
-      for (const q of r) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
-      return { flat: r.flatMap((q) => [q.x, q.z]), x0: x0 - SW_STRUCT_PAD, x1: x1 + SW_STRUCT_PAD, z0: z0 - SW_STRUCT_PAD, z1: z1 + SW_STRUCT_PAD }
-    })
-    const trench = s.kept.filter((e) => (e.trench || e.cut || e.tunnel) && e.heights).map((e) => ({ p: unpackPoints(e.points), r: e.width / 2 + e.walk + SW_TRENCH_PAD }))
-    const skip = (x: number, z: number): boolean => rings.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1 && inRingTT(r.flat, x, z)) ||
-      trench.some(({ p, r }) => { for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < r) return true } return false })
-    // (paved: inside a surface way's corridor, kerb to kerb and its pavements)
-    const SC = 24, idx = new Map<string, { p: { x: number; z: number }[]; r: number }[]>()
-    for (const e of s.kept) {
-      if (e.tunnel || e.bridge || !e.heights) continue
-      const p = unpackPoints(e.points), r = e.width / 2 + e.walk + 0.5
-      const ks = new Set<string>()
-      for (const q of p) for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) ks.add(`${Math.floor(q.x / SC) + a},${Math.floor(q.z / SC) + b}`)
-      for (const k of ks) (idx.get(k) ?? idx.set(k, []).get(k)!).push({ p, r })
-    }
-    const paved = (x: number, z: number): boolean => (idx.get(`${Math.floor(x / SC)},${Math.floor(z / SC)}`) ?? []).some(({ p, r }) => {
-      for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(a.x + dx * t - x, a.z + dz * t - z) < r) return true }
-      return false
-    })
-    const sw = stepWalls(s.shipped.blocks, TILE, (x, z) => s.shipped.heightAt(x, z), skip, paved, (s) => console.log(s)).filter((q) => !near(q))
-    return [...w, ...sw]
-  }
   {
-    // (trails in a clear-of-buildings zone that run through one stay footways: tools/trail-clear.ts; the buildings exist only now)
+    // (trails in a clear-of-buildings zone that run through one stay footways: lib/bake/trail-clear.ts; the buildings exist only now)
     const shut = clearTrailsOfBuildings(s.kept, s.buildings, loadZones(spec, (lat, lon) => s.proj.toLocal({ lat, lon })))
     if (shut.length) console.log(`  ${shut.length} paths kept off the bike graph: through a building or in a tunnel (trailsClearBuildings)`)
   }
@@ -69,10 +37,10 @@ export function pass(s: State, given: Given): void {
         const proud = (q: QuayWall): boolean => { const L = Math.hypot(q.bx - q.ax, q.bz - q.az) || 1, sh = 0.6 + 1.5; return q.top - s.shipped.heightAt((q.ax + q.bx) / 2 + (q.bz - q.az) / L * sh, (q.az + q.bz) / 2 - (q.bx - q.ax) / L * sh) > DZ_WALL_TOP_TOL }
         let paired = 0
         const ck = city.filter((q) => { if (nearZone(q)) return false; if (pairZone(q) && proud(q)) { paired++; return false } return true })
-        const w = [...ck, ...zone]; console.log(`  quay walls: ${w.length} pieces (${city.length - ck.length - paired} city pieces along a zone wall dropped for it, ${paired} beside one standing over no ground)`); return withStepWalls(w)
+        const w = [...ck, ...zone]; console.log(`  quay walls: ${w.length} pieces (${city.length - ck.length - paired} city pieces along a zone wall dropped for it, ${paired} beside one standing over no ground)`); return (w)
       }
       const zk = zone.filter((q) => { const mx = (q.ax + q.bx) / 2, mz = (q.az + q.bz) / 2; return s.deckZones.some((z) => !z.shape && z.inside(mx, mz)) || !city.some((o) => Math.hypot((o.ax + o.bx) / 2 - mx, (o.az + o.bz) / 2 - mz) < 1.5) })
-      const w = [...city, ...zk]; console.log(`  quay walls: ${w.length} pieces (${zone.length - zk.length} zone pieces in a band dropped for the city's)`); return withStepWalls(w) })() : undefined
+      const w = [...city, ...zk]; console.log(`  quay walls: ${w.length} pieces (${zone.length - zk.length} zone pieces in a band dropped for the city's)`); return (w) })() : undefined
   s.pkg = {
     id: spec.id, name: spec.name, origin: spec.centre, radius: spec.radius, ground: spec.ground, region: spec.region,
     seaLevel: s.seaLevel,

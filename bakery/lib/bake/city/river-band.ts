@@ -4,10 +4,11 @@
  *
  * Takes: ways, proj, river, bandAt, bandAny, streetRegion.
  */
-import { bridgesQuery, outerRings } from '../../../../tools/overpass.ts'
-import { type BandBridgeShape, bandDeckZones } from '../old-tools.ts'
 import { overpassBox } from '../osm-fetch.ts'
 import type { Given, State } from './state.ts'
+import { outerRings } from '../osm-answers.ts'
+import { bridgesQuery } from '../osm-queries.ts'
+import { type BandBridgeShape, bandDeckZones } from '../river-band.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given

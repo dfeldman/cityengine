@@ -7,9 +7,10 @@
  */
 import { TILE } from '../../../../src/city/tiles.ts'
 import { GroundModel } from '../../../../src/map/ground.ts'
-import { bedPosts, levelRailsByGround, roofedBy, stationShells } from '../old-tools.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { bedPosts, roofedBy } from '../rail-beds.ts'
+import { levelRailsByGround, stationShells } from '../rail-levels.ts'
 
 export function pass(s: State, _given: Given): void {
   /*
@@ -19,7 +20,7 @@ export function pass(s: State, _given: Given): void {
    * track, so the deck does not dip into the river bed where it crosses the river, then smoothed.
    */
   /*
-   * the river city: tools/rail-levels.ts `levelRailsByGround`, the whole stage: which sunk ways the ground has, which is on top at a crossing, decks straight from bank to bank or lifted as a viaduct,
+   * the river city: lib/bake/rail-levels.ts `levelRailsByGround`, the whole stage: which sunk ways the ground has, which is on top at a crossing, decks straight from bank to bank or lifted as a viaduct,
    * and a viaduct's true ends down to the ground, all on the 4 m ground its tiles ship. tools/rail-audit.ts dry-runs the same code.
    */
   let railDecks = 0

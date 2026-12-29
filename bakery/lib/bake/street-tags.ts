@@ -1,6 +1,6 @@
 /** From a way's tags to a street: surface, width, pavement, kind. */
 import type { PackedEdge } from '../../../src/city/package.ts'
-import { closedFootBridge } from '../../../tools/bridges.ts'
+import { closedFootBridge } from './foot-bridges.ts'
 
 /** covered= values that put a way under a building at grade: a passage, drawn as an arch (covered=yes, arcade, colonnade…) */
 const COVERED_PASSAGE = /^(yes|building_passage|arcade|building_arcade|colonnade|archway)$/

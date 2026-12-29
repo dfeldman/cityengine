@@ -7,11 +7,11 @@ import { chooseStyle } from '../../../../src/city/facade.ts'
 import { packPoints } from '../../../../src/city/package.ts'
 import { HUGE_AREA_SPAN, tooBigForAnArea } from '../../../../src/city/park-planting.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { type OsmWay, innerRings, outerRings } from '../../../../tools/overpass.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
 import { roofFor, styleFor, worthNaming } from '../building-tags.ts'
 import { area, ccw, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { type OsmWay, innerRings, outerRings } from '../osm-answers.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given

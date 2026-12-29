@@ -57,7 +57,7 @@ Its passes share too much to pass through files: sets of edge objects, a ground 
 
 As it stands (cut F): the whole of `city` is passes (`bakery/lib/bake/city/`, table in its `passes.ts`, rules in `bakery/lib/bake/passes.ts`). The standard list is what every city needs. A city's recipe adds, drops or replaces under the name `1-city`, a small map of it under `2-map`; lists are applied in the order of their names, and recipes merge by name, so a map keeps what its city has. What a city's pass fills is there from the start, empty (`startState` in `state.ts`): any such pass can be left out. No pass asks where it is; what differs is a pass, a parameter (`step.json`) or data (`port/data/cities/<city>/fixes/`).
 
-Left for later: tables of single places in `tools/` (authored ways, closed bridges, bike ramps, deck profiles, garden plans) that are looked up by the region's name, landmarks and zones by region, and `bakery/lib/bake/old-tools.ts`, which gives modules with a city in their names other names.
+Done since: the tables of single places are data in `port/data/cities/<city>/fixes`, and `lib/bake/old-tools.ts` is gone ([RETIRE.md](RETIRE.md)). Left: landmarks and zones by region.
 
 ## Test areas
 

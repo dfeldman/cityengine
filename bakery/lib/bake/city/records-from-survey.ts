@@ -4,15 +4,16 @@
  *
  * Takes: recordOf.
  */
-import { nationalMapIndex, nationalMapRecords, planOfficeIndex, planOfficeRecords } from '../old-tools.ts'
 import type { Given, State } from './state.ts'
+import { nationalMapIndex, nationalMapRecords } from '../national-map.ts'
+import { planOfficeIndex, planOfficeRecords } from '../planning-office.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, params } = given
   s.recordOf = await Promise.all([
-    planOfficeRecords().then(planOfficeIndex)
+    planOfficeRecords(params['footprint-register']).then(planOfficeIndex)
       .catch((e: unknown) => { less('apur', e); console.warn(`  apur: not fetched (${String(e).slice(0, 120)})`); return null }),
-    // and every building's wall and roof material, from BD TOPO (tools/bdtopo.ts), suburbs too
+    // and every building's wall and roof material, from BD TOPO (lib/bake/national-map.ts), suburbs too
     nationalMapRecords(spec).then(nationalMapIndex)
       .catch((e: unknown) => { less('bdtopo', e); console.warn(`  bdtopo: not fetched (${String(e).slice(0, 120)})`); return null }),
   ]).then(([apur, topo]) => apur || topo

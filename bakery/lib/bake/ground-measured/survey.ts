@@ -7,11 +7,11 @@
  */
 import { TILE } from '../../../../src/city/tiles.ts'
 import { extentOf } from '../place.ts'
-import { ATTRIBUTION, Elevation } from '../../../../tools/terrarium.ts'
 import { bbox } from '../osm-fetch.ts'
 import { sampleGrid } from '../relief.ts'
 import { COARSE_ZOOM, FINE_STEP, FINE_ZOOM, STEP } from '../sizes.ts'
 import type { Given, State } from '../city/state.ts'
+import { Elevation } from '../elevation-tiles.ts'
 
 /**
  * The coarse ground's reach beyond the box, metres, at most: the box's largest half-width, capped. the river city's box grew to
@@ -21,7 +21,7 @@ import type { Given, State } from '../city/state.ts'
 const COARSE_PAD_MAX = 9800
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec } = given
+  const { spec, params } = given
   /*
    * ---- the ground
    *
@@ -47,7 +47,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   fineElev.require({ minLat: s.fineBox.south, maxLat: s.fineBox.north, minLon: s.fineBox.west, maxLon: s.fineBox.east })
   await elevation.load()
   await fineElev.load()
-  s.terrainCredit = ATTRIBUTION
+  s.terrainCredit = params['elevation-credit']
   s.skylineGround = (spec.skyline ?? []).map((sh) => elevation.at(sh))
   /*
    * Sampled well beyond the city itself. The grid is what the distant ground is built from, and anything

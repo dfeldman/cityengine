@@ -8,16 +8,16 @@ import { unpackPoints } from '../../../../src/city/package.ts'
 import { TILE } from '../../../../src/city/tiles.ts'
 import { zoneTouchesRect } from '../../../../src/map/zones.ts'
 import { waterLookup } from '../../../../src/render/watermask.ts'
-import { outerRings } from '../../../../tools/overpass.ts'
-import { type Guard, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, carveSeabed, rasterGuards } from '../../../../tools/seabed.ts'
 import { landmarkSpots, loadZones } from '../hand-files.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { outerRings } from '../osm-answers.ts'
+import { type Guard, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, carveSeabed, rasterGuards } from '../sea-bed.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given
   /*
-   * THE SEA'S BED under the open sea (tools/seabed.ts): in the DATUM frame, so the sea is `-datumRaw` (as `seaLevel` below).
+   * THE SEA'S BED under the open sea (lib/bake/sea-bed.ts): in the DATUM frame, so the sea is `-datumRaw` (as `seaLevel` below).
    * Before the decks, which then still lay their piers, and before the decimation, so the coarse grid follows the fine one;
    * the coarse posts the fine grid does not reach take the same rule themselves. SEABED_BAKE=0 skips it (A/B).
    */

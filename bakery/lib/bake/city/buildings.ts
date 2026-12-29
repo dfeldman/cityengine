@@ -10,12 +10,12 @@ import { chooseStyle } from '../../../../src/city/facade.ts'
 import { packPoints } from '../../../../src/city/package.ts'
 import { type RingForm, ringForm, thresholds } from '../../../../src/city/ring-forms.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { centroid, hasHeightTag, taggedLevels } from '../../../../tools/heights.ts'
-import type { OsmWay } from '../../../../tools/overpass.ts'
 import { reportRingForms } from '../building-reports.ts'
 import { noShopsFor, roofFor, styleFor, withRoofMaterial, worthNaming } from '../building-tags.ts'
 import { area, ccw } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import type { OsmWay } from '../osm-answers.ts'
+import { centroid, hasHeightTag, taggedLevels } from '../storeys.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given

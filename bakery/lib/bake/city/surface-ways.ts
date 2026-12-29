@@ -5,8 +5,8 @@
  * Takes: bandAny, kept, underground, shipped.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { meetDecks } from '../../../../tools/bridges.ts'
 import type { Given, State } from './state.ts'
+import { meetDecks } from '../deck-meetings.ts'
 
 export function pass(s: State, given: Given): void {
   const { params } = given

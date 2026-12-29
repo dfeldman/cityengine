@@ -5,8 +5,8 @@
  * Takes: streetRegion, kept, buried, waterBodies, rails, groundAt, layerCaps.
  * Leaves: preBridge, decks.
  */
-import { bridgeHeights } from '../../../../tools/bridges.ts'
 import type { Given, State } from './state.ts'
+import { bridgeHeights } from '../bridges.ts'
 
 export function pass(s: State, given: Given): void {
   const { params } = given

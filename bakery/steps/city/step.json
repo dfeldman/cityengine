@@ -34,11 +34,13 @@
     "streets-of-stairs": {"type": "string", "default": "", "does": "regular expression: steps with such a name are a street and run from wall to wall, not a park's stair of 3 m"},
     "quay-streets": {"type": "string", "default": "", "does": "regular expression: the streets along the top of a quay wall, for the pass lower-quays"},
     "lower-quay-roads": {"type": "string", "default": "", "does": "regular expression: roads at the water's level, never part of a bridge's junction and always cleared under its deck"},
+    "footprint-register": {"type": "object", "default": {}, "does": "for records-from-survey and buildings-from-footprints: the city's own register of footprints with year and height: {layer: address of an ArcGIS layer, name: of its files in the source apur}"},
+    "bridge-decks": {"type": "string", "default": "", "does": "the module with the decks that bridge models declare and the name of its table, FILE.ts#NAME, from the top of the checkout; a deck's height is a formula there, which the game draws the model by too"},
     "islands": {"type": "string", "default": "", "does": "file with traffic islands drawn by hand, from the top of the checkout; empty: none"},
     "ponds": {"type": "string", "default": "", "does": "file with ponds drawn by hand; empty: none"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
   "_code": "The last lines are hand-written data the old code reads as it goes. *[!e].json: all but <region>.where.json, which is made from the tiles.",
-  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json"],
+  "code": ["imports:main.ts", "imports:repo:src/city/sf/bridges.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json"],
   "packages": ["polygon-clipping", "pngjs"]
 }

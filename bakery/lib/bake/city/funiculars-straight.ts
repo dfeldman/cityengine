@@ -3,8 +3,8 @@
  *
  * Takes: rails, groundFine.
  */
-import { straightDeck } from '../old-tools.ts'
 import type { Given, State } from './state.ts'
+import { straightDeck } from '../rails-over-streets.ts'
 
 export function pass(s: State, _given: Given): void {
   for (const r of s.rails) if (r.funicular) straightDeck(r, s.groundFine)

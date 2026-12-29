@@ -64,7 +64,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     }
   }
   // fetched tile by tile: only the survey tiles under the quays, not the whole city's at 16x the pixels
-  const { ignLidar } = await import('../../../../tools/ign-lidar.ts')
+  const { ignLidar } = await import('../lidar-tiles.ts')
   const by = new Map<string, (lat: number, lon: number) => number | null>()
   let surveyed = 0
   for (const k of QD_FAKE ? [] : tiles) {

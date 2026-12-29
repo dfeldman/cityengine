@@ -2,10 +2,9 @@
  * Marks the roads that get a trench wall beside a lid, and lowers plain buildings that stand up through a deck. Changes the
  * streets and the buildings.
  *
- * Takes: kept, lidSlabsOut.
+ * Takes: lidRoadIds, kept, lidSlabsOut.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
-import { lidRoadIds } from '../../../../tools/tunnels.ts'
 import type { Given, State } from './state.ts'
 
 /** how far along a lid road from its slab the trench is walled (m; render/city.ts TRENCH_*): the ramps are tunnels.ts LID_RAMP */
@@ -25,7 +24,7 @@ export function pass(s: State, _given: Given): void {
       for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].z > z) !== (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) o = !o
       return o
     }
-    const roads = s.kept.filter((e) => lidRoadIds.has(e.id) && e.cut && e.heights)
+    const roads = s.kept.filter((e) => s.lidRoadIds.has(e.id) && e.cut && e.heights)
     const lenOf = new Map(roads.map((e) => { const p = unpackPoints(e.points); let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z); return [e.id, l] as const }))
     const dist = new Map<number, number>()
     for (const e of roads) {

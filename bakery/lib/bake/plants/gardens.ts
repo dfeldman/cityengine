@@ -6,17 +6,18 @@
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { inside } from '../../../../src/city/park-planting.ts'
 import { formCode } from '../../../../src/city/tree-forms.ts'
-import { detailTest } from '../../../../tools/detail.ts'
-import { bakeGardens, rowPoints } from '../../../../tools/gardens/index.ts'
-import { gardenPartsQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import type { Given, State } from '../city/state.ts'
+import { detailTest } from '../detail-regions.ts'
+import { bakeGardens, rowPoints } from '../garden-plans.ts'
+import { gardenPartsQuery } from '../osm-queries.ts'
+import type { GardenPlan } from '../garden-plan.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, fixes } = given
   /*
    * THE RIVER CITY'S GARDENS ARE PLANTED BY HAND (owner, 2026-10-30: "hedges, neat rows of shrubs, flowers etc and not a wild landscape of
-   * trees"). OSM maps some 1,600 hedges, 1,000 beds and 900 rows of trees in the box; tools/gardens/ adds what the aerial photographs
+   * trees"). OSM maps some 1,600 hedges, 1,000 beds and 900 rows of trees in the box; fixes/gardens/plans.json adds what the aerial photographs
    * show of the gardens it does not, and takes those gardens out of the scatter (city/plantings.ts).
    */
   const got = await overpassDetail(gardenPartsQuery, spec).catch((e) => {
@@ -27,7 +28,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   const g = bakeGardens(got?.ways ?? [], (q) => s.proj.toLocal(q), {
     ways: s.kept.map((e) => ({ points: unpackPoints(e.points), half: e.width / 2, kind: e.kind, bridge: e.bridge, tunnel: e.tunnel })),
     open: s.areas.filter((a) => OPEN.has(a.kind)).map((a) => unpackPoints(a.ring)),
-  })
+  }, fixes<GardenPlan[]>('gardens/plans') ?? [])
   s.garden = g.garden
   s.gardenClears = g.clearMapped
   // (the hand-traced plans are the river city-wide: only those where the city is modelled, so a test area elsewhere has none)

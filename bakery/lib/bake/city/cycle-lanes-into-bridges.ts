@@ -3,8 +3,8 @@
  *
  * Takes: kept.
  */
-import { mergeBridgeLanes } from '../../../../tools/bridges.ts'
 import type { Given, State } from './state.ts'
+import { mergeBridgeLanes } from '../bridge-lanes.ts'
 
 export function pass(s: State, _given: Given): void {
   const merged = mergeBridgeLanes(s.kept)

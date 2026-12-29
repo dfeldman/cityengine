@@ -6,13 +6,13 @@
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { waterLookup } from '../../../../src/render/watermask.ts'
-import { extendFootBridges, liftWalksOffTheSea, rampFootBridgeEnds } from '../../../../tools/bridges.ts'
-import { outerRings } from '../../../../tools/overpass.ts'
 import type { Given, State } from './state.ts'
+import { extendFootBridges, liftWalksOffTheSea, rampFootBridgeEnds } from '../foot-bridges.ts'
+import { outerRings } from '../osm-answers.ts'
 
 export function pass(s: State, given: Given): void {
   const { params } = given
-  // the walks over the bay off the sea bed: onto their piers' decks, or a float (tools/bridges.ts `liftWalksOffTheSea`)
+  // the walks over the bay off the sea bed: onto their piers' decks, or a float (lib/bake/bridges.ts `liftWalksOffTheSea`)
   if (s.seaLevel !== null) {
     const piers: { ring: { x: number; z: number }[]; floating: boolean }[] = []
     for (const w of s.ways) {
@@ -35,7 +35,7 @@ export function pass(s: State, given: Given): void {
     const lifted = liftWalksOffTheSea(s.kept, s.seaLevel, piers, 3.5, (x, z) => waterAt(x, z) !== null)
     if (lifted.size) console.log(`  ${lifted.size} walks lifted off the sea bed onto ${piers.length} piers' decks and floats`)
   }
-  // a foot bridge's ends down to the paths they meet (tools/bridges.ts `rampFootBridgeEnds`), after the foot ways held up at a
+  // a foot bridge's ends down to the paths they meet (lib/bake/bridges.ts `rampFootBridgeEnds`), after the foot ways held up at a
   // short-mapped bridge's deck are taken into it (`extendFootBridges`)
   {
     const x = extendFootBridges(s.kept, s.groundAt)

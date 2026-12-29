@@ -9,9 +9,9 @@ import { classifierFor } from '../../../../src/city/building-types.ts'
 import { region } from '../../../../src/city/region.ts'
 import { districtOf } from '../../../../src/city/sf/btype.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { NeighbourGrid, type TaggedNeighbour, centroid, hasHeightTag, inferLevels, taggedLevels } from '../../../../tools/heights.ts'
-import { type OsmWay, outerRings } from '../../../../tools/overpass.ts'
 import type { Given, State } from './state.ts'
+import { type OsmWay, outerRings } from '../osm-answers.ts'
+import { NeighbourGrid, type TaggedNeighbour, centroid, hasHeightTag, inferLevels, taggedLevels } from '../storeys.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec, params, fixes } = given
@@ -85,7 +85,7 @@ export function pass(s: State, given: Given): void {
       const ll = ring.map((q) => s.proj.toLatLon(q))
       const rec = s.recordOf(ll) as (ReturnType<NonNullable<typeof s.recordOf>> & { height?: number }) | null
       /*
-       * the river city: the building's MEASURED height (APUR's survey median, tools/apur.ts) where the mapper gave none — OSM
+       * the river city: the building's MEASURED height (APUR's survey median, lib/bake/planning-office.ts) where the mapper gave none — OSM
        * has a height for few of the river city's buildings, and the guess was seven storeys everywhere (owner, 2026-10-30: OSM "is
        * often weird on buildings"). Storeys from it at about 3.1 m, the ground storey taller.
        */

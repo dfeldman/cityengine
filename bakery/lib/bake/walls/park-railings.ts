@@ -4,10 +4,10 @@
  * Takes: proj, areas, walls.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { fencesQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'
+import { fencesQuery } from '../osm-queries.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given

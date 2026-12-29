@@ -5,10 +5,11 @@
  * Takes: proj, lidSlabsOut, pkg.
  */
 import { type CityPackage, packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { bridgesQuery, outerRings } from '../../../../tools/overpass.ts'
-import type { LidSlab } from '../../../../tools/tunnels.ts'
 import { overpassBox } from '../osm-fetch.ts'
 import type { Given, State } from './state.ts'
+import { outerRings } from '../osm-answers.ts'
+import { bridgesQuery } from '../osm-queries.ts'
+import type { LidSlab } from '../underpass-lids.ts'
 
 const LID_SLAB_ID0 = 9e14
 
@@ -32,7 +33,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     }
     for (const w of got?.ways ?? []) if (w.geometry && w.geometry.length >= 4) ring(w.geometry, w.id, w.tags?.name)
     for (const r of got?.relations ?? []) for (const g of outerRings(r)) ring(g, r.id, r.tags?.name)
-    // the lids' slabs (tools/tunnels.ts `lidSlabs`), ids clear of OSM's
+    // the lids' slabs (lib/bake/tunnels.ts `lidSlabs`), ids clear of OSM's
     // (at the streets' level as shipped: the slab's level was taken before the river's band's multi-level pass moved the streets on it, and
     //  the Place de Varsovie's lid stood 0.6 m over its roads — the cars sank into it. From the ways on it, not in its trench)
     const lidY = (l: LidSlab): number => {

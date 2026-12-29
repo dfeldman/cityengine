@@ -11,11 +11,11 @@ import { type PackedEdge, packPoints, unpackPoints } from '../../../../src/city/
 import { mainCarriageway, pavementFor } from '../../../../src/city/pavement.ts'
 import { region } from '../../../../src/city/region.ts'
 import { zonesAt } from '../../../../src/map/zones.ts'
-import { footBridgeLinks } from '../../../../tools/bridges.ts'
 import { loadZones } from '../hand-files.ts'
 import { named } from '../named.ts'
 import { PAVE_STREETS, isFoot, pavementForNA, surfaceOf, wayTags, widthOf, widthOfNA } from '../street-tags.ts'
 import type { Given, State } from './state.ts'
+import { footBridgeLinks } from '../foot-bridges.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec, params, fixes } = given
@@ -86,7 +86,7 @@ export function pass(s: State, given: Given): void {
               || w.tags.crossing !== undefined || w.tags.highway === 'crossing' || undefined,
             ...wayTags(w.tags),
             // (its own heights, at its nodes: the bake puts more points along long ways later, so they are kept with
-            // where they are, and laid along every point at the end — tools/deck-conform.ts)
+            // where they are, and laid along every point at the end — lib/bake/bridge-models.ts)
             ...({ _way: w.id } as {}),
             ...(w.tags['sr:authored'] ? { authored: true, _y: pts.map((p, k) => [p.x, p.z, s.authored.y.get(w.nodes[startIdx + k]) ?? 0]) } : {}),
           })

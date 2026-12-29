@@ -3,8 +3,8 @@
  *
  * Takes: proj, kept, groundAt, walkDatum.
  */
-import { applyWalkways } from '../../../../tools/defense-decks.ts'
 import type { Given, State } from './state.ts'
+import { applyWalkways } from '../foot-decks.ts'
 
 export function pass(s: State, given: Given): void {
   const { fixes } = given

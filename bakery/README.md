@@ -35,7 +35,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 - A download that is not there stops the step, with the file and the query, unless the recipe says the map has none: `"params": {"city": {"without": ["usgs-lidar"]}}`. No step asks the network: "A new map", below, gets and pins them.
 - What `landmark-places` makes is not put into the game yet: the file is one per region, and a test area would overwrite its city's.
 - The files equal those of `postbake.py`, byte for byte, but for these: `profile.json` no longer keeps keys of its former self that no source has; a test area gets its city's lists of holes, decks and tunnels; `courts`, `setts` and `zoo-herds` come from their steps; `foot-low` comes from its step but for a city whose recipe says `"take": "list"`.
-- Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, uploading, `stamp.json` for the game.
+- Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, uploading.
 
 ## A recipe: `recipes/<map>.json`
 

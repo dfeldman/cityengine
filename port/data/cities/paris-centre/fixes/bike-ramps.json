@@ -1,0 +1,6 @@
+{
+  "_": "Bike ramps beside a bridgehead's stairs, not in OSM (bakery/lib/bake/bike-ramps.ts). Pont National, left bank: from the elevated boulevard down to the cycleway of the upper quay, where there are only steps and a lift. Unresolved: the embankment stays at 4.3 to 6.5 m almost to the quay, so the ramp runs inside it on most of its length; it needs a line along the embankment's wall. The ends are snapped to the nearest node, within 25 m, of a way whose name contains `way`.",
+  "list": [
+    {"bridge":"Pont National","label":"left bank, boulevard to Quai d'Ivry","top":{"lat":48.827052,"lon":2.385394,"way":"Jean Simon"},"via":[[48.827294,2.385217]],"bottom":{"lat":48.827537,"lon":2.385408,"way":"Quai d'Ivry"}}
+  ]
+}

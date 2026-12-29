@@ -4,10 +4,10 @@
  * Takes: bandAt, bandAny, kept, lowKeys, quayNodeKey, plateWays, plateEnds.
  */
 import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
-import { meetDecks } from '../../../../tools/bridges.ts'
 import { named } from '../named.ts'
 import { DEBUG, JUNCTION_R, PLATE_FREEWAY } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { meetDecks } from '../deck-meetings.ts'
 
 /** a deck clears an at-grade way passing under it (not joined to it, not of a plate) by this much, road / foot or service; short,
  *  the deck is lifted, eased back at DECK_LIFT_GRADE, at most DECK_LIFT_MAX — or, within JUNCTION_R of a plated end (the street's

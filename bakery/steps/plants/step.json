@@ -4,6 +4,7 @@
   "reads": {
     "package": ["product:package/place.json", "product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/areas.json", "product:package/zones.json", "product:package/mapped-trees.json"],
     "osm": "source:osm/{map}/**",
+    "fixes": "data:cities/{data}/fixes/gardens/*.json?",
     "sf-street-trees": "source:sf-street-trees/{map}/**?"
   },
   "writes": ["trees.json", "plantings.json", "garden.json"],

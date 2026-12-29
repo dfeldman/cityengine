@@ -79,6 +79,22 @@ class Compiled(test_runner.Kitchen):
         self.assertEqual(self.ran(), [])
         self.assertEqual(self.ran(fresh=True), ["n/1-first", "m/1-double"])
 
+    def test_more_files_of_a_program(self):
+        """C++ and C, each compiled by itself; a change in one of them runs the step again"""
+        self.file("shared/lib/one.c", "int class_of(int new) { return new + 1; }")   # (no C++: these names are taken there)
+        self.file("shared/lib/two.cpp", 'extern "C" int class_of(int); int two() { return class_of(1); }')
+        more = {"c++": {"sources": ["repo:shared/lib/*.c", "repo:shared/lib/*.cpp"]}}
+        text = '#include <cstdio>\nint two(); int main() { std::printf("%d", two()); }'
+        self.step("first", "import job, subprocess\njob.write('n.json', int(subprocess.run([job._job['programs']['x']], capture_output=True).stdout))\n",
+                  code=["main.py", "includes:x.cpp"], writes=["n.json"], **more)
+        self.file("bakery/steps/first/x.cpp", text)
+        self.recipe = {"data": "x", "products": {"n": ["first"]}}
+        self.bake()
+        self.assertEqual(self.made("n", "n.json"), 2)
+        self.file("shared/lib/one.c", "int class_of(int new) { return new + 4; }")
+        self.assertEqual(self.ran(), ["n/1-first"])
+        self.assertEqual(self.made("n", "n.json"), 5)
+
     def test_compile_error(self):
         self.alone(ALONE.replace("half(20)", "hlaf(20)"))
         with self.assertRaisesRegex(engine.Failed, r"(?s)first/main.cpp does not compile:.*main.cpp:\d+:\d+: error: .*hlaf"):

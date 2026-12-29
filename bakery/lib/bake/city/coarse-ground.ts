@@ -5,11 +5,11 @@
  * Leaves: seaLevel, terrain, terrainFine.
  */
 import { zonesAt } from '../../../../src/map/zones.ts'
-import { metresPerPixel } from '../../../../tools/terrarium.ts'
 import { loadZones } from '../hand-files.ts'
 import { sampleGridF } from '../relief.ts'
 import { COARSE_ZOOM, FINE_STEP, FINE_ZOOM, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { metresPerPixel } from '../elevation-tiles.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given

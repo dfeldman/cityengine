@@ -12,7 +12,7 @@ import type { Given, State } from './state.ts'
 
 export function pass(s: State, _given: Given): void {
   /*
-   * ---- bridges: their own heights, and ramps onto them (tools/bridges.ts). Before anything reads the
+   * ---- bridges: their own heights, and ramps onto them (lib/bake/bridges.ts). Before anything reads the
    * heights — the ride graph's grade, the renderer's decks.
    */
   s.groundAt = (x: number, z: number): number => sampleGrid(s.ground, s.cols, s.rows, s.tx0, s.tz0, STEP, x, z)

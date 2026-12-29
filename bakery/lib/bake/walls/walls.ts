@@ -5,9 +5,9 @@
  * Leaves: walls.
  */
 import { type CityPackage, packPoints } from '../../../../src/city/package.ts'
-import { wallsQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import type { Given, State } from '../city/state.ts'
+import { wallsQuery } from '../osm-queries.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given

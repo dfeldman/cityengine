@@ -1,13 +1,14 @@
 /** Asks for OpenStreetMap by box: the detail box and regions, or the whole box. The answers are pinned downloads. */
-import { type CitySpec, bboxOf, detailBboxOf } from './place.ts'
-import { filterToRegion, mergeResults, regionBbox, regionsOf } from '../../../tools/detail.ts'
-import { type Bbox, type OverpassResult, overpassTiled } from '../../../tools/overpass.ts'
+import { bboxOf, detailBboxOf } from './place.ts'
+import { filterToRegion, mergeResults, regionBbox, regionsOf } from './detail-regions.ts'
+import type { CitySpec } from './map-spec.ts'
+import { type Bbox, type OverpassResult, overpassTiled } from './osm-answers.ts'
 
 export const bbox = (c: CitySpec, pad = 0): Bbox => bboxOf(c, pad)
 
 /**
  * A DETAIL-ONLY query: over the detail box exactly as before (the same query text, so its cache answers), and over
- * each detail region's bbox, cut down to the region (tools/detail.ts `filterToRegion`; docs/VERSAILLES.md).
+ * each detail region's bbox, cut down to the region (lib/bake/detail-regions.ts `filterToRegion`; docs/VERSAILLES.md).
  */
 export async function overpassDetail(query: (b: Bbox) => string, spec: CitySpec, step?: number, single?: number): Promise<OverpassResult> {
   const main = await overpassTiled(query, detailBboxOf(spec), step, single)

@@ -18,7 +18,7 @@ export function pass(s: State, _given: Given): void {
     if (!w.geometry || w.geometry.length < 2) continue
     // A tunnel is a railway you cannot see, and a train on one drives straight through the buildings above
     // it. OSM tags the river city full of these; `layer` below zero catches the rest.
-    // (the river city: which of those are really under something is `railFate`'s and the ground's: tools/rail-levels.ts)
+    // (the river city: which of those are really under something is `railFate`'s and the ground's: lib/bake/rail-levels.ts)
     if ((w.tags.tunnel && w.tags.tunnel !== 'no') || w.tags.covered === 'yes' || parseInt(w.tags.layer ?? '0', 10) < 0) {
       if (w.tags.railway === 'rail') s.buriedRails.push({ points: packPoints(w.geometry.map((g) => s.proj.toLocal(g))) })
       continue

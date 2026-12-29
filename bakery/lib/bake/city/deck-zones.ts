@@ -2,20 +2,21 @@
  * Lays the ground of deck zones as authored levels, then the pins, level plans and routes on it, a bed under the streets, and the
  * trenches again that the zones filled. Changes the ground, the streets and the rails.
  *
- * Takes: proj, streetRegion, kept, rails, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, datumRaw, terrain,
+ * Takes: lidRoadIds, proj, streetRegion, kept, rails, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, datumRaw, terrain,
  *   terrainFine, blockTiles, fineTiles, quayDetail, shipped.
  * Leaves: deckZones.
  */
 import { StreetGrade } from '../../../../src/city/grade.ts'
 import { TILE } from '../../../../src/city/tiles.ts'
 import { GroundModel } from '../../../../src/map/ground.ts'
-import { DZ_BED, DZ_BED_DOWN, DZ_BED_FOOT, DZ_BED_TOL, DZ_DETAIL_SEED, DZ_GROUND_STEP, applyDeckZoneRoutes, bdTopoRails, conformDeckRails, deckZonesOf, levelGroundGrid } from '../../../../tools/deck-zones.ts'
-import { applyLevelPlans } from '../../../../tools/level-plans.ts'
-import { applySurveyPins } from '../../../../tools/survey-pins.ts'
-import { lidRoadIds } from '../../../../tools/tunnels.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { bdTopoRails, conformDeckRails } from '../deck-zone-rails.ts'
+import { applyDeckZoneRoutes } from '../deck-zone-routes.ts'
+import { DZ_BED, DZ_BED_DOWN, DZ_BED_FOOT, DZ_BED_TOL, DZ_DETAIL_SEED, DZ_GROUND_STEP, deckZonesOf, levelGroundGrid } from '../deck-zones.ts'
+import { applyLevelPlans } from '../level-plans.ts'
+import { applySurveyPins } from '../survey-pins.ts'
 
 /** the band: after the zones lay their ground, it is cut back to the open lids' roads within their corridors, this far under the road (LID_RECUT=0 off) */
 const LID_RECUT = true, LID_RECUT_UNDER = 0.05
@@ -30,7 +31,7 @@ export function pass(s: State, _given: Given): void {
    * (bake height = IGN − datum, ≈ 32.8 by Pont National), eased back to its own over `fade` m outside the ring. Last, so no pass undoes
    * it. SURVEY_PINS=0 off.
    */
-  // DECK ZONES (tools/deck-zones.ts): a bridgehead's ground as authored flat levels — last over the ground (the quay detail's lidar
+  // DECK ZONES (lib/bake/deck-zones.ts): a bridgehead's ground as authored flat levels — last over the ground (the quay detail's lidar
   // included), then its routes after the pins and the level plans below. DECK_ZONES=0 off.
   const tDz0 = Date.now()
   s.deckZones = deckZonesOf(s.streetRegion.deckZones, (lat, lon) => s.proj.toLocal({ lat, lon }), s.datumRaw)
@@ -105,9 +106,9 @@ export function pass(s: State, _given: Given): void {
   }
   // LID_RECUT (2026-11-10): the open lids' trenches again, after the zones' ground and the road bed refilled them from BD TOPO's sol-0
   //  blend (the lid's own carve runs before the zones): inside each lid road's corridor the ground goes down to the road
-  if (LID_RECUT && s.deckZones.some((z) => z.shape) && lidRoadIds.size) {
+  if (LID_RECUT && s.deckZones.some((z) => z.shape) && s.lidRoadIds.size) {
     const sg = new StreetGrade()
-    for (const e of s.kept) if (lidRoadIds.has(e.id) && !e.bridge && e.heights?.length) sg.add(e)
+    for (const e of s.kept) if (s.lidRoadIds.has(e.id) && !e.bridge && e.heights?.length) sg.add(e)
     const cut = (x: number, z: number, v: number): number => { const w = sg.at(x, z); return w !== null && v > w - LID_RECUT_UNDER ? w - LID_RECUT_UNDER : v }
     let nr = 0
     const grid = (h: ArrayLike<number> & { [i: number]: number }, cols: number, rows: number, x0: number, z0: number, step: number) => {
@@ -128,5 +129,5 @@ export function pass(s: State, _given: Given): void {
   if (s.deckZones.length) for (const t of conformDeckRails(s.rails, s.kept, s.deckZones)) console.log(`  ${t}`)
   if (s.deckZones.some((z) => z.rOf)) for (const t of bdTopoRails(s.rails, s.deckZones, (x, z) => s.shipped.heightAt(x, z))) console.log(`  ${t}`)
   // (an open lid's road is in its cut, never a structure: deck-conform and the zones judged it on the lidar before the carve)
-  for (const e of s.kept) if (lidRoadIds.has(e.id) && e.ramp) delete e.ramp
+  for (const e of s.kept) if (s.lidRoadIds.has(e.id) && e.ramp) delete e.ramp
 }

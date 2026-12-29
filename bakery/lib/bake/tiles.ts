@@ -1,6 +1,6 @@
 /**
  * The finished city cut into the tiles of map format v3 (docs/MAP-FORMAT.md): what goes into them, and the stamp of the result.
- * The cutting is splitPackage (src/city/tiles.ts), the format tools/v3-writer.ts; the old browser game shares the first.
+ * The cutting is splitPackage (src/city/tiles.ts), the format lib/bake/tile-writer.ts; the old browser game shares the first.
  */
 import { createHash } from 'node:crypto'
 import { Terrain } from '../../../src/city/terrain.ts'

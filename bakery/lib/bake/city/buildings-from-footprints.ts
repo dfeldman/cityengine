@@ -5,16 +5,16 @@
  */
 import type { StyleId } from '../../../../src/city/facade.ts'
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { detailTest } from '../../../../tools/detail.ts'
-import { centroid } from '../../../../tools/heights.ts'
 import { roofFor } from '../building-tags.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { area, ccw, pointInRing } from '../rings.ts'
-import { planOfficeFootprints } from '../old-tools.ts'
 import type { Given, State } from './state.ts'
+import { detailTest } from '../detail-regions.ts'
+import { planOfficeFootprints } from '../planning-office.ts'
+import { centroid } from '../storeys.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, params } = given
   /*
    * THE RIVER CITY: THE BUILDINGS OSM DOES NOT HAVE, from APUR's footprints (owner, 2026-10-30: OSM "gets roads but is often weird
    * on buildings" — "try … APUR footprints and heights for the river city"; and earlier, "there is almost never a visible gap
@@ -24,7 +24,7 @@ export async function pass(s: State, given: Given): Promise<void> {
    * building (hidden at run time under its model) keeps its ground clear too. Style by its period, as the classifier
    * dresses OSM's; height APUR's measured median.
    */
-  const rings = await planOfficeFootprints().catch((e: unknown) => { less('apur', e); console.warn(`  apur rings: not fetched (${String(e).slice(0, 120)})`); return [] })
+  const rings = await planOfficeFootprints(params['footprint-register']).catch((e: unknown) => { less('apur', e); console.warn(`  apur rings: not fetched (${String(e).slice(0, 120)})`); return [] })
   const apurIn = detailTest(spec)
   const CELL = 40
   const cellsOf = new Map<string, { x: number; z: number }[][]>()

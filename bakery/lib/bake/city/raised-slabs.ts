@@ -3,10 +3,10 @@
  *
  * Takes: proj, streetRegion, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, datumRaw.
  */
-import { fetchBdTopo } from '../../../../tools/bdtopo-zones.ts'
-import { dalleHeight, dalleVerts } from '../../../../tools/defense-decks.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
+import { dalleHeight, dalleVerts } from '../foot-decks.ts'
+import { fetchBdTopo } from '../survey-roads.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { less } = given

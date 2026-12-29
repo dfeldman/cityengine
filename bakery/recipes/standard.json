@@ -21,6 +21,7 @@
     "surfaces": ["surfaces"],
     "town-heat": ["town-heat"],
     "foot-low": ["foot-low"],
+    "stamp": ["stamp"],
     "land": ["land"],
     "ad-plan": ["ad-plan"],
     "shops-mapped": ["shops-mapped"],
@@ -42,12 +43,14 @@
     "words": "public/cities/{map}/post",
     "surfaces": "public/cities/{map}/post",
     "town-heat": "public/cities/{map}/post",
+    "stamp": "public/cities/{map}/post",
     "land": "port/assets/land",
     "ad-plan": "port/assets",
     "shops": "port/assets/poi",
     "building-use": "port/assets/poi"
   },
   "params": {
+    "ground-measured": {"elevation-credit": "Elevation from the AWS Terrain Tiles open dataset (terrarium): SRTM and NASADEM (NASA/USGS, public domain), USGS 3DEP (public domain) in the United States, EU-DEM (European Union) in Europe."},
     "places": {"from-steps": ["courts", "zoo-herds"], "later": ["foot-low"]},
     "profile": {"later": ["foot-low"]},
     "test-profile": {"later": ["foot-low"]}

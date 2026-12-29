@@ -6,9 +6,9 @@
  * Takes: ways, proj, streetRegion.
  * Leaves: streets, railways, roundabouts.
  */
-import { joinNearMisses } from '../../../../tools/gaps.ts'
-import type { LatLon, OsmWay } from '../../../../tools/overpass.ts'
 import type { Given, State } from './state.ts'
+import { joinNearMisses } from '../near-misses.ts'
+import type { LatLon, OsmWay } from '../osm-answers.ts'
 
 export function pass(s: State, given: Given): void {
   const { params } = given
@@ -44,7 +44,7 @@ export function pass(s: State, given: Given): void {
   const allStreets = s.ways.filter((w) => w.tags.highway && w.geometry && w.geometry.length === w.nodes.length)
   s.streets = allStreets.filter((w) => !aisle(w))
   console.log(`  ${allStreets.length - s.streets.length} car-park aisles left out (drawn as the lot's own stall rows)`)
-  // the paths that stop a few metres short of the way they obviously run into, joined to it (tools/gaps.ts)
+  // the paths that stop a few metres short of the way they obviously run into, joined to it (lib/bake/near-misses.ts)
   const joins = joinNearMisses(s.streets, (g) => s.proj.toLocal(g))
   console.log(`  ${joins} near-miss path ends joined to the way beside them`)
   /*

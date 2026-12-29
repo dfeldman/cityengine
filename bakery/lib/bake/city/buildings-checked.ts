@@ -5,10 +5,10 @@
  * Takes: buildings, inferredCount, areas.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
-import { centroid } from '../../../../tools/heights.ts'
 import { reportLevels } from '../building-reports.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { centroid } from '../storeys.ts'
 
 export function pass(s: State, _given: Given): void {
   /*

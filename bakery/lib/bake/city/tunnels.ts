@@ -7,19 +7,19 @@
 import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
 import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
 import { zonesAt } from '../../../../src/map/zones.ts'
-import { boreTunnels } from '../../../../tools/tunnels.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 import { deckZoneRings } from '../deck-zone-rings.ts'
+import { boreTunnels } from '../tunnels.ts'
 
 export function pass(s: State, _given: Given): void {
   s.lidSlabsOut = []
   const { rings: dzRings } = deckZoneRings(s.streetRegion.deckZones ?? [], s.bandAt, (q) => s.proj.toLocal(q))
-  // street tunnels under a hill: their own mouth-to-mouth profile, and `bore` — ridden and drawn (tools/tunnels.ts)
+  // street tunnels under a hill: their own mouth-to-mouth profile, and `bore` — ridden and drawn (lib/bake/tunnels.ts)
   const bores = boreTunnels(s.kept, s.groundAt,
     (name, why) => console.log(why.startsWith('the street') ? `  ${name}: ${why}` : `  tunnel not ridden: ${name} — ${why}`),
-    // (the fine ground, where a trench into a mouth shows — tools/tunnels.ts TRENCH_RUN — and only the LIDAR's: the
+    // (the fine ground, where a trench into a mouth shows — lib/bake/tunnels.ts TRENCH_RUN — and only the LIDAR's: the
     //  zoom-15 ground has blurred hollows by every underpass that are no trench, and lowered Geary's and Stockton's)
     (() => {
       const lidar = s.zones.filter((zn) => zn.props.lidar)

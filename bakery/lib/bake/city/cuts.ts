@@ -2,14 +2,13 @@
  * Carves cuttings and tunnel mouths into both grids, fills the ground over bores, and puts bridges over a cutting back at grade.
  * Changes the ground, the streets and the tiles with fine ground.
  *
- * Takes: kept, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, terrain, terrainFine, blockTiles, fineTiles,
+ * Takes: lidRoadIds, lidDeckIds, kept, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, ground, fineGround, terrain, terrainFine, blockTiles, fineTiles,
  *   quayDetail, shipped, preBridge.
  */
 import { StreetGrade } from '../../../../src/city/grade.ts'
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { TILE } from '../../../../src/city/tiles.ts'
 import { GroundModel } from '../../../../src/map/ground.ts'
-import { lidDeckIds, lidRoadIds } from '../../../../tools/tunnels.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
@@ -92,7 +91,7 @@ export function pass(s: State, _given: Given): void {
         let lowered = 0
         for (const e of cuts) {
           const pts = unpackPoints(e.points)
-          const lid = lidRoadIds.has(e.id)
+          const lid = s.lidRoadIds.has(e.id)
           const half = (e.foot ? e.width / 2 : e.width / 2 + Math.max(e.walk, 0.6)) + 0.3
           const reach = half + MARGIN
           for (let i = 1; i < pts.length; i++) {
@@ -143,7 +142,7 @@ export function pass(s: State, _given: Given): void {
         }
         return lowered
       }
-      // the tube is 5.4 m high (tools/tunnels.ts CLEAR); 0.6 m of cover over its crown
+      // the tube is 5.4 m high (lib/bake/tunnels.ts CLEAR); 0.6 m of cover over its crown
       const OVER = 6
       /*
        * …starting this far in from a mouth (the cut is carved on 5 m past it: PAST_MOUTH). On the 4 m grid the step
@@ -248,7 +247,7 @@ export function pass(s: State, _given: Given): void {
         }
         let lowered = 0, unramped = 0
         for (const b of s.kept) {
-          if (!b.bridge || b.tunnel || !b.heights || lidDeckIds.has(b.id) || ['motorway', 'trunk', 'motorway_link', 'trunk_link'].includes(b.kind ?? '')) continue
+          if (!b.bridge || b.tunnel || !b.heights || s.lidDeckIds.has(b.id) || ['motorway', 'trunk', 'motorway_link', 'trunk_link'].includes(b.kind ?? '')) continue
           const pts = unpackPoints(b.points)
           // (a bridge had no heights of its own before the lifting: then the ground at its two ends, the fine ground,
           //  which inside a lidar zone has the banks as they are)

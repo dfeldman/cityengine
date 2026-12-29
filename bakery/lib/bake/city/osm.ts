@@ -7,13 +7,14 @@
 import { Projection } from '../../../../src/city/geo.ts'
 import { region } from '../../../../src/city/region.ts'
 import { detailBboxOf } from '../place.ts'
-import { authoredWays } from '../../../../tools/deck-conform.ts'
-import { type OsmWay, campusQuery, cityQuery, outerRings, overpassTiled, stepsQuery, wideQuery } from '../../../../tools/overpass.ts'
 import { bbox, overpassBox, overpassDetail, sameBox } from '../osm-fetch.ts'
 import type { Given, State } from './state.ts'
+import { type AuthoredWays, authoredWays } from '../authored-ways.ts'
+import { type OsmWay, outerRings, overpassTiled } from '../osm-answers.ts'
+import { campusQuery, cityQuery, stepsQuery, wideQuery } from '../osm-queries.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, fixes } = given
   console.log(`\n${spec.name}`)
   /*
    * Two fetches, two boxes (tools/cities.ts `detail`): the city in detail over the blocks that are modelled, and
@@ -35,7 +36,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   s.copyright = near.copyright; s.timestamp = near.timestamp
   console.log(`  ${s.ways.length} ways, ${s.nodes.length} nodes, ${s.relations.length} relations`
     + (wider.ways.length ? ` (${wider.ways.length} from the wide box)` : ''))
-  // the public stairways, from their own query (tools/overpass.ts stepsQuery), and the region's own where OSM
+  // the public stairways, from their own query (lib/bake/osm-queries.ts stepsQuery), and the region's own where OSM
   // has not mapped them — each a polyline, its ends joined to the paths beside them (joinNearMisses below)
   {
     // (a light query: big chunks, so a busy Overpass is asked four times rather than twenty)
@@ -55,7 +56,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     }
     console.log(`  ${n} stairways from OSM, ${own} of the region's own`)
   }
-  // the hospital, university and college grounds (tools/overpass.ts campusQuery), for dressing the buildings on them
+  // the hospital, university and college grounds (lib/bake/osm-queries.ts campusQuery), for dressing the buildings on them
   // (a multipolygon's grounds too — Galileo High's are a relation — as one way per outer ring)
   s.campusWays = await overpassBox(campusQuery, spec, 3200).then((g) => [...g.ways,
     ...(g.relations ?? []).flatMap((r) => outerRings(r).filter((q) => q.length >= 4).map((q) => ({ type: 'way' as const, id: r.id, nodes: [], geometry: q, tags: r.tags }) as unknown as OsmWay))]).catch((e) => {
@@ -64,8 +65,8 @@ export async function pass(s: State, given: Given): Promise<void> {
   })
   console.log(`  ${s.campusWays.length} hospital / university / college / school grounds`)
   // the region's own AUTHORED ways (src/city/sf/bridges.ts: the Bay Bridge Bikeway), joined to the real junctions
-  // they name, their heights their own (kept aside here, put back by tools/deck-conform.ts)
-  s.authored = authoredWays(spec.region ?? spec.id, spec.centre, s.ways, (() => {
+  // they name, their heights their own (kept aside here, put back by lib/bake/bridge-models.ts)
+  s.authored = authoredWays(fixes<AuthoredWays>('authored-ways'), spec.region ?? spec.id, spec.centre, s.ways, (() => {
     // (padded a little: the OSM fetched over `wholeBox` can carry a way's end just past it, and those were always kept)
     const b = bbox(spec, 150), p = new Projection(spec.centre)
     const a = p.toLocal({ lat: b.south, lon: b.west }), c = p.toLocal({ lat: b.north, lon: b.east })

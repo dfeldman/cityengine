@@ -267,7 +267,7 @@ export const PASSES: Passes = {
   },
   'lids-over-underpasses': {
     load: () => import('./lids-over-underpasses.ts'),
-    takes: ['proj', 'river', 'bandAt', 'bandAny', 'streetRegion', 'kept', 'groundFine', 'lidSlabsOut'],
+    takes: ['lidRoadIds', 'lidDeckIds', 'proj', 'river', 'bandAt', 'bandAny', 'streetRegion', 'kept', 'groundFine', 'lidSlabsOut'],
     leaves: [],
   },
   'sunk-tunnel-mouths': {
@@ -282,7 +282,7 @@ export const PASSES: Passes = {
   },
   cuts: {
     load: () => import('./cuts.ts'),
-    takes: ['kept', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'preBridge'],
+    takes: ['lidRoadIds', 'lidDeckIds', 'kept', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'preBridge'],
     leaves: [],
   },
   'rail-levels': {
@@ -357,17 +357,17 @@ export const PASSES: Passes = {
   },
   'deck-zones': {
     load: () => import('./deck-zones.ts'),
-    takes: ['proj', 'streetRegion', 'kept', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped'],
+    takes: ['lidRoadIds', 'proj', 'streetRegion', 'kept', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped'],
     leaves: ['deckZones'],
   },
   multilevel: {
     load: () => import('./multilevel.ts'),
-    takes: ['proj', 'river', 'kept', 'boatWays', 'areas', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'lidSlabsOut', 'stepSkipRings', 'earlyRamps'],
+    takes: ['proj', 'river', 'kept', 'boatWays', 'areas', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'lidSlabsOut', 'earlyRamps'],
     leaves: [],
   },
   'trench-walls': {
     load: () => import('./trench-walls.ts'),
-    takes: ['kept', 'lidSlabsOut'],
+    takes: ['lidRoadIds', 'kept', 'lidSlabsOut'],
     leaves: [],
   },
   'buildings-under-decks': {
@@ -377,7 +377,7 @@ export const PASSES: Passes = {
   },
   package: {
     load: () => import('./package.ts'),
-    takes: ['copyright', 'timestamp', 'proj', 'ext', 'kept', 'roundabouts', 'start', 'boatWays', 'buildings', 'areas', 'islands', 'rails', 'skylineGround', 'terrainCredit', 'datumRaw', 'seaLevel', 'terrain', 'shipped', 'quayWallsOf', 'lidSlabsOut', 'stepSkipRings', 'deckZones', 'fringe'],
+    takes: ['copyright', 'timestamp', 'proj', 'ext', 'kept', 'roundabouts', 'start', 'boatWays', 'buildings', 'areas', 'islands', 'rails', 'skylineGround', 'terrainCredit', 'datumRaw', 'seaLevel', 'terrain', 'shipped', 'quayWallsOf', 'deckZones', 'fringe'],
     leaves: ['quayWalls', 'pkg'],
   },
   'bridge-outlines': {

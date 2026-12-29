@@ -5,9 +5,9 @@
  * Leaves: landmarks.
  */
 import { frontageOf, totemPoint } from '../../../../src/city/landmark-place.ts'
-import { landmarkKind, score } from '../../../../tools/landmark-rank.ts'
 import { centroidOf } from '../rings.ts'
 import type { Given, State } from '../city/state.ts'
+import { landmarkKind, score } from '../landmark-rank.ts'
 
 /** How many landmark name plates a city gets: the cells in the plate texture (render/signs.ts). */
 const LANDMARK_CAP = 256
@@ -15,7 +15,7 @@ const LANDMARK_CAP = 256
 export function pass(s: State, _given: Given): void {
   /*
    * ---- names on the buildings that matter: a plate on the street-facing wall, and for the top tier a
-   * totem at the kerb. Ranked by tools/landmark-rank.ts, capped at LANDMARK_CAP (the plate texture's cells).
+   * totem at the kerb. Ranked by lib/bake/landmark-rank.ts, capped at LANDMARK_CAP (the plate texture's cells).
    * A building with no wall facing a street gets nothing — a plate on a courtyard wall helps nobody.
    */
   const surfaceEdges = s.kept.filter((e) => !e.tunnel && ((e.layer ?? 0) >= 0 || e.bridge))

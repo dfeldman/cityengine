@@ -3,9 +3,9 @@
  * place. `ground-measured` reads it and hands it on in ground.json, `city` in place.json: no other step looks for it.
  * Its fields are those of tools/cities.ts, where the old bake has the same places (tests/test_places.py compares them).
  */
-import type { CitySpec, DetailRegion } from '../../../tools/cities.ts'
 import { region } from '../../../src/city/region.ts'
 import { STYLES } from '../../../src/city/facade.ts'
+import type { CitySpec, DetailRegion } from './map-spec.ts'
 
 export type { CitySpec, DetailRegion }
 

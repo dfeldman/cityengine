@@ -4,8 +4,8 @@
  * Takes: rails, sunkRails, shelfPosts, blockTiles, fineTiles.
  */
 import { TILE } from '../../../../src/city/tiles.ts'
-import { railFineTiles } from '../old-tools.ts'
 import type { Given, State } from './state.ts'
+import { railFineTiles } from '../rail-levels.ts'
 
 export function pass(s: State, _given: Given): void {
   /*

@@ -13,6 +13,6 @@ export async function pass(s: State, _given: Given): Promise<void> {
    * MNT is bare earth at 0.5–1 m. Where it has a value it replaces the fine sample, and the coarse posts inside it too, so
    * the far ground and the near agree; elsewhere (beyond the survey, a withheld zone) the terrarium stands.
    */
-  const lidar = await (await import('../../../../tools/ign-lidar.ts')).ignLidar(s.fineBox)
+  const lidar = await (await import('../lidar-tiles.ts')).ignLidar(s.fineBox)
   console.log(`  IGN LiDAR HD: ${lidar.tiles} tiles; ${overGrids(s, lidar.at)}`)
 }

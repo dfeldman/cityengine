@@ -3,8 +3,8 @@
  *
  * Takes: kept, layerCaps.
  */
-import { alignDeckEnds } from '../../../../tools/bridges.ts'
 import type { Given, State } from './state.ts'
+import { alignDeckEnds } from '../deck-meetings.ts'
 
 export function pass(s: State, _given: Given): void {
   // La Défense's foot decks at BD TOPO's heights, replacing the one-storey cap where BD TOPO has them (tools/defense-decks.ts)

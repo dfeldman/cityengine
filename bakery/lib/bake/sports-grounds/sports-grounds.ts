@@ -24,7 +24,7 @@ export function pass(s: State, given: Given): void {
    * any `leisure=sports_centre`/`stadium` polygon that CONTAINS the pitch (Beach Chalet Soccer Fields is a
    * sports_centre with `courts=4` whose inner pitches are unnamed).
    *
-   * **A known gap, deliberately not closed today:** `cityQuery` in tools/overpass.ts fetches
+   * **A known gap, deliberately not closed today:** `cityQuery` in lib/bake/osm-queries.ts fetches
    * `leisure~^(park|garden|pitch|nature_reserve)$` and does NOT fetch `sports_centre` or `stadium`, so
    * `venues` below is empty in practice and the enclosure test cannot fire. Widening the query invalidates
    * every cached Overpass response and every osmium cut, which is not a thing to do while a four-hour bake

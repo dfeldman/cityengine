@@ -7,12 +7,13 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { packPoints } from '../../../../src/city/package.ts'
-import { type OsmWay, islandsQuery, sandQuery, squaresQuery } from '../../../../tools/overpass.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, ccw } from '../rings.ts'
 import { ROOT } from '../root.ts'
 import type { Given, State } from './state.ts'
+import type { OsmWay } from '../osm-answers.ts'
+import { islandsQuery, sandQuery, squaresQuery } from '../osm-queries.ts'
 
 /** traffic islands outside this area (m²) are left out: a painted dot, or a whole mis-tagged square */
 const ISLAND_MIN_AREA = 2, ISLAND_MAX_AREA = 2000
@@ -26,7 +27,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     less('osm', e); console.warn(`  squares: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
     return { ways: [] as OsmWay[], relations: [] as typeof s.relations }
   })
-  // the traffic islands, on their own query (tools/overpass.ts islandsQuery): closed rings, 2–2000 m², in local metres to 0.1 m
+  // the traffic islands, on their own query (lib/bake/osm-queries.ts islandsQuery): closed rings, 2–2000 m², in local metres to 0.1 m
   const islandWays = await overpassDetail(islandsQuery, spec).catch((e) => {
     less('osm', e); console.warn(`  islands: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
     return { ways: [] as OsmWay[], relations: [] as typeof s.relations }
@@ -69,7 +70,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   s.areaRels = [...s.relations, ...squares.relations.filter((r) => r.tags.building === undefined),
     ...bare.relations.filter((r) => r.tags.building === undefined)]
   s.areas = []
-  // and the water that runs underground: never drawn, but a "bridge" over it is at grade (tools/bridges.ts)
+  // and the water that runs underground: never drawn, but a "bridge" over it is at grade (lib/bake/bridges.ts)
   s.buried = []
   for (const w of s.ways) {
     const t = w.tags

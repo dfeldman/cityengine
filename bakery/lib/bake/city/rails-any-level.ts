@@ -6,8 +6,8 @@
  * Leaves: rails, sunkRails, buriedRails.
  */
 import { packPoints } from '../../../../src/city/package.ts'
-import { railRecord } from '../old-tools.ts'
 import type { Given, State } from './state.ts'
+import { railRecord } from '../rail-levels.ts'
 
 export function pass(s: State, _given: Given): void {
   s.rails = []

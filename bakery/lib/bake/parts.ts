@@ -13,11 +13,11 @@
 import type { CityPackage } from '../../../src/city/package.ts'
 import type { LocalZone } from '../../../src/map/zones.ts'
 import type { GroundModel } from '../../../src/map/ground.ts'
-import type { OsmWay } from '../../../tools/overpass.ts'
 import type { State } from './city/state.ts'
 import type { NamedNode } from './named-nodes.ts'
 import { exactText, listText, readList } from './exact.ts'
 import { groundParts } from './ground.ts'
+import type { OsmWay } from './osm-answers.ts'
 
 /** what the bake of a city ends with */
 export interface Baked {

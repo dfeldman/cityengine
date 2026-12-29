@@ -2,13 +2,13 @@
 import { reader, write } from '../../lib/job.ts'
 import type { PackedEdge } from '../../../src/city/package.ts'
 import { region } from '../../../src/city/region.ts'
-import type { OsmWay } from '../../../tools/overpass.ts'
 import type { State } from '../../lib/bake/city/state.ts'
 import { readList } from '../../lib/bake/exact.ts'
 import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'
 import { KIT } from '../../lib/bake/furniture/passes.ts'
 import { placeIn } from '../../lib/bake/place.ts'
 import { run } from '../../lib/bake/run.ts'
+import type { OsmWay } from '../../lib/bake/osm-answers.ts'
 
 const read = reader('package'), city = cityOf(read, ['areas'])
 const s = await run(KIT, placeIn(read), {

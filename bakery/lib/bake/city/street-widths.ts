@@ -4,10 +4,10 @@
  *
  * Takes: proj, streetRegion, kept, buildings.
  */
-import { applyStreetWidths } from '../../../../tools/street-paint.ts'
 import { fitStreetsBetweenBuildings } from '../street-fit.ts'
 import { pavementForNA } from '../street-tags.ts'
 import type { Given, State } from './state.ts'
+import { applyStreetWidths } from '../street-paint.ts'
 
 export function pass(s: State, _given: Given): void {
   // (a region's own measure of a street, where OSM's lanes are wrong: before the fit, which only ever shrinks)

@@ -9,9 +9,9 @@ import { inside } from '../../../../src/city/park-planting.ts'
 import { MIN_SPACING, type PlantReport, TREE_CAP, newPlantReport, packPlantings, plantCity } from '../../../../src/city/plantings.ts'
 import { PlantZones } from '../../../../src/city/zone-planting.ts'
 import { extentOf } from '../place.ts'
-import { detailKm2, regionsOf } from '../../../../tools/detail.ts'
 import { handTreesOf } from '../hand-trees.ts'
 import type { Given, State } from '../city/state.ts'
+import { detailKm2, regionsOf } from '../detail-regions.ts'
 
 /** One line for the planting, and a second for what it turned away. */
 function logPlanting(n: number, r: PlantReport, zoneCount: number, cap: number, km2: number): void {

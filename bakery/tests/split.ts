@@ -5,7 +5,6 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { KIT as CITY } from '../lib/bake/city/passes.ts'
 import { startState, type State } from '../lib/bake/city/state.ts'
-import type { CitySpec } from '../lib/bake/place.ts'
 import { KIT as FURNITURE } from '../lib/bake/furniture/passes.ts'
 import { measuredOf, measuredParts } from '../lib/bake/ground-measured/files.ts'
 import { KIT as GROUND } from '../lib/bake/ground-measured/passes.ts'
@@ -26,7 +25,8 @@ import { GroundModel } from '../../src/map/ground.ts'
 import { type CityPackage, waterLevels } from '../../src/city/package.ts'
 import { Terrain } from '../../src/city/terrain.ts'
 import { splitPackage } from '../../src/city/tiles.ts'
-import { writeV3 } from '../../tools/v3-writer.ts'
+import type { CitySpec } from '../lib/bake/map-spec.ts'
+import { writeV3 } from '../lib/bake/tile-writer.ts'
 
 function check(name: string, f: () => void): void {
   try { f(); console.log(`ok ${name}`) } catch (e) { console.log(`FAILED ${name}: ${(e as Error).stack}`) }

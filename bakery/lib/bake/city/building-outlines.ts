@@ -6,11 +6,12 @@
  * Leaves: shipModels, boatWays, isPart, outlines, parts, superseded, ownerOf, relOwnerOf, raiseTo, capTo, buildingWays.
  */
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { type OsmWay, outerRings, partRelationsQuery } from '../../../../tools/overpass.ts'
 import { landmarkClaims } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { type OsmWay, outerRings } from '../osm-answers.ts'
+import { partRelationsQuery } from '../osm-queries.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given

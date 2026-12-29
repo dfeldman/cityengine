@@ -1,8 +1,8 @@
 /** From a building's tags to its style, its roof, its name plate and its shops. */
 import { type StyleId, style as styleOf } from '../../../src/city/facade.ts'
 import type { RoofShape } from '../../../src/city/package.ts'
-import { ROOF_RGB, roofKind } from './old-tools.ts'
-import { landmarkKind, score } from '../../../tools/landmark-rank.ts'
+import { landmarkKind, score } from './landmark-rank.ts'
+import { ROOF_RGB, roofKind } from './roof-materials.ts'
 
 /**
  * A church is not a row of shops. Places of worship take the classical style — its ground floor is an arcade,

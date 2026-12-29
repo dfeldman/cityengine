@@ -6,8 +6,8 @@
  */
 import { modelLevelAt, onLevels } from '../../../../src/city/model-walks.ts'
 import { unpackPoints } from '../../../../src/city/package.ts'
-import { openElevatedWalks } from '../../../../tools/elevated-walks.ts'
 import type { Given, State } from './state.ts'
+import { openElevatedWalks } from '../elevated-walks.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given

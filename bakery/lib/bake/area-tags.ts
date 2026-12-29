@@ -1,6 +1,6 @@
 /** From tags to a kind of area. */
 import type { PackedArea } from '../../../src/city/package.ts'
-import type { OsmWay } from '../../../tools/overpass.ts'
+import type { OsmWay } from './osm-answers.ts'
 
 /** OSM's river, as opposed to a lake, a pond or a canal's basin: what a region's `riverLevel` is the surface of */
 export const isRiver = (t: Record<string, string>): boolean => t.water === 'river' || t.waterway === 'riverbank'

@@ -11,9 +11,9 @@
  * All little-endian. The grids' steps are in ../sizes.ts.
  */
 import type { State } from '../city/state.ts'
-import type { CitySpec } from '../place.ts'
 import { exactText } from '../exact.ts'
 import { FINE_STEP } from '../sizes.ts'
+import type { CitySpec } from '../map-spec.ts'
 
 const HEAD = ['ext', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'skylineGround', 'terrainCredit'] as const
 type Head = Pick<State, (typeof HEAD)[number]> & { place: CitySpec }
