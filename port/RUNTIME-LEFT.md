@@ -9,7 +9,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 1. DONE 29 December, headless: six rides of 30 minutes (seeds 3, 11, 27 in both cities, mobile quality), 47 km, all PASS, longest stop 5 s, no wall or car contact. San Francisco seed 27 arrived once where the others arrived nine times: not looked into. Not covered: free riding by hand, what one sees.
 2. Walls, railings: mostly cured 29 December (he slides along everything that stands still, nobody falls there; Paris railings are in the bike's world). What is left: group 1.
 3. Rider or camera under the road on steep San Francisco streets: mostly done (29 December). Left: streets baked with a step of 2 to 4 m in them (Donahue -8351,8753; Minnesota 1868,-3348), see "Rider off the ground" below.
-4. Bike console and HUD: the unit follows the city, and the numbers must be read from 1 m by a sweating rider; cheap, and seen on every ride.
+4. Bike console and HUD: DONE on 29 Dec (the lines in group 2). Open: a look on the real iPhone at 1 m.
 5. Raised roads: wedges where two ways meet, road drawn above the wheels: under the wheels, in the centre of the view.
 6. Paris banks painted as stone wall with torn tops ("sand dune"), about 111 places: the largest ugly thing along the Seine.
 7. Delivery times and sight cards: hands-off rides should earn 4 to 5 stars, and 21 of 96 cards name a sight that never shows.
@@ -57,8 +57,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Alley near 37.7896,-122.4079 almost black at noon | S | OL F10
 
 ## 2. Missing against the TypeScript game, or asked for (25)
-- Bike console shows MPH or KM/H by the city (`place.locale.imperial`, godot/src/crowd_port.cpp:349), not by the unit setting | S | D
-- [?] HUD for the distracted rider: speed, time, next turn readable from 1 m; prompts pass by themselves; tap targets 60 pt; room for a video in a corner | M | T
+- DONE: the bike console follows "Speed units" (options::units, RidePort::set_units, CrowdFleet::units), at once, also during a ride | S | D
+- DONE: HUD for the distracted rider: speed, what is left and the next turn at least 6 mm high (engine/app/ui/legible.hpp, glance.cpp), a turn told 22 s ahead (geo/ride/next_turn.hpp), everything goes by itself (ui/turns.hpp), taps 60 pt, "Room for a video"; tests/hud_test.cpp. Not measured on a real phone | M | T
 - [?] Delivery times: 40 hands-off deliveries a city, set DELIVERY_TIME (geo/game/rating.hpp) for 4 to 5 stars, also downtown | M | T
 - [?] Tours: 21 of 96 sight cards and 10 of 152 stop cards whose sight never comes into view; Gare du Nord tour not ridden | M | T, OL F4
 - [O] Sight card over delivery card when both show: which holds back? | S | D
