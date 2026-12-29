@@ -564,11 +564,11 @@ GEO_PF_MODEL(wallaceFountain);
 GEO_PF_MODEL(plankBench);
 #undef GEO_PF_MODEL
 // furniture.ts:84/:109/:130/:153 LAMP_LIGHTS.set(...)
-inline const Model boulevardLampM{"parisLamp", [](MeshBuilder& o) { boulevardLamp(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model boulevardLampTapedM{"parisLampTaped", [](MeshBuilder& o) { boulevardLampTaped(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model boulevardLampConsoleM{"parisLampConsole", [](MeshBuilder& o) { boulevardLampConsole(o); }, true,
+inline const Model boulevardLampM{"boulevardLamp", [](MeshBuilder& o) { boulevardLamp(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
+inline const Model boulevardLampTapedM{"boulevardLampTaped", [](MeshBuilder& o) { boulevardLampTaped(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
+inline const Model boulevardLampConsoleM{"boulevardLampConsole", [](MeshBuilder& o) { boulevardLampConsole(o); }, true,
   {ModelLight{{0, 7.1 + 0.35, 0}, std::nullopt, std::nullopt}, ModelLight{{-1.3, 5.4, 0}, std::nullopt, std::nullopt}, ModelLight{{1.3, 5.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model boulevardWallLampM{"parisWallLamp", [](MeshBuilder& o) { boulevardWallLamp(o); }, true,
+inline const Model boulevardWallLampM{"boulevardWallLamp", [](MeshBuilder& o) { boulevardWallLamp(o); }, true,
   {ModelLight{{0, (0.13 + LN_H * 0.78 * 0.5) * WALL_S, 0.8 * WALL_S}, std::nullopt, std::nullopt}}};
 // famous-lamps.ts:48, :63
 inline const Model champsElyseesMastM{"champsElyseesMast", [](MeshBuilder& o) { champsElyseesMast(o); }, true,
@@ -576,7 +576,7 @@ inline const Model champsElyseesMastM{"champsElyseesMast", [](MeshBuilder& o) { 
 inline const Model marechauxMastM{"marechauxMast", [](MeshBuilder& o) { marechauxMast(o); }, true,
   {ModelLight{{-MAR.arm - 0.1, MAR.h + 0.3, 0}, 10.0, std::nullopt}}};
 // station-panels.ts:79 parisTramShelter = (o) => boulevardBusStop(o, true, 0)
-inline const Model boulevardTramShelterM{"parisTramShelter", [](MeshBuilder& o) { boulevardBusStop(o, true, 0); }, false, {}};
+inline const Model boulevardTramShelterM{"boulevardTramShelter", [](MeshBuilder& o) { boulevardBusStop(o, true, 0); }, false, {}};
 // :323 treePit(guard): one stable Model per guard (the TS makes a closure per call; city.ts calls it per tree, so the memo there is by closure and never hits)
 inline const Model& treePit(bool guard) {
   return memoModel(guard ? "treePit|1" : "treePit|0", [&] { return Model{"treePit", [guard](MeshBuilder& o) { treePitBuild(o, guard); }, false, {}}; });

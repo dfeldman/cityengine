@@ -52,7 +52,7 @@ void HousesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
   geo::Terrain& terrain = *m.city->terrain;
   geo::houses::TileResult r = geo::houses::buildTile(mine, buildings, edges, [&terrain](double x, double z) { return terrain.heightAt(x, z); });
   if (r.mesh.indices.empty()) return;  // paris-houses.ts:190
-  Part p; p.name = "parisHouses:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // paris-houses.ts:191-195 cartoonMaterial 'cartoonLandmark', renderingGroupId 3
+  Part p; p.name = "mansardHouses:" + key; p.mat = "cartoonLandmark"; p.pri = 0;  // paris-houses.ts:191-195 cartoonMaterial 'cartoonLandmark', renderingGroupId 3
   p.d = pack(r.mesh, true);
   out.parts.push_back(std::move(p));
   m.nTiles++; m.nHouses += r.houses; m.nTris += (long)r.mesh.indices.size() / 3;

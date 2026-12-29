@@ -18,6 +18,8 @@ EXCUSED = [   # file, pattern on the line, reason
     ('engine/app/app.cpp', r'"cite-mini"|settings::get\("city", "paris-centre"\)', 'the city that opens when none was ever chosen'),
     ('godot/src/landmarks_port.cpp', r'landmarks/|ts::|[Pp]aris\w*|sf_\w+|goldenGate', 'the table of landmark builders: one line for each single building'),
     ('godot/src/eiffel_night_port.h', r'LAT = ', 'the lights of one single tower, behind its own module name'),
+    ('godot/src/ground_port.h', r'"parisCivic"', 'the name of a landmark builder in public/landmarks/*.json'),
+    ('godot/src/quality.h', r'"parisHouses"', 'an option people may have written in their own settings'),
     ('geo/sim/bridge_cars.hpp', r'sf_bridges::', 'asks one landmark for the height of its deck'),
 ]
 INCLUDE = re.compile(r'^\s*#\s*include')
@@ -33,6 +35,7 @@ PAIR = re.compile(r'(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})')   # latitude an
 ALONE = re.compile(r'\b\w*(?:LAT|LON|lat|lon)\w*\s*[-=(]\s*(-?\d{1,3}\.\d{2,})\b')   # one of the two by itself: LAT = 48.8605, p.lon - 2.3405
 NAMED = re.compile(r'\b(?:\w*[a-z0-9_])?(?:Paris|SanFrancisco)(?:[A-Z_]\w*)?\b|\bparis[A-Z_]\w*|\bsf[A-Z_]\w*|\b\w*[a-z]Sf(?:[A-Z]\w*)?\b|\bSf[A-Z]\w*'
                    r'|\b(?:\w+_)?(?:SF|PARIS)(?:_\w+)?\b(?!::)')   # SF::foot: the flags of a street
+MODEL = re.compile(r'(?:paris|sf)[A-Z]')   # the name of a model: "parisBench"
 LIMIT = re.compile(r'\b(?:lat|lon|la|lo)\s*[<>]=?\s*-?\d{2,}\.')
 
 def data(port, pattern):
@@ -87,7 +90,7 @@ def kind(text, name, centres, local_sf):
         return 'tuned'
     if in_a_city(text, centres):
         return 'place'
-    return 'named' if NAMED.search(code) else None
+    return 'named' if NAMED.search(code) or any(MODEL.match(s) for s in cpp_text.STRING.findall(text)) else None
 
 
 def hits(port):

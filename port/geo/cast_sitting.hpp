@@ -58,7 +58,7 @@ inline Pose sit(const Cast& C, const Person& P, const Place& s, uint32_t id, dou
 
 /** benches, by the name of their model: seat top, where the seat ends, where the backrest is, half the length one may sit along */
 struct BenchKind { const char* model; float seat, front, back, half; };
-inline const BenchKind* benchKind(const std::string& model) { static const BenchKind K[] = {{"parisBench", .470f, .245f, -.165f, .62f}, {"bench", .450f, .25f, -.215f, .62f}, {"stoneBench", .475f, .22f, 0, 1.7f}, {"plankBench", .460f, .24f, 0, .7f}, {"steelBench", .452f, .214f, 0, .65f}}; for (auto& k : K) if (model == k.model) return &k; return nullptr; }
+inline const BenchKind* benchKind(const std::string& model) { static const BenchKind K[] = {{"boulevardBench", .470f, .245f, -.165f, .62f}, {"bench", .450f, .25f, -.215f, .62f}, {"stoneBench", .475f, .22f, 0, 1.7f}, {"plankBench", .460f, .24f, 0, .7f}, {"steelBench", .452f, .214f, 0, .65f}}; for (auto& k : K) if (model == k.model) return &k; return nullptr; }
 TUNE(double, BENCH_TAKEN, .38); TUNE(double, BENCH_PAIR, .4);      // how many benches have somebody on them; how many of those have two
 /** who sits on a bench at x, z */
 inline void sitOn(const std::string& model, double x, double z, double heading, std::vector<Place>& out) {

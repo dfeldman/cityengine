@@ -1,7 +1,7 @@
 // square_benches.hpp — src/render/paris/square-benches.ts (complete). Line-by-line port, tagged `// square-benches.ts:N`.
 // The data are a list of the city (places/square_benches.hpp): loadSquareBenches is called once with it.
 // squareBenches() lays the benches of one tile's paved areas and calls `place` with a stable Model (stone 0..3, davioud = boulevardBenchM,
-// plank, steel, steelBack: names "stoneBench"/"parisBench"/"plankBench"/"steelBench"; steel and steelBack differ by object, not by name).
+// plank, steel, steelBack: names "stoneBench"/"boulevardBench"/"plankBench"/"steelBench"; steel and steelBack differ by object, not by name).
 // Golden: golden/square-benches.ts, test tests/square_benches_test.cpp.
 #pragma once
 #include "tune.hpp"

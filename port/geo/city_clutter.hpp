@@ -620,7 +620,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
             if (jsHypot({ux, uz}) > 0.1) bearing = std::atan2(-uz, ux);
           }
         }
-        if (model) { if (model.stable) placeModel(furniture, *model.stable, f.x, 0.15, f.z, bearing); else placeClosure(furniture, "parisStreet", model.fn, f.x, 0.15, f.z, bearing); }
+        if (model) { if (model.stable) placeModel(furniture, *model.stable, f.x, 0.15, f.z, bearing); else placeClosure(furniture, "boulevardStreet", model.fn, f.x, 0.15, f.z, bearing); }
         continue;
       }
       if (f.kind == "tramstop") {

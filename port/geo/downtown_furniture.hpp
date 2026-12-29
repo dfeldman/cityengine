@@ -176,8 +176,8 @@ inline void dragonLamp(MeshBuilder& out) {
 
 // Model objects (the functions as placeModel's memo keys), LAMP_LIGHTS.set(...) carried
 inline const Model cobraHeadArmM{"cobraHeadArm", [](MeshBuilder& o) { cobraHeadArm(o); }, false, {}};
-inline const Model downtownConcreteLightM{"sfConcreteLight", [](MeshBuilder& o) { downtownConcreteLight(o); }, true, {ModelLight{DOWNTOWN_CONCRETE_LIGHT, std::nullopt, std::nullopt}}};
-inline const Model downtownSteelLightM{"sfSteelLight", [](MeshBuilder& o) { downtownSteelLight(o); }, true, {ModelLight{DOWNTOWN_STEEL_LIGHT, std::nullopt, std::nullopt}}};
+inline const Model downtownConcreteLightM{"downtownConcreteLight", [](MeshBuilder& o) { downtownConcreteLight(o); }, true, {ModelLight{DOWNTOWN_CONCRETE_LIGHT, std::nullopt, std::nullopt}}};
+inline const Model downtownSteelLightM{"downtownSteelLight", [](MeshBuilder& o) { downtownSteelLight(o); }, true, {ModelLight{DOWNTOWN_STEEL_LIGHT, std::nullopt, std::nullopt}}};
 inline const Model dragonLampM{"dragonLamp", [](MeshBuilder& o) { dragonLamp(o); }, true, {ModelLight{{0, sfl::DRAGON_POLE_H + 0.5, 0}, 6.0, std::nullopt}}};
 
 // ============================== signal-models.ts ==============================
@@ -336,7 +336,7 @@ inline void downtownMastBuild(MeshBuilder& out, double reach) {
 }
 // signal-models.ts:195 — downtownMast(reach) returns a model (TS: a fresh closure each call; here ONE stable Model per reach)
 inline const Model& downtownMast(double reach) {
-  return memoModel("sfMast|" + jsNumberToString(reach), [&] { return Model{"sfMast", [reach](MeshBuilder& o) { downtownMastBuild(o, reach); }, false, {}}; });
+  return memoModel("downtownMast|" + jsNumberToString(reach), [&] { return Model{"downtownMast", [reach](MeshBuilder& o) { downtownMastBuild(o, reach); }, false, {}}; });
 }
 // signal-models.ts:219 — Paris
 inline void boulevardSignal(MeshBuilder& out) {
@@ -351,8 +351,8 @@ inline void boulevardSignal(MeshBuilder& out) {
   Turned t(out, -0.16, FR_PED_Y, 0, ACROSS);
   frPedHead(t, BOULEVARD_HEAD);
 }
-inline const Model downtownPostM{"sfPost", [](MeshBuilder& o) { downtownPost(o); }, false, {}};
-inline const Model boulevardSignalM{"parisSignal", [](MeshBuilder& o) { boulevardSignal(o); }, false, {}};
+inline const Model downtownPostM{"downtownPost", [](MeshBuilder& o) { downtownPost(o); }, false, {}};
+inline const Model boulevardSignalM{"boulevardSignal", [](MeshBuilder& o) { boulevardSignal(o); }, false, {}};
 
 // ---- PORT-ONLY: the well modelled ones (signal_heads.hpp)
 namespace sgf {

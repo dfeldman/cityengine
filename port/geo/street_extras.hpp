@@ -85,7 +85,7 @@ inline void streetBanners(MeshBuilder& out, double seed = 0) {  // sf/furniture.
   }
 }
 inline const Model bartEntranceM{"bartEntrance", [](MeshBuilder& o) { bartEntrance(o); }, false, {}};
-inline const Model downtownTrashCanM{"sfTrashCan", [](MeshBuilder& o) { downtownTrashCan(o); }, false, {}};
+inline const Model downtownTrashCanM{"downtownTrashCan", [](MeshBuilder& o) { downtownTrashCan(o); }, false, {}};
 inline const Model chainBollardM{"chainBollard", [](MeshBuilder& o) { chainBollard(o); }, false, {}};
 
 // ---------------------------------------------------------------- street-clock.ts, landmarks/parts.ts clockFace
@@ -155,9 +155,9 @@ inline void stationPanel(MeshBuilder& out, double x, double z, const Rgb& frame,
 }  // namespace sp
 inline void boulevardEntrancePanel(MeshBuilder& out) { boulevardEntrance(out); sp::stationPanel(out, 0, sp::BOULEVARD_Z, {0.22, 0.27, 0.26}, true, 11); }  // :46
 inline void bartEntrancePanel(MeshBuilder& out) { bartEntrance(out); sp::stationPanel(out, 0, sp::BART_Z, {0.3, 0.31, 0.33}, false, 23); }    // :52
-inline const Model boulevardEntrancePanelM{"parisEntrancePanel", [](MeshBuilder& o) { boulevardEntrancePanel(o); }, false, {}};
+inline const Model boulevardEntrancePanelM{"boulevardEntrancePanel", [](MeshBuilder& o) { boulevardEntrancePanel(o); }, false, {}};
 inline const Model bartEntrancePanelM{"bartEntrancePanel", [](MeshBuilder& o) { bartEntrancePanel(o); }, false, {}};
-inline const Model downtownTramShelterM{"sfTramShelter", [](MeshBuilder& o) { busShelter(o, 0); }, false, {}};  // :80
+inline const Model downtownTramShelterM{"downtownTramShelter", [](MeshBuilder& o) { busShelter(o, 0); }, false, {}};  // :80
 // :58
 inline bool hasStationPanel(double x, double z, double every) {
   return std::fmod((double)((uint32_t)(imul((double)toInt32(jsRound(x * 10)), 73856093) ^ imul((double)toInt32(jsRound(z * 10)), 19349663))), every) == 0;
