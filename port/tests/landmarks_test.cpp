@@ -325,6 +325,7 @@
 #include "landmarks/paris_eiffel_tower_full.hpp"
 #include "landmarks/paris_far_montparnasse.hpp"
 #include "landmarks/paris_far_notre_dame.hpp"
+#include "landmarks/paris_far_pantheon.hpp"
 #include "landmarks/sf_sutro_tower.hpp"
 #include "landmarks/paris_sainte_chapelle.hpp"
 #include "landmarks/paris_galeries_lafayette.hpp"
@@ -891,6 +892,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (name == "eiffelTowerFull") eiffelTowerFull(m);
   else if (name == "montparnasse") far_montparnasse::montparnasse(m);
   else if (name == "notreDame") far_notre_dame::notreDame(m);
+  else if (name == "pantheon") far_pantheon::pantheon(m);
   else if (name == "sutroTowerNear") sutroTowerNear(m, has ? &f : nullptr);
   else if (name == "sutroTower") sutroTower(m, has ? &f : nullptr);
   else if (name == "sainteChapelle") sainteChapelle(m, f);
