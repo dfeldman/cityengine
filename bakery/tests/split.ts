@@ -3,6 +3,7 @@ import { deepStrictEqual as same, ok, throws } from 'node:assert'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { changed, checkOrder, PASSES, RESULT, type Change } from '../lib/bake/city/passes.ts'
 import { exactText, listText, readList } from '../lib/bake/exact.ts'
 import { groundOf, heightOver } from '../lib/bake/ground.ts'
 import { isNamedPlace, type NamedNode } from '../lib/bake/named-nodes.ts'
@@ -163,4 +164,48 @@ check('a river follows the middle of its water between its bridges', () => {
   same(bridges, ['West', 'East'])
   ok(points.length > 100 && points.every((v, i) => i % 2 === 0 || Math.abs(v) <= 1))
   throws(() => riverLine({ ...pkg, bridges: [] }), /0 bridges/)
+})
+
+// ---- the passes of the step `city`
+const BAKERY = join(import.meta.dirname, '..')
+const json = (file: string) => JSON.parse(readFileSync(join(BAKERY, file), 'utf8'))
+const ORDER: string[] = json('steps/city/step.json').params.passes.default
+/** `s.field` in the code of a pass */
+const FIELD = String.raw`(?<!(?<!\.\.)\.|[\w$])s\.`
+
+check('the passes fit together, in the standard order and in every recipe', () => {
+  checkOrder(ORDER)
+  for (const f of readdirSync(join(BAKERY, 'recipes'))) {
+    const own = json(`recipes/${f}`).params?.city ?? {}
+    try { checkOrder(changed(own.passes ?? ORDER, own['pass-changes'] ?? [])) } catch (e) { throw new Error(`${f}: ${(e as Error).message}`) }
+  }
+})
+check('the table and the comment on top say what a pass takes and leaves', () => {
+  const files = readdirSync(join(BAKERY, 'lib/bake/city')).filter((f) => !['passes.ts', 'state.ts'].includes(f)).map((f) => f.slice(0, -3))
+  same(files.sort(), Object.keys(PASSES).sort())
+  const fields = new Set<string>(Object.values(PASSES).flatMap((p) => p.leaves))   // (some passes have an `s` of their own in a small corner)
+  for (const [name, { takes, leaves }] of Object.entries(PASSES)) {
+    const text = readFileSync(join(BAKERY, `lib/bake/city/${name}.ts`), 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end), code = text.slice(end)
+    const said = (word: string): string[] => (head.match(new RegExp(`\\* ${word}: ([^.]*)\\.`))?.[1] ?? '').split(/[\s,*]+/).filter(Boolean)
+    same(said('Takes'), takes, `${name}, comment: takes`)
+    same(said('Leaves'), leaves, `${name}, comment: leaves`)
+    same([...new Set([...code.matchAll(new RegExp(`${FIELD}(\\w+)`, 'g'))].map((m) => m[1]).filter((f) => fields.has(f)))].sort(), [...takes, ...leaves].sort(), `${name}: all it uses`)
+    for (const f of leaves) ok(new RegExp(`^s\\.${f} = `).test(code.slice(code.search(new RegExp(`${FIELD}${f}\\b`)))), `${name} uses ${f} before it sets it`)
+  }
+})
+check('an order that cannot work is an error that says why', () => {
+  const some = (...c: unknown[]): string[] => changed(ORDER, c as Change[])
+  throws(() => checkOrder(some({ after: 'osm', add: ['tress'] })), /there is no pass tress/)
+  throws(() => checkOrder(some({ after: 'osm', add: ['ways'] })), /ways takes proj, which no pass before it leaves \(river-band leaves it\)[^]*ways is named twice/)
+  throws(() => checkOrder(some({ drop: ['fringe'] })), /package takes fringe, .*\(fringe leaves it\)/)
+  throws(() => checkOrder(some({ drop: ['ground-model'] })), /the finished city takes shipped/)
+  throws(() => checkOrder([]), /the finished city takes pkg/)
+  throws(() => some({ after: 'nowhere', add: [] }), /there is no pass nowhere in the list/)
+  throws(() => some({ drop: ['trees', 'trees'] }), /there is no pass trees in the list/)
+  for (const bad of [{ add: ['trees'] }, { drop: 'trees' }, { drop: ['trees'], after: 'osm' }, 'trees', null]) throws(() => some(bad), /is none of after\/add, drop, replace\/with/)
+  ok(RESULT.length > 0)
+})
+check('a recipe adds, drops and replaces passes', () => {
+  same(changed(['a', 'b', 'c'], [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }]), ['a', 'x', 'y', 'd', 'e'])
+  checkOrder(changed(ORDER, [{ drop: ['walls'] }]))
 })

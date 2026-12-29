@@ -14,7 +14,16 @@
   "writes": ["city.json", "absent.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "trees.json", "plantings.json", "named-nodes.json", "furniture.json", "landmarks.json", "courts.json", "fringe.json", "boats.json", "bridges.json", "walls.json", "quay-walls.json"],
   "params": {
     "map": {"type": "string", "default": "", "does": "which map of tools/cities.ts"},
-    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"}
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
+    "passes": {"type": "list", "does": "the passes that make the city, in order (bakery/lib/bake/city/passes.ts); a recipe says only what is different, in pass-changes", "default": [
+      "osm", "river-band", "ways", "building-outlines", "streets", "building-records", "buildings", "street-widths", "areas", "sports-grounds",
+      "sea-and-squares", "relations", "buildings-checked", "passages", "rails", "survey", "lidar", "bare-earth", "relief", "hand-levels", "lower-quays",
+      "water-beds", "datum", "coarse-ground", "fine-tiles", "quay-detail", "bridge-ends", "ground-model", "street-heights", "junctions", "water-levels",
+      "covers", "bridgeheads", "overpasses", "bridges", "deck-clearance", "sea-walks", "tunnels", "bridge-models", "cuts", "rail-levels", "laid-walks",
+      "name-plates", "fringe", "furniture", "surface-ways", "start", "buildings-finished", "deck-zones", "multilevel", "trench-walls", "package", "walls",
+      "gardens", "bridge-outlines", "trees", "last-edits"
+    ]},
+    "pass-changes": {"type": "list", "default": [], "does": "{after, add: []}, {drop: []}, {replace, with: []}: what this recipe has otherwise"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
   "_code": "The last lines are hand-written data the old code reads as it goes. *[!e].json: all but <region>.where.json, which is made from the tiles.",

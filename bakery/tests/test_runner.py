@@ -591,21 +591,42 @@ const n = import(s)
         self.assertEqual(packages.Packages(self.store, self.repo + "/tree").find(["top"]), {"top": "1.0.0"})
 
 
+# what is left of the old bake and still knows a city (plans/bake-refactor/SPLIT.md, cut F): a file leaves this list with its last name
+OLD_BAKE = """
+steps/old-bake/bake.ts lib/bake/building-tags.ts lib/bake/coastline.ts lib/bake/fixes.ts lib/bake/hand-files.ts lib/bake/osm-fetch.ts
+lib/bake/sizes.ts lib/bake/street-fit.ts lib/bake/street-tags.ts lib/bake/city/areas.ts lib/bake/city/bare-earth.ts lib/bake/city/bridge-ends.ts
+lib/bake/city/bridge-models.ts lib/bake/city/bridge-outlines.ts lib/bake/city/bridgeheads.ts lib/bake/city/bridges.ts
+lib/bake/city/building-outlines.ts lib/bake/city/building-records.ts lib/bake/city/buildings-checked.ts lib/bake/city/buildings-finished.ts
+lib/bake/city/buildings.ts lib/bake/city/coarse-ground.ts lib/bake/city/covers.ts lib/bake/city/datum.ts lib/bake/city/deck-clearance.ts
+lib/bake/city/fine-tiles.ts lib/bake/city/fringe.ts lib/bake/city/furniture.ts lib/bake/city/gardens.ts lib/bake/city/ground-model.ts
+lib/bake/city/junctions.ts lib/bake/city/laid-walks.ts lib/bake/city/last-edits.ts lib/bake/city/lidar.ts lib/bake/city/lower-quays.ts
+lib/bake/city/multilevel.ts lib/bake/city/osm.ts lib/bake/city/overpasses.ts lib/bake/city/package.ts lib/bake/city/quay-detail.ts
+lib/bake/city/rail-levels.ts lib/bake/city/rails.ts lib/bake/city/relations.ts lib/bake/city/relief.ts lib/bake/city/river-band.ts
+lib/bake/city/sea-walks.ts lib/bake/city/sports-grounds.ts lib/bake/city/start.ts lib/bake/city/street-heights.ts lib/bake/city/street-widths.ts
+lib/bake/city/streets.ts lib/bake/city/surface-ways.ts lib/bake/city/survey.ts lib/bake/city/trees.ts lib/bake/city/trench-walls.ts
+lib/bake/city/tunnels.ts lib/bake/city/walls.ts lib/bake/city/water-beds.ts lib/bake/city/water-levels.ts lib/bake/city/ways.ts
+""".split()
+
+
 class Rules(unittest.TestCase):
     def test_no_step_knows_a_city(self):
         """a city's name may stand in recipes and data, not in the runner, the library or a step"""
         ids = [os.path.basename(p) for d in ("cities", "regions") for p in os.listdir(os.path.join(REPO, "port/data", d))]
         words = {w for i in ids for w in [i.removesuffix(".json").split("-")[0]]} - {"default", "north", "san", "new", "united"}
         names = re.compile(r"(?i)" + "|".join(sorted(words | {"francisco", "new.?york", "seine"})))
-        hits = []
+        hits, old = [], set()
         for part in ("runner", "lib", "steps"):
             for d, _, files in os.walk(os.path.join(BAKERY, part)):
                 for f in (f for f in files if not f.endswith(".pyc")):
-                    if os.path.relpath(os.path.join(d, f), BAKERY) in ("steps/old-bake/bake.ts", "steps/city/bake.ts"):
-                        continue   # the copies of the old bake: they go away as it is cut into steps
+                    path = os.path.relpath(os.path.join(d, f), BAKERY)
                     with open(os.path.join(d, f), encoding="utf-8") as h:
-                        hits += [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
+                        found = [f"{f}:{n}: {line.strip()[:80]}" for n, line in enumerate(h, 1) if names.search(line)]
+                    if path in OLD_BAKE and found:
+                        old.add(path)
+                    else:
+                        hits += found
         self.assertEqual(hits, [])
+        self.assertEqual(sorted(set(OLD_BAKE) - old), [], "they know no city any more: take them off the list")
 
     def test_every_recipe_is_sound(self):
         r = recipes.Recipes()
