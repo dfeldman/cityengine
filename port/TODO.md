@@ -247,3 +247,7 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - RAISED ROADS (notes/bridges.md "Raised roads, proof"): the 11 rises are cured by computation. Left: wedges where two ways meet at an angle (road samples low or missing: Paris 174 -> 304, SF 11 -> 69; helper on it); road drawn over 3 cm above ride height at ~7 % of samples (Paris 14958 of 213909, SF 14657 of 190836), mostly a ground road lying over a deck; flicker never judged in motion; Austerlitz, 4th Street, freeway overpass unseen. Must be settled before the web version after web16.
 - WEB16 LIVE since 25 Dec 03:33 (commit 61b3b05d + cures 03d34bed): seen live in both cities, sound works when switched on (off by default). Next web version: bridge roads, trees off paths, Vosges limes.
 - TRAILER (25 Dec, build/live/trailer/out): 30 s, with the owner for a look. Not posted. Splash film goes on the site only after a yes. Missing: painted truck, beach.
+
+## Driving on the left (before Tokyo)
+- San Francisco, seed 2, `TUNE_side_DRIVE_SIDE=-1`: 162 car-to-car contacts and 31 rider touches in 10 minutes (right: 39 and 2); five other rides show no such jump. Cause not looked for.
+- One-way streets, roundabouts, mast-arm signals and mapped tram tracks still keep right: list in CITY-MODULES.md, "Driving side".
