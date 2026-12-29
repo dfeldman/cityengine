@@ -31,7 +31,8 @@ inline void lightLines(Lines& L, const std::string& city) {
 }
 
 inline void tourLines(Lines& L, const std::string& city) {
-  const geo::game::CityTours& c = geo::profile::load(ENGINE_REPO, city)->places<geo::places::Tours>();
+  const geo::ProfilePtr profile = geo::profile::load(ENGINE_REPO, city);   // (holds the list as long as we read it)
+  const geo::game::CityTours& c = profile->places<geo::places::Tours>();
   for (const auto& t : c.tours) {
     Hash h;
     h << t.id << t.name << t.blurb << t.stats.km << t.stats.climb << t.stats.descent << t.stats.steepest;

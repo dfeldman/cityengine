@@ -34,7 +34,7 @@ send
 if [ "${1:-check}" = run ]; then shift; $SSH "$HOST" "cd $FAR/port && $*"; exit; fi
 # Detached there, with a log: a connection that dies neither stops the work nor holds us. We ask again until it is done or the time is up.
 work="cd $FAR && mkdir -p lib && ln -sf /scratch/ce/tools/sysroot/usr/lib/x86_64-linux-gnu/lib{EGL,OpenGL,GLdispatch}.so.* lib/ && export LD_LIBRARY_PATH=\$PWD/lib ENGINE_KITS=\$PWD/kits CC_JOBS=12 CC_ROOM=4 PATH=/scratch/ce/tools/bin:/scratch/ce/tools/cmake/bin:\$PATH CC=clang CXX=clang++ J=\${J:-12} CMAKE_FLAGS='-DENGINE_NULL=OFF -DGL_SYS=/scratch/ce/tools/sys' CITIES='${CITIES:-san-francisco paris-centre}'; bash port/tools/world-snap.sh $*"
-$SSH "$HOST" "cd $FAR && rm -f far.done && { setsid nohup bash -s > far.log 2>&1 < /dev/stdin & } ; sleep 1" <<< "($work); echo \$? > ~/$FAR/far.done" || exit 2
+$SSH "$HOST" "rm -f $FAR/far.done; { setsid nohup bash -s > $FAR/far.log 2>&1 < /dev/stdin & } ; sleep 1" <<< "($work); echo \$? > ~/$FAR/far.done" || exit 2
 end=$((SECONDS + LIMIT_S))
 until rc=$($SSH "$HOST" "timeout $ASK_S sh -c 'until [ -s $FAR/far.done ]; do sleep 2; done; cat $FAR/far.done'") && [ -n "$rc" ]; do
   [ $SECONDS -lt $end ] || { echo "world-snap-far: not done after $LIMIT_S s; its log: $HOST:$FAR/far.log"; exit 2; }

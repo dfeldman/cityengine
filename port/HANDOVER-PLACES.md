@@ -18,6 +18,7 @@ Worked example, golf: RING() of geo/golf.hpp -> data/cities/san-francisco/places
 - Large: paris_d3_rows*, sf_tower_rows* (one file a landmark), letters3d_data, bridge_masks_data, ride/foot_low_data, setts_data (.bin; Places reads only .json yet: add a reader for bytes).
 
 ## Traps
+- `places<T>()` gives a reference that lives as long as the profile: keep the ProfilePtr, never `const auto& x = profile::load(...)->places<T>()`.
 - public/cities is one folder for both working copies: the post-bake changes what the other copy's game reads. Drop a word from `modules` only after the code that asks for it is handed in. `golf` and `kiosk-spots` in san-francisco/city.json are such words: no code asks for them now.
 - A test map (-mini) now has its city's lists, tours too: their stops may lie off the map.
-- The far baseline is commit 0f33add5. After a change that is meant to be seen, `world-snap-far.sh save` from a clean copy of the new state.
+- The far baseline is port-traced at 02cbfa0b. Data and code of the baseline must be of the same time (public/cities changes under us): save it again from a clean copy of port-traced after each rebase. The clock hands of landmarks follow the real time and differ from run to run. After a change that is meant to be seen, `world-snap-far.sh save` from a clean copy of the new state.
