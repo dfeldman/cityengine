@@ -1,0 +1,20 @@
+{
+  "metro": "Métro",
+  "stations": [
+    {"name": "Châtelet", "at": [48.8584, 2.3475]},
+    {"name": "Concorde", "at": [48.8656, 2.3212]},
+    {"name": "Charles de Gaulle – Étoile", "at": [48.8738, 2.295]},
+    {"name": "Trocadéro", "at": [48.8631, 2.287]},
+    {"name": "Bir-Hakeim (Tour Eiffel)", "at": [48.8539, 2.2894]},
+    {"name": "Opéra", "at": [48.8711, 2.3316]},
+    {"name": "Gare du Nord", "at": [48.8809, 2.3553]},
+    {"name": "Anvers (Sacré-Cœur)", "at": [48.8828, 2.3441]},
+    {"name": "République", "at": [48.8675, 2.3637]},
+    {"name": "Bastille", "at": [48.8531, 2.3691]},
+    {"name": "Nation", "at": [48.8483, 2.3958]},
+    {"name": "Gare de Lyon", "at": [48.8443, 2.374]},
+    {"name": "Place d'Italie", "at": [48.831, 2.3555]},
+    {"name": "Montparnasse – Bienvenüe", "at": [48.8429, 2.3212]},
+    {"name": "Porte Maillot (Bois de Boulogne)", "at": [48.878, 2.2825]}
+  ]
+}

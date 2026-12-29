@@ -90,7 +90,7 @@ void cityLines(RidePort* r, const std::string& city) {
   snap::regionLines(L, geo::Json::parse(geo::cityReadFile(geo::profile::pathOf(m.root, m.buildCity.city))));
   snap::lightLines(L, city);
   snap::tourLines(L, city);
-  snap::viewpointLines(L, m.region, *m.rideCity.proj);
+  snap::viewpointLines(L, m.rideCity.profile->places<geo::places::Viewpoints>(), *m.rideCity.proj);
   snap::trafficLines(L, m.rideCity, m.root, m.region, *m.graph);
   snap::crowdLines(L, *m.crowd);
   snap::adLines(L, m.ground.affichePage.plan);

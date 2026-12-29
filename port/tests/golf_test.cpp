@@ -5,6 +5,7 @@
 #include <fstream>
 #include "compare.hpp"
 #include "golf.hpp"
+#include "profile/profile.hpp"
 
 using namespace geo;
 
@@ -12,7 +13,7 @@ int main(int argc, char** argv) {
   const std::string gpath = argc > 1 ? argv[1] : "port/golden/out/golf.jsonl";
   std::ifstream gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
-  const golf::Course course = golf::inGolfCourse(Projection({37.793, -122.412}));
+  const golf::Courses course = golf::coursesOf(profile::load(".", "san-francisco")->places<places::GolfCourses>(), Projection({37.793, -122.412}));
   std::string line; long checks = 0, bad = 0, tiles = 0, dropped = 0, inside = 0;
   auto fail = [&](const std::string& w, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", w.c_str(), d.c_str()); };
   while (std::getline(gf, line)) {

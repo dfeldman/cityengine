@@ -1,0 +1,15 @@
+{
+  "_about": ["The first: Bagatelle's east gate (landmarks/paris/bois-gates.json).", "The others: the glass wall along the quai Branly, which way 106451247 calls bars."],
+  "gaps": [
+    {"at": [48.8690557, 2.2482867], "radius": 3.2},
+    {"at": [48.860866, 2.296314], "radius": 16},
+    {"at": [48.861032, 2.296625], "radius": 16},
+    {"at": [48.861162, 2.296894], "radius": 16},
+    {"at": [48.861317, 2.297232], "radius": 16},
+    {"at": [48.86145, 2.297571], "radius": 16},
+    {"at": [48.861562, 2.297891], "radius": 16},
+    {"at": [48.861686, 2.29831], "radius": 16},
+    {"at": [48.861789, 2.298684], "radius": 16},
+    {"at": [48.861812, 2.298775], "radius": 16}
+  ]
+}

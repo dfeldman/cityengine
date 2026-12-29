@@ -2012,8 +2012,8 @@ void RidePort::observe(bool on, double x, double z, bool air) {
 }
 void RidePort::banner(const std::string& title, const std::string& sub, double ms) { if (!I) return; I->bumpSeq++; I->bumpTitle = title; I->bumpSub = sub; I->bannerMs = ms > 0 ? ms : geo::game::BANNER_MS; if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "RIDE-BANNER sim=%.1f %s | %s\n", I->simT(), title.c_str(), sub.c_str()); }
 double RidePort::ground(double x, double z) const { return I && ready ? I->rideCity.heightAt(x, z) : 0; }
-const geo::Profile& RidePort::profile() const { static const geo::Profile none; return I ? *I->rideCity.profile : none; }
 std::string RidePort::region() const { return I ? I->region : ""; }
+const geo::Profile& RidePort::profile() const { return I && I->rideCity.profile ? *I->rideCity.profile : *geo::profile::none(); }
 void RidePort::steer(int dir) {
   if (I && ready && I->transit && I->transit->aboard()) return;   // (nobody steers a tram)
   if (!I || !ready || !I->nav) return; Impl& m = *I; geo::ride::Navigator& n = *m.nav; using geo::ride::Turn; constexpr double TURN_SOON_S = 6;

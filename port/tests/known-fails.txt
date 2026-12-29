@@ -60,8 +60,6 @@ FAIL game_loop_test: did not compile
 FAIL garden_roses_test: did not compile
 FAIL golf_test (rc=1)
 FAIL grass_test cite-mini (rc=2)
-FAIL guimard_sites_test cite-mini (rc=1)
-FAIL guimard_sites_test paris-centre (rc=1)
 FAIL jam_test: did not compile
 FAIL kerb_test . paris-centre 2 (rc=1)
 FAIL lampglow_test: did not compile

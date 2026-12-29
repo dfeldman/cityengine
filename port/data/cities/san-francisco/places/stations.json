@@ -1,0 +1,21 @@
+{
+  "metro": "Muni Metro",
+  "stations": [
+    {"name": "Ferry Building", "at": [37.7956, -122.3932], "ferry": true, "to": ["Sausalito", "Treasure Island", "Angel Island (Ayala Cove)"]},
+    {"name": "Sausalito", "at": [37.856, -122.4779], "ferry": true, "to": ["Ferry Building"]},
+    {"name": "Treasure Island", "at": [37.81616, -122.3732], "ferry": true, "island": true, "to": ["Ferry Building"]},
+    {"name": "Pier 33 (Alcatraz Landing)", "at": [37.8077, -122.4054], "ferry": true, "to": ["Alcatraz"]},
+    {"name": "Alcatraz", "at": [37.8269, -122.4228], "ferry": true, "island": true, "to": ["Pier 33 (Alcatraz Landing)"]},
+    {"name": "Angel Island (Ayala Cove)", "at": [37.8684, -122.4353], "ferry": true, "island": true, "to": ["Ferry Building"]},
+    {"name": "Embarcadero", "at": [37.7929, -122.3969]},
+    {"name": "Montgomery", "at": [37.7889, -122.4018]},
+    {"name": "Powell", "at": [37.7844, -122.4079]},
+    {"name": "Civic Center", "at": [37.7792, -122.4139]},
+    {"name": "Church & Market", "at": [37.7675, -122.4291]},
+    {"name": "Castro", "at": [37.7625, -122.4352]},
+    {"name": "Carl & Cole (Cole Valley)", "at": [37.7658, -122.4499]},
+    {"name": "9th Ave & Irving (Inner Sunset)", "at": [37.7642, -122.4664]},
+    {"name": "4th & King (Caltrain)", "at": [37.7764, -122.3941]},
+    {"name": "Chase Center", "at": [37.7686, -122.3896]}
+  ]
+}

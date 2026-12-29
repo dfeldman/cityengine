@@ -1,0 +1,12 @@
+{
+  "roundabouts": [
+    {"name": "Place de la Bastille", "at": [48.853166, 2.369139], "island": 55, "outer": 118},
+    {"name": "Place Charles-de-Gaulle", "at": [48.87376, 2.295004], "island": 69, "outer": 115},
+    {"name": "Place du Trocadéro", "at": [48.86301, 2.28715], "island": 52, "outer": 90},
+    {"name": "Place de Varsovie", "at": [48.860491, 2.290961], "island": 24, "outer": 55},
+    {"name": "Place de l'Alma", "at": [48.864463, 2.301802], "island": 30, "outer": 62},
+    {"name": "Carrefour du Pont de Sully", "at": [48.849354, 2.35697], "island": 16, "outer": 48},
+    {"name": "Place Vendôme", "at": [48.867492, 2.329414], "island": 9, "outer": 26},
+    {"name": "Place des Pyramides", "at": [48.863879, 2.332187], "island": 6, "outer": 18}
+  ]
+}

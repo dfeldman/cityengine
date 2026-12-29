@@ -7,7 +7,8 @@
 #include <fstream>
 #include "compare.hpp"
 #include "statues.hpp"
-#include "ride/overrides.hpp"
+#include "../geo/places/roundabouts.hpp"
+#include "test_profile.hpp"
 
 using namespace geo;
 using namespace geo::statues;
@@ -83,7 +84,7 @@ int main(int argc, char** argv) {
       std::vector<rb::Ring> rings; std::vector<std::pair<Point, double>> hand;
       for (const Json& r : index["legacy"]["roundabouts"].a) { const Point p = proj.toLocal({r["lat"].n, r["lon"].n}); rings.push_back({p.x, p.z, r["r"].n}); }
       std::vector<Point> placed; for (const LatLon& l : pts) placed.push_back(proj.toLocal(l));
-      for (const auto& h : geo::ride::handRoundabouts()) hand.push_back({proj.toLocal({h.lat, h.lon}), h.R});
+      for (const auto& h : testProfile("paris-centre").places<geo::places::Roundabouts>().roundabouts) hand.push_back({proj.toLocal(h.at), h.outer});
       const MeshBuilder m = rb::roundaboutMonuments(rings, HEIGHT, [&](double x, double z, double r) {
         for (const Point& p : placed) if (std::hypot(p.x - x, p.z - z) < r) return true;
         for (const auto& h : hand) if (std::hypot(h.first.x - x, h.first.z - z) < h.second) return true;

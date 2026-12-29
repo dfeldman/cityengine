@@ -9,7 +9,8 @@
 #include <set>
 #include <thread>
 #include "city_data.hpp"
-#include "game/tours_data.hpp"
+#include "../geo/places/tours.hpp"
+#include "test_profile.hpp"
 #include "landmarks_port.h"
 #include "prepare.hpp"
 #include "shop_interiors.hpp"
@@ -45,7 +46,7 @@ int main(int argc, char** argv) {
     for (auto& e : lt.t.edges) if (!e.foot && !e.tunnel) for (size_t k = 0; k + 1 < e.points.size(); k += 2) road[{(int)std::floor(e.points[k] / 100), (int)std::floor(e.points[k + 1] / 100)}].push_back({e.points[k], e.points[k + 1]});
     cd.terrain->addTile(lt.tx, lt.ty, lt.t.terrain);
   }
-  std::vector<std::pair<double, double>> stops; const auto& T = paris ? game::parisTours() : game::sfTours(); for (auto& t : T.tours) for (auto& s : t.stops) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); } for (auto& s : T.sights) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); }
+  std::vector<std::pair<double, double>> stops; const auto& T = testProfile(paris ? "paris-centre" : "san-francisco").places<geo::places::Tours>(); for (auto& t : T.tours) for (auto& s : t.stops) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); } for (auto& s : T.sights) { const Point p = cd.proj->toLocal({s.lat, s.lon}); stops.push_back({p.x, p.z}); }
   std::fprintf(stderr, "%zu tiles, %zu buildings, %zu stops\n", ks.size(), ring.size(), stops.size());
   std::vector<Json> want; std::function<void(const std::string&, int)> rd = [&](const std::string& f, int d) { if (d > 4) return; Json a; try { a = Json::parse(cityReadFile(root + "/public/landmarks/" + f)); } catch (...) { return; }
     if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s)) want.push_back(e); } }; rd(cd.profile->id + ".json", 0);

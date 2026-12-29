@@ -119,8 +119,8 @@ if(NOT APPLE AND NOT EMSCRIPTEN)
     target_link_libraries(cityride PRIVATE -l:libEGL.so.1 -l:libOpenGL.so.0)
   endif()
 endif()
-if(APPLE AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")   # the refactoring safety net (tools/world-snap.sh): the game's objects with a driver of its own round the ride's worker
-  add_executable(world_snap EXCLUDE_FROM_ALL ${PORT}/tests/world_snap.cpp "$<FILTER:$<TARGET_OBJECTS:cityride>,EXCLUDE,/(main|ride_port)[.]cpp[.]o$>")
+if(NOT EMSCRIPTEN AND NOT CMAKE_SYSTEM_NAME STREQUAL "iOS")   # the refactoring safety net (tools/world-snap.sh): the game's objects with a driver of its own round the ride's worker
+  add_executable(world_snap EXCLUDE_FROM_ALL ${PORT}/tests/world_snap.cpp "$<FILTER:$<TARGET_OBJECTS:cityride>,EXCLUDE,/(app/main|src/ride_port)[.]cpp[.]o$>")
   target_include_directories(world_snap PRIVATE $<TARGET_PROPERTY:cityride,INCLUDE_DIRECTORIES>)
   target_compile_definitions(world_snap PRIVATE $<TARGET_PROPERTY:cityride,COMPILE_DEFINITIONS>)
   target_compile_options(world_snap PRIVATE -ffp-contract=off -fexceptions -fno-access-control -w)

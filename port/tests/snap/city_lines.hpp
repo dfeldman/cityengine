@@ -1,6 +1,7 @@
 // snap/city_lines.hpp — the lines of what a city is as a whole: its merged region, light, tours, viewpoints, ads, traffic rules, crowd settings, ride graph.
 #pragma once
-#include "../../geo/game/tours_data.hpp"
+#include "../../geo/places/tours.hpp"
+#include "../test_profile.hpp"
 #include "../../geo/game/viewpoints.hpp"
 #include "hash.hpp"
 
@@ -30,7 +31,7 @@ inline void lightLines(Lines& L, const std::string& city) {
 }
 
 inline void tourLines(Lines& L, const std::string& city) {
-  const geo::game::CityTours& c = geo::game::toursFor(city);
+  const geo::game::CityTours& c = geo::profile::load(ENGINE_REPO, city)->places<geo::places::Tours>();
   for (const auto& t : c.tours) {
     Hash h;
     h << t.id << t.name << t.blurb << t.stats.km << t.stats.climb << t.stats.descent << t.stats.steepest;
@@ -43,10 +44,10 @@ inline void tourLines(Lines& L, const std::string& city) {
   L.add("tour-sights", (long long)(c.sights.size() + c.notes.size()), h);
 }
 
-inline void viewpointLines(Lines& L, const std::string& region, const geo::Projection& pr) {
-  for (const auto& o : geo::game::gamePoints(region, pr)) {
+inline void viewpointLines(Lines& L, const geo::places::Viewpoints& list, const geo::Projection& pr) {
+  for (const auto& o : geo::game::observePoints(list, pr)) {
     Hash h;
-    h << o.name << o.lat << o.lon << o.top << o.reach << o.exact << o.aloft << o.obscura << o.skyspace << o.x << o.z << geo::game::offerText(o, false);
+    h << o.name << o.at.lat << o.at.lon << o.top << o.reach << o.exact << o.aloft << o.obscura << o.skyspace << o.x << o.z << geo::game::offerText(o, false);
     L.add("viewpoint:" + o.name, 1, h);
   }
 }

@@ -16,7 +16,7 @@ namespace geo { struct Profile; }
 
 #include <vector>
 namespace snd { struct World; }
-namespace geo { namespace trace { class TraceGrid; } namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
+namespace geo { struct Profile; namespace trace { class TraceGrid; } namespace game { class TransitLoop; struct DeliveryEvent; } namespace sim { struct Energy; } }
 namespace godot {
 class RidePort : public Node3D {
   GDCLASS(RidePort, Node3D)

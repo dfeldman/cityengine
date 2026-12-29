@@ -7,7 +7,8 @@
 #include "game/deliveries.hpp"
 #include "game/rating.hpp"
 #include "game/tour.hpp"
-#include "game/tours_data.hpp"
+#include "../geo/places/tours.hpp"
+#include "test_profile.hpp"
 static const double TRACE = std::getenv("TRACE") ? std::atof(std::getenv("TRACE")) : 0;
 struct Watch {   // what is counted over a job or a tour
   double s = 0, m = 0, climb = 0, low = NAN, motor = 0, against = 0, still = 0, most = 0, stopped = 0, solid = 0; Point mark, mostAt; std::string mostWhy; long falls0 = 0, bumps0 = 0; std::map<std::string, double> kinds, againstOn; bool on = false;
@@ -15,7 +16,7 @@ struct Watch {   // what is counted over a job or a tour
 struct Card { std::string what, name; Point at; double s = 0, most = 16, seen = 0, d0 = 0, a0 = 0, dMin = 1e9; bool clear0 = false; };
 int main(int argc, char** argv) {
   const std::string mode = argv[1], city = argv[2]; const int k = std::atoi(argv[3]); const bool jobs = mode == "jobs"; const int N = jobs ? std::atoi(argv[4]) : 0; const double watts = std::atof(argv[jobs ? 5 : 4]), dt = .05;
-  const auto& all = game::toursFor(city); if (!jobs && k >= (int)all.tours.size()) return 0;
+  const auto& all = testProfile(city).places<geo::places::Tours>(); if (!jobs && k >= (int)all.tours.size()) return 0;
   sim::CROWD_some = sim::CROWD_busy; Town c(city, 3); c.watts = watts; const double SP = std::getenv("SPEEDUP") ? std::atof(std::getenv("SPEEDUP")) : 1; c.frame->ride.speedup = SP; const bool paris = geo::profile::isParisLook(*c.cd.profile);
   if (paris) { c.crowd->cycling = 1.6; c.crowd->density = 2; }
   const auto local = [&](double la, double lo) { const auto z = c.cd.proj->toLocal({la, lo}); return game::TourPt{z.x, z.z}; };

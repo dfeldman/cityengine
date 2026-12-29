@@ -506,7 +506,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
     };
     if (env.muralOut && !c->special && c->streetOf && (c->minHeight ? *c->minHeight : 0) < 0.5 && !c->ring.empty() && !(env.ivyOut && ivy::hasIvy(b.id, c->styleId))) {
       const FacesStreetFn& so = c->streetOf; bool hot = false;
-      if (city.proj) for (const murals::Hot& h : murals::hots()) { const auto q = city.proj->toLocal({h.lat, h.lon}); hot = hot || std::hypot(q.x - c->ring[0].x, q.z - c->ring[0].z) < h.r; }
+      if (city.proj) for (const auto& h : city.profile->places<places::MuralQuarters>().quarters) { const auto q = city.proj->toLocal(h.at); hot = hot || std::hypot(q.x - c->ring[0].x, q.z - c->ring[0].z) < h.radius; }
       murals::paint(*env.muralOut, b.id, c->ring, c->baseY, c->plan.height, hot, [&so](int i) { return so(i).has_value(); }, [&env](double x, double z) { return env.heightAt(x, z); },
                     [&](double x, double z) { needRings(); double t = -1e9; for (size_t q = 0; q < blockRings->size(); q++) if (blockTops[q] > t && insideRing((*blockRings)[q], x, z)) t = blockTops[q]; return t; });
     }

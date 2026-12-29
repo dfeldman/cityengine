@@ -14,8 +14,8 @@ export TZ=UTC
 
 build() {
   mkdir -p "$out"
-  { cmake -S "$port/engine" -B "$port/build/engine" && cmake --build "$port/build/engine" --target cityride world_snap -j "${J:-3}"; } > "$out/build.log" 2>&1 ||
-    { grep -E "error|Error" "$out/build.log" | head -20; echo "world-snap: does not build ($out/build.log)"; exit 2; }
+  { cmake -S "$port/engine" -B "$port/build/engine" ${CMAKE_FLAGS:-} && cmake --build "$port/build/engine" --target cityride world_snap -j "${J:-3}" -- -k; } > "$out/build.log" 2>&1 ||
+    { grep -E "error|Error" "$out/build.log" | sort -u | head -20; echo "world-snap: does not build ($out/build.log)"; exit 2; }
 }
 
 run() {   # run DIR: both cities at once, into DIR/<city>-{tiles,ride}.txt

@@ -1,0 +1,10 @@
+{
+  "quarters": [
+    {"name": "Mission", "at": [37.7599, -122.4168], "radius": 900},
+    {"name": "24th Street", "at": [37.7525, -122.412], "radius": 700},
+    {"name": "Tenderloin", "at": [37.782, -122.417], "radius": 500},
+    {"name": "Haight", "at": [37.769, -122.448], "radius": 500},
+    {"name": "Chinatown and North Beach", "at": [37.795, -122.407], "radius": 400},
+    {"name": "SoMa", "at": [37.776, -122.41], "radius": 600}
+  ]
+}

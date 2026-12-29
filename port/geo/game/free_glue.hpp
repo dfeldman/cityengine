@@ -1,6 +1,6 @@
 #pragma once
 // free_glue.hpp — the free rider (ride/free_rider.hpp) in the game's loop: the vehicles it runs into, its falls, its frame in place of the rail's
-#include "tours_data.hpp"
+#include "../places/tours.hpp"
 #include "../city_data.hpp"
 #include "../ride/free_rider.hpp"
 #include "loop.hpp"
@@ -26,7 +26,7 @@ inline void attachDeck(sim::Crowd& crowd, const CityData& cd) {
 inline void attachWander(ride::FreeRider& r, CityData& cd) {
   auto w = std::make_shared<ride::Wander>(r.rides); CityData* c = &cd; const double level = cd.profile->water.wetBelow;
   w->wet = [c, level](double x, double z) { return c->terrain && c->terrain->rawHeightAt(x, z) < level; };
-  if (cd.proj) { std::string id = cd.index["id"].s; const auto& t = toursFor(id); auto add = [&](double lat, double lon) { const Point p = cd.proj->toLocal({lat, lon}); w->sights.push_back(p); }; for (auto& q : t.sights) add(q.lat, q.lon); for (auto& u : t.tours) for (auto& q : u.stops) if (!q.text.empty()) add(q.lat, q.lon); }
+  if (cd.proj) { const auto& t = cd.profile->places<places::Tours>(); auto add = [&](double lat, double lon) { const Point p = cd.proj->toLocal({lat, lon}); w->sights.push_back(p); }; for (auto& q : t.sights) add(q.lat, q.lon); for (auto& u : t.tours) for (auto& q : u.stops) if (!q.text.empty()) add(q.lat, q.lon); }
   r.frame.wander = std::move(w);
 }
 }  // namespace game

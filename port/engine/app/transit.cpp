@@ -1,4 +1,5 @@
 // app/transit.cpp — see transit.hpp and pills.hpp
+#include "profile/profile.hpp"
 #include "transit.hpp"
 #include <algorithm>
 #include <cmath>
@@ -57,8 +58,8 @@ static geo::game::TransitLoop* loop() { auto* t = ride && ride->is_ready() ? rid
 static std::string swap(std::string s, const std::string& a, const std::string& b) { const size_t i = s.find(a); return i == std::string::npos ? s : s.replace(i, a.size(), b); }
 static void open(const Station* s) { from = s; cardT = 0; }
 static void leave(const Station* s) { from = nullptr; going = s; goT = 0; jumped = false; }
-static std::vector<const Station*> choices() { return from ? geo::game::destinations(*from, geo::game::stationsFor(ride->region() == "paris" ? "paris" : "san-francisco")) : std::vector<const Station*>(); }
-static std::string line(const Station& s) { return s.ferry ? "Ferry" : geo::game::metroName(ride->region()); }
+static std::vector<const Station*> choices() { return from ? geo::game::destinations(*from, ride->profile().places<geo::places::Stations>().stations) : std::vector<const Station*>(); }
+static std::string line(const Station& s) { return s.ferry ? "Ferry" : ride->profile().places<geo::places::Stations>().metro; }
 void transitStep(double dt) {
   auto* t = loop(); if (!t) return;
   if (going) {   // the screen goes dark, the rider is put down there, and it comes back (hud.ts:travel fade)
@@ -67,7 +68,7 @@ void transitStep(double dt) {
   }
   static double look = 0; if ((look -= dt) <= 0) {   // which station the rider is at
     look = 0.2; near_ = nullptr; const auto p = ride->place(); if (travel && p.ok && !t->aboard() && !ride->observing()) {
-      if (here.empty()) for (auto& s : geo::game::stationsFor(ride->region() == "paris" ? "paris" : "san-francisco")) { double x, z; if (ride->to_xz(s.lat, s.lon, x, z)) here.push_back({&s, {x, z}}); }
+      if (here.empty()) for (auto& s : ride->profile().places<geo::places::Stations>().stations) { double x, z; if (ride->to_xz(s.lat, s.lon, x, z)) here.push_back({&s, {x, z}}); }
       double best = 1e18; for (auto& h : here) { const double d = std::hypot(h.second.first - p.x, h.second.second - p.z); if (d < (h.first->ferry ? geo::game::FERRY_REACH : geo::game::METRO_REACH) && d < best) { best = d; near_ = h.first; } }
     }
   }

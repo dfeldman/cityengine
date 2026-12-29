@@ -1,5 +1,5 @@
 // tour.hpp — src/game/tour.ts and tour-same.ts: a guided tour under way (which stop is next, when its card comes up, when it is reached), the sights ridden past, a tour's difficulty and length.
-// The tours themselves: tours_data.hpp (baked by port/tools/tours-bake.mjs).
+// The tours themselves: places/tours.hpp.
 #pragma once
 #include <cctype>
 #include <cmath>

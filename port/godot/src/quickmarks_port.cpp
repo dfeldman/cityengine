@@ -7,8 +7,8 @@
 #include "../../geo/quickmarks.hpp"
 #include "../../geo/metrosigns.hpp"
 #include "../../geo/city_clutter.hpp"
-#include "../../geo/guimard_sites.hpp"
-#include "../../geo/rail_gaps.hpp"
+#include "../../geo/places/metro_entrances.hpp"
+#include "../../geo/places/rail_gaps.hpp"
 
 namespace gp {
 using namespace godot;
@@ -18,14 +18,14 @@ void QuickMarksBuilder::init(const geo::CityData& d, geo::City& c) {
   const gq::Cfg& q = gq::cfg();
   doQuick = q.quickmarks != 0;
   doMetro = q.metroSigns != 0;
-  if (d.proj) geo::j6(c).railGapAt = geo::railGapTest(*d.proj);   // game.ts:648, before any tile draws its railings
+  if (d.proj) geo::j6(c).railGapAt = geo::nearTest(*d.proj, d.profile->places<geo::places::RailGaps>().gaps);   // game.ts:648, before any tile draws its railings
   // game.ts:643 which Paris metro entrances are Guimard's own (guimard-sites.ts), before any tile places its furniture (city_clutter.hpp reads j6.guimardAt/ediculeAt)
   if (gq::cfg().guimardSites != 0 && !getenv("GP_NOGUIMARDSITES") && d.proj && c.profile->furnitureSet.metro == "guimard") {
     geo::J6State& S = geo::j6(c);
-    S.guimardAt = geo::guimard::guimardTest(*d.proj);
-    S.canopyAt = geo::guimard::guimardTest(*d.proj, 12, geo::guimard::GUIMARD_CANOPIES());
-    S.ediculeAt = geo::guimard::guimardTest(*d.proj, 8, geo::guimard::GUIMARD_EDICULES());
-    std::fprintf(stderr, "[guimard] %d Guimard sites, %d edicule\n", (int)geo::guimard::GUIMARD_SITES().size(), (int)geo::guimard::GUIMARD_EDICULES().size());
+    const auto& metro = d.profile->places<geo::places::MetroEntrances>();
+    S.guimardAt = geo::nearTest(*d.proj, metro.listed, 20);
+    S.canopyAt = geo::nearTest(*d.proj, metro.canopies, 12);
+    S.ediculeAt = geo::nearTest(*d.proj, metro.pavilions, 8);
   }
 }
 

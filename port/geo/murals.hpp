@@ -1,6 +1,7 @@
 // murals.hpp — wall paintings (new here; the TS game has none): a generic building's blank side wall that meets a street front and has open ground before it may carry one of the
 // pictures of public/murals (tools/murals-gen.py makes them, tools/murals-pack.py packs them). One MeshBuilder per picture; ground_port.h draws them as "mural:<n>".
 #pragma once
+#include "places/mural_quarters.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -20,10 +21,6 @@ TUNE(double, MURAL_MIN_W, 5.0); TUNE(double, MURAL_MIN_H, 4.5); TUNE(double, MUR
 TUNE(double, MURAL_CLEAR, 7.0);       // open ground before the wall, m
 TUNE(double, MURAL_ABOVE, 1.4);      // over a lower neighbour's roof: clear of its parapet
 TUNE(double, MURAL_LIFT, 0.17); TUNE(double, MURAL_CROP, 1.35);   // off the wall, past its window sills (the edges are closed); how much of a picture may be cut away to fill its wall
-struct Hot { double lat, lon, r; };
-inline const std::vector<Hot>& hots() { static const std::vector<Hot> h{
-  {37.7599, -122.4168, 900}, {37.7525, -122.4120, 700}, {37.7820, -122.4170, 500}, {37.7690, -122.4480, 500}, {37.7950, -122.4070, 400}, {37.7760, -122.4100, 600},   // Mission, 24th Street, Tenderloin, Haight, Chinatown/North Beach, SoMa
-  {48.8700, 2.3830, 800}, {48.8300, 2.3650, 900}, {48.8880, 2.3780, 700}, {48.8640, 2.3780, 500}, {48.8270, 2.3500, 500}, {48.8860, 2.3440, 500}}; return h; }   // Belleville, 13e, Ourcq, Oberkampf, Butte aux Cailles, Montmartre
 struct Shape { double aspect; std::vector<int> pics; };
 inline const std::vector<Shape>& shapes() { static const std::vector<Shape> s = [] {   // murals-gen.py's order
     std::vector<Shape> v{{1.0, {}}, {1.5, {}}, {2.0 / 3.0, {}}}; auto add = [&](int k, int a, int b) { for (int i = a; i < b; i++) v[(size_t)k].pics.push_back(i); };

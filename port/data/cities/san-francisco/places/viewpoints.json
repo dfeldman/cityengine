@@ -1,0 +1,12 @@
+{
+  "viewpoints": [
+    {"name": "Sutro Tower", "at": [37.75523, -122.45277], "top": 235},
+    {"name": "Salesforce Tower", "at": [37.78977, -122.39687], "top": 300},
+    {"name": "Coit Tower", "at": [37.80239, -122.40582], "top": 62},
+    {"name": "the de Young's Hamon Tower", "at": [37.772015, -122.468316], "top": 53},
+    {"name": "the Transamerica Pyramid", "at": [37.79519, -122.40279], "top": 230},
+    {"name": "the Camera Obscura", "at": [37.778257, -122.514234], "top": 6, "reach": 45, "obscura": true},
+    {"name": "Three Gems", "at": [37.7710835, -122.4695866], "top": 1.3, "reach": 16, "skyspace": true},
+    {"name": "the Tea Garden's pagoda", "at": [37.7701108, -122.4704], "top": 22, "reach": 22}
+  ]
+}

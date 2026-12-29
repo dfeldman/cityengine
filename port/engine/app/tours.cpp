@@ -8,7 +8,7 @@
 #include <vector>
 #include "app.hpp"
 #include "cities.hpp"
-#include "game/tours_data.hpp"
+#include "places/tours.hpp"
 #include "profile/profile.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
@@ -64,7 +64,7 @@ static void onGuide(const std::vector<GuideEvent>& evs, const RidePort::Hud& h) 
 static void shut() { if (!pick.on) return; pick.on = false; if (ride) ride->set_paused(false); }
 static void take(std::function<void()> f) { shut(); f(); }
 void toursPick() {
-  if (!ride || !ride->is_ready() || pick.on) return; rows.clear(); const CityTours& c = toursFor(ride->get_city().s); const bool im = options::imperial(ride->profile());
+  if (!ride || !ride->is_ready() || pick.on) return; rows.clear(); const CityTours& c = ride->profile().places<geo::places::Tours>(); const bool im = options::imperial(ride->profile());
   if (guide) { rows.push_back({"Skip this stop", "", "", "", [] { if (guide) if (auto e = guide->skip()) onGuide({*e}, ride->hud()); }}); rows.push_back({"End the tour", "", "", "", freeRide}); }
   for (auto& t : c.tours) {
     int n = 0; for (auto& q : t.stops) n += !q.text.empty(); std::string m; char b[80]; const TourStats& s = t.stats;
@@ -137,7 +137,7 @@ static void guideStep(const RidePort::Hud& h, double dt) {
     else onGuide(guide->update(at, have ? std::optional<double>(left) : std::nullopt, have ? std::optional<TourPt>(TourPt{ex, ez}) : std::nullopt), h);
   }
   if ((sightT -= dt) <= 0 && !aboard && !ride->deliveries_on() && settings::get("hud.sights", 1.0) > 0) {   // a tour's sights on the way: not over a stop's card, not just before the next stop's, and spaced out
-    sightT = SIGHT_EVERY_S; if (!sights) sights = std::make_unique<Sights>(toursFor(cityIs), local); std::optional<Sight> q;
+    sightT = SIGHT_EVERY_S; if (!sights) sights = std::make_unique<Sights>(ride->profile().places<geo::places::Tours>(), local); std::optional<Sight> q;
     if (guide) { std::vector<TourPt> own; for (auto& s : guide->stops) if (s.n) own.push_back({s.x, s.z}); const double left = ride->route_left(); q = sights->update(at, own, [&] { return !card.on && (left < 0 || left > SIGHT_CLEAR) && h.dist - lastCardAt > SIGHT_GAP; }, true, h.heading); if (q) lastCardAt = h.dist; }
     else q = sights->update(at, {}, [] { return !card.on && endIn < 0; }, false, h.heading);
     if (q) { show(guide ? "On the way" : "Sight", q->name, q->text, q->meta); log("sight", q->name, 0, 0, h); }
@@ -147,7 +147,7 @@ void toursStep(double dt) {
   if (!ride || !ride->is_ready()) return; const RidePort::Hud h = ride->hud(); if (!h.ok) return;
   if (!ready) { ready = true; if (guide) { from.m = h.dist - (lastM - from.m); from.s = h.sim - (lastS - from.s); lastCardAt = -1e18; ride->set_deliveries(false); aim(); lastS = h.sim; fresh(); } }   // (the same tour in a new ride: its distances begin again)
   if (wanted == "pick") { if (!loading()) { wanted.clear(); asked = false; if (!guide) { toursPick(); fromSplash = pick.on; } } }   // the splash page's Tours: the picker, once the street is up
-  else if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : toursFor(cityIs).tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
+  else if (!wanted.empty()) { const std::string id = wanted; wanted.clear(); const Tour* t = nullptr; std::string all; for (auto& q : ride->profile().places<geo::places::Tours>().tours) { all += " " + q.id; if (q.id == id) t = &q; } if (!t || !begin(*t)) { std::fprintf(stderr, "no tour '%s' in %s; there are:%s\n", id.c_str(), cityIs.c_str(), all.c_str()); over = true; } }
   if (pick.on) { ride->set_paused(true); if ((pick.idle += dt) > (fromSplash ? SPLASH_PICK_S : PICK_S)) { if (fromSplash && pick.focus < (int)rows.size()) { const auto f = rows[(size_t)pick.focus].run; take(f); } else shut(); } }
   else if (!loading() && !ride->get_paused()) {
     guideStep(h, args().test ? h.sim - lastS : dt); const double w = args().test ? h.sim - lastS : dt; const auto* due = guide ? guide->target() : nullptr; const bool coming = card.stop >= 0 && due && due->i == card.stop;   // a stop's card stays until the stop is reached (its approach begins 140 m off: 16 s end short of it)

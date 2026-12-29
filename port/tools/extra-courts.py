@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""extra-courts.py FR.geojson SF.geojson > geo/extra_courts_data.hpp
+"""extra-courts.py CITY X.geojson: writes port/data/cities/CITY/places/courts.json (then postbake.py CITY)
 The courts the bake leaves out (boules, table tennis, skate parks, baseball), off OpenStreetMap (ODbL):
   osmium tags-filter CITY.osm.pbf 'nwr/sport=boules,table_tennis,skateboard,petanque,baseball' -o x.pbf; osmium export x.pbf -a id -o x.geojson
 A row: lat, lon of the middle, length, width (m), heading (rad, east to north, of the length; baseball: from home plate to second base), what."""
-import json, math, sys
-BOX = [('PARIS', (2.215, 48.785, 2.445, 48.936)), ('BAY', (-122.54, 37.70, -122.35, 37.88))]
+import json, math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'postbake'))
+from places import write_source
+BOX = {'paris-centre': (2.215, 48.785, 2.445, 48.936), 'san-francisco': (-122.54, 37.70, -122.35, 37.88)}   # lon, lat: from, to
+NAMES = ['boules', 'table-tennis', 'skatepark', 'baseball']
 WHAT = {'boules': 0, 'petanque': 0, 'table_tennis': 1, 'skateboard': 2, 'baseball': 3}
 def ring(g):
     c = g['coordinates']
@@ -36,8 +39,8 @@ def diamond(P):   # home plate: the squarest corner with the longest sides
     if not best: return None
     _, p, a, side, far = best; base = max(16., min(27.4, side * .32)); L = max(base * 1.8, min(far, base * 3.2))
     return p[0] + math.cos(a) * L / 2, p[1] + math.sin(a) * L / 2, L, base, a
-print('#pragma once\n// extra_courts_data.hpp -- made by tools/extra-courts.py from OpenStreetMap (ODbL). Rows: lat, lon, length, width, heading, what (0 boules, 1 table tennis, 2 skate park, 3 baseball: width = base path)\nnamespace geo::extra_courts {\nstruct Row { double lat, lon; float len, wid, heading; int what; };')
-for f, (name, b) in zip(sys.argv[1:3], BOX):
+for name, f in [sys.argv[1:3]]:
+    b = BOX[name]
     rows, seen = [], set()
     for q in json.load(open(f))['features']:
         p = q['properties']; what = next((WHAT[s] for s in str(p.get('sport', '')).split(';') if s in WHAT), None)
@@ -63,10 +66,7 @@ for f, (name, b) in zip(sys.argv[1:3], BOX):
             key = (round((lat + y / 111320) * 3e4), round((lon + x / k) * 2e4), what)
             if key in seen: continue
             seen.add(key); rows.append((lat + y / 111320, lon + x / k, L, W, math.remainder(a, 2 * math.pi), what))
-    rows.sort(key=lambda r: (r[5], r[0])); print(f'inline const Row {name}[] = {{'); line = '  '
-    for r in rows:
-        t = '{%.6f, %.6f, %.1ff, %.1ff, %.2ff, %d}, ' % r
-        if len(line) + len(t) > 180: print(line); line = '  '
-        line += t
-    print(line + '\n};'); print(name, len(rows), [sum(r[5] == w for r in rows) for w in range(4)], file=sys.stderr)
-print('}  // namespace geo::extra_courts')
+    rows.sort(key=lambda r: (r[5], r[0]))
+    courts = [{'what': NAMES[r[5]], 'at': [round(r[0], 6), round(r[1], 6)], 'size': [round(r[2], 1), round(r[3], 1)], 'heading': round(r[4], 2)} for r in rows]
+    write_source(name, 'courts', {'_about': 'Made by port/tools/extra-courts.py from OpenStreetMap (ODbL).', 'courts': courts})
+    print(name, len(rows), [sum(r[5] == w for r in rows) for w in range(4)], file=sys.stderr)

@@ -1,18 +1,19 @@
 #pragma once
-// extra_courts.hpp — the courts the TS game never had: boules grounds, table tennis tables, skate parks and baseball diamonds (rows of extra_courts_data.hpp, off OpenStreetMap). PORT-ONLY.
+// extra_courts.hpp — the courts the TS game never had: boules grounds, table tennis tables, skate parks and baseball diamonds (places/courts.hpp, off OpenStreetMap). PORT-ONLY.
 // add() hands a tile its rows as PackedCourts; draw() is asked by sports::court; the games on them are in sim/extra_games.hpp.
-#include "extra_courts_data.hpp"
+#include "places/courts.hpp"
 #include "sports.hpp"
 namespace geo::extra_courts {
 TUNE(double, BOARD_H, 0.14); TUNE(double, SKATE_RAMP_H, 1.25); TUNE(double, BACKSTOP_H, 4.2);
 inline const char* const NAME[4] = {"boules", "table_tennis", "skate", "baseball"};
 inline bool ours(const std::string& s) { for (const char* n : NAME) if (s == n) return true; return false; }
 /** the tile's rows; toLocal: lat, lon to metres */
-template <class F> int add(TileData& t, double tile, bool paris, const F& toLocal) {
+template <class F> int add(TileData& t, double tile, const places::Courts& list, const F& toLocal) {
   const auto cut = t.key.find(',') != std::string::npos ? t.key.find(',') : t.key.find('_'); if (cut == std::string::npos) return 0; const double x0 = std::atof(t.key.c_str()) * tile, z0 = std::atof(t.key.c_str() + cut + 1) * tile; int n = 0;
-  auto each = [&](const Row& r) { const auto p = toLocal(r.lat, r.lon); if (p.x < x0 || p.x >= x0 + tile || p.z < z0 || p.z >= z0 + tile) return; for (const PackedCourt& q : t.courts) if (jsHypot({q.x - p.x, q.z - p.z}) < (q.wid + (r.what == 3 ? 20 : r.wid)) * 0.4) return;
+  auto each = [&](const places::Courts::Court& r) { const auto p = toLocal(r.lat, r.lon); if (p.x < x0 || p.x >= x0 + tile || p.z < z0 || p.z >= z0 + tile) return; for (const PackedCourt& q : t.courts) if (jsHypot({q.x - p.x, q.z - p.z}) < (q.wid + (r.what == 3 ? 20 : r.wid)) * 0.4) return;
     PackedCourt c; c.sport = NAME[r.what]; c.x = p.x; c.z = p.z; c.heading = r.heading; c.len = r.len; c.wid = r.wid; t.courts.push_back(c); n++; };
-  if (paris) for (const Row& r : PARIS) each(r); else for (const Row& r : BAY) each(r); return n;
+  for (const auto& r : list.courts) each(r);
+  return n;
 }
 using sports::Frame;
 /** a box standing in the court's frame: middle, half sizes */

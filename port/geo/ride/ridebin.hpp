@@ -2,6 +2,7 @@
 // Input: ride-<mode>.bin bytes + ride-<mode>.side.json text. Edges are materialized eagerly (the TS keeps an LRU of 4096 and views
 // the columns; TODO(native): a column view for mobile memory — the Navigator only needs points/heights/over of the edges near the rider).
 #pragma once
+#include "../profile/profile.hpp"
 #include "datafs.hpp"
 #include <cstring>
 #include <fstream>
@@ -139,7 +140,11 @@ inline std::string readBytes(const std::string& path) {
 inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bike") {
   RideGraph g = decodeRide(readBytes(dir + "/ride-" + mode + ".bin"), readBytes(dir + "/ride-" + mode + ".side.json"));
   footlow::lower(footlow::tableOf(dir + "/"), g);   // (port) the same footbridges as in the tiles (foot_low.hpp)
-  if (mode == "bike") closeStairs(g, dir.find("/san-francisco/") != std::string::npos ? "san-francisco" : dir.find("/paris-centre/") != std::string::npos ? "paris-centre" : "", footlow::goneRides(footlow::tableOf(dir + "/"), g));
+  if (mode == "bike") {
+    const ProfilePtr profile = profile::loadFor(dir);
+    const auto own = stairStreets(profile->places<places::Stairs>(), Projection(profile->origin));
+    closeStairs(g, own, footlow::goneRides(footlow::tableOf(dir + "/"), g));
+  }
   markSlips(g);
   // (port) the whole city's streets stay for the ride: without the room their lists grew into
   for (RideEdge& e : g.edgeList) { e.points.shrink_to_fit(); e.heights.shrink_to_fit(); e.over.shrink_to_fit(); }

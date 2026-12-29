@@ -1,0 +1,10 @@
+{
+  "quarters": [
+    {"name": "Belleville", "at": [48.87, 2.383], "radius": 800},
+    {"name": "13e", "at": [48.83, 2.365], "radius": 900},
+    {"name": "Ourcq", "at": [48.888, 2.378], "radius": 700},
+    {"name": "Oberkampf", "at": [48.864, 2.378], "radius": 500},
+    {"name": "Butte aux Cailles", "at": [48.827, 2.35], "radius": 500},
+    {"name": "Montmartre", "at": [48.886, 2.344], "radius": 500}
+  ]
+}

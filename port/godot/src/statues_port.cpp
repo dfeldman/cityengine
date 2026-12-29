@@ -11,7 +11,7 @@
 #include "mem_cap.hpp"
 #include "../../geo/vases.hpp"
 #include "../../geo/bridge_masks.hpp"
-#include "../../geo/ride/overrides.hpp"
+#include "../../geo/places/roundabouts.hpp"
 
 #include <godot_cpp/classes/gltf_document.hpp>
 #include <godot_cpp/classes/gltf_state.hpp>
@@ -171,7 +171,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     if (readAll(root + "/public/landmarks/" + cd.city + ".json").size() > 2) { std::set<std::string> s2; geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, cd.city + ".json", pts, s2); }
     std::vector<geo::Point> placed; for (const geo::LatLon& l : pts) placed.push_back(proj.toLocal(l));
     std::vector<std::pair<geo::Point, double>> hand;
-    for (const auto& h : geo::ride::handRoundabouts()) hand.push_back({proj.toLocal({h.lat, h.lon}), h.R});
+    for (const auto& h : cd.profile->places<geo::places::Roundabouts>().roundabouts) hand.push_back({proj.toLocal(h.at), h.outer});
     const auto taken = [&](double x, double z, double r) {
       for (const geo::Point& p : placed) if (std::hypot(p.x - x, p.z - z) < r) return true;
       for (const auto& h : hand) if (std::hypot(h.first.x - x, h.first.z - z) < h.second) return true;

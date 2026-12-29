@@ -45,7 +45,7 @@ struct TilePrep {
   std::vector<Json> manifest;
   TilePreparer prep;
   bool installed = false;
-  bool golfOn = false; golf::Course golfCourse; std::atomic<long> golfDropped{0};  // game.ts:402 the Presidio golf course (San Francisco): no tree on its mown grass or sand (golf.hpp); GP_NOGOLF=1 kills it
+  bool golfOn = false; golf::Courses golfCourse; std::atomic<long> golfDropped{0};  // game.ts:402 the Presidio golf course (San Francisco): no tree on its mown grass or sand (golf.hpp); GP_NOGOLF=1 kills it
   void install(CityData& cd, const std::string& root, const std::string& cityId) {
     const std::string dir = root + "/public/cities/" + cityId + "/v3/";
     const Json index = Json::parse(cityReadFile(dir + "index.json"));
@@ -56,15 +56,15 @@ struct TilePrep {
     park::loadParkRoads(cityReadFile(root + "/src/city/park-roads.json"));
     prep.init(manifest, index, *profile, index["tile"].n);
     installed = true;
-    golfOn = profile->modules.has("golf") && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
-    if (golfOn) golfCourse = golf::inGolfCourse(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
+    golfOn = profile->placeFiles->has("golf-courses") && !(std::getenv("GP_NOGOLF") && *std::getenv("GP_NOGOLF") && std::string(std::getenv("GP_NOGOLF")) != "0");
+    if (golfOn) golfCourse = golf::coursesOf(profile->places<places::GolfCourses>(), Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
     land::load(root + "/port/assets/land/" + cityId + ".txt", index["tile"].n);   // containers, masts (land.hpp)
     const double sea = index["datumMsl"].type == Json::Num ? -index["datumMsl"].n : -1e9;
     const bool haussmann = profile->traits.haussmann, hillHouses = profile->traits.hillHouses, houseboats = profile->modules.has("houseboats"), paris = profile::isParisLook(*profile); const double tile = index["tile"].n; const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
     { const char* e = std::getenv("GP_FRONTS"); FRONTS = !(e && std::string(e) == "0"); }   // richer fronts (front_styles.hpp)
     const auto cite = proj.toLocal({48.8550, 2.3470});
     const shoreland::Shore shore = shoreland::fromIndex(index);   // the land over the sea, the trails on the sand (shore_land.hpp)
-    cd.prepare = [this, shore, sea, haussmann, hillHouses, houseboats, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (haussmann) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, paris, [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (houseboats) setAfloat(r, sea); if (golfOn) { const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); if (hillHouses) marin::trees(r, proj); return r; };
+    cd.prepare = [this, profile, shore, sea, haussmann, hillHouses, houseboats, paris, tile, proj, cite](const TileData& t) { TileData r = prep(t); if (haussmann) front_styles::restyle(r, [&](double x, double z) { const auto l = proj.toLatLon({x, z}); return std::make_pair(l.lat, l.lon); }, cite.x, cite.z); extra_courts::add(r, tile, profile->places<places::Courts>(), [&](double la, double lo) { return proj.toLocal({la, lo}); }); clearCourts(r); if (houseboats) setAfloat(r, sea); if (golfOn) { const int d = golf::conformGolf(r, golfCourse); if (d) { golfDropped += d; std::fprintf(stderr, "[golf] %s: %d tree(s) off the Presidio course\n", r.key.c_str(), d); } } shoreland::tile(r, shore); if (hillHouses) marin::trees(r, proj); return r; };
   }
 };
 

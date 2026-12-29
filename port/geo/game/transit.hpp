@@ -1,6 +1,7 @@
 // transit.hpp — src/sim/transit.ts (the boarding state machine), src/game/stations.ts (ferries and the Metro) and the face every ride with a bottom to get off at
 // has (render/paris/balloons.ts Ride, Rides). Line by line, TS names kept, no engine. Golden: port/golden/transit.ts, tests/transit_test.cpp.
 #pragma once
+#include "../places/stations.hpp"
 #include <cmath>
 #include <functional>
 #include <optional>
@@ -99,24 +100,7 @@ class Rides {
 };
 
 // ---- game/stations.ts ----
-struct Station { std::string name; bool ferry = false; double lat = 0, lon = 0; std::vector<std::string> to; bool island = false; };
-inline const std::vector<Station>& stationsFor(const std::string& region) {
-  static const std::vector<Station> SF = {
-    {"Ferry Building", true, 37.79560, -122.39320, {"Sausalito", "Treasure Island", "Angel Island (Ayala Cove)"}}, {"Sausalito", true, 37.85600, -122.47790, {"Ferry Building"}},
-    {"Treasure Island", true, 37.81616, -122.37320, {"Ferry Building"}, true}, {"Pier 33 (Alcatraz Landing)", true, 37.80770, -122.40540, {"Alcatraz"}},
-    {"Alcatraz", true, 37.82690, -122.42280, {"Pier 33 (Alcatraz Landing)"}, true}, {"Angel Island (Ayala Cove)", true, 37.86840, -122.43530, {"Ferry Building"}, true},
-    {"Embarcadero", false, 37.79290, -122.39690}, {"Montgomery", false, 37.78890, -122.40180}, {"Powell", false, 37.78440, -122.40790}, {"Civic Center", false, 37.77920, -122.41390},
-    {"Church & Market", false, 37.76750, -122.42910}, {"Castro", false, 37.76250, -122.43520}, {"Carl & Cole (Cole Valley)", false, 37.76580, -122.44990},
-    {"9th Ave & Irving (Inner Sunset)", false, 37.76420, -122.46640}, {"4th & King (Caltrain)", false, 37.77640, -122.39410}, {"Chase Center", false, 37.76860, -122.38960}};
-  static const std::vector<Station> PARIS = {
-    {"Châtelet", false, 48.85840, 2.34750}, {"Concorde", false, 48.86560, 2.32120}, {"Charles de Gaulle – Étoile", false, 48.87380, 2.29500}, {"Trocadéro", false, 48.86310, 2.28700},
-    {"Bir-Hakeim (Tour Eiffel)", false, 48.85390, 2.28940}, {"Opéra", false, 48.87110, 2.33160}, {"Gare du Nord", false, 48.88090, 2.35530}, {"Anvers (Sacré-Cœur)", false, 48.88280, 2.34410},
-    {"République", false, 48.86750, 2.36370}, {"Bastille", false, 48.85310, 2.36910}, {"Nation", false, 48.84830, 2.39580}, {"Gare de Lyon", false, 48.84430, 2.37400},
-    {"Place d'Italie", false, 48.83100, 2.35550}, {"Montparnasse – Bienvenüe", false, 48.84290, 2.32120}, {"Porte Maillot (Bois de Boulogne)", false, 48.87800, 2.28250}};
-  static const std::vector<Station> NONE;
-  return region == "san-francisco" ? SF : region == "paris" ? PARIS : NONE;
-}
-inline std::string metroName(const std::string& region) { return region == "paris" ? "Métro" : "Muni Metro"; }
+using places::Station;   // the list: places/stations.hpp
 inline double fareFrom(const Station&) { return 0; }   // stations.ts FARES: all travel is free
 inline std::vector<const Station*> destinations(const Station& from, const std::vector<Station>& all) {
   std::vector<const Station*> v;

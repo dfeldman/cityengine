@@ -36,6 +36,9 @@ Region and language are independent: Montreal is a North American region with Fr
 ## Post-bake
 `port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `city_profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
 
+## Lists of places
+`port/data/cities/<city>/places/<kind>.json` -> post-bake step `places` (checks, copies; a -mini gets its city's) -> `public/cities/<city>/post/places/` -> `profile.places<places::Kind>()`, read when first asked for (`port/geo/places/`, one small header a kind). The profile's `places` names the files that are there, so none is asked for in vain: `profile.placeFiles->has("golf-courses")`. A new kind: the JSON, its header, one line in `tests/places_test.cpp`, and its path in `web-site/start-<city>.txt` if the first picture needs it. The packs take the whole city folder. `profile.origin` is the origin of the map that is open.
+
 ## Selecting behaviour
 Parameter -> profile field. Variant -> style key and a `switch`. Family behaviour -> trait. One place only -> a data file that exists for that city alone, or a module named in the profile's `modules`. Data present -> on (a golf course is on because the city has one).
 

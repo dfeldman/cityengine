@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 #include "bridge_masks.hpp"
-#include "bridge_styles_json.hpp"
+#include "places/bridges.hpp"
 #include "city_state.hpp"
 #include "js_trig.hpp"
 #include "layers.hpp"
@@ -78,20 +78,12 @@ inline StructureStyle styleFromJson(const Json& j) {
   return s;
 }
 
-inline const std::vector<std::pair<std::string, StructureStyle>>& parisBridges() {
-  static const std::vector<std::pair<std::string, StructureStyle>> t = [] {
-    std::vector<std::pair<std::string, StructureStyle>> v;
-    const Json j = Json::parse(PARIS_BRIDGES_JSON);
-    for (const auto& kv : j.o) v.push_back({kv.first, styleFromJson(kv.second)});
-    for (auto& kv : v) {   // (port: what the generated table does not know. The statues are models, public/landmarks/paris-statues*.json, and the piers stand under them)
-      if (kv.first == "Pont Mirabeau") { kv.second.figures = false; kv.second.wetSpans = std::vector<double>{5, 97.8, 17.2}; }   // two river piers, from the IGN 2018 aerial
-      if (kv.first == "Pont de l'Alma") { kv.second.figures = false; kv.second.pierAt = std::vector<double>{0.216}; }            // the one pier is the Zouave's
-    }
-    return v;
-  }();
-  return t;
-}
 using Styles = std::vector<std::pair<std::string, StructureStyle>>;
+inline Styles stylesOf(const places::Bridges& list) {
+  Styles v;
+  for (const auto& b : list.bridges) v.push_back({b.name, styleFromJson(b.style)});
+  return v;
+}
 inline const StructureStyle* findStyle(const Styles& st, const std::string& name) {
   for (const auto& kv : st) if (kv.first == name) return &kv.second;
   return nullptr;
@@ -1281,9 +1273,10 @@ struct BridgeStructuresLayer {
   std::vector<Water> water;
   std::function<bool(double)> covered;
 
-  BridgeStructuresLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop, bool paris, std::function<bool(double)> covered_ = nullptr) : terrain(&t), covered(std::move(covered_)) {
+  BridgeStructuresLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop, const places::Bridges& known, std::function<bool(double)> covered_ = nullptr) : terrain(&t), covered(std::move(covered_)) {
     water = quays::prepareWater(bodies, t, drop);
-    if (paris) { styles = parisBridges(); overWater = DEFAULT_OVER_WATER(); } else overWater = STEEL_OVER_WATER();
+    styles = stylesOf(known);
+    overWater = known.overWater == "stone" ? DEFAULT_OVER_WATER() : STEEL_OVER_WATER();
   }
 
   std::vector<TileMesh> build(const Near& near, const Rect& rect) {

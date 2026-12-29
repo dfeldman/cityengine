@@ -1,0 +1,20 @@
+{
+  "viewpoints": [
+    {"name": "the Eiffel Tower", "at": [48.85826, 2.2945], "top": 333, "reach": 220, "exact": true},
+    {"name": "Tour Montparnasse", "at": [48.842112, 2.321979], "top": 210},
+    {"name": "the Arc de Triomphe", "at": [48.873792, 2.295028], "top": 50, "reach": 160},
+    {"name": "Sacré-Cœur", "at": [48.886796, 2.343018], "top": 84},
+    {"name": "the Panthéon", "at": [48.846202, 2.346083], "top": 83},
+    {"name": "Tour Triangle", "at": [48.831732, 2.286038], "top": 180},
+    {"name": "Le Grand Rocher", "at": [48.833805, 2.419719], "top": 65},
+    {"name": "the Tours Duo", "at": [48.824952, 2.382775], "top": 180},
+    {"name": "the Tribunal de Paris", "at": [48.894848, 2.309563], "top": 163},
+    {"name": "the Grande Arche", "at": [48.892564, 2.235875], "top": 110},
+    {"name": "Tour First", "at": [48.888815, 2.251592], "top": 231},
+    {"name": "The Link", "at": [48.887268, 2.2479], "top": 242},
+    {"name": "Hekla", "at": [48.889033, 2.235087], "top": 221},
+    {"name": "Tour Majunga", "at": [48.888878, 2.243601], "top": 195},
+    {"name": "the Ballon de Paris", "at": [48.841365, 2.273985], "top": 150, "exact": true, "aloft": true},
+    {"name": "the Vasque", "at": [48.862889, 2.3292925], "top": 60, "exact": true, "aloft": true}
+  ]
+}

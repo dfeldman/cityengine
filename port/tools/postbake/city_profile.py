@@ -90,5 +90,7 @@ def keys_of_others(city, new):
 
 
 def run(ctx):
-    new = profile(city_for(ctx.city, ctx.index))
+    import places as place_lists   # (it imports this module)
+    city = city_for(ctx.city, ctx.index)
+    new = {**profile(city), "origin": ctx.index["origin"], "places": place_lists.kinds(city)}
     ctx.write("profile.json", {**new, **keys_of_others(ctx.city, new)})

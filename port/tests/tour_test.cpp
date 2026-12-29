@@ -4,7 +4,8 @@
 #include <fstream>
 #include <memory>
 #include "compare.hpp"
-#include "game/tours_data.hpp"
+#include "../geo/places/tours.hpp"
+#include "test_profile.hpp"
 #include "sim/energy.hpp"
 using namespace geo; using namespace geo::game;
 static long checks = 0, bad = 0;
@@ -15,7 +16,7 @@ int main() {
   std::string line; const CityTours* c = nullptr; double la = 0, lo = 0, k = 0, m = 0; size_t at = 0; long events = 0, hits = 0; ToLocal loc = [&](double lat, double lon) { return TourPt{(lon - lo) * k, (lat - la) * m}; };
   while (std::getline(f, line)) {
     if (line.empty()) continue; const Json g = Json::parse(line); const std::string kind = g["kind"].s;
-    if (kind == "city") { c = &toursFor(g["city"].s); at = 0; la = g["lat"].n; lo = g["lon"].n; k = g["k"].n; m = g["m"].n; same("tours of " + g["city"].s, c->tours.size() == (size_t)g["tours"].n); if (c->tours.size() != (size_t)g["tours"].n) return 1; }
+    if (kind == "city") { c = &testProfile(g["city"].s).places<geo::places::Tours>(); at = 0; la = g["lat"].n; lo = g["lon"].n; k = g["k"].n; m = g["m"].n; same("tours of " + g["city"].s, c->tours.size() == (size_t)g["tours"].n); if (c->tours.size() != (size_t)g["tours"].n) return 1; }
     else if (kind == "tour") {
       const Tour& t = c->tours[at++]; const std::string id = g["id"].s; bool ok = t.id == id && t.name == g["name"].s && t.blurb == g["blurb"].s && t.stops.size() == g["stops"].a.size(); for (size_t i = 0; ok && i < t.stops.size(); i++) { const Json& q = g["stops"].a[i]; ok = t.stops[i].lat == q["lat"].n && t.stops[i].lon == q["lon"].n && t.stops[i].name == q["name"].s && t.stops[i].text == q["text"].s; } same(id + " data (run tours-bake.mjs?)", ok);
       if (g["stats"].type == Json::Null) { same(id + " no stats", !t.stats.ok); continue; } same(id + " difficulty", g["diff"].s == difficultyOf(t.stats)); const double v[3] = {1, 1.25, 2}; for (size_t i = 0; i < 3; i++) { const Json& q = g["took"].a[i]; same(id + " minutes", near(minutesOf(t.stats, v[i]), q.a[0].n) && tourDuration(minutesOf(t.stats, v[i])) == q.a[1].s); }

@@ -16,7 +16,8 @@
 #include "game/free_glue.hpp"
 #include "game/map_graph.hpp"
 #include "game/tour.hpp"
-#include "game/tours_data.hpp"
+#include "../geo/places/tours.hpp"
+#include "test_profile.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/roof_slabs.hpp"
 #ifndef ENGINE_REPO
@@ -167,7 +168,7 @@ static int bridgeTest(const std::string& city) {
 }
 /** a tour from its first stop to its last, guided as engine/app/tours.cpp guides it */
 static int tourTest(const std::string& city, int which) {
-  const auto& all = game::toursFor(city).tours; std::vector<const game::Tour*> by; for (auto& t : all) by.push_back(&t); std::sort(by.begin(), by.end(), [](auto* a, auto* b) { return a->stats.km < b->stats.km; }); if (which >= (int)by.size()) { std::printf("%zu tours\n", by.size()); return 0; }
+  const auto& all = testProfile(city).places<geo::places::Tours>().tours; std::vector<const game::Tour*> by; for (auto& t : all) by.push_back(&t); std::sort(by.begin(), by.end(), [](auto* a, auto* b) { return a->stats.km < b->stats.km; }); if (which >= (int)by.size()) { std::printf("%zu tours\n", by.size()); return 0; }
   const game::Tour& t = *by[(size_t)which]; Town c(city); logTo(c); game::TourGuide guide(t, [&](double la, double lo) { const auto p = c.cd.proj->toLocal({la, lo}); return game::TourPt{p.x, p.z}; }); const auto s0 = guide.stops[0]; const auto on = ride::nearestOnGraph(c.rides, {s0.x, s0.z}); c.nav->placeAt({on->edgeId, on->s, false}); c.frame->clearRoute();
   auto aim = [&] { auto* q = guide.target(); c.frame->tourMode = c.frame->guided = q != nullptr; c.frame->deliveryRouted = false; if (!q) { c.frame->clearRoute(); return; } c.frame->destination = Point{q->x, q->z}; c.frame->tour.reset(); c.frame->replan(); }; aim();
   int reached = 0, passed = 0; double none = 0, nearest = 1e18, nearAt = 0; const double most = 3600 * 4;

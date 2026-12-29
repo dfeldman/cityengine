@@ -33,6 +33,7 @@
 #include "transit.hpp"
 #include "water.hpp"
 #include "../words/words.hpp"
+#include "../places/places.hpp"
 
 namespace geo {
 
@@ -40,6 +41,7 @@ struct Profile {
   words::WordsPtr words = words::none();    // what is written and said there (words/words.hpp); never null
   std::string city;                        // the city whose files it was made from: a test map (…-mini) has its big city's
   std::string id = "default";              // the region
+  LatLon origin;                           // where this map's local metres start (a test map has its own)
   profile::Traits traits;
   profile::Modules modules;
   profile::Locale locale;
@@ -63,6 +65,10 @@ struct Profile {
   profile::Flora flora;
   profile::Sound sound;
   ParkStyle park;
+
+  std::shared_ptr<const places::Places> placeFiles = std::make_shared<const places::Places>();
+  /** the city's list of one kind of place (geo/places): empty when it has none */
+  template <class T> const T& places() const { return placeFiles->get<T>(); }
 };
 
 using ProfilePtr = std::shared_ptr<const Profile>;
@@ -73,6 +79,7 @@ inline Profile parse(const Json& j) {
   Profile p;
   take(j, "city", p.city);
   take(j, "id", p.id);
+  if (const Json* o = j.find("origin")) p.origin = {(*o)["lat"].n, (*o)["lon"].n};
   parse(p.traits, j);
   parse(p.modules, j);
   parse(p.locale, j);
@@ -109,7 +116,14 @@ inline Profile read(const std::string& root, const std::string& city) {
     std::fprintf(stderr, "[profile] no %s: %s is drawn as the default region (make it with port/tools/postbake.py)\n", path.c_str(), city.c_str());
     return {};
   }
-  try { return parse(Json::parse(text)); }
+  try {
+    const Json j = Json::parse(text);
+    Profile p = parse(j);
+    std::set<std::string> kinds;
+    take(j, "places", kinds);
+    p.placeFiles = std::make_shared<const places::Places>(path.substr(0, path.rfind('/')) + "/places", kinds);
+    return p;
+  }
   catch (const std::exception& e) {
     std::fprintf(stderr, "[profile] %s does not parse (%s): %s is drawn as the default region\n", path.c_str(), e.what(), city.c_str());
     return {};
@@ -130,6 +144,16 @@ inline ProfilePtr load(const std::string& root, const std::string& city) {
   heldPath = path;
   held = p;
   return p;
+}
+
+/** the same for one who only knows a folder of the city, ".../public/cities/<city>/..." */
+inline ProfilePtr none();
+inline ProfilePtr loadFor(const std::string& folder) {
+  const std::string mark = "/public/cities/";
+  const size_t at = folder.find(mark);
+  if (at == std::string::npos) return none();
+  const size_t name = at + mark.size();
+  return load(folder.substr(0, at), folder.substr(name, folder.find('/', name) - name));
 }
 
 /** the default region: what a city object holds before it is set up */

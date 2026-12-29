@@ -8,7 +8,8 @@
 #include "ride/navigate.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/route.hpp"
-#include "game/tours_data.hpp"
+#include "../geo/places/tours.hpp"
+#include "test_profile.hpp"
 using namespace geo;
 static int failed = 0;
 static void check(bool ok, const char* what) { std::printf("%s %s\n", ok ? "ok  " : "FAIL", what); failed += !ok; }

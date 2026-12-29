@@ -1,4 +1,5 @@
 // app/viewpoints.cpp — see viewpoints.hpp
+#include "profile/profile.hpp"
 #include "viewpoints.hpp"
 #include <algorithm>
 #include <cmath>
@@ -76,7 +77,7 @@ void viewStep(double dt) {
     ride->observe(true, orb.x, orb.z, !up->obscura && !up->skyspace); place(); if (!mapOn()) pills::add(pills::touch() ? (up->obscura || up->skyspace ? "Tap to come out" : "Tap to come down") : (up->obscura || up->skyspace ? "O \u00b7 come out" : "O \u00b7 come down"), pills::DARK, [] { viewDown(); }, true); return;
   }
   static double next = 0; if ((next -= dt) <= 0) {
-    next = 0.2; near_ = nullptr; if (on) { if (all.empty()) { double lat = 0, lon = 0; if (ride->to_ll(0, 0, lat, lon)) all = geo::game::gamePoints(ride->region() == "paris" ? "paris" : "san-francisco", geo::Projection({lat, lon})); } const auto p = ride->place(); if (p.ok) near_ = geo::game::nearTop(all, p.x, p.z); }
+    next = 0.2; near_ = nullptr; if (on) { if (all.empty()) { double lat = 0, lon = 0; if (ride->to_ll(0, 0, lat, lon)) all = geo::game::observePoints(ride->profile().places<geo::places::Viewpoints>(), geo::Projection({lat, lon})); } const auto p = ride->place(); if (p.ok) near_ = geo::game::nearTop(all, p.x, p.z); }
   }
   if (near_ && !ride->freeCamera && !aboard() && !mapOn()) { const auto* o = near_; pills::add(geo::game::offerText(*o, pills::touch()), pills::DARK, [o] { if (!aboard()) goUp(*o); }); }
 }

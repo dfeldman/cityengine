@@ -1,6 +1,7 @@
 // transit test: boarding, the rides, the stations and the viewpoints against golden/out/transit.jsonl (golden/transit.ts); the gondola's track (no golden: the ride graph's own way)
 #include <cstdio>
 #include <fstream>
+#include "test_profile.hpp"
 #include "compare.hpp"
 #include "game/balloon_ride.hpp"
 #include "game/ferris_ride.hpp"
@@ -35,10 +36,10 @@ int main() {
         const bool due = r->dueOff(); same(a + " due", due == q["due"].b); dues += due; const auto c = r->cameraAboard(); const Json& m = q["cam"]; ok = c.has_value() == (m.type != Json::Null); for (int j = 0; ok && c && j < 3; j++) ok = near(c->eye[j], m.a[(size_t)j].n) && near(c->look[j], m.a[(size_t)j + 3].n); same(a + " camera", ok); if (due) r->alighted();
       }
     } else if (g["kind"].s == "stations") {
-      const auto& all = stationsFor(g["region"].s); same(at + " count", all.size() == g["all"].a.size()); for (size_t j = 0; j < all.size() && j < g["all"].a.size(); j++) { const Json& e = g["all"].a[j]; const auto to = destinations(all[j], all); bool ok = all[j].name == e["name"].s && all[j].ferry == e["ferry"].b && all[j].lat == e["lat"].n && all[j].lon == e["lon"].n && to.size() == e["to"].a.size(); for (size_t q = 0; ok && q < to.size(); q++) ok = to[q]->name == e["to"].a[q].s; same(at + " " + e["name"].s, ok); }
+      const auto& all = testProfile(g["region"].s == "paris" ? "paris-centre" : g["region"].s).places<places::Stations>().stations; same(at + " count", all.size() == g["all"].a.size()); for (size_t j = 0; j < all.size() && j < g["all"].a.size(); j++) { const Json& e = g["all"].a[j]; const auto to = destinations(all[j], all); bool ok = all[j].name == e["name"].s && all[j].ferry == e["ferry"].b && all[j].lat == e["lat"].n && all[j].lon == e["lon"].n && to.size() == e["to"].a.size(); for (size_t q = 0; ok && q < to.size(); q++) ok = to[q]->name == e["to"].a[q].s; same(at + " " + e["name"].s, ok); }
     } else if (g["kind"].s == "observe") {
-      const auto all = observePoints(g["region"].s, Projection({48.8, 2.3})); same(at + " count", all.size() == g["all"].a.size());
-      for (size_t j = 0; j < all.size() && j < g["all"].a.size(); j++) { const Json& e = g["all"].a[j]; const auto& o = all[j]; same(at + " " + e["name"].s, o.name == e["name"].s && o.lat == e["lat"].n && o.lon == e["lon"].n && o.top == e["top"].n && o.reach == e["reach"].n && o.exact == e["exact"].b && o.aloft == e["aloft"].b && o.obscura == e["obscura"].b && o.skyspace == e["skyspace"].b); }
+      const auto all = observePoints(testProfile(g["region"].s == "paris" ? "paris-centre" : g["region"].s).places<places::Viewpoints>(), Projection({48.8, 2.3})); same(at + " count", all.size() == g["all"].a.size());
+      for (size_t j = 0; j < all.size() && j < g["all"].a.size(); j++) { const Json& e = g["all"].a[j]; const auto& o = all[j]; same(at + " " + e["name"].s, o.name == e["name"].s && o.at.lat == e["lat"].n && o.at.lon == e["lon"].n && o.top == e["top"].n && o.reach == e["reach"].n && o.exact == e["exact"].b && o.aloft == e["aloft"].b && o.obscura == e["obscura"].b && o.skyspace == e["skyspace"].b); }
     }
   }
   { const auto r = parkGondola(Projection({37.793, -122.412})); same("the gondola's foot is where the ride graph's way starts", std::hypot(r.points[0] - 1354.56, r.points[1] + 313.08) < 0.05 && std::fabs((*r.heights)[0] + 80.56) < 0.01 && std::fabs(r.heights->back() + 60.45) < 0.01); }
