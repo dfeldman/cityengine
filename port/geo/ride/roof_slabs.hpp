@@ -14,7 +14,7 @@ inline std::vector<Slab> salesforcePark(const Projection& pr) {
   return out;
 }
 template <class C> void roofSlabs(CityFreeWorld& w, const C& city) {
-  if (!city.proj) return; if (city.profile->id == "sf") w.slabs(salesforcePark(*city.proj)); w.modelLevel = modelLevelAt(city.profile->ground.modelWalks, *city.proj);
+  if (!city.proj) return; if (city.profile->modules.has("salesforce-park")) w.slabs(salesforcePark(*city.proj)); w.modelLevel = modelLevelAt(city.profile->ground.modelWalks, *city.proj);
 }
 }  // namespace ride
 }  // namespace geo

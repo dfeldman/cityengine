@@ -9,6 +9,6 @@
   "language": "en",
   "timeZone": "America/Los_Angeles",
   "profile": {
-    "modules": ["golf", "houseboats", "kiosk-spots"]
+    "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park"]
   }
 }

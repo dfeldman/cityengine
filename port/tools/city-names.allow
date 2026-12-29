@@ -93,7 +93,6 @@ names geo/ride/foot_low.hpp 3
 names geo/ride/foot_low_data.hpp 2
 names geo/ride/overrides.hpp 22
 names geo/ride/ridebin.hpp 1
-names geo/ride/roof_slabs.hpp 1
 names geo/ride/stairs.hpp 3
 names geo/river_traffic.hpp 17
 names geo/rock_places.hpp 2

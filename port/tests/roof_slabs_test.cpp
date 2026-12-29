@@ -1,0 +1,33 @@
+// The floors that landmarks lay over the ground (ride/roof_slabs.hpp): San Francisco has Salesforce Park on the roof of the Transit
+// Center, some 20 m over the streets; Paris has no such floor.
+#include <cstdio>
+#include "city_data.hpp"
+#include "ride/roof_slabs.hpp"
+using namespace geo;
+
+static int bad = 0;
+static void expect(bool ok, const char* what) { if (!ok) { bad++; std::printf("FAIL %s\n", what); } }
+
+int main() {
+  CityData sf, paris;
+  sf.setup(".", "san-francisco");
+  ride::CityFreeWorld a([&](double x, double z) { return sf.heightAt(x, z); }), b([](double, double) { return 0.0; });
+  ride::roofSlabs(a, sf);
+  const Point c = sf.proj->toLocal({game::TC_LAT, game::TC_LON});
+  const double street = sf.heightAt(c.x, c.z);
+  int over = 0;   // points of the park, on a grid round its middle, that carry a rider
+  double low = 1e9, high = -1e9;
+  for (int i = -20; i <= 20; i++) for (int j = -20; j <= 20; j++) {
+    double y = 0; ride::Footing f;
+    if (a.slabAt(c.x + i * 5, c.z + j * 5, street + 60, y, f) <= 0) continue;
+    over++; low = std::min(low, y - street); high = std::max(high, y - street);
+  }
+  std::printf("Salesforce Park: %zu slabs, %d points carry, %.1f to %.1f m over the street\n", a.slabs_.size(), over, over ? low : 0, over ? high : 0);
+  expect(!a.slabs_.empty() && over > 50, "San Francisco has the park on the roof");
+  expect(low > 10 && high < 40, "the park is at roof height");
+  paris.setup(".", "paris-centre");
+  ride::roofSlabs(b, paris);
+  expect(b.slabs_.empty() && b.modelLevel, "Paris has no roof park, but the paved levels of its models");
+  std::printf("%s\n", bad ? "FAIL" : "ok");
+  return bad ? 1 : 0;
+}
