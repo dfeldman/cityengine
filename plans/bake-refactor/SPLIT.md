@@ -1,0 +1,44 @@
+# How the old bake is cut into steps
+
+For whoever does a cut. The why: PLAN.md. What each line of the old `bake()` does and shares: TODAY-1.md, TODAY-2.md. **The rule of the whole job: the same files come out, byte for byte**, unless a commit says what changes and why.
+
+## Order
+
+| Cut | What moves | Proof |
+|---|---|---|
+| A | The old bake runs as **one step**, closed off: its downloads are a pinned source, no network, no clock, no random ID, no environment variables. A download it does not find is an error, never "less data". | tiles equal those of the old command; twice the same |
+| B | **The tail**: from the finished package on (5823): tiles, ride graphs, far city, landmark places, river, city list. | equal |
+| C | **The leaves**: shops, name plates, fringe, furniture, walls, gardens, bridge outlines, trees (4695-5007, 5543-5791). | equal |
+| D | **The head**: OSM (488-669), claims and records, buildings, areas, roads, rails (670-1771); survey (1773-1956); natural ground (1957-2695). | equal |
+| E | **Levels**, what is left in the middle (2696-4694, 5009-5542), stays ONE step made of passes (below). | equal |
+| F | City checks go: a step in a recipe, a pass in a list, or a parameter. | equal; the name gate finds nothing |
+
+After every cut `tools/bake.ts` is not touched: the code is **copied into `bakery/`** and changed there. The old command keeps working until F is proven on both cities; then it is deleted.
+
+## Where code goes
+
+- `bakery/steps/<name>/main.ts`: reads its inputs, calls functions, writes its outputs. Under 100 lines.
+- `bakery/lib/bake/<subject>.ts`: the work, one subject a file, aim under 400 lines, a comment on top. No reading of files, no environment, no city: everything comes in as an argument.
+- `src/city/`, `src/map/`: shared with the old browser game; steps import them where they are (`imports:`), and only the parts they need.
+- A table of single places in code (height fixes, clay courts, closed bridges, authored ways, garden plans, deck profiles) becomes a data file under `port/data/cities/<city>/fixes/` or `places/`, with its reasons.
+
+## What passes between steps
+
+JSON files, one per kind of thing: `edges.json`, `buildings.json`, `areas.json`, `rails.json`... JavaScript writes and reads a number back exactly, so nothing is lost, but mind:
+- `undefined`, `NaN`, `-0`, `Map`, `Set` and typed arrays do not survive: turn them into plain lists on purpose.
+- Two lists that share the same objects are two copies after a read. Refer by ID.
+- Large grids go as raw little-endian files with a small JSON header (`bakery/lib/bake/grid.ts`).
+- The order of a list is part of its meaning (paint order, first wins, counters). Keep it.
+- Functions (`quayDetail.at`, `quayWallsOf`) cannot pass. That is why levels stay one step.
+
+## Levels: one step, a list of passes
+
+Its passes share too much to pass through files: sets of edge objects, a ground that is a chain of functions. So the step holds them in one `State`, each pass is a file `bakery/lib/bake/levels/<pass>.ts` with one function `(state, params) => void` and a comment on what it changes, and **the recipe lists the passes in order**:
+
+    "params": {"levels": {"passes": ["smooth", "junctions", ..., "bridge-plates", ..., "seine-band"]}}
+
+The standard list is what every city needs; a city's recipe adds its own with `"+"`-like entries (`{"after": "junctions", "add": ["bridge-plates"]}`). So a new pass in the middle is one line, a city's special treatment is a line in its recipe, and no pass asks where it is. A pass that needs data gets it as an input of the step (`bdtopo`, `lidar`), optional where only one city has it.
+
+## Test areas
+
+`cite-mini`, `sf-mini` and `sausalito-mini` for every cut; `bercy-mini`, `porte-versailles-mini`, `versailles-mini` before a cut is called done; both cities at the end of B, D and F. Each test area gets a recipe that extends its city's.

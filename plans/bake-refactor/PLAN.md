@@ -392,6 +392,12 @@ The plan does not solve these, but makes room for it:
 - `surfaces` becomes the one answer to "what can I stand on here". `port/SURFACES.md` counts three terrains and a street height kept in three places today.
 - First, today's code goes in **as it is**, as one large step. Its middle (3599-4466) shares objects by identity and should not be cut before it is replaced.
 
+### What the game needs from surfaces (from the runtime's side, 29 December 2026)
+Measured in `port/SURFACES.md`; the game reads `post/surfaces.bin` (`port/geo/surfaces/file.hpp`). For the levels work, not for the refactor. The format does not change without telling the runtime's side first.
+- **Plazas**: a street's edge and the plaza's plane agree at the kerb. Today carriageways stand up to 0.9 m over the squares they cross, and 867 large paved areas of Paris are no planes.
+- **Holes**: ring, floor height, and whether closed for wheels but open to the eye (glass above). A hole is then no longer also a pit in `terrainTweaks`.
+- **Decks and tunnels**: ribbons that meet the street at the same height at both ends, clear height for tunnels (a bus needs 4.5 m), and explicit mouths.
+
 ### Later: how heights could be solved (an idea, not part of the refactor)
 The owner's problem: roads should flatten terrain, terrain should guide roads, plazas are flat by order, tunnels and bridges change the ground at their ends, lidar is bad round bridgeheads, some areas need finer ground, and paths follow the ground except where they do not. Untested proposal:
 
