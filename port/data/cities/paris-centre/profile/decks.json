@@ -1,0 +1,247 @@
+{
+  "_bandExclude": "tools/seine-band.ts (BDTOPO_BAND=1): bridges kept out of the Seine band, one OSM bridge name per line (BD TOPO troncon name if OSM has none)",
+  "bandExclude": ["Pont de Saint-Cloud", "Pont de Sèvres"],
+  "deckZones": [
+    {
+      "name": "Pont National right bank",
+      "_doc": "owner 2026-11-07: from the water, the lower quai (Port de Bercy, passing under the bridge), a wall, the upper quai (Quai de Bercy, under the deck), Bd Poniatowski on the deck/embankment above; NO link between either quai and the deck; the Périphérique slip dips to the QUAI. Levels NGF. tools/deck-zones.ts",
+      "fade": 12,
+      "noFadeBelow": 28.4,
+      "ring": [
+        [48.82826, 2.38786],
+        [48.828317, 2.387798],
+        [48.828579, 2.387512],
+        [48.82887, 2.387252],
+        [48.829122, 2.386927],
+        [48.829459, 2.386494],
+        [48.829541, 2.386391],
+        [48.829937, 2.38729],
+        [48.828814, 2.388314],
+        [48.82905, 2.38905],
+        [48.82925, 2.3897],
+        [48.8289, 2.3898],
+        [48.828428, 2.388982],
+        [48.82826, 2.3893],
+        [48.82808, 2.3893],
+        [48.82775, 2.38935],
+        [48.82745, 2.38925],
+        [48.82752, 2.38902],
+        [48.827555, 2.388787],
+        [48.827608, 2.388717],
+        [48.827662, 2.388646],
+        [48.827715, 2.388573],
+        [48.827768, 2.388499],
+        [48.827821, 2.388426],
+        [48.827873, 2.388352],
+        [48.827918, 2.388269],
+        [48.827962, 2.388185],
+        [48.82801, 2.388105],
+        [48.828059, 2.388025],
+        [48.828107, 2.387945]
+      ],
+      "levels": [
+        {"name": "upper quai", "alt": 31.94, "slope": {"from": [48.828257, 2.38808], "to": [48.827943, 2.38808], "altTo": 35.0}},
+        {
+          "name": "lower quai",
+          "alt": 29.94,
+          "ring": [
+            [48.82826, 2.38786],
+            [48.828317, 2.387798],
+            [48.828579, 2.387512],
+            [48.82887, 2.387252],
+            [48.829122, 2.386927],
+            [48.829459, 2.386494],
+            [48.829541, 2.386391],
+            [48.829677, 2.386799],
+            [48.829506, 2.386908],
+            [48.829353, 2.38699],
+            [48.829129, 2.387154],
+            [48.828858, 2.387408],
+            [48.828652, 2.387558],
+            [48.828536, 2.387704],
+            [48.828293, 2.388014]
+          ]
+        },
+        {
+          "name": "lower quai ramp",
+          "alt": 29.94,
+          "slope": {"from": [48.82826, 2.387915], "to": [48.827632, 2.388757], "altTo": 35.0},
+          "ring": [
+            [48.828293, 2.388014],
+            [48.828149, 2.388016],
+            [48.828101, 2.388096],
+            [48.828052, 2.388176],
+            [48.828004, 2.388256],
+            [48.82796, 2.38834],
+            [48.827915, 2.388423],
+            [48.827863, 2.388497],
+            [48.82781, 2.38857],
+            [48.827757, 2.388644],
+            [48.827704, 2.388717],
+            [48.82765, 2.388788],
+            [48.827597, 2.388858],
+            [48.827555, 2.388787],
+            [48.827608, 2.388717],
+            [48.827662, 2.388646],
+            [48.827715, 2.388573],
+            [48.827768, 2.388499],
+            [48.827821, 2.388426],
+            [48.827873, 2.388352],
+            [48.827918, 2.388269],
+            [48.827962, 2.388185],
+            [48.82801, 2.388105],
+            [48.828059, 2.388025],
+            [48.828107, 2.387945],
+            [48.82826, 2.38786]
+          ]
+        },
+        {
+          "name": "Port de Bercy ramp up",
+          "alt": 29.94,
+          "slope": {"from": [48.829445, 2.386889], "to": [48.8291, 2.3872], "altTo": 31.7},
+          "ring": [
+            [48.829506, 2.386908],
+            [48.829353, 2.38699],
+            [48.829129, 2.387154],
+            [48.8291, 2.3872],
+            [48.829194, 2.387111],
+            [48.829303, 2.386986],
+            [48.829408, 2.386898],
+            [48.82946, 2.386855]
+          ]
+        },
+        {
+          "name": "Bercy",
+          "alt": 36.94,
+          "ring": [[48.828761, 2.388076], [48.82983, 2.387181], [48.829937, 2.38729], [48.828814, 2.388314], [48.828859, 2.388491]]
+        },
+        {
+          "name": "embankment",
+          "alt": 38.44,
+          "ring": [
+            [48.828446, 2.388404],
+            [48.828761, 2.388076],
+            [48.828859, 2.388491],
+            [48.82905, 2.38905],
+            [48.82925, 2.3897],
+            [48.8289, 2.3898],
+            [48.828428, 2.388982],
+            [48.828428, 2.388546]
+          ],
+          "slope": {"from": [48.828522, 2.388359], "to": [48.829064, 2.389662], "altTo": 37.14}
+        }
+      ],
+      "drop": [{"kinds": "^service$"}, {"ways": "^Quai de Bercy$", "kind": "^cycleway$"}],
+      "free": [{"ways": "^Pont National$"}],
+      "pin": [
+        {"ways": "^Port de Bercy$", "level": "lower quai"},
+        {"ways": "^(Quai de Bercy|Rue Robert-Etlin)$", "level": "upper quai"},
+        {"kinds": "_link$", "level": "upper quai"},
+        {"ways": "^Boulevard Poniatowski$", "level": "embankment"}
+      ],
+      "lay": [
+        {
+          "name": "Port de Bercy",
+          "kind": "service",
+          "level": "lower quai",
+          "width": 4,
+          "from": {"at": [48.829679, 2.386662], "way": "Port de Bercy"},
+          "via": [
+            [48.829148, 2.386973],
+            [48.828896, 2.387298],
+            [48.828605, 2.387558],
+            [48.828343, 2.387844],
+            [48.828083, 2.388065],
+            [48.828034, 2.388145],
+            [48.827986, 2.388225],
+            [48.827942, 2.388309],
+            [48.827897, 2.388392],
+            [48.827845, 2.388466],
+            [48.827792, 2.388539],
+            [48.827739, 2.388613],
+            [48.827686, 2.388686],
+            [48.827632, 2.388757]
+          ],
+          "to": {"at": [48.827595, 2.389069], "way": "Quai de Bercy"}
+        }
+      ],
+      "ramps": [
+        {
+          "name": "Port de Bercy up from the lower quai to the upper",
+          "ways": "^Port de Bercy$",
+          "from": [48.829443, 2.386895, 29.94],
+          "to": [48.829021, 2.387359, 31.94]
+        },
+        {
+          "name": "Quai de Bercy rising south from under the bridge to the slip",
+          "ways": "^Quai de Bercy$",
+          "from": [48.828257, 2.388082, 31.94],
+          "to": [48.827943, 2.3886, 35.0]
+        },
+        {
+          "name": "Quai de Bercy on south to the Périphérique, one even slope (the survey points there disagree by 2 m)",
+          "ways": "^Quai de Bercy$",
+          "from": [48.827943, 2.388605],
+          "to": [48.826728, 2.390268, 34.9]
+        },
+        {
+          "name": "the link from the quai down to Rue Robert-Etlin, from the quai as graded (it kept the survey's 3.1, a 1 m step)",
+          "kinds": "^primary_link$",
+          "from": [48.827446, 2.389268],
+          "to": [48.827888, 2.389603]
+        },
+        {
+          "name": "Port de Bercy up its ramp south of the bridge (made up; owner: not to the slip)",
+          "ways": "^Port de Bercy$",
+          "from": [48.82826, 2.387915, 29.94],
+          "to": [48.827632, 2.388757, 35.0]
+        },
+        {
+          "name": "Port de Bercy across the riverside track onto the quai",
+          "ways": "^Port de Bercy$",
+          "from": [48.827632, 2.388757],
+          "to": [48.827595, 2.389069, 34.98]
+        },
+        {
+          "name": "the Périphérique slip, from the quai up (owner: dips to the quai; no deck link)",
+          "kinds": "^trunk_link$",
+          "from": [48.827943, 2.3886],
+          "to": [48.827328, 2.390226]
+        }
+      ]
+    }
+  ],
+  "elevatedWalks": [{"name": "Coulée Verte René-Dumont", "height": 8.5, "eastTo": 2.3858, "ride": true}],
+  "viaductStations": [
+    {"name": "Bir-Hakeim", "lat": 48.85393, "lon": 2.28935},
+    {"name": "Dupleix", "lat": 48.85045, "lon": 2.29378},
+    {"name": "La Motte-Picquet – Grenelle", "lat": 48.84915, "lon": 2.2984},
+    {"name": "Cambronne", "lat": 48.8476, "lon": 2.3027},
+    {"name": "Sèvres – Lecourbe", "lat": 48.84565, "lon": 2.3096},
+    {"name": "Passy", "lat": 48.8575, "lon": 2.28577},
+    {"name": "Glacière", "lat": 48.83114, "lon": 2.34349},
+    {"name": "Corvisart", "lat": 48.8298, "lon": 2.35048},
+    {"name": "Nationale", "lat": 48.8332, "lon": 2.36283},
+    {"name": "Chevaleret", "lat": 48.83495, "lon": 2.3681},
+    {"name": "Quai de la Gare", "lat": 48.83705, "lon": 2.37286},
+    {"name": "Barbès – Rochechouart", "lat": 48.88375, "lon": 2.3497},
+    {"name": "La Chapelle", "lat": 48.8844, "lon": 2.36031},
+    {"name": "Stalingrad", "lat": 48.88424, "lon": 2.36708},
+    {"name": "Jaurès", "lat": 48.8826, "lon": 2.37032},
+    {"name": "Quai de la Rapée", "lat": 48.84648, "lon": 2.3659},
+    {"name": "Gare d'Austerlitz", "lat": 48.8424, "lon": 2.36499}
+  ],
+  "straightDecks": ["Pont des Suicidés", "Pont Suspendu"],
+  "rideFootBridges": true,
+  "footBridgeLayers": [
+    {
+      "name": "La Défense",
+      "lat": 48.8905,
+      "lon": 2.2385,
+      "radius": 1200,
+      "layer": 1,
+      "_note": "La Défense (owner, 2026-10-30, 48.887286, 2.235754): OSM layers its paths to 2 and 4 over a dalle the lidar already has, and at 5.5 m a layer they stood 11-22 m up"
+    }
+  ],
+  "bareViaducts": [{"lat": 48.8905, "lon": 2.2385, "radius": 1200}]
+}

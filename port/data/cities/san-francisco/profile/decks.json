@@ -1,0 +1,12 @@
+{
+  "atGrade": [772766540, 772766529, 772812595],
+  "footBridgeLayers": [
+    {
+      "name": "Market Street overpass and its spiral ramp, at Clayton/Corbett (Mapillary: one deck ~5 m over the road)",
+      "lat": 37.75215,
+      "lon": -122.44279,
+      "radius": 45,
+      "layer": 1
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "wharfAprons": [{"street": "The Embarcadero", "reach": 60}],
+  "ferryIslands": [{"name": "Alcatraz", "lat": 37.8267, "lon": -122.4229, "radius": 350}, {"name": "Angel Island", "lat": 37.8609, "lon": -122.4326, "radius": 1300}]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "paris-centre",
+  "name": "Central Paris",
+  "lat": 48.8605,
+  "lon": 2.332,
+  "radius": 8400,
+  "box": {"x0": -19000, "x1": 10300, "z0": -7900, "z1": 4175},
+  "region": "paris",
+  "language": "fr",
+  "timeZone": "Europe/Paris"
+}

@@ -1,0 +1,24 @@
+{
+  "courtSports": {
+    "_note": "2026-11-05, Cité universitaire gardens: the Parc Est soccer pitches, Stade Ouest (rugby, named so courtEligible skips it) and the two handball courts by the Porte de Gentilly get their markings",
+    "30174582": "soccer",
+    "37524482": "soccer",
+    "211640148": "rugby",
+    "864277614": "handball",
+    "864277615": "handball",
+    "_note2": "2026-12-11, owner: Centre sportif Henry de Montherlant (Bd Lannes, 16e): seven red courts named 'Court n° 1'-'7' (so courtEligible skips them) inside a named sports_centre; n° 7 is tagged multi but is a tennis court in the aerial",
+    "233359197": "tennis",
+    "233359198": "tennis",
+    "233359199": "tennis",
+    "233359200": "tennis",
+    "233359201": "tennis",
+    "233359202": "tennis",
+    "233359203": "tennis"
+  },
+  "pavedSquares": [
+    {
+      "name": "Parvis du Trocadéro",
+      "ring": [[48.86279, 2.28727], [48.86192, 2.28604], [48.86143, 2.2868], [48.86168, 2.2894], [48.86224, 2.29008], [48.86301, 2.28894]]
+    }
+  ]
+}

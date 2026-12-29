@@ -18,15 +18,18 @@ The why is in CITY-MODULES-PLAN.md. This file wins where the two differ. Every h
 ## Where a city's data lives (written by hand, in git)
 | File | Holds |
 |---|---|
-| `port/data/cities/<city>.json` | id, name, origin, box, `region`, `language`, bike style, and overrides of any region value |
-| `port/data/regions/<region>.json` | how the place is built: road paint and texture, road signs, bins, lamps, signals, palettes, driving side, traffic mix, densities, clothing. `extends` names a parent (`default` <- `north-america` <- `san-francisco`) |
+| `port/data/cities/<city>/city.json` | id, name, origin, box, `region`, `language`, time zone, bike style, and under `profile` any region value this city overrides |
+| `port/data/cities/<city>/profile/*.json` | what is true of single places and belongs in the profile (ground corrections, decks, street widths); all files are laid side by side |
+| `port/data/cities/<city>/places/*.json` | lists loaded by the module that needs them: golf courses, viewpoints, tours, kiosks, ad quarters |
+| `port/data/regions/<region>.json` | how the place is built: road paint and texture, road signs, bins, lamps, signals, palettes, driving side, traffic mix, densities, clothing. `extends` names a parent (`default` <- `north-america` <- `united-states` <- `san-francisco`); `traits` add up along the chain |
 | `port/data/languages/<lang>.json` | shop names, words on signs and boards, which picture sets (posters, graffiti, ads) are in that language |
-| `port/data/features/<city>/*.json` | places: golf courses, viewpoints, tours, kiosks, ad quarters |
+
+`src/city/regions.json` is now GENERATED from these for the old bake (`port/tools/postbake/bake_regions.py`).
 
 Region and language are independent: Montreal is a North American region with French. A district may have its own language (Chinatown).
 
 ## Post-bake
-`port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
+`port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `city_profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
 
 ## Selecting behaviour
 Parameter -> profile field. Variant -> style key and a `switch`. Family behaviour -> trait. One place only -> a data file that exists for that city alone, or a module named in the profile's `modules`. Data present -> on (a golf course is on because the city has one).

@@ -1,0 +1,12 @@
+{
+  "extends": "default",
+  "_note": "What the cities of the United States and Canada share.",
+  "centreLine": "doubleYellow",
+  "crossings": "continental",
+  "hydrants": true,
+  "streetWidth": "carriageway",
+  "signals": "mastArm",
+  "streetSigns": "blade",
+  "awnings": 0.35,
+  "pointFurniture": {"american": true}
+}
