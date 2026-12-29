@@ -53,7 +53,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
   const V3 stone{0.6, 0.57, 0.51}, cap{0.7, 0.67, 0.61}, TURF{0.17, 0.25, 0.12};
   OMap<std::string, MeshBuilder> flat;
   constexpr double FLAT_MIN = 0.6;
-  const bool paris = c.profile->traits.quays;
+  const bool quays = c.profile->traits.quays;
   const std::array<V2, 4> UV{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
   const auto says = [&](double what, double h0, double h1, double h2, double h3) { return RW_SAYS ? std::array<V2, 4>{V2{what, h0}, V2{what, h1}, V2{what, h2}, V2{what, h3}} : UV; }; const std::array<V2, 4> CUT = says(320, 1, 1, 1, 1);   // (port) what a face is, its height over the foot: shaders/quay.gdshaderinc
   const double ASHLAR = surfaceTag("ashlar"), CONCRETE_T = surfaceTag("concrete"), METAL_T = surfaceTag("metal");
@@ -111,7 +111,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
         const double ga = terr.rawHeightAt(ea.x + nx * 0.6, ea.z + nz * 0.6), gb = terr.rawHeightAt(eb.x + nx * 0.6, eb.z + nz * 0.6);
         const double drop = jsMax(ha - ga, hb - gb);
         if (sideDrop[si] < 0.6 || drop < 0.3) continue;
-        if (paris && c.onOutline((ea.x + eb.x) / 2, (ea.z + eb.z) / 2)) continue;
+        if (quays && c.onOutline((ea.x + eb.x) / 2, (ea.z + eb.z) / 2)) continue;
         const V3 n{nx, 0, nz};
         auto q = [&](const CityPoint& p0, const CityPoint& p1, double y00, double y10, double y11, double y01, const V3& col, double tag, const V3& nn) {
           walls.quad({V3{p0.x, y00, p0.z}, V3{p1.x, y10, p1.z}, V3{p1.x, y11, p1.z}, V3{p0.x, y01, p0.z}}, nn, tag != ASHLAR ? UV : y11 - y10 > 1.0 || y01 - y00 > 1.0 ? says(200, -0.3, -0.3, y11 - y10 - 0.3, y01 - y00 - 0.3) : CUT, col, tag);
@@ -161,7 +161,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
             continue;
           }
           // (port, Paris) the parapet stands over the pavement beside it, not over the way's own profile, which lies up to half a metre higher: it was 1.3 m tall beside a person
-          const auto down = [&](double t, double h) { if (!paris || parapet < .2 || RW_PAVE_MOST <= 0) return 0.; const CityPoint p = P(t); const double g = jsMax(terr.heightAt(p.x - nx * .9, p.z - nz * .9), terr.heightAt(p.x - nx * 1.8, p.z - nz * 1.8)); return h - g > RW_PAVE_MOST ? 0. : jsMax(0, h - g - .06); };
+          const auto down = [&](double t, double h) { if (!quays || parapet < .2 || RW_PAVE_MOST <= 0) return 0.; const CityPoint p = P(t); const double g = jsMax(terr.heightAt(p.x - nx * .9, p.z - nz * .9), terr.heightAt(p.x - nx * 1.8, p.z - nz * 1.8)); return h - g > RW_PAVE_MOST ? 0. : jsMax(0, h - g - .06); };
           const double q0 = h0 - down(t0, h0), q1 = h1 - down(t1, h1);
           q(p0, p1, terr.rawHeightAt(p0.x + nx * 0.6, p0.z + nz * 0.6) - 0.3, terr.rawHeightAt(p1.x + nx * 0.6, p1.z + nz * 0.6) - 0.3, q1 + parapet, q0 + parapet, face, faceTag, n);
           if (parapet > 0.2) {
@@ -250,7 +250,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
         const double t0 = p0.h + rise[kq - 1], t1 = p1.h + rise[kq];
         const V3 inN{-nx, 0, -nz};
         walls.quad({V3{p1.x, p1.h - 0.3, p1.z}, V3{p0.x, p0.h - 0.3, p0.z}, V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}}, inN, says(380, 0, 0, 3, 3), CONCRETE, CONCRETE_T);
-        if (paris && c.onOutline((p0.x + p1.x) / 2 + nx, (p0.z + p1.z) / 2 + nz)) continue;
+        if (quays && c.onOutline((p0.x + p1.x) / 2 + nx, (p0.z + p1.z) / 2 + nz)) continue;
         const double w0 = jsMax(TRENCH_T, wd[kq - 1]), w1 = jsMax(TRENCH_T, wd[kq]);
         const CityPoint f0{p0.x + p0.nx * w0, p0.z + p0.nz * w0}, f1{p1.x + nx * w1, p1.z + nz * w1};
         walls.quad({V3{p0.x, t0, p0.z}, V3{p1.x, t1, p1.z}, V3{f1.x, t1, f1.z}, V3{f0.x, t0, f0.z}}, {0, 1, 0}, says(320, 1, 1, 1, 1), COPING, CONCRETE_T);

@@ -19,6 +19,7 @@
 #include "jsnum.hpp"
 #include "js_trig.hpp"
 #include "js_atrig.hpp"
+#include "places/wildlife.hpp"
 #include "projection.hpp"
 
 namespace geo {
@@ -692,15 +693,11 @@ constexpr double COLONY_TREE[2] = {2, 7}, BRIDGE_OFF = 1.5;
 TUNE(int, SITE_TRIES, 16);
 TUNE(int, TOWN_TRIES, 5); TUNE(double, TOWN_APART, 14); TUNE(double, TOWN_GULLS, .12); TUNE(double, TOWN_CRUMBS, .6); TUNE(double, TOWN_LOW, .7);
 
-struct Colony { const char* region; double lat, lon, r; const char* kind; int flocksLo, flocksHi; };
-inline const std::vector<Colony>& colonies() {   // birds.ts:68 the wild parrots of San Francisco
-  static const std::vector<Colony> c = {
-    {"bay-town", 37.8022, -122.4056, 140, "redMasked", 2, 3}, {"bay-town", 37.7957, -122.3935, 120, "redMasked", 1, 2}, {"bay-town", 37.8058, -122.4308, 150, "redMasked", 1, 2}};
-  return c;
-}
+using places::Wildlife;
+using Colony = Wildlife::Colony;
 using Weights = std::vector<std::pair<std::string, double>>;   // insertion order matters (Object.entries)
 /** birds.ts:93 WEIGHTS[region][site]: relative weights by region and site (an empty list = the TS's missing key) */
-inline const Weights& weightsOf(bool paris, Site site) {
+inline const Weights& weightsOf(bool riverTown, Site site) {
   static const Weights P[6] = {
     {{"pigeon", 6}, {"sparrow", 3}, {"woodPigeon", 2.5}, {"blackbird", 2}, {"crow", 2}, {"magpie", 1.5}, {"dove", 1}, {"starling", 1}, {"jackdaw", 0.5}, {"parakeet", 0.3}, {"chaffinch", 0.3}, {"bhGull", 0.3}, {"greatTit", 0.2}, {"gull", 0.2}},
     {{"woodPigeon", 5}, {"crow", 3.5}, {"blackbird", 3}, {"magpie", 2.5}, {"pigeon", 1}, {"sparrow", 1.5}, {"chaffinch", 1.2}, {"starling", 1}, {"dove", 1}, {"jackdaw", 1}, {"greatTit", 1}, {"robin", 1}, {"parakeet", 1}, {"jay", 0.8}},
@@ -715,9 +712,9 @@ inline const Weights& weightsOf(bool paris, Site site) {
     {{"scrubJay", 3}, {"junco", 3}, {"americanRobin", 2.5}, {"crow", 2.5}, {"raven", 1.5}, {"whiteCrowned", 1.5}, {"mourningDove", 1}, {"blackPhoebe", 0.5}},
     {{"whiteCrowned", 4}, {"raven", 2.5}, {"junco", 2}, {"crow", 2}, {"scrubJay", 2}, {"mourningDove", 1}, {"americanRobin", 1}, {"brewers", 1}, {"starling", 1}},
     {{"gullWestern", 6}, {"raven", 2.5}, {"cormorant", 2}, {"crow", 1}, {"snowyEgret", 0.5}, {"blackPhoebe", 0.5}}};
-  const Weights& w = (paris ? P : S)[(int)site];
+  const Weights& w = (riverTown ? P : S)[(int)site];
   if (!w.empty()) return w;
-  return (paris ? P : S)[(int)Site::Water];   // `w[zone] ?? w.water`
+  return (riverTown ? P : S)[(int)Site::Water];   // `w[zone] ?? w.water`
 }
 /** birds.ts:123 VARIANTS: each kind's plumages (preset keys), a bird each, with their weights */
 inline const std::vector<std::pair<std::string, double>>& variantsOf(const std::string& kind) {
@@ -775,12 +772,11 @@ inline bool inRingXZ(const std::vector<double>& ring, double x, double z) {
 class Birds {
  public:
   /** `dense`: every square has a flock (?birds=1, for looking at them) */
-  Birds(City city, const std::string& region, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), dense_(dense) {
+  Birds(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), colonies_(wildlife.birds), dense_(dense) {
     Projection proj(origin);
-    for (size_t i = 0; i < colonies().size(); i++) {
-      const Colony& c = colonies()[i];
-      if (region != c.region) continue;
-      const Point q = proj.toLocal({c.lat, c.lon});
+    for (size_t i = 0; i < colonies_.size(); i++) {
+      const Colony& c = colonies_[i];
+      const Point q = proj.toLocal(c.at);
       cols_.push_back({q.x, q.z, i});
     }
   }
@@ -835,17 +831,18 @@ class Birds {
   double clock_ = 0, speed_ = 0, lastX_ = 0, lastZ_ = 0; bool haveLast_ = false;
 
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
-  bool paris() const { return region_ == "river-town"; }
+  std::vector<Colony> colonies_;
+  bool riverTown() const { return region_ == "river-town"; }
 
   /** birds.ts:264 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them) */
   void decide(double atx, double atz) {
     cells_.erase(std::remove_if(cells_.begin(), cells_.end(), [&](const Cell& c) { return jsHypot({(c.cx + 0.5) * CELL - atx, (c.cz + 0.5) * CELL - atz}) > FORGET; }), cells_.end());
     for (size_t i = 0; i < cols_.size(); i++) {
       const Col& col = cols_[i];
-      const double d = jsHypot({col.x - atx, col.z - atz}); const Colony& c = colonies()[col.idx];
+      const double d = jsHypot({col.x - atx, col.z - atz}); const Colony& c = colonies_[col.idx];
       auto it = std::find_if(colFlocks_.begin(), colFlocks_.end(), [&](const auto& kv) { return kv.first == i; });
-      if (d > FORGET + c.r) { if (it != colFlocks_.end()) colFlocks_.erase(it); }
-      else if (d < ACTIVE + c.r && it == colFlocks_.end()) colFlocks_.push_back({i, colony(col, (int)i)});
+      if (d > FORGET + c.radius) { if (it != colFlocks_.end()) colFlocks_.erase(it); }
+      else if (d < ACTIVE + c.radius && it == colFlocks_.end()) colFlocks_.push_back({i, colony(col, (int)i)});
     }
     pending_.clear();
     const int r = (int)std::ceil(ACTIVE / CELL);
@@ -888,13 +885,13 @@ class Birds {
         if (rnd() < TOWN_LOW) { std::vector<City::Low> q; for (const auto& s : city_.lowNear(px, pz, 14)) if (s.perch) q.push_back(s); if (!q.empty()) { const auto& s = q[(size_t)std::floor(rnd() * (double)q.size())]; return Spot{s.x, city_.heightAt(s.x, s.z) + s.y, s.z}; } }
         return high(px, pz, r, kind, rnd); };
      
-      const bool gull = !paris() && which < (zn == Site::Water || zn == Site::Coast ? .6 : TOWN_GULLS); std::vector<std::pair<const BirdSpec*, double>> v; for (const auto& kv : variantsOf(gull ? "gullWestern" : "pigeon")) v.push_back({preset(kv.first), kv.second});
+      const bool gull = !riverTown() && which < (zn == Site::Water || zn == Site::Coast ? .6 : TOWN_GULLS); std::vector<std::pair<const BirdSpec*, double>> v; for (const auto& kv : variantsOf(gull ? "gullWestern" : "pigeon")) v.push_back({preset(kv.first), kv.second});
       out.emplace_back(v[0].first, hx, hz, r() * 4e9, std::move(w), gull ? 1 + (int)(size * 4) : 3 + (int)(size * size * 12), v);
     }
     return out;
   }
   std::vector<Flock> siteTS(int cx, int cz) {
-    const uint32_t seed = (uint32_t)imul(cx, 73856093) ^ (uint32_t)imul(cz, 19349663) ^ (paris() ? 0x5eedu : 0xb1d5u);
+    const uint32_t seed = (uint32_t)imul(cx, 73856093) ^ (uint32_t)imul(cz, 19349663) ^ (riverTown() ? 0x5eedu : 0xb1d5u);
     Rng r((double)seed);
     const double x0 = cx * CELL, z0 = cz * CELL;
     std::vector<Flock> out;
@@ -937,7 +934,7 @@ class Birds {
       const std::string kind = pick(zone, r);
       std::string vkind = kind;
       std::vector<std::pair<const BirdSpec*, double>> v;
-      if (kind == "cormorant" && !paris()) v.push_back({preset("cormorantSF"), 1});
+      if (kind == "cormorant" && !riverTown()) v.push_back({preset("cormorantSF"), 1});
       else for (const auto& kv : variantsOf(kind)) v.push_back({preset(kv.first), kv.second});
       if (v.empty() || !v[0].first) { const BirdSpec* one = preset(kind); if (!one) continue; v = {{one, 1}}; }   // (a colony bird asked for by GP_BIRD has no variants)
       const double fseed = (double)((int32_t)(seed ^ 0x9e3779b9u)) + i;
@@ -948,19 +945,19 @@ class Birds {
 
   /** birds.ts:340 a colony's flocks: on open ground clear of the roads and the buildings, somewhere within its radius */
   std::vector<Flock> colony(const Col& col, int i) {
-    const Colony& c = colonies()[col.idx];
+    const Colony& c = colonies_[col.idx];
     const uint32_t seed = (uint32_t)(0xc010 + i * 7919);
     Rng r((double)seed);
     const BirdSpec* kind = preset(c.kind);
-    const int want = c.flocksLo + (int)std::floor(r() * (c.flocksHi - c.flocksLo + 1));
+    const int want = c.least + (int)std::floor(r() * (c.most - c.least + 1));
     std::vector<Flock> out;
     std::vector<Tree> trees;
-    if (kind->habits.perch == 0) trees = city_.treesNear(col.x, col.z, c.r);
+    if (kind->habits.perch == 0) trees = city_.treesNear(col.x, col.z, c.radius);
     for (int k = 0; k < COLONY_TRIES && (int)out.size() < want; k++) {
       const double a = r() * M_PI * 2;
       const Tree* t = nullptr;
       if (!trees.empty()) t = &trees[(size_t)std::floor(r() * (double)trees.size())];
-      const double d = t ? COLONY_TREE[0] + r() * (COLONY_TREE[1] - COLONY_TREE[0]) : std::sqrt(r()) * c.r;
+      const double d = t ? COLONY_TREE[0] + r() * (COLONY_TREE[1] - COLONY_TREE[0]) : std::sqrt(r()) * c.radius;
       const double hx = (t ? t->x : col.x) + jsCos(a) * d, hz = (t ? t->z : col.z) + jsSin(a) * d;
       bool near = false;
       for (const Flock& f : out) if (jsHypot({f.x - hx, f.z - hz}) < RANGE) { near = true; break; }
@@ -979,9 +976,9 @@ class Birds {
       const double a = ((double)k / WATER_RAYS) * M_PI * 2;
       wet = !city_.dryAt(x + jsCos(a) * WATERSIDE, z + jsSin(a) * WATERSIDE);
     }
-    const std::vector<std::string> kinds = city_.areaKindsAt(x, z); const bool sf = !paris();
+    const std::vector<std::string> kinds = city_.areaKindsAt(x, z); const bool bay = !riverTown();
     auto has = [&](const char* k) { return std::find(kinds.begin(), kinds.end(), k) != kinds.end(); };
-    if (sf && wet && (has("sand") || has("dirt") || e.park)) return Site::Coast;
+    if (bay && wet && (has("sand") || has("dirt") || e.park)) return Site::Coast;
     if (!e.park) return wet ? Site::Water : e.foot ? Site::Park : Site::Street;
     if (wet) return Site::Water;
     return has("wood") ? Site::Forest : Site::Scrub;
@@ -993,7 +990,7 @@ class Birds {
   }
   std::string pick(Site zone, Rng& r) {
     if (!asked().empty()) return asked()[std::min(asked().size() - 1, (size_t)(r() * asked().size()))];
-    const Weights& all = weightsOf(paris(), zone);
+    const Weights& all = weightsOf(riverTown(), zone);
     double sum = 0; for (const auto& kv : all) sum += kv.second;
     double n = r() * sum;
     for (const auto& kv : all) { n -= kv.second; if (n <= 0) return kv.first; }

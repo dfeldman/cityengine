@@ -12,10 +12,10 @@ TUNE(double, QUARTER, 170);      // m: streets this near each other have the sam
 TUNE(double, OLD_SHARE, 0.34);   // the share of Paris quarters with old, bigger setts
 TUNE(double, ARC_SHARE, 0.70);   // of the squares guessed to be setts, those in arcs; the rest slantwise
 inline double code(int k) { return 0.46 + 0.004 * k; }
-inline bool paris(const City& c) { return c.profile->surface.setts; }
+inline bool laid(const City& c) { return c.profile->surface.setts; }
 /** a street's setts, by the place */
 inline int street(const City& c, double x, double z) {
-  if (!paris(c)) return 5;
+  if (!laid(c)) return 5;
   if (c.proj) {
     const LatLon p = c.proj->toLatLon({x, z});
     if (p.lon < 2.16) return 1;                                                                              // Versailles
@@ -30,7 +30,7 @@ inline V3c walk(const City& c, const std::string& surface, const CityPoint& at, 
 }
 /** the setts of a paved piece (city metres), -1 when none are known there: most of its corners, drawn in a little, must lie in a square of the list */
 inline int square(const City& c, const Ring& r) {
-  if (!ON || !c.proj || !paris(c) || r.size() < 3) return -1;
+  if (!ON || !c.proj || !laid(c) || r.size() < 3) return -1;
   double mx = 0, mz = 0; for (const auto& p : r) { mx += p.x / (double)r.size(); mz += p.z / (double)r.size(); }
   std::vector<XZ> q; for (const auto& p : r) { const LatLon l = c.proj->toLatLon({p.x + (mx - p.x) * 0.08, p.z + (mz - p.z) * 0.08}); q.push_back({l.lon * 1e6, l.lat * 1e6}); }
   for (const auto& s : c.profile->places<places::Setts>().squares) {
@@ -47,7 +47,7 @@ inline void nearUvs(MeshBuilder& out, size_t base) {
 inline bool underWheels(const City& c, const TileArea& a) {
   if (!ON || a.kind != "paved" || a.brick) return false; if (a.surface) return *a.surface == "cobblestone";
   Ring r; for (size_t i = 0; i + 1 < a.ring.size(); i += 2) r.push_back({a.ring[i], a.ring[i + 1]});
-  return square(c, r) >= 0 || (!a.parking && plazaType(paris(c), r) == PLAZA_TYPE_setts);
+  return square(c, r) >= 0 || (!a.parking && plazaType(laid(c), r) == PLAZA_TYPE_setts);
 }
 }  // namespace setts
 }  // namespace geo

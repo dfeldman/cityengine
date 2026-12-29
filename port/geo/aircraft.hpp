@@ -17,6 +17,8 @@
 #include "js_atrig.hpp"
 #include "projection.hpp"
 #include "models.hpp"
+#include "places/sky.hpp"
+#include "profile/profile.hpp"
 
 namespace geo {
 namespace aircraft {
@@ -242,7 +244,6 @@ constexpr double FLOCK_GAP[2] = {45, 110}, FLOCK_FIRST[2] = {15, 40}, FLOCK_MISS
 TUNE(double, FLOCK_ELEV, 0.5); TUNE(double, FLOCK_HEADON, 0.3); TUNE(double, FLOCK_LEG, 650); TUNE(double, FLOCK_ROOF_CLEAR, 12);
 TUNE(int, FLOCK_MAX, 3); TUNE(int, FLOCK_BIRDS, 16);
 TUNE(double, FLOCK_SCALE, 1.25); TUNE(double, WING_FLAP, 0.65);
-struct FlockKind { std::string name; int nLo, nHi; std::vector<Col> colour; double scale, speed, flap; bool vee; };
 // ---- soaring birds ----
 constexpr double SOAR_GAP[2] = {120, 300}, SOAR_FIRST[2] = {10, 40};
 TUNE(int, SOAR_MAX, 2);
@@ -269,66 +270,12 @@ constexpr double BALLOON_GROUP[2] = {1, 3.6}, BALLOON_LAUNCH[2] = {450, 1100}, B
 // ---- airship ----
 constexpr double AIRSHIP_GAP[2] = {240, 900}, AIRSHIP_FIRST[2] = {5, 240}, AIRSHIP_LATERAL[2] = {2500, 6000}, AIRSHIP_HALF = 7000, AIRSHIP_ALT[2] = {300, 550}, AIRSHIP_SPEED[2] = {12, 18};
 
-struct Region {
-  std::vector<double> jetHeadings; double jetAlt[2];
-  std::vector<Col> jetLiveries, heliLiveries;
-  std::vector<std::array<double, 3>> seaRoute; int seaPlanes = 0; std::vector<Col> seaLiveries;
-  std::vector<Col> balloonLiveries;
-  double propAlt[2]; double propRate;
-  std::vector<Col> propLiveries;
-  std::vector<std::array<double, 2>> heliports;
-  bool airship = false;
-  std::vector<std::array<double, 3>> soarZones;
+using FlockKind = profile::Flock;
+/** what flies here, and where: the region's habits (profile/air.hpp) and the city's places (places/sky.hpp) */
+struct Region : profile::Air {
+  places::Sky at;
+  explicit Region(const Profile& p) : profile::Air(p.air), at(p.places<places::Sky>()) {}
 };
-
-// aircraft.ts:196 REGIONS (any region but paris is San Francisco's)
-inline const Region& regionOf(const std::string& id) {
-  static const Region sf = [] {
-    Region r;
-    r.jetHeadings = {150, 150, 330, 290, 100, 270}; r.jetAlt[0] = 500; r.jetAlt[1] = 1400;
-    r.jetLiveries = {{0.08, 0.2, 0.48}, {0.05, 0.12, 0.26}, {0.85, 0.32, 0.08}, {0.6, 0.08, 0.12}, {0.1, 0.45, 0.55}};
-    r.heliLiveries = {{0.72, 0.1, 0.1}, {0.1, 0.2, 0.5}, {0.15, 0.15, 0.17}, {0.9, 0.55, 0.05}};
-    r.seaRoute = {{37.8785, -122.5030, 0}, {37.8722, -122.4935, 0}, {37.8668, -122.4840, 70}, {37.8560, -122.4700, 260}, {37.8230, -122.4790, 300}, {37.8090, -122.4600, 280},
-      {37.8095, -122.4130, 260}, {37.8000, -122.3850, 300}, {37.8210, -122.3950, 300}, {37.8300, -122.4230, 280}, {37.8480, -122.4520, 260}, {37.8610, -122.4800, 180},
-      {37.8700, -122.4920, 50}, {37.8760, -122.5000, 0}, {37.8800, -122.5060, 0}};
-    r.seaPlanes = 2; r.seaLiveries = {{0.78, 0.1, 0.08}, {0.95, 0.75, 0.1}, {0.1, 0.3, 0.6}};
-    r.balloonLiveries = {{0.85, 0.12, 0.12}, {0.12, 0.32, 0.75}, {0.15, 0.6, 0.25}, {0.5, 0.15, 0.6}, {0.95, 0.45, 0.05}};
-    r.propAlt[0] = 300; r.propAlt[1] = 650; r.propRate = 1;
-    r.propLiveries = {{0.72, 0.1, 0.1}, {0.1, 0.25, 0.6}, {0.95, 0.7, 0.1}, {0.2, 0.45, 0.3}};
-    r.airship = true;
-    r.soarZones = {{37.835, -122.495, 3500}, {37.865, -122.51, 3500}, {37.9, -122.56, 5000}};
-    return r;
-  }();
-  static const Region paris = [] {
-    Region r;
-    r.jetHeadings = {85, 85, 265, 265, 200, 20}; r.jetAlt[0] = 1500; r.jetAlt[1] = 2600;
-    r.jetLiveries = {{0.06, 0.1, 0.34}, {1.0, 0.42, 0.04}, {0.06, 0.1, 0.34}, {0.55, 0.06, 0.14}, {0.1, 0.35, 0.6}};
-    r.heliLiveries = {{0.1, 0.16, 0.42}, {0.82, 0.12, 0.08}, {0.95, 0.78, 0.08}, {0.15, 0.15, 0.17}};
-    r.balloonLiveries = {{0.1, 0.22, 0.6}, {0.85, 0.1, 0.12}, {0.95, 0.8, 0.15}, {0.2, 0.55, 0.3}};
-    r.propAlt[0] = 700; r.propAlt[1] = 1200; r.propRate = 0.6;
-    r.propLiveries = {{0.1, 0.2, 0.55}, {0.75, 0.1, 0.1}, {0.15, 0.15, 0.17}};
-    r.heliports = {{48.83315, 2.27322}};
-    return r;
-  }();
-  return id == "paris" ? paris : sf;
-}
-
-// aircraft.ts:150 FLOCKS: kinds are picked evenly from these lists
-inline const std::vector<FlockKind>& flocksOf(const std::string& id) {
-  static const FlockKind MALLARDS{"mallard", 3, 7, {{0.45, 0.36, 0.27}, {0.5, 0.42, 0.32}, {0.3, 0.35, 0.3}}, 0.65, 20, 5, false};
-  static const FlockKind CROWS{"crow", 1, 2, {{0.07, 0.07, 0.08}}, 0.55, 12, 3.5, false};
-  static const std::vector<FlockKind> sf = {
-    {"canada-goose", 7, 15, {{0.42, 0.34, 0.26}, {0.46, 0.38, 0.29}}, 1.1, 17, 2.8, true}, MALLARDS, CROWS,
-    {"gull", 1, 3, {{0.78, 0.8, 0.83}, {0.7, 0.72, 0.76}}, 0.75, 11, 2.6, false}, {"gull", 1, 2, {{0.78, 0.8, 0.83}, {0.7, 0.72, 0.76}}, 0.75, 11, 2.6, false},
-    {"pelican", 3, 8, {{0.42, 0.4, 0.38}, {0.48, 0.45, 0.42}}, 1.6, 13, 1.4, false}};
-  static const std::vector<FlockKind> paris = {
-    {"greylag", 6, 14, {{0.5, 0.47, 0.42}, {0.56, 0.51, 0.45}}, 1.1, 16, 2.8, true}, MALLARDS, CROWS,
-    {"gull", 1, 3, {{0.8, 0.81, 0.83}}, 0.6, 11, 3, false},
-    {"pigeon", 1, 5, {{0.45, 0.48, 0.55}, {0.52, 0.54, 0.6}}, 0.5, 17, 6, false}, {"pigeon", 1, 3, {{0.45, 0.48, 0.55}, {0.52, 0.54, 0.6}}, 0.5, 17, 6, false},
-    {"swift", 4, 12, {{0.12, 0.11, 0.11}, {0.16, 0.14, 0.13}}, 0.45, 24, 7, false},
-    {"heron", 1, 1, {{0.55, 0.57, 0.6}}, 1.4, 11, 1.6, false}};
-  return id == "paris" ? paris : sf;
-}
 
 enum PoolName { P_JET, P_HELI, P_ROTOR, P_SEA, P_PROP, P_LIGHT, P_LPROP, P_SHIP, P_BALL, P_BIRD, P_WINGR, P_WINGL, P_COUNT };
 inline const char* poolName(int p) {
@@ -390,17 +337,17 @@ class Aircraft {
  public:
   /** `seed`: the TS's aircraftSeed (any int below 2^31); `busy`: ?aircraft=N; `roofAt` empty = the TS's undefined (-Infinity).
    *  Mobile caps: `capJets` etc. below the TS's per-pool max (0 = the TS's own numbers). */
-  Aircraft(const std::string& region, LatLon origin, std::function<double(double, double)> surfaceAt, double busy, uint32_t seed,
+  Aircraft(const Profile& region, LatLon origin, std::function<double(double, double)> surfaceAt, double busy, uint32_t seed,
            std::function<double(double, double, double)> roofAt = nullptr, double capScale = 1.0)
-      : surfaceAt_(std::move(surfaceAt)), roofAt_(std::move(roofAt)), reg_(&regionOf(region)), regionId_(region) {
+      : surfaceAt_(std::move(surfaceAt)), roofAt_(std::move(roofAt)), reg_(region) {
     busy_ = std::max(0.1, busy);
     rs_ = (uint32_t)(20261127u ^ seed);
-    const Region& reg = *reg_;
+    const Region& reg = reg_;
     auto n = [&](double k) { return std::max(1, (int)std::ceil(k * capScale * busy_)); };   // aircraft.ts:316 (capScale 1 = the TS's)
-    const int nS = (int)jsRound(reg.seaPlanes * std::min(busy_, 3.0));
-    const int nBird = FLOCK_MAX * FLOCK_BIRDS + (!reg.soarZones.empty() ? SOAR_MAX * (int)SOAR_BIRDS[1] : 0);
+    const int nS = (int)jsRound(reg.at.seaPlanes * std::min(busy_, 3.0));
+    const int nBird = FLOCK_MAX * FLOCK_BIRDS + (!reg.at.soaring.empty() ? SOAR_MAX * (int)SOAR_BIRDS[1] : 0);
     pools_[P_JET].init(n(JET_MAX)); pools_[P_HELI].init(n(HELI_MAX)); pools_[P_ROTOR].init(n(HELI_MAX));
-    if (nS && !reg.seaRoute.empty()) { pools_[P_SEA].init(nS); pools_[P_PROP].init(nS); }
+    if (nS && !reg.at.seaRoute.empty()) { pools_[P_SEA].init(nS); pools_[P_PROP].init(nS); }
     pools_[P_LIGHT].init(n(PROP_MAX)); pools_[P_LPROP].init(n(PROP_MAX));
     if (reg.airship) pools_[P_SHIP].init(1);
     pools_[P_BALL].init(n(BALLOON_MAX));
@@ -412,20 +359,26 @@ class Aircraft {
     shipClock_ = range(AIRSHIP_FIRST) / firstDiv();
     flockClock_ = range(FLOCK_FIRST);
     soarClock_ = range(SOAR_FIRST);
-    kinds_ = &flocksOf(region);
+    kinds_ = &reg_.flocks;
+    constexpr double NEVER = 1e18;   // s: what has no colours or courses does not fly
+    if (reg.jets.empty() || reg.jetHeadings.empty()) jetClock_ = NEVER;
+    if (reg.helicopters.empty()) heliClock_ = NEVER;
+    if (reg.props.empty()) propClock_ = NEVER;
+    if (reg.balloons.empty()) ballClock_ = NEVER;
+    if (reg.flocks.empty()) flockClock_ = NEVER;
     Projection proj(origin);
-    for (const auto& ll : reg.heliports) { const Point q = proj.toLocal({ll[0], ll[1]}); pads_.push_back({q.x, q.z, surfaceAt_(q.x, q.z)}); }
-    for (const auto& z : reg.soarZones) { const Point q = proj.toLocal({z[0], z[1]}); soarZones_.push_back({q.x, q.z, z[2]}); }
-    if (!reg.seaRoute.empty() && nS) {
+    for (const auto& ll : reg.at.heliports) { const Point q = proj.toLocal(ll.at); pads_.push_back({q.x, q.z, surfaceAt_(q.x, q.z)}); }
+    for (const auto& z : reg.at.soaring) { const Point q = proj.toLocal(z.at); soarZones_.push_back({q.x, q.z, z.radius}); }
+    if (!reg.at.seaRoute.empty() && nS) {
       double s = 0;
-      for (size_t i = 0; i < reg.seaRoute.size(); i++) {
-        const Point q = proj.toLocal({reg.seaRoute[i][0], reg.seaRoute[i][1]});
+      for (size_t i = 0; i < reg.at.seaRoute.size(); i++) {
+        const Point q = proj.toLocal(reg.at.seaRoute[i].at);
         if (i) { const RouteP& p = route_[i - 1]; s += jsHypot({q.x - p.x, q.z - p.z}); }
-        route_.push_back({q.x, q.z, reg.seaRoute[i][2], s});
+        route_.push_back({q.x, q.z, reg.at.seaRoute[i].height, s});
       }
       const RouteP &f = route_.front(), &l = route_.back();
       routeLen_ = s + jsHypot({f.x - l.x, f.z - l.z});
-      for (int i = 0; i < nS; i++) { const double ss = ((double)i / nS) * routeLen_; sea_.push_back({ss, pick(reg.seaLiveries.empty() ? std::vector<Col>{{0.8, 0.1, 0.1}} : reg.seaLiveries), 0}); }
+      for (int i = 0; i < nS; i++) { const double ss = ((double)i / nS) * routeLen_; sea_.push_back({ss, pick(reg.floatPlanes.empty() ? std::vector<Col>{{0.8, 0.1, 0.1}} : reg.floatPlanes), 0}); }
     }
   }
 
@@ -441,10 +394,10 @@ class Aircraft {
 
   /** aircraft.ts:424 spawn: start one event now, near the rider */
   void spawn(SkyEvent kind, Point at, const Cam& cam) {
-    const Region& reg = *reg_;
+    const Region& reg = reg_;
     if (kind == SkyEvent::Heli || kind == SkyEvent::HeliClose || kind == SkyEvent::Heliport) {
       if ((int)helis_.size() >= pools_[P_HELI].max) return;
-      const Col bc = pick(reg.heliLiveries); const double bspin = r() * 6;
+      const Col bc = pick(reg.helicopters); const double bspin = r() * 6;
       const Pad* pad = (kind == SkyEvent::Heliport && !pads_.empty()) ? &pads_[0] : nullptr;
       if (pad) {
         const double a = r() * M_PI * 2; const bool out = r() < 0.5;
@@ -470,7 +423,7 @@ class Aircraft {
       if ((int)props_.size() >= pools_[P_LIGHT].max) return;
       const Crossing k = crossing(at, range(PROP_LATERAL), PROP_HALF);
       const double h = jsAtan2(k.dx, k.dz); const double y = range(reg.propAlt); const double speed = range(PROP_SPEED);
-      const Col c = pick(reg.propLiveries);
+      const Col c = pick(reg.props);
       props_.push_back({k.x, k.z, y, h, speed, 2 * PROP_HALF, c, 0});
     } else if (kind == SkyEvent::Balloon) {
       const double fx = fwdX(cam), fz = fwdZ(cam);
@@ -481,7 +434,7 @@ class Aircraft {
         const double x = cx + (r() - 0.5) * 160, z = cz + (r() - 0.5) * 160;
         const double base = surfaceAt_(x, z); const double alt = range(BALLOON_ALT); const double flight = range(BALLOON_FLIGHT);
         const double delay = i * (40 + r() * 80); const double bob = r() * 6; const double turn = r() * 6;
-        const Col c = pick(reg.balloonLiveries);
+        const Col c = pick(reg.balloons);
         balls_.push_back({x, z, base, 0, alt, flight, delay, bob, turn, c});
       }
     } else if (kind == SkyEvent::Airship) {
@@ -657,7 +610,7 @@ class Aircraft {
     }
 
     // light planes: straight high passes now and then
-    propClock_ -= dt * reg_->propRate;
+    propClock_ -= dt * reg_.propRate;
     if (propClock_ <= 0) {
       propClock_ = range(PROP_GAP) / busy_;
       spawn(SkyEvent::Light, at, cam);
@@ -720,7 +673,7 @@ class Aircraft {
   struct Along { double x, z, a, h, climb; };
   std::function<double(double, double)> surfaceAt_;
   std::function<double(double, double, double)> roofAt_;
-  const Region* reg_; std::string regionId_;
+  const Region reg_;
   double busy_ = 1; uint32_t rs_ = 0;
   Pool pools_[P_COUNT];
   std::vector<Jet> jets_; std::vector<Heli> helis_; std::vector<Prop> props_; std::vector<Ball> balls_; std::vector<Flock> flocks_; std::vector<Soar> soars_;
@@ -734,18 +687,19 @@ class Aircraft {
 
   double r() { return mulberryNext(rs_); }
   double range(const double (&a)[2]) { const double lo = a[0], hi = a[1]; return lo + r() * (hi - lo); }
+  double range(const std::array<double, 2>& a) { const double lo = a[0], hi = a[1]; return lo + r() * (hi - lo); }
   template <class T> const T& pick(const std::vector<T>& xs) { const double u = r(); return xs[(size_t)std::floor(u * (double)xs.size()) % xs.size()]; }
   static double fwdX(const Cam& c) { const double f[2] = {c.have ? c.fx : 0, c.have ? c.fz : 1}; const double l = jsOr1(jsHypot({f[0], f[1]})); return f[0] / l; }
   static double fwdZ(const Cam& c) { const double f[2] = {c.have ? c.fx : 0, c.have ? c.fz : 1}; const double l = jsOr1(jsHypot({f[0], f[1]})); return f[1] / l; }
 
   // aircraft.ts:378 a flight on one of the region's headings, its track passing the rider; `along` 0 starts it at the far end
   void spawnJet(Point at, double alongV) {
-    const double h = pick(reg_->jetHeadings) * M_PI / 180;
+    const double h = pick(reg_.jetHeadings) * M_PI / 180;
     const double dx = jsSin(h), dz = jsCos(h);
     const double off = (r() * 2 - 1) * JET_LATERAL;
     const double back = JET_HALF * (1 - 2 * alongV);
-    const double y = range(reg_->jetAlt); const double speed = range(JET_SPEED);
-    const Col c = pick(reg_->jetLiveries);
+    const double y = range(reg_.jetAlt); const double speed = range(JET_SPEED);
+    const Col c = pick(reg_.jets);
     jets_.push_back({at.x - dx * back + dz * off, at.z - dz * back - dx * off, y, h, speed, 2 * JET_HALF * (1 - alongV), c});
   }
   // aircraft.ts:396 a straight track at `off` m to one side of the rider on a random bearing, its ends `half` m either way

@@ -1,0 +1,10 @@
+{
+  "birds": [
+    {"kind": "redMasked", "at": [37.8022, -122.4056], "radius": 140, "least": 2, "most": 3},
+    {"kind": "redMasked", "at": [37.7957, -122.3935], "radius": 120, "least": 1, "most": 2},
+    {"kind": "redMasked", "at": [37.8058, -122.4308], "radius": 150, "least": 1, "most": 2}
+  ],
+  "ponds": [
+    {"name": "the Botanical Garden's Waterfowl Pond", "at": [37.7683, -122.46999], "radius": 70, "times": 6}
+  ]
+}

@@ -26,11 +26,14 @@ def differences(base, own):
 
 
 CPP_ONLY = {"shops", "signs", "currency", "streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
-            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound", "furnitureSet", "flora", "wetBelow", "flags"}   # fields that the TypeScript game does not know
+            "traits", "modules", "air", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound", "furnitureSet", "flora", "wetBelow", "flags"}   # fields that the TypeScript game does not know
 
 
 def for_typescript(profile):
     out = {k: v for k, v in profile.items() if k not in CPP_ONLY}
+    for key, old in (("roadPaint", "fr"), ("viaduct", "iron"), ("signals", "fr")):   # the TypeScript calls these looks "paris"
+        if out.get(key) == old:
+            out[key] = "paris"
     out["pointFurniture"] = point_furniture(profile["furnitureSet"])
     return out
 

@@ -14,6 +14,7 @@ TUNE(int, S_CARS_NEAR, 6);        // so many cars with a place of their own; the
 TUNE(double, S_CAR_REACH, 90); TUNE(double, S_CAR_EDGE, 35); TUNE(double, S_BUSK_REACH, 55); TUNE(double, S_WATER_REACH, 90); TUNE(double, S_FALL_REACH, 110); TUNE(double, S_FOUNT_REACH, 60); TUNE(double, S_TRAIN_REACH, 90);
 TUNE(double, S_ZONE_STAY, 6);     // s a new kind of area must last before the beds turn to it
 TUNE(double, S_MUSIC_STAY, 90);   // s a song's kind of area must last before another song may come (nothing plays yet)
+TUNE(double, S_OCEAN_BELT, 3790);   // m inland from the open sea's coast: a shore here is the ocean's, not the bay's
 TUNE(double, S_SHORE_BAY, 90); TUNE(double, S_SHORE_RIVER, 45); TUNE(double, S_SHORE_FULL, 12);   // m from the water: no bay or river sound past this; full to FULL (they played as beds up to 240 m inland: "weird water noise that wasn't near water")
 TUNE(double, S_AWAY, .8); TUNE(double, S_AWAY_GAP, 5); TUNE(double, S_PASS, .7); TUNE(double, S_PASS_GAP, 9); TUNE(double, S_HORN, .5); TUNE(double, S_HORN_GAP, 50); TUNE(double, S_HORN_BUSY, 4);   // a car pulls away; one is heard passing; a horn, only in traffic: levels and s between two
 TUNE(double, S_DOG_GAP, 45); TUNE(double, S_WINGS_GAP, 14); TUNE(double, S_BELL_GAP, 40);
@@ -85,7 +86,7 @@ class Scene {
     }
     if (w.ocean[1] < w.ocean[2] && w.z > w.ocean[1] && w.z < w.ocean[2]) { const double d = std::max(0.0, w.x - w.ocean[0]); if (d < 260 && d < seaD_) seaD_ = d, sx_ = w.ocean[0], sz_ = w.z; }   // (the open sea is no area of the tiles: Ocean Beach runs straight north)
     double b = 0; for (const Mover& c : w.cars) { const double d = std::hypot(c.x - w.x, c.z - w.z); if (d < 130) b += (c.still ? .35 : .5 + c.speed / 14) * (1 - d / 130); } busy_ += (b - busy_) * .15;   // the traffic round here, seen over some seconds
-    const bool sf = w.water == "bay"; const std::string now = w.tunnel ? "tunnel" : sf && w.x < -5000 && seaD_ < 240 ? "ocean" : seaD_ < S_SHORE_BAY ? "bay" : waterD_ < S_SHORE_RIVER && !(sf && (parkD < 3 || w.park)) ? (sf ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
+    const bool bay = w.water == "bay", atSea = w.ocean[1] < w.ocean[2] && w.x < w.ocean[0] + S_OCEAN_BELT; const std::string now = w.tunnel ? "tunnel" : atSea && seaD_ < 240 ? "ocean" : seaD_ < S_SHORE_BAY ? "bay" : waterD_ < S_SHORE_RIVER && !(bay && (parkD < 3 || w.park)) ? (bay ? "bay" : "river") : woodD < 3 ? "wood" : cemD < 3 ? "cemetery" : parkD < 3 || w.park ? "park" : sqD < 3 ? "square" : w.width > 11 || busy_ > 9 ? "avenue" : w.width > 6.5 || busy_ > 3 ? "street" : "lane";
     if (zone.empty()) zone = now, zoneAt_ = w.t; if (now != next_) next_ = now, nextAt_ = w.t; if (next_ != zone && w.t - nextAt_ >= S_ZONE_STAY) zone = next_, zoneAt_ = w.t;
     if (auto z = zones.find(zone); z != zones.end() && !z->second.music.empty() && z->second.music != musicArea && w.t - musicAt_ >= S_MUSIC_STAY) musicArea = z->second.music, musicAt_ = w.t;
   }

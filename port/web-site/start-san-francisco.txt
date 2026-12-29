@@ -27,6 +27,8 @@ public/cities/san-francisco/post/places/zoo-herds.json
 public/cities/san-francisco/post/places/night-lights.json
 public/cities/san-francisco/post/places/calm-beaches.json
 public/cities/san-francisco/post/places/tunnel-styles.json
+public/cities/san-francisco/post/places/sky.json
+public/cities/san-francisco/post/places/wildlife.json
 src/city/styles.json
 port/data/landmarks/index.json
 data/appearance/specials.json

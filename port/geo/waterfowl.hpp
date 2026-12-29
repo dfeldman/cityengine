@@ -135,7 +135,7 @@ struct World {
   std::function<double(double, double)> pathGap;                // m to the edge of the nearest street or path
   std::function<bool(double, double)> loaded;
   std::function<bool(double)> sea;                              // is this level the Seine's or the Bay's
-  bool paris = false; std::function<double(double, double)> gift;   // more birds at some places (the Waterfowl Pond); null = 1
+  bool riverTown = false; std::function<double(double, double)> gift;   // more birds at some places (the Waterfowl Pond); null = 1
 };
 /** what a tile knows of its ponds and what lies round them; empty where it has no water */
 struct Tile {
@@ -169,14 +169,14 @@ struct Fowl {
   std::vector<Group> decide(int cx, int cz) {
     std::vector<Group> out; birds::Rng r((double)((uint32_t)(cx * 73856093) ^ (uint32_t)(cz * 19349663) ^ 0x5bd1e995u)); int n = 0; double wx = 0, wz = 0;
     for (int i = 0; i < 8; i++) for (int j = 0; j < 8; j++) { const double x = (cx + (i + .5) / 8) * CELL, z = (cz + (j + .5) / 8) * CELL; if (w.level(x, z)) { n++; wx = x; wz = z; } }
-    if (!n) return out; const double lv = *w.level(wx, wz); const bool sea = w.sea(lv); if (sea && w.paris) return out;
+    if (!n) return out; const double lv = *w.level(wx, wz); const bool sea = w.sea(lv); if (sea && w.riverTown) return out;
     const double body_ = body(wx, wz, 6000); areas[{cx, cz}] = body_; if (body_ < MIN_AREA) return out;
     if (body_ < 5900 && !sea) { int bank = 0; for (int k = 0; k < 16; k++) { const double dx = std::cos(k * .3927), dz = std::sin(k * .3927); double d = 0; while (d < 90 && w.level(wx + dx * d, wz + dz * d)) d += 1.5; for (double e : {1.5, 4.0, 7.0}) if (w.soft(wx + dx * (d + e), wz + dz * (d + e))) { bank++; break; } } if (bank < 5) return out; }   // a basin in paving is a fountain, a pond has green banks
     int dry = 0; for (int k = 0; k < 8; k++) dry += !w.level((cx + .5) * CELL + 55 * std::cos(k * .7854), (cz + .5) * CELL + 55 * std::sin(k * .7854)); if (sea && !dry) return out;
     const double gift = w.gift ? w.gift((cx + .5) * CELL, (cz + .5) * CELL) : 1; double want = PER_HA * n * 36 / 1e4 * (sea ? SHORE_SHARE : dry ? 1 : OPEN_SHARE) * gift; want = std::min(CELL_CAP * std::max(1.0, gift * .7), std::floor(want + r()));
     struct Mix { int what; double pond, lake; };   // the last three numbers of a kind of company: how likely on a pond, on a lake
-    static const Mix PARIS[] = {{0, 5, 5}, {1, 2.4, 1.6}, {2, 2, 3.2}, {3, 3, 1.4}, {4, .7, 1.2}, {5, .35, .7}, {6, .1, 1.3}}, SF[] = {{0, 5, 5}, {1, 2.4, 1.4}, {2, 2.6, 3.2}, {3, .3, .2}, {4, 1.6, 2.0}, {5, .04, .12}, {6, .2, .8}, {7, 1.0, 1.6}, {8, 1.4, 1.8}}, SEA[] = {{9, 2, 2}, {10, 3, 3}, {7, 1.5, 1.5}};
-    const Mix* M = sea ? SEA : w.paris ? PARIS : SF; const int nm = sea ? 3 : w.paris ? 7 : 9; const bool pond = body_ < 5900; int have = 0;
+    static const Mix RIVER[] = {{0, 5, 5}, {1, 2.4, 1.6}, {2, 2, 3.2}, {3, 3, 1.4}, {4, .7, 1.2}, {5, .35, .7}, {6, .1, 1.3}}, BAY[] = {{0, 5, 5}, {1, 2.4, 1.4}, {2, 2.6, 3.2}, {3, .3, .2}, {4, 1.6, 2.0}, {5, .04, .12}, {6, .2, .8}, {7, 1.0, 1.6}, {8, 1.4, 1.8}}, SEA[] = {{9, 2, 2}, {10, 3, 3}, {7, 1.5, 1.5}};
+    const Mix* M = sea ? SEA : w.riverTown ? RIVER : BAY; const int nm = sea ? 3 : w.riverTown ? 7 : 9; const bool pond = body_ < 5900; int have = 0;
     for (int guard = 0; have < want && guard < 14; guard++) { double sum = 0; for (int i = 0; i < nm; i++) sum += pond ? M[i].pond : M[i].lake; double q = r() * sum; int what = M[nm - 1].what; for (int i = 0; i < nm; i++) if ((q -= pond ? M[i].pond : M[i].lake) < 0) { what = M[i].what; break; }
       if (gift > 1) what = std::array<int, 9>{0, 4, 8, 2, 7, 1, 5, 3, 6}[(size_t)((cx * 4 + cz * 7 + guard) % 9 + 9) % 9];   // every kind in turn
       std::vector<int> who; const auto many = [&](int k, int lo, int hi) { for (int i = lo + (int)(r() * (hi - lo + 1)); i > 0; i--) who.push_back(k); };

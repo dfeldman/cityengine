@@ -57,7 +57,7 @@
     "terraces": true,
     "boulevardLamps": true
   },
-  "roadPaint": "paris",
+  "roadPaint": "fr",
   "crossings": "bands",
   "defaultLevels": {"residential": 7, "commercial": 7, "house": 2, "industrial": 2},
   "levelInference": {"maxLevels": 8},
@@ -65,7 +65,7 @@
   "streetSigns": "plaque",
   "roadSigns": {"catalogue": "fr", "parking": true},
   "awnings": 0.9,
-  "viaduct": "paris",
+  "viaduct": "iron",
   "brickStreets": {"names": [], "share": 0.08, "colour": [0.5, 0.37, 0.33]},
   "furnitureSet": {
     "works": "crowd-rails", "wayfinding": true, "props": "old-world", "plants": "classic", "metro": "guimard", "busStop": "glass-shelter", "tramStop": "glass-shelter", "fountain": "wallace", "kiosk": "green-dome",
@@ -75,7 +75,7 @@
     "treePit": "cast-grille", "cabinet": "double", "cabinetKerb": 0.85, "wildPosters": 1
   },
   "landmarkPlate": {"fill": "#e9e0cc", "text": "#2a2622"},
-  "signals": "paris",
+  "signals": "fr",
   "_note": "Paris. Cream limestone almost everywhere (Haussmann's city is one colour, and that colour is what makes it Paris), slate-blue zinc roofs and black ironwork. No lamp posts on the pavement edge: Paris street lamps hang from the buildings. Black bollards (potelets) line the narrow pavements to keep cars off them. Crossings are the passage piéton: broad white bands, wider apart than a zebra (crossings: bands).",
   "light": {
     "sunElevation": 44,
@@ -112,6 +112,27 @@
     "taxi": {"livery": "taxi-paris", "paints": [[0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.92, 0.92, 0.9], [0.92, 0.92, 0.9], [0.55, 0.56, 0.58], [0.3, 0.31, 0.33], [0.12, 0.16, 0.3]], "ownModel": false, "freeSign": [0.15, 0.85, 0.3], "takenSign": [0.9, 0.12, 0.1]}
   },
   "delivery": {"timeFactor": 1.8},
+  "air": {
+    "jetHeadings": [85, 85, 265, 265, 200, 20],
+    "jetAlt": [1500.0, 2600.0],
+    "propAlt": [700.0, 1200.0],
+    "propRate": 0.6,
+    "jets": [[0.06, 0.1, 0.34], [1.0, 0.42, 0.04], [0.06, 0.1, 0.34], [0.55, 0.06, 0.14], [0.1, 0.35, 0.6]],
+    "props": [[0.1, 0.2, 0.55], [0.75, 0.1, 0.1], [0.15, 0.15, 0.17]],
+    "helicopters": [[0.1, 0.16, 0.42], [0.82, 0.12, 0.08], [0.95, 0.78, 0.08], [0.15, 0.15, 0.17]],
+    "balloons": [[0.1, 0.22, 0.6], [0.85, 0.1, 0.12], [0.95, 0.8, 0.15], [0.2, 0.55, 0.3]],
+    "floatPlanes": [],
+    "flocks": [
+      {"name": "greylag", "count": [6, 14], "colour": [[0.5, 0.47, 0.42], [0.56, 0.51, 0.45]], "scale": 1.1, "speed": 16, "flap": 2.8, "vee": true},
+      {"name": "mallard", "count": [3, 7], "colour": [[0.45, 0.36, 0.27], [0.5, 0.42, 0.32], [0.3, 0.35, 0.3]], "scale": 0.65, "speed": 20, "flap": 5},
+      {"name": "crow", "count": [1, 2], "colour": [[0.07, 0.07, 0.08]], "scale": 0.55, "speed": 12, "flap": 3.5},
+      {"name": "gull", "count": [1, 3], "colour": [[0.8, 0.81, 0.83]], "scale": 0.6, "speed": 11, "flap": 3},
+      {"name": "pigeon", "count": [1, 5], "colour": [[0.45, 0.48, 0.55], [0.52, 0.54, 0.6]], "scale": 0.5, "speed": 17, "flap": 6},
+      {"name": "pigeon", "count": [1, 3], "colour": [[0.45, 0.48, 0.55], [0.52, 0.54, 0.6]], "scale": 0.5, "speed": 17, "flap": 6},
+      {"name": "swift", "count": [4, 12], "colour": [[0.12, 0.11, 0.11], [0.16, 0.14, 0.13]], "scale": 0.45, "speed": 24, "flap": 7},
+      {"name": "heron", "count": [1, 1], "colour": [[0.55, 0.57, 0.6]], "scale": 1.4, "speed": 11, "flap": 1.6}
+    ]
+  },
   "sound": {"bank": "paris"},
   "transit": {"stock": "metro", "tram": "tram"},
   "surface": {"pavement": "granite", "kerb": "granite", "grass": "lush", "setts": true, "stoneSquares": true, "stabilisedPaths": true, "cliffFaces": true},

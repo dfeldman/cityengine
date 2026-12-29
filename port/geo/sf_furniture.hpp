@@ -410,7 +410,7 @@ inline std::optional<SignalFor> signalFor(const std::optional<std::string>& styl
     if (mast) { r.model = &memoModel(std::string("fineMast|") + (yellow ? "y" : "b") + jsNumberToString(arm), [&] { return Model{"fineMast", [arm, yellow](MeshBuilder& o) { if (sgf::marks(o, arm, yellow ? sgf::YELLOW : sgf::BLACK)) return; usMast(o, arm, yellow ? sgf::YELLOW : sgf::BLACK); mirrorX(o); }, false, {}}; }); for (double x : mastHeads(arm)) r.lamps.push_back(lampsOf(-x, armY(arm, x) - 0.02, US_ARM_Z, US12)); }
     r.lamps.push_back(lampsOf(0, SF_HEAD_POST_Y, US_HEAD_Z, US12)); Lamp p; p.kind = "ped"; p.look = "us"; p.scale = SF_PED / US_PED_HALF; p.facing = ACROSS; for (double x : {-0.47, -0.47, 0.47}) { const V3 q = turn(US_PED_X, 0, ACROSS, {x * SF_PED, 0, 0.094}); p.at.push_back({q[0], SF_PED_AT, q[2]}); } r.lamps.push_back(p); mirrorX(r.lamps); return r;
   }
-  if (fineSignals && style && *style == "paris") {
+  if (fineSignals && style && *style == "fr") {
     using namespace sgf; Lamp p; p.kind = "ped"; p.look = "fr"; p.scale = FR_PED_LENS * 2 / 0.166; p.facing = ACROSS; for (double y : {FR_PED_D, -FR_PED_D}) { const V3 q = turn(FR_PED_X, 0, ACROSS, {0, 0, 0.077 + FR_PED_LENS * DOME + LAMP_OUT}); p.at.push_back({q[0], FR_PED + y, q[2]}); }
     SignalFor r{&fineParisM, {lampsOf(0, FR_HEAD, FR_HEAD_Z, FR200), lampsOf(0, FR_EYE, FR_EYE_Z, FR_SMALL), p}}; mirrorX(r.lamps); return r;
   }
@@ -423,7 +423,7 @@ inline std::optional<SignalFor> signalFor(const std::optional<std::string>& styl
     r.lamps.push_back(usPedLamps(-0.24, US_PED_Y, 0));
     return r;
   }
-  if (style && *style == "paris") {
+  if (style && *style == "fr") {
     const double rx = PARIS_REPEATER[0], ry = PARIS_REPEATER[1], rz = PARIS_REPEATER[2];
     return SignalFor{&parisSignalM, {vehicleLamps(0, PARIS_HEAD_Y, 0.1, PARIS_HEAD_SCALE), vehicleLamps(rx, ry, rz, PARIS_REPEATER_SCALE), frPedLamps(-0.16, 0)}};
   }

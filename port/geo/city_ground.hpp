@@ -260,7 +260,7 @@ inline const std::vector<std::vector<shore::ShorePoint>>& revetments(City& c, co
 inline void buildAreas(City& c, TileBuild& T) {
   const std::string& k = T.k;
   const double TILE = City::TILE, ktx = T.tx, ktz = T.tz;
-  const bool paris = c.profile->surface.stoneSquares, setts = c.profile->surface.setts;
+  const bool stoneSquares = c.profile->surface.stoneSquares, setts = c.profile->surface.setts;
   auto rank = [](const AreaIn& a) -> double {
     return a.top ? 1.2 : a.kind == "paved" || a.kind == "lot" ? 0 : a.kind == "sand" || a.kind == "dirt" ? 2 : a.beds ? 1.5 : a.kind == "grass" ? 1.6 : a.kind == "pitch" ? 1.7 : 1;
   };
@@ -318,7 +318,7 @@ inline void buildAreas(City& c, TileBuild& T) {
       }
     }
     bool walkInGarden = false;
-    if (a.kind == "paved" && !hasSurface && !a.brick && paris) {
+    if (a.kind == "paved" && !hasSurface && !a.brick && stoneSquares) {
       std::vector<Ring> ps;
       for (const AreaIn& p : areasHere) if (p.kind == "park") ps.push_back(ringOf(p.ring));
       int in = 0;
@@ -333,7 +333,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     V3c tint{}; const V3c* tintId = nullptr;
     if (a.tint) tint = *a.tint;
     else if (walkInGarden) tint = GARDEN_TINT("gravel");
-    else if (a.kind == "paved" && !hasSurface && !a.brick && paris) tint = PARIS_SQUARE;
+    else if (a.kind == "paved" && !hasSurface && !a.brick && stoneSquares) tint = PARIS_SQUARE;
     else if (hasSurface) tint = SURFACE_ON_PAGE(*a.surface);
     else if (a.kind == "sand") tint = SAND_ON_PAGE;
     else if (a.brick && c.profile->roads.brick) { const auto& col = c.profile->roads.brick->colour; tint = {col[0], col[1], col[2]}; }
@@ -354,7 +354,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     if (kind == 0) kind = pz != 0 ? plazaCode(pz) : 0;
     std::vector<Ring> rings{aring};
     for (const Flat& h : a.holes) rings.push_back(ringOf(h));
-    capPolygonWithHoles(*into, rings, 0.02, tint, kind, a.kind == "sand" || hasSurface ? 1 : a.kind == "paved" && paris ? 24 : 2.4,
+    capPolygonWithHoles(*into, rings, 0.02, tint, kind, a.kind == "sand" || hasSurface ? 1 : a.kind == "paved" && stoneSquares ? 24 : 2.4,
                         a.kind == "sand" ? jsMin(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE);
     if (pz == PLAZA_TYPE_setts && laid < 0 && !a.brick && setts::ON) { const int k = std::fmod(std::fabs(aring[0].x * 0.37 + aring[0].z * 0.73), 1.0) < setts::ARC_SHARE ? 2 : 3; for (size_t v = base; v < into->positions.size() / 3; v++) into->colors[v * 4 + 2] = setts::code(k); }
     if (hasSurface && *a.surface == "cobblestone" && setts::ON) { layPlazaUvs(*into, base, aring); for (size_t v = base; v < into->positions.size() / 3; v++) into->colors[v * 4 + 2] = setts::code(setts::street(c, aring[0].x, aring[0].z)); }

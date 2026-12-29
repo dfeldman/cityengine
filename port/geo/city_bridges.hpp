@@ -882,20 +882,20 @@ inline void metroViaduct(MeshBuilder& out, double id, const std::vector<Frame>& 
 struct ParisRail { const std::vector<XZ>* stations; const std::vector<std::vector<XZ>>* leaps; const std::vector<PackedRail>* twins; };
 
 // bridges.ts:~790 An elevated railway: a 0.6 m deck under the track, and a steel bent every 15 m.
-inline void railDeck(MeshBuilder& out, const PackedRail& r, Terrain& terrain, const Rgb& colour, const Rect* rect, const ParisRail* paris) {
+inline void railDeck(MeshBuilder& out, const PackedRail& r, Terrain& terrain, const Rgb& colour, const Rect* rect, const ParisRail* iron) {
   const std::vector<XZ> pts = unpackPoints(r.points);
   if (pts.size() < 2 || !r.heights) return;
   const std::vector<Frame> f = frames(pts, *r.heights);
-  if (paris && r.kind == "subway") {
+  if (iron && r.kind == "subway") {
     std::vector<Twin> tw;
-    if (paris->twins) for (const PackedRail& t : *paris->twins) {
+    if (iron->twins) for (const PackedRail& t : *iron->twins) {
       if (&t == &r || t.id == r.id || t.kind != "subway" || !t.bridge || !t.heights || t.points.size() < 4) continue;
       tw.push_back({t.id, frames(unpackPoints(t.points), *t.heights)});
     }
-    metroViaduct(out, r.id, f, terrain, rect, *paris->stations, *paris->leaps, tw);
+    metroViaduct(out, r.id, f, terrain, rect, *iron->stations, *iron->leaps, tw);
     return;
   }
-  if (paris) { parisViaduct(out, f, terrain, colour, rect, {}, *paris->leaps); return; }
+  if (iron) { parisViaduct(out, f, terrain, colour, rect, {}, *iron->leaps); return; }
   const double half = 2.2;
   auto mine = [&](double x, double z) { return mineIn(rect, x, z); };
   for (size_t i = 1; i < f.size();) {
@@ -1028,10 +1028,10 @@ inline void buildBridges(City& c, TileBuild& T) {
       return false;
     };
   };
-  const bool paris = c.profile->traits.quays, styled = c.profile->surface.footStyles;
+  const bool quays = c.profile->traits.quays, styled = c.profile->surface.footStyles;
   auto trackAt = [&](double x, double z, double r) { return c.trackNear(x, z, r); };
   std::vector<Raised> groundHere;
-  if (paris) for (const PackedEdge* o : near9) if (!o->foot && !o->tunnel && o->heights && !c.raisedIds.has(o->id))
+  if (quays) for (const PackedEdge* o : near9) if (!o->foot && !o->tunnel && o->heights && !c.raisedIds.has(o->id))
     groundHere.push_back({o->id, unpackPoints(o->points), *o->heights, o->width / 2 + jsMax(0.6, o->walk), 0});
   Pred3 onGroundStreet = [&](double x, double z, double y) {
     for (const Raised& o : groundHere) {
@@ -1125,7 +1125,7 @@ inline void buildBridges(City& c, TileBuild& T) {
   if (const auto* edges = c.edgesIn.find(k)) for (const PackedEdge& e : *edges) {
     if (!c.raisedIds.has(e.id) || e.authored) continue;
     LidOutline* lid = LID_TOP_GROUND && e.heights && e.kind != "steps" ? lidUnder(c, e) : nullptr;
-    const bool flush = !lid && paris && LID_TOP_GROUND && e.ramp && !e.bridge && !e.foot && e.heights && e.kind != "steps" && LID_FLUSH_RAMPS && c.flushRamp(e, true);
+    const bool flush = !lid && quays && LID_TOP_GROUND && e.ramp && !e.bridge && !e.foot && e.heights && e.kind != "steps" && LID_FLUSH_RAMPS && c.flushRamp(e, true);
     if (lid || flush) {
       const std::vector<CityPoint> pts = pts2(e.points);
       const std::string drawn = drawnSurface(e);
@@ -1154,7 +1154,7 @@ inline void buildBridges(City& c, TileBuild& T) {
       deckMarks.colors.insert(deckMarks.colors.end(), m.colors.begin(), m.colors.end());
       for (uint32_t ix : m.indices) deckMarks.indices.push_back(ix + n0);
     }
-    const double wide = paris && e.ramp ? c.bridgeWidthAt(e) : 0;
+    const double wide = quays && e.ramp ? c.bridgeWidthAt(e) : 0;
     // (coveredDecks is empty without landmarks: outsideCovers(e) is [e])
     // city.ts:6368: a way a hand-built model draws is still drawn where it runs on outside the model's footprint
     std::vector<PackedEdge> outside;
@@ -1169,10 +1169,10 @@ inline void buildBridges(City& c, TileBuild& T) {
       std::optional<double> dw; if (const double* w = c.deckWalk.find(e.id)) dw = *w;
       const bool elevated = e.name && c.profile->roads.elevatedWalks.count(*e.name);
       std::function<bool(double, double, double)> overRail;
-      if (paris && c.overTracks(e)) overRail = trackAt;
-      Pred3 gs = !paris ? Pred3() : e.foot ? footClear(e.id) : onGroundStreet;
+      if (quays && c.overTracks(e)) overRail = trackAt;
+      Pred3 gs = !quays ? Pred3() : e.foot ? footClear(e.id) : onGroundStreet;
       deck(decks, part, terrain, dw, riverDrop, e.bridge && c.structured(e), elevated, underDeck(e.id), besideOf(e.id), carriageOf(e.id), overRail,
-           paris ? &PARIS_DECK : nullptr, gs, carriage);
+           quays ? &PARIS_DECK : nullptr, gs, carriage);
     }
   }
   const auto railColour = hexRgb(c.profile->roads.elevatedRailColour);
@@ -1182,12 +1182,12 @@ inline void buildBridges(City& c, TileBuild& T) {
   static const std::vector<PackedRail> noRails;
   const std::vector<PackedRail>* tileRails = c.railsIn.find(k);
   if (!tileRails) tileRails = &noRails;
-  if (paris) {
+  if (quays) {
     for (auto& kv : c.railLeaps) leaps.push_back(kv.second);
     for (auto& kv : c.outlines) leaps.push_back(kv.second.ring);
     pv.twins = tileRails;
   }
-  for (const PackedRail& r : *tileRails) railDeck(decks, r, terrain, {railColour[0], railColour[1], railColour[2]}, &railRect, paris ? &pv : nullptr);
+  for (const PackedRail& r : *tileRails) railDeck(decks, r, terrain, {railColour[0], railColour[1], railColour[2]}, &railRect, c.profile->roads.viaduct == "iron" ? &pv : nullptr);
   if (DECK_WEDGES) for (const DeckEnd& a : deckEnds) for (const PackedEdge* o : near9) {
     if (!c.raisedIds.has(o->id) || o->authored || !o->heights || o->width < DECK_ROAD_WIDE || (double)o->id < a.id) continue;
     const std::vector<XZ> op = unpackPoints(o->points);

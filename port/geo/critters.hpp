@@ -962,13 +962,13 @@ TUNE(int, SITE_TRIES, 16); TUNE(int, COLONY_TRIES, 40);
 using Weights = std::vector<std::pair<std::string, double>>;   // insertion order matters (Object.entries)
 inline bool isSquirrel(const std::string& k) { return k == "squirrelSF" || k == "squirrelParis"; }
 /** critters.ts:82 WEIGHTS[region][site] */
-inline const Weights& weightsOf(bool paris, Site site) {
+inline const Weights& weightsOf(bool riverTown, Site site) {
   static const Weights P[4] = {{{"squirrelParis", 1}}, {{"squirrelParis", 6}, {"rabbit", 0.6}, {"redFox", 0.1}}, {{"squirrelParis", 4}, {"rabbit", 2}, {"redFox", 1.2}}, {{"rabbit", 4}, {"redFox", 1}, {"squirrelParis", 3}}};
   static const Weights S[4] = {{{"squirrelSF", 1}},
                                {{"squirrelSF", 6}, {"brushRabbit", 0.3}, {"coyote", 0.25}, {"grayFox", 0.1}},
                                {{"squirrelSF", 3.5}, {"brushRabbit", 1.2}, {"grayFox", 0.8}, {"coyote", 1}, {"redFox", 0.2}},
                                {{"brushRabbit", 2.5}, {"jackrabbit", 0.8}, {"coyote", 1.3}, {"grayFox", 0.5}, {"redFox", 0.2}, {"squirrelSF", 3.5}}};
-  return (paris ? P : S)[(int)site];
+  return (riverTown ? P : S)[(int)site];
 }
 /** critters.ts:96 VARIANTS: each kind's coats (preset keys) with their weights */
 inline const std::vector<std::pair<std::string, double>>& variantsOf(const std::string& kind) {
@@ -977,23 +977,18 @@ inline const std::vector<std::pair<std::string, double>>& variantsOf(const std::
     {"jackrabbit", {{"jackrabbit", 1}}}, {"redFox", {{"redFox", 1}}}, {"grayFox", {{"grayFox", 1}}}, {"coyote", {{"coyote", 1}}}};
   return V.at(kind);
 }
-struct Colony { const char* region; double lat, lon, r; int groupsLo, groupsHi; };
-/** critters.ts:117 the feral cats of Montmartre's and Père-Lachaise's cemeteries */
-inline const std::vector<Colony>& colonies() {
-  static const std::vector<Colony> c = {{"river-town", 48.88671, 2.33033, 220, 3, 5}, {"river-town", 48.86118, 2.39363, 320, 4, 6}};
-  return c;
-}
+using places::Wildlife;
+using Colony = Wildlife::Colony;
 inline double reachOf(const CritterSpec& s) { return s.habits.range + s.habits.flee[1] + WORLD_PAD; }
 
 class Critters {
  public:
   /** `dense`: every square has a group (?critters=1, for looking at them). `City` is birds.hpp's: its treesNear is the bake's trees (x, z, height) */
-  Critters(City city, const std::string& region, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), dense_(dense) {
+  Critters(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), colonies_(wildlife.cats), dense_(dense) {
     Projection proj(origin);
-    for (size_t i = 0; i < colonies().size(); i++) {
-      const Colony& c = colonies()[i];
-      if (region != c.region) continue;
-      const Point q = proj.toLocal({c.lat, c.lon});
+    for (size_t i = 0; i < colonies_.size(); i++) {
+      const Colony& c = colonies_[i];
+      const Point q = proj.toLocal(c.at);
       cols_.push_back({q.x, q.z, i});
     }
   }
@@ -1043,17 +1038,18 @@ class Critters {
   Drawer drawer_; std::vector<Group*> live_;
   double clock_ = 0, speed_ = 0, lastX_ = 0, lastZ_ = 0; bool haveLast_ = false;
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
-  bool paris() const { return region_ == "river-town"; }
+  std::vector<Colony> colonies_;
+  bool riverTown() const { return region_ == "river-town"; }
 
   // critters.ts:175 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them)
   void decide(double atx, double atz) {
     cells_.erase(std::remove_if(cells_.begin(), cells_.end(), [&](const Cell& c) { return jsHypot({(c.cx + 0.5) * CELL - atx, (c.cz + 0.5) * CELL - atz}) > FORGET; }), cells_.end());
     for (size_t i = 0; i < cols_.size(); i++) {
       const Col& col = cols_[i];
-      const double d = jsHypot({col.x - atx, col.z - atz}); const Colony& c = colonies()[col.idx];
+      const double d = jsHypot({col.x - atx, col.z - atz}); const Colony& c = colonies_[col.idx];
       auto it = std::find_if(colGroups_.begin(), colGroups_.end(), [&](const auto& kv) { return kv.first == i; });
-      if (d > FORGET + c.r) { if (it != colGroups_.end()) colGroups_.erase(it); }
-      else if (d < ACTIVE + c.r && it == colGroups_.end()) colGroups_.push_back({i, colony(col, (int)i)});
+      if (d > FORGET + c.radius) { if (it != colGroups_.end()) colGroups_.erase(it); }
+      else if (d < ACTIVE + c.radius && it == colGroups_.end()) colGroups_.push_back({i, colony(col, (int)i)});
     }
     pending_.clear();
     const int r = (int)std::ceil(ACTIVE / CELL);
@@ -1082,7 +1078,7 @@ class Critters {
 
   /** critters.ts:196 a square's groups (often none): the same every time it is decided */
   std::vector<Group> site(int cx, int cz) {
-    const uint32_t seed = (uint32_t)imul(cx, 83492791) ^ (uint32_t)imul(cz, 2654435761.0) ^ (paris() ? 0xc417u : 0x5c11u);
+    const uint32_t seed = (uint32_t)imul(cx, 83492791) ^ (uint32_t)imul(cz, 2654435761.0) ^ (riverTown() ? 0xc417u : 0x5c11u);
     Rng r((double)seed);
     const double x0 = cx * CELL, z0 = cz * CELL;
     std::vector<Group> out;
@@ -1137,16 +1133,16 @@ class Critters {
 
   /** critters.ts:236 a colony's groups */
   std::vector<Group> colony(const Col& col, int i) {
-    const Colony& c = colonies()[col.idx];
+    const Colony& c = colonies_[col.idx];
     const uint32_t seed = (uint32_t)(0xca75 + i * 7919);
     Rng r((double)seed);
-    const int want = c.groupsLo + (int)std::floor(r() * (c.groupsHi - c.groupsLo + 1));
+    const int want = c.least + (int)std::floor(r() * (c.most - c.least + 1));
     std::vector<Group> out;
     std::vector<std::pair<const CritterSpec*, double>> variants;
     for (const auto& kv : catCoats()) variants.push_back({preset(kv.first), kv.second});
     const CritterSpec* spec = variants[0].first;
     for (int k = 0; k < COLONY_TRIES && (int)out.size() < want; k++) {
-      const double a = r() * M_PI * 2, d = std::sqrt(r()) * c.r;
+      const double a = r() * M_PI * 2, d = std::sqrt(r()) * c.radius;
       const double hx = col.x + jsCos(a) * d, hz = col.z + jsSin(a) * d;
       bool near = false;
       for (const Group& g : out) if (jsHypot({g.x - hx, g.z - hz}) < APART) { near = true; break; }
@@ -1171,7 +1167,7 @@ class Critters {
   }
   std::string pick(Site zn, Rng& r, bool treed) {
     if (!asked().empty()) return asked()[std::min(asked().size() - 1, (size_t)(r() * asked().size()))];
-    const Weights& w = weightsOf(paris(), zn);
+    const Weights& w = weightsOf(riverTown(), zn);
     std::vector<std::pair<std::string, double>> all;
     for (const auto& kv : w) all.push_back({kv.first, treed || !isSquirrel(kv.first) ? kv.second : kv.second * SQUIRREL_BARE});
     double sum = 0; for (const auto& kv : all) sum += kv.second;

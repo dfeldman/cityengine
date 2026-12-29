@@ -15,7 +15,7 @@
   "profile": {
     "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park", "far-clusters"],
     "transit": {"cabin": {"name": "gondola", "top": "Salesforce Park", "bottom": "Salesforce Plaza"}},
-    "sound": {"ocean": [-8790, -8000, -1500]},
+    "sound": {"ocean": {"coast": -122.5119227, "south": 37.7211348, "north": 37.7795253}},
     "bike": {"frame": "#b8452c", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "KARL", "number": "1 906"}
   }
 }

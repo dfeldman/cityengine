@@ -13,6 +13,7 @@
 #include <string>
 #include "datafs.hpp"
 #include "post_files.hpp"
+#include "air.hpp"
 #include "buildings.hpp"
 #include "flags.hpp"
 #include "furniture.hpp"
@@ -65,6 +66,7 @@ struct Profile {
   profile::Nature nature;
   profile::Flora flora;
   profile::Sound sound;
+  profile::Air air;
   ParkStyle park;
 
   std::shared_ptr<const places::Places> placeFiles = std::make_shared<const places::Places>();
@@ -103,6 +105,7 @@ inline Profile parse(const Json& j) {
   parse(p.nature, j);
   parse(p.flora, j);
   parse(p.sound, j);
+  parse(p.air, j);
   parse(p.park, j);
   return p;
 }

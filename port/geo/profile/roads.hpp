@@ -13,11 +13,11 @@ struct BrickStreets {
 };
 
 struct Roads {
-  std::string paint;                       // "" = the United States' marks
+  std::string paint;                       // "" = the United States' marks, "fr"
   std::string crossings = "zebra";         // zebra, bands, continental
   std::string centreLine = "white";        // white, doubleYellow
-  std::string signals = "post";            // post, mastArm, paris
-  std::string viaduct;                     // the style of elevated rails; "" = plain
+  std::string signals = "post";            // post, mastArm, fr
+  std::string viaduct;                     // the style of elevated rails: "iron" (columns of stone and iron); "" = plain
   std::string elevatedRailColour = "#3a3d40";
   std::optional<BrickStreets> brick;
   std::set<std::string> elevatedWalks;     // names of the gardens and walks on old viaducts

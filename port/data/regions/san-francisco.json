@@ -68,6 +68,7 @@
     "zenith": [0.32, 0.5, 0.86],
     "horizon": [0.76, 0.84, 0.94]
   },
+  "air": {"airship": true},
   "sky": {"days": ["fair", "fog", "cirrus", "fair", "fog", "haze", "broken"]},
   "people": {
     "dogs": {"labrador": 4.0, "golden": 3.0, "jackRussell": 1.5, "dachshund": 1.5, "beagle": 1.5, "borderCollie": 2.0, "aussie": 2.5, "corgi": 2.0, "germanShepherd": 1.5, "husky": 1.5, "dalmatian": 0.6, "greyhound": 0.6, "rottweiler": 0.6, "newfoundland": 0.4, "mutt": 1.5},

@@ -17,6 +17,8 @@
 #include "places/night_lights.hpp"
 #include "places/calm_beaches.hpp"
 #include "places/tunnel_styles.hpp"
+#include "places/sky.hpp"
+#include "places/wildlife.hpp"
 #include "places/viewpoints.hpp"
 #include "places/ad_quarters.hpp"
 #include "places/rocks.hpp"
@@ -70,6 +72,8 @@ static void all(const Profile& p) {
   one<places::NightLights>(p, [](auto& l) { return l.places.size() + l.streets.size(); });
   one<places::CalmBeaches>(p, [](auto& l) { return l.beaches.size(); });
   one<places::TunnelStyles>(p, [](auto& l) { return l.tunnels.size(); });
+  one<places::Sky>(p, [](auto& l) { return l.heliports.size() + l.soaring.size() + l.seaRoute.size(); });
+  one<places::Wildlife>(p, [](auto& l) { return l.birds.size() + l.cats.size() + l.ponds.size(); });
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 

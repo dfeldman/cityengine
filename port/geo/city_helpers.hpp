@@ -234,10 +234,10 @@ inline double hashName(const std::string& n) {
 }
 
 // city.ts:402 a paved square's paving type
-inline double plazaType(bool paris, const Ring& ring) {
+inline double plazaType(bool stoneSquares, const Ring& ring) {
   if (FACADE_DETAIL == 0) return 0;
   if (PLAZA_FORCE != 0) return jsMax(0, PLAZA_FORCE);
-  if (!paris) return PLAZA_TYPE_concrete;
+  if (!stoneSquares) return PLAZA_TYPE_concrete;
   double area = 0, cx = 0, cz = 0;
   for (size_t i = 0, j = ring.size() - 1; i < ring.size(); j = i++) { area += ring[j].x * ring[i].z - ring[i].x * ring[j].z; cx += ring[i].x; cz += ring[i].z; }
   if (std::fabs(area) / 2 >= PLAZA_SLAB_M2) return PLAZA_TYPE_slabs;

@@ -316,7 +316,7 @@ struct SkyLife::Impl {
   }
   void makeBirds() {
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
-    birds.reset(new br::Birds(birdCity(), cd->profile->nature.wildlife, origin, envOn("GP_BIRDSDENSE")));
+    birds.reset(new br::Birds(birdCity(), cd->profile->nature.wildlife, cd->profile->places<geo::places::Wildlife>(), origin, envOn("GP_BIRDSDENSE")));
     birds->drawR = gq::cfg().birdDraw; birds->maxDraw = gq::cfg().birdCap; birds->cellsPerUpdate = 1; birds->town = BIRD_TOWN;   // one square decided a frame
     birdsMaxV = gq::cfg().birdCap;
     bshader.instantiate(); bshader->set_code(BIRD_SHADER);
@@ -384,8 +384,8 @@ struct SkyLife::Impl {
     for (size_t i = 0; i < s.idx.size(); i++) I[(int64_t)i] = (int32_t)s.idx[i];
     Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = Q; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); mesh->surface_set_material(0, mat); return mesh; }
   void makeFowl() {
-    namespace fw = geo::fowl; fland.reset(new fw::Land(TILE)); fw::World w; fland->fill(w); w.paris = cd->profile->nature.wildlife == "river-town"; w.sea = [](double l) { return l < (double)WATER_TOP.load() + .6; }; w.ground = [this](double x, double z) { return cd->heightAt(x, z) + LAND_UP; };
-    if (!w.paris) { const geo::LatLon at0 = cd->proj ? cd->proj->origin : geo::LatLon{}; const geo::Projection proj(at0); const auto p = proj.toLocal({37.7683, -122.46999}); w.gift = [p](double x, double z) { return std::hypot(x - p.x, z - p.z) < 70 ? 6.0 : 1.0; }; }   // the Botanical Garden's Waterfowl Pond
+    namespace fw = geo::fowl; fland.reset(new fw::Land(TILE)); fw::World w; fland->fill(w); w.riverTown = cd->profile->nature.wildlife == "river-town"; w.sea = [](double l) { return l < (double)WATER_TOP.load() + .6; }; w.ground = [this](double x, double z) { return cd->heightAt(x, z) + LAND_UP; };
+    if (const auto& ponds = cd->profile->places<geo::places::Wildlife>().ponds; !ponds.empty()) { const geo::LatLon at0 = cd->proj ? cd->proj->origin : geo::LatLon{}; const geo::Projection proj(at0); const auto p = proj.toLocal(ponds[0].at); w.gift = [p, r = ponds[0].radius, n = ponds[0].times](double x, double z) { return std::hypot(x - p.x, z - p.z) < r ? n : 1.0; }; }
     fowl.reset(new fw::Fowl(std::move(w))); Ref<Shader> sh; sh.instantiate(); sh->set_code(FOWL_SHADER); fkinds.resize(fw::KINDS);
     for (size_t i = 0; i < fw::KINDS; i++) { const fw::Kind& k = fw::kinds()[i]; const std::vector<uint8_t> px = fw::paintOf(k); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size()); Ref<Image> img = Image::create_from_data(256, 256, false, Image::FORMAT_RGBA8, d); img->generate_mipmaps();
       Ref<ShaderMaterial> mat; mat.instantiate(); mat->set_shader(sh); mat->set_shader_parameter("plume", ImageTexture::create_from_image(img)); mat->set_shader_parameter("headRest", Vector3(0, (float)k.neck, (float)k.headFwd));
@@ -437,7 +437,7 @@ struct SkyLife::Impl {
 
   void makeCritters() {
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
-    critters.reset(new cr::Critters(birdCity(), cd->profile->nature.wildlife, origin, envOn("GP_CRITTERSDENSE")));
+    critters.reset(new cr::Critters(birdCity(), cd->profile->nature.wildlife, cd->profile->places<geo::places::Wildlife>(), origin, envOn("GP_CRITTERSDENSE")));
     critters->drawR = gq::cfg().critterDraw; critters->maxDraw = gq::cfg().critterCap; critters->cellsPerUpdate = 1;   // one square decided a frame
     crittersMaxV = gq::cfg().critterCap;
     cshader.instantiate(); cshader->set_code(BIRD_SHADER);   // fur: the per-vertex coat times the animal's tint, as the birds' plumage
@@ -505,7 +505,7 @@ struct SkyLife::Impl {
     else { std::random_device rd; seed = (uint32_t)(rd() & 0x7fffffffu); }
     const double busy = std::getenv("GP_SKYBUSY") ? std::max(0.1, std::atof(std::getenv("GP_SKYBUSY"))) : 1.0;   // ?aircraft=N
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
-    air.reset(new ac::Aircraft(region, origin, [this](double x, double z) { return surfaceAt(x, z); }, busy, seed,
+    air.reset(new ac::Aircraft(*cd->profile, origin, [this](double x, double z) { return surfaceAt(x, z); }, busy, seed,
                                [this](double x, double z, double r) { return roofAt(x, z, r); }, gq::cfg().aircraftScale));
     for (int p = 0; p < ac::P_COUNT; p++) {
       const ac::Pool& pl = air->pool(p);

@@ -484,7 +484,7 @@ inline void furnitureS13(City& c, TileBuild& T, FurnitureOut& F) {
     std::vector<const Arm*> drive;
     for (const Arm& a : n.arms) if (!a.foot && a.half >= 3) drive.push_back(&a);
     if (!lit.count(id)) continue;
-    if (fineSignals && style && (*style == "paris" || *style == "mastArm")) {
+    if (fineSignals && style && (*style == "fr" || *style == "mastArm")) {
       // PORT-ONLY (signal_heads.hpp): a light looks at the drivers it stops. Paris: on their right at the stop line, nothing beyond; San Francisco: beyond the junction on their right, the arm
       // out over their lanes (at the line instead where a post cannot stand there). An arm nobody arrives by has none. The pedestrian head looks across the arm its pole stands on.
       const bool us = *style == "mastArm";

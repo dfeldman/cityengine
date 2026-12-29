@@ -132,7 +132,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   const bool downtown = c.profile->traits.downtownGrid; const int sfBays = downtown && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;   // (port) San Francisco: town.hpp
-  if ((c.profile->roads.paint != "paris" && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
+  if ((c.profile->roads.paint != "fr" && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
   static const std::set<std::string> KINDS{"residential", "tertiary", "secondary", "primary", "unclassified", "living_street"};
   if (!KINDS.count(e.kind)) return out;
   std::vector<double> sides = e.oneway ? (e.width >= 5.6 ? std::vector<double>{1} : std::vector<double>{}) : e.width >= 11.6 ? std::vector<double>{-1, 1} : std::vector<double>{};
@@ -284,7 +284,7 @@ inline void seamClip(const TileBuild& T, const SeamIds& S, MeshBuilder& b, size_
 // the section-wide state S4-S6 share (city.ts:4189-4239)
 struct RoadCtx {
   std::set<double> lights;
-  bool parisPaint = false;
+  bool frenchMarks = false;
   std::vector<PackedFurniture> busStops;
   std::vector<KerbRoad> kerbRoads;
   SeamIds seams;
@@ -389,7 +389,7 @@ inline void buildGroundEdges(City& c, TileBuild& T, RoadCtx& X) {
           if (dup) continue;
           X.zebras.push_back({cm.x, cm.z, a0, a1});
           if (setts::ON) {   // bumps for the blind where the crossing meets the pavement, both ends
-            const double L = jsOr1(jsHypot({a1.x - a0.x, a1.z - a0.z})), ux = (a1.x - a0.x) / L, uz = (a1.z - a0.z) / L, half = jsMax(0.8, jsMin(3.2, e.width) / 2); const V3c dots = X.parisPaint ? V3c{0.70, 0.69, 0.66} : V3c{0.72, 0.56, 0.12};
+            const double L = jsOr1(jsHypot({a1.x - a0.x, a1.z - a0.z})), ux = (a1.x - a0.x) / L, uz = (a1.z - a0.z) / L, half = jsMax(0.8, jsMin(3.2, e.width) / 2); const V3c dots = X.frenchMarks ? V3c{0.70, 0.69, 0.66} : V3c{0.72, 0.56, 0.12};
             for (int s : {-1, 1}) { const CityPoint p = s < 0 ? a0 : a1; const double d0 = s * 0.12, d1 = s * (0.12 + BUMPS_DEEP); const auto at = [&](double d, double o) { return V3{p.x + ux * d - uz * o, 0.064, p.z + uz * d + ux * o}; };
               const bool turn = s < 0; const V3 A = at(d0, -half), B = at(d1, -half), C = at(d1, half), D = at(d0, half); const V2 a{-half, 0}, b{-half, BUMPS_DEEP}, cc_{half, BUMPS_DEEP}, d{half, 0};
               if (turn) T.markings.quad({A, D, C, B}, {0, 1, 0}, {a, d, cc_, b}, dots, 20); else T.markings.quad({A, B, C, D}, {0, 1, 0}, {a, b, cc_, d}, dots, 20); }
@@ -453,7 +453,7 @@ inline void buildPads(City& c, TileBuild& T, RoadCtx& X) {
     const Junction& n = *np;
     std::vector<const Arm*> driving;
     for (const Arm& a : n.arms) if (!a.foot && a.half >= 3) driving.push_back(&a);
-    if (X.parisPaint && X.lights.count(id) && driving.size() >= 4) {
+    if (X.frenchMarks && X.lights.count(id) && driving.size() >= 4) {
       const Arm* main = driving[0];
       for (size_t i = 1; i < driving.size(); i++) if (driving[i]->half > main->half) main = driving[i];
       double mn = INFINITY;
@@ -619,10 +619,10 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
         dashedLine(T.markings, pts, 0, 0.063, 0.12, 3, 9);
       }
       const int bays_ = town_ && !e.bridge && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;
-      if (!X.parisPaint) for (double side : {-1.0, 1.0}) if (!(bays_ & (side < 0 ? 1 : 2))) { dashedLine(T.markings, pts, side * (e.width / 2 - 0.5), 0.063, 0.10, 1, 1); offsetNote(town::EDGE, pts, side * (e.width / 2 - 0.5)); }
+      if (!X.frenchMarks) for (double side : {-1.0, 1.0}) if (!(bays_ & (side < 0 ? 1 : 2))) { dashedLine(T.markings, pts, side * (e.width / 2 - 0.5), 0.063, 0.10, 1, 1); offsetNote(town::EDGE, pts, side * (e.width / 2 - 0.5)); }
       if (town_) townLines(c, T, e, pts, bays_);
     }
-    if (X.parisPaint) {
+    if (X.frenchMarks) {
       for (const PackedFurniture& f : X.busStops) {
         double bd = INFINITY, bs = 0, bside = 1, run = 0;
         for (size_t i = 1; i < pts.size(); i++) {
@@ -657,7 +657,7 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
         const int bit = q == 0 ? 1 : 2;
         const double side = q == 0 ? -1 : 1;
         if (!(e.busSide & bit)) continue;
-        if (!X.parisPaint) { townLane(T, pts, side * (e.width / 2 - 0.55 - W / 2), 0.058, W, BUS_RED, town_); continue; }
+        if (!X.frenchMarks) { townLane(T, pts, side * (e.width / 2 - 0.55 - W / 2), 0.058, W, BUS_RED, town_); continue; }
         dashedLine(T.markings, pts, side * (e.width / 2 - 0.55 - W), 0.064, 0.15, 1, 1);
         const double total = lengthOf(pts);
         const bool ahead = side < 0 || e.oneway;
@@ -834,8 +834,8 @@ inline TileBuild buildTile(City& c, const std::string& k) {
   X.lights = {};
   for (double id : c.lightsIn(k)) { X.lights.insert(id); c.lit.add(id); }
   c.litTiles.add(k);
-  X.parisPaint = c.profile->roads.paint == "paris";
-  if (X.parisPaint) if (const auto* l = c.pointsIn.find(k)) for (const PackedFurniture& f : *l) if (f.kind == "busstop") X.busStops.push_back(f);
+  X.frenchMarks = c.profile->roads.paint == "fr";
+  if (X.frenchMarks) if (const auto* l = c.pointsIn.find(k)) for (const PackedFurniture& f : *l) if (f.kind == "busstop") X.busStops.push_back(f);
   X.seams = seamIdsOf(c, T);
   for (const PackedEdge* n : T.aroundEdges) {
     if (n->foot || c.raisedIds.has(n->id)) continue;

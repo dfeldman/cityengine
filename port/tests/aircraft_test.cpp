@@ -7,6 +7,7 @@
 #include <fstream>
 #include "compare.hpp"
 #include "aircraft.hpp"
+#include "profile/profile.hpp"
 
 using namespace geo;
 namespace ac = geo::aircraft;
@@ -54,7 +55,7 @@ int main(int argc, char** argv) {
   static const char* POOLS[] = {"jet", "heli", "rotor", "sea", "prop", "light", "lprop", "airship", "balloon", "bird", "wingR", "wingL"};
   for (size_t si = 0; si < scs.size(); si++) {
     const Sc& sc = scs[si]; scen++;
-    ac::Aircraft a(sc.region, {sc.lat, sc.lon}, surfaceAt, sc.busy, sc.seed, sc.roof ? std::function<double(double, double, double)>(roofAt) : nullptr);
+    ac::Aircraft a(*profile::load(".", sc.region == "paris" ? "paris-centre" : "san-francisco"), {sc.lat, sc.lon}, surfaceAt, sc.busy, sc.seed, sc.roof ? std::function<double(double, double, double)>(roofAt) : nullptr);
     const long steps = (long)jsRound(sc.T / sc.dt), every = (long)jsRound(sc.every / sc.dt);
     std::vector<std::pair<long, std::string>> spawns;
     for (auto& p : sc.spawns) spawns.push_back({(long)jsRound(p.first / sc.dt), p.second});
