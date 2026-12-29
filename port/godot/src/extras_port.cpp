@@ -6,6 +6,7 @@
 #include "../../geo/fountain_pieces.hpp"
 #include "../../geo/beach_surf.hpp"
 
+#include <algorithm>
 #include <unordered_map>
 #include <cmath>
 #include <cstdlib>
@@ -131,14 +132,20 @@ static void raisePieces(geo::MeshBuilder& mb, const geo::fountains::Spec& s, geo
 }
 
 /** fountains.ts:223 the jets the city's list gives a landmark by its name (the Tuileries' octagon, Versailles' basins, place des Vosges).
- *  A builder redrawn here with jets of its own (the Concorde, Varsovie, Saint-Michel, the Innocents) needs none. */
+ *  Water a builder redrawn here draws itself (the Concorde: all of it; the Innocents: the jets, not the veils) is left out. */
 void ExtrasBuilder::appendLandmarkFountains(TileGround& out, const lmk::Output& lm, const std::string& name) {
   const auto [from, to] = I->atLandmark.equal_range(name);
   if (from == to || !I->doFountains) return;
-  for (const auto& w : lm.water)
-    if (w.kind == (int)geo::water::Feature::Jet || w.kind == (int)geo::water::Feature::Sheet) return;
+  using geo::fountains::Piece;
+  bool jets = false, sheets = false;
+  for (const auto& w : lm.water) jets |= w.kind == (int)geo::water::Feature::Jet, sheets |= w.kind == (int)geo::water::Feature::Sheet;
   geo::MeshBuilder mb;
-  for (auto it = from; it != to; ++it) raisePieces(mb, it->second, *I->city->terrain, lm.waterAt[0], lm.waterAt[1], lm.waterAt[2], lm.waterAt[3], lm.waterAt[4]);
+  for (auto it = from; it != to; ++it) {
+    geo::fountains::Spec s = it->second;
+    auto drawn = [&](const Piece& p) { return p.kind == Piece::Sheet || p.kind == Piece::Lip ? sheets : jets; };
+    s.pieces.erase(std::remove_if(s.pieces.begin(), s.pieces.end(), drawn), s.pieces.end());
+    raisePieces(mb, s, *I->city->terrain, lm.waterAt[0], lm.waterAt[1], lm.waterAt[2], lm.waterAt[3], lm.waterAt[4]);
+  }
   if (mb.indices.empty()) return;
   Part p;
   p.name = "fountain:" + name, p.mat = "fountain", p.pri = 2;
