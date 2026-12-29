@@ -3,7 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include "skinned_glb.hpp"
-#include "zoo_herds.hpp"
+#include "zoo_species.hpp"
 int main() {
   int checks = 0, bad = 0; auto ok = [&](bool b, const std::string& w) { checks++; if (!b) { bad++; std::printf("  FAIL %s\n", w.c_str()); } };
   for (const auto& sp : geo::zoo::species()) {

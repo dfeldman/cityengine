@@ -1,0 +1,13 @@
+{
+  "quarters": [
+    {"at": [48.8715, 2.332], "radius": 700, "topics": "stage style show"},
+    {"at": [48.87, 2.307], "radius": 900, "topics": "style show trip"},
+    {"at": [48.85, 2.345], "radius": 800, "topics": "show stage drink"},
+    {"at": [48.859, 2.36], "radius": 800, "topics": "show style food"},
+    {"at": [48.853, 2.372], "radius": 800, "topics": "stage drink bike"},
+    {"at": [48.886, 2.34], "radius": 900, "topics": "stage drink show"},
+    {"at": [48.8915, 2.24], "radius": 1300, "topics": "work trip home"},
+    {"at": [48.842, 2.295], "radius": 1500, "topics": "home care food"},
+    {"at": [48.865, 2.275], "radius": 1200, "topics": "style home care"}
+  ]
+}

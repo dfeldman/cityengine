@@ -326,8 +326,8 @@ struct Bed { std::vector<Point> ring; double x0, z0, x1, z1, seed, step; bool ri
 
 class GardenPlant {
  public:
-  GardenPlant(const Json& g, double tile, const Projection* proj = nullptr) : tile(tile) {
-    const std::vector<rose::FlowerRing> roseRings = rose::flowerRings(proj);  // garden.ts:447
+  GardenPlant(const Json& g, double tile, const Projection* proj = nullptr, const places::FlowerGardens* flowers = nullptr) : tile(tile) {
+    const std::vector<rose::FlowerRing> roseRings = rose::flowerRings(proj, flowers);  // garden.ts:447
     auto at = [&](double x, double z) { return City::keyAt(x, z); };
     int ri = 0;
     for (const Json& row : g["hedges"].a) {
@@ -703,7 +703,7 @@ inline gd::GardenPlant* gardenPlantOf(City& c) {
   auto it = m.find(&c);
   if (it == m.end()) {
     const Json& g = c.index["legacy"]["garden"];
-    it = m.emplace(&c, g.type == Json::Obj ? std::make_unique<gd::GardenPlant>(g, City::TILE, c.proj ? &*c.proj : nullptr) : nullptr).first;
+    it = m.emplace(&c, g.type == Json::Obj ? std::make_unique<gd::GardenPlant>(g, City::TILE, c.proj ? &*c.proj : nullptr, &c.profile->places<places::FlowerGardens>()) : nullptr).first;
   }
   return it->second.get();
 }

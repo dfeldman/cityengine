@@ -8,6 +8,7 @@
 #include <map>
 #include "compare.hpp"
 #include "cemeteries.hpp"
+#include "profile/profile.hpp"
 #include "layers.hpp"
 
 using namespace geo;
@@ -78,7 +79,7 @@ int main(int argc, char** argv) {
     if (sp.empty()) { fail(g["name"].s, "spec", "ring < 4"); continue; }
     const cm::Spec& spec = sp[0];
     const cm::World world = cm::worldFor(spec, proj, TILE, tileAt);
-    const cm::Layout L = cm::layout(spec, proj, world);
+    const cm::Layout L = cm::layout(spec, proj, world, profile::load(".", "paris-centre")->places<places::Cemeteries>());
     nCem++; nParts += (long)L.placed.size();
     const std::string nm = g["name"].s + " " + g["osm"].s;
     checks += 6;

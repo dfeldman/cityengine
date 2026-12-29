@@ -31,8 +31,9 @@ static int spotsTest(const std::string& city) {
   }
   const std::string region = index["region"].type == Json::Str ? index["region"].s : "paris";
   const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
-  const se::Weights acts = profile::load(".", region == "san-francisco" ? "san-francisco" : "paris-centre")->people.acts;
-  const std::vector<se::Hot> hot = se::hotsFor(region, proj);
+  const ProfilePtr home = profile::load(".", region == "san-francisco" ? "san-francisco" : "paris-centre");
+  const se::Weights acts = home->people.acts;
+  const std::vector<se::Hot> hot = se::hotsFor(home->places<places::Entertainers>(), proj);
   std::ifstream gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/street-entertainers-spots-" + city + ".jsonl");
   if (!gf) { std::printf("FAIL no golden\n"); return 1; }
   std::map<std::string, Json> want; Json why; std::string line;

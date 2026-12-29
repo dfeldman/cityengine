@@ -327,7 +327,7 @@ class City {
   std::vector<DryZone> dryZones;
   // city.ts:3377 gardenTiles(): the package's formal garden, filed by tile (null when the bake has none)
   GardenTiles* gardenTiles() {
-    if (!gardenFiled && index["legacy"]["garden"].type == Json::Obj) gardenFiled.reset(new GardenTiles(index["legacy"]["garden"], TILE, proj ? &*proj : nullptr));
+    if (!gardenFiled && index["legacy"]["garden"].type == Json::Obj) gardenFiled.reset(new GardenTiles(index["legacy"]["garden"], TILE, proj ? &*proj : nullptr, &profile->places<places::FlowerGardens>()));
     return gardenFiled.get();
   }
   std::unique_ptr<GardenTiles> gardenFiled;

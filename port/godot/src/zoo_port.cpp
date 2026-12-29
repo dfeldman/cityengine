@@ -21,7 +21,6 @@ namespace gz = geo::zoo;
 
 namespace gp {
 namespace {
-const bool DEER_ON = (geo::zoo::marinDeer = true);   // San Francisco's deer (geo/zoo.hpp allHerds)
 const bool GIVE_WAY_ON = (geo::zoo::giveWay = true);   // no walking on the spot behind another animal
 const bool SKIP_OFF_MAP_ON = (geo::zoo::skipOffMap = true);
 const bool KEEP_OFF_ON = (geo::zoo::keepOff = true);   // no giraffe through the roof, no deer on the trunk road
@@ -127,9 +126,9 @@ struct Menagerie {
 Menagerie* g_zoo = nullptr;   // replaced when the ride's root changes, never destroyed (as people_port.cpp's)
 }  // namespace
 
-void zooInit(Node3D* root, const std::string& repo, const geo::Projection& proj, const std::vector<geo::WaterBody>& water, geo::Terrain& terrain, double riverDrop) {
+void zooInit(Node3D* root, const std::string& repo, const geo::Projection& proj, const geo::places::ZooHerds& herds, const std::vector<geo::WaterBody>& water, geo::Terrain& terrain, double riverDrop) {
   if (!root) return; const double t0 = msNow(); if (g_zoo) g_zoo->join(); Menagerie* m = g_zoo = new Menagerie(); m->rootId = root->get_instance_id(); m->repo = repo; m->node = memnew(Node3D); m->node->set_name("zoo"); root->add_child(m->node); if (envSet("GP_NOZOO") || envSet("GP_NOEXTRAS")) return;
-  m->zoo = std::make_unique<gz::Zoo>(proj); m->fences.resize(m->zoo->pens.size()); geo::Terrain* t = &terrain; const auto lv = geo::waterLevels(water, [t](double x, double z) { return t->heightAt(x, z); }, riverDrop); std::vector<geo::WetBody> bodies;
+  m->zoo = std::make_unique<gz::Zoo>(proj, herds); m->fences.resize(m->zoo->pens.size()); geo::Terrain* t = &terrain; const auto lv = geo::waterLevels(water, [t](double x, double z) { return t->heightAt(x, z); }, riverDrop); std::vector<geo::WetBody> bodies;
   for (size_t i = 0; i < water.size(); i++) {   // game.ts:1153 zooWet, with the level the water is drawn at (city.ts:2687 waterLevelAt); only the bodies a paddock touches
     geo::WetBody b; b.x0 = b.z0 = INFINITY; b.x1 = b.z1 = -INFINITY; auto pts = [](const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t k = 0; k + 1 < f.size(); k += 2) o.push_back({f[k], f[k + 1]}); return o; }; b.ring = pts(water[i].ring); for (const auto& q : b.ring) { b.x0 = std::min(b.x0, q.x); b.x1 = std::max(b.x1, q.x); b.z0 = std::min(b.z0, q.z); b.z1 = std::max(b.z1, q.z); }
     bool near = false; for (const auto& p : m->zoo->pens) near = near || (p.x0 <= b.x1 && p.x1 >= b.x0 && p.z0 <= b.z1 && p.z1 >= b.z0); if (!near) continue; for (const auto& h : water[i].holes) b.holes.push_back(pts(h)); b.level = (water[i].level ? *water[i].level : lv[i]) + 0.03; bodies.push_back(std::move(b));

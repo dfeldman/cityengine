@@ -15,6 +15,14 @@
 #include "places/stations.hpp"
 #include "places/tours.hpp"
 #include "places/viewpoints.hpp"
+#include "places/ad_quarters.hpp"
+#include "places/rocks.hpp"
+#include "places/flower_gardens.hpp"
+#include "places/front_quarters.hpp"
+#include "places/zoo_herds.hpp"
+#include "places/shore_gardens.hpp"
+#include "places/cemeteries.hpp"
+#include "places/entertainers.hpp"
 #include "profile/profile.hpp"
 using namespace geo;
 
@@ -44,6 +52,14 @@ static void all(const Profile& p) {
   one<places::Stairs>(p, [](auto& l) { return l.streets.size(); });
   one<places::Stations>(p, [](auto& l) { return l.stations.size(); });
   one<places::Tours>(p, [](auto& l) { return l.tours.size() + l.sights.size() + l.notes.size(); });
+  one<places::AdQuarters>(p, [](auto& l) { return l.quarters.size(); });
+  one<places::Rocks>(p, [](auto& l) { return l.hills.size() + l.banks.size(); });
+  one<places::FlowerGardens>(p, [](auto& l) { return l.gardens.size(); });
+  one<places::FrontQuarters>(p, [](auto& l) { return l.boxes.size(); });
+  one<places::ZooHerds>(p, [](auto& l) { return l.herds.size(); });
+  one<places::ShoreGardens>(p, [](auto& l) { return l.gardens.size(); });
+  one<places::Cemeteries>(p, [](auto& l) { return l.keepOff.size(); });
+  one<places::Entertainers>(p, [](auto& l) { return l.hotspots.size(); });
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 

@@ -52,8 +52,8 @@ int main(int argc, char** argv) {
   Reader r(root, name); const auto ads = adsOf(root, r.set());
   if (mode == "make") {
     std::vector<ad_plan::Place> ps; std::string l; long tiles = 0; while (std::getline(std::cin, l)) { std::istringstream s(l); std::string w; s >> w; if (w == "TILES") { long n; s >> n; tiles += n; } if (w != "PLACE") continue; ad_plan::Place p; s >> p.x >> p.z >> p.family >> p.column >> p.rank; while (s >> w) p.kinds.push_back(w == "-" ? "" : w); ps.push_back(p); }
-    ad_plan::Plan p; p.build(ads, r.set(), r.lat0, r.lon0, ps); const std::string b = p.bytes(); std::ofstream(argv[3], std::ios::binary) << b;
-    ad_plan::Plan q; const bool ok = q.read(b, ads, r.set(), r.lat0, r.lon0) && q.bytes() == b; size_t big = 0; for (auto& s : p.spots) big = std::max(big, s.wear.size());
+    ad_plan::Plan p; p.quarters = r.cd.profile->places<places::AdQuarters>().quarters; p.build(ads, r.set(), r.lat0, r.lon0, ps); const std::string b = p.bytes(); std::ofstream(argv[3], std::ios::binary) << b;
+    ad_plan::Plan q; q.quarters = p.quarters; const bool ok = q.read(b, ads, r.set(), r.lat0, r.lon0) && q.bytes() == b; size_t big = 0; for (auto& s : p.spots) big = std::max(big, s.wear.size());
     std::map<std::string, int> rank; for (auto& w : ps) { char k[64]; std::snprintf(k, sizeof k, "%.1f %.1f %d ", w.x, w.z, (int)w.column); rank[k + w.family] = w.rank; } std::vector<Hang> all; for (auto& s : p.spots) { char k[64]; std::snprintf(k, sizeof k, "%.1f %.1f %d ", s.x, s.z, (int)s.column); for (int i : s.wear) all.push_back({s.x, s.z, i, rank[k + s.family]}); }
     std::printf("%s: %ld of %zu tiles, %zu places, at most %zu ads at one, %zu bytes, read back the same: %s\n", name.c_str(), tiles, r.avail.size(), p.spots.size(), big, b.size(), ok ? "yes" : "NO"); twice("whole city", all, ads); return ok && tiles == (long)r.avail.size() ? 0 : 1;
   }
@@ -66,7 +66,7 @@ int main(int argc, char** argv) {
     for (int i = 0; i <= 60; i++) { const double t = i / 60.0; const int cx = (int)std::floor((x0 + (x1 - x0) * t) / T), cz = (int)std::floor((z0 + (z1 - z0) * t) / T); for (int dz = -RIDE_TILES; dz <= RIDE_TILES; dz++) for (int dx = -RIDE_TILES; dx <= RIDE_TILES; dx++) if (std::pair<int, int> k{cx + dx, cz + dz}; q.avail.count(k) && seen.insert(k).second) way.push_back(k); }
     if (back) std::reverse(way.begin(), way.end());
     q.need({(int)std::floor((back ? x1 : x0) / T), (int)std::floor((back ? z1 : z0) / T)}, START_TILES);
-    ad_plan::Plan plan[2]; plan[0].build(ads, r.set(), r.lat0, r.lon0, q.cd.tiles); if (!plan[1].read(file, ads, r.set(), r.lat0, r.lon0)) { std::printf("the file is not a plan of these ads\n"); return 1; }
+    ad_plan::Plan plan[2]; for (auto& p : plan) p.quarters = q.cd.profile->places<places::AdQuarters>().quarters; plan[0].build(ads, r.set(), r.lat0, r.lon0, q.cd.tiles); if (!plan[1].read(file, ads, r.set(), r.lat0, r.lon0)) { std::printf("the file is not a plan of these ads\n"); return 1; }
     std::vector<Hang> hung[2];
     for (auto& w : way) { std::vector<XZ> cols; const auto fs = q.faces(w, cols);
       for (int p = 0; p < 2; p++) { ad_plan::Plan::Tile tile(plan[p]); std::set<std::string> once;

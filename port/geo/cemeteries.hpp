@@ -26,6 +26,7 @@
 #include "json.hpp"
 #include "mesh_builder.hpp"
 #include "package.hpp"
+#include "places/cemeteries.hpp"
 #include "projection.hpp"
 
 namespace geo {
@@ -33,8 +34,6 @@ namespace cemeteries {
 
 // ── tunables (cemeteries.ts:28) ──
 TUNE(double, NEAR, 450); TUNE(double, FAR, 750); TUNE(double, CLEAR, 0.9); TUNE(double, EDGE, 1.5);
-struct KeepOff { double lat, lon, r; };
-inline const std::vector<KeepOff>& KEEP_OFF() { static const std::vector<KeepOff> k = {{48.8382112, 2.3261303, 12.5}}; return k; }  // :36
 TUNE(double, PLATE, 0.13);  // :37
 TUNE(double, ROW_HALF, 0.45); TUNE(double, ROW_FACE, 0.15); TUNE(double, ROW_END, 0.6); TUNE(double, OCC, 0.5);  // :46-50
 TUNE(double, WAYS_PAD, 20);  // the `x0 - 20` window layout() keeps ways in; worldFor() reads the tiles that window touches
@@ -344,7 +343,7 @@ inline void outlineBox(const Spec& spec, const Projection& proj, double& x0, dou
 }
 
 /** :410 One.layout(): the parts of one cemetery with world (x, z), heading and scale */
-inline Layout layout(const Spec& spec, const Projection& proj, const World& world) {
+inline Layout layout(const Spec& spec, const Projection& proj, const World& world, const places::Cemeteries& list) {
   using std::vector;
   vector<XZ> ring;
   for (auto& p : spec.ring) { Point q = proj.toLocal({p.first, p.second}); ring.push_back({q.x, q.z}); }
@@ -352,7 +351,7 @@ inline Layout layout(const Spec& spec, const Projection& proj, const World& worl
   for (auto& h : spec.holes) { vector<XZ> hh; for (auto& p : h) { Point q = proj.toLocal({p.first, p.second}); hh.push_back({q.x, q.z}); } holes.push_back(hh); }
   struct KO { double x, z, r; };
   vector<KO> keepOff;
-  for (auto& k : KEEP_OFF()) { Point q = proj.toLocal({k.lat, k.lon}); keepOff.push_back({q.x, q.z, k.r}); }
+  for (const auto& k : list.keepOff) { Point q = proj.toLocal(k.at); keepOff.push_back({q.x, q.z, k.radius}); }
   double x0, x1, z0, z1;
   outlineBox(spec, proj, x0, x1, z0, z1);
   const Style* stp = styleOf(spec.style);

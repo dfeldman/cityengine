@@ -460,7 +460,9 @@ struct GroundBuilder {
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
     afficheCd = &cd; if (gq::cfg().affiches) try { if (afficheSet = cd.profile->words->pictures.posters; afficheSet.empty()) throw std::runtime_error("the language names no posters");
-      affichePage.load(cd.root, afficheSet); const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
+      affichePage.load(cd.root, afficheSet);
+      affichePage.plan.quarters = cd.profile->places<geo::places::AdQuarters>().quarters;
+      const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
       if (!geo::datafs::read(cd.root + "/port/assets/ad-plan-" + cd.city + ".bin", b) || !affichePage.plan.read(b, affichePage.ads, afficheSet, la, lo)) { std::fprintf(stderr, "[affiches] no plan of the whole city %s: ads may repeat\n", cd.city.c_str()); affichePage.plan.build(affichePage.ads, afficheSet, la, lo, cd.tiles); } } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
     try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }

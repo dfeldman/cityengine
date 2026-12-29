@@ -1,0 +1,17 @@
+{
+  "hotspots": [
+    {"name": "Pier 39 entrance", "at": [37.8085, -122.4098], "acts": ["statue", "juggler", "statue", "unicycle"], "radius": 35},
+    {"name": "Jefferson at Taylor", "at": [37.808, -122.4166], "acts": ["statue", "mime", "painter"], "radius": 30},
+    {"name": "Ghirardelli Square", "at": [37.8059, -122.4227], "acts": ["statue", "painter"], "radius": 30},
+    {"name": "Union Square", "at": [37.788, -122.4075], "acts": ["statue", "juggler", "painter", "mime"], "radius": 45},
+    {"name": "Powell turnaround", "at": [37.7847, -122.4078], "acts": ["mime", "juggler", "statue"], "radius": 30, "way": "Hallidie Plaza"},
+    {"name": "Ferry Building plaza", "at": [37.7954, -122.3938], "acts": ["juggler", "unicycle", "statue"], "radius": 45},
+    {"name": "Embarcadero Plaza", "at": [37.795, -122.3962], "acts": ["unicycle", "juggler", "slackline"], "radius": 50},
+    {"name": "Dolores Park", "at": [37.7596, -122.4269], "acts": ["slackline", "slackline", "juggler", "slackline"], "radius": 80},
+    {"name": "Washington Square", "at": [37.8008, -122.4102], "acts": ["slackline", "painter"], "radius": 50},
+    {"name": "Music Concourse", "at": [37.7708, -122.4686], "acts": ["juggler", "unicycle", "statue"], "radius": 50},
+    {"name": "Palace of Fine Arts", "at": [37.8029, -122.4484], "acts": ["painter", "painter"], "radius": 50},
+    {"name": "Alamo Square", "at": [37.7761, -122.4346], "acts": ["painter", "slackline"], "radius": 60},
+    {"name": "Crissy Field", "at": [37.8039, -122.4636], "acts": ["slackline", "unicycle"], "radius": 70}
+  ]
+}

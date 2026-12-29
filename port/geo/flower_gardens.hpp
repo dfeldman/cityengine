@@ -1,8 +1,9 @@
 // flower_gardens.hpp — src/render/flower-gardens.ts (complete bar gardenBuilder, which is a landmark's lat/lon wrapper): dahlias, tulips and irises on the
-// rose-bed grid, flowerBed / flowerBorder, layoutGarden, and the FLOWER_GARDENS list whose baked beds garden.ts plants. Line-by-line, tagged
+// rose-bed grid, flowerBed / flowerBorder, layoutGarden, and the gardens (flower-gardens.json) whose baked beds garden.ts plants. Line-by-line, tagged
 // `// flower-gardens.ts:N`. Golden: golden/roses.ts; test: tests/roses_test.cpp.
 #pragma once
 #include "roses.hpp"
+#include "places/flower_gardens.hpp"
 #include "projection.hpp"
 
 namespace geo {
@@ -161,39 +162,29 @@ inline std::function<void(MeshBuilder&)> gardenBuilder(double lat, double lon, c
   return [ring, o](MeshBuilder& out) { layoutGarden(out, ring, o); };
 }
 
-// :200 the gardens whose BAKED beds take a flower at runtime (garden.ts); lat/lon rings
-struct FlowerGarden { const char* name; Flower flower; std::vector<std::array<double, 2>> ring; std::vector<std::vector<std::array<double, 2>>> lawns; bool edgeLawns; };
-inline const std::vector<FlowerGarden>& FLOWER_GARDENS() {
-  static const std::vector<FlowerGarden> g = {
-  {"Musée Rodin: la Roseraie", Flower::Rose, {{48.85539, 2.315185}, {48.85539, 2.315731}, {48.85575, 2.315731}, {48.85575, 2.315185}}, {}, true},
-  {"Roseraie de Bagatelle", Flower::Rose, {{48.867146, 2.243211}, {48.867121, 2.243378}, {48.867038, 2.243404}, {48.866729, 2.24395}, {48.866752, 2.244143}, {48.866857, 2.244285}, {48.867091, 2.244818}, {48.867392, 2.244975}, {48.867503, 2.245095}, {48.867671, 2.244902}, {48.867838, 2.244617}, {48.867842, 2.244562}, {48.86786, 2.244563}, {48.867824, 2.244293}, {48.867785, 2.244177}, {48.867604, 2.243829}, {48.867693, 2.243756}, {48.867815, 2.243724}, {48.867437, 2.243379}}, {{{48.867284, 2.244096}, {48.867108, 2.243862}, {48.867042, 2.243976}, {48.867218, 2.24421}}}, false},
-  {"The Parc Floral de Vincennes: the Jardin des Tulipes", Flower::Tulip, {{48.838544, 2.446168}, {48.838516, 2.44618}, {48.838501, 2.446199}, {48.838496, 2.446204}, {48.838479, 2.446219}, {48.838554, 2.446388}, {48.838683, 2.446436}, {48.8387, 2.446471}, {48.838711, 2.44646}, {48.838794, 2.446372}, {48.838816, 2.446442}, {48.838819, 2.446448}, {48.838867, 2.446551}, {48.838949, 2.446464}, {48.839007, 2.446589}, {48.839091, 2.446499}, {48.8391, 2.446414}, {48.839021, 2.446233}, {48.838858, 2.446412}, {48.838809, 2.446292}, {48.838788, 2.446315}, {48.838776, 2.446328}, {48.83871, 2.446175}}, {}, false},
-  {"The Parc Floral de Vincennes: the Jardin des Dahlias", Flower::Dahlia, {{48.837841, 2.446022}, {48.837775, 2.446255}, {48.83781, 2.446279}, {48.837803, 2.446305}, {48.837865, 2.446347}, {48.837994, 2.446323}, {48.838134, 2.446349}, {48.838136, 2.446327}, {48.838339, 2.446329}, {48.838338, 2.4462}, {48.838419, 2.446201}, {48.838418, 2.446191}, {48.838418, 2.446168}, {48.83827, 2.446171}, {48.83827, 2.446147}, {48.838162, 2.446152}, {48.838162, 2.446104}, {48.837994, 2.44607}, {48.837988, 2.446045}, {48.837972, 2.446057}, {48.837936, 2.446026}, {48.837919, 2.446023}, {48.837908, 2.446066}}, {}, false},
-  {"Parc de Bagatelle: le Jardin des Iris", Flower::Iris, {{48.867478, 2.243045}, {48.867402, 2.243247}, {48.867419, 2.243253}, {48.867479, 2.243296}, {48.867615, 2.243411}, {48.86764, 2.243437}, {48.867657, 2.243437}, {48.867964, 2.243699}, {48.867988, 2.243721}, {48.868063, 2.243541}, {48.868048, 2.243529}}, {}, false},
-  };
-  return g;
-}
+// :200 the gardens whose BAKED beds take a flower at runtime (garden.ts): flower-gardens.json
+inline Flower flowerNamed(const std::string& n) { return n == "dahlia" ? Flower::Dahlia : n == "tulip" ? Flower::Tulip : n == "iris" ? Flower::Iris : Flower::Rose; }
 
 // garden.ts:447 roseRings: FLOWER_GARDENS' rings placed in the city's local frame (empty without a projection)
 struct FlowerRing { Flower flower; bool edgeLawns; std::vector<Point> ring; };
-inline std::vector<FlowerRing> flowerRings(const Projection* proj) {
+inline std::vector<FlowerRing> flowerRings(const Projection* proj, const places::FlowerGardens* list) {
   std::vector<FlowerRing> out;
-  if (!proj) return out;
-  for (const FlowerGarden& r : FLOWER_GARDENS()) {
-    FlowerRing fr{r.flower, r.edgeLawns, {}};
-    for (const auto& ll : r.ring) { const geo::Point p = proj->toLocal({ll[0], ll[1]}); fr.ring.push_back({p.x, p.z}); }
+  if (!proj || !list) return out;
+  for (const auto& r : list->gardens) {
+    FlowerRing fr{flowerNamed(r.flower), r.edgeLawns, {}};
+    for (const auto& ll : r.ring) { const geo::Point p = proj->toLocal(ll); fr.ring.push_back({p.x, p.z}); }
     out.push_back(std::move(fr));
   }
   return out;
 }
 // garden.ts:486 the gardens' own extra lawns, placed
-inline std::vector<std::vector<Point>> flowerLawns(const Projection* proj) {
+inline std::vector<std::vector<Point>> flowerLawns(const Projection* proj, const places::FlowerGardens* list) {
   std::vector<std::vector<Point>> out;
-  if (!proj) return out;
-  for (const FlowerGarden& r : FLOWER_GARDENS())
+  if (!proj || !list) return out;
+  for (const auto& r : list->gardens)
     for (const auto& l : r.lawns) {
       std::vector<Point> ring;
-      for (const auto& ll : l) { const geo::Point p = proj->toLocal({ll[0], ll[1]}); ring.push_back({p.x, p.z}); }
+      for (const auto& ll : l) { const geo::Point p = proj->toLocal(ll); ring.push_back({p.x, p.z}); }
       out.push_back(std::move(ring));
     }
   return out;

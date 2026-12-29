@@ -11,6 +11,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include "places/ad_quarters.hpp"
 #include "tile.hpp"
 namespace geo::ad_plan {
 constexpr double APART = 300, BESIDE = 60, FIND = 30, HERE = 1.5;                                    // metres: the same ad again, a neighbour, a piece of furniture moved to its kerb, a place of the plan file
@@ -20,13 +21,6 @@ constexpr int COLUMN_BIG = 3, COLUMN_SPARE = 14;   // a column's bills: three gr
 struct Ad { std::string family, kind, topic, id; };
 /** an ad place as the city is built: its faces' ads in the order they are asked for, by the kind each wants; rank: who chooses first */
 struct Place { double x, z; std::string family; bool column; int rank; std::vector<std::string> kinds; };
-struct Quarter { const char* city; double lat, lon, r; const char* topics; };
-inline const std::vector<Quarter>& quarters() { static const std::vector<Quarter> v{
-  {"sf", 37.7915, -122.3990, 900, "work drink style"}, {"sf", 37.7790, -122.4000, 1000, "work bike food"}, {"sf", 37.8065, -122.4150, 900, "trip food show"}, {"sf", 37.7600, -122.4180, 1000, "food stage bike"},
-  {"sf", 37.7785, -122.4200, 600, "stage show"}, {"sf", 37.7880, -122.4080, 450, "style stage"}, {"sf", 37.7700, -122.4470, 700, "stage show drink"}, {"sf", 37.7600, -122.4950, 2200, "home trip care"}, {"sf", 37.8000, -122.4370, 900, "care style trip"},
-  {"paris", 48.8715, 2.3320, 700, "stage style show"}, {"paris", 48.8700, 2.3070, 900, "style show trip"}, {"paris", 48.8500, 2.3450, 800, "show stage drink"}, {"paris", 48.8590, 2.3600, 800, "show style food"}, {"paris", 48.8530, 2.3720, 800, "stage drink bike"},
-  {"paris", 48.8860, 2.3400, 900, "stage drink show"}, {"paris", 48.8915, 2.2400, 1300, "work trip home"}, {"paris", 48.8420, 2.2950, 1500, "home care food"}, {"paris", 48.8650, 2.2750, 1200, "style home care"}};
-  return v; }
 inline uint32_t mix(uint32_t h) { h ^= h >> 16; h *= 0x85ebca6bu; h ^= h >> 13; h *= 0xc2b2ae35u; return h ^ (h >> 16); }
 inline uint32_t placeHash(double x, double z, uint32_t salt) { return mix(mix((uint32_t)std::lround(x * 2) * 2654435761u ^ (uint32_t)std::lround(z * 2)) + salt * 0x9e3779b1u); }
 
@@ -39,6 +33,7 @@ struct Hung {
   template <class F> void around(double x, double z, F f) const { for (int i = c(x) - 1; i <= c(x) + 1; i++) for (int j = c(z) - 1; j <= c(z) + 1; j++) if (auto s = sq.find({i, j}); s != sq.end()) for (const At& a : s->second) if (const double d = std::hypot(a.x - x, a.z - z); d < APART) f(a.ad, d); }
 };
 struct Plan {
+  std::vector<places::AdQuarters::Quarter> quarters;   // set before anything is chosen; start() keeps them
   std::vector<Ad> ads; std::string city; double lat0 = 0, lon0 = 0; Hung hung;
   struct Spot { double x, z; std::string family; std::vector<int> wear; bool column = false; }; std::vector<Spot> spots; bool whole = false; /* read from the city's file */ std::map<std::pair<int, int>, std::vector<int>> at;
 
@@ -48,7 +43,7 @@ struct Plan {
     const auto see = [&](int i, double d) { again[(size_t)i] = std::min(again[(size_t)i], d); if (d < BESIDE) { const double w = 1 - d / BESIDE; topic[ads[(size_t)i].topic] = std::max(topic[ads[(size_t)i].topic], w); kinds[ads[(size_t)i].kind] = std::max(kinds[ads[(size_t)i].kind], w); } };
     a.around(x, z, see); if (b) b->around(x, z, see);
     const double lat = lat0 + z / 110990 /* (z runs north) */, lon = lon0 + x / (111320 * std::cos(lat0 * 0.017453292519943295)); std::string like;
-    for (const Quarter& q : quarters()) if (city == q.city && std::hypot((lat - q.lat) * 110990, (lon - q.lon) * 111320 * std::cos(lat * 0.017453292519943295)) < q.r) { like = q.topics; break; }
+    for (const auto& q : quarters) if (std::hypot((lat - q.at.lat) * 110990, (lon - q.at.lon) * 111320 * std::cos(lat * 0.017453292519943295)) < q.radius) { like = q.topics; break; }
     int best = -1; double low = 1e18; const uint32_t h = placeHash(x, z, salt);
     for (size_t i = 0; i < ads.size(); i++) { const Ad& d = ads[i]; if (d.family != family) continue;
       const auto w = [](const std::map<std::string, double>& m, const std::string& k) { const auto it = m.find(k); return it == m.end() ? 0.0 : it->second; };

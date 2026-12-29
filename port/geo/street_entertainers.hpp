@@ -3,6 +3,7 @@
 // The bake (Babylon BakedVertexAnimation of the avatarkit body per act), the thin-instance pools and the CPU clear-ground rays (clear/TriGrid: scene meshes) belong to the caller:
 // godot/src/entertainers_port.cpp. Line-by-line port, `// street-entertainers.ts:N` tags, TS names kept. Compile with -ffp-contract=off.
 #pragma once
+#include "places/entertainers.hpp"
 #include "tune.hpp"
 #include <algorithm>
 #include <array>
@@ -103,50 +104,15 @@ inline double reachOf(Act act) { return act == unicycle ? UNI_R + 0.6 : act == s
 inline double roomOf(Act act) { return act == unicycle ? UNI_R + 1.5 : act == slackline ? SLACK_LEN / 2 + 1.2 : 2.5; }
 
 // ---- entertainer-spots.ts: the pitches
-struct Hotspot { const char* name; double lat, lon; std::vector<Act> acts; double r; const char* way; };   // r 0 = unset (30); way null = none
-inline const std::vector<Hotspot>& hotspotsOf(const std::string& region) {
-  static const std::vector<Hotspot> paris = {
-    {"Place du Tertre", 48.88650, 2.34075, {painter, painter, painter, painter, painter, mime}, 22, "Place du Tertre"},                                   // entertainer-spots.ts:15
-    {"Sacré-Cœur parvis", 48.88630, 2.34300, {statue, juggler}, 25, "Parvis du Sacré-Cœur"},                                  // :16
-    {"Piazza Beaubourg", 48.86060, 2.35170, {juggler, mime, statue, unicycle, painter}, 40, "Place Georges Pompidou"},                                    // :18
-    {"Parvis du Trocadéro", 48.86210, 2.28810, {statue, juggler, mime, statue}, 40, "Parvis des Droits de l'Homme"},                               // :20
-    {"Pont Saint-Louis", 48.85270, 2.35220, {juggler, unicycle}, 20, "Pont Saint-Louis"},                                                                 // :22
-    {"Parvis Notre-Dame", 48.85320, 2.34840, {statue, mime, juggler}, 45, "Parvis Notre-Dame - Place Jean-Paul II"},                                      // :23
-    {"Place Saint-Michel", 48.85330, 2.34390, {juggler, statue}, 25, "Place Saint-Michel"},                                                               // :24
-    {"Cour Napoléon", 48.86100, 2.33560, {statue, mime, statue}, 50, nullptr},                                                                     // :25
-    {"Pont des Arts", 48.85830, 2.33750, {painter, painter, juggler}, 25, "Pont des Arts"},                                                               // :26
-    {"Champ de Mars", 48.85560, 2.29850, {slackline, slackline, unicycle, juggler}, 70, nullptr},                                                         // :27
-    {"Place des Vosges", 48.85560, 2.36550, {painter, slackline}, 50, "Place des Vosges"},                                                                // :28
-    {"Canal Saint-Martin", 48.87130, 2.36500, {slackline, juggler}, 40, nullptr},                                                                         // :29
-    {"Parvis de la Défense", 48.89200, 2.23800, {statue, juggler, unicycle}, 60, nullptr},                                                         // :30
-    {"Place de la Concorde", 48.86560, 2.32120, {statue, juggler}, 60, nullptr},                                                                          // :31
-    {"Les Halles", 48.86200, 2.34550, {mime, juggler}, 40, nullptr},                                                                                      // :32
-  };
-  static const std::vector<Hotspot> sf = {
-    {"Pier 39 entrance", 37.80850, -122.40980, {statue, juggler, statue, unicycle}, 35, nullptr},                                                         // :35
-    {"Jefferson at Taylor", 37.80800, -122.41660, {statue, mime, painter}, 30, nullptr},                                                                  // :36
-    {"Ghirardelli Square", 37.80590, -122.42270, {statue, painter}, 30, nullptr},                                                                         // :37
-    {"Union Square", 37.78800, -122.40750, {statue, juggler, painter, mime}, 45, nullptr},                                                                // :38
-    {"Powell turnaround", 37.78470, -122.40780, {mime, juggler, statue}, 30, "Hallidie Plaza"},                                                           // :39
-    {"Ferry Building plaza", 37.79540, -122.39380, {juggler, unicycle, statue}, 45, nullptr},                                                             // :40
-    {"Embarcadero Plaza", 37.79500, -122.39620, {unicycle, juggler, slackline}, 50, nullptr},                                                             // :41
-    {"Dolores Park", 37.75960, -122.42690, {slackline, slackline, juggler, slackline}, 80, nullptr},                                                      // :42
-    {"Washington Square", 37.80080, -122.41020, {slackline, painter}, 50, nullptr},                                                                       // :43
-    {"Music Concourse", 37.77080, -122.46860, {juggler, unicycle, statue}, 50, nullptr},                                                                  // :44
-    {"Palace of Fine Arts", 37.80290, -122.44840, {painter, painter}, 50, nullptr},                                                                       // :45
-    {"Alamo Square", 37.77610, -122.43460, {painter, slackline}, 60, nullptr},                                                                            // :46
-    {"Crissy Field", 37.80390, -122.46360, {slackline, unicycle}, 70, nullptr},                                                                           // :47
-  };
-  static const std::vector<Hotspot> none;
-  return region == "paris" ? paris : region == "san-francisco" ? sf : none;
-}
 // :376 this.hot: the hotspots in local metres
 struct Hot { std::string name; double x, z; std::vector<Act> acts; double r; std::string way; bool hasWay; };
-inline std::vector<Hot> hotsFor(const std::string& region, const Projection& proj) {
+inline std::vector<Hot> hotsFor(const places::Entertainers& list, const Projection& proj) {
   std::vector<Hot> out;
-  for (const Hotspot& h : hotspotsOf(region)) {
-    const Point p = proj.toLocal({h.lat, h.lon});
-    out.push_back({h.name, p.x, p.z, h.acts, h.r != 0 ? h.r : 30, h.way ? h.way : "", h.way != nullptr});
+  for (const auto& h : list.hotspots) {
+    const Point p = proj.toLocal(h.at);
+    std::vector<Act> acts;
+    for (const std::string& a : h.acts) acts.push_back(actOf(a));
+    out.push_back({h.name, p.x, p.z, acts, h.radius != 0 ? h.radius : 30, h.way, !h.way.empty()});
   }
   return out;
 }

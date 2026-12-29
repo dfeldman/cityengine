@@ -1,0 +1,9 @@
+{
+  "_about": "old: 1st to 6th, the medieval streets; haussmann: the west; the Opera and the 9th",
+  "centre": [48.855, 2.347],
+  "quarters": [
+    {"kind": "old", "south": 48.8445, "north": 48.8685, "west": 2.3305, "east": 2.3695},
+    {"kind": "haussmann", "east": 2.3305},
+    {"kind": "haussmann", "south": 48.8685, "north": 48.8835, "east": 2.349}
+  ]
+}

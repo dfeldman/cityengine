@@ -7,6 +7,7 @@
 #include "compare.hpp"
 #include "garden_tiles.hpp"
 #include "garden_plant.hpp"
+#include "profile/profile.hpp"
 
 using namespace geo;
 static constexpr double EPS = 1e-9;
@@ -20,8 +21,9 @@ int main(int argc, char** argv) {
   const Json j = Json::parse(ss.str());
   const Projection proj({j["origin"]["lat"].n, j["origin"]["lon"].n});
   const Json& g = j["garden"];
-  GardenTiles gt(g, 200, &proj);
-  gd::GardenPlant gp(g, 200, &proj);
+  const ProfilePtr paris = profile::load(".", "paris-centre"); const auto& flowers = paris->places<places::FlowerGardens>();
+  GardenTiles gt(g, 200, &proj, &flowers);
+  gd::GardenPlant gp(g, 200, &proj, &flowers);
   int cases = 0, failed = 0, roseTris = 0;
   for (const Json& t : j["tiles"].a) {
     const double tx = t["tx"].n, tz = t["tz"].n;

@@ -56,7 +56,7 @@ struct CemeteriesBuilder::Impl {
         if (!txt.empty()) { try { td.reset(new geo::TileData(geo::adaptTile(geo::Json::parse(txt), idx))); } catch (...) {} }
         return (disk[k] = std::move(td)).get();
       });
-      c.L = cm::layout(c.spec, *proj, w);
+      c.L = cm::layout(c.spec, *proj, w, cd->profile->places<geo::places::Cemeteries>());
       for (size_t i = 0; i < c.L.placed.size(); i++) {
         const cm::Placed& p = c.L.placed[i];
         c.byTile[{(int)std::floor(p.x / TILE), (int)std::floor(p.z / TILE)}].push_back((uint32_t)i);

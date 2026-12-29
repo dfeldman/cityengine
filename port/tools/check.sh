@@ -40,7 +40,7 @@ fail=0
 [ -f port/golden/out/polygon_clipping.txt ] || npx vite-node port/golden/polygon-clipping.ts >/dev/null 2>&1  # polygon_clipping_test golden
 [ -f port/golden/out/transit.jsonl ] || npx vite-node port/golden/transit.ts >/dev/null 2>&1  # transit_test golden (reads the ferris and balloons mirrors in out/)
 [ -f port/golden/out/people.json ] || npx vite-node port/golden/people.ts >/dev/null 2>&1  # people_test golden
-[ -f port/golden/out/zoo.json ] || npx vite-node port/golden/zoo.ts >/dev/null 2>&1  # zoo_test golden (and geo/zoo_herds.hpp)
+[ -f port/golden/out/zoo.json ] || npx vite-node port/golden/zoo.ts >/dev/null 2>&1  # zoo_test golden 
 [ -f port/golden/out/players.json ] || npx vite-node port/golden/players.ts >/dev/null 2>&1  # players_test golden
 [ -f port/golden/out/holds.json ] || npx vite-node port/golden/holds.ts >/dev/null 2>&1  # holds_test golden (lounge clips, beachwear)
 [ -f port/golden/out/tour.jsonl ] || npx vite-node port/golden/tour.ts >/dev/null 2>&1  # tour_test golden

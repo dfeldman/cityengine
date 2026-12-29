@@ -1,0 +1,19 @@
+{
+  "hotspots": [
+    {"name": "Place du Tertre", "at": [48.8865, 2.34075], "acts": ["painter", "painter", "painter", "painter", "painter", "mime"], "radius": 22, "way": "Place du Tertre"},
+    {"name": "Sacré-Cœur parvis", "at": [48.8863, 2.343], "acts": ["statue", "juggler"], "radius": 25, "way": "Parvis du Sacré-Cœur"},
+    {"name": "Piazza Beaubourg", "at": [48.8606, 2.3517], "acts": ["juggler", "mime", "statue", "unicycle", "painter"], "radius": 40, "way": "Place Georges Pompidou"},
+    {"name": "Parvis du Trocadéro", "at": [48.8621, 2.2881], "acts": ["statue", "juggler", "mime", "statue"], "radius": 40, "way": "Parvis des Droits de l'Homme"},
+    {"name": "Pont Saint-Louis", "at": [48.8527, 2.3522], "acts": ["juggler", "unicycle"], "radius": 20, "way": "Pont Saint-Louis"},
+    {"name": "Parvis Notre-Dame", "at": [48.8532, 2.3484], "acts": ["statue", "mime", "juggler"], "radius": 45, "way": "Parvis Notre-Dame - Place Jean-Paul II"},
+    {"name": "Place Saint-Michel", "at": [48.8533, 2.3439], "acts": ["juggler", "statue"], "radius": 25, "way": "Place Saint-Michel"},
+    {"name": "Cour Napoléon", "at": [48.861, 2.3356], "acts": ["statue", "mime", "statue"], "radius": 50},
+    {"name": "Pont des Arts", "at": [48.8583, 2.3375], "acts": ["painter", "painter", "juggler"], "radius": 25, "way": "Pont des Arts"},
+    {"name": "Champ de Mars", "at": [48.8556, 2.2985], "acts": ["slackline", "slackline", "unicycle", "juggler"], "radius": 70},
+    {"name": "Place des Vosges", "at": [48.8556, 2.3655], "acts": ["painter", "slackline"], "radius": 50, "way": "Place des Vosges"},
+    {"name": "Canal Saint-Martin", "at": [48.8713, 2.365], "acts": ["slackline", "juggler"], "radius": 40},
+    {"name": "Parvis de la Défense", "at": [48.892, 2.238], "acts": ["statue", "juggler", "unicycle"], "radius": 60},
+    {"name": "Place de la Concorde", "at": [48.8656, 2.3212], "acts": ["statue", "juggler"], "radius": 60},
+    {"name": "Les Halles", "at": [48.862, 2.3455], "acts": ["mime", "juggler"], "radius": 40}
+  ]
+}

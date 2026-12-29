@@ -1,0 +1,11 @@
+{
+  "gardens": [
+    {"name": "Botanical Garden, the Waterfowl Pond", "style": "woodland", "at": [37.7683, -122.46999], "seen": true},
+    {"name": "Botanical Garden, south ponds", "style": "woodland", "at": [37.76654, -122.46854]},
+    {"name": "Stow Lake", "style": "woodland", "at": [37.76883, -122.47494]},
+    {"name": "Mallard Lake", "style": "woodland", "at": [37.76639, -122.4861]},
+    {"name": "Lily Pond by Fern Dell", "style": "woodland", "at": [37.77084, -122.46172]},
+    {"name": "Alvord Lake", "style": "english", "at": [37.76913, -122.45449]},
+    {"name": "Metson Lake", "style": "woodland", "at": [37.76715, -122.48942]}
+  ]
+}

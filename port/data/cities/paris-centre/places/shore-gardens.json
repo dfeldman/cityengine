@@ -1,0 +1,15 @@
+{
+  "gardens": [
+    {"name": "Parc Monceau, the Naumachie", "style": "english", "at": [48.87988, 2.31035], "seen": true},
+    {"name": "Buttes-Chaumont, the lake", "style": "english", "at": [48.87985, 2.38283], "seen": true},
+    {"name": "Bagatelle, pond by the Grand Rocher", "style": "english", "at": [48.87119, 2.24821]},
+    {"name": "Bagatelle, water-lily pond", "style": "english", "at": [48.87087, 2.24741]},
+    {"name": "Bagatelle, south pond", "style": "english", "at": [48.87017, 2.24762]},
+    {"name": "Albert-Kahn, the Japanese garden", "style": "japanese", "at": [48.84162, 2.22853]},
+    {"name": "Albert-Kahn, the marsh", "style": "woodland", "at": [48.84178, 2.22667]},
+    {"name": "Jardin des Plantes, alpine garden pond", "style": "alpine", "at": [48.84433, 2.3576]},
+    {"name": "Montsouris, the lake", "style": "english", "at": [48.82337, 2.33907]},
+    {"name": "Batignolles, the pond", "style": "english", "at": [48.88749, 2.31637]},
+    {"name": "Pre Catelan, stream", "style": "woodland", "at": [48.86538, 2.25192]}
+  ]
+}

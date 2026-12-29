@@ -73,7 +73,7 @@ void EntertainersBuilder::init(const geo::CityData& cd, geo::City& city) {
   m.cd = &cd; m.city = &city; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().entertainers && !envOn("GP_NOENTERTAINERS") && !envOn("GP_NOEXTRAS");
   m.acts = cd.profile->people.acts;
-  if (cd.proj) m.hot = se::hotsFor(cd.profile->id, *cd.proj);   // :376 this.hot: only when the package has an origin
+  if (cd.proj) m.hot = se::hotsFor(cd.profile->places<geo::places::Entertainers>(), *cd.proj);   // :376 this.hot: only when the package has an origin
 }
 
 void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

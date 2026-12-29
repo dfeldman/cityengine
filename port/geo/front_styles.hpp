@@ -9,6 +9,7 @@
 #include <string>
 #include <unordered_map>
 #include "facade.hpp"
+#include "places/front_quarters.hpp"
 #include "tile.hpp"
 #include "tune.hpp"
 
@@ -31,9 +32,9 @@ inline bool grandName(const std::string& n) {
   return false;
 }
 enum class Quarter { Haussmann, Old, Faubourg };
-inline Quarter quarterOf(double la, double lo) {
-  if (la > 48.8445 && la < 48.8685 && lo > 2.3305 && lo < 2.3695) return Quarter::Old;      // 1st to 6th: the medieval streets
-  if (lo < 2.3305 || (la > 48.8685 && la < 48.8835 && lo < 2.349)) return Quarter::Haussmann;   // the west, the Opera, the 9th
+inline Quarter quarterOf(const places::FrontQuarters& list, double la, double lo) {
+  for (const auto& b : list.boxes)
+    if (la > b.south && la < b.north && lo > b.west && lo < b.east) return b.old ? Quarter::Old : Quarter::Haussmann;
   return Quarter::Faubourg;
 }
 inline double segDist(double px, double pz, double ax, double az, double bx, double bz) {
@@ -54,8 +55,8 @@ inline bool onGrandStreet(const TileData& t, const Flat& ring) {
   return false;
 }
 
-/** the tile's Paris houses, their styles drawn again. `latLon(x, z)` -> {lat, lon}; `cityX/Z`: the Ile de la Cite in local metres. Returns how many changed. */
-template <class LL> inline int restyle(TileData& t, const LL& latLon, double cityX, double cityZ) {
+/** the tile's Paris houses, their styles drawn again. `latLon(x, z)` -> {lat, lon}; `cityX/Z`: the point the city grew from in local metres. Returns how many changed. */
+template <class LL> inline int restyle(TileData& t, const places::FrontQuarters& quarters, const LL& latLon, double cityX, double cityZ) {
   if (!FRONTS) return 0;
   struct House { double h = 0, lv = 0; bool grand = false; const PackedBuilding* b = nullptr; };
   std::unordered_map<long long, House> houses;   // a house of several parts is decided once
@@ -73,7 +74,7 @@ template <class LL> inline int restyle(TileData& t, const LL& latLon, double cit
   for (auto& [id, h] : houses) {
     if (h.lv > MAX_LEVELS || (h.lv > 0 ? h.lv < MIN_LEVELS : true && h.h < MIN_H) || (h.h > 0 && h.h < MIN_H)) continue;   // too low or too tall for a tenement
     const double x = h.b->ring[0], z = h.b->ring[1], d = std::hypot(x - cityX, z - cityZ); if (d > INSIDE_M) continue;
-    const auto ll = latLon(x, z); const Quarter q = quarterOf(ll.first, ll.second);
+    const auto ll = latLon(x, z); const Quarter q = quarterOf(quarters, ll.first, ll.second);
     if (!h.grand && d > OUTER_M && q != Quarter::Haussmann && hash01((double)id, 0xb41c) < BRICK_SHARE) { to[id] = "brick"; continue; }
     if (h.b->style == "haussmann") continue;
     const double share = h.grand ? GRAND_SHARE : q == Quarter::Haussmann ? QUARTER_SHARE : q == Quarter::Old ? OLD_SHARE : FAUBOURG_SHARE;

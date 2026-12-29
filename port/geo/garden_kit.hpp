@@ -10,6 +10,7 @@
 #include <unordered_map>
 #include <vector>
 #include "garden_parts.hpp"
+#include "places/shore_gardens.hpp"
 #include "tune.hpp"
 namespace geo { namespace garden {
 TUNE(double, DENSITY, 1);         // plants and stones, as a share of the rule's; 0: no garden kit at all; small machines 0.5
@@ -35,25 +36,7 @@ inline const Rule& rule(unsigned style) {
   static const Rule A{ALPINE, 2.4, 1.05, 0.12, 0.26, 0.10, 0.06, {{ROCK, BANK, 0.8, 9, 14, 4, true}, {GROUND, BANK, 0.4, 9, 20, 4, true}, {SHRUB, BANK, 1.5, 10, 9, 5, false}, {TREE, BANK, 5, 13, 0.4, 18, false}}};
   return style & JAPANESE ? J : style & ALPINE ? A : style & WOODLAND ? W : E;
 }
-struct Place { const char* city; const char* name; unsigned style; double lat, lon; bool seen; };   // lat, lon: by the water's edge or in the middle; the nearest outline within 60 m is taken. seen: looked at, on
-inline const std::vector<Place>& places() {
-  static const std::vector<Place> P = {
-    {"paris", "Parc Monceau, the Naumachie", ENGLISH, 48.87988, 2.31035, true},
-    {"sf", "Botanical Garden, the Waterfowl Pond", WOODLAND, 37.76830, -122.46999, true},
-    {"paris", "Buttes-Chaumont, the lake", ENGLISH, 48.87985, 2.38283, true},
-    {"paris", "Bagatelle, pond by the Grand Rocher", ENGLISH, 48.87119, 2.24821, false}, {"paris", "Bagatelle, water-lily pond", ENGLISH, 48.87087, 2.24741, false},
-    {"paris", "Bagatelle, south pond", ENGLISH, 48.87017, 2.24762, false},
-    {"paris", "Albert-Kahn, the Japanese garden", JAPANESE, 48.84162, 2.22853, false}, {"paris", "Albert-Kahn, the marsh", WOODLAND, 48.84178, 2.22667, false},
-    {"paris", "Jardin des Plantes, alpine garden pond", ALPINE, 48.84433, 2.35760, false},
-    {"paris", "Montsouris, the lake", ENGLISH, 48.82337, 2.33907, false},
-    {"paris", "Batignolles, the pond", ENGLISH, 48.88749, 2.31637, false},
-    {"paris", "Pre Catelan, stream", WOODLAND, 48.86538, 2.25192, false},
-    {"sf", "Botanical Garden, south ponds", WOODLAND, 37.76654, -122.46854, false},
-    {"sf", "Stow Lake", WOODLAND, 37.76883, -122.47494, false}, {"sf", "Mallard Lake", WOODLAND, 37.76639, -122.48610, false}, {"sf", "Lily Pond by Fern Dell", WOODLAND, 37.77084, -122.46172, false},
-    {"sf", "Alvord Lake", ENGLISH, 37.76913, -122.45449, false}, {"sf", "Metson Lake", WOODLAND, 37.76715, -122.48942, false},
-  };
-  return P;
-}
+inline unsigned styleNamed(const std::string& s) { return s == "japanese" ? JAPANESE : s == "woodland" ? WOODLAND : s == "alpine" ? ALPINE : ENGLISH; }   // places/shore_gardens.hpp
 struct Rnd { uint32_t s; double operator()() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return (s >> 8) / 16777216.0; } };
 inline Rnd seeded(double x, double z, int k) { uint32_t q = (uint32_t)(int32_t)std::floor(x * 16) * 73856093u ^ (uint32_t)(int32_t)std::floor(z * 16) * 19349663u ^ (uint32_t)k * 83492791u; q = (q ^ (q >> 15)) * 2246822519u; q ^= q >> 13; Rnd r{q | 1u}; r(); return r; }
 inline double noise1(double s, double len, double seed) {   // smooth 0..1 along the shore

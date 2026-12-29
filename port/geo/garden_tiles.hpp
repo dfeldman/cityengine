@@ -18,10 +18,10 @@ struct GardenFlat { Ring ring; std::string kind; };  // kind: gravel | lawn | be
 class GardenTiles {
  public:
   // garden.ts:446 `g` = the package's PackedGarden JSON (index.legacy.garden)
-  GardenTiles(const Json& g, double tile, const Projection* proj = nullptr) {
-    const std::vector<rose::FlowerRing> roseRings = rose::flowerRings(proj);  // garden.ts:447
+  GardenTiles(const Json& g, double tile, const Projection* proj = nullptr, const places::FlowerGardens* flowers = nullptr) {
+    const std::vector<rose::FlowerRing> roseRings = rose::flowerRings(proj, flowers);  // garden.ts:447
     // garden.ts:486 a rose garden's own lawns, laid like the plans' over their gravel
-    for (const Ring& ring : rose::flowerLawns(proj)) {
+    for (const Ring& ring : rose::flowerLawns(proj, flowers)) {
       double x0 = INFINITY, x1 = -INFINITY, z0 = INFINITY, z1 = -INFINITY;
       for (const P2& p : ring) { x0 = std::min(x0, p.x); x1 = std::max(x1, p.x); z0 = std::min(z0, p.z); z1 = std::max(z1, p.z); }
       for (double tz = std::floor(z0 / tile); tz <= std::floor(z1 / tile); tz++)
