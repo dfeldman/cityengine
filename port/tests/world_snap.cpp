@@ -21,6 +21,7 @@ extern "C" time_t time(time_t* t) {
 namespace {
 constexpr int QUICK = 6;             // tiles of a quick run
 constexpr double CLOCK_AT = 1000;    // s: where the ride's clock starts (clouds, water, flags)
+constexpr double REFRESH_S = 1;
 constexpr double WAIT_MOST_S = 120;  // for one tile, or for the city
 
 using Impl = RidePort::Impl;
@@ -210,7 +211,10 @@ int ride(const std::string& city, int seconds) {
     eng::clockStep(1.0 / perSecond);
     app::step(1.0 / perSecond);
     settle(r);
-    if (i == perSecond || i == seconds * perSecond) rideLines(r, i / perSecond);
+    if (i != perSecond && i != seconds * perSecond) continue;
+    eng::clockStep(REFRESH_S);  // (what is redrawn a few times a second, as the signals' lamps, is redrawn once more now that all is at rest)
+    settle(r);
+    rideLines(r, i / perSecond);
   }
   return 0;
 }
