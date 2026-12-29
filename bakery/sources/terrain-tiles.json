@@ -8,10 +8,10 @@
   "redistribute": true,
   "snapshots": {
     "2026-10": {
-      "accessed": "2026-10-29",
-      "tree": "55c7b1b69b9cb1f1d4614049e6e94c7d72d1725c0c85db5692cc0df23872978f",
-      "files": 195,
-      "bytes": 15353527
+      "accessed": "2026-11-05",
+      "tree": "3069288fdc699500c307b9eeb5778f01f8a6d443832926bc84485266ec57fb9f",
+      "files": 1221,
+      "bytes": 74818696
     }
   },
   "use": "2026-10"

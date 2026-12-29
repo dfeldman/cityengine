@@ -9,9 +9,9 @@
   "snapshots": {
     "2026-11": {
       "accessed": "2026-11-08",
-      "tree": "1ea5522dd109e0a9bafab7be330ca5dc619168b209d281d61af2ac197f7ccd11",
-      "files": 55,
-      "bytes": 32763004
+      "tree": "351e3ef5ed3b16ee10274e04773b60c63989d6a450838737fc89e8ae8311a067",
+      "files": 2233,
+      "bytes": 618400328
     }
   },
   "use": "2026-11"
