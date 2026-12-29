@@ -1,0 +1,19 @@
+{
+  "name": "sketchfab-civil-service-cars",
+  "what": "The civil service vehicle pack as downloaded: car10 to car19 of port/tools/cars/cars_unpack.py.",
+  "maker": "Comrade1280",
+  "license": "CC-BY-4.0",
+  "credit": "Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "399753b2f05103c0f3c0c4af18e79801585b4864379f7a860f21a5f092b1f1b9",
+      "files": 1,
+      "bytes": 55961824,
+      "note": "Licence, maker and address stand in the file itself."
+    }
+  },
+  "use": "2026-12-24"
+}

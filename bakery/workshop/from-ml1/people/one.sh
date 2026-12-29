@@ -1,0 +1,2 @@
+cd /scratch/ce/people-bake/port; export HOME=/scratch/ce/people-bake PEOPLE_SRC=/scratch/ce/people-bake/src/ PEOPLE_MH=/scratch/ce/people-bake/mh/; mkdir -p /scratch/ce/people-bake/t; cd /scratch/ce/people-bake/t; mkdir -p build/people-dress assets/people; ln -sfn ../port/tools tools
+for i in 19 14; do echo "== $i"; PIECES=1 nice ../port/build/dress-bake $i 2>&1 | grep 'piece of' | sed 's/ m from the arm//;s/ of it//;s/faces away from it/out/' | awk '{n=$3+0; d=$4+0; if (n>140 && d<.17) print}' | cut -c12-100 ; done

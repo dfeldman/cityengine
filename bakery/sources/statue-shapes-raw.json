@@ -1,0 +1,18 @@
+{
+  "name": "statue-shapes-raw",
+  "what": "Raw shapes (trel, huny: as the engine gave them) and closed skins (solid) of the statues made from second photographs, Foch, the Pont Neuf masks and the figures of the Bir-Hakeim and Mirabeau bridges.",
+  "maker": "CityEngine, with Trellis 2 and Hunyuan3D 2.1; after photographs, see commons-statue-photos",
+  "license": "CC-BY-SA-4.0",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-25": {
+      "accessed": "2026-12-25",
+      "tree": "8571d033996d290494089834fd93c378392d1c6a21a54d3deada174d8754f49d",
+      "files": 94,
+      "bytes": 6740063240,
+      "note": "Each keeps the licence of its photograph; the strictest is given. Nine raw shapes were left on the render machine for want of space (2.5 GB); their closed skins are here."
+    }
+  },
+  "use": "2026-12-25"
+}

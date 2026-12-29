@@ -1,0 +1,18 @@
+{
+  "name": "statue-photos-guided",
+  "what": "The hand-picked and cut photographs from which 201 statue models were made, and about.md with what was noted of each.",
+  "maker": "many; about.md beside each picture, where it was noted",
+  "license": "unknown",
+  "url": "https://commons.wikimedia.org",
+  "redistribute": false,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-13",
+      "tree": "66fcd709235c6235c7cbcf7698bda42e29f10a019ccaf1f3b0b67fa59cebfe59",
+      "files": 402,
+      "bytes": 159354641,
+      "note": "Most are CC BY, CC BY-SA or CC0 by about.md; for about 40 neither licence nor author is noted there, so do not pass on as a whole. The home folder in about.md is written OWNER."
+    }
+  },
+  "use": "2026-12"
+}

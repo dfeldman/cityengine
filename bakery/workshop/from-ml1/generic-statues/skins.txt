@@ -1,0 +1,21 @@
+p-gs-man-coat-huny {'closed': 253064, 'game': 7000, 'size': [0.324, 0.276, 1.002], 'raw': 166886}
+p-gs-man-cloak-huny {'closed': 300000, 'game': 7000, 'size': [0.369, 0.333, 1.002], 'raw': 213888}
+p-gs-man-orator-huny {'closed': 288948, 'game': 7000, 'size': [0.384, 0.291, 1.002], 'raw': 226750}
+p-gs-man-officer-huny {'closed': 263480, 'game': 7000, 'size': [0.359, 0.297, 1.002], 'raw': 170840}
+p-gs-man-modern-huny {'closed': 247016, 'game': 6500, 'size': [0.344, 0.306, 1.002], 'raw': 158754}
+p-gs-man-seated-huny {'closed': 300000, 'game': 8000, 'size': [0.543, 0.615, 1.002], 'raw': 409628}
+p-gs-woman-draped-huny {'closed': 254180, 'game': 7000, 'size': [0.306, 0.297, 1.002], 'raw': 186162}
+p-gs-woman-republic-huny {'closed': 252044, 'game': 7500, 'size': [0.336, 0.348, 1.0], 'raw': 161916}
+p-gs-woman-modern-huny {'closed': 238188, 'game': 6500, 'size': [0.273, 0.278, 1.002], 'raw': 151692}
+p-gs-equestrian-huny {'closed': 300000, 'game': 8000, 'size': [0.332, 0.876, 1.002], 'raw': 296954}
+p-gs-soldier-huny {'closed': 286124, 'game': 6998, 'size': [0.288, 0.527, 1.002], 'raw': 193364}
+p-gs-saint-staff-huny {'closed': 300000, 'game': 6500, 'size': [0.357, 0.315, 1.002], 'raw': 196246}
+p-gs-mother-child-huny {'closed': 248364, 'game': 7000, 'size': [0.328, 0.303, 1.002], 'raw': 158790}
+p-gs-group-two-huny {'closed': 300000, 'game': 8000, 'size': [0.539, 0.294, 1.002], 'raw': 325662}
+p-gs-child-hoop-huny {'closed': 276648, 'game': 6000, 'size': [0.371, 0.371, 1.002], 'raw': 172670}
+p-gs-bust-beard-huny {'closed': 300000, 'game': 6000, 'size': [0.594, 0.411, 1.002], 'raw': 250188}
+p-gs-bust-moustache-huny {'closed': 300000, 'game': 6000, 'size': [0.465, 0.642, 1.002], 'raw': 322520}
+p-gs-bust-old-huny {'closed': 300000, 'game': 6000, 'size': [0.554, 0.396, 1.002], 'raw': 238558}
+p-gs-bust-woman-huny {'closed': 300000, 'game': 6000, 'size': [0.476, 0.38, 1.002], 'raw': 227412}
+SHEETS 3 19 rows
+SKINSDONE 06:12

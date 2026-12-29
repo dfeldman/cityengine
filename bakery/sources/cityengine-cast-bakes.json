@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-cast-bakes",
+  "what": "The two bakes from which cast-before.bin of source cityengine-cast-before was put together: cast-dressed.bin (the people) and cast-run-clips.bin (gives only its clips run*).",
+  "maker": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+  "license": "CC-BY-4.0",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "f70e7cdb941949d87dd4380a8982a9c1cdd757cec300e8b46ace2686e8d4a839",
+      "files": 2,
+      "bytes": 39440424,
+      "note": "Checked: bakery/workshop/people-clips/addclips.py makes the same bytes from these two. The first one is the cast.bin the game had on 23 December 2026, 14:01."
+    }
+  },
+  "use": "2026-12-23"
+}

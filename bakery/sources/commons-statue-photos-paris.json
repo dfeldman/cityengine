@@ -1,0 +1,18 @@
+{
+  "name": "commons-statue-photos-paris",
+  "what": "The photograph from which each of 479 Paris statue models was made, and about.md with title, licence and author; chosen.json: which file for which model, also for source statue-photos-guided.",
+  "maker": "many; about.md beside each picture",
+  "license": "CC-BY-SA-4.0 AND CC-BY-SA-3.0 AND CC-BY-SA-2.5 AND CC-BY-SA-2.0 AND CC-BY-4.0 AND CC-BY-3.0 AND CC-BY-2.5 AND CC-BY-2.0 AND CC0-1.0 AND LicenseRef-GFDL AND LicenseRef-LicenceOuverte AND LicenseRef-PublicDomain",
+  "url": "https://commons.wikimedia.org",
+  "redistribute": true,
+  "snapshots": {
+    "2026-11": {
+      "accessed": "2026-11-30",
+      "tree": "9d51566275865fa97c26b433fd0c7f0b12d814e019842f0482bc9fd5b1d84998",
+      "files": 959,
+      "bytes": 589069723,
+      "note": "Only the photograph used. The home folder in about.md is written OWNER."
+    }
+  },
+  "use": "2026-11"
+}

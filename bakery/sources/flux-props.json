@@ -1,0 +1,18 @@
+{
+  "name": "flux-props",
+  "what": "The park and street props before fit.py: FLUX pictures (pic), cut-outs (cut), thinned shapes (game), painted ones (painted), and the raw and closed shapes that still exist (raw), for the props of the game.",
+  "maker": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "cd9192ef5787d7a32602ecd8b09d3be1595972bf54e3ac04e6e43419eaa92115",
+      "files": 457,
+      "bytes": 314268405,
+      "note": "Raw shapes: only of the second pictures (name ends in _2); the others were deleted. Riprap and chertbed come from port/tools/stones.py."
+    }
+  },
+  "use": "2026-12-24"
+}

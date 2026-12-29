@@ -1,0 +1,18 @@
+{
+  "name": "hunyuan-generic-statues-raw",
+  "what": "Raw and closed shapes of the 19 generic statues made on 25 December 2026, from the pictures of source flux-generic-statues.",
+  "maker": "CityEngine, with Hunyuan3D 2.1",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-25": {
+      "accessed": "2026-12-25",
+      "tree": "6bed9d2c85ac94bbe8f1d4f655c88620d6758c63bc447d8bf5b42ab48391ab09",
+      "files": 38,
+      "bytes": 203543892,
+      "note": "Those of the other gs-* statues, made with the props, were deleted."
+    }
+  },
+  "use": "2026-12-25"
+}

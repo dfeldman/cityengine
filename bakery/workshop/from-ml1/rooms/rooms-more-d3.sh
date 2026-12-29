@@ -1,0 +1,2 @@
+export SHOP_SCANS=/scratch/rooms/traced; B='nice -n 15 /scratch/blender/now/blender -b --factory-startup -P si/render.py -- --out=/scratch/rooms-more/d3 --threads=6 --max=99 --size=320x216 --spp=24'
+$B --city=paris --only=store0,church0,desks4; $B --city=sf --only=store0,church0; for c in paris sf; do nice -n 15 /scratch/blender/now/5.2/python/bin/python3.13 si/tone.py --in=/scratch/rooms-more/d3 --city=$c; done; echo ALLDONE

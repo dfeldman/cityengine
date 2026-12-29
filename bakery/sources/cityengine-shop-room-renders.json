@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-shop-room-renders",
+  "what": "The shop rooms as rendered by Blender Cycles and toned (all: the folder that tools/shop-interiors/pack.py read), and the unrounded light of those rendered from the second round on (npz, before tone.py).",
+  "maker": "CityEngine",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-25": {
+      "accessed": "2026-12-25",
+      "tree": "45bd66d4c6654959821f4ca2f873a313d6b9e4a3a43083e0897a2cf16847f739",
+      "files": 1091,
+      "bytes": 1449321297,
+      "note": "all: 244 rooms, 4 pictures each; its packed sheets on the render machine are byte for byte the french and american sheets of the game. The npz of the first round are gone. Order: bakery/workshop/from-ml1/README.md."
+    }
+  },
+  "use": "2026-12-25"
+}

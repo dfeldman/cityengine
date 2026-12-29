@@ -1,0 +1,18 @@
+{
+  "name": "flux-food",
+  "what": "The food of the delivery basket before finish.py: FLUX pictures (pic), cut-outs (cut), shapes thinned to at most 10,000 triangles (game) and painted (painted), for the 50 models of the game.",
+  "maker": "CityEngine, with FLUX.2 klein, Trellis 2 and Hunyuan3D 2.1",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "f43861ccb3e113cc9802dc11c27bf5b47bd3b3ddfc1e20722134f0e4345474d6",
+      "files": 206,
+      "bytes": 207038851,
+      "note": "The raw shapes were deleted after thinning. The file name says which engine made the shape (trel, huny); sourdough and tagine have both."
+    }
+  },
+  "use": "2026-12-24"
+}

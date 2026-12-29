@@ -1,0 +1,21 @@
+p-gs-man-coat-huny-1234.glb 89 s 3004720
+p-gs-man-cloak-huny-1234.glb 50 s 3850684
+p-gs-man-orator-huny-1234.glb 50 s 4082008
+p-gs-man-officer-huny-1234.glb 50 s 3075796
+p-gs-man-modern-huny-1234.glb 50 s 2858336
+p-gs-man-seated-huny-1234.glb 50 s 7374052
+p-gs-woman-draped-huny-1234.glb 50 s 3351592
+p-gs-woman-republic-huny-1234.glb 50 s 2915280
+p-gs-woman-modern-huny-1234.glb 50 s 2731200
+p-gs-equestrian-huny-1234.glb 50 s 5345640
+p-gs-soldier-huny-1234.glb 50 s 3481224
+p-gs-saint-staff-huny-1234.glb 50 s 3533196
+p-gs-mother-child-huny-1234.glb 50 s 2859040
+p-gs-group-two-huny-1234.glb 50 s 5862228
+p-gs-child-hoop-huny-1234.glb 50 s 3108712
+p-gs-bust-beard-huny-1234.glb 50 s 4504180
+p-gs-bust-moustache-huny-1234.glb 52 s 5806132
+p-gs-bust-old-huny-1234.glb 50 s 4294864
+p-gs-bust-woman-huny-1234.glb 50 s 4093972
+MODELSDONE 06:12
+MODELSDONE

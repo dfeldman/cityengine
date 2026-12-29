@@ -1,0 +1,32 @@
+photo Wed Dec 23 19:43:22 UTC 2026
+starting Modly's API.
+ready: http://127.0.0.1:8765 (models load on first use)
+  modly.service        enabled   active
+  API: up at http://127.0.0.1:8765; loaded: nothing
+  LLM: off
+  GPU: 9 MiB used of 12288 MiB
+  RAM: 104 GiB free of 113
+g-edouard7-trel-7.glb 218 s 158387752
+ALLDONE
+spike Wed Dec 23 22:01:30 UTC 2026
+arc-h768 {'seconds': 96.1, 'peak_mb': 8377, 'params': {'seed': 1234, 'num_inference_steps': 50, 'octree_resolution': 768}, 'notes': [], 'mb': 12.7}
+DONE 1871 s
+photo again, for later cut-outs Wed Dec 23 22:32:41 UTC 2026
+ALLDONE
+flux Wed Dec 23 22:32:41 UTC 2026
+  GPU: 9 MiB used of 12288 MiB
+  RAM: 92 GiB free of 113
+
+mode: off
+  strata               disabled  inactive
+  strata-abliterated   disabled  inactive
+  strata-fast          disabled  inactive
+  open-webui           disabled  inactive
+  modly                disabled  inactive
+  comfyui              disabled  inactive
+  vibevoice            disabled  inactive
+  acestep              disabled  inactive
+  ml1-hub              enabled   active
+  GPU: 9 MiB used of 12288 MiB
+  RAM: 94 GiB free of 113
+END Wed Dec 23 22:53:49 UTC 2026
