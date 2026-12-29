@@ -20,7 +20,7 @@ class Holes {
   Holes() = default;
   explicit Holes(std::shared_ptr<const File> f) : file(std::move(f)) {}
   Holes(const Holes& o) : file(o.file), own(o.own) {}          // (without the lists kept so far: `last` points into the other's)
-  Holes& operator=(const Holes& o) { if (this != &o) { file = o.file; own = o.own; tiles.clear(); last = nullptr; } return *this; }
+  Holes& operator=(const Holes& o) { if (this != &o) { file = o.file; own = o.own; tiles.clear(); last = nullptr; ex0 = ex1 = ez0 = ez1 = 0; } return *this; }
 
   /** one that is in no file (tests) */
   void add(Surface s) { s.kind = Kind::Hole; s.box(); own.push_back(std::make_shared<const Surface>(std::move(s))); }
@@ -73,9 +73,21 @@ class Holes {
     return false;
   }
 
+  /** does the box of one of the file's meet this box? (no list made: asked at every step of a rider) */
+  bool meets(double x0, double z0, double x1, double z1) const {
+    if (x0 >= ex0 && x1 < ex1 && z0 >= ez0 && z1 < ez1) return false;   // (still in the tile last found without one)
+    const double T = file->tile();
+    const int a0 = (int)std::floor(x0 / T), a1 = (int)std::floor(x1 / T), b0 = (int)std::floor(z0 / T), b1 = (int)std::floor(z1 / T);
+    if (a0 == a1 && b0 == b1 && tile(a0, b0).empty()) { ex0 = a0 * T; ex1 = ex0 + T; ez0 = b0 * T; ez1 = ez0 + T; return false; }
+    for (int a = a0; a <= a1; a++)
+      for (int b = b0; b <= b1; b++)
+        for (const auto& s : tile(a, b)) if (!(s->x1 < x0 || s->x0 > x1 || s->z1 < z0 || s->z0 > z1)) return true;
+    return false;
+  }
+
   /** every side of a rim within R of a place: fn(ax, az, bx, bz, px, pz, distance, floor), p the nearest point */
   template <class F> void rims(double x, double z, double R, F&& fn) const {
-    if (own.empty() && (!HOLES || !file || file->empty())) return;
+    if (own.empty() && (!HOLES || !file || file->empty() || !meets(x - R, z - R, x + R, z + R))) return;   // (the way out where none is near)
     for (const auto& s : in(x - R, z - R, x + R, z + R)) for (const auto& r : s->rings)
       for (size_t n = r.size(), i = 0, j = n - 2; i < n; j = i, i += 2) {
         const double ax = s->x + r[j], az = s->z + r[j + 1], bx = s->x + r[i], bz = s->z + r[i + 1];
@@ -87,6 +99,7 @@ class Holes {
 
  private:
   std::shared_ptr<const File> file; List own;
+  mutable double ex0 = 0, ex1 = 0, ez0 = 0, ez1 = 0;
   mutable std::unordered_map<int64_t, List> tiles; mutable int64_t lastKey = 0; mutable const List* last = nullptr;
   const List& tile(int a, int b) const {
     const int64_t key = ((int64_t)a << 32) ^ (uint32_t)b;
