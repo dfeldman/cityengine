@@ -28,4 +28,5 @@ Header in geo/profile + member and parse line in profile.hpp; value in data; top
 ## Traps
 - `public/cities` is ONE folder for both worktrees. city_profile run in one drops the keys that only the other knows. It happened on 29 Dec: `origin` and `places` of port-b were lost for a while and put back by hand, the file is now the union. Until both branches are merged, whoever runs it must put the other's keys back; after the merge run it once.
 - world-snap baseline: saved at the commit before the first field. A check now lists 10 changed `region:` keys a city (8 new, `origin` and `places` depending on who wrote last); anything else is a real difference. Not covered by it: cloud of the day, lamp warmth, UI texts, how the bicycle and taxis look.
+- `sims:signal_lamps` in San Francisco's ride-10s differed once in a full check (both cities at once), then was equal in three single runs: it seems to depend on timing; cause not looked for.
 - Do not edit headers while a build runs. Lines are very long: cut every grep.

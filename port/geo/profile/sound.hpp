@@ -6,7 +6,7 @@ namespace geo {
 namespace profile {
 
 struct Sound {
-  std::string bank = "sf";                 // assets/sound: "paris" or "sf"
+  std::string bank;                        // a folder name of the sound assets; "" = none chosen
 };
 
 inline void parse(Sound& s, const Json& j) { take(j["sound"], "bank", s.bank); }

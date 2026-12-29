@@ -80,5 +80,5 @@
     "taxi": {"livery": "taxi", "paints": [], "ownModel": true, "freeSign": [1.0, 0.93, 0.7], "takenSign": [0.62, 0.6, 0.52]}
   },
   "delivery": {"timeFactor": 1},
-  "sound": {"bank": "sf"}
+  "sound": {"bank": ""}
 }
