@@ -1,0 +1,149 @@
+# What is left of the runtime (29 December 2026)
+The only list of open runtime work. The bake is redone after this page is empty (owner, 29 December). Tick by deleting the line; new finds go here.
+Inside a group the worst for a rider on a trainer comes first. Size S (an hour or two), M (one helper), L (several).
+**[?]** = not checked: the source says it is open, nobody has looked again since. No mark: seen in the code, or in a later note or commit, on 29 December.
+**[O]** = needs the owner. Sources: T = the old TODO.md (`git show 4080c264:port/TODO.md`), D = DREGS, OL = OWNER-LIST, CK = CHECKLIST, CM = CITY-MODULES-LEFT, SF = SURFACES, P = PARITY, LN = LOOK-NOTES, SO = SOUND, SH = engine/shaders/README. `notes/x` = build/live/notes/x.md (on the Mac, not in git).
+
+## Ten to do first
+1. A long hands-off soak in both cities, past everything new at the kerb: nothing since 25 December was ridden for long, and a stuck rider is the worst fault there is.
+2. Low walls, park railings and seawall against the rider: he could ride through some and stuck at others; the cures of 24 December were only counted by test rides.
+3. Rider or camera under the road on steep San Francisco streets: the whole picture breaks at speed, downhill.
+4. Bike console and HUD: the unit follows the city, and the numbers must be read from 1 m by a sweating rider; cheap, and seen on every ride.
+5. Raised roads: wedges where two ways meet, road drawn above the wheels: under the wheels, in the centre of the view.
+6. Paris banks painted as stone wall with torn tops ("sand dune"), about 111 places: the largest ugly thing along the Seine.
+7. Delivery times and sight cards: hands-off rides should earn 4 to 5 stars, and 21 of 96 cards name a sight that never shows.
+8. The known fails of the tests (116): until they are cured or dropped, no other item can be proven not to break something.
+9. Frame time again on a quiet Mac, full quality, both cities: one ride gave p95 40 -> 53 ms and nobody has settled it.
+10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
+
+## 1. Faults the rider sees (37)
+- [?] Hands-off soak in both cities past works, bins, pots, boards, fences, low walls: no stop over 15 s, no contact | M | T
+- Low walls (geo/bank_edge.hpp), park railings, seawall: ridden through, or stuck 6 s at a retaining wall in 10 of 350 rides (later cut to 7 s at most); one steered ride of 300 still goes through | M | T, CK, notes/steep-ground
+- [?] Rider off the ground or camera under it, downhill: Cable Roadway (x -6584, z 6436; 2.3 m), South St (-6126,6011), Locust (-6783,7140), Macalla (3679,2147), Glendale; Taylor hops .39 m (tests/hills_check.cpp) | M | T
+- [?] Ground over the road by more than .6 m: 37.80357,-122.47080 (1.85); 37.87508,-122.53379; Guerrero 37.75659,-122.42331; Market 37.75660,-122.44192; 37.76122,-122.39267; Crossover 37.76919,-122.47844 | M | T
+- Raised roads: wedges where two ways meet (Paris 304, SF 69; part cured 28 Dec, not counted again), road drawn over 3 cm above ride height at about 7 % of samples | M | T, notes/bridges
+- Paris: steep bare ground painted as stone with torn top, 111 places; Tuileries x -657,z 362; 48.86375,2.29467 (geo/city_roads.hpp CLIFF_GRADE_*; tests/wall_check.cpp) | L | T
+- [?] Camera in walls: Geary underpass 37.78501,-122.43147; Palace of Fine Arts 37.80201,-122.44816 (the camera's rule was made new on 24 Dec) | S | D, OL F5
+- [?] A car met from behind downhill at 9-12 m/s (Lombard, Kearny): brakes earlier since 24 Dec, not counted again | S | T
+- [?] Transit: 3 cars (SF) and 7 people (Paris) an hour run through; a tram pushing past a parked car for good was never tried | M | T, notes/trams
+- [?] Free ride: 504 s in one downtown area at SF start 946,61; seawall steered against for minutes; 36 s stop on Broadway (geo/ride/wander.hpp) | S | T
+- [?] Shimmer and grey rods in the air at Isle House 37.819444,-122.372336 | M | OL C5, notes/gg
+- [?] Golden Gate: people outside the rail at the south end (z 2000-2100), no walkers z 2205-2600, dark line in the air at the south tower | S | T, notes/gg
+- [?] Powell St 37.791566,-122.409110: cable-car track missing, parked car sunk to its roof; Lombard: brick edge jagged at the junction; skid marks and grates not readable | M | CK
+- [?] Paris 48.8790,2.3398: white strip and violet patch; Alma bridge: wide deck plain black, no markings, builder not known | S | D, T, notes/flatseine
+- [?] Ground: jagged squares and lawn edges; kerb or edging strip round lawns | M | T, notes/ragged
+- [?] 37.8020,-122.4046: green teeth on the bank, raw wall end (the wall stands at x 648, grass is still in front) | S | D, notes/steep-ground
+- Cliff House: green and brown torn patches (seen after the last cure; the bank needs finer triangles); door hangs over the ground, windows plain black slits [?] | M | D, notes/steep-ground
+- [?] Downtown glass: 37.792174,-122.401369 (facing 7), 37.790816,-122.404891 (facing 281); red box at 430 Bush; torn lobby glass at Les Miroirs | S | D, T
+- [?] Night: park paths nearly black between lamps; pale walls beside the bike too bright; Union Square, Ferry Building palm, Vendome, Tertre dark | M | T, notes/lights, notes/night
+- [?] Dusk: San Francisco purple-red all over (37.8078,-122.4750); red brick wall glows at 48.8530,2.3520; SF rain at night orange | S | T
+- [?] Streets lean: service 37.80207,-122.41899 (2 m edge to edge), Larkin 37.80349,-122.42162 | S | D
+- [?] Hills: Mount Sutro 37.75696,-122.45756 dark opening beside the path (StreetGrade has no shoulder); Telegraph Hill 37.8041,-122.4067 green streak on the wall top; Twin Peaks torn edges | M | D, T
+- [?] Signs: doubled at Fisherman's Wharf by model and sign code (not found in five views); street plate over a shop name, Galerie Nichido, rue du Faubourg Saint-Honore | S | CK
+- [?] Cone 48.881931,2.341205 and a bicycle near Mouffetard too near a lane (kerb_test still fails in Paris) | S | D
+- [O] Steel bollard 48.862568,2.310942 and 79 posts stand on the ridden line: remove or move | S | T
+- [?] Marin: distant hills flat green, water boxes with few trees, a floating bush | M | T, notes/marin
+- [?] Footbridges: low ones never seen in the game; floating one near 37.770368,-122.470508; block at 37.766721,-122.468043 | S | T
+- [?] Dark block 14 m wide at the canal, 48.87836,2.37065; roof of Bercy 2 not visible from outside | S | T, CK
+- [?] Arcades: vault flap 48.872143,2.301235; walk fronts 48.84053,2.31821 and 37.76895,-122.44960 | S | T
+- [?] Downtown houses after the sunk-window rule: Sutter-Stockton garage, Marriott, Saks: blank ground floors? | S | T
+- [?] Home windows: nets grey by day, half-drawn drapes leave the pane dark, Sunset garage doors black with dots | S | T, notes/homes
+- [?] Water: Salesforce Park ponds from the deck; tea garden lawn triangle; torn sheets left of Strawberry Hill falls; Jardin des Plantes ground .3-.7 m over its pond | M | D
+- [?] Tuileries: spear railing inside a hedge; Luxembourg: grass through paths | S | D
+- [?] San Francisco: hand-built hedges and trees on paths never counted (Paris done) | S | D
+- [?] Clothes: elbows of the first-person sleeve swollen, runners' arms splayed; only 4 outfits for the player | S | OL F10, CK, T
+- [?] San Francisco kiosks: green nearly black by day, NEWS hard to read; four Paris kiosks against shelters | S | T, D
+- [?] Alley near 37.7896,-122.4079 almost black at noon | S | OL F10
+
+## 2. Missing against the TypeScript game, or asked for (25)
+- Bike console shows MPH or KM/H by the city (`place.locale.imperial`, godot/src/crowd_port.cpp:349), not by the unit setting | S | D
+- [?] HUD for the distracted rider: speed, time, next turn readable from 1 m; prompts pass by themselves; tap targets 60 pt; room for a video in a corner | M | T
+- [?] Delivery times: 40 hands-off deliveries a city, set DELIVERY_TIME (geo/game/rating.hpp) for 4 to 5 stars, also downtown | M | T
+- [?] Tours: 21 of 96 sight cards and 10 of 152 stop cards whose sight never comes into view; Gare du Nord tour not ridden | M | T, OL F4
+- [O] Sight card over delivery card when both show: which holds back? | S | D
+- [O] Turn ribbons read as paint faults: soft arrows instead? | S | D
+- Buses, Muni Metro, Paris metro and trams cannot be boarded (geo/game/transit.hpp: cable, streetcar, gondola, wheel only) | L | T
+- [?] Aboard: cable car seat jumps 1.8 m; car swings round at the line's end; wheel, balloon, funicular and Paris tram never ridden to the end with pictures | M | T, notes/trams
+- [?] Transit faster door to door than 150 W on the bike | M | OL F12
+- Sound: no Doppler, muffling behind buildings, echo in tunnels, bell, boats; the night flag is never set (geo/sound_scene.hpp) | M | SO
+- [?][O] Sound: heard by the owner; freewheel, trams, foghorn, sea lions never listened to; seven questions in SOUND.md part 7 | S | SO
+- [?] Rain in first person: umbrellas, drips, awnings, car spray, wipers never judged; slab across the tunnel near 48.8622,2.3290 | S | T, D
+- [?] People: buskers, court players, cable-car passengers, beach crowd, prams: written, not all confirmed in a picture | S | T, P
+- [?] Shops: 415 of 4,811 downtown rooms repeat within 20 m; Pier 39 still has the old rooms; Paris shop doors at night not seen | M | T, CK
+- [?] Street walls bare in places; from the fifteen of LOOK-NOTES still: spray marks on the road, covers in groups, ice box, sale cards, standing poses, roof gear | L | LN
+- [?] Houses: facades plainer than the test street; Marin and Sausalito too uniform; generic rooflines; empty car parks and sheds | L | CK, OL C2, H9
+- [?] Ads: Paris has too few upright ones (one advert three times in 500 m); backs of shelter panels blank; more flyers for SF | S | T
+- [?][O] Statues: 25 famous Paris ones without a model (Louis XIV, Saint-Michel first), garden Buddha, Briand: need ml1 and the owner's picks | L | T, OL D6
+- [?] Landmarks: Moscone North and West, Fisherman's Wharf second pass, cemeteries flat, 52 simple fountains | L | T, OL D8, CK
+- Paris yellow wall letter box (only the standing POSTE_BOX exists); Ripley's sign 37.80817,-122.41553, the one placed landmark without a builder | S | D, LANDMARKS-LEFT
+- [?] Golden Gate at night: Bay Bridge lamps, fog bank over the Gate, several cloud layouts | M | T, notes/clouds
+- [?] Looks: Fleet Week ships, gondola banner, beach fires, better pedestrian underpasses | M | T, OL H8
+- [?] Rocks: Lands End and Buena Vista cubes, riprap off (RIPRAP false), falls angular from 25 m | M | T, OL G9
+- [?] Keys Z, N, Backspace, ?: built, never pressed in a test | S | D
+- [O] Captions from people, small riddles ("finds"), food carts, a prettier map: wanted? | L | LN, OL H10
+
+## 3. Surfaces: plazas, holes, decks, tunnels (10)
+- Streets that cross a square stand up to .9 m over it (Civic Center, Ghirardelli, Concorde): lower them in geo/grade.hpp first | M | SF
+- Three terrains disagree by up to .7 m beside streets: people and wheels off the drawn paving (geo/city_state.hpp:420, :458) | M | SF
+- Large squares by hand as polygons with a level (Concorde); count only areas that have a plane | M | SF
+- Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
+- Decks, steps 2 to 5: model walks, free rider, deck caps, people and props ask the one query | L | SF
+- Holes: cut the ground, a rail round the rim, then drop the pits from terrainTweaks | M | SF
+- Tunnels: one builder from ribbons; Paris tunnels by hand (none yet); mouths cut by `cutsGround` | L | SF
+- Walls at unmapped ground steps are off (geo/step_walls.hpp ON): 13 ride edges cross, gaps open (Bercy) | M | T, D
+- [?] Toothed holes on steep Paris ground (105,000 m2 of ragged edge), 11 holes at SF tunnel mouths, 225 pits under covered roads: place by place | L | T, notes/ragged
+- [?] Decks in Paris ending in one another, rider on the higher: Avenue du Maine (-744,-2300), Robert de Flers (-3445,-1142), Longues Raies (-7405,3555) | S | T
+
+## 4. Speed and memory (11)
+- [?] Full quality on a quiet Mac, both cities: p95 40 -> 53 ms in one ride, never repeated; result of the 18 rides on the rented machine | S | T, notes/smooth
+- [?] Hitches: big textures while riding 32-47 ms, loading frames up to 375 ms, tile build 50 ms worst | M | T
+- [?] Phone LOW: +.9 ms day, +.6 ms night since 7e34071f; Sausalito +1.3 ms; homes +.6 ms | M | T
+- [?] Paris memory for phones: facade vertices smaller, ride graph by region | L | T, notes/phone-memory
+- Golden Gate draws 186,000 triangles at every distance: give it LM_LEVELS (geo/lm_level.hpp) | M | D
+- [?] Far people and cars stepped every 2nd to 4th frame: jerks? Paris traffic steps every frame | S | notes/downtown-cpu
+- [?] Draws: Buttes-Chaumont 1,001 (3.1 M triangles), garden kit 93-175, SF roof gear without levels | M | T
+- [?] Never measured: pots, carried things, riprap, clouds, edging, rain, new walls; LOW and MIDDLE not looked at after the lamp cut | S | T
+- [?] Louvre, Conservatory, Cliff House lose 6 to 17 % of their size from afar | S | T, notes/lmgone
+- Shaders: LAYER_PULL has two values (ground_port.h, tune/city.conf), agree on one; LITTER_SITE as a uniform; long shadow texts of signs and furniture | S | SH
+- Cheaper sun march: SF 4-6 % faster, Paris slower; only with a rule by city | S | T, notes/smooth
+
+## 5. Platforms (13)
+- [O] iPhone: build of today, sign, ride both cities (last one compiled 24 Dec, never on the phone; needs the device); .libs untried there | M | T, SH, CM
+- Mac: real window with menu bar, C and V keys, gamepad (only a simulated one so far; a real pad is [O]) | S | T, CM
+- [?] Web: next version from today's tree is built, starts in both cities, not published [O]; first look at 48.860621,2.291199, vans, statues, truck sides | M | T, CM
+- [?] Web: late full shaders hold 1.3 to 2.8 s once each; first visit 13.5 s, aim 10 | M | T, notes/web
+- [O] Browser on phones: Paris about 1,870 MB, aim 1,500; heat; a yellow patch on a street there | L | T
+- [?] Web in Safari loses its context at 35 s; Firefox hardly tried | M | T
+- [?] Web: some Paris trees white; mirrors and lobbies cut on every preset; KERB 2 and TRAIL 3 texts missing | M | SH, T, D
+- [?] Web: memory grew from 1,526 to 1,782 MB over restarts | S | T
+- Web pack: 1,681 MB, 617 of it shaders and packed pictures; two pictures a city encoded at the start; no-ASTC browsers load both | M | T
+- `tools/phone-pack.py` has its own list instead of files.py; are the sound banks in the phone and data packs, does a podcast keep playing [?] | S | T, SO
+- `packs::INDEX_URL` is localhost (engine/app/packs.cpp:13); needs an address and the owner's yes to upload [O] | S | T
+- Builds: `assets/cars/sides-*.webp` and other pictures are not in git, a fresh checkout lacks them; a try build made while headers change crashes, build from a frozen commit | S | T
+- [?] Linux: trees and leaves white where the card has no ASTC | S | P
+
+## 6. City and language leftovers (7)
+- Left driving: one-way streets, roundabouts, mast-arm signals, van door, Golden Gate cars still keep right (CITY-MODULES.md, Driving side) | L | CM
+- Left driving: Market Street's side carriageways too near the main line (contacts 67 against 39) | M | T
+- Words in code: HOTEL, TABAC (geo/shop_signs.hpp:196, :237), TAXI PARISIEN (geo/carkit/body.hpp); app menus English only; rooms, magazines and posters go by set, not by language [?] | S | CM
+- [?] No field yet: pots, house bins, covers, path lamps, kiosk slide, metro panel | S | CM
+- [?] geo/far_clusters.hpp holds five towns; the gate misses bare positions in metres; locals called `paris` that hold a trait | S | CM
+- [?] Untried: Japanese beyond made-up shop names, upright signs in a picture, traffic.density, traffic.parked, people.warmShare off their defaults | M | CM
+- web-site/splash.js holds its city numbers by name | S | T
+
+## 7. Tests and tools (7)
+- 116 known fails (tests/known-fails.txt): sort into cure, new golden, drop; foot_low, front_life, marin and ride_big crash | L | T, CM
+- [?] ride_run takes another turn from step 2304 (between cc11945e and b1e4e5a8): a real change or not? | S | T
+- quays cite-mini since 762be35b (six tiles without walls, two without trees); garden_roses, city_furniture, cloth, shore, overhead, traffic not looked into | M | D
+- [?] city_street normals 2.46 long; grade, city_roads, city_ground tests after the wooden ramp and beach path rules; Bois floor green? | S | D
+- Full `pack-sweep.sh` against the declared files (an hour); first seconds in the browser without greens-c.png | S | T
+- [?] fpv_test measures the old scanned arms: rewrite or drop | S | T
+- [O] ml1 /scratch full: move old goldens to the builder | S | T
+
+## 8. Only a new bake heals (6): wait
+- bake: roads without a `bore` flag lie open (Presidio Parkway, La Defense, Etoile, Normandie); three forked Peripherique bores near x 4296, z -3708 | L | T
+- bake: sidewalks inside the carriageway, Mission Bay Blvd North 37.771304,-122.387314 | M | T
+- bake: stairs in the ride graph (geo/ride/stairs.hpp closes them at run time) | M | T
+- bake: Cour du Midi (4170,-3222) ground above the ride graph; Locust and South street heights if they prove to be the bake's | M | T
+- bake: 12 % of Paris metres ridden against one-way: contraflow lanes not in the data? [?] | M | T
+- bake: the city checks in tools/bake.ts, BAKE-CHOICES.md | L | CM

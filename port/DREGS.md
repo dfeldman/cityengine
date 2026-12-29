@@ -1,4 +1,5 @@
 # DREGS. Purpose: small low-priority OPEN items to run when spare weekly quota is left over, most valuable to a rider first.
+**29 December: its open items moved to RUNTIME-LEFT.md; "TODO nnn" below means a line of the old TODO.md (`git show 4080c264:port/TODO.md`).**
 One fresh helper per item (no reuse of a helper between items).
 One commit per item, and only the files that item needs.
 Never two items touching the same file at once.

@@ -1,6 +1,8 @@
 # City modules: what is left, and the traps (29 December 2026)
 How it works: CITY-MODULES.md. A new city: NEW-CITY.md. The three handover files of that night are joined here; their long form is in git (`git log -- port/HANDOVER-FIELDS.md`).
 
+(Open items are also in RUNTIME-LEFT.md, the one list; tick them there.)
+
 ## Left, small
 - Words still in code: HOTEL and TABAC (shop_signs.hpp, quickmarks.hpp), `TAXI PARISIEN` (carkit/body.hpp). The app's own menus are English only.
 - `locale.language == "fr"` still picks the van trades' picture and POMPIERS in places: ask `profile.words`.
