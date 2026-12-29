@@ -23,6 +23,7 @@ using namespace geo;
 constexpr double STEP = 1e-4;     // m, and the same step for normals and colours
 constexpr double OFF_TIE = 0.3183;  // map numbers end in round decimals: no value may lie halfway between two steps
 constexpr double NORMAL_LEAST = 0.5, NORMAL_MOST = 1.5;  // a normal need not be of length 1: a court's net has 1.41, one stair in San Francisco 1.11
+constexpr double LOOSE_MOST = 0.01, LOOSE_LEAST = 12;  // of the vertices or indices; and so many in any case
 constexpr int SHOWN_MOST = 12;    // lines of failures (ALL=1: every one)
 
 using GKey = std::pair<std::string, std::string>;  // tile, cfg
@@ -70,6 +71,7 @@ struct Sum {
 class Tiles {
  public:
   std::vector<GKey> order;
+  bool loose = false;   // the records come from another kind of machine, and this test's cuts fall otherwise there: only counts, to LOOSE_MOST
 
   explicit Tiles(const std::string& path) : path_(path) {
     std::ifstream f(path);
@@ -119,10 +121,11 @@ class Tiles {
     met_.insert(at);
     const auto it = want_.find(at);
     std::string why = it == want_.end() ? "not in the golden" : "";
-    if (why.empty()) for (const auto& kv : r.o) if (const std::string a = it->second[kv.first].dump(), b = kv.second.dump(); a != b) why += " " + kv.first + " want " + a + " got " + b;
+    if (why.empty()) for (const auto& kv : r.o) if (loose && near(it->second[kv.first], kv.second)) continue; else if (const std::string a = it->second[kv.first].dump(), b = kv.second.dump(); a != b) why += " " + kv.first + " want " + a + " got " + b;
     if (!why.empty()) say(at + ": " + why);
     return why.empty();
   }
+  static bool near(const Json& a, const Json& b) { return a.type != Json::Num || std::fabs(a.n - b.n) <= std::max(LOOSE_LEAST, LOOSE_MOST * a.n); }
   void say(const std::string& line) { if (bad_++ < SHOWN_MOST || std::getenv("ALL")) std::printf("  MISMATCH %s\n", line.c_str()); }
 
   std::string path_, orderLine_;

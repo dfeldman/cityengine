@@ -35,6 +35,9 @@ int main(int argc, char** argv) { tsGround();
   }
   // golden order: tiles in sequence, each in its configs, ONE City (kerbBays' cache is shared by a split way's pieces)
   tg::Tiles g("port/tests/golden/tiles-roads-" + city + (std::getenv("PREPARE") ? "-prepared" : "") + ".jsonl");
+#ifndef __APPLE__
+  g.loose = true;   // exact on the Mac only: the last bits of the cuts differ elsewhere, and a cut then starts at another corner
+#endif
   tg::Stat roads, walks, courts;
   for (const tg::GKey& key : g.order) {
     const std::string& tile = key.first; const std::string& cfg = key.second;

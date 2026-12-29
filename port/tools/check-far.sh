@@ -17,6 +17,11 @@ rsync -rLt --include='/*-mini*/***' --exclude='*' "$repo/public/cities/" "$HOST:
 rsync -rLt --max-size="$GOLDEN_MOST" "$repo/port/golden/" "$HOST:$SNAP_FAR/port/golden/" || exit 2
 # the Mac's home folder stands in some sources as a default: there it means this folder (world-snap-far.sh sends a changed file again)
 fix="grep -rlI /Users/dfeldman/ port/tests port/base port/geo port/data port/tools | xargs sed -i -e s,/Users/dfeldman/cityengine,\$PWD,g -e s,/Users/dfeldman/assetkit,\$PWD/kits/assetkit,g -e s,/Users/dfeldman/avatarkit,\$PWD/kits/avatarkit,g"
+# input of trig_test (made by node, which is not there) and the species files of treekit_test
+[ -f port/build/trig.bin ] || node port/golden/trig.mjs > /dev/null
+$RSYNC_RSH "$HOST" "mkdir -p $SNAP_FAR/port/build $SNAP_FAR/kits/assetkit/tools/deciduousgen"
+rsync -t port/build/trig.bin "$HOST:$SNAP_FAR/port/build/" || exit 2
+rsync -rLt --include='*/' --include='*.json' --exclude='*' "$HOME/assetkit/tools/deciduousgen/" "$HOST:$SNAP_FAR/kits/assetkit/tools/deciduousgen/" || exit 2
 work="cd $SNAP_FAR && $fix; export FAR=1 PATH=/scratch/ce/tools/bin:\$PATH ENGINE_KITS=\$PWD/kits J=${J:-10} KEEP=${KEEP-} REMAKE=${REMAKE-} LIBS='${LIBS--lz}' ONLY='${ONLY-}'; [ -n \"\$REMAKE\" ] || unset REMAKE; [ -n \"\$KEEP\" ] || unset KEEP; bash port/tools/check.sh"
 # Detached there, with a log: a connection that dies does not stop it. We ask again until it is done or the time is up.
 $RSYNC_RSH "$HOST" "rm -f $SNAP_FAR/check.done; { setsid nohup bash -s > $SNAP_FAR/check.log 2>&1 < /dev/stdin & } ; sleep 1" <<< "($work); echo \$? > ~/$SNAP_FAR/check.done" || exit 2
