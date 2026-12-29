@@ -29,6 +29,8 @@ Recipe lines: products of the same names in `standard` (all but `setts`, `buildi
 
 Recipe lines of the C++ steps: products foot-low, town-heat, ad-plan, land in `standard`; paris-centre: `"upper": ["upper"]`, params `"upper": {"at": [[48.860621, 2.2912, 110]]}`. Game: ad-plan `port/assets`, land `port/assets/land`, upper `port/assets/upper`, foot-low `public/cities/{map}/post/places` (and out of port/data/cities), town-heat `public/cities/{map}/post`.
 
+Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted by us then. Before the new foot-low tables come in: were rows corrected by hand in the old header, and does `foot_low_test` get better or worse (San Francisco today: 3 missing, 23 too steep, one end 1.5 m off)?
+
 ## Answered by the owner, 29 December 2026
 - Tripo: a paid account with full rights. Lettering from macOS fonts is fine for signs. Packs are fetched from dash.dfeldman.org.
 
