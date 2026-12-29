@@ -1,0 +1,9 @@
+{
+  "name": "test-letters",
+  "does": "Every letter in the table of a page of letters is drawn on the page.",
+  "tests": true,
+  "reads": {},
+  "run": ["python3", "main.py"],
+  "code": ["main.py"],
+  "python": ["PIL"]
+}

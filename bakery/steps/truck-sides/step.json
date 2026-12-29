@@ -1,0 +1,10 @@
+{
+  "name": "truck-sides",
+  "does": "The painted sides of the delivery trucks, a sheet for each language: the pictures with name and line of an invented company.",
+  "reads": {"pictures": "source:flux-truck-sides/*.png"},
+  "writes": ["sides-*.webp"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/truck-sides.py", "repo:port/tools/truck-sides.txt", "repo:port/engine/third_party/fonts/*.ttf"],
+  "programs": ["fribidi"],
+  "python": ["PIL"]
+}

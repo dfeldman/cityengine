@@ -102,7 +102,8 @@ def behind(record, slots):
             continue
         out.append(slot)
         for tree in record["steps"][slot]["inputs"].values():
-            todo += [o for o, s in record["steps"].items() if s["files"] == tree and "result" not in s]
+            # (a file is enough: an input may take only some of a product's, `product:map/index.json`)
+            todo += [o for o, s in record["steps"].items() if "result" not in s and any(s["files"].get(p) == h for p, h in tree.items())]
     return out
 
 

@@ -1,0 +1,11 @@
+{
+  "name": "kiosk-covers",
+  "does": "The magazines, papers and goods of the two kinds of kiosk, a large and a small page of each: pictures with invented titles.",
+  "reads": {"green": "source:{param:green}/*.png", "round": "source:{param:round}/*.png", "fonts": "source:google-sign-fonts/*/*.ttf"},
+  "writes": ["kiosk*.webp"],
+  "params": {"green": {"type": "string", "default": "", "does": "the source of the pictures for the green kiosks"}, "round": {"type": "string", "default": "", "does": "the same for the round ones"}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/kiosk/*.py", "repo:port/tools/kiosk/*.txt"],
+  "programs": ["fribidi"],
+  "python": ["PIL"]
+}

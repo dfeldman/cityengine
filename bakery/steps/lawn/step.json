@@ -1,0 +1,8 @@
+{
+  "name": "lawn",
+  "does": "The ground pictures of lawn (m8) and fine gravel (m9), drawn from nothing.",
+  "writes": ["m8_?.jpg", "m9_?.jpg"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:port/tools/lawn-bake.py"],
+  "python": ["numpy", "PIL"]
+}

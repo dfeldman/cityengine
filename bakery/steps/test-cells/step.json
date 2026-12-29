@@ -1,0 +1,10 @@
+{
+  "name": "test-cells",
+  "does": "Pages of equal cells: none is empty, and the pages are of one size.",
+  "tests": true,
+  "reads": {},
+  "params": {"across": {"type": "number", "default": 1, "does": "cells beside each other"}, "down": {"type": "number", "default": 1, "does": "cells below each other"}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py"],
+  "python": ["PIL"]
+}

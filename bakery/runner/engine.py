@@ -13,7 +13,8 @@ import glob, json, os, re, shutil, tempfile, time
 import compiled, imports, programs, room, store as stores
 from inputs import Inputs
 from packages import Packages
-from recipes import WHOLE, of_products
+from recipes import PARAM, WHOLE, of_products
+from wheels import Wheels
 
 FORMAT = 1   # part of every key: raise it when the meaning of job.json changes
 
@@ -41,19 +42,27 @@ class Engine:
     def __init__(self, recipes, store, map_name, dry=False, fresh=False, say=print):
         self.recipes, self.store, self.map, self.dry, self.fresh, self.say = recipes, store, map_name, dry, fresh, say
         self.recipe, self.repo = recipes.check(map_name), recipes.repo
-        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry,
+        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry, downloads=self.recipe.get("downloads"),
                              maps={m: {**o, "data": recipes.recipe(m).get("data", "")} for m, o in self.recipe.get("maps", {}).items()})
-        self.packages = Packages(store, self.repo)
+        self.packages, self.wheels = Packages(store, self.repo), Wheels(store, self.repo)
         self.parts, self.done, self.under_way, self.failed, self._code, self._mains = [], {}, [], {}, {}, {}
         self.last = store.read("last", map_name + ".json") or {}
 
     # inputs
 
+    def reads(self, step):
+        """{input: where from}, with `{param:NAME}` replaced by that parameter: so a recipe can name a source or a product"""
+        params = self.recipes.params(step, self.recipe)
+
+        def fill(text):
+            return PARAM.sub(lambda m: str(params[m[1]]), text)
+        return {k: {**spec, "from": [fill(p) for p in spec["from"]] if isinstance(spec["from"], list) else fill(spec["from"])} for k, spec in step["reads"].items()}
+
     def read(self, step, given, slot):
         """{input: tree}; None in place of a tree that is not made yet (only in a dry run). `given`: "before" for a step that
         refines what the one before it made, "tested" for a test"""
         out = dict(given)
-        for name, spec in step["reads"].items():
+        for name, spec in self.reads(step).items():
             if wanted := of_products(spec):
                 known = [(p, pattern) for p, pattern in wanted if p in self.recipe["products"]]
                 if len(known) < len(wanted) and not spec.get("optional"):
@@ -95,7 +104,9 @@ class Engine:
                 self.code(step)
                 self.packages.find(step.get("packages", []))
                 programs.versions(step.get("programs", []))
-                for spec in step["reads"].values():
+                if step.get("python"):
+                    self.wheels.find(step["python"]), self.wheels.python()
+                for spec in self.reads(step).values():
                     if wanted := of_products(spec):
                         todo += [p for p, _ in wanted]
                     else:
@@ -195,11 +206,13 @@ class Engine:
 
     def part(self, slot, step, given):
         inputs, code = self.read(step, given, slot), self.code(step)
-        program = compiled.tool() if step["run"][0] == "c++" else room.tool(step["run"][0])
+        program = compiled.tool() if step["run"][0] == "c++" else self.wheels.python() if step.get("python") else room.tool(step["run"][0])
         facts = {"code": code.hash, "program": program[1], "parameters": self.recipes.params(step, self.recipe),
                  "inputs": {k: t.hash if t is not None else None for k, t in inputs.items()}}
         if step.get("packages"):
             facts["packages"] = self.packages.find(step["packages"])
+        if step.get("python"):
+            facts["python"] = self.wheels.find(step["python"])
         if step.get("programs"):
             facts["programs"] = programs.versions(step["programs"])
         if self._mains[step["name"]]:
@@ -223,7 +236,7 @@ class Engine:
 
     def note(self, part):
         self.parts.append(part)
-        part.origins = {k: self.inputs.find(spec, part.slot)[1] for k, spec in part.step["reads"].items() if not of_products(spec)}
+        part.origins = {k: self.inputs.find(spec, part.slot)[1] for k, spec in self.reads(part.step).items() if not of_products(spec)}
         if self.dry or part.state != "stored":
             self.say(f"  {part.state:8} {part.slot}" + (f"  ({part.why})" if part.why else ""))
         return part
@@ -232,7 +245,7 @@ class Engine:
         old = self.last.get(slot)
         if not old:
             return "new"
-        changed = [k for k in ("code", "program", "parameters", "packages", "programs", "compiler") if old.get(k) != facts.get(k)]
+        changed = [k for k in ("code", "program", "parameters", "packages", "python", "programs", "compiler") if old.get(k) != facts.get(k)]
         changed += [k for k in facts["inputs"] if old.get("inputs", {}).get(k) != facts["inputs"][k]]
         return "changed: " + ", ".join(changed) if changed else "its result is gone or damaged"
 
@@ -262,8 +275,17 @@ class Engine:
             home = os.path.join(work, "code")
             paths = [os.path.join(home, os.path.relpath(os.path.dirname(self.recipes.steps_folder), self.repo), "lib")]
             paths += [os.path.join(home, p) for p in step.get("path", [])]
-            command = [job["programs"][compiled.name_of(step["run"][1])], *step["run"][2:]] if step["run"][0] == "c++" else [room.tool(step["run"][0])[0], *step["run"][1:]]
-            done, strict = room.run(command, work, os.path.join(home, os.path.relpath(step["folder"], self.repo)), self.repo, paths)
+            python = None
+            if step["run"][0] == "c++":
+                command = [job["programs"][compiled.name_of(step["run"][1])], *step["run"][2:]]
+            elif step.get("python"):
+                self.wheels.lay_out(step["python"], os.path.join(work, "python"))
+                paths.append(os.path.join(work, "python"))
+                program, _, python = self.wheels.python()
+                command = [program, *step["run"][1:]]
+            else:
+                command = [room.tool(step["run"][0])[0], *step["run"][1:]]
+            done, strict = room.run(command, work, os.path.join(home, os.path.relpath(step["folder"], self.repo)), self.repo, paths, python)
             if done.returncode:
                 raise Failed(f"{slot} failed ({done.returncode}):\n" + "\n".join((done.stdout + done.stderr).strip().split("\n")[-30:]))
             files = self.collect(slot, step, out)

@@ -1,0 +1,10 @@
+{
+  "name": "chalk-boards",
+  "does": "The faces of the boards on the pavement and the fronts of the machines beside a shop's door, a page for each language.",
+  "reads": {"fonts": "source:google-sign-fonts/*/*.ttf"},
+  "writes": ["boards-*.png"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/chalk-boards.py"],
+  "programs": ["fribidi"],
+  "python": ["PIL"]
+}

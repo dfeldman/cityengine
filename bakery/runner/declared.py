@@ -19,28 +19,49 @@ class Declared:
     def __init__(self, store, repo, maps):
         self.store, self.repo, self.maps, self._found = store, repo, maps, None   # maps: as in maps.json
 
+    def in_use(self, m):
+        """(ID, {path: hash}) of the bake of a map that is in use, or nothing. One that was made from other files than lie here now is a mistake."""
+        id = self.store.read("current", m)
+        if not id:
+            return None
+        bake = self.store.read("bakes", id + ".json")
+        inputs = {p: h for p, h in bake["inputs"].items() if ":" not in p.split("/")[0]}
+        here = {p: os.path.join(self.repo, p) for p in inputs}
+        now = self.store.hash_files([f for f in here.values() if os.path.isfile(f)])
+        if old := [p for p, h in inputs.items() if now.get(here[p]) != h]:
+            raise SystemExit(f"{id} was made from other files than lie here now ({len(old)}, such as {old[0]}): bake {m} first")
+        if gone := [p for p, h in bake["files"].items() if not self.store.has(h)]:
+            raise SystemExit(f"{gone[0]} of {id} is no longer in the store: bake {m} again")
+        return id, bake["files"]
+
+    def baked(self, path):
+        """as `find`, for `baked:`: one file for each map, from its bake in use, or as it lies in the checkout if none makes it"""
+        out, before, lie = {}, {}, {}
+        for m in self.maps:
+            p = path.replace("{map}", m)
+            id, files = self.in_use(m) or (None, {})
+            if p in files:
+                out[p], before[p] = files[p], f"bake:{id}/"
+            elif os.path.isfile(full := os.path.join(self.repo, p)):
+                out[p], before[p], lie[p] = self.store.hash_file(full), "", full
+            else:
+                raise SystemExit(f"{m}: no file {p}, neither from a bake nor in the checkout")
+        return before.get, out, lie
+
     def from_bakes(self):
-        """{path: (hash, ID)} of the bakes in use. One that was made from other files than lie here now is a mistake."""
+        """{path: (hash, ID)} of the bakes in use"""
         out = {}
         for m in self.maps:
-            id = self.store.read("current", m)
-            if not id:   # not baked here yet: all as it lies in the checkout, if the old post-bake calls it right
+            made = self.in_use(m)
+            if not made:   # not baked here yet: all as it lies in the checkout, if the old post-bake calls it right
                 old = os.path.join(self.repo, "port/tools/postbake.py")
                 if os.path.isfile(old) and (said := subprocess.run([sys.executable, old, "--check", m], capture_output=True, text=True)).returncode:
                     raise SystemExit(f"{m} has no bake, and its old post-bake is not right:\n{(said.stdout + said.stderr).strip()[-1500:]}")
                 continue
-            bake = self.store.read("bakes", id + ".json")
-            inputs = {p: h for p, h in bake["inputs"].items() if ":" not in p.split("/")[0]}
-            here = {p: os.path.join(self.repo, p) for p in inputs}
-            now = self.store.hash_files([f for f in here.values() if os.path.isfile(f)])
-            old = [p for p, h in inputs.items() if now.get(here[p]) != h]
-            if old:
-                raise SystemExit(f"{id} was made from other files than lie here now ({len(old)}, such as {old[0]}): bake {m} first")
-            for p, h in bake["files"].items():
+            id, files = made
+            for p, h in files.items():
                 if out.setdefault(p, (h, id))[0] != h:
                     raise SystemExit(f"{out[p][1]} and {id} make {p}, and not the same")
-                if not self.store.has(h):
-                    raise SystemExit(f"{p} of {id} is no longer in the store: bake {m} again")
         return out
 
     def look(self):

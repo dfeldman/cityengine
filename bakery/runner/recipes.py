@@ -3,9 +3,10 @@
 A recipe, bakery/recipes/<map>.json:
   extends    another recipe; objects merge key by key, everything else is replaced
   data       the folder of port/data/cities this map takes its data from (a test area names its city)
+  downloads  the folder of this map in the sources that keep one for each map ({map} in `source:`), if it is not called like the map
   maps       {map: {"lacks": [...]}}, of a recipe that is no map itself: the maps whose files it puts together, and which declarations
              (feature/name) one of them may be without. For the inputs `declared:`
-  products   {product: [step, ...]}; "+" stands for the chain of the recipe it extends
+  products   {product: [step, ...]}; "+" stands for the chain of the recipe it extends; [] takes the product away, with its tests and parameters
   tests      {product: [test step, ...]}, run on the product before anything reads it; under "bake": after everything else
   params     {step: {parameter: value}}
   game       {product: folder of the game}; a product that is not named here is an intermediate
@@ -14,15 +15,16 @@ A step, bakery/steps/<name>/step.json: README.md, "A step".
 """
 import glob, json, os, re
 
-import compiled, programs
+import compiled, programs, wheels
 
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
-RECIPE_KEYS = {"extends", "data", "maps", "products", "tests", "params", "game"}
-STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++"}
+RECIPE_KEYS = {"extends", "data", "downloads", "maps", "products", "tests", "params", "game"}
+STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
-KINDS = ("data", "map", "product", "source", "asset", "declared")   # of what a step can read: inputs.py, and engine.py for products
+KINDS = ("data", "map", "product", "source", "asset", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
+PARAM = re.compile(r"\{param:(\w+)\}")   # in what a step reads: the value of a parameter of its own
 TYPES = {"number": (int, float), "string": str, "boolean": bool, "list": list, "object": dict}
 
 
@@ -76,6 +78,13 @@ class Recipes:
                 before = base.get(part, {}).get(product, [])
                 out[part][product] = [s for x in chain for s in (before if x == "+" else [x])]
         out.pop("extends", None)
+        gone = [p for p, chain in out.get("products", {}).items() if not chain]
+        steps = {s for p in gone for part in ("products", "tests") for s in base.get(part, {}).get(p, [])}
+        for product in gone:
+            for part in ("products", "tests", "game"):
+                out.get(part, {}).pop(product, None)
+        for s in steps - {s for part in ("products", "tests") for c in out.get(part, {}).values() for s in c}:
+            out.get("params", {}).pop(s, None)
         return out
 
     def step(self, name):
@@ -101,10 +110,14 @@ class Recipes:
         s["reads"] = {k: v if isinstance(v, dict) else {"from": v} for k, v in s.get("reads", {}).items()}
         for k, spec in s["reads"].items():
             self._check_read(f"step {name}: {k}", spec)
+            if bad := {p for f in ([spec["from"]] if isinstance(spec["from"], str) else spec["from"]) for p in PARAM.findall(f)} - set(s.get("params", {})):
+                raise SystemExit(f"step {name}: {k}: no parameter {', '.join(sorted(bad))}")
         packages = s.get("packages", [])
         if not isinstance(packages, list) or not all(isinstance(p, str) and PACKAGE.fullmatch(p) for p in packages):
             raise SystemExit(f"step {name}: \"packages\" must be a list of names of Node packages")
         if fault := programs.faults(s.get("programs", [])):
+            raise SystemExit(f"step {name}: {fault}")
+        if fault := wheels.faults(s.get("python", [])) or s.get("python") and s["run"][0] != "python3" and '"python" is for a step that runs with python3':
             raise SystemExit(f"step {name}: {fault}")
         if fault := compiled.faults(s):
             raise SystemExit(f"step {name}: {fault}")

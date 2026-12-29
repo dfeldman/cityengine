@@ -1,0 +1,9 @@
+{
+  "name": "murals",
+  "does": "The wall paintings as the game reads them, from the pictures as FLUX drew them.",
+  "reads": {"pictures": "source:flux-murals/*.png"},
+  "writes": ["*.webp"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:port/tools/murals-pack.py"],
+  "python": ["PIL"]
+}

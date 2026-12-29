@@ -1,0 +1,8 @@
+{
+  "name": "roads",
+  "does": "The painted surfaces of streets and paths: asphalt, cobbles, gravel and so on.",
+  "writes": ["*.png"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:tools/roadgen/paint.py", "repo:tools/facadegen/draw.py"],
+  "python": ["PIL"]
+}

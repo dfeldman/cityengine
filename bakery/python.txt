@@ -1,0 +1,6 @@
+# The Python and the packages for steps with `"python": [...]`. `bake python` lays them out in the store; a change here is part of the key of
+# every step that uses the package changed. scipy brings nothing but numpy.
+# python 3.13.9
+numpy==2.5.5
+pillow==13.0.0
+scipy==1.18.1

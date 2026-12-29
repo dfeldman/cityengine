@@ -1,0 +1,10 @@
+{
+  "name": "sign-fonts",
+  "does": "The letterings of the drawn shopfronts: every letter of 22 fonts on one page of distances, and where each is.",
+  "reads": {"fonts": "source:google-sign-fonts/*/*.ttf"},
+  "writes": ["glyphs-shop.png", "glyphs-shop.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "lib:fonts.py", "repo:port/tools/sign-fonts.py"],
+  "programs": ["c++", "fribidi"],
+  "python": ["PIL"]
+}

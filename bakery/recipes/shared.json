@@ -1,0 +1,44 @@
+{
+  "_": "Pictures and lettering that no map owns. No map itself, so bake all leaves it out: bake shared. maps: whose shops script-letters reads.",
+  "maps": {
+    "paris-centre": {},
+    "san-francisco": {}
+  },
+  "products": {
+    "facades": ["facades"],
+    "roads": ["roads"],
+    "palms": ["palms"],
+    "lawn": ["lawn"],
+    "louvre": ["louvre"],
+    "murals": ["murals"],
+    "truck-sides": ["truck-sides"],
+    "kiosk-covers": ["kiosk-covers"],
+    "chalk-boards": ["chalk-boards"],
+    "sign-fonts": ["sign-fonts"],
+    "script-letters": ["script-letters"]
+  },
+  "game": {
+    "facades": "public/facades",
+    "roads": "public/roads",
+    "palms": "public/palms",
+    "lawn": "public/traced",
+    "louvre": "public/traced",
+    "murals": "public/murals",
+    "truck-sides": "port/assets/cars",
+    "kiosk-covers": "public/affiches",
+    "chalk-boards": "port/assets/signs",
+    "sign-fonts": "port/assets/signs",
+    "script-letters": "port/assets/signs"
+  },
+  "params": {
+    "test-cells": {"across": 4, "down": 5},
+    "kiosk-covers": {"green": "flux-kiosk-covers-paris", "round": "flux-kiosk-covers-san-francisco"},
+    "script-letters": {"first": "paris-centre", "second": "san-francisco"}
+  },
+  "tests": {
+    "facades": ["test-facades"],
+    "chalk-boards": ["test-cells"],
+    "sign-fonts": ["test-letters"],
+    "script-letters": ["test-letters"]
+  }
+}

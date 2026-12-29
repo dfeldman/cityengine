@@ -1,0 +1,9 @@
+{
+  "name": "test-facades",
+  "does": "Every cell of the facade sheet has something in it, and every wall its picture.",
+  "tests": true,
+  "reads": {},
+  "run": ["python3", "main.py"],
+  "code": ["main.py"],
+  "python": ["PIL"]
+}

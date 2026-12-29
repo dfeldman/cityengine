@@ -1,0 +1,8 @@
+{
+  "name": "louvre",
+  "does": "The ground pictures of the stone and paving round the Louvre (m10 to m15), drawn from nothing.",
+  "writes": ["m1?_?.jpg"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:port/tools/louvre-bake.py"],
+  "python": ["numpy", "PIL"]
+}

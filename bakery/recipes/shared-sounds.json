@@ -1,0 +1,9 @@
+{
+  "_": "The sound banks, apart from shared.json because their step needs an ffmpeg with libvorbis: Homebrew's has none, ml1's has. bakery/README.md, 'What no map owns'.",
+  "products": {
+    "sound-banks": ["sound-banks"]
+  },
+  "game": {
+    "sound-banks": "public/sound"
+  }
+}

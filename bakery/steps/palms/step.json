@@ -1,0 +1,8 @@
+{
+  "name": "palms",
+  "does": "The painted leaves and trunks of the palms.",
+  "writes": ["*.png"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:tools/palmgen/paint.py"],
+  "python": ["PIL"]
+}
