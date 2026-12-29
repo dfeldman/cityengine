@@ -398,6 +398,19 @@ Measured in `port/SURFACES.md`; the game reads `post/surfaces.bin` (`port/geo/su
 - **Holes**: ring, floor height, and whether closed for wheels but open to the eye (glass above). A hole is then no longer also a pit in `terrainTweaks`.
 - **Decks and tunnels**: ribbons that meet the street at the same height at both ends, clear height for tunnels (a bus needs 4.5 m), and explicit mouths.
 
+### Later: tiles, bake and game redesigned together
+The owner wants this for a clearer split of concerns, but **only after both the bake and the game are modular**. Until then no format change, and placement rules stay where they are. Study: [LATER-TILES.md](LATER-TILES.md) (one "structure" object per bridge, deck or tunnel; places of kiosks, benches and the like baked as kind, x, z, yaw, seed; four tile fields that no C++ reads).
+
+The owner's reasons to decide something while the game runs, as passed on by the runtime session (its notes in brackets):
+1. There are very many of them, or it equals the ground, like most heights.
+2. It moves. [Routes and home spots can still be baked.]
+3. It is tuned often while developing, like landmark places. [As an override then; a release has it baked.]
+4. It crosses tile edges, like routing. [Open: the bake sees the whole city, so only routing need stay.]
+5. It is seen from everywhere, like the skyline. [Open: one file a city from the bake.]
+6. [Not from the owner: it depends on the device or the moment, such as quality, time of day, weather.]
+
+4 to 6 are not decided. Known oddity: `ad-plan`, `foot-low` and the like compile the game's own rules in the bake. Better to bake doors and shop fronts as facts first than to add more such steps.
+
 ### Later: how heights could be solved (an idea, not part of the refactor)
 The owner's problem: roads should flatten terrain, terrain should guide roads, plazas are flat by order, tunnels and bridges change the ground at their ends, lidar is bad round bridgeheads, some areas need finer ground, and paths follow the ground except where they do not. Untested proposal:
 
