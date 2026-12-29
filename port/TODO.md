@@ -259,3 +259,4 @@ Today pack-lists.py derives the packs from logs of a sweep (what the game happen
 - Each feature declares its files in a small data file (which files or folder or catalogue, quality level, at the start or later); a city's files follow from its profile, language, places and landmarks.
 - A declared file that does not exist fails the pack build; reading an undeclared file is an error in development and tests.
 - Packs and web-site/start-*.txt are generated from the declarations. The sweep stays only as a test that nothing undeclared is read.
+- Fixed requirement (owner): the lists are known WITHOUT executing the game. One small JSON per feature (not comments); names that depend on data are declared as rules (folder, catalogue, profile/language key, places, landmarks) that a script expands. Code opens files by declared name; a static check rejects other paths in the source.
