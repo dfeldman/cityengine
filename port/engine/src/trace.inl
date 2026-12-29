@@ -15,13 +15,9 @@ static_assert(sizeof Tr == TR_VEC4 * 16, "bake_shaders.py TRACE_N");
 struct EngTex { sg_image img{}; sg_view view{}; };
 static int SKY_W = 2048, SKY_H = 1024, skyMore = 2, skyFront = 0; static double skyBegun[2] = {};   // skyMore: levels beyond a 512 picture's
 static EngTex tH, tV, tC, tM, tSky[2], tShadow, tMatC, tMatN; static sg_view skyAtt[2][SKY_MIPS + 3], skyLvl[2][SKY_MIPS + 3], casAtt[CASCADES]; static RT probe[2], eyeRT[2]; static int probeAt = 0, eyeAt = 0; static float probeOld[4] = {}; 
-struct UpRect { int layer; geo::trace::Rect r; }; static std::vector<UpRect> ups; static bool mipUp[2] = {}, gridUp = false; static geo::trace::TraceGrid* tgrid = nullptr;
+struct UpRect { int layer; GridRect r; }; static std::vector<UpRect> ups; static bool mipUp[2] = {}, gridUp = false; static const void* tgrid = nullptr; static GridWindowView gridSeen[2];   // gridSeen: fine, coarse (their dirty lists empty)
 static sg_buffer stage{}; static size_t stageCap = 0; static bool traceMade = false; static double casC[CASCADES][3]; static bool casDrawn[CASCADES] = {}; static float lightRot[9];
 
-void traceGrid(geo::trace::TraceGrid* g) {
-  if (headless) return; if (g != tgrid) { tgrid = g; ups.clear(); gridUp = false; if (g) for (int l = 0; l < 2; l++) { ups.push_back({l, {0, 0, geo::trace::N, geo::trace::N}}); mipUp[l] = true; } return; } if (!g) return;
-  for (int l = 0; l < 2; l++) { const auto& w = l ? g->coarse : g->fine; for (auto& r : w.dirty) ups.push_back({l, r}); mipUp[l] |= w.mipDirty; }
-}
 static EngTex texOf(sg_image_desc d, const char* label) { d.label = label; EngTex t; t.img = sg_make_image(&d); sg_view_desc v{}; v.texture.image = t.img; t.view = sg_make_view(&v); return t; }
 static void traceMake() {
   if (traceMade) return; traceMade = true;
@@ -39,22 +35,7 @@ static sg_view engView(const std::string& n) { if (n == "roomPics") return ((roo
   if (shadowPass && n == "tr_shadow") { if (!tNoShadow.img.id) { sg_image_desc d{}; d.type = SG_IMAGETYPE_ARRAY; d.width = d.height = 4; d.num_slices = CASCADES; d.pixel_format = SG_PIXELFORMAT_DEPTH; d.usage.depth_stencil_attachment = true; tNoShadow = texOf(d, "no shadow"); } return tNoShadow.view; }
   if (n == "tr_H") return tH.view; if (n == "tr_V") return tV.view; if (n == "tr_C") return tC.view; if (n == "tr_M") return tM.view; if (n == "tr_sky") return tSky[skyFront].view; if (n == "tr_shadow") return tShadow.view; if (n == "tr_probe") return probe[probeAt].tex; return matView(n);
 }
-/** the grid's changes: through one staging buffer, whole blocks */
-static void gridUpload() {
-  if (!tgrid || (ups.empty() && !mipUp[0] && !mipUp[1])) return; using namespace geo::trace; static std::vector<uint8_t> b; b.clear(); struct Copy { sg_image img; int mip, x, y, layer, w, h, row; size_t at; }; std::vector<Copy> cs;
-  auto put = [&](sg_image img, int mip, int layer, const uint8_t* src, int W, int px, Rect r) { const int w = r.x1 - r.x0, h = r.z1 - r.z0, row = (w * px + 255) & ~255; if (w <= 0 || h <= 0) return; const size_t at = b.size(); b.resize(at + (size_t)row * h); for (int j = 0; j < h; j++) std::memcpy(&b[at + (size_t)j * row], src + ((size_t)(r.z0 + j) * W + r.x0) * px, (size_t)w * px); cs.push_back({img, mip, r.x0, r.z0, layer, w, h, row, at}); };
-  for (auto& u : ups) {
-    const GridWindow& g = u.layer ? tgrid->coarse : tgrid->fine; put(tH.img, 0, u.layer, (const uint8_t*)g.H.data(), N, 8, u.r); put(tV.img, 0, u.layer, g.V.data(), N, 4, u.r); put(tC.img, 0, u.layer, (const uint8_t*)g.C.data(), N, 4, u.r);
-    for (int l = 0; l < 5; l++) put(tM.img, l, u.layer, (const uint8_t*)g.mip[(size_t)l].data(), 512 >> l, 2, {u.r.x0 >> (l + 1), u.r.z0 >> (l + 1), std::max(u.r.x1 >> (l + 1), (u.r.x0 >> (l + 1)) + 1), std::max(u.r.z1 >> (l + 1), (u.r.z0 >> (l + 1)) + 1)});
-  }
-  for (int w = 0; w < 2; w++) if (mipUp[w]) { const GridWindow& g = w ? tgrid->coarse : tgrid->fine; for (int l = 5; l < 10; l++) put(tM.img, l, w, (const uint8_t*)g.mip[(size_t)l].data(), 512 >> l, 2, {0, 0, 512 >> l, 512 >> l}); mipUp[w] = false; }
-  ups.clear(); if (b.empty()) return;
-  if (b.size() > stageCap || (stageCap > 4 * STAGE_MIN && b.size() * 4 < stageCap)) { if (stage.id) sg_destroy_buffer(stage); stageCap = std::max(STAGE_MIN, b.size() * 5 / 4) & ~(size_t)255; sg_buffer_desc d{}; d.size = stageCap; d.usage.staging_buffer = true; d.usage.write_transient = true; d.usage.copy_src = true; stage = sg_make_buffer(&d); }
-  sg_write_buffer_desc wd{}; wd.src.data = {b.data(), b.size()}; wd.dst.buffer = stage; wd.size = b.size(); sg_write_buffer_transient(&wd);
-  for (auto& c : cs) { sg_copy_buffer_to_image_desc d{}; d.src.buffer = stage; d.src.offset = c.at; d.src.bytes_per_row = c.row; d.src.bytes_per_slice = c.row * c.h; d.dst.image = c.img; d.dst.mip_level = c.mip; d.dst.x = c.x; d.dst.y = c.y; d.dst.slice = c.layer; d.size.width = c.w; d.size.height = c.h; d.size.num_slices = 1; sg_copy_buffer_to_image(&d); }
-  if (b.capacity() > 2 * STAGE_MIN) std::vector<uint8_t>().swap(b);   // (the first upload is both whole windows, some 60 MB; the later ones are strips)
-  gridUp = true;
-}
+#include "grid_upload.inl"
 static float mean3(const float* a) { return (a[0] + a[1] + a[2]) / 3; }
 /** where each shadow picture stands this frame (before the walk: what it holds is asked there). Light space: x right, y up, z toward the sun; engine frame */
 static bool casNow[CASCADES] = {}; static float casBox[CASCADES][3];
@@ -84,9 +65,9 @@ TUNE(float, SKY_HAZE_AIR, 2.2f); TUNE(float, SKY_FOG_AIR, 1.8f);   // how much t
 static int skyKind() { const char* k = std::getenv("GP_SKY"); return !k ? 0 : !std::strcmp(k, "broken") ? 1 : !std::strcmp(k, "cirrus") ? 2 : !std::strcmp(k, "haze") ? 3 : !std::strcmp(k, "fog") ? 4 : 0; }
 /** b_tr[] for this frame */
 static void traceValues(double time) {
-  const Light& L = light_; const float n = std::sqrt(L.toSun[0] * L.toSun[0] + L.toSun[1] * L.toSun[1] + L.toSun[2] * L.toSun[2]); const bool on = topts.on && gridUp && tgrid && !tgrid->coarse.valid.empty();
+  const Light& L = light_; const float n = std::sqrt(L.toSun[0] * L.toSun[0] + L.toSun[1] * L.toSun[1] + L.toSun[2] * L.toSun[2]); const bool on = topts.on && gridUp && tgrid && !gridSeen[1].valid.empty();
   set4(0, L.toSun[0] / n, L.toSun[1] / n, L.toSun[2] / n, on ? 1.f : 0.f); set4(1, L.sun[0], L.sun[1], L.sun[2], L.night);
-  for (int l = 0; l < 2; l++) { const geo::trace::Rect r = on ? (l ? tgrid->coarse : tgrid->fine).valid : geo::trace::Rect(); set4(2 + l, (float)r.x0, (float)r.z0, (float)r.x1, (float)r.z1); const double c = PROBE_CELL[l]; set4(4 + l, (float)(std::floor(eye.x / c) - 32), (float)(std::floor(-eye.z / c) - 32), (float)c, on && topts.probes ? 1.f : 0.f); }
+  for (int l = 0; l < 2; l++) { const GridRect r = on ? gridSeen[l].valid : GridRect(); set4(2 + l, (float)r.x0, (float)r.z0, (float)r.x1, (float)r.z1); const double c = PROBE_CELL[l]; set4(4 + l, (float)(std::floor(eye.x / c) - 32), (float)(std::floor(-eye.z / c) - 32), (float)c, on && topts.probes ? 1.f : 0.f); }
   for (int k = 0; k < CASCADES; k++) { const float* R = lightRot; const float s[3] = {1 / CAS_R[k], 1 / CAS_R[k], 0.5f / CAS_DEPTH}; float* m = Tr[6 + k * 4]; for (int r = 0; r < 3; r++) { m[r] = R[r * 3] * s[r]; m[4 + r] = R[r * 3 + 1] * s[r]; m[8 + r] = -R[r * 3 + 2] * s[r]; m[12 + r] = -casBox[k][r] * s[r] + (r == 2 ? 0.5f : 0.f); } m[3] = m[7] = m[11] = 0; m[15] = 1; Tr[18][k] = casDrawn[k] ? 2 * CAS_R[k] / SHADOW_PX : 0; }
   set4(19, L.fog * (L.cover > 0.9f ? 1.f : skyKind() == 3 ? SKY_HAZE_AIR : skyKind() == 4 ? SKY_FOG_AIR : 1.f), 1 / L.exposure, (float)std::fmod(time, 3600.0), L.wet); const float dim = 1 - 0.45f * L.cover, sy = std::max(0.f, Tr[0][1]);
   const float cool = std::clamp((1 - L.horizon[2] / std::max(L.horizon[0], 1e-4f)) * std::clamp((0.55f - Tr[0][1]) * 2, 0.f, 1.f) * std::clamp((1 - L.night) * 2.5f, 0.f, 1.f) * 1.7f, 0.f, 1.f) * 0.7f, hl = (0.2126f * L.horizon[0] + 0.7152f * L.horizon[1] + 0.0722f * L.horizon[2]) * 0.72f, shade[3] = {0.80f, 0.94f, 1.62f};   // a low sun's fire is only on its own side (traced-sky.gdshaderinc SK_SHADE)

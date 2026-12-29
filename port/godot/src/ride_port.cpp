@@ -68,6 +68,7 @@
 #include "ground_far.h"  // city.ts:1358 distantGround over the whole content box, past the drawn tiles
 #include "farmass_port.h"
 #include "trace_grid_port.h"  // trace grid
+#include "trace_grid_feed.h"
 #include "shadows_port.h"
 #include "night_lights_port.h"
 #include "veg_port.h"
@@ -732,7 +733,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
 
 RidePort::RidePort() {}
 RidePort::~RidePort() {
-  eng::traceGrid(nullptr);
+  eng::traceGridGone();
   if (I) I->stop = true;
   if (task >= 0) WorkerThreadPool::get_singleton()->wait_for_task_completion(task);
 }
@@ -1763,7 +1764,7 @@ void RidePort::_process(double delta) {
       if (n > 0 && nowMs() - a0 > (loadingScreen ? ADOPT_SCREEN_MS : obsOn ? ADOPT_FLY_MS : m.startReleased ? ADOPT_MS : ADOPT_HOLD_MS)) break;
     }
     m.fAdopt = nowMs() - a0; m.fStream = nowMs() - f0; m.maxAdoptMs = std::max(m.maxAdoptMs, m.fAdopt);
-    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; { const double q0 = nowMs(); m.trace->update(ax, az); geo::stage::add("trace", nowMs() - q0); } eng::traceGrid(m.trace.get()); { lamps::warmTown() = city.s.rfind("paris", 0) == 0; lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
+    if (m.trace) { const double ax = lookCam.on ? lookCam.x : obsOn ? obsX : m.out.at.x, az = lookCam.on ? lookCam.z : obsOn ? obsZ : m.out.at.z; { const double q0 = nowMs(); m.trace->update(ax, az); geo::stage::add("trace", nowMs() - q0); } tgp::feed(*m.trace); { lamps::warmTown() = city.s.rfind("paris", 0) == 0; lamps::BikeLights b; b.on = m.haveOut && !m.out.riding && lamps::bikeLit(); b.x = m.out.at.x; b.y = m.out.groundY; b.z = m.out.at.z; b.heading = m.out.pose.heading; b.slope = m.freeRider ? std::tan(m.freeRider->slope) : 0; lamps::feed(ax, az, b); }   // bike lights
        nlp::sw(); tgp::look(*m.trace, m.out.at.x, m.out.at.z); }  // trace grid: ~0.4 ms at most
     if (m.farGround) { const double q0 = nowMs(); m.farGround->frame(this, m.gmats); geo::stage::add("farground", nowMs() - q0); }  // the far ground's chunks, rebuilt where tiles came or went (FAR_BUILD_MS)
   }

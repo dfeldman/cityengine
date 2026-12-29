@@ -9,6 +9,7 @@
 #include "lamp_port.h"
 #include "shadows_port.h"
 #include "trace_grid_port.h"
+#include "trace_grid_feed.h"
 #include "../../geo/cast_riding.hpp"
 #include "../../geo/city_data.hpp"
 #include "../../geo/city_ground.hpp"
@@ -187,7 +188,7 @@ struct StudioPort::Impl {
 };
 
 StudioPort::StudioPort() : I(new Impl()) { set_scale(Vector3(1, 1, -1)); }   // the one root flip, as RidePort's
-StudioPort::~StudioPort() { if (studio::now() == this) studio::now() = nullptr; eng::traceGrid(nullptr); }
+StudioPort::~StudioPort() { if (studio::now() == this) studio::now() = nullptr; eng::traceGridGone(); }
 void StudioPort::start(const std::string& repo, const std::string& city) { I->root = repo; I->cityId = city; studio::now() = this; I->th = std::thread([this] { I->work(); }); }
 bool StudioPort::set(const std::string& spec) {
   Impl& m = *I; std::stringstream in(spec); std::string t; Job j; Cam c; bool person = true; int who = 0; std::string level;
@@ -239,7 +240,7 @@ void StudioPort::_process(double delta) {
     m.cast->end([y = o.y](double, double) { return y; });
   }
   const Vector3 ts((float)ex, (float)(o.y + up), (float)ez); m.gmats.frame(ts, CLOCK_S); sp::tick(CLOCK_S);   // (water, grass and flags stand still: two pictures of the same thing are the same)
-  m.trace->update(tx, tz); eng::traceGrid(m.trace.get()); lamps::feed(tx, tz); if (!m.trace->idle()) wait = "light grid";
+  m.trace->update(tx, tz); tgp::feed(*m.trace); lamps::feed(tx, tz); if (!m.trace->idle()) wait = "light grid";
   constexpr int QUIET = 4; m.quiet = wait ? 0 : m.quiet + 1; if (const std::string w = wait ? wait : ""; w != m.waits) { const double t = ms(); if (!m.waits.empty() && t - m.waitAt > WAIT_SAY_MS) std::printf("STUDIO waited %.1f s for: %s\n", (t - m.waitAt) / 1000, m.waits.c_str()); m.waits = w; m.waitAt = t; } if (m.quiet >= QUIET) m.shown = o.n;
 }
 namespace studio {
