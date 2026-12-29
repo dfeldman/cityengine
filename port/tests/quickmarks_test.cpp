@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include "quickmarks.hpp"
+#include "golden.hpp"
 
 using namespace geo;
 
@@ -16,13 +17,13 @@ static bool near1e9(double a, double b) { return std::fabs(a - b) <= 1e-9 * std:
 static Flat flatOf(const Json& a) { Flat f; for (const Json& v : a.a) f.push_back(v.n); return f; }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/quickmarks.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/quickmarks.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   int cases = 0, failed = 0, tris = 0;
   std::string line;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const Json& in = j["input"];
     TileData tile;
     for (const Json& b : in["buildings"].a) {

@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "road_signs.hpp"
 #include "game/map_graph.hpp"
 #include "layers.hpp"
@@ -27,8 +28,8 @@ int main(int argc, char** argv) {
   const Json index = Json::parse(readFile(dir + "index.json"));
   const ProfilePtr profile = profile::load(".", city);
   const auto& rs = profile->signs.road;
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/road-signs-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/road-signs-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   if (!rs) { std::printf("road signs %s: region has none (0 checks, ok)\n", city.c_str()); return 0; }
   const roadsigns::Catalogue cat = roadsigns::loadCatalogue(Json::parse(readFile("port/assets/roadsigns/" + rs->catalogue + ".json")));
@@ -45,9 +46,9 @@ int main(int argc, char** argv) {
   std::string line;
   long checks = 0, tilesN = 0, bad = 0, tris = 0, nposts = 0;
   auto fail = [&](const std::string& tile, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", tile.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string k = g["tile"].s;
     const auto [txd, tzd] = keyTile(k);
     const int tx = (int)txd, tz = (int)tzd;

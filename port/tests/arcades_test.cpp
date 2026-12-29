@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "arcades.hpp"
 #include "layers.hpp"
 
@@ -34,15 +35,15 @@ int main(int argc, char** argv) {
     if (!std::ifstream(f)) continue;
     tiles[tileKeyStr(t["tx"].n, t["ty"].n)] = adaptTile(Json::parse(readFile(f)), idx);
   }
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/arcades-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/arcades-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, tilesN = 0, bad = 0, tris = 0, lanterns = 0, piers = 0, arcs = 0;
   auto fail = [&](const std::string& tile, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", tile.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string k = g["tile"].s;
     Near near;
     if (!nearOf(tiles, k, near, [&](const std::string& kk) { return tiles.count(kk) > 0; })) { fail(k, "near", "nearOf failed"); continue; }

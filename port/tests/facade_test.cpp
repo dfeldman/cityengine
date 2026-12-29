@@ -1,9 +1,10 @@
-// facade_test: replays port/golden/out/facade.jsonl through geo::planFacade / planWall and deep-compares (see golden/facade.ts).
+// facade_test: replays port/tests/golden/facade.jsonl through geo::planFacade / planWall and deep-compares (see golden/facade.ts).
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 
 #include "facade.hpp"
+#include "golden.hpp"
 
 using namespace geo;
 
@@ -12,44 +13,22 @@ static bool report(const std::string& path, const std::string& what) {
   if (shown < 10) { std::printf("MISMATCH %s: %s\n", path.c_str(), what.c_str()); shown++; }
   return false;
 }
-static std::string brief(const Json& j) { std::string s = j.dump(); return s.size() > 80 ? s.substr(0, 80) + "..." : s; }
 
-static bool deepEq(const Json& a, const Json& b, const std::string& path) {  // a = golden, b = port
-  if (a.type != b.type) return report(path, "type: golden " + brief(a) + " vs port " + brief(b));
-  switch (a.type) {
-    case Json::Null: return true;
-    case Json::Bool: return a.b == b.b ? true : report(path, "bool differs");
-    case Json::Str: return a.s == b.s ? true : report(path, "golden '" + a.s + "' vs port '" + b.s + "'");
-    case Json::Num: {
-      double x = a.n, y = b.n, d = std::fabs(x - y);
-      if (d <= 1e-9 || d <= 1e-9 * std::max(std::fabs(x), std::fabs(y))) return true;
-      return report(path, "golden " + a.dump() + " vs port " + b.dump());
-    }
-    case Json::Arr: {
-      if (a.a.size() != b.a.size()) return report(path, "array length golden " + std::to_string(a.a.size()) + " vs port " + std::to_string(b.a.size()));
-      for (size_t i = 0; i < a.a.size(); i++) if (!deepEq(a.a[i], b.a[i], path + "[" + std::to_string(i) + "]")) return false;
-      return true;
-    }
-    case Json::Obj: {
-      for (auto& kv : a.o) if (!b.has(kv.first)) return report(path + "." + kv.first, "missing in port (golden " + brief(kv.second) + ")");
-      for (auto& kv : b.o) if (!a.has(kv.first)) return report(path + "." + kv.first, "extra in port (" + brief(kv.second) + ")");
-      for (auto& kv : a.o) if (!deepEq(kv.second, *b.find(kv.first), path + "." + kv.first)) return false;
-      return true;
-    }
-  }
-  return true;
+static bool deepEq(const Json& a, const Json& b, const std::string& path) {  // a = golden, b = the C++
+  const std::string d = jsonDiff(a, b);
+  return d.empty() || report(path, d);
 }
 
 int main(int argc, char** argv) {
-  const char* file = argc > 1 ? argv[1] : "port/golden/out/facade.jsonl";
+  const char* file = argc > 1 ? argv[1] : "port/tests/golden/facade.jsonl";
   loadStyles("src/city/styles.json");
-  std::ifstream f(file);
+  golden::Lines f(file);
   if (!f) { std::printf("cannot open %s\n", file); return 2; }
   std::string line;
   int N = 0, W = 0, F = 0;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     N++;
     bool ok = true;
     std::string tag = "b" + std::to_string(N - 1);

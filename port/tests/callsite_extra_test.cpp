@@ -3,10 +3,11 @@
 // never calls. Compares each result bit-exactly. Prints `fn: N cases, F failed`.
 //   npx vite-node port/tests/callsite_extra.ts
 //   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/callsite_extra_test.cpp -o port/build/callsite_extra_test
-//   port/build/callsite_extra_test [port/golden/out/callsite-extra.jsonl]
+//   port/build/callsite_extra_test [port/tests/golden/callsite-extra.jsonl]
 #include <cstdio>
 #include <map>
 #include "callsite_conv.hpp"
+#include "golden.hpp"
 
 using namespace geo;
 
@@ -21,17 +22,17 @@ static void note(const std::string& fn, const std::string& d) {
 }
 
 int main(int argc, char** argv) {
-  const std::string file = argc > 1 ? argv[1] : "port/golden/out/callsite-extra.jsonl";
+  const std::string file = argc > 1 ? argv[1] : "port/tests/golden/callsite-extra.jsonl";
   loadStyles("src/city/styles.json");
   loadHandLooks(*profile::load(".", "paris-centre"));
   setHandOrigin({48.855, 2.3468});
-  std::ifstream f(file);
+  golden::Lines f(file);
   if (!f) { std::printf("cannot open %s\n", file.c_str()); return 2; }
   const std::function<double(double, double)> heightAt = [](double x, double z) { return 2 + 0.03 * x - 0.02 * z + 0.0004 * x * z; };
   std::string line;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const std::string& fn = j["fn"].s;
     const Json& a = j["args"];
     const Json& want = j["ret"];

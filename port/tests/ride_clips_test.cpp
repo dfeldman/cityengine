@@ -1,4 +1,4 @@
-// ride_clips_test — geo/avatarkit/ride_clips.hpp (avatarkit anim/ride.ts addRideClips) vs port/golden/out/ride-clips.json (golden/ride-clips.ts): the three riding clips' frames,
+// ride_clips_test — geo/avatarkit/ride_clips.hpp (avatarkit anim/ride.ts addRideClips) vs port/tests/golden/ride-clips.json (golden/ride-clips.ts): the three riding clips' frames,
 // rot and hips float64 arrays, by bytes. Run from the repo root.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/ride_clips_test.cpp -o port/build/ride_clips_test
 #include <cstdio>
@@ -6,6 +6,7 @@
 #include <fstream>
 #include <sstream>
 #include "avatarkit/ride_clips.hpp"
+#include "golden.hpp"
 
 using namespace geo::avatarkit;
 using geo::Json;
@@ -19,10 +20,10 @@ static std::vector<double> unb64(const std::string& s) {
 }
 
 int main() {
-  std::ifstream f("port/golden/out/ride-clips.json");
+  geo::golden::Lines f("port/tests/golden/ride-clips.json");
   if (!f) { std::printf("FAIL no golden\n"); return 1; }
-  std::stringstream ss; ss << f.rdbuf();
-  const Json g = Json::parse(ss.str());
+  std::string text; f.next(text);
+  const Json& g = f.rec(text);
   ClipSet set = loadClipSet("/Users/dfeldman/avatarkit/public/mh/anim/ual.json");
   addRideClips(set);
   const size_t n1 = set.clips.size();

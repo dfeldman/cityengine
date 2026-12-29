@@ -1,0 +1,53 @@
+{"nv":4630,"ni":16632,"sums":{"P":464844.46454242116,"N":-1030.967222585091,"U":0,"C":480941.26378411596,"I":1905145720},"mesh":{"P":"~13890 -4.028 5.09392 9470.7 c834e7610a33b036","N":"~13890 -1 1 -7.39213 a3c0682326014a63","U":"~9260 0 0 0 2bca0e70f3e5db85","C":"~18520 0.046875 0.92 9825.59 392bc1653dc446da","I":"~16632 0 4629 3.89169e+07 700d45bcfb83d43d"},"case":"showcase"}
+{"case":"vase:campana:marble:near:1.6","args":[3.5,12.25,-7.75,1.6,"campana","marble",false,null],"nv":1010,"ni":3612,"sums":{"P":481860.36797776015,"N":-1188.49267216034,"U":0,"C":128950.40786901969,"I":99346409}}
+{"case":"vase:campana:marble:near:0.7","args":[3.5,12.25,-7.75,0.7,"campana","marble",false,0],"nv":1010,"ni":3612,"sums":{"P":455981.25058415765,"N":-1397.0016834587293,"U":0,"C":128950.40786901969,"I":99346409}}
+{"case":"vase:campana:marble:far:1.6","args":[3.5,12.25,-7.75,1.6,"campana","marble",true,null],"nv":454,"ni":1368,"sums":{"P":211553.40665728773,"N":-1709.2048304211903,"U":0,"C":56724.00805411765,"I":17860222}}
+{"case":"vase:campana:marble:far:0.7","args":[3.5,12.25,-7.75,0.7,"campana","marble",true,0],"nv":454,"ni":1368,"sums":{"P":202356.7377003347,"N":-1642.5117325479146,"U":0,"C":56724.00805411765,"I":17860222}}
+{"case":"vase:campana:bronze:near:1.6","args":[3.5,12.25,-7.75,1.6,"campana","bronze",false,null],"nv":1010,"ni":3612,"sums":{"P":481860.36797776015,"N":-1188.49267216034,"U":0,"C":53900.45274519597,"I":99346409}}
+{"case":"vase:campana:bronze:near:0.7","args":[3.5,12.25,-7.75,0.7,"campana","bronze",false,0],"nv":1010,"ni":3612,"sums":{"P":455981.25058415765,"N":-1397.0016834587293,"U":0,"C":53900.45274519597,"I":99346409}}
+{"case":"vase:campana:bronze:far:1.6","args":[3.5,12.25,-7.75,1.6,"campana","bronze",true,null],"nv":454,"ni":1368,"sums":{"P":211553.40665728773,"N":-1709.2048304211903,"U":0,"C":30499.052194411768,"I":17860222}}
+{"case":"vase:campana:bronze:far:0.7","args":[3.5,12.25,-7.75,0.7,"campana","bronze",true,0],"nv":454,"ni":1368,"sums":{"P":202356.7377003347,"N":-1642.5117325479146,"U":0,"C":30499.052194411768,"I":17860222}}
+{"case":"vase:campana:granite:near:1.6","args":[3.5,12.25,-7.75,1.6,"campana","granite",false,null],"nv":1010,"ni":3612,"sums":{"P":481860.36797776015,"N":-1188.49267216034,"U":0,"C":91140.48918539207,"I":99346409}}
+{"case":"vase:campana:granite:near:0.7","args":[3.5,12.25,-7.75,0.7,"campana","granite",false,0],"nv":1010,"ni":3612,"sums":{"P":455981.25058415765,"N":-1397.0016834587293,"U":0,"C":91140.48918539207,"I":99346409}}
+{"case":"vase:campana:granite:far:1.6","args":[3.5,12.25,-7.75,1.6,"campana","granite",true,null],"nv":454,"ni":1368,"sums":{"P":211553.40665728773,"N":-1709.2048304211903,"U":0,"C":43501.42163499989,"I":17860222}}
+{"case":"vase:campana:granite:far:0.7","args":[3.5,12.25,-7.75,0.7,"campana","granite",true,0],"nv":454,"ni":1368,"sums":{"P":202356.7377003347,"N":-1642.5117325479146,"U":0,"C":43501.42163499989,"I":17860222}}
+{"case":"vase:urn:marble:near:1.6","args":[3.5,12.25,-7.75,1.6,"urn","marble",false,null],"nv":1106,"ni":4188,"sums":{"P":534730.866258676,"N":4337.3646002852165,"U":0,"C":141855.75506980377,"I":125292563}}
+{"case":"vase:urn:marble:near:0.7","args":[3.5,12.25,-7.75,0.7,"urn","marble",false,0],"nv":1106,"ni":4188,"sums":{"P":502773.64827838656,"N":4539.950041889643,"U":0,"C":141855.75506980377,"I":125292563}}
+{"case":"vase:urn:marble:far:1.6","args":[3.5,12.25,-7.75,1.6,"urn","marble",true,null],"nv":494,"ni":1608,"sums":{"P":230441.73592257174,"N":605.9670728966167,"U":0,"C":62079.6828282352,"I":22514742}}
+{"case":"vase:urn:marble:far:0.7","args":[3.5,12.25,-7.75,0.7,"urn","marble",true,0],"nv":494,"ni":1608,"sums":{"P":218818.44895237708,"N":572.9196011353102,"U":0,"C":62079.6828282352,"I":22514742}}
+{"case":"vase:urn:bronze:near:1.6","args":[3.5,12.25,-7.75,1.6,"urn","bronze",false,null],"nv":1106,"ni":4188,"sums":{"P":534730.866258676,"N":4337.3646002852165,"U":0,"C":58064.15654735284,"I":125292563}}
+{"case":"vase:urn:bronze:near:0.7","args":[3.5,12.25,-7.75,0.7,"urn","bronze",false,0],"nv":1106,"ni":4188,"sums":{"P":502773.64827838656,"N":4539.950041889643,"U":0,"C":58064.15654735284,"I":125292563}}
+{"case":"vase:urn:bronze:far:1.6","args":[3.5,12.25,-7.75,1.6,"urn","bronze",true,null],"nv":494,"ni":1608,"sums":{"P":230441.73592257174,"N":605.9670728966167,"U":0,"C":32219.291721764646,"I":22514742}}
+{"case":"vase:urn:bronze:far:0.7","args":[3.5,12.25,-7.75,0.7,"urn","bronze",true,0],"nv":494,"ni":1608,"sums":{"P":218818.44895237708,"N":572.9196011353102,"U":0,"C":32219.291721764646,"I":22514742}}
+{"case":"vase:urn:granite:near:1.6","args":[3.5,12.25,-7.75,1.6,"urn","granite",false,null],"nv":1106,"ni":4188,"sums":{"P":534730.866258676,"N":4337.3646002852165,"U":0,"C":99659.15815421547,"I":125292563}}
+{"case":"vase:urn:granite:near:0.7","args":[3.5,12.25,-7.75,0.7,"urn","granite",false,0],"nv":1106,"ni":4188,"sums":{"P":502773.64827838656,"N":4539.950041889643,"U":0,"C":99659.15815421547,"I":125292563}}
+{"case":"vase:urn:granite:far:1.6","args":[3.5,12.25,-7.75,1.6,"urn","granite",true,null],"nv":494,"ni":1608,"sums":{"P":230441.73592257174,"N":605.9670728966167,"U":0,"C":47037.47969705887,"I":22514742}}
+{"case":"vase:urn:granite:far:0.7","args":[3.5,12.25,-7.75,0.7,"urn","granite",true,0],"nv":494,"ni":1608,"sums":{"P":218818.44895237708,"N":572.9196011353102,"U":0,"C":47037.47969705887,"I":22514742}}
+{"case":"vase:handled:marble:near:1.6","args":[3.5,12.25,-7.75,1.6,"handled","marble",false,null],"nv":1010,"ni":3612,"sums":{"P":487571.5639381996,"N":400.1760022975288,"U":0,"C":129456.62201254899,"I":99346419}}
+{"case":"vase:handled:marble:near:0.7","args":[3.5,12.25,-7.75,0.7,"handled","marble",false,0],"nv":1010,"ni":3612,"sums":{"P":458419.3700450107,"N":147.00742485326708,"U":0,"C":129456.62201254899,"I":99346419}}
+{"case":"vase:handled:marble:far:1.6","args":[3.5,12.25,-7.75,1.6,"handled","marble",true,null],"nv":454,"ni":1368,"sums":{"P":212774.34699036228,"N":-885.8299758097749,"U":0,"C":56933.26974352939,"I":17860222}}
+{"case":"vase:handled:marble:far:0.7","args":[3.5,12.25,-7.75,0.7,"handled","marble",true,0],"nv":454,"ni":1368,"sums":{"P":202821.47547765524,"N":-835.5933804122988,"U":0,"C":56933.26974352939,"I":17860222}}
+{"case":"vase:handled:bronze:near:1.6","args":[3.5,12.25,-7.75,1.6,"handled","bronze",false,null],"nv":1010,"ni":3612,"sums":{"P":487571.5639381996,"N":400.1760022975288,"U":0,"C":54044.45057578422,"I":99346419}}
+{"case":"vase:handled:bronze:near:0.7","args":[3.5,12.25,-7.75,0.7,"handled","bronze",false,0],"nv":1010,"ni":3612,"sums":{"P":458419.3700450107,"N":147.00742485326708,"U":0,"C":54044.45057578422,"I":99346419}}
+{"case":"vase:handled:bronze:far:1.6","args":[3.5,12.25,-7.75,1.6,"handled","bronze",true,null],"nv":454,"ni":1368,"sums":{"P":212774.34699036228,"N":-885.8299758097749,"U":0,"C":30558.60398500002,"I":17860222}}
+{"case":"vase:handled:bronze:far:0.7","args":[3.5,12.25,-7.75,0.7,"handled","bronze",true,0],"nv":454,"ni":1368,"sums":{"P":202821.47547765524,"N":-835.5933804122988,"U":0,"C":30558.60398500002,"I":17860222}}
+{"case":"vase:handled:granite:near:1.6","args":[3.5,12.25,-7.75,1.6,"handled","granite",false,null],"nv":1010,"ni":3612,"sums":{"P":487571.5639381996,"N":400.1760022975288,"U":0,"C":91481.50264421574,"I":99346419}}
+{"case":"vase:handled:granite:near:0.7","args":[3.5,12.25,-7.75,0.7,"handled","granite",false,0],"nv":1010,"ni":3612,"sums":{"P":458419.3700450107,"N":147.00742485326708,"U":0,"C":91481.50264421574,"I":99346419}}
+{"case":"vase:handled:granite:far:1.6","args":[3.5,12.25,-7.75,1.6,"handled","granite",true,null],"nv":454,"ni":1368,"sums":{"P":212774.34699036228,"N":-885.8299758097749,"U":0,"C":43642.39518558815,"I":17860222}}
+{"case":"vase:handled:granite:far:0.7","args":[3.5,12.25,-7.75,0.7,"handled","granite",true,0],"nv":454,"ni":1368,"sums":{"P":202821.47547765524,"N":-835.5933804122988,"U":0,"C":43642.39518558815,"I":17860222}}
+{"case":"kind","name":"Vase à décor de lierre","mat":"marble","kind":"campana"}
+{"case":"kind","name":"Vase aux anses de dauphin","mat":"bronze","kind":"handled"}
+{"case":"kind","name":"Les Douze vases","mat":"marble","kind":"urn"}
+{"case":"kind","name":"Canaux","mat":"granite","kind":"urn"}
+{"case":"kind","name":"Termes","mat":"marble","kind":"urn"}
+{"case":"kind","name":"Chimère","mat":"bronze","kind":"handled"}
+{"case":"kind","name":"Médaillon","mat":"marble","kind":"handled"}
+{"case":"kind","name":"Sirène","mat":"bronze","kind":"handled"}
+{"case":"kind","name":"Bélier","mat":"marble","kind":"urn"}
+{"case":"kind","name":"Sacrifice dionysiaque","mat":"granite","kind":"campana"}
+{"case":"kind","name":null,"mat":"bronze","kind":"handled"}
+{"case":"kind","name":null,"mat":"granite","kind":"campana"}
+{"case":"kind","name":null,"mat":"marble","kind":"urn"}
+{"case":"kind","name":"","mat":"marble","kind":"urn"}
+{"case":"cells:all","box":null,"origin":{"lat":48.8044,"lon":2.1269},"count":107,"positions":"~214 -1122.24 284.11 -59042.3 1af400ada482891a","cells":"~352 -3.46653e+08 4.08214e+10 1.0855e+11 c226edd55a51a571"}
+{"case":"cells:box","box":{"x0":-900,"x1":-600,"z0":-200,"z1":200},"origin":{"lat":48.8044,"lon":2.1269},"count":24,"positions":"~48 -847.034 169.94 -15002.6 06181fff69b08326","cells":"~80 -3.46653e+08 1.32146e+10 2.07883e+10 2fe7d2300ce61b31"}

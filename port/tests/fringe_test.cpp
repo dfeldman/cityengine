@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "fringe.hpp"
 #include "layers.hpp"
 
@@ -27,8 +28,8 @@ int main(int argc, char** argv) {
   const ProfilePtr profile = profile::load(".", city);
   if (index["origin"].type == Json::Obj) setHandOrigin({index["origin"]["lat"].n, index["origin"]["lon"].n});
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/fringe-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/fringe-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, tilesN = 0, bad = 0, meshes = 0, tris = 0;
@@ -54,9 +55,9 @@ int main(int argc, char** argv) {
     if (g["meshes"].a.size() != ms.size()) { fail(tile, which, "meshes want " + std::to_string(g["meshes"].a.size()) + " got " + std::to_string(ms.size())); return; }
     for (size_t i = 0; i < ms.size(); i++) cmp(tile, which, g["meshes"][i], ms[i].name, ms[i].mesh);
   };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string k = g["tile"].s;
     const size_t c = k.find(',');
     const std::string f = dir + k.substr(0, c) + "_" + k.substr(c + 1) + ".json";

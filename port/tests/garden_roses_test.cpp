@@ -5,6 +5,7 @@
 #include <fstream>
 #include <sstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "garden_tiles.hpp"
 #include "garden_plant.hpp"
 #include "profile/profile.hpp"
@@ -15,10 +16,10 @@ static Json numArr(const std::vector<double>& v) { Json j = Json::array(); for (
 static Json idxArr(const std::vector<uint32_t>& v) { Json j = Json::array(); for (uint32_t d : v) j.push(Json((double)d)); return j; }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/garden-roses.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/garden-roses.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
-  std::stringstream ss; ss << f.rdbuf();
-  const Json j = Json::parse(ss.str());
+  std::string text; f.next(text);
+  const Json& j = f.rec(text);
   const Projection proj({j["origin"]["lat"].n, j["origin"]["lon"].n});
   const Json& g = j["garden"];
   const ProfilePtr paris = profile::load(".", "paris-centre"); const auto& flowers = paris->places<places::FlowerGardens>();

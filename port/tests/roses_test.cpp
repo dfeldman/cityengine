@@ -5,6 +5,7 @@
 #include <fstream>
 #include <map>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "flower_gardens.hpp"
 #include "boulevard_furniture.hpp"
 
@@ -28,14 +29,14 @@ static bool isNum(const Json& j) { return j.type == Json::Num; }
 static const HeightFn YF = [](double x, double z) { return 0.01 * x - 0.02 * z + 1; };
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/roses.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/roses.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;
   std::map<std::string, std::pair<int, int>> tally;
   int cases = 0, failed = 0, shown = 0;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const std::string k = j["k"].s, label = j["name"].s;
     const Json& in = j["in"];
     std::string err;

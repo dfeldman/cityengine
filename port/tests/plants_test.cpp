@@ -1,10 +1,11 @@
-// plants_test: a landmark's NAMED plants (veg/plants.hpp Plants::loadNamed + update; plants.ts:398-466, :538) against golden/plants.ts (port/golden/out/plants.jsonl).
+// plants_test: a landmark's NAMED plants (veg/plants.hpp Plants::loadNamed + update; plants.ts:398-466, :538) against golden/plants.ts (port/tests/golden/plants.jsonl).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/plants_test.cpp -o port/build/plants_test && port/build/plants_test [assetkit]
 // The placement/default-pool half (plantTile, bedPlanting, models, core) is veg_test's. STUB ground: veg_test's; rawHeightAt is that + 0.5.
 #include <cstdio>
 #include <fstream>
 #include <iostream>
 #include "veg/plants.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 using namespace geo;
 using namespace geo::veg;
@@ -20,11 +21,11 @@ int main(int argc, char** argv) {
   std::vector<Planted> dflt;
   for (int i = 0; i < 40; i++) { Planted p; p.x = 10 + i * 3.7; p.z = 20 + (i % 7) * 5.3; p.s = 0.6 + (i % 5) * 0.3; p.spin = i * 0.7; p.flower = i % 3 == 0; dflt.push_back(p); }
   plants.byTile.push_back({"t", dflt});
-  std::ifstream f("port/golden/out/plants.jsonl");
+  golden::Lines f("port/tests/golden/plants.jsonl");
   std::string line; std::vector<std::string> names;
   Plants::Libs L; L.plants = &pidx; L.rocks = &ridx; L.trees = &tidx;
-  while (std::getline(f, line)) {
-    const Json j = Json::parse(line);
+  while (f.next(line)) {
+    const Json& j = f.rec(line);
     if (j["sec"].s == "models") {
       for (const Json& n : j["names"].a) names.push_back(n.s);
       for (size_t k = 0; k < names.size(); k++) {

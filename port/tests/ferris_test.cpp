@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "ferris.hpp"
 #include "profile/profile.hpp"
 #include "places/ferris_wheels.hpp"
@@ -27,14 +28,14 @@ static Json fullOf(const MeshBuilder& m) {
 }
 
 int main() {
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/ferris.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/ferris.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line; long checks = 0, bad = 0, pieces = 0, tris = 0;
   auto fail = [&](const std::string& n, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", n.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string name = g["name"].s;
     if (name.rfind("pose:", 0) == 0) {
       const ferris::WheelSpec& spec = name == "pose:skystar" ? SKYSTAR : ROUE;

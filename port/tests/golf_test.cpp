@@ -4,21 +4,22 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "golf.hpp"
 #include "profile/profile.hpp"
 
 using namespace geo;
 
 int main(int argc, char** argv) {
-  const std::string gpath = argc > 1 ? argv[1] : "port/golden/out/golf.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = argc > 1 ? argv[1] : "port/tests/golden/golf.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   const golf::Courses course = golf::coursesOf(profile::load(".", "san-francisco")->places<places::GolfCourses>(), Projection({37.793, -122.412}));
   std::string line; long checks = 0, bad = 0, tiles = 0, dropped = 0, inside = 0;
   auto fail = [&](const std::string& w, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", w.c_str(), d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     if (g["kind"].s == "grid") {
       const int n = (int)g["n"].n; const std::string& bits = g["bits"].s;
       for (int i = 0; i < n; i++) for (int j = 0; j < n; j++) {

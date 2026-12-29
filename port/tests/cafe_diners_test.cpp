@@ -1,20 +1,21 @@
-// cafe_diners test: port/geo/cafe_diners.hpp (cafe-diners.ts update's per-seat choices) against port/golden/out/cafe-diners.jsonl (golden/cafe-diners.ts). Exact.
+// cafe_diners test: port/geo/cafe_diners.hpp (cafe-diners.ts update's per-seat choices) against port/tests/golden/cafe-diners.jsonl (golden/cafe-diners.ts). Exact.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/cafe_diners_test.cpp -o port/build/cafe_diners_test   (repo root)
 #include <cstdio>
 #include <fstream>
 #include "cafe_diners.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 
 using namespace geo;
 
 int main() {
-  std::ifstream gf("port/golden/out/cafe-diners.jsonl");
+  golden::Lines gf("port/tests/golden/cafe-diners.jsonl");
   if (!gf) { std::printf("FAIL no golden\n"); return 1; }
   std::string line; long checks = 0, bad = 0, rows = 0;
   auto same = [&](const Json& g, const double* c) { for (int i = 0; i < 3; i++) if (g.a[i].n != c[i]) return false; return true; };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const cafe_diners::Look l = cafe_diners::look(g["x"].n, g["z"].n, g["yaw"].n, (size_t)g["nv"].n);
     rows++; checks += 8;
     auto chk = [&](bool ok, const char* w) { if (!ok) { bad++; if (bad <= 8) std::printf("  FAIL row %ld %s\n", rows, w); } };

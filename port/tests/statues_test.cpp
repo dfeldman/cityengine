@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "statues.hpp"
 #include "../geo/places/roundabouts.hpp"
 #include "test_profile.hpp"
@@ -49,8 +50,8 @@ int main(int argc, char** argv) {
     std::vector<Entry> own;
     if (readList(name + "-statues.json", own)) { entries = own; readList(name + "-statues-img2glb.json", entries); break; }
   }
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/statues-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/statues-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, bad = 0, nEnt = 0, nPlinth = 0, nTris = 0, nAt = 0, nGlb = 0, nAttach = 0, nRb = 0, nCity = 0;
@@ -59,10 +60,10 @@ int main(int argc, char** argv) {
   std::vector<Mine> mine(entries.size());
   std::set<std::string> assetFiles;
   size_t li = 0;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
-    if (g.has("meta")) { checks++; if ((double)entries.size() != g["n"].n) { std::printf("  FAIL the lists have %zu statues, the golden %ld: make it again (golden/statues.ts)\n", entries.size(), (long)g["n"].n); return 1; } continue; }
+    const Json& g = gf.rec(line);
+    if (g.has("meta")) { checks++; if (!numEq(g["n"].n, (double)entries.size(), 0)) { std::printf("  FAIL the lists have %zu statues, the golden %ld: REMAKE=1 (golden.hpp)\n", entries.size(), (long)g["n"].n); return 1; } continue; }
     if (g.has("attach")) {
       std::vector<std::pair<std::string, Host>> hosts;
       for (const Json& h : g["hosts"].a) { Host t; t.x = h[1].n; if (h[2].type == Json::Num) t.y = h[2].n; t.z = h[3].n; t.rotation = h[4].n; hosts.push_back({h[0].s, t}); }
@@ -95,7 +96,8 @@ int main(int argc, char** argv) {
       continue;
     }
     // an entry
-    const size_t i = (size_t)g["i"].n; li++;
+    size_t i = 0; li++;   // by its name: a statue put into the middle of the list moves no other
+    while (i < entries.size() && entries[i].id != g["id"].s) i++;
     if (i >= entries.size()) { fail("entry", "index", std::to_string(i)); continue; }
     Entry e = entries[i]; nEnt++;
     Json want = Json::object(), got = Json::object();
@@ -142,6 +144,11 @@ int main(int argc, char** argv) {
     }
     checks++;
     if (onGround.count(e.id)) { if (want["at"].a.size() > 1) { Json a = want["at"]; a.a[1] = got["at"].a[1]; want.set("at", a); } for (const char* k : {"plinth", "pose"}) if (want.has(k) && got.has(k) && want[k].has("pos")) { Json w = want[k], p = w["pos"]; p.a[1] = got[k]["pos"].a[1]; w.set("pos", p); want.set(k, w); } }
+    if (remaking()) {   // (want is put together from parts: they go back one by one)
+      for (const auto& kv : want.o) if (kv.first != "e") if (const Json* v = got.find(kv.first)) jsonDiff(g[kv.first], *v);
+      if (g.has("e")) jsonDiff(g["e"], got["e"]);
+      continue;
+    }
     if (std::string d = jsonDiff(want, got); !d.empty()) fail(e.id, "entry", d);
   }
   { std::ofstream o("port/build/statues-assets-" + city + ".txt"); for (const std::string& f : assetFiles) o << f << "\n"; }

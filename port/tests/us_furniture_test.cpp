@@ -7,6 +7,7 @@
 #include <set>
 #include <functional>
 #include "json.hpp"
+#include "golden.hpp"
 #include "models.hpp"
 #include "downtown_furniture.hpp"
 #include "us_furniture.hpp"
@@ -19,7 +20,7 @@ static std::string num(double d) { return jsNumberToString(d); }
 
 int main(int argc, char** argv) {
   std::map<std::string, Json> want;
-  { std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/us-furniture.jsonl"); std::string line; while (std::getline(f, line)) { if (line.empty()) continue; Json j = Json::parse(line); want[j["case"].s] = j; } }
+  { golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/us-furniture.jsonl"); std::string line; while (f.next(line)) { if (line.empty()) continue; const Json& j = f.rec(line); want[j["case"].s] = j; } }
   int ok = 0, bad = 0;
   auto fail = [&](const std::string& c, const std::string& why) { bad++; std::printf("FAIL %s: %s\n", c.c_str(), why.c_str()); };
   auto vecEq = [](const Json& j, const V3& v) { return j.size() == 3 && j[0].n == v[0] && j[1].n == v[1] && j[2].n == v[2]; };
@@ -124,7 +125,7 @@ int main(int argc, char** argv) {
   fm("parisSignal", [](MeshBuilder& o) { boulevardSignal(o); }, boulevardSignalM);
   for (double r : {0.0, 1.0, 2.0, 3.0, 6.0, 9.0, 14.0, 20.5}) check("sfMast." + sd(r), [r](MeshBuilder& o) { downtownMast(r).build(o); });
   { const Model* a = &downtownMast(6); const Model* b = &downtownMast(6); if (a != b || a == &downtownMast(9)) { fail("sfMast.memo", "not stable"); } else ok++; }
-  const std::vector<std::optional<std::string>> STYLES = {std::string("mastArm"), std::string("paris"), std::string("other"), std::string(""), std::nullopt};
+  const std::vector<std::optional<std::string>> STYLES = {std::string("mastArm"), std::string("fr"), std::string("other"), std::string(""), std::nullopt};
   for (const auto& st : STYLES) for (double h : {2.0, 5.4, 5.5, 6.0, 9.0, 14.0}) for (double r : {3.0, 6.0, 9.0, 14.0, 1.0, 5.5}) {
     const std::string name = "sig|" + (st ? *st : std::string("undefined")) + "|" + sd(h) + "|" + sd(r);
     auto it = want.find(name);

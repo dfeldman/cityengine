@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <set>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "profile/profile.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/model_walks.hpp"
@@ -17,7 +18,7 @@ static Json arr(const std::vector<double>& v) { Json a = Json::array(); for (dou
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "bir-hakeim-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
-  std::ifstream gf("port/golden/out/model-walks-" + city + ".jsonl");
+  golden::Lines gf("port/tests/golden/model-walks-" + city + ".jsonl");
   if (!gf) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   const Json index = Json::parse(readFile(dir + "index.json"));
   const ProfilePtr profile = profile::load(".", city);
@@ -35,8 +36,8 @@ int main(int argc, char** argv) {
   std::set<Id> goldRide;
   auto fail = [&](const std::string& what, const std::string& d) { if (bad++ < 6) std::printf("FAIL %s: %s\n", what.c_str(), d.c_str()); };
   std::string line;
-  while (std::getline(gf, line)) {
-    const Json w = Json::parse(line);
+  while (gf.next(line)) {
+    const Json& w = gf.rec(line);
     const std::string k = w["k"].s;
     if (k == "meta") {
       const std::vector<ModelCircle> cs = modelWalkCircles(specs, proj);

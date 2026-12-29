@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "far_clusters.hpp"
 
 using namespace geo;
@@ -16,8 +17,8 @@ static Json numArr(const std::vector<double>& v) { Json j = Json::array(); for (
 static Json idxArr(const std::vector<uint32_t>& v) { Json j = Json::array(); for (uint32_t d : v) j.push(Json((double)d)); return j; }
 
 int main(int argc, char** argv) {
-  const std::string gpath = argc > 1 ? argv[1] : "port/golden/out/far_clusters.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = argc > 1 ? argv[1] : "port/tests/golden/far_clusters.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   const char* names[5] = {"oakland", "emeryville", "berkeley", "burlingame", "port-cranes"};
   Json data[5];
@@ -26,9 +27,9 @@ int main(int argc, char** argv) {
   std::string line;
   long checks = 0, bad = 0, models = 0, verts = 0;
   auto fail = [&](const std::string& where, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", where.c_str(), d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string kind = g["kind"].s;
     if (kind == "model") {
       const std::string nm = g["name"].s; MeshBuilder m;

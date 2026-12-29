@@ -1,10 +1,11 @@
 // Compares geo::City (city_state.hpp, BUILDSTEPS-MAP J0) with a fresh render/city.ts City: the state ingest() leaves, the pure queries,
 // lightsIn, and the forget -> light re-ingest scenario. Golden: port/golden/city-state.mjs (needs the :5291 recorder server).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_state_test.cpp -o port/build/city_state_test
-//   port/build/city_state_test cite-mini      (run from the repo root; golden port/golden/out/city-state-<city>.jsonl)
+//   port/build/city_state_test cite-mini      (run from the repo root; golden port/tests/golden/city-state-<city>.jsonl)
 #include <cstdio>
 #include <fstream>
 #include "city_state.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 #include "ts_ground.hpp"
 
@@ -13,19 +14,32 @@ using namespace geo;
 static int fails = 0, checks = 0;
 // element-wise exact compare of two arrays (counts every differing element, prints the first few)
 static double EPS = 0;  // 0: bit-exact
-static void cmp(const std::string& name, const Json& want, const Json& got) {
-  if (want.type == Json::Arr && got.type == Json::Arr && want.a.size() == got.a.size()) {
-    int bad = 0;
-    for (size_t i = 0; i < want.a.size(); i++) {
-      checks++;
-      const std::string d = jsonDiff(want.a[i], got.a[i], EPS, "[" + std::to_string(i) + "]");
-      if (!d.empty()) { if (bad++ < 3) std::printf("FAIL %s %s\n", name.c_str(), d.c_str()); }
-    }
-    fails += bad;
-    return;
+/** a list as at most GROUPS digests of consecutive entries, each under the key it starts with: the golden says where it differs without holding it */
+static Json groups(const Json& j) {
+  constexpr size_t GROUPS = 8;
+  Json out = Json::array();
+  const size_t n = j.a.size(), step = std::max<size_t>(1, (n + GROUPS - 1) / GROUPS);
+  for (size_t i = 0; i < n; i += step) {
+    Json part = Json::array();
+    for (size_t k = i; k < std::min(n, i + step); k++) part.push(j.a[k]);
+    const Json& first = j.a[i];
+    const Json label = first.type == Json::Arr && !first.a.empty() && first.a[0].type != Json::Arr ? first.a[0] : Json((double)i);
+    out.push(label.dump() + " " + digest(part));
   }
-  checks++;
-  const std::string d = jsonDiff(want, got, 0, "$");
+  return out;
+}
+
+static golden::Lines* GOLD = nullptr;
+static std::map<std::string, const Json*> SUMS;
+static void cmp(const std::string& name, const Json&, const Json& got) {
+  const Json now = got.type == Json::Arr ? groups(got) : Json(digest(got));
+  checks += std::max<int>(1, (int)now.a.size());
+  const auto it = SUMS.find(name);
+  if (it == SUMS.end()) {
+    if (remaking()) { Json r = Json::object(); r.set("sum", name); r.set("n", (double)got.a.size()); r.set("v", now); GOLD->add(r); return; }
+    fails++; std::printf("FAIL %s: not in the golden\n", name.c_str()); return;
+  }
+  const std::string d = jsonDiff((*it->second)["v"], now, 0);
   if (!d.empty()) { fails++; std::printf("FAIL %s %s\n", name.c_str(), d.c_str()); }
 }
 
@@ -99,10 +113,11 @@ static void dumpState(City& c, const std::string& stage) {
 int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
-  std::ifstream gf("port/golden/out/city-state-" + city + ".jsonl");
+  golden::Lines gf("port/tests/golden/city-state-" + city + ".jsonl");
   if (!gf) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   std::string line;
-  while (std::getline(gf, line)) { const Json j = Json::parse(line); G[j["sec"].s] = j["v"]; }
+  while (gf.next(line)) { const Json& j = gf.rec(line); if (j.has("sum")) SUMS[j["sum"].s] = &j; else G[j["sec"].s] = j["v"]; }
+  GOLD = &gf;
   const Json index = Json::parse(readFile(dir + "index.json"));
   const ProfilePtr profile = tsProfile(city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};

@@ -7,6 +7,7 @@
 #include <fstream>
 #include <map>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "cemeteries.hpp"
 #include "profile/profile.hpp"
 #include "layers.hpp"
@@ -44,16 +45,16 @@ int main(int argc, char** argv) {
   };
   const std::string reg = index["region"].s;
   const Json manifest = Json::parse(readFile("public/landmarks/" + reg + "-cemeteries.json"));
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/cemeteries-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/cemeteries-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, bad = 0, nCem = 0, nParts = 0;
   auto fail = [&](const std::string& what, const std::string& why, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", what.c_str(), why.c_str(), d.c_str()); };
   bool first = true;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     if (first) {
       first = false;
       for (int p = 0; p < cm::N_PROTOS; p++) {

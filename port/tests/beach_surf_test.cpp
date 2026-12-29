@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <fstream>
 #include "beach_surf.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 
 using namespace geo;
@@ -14,7 +15,7 @@ static std::vector<P> pts(const Json& flat) { std::vector<P> o; for (size_t i = 
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "san-francisco";
   const Json index = Json::parse(readFile("public/cities/" + city + "/v3/index.json"));
-  std::ifstream gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/beach_surf-" + city + ".jsonl");
+  golden::Lines gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/beach_surf-" + city + ".jsonl");
   if (!gf) { std::printf("FAIL no golden\n"); return 1; }
   std::vector<SeaRing> seaRings;
   for (const Json& a : index["legacy"]["water"].a) {
@@ -43,9 +44,9 @@ int main(int argc, char** argv) {
   const auto SURF_H = [&](double x, double z) { return shore.sea + 1.5 + 2 * std::sin(x * 0.013) * std::cos(z * 0.021) - 0.01 * std::fmod(x, 37.0); };
   auto fail = [&](const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s: %s\n", what, d.c_str()); };
   std::string line;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     checks++;
     if (g.has("runs")) {
       const Json& r = g["runs"]; const std::string kind = r["kind"].s;

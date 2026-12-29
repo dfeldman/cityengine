@@ -7,6 +7,7 @@
 #include <fstream>
 #include <map>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "trains_models.hpp"
 
 using namespace geo;
@@ -30,16 +31,16 @@ static Json roleJ(const Build& b) {
 }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/trains.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/trains.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   const TrainModels sf = bartTrainModels();
   const TrainModels paris = rerTrainModels();
   std::map<std::string, std::pair<int, int>> tally;  // region -> (cases, failed)
   int cases = 0, failed = 0, shown = 0;
   std::string line;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const std::string region = j["region"].s;
     const int kind = (int)j["kind"].n, variant = (int)j["variant"].n;
     const std::string label = region + " kind " + std::to_string(kind) + " variant " + std::to_string(variant);

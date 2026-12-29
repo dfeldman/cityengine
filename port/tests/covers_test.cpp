@@ -2,6 +2,7 @@
 // golden/out/covers-<city>.jsonl (golden/covers.mjs): covers derived from the bake's own data, fed in order; stale tiles, counts, taken ways, order-free queries.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/covers_test.cpp -o port/build/covers_test && port/build/covers_test neuilly-mini
 #include "covers.hpp"
+#include "golden.hpp"
 #include "city_bridges.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
@@ -12,10 +13,10 @@ using namespace geo;
 int main(int argc, char** argv) { tsGround();
   const std::string city = argc > 1 ? argv[1] : "neuilly-mini";
   lt::Bake B(city);
-  std::ifstream f("port/golden/out/covers-" + city + ".jsonl");
+  golden::Lines f("port/tests/golden/covers-" + city + ".jsonl");
   if (!f) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   std::vector<Json> rows; std::string line;
-  while (std::getline(f, line)) if (!line.empty()) rows.push_back(Json::parse(line));
+  while (f.next(line)) if (!line.empty()) rows.push_back(f.rec(line));
   City& c = *B.c;
   covers::Covers C(&c);
   std::vector<std::string> stale;

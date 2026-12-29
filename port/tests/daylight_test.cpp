@@ -1,6 +1,7 @@
 // render/facade-material.ts setTimeOfDay/setWeather, city-looks.ts applyCityLook, sky.ts dome uniforms against golden/out/daylight.jsonl (npx vite-node port/golden/daylight.ts)
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/daylight_test.cpp -o port/build/daylight_test && port/build/daylight_test
 #include "daylight.hpp"
+#include "golden.hpp"
 #include "profile/profile.hpp"
 #include "compare.hpp"
 #include <cstdio>
@@ -14,8 +15,8 @@ static geo::profile::DayLook lookOf(const std::string& city) {
   return of ? geo::profile::load(".", of)->light.day : geo::profile::DayLook();
 }
 int main() {
-  std::ifstream f("port/golden/out/daylight.jsonl");
-  if (!f) { std::printf("no golden port/golden/out/daylight.jsonl\n"); return 2; }
+  golden::Lines f("port/tests/golden/daylight.jsonl");
+  if (!f) { std::printf("no golden port/tests/golden/daylight.jsonl\n"); return 2; }
   auto name = [](const std::string& s, const char* const* names, int n) { for (int i = 0; i < n; i++) if (s == names[i]) return i; return 0; };
   const char* const H[] = {"dawn", "day", "dusk", "night"}; const char* const W[] = {"clear", "overcast", "rain"};
   int rows = 0, bad = 0, inexact = 0, vals = 0; double maxRel = 0;
@@ -28,9 +29,9 @@ int main() {
     maxRel = std::max(maxRel, r);
     { bad++; if (bad < 10) std::printf("  MISMATCH %s %s: want %.17g got %.17g\n", row.c_str(), what, want, got); }
   };
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     rows++;
     const std::string row = j["city"].s + "/" + j["hour"].s + "/" + j["weather"].s + (j["fog"].b ? "" : "/nofog");
     const State s = ride(lookOf(j["city"].s), (TimeOfDay)name(j["hour"].s, H, 4), (Weather)name(j["weather"].s, W, 3), j["fog"].b);

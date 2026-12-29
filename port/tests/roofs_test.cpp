@@ -1,5 +1,5 @@
 // Compares geo:: roofs with the golden JS output written by port/golden/roofs.ts.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo port/tests/roofs_test.cpp -o port/build/roofs_test && port/build/roofs_test [port/golden/out/roofs.jsonl]
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo port/tests/roofs_test.cpp -o port/build/roofs_test && port/build/roofs_test [port/tests/golden/roofs.jsonl]
 // Streams are compared in order: counts and indices exact, floats within EPS. JSON null (JS NaN/Infinity) matches any
 // non-finite value. Prints the first FAIL_SHOW mismatches and `N cases, F failed`; exit code 1 on failure.
 #include <cmath>
@@ -8,6 +8,7 @@
 #include <sstream>
 #include <string>
 #include "json.hpp"
+#include "golden.hpp"
 #include "roofs.hpp"
 
 using geo::Json;
@@ -55,13 +56,13 @@ static geo::Ring toRing(const Json& j) {
 static geo::Colour toColour(const Json& j) { return {nv(j[0]), nv(j[1]), nv(j[2])}; }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/roofs.jsonl");
+  geo::golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/roofs.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;
   int cases = 0, fails = 0;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     curCase = cases++;
     caseFailed = false;
 

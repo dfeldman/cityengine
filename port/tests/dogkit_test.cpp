@@ -7,6 +7,7 @@
 #include <cstring>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "dogkit/geometry.hpp"
 
 using namespace geo;
@@ -29,8 +30,8 @@ static dg::DogSpec specOf(const Json& g) {
 static Json v3j(const dg::V3& v) { return numArr({v[0], v[1], v[2]}); }
 
 int main(int argc, char** argv) {
-  const std::string gpath = argc > 1 ? argv[1] : "port/golden/out/dogkit.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = argc > 1 ? argv[1] : "port/tests/golden/dogkit.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, bad = 0, dogs = 0;
@@ -54,9 +55,9 @@ int main(int argc, char** argv) {
     if (nbad) fail(where, std::to_string(nbad) + "/" + std::to_string(got.size()) + " indices differ, first at " + std::to_string(first));
   };
   dg::Rig rig; dg::EarLayoutPair lay; std::vector<dg::Prim> prims;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string kind = g["kind"].s;
     if (std::getenv("DOGKIT_TRACE")) std::fprintf(stderr, "[%s %s]\n", kind.c_str(), g["name"].s.c_str());
     if (kind == "noise") {

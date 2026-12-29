@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "shore.hpp"
 
 using namespace geo;
@@ -17,7 +18,7 @@ static constexpr double REV_EPS = 1e-9;
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "san-francisco";
   const Json index = Json::parse(readFile("public/cities/" + city + "/v3/index.json"));
-  std::ifstream gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/shore-" + city + ".jsonl");
+  golden::Lines gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/shore-" + city + ".jsonl");
   if (!gf) { std::printf("FAIL no golden\n"); return 1; }
   std::vector<std::vector<ShorePoint>> rings;
   for (const Json& a : index["legacy"]["water"].a) {
@@ -39,9 +40,9 @@ int main(int argc, char** argv) {
   long checks = 0, bad = 0, qn = 0, revs = 0;
   auto fail = [&](const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s: %s\n", what, d.c_str()); };
   std::string line;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     checks++;
     if (g.has("head")) {
       const Json& h = g["head"];

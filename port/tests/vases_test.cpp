@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "vases.hpp"
 
 using namespace geo;
@@ -24,16 +25,16 @@ static Kind kindOf(const std::string& s) { return s == "campana" ? Kind::campana
 static const char* kindName(Kind k) { return k == Kind::campana ? "campana" : k == Kind::urn ? "urn" : "handled"; }
 
 int main() {
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/vases.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/vases.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   const std::vector<Entry> entries = parseEntries(Json::parse(readFile("public/landmarks/versailles-vases.json")));
   const LatLon origin{48.8044, 2.1269};
   std::string line; long checks = 0, bad = 0, cases = 0, tris = 0, vasesN = 0;
   auto fail = [&](const std::string& c, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", c.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line); const std::string c = g["case"].s; cases++;
+    const Json& g = gf.rec(line); const std::string c = g["case"].s; cases++;
     if (c == "showcase") {
       MeshBuilder m; vaseShowcase(m); checks++; tris += (long)m.indices.size() / 3;
       if (std::string d = jsonDiff(g, [&] { Json j = summary(m, true); j.set("case", c); return j; }()); !d.empty()) fail(c, "mesh", d);

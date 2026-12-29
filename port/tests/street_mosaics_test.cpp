@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "street_mosaics.hpp"
 #include "layers.hpp"
 
@@ -44,15 +45,15 @@ int main(int argc, char** argv) {
   std::map<std::string, mosaics::UV> uvOf;
   { const Json a = Json::parse(readFile("port/assets/mosaics/atlas.json"));
     for (const auto& kv : a["uv"].o) uvOf[kv.first] = {kv.second["u0"].n, kv.second["v0"].n, kv.second["u1"].n, kv.second["v1"].n, kv.second["aspect"].n}; }
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/street-mosaics-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/street-mosaics-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, tilesN = 0, bad = 0, tris = 0, halls = 0, osm = 0, squares = 0;
   auto fail = [&](const std::string& tile, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", tile.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string k = g["tile"].s;
     Near near;
     if (!nearOf(tiles, k, near, [&](const std::string& kk) { return tiles.count(kk) > 0; })) { fail(k, "near", "nearOf failed"); continue; }

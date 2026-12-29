@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "river_traffic.hpp"
 #include "projection.hpp"
 #include "profile/profile.hpp"
@@ -38,8 +39,8 @@ static std::optional<double> waterAt(double x, double z) {
 }
 
 int main() {
-  std::ifstream gf("port/golden/out/traffic.jsonl");
-  if (!gf) { std::printf("FAIL no golden port/golden/out/traffic.jsonl\n"); return 1; }
+  golden::Lines gf("port/tests/golden/traffic.jsonl");
+  if (!gf) { std::printf("FAIL no golden port/tests/golden/traffic.jsonl\n"); return 1; }
   std::map<std::string, BoatKind> kinds;
   const std::vector<BoatKind> pf = riverFleet();
   for (const BoatKind& k : pf) kinds[k.name] = k;
@@ -51,9 +52,9 @@ int main() {
   std::vector<double> river; for (const Json& v : riverJ["points"].a) river.push_back(v.n);
 
   std::string line; long builds = 0, sims = 0, boatsN = 0, enabledSeen = 0, turned = 0;
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     if (g.has("b")) {
       const Json& b = g["b"]; const std::string name = b["name"].s;
       MeshBuilder m; double L = b["L"].n, B = b["B"].n;

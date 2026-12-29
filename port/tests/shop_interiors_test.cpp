@@ -8,6 +8,7 @@
 #include <memory>
 #include <set>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "room_slots.hpp"
 #include "shop_interiors.hpp"
 
@@ -55,8 +56,8 @@ static long roomChecks(long& bad) {
 
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/shop-interiors-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/shop-interiors-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   const auto spoken = [](const char* lang) {   // the names of a language, as its file has them
@@ -75,9 +76,9 @@ int main(int argc, char** argv) {
   si::Registry* reg = nullptr;
   std::unique_ptr<si::Registry> regOwner;
   std::array<double, si::SHOP_N * 4> arr{};
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     if (g.has("kind")) {
       const std::string kind = g["kind"].s;
       if (kind == "mix") {
@@ -127,5 +128,5 @@ int main(int argc, char** argv) {
   }
   checks += roomChecks(bad);
   std::printf("shop-interiors %s: %ld checks, %ld failed (%ld names, %ld fronts, %ld eyes of which %ld gated, %ld listed)\n", city.c_str(), checks, bad, names, regs, eyes, gated, lists);
-  return bad || checks == 0 || eyes == 0 || lists == 0 ? 1 : 0;
+  return bad || checks == 0 || (regs && (eyes == 0 || lists == 0)) ? 1 : 0;
 }

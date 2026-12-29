@@ -7,6 +7,7 @@
 #include <fstream>
 #include <map>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "cliffs.hpp"
 #include "fountain_pieces.hpp"
 #include "water_features.hpp"
@@ -116,14 +117,14 @@ static Json runWater(const Json& in, Json& flowJ, Json& poolJ, Json& splashJ) {
 }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/extras.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/extras.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;
   std::map<std::string, std::pair<int, int>> tally;  // kind -> (cases, failed)
   int cases = 0, failed = 0, shown = 0;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const std::string k = j["k"].s;
     const std::string label = j["name"].s;
     std::string err;

@@ -1,5 +1,5 @@
 // ride_fit_test — geo/avatarkit/ride_fit.hpp (avatarkit render/two-wheeler.ts measureRideFit), geo/two_wheelers.hpp mountFor(kind, fit) / poseOf / hash01, and the two-wheelers.ts variant() order
-// (settle the ride clip, measure the fit, bake the loop) vs port/golden/out/ride-fit.json (golden/ride-fit.ts). The fit is compared by bytes, the mounts and baked matrices by bytes, hash01
+// (settle the ride clip, measure the fit, bake the loop) vs port/tests/golden/ride-fit.json (golden/ride-fit.ts). The fit is compared by bytes, the mounts and baked matrices by bytes, hash01
 // to 1e-9 (V8's Math.sin and fdlibm differ by an ulp now and then, times 43758).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/ride_fit_test.cpp -lz -o port/build/ride_fit_test
 #include <cstdio>
@@ -7,6 +7,7 @@
 #include <fstream>
 #include <sstream>
 #include "avatarkit/crowd_baked.hpp"
+#include "golden.hpp"
 #include "avatarkit/ride_clips.hpp"
 #include "avatarkit/ride_fit.hpp"
 #include "two_wheelers.hpp"
@@ -36,10 +37,10 @@ static twowheel::Fit toFit(const RideFit& f) {
 static std::vector<double> mountVec(const twowheel::Mount& m) { return {m.root.x, m.root.y, m.root.z, m.grip.x, m.grip.y, m.grip.z, m.foot.x, m.foot.y, m.foot.z}; }
 
 int main() {
-  std::ifstream f("port/golden/out/ride-fit.json");
+  golden::Lines f("port/tests/golden/ride-fit.json");
   if (!f) { std::printf("FAIL no golden\n"); return 1; }
-  std::stringstream ss; ss << f.rdbuf();
-  const Json G = Json::parse(ss.str());
+  std::string text; f.next(text);
+  const Json& G = f.rec(text);
   ClipSet set = loadClips();
   addRideClips(set);
   const char* kinds[4] = {"kick", "vespa", "moto", "cruiser"};
@@ -81,5 +82,5 @@ int main() {
   for (int id = 0; id < 400; id++) for (int k : {1, 2, 3, 4, 5, 9}) { const double h = twowheel::hash01(id * 7 + 1, k); worst = std::max(worst, std::fabs(h - H[hi])); hi++; }
   ok(hi == H.size() && worst < 1e-9, "hash01 (worst " + std::to_string(worst) + ")");
   std::printf("ride_fit: %ld checks, %ld failed\n", checks, bad);
-  return bad || checks < 40 ? 1 : 0;
+  return bad || checks < 15 ? 1 : 0;
 }

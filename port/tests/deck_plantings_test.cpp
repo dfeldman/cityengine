@@ -3,16 +3,17 @@
 #include <fstream>
 #include <string>
 #include "veg/park_planting.hpp"
+#include "golden.hpp"
 #include "json.hpp"
 using geo::Json;
 namespace pp = geo::veg::park_planting;
 int main() {
-  std::ifstream f("port/golden/out/deck-plantings.jsonl");
+  geo::golden::Lines f("port/tests/golden/deck-plantings.jsonl");
   if (!f) { std::printf("no golden (run npx vite-node port/golden/deck-plantings.ts)\n"); return 1; }
   std::string line; int cases = 0, fails = 0;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json j = Json::parse(line); cases++;
+    const Json& j = f.rec(line); cases++;
     std::vector<pp::XZp> ring; for (size_t i = 0; i + 1 < j["ring"].a.size(); i += 2) ring.push_back({j["ring"].a[i].n, j["ring"].a[i + 1].n});
     const pp::ParkSpot spot = j["form"].s.empty() ? pp::DECK_PLANTING() : pp::singleForm(j["form"].s, j["h"][0].n, j["h"][1].n);
     const auto ps = pp::deckPlantings(ring, j["y"].n, j["keepOff"].n, spot, j["spacing"].n);

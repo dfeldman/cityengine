@@ -4,6 +4,7 @@
 #include <fstream>
 #include <map>
 #include "json.hpp"
+#include "golden.hpp"
 #include "models.hpp"
 #include "tile_build.hpp"
 
@@ -74,22 +75,21 @@ int main(int argc, char** argv) {
   for (auto ns : std::vector<std::pair<int, double>>{{5, 1}, {9, 31337}, {4, 4294967295.0}})
     add("motoParking." + std::to_string(ns.first) + "." + jsNumberToString(ns.second), [ns](MeshBuilder& o) { motoParking(ns.first, ns.second).build(o); });
 
-  std::map<std::string, Json> want;
-  { std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/models.jsonl"); std::string line; while (std::getline(f, line)) { Json j = Json::parse(line); want[j["case"].s] = j; } }
+  std::map<std::string, const Json*> want;
+  golden::Lines gold(argc > 1 ? argv[1] : "port/tests/golden/models.jsonl");
+  if (!gold) { std::puts("FAIL no golden"); return 1; }
+  for (std::string line; gold.next(line);) { const Json& j = gold.rec(line); want[j["case"].s] = &j; }
   int ok = 0, bad = 0;
   for (auto& c : cases) {
     MeshBuilder o;
     c.second(o);
     const MeshHash h = hashMesh(o);
+    Json got = golden::meshCase(c.first, h);
+    const std::string bad1 = golden::unsoundMesh(o);
     auto it = want.find(c.first);
+    if (it == want.end() && remaking()) { gold.add(got); ok++; continue; }
     if (it == want.end()) { std::printf("NOGOLDEN %s\n", c.first.c_str()); bad++; continue; }
-    const Json& w = it->second;
-    auto hx = [](uint32_t v) { char b[16]; std::snprintf(b, sizeof b, "%08x", v); return std::string(b); };
-    std::string why;
-    if (h.nv != (size_t)w["nv"].n) why += " nv(" + std::to_string(h.nv) + " vs " + std::to_string((size_t)w["nv"].n) + ")";
-    if (h.ni != (size_t)w["ni"].n) why += " ni";
-    if (hx(h.hP) != w["hP"].s) why += " hP"; if (hx(h.hN) != w["hN"].s) why += " hN"; if (hx(h.hU) != w["hU"].s) why += " hU";
-    if (hx(h.hC) != w["hC"].s) why += " hC"; if (hx(h.hI) != w["hI"].s) why += " hI";
+    const std::string why = bad1.empty() ? jsonDiff(*it->second, got, 0) : " " + bad1;
     if (why.empty()) ok++; else { bad++; std::printf("FAIL %s:%s\n", c.first.c_str(), why.c_str()); }
     want.erase(it);
   }

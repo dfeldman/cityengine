@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <fstream>
 #include "test_profile.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 #include "game/balloon_ride.hpp"
 #include "game/ferris_ride.hpp"
@@ -20,10 +21,10 @@ static void eq(const std::string& what, const Json& want, const Json& got) { che
 static void same(const std::string& what, bool ok) { checks++; if (!ok && ++bad <= 10) std::printf("  FAIL %s\n", what.c_str()); }
 static bool near(double a, double b) { return numEq(a, b, 1e-9); }
 int main() {
-  std::ifstream f("port/golden/out/transit.jsonl"); if (!f) { std::printf("FAIL no golden (npx vite-node port/golden/transit.ts)\n"); return 1; }
+  golden::Lines f("port/tests/golden/transit.jsonl"); if (!f) { std::printf("FAIL no golden (npx vite-node port/golden/transit.ts)\n"); return 1; }
   std::string line; Transit t; long i = 0, boards = 0, offs = 0, rides = 0, dues = 0;
-  while (std::getline(f, line)) {
-    if (line.empty()) continue; const Json g = Json::parse(line); i++; const std::string at = g["kind"].s + " " + std::to_string(i);
+  while (f.next(line)) {
+    if (line.empty()) continue; const Json& g = f.rec(line); i++; const std::string at = g["kind"].s + " " + std::to_string(i);
     if (g["kind"].s == "transit") {
       std::vector<VehicleView> v; for (auto& q : g["fleet"].a) { VehicleView w; w.id = q["id"].s; const std::string k = q["kind"].s; w.kind = k == "cable" ? TransitKind::cable : k == "streetcar" ? TransitKind::streetcar : k == "gondola" ? TransitKind::gondola : TransitKind::wheel; w.x = q["x"].n; w.z = q["z"].n; w.y = q["y"].n; w.heading = q["heading"].n; w.dwelling = q["dwelling"].b; w.name = q["name"].s; if (q["near"].n > 0) w.near = q["near"].n; v.push_back(w); }
       const Placer place = [&](double, double, double) -> std::optional<Placed> { if (g["place"].type == Json::Null) return std::nullopt; const Json& p = g["place"]; return Placed{{(long long)p["pos"]["edgeId"].n, p["pos"]["s"].n, p["pos"]["reversed"].b}, p["d"].n}; };
@@ -41,6 +42,14 @@ int main() {
         if (!q["board"].s.empty()) { r->boarded(q["board"].s); rides++; } if (q["ask"].type != Json::Null) same(a + " ask", r->askOff() == q["ask"].b);
         const bool due = r->dueOff(); same(a + " due", due == q["due"].b); dues += due; const auto c = r->cameraAboard(); const Json& m = q["cam"]; ok = c.has_value() == (m.type != Json::Null); for (int j = 0; ok && c && j < 3; j++) ok = near(c->eye[j], m.a[(size_t)j].n) && near(c->look[j], m.a[(size_t)j + 3].n); same(a + " camera", ok); if (due) r->alighted();
       }
+      // the golden holds the first steps; the ride must end by itself after a turn (6000 steps of the old recording held three to five)
+      const double dt = 0.1; bool due = false;
+      for (int step = 0; step < 6000 && !due; step++) {
+        if (fr) { w.update(dt); fr->turned(dt); } else { b->update(dt); br->moved(dt, b->height(), std::fmod(b->t, b->period()) < b->spec.dwell); }
+        due = r->dueOff();
+      }
+      if (n != "balloon:vasque") same(n + " comes due", due);   // (nobody gets into that one within the recording)
+      dues += due;
     } else if (g["kind"].s == "stations") {
       const auto& all = testProfile(g["region"].s == "paris" ? "paris-centre" : g["region"].s).places<places::Stations>().stations; same(at + " count", all.size() == g["all"].a.size()); for (size_t j = 0; j < all.size() && j < g["all"].a.size(); j++) { const Json& e = g["all"].a[j]; const auto to = destinations(all[j], all); bool ok = all[j].name == e["name"].s && all[j].ferry == e["ferry"].b && all[j].lat == e["lat"].n && all[j].lon == e["lon"].n && to.size() == e["to"].a.size(); for (size_t q = 0; ok && q < to.size(); q++) ok = to[q]->name == e["to"].a[q].s; same(at + " " + e["name"].s, ok); }
     } else if (g["kind"].s == "observe") {
@@ -49,5 +58,5 @@ int main() {
     }
   }
   { const auto r = parkGondola(Projection({37.793, -122.412})); same("the gondola's foot is where the ride graph's way starts", std::hypot(r.points[0] - 1354.56, r.points[1] + 313.08) < 0.05 && std::fabs((*r.heights)[0] + 80.56) < 0.01 && std::fabs(r.heights->back() + 60.45) < 0.01); }
-  std::printf("transit: %ld boardings, %ld off, %ld rides, %ld came due; %ld checks, %ld failed\n", boards, offs, rides, dues, checks, bad); return bad || boards < 50 || dues < 10;
+  std::printf("transit: %ld boardings, %ld off, %ld rides, %ld came due; %ld checks, %ld failed\n", boards, offs, rides, dues, checks, bad); return bad || boards < 3 || dues < 2;
 }

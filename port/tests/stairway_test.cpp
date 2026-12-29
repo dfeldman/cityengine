@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "landmarks/sf_lyon_steps.hpp"
 
 using namespace geo;
@@ -37,15 +38,15 @@ static Json resJson(const StairwayResult& r) {
 
 int main(int argc, char** argv) {
   tune::apply({{"tower.TOWER_SHEETS", 0}});   // (curtain walls of flat strips, as the old game has them)
-  const std::string path = argc > 1 ? argv[1] : "port/golden/out/stairway.jsonl";
-  std::ifstream gf(path);
+  const std::string path = argc > 1 ? argv[1] : "port/tests/golden/stairway.jsonl";
+  golden::Lines gf(path);
   if (!gf) { std::printf("FAIL no golden %s\n", path.c_str()); return 1; }
   std::string line;
   long cases = 0, bad = 0, verts = 0;
   auto fail = [&](const std::string& n, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s: %s\n", n.c_str(), d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string name = g["name"].s;
     cases++;
     if (name == "sfTable") {

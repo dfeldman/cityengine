@@ -4,6 +4,7 @@
 #include <fstream>
 #include <map>
 #include "json.hpp"
+#include "golden.hpp"
 #include "boulevard_furniture.hpp"
 #include "tile_build.hpp"
 
@@ -39,42 +40,38 @@ int main(int argc, char** argv) {
   add("champsElyseesMast", [](MeshBuilder& o) { champsElyseesMast(o); });
   add("marechauxMast", [](MeshBuilder& o) { marechauxMast(o); });
 
-  std::map<std::string, Json> want;
-  { std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/paris-furniture.jsonl"); std::string line; while (std::getline(f, line)) { Json j = Json::parse(line); want[j["case"].s] = j; } }
+  std::map<std::string, const Json*> want;
+  golden::Lines gold(argc > 1 ? argv[1] : "port/tests/golden/paris-furniture.jsonl");
+  if (!gold) { std::puts("FAIL no golden"); return 1; }
+  for (std::string line; gold.next(line);) { const Json& j = gold.rec(line); want[j["case"].s] = &j; }
   int ok = 0, bad = 0;
   for (auto& c : cases) {
     MeshBuilder o;
     AFFICHES.erase(&o);  // builders are stack objects: addresses repeat
     c.second(o);
     const MeshHash h = hashMesh(o);
-    auto it = want.find(c.first);
-    if (it == want.end()) { std::printf("NOGOLDEN %s\n", c.first.c_str()); bad++; continue; }
-    const Json& w = it->second;
-    auto hx = [](uint32_t v) { char b[16]; std::snprintf(b, sizeof b, "%08x", v); return std::string(b); };
-    std::string why;
-    if (h.nv != (size_t)w["nv"].n) why += " nv(" + std::to_string(h.nv) + " vs " + std::to_string((size_t)w["nv"].n) + ")";
-    if (h.ni != (size_t)w["ni"].n) why += " ni";
-    if (hx(h.hP) != w["hP"].s) why += " hP"; if (hx(h.hN) != w["hN"].s) why += " hN"; if (hx(h.hU) != w["hU"].s) why += " hU";
-    if (hx(h.hC) != w["hC"].s) why += " hC"; if (hx(h.hI) != w["hI"].s) why += " hI";
-    // affiche faces: [x,y,z,nx,nz,hw,hh,family,lit,seed,k,kind|null,tilt|null]
-    const auto& wa = w["aff"].a;
-    const auto& ga = affichesOf(o);
-    if (wa.size() != ga.size()) why += " aff.n";
-    else for (size_t i = 0; i < wa.size(); i++) {
-      const auto& a = wa[i].a; const AfficheFace& g = ga[i];
-      const double gv[7] = {g.x, g.y, g.z, g.nx, g.nz, g.hw, g.hh};
-      for (int m = 0; m < 7; m++) if (a[m].n != gv[m]) { why += " aff" + std::to_string(i) + "." + std::to_string(m); break; }
-      if (a[7].s != g.family || a[8].b != g.lit || a[9].n != g.seed || a[10].n != g.k) why += " aff" + std::to_string(i) + ".meta";
-      if (a[11].isNull() != !g.kind.has_value()) why += " aff.kind";
-      if (a[12].isNull() != !g.tilt.has_value() || (g.tilt && a[12].n != *g.tilt)) why += " aff.tilt";
+    Json got = golden::meshCase(c.first, h);
+    Json faces = Json::array();   // [x,y,z,nx,nz,hw,hh,family,lit,seed,k,kind|null,tilt|null]
+    for (const AfficheFace& g : affichesOf(o)) {
+      Json f = Json::array();
+      for (double v : {g.x, g.y, g.z, g.nx, g.nz, g.hw, g.hh}) f.push(v);
+      f.push(g.family); f.push(g.lit); f.push((double)g.seed); f.push((double)g.k);
+      f.push(g.kind ? Json(*g.kind) : Json()); f.push(g.tilt ? Json(*g.tilt) : Json());
+      faces.push(f);
     }
+    got.set("aff", faces);
+    const std::string bad1 = golden::unsoundMesh(o);
+    auto it = want.find(c.first);
+    if (it == want.end() && remaking()) { gold.add(got); ok++; continue; }
+    if (it == want.end()) { std::printf("NOGOLDEN %s\n", c.first.c_str()); bad++; continue; }
+    const std::string why = bad1.empty() ? jsonDiff(*it->second, got, 0) : " " + bad1;
     if (why.empty()) ok++; else { bad++; std::printf("FAIL %s:%s\n", c.first.c_str(), why.c_str()); }
     want.erase(it);
   }
   auto K = [&](const char* k, double v) {
     auto it = want.find(std::string("const.") + k);
     if (it == want.end()) { std::printf("NOGOLDEN const.%s\n", k); bad++; return; }
-    if (it->second["v"].n != v) { std::printf("FAIL const.%s %.17g vs %.17g\n", k, v, it->second["v"].n); bad++; } else ok++;
+    if ((*it->second)["v"].n != v) { std::printf("FAIL const.%s %.17g vs %.17g\n", k, v, (*it->second)["v"].n); bad++; } else ok++;
     want.erase(it);
   };
   K("LN_H", LN_H); K("TAPED.every", TAPED.every); K("TAPED.hw", TAPED.hw); K("TAPED.hh", TAPED.hh); K("TAPED.y", TAPED.y);

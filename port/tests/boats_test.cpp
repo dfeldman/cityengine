@@ -7,6 +7,7 @@
 #include <fstream>
 #include <set>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "boats.hpp"
 #include "projection.hpp"
 #include "tile.hpp"
@@ -28,19 +29,19 @@ static Json meshOf(const MeshBuilder& m) {
   return mj;
 }
 
-static std::string GDIR = "port/golden/out/";
+static std::string GDIR = "port/tests/golden/";
 static long checks = 0, bad = 0;
 static void fail(const std::string& what, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", what.c_str(), d.c_str()); }
 
 static bool builders() {
-  std::ifstream gf(GDIR + "boats-builders.jsonl");
+  golden::Lines gf(GDIR + "boats-builders.jsonl");
   if (!gf) { std::printf("FAIL no golden %sboats-builders.jsonl\n", GDIR.c_str()); return false; }
   std::string line; long n = 0;
   const auto& paris = boatkit::MOORED();
   const auto& sf = sfmoored::BAY_MOORED();
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     if (g.has("names")) {
       for (const Json& p : g["names"].a) {
         const std::string name = p.a[0].s;
@@ -78,10 +79,10 @@ int main(int argc, char** argv) {
   const double T = index["tile"].n;
   const bool paris = index["region"].s == "paris";
   const std::string gpath = GDIR + "boats-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::vector<Json> gold; std::string line;
-  while (std::getline(gf, line)) if (!line.empty()) gold.push_back(Json::parse(line));
+  while (gf.next(line)) if (!line.empty()) gold.push_back(gf.rec(line));
   // the tiles the golden names, and their 3x3 (the others are loaded only to know whether they hold boats)
   std::map<std::string, TileData> tiles;
   auto load = [&](int tx, int tz) {

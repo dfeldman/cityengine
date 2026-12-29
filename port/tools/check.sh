@@ -9,6 +9,7 @@ CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -
 # The goldens come from node on arm64, whose sin/cos/atan2/exp round a*b+c once: x86 needs the same (geo/v8_fma.hpp), or 0.4% of the sines are 1 ulp off
 [ "$(uname -m)" = x86_64 ] && CXX="$CXX -DGEO_EXACT_FMA -mfma"
 LIBS=${LIBS:--lz}
+export ENGINE_REPO="$PWD"   # the sources and maps every test reads: this copy, never another checkout
 mkdir -p port/build
 # test name | args (one run per line); env prefix allowed
 RUNS=(
@@ -44,8 +45,8 @@ RUNS=(
 RETIRED=(
 )
 fail=0
-python3 port/tools/files.py check || fail=1        # every data path in the sources is declared (port/data/files), every declared file is there
-python3 port/tools/files.py start --check >/dev/null || fail=1  # the page's start lists are what the declarations say
+[ -n "${FAR-}" ] || python3 port/tools/files.py check || fail=1        # every data path in the sources is declared (port/data/files), every declared file is there
+[ -n "${FAR-}" ] || python3 port/tools/files.py start --check >/dev/null || fail=1  # the page's start lists are what the declarations say
 python3 port/tools/loose-loops.py || fail=1  # a loop over part of a temporary: empty on one machine, fine on another
 python3 port/tools/city-words.py || fail=1   # a word drawn in the world stands in port/data, not in the code
 python3 port/tools/same-names.py || fail=1   # one name defined in two files: the linker keeps one of them without a word

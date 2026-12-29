@@ -3,6 +3,7 @@
 // the shell/card geometry and instance buffers per quality, the uniform vectors, the blade drawing list.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/grass_test.cpp -o port/build/grass_test && port/build/grass_test cite-mini
 #include "grass_near.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"
 
@@ -16,13 +17,13 @@ static uint32_t hashF(const std::vector<float>& v) { std::vector<double> d(v.beg
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   lt::Bake B(city);
-  std::ifstream f("port/golden/out/grass-" + city + ".jsonl");
+  golden::Lines f("port/tests/golden/grass-" + city + ".jsonl");
   if (!f) { std::printf("no golden\n"); return 2; }
   std::vector<Json> tileRecs, nearRecs; Json typeAtRec, geomRec;
   std::string line;
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    Json j = Json::parse(line);
+    const Json& j = f.rec(line);
     const std::string& s = j["sec"].s;
     if (s == "tile") tileRecs.push_back(std::move(j)); else if (s == "near") nearRecs.push_back(std::move(j)); else if (s == "typeAt") typeAtRec = std::move(j); else if (s == "geom") geomRec = std::move(j);
   }

@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "dogs.hpp"
 #include "profile/profile.hpp"
 
@@ -14,8 +15,8 @@ namespace dg = geo::dogs;
 static Json numArr(const std::vector<double>& v) { Json j = Json::array(); for (double d : v) j.push(Json(d)); return j; }
 
 int main(int argc, char** argv) {
-  const std::string gpath = argc > 1 ? argv[1] : "port/golden/out/dogs.jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = argc > 1 ? argv[1] : "port/tests/golden/dogs.jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, bad = 0, breeds = 0, frames = 0;
@@ -26,9 +27,9 @@ int main(int argc, char** argv) {
   for (size_t i = 0; i < walks.breeds().size(); i++) walks.setGeometryReady(i);
   std::vector<dg::WalkerIn> ws;
   dg::GroundFn terrain{[](double x, double) { return 1.5 + 0.4 * jsSin(x * 0.07); }, [](double, double z) { return 2 + 0.3 * jsCos(z * 0.05); }};
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string kind = g["kind"].s;
     if (kind == "breed") {
       const dg::Breed* b = nullptr;

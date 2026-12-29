@@ -4,6 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include "json.hpp"
+#include "golden.hpp"
 #include "square_benches.hpp"
 #include "tile_build.hpp"
 
@@ -21,11 +22,11 @@ static std::string fpOf(const Model& m) {
 
 int main(int argc, char** argv) {
   { std::ifstream f("port/data/cities/paris-centre/places/square-benches.json"); std::stringstream ss; ss << f.rdbuf(); loadSquareBenches(Json::parse(ss.str())); }
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/square-benches.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/square-benches.jsonl");
   std::string line;
   int ok = 0, bad = 0; size_t calls = 0;
-  while (std::getline(f, line)) {
-    const Json j = Json::parse(line);
+  while (f.next(line)) {
+    const Json& j = f.rec(line);
     std::vector<SquareArea> areas;
     for (const Json& a : j["areas"].a) { SquareArea s; for (size_t i = 0; i + 1 < a.a.size(); i += 2) s.ring.push_back({a.a[i].n, a.a[i + 1].n}); areas.push_back(s); }
     const LatLon origin{j["origin"]["lat"].n, j["origin"]["lon"].n};

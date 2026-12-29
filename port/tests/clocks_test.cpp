@@ -5,19 +5,20 @@
 #include <cstdio>
 #include <fstream>
 #include "clocks.hpp"
+#include "golden.hpp"
 #include "compare.hpp"
 
 using namespace geo;
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/clocks.jsonl");
+  golden::Lines f(argc > 1 ? argv[1] : "port/tests/golden/clocks.jsonl");
   if (!f) { std::printf("FAIL no golden\n"); return 1; }
   std::string line;
   long checks = 0, bad = 0, times = 0, hands = 0;
   auto fail = [&](const std::string& what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s: %s\n", what.c_str(), d.c_str()); };
-  while (std::getline(f, line)) {
+  while (f.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = f.rec(line);
     if (g["kind"].s == "time") {
       const clocks::Time t = clocks::clockTime((int64_t)g["ms"].n, g["tz"].s);
       const clocks::Angles a = clocks::handAngles(t);

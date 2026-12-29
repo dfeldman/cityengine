@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "arcades.hpp"
 #include "layers.hpp"
 #include "city_data.hpp"
@@ -47,13 +48,13 @@ int main(int argc, char** argv) {
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const double T = index["tile"].n;
 
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/signs-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/signs-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
-  std::vector<std::string> lines;
-  for (std::string l; std::getline(gf, l);) if (!l.empty()) lines.push_back(l);
-  const Json head = Json::parse(lines.front())["head"];
-  const Json gwalls = Json::parse(lines.back())["walls"];
+  std::vector<const Json*> lines;   // the first: which tiles; the last: walls of some houses
+  for (std::string l; gf.next(l);) lines.push_back(&gf.rec(l));
+  const Json& head = (*lines.front())["head"];
+  const Json& gwalls = (*lines.back())["walls"];
 
   TileMap tiles;
   for (const Json& k : head["tiles"].a) {
@@ -92,7 +93,8 @@ int main(int argc, char** argv) {
       o.set("arms", arms); js.push(o);
     }
     checks++;
-    if (std::string d = jsonDiff(head["junctionsSample"], js); !d.empty()) fail("head", "junctionsSample", d);
+    for (size_t i = 0; i < head["junctionsSample"].a.size(); i++)   // one by one: the length of the sample is the golden's
+      if (std::string d = jsonDiff(head["junctionsSample"].a[i], i < js.a.size() ? js.a[i] : Json()); !d.empty()) fail("head", "junctionsSample", d);
   }
   std::vector<std::vector<XZ>> districts;
   for (const Json& r : head["districts"].a) { std::vector<XZ> ring; for (const Json& p : r.a) ring.push_back({p["x"].n, p["z"].n}); districts.push_back(ring); }
@@ -148,7 +150,7 @@ int main(int argc, char** argv) {
   long tilesN = 0, tris = 0, nSigns = 0, nProj = 0, nPlaques = 0, nNamed = 0;
   std::vector<std::string> built;
   for (size_t li = 1; li + 1 < lines.size(); li++) {
-    const Json g = Json::parse(lines[li]);
+    const Json& g = *lines[li];
     const std::string k = g["tile"].s;
     Near near;
     if (!nearOf(tiles, k, near, [&](const std::string& kk) { return tiles.count(kk) > 0; })) { fail(k, "near", "nearOf failed"); continue; }

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "flags.hpp"
 #include "layers.hpp"
 
@@ -45,15 +46,15 @@ int main(int argc, char** argv) {
   const Projection pr({index["origin"]["lat"].n, index["origin"]["lon"].n});
   const std::vector<flags::Placed> placed = flags::place(poles, pr);
   const double T = index["tile"].n;
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/flags-" + city + ".jsonl";
-  std::ifstream gf(gpath);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/flags-" + city + ".jsonl";
+  golden::Lines gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
   long checks = 0, tiles = 0, bad = 0, nPoles = 0, tris = 0, nFlags = 0, nStreamers = 0;
   auto fail = [&](const std::string& tile, const char* what, const std::string& d) { bad++; if (bad <= 8) std::printf("  FAIL %s %s: %s\n", tile.c_str(), what, d.c_str()); };
-  while (std::getline(gf, line)) {
+  while (gf.next(line)) {
     if (line.empty()) continue;
-    const Json g = Json::parse(line);
+    const Json& g = gf.rec(line);
     const std::string k = g["tile"].s;
     const auto [txd, tzd] = keyTile(k);
     const flags::Rect4 rect{txd * T, tzd * T, (txd + 1) * T, (tzd + 1) * T};
