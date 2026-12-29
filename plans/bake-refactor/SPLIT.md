@@ -46,3 +46,14 @@ The standard list is what every city needs; a city's recipe adds its own with `"
 ## Test areas
 
 `cite-mini`, `sf-mini` and `sausalito-mini` for every cut; `bercy-mini`, `porte-versailles-mini`, `versailles-mini` before a cut is called done; both cities at the end of B, D and F. Each test area gets a recipe that extends its city's.
+
+## Everything that is not a city's tiles
+
+What there is: TODAY-4.md. In this order, beside the cuts above:
+
+1. **Pin** what cannot be made again and is in no index: today's outputs, the raw pictures and models in ignored folders and in Downloads, and the scripts that stand in ignored folders (into `bakery/workshop/`).
+2. **Packs and publishing by content**: today a zip has the same name whatever is in it, and the upload to the web compares sizes only, so a changed file of the same size stays old.
+3. Steps for what a script makes from inputs we have: statues for the web, shops and uses of buildings, plans that follow the tiles (posters, low feet, upper storeys, land), pictures packed by PIL, painted sheets, sounds, web textures, sheets drawn in the browser, shaders.
+4. Then the binaries leave Git (978 files the game reads, about 217 MB), once every one of them comes out of the store and the game's side has been told.
+
+Made assets stay made assets: everything from an image or model generator, people, shop room renders, the zoo. Tables turned into C++ from the old TypeScript are source now; their generators are not steps.
