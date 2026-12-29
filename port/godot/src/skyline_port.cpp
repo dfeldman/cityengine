@@ -117,7 +117,7 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
     std::fprintf(stderr, "[skyline] %zu package stand-ins, %ld triangles\n", m.items.size() - n0, m.tris - t0);
   }
   // ---- game.ts:80 withRuntimeSkyline: San Francisco's far clusters (those not already in the package's skyline)
-  if (!gq::cfg().farClusters || envOn("GP_NOFARCLUSTERS") || !geo::profile::isSanFranciscoLook(*profile)) return;
+  if (!gq::cfg().farClusters || envOn("GP_NOFARCLUSTERS") || !profile->modules.has("far-clusters")) return;
   std::vector<sky::Item> v;
   if (!sky::buildFar(root, gq::cfg().farClusterMinH, v)) { std::fprintf(stderr, "[skyline] src/city/sf/far/*.json missing: no far clusters\n"); return; }
   const long t1 = m.tris; const size_t n1 = m.items.size();

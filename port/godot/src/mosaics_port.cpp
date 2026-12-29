@@ -32,7 +32,7 @@ void MosaicsBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
   const gq::Cfg& q = gq::cfg();
-  m.on = q.mosaics && !envOn("GP_NOMOSAICS") && !envOn("GP_NOEXTRAS") && geo::profile::isParisLook(*cd.profile);  // game.ts:1306 roadSigns.catalogue === 'fr'
+  m.on = q.mosaics && !envOn("GP_NOMOSAICS") && !envOn("GP_NOEXTRAS") && cd.profile->modules.has("mosaics");  // game.ts:1306 roadSigns.catalogue === 'fr'
   m.mult = q.mosaicSquare; geo::mosaics::MOSAICS.lift = q.mosaicLift;
   if (!m.on) return;
   try {

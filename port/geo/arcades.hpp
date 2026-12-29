@@ -252,7 +252,7 @@ inline V3 wallColour(const PackedBuilding& b, const Profile& profile) {
   Osm osm; osm.levels = b.levels; osm.height = b.height; osm.minHeight = b.minHeight;
   Palette wp = planFacade(style, b.id, osm, pal).palette;
   std::string wall = wp.wall;
-  if (profile::isParisLook(profile)) { Palette g; g.wall = wall; g.roof = "#000000"; wall = gradePalette(g).wall; }
+  if (profile.buildings.graded) { Palette g; g.wall = wall; g.roof = "#000000"; wall = gradePalette(g).wall; }
   return rgb(wall);
 }
 

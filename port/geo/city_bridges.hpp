@@ -1028,7 +1028,7 @@ inline void buildBridges(City& c, TileBuild& T) {
       return false;
     };
   };
-  const bool paris = profile::isParisLook(*c.profile);
+  const bool paris = c.profile->traits.quays, styled = c.profile->surface.footStyles;
   auto trackAt = [&](double x, double z, double r) { return c.trackNear(x, z, r); };
   std::vector<Raised> groundHere;
   if (paris) for (const PackedEdge* o : near9) if (!o->foot && !o->tunnel && o->heights && !c.raisedIds.has(o->id))
@@ -1163,8 +1163,8 @@ inline void buildBridges(City& c, TileBuild& T) {
     for (const PackedEdge* part0 : parts) {
       PackedEdge part = *part0;
       if (wide > part0->width) part.width = wide;
-      if (!paris && footb::mine(part) && c.structured(e)) part.walkStyle.clear();   // (its mapped outline draws it)
-      if (!paris && part.foot && part.bridge && part.walkStyle.empty() && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
+      if (styled && footb::mine(part) && c.structured(e)) part.walkStyle.clear();   // (its mapped outline draws it)
+      if (styled && part.foot && part.bridge && part.walkStyle.empty() && !c.structured(e)) part.walkStyle = footb::kindOf(part, near9, [&](double x, double z) { for (const WaterBody& w : c.water) if (footb::inFlat(w.ring, x, z)) { bool dry = false; for (const Flat& h : w.holes) dry = dry || footb::inFlat(h, x, z); if (!dry) return true; } return false; });   // (port) G11, G12
       if (footb::mine(part)) part.paint = footb::goesOn(part, near9);
       std::optional<double> dw; if (const double* w = c.deckWalk.find(e.id)) dw = *w;
       const bool elevated = e.name && c.profile->roads.elevatedWalks.count(*e.name);

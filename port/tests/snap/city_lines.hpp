@@ -54,7 +54,7 @@ inline void viewpointLines(Lines& L, const std::string& region, const geo::Proje
 /** the traffic's rules on every street of the ride graph: density by place, closed and car-free streets, taxis, parking bays */
 inline void trafficLines(Lines& L, const geo::CityData& cd, const std::string& root, const std::string& region, const geo::ride::RideGraph& g) {
   geo::sim::TrafficOptions o;
-  gp::rules::fill(o, cd, root, region);
+  gp::rules::fill(o, cd);
   Hash zone, taxis, bays, free, closed, factor, graph;
   for (const auto& e : g.edgeList) {
     graph << e.id << e.kind << e.name << e.width << e.oneway << e.bridge << e.tunnel << e.foot;

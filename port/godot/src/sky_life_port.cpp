@@ -316,7 +316,7 @@ struct SkyLife::Impl {
   }
   void makeBirds() {
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
-    birds.reset(new br::Birds(birdCity(), region, origin, envOn("GP_BIRDSDENSE")));
+    birds.reset(new br::Birds(birdCity(), cd->profile->nature.wildlife, origin, envOn("GP_BIRDSDENSE")));
     birds->drawR = gq::cfg().birdDraw; birds->maxDraw = gq::cfg().birdCap; birds->cellsPerUpdate = 1; birds->town = BIRD_TOWN;   // one square decided a frame
     birdsMaxV = gq::cfg().birdCap;
     bshader.instantiate(); bshader->set_code(BIRD_SHADER);
@@ -384,7 +384,7 @@ struct SkyLife::Impl {
     for (size_t i = 0; i < s.idx.size(); i++) I[(int64_t)i] = (int32_t)s.idx[i];
     Array arr; arr.resize(Mesh::ARRAY_MAX); arr[Mesh::ARRAY_VERTEX] = P; arr[Mesh::ARRAY_NORMAL] = Q; arr[Mesh::ARRAY_TEX_UV] = U; arr[Mesh::ARRAY_COLOR] = C; arr[Mesh::ARRAY_INDEX] = I; Ref<ArrayMesh> mesh; mesh.instantiate(); mesh->add_surface_from_arrays(Mesh::PRIMITIVE_TRIANGLES, arr); mesh->surface_set_material(0, mat); return mesh; }
   void makeFowl() {
-    namespace fw = geo::fowl; fland.reset(new fw::Land(TILE)); fw::World w; fland->fill(w); w.paris = geo::profile::isParisLook(*cd->profile); w.sea = [](double l) { return l < (double)WATER_TOP.load() + .6; }; w.ground = [this](double x, double z) { return cd->heightAt(x, z) + LAND_UP; };
+    namespace fw = geo::fowl; fland.reset(new fw::Land(TILE)); fw::World w; fland->fill(w); w.paris = cd->profile->nature.wildlife == "river-town"; w.sea = [](double l) { return l < (double)WATER_TOP.load() + .6; }; w.ground = [this](double x, double z) { return cd->heightAt(x, z) + LAND_UP; };
     if (!w.paris) { const geo::LatLon at0 = cd->proj ? cd->proj->origin : geo::LatLon{}; const geo::Projection proj(at0); const auto p = proj.toLocal({37.7683, -122.46999}); w.gift = [p](double x, double z) { return std::hypot(x - p.x, z - p.z) < 70 ? 6.0 : 1.0; }; }   // the Botanical Garden's Waterfowl Pond
     fowl.reset(new fw::Fowl(std::move(w))); Ref<Shader> sh; sh.instantiate(); sh->set_code(FOWL_SHADER); fkinds.resize(fw::KINDS);
     for (size_t i = 0; i < fw::KINDS; i++) { const fw::Kind& k = fw::kinds()[i]; const std::vector<uint8_t> px = fw::paintOf(k); PackedByteArray d; d.resize((int64_t)px.size()); std::memcpy(d.ptrw(), px.data(), px.size()); Ref<Image> img = Image::create_from_data(256, 256, false, Image::FORMAT_RGBA8, d); img->generate_mipmaps();
@@ -437,7 +437,7 @@ struct SkyLife::Impl {
 
   void makeCritters() {
     const geo::LatLon origin = cd->proj ? cd->proj->origin : geo::LatLon{};
-    critters.reset(new cr::Critters(birdCity(), region, origin, envOn("GP_CRITTERSDENSE")));
+    critters.reset(new cr::Critters(birdCity(), cd->profile->nature.wildlife, origin, envOn("GP_CRITTERSDENSE")));
     critters->drawR = gq::cfg().critterDraw; critters->maxDraw = gq::cfg().critterCap; critters->cellsPerUpdate = 1;   // one square decided a frame
     crittersMaxV = gq::cfg().critterCap;
     cshader.instantiate(); cshader->set_code(BIRD_SHADER);   // fur: the per-vertex coat times the animal's tint, as the birds' plumage

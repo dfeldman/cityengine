@@ -372,11 +372,11 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 ### Light and sky
 | field | Paris | San Francisco |
 |---|---|---|
-| light.sunElevation (degrees) | 44 | 58 |
-| light.fogDensity | .0015 | .0010 |
-| light.sun, sky, ground, fog, zenith, horizon | daylight.hpp:61-62 | daylight.hpp:59-60 |
-| sky.days (one per weather day) | broken fair cirrus broken haze fair cirrus | fair fog cirrus fair fog haze broken |
-| lamps.warmth | warm town; paths .15 | not warm; paths .35 |
+| ~~light.sunElevation (degrees)~~ done | 44 | 58 |
+| ~~light.fogDensity~~ done | .0015 | .0010 |
+| ~~light.sun, sky, ground, fog, zenith, horizon~~ done | daylight.hpp:61-62 | daylight.hpp:59-60 |
+| ~~sky.days (one per weather day)~~ done | broken fair cirrus broken haze fair cirrus | fair fog cirrus fair fog haze broken |
+| ~~lamps.warmth~~ done | warm town; paths .15 | not warm; paths .35 |
 
 ### Roads and ground
 | field | Paris | San Francisco |
@@ -388,16 +388,16 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 | = viaduct | paris, to be iron | not set |
 | ground.pavement, ground.kerb (shader keys 1, 2) | `-paris` materials | defaults |
 | ground.grass, ground.sand (GRASS_GROUND, COURTS) | 1, 1 | 1, 2 |
-| ground.paths | stabilised | plain |
-| ground.setts | granite kinds from setts file | basalt |
-| ground.squares {tint, uv, kinds} | uv 24 for paved | uv 2.4 |
-| ground.bedEdge | 1 (EDGING_LOOK) | 2 |
-| parking.bays | off | on (town.hpp) |
+| ~~ground.paths~~ done: surface.stabilisedPaths | stabilised | plain |
+| ~~ground.setts~~ done: surface.setts | granite kinds from setts file | basalt |
+| ~~ground.squares {tint, uv, kinds}~~ done: surface.setts, surface.stoneSquares | uv 24 for paved | uv 2.4 |
+| ~~ground.bedEdge~~ done: surface.bedEdge | 1 (EDGING_LOOK) | 2 |
+| ~~parking.bays~~ done: trait downtownGrid | off | on (town.hpp) |
 | crossings.table (raised setts) | yes | no |
-| banks.mend, banks.stone, banks.close, banks.edge | none, limestone (PALE), no, no | all, default, yes, yes |
+| ~~banks.mend, banks.stone, banks.close, banks.edge~~ done: banks.* | none, limestone (PALE), no, no | all, default, yes, yes |
 | banks.coastX (wild cliffs west of it) | none | -8640 (local metres: store as a longitude) |
 | rails.onBed | yes | no |
-| bridges.overWater, footStyles, deck, rampWidths, lidFlush, oneDeck, longDecks | parisBridges; none; oneDeck yes; longDecks no | sf- keys; oneDeck no; longDecks yes |
+| ~~bridges.overWater, footStyles, deck, rampWidths, lidFlush, oneDeck, longDecks~~ done: bridges.*, trait quays | parisBridges; none; oneDeck yes; longDecks no | sf- keys; oneDeck no; longDecks yes |
 | water.kind, water.level (from index.json and =riverLevel) | river, -5.9 | sea, -85 |
 
 ### Traits (bundles; each a bool, all off by default)
@@ -418,12 +418,12 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 |---|---|---|
 | facade.family | haussmann | sf, to be bay-window |
 | facade.dress | haussmann | none |
-| facade.grade | stone and zinc graded | none |
-| facade.fireEscapes | no | yes |
-| facade.historic (prepare.hpp:446) | marais | victorian (new-york brownstone, chicago brick, else classical) |
+| ~~facade.grade~~ done: facade.graded | stone and zinc graded | none |
+| ~~facade.fireEscapes~~ done | no | yes |
+| ~~facade.historic (prepare.hpp:446)~~ done | marais | victorian (new-york brownstone, chicago brick, else classical) |
 | homes.windows {shares, flatWidth} | home_windows.hpp table 1; 9.0 | table 0; 7.6 |
-| doorSide.set | porte | stoop, garage |
-| fences.greens, fences.woods, fences.beds.share | 4, 2, 0 (fences.hpp:22), on, .30 | 13, 11, off, .40 |
+| ~~doorSide.set~~ done: facade.doors | porte | stoop, garage |
+| ~~fences.greens, fences.woods, fences.beds.share~~ done: surface.fences | 4, 2, 0 (fences.hpp:22), on, .30 | 13, 11, off, .40 |
 | pots.shop, pots.sill, pots.kinds | .34, .08 | .50, .07 |
 | murals.rate, rateHot | .004, .05 | .004, .05 |
 
@@ -461,34 +461,34 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 ### People and bikes
 | field | Paris | San Francisco |
 |---|---|---|
-| people.density, people.cycling | 2, 1.6 | 1, 1 |
-| people.wardrobe, people.colours | PARIS_WARDROBE, PARIS_TOPS/BOTTOMS | CITY_WARDROBE, default |
-| people.warmShare (done; under 0: from the wardrobe) | from wardrobe | from wardrobe |
-| people.helmets | .34 | .72 |
-| people.carry | 0 10 8 5 7 2 2 1.5 4.5 2 0 | 0 18 7 4 6 6 1 1 0 0 0 |
-| people.raincoats, people.dogs | cast.hpp; weights[1] | cast.hpp; weights[0] |
-| people.buskers | 3 3 1.5 | 4 .8 2 |
-| people.acts | 3 2 1 3 0 1 | 1 3 .5 3 0 1.5 |
-| bike {frame, name, number} (city) | 2c6e57, LUTECE, 4 217 | b8452c, KARL, 1 906 |
+| ~~people.density, people.cycling~~ done | 2, 1.6 | 1, 1 |
+| ~~people.wardrobe, people.colours~~ done | PARIS_WARDROBE, PARIS_TOPS/BOTTOMS | CITY_WARDROBE, default |
+| ~~people.warmShare (done; under 0: from the wardrobe)~~ done | from wardrobe | from wardrobe |
+| ~~people.helmets~~ done | .34 | .72 |
+| ~~people.carry~~ done | 0 10 8 5 7 2 2 1.5 4.5 2 0 | 0 18 7 4 6 6 1 1 0 0 0 |
+| ~~people.raincoats, people.dogs~~ done | cast.hpp; weights[1] | cast.hpp; weights[0] |
+| ~~people.buskers~~ done | 3 3 1.5 | 4 .8 2 |
+| ~~people.acts~~ done | 3 2 1 3 0 1 | 1 3 .5 3 0 1.5 |
+| ~~bike {frame, name, number} (city)~~ done | 2c6e57, LUTECE, 4 217 | b8452c, KARL, 1 906 |
 | = units | metric | imperial |
 
 ### Traffic
 | field | Paris | San Francisco |
 |---|---|---|
-| traffic.mix, traffic.models, traffic.wear | PARIS_MIX (cars_port.cpp:77) | SF_MIX (:71) |
-| traffic.twoWheelers | 3 6 2.2 .8 | 3 2 1.5 1.5 |
-| traffic.busLivery, traffic.taxi | ratp, taxi-paris | transit, yellow |
+| ~~traffic.mix, traffic.models, traffic.wear~~ done | PARIS_MIX (cars_port.cpp:77) | SF_MIX (:71) |
+| ~~traffic.twoWheelers~~ done | 3 6 2.2 .8 | 3 2 1.5 1.5 |
+| ~~traffic.busLivery, traffic.taxi~~ done | ratp, taxi-paris | transit, yellow |
 | traffic.density, traffic.parked (done) | 1 | 1 |
-| transit.stock, gondola (city) | metro, tram; funicular | streetcar, cable car; gondola |
-| delivery.timeFactor | 1.8 | 1 |
+| ~~transit.stock, gondola (city)~~ done: transit.stock, transit.tram, transit.cabin | metro, tram; funicular | streetcar, cable car; gondola |
+| ~~delivery.timeFactor~~ done | 1.8 | 1 |
 
 ### Nature, water, sound
 | field | Paris | San Francisco |
 |---|---|---|
 | flora | paris | sf, with tree-districts.json |
-| wildlife.birds, critters, waterfowl, gullsInTown, coast, seed | tables in birds.hpp, critters.hpp, waterfowl.hpp | same place |
-| boats.moored | parisBoats() | sfBoats() |
-| sound.bank, sound.water | paris, river | sf, ocean and bay |
+| ~~wildlife.birds, critters, waterfowl, gullsInTown, coast, seed~~ done: wildlife | tables in birds.hpp, critters.hpp, waterfowl.hpp | same place |
+| ~~boats.moored~~ done | parisBoats() | sfBoats() |
+| ~~sound.bank, sound.water~~ done | paris, river | sf, ocean and bay |
 
 ### Language (`port/data/languages/<lang>/`, today fr for Paris, en for San Francisco)
 shopNames (pools by trade), shopLabels (À louer / For Lease, trades of unknown fronts), signWords (Depuis / Since, second lines), windowWords (OUVERT / OPEN, notices), signLook, roomNamePatterns, streetTypes (RUE, AVENUE; St, Ave), shouts, customers, vehicleSides, writing (across or upright; Tokyo needs upright), pictures {posters, kiosk, boards, graffiti, vehicleSides}. A city may add its own over it: metroName, quarters' own shop names, KARL.

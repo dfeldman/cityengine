@@ -443,7 +443,7 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
     }
   }
   if (fine::collecting && fence::FENCE_DENSITY > 0) {   // (port) fences.hpp: mapped railings, greens, courts
-    const bool paris = !profile::isSanFranciscoLook(*c.profile); std::vector<fence::Way> ways; std::vector<std::vector<fence::Pt>> houses; std::vector<fence::Line> lines; std::vector<std::pair<fence::Pt, fence::Pt>> rails; const double size = c.index["tile"].n;
+    const bool paris = c.profile->surface.fences == "iron"; std::vector<fence::Way> ways; std::vector<std::vector<fence::Pt>> houses; std::vector<fence::Line> lines; std::vector<std::pair<fence::Pt, fence::Pt>> rails; const double size = c.index["tile"].n;
     for (const PackedEdge* e : T.aroundEdges) if (!e->tunnel && !e->bridge && !e->bore) { std::vector<fence::Pt> q; for (const auto& o : unpackPoints(e->points)) q.push_back({o.x, o.z}); ways.push_back({q, e->width / 2, e->foot ? 0 : e->walk}); }
     for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (const auto* it = c.buildingsIn.find(City::key(T.tx + i, T.tz + j))) for (const auto& b : *it) { std::vector<fence::Pt> q; for (size_t n = 0; n + 1 < b.ring.size(); n += 2) q.push_back({b.ring[n], b.ring[n + 1]}); houses.push_back(q); }
     for (const RailPiece& r : railingsOf(c, T.k)) if (!r.wall && !r.retaining) rails.push_back({{r.a.x, r.a.z}, {r.b.x, r.b.z}});

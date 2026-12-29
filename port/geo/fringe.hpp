@@ -58,12 +58,12 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Pr
     if (!palettes) palettes = &style(f.style).palettes;
     // the palette the near city gives it (facade.ts planFacade), so a building does not change colour as its tile loads
     const Palette pal = paletteFor(f.id, *palettes);
-    const bool paris = profile::isParisLook(profile);
+    const bool graded = profile.buildings.graded;
     std::string wallHex = pal.wall;
     if (auto hl = handLook(f.id, std::nullopt); hl && hl->palette && hl->palette->has("wall") && (*hl->palette)["wall"].type == Json::Str) wallHex = (*hl->palette)["wall"].s;
     if (!f.wall.empty()) wallHex = f.wall;
     Palette gp; gp.wall = wallHex; gp.roof = "#000000";
-    const std::array<double, 3> tint = rgb(paris ? gradePalette(gp).wall : wallHex);
+    const std::array<double, 3> tint = rgb(graded ? gradePalette(gp).wall : wallHex);
     // explicit Z (map format v3) when the city was baked with it: the same rule, decided at bake
     double foot = INFINITY;
     if (f.baseY) foot = *f.baseY;
@@ -101,7 +101,7 @@ inline std::vector<NamedMesh> massing(const std::vector<Massing>& list, const Pr
     const size_t c0 = roof->colors.size();
     RoofSpec rs; rs.shape = f.roof; rs.y = top; rs.height = f.roofHeight;
     const V3 rc{f.roofColour[0], f.roofColour[1], f.roofColour[2]};
-    rs.colour = paris ? gradeRoof(rc) : rc; ROOF_SAID = f.shingled ? (int)ROOF_KIND_SLATE : 0;
+    rs.colour = graded ? gradeRoof(rc) : rc; ROOF_SAID = f.shingled ? (int)ROOF_KIND_SLATE : 0;
     buildRoof(*roof, ring, rs);
     ROOF_SAID = 0;
     // (buildRoof tags its roof kind, 3..6, in the alpha: the layer goes above it)

@@ -15,7 +15,7 @@
 
 namespace gp::rules {
 using Edge = geo::ride::RideEdge;
-TUNE(double, MARKET_CAR_FREE_X, -490); TUNE(double, SLOW_SHARE, 0.15); TUNE(double, SERVICE_SHARE, 0.25); TUNE(double, SLOW_OFF_M, 60);   // 10th Street, where Market Street's private cars end, in the city's metres
+TUNE(double, SLOW_SHARE, 0.15); TUNE(double, SERVICE_SHARE, 0.25); TUNE(double, SLOW_OFF_M, 60);   // 10th Street, where Market Street's private cars end, in the city's metres
 inline geo::Point middle(const Edge& e) { return e.points[e.points.size() / 2]; }
 /** game.ts:1308 zoneProp: the factor of the first zone, highest priority first, that holds a point */
 inline std::function<double(geo::Point)> zoneProp(const geo::Json& index, const char* key) {
@@ -35,21 +35,22 @@ inline std::function<double(geo::Point)> zoneProp(const geo::Json& index, const 
     return 1.0;
   };
 }
-inline void fill(geo::sim::TrafficOptions& o, const geo::CityData& cd, const std::string& root, const std::string& region) {
-  const bool sf = region == "san-francisco"; o.zoneFactor = zoneProp(cd.index, "traffic"); double zS = 1, zN = 0;
-  if (sf && geo::town::on()) { auto z = o.zoneFactor; o.zoneFactor = [z](geo::Point p) { return z(p) * geo::town::cars(p.x, p.z); }; o.taxis = [](geo::Point p) { return geo::town::taxis(p.x, p.z); };
+inline void fill(geo::sim::TrafficOptions& o, const geo::CityData& cd) {
+  const geo::profile::StreetRules& all = cd.profile->streetRules; const auto have = [&](const char* rule) { for (const auto& q : all) if (q.rule == rule) return true; return false; }; o.zoneFactor = zoneProp(cd.index, "traffic");
+  if (cd.profile->traits.downtownGrid && geo::town::on()) { auto z = o.zoneFactor; o.zoneFactor = [z](geo::Point p) { return z(p) * geo::town::cars(p.x, p.z); }; o.taxis = [](geo::Point p) { return geo::town::taxis(p.x, p.z); };
     o.bayLeft = [](const Edge& e) { return e.oneway && !e.bridge && !e.tunnel && !e.park && (geo::town::bays(e.width, std::isnan(e.walk) ? 0 : e.walk, true, e.kind, e.name) & 2) ? (double)geo::town::BAY_DEEP : 0.0; }; }
-  if (sf) o.carFree = [](const Edge& e) { return e.name == "Market Street" && !e.points.empty() && middle(e).x > MARKET_CAR_FREE_X; };
-  if (sf && cd.proj) { zN = cd.proj->toLocal({37.7655, -122.509}).z; zS = cd.proj->toLocal({37.7354, -122.507}).z; }
-  o.closed = [zS, zN](const Edge& e) {
+  if (have("noCars")) o.carFree = [p = cd.profile](const Edge& e) { for (const auto& q : p->streetRules) if (q.rule == "noCars" && e.name == q.name && !e.points.empty() && middle(e).x > q.eastOf) return true; return false; };
+  struct Shut { std::string name; double z0, z1; }; std::vector<Shut> shut;   // a stretch from south to north
+  if (cd.proj) for (const auto& q : all) if (q.rule == "closed" && q.from.size() == 2 && q.to.size() == 2) { const double a = cd.proj->toLocal({q.from[0], q.from[1]}).z, b = cd.proj->toLocal({q.to[0], q.to[1]}).z; shut.push_back({q.name, std::min(a, b), std::max(a, b)}); }
+  o.closed = [shut](const Edge& e) {
     if (e.kind == "service" && (e.passage || e.service == "driveway" || e.service == "parking_aisle" || e.service == "drive-through")) return true;
-    if (zN > zS && e.name == "Great Highway" && !e.points.empty()) { const double z = middle(e).z; return z > zS && z < zN; }   // Sunset Dunes
+    for (const Shut& q : shut) if (e.name == q.name && !e.points.empty()) { const double z = middle(e).z; if (z > q.z0 && z < q.z1) return true; }
     return false;
   };
   struct Slow { std::string name; bool whole = true; geo::Point a{}, b{}; }; auto slow = std::make_shared<std::vector<Slow>>();
-  if (sf && cd.proj) for (const geo::Json& s : geo::Json::parse(geo::cityReadFile(root + "/src/city/sf/slow-streets.json")).a) {
-    Slow q; const geo::Json *n = s.find("name"), *f = s.find("from"), *t = s.find("to"); if (!n) continue; q.name = n->s;
-    if (f && t && f->a.size() > 1 && t->a.size() > 1) { q.whole = false; q.a = cd.proj->toLocal({f->a[0].n, f->a[1].n}); q.b = cd.proj->toLocal({t->a[0].n, t->a[1].n}); } slow->push_back(std::move(q));
+  if (cd.proj) for (const auto& r : all) if (r.rule == "slow") {
+    Slow q; q.name = r.name; if (r.from.size() == 2 && r.to.size() == 2) { q.whole = false; q.a = cd.proj->toLocal({r.from[0], r.from[1]}); q.b = cd.proj->toLocal({r.to[0], r.to[1]}); }
+    slow->push_back(std::move(q));
   }
   auto memo = std::make_shared<std::map<geo::ride::Id, double>>();
   o.edgeFactor = [slow, memo](const Edge& e) {

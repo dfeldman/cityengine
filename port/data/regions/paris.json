@@ -1,7 +1,7 @@
 {
   "extends": "europe",
   "traits": ["haussmann", "quays", "gardenWalks", "arcades"],
-  "facade": {"historic": "marais"},
+  "facade": {"historic": "marais", "graded": true, "fireEscapes": false, "doors": "porte"},
   "palettes": {
     "brick": [
       {"wall": "#9a4d38", "trim": "#e3d8bf", "roof": "#6b7780", "accent": "#1e2022", "ground": "#e6dbc2"},
@@ -117,5 +117,11 @@
     "taxi": {"livery": "taxi-paris", "paints": [[0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.92, 0.92, 0.9], [0.92, 0.92, 0.9], [0.55, 0.56, 0.58], [0.3, 0.31, 0.33], [0.12, 0.16, 0.3]], "ownModel": false, "freeSign": [0.15, 0.85, 0.3], "takenSign": [0.9, 0.12, 0.1]}
   },
   "delivery": {"timeFactor": 1.8},
-  "sound": {"bank": "paris"}
+  "sound": {"bank": "paris"},
+  "transit": {"stock": "metro", "tram": "tram"},
+  "surface": {"setts": true, "stoneSquares": true, "stabilisedPaths": true, "cliffFaces": true},
+  "banks": {"mend": false, "close": false, "edge": false, "stone": "limestone"},
+  "bridges": {"oneDeck": true, "footStyles": false},
+  "wildlife": "river-town",
+  "boats": {"moored": "seine"}
 }

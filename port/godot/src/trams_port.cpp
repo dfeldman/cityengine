@@ -85,14 +85,14 @@ Ref<ArrayMesh> ownMesh(const geo::railcars::Car& b, const Ref<ShaderMaterial>& m
 // a model drawn in place of the TypeScript's: [near, further], two slots after the rest
 struct OwnCar { int kind, variant, role; double wheelR = .33; int slot = -1; geo::railcars::Car body[4]; };   // the fourth: only the gondola, from within, while the camera is in it
    // (the third: near, its doors open)
-std::vector<OwnCar> ownCars(bool paris) {
-  std::vector<OwnCar> o; if (paris) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); o.push_back({5, 0, 0}); }
+std::vector<OwnCar> ownCars(bool metro) {
+  std::vector<OwnCar> o; if (metro) { for (int r = 0; r < 3; r++) { o.push_back({1, 0, r}); o.push_back({2, 0, r}); } } else { for (int v = 0; v < 2; v++) o.push_back({3, v, 0}); for (int v = 0; v < 7; v++) o.push_back({2, v, 0}); o.push_back({4, 0, 0}); o.push_back({5, 0, 0}); }
   return o;
 }
-void buildOwn(OwnCar& o, bool paris) {
+void buildOwn(OwnCar& o, bool metro) {
   namespace rc = geo::railcars; for (int k = 0; k < 3; k++) { const int fine = k == 1 ? 1 : 2; const bool open = k == 2; if (open && (o.kind == 3 || o.kind == 1)) { o.body[2] = o.body[0]; continue; } rc::Car& c = o.body[k];
-    if (paris) c = o.kind == 1 ? rc::mp73(o.role, fine) : rc::citadis(o.role, fine, open); else if (o.kind == 3) { static_cast<geo::cablecar::Car&>(c) = geo::cablecar::build(o.variant, fine); c.wheelR = .28; } else c = o.kind == 5 ? rc::parkCabin(fine, open) : o.kind == 4 ? rc::lrv(fine, open) : o.variant < 6 ? rc::pcc(o.variant, fine, open) : rc::witt(fine, open); }
-  if (o.kind == 5 && !paris) o.body[3] = rc::parkCabinInside();
+    if (metro) c = o.kind == 1 ? rc::mp73(o.role, fine) : rc::citadis(o.role, fine, open); else if (o.kind == 3) { static_cast<geo::cablecar::Car&>(c) = geo::cablecar::build(o.variant, fine); c.wheelR = .28; } else c = o.kind == 5 ? rc::parkCabin(fine, open) : o.kind == 4 ? rc::lrv(fine, open) : o.variant < 6 ? rc::pcc(o.variant, fine, open) : rc::witt(fine, open); }
+  if (o.kind == 5 && !metro) o.body[3] = rc::parkCabinInside();
   o.wheelR = o.body[0].wheelR;
 }
 }  // namespace
@@ -109,7 +109,7 @@ struct TramSlot {
 
 struct TramFleet::Impl {
   Node3D* parent = nullptr;
-  bool paris = false;
+  bool metro = false;
   gs::Trains trains;
   geo::TrainModels models;                         // trains_models.hpp: the region's model lists, [kind][variant]
   std::vector<std::vector<std::array<int, 3>>> slotOf;  // [kind][variant][role] -> slot index, -1 when the variant has no such model
@@ -128,7 +128,7 @@ struct TramFleet::Impl {
   std::atomic<bool> built{false};
   bool adopted = false;
   std::map<long, std::vector<double>> tileRails;  // tile -> the rail ids (kept for stats only)
-  explicit Impl(bool p) : paris(p), trains(p ? gs::stockParis() : gs::stockSF()), models(p ? geo::parisTrainModels() : geo::sfTrainModels()) {
+  explicit Impl(bool p) : metro(p), trains(p ? gs::stockParis() : gs::stockSF()), models(p ? geo::parisTrainModels() : geo::sfTrainModels()) {
     slotOf.resize(models.size());
     for (size_t k = 0; k < models.size(); k++) {
       slotOf[k].resize(models[k].size());
@@ -171,7 +171,7 @@ struct TramFleet::Impl {
   }
 };
 
-TramFleet::TramFleet(Node3D* parent, bool paris) : I(new Impl(paris)) {
+TramFleet::TramFleet(Node3D* parent, const std::string& stock) : I(new Impl(stock == "metro")) {
   I->parent = parent;
   I->shader.instantiate(); I->shader->set_code(TRAM_SHADER);
   I->mat.instantiate(); I->mat->set_shader(I->shader);
@@ -187,7 +187,7 @@ TramFleet::TramFleet(Node3D* parent, bool paris) : I(new Impl(paris)) {
           if (si >= 0 && roles[(size_t)r]) roles[(size_t)r](m->slots[(size_t)si].body);
         }
       }
-    m->own = ownCars(m->paris); for (auto& o : m->own) buildOwn(o, m->paris);
+    m->own = ownCars(m->metro); for (auto& o : m->own) buildOwn(o, m->metro);
     m->built = true;
   });
 }
@@ -244,7 +244,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     const bool tail = !head && car == kd->cars - 1 && tm.hasTail;
     const int role = head ? 1 : tail ? 2 : 0;
     int si = m.slotOf[(size_t)kind][(size_t)variant][(size_t)role];
-    const OwnCar* own = nullptr; for (auto& o : m.own) if (o.slot >= 0 && o.kind == kind && o.variant == variant && o.role == role) { own = &o; si = o.slot + (std::hypot(p.x - (m.haveEye ? m.eye.x : at.x), p.z - (m.haveEye ? m.eye.z : at.z)) > CABLE_NEAR + vp.shadow[0] / 2 ? 1 : m.trains.trains[train].wait > 1.5 ? 2 : 0); if (kind == 5 && !m.paris && m.haveEye && std::hypot(p.x - m.eye.x, p.z - m.eye.z) < 1.9 && m.trains.riderCar == (int)train) si = o.slot + 3; break; }
+    const OwnCar* own = nullptr; for (auto& o : m.own) if (o.slot >= 0 && o.kind == kind && o.variant == variant && o.role == role) { own = &o; si = o.slot + (std::hypot(p.x - (m.haveEye ? m.eye.x : at.x), p.z - (m.haveEye ? m.eye.z : at.z)) > CABLE_NEAR + vp.shadow[0] / 2 ? 1 : m.trains.trains[train].wait > 1.5 ? 2 : 0); if (kind == 5 && !m.metro && m.haveEye && std::hypot(p.x - m.eye.x, p.z - m.eye.z) < 1.9 && m.trains.riderCar == (int)train) si = o.slot + 3; break; }
     if (si < 0) return;
     if (m.blobs && m.blobs->on()) m.blobs->push(p.x, p.z, heading, vp.shadow[0], vp.shadow[1], vp.shadow[2], groundAt);   // life.ts:742 the blob under each car drawn
     TramSlot& s = m.slots[(size_t)si];
@@ -252,7 +252,7 @@ void TramFleet::update(double dt, const std::vector<gs::Obst>& vehicles, const s
     if (!vp.liveries.empty()) col = vp.liveries[(size_t)rail % vp.liveries.size()];                 // life.ts: liveries[t.rail % n]
     (void)train;
     // the model is built in metres, facing +z: its own size, placed by heading and pitch (life.ts: the car's rotation)
-    const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), kind == 5 && !m.paris ? 0.f : (float)pitch);   // (San Francisco's gondola hangs level from its cable) pitch: life.ts (Babylon: positive drops the nose) = Godot +X rotation of the car's nose
+    const Basis b = Basis(Vector3(0, 1, 0), (float)heading) * Basis(Vector3(1, 0, 0), kind == 5 && !m.metro ? 0.f : (float)pitch);   // (San Francisco's gondola hangs level from its cable) pitch: life.ts (Babylon: positive drops the nose) = Godot +X rotation of the car's nose
     const Vector3 a = b.get_column(0), u = b.get_column(1), w = b.get_column(2);
     float* d = s.buf.ptrw() + (int64_t)s.n * 16;
     d[0] = a.x; d[1] = u.x; d[2] = w.x; d[3] = (float)p.x;

@@ -53,7 +53,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
   const V3 stone{0.6, 0.57, 0.51}, cap{0.7, 0.67, 0.61}, TURF{0.17, 0.25, 0.12};
   OMap<std::string, MeshBuilder> flat;
   constexpr double FLAT_MIN = 0.6;
-  const bool paris = profile::isParisLook(*c.profile);
+  const bool paris = c.profile->traits.quays;
   const std::array<V2, 4> UV{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
   const auto says = [&](double what, double h0, double h1, double h2, double h3) { return RW_SAYS ? std::array<V2, 4>{V2{what, h0}, V2{what, h1}, V2{what, h2}, V2{what, h3}} : UV; }; const std::array<V2, 4> CUT = says(320, 1, 1, 1, 1);   // (port) what a face is, its height over the foot: shaders/quay.gdshaderinc
   const double ASHLAR = surfaceTag("ashlar"), CONCRETE_T = surfaceTag("concrete"), METAL_T = surfaceTag("metal");

@@ -83,5 +83,12 @@
     "taxi": {"livery": "taxi", "paints": [], "ownModel": true, "freeSign": [1.0, 0.93, 0.7], "takenSign": [0.62, 0.6, 0.52]}
   },
   "delivery": {"timeFactor": 1},
-  "sound": {"bank": ""}
+  "sound": {"bank": "", "water": "river", "ocean": [0, 0, 0]},
+  "transit": {"stock": "streetcar", "tram": "streetcar"},
+  "surface": {"setts": false, "stoneSquares": false, "stabilisedPaths": false, "cliffFaces": false, "bedEdge": 1, "fences": "iron"},
+  "banks": {"mend": true, "close": true, "edge": true, "stone": "concrete"},
+  "bridges": {"oneDeck": false, "footStyles": true, "longDecks": false},
+  "facade": {"historic": "classical", "graded": false, "fireEscapes": true, "doors": "stoop"},
+  "wildlife": "bay-town",
+  "boats": {"moored": ""}
 }

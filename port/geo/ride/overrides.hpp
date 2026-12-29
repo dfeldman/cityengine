@@ -322,7 +322,7 @@ inline RideGraphInputs rideGraphInputs(const std::string& city, const LatLon& or
   for (const CorridorSpec& c : o->corridors) in.corridors.push_back({c.street, proj.toLocal(c.from), proj.toLocal(c.to), c.lane});
   for (const std::vector<RoundaboutSpec>* v : {&hand, (const std::vector<RoundaboutSpec>*)&extra})
     for (const RoundaboutSpec& r : *v) { const Point p = proj.toLocal({r.lat, r.lon}); in.roundabouts.push_back({r.name, p.x, p.z, r.r, r.R}); }
-  in.oneDeck = profile::isParisLook(profile);
+  in.oneDeck = profile.surface.oneDeck;
   for (const profile::Spot& k : profile.water.ferryIslands) { const Point p = proj.toLocal(k.at); in.keep.push_back({p.x, p.z, k.radius}); }
   return in;
 }

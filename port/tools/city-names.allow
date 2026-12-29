@@ -1,12 +1,9 @@
 # Frozen by tools/city-names.py freeze: rule, file, hits today. A count may only go down.
 names engine/app/app.cpp 2
-names engine/app/loading.cpp 2
 names engine/app/map/map_data.cpp 20
-names engine/app/tours.cpp 1
 names engine/app/transit.cpp 2
 names engine/app/ui/jobs.cpp 3
-names engine/app/ui/menu.cpp 2
-names engine/app/ui/options.cpp 2
+names engine/app/ui/menu.cpp 1
 names engine/app/viewpoints.cpp 1
 names geo/ad_plan.hpp 7
 names geo/aircraft.hpp 11
@@ -24,14 +21,14 @@ names geo/cafe_guests.hpp 1
 names geo/carkit/body.hpp 1
 names geo/carkit/spec.hpp 2
 names geo/cemeteries.hpp 5
-names geo/city_bridges.hpp 14
-names geo/city_buildings.hpp 12
+names geo/city_bridges.hpp 12
+names geo/city_buildings.hpp 1
 names geo/city_clutter.hpp 20
 names geo/city_furniture.hpp 10
-names geo/city_ground.hpp 6
+names geo/city_ground.hpp 4
 names geo/city_helpers.hpp 2
 names geo/city_retaining.hpp 4
-names geo/city_roads.hpp 7
+names geo/city_roads.hpp 2
 names geo/city_state.hpp 1
 names geo/covers.hpp 1
 names geo/critters.hpp 6
@@ -45,7 +42,6 @@ names geo/fences.hpp 3
 names geo/ferris.hpp 2
 names geo/flower_gardens.hpp 5
 names geo/foot_bridges.hpp 9
-names geo/fringe.hpp 3
 names geo/front_fences.hpp 6
 names geo/front_styles.hpp 2
 names geo/furniture_fine.hpp 3
@@ -59,7 +55,6 @@ names geo/game/loop.hpp 2
 names geo/game/rating.hpp 6
 names geo/game/tours_data.hpp 311
 names geo/game/transit.hpp 14
-names geo/game/transit_loop.hpp 7
 names geo/game/viewpoints.hpp 11
 names geo/garden_kit.hpp 13
 names geo/golf.hpp 20
@@ -106,7 +101,7 @@ names geo/shop_wish.hpp 4
 names geo/shopfront.hpp 44
 names geo/sign_scripts.hpp 1
 names geo/signs.hpp 16
-names geo/sound_scene.hpp 2
+names geo/sound_scene.hpp 1
 names geo/statues.hpp 1
 names geo/street_entertainers.hpp 31
 names geo/street_extras.hpp 8
@@ -138,7 +133,7 @@ names godot/src/layers_port.cpp 5
 names godot/src/mosaics_port.cpp 1
 names godot/src/quickmarks_port.cpp 2
 names godot/src/quickmarks_port.h 1
-names godot/src/ride_port.cpp 10
+names godot/src/ride_port.cpp 8
 names godot/src/ride_port.h 1
 names godot/src/shop_interiors_port.h 3
 names godot/src/signs_port.cpp 2
@@ -146,8 +141,5 @@ names godot/src/sky_life_port.cpp 3
 names godot/src/skyline_geo.cpp 1
 names godot/src/skyline_port.cpp 1
 names godot/src/statues_port.cpp 2
-names godot/src/street_rules.h 5
 names godot/src/studio_port.cpp 2
-names godot/src/trams_port.cpp 11
-names godot/src/trams_port.h 1
 names godot/src/veg_port.h 6

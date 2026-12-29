@@ -19,7 +19,7 @@ namespace cityport {
 class TramFleet {
  public:
   struct Impl;
-  TramFleet(godot::Node3D* parent, bool paris);
+  TramFleet(godot::Node3D* parent, const std::string& stock);
   ~TramFleet();
   geo::sim::Trains& sim();
   // a tile arrived / went (main thread): its rails and tram stops

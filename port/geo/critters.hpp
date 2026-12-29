@@ -980,7 +980,7 @@ inline const std::vector<std::pair<std::string, double>>& variantsOf(const std::
 struct Colony { const char* region; double lat, lon, r; int groupsLo, groupsHi; };
 /** critters.ts:117 the feral cats of Montmartre's and Père-Lachaise's cemeteries */
 inline const std::vector<Colony>& colonies() {
-  static const std::vector<Colony> c = {{"paris", 48.88671, 2.33033, 220, 3, 5}, {"paris", 48.86118, 2.39363, 320, 4, 6}};
+  static const std::vector<Colony> c = {{"river-town", 48.88671, 2.33033, 220, 3, 5}, {"river-town", 48.86118, 2.39363, 320, 4, 6}};
   return c;
 }
 inline double reachOf(const CritterSpec& s) { return s.habits.range + s.habits.flee[1] + WORLD_PAD; }
@@ -1043,7 +1043,7 @@ class Critters {
   Drawer drawer_; std::vector<Group*> live_;
   double clock_ = 0, speed_ = 0, lastX_ = 0, lastZ_ = 0; bool haveLast_ = false;
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
-  bool paris() const { return region_ == "paris"; }
+  bool paris() const { return region_ == "river-town"; }
 
   // critters.ts:175 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them)
   void decide(double atx, double atz) {

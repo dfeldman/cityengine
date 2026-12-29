@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
       city = cityOf(gc);
     } else if (kind == "scenario") {
       scName = g["name"].s; scRegion = g["region"].s; scOrigin = {g["lat"].n, g["lon"].n}; scDense = g["dense"].b;
-      bd.reset(new br::Birds(city, scRegion, scOrigin, scDense));
+      bd.reset(new br::Birds(city, scRegion == "paris" ? "river-town" : "bay-town", scOrigin, scDense));
       frames = 0;
     } else if (kind == "frame") {
       static int done = 0; static std::string lastSc;

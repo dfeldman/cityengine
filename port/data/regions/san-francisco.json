@@ -74,5 +74,8 @@
   "traffic": {
     "mix": [["sedan", 22], ["hatchback", 18], ["suv", 18], ["coupe", 4], ["convertible", 3], ["smart", 1], ["minivan", 7], ["pickup", 6], ["van", 7], ["boxtruck", 2], ["truckus", 2], ["truckus", 1, "delivery"], ["stepvan", 2, "delivery"], ["sedan", 6, "taxi"], ["minivan", 2, "taxi"], ["sedan", 1, "police"], ["suv", 1, "police"], ["boxambulance", 1, "ambulance"], ["firetruck", 1, "fire"], ["postvan", 2, "mail"], ["boxtruck", 2, "delivery"]]
   },
-  "sound": {"bank": "sf"}
+  "sound": {"bank": "sf", "water": "bay"},
+  "surface": {"bedEdge": 2, "fences": "timber"},
+  "bridges": {"longDecks": true},
+  "boats": {"moored": "bay"}
 }

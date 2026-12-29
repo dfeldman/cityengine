@@ -276,7 +276,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   using namespace city_buildings_detail;
   CityData& city = *env.city;
   const profile::Buildings& looks = city.profile->buildings;
-  const bool paris = profile::isParisLook(*city.profile);
+  const profile::Traits& has = city.profile->traits; const bool graded = city.profile->buildings.graded;
   // a `building:part` of a bridge a landmark draws itself (BUGS.md #211)
   if (env.coversBuilding && env.coversBuilding(b0)) return std::nullopt;
   // a suburban house is drawn by its own layer (render/paris-houses.ts), where the game has added it
@@ -306,7 +306,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   c.look = look;
   // (a region with a post-war palette of its own draws its baked modern boxes as that: Paris, facade.ts PostwarDress)
   const std::string lookStyle = look && look->style ? *look->style : b.style;
-  if (!paris && !look && !special && !b.partOf && b.minHeight.value_or(0) < .5 && marin::here(ring[0].x, ring[0].z)) {   // (port) marin_houses.hpp
+  if (has.hillHouses && !look && !special && !b.partOf && b.minHeight.value_or(0) < .5 && marin::here(ring[0].x, ring[0].z)) {   // (port) marin_houses.hpp
     double lo = 1e18, hi = -1e18; for (const P2& p : ring) { const double h = heightAt(p.x, p.z); lo = std::min(lo, h); hi = std::max(hi, h); } c.marin = marin::pick(ring[0].x, ring[0].z, lookStyle, ringArea(b.ring), b.height.value_or(8), hi - lo, b.id); }
   const std::string styleId = c.marin.kind ? c.marin.style : lookStyle == "bauhaus" && !(look && look->style) && looks.palettes.count("parismodern") ? "parismodern" : lookStyle;
   c.styleId = styleId;
@@ -331,7 +331,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
    * The roof draws that storey, so the walls take one storey fewer and stop at the eaves.
    */
   const double mh = minHeight.value_or(0);
-  const bool attic = !lvT && !(b.stretch && *b.stretch) && paris && inList(ATTIC.roofs, b.roof) && b.roofHeight >= ATTIC.minRoof &&
+  const bool attic = !lvT && !(b.stretch && *b.stretch) && has.haussmann && inList(ATTIC.roofs, b.roof) && b.roofHeight >= ATTIC.minRoof &&
                      b.levels.value_or(0) >= ATTIC.minLevels && inList(ATTIC.styles, styleId) && height && *height - mh - b.roofHeight >= ATTIC.minWalls;
   c.attic = attic;
   // (#261: ground + at most MAXWALL storeys under the mansard …)
@@ -354,10 +354,10 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (look) { pl.palette = look->palette; pl.dress = look->dress; plp = &pl; }
   c.plan = planFacade(styleId, b.id, osm, palp, plp);
   // (port) a San Francisco house with its garage below lives on the floor above it: what the map has as one low storey (it measures from the yard behind) stands two storeys high
-  const bool twoUp = FRONTS && !paris && sf_houses::SFH_LOW > 0 && !look && !special && mh < .5 && height && c.plan.ground == "garage" && !b.partOf && ringArea(b.ring) > sf_houses::SFH_LOW_AREA;
+  const bool twoUp = FRONTS && has.woodHouses && sf_houses::SFH_LOW > 0 && !look && !special && mh < .5 && height && c.plan.ground == "garage" && !b.partOf && ringArea(b.ring) > sf_houses::SFH_LOW_AREA;
   const auto lifted = [&](double h) { return twoUp && h > 2.6 && h < sf_houses::SFH_LOW ? sf_houses::SFH_LOW + .7 * sf_houses::hash01(b.id, 0x51f7) : h; };
   // (port) San Francisco's houses on a slope: the floor at the height of the street front, not of the lowest corner; the top stays where the map has it, the storeys below the street go, a plinth stands under the rest
-  if (FRONTS && !paris && sf_houses::SFH_SEAT > .5 && !look && !special && mh < .5 && height && (c.plan.ground == "garage" || c.plan.ground == "stoop" || c.plan.ground == "recessed")) {
+  if (FRONTS && has.woodHouses && sf_houses::SFH_SEAT > .5 && !look && !special && mh < .5 && height && (c.plan.ground == "garage" || c.plan.ground == "stoop" || c.plan.ground == "recessed")) {
     const FacesStreetFn so = makeStreetOf(env, ring, foot); Streets st; for (size_t i = 0; i < ring.size(); i++) st.push_back(so((int)i)); const std::vector<WallRole> roles = fronts(ring, st); double lo = 1e9, hi = -1e9;
     for (size_t i = 0; i < roles.size(); i++) if (roles[i].foot && st[i] && !st[i]->alley) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; const double l = std::max(.1, std::hypot(q.x - p.x, q.z - p.z)), ox = (q.z - p.z) / l * .5, oz = -(q.x - p.x) / l * .5; for (double f : {.08, .3, .5, .7, .92}) { const double g = env.heightAt(p.x + (q.x - p.x) * f + ox, p.z + (q.z - p.z) * f + oz) - (foot + .16); lo = std::min(lo, g); hi = std::max(hi, g); } }
     const double lift = hi > lo - 1 ? std::max(lo, hi - sf_houses::SFH_SEAT_TOL) : 0;
@@ -368,15 +368,15 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   if (env.uses) {
     uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf); u = room_slots::fitting(u, ringArea(b.ring));
     const std::string kind = b.archetype.value_or(""); if (!u) u = kind == "office" ? building_use::Office : kind == "hospital" ? building_use::Hospital : kind == "civic" ? building_use::None : building_use::Unknown;   // (the bake's own guess)
-    c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = !paris; if (tinyHouse(b)) c.plan.use = building_use::None;   // (no photographed room in a hut)
+    c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.sf = has.woodHouses; if (tinyHouse(b)) c.plan.use = building_use::None;   // (no photographed room in a hut)
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
   if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b, true) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) { c.plan.shops = env.poi->front(b, ring, *env.poiTile); if (c.plan.shops && c.plan.shops->shops.empty() && tinyHouse(b)) c.plan.shops = nullptr; }
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
-  if (paris) c.plan.noFireEscape = true;
+  if (!city.profile->buildings.fireEscapes) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source
-  const V3 parisRoof = paris ? gradeRoof(V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]}) : V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]};
-  if (paris) { c.plan.palette = gradePalette(c.plan.palette); if (FRONTS && styleId != "brick") c.plan.palette.trim = stoneTrim(c.plan.palette.wall); }
+  const V3 parisRoof = graded ? gradeRoof(V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]}) : V3{b.roofColour[0], b.roofColour[1], b.roofColour[2]};
+  if (graded) { c.plan.palette = gradePalette(c.plan.palette); if (FRONTS && styleId != "brick") c.plan.palette.trim = stoneTrim(c.plan.palette.wall); }
   // TODO city.ts:6916 `byStyleSpans` (this.pickable): the triangle spans per building for picking
   c.streetOf = makeStreetOf(env, ring, foot);
   // (city.ts:6954 DRAWN_WALLS / recordWalls(drawn): buildingsStep, when env.drawn is set)
@@ -391,14 +391,14 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
   } else {
     RoofIn r;
     if (!b.roof.empty()) r.shape = b.roof;
-    r.height = b.roofHeight; r.direction = b.roofDirection; r.colour = parisRoof; r.walled = paris;
-    if (FRONTS && !paris && (b.roof.empty() || b.roof == "flat")) { double up = 0; const std::string s = sf_houses::roofOf(c.plan.style, c.ring, c.plan.height, b.id, up); if (!s.empty()) { r.shape = s; r.height = up; r.direction.reset(); } }   // (port)
+    r.height = b.roofHeight; r.direction = b.roofDirection; r.colour = parisRoof; r.walled = has.haussmann;
+    if (FRONTS && has.woodHouses && (b.roof.empty() || b.roof == "flat")) { double up = 0; const std::string s = sf_houses::roofOf(c.plan.style, c.ring, c.plan.height, b.id, up); if (!s.empty()) { r.shape = s; r.height = up; r.direction.reset(); } }   // (port)
     if (c.marin.kind) { r.shape = c.marin.roof; r.direction.reset(); r.colour = rgb(c.marin.paint.roof); r.height = c.marin.roof == "flat" ? 0 : std::min(3.4, marin::breadth(c.ring) / 2 * c.marin.rise); if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; if (c.plan.top == "gable") c.plan.top = "cornice"; }
     c.roofSpec = r;
   }
   // (a label's dormers, or none where it saw none)
   c.roofscape = looks.roofscape;
-  c.skyline = FRONTS && !paris && !look && !special && !b.partOf && mh < .5 && (!c.marin.kind || c.marin.kind == marin::SHOPS) && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
+  c.skyline = FRONTS && has.woodHouses && !look && !special && !b.partOf && mh < .5 && (!c.marin.kind || c.marin.kind == marin::SHOPS) && (b.roof.empty() || b.roof == "flat");   // (port) sf_rooftops.hpp
   if (c.skyline && c.plan.style == "victorian" && sf_rooftops::SFR_ON > .5 && sf_houses::hash01(b.id, 0x7a07) < sf_rooftops::SFR_OTHER) { if (c.plan.top == "gable") c.plan.top = "cornice"; if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; }   // (not every Victorian the same gable)
   if (look && look->dormers) c.roofscape.dormers = *look->dormers;
   if (!env.off.count("courts")) for (const Flat& h : b.holes) c.holes.push_back(ringOfXZ(h));

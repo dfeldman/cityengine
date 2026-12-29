@@ -66,7 +66,7 @@ struct BalloonPort::Impl {
 BalloonPort::BalloonPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) : I(new Impl()) {
   Impl& m = *I; m.parent = parent; m.mats = mats; m.cd = &cd; m.TILE = cd.TILE; m.log = envOn("GP_BALLOONLOG"); m.force = envOn("GP_BALLOONFORCE");
   m.on = gq::cfg().balloons && !envOn("GP_NOBALLOONS") && !envOn("GP_NOEXTRAS");
-  if (!m.on || !geo::profile::isParisLook(*cd.profile)) return;  // game.ts:1821 Paris only
+  if (!m.on || !cd.profile->modules.has("balloons")) return;  // game.ts:1821 Paris only
   const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   for (int w = 0; w < 2; w++) {
     Impl::B b; b.which = w; double lat, lon; bln::where(w, b.id, lat, lon);

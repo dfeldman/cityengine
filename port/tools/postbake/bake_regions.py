@@ -25,7 +25,8 @@ def differences(base, own):
     return out
 
 
-CPP_ONLY = {"traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound"}   # fields that the TypeScript game does not know
+CPP_ONLY = {"streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
+            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound"}   # fields that the TypeScript game does not know
 
 
 def for_typescript(profile):
@@ -37,7 +38,7 @@ def for_typescript(profile):
 
 def regions():
     base = P.region("default")
-    out = {"_note": NOTE, "default": {**base, "shopNames": "en"}}
+    out = {"_note": NOTE, "default": {**for_typescript(base), "shopNames": "en"}}
     named = {f[:-5] for f in os.listdir(os.path.join(P.DATA, "regions"))} - {"default", "europe", "north-america", "united-states"}
     for name in sorted(named):
         out[name] = differences(base, for_typescript(P.region(name)))

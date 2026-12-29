@@ -18,7 +18,7 @@ namespace bankmend {
 TUNE(bool, PARIS, false); TUNE(double, HILL, 14);   // m of rise within a 200 m tile from which Paris counts as steep (Montmartre, Belleville, Buttes-Chaumont): nothing of this in flat streets, on quays or in yards
 inline bool LOW = false;   // set by the game: at LOW Paris stays as it was (the closed banks cost a tenth more triangles there)
 inline thread_local bool PALE = false;   // Paris: its walls are limestone
-inline bool here(City& c, double tx, double tz) { PALE = profile::isParisLook(*c.profile); if (!PALE) return true; if (!PARIS || LOW) return false;
+inline bool here(City& c, double tx, double tz) { PALE = c.profile->surface.bankStone == "limestone"; if (c.profile->surface.mendBanks) return true; if (!PARIS || LOW) return false;
   { const double la = c.index["origin"]["lat"].n, lo = c.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la * M_PI / 180), x = (tx + .5) * City::TILE, z = (tz + .5) * City::TILE; bool on = false; for (const auto& h : {std::array<double, 3>{48.8867, 2.3420, 800}, {48.8765, 2.3850, 1200}}) on |= std::hypot(x - (h[1] - lo) * KX, z - (h[0] - la) * KZ) < h[2]; if (!on) return false; }      // Montmartre; Belleville and the Buttes-Chaumont
   double lo = 1e18, hi = -1e18; for (int j = 0; j <= 4; j++) for (int i = 0; i <= 4; i++) { const double h = c.terrain->rawHeightAt((tx + i / 4.) * City::TILE, (tz + j / 4.) * City::TILE); lo = std::min(lo, h); hi = std::max(hi, h); } return hi - lo >= HILL; }
 TUNE(bool, RAMP, true); TUNE(bool, WALLS, true);

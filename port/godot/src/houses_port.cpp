@@ -30,7 +30,7 @@ void HousesBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.debug = envOn("GP_DEBUG");
   // game.ts:1046 the layer is added for the Paris region only
-  m.on = gq::cfg().parisHouses && !envOn("GP_NOHOUSES") && geo::profile::isParisLook(*cd.profile);
+  m.on = gq::cfg().parisHouses && !envOn("GP_NOHOUSES") && cd.profile->traits.haussmann;
 }
 
 void HousesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

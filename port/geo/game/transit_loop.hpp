@@ -4,6 +4,7 @@
 // cable car; a wheel, balloon or gondola whose station has no street within MAX_DROP lets go through `abandon`; the wait for the gondola ends at GONDOLA_WAIT_MAX_S.
 #pragma once
 #include <map>
+#include "../profile/transit.hpp"
 #include "../ride/frame.hpp"
 #include "../sim/trains.hpp"
 #include "transit.hpp"
@@ -20,7 +21,7 @@ constexpr double RAIL_GONDOLA_ID = -573719373;                                  
 class TransitLoop {
  public:
   Transit transit; Rides rides;
-  bool on = true, touch = false, paris = false;       // on: the switch (off: nothing is offered, nothing held)
+  bool on = true, touch = false; profile::Transit words;   // words: what runs here is called; on: the switch (off: nothing is offered, nothing held)
   std::string autoBoard;                              // test aid: board this kind ("1" = any) whenever one is offered, then hands off
   sim::Trains* trains = nullptr;
   std::function<double(double, double)> heightAt;
@@ -33,7 +34,7 @@ class TransitLoop {
   TransitLoop(ride::Navigator& n, const ride::RideGraph& g, ride::RiderFrame& f) : nav(n), graph(g), frame(f) {}
   bool aboard() const { return transit.aboard().has_value(); }
   std::string prompt() const {
-    if (!on) return ""; std::string s = transit.prompt(), w = waits(); if (paris) for (size_t k; (k = s.find("streetcar")) != std::string::npos;) s.replace(k, 9, "tram"); const size_t i = w.empty() ? std::string::npos : s.find(" \u00b7 B to get off"); if (i != std::string::npos) s.insert(i, " \u00b7 " + w); return s;
+    if (!on) return ""; std::string s = transit.prompt(), w = waits(); if (words.tram != "streetcar") for (size_t k; (k = s.find("streetcar")) != std::string::npos;) s.replace(k, 9, words.tram); const size_t i = w.empty() ? std::string::npos : s.find(" \u00b7 B to get off"); if (i != std::string::npos) s.insert(i, " \u00b7 " + w); return s;
   }
   /** aboard a car that stands: why, in a few words ("" = it runs) */
   std::string waits() const {
@@ -77,9 +78,10 @@ class TransitLoop {
       ban("Aboard the " + (r ? r->rideName : std::string("wheel")), w ? w->sub + " \u00b7 " + w->wait : "once round, over the city \u00b7 " + offAt + " at the bottom");
     } else if (v.kind == TransitKind::gondola) {
       gondolaFrom = v.dwelling ? Point{v.x, v.z} : stationBy(riderAt).value_or(Point{v.x, v.z});   // (one on its way in: the station he waits at, else it would put him off there at once)
-      if (paris) { const auto top = gondolaTop(v.x, v.z); ban("Aboard the funicular", top && v.y < *top - 10 ? "up to the Sacré-Cœur" : "down to the Place Saint-Pierre"); }
-      else ban("Aboard the gondola", v.y - ground(v.x, v.z) > 8 ? "down to Salesforce Plaza" : "up to Salesforce Park");
-    } else ban("Aboard the " + (!v.name.empty() ? v.name : v.kind == TransitKind::cable ? "cable car" : paris ? "tram" : "streetcar"), offAt + " anywhere there is a street");
+      const profile::Cabin& c = words.cabin; bool below = v.y - ground(v.x, v.z) <= 8;
+      if (c.slope) { const auto top = gondolaTop(v.x, v.z); below = top && v.y < *top - 10; }
+      ban("Aboard the " + c.name, below ? "up to " + c.upTo : "down to " + c.downTo);
+    } else ban("Aboard the " + (!v.name.empty() ? v.name : v.kind == TransitKind::cable ? "cable car" : words.tram), offAt + " anywhere there is a street");
   }
   /** Escape while aboard: off, here, whatever it takes (game.ts:2730). False: not aboard */
   bool escape() { if (!aboard()) return false; letGo(); ban("Off the transit", "put back on the nearest street"); return true; }
@@ -112,8 +114,8 @@ class TransitLoop {
     } else if (nav.edge().name != LIFT_NAME) { liftUsed = -1; liftTime = 0; }
     // off the gondola at the other station (game.ts:3583)
     if (aboard() && transit.aboard()->kind == TransitKind::gondola && gondolaFrom && transit.aboard()->dwelling && jsHypot({transit.aboard()->x - gondolaFrom->x, transit.aboard()->z - gondolaFrom->z}) > 25) {
-      const VehicleView c = *transit.aboard(); if (!off()) letGo(); gondolaFrom.reset(); const bool top = paris ? c.y > gondolaTop(c.x, c.z).value_or(0) - 10 : c.y - ground(c.x, c.z) > 8;
-      ban(paris ? (top ? "Sacré-Cœur" : "Place Saint-Pierre") : top ? "Salesforce Park" : "Salesforce Plaza", touch ? "the transit line takes you off any transit; here it is automatic" : "B gets you off any transit; here it is automatic");
+      const VehicleView c = *transit.aboard(); if (!off()) letGo(); gondolaFrom.reset(); const bool top = words.cabin.slope ? c.y > gondolaTop(c.x, c.z).value_or(0) - 10 : c.y - ground(c.x, c.z) > 8;
+      ban(top ? words.cabin.top : words.cabin.bottom, touch ? "the transit line takes you off any transit; here it is automatic" : "B gets you off any transit; here it is automatic");
     }
     // off a wheel or a balloon (game.ts:3590)
     if (aboard() && transit.aboard()->kind == TransitKind::wheel && rides.dueOff()) { const std::string b = rides.current() && !rides.current()->offBanner.empty() ? rides.current()->offBanner : "Back on the ground"; if (!off()) letGo(); ban(b, where()); }
@@ -141,7 +143,7 @@ class TransitLoop {
       const int id = std::atoi(v.id.c_str()); double len = 8.4; for (auto& t : trains->transitBodies) if (t.id == v.id + ":0") len = t.len;
       if (const auto p = trains->carPoint(id, len > 8.8 ? 3.15 : 2.35, 0.92)) { b.x = p->x; b.z = p->z; b.heading = p->heading; b.y = p->y; }
     }
-    if (v.kind == TransitKind::gondola && !paris) {   // PORT-ONLY: Salesforce Park's cabin (park_cabin.hpp, parkCabinInside): he stands at its rear and looks ahead through the panes, slowly from side to side; the bicycle is out of sight
+    if (v.kind == TransitKind::gondola && !words.cabin.slope) {   // PORT-ONLY: Salesforce Park's cabin (park_cabin.hpp, parkCabinInside): he stands at its rear and looks ahead through the panes, slowly from side to side; the bicycle is out of sight
       constexpr double EYE = .54 + 1.62, REAR = 1.15; if (!gondolaLook) gondolaLook = v.heading; double turn = std::remainder(v.heading - *gondolaLook, 2 * M_PI); if (std::fabs(turn) > M_PI / 2) turn = std::remainder(turn - M_PI, 2 * M_PI);   // (one that sets off backwards does not spin him round)
       *gondolaLook += turn * .1; const double h = *gondolaLook, look = h + .55 * std::sin(aboardFor * .22); b.inside = b.cam = true; b.eye = {v.x - std::sin(h) * REAR, v.y + EYE, v.z - std::cos(h) * REAR}; b.look = {b.eye[0] + std::sin(look) * 10, b.eye[1] - 1.4, b.eye[2] + std::cos(look) * 10};
     } else gondolaLook.reset();

@@ -265,7 +265,7 @@ LayerBuilder::~LayerBuilder() {}
 void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
   I.reset(new Impl()); sh = std::make_shared<LayersShared>();
   Impl& m = *I;
-  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.paris = geo::profile::isParisLook(*city.profile); sh->TILE = cd.TILE;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.paris = city.profile->traits.quays; sh->TILE = cd.TILE;
   m.debug = envOn("GP_DEBUG");
   if (envOn("GP_NOLAYERS")) { m.doLayers = m.doTunnels = m.doGrass = false; return; }
   if (envOn("GP_NOQUAYS")) m.doLayers = false;

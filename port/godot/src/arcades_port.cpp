@@ -31,7 +31,7 @@ void ArcadesBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().arcades && !envOn("GP_NOARCADES") && !envOn("GP_NOEXTRAS");
-  if (m.on && !geo::profile::isParisLook(*cd.profile)) m.on = false;  // the strips are Paris-only (haussmann / marais / vosges / classical styles over a covered=arcade footway)
+  if (m.on && !cd.profile->traits.arcades) m.on = false;  // the strips are Paris-only (haussmann / marais / vosges / classical styles over a covered=arcade footway)
 }
 
 void ArcadesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

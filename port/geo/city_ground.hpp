@@ -260,7 +260,7 @@ inline const std::vector<std::vector<shore::ShorePoint>>& revetments(City& c, co
 inline void buildAreas(City& c, TileBuild& T) {
   const std::string& k = T.k;
   const double TILE = City::TILE, ktx = T.tx, ktz = T.tz;
-  const bool paris = profile::isParisLook(*c.profile);
+  const bool paris = c.profile->surface.stoneSquares, setts = c.profile->surface.setts;
   auto rank = [](const AreaIn& a) -> double {
     return a.top ? 1.2 : a.kind == "paved" || a.kind == "lot" ? 0 : a.kind == "sand" || a.kind == "dirt" ? 2 : a.beds ? 1.5 : a.kind == "grass" ? 1.6 : a.kind == "pitch" ? 1.7 : 1;
   };
@@ -269,7 +269,7 @@ inline void buildAreas(City& c, TileBuild& T) {
   const std::vector<AreaIn>& areasHere = ap ? *ap : none;
   std::vector<const AreaIn*> ordered;
   for (const AreaIn& a : areasHere) ordered.push_back(&a);
-  AreaIn bare; if (profile::isSanFranciscoLook(*c.profile) && town::paved((int)T.tx, (int)T.tz) && std::none_of(areasHere.begin(), areasHere.end(), [](const AreaIn& a) { return a.kind == "water"; })) {   // (port) town.hpp: what the map leaves open downtown is paved, not lawn
+  AreaIn bare; if (c.profile->traits.downtownGrid && town::paved((int)T.tx, (int)T.tz) && std::none_of(areasHere.begin(), areasHere.end(), [](const AreaIn& a) { return a.kind == "water"; })) {   // (port) town.hpp: what the map leaves open downtown is paved, not lawn
     const double x0 = T.tx * TILE, z0 = T.tz * TILE; bare.kind = "paved"; bare.ring = {x0, z0, x0 + TILE, z0, x0 + TILE, z0 + TILE, x0, z0 + TILE}; bare.tint = std::array<double, 3>{0.50, 0.49, 0.47}; ordered.insert(ordered.begin(), &bare); }
   std::stable_sort(ordered.begin(), ordered.end(), [&](const AreaIn* p, const AreaIn* q) { return rank(*p) - rank(*q) < 0; });
   bool isShoreTile = false;
@@ -347,7 +347,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     const int laid = a.kind == "paved" && !hasSurface && !a.brick ? setts::square(c, aring) : -1;   // setts, as OpenStreetMap has them (setts.hpp)
     if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = PARIS_SQUARE; tint[2] = setts::code(laid); }
     else if (setts::ON && FACADE_DETAIL != 0 && a.kind == "paved" && a.brick && !hasSurface) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(6); }
-    else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(paris, aring);
+    else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(setts, aring);
     else if (a.kind == "lot" && land::on() && setts::ON && FACADE_DETAIL != 0) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(a.parking ? land::CARPARK : land::BALLAST); }   // land.hpp
     GrassArea ga; ga.kind = parkWood ? "park" : a.kind; ga.beds = a.beds; ga.brick = a.brick; ga.surface = a.surface;
     double kind = grassKind(ga, tintId);
@@ -431,7 +431,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     const Ring piece = clipToBox(gr, bx0, bz0, bx0 + TILE, bz0 + TILE);
     if (piece.size() < 3) continue;
     const size_t pb = T.areas.positions.size() / 3;
-    double pz = plazaType(paris, gr);
+    double pz = plazaType(setts, gr);
     const int laid = pz != 0 ? setts::square(c, piece) : -1;
     if (laid >= 0) pz = PLAZA_TYPE_setts;
     capPolygonWithHoles(T.areas, {piece}, 0.035, *AREA_TINT("paved"), pz != 0 ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE);

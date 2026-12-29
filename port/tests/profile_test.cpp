@@ -40,6 +40,11 @@ static void sameStreetLife() {
   for (size_t i = 0; mix && i < t.mix.size(); i++) mix = t.mix[i].kind == u.mix[i].kind && t.mix[i].weight == u.mix[i].weight && t.mix[i].livery == u.mix[i].livery;
   expect(mix && t.wagons == u.wagons && t.refuseTrucks == u.refuseTrucks && t.towTrucks == u.towTrucks && t.greyDust == u.greyDust && t.twoWheelers == u.twoWheelers && t.busLivery == u.busLivery, "default traffic");
   expect(t.busSkin == u.busSkin && t.taxi.livery == u.taxi.livery && t.taxi.ownModel == u.taxi.ownModel && t.taxi.freeSign == u.taxi.freeSign && t.deliveryTime == u.deliveryTime && a.sound.bank == b.sound.bank, "default taxis, deliveries, sound");
+  const auto &x = a.surface, &y = b.surface;
+  expect(x.setts == y.setts && x.stoneSquares == y.stoneSquares && x.stabilisedPaths == y.stabilisedPaths && x.cliffFaces == y.cliffFaces && x.bedEdge == y.bedEdge && x.fences == y.fences, "surface");
+  expect(x.mendBanks == y.mendBanks && x.closeBanks == y.closeBanks && x.edgeBanks == y.edgeBanks && x.bankStone == y.bankStone && x.oneDeck == y.oneDeck && x.footStyles == y.footStyles && x.longDecks == y.longDecks, "banks and bridges");
+  expect(a.buildings.graded == b.buildings.graded && a.buildings.fireEscapes == b.buildings.fireEscapes && a.buildings.doors == b.buildings.doors && a.buildings.historic == b.buildings.historic, "facade");
+  expect(a.transit.stock == b.transit.stock && a.transit.tram == b.transit.tram && a.nature.wildlife == b.nature.wildlife && a.nature.boats == b.nature.boats && a.sound.water == b.sound.water && a.sound.ocean == b.sound.ocean, "transit, wildlife, boats, sound");
 }
 
 static void strangeFiles() {

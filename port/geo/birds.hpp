@@ -695,7 +695,7 @@ TUNE(int, TOWN_TRIES, 5); TUNE(double, TOWN_APART, 14); TUNE(double, TOWN_GULLS,
 struct Colony { const char* region; double lat, lon, r; const char* kind; int flocksLo, flocksHi; };
 inline const std::vector<Colony>& colonies() {   // birds.ts:68 the wild parrots of San Francisco
   static const std::vector<Colony> c = {
-    {"san-francisco", 37.8022, -122.4056, 140, "redMasked", 2, 3}, {"san-francisco", 37.7957, -122.3935, 120, "redMasked", 1, 2}, {"san-francisco", 37.8058, -122.4308, 150, "redMasked", 1, 2}};
+    {"bay-town", 37.8022, -122.4056, 140, "redMasked", 2, 3}, {"bay-town", 37.7957, -122.3935, 120, "redMasked", 1, 2}, {"bay-town", 37.8058, -122.4308, 150, "redMasked", 1, 2}};
   return c;
 }
 using Weights = std::vector<std::pair<std::string, double>>;   // insertion order matters (Object.entries)
@@ -835,7 +835,7 @@ class Birds {
   double clock_ = 0, speed_ = 0, lastX_ = 0, lastZ_ = 0; bool haveLast_ = false;
 
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
-  bool paris() const { return region_ == "paris"; }
+  bool paris() const { return region_ == "river-town"; }
 
   /** birds.ts:264 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them) */
   void decide(double atx, double atz) {

@@ -13,7 +13,7 @@
 namespace geo {
 namespace bankclose {
 TUNE(bool, ON, true); TUNE(bool, PARIS, false);      // PARIS: there too (24 December)
-inline bool here(City& c, double tx, double tz) { return ON && (!profile::isParisLook(*c.profile) || (PARIS && bankmend::here(c, tx, tz))); }
+inline bool here(City& c, double tx, double tz) { return ON && (c.profile->surface.closeBanks || (PARIS && bankmend::here(c, tx, tz))); }
 TUNE(double, REACH, 1.0);      // m a drawn wall's face may stand from the hole it covers
 TUNE(double, COVERS, 0.6);     // share of the face's height it must cover
 TUNE(bool, FOOT, true);        // a covered face is laid at the wall's foot instead of left out: nothing is open whatever the wall misses
@@ -26,7 +26,7 @@ TUNE(double, KEPT_RISE, 0.2);  // m a face must rise
 TUNE(double, KEPT_HOUSE, 0.6); // m from a house's face there is none: the house stands before it
 TUNE(double, COAST_X, -8640);  // west of it (San Francisco) the cliffs are wild ground
 inline std::vector<std::array<uint32_t, 3>> upright(TileBuild& T, const std::string& mesh, City* c) {
-  std::vector<std::array<uint32_t, 3>> out; if (!KEPT || !c || profile::isParisLook(*c->profile)) return out; struct House { double x0, z0, x1, z1; const PackedBuilding* b; }; std::vector<House> houses; bool got = false;
+  std::vector<std::array<uint32_t, 3>> out; if (!KEPT || !c || !c->profile->surface.closeBanks) return out; struct House { double x0, z0, x1, z1; const PackedBuilding* b; }; std::vector<House> houses; bool got = false;
   for (const TileMesh& m : T.meshes) if (m.name == mesh) { const auto& P = m.b.positions; const auto& I = m.b.indices; for (size_t t = 0; t + 2 < I.size(); t += 3) { const double *p = &P[I[t] * 3], *q = &P[I[t + 1] * 3], *o = &P[I[t + 2] * 3]; if (std::max({p[1], q[1], o[1]}) - std::min({p[1], q[1], o[1]}) < KEPT_RISE) continue;
     const double ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = o[0] - p[0], vy = o[1] - p[1], vz = o[2] - p[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; if (std::fabs(ny) >= KEPT_NY * std::sqrt(nx * nx + ny * ny + nz * nz)) continue; const double x = (p[0] + q[0] + o[0]) / 3, z = (p[2] + q[2] + o[2]) / 3; if (profile::isSanFranciscoLook(*c->profile) && x < COAST_X) continue;
     if (!got) { got = true; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (const auto* l = c->buildingsIn.find(City::key(T.tx + i, T.tz + j))) for (const PackedBuilding& b : *l) { House h{1e18, 1e18, -1e18, -1e18, &b}; for (size_t k = 0; k + 1 < b.ring.size(); k += 2) { h.x0 = std::min(h.x0, (double)b.ring[k]); h.x1 = std::max(h.x1, (double)b.ring[k]); h.z0 = std::min(h.z0, (double)b.ring[k + 1]); h.z1 = std::max(h.z1, (double)b.ring[k + 1]); } houses.push_back(h); } }

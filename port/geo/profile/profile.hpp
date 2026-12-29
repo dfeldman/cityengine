@@ -17,14 +17,18 @@
 #include "ground.hpp"
 #include "light.hpp"
 #include "locale.hpp"
+#include "nature.hpp"
 #include "park.hpp"
 #include "people.hpp"
 #include "roads.hpp"
 #include "shops.hpp"
 #include "signs.hpp"
 #include "sound.hpp"
+#include "street_rules.hpp"
+#include "surface.hpp"
 #include "traffic.hpp"
 #include "traits.hpp"
+#include "transit.hpp"
 #include "water.hpp"
 
 namespace geo {
@@ -47,6 +51,10 @@ struct Profile {
   profile::People people;
   profile::Bike bike;
   profile::Traffic traffic;
+  profile::StreetRules streetRules;
+  profile::Transit transit;
+  profile::Surface surface;
+  profile::Nature nature;
   profile::Sound sound;
   ParkStyle park;
 };
@@ -74,6 +82,10 @@ inline Profile parse(const Json& j) {
   parse(p.people, j);
   parse(p.bike, j);
   parse(p.traffic, j);
+  parse(p.streetRules, j);
+  parse(p.transit, j);
+  parse(p.surface, j);
+  parse(p.nature, j);
   parse(p.sound, j);
   parse(p.park, j);
   return p;

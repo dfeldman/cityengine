@@ -1099,7 +1099,8 @@ void RidePort::_job() {
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, folk, gp::rules::zoneProp(m.rideCity.index, "crowd")));
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     m.crowd->fillNear = true;
-    if (geo::profile::isSanFranciscoLook(*m.rideCity.profile)) { m.crowd->longDecks = true; geo::game::attachDeck(*m.crowd, m.rideCity); geo::town::carsShare = gq::cfg().townCars; geo::town::folkShare = gq::cfg().townFolk; m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
+    if (m.rideCity.profile->surface.longDecks) { m.crowd->longDecks = true; geo::game::attachDeck(*m.crowd, m.rideCity); }
+    if (m.rideCity.profile->traits.downtownGrid) { geo::town::carsShare = gq::cfg().townCars; geo::town::folkShare = gq::cfg().townFolk; m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
     { const geo::profile::People& folk = m.rideCity.profile->people; m.crowd->cycling = folk.cycling; m.crowd->density = folk.density; if (!folk.tops.empty()) m.crowd->G.tops = &folk.tops; if (!folk.bottoms.empty()) m.crowd->G.bottoms = &folk.bottoms; }
     geo::cast::rainy = pour > 0; geo::cast::umbrellasUp = pour > 0.5 ? (float)geo::cast::UP_POUR : pour > 0 ? (float)geo::cast::UP_DRIZZLE : 0;
     if (m.ground.city) {  // game.ts:1661 crowd.setWater(wholeWater(pkg)): a footway over water is a bridge's, its walkers live on the deck's own edges
@@ -1198,7 +1199,7 @@ void RidePort::_job() {
         m.ground.pendingMurals.clear(); m.env.muralOut = !m.simpleGround && gq::cfg().murals && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingMurals : nullptr;
         m.ground.pendingIvy = geo::MeshBuilder(); m.env.ivyOut = !m.simpleGround && gq::cfg().ivy && !std::getenv("GP_NOIVY") && !std::getenv("GP_NOEXTRAS") ? &m.ground.pendingIvy : nullptr;  // building-ivy.ts
         std::vector<geo::fringe::Massing> plainOnes;   // the same houses for afar (geo/fringe.hpp massing: a far page's bay by storey on flat walls, the roof kept)
-        geo::door_side::Side doorSide; doorSide.paris = m.ground.paris; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
+        geo::door_side::Side doorSide; doorSide.paris = m.buildCity.profile->buildings.doors == "porte"; geo::door_side::Collect doorOn(!m.simpleGround && furn::on() ? &doorSide : nullptr);   // doors, pipes, boxes at the houses' feet (furniture_port.h)
         out->fine = std::make_shared<geo::facade_fine::Set>(); geo::facade_fine::Collect fineOn(m.simpleGround ? nullptr : out->fine.get());   // the fronts' moulded parts, as pieces
         geo::buildingsStep(m.env, key, byStyle, [&](const geo::BuildingCall& c) { shadows.add(m.env, c); if (FAR_HOUSE_M > 0) { geo::fringe::Massing f = geo::fringe::asMassing(c.b); f.baseY = c.foot; f.height = c.plan.height > 0 ? c.plan.height : f.height; f.minHeight = c.minHeight; f.style = c.styleId; if (c.marin.kind) { f.wall = c.marin.paint.wall; f.shingled = c.marin.paint.roof != "#7a4a34" && c.marin.paint.roof != "#74462f"; f.roof = c.marin.roof; if (c.roofSpec) { f.roofHeight = c.roofSpec->height.value_or(0); if (c.roofSpec->colour) f.roofColour = *c.roofSpec->colour; } } plainOnes.push_back(std::move(f)); } }, [](const geo::BuildingCall&, const std::exception&) {});
         m.env.drawn = nullptr; m.env.ivyOut = nullptr; m.env.muralOut = nullptr; geo::door_side::SIDE = nullptr; if (!std::getenv("GP_OLDPOTS")) { const auto h = [&](double x, double z) { return m.env.heightAt(x, z); }; geo::pots::doors(doorSide.marks, m.ground.paris); geo::pots::ready(*m.env.city, key, m.env.nearEdges, doorSide); geo::pots::sweep(doorSide.marks, h, false); std::vector<geo::fine::Mark> more; geo::pots::street(more, doorSide, out->fine.get(), h); doorSide.marks.insert(doorSide.marks.end(), more.begin(), more.end()); if (!m.simpleGround && furn::on()) geo::kerb_life::ready(*m.env.city, key, m.env.nearEdges, doorSide); } if (m.ground.city && gq::cfg().parked && !std::getenv("GP_NOPARKED")) { auto sts = geo::stallsIn(*m.ground.city, key); if (!m.simpleGround && furn::on() && !std::getenv("GP_NOWORKS")) { geo::works::claim(sts); if (!m.ground.paris && !std::getenv("GP_OLDPOTS")) geo::works::walkSide(*m.ground.city, key, sts); geo::works::lay(doorSide.marks, sts, m.ground.paris, [&](double x, double z) { return m.env.heightAt(x, z); }); } geo::kerb_life::vans(sts); for (geo::Stall& st : sts) if (st.occupied) out->stalls.push_back(std::move(st)); }   // road works in some kerb bays
@@ -1437,8 +1438,8 @@ void RidePort::_process(double delta) {
     Impl* mp = &m;
     m.signals.reset(new geo::sim::Signals(*m.mapGraph, [mp](geo::ride::Id id) { return mp->litIds.count((double)id) > 0; },
       [mp](geo::ride::Id id) { const geo::ride::Node* n = mp->mapGraph->findNode(id); return n && mp->litTiles.count({(int)std::floor(n->at.x / mp->TILE), (int)std::floor(n->at.z / mp->TILE)}) > 0; }));
-    geo::sim::TrafficOptions topt; topt.signals = m.signals.get(); topt.density = m.rideCity.profile->traffic.density; for (int i = 0; i < 4; i++) topt.twoWheelers.v[i] = m.rideCity.profile->traffic.twoWheelers[i]; gp::rules::fill(topt, m.rideCity, m.root, m.region);
-    m.traffic.reset(new geo::sim::Traffic(*m.mapGraph, traffic_level == 0 ? geo::sim::TRAFFIC_none : traffic_level == 1 ? geo::sim::TRAFFIC_some : traffic_level == 2 ? geo::sim::TRAFFIC_busy : geo::sim::TRAFFIC_dense, topt)); if (geo::profile::isSanFranciscoLook(*m.rideCity.profile)) m.traffic->lazyFrom = gq::cfg().lazyCars;
+    geo::sim::TrafficOptions topt; topt.signals = m.signals.get(); topt.density = m.rideCity.profile->traffic.density; for (int i = 0; i < 4; i++) topt.twoWheelers.v[i] = m.rideCity.profile->traffic.twoWheelers[i]; gp::rules::fill(topt, m.rideCity);
+    m.traffic.reset(new geo::sim::Traffic(*m.mapGraph, traffic_level == 0 ? geo::sim::TRAFFIC_none : traffic_level == 1 ? geo::sim::TRAFFIC_some : traffic_level == 2 ? geo::sim::TRAFFIC_busy : geo::sim::TRAFFIC_dense, topt)); if (m.rideCity.profile->traits.downtownGrid) m.traffic->lazyFrom = gq::cfg().lazyCars;
     {
       geo::game::World w;
       w.edgesNear = [mp](double x, double z) {  // city.edgesNear (city.ts:7220): the ids of the 3x3 tiles' edge pieces, as map edges (game.ts:4000)
@@ -1489,7 +1490,7 @@ void RidePort::_process(double delta) {
     makeFleet(m.simRoot, m.fWalk, "walkers", personMesh(), psh, CAP_WALK); makeFleet(m.simRoot, m.fCycle, "cyclists", cyclistMesh(), psh, CAP_CYCLE);
     { const char* cb = std::getenv("GP_CARBOXES"); if (!(cb && *cb && std::string(cb) != "0")) { m.cars.reset(new cityport::CarFleet(m.simRoot, m.rideCity.profile)); m.cars->setBlobs(&m.blobs); } }
     if (m.cars) m.loop->parkedNear = [mp](double x, double z, double r) { return mp->cars->parkedNear(x, z, r); };   // game.ts:4164 traffic.setParked(city.parkedNear)
-    { const char* nt = std::getenv("GP_NOTRAMS"); if (gq::cfg().trams && !(nt && *nt && std::string(nt) != "0")) { m.trams.reset(new cityport::TramFleet(m.simRoot, paris)); m.trams->setBlobs(&m.blobs); } }
+    { const char* nt = std::getenv("GP_NOTRAMS"); if (gq::cfg().trams && !(nt && *nt && std::string(nt) != "0")) { m.trams.reset(new cityport::TramFleet(m.simRoot, m.rideCity.profile->transit.stock)); m.trams->setBlobs(&m.blobs); } }
     m.boatFleet.reset(new cityport::BoatFleet(m.simRoot, &m.gmats, m.rideCity));
     m.skyLife.reset(new cityport::SkyLife(m.simRoot, &m.rideCity));   // aircraft.ts + birds.ts
     if (!m.skyLife->aircraftOn() && !m.skyLife->birdsOn()) m.skyLife.reset();
@@ -1508,10 +1509,10 @@ void RidePort::_process(double delta) {
     m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest
     m.loop->dogWhere = [mp](int id, double& x, double& z, double& h, double hand[2]) { const cityport::DogsPort* d = mp->crowdF ? mp->crowdF->dogs() : nullptr; return d && d->where(id, x, z, h, hand); };
     {   // the transit (game.ts:2685-2782): the vehicles that run here, boarded
-      m.transit.reset(new geo::game::TransitLoop(*m.nav, *m.graph, *m.frame)); geo::game::TransitLoop& t = *m.transit; t.paris = paris; t.trains = m.trams ? &m.trams->sim() : nullptr;
+      m.transit.reset(new geo::game::TransitLoop(*m.nav, *m.graph, *m.frame)); geo::game::TransitLoop& t = *m.transit; t.words = m.rideCity.profile->transit; t.trains = m.trams ? &m.trams->sim() : nullptr;
       { geo::CityData* rc = &m.rideCity; t.heightAt = [rc](double x, double z) { return rc->heightAt(x, z); }; }
       if (m.ferris && m.ferris->ride()) t.rides.all.push_back(m.ferris->ride()); if (m.balloons) for (int i = 0; i < m.balloons->count(); i++) t.rides.all.push_back(m.balloons->ride(i));
-      if (m.trams && geo::profile::isSanFranciscoLook(*m.rideCity.profile) && m.rideCity.proj) m.trams->sim().addRails({geo::game::parkGondola(*m.rideCity.proj)}, "park");   // game.ts:1713 (a tile of its own: no tile's going drops it)
+      if (m.trams && m.rideCity.profile->modules.has("salesforce-park") && m.rideCity.proj) m.trams->sim().addRails({geo::game::parkGondola(*m.rideCity.proj)}, "park");   // game.ts:1713 (a tile of its own: no tile's going drops it)
       t.banner = [this](const std::string& a, const std::string& b) { banner(a, b); }; t.note = [this](const std::string& s) { if (onNote) onNote(s); };
       t.placeName = [mp]() {   // game.ts:2387: the landmark there, else the street
         const geo::Point p = mp->nav->at(); std::string best = mp->nav->edge().name; double d = 150; for (auto& q : gp::placedModels().within(p.x, p.z, d)) { const double e = std::hypot(q.x - p.x, q.z - p.z); if (e < d) { d = e; best = q.name.substr(0, q.name.find(" \u2014 ")); } } return best;
@@ -1524,7 +1525,7 @@ void RidePort::_process(double delta) {
       m.loop->onBoard = [mp]() { return mp->transit->onBoard(); };
     }
     m.loop->bumped = [mp](const geo::game::Bump& b) {
-      const auto t = geo::game::bumpBanner(b, geo::profile::isParisLook(*mp->rideCity.profile)); mp->bumpSeq++; mp->bannerMs = geo::game::BANNER_MS; mp->bumpTitle = t.first; mp->bumpSub = t.second;
+      const auto t = geo::game::bumpBanner(b, mp->rideCity.profile->locale.language == "fr"); mp->bumpSeq++; mp->bannerMs = geo::game::BANNER_MS; mp->bumpTitle = t.first; mp->bumpSub = t.second;
       if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "RIDE-BUMP sim=%.1f %s side=%d | %s | %s\n", mp->loop->simT, b.what.c_str(), b.side, t.first.c_str(), t.second.c_str());
     };
     ready = true;
@@ -1866,7 +1867,7 @@ void RidePort::_process(double delta) {
     sp::tick((double)Time::get_singleton()->get_ticks_msec() / 1000.0);
     const double p2 = nowMs();
     if (m.skyline) m.skyline->update(cam, ts.x, ts.y, ts.z);
-    if (geo::profile::isParisLook(*m.rideCity.profile) && m.simRoot && m.rideCity.proj) {   // game.ts:1113 (render/paris/eiffel-night.ts)
+    if (m.rideCity.profile->modules.has("eiffel-night") && m.simRoot && m.rideCity.proj) {   // game.ts:1113 (render/paris/eiffel-night.ts)
       godot::Transform3D stand; const bool far = m.skyline && m.skyline->standIn("skyline:Tour Eiffel", stand); geo::CityData* ec = &m.rideCity;
       m.eiffelNight.step(m.simRoot, cam, ts, far ? &stand : nullptr, *ec->proj, [ec](double x, double z) { return ec->heightAt(x, z); }, lk::state().NIGHT, paused ? 0 : delta);
     }
@@ -1935,7 +1936,7 @@ bool RidePort::sound_world(snd::World& w, bool full) {
   if (!I || !ready || !I->haveOut || !I->loop || paused) return false; Impl& m = *I; const auto& o = m.out; w.t = m.simT(); w.x = o.at.x; w.z = o.at.z; w.y = o.groundY; w.heading = o.heading; w.speed = o.state.speed;
   if (m.haveCam && std::hypot(m.camFx, m.camFz) > .2) w.heading = std::atan2(m.camFx, m.camFz);   // the ears look where the picture looks
   if (!full) return true;
-  w.city = sound_city(); w.coasting = o.state.coasting; w.working = o.state.working; w.braking = o.state.braking; w.aboard = m.transit && m.transit->aboard();
+  w.city = sound_city(); w.water = profile().sound.water; w.ocean = profile().sound.ocean; w.coasting = o.state.coasting; w.working = o.state.working; w.braking = o.state.braking; w.aboard = m.transit && m.transit->aboard();
   if (const geo::ride::RideEdge* e = m.nav ? m.graph->findEdge(m.nav->mapEdgeId()) : nullptr) { w.surface = e->surface.str(); w.streetKind = e->kind.str(); w.width = std::isnan(e->width) ? 6 : e->width; w.tunnel = e->tunnel; }
   if (!w.xz) { double a0 = 0, o0 = 0, a1 = 0, o1 = 0; if (to_ll(0, 0, a0, o0) && to_ll(1000, 1000, a1, o1)) w.xz = [=](double la, double lo) { return std::pair<double, double>{(lo - o0) / (o1 - o0) * 1000, (la - a0) / (a1 - a0) * 1000}; }; }
   w.places.clear(); const double T = m.buildCity.TILE; for (auto& p : m.soundPlaces) { int a = 0, b = 0; if (std::sscanf(p.first.c_str(), "%d,%d", &a, &b) == 2 && std::abs(a - (int)std::floor(w.x / T)) <= 1 && std::abs(b - (int)std::floor(w.z / T)) <= 1) w.places.push_back(&p.second); }
