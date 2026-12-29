@@ -706,12 +706,6 @@
       ]
     },
     {
-      "name": "Canyoneaustrate: the canyon, dug out under the strata (render/landmarks/fountains/canyoneaustrate.ts PIT)",
-      "kind": "pit",
-      "y": -8,
-      "ring": [[48.83761, 2.3794816], [48.83761, 2.3798218], [48.8378249, 2.3798218], [48.8378249, 2.3794816]]
-    },
-    {
       "name": "Cour Napoléon and the Place du Carrousel, levelled (owner, 2026-12-08: the plaza is flat; the lidar read statues, hedges and tunnel mouths as hills and dips): 0.95 at the pyramid rising evenly to the Carrousel lawn's 1.6",
       "kind": "level",
       "y": 0.95,
@@ -1005,12 +999,6 @@
         [48.8603391, 2.3386613],
         [48.860362, 2.3386658]
       ]
-    },
-    {
-      "name": "La Pyramide inversée, under the Carrousel's skylight",
-      "kind": "pit",
-      "y": -8.4,
-      "ring": [[48.8613645, 2.3341714], [48.8614861, 2.3342386], [48.8615303, 2.3340538], [48.8614087, 2.3339866]]
     },
     {
       "name": "Trocadéro: the parvis and its steps (the lidar ground sinks under the model's paving, tools/parvis-gap.ts)",

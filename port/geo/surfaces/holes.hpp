@@ -1,0 +1,87 @@
+// surfaces/holes.hpp — the holes of a city (kind Hole of post/surfaces.bin): where the ground is open, how deep the floor lies, and the
+// rim. The height field knows nothing of them: it runs on over a hole at the height of its rim. The way in and out is a mapped street that
+// goes down through the rim (ride/free_world.hpp `rims`); without one a hole is closed for wheels. Drawn by hole_cut.hpp.
+// Not thread safe: one for each thread; the file's bytes are shared.
+#pragma once
+#include <memory>
+#include <unordered_map>
+#include "file.hpp"
+#include "tune.hpp"
+
+namespace geo {
+namespace surfaces {
+TUNE(bool, HOLES, true);
+TUNE(double, HOLE_RAIL, 1.0);       // m over the ground at the rim that a rider is held back
+TUNE(double, HOLE_TILES, 2000);     // tiles whose lists are kept before it starts afresh
+
+class Holes {
+ public:
+  using List = std::vector<std::shared_ptr<const Surface>>;
+  Holes() = default;
+  explicit Holes(std::shared_ptr<const File> f) : file(std::move(f)) {}
+
+  /** one that is in no file (tests) */
+  void add(Surface s) { s.kind = Kind::Hole; s.box(); own.push_back(std::make_shared<const Surface>(std::move(s))); }
+
+  /** those that reach into the box; each once */
+  List in(double x0, double z0, double x1, double z1) const {
+    List out;
+    const auto take = [&](const List& l) {
+      for (const auto& s : l) {
+        if (s->x1 < x0 || s->x0 > x1 || s->z1 < z0 || s->z0 > z1) continue;
+        bool had = false; for (const auto& o : out) had = had || o->id == s->id;
+        if (!had) out.push_back(s);
+      }
+    };
+    take(own);
+    if (!HOLES || !file || file->empty()) return out;
+    const double T = file->tile();
+    for (int a = (int)std::floor(x0 / T); a <= (int)std::floor(x1 / T); a++)
+      for (int b = (int)std::floor(z0 / T); b <= (int)std::floor(z1 / T); b++) take(tile(a, b));
+    return out;
+  }
+
+  /** the hole at a place, or null; floor: its height there */
+  const Surface* at(double x, double z, double& floor) const {
+    for (const auto& s : own) if (s->covers(x, z, floor)) return s.get();
+    if (!HOLES || !file || file->empty()) return nullptr;
+    const double T = file->tile();
+    for (const auto& s : tile((int)std::floor(x / T), (int)std::floor(z / T))) if (s->covers(x, z, floor)) return s.get();
+    return nullptr;
+  }
+
+  /** the ground for someone at about y: the floor for whoever has come down to it, else what the height field says (nobody falls in) */
+  double ground(double x, double z, double y, double field) const {
+    double floor; return at(x, z, floor) && floor < field && y < (floor + field) / 2 ? floor : field;
+  }
+
+  /** every side of a rim within R of a place: fn(ax, az, bx, bz, px, pz, distance, floor), p the nearest point */
+  template <class F> void rims(double x, double z, double R, F&& fn) const {
+    if (own.empty() && (!HOLES || !file || file->empty())) return;
+    for (const auto& s : in(x - R, z - R, x + R, z + R)) for (const auto& r : s->rings)
+      for (size_t n = r.size(), i = 0, j = n - 2; i < n; j = i, i += 2) {
+        const double ax = s->x + r[j], az = s->z + r[j + 1], bx = s->x + r[i], bz = s->z + r[i + 1];
+        const double dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz; if (l < 1e-6) continue;
+        const double t = std::clamp(((x - ax) * dx + (z - az) * dz) / l, 0., 1.), px = ax + dx * t, pz = az + dz * t;
+        const double d = std::hypot(x - px, z - pz); if (d <= R) fn(ax, az, bx, bz, px, pz, d, s->plane(px, pz));
+      }
+  }
+
+ private:
+  std::shared_ptr<const File> file; List own;
+  mutable std::unordered_map<int64_t, List> tiles; mutable int64_t lastKey = 0; mutable const List* last = nullptr;
+  const List& tile(int a, int b) const {
+    const int64_t key = ((int64_t)a << 32) ^ (uint32_t)b;
+    if (last && key == lastKey) return *last;
+    auto it = tiles.find(key);
+    if (it == tiles.end()) {
+      if (tiles.size() >= (size_t)HOLE_TILES) tiles.clear();
+      List l; for (uint32_t i : file->in(a, b)) if (auto s = file->read(i)) if (s->kind == Kind::Hole) l.push_back(std::move(s));
+      it = tiles.emplace(key, std::move(l)).first;
+    }
+    lastKey = key; last = &it->second; return it->second;
+  }
+};
+
+}  // namespace surfaces
+}  // namespace geo

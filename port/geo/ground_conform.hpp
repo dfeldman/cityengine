@@ -14,6 +14,7 @@
 #include "quay_fill.hpp"
 #include "backing.hpp"
 #include "layer_cover.hpp"
+#include "surfaces/hole_cut.hpp"
 
 namespace geo {
 namespace conform {
@@ -88,6 +89,16 @@ inline Counts mesh(MeshBuilder& b, City& c, double near = NEAR, bool base = fals
   }
   done.insert(done.end(), todo.begin(), todo.end()); b.indices = std::move(done); n.after = b.indices.size() / 3; return n;
 }
+/** the holes of the city, open: no layer over them, a wall round them, a floor (surfaces/hole_cut.hpp) */
+inline void openHoles(TileBuild& T, City& c) {
+  constexpr double REACH = 60;   // m a tile's areas may lie over its border
+  const double L = c.TILE, x0 = T.tx * L, z0 = T.tz * L;
+  const auto cuts = holecut::cutsIn(c.rules.holes, x0 - REACH, z0 - REACH, x0 + L + REACH, z0 + L + REACH); if (cuts.empty()) return;
+  std::vector<holecut::Rim> rims;
+  for (TileMesh& m : T.meshes) if (lies(m) || m.name.rfind("lidroad:pit", 0) == 0) holecut::mesh(m.b, cuts, m.name.rfind("markings:", 0) == 0 ? nullptr : &rims);
+  MeshBuilder b; holecut::walls(b, rims, {1, 1, 1}, 0); holecut::floors(b, cuts, x0, z0, x0 + L, z0 + L, {1, 1, 1}, 0);
+  if (!b.indices.empty()) T.push("hole:" + T.k, GROUP::areas, "facade:brutalist:ground", std::move(b));
+}
 inline Counts tile(TileBuild& T, City& c) {
   Counts n; static const bool off = std::getenv("GP_NOCONFORM"); if (!ON || off || c.terrain->flat()) return n;
   static const bool whole = std::getenv("GP_NOTHIN"); Terrain& t = *c.terrain; thin::Rules R; R.tile = c.TILE; R.ground = [&](double x, double z) { return t.heightAt(x, z); }; R.keep = [&](double x, double z) { return t.walls() && t.walls()->side(x, z, t.stepAt(x, z)) != 0; };
@@ -105,6 +116,7 @@ inline Counts tile(TileBuild& T, City& c) {
   wallcut::tile(T, c, [](const TileMesh& m) { return lies(m); });   // no earth through a wall's face (wall_cut.hpp)
   quayfill::tile(T, c, [](const TileMesh& m) { return lies(m); }, [](const TileMesh& m) { return bare(m); });   // the ground beside a quay's parapet up to the pavement (quay_fill.hpp)
   backing::tile(T, c, [](const TileMesh& m) { return lies(m) || m.name.rfind("lidroad", 0) == 0 || m.name.rfind("lidtop", 0) == 0 || m.name.rfind("decks", 0) == 0 || m.name.rfind("ramp", 0) == 0; });   // a lid over what is missing between decks (backing.hpp)
+  openHoles(T, c);
   return n;
 }
 }  // namespace conform

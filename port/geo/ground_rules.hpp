@@ -21,6 +21,7 @@
 #include "shore_land.hpp"
 #include "square_smooth.hpp"
 #include "step_walls.hpp"
+#include "surfaces/holes.hpp"
 #include "surfaces/plaza.hpp"
 #include "terrain.hpp"
 #include "terrain_tweaks.hpp"
@@ -46,6 +47,7 @@ inline std::vector<QuayWall> quayWallsOf(const Json& index) {
 class GroundRules {
  public:
   std::unique_ptr<WallGround> walls, waterWalls;
+  surfaces::Holes holes;                                         // where the ground is open; the terrain runs on over them
   Paving paving;
   std::vector<Retype> retypes;                                   // city.ts:2753
   std::map<std::string, std::vector<QuayWall>> stepWalls;        // the unmapped walls of each tile held (step_walls.hpp)
@@ -58,7 +60,7 @@ class GroundRules {
     t.setOpen([g](double x, double z, double raw) { return g->openAt(x, z, raw); });
     t.setCut([g](double x, double z) { return g->cutAt(x, z); });
     g->changed = [T](double x0, double z0, double x1, double z1) { T->changed(x0, z0, x1, z1); };
-    if (!v3.empty()) t.setPlaza(surfaces::plazas(v3));
+    if (!v3.empty()) t.setPlaza(surfaces::plazas(v3)), holes = surfaces::Holes(surfaces::open(v3));
     paving.tile = tile = index["tile"].num(200);
     if (squares::ON) {
       auto f = std::make_unique<squares::Field>();

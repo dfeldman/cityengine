@@ -19,6 +19,7 @@ inline std::vector<surfaces::Surface> salesforcePark(const Projection& pr) {
   return out;
 }
 template <class C> void roofSlabs(CityFreeWorld& w, const C& city) {
+  w.holes = city.rules.holes;
   if (!city.proj) return; if (city.profile->modules.has("salesforce-park")) w.slabs(salesforcePark(*city.proj)); w.modelLevel = modelLevelAt(city.profile->ground.modelWalks, *city.proj);
 }
 }  // namespace ride

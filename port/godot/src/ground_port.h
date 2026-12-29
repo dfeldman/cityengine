@@ -1044,6 +1044,7 @@ struct GroundBuilder {
         for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
         geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
         if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, *city->profile); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
+        geo::holecut::mesh(db, geo::holecut::cutsIn(city->rules.holes, tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE), nullptr);
         if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
       }
       int gi = 0;

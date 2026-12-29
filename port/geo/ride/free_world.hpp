@@ -15,6 +15,7 @@
 #include <vector>
 #include "../tile.hpp"
 #include "../step_walls.hpp"
+#include "../surfaces/holes.hpp"
 #include "../surfaces/surfaces.hpp"
 #include "../low_walls.hpp"
 #include "../veg/trees.hpp"
@@ -188,9 +189,12 @@ class CityFreeWorld : public FreeWorld {
   size_t held() const { return tiles.size(); }
 
   double drawnOver(double x, double z, double y) override { return FLAT_OVER * flatways::on(x, z, y); }
-  bool buried(double x, double z, double y) override { return height(x, z) > y + BURIED && !(covered && covered(x, z, y)); }
+  surfaces::Holes holes;   // set by roofSlabs
+  /** the terrain, or a hole's floor for whoever is down there */
+  double field(double x, double z, double y) const { return holes.ground(x, z, y, height(x, z)); }
+  bool buried(double x, double z, double y) override { return field(x, z, y) > y + BURIED && !(covered && covered(x, z, y)); }
   FreeGround ground(double x, double z, double nearY) override {
-    const double T = height(x, z); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
+    const double T = field(x, z, nearY); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) if (const FreeTile::Edge& e = *q.second; e.tube && e.heights) {   // in a tube its floor, whatever the hill's surface or a street beside the mouth does there: the drawn ground is open too (bore_cut.hpp)
       double u, lat; along(e, x, z, u, lat); const double y = e.ya + (e.yb - e.ya) * u; if (lat > e.half + std::min(1.8f, e.walk) || (u <= 0 || u >= 1) && lat > 0.6 || std::fabs(y - nearY) > TUBE_REACH) continue;
       if (!g.ok || std::fabs(y - nearY) < std::fabs(g.y - nearY)) { g.y = y; g.ok = g.street = g.deck = true; g.footing = e.foot; } }
@@ -290,13 +294,13 @@ class CityFreeWorld : public FreeWorld {
     return cut;
   }
   double floorAt(double x, double y, double z) override {
-    const double T = height(x, z); { double ys; Footing f; if (!floors.empty() && slabAt(x, z, y + DECK_THICK - STEP_STREET, ys, f) > 0 && ys > T) return ys; } if (y >= T) return T; const Cell* c = at(x, z);
+    const double T = field(x, z, y); { double ys; Footing f; if (!floors.empty() && slabAt(x, z, y + DECK_THICK - STEP_STREET, ys, f) > 0 && ys > T) return ys; } if (y >= T) return T; const Cell* c = at(x, z);
     if (c) for (auto& q : c->edges) { const FreeTile::Edge& e = *q.second; if (!e.deck || !e.heights) continue; double u, lat; along(e, x, z, u, lat); if (lat > e.half + e.walk + 0.5) continue; const double Y = e.ya + (e.yb - e.ya) * u; if (Y < T - 2 && y > Y - 1 && y < Y + TUNNEL_HIGH + 2) return Y; }
     return covered && covered(x, z, y) ? y - 1 : T;
   }
   bool hard(double x, double y, double z) override {
     if (floors.solid(x, y, z)) return true;
-    const double T = height(x, z); const Cell* c = at(x, z); bool shut = false, under = false;
+    const double T = field(x, z, y); const Cell* c = at(x, z); bool shut = false, under = false;
     if (c) for (auto& q : c->edges) { const FreeTile::Edge& e = *q.second; if (!e.heights) continue; double u, lat; along(e, x, z, u, lat); if (lat > e.half + (e.deck ? e.walk : 0)) continue; const double Y = e.ya + (e.yb - e.ya) * u; if (Y - T >= DECK_GAP && y < Y + 0.1 && y > (Y - T < RAMP_LOW ? T : Y - DECK_THICK)) shut = true; if (Y < T - 0.2 && y > Y && y < Y + TUNNEL_HIGH) under = true; }   // (inside a tunnel the ground overhead is not in the way, its roof is)
     if (shut || (y < T + 0.1 && !under)) { const FreeGround g = ground(x, z, y - HEAD); if (!(g.ok && g.street && g.y < y - 0.3 && g.y > y - HEAD - 0.7)) return true; }   // (where a bike can stand its rider's head has room, whatever is drawn through it)
     if (!c) return false;
@@ -331,6 +335,9 @@ class CityFreeWorld : public FreeWorld {
       else { const double nx = dz / L * 3, nz = -dx / L * 3, a = height(px + nx, pz + nz), b = height(px - nx, pz - nz); if (std::fabs(a - b) < 0.5 && hi - std::max(a, b) > 2) return; }   // (a stray one, not drawn: quays.hpp QW_STRAY_*)
       if (stands(lo, hi)) fn((double)l.ax, (double)l.az, (double)l.bx, (double)l.bz, px, pz, d); };
     if (const auto it = lineCells.find(key(cell(x), cell(z))); it != lineCells.end()) for (uint32_t i : it->second) one(lines[i]);
+    // a hole's rim, from its floor to a rail over the ground; a mapped street through it at this height is the way in (street())
+    holes.rims(x, z, R, [&](double ax, double az, double bx, double bz, double px, double pz, double d, double floor) {
+      if (stands(floor, height(px, pz) + surfaces::HOLE_RAIL - RIM_OVER)) fn(ax, az, bx, bz, px, pz, d); });
     if (const Cell* c = at(x, z)) for (auto& q : c->steps) { const QuayWall& w = *q.second; one({(float)w.ax, (float)w.az, (float)w.bx, (float)w.bz, (float)w.low, (float)w.top, true}); }
     if (const Cell* c = at(x, z)) for (auto& q : c->edges) {   // a street above the ground beside it: its wall stands past its pavement
       const FreeTile::Edge& e = *q.second; if (!(e.rim > 0)) continue; double u, lat; along(e, x, z, u, lat); if (std::fabs(lat - e.rim) > R || lat < 0.1 || u <= 0 || u >= 1) continue; const double qx = e.ax + (e.bx - e.ax) * u, qz = e.az + (e.bz - e.az) * u, nx = (x - qx) / lat, nz = (z - qz) / lat, ox = qx + nx * (e.rim + RIM_OUT), oz = qz + nz * (e.rim + RIM_OUT), H = e.ya + (e.yb - e.ya) * u, g = height(ox, oz);
