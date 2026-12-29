@@ -77,5 +77,18 @@ def profile(city):
     return {**head, **out}
 
 
+def keys_of_others(city, new):
+    """Two working copies share public/cities: a key that this copy does not know is the other's, and stays. PROFILE_CLEAN=1 drops them."""
+    path = os.path.join(DATA, "..", "..", "public", "cities", city, "post", "profile.json")
+    if os.environ.get("PROFILE_CLEAN") or not os.path.exists(path):
+        return {}
+    with open(path) as f:
+        kept = {k: v for k, v in json.load(f).items() if k not in new}
+    if kept:
+        print(f"  {city}: kept from another working copy: {', '.join(kept)} (PROFILE_CLEAN=1 drops them)")
+    return kept
+
+
 def run(ctx):
-    ctx.write("profile.json", profile(city_for(ctx.city, ctx.index)))
+    new = profile(city_for(ctx.city, ctx.index))
+    ctx.write("profile.json", {**new, **keys_of_others(ctx.city, new)})
