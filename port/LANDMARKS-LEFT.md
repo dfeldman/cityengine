@@ -8,7 +8,7 @@ Written by `port/tools/landmarks-left.py`: run it again, do not edit. It asks bo
 
 None.
 
-Far stand-ins on the skyline that draw nothing: Tour Montparnasse (`montparnasse`), Sacré-Cœur (`sacreCoeur`), Panthéon (`pantheon`), Notre-Dame (`notreDame`), Tribunal de Paris (`tribunal`).
+Far stand-ins on the skyline that draw nothing: none.
 
 Statues placed in the main checkout with nothing within 15 m here (models, no code; a fountain among them may be drawn by its builder): Bassin de l'Encelade 48.80820,2.11258; Fontaine de la rue de l'Ermitage 48.81632,2.12174; Fontaine de Neptune 48.84855,2.32203; Fontaine des Mers 48.86496,2.32075; Fontaine des Mers 48.86570,2.32110; François Coppée 48.85164,2.31422; Geoffroy Saint-Hilaire 48.84221,2.35669; Georges Cuvier 48.84217,2.35671; Jeanne d'Arc 48.89150,2.36002; L'enfance de Bacchus 48.86556,2.29616; Le Festin des Lions 48.84366,2.35543; Mercure et la Musique 48.86705,2.35375; Monument aux fusillés de la cascade du bois de Boulogne 48.86170,2.24470; Nantes 48.86511,2.31956; Raoul Follereau 48.87634,2.36400.
 
@@ -27,11 +27,7 @@ Statues placed in the main checkout with nothing within 15 m here (models, no co
 - ../buildings.ts: kit_arc_stair
 - paris/bugs/vendome.ts: vendomeFronts
 - paris/extras.ts: bnfEsplanade
-- paris/montparnasse.ts: montparnasse
 - paris/montsud/montsud-buildings.ts: montsudPasteurCurve
-- paris/notre-dame.ts: notreDame
-- paris/pantheon.ts: pantheon
-- paris/sacre-coeur.ts: sacreCoeur
 - paris/synagogue-abravanel.ts: synagogueAbravanel
 - sf/lyon-steps.ts: lyonStreetSteps (drawn as a stairway, geo/landmarks/sf_lyon_steps.hpp)
 - sf/recipes.ts: e9_AlvinzaHayward_400Montgomery

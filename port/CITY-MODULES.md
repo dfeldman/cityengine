@@ -76,4 +76,4 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [x] 7 proof: Montreal and Tokyo are data and ride on the maps of Paris and San Francisco (NEW-CITY.md; it took a few general fixes in code, no city check; what still looks like the map's own city is listed there)
 - [x] 8 surfaces: plazas, holes, decks, tunnels (groundwork only: roof parks use it, plazas are OFF, the rest is data; SURFACES.md)
 - [x] 9 shaders: fewer programs, shorter compiles (numbers and what is left: `engine/shaders/README.md`)
-- [ ] 10 a few unported landmarks; one list of what is left
+- [x] 10 landmarks: one computed list (LANDMARKS-LEFT.md: every placed one has a builder), the far stand-ins of Paris, the water of landmark fountains; the tower rows are data (`data/landmarks/*.json`, read by `geo/landmarks/tower_rows.hpp`)

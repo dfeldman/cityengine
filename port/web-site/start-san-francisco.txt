@@ -25,6 +25,7 @@ public/cities/san-francisco/post/places/tours.json
 public/cities/san-francisco/post/places/viewpoints.json
 public/cities/san-francisco/post/places/zoo-herds.json
 src/city/styles.json
+port/data/landmarks/index.json
 data/appearance/specials.json
 public/landmarks/san-francisco.json
 public/landmarks/san-francisco/manual-1.json

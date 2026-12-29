@@ -4,6 +4,8 @@ Details per subject: build/live/notes/*.md (not in git, on the Mac). Everything 
 
 **The owner's second list of 23 December: OWNER-LIST.md, first of all its part A.**
 
+Landmarks that only the TypeScript game has: LANDMARKS-LEFT.md (written by tools/landmarks-left.py).
+
 ## 1. Collect the long jobs
 - ml1, one after another (log /scratch/bh/evening.txt, "END" when over; while /scratch/ce/game/gpu-busy exists no game or studio starts there; if END is there and the file still is, delete it and run `mlmode off`):
   - statue and fountain models: /scratch/bh/photo-batch.txt, meshes /scratch/bh/raw; then notes/statues.md "Fit and check"
