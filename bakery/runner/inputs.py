@@ -8,7 +8,7 @@
   baked:PATH           {map} in it: this file of the game for each map in `maps`, from the bake in use or the checkout (declared.py)
   declared:...         what the declarations of the game's files ask for (declared.py)
 
-{data} and {map} are replaced (in a source {map} is the recipe's `downloads`, if it has one); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
+{data} and {map} are replaced (in a source {map} is the recipe's `place`, if it has one, and {place} is that everywhere); a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
 """
 import glob, json, os
 
@@ -19,9 +19,9 @@ from sources import Sources
 
 
 class Inputs:
-    def __init__(self, store, repo, map_name, data, take=True, maps=None, downloads=None):
+    def __init__(self, store, repo, map_name, data, take=True, maps=None, place=None):
         self.store, self.repo, self.map, self.data, self.take = store, repo, map_name, data, take
-        self.downloads = downloads or map_name   # the folder of the map in sources that keep one for each
+        self.place = place or map_name   # where the map lies: {place} in data, and its folder in sources that keep one for each
         self.sources, self.assets = Sources(store, repo), Assets(store, repo)
         self.declared = Declared(store, repo, maps or {})
         self.used = {}      # name in the record: hash
@@ -39,7 +39,7 @@ class Inputs:
             for pattern in spec["from"] if isinstance(spec["from"], list) else [spec["from"]]:
                 kind, _, rest = pattern.partition(":")
                 optional = rest.endswith("?")
-                rest = rest.rstrip("?").replace("{data}", self.data).replace("{map}", self.downloads if kind == "source" else "{map}" if kind == "baked" else self.map)
+                rest = rest.rstrip("?").replace("{data}", self.data).replace("{place}", self.place).replace("{map}", self.place if kind == "source" else "{map}" if kind == "baked" else self.map)
                 try:
                     prefix, found, lie = getattr(self, "_" + kind, self._place)(kind, rest, spec)
                 except SystemExit as e:

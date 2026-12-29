@@ -1,0 +1,3 @@
+# Repositories beside the main checkout that have asset indexes too, each with the places where its tools put a file ({id} of the asset, {lod} of
+# the file). `asset:` and `index:` look here for an index that is not in indexes/. Another place: ASSETKIT_DIR=...
+assetkit  public/img2glb/*/{id}/{id}.lod{lod}.glb

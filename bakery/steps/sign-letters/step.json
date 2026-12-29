@@ -1,0 +1,11 @@
+{
+  "_": "In no recipe yet. In the clean room some signs come from no font of the input, though Helvetica and Songti SC have them (Ư Ệ Ộ Ở ʳ ᵉ of the Futura lettering; and the shell, an emoji, which no font of the input has), and drawn.mjs stops for them; the cause is not found. Chinese is from Noto Sans SC, not PingFang as in today's page.",
+  "name": "sign-letters",
+  "does": "The letters of shop signs, street names and plaques: every sign that a name in the maps has, in ten letterings on one page, and where each is.",
+  "reads": {"maps": "baked:public/cities/{map}/v3/index.json", "fonts": ["source:macos-fonts/drawn/AmericanTypewriter.ttc", "source:macos-fonts/drawn/Copperplate.ttc", "source:macos-fonts/drawn/Didot.ttc", "source:macos-fonts/drawn/Futura.ttc", "source:macos-fonts/drawn/Rockwell.ttc", "source:macos-fonts/drawn/SnellRoundhand.ttc", "source:macos-fonts/drawn/Times New Roman*.ttf", "source:macos-fonts/drawn/Georgia*.ttf", "source:macos-fonts/drawn/Savoye LET.ttc", "source:macos-fonts/drawn/Brush Script.ttf", "source:macos-fonts/drawn/Bodoni 72.ttc", "source:macos-fonts/drawn/Courier New Bold.ttf", "source:macos-fonts/drawn/GillSans.ttc", "source:macos-fonts/drawn/Helvetica.ttc", "source:macos-fonts/drawn/Arial Bold.ttf", "source:macos-fonts/drawn/Apple Chancery.ttf", "source:macos-fonts/drawn/ZapfDingbats.ttf", "source:macos-fonts/drawn/AppleSDGothicNeo.ttc", "source:macos-fonts/drawn/ヒラギノ角ゴシック W6.ttc", "source:noto-script-fonts/notosanssc/f.ttf"]},
+  "writes": ["glyphs.png", "glyphs.json"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "repo:port/tools/sign-glyphs.mjs", "imports:repo:src/game/stations.ts", "repo:src/city/shopnames.ts"],
+  "packages": ["playwright", "esbuild"],
+  "browser": "chromium-headless-shell"
+}

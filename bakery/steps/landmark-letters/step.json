@@ -1,0 +1,11 @@
+{
+  "_": "In no recipe yet. In the clean room some signs come from no font of the input, though Helvetica and Songti SC have them (→ ↓ and the Chinese ones, of the letterings that end in serif), and drawn.mjs stops for them; the cause is not found. Chinese is from Noto Sans SC, not PingFang as in today's page.",
+  "name": "landmark-letters",
+  "does": "The letters of the signs on landmarks: every sign of 22 letterings on one page, and where each is.",
+  "reads": {"fonts": ["source:macos-fonts/drawn/AmericanTypewriter.ttc", "source:macos-fonts/drawn/Copperplate.ttc", "source:macos-fonts/drawn/Didot.ttc", "source:macos-fonts/drawn/Futura.ttc", "source:macos-fonts/drawn/Rockwell.ttc", "source:macos-fonts/drawn/SnellRoundhand.ttc", "source:macos-fonts/drawn/Times New Roman*.ttf", "source:macos-fonts/drawn/Georgia*.ttf", "source:macos-fonts/drawn/Savoye LET.ttc", "source:macos-fonts/drawn/Brush Script.ttf", "source:macos-fonts/drawn/Arial Black.ttf", "source:macos-fonts/drawn/Arial Narrow*.ttf", "source:macos-fonts/drawn/DIN Condensed Bold.ttf", "source:macos-fonts/drawn/HelveticaNeue.ttc", "source:macos-fonts/drawn/Helvetica.ttc", "source:macos-fonts/drawn/Impact.ttf", "source:macos-fonts/drawn/LucidaGrande.ttc", "source:macos-fonts/drawn/Songti.ttc", "source:macos-fonts/drawn/Avenir Next.ttc", "source:macos-fonts/drawn/Apple Chancery.ttf", "source:macos-fonts/drawn/Bradley Hand Bold.ttf", "source:macos-fonts/drawn/Bodoni 72.ttc", "source:noto-script-fonts/notosanssc/f.ttf"]},
+  "writes": ["glyphs-lm.png", "glyphs-lm.json"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "repo:port/tools/sign-glyphs-lm.mjs", "imports:repo:src/render/landmarks/signage.ts"],
+  "packages": ["playwright", "esbuild"],
+  "browser": "chromium-headless-shell"
+}

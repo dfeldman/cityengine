@@ -1,0 +1,16 @@
+{
+  "name": "statue-models",
+  "does": "For each region of the asset kit: its statues, how each is to be stood up and scaled, and where its files lie in the kit: those of statues-webp first.",
+  "reads": {
+    "indexes": ["index:{param:first}", "index:{param:second}"],
+    "models": {"from": ["asset:{param:first}/*", "asset:{param:second}/*"], "files": "prod"},
+    "webp": "product:statues-webp"
+  },
+  "writes": ["statue-models-*.json"],
+  "params": {
+    "first": {"type": "string", "default": "", "does": "the index of the kit for one region"},
+    "second": {"type": "string", "default": "", "does": "the index for the other"}
+  },
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:port/tools/statue-index.py", "repo:port/tools/not-free-models.json", "repo:port/tools/own-models.json"]
+}

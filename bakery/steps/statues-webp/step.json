@@ -1,0 +1,14 @@
+{
+  "name": "statues-webp",
+  "does": "The statues of the asset kit as the game reads them: the same shape, one WebP picture of its colour, no other maps. A statue without a KTX2 picture stays as it is.",
+  "reads": {"models": {"from": "asset:{param:index}/{param:which}", "files": "prod"}},
+  "writes": ["*/*.glb"],
+  "params": {
+    "index": {"type": "string", "default": "", "does": "the index of the asset kit that lists the statues"},
+    "which": {"type": "string", "default": "*", "does": "their names"},
+    "quality": {"type": "number", "default": 86, "does": "of the WebP picture"}
+  },
+  "run": ["node", "main.mjs"],
+  "code": ["main.mjs"],
+  "packages": ["sharp", "@babylonjs/core"]
+}

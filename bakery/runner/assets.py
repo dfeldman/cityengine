@@ -12,7 +12,11 @@ WHICH = {"all": lambda f: True, "prod": lambda f: f.get("isProd"), "source": lam
 def kits(repo):
     """[(folder, [where its tools put a file])] of the repositories beside this one that have indexes too; <NAME>_DIR says where another copy is"""
     out, path = [], os.path.join(BAKERY, "kits.txt")
-    for line in open(path, encoding="utf-8") if os.path.exists(path) else []:
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    for line in lines:
         name, *places = line.split("#")[0].split() or [""]
         if name:
             out.append((os.environ.get(name.upper() + "_DIR") or os.path.join(os.path.dirname(packages.main(repo)), name), places))

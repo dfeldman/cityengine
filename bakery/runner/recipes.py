@@ -3,7 +3,7 @@
 A recipe, bakery/recipes/<map>.json:
   extends    another recipe; objects merge key by key, everything else is replaced
   data       the folder of port/data/cities this map takes its data from (a test area names its city)
-  downloads  the folder of this map in the sources that keep one for each map ({map} in `source:`), if it is not called like the map
+  place      where the map lies, if that is not called like the map: {place} in `data:`, and its folder in sources that keep one for each place
   maps       {map: {"lacks": [...]}}, of a recipe that is no map itself: the maps whose files it puts together, and which declarations
              (feature/name) one of them may be without. For the inputs `declared:`
   products   {product: [step, ...]}; "+" stands for the chain of the recipe it extends; [] takes the product away, with its tests and parameters
@@ -15,12 +15,12 @@ A step, bakery/steps/<name>/step.json: README.md, "A step".
 """
 import glob, json, os, re
 
-import compiled, programs, wheels
+import browser, compiled, programs, wheels
 
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
-RECIPE_KEYS = {"extends", "data", "downloads", "maps", "products", "tests", "params", "game"}
-STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python"}
+RECIPE_KEYS = {"extends", "data", "place", "maps", "products", "tests", "params", "game"}
+STEP_KEYS = {"browser", "name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
 KINDS = ("data", "map", "product", "source", "asset", "index", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
@@ -115,7 +115,7 @@ class Recipes:
         packages = s.get("packages", [])
         if not isinstance(packages, list) or not all(isinstance(p, str) and PACKAGE.fullmatch(p) for p in packages):
             raise SystemExit(f"step {name}: \"packages\" must be a list of names of Node packages")
-        if fault := programs.faults(s.get("programs", [])):
+        if fault := browser.faults(s) or programs.faults(s.get("programs", [])):
             raise SystemExit(f"step {name}: {fault}")
         if fault := wheels.faults(s.get("python", [])) or s.get("python") and s["run"][0] != "python3" and '"python" is for a step that runs with python3':
             raise SystemExit(f"step {name}: {fault}")

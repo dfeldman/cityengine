@@ -1,0 +1,10 @@
+{
+  "name": "street-mosaics",
+  "does": "The small pictures of tiles on house corners, all on one sheet, and where each is.",
+  "reads": {"fonts": ["source:macos-fonts/drawn/Arial Bold.ttf"]},
+  "writes": ["atlas.png", "atlas.json"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "repo:port/tools/mosaics-atlas.mjs", "imports:repo:src/render/street-mosaics-designs.ts"],
+  "packages": ["playwright", "esbuild"],
+  "browser": "chromium-headless-shell"
+}

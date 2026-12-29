@@ -15,7 +15,14 @@
     "kiosk-covers": ["kiosk-covers"],
     "chalk-boards": ["chalk-boards"],
     "sign-fonts": ["sign-fonts"],
-    "script-letters": ["script-letters"]
+    "script-letters": ["script-letters"],
+    "statues-webp": ["statues-webp"],
+    "statue-models": ["statue-models"],
+    "metro-sign": ["metro-sign"],
+    "street-mosaics": ["street-mosaics"],
+    "flags": ["flags"],
+    "litter": ["litter"],
+    "road-signs": ["road-signs"]
   },
   "game": {
     "facades": "public/facades",
@@ -28,12 +35,17 @@
     "kiosk-covers": "public/affiches",
     "chalk-boards": "port/assets/signs",
     "sign-fonts": "port/assets/signs",
-    "script-letters": "port/assets/signs"
+    "script-letters": "port/assets/signs",
+    "metro-sign": "port/assets",
+    "street-mosaics": "port/assets/mosaics",
+    "flags": "port/assets/flags"
   },
   "params": {
     "test-cells": {"across": 4, "down": 5},
     "kiosk-covers": {"green": "flux-kiosk-covers-paris", "round": "flux-kiosk-covers-san-francisco"},
-    "script-letters": {"first": "paris-centre", "second": "san-francisco"}
+    "script-letters": {"first": "paris-centre", "second": "san-francisco"},
+    "statues-webp": {"index": "assetkit-models-paris"},
+    "statue-models": {"first": "assetkit-models-paris", "second": "assetkit-models-sf"}
   },
   "tests": {
     "facades": ["test-facades"],

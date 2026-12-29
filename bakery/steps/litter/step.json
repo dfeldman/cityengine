@@ -1,0 +1,10 @@
+{
+  "name": "litter",
+  "does": "The sheets of tags sprayed on walls, and how much leaves, mud and litter lie in each district.",
+  "reads": {"fonts": ["source:macos-fonts/drawn/Arial Black.ttf", "source:macos-fonts/drawn/Brush Script.ttf", "source:macos-fonts/drawn/HelveticaNeue.ttc", "source:macos-fonts/drawn/Impact.ttf", "source:macos-fonts/drawn/MarkerFelt.ttc"]},
+  "writes": ["tags-*.png", "litter.json"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "repo:port/tools/litter-bake.mjs", "repo:src/render/graffiti-tags.ts", "repo:src/render/litter-glsl.ts", "repo:src/render/leaf-map.ts"],
+  "packages": ["playwright", "esbuild"],
+  "browser": "chromium-headless-shell"
+}

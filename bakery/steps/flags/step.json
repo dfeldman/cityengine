@@ -1,0 +1,10 @@
+{
+  "name": "flags",
+  "does": "The flags of the countries and of the game's own designs on one sheet.",
+  "reads": {"fonts": ["source:macos-fonts/drawn/Georgia Bold.ttf"]},
+  "writes": ["atlas.png"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "repo:port/tools/flags-atlas.mjs", "repo:src/render/flags.ts"],
+  "packages": ["playwright", "esbuild"],
+  "browser": "chromium-headless-shell"
+}

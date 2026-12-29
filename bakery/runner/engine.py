@@ -10,7 +10,7 @@ rest is still made, so that one run shows every fault.
 """
 import glob, json, os, re, shutil, tempfile, time
 
-import compiled, imports, programs, room, store as stores
+import browser, compiled, imports, programs, room, store as stores
 from inputs import Inputs
 from packages import Packages
 from recipes import PARAM, WHOLE, of_products
@@ -42,7 +42,7 @@ class Engine:
     def __init__(self, recipes, store, map_name, dry=False, fresh=False, say=print):
         self.recipes, self.store, self.map, self.dry, self.fresh, self.say = recipes, store, map_name, dry, fresh, say
         self.recipe, self.repo = recipes.check(map_name), recipes.repo
-        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry, downloads=self.recipe.get("downloads"),
+        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry, place=self.recipe.get("place"),
                              maps={m: {**o, "data": recipes.recipe(m).get("data", "")} for m, o in self.recipe.get("maps", {}).items()})
         self.packages, self.wheels = Packages(store, self.repo), Wheels(store, self.repo)
         self.parts, self.done, self.under_way, self.failed, self._code, self._mains = [], {}, [], {}, {}, {}
@@ -104,6 +104,8 @@ class Engine:
                 self.code(step)
                 self.packages.find(step.get("packages", []))
                 programs.versions(step.get("programs", []))
+                if step.get("browser"):
+                    browser.find(self.repo, step["browser"])
                 if step.get("python"):
                     self.wheels.find(step["python"]), self.wheels.python()
                 for spec in self.reads(step).values():
@@ -215,6 +217,8 @@ class Engine:
             facts["python"] = self.wheels.find(step["python"])
         if step.get("programs"):
             facts["programs"] = programs.versions(step["programs"])
+        if step.get("browser"):
+            facts["browser"] = browser.find(self.repo, step["browser"])[1]
         if self._mains[step["name"]]:
             facts["compiler"] = {"version": compiled.tool()[1], "flags": [*self.told(step)]}
         if any(t is None for t in inputs.values()):
@@ -245,7 +249,7 @@ class Engine:
         old = self.last.get(slot)
         if not old:
             return "new"
-        changed = [k for k in ("code", "program", "parameters", "packages", "python", "programs", "compiler") if old.get(k) != facts.get(k)]
+        changed = [k for k in ("code", "program", "parameters", "packages", "python", "programs", "browser", "compiler") if old.get(k) != facts.get(k)]
         changed += [k for k in facts["inputs"] if old.get("inputs", {}).get(k) != facts["inputs"][k]]
         return "changed: " + ", ".join(changed) if changed else "its result is gone or damaged"
 
@@ -267,6 +271,8 @@ class Engine:
             job = {"in": {n: os.path.join(work, "in", n) for n in inputs}, "params": facts["parameters"], "out": out}
             if step.get("programs") or made:
                 job["programs"] = {**programs.places(step.get("programs", [])), **{n: os.path.join(work, "programs", n) for n in made}}
+            if step.get("browser"):
+                job["browser"] = browser.lay_out(self.repo, step["browser"], os.path.join(work, "browser"))
             self.store.lay_out(stores.Tree(made), os.path.join(work, "programs"))
             for n in made:
                 os.chmod(job["programs"][n], 0o755)

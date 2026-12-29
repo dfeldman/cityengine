@@ -1,6 +1,6 @@
 {
   "name": "macos-fonts",
-  "what": "Fonts of macOS that scripts paint words with (shopfronts of the facades). Pinned because a new macOS may bring other versions. Only pictures of words go into the game, never a font.",
+  "what": "Fonts of macOS that scripts paint words with (shopfronts of the facades). Pinned because a new macOS may bring other versions. Only pictures of words go into the game, never a font. drawn/: those that lib/drawn.mjs gives a browser (macOS 15.5; PingFangUI.ttc is of no use there, no browser takes its outlines from a page).",
   "maker": "Apple and the foundries it has them from (Monotype, Microsoft, Changzhou SinoType)",
   "license": "LicenseRef-macOS",
   "url": "https://support.apple.com/en-us/fonts-macos",
@@ -8,9 +8,9 @@
   "snapshots": {
     "15.5": {
       "accessed": "2026-12-29",
-      "tree": "259e692ef6db1e917e7ed6bceb049f9385b70c996641a42bed283151ac381b86",
-      "files": 4,
-      "bytes": 57357940
+      "tree": "564c119ffe08a4d328dfc8d31ce5e4a16d04ee1c22e868a3df5c77c544dc8bb8",
+      "files": 60,
+      "bytes": 267505844
     }
   },
   "use": "15.5"
