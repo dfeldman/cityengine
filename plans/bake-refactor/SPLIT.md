@@ -1,6 +1,6 @@
 # How the old bake is cut into steps
 
-For whoever does a cut. The why: PLAN.md. What each line of the old `bake()` does and shares: TODAY-1.md, TODAY-2.md. **The rule of the whole job: the same files come out, byte for byte**, unless a commit says what changes and why.
+For whoever does a cut. The why: PLAN.md. What each line of the old `bake()` does and shares: TODAY-1.md, TODAY-2.md; what it reads, fetches and writes: TODAY-3.md. **The rule of the whole job: the same files come out, byte for byte**, unless a commit says what changes and why.
 
 ## Order
 
@@ -16,6 +16,8 @@ For whoever does a cut. The why: PLAN.md. What each line of the old `bake()` doe
 After every cut `tools/bake.ts` is not touched: the code is **copied into `bakery/`** and changed there. The old command keeps working until F is proven on both cities; then it is deleted.
 
 **Known differences between two runs of the old bake**, to be fixed in A: the bake ID and dates in `index.json`; `farmass.bin`, where `tools/far-massing.ts` keeps the order in which its 16 workers finish (with one worker it is the same every time: sort by tile instead). The old bake also rewrites `src/cities.json` and `public/landmarks/<region>.where.json`, which are in Git: in `bakery/` they are outputs like any other.
+
+**The edge of the step in A**: `bake()` for one city, without audit and far city. The far city, the audits, `where.json` and the city list are steps of their own; Blender's signs are made assets. The bake ID and date are not known inside a step: they are written by the runner's record, and the step puts fixed values. Every switch from the environment keeps its default as a named constant or parameter. A missing download, also one that is "less data" or silent today, is an error unless the recipe says the map has none. The two city-data fetchers for San Francisco keep a short answer for good after failed requests: check those two downloads for completeness before they are pinned.
 
 ## Where code goes
 
