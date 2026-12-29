@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """The runner's own tests, on a small made-up checkout: python3 bakery/tests/test_runner.py"""
-import contextlib, io, json, os, re, shutil, sys, tempfile, time, unittest
+import contextlib, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BAKERY, REPO = os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(BAKERY, "runner"))
-import bakes, engine, recipes, room, store
+import bakes, credits, engine, imports, packages, recipes, room, sources, store, use
 
 PY = {"run": ["python3", "main.py"], "code": ["main.py"], "does": "a test"}
 COUNT = "import job\njob.write('n.json', job.read('data', 'cities/x/n.json')['n'] {})\n"
@@ -242,6 +242,339 @@ class Kitchen(unittest.TestCase):
         self.recipe["game"]["k"] = "game/{map}"
         with self.assertRaisesRegex(SystemExit, "two products make"):
             self.finish()
+
+    # sources and made assets
+
+    def source(self, name="trees", **more):
+        self.file(f"bakery/sources/{name}.json", {"name": name, "what": "Trees.", "maker": "A city", "license": "CC-BY-4.0", "credit": "(c) A city", "url": "https://a.example", "redistribute": True, **more})
+        return sources.Sources(self.store, self.repo)
+
+    def with_source(self):
+        """step first reads all of trees/x"""
+        self.file("load/x/a.json", 1)
+        self.file("load/x/deep/b.json", 2)
+        self.file("load/other.json", 3)
+        s = self.source()
+        s.add("trees", "2026-01", [self.repo + "/load"], "2026-01-31")
+        self.step("first", "import job, os\njob.write('n.json', sorted(os.path.relpath(os.path.join(d, f), job.folder('t')) for d, _, fs in os.walk(job.folder('t')) for f in fs))\n",
+                  reads={"t": "source:trees/{map}/**"}, writes=["n.json"])
+        return s
+
+    def written(self, name="trees"):
+        with open(f"{self.repo}/bakery/sources/{name}.json") as f:
+            return json.load(f)
+
+    def test_source_is_kept_and_read(self):
+        s = self.with_source()
+        o = self.written()
+        self.assertEqual(list(o)[:7], ["name", "what", "maker", "license", "credit", "url", "redistribute"])
+        self.assertEqual((o["use"], o["snapshots"]["2026-01"]["files"], o["snapshots"]["2026-01"]["bytes"]), ("2026-01", 3, 3))
+        shutil.rmtree(self.repo + "/load")
+        b = self.finish()[1]
+        self.assertEqual(self.made("n", "n.json"), ["x/a.json", "x/deep/b.json"])
+        self.assertEqual(list(b["inputs"]), ["source:trees@2026-01/x/a.json", "source:trees@2026-01/x/deep/b.json"])
+        bakes.clean(self.store, everything=True, do=True)
+        self.assertEqual(s.check("trees"), [])
+        self.assertEqual(len(self.ran()), 2)
+
+    def test_source_add_again(self):
+        s = self.with_source()
+        tree = self.written()["snapshots"]["2026-01"]["tree"]
+        with self.assertRaisesRegex(SystemExit, "--more"):
+            s.add("trees", "2026-01", [self.repo + "/load"])
+        self.file("more/new.json", 4)
+        s.add("trees", "2026-01", [self.repo + "/more/new.json"], more=True)
+        shot = self.written()["snapshots"]["2026-01"]
+        self.assertEqual((shot["files"], shot["accessed"]), (4, "2026-01-31"))
+        self.assertNotEqual(shot["tree"], tree)
+        self.file("more/other.json", 99)
+        with self.assertRaisesRegex(SystemExit, "other.json: two different files"):
+            s.add("trees", "2026-01", [self.repo + "/more"], more=True)
+        self.assertEqual(self.written()["snapshots"]["2026-01"], shot)
+        s.add("trees", "2026-02", [self.repo + "/more"])
+        self.assertEqual(self.written()["use"], "2026-01")
+
+    def test_source_links(self):
+        s = self.source()
+        self.file("far/f.json", 1)
+        os.makedirs(self.repo + "/load")
+        os.symlink(self.repo + "/far", self.repo + "/load/near")
+        said = []
+        s.add("trees", "a", [self.repo + "/load"], say=said.append)
+        self.assertEqual(list(s.files("trees", "a")), ["near/f.json"])
+        self.assertIn("is a link", said[0])
+        os.symlink(self.repo + "/load", self.repo + "/load/round")
+        with self.assertRaisesRegex(SystemExit, "a folder it lies in"):
+            s.add("trees", "b", [self.repo + "/load"], say=said.append)
+
+    def test_a_content_is_stored_once(self):
+        self.file("a.json", 1)
+        h = self.store.put(self.repo + "/a.json")
+        self.source().add("trees", "a", [self.repo + "/a.json"])
+        self.assertEqual(self.store.put(self.repo + "/a.json"), h)
+        self.assertFalse(os.path.exists(self.store.path("objects", h[:2], h)))
+        self.assertTrue(self.store.is_kept(h))
+
+    def test_damage_in_kept(self):
+        s = self.with_source()
+        h = s.files("trees", "2026-01")["x/a.json"]
+        st = os.stat(p := self.store.object(h))
+        os.chmod(p, 0o644)
+        with open(p, "w") as f:
+            f.write("7")
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))   # nothing to see from outside
+        self.assertEqual(s.check("trees"), [("2026-01", "x/a.json", "damaged")])
+        os.utime(p)
+        with self.assertRaisesRegex(SystemExit, "missing from the store or damaged: x/a.json"):
+            self.bake()
+        s.add("trees", "2026-01", [self.repo + "/load"], more=True)
+        self.assertEqual(s.check("trees"), [])
+        self.assertEqual(len(self.ran()), 2)
+
+    def test_source_mistakes(self):
+        self.with_source()
+        good = self.written()
+        shot = good["snapshots"]["2026-01"]
+        for change, words in (({"maker": ""}, '"maker" is missing'), ({"license": None}, '"license" is missing'), ({"url": ""}, '"url" is missing'), ({"colour": 1}, "unknown colour"), ({"use": "b"}, "no snapshot"),
+                              ({"redistribute": "yes"}, "true or false"), ({"snapshots": {"2026-01": {**shot, "accessed": ""}}}, '"accessed" is missing'),
+                              ({"snapshots": {"2026-01": {**shot, "accessed": "2026-13-01"}}}, "must be a date")):
+            self.file("bakery/sources/trees.json", {**good, **change})
+            with self.assertRaisesRegex(SystemExit, words):
+                self.bake()
+        self.assertEqual(os.listdir(self.store.path("actions")), [])
+
+    def test_reads_are_checked_before_the_start(self):
+        self.with_source()
+        for reads, words in (("source:trees/{map}/none*", "no file source:trees"), ("source:nobody/*", "no source nobody"), ("source:trees", "must be source:NAME/PATTERN"), ("web:x", "do not know where"),
+                             ("asset:none/*", "no asset index none"), ({"from": "data:x", "files": "prod"}, "is for assets"), ({"form": "data:x"}, "unknown form")):
+            self.step("double", "", reads={"n": "product:n", "s": reads}, writes=["m.json"], params={})
+            with self.assertRaisesRegex(SystemExit, words):
+                self.bake()
+        self.assertEqual(os.listdir(self.store.path("actions")), [])
+        self.step("double", "import job, os\njob.write('m.json', os.listdir(job.folder('s')))\n", reads={"n": "product:n", "s": "source:trees/none/**?"}, writes=["m.json"])
+        self.bake()
+        self.assertEqual(self.made("m", "m.json"), [])
+
+    def index(self, **more):
+        def f(name, text, **facts):
+            return {"filename": name, "hash": hashlib.sha256(text.encode()).hexdigest(), **facts}
+        self.file("assets/props/asset-1-cat.glb", "cat")
+        self.file("data/raw/cat.blend", "raw")
+        self.file("public/dog.glb", "dog")
+        self.file("indexes/asset-index-pets.json", {"format": "assetmgr-index/1", "name": "pets", "defaults": {"license": "CC0-1.0", "folder": "props"}, "assets": [
+            {"id": "cat", "artist": "Ann", "downloadDate": "2026-01-02", "sourceUrl": "https://cat.example", "extra": {"game": {"path": "raw/cat.blend"}},
+             "assetFiles": [f("asset-1-cat.glb", "cat", isProd=True), f("asset-2-cat.blend", "raw", isSource=True)]},
+            {"id": "dog", "creationDate": "2026-01-03", "aiTool": "Clay 3", "aiSourceUrls": ["https://photo.example"], **more, "assetFiles": [f("asset-3-dog.glb", "dog", localPath="public/dog.glb", isProd=True)]},
+            {"id": "old", "isDeleted": True, "assetFiles": [f("asset-4-old.glb", "old")]}, {"id": "new", "isTemp": True, "assetFiles": [f("asset-5-new.glb", "new")]}]})
+        self.step("first", "import job, os\njob.write('n.json', sorted(os.path.relpath(os.path.join(d, f), job.folder('a')) for d, _, fs in os.walk(job.folder('a')) for f in fs))\n",
+                  reads={"a": {"from": "asset:pets/*"}}, writes=["n.json"])
+
+    def test_assets(self):
+        self.index()
+        b = self.finish()[1]
+        self.assertEqual(self.made("n", "n.json"), ["cat/asset-1-cat.glb", "cat/asset-2-cat.blend", "dog/asset-3-dog.glb"])
+        self.assertEqual(list(b["inputs"])[0], "asset:pets/cat/asset-1-cat.glb")
+        self.assertTrue(all(map(self.store.is_kept, b["inputs"].values())))
+        for d in ("assets", "data", "public"):
+            shutil.rmtree(f"{self.repo}/{d}")
+        bakes.clean(self.store, everything=True, do=True)
+        self.assertEqual(len(self.ran()), 2)
+        self.step("double", "import job, os\njob.write('m.json', os.listdir(job.folder('a') + '/cat'))\n", reads={"n": "product:n", "a": {"from": "asset:pets/cat", "files": "source"}}, writes=["m.json"])
+        self.bake()
+        self.assertEqual(self.made("m", "m.json"), ["asset-2-cat.blend"])
+
+    def test_asset_that_is_not_here(self):
+        self.index()
+        self.file("public/dog.glb", "wolf")
+        with self.assertRaisesRegex(SystemExit, r"(?s)pets/dog/asset-3-dog.glb: public/dog.glb has other contents.*npx assetmgr download"):
+            self.bake()
+        self.step("first", "", reads={"a": "asset:pets/old"}, writes=["n.json"])
+        with self.assertRaisesRegex(SystemExit, "may not be used: isDeleted"):
+            self.bake()
+
+    # credits
+
+    def test_credits(self):
+        self.index()
+        self.source("unread").add("unread", "a", [self.repo + "/public/dog.glb"])
+        self.step("look", "from testing import check, done\ncheck('fine', True)\ndone()\n", tests=True, reads={"s": "source:unread/*"})
+        self.recipe["tests"] = {"n": ["look"]}
+        c = credits.credits(self.store, self.finish()[1])
+        self.assertEqual(list(c["credits"]), ["asset:pets/cat", "asset:pets/dog"])   # not what only a test read
+        self.assertEqual({k: c["credits"]["asset:pets/cat"][k] for k in ("maker", "license", "date", "url", "files")},
+                         {"maker": "Ann", "license": "CC0-1.0", "date": "2026-01-02", "url": "https://cat.example", "files": 2})
+        self.assertEqual(c["credits"]["asset:pets/dog"]["aiSourceUrls"], ["https://photo.example"])
+        self.assertEqual(c["gaps"], ["asset:pets/dog: no maker"])   # the tool stands for the address
+        self.index(artist="Bob")
+        id, b = self.finish()
+        self.assertRegex(id, "^x-1-")   # the same files; what is known of them is new
+        self.assertEqual(credits.credits(self.store, b)["gaps"], [])
+        bakes.clean(self.store, everything=True, do=True)
+        self.assertEqual(credits.credits(self.store, b)["gaps"], [])
+
+    def test_credits_of_a_source_and_the_old_bake(self):
+        self.with_source()
+        self.file("public/cities/x/v3/t.bin", "tile")
+        self.step("double", "import job\njob.write('m.json', 1)\n", reads={"n": "product:n", "t": "map:*.bin", "d": "data:cities/{data}/n.json"}, writes=["m.json"])
+        c = credits.credits(self.store, self.finish()[1])
+        self.assertEqual((c["credits"]["source:trees@2026-01"]["maker"], c["credits"]["source:trees@2026-01"]["date"], c["ours"]), ("A city", "2026-01-31", 1))
+        self.assertEqual(c["gaps"], ["public/cities/x/v3/: 1 files of the old bake, whose sources nobody noted"])
+
+    # use
+
+    def here(self):
+        """{path: text} of the game's folder"""
+        root = self.repo + "/game"
+        out = {}
+        for d, _, fs in os.walk(root):
+            for f in fs:
+                with open(os.path.join(d, f)) as h:
+                    out[os.path.relpath(os.path.join(d, f), root)] = h.read()
+        return out
+
+    def two_files(self, names):
+        self.step("double", f"import job\nfor n in {names}:\n    job.write(n, n + str(job.read('n', 'n.json')))\n", reads={"n": "product:n"}, writes=names)
+        return self.finish()[1]
+
+    def test_use_and_back(self):
+        self.file("game/x/m.json", "by hand")
+        self.file("game/x/mine", "stays")
+        before = self.here()
+        first = use.use(self.store, self.two_files(["m.json", "k.json"]), self.repo)
+        self.assertEqual((first["written"], bool(first["saved"])), (2, True))
+        self.assertEqual(self.here(), {"x/m.json": '"m.json1"', "x/k.json": '"k.json1"', "x/mine": "stays"})
+        self.file("port/data/cities/x/n.json", {"n": 2})
+        second = use.use(self.store, self.two_files(["m.json", "l.json"]), self.repo)
+        self.assertEqual((second["written"], second["deleted"], second["saved"]), (2, 1, None))
+        self.assertEqual(self.here(), {"x/m.json": '"m.json2"', "x/l.json": '"l.json2"', "x/mine": "stays"})
+        inode = os.stat(self.repo + "/game/x/m.json").st_ino
+        self.assertEqual(use.use(self.store, self.finish()[1], self.repo)["written"], 0)
+        self.assertEqual(os.stat(self.repo + "/game/x/m.json").st_ino, inode)
+        bakes.clean(self.store, everything=True, do=True)
+        use.back(self.store, "x", self.repo)
+        self.assertEqual(self.here(), before)
+        with self.assertRaisesRegex(SystemExit, "nothing to put back"):
+            use.back(self.store, "x", self.repo)
+
+    def test_use_over_what_somebody_changed(self):
+        use.use(self.store, self.two_files(["m.json", "k.json", "j.json"]), self.repo)
+        for n in ("m", "k"):
+            self.file(f"game/x/{n}.json", "changed")
+        r = use.use(self.store, self.two_files(["m.json"]), self.repo)
+        self.assertTrue(r["saved"])
+        self.assertEqual(self.here(), {"x/m.json": '"m.json1"', "x/k.json": "changed"})   # k is his now
+        use.back(self.store, "x", self.repo)
+        self.assertEqual(self.here(), {"x/m.json": "changed", "x/k.json": "changed", "x/j.json": '"j.json1"'})
+        use.back(self.store, "x", self.repo)
+        self.assertEqual(self.here(), {"x/m.json": "changed", "x/k.json": "changed"})   # nothing was there; what he wrote is not deleted
+
+    def test_use_with_things_in_the_way(self):
+        self.file("game/x", "a file")
+        self.recipe["game"]["n"] = "game/y"
+        self.file("game/y/n.json/deep/er", "a folder")
+        before = self.here()
+        b = self.finish()[1]
+        use.use(self.store, b, self.repo)
+        self.assertEqual(self.here(), {"x/m.json": "2", "y/n.json": "1"})
+        use.back(self.store, "x", self.repo)
+        self.assertEqual(self.here(), before)
+
+    def test_use_that_was_cut_off(self):
+        self.file("game/x/m.json", "by hand")
+        b = self.two_files(["k.json", "m.json"])
+        real, count = use.write, []
+        def write(*a):
+            count.append(1)
+            if len(count) == 2:
+                raise KeyboardInterrupt
+            real(*a)
+        use.write = write
+        self.addCleanup(setattr, use, "write", real)
+        with self.assertRaises(KeyboardInterrupt):
+            use.use(self.store, b, self.repo)
+        use.use(self.store, b, self.repo)
+        self.assertEqual(self.here(), {"x/m.json": '"m.json1"', "x/k.json": '"k.json1"'})
+        while True:
+            try:
+                use.back(self.store, "x", self.repo)
+            except SystemExit:
+                break
+        self.assertEqual(self.here(), {"x/m.json": "by hand"})
+
+    def test_use_stays_in_the_checkout(self):
+        away = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, away)
+        os.symlink(away, self.repo + "/game")
+        b = self.finish()[1]
+        with self.assertRaisesRegex(SystemExit, "leads out of this checkout"):
+            use.use(self.store, b, self.repo)
+        self.assertEqual(os.listdir(away), [])
+        use.use(self.store, b, self.repo, links=True)
+        self.assertEqual(os.listdir(away), ["x"])
+
+    # code by its imports, and packages
+
+    def test_imports_are_found(self):
+        self.file("a.ts", """import { b } from './b.ts'  // import x from './no1.ts'
+/* import './no2.ts' */
+import type { T } from './no3.ts'
+import {
+  c,
+} from "./c"
+import data from './d.json' with { type: 'json' }
+export * from './e.ts'
+export type { U } from './no4.ts'
+import 'node:fs'; import './f.js'
+const s = "import './no5.ts'", r = /['"`]/, g = '**/*.ts', t = `import('./no6.ts') ${ `${{ a: 1 }}` + (await import('./g.ts')).g } './*`
+const h = () => import(/* later */ './sub')
+const n = import(s)
+""")
+        with open(self.repo + "/a.ts") as f:
+            self.assertEqual(imports.named(f.read()), ["./b.ts", "./c", "./d.json", "./e.ts", "./f.js", "./g.ts", "./sub"])
+        for n, text in (("b.ts", "import './a.ts'"), ("c.ts", ""), ("d.json", 1), ("e.ts", ""), ("f.ts", ""), ("g.ts", ""), ("sub/index.ts", "import '../sub/deep.ts'")):
+            self.file(n, text)
+        with self.assertRaisesRegex(SystemExit, "no code file sub/deep.ts, which sub/index.ts imports"):
+            imports.follow(self.repo + "/a.ts", self.repo, self.store)
+        self.file("sub/deep.ts", "")
+        self.assertEqual(imports.follow(self.repo + "/a.ts", self.repo, self.store), ["a.ts", "b.ts", "c.ts", "d.json", "e.ts", "f.ts", "g.ts", "sub/deep.ts", "sub/index.ts"])
+
+    def package(self, place, version, **more):
+        self.file(f"node_modules/{place}/package.json", {"name": place.split("node_modules/")[-1], "version": version, "main": "i.js", **more})
+        self.file(f"node_modules/{place}/i.js", more.pop("text", "exports.v = " + json.dumps(version)))
+
+    def node_step(self, text, **more):
+        self.file("tools/part.ts", "export const by = 3\n")
+        self.step("double", "import fs from 'node:fs'\nimport { by } from '../../../tools/part.ts'\nconst j = JSON.parse(fs.readFileSync(process.env.JOB!, 'utf8'))\n"
+                  f"{text}\nfs.writeFileSync(j.out + '/m.json', JSON.stringify(out))\n", file="main.ts", run=["node", "main.ts"], code=["imports:main.ts"], reads={"n": "product:n"}, writes=["m.json"], **more)
+
+    @unittest.skipUnless(shutil.which("node"), "no node")
+    def test_packages(self):
+        self.package("top", "1.0.0", dependencies={"low": "*"}, optionalDependencies={"absent": "*"}, text="exports.v = require('low').v")
+        self.package("low", "9.0.0")
+        self.package("top/node_modules/low", "2.0.0")
+        self.package("other", "1.0.0")
+        self.node_step("import top from 'top'\nlet other = 'found'\ntry { await import('other') } catch { other = 'not found' }\nconst out = [by, top.v, other]", packages=["top"])
+        self.bake()
+        self.assertEqual(self.made("m", "m.json"), [3, "2.0.0", "not found"])
+        self.assertEqual(self.engine.parts[-1].facts["packages"], {"top": "1.0.0", "top/node_modules/low": "2.0.0"})
+        self.assertEqual(self.ran(), [])
+        self.package("top/node_modules/low", "2.0.1")
+        self.assertEqual(self.ran(), ["m/1-double"])
+        self.assertIn("changed: packages", self.lines[-1])
+        self.file("tools/part.ts", "export const by = 4\n")
+        self.assertEqual(self.ran(), ["m/1-double"])
+        self.assertEqual(self.made("m", "m.json"), [4, "2.0.1", "not found"])
+        self.package("top", "1.0.0", dependencies={"gone": "*"})
+        with self.assertRaisesRegex(SystemExit, "package gone is not in .* top needs it"):
+            self.bake()
+
+    def test_packages_of_the_main_checkout(self):
+        self.package("top", "1.0.0")
+        git = lambda *a: subprocess.run(["git", "-C", self.repo, "-c", "user.name=x", "-c", "user.email=x@x", *a], check=True, capture_output=True)
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "x")
+        git("worktree", "add", "-q", self.repo + "/tree")
+        self.assertEqual(packages.Packages(self.store, self.repo + "/tree").find(["top"]), {"top": "1.0.0"})
 
 
 class Rules(unittest.TestCase):

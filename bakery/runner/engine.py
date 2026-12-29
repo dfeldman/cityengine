@@ -10,7 +10,9 @@ rest is still made, so that one run shows every fault.
 """
 import glob, json, os, shutil, tempfile, time
 
-import room, store as stores
+import imports, room, store as stores
+from inputs import Inputs
+from packages import Packages
 from recipes import WHOLE
 
 FORMAT = 1   # part of every key: raise it when the meaning of job.json changes
@@ -25,10 +27,11 @@ class Part:
     def __init__(self, slot, step, key=None, tree=None, state="", why="", facts=None):
         self.slot, self.step, self.key, self.tree, self.state, self.why, self.facts = slot, step, key, tree, state, why, facts or {}
         self.result = None   # of a test
+        self.origins = {}    # {input: [what stands before its paths among the inputs of the bake]}
 
     def record(self):
         """all that is needed to say how this was made; code, inputs and files are trees of the store"""
-        return {"step": self.step["name"], "key": self.key, "run": self.step["run"], **self.facts, "files": self.tree.hash,
+        return {"step": self.step["name"], "key": self.key, "run": self.step["run"], **self.facts, "from": self.origins, "files": self.tree.hash,
                 **({"result": self.result} if self.result else {})}
 
 
@@ -38,37 +41,12 @@ class Engine:
     def __init__(self, recipes, store, map_name, dry=False, fresh=False, say=print):
         self.recipes, self.store, self.map, self.dry, self.fresh, self.say = recipes, store, map_name, dry, fresh, say
         self.recipe, self.repo = recipes.check(map_name), recipes.repo
-        self.parts, self.inputs, self.done, self.under_way, self.failed = [], {}, {}, [], {}
+        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry)
+        self.packages = Packages(store, self.repo)
+        self.parts, self.done, self.under_way, self.failed, self._code = [], {}, [], {}, {}
         self.last = store.read("last", map_name + ".json") or {}
 
     # inputs
-
-    def roots(self):
-        return {"data": os.path.join(self.repo, "port/data"), "map": os.path.join(self.repo, "public/cities", self.map, "v3")}
-
-    def patterns(self, step, name):
-        spec = step["reads"].get(name, {"from": ""})["from"]
-        return spec if isinstance(spec, list) else [spec]
-
-    def outside(self, spec, where):
-        """files of the checkout, named by pattern: data:regions/*.json (port/data) or map:index.json (the old bake's map)"""
-        patterns = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
-        files, origin = {}, {}
-        for pattern in patterns:
-            kind, _, rest = pattern.partition(":")
-            if kind not in self.roots():
-                raise SystemExit(f"{where}: do not know where {pattern} is")
-            root = self.roots()[kind]
-            optional = rest.endswith("?")
-            rest = rest.rstrip("?").replace("{data}", self.recipe.get("data", "")).replace("{map}", self.map)
-            found = [p for p in sorted(glob.glob(os.path.join(root, rest))) if os.path.isfile(p)]
-            if not found and not optional:
-                raise SystemExit(f"{where}: no file {os.path.relpath(os.path.join(root, rest), self.repo)}")
-            for p in found:
-                name = os.path.relpath(p, root)
-                files[name], origin[name] = self.store.hash_file(p), p
-                self.inputs[os.path.relpath(p, self.repo)] = files[name]
-        return stores.Tree(files, origin)
 
     def read(self, step, given, slot):
         """{input: tree}; None in place of a tree that is not made yet (only in a dry run). `given`: "before" for a step that
@@ -83,23 +61,57 @@ class Engine:
                 elif not spec.get("optional"):
                     raise SystemExit(f"{slot} reads {product}, which no step of this recipe makes")
             else:
-                out[name] = self.outside(spec, slot)
+                out[name] = self.inputs.find(spec, slot)[0]
         return out
+
+    def check(self, only=None):
+        """finds every file of every step that is going to be used, so that a mistake stops the bake before it starts"""
+        products = self.recipe.get("products", {})
+        todo, seen = list(only or [*products, WHOLE]), set()
+        while todo:
+            name = todo.pop(0)
+            if name in seen:
+                continue
+            seen.add(name)
+            for step in map(self.recipes.step, [*products.get(name, []), *self.recipe.get("tests", {}).get(name, [])]):
+                self.code(step)
+                self.packages.find(step.get("packages", []))
+                for spec in step["reads"].values():
+                    if isinstance(spec["from"], str) and spec["from"].startswith("product:"):
+                        todo.append(spec["from"][8:])
+                    else:
+                        self.inputs.find(spec, f"step {step['name']}")
 
     # code
 
     def code(self, step):
-        """the step's files by their place in the checkout: beside step.json, `repo:` from its top, `lib:` from bakery/lib"""
+        """the step's files by their place in the checkout: beside step.json, `repo:` from its top, `lib:` from bakery/lib;
+        with `imports:` before that: the file and all it imports"""
+        if step["name"] in self._code:
+            return self._code[step["name"]]
         files = {}
+        bases = {"repo": self.repo, "lib": os.path.join(os.path.dirname(self.recipes.steps_folder), "lib")}
         given = ["lib:job.py"] + (["lib:testing.py"] if step.get("tests") else [])
         for pattern in [*step["code"], *given]:
-            base = {"repo": self.repo, "lib": os.path.join(os.path.dirname(self.recipes.steps_folder), "lib")}[pattern.split(":")[0]] if ":" in pattern else step["folder"]
-            found = sorted(glob.glob(os.path.join(base, pattern.split(":")[-1])))
+            *kinds, rest = pattern.split(":")
+            follow = kinds[:1] == ["imports"]
+            place = kinds[follow:]
+            if len(place) > 1 or place and place[0] not in bases:
+                raise SystemExit(f"step {step['name']}: do not know where the code {pattern} is")
+            path = os.path.normpath(os.path.join(bases[place[0]] if place else step["folder"], rest))
+            if follow:
+                try:
+                    files.update({n: os.path.join(self.repo, n) for n in imports.follow(path, self.repo, self.store)})
+                except SystemExit as e:
+                    raise SystemExit(f"step {step['name']}: {e}")
+                continue
+            found = sorted(glob.glob(path))
             if not found:
                 raise SystemExit(f"step {step['name']}: no code file {pattern}")
             for p in found:
                 files[os.path.relpath(p, self.repo)] = p
-        return stores.Tree({n: self.store.hash_file(p) for n, p in files.items()}, files)
+        self._code[step["name"]] = stores.Tree({n: self.store.hash_file(p) for n, p in files.items()}, files)
+        return self._code[step["name"]]
 
     # steps
 
@@ -142,12 +154,14 @@ class Engine:
         program = room.tool(step["run"][0])
         facts = {"code": code.hash, "program": program[1], "parameters": self.recipes.params(step, self.recipe),
                  "inputs": {k: t.hash if t is not None else None for k, t in inputs.items()}}
+        if step.get("packages"):
+            facts["packages"] = self.packages.find(step["packages"])
         if any(t is None for t in inputs.values()):
             return self.note(Part(slot, step, None, None, "perhaps", "waits for " + ", ".join(k for k, t in inputs.items() if t is None)))
         if not self.dry:   # what the record of a bake points to
-            self.store.keep(code, contents=True)
-            for name, t in inputs.items():
-                self.store.keep(t, contents=all(p.startswith("data:") for p in self.patterns(step, name)))
+            self.store.keep(code, contents=self.repo)
+            for t in inputs.values():
+                self.store.keep(t, contents=self.inputs.roots()["data"])
         key = stores.hash_json({"format": FORMAT, "step": step["name"], "run": step["run"], "writes": step["writes"], "path": step.get("path", []), **facts})
         made = None if self.fresh else self.store.action(key)
         if made:
@@ -161,6 +175,7 @@ class Engine:
 
     def note(self, part):
         self.parts.append(part)
+        part.origins = {k: self.inputs.find(spec, part.slot)[1] for k, spec in part.step["reads"].items() if not str(spec["from"]).startswith("product:")}
         if self.dry or part.state != "stored":
             self.say(f"  {part.state:8} {part.slot}" + (f"  ({part.why})" if part.why else ""))
         return part
@@ -169,7 +184,7 @@ class Engine:
         old = self.last.get(slot)
         if not old:
             return "new"
-        changed = [k for k in ("code", "program", "parameters") if old.get(k) != facts[k]]
+        changed = [k for k in ("code", "program", "parameters", "packages") if old.get(k) != facts.get(k)]
         changed += [k for k in facts["inputs"] if old.get("inputs", {}).get(k) != facts["inputs"][k]]
         return "changed: " + ", ".join(changed) if changed else "its result is gone or damaged"
 
@@ -183,6 +198,8 @@ class Engine:
                 self.store.lay_out(code, os.path.join(work, "code"))
             except stores.Damaged as e:
                 raise Failed(f"{slot}: {e}")
+            if step.get("packages"):
+                self.packages.lay_out(step["packages"], os.path.join(work, "code"))
             out = os.path.join(work, "out")
             os.makedirs(out)
             job = {"in": {n: os.path.join(work, "in", n) for n in inputs}, "params": facts["parameters"], "out": out}
@@ -219,6 +236,7 @@ class Engine:
 
     def all(self, only=None):
         """everything that can be made; then says what failed"""
+        self.check(only)
         faults = []
         for name in only or self.recipe.get("products", {}):
             try:

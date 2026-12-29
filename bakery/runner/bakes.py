@@ -3,7 +3,8 @@
 The ID is the map, a running number and the start of a hash over the files and the inputs: vienna-43-7f3a9c21. The same files
 from the same inputs are the same bake and get no new ID. bakes/<id>.json never changes. How it was made stands in
 bakes/<id>.made.jsonl: each step with its code, programs, parameters and input files, all with hashes; a new line when the same
-files came out of other code. Both are kept for good, also when the files themselves are cleaned away.
+files came out of other code, or when what is known of a source or an asset (maker, licence ...) was written down anew: `origins`
+names a content of the store with all of that as it was at the time. Both are kept for good, also when the files themselves are cleaned away.
 """
 import datetime, filecmp, json, os, re, shutil, subprocess
 
@@ -24,7 +25,7 @@ def finish(engine):
             if path in files:
                 raise SystemExit(f"two products make {path}")
             files[path] = h
-    files, inputs = dict(sorted(files.items())), dict(sorted(engine.inputs.items()))
+    files, inputs = dict(sorted(files.items())), dict(sorted(engine.inputs.used.items()))
     whole = stores.hash_json({"map": engine.map, "files": files, "inputs": inputs})
     known = [i for i in ids(s) if ID.match(i)[1] == engine.map]
     id = next((i for i in known if s.read("bakes", i + ".json")["hash"] == whole), None)
@@ -32,12 +33,13 @@ def finish(engine):
         id = f"{engine.map}-{max([int(ID.match(i)[2]) for i in known], default=0) + 1}-{whole[:8]}"
         s.write({"id": id, "map": engine.map, "hash": whole, "files": files, "inputs": inputs,
                  "intermediates": sorted(set(engine.done) - set(engine.recipe.get("game", {})))}, "bakes", id + ".json")
+    origins = s.put_json(engine.inputs.origins)
     steps = {p.slot: p.record() for p in engine.parts}
     log = s.path("bakes", id + ".made.jsonl")
     before = makings(s, id)[-1] if os.path.exists(log) else None
-    if not before or before["steps"] != steps:
+    if not before or (before["steps"], before.get("origins")) != (steps, origins):
         made = {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "commit": git(engine.repo, "rev-parse", "HEAD"),
-                "uncommitted": bool(git(engine.repo, "status", "--porcelain", "--", "bakery", "port/data", "port/tools/postbake")), "steps": steps}
+                "uncommitted": bool(git(engine.repo, "status", "--porcelain", "--", "bakery", "port/data", "port/tools/postbake")), "origins": origins, "steps": steps}
         with open(log, "a", encoding="utf-8") as f:
             f.write(json.dumps(made, ensure_ascii=False) + "\n")
     s.write(id, "current", engine.map)
@@ -78,15 +80,22 @@ def trace(store, bake):
     made = makings(store, bake["id"])[-1]
     steps = {slot: {**s, "code": store.tree(s["code"]), "files": store.tree(s["files"]), "inputs": {k: store.tree(h) for k, h in s["inputs"].items()}}
              for slot, s in made["steps"].items()}
-    return {"id": bake["id"], "map": bake["map"], **{k: made[k] for k in ("at", "commit", "uncommitted")}, "files": bake["files"], "inputs": bake["inputs"], "steps": steps}
+    origins = store.tree(made["origins"]) if made.get("origins") else None
+    return {"id": bake["id"], "map": bake["map"], **{k: made[k] for k in ("at", "commit", "uncommitted")}, "files": bake["files"], "inputs": bake["inputs"], "origins": origins, "steps": steps}
 
 
 def makers(record, path):
     """the steps behind one file of the game, the one that wrote it first; then the tests of what they made"""
-    h, out = record["files"].get(path), []
+    h = record["files"].get(path)
     if not h:
         raise SystemExit(f"{record['id']} has no file {path}")
-    todo = [slot for slot, s in record["steps"].items() if h in s["files"].values() and "result" not in s][-1:]
+    out = behind(record, [slot for slot, s in record["steps"].items() if h in s["files"].values() and "result" not in s][-1:])
+    return out + [o for o, s in record["steps"].items() if "result" in s and any(record["steps"][x]["files"] == s["inputs"].get("tested") for x in out)]
+
+
+def behind(record, slots):
+    """these steps and all that made what they read"""
+    todo, out = list(slots), []
     while todo:
         slot = todo.pop(0)
         if slot in out:
@@ -94,7 +103,7 @@ def makers(record, path):
         out.append(slot)
         for tree in record["steps"][slot]["inputs"].values():
             todo += [o for o, s in record["steps"].items() if s["files"] == tree and "result" not in s]
-    return out + [o for o, s in record["steps"].items() if "result" in s and any(record["steps"][x]["files"] == s["inputs"].get("tested") for x in out)]
+    return out
 
 
 def differences(a, b):
@@ -110,12 +119,13 @@ def lay(store, bake, folder):
 
 def clean(store, everything=False, do=False):
     """Deletes intermediates: results that no current bake uses (everything: all results), and the files of older bakes.
-    The record of every bake stays, with the lists and the code it names.
+    The record of every bake stays, with the lists and the code it names. kept/ is not even looked at.
     Returns (files, bytes, what it does not know and left alone)."""
     current = {store.read("current", m) for m in os.listdir(store.path("current"))}
     keys, needed = set(), set()
     for id in ids(store):
         made = makings(store, id)
+        needed |= {m["origins"] for m in made if m.get("origins")}
         for s in (s for m in made for s in m["steps"].values()):
             needed |= {s["code"], s["files"], *s["inputs"].values(), *store.tree(s["code"]).values()}
         needed |= {h for p, h in store.read("bakes", id + ".json")["inputs"].items() if p.startswith("port/data/")}

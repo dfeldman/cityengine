@@ -10,13 +10,15 @@ A recipe, bakery/recipes/<map>.json:
 
 A step, bakery/steps/<name>/step.json: README.md, "A step".
 """
-import glob, json, os
+import glob, json, os, re
 
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
 RECIPE_KEYS = {"extends", "data", "products", "tests", "params", "game"}
-STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests"}
+STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
+KINDS = ("data", "map", "product", "source", "asset")   # of what a step can read: inputs.py, and engine.py for products
+PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
 TYPES = {"number": (int, float), "string": str, "boolean": bool, "list": list, "object": dict}
 
 
@@ -87,7 +89,27 @@ class Recipes:
             raise SystemExit(f"step {name}: its file says \"{s.get('name')}\"")
         s["folder"] = os.path.dirname(path)
         s["reads"] = {k: v if isinstance(v, dict) else {"from": v} for k, v in s.get("reads", {}).items()}
+        for k, spec in s["reads"].items():
+            self._check_read(f"step {name}: {k}", spec)
+        packages = s.get("packages", [])
+        if not isinstance(packages, list) or not all(isinstance(p, str) and PACKAGE.fullmatch(p) for p in packages):
+            raise SystemExit(f"step {name}: \"packages\" must be a list of names of Node packages")
         return s
+
+    def _check_read(self, where, spec):
+        if bad := set(spec) - {"from", "optional", "files"}:
+            raise SystemExit(f"{where}: unknown {', '.join(sorted(bad))}")
+        given = spec.get("from")
+        for p in given if isinstance(given, list) and given else [given]:
+            kind, _, rest = p.partition(":") if isinstance(p, str) else ("", "", "")
+            if kind not in KINDS or not rest:
+                raise SystemExit(f"{where}: do not know where {p} is ({', '.join(k + ':' for k in KINDS)})")
+            if kind == "product" and isinstance(given, list):
+                raise SystemExit(f"{where}: a product must be an input of its own")
+            if kind in ("source", "asset") and not all(rest.partition("/")[::2]):
+                raise SystemExit(f"{where}: {p} must be {'source:NAME/PATTERN' if kind == 'source' else 'asset:INDEX/ID or asset:INDEX/*'}")
+        if "files" in spec and (spec["files"] not in ("all", "prod", "source") or not all(p.startswith("asset:") for p in (given if isinstance(given, list) else [given]))):
+            raise SystemExit(f"{where}: \"files\" is for assets, and is all, prod or source")
 
     def params(self, step, recipe):
         """the step's own values with the recipe's over them; an unknown name or a wrong type is a mistake"""

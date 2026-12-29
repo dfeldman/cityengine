@@ -8,13 +8,21 @@
   bake tests BAKE           what was tested, and what was found
   bake trace BAKE           each step, its version, settings and input files
   bake trace BAKE FILE      the same for one file of the game       --json: the whole record, every file with its hash
+  bake credits BAKE [--json]          who made what it was made from; fails if anything lacks a maker, licence, date or address
 
-MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Nothing here writes into the game's folders but `lay`,
-into the folder you name. The store is ~/city-store (or CITY_STORE).
+  bake use BAKE             puts its files where the game reads them; what was there before is kept
+  bake use --back MAP       puts back what was there           --through-links: also where a linked folder leads out of the checkout
+
+  bake source               the sources, and which snapshot is in use
+  bake source add NAME SNAPSHOT PATH... [--accessed DATE] [--more]    takes files or folders into the store, for good
+  bake source check [NAME]  reads all of it again: is everything there, and whole?
+
+MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Only `use` writes into the game's folders, and `lay` into
+the folder you name. The store is ~/city-store (or CITY_STORE).
 """
 import json, os, sys, time
 
-import bakes, engine as engines, recipes as recipe_files, store as stores
+import bakes, credits, engine as engines, recipes as recipe_files, sources, store as stores, use
 
 
 FEW = 12   # files of a list that `trace` prints
@@ -79,6 +87,44 @@ def show_trace(store, name, path=None):
                 print(f"    and {len(files) - FEW} more (--json)")
 
 
+def source(all, args):
+    word, *rest = args or ["list"]
+    if word == "add":
+        accessed, more = take(rest, "--accessed", True), bool(take(rest, "--more"))
+        if len(rest) < 3 or any(r.startswith("--") for r in rest):
+            raise SystemExit("bake source add NAME SNAPSHOT PATH... [--accessed DATE] [--more]")
+        name, shot, *paths = rest
+        o = all.add(name, shot, paths, accessed, more)
+        s = o["snapshots"][shot]
+        print(f"{name}@{shot}: {s['files']} files, {s['bytes'] / 1e6:.1f} MB, accessed {s['accessed']}")
+        if o["use"] != shot:
+            print(f"  {o['use']} is still the one in use: change \"use\" in {all.path(name)}")
+        return 0
+    if word not in ("list", "check") or len(rest) > (word == "check"):
+        raise SystemExit(f"bake source: do not understand {' '.join(args)}")
+    bad = 0
+    for name in rest or all.names():
+        o = all.read(name)
+        if word == "list":
+            print(f"{name:32} {o.get('use') or 'nothing in use':14} {o['license']:16} {o['maker']}")
+        else:
+            faults = all.check(name)
+            print(f"{name}: {', '.join(o.get('snapshots', {})) or 'no snapshots'}")
+            listed([(f"{shot}/{path}", what) for shot, path, what in faults], "all there and whole")
+            bad += bool(faults)
+    return 1 if bad else 0
+
+
+def put_to_use(store, repo, rest):
+    links, to_back = bool(take(rest, "--through-links")), bool(take(rest, "--back"))
+    (name,) = rest
+    b = None if to_back else bakes.get(store, name)
+    r = use.back(store, name, repo, links) if to_back else use.use(store, b, repo, links)
+    print(f"{name + ' as it was before' if to_back else b['id']}: {r['written']} files written, {r['deleted']} deleted, {r['same']} were right already")
+    if r["saved"]:
+        print(f"  what was there is kept; the list: {r['saved']}")
+
+
 def main(args):
     if not args or args[0] in ("-h", "--help", "help"):
         print(__doc__.strip())
@@ -96,7 +142,8 @@ def main(args):
             return 0
         with store.lock():
             if word == "maps":
-                print("\n".join(recipes.names()))
+                for m in recipes.names():
+                    print(f"{m:20} data of {recipes.recipe(m)['data']:18} current bake: {store.read('current', m) or 'none'}")
             elif word == "plan":
                 for m in maps(recipes, *rest):
                     print(m)
@@ -128,6 +175,15 @@ def main(args):
                     listed(rows, "all the same")
                     bad += bool(rows)
                 return 1 if bad else 0
+            elif word == "credits":
+                as_json = take(rest, "--json")
+                c = credits.credits(store, bakes.get(store, *rest))
+                print(json.dumps(c, ensure_ascii=False, indent=1)) if as_json else credits.show(c)
+                return 1 if c["gaps"] else 0
+            elif word == "source":
+                return source(sources.Sources(store, recipes.repo), rest)
+            elif word == "use":
+                put_to_use(store, recipes.repo, rest)
             elif word == "lay":
                 name, folder = rest
                 b = bakes.get(store, name)
@@ -138,6 +194,8 @@ def main(args):
                 if rest:
                     raise SystemExit(f"do not understand: {' '.join(rest)}")
                 return bake(recipes, store, word, to, fresh)
+    except stores.Damaged as e:
+        raise SystemExit(str(e))
     except (TypeError, ValueError) as e:
         if "argument" in str(e) or "unpack" in str(e):
             raise SystemExit(f"bake {word}: wrong number of names\n\n{__doc__.strip()}")
