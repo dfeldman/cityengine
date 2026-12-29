@@ -1,6 +1,6 @@
 # Tokens per helper, city modules refactor
 
-Taken 2026-12-29 09:46, from the start of the work (28 December, 23:23). Helpers still running are counted so far. Made by `port/tools/helper-tokens.py`.
+Taken 2026-12-29 10:30, from the start of the work (28 December, 23:23). Made by `port/tools/helper-tokens.py`.
 
 | Helper | Replies | Tool calls | Fresh input | Written to cache | Read from cache | Output | Largest context |
 |---|---|---|---|---|---|---|---|
@@ -22,8 +22,10 @@ Taken 2026-12-29 09:46, from the start of the work (28 December, 23:23). Helpers
 | Proof: Montreal and Tokyo by data only | 46 | 62 | 0 k | 189 k | 5.99 M | 40 k | 193 k |
 | Finish city checks and small tables | 129 | 153 | 0 k | 453 k | 16.60 M | 116 k | 216 k |
 | Few landmarks, one list, tower rows | 87 | 103 | 0 k | 315 k | 8.98 M | 79 k | 217 k |
-| Merge, then city-free tools | 87 | 104 | 0 k | 312 k | 9.24 M | 73 k | 215 k |
+| Merge, then city-free tools | 94 | 110 | 0 k | 318 k | 9.99 M | 76 k | 215 k |
 | Same-named types across files (ODR) | 79 | 85 | 0 k | 178 k | 9.96 M | 52 k | 181 k |
-| Declared file lists for packs | 19 | 30 | 0 k | 176 k | 1.75 M | 22 k | 180 k |
-| (main session) | 94 | 77 | 0 k | 404 k | 17.10 M | 57 k | 286 k |
-| **All** | | | 3 k | 5.66 M | 185.32 M | 1.35 M | |
+| Declared file lists for packs | 71 | 89 | 0 k | 391 k | 9.07 M | 88 k | 210 k |
+| Full test run after the refactor | 7 | 6 | 0 k | 24 k | 123 k | 3 k | 24 k |
+| Web version from declared files | 24 | 33 | 0 k | 140 k | 2.14 M | 24 k | 144 k |
+| (main session) | 144 | 127 | 0 k | 497 k | 33.63 M | 90 k | 379 k |
+| **All** | | | 4 k | 6.14 M | 212.18 M | 1.48 M | |
