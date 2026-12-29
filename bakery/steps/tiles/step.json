@@ -7,7 +7,7 @@
     "walls": ["product:walls"],
     "furniture": "product:furniture/furniture.json",
     "name-plates": "product:name-plates/landmarks.json",
-    "sports-grounds": "product:courts/courts.json",
+    "sports-grounds": "product:sports-grounds/courts.json",
     "named-places": "product:named-places/pois.json"
   },
   "writes": ["index.json", "terrain.bin", "*_*.json"],

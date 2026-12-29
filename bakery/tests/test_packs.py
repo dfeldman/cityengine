@@ -64,6 +64,21 @@ class Kitchen(unittest.TestCase):
         self.engine.all()
         return bakes.finish(self.engine)[1]
 
+    def test_a_file_of_each_map(self):
+        self.file("bakery/steps/all/step.json", {"name": "all", "does": "a test", "reads": {"words": "baked:" + POST.replace("/x/", "/{map}/") + "words.json"}, "writes": ["all.json"],
+                                                 "run": ["python3", "main.py"], "code": ["main.py"]})
+        self.file("bakery/steps/all/main.py", f"import job\njob.write('all.json', job.read('words', '{POST}words.json')['from'])\n")
+        self.file("bakery/recipes/shared.json", {"maps": {"x": {}}, "products": {"all": ["all"]}, "game": {"all": "public"}})
+        said = lambda: self.store.tree(self.bake("shared")["files"]["public/all.json"])
+        self.assertEqual(said(), "the checkout")
+        self.assertIn(POST + "words.json", self.engine.inputs.used)
+        self.bake("x")
+        self.assertEqual(said(), "a bake")
+        self.assertTrue([p for p in self.engine.inputs.used if p.startswith("bake:x-1-") and p.endswith("words.json")])
+        self.file("port/data/cities/x/city.json", {"name": "Y"})
+        with self.assertRaisesRegex(SystemExit, "bake x first"):
+            self.bake("shared")
+
     def index(self, bake):
         with open(self.store.object(bake["files"]["port/build/site/packs/index.json"])) as f:
             return {p["id"]: p for p in json.load(f)["packs"]}

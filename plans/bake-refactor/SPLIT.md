@@ -19,7 +19,7 @@ After every cut `tools/bake.ts` is not touched: the code is **copied into `baker
 
 **The edge of the step in A**: `bake()` for one city, without audit and far city. The far city, the audits, `where.json` and the city list are steps of their own; Blender's signs are made assets. The bake ID and date are not known inside a step: they are written by the runner's record, and the step puts fixed values. Every switch from the environment keeps its default as a named constant or parameter. A missing download, also one that is "less data" or silent today, is an error unless the recipe says the map has none. The two city-data fetchers for San Francisco keep a short answer for good after failed requests: check those two downloads for completeness before they are pinned.
 
-**B as it stands** (split recipes; `standard.json` still has the old step): `city` writes the finished city in parts (`bakery/lib/bake/parts.ts` lists them), and `named-places` (the first leaf of C), `tiles`, `ride-graphs` and `river` read only the parts they need. A list that becomes a leaf's own moves from `city` to `LEAVES` in parts.ts, and what the leaf needs is handed on as candidates, before any choice is made (`HANDED`).
+**B as it stands**: `city` writes the finished city in parts (`bakery/lib/bake/parts.ts` lists them), and `named-places` (the first leaf of C), `tiles`, `ride-graphs` and `river` read only the parts they need. A list that becomes a leaf's own moves from `city` to `LEAVES` in parts.ts, and what the leaf needs is handed on as candidates, before any choice is made (`HANDED`).
 
 **C as it stands**: `ground-measured` (elevation tiles, lidar where the recipe adds it) comes before `city`; `plants`, `walls`, `furniture`, `name-plates` and `sports-grounds` after it, `tiles` reads them all. Each is a list of passes like `city`, with its own table (`bakery/lib/bake/<step>/passes.ts`) and its own `pass-changes`: a change for a pass that moved goes to the step that has it now. The name of the map stands only at `ground-measured`; the others get it from their files. A new source of heights is a step that writes the same four files (`ground-measured/files.ts`).
 
@@ -61,7 +61,13 @@ Left for later: tables of single places in `tools/` (authored ways, closed bridg
 
 ## Test areas
 
-`cite-mini`, `sf-mini` and `sausalito-mini` for every cut; `bercy-mini`, `porte-versailles-mini`, `versailles-mini` before a cut is called done; both cities at the end of B, D and F. Each test area gets a recipe that extends its city's.
+`cite-mini`, `sf-mini` and `sausalito-mini` for every cut; `bercy-mini`, `porte-versailles-mini`, `versailles-mini` before a cut is called done; both cities at the end of B, D and F. Each test area gets a recipe that extends its city's; the last three have none yet.
+
+## The switch
+
+Done: the recipes `standard`, `paris-centre`, `san-francisco` and the test areas are the split ones, the closed step of cut A is gone. Comparisons with the old bake go against `tools/bake.ts` itself. `plain-mini` is the test that the standard passes alone make a city. How a map is made, the list of steps and how a city adds a pass: `bakery/README.md`.
+
+Open: `index.json` carries a stamp over the tiles, `index.json` and `terrain.bin` only, as in cut B. The old browser game puts it into the addresses of `ride-*`, `farmass.bin` and `river.json`, so a change in one of these alone is not fetched anew by a browser that has the old one. A last step cannot simply set it: `far-city` and all later steps read `index.json` and would run again or go in a circle; and `index.json` would no longer be the same file as before.
 
 ## Everything that is not a city's tiles
 

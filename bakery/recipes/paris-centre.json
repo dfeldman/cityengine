@@ -1,1 +1,59 @@
-{"extends": "standard", "data": "paris-centre", "params": {"old-bake": {"map": "paris-centre"}}}
+{
+  "_": "All that is special about this city is here: passes for what its surveys know, parameters, and data/cities/paris-centre/fixes.",
+  "extends": "standard", "data": "paris-centre",
+  "products": {"river": ["river"], "upper": ["upper"], "setts": ["setts"], "building-labels": ["building-labels"]},
+  "game": {"river": "public/cities/{map}/v3", "upper": "port/assets/upper"},
+  "params": {
+    "ground-measured": {"map": "paris-centre", "pass-changes": {"1-city": [{"after": "survey", "add": ["lidar"]}]}},
+    "city": {
+      "raised-approaches": true,
+      "bridges-clear-rails": false,
+      "disused-rails": true,
+      "storey-height": 3.1,
+      "paving-stones-are-setts": true,
+      "cobbled-service-roads": "^Port (de|du|des|d') ",
+      "islands": "data/islands/paris.json",
+      "pass-changes": {"1-city": [
+        {"after": "place", "add": ["river-band"]},
+        {"after": "streets", "add": ["records-from-survey"]},
+        {"after": "street-widths", "add": ["parking-lanes-from-kerb"]},
+        {"after": "buildings-checked", "add": ["buildings-from-footprints", "lean-to-roofs"]},
+        {"replace": "rails", "with": ["rails-any-level"]},
+        {"after": "hand-levels", "add": ["lower-quays"]},
+        {"after": "datum", "add": ["raised-slabs"]},
+        {"after": "fine-tiles", "add": ["fine-ground-at-rails", "quay-detail", "bridge-ends"]},
+        {"after": "ground-model", "add": ["funiculars-straight"]},
+        {"after": "covers", "add": ["cycle-lanes-into-bridges", "bridgeheads", "overpasses"]},
+        {"after": "bridges", "add": ["foot-decks-from-survey", "listed-walkways"]},
+        {"after": "deck-ends", "add": ["stairs-at-deck-ends", "deck-clearance"]},
+        {"after": "tunnels", "add": ["lids-over-underpasses"]},
+        {"replace": "rail-levels", "with": ["rail-levels-by-ground"]},
+        {"after": "surface-ways", "add": ["no-walks-on-tracks"]},
+        {"after": "buildings-inside-others", "add": ["public-buildings"]},
+        {"after": "floating-parts", "add": ["arcades"]},
+        {"after": "deck-zones", "add": ["multilevel"]},
+        {"after": "trench-walls", "add": ["buildings-under-decks"]},
+        {"after": "bridge-outlines", "add": ["bridges-cleared"]}
+      ]}
+    },
+    "plants": {"trees-per-km2": 2000, "pass-changes": {"1-city": [{"after": "place", "add": ["gardens"]}]}},
+    "walls": {"pass-changes": {"1-city": [{"after": "walls", "add": ["park-railings"]}]}},
+    "ride-graphs": {"garden-walks": true},
+    "river": {"name": "Seine", "skip": "Petit-Pont|Double|Saint-Michel|Archevêché|Tournelle|Saint-Louis|Morland"},
+    "foot-low": {
+      "_": "Today's list from port/data, not a new one: the generator drops a group of 11 ways at about 48.8699,2.3667, because it would rise 0.31 m against a limit of 0.30.",
+      "take": "list"
+    },
+    "upper": {"at": [[48.860621, 2.2912, 110]]},
+    "places": {"from-steps": ["courts", "zoo-herds", "setts", "building-labels"]},
+    "courts": {"box": [2.215, 48.785, 2.445, 48.936]},
+    "building-labels": {"old_town": "paris"},
+    "setts": {
+      "box": [2.07, 48.78, 2.42, 48.92], "lat": 48.86, "honour_west_of": 2.2,
+      "kinds": {
+        "Cour d'Honneur": 4, "Cour Royale": 4, "Place d'Armes": 4, "Esplanade du Grand Trianon": 4, "Place du Musée du Louvre": 2, "Cour Carrée": 2,
+        "Place de la Concorde": 0, "Place Vendôme": 3, "Place du Tertre": 1, "Place Georges Pompidou": 0, "Place de la Sorbonne": 2, "Place Dauphine": 1
+      }
+    }
+  }
+}

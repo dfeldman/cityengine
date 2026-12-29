@@ -1,12 +1,14 @@
-"""Tests of what is new round the old bake: a download that is not there stops the step, and its lists of hand-made data are whole.
-Run: python3 bakery/tests/test_old_bake.py
+"""Tests of the downloads of a map: one that is not there stops the step, and every step that reads them is known to tools/downloads.py.
+Run: python3 bakery/tests/test_downloads.py
 """
-import glob, json, os, shutil, subprocess, sys, tempfile, unittest
+import glob, json, os, re, shutil, subprocess, sys, tempfile, unittest
 
 sys.dont_write_bytecode = True
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
-STEP = os.path.join(BAKERY, "steps/old-bake")
+LIB = os.path.join(BAKERY, "lib/bake")
+sys.path[:0] = [BAKERY + "/runner", BAKERY + "/tools"]
+import downloads, recipes
 
 # as the fetchers of tools/ do it: look for the file, then ask the network; and as bake.ts catches what comes of it
 ASK = """
@@ -26,10 +28,10 @@ class Downloads(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.dir)
-        self.step = self.dir + "/bakery/steps/old-bake"
+        self.step = self.dir + "/bakery/lib/bake"
         os.makedirs(self.step)
         for f in ("downloads.ts", "downloads.json"):
-            shutil.copy(f"{STEP}/{f}", self.step)
+            shutil.copy(f"{LIB}/{f}", self.step)
         with open(self.step + "/ask.ts", "w") as f:
             f.write(ASK)
         os.makedirs(self.dir + "/osm/x")
@@ -65,9 +67,30 @@ class HandData(unittest.TestCase):
         names = lambda p: {os.path.basename(f) for f in glob.glob(f"{REPO}/public/landmarks/{p}")}
         self.assertEqual({n for n in names("*.json") - names("*[!e].json") if not n.endswith(".where.json")}, set())
 
-    def test_every_source_is_read(self):
-        with open(STEP + "/downloads.json") as f, open(STEP + "/step.json") as g:
-            self.assertEqual(set(json.load(f)), {k for k, v in json.load(g)["reads"].items() if str(v).startswith("source:") or "source:" in json.dumps(v)})
+
+
+class Asking(unittest.TestCase):
+    """which steps downloads.py runs"""
+    def test_every_step_that_reads_downloads_after_those_it_needs(self):
+        with open(LIB + "/downloads.json") as f:
+            table = json.load(f)
+        r = recipes.Recipes()
+        for name in r.names():
+            recipe = r.check(name)
+            engine = type("Dry", (), {"recipe": recipe, "recipes": r, "reads": staticmethod(lambda step: step["reads"])})
+            order = [step["name"] for step, _ in downloads.asking(engine, table)]
+            used = {s for chain in recipe["products"].values() for s in chain}
+            self.assertEqual({s for s in used if "/{map}/" in json.dumps(r.step(s)["reads"])} - set(order), set(), name)
+            self.assertLess(order.index("ground-measured"), order.index("city"), name)
+            self.assertLess(order.index("city"), order.index("plants"), name)
+
+    def test_every_source_of_the_table_is_read_and_no_other(self):
+        with open(LIB + "/downloads.json") as f:
+            table = set(json.load(f))
+        r, read = recipes.Recipes(), set()
+        for name in os.listdir(os.path.join(BAKERY, "steps")):
+            read |= set(re.findall(r"source:([\w-]+)/\{map\}/", json.dumps(r.step(name)["reads"])))
+        self.assertEqual(read, table)
 
 
 if __name__ == "__main__":

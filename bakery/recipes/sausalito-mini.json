@@ -1,1 +1,2 @@
-{"extends": "san-francisco", "params": {"old-bake": {"map": "sausalito-mini", "without": ["usgs-lidar"]}}}
+{"extends": "san-francisco",
+ "params": {"ground-measured": {"map": "sausalito-mini"}, "city": {"without": ["usgs-lidar"], "ponds": ""}, "plants": {"pass-changes": {"2-map": [{"drop": ["street-trees-from-register"]}]}}}}

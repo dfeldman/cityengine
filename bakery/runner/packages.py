@@ -8,16 +8,21 @@ import store as stores
 NOT_TAKEN = ("node_modules", ".git")
 
 
+def main(repo):
+    """the main checkout, when this is a worktree of it"""
+    git = subprocess.run(["git", "-C", repo, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
+    return os.path.dirname(os.path.realpath(os.path.join(repo, git))) if git else os.path.realpath(repo)
+
+
 def home(repo):
     """the node_modules to take from"""
     own = os.path.join(repo, "node_modules")
     if os.path.isdir(own):
         return own
-    git = subprocess.run(["git", "-C", repo, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-    main = os.path.join(os.path.dirname(os.path.realpath(os.path.join(repo, git))), "node_modules") if git else ""
-    if not os.path.isdir(main):
+    other = os.path.join(main(repo), "node_modules")
+    if not os.path.isdir(other):
         raise SystemExit(f"no node_modules in {repo}: npm install")
-    return main
+    return other
 
 
 def lookup(root, inside, name):

@@ -3,6 +3,12 @@
 # by-hand: bridges somebody looked up, "id | lat,lon | kind | height | width | rail | ...", of any city; those on a tile of this map count.
 import math, os
 import job, planner
+if job.params["take"] not in ("made", "list"):
+    raise SystemExit(f"\"take\" is made or list, not {job.params['take']}")
+if job.params["take"] == "list":
+    (city,) = os.listdir(os.path.join(job.folder("list"), "cities"))   # (it holds one single city)
+    job.write("foot-low.json", {k: v for k, v in job.read("list", f"cities/{city}/places/foot-low.json").items() if not k.startswith("_")})
+    raise SystemExit
 
 index, profile = job.read("map", "index.json"), job.read("profile", "profile.json")
 map_name, origin, tile = index["id"], index["origin"], index["tile"]

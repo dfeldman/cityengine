@@ -5,8 +5,10 @@
     "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
     "profile": "product:profile",
     "places": "product:places",
-    "by-hand": "data:bridges-*.txt"
+    "by-hand": "data:bridges-*.txt",
+    "list": "data:cities/{data}/places/foot-low.json?"
   },
+  "params": {"take": {"type": "string", "default": "made", "does": "`made`: from the map; `list`: the list in port/data, as it is"}},
   "writes": ["foot-low.json"],
   "run": ["python3", "main.py"],
   "code": ["main.py", "lib:planner.py", "includes:repo:port/tests/foot_low_make.cpp", "repo:port/tune/*.conf",

@@ -6,6 +6,7 @@
     "profile": "product:profile",
     "words": "product:words",
     "places": "product:places",
+    "foot-low": "product:foot-low",
     "lidar": "source:ign-lidar-fine/*.tif"
   },
   "writes": ["*.bin"],

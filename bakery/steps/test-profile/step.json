@@ -3,6 +3,7 @@
   "does": "The profile has what the game cannot do without, and names exactly the lists of places that are there.",
   "tests": true,
   "reads": {"places": {"from": "product:places", "optional": true}},
+  "params": {"later": {"type": "list", "default": [], "does": "lists of places that a later step makes, as for the step `profile`"}},
   "run": ["python3", "main.py"],
   "code": ["main.py"]
 }

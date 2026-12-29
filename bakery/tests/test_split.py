@@ -1,4 +1,4 @@
-"""Tests of the old bake cut into steps: the parts of a city survive writing and reading, and a small city gives the tiles it should.
+"""Tests of the steps that make a city's tiles: the parts of a city survive writing and reading, and a small city gives the tiles it should.
 The checks are in split.ts, beside this file. Run: python3 bakery/tests/test_split.py
 """
 import json, os, shutil, subprocess, sys, unittest
@@ -22,17 +22,19 @@ class Split(unittest.TestCase):
         def step(name):
             with open(f"{STEPS}/{name}/step.json", encoding="utf-8") as f:
                 return json.load(f)
-        with open(f"{os.path.dirname(STEPS)}/recipes/split-standard.json", encoding="utf-8") as f:
+        with open(f"{os.path.dirname(STEPS)}/recipes/standard.json", encoding="utf-8") as f:
             products = json.load(f)["products"]
+        products["river"] = ["river"]   # (only for a city that has one)
         makes = {product: set(step(steps[-1])["writes"]) for product, steps in products.items()}
         reads = {product: set() for product in products}
-        for name in ["river", *(s for steps in products.values() for s in steps)]:
-            for given in step(name)["reads"].values():
+        for name in (s for steps in products.values() for s in steps):
+            for given in step(name).get("reads", {}).values():
+                given = given["from"] if isinstance(given, dict) else given
                 for p in given if isinstance(given, list) else [given]:
                     if p.startswith("product:"):
                         product, _, file = p.removeprefix("product:").partition("/")
-                        reads[product] |= {file} if file else makes[product]
-        for product in set(products) - {"map", "ride-graphs"}:   # (those two the game reads)
+                        reads.setdefault(product, set()).update({file} if file else makes.get(product, ()))
+        for product in ("measured", "package", "plants", "walls", "furniture", "name-plates", "sports-grounds", "named-places"):
             self.assertEqual(reads[product], makes[product], product)
 
 

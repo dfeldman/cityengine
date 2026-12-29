@@ -1,45 +1,55 @@
 {
   "_": "What every map gets. A city's recipe extends it: bakery/README.md, 'A recipe'.",
   "products": {
-    "map": [
-      "old-bake"
-    ],
-    "far-city": [
-      "far-city"
-    ],
-    "landmark-places": [
-      "landmark-places"
-    ],
-    "places": [
-      "places"
-    ],
-    "profile": [
-      "profile"
-    ],
-    "words": [
-      "words"
-    ],
-    "surfaces": [
-      "surfaces"
-    ]
+    "measured": ["ground-measured"],
+    "package": ["city"],
+    "plants": ["plants"],
+    "walls": ["walls"],
+    "furniture": ["furniture"],
+    "name-plates": ["name-plates"],
+    "sports-grounds": ["sports-grounds"],
+    "named-places": ["named-places"],
+    "map": ["tiles"],
+    "ride-graphs": ["ride-graphs"],
+    "far-city": ["far-city"],
+    "landmark-places": ["landmark-places"],
+    "courts": ["courts"],
+    "zoo-herds": ["zoo-herds"],
+    "places": ["places"],
+    "profile": ["profile"],
+    "words": ["words"],
+    "surfaces": ["surfaces"],
+    "town-heat": ["town-heat"],
+    "foot-low": ["foot-low"],
+    "land": ["land"],
+    "ad-plan": ["ad-plan"],
+    "shops-mapped": ["shops-mapped"],
+    "shops": ["shops"],
+    "building-use": ["building-use"]
   },
   "tests": {
-    "map": [
-      "test-map-complete"
-    ],
-    "profile": [
-      "test-profile"
-    ],
-    "surfaces": [
-      "test-surfaces"
-    ]
+    "map": ["test-map-complete"],
+    "profile": ["test-profile"],
+    "surfaces": ["test-surfaces"]
   },
   "game": {
     "map": "public/cities/{map}/v3",
+    "ride-graphs": "public/cities/{map}/v3",
     "far-city": "public/cities/{map}/v3",
     "places": "public/cities/{map}/post/places",
+    "foot-low": "public/cities/{map}/post/places",
     "profile": "public/cities/{map}/post",
     "words": "public/cities/{map}/post",
-    "surfaces": "public/cities/{map}/post"
+    "surfaces": "public/cities/{map}/post",
+    "town-heat": "public/cities/{map}/post",
+    "land": "port/assets/land",
+    "ad-plan": "port/assets",
+    "shops": "port/assets/poi",
+    "building-use": "port/assets/poi"
+  },
+  "params": {
+    "places": {"from-steps": ["courts", "zoo-herds"], "later": ["foot-low"]},
+    "profile": {"later": ["foot-low"]},
+    "test-profile": {"later": ["foot-low"]}
   }
 }

@@ -21,17 +21,19 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     bakery/bake publish packs --to FOLDER packs and web files by content: below
     python3 bakery/tests/test_compiled.py steps in C++ (seconds)
     python3 bakery/tests/test_packs.py    data packs, web files, publishing (seconds)
-    python3 bakery/tests/test_old_bake.py missing downloads, and the lists of hand-made data (seconds)
+    python3 bakery/tests/test_downloads.py missing downloads, and which steps read them (seconds)
+    python3 bakery/tests/test_recipes.py  products taken away, names of maps, lists from two sides (seconds)
+    python3 bakery/tests/test_split.py    the parts of a city survive writing and reading (seconds)
 
 Only `use` touches the game's folders. The first time, and whenever it finds files there that it did not put there, it takes them into the store before it writes, and says so. It never deletes a file of somebody else. It refuses to write through a linked folder that leads out of the checkout (`public/cities` of a worktree is often one) unless you say `--through-links`. `bake lay BAKE FOLDER` puts the files of a bake into a folder you name.
 
 ## Where it stands (29 December 2026)
 
 - Done: runner, store, tests as steps, trace, clean, use; sources, made assets, credits, Node packages. The four steps of the old post-bake (`places`, `profile`, `words`, `surfaces`), which still use its modules in `port/tools/postbake`.
-- The old bake is one step, `old-bake`: a copy of `tools/bake.ts` that bakes one map from pinned downloads, and nothing else. `far-city` and `landmark-places` are steps of their own. No step reads `map:` files any more.
-- A download that is not there stops `old-bake`, with the file and the query, unless the recipe says the map has none: `"params": {"old-bake": {"without": ["usgs-lidar"]}}`. `python3 bakery/tools/downloads.py pin MAP --cache FOLDER` finds what a map reads in an old cache and pins it; `fetch MAP` gets what is missing from the network. No step does.
+- `tools/bake.ts` is cut into steps ([SPLIT.md](../plans/bake-refactor/SPLIT.md)): the tiles, ride graphs and far city equal those of the old command on the test areas. The full list of steps: "The steps of a map".
+- A download that is not there stops the step, with the file and the query, unless the recipe says the map has none: `"params": {"city": {"without": ["usgs-lidar"]}}`. No step asks the network: "A new map", below, gets and pins them.
 - What `landmark-places` makes is not put into the game yet: the file is one per region, and a test area would overwrite its city's.
-- The files equal those of `postbake.py`, byte for byte, but for two things: `profile.json` no longer keeps keys of its former self that no source has, and a test area gets its city's lists of holes, decks and tunnels.
+- The files equal those of `postbake.py`, byte for byte, but for these: `profile.json` no longer keeps keys of its former self that no source has; a test area gets its city's lists of holes, decks and tunnels; `courts`, `setts` and `zoo-herds` come from their steps; `foot-low` comes from its step but for a city whose recipe says `"take": "list"`.
 - Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, uploading, `stamp.json` for the game.
 
 ## A recipe: `recipes/<map>.json`
@@ -43,22 +45,64 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
  "params": {"test-surfaces": {"highest": 600}}}
 ```
 
-- A **product** is made by a chain of steps: the first makes it, each later one refines it. `"+"` is the chain of the recipe it extends. Readers of a product always get the end of the chain, so a step in the middle needs no other change.
+- A **product** is made by a chain of steps: the first makes it, each later one refines it. `"+"` is the chain of the recipe it extends. Readers of a product always get the end of the chain, so a step in the middle needs no other change. `[]` takes a product away, with its tests and parameters: `"products": {"upper": []}`.
+- The name of the recipe is the name of the map: `{map}` in what steps read and in `game`. **Where the map lies** says the parameter `map` of `ground-measured`, a name in `tools/cities.ts`; the steps after it have it from the files. A second map of the same place, such as `plain-mini`, says `"downloads": "sf-mini"`: the folder it has in the sources that keep one for each map, always called like the place. It takes away the products whose files bear the name of the place (`port/assets/...`).
+- **Lists of places** can come from a hand (`port/data/cities/<city>/places`) and from a step. `"places": {"from-steps": ["courts"]}` says that the step wins; a list that comes from both and is not named stops the bake.
 - `game` in `standard.json` says which products go into the game, and where. Every other product is an intermediate and may be deleted.
-- What is special about a city's tiles is a list of passes in its recipe (`split-paris-centre.json`, `split-san-francisco.json`): `"pass-changes": {"1-city": [...]}` of the step `city`; a small map extends its city and adds `"2-map": [...]`. The standard passes alone make a city of OSM and elevation tiles (`split-plain.json`). Single places (heights, cobbles, mistakes of the survey) are data: `port/data/cities/<city>/fixes/`, each with its reason.
+- What is special about a city's tiles is a list of passes in its recipe (`paris-centre.json`, `san-francisco.json`): `"pass-changes": {"1-city": [...]}` of the step that has the pass (`ground-measured`, `city`, `plants`, `walls` ...); a small map extends its city and adds `"2-map": [...]`. The standard passes alone make a city of OSM and elevation tiles (`plain-mini.json`). Single places (heights, cobbles, mistakes of the survey) are data: `port/data/cities/<city>/fixes/`, each with its reason.
 - A difference between cities is a step or a parameter in a recipe. **No step, and nothing in the runner, may know a city's name**; `tests/test_runner.py` looks for them.
+
+### The steps of a map
+
+| Step | |
+|---|---|
+| `ground-measured` | the ground as measured: elevation tiles, lidar where a recipe adds it |
+| `city` | streets, buildings, areas, rails and the ground under them: a list of passes |
+| `plants`, `walls`, `furniture`, `name-plates`, `sports-grounds`, `named-places` | what stands there, each from the parts of `city` it needs; lists of passes too |
+| `tiles` | cuts all of it into the tiles, `index.json` and `terrain.bin`: the product `map` |
+| `ride-graphs` | the streets as the rider's routes |
+| `far-city` | `farmass.bin`, the blocks of the city far away |
+| `landmark-places` | where the landmarks of the region stand; not in the game yet |
+| `courts`, `zoo-herds` | boules, table tennis, skate parks, baseball; the herds and what they keep off |
+| `places` | the lists of single places, from a hand and from steps, checked |
+| `profile`, `words`, `surfaces` | what is true of the city; its texts; the surfaces of its ground |
+| `town-heat` | how built-up it is, tile by tile |
+| `foot-low` | heights of low footbridges |
+| `land` | containers and masts on railway land |
+| `ad-plan` | which poster hangs where |
+| `shops-mapped`, `shops`, `building-use` | the shops on the map; with the registers of shops; what each building is used for |
+| `river`, `upper`, `setts`, `building-labels` | only where a recipe adds them: the line of the river for boats; the street's level beside a lid; squares laid in setts; what a model read off photographs |
+
+A small map has all of its city's, so that they are tried there; the first bake takes some minutes more for the C++ planners and the cuts of OpenStreetMap, later ones seconds. Its recipe takes away what lies outside it.
+
+### How a city adds a pass
+
+1. Write it: one file in `lib/bake/<step>/`, one function, a comment on what it changes, and a line in the `passes.ts` beside it, with what it needs and what it leaves.
+2. Name it in the city's recipe, under the step that has it: `"params": {"city": {"pass-changes": {"1-city": [{"after": "bridges", "add": ["listed-walkways"]}]}}}`. The other changes: `{"drop": [...]}`, `{"replace": "rails", "with": [...]}`. A small map writes under `"2-map"`: recipes merge by these names, so it keeps what its city has.
+3. What differs in a number is a parameter in `step.json`; single places are data, `port/data/cities/<city>/fixes/`.
+
+`bake plan MAP` shows that only this step and those after it will run; `bake diff` what it changed.
+
+### A new map
+
+1. Its place: a line in `tools/cities.ts`. Its recipe: `{"extends": "san-francisco", "params": {"ground-measured": {"map": "NAME"}}}`, or for a city `"extends": "standard"` with `"data"`, the folder in `port/data/cities`, and the `box` of `courts`. A city without herds: `"zoo-herds": []`, and out of `from-steps`.
+2. Its downloads: `python3 bakery/tools/downloads.py fetch NAME --cache FOLDER`. It runs the steps of the recipe that read downloads, and those they need, in their order; takes each file they ask for from the folder, or else from the network, and pins them as `NAME/...` in the snapshots in use. It is the only thing here that may use the network. `--local`: only what osmium cuts from the extracts in `FOLDER/osm`, the network stays closed. `pin NAME`: only what lies there already.
+3. `python3 bakery/sources/deposit.py`, for the indexes.
+4. For a city also the sources that keep one file for each: `osm-area-CITY` (a cut of OpenStreetMap) and `overture-places`; or take away `courts`, `zoo-herds`, `shops-mapped`, `shops` and `building-use`.
+5. `bake NAME`, then `bake credits NAME`.
 
 ## A step: `steps/<name>/step.json` and its code
 
 | Key | |
 |---|---|
 | `does` | one sentence |
-| `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
+| `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `baked:PATH/{map}.bin` (this file of the game for each map in the recipe's `maps`: from the bake in use, or as it lies in the checkout), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
 | `writes` | the files it makes, all of them; anything else is an error |
-| `params` | `{name: {"type", "default", "does"}}` |
+| `params` | `{name: {"type", "default", "does"}}`. `{param:NAME}` in `reads` is replaced by the value: so a recipe can name the source, and the step need not know a city |
 | `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named. With `includes:` before it: a C++ program and all the headers it includes, below |
 | `c++` | `{"headers": ["repo:port/base"], "flags": [], "libraries": ["z"]}`: what the compiler is told for them |
 | `packages` | the Node packages it uses. It gets these and what they depend on, from `node_modules` of the checkout or of the main checkout; no others can be found. Their versions are part of the key |
+| `python` | the Python packages it uses, such as `["numpy", "PIL"]`, by the names they are imported by. Then it runs with the Python and the packages of `bakery/python.txt`, and can import no others; the versions are part of the key. `bake python` puts them into the store, once for each machine (network) |
 | `programs` | programs of this machine that it starts, such as `osmium`. Their versions are part of the key; the job says where each is |
 | `refines` | it takes what the step before it made, as the input `before` |
 | `tests` | it is a test |
@@ -66,13 +110,17 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 
 The program finds `$JOB`, a JSON file with the folders of its inputs, its parameters and the folder to write to. Any language will do; `lib/job.py` reads it for Python.
 
-It runs in a **clean room**: copies of its inputs and code, an empty environment, no network, no view of the checkout or the home folder. So an input that was not declared fails at once. Before the first step starts, the runner finds every file, source, asset and package that any of them will need. An error stops it; there is no "warn and go on".
+It runs in a **clean room**: copies of its inputs and code, an empty environment, no network, no view of the checkout, the home folder or the fonts of macOS (they change with the system; those in use are the source `macos-fonts`). So an input that was not declared fails at once. Before the first step starts, the runner finds every file, source, asset and package that any of them will need. An error stops it; there is no "warn and go on".
+
+### What no map owns: `recipes/shared.json`
+
+`bake shared` makes painted sheets, packed pictures and lettering for all maps; `bake shared-sounds` the sound banks, which need an ffmpeg with libvorbis (Homebrew's has none). They have no `data`, so `bake all` leaves them out. The scripts stay in `port/tools` and elsewhere: a step lays its inputs where the script looks for them (`lib/scripts.py`), and `lib/fonts.py` sees to it that text is set with raqm and with fonts of the inputs only.
 
 ### C++
 
 `"code": ["includes:main.cpp"], "run": ["c++", "main.cpp"]`: the step is that program. Or a Python step starts it: `"code": ["main.py", "includes:repo:port/tests/x.cpp"]`, and `$JOB` says under `programs` where `x` is. The compiler finds the headers (`-MM`); a header of the checkout is code of the step, those of the system are covered by the compiler's version. Both the version and the flags are part of the key. A program is compiled once for each (code, compiler, flags), in the clean room, one at a time, and only when a step has to run; `bake clean` may delete it. A mistake shows the compiler's first lines.
 
-The game's own planners read a city as the game does, from a checkout, and go on when a file is missing. `lib/planner.py` lays the inputs where they look for them and stops for every missing file that the step did not name. `foot-low`, `ad-plan`, `land` and `upper` are such steps. A recipe that has `map-today` in place of the step that bakes the map takes today's tiles, to try them.
+The game's own planners read a city as the game does, from a checkout, and go on when a file is missing. `lib/planner.py` lays the inputs where they look for them and stops for every missing file that the step did not name. `foot-low`, `ad-plan`, `land` and `upper` are such steps. A recipe that has `map-today` in place of `tiles` takes today's tiles, to try them.
 
 ## A source: `sources/<name>.json`
 

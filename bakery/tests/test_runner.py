@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BAKERY, REPO = os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(BAKERY, "runner"))
-import bakes, credits, engine, imports, packages, recipes, room, sources, store, use
+import bakes, credits, engine, imports, packages, recipes, room, sources, store, use, wheels
 
 PY = {"run": ["python3", "main.py"], "code": ["main.py"], "does": "a test"}
 COUNT = "import job\njob.write('n.json', job.read('data', 'cities/x/n.json')['n'] {})\n"
@@ -357,6 +357,19 @@ class Kitchen(unittest.TestCase):
             with self.assertRaisesRegex((SystemExit, engine.Failed), words):
                 self.bake()
 
+    def test_a_recipe_names_what_a_step_reads(self):
+        self.file("port/data/other.json", 5)
+        which = {"type": "string", "default": "cities/x/n.json"}
+        self.step("double", "import job\njob.write('m.json', list(job.params.values()))\n", reads={"n": "data:{param:which}"}, writes=["m.json"], params={"which": which})
+        self.bake()
+        self.recipe["params"] = {"double": {"which": "other.json"}}
+        self.assertEqual(self.ran(), ["m/1-double"])
+        self.assertEqual(list(self.engine.parts[-1].origins), ["n"])
+        self.assertIn("port/data/other.json", self.engine.inputs.used)
+        self.step("double", "", reads={"n": "data:{param:what}"}, writes=["m.json"], params={"which": which})
+        with self.assertRaisesRegex(SystemExit, "n: no parameter what"):
+            self.bake()
+
     def test_reads_are_checked_before_the_start(self):
         self.with_source()
         for reads, words in (("source:trees/{map}/none*", "no file source:trees"), ("source:nobody/*", "no source nobody"), ("source:trees", "must be source:NAME/PATTERN"), ("web:x", "do not know where"),
@@ -582,6 +595,37 @@ const n = import(s)
         with self.assertRaisesRegex(SystemExit, "package gone is not in .* top needs it"):
             self.bake()
 
+    @unittest.skipUnless(shutil.which("uv"), "no uv")
+    def test_python_packages(self):
+        self.file("bakery/python.txt", "# python {}.{}.{}\ntop==1.0\nLow==2.0\nother==1.0\n".format(*sys.version_info[:3]))
+        home = os.path.relpath(wheels.Wheels(self.store, self.repo).home(), self.repo)
+
+        def wheel(name, top, version, needs=""):
+            info = f"{home}/{name}-{version}.dist-info"
+            self.file(info + "/METADATA", f"Metadata-Version: 2.4\nName: {name}\nVersion: {version}\n{needs}\nRequires-Dist: gone; extra == 'x'\n\nRequires-Dist: words\n")
+            self.file(info + "/WHEEL", "Tag: py3-none-any\n")
+            self.file(info + "/RECORD", f"../bin/x,,\n{top},,\n{info.split('/')[-1]}/METADATA,,\n")
+        self.step("double", "import job, TOP\ntry:\n    import other\n    found = 1\nexcept ImportError:\n    found = 0\njob.write('m.json', [TOP.v, found])\n",
+                  reads={"n": "product:n"}, writes=["m.json"], python=["TOP"])
+        with self.assertRaisesRegex(SystemExit, "bake python"):
+            self.bake()
+        wheel("top", "TOP/__init__.py", "1.0", "Requires-Dist: Low (>=1)")
+        wheel("Low", "low.py", "2.0")
+        wheel("other", "other.py", "1.0")
+        self.file(home + "/TOP/__init__.py", "import low\nv = low.v\n")
+        self.file(home + "/low.py", "v = 2\n")
+        self.file(home + "/other.py", "")
+        self.bake()
+        self.assertEqual(self.made("m", "m.json"), [2, 0])
+        self.assertEqual(self.engine.parts[-1].facts["python"], {"low": "2.0 py3-none-any", "top": "1.0 py3-none-any"})
+        self.assertEqual(self.ran(), [])
+        self.step("double", "", python=["nowhere"], writes=["m.json"])
+        with self.assertRaisesRegex(SystemExit, "nowhere is not in"):
+            self.bake()
+        self.step("double", "", python=["TOP"], run=["node", "main.py"], writes=["m.json"])
+        with self.assertRaisesRegex(SystemExit, "runs with python3"):
+            self.bake()
+
     def test_packages_of_the_main_checkout(self):
         self.package("top", "1.0.0")
         git = lambda *a: subprocess.run(["git", "-C", self.repo, "-c", "user.name=x", "-c", "user.email=x@x", *a], check=True, capture_output=True)
@@ -591,10 +635,10 @@ const n = import(s)
         self.assertEqual(packages.Packages(self.store, self.repo + "/tree").find(["top"]), {"top": "1.0.0"})
 
 
-# what still knows a city: the old bake as one step, until both cities have been baked without it; and the one file through which the
+# what still knows a city: the one file through which the
 # passes reach modules of tools/ and src/ that have a city in their names (plans/bake-refactor/SPLIT.md, cut F)
 OLD_BAKE = """
-steps/old-bake/bake.ts lib/bake/old-tools.ts
+lib/bake/old-tools.ts
 """.split()
 
 

@@ -1,1 +1,6 @@
-{"extends": "paris-centre", "params": {"old-bake": {"map": "cite-mini"}}}
+{
+  "_": "The one place of `upper` lies outside this area.",
+  "extends": "paris-centre",
+  "products": {"upper": []},
+  "params": {"ground-measured": {"map": "cite-mini"}}
+}

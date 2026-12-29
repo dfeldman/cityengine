@@ -1,1 +1,1 @@
-{"extends": "san-francisco", "params": {"old-bake": {"map": "sf-mini", "without": ["usgs-lidar"]}}}
+{"extends": "san-francisco", "params": {"ground-measured": {"map": "sf-mini"}, "city": {"without": ["usgs-lidar"], "ponds": ""}}}

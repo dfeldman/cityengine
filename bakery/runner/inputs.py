@@ -4,6 +4,7 @@
   map:PATTERN          the map as the old bake left it
   source:NAME/PATTERN  the snapshot in use of a source (sources.py)
   asset:INDEX/ID       a made asset, or many with * (assets.py)
+  index:INDEX          assetmgr's index itself, INDEX.json: for a table made of what it says
   baked:PATH           {map} in it: this file of the game for each map in `maps`, from the bake in use or the checkout (declared.py)
   declared:...         what the declarations of the game's files ask for (declared.py)
 
@@ -72,6 +73,10 @@ class Inputs:
         for id in {n.split("/")[0] for n in found}:
             self.origins[f"asset:{index}/{id}"] = self.assets.about(index, id)
         return f"asset:{index}/", found, None
+
+    def _index(self, kind, rest, spec):
+        path = self.assets.path(rest)
+        return "index:", {rest + ".json": self.store.hash_file(path)}, {rest + ".json": path}
 
     def _baked(self, kind, rest, spec):
         return self.declared.baked(rest)

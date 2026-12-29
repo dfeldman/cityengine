@@ -5,7 +5,8 @@
     "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
     "profile": "product:profile",
     "words": "product:words",
-    "places": "product:places"
+    "places": "product:places",
+    "foot-low": "product:foot-low"
   },
   "writes": ["*.txt"],
   "run": ["python3", "main.py"],

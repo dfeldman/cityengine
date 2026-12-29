@@ -1,6 +1,6 @@
 {
   "name": "map-today",
-  "does": "The map as it lies in the game's folder today, unchanged: in a recipe in place of `old-bake`, to try the steps after it without a bake of hours.",
+  "does": "The map as it lies in the game's folder today, unchanged: in a recipe in place of `tiles`, to try the steps after it without a bake of hours.",
   "reads": {"map": ["map:index.json", "map:terrain.bin", "map:*_*.json", "map:ride-*"]},
   "writes": ["*"],
   "run": ["python3", "main.py"],

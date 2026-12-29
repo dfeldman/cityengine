@@ -7,7 +7,7 @@ import job, planner
 
 name = job.read("map", "index.json")["id"]
 home = f"public/cities/{name}"
-planner.lay(map=home + "/v3", profile=home + "/post", words=home + "/post", places=home + "/post/places")
+planner.lay(map=home + "/v3", profile=home + "/post", words=home + "/post", places=home + "/post/places", **{"foot-low": home + "/post/places"})
 nothing, made = os.path.join(os.environ["TMPDIR"], "nothing"), os.path.join(os.environ["TMPDIR"], "land.txt")
 os.makedirs(nothing)
 print(planner.run("land-bake", "bake", name, nothing, made))

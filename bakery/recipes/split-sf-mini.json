@@ -1,1 +1,0 @@
-{"extends": "split-san-francisco", "params": {"ground-measured": {"map": "sf-mini"}, "city": {"without": ["usgs-lidar"], "ponds": ""}}}
