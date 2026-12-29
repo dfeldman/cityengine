@@ -15,6 +15,8 @@ For whoever does a cut. The why: PLAN.md. What each line of the old `bake()` doe
 
 After every cut `tools/bake.ts` is not touched: the code is **copied into `bakery/`** and changed there. The old command keeps working until F is proven on both cities; then it is deleted.
 
+**Known differences between two runs of the old bake**, to be fixed in A: the bake ID and dates in `index.json`; `farmass.bin`, where `tools/far-massing.ts` keeps the order in which its 16 workers finish (with one worker it is the same every time: sort by tile instead). The old bake also rewrites `src/cities.json` and `public/landmarks/<region>.where.json`, which are in Git: in `bakery/` they are outputs like any other.
+
 ## Where code goes
 
 - `bakery/steps/<name>/main.ts`: reads its inputs, calls functions, writes its outputs. Under 100 lines.
