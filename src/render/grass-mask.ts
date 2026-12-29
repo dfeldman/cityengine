@@ -21,7 +21,7 @@ import { Constants } from '@babylonjs/core/Engines/constants'
 import type { Scene } from '@babylonjs/core/scene'
 import { Carriageways } from '../city/carriageways.ts'
 import type { TileArea } from '../city/tiles.ts'
-import type { PackedEdge } from '../city/package.ts'
+import type { PackedCourt, PackedEdge } from '../city/package.ts'
 
 export const GM = {
   /** raster cell (m) */
@@ -82,8 +82,11 @@ function fill(out: Uint8Array, n: number, rect: Rect, rings: number[][], value: 
   }
 }
 
+/** grass kept off a court this far past its lines (metres): its surface runs 0.25 past them, and a cell is GM.cell wide */
+const COURT_CLEAR = 0.6
+
 /** One tile's raster: n×n bytes, row-major from (x0, z0). */
-export function rasterTile(areas: TileArea[], edges: PackedEdge[] | undefined, rect: Rect, opt: GrassMaskOptions = {}): Uint8Array {
+export function rasterTile(areas: TileArea[], edges: PackedEdge[] | undefined, rect: Rect, opt: GrassMaskOptions = {}, courts: PackedCourt[] = []): Uint8Array {
   const n = Math.round((rect.x1 - rect.x0) / GM.cell)
   const out = new Uint8Array(n * n)
   for (const a of [...areas].sort((p, q) => rankOf(p) - rankOf(q))) {
@@ -100,6 +103,16 @@ export function rasterTile(areas: TileArea[], edges: PackedEdge[] | undefined, r
     fill(out, n, rect, [a.ring, ...(a.holes ?? [])], type !== GRASS_NONE && dry ? (x, z) => dry(x, z) ? GRASS_MEADOW : type : type)
   }
   for (const e of opt.extra?.(rect) ?? []) fill(out, n, rect, [e.ring], e.type)
+  // …and none on a painted court (render/sports.ts draws its surface 0.25 m past the lines): the manicured shells of the pitch
+  // under it stood over the whole court, and the Henry de Montherlant courts (16e, owner 2026-12-11) were mown turf with nets.
+  // A field sport's court IS grass, and a playground furnishes its own ground.
+  for (const c of courts) {
+    if (c.sport === 'soccer' || c.sport === 'rugby' || c.sport === 'handball' || c.sport === 'american_football' || c.sport === 'playground') continue
+    const ca = Math.cos(c.heading), sa = Math.sin(c.heading), hl = c.len / 2 + COURT_CLEAR, hw = c.wid / 2 + COURT_CLEAR
+    const ring: number[] = []
+    for (const [u, v] of [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]) ring.push(c.x + u * ca - v * sa, c.z + u * sa + v * ca)
+    fill(out, n, rect, [ring], GRASS_NONE)
+  }
   if (edges && edges.length) {
     const ways = new Carriageways(edges, true)
     for (let row = 0; row < n; row++) {
@@ -140,11 +153,11 @@ export class GrassMask {
   }
 
   /** for city.ts's tile layers: rasterise as a tile is built near the rider, forget it when dropped */
-  layer(range = 1): { name: string; range: number; build: (near: { key: string; tile: { areas: TileArea[]; edges: PackedEdge[] } }, rect: Rect) => never[]; release: (k: string) => void } {
+  layer(range = 1): { name: string; range: number; build: (near: { key: string; tile: { areas: TileArea[]; edges: PackedEdge[]; courts?: PackedCourt[] } }, rect: Rect) => never[]; release: (k: string) => void } {
     return {
       name: 'grass-mask',
       range,
-      build: (near, rect) => { this.tiles.set(near.key, { rect, cells: rasterTile(near.tile.areas, near.tile.edges, rect, this.opt) }); this.stale = true; return [] },
+      build: (near, rect) => { this.tiles.set(near.key, { rect, cells: rasterTile(near.tile.areas, near.tile.edges, rect, this.opt, near.tile.courts) }); this.stale = true; return [] },
       release: (k) => { if (this.tiles.delete(k)) this.stale = true },
     }
   }

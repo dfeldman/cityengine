@@ -44,7 +44,7 @@ import { Clocks } from './clocks.ts'
 import { GRASS_TYPE, grassCode, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_TYPE, plazaCode } from './plaza-glsl.ts'
 import { GardenTiles, GARDEN_TINT, insideRing as inGardenRing } from './garden.ts'
-import { MeshBuilder, buildBuilding, capPolygon, fronts, type StreetFacing, capPolygonWithHoles, type Arch, type AtlasManifest, type Ring } from './buildings.ts'
+import { MeshBuilder, buildBuilding, capPolygon, fronts, recordWalls, setWallGround, type DrawnWall, type StreetFacing, type Arch, type AtlasManifest, type Ring, capPolygonWithHolesSteps } from './buildings.ts'
 import { archSize, passageArches } from './passages.ts'
 import { capUnderDecks } from './deck-cap.ts'
 import { LID_SLAB_T, LID_TOP_SINK, LID_TOP_GROUND, inOutline } from './bridge-structures.ts'
@@ -94,11 +94,21 @@ import { TILE, nearOf, tileKey, tileOf, tilesOfLine, type Near, type TileData, t
 import { layoutLot, type Stall } from '../city/parking.ts'
 
 /** A subsystem drawn per tile: `build` returns the tile's meshes (disposed with the tile). */
+/** every drawn building's walls, by building id, as buildings.ts recorded them (render/signs.ts places shop signs from them) */
+export const DRAWN_WALLS = new Map<number, DrawnWall[]>()
+/** the street corridors leave the terrain's grade with the last tile that carries them (City.fileTileGrade) */
+export const GRADE_FORGETS = true
+
 export interface TileLayer {
   name: string
   build(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Mesh[]
+  /** `build` in steps, each `yield` a pause: the city carries it on across frames within the layers' slice (2026-12-09). The same
+   *  meshes as `build`, made only after the last pause (a half-built one is dropped with `return`, nothing to dispose) */
+  buildSteps?(near: Near, rect: { x0: number; z0: number; x1: number; z1: number }): Generator<void, Mesh[], void>
   /** how far from the rider's tile it is built, in tiles (Chebyshev); every built tile when absent */
   range?: number
+  /** a built tile's layer is out of date and should be built again (signs: a shop's building was drawn after it, by a neighbour tile) */
+  stale?(key: string): boolean
   /** a tile's meshes were dropped: give back anything held for it (atlas cells) */
   release?(key: string): void
 }
@@ -124,6 +134,8 @@ let BUILD_MS = 7
 export function setBuildBudget(ms: number): void { BUILD_MS = Math.max(0.5, ms) }
 /** a tile build is spread across frames (CityRenderer.stepJob); the layers and the mid ring still get this much of a frame it ran in */
 const LAYER_RESERVE_MS = 2
+/** the ground occluder's own slice of a frame (its chunks rebuilt as fine ground lands), before the tile jobs' */
+const OCCLUDER_MS = 3
 /** …and a tile within this many of the rider's is built at up to JOB_NEAR_MS a frame, the rider's own (missing only when the builds
  *  fall behind) at up to JOB_OWN_MS: ground missing under the wheels is worse than a hitch, but not than a freeze of seconds */
 const JOB_NEAR_RING = 1, JOB_NEAR_MS = 20, JOB_OWN_MS = 60
@@ -139,7 +151,9 @@ export let MID = 6
 import { onSurface, steeperThanWall, waterLevels, wholeWater } from '../city/package.ts'
 import { buildingFooting, simplifyRing } from '../map/footing.ts'
 import { isParisHouse } from './paris-houses.ts'
+import { gradePalette, gradeRoof } from './paris-grade.ts'
 import { signalLamps, type SignalHead } from './lamps.ts'
+import { islandSpot } from './traffic-islands.ts'
 import { signalFor } from './signal-models.ts'
 import { StreetGrade } from '../city/grade.ts'
 
@@ -181,6 +195,9 @@ const AREA_FINE_BELOW = 2, AREA_FINE_EDGE = 1.5
 
 /** how many of a builder's own triangles `subdivideSteps` splits between pauses (a tile is built across frames) */
 const SUBDIVIDE_SLICE = 64
+/** vertices of the base ground's cliff grade (four heights each), or triangles of its drop occluder, between pauses of a tile build:
+ *  each pass ran whole in one step, 100–300 ms of a frame on the Seine band (2026-12-09) */
+const GROUND_PASS_SLICE = 256
 
 /**
  * Split every triangle of `out` whose longest edge exceeds `maxEdge` (longest-edge bisection), every attribute interpolated: a
@@ -196,7 +213,7 @@ function* subdivideSteps(out: MeshBuilder, maxEdge: number): Generator<void, voi
     for (let d = 0; d < 4; d++) C.push((C[a * 4 + d] + C[b * 4 + d]) / 2)
     return k
   }
-  const len = (a: number, b: number): number => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2])
+  const len = (a: number, b: number): number => { const dx = P[a * 3] - P[b * 3], dz = P[a * 3 + 2] - P[b * 3 + 2]; return Math.sqrt(dx * dx + dz * dz) }
   const split = (a: number, b: number, c: number, depth: number): void => {
     const ab = len(a, b), bc = len(b, c), ca = len(c, a), m = Math.max(ab, bc, ca)
     if (m <= maxEdge || depth > 10) { out.indices.push(a, b, c); return }
@@ -232,7 +249,7 @@ function dropSteep(out: MeshBuilder, maxGrade = OVERLAY_MAX_GRADE): number {
   for (let t = 0; t < I.length; t += 3) {
     let steep = false
     for (let q = 0; q < 3 && !steep; q++) {
-      const a = I[t + q], b = I[t + (q + 1) % 3], l = Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2])
+      const a = I[t + q], b = I[t + (q + 1) % 3], ex = P[a * 3] - P[b * 3], ez = P[a * 3 + 2] - P[b * 3 + 2], l = Math.sqrt(ex * ex + ez * ez)
       if (Math.abs(P[a * 3 + 1] - P[b * 3 + 1]) > maxGrade * Math.max(l, 1e-3)) steep = true
     }
     if (steep) { n++; continue }
@@ -340,6 +357,27 @@ const key = tileKey
  */
 /** ?grasstype=1..4 draws every grass polygon as that type (a look-development knob) */
 const GRASS_FORCE = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('grasstype')) || 0 : 0
+/** a court's triangles lying flat this close to its ground (m, before the drape) are its surface and lines: render/sports.ts */
+const COURT_FLAT_Y = 0.2
+
+/** A builder's triangles in two: those whose three corners all lie below `y` (built heights, before any drape), and the rest. */
+function splitFlat(b: MeshBuilder, y: number): [MeshBuilder, MeshBuilder] {
+  const lo = new MeshBuilder()
+  const hi = new MeshBuilder()
+  for (let t = 0; t < b.indices.length; t += 3) {
+    const tri = [b.indices[t], b.indices[t + 1], b.indices[t + 2]]
+    const to = tri.every((i) => b.positions[i * 3 + 1] < y) ? lo : hi
+    for (const i of tri) {
+      to.indices.push(to.positions.length / 3)
+      to.positions.push(b.positions[i * 3], b.positions[i * 3 + 1], b.positions[i * 3 + 2])
+      to.normals.push(b.normals[i * 3], b.normals[i * 3 + 1], b.normals[i * 3 + 2])
+      to.uvs.push(b.uvs[i * 2], b.uvs[i * 2 + 1])
+      to.colors.push(b.colors[i * 4], b.colors[i * 4 + 1], b.colors[i * 4 + 2], b.colors[i * 4 + 3])
+    }
+  }
+  return [lo, hi]
+}
+
 function grassKind(a: PackedArea, tint: readonly number[]): number {
   if (getGrassDetail() === 0 || (a.kind !== 'grass' && a.kind !== 'park' && a.kind !== 'pitch') || a.beds || a.surface || a.brick || tint !== AREA_TINT[a.kind]) return 0
   if (GRASS_FORCE) return grassCode(GRASS_FORCE)
@@ -558,6 +596,15 @@ const LAMP_SINK = new WeakMap<MeshBuilder, LampLight[]>()
 const WILD_PLACED: number[][] = []
 /** the station panels placed (render/station-panels.ts), [x, z, heading], for shots */
 const STATION_PANELS: number[][] = []
+/**
+ * A METRO ENTRANCE ON ITS OWN STAIR (owner, 2026-12-10, the Étoile, 48.874563, 2.295882: two entrances turned along the street
+ * stood across the stairwell OSM maps as a ring of retaining walls). Where OSM's `highway=steps` passes within this many metres of the
+ * node, the entrance is set on the stair's nearest flight, turned down it, its open end at the end nearer the node (the top, where
+ * mappers put the entrance); a second node on the same flight is the same opening and is not drawn twice. 0: off.
+ */
+const METRO_STAIR_SNAP = 6
+/** …and only onto a flight about the length of a station stair (m): a long public staircase passing by is not the entrance's. */
+const METRO_STAIR_LEN: [number, number] = [2.5, 12]
 if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__stationPanels = STATION_PANELS
 if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__wildPlaced = WILD_PLACED
 /** lamps placed after dark, by model, for tools/perf/lamp-count.mjs */
@@ -623,6 +670,14 @@ function drapeRigid(out: MeshBuilder, terrain: Terrain): void {
   for (let v = 0; v < own.length; v++) pos[v * 3 + 1] += Number.isNaN(own[v]) ? terrain.heightAt(pos[v * 3], pos[v * 3 + 2]) : own[v]
 }
 
+/** retaining walls (PackedWall railing 'retaining'): how far across the wall the two grounds are read (m), the parapet over the high
+ *  side, the wall's half-thickness, its buff rubble and pale coping (Montmartre's meulière, owner 2026-12-07) */
+const RETAIN_PROBE = 2.2, RETAIN_PARAPET = 0.9, RETAIN_HALF = 0.3
+/** a retaining wall's piece this near a bake quay wall (m) is that quay wall, drawn already (render/quays.ts); 0 draws it anyway. Paris:
+ *  23 of 108 km lie within 2 m of one and barely more within 5 m, the rest (Montmartre, gardens) far off */
+const RETAIN_QUAY_SKIP = 3
+const RETAIN_RUBBLE: [number, number, number] = [0.66, 0.6, 0.5], RETAIN_COPING: [number, number, number] = [0.8, 0.77, 0.7]
+
 /** A flat ribbon of the given width along a polyline: one street, one layer. */
 /**
  * A polyline with no segment longer than `step`. Draped geometry is flat between its vertices, and across a
@@ -642,7 +697,8 @@ export function densify(pts: { x: number; z: number }[], step = 4): { x: number;
 }
 
 function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: number, y: number,
-                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false, pave?: number): void {
+                   tint: [number, number, number], ground?: (x: number, z: number) => number, carriage = false, pave?: number,
+                   kerb?: (x: number, z: number, ox: number, oz: number, s: number) => boolean): void {
   const pts = densify(pts0)
   const h = width / 2
   /*
@@ -691,9 +747,28 @@ function quadStrip(out: MeshBuilder, pts0: { x: number; z: number }[], width: nu
         [[h * s0, s - h * 0.55], [h * s1, s - h * 0.55], [h * s1, s + len + h * 0.55], [h * s0, s + len + h * 0.55]],
         tint, kind,
       )
+      // (a carriageway's kerb flag per corner, in the green: render/road-material.ts KERB; one column, corners +h, −h, −h, +h)
+      if (kerb && cols === 1) {
+        const v = out.positions.length / 3 - 4
+        const ux = nx / h, uz = nz / h
+        const flags = [kerb(a.x, a.z, ux, uz, s), kerb(a.x, a.z, -ux, -uz, s), kerb(b.x, b.z, -ux, -uz, s + len), kerb(b.x, b.z, ux, uz, s + len)]
+        for (let q = 0; q < 4; q++) if (flags[q]) out.colors[(v + q) * 4 + 1] = tint[0] + KERB_FLAG
+      }
     }
   }
 }
+
+/** what a carriageway's green gains where its edge is a real kerb (render/road-material.ts reads (g − r) × 4) */
+const KERB_FLAG = 0.25
+/**
+ * THE SHADER KERB's test (owner, 2026-12-04: "a lot of the edges of sidewalks in paris are not real edges, since the streets
+ * are tangled and poorly mapped, and we don't want to draw a curb in the middle of another sidewalk"). A carriageway's edge is
+ * a kerb where the street has a pavement, away from the junctions at its ends (cut back as the physical kerb is), and where
+ * KERB_PROBE m beyond the edge is not some other carriageway — a street mapped beside or across it, a slip road, a tangle.
+ */
+const KERB_PROBE = 0.7
+/** how much of a probe's distance from another carriageway's edge it must be inside to count as on it (m) */
+const KERB_INSIDE = 0.2
 
 /**
  * The kerb: a vertical face either side of the carriageway, from the road up to the pavement.
@@ -1395,6 +1470,8 @@ function distantGround(scene: Scene, terrain: Terrain, pkg: CityPackage, assets:
       markGroundStencil(mat)
       m.renderingGroupId = GROUP.base
       m.isPickable = false
+      // (static: frozen, so render/static-cull.ts can leave it out of Babylon's per-mesh walk when out of view, 2026-12-09)
+      m.freezeWorldMatrix()
     }
   }
   plog('distantGround cells', cells)
@@ -1598,6 +1675,28 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
       }
     }
   }
+  /*
+   * The bank probes above, remembered per lattice point (perf audit 2026-11-30): a cell's four corners are its
+   * neighbours' corners too, and every chunk rebuild — one per tile arriving — asked them all again; the water never
+   * moves. NaN = not asked yet, -Infinity = dry. `half` = the cell's centre.
+   */
+  // (in WET_BLOCK² blocks made on first ask, not two whole-grid arrays: only the lattice the rebuilds reach is ever asked, and the
+  //  whole grid was 7.4 MB of Paris's heap — docs/MAP-MEMORY.md)
+  const WET_BLOCK = 64
+  const wetBlocks = new Map<number, Float32Array>()
+  const bankMemo = new Map<number, Float32Array>()
+  const wetLat = (c: number, r: number, half: 0 | 1): number | null => {
+    const bk = (Math.floor(r / WET_BLOCK) * 4096 + Math.floor(c / WET_BLOCK)) * 2 + half
+    let m = wetBlocks.get(bk)
+    if (!m) wetBlocks.set(bk, m = new Float32Array(WET_BLOCK * WET_BLOCK).fill(NaN))
+    const k = (r % WET_BLOCK) * WET_BLOCK + (c % WET_BLOCK)
+    let v = m[k]
+    if (Number.isNaN(v)) {
+      const w = wetAt(t.x0 + (c + half * 0.5) * t.step, t.z0 + (r + half * 0.5) * t.step)
+      v = m[k] = w === null ? -Infinity : w
+    }
+    return v === -Infinity ? null : v
+  }
   let pos = new Float32Array(1 << 16)
   let idx = new Uint32Array(1 << 16)
   let np = 0
@@ -1646,7 +1745,7 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
         yield
         setH()
         // does the cell straddle a bank? sample its corners and centre
-        const probes = [[0, 0], [1, 0], [0, 1], [1, 1], [0.5, 0.5]].map(([u, v]) => wetAt(x + u * t.step, z + v * t.step))
+        const probes = [wetLat(c, r, 0), wetLat(c + 1, r, 0), wetLat(c, r + 1, 0), wetLat(c + 1, r + 1, 0), wetLat(c, r, 1)]
         const allDry = probes.every((p) => p === null)
         const allWet = probes.every((p) => p !== null)
         // a tile with fine ground: the cell at the fine ground's own resolution, its lattice shared within it
@@ -1737,9 +1836,16 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
         const n = Math.max(1, Math.round(t.step / 2))
         const sub = t.step / n
         const L = n + 3
-        const lvl: (number | null)[] = []
-        for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) lvl.push(wetAt(x + i * sub, z + j * sub))
-        const at = (i: number, j: number): number | null => lvl[(j + 1) * L + (i + 1)]
+        // (remembered per cell: ~1 500 water lookups a bank cell, asked again at every rebuild — see wetMemo)
+        let lvl = bankMemo.get(r * t.cols + c)
+        if (!lvl) {
+          lvl = new Float32Array(L * L)
+          let q = 0
+          for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) lvl[q++] = wetAt(x + i * sub, z + j * sub) ?? -Infinity
+          bankMemo.set(r * t.cols + c, lvl)
+        }
+        const lv = lvl
+        const at = (i: number, j: number): number | null => { const w = lv[(j + 1) * L + (i + 1)]; return w === -Infinity ? null : w }
         const near = (i: number, j: number): number | null => {
           let best: number | null = null
           for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
@@ -1811,6 +1917,7 @@ function groundOccluder(scene: Scene, pkg: CityPackage, drop = 0, fine?: Terrain
       // culled by the frustum now, chunk by chunk (it was one mesh, always drawn)
       // (without Babylon's cache of every vertex as a Vector3: 60k objects a fine chunk, three times over — BUGS.md #243)
       m.refreshBoundingInfo({ updatePositionsArray: false })
+      m.freezeWorldMatrix()  // (static-cull.ts, 2026-12-09)
       made.push(m)
     }
   }
@@ -1973,6 +2080,8 @@ export class City {
   private readonly assets: string
   private readonly roadAssets: string
   readonly terrain: Terrain
+  /** buildings.ts BURIED STOREYS: the ground a wall stands in */
+  private readonly groundAtWall = (x: number, z: number): number => this.terrain.heightAt(x, z)
   /** the depth occluder, rebuilt from the fine ground where tiles carry it (BUGS.md #240) */
   private occluder: GroundOccluder | null = null
   private readonly tiles = new Map<string, Tile>()
@@ -1988,6 +2097,10 @@ export class City {
   private wallace: WallaceFountains | null = null
   /** which Paris métro entrances are Guimard's (render/paris/guimard-sites.ts); set by game.ts, the rest are `parisEntrance` */
   guimardAt: ((x: number, z: number) => boolean) | null = null
+  /** where a Guimard édicule (a landmark) stands over the stair instead of the open railing; set by game.ts */
+  ediculeAt: ((x: number, z: number) => boolean) | null = null
+  /** where a landmark gate stands in a park's railing with no OSM way through it (render/paris/rail-gaps.ts); set by game.ts */
+  railGapAt: ((x: number, z: number) => boolean) | null = null
   /** where each metro entrance was actually drawn (moved off the road / out of a block; absent = not drawn), by OSM node; the METROPOLITAIN boards follow it */
   readonly metroSpot = new Map<string, { x: number; z: number; heading: number }>()
   /** the red Wallace fountain (render/paris/wallace.ts RED_WALLACE), in local metres; set by game.ts */
@@ -2383,6 +2496,8 @@ export class City {
    * neighbours, and they are disposed with the tile — so a subsystem costs only where the rider is.
    */
   private readonly layers: TileLayer[] = []
+  /** the buildings whose walls each tile put in DRAWN_WALLS, to take out with it */
+  private readonly drawnIn = new Map<string, number[]>()
   /** where the layers' tile data comes from (the prepared city, cut into tiles) */
   source: TileSource | null = null
   private readonly nearCache = new Map<string, Near>()
@@ -2451,7 +2566,7 @@ export class City {
     if (pkg.origin) this.terrain.tweaks = prepareTweaks([...levelPlanTweaks(this.region.levelPlans), ...(this.region.terrainTweaks ?? [])], new Projection(pkg.origin), (x, z) => this.terrain.rawHeightAt(x, z))
     if (pkg.origin) {
       const proj = new Projection(pkg.origin)
-      this.retypes = (this.region.retypeAreas ?? []).map((r) => ({ from: r.from, to: r.to, ring: r.ring.flatMap(([lat, lon]) => { const q = proj.toLocal({ lat, lon }); return [q.x, q.z] }) }))
+      this.retypes = (this.region.retypeAreas ?? []).map((r) => ({ from: r.from, to: r.to, tint: r.tint, ring: r.ring.flatMap(([lat, lon]) => { const q = proj.toLocal({ lat, lon }); return [q.x, q.z] }) }))
     }
     // the ground at the quay walls read side by side (city/wall-ground.ts), after the tweaks have read it as shipped
     if (WG_ON && pkg.quayWalls?.length) this.terrain.walls = new WallGround(pkg.quayWalls)
@@ -2511,7 +2626,38 @@ export class City {
    * its heights at both ends and its half-width with the pavements, filed in 10 m cells.
    */
   private readonly grade = new StreetGrade()
-  private fileGrade(e: PackedEdge): void { this.grade.add(e) }
+  private fileGrade(e: PackedEdge): void { if (this.grade.add(e)) this.terrain.invalidateHeights() }
+  /**
+   * The corridors forget with the tiles (GRADE_FORGETS, docs/MAP-MEMORY.md): each street counts the ingested tiles that
+   * carry it, and leaves the grade when `forget` drops the last. A tile is forgotten two rings past anything that reads
+   * one, and its fine ground goes at the same time, so nothing still standing reads a corridor taken out.
+   */
+  private readonly gradeIn = new Map<string, number[]>()
+  private readonly gradeRefs = new Map<number, number>()
+  private fileTileGrade(t: TileData): void {
+    const ids: number[] = []
+    for (const e of t.edges) {
+      if (!onSurface(e) || this.onModelLevel(e)) continue
+      this.fileGrade(e)
+      if (!GRADE_FORGETS) continue
+      ids.push(e.id)
+      this.gradeRefs.set(e.id, (this.gradeRefs.get(e.id) ?? 0) + 1)
+    }
+    if (GRADE_FORGETS) this.gradeIn.set(t.key, ids)
+  }
+  private forgetTileGrade(k: string): void {
+    const ids = this.gradeIn.get(k)
+    if (!ids) return
+    this.gradeIn.delete(k)
+    let gone = false
+    for (const id of ids) {
+      const n = (this.gradeRefs.get(id) ?? 1) - 1
+      if (n > 0) { this.gradeRefs.set(id, n); continue }
+      this.gradeRefs.delete(id)
+      if (this.grade.remove(id)) gone = true
+    }
+    if (gone) this.terrain.invalidateHeights()
+  }
   /** Dry land at (x, z)? Only when its tile is in and has no water piece there — an unloaded tile is not known dry. */
   dryAt(x: number, z: number): boolean {
     const here = this.areasIn.get(key(...tileOf(x, z)))
@@ -2569,6 +2715,33 @@ export class City {
   private waterWalls: WallGround | null = null
   /** within a quay wall's reach (terrain.walls), in a street's cut, or where a street is levelled off the raw ground (a street's
    *  retaining wall stands at that corridor's edge): where a steep ground triangle stands in front of a wall face (WT_OCC_BANKS) */
+  /** a steep ground triangle at a street's edge with a retaining stone over it: the street's FILL side, raised WT_WALL_FACE_RAISE m or
+   *  more (the streets' pass builds stone only there, and not on a Paris bridge's outline). Not a cut's bank, nor a quay wall's ground:
+   *  nothing stands in front of those, and the ramp is all there is */
+  private underStone(v: [number, number, number][]): boolean {
+    const t = this.terrain
+    let raise = 0
+    for (const q of v) raise = Math.max(raise, t.heightAt(q[0], q[2]) - t.rawHeightAt(q[0], q[2]))
+    if (raise < WT_WALL_FACE_RAISE) return false
+    return !(this.region.viaduct === 'paris' && this.onOutline((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))
+  }
+  /** the bake's quay walls, filed by the tile their middle is in */
+  private quayWallsByTile(): Map<string, NonNullable<CityPackage['quayWalls']>> {
+    if (!this.wallsByTile) {
+      this.wallsByTile = new Map()
+      for (const w of this.pkg.quayWalls ?? []) { const key = tileKey(Math.floor((w.ax + w.bx) / 2 / TILE), Math.floor((w.az + w.bz) / 2 / TILE)); (this.wallsByTile.get(key) ?? this.wallsByTile.set(key, []).get(key)!).push(w) }
+    }
+    return this.wallsByTile
+  }
+  /** a bake quay wall passes within `r` m of x,z (r well under a tile) */
+  private nearQuayWall(x: number, z: number, r: number): boolean {
+    const by = this.quayWallsByTile(), tx = Math.floor(x / TILE), tz = Math.floor(z / TILE)
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) for (const w of by.get(tileKey(tx + i, tz + j)) ?? []) {
+      const dx = w.bx - w.ax, dz = w.bz - w.az, l = dx * dx + dz * dz || 1e-9, t = Math.max(0, Math.min(1, ((x - w.ax) * dx + (z - w.az) * dz) / l))
+      if (Math.hypot(w.ax + dx * t - x, w.az + dz * t - z) < r) return true
+    }
+    return false
+  }
   private nearWallOrCut(x: number, z: number): boolean {
     const t = this.terrain
     if (t.walls && t.walls.side(x, z, t.stepAt(x, z)) !== 0) return true
@@ -2580,11 +2753,12 @@ export class City {
     this.areasIn.delete(k)
     this.courtsIn.delete(k)
     this.stallCache.delete(k)
+    this.forgetTileGrade(k)
     this.light.add(k)
   }
 
   /** regions.json `retypeAreas`, in local metres: set with the tweaks */
-  private retypes: { from: string; to: PackedArea['kind']; ring: number[] }[] = []
+  private retypes: { from: string; to: PackedArea['kind']; ring: number[]; tint?: [number, number, number] }[] = []
   /** LAMP_RULES with their boxes in local metres (render/lamp-rules.ts), made on first use */
   private lampRulesLocal: { rule: LampRule; x0: number; z0: number; x1: number; z1: number }[] | null = null
   /** the famous-lamp rule a street falls under, if any: its name, and its middle point inside the rule's box */
@@ -2611,7 +2785,7 @@ export class City {
         const p = unpackPoints(a.ring)
         let x = 0, z = 0
         for (const q of p) { x += q.x; z += q.z }
-        if (p.length && inRing(r.ring, x / p.length, z / p.length)) { a.kind = r.to; delete (a as { level?: number }).level }
+        if (p.length && inRing(r.ring, x / p.length, z / p.length)) { a.kind = r.to; delete (a as { level?: number }).level; if (r.tint) { (a as { tint?: [number, number, number] }).tint = r.tint; delete a.surface } }
       }
     }
     if (this.light.has(t.key)) {
@@ -2621,6 +2795,7 @@ export class City {
       this.buildingsIn.set(t.key, t.buildings)
       this.areasIn.set(t.key, t.areas.map((a) => ({ ...a, level: a.level })))
       if (t.courts && t.courts.length > 0) this.courtsIn.set(t.key, t.courts)
+      this.fileTileGrade(t)
       return
     }
     if (this.ingested.has(t.key)) return
@@ -2639,7 +2814,7 @@ export class City {
       this.terrain.addTile(tx, tz, t.terrain)
     }
     // (not a walk on a model's paved level: the ground is sunk under the model there, and benched up to the walk it stood as a lawn over the paving)
-    for (const e of t.edges) if (onSurface(e) && !this.onModelLevel(e)) this.fileGrade(e)
+    this.fileTileGrade(t)
     for (const b of t.bridges ?? []) {
       if (this.outlines.has(b.id)) continue
       const ring = unpackPoints(b.ring)
@@ -2895,7 +3070,10 @@ export class City {
   private addFigureFree(a: { ring?: { x: number; z: number }[]; x: number; z: number; r: number }, pad: number): void {
     this.figureFree.push(a)
     const stale = new Set<string>()
-    for (const [k, list] of this.pointsIn) if (list.some((f) => FIGURE_KINDS.has(f.kind) && this.figureTaken(f.x, f.z))) stale.add(k)
+    // (only the points the NEW area takes: tested against every area, each landmark placed rebuilt every tile with a figure in any
+    //  footprint — with landmarks placed a few a frame, tiles were torn down and their jobs aborted over and over; 2026-11-30)
+    const inA = (x: number, z: number): boolean => Math.hypot(x - a.x, z - a.z) <= a.r && (!a.ring || inOutline(a.ring, x, z, FIGURE_PAD))
+    for (const [k, list] of this.pointsIn) if (list.some((f) => FIGURE_KINDS.has(f.kind) && inA(f.x, f.z))) stale.add(k)
     for (const k of stale) this.rebuild(k)
   }
 
@@ -3090,6 +3268,7 @@ export class City {
     this.tiles.delete(k)
     this.nearCache.delete(k)
     this.heads.delete(k)
+    this.dropDrawn(k)
     return true
   }
 
@@ -3148,10 +3327,10 @@ export class City {
    * the water with no sand near it is a wall.
    */
   private revetmentIn: Map<string, Point[][]> | null = null
-  private railingIn: Map<string, { pts: Point[]; wall: boolean }[]> | null = null
+  private railingIn: Map<string, { pts: Point[]; wall: boolean; retaining?: number }[]> | null = null
 
   /** the park railings and walls (PackedWall.railing) in a tile, each piece filed by the tile it starts in */
-  private railingsOf(k: string): { pts: Point[]; wall: boolean }[] {
+  private railingsOf(k: string): { pts: Point[]; wall: boolean; retaining?: number }[] {
     if (!this.railingIn) {
       this.railingIn = new Map()
       for (const w of this.pkg.walls ?? []) {
@@ -3160,7 +3339,7 @@ export class City {
         for (let i = 1; i < pts.length; i++) {
           const at = key(...tileOf(pts[i - 1].x, pts[i - 1].z))
           const list = this.railingIn.get(at) ?? []
-          list.push({ pts: [pts[i - 1], pts[i]], wall: w.railing === 'wall' })
+          list.push({ pts: [pts[i - 1], pts[i]], wall: w.railing === 'wall', ...(w.railing === 'retaining' ? { retaining: w.height ?? 0 } : {}) })
           this.railingIn.set(at, list)
         }
       }
@@ -3410,6 +3589,35 @@ export class City {
     return low
   }
 
+  /** the near carriageways for kerbTest, per tile build: polyline, half-width, bounds */
+  private kerbRoads: { edges: PackedEdge[]; roads: { id: number; pts: Point[]; h: number; x0: number; x1: number; z0: number; z1: number }[] } | null = null
+  /** a carriageway's kerb test (KERB_PROBE above), or none where the street has no kerb at all */
+  private kerbTest(e: PackedEdge, pts: Point[]): ((x: number, z: number, ox: number, oz: number, s: number) => boolean) | undefined {
+    if (e.walk <= 0 || e.park || e.inSquare) return undefined
+    if (this.kerbRoads?.edges !== this.nearEdges) {
+      const roads = this.nearEdges.filter((n) => !n.foot && !this.raisedIds.has(n.id)).map((n) => {
+        const p = unpackPoints(n.points), h = n.width / 2
+        return { id: n.id, pts: p, h, x0: Math.min(...p.map((q) => q.x)) - h, x1: Math.max(...p.map((q) => q.x)) + h,
+          z0: Math.min(...p.map((q) => q.z)) - h, z1: Math.max(...p.map((q) => q.z)) + h }
+      })
+      this.kerbRoads = { edges: this.nearEdges, roads }
+    }
+    const roads = this.kerbRoads.roads
+    let L = 0
+    for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)
+    const s0 = this.cutback(e.a), s1 = L - this.cutback(e.b)
+    const h = e.width / 2
+    return (x, z, ox, oz, s) => {
+      if (s < s0 || s > s1) return false
+      const q = { x: x + ox * (h + KERB_PROBE), z: z + oz * (h + KERB_PROBE) }
+      for (const r of roads) {
+        if (r.id === e.id || q.x < r.x0 || q.x > r.x1 || q.z < r.z0 || q.z > r.z1) continue
+        for (let i = 1; i < r.pts.length; i++) if (pointToSegment(q, r.pts[i - 1], r.pts[i]) < r.h - KERB_INSIDE) return false
+      }
+      return true
+    }
+  }
+
   /** How far a street is cut back at this node; 0 where it simply ends or bends. */
   private cutback(nodeId: number): number {
     const n = this.nodes.get(nodeId)
@@ -3442,7 +3650,10 @@ export class City {
     }
     const first = this.tiles.size === 0
     const t0 = performance.now()
-    this.occluder?.update(first ? Infinity : 3)
+    this.occluder?.update(first ? Infinity : OCCLUDER_MS)
+    // (the tile jobs' budget counts from here: measured from t0 the occluder's slice came out of it, and a tile two rings out was left
+    //  ~1 ms a frame — 30 s and more a tile, the view taking minutes to fill; perf audit, 2026-11-30)
+    const tj = performance.now()
     const spent = (): boolean => !first && performance.now() - t0 > BUILD_MS
     const todo: string[] = []
     for (let dz = -VIEW; dz <= VIEW; dz++) {
@@ -3467,8 +3678,8 @@ export class City {
       if (ready.length && (!job || (dist(ready[0]) < dist(job.k) && this.jobs.length < MAX_JOBS))) job = this.startJob(ready.shift()!)
       if (!job) break
       const lim = limit(job.k)
-      if (performance.now() - t0 > lim) break
-      this.stepJob(job, lim === Infinity, () => performance.now() - t0 > lim)
+      if (performance.now() - tj > lim) break
+      this.stepJob(job, lim === Infinity, () => performance.now() - tj > lim)
     }
     waiting += this.jobs.length + ready.length
     // (a tile still in hand has had the frame; the layers and the mid ring get LAYER_RESERVE_MS of their own)
@@ -3483,10 +3694,16 @@ export class City {
         this.tiles.delete(k)
         this.nearCache.delete(k)
         this.heads.delete(k)
+        this.dropDrawn(k)
       }
     }
     // the layers, each out to its own range
     const built = [...this.tiles.keys()].sort((a, b) => dist(a) - dist(b))
+    // (a layer built in steps whose tile was dropped or rebuilt, or that is out of its range or turned off, is dropped half done)
+    for (const [id, lj] of this.layerJobs) {
+      const range = lj.layer.range ?? VIEW
+      if (this.tiles.get(lj.k) !== lj.tile || dist(lj.k) > range + 1 || this.off.has(lj.layer.name)) { lj.gen.return([]); this.layerJobs.delete(id) }
+    }
     for (const layer of this.layers) {
       if (this.off.has(layer.name)) continue
       const range = layer.range ?? VIEW
@@ -3496,6 +3713,15 @@ export class City {
         const have = t.layers.get(layer.name)
         if (!have && d <= range) {
           if (layerSpent()) { waiting++; continue }
+          if (!layer.buildSteps) t.layers.set(layer.name, this.buildLayer(k, layer))
+          else {
+            const ms = this.stepLayer(k, t, layer, layerSpent)
+            if (ms) t.layers.set(layer.name, ms); else waiting++
+          }
+        } else if (have && d <= range && layer.stale?.(k)) {
+          if (layerSpent()) { waiting++; continue }
+          for (const m of have) m.dispose()
+          layer.release?.(k)
           t.layers.set(layer.name, this.buildLayer(k, layer))
         } else if (have && d > range + 1) {
           for (const m of have) m.dispose()
@@ -3536,18 +3762,54 @@ export class City {
   idle = false
   private readonly layerByName = new Map<string, TileLayer>()
 
+  private dropDrawn(k: string): void {
+    for (const id of this.drawnIn.get(k) ?? []) DRAWN_WALLS.delete(id)
+    this.drawnIn.delete(k)
+  }
+
   private buildLayer(k: string, layer: TileLayer): Mesh[] {
     if (!this.source) return []
     const near = this.nearCache.get(k) ?? nearOf(this.source, k)
     if (!near) return []
     this.nearCache.set(k, near)
     const [tx, tz] = k.split(',').map(Number)
-    const meshes = layer.build(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE })
+    return this.layerMeshes(layer.build(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE }))
+  }
+
+  private layerMeshes(meshes: Mesh[]): Mesh[] {
     for (const m of meshes) {
       m.isPickable = this.pickable
       if (!this.pickable) m.geometry?.clearCachedData()
     }
     return meshes
+  }
+
+  /** layers being built in steps (`TileLayer.buildSteps`), by tile and layer, with the tile record they are for (2026-12-09) */
+  private readonly layerJobs = new Map<string, { k: string; tile: unknown; layer: TileLayer; gen: Generator<void, Mesh[], void> }>()
+
+  /** carry a layer's step build for a tile on until it is done (its meshes) or `spent` (null) */
+  private stepLayer(k: string, tile: unknown, layer: TileLayer, spent: () => boolean): Mesh[] | null {
+    const id = `${k}|${layer.name}`
+    let lj = this.layerJobs.get(id)
+    if (!lj) {
+      if (!this.source) return []
+      const near = this.nearCache.get(k) ?? nearOf(this.source, k)
+      if (!near) return []
+      this.nearCache.set(k, near)
+      const [tx, tz] = k.split(',').map(Number)
+      lj = { k, tile, layer, gen: layer.buildSteps!(near, { x0: tx * TILE, z0: tz * TILE, x1: (tx + 1) * TILE, z1: (tz + 1) * TILE }) }
+      this.layerJobs.set(id, lj)
+    }
+    for (;;) {
+      const s0 = performance.now()
+      const r = lj.gen.next()
+      // (the longest stretch between two pauses, as the tile jobs' `buildStats.slow`)
+      const ds = performance.now() - s0
+      if (ds > this.buildStats.step) { this.buildStats.step = ds; this.buildStats.stepAt = `layer ${layer.name}` }
+      if (ds > 30) { const at = `layer ${layer.name}`; this.buildStats.slow[at] = (this.buildStats.slow[at] ?? 0) + 1 }
+      if (r.done) { this.layerJobs.delete(id); return this.layerMeshes(r.value) }
+      if (spent()) return null
+    }
   }
 
   /**
@@ -3792,9 +4054,9 @@ export class City {
          * river cut into many tiles is the same height in all of them.
          */
         const i0 = water.indices.length
-        capPolygonWithHoles(water, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
+        yield* capPolygonWithHolesSteps(water, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), [0, 0, 0], 0, 2.4, isShoreTile ? WATER_SHORE_MAX_EDGE : undefined)
-        if (isShoreTile) dropDryWater(water, i0, 0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), (x, z) => this.terrain.heightAt(x, z), this.waterWalls ? (x, z) => this.waterWalls!.signed(x, z, Math.max(WATER_WALL_STEP, this.terrain.stepAt(x, z))) : undefined)
+        if (isShoreTile) yield* dropDryWaterSteps(water, i0, 0.03 + (a.level ?? 0) + (a.river ? RIVER_LIFT : 0), (x, z) => this.terrain.heightAt(x, z), this.waterWalls ? (x, z) => this.waterWalls!.signed(x, z, Math.max(WATER_WALL_STEP, this.terrain.stepAt(x, z))) : undefined)
       }
       else {
         /*
@@ -3842,10 +4104,11 @@ export class City {
           // (by most of its corners, not its first: a walk mapped as an area often starts at the gate, just outside, and stayed grey. Batch 7, 2026-10-31)
           && (() => { const r = unpackPoints(a.ring), ps = areasHere.filter((p) => p.kind === 'park').map((p) => unpackPoints(p.ring)); return r.filter((q) => ps.some((p) => inGardenRing(p, q.x, q.z))).length * 2 >= r.length })()
         // (a Paris square is grey-gold limestone and setts, not the sandy tan of a Californian plaza: the Concorde, the Vendôme and the parvis read as sand in patches, their outlines stepped by the pavements round them. Near a pavement's colour, the steps go; owner, "the Concorde's paving")
-        const tint = walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind]
+        const tint = (a as { tint?: [number, number, number] }).tint ?? (walkInGarden ? GARDEN_TINT.gravel : a.kind === 'paved' && !a.surface && !a.brick && this.pkg.region === 'paris' ? PARIS_SQUARE : a.surface ? SURFACE_ON_PAGE[a.surface] : a.kind === 'sand' ? SAND_ON_PAGE : a.brick && this.region.brickStreets ? this.region.brickStreets.colour : a.beds ? (a.moss ? MOSS : BEDS) : wet ? WET_ROCK : AREA_TINT[a.kind])
         // (a paved square's paving, drawn by the ground shader: render/plaza-glsl.ts)
-        const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? plazaType(this.pkg.region === 'paris', unpackPoints(a.ring)) : 0
-        capPolygonWithHoles(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
+        // (a square given its own tint by regions.json retypeAreas is one stone throughout: slabs, not the small pieces' setts that came out brown)
+        const pz = a.kind === 'paved' && !a.surface && !a.brick && !walkInGarden ? ((a as { tint?: unknown }).tint && FACADE_DETAIL !== 0 ? PLAZA_TYPE.slabs : plazaType(this.pkg.region === 'paris', unpackPoints(a.ring))) : 0
+        yield* capPolygonWithHolesSteps(into, [unpackPoints(a.ring), ...(a.holes ?? []).map(unpackPoints)],
           // (a Paris square's plain paving: the concrete page at 2.4 m read as tan planks across the Concorde and the parvis of Notre-Dame)
           0.02, tint, grassKind(a, tint) || (pz ? plazaCode(pz) : 0), a.kind === 'sand' || a.surface ? 1 : a.kind === 'paved' && this.pkg.region === 'paris' ? 24 : 2.4, a.kind === 'sand' ? Math.min(AREA_MAX_EDGE, SAND_MAX_EDGE) : AREA_MAX_EDGE)
         if (pz) layPlazaUvs(into, base, unpackPoints(a.ring))
@@ -3884,7 +4147,7 @@ export class City {
       const bx0 = ktx * TILE, bz0 = ktz * TILE
       for (const f of this.gardenTiles()?.flatsIn(ktx, ktz) ?? []) {
         const piece = clipToBox(f.ring, bx0, bz0, bx0 + TILE, bz0 + TILE)
-        if (piece.length >= 3) capPolygonWithHoles(areas, [piece], f.kind === 'gravel' ? 0.03 : f.kind === 'lawn' ? 0.045 : 0.06, GARDEN_TINT[f.kind], f.kind === 'lawn' && getGrassDetail() > 0 ? grassCode(GRASS_TYPE.manicured) : 0, 30, AREA_MAX_EDGE)
+        if (piece.length >= 3) yield* capPolygonWithHolesSteps(areas, [piece], f.kind === 'gravel' ? 0.03 : f.kind === 'lawn' ? 0.045 : 0.06, GARDEN_TINT[f.kind], f.kind === 'lawn' && getGrassDetail() > 0 ? grassCode(GRASS_TYPE.manicured) : 0, 30, AREA_MAX_EDGE)
       }
     }
     // the paving landmarks asked for (`paveGround`), clipped to this tile, over every area
@@ -3896,7 +4159,7 @@ export class City {
       const piece = clipToBox(g.ring, bx0, bz0, bx0 + TILE, bz0 + TILE)
       if (piece.length < 3) continue
       const pb = areas.positions.length / 3, pz = plazaType(this.pkg.region === 'paris', g.ring)
-      capPolygonWithHoles(areas, [piece], 0.035, AREA_TINT.paved, pz ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE)
+      yield* capPolygonWithHolesSteps(areas, [piece], 0.035, AREA_TINT.paved, pz ? plazaCode(pz) : 0, 2.4, AREA_MAX_EDGE)
       if (pz) layPlazaUvs(areas, pb, g.ring)
     }
     /*
@@ -4008,7 +4271,8 @@ export class City {
        * across the grass. Asphalt, dirt or gravel, no slop and no kerb: what the park's references show. Each surface
        * its own mesh in the corridor's group, so a drive that crosses a trail paints over it.
        */
-      else if (e.foot && e.kind !== 'steps') {
+      // (and not on a trail page either: a square's walk drawn as setts laid a tan band over the Cour Napoléon's grey granite, 2026-12-07)
+      else if (e.foot && e.kind !== 'steps' && !e.inSquare) {
         // (a Paris garden's walks are the pale raked stabilisé. The bake calls an untagged way asphalt, and nearly all of them are untagged)
         const stabilise = this.pkg.region === 'paris' && (e.kind === 'footway' || e.kind === 'path' || e.kind === 'pedestrian') && (e.surface === 'gravel' || e.surface === 'asphalt' || e.surface === 'concrete')
         const page = stabilise ? 'sand' : TRAIL_PAGE[e.surface] ?? 'asphalt'
@@ -4122,7 +4386,7 @@ export class City {
       const out = roads.get(drawn) ?? new MeshBuilder()
       roads.set(drawn, out)
       const i0 = out.indices.length
-      quadStrip(out, pts, e.width, 0.05, [0.5, 0.5, 0.5], undefined, true)
+      quadStrip(out, pts, e.width, 0.05, [0.5, 0.5, 0.5], undefined, true, undefined, this.kerbTest(e, pts))
       seamClip(out, i0, e.id)
       if (stripe && e.width > stripe.cobbles + 2) {
         const side = (e.width - stripe.cobbles) / 2, off = stripe.cobbles / 2 + side / 2
@@ -4308,11 +4572,7 @@ export class City {
     // left of a → b, tools/deck-zones.ts), in the pavement layer — on a river wall it lies under the water.
     yield 'quay walls'
     if (WALL_FOOT_PAVE > 0 && this.pkg.quayWalls?.length) {
-      if (!this.wallsByTile) {
-        this.wallsByTile = new Map()
-        for (const w of this.pkg.quayWalls) { const key = tileKey(Math.floor((w.ax + w.bx) / 2 / TILE), Math.floor((w.az + w.bz) / 2 / TILE)); (this.wallsByTile.get(key) ?? this.wallsByTile.set(key, []).get(key)!).push(w) }
-      }
-      for (const w of this.wallsByTile.get(k) ?? []) {
+      for (const w of this.quayWallsByTile().get(k) ?? []) {
         const dx = w.bx - w.ax, dz = w.bz - w.az, L = Math.hypot(dx, dz)
         if (L < 0.2 || w.top - w.low < 1) continue
         const nx = -dz / L * WALL_FOOT_PAVE / 2, nz = dx / L * WALL_FOOT_PAVE / 2
@@ -4490,12 +4750,22 @@ export class City {
     // (a padel court's glass and mesh walls, drawn see-through: the court and its players show through them)
     const courtGlass = new MeshBuilder()
     if (!this.off.has('courts')) for (const c of this.courtsIn.get(k) ?? []) court(courts, c, courtGlass)
-    if (courts.triangles > 0) {
-      const m = new Mesh(`courts:${k}`, this.scene)
-      yield* this.terrain.drapeSteps(courts.positions, true)
-      courts.toVertexData().applyToMesh(m)
+    /*
+     * …but the FLAT part (the surface and its lines) in the carriageway's group: in the walk group the ground occluder stands
+     * only 0.15 m under the ground (0.05 at a crest — see groundOccluder, `GROUP.building`), and a court surface draped 5 cm
+     * over it vanished, the nets left standing on the turf (the Henry de Montherlant courts, 16e, owner 2026-12-11: "the
+     * tennis courts seem to be below ground and invisible"). The road group's occluder is the full OCC_SINK down, and its
+     * depth is cleared over the areas all the same. The nets and posts stay in the walk group, so a building behind a
+     * court does not paint over them.
+     */
+    const [courtFlat, courtUp] = splitFlat(courts, COURT_FLAT_Y)
+    for (const [b, group, name] of [[courtFlat, GROUP.road, 'courts'], [courtUp, GROUP.walk, 'courtsUp']] as const) {
+      if (b.triangles === 0) continue
+      const m = new Mesh(`${name}:${k}`, this.scene)
+      yield* this.terrain.drapeSteps(b.positions, true)
+      b.toVertexData().applyToMesh(m)
       m.material = cartoonMaterial(this.scene, 'cartoonStatic', false)
-      m.renderingGroupId = GROUP.walk
+      m.renderingGroupId = group
       meshes.push(m)
     }
     if (courtGlass.triangles > 0) {
@@ -4556,6 +4826,7 @@ export class City {
       if (surface === this.pkg.ground && CLIFF_SURFACES.has(surface) && this.region.viaduct === 'paris') {
         const P = out.positions, C = out.colors, d = CLIFF_GRADE_RUN, t = this.terrain
         for (let v = 0; v * 3 < P.length; v++) {
+          if (v % GROUND_PASS_SLICE === GROUND_PASS_SLICE - 1) yield
           const x = P[v * 3], z = P[v * 3 + 2]
           const gx = (t.heightAt(x + d, z) - t.heightAt(x - d, z)) / (2 * d), gz = (t.heightAt(x, z + d) - t.heightAt(x, z - d)) / (2 * d)
           C[v * 4 + 3] = -1 - Math.max(0, Math.min(1, (Math.hypot(gx, gz) - CLIFF_GRADE_FROM) / (CLIFF_GRADE_TO - CLIFF_GRADE_FROM)))
@@ -4564,9 +4835,14 @@ export class City {
       // (the base ground's triangles at a wall or a drop again, depth only, WT_OCC_SINK under it, in the building group: the depth is
       //  cleared before that group, the coarse ground occluder sinks to the bottom of a drop, and a trench's far face drew over the near
       //  ground — owner, 2026-11-10, the Quai de Bercy underpass)
+      // (steep ground at a wall's face, not occluded above: its colour showed through the stone's face in a zigzag and flickered as the
+      //  depths tied, Sausalito 2026-12-06. Drawn no more; the stone is the face, and the depth copies stay)
+      const wallSteep = new Set<number>()
       if (marked?.length) {
         const occ = new MeshBuilder()
+        let mi = 0
         for (const t of marked) {
+          if (++mi % GROUND_PASS_SLICE === 0) yield
           // (no higher than the grass ground there, less the sink: the base ground stands at a street's level across its corridor, and at
           //  the corridor's edge on a hill — a "drop" — its copy stood up to 2.5 m over the trails and parks draped on the grass, which
           //  it hid in the areas' group: the paths over Twin Peaks broken by grass, owner, 2026-11-27, 37.7544,−122.4477)
@@ -4575,7 +4851,7 @@ export class City {
           //  trench wall's face; as depth it hid the face and left the bare ramp — owner, 2026-11-10, 48.829999,2.386548)
           let steep = false
           for (let q = 0; q < 3 && !steep; q++) { const a0 = v[q], b0 = v[(q + 1) % 3], l = Math.hypot(a0[0] - b0[0], a0[2] - b0[2]) || 1e-6; if (Math.abs(a0[1] - b0[1]) > WT_OCC_GRADE * l) steep = true }
-          if (steep && (!WT_OCC_BANKS || v.some((q) => this.nearWallOrCut(q[0], q[2])) || this.nearWallOrCut((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))) continue
+          if (steep && (!WT_OCC_BANKS || v.some((q) => this.nearWallOrCut(q[0], q[2])) || this.nearWallOrCut((v[0][0] + v[1][0] + v[2][0]) / 3, (v[0][2] + v[1][2] + v[2][2]) / 3))) { if (this.underStone(v)) wallSteep.add(t); continue }
           const b0 = occ.positions.length / 3
           for (const q of v) { occ.positions.push(q[0], Math.min(q[1], this.terrain.grassHeightAt(q[0], q[2]) - WT_OCC_SINK), q[2]); occ.normals.push(0, 1, 0); occ.uvs.push(0, 0); occ.colors.push(0.5, 0.5, 0.5, 0) }
           occ.indices.push(b0, b0 + 1, b0 + 2)
@@ -4591,6 +4867,12 @@ export class City {
         //  the trench road below the near quai drew over the ground strip in front of it, its dashes showing through — owner, 2026-11-10)
         for (const g of [GROUP.areas, GROUP.road]) { const c = om.clone(`ground:occluder:drop:${g}:${k}`); if (c) { c.renderingGroupId = g; c.isPickable = false; meshes.push(c) } }
         }
+      }
+      if (WT_WALL_FACE_HIDE && surface === this.pkg.ground && wallSteep.size) {
+        const I = out.indices.slice(), keep: number[] = []
+        for (let t = 0; t < I.length; t += 3) if (!wallSteep.has(t)) keep.push(I[t], I[t + 1], I[t + 2])
+        out.indices.length = 0
+        for (const i of keep) out.indices.push(i)
       }
       out.toVertexData().applyToMesh(m)
       m.material = surface === this.pkg.ground
@@ -4786,10 +5068,13 @@ export class City {
         while (acc < seg) {
           const t = acc / seg
           const side = n % 2 === 0 ? 1 : -1
-          const px = pts[i - 1].x + dx * t + (-dz / seg) * off * side
-          const pz = pts[i - 1].z + dz * t + (dx / seg) * off * side
+          let px = pts[i - 1].x + dx * t + (-dz / seg) * off * side
+          let pz = pts[i - 1].z + dz * t + (dx / seg) * off * side
           const heading = Math.atan2(dx, dz) + (side > 0 ? Math.PI : 0)
-          if (skippedIf(kerbside.whyNoFurniture(px, pz, market ? 7 : 4), px, pz, rule ? rule.label : 'lamp/bench') || (!rule && insideTwin(e, pts, px, pz))) { acc += rule ? rule.pitch : market ? 15 : 22 + ((e.id + n) % 9); n++; continue }
+          // (a lamp beside a traffic island stands on it, as the signal posts do)
+          const isle = islandSpot(px, pz)
+          if (isle) { px = isle.x; pz = isle.z }
+          if (!isle && (skippedIf(kerbside.whyNoFurniture(px, pz, market ? 7 : 4), px, pz, rule ? rule.label : 'lamp/bench') || (!rule && insideTwin(e, pts, px, pz)))) { acc += rule ? rule.pitch : market ? 15 : 22 + ((e.id + n) % 9); n++; continue }
           // what stands on the pavement is regional: Paris hangs its lamps on the buildings
           // a bench only where the pavement has room to sit on it, and not at every other lamp post
           // (Paris sits more often: a Davioud bench one slot in ten, render/paris/furniture.ts)
@@ -5338,7 +5623,8 @@ export class City {
         const iron: [number, number, number] = [0.07, 0.08, 0.09]
         const gilt: [number, number, number] = [0.78, 0.62, 0.26]
         const stone: [number, number, number] = [0.7, 0.67, 0.6]
-        for (const { pts, wall } of list) {
+        const terrain = this.terrain
+        for (const { pts, wall, retaining } of list) {
           for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1], b = pts[i]
             const L = Math.hypot(b.x - a.x, b.z - a.z)
@@ -5350,6 +5636,29 @@ export class City {
             for (let p = 0; p < n; p++) {
               const mx = a.x + ux * step * (p + 0.5), mz = a.z + uz * step * (p + 0.5)
               if (crossed(a.x + ux * step * p, a.z + uz * step * p, a.x + ux * step * (p + 1), a.z + uz * step * (p + 1))) continue
+              if (retaining === undefined && this.railGapAt?.(mx, mz)) continue
+              /*
+               * A RETAINING WALL (bake: every Paris `barrier=retaining_wall`): a buff rubble face from below the low ground up to a
+               * parapet over the high, measured across the wall at this piece, and a coping — or, where the terrain shows no such
+               * drop, the wall's tagged height over the low side. Rigid on its anchor, so its top stays level.
+               */
+              if (retaining !== undefined) {
+                // (not where the bake already stands a quay wall: along the Seine OSM's retaining walls ARE the quay walls, and this second
+                //  wall, drawn as furniture in the buildings' group after the depth clear, painted its buried face over the quai paths —
+                //  owner, 2026-12-10, Quai François-Mitterrand 48.858943,2.339622 and Pont Royal 48.860599,2.330737)
+                if (RETAIN_QUAY_SKIP > 0 && this.nearQuayWall(mx, mz, RETAIN_QUAY_SKIP)) continue
+                const nx = -uz, nz = ux, g0 = terrain.heightAt(mx, mz)
+                const ga = terrain.heightAt(mx + nx * RETAIN_PROBE, mz + nz * RETAIN_PROBE), gb = terrain.heightAt(mx - nx * RETAIN_PROBE, mz - nz * RETAIN_PROBE)
+                const lo = Math.min(ga, gb), drop = Math.abs(ga - gb)
+                const top = (retaining > 0 && drop < retaining * 0.5 ? lo + retaining : Math.max(ga, gb) + RETAIN_PARAPET) - g0
+                const bot = lo - g0 - 0.4
+                if (top - bot < 0.8) continue
+                placeModel(furniture, (o) => {
+                  box(o, 0, (top + bot) / 2, 0, RETAIN_HALF, (top - bot) / 2, step / 2 + 0.02, RETAIN_RUBBLE, surfaceTag('ashlar'))
+                  box(o, 0, top + 0.06, 0, RETAIN_HALF + 0.06, 0.06, step / 2 + 0.03, RETAIN_COPING, surfaceTag('ashlar'))
+                }, mx, 0, mz, heading)
+                continue
+              }
               placeModel(furniture, (o) => {
                 if (wall) { box(o, 0, 1.3, 0, 0.18, 1.3, step / 2 + 0.02, stone, 0); box(o, 0, 2.65, 0, 0.24, 0.06, step / 2 + 0.02, [0.63, 0.6, 0.54], 0); return }
                 box(o, 0, 0.25, 0, 0.16, 0.25, step / 2 + 0.02, stone, 0)                   // the plinth
@@ -5458,8 +5767,11 @@ export class City {
         const set = n.radius + 1.4
         // on the near-side kerb: to the right of somebody arriving down this arm
         const kerb = a.half + n.walk * 0.55
-        const px = n.at.x + a.ux * set - a.uz * kerb
-        const pz = n.at.z + a.uz * set + a.ux * kerb
+        let px = n.at.x + a.ux * set - a.uz * kerb
+        let pz = n.at.z + a.uz * set + a.ux * kerb
+        // a post that lands in the road beside a traffic island stands on the island (render/traffic-islands.ts)
+        const isle = islandSpot(px, pz)
+        if (isle) { px = isle.x; pz = isle.z }
         /*
          * …but never a post standing in another carriageway or its median (owner, 2026-10-06, Market at 4th and at 5th:
          * "traffic light poles in the middle of the street … we could just remove some as there are a lot"). On
@@ -5467,7 +5779,7 @@ export class City {
          * with its lamps; its arm's traffic still keeps its timed light (sim/signals.ts), and the other arms' posts
          * still show it.
          */
-        if (signalKerb.whyNoFurniture(px, pz, 1.2) !== null) continue
+        if (!isle && signalKerb.whyNoFurniture(px, pz, 1.2) !== null) continue
         // the region's own signal: a Paris post, or a North American mast arm out over this arm's lanes
         // (SF: a corner post on a narrow street, a mast arm on a wide one — render/signal-models.ts)
         const reach = a.half * 1.1 + n.walk * 0.55
@@ -6065,7 +6377,9 @@ export class City {
       const railRect = { x0: rtx * TILE, z0: rtz * TILE, x1: (rtx + 1) * TILE, z1: (rtz + 1) * TILE }
       // (a track inside a bridge's own outline rides that bridge's deck — the tram and the Petite Ceinture on Pont National: the bridge holds it up, and a viaduct's columns stood beside both quais under it)
       const parisViaduct = this.region.viaduct === 'paris' ? { stations: this.viaductStations, leaps: [...this.railLeaps.values(), ...[...this.outlines.values()].map((o) => o.ring)] } : undefined
-      for (const r of this.railsIn.get(k) ?? []) railDeck(decks, r, this.terrain, railColour, railRect, parisViaduct)
+      // (the métro's two tracks are two OSM ways 3.4 m apart: each draws its half of the one viaduct, given the other — render/bridges.ts metroViaduct)
+      const tileRails = this.railsIn.get(k) ?? []
+      for (const r of tileRails) railDeck(decks, r, this.terrain, railColour, railRect, parisViaduct && { ...parisViaduct, twins: tileRails })
       for (const [surface, out] of lidRoads) {
         if (out.triangles === 0) continue
         const m = new Mesh(`lidroad:${surface}:${k}`, this.scene)
@@ -6097,12 +6411,17 @@ export class City {
     // signals, tram and bus stops and métro entrances do stand in the middle of a road)
     // (from this tile and its neighbours: a stop near the edge of the tile stands by a street that may be in the next one)
     const pointKerb = new Carriageways(around.filter((e) => !this.raisedIds.has(e.id)))
+    // (a stop sign or bus stop also keeps off a PEDESTRIAN street — Golden Gate Park's car-free drives, JFK Promenade and
+    //  Music Concourse Drive, are highway=pedestrian, so pointKerb never saw them and OSM's stop nodes stood on their centre
+    //  lines: owner, 2026-12-04, 37.772576 −122.466507. Their trails stay out: a footway is not a street)
+    const signKerb = new Carriageways(around.filter((e) => !this.raisedIds.has(e.id)).map((e) => (e.foot && e.kind === 'pedestrian' ? { ...e, foot: false } : e)))
     const kerbOnly = new Set(['column', 'kiosk', 'billboard', 'postbox', 'hydrant', 'callbox', 'bikeshare', 'bikeparking', 'motoparking', 'fountain', 'litter', 'recycling', 'sanisette', 'crepes', 'glaces', 'souvenirs'])
     // (one billboard where OSM maps two a few metres apart — the two faces of one sign, or one sign twice: 14.6 m boards
     //  2-8 m apart stood through each other and fought — owner, 2026-10-06, "billboards have z fighting")
     const boards: { x: number; z: number }[] = []
     const standRows: { kind: string; x: number; z: number }[] = []
     const tramShelters: { x: number; z: number }[] = []
+    const metroStairs = new Set<string>()
     let metroRings: { x: number; z: number }[][] | null = null
     const blockRings = (): { x: number; z: number }[][] => metroRings ??= (() => {
       const rs: { x: number; z: number }[][] = []
@@ -6309,8 +6628,8 @@ export class City {
       let px = f.x
       let pz = f.z
       if (kerb) {
-        if (pointKerb.inside(px, pz, 0.3)) { px += Math.cos(heading) * kerb; pz -= Math.sin(heading) * kerb }
-        ;({ x: px, z: pz } = pointKerb.toPavement(px, pz))
+        if (signKerb.inside(px, pz, 0.3)) { px += Math.cos(heading) * kerb; pz -= Math.sin(heading) * kerb }
+        ;({ x: px, z: pz } = signKerb.toRoadside(px, pz))
       }
       /*
        * A billboard turned to run along the street is a thin edge to anyone riding up it, and only glimpsed at a
@@ -6348,7 +6667,16 @@ export class City {
        * Montgomery: "metro station partially in road"). Moved away from the nearest carriageway until its whole outline
        * (its long side along the street, `heading`) is clear of every one.
        */
-      if (f.kind === 'metro') {
+      // (Paris's open stairs only: a BART or Muni headhouse is a building of its own, placed by the clearances below)
+      let stair = f.kind === 'metro' && pf.metro === 'guimard' ? this.metroStair(f.x, f.z) : null
+      if (stair && blockRings().some((r) => insideRing(r, stair!.x, stair!.z))) stair = null
+      if (stair) {
+        if (metroStairs.has(stair.key)) continue
+        metroStairs.add(stair.key)
+        px = stair.x
+        pz = stair.z
+        turn = stair.heading - heading
+      } else if (f.kind === 'metro') {
         const along = { x: Math.sin(heading), z: Math.cos(heading) }
         const across = { x: Math.cos(heading), z: -Math.sin(heading) }
         const corners = (cx: number, cz: number): { x: number; z: number }[] => [-1, 1].flatMap((a) => [-1, 1].map((c) =>
@@ -6387,11 +6715,15 @@ export class City {
       }
       if (f.kind === 'metro') this.metroSpot.set(`${f.x},${f.z}`, { x: px, z: pz, heading: heading + turn })
       if ((model === parisEntrancePanel || model === bartEntrancePanel) && STATION_PANELS.length < 200) STATION_PANELS.push([Math.round(px * 10) / 10, Math.round(pz * 10) / 10, Math.round((heading + turn) * 100) / 100])
+      // (a Guimard ÉDICULE is a landmark of its own, drawn over the stair: render/paris/guimard-sites.ts `GUIMARD_EDICULES`)
+      if (model === guimardEntrance && this.ediculeAt?.(px, pz)) continue
       placeModel(furniture, model, px, 0.15, pz, heading + turn)
       // and beside a Paris entrance, its totem: the yellow M in its ring on a post, what a rider sees from down the street
       // (not beside one of Guimard's own, which carries its METROPOLITAIN board instead)
       if (f.kind === 'metro' && pf.metro === 'guimard' && !this.guimardAt?.(f.x, f.z)) {
-        const tx = px + Math.sin(heading) * 2.5, tz = pz + Math.cos(heading) * 2.5
+        // (beyond the closed end of one set on its stair, clear of the stairwell's walls)
+        const th = stair ? heading + turn + Math.PI : heading, tr = stair ? 3.4 : 2.5
+        const tx = px + Math.sin(th) * tr, tz = pz + Math.cos(th) * tr
         if (!pointKerb.inside(tx, tz, 0.3)) placeModel(furniture, metroTotem, tx, 0.15, tz, heading + Math.PI / 2)
       }
     }
@@ -6577,6 +6909,9 @@ export class City {
         b.palette ? [b.palette] : areaPalettes(ring[0].x, ring[0].z, styleId) ?? this.region.palettes[styleId], look ?? undefined)
       // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
       if (this.region.roadPaint === 'paris') plan.noFireEscape = true
+      // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source
+      const parisRoof = this.region.roadPaint === 'paris' ? gradeRoof(b.roofColour) : b.roofColour
+      if (this.region.roadPaint === 'paris') plan.palette = gradePalette(plan.palette)
       const out = byStyle.get(styleId) ?? new MeshBuilder()
       byStyle.set(styleId, out)
       if (this.pickable) {
@@ -6618,14 +6953,22 @@ export class City {
         for (let k = 0; k < n; k++) if (facesStreet(this.awningStreets, ...t(k), nx, nz)) return { rate: rate * 0.35, main: false, rise, pavement: pavement() }
         return null
       }
+      // (each wall as drawn, for the shop signs: signs.ts `slotFor`)
+      const drawn: DrawnWall[] = []
+      DRAWN_WALLS.set(b.id, drawn)
+      ;(this.drawnIn.get(k) ?? this.drawnIn.set(k, []).get(k)!).push(b.id)
+      recordWalls(drawn)
+      setWallGround(this.off.has('bury') ? null : this.groundAtWall)
       buildBuilding(out, ring, plan, this.atlas, b.id, 0.16 + foot,
         // (a label's roof: a gable, a hip or a mansard is most of a small building's outline against the sky)
         // (a pitched roof the map calls flat has no height of its own: `||`, not `??` — the bake's 0 drew a mansard as nothing)
-        look?.roof ? { shape: look.roof, height: (look.roof !== 'flat' && b.roofHeight) || Math.min(4, 1.2 + plan.height * 0.18), direction: b.roofDirection, colour: b.roofColour }
-          : { shape: b.roof, height: b.roofHeight, direction: b.roofDirection, colour: b.roofColour, walled: this.region.roadPaint === 'paris' },
+        look?.roof ? { shape: look.roof, height: (look.roof !== 'flat' && b.roofHeight) || Math.min(4, 1.2 + plan.height * 0.18), direction: b.roofDirection, colour: parisRoof }
+          : { shape: b.roof, height: b.roofHeight, direction: b.roofDirection, colour: parisRoof, walled: this.region.roadPaint === 'paris' },
         // (a label's dormers, or none where it saw none)
         look?.dormers !== undefined && this.region.roofscape ? { ...this.region.roofscape, dormers: look.dormers }
           : look?.dormers ? { chimneys: false, dormers: true } : this.region.roofscape, streetOf, this.off.has('courts') ? [] : (b.holes ?? []).map(unpackPoints), special?.part === 'canopy' ? () => [] : this.archesFor(b, ring, plan.height))
+      recordWalls(null)
+      setWallGround(null)
       // a label's sign, read off the photograph, over the ground floor of its longest street wall (`?labels=1`)
       // a pump canopy's columns: a pair or a row down its long axis, from the ground to its underside
       if (special?.part === 'canopy' && minHeight && minHeight > 1.5) {
@@ -6809,6 +7152,49 @@ export class City {
 
   /** the bearing of the nearest carriageway — or, with `pedestrian`, of a pedestrian street too (a dock or
    * stand in one follows it, not the road crossing its end: BUGS.md #17, Rue Tiron) */
+  /** The OSM stair flight a metro entrance at (x, z) opens onto (METRO_STAIR_SNAP): its middle, the heading down it, and a key for it. */
+  private metroStair(x: number, z: number): { x: number; z: number; heading: number; key: string } | null {
+    if (!(METRO_STAIR_SNAP > 0)) return null
+    const [tx, tz] = tileOf(x, z)
+    // only where OSM maps the stairwell itself, as retaining walls: there the street-turned entrance cuts through them (most
+    // entrances have a steps way too, and stand well enough at their node — 962 of paris-centre's 1 113 would have moved)
+    const R = METRO_STAIR_SNAP + 4
+    let well = false
+    for (let dx = -1; dx <= 1 && !well; dx++) {
+      for (let dz = -1; dz <= 1 && !well; dz++) {
+        for (const w of this.railingsOf(key(tx + dx, tz + dz))) {
+          if (w.retaining === undefined) continue
+          const [a, b] = w.pts, sx = b.x - a.x, sz = b.z - a.z
+          const t = Math.max(0, Math.min(1, ((x - a.x) * sx + (z - a.z) * sz) / (sx * sx + sz * sz || 1)))
+          if (Math.hypot(a.x + sx * t - x, a.z + sz * t - z) < R) { well = true; break }
+        }
+      }
+    }
+    if (!well) return null
+    let best: { x: number; z: number; heading: number; key: string } | null = null
+    let bd = METRO_STAIR_SNAP
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        for (const e of this.edgesIn.get(key(tx + dx, tz + dz)) ?? []) {
+          if (e.kind !== 'steps') continue
+          for (let i = 2; i < e.points.length; i += 2) {
+            const ax = e.points[i - 2], az = e.points[i - 1], bx = e.points[i], bz = e.points[i + 1]
+            const sx = bx - ax, sz = bz - az, l2 = sx * sx + sz * sz
+            if (l2 < METRO_STAIR_LEN[0] ** 2 || l2 > METRO_STAIR_LEN[1] ** 2) continue
+            const t = Math.max(0, Math.min(1, ((x - ax) * sx + (z - az) * sz) / l2))
+            const d = Math.hypot(ax + sx * t - x, az + sz * t - z)
+            if (d >= bd) continue
+            bd = d
+            // local +z, the open end, toward the end nearer the node
+            const toA = Math.hypot(ax - x, az - z) < Math.hypot(bx - x, bz - z)
+            best = { x: (ax + bx) / 2, z: (az + bz) / 2, heading: toA ? Math.atan2(-sx, -sz) : Math.atan2(sx, sz), key: `${ax},${az},${bx},${bz}` }
+          }
+        }
+      }
+    }
+    return best
+  }
+
   streetBearing(x: number, z: number, pedestrian = false): number {
     const [tx, tz] = tileOf(x, z)
     let best = Infinity
@@ -6971,6 +7357,11 @@ export const RIVER_CLAMP: number | null = 0.3
 /** a quay wall's reach for the water's cut is read as over ground shipped at WATER_WALL_STEP m at least (city/wall-ground.ts) */
 export const WATER_WALL_STEP = 4
 /** the base ground's refined triangles drawn again as depth only in the building group, this far under it (m) */
+/** the base ground's steep triangles under a street's retaining stone come out of the coloured ground: they stood ~0.2 m in front of the
+ *  stone's face and z-fought it in a sawtooth (Sausalito, 2026-12-06). A depth bias on the stone was tried and is not needed: on/off */
+export const WT_WALL_FACE_HIDE = true
+/** …only where the street stands this far over the raw ground (m): the streets' pass gives a side stone from a 0.6 m drop */
+export const WT_WALL_FACE_RAISE = 0.6
 export const WT_OCCLUDE = true, WT_OCC_SINK = 0.05, WT_OCC_GRADE = 1.0
 /**
  * A BARE BANK OCCLUDES (owner, 2026-11-16, Pont de Neuilly, La Défense: pavements, paving and a tunnel portal seen through the
@@ -7049,6 +7440,13 @@ export const WALL_FOOT_PAVE = 2.5
  * the quay stops there; elsewhere, ground no more than WATER_DRY_RISE over `y`.
  */
 export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: (x: number, z: number) => number, wallSide?: (x: number, z: number) => number | null): void {
+  const g = dropDryWaterSteps(out, i0, y, heightAt, wallSide)
+  while (!g.next().done) { /* to the end */ }
+}
+/** triangles `dropDryWaterSteps` looks at between pauses: a Seine tile's shore cut was one step of ~200 ms (2026-12-09) */
+const WATER_CLIP_SLICE = 64
+/** `dropDryWater` in steps, the same triangles in the same order (a stack in place of the recursion) */
+export function* dropDryWaterSteps(out: MeshBuilder, i0: number, y: number, heightAt: (x: number, z: number) => number, wallSide?: (x: number, z: number) => number | null): Generator<void, void, void> {
   const P = out.positions, tris = out.indices.splice(i0)
   // f < 0 wet, > 0 dry, near-linear across the shore so its zero can be found along an edge
   const f = (x: number, z: number): number => {
@@ -7077,6 +7475,7 @@ export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: 
     }
     for (let i = 1; i + 1 < poly.length; i++) out.indices.push(poly[0], poly[i], poly[i + 1])
   }
+  const stack: number[] = []
   const walk = (a: number, b: number, c: number, depth: number): void => {
     const ax = P[3 * a], az = P[3 * a + 2], bx = P[3 * b], bz = P[3 * b + 2], cx = P[3 * c], cz = P[3 * c + 2]
     const long = Math.max(Math.hypot(bx - ax, bz - az), Math.hypot(cx - bx, cz - bz), Math.hypot(ax - cx, az - cz))
@@ -7092,7 +7491,16 @@ export function dropDryWater(out: MeshBuilder, i0: number, y: number, heightAt: 
     if (!dry) { out.indices.push(a, b, c); return }
     if (!wet && long <= 4 * WATER_CLIP_EDGE) return
     const ab = vert((ax + bx) / 2, (az + bz) / 2), bc = vert((bx + cx) / 2, (bz + cz) / 2), ca = vert((cx + ax) / 2, (cz + az) / 2)
-    walk(a, ab, ca, depth + 1); walk(ab, b, bc, depth + 1); walk(ca, bc, c, depth + 1); walk(ab, bc, ca, depth + 1)
+    // (pushed last first, so they are walked first to last, as the recursion did)
+    stack.push(ab, bc, ca, depth + 1, ca, bc, c, depth + 1, ab, b, bc, depth + 1, a, ab, ca, depth + 1)
   }
-  for (let t = 0; t < tris.length; t += 3) walk(tris[t], tris[t + 1], tris[t + 2], 0)
+  let n = 0
+  for (let t = 0; t < tris.length; t += 3) {
+    stack.push(tris[t], tris[t + 1], tris[t + 2], 0)
+    while (stack.length) {
+      const depth = stack.pop()!, c = stack.pop()!, b = stack.pop()!, a = stack.pop()!
+      walk(a, b, c, depth)
+      if (++n % WATER_CLIP_SLICE === 0) yield
+    }
+  }
 }

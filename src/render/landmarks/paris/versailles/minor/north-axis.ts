@@ -44,6 +44,9 @@ export const NA = {
   dragon: { r: 20.4, rim: 0.7, h: 0.4, plinthR: 2.4, plinthH: 1.1, dragonH: 3.2, ringR: 8.5, gR: 1.1, gH: 0.8, groups: 4 },
 }
 
+/** Procedural stand-ins, on until the Modly piece (public/landmarks/paris-statues.json, ids na-*) replaces them. */
+const STANDIN = { marm: false, dragon: false, dauphin: false, triton: false }
+
 type G2 = (x: number, z: number) => number
 const groundOf = (fit: Fit): G2 => (x, z) => fit.groundAt ? fit.groundAt(x, z) : (fit.grade ?? 0)
 
@@ -75,7 +78,7 @@ export function versaillesPyramide(out: MeshBuilder, fit: Fit): void {
   for (let i = 0; i < 4; i++) {
     const a = (i + 0.5) * Math.PI / 2, x = Math.sin(a) * T.r, z = Math.cos(a) * T.r
     block(out, x - T.sec / 2, x + T.sec / 2, z - T.sec / 2, z + T.sec / 2, y, y + T.h, shade(MARBLE, 0.95))
-    standIn(out, x, y + T.h, z, T.fig, 0.32, LEAD)
+    if (STANDIN.triton) standIn(out, x, y + T.h, z, T.fig, 0.32, LEAD)
   }
   y += T.fig * 0.85
   // the tiers: central shaft, bowl, repeat; crayfish (second) and dolphins (third) are small stand-ins round the stems
@@ -105,13 +108,15 @@ export const DRAGON_AT = (): { dragon: [number, number, number]; groups: [number
 export function versaillesDragon(out: MeshBuilder, fit: Fit): void {
   const D = NA.dragon, g = groundOf(fit)(0, 0), at = DRAGON_AT()
   ringRim(out, 0, 0, g, D.r, D.rim, D.h, STONE, 64)
-  // central plinth: two round steps and a rock-like drum, the dragon's stand-in coiled on it
-  prism(out, 0, 0, g - 0.3, g + D.plinthH * 0.4, D.plinthR + 0.7, 24, shade(STONE, 0.92), FIXED, D.plinthR + 0.7, true)
-  prism(out, 0, 0, g + D.plinthH * 0.4, g + D.plinthH, D.plinthR, 20, STONE, FIXED, D.plinthR * 0.8, true)
-  // stand-in dragon: a gilt coil (three stacked rings tapering) and a raised head
-  for (let k = 0; k < 3; k++) prism(out, 0, 0, g + D.plinthH + k * 0.55, g + D.plinthH + (k + 1) * 0.55, 1.5 - k * 0.3, 14, GILT, FIXED, 1.3 - k * 0.3, true)
-  standIn(out, 0.2, g + D.plinthH + 1.6, 0, D.dragonH - 1.4, 0.45, GILT)
-  for (const [x, y, z] of at.groups) {
+  // central plinth: two round steps and a rock-like drum, the dragon's stand-in coiled on it (the Modly dragon brings its own rock)
+  if (STANDIN.dragon) {
+    prism(out, 0, 0, g - 0.3, g + D.plinthH * 0.4, D.plinthR + 0.7, 24, shade(STONE, 0.92), FIXED, D.plinthR + 0.7, true)
+    prism(out, 0, 0, g + D.plinthH * 0.4, g + D.plinthH, D.plinthR, 20, STONE, FIXED, D.plinthR * 0.8, true)
+    // stand-in dragon: a gilt coil (three stacked rings tapering) and a raised head
+    for (let k = 0; k < 3; k++) prism(out, 0, 0, g + D.plinthH + k * 0.55, g + D.plinthH + (k + 1) * 0.55, 1.5 - k * 0.3, 14, GILT, FIXED, 1.3 - k * 0.3, true)
+    standIn(out, 0.2, g + D.plinthH + 1.6, 0, D.dragonH - 1.4, 0.45, GILT)
+  }
+  if (STANDIN.dauphin) for (const [x, y, z] of at.groups) {
     prism(out, x, z, g - 0.3, g + y, D.gR, 12, shade(STONE, 0.9), FIXED, D.gR * 0.8, true)
     standIn(out, x, g + y, z, 1.6, 0.45, GILT)
   }
@@ -170,6 +175,7 @@ export function versaillesAlleeEau(out: MeshBuilder, fit: Fit): void {
     ringRim(out, x, z, y, M.r, M.rim, M.h, MARBLE, 28)
     // the water sheet (the basins have no OSM water polygon) just under the rim, and the drum under the group
     prism(out, x, z, y + M.h - 0.1, y + M.h - 0.08, M.r - M.rim, 24, WATER, FIXED, M.r - M.rim, true)
+    if (!STANDIN.marm) continue
     prism(out, x, z, y + M.h - 0.1, y + M.h - 0.1 + M.drumH, M.drum, 16, shade(MARBLE, 0.92), FIXED, M.drum * 0.85, true)
     for (let k = 0; k < 3; k++) {
       const a = k * 2 * Math.PI / 3 + x * 0.37

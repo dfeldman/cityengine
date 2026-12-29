@@ -73,28 +73,67 @@ export function rotor(out: MeshBuilder, r = 5.3): void {
 }
 
 /** A float plane (a Beaver-like single prop, ~10 m long, 15 m span): high wing, struts, two floats. Prop separate. */
-export function floatPlane(out: MeshBuilder): void {
-  const y = 2.3                                                            // the fuselage's centre over the float keels
-  tube(out, [[0, y, 4.0], [0, y, 3.3], [0, y + 0.15, 1.6], [0, y + 0.1, -1.5], [0, y + 0.4, -5.6]],
-    [0.55, 0.7, 0.8, 0.7, 0.18], 8, [0.5, 0.5, 0.5], BODY)
-  box(out, 0, y + 0.55, 2.0, 0.66, 0.25, 0.5, WINDOW, GLASS)                     // windscreen
-  for (const s of [-1, 1]) box(out, s * 0.72, y + 0.35, 0.6, 0.02, 0.25, 0.9, WINDOW, GLASS)
-  box(out, 0, y + 0.95, 1.0, 7.4, 0.12, 0.95, WHITE, METAL)                      // the high wing
-  box(out, 0, y + 0.6, -5.2, 2.4, 0.08, 0.6, WHITE, METAL)                       // tailplane
-  box(out, 0, y + 1.2, -5.2, 0.07, 0.85, 0.55, [0.5, 0.5, 0.5], BODY)            // fin
+export function floatPlane(out: MeshBuilder): void { highWingPlane(out, true) }
+
+/** the light plane's fuselage centre over its wheels: the propeller hub (render/aircraft.ts LIGHT_PROP_Y) */
+export const LIGHT_PLANE_Y = 1.25
+
+/** A light plane (a Cessna-like high-wing single, ~8 m long, 11 m span) on fixed wheels. Prop separate. */
+export function lightPlane(out: MeshBuilder): void { highWingPlane(out, false) }
+
+function highWingPlane(out: MeshBuilder, floats: boolean): void {
+  const y = floats ? 2.3 : LIGHT_PLANE_Y                                   // the fuselage's centre over keels / wheels
+  const k = floats ? 1 : 0.78                                              // the light plane is smaller
+  tube(out, [[0, y, 4.0 * k], [0, y, 3.3 * k], [0, y + 0.15, 1.6 * k], [0, y + 0.1, -1.5 * k], [0, y + 0.4, -5.6 * k]],
+    [0.55, 0.7, 0.8, 0.7, 0.18].map((r) => r * k), 8, [0.5, 0.5, 0.5], BODY)
+  box(out, 0, y + 0.55 * k, 2.0 * k, 0.66 * k, 0.25 * k, 0.5 * k, WINDOW, GLASS)       // windscreen
+  for (const s of [-1, 1]) box(out, s * 0.72 * k, y + 0.35 * k, 0.6 * k, 0.02, 0.25 * k, 0.9 * k, WINDOW, GLASS)
+  box(out, 0, y + 0.95 * k, 1.0 * k, 7.4 * k, 0.12, 0.95 * k, WHITE, METAL)            // the high wing
+  box(out, 0, y + 0.6 * k, -5.2 * k, 2.4 * k, 0.08, 0.6 * k, WHITE, METAL)             // tailplane
+  box(out, 0, y + 1.2 * k, -5.2 * k, 0.07, 0.85 * k, 0.55 * k, [0.5, 0.5, 0.5], BODY)  // fin
   for (const s of [-1, 1]) {
-    tube(out, [[s * 1.35, 0.35, 4.3], [s * 1.35, 0.4, 3.6], [s * 1.35, 0.5, 0], [s * 1.35, 0.55, -3.4]],
-      [0.08, 0.34, 0.4, 0.12], 7, WHITE, METAL)                                    // float
-    box(out, s * 0.75, 1.2, 1.6, 0.6, 0.04, 0.04, DARK, FIXED)                     // float struts
-    box(out, s * 0.75, 1.2, -1.0, 0.6, 0.04, 0.04, DARK, FIXED)
-    box(out, s * 1.2, 1.2, 1.6, 0.04, 0.6, 0.04, DARK, FIXED)
-    box(out, s * 1.2, 1.2, -1.0, 0.04, 0.6, 0.04, DARK, FIXED)
-    box(out, s * 1.9, y + 0.35, 1.0, 1.2, 0.04, 0.05, DARK, FIXED)                // wing strut (simplified, flat)
+    box(out, s * 1.9 * k, y + 0.35 * k, 1.0 * k, 1.2 * k, 0.04, 0.05, DARK, FIXED)     // wing strut (simplified, flat)
+    if (floats) {
+      tube(out, [[s * 1.35, 0.35, 4.3], [s * 1.35, 0.4, 3.6], [s * 1.35, 0.5, 0], [s * 1.35, 0.55, -3.4]],
+        [0.08, 0.34, 0.4, 0.12], 7, WHITE, METAL)                                  // float
+      box(out, s * 0.75, 1.2, 1.6, 0.6, 0.04, 0.04, DARK, FIXED)                   // float struts
+      box(out, s * 0.75, 1.2, -1.0, 0.6, 0.04, 0.04, DARK, FIXED)
+      box(out, s * 1.2, 1.2, 1.6, 0.04, 0.6, 0.04, DARK, FIXED)
+      box(out, s * 1.2, 1.2, -1.0, 0.04, 0.6, 0.04, DARK, FIXED)
+    } else {
+      box(out, s * 0.75, 0.6, 0.2, 0.5, 0.04, 0.05, DARK, FIXED)                   // main gear leg (spring steel)
+      box(out, s * 1.2, 0.27, 0.2, 0.07, 0.27, 0.13, DARK, FIXED)                  // main wheel
+    }
   }
-  box(out, 0, y, 4.05, 0.18, 0.18, 0.15, DARK, FIXED)                            // spinner
-  navLights(out, 7.4, y + 0.95, 1.0, 0.08)
+  if (!floats) {
+    box(out, 0, 0.55, 2.6, 0.04, 0.45, 0.04, DARK, FIXED)                          // nose leg
+    box(out, 0, 0.22, 2.6, 0.06, 0.22, 0.11, DARK, FIXED)                          // nose wheel
+  }
+  box(out, 0, y, 4.05 * k, 0.18, 0.18, 0.15, DARK, FIXED)                          // spinner
+  navLights(out, 7.4 * k, y + 0.95 * k, 1.0 * k, 0.08)
 }
 
+/**
+ * A rigid airship like LTA Research's Pathfinder 1 out of Moffett Field (~124 m long, ~20 m across): a long silver
+ * hull, four fins at the tail, a small gondola under the front third. Centred on the hull's axis.
+ */
+export function airship(out: MeshBuilder): void {
+  const L = 62, R = 10
+  const zs = [1, 0.97, 0.88, 0.7, 0.4, 0, -0.4, -0.7, -0.88, -0.97, -1]
+  const prof = (u: number): number => {              // a blunt nose, the widest point well forward, a long taper
+    const t = (1 - u) / 2                            // 0 at the nose, 1 at the tail
+    return R * Math.max(0.04, Math.sqrt(Math.max(0, 1 - ((t - 0.38) / (t < 0.38 ? 0.38 : 0.62)) ** 2)))
+  }
+  tube(out, zs.map((u) => [0, 0, u * L] as [number, number, number]), zs.map(prof), 16, [0.82, 0.84, 0.87], METAL)
+  // a dark band of the livery round the nose, and the fins
+  tube(out, [[0, 0, 0.72 * L], [0, 0, 0.6 * L]], [prof(0.72) + 0.12, prof(0.6) + 0.12], 16, [0.5, 0.5, 0.5], BODY)
+  for (const [c, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {        // four fins (a + from far off reads the same as its X)
+    box(out, c * (R * 0.45 + 3.2), d * (R * 0.45 + 3.2), -0.8 * L, c ? 3.4 : 0.15, d ? 3.4 : 0.15, 6, [0.5, 0.5, 0.5], BODY)
+  }
+  box(out, 0, -R - 1.2, 0.3 * L, 1.6, 1.3, 6.5, [0.75, 0.77, 0.8], METAL)              // gondola
+  box(out, 0, -R - 1.3, 0.3 * L + 5.5, 1.5, 0.6, 1.2, WINDOW, GLASS)
+  box(out, 0, -R - 2.6, 0.3 * L, 0.3, 0.3, 0.3, [1, 0.2, 0.15], EMIT)                  // beacon
+}
 /** A two-bladed propeller about the z axis at the origin (~2.6 m), turned by the caller. */
 export function propeller(out: MeshBuilder): void {
   box(out, 0, 0, 0, 1.3, 0.1, 0.03, DARK, FIXED)

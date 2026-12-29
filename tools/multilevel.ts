@@ -40,6 +40,8 @@ export const ML_TRENCH_FLOOR_WINS = process.env.ML_TRENCH_FLOOR_WINS !== '0'
 export const ML_CELL = 1, ML_TILE = 64, ML_BED_PAD = 0.4, ML_TRENCH_PAD = 1.5, ML_SKIRT = Number(process.env.ML_SKIRT ?? 4)
 /** a bridge outline's pad (m) and a deck way's (over its half-width) inside which the lidar is the structure, not the ground */
 export const ML_STRUCT_PAD = 1.5, ML_DECK_PAD = 1.5
+/** the floor under a deck stands at least this far (m) under it (NEVER OVER THE DECK, in the ground pass) */
+export const ML_DECK_UNDER = Number(process.env.ML_DECK_UNDER ?? 0.25)
 /** under a deck within this of the lidar there (a lid, a bridge's end on land) the ground is filled to ML_FILL_UNDER under it (m) */
 export const ML_FLUSH = 1.5, ML_FILL_UNDER = 0.25
 /** twin trench carriageways (same name, both cut, vertices this near, m) are tied together this many times a vertex's hold weight */
@@ -54,6 +56,11 @@ export const ML_RAMP_ABOVE = 1.5
 /** inside the river's outline: land if the lidar (seen) stands this far over the water (m); under a structure, land within this of a
  *  way's corridor (m); otherwise the bed, this far under the water (m) */
 export const ML_RIVER_LAND = 0.8, ML_RIVER_CORR = 2.5, ML_RIVER_BED = 1.5, ML_BOAT_PAD = 1.5, ML_RIVER_WALL_GAP = 0.8
+/** A BARGE AGAINST A LOW QUAY (owner, 2026-12-04, 48.851361, 2.352612, Port de la Tournelle): a moored barge's deck, 1.5 m over the
+ *  water and touching a quay at its own height, joined the shore and stood as a 25 × 30 m island. Land inside the river's outline more
+ *  than ML_RIVER_FRINGE cells (m) from the shore and under ML_BARGE_DH m over the water is the riverbed (the outline is a few metres off
+ *  the lidar's bank, so a fringe stays land; a low quay stands 2.5 m+ over the water). ML_RIVER_FRINGE=0 off. */
+export const ML_RIVER_FRINGE = Number(process.env.ML_RIVER_FRINGE ?? 4), ML_BARGE_DH = Number(process.env.ML_BARGE_DH ?? 2.2)
 /** BRIDGE GHOSTS IN THE LIDAR: the MNT's interpolation under a bridge can read near the deck, 6 m over the water, in a strip beside the
  *  OSM outline that spans bank to bank (Pont de la Concorde, 2026-11-15) — so the shore flood fill keeps it. Within ML_BRIDGE_NEAR m of a
  *  bridge outline and more than ML_BANK m from the river's edge, lidar land in the river is the riverbed unless a way runs within
@@ -113,6 +120,15 @@ export const ML_RAIL_GRADE = 0.04, ML_RAIL_SPIKE = 1.0, ML_RAIL_PAIR = 6
 /** WALL LINES: within ML_WALL_SNAP m of a BD TOPO wall line the lidar is read ML_WALL_READ m out from the line on the cell's own side,
  *  so the ground steps AT the line (the 1 m lidar smears a 4 m wall over two posts, and the wall runs cut from the ground broke up) */
 export const ML_WALL_SNAP = Number(process.env.ML_WALL_SNAP ?? 2.0), ML_WALL_READ = Number(process.env.ML_WALL_READ ?? 2.6)
+/** WRONG SIDE OF A WALL (owner, 2026-12-04, Quai de l'Horloge 48.857004, 2.343061 and the Pont Neuf's Vert-Galant ramp): OSM puts a
+ *  quay stair or a low-quay walk a few metres off BD TOPO's wall line and the lidar, on the HIGH side, so the ground laid under it dug a
+ *  trench into the bank and the stair ran into the earth. A foot way's vertex within ML_SIDE_REACH m of a wall line whose two sides
+ *  (read ML_WALL_READ m out) differ by ML_SIDE_DH m or more, on the high side but with a height ML_SIDE_DH m or more under that side's
+ *  lidar, moves across the line to stand ML_SIDE_GAP m past it plus its half width. Shared vertices move together. ML_SIDE=0 off. */
+export const ML_SIDE = process.env.ML_SIDE !== '0'
+/** a bridge-flagged flight's end this far (m) over the at-grade way it ends on comes down to it (A RAISED FLIGHT COMES DOWN, below) */
+export const ML_STAIR_FOOT_DH = Number(process.env.ML_STAIR_FOOT_DH ?? 1.5)
+export const ML_SIDE_REACH = Number(process.env.ML_SIDE_REACH ?? 5), ML_SIDE_DH = Number(process.env.ML_SIDE_DH ?? 2), ML_SIDE_GAP = 0.6
 /** the Laplace fill under structures: SOR iterations and factor */
 export const ML_FILL_ITERS = 400, ML_FILL_SOR = 1.85
 const FOOT = /^(footway|cycleway|path|pedestrian|steps|bridleway|track)$/
@@ -303,6 +319,52 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
   /** more than ML_BANK m from the river outline's edge, along the axes */
   const offBank = (x: number, z: number): boolean => !!riverCell(x + ML_BANK, z) && !!riverCell(x - ML_BANK, z) && !!riverCell(x, z + ML_BANK) && !!riverCell(x, z - ML_BANK)
   let nGhost = 0
+
+  // ---- 0. foot ways on the wrong (high) side of a wall line move across it (ML_SIDE, above)
+  if (ML_SIDE && inp.walls?.length) {
+    const segs: [number, number, number, number][] = []
+    for (const w of inp.walls) for (let i = 1; i < w.length; i++) segs.push([w[i - 1].x, w[i - 1].z, w[i].x, w[i].z])
+    const nearSeg = (x: number, z: number): { d: number; fx: number; fz: number; nx: number; nz: number } | null => {
+      let best: { d: number; fx: number; fz: number; nx: number; nz: number } | null = null
+      for (const [ax, az, bx, bz] of segs) {
+        if (x < Math.min(ax, bx) - ML_SIDE_REACH || x > Math.max(ax, bx) + ML_SIDE_REACH || z < Math.min(az, bz) - ML_SIDE_REACH || z > Math.max(az, bz) + ML_SIDE_REACH) continue
+        const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1e-9, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (L * L)))
+        const fx = ax + dx * t, fz = az + dz * t, d = Math.hypot(x - fx, z - fz)
+        // (past a line's end the side is not the line's: only the span it covers)
+        if (t <= 0 || t >= 1 || d > ML_SIDE_REACH || (best && d >= best.d)) continue
+        best = { d, fx, fz, nx: -dz / L, nz: dx / L }
+      }
+      return best
+    }
+    const key = (x: number, z: number): string => `${Math.round(x * 20)},${Math.round(z * 20)}`
+    const moves = new Map<string, [number, number]>()
+    for (const e of edges) {
+      if (!e.heights || e.tunnel || e.bore || !FOOT.test(e.kind) || !anyIn(e, weight)) continue
+      for (let i = 0; i < e.heights.length; i++) {
+        const x = e.points[2 * i], z = e.points[2 * i + 1], h = e.heights[i], k = key(x, z)
+        if (moves.has(k)) continue
+        const s0 = nearSeg(x, z)
+        if (!s0) continue
+        const pa = inp.mnt(s0.fx + s0.nx * ML_WALL_READ, s0.fz + s0.nz * ML_WALL_READ), pb = inp.mnt(s0.fx - s0.nx * ML_WALL_READ, s0.fz - s0.nz * ML_WALL_READ)
+        if (pa === null || pb === null || Math.abs(pa - pb) < ML_SIDE_DH) continue
+        const side = (x - s0.fx) * s0.nx + (z - s0.fz) * s0.nz >= 0 ? 1 : -1, hi = pa > pb ? 1 : -1, mHi = Math.max(pa, pb)
+        if (process.env.ML_SIDE_DEBUG && Math.hypot(x - +process.env.ML_SIDE_DEBUG.split(',')[0], z - +process.env.ML_SIDE_DEBUG.split(',')[1]) < 15) log(`  side ${e.id} ${e.kind} ${x.toFixed(1)},${z.toFixed(1)} h ${h.toFixed(2)} d ${s0.d.toFixed(1)} pa ${pa.toFixed(1)} pb ${pb.toFixed(1)} side ${side} hi ${hi}`)
+        if (side !== hi || h > mHi - ML_SIDE_DH) continue
+        const out = ML_SIDE_GAP + e.width / 2, tx = s0.fx - hi * s0.nx * out, tz = s0.fz - hi * s0.nz * out
+        // (never into the river: the low side must be land — a low quay — not water)
+        if (riverCell(tx, tz)) continue
+        moves.set(k, [tx - x, tz - z])
+      }
+    }
+    let nMoved = 0
+    if (moves.size) for (const e of edges) {
+      for (let i = 0; i + 1 < e.points.length; i += 2) {
+        const m = moves.get(key(e.points[i], e.points[i + 1]))
+        if (m) { e.points[i] += m[0]; e.points[i + 1] += m[1]; nMoved++ }
+      }
+    }
+    log(`multi-level wall sides: ${moves.size} foot-way points on a wall's high side but at its low level moved across (${nMoved} vertices)`)
+  }
 
   // ---- 1. densify the band's at-grade ways, then one height solve
   let added = 0
@@ -542,6 +604,33 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
       e.heights![i] = y
     }
   })
+  // A RAISED FLIGHT COMES DOWN TO ITS FOOT (owner, 2026-12-04, 48.853533, 2.346816): the Petit-Pont's stair to the left-bank port is
+  // mapped bridge=yes, so it was never solved and hung from the deck at 8.5 m to 6.3 m in mid-air, its foot on the port's path at −4.
+  // A bridge-flagged flight whose end is a vertex of an at-grade way ML_STAIR_FOOT_DH m or more under it takes that way's height there,
+  // and runs straight between its ends.
+  let nFoot = 0
+  {
+    const key = (x: number, z: number): string => `${Math.round(x * 20)},${Math.round(z * 20)}`
+    const grade = new Map<string, number>()
+    for (const e of solveEdges) if (e.heights && !e.bridge && !e.tunnel && !e.bore) for (let i = 0; i < e.heights.length; i++) {
+      const k = key(e.points[2 * i], e.points[2 * i + 1]), h = grade.get(k)
+      if (h === undefined || e.heights[i] < h) grade.set(k, e.heights[i])
+    }
+    for (const e of edges) {
+      if (e.kind !== 'steps' || !e.bridge || !e.heights || e.heights.length < 2 || !anyIn(e, weight)) continue
+      const n = e.heights.length
+      let changed = false
+      for (const i of [0, n - 1]) {
+        const g = grade.get(key(e.points[2 * i], e.points[2 * i + 1]))
+        if (g !== undefined && e.heights[i] - g >= ML_STAIR_FOOT_DH) { e.heights[i] = g; changed = true }
+      }
+      if (!changed) continue
+      const c = [0]
+      for (let i = 1; i < n; i++) c.push(c[i - 1] + Math.hypot(e.points[2 * i] - e.points[2 * i - 2], e.points[2 * i + 1] - e.points[2 * i - 1]))
+      for (let i = 1; i < n - 1; i++) e.heights[i] = Math.round((e.heights[0] + (e.heights[n - 1] - e.heights[0]) * c[i] / (c[n - 1] || 1)) * 100) / 100
+      nFoot++
+    }
+  }
   // a flight of stairs runs one way: straight from end to end (Grenelle's dipped 0.9 m in the middle, off the lidar, and drew as a V)
   let flat = 0
   for (const e of solveEdges) {
@@ -553,7 +642,7 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
       e.heights[i] = Math.round((e.heights[0] + (e.heights[n - 1] - e.heights[0]) * c[i] / (c[n - 1] || 1)) * 100) / 100; flat++
     }
   }
-  log(`multi-level: ${flat} stair vertices laid straight; ${nTwin} twin trench ties; ${stiff} steep links stiffened; ${shared} deck vertices raised to their structure's deck; ${solveEdges.length} ways, ${nv} unknowns (${added} vertices added); lidar-pulled ${cnt.mnt} (foot tunnels ${cnt.foot}), held ${cnt.hold}, blind under structures ${cnt.blind}, kept ${cnt.keep} (of them seen but > ${ML_TRUST} m off: ${cnt.covered}); ${moved} vertices moved, max ${maxMove.toFixed(1)} m`)
+  log(`multi-level: ${nFoot} raised flights brought down to their foot; ${flat} stair vertices laid straight; ${nTwin} twin trench ties; ${stiff} steep links stiffened; ${shared} deck vertices raised to their structure's deck; ${solveEdges.length} ways, ${nv} unknowns (${added} vertices added); lidar-pulled ${cnt.mnt} (foot tunnels ${cnt.foot}), held ${cnt.hold}, blind under structures ${cnt.blind}, kept ${cnt.keep} (of them seen but > ${ML_TRUST} m off: ${cnt.covered}); ${moved} vertices moved, max ${maxMove.toFixed(1)} m`)
 
   const freeSteps = new Set<PackedEdge>()
   /** the cuttings made at covered pieces' approaches (no trench pad) */
@@ -859,7 +948,7 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
     return inp.mnt(best.px + nx * ML_WALL_READ, best.pz + nz * ML_WALL_READ)
   }
   const G = new TGrid(), fixed = new TGrid(), rland = new TGrid()
-  let nBoat = 0, nIsle = 0
+  let nBoat = 0, nIsle = 0, nBarge = 0
   // the boats, padded ML_BOAT_PAD, in 10 m cells
   const boatRings = (inp.boats ?? []).map((r) => ({ r, bb: bbox(r) }))
   const boatAt = (x: number, z: number): boolean => boatRings.some(({ r, bb }) => x >= bb[0] - ML_BOAT_PAD && x <= bb[2] + ML_BOAT_PAD && z >= bb[1] - ML_BOAT_PAD && z <= bb[3] + ML_BOAT_PAD && (inRing(r, x, z) || nearRing(r, x, z) < ML_BOAT_PAD))
@@ -870,6 +959,23 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
     G.ensure(tx, tz); fixed.ensure(tx, tz, 0); rland.ensure(tx, tz)
   }
   // fixed: 1 = lidar, 2 = corridor, 3 = river (left), 4 = under a structure at a way's level, 5 = the riverbed, 0 = unknown
+  // NEVER OVER THE DECK (owner, 2026-12-04, 48.857171, 2.341968): the Pont Neuf's ramp down to the low quay by the Vert-Galant is
+  // a deck, and the floor under it was filled at the quai road's level 10 m off (3.3 m), over the ramp (−0.7 m): the path
+  // ran through the earth. Under a foot deck, OSM's or the bake's own, the floor stands no higher than ML_DECK_UNDER m under it — not down
+  // at the lidar: the Vert-Galant's garden ramps, mapped as bridges too, then stood on piers over a hollow, where filled they read as
+  // masonry ramps (a road's deck is more often the bake's own, where OSM drew the quai road a
+  // few metres off the lidar's bank: the Quai de l'Horloge before the Conciergerie stood hollow over the low quay).
+  let nCapped = 0
+  const capAt = new Map<string, number>()
+  const capUnder = (x: number, z: number, v: number): number => {
+    let hd: number | null = null
+    for (const sg of decks.near(x, z)) { if (!FOOT.test(sg.e.kind)) continue; const q = segDist(x, z, sg.ax, sg.az, sg.bx, sg.bz); if (q.d < sg.half) { const h = sg.ha + (sg.hb - sg.ha) * q.t; if (hd === null || h < hd) hd = h } }
+    if (hd === null || v <= hd - ML_DECK_UNDER) return v
+    nCapped++
+    const r = hd - ML_DECK_UNDER
+    if (process.env.ML_CAP_LOG && v - r > 2) { const k = `${Math.round(x / 20) * 20},${Math.round(z / 20) * 20}`; capAt.set(k, (capAt.get(k) ?? 0) + 1) }
+    return r
+  }
   let nUnder = 0, nCorr = 0, nRiver = 0, nTerr = 0, nFill = 0, nUnderMnt = 0
   const underMntAt = new Map<string, number>()
   for (const [i, j] of G.cells()) {
@@ -908,11 +1014,11 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
       //  holes that slid about with the eye, owner 2026-11-16)
       if (u && md !== null && ML_UNDER_MNT_DH > 0 && u.h - md > ML_UNDER_MNT_DH && !nearWater(x, z, ML_UNDER_MNT_RIVER) && !inLid(x, z)) {
         const v = corridorNear(x, z, ML_UNDER_REACH, md)
-        G.set(i, j, v && Math.abs(v - md) <= ML_UNDER_MNT_DH ? v : md); fixed.set(i, j, 4); nUnderMnt++
+        G.set(i, j, capUnder(x, z, v && Math.abs(v - md) <= ML_UNDER_MNT_DH ? v : md)); fixed.set(i, j, 4); nUnderMnt++
         if (process.env.ML_LOG_UNDER_MNT) { const k = `${Math.round(x / 20) * 20},${Math.round(z / 20) * 20}`; underMntAt.set(k, (underMntAt.get(k) ?? 0) + 1) }
         continue
       }
-      if (u) { G.set(i, j, u.h); fixed.set(i, j, 4); nTerr++; continue }
+      if (u) { G.set(i, j, capUnder(x, z, u.h)); fixed.set(i, j, 4); nTerr++; continue }
       nUnder++; continue
     }
     const m = mntG(x, z)
@@ -939,19 +1045,45 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
         if ((f === 1 || f === 2 || f === 4) && Number.isNaN(rland.get(i + di, j + dj))) { stack.push([i, j]); break }
       }
     }
+    // (breadth first, so `seen` holds 1 + the cells' steps from the shore: ML_RIVER_FRINGE above)
     for (const [i, j] of stack) { seen.ensure(Math.floor(i / ML_TILE), Math.floor(j / ML_TILE)); seen.set(i, j, 1) }
-    while (stack.length) {
-      const [i, j] = stack.pop()!
+    for (let q = 0; q < stack.length; q++) {
+      const [i, j] = stack[q], d = seen.get(i, j)
       for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const a = i + di, b = j + dj
-        if (Number.isNaN(rland.get(a, b)) || seen.get(a, b) === 1 || barrier(a, b)) continue
-        seen.ensure(Math.floor(a / ML_TILE), Math.floor(b / ML_TILE)); seen.set(a, b, 1); stack.push([a, b])
+        if (Number.isNaN(rland.get(a, b)) || seen.get(a, b) >= 1 || barrier(a, b)) continue
+        seen.ensure(Math.floor(a / ML_TILE), Math.floor(b / ML_TILE)); seen.set(a, b, d + 1); stack.push([a, b])
       }
     }
     for (const [i, j] of rland.cells()) {
       const lv = rland.get(i, j)
-      if (Number.isNaN(lv) || seen.get(i, j) === 1 || barrier(i, j)) continue
+      if (Number.isNaN(lv) || barrier(i, j)) continue
+      const d = seen.get(i, j)
+      if (d >= 1) {
+        if (!ML_RIVER_FRINGE || d - 1 <= ML_RIVER_FRINGE) continue
+        const m = inp.mnt(i * ML_CELL, j * ML_CELL)
+        if (m === null || m >= lv + ML_BARGE_DH) continue
+        nBarge++
+      }
       G.set(i, j, lv - ML_RIVER_BED); fixed.set(i, j, 5); nIsle++
+    }
+    // (…and what joined the shore only across those cells goes too: a barge's cabin, over ML_BARGE_DH, stood as a rock off its bow)
+    if (ML_RIVER_FRINGE && nBarge) {
+      const reach = new TGrid(), st = stack.filter(([i, j]) => fixed.get(i, j) !== 5 && seen.get(i, j) === 1)
+      for (const [i, j] of st) { reach.ensure(Math.floor(i / ML_TILE), Math.floor(j / ML_TILE)); reach.set(i, j, 1) }
+      while (st.length) {
+        const [i, j] = st.pop()!
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const a = i + di, b = j + dj
+          if (Number.isNaN(rland.get(a, b)) || fixed.get(a, b) === 5 || reach.get(a, b) === 1 || barrier(a, b)) continue
+          reach.ensure(Math.floor(a / ML_TILE), Math.floor(b / ML_TILE)); reach.set(a, b, 1); st.push([a, b])
+        }
+      }
+      for (const [i, j] of rland.cells()) {
+        const lv = rland.get(i, j)
+        if (Number.isNaN(lv) || barrier(i, j) || fixed.get(i, j) === 5 || reach.get(i, j) === 1) continue
+        G.set(i, j, lv - ML_RIVER_BED); fixed.set(i, j, 5); nIsle++; nBarge++
+      }
     }
   }
   // the fill under structures: SOR on the unknown cells; river cells are not a boundary (a slope down into the riverbed)
@@ -970,7 +1102,8 @@ export function multiLevel(inp: MultiLevelInput): MultiLevel {
     }
   }
   if (process.env.ML_LOG_UNDER_MNT) log(`ML_UNDER_MNT cells by 20 m: ${[...underMntAt].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k}:${n}`).join(' ')}`)
-  log(`multi-level ground: ${G.tiles.size} tiles of ${ML_TILE} m; ${nCorr} corridor cells, ${nTerr} under structures continuing a way's level (${nUnderMnt} more at the lidar's, ML_UNDER_MNT_DH), ${nFill} filled up under flush decks, ${nUnder} filled, ${nSnap} lidar reads moved clear of ${(inp.walls ?? []).length} wall lines, ${nGhost} bridge-ghost lidar cells and ${nBoat} cells under ${(inp.boats ?? []).length} boats and ${nIsle} of land blobs off the shore laid as riverbed, ${nRiver} river cells left`)
+  if (capAt.size) log(`multi-level kept under a deck by 2 m+, by 20 m cell: ${[...capAt].sort((p, q) => q[1] - p[1]).slice(0, 25).map(([k, n]) => `${k}:${n}`).join(' ')}`)
+  log(`multi-level ground: ${G.tiles.size} tiles of ${ML_TILE} m; ${nCorr} corridor cells, ${nTerr} under structures continuing a way's level (${nUnderMnt} more at the lidar's, ML_UNDER_MNT_DH), ${nFill} filled up under flush decks, ${nCapped} kept under a deck, ${nUnder} filled, ${nSnap} lidar reads moved clear of ${(inp.walls ?? []).length} wall lines, ${nGhost} bridge-ghost lidar cells and ${nBoat} cells under ${(inp.boats ?? []).length} boats and ${nIsle} of land blobs off the shore laid as riverbed (${nBarge} of them low and over ML_RIVER_FRINGE m out), ${nRiver} river cells left`)
 
   // UNDER A LID THE GROUND IS UNDER ITS SLAB (owner, 2026-11-16, the Place de Varsovie: "random patches of different pavements"): the
   // slab lies at its low streets' level (tools/bake.ts LID_LEVEL_Q), and plaza ground a quarter metre over it showed through between the

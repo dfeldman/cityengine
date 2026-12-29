@@ -7,7 +7,7 @@ const arg = (n: string, f = ''): string => {
 const [px, pz] = arg('at').split(',').map(Number)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 1000, height: 600 } })
-await page.goto(`http://localhost:5200/?city=${arg('city', 'paris-marais')}&start=${arg('edge')}&freeze=1`)
+await page.goto(`http://localhost:5200/dash.html?city=${arg('city', 'paris-marais')}&start=${arg('edge')}&freeze=1`)
 await page.waitForFunction('window.riderReady === true', null, { timeout: 90_000 })
 await page.waitForTimeout(2500)
 const r = await page.evaluate(`(() => {

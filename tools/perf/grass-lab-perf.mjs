@@ -13,7 +13,7 @@ for (const sc of scales) {
   for (const tech of techs) for (const type of (tech === 'none' ? [types[0]] : types)) for (const ex of extras) {
     const res = []
     for (let run = 0; run < Number(arg('runs', '3')); run++) {
-      await page.goto(`${arg('url', 'http://localhost:5200')}/?grasslab=1&tech=${tech}&type=${type}&${ex}`, { timeout: 120000 })
+      await page.goto(`${arg('url', 'http://localhost:5200')}/dash.html?grasslab=1&tech=${tech}&type=${type}&${ex}`, { timeout: 120000 })
       await page.waitForFunction('window.grassReady === true', null, { timeout: 60000 })
       res.push(await page.evaluate('window.__lab.gpu(300)'))
     }

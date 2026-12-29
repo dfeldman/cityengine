@@ -1,4 +1,147 @@
-# Cycle Dash performance (2026-10-14)
+# Cycle Dash performance
+
+## Headful riding audit (2026-12-08)
+
+> **Correction (later the same day).** The sweep in this section ran at **Medium**, not Auto. Killing the test browser
+> between rides tripped the crash guard (src/ui/crashguard.ts), which saved `quality=phone`. So "base" here means
+> Medium. Read "Auto (= desktop tier)" below as Medium. Auto measured afterwards at about 12.5–13.8 fps (JS 65 ms,
+> GPU 30 ms, 1 770 draws). Turning off the rider's skin scattering gained nothing at Auto, but the pre-pass stayed
+> enabled anyway (cause not confirmed), so its cost is still unmeasured. The street-performer picks were measured directly: 23.5 s in 180 s near the Louvre, 400–650 ms frames. The
+> harness now clears saved settings before each load. Corrected numbers and the phased fix plan are in
+> docs/PERF-PLAN.md.
+
+Real Chrome in a window (vsync on, Retina display, window kept frontmost, Mac awake on AC power), M4 MacBook Air, dev
+server. The trainer's hands-off ride (`mode=debug`, a steady 180 W) from the Louvre (`48.8606,2.3376`), Auto quality
+(= desktop tier, canvas at 1x = 1440x847). Every config is its own 5-minute ride. LOADING = the first ~2.5 min after
+the page loads, STEADY = the rest. Riding never really reaches a steady state, because new tiles keep building. Two
+baseline rides, one at each end of the sweep, agree within 0.3 fps. Tools at the end.
+
+### Summary
+
+1. **The frame is CPU-bound at 1x.** Steady riding in Paris: **28 fps**, main-thread JS ~30 ms a frame, GPU ~17 ms.
+   San Francisco: 25 fps, JS 28 ms, GPU 35 ms, so SF is closer to GPU-bound.
+2. **Stutter is the bigger complaint.** About 20 frames a minute take over 100 ms (38/min while loading). Causes in
+   the steady-state trace, longest first:
+   - the street-entertainer clear-ground rays (`clear()` → `scene.pickWithRay`), **230–306 ms frames**
+   - tile building on the main thread (city.ts `buildSteps`, wall-ground `split`, quays `wet`, terrain-tweaks `applyTweaks`)
+   - landmark placement (`placeOnce`, `modelShadowHulls`, coplanar)
+   - major GC pauses (up to 304 ms; GC took 2.2 s of 40 s)
+3. **Garbage: ~175 MB/s (~6 MB a frame)**, so the heap swings between 0.9 and 2.5 GB. Of that:
+   - tile builds 65 MB/s (wall-ground `split` 20, building cap `subdivideLastTriangles` 18, city.ts `split` 9)
+   - landmark placement 24
+   - crowd 15, traffic 11
+   - per-frame `passageAt` 7, terrain `profileAt` 8
+4. **Resolution.** Desktop already renders at 1x, and that is right. Native Retina would be ruinous; lower than 1x
+   buys a little.
+
+   | hardware scaling (riding, steady) | pixels | fps | GPU ms |
+   |---|---|---|---|
+   | 0.5 (native Retina 2x) | 2880x1694 | 17.5 | 76 |
+   | 0.667 (High's dpr 1.5) | 2160x1270 | 18.3 | 35 |
+   | **1 (default)** | 1440x847 | **30.1** | 17 |
+   | 1.333 (dpr 0.75) | 1080x635 | 33.2 | 16 |
+   | 2 (dpr 0.5) | 720x424 | 37.8 | 15 |
+
+   High's 1.5x costs a quarter of the frame rate (28 → 22 fps steady). A 0.75x canvas gives +3–4 fps in Paris and
+   +2 in SF, and roughly halves the stutters per minute (fewer GPU-backpressure stalls). That is worth offering as an
+   option. As a default it would cost picture sharpness for little gain; the CPU fixes below come first.
+5. **The Medium quality setting does nothing for the frame rate on a desktop** (`tier=phone`: 28.0 fps vs 28.1). It
+   keeps every subsystem and only lowers textures and the view. A setting that is meant to be faster should drop what
+   costs (below). The iPhone tier (`ultra`) rides at 47 fps.
+
+### What each subsystem costs (`?without=`, Paris, medians of 5 s windows)
+
+| config | LOADING fps | JS ms | >100 ms/min | STEADY fps | JS ms | GPU ms | >100 ms/min | draws |
+|---|---|---|---|---|---|---|---|---|
+| base | 24.3 | 34.1 | 38 | 28.1 | 29.9 | 17.2 | 24 | 763 |
+| base, again at the end | 24.8 | 36.8 | 38 | 28.4 | 29.2 | 17.0 | 19 | 773 |
+| **life** (traffic + people sim and all their meshes) | 38.1 | 23.0 | 12 | **39.3** | 23.9 | 15.4 | **8** | 563 |
+| **crowd** | 27.7 | 30.4 | 17 | **33.3** | 24.6 | 17.6 | **9** | 687 |
+| **acts** (entertainers, buskers, diners, market) | 28.1 | 32.3 | 15 | 31.5 | 27.5 | 21.2 | **10** | 732 |
+| **landmarks** (and statues, vases) | 29.8 | 29.7 | 29 | **32.7** | 25.5 | 15.8 | 17 | 553 |
+| **rider** (the avatar kit) | 28.9 | 25.4 | 39 | 31.6 | **22.6** | 17.3 | 17 | 690 |
+| dpr 0.75 | 28.7 | 29.7 | 38 | 32.2 | 26.8 | 15.2 | 17 | 752 |
+| trees, plants | 27.4 | 30.9 | 38 | 30.4 | 27.1 | 16.4 | 27 | 631 |
+| signs, sign plates, road signs | 25.8 | 33.6 | 38 | 30.5 | 27.6 | 17.4 | 18 | 751 |
+| furniture, flags, fountains, mosaics | 26.3 | 31.8 | 42 | 30.4 | 27.8 | 16.3 | 24 | 739 |
+| fauna (birds, critters, zoo, dogs) | 26.7 | 32.9 | 32 | 30.0 | 27.9 | 16.4 | 23 | 713 |
+| carkit (stand-in cars) | 26.7 | 30.7 | 37 | 30.0 | 28.6 | 17.6 | 20 | 758 |
+| sky, aircraft | 26.5 | 34.4 | 41 | 29.7 | 29.2 | 16.8 | 19 | 756 |
+| all post effects | 24.5 | 35.1 | 39 | 29.0 | 29.4 | 17.5 | 14 | 797 |
+| fringe, far massing | 26.5 | 34.4 | 37 | 28.2 | 30.6 | 16.7 | 20 | 660 |
+| dpr 1.5 (High) | 19.4 | 48.1 | 47 | 22.4 | 42.1 | 37.3 | 21 | 772 |
+| tier=phone (Medium) | 26.0 | 33.4 | 42 | 28.0 | 30.5 | 17.0 | 23 | 761 |
+| tier=ultra (iPhone) | 47.6 | 17.0 | 12 | 46.9 | 17.2 | 11.3 | 8 | 334 |
+
+San Francisco (Union Square), steady: base 25.4 fps (JS 28, GPU 35, 6 hitches/min); without life 37.4 fps (JS 14,
+GPU 29, 1.3/min); dpr 0.75 27.3 fps (3/min).
+
+Noise: windows of one ride vary with the view, so differences under ~2 fps do not count. Trees, signs, furniture,
+fauna, sky, cars, post and fringe each cost 0–2 fps. Each is cheap on its own; together they are the ~760 draws.
+
+Runtime A/B, frozen view (deterministic): forcing Babylon's **pre-pass renderer** off saves 3.2 ms of JS
+(31.3 → 33.9 fps). The rider's subsurface skin turns it on for the whole scene, and every draw then binds an MRT.
+`post off` at runtime gives 30 → 33 fps on the ride (the grade + FXAA passes).
+
+### Where the steady frame goes (CPU profile, 30 s riding)
+
+- Babylon `scene.render` ~67% of the main thread: `_evaluateActiveMeshes` 18% self (~770 active meshes),
+  `_renderForCamera` 11%, binding/isReady/uniforms the rest. ~6.5 µs per active mesh, as measured in October.
+- Game logic ~27%: life.ts `update` 5.6%, street-entertainers `clear` 3.7% (every frame, not only in the hitches),
+  street-fleet 3.4%, crowd 2.4%, terrain `heightNow` 2.7%, city.ts `clearBehind`/`passageAt` 2.5%.
+- The first minute is different: half the main thread builds avatar bodies (street-entertainers / cafe-diners /
+  buskers `variant` → avatar.ts `rebuild`/`makeMesh`, morph-target texture uploads), 27%, and places landmarks, 13%.
+  Each new avatar material also re-dirties everything through `PbrGammaFog` (fogEnabled → markAsDirty). That is the
+  7–13 fps opening.
+
+### What to do, in order of payoff
+
+1. **Street-entertainer clear-ground check** (biggest single stutter, cheap to fix). Today it is 9 rays a spot,
+   2 spots a frame, each ray against every mesh in the scene. Triangle tests on big merged meshes reach 300 ms a
+   frame, and the 8 s `CLEAR_TTL_MS` re-rays everything continuously. Options, each one ends it:
+   - decide clear ground once per tile from the city data (footprints, landmark plates) instead of the drawn meshes;
+   - or keep the verdict until a tile or landmark arrives nearby, instead of 8 s;
+   - and pre-filter the predicate to meshes whose bounding box covers the spot. (`pred` alone is ~38 ms in a hitch
+     frame: 18 rays × 5 800 meshes.)
+2. **Tile building and landmark placement off the main thread, or in smaller slices.** These are the remaining
+   100–300 ms frames and ~90 MB/s of the garbage. `BUILD_MS` is a budget per step, but single steps (wall-ground
+   `split`, building caps, `applyTweaks`, `placeOnce` with shadow hulls and coplanar) run far past it. Ground and cap
+   triangulation is pure math on typed arrays, a good fit for a worker. Short of that: split the long steps, and
+   reuse scratch arrays in `split`/`subdivideLastTriangles`/`profileAt`/`passageAt` (most of the 175 MB/s is small
+   arrays from these).
+3. **Life (traffic + people) is the biggest steady cost: +11 fps without it, JS −6 ms, stutters ÷3.** Of that, the
+   crowd is ~5 fps and the acts ~3. Step the sims at 30 Hz with interpolation (or in a worker). Cut
+   allocation in crowd.ts `update` (15 MB/s) and traffic (11 MB/s). Give the Medium setting a smaller crowd and
+   traffic density, so Medium actually helps.
+4. **Pre-bake avatar bodies** (or build them on a time budget, at most one a frame, and only after the first tiles
+   are in). The opening minute is avatar builds. Install `PbrGammaFog` once per shared material, not on every new one.
+5. **The pre-pass renderer for one subsurface material** costs ~3 ms a frame. Fake the rider's subsurface skin
+   (wrap lighting in the PBR plugin) and the pre-pass goes away. Or exclude the city's materials from it.
+6. **Fewer active meshes** (unchanged from October): 760 draws at ~6.5 µs. Landmarks are ~210 draws (+4.6 fps without
+   them), crowd and cars ~200.
+7. **Resolution:** keep 1x as the desktop default. Add a "Resolution: 75%" choice (+3–4 fps, roughly half the
+   stutters). Put it into Medium so Medium means something. Reconsider High's 1.5x (−6 fps). Never native Retina.
+
+### Tools
+
+```bash
+# one page load, phases toggled at runtime and cycled; --q=freeze=1 for a deterministic view
+node tools/perf/ab-headful.mjs --phases=tools/perf/phases/res-ride.mjs --settle=180 --reps=4 --secs=5
+node tools/perf/ab-headful.mjs --settle=180 --cpuprof=30          # top self/inclusive functions while riding
+node tools/perf/ab-headful.mjs --settle=180 --heapprof=30         # MB/s allocated per function (what GC must clear)
+node tools/perf/ab-headful.mjs --settle=2 --timeline=300 --win=5   # a ride as 5 s windows: where, fps, JS, GPU, hitches
+tools/perf/ab-sweep.sh out/paris.txt "base|" "life|without=life" ...   # one 5-min ride per config
+node tools/perf/ab-summary.mjs out/paris                            # LOADING vs STEADY table
+node tools/perf/ride-trace.mjs --headful --settle=180000 --secs=40 --hitch=100   # what each long frame did
+```
+
+`ab-headful` launches the Chrome channel headful with its own profile, under /private/tmp/claude-501/perf-chrome-profile.
+It raises its own window (by pid, never the everyday Chrome) before every measurement, and logs how many
+measurements had it in front and the screen unlocked. Keep the Mac awake (`caffeinate -disu`) and on power: a low
+power state skewed the first attempt.
+
+
+# Earlier audit (2026-10-14)
 
 Measured on the owner's M4 MacBook Air: Playwright Chromium (ANGLE/Metal, vsync off), and WebKit 26.6 in a headed
 window. San Francisco, Union Square (`?at=37.788,-122.4075`), production build (`npm run build`, `vite preview`).

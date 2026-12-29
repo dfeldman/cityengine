@@ -12,7 +12,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', 
 const ctx = await b.newContext({ viewport: size, recordVideo: +secs > 0 ? { dir, size } : undefined })
 const p = await ctx.newPage()
 p.on('console', (m) => { if (/zoo/i.test(m.text())) console.log('console:', m.text().slice(0, 200)) })
-await p.goto(`http://localhost:5200/?city=${process.env.CITY ?? 'paris-centre'}&dev=1&at=${at}`)
+await p.goto(`http://localhost:5200/dash.html?city=${process.env.CITY ?? 'paris-centre'}&dev=1&at=${at}`)
 await p.waitForFunction('window.__zoo && window.__zoo.animals.length > 0', null, { timeout: 180000 })
 // NEAR=1: the zoo is told the rider stands among the followed herd (in San Francisco `at` can spawn the rider beyond the
 // zoo's draw range, and nothing is drawn)

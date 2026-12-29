@@ -33,6 +33,7 @@ export function adaptIndex(m: MapIndex): CityIndex {
     landmarks: m.legacy.landmarks, water: m.legacy.water, ...(m.legacy.walls ? { walls: m.legacy.walls } : {}),
     ...(m.legacy.roundabouts ? { roundabouts: m.legacy.roundabouts } : {}),
     ...(m.legacy.quayWalls ? { quayWalls: m.legacy.quayWalls } : {}),
+    ...(m.legacy.islands ? { islands: m.legacy.islands } : {}),
     ...(m.legacy.garden ? { garden: m.legacy.garden } : {}),
     attribution: m.attribution, baked: m.baked, tile: m.tile,
     tiles: m.tiles.map((t) => ({ key: t.key, tx: t.tx, tz: t.ty, bytes: t.bytes, buildings: t.buildings, edges: t.edges })),
@@ -81,6 +82,9 @@ export function adaptTile(m: MapTile, idx: Pick<MapIndex, 'zFloor' | 'dict' | 't
       if (w.name !== undefined) e.name = dict.names[w.name]
       if (zs.some((z) => z !== 0)) e.heights = zs.map(H)
       if (w.service !== undefined) e.service = w.service
+      if (w.stepPitch !== undefined) e.stepPitch = w.stepPitch / 100
+      if (w.sideRamp) e.sideRamp = true
+      if (w.stoneSteps) e.stoneSteps = true
       if (f & SF.oneway) e.oneway = true
       if (w.layer !== undefined) e.layer = w.layer
       if (f & SF.bridge) e.bridge = true
@@ -221,6 +225,7 @@ export function adaptTile(m: MapTile, idx: Pick<MapIndex, 'zFloor' | 'dict' | 't
   for (const c of m.courts ?? []) {
     const court: PackedCourt = { sport: c.sport, x: X(c.x), z: Z(c.y), heading: c.heading, len: c.len / 100, wid: c.wid / 100 }
     if (c.half) court.half = true
+    if (c.clay) court.clay = true
     t.courts!.push(court)
   }
   if (m.terrain) {

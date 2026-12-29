@@ -41,7 +41,7 @@ const placed = new Map<string, Placed>()
 try {
   const page = await browser.newPage({ viewport: { width: 640, height: 400 } })
   page.on('pageerror', (e) => console.log('page threw:', e.message.slice(0, 160)))
-  await page.goto(`${BASE}/?city=${city}&freeze=1&without=life`)
+  await page.goto(`${BASE}/dash.html?city=${city}&freeze=1&without=life`)
   await page.waitForFunction('window.gameReady === true', null, { timeout: 240000 })
   // ---- what is placed in the box: sweep it 300 m at a time
   for (let la = lat0; la <= lat1; la += 0.0027) for (let lo = lon0; lo <= lon1; lo += 0.0034) {

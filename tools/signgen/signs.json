@@ -38,6 +38,36 @@
     "lit": "front",
     "note": "Ripley's at 175 Jefferson: the yellow sign over the arched entrance. Bold italic, mixed case, painted rather than steel — so a yellow, unmetallic material rather than the default polished one."
    }
+  ],
+  "paris-centre": [
+   {
+    "out": "signs/galeries-lafayette.glb",
+    "text": "GALERIES LAFAYETTE",
+    "font": "didone",
+    "height": 2.3,
+    "depth": 0.25,
+    "bevel": 0.02,
+    "colour": "#1c3a5c",
+    "metallic": 0.2,
+    "roughness": 0.5,
+    "lit": "front",
+    "note": "The Galeries Lafayette's name under the cornice of the Boulevard Haussmann front (galeriesLafayette in paris/batch3/grands.ts), in Didone capitals. The builder stands it 0.3 m off the wall; the gilt name over the doors is a flat sign."
+   }
+  ],
+  "paris": [
+   {
+    "out": "signs/galeries-lafayette.glb",
+    "text": "GALERIES LAFAYETTE",
+    "font": "didone",
+    "height": 2.3,
+    "depth": 0.25,
+    "bevel": 0.02,
+    "colour": "#1c3a5c",
+    "metallic": 0.2,
+    "roughness": 0.5,
+    "lit": "front",
+    "note": "The Galeries Lafayette's name under the cornice of the Boulevard Haussmann front (galeriesLafayette in paris/batch3/grands.ts), in Didone capitals. The builder stands it 0.3 m off the wall; the gilt name over the doors is a flat sign."
+   }
   ]
  }
 }

@@ -12,7 +12,7 @@ mkdirSync(out, { recursive: true })
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 900, height: 700 } })
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 300)))
-await page.goto(`http://localhost:5200/?trees=sf&lod=${lod}`)
+await page.goto(`http://localhost:5200/dash.html?trees=sf&lod=${lod}`)
 await page.waitForFunction('window.treesReady === true', null, { timeout: 120_000 })
 const row = await page.evaluate('window.__treeRow') as Record<string, number>
 for (const [sp, x] of Object.entries(row)) {

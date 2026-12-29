@@ -89,7 +89,7 @@ let failed = 0
 for (const j of jobs) {
   try {
     const { model, fit, spin } = await fitForEntry(j.name, city)
-    await page.goto(`${BASE}/?model=${model}`)
+    await page.goto(`${BASE}/dash.html?model=${model}`)
     await page.waitForFunction('window.modelReady === true', null, { timeout: 30_000 })
     const b = await page.evaluate(`window.__rebuild(${JSON.stringify(fit)})`) as { min: number[]; max: number[] }
     const H = b.max[1]

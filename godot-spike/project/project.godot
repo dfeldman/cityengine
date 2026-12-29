@@ -1,0 +1,31 @@
+config_version=5
+
+[application]
+config/name="CityBench"
+run/main_scene="res://main.tscn"
+
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=846
+window/vsync/vsync_mode=0
+window/dpi/allow_hidpi=false
+
+[rendering]
+
+limits/global_shader_variables/buffer_size=65536
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+scaling_3d/scale=0.87
+anti_aliasing/quality/msaa_3d=0
+textures/default_filters/anisotropic_filtering_level=4
+
+[shader_globals]
+
+bjs_eye={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+bjs_time={
+"type": "float",
+"value": 0.0
+}

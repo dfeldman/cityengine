@@ -23,7 +23,7 @@ const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal
 for (const at of SPOTS) {
   const p = await (await b.newContext({ viewport: { width: 1100, height: 700 } })).newPage()
   p.on('request', (r: { url(): string }) => seen.add(r.url()))
-  await p.goto(`${BASE}/?city=san-francisco&at=${at}`)
+  await p.goto(`${BASE}/dash.html?city=san-francisco&at=${at}`)
   await p.waitForFunction('window.gameReady === true', null, { timeout: 240000 }).catch(() => {})
   await p.keyboard.press('Space').catch(() => {})
   await p.evaluate(() => window.dispatchEvent(new CustomEvent('sr-watts', { detail: 250 })))

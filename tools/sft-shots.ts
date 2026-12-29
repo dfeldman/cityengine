@@ -23,7 +23,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 520, height: 900 } })
 page.on('pageerror', (e) => console.log(`  ! ${e.message.split('\n')[0]}`))
 
-await page.goto(`${BASE}/?model=${model}`)
+await page.goto(`${BASE}/dash.html?model=${model}`)
 await page.waitForFunction('window.modelReady === true', null, { timeout: 30_000 })
 const b = await page.evaluate(`window.__rebuild(${JSON.stringify(fit)})`) as { min: number[]; max: number[] }
 const tris = await page.evaluate('window.__modelTris') as number

@@ -1,6 +1,11 @@
 /**
- * Aircraft: airliners going over, helicopters loitering, float planes on their tour loop out of Richardson Bay, and
- * a few hot-air balloons drifting downwind (render/aircraft-models.ts for the shapes).
+ * Aircraft and the birds of the open sky: airliners going over, now and then a helicopter, a light plane, a flock or
+ * a lone bird, rarely a launch of hot-air balloons; in San Francisco the float planes' tour loop out of Richardson Bay,
+ * LTA's Pathfinder airship off in the distance and big soaring birds circling over Marin (aircraft-models.ts shapes).
+ *
+ * Owner, 2026-12-11: "a helicopter is a rare sight, even in a major city" — nothing loiters. Every craft but the jets
+ * and float planes is an EVENT on its own clock (the *_GAP constants): it comes in, crosses and goes, and is removed.
+ * Near a heliport (Paris: Issy-les-Moulineaux) helicopters come BOOST times as often, most to or from the pad.
  *
  * Two ways of drawing, by how high and far a craft is:
  *   - HIGH CRAFT (airliners, balloons) are in the sky's rendering group 0 and placed CAMERA-RELATIVE, the skyline's
@@ -23,7 +28,7 @@ import type { Scene } from '@babylonjs/core/scene'
 import { Projection } from '../city/geo.ts'
 import { MeshBuilder } from './buildings.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
-import { airliner, floatPlane, flyingBird, flyingWing, helicopter, hotAirBalloon, propeller, rotor } from './aircraft-models.ts'
+import { airliner, airship, floatPlane, flyingBird, flyingWing, helicopter, hotAirBalloon, LIGHT_PLANE_Y, lightPlane, propeller, rotor } from './aircraft-models.ts'
 import { rotorSound } from '../ui/sfx.ts'
 
 type Rgb = [number, number, number]
@@ -47,58 +52,94 @@ const JET_HALF = 9000
 const JET_SPEED: [number, number] = [75, 105]
 const JET_SCALE = 1.3   // a little over life size: at real altitudes a 38 m airliner is a speck from the street
 
-// ---- helicopters ----
-const HELI_ALT: [number, number] = [110, 260]
-const HELI_SPEED: [number, number] = [32, 52]
-/** they choose their next point within this of the rider (m), and are moved back to it when they stray past LEASH */
-const HELI_RANGE = 1300
-const HELI_LEASH = 2200
-const HELI_HOVER: [number, number] = [4, 18]
-/** now and then one helicopter makes a low pass across the rider's view instead of loitering far off */
-const HELI_FLYBY_GAP: [number, number] = [60, 120]   // s between passes (the first comes sooner, see FIRST)
-const HELI_FLYBY_FIRST: [number, number] = [15, 35]
-const HELI_FLYBY_MISS: [number, number] = [50, 140]  // closest approach to the rider, m
+// ---- helicopters: rare, and each one a single pass; none loiters ----
+/** s between helicopters (divided by ?aircraft, and run BOOST times faster near a heliport) */
+const HELI_GAP: [number, number] = [2400, 4800]
+const HELI_FIRST: [number, number] = [300, 2400]
+const HELI_MAX = 2
+const HELI_ALT: [number, number] = [120, 300]
+const HELI_SPEED: [number, number] = [40, 60]
+/** a transit's track passes this far from the rider (m); it starts and ends SIGHT from them, inside the far plane */
+const HELI_LATERAL: [number, number] = [250, 1000]
+const HELI_SIGHT = 1350
+/** this share of passes are instead the low pass across the rider's view (FLYBY below) */
+const HELI_CLOSE = 0.3
+/** heliports: within NEAR of a pad the clock runs BOOST times faster and SHARE of the flights take off or land there */
+const HELIPORT_NEAR = 2500
+const HELIPORT_BOOST = 4
+const HELIPORT_SHARE = 0.7
+const HELIPORT_CLIMB = 0.3          // m up per m from the pad
+const HELIPORT_SLOW = 350           // within this of the pad it slows toward a hover
+const HELI_FLYBY_MISS: [number, number] = [60, 160]  // closest approach to the rider, m
 const HELI_FLYBY_AHEAD = 0.95      // the closest point: this share of MISS ahead of the camera ...
 const HELI_FLYBY_SIDE = 0.3        // ... and this share off to one side, so the pass crosses the view
-const HELI_FLYBY_ALT: [number, number] = [30, 90]    // m above the ground ...
+const HELI_FLYBY_ALT: [number, number] = [40, 110]   // m above the ground ...
 const HELI_FLYBY_ELEV = 0.36       // ... but no higher than this × MISS (≈20° up; the camera sees 29° above level)
 /** this share of passes come head-on down the view and over the rider (street canyons hide a crossing pass) */
-const HELI_FLYBY_HEADON = 0.5
+const HELI_FLYBY_HEADON = 0.4
 const HELI_FLYBY_LEG = 900         // it starts and ends this far from the closest point, m
 const HELI_FLYBY_SPEED = 45        // m/s
 /** the passing helicopter is drawn this much over life size (a 9 m helicopter is small even at 100 m) */
-const HELI_FLYBY_SCALE = 1.5
+const HELI_FLYBY_SCALE = 1.3
 /** a low pass climbs to clear the tallest roof near its track by this (m) */
 const HELI_ROOF_CLEAR = 20
 /** rotor noise: heard within this of the camera (m), at most this loud (the sfx cues are ~0.1) */
 const ROTOR_HEAR = 800
 const ROTOR_VOL = 0.16
+/** off: the game is played over the rider's own music, no lone ambient sound (2026-11-30); flip when sound becomes an option */
+const ROTOR_SOUND = false
 
-// ---- flocks of geese and ducks: V-formations and loose strings crossing over now and then ----
-const FLOCK_GAP: [number, number] = [70, 150]
-const FLOCK_FIRST: [number, number] = [20, 45]
+// ---- flocks and lone birds: geese in V-formations, loose strings of ducks or pelicans, a gull or two, crossing over ----
+const FLOCK_GAP: [number, number] = [45, 110]
+const FLOCK_FIRST: [number, number] = [15, 40]
 const FLOCK_MISS: [number, number] = [15, 110]
 const FLOCK_ALT: [number, number] = [35, 110]     // m above the ground ...
 const FLOCK_ELEV = 0.5                             // ... crossing passes no higher than this × MISS
 const FLOCK_HEADON = 0.3
 const FLOCK_LEG = 650
 const FLOCK_ROOF_CLEAR = 12
-const FLOCK_MAX = 2                                // flocks in the air at once
+const FLOCK_MAX = 3                                // flocks in the air at once
 const FLOCK_BIRDS = 16                             // birds per flock at most
 const FLOCK_SCALE = 1.25                           // a little over life size, like the airliners
 const WING_FLAP = 0.65                             // rad either side of level
 interface FlockKind { name: string; n: [number, number]; colour: Rgb[]; scale: number; speed: number; flap: number; vee: boolean }
 const MALLARDS: FlockKind = { name: 'mallard', n: [3, 7], colour: [[0.45, 0.36, 0.27], [0.5, 0.42, 0.32], [0.3, 0.35, 0.3]], scale: 0.65, speed: 20, flap: 5, vee: false }
+const CROWS: FlockKind = { name: 'crow', n: [1, 2], colour: [[0.07, 0.07, 0.08]], scale: 0.55, speed: 12, flap: 3.5, vee: false }
+/** kinds are picked evenly from these lists: repeat one to make it commoner */
 const FLOCKS: Record<string, FlockKind[]> = {
   'san-francisco': [
     { name: 'canada-goose', n: [7, 15], colour: [[0.42, 0.34, 0.26], [0.46, 0.38, 0.29]], scale: 1.1, speed: 17, flap: 2.8, vee: true },
-    MALLARDS,
+    MALLARDS, CROWS,
+    { name: 'gull', n: [1, 3], colour: [[0.78, 0.8, 0.83], [0.7, 0.72, 0.76]], scale: 0.75, speed: 11, flap: 2.6, vee: false },
+    { name: 'gull', n: [1, 2], colour: [[0.78, 0.8, 0.83], [0.7, 0.72, 0.76]], scale: 0.75, speed: 11, flap: 2.6, vee: false },
+    { name: 'pelican', n: [3, 8], colour: [[0.42, 0.4, 0.38], [0.48, 0.45, 0.42]], scale: 1.6, speed: 13, flap: 1.4, vee: false },
   ],
   'paris': [
     { name: 'greylag', n: [6, 14], colour: [[0.5, 0.47, 0.42], [0.56, 0.51, 0.45]], scale: 1.1, speed: 16, flap: 2.8, vee: true },
-    MALLARDS,
+    MALLARDS, CROWS,
+    { name: 'gull', n: [1, 3], colour: [[0.8, 0.81, 0.83]], scale: 0.6, speed: 11, flap: 3, vee: false },
+    { name: 'pigeon', n: [1, 5], colour: [[0.45, 0.48, 0.55], [0.52, 0.54, 0.6]], scale: 0.5, speed: 17, flap: 6, vee: false },
+    { name: 'pigeon', n: [1, 3], colour: [[0.45, 0.48, 0.55], [0.52, 0.54, 0.6]], scale: 0.5, speed: 17, flap: 6, vee: false },
+    // swifts (martinets): screaming bands racing round the roofs on summer evenings
+    { name: 'swift', n: [4, 12], colour: [[0.12, 0.11, 0.11], [0.16, 0.14, 0.13]], scale: 0.45, speed: 24, flap: 7, vee: false },
+    { name: 'heron', n: [1, 1], colour: [[0.55, 0.57, 0.6]], scale: 1.4, speed: 11, flap: 1.6, vee: false },
   ],
 }
+
+// ---- soaring birds: big black birds circling a thermal (SF: over Marin only, the owner's condors) ----
+const SOAR_GAP: [number, number] = [120, 300]
+const SOAR_FIRST: [number, number] = [10, 40]
+const SOAR_MAX = 2                                 // thermals at once
+const SOAR_BIRDS: [number, number] = [1, 4]
+const SOAR_ALT: [number, number] = [50, 200]       // m above the ground at the thermal
+const SOAR_R: [number, number] = [30, 75]          // circle radius, m
+const SOAR_DIST: [number, number] = [120, 550]     // the thermal from the rider, in the view's forward half
+const SOAR_LIFE: [number, number] = [100, 260]     // s circling, then the thermal drifts off ...
+const SOAR_LEAVE = 14                              // ... at this m/s, removed after
+const SOAR_LEAVE_T = 70                            // this many s more
+const SOAR_SCALE = 2.1                             // × FLOCK_SCALE × the goose model ≈ a condor's 2.9 m span
+const SOAR_COLOUR: Rgb[] = [[0.07, 0.07, 0.08], [0.1, 0.09, 0.09]]
+
 const ROTOR_SPIN = 28        // rad/s
 const ROTOR_Y = 2.95
 
@@ -110,25 +151,57 @@ const SEA_FLARE = 45
 const PROP_SPIN = 60
 const PROP_Z = 4.25, PROP_Y = 2.3
 
-// ---- hot-air balloons ----
-const BALLOON_ALT: [number, number] = [240, 560]
-/** they drift downwind, wrapped round the rider in a box this big (m) */
-const BALLOON_SPAN = 3200
+// ---- light planes: a small single prop crossing high now and then ----
+const PROP_GAP: [number, number] = [420, 900]
+const PROP_FIRST: [number, number] = [60, 400]
+const PROP_MAX = 2
+const PROP_SPEED: [number, number] = [50, 65]
+const PROP_LATERAL: [number, number] = [150, 1800]
+const PROP_HALF = 4000
+const PROP_SCALE = 1.6
+const LIGHT_PROP_Z = 4.25 * 0.78
+
+// ---- hot-air balloons: rare, but a launch is a sight — one to three go up together, drift, come down ----
+const BALLOON_GAP: [number, number] = [3000, 6000]
+const BALLOON_FIRST: [number, number] = [120, 2400]
+const BALLOON_MAX = 4
+const BALLOON_GROUP: [number, number] = [1, 3.6]
+const BALLOON_LAUNCH: [number, number] = [450, 1100]   // m from the rider, within ±LAUNCH_ARC of the view
+const BALLOON_LAUNCH_ARC = 1.0                         // rad
+const BALLOON_ALT: [number, number] = [180, 480]       // m over the launch site
+const BALLOON_CLIMB = 1.6                              // m/s, up; down at 0.7 of it
+const BALLOON_FLIGHT: [number, number] = [420, 900]   // s before it starts down
+const BALLOON_GONE = 4000                              // further than this from the rider, removed
 const WIND: [number, number] = [1.6, -0.9]     // m/s, x and z (a westerly off the ocean, a little south)
+
+// ---- an airship off in the distance (SF: LTA Research's Pathfinder 1 out of Moffett Field) ----
+const AIRSHIP_GAP: [number, number] = [240, 900]       // s with none up, between passes
+const AIRSHIP_FIRST: [number, number] = [5, 240]
+const AIRSHIP_LATERAL: [number, number] = [2500, 6000]
+const AIRSHIP_HALF = 7000
+const AIRSHIP_ALT: [number, number] = [300, 550]
+const AIRSHIP_SPEED: [number, number] = [12, 18]
 
 interface Region {
   /** headings (degrees from north, clockwise) flights are on, weighted by repetition */
   jetHeadings: number[]
   jetAlt: [number, number]
   jetLiveries: Rgb[]
-  helis: number
   heliLiveries: Rgb[]
   /** [lat, lon, metres over the water] — a loop; 0 is on the water */
   seaRoute?: [number, number, number][]
   seaPlanes?: number
   seaLiveries?: Rgb[]
-  balloons: number
-  balloonLiveries?: Rgb[]
+  balloonLiveries: Rgb[]
+  /** light planes' height (m) and how often they come (× the PROP_GAP rate) */
+  propAlt: [number, number]
+  propRate: number
+  propLiveries: Rgb[]
+  /** [lat, lon] of heliport pads */
+  heliports?: [number, number][]
+  airship?: boolean
+  /** [lat, lon, radius m]: where the soaring birds circle */
+  soarZones?: [number, number, number][]
 }
 
 const REGIONS: Record<string, Region> = {
@@ -137,7 +210,6 @@ const REGIONS: Record<string, Region> = {
     jetHeadings: [150, 150, 330, 290, 100, 270],
     jetAlt: [500, 1400],
     jetLiveries: [[0.08, 0.2, 0.48], [0.05, 0.12, 0.26], [0.85, 0.32, 0.08], [0.6, 0.08, 0.12], [0.1, 0.45, 0.55]],
-    helis: 2,
     heliLiveries: [[0.72, 0.1, 0.1], [0.1, 0.2, 0.5], [0.15, 0.15, 0.17], [0.9, 0.55, 0.05]],
     // a tour out of Richardson Bay: Sausalito, the Golden Gate, along the waterfront, Alcatraz, back
     seaRoute: [
@@ -148,18 +220,28 @@ const REGIONS: Record<string, Region> = {
     ],
     seaPlanes: 2,
     seaLiveries: [[0.78, 0.1, 0.08], [0.95, 0.75, 0.1], [0.1, 0.3, 0.6]],
-    balloons: 3,
     balloonLiveries: [[0.85, 0.12, 0.12], [0.12, 0.32, 0.75], [0.15, 0.6, 0.25], [0.5, 0.15, 0.6], [0.95, 0.45, 0.05]],
+    propAlt: [300, 650],
+    propRate: 1,
+    propLiveries: [[0.72, 0.1, 0.1], [0.1, 0.25, 0.6], [0.95, 0.7, 0.1], [0.2, 0.45, 0.3]],
+    airship: true,
+    // the Marin Headlands, Sausalito and Mill Valley up to Mount Tamalpais
+    soarZones: [[37.835, -122.495, 3500], [37.865, -122.51, 3500], [37.9, -122.56, 5000]],
   },
   'paris': {
     // CDG and Orly traffic, mostly east–west; Paris itself is overflown high (the 2000 m floor)
     jetHeadings: [85, 85, 265, 265, 200, 20],
     jetAlt: [1500, 2600],
     jetLiveries: [[0.06, 0.1, 0.34], [1.0, 0.42, 0.04], [0.06, 0.1, 0.34], [0.55, 0.06, 0.14], [0.1, 0.35, 0.6]],
-    helis: 2,
     // Gendarmerie blue, Sécurité civile red, SAMU yellow, a dark private one
     heliLiveries: [[0.1, 0.16, 0.42], [0.82, 0.12, 0.08], [0.95, 0.78, 0.08], [0.15, 0.15, 0.17]],
-    balloons: 0,
+    balloonLiveries: [[0.1, 0.22, 0.6], [0.85, 0.1, 0.12], [0.95, 0.8, 0.15], [0.2, 0.55, 0.3]],
+    // light aircraft keep high over Paris (the 2000 m floor is for the city; these are crossing its edge)
+    propAlt: [700, 1200],
+    propRate: 0.6,
+    propLiveries: [[0.1, 0.2, 0.55], [0.75, 0.1, 0.1], [0.15, 0.15, 0.17]],
+    // Héliport de Paris – Issy-les-Moulineaux, by the ministry of defence at Balard (OSM way 14036409)
+    heliports: [[48.83315, 2.27322]],
   },
 }
 
@@ -199,10 +281,18 @@ class Pool {
 }
 
 interface Jet { x: number; z: number; y: number; h: number; speed: number; left: number; c: Rgb }
-interface Heli { x: number; z: number; y: number; h: number; tx: number; tz: number; ty: number; speed: number; hover: number; bank: number; c: Rgb; spin: number; flyby?: boolean }
+/** a straight pass from (x, z) along (dx, dz) for `left` m; `pad` takes off from or lands on a heliport */
+interface Heli { x: number; z: number; y: number; dx: number; dz: number; speed: number; left: number; c: Rgb; spin: number; scale: number; pad?: Pad }
+interface Pad { x: number; z: number; g: number }
+interface Prop { x: number; z: number; y: number; h: number; speed: number; left: number; c: Rgb; spin: number }
 interface Sea { s: number; c: Rgb; spin: number }
-interface Ball { x: number; z: number; y: number; bob: number; turn: number; c: Rgb }
+/** `up` m over its launch ground `base`, climbing to `alt`; `flight` s before it comes down; waits `delay` s first */
+interface Ball { x: number; z: number; base: number; up: number; alt: number; flight: number; delay: number; bob: number; turn: number; c: Rgb }
 interface Flock { x: number; z: number; y: number; h: number; left: number; kind: FlockKind; birds: { dx: number; dz: number; dy: number; ph: number; c: Rgb }[] }
+interface Soar { x: number; z: number; y: number; life: number; lh: number; birds: { r: number; a: number; w: number; dy: number; c: Rgb }[] }
+
+type PoolName = 'jet' | 'heli' | 'rotor' | 'sea' | 'prop' | 'light' | 'lprop' | 'ship' | 'ball' | 'bird' | 'wingR' | 'wingL'
+export type SkyEvent = 'heli' | 'heli-close' | 'heliport' | 'light' | 'balloon' | 'airship' | 'flock' | 'soar'
 
 export class Aircraft {
   private readonly r: () => number
@@ -210,18 +300,28 @@ export class Aircraft {
   private readonly busy: number
   private jets: Jet[] = []
   private jetClock: number
-  private flybyClock = 0
-  private flockClock = 0
+  private heliClock: number
+  private propClock: number
+  private ballClock: number
+  private shipClock: number
+  private flockClock: number
+  private soarClock: number
   private flocks: Flock[] = []
+  private soars: Soar[] = []
   private soundClock = 0
-  private readonly helis: Heli[] = []
+  private helis: Heli[] = []
+  private props: Prop[] = []
+  private ship: Jet | null = null
   private readonly sea: Sea[] = []
   private readonly route: { x: number; z: number; a: number; s: number }[] = []
   private routeLen = 0
-  private readonly balls: Ball[] = []
-  private readonly pools: Record<'jet' | 'heli' | 'rotor' | 'sea' | 'prop' | 'ball' | 'bird' | 'wingR' | 'wingL', Pool | null>
+  private balls: Ball[] = []
+  private readonly pads: Pad[] = []
+  private readonly soarZones: { x: number; z: number; r: number }[] = []
+  private readonly pools: Record<PoolName, Pool | null>
   private readonly kinds: FlockKind[]
   private t = 0
+  private lastAt = { x: 0, z: 0 }
   private readonly m = new Matrix()
   private readonly m2 = new Matrix()
 
@@ -230,7 +330,9 @@ export class Aircraft {
               private readonly roofAt?: (x: number, z: number, r: number) => number) {
     this.reg = REGIONS[region] ?? REGIONS['san-francisco']
     this.busy = Math.max(0.1, busy)
-    this.r = mulberry(20261127)
+    // a fresh sky each ride (a fixed seed put the one helicopter at the same minute of every ride); ?aircraftSeed= pins it
+    const seed = Number(new URLSearchParams(location.search).get('aircraftSeed')) || Math.floor(Math.random() * 2 ** 31)
+    this.r = mulberry(20261127 ^ seed)
     const near = cartoonMaterial(scene, 'cartoonAircraftNear')
     near.setFloat('fogDensity', NEAR_FOG)
     near.metadata = { ownFog: true }
@@ -238,34 +340,42 @@ export class Aircraft {
     far.setFloat('fogDensity', FAR_FOG)
     far.metadata = { ownFog: true }
     const reg = this.reg
-    const nJ = Math.ceil(JET_MAX * this.busy)
-    const nH = Math.round(reg.helis * this.busy), nS = Math.round((reg.seaPlanes ?? 0) * Math.min(this.busy, 3))
-    const nB = Math.round(reg.balloons * this.busy)
+    const n = (k: number): number => Math.max(1, Math.ceil(k * this.busy))
+    const nS = Math.round((reg.seaPlanes ?? 0) * Math.min(this.busy, 3))
+    const nBird = FLOCK_MAX * FLOCK_BIRDS + (reg.soarZones ? SOAR_MAX * SOAR_BIRDS[1] : 0)
     this.pools = {
-      jet: new Pool(scene, 'aircraft:jet', airliner, far, 0, nJ),
-      heli: nH ? new Pool(scene, 'aircraft:heli', helicopter, near, 3, nH) : null,
-      rotor: nH ? new Pool(scene, 'aircraft:rotor', (mb) => rotor(mb), near, 3, nH) : null,
+      jet: new Pool(scene, 'aircraft:jet', airliner, far, 0, n(JET_MAX)),
+      heli: new Pool(scene, 'aircraft:heli', helicopter, near, 3, n(HELI_MAX)),
+      rotor: new Pool(scene, 'aircraft:rotor', (mb) => rotor(mb), near, 3, n(HELI_MAX)),
       sea: nS && reg.seaRoute ? new Pool(scene, 'aircraft:sea', floatPlane, near, 3, nS) : null,
       prop: nS && reg.seaRoute ? new Pool(scene, 'aircraft:prop', propeller, near, 3, nS) : null,
-      ball: nB ? new Pool(scene, 'aircraft:balloon', (mb) => hotAirBalloon(mb), far, 0, nB) : null,
-      bird: new Pool(scene, 'aircraft:bird', flyingBird, near, 3, FLOCK_MAX * FLOCK_BIRDS),
-      wingR: new Pool(scene, 'aircraft:wingR', (mb) => flyingWing(mb, 1), near, 3, FLOCK_MAX * FLOCK_BIRDS),
-      wingL: new Pool(scene, 'aircraft:wingL', (mb) => flyingWing(mb, -1), near, 3, FLOCK_MAX * FLOCK_BIRDS),
+      light: new Pool(scene, 'aircraft:light', lightPlane, far, 0, n(PROP_MAX)),
+      lprop: new Pool(scene, 'aircraft:lprop', propeller, far, 0, n(PROP_MAX)),
+      ship: reg.airship ? new Pool(scene, 'aircraft:airship', airship, far, 0, 1) : null,
+      ball: new Pool(scene, 'aircraft:balloon', (mb) => hotAirBalloon(mb), far, 0, n(BALLOON_MAX)),
+      bird: new Pool(scene, 'aircraft:bird', flyingBird, near, 3, nBird),
+      wingR: new Pool(scene, 'aircraft:wingR', (mb) => flyingWing(mb, 1), near, 3, nBird),
+      wingL: new Pool(scene, 'aircraft:wingL', (mb) => flyingWing(mb, -1), near, 3, nBird),
     }
     this.jetClock = 2 + this.r() * 6
-    this.flybyClock = this.range(HELI_FLYBY_FIRST)
+    this.heliClock = this.range(HELI_FIRST)
+    this.propClock = this.range(PROP_FIRST)
+    this.ballClock = this.range(BALLOON_FIRST)
+    this.shipClock = this.range(AIRSHIP_FIRST)
     this.flockClock = this.range(FLOCK_FIRST)
+    this.soarClock = this.range(SOAR_FIRST)
     this.kinds = FLOCKS[region] ?? FLOCKS['san-francisco']
 
-    for (let i = 0; i < nH; i++) {
-      const a = this.r() * Math.PI * 2, d = this.r() * HELI_RANGE
-      const h: Heli = { x: Math.cos(a) * d, z: Math.sin(a) * d, y: this.range(HELI_ALT), h: this.r() * 6.3, tx: 0, tz: 0, ty: 0,
-        speed: this.range(HELI_SPEED), hover: 0, bank: 0, c: this.pick(reg.heliLiveries), spin: this.r() * 6 }
-      this.retarget(h, { x: 0, z: 0 })
-      this.helis.push(h)
+    const proj = new Projection(origin)
+    for (const [lat, lon] of reg.heliports ?? []) {
+      const q = proj.toLocal({ lat, lon })
+      this.pads.push({ x: q.x, z: q.z, g: this.surfaceAt(q.x, q.z) })
+    }
+    for (const [lat, lon, r] of reg.soarZones ?? []) {
+      const q = proj.toLocal({ lat, lon })
+      this.soarZones.push({ x: q.x, z: q.z, r })
     }
     if (reg.seaRoute && nS) {
-      const proj = new Projection(origin)
       let s = 0
       reg.seaRoute.forEach(([lat, lon, a], i) => {
         const q = proj.toLocal({ lat, lon })
@@ -275,10 +385,6 @@ export class Aircraft {
       const f = this.route[0], l = this.route[this.route.length - 1]
       this.routeLen = s + Math.hypot(f.x - l.x, f.z - l.z)
       for (let i = 0; i < nS; i++) this.sea.push({ s: (i / nS) * this.routeLen, c: this.pick(reg.seaLiveries ?? [[0.8, 0.1, 0.1]]), spin: 0 })
-    }
-    for (let i = 0; i < nB; i++) {
-      this.balls.push({ x: (this.r() - 0.5) * BALLOON_SPAN, z: (this.r() - 0.5) * BALLOON_SPAN, y: this.range(BALLOON_ALT),
-        bob: this.r() * 6, turn: this.r() * 6, c: this.pick(reg.balloonLiveries ?? [[0.8, 0.1, 0.1]]) })
     }
     ;(window as unknown as { __aircraft?: Aircraft }).__aircraft = this
   }
@@ -296,9 +402,94 @@ export class Aircraft {
       speed: this.range(JET_SPEED), left: 2 * JET_HALF * (1 - along), c: this.pick(this.reg.jetLiveries) })
   }
 
-  private retarget(h: Heli, at: { x: number; z: number }): void {
-    const a = this.r() * Math.PI * 2, d = 200 + this.r() * HELI_RANGE
-    h.tx = at.x + Math.cos(a) * d; h.tz = at.z + Math.sin(a) * d; h.ty = this.range(HELI_ALT)
+  /** the camera's forward direction on the ground */
+  private forward(): { fx: number; fz: number } {
+    const cam = this.scene.activeCamera
+    const f = cam ? cam.getDirection(Vector3.Forward()) : new Vector3(0, 0, 1)
+    const l = Math.hypot(f.x, f.z) || 1
+    return { fx: f.x / l, fz: f.z / l }
+  }
+
+  /** a straight track at `off` m to one side of the rider on a random bearing, its ends `half` m either way */
+  private crossing(at: { x: number; z: number }, off: number, half: number): { x: number; z: number; dx: number; dz: number } {
+    const a = this.r() * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a)
+    const side = this.r() < 0.5 ? -1 : 1
+    return { x: at.x + dz * off * side - dx * half, z: at.z - dx * off * side - dz * half, dx, dz }
+  }
+
+  private nearPad(at: { x: number; z: number }): Pad | null {
+    for (const p of this.pads) if (Math.hypot(p.x - at.x, p.z - at.z) < HELIPORT_NEAR) return p
+    return null
+  }
+
+  private inSoarZone(at: { x: number; z: number }): boolean {
+    return this.soarZones.some((z) => Math.hypot(z.x - at.x, z.z - at.z) < z.r)
+  }
+
+  /** start one event now, near the rider (the clocks call this; so can shots: `__aircraft.spawn('balloon')`) */
+  spawn(kind: SkyEvent, at = this.lastAt): void {
+    const reg = this.reg
+    if (kind === 'heli' || kind === 'heli-close' || kind === 'heliport') {
+      if (this.helis.length >= this.pools.heli!.max) return
+      const base = { c: this.pick(reg.heliLiveries), spin: this.r() * 6, scale: 1 }
+      const pad = kind === 'heliport' ? this.pads[0] ?? null : null
+      if (pad) {
+        // off the pad (or onto it) on a random bearing, the far end out of the rider's sight
+        const a = this.r() * Math.PI * 2, out = this.r() < 0.5
+        const L = HELI_SIGHT + Math.hypot(pad.x - at.x, pad.z - at.z)
+        const ex = pad.x + Math.sin(a) * L, ez = pad.z + Math.cos(a) * L
+        const [sx, sz] = out ? [pad.x, pad.z] : [ex, ez]
+        this.helis.push({ ...base, x: sx, z: sz, dx: out ? Math.sin(a) : -Math.sin(a), dz: out ? Math.cos(a) : -Math.cos(a),
+          y: pad.g + this.range(HELI_ALT), speed: this.range(HELI_SPEED), left: L, pad })
+      } else if (kind === 'heli-close') {
+        const miss = this.range(HELI_FLYBY_MISS)
+        const { px, pz, dx, dz, headOn } = this.planPass(at, miss, HELI_FLYBY_HEADON)
+        const alt = headOn ? this.range(HELI_FLYBY_ALT) : Math.max(HELI_FLYBY_ALT[0], Math.min(this.range(HELI_FLYBY_ALT), miss * HELI_FLYBY_ELEV))
+        const y = Math.max(this.surfaceAt(px, pz) + alt, this.roofFloor(px, pz, dx, dz, 400) + HELI_ROOF_CLEAR)
+        this.helis.push({ ...base, x: px - dx * HELI_FLYBY_LEG, z: pz - dz * HELI_FLYBY_LEG, dx, dz, y, speed: HELI_FLYBY_SPEED,
+          left: 2 * HELI_FLYBY_LEG, scale: HELI_FLYBY_SCALE })
+      } else {
+        const off = this.range(HELI_LATERAL), half = Math.sqrt(HELI_SIGHT ** 2 - off ** 2)
+        const k = this.crossing(at, off, half)
+        this.helis.push({ ...base, ...k, y: this.surfaceAt(at.x, at.z) + this.range(HELI_ALT), speed: this.range(HELI_SPEED), left: 2 * half })
+      }
+    } else if (kind === 'light') {
+      if (this.props.length >= this.pools.light!.max) return
+      const k = this.crossing(at, this.range(PROP_LATERAL), PROP_HALF)
+      this.props.push({ x: k.x, z: k.z, h: Math.atan2(k.dx, k.dz), y: this.range(reg.propAlt), speed: this.range(PROP_SPEED),
+        left: 2 * PROP_HALF, c: this.pick(reg.propLiveries), spin: 0 })
+    } else if (kind === 'balloon') {
+      // a launch: one to three go up from a field ahead, a little apart and a minute or two between them
+      const { fx, fz } = this.forward()
+      const a = Math.atan2(fx, fz) + (this.r() * 2 - 1) * BALLOON_LAUNCH_ARC, d = this.range(BALLOON_LAUNCH)
+      const cx = at.x + Math.sin(a) * d, cz = at.z + Math.cos(a) * d
+      const n = Math.floor(this.range(BALLOON_GROUP))
+      for (let i = 0; i < n && this.balls.length < this.pools.ball!.max; i++) {
+        const x = cx + (this.r() - 0.5) * 160, z = cz + (this.r() - 0.5) * 160
+        this.balls.push({ x, z, base: this.surfaceAt(x, z), up: 0, alt: this.range(BALLOON_ALT), flight: this.range(BALLOON_FLIGHT),
+          delay: i * (40 + this.r() * 80), bob: this.r() * 6, turn: this.r() * 6, c: this.pick(reg.balloonLiveries) })
+      }
+    } else if (kind === 'airship') {
+      if (!this.pools.ship || this.ship) return
+      const k = this.crossing(at, this.range(AIRSHIP_LATERAL), AIRSHIP_HALF)
+      this.ship = { x: k.x, z: k.z, h: Math.atan2(k.dx, k.dz), y: this.range(AIRSHIP_ALT), speed: this.range(AIRSHIP_SPEED),
+        left: 2 * AIRSHIP_HALF, c: [0.15, 0.2, 0.32] }
+    } else if (kind === 'flock') {
+      if (this.flocks.length < FLOCK_MAX) this.startFlock(at)
+    } else if (kind === 'soar') {
+      if (this.soars.length >= SOAR_MAX) return
+      const { fx, fz } = this.forward()
+      const a = Math.atan2(fx, fz) + (this.r() * 2 - 1) * 1.2, d = this.range(SOAR_DIST)
+      const x = at.x + Math.sin(a) * d, z = at.z + Math.cos(a) * d
+      const y = Math.max(this.surfaceAt(x, z) + this.range(SOAR_ALT), (this.roofAt?.(x, z, 80) ?? -Infinity) + 30)
+      const n = Math.floor(this.range(SOAR_BIRDS)), dir = this.r() < 0.5 ? -1 : 1
+      const birds: Soar['birds'] = []
+      for (let i = 0; i < n; i++) {
+        const r = this.range(SOAR_R)
+        birds.push({ r, a: this.r() * 6.3, w: dir * (9 + this.r() * 3) / r, dy: (this.r() - 0.5) * 30, c: this.pick(SOAR_COLOUR) })
+      }
+      this.soars.push({ x, z, y, life: this.range(SOAR_LIFE), lh: this.r() * 6.3, birds })
+    }
   }
 
   /**
@@ -332,18 +523,6 @@ export class Aircraft {
     let top = -Infinity
     for (let k = -4; k <= 4; k++) top = Math.max(top, this.roofAt(px + dx * k * leg / 4, pz + dz * k * leg / 4, 50))
     return top
-  }
-
-  /** set one helicopter on a straight low pass that crosses the camera's view `miss` metres from the rider */
-  private startFlyby(h: Heli, at: { x: number; z: number }): void {
-    const miss = this.range(HELI_FLYBY_MISS)
-    const { px, pz, dx, dz, headOn } = this.planPass(at, miss, HELI_FLYBY_HEADON)
-    h.x = px - dx * HELI_FLYBY_LEG; h.z = pz - dz * HELI_FLYBY_LEG
-    h.tx = px + dx * HELI_FLYBY_LEG; h.tz = pz + dz * HELI_FLYBY_LEG
-    h.h = Math.atan2(dx, dz)
-    const alt = headOn ? this.range(HELI_FLYBY_ALT) : Math.max(HELI_FLYBY_ALT[0], Math.min(this.range(HELI_FLYBY_ALT), miss * HELI_FLYBY_ELEV))
-    h.ty = h.y = Math.max(this.surfaceAt(px, pz) + alt, this.roofFloor(px, pz, dx, dz, 400) + HELI_ROOF_CLEAR)
-    h.hover = 0; h.bank = 0; h.flyby = true
   }
 
   /** a flock of geese or ducks on a pass near the rider */
@@ -395,9 +574,12 @@ export class Aircraft {
     const out: { kind: string; x: number; y: number; z: number }[] = []
     for (const j of this.jets) out.push({ kind: 'jet', x: j.x, y: j.y, z: j.z })
     for (const h of this.helis) out.push({ kind: 'heli', x: h.x, y: h.y, z: h.z })
+    for (const p of this.props) out.push({ kind: 'light', x: p.x, y: p.y, z: p.z })
+    if (this.ship) out.push({ kind: 'airship', x: this.ship.x, y: this.ship.y, z: this.ship.z })
     for (const s of this.sea) { const p = this.along(s.s); out.push({ kind: 'sea', x: p.x, y: p.a + this.waterAt(p.x, p.z), z: p.z }) }
-    for (const b of this.balls) out.push({ kind: 'balloon', x: b.x, y: b.y, z: b.z })
+    for (const b of this.balls) if (b.delay <= 0) out.push({ kind: 'balloon', x: b.x, y: b.base + b.up, z: b.z })
     for (const f of this.flocks) out.push({ kind: f.kind.name, x: f.x, y: f.y, z: f.z })
+    for (const f of this.soars) out.push({ kind: 'soar', x: f.x, y: f.y, z: f.z })
     return out
   }
 
@@ -407,6 +589,7 @@ export class Aircraft {
     this.t += dt
     const cam = this.scene.activeCamera?.globalPosition ?? new Vector3(at.x, 2, at.z)
     const P = this.pools
+    this.lastAt = { x: at.x, z: at.z }
 
     // airliners: straight passes, a new one every JET_GAP seconds (two already on their way at the start)
     if (this.t === dt) for (let i = 0; i < Math.min(2, P.jet!.max); i++) this.spawnJet(at, 0.2 + this.r() * 0.6)
@@ -424,44 +607,25 @@ export class Aircraft {
     }
     P.jet!.flush()
 
-    // helicopters: fly to a point near the rider, hover a while, choose another
+    // helicopters: one now and then, crossing; near a heliport the clock runs faster and most use the pad
+    const pad = this.nearPad(at)
+    this.heliClock -= dt * (pad ? HELIPORT_BOOST : 1)
+    if (this.heliClock <= 0) {
+      this.heliClock = this.range(HELI_GAP) / this.busy
+      this.spawn(pad && this.r() < HELIPORT_SHARE ? 'heliport' : this.r() < HELI_CLOSE ? 'heli-close' : 'heli', at)
+    }
+    this.helis = this.helis.filter((h) => h.left > 0)
     if (P.heli && P.rotor) {
-      this.flybyClock -= dt
-      if (this.flybyClock <= 0 && this.helis.length) {
-        this.flybyClock = this.range(HELI_FLYBY_GAP) / this.busy
-        if (!this.helis.some((h) => h.flyby)) this.startFlyby(this.helis[0], at)
-      }
       for (const h of this.helis) {
-        if (!h.flyby && Math.hypot(h.x - at.x, h.z - at.z) > HELI_LEASH) {
-          const a = this.r() * Math.PI * 2
-          h.x = at.x + Math.cos(a) * HELI_RANGE; h.z = at.z + Math.sin(a) * HELI_RANGE
-          this.retarget(h, at)
-        }
-        const dx = h.tx - h.x, dz = h.tz - h.z, dist = Math.hypot(dx, dz)
-        let pitch = 0, want = 0
-        if (h.hover > 0) {
-          h.hover -= dt
-          if (h.hover <= 0) this.retarget(h, at)
-        } else if (dist < 30) {
-          if (h.flyby) { h.flyby = false; this.retarget(h, at) } else h.hover = this.range(HELI_HOVER)
-        } else {
-          const goal = Math.atan2(dx, dz)
-          let turn = goal - h.h
-          while (turn > Math.PI) turn -= Math.PI * 2
-          while (turn < -Math.PI) turn += Math.PI * 2
-          const rate = Math.max(-0.6, Math.min(0.6, turn * 1.2))
-          h.h += rate * dt
-          want = -rate * 0.5
-          const v = (h.flyby ? HELI_FLYBY_SPEED : h.speed) * (h.flyby ? 1 : Math.min(1, dist / 120)) * Math.max(0.2, Math.cos(turn))
-          h.x += Math.sin(h.h) * v * dt; h.z += Math.cos(h.h) * v * dt
-          pitch = 0.12 * v / h.speed
-        }
-        h.bank += (want - h.bank) * Math.min(1, dt * 2)
-        h.y += (h.ty - h.y) * Math.min(1, dt * 0.3)
+        const dp = h.pad ? Math.hypot(h.x - h.pad.x, h.z - h.pad.z) : Infinity
+        const v = h.speed * Math.min(1, 0.15 + dp / HELIPORT_SLOW)
+        h.x += h.dx * v * dt; h.z += h.dz * v * dt; h.left -= v * dt
         const ground = this.surfaceAt(h.x, h.z)
-        const y = Math.max(h.y, ground + (h.flyby ? HELI_FLYBY_ALT[0] - 5 : 60)) + Math.sin(this.t * 0.9 + h.spin) * 0.4
-        const k = h.flyby ? HELI_FLYBY_SCALE : 1
-        Matrix.ComposeToRef(new Vector3(k, k, k), Quaternion.RotationYawPitchRoll(h.h, pitch, h.bank), new Vector3(h.x, y, h.z), this.m)
+        let y = Math.max(h.y, ground + 60)
+        if (h.pad) y = Math.max(ground + 1, Math.min(y, h.pad.g + 1 + dp * HELIPORT_CLIMB))
+        y += Math.sin(this.t * 0.9 + h.spin) * 0.4
+        const pitch = 0.12 * v / h.speed, k = h.scale
+        Matrix.ComposeToRef(new Vector3(k, k, k), Quaternion.RotationYawPitchRoll(Math.atan2(h.dx, h.dz), pitch, 0), new Vector3(h.x, y, h.z), this.m)
         P.heli.push(this.m, h.c)
         h.spin += ROTOR_SPIN * dt
         Matrix.RotationYToRef(h.spin, this.m2)
@@ -472,8 +636,8 @@ export class Aircraft {
       P.heli.flush(); P.rotor.flush()
 
       // the nearest one's rotor, louder as it comes, panned to its side
-      this.soundClock -= dt
-      if (this.soundClock <= 0) {
+      if (ROTOR_SOUND) this.soundClock -= dt
+      if (ROTOR_SOUND && this.soundClock <= 0) {
         this.soundClock = 0.1
         let best = Infinity, pan = 0
         const f = this.scene.activeCamera?.getDirection(Vector3.Forward())
@@ -486,12 +650,21 @@ export class Aircraft {
       }
     }
 
-    // flocks: a pass every FLOCK_GAP seconds, wings flapping
+    // flocks and lone birds: a pass every FLOCK_GAP seconds, wings flapping
     this.flockClock -= dt
     if (this.flockClock <= 0) {
       this.flockClock = this.range(FLOCK_GAP) / this.busy
-      if (this.flocks.length < FLOCK_MAX) this.startFlock(at)
+      this.spawn('flock', at)
     }
+    // soaring birds over their zones: a thermal now and then, circled a while, then left for the next
+    if (this.soarZones.length) {
+      this.soarClock -= dt
+      if (this.soarClock <= 0) {
+        this.soarClock = this.range(SOAR_GAP) / this.busy
+        if (this.inSoarZone(at)) this.spawn('soar', at)
+      }
+    }
+    this.soars = this.soars.filter((f) => f.life > -SOAR_LEAVE_T)
     this.flocks = this.flocks.filter((f) => f.left > 0)
     if (P.bird && P.wingR && P.wingL) {
       for (const f of this.flocks) {
@@ -506,6 +679,26 @@ export class Aircraft {
           P.bird.push(this.m, b.c)
           for (const [pool, s] of [[P.wingR, 1], [P.wingL, -1]] as const) {
             Matrix.RotationZToRef(s * WING_FLAP * flap, this.m2)
+            this.m2.setTranslationFromFloats(s * 0.08, 0.03, 0)
+            this.m2.multiplyToRef(this.m, this.m2)
+            pool.push(this.m2, b.c)
+          }
+        }
+      }
+      for (const f of this.soars) {
+        f.life -= dt
+        if (f.life < 0) { f.x += Math.sin(f.lh) * SOAR_LEAVE * dt; f.z += Math.cos(f.lh) * SOAR_LEAVE * dt }
+        const sz = SOAR_SCALE * FLOCK_SCALE
+        for (const b of f.birds) {
+          b.a += b.w * dt
+          const x = f.x + Math.sin(b.a) * b.r, z = f.z + Math.cos(b.a) * b.r
+          const h = b.a + Math.sign(b.w) * Math.PI / 2
+          const glide = Math.max(0, Math.sin(this.t * 0.37 + b.r)) ** 8     // now and then a few slow beats
+          const flap = Math.sin(this.t * 1.6 * Math.PI * 2 + b.r) * glide
+          Matrix.ComposeToRef(new Vector3(sz, sz, sz), Quaternion.RotationYawPitchRoll(h, 0, -Math.sign(b.w) * 0.35), new Vector3(x, f.y + b.dy, z), this.m)
+          P.bird.push(this.m, b.c)
+          for (const [pool, s] of [[P.wingR, 1], [P.wingL, -1]] as const) {
+            Matrix.RotationZToRef(s * (0.12 + WING_FLAP * flap), this.m2)          // held in a shallow V
             this.m2.setTranslationFromFloats(s * 0.08, 0.03, 0)
             this.m2.multiplyToRef(this.m, this.m2)
             pool.push(this.m2, b.c)
@@ -534,12 +727,62 @@ export class Aircraft {
       P.sea.flush(); P.prop.flush()
     }
 
-    // hot-air balloons: downwind, wrapped round the rider, turning slowly as they go
+    // light planes: straight high passes now and then
+    this.propClock -= dt * this.reg.propRate
+    if (this.propClock <= 0) {
+      this.propClock = this.range(PROP_GAP) / this.busy
+      this.spawn('light', at)
+    }
+    this.props = this.props.filter((p) => p.left > 0)
+    if (P.light && P.lprop) {
+      for (const p of this.props) {
+        const d = p.speed * dt
+        p.x += Math.sin(p.h) * d; p.z += Math.cos(p.h) * d; p.left -= d
+        this.farCompose(p.x, p.y, p.z, PROP_SCALE, Quaternion.RotationYawPitchRoll(p.h, 0, 0), cam)
+        P.light.push(this.m, p.c)
+        p.spin += PROP_SPIN * dt
+        Matrix.RotationZToRef(p.spin, this.m2)
+        this.m2.setTranslationFromFloats(0, LIGHT_PLANE_Y, LIGHT_PROP_Z + 0.2)
+        this.m2.multiplyToRef(this.m, this.m2)
+        P.lprop.push(this.m2, p.c)
+      }
+      P.light.flush(); P.lprop.flush()
+    }
+
+    // the airship: a slow pass far off; the next comes a while after it is gone
+    if (P.ship) {
+      if (!this.ship) {
+        this.shipClock -= dt
+        if (this.shipClock <= 0) { this.shipClock = this.range(AIRSHIP_GAP) / this.busy; this.spawn('airship', at) }
+      }
+      const a = this.ship
+      if (a) {
+        const d = a.speed * dt
+        a.x += Math.sin(a.h) * d; a.z += Math.cos(a.h) * d; a.left -= d
+        this.farCompose(a.x, a.y, a.z, 1, Quaternion.RotationYawPitchRoll(a.h, 0, 0), cam)
+        P.ship.push(this.m, a.c)
+        if (a.left <= 0) this.ship = null
+      }
+      P.ship.flush()
+    }
+
+    // hot-air balloons: a launch now and then; up, downwind a while, down again, gone
+    this.ballClock -= dt
+    if (this.ballClock <= 0) {
+      this.ballClock = this.range(BALLOON_GAP) / this.busy
+      this.spawn('balloon', at)
+    }
+    this.balls = this.balls.filter((b) => !(b.flight <= 0 && b.up <= 0) && Math.hypot(b.x - at.x, b.z - at.z) < BALLOON_GONE)
     if (P.ball) {
       for (const b of this.balls) {
-        b.x += WIND[0] * dt; b.z += WIND[1] * dt; b.turn += dt * 0.05
-        const x = at.x + wrap(b.x - at.x, BALLOON_SPAN), z = at.z + wrap(b.z - at.z, BALLOON_SPAN)
-        this.farCompose(x, b.y + Math.sin(this.t * 0.12 + b.bob) * 6, z, 1, Quaternion.RotationYawPitchRoll(b.turn, 0, 0), cam)
+        if (b.delay > 0) { b.delay -= dt; continue }
+        b.flight -= dt
+        if (b.flight > 0) b.up = Math.min(b.alt, b.up + BALLOON_CLIMB * dt)
+        else b.up -= BALLOON_CLIMB * 0.7 * dt
+        const drift = Math.min(1, b.up / 40)                                   // the wind takes it once it is up
+        b.x += WIND[0] * dt * drift; b.z += WIND[1] * dt * drift; b.turn += dt * 0.05
+        const y = b.base + Math.max(0, b.up) + (b.up > 30 ? Math.sin(this.t * 0.12 + b.bob) * 6 : 0)
+        this.farCompose(b.x, y, b.z, 1, Quaternion.RotationYawPitchRoll(b.turn, 0, 0), cam)
         P.ball.push(this.m, b.c)
       }
       P.ball.flush()
@@ -547,12 +790,6 @@ export class Aircraft {
   }
 }
 
-const wrap = (v: number, span: number): number => {
-  let x = v
-  while (x > span / 2) x -= span
-  while (x < -span / 2) x += span
-  return x
-}
 
 function mulberry(seed: number): () => number {
   let a = seed >>> 0

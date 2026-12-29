@@ -9,7 +9,7 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', 
 const page = await b.newPage({ viewport: { width: 900, height: 600 } })
 page.on('console', (m) => { if (m.type() === 'error' || /crowd/.test(m.text())) console.log('console:', m.text().slice(0, 300)) })
 page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
-await page.goto(`http://localhost:5200/?city=${city}${start && start !== '-' ? `&start=${start}` : ''}${extra ? `&${extra}` : ''}`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}${start && start !== '-' ? `&start=${start}` : ''}${extra ? `&${extra}` : ''}`)
 await page.waitForFunction('window.gameReady === true', null, { timeout: 90_000 })
 await page.waitForTimeout(3000)
 console.log(JSON.stringify(await page.evaluate(expr)))

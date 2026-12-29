@@ -18,7 +18,8 @@ import { join, relative, resolve, sep } from 'node:path'
  * beside their pages, "not shipped, just for looking at"). Kept in the asset index so a checkout has them to look at;
  * left out of a build.
  */
-const NOT_SHIPPED = /^(facades|palms|roads)\/sheet\.png$/
+// facades/**/*.ktx2: local-only until imported into the bucket (render/facade-ktx2.ts FACADE_KTX2_DEFAULT is false)
+const NOT_SHIPPED = /^(?:(facades|palms|roads)\/sheet\.png|facades\/.*\.ktx2)$/
 /** served from the asset bucket in a build (src/assets.ts), so not copied */
 const FROM_BUCKET = new Set(['mh', 'env', 'trees', 'plants', 'sftrees', 'models'])
 const LIVE = JSON.parse(readFileSync(resolve('src', 'cities.json'), 'utf8')).map((c) => c.id)
@@ -39,9 +40,11 @@ for (const f of readdirSync('indexes').filter((n) => n.endsWith('.json'))) {
   }
 }
 const unmanaged = []
+// local-only files that ship anyway: the splash trailer (*.mp4 is gitignored; src/splash.ts falls back to its poster when absent)
+const LOCAL_SHIPPED = new Set(['trailer.mp4'])
 const managed = (abs) => {
   const rel = relative(pub, abs).split(sep).join('/')
-  if (lstatSync(abs).isDirectory() || tracked.has(rel) || indexed.has(rel) || rel.endsWith('.DS_Store')) return true
+  if (lstatSync(abs).isDirectory() || tracked.has(rel) || indexed.has(rel) || LOCAL_SHIPPED.has(rel) || rel.endsWith('.DS_Store')) return true
   unmanaged.push(rel)
   return false
 }

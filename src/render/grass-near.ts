@@ -32,9 +32,9 @@ export interface MaskLike { texture: BaseTexture; origin: { x: number; z: number
 
 export const GN = {
   /** per mask type 1..4 (manicured, lawn, unkempt, meadow): card height (m), shell stack height (m) */
-  cardH: [0.045, 0.07, 0.16, 0.55], shellH: [0.04, 0.065, 0.07, 0.14],
+  cardH: [0.045, 0.07, 0.16, 0.75], shellH: [0.04, 0.065, 0.07, 0.14],
   /** cards: clump width (m) by type, wind (fraction of height) by type, straw share by type */
-  cardW: [0.16, 0.2, 0.3, 0.55], wind: [0, 0.15, 0.35, 0.8], straw: [0, 0.02, 0.22, 0.4],
+  cardW: [0.16, 0.2, 0.3, 0.6], wind: [0, 0.15, 0.35, 0.8], straw: [0, 0.02, 0.22, 0.4],
   /** card layer A (cell 0.5 m, 2 per cell): fade start/end (m) and kept fraction per type */
   aR0: [1, 1, 14, 10], aR1: [1, 1, 20, 15], aKeep: [0, 0, 1, 0.31],
   /** card layer B (cell 1 m, 3 per cell, meadow only): fade-in span and fade-out span */

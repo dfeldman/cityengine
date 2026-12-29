@@ -176,7 +176,7 @@ async function main(): Promise<void> {
    * stop 2 straight away, and the clock starts on the route proper.
    */
   const first = arg('route') && !arg('at') ? firstWaypoint() : null
-  const url = `${BASE}/?city=${city}&device=${device}${first ?? (arg('at') ? `&at=${arg('at')}` : '')}${arg('extra')}`
+  const url = `${BASE}/dash.html?city=${city}&device=${device}${first ?? (arg('at') ? `&at=${arg('at')}` : '')}${arg('extra')}`
   console.log(`opening ${url}`)
   await page.goto(url)
   await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 240_000 })

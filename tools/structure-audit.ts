@@ -152,7 +152,7 @@ if (!process.argv.includes('--no-shots')) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
   const page = await browser.newPage({ viewport: THUMB })
   const first = proj.toLatLon(take[0].at)
-  await page.goto(`http://localhost:5200/?city=${city}&at=${first.lat.toFixed(6)},${first.lon.toFixed(6)}&freeze=1&dev=1`)
+  await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${first.lat.toFixed(6)},${first.lon.toFixed(6)}&freeze=1&dev=1`)
   await page.waitForFunction('window.riderReady === true', null, { timeout: 300_000 })
   // (the canvas only: the HUD and the route's panel off, as tools/look-at.ts does)
   await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })

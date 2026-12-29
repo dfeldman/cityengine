@@ -25,6 +25,7 @@ const FR: Vocabulary = {
     ['Librairie %', 'culture'], ['Galerie %', 'culture'], ['Papeterie %', 'shop'], ['Fleuriste %', 'shop'],
     ['Maroquinerie %', 'shop'], ['Bijouterie %', 'shop'], ['Chaussures %', 'shop'], ['Tabac %', 'shop'],
     ['Quincaillerie %', 'shop'], ['Mercerie %', 'shop'], ['Antiquités %', 'culture'], ['Horlogerie %', 'shop'],
+    ['Salon de thé %', 'food'], ['Bar-Tabac %', 'food'], ['Cave %', 'shop'], ['% Coffee', 'food'],
   ],
   names: [
     'Martin', 'Bernard', 'Dubois', 'Moreau', 'Laurent', 'Lefèvre', 'Roux', 'Fournier', 'Girard', 'Bonnet',
@@ -42,6 +43,7 @@ const EN: Vocabulary = {
     ['% Books', 'culture'], ['% Gallery', 'culture'], ['% Hardware', 'shop'], ['% Florist', 'shop'],
     ['% Market', 'shop'], ['% Shoes', 'shop'], ['% Jewelers', 'shop'], ['% Wine & Spirits', 'shop'],
     ['% Outfitters', 'shop'], ['% Records', 'culture'], ['% Bank', 'service'], ['% Nails', 'service'],
+    ['% Smoke Shop', 'shop'], ['% Coffee Roasters', 'food'], ['% Espresso Bar', 'food'], ['% Art Space', 'culture'], ['% Liquors', 'shop'],
   ],
   names: [
     'Joe', 'Sal', 'Rosie', 'Murphy', 'Lucky', 'Golden', 'Liberty', 'Main Street', 'Lakeside', 'Hudson',

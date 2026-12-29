@@ -10,7 +10,8 @@
  *  - The riders are cable-riders' machinery: a few low-quality kit bodies per pose, baked with VertexAnimationBaker
  *    and thin-instanced with each rider's own colours.
  */
-import { Avatar, GeometryService, RIDE_CLIPS, TWO_WHEEL_POSE, addRideClips, cloneSpec, loadClips, measureRideFit, mountFor, normalizeSpec,
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, RIDE_CLIPS, TWO_WHEEL_POSE, addRideClips, cloneSpec, loadClips, measureRideFit, mountFor, normalizeSpec,
   randomSpec, twoWheelerParts, type AvatarSpec, type ClipSet, type Mount, type PartRole, type RideFit, type RidePose } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
@@ -27,10 +28,10 @@ import type { Vehicle } from '../sim/traffic.ts'
 import { TWO_SIZE, TWO_WHEELS, type TwoWheel } from '../sim/two-wheelers.ts'
 
 // ---- tunables ----
-/** two-wheelers further than this from the camera are not drawn (people are small; the traffic ends ~230 m out) */
-const RANGE = 200
-/** kit bodies per pose: each is ~5 draw calls */
-const VARIANTS: Record<Pose, number> = { stand: 2, seat: 2, moto: 2 }
+/** two-wheelers further than this from the camera are not drawn (people are small; the traffic ends ~230 m out). 2026-12-08 (docs/PERF-PLAN.md phase 3): 200 → 120 */
+const RANGE = 120
+/** kit bodies per pose: each is ~5 draw calls. 2026-12-08 (phase 3): 2 → 1, the riders' own colours still vary per vehicle */
+const VARIANTS: Record<Pose, number> = { stand: 1, seat: 1, moto: 1 }
 const FRAMES = 16
 /** lean into a turn: roll = LEAN · speed · turn rate / g, at most LEAN_MAX */
 const LEAN = 0.7
@@ -161,9 +162,9 @@ export class TwoWheelers {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `twoWheelRider${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `twoWheelRider${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     const clip = RIDE_CLIPS[pose]

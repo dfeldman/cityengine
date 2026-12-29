@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/cartoon.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/cartoon-rock_grey_diff.jpg" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/sunDir = Vector3(-0.42, -0.72, -0.55)
+shader_parameter/sunColour = Vector3(1.16, 1.05, 0.87)
+shader_parameter/skyColour = Vector3(0.42, 0.47, 0.58)
+shader_parameter/groundColour = Vector3(0.22, 0.21, 0.19)
+shader_parameter/fogColour = Vector3(0.72, 0.76, 0.82)
+shader_parameter/fogDensity = 0.0012
+shader_parameter/night = 0.0
+shader_parameter/stone = 1.0
+shader_parameter/flood = 1.0
+shader_parameter/marine = 0.0
+shader_parameter/rockTex = ExtResource("2")

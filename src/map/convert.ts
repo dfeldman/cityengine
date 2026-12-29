@@ -185,6 +185,9 @@ export function convertTile(t: TileData, ctx: ConvertContext): MapTile {
     if (e.layer !== undefined) w.layer = e.layer
     if (e.trenchTo !== undefined) w.trenchTo = Math.round(e.trenchTo * 10)
     if (e.service !== undefined) w.service = e.service
+    if (e.stepPitch !== undefined) w.stepPitch = Math.round(e.stepPitch * 100)
+    if (e.sideRamp) w.sideRamp = 1
+    if (e.stoneSteps) w.stoneSteps = 1
     addWay(w)
   }
 
@@ -389,6 +392,7 @@ export function convertTile(t: TileData, ctx: ConvertContext): MapTile {
     out.courts = t.courts.map((c) => ({
       sport: c.sport, x: lx(c.x), y: ly(c.z), heading: c.heading, len: Math.round(c.len * 100), wid: Math.round(c.wid * 100),
       ...(c.half ? { half: true } : {}),
+      ...(c.clay ? { clay: true } : {}),
     }))
   }
   if (t.terrain) {

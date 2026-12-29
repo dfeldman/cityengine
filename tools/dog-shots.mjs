@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 const [mesh = 'dog.golden retriever', w = '350', h = '200', out, side = '2.2', up = '0.7'] = process.argv.slice(2)
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const p = await b.newPage({ viewport: { width: +w, height: +h } })
-await p.goto('http://localhost:5200/?city=san-francisco&dev=1&dogs=1')
+await p.goto('http://localhost:5200/dash.html?city=san-francisco&dev=1&dogs=1')
 await p.waitForFunction('window.crowdReady === true', null, { timeout: 150000 })
 await p.waitForFunction(`(window.__scene.meshes.find(m => m.name === ${JSON.stringify(mesh)})?.thinInstanceCount ?? 0) > 0`, null, { timeout: 60000 })
 await p.waitForTimeout(1500)

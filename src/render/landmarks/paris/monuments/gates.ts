@@ -42,11 +42,16 @@ export function carrouselArch(out: MeshBuilder, fit: Fit): void {
   fitted(out, fit, CX, CZ, (q) => carrousel(q))
 }
 
+/** the entablature's red marble frieze band, m above the pavement */
+const FRIEZE_Y0 = 10.85
+const FRIEZE_Y1 = 11.3
 function carrousel(out: MeshBuilder): void {
-  const stone = hex('#e8dfcf')
-  const relief = shade(stone, 0.86)
+  // (Commons 'Arc de triomphe du carrousel in Paris France.jpg': warm honey limestone; #e8dfcf rendered near white beside the Louvre)
+  const stone = hex('#d6c4a2')
+  const relief = shade(stone, 0.8)
   const marble: Rgb = [0.74, 0.47, 0.45]
   const bronze: Rgb = [0.36, 0.3, 0.2]
+  const frieze: Rgb = shade(marble, 1.08)
   const gilt: Rgb = [0.84, 0.67, 0.3]
   const bz = 3.3
   // the piers: outer (6.9…8.8), inner (2.1…4.3), each through the depth
@@ -68,6 +73,7 @@ function carrousel(out: MeshBuilder): void {
       block(out, x - 0.85, x + 0.85, z - 0.95, z + 0.95, 1.8, 2.1, shade(stone, 1.04))
       classicalColumn(out, x, z, 2.1, 10.5, 0.42, marble, { order: 'corinthian', tier: 'mid', heading: f > 0 ? 0 : Math.PI, trim: bronze })
       block(out, x - 0.8, x + 0.8, f > 0 ? bz : z - 0.9, f > 0 ? z + 0.9 : -bz, 10.5, 12.0, stone)
+      block(out, x - 0.82, x + 0.82, f > 0 ? bz : z - 0.92, f > 0 ? z + 0.92 : -bz, FRIEZE_Y0, FRIEZE_Y1, frieze)
       // a soldier of the Grande Armée on the break, in marble (Modly models in the statue pool, `carrousel-<arm>`, stand on the block)
       block(out, x - 0.45, x + 0.45, z - 0.45, z + 0.45, 12.0, 12.5, stone)
       if (!CARROUSEL_MODLY_SOLDIERS) figure(out, x, 12.5, z, 2.5, shade(stone, 0.95))
@@ -75,6 +81,8 @@ function carrousel(out: MeshBuilder): void {
   }
   // the entablature, the attic and its reliefs, the plinth for the quadriga
   block(out, -9.0, 9.0, -bz - 0.3, bz + 0.3, 10.5, 11.5, stone)
+  // the frieze's band of red marble, the length of both faces (the photograph)
+  block(out, -9.02, 9.02, -bz - 0.32, bz + 0.32, FRIEZE_Y0, FRIEZE_Y1, frieze)
   block(out, -9.2, 9.2, -bz - 0.5, bz + 0.5, 11.5, 12.0, shade(stone, 1.04))
   block(out, -8.8, 8.8, -bz, bz, 12.0, 16.0, stone)
   for (const f of [-1, 1]) for (const x of [-5.6, 0, 5.6]) block(out, x - 1.6, x + 1.6, f * bz - 0.06, f * bz + 0.06, 12.8, 15.2, relief)

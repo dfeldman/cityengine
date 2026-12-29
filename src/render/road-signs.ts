@@ -20,6 +20,7 @@
  *
  * One mesh a tile, one material, built within `range` tiles of the rider.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Constants } from '@babylonjs/core/Engines/constants'
 import { DynamicTexture } from '@babylonjs/core/Materials/Textures/dynamicTexture'
 import { Effect } from '@babylonjs/core/Materials/effect'
@@ -105,6 +106,9 @@ let registered = false
 
 type UV = { u0: number; v0: number; u1: number; v1: number }
 
+/** an atlas cell's pixels (one face), and on the memory-lean tiers */
+export const SIGN_CELL = 256, SIGN_CELL_LEAN = 128
+
 /** Every face of a catalogue, its plain back, and the post's colour, painted once into one texture. */
 class FaceAtlas {
   readonly mat: ShaderMaterial
@@ -117,7 +121,9 @@ class FaceAtlas {
       Effect.ShadersStore['roadSignFragmentShader'] = FRAGMENT
       registered = true
     }
-    const CELL = 256
+    // (half the cell on the memory-lean tiers — those that drop CPU copies, render/keep-geometry.ts: the US catalogue's atlas
+    //  2048² → 1024², 21 → 5 MB of GPU memory; a sign is a few dozen pixels on a phone — docs/MAP-MEMORY.md)
+    const CELL = keepGeometry() ? SIGN_CELL : SIGN_CELL_LEAN
     const n = cat.faces.length * 2 + 1
     const cols = Math.ceil(Math.sqrt(n))
     const size = Math.min(4096, 2 ** Math.ceil(Math.log2(cols * CELL)))
@@ -200,6 +206,8 @@ export class RoadSigns implements TileLayer {
   readonly probe: { x?: number; y?: number; z?: number; nx?: number; nz?: number; face?: string } = {}
   /** one post of each face, [x, z, nx, nz], for tools that photograph them */
   readonly samples: Record<string, number[]> = {}
+  /** every post built, [x, z, why, face], for tools that look for a misplaced one */
+  readonly posts: [number, number, string, string][] = []
   private readonly cat: SignCatalogue
   private readonly atlas: FaceAtlas
   private readonly parking: boolean
@@ -281,6 +289,7 @@ export class RoadSigns implements TileLayer {
         out.quad([[ox - tx, g - 0.1, oz - tz], [ox + tx, g - 0.1, oz + tz], [ox + tx, poleTop, oz + tz], [ox - tx, poleTop, oz - tz]], [sx, 0, sz], puv, NO_TINT, 0)
       }
       count[why] = (count[why] ?? 0) + 1
+      this.posts.push([Math.round(x * 10) / 10, Math.round(z * 10) / 10, why, stack[0].id])
       if (this.probe.x === undefined) Object.assign(this.probe, { x, y: g + cat.bottom, z, nx, nz, face: stack[0].id })
       this.samples[stack[0].id] ??= [Math.round(x * 10) / 10, Math.round(z * 10) / 10, Math.round(nx * 100) / 100, Math.round(nz * 100) / 100]
       return true

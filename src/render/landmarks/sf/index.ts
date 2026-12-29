@@ -150,6 +150,7 @@ import { SHEDS } from './sheds.ts'
 import { MURAL_ALLEYS } from './mural-alleys.ts'
 import { POINT_BONITA } from './point-bonita.ts'
 import { MONUMENTS } from './monuments.ts'
+import { SF_MINOR } from './minor/index.ts'
 import { WIGGLE } from './wiggle.ts'
 import { PARK_BUILDINGS } from './park-buildings.ts'
 import { KIT_CHURCHES } from './kit-churches.ts'
@@ -347,6 +348,7 @@ export const SF_BUILDERS: Record<string, (out: MeshBuilder, fit: Fit) => void> =
   ...MURAL_ALLEYS,
   ...POINT_BONITA,
   ...MONUMENTS,
+  ...SF_MINOR,
   ...WIGGLE,
   ...PARK_BUILDINGS,
   ...KIT_CHURCHES,

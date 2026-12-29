@@ -12,7 +12,7 @@ const arg = (n: string, f = ''): string => {
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console:', m.text().slice(0, 200)) })
-await page.goto(`http://localhost:5200/?city=${arg('city', 'paris-marais')}&crowd=crowded${arg('q') ? `&q=${arg('q')}` : ''}`)
+await page.goto(`http://localhost:5200/dash.html?city=${arg('city', 'paris-marais')}&crowd=crowded${arg('q') ? `&q=${arg('q')}` : ''}`)
 await page.waitForFunction('window.crowdReady === true', null, { timeout: 180_000 })
 // the cyclist variants are built third and fifth; give the rest a moment and the crowd time to fill the road
 await page.waitForTimeout(8000)

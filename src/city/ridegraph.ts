@@ -62,6 +62,10 @@ const FREEWAY = new Set(['motorway', 'motorway_link'])
  * so calling them rideable for a bike would be a guess this data does not support; a bike is still steered
  * down `cycleway`/`pedestrian`/`service` as before.
  */
+/** Freeways tagged as trunk roads, by name (their named ramps too): never on either ride graph (`classify`). Its unnamed
+ *  `trunk_link` slip roads, cut off from it, are stubs, and `pruneStubs` takes them. */
+const NO_RIDE_TRUNK = /^(trunk|motorway)(_link)?$/
+const NO_RIDE_NAMES = /\bBoulevard Périphérique\b/
 const RUN_EXTRA = new Set(['footway', 'path', 'steps', 'track', 'bridleway'])
 const NOT_A_STREET = new Set(['parking_aisle', 'driveway', 'drive-through', 'emergency_access'])
 
@@ -86,6 +90,13 @@ export class Ids {
 }
 
 const layerOf = (e: Edge): number => e.layer ?? 0
+/**
+ * A passage under a building (an arch, a guichet) is its own layer to the junction clusters: a node at an arch's
+ * mouth is never moved into a cluster's centre, which pulled the way through the Louvre's Grands Guichets onto a
+ * straight diagonal through the pier between two gates (owner, 2026-12-08: "at least two places go through buildings").
+ */
+const PASSAGE_LAYER = 1000
+const clusterLayerOf = (e: Edge): number => (e.passage ? PASSAGE_LAYER : 0) + layerOf(e)
 
 /** Rule 1: which ways this rider is steered along at all. Tunnels never — nobody can see them. */
 const k0 = (e: Edge): string => e.kind ?? 'residential'
@@ -106,6 +117,8 @@ const bikePath = (e: Pick<Edge, 'name'>): boolean => !!e.name && BIKE_PATHS.test
  */
 export const PATH_OFF_STREET = 12
 export const PATH_MIN_FOOTWAY = 30
+/** of a path's quarter, middle and three-quarter points, this many within PATH_OFF_STREET m of a street make it a pavement */
+export const PATH_NEAR_SAMPLES = Number(typeof process !== 'undefined' ? process.env?.RIDE_PATH_NEAR ?? 2 : 2)
 const PATH_KINDS = new Set(['footway', 'path', 'bridleway', 'track'])
 function offStreetPaths(edges: Edge[]): (e: Edge) => boolean {
   const CELL = 32
@@ -139,58 +152,93 @@ function offStreetPaths(edges: Edge[]): (e: Edge) => boolean {
     // (a footway scrap a few metres long and unnamed is a kerb ramp or a courtyard step, not a path)
     if (e.kind === 'footway' && !e.name && e.length < PATH_MIN_FOOTWAY) return false
     const pts = e.points, n = pts.length
+    let near = 0
     for (const q of [pts[Math.floor(n / 4)], pts[Math.floor(n / 2)], pts[Math.floor((3 * n) / 4)]]) {
-      for (const s of grid.get(key(Math.floor(q.x / CELL), Math.floor(q.z / CELL))) ?? []) if (dist(s, q.x, q.z) < PATH_OFF_STREET) return false
+      if ((grid.get(key(Math.floor(q.x / CELL), Math.floor(q.z / CELL))) ?? []).some((s) => dist(s, q.x, q.z) < PATH_OFF_STREET)) near++
     }
-    return true
+    // a pavement runs beside its street all along; a path that meets a street only near one end is a path (the Porte
+    // Dauphine's 61 m way into the Bois, 23–28 m off every street but for its last metres: 11.9 m at its three-quarter point)
+    return near < PATH_NEAR_SAMPLES
   }
+}
+
+/**
+ * A footway scrap shorter than PATH_MIN_FOOTWAY is left out as a kerb ramp (`offStreetPaths`) — unless it is the link
+ * between two ways the bike does ride: both its ends on one. At the Porte Dauphine the 11 m scrap joining the paths
+ * over the Périphérique's cover to the rest of the Bois was all that kept them an island (owner, 2026-12-11: the
+ * crossings into the Bois de Boulogne matter for cycling). Not longer than this (m): a pavement between two park
+ * paths stays a pavement.
+ */
+export const PATH_LINK_MAX = Number(typeof process !== 'undefined' ? process.env?.RIDE_PATH_LINK ?? 30 : 30)
+/** a way with a step rising more than it runs (and over 1.5 m): a lift or stair core drawn as a bridge — see `classify` */
+function steeperThanRun(e: Edge): boolean {
+  return !!e.heights && e.heights.some((h, i) => i > 0 && Math.abs(h - e.heights![i - 1]) > Math.max(1.5,
+    Math.hypot(e.points[i].x - e.points[i - 1].x, e.points[i].z - e.points[i - 1].z)))
+}
+function linkScraps(edges: Edge[], kept: Set<Edge>): Set<Edge> {
+  // (one end on a ridden PATH: a scrap between two street corners is a kerb ramp or an island cut-through — 5,500 of them
+  //  in paris-centre when either end could be a street)
+  const at = new Set<number>(), onPath = new Set<number>()
+  for (const e of kept) { at.add(e.a); at.add(e.b); if (PATH_KINDS.has(e.kind ?? '')) { onPath.add(e.a); onPath.add(e.b) } }
+  const out = new Set<Edge>()
+  for (const e of edges) {
+    if (kept.has(e) || e.a === e.b || !PATH_KINDS.has(e.kind ?? '') || e.length >= PATH_LINK_MAX) continue
+    if (e.crossing || e.tunnel || e.noBike || !onSurface(e) || (e.surface === 'wood' && !e.bridge) || steeperThanRun(e)) continue
+    if (at.has(e.a) && at.has(e.b) && (onPath.has(e.a) || onPath.has(e.b))) out.add(e)
+  }
+  return out
 }
 
 export function classify(edges: Edge[], mode: RideMode): RideEdge[] {
   const openPath = mode === 'bike' ? offStreetPaths(edges) : () => false
+  const kept = new Set(edges.filter((e) => keep(e)))
+  if (mode === 'bike') for (const e of linkScraps(edges, kept)) kept.add(e)
   return edges
-    .filter((e) => {
-      // tunnels and ways mapped below grade are not drawn (render/city.ts `onSurface`), so nobody rides them — except
-      // a street tunnel under a hill (`bore`, tools/tunnels.ts), which is drawn as a tunnel and ridden through
-      if (e.a === e.b || (!onSurface(e) && !e.bore)) return false
-      // a way rising more than it runs is a lift or a stair core drawn as a bridge (Embarcadero Center's 78924 climbs 8 m
-      // in 4) — not drawn (render/city.ts `steeperThanWall`), so not ridden: the route went straight up the air
-      // (stairs are exempt: Embarcadero Center's spiral stairs are short OSM ways climbing 8 m, and they ARE the way up;
-      // and the region's own ways, whose heights are authored — Salesforce Park's lifts climb 18 m in 3, and with them
-      // dropped the only way off the roof was the gondola, a forty-second wait for the cabin)
-      if (k0(e) !== 'steps' && !e.authored && e.heights && e.heights.some((h, i) => i > 0 && Math.abs(h - e.heights![i - 1]) > Math.max(1.5,
-        Math.hypot(e.points[i].x - e.points[i - 1].x, e.points[i].z - e.points[i - 1].z)))) return false
-      // the Seine band's highway-type ways (tools/deck-zones.ts `noBike`): a bike never rides them, ridden or not
-      if (mode === 'bike' && e.noBike) return false
-      const k = e.kind ?? 'residential'
-      if (k === 'service' && e.service && NOT_A_STREET.has(e.service)) return false
-      // an unnamed service road on a bridge is a garage's own ramp or a loading bridge — San Francisco's beside the
-      // Stockton Tunnel's south portal climbs from the Sutter-Stockton garage to Bush Street. Nothing to ride to
-      // (owner, 2026-09-29: "parking structures are useless in this game"); the stub left joining it to the street
-      // goes with the driveways (`pruneStubs`)
-      if (k === 'service' && !e.name && e.bridge) return false
-      // a car park's ramp down into it: a dead end into the ground (BUGS.md #20 — 20 of the audit's dead ends)
-      if (e.name && /^(Accès|Sortie|Entrée|Rampe)\b.*\b[Pp]arking|^Allée de [Pp]arking/.test(e.name)) return false
-      /*
-       * A FREEWAY only where the region rides it (`ridden`: the Bay Bridge's decks, the ramps chosen at each end —
-       * src/city/sf/bridges.ts). The owner, 2026-09-30: cut off "all the overpasses and on-ramps from the ride
-       * network EXCEPT the ones we want cyclists to actually use, otherwise users are going to get lost and stuck
-       * in a maze of paths that doesn't quite actually work" — and the route the game plans goes where the network
-       * goes. A trunk road is a city street here (Van Ness, Tillary Street), and stays.
-       */
-      if (FREEWAY.has(k)) return !!e.ridden
-      // a trail in a zone that opens its trails to bikes (`trails: 'bike'`): the Lands End trail down to Sutro Baths
-      // (and a short flight a foot bridge's way off goes up: tools/bridges.ts footBridgeLinks)
-      // a promenade a bike rides by name though OSM draws it as a footway (BIKE_PATHS: the Petite Ceinture)
-      if (bikePath(e) && (k === 'footway' || k === 'path' || k === 'track' || k === 'cycleway')) return true
-      if (openPath(e)) return true
-      if (e.trail && (k === 'footway' || k === 'path' || k === 'track' || k === 'bridleway' || k === 'steps')) return true
-      return BIKE.has(k) || RIDEABLE_MOTORWAY.has(k) || (mode === 'run' && RUN_EXTRA.has(k))
-    })
+    .filter((e) => kept.has(e))
     .map((e) => ({
       ...e, points: [...e.points], heights: e.heights ? [...e.heights] : undefined,
       over: e.over ?? [{ id: e.id, reversed: false, length: e.length }],
     }))
+  function keep(e: Edge): boolean {
+    // tunnels and ways mapped below grade are not drawn (render/city.ts `onSurface`), so nobody rides them — except
+    // a street tunnel under a hill (`bore`, tools/tunnels.ts), which is drawn as a tunnel and ridden through
+    if (e.a === e.b || (!onSurface(e) && !e.bore)) return false
+    // a way rising more than it runs is a lift or a stair core drawn as a bridge (Embarcadero Center's 78924 climbs 8 m
+    // in 4) — not drawn (render/city.ts `steeperThanWall`), so not ridden: the route went straight up the air
+    // (stairs are exempt: Embarcadero Center's spiral stairs are short OSM ways climbing 8 m, and they ARE the way up;
+    // and the region's own ways, whose heights are authored — Salesforce Park's lifts climb 18 m in 3, and with them
+    // dropped the only way off the roof was the gondola, a forty-second wait for the cabin)
+    if (k0(e) !== 'steps' && !e.authored && steeperThanRun(e)) return false
+    // the Seine band's highway-type ways (tools/deck-zones.ts `noBike`): a bike never rides them, ridden or not
+    if (mode === 'bike' && e.noBike) return false
+    const k = e.kind ?? 'residential'
+    // a city freeway OSM tags `trunk` (+ `bicycle=no`): nobody rides or runs it, and most of its tunnels are not
+    // drawn, so the route along it soon dead-ended (owner, 2026-12-11)
+    if (NO_RIDE_TRUNK.test(k) && e.name && NO_RIDE_NAMES.test(e.name)) return false
+    if (k === 'service' && e.service && NOT_A_STREET.has(e.service)) return false
+    // an unnamed service road on a bridge is a garage's own ramp or a loading bridge — San Francisco's beside the
+    // Stockton Tunnel's south portal climbs from the Sutter-Stockton garage to Bush Street. Nothing to ride to
+    // (owner, 2026-09-29: "parking structures are useless in this game"); the stub left joining it to the street
+    // goes with the driveways (`pruneStubs`)
+    if (k === 'service' && !e.name && e.bridge) return false
+    // a car park's ramp down into it: a dead end into the ground (BUGS.md #20 — 20 of the audit's dead ends)
+    if (e.name && /^(Accès|Sortie|Entrée|Rampe)\b.*\b[Pp]arking|^Allée de [Pp]arking/.test(e.name)) return false
+    /*
+     * A FREEWAY only where the region rides it (`ridden`: the Bay Bridge's decks, the ramps chosen at each end —
+     * src/city/sf/bridges.ts). The owner, 2026-09-30: cut off "all the overpasses and on-ramps from the ride
+     * network EXCEPT the ones we want cyclists to actually use, otherwise users are going to get lost and stuck
+     * in a maze of paths that doesn't quite actually work" — and the route the game plans goes where the network
+     * goes. A trunk road is a city street here (Van Ness, Tillary Street), and stays.
+     */
+    if (FREEWAY.has(k)) return !!e.ridden
+    // a trail in a zone that opens its trails to bikes (`trails: 'bike'`): the Lands End trail down to Sutro Baths
+    // (and a short flight a foot bridge's way off goes up: tools/bridges.ts footBridgeLinks)
+    // a promenade a bike rides by name though OSM draws it as a footway (BIKE_PATHS: the Petite Ceinture)
+    if (bikePath(e) && (k === 'footway' || k === 'path' || k === 'track' || k === 'cycleway')) return true
+    if (openPath(e)) return true
+    if (e.trail && (k === 'footway' || k === 'path' || k === 'track' || k === 'bridleway' || k === 'steps')) return true
+    return BIKE.has(k) || RIDEABLE_MOTORWAY.has(k) || (mode === 'run' && RUN_EXTRA.has(k))
+  }
 }
 
 /**
@@ -522,7 +570,7 @@ export function collapseClusters(edges: RideEdge[], ids = new Ids(), wide = fals
     for (const [n, p] of [[e.a, e.points[0]], [e.b, e.points[e.points.length - 1]]] as const) {
       let s = layers.get(n)
       if (!s) layers.set(n, (s = new Set()))
-      s.add(layerOf(e))
+      s.add(clusterLayerOf(e))
       at.set(n, p)
     }
   }
@@ -535,7 +583,7 @@ export function collapseClusters(edges: RideEdge[], ids = new Ids(), wide = fals
   for (const e of edges) {
     if (e.a === e.b || e.length >= clusterEdge) continue
     if ((deg.get(e.a) ?? 0) < 3 || (deg.get(e.b) ?? 0) < 3) continue
-    if (!sameLayer(e.a, layerOf(e)) || !sameLayer(e.b, layerOf(e))) continue
+    if (!sameLayer(e.a, clusterLayerOf(e)) || !sameLayer(e.b, clusterLayerOf(e))) continue
     uf.union(e.a, e.b)
     joined.add(e.a)
     joined.add(e.b)
@@ -1597,7 +1645,13 @@ export function applyRoundabout(es: RideEdge[], o: Roundabout, ids: Ids, groundA
     // a cycle track named for its street stands for the street: `mergeParallel` can keep the track's kind for
     // the merged boulevard (Henri IV, Bourdon), and dropping it cut the boulevard off at the place
     const street = e.kind !== 'cycleway' || (e.name !== undefined && e.name !== o.name)
-    const joins = !e.foot && street && reaches
+    /*
+     * …but a foot BRIDGE is the way across the river, not a pavement (owner, 2026-12-04, the Pont d'Iéna at the Place de Varsovie:
+     * "the path is not visible and no turn is offered"): OSM draws the pedestrianised Iéna as foot service ways, and cut at the
+     * boundary with no spoke the whole bridge went as a stub. A named bridge way is spoked like a street.
+     */
+    const footBridge = e.foot && (e.bridge || /^(Pont|Passerelle)\b/.test(e.name ?? ''))
+    const joins = (!e.foot || footBridge) && street && reaches
     // untouched unless some vertex is inside or some segment dips through the circle between two outside ones
     const dips = (i: number): number[] => circleCuts(pts[i - 1], pts[i], c, o.R)
     let touches = pts.some(inside)

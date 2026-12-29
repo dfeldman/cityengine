@@ -1,0 +1,16 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
+const p = await b.newPage({ viewport: { width: 480, height: 300 } })
+const errs = []
+p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)))
+await p.goto(`http://localhost:5200/dash.html?city=${process.env.CITY ?? "paris-centre"}${process.argv[5] ?? "&tier=ultra"}${process.argv[2] ?? ''}`)
+await p.waitForFunction('window.__marks && window.__marks.firstFrame !== undefined', null, { timeout: 300000 })
+await p.waitForTimeout(Number(process.argv[4] ?? 12000))
+console.log(await p.evaluate(`(() => { let n = 0, meshes = 0, noData = 0; for (const m of window.__scene.meshes) if (/LOD/.test(m.name) && m.isEnabled() && m.thinInstanceCount > 0) { n += m.thinInstanceCount; meshes++; if (!m.geometry?.getVertexBuffer('position')?._buffer?._data) noData++ } return 'tree instances ' + n + ' on ' + meshes + ' meshes, ' + noData + ' without CPU data' })()`))
+console.log(await p.evaluate(`(() => { const s = window.__scene, act = new Set(s.getActiveMeshes().data.slice(0, s.getActiveMeshes().length)); let z = 0, za = 0, cpuSkin = 0, skinned = 0; for (const m of s.meshes) if (/^zoo\\..*\\.\\d+\\./.test(m.name) && m.getTotalIndices() > 0) { z++; if (act.has(m)) za++; if (m.skeleton) { skinned++; if (!m.computeBonesUsingShaders) cpuSkin++ } } return 'zoo animal meshes ' + z + ', active this frame ' + za + ', skinned ' + skinned + ', CPU-skinned ' + cpuSkin })()`))
+console.log(await p.evaluate(`(() => { const by = {}; for (const m of window.__scene.meshes) { const k = /^(flag|roadsigns|zoo|carkit|riverboat|crowd\\w*\\.merged|tunnel)/.exec(m.name)?.[1]?.replace(/\\d+/, ''); if (!k || !m.isEnabled() || !m.isVisible) continue; const b = by[k] ??= [0, 0, 0]; b[0]++; b[1] += m.thinInstanceCount || 0; if (!m.geometry?.getVerticesData('position')) b[2]++ } return 'drawn [meshes, instances, without CPU]: ' + JSON.stringify(by) })()`))
+console.log(await p.evaluate(`(() => { let on = 0, all = 0, tris = 0, noData = 0; for (const m of window.__scene.meshes) if (/^vases/.test(m.name)) { all++; if (m.isEnabled()) { on++; tris += m.getTotalIndices() / 3; if (!m.geometry?.getVerticesData('position')) noData++ } } const cam = window.__scene.activeCamera.position; let best = 1e9, bc = null; for (const m of window.__scene.meshes) if (/^vases:/.test(m.name)) { const c = m.getBoundingInfo().boundingBox.centerWorld, d = Math.hypot(c.x - cam.x, c.z - cam.z); if (d < best) { best = d; bc = c } } return (bc ? 'nearest vase cell ' + Math.round(best) + ' m' : 'no vases') + ' | vase cells ' + all + ', drawn ' + on + ' (' + tris + ' tris), ' + noData + ' without CPU data' })()`))
+await p.evaluate(`document.querySelectorAll('body *').forEach((e) => { if (e.tagName !== 'CANVAS' && !e.querySelector('canvas')) e.style.visibility = 'hidden' })`)
+await p.screenshot({ path: process.argv[3] ?? '/private/tmp/claude-501/s/017284026248/scratchpad/shot.png' })
+console.log('errors:', errs.length, errs.slice(0, 3).join(' | '))
+await b.close()

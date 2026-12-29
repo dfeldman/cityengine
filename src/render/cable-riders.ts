@@ -11,7 +11,8 @@
  *
  * Not every seat is taken: a car's own seed picks about two thirds of them, the same ones every frame.
  */
-import { Avatar, GeometryService, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec } from 'avatarkit'
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -72,9 +73,9 @@ export class CableRiders {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `cableRider${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `cableRider${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     const clip = standing ? 'Idle_Loop' : 'Sitting_Idle_Loop'

@@ -7,6 +7,6 @@ import type { MeshBuilder } from '../../../buildings.ts'
 import type { Fit } from '../../fit.ts'
 import { nuages } from './nuages-kit.ts'
 
-const HEIGHT = 104.7, SEED = 11
+const HEIGHT = 104.7, SEED = 11, FAMILY = 'rust'
 
-export const tourNuages1 = (out: MeshBuilder, fit: Fit): void => nuages(out, fit, HEIGHT, SEED)
+export const tourNuages1 = (out: MeshBuilder, fit: Fit): void => nuages(out, fit, HEIGHT, SEED, FAMILY)

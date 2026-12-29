@@ -84,7 +84,7 @@ page.on('pageerror', () => { /* a broken builder shows as a missing tile */ })
 const shot: { name: string; path: string; tris: number }[] = []
 for (const j of jobs) {
   try {
-    await page.goto(`${BASE}/?model=${j.model}`)
+    await page.goto(`${BASE}/dash.html?model=${j.model}`)
     await page.waitForFunction('window.modelReady === true', null, { timeout: 30_000 })
     // the showcase's own "loading…" label is not part of the model
     await page.addStyleTag({ content: 'body > *:not(canvas):not(#app) { visibility: hidden !important }' })

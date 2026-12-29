@@ -24,8 +24,8 @@ import { roundBasin } from '../../monuments/minor/monument-kit.ts'
 const POOL_RIM = { w: 0.7, h: 0.45, lipH: 0.08 }
 const TIERS = { r: [9.6, 7.0, 4.7, 2.9], depth: [1.1, 1.1, 1.05, 1.0], rim: [0.55, 0.5, 0.45, 0.4], sink: 0.25 }
 const ROCK = { r0: 2.0, r1: 1.0, h: 1.0 }
-const FIGURE = { on: true, h: 2.9, kids: 0.9 }
-const ANIMALS = { perTier: [14, 12, 10, 8], r: 0.22 }
+const FIGURE = { on: false, h: 2.9, kids: 0.9 }
+const ANIMALS = { perTier: [14, 12, 10, 8], r: 0.22, standin: false }   // false: the Modly frogs (latone-frog, paris-statues.json) sit on the lips instead
 export const LATONE = { STANDIN: FIGURE.on, topY: TIERS.depth.reduce((s, d) => s + d, 0) - TIERS.sink * 3 + ROCK.h }
 const LEZ = { rim: 0.4, h: 0.2, rockR: 1.8, rockH: 1.2, onMound: 4, ring: 8, size: 1.0, figure: 1.6 }   // small rock ~1.2 m; ring creatures ~1 m
 const LEZ_ROCK: Rgb = hex('#3f3b35')
@@ -100,7 +100,7 @@ export function bassinDeLatone(out: MeshBuilder, fit: Fit): void {
   let yb = y - 0.25
   let lip = yb
   for (let i = 0; i < 4; i++) {
-    lip = tier(q, c.x, c.z, yb, i, true)
+    lip = tier(q, c.x, c.z, yb, i, ANIMALS.standin)
     yb = yb + TIERS.depth[i] - TIERS.sink
   }
   // the rocky pedestal on the top tier

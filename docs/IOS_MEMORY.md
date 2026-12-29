@@ -111,3 +111,44 @@ data now left alone there is something for it to rebuild from, which there was n
 `heapBase: 210` in the ultra tier, against a measured ~110. It is the governor's model of the heap that
 does not shrink with the rings, and it is left pessimistic on purpose — see the comment on it. Too high
 closes the view in sooner than it needs to; too low is a dead tab.
+
+## December: the same mistake, nine times over (2026-12-19)
+
+Owner: Paris no longer loads on an iPhone, and SF dies too after a few moments of riding (Safari's own reload,
+so a memory kill). Two months of new systems had each been gated by its own `?without=` name, and none of those
+names was on the ultra tier's list — exactly the name-plate bug above. Measured with a production build in
+Chromium at 390x844, hopping the rider round seven places (`tools/.mobile-hops.mjs <city>`; retained heap +
+ArrayBuffer backing stores + GPU vertex/index buffers + textures, after a forced GC):
+
+| | Paris peak | SF peak | Paris textures |
+|---|---|---|---|
+| before | 840 MB | 731 MB | 134 / 145 MB |
+| after | 604 MB | 542 MB | 35 / 49 MB |
+
+WebKit (Playwright, iPhone 13 emulation, `top` MEM of the content process — uncalibrated against a real phone,
+good for deltas only): Paris 1.55–1.6 GB -> 1.24–1.28 GB, SF 1.15–1.2 -> 0.91 GB; the GPU process ~680 -> 440–550.
+
+Against October's own metric (retained heap + GPU buffers + textures, no backing stores), the worst hop is now
+Paris ~455 MB and SF ~443 MB, against the ~475 MB that the owner confirmed worked on the phone. That is the best
+calibration there is. But Paris's load-time transient did not move (WebKit's first sample is still ~1.9 GB), and
+WebKit Paris after the fix (~1.25 GB) is still above SF before it (~1.17 GB). So Paris is not proven fixed until a
+phone has ridden it.
+
+What was found (`tools/.mobile-tex.mjs` lists textures and materials, `tools/.mobile-who.mjs` which meshes use a texture):
+
+- **Landmark plants loaded the tree library with trees off.** `plants.addPlants(landmarks.plants)` and the decks
+  ran every frame whatever the switches said; a named `tree:<species>` imports every GLB of that species as a
+  hidden template. ~55 MB of 1024² leaf and bark textures in Paris (the 256 cap matches URLs, and these come from
+  inside the GLBs). Now gated by `plantsOn` in game.ts.
+- **`BakedCrowd` built prams, skaters and wheelchairs with the crowd off.** It skips them now when `crowd` is off (not on `bodies: 0`, which People: On still uses).
+- **Added to ultra's `without`:** `carkit` (a 2048² letters texture, 21 MB), `twowheelers` (kit bodies),
+  `boulders` (~100 PBR materials, three maps each), `roadsigns`, `flags`, `zoo`, `birds`, `critters`, `aircraft`.
+
+Still large and structural, not touched: ~100–170 MB of ArrayBuffers outside the JS heap (`Runtime.getHeapUsage`
+`backingStorageSize` — the October figures never counted it): the terrain grid as Float32 (14.8 MB; it could stay
+Int16), the ride graph (13 MB), 15 GLB bodies the glTF loader keeps (12.7 MB), and many small tile buffers
+(`tools/.mobile-abtrack.mjs`, resolved against a `--sourcemap` build with `tools/.mapstack.mjs`). Paris's base
+is ~60 MB over SF's.
+
+**Rule for the future:** a new subsystem with its own off-name must either check `crowd`/`trees`/`life` as well,
+or be added to `TIERS.ultra.without` the day it lands.

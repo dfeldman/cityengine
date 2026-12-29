@@ -20,6 +20,8 @@ const CELL = 24
  * road doubling back on itself — Rodeo Avenue's hairpins — is not).
  */
 const TWIN_REACH = 24
+/** how far past the kerb line `toRoadside` stands a sign where the street has no pavement, metres */
+const VERGE_OUT = 0.8
 
 export class Carriageways {
   private readonly grid = new Map<string, Seg[]>()
@@ -135,6 +137,45 @@ export class Carriageways {
       for (const n of this.near(qa.x, qa.z)) if (n.s.walk > 0.5 && n.s.edge !== a.s.edge) take(this.ontoBand(n, qa.x, qa.z))
     }
     return best ?? { x, z }
+  }
+
+  /**
+   * `toPavement`, and where no street near has a pavement (Golden Gate Park's drives: owner, 2026-12-04, "all stop signs
+   * in golden gate park" stood in the road at 37.772576 −122.466507) just off the asphalt onto the verge, VERGE_OUT past
+   * the kerb line of the nearest carriageway, in no other carriageway. Unchanged if neither works.
+   */
+  toRoadside(x: number, z: number): { x: number; z: number } {
+    const p = this.toPavement(x, z)
+    if (p.x !== x || p.z !== z || !this.inside(x, z, 0.15)) return p
+    let best: { x: number; z: number } | null = null
+    let bestD = Infinity
+    const take = (q: { x: number; z: number }): void => {
+      const d = Math.hypot(q.x - x, q.z - z)
+      if (d < bestD && d < 16 && !this.inside(q.x, q.z, 0.3)) { bestD = d; best = q }
+    }
+    for (const n of this.near(x, z)) {
+      if (n.d > n.s.half + 8) continue
+      for (const sgn of [1, -1] as const) {
+        const q = this.ontoVerge(n, x, z, sgn)
+        take(q)
+        // at a junction one street's verge is in the other's carriageway: on out of that one too, onto the corner
+        for (const m of this.near(q.x, q.z)) if (m.s.edge !== n.s.edge && m.d < m.s.half + 0.3) take(this.ontoVerge(m, q.x, q.z, 1))
+      }
+    }
+    return best ?? p
+  }
+
+  /** (x, z) moved along the perpendicular from `n`'s street to VERGE_OUT past its kerb line, on (x, z)'s side (sgn 1) or the other */
+  private ontoVerge(n: Near, x: number, z: number, sgn: 1 | -1): { x: number; z: number } {
+    const dx = n.s.bx - n.s.ax, dz = n.s.bz - n.s.az
+    const l2 = dx * dx + dz * dz || 1e-9
+    const t = Math.max(0, Math.min(1, ((x - n.s.ax) * dx + (z - n.s.az) * dz) / l2))
+    const qx = n.s.ax + dx * t, qz = n.s.az + dz * t
+    let ux = x - qx, uz = z - qz
+    const ul = Math.hypot(ux, uz)
+    if (ul < 1e-3) { const l = Math.sqrt(l2); ux = (-dz / l) * n.side; uz = (dx / l) * n.side } else { ux /= ul; uz /= ul }
+    const o = sgn * (n.s.half + VERGE_OUT)
+    return { x: qx + ux * o, z: qz + uz * o }
   }
 
   /** on a pavement: in no carriageway, and within some street's pavement band */

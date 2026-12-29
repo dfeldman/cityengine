@@ -28,6 +28,9 @@ import { createInterface } from 'node:readline'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { Projection } from '../src/city/geo.ts'
+import { VERSAILLES_REGIONS } from './regions/versailles.ts'
+import { PARIS_EXTRA_REGIONS } from './regions/paris-extra.ts'
+import type { DetailRegion } from './cities.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const AK = resolve(ROOT, '..', 'assetkit')
@@ -37,7 +40,8 @@ const OVERRIDES = resolve(ROOT, 'data', 'statues', 'paris-img2glb-overrides.json
 const CREDITS = resolve(ROOT, 'docs', 'credits', 'paris-img2glb-statues.md')
 const CAMERA_CACHE = resolve(ROOT, 'tools', 'cache', 'commons-camera.json')
 const PBF = resolve(ROOT, 'tools', 'cache', 'osm', 'ile-de-france-latest.osm.pbf')
-const PARIS_BOX = '2.20,48.80,2.43,48.92'
+// (west to the Parc de Versailles: its detail regions are modelled too)
+const PARIS_BOX = '2.06,48.78,2.43,48.92'
 const CELL = 100
 /** paris-centre's DETAIL box (tools/cities.ts), metres from its origin on the Palais-Royal: the city is modelled only inside */
 const DETAIL = { west: 8355, east: 5715, north: 4175, south: 4510 }
@@ -81,7 +85,7 @@ const HALF_WIDTH: Record<string, number> = {
 /** names that say the piece is not a free-standing statue (a relief, a façade figure): skipped */
 const NOT_FREE = /\b(bas[- ]relief|haut[- ]relief|relief|medaillon|cariatide|atlante|fronton|facade|plaque|mascaron|frise)s?\b/
 const STOP = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'a', 'au', 'aux', 'et', 'en', 'the', 'of', 'statue', 'monument', 'fontaine',
-  'buste', 'saint', 'sainte', 'place', 'paris', 'square', 'jardin', 'groupe', 'sculpture', 'memorial', 'hommage'])
+  'buste', 'saint', 'sainte', 'place', 'paris', 'eau', 'square', 'jardin', 'groupe', 'sculpture', 'memorial', 'hommage'])
 
 // ---- inputs
 const proj = new Projection({ lat: 48.8605, lon: 2.332 })
@@ -124,7 +128,15 @@ interface Override {
   turn?: number
   /** the photo shows the statue's back: a bearing from a wall or street (which wants the front) turns 180 */
   photo?: 'back'
-  lat?: number; lon?: number; plinth?: [number, number, number]; plinthColour?: string; note?: string }
+  lat?: number; lon?: number; plinth?: [number, number, number]; plinthColour?: string; note?: string
+  /** more [lat, lon] points whose generic street figure gives way to this model: a duplicate OSM node of the same work */
+  clear?: [number, number][]
+  /** the statue's height (m), over the index's: a sizing guess found too small in game (the Pont d'Iéna cavaliers) */
+  height?: number
+  /** one of statues.ts SHADERS over the model's own texture: `marble` for white marble the photo left grey (the Tuileries' Grand Carré) */
+  shader?: string
+  /** the far LOD's range (m), over the height rule: a group seen across an open garden (the Grand Carré, 2026-12-09) */
+  lod1?: number }
 const overrides = existsSync(OVERRIDES) ? json<Record<string, Override>>(OVERRIDES) : {}
 
 interface StatueEntry { id: string; name: string; lat?: number; lon?: number; asset?: string; model?: string; attach?: { to: string } }
@@ -146,6 +158,28 @@ function nameMatch(a: string, b: string): number {
   return n / Math.min(ta.size, tb.size)
 }
 
+/** inside one of paris-centre's detail regions (tools/cities.ts DetailRegion: rings or a line, plus `margin` metres) */
+const REGIONS = [...VERSAILLES_REGIONS, ...PARIS_EXTRA_REGIONS].map((r: DetailRegion) => ({
+  margin: r.margin, rings: (r.rings ?? []).map((ring) => ring.map(([la, lo]) => L(la, lo))), line: r.line?.map(([la, lo]) => L(la, lo)),
+}))
+const segD = (p: P, a: P, b: P): number => {
+  const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0
+  return Math.hypot(p.x - a.x - t * dx, p.z - a.z - t * dz)
+}
+const inRegionRing = (ring: P[], p: P): boolean => {
+  let k = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], c = ring[j]
+    if ((a.z > p.z) !== (c.z > p.z) && p.x < (c.x - a.x) * (p.z - a.z) / (c.z - a.z) + a.x) k = !k
+  }
+  return k
+}
+function inRegion(p: P): boolean {
+  return REGIONS.some((r) => r.rings.some((ring) => inRegionRing(ring, p) || ring.some((a, i) => segD(p, a, ring[(i + 1) % ring.length]) <= r.margin))
+    || (r.line ?? []).some((a, i, l) => i + 1 < l.length && segD(p, a, l[i + 1]) <= r.margin))
+}
+
 // ---- the candidates
 const candidates: { id: string; meta: Meta; at: P; lat: number; lon: number }[] = []
 const report: Record<string, { batch: string; status: string; reason?: string; note?: string }> = {}
@@ -164,8 +198,9 @@ for (const id of [...batchOf.keys()].sort()) {
   const loc = o.lat !== undefined && o.lon !== undefined ? { lat: o.lat, lon: o.lon } : meta.extra.model.location
   if (!loc) { report[id] = { batch: b, status: 'skipped', reason: 'no location' }; continue }
   const at = L(loc.lat, loc.lon)
-  if (at.x < -DETAIL.west || at.x > DETAIL.east || at.z < -DETAIL.south || at.z > DETAIL.north) {
-    report[id] = { batch: b, status: 'skipped', reason: loc.lon < 2.2 ? 'Versailles: out of scope for now' : 'outside the paris-centre detail box (no city modelled there)' }
+  // (the city is modelled in the detail box and in paris-centre's detail regions: Versailles, Saint-Cloud, Vincennes… owner, 2026-12-04)
+  if ((at.x < -DETAIL.west || at.x > DETAIL.east || at.z < -DETAIL.south || at.z > DETAIL.north) && !inRegion(at)) {
+    report[id] = { batch: b, status: 'skipped', reason: 'outside the paris-centre detail box and its detail regions (no city modelled there)' }
     continue
   }
   candidates.push({ id, meta, at, lat: loc.lat, lon: loc.lon })
@@ -355,7 +390,7 @@ function guidedCredits(): string {
 }
 
 // ---- place each
-interface Out { id: string; name: string; asset: string; lat: number; lon: number; bearing: number; raise?: number; lodRanges: number[]; beside?: string; plinth?: [number, number, number]; plinthColour?: string; note: string }
+interface Out { id: string; name: string; asset: string; lat: number; lon: number; bearing: number; raise?: number; lodRanges: number[]; beside?: string; shader?: string; plinth?: [number, number, number]; plinthColour?: string; note: string }
 const out: Out[] = []
 const sheet: Record<string, unknown> = {}
 for (const c of candidates) {
@@ -377,7 +412,7 @@ for (const c of candidates) {
     if (small) { skip(`a monument where the landmark "${small.l.name}" stands`); continue }
   }
   const s = sizes[id] ?? {}
-  const h = indexed.get(id)!.extra!.model!.scale!.metres
+  const h = o.height ?? indexed.get(id)!.extra!.model!.scale!.metres
   const ip = indexed.get(id)!.extra!.model!.plinth
   const plinth = o.plinth ?? (ip?.state === 'needed' && ip.size ? ip.size : undefined)
   const bb = s.geometry?.bbox
@@ -435,10 +470,10 @@ for (const c of candidates) {
   if (o.turn) { bearing += o.turn; how += `, turned ${o.turn}° (review)` }
   bearing = ((bearing % 360) + 360) % 360
   const ll = proj.toLatLon(p)
-  const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h)))
+  const lod0 = Math.round(Math.max(LOD0_MIN, LOD0_PER_M * h)), lod1 = Math.round(Math.max(o.lod1 ?? 0, Math.min(LOD1_MAX, Math.max(LOD1_MIN, LOD1_PER_M * h))))
   const e: Out = {
     id, name, asset: id, lat: +ll.lat.toFixed(7), lon: +ll.lon.toFixed(7), bearing: Math.round(bearing), lodRanges: [lod0, lod1],
-    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}),
+    ...(raise ? { raise } : {}), ...(o.plinth ? { plinth: o.plinth } : {}), ...(o.plinthColour ? { plinthColour: o.plinthColour } : {}), ...(o.clear ? { clear: o.clear } : {}), ...(o.height ? { height: o.height } : {}), ...(o.shader ? { shader: o.shader } : {}),
     note: `img2glb ${b}; facing ${how}${notes.length ? `; ${notes.join('; ')}` : ''}${o.note ? `; ${o.note}` : ''}`,
   }
   // a procedural monument or hand statue it stands beside (the nonbuildings audit's 15 m check)

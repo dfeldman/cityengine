@@ -6,6 +6,7 @@ import { VIEWPORT } from './shot-size.ts'
  */
 import { chromium } from 'playwright'
 import { shotLock } from './shot-lock.ts'
+import { freshStart, freshCheck } from './shot-fresh.ts'
 
 /* The dev server to drive; SHOTS_BASE lets a worktree agent point at its own port. */
 const BASE = process.env.SHOTS_BASE ?? 'http://localhost:5200'
@@ -347,7 +348,8 @@ if (process.argv[1]?.endsWith('model-shots.ts')) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
   const page = await browser.newPage({ viewport: VIEWPORT })
   page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 300)))
-  await page.goto(`${BASE}/?model=${model}${arg('size') ? `&size=${arg('size')}` : ''}${arg('time') ? `&time=${arg('time')}` : ''}`)
+  const fresh = freshStart(page)
+  await page.goto(`${BASE}/dash.html?model=${model}${arg('size') ? `&size=${arg('size')}` : ''}${arg('time') ? `&time=${arg('time')}` : ''}`)
   await page.waitForFunction('window.modelReady === true', null, { timeout: 60_000 })
   // --views=auto: framed on the model's own bounds, whatever it is (furniture, a vehicle, a landmark at --size)
   // --fit=hx,hz,height: a footprint by hand, for a builder whose shape depends on it (a pier: long and narrow)
@@ -382,10 +384,13 @@ if (process.argv[1]?.endsWith('model-shots.ts')) {
     if (!viewsAsked) views = auto
   }
   if (one) {
-    const [nm, nums] = one.includes(':') ? [one.split(':')[0], one.split(':')[1]] : ['view', one]
-    const n = nums.split(',').map(Number)
-    if (n.length < 3 || n.some((q) => !Number.isFinite(q))) throw new Error('--view=<name>:<alpha>,<beta>,<radius>[,<tx>,<ty>,<tz>]')
-    views = [[nm, n[0], n[1], n[2], n[3] ?? 0, n[4] ?? 0, n[5] ?? 0]]
+    // (several from one load: --view='a:…;b:…')
+    views = one.split(';').map((v, i): V => {
+      const [nm, nums] = v.includes(':') ? [v.split(':')[0], v.split(':')[1]] : [`view${i || ''}`, v]
+      const n = nums.split(',').map(Number)
+      if (n.length < 3 || n.some((q) => !Number.isFinite(q))) throw new Error('--view=<name>:<alpha>,<beta>,<radius>[,<tx>,<ty>,<tz>][;<name>:…]')
+      return [nm, n[0], n[1], n[2], n[3] ?? 0, n[4] ?? 0, n[5] ?? 0]
+    })
   }
   console.log(model, await page.evaluate('window.__modelTris'), 'triangles')
   for (const [name, ...v] of views) {
@@ -394,6 +399,10 @@ if (process.argv[1]?.endsWith('model-shots.ts')) {
     await page.screenshot({ path: `${out}/${model}-${name}${arg('time') ? `-${arg('time')}` : ''}.png` })
     console.log(' ', name)
   }
+  // the code on disk against what the page ran (shot-fresh.ts): an edit mid-load, or a dev server that missed one
+  const fr = await freshCheck(fresh, BASE)
   await browser.close()
+  console.log(fr.ok ? fr.note : `STALE: ${fr.why} — these pictures may show an older version of the code; shoot again`)
+  if (!fr.ok) process.exitCode = 3
 
 }

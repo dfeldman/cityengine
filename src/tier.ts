@@ -9,6 +9,15 @@
  * `?tier=phone` / `?tier=desktop` override the guess.
  */
 export type Tier = 'desktop' | 'phone' | 'ultra'
+/**
+ * The pixel-ratio cap (perf audit, 2026-11-30): a MacBook's Retina 2x drew 2880x1800 with MSAA and the post chain at ~71 ms of
+ * GPU a frame on an M4, ~22 ms at 1x. Owner, 2026-11-30: 1x by default — Auto included. HIGH_DPR (1.5) is no longer used by High:
+ * 2026-12-08 it ran at 9 fps, so High is now the "effects on" preset at 1x (game.ts). `?dpr=2` (or any number) overrides both, for photographs and comparisons.
+ * Owner, 2026-12-09: 0.87x (a hardware scaling level of ~1.15, three quarters of the pixels): SF is GPU-bound and gained ~3 fps for a
+ * slightly softer picture. `?dpr=1` brings back full 1x.
+ */
+export const DESKTOP_MAX_DPR = 0.87
+export const HIGH_DPR = 0.87
 
 export interface TierSettings {
   /** render/city.ts VIEW and MID: the built ring (full tiles out to VIEW + 2) and the massing ring, in tiles */
@@ -102,7 +111,13 @@ export const HEAP_PER_TILE_MB = 0.65
 export const GPU_PER_TILE_MB = 0.47
 
 export const TIERS: Record<Tier, TierSettings> = {
-  desktop: { view: 3, mid: 6, maxDpr: Infinity, ao: true, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 6, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
+  /*
+   * 2026-12-08 headful audit (docs/PERF-PLAN.md phase 1; owner: an M4 Air is the fastest machine anyone plays on, so no tier
+   * for hardware that does not exist): Auto went 13.8 -> 24.5 fps with rings 1,5 and no AO/shadows/bloom (`ao: false` gates all
+   * three, game.ts). They come back with Settings -> Graphics (each on) or the High quality choice. minMid 5 = mid, so the
+   * governor (which desktop does not run anyway) has no ring to shed. Was view 3, mid 6, ao true, minMid 6.
+   */
+  desktop: { view: 1, mid: 5, maxDpr: DESKTOP_MAX_DPR, ao: false, textScale: 1, textureCaps: [], textureMax: 0, bodies: 10, keepGeometry: true, recoverContext: true, memoryBudget: null, heapBudget: null, minMid: 5, without: [], groundStride: 1, buildMs: 7, heapBase: 386, expressions: true },
   /*
    * ULTRA (owner, 2026-10-01: "iOS Safari only supports up to 384 MB"): every iPhone and iPad. The city is the
    * streets, the buildings of the rider's own tile in full, simple massing two tiles out, the landmarks' skyline,
@@ -123,9 +138,17 @@ export const TIERS: Record<Tier, TierSettings> = {
      * 'beachcrowd' because it is gated by its own name rather than by 'crowd': the sand had eight kit
      * bodies on it on a tier that had asked for `bodies: 0` and no crowd at all. The cable cars' passengers
      * follow 'crowd' now (game.ts), so they need no name here.
+     *
+     * The second line (2026-12-19, the owner: Paris, and SF after a while, killed by Safari again) is the systems
+     * that arrived after October, each gated by its own name, none of them on this list — the same mistake as the
+     * name plates. Measured riding at an iPhone viewport (docs/IOS_MEMORY.md, "December"): 'carkit' is a 2048²
+     * letters texture (21 MB) for plates on cars, 'twowheelers' builds full kit bodies to ride them, 'boulders' ~100
+     * PBR materials with three maps each, 'roadsigns' and 'flags' a DynamicTexture atlas each; 'zoo', 'birds',
+     * 'critters' and 'aircraft' are model libraries loaded as the rider moves.
      */
     without: ['plants', 'trees', 'crowd', 'beachcrowd', 'furniture', 'signs', 'signplates', 'fountains',
-              'courts', 'rain'],
+              'courts', 'rain',
+              'carkit', 'twowheelers', 'boulders', 'roadsigns', 'flags', 'zoo', 'birds', 'critters', 'aircraft'],
     groundStride: 2,
     buildMs: 7,
     /*
@@ -151,7 +174,7 @@ export const TIERS: Record<Tier, TierSettings> = {
      * Move it when a phone has gone a few kilometres without dying, not before.
      */
     heapBase: 210 },
-  phone: { view: 1, mid: 5, maxDpr: 1.5, ao: false, textScale: 0.5,
+  phone: { view: 1, mid: 5, maxDpr: 1, ao: false, textScale: 0.5,
     // the vegetation libraries' and the avatar kit's images: leaf atlases, barks, skins, clothes
     textureCaps: [{ match: /\/(sftrees|trees|plants|palms|mh)\//, max: 512 }, { match: /\/facades\//, max: 2048 }], textureMax: 2048, bodies: 4, keepGeometry: false, recoverContext: false, memoryBudget: 1000, heapBudget: 600, minMid: 3, without: [], groundStride: 1, buildMs: 7,
     // measured 2026-10-20: rings 1,3 (99 tiles) retained 304 MB, rings 1,5 retained 329 — see above

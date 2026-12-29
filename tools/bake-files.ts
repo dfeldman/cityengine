@@ -21,6 +21,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { CityPackage } from '../src/city/package.ts'
+import type { RideFile } from '../src/city/ridefile.ts'
+import { encodeRide } from '../src/city/ridebin.ts'
 import type { CityIndex, TileData } from '../src/city/tiles.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -116,4 +118,12 @@ export function readV2(id: string, withTiles = true): { index: CityIndex; tiles:
 export function readV2Tile(id: string, tx: number, tz: number): TileData | null {
   const f = resolve(workDir(id), 'tiles', `${tx}_${tz}.json`)
   return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) as TileData : null
+}
+
+/** The ride graph as columns beside its JSON (src/city/ridebin.ts): what the game reads; the JSON is its fallback. */
+export function writeRideBin(dir: string, mode: string, packed: RideFile): void {
+  const { bin, side } = encodeRide(packed)
+  writeFileSync(resolve(dir, `ride-${mode}.bin`), new Uint8Array(bin))
+  writeFileSync(resolve(dir, `ride-${mode}.side.json`), JSON.stringify(side))
+  console.log(`  → ${dir.replace(/.*public\//, 'public/')}/ride-${mode}.bin  ${(bin.byteLength / 1048576).toFixed(1)} MB + side ${Math.round(JSON.stringify(side).length / 1024)} kB`)
 }

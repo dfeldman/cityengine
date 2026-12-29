@@ -81,7 +81,7 @@ mkdirSync(tmp, { recursive: true })
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
 const first = samples[0].ll
-await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/?city=${city}&at=${first.lat.toFixed(7)},${first.lon.toFixed(7)}&freeze=1&without=life`)
+await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/dash.html?city=${city}&at=${first.lat.toFixed(7)},${first.lon.toFixed(7)}&freeze=1&without=life`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.addStyleTag({ content: 'body > *:not(canvas):not(#app), #minimap { visibility: hidden !important }' })
 const shots: string[] = []

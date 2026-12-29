@@ -45,8 +45,8 @@ const CLAY: Rgb = [0.56, 0.26, 0.19]
 const LINE: Rgb = [0.88, 0.88, 0.85]
 const LINE_W = 0.10
 /** Above the pitch area's own cap (which sits at 0.02): high enough not to fight it, low enough to drape. */
-const SURFACE_Y = 0.035
-const LINE_Y = 0.06   // 2.5 cm over the surface: at 1.5 cm the lines shimmered from a distance
+const SURFACE_Y = 0.05
+const LINE_Y = 0.075   // 2.5 cm over the surface: at 1.5 cm the lines shimmered from a distance
 
 /**
  * A court's geometry, in its own frame, mapped into local metres on the way out. Everything below pushes
@@ -58,10 +58,28 @@ function frame(fit: CourtFit): (lx: number, ly: number, lz: number) => [number, 
   return (lx, ly, lz) => [fit.x + lx * c - lz * s, ly, fit.z + lx * s + lz * c]
 }
 
+/**
+ * Draped flat things must follow the ground BETWEEN their corners too: a court surface was one 24 x 11 m quad draped at its
+ * four corners, and wherever the park's ground bulged between them (6-23 cm at the Henry de Montherlant courts, 16e, owner
+ * 2026-12-11: "the tennis courts seem to be below ground and invisible") the ground occluder hid all of it but the nets. So
+ * every surface and line is cut into cells no longer than this along either side.
+ */
+const DRAPE_CELL = 3
+
 function quadLocal(out: MeshBuilder, to: (lx: number, ly: number, lz: number) => [number, number, number],
                    x0: number, z0: number, x1: number, z1: number, y: number, colour: Rgb): void {
-  out.quad([to(x0, y, z0), to(x1, y, z0), to(x1, y, z1), to(x0, y, z1)],
-    [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], colour, FIXED)
+  const nu = Math.max(1, Math.ceil(Math.abs(x1 - x0) / DRAPE_CELL))
+  const nv = Math.max(1, Math.ceil(Math.abs(z1 - z0) / DRAPE_CELL))
+  for (let i = 0; i < nu; i++) {
+    const a = x0 + ((x1 - x0) * i) / nu
+    const b = x0 + ((x1 - x0) * (i + 1)) / nu
+    for (let j = 0; j < nv; j++) {
+      const c = z0 + ((z1 - z0) * j) / nv
+      const d = z0 + ((z1 - z0) * (j + 1)) / nv
+      out.quad([to(a, y, c), to(b, y, c), to(b, y, d), to(a, y, d)],
+        [0, 1, 0], [[i / nu, j / nv], [(i + 1) / nu, j / nv], [(i + 1) / nu, (j + 1) / nv], [i / nu, (j + 1) / nv]], colour, FIXED)
+    }
+  }
 }
 
 /** A painted stripe from (x0,z0) to (x1,z1) in court coordinates, `LINE_W` wide, centred on the line. */
@@ -73,8 +91,15 @@ function stripe(out: MeshBuilder, to: (lx: number, ly: number, lz: number) => [n
   if (len < 1e-3) return
   const hx = (-dz / len) * (w / 2)
   const hz = (dx / len) * (w / 2)
-  out.quad([to(x0 + hx, LINE_Y, z0 + hz), to(x0 - hx, LINE_Y, z0 - hz), to(x1 - hx, LINE_Y, z1 - hz), to(x1 + hx, LINE_Y, z1 + hz)],
-    [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], LINE, FIXED)
+  // (in pieces along its length, for the drape: see DRAPE_CELL)
+  const n = Math.max(1, Math.ceil(len / DRAPE_CELL))
+  for (let i = 0; i < n; i++) {
+    const t0 = i / n
+    const t1 = (i + 1) / n
+    const ax = x0 + dx * t0, az = z0 + dz * t0, bx = x0 + dx * t1, bz = z0 + dz * t1
+    out.quad([to(ax + hx, LINE_Y, az + hz), to(ax - hx, LINE_Y, az - hz), to(bx - hx, LINE_Y, bz - hz), to(bx + hx, LINE_Y, bz + hz)],
+      [0, 1, 0], [[0, t0], [1, t0], [1, t1], [0, t1]], LINE, FIXED)
+  }
 }
 
 /** A rectangle's four sides as stripes. */

@@ -26,7 +26,11 @@ import type { CityPackage } from '../city/package.ts'
 import type { Terrain } from '../city/terrain.ts'
 import { unpackPoints } from '../city/package.ts'
 import { nearLevel, profileAt } from '../city/terrain.ts'
-import { StreetFleet, type CarKit } from './street-fleet.ts'
+import { BLOB_M, StreetFleet, type CarKit } from './street-fleet.ts'
+
+// ---- 2026-12-08, docs/PERF-PLAN.md phase 3 ----
+/** under carkit the `cars`/`buses` pools draw the FAR cars' stand-ins (street-fleet.ts `FAR_M`): moving and parked (a big car park is hundreds) */
+const STAND_IN_PARKED = 600
 
 class Pool {
   readonly mesh: Mesh
@@ -67,7 +71,8 @@ class Pool {
   push(m: Matrix, r: number, g: number, b: number, mix = 1): boolean {
     if ((this.used + 1) * 16 > this.matrices.length) return false
     m.copyToArray(this.matrices, this.used * 16)
-    this.colours.set([r, g, b, mix], this.used * 4)
+    const o = this.used * 4, c = this.colours
+    c[o] = r; c[o + 1] = g; c[o + 2] = b; c[o + 3] = mix
     this.used++
     return true
   }
@@ -178,12 +183,16 @@ export class Life {
   /** the streetcar and cable-car stops (OSM railway=tram_stop), as the tiles bring them */
   private readonly tramStops: { x: number; z: number }[] = []
   private readonly m = Matrix.Identity()
+  // the blobs' scratch (2026-12-08 phase 3: two vectors and a quaternion per blob per frame before)
+  private readonly bs = new Vector3()
+  private readonly bp = new Vector3()
+  private readonly bq = new Quaternion()
 
   constructor(scene: Scene, pkg: CityPackage, budget = { cars: 90, buses: 16, people: 3000 },
               stock: RegionStock = DEFAULT_STOCK, stations: { x: number; z: number }[] = [], carkit = true, cars?: CarKit) {
     this.fleet = carkit ? new StreetFleet(scene, cars) : null
-    this.cars = new Pool(scene, 'cars', build(car), carkit ? 1 : budget.cars)
-    this.buses = new Pool(scene, 'buses', build(bus), carkit ? 1 : budget.buses)
+    this.cars = new Pool(scene, 'cars', build(car), carkit ? budget.cars + budget.buses + STAND_IN_PARKED : budget.cars)
+    this.buses = new Pool(scene, 'buses', build(bus), carkit ? budget.cars + budget.buses + STAND_IN_PARKED / 2 : budget.buses)
     // the region's own rolling stock (render/rolling-stock.ts; Paris's RER, métro and Citadis, SF's cable cars)
     this.stock = stock
     this.stations = stations
@@ -440,9 +449,13 @@ export class Life {
       v: t.v, wait: t.wait, stops: r.stops.length }
   }
 
+  private poolList: Pool[] | null = null
   private pools(): Pool[] {
+    if (this.poolList) return this.poolList
     const out = [this.cars, this.buses, this.bodies, this.legs, this.arms, this.heads, this.hairs, this.bikes, this.ballPool, this.blobs]
     for (const k of this.stockPools) if (k) for (const v of k.variants) out.push(v.mid, ...(v.head ? [v.head] : []), ...(v.tail ? [v.tail] : []))
+    // (made once: the pools are all made in the constructor)
+    this.poolList = out
     return out
   }
 
@@ -468,16 +481,17 @@ export class Life {
     const sun = shadowOffset(DAYLIGHT.sun)
 
     /** Lay a blob under something `height` tall, `long` by `wide` on the ground, facing `heading`. */
+    const bs = this.bs, bq = this.bq, bp = this.bp
     const blob = (at: { x: number; z: number }, heading: number, long: number, wide: number,
                   height: number): void => {
       const cx = at.x + sun.x * height * 0.5
       const cz = at.z + sun.z * height * 0.5
       // stretched along the sun, because that is what a shadow does
       const stretch = 1 + Math.hypot(sun.x, sun.z) * 0.55
-      Matrix.ComposeToRef(
-        new Vector3(wide, 1, long * stretch),
-        Quaternion.RotationYawPitchRoll(heading, 0, 0),
-        new Vector3(cx, 0.185 + groundAt({ x: cx, z: cz }), cz), this.m)
+      bs.set(wide, 1, long * stretch)
+      Quaternion.RotationYawPitchRollToRef(heading, 0, 0, bq)
+      bp.set(cx, 0.185 + (terrain?.heightAt(cx, cz) ?? 0), cz)
+      Matrix.ComposeToRef(bs, bq, bp, this.m)
       this.blobs.push(this.m, 1, 1, 1, 0)
     }
 
@@ -488,11 +502,12 @@ export class Life {
      * drawn; a car never stands under it.
      */
     if (this.fleet) this.fleet.update(dt, vehicles, (x, z) => {
-      const g = groundAt({ x, z })
+      const g = terrain?.heightAt(x, z) ?? 0
       const d = this.gradeAt?.(x, z)
       return d !== null && d !== undefined && d > g ? d : g
-    }, blob)
-    if (this.fleet) for (const s of this.parkedStalls) blob(s, s.heading, 4.6, 1.9, 1.5)
+    }, blob, (m, box, paint) => (box ? this.buses : this.cars).push(m, paint[0], paint[1], paint[2]))
+    // (no blob under a parked car past BLOB_M: every stall within 260 m was laid one every frame)
+    if (this.fleet) for (const s of this.parkedStalls) { if (Math.hypot(s.x - focus.x, s.z - focus.z) < BLOB_M) blob(s, s.heading, 4.6, 1.9, 1.5) }
     else for (const v of vehicles) {
       Matrix.ComposeToRef(
         Vector3.OneReadOnly,

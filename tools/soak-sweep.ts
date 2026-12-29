@@ -17,7 +17,7 @@ const step = Number(arg('step', '900'))
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist', '--js-flags=--expose-gc'] })
 const page = await browser.newPage({ viewport: { width: 1024, height: 600 } })
 const cdp = await page.context().newCDPSession(page)
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${city}&freeze=1`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${city}&freeze=1`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 let n = 0
 let peak = 0

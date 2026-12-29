@@ -11,7 +11,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 800, height: 450 } })
 // (tsx names the arrow functions inside evaluate with a helper the page lacks)
 await page.addInitScript('window.__name = (f) => f')
-await page.goto(`http://localhost:5200/?city=${city}&at=${la},${lo}&freeze=1&dev=1`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${la},${lo}&freeze=1&dev=1`)
 await page.waitForFunction('window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForFunction('window.__cityIdle && window.__cityIdle()', null, { timeout: 90_000 }).catch(() => {})
 const out = await page.evaluate(([x0, z0, R, USE_RAY, ONLY]) => {

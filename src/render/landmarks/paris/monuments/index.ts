@@ -87,6 +87,11 @@ import { pavillonReunion } from './minor/pavillon-reunion.ts'
 import { pavillonPetiteMairie } from './minor/pavillon-petite-mairie.ts'
 import { monumentExpansionColoniale } from './minor/monument-expansion-coloniale.ts'
 import { monumentKomitas } from './minor/monument-komitas.ts'
+import { monumentLamarck } from './minor/monument-lamarck.ts'
+import { monumentLeclercBoulogne } from './minor/monument-leclerc-boulogne.ts'
+import { monumentGrandAssistant } from './minor/monument-grand-assistant.ts'
+import { monumentLeclercOrleans } from './minor/monument-leclerc-orleans.ts'
+import { monumentDebussy } from './minor/monument-debussy.ts'
 import { versaillesBassinBacchus, versaillesBassinCeres, versaillesBassinFlore, versaillesBassinSaturne } from '../versailles/minor/bassins-saisons.ts'
 import { versaillesTheatreEau, versaillesEnfantsDores, versaillesTroisFontaines, versaillesBassinDomes, versaillesObeliscBasin, versaillesBassinDauphin, versaillesBassinFranceTriomphante } from '../versailles/minor/bosquets.ts'
 import { versaillesBassinApollon, versaillesBassinMiroir } from '../versailles/minor/bassin-apollon.ts'
@@ -102,6 +107,12 @@ import { monumentSolidarnosc } from './minor/monument-solidarnosc.ts'
 import { monumentHenrionBertier } from './minor/monument-henrion-bertier.ts'
 import { tombeDragon } from './minor/tombe-dragon.ts'
 import { sculptureLArc } from './minor/sculpture-l-arc.ts'
+import { sculptureArbreDesVoyelles } from './minor/sculpture-arbre-des-voyelles.ts'
+import { sculptureIdeeDiPietra } from './minor/sculpture-idee-di-pietra.ts'
+import { sculptureOiseauLunaire } from './minor/sculpture-oiseau-lunaire.ts'
+import { sculptureHorizontalCalder } from './minor/sculpture-horizontal-calder.ts'
+import { monumentVentDesBatailles } from './minor/monument-vent-des-batailles.ts'
+import { sculptureFigureCoucheeMoore } from './minor/sculpture-figure-couchee-moore.ts'
 import { kiosqueNoctambules } from './minor/kiosque-noctambules.ts'
 import { memorialAf447 } from './minor/memorial-af447.ts'
 import { memorialCharmElCheikh } from './minor/memorial-charm-el-cheikh.ts'
@@ -115,9 +126,14 @@ import { monumentMissionMarchand } from './minor/monument-mission-marchand.ts'
 import { fontaineOctaveGreard } from './minor/fontaine-octave-greard.ts'
 import { fontaineJardinVillemin } from './minor/fontaine-jardin-villemin.ts'
 import { monumentMemorialAlgerie } from './minor/monument-memorial-algerie.ts'
+import { monument1870Fontenoy } from './minor/monument-1870-fontenoy.ts'
+import { busteLucienGuitry } from './minor/buste-lucien-guitry.ts'
 import { monumentCorpsExpeditionnaireRusse } from './minor/monument-corps-expeditionnaire-russe.ts'
 import { monumentMortsParisiensWw1 } from './minor/monument-morts-parisiens-ww1.ts'
 import { obelisquePyramideVincennes } from './minor/obelisque-pyramide-vincennes.ts'
+import { obelisqueAguesseau } from './minor/obelisque-aguesseau.ts'
+import { colonneDaubenton } from './minor/colonne-daubenton.ts'
+import { monumentPhysichromieCruzDiez } from './minor/monument-physichromie-cruz-diez.ts'
 import { fontaineSquareLamartine } from './minor/fontaine-square-lamartine.ts'
 import { monumentMortsPereLachaise } from './minor/monument-morts-pere-lachaise.ts'
 import { tombeHeloiseAbelard } from './minor/tombe-heloise-abelard.ts'
@@ -148,6 +164,14 @@ import { fontainePastorale } from './minor/fontaine-pastorale.ts'
 import { fontaineSquareTolstoi } from './minor/fontaine-square-tolstoi.ts'
 import { monumentOpex } from './minor/monument-opex.ts'
 import { danseFontaineEmergente } from './minor/danse-fontaine-emergente.ts'
+import { equilibreHogommat } from './minor/equilibre-hogommat.ts'
+import { bicycletteSelle, bicyclettePedale, bicycletteGuidon, bicycletteRoue } from './minor/monument-bicyclette-ensevelie.ts'
+import { foretCandelabres } from './minor/monument-foret-candelabres.ts'
+import { twistedLamppostStar } from './minor/monument-twisted-lamppost-star.ts'
+import { sculptureBelCostume } from './minor/sculpture-bel-costume.ts'
+import { sculptureEchiquierRichier } from './minor/sculpture-echiquier-richier.ts'
+import { sculptureFilsProdigue, sculptureNaissanceFormes } from './minor/sculpture-zadkine-groups.ts'
+import { sculptureVenusDesArts } from './minor/sculpture-venus-des-arts.ts'
 import { fusillesCascade } from './minor/fusilles-cascade.ts'
 import { fontaineSaintSulpice } from './fontaine-saint-sulpice.ts'
 import { fontaineQuatreSaisons } from './fontaine-quatre-saisons.ts'
@@ -227,6 +251,11 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   pavillonPetiteMairie,
   monumentExpansionColoniale,
   monumentKomitas,
+  monumentLamarck,
+  monumentLeclercBoulogne,
+  monumentGrandAssistant,
+  monumentLeclercOrleans,
+  monumentDebussy,
   versaillesBassinBacchus,
   versaillesBassinCeres,
   versaillesBassinFlore,
@@ -255,6 +284,12 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   monumentHenrionBertier,
   tombeDragon,
   sculptureLArc,
+  sculptureArbreDesVoyelles,
+  sculptureIdeeDiPietra,
+  sculptureOiseauLunaire,
+  sculptureHorizontalCalder,
+  monumentVentDesBatailles,
+  sculptureFigureCoucheeMoore,
   kiosqueNoctambules,
   memorialAf447,
   memorialCharmElCheikh,
@@ -269,9 +304,14 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   fontaineOctaveGreard,
   fontaineJardinVillemin,
   monumentMemorialAlgerie,
+  monument1870Fontenoy,
+  busteLucienGuitry,
   monumentCorpsExpeditionnaireRusse,
   monumentMortsParisiensWw1,
   obelisquePyramideVincennes,
+  obelisqueAguesseau,
+  colonneDaubenton,
+  monumentPhysichromieCruzDiez,
   fontaineSquareLamartine,
   monumentMortsPereLachaise,
   tombeHeloiseAbelard,
@@ -300,6 +340,18 @@ export const PARIS_MONUMENTS: Record<string, (out: MeshBuilder, fit: Fit) => voi
   fontaineMarcheCarmes,
   fontaineReservoirMontmartre,
   danseFontaineEmergente,
+  equilibreHogommat,
+  bicycletteSelle,
+  bicyclettePedale,
+  bicycletteGuidon,
+  bicycletteRoue,
+  foretCandelabres,
+  twistedLamppostStar,
+  sculptureBelCostume,
+  sculptureEchiquierRichier,
+  sculptureNaissanceFormes,
+  sculptureFilsProdigue,
+  sculptureVenusDesArts,
   fusillesCascade,
   fontaineSaintSulpice,
   droitsDeLHomme,

@@ -1,0 +1,55 @@
+{
+ "note": "Traffic islands OSM does not map as areas (area:highway=traffic_island), [lat, lon] rings. Pont d’Iéna left-bank end: traced 2026-12-11 off the owner’s satellite screenshot, registered to IGN ORTHOPHOTOS2021 (affine on the triangle noses and the quai nose), checked on the 2021 and 2024 orthos.",
+ "islands": [
+  {
+   "name": "Pont d’Iéna: hatched median, bridge side of the quai crossing",
+   "ring": [
+    [48.8593063, 2.2929874],
+    [48.8591772, 2.2931515],
+    [48.8591536, 2.2931109],
+    [48.8593041, 2.2929684]
+   ]
+  },
+  {
+   "name": "Pont d’Iéna: hatched triangle past the crossing (signal heads at its noses)",
+   "ring": [
+    [48.8591578, 2.2931703],
+    [48.8591001, 2.2932502],
+    [48.8590599, 2.293191],
+    [48.8591341, 2.2931298]
+   ]
+  },
+  {
+   "name": "Quai Jacques Chirac: hatched half-disc east of the bridge (signal head on its chord)",
+   "ring": [
+    [48.8590384, 2.2932885],
+    [48.8590368, 2.2933002],
+    [48.8590325, 2.2933102],
+    [48.859026, 2.2933168],
+    [48.8590183, 2.2933191],
+    [48.8590106, 2.2933168],
+    [48.859004, 2.2933102],
+    [48.8589997, 2.2933002],
+    [48.8589981, 2.2932885]
+   ]
+  },
+  {
+   "name": "Quai Jacques Chirac: central median west of the bridge, round nose at the crossing",
+   "ring": [
+    [48.8588778, 2.2931384],
+    [48.8588753, 2.2931338],
+    [48.8588739, 2.2931282],
+    [48.8588737, 2.2931222],
+    [48.8588747, 2.2931164],
+    [48.8588768, 2.2931114],
+    [48.8588799, 2.2931076],
+    [48.8588835, 2.2931055],
+    [48.8588875, 2.2931051],
+    [48.8588913, 2.2931066],
+    [48.8588946, 2.2931099],
+    [48.8585428, 2.2926325],
+    [48.858526, 2.292661]
+   ]
+  }
+ ]
+}

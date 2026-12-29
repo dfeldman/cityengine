@@ -995,3 +995,24 @@ trench at both mouths, in front of the walls.
   street beyond it, so the SW stub's carriageway (151937) is cut like its twin.
   - Verified in the mini. paris-centre picks it up at its next rebake.
 - **tools/zone-way-audit.ts** lists ways near a point that run buried or floating against the baked ground.
+
+### Round 12: sources a few metres apart, round the Île de la Cité (2026-12-04)
+
+Owner's reports: stairs running into the bank, a path through the earth by the Pont Neuf, a stair hanging in mid-air by the Petit-Pont,
+a barge standing as an island, street performers on the riverbed. The owner's diagnosis: OSM, BD TOPO and the lidar disagree by a
+few metres, and OSM is inconsistent about bridge/tunnel tags. Test city `cite-mini` (bakes in ~1 min).
+
+- **Wrong side of a wall** (step 0, `ML_SIDE*`): a foot way's vertex within 5 m of a BD TOPO wall line, on its high side but 2 m+ under
+  that side's lidar, moves across the line (never into the river). Quai de l'Horloge's stair and its low walk: 23 points in cite-mini.
+- **A raised flight comes down** (`ML_STAIR_FOOT_DH`): a bridge-flagged stair whose end is a vertex of an at-grade way 1.5 m+ under it
+  takes that way's height, and runs straight. The Petit-Pont's stair: street 2.95 → port −4.07 (was 8.5 → 6.3 in mid-air).
+- **A barge against a low quay** (`ML_RIVER_FRINGE`, `ML_BARGE_DH`): land in the river's outline over 4 m from the shore and under 2.2 m
+  over the water is riverbed, and so is what reached the shore only across it. ~9,500 m² in cite-mini, mostly spiky lidar blobs.
+- **Never over the deck** (`ML_DECK_UNDER`): under a foot deck the floor stays 0.25 m under it. The Vert-Galant's north ramp ran
+  through earth filled at the quai road's level. Not down to the lidar: road decks the bake made where OSM drew a quai road off the
+  bank (Conciergerie) and the Vert-Galant's garden ramps stood hollow.
+- Render side: street entertainers stand on a bridge foot way's deck height (`standY`), not the riverbed under it.
+- Bake: `covered=arcade|colonnade|building_arcade|archway` are passages too (Galerie de Nemours ran into a wall).
+
+Left: the Vert-Galant garden ramps are decks on piers (as before this round); the owner's "raised plaza with a wall missing" between
+the Pont Neuf's two arms is not identified yet (the Henri IV terre-plein reads 5.0–5.4 m against the road's 4.2).

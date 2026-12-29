@@ -165,6 +165,9 @@ export interface RiderNow {
   y?: number
 }
 
+/** something else on the street the weave steers round (`Traffic.weave`): its box, speed and heading */
+export interface Body { box: Box; speed: number; heading: number }
+
 /** vertical separation beyond which the rider and a vehicle are on different levels */
 const LEVELS = 3.5
 
@@ -279,6 +282,8 @@ export class Traffic {
   /** may this vehicle drive this street at all (a private car on a car-free one may not) */
   private mayUse(v: { kind: VehicleKind; taxi?: boolean }, e: Edge): boolean { return !this.closed(e) && (v.kind === 'bus' || !!v.taxi || !this.carFree(e)) }
   private readonly vehicles: Vehicle[] = []
+  /** the streets a vehicle is on now, added to `out` (game.ts prunes the map graph's far edges, and never one in use) */
+  edgesInUse(out: Set<number>): void { for (const v of this.vehicles) { out.add(v.edgeId); if (v.next) out.add(v.next.edgeId) } }
   /** the `edge:dir` whose straight run ahead is known to be long enough for a bus (`busRun`) */
   private readonly busRuns = new Map<string, number>()
   /** how many vehicles each street should carry, once it has been seen */
@@ -292,6 +297,15 @@ export class Traffic {
   private readonly lookAhead: boolean
   /** this frame's lanes, for the look-ahead into the street a car is turning into */
   private laneCache = new Map<string, Vehicle[]>()
+  /*
+   * Per-frame indexes for the junction rules (2026-12-09, perf: `mayEnter`, `leftWaiting` and `roomThrough` each walked every
+   * vehicle for every car waiting at a line — ~250 × 200 checks a frame in SF, half of `drive`). `boxed`: the cars in a junction
+   * box (every car that gets one does so in `drive`, which adds it here); `toward`: the cars by the node their street ends at (a
+   * U-turn files the car again). Both may hold stale entries, so the callers keep their own tests: same answers, fewer cars read.
+   */
+  private boxed = new Set<Vehicle>()
+  private toward = new Map<number, Vehicle[]>()
+  private towardAdd(node: number, v: Vehicle): void { const l = this.toward.get(node); if (l) l.push(v); else this.toward.set(node, [v]) }
   /** where the rider is and which way they face, for "can the rider see this" */
   private view: { at: Point; fx: number; fz: number } = { at: { x: 0, z: 0 }, fx: 0, fz: 0 }
   private nextId = 1
@@ -461,6 +475,13 @@ export class Traffic {
     const lanes = this.lanes()
     this.laneCache = lanes
     const boxes = this.occupancy()
+    this.boxed.clear()
+    this.toward.clear()
+    for (const v of this.vehicles) {
+      if (v.inBox) this.boxed.add(v)
+      const ve = this.g.edges.get(v.edgeId)
+      if (ve) this.towardAdd(this.endNode(v, ve), v)
+    }
 
     // who is near whom, for the look-ahead at junctions (`drive`)
     this.near.clear()
@@ -630,7 +651,7 @@ export class Traffic {
     return { left: Math.min(0, left), right: Math.max(0, right) }
   }
 
-  weave(rider: RiderNow, left: number, right: number, prefer = 0, prev: number | null = null): number | null {
+  weave(rider: RiderNow, left: number, right: number, prefer = 0, prev: number | null = null, others: readonly Body[] = []): number | null {
     const look = Math.max(10, rider.speed * 3)
     const fx = Math.sin(rider.heading)
     const fz = Math.cos(rider.heading)
@@ -660,6 +681,16 @@ export class Traffic {
       }
       if (f1 < -SIZE.bike.len / 2 || f0 > look) continue
       blocked.push([l0 - margin, l1 + margin])
+    }
+    // …and `others` (the crowd's cyclists, game.ts): standing or slow ones the rider's way, and any coming AT the rider —
+    // a cyclist face to face never gives way on its own, so the rider moves over (owner, 2026-12-04)
+    for (const o of others) {
+      const ox = o.box.x - rider.at.x, oz = o.box.z - rider.at.z
+      const f = ox * fx + oz * fz, l = ox * rx + oz * rz
+      if (f < -SIZE.bike.len / 2 || f > look || Math.abs(l) > 6) continue
+      if (o.speed > 1 && Math.cos(o.heading - rider.heading) > -0.5) continue
+      const half = Math.abs(o.box.halfWid * Math.cos(o.heading - rider.heading)) + Math.abs(o.box.halfLen * Math.sin(o.heading - rider.heading))
+      blocked.push([l - half - margin, l + half + margin])
     }
     const free = (l: number): boolean => blocked.every(([a, b]) => l < a || l > b)
     /*
@@ -754,7 +785,8 @@ export class Traffic {
       }
     }
     /*
-     * NEVER STUCK FOR GOOD: held by the same vehicle for a while, the rider squeezes past it, as a cyclist would, and
+     * NEVER STUCK FOR GOOD (docs/NEVER-STUCK.md has every layer that keeps the rider moving, and how to soak them): held by
+     * the same vehicle for a while, the rider squeezes past it, as a cyclist would, and
      * it stops counting as an obstacle to them. Waiting for ever is a bug, and there were several (a car that believed
      * it was still in a junction, a ring of queues). 5 s behind a car that is STANDING (gridlock is for zooming
      * round, owner 2026-09-29 — 20 s at every junction was "very slow") or crawling under 2 m/s (a car creeping at
@@ -1173,7 +1205,7 @@ export class Traffic {
     // (but not one waiting there to come ONTO this street the other way: it wants the other lane of `e`, and two such
     //  cars facing each other across a short street each refused the other for good — the soak's head-on cycles,
     //  BUGS.md #244, 2026-10-04)
-    if (this.vehicles.some((o) => o.inBox?.nodeId === node && o.speed < 0.5 && o.next?.edgeId !== e.id && !(o.edgeId === e.id && o.dir !== dir))) return e.length
+    for (const o of this.boxed) if (o.inBox?.nodeId === node && o.speed < 0.5 && o.next?.edgeId !== e.id && !(o.edgeId === e.id && o.dir !== dir)) return e.length
     const queue = this.laneCache.get(`${n.id}:${nd}`) ?? []
     const last = queue[queue.length - 1]
     const beyond = last ? (last.dir > 0 ? last.s : n.length - last.s) - this.halfLen(last) : this.roomThrough(n, nd, depth + 1)
@@ -1187,7 +1219,7 @@ export class Traffic {
     const c = this.signals?.control(node)
     const mine = c?.arms.find((x) => x.edgeId === e.id)?.bearing
     if (mine === undefined) return false
-    for (const o of this.vehicles) {
+    for (const o of this.toward.get(node) ?? []) {
       if (o === v || o.inBox || o.next?.turn !== 'left' || !this.impatient(o)) continue
       const oe = this.g.edges.get(o.edgeId)!
       if (oe.id === e.id || this.endNode(o, oe) !== node) continue
@@ -1216,8 +1248,8 @@ export class Traffic {
       // …from ANY box, not only this node's (2026-10-02, BUGS.md #244): a San Francisco junction is often a cluster of
       // nodes, and cars entering through two of its nodes claimed the same gap, stopped in the box, and the city locked
       let taken = 0
-      for (const o of this.vehicles) {
-        if (o === v || !o.inBox || o.edgeId === v.next.edgeId || !o.next || `${o.next.edgeId}:${o.next.dir}` !== want) continue
+      for (const o of this.boxed) {
+        if (o === v || !o.inBox || o.edgeId === v.next.edgeId || !o.next || o.next.edgeId !== v.next.edgeId || o.next.dir !== v.next.dir) continue
         taken += 2 * this.halfLen(o) + o.driver.s0
       }
       if (out) {
@@ -1277,7 +1309,7 @@ export class Traffic {
     const oncoming = (): boolean => {
       const mine = c?.arms.find((x) => x.edgeId === e.id)?.bearing
       if (mine === undefined) return false
-      for (const o of this.vehicles) {
+      for (const o of this.toward.get(node) ?? []) {
         if (o === v || o.inBox || (o.next?.turn ?? 'straight') === 'left') continue
         const oe = this.g.edges.get(o.edgeId)!
         if (oe.id === e.id || this.endNode(o, oe) !== node || this.toGo(o, oe) > 30) continue
@@ -1311,7 +1343,7 @@ export class Traffic {
     if (!clear) return false
     if (c.kind === 'stop2') {
       // a side street waits for a gap on the main road: nobody on a major arm within 30 m of the junction
-      for (const o of this.vehicles) {
+      for (const o of this.toward.get(node) ?? []) {
         if (o === v || !c.major.has(o.edgeId)) continue
         const oe = this.g.edges.get(o.edgeId)!
         if (this.endNode(o, oe) === node && this.toGo(o, oe) < 30) return false
@@ -1320,7 +1352,7 @@ export class Traffic {
     }
     // all-way stop: first come, first served among those standing at the line whose paths cross yours — two
     // cars facing each other, both going straight, go together, as drivers do
-    for (const o of this.vehicles) {
+    for (const o of this.toward.get(node) ?? []) {
       if (o === v || o.stoppedAt === undefined || o.stoppedAt >= v.stoppedAt || o.inBox) continue
       const oe = this.g.edges.get(o.edgeId)!
       if (this.endNode(o, oe) !== node) continue
@@ -1563,6 +1595,7 @@ export class Traffic {
         const trueDeadEnd = !U_TURN_ONLY_AT_DEAD_END || !(this.g.nodes.get(node)?.edges.some((id) => id !== e.id) ?? false)
         if (v.kind !== 'bus' && trueDeadEnd && toGo - this.halfLen(v) < 2.5 && v.speed < 0.3 && room && allowed(e, back)) {
           v.dir = back
+          this.towardAdd(this.endNode(v, e), v)
           v.next = undefined
           v.stoppedAt = undefined
         }
@@ -1584,6 +1617,7 @@ export class Traffic {
          */
         if (v.inBox && v.inBox.nodeId !== node) v.prevBox = v.inBox
         v.inBox = { nodeId: node, from: e.id, turn: v.next.turn }
+        this.boxed.add(v)
         const l = boxes.get(node)
         if (l) l.push(v)
         else boxes.set(node, [v])
@@ -1623,6 +1657,7 @@ export class Traffic {
     if (!refusedNow && !boxHere && toGo - this.halfLen(v) < radius && v.next) {
       if (v.inBox && v.inBox.nodeId !== node) v.prevBox = v.inBox
       v.inBox = { nodeId: node, from: e.id, turn: v.next.turn }
+      this.boxed.add(v)
       // at once, not next frame: two conflicting cars deciding in the same frame would otherwise both go
       const l = boxes.get(node)
       if (l) l.push(v)

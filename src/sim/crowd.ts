@@ -234,6 +234,8 @@ export class Crowd {
   private readonly g: CityGraph
   private readonly cfg: CrowdConfig
   private readonly walkers: Walker[] = []
+  /** the streets a walker is on now, added to `out` (game.ts prunes the map graph's far edges, and never one in use) */
+  edgesInUse(out: Set<number>): void { for (const w of this.walkers) out.add(w.edgeId) }
   private readonly populated = new Set<number>()
   /** this frame's sidestep and pace for each group leader (see `update`) */
   private readonly goals = new Map<number, { dodge: number; speed: number }>()

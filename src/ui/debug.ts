@@ -9,7 +9,7 @@
  *      the chase camera never shows — the far side of a building, a junction from above, the back of a
  *      sign — is a drag away. F again puts the camera back behind the rider and rides on.
  *
- *   C  copy — the latitude and longitude of whatever the camera is looking at (the rider, or the frozen
+ *   C  copy — the geocode (Shift+C: the latitude and longitude) of whatever the camera is looking at (the rider, or the frozen
  *      focus) go on the clipboard as "lat, lon", which pastes straight into Google Maps for comparing the
  *      render with reality. The toast also names the street edge, which is what the shot harness takes
  *      (`--edge=`) to come back to exactly this spot, what is in the middle of the view, and the nearest landmarks.
@@ -148,7 +148,7 @@ export class DebugPanel {
   private readonly freezeBtn: HTMLButtonElement
   private timer = 0
 
-  constructor(onFreeze: () => void, onCopy: () => void, onGo?: () => void, onPaths?: () => void) {
+  constructor(onFreeze: () => void, onCopy: (latLon?: boolean) => void, onGo?: () => void, onPaths?: () => void) {
     const panel = document.createElement('div')
     panel.style.cssText = 'position:fixed;left:14px;top:14px;display:flex;gap:6px;z-index:5;'
       + 'font:600 13px var(--font)'
@@ -206,7 +206,8 @@ export class DebugPanel {
        * under the camera is how the owner goes and looks at a reported spot.
        */
       if (e.code === 'KeyP' || e.code === 'KeyF' || e.code === 'Space') { onFreeze(); e.preventDefault() }
-      if (e.code === 'KeyC') onCopy()
+      // Shift+C (owner, 2026-12-04: "I can only copy geocodes"): the bare "lat, lon" for Google Maps; C the geocode
+      if (e.code === 'KeyC') onCopy(e.shiftKey)
       if (e.code === 'KeyG' && onGo) onGo()
       if (e.code === 'KeyJ' && onPaths) onPaths()
     })

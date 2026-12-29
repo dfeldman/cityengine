@@ -20,7 +20,7 @@ const { origin } = JSON.parse(readFileSync(resolve(import.meta.dirname, '..', 'p
 const proj = new Projection(origin)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
-await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/?city=${city}&at=${sites[0].lat},${sites[0].lon}&freeze=1&without=life&dev=1`)
+await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/dash.html?city=${city}&at=${sites[0].lat},${sites[0].lon}&freeze=1&without=life&dev=1`)
 await page.waitForFunction('window.riderReady === true || (!!window.__heightAt && !!window.__cityIdle && window.__cityIdle())', null, { timeout: 240_000 })
 await page.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })
 for (const s of sites) {
