@@ -208,7 +208,7 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
     };
     for (const AreaIn* a : lots) {
       if (pathed(a->ring)) continue;
-      const auto st = layoutLot(ringOf(a->ring), blocked);
+      auto st = layoutLot(ringOf(a->ring), blocked); for (Stall& s : st) share(s, c.profile->traffic.parked);
       stalls.insert(stalls.end(), st.begin(), st.end());
     }
   }
@@ -238,7 +238,7 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
         const double x = m.x - m.uz * off, z = m.z + m.ux * off;
         if (inOther(e.id, x, z)) continue;
         Stall st; st.x = x; st.z = z; st.heading = std::atan2(m.ux, m.uz) + (ahead ? 0 : JS_PI); st.ux = m.ux; st.uz = m.uz;
-        st.occupied = std::fmod(id, 5) != 0; st.id = id; st.kerb = true; st.side = b.side; st.spare = e.width - (e.oneway ? 5.6 : 11.6);
+        st.occupied = std::fmod(id, 5) != 0; st.id = id; share(st, c.profile->traffic.parked); st.kerb = true; st.side = b.side; st.spare = e.width - (e.oneway ? 5.6 : 11.6);
         if (e.heights) {
           const auto y0 = heightOnEdge(e, m.x - m.ux * 2.5, m.z - m.uz * 2.5), y1 = heightOnEdge(e, m.x + m.ux * 2.5, m.z + m.uz * 2.5);
           if (y0 && y1) { st.y = (*y0 + *y1) / 2; st.grade = (*y1 - *y0) / 5; }

@@ -22,6 +22,12 @@ struct Stall {
 constexpr double PK_W = 2.6, PK_D = 5.2, PK_A = 6.6, PK_P = 2 * PK_D + PK_A;  // parking.ts:41-44
 TUNE(double, PK_TILE, 200);                                              // tiles.ts TILE
 
+/** more or fewer parked cars than usual (profile traffic.parked); 1 leaves every stall as it is */
+inline void share(Stall& s, double times) {
+  if (times == 1) return;
+  const double u = std::fmod(std::floor(std::fabs(s.id)) * 0.6180339887498949, 1.0);
+  s.occupied = s.occupied ? u < times : u < (times - 1) * 2;
+}
 inline bool pkInside(const std::vector<P2>& ring, double x, double z) {
   bool c = false;
   for (size_t i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {

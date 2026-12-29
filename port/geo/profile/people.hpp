@@ -8,6 +8,7 @@ namespace profile {
 struct People {
   double density = 1, cycling = 1;         // times the usual number of people, of cyclists
   std::string wardrobe = "everyday";       // or "layers": coats, knitwear, suits (avatarkit/spec.hpp)
+  double warmShare = -1;                   // of all, how many wear a coat, a jacket or knitwear; under 0: as the wardrobe has it
   std::vector<std::string> tops, bottoms;  // their colours; empty: the usual ones (sim/crowd.hpp)
   double helmets = 0.72;                   // the share of cyclists with one
   bool schoolBags = false;                 // children carry one on weekdays
@@ -37,7 +38,7 @@ template <size_t N> void takeNumbers(const Json& j, const char* k, std::array<do
 inline void parse(People& p, const Json& j) {
   const Json& o = j["people"];
   take(o, "density", p.density); take(o, "cycling", p.cycling);
-  take(o, "wardrobe", p.wardrobe); take(o, "tops", p.tops); take(o, "bottoms", p.bottoms);
+  take(o, "wardrobe", p.wardrobe); take(o, "warmShare", p.warmShare); take(o, "tops", p.tops); take(o, "bottoms", p.bottoms);
   take(o, "helmets", p.helmets); take(o, "schoolBags", p.schoolBags);
   takeNumbers(o, "carry", p.carry); takeNumbers(o, "buskers", p.buskers); takeNumbers(o, "acts", p.acts);
   std::vector<std::string> coats;

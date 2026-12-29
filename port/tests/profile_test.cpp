@@ -21,6 +21,7 @@ static void defaults() {
   const auto &p = a.pointFurniture, &q = b.pointFurniture;
   expect(p.metro == q.metro && p.fountain == q.fountain && p.kiosk == q.kiosk && p.bikeColour == q.bikeColour && p.busStop == q.busStop && p.callBox == q.callBox && p.bikeShare == q.bikeShare, "default point furniture");
   expect(a.traffic.side == 1 && b.traffic.side == 1, "default driving side");
+  expect(a.traffic.density == b.traffic.density && a.traffic.parked == b.traffic.parked && a.people.warmShare == b.people.warmShare, "default densities and warm clothes");
   expect(a.water.riverDrop == b.water.riverDrop && a.water.lowerQuays == b.water.lowerQuays, "default water");
   expect(a.buildings.awnings == b.buildings.awnings && a.buildings.historic == b.buildings.historic, "default buildings");
   const auto &r = a.buildings.roofscape, &s = b.buildings.roofscape;

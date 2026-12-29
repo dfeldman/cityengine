@@ -1437,7 +1437,7 @@ void RidePort::_process(double delta) {
     Impl* mp = &m;
     m.signals.reset(new geo::sim::Signals(*m.mapGraph, [mp](geo::ride::Id id) { return mp->litIds.count((double)id) > 0; },
       [mp](geo::ride::Id id) { const geo::ride::Node* n = mp->mapGraph->findNode(id); return n && mp->litTiles.count({(int)std::floor(n->at.x / mp->TILE), (int)std::floor(n->at.z / mp->TILE)}) > 0; }));
-    geo::sim::TrafficOptions topt; topt.signals = m.signals.get(); for (int i = 0; i < 4; i++) topt.twoWheelers.v[i] = m.rideCity.profile->traffic.twoWheelers[i]; gp::rules::fill(topt, m.rideCity, m.root, m.region);
+    geo::sim::TrafficOptions topt; topt.signals = m.signals.get(); topt.density = m.rideCity.profile->traffic.density; for (int i = 0; i < 4; i++) topt.twoWheelers.v[i] = m.rideCity.profile->traffic.twoWheelers[i]; gp::rules::fill(topt, m.rideCity, m.root, m.region);
     m.traffic.reset(new geo::sim::Traffic(*m.mapGraph, traffic_level == 0 ? geo::sim::TRAFFIC_none : traffic_level == 1 ? geo::sim::TRAFFIC_some : traffic_level == 2 ? geo::sim::TRAFFIC_busy : geo::sim::TRAFFIC_dense, topt)); if (geo::profile::isSanFranciscoLook(*m.rideCity.profile)) m.traffic->lazyFrom = gq::cfg().lazyCars;
     {
       geo::game::World w;

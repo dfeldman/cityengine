@@ -8,8 +8,8 @@ Task: CITY-MODULES.md rules; "Fields" in CITY-NAMES.md. The code must not know w
 - try-build and the iOS app carry the `.libs`. The iOS app itself was not built or run with them.
 
 ## Not done
-1. traffic.side: nothing yet, not even the search for where "right" is implied (geo/sim, geo/ride, signals, road signs, parked cars, roundabouts). Wanted: `geo/traffic/side.hpp` with `sideSign`, an override, two small pictures, and a list in CITY-MODULES.md of what still assumes the right side.
-2. traffic.density and people.warmShare: not in the structs, no code.
+1. traffic.side: done (CITY-MODULES.md "Driving side" lists what still assumes the right). Open: San Francisco seed 2 kept left for 10 minutes had 31 touches and 162 car-car contacts (right: 2 and 39), the other five rides were alike on both sides; not looked into, perhaps the one-way layout of the map. Test: `tests/traffic_flow_test.cpp` (build with -fno-access-control) prints head-on cars and the side driven on.
+2. traffic.density, traffic.parked, people.warmShare: done. `profile.json` was NOT regenerated for them (the defaults in the structs say the same, and a run here drops port-b's keys).
 3. Catalogs: `data/catalogs/` does not exist. Colours, mixes and dog weights stand in the region files; the two wardrobes are code (avatarkit/spec.hpp). Idea: city_profile replaces "@file/key" by the entry, so the game still reads one file.
 4. Wildlife: birds.hpp, critters.hpp, waterfowl.hpp, godot/src/sky_life_port.cpp. Flora is not in this task.
 5. sound.water: sound_scene.hpp:87-89 compares `w.city == "sf"` (the bank's name). boats.moored.

@@ -381,7 +381,7 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 ### Roads and ground
 | field | Paris | San Francisco |
 |---|---|---|
-| traffic.side (NEW, nothing in the code has it) | right | right |
+| traffic.side (done) | right | right |
 | = roadPaint | paris, to be fr | not set (us) |
 | = signals | paris, to be fr | mastArm |
 | = roadSigns.catalogue | fr | us |
@@ -463,7 +463,7 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 |---|---|---|
 | people.density, people.cycling | 2, 1.6 | 1, 1 |
 | people.wardrobe, people.colours | PARIS_WARDROBE, PARIS_TOPS/BOTTOMS | CITY_WARDROBE, default |
-| people.warmShare (NEW: warm or cold weather clothes) | from wardrobe | from wardrobe |
+| people.warmShare (done; under 0: from the wardrobe) | from wardrobe | from wardrobe |
 | people.helmets | .34 | .72 |
 | people.carry | 0 10 8 5 7 2 2 1.5 4.5 2 0 | 0 18 7 4 6 6 1 1 0 0 0 |
 | people.raincoats, people.dogs | cast.hpp; weights[1] | cast.hpp; weights[0] |
@@ -478,7 +478,7 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 | traffic.mix, traffic.models, traffic.wear | PARIS_MIX (cars_port.cpp:77) | SF_MIX (:71) |
 | traffic.twoWheelers | 3 6 2.2 .8 | 3 2 1.5 1.5 |
 | traffic.busLivery, traffic.taxi | ratp, taxi-paris | transit, yellow |
-| traffic.density (NEW, overall number of cars) | 1 | 1 |
+| traffic.density, traffic.parked (done) | 1 | 1 |
 | transit.stock, gondola (city) | metro, tram; funicular | streetcar, cable car; gondola |
 | delivery.timeFactor | 1.8 | 1 |
 

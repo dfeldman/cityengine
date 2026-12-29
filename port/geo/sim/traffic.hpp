@@ -119,6 +119,7 @@ struct TrafficOptions {
   std::function<bool(const RideEdge&)> closed = [](const RideEdge&) { return false; };
   std::function<double(const RideEdge&)> edgeFactor = [](const RideEdge&) { return 1.0; };
   TwoWheelShares twoWheelers = SHARES_NONE;
+  double density = 1;   // times the level's cars per km (profile traffic.density)
 };
 
 class Traffic {
@@ -127,7 +128,7 @@ class Traffic {
  public:
 
   Traffic(const RideGraph& graph, TrafficConfig cfg, TrafficOptions opt = TrafficOptions()) : S(graph.side), ACROSS(side::acrossTurn<Turn>(S)), NEAR(side::nearTurn<Turn>(S)), g(graph), cfg(cfg), signals(opt.signals), zoneFactor(opt.zoneFactor), taxis(opt.taxis), bayLeft(opt.bayLeft),
-    carFree(opt.carFree), closed(opt.closed), edgeFactor(opt.edgeFactor), lookAhead(opt.lookAhead), twoShares(opt.twoWheelers), r(0xc0ffee) {}
+    carFree(opt.carFree), closed(opt.closed), edgeFactor(opt.edgeFactor), lookAhead(opt.lookAhead), twoShares(opt.twoWheelers), r(0xc0ffee) { this->cfg.density *= opt.density; }
 
   // traffic.ts:327 `all`
   const std::vector<std::unique_ptr<Vehicle>>& all() const { return vehicles; }

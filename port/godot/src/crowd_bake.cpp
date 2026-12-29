@@ -150,7 +150,7 @@ CrowdBody bakeSpec(const AvatarSpec& seedSpec, int index, CrowdGait gait, const 
 }
 }  // namespace
 
-void crowdWardrobe(const std::string& key) { wardrobeFor(key); }
+void crowdWardrobe(const std::string& key, double warmShare) { wardrobeFor(key); cityClothesState().warm = warmShare; }
 
 CrowdBody bakeCrowdBody(int i, bool cycle) {
   // crowd-baked.ts:229 `const seed = 0x6a09e667 ^ (i * 0x9e3779b9)`: the product is a double, ToInt32'd by the xor (i is small: exact)

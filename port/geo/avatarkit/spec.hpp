@@ -496,9 +496,14 @@ inline const CityWardrobe& LAYERS_WARDROBE() {  // crowd-baked.ts:1087  {...EVER
 struct CityClothesState {  // crowd-baked.ts:1103,1107  `let wardrobe`, `let women`
   const CityWardrobe* wardrobe = &EVERYDAY_WARDROBE();
   int women = 0;
+  double warm = -1;   // PORT-ONLY: the share in a coat, a jacket or knitwear; under 0: whatever the wardrobe gives (profile people.warmShare)
 };
 inline CityClothesState& cityClothesState() { static CityClothesState s; return s; }
 inline void wardrobeFor(const std::string& key) { cityClothesState().wardrobe = key == "layers" ? &LAYERS_WARDROBE() : &EVERYDAY_WARDROBE(); }  // crowd-baked.ts:1104
+
+/** PORT-ONLY: a top for cool weather, by its name; and those of a list that are (or are not) one */
+inline bool warmTop(const std::string& id) { for (const char* w : {"coat", "sweater", "jacket"}) if (id.find(w) != std::string::npos) return true; return false; }
+inline std::vector<std::string> topsBy(const std::vector<std::string>& list, bool warm) { std::vector<std::string> o; for (const auto& t : list) if (warmTop(t) == warm) o.push_back(t); return o; }
 
 // crowd-baked.ts:1109  cityClothes(spec, seed, index)
 inline AvatarSpec cityClothes(const AvatarSpec& spec, double seed, int index) {
@@ -530,6 +535,13 @@ inline AvatarSpec cityClothes(const AvatarSpec& spec, double seed, int index) {
   } else {
     keepColor(0, pick(fem ? wd.topsF : wd.topsM));
     keepColor(1, pick(fem ? wd.bottomsF : wd.bottomsM));
+  }
+  if (st.warm >= 0 && clothes[1].id != "kwnet_at_pantyhose01" && (index < 0 || kind >= 2)) {   // (dresses and people at sport stay as they are)
+    const bool warm = next() < st.warm;
+    if (warm != warmTop(clothes[0].id)) {
+      const CityWardrobe& from = warm ? LAYERS_WARDROBE() : EVERYDAY_WARDROBE();
+      if (const auto tops = topsBy(fem ? from.topsF : from.topsM, warm); !tops.empty()) keepColor(0, pick(tops));
+    }
   }
   AvatarSpec out = spec;
   out.clothes = clothes;

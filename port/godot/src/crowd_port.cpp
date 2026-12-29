@@ -535,7 +535,7 @@ CrowdFleet::CrowdFleet(Node3D* parent, geo::ProfilePtr place, Node3D* riderNode,
   I->shader.instantiate(); I->shader->set_code(SHADER);
   Ref<Image> wi = Image::create(1, 1, false, Image::FORMAT_RGBA8); wi->fill(Color(1, 1, 1, 1));
   I->white = ImageTexture::create_from_image(wi);
-  crowdWardrobe(place->people.wardrobe);   // crowd-baked.ts:1104 wardrobeFor(pkg.region), game.ts:1650
+  crowdWardrobe(place->people.wardrobe, place->people.warmShare);   // crowd-baked.ts:1104 wardrobeFor(pkg.region), game.ts:1650
   // crowd-baked.ts:211 the plan: bodies 0..BODIES-1, with a cyclist after 1 and 3
   for (int i = 0; i < BODIES; i++) {
     I->plan.push_back({i, false});
