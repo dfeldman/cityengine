@@ -1,0 +1,12 @@
+{
+  "name": "shader-programs",
+  "does": "Each shader in the languages of the graphics cards, by sokol-shdc: one file for each different text and language.",
+  "reads": {"texts": "product:shader-texts/*.glsl"},
+  "writes": ["*/*.json"],
+  "reuses": ["*/*.json"],
+  "params": {"languages": {"type": "string", "default": "glsl300es metal_macos metal_ios", "does": "for which cards, as sokol-shdc calls them"}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "repo:port/engine/tools/bake_shaders.py"],
+  "programs": ["sokol-shdc"],
+  "path": ["port/engine/tools"]
+}

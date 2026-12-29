@@ -17,7 +17,7 @@ def main(repo):
 def home(repo):
     """the node_modules to take from"""
     own = os.path.join(repo, "node_modules")
-    if os.path.isdir(own):
+    if os.path.isdir(own) and any(not n.startswith(".") for n in os.listdir(own)):   # (vitest makes one that holds only its own .vite)
         return own
     other = os.path.join(main(repo), "node_modules")
     if not os.path.isdir(other):

@@ -20,7 +20,7 @@ import browser, compiled, programs, wheels
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
 RECIPE_KEYS = {"extends", "data", "place", "maps", "products", "tests", "params", "game"}
-STEP_KEYS = {"browser", "name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python"}
+STEP_KEYS = {"browser", "name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++", "python", "reuses"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
 KINDS = ("data", "map", "product", "source", "asset", "index", "declared", "baked")   # of what a step can read: inputs.py, and engine.py for products
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
@@ -119,6 +119,8 @@ class Recipes:
             raise SystemExit(f"step {name}: {fault}")
         if fault := wheels.faults(s.get("python", [])) or s.get("python") and s["run"][0] != "python3" and '"python" is for a step that runs with python3':
             raise SystemExit(f"step {name}: {fault}")
+        if not isinstance(s.get("reuses", []), list) or set(s.get("reuses", [])) - set(s["writes"]):
+            raise SystemExit(f"step {name}: \"reuses\" must be a list of patterns that stand in \"writes\"")
         if fault := compiled.faults(s):
             raise SystemExit(f"step {name}: {fault}")
         return s

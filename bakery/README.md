@@ -109,6 +109,7 @@ A small map has all of its city's, so that they are tried there; the first bake 
 | `python` | the Python packages it uses, such as `["numpy", "PIL"]`, by the names they are imported by. Then it runs with the Python and the packages of `bakery/python.txt`, and can import no others; the versions are part of the key. `bake python` puts them into the store, once for each machine (network) |
 | `programs` | programs of this machine that it starts, such as `osmium`. Their versions are part of the key; the job says where each is |
 | `browser` | `chromium-headless-shell`, with `playwright` in `packages`: the browser this Playwright was made for, its revision in the key. `lib/drawn.mjs` runs a drawing script with the fonts of the input `fonts` only |
+| `reuses` | the step finds its earlier files in `job["known"]`, by content, so that one changed picture does not pack all again |
 | `refines` | it takes what the step before it made, as the input `before` |
 | `tests` | it is a test |
 | `path` | folders of the checkout for Python's imports |
@@ -184,6 +185,10 @@ The recipe `packs` has no `data`, so it is no map and `bake all` leaves it out; 
 `publish` writes the named files first, never over one that is there (another content under a name stops it before it writes anything), then the two heads, `index.json` and `manifest.json`, each in one move. It deletes nothing, and keeps each head also as `index-<hash>.json`: the way back is `publish` of the older bake. `FOLDER.tsv` says how to send each file, as `web-upload.sh` reads it. An upload must keep that order: named files with `rclone copy --immutable`, then `rclone check`, then the heads with `--ignore-times`.
 
 The page, its scripts and the program are not in here; `port/tools/web-pack.py` makes them.
+
+## Shared recipes
+
+`shared` (pictures, letters, statues), `shared-sounds`, `shared-textures` (packed textures of the web, about 1 GB, 5 min), `shared-shaders` (about 15 min). Order: the maps and `shared`, `bake use`, then `shared-textures`. `bakery/programs.txt` names further folders to look for programs in; `"c++": {"sources": [...]}` adds source files to a program; the input `declared:checkout/web/PATTERN` gives what the web version reads.
 
 ## The store: `~/city-store` (or `CITY_STORE`)
 

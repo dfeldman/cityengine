@@ -1,0 +1,24 @@
+{
+  "_": "In no recipe yet, for three fonts that are not pinned: Cochin.ttc, Herculanum.ttf and PartyLET-plain.ttf of macOS (System/Library/Fonts/Supplemental). With them in macos-fonts/drawn and in `fonts` below it runs. Courier.ttc is left out: no browser takes it from a page.",
+  "name": "posters",
+  "does": "The posters of the streets, one large page for each set: words and signs set in a browser, some over a picture.",
+  "reads": {"fonts": [
+    "source:macos-fonts/drawn/AmericanTypewriter.ttc", "source:macos-fonts/drawn/Apple Chancery.ttf", "source:macos-fonts/drawn/Arial Black.ttf", "source:macos-fonts/drawn/Arial Bold Italic.ttf",
+    "source:macos-fonts/drawn/Arial Bold.ttf", "source:macos-fonts/drawn/Arial Italic.ttf", "source:macos-fonts/drawn/Arial Narrow Bold.ttf", "source:macos-fonts/drawn/Arial Narrow.ttf",
+    "source:macos-fonts/drawn/Arial Rounded Bold.ttf", "source:macos-fonts/drawn/Arial.ttf", "source:macos-fonts/drawn/Avenir Next Condensed.ttc", "source:macos-fonts/drawn/Avenir Next.ttc",
+    "source:macos-fonts/drawn/Baskerville.ttc", "source:macos-fonts/drawn/Bodoni 72.ttc", "source:macos-fonts/drawn/Bradley Hand Bold.ttf", "source:macos-fonts/drawn/Brush Script.ttf",
+    "source:macos-fonts/drawn/ChalkboardSE.ttc", "source:macos-fonts/drawn/Chalkduster.ttf", "source:macos-fonts/drawn/Comic Sans MS Bold.ttf", "source:macos-fonts/drawn/Comic Sans MS.ttf",
+    "source:macos-fonts/drawn/Copperplate.ttc", "source:macos-fonts/drawn/Courier New Bold.ttf", "source:macos-fonts/drawn/Courier New.ttf", 
+    "source:macos-fonts/drawn/DIN Alternate Bold.ttf", "source:macos-fonts/drawn/DIN Condensed Bold.ttf", "source:macos-fonts/drawn/Didot.ttc", "source:macos-fonts/drawn/Futura.ttc",
+    "source:macos-fonts/drawn/Georgia Bold Italic.ttf", "source:macos-fonts/drawn/Georgia Bold.ttf", "source:macos-fonts/drawn/Georgia Italic.ttf", "source:macos-fonts/drawn/Georgia.ttf",
+    "source:macos-fonts/drawn/GillSans.ttc", "source:macos-fonts/drawn/Helvetica.ttc", "source:macos-fonts/drawn/HelveticaNeue.ttc", "source:macos-fonts/drawn/Impact.ttf",
+    "source:macos-fonts/drawn/LucidaGrande.ttc", "source:macos-fonts/drawn/MarkerFelt.ttc", "source:macos-fonts/drawn/Menlo.ttc", "source:macos-fonts/drawn/Noteworthy.ttc",
+    "source:macos-fonts/drawn/Optima.ttc", "source:macos-fonts/drawn/Phosphate.ttc", "source:macos-fonts/drawn/Rockwell.ttc", "source:macos-fonts/drawn/Savoye LET.ttc",
+    "source:macos-fonts/drawn/SignPainter.ttc", "source:macos-fonts/drawn/SnellRoundhand.ttc", "source:macos-fonts/drawn/SuperClarendon.ttc", "source:macos-fonts/drawn/Times New Roman Bold Italic.ttf",
+    "source:macos-fonts/drawn/Times New Roman Bold.ttf", "source:macos-fonts/drawn/Times New Roman Italic.ttf", "source:macos-fonts/drawn/Times New Roman.ttf", "source:macos-fonts/drawn/ZapfDingbats.ttf"], "pictures": "source:flux-posters/*.png"},
+  "writes": ["*.webp"],
+  "run": ["node", "main.mjs"],
+  "code": ["imports:main.mjs", "imports:repo:tools/affiches/render.ts", "repo:src/city/affiches/*.json", "repo:port/tools/flux-wishes.txt"],
+  "packages": ["playwright", "sharp"],
+  "browser": "chromium-headless-shell"
+}

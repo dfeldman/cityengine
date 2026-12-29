@@ -45,8 +45,11 @@ if (job.in.fonts) {
 }
 
 const GENERAL_NAME = /(["'])[^"']*\1|(?<![\w-])(sans-serif|serif|monospace|cursive)(?![\w-])/g
-/** a list of fonts, or a page with such lists, without general names */
+/** a list of fonts without general names */
 const pinned = (text) => text.replace(GENERAL_NAME, (all, _, general) => (general ? STAND_FOR[general] : all))
+
+/** a page: only in its lists of fonts, which end at the end of the attribute (so a text may say "serif", and have apostrophes) */
+const pinnedPage = (html) => html.replace(/font(?:-family)?\s*:[^;}<>"]+/g, (list) => pinned(list).replaceAll('"', "'"))
 
 /** what runs in the page before the script's own code: a canvas gets its fonts as `pinned` says, and what is written on it is noted */
 function watch({ names, source, flags }) {
@@ -73,6 +76,7 @@ async function strangers(page) {
       e.style.font = font; e.textContent = c; e.title = `${font.split(', "general')[0]}: ${c}`
       document.body.append(e)
     }
+    for (const e of document.querySelectorAll('body *:not([title])')) e.title = `${getComputedStyle(e).fontFamily.slice(0, 80)}: ${e.textContent.trim().slice(0, 40)}`
   })
   const cdp = await page.context().newCDPSession(page), out = new Set()
   await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
@@ -82,8 +86,8 @@ async function strangers(page) {
     const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId })
     for (const f of fonts) {
       if (f.isCustomFont) continue
-      const { node } = await cdp.send('DOM.describeNode', { nodeId }), at = node.attributes.indexOf('title')
-      out.add(at < 0 ? `${f.familyName}, ${f.glyphCount} signs` : node.attributes[at + 1])
+      const { node } = await cdp.send('DOM.describeNode', { nodeId })
+      out.add(node.attributes[node.attributes.indexOf('title') + 1])
     }
   }
   await cdp.detach()
@@ -107,7 +111,7 @@ chromium.launch = async (options) => {
     page.setContent = async (html, more) => {
       if (page.__drawn) for (const s of await strangers(page)) found.add(s)
       page.__drawn = true
-      await setContent(html, more)
+      await setContent(pinnedPage(html), more)
       await page.evaluate(watch, { names: STAND_FOR, source: GENERAL_NAME.source, flags: GENERAL_NAME.flags })
       if (style) await page.addStyleTag({ content: style })
       const bad = await page.evaluate(async () => (await Promise.all([...document.fonts].map((f) => f.load().then(() => '', () => f.family)))).filter(Boolean))
@@ -125,6 +129,13 @@ chromium.launch = async (options) => {
   return browser
 }
 
+/** fonts the script names that are no input: taken as not installed. Without it the clean room's font of boxes stands in for one that this Mac
+ * has (the name is known, the file is shut), takes every sign that gets as far as it, and the step stops. */
+export function absent(...families) {
+  const [any] = fonts.keys()
+  for (const f of families) style += `@font-face{font-family:${JSON.stringify(f)};src:url(${any});unicode-range:U+10FFFF}`
+}
+
 /** runs it as one would from the top of the checkout */
 export async function run(script, ...args) {
   const before = process.cwd(), path = join(ROOT, script)
@@ -132,7 +143,7 @@ export async function run(script, ...args) {
   process.argv = [process.argv[0], path, ...args]
   await import(pathToFileURL(path))
   process.chdir(before)
-  if (found.size) throw new Error(`written with fonts of this machine, which are no input:\n${[...found].join('\n')}`)
+  if (found.size) throw new Error(`written with fonts of this machine, which are no input (a font named there that the step does not read: pin it, or say \`absent\`):\n${[...found].join('\n')}`)
 }
 
 /** a folder the script expects to be there */

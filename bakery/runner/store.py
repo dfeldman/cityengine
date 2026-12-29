@@ -6,6 +6,7 @@
   bakes/<id>.json       finished bakes (bakes.py)
   current/<map>         the ID of the bake in use
   last/<map>.json       the keys of the last run, only to say why something runs again
+  known/<key>.json      files that a step with "reuses" made before, whatever it read then (engine.py)
   used/, replaced/      what `bake use` put into a checkout, and what was there before (use.py)
   tmp/                  work in progress
   files.db              hashes of files seen before, by path, size, time and inode
@@ -95,7 +96,7 @@ def copy(src, dst):
 class Store:
     def __init__(self, root=None):
         self.root = os.path.realpath(root or os.environ.get("CITY_STORE") or os.path.expanduser("~/city-store"))
-        for d in ("objects", "kept", "actions", "bakes", "current", "last", "used", "replaced", "tmp"):
+        for d in ("objects", "kept", "actions", "bakes", "current", "last", "known", "used", "replaced", "tmp"):
             os.makedirs(self.path(d), exist_ok=True)
         self.db = sqlite3.connect(self.path("files.db"), timeout=30, isolation_level=None)
         self.db.execute("pragma journal_mode=wal")

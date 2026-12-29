@@ -1,0 +1,6 @@
+# Programs that steps start and that lie on nobody's PATH: NAME FOLDER, where it is looked for after PATH. One that does not tell its version
+# goes by its content.
+# github.com/floooh/sokol-tools-bin, bin/osx_arm64 (or linux ...)
+sokol-shdc  ~/sokol-tools/bin
+# the whole Xcode: Apple's command line tools have no compiler for Metal
+metal       /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin

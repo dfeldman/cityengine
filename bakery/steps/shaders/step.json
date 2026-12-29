@@ -1,0 +1,10 @@
+{
+  "name": "shaders",
+  "does": "All shaders in one file for each kind of graphics card; for the browser also light ones for its first minutes, and the whole ones in 256 parts.",
+  "reads": {"texts": "product:shader-texts", "programs": "product:shader-programs"},
+  "writes": ["*.json", "glsl300es-rest/*.json?"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:scripts.py", "repo:port/engine/tools/bake_shaders.py", "repo:port/engine/tools/lite_shaders.py", "repo:port/engine/shaders/*.txt", "repo:port/engine/shaders/variants/*.gdshader",
+           "repo:port/engine/shaders/*.gdshader*", "repo:port/shaders/*.gdshader*", "repo:port/godot/shaders/*.gdshader*"],
+  "path": ["port/engine/tools"]
+}

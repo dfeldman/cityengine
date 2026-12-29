@@ -1,0 +1,13 @@
+{
+  "_": "The shaders for all kinds of graphics card. metal-libs needs a Mac with the whole Xcode: elsewhere \"metal-libs\": [].",
+  "products": {
+    "shader-texts": ["shader-texts"],
+    "shader-programs": ["shader-programs"],
+    "shaders": ["shaders"],
+    "metal-libs": ["metal-libs"]
+  },
+  "game": {
+    "shaders": "port/build/shaders",
+    "metal-libs": "port/build/shaders"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "metal-libs",
+  "does": "The programs for Apple's graphics cards compiled ahead, so that a Mac or an iPhone only has to fit them to its own.",
+  "reads": {"shaders": "product:shaders/metal_*.json"},
+  "writes": ["*.libs"],
+  "reuses": ["*.libs"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "repo:port/engine/tools/metal_libs.py"],
+  "programs": ["metal"],
+  "path": ["port/engine/tools"]
+}

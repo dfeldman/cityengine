@@ -2,12 +2,13 @@
 
   declared:made/PART, declared:checkout/PART     PART: packs (what goes into zips), web (what a browser may ask for), rules (what
                                                  the rules read to find the names)
+                                                 PART/PATTERN: only those that fit, such as web/**/*.png
   declared:maps                                  maps.json: {map: {"data": the folder of its data, "lacks": what it may be without}}
 
 `made`: from the bake of a map that is in use, in the record as bake:ID/path. `checkout`: everything else, as it lies there. So
 the record says of every file which it was, and a file moves from one to the other by itself when a step begins to make it.
 """
-import json, os, shutil, subprocess, sys, tempfile
+import glob, json, os, re, shutil, subprocess, sys, tempfile
 
 import store as stores
 
@@ -88,18 +89,20 @@ class Declared:
         if rest == "maps":
             return "declared:", {"maps.json": stores.hash_json(self.maps)}, {}
         side, _, part = rest.partition("/")
+        part, _, pattern = part.partition("/")
         if side not in ("made", "checkout") or part not in PARTS:
             raise SystemExit(f"declared:{rest} must be declared:maps or declared:made/ or checkout/ and one of {', '.join(PARTS)}")
         f = self.look()
         if part != "rules" and f["errors"]:
             raise SystemExit("the declared files:\n  " + "\n  ".join(list(dict.fromkeys(f["errors"]))[:20]))
+        fits = re.compile(glob.translate(pattern or "**", recursive=True, include_hidden=True, seps="/")).match
         if side == "made":
-            made = {k: f["made"][k] for k in f[part] if k in f["made"]}
+            made = {k: f["made"][k] for k in f[part] if k in f["made"] and fits(k)}
             return (lambda k: f"bake:{made[k][1]}/"), {k: h for k, (h, _) in made.items()}, {}
         def place(k):
             kit = next((x for x in f["kits"] if k.startswith(x)), None)
             return os.path.join(f["kits"][kit], k[len(kit):]) if kit else os.path.join(self.repo, k)
-        lie = {k: place(k) for k in f[part] if k not in f["made"]}
+        lie = {k: place(k) for k in f[part] if k not in f["made"] and fits(k)}
         if gone := [k for k, p in lie.items() if not os.path.isfile(p)]:
             raise SystemExit(f"declared, but not there: {', '.join(gone[:5])}")
         hashes = self.store.hash_files(list(lie.values()))

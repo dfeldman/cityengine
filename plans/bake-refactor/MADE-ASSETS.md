@@ -20,18 +20,24 @@ They are pinned as they are: an index of assetmgr holds their hashes (`indexes/a
 | plants, trees, rocks | cityengine-nature-copies; assetkit-plants, -trees, -rocks (in the kit) | generators of the asset kit | another repository; the game's copies differ in the paths of their pictures |
 | `port/assets/bridges/masks.bin` | cityengine-statues-own | carved heads; statue-shapes-raw; `workshop/statues`, `port/tools/masks-bin.py` | AI output, placed by hand |
 | splash pictures, `og.jpg`, trailer | cityengine-splash | stills of the game; cityengine-trailer-stills; `workshop/trailer` | made by riding, chosen by eye |
-| `port/engine/shaders/variants/*` | in git | written down while the game runs | what the renderer asks for is known only then. The input of a later step for the shaders |
+| `port/engine/shaders/variants/*` | in git | written down while the game runs | what the renderer asks for is known only then. The input of the steps for the shaders (`bake shared-shaders`) |
 
 ## Could be steps, and are not yet
 
 | Files | Script | What is missing |
 |---|---|---|
-| `port/assets/signs/glyphs.*`, `glyphs-lm.*` | `port/tools/sign-glyphs.mjs`, `sign-glyphs-lm.mjs` | steps `sign-letters` and `landmark-letters` stand, in no recipe. All but the Chinese signs and about 20 others equal today's; those come from no font of the input (see the note in the step) |
-| `public/affiches/{paris,sf}.webp` | `tools/affiches/render.ts` | its fonts are pinned (`macos-fonts/drawn`); its page is HTML, so `lib/drawn.mjs` must also replace the general font names in what `setContent` gets |
+| `port/assets/signs/glyphs.*` | `port/tools/sign-glyphs.mjs` | step `sign-letters` stands, in no recipe: one sign, the shell in a shop's name, is in no pinned font. Pin an emoji font. (`glyphs-lm.*` is made: step `landmark-letters`, `bake shared`) |
+| `public/affiches/{paris,sf}.webp` | `tools/affiches/render.ts` | step `posters` stands, in no recipe: Cochin, Herculanum and Party LET must be pinned in `macos-fonts/drawn` and named in the step. Tried outside the clean room with them: the same pictures and fonts, some lines break elsewhere (1 % of the pixels) |
 | `port/assets/signs/letters3d.bin`, `ext-*.bin` | `port/tools/letters-bake.py`, `tools/signgen/gen.py`, `port/tools/sign-extruded.mjs` | Blender as a program |
 | `near.webp` | `tools/shop-interiors/near.py` | the same |
-| `port/build/texweb/**` | `port/engine/tools/tex-pack.py`, `surf-pack.sh` | names by content; the pictures of the rooms were left by a ride, no script makes them |
-| `port/build/shaders/**` | `port/engine/tools/bake_shaders.py`, `lite_shaders.py`, `metal_libs.py` | sokol-shdc as a program |
 | lists of cemeteries, flag poles, vases, fountains | `tools/cemeteries.ts`, `flags.ts`, `versailles-*.ts` | not looked at; their inputs were not traced |
+
+## Made by steps now
+
+| Files | Recipe | What to know |
+|---|---|---|
+| `port/build/texweb/**` | `bake shared-textures` (steps `web-textures`, `surface-textures`) | a picture's texture is named by its content and found through `index.txt`; the game reads that only after its side is changed. Until then the parameter `names: asked` gives the names of before. Surfaces keep their names; 10 of 16 differ from those of before in up to 103 bytes, because the runner compiles without fused sums |
+| `port/build/shaders/**` | `bake shared-shaders` (steps `shader-texts`, `shader-programs`, `shaders`, `metal-libs`) | the same names and contents. `lite_shaders.py` has two results, by Python's hash seed: they differ in two shaders. The runner fixes the seed |
+| `port/assets/signs/glyphs-lm.*` | `bake shared` (step `landmark-letters`) | Chinese from Noto Sans SC, not PingFang |
 
 Tables turned into C++ (`port/tools/gen-*.ts`, `port/shaders/tools/glsl2gd.mjs`) are source code in git, and their generators are frozen.

@@ -133,7 +133,7 @@ class Engine:
                         names = imports.follow(path, self.repo, self.store)
                     else:
                         main, told = os.path.relpath(path, self.repo), self.told(step)[0]
-                        names = compiled.follow(main, self.repo, told)
+                        names = compiled.follow(main, self.repo, told, self.more(step))
                         mains[compiled.name_of(rest)] = main, {n: os.path.join(self.repo, n) for n in names}
                     files.update({n: os.path.join(self.repo, n) for n in names})
                 except SystemExit as e:
@@ -160,12 +160,21 @@ class Engine:
         """what the C++ compiler is told for a step: (flags, libraries)"""
         return compiled.flags(step, lambda p: os.path.relpath(self.place(step, p), self.repo))
 
+    def more(self, step):
+        """the other files of its program ("sources"), as paths of the checkout"""
+        out = []
+        for written in step.get("c++", {}).get("sources", []):
+            if not (found := sorted(glob.glob(self.place(step, written)))):
+                raise SystemExit(f"no code file {written}")
+            out += [os.path.relpath(p, self.repo) for p in found]
+        return out
+
     def compile(self, slot, step, code):
         """{name: hash} of the C++ programs of a step"""
         out = {}
         for name, (main, files) in self._mains[step["name"]].items():
             try:
-                out[name] = compiled.make(self.store, self.repo, main, stores.Tree({n: code.files[n] for n in files}, files), *self.told(step), fresh=self.fresh)
+                out[name] = compiled.make(self.store, self.repo, main, stores.Tree({n: code.files[n] for n in files}, files), *self.told(step), more=self.more(step), fresh=self.fresh)
             except ValueError as e:
                 raise Failed(f"{slot}: {main} does not compile:\n{e}")
         return out
@@ -220,7 +229,7 @@ class Engine:
         if step.get("browser"):
             facts["browser"] = browser.find(self.repo, step["browser"])[1]
         if self._mains[step["name"]]:
-            facts["compiler"] = {"version": compiled.tool()[1], "flags": [*self.told(step)]}
+            facts["compiler"] = {"version": compiled.tool()[1], "flags": [*self.told(step)], **({"more": more} if (more := self.more(step)) else {})}
         if any(t is None for t in inputs.values()):
             return self.note(Part(slot, step, None, None, "perhaps", "waits for " + ", ".join(k for k, t in inputs.items() if t is None)))
         if not self.dry:   # what the record of a bake points to
@@ -269,8 +278,11 @@ class Engine:
             out = os.path.join(work, "out")
             os.makedirs(out)
             job = {"in": {n: os.path.join(work, "in", n) for n in inputs}, "params": facts["parameters"], "out": out}
+            if step.get("reuses"):
+                job["known"] = os.path.join(work, "known")
+                self.store.lay_out(stores.Tree({} if self.fresh else self.known(step, facts)), job["known"])
             if step.get("programs") or made:
-                job["programs"] = {**programs.places(step.get("programs", [])), **{n: os.path.join(work, "programs", n) for n in made}}
+                job["programs"] = {**programs.lay_out(step.get("programs", []), os.path.join(work, "tools"), self.repo), **{n: os.path.join(work, "programs", n) for n in made}}
             if step.get("browser"):
                 job["browser"] = browser.lay_out(self.repo, step["browser"], os.path.join(work, "browser"))
             self.store.lay_out(stores.Tree(made), os.path.join(work, "programs"))
@@ -301,10 +313,27 @@ class Engine:
         old = self.store.read("actions", key + ".json") if self.fresh else None
         self.store.write({"step": step["name"], "slot": slot, "files": files, "seconds": seconds, "strict": strict, "facts": facts}, "actions", key + ".json")
         self.store.keep(stores.Tree(files))
+        if step.get("reuses"):
+            self.remember(step, facts, files)
         part = Part(slot, step, key, stores.Tree(files), "ran", f"{why}; {seconds:.1f} s", facts)
         if old and old["files"] != files:
             raise Failed(f"{slot} is not repeatable: the same inputs gave other files ({', '.join(sorted(k for k in {**old['files'], **files} if old['files'].get(k) != files.get(k))[:5])})")
         return part
+
+    # A step whose files are each made of one piece of its input, and named by the content of that piece, says "reuses": [which of its files].
+    # It finds those it made before, from whatever input, in the folder `known` of its job. All but the inputs must be the same: code,
+    # program, parameters. --fresh gives it none, and stops if a file then differs from what was reused.
+
+    def known(self, step, facts):
+        """{file: hash} of what this step made before, as far as it is still there"""
+        return {f: h for f, h in (self.store.read("known", self.sort(step, facts)) or {}).items() if self.store.has(h)}
+
+    def remember(self, step, facts, files):
+        fits = [re.compile(glob.translate(w)).match for w in step["reuses"]]
+        self.store.write({**self.known(step, facts), **{f: h for f, h in files.items() if any(m(f) for m in fits)}}, "known", self.sort(step, facts))
+
+    def sort(self, step, facts):
+        return stores.hash_json({"step": step["name"], **{k: v for k, v in facts.items() if k != "inputs"}}) + ".json"
 
     def collect(self, slot, step, out):
         """what the step wrote, which must be what it said it would"""

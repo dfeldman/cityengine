@@ -16,6 +16,7 @@
     "chalk-boards": ["chalk-boards"],
     "sign-fonts": ["sign-fonts"],
     "script-letters": ["script-letters"],
+    "landmark-letters": ["landmark-letters"],
     "statues-webp": ["statues-webp"],
     "statue-models": ["statue-models"],
     "metro-sign": ["metro-sign"],
@@ -36,6 +37,7 @@
     "chalk-boards": "port/assets/signs",
     "sign-fonts": "port/assets/signs",
     "script-letters": "port/assets/signs",
+    "landmark-letters": "port/assets/signs",
     "metro-sign": "port/assets",
     "street-mosaics": "port/assets/mosaics",
     "flags": "port/assets/flags"

@@ -1,0 +1,10 @@
+{
+  "name": "shader-texts",
+  "does": "Every shader the game asked for while it was ridden, with all it includes and the tuned numbers, in the language of sokol-shdc.",
+  "writes": ["*.glsl", "*.json"],
+  "params": {"only": {"type": "string", "default": "*", "does": "the shaders whose keys fit one of these patterns, with blanks between: for a trial"}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "repo:port/engine/tools/bake_shaders.py", "repo:port/engine/shaders/variants/*.gdshader", "repo:port/engine/shaders/*.gdshader*", "repo:port/shaders/*.gdshader*", "repo:port/godot/shaders/*.gdshader*", "repo:port/tune/*.conf"],
+  "programs": ["clang"],
+  "path": ["port/engine/tools"]
+}
