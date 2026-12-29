@@ -6,7 +6,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 **[O]** = needs the owner. Sources: T = the old TODO.md (`git show 4080c264:port/TODO.md`), D = DREGS, OL = OWNER-LIST, CK = CHECKLIST, CM = CITY-MODULES-LEFT, SF = SURFACES, P = PARITY, LN = LOOK-NOTES, SO = SOUND, SH = engine/shaders/README. `notes/x` = build/live/notes/x.md (on the Mac, not in git).
 
 ## Ten to do first
-1. A long hands-off soak in both cities, past everything new at the kerb: nothing since 25 December was ridden for long, and a stuck rider is the worst fault there is.
+1. DONE 29 December, headless: six rides of 30 minutes (seeds 3, 11, 27 in both cities, mobile quality), 47 km, all PASS, longest stop 5 s, no wall or car contact. San Francisco seed 27 arrived once where the others arrived nine times: not looked into. Not covered: free riding by hand, what one sees.
 2. Low walls, park railings and seawall against the rider: he could ride through some and stuck at others; the cures of 24 December were only counted by test rides.
 3. Rider or camera under the road on steep San Francisco streets: the whole picture breaks at speed, downhill.
 4. Bike console and HUD: the unit follows the city, and the numbers must be read from 1 m by a sweating rider; cheap, and seen on every ride.
@@ -18,7 +18,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
 
 ## 1. Faults the rider sees (37)
-- [?] Hands-off soak in both cities past works, bins, pots, boards, fences, low walls: no stop over 15 s, no contact | M | T
+- Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider at the kerb was not soaked. tools/soak.sh still starts Godot: make it run the engine | S | T
 - Low walls (geo/bank_edge.hpp), park railings, seawall: ridden through, or stuck 6 s at a retaining wall in 10 of 350 rides (later cut to 7 s at most); one steered ride of 300 still goes through | M | T, CK, notes/steep-ground
 - [?] Rider off the ground or camera under it, downhill: Cable Roadway (x -6584, z 6436; 2.3 m), South St (-6126,6011), Locust (-6783,7140), Macalla (3679,2147), Glendale; Taylor hops .39 m (tests/hills_check.cpp) | M | T
 - [?] Ground over the road by more than .6 m: 37.80357,-122.47080 (1.85); 37.87508,-122.53379; Guerrero 37.75659,-122.42331; Market 37.75660,-122.44192; 37.76122,-122.39267; Crossover 37.76919,-122.47844 | M | T
