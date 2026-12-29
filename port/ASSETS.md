@@ -102,7 +102,7 @@ An entry has
   `first` (the first of these that exists), or `rule`: the names come from data. The rules are the functions of
   `tools/files_rules.py`: a catalogue, the landmark list with its includes, the placed statues, tree species, ...
 - `pack`: `shared`, `city` (with `level`: basic, or `advanced` = desktop only), `web` (only the browser asks), `program`
-  (comes with the program or is only for developers: in no pack);
+  (comes with the program or is only for developers: in no pack), or `page` (the splash page round the browser game);
 - `when`: `start` puts it in `web-site/start-<city>.txt`, which the page fetches before the first picture;
 - `by`: the sources that hold the path. `why`, where it is not obvious. `optional`: a city may lack it. `if`: a module of
   the profile. `not`, `only`: names left out or taken. `images`: also the pictures that its GLBs name. `made`: made by a
@@ -122,6 +122,8 @@ a literal that is only an ending (".png"). The guard is for those: with `GP_DECL
 python3 port/tools/files.py check | start | lists | sizes | why <file>
 bash port/tools/packs.sh [OUT]         # check, lists, zips; the game is not run, nothing is uploaded
 bash port/tools/pack-verify.sh [OUT]   # test: rides from those packs alone
+bash port/tools/web-version.sh [OUT]   # the web version, whole (web-pack.py puts it together); nothing is uploaded
+node port/engine/tools/web-start.mjs --dir=OUT   # test: from the splash page into a ride in each city
 ```
 
 | Pack (files as they are, not zipped) | 18 December | Declared |

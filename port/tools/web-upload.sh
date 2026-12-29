@@ -1,5 +1,5 @@
 #!/bin/zsh
-# The browser game (~/cr-web-publish, made by build/live/web-pack.sh) to the plain R2 bucket behind dash.dfeldman.org. Keys: ../.env, as tools/r2-upload.sh.
+# The browser game (~/cr-web-publish, made by tools/web-version.sh ~/cr-web-publish) to the plain R2 bucket behind dash.dfeldman.org. Keys: ../.env, as tools/r2-upload.sh.
 #   zsh tools/web-upload.sh try     three files under g/ only, to look at the headers
 #   zsh tools/web-upload.sh files   everything but the pages (nobody sees them yet)
 #   zsh tools/web-upload.sh pages   ride.html, scripts, CREDITS.html, then index.html last (the old one is kept as index-old.html)
