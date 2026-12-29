@@ -5,6 +5,7 @@
 #include <fstream>
 #include "compare.hpp"
 #include "game/loop.hpp"
+#include "words/words.hpp"
 
 using namespace geo;
 
@@ -36,15 +37,17 @@ int main(int argc, char** argv) {
       }
     }
   }
+  const auto fr = words::load(".", "paris-centre"), en = words::load(".", "san-francisco");
+  const words::Shouts &french = fr->shouts, &english = en->shouts;
   // bumpBanner: game.ts:4141-4144 / :4082-4083 (golden-free: the words are inline in the TS frame)
   auto chk = [&](const char* k, const std::string& want, const std::string& got) { checks++; if (want != got) { bad++; std::printf("  FAIL %s: want '%s' got '%s'\n", k, want.c_str(), got.c_str()); } };
-  chk("dog paris", "Attention au chien !", game::bumpBanner({"dog", false, false, 1, 4}, true).first);
-  chk("lead sf", "Hey, easy!", game::bumpBanner({"dog's lead", false, false, 1, 5}, false).first);
-  chk("lead sub", "clipped a dog's lead · 5 this ride", game::bumpBanner({"dog's lead", false, false, 1, 5}, false).second);
-  chk("ped paris", "Pardon !", game::bumpBanner({"pedestrian", false, false, 1, 3}, true).first);
-  chk("runner sf", "Watch it!", game::bumpBanner({"runner", false, false, -1, 1}, false).first);
-  chk("car", "Bonk!", game::bumpBanner({"bus", true, true, 1, 2}, true).first);
-  chk("car sub", "bumped a bus in the junction · 2 this ride", game::bumpBanner({"bus", true, true, 1, 2}, true).second);
+  chk("dog paris", "Attention au chien !", game::bumpBanner({"dog", false, false, 1, 4}, french).first);
+  chk("lead sf", "Hey, easy!", game::bumpBanner({"dog's lead", false, false, 1, 5}, english).first);
+  chk("lead sub", "clipped a dog's lead · 5 this ride", game::bumpBanner({"dog's lead", false, false, 1, 5}, english).second);
+  chk("ped paris", "Pardon !", game::bumpBanner({"pedestrian", false, false, 1, 3}, french).first);
+  chk("runner sf", "Watch it!", game::bumpBanner({"runner", false, false, -1, 1}, english).first);
+  chk("car", "Bonk!", game::bumpBanner({"bus", true, true, 1, 2}, french).first);
+  chk("car sub", "bumped a bus in the junction · 2 this ride", game::bumpBanner({"bus", true, true, 1, 2}, french).second);
   std::printf("collide: %ld checks (seg hits %ld, overlaps %ld, roll frames %ld), %ld mismatches\n", checks, segHits, ovHits, rolls, bad);
   return bad || segHits == 0 || ovHits == 0 || rolls == 0 ? 1 : 0;
 }
