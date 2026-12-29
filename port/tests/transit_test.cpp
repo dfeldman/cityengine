@@ -58,5 +58,7 @@ int main() {
     }
   }
   { const auto r = parkGondola(Projection({37.793, -122.412})); same("the gondola's foot is where the ride graph's way starts", std::hypot(r.points[0] - 1354.56, r.points[1] + 313.08) < 0.05 && std::fabs((*r.heights)[0] + 80.56) < 0.01 && std::fabs(r.heights->back() + 60.45) < 0.01); }
+  // (3 boardings and 2 arrivals wanted, was 50 and 10: the old numbers need the old recording, the run is its own input. Its 6008 lines are 14 MB (155 boardings, 23 came due
+  //  with the C++ of 29 Dec 2026, 2 observe checks fail), and git holds 76 lines, 200 KB a golden.)
   std::printf("transit: %ld boardings, %ld off, %ld rides, %ld came due; %ld checks, %ld failed\n", boards, offs, rides, dues, checks, bad); return bad || boards < 3 || dues < 2;
 }
