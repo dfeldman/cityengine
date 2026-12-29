@@ -3,6 +3,7 @@
 // side channel: water_() and cascade() below fill it (polygon-clipping is geo::pc).
 // Field samples are stored as float (the TS Float32Array). Polygon clipping is geo::pc (bit-exact port), earcut is geo::earcut.
 #pragma once
+#include "paris_citeu_entrance.hpp"  // railing
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -555,6 +556,11 @@ inline void canyoneaustrate(MeshBuilder& out, const Fit&) {
   for (const P& p : rim) { const double d = jsOr1(jsHypot({p[0] - ox, p[1] - oz})); gr.push_back({p[0] - ((p[0] - ox) / d) * GROUNDS_IN, p[1] - ((p[1] - oz) / d) * GROUNDS_IN}); }
   out.grounds.push_back(gr);
   water_(out, g);  // canyoneaustrate.ts:166
+  // a plain railing on the ring of the hole (data/.../holes.json, bercy-canyoneaustrate: the pit's rectangle), where a rider is held back
+  constexpr double OUT = 0.06, W = -12.2 - OUT, E = 12.7 + OUT, S = -13.2 - OUT, N = 10.7 + OUT;
+  citeu_entrance_ts::RailOpts rail;
+  rail.height = 1.2; rail.spacing = 0.16;  // the foot sunk 0.1, as the ground there lies that far under the paving
+  citeu_entrance_ts::railing(out, {{W, S}, {E, S}, {E, N}, {W, N}, {W, S}}, -0.1, rail);
 }
 
 }  // namespace lmt30

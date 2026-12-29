@@ -88,7 +88,6 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - Large squares by hand as polygons with a level (Concorde); count only areas that have a plane | M | SF
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
 - Decks, steps 2 to 5: model walks, free rider, deck caps, people and props ask the one query | L | SF
-- Canyoneaustrate (Bercy): its hole has an invisible rail only; draw a railing or parapet | S | SF
 - Tunnels: one builder from ribbons; Paris tunnels by hand (none yet); mouths cut by `cutsGround` | L | SF
 - Walls at unmapped ground steps are off (geo/step_walls.hpp ON): 13 ride edges cross, gaps open (Bercy) | M | T, D
 - [?] Toothed holes on steep Paris ground (105,000 m2 of ragged edge), 11 holes at SF tunnel mouths, 225 pits under covered roads: place by place | L | T, notes/ragged
