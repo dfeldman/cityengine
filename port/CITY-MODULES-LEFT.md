@@ -32,5 +32,5 @@ A field: CITY-MODULES.md, "How to add a field to the profile". A list of places:
 - A baseline of world-snap must be of the same time as the data. On Linux run the first one twice.
 - Do not edit headers while a build runs. macOS sed knows no `\b`. Lines are long: cut every grep.
 - When a test is deleted, look at check.sh after it: a whole line of 60 runs went with one test that night.
-- The web version in `port/build/web-version` (29 Dec, 10:10) is older than the cure of the missing statues (0ef14e1d): run `port/tools/web-version.sh` again before publishing. Nothing was published that night.
+- The web version in `port/build/web-version` was built on 29 Dec, 10:38, after the cure of the missing statues, and starts in both cities (`web-start.mjs`). Not published.
 - A check on Linux does not replace one on the Mac: the missing statues showed only there.
