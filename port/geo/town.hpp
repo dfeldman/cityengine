@@ -8,6 +8,7 @@
 #include <vector>
 #include "town_heat.hpp"
 #include "tune.hpp"
+#include "traffic/side.hpp"
 namespace geo::town {
 TUNE(double, HEAT_LO, 2.0); TUNE(double, HEAT_HI, 3.6);   // floor area over ground: from here on a place begins to be downtown (Nob Hill, the Tenderloin); fully so (Union Square, the Financial District)
 TUNE(double, CARS_DOWN, 1.6);        // x the moving cars downtown (1: as in any street)
@@ -42,13 +43,13 @@ inline double folk(double x, double z) { return !on() ? 1 : 1 + (FOLK_CITY + (FO
 /** has a two-way street the double yellow? The through streets have; of the small ones the wide, those with a bus or bicycle lane, and downtown */
 inline bool centred(const std::string& kind, double width, int paint, double x, double z) { return (kind != "residential" && kind != "unclassified" && kind != "living_street") || width >= CENTRE_SMALL || (paint & 3) || heat(x, z) >= CENTRE_DOWN; }
 inline bool paved(int tx, int tz) { return on() && cell(tx, tz) >= PAVE_FROM; }
-/** the sides of a San Francisco street with cars parked at the kerb: 1 the right one (as its line runs), 2 the left. busSide, paint: the tile's own bits, 0 where they are not known (the traffic) */
-inline int bays(double width, double walk, bool oneway, const std::string& kind, const std::string& name, int busSide = 0, int paint = 0) {
+/** the sides of a San Francisco street with cars parked at the kerb: 1 the right one (as its line runs), 2 the left. busSide, paint: the tile's own bits, 0 where they are not known (the traffic); sign: traffic/side.hpp (the traffic asks without it: in kerb coordinates) */
+inline int bays(double width, double walk, bool oneway, const std::string& kind, const std::string& name, int busSide = 0, int paint = 0, double sign = 1) {
   if (!on() || walk < 0.5 || name == "Market Street" || name == "The Embarcadero") return 0;
   if (kind != "residential" && kind != "tertiary" && kind != "secondary" && kind != "primary" && kind != "unclassified" && kind != "living_street") return 0;
   int s = oneway ? (width >= BAY_ONEWAY ? 2 : 0) | (width >= BAY_ONEWAY2 ? 1 : 0) : width >= BAY_TWOWAY ? 3 : 0;
   if (paint & 3) s &= oneway ? 2 : 0;   // a bus or bicycle lane at the kerb
-  return s & ~busSide;
+  return side::kerbBits(sign, s) & ~busSide;
 }
 // ---- counting (GP_CENSUS=1): every painted line's points, two metres apart; stop lines and crosswalks one each
 enum Paint { CENTRE, EDGE, LANE, PARK, STOP, CROSS, PAINTS };

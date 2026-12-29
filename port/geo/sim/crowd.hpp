@@ -264,7 +264,7 @@ class Crowd {
         const double cyc = (road ? (zoneFactor(mid) >= 3 ? 0.15 : 0.25) : deck ? (deckWheels >= DECK_CYCLE * (win1 - win0) / 1000 * cfg.perKm * folk && !deckFill ? 0 : (double)DECK_CYCLE) : bikeWay(e) ? 0.15 : 0) * cycling;
         if (roll < cyc) {
           auto w = std::make_unique<Walker>(base);
-          w->id = G.nextWalkerId++; w->side = -dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5 + (deck ? DECK_WHEEL_V : 0);
+          w->id = G.nextWalkerId++; w->side = g.side > 0 ? -dir : dir; w->kind = WalkerKind::Cycle; w->speed = 4 + r() * 2.5 + (deck ? DECK_WHEEL_V : 0);
           w->height = 0.95 + r() * 0.15; w->phase = r() * JS_PI * 2; w->look = dressed(r, true);
           walkers.push_back(std::move(w)); deckWheels++;
           continue;

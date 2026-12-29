@@ -131,7 +131,7 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
   if (slot) return *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);
-  const bool sf = profile::isSanFranciscoLook(*c.profile); const int sfBays = sf && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;   // (port) San Francisco: town.hpp
+  const bool sf = profile::isSanFranciscoLook(*c.profile); const int sfBays = sf && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;   // (port) San Francisco: town.hpp
   if ((!profile::isParisLook(*c.profile) && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
   static const std::set<std::string> KINDS{"residential", "tertiary", "secondary", "primary", "unclassified", "living_street"};
   if (!KINDS.count(e.kind)) return out;
@@ -234,7 +234,7 @@ inline std::vector<Stall> stallsIn(City& c, const std::string& k) {
         const LinePoint m = alongLine(b.pts, b.s + 2.5);
         const double off = b.side * (e.width / 2 - 1.05);
         const double id = (double)(uint32_t)(imul(e.id, 2654435761.0) ^ imul(jsRound(b.s) + (b.side > 0 ? 7919 : 0), 40503));
-        const bool ahead = e.oneway || b.side < 0;
+        const bool ahead = e.oneway || b.side * c.profile->traffic.side < 0;
         const double x = m.x - m.uz * off, z = m.z + m.ux * off;
         if (inOther(e.id, x, z)) continue;
         Stall st; st.x = x; st.z = z; st.heading = std::atan2(m.ux, m.uz) + (ahead ? 0 : JS_PI); st.ux = m.ux; st.uz = m.uz;
@@ -514,9 +514,11 @@ inline void paintOnSetts(City& c, TileBuild& T) {
 // ---- PORT-ONLY: San Francisco's lines (town.hpp): lane lines where the traffic's lanes meet (sim/traffic.hpp slotsOf: the same numbers), marks between the parked cars, at the lights a stop line and, where the map has none, a crosswalk ----
 inline void offsetNote(int k, const std::vector<CityPoint>& pts, double off) { if (!town::counting()) return; std::vector<CityPoint> q; for (size_t i = 0; i < pts.size(); i++) { const CityPoint a = pts[i ? i - 1 : 0], b = pts[i ? i : 1]; const double L = jsOr1(jsHypot({b.x - a.x, b.z - a.z})); q.push_back({pts[i].x - (b.z - a.z) / L * off, pts[i].z + (b.x - a.x) / L * off}); } town::note(k, q); }
 inline void townLines(City& c, TileBuild& T, const PackedEdge& e, const std::vector<CityPoint>& pts, int bays) {
+  const double D = c.profile->traffic.side;   // traffic/side.hpp; lines are laid at metres to the LEFT: the own lane is at -LANE * D
+  const int FAR_BAY = D > 0 ? 2 : 1;          // the kerb across from the one kept to
   const double w = e.width, LANE = jsMin(2.6, w * 0.24), WIDE = 3.3;   // traffic.hpp laneOf, free_watch.hpp SLOT_WIDE
-  if (e.oneway && w >= 8.5) { const int n = (int)std::floor((LANE + w / 2 - 2.1 - (bays & 2 ? (double)town::BAY_DEEP : 0)) / WIDE); for (int i = 0; i < n; i++) { const double off = -LANE + WIDE / 2 + WIDE * i; dashedLine(T.markings, pts, off, 0.063, town::LINE_W, town::LANE_ON, town::LANE_EVERY); offsetNote(town::LANE, pts, off); }
-    const double off = -LANE + WIDE / 2; if (n <= 0 && w / 2 - (bays & 2 ? (double)town::BAY_DEEP : 0) - off >= town::LANE_LEAST) { dashedLine(T.markings, pts, off, 0.063, town::LINE_W, town::LANE_ON, town::LANE_EVERY); offsetNote(town::LANE, pts, off); } }   // 9 m with cars at the left kerb: two lanes, the left one narrow (the traffic keeps to the right one)
+  if (e.oneway && w >= 8.5) { const int n = (int)std::floor((LANE + w / 2 - 2.1 - (bays & FAR_BAY ? (double)town::BAY_DEEP : 0)) / WIDE); for (int i = 0; i < n; i++) { const double off = D * (-LANE + WIDE / 2 + WIDE * i); dashedLine(T.markings, pts, off, 0.063, town::LINE_W, town::LANE_ON, town::LANE_EVERY); offsetNote(town::LANE, pts, off); }
+    const double off = -LANE + WIDE / 2; if (n <= 0 && w / 2 - (bays & FAR_BAY ? (double)town::BAY_DEEP : 0) - off >= town::LANE_LEAST) { dashedLine(T.markings, pts, D * off, 0.063, town::LINE_W, town::LANE_ON, town::LANE_EVERY); offsetNote(town::LANE, pts, off); } }   // 9 m with cars at the left kerb: two lanes, the left one narrow (the traffic keeps to the right one)
   for (const KerbBay& b : kerbBays(c, e)) {
     const double in = b.side * (w / 2 - town::BAY_DEEP); town::note(town::PARK, std::vector<CityPoint>{{alongLine(b.pts, b.s).x, alongLine(b.pts, b.s).z}, {alongLine(b.pts, b.s + 2).x, alongLine(b.pts, b.s + 2).z}});
     const auto bar = [&](double s0, double s1, double o0, double o1) { const LinePoint m = alongLine(b.pts, s0), n = alongLine(b.pts, s1); const double a = jsMin(o0, o1), z = jsMax(o0, o1); const auto at = [&](const LinePoint& q, double o) { return V3{q.x - q.uz * o, 0.064, q.z + q.ux * o}; }; T.markings.quad({at(m, a), at(n, a), at(n, z), at(m, z)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.86, 0.85, 0.79}, 0); };
@@ -575,10 +577,10 @@ inline void townJunctions(City& c, TileBuild& T, RoadCtx& X, const TownNet& N, c
       const auto at = [&](double along, double left) { const LinePoint p = alongLine(A.pts, along); return CityPoint{p.x - p.uz * left, p.z + p.ux * left}; };
       if (lit && !A.mapped && crossings != "none" && n->walk >= 0.5) { const std::vector<CityPoint> q{at(A.cross, -A.half + 0.3), at(A.cross, A.half - 0.3)}; zebra(T.markings, q, town::CROSS_WIDE, 0.6, 0.6); town::note(town::CROSS, q); }
       if ((me->oneway && me->b != id) || (kind == 3 && me->width >= ws[1])) continue;
-      const double s0 = A.mapped || lit ? A.stop : c.cutback(id) + town::STOP_GAP, s1 = s0 + town::STOP_W, l0 = me->oneway ? -A.half + 0.4 : 0.25, l1 = A.half - 0.4;   // who comes in drives on the right: seen from the junction that is the left of the arm
-      const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0.28);
+      const double s0 = A.mapped || lit ? A.stop : c.cutback(id) + town::STOP_GAP, s1 = s0 + town::STOP_W, D = c.profile->traffic.side; double l0 = me->oneway ? -A.half + 0.4 : 0.25, l1 = A.half - 0.4;   // who comes in keeps right: seen from the junction that is the left of the arm (D < 0: mirrored)
+      const auto v = [&](double al, double le) { const CityPoint q = at(al, le); return V3{q.x, 0.064, q.z}; }; if (D < 0) std::swap(l0, l1), l0 = -l0, l1 = -l1; T.markings.quad({v(s0, l0), v(s1, l0), v(s1, l1), v(s0, l1)}, {0, 1, 0}, {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, V3c{0.88, 0.87, 0.82}, 0.28);
       town::note(town::STOP, std::vector<CityPoint>{at(s0, (l0 + l1) / 2)});
-      if (kind >= 2 && lengthOf(A.pts) > s1 + town::WORD_GAP + town::WORD_H + 2) townStopWord(T, A.pts, s1 + town::WORD_GAP, me->oneway ? (me->width >= 8.5 ? jsMin(2.6, me->width * 0.24) : 0) : jsMin(l1 / 2 + 0.12, 1.7));   // (one-way with a lane line: in the right lane, not across the line)
+      if (kind >= 2 && lengthOf(A.pts) > s1 + town::WORD_GAP + town::WORD_H + 2) townStopWord(T, A.pts, s1 + town::WORD_GAP, D * (me->oneway ? (me->width >= 8.5 ? jsMin(2.6, me->width * 0.24) : 0) : jsMin((A.half - 0.4) / 2 + 0.12, 1.7)));   // (one-way with a lane line: in the right lane, not across the line)
     }
   }
 }
@@ -596,12 +598,12 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
     if (e.paint && e.width >= 5 && paintPts.size() >= 2) {
       if ((e.paint & 1) && !buswayBeside(X, e, paintPts) && !redUnderWider(X, e, paintPts)) {
         const double W = jsMin(3.4, e.width / 2 - 0.5);
-        if (e.oneway) townLane(T, paintPts, e.width / 2 - 0.4 - W / 2, 0.058, W, BUS_RED, town_);
+        if (e.oneway) townLane(T, paintPts, c.profile->traffic.side * (e.width / 2 - 0.4 - W / 2), 0.058, W, BUS_RED, town_);
         else townLane(T, paintPts, 0, 0.058, jsMin(6.6, e.width - 4), BUS_RED, town_);
       }
       if (e.paint & 2) {
         const double W = 1.7;
-        for (double side : e.oneway ? std::vector<double>{-1} : std::vector<double>{-1, 1}) townLane(T, paintPts, side * (e.width / 2 - 0.3 - W / 2), 0.0585, W, BIKE_GREEN, town_);
+        for (double side : e.oneway ? std::vector<double>{-c.profile->traffic.side} : std::vector<double>{-1, 1}) townLane(T, paintPts, side * (e.width / 2 - 0.3 - W / 2), 0.0585, W, BIKE_GREEN, town_);
       }
     }
     if (e.width < 5.4) continue;
@@ -616,7 +618,7 @@ inline void buildMarkings(City& c, TileBuild& T, RoadCtx& X) {
       } else {
         dashedLine(T.markings, pts, 0, 0.063, 0.12, 3, 9);
       }
-      const int bays_ = town_ && !e.bridge && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint) : 0;
+      const int bays_ = town_ && !e.bridge && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;
       if (!X.parisPaint) for (double side : {-1.0, 1.0}) if (!(bays_ & (side < 0 ? 1 : 2))) { dashedLine(T.markings, pts, side * (e.width / 2 - 0.5), 0.063, 0.10, 1, 1); offsetNote(town::EDGE, pts, side * (e.width / 2 - 0.5)); }
       if (town_) townLines(c, T, e, pts, bays_);
     }

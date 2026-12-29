@@ -17,6 +17,7 @@
 #include <vector>
 #include "tune.hpp"
 #include "../word.hpp"
+#include "../traffic/side.hpp"
 #include "jsnum.hpp"
 #include "projection.hpp"
 
@@ -71,6 +72,7 @@ struct RideColumns {
 // edgeList / nodeList are deques: the map graph GROWS as tiles stream in (game.ts:866 addEdges) and the sims hold edge pointers, which a deque's
 // push_back keeps valid (a pruned edge is a tombstone: out of edgeIdx, `id` 0, its arrays freed; see game/map_graph.hpp)
 struct RideGraph {
+  double side = 1;   // +1 traffic keeps right, -1 left (traffic/side.hpp; set by who loads the graph, from the profile)
   std::deque<RideEdge> edgeList;
   IdMap edgeIdx;
   std::deque<Node> nodeList;

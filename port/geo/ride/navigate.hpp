@@ -105,6 +105,8 @@ class Navigator {
 
   const Position& position() const { return pos; }
   double sideOffset() const { return offset; }
+  /** the mapped lane (a cycle track beside the street), metres to the right of the way he looks: baked for traffic that keeps right */
+  double laneMiddle() const { return g->side * edge().lane.value_or(0); }
 
   // :287 Turn round, here, now.
   void turnAround() {
@@ -184,7 +186,7 @@ class Navigator {
   void capHome(std::optional<double> at) { homeCap = at ? std::optional<double>(jsMax(0, *at)) : std::nullopt; }
   // :468
   void nudge(int dir) {
-    if (dir == 0) { manualUntil = 0; offsetTarget = home(); return; }
+    if (dir == 0) { manualUntil = 0; offsetTarget = g->side * home(); return; }
     offsetTarget = jsMax(-maxOffset(), jsMin(maxOffset(), offsetTarget + 1.5 * dir));
     manualUntil = clock + MANUAL_SECONDS;
   }
@@ -341,7 +343,7 @@ class Navigator {
       const double dz = 3 * w * w * (q1.z - q0.z) + 6 * w * u * (q2.z - q1.z) + 3 * u * u * (q3.z - q2.z);
       const double hd = std::atan2(dx, dz);
       const double lean = -j.sign * jsMin(MAX_LEAN, std::atan((speed * speed) / (JOG_LEAN_R * 9.81)));
-      const double off = (shown ? *shown : (edge().lane.value_or(0) + offset)) + easeAt();
+      const double off = (shown ? *shown : (laneMiddle() + offset)) + easeAt();
       return {{point.x + std::cos(hd) * off, point.z - std::sin(hd) * off}, hd, lean};
     }
     const Arc* arc = nullptr;
@@ -359,7 +361,7 @@ class Navigator {
     const double dz = 2 * (1 - u) * (p1.z - p0.z) + 2 * u * (p2.z - p1.z);
     const double lean = -arc->sign * jsMin(MAX_LEAN, std::atan((speed * speed) / (arc->r * 9.81)));
     const double hd = std::atan2(dx, dz);
-    const double off = (shown ? *shown : (edge().lane.value_or(0) + offset)) + easeAt();
+    const double off = (shown ? *shown : (laneMiddle() + offset)) + easeAt();
     return {{point.x + std::cos(hd) * off, point.z - std::sin(hd) * off}, hd, lean};
   }
 
@@ -393,12 +395,12 @@ class Navigator {
 
   double maxOffset() const { return jsMax(0, edge().width / 2 - 0.8); }  // :421
   double home() const { return jsMax(0, jsMin(maxOffset(), edge().width / 2 - 1.2)); }  // :433
-  double lateral() const { return offset + edge().lane.value_or(0); }  // :488
+  double lateral() const { return offset + laneMiddle(); }  // :488
   double restingTarget() const {  // :441
     const Junction j = next();
     const double commit = commitDistance(speed);
     const bool turning = !j.passThrough && (fast ? isCommitted() : j.ahead < 2 * commit + 4);
-    return turning && requested() == Turn::Left ? 0 : jsMin(home(), homeCap ? *homeCap : INFINITY);
+    return turning && requested() == side::acrossTurn<Turn>(g->side) ? 0 : g->side * jsMin(home(), homeCap ? *homeCap : INFINITY);
   }
   double easeAB(double s) const {  // :579
     const RideEdge& e = edge();

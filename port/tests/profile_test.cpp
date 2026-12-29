@@ -20,6 +20,7 @@ static void defaults() {
   expect(f.lampPosts == g.lampPosts && f.boulevardLamps == g.boulevardLamps && f.wallLamps == g.wallLamps && f.benches == g.benches && f.terraces == g.terraces && f.clutter == g.clutter && f.hydrants == g.hydrants && f.bollards.has_value() == g.bollards.has_value(), "default furniture");
   const auto &p = a.pointFurniture, &q = b.pointFurniture;
   expect(p.metro == q.metro && p.fountain == q.fountain && p.kiosk == q.kiosk && p.bikeColour == q.bikeColour && p.busStop == q.busStop && p.callBox == q.callBox && p.bikeShare == q.bikeShare, "default point furniture");
+  expect(a.traffic.side == 1 && b.traffic.side == 1, "default driving side");
   expect(a.water.riverDrop == b.water.riverDrop && a.water.lowerQuays == b.water.lowerQuays, "default water");
   expect(a.buildings.awnings == b.buildings.awnings && a.buildings.historic == b.buildings.historic, "default buildings");
   const auto &r = a.buildings.roofscape, &s = b.buildings.roofscape;

@@ -491,7 +491,7 @@ inline void furnitureS13(City& c, TileBuild& T, FurnitureOut& F) {
         const Arm& a = *ap; if (!a.arrives) continue;
         const Arm* over = nullptr; if (us) for (const Arm* o : drive) if (o != ap && o->ux * a.ux + o->uz * a.uz < -0.85) over = o;
         for (int at = us ? 0 : 1; at < 2; at++) {   // 0 beyond, 1 at the line
-          const double set = (at == 0 ? -1 : 1) * (n.radius + (us ? 1.4 : 1.2)), half = at == 0 && over ? over->half : a.half, kerb = half + n.walk * 0.55;
+          const double set = (at == 0 ? -1 : 1) * (n.radius + (us ? 1.4 : 1.2)), half = at == 0 && over ? over->half : a.half, kerb = (us ? 1 : c.profile->traffic.side) * (half + n.walk * 0.55);   // (the mast arm has no mirrored model: it stays on the right)
           double px = n.at.x + a.ux * set - a.uz * kerb, pz = n.at.z + a.uz * set + a.ux * kerb;
           if (at == 1) if (const auto isle = islands::islandSpot(px, pz)) { px = isle->x; pz = isle->z; }
           if (signalKerb.whyNoFurniture(px, pz, at == 0 ? 0.6 : 0.3) != nullptr) continue;

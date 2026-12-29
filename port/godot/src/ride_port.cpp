@@ -1028,7 +1028,7 @@ void RidePort::_job() {
     }
     if (!std::getenv("GP_KEEPLEGACY")) for (geo::CityData* cd : {&m.rideCity, &m.buildCity}) { auto& o = cd->index.o; o.erase(std::remove_if(o.begin(), o.end(), [](const std::pair<std::string, geo::Json>& kv) { return kv.first == "legacy"; }), o.end()); }
     std::vector<geo::QuayWall>().swap(m.buildCity.quays); decltype(m.buildCity.wallLines)().swap(m.buildCity.wallLines);   // (only the free rider reads them, from rideCity)
-    { geo::ProfTimer pt("loadRide"); m.graph.reset(new geo::ride::RideGraph(geo::ride::loadRide(dir.substr(0, dir.size() - 1)))); }
+    { geo::ProfTimer pt("loadRide"); m.graph.reset(new geo::ride::RideGraph(geo::ride::loadRide(dir.substr(0, dir.size() - 1)))); m.graph->side = m.rideCity.profile->traffic.side; }
     // game.ts:474-487 the ride graph's walks on a model's own paved levels take its levels (region modelWalks, the Trocadero's parvis); the map graph's tiles got theirs as they were read (map/store.ts:77)
     if (m.rideCity.proj) geo::ride::liftRideWalks(*m.graph, m.rideCity.profile->ground.modelWalks, *m.rideCity.proj);
     geo::shoreland::rides(*m.graph, geo::shoreland::fromIndex(m.rideCity.index));   // the ways along the shore stand on the land the tiles have there (shore_land.hpp)
@@ -1054,7 +1054,7 @@ void RidePort::_job() {
       for (int dz = -r0; dz <= r0; dz++) for (int dx = -r0; dx <= r0; dx++) { const TKey k{k0.first + dx, k0.second + dz}; if (m.avail.count(k)) ring.push_back({io ? (double)order[k] : std::hypot(dx, dz), k}); }
       std::sort(ring.begin(), ring.end());
       std::vector<TKey> ks; for (auto& p : ring) ks.push_back(p.second);
-      m.mapGraph.reset(new geo::ride::RideGraph());
+      m.mapGraph.reset(new geo::ride::RideGraph()); m.mapGraph->side = m.rideCity.profile->traffic.side;
       const bool lmLate = std::getenv("GP_LMLATE") && m.ground.landmarksOn;  // (test: landmarks resolved after every start tile is in, as the whole-city load did)
       if (lmLate) m.ground.landmarksOn = false;
       ingestBatch(m, ks, true);
@@ -1500,7 +1500,7 @@ void RidePort::_process(double delta) {
     if (m.trams) {
       m.loop->beforeTraffic = [mp]() { if (mp->trams) { mp->traffic->setTransit(mp->trams->sim().transitBodies); mp->traffic->clearWay = mp->trams->sim().wayAhead; mp->traffic->tramWay = mp->trams->sim().rideWay; if (mp->crowd) mp->crowd->tramWay = mp->trams->sim().rideWay; mp->trams->sim().riderAboard = mp->transit && mp->transit->aboard(); mp->trams->sim().watch = mp->loop->freeStep ? &mp->traffic->watch : nullptr; } };
       // game.ts:1720 life.trackDirection: which way a street track runs, from where it lies in its street (the map graph's edges near the track's middle)
-      mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }); };
+      mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }, mp->mapGraph->side); };
     }
     if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)), m.castF->livesIn(m.rideCity.profile->people); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, m.rideCity.profile->people.helmets, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
     { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, m.rideCity.profile, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() && lk::state().POUR < 0.5 ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }

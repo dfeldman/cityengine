@@ -83,7 +83,7 @@ struct Town {
   std::unique_ptr<ride::Navigator> nav; std::unique_ptr<ride::RiderFrame> frame; std::unique_ptr<sim::Signals> signals; std::unique_ptr<sim::Traffic> traffic; std::unique_ptr<sim::Crowd> crowd; std::unique_ptr<game::GameLoop> loop; std::unique_ptr<ride::FreeRider> rider;
   double streamMs = 0; double watts = 160;
   Town(const std::string& c, int level = 2) : id(c) {
-    tp.install(cd, root, id); cd.setup(root, id); cd.forgets = true; const std::string dir = root + "/public/cities/" + id + "/v3"; rides = ride::loadRide(dir);
+    tp.install(cd, root, id); cd.setup(root, id); cd.forgets = true; const std::string dir = root + "/public/cities/" + id + "/v3"; rides = ride::loadRide(dir); rides.side = map.side = cd.profile->traffic.side;
     if (cd.proj) ride::liftRideWalks(rides, cd.profile->ground.modelWalks, *cd.proj);
     for (auto& t : cd.index["tiles"].a) have.insert({(int)t["tx"].n, (int)t["ty"].n});
     world.reset(new ride::CityFreeWorld([this](double x, double z) { return cd.heightAt(x, z); })); world->walls(cd); if (!std::getenv("NO_SLABS")) ride::roofSlabs(*world, cd);

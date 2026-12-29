@@ -1,6 +1,7 @@
 // profile/traffic.hpp — which cars drive and park here, how they are painted, and how long a delivery may take.
 #pragma once
 #include "read.hpp"
+#include "../traffic/side.hpp"
 
 namespace geo {
 namespace profile {
@@ -16,6 +17,7 @@ struct Taxi {
 };
 
 struct Traffic {
+  double side = 1;                         // "right" 1, "left" -1 (traffic/side.hpp)
   std::vector<CarKind> mix = {{"sedan", 22}, {"hatchback", 18}, {"suv", 12}, {"van", 7}, {"minivan", 7}, {"sedan", 6, "taxi"}};
   int wagons = 2;                          // of twelve saloons, how many are estates
   int refuseTrucks = 9;                    // of twelve plain lorries, how many are refuse or breakdown trucks
@@ -30,6 +32,7 @@ struct Traffic {
 
 inline void parse(Traffic& t, const Json& j) {
   const Json& o = j["traffic"];
+  std::string word = t.side < 0 ? "left" : "right"; take(o, "side", word); t.side = side::sideSign(word);
   if (const Json& m = o["mix"]; m.type == Json::Arr) {
     t.mix.clear();
     for (const Json& r : m.a) if (r.a.size() >= 2) t.mix.push_back({r.a[0].s, (int)r.a[1].n, r.a.size() > 2 ? r.a[2].s : "none"});

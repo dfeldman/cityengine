@@ -43,6 +43,16 @@ Parameter -> profile field. Variant -> style key and a `switch`. Family behaviou
 
 `geo/profile/legacy.hpp` (`isParisLook`, `isSanFranciscoLook`) is the only place that still compares the region's name. It has to disappear: replace its users file by file, never add one. Functions that still take the region as a string (`transit.hpp`, `deliveries.hpp`, `street_entertainers.hpp`, `viewpoints.hpp` ...) are of the same kind.
 
+## Driving side
+`traffic.side` ("right", "left") -> `geo/traffic/side.hpp`. In the simulation a lane, a slot or a swerve is a KERB coordinate (+ towards the kerb one keeps to); `RideGraph::side` (+1, -1), set once from the profile, turns it into metres to the right. City building reads `profile->traffic.side`. Try it: `TUNE_side_DRIVE_SIDE=-1` before any program.
+Follows the side: cars, buses, two-wheelers, cyclists, the rider's own place, turns and who gives way, parked cars' heading, one-way parking side, lane and stop lines, STOP words, painted bus and cycle lanes, road sign posts, Paris signal posts, which way a street track runs.
+Still assumes the right:
+- One-way streets and roundabouts keep the direction of the map (a left-driving city's map is already right; Paris and San Francisco mirrored for a test go round the wrong way).
+- San Francisco's mast-arm signals (the model has no mirror) and the plain signals of other styles (city_furniture.hpp, below the fine ones).
+- The delivery van's sliding door (work_vans.hpp). Not looked at: doors of buses and trams, the driver's seat (carkit), where a bus halts beside its mapped stop.
+- Two-track tram and cable lines whose direction the map gives; bridge_cars.hpp (six lanes of the Golden Gate); lane arrows (a search of city_roads.hpp found none).
+- The faces of the signs themselves (a keep-right arrow, a roundabout's arrows): they come with the sign catalogue.
+
 ## Surfaces to come (design now, so that the refactor leaves room)
 The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike.
 

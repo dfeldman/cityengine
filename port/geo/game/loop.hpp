@@ -321,9 +321,9 @@ class GameLoop {
       const auto room = nav.room();
       const sim::Traffic::Side side = traffic.alongside(*riderNow);
       const double reachL = jsMax(room.left, side.left), reachR = jsMin(room.right, side.right);
-      // (resting door-clear of the parked cars on the right, not in their row: Navigator `capHome`) game.ts:4024
-      const std::optional<double> parkLine = traffic.parkedLine(*riderNow, nav.nudged());
-      nav.capHome(parkLine ? std::optional<double>(nav.nudged() + *parkLine - SIZE_bike_wid() / 2 - DOOR_CLEAR) : std::nullopt);
+      // (resting door-clear of the parked cars on his side, not in their row: Navigator `capHome`) game.ts:4024
+      const std::optional<double> parkLine = traffic.parkedLine(*riderNow, graph.side * nav.nudged());
+      nav.capHome(parkLine ? std::optional<double>(graph.side * nav.nudged() + *parkLine - SIZE_bike_wid() / 2 - DOOR_CLEAR) : std::nullopt);
       const std::optional<double> prev = weaveAt ? std::optional<double>(*weaveAt - nav.nudged()) : std::nullopt;
       weaveShift = traffic.weave(*riderNow, reachL, reachR, nav.preferShift(), prev, cyclistBodies(*riderNow));
       weaveAt = (!weaveShift || std::fabs(*weaveShift) < 0.05) ? std::nullopt : std::optional<double>(nav.nudged() + *weaveShift);

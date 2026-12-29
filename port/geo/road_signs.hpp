@@ -266,8 +266,8 @@ inline Result build(const Catalogue& cat, bool parking, const TileData& own, con
       std::vector<const Face*> stack;
       if (stop4 && face == stop) { if (stop) stack = {stop, allWay}; } else if (face) stack = {face};
       const double ux = jsSin(arm.bearing), uz = jsCos(arm.bearing);
-      // arriving traffic moves along −u; its right is (−uz, ux)
-      const double s = c->radius + JUNCTION_BACK, off = arm.width / 2 + KERB_IN;
+      // arriving traffic moves along −u; its right is (−uz, ux); on the driver's own side (traffic/side.hpp)
+      const double s = c->radius + JUNCTION_BACK, off = graph.side * (arm.width / 2 + KERB_IN);
       post(stop4 ? "stop4" : "stop2", node->at.x + ux * s - uz * off, node->at.z + uz * s + ux * off, ux, uz, stack);
     }
   }
@@ -284,11 +284,11 @@ inline Result build(const Catalogue& cat, bool parking, const TileData& own, con
     if (L < 20) { count["e:short"] += 1; continue; }
     count["e:ok"] += 1;
     if (e.oneway) count["e:oneway"] += 1;
-    const double off = e.width / 2 + KERB_IN;
+    const double off = graph.side * (e.width / 2 + KERB_IN);
     const double endA = jsMax(6, e.width / 2 + 4) + 3;
     const double endB = L - endA;
     if (endB <= endA) continue;
-    /** a post `s` along, on the right of traffic going `dir` (+1 a→b, −1 b→a), facing that traffic */
+    /** a post `s` along, on the kerb side of traffic going `dir` (+1 a→b, −1 b→a), facing that traffic */
     auto facing = [&](const std::string& why, double s, int dir, const std::vector<const Face*>& stack) -> bool {
       const Walker::At p = w.at(s);
       const double tx = p.ux * dir, tz = p.uz * dir;
@@ -298,10 +298,10 @@ inline Result build(const Catalogue& cat, bool parking, const TileData& own, con
     if (e.oneway) {
       if (oneEntry && degA >= 3) facing("oneway", endA, 1, withPlaque(oneEntry, hash(e.id, 3)));
       else if (oneAlong && degA >= 3) {
-        // along the kerb on the right, its face to the road
+        // along the kerb on the driver's side, its face to the road
         const Walker::At p = w.at(endA);
         const XZ travel{p.ux, p.uz};
-        post("oneway", p.x + p.uz * off, p.z - p.ux * off, -p.uz, p.ux, {oneAlong}, &travel);
+        post("oneway", p.x + p.uz * off, p.z - p.ux * off, -p.uz * graph.side, p.ux * graph.side, {oneAlong}, &travel);
       }
       if (oneExit && degB >= 3) facing("noentry", endB, -1, withPlaque(oneExit, hash(e.id, 5)));
     }
