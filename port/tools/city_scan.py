@@ -4,7 +4,7 @@
   path      an id inside a longer string (files, styles)     flag   a variable, field or enum named after a city or its language
   tuned     a constant that exists once for each city        place  a latitude and longitude in one of the cities
   landmark  a landmark builder that switches on the city"""
-import json, os, re
+import glob, json, os, re
 import cpp_text
 
 FOLDERS = ['geo', 'godot/src', 'engine/app', 'engine/src', 'engine/include']
@@ -23,15 +23,21 @@ BOOL_SF = re.compile(r'\bbool sf\b')
 PAIR = re.compile(r'(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})')   # latitude and longitude, in either order
 LIMIT = re.compile(r'\b(?:lat|lon|la|lo)\s*[<>]=?\s*-?\d{2,}\.')
 
-def source(port, name):
-    with open(os.path.join(os.path.dirname(port), 'src', name)) as f:
-        return json.load(f)
+def data(port, pattern):
+    """The JSON files of port/data that match, by the name of the file or of its folder."""
+    out = {}
+    for path in glob.glob(os.path.join(port, 'data', pattern)):
+        with open(path) as f:
+            folder, name = os.path.split(path)
+            out[os.path.basename(folder) if name == 'city.json' else name[:-5]] = json.load(f)
+    return out
 
 
 def ids(port):
-    """Every city and region id there is data for, and the short names."""
-    out = SHORT | {c['id'] for c in source(port, 'cities.json')} | {k for k in source(port, 'city/regions.json') if k != 'default'}
-    return {i for i in out if not i.startswith('_')} - STYLES
+    """Every city and region id there is data for, and the short names. A region that others extend is a family, not a city."""
+    regions = data(port, 'regions/*.json')
+    places = set(regions) - {r.get('extends') for r in regions.values()} - {'default'}
+    return (SHORT | set(data(port, 'cities/*/city.json')) | places) - STYLES
 
 
 def name_pattern(port):
@@ -69,7 +75,7 @@ def kind(text, name, centres, local_sf):
 
 def hits(port):
     name, out = name_pattern(port), []
-    centres = [(c['lat'], c['lon']) for c in source(port, 'cities.json')]
+    centres = [(c['lat'], c['lon']) for c in data(port, 'cities/*/city.json').values()]
     for path in cpp_text.files(port, FOLDERS):
         local_sf = False
         for i, text in enumerate(cpp_text.lines(port, path), 1):
