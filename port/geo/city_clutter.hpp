@@ -719,8 +719,8 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
         placeModel(furniture, streetClockPostM, f.x, 0.15, f.z, heading);
         for (int q = 0; q < 4; q++) {
           const double a = heading + (q * M_PI) / 2;
-          ClockOpts co; co.rim = Rgb{0.12, 0.16, 0.13}; co.out = 0.01;
-          clockFace(furniture, f.x + jsSin(a) * 0.42, 0.15 + 4.1, f.z + jsCos(a) * 0.42, jsSin(a), jsCos(a), 0.36, co);
+          StreetClockOpts co; co.rim = Rgb{0.12, 0.16, 0.13}; co.out = 0.01;
+          streetClockFace(furniture, f.x + jsSin(a) * 0.42, 0.15 + 4.1, f.z + jsCos(a) * 0.42, jsSin(a), jsCos(a), 0.36, co);
         }
         continue;
       }

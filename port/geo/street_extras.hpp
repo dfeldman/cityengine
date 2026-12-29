@@ -98,9 +98,10 @@ inline void streetClockPost(MeshBuilder& out) {  // street-clock.ts:13
   prism(out, 0, 0, 4.8, 5.05, 0.06, 6, GOLD, 0, 0.01);
 }
 inline const Model streetClockPostM{"streetClockPost", [](MeshBuilder& o) { streetClockPost(o); }, false, {}};
-struct ClockOpts { std::optional<Rgb> dial, rim, marks, hands; double out = 0.03; };
+struct StreetClockOpts { std::optional<Rgb> dial, rim, marks, hands; double out = 0.03; };
+// (its own names: landmarks/parts.hpp has a geo::clockFace with other options, and the linker keeps only one of two that are called alike)
 // parts.ts:1597 (its hands request, `out.clocks.push`, is recorded in MeshBuilder::clocks for clocks.hpp)
-inline void clockFace(MeshBuilder& out, double x, double y, double z, double nx, double nz, double r, const ClockOpts& o = {}) {
+inline void streetClockFace(MeshBuilder& out, double x, double y, double z, double nx, double nz, double r, const StreetClockOpts& o = {}) {
   const double L = jsOr1(jsHypot({nx, nz}));
   nx /= L; nz /= L;
   const double tx = -nz, tz = nx;
