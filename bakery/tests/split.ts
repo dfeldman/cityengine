@@ -3,18 +3,26 @@ import { deepStrictEqual as same, ok, throws } from 'node:assert'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { changed, checkOrder, PASSES, RESULT, type Change } from '../lib/bake/city/passes.ts'
-import { startState } from '../lib/bake/city/state.ts'
+import { KIT as CITY } from '../lib/bake/city/passes.ts'
+import { startState, type State } from '../lib/bake/city/state.ts'
+import { KIT as FURNITURE } from '../lib/bake/furniture/passes.ts'
+import { measuredOf, measuredParts } from '../lib/bake/ground-measured/files.ts'
+import { KIT as GROUND } from '../lib/bake/ground-measured/passes.ts'
+import { KIT as NAME_PLATES } from '../lib/bake/name-plates/passes.ts'
+import { changed, checkOrder, type Change, type Kit } from '../lib/bake/passes.ts'
+import { KIT as PLANTS } from '../lib/bake/plants/passes.ts'
+import { KIT as SPORTS } from '../lib/bake/sports-grounds/passes.ts'
+import { KIT as WALLS } from '../lib/bake/walls/passes.ts'
 import { exactText, listText, readList } from '../lib/bake/exact.ts'
 import { groundOf, heightOver } from '../lib/bake/ground.ts'
 import { isNamedPlace, type NamedNode } from '../lib/bake/named-nodes.ts'
 import { namedPlaces } from '../lib/bake/named-places.ts'
-import { cityOf, LISTS, partsOf, type Baked, type ListName } from '../lib/bake/parts.ts'
+import { cityOf, LISTS, partsOf, partText, readPart, type Baked, type ListName } from '../lib/bake/parts.ts'
 import { rideFiles } from '../lib/bake/ride-graphs.ts'
 import { riverLine } from '../lib/bake/river.ts'
 import { cutCity, stampOf } from '../lib/bake/tiles.ts'
 import { GroundModel } from '../../src/map/ground.ts'
-import { waterLevels } from '../../src/city/package.ts'
+import { type CityPackage, waterLevels } from '../../src/city/package.ts'
 import { Terrain } from '../../src/city/terrain.ts'
 import { splitPackage } from '../../src/city/tiles.ts'
 import { writeV3 } from '../../tools/v3-writer.ts'
@@ -44,8 +52,7 @@ const small = (): Baked => ({
       { id: 2, ring: box(260, 80, 20, 20), height: 9, levels: 3, style: 'brick', roof: 'flat', roofHeight: 0, roofColour: [1, 1, 1] },
     ],
     areas: [{ kind: 'water', ring: box(150, 120, 100, 40) }, { kind: 'grass', ring: box(300, 200, 40, 40) }],
-    rails: [], furniture: [], landmarks: [], fringe: [], courts: undefined,
-    trees: [10, 10], plantings: [10, 10, 6, 0, 0],
+    rails: [], fringe: [],
     terrain: { x0: 0, z0: 0, step: STEP, cols: N, rows: N, heights, src: 'made up', resM: 30 },
   } as unknown as Baked['pkg'],
   ground: new GroundModel({
@@ -53,11 +60,17 @@ const small = (): Baked => ({
     fine: { x0: 0, z0: 0, step: STEP, cols: N, rows: N, h: heights.map((h) => h + 1) },
   }),
   zones: [], riverDrop: 0.5, datumRaw: 31.4,
-  namedNodes: [place(4, 'Chez Nous', { amenity: 'cafe', cuisine: 'tea', 'name:zh': '茶' })],
+  handed: {
+    namedNodes: [place(4, 'Chez Nous', { amenity: 'cafe', cuisine: 'tea', 'name:zh': '茶' })],
+    laidStreets: [], namedBuildings: [], sportsWays: [], landmarkWays: [], waterRings: [], mappedTrees: [10, 10], quayWallsFound: undefined,
+  },
 })
-/** all files that `city` and named-places write */
+/** what the steps after `city` make of the small one, but for the named places */
+const LEAVES = { trees: [10, 10], plantings: [10, 10, 6, 0, 0], furniture: [], landmarks: [], walls: undefined, quayWalls: undefined, courts: undefined }
+/** all files that `city` and the steps after it write */
 function written(b: Baked): Map<string, Uint8Array> {
   const files = new Map([...partsOf(b)].map(([f, c]) => [f, bytes(c)]))
+  for (const [k, list] of Object.entries(LEAVES)) files.set(LISTS[k as ListName], bytes(partText(list, k)))
   return files.set(LISTS.pois, bytes(listText(namedPlaces(readList(files.get('named-nodes.json')!), b.pkg.origin, []), 'pois')))
 }
 const reading = (files: Map<string, Uint8Array>) => (f: string): Uint8Array => files.get(f)!
@@ -100,8 +113,9 @@ check('long lists, empty lists, broken lists', () => {
 })
 check('the parts of a city come back; absent stays absent, empty stays empty', () => {
   const b = small(), city = cityOf(reading(written(b)), ALL)
-  for (const k of ALL) if (k !== 'pois') same(city[k], b.pkg[k], k)
+  for (const k of ALL) if (k !== 'pois') same(city[k], (k in LEAVES ? LEAVES : b.pkg as Partial<CityPackage>)[k as 'trees'], k)
   same(city.pois.map((p) => [p.name, p.kind, p.tag]), [['Chez Nous', 'food', 'cafe:tea']])
+  same([readPart(bytes(partText(undefined, 'x'))), readPart(bytes(partText([], 'x'))), readPart(bytes(partText([null], 'x')))], [undefined, [], [null]])
   ok(!('courts' in city) && !('walls' in city) && city.fringe!.length === 0 && Object.is(city.edges[2].heights![2], -0))
   same([city.id, city.seaLevel, city.riverDrop, city.datumRaw, city.start], ['small', null, 0.5, 31.4, { edgeId: 7, s: 0 }])
 })
@@ -128,8 +142,8 @@ check('ground that Int16 cannot hold, or that the package does not have, is an e
 check('the tiles are those of the package itself, and what is in them', () => {
   const b = small(), files = fromParts(b), ground = new Terrain(b.pkg.terrain)
   const [pond] = waterLevels(b.pkg.areas.slice(0, 1), (x, z) => ground.heightAt(x, z), b.riverDrop)
-  const pois = namedPlaces(b.namedNodes, b.pkg.origin, [])
-  const { index, tiles: cut } = splitPackage({ ...b.pkg, pois }, (_, a) => (a.kind === 'water' ? pond : undefined), b.ground.blocks)
+  const pois = namedPlaces(b.handed.namedNodes, b.pkg.origin, [])
+  const { index, tiles: cut } = splitPackage({ ...b.pkg, ...LEAVES, pois }, (_, a) => (a.kind === 'water' ? pond : undefined), b.ground.blocks)
   same([...files], [...laid({ ...index, tiles: [] }, [...cut.values()], (x, z) => b.ground.heightAt(x, z))])
   same([...files.keys()], ['0_0.json', '0_1.json', '1_0.json', '1_1.json', 'index.json', 'terrain.bin'])
   const at = (n: string): Record<string, unknown[]> & { terrain: { step: number } } => JSON.parse(Buffer.from(files.get(n)!).toString())
@@ -167,53 +181,76 @@ check('a river follows the middle of its water between its bridges', () => {
   throws(() => riverLine({ ...pkg, bridges: [] }), /0 bridges/)
 })
 
-// ---- the passes of the step `city`
+check('the measured ground comes back, with lidar and without', () => {
+  const s = {
+    ext: { west: 1, east: 2, south: 3, north: 4 }, fineBox: { south: 1, west: 2, north: 3, east: 4 }, tx0: -40, tz0: -40, cols: 2, rows: 3, fx0: 0, fz0: 0, fcols: 3, frows: 2,
+    skylineGround: [0.1 + 0.2], terrainCredit: 'a survey', heights: [1 / 3, -0, 2, 3, 4, NaN], fine: Float64Array.from([1 / 7, 2, 3, 4, 5, 6]), lidarPosts: Uint8Array.from([1, 0, 0, 1, 1, 0]),
+  } as unknown as State
+  for (const lidarPosts of [s.lidarPosts, null]) {
+    const files = new Map([...measuredParts('small', { ...s, lidarPosts })].map(([f, c]) => [f, bytes(c)]))
+    const { map, given: { inFineGrid, ...given } } = measuredOf(reading(files))
+    same([map, given], ['small', { ...s, lidarPosts }])
+    ok(inFineGrid!(0, 0) && !inFineGrid!(-0.1, 0))
+    files.set('fine.bin', files.get('fine.bin')!.subarray(8))
+    throws(() => measuredOf(reading(files)), /not as long as/)
+  }
+})
+
+// ---- the passes of `city` and of the steps cut out of it
 const BAKERY = join(import.meta.dirname, '..')
 const json = (file: string) => JSON.parse(readFileSync(join(BAKERY, file), 'utf8'))
-const ORDER: string[] = json('steps/city/step.json').params.passes.default
+const KITS: Record<string, Kit> = { 'ground-measured': GROUND, city: CITY, plants: PLANTS, walls: WALLS, furniture: FURNITURE, 'name-plates': NAME_PLATES, 'sports-grounds': SPORTS }
+const orderOf = (step: string): string[] => json(`steps/${step}/step.json`).params.passes.default
+const ORDER = orderOf('city')
 /** `s.field` in the code of a pass */
 const FIELD = String.raw`(?<!(?<!\.\.)\.|[\w$])s\.`
 
-/** what a recipe says to the step city, with what it extends: as runner/recipes.py merges it */
-type City = { passes?: string[]; 'pass-changes'?: Record<string, Change[]> }
-function changesOf(name: string): City {
-  const own = json(`recipes/${name}.json`), city: City = own.params?.city ?? {}, base = own.extends ? changesOf(own.extends) : {}
-  return { ...base, ...city, 'pass-changes': { ...base['pass-changes'], ...city['pass-changes'] } }
+/** what a recipe says to a step, with what it extends: as runner/recipes.py merges it */
+type Said = { passes?: string[]; 'pass-changes'?: Record<string, Change[]> }
+function changesOf(name: string, step: string): Said {
+  const own = json(`recipes/${name}.json`), said: Said = own.params?.[step] ?? {}, base = own.extends ? changesOf(own.extends, step) : {}
+  return { ...base, ...said, 'pass-changes': { ...base['pass-changes'], ...said['pass-changes'] } }
 }
 check('the passes fit together, in the standard order and in every recipe', () => {
-  checkOrder(ORDER)
-  for (const f of readdirSync(join(BAKERY, 'recipes'))) {
-    const own = changesOf(f.replace('.json', ''))
-    try { checkOrder(changed(own.passes ?? ORDER, own['pass-changes'] ?? {})) } catch (e) { throw new Error(`${f}: ${(e as Error).message}`) }
+  for (const [step, kit] of Object.entries(KITS)) {
+    checkOrder(kit, orderOf(step))
+    for (const f of readdirSync(join(BAKERY, 'recipes'))) {
+      const own = changesOf(f.replace('.json', ''), step)
+      try { checkOrder(kit, changed(own.passes ?? orderOf(step), own['pass-changes'] ?? {})) } catch (e) { throw new Error(`${f}, ${step}: ${(e as Error).message}`) }
+    }
   }
 })
 check('the table and the comment on top say what a pass takes and leaves', () => {
-  const files = readdirSync(join(BAKERY, 'lib/bake/city')).filter((f) => !['passes.ts', 'state.ts'].includes(f)).map((f) => f.slice(0, -3))
-  same(files.sort(), Object.keys(PASSES).sort())
-  const fields = new Set<string>([...Object.keys(startState()), ...Object.values(PASSES).flatMap((p) => p.leaves)])   // (some passes have an `s` of their own in a small corner)
-  for (const [name, { takes, leaves }] of Object.entries(PASSES)) {
-    const text = readFileSync(join(BAKERY, `lib/bake/city/${name}.ts`), 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end), code = text.slice(end)
+  const used = new Set<string>()
+  const fields = new Set<string>([...Object.keys(startState()), ...Object.values(KITS).flatMap((k) => [...k.given, ...Object.values(k.passes).flatMap((p) => p.leaves)])])   // (some passes have an `s` of their own in a small corner)
+  for (const [step, kit] of Object.entries(KITS)) for (const [name, { takes, leaves, load }] of Object.entries(kit.passes)) {
+    const file = join(BAKERY, 'lib/bake', step, /import\('(.*)'\)/.exec(String(load))![1])
+    used.add(file)
+    const text = readFileSync(file, 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end), code = text.slice(end)
     const said = (word: string): string[] => (head.match(new RegExp(`\\* ${word}: ([^.]*)\\.`))?.[1] ?? '').split(/[\s,*]+/).filter(Boolean)
     same(said('Takes'), takes, `${name}, comment: takes`)
     same(said('Leaves'), leaves, `${name}, comment: leaves`)
     same([...new Set([...code.matchAll(new RegExp(`${FIELD}(\\w+)`, 'g'))].map((m) => m[1]).filter((f) => fields.has(f)))].sort(), [...takes, ...leaves].sort(), `${name}: all it uses`)
     for (const f of leaves) ok(new RegExp(`^s\\.${f} = `).test(code.slice(code.search(new RegExp(`${FIELD}${f}\\b`)))), `${name} uses ${f} before it sets it`)
   }
+  // (and no pass stands about that no table has)
+  for (const step of Object.keys(KITS)) for (const f of readdirSync(join(BAKERY, 'lib/bake', step))) if (!['passes.ts', 'state.ts', 'files.ts'].includes(f)) ok(used.has(join(BAKERY, 'lib/bake', step, f)), `${step}/${f} is in no table`)
 })
 check('an order that cannot work is an error that says why', () => {
   const some = (...c: unknown[]): string[] => changed(ORDER, { '1-city': c as Change[] })
-  throws(() => checkOrder(some({ after: 'osm', add: ['tress'] })), /there is no pass tress/)
-  throws(() => checkOrder(some({ after: 'osm', add: ['ways'] })), /ways takes proj, which no pass before it leaves \(place leaves it\)[^]*ways is named twice/)
-  throws(() => checkOrder(some({ drop: ['fringe'] })), /package takes fringe, .*\(fringe leaves it\)/)
-  throws(() => checkOrder(some({ drop: ['ground-model'] })), /the finished city takes shipped/)
-  throws(() => checkOrder([]), /the finished city takes pkg/)
+  throws(() => checkOrder(CITY, some({ after: 'osm', add: ['tress'] })), /there is no pass tress/)
+  throws(() => checkOrder(CITY, some({ after: 'osm', add: ['ways'] })), /ways takes proj, which no pass before it leaves \(place leaves it\)[^]*ways is named twice/)
+  throws(() => checkOrder(CITY, some({ drop: ['fringe'] })), /package takes fringe, .*\(fringe leaves it\)/)
+  throws(() => checkOrder(CITY, some({ drop: ['ground-model'] })), /the finished city takes shipped/)
+  throws(() => checkOrder(CITY, []), /the finished city takes ways/)
   throws(() => some({ after: 'nowhere', add: [] }), /there is no pass nowhere in the list/)
-  throws(() => some({ drop: ['trees', 'trees'] }), /there is no pass trees in the list/)
+  throws(() => some({ drop: ['cuts', 'cuts'] }), /there is no pass cuts in the list/)
   for (const bad of [{ add: ['trees'] }, { drop: 'trees' }, { drop: ['trees'], after: 'osm' }, 'trees', null]) throws(() => some(bad), /is none of after\/add, drop, replace\/with/)
-  ok(RESULT.length > 0)
+  throws(() => some({ after: 'survey', add: ['lidar'] }), /there is no pass survey in the list/)   // (it is another step's now)
+  throws(() => checkOrder(PLANTS, ['place', 'trees', 'lidar']), /there is no pass lidar/)
 })
 check('a recipe adds, drops and replaces passes', () => {
   same(changed(['a', 'b', 'c'], { x: [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }] }), ['a', 'x', 'y', 'd', 'e'])
   same(changed(['a'], { '2-map': [{ after: 'x', add: ['y'] }], '1-city': [{ after: 'a', add: ['x'] }] }), ['a', 'x', 'y'])   // (by name: the city's first)
-  checkOrder(changed(ORDER, { x: [{ drop: ['sea-walks'] }] }))
+  checkOrder(CITY, changed(ORDER, { x: [{ drop: ['sea-walks'] }] }))
 })

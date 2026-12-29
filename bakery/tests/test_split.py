@@ -22,9 +22,18 @@ class Split(unittest.TestCase):
         def step(name):
             with open(f"{STEPS}/{name}/step.json", encoding="utf-8") as f:
                 return json.load(f)
-        reads = [{p.removeprefix("product:package/") for p in step(n)["reads"]["package"]} for n in ("tiles", "named-places", "ride-graphs", "river")]
-        self.assertEqual(reads[0] | reads[1], set(step("city")["writes"]))
-        self.assertLess(reads[2] | reads[3], reads[0])
+        with open(f"{os.path.dirname(STEPS)}/recipes/split-standard.json", encoding="utf-8") as f:
+            products = json.load(f)["products"]
+        makes = {product: set(step(steps[-1])["writes"]) for product, steps in products.items()}
+        reads = {product: set() for product in products}
+        for name in ["river", *(s for steps in products.values() for s in steps)]:
+            for given in step(name)["reads"].values():
+                for p in given if isinstance(given, list) else [given]:
+                    if p.startswith("product:"):
+                        product, _, file = p.removeprefix("product:").partition("/")
+                        reads[product] |= {file} if file else makes[product]
+        for product in set(products) - {"map", "ride-graphs"}:   # (those two the game reads)
+            self.assertEqual(reads[product], makes[product], product)
 
 
 if __name__ == "__main__":

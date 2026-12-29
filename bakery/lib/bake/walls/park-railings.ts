@@ -1,13 +1,13 @@
 /**
  * Adds the railings and walls along the parks, and all retaining walls.
  *
- * Takes: proj, areas, pkg.
+ * Takes: proj, areas, walls.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
 import { fencesQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area } from '../rings.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given
@@ -57,14 +57,14 @@ export async function pass(s: State, given: Given): Promise<void> {
     //  and the hill's streets blend into walls and stairs): a stone face from the low ground to the high, render/city.ts
     if (w.tags?.barrier === 'retaining_wall') {
       const h = parseFloat(w.tags.height ?? '')
-      s.pkg.walls!.push({ id: w.id, points: packPoints(pts), railing: 'retaining', ...(h > 0 && h < 40 ? { height: h } : {}) })
+      s.walls.push({ id: w.id, points: packPoints(pts), railing: 'retaining', ...(h > 0 && h < 40 ? { height: h } : {}) })
       retaining++
       continue
     }
     // (most of it along the edge, not a garden fence that merely starts there)
     const along = pts.filter((q) => nearEdge(q.x, q.z)).length
     if (along < Math.max(2, pts.length * 0.6)) continue
-    s.pkg.walls!.push({ id: w.id, points: packPoints(pts), railing: w.tags?.barrier === 'wall' ? 'wall' : 'bars' })
+    s.walls.push({ id: w.id, points: packPoints(pts), railing: w.tags?.barrier === 'wall' ? 'wall' : 'bars' })
     kept++
   }
   console.log(`  ${kept} park railings and walls, ${retaining} retaining walls (of ${fences?.ways.length ?? 0} fences and walls)`)

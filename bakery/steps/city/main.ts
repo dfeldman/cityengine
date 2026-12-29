@@ -1,25 +1,35 @@
-/** The city, finished: lays its downloads where the old bake looks for them, bakes the one map, and writes it out in parts. */
-import { inputs, params, write } from '../../lib/job.ts'
+/**
+ * The city, finished, but for what the steps after it put into it: runs the passes in the order of the recipe on one state, and writes
+ * what they left in parts.
+ *
+ * Two things here are worth explaining because they are not obvious.
+ *
+ * **Streets are split at every shared node**, not kept as whole OSM ways. A way is a mapper's convenience: it
+ * runs through six junctions and changes name halfway. What steering needs is an edge between two junctions,
+ * so that "the next junction" is a real question with a real answer. Splitting is how a pile of ways becomes
+ * a network a rider can be navigated through.
+ *
+ * **The style comes from the tag layer plus the neighbourhood's mix.** streets-gl's `getBuildingParamsFromOSMTags`
+ * reads what the mapper actually said — levels, height, material, roof shape — and `chooseStyle` decides the
+ * rest from the city's own character. Baking it in rather than deciding at runtime means the same building is
+ * the same every session, which is what makes two rides down the same street comparable.
+ */
+import { reader, write } from '../../lib/job.ts'
+import { KIT } from '../../lib/bake/city/passes.ts'
+import { measuredOf } from '../../lib/bake/ground-measured/files.ts'
+import { landmarkClaims } from '../../lib/bake/hand-files.ts'
+import { isNamedPlace } from '../../lib/bake/named-nodes.ts'
 import { partsOf } from '../../lib/bake/parts.ts'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
-import { changed, checkOrder, type Change } from '../../lib/bake/city/passes.ts'
-import type { Params } from '../../lib/bake/city/state.ts'
-import { layDownloads } from './downloads.ts'
+import { run } from '../../lib/bake/run.ts'
 
-const { map, without, passes } = params as { map: string; without: string[]; passes: string[] }
-const order = changed(passes, params['pass-changes'] as Record<string, Change[]>)
-checkOrder(order)
-/** the single places of the city, one file per kind: {"_": what they are, "list": [...]}, or a table of its own */
-const cities = inputs.fixes && resolve(inputs.fixes, 'cities')
-const fixes = <T>(name: string): T | undefined => {
-  const file = cities && existsSync(cities) ? readdirSync(cities).map((c) => resolve(cities, c, 'fixes', `${name}.json`)).find((f) => existsSync(f)) : undefined
-  if (!file) return undefined
-  const all = JSON.parse(readFileSync(file, 'utf8'))
-  return all.list ?? all
-}
-layDownloads(inputs, map, without)
-// (after that: the modules it imports look at tools/cache as soon as they are read)
-const { bake } = await import('./bake.ts')
-const { city } = await import('../../../tools/cities.ts')
-for (const [file, content] of partsOf(await bake(city(map), order, params as unknown as Params, fixes))) write(file, content)
+const { map, given } = measuredOf(reader('ground'))
+const s = await run(KIT, map, given)
+const claimed = landmarkClaims(s.pkg.region ?? map), SPORTS = new Set(['pitch', 'playground', 'sports_centre', 'stadium'])
+for (const [file, content] of partsOf({
+  pkg: s.pkg, ground: s.shipped, zones: s.zones, riverDrop: s.streetRegion.riverDrop ?? 0, datumRaw: s.datumRaw,
+  handed: {
+    namedNodes: s.nodes.filter(isNamedPlace), laidStreets: s.laidStreets, namedBuildings: s.named,
+    sportsWays: s.areaWays.filter((w) => SPORTS.has(w.tags.leisure)), landmarkWays: s.ways.filter((w) => claimed.has(w.id)),
+    waterRings: s.waterBodies.map(({ ring }) => ({ ring })), mappedTrees: s.trees, quayWallsFound: s.quayWalls,
+  },
+})) write(file, content)

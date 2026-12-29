@@ -7,10 +7,12 @@ import { groundOf, heightOver } from '../../lib/bake/ground.ts'
 import { cityOf } from '../../lib/bake/parts.ts'
 import { cutCity, stampOf, TILE_LISTS } from '../../lib/bake/tiles.ts'
 import { writeV3 } from '../../../tools/v3-writer.ts'
+import type { CityPackage } from '../../../src/city/package.ts'
 import type { LocalZone } from '../../../src/map/zones.ts'
 
-const read = reader('package', 'named-places')
-const city = cityOf(read, TILE_LISTS), ground = groundOf(read('terrain.json'), read('coarse.bin'), read('blocks.bin'))
+const read = reader('package', 'named-places', 'plants', 'walls', 'furniture', 'name-plates', 'sports-grounds')
+const garden = JSON.parse(new TextDecoder().decode(read('garden.json'))) as CityPackage['garden'] | null
+const city = { ...cityOf(read, TILE_LISTS), ...(garden ? { garden } : {}) }, ground = groundOf(read('terrain.json'), read('coarse.bin'), read('blocks.bin'))
 const { index, tiles } = cutCity(city, ground)
 const { index: made, stats } = writeV3(out, index, tiles, { raw: heightOver(ground), zones: readList<LocalZone>(read('zones.json')), datumMsl: city.datumRaw, bake: '' })
 if (stats.belowFloor) throw new Error(`${stats.belowFloor} heights at or below zFloor, where they would read as "no height"`)

@@ -1,7 +1,7 @@
 {
   "name": "named-places",
   "does": "The named shops, cafés, sights and services, for the signs over their doors.",
-  "reads": {"package": ["product:package/city.json", "product:package/absent.json", "product:package/named-nodes.json"]},
+  "reads": {"package": ["product:package/city.json", "product:package/named-nodes.json"]},
   "writes": ["pois.json"],
   "run": ["node", "--experimental-strip-types", "main.ts"],
   "code": ["imports:main.ts"]

@@ -19,7 +19,19 @@ After every cut `tools/bake.ts` is not touched: the code is **copied into `baker
 
 **The edge of the step in A**: `bake()` for one city, without audit and far city. The far city, the audits, `where.json` and the city list are steps of their own; Blender's signs are made assets. The bake ID and date are not known inside a step: they are written by the runner's record, and the step puts fixed values. Every switch from the environment keeps its default as a named constant or parameter. A missing download, also one that is "less data" or silent today, is an error unless the recipe says the map has none. The two city-data fetchers for San Francisco keep a short answer for good after failed requests: check those two downloads for completeness before they are pinned.
 
-**B as it stands** (split recipes; `standard.json` still has the old step): `city` writes the finished city in parts (`bakery/lib/bake/parts.ts` lists them), and `named-places` (the first leaf of C), `tiles`, `ride-graphs` and `river` read only the parts they need. A list that becomes a leaf's own moves from `city` to `LEAVES` in parts.ts, and what the leaf needs is handed on as candidates, before any choice is made (`named-nodes.json`).
+**B as it stands** (split recipes; `standard.json` still has the old step): `city` writes the finished city in parts (`bakery/lib/bake/parts.ts` lists them), and `named-places` (the first leaf of C), `tiles`, `ride-graphs` and `river` read only the parts they need. A list that becomes a leaf's own moves from `city` to `LEAVES` in parts.ts, and what the leaf needs is handed on as candidates, before any choice is made (`HANDED`).
+
+**C as it stands**: `ground-measured` (elevation tiles, lidar where the recipe adds it) comes before `city`; `plants`, `walls`, `furniture`, `name-plates` and `sports-grounds` after it, `tiles` reads them all. Each is a list of passes like `city`, with its own table (`bakery/lib/bake/<step>/passes.ts`) and its own `pass-changes`: a change for a pass that moved goes to the step that has it now. The name of the map stands only at `ground-measured`; the others get it from their files. A new source of heights is a step that writes the same four files (`ground-measured/files.ts`).
+
+What the leaves choose from is `HANDED` in parts.ts. Furniture and name plates stand by the streets as they were in mid-bake (`laid-streets.json`), not as they ship: later passes move streets under and over the ground. `furniture` narrows the roads of parks on its own copy, with the same pass `park-roads` that `city` has.
+
+Still in `city`, and why:
+- `bridge-outlines`: the level of a lid comes from the streets on it, and `bridges-cleared` then takes buildings away and lifts footways: it is in the middle of streets and buildings, not after them.
+- `fringe`: needs `withLevels`, a function over the records, the neighbours' storeys and the rules for styles. It can go when buildings are a step (cut D).
+- `start`: builds the ride graph of the streets in mid-bake, with every field they have. It can go when it may use the streets that ship: another start on some maps, so a change to be agreed.
+- finding the quay walls (`package`): the walls are asked from functions (`quayWallsOf`, the deck zones). Only the openings where a road goes through are in `walls`.
+
+One order is different: a map of a city with bike ramps but without the river's band laid the ramps after the trees; now trees see them. No test area has such a ramp.
 
 ## Where code goes
 
@@ -41,9 +53,9 @@ JSON files, one per kind of thing: `edges.json`, `buildings.json`, `areas.json`,
 
 Its passes share too much to pass through files: sets of edge objects, a ground that is a chain of functions. So the step holds them in one `State`, each pass is a file `bakery/lib/bake/levels/<pass>.ts` with one function `(state, params) => void` and a comment on what it changes, and **the recipe lists the passes in order**:
 
-    "params": {"city": {"pass-changes": {"1-city": [{"after": "survey", "add": ["lidar"]}, ...]}}}
+    "params": {"city": {"pass-changes": {"1-city": [{"after": "bridges", "add": ["listed-walkways"]}, ...]}}}
 
-As it stands (cut F): the whole of `city` is passes (`bakery/lib/bake/city/`, table in `passes.ts`). The standard list is what every city needs. A city's recipe adds, drops or replaces under the name `1-city`, a small map of it under `2-map`; lists are applied in the order of their names, and recipes merge by name, so a map keeps what its city has. What a city's pass fills is there from the start, empty (`startState` in `state.ts`): any such pass can be left out. No pass asks where it is; what differs is a pass, a parameter (`step.json`) or data (`port/data/cities/<city>/fixes/`).
+As it stands (cut F): the whole of `city` is passes (`bakery/lib/bake/city/`, table in its `passes.ts`, rules in `bakery/lib/bake/passes.ts`). The standard list is what every city needs. A city's recipe adds, drops or replaces under the name `1-city`, a small map of it under `2-map`; lists are applied in the order of their names, and recipes merge by name, so a map keeps what its city has. What a city's pass fills is there from the start, empty (`startState` in `state.ts`): any such pass can be left out. No pass asks where it is; what differs is a pass, a parameter (`step.json`) or data (`port/data/cities/<city>/fixes/`).
 
 Left for later: tables of single places in `tools/` (authored ways, closed bridges, bike ramps, deck profiles, garden plans) that are looked up by the region's name, landmarks and zones by region, and `bakery/lib/bake/old-tools.ts`, which gives modules with a city in their names other names.
 

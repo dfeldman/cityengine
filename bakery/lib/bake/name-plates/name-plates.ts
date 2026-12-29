@@ -7,7 +7,7 @@
 import { frontageOf, totemPoint } from '../../../../src/city/landmark-place.ts'
 import { landmarkKind, score } from '../../../../tools/landmark-rank.ts'
 import { centroidOf } from '../rings.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 /** How many landmark name plates a city gets: the cells in the plate texture (render/signs.ts). */
 const LANDMARK_CAP = 256

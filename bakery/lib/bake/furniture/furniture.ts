@@ -1,29 +1,19 @@
 /**
- * Places the street furniture and the mapped trees, clears it out of parks with rules of their own, narrows the park ways, and
- * moves what stands in the road onto the pavement. Replaces some streets by changed copies.
+ * Places the street furniture, clears it out of parks with rules of their own, and moves what stands in the road onto the pavement.
  *
- * Takes: ways, nodes, proj, reg, kept, roundabouts, areas, waterBodies.
- * Leaves: furniture, trees.
+ * Takes: ways, proj, reg, kept, roundabouts, areas, waterBodies.
+ * Leaves: furniture.
  */
 import { Carriageways } from '../../../../src/city/carriageways.ts'
 import type { PackedFurniture } from '../../../../src/city/package.ts'
-import { cityParkMask, parkEdge, roadFix } from '../../../../src/city/park-area.ts'
+import { cityParkMask } from '../../../../src/city/park-area.ts'
 import { furnitureQuery } from '../../../../tools/overpass.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
+import { PARK_RING_M2 } from '../park-rings.ts'
 import { area, pointInRing } from '../rings.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 import { type KindRule, fits } from '../kind-rules.ts'
-
-/*
- * How big a `park`/`wood` polygon has to be before the bake treats it as open country: four hectares, a
- * 200 m square. Deliberately far above the per-TILE threshold the renderer uses (10 000 m², `default.park.
- * minPieceM2`), and for a different reason — a tile holds a clipped fragment and asks "how much of me is
- * park", while the bake holds whole polygons and asks "is this thing a park at all". Golden Gate Park is
- * 4.1 km², the Presidio 6 km², and a residential square is a few hundred square metres, so nothing lives
- * anywhere near this line.
- */
-const PARK_RING_M2 = 40000
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less, fixes } = given
@@ -113,46 +103,10 @@ export async function pass(s: State, given: Given): Promise<void> {
       + `${count('bikeparking')} bike parkings, ${count('motoparking')} two-wheeler parkings`)
   }
 
-  s.trees = s.nodes.filter((n) => n.tags.natural === 'tree')
-    .flatMap((n) => { const p = s.proj.toLocal(n); return [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10] })
-  console.log(`  ${s.areas.length} areas, ${s.trees.length / 2} mapped trees`)
-
-  /*
-   * ---- OPEN COUNTRY, AT SOURCE (docs/PARKS.md; BUGS.md #201, #202).
-   *
-   * The park already has its own rendering path (`src/city/park-area.ts`), applied per tile as it streams
-   * in, and it will stay: it is what makes the rule true of a package baked before the rule existed. But a
-   * package that ships a sixteen-metre carriageway with 3.8 m of pavement either side through the middle of
-   * Golden Gate Park is shipping a wrong answer and asking the renderer to correct it every time, and every
-   * other consumer of the package — the ride graph built four lines below, the audits, anything written
-   * later — reads the wrong number. So the SAME functions run here, over the whole city, and the bake emits
-   * what the place actually is.
-   *
-   * Why the same functions and not a second implementation of the rule: two copies of "how wide is a park
-   * road" drift, and the drift is invisible until somebody stands in a square and cannot say which layer is
-   * lying. `parkEdge` is imported, not reimplemented; the photographed corrections in `park-roads.json` are
-   * read by it, so a row added to that table corrects the bake and the renderer together.
-   *
-   * The mask is per RING here rather than per tile (`cityParkMask`), because a bake holds whole parks.
-   */
+  // ---- none in open country, whose roads the pass park-roads has narrowed
   {
-    const style = s.reg.park
     const mask = cityParkMask(s.areas, PARK_RING_M2)
     if (mask) {
-      const midIn = (points: number[]): boolean => {
-        const i = ((points.length / 2) >> 1) * 2
-        return mask(points[i], points[i + 1])
-      }
-      let touched = 0
-      let fixed = 0
-      for (let i = 0; i < s.kept.length; i++) {
-        if (!midIn(s.kept[i].points)) continue
-        if (roadFix(s.kept[i])) fixed++
-        // `park` is a per-tile render-time flag by contract (city/package.ts) and is not baked into the file
-        const { park: _park, ...e } = parkEdge(s.kept[i], style)
-        s.kept[i] = e
-        touched++
-      }
       /*
        * And the furniture. The owner counted *"thousands of parking meters"* in the park — those are
        * procedural and are already gone with the pavements — but what IS baked here is stop signs, bus
@@ -160,7 +114,7 @@ export async function pass(s: State, given: Given): Promise<void> {
        * "unless something says otherwise" half of the inverted default, and it is the region's list, not
        * this file's.
        */
-      const keep = new Set(style.keepFurniture)
+      const keep = new Set(s.reg.park.keepFurniture)
       const before = s.furniture.length
       /*
        * SIGNALS ARE LEFT IN, and that is not an oversight. A `highway=traffic_signals` node is not drawn
@@ -173,8 +127,7 @@ export async function pass(s: State, given: Given): Promise<void> {
       const outside = s.furniture.filter((f) => keep.has(f.kind) || f.kind === 'signals' || !mask(f.x, f.z))
       s.furniture.length = 0
       for (const f of outside) s.furniture.push(f)
-      console.log(`  open country: ${touched} ways restyled at source (${fixed} from a photographed row in `
-        + `city/park-roads.json), ${before - outside.length} pieces of street furniture dropped inside it`)
+      console.log(`  open country: ${before - outside.length} pieces of street furniture dropped inside it`)
     }
   }
 

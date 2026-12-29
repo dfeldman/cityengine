@@ -1,0 +1,14 @@
+{
+  "name": "name-plates",
+  "does": "The names on the buildings that matter most, on the wall to the street or on a post.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/laid-streets.json", "product:package/named-buildings.json"]
+  },
+  "writes": ["landmarks.json"],
+  "params": {
+    "passes": {"type": "list", "default": ["name-plates"], "does": "its passes in order (bakery/lib/bake/name-plates/passes.ts)"},
+    "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}

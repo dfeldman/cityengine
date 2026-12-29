@@ -2,7 +2,7 @@
   "name": "river",
   "does": "The middle line of the river, for the boats that move on it.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/absent.json", "product:package/areas.json", "product:package/bridges.json"]
+    "package": ["product:package/city.json", "product:package/areas.json", "product:package/bridges.json"]
   },
   "writes": ["river.json"],
   "params": {

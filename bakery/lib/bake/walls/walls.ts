@@ -1,12 +1,13 @@
 /**
- * Adds the retaining walls and the railings of parks to the package.
+ * Adds the retaining walls and the railings of parks.
  *
- * Takes: proj, pkg.
+ * Takes: proj.
+ * Leaves: walls.
  */
 import { type CityPackage, packPoints } from '../../../../src/city/package.ts'
 import { wallsQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given
@@ -28,7 +29,7 @@ export async function pass(s: State, given: Given): Promise<void> {
       const pts = w.geometry.map((g) => s.proj.toLocal(g))
       walls.push({ id: w.id, points: packPoints(pts), ...(w.tags?.barrier === 'seawall' ? { sea: true as const } : {}) })
     }
-    s.pkg.walls = walls
+    s.walls = walls
     console.log(`  ${walls.length} retaining/sea walls`)
   }
 }

@@ -1,1 +1,1 @@
-{"extends": "split-paris-centre", "params": {"city": {"map": "cite-mini"}}}
+{"extends": "split-paris-centre", "params": {"ground-measured": {"map": "cite-mini"}}}

@@ -1,7 +1,7 @@
 /**
- * Lays the gardens planted by hand: hedges, beds and rows of trees. Adds the garden to the package.
+ * Lays the gardens planted by hand: hedges, beds and rows of trees. Leaves the garden.
  *
- * Takes: proj, gardenRows, gardenClears, pkg.
+ * Takes: proj, kept, areas, gardenRows, gardenClears, garden.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { inside } from '../../../../src/city/park-planting.ts'
@@ -10,7 +10,7 @@ import { detailTest } from '../../../../tools/detail.ts'
 import { bakeGardens, rowPoints } from '../../../../tools/gardens/index.ts'
 import { gardenPartsQuery } from '../../../../tools/overpass.ts'
 import { overpassDetail } from '../osm-fetch.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {
   const { spec, less } = given
@@ -25,10 +25,10 @@ export async function pass(s: State, given: Given): Promise<void> {
   })
   const OPEN = new Set(['water', 'grass', 'paved', 'pitch'])
   const g = bakeGardens(got?.ways ?? [], (q) => s.proj.toLocal(q), {
-    ways: s.pkg.edges.map((e) => ({ points: unpackPoints(e.points), half: e.width / 2, kind: e.kind, bridge: e.bridge, tunnel: e.tunnel })),
-    open: s.pkg.areas.filter((a) => OPEN.has(a.kind)).map((a) => unpackPoints(a.ring)),
+    ways: s.kept.map((e) => ({ points: unpackPoints(e.points), half: e.width / 2, kind: e.kind, bridge: e.bridge, tunnel: e.tunnel })),
+    open: s.areas.filter((a) => OPEN.has(a.kind)).map((a) => unpackPoints(a.ring)),
   })
-  s.pkg.garden = g.garden
+  s.garden = g.garden
   s.gardenClears = g.clearMapped
   // (the hand-traced plans are the river city-wide: only those where the city is modelled, so a test area elsewhere has none)
   const planIn = detailTest(spec)

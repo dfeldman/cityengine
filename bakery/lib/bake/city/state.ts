@@ -1,6 +1,6 @@
 /**
- * What the passes of a city's bake hand on: each takes what earlier ones left here, changes some of it, and leaves something new.
- * Every pass says on top what it takes and leaves; passes.ts has the same as a table, which is checked before anything runs.
+ * What the passes of a city's bake hand on, in the step `city` and in those cut out of it, each with a few of these fields: each takes what earlier ones left here, changes some of it, and leaves something new.
+ * Every pass says on top what it takes and leaves; each step's passes.ts has the same as a table, which is checked before anything runs.
  * A field that a pass has not left yet is not there at all. Lists share their objects: a street in `kept` is the one in `edges`.
  */
 import type { Classifier } from '../../../../src/city/building-types.ts'
@@ -16,7 +16,6 @@ import type { CitySpec } from '../../../../tools/cities.ts'
 import type { DeckZone } from '../../../../tools/deck-zones.ts'
 import type { Bbox, OsmNode, OsmRelation, OsmWay } from '../../../../tools/overpass.ts'
 import type { ParcelFacts } from '../../../../tools/sf-parcels.ts'
-import type { Elevation } from '../../../../tools/terrarium.ts'
 import type { LidSlab } from '../../../../tools/tunnels.ts'
 import type { Baked } from '../parts.ts'
 
@@ -171,8 +170,10 @@ export type State = {
   /** tracks under the ground */
   buriedRails: { points: number[] }[]
   // ---- the two grids of the ground
-  /** the elevation tiles */
-  elevation: Elevation
+  /** the height of the ground under each far landmark of the skyline, above the sea */
+  skylineGround: number[]
+  /** whom the elevation tiles are to be credited to */
+  terrainCredit: string
   /** the box of the fine grid */
   fineBox: Bbox
   /** the coarse grid's first post, x */
@@ -276,6 +277,16 @@ export type State = {
   fringe: PackedFringe[]
   /** street furniture */
   furniture: PackedFurniture[]
+  /** the streets as they were laid, before what stands on them and under them moved them; without heights */
+  laidStreets: PackedEdge[]
+  /** the quay walls; undefined where the city has none */
+  quayWalls: QuayWall[] | undefined
+  /** retaining walls, sea walls and the railings of parks */
+  walls: NonNullable<CityPackage['walls']>
+  /** hedges, beds and clipped yews */
+  garden: CityPackage['garden']
+  /** every tree, five numbers each (packPlantings) */
+  plantings: number[]
   /** the mapped trees, x and z in turn */
   trees: number[]
   /** the street trees of the city's register */
@@ -307,6 +318,7 @@ export const startState = () => ({
   stepSkipRings: [],
   earlyRamps: false,
   streetTrees: undefined,
+  garden: undefined,
   gardenRows: [],
   gardenClears: [],
 } satisfies Partial<State>)

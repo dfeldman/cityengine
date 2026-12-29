@@ -2,7 +2,7 @@
   "name": "ride-graphs",
   "does": "Which ways can be ridden or run, how they join, and the lines along them.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/absent.json", "product:package/edges.json", "product:package/buildings.json", "product:package/terrain.json", "product:package/coarse.bin"]
+    "package": ["product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/terrain.json", "product:package/coarse.bin"]
   },
   "writes": ["ride-bike.json", "ride-bike.bin", "ride-bike.side.json", "ride-run.json", "ride-run.bin", "ride-run.side.json"],
   "params": {

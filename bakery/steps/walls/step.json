@@ -1,0 +1,16 @@
+{
+  "name": "walls",
+  "does": "Retaining walls, sea walls, the railings of parks, and the quay walls with openings where a road goes through.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/edges.json", "product:package/areas.json", "product:package/quay-walls-found.json"],
+    "osm": "source:osm/{map}/**"
+  },
+  "writes": ["walls.json", "quay-walls.json"],
+  "params": {
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
+    "passes": {"type": "list", "default": ["place", "walls", "quay-openings"], "does": "its passes in order (bakery/lib/bake/walls/passes.ts)"},
+    "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}

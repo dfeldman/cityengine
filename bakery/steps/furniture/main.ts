@@ -1,0 +1,17 @@
+/** Places the street furniture beside the streets as they were laid. */
+import { reader, write } from '../../lib/job.ts'
+import type { PackedEdge } from '../../../src/city/package.ts'
+import { region } from '../../../src/city/region.ts'
+import type { OsmWay } from '../../../tools/overpass.ts'
+import type { State } from '../../lib/bake/city/state.ts'
+import { readList } from '../../lib/bake/exact.ts'
+import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'
+import { KIT } from '../../lib/bake/furniture/passes.ts'
+import { run } from '../../lib/bake/run.ts'
+
+const read = reader('package'), city = cityOf(read, ['areas'])
+const s = await run(KIT, city.id, {
+  reg: region(city.region), kept: readList<PackedEdge>(read(HANDED.laidStreets)), roundabouts: city.roundabouts ?? [], areas: city.areas,
+  ways: readList<OsmWay>(read(HANDED.landmarkWays)), waterBodies: readList<State['waterBodies'][number]>(read(HANDED.waterRings)),
+})
+write(LISTS.furniture, partText(s.furniture, 'furniture'))

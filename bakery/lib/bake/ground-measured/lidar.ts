@@ -4,7 +4,7 @@
  * Takes: proj, fineBox, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, heights, fine, lidarPosts.
  */
 import { FINE_STEP, STEP } from '../sizes.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 export async function pass(s: State, _given: Given): Promise<void> {
   /*

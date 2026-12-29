@@ -6,7 +6,7 @@
  */
 import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../../../../src/city/sports.ts'
 import { pointInRing } from '../rings.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 export function pass(s: State, given: Given): void {
   const { fixes } = given

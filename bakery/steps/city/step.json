@@ -1,28 +1,27 @@
 {
   "name": "city",
-  "does": "The finished city, before it is cut into tiles, in one file per kind of thing: the old bake without its tail (plans/bake-refactor/SPLIT.md, cut B; bakery/lib/bake/parts.ts).",
+  "does": "Streets, buildings, areas, rails and the ground under them, in one file per kind of thing (bakery/lib/bake/parts.ts), and what the steps after it need to put plants, walls, furniture and names there.",
   "reads": {
     "osm": "source:osm/{map}/**",
-    "terrain-tiles": "source:terrain-tiles/{map}/**",
+    "ground": "product:measured",
     "ign-lidar": "source:ign-lidar/{map}/**?",
     "bdtopo": "source:bdtopo/{map}/**?",
     "apur": "source:apur/{map}/**?",
     "sf-property-roll": "source:sf-property-roll/{map}/**?",
-    "sf-street-trees": "source:sf-street-trees/{map}/**?",
     "usgs-lidar": "source:usgs-lidar/{map}/**?",
     "fixes": "data:cities/{data}/fixes/*.json?"
   },
-  "writes": ["city.json", "absent.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "trees.json", "plantings.json", "named-nodes.json", "furniture.json", "landmarks.json", "courts.json", "fringe.json", "boats.json", "bridges.json", "walls.json", "quay-walls.json"],
+  "writes": ["city.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "fringe.json", "boats.json", "bridges.json",
+             "named-nodes.json", "laid-streets.json", "named-buildings.json", "sports-ways.json", "landmark-ways.json", "water-rings.json", "mapped-trees.json", "quay-walls-found.json"],
   "params": {
-    "map": {"type": "string", "default": "", "does": "which map of tools/cities.ts"},
-    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (bakery/lib/bake/downloads.ts)"},
     "passes": {"type": "list", "does": "the passes that make a city from OSM and elevation tiles alone, in order (bakery/lib/bake/city/passes.ts); a recipe says only what is different, in pass-changes", "default": [
       "osm", "place", "ways", "building-outlines", "streets", "building-records", "buildings", "street-widths", "main-road-widths", "areas",
-      "sports-grounds", "sea-and-squares", "relations", "buildings-checked", "passages", "rails", "survey", "bare-earth", "relief", "hand-levels",
+      "sea-and-squares", "relations", "buildings-checked", "passages", "rails", "bare-earth", "relief", "hand-levels",
       "water-beds", "datum", "sea-bed", "coarse-ground", "fine-tiles", "ground-model", "street-heights", "junctions", "water-levels", "covers",
-      "bridges", "deck-ends", "sea-walks", "tunnels", "sunk-tunnel-mouths", "bridge-models", "cuts", "rail-levels", "laid-walks", "name-plates",
-      "fringe", "furniture", "surface-ways", "start", "buildings-inside-others", "floating-parts", "deck-zones", "trench-walls", "package", "walls",
-      "bridge-outlines", "trees", "last-edits"
+      "bridges", "deck-ends", "sea-walks", "tunnels", "sunk-tunnel-mouths", "bridge-models", "cuts", "rail-levels", "laid-walks", "laid-streets",
+      "fringe", "mapped-trees", "park-roads", "surface-ways", "start", "buildings-inside-others", "floating-parts", "deck-zones", "trench-walls", "package",
+      "bridge-outlines", "last-edits"
     ]},
     "pass-changes": {"type": "object", "default": {}, "does": "{\"1-city\": [changes], \"2-map\": [changes]}: what this recipe has otherwise, applied in the order of the names, so that a small map adds to its city. A change: {after, add: []}, {drop: []}, {replace, with: []}"},
     "raised-approaches": {"type": "boolean", "default": false, "does": "bridges may be higher than the streets at their ends: the streets climb to the deck, and a deck stands clear of a motorway under it"},
@@ -32,12 +31,11 @@
     "storeys-from-records-in": {"type": "list", "default": [], "does": "districts (districtOf) where the storeys in the records count for more than the guess from the neighbours"},
     "paving-stones-are-setts": {"type": "boolean", "default": false, "does": "streets that OSM gives as paving_stones are laid in setts, not in slabs"},
     "cobbled-service-roads": {"type": "string", "default": "", "does": "regular expression: service roads with such a name are cobbled whatever OSM says"},
-    "trees-per-km2": {"type": "number", "default": 1000, "does": "how many trees the map may have for each km2"},
     "islands": {"type": "string", "default": "", "does": "file with traffic islands drawn by hand, from the top of the checkout; empty: none"},
     "ponds": {"type": "string", "default": "", "does": "file with ponds drawn by hand; empty: none"}
   },
   "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
   "_code": "The last lines are hand-written data the old code reads as it goes. *[!e].json: all but <region>.where.json, which is made from the tiles.",
-  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json", "repo:data/trees/*.json"],
+  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json"],
   "packages": ["polygon-clipping", "pngjs"]
 }

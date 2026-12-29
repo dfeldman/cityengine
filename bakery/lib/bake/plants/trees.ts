@@ -1,8 +1,8 @@
 /**
- * Decides every tree of the city: the city's register, zones, parks, streets, rows and those planted by hand. Writes trees and
- * plantings into the package.
+ * Decides every tree of the city: the city's register, zones, parks, streets, rows and those planted by hand. Changes trees.
  *
- * Takes: proj, zones, streetTrees, gardenRows, gardenClears, pkg.
+ * Takes: proj, kept, buildings, areas, zones, trees, streetTrees, gardenRows, gardenClears, garden.
+ * Leaves: plantings.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { inside } from '../../../../src/city/park-planting.ts'
@@ -10,8 +10,8 @@ import { MIN_SPACING, type PlantReport, TREE_CAP, newPlantReport, packPlantings,
 import { PlantZones } from '../../../../src/city/zone-planting.ts'
 import { extentOf } from '../../../../tools/cities.ts'
 import { detailKm2, regionsOf } from '../../../../tools/detail.ts'
-import { handTreesOf } from '../hand-files.ts'
-import type { Given, State } from './state.ts'
+import { handTreesOf } from '../hand-trees.ts'
+import type { Given, State } from '../city/state.ts'
 
 /** One line for the planting, and a second for what it turned away. */
 function logPlanting(n: number, r: PlantReport, zoneCount: number, cap: number, km2: number): void {
@@ -45,15 +45,15 @@ export function pass(s: State, given: Given): void {
   // the register's own tree stands where it stands, and a row only fills what it has not got
   if (s.gardenClears.length) {
     const kept: number[] = []
-    for (let i = 0; i < s.pkg.trees.length; i += 2) if (!s.gardenClears.some((r) => inside(r, s.pkg.trees[i], s.pkg.trees[i + 1]))) kept.push(s.pkg.trees[i], s.pkg.trees[i + 1])
-    s.pkg.trees = kept
+    for (let i = 0; i < s.trees.length; i += 2) if (!s.gardenClears.some((r) => inside(r, s.trees[i], s.trees[i + 1]))) kept.push(s.trees[i], s.trees[i + 1])
+    s.trees = kept
   }
   let underDeck: (x: number, z: number) => boolean = () => false
   // no tree grows through a bridge (owner, 2026-11-07: "a stray tree going right through the bridge", Pont National 48.828518, 2.387919):
   // none within a deck way's half-width + TREE_DECK_PAD (a crown's reach) of it, filed by 20 m cell
   {
     const TREE_DECK_PAD = 4, C = 20, segs = new Map<string, [number, number, number, number, number][]>()
-    for (const e of s.pkg.edges) {
+    for (const e of s.kept) {
       if (!e.bridge) continue
       const r = (e.width ?? 6) / 2 + TREE_DECK_PAD
       for (let i = 2; i < e.points.length; i += 2) {
@@ -69,16 +69,16 @@ export function pass(s: State, given: Given): void {
       return Math.hypot(ax + dx * t - x, az + dz * t - z) < r
     })
     const kept: number[] = []
-    for (let i = 0; i < s.pkg.trees.length; i += 2) if (!underDeck(s.pkg.trees[i], s.pkg.trees[i + 1])) kept.push(s.pkg.trees[i], s.pkg.trees[i + 1])
-    if (kept.length < s.pkg.trees.length) console.log(`  trees: ${(s.pkg.trees.length - kept.length) / 2} mapped under bridge decks taken out`)
-    s.pkg.trees = kept
+    for (let i = 0; i < s.trees.length; i += 2) if (!underDeck(s.trees[i], s.trees[i + 1])) kept.push(s.trees[i], s.trees[i + 1])
+    if (kept.length < s.trees.length) console.log(`  trees: ${(s.trees.length - kept.length) / 2} mapped under bridge decks taken out`)
+    s.trees = kept
   }
   const mappedNear = new Set<string>()
-  for (let i = 0; i < s.pkg.trees.length; i += 2) mappedNear.add(`${Math.floor(s.pkg.trees[i] / 5)},${Math.floor(s.pkg.trees[i + 1] / 5)}`)
+  for (let i = 0; i < s.trees.length; i += 2) mappedNear.add(`${Math.floor(s.trees[i] / 5)},${Math.floor(s.trees[i + 1] / 5)}`)
   // …and no row tree stands in the water or within GARDEN_TREE_WATER_MARGIN of it (the Grand Canal's allées are drawn on a straight
   // axis, the water is OSM's: where the two part, the tree goes — Versailles, owner 2026-11-05)
   const GARDEN_TREE_WATER_MARGIN = 2.5
-  const treeWater = s.pkg.areas.filter((a) => a.kind === 'water').map((a) => {
+  const treeWater = s.areas.filter((a) => a.kind === 'water').map((a) => {
     const ring = unpackPoints(a.ring)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
@@ -104,10 +104,10 @@ export function pass(s: State, given: Given): void {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (mappedNear.has(`${gx + dx},${gz + dz}`)) return false
     return true
   })
-  s.pkg.plantings = packPlantings(plantCity(s.pkg, cap, s.streetTrees, plantZones, planted, [...rowed, ...handTreesOf(spec.id, (lat, lon) => s.proj.toLocal({ lat, lon }))]))
-  logPlanting(s.pkg.plantings.length / 5, planted, plantZones.count, cap, km2)
-  { const n0 = s.pkg.plantings.length, kept: number[] = []
-    for (let i = 0; i < n0; i += 5) if (!underDeck(s.pkg.plantings[i], s.pkg.plantings[i + 1])) kept.push(...s.pkg.plantings.slice(i, i + 5))
-    s.pkg.plantings = kept
+  s.plantings = packPlantings(plantCity({ trees: s.trees, areas: s.areas, edges: s.kept, buildings: s.buildings, region: spec.region, garden: s.garden }, cap, s.streetTrees, plantZones, planted, [...rowed, ...handTreesOf(spec.id, (lat, lon) => s.proj.toLocal({ lat, lon }))]))
+  logPlanting(s.plantings.length / 5, planted, plantZones.count, cap, km2)
+  { const n0 = s.plantings.length, kept: number[] = []
+    for (let i = 0; i < n0; i += 5) if (!underDeck(s.plantings[i], s.plantings[i + 1])) kept.push(...s.plantings.slice(i, i + 5))
+    s.plantings = kept
     if (kept.length < n0) console.log(`  plantings: ${(n0 - kept.length) / 5} under bridge decks taken out`) }
 }

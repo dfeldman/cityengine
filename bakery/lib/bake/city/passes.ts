@@ -1,29 +1,10 @@
 /**
- * The passes of a city's bake, and what each takes from the state and leaves there (state.ts). Their order is no matter of this file:
- * it is the parameter `passes` of the step `city`, which a recipe changes with `pass-changes`, a list of changes under each name:
- *
- *     {"after": "bridges", "add": ["my-pass"]}   puts passes in after another
- *     {"drop": ["trees"]}                        leaves passes out
- *     {"replace": "fringe", "with": ["other"]}   puts others in its place
- *
- * The lists are applied in the order of their names, so a city writes "1-city" and a small map of it adds "2-map": recipes merge by
- * name, and the small map keeps all its city has. A child that writes "1-city" itself puts its own list in place of the city's.
- *
- * No pass asks which city it is in. What only some cities need is a pass of its own that a recipe adds, a parameter (step.json), or
- * data (port/data/cities/<city>/fixes). What such a pass fills is there from the start, empty (`startState`), and counts as taken.
- * In the comments "the river city" and "the bay city" are the two in which the rules were learnt.
- *
- * A new pass is a file beside this one with one function `pass`, and an entry here. `tests/split.ts` compares `takes` and `leaves`
- * with the code. The order is checked before anything runs: a pass must find all it takes. It cannot be checked that a list has
- * already been changed in the way a pass expects; that stands on top of each pass.
+ * The passes of the step `city`, and what each takes from the state and leaves there (state.ts). Their order is the parameter `passes`
+ * of the step; how a recipe changes it, and what is checked, stands in ../passes.ts.
  */
-import { type Pass, type State, startState } from './state.ts'
+import type { Kit, Passes } from '../passes.ts'
 
-type Field = keyof State
-type Entry = { load: () => Promise<{ pass: Pass }>; takes: Field[]; leaves: Field[] }
-export type Change = { after: string; add: string[] } | { drop: string[] } | { replace: string; with: string[] }
-
-export const PASSES: Record<string, Entry> = {
+export const PASSES: Passes = {
   osm: {
     load: () => import('./osm.ts'),
     takes: [],
@@ -94,11 +75,6 @@ export const PASSES: Record<string, Entry> = {
     takes: ['wholeBox', 'ways', 'relations', 'proj', 'streetRegion'],
     leaves: ['areas', 'areaWays', 'areaRels', 'islands', 'buried'],
   },
-  'sports-grounds': {
-    load: () => import('./sports-grounds.ts'),
-    takes: ['proj', 'streetRegion', 'areaWays'],
-    leaves: ['sportsCourts'],
-  },
   'sea-and-squares': {
     load: () => import('./sea-and-squares.ts'),
     takes: ['wholeBox', 'ways', 'proj', 'streetRegion', 'edges', 'areas'],
@@ -138,16 +114,6 @@ export const PASSES: Record<string, Entry> = {
     load: () => import('./rails-any-level.ts'),
     takes: ['railways', 'proj'],
     leaves: ['rails', 'sunkRails', 'buriedRails'],
-  },
-  survey: {
-    load: () => import('./survey.ts'),
-    takes: ['proj'],
-    leaves: ['ext', 'elevation', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'inFineGrid', 'heights', 'fine'],
-  },
-  lidar: {
-    load: () => import('./lidar.ts'),
-    takes: ['proj', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'heights', 'fine', 'lidarPosts'],
-    leaves: [],
   },
   'bare-earth': {
     load: () => import('./bare-earth.ts'),
@@ -334,20 +300,25 @@ export const PASSES: Record<string, Entry> = {
     takes: ['proj', 'streetRegion', 'kept', 'buildings', 'inRing', 'groundAt'],
     leaves: [],
   },
-  'name-plates': {
-    load: () => import('./name-plates.ts'),
-    takes: ['kept', 'named'],
-    leaves: ['landmarks'],
+  'laid-streets': {
+    load: () => import('./laid-streets.ts'),
+    takes: ['kept'],
+    leaves: ['laidStreets'],
   },
   fringe: {
     load: () => import('./fringe.ts'),
     takes: ['proj', 'reg', 'ext', 'withLevels', 'buildings'],
     leaves: ['fringe'],
   },
-  furniture: {
-    load: () => import('./furniture.ts'),
-    takes: ['ways', 'nodes', 'proj', 'reg', 'kept', 'roundabouts', 'areas', 'waterBodies'],
-    leaves: ['furniture', 'trees'],
+  'mapped-trees': {
+    load: () => import('./mapped-trees.ts'),
+    takes: ['nodes', 'proj', 'areas'],
+    leaves: ['trees'],
+  },
+  'park-roads': {
+    load: () => import('./park-roads.ts'),
+    takes: ['reg', 'kept', 'areas'],
+    leaves: [],
   },
   'surface-ways': {
     load: () => import('./surface-ways.ts'),
@@ -406,23 +377,8 @@ export const PASSES: Record<string, Entry> = {
   },
   package: {
     load: () => import('./package.ts'),
-    takes: ['copyright', 'timestamp', 'proj', 'ext', 'kept', 'roundabouts', 'start', 'boatWays', 'buildings', 'areas', 'islands', 'sportsCourts', 'rails', 'elevation', 'datumRaw', 'seaLevel', 'terrain', 'shipped', 'quayWallsOf', 'lidSlabsOut', 'stepSkipRings', 'deckZones', 'landmarks', 'fringe', 'furniture', 'trees'],
-    leaves: ['pkg'],
-  },
-  walls: {
-    load: () => import('./walls.ts'),
-    takes: ['proj', 'pkg'],
-    leaves: [],
-  },
-  'park-railings': {
-    load: () => import('./park-railings.ts'),
-    takes: ['proj', 'areas', 'pkg'],
-    leaves: [],
-  },
-  gardens: {
-    load: () => import('./gardens.ts'),
-    takes: ['proj', 'gardenRows', 'gardenClears', 'pkg'],
-    leaves: [],
+    takes: ['copyright', 'timestamp', 'proj', 'ext', 'kept', 'roundabouts', 'start', 'boatWays', 'buildings', 'areas', 'islands', 'rails', 'skylineGround', 'terrainCredit', 'datumRaw', 'seaLevel', 'terrain', 'shipped', 'quayWallsOf', 'lidSlabsOut', 'stepSkipRings', 'deckZones', 'fringe'],
+    leaves: ['quayWalls', 'pkg'],
   },
   'bridge-outlines': {
     load: () => import('./bridge-outlines.ts'),
@@ -434,65 +390,16 @@ export const PASSES: Record<string, Entry> = {
     takes: ['groundFine', 'pkg'],
     leaves: [],
   },
-  'street-trees-from-register': {
-    load: () => import('./street-trees-from-register.ts'),
-    takes: ['proj', 'streetTrees'],
-    leaves: [],
-  },
-  trees: {
-    load: () => import('./trees.ts'),
-    takes: ['proj', 'zones', 'streetTrees', 'gardenRows', 'gardenClears', 'pkg'],
-    leaves: [],
-  },
   'last-edits': {
     load: () => import('./last-edits.ts'),
     takes: ['proj', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'earlyRamps', 'pkg'],
     leaves: [],
   },
 }
-/** what the finished city is made of (steps/city/bake.ts) */
-export const RESULT: Field[] = ['nodes', 'streetRegion', 'datumRaw', 'zones', 'shipped', 'pkg']
 
-const list = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
-
-/** the order with a recipe's changes: the lists by their names, each change after the other; one that does not fit is an error */
-export function changed(order: string[], lists: Record<string, Change[]>): string[] {
-  const changes = Object.keys(lists).sort().flatMap((k) => lists[k])
-  const out = [...order]
-  const at = (name: string, c: Change): number => {
-    const i = out.indexOf(name)
-    if (i < 0) throw new Error(`pass-changes: ${JSON.stringify(c)}: there is no pass ${name} in the list`)
-    return i
-  }
-  for (const c of changes) {
-    const keys = Object.keys(c ?? {}).sort().join()
-    if (keys === 'add,after' && 'after' in c && list(c.add)) out.splice(at(c.after, c) + 1, 0, ...c.add)
-    else if (keys === 'replace,with' && 'replace' in c && list(c.with)) out.splice(at(c.replace, c), 1, ...c.with)
-    else if (keys === 'drop' && 'drop' in c && list(c.drop)) for (const name of c.drop) out.splice(at(name, c), 1)
-    else throw new Error(`pass-changes: ${JSON.stringify(c)} is none of after/add, drop, replace/with`)
-  }
-  return out
-}
-
-/** stops for an order that cannot work: an unknown pass, one named twice, one that takes what no pass before it left */
-export function checkOrder(order: string[]): void {
-  const left = new Map<Field, string>(Object.keys(startState()).map((f) => [f as Field, 'the start'])), wrong: string[] = []
-  const later = (f: Field, i: number): string => {
-    const by = order.slice(i).find((n) => PASSES[n]?.leaves.includes(f)) ?? Object.keys(PASSES).find((n) => PASSES[n].leaves.includes(f))
-    return by ? ` (${by} leaves it)` : ''
-  }
-  const find = (who: string, takes: Field[], i: number): void => {
-    for (const f of takes) if (!left.has(f)) wrong.push(`${who} takes ${f}, which no pass before it leaves${later(f, i)}`)
-  }
-  order.forEach((name, i) => {
-    if (!Object.hasOwn(PASSES, name)) { wrong.push(`there is no pass ${name}`); return }
-    if (order.indexOf(name) < i) { wrong.push(`${name} is named twice`); return }
-    find(name, PASSES[name].takes, i)
-    for (const f of PASSES[name].leaves) {
-      if (left.has(f)) wrong.push(`${name} leaves ${f}, which ${left.get(f)} has left already`)
-      left.set(f, name)
-    }
-  })
-  find('the finished city', RESULT, order.length)
-  if (wrong.length) throw new Error(`the passes of the city do not fit together:\n  ${wrong.join('\n  ')}`)
+/** given: the ground as measured (../ground-measured/files.ts); result: what the files are made of (steps/city/main.ts) */
+export const KIT: Kit = {
+  what: 'the finished city', passes: PASSES,
+  given: ['ext', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'inFineGrid', 'heights', 'fine', 'lidarPosts', 'skylineGround', 'terrainCredit'],
+  result: ['ways', 'nodes', 'areaWays', 'streetRegion', 'datumRaw', 'zones', 'shipped', 'named', 'waterBodies', 'laidStreets', 'trees', 'quayWalls', 'pkg'],
 }

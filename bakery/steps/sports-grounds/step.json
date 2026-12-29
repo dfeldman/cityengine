@@ -1,0 +1,15 @@
+{
+  "name": "sports-grounds",
+  "does": "The courts and playgrounds that fit into the pitches of the map.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/sports-ways.json"],
+    "fixes": "data:cities/{data}/fixes/*.json?"
+  },
+  "writes": ["courts.json"],
+  "params": {
+    "passes": {"type": "list", "default": ["place", "sports-grounds"], "does": "its passes in order (bakery/lib/bake/sports-grounds/passes.ts)"},
+    "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}

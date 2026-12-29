@@ -1,0 +1,18 @@
+{
+  "name": "plants",
+  "does": "Every tree, and the gardens planted by hand.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/areas.json", "product:package/zones.json", "product:package/mapped-trees.json"],
+    "osm": "source:osm/{map}/**",
+    "sf-street-trees": "source:sf-street-trees/{map}/**?"
+  },
+  "writes": ["trees.json", "plantings.json", "garden.json"],
+  "params": {
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
+    "passes": {"type": "list", "default": ["place", "trees"], "does": "its passes in order (bakery/lib/bake/plants/passes.ts)"},
+    "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"},
+    "trees-per-km2": {"type": "number", "default": 1000, "does": "how many trees the map may have for each km2"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts", "repo:data/trees/*.json"]
+}

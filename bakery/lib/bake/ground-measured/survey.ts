@@ -3,15 +3,15 @@
  * holes in them.
  *
  * Takes: proj.
- * Leaves: ext, elevation, fineBox, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, inFineGrid, heights, fine.
+ * Leaves: ext, skylineGround, terrainCredit, fineBox, tx0, tz0, cols, rows, fx0, fz0, fcols, frows, heights, fine.
  */
 import { TILE } from '../../../../src/city/tiles.ts'
 import { extentOf } from '../../../../tools/cities.ts'
-import { Elevation } from '../../../../tools/terrarium.ts'
+import { ATTRIBUTION, Elevation } from '../../../../tools/terrarium.ts'
 import { bbox } from '../osm-fetch.ts'
 import { sampleGrid } from '../relief.ts'
 import { COARSE_ZOOM, FINE_STEP, FINE_ZOOM, STEP } from '../sizes.ts'
-import type { Given, State } from './state.ts'
+import type { Given, State } from '../city/state.ts'
 
 /**
  * The coarse ground's reach beyond the box, metres, at most: the box's largest half-width, capped. the river city's box grew to
@@ -31,11 +31,11 @@ export async function pass(s: State, given: Given): Promise<void> {
    */
   // the whole grid, which reaches a box's largest half-width beyond it (below)
   const box = bbox(spec, Math.min(COARSE_PAD_MAX, Math.max(...Object.values(extentOf(spec)))))
-  s.elevation = new Elevation(COARSE_ZOOM)
-  s.elevation.require({ minLat: box.south, maxLat: box.north, minLon: box.west, maxLon: box.east })
+  const elevation = new Elevation(COARSE_ZOOM)
+  elevation.require({ minLat: box.south, maxLat: box.north, minLon: box.west, maxLon: box.east })
   // and the ground under each far landmark on the skyline, kilometres outside the box
   for (const sh of spec.skyline ?? []) {
-    s.elevation.require({ minLat: sh.lat - 0.001, maxLat: sh.lat + 0.001, minLon: sh.lon - 0.001, maxLon: sh.lon + 0.001 })
+    elevation.require({ minLat: sh.lat - 0.001, maxLat: sh.lat + 0.001, minLon: sh.lon - 0.001, maxLon: sh.lon + 0.001 })
   }
   /*
    * The fine grid reaches a ring's width beyond the rideable box, not the whole footprint: the rider cannot
@@ -45,8 +45,10 @@ export async function pass(s: State, given: Given): Promise<void> {
   s.fineBox = bbox(spec, FINE_MARGIN)
   const fineElev = new Elevation(FINE_ZOOM)
   fineElev.require({ minLat: s.fineBox.south, maxLat: s.fineBox.north, minLon: s.fineBox.west, maxLon: s.fineBox.east })
-  await s.elevation.load()
+  await elevation.load()
   await fineElev.load()
+  s.terrainCredit = ATTRIBUTION
+  s.skylineGround = (spec.skyline ?? []).map((sh) => elevation.at(sh))
   /*
    * Sampled well beyond the city itself. The grid is what the distant ground is built from, and anything
    * outside it has no ground under it — on Nob Hill that left the trees on the far crest standing in open
@@ -64,7 +66,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     for (let c = 0; c < s.cols; c++) {
       const x = s.tx0 + c * STEP
       const z = s.tz0 + r * STEP
-      s.heights.push(s.elevation.at(s.proj.toLatLon({ x, z })))
+      s.heights.push(elevation.at(s.proj.toLatLon({ x, z })))
     }
   }
   /*
@@ -112,8 +114,6 @@ export async function pass(s: State, given: Given): Promise<void> {
    * Brooklyn hole. This fires zero times in the bay city — it is here so that the grid city, which #176 names
    * as where this is all going, does not bake a cratered city in silence.
    */
-  s.inFineGrid = (x: number, z: number): boolean =>
-    x >= s.fx0 && z >= s.fz0 && x <= s.fx0 + (s.fcols - 1) * FINE_STEP && z <= s.fz0 + (s.frows - 1) * FINE_STEP
   const NODATA_GAP = 30
   {
     let fixed = 0

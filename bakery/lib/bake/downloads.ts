@@ -4,7 +4,7 @@
  * so that no `catch` can turn it into "less data".
  *
  * downloads.json says which source holds which files of tools/cache; a source's files stand in a folder per map.
- * A map that has none of a source says so in its recipe: `"params": {"old-bake": {"without": ["usgs-lidar"]}}`.
+ * A map that has none of a source says so in its recipe: `"params": {"city": {"without": ["usgs-lidar"]}}`.
  *
  * bakery/tools/downloads.py runs this same code to find what a map needs. It sets `mayFetch`: only then is the network asked.
  */

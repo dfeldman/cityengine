@@ -1,19 +1,9 @@
-/** Reads the hand-written data of a region: where its landmarks stand and what they claim, zones, trees planted by hand. */
+/** Reads the hand-written data of a region: where its landmarks stand and what they claim, and zones. */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { type Planting, handTrees } from '../../../src/city/plantings.ts'
 import { type LocalZone, type ZoneFile, localZones } from '../../../src/map/zones.ts'
 import type { CitySpec } from '../../../tools/cities.ts'
 import { ROOT } from './root.ts'
-
-/** the trees a city plants by hand (data/trees/<city>.json: a tea garden's lanes), local metres */
-export function handTreesOf(id: string, toLocal: (lat: number, lon: number) => { x: number; z: number }): Planting[] {
-  const f = resolve(ROOT, 'data', 'trees', `${id}.json`)
-  if (!existsSync(f)) return []
-  const out = handTrees(JSON.parse(readFileSync(f, 'utf8')) as Parameters<typeof handTrees>[0], toLocal)
-  console.log(`  ${out.length} trees planted by hand (${f})`)
-  return out
-}
 
 /** Where a region's landmark entries stand by point (lat, lon and a size): each one's centre and the half of its larger side. */
 export function landmarkSpots(region: string): { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] {

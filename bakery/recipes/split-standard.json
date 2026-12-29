@@ -1,6 +1,7 @@
 {
   "_": "The old bake cut into steps (plans/bake-refactor/SPLIT.md, cut B), beside standard.json until both have baked the cities alike.",
   "extends": "standard",
-  "products": {"package": ["city"], "named-places": ["named-places"], "map": ["tiles"], "ride-graphs": ["ride-graphs"]},
+  "products": {"measured": ["ground-measured"], "package": ["city"], "plants": ["plants"], "walls": ["walls"], "furniture": ["furniture"],
+               "name-plates": ["name-plates"], "courts": ["sports-grounds"], "named-places": ["named-places"], "map": ["tiles"], "ride-graphs": ["ride-graphs"]},
   "game": {"ride-graphs": "public/cities/{map}/v3"}
 }

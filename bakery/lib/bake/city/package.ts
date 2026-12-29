@@ -1,11 +1,10 @@
 /**
- * Closes trails through buildings, then puts everything together to the package, with quay walls, skyline and boats. The lists in the
- * package are the lists of the state, not copies.
+ * Closes trails through buildings, then puts everything together to the package, with skyline and boats; and finds the quay
+ * walls. The lists in the package are the lists of the state, not copies.
  *
- * Takes: copyright, timestamp, proj, ext, kept, roundabouts, start, boatWays, buildings, areas, islands, sportsCourts, rails,
- *   elevation, datumRaw, seaLevel, terrain, shipped, quayWallsOf, lidSlabsOut, stepSkipRings, deckZones, landmarks, fringe, furniture,
- *   trees.
- * Leaves: pkg.
+ * Takes: copyright, timestamp, proj, ext, kept, roundabouts, start, boatWays, buildings, areas, islands, rails, skylineGround,
+ *   terrainCredit, datumRaw, seaLevel, terrain, shipped, quayWallsOf, lidSlabsOut, stepSkipRings, deckZones, fringe.
+ * Leaves: quayWalls, pkg.
  */
 import { type QuayWall, packPoints, unpackPoints } from '../../../../src/city/package.ts'
 import { inRing as inRingTT } from '../../../../src/city/terrain-tweaks.ts'
@@ -13,7 +12,6 @@ import { TILE } from '../../../../src/city/tiles.ts'
 import { DZ_WALL_PAIR, DZ_WALL_TOP_TOL, DZ_WALL_YIELD, dedupeWalls, wallNear } from '../../../../tools/deck-zones.ts'
 import { detailOutlines, regionsOf } from '../../../../tools/detail.ts'
 import { stepWalls } from '../../../../tools/step-walls.ts'
-import { ATTRIBUTION as TERRAIN_CREDIT } from '../../../../tools/terrarium.ts'
 import { clearTrailsOfBuildings } from '../../../../tools/trail-clear.ts'
 import { loadZones } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
@@ -57,15 +55,8 @@ export function pass(s: State, given: Given): void {
     const shut = clearTrailsOfBuildings(s.kept, s.buildings, loadZones(spec, (lat, lon) => s.proj.toLocal({ lat, lon })))
     if (shut.length) console.log(`  ${shut.length} paths kept off the bike graph: through a building or in a tunnel (trailsClearBuildings)`)
   }
-  s.pkg = {
-    id: spec.id, name: spec.name, origin: spec.centre, radius: spec.radius, ground: spec.ground, region: spec.region,
-    seaLevel: s.seaLevel,
-    box: { x0: -s.ext.west, x1: s.ext.east, z0: -s.ext.south, z1: s.ext.north },
-    ...(regionsOf(spec).length ? { detail: detailOutlines(spec, (g) => s.proj.toLocal(g)) } : {}),
-    start: { edgeId: s.start.e.id, s: 0 },
-    edges: s.kept, buildings: s.buildings, areas: s.areas, trees: s.trees, rails: s.rails, furniture: s.furniture, landmarks: s.landmarks, terrain: s.terrain, fringe: s.fringe, roundabouts: s.roundabouts, ...(s.islands.length ? { islands: s.islands } : {}),
-    ...(s.quayWallsOf ? { quayWalls: (() => {
-      const city = s.quayWallsOf((x, z) => s.shipped.heightAt(x, z)).filter((q) => !s.deckZones.some((z) => z.near((q.ax + q.bx) / 2, (q.az + q.bz) / 2, 3)))
+  s.quayWalls = s.quayWallsOf ? (() => {
+      const city = s.quayWallsOf!((x, z) => s.shipped.heightAt(x, z)).filter((q) => !s.deckZones.some((z) => z.near((q.ax + q.bx) / 2, (q.az + q.bz) / 2, 3)))
       // (deduped ACROSS the zones, 2026-11-08: a hand zone's BD TOPO override and the river's band under it draw the same BD TOPO wall lines; per zone, 116 pairs z-fought at Pont National)
       const zone = dedupeWalls(s.deckZones.flatMap((z) => { const v = z.walls(null, (x, zz) => s.shipped.heightAt(x, zz)), rv = z.riverWalls((x, zz) => s.shipped.heightAt(x, zz)); console.log(`  deck zone ${z.spec.name}: ${v.length} wall pieces between levels, ${rv.length} on the river`); return [...v, ...rv] }), s.deckZones.some((z) => z.shape))
       // (a zone's wall out in its band, on a line the city already walls: the city's stands)
@@ -81,19 +72,25 @@ export function pass(s: State, given: Given): void {
         const w = [...ck, ...zone]; console.log(`  quay walls: ${w.length} pieces (${city.length - ck.length - paired} city pieces along a zone wall dropped for it, ${paired} beside one standing over no ground)`); return withStepWalls(w)
       }
       const zk = zone.filter((q) => { const mx = (q.ax + q.bx) / 2, mz = (q.az + q.bz) / 2; return s.deckZones.some((z) => !z.shape && z.inside(mx, mz)) || !city.some((o) => Math.hypot((o.ax + o.bx) / 2 - mx, (o.az + o.bz) / 2 - mz) < 1.5) })
-      const w = [...city, ...zk]; console.log(`  quay walls: ${w.length} pieces (${zone.length - zk.length} zone pieces in a band dropped for the city's)`); return withStepWalls(w) })() } : {}),
-    ...(s.sportsCourts.length ? { courts: s.sportsCourts } : {}),
+      const w = [...city, ...zk]; console.log(`  quay walls: ${w.length} pieces (${zone.length - zk.length} zone pieces in a band dropped for the city's)`); return withStepWalls(w) })() : undefined
+  s.pkg = {
+    id: spec.id, name: spec.name, origin: spec.centre, radius: spec.radius, ground: spec.ground, region: spec.region,
+    seaLevel: s.seaLevel,
+    box: { x0: -s.ext.west, x1: s.ext.east, z0: -s.ext.south, z1: s.ext.north },
+    ...(regionsOf(spec).length ? { detail: detailOutlines(spec, (g) => s.proj.toLocal(g)) } : {}),
+    start: { edgeId: s.start.e.id, s: 0 },
+    edges: s.kept, buildings: s.buildings, areas: s.areas, rails: s.rails, terrain: s.terrain, fringe: s.fringe, roundabouts: s.roundabouts, ...(s.islands.length ? { islands: s.islands } : {}),
     ...(spec.skyline ? {
-      skyline: spec.skyline.map((sh) => {
+      skyline: spec.skyline.map((sh, i) => {
         const p = s.proj.toLocal(sh)
         // Sacré-Cœur stands on Montmartre: the ground under a far landmark comes from the same tiles
-        const baseY = Math.round((s.elevation.at(sh) - s.datumRaw) * 10) / 10
+        const baseY = Math.round((s.skylineGround[i] - s.datumRaw) * 10) / 10
         return { name: sh.name, x: Math.round(p.x), z: Math.round(p.z), procedural: sh.procedural, heightM: sh.heightM, baseY,
           ...(sh.bearing !== undefined ? { bearing: sh.bearing } : {}), ...(sh.boost !== undefined ? { boost: sh.boost } : {}),
           ...(sh.hx !== undefined ? { hx: sh.hx } : {}), ...(sh.hz !== undefined ? { hz: sh.hz } : {}) }
       }),
     } : {}),
-    attribution: [s.copyright, `OSM base ${s.timestamp}`, TERRAIN_CREDIT],
+    attribution: [s.copyright, `OSM base ${s.timestamp}`, s.terrainCredit],
     baked: BAKED,
   }
   s.pkg.boats = s.boatWays.map((w) => ({ id: w.id, ring: packPoints(w.geometry.slice(0, -1).map((g) => s.proj.toLocal(g))),

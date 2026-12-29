@@ -1,0 +1,17 @@
+{
+  "name": "furniture",
+  "does": "What stands on the pavements: columns, kiosks, stops, signals, benches of bikes, statues.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/areas.json", "product:package/laid-streets.json", "product:package/landmark-ways.json", "product:package/water-rings.json"],
+    "osm": "source:osm/{map}/**",
+    "fixes": "data:cities/{data}/fixes/*.json?"
+  },
+  "writes": ["furniture.json"],
+  "params": {
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"},
+    "passes": {"type": "list", "default": ["place", "park-roads", "furniture"], "does": "its passes in order (bakery/lib/bake/furniture/passes.ts)"},
+    "pass-changes": {"type": "object", "default": {}, "does": "what a recipe has otherwise: bakery/lib/bake/passes.ts"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json"]
+}
