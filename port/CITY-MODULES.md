@@ -10,8 +10,9 @@ The why is in CITY-MODULES-PLAN.md. This file wins where the two differ. Every h
 - One commit per change, only your own files (`git add` by name), on branch `port-traced`. Never push.
 
 ## Layers (an include may only go downwards)
-1. `engine/src`, `engine/include`: rendering, windows, files. Knows nothing of cities.
-2. `geo/`: city building and simulation.
+0. `base/`: helpers without any knowledge (reading files, JSON, tunables).
+1. `engine/src`, `engine/include`: rendering, windows. Knows nothing of cities. Which file does what: `engine/src/README.md`.
+2. `geo/`: city building and simulation. Includes only `base`, so that it also builds without the engine.
 3. `godot/src`: brings what geo builds into scenes (the folder keeps its old name for now).
 4. `engine/app`: the game.
 
@@ -44,7 +45,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [ ] 3 modules instead of city names in geo, then godot/src and engine/app
 - [ ] 4 language
 - [ ] 5 furniture and other catalogs
-- [ ] 6 layer gate; engine free of geo
+- [x] 6 layer gate; engine free of geo
 - [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change
 - [ ] 8 surfaces: plazas, holes, decks, tunnels
 - [ ] 9 shaders: fewer programs, shorter compiles

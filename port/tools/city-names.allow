@@ -1,12 +1,4 @@
 # Frozen by tools/city-names.py freeze: rule, file, hits today. A count may only go down.
-layers engine/src/image.cpp 1
-layers engine/src/platform_apple.mm 3
-layers engine/src/platform_linux.cpp 3
-layers engine/src/platform_web.cpp 3
-layers engine/src/render.cpp 5
-layers engine/src/scene.cpp 2
-layers engine/src/text.cpp 1
-layers engine/src/window.inl 7
 names engine/app/app.cpp 2
 names engine/app/loading.cpp 2
 names engine/app/map/map_data.cpp 20

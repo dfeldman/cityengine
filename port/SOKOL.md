@@ -12,6 +12,7 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 - **Shaders:** `tools/bake_shaders.py` translates gdshader code (generated files and the inline strings alike) to annotated GLSL, runs
   `sokol-shdc`, and packs a bundle keyed by a hash of the shader code. A native development run writes any code it lacks to `port/engine/shaders/variants/` and bakes it; the web cannot, so ride natively (both cities, day and night) before a web build.
 - **Frame:** linear HDR target (as Godot Mobile), reverse-Z, stencil; then glow, sRGB encode, the TS grade, HUD.
+- **Which file does what** in `engine/src`: `port/engine/src/README.md`.
 - **Data:** `base/datafs.hpp`. Native: packs or loose files. Web: HTTP fetch of the same paths; `port/build/web/index.txt` answers stat and list.
 - **Web:** pthreads (needs COOP/COEP headers), `port/engine/tools/serve.mjs`.
 

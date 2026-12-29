@@ -598,4 +598,4 @@ Every file moved to `port/data` must be added to `pack-lists.py` and the start l
 
 ## Upwards includes (the gate's second rule)
 
-25, all in `engine/src`: 14 of `geo` (datafs 6, mem_cap 3; json, tune, trace_grid, stage_ms, avatarkit/assets one each), 10 of `engine/app` (app.hpp 3, ui/ 4, measure, pills, settings), 1 of `godot/src` (datapacks_port.h). `geo` and `godot/src` have none. The helpers without game knowledge (datafs, json, tune, mem_cap, stage_ms) move down to an own base folder; the platform files get callbacks instead of app.hpp.
+None left (25 before). The helpers without game knowledge are in `port/base` (`port/base/README.md`), the lowest layer. The height grid goes up through `engine/height_windows.hpp`, filled by `godot/src/trace_grid_feed.h`. The window's events, script and pad are the game's (`engine/app/window*.cpp`, `gamepad.cpp`, `mac.mm`); the platform files get `WindowCalls` and `eng::Host`. Map of the engine: `port/engine/src/README.md`.
