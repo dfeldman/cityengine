@@ -1,6 +1,6 @@
 {
   "name": "statues-webp",
-  "does": "The statues of the asset kit as the game reads them: the same shape, one WebP picture of its colour, no other maps. A statue without a KTX2 picture stays as it is, and so does one that was corrected afterwards: its corrected file is taken.",
+  "does": "The statues of the asset kit as the game reads them: the same shape, one WebP picture of its colour, no other maps. A statue without a KTX2 picture stays as it is, and so does one that was corrected afterwards: its corrected file is taken. A statue that port/tools/not-free-models.json calls blocked is left out.",
   "reads": {"models": {"from": "asset:{param:index}/{param:which}", "files": "prod"},
             "corrected": {"from": "asset:{param:own}/{param:corrected}", "files": "prod"}},
   "writes": ["*/*.glb"],
@@ -12,6 +12,6 @@
     "quality": {"type": "number", "default": 86, "does": "of the WebP picture"}
   },
   "run": ["node", "main.mjs"],
-  "code": ["main.mjs"],
+  "code": ["main.mjs", "repo:port/tools/not-free-models.json"],
   "packages": ["sharp", "@babylonjs/core"]
 }

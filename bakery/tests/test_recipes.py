@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """What a recipe can say beyond the first tests of the runner: a product taken away, a map that is not called like its downloads; the credits of
-an input that takes a part of a product; and the lists of places that both a hand and a step can make. python3 bakery/tests/test_recipes.py"""
-import json, os, pathlib, shutil, subprocess, sys, tempfile, unittest
+an input that takes a part of a product; and the lists of places that both a hand and a step can make;
+and the statues that may not be used. python3 bakery/tests/test_recipes.py"""
+import json, os, pathlib, shutil, struct, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BAKERY, REPO = os.path.dirname(HERE), os.path.dirname(os.path.dirname(HERE))
@@ -68,6 +69,24 @@ class Places(unittest.TestCase):
 
     def test_named_but_not_made(self):
         self.assertIn('"from-steps" names low', self.places({"from-steps": ["courts", "low"]}))
+
+
+class Statues(unittest.TestCase):
+    def test_what_is_blocked_is_left_out(self):
+        """the step statues-webp, on two files that have no picture"""
+        dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, dir)
+        with open(REPO + "/port/tools/not-free-models.json") as f:
+            blocked = sorted(json.load(f)["blocked"])
+        for id in [*blocked, "free"]:
+            os.makedirs(f"{dir}/models/{id}")
+            with open(f"{dir}/models/{id}/{id}.lod0.glb", "wb") as f:
+                f.write(b"glTF" + struct.pack("<4I", 2, 24, 4, 0x4e4f534a) + b"{}  ")
+        os.makedirs(dir + "/corrected")
+        with open(dir + "/job.json", "w") as f:
+            json.dump({"in": {"models": dir + "/models", "corrected": dir + "/corrected"}, "params": {"quality": 86}, "out": dir + "/out"}, f)
+        subprocess.run(["node", BAKERY + "/steps/statues-webp/main.mjs"], env={**os.environ, "JOB": dir + "/job.json"}, check=True, stdout=subprocess.DEVNULL)
+        self.assertEqual(os.listdir(dir + "/out"), ["free"])
 
 
 if __name__ == "__main__":

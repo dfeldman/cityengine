@@ -82,8 +82,10 @@ async function convert(glb) {
 const { models, corrected } = job.in, own = new Set(readdirSync(corrected)), all = readdirSync(models).sort()
 const lost = [...own].filter((id) => !all.includes(id))
 if (lost.length) throw new Error(`corrected, but not among the statues of the kit: ${lost.join(', ')}`)
+const { blocked } = JSON.parse(readFileSync(new URL('../../../port/tools/not-free-models.json', import.meta.url), 'utf8'))   // made from photographs that are not free
 let made = 0
 for (const id of all) {
+  if (blocked[id]) { console.log('left out, not free:', id); continue }
   const seen = new Set(), folder = `${own.has(id) ? corrected : models}/${id}`
   for (const file of readdirSync(folder).sort()) {
     const lod = /lod(\d+)\.glb$/.exec(file)?.[1]
