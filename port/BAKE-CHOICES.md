@@ -1,5 +1,5 @@
 # The bake's city checks, choice by choice
-Needed before Montreal gets a real map (NEW-CITY.md).
+**On hold (owner, 29 December 2026): the whole bake system will be redone, but only after the runtime is at 100 %. Until then nobody works on the bake.** This page is input for the redo. Two bake commits that port-traced lacks were picked onto the local branch `bake-commits`, neither tested nor merged.
 
 Lines of `tools/bake.ts` in this branch (29 Dec 2026). "Field" is what should decide instead, a new top-level field of `port/data/regions/*.json` or of `city.json`, which `bake_regions.py` hands on in `src/city/regions.json`; the bake reads it as `streetRegion.<field>`. "Plain" = only a switch, a lookup is enough. "Source" = the code behind it reads one country's files, so the field names the source and a new city needs a reader of its own.
 

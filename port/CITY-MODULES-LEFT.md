@@ -12,7 +12,7 @@ How it works: CITY-MODULES.md. A new city: NEW-CITY.md. The three handover files
 - Untried values: traffic.density, traffic.parked and people.warmShare were checked at their defaults only.
 
 ## Left, large
-- The bake's own city checks: BAKE-CHOICES.md. First thing for Montreal.
+- The bake's own city checks: BAKE-CHOICES.md. On hold: the bake is redone as a whole, after the runtime is at 100 % (owner, 29 December).
 - Plazas, holes, decks, tunnels: SURFACES.md. The plaza switch is off, it brought no clear gain.
 - Driving on the left: TODO.md, "Driving on the left".
 - Not tried at all: the iOS app after this work, a real window with menu bar and pad on the Mac, a phone's browser.
