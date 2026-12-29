@@ -26,6 +26,7 @@ namespace ride {
 
 // ---- the bike
 TUNE(double, DOWN_FROM, 0.06); TUNE(double, DOWN_FULL, 0.2); TUNE(double, DOWN_FAST, 99); TUNE(double, DOWN_SLOW, 99);   // off (99): a top speed downhill when hands-off, m/s, from the first grade to the second; 18 and 10 give 48 instead of 65 km/h on the steepest streets, and no fewer falls
+TUNE(double, UNDER_S, 0.1); TUNE(double, UP_V, 12); TUNE(double, ROOF_LEAST, 3.6); TUNE(double, PEEK_LIFT, 1.5);   // under the open ground: how long before he is raised, how fast, and from what height it is a roof; the most the camera rises for what is still ahead
 TUNE(double, BIKE_BASE, 1.02); TUNE(double, WHEEL_R, 0.342);   // metres between the axles; the wheel
 TUNE(double, CG_BEHIND_FRONT, 0.70); TUNE(double, CG_HIGH, 0.80);   // the weight with the rider back and low under braking: goes over the bars at CG_BEHIND_FRONT / CG_HIGH = 0.87 g
 TUNE(double, MU_DRY, 0.92); TUNE(double, WET_PART, 0.60);   // tyre grip; what rain leaves of it
@@ -132,7 +133,8 @@ class FreeCamera {
     const Vec3 head{at.x, y + CAM_HEAD, at.z}; auto eyeAt = [&](double b) { const double sd = side * std::min(1.0, b / ARM_LEAST); return Vec3{at.x - fx * b + fz * sd, y + rise, at.z - fz * b - fx * sd}; }; side = glide(side, sideTo, sideV, SIDE_S, dt); eye = eyeAt(arm);
     { const double L = std::hypot(arm, rise - CAM_HEAD); const int n = std::max(2, (int)std::ceil((L + 0.2) / 0.3)); double free = 1; for (int i = 1; i <= n; i++) { const double k = std::min(1.0 + 0.2 / L, i * 0.3 / L), hy = head.y + (eye.y - head.y) * k, hx = at.x + (eye.x - at.x) * k, hz = at.z + (eye.z - at.z) * k; if (w.hard(hx, hy, hz) && hy > floorOf(w, {hx, hy, hz}, y, under) + 0.1) { free = std::max(0.0, (i - 1) * 0.3 / L - 0.2 / L); break; } }   // a wall between all the same (a corner): in quickly, but not in one step
       const double to = std::max(ARM_WALL, arm * free); if (free < 1 && to < arm) { const double was = arm; arm = std::max(to, arm - WALL_IN * dt); armV = std::min(armV, (arm - was) / dt * 0.5); eye = eyeAt(arm); blockedS += dt; } }
-    { const double want = std::max(0.0, floorOf(w, eye, y, under) + EYE_OVER - eye.y); lift = glide(lift, want, liftV, EYE_LIFT_S, dt); eye.y += std::max(0.0, lift); const double low = floorOf(w, eye, y, under) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }
+    { double want = std::max(0.0, floorOf(w, eye, y, under) + EYE_OVER - eye.y); if (!under) for (int t = 1; t <= 2; t++) { const double d = std::clamp(speed * PEEK_S / 2, 0.0, 6.0) * t; const Vec3 e{eye.x + fx * d, eye.y + grade * d, eye.z + fz * d}; want = std::max(want, std::min(PEEK_LIFT, floorOf(w, e, y + grade * d, false) + EYE_OVER - e.y)); }   // (and where it will be in a moment: up in time, not by a jerk)
+      lift = glide(lift, want, liftV, EYE_LIFT_S, dt); eye.y += std::max(0.0, lift); const double low = floorOf(w, eye, y, under) + CAM_FLOOR; if (eye.y < low) { eye.y = low; lifts++; } }
     if (w.hard(eye.x, eye.y, eye.z)) {   // the last guard: in a wall the glide has no say, along the line to his head until the eye is out, in this very frame
       const Vec3 far = eye; const double L = std::max(0.1, std::hypot(far.x - head.x, far.y - head.y, far.z - head.z)); for (double k = 1 - 0.1 / L;; k -= 0.1 / L) { k = std::max(0.0, k); eye = {head.x + (far.x - head.x) * k, head.y + (far.y - head.y) * k, head.z + (far.z - head.z) * k}; if (k <= 0 || !w.hard(eye.x, eye.y, eye.z)) { arm = std::max(+ARM_WALL, arm * k); armV = std::min(armV, 0.0); break; } }
     }
@@ -182,7 +184,7 @@ class FreeRider {
   double x = 0, z = 0, y = 0, heading = 0, v = 0, lean = 0, leanV = 0, yaw = 0, bars = 0, press = 0, slip = 0, skid = 0, dive = 0, diveV = 0, bob = 0, bobV = 0, slope = 0;
   double yF = 0, yR = 0, vF = 0, vR = 0; bool air = false, seated = false; double airT = 0;
   enum Mode { Person, Follow, Join, Back, Walk } mode = Follow;
-  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0, helps = 0, softs = 0, trails = 0, across = 0; double stepMost = 0, stepX = 0, stepZ = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
+  struct Stats { long spared = 0, through = 0, hits = 0, falls = 0, seats = 0, searches = 0, notFound = 0, backs = 0, walks = 0, handovers = 0, reverts = 0, rescues = 0, raised = 0, helps = 0, softs = 0, trails = 0, across = 0; double stepMost = 0, stepX = 0, stepZ = 0; double personS = 0, joinS = 0, stuckMax = 0, airMax = 0; } stats;
 
   FreeRider(Navigator& n, const RideGraph& g, RiderFrame& f, FreeWorld& w) : nav(n), rides(g), frame(f), world(w), grid(rideGrid(g.columns)) { w.open = [this](double px, double pz, double py, double shrink, double widest) { return onStreet(px, pz, py, shrink, widest); };
     w.covered = [this](double px, double pz, double py) { for (const Raised& r : raised) { if (!r.in) continue; const double dx = r.bx - r.ax, dz = r.bz - r.az, L2 = dx * dx + dz * dz, u = L2 > 0 ? std::clamp(((px - r.ax) * dx + (pz - r.az) * dz) / L2, 0.0, 1.0) : 0, q = r.ya + (r.yb - r.ya) * u; if (std::hypot(px - r.ax - dx * u, pz - r.az - dz * u) < r.half + 1 && py > q - 1 && py < q + 6) return true; } return false; };
@@ -435,7 +437,7 @@ class FreeRider {
     { const bool sunk = heightAt && !world.ground(x, z, y + 0.05).ok && heightAt(x, z) > y + SUNK; trapT = world.solid(x, z, y) || sunk ? trapT + h : std::max(0.0, trapT - h / 2); if (trapT > TRAP_S) { trapT = 0; path.clear(); if (note) note("trapped"); buried = true; } }   // set back again and again to a place it cannot stay in
   }
   double nosed = 0;   // seconds left of having stood nose to a wall: the bars turn the bike on the spot
-  double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0, sunkT = 0, trapT = 0;
+  double underT = 0; double gone = 0, goneX = 0, goneZ = 0; bool buried = false; double liftY = 0, awayT = 0; double goodX = 1e18, goodZ = 0, goodY = 0, walledT = 0, sunkT = 0, trapT = 0;
 
   double slideT = 0, slideNo = 0, slideFor = 0; int slideSide = 1; Point slideAt;
   void side(double nx, double nz, double k) {   // which way along: chosen at the first touch, then kept
@@ -472,6 +474,8 @@ class FreeRider {
       if (ny <= gy) { const double rise = gy - wy; const bool seam = g.street && rise > SEAM; const double most = (seam ? std::max(0.8, std::fabs(v) * 0.5) : std::max(1.2, std::fabs(v) * 1.6)) * h; const double before = vy; ny = rise > most ? wy + most : gy; const double steep = (ny - wy) / std::max(1e-4, std::fabs(v) * h); if (steep > 0.45 && !seam && ny - wy > 1e-4) v -= v * std::min(0.5, (ny - wy) * KERB_LOSS); vy = steep > 0.45 ? 0 : std::clamp((ny - wy) / h, -4.0, 4.0); const double kick = (ny - wy) / h - before; if (kick > 0.25 && !seam) { bobV -= std::min(0.7, kick * 0.12); bump_ = std::max(bump_, kick * 0.5); } down = true; }
       wy = ny;
     };
+    // the open ground over him, less than a roof's height: a street that is baked below its own terrain (a junction beside a bank). He comes up through it at once instead of riding on inside the hill
+    if (heightAt && !nav.edge().tunnel && !nav.edge().bore) { const double T = heightAt(x, z); if (T > y + BURIED && T < y + ROOF_LEAST && world.buried(x, z, y)) { if ((underT += h) > UNDER_S && world.ground(x, z, T).ok) { const double up = std::min(UP_V * h, T - y); yF += up; yR += up; y += up; vF = std::max(vF, 0.0); vR = std::max(vR, 0.0); if (underT - h <= UNDER_S) { stats.raised++; if (note) note("up through the ground"); } } } else underT = 0; }
     one(x + fx, z + fz, yF, vF); one(x - fx, z - fz, yR, vR); if (std::fabs(yF - yR) > 0.7) { if (yF > yR) { yR = yF - 0.7; vR = std::max(vR, vF); } else { yF = yR - 0.7; vF = std::max(vF, vR); } }
     if (!down) { airT += h; air = airT > 0.05; stats.airMax = std::max(stats.airMax, airT); } else { air = false; airT = 0; }
     y = (yF + yR) / 2; const double s = std::atan2(yF - yR, BIKE_BASE); slope += (s - slope) * std::min(1.0, h * 22);

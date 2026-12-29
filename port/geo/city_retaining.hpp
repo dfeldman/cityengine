@@ -4,6 +4,7 @@
 // TODO: `inCover` (landmark cover areas: always false on a fresh City, as in the tile-section golden).
 #pragma once
 #include "furniture_marks.hpp"
+#include "low_walls.hpp"
 #include "tune.hpp"
 #include "city_roads.hpp"
 #include "landmarks/models.hpp"  // surfaceTag
@@ -51,7 +52,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
   };
   MeshBuilder walls;
   const V3 stone{0.6, 0.57, 0.51}, cap{0.7, 0.67, 0.61}, TURF{0.17, 0.25, 0.12};
-  OMap<std::string, MeshBuilder> flat;
+  OMap<std::string, MeshBuilder> flat; std::vector<flatways::Piece> laid;   // (port) where they lie, for what is drawn on them (low_walls.hpp)
   constexpr double FLAT_MIN = 0.6;
   const bool quays = c.profile->traits.quays;
   const std::array<V2, 4> UV{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};
@@ -89,7 +90,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
           off = jsMax(off, std::fabs(ha - g));
         }
         if (off >= FLAT_MIN) {
-          MeshBuilder& out = flat.getOrAdd(drawnSurface(e));
+          MeshBuilder& out = flat.getOrAdd(drawnSurface(e)); laid.push_back({a.x, a.z, b.x, b.z, ha, hb, hw, 0});
           constexpr double LIFT = 0.04;
           const double nu = jsMax(1, jsRound((hw * 2) / 2)), nv = jsMax(1, jsRound(l / 2));
           auto at = [&](double u, double v) -> V3 {
@@ -278,6 +279,7 @@ inline void buildRetaining(City& c, TileBuild& T) {
       }
     }
   }
+  flatways::lay(k, std::move(laid));
   const std::string ground = pkgGround(c);
   for (auto& kv : flat) {
     if (kv.second.indices.size() / 3 == 0) continue;

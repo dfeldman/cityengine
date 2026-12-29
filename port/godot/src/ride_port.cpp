@@ -461,7 +461,8 @@ struct RidePort::Impl {
   // sim
   double dist = 0, holdTotal = 0, startHeld = 0;
   bool startReleased = false; double holdFrom = 0;
-  geo::ride::FrameOut out;
+  geo::ride::FrameOut out; double drawnY() const { return out.groundY + (freeWorld && !out.riding ? freeWorld->drawnOver(out.at.x, out.at.z, out.groundY) : 0); }   // the bike as drawn: on the flat carriageways that hide what stands lower; rider and first-person eye with it
+ 
   bool haveOut = false;
   // traffic + crowd (SIM-PORT.md): the ported sims run on the ride graph, drawn as MultiMeshes in the TS frame under `simRoot`
   std::string region;
@@ -701,7 +702,7 @@ void drawSims(RidePort::Impl& m, double dtDraw) {
   if (m.blobs.on() && m.haveOut) m.blobs.push(m.out.at.x, m.out.at.z, m.out.pose.heading, 2.0, 0.7, 1.6, blobGround);  // life.ts:746 the rider
   if (m.crowdF) { if (m.haveOut) m.crowdF->rider(m.out.state.crank, m.out.state.speed, m.out.state.coasting, m.out.pose.steer);
     if (dressed && m.haveOut && std::isfinite(m.out.at.x) && std::isfinite(m.out.groundY)) {   // people: the player, in the frame his node is given further down this tick
-      const geo::ride::FrameOut& o = m.out; const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt; const Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch); const float at[3] = {(float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z};
+      const geo::ride::FrameOut& o = m.out; const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt; const Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch); const float at[3] = {(float)o.at.x, (float)(m.drawnY() + BOB_BIKE * o.bob), (float)o.at.z};
       cityport::CastRiders::Player p; p.crank = o.state.crank; p.speed = o.state.speed; p.steer = o.pose.steer; p.slope = std::tan(o.pitch); p.first = m.fpvOn; p.aimed = m.fpvOn && m.fpvAimed; if (p.aimed) std::memcpy(p.look, m.fpvLook, sizeof p.look); p.standing = o.standing; p.hidden = o.riderHidden; for (int r = 0; r < 3; r++) { for (int k = 0; k < 3; k++) p.T[r * 4 + k] = (float)b.rows[r][k]; p.T[r * 4 + 3] = at[r]; } m.castR->player(p); double e[3]; if (m.castR->eye(e)) { m.crowdF->riderElsewhere(m.castR->playerBike(), e); float sk[3], cl[3]; if (m.castR->sleeves(sk, cl)) m.crowdF->riderArms(p.first && p.aimed && !p.standing && !p.hidden, p.T, p.look, sk, cl, p.steer); } }
     m.crowdF->end(); }
   DSM("folk.draw");
@@ -1777,7 +1778,7 @@ void RidePort::_process(double delta) {
       const std::optional<double> tumble = m.loop ? m.loop->tumbleRoll() : std::nullopt;
       Basis b = Basis(Vector3(0, 1, 0), (float)o.pose.heading) * Basis(Vector3(0, 0, 1), (float)(tumble ? *tumble : o.pose.lean)) * Basis(Vector3(1, 0, 0), (float)-o.pitch);   // free rider: the slope and the dive of braking; a rail ride's pitch is 0
       m.rider->set_visible(!o.riderHidden); if (m.crowdF) { m.crowdF->riderStanding(o.standing); m.crowdF->bikeLights(lamps::bikeLit() ? 1.f : 0.f); }
-      m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)(o.groundY + BOB_BIKE * o.bob), (float)o.at.z)));
+      m.rider->set_transform(Transform3D(b, Vector3((float)o.at.x, (float)(m.drawnY() + BOB_BIKE * o.bob), (float)o.at.z)));
     }
     // game.ts:4314 first person: at the rider's eyes, looking down a little so the bars are in the picture; the view turns after the bike's heading and leans with part of its lean
     constexpr double FPV_MIN_Z = 0.3, FPV_FOV = 1.4, FPV_PITCH = 0.4, FPV_ROLL = 0.6, FPV_TURN = 10, FPV_LEAN_MAX = 0.35;   // game.ts:3158 FPV

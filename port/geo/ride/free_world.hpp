@@ -43,6 +43,7 @@ struct FreeWorld {
   virtual bool barred(double, double, double, double, double) { return false; }   // (x0, z0, x1, z1, y) a retaining or quay wall's line runs between the two
   virtual double floorAt(double, double, double) { return -1e9; }              // (x, y, z) the lowest a camera at y may be here: the ground, or the floor of the tunnel it is in
   virtual bool hard(double x, double y, double z) { return blocks(x, y, z); }   // the same without the leaves: ground, walls, decks
+  virtual double drawnOver(double, double, double) { return 0; }             // (x, z, y) how much the drawn street that hides things lies over a wheel that stands at y: for what is drawn, never for the ride
   virtual bool buried(double, double, double) { return false; }              // (x, z, y) the drawn ground lies over a wheel that stands at y: beside the line of a street that runs under another one's bank (upper Market Street's two carriageways)
   virtual bool post(double, double, double, double, double) { return false; }  // (x0, z0, x1, z1, y) a trunk or a post that reaches y stands on this line
   virtual bool veil(double, double, double) { return false; }                  // (x, y, z) in the leaves of a crown as drawn, or in a market stall's cloth
@@ -54,6 +55,7 @@ constexpr double FREE_CELL = 16;   // metres: the index
 TUNE(double, GROUND_STEP, 0.6);   // a surface this much over the asked height still counts as the one there
 TUNE(double, STEP_STREET, 1.1); TUNE(double, STEP_RAISED, 2.2);   // the same on a street: where two streets' levels cross, the ground jumps up to this much in one pace
 TUNE(double, WATER_HIGH, 30); TUNE(double, LEVEL_OVER, 0.8);
+TUNE(double, FLAT_OVER, 0.11);   // a flat carriageway is drawn this much over the ground (city_retaining.hpp .04 + ground_port.h LIFT_FLATROAD .07)
 TUNE(double, BURIED, 0.5);   // the ground this much over a wheel buries it: no line is ridden there
 TUNE(double, TUBE_REACH, 2.2);   // a wheel this near a tunnel tube's floor is in the tube
 TUNE(double, DECK_GAP, 1.5);   // a street this far off the terrain is a deck or a tunnel floor (as frame.hpp's own rule)
@@ -185,6 +187,7 @@ class CityFreeWorld : public FreeWorld {
   }
   size_t held() const { return tiles.size(); }
 
+  double drawnOver(double x, double z, double y) override { return FLAT_OVER * flatways::on(x, z, y); }
   bool buried(double x, double z, double y) override { return height(x, z) > y + BURIED && !(covered && covered(x, z, y)); }
   FreeGround ground(double x, double z, double nearY) override {
     const double T = height(x, z); FreeGround g; bool have = false; double low = 1e9; const FreeTile::Edge* under = nullptr;
