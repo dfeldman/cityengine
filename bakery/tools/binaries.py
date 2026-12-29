@@ -12,9 +12,9 @@ import glob, hashlib, json, os, subprocess, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KITS = {"assetkit": os.environ.get("ASSETKIT_DIR") or os.path.expanduser("~/assetkit"), "avatarkit": os.environ.get("AVATARKIT_DIR") or os.path.expanduser("~/avatarkit")}
-GAME = "atlases cars city-tables food greens kiosks-posters murals people props shop-rooms sound-banks splash surfaces".split()   # needed to build and play
+GAME = "atlases cars city-tables food greens kiosks-posters murals people props shop-rooms sound-banks splash statues-own surfaces".split()   # needed to build and play
 REFERENCE = "leftovers ref-docs ref-benchmark ref-plans".split()                                                                     # no game reads them
-KIT_COPIES = "nature-copies statues-own statues-webp".split()                                                                        # lie in a kit, were never tracked here
+KIT_COPIES = "nature-copies statues-webp".split()                                                                                    # lie in a kit, were never tracked here (so do the statues of statues-own; its masks.bin is here)
 INDEXES = GAME + REFERENCE + KIT_COPIES
 STAYS = {"port/engine/third_party/fonts/OpenSans-ExtraBold.ttf", "port/engine/third_party/fonts/OpenSans-SemiBold.ttf"}   # third-party source code's fonts, OFL.txt beside them
 BINARY = {".jpg", ".jpeg", ".png", ".webp", ".bin", ".tif", ".glb", ".bank", ".ttf", ".otf", ".ktx2", ".ogg", ".wav", ".mp3", ".gif", ".pdf", ".zip", ".gz", ".mp4"}

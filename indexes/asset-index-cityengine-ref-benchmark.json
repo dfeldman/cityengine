@@ -1,0 +1,413 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-ref-benchmark",
+  "description": "Sheets of the modelling benchmark: a photograph, then what each language model built",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "ref-benchmark"
+  },
+  "assets": [
+    {
+      "id": "benchmark-2026-11-02-v1-fb",
+      "name": "Modelling benchmark: 2026-11-02-v1-fb",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-db5cbac3e4-benchmark-2026-11-02-v1-fb-haiku.jpg",
+          "hash": "db5cbac3e44e1acaf295a4287e1e034f93e791b34611f947edf7fb06a5bf84d1",
+          "size": 1119714,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v1-fb/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v1",
+      "name": "Modelling benchmark: 2026-11-02-v1",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c305cfdc34-benchmark-2026-11-02-v1-haiku.jpg",
+          "hash": "c305cfdc343d3716b524c9a5df5e736994774a96ac2b8d22e091b16df7961b87",
+          "size": 1134415,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v1/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v2-fb",
+      "name": "Modelling benchmark: 2026-11-02-v2-fb",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ca3065f9fb-benchmark-2026-11-02-v2-fb-haiku.jpg",
+          "hash": "ca3065f9fb3a9fd610751c1d9c37d159c0c143ba7074b2205d902a5fc3b72433",
+          "size": 1111705,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v2-fb/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v2",
+      "name": "Modelling benchmark: 2026-11-02-v2",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0ce55e447c-benchmark-2026-11-02-v2-haiku.jpg",
+          "hash": "0ce55e447c07db7305d15f89099a1a079b0f67cad920d7341cabfb9fc3939c61",
+          "size": 1104354,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v2/sheets/haiku.jpg"
+        },
+        {
+          "filename": "asset-496f3f73e9-benchmark-2026-11-02-v2-sonnet.jpg",
+          "hash": "496f3f73e9ceb4a41d27abdcf518201857f62e091419a1ffaa4b45c2c569f545",
+          "size": 1128338,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v2/sheets/sonnet.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v3",
+      "name": "Modelling benchmark: 2026-11-02-v3",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b9a0b8b378-benchmark-2026-11-02-v3-haiku.jpg",
+          "hash": "b9a0b8b378d8663b631f8e45aee9ec8736390c95225f8050cd5ab64dfb91c294",
+          "size": 1078560,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v3/sheets/haiku.jpg"
+        },
+        {
+          "filename": "asset-11f0d83391-benchmark-2026-11-02-v3-sonnet.jpg",
+          "hash": "11f0d8339177e162a86d24712acfba0526547df863f5903de6cb4b44d558c9cb",
+          "size": 1112417,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v3/sheets/sonnet.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v4-full",
+      "name": "Modelling benchmark: 2026-11-02-v4-full",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fd852d93b3-benchmark-2026-11-02-v4-full-haiku.jpg",
+          "hash": "fd852d93b3604c0463a73d58c1ec30962c542484676b774a65bf9f18e2ca65de",
+          "size": 1133068,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v4-full/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v4-plan-x3",
+      "name": "Modelling benchmark: 2026-11-02-v4-plan-x3",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-910a70383f-benchmark-2026-11-02-v4-plan-x3-haiku.jpg",
+          "hash": "910a70383f96f62377a47ef84566bd9bffcf531b55edb04103e7cddba9ec2083",
+          "size": 3383527,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v4-plan-x3/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-02-v4-plan",
+      "name": "Modelling benchmark: 2026-11-02-v4-plan",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4bac192d40-benchmark-2026-11-02-v4-plan-haiku.jpg",
+          "hash": "4bac192d400beb17952bbf2383d970fa1c555e24559c65576b8f0cec30abb99a",
+          "size": 1137719,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-02-v4-plan/sheets/haiku.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-2026-11-03-qwen-v4",
+      "name": "Modelling benchmark: 2026-11-03-qwen-v4",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a16ca4f2cb-benchmark-2026-11-03-qwen-v4-local.jpg",
+          "hash": "a16ca4f2cbb125a74bce202a4cdd63f49b16c66dd3c01226999107ca8f48ad55",
+          "size": 1118093,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/2026-11-03-qwen-v4/sheets/qwen-local.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-examples",
+      "name": "Modelling benchmark: examples",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-834b90b568-benchmark-examples-hand.jpg",
+          "hash": "834b90b5681cf76d8f8d9becfb057fb642dacfa027330478d782fe6205f79cc7",
+          "size": 277267,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/examples/sheets/hand.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-side-by-side",
+      "name": "Modelling benchmark: side-by-side",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/sidebyside.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-86aefbbad3-benchmark-side-by-qwen-pantheon-front34.jpg",
+          "hash": "86aefbbad30a30337e62536af34a4669f20363cfbdfdabaf5b1d76ba37bffc06",
+          "size": 86487,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/qwen-pantheon-front34.jpg"
+        },
+        {
+          "filename": "asset-a56adb76bf-benchmark-side-by-qwen-pantheon-rear34.jpg",
+          "hash": "a56adb76bf8c3ff1d25b67a7110e15b8f9945d17dbb999c2fe6f7fd83c28473e",
+          "size": 92098,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/qwen-pantheon-rear34.jpg"
+        },
+        {
+          "filename": "asset-1e2a4539da-benchmark-side-by-sidebyside-best-front34.jpg",
+          "hash": "1e2a4539da7789ffd6a28a054fb286cec4edca1022cf44d7f70ea9ff3a23aad7",
+          "size": 1457590,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-best-front34.jpg"
+        },
+        {
+          "filename": "asset-5cdb958a81-benchmark-side-by-sidebyside-front34.jpg",
+          "hash": "5cdb958a81f528ce78d257d04db9d37dfb5b3088fbb99dd461bc0220ad1c0de7",
+          "size": 1394282,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-front34.jpg"
+        },
+        {
+          "filename": "asset-8dd605863c-benchmark-side-by-sidebyside-qwen-front34.jpg",
+          "hash": "8dd605863cc67e23d31aba33c879c374dcdbdd1ffbaa9de640c84e0fc0272556",
+          "size": 1619685,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-qwen-front34.jpg"
+        },
+        {
+          "filename": "asset-3c6deaee85-benchmark-side-by-sidebyside-reference-front34.jpg",
+          "hash": "3c6deaee859ba32eda6d5a417a497d478c396b0639dbff4428ebd55631542b98",
+          "size": 1236683,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-reference-front34.jpg"
+        },
+        {
+          "filename": "asset-fce2db328f-benchmark-side-by-sidebyside-reference-rear34.jpg",
+          "hash": "fce2db328f4bd7fcd141f5886a4eaaa7a9c7a6d9bdd1a51274c8dc146f35cc4e",
+          "size": 1251099,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-reference-rear34.jpg"
+        },
+        {
+          "filename": "asset-36d3fc26e5-benchmark-side-by-sidebyside-sonnet-front34.jpg",
+          "hash": "36d3fc26e53b6f089a730214353158231ba4ecf3c39cb725554b3c9a108caedc",
+          "size": 1214622,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-sonnet-front34.jpg"
+        },
+        {
+          "filename": "asset-0da14958a9-benchmark-side-by-sidebyside-v3-front34.jpg",
+          "hash": "0da14958a9d700fdf389ab09d1e77cac3e510da923676f28b0570fd75af875b7",
+          "size": 1367203,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-v3-front34.jpg"
+        },
+        {
+          "filename": "asset-f661c1eb0c-benchmark-side-by-sidebyside-v4-front34.jpg",
+          "hash": "f661c1eb0c66499e81434dffb321b4429f5e0603ba9c213f1d20bbca6528d0a5",
+          "size": 1627528,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/sidebyside-v4-front34.jpg"
+        }
+      ]
+    },
+    {
+      "id": "benchmark-smoke-haiku",
+      "name": "Modelling benchmark: smoke-haiku",
+      "license": "CC-BY-2.0 AND CC-BY-3.0 AND CC-BY-SA-2.0 AND CC-BY-SA-3.0 AND CC-BY-SA-4.0 AND LicenseRef-PublicDomain",
+      "attribution": "Renders by CityEngine beside photographs of Wikimedia Commons: \"AT&T Park northern side 1.JPG\" by BrokenSphere, CC BY-SA 4.0; \"Chase Center 2019.jpg\" by Willowcharter, CC BY-SA 4.0; \"2017 SFMOMA from Yerba Buena Gardens.jpg\" by Beyond My Ken, CC BY-SA 4.0; \"De Young Museum 02.jpg\" by Joe Mabel, CC BY-SA 3.0; \"California Palace of the Legion of Honor, 01.JPG\" by sailko, CC BY-SA 3.0; \"Asian Art Musium, San Francisco - panoramio.jpg\" by Roman SUZUKI, CC BY 3.0; \"Ferry Building San Francisco from Hyatt Regency with R-Evolution and Bay Bridge 2026 dllu.jpg\" by Daniel Lu (User:dllu), CC BY-SA 4.0; \"San Francisco (CA, USA), Palace of Fine Arts -- 2022 -- 0918.jpg\" by Dietmar Rabich, CC BY-SA 4.0; \"San Francisco July 16, 2013 - 008.jpg\" by Amadscientist, CC BY-SA 3.0; \"Conservatory of Flowers Greenhouse from overpassMG 7197.jpg\" by PeteBobb, CC BY-SA 3.0; \"Boulevard Périphérique vu depuis Avenue Parc Princes - Paris XVI (FR75) - 2022-05-28 - 2.jpg\" by Chabe01, CC BY-SA 4.0; \"Centre Pompidou @ Beaubourg @ Paris (15448205062).jpg\" by Guilhem Vellut from Annecy, France, CC BY 2.0; \"Paris musee d'orsay (30957833954).jpg\" by Chris, CC BY-SA 2.0; \"Panthéon de Paris in July 2022 (2).jpg\" by Maksim Sokolov (maxergon.com), CC BY-SA 4.0; \"Église Madeleine - Paris VIII (FR75) - 2024-05-22 - 1.jpg\" by Chabe01, CC BY-SA 4.0; \"Paris - Basilique du Sacré-Cœur de Montmartre - 2025-09-30 23-31-57 001.jpg\" by Giò Terra (Terragio67), CC BY-SA 4.0; \"Paris-Gare-de-Lyon (52331440171).jpg\" by Alexandre Prevot from Nancy, France, CC BY-SA 2.0; \"Seine east of Paris.jpg\" by Tangopaso, Public domain; \"Paris Opera full frontal architecture, May 2009.jpg\" by Peter Rivera, CC BY 2.0; \"Paris 2010 (18).jpg\" by stephanemat, CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "generator": {
+        "script": "tools/benchmark/modeling/shoot.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f1121ec8ff-benchmark-smoke-haiku.jpg",
+          "hash": "f1121ec8ff12c80394d4c083c294b8c39b3fa71b9d0a09c7d59e1c9857367224",
+          "size": 88234,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "tools/benchmark/modeling/runs/smoke-haiku/sheets/haiku.jpg"
+        }
+      ]
+    }
+  ]
+}

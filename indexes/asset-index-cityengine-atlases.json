@@ -452,6 +452,30 @@
           "madeBy": "Claude Opus 5.5"
         }
       }
+    },
+    {
+      "id": "food-icons",
+      "name": "Pictures on the delivery cards",
+      "creationDate": "2026-12-24",
+      "license": "Apache-2.0 OR OFL-1.1",
+      "attribution": "Noto Emoji, Copyright 2013 Google LLC",
+      "sourceUrl": "https://github.com/googlefonts/noto-emoji",
+      "artist": "Google",
+      "notes": "Built into the program (port/engine/CMakeLists.txt). The licence file of the source and its README name different licences; both allow this. port/ASSETS.md, Pictures on the delivery cards.",
+      "generator": {
+        "script": "port/tools/ui-food.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-86cdb88bdc-food-icons.png",
+          "hash": "86cdb88bdc3e9b81f42c12948b61f6b471ca0e6a7ea799f05deb146f28bcf639",
+          "size": 405802,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/ui/food.png"
+        }
+      ]
     }
   ]
 }

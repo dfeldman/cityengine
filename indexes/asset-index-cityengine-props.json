@@ -7480,6 +7480,37 @@
           "madeBy": "Claude Opus 5.6"
         }
       }
+    },
+    {
+      "id": "stones-pictures",
+      "name": "Pictures of the stones",
+      "creationDate": "2026-12-24",
+      "notes": "Computed by port/tools/stones.py; no picture behind them.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/stones.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a10e1d5bbb-stones-pictures-chertbed.jpg",
+          "hash": "a10e1d5bbbc09500691b05f2df5eec361f42cacde300e17c484d7fcbe749982e",
+          "size": 10570,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/props/chertbed.jpg"
+        },
+        {
+          "filename": "asset-930730820e-stones-pictures-riprap.jpg",
+          "hash": "930730820e248b9b840d4688e79479b3a7658981d6b12e2d9aaa7093352d9b8d",
+          "size": 19133,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/props/riprap.jpg"
+        }
+      ]
     }
   ]
 }

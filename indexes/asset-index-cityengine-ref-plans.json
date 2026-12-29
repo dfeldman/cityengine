@@ -1,0 +1,1627 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-ref-plans",
+  "description": "Pictures of plans/",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "ref-plans"
+  },
+  "assets": [
+    {
+      "id": "structure-audit-paris-centre",
+      "name": "Bridges and tunnels of Paris, one shot each",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fe3f51c1a9-structure-audit-b000.jpg",
+          "hash": "fe3f51c1a9c38bbd8cdbbcfb46062770990aa7b366130e2aa3eabd7af73ba4be",
+          "size": 15709,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B000.jpg"
+        },
+        {
+          "filename": "asset-23b1cb7871-structure-audit-b001.jpg",
+          "hash": "23b1cb78716b10a20dccc2065df7d600fbd7e631c9e05744a72ee6541511ea2d",
+          "size": 14492,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B001.jpg"
+        },
+        {
+          "filename": "asset-fe8356cd44-structure-audit-b002.jpg",
+          "hash": "fe8356cd44ecd82c99596f2d931aa21f77094bb0c5e9aa222621fcf6ced0fd95",
+          "size": 14304,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B002.jpg"
+        },
+        {
+          "filename": "asset-b20b0cda83-structure-audit-b003.jpg",
+          "hash": "b20b0cda83e5b382438132d321db44c24ce83b029bdbd67f1b46623af13ce1bd",
+          "size": 14181,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B003.jpg"
+        },
+        {
+          "filename": "asset-5dabbc0d48-structure-audit-b004.jpg",
+          "hash": "5dabbc0d488f26f456266e72140bf1d1dae1697b8c13f828e456623de1f3a7f6",
+          "size": 13568,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B004.jpg"
+        },
+        {
+          "filename": "asset-0455cb0653-structure-audit-b005.jpg",
+          "hash": "0455cb065323a9091391f7048c3b500026b49483eb2b94951f1a24199949824a",
+          "size": 13640,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B005.jpg"
+        },
+        {
+          "filename": "asset-b1fd6a1231-structure-audit-b006.jpg",
+          "hash": "b1fd6a1231ddc44f912fcb2bd33d352751cb8ec1473010183d7f9751d31a20e3",
+          "size": 14731,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B006.jpg"
+        },
+        {
+          "filename": "asset-df5edf51af-structure-audit-b007.jpg",
+          "hash": "df5edf51afa3d07d616e41fd1145b4bd191b5adbedd8984dec42e412f064b726",
+          "size": 15760,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B007.jpg"
+        },
+        {
+          "filename": "asset-7c20215468-structure-audit-b008.jpg",
+          "hash": "7c2021546822c2fcf5183be2fd0a175f650ace35780f664d750bd611f3cc9662",
+          "size": 15976,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B008.jpg"
+        },
+        {
+          "filename": "asset-f2b87f7f05-structure-audit-b009.jpg",
+          "hash": "f2b87f7f05a77422e6f18c3a8d876ffa4e3eb521259613124bd4e6d87b15e363",
+          "size": 12154,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B009.jpg"
+        },
+        {
+          "filename": "asset-b8dd7f71d8-structure-audit-b010.jpg",
+          "hash": "b8dd7f71d8fbf47385424ae53627caf65fdb79c1536ee0e41a4c6df26f2dda20",
+          "size": 13370,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B010.jpg"
+        },
+        {
+          "filename": "asset-eeb2fc622c-structure-audit-b011.jpg",
+          "hash": "eeb2fc622ce2667d0826c2bee039958dd905327291e5db9da8e961533594ce4a",
+          "size": 13068,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B011.jpg"
+        },
+        {
+          "filename": "asset-428f5eadbd-structure-audit-b012.jpg",
+          "hash": "428f5eadbd52f285e0ec713038d196ad0c08e03ac4886bdd2434c2f797da4016",
+          "size": 14819,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B012.jpg"
+        },
+        {
+          "filename": "asset-102e67f0b2-structure-audit-b013.jpg",
+          "hash": "102e67f0b2ef0ee8d792094dd874794436f7a552bb3adf77d633e6ce48041401",
+          "size": 14694,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B013.jpg"
+        },
+        {
+          "filename": "asset-e12a8adaee-structure-audit-b014.jpg",
+          "hash": "e12a8adaeee2a60bb36408665efefecb000451f509c7952c9f53391321f85e42",
+          "size": 10752,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B014.jpg"
+        },
+        {
+          "filename": "asset-b4d5780b57-structure-audit-b015.jpg",
+          "hash": "b4d5780b5792ccf9aac154f41f2b79e68c16b772e0f83f2d4b9713f61a688266",
+          "size": 15683,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B015.jpg"
+        },
+        {
+          "filename": "asset-15d036bded-structure-audit-b016.jpg",
+          "hash": "15d036bded9361db1157c72011d9fc36e8c18b6a8da73e6f9ad0c90155a364a5",
+          "size": 13359,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B016.jpg"
+        },
+        {
+          "filename": "asset-0bfe441719-structure-audit-b017.jpg",
+          "hash": "0bfe44171957e84195f34d0f9a7a0ccc7af5ed6056bd327708d7082cf2e26608",
+          "size": 13593,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B017.jpg"
+        },
+        {
+          "filename": "asset-adc36319ca-structure-audit-b018.jpg",
+          "hash": "adc36319ca5af9f10e9059a2d736ff0d1b5764a2229317dfba66c4280739fc7f",
+          "size": 12678,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B018.jpg"
+        },
+        {
+          "filename": "asset-af63da27da-structure-audit-b019.jpg",
+          "hash": "af63da27dacb48baea778c894ecc28c30fecbebe4abdaf7c479f0296c64071d9",
+          "size": 14274,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B019.jpg"
+        },
+        {
+          "filename": "asset-77eb5081e8-structure-audit-b020.jpg",
+          "hash": "77eb5081e8acd398482cf242edff8acc91c065466590166dec905ad81141c71c",
+          "size": 15738,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B020.jpg"
+        },
+        {
+          "filename": "asset-5662fa6f69-structure-audit-b021.jpg",
+          "hash": "5662fa6f69094f320afca71ff614135051347d27da5270b16525ea0f76d8f665",
+          "size": 13300,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B021.jpg"
+        },
+        {
+          "filename": "asset-5af81e1cd8-structure-audit-b022.jpg",
+          "hash": "5af81e1cd89c9f71192e4211b970c66c77fa903117f777a1ec2ddc07208b603a",
+          "size": 15234,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B022.jpg"
+        },
+        {
+          "filename": "asset-1a87c942a3-structure-audit-b023.jpg",
+          "hash": "1a87c942a32563c31e261ffcf553f1e57f82f7cee93a518b8e8a88d5cb892431",
+          "size": 14052,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B023.jpg"
+        },
+        {
+          "filename": "asset-a1e8627121-structure-audit-b024.jpg",
+          "hash": "a1e86271215d57abfa2e334cf483e1946e8c53e046658f7b4e4a0f9a3ca656bc",
+          "size": 15742,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B024.jpg"
+        },
+        {
+          "filename": "asset-1e2db52aea-structure-audit-b025.jpg",
+          "hash": "1e2db52aea82496dbb99e77c6fd5e813b9f7a03e7ec2fd495547c550ae14fb37",
+          "size": 14648,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B025.jpg"
+        },
+        {
+          "filename": "asset-66fbcd51ae-structure-audit-b026.jpg",
+          "hash": "66fbcd51ae2fd580afbd0a416f41b6bc48490ab5f8755b4f0049b25c022287dd",
+          "size": 13295,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B026.jpg"
+        },
+        {
+          "filename": "asset-a5fa612ca7-structure-audit-b027.jpg",
+          "hash": "a5fa612ca7883a0b40be03422b676f2b576d27d348fbce4daea9d70f5c5b8a26",
+          "size": 13632,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B027.jpg"
+        },
+        {
+          "filename": "asset-0b3ad2f271-structure-audit-b028.jpg",
+          "hash": "0b3ad2f27181c620c14c4fae1b153a6d3e4a1a2a6f73d9ccba972ef6a120423c",
+          "size": 15108,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B028.jpg"
+        },
+        {
+          "filename": "asset-5079c68473-structure-audit-b029.jpg",
+          "hash": "5079c6847366aae1038f1736513053a719598aba0baa63980a08c8167221bfc3",
+          "size": 14269,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B029.jpg"
+        },
+        {
+          "filename": "asset-572fe72cf1-structure-audit-b030.jpg",
+          "hash": "572fe72cf1470397561e3f4a928aa4264a62b2b3aa378ebf96d4e05ab515f33d",
+          "size": 12913,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B030.jpg"
+        },
+        {
+          "filename": "asset-720402f664-structure-audit-b031.jpg",
+          "hash": "720402f664ee9214b82efe12f971cefa6ccfbfa58c627cf31330be0b785e32c2",
+          "size": 14247,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B031.jpg"
+        },
+        {
+          "filename": "asset-5df94a1d5a-structure-audit-b032.jpg",
+          "hash": "5df94a1d5a44751499544594c274846bb455f50af66467142fad42a713ab14ac",
+          "size": 14217,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B032.jpg"
+        },
+        {
+          "filename": "asset-052f9f204b-structure-audit-b033.jpg",
+          "hash": "052f9f204bc94633d524d2ed7ba69d99bb5904081c2cebce21464ad909394ffe",
+          "size": 14186,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B033.jpg"
+        },
+        {
+          "filename": "asset-01ffb0e8ad-structure-audit-b034.jpg",
+          "hash": "01ffb0e8ade1d621623f9cba32217db0b94ebfe7f39e68d1f3b30c023c3c20f0",
+          "size": 15692,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B034.jpg"
+        },
+        {
+          "filename": "asset-bf79549cea-structure-audit-b035.jpg",
+          "hash": "bf79549ceae7f62f21a30e8a1f4f40c041c1f3b9d38be123e74e2ad15e39c05b",
+          "size": 13381,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B035.jpg"
+        },
+        {
+          "filename": "asset-8fb7f7a4d8-structure-audit-b036.jpg",
+          "hash": "8fb7f7a4d84b77f036a589a7ae106d3bd43a5699473b02cdbee1ea5ac33c94b7",
+          "size": 15356,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B036.jpg"
+        },
+        {
+          "filename": "asset-3382d4e184-structure-audit-b037.jpg",
+          "hash": "3382d4e1842397f5f2793d446636b57b1294b83e360a33615b335b51e57d09a9",
+          "size": 14896,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B037.jpg"
+        },
+        {
+          "filename": "asset-a3f55b138d-structure-audit-b038.jpg",
+          "hash": "a3f55b138d2562001d3eb1b56de564ed6ac3ea955e64babdb881c309be4d3656",
+          "size": 15283,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B038.jpg"
+        },
+        {
+          "filename": "asset-6b248248c3-structure-audit-b039.jpg",
+          "hash": "6b248248c3c6e095c17011c2482b5d74c903e0223a814247735af3f06e32939a",
+          "size": 13578,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B039.jpg"
+        },
+        {
+          "filename": "asset-c1a33b620d-structure-audit-b040.jpg",
+          "hash": "c1a33b620dbd017ed163b880c7ddac7b0a8dd92a81c51b7f6f3cfeaa35b1431c",
+          "size": 15466,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B040.jpg"
+        },
+        {
+          "filename": "asset-54790b2c57-structure-audit-b041.jpg",
+          "hash": "54790b2c57ade53e5a1cbb5479bd17726b1c129526ff8d653750c96c71990eb7",
+          "size": 13611,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B041.jpg"
+        },
+        {
+          "filename": "asset-36857030fa-structure-audit-b042.jpg",
+          "hash": "36857030faac9d2f474cd78a7e1e0fa5b913a1e0902e4e0c1699bd7af3c44f13",
+          "size": 12162,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B042.jpg"
+        },
+        {
+          "filename": "asset-d95e418f75-structure-audit-b043.jpg",
+          "hash": "d95e418f757202ceaa1e740c8e72e82fcf9c4332f8692ee22166adeeae5fb61d",
+          "size": 12462,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B043.jpg"
+        },
+        {
+          "filename": "asset-2f05698968-structure-audit-b044.jpg",
+          "hash": "2f05698968d1e2c62fe0916178beb167511f0ce165ebc72c0acaf2ec4ed14192",
+          "size": 14712,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B044.jpg"
+        },
+        {
+          "filename": "asset-0833a307af-structure-audit-b045.jpg",
+          "hash": "0833a307af86790ca80ba22f40db6afe92d0dde44eb1ff1f55fc2e2b5b9f8768",
+          "size": 13617,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B045.jpg"
+        },
+        {
+          "filename": "asset-f0df3e5d4a-structure-audit-b046.jpg",
+          "hash": "f0df3e5d4ae994fb46d6f0e7dd5f9c12025a43e1864387de228091a8d7a2a2a0",
+          "size": 16446,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B046.jpg"
+        },
+        {
+          "filename": "asset-f77f83dd58-structure-audit-b047.jpg",
+          "hash": "f77f83dd58fc45d3164f093b5bcead6ac3f2b85c8f1fde8eb44602d92a5bd8cc",
+          "size": 13632,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B047.jpg"
+        },
+        {
+          "filename": "asset-4d8682bae5-structure-audit-b048.jpg",
+          "hash": "4d8682bae5357755c48e5f8f5727af25b83f20af60da1f1812cbb0216de01c06",
+          "size": 12880,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B048.jpg"
+        },
+        {
+          "filename": "asset-5400e426c5-structure-audit-b049.jpg",
+          "hash": "5400e426c5a55c0325804571eebc41db4585504637849a3d89629badfeaeeab2",
+          "size": 14342,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B049.jpg"
+        },
+        {
+          "filename": "asset-c5c0a76d8a-structure-audit-b050.jpg",
+          "hash": "c5c0a76d8abf1d5387783742ec5fa656e61d03ee79283695cd3025580f0538ec",
+          "size": 16103,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B050.jpg"
+        },
+        {
+          "filename": "asset-09c3d12f31-structure-audit-b051.jpg",
+          "hash": "09c3d12f31a29c6bf85ad770d1ad61b87ef62a407ccfb7b3ae5abd5f22e720f5",
+          "size": 15010,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B051.jpg"
+        },
+        {
+          "filename": "asset-4bbd3d2dd3-structure-audit-b052.jpg",
+          "hash": "4bbd3d2dd33bf920e6cd80536185591f6e4b04e85d01697694ba9d09d91177c9",
+          "size": 14350,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B052.jpg"
+        },
+        {
+          "filename": "asset-a2b30f99ea-structure-audit-b053.jpg",
+          "hash": "a2b30f99eade94aeae4576f5d8e9044a102a6cae2e6f3f74e310f551e5202866",
+          "size": 13534,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B053.jpg"
+        },
+        {
+          "filename": "asset-b56301d3d4-structure-audit-b054.jpg",
+          "hash": "b56301d3d447ea1b5f67f1a1df44247c7ecefa3171f629bd0d0b79e5115001c5",
+          "size": 11826,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B054.jpg"
+        },
+        {
+          "filename": "asset-bc4f11055d-structure-audit-b055.jpg",
+          "hash": "bc4f11055dc4fe24d619b3701ded8af8c2adf57f4604044ce7add5b4a8e95b0e",
+          "size": 12676,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B055.jpg"
+        },
+        {
+          "filename": "asset-c00a5def3a-structure-audit-b056.jpg",
+          "hash": "c00a5def3ab58c94b2aa9b56951b68f619320b0d06eecefbb45f7deed5ed2b96",
+          "size": 14291,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B056.jpg"
+        },
+        {
+          "filename": "asset-bb59243de3-structure-audit-b057.jpg",
+          "hash": "bb59243de3b80632b6341ff9e9c8136551ebb5f8a439ffcd367623911188ea79",
+          "size": 15020,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B057.jpg"
+        },
+        {
+          "filename": "asset-097ffe226b-structure-audit-b058.jpg",
+          "hash": "097ffe226b3665e91eb54d69b620434928a7b9470a4d3e1b3365b8bc23fd3db9",
+          "size": 15716,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B058.jpg"
+        },
+        {
+          "filename": "asset-6524c29e5b-structure-audit-b059.jpg",
+          "hash": "6524c29e5b9c64ab8b6d6d7f228bb3432c304067ffe7c88c8f72a80095a518ae",
+          "size": 15188,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B059.jpg"
+        },
+        {
+          "filename": "asset-191bc00288-structure-audit-b060.jpg",
+          "hash": "191bc002888446e627c02ec6a8d1b77fe0854b6ee226ba01dc06775997fc6ed0",
+          "size": 16301,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B060.jpg"
+        },
+        {
+          "filename": "asset-26e178bb0c-structure-audit-b061.jpg",
+          "hash": "26e178bb0c323cfd5456468def561c2944ad71dd43e51766caa1b58de3ab1ce8",
+          "size": 15095,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B061.jpg"
+        },
+        {
+          "filename": "asset-4af9c5ba34-structure-audit-b062.jpg",
+          "hash": "4af9c5ba347a3da3193c88e17768e61ce0bb44a8f15c1e721d3ae2c65d850389",
+          "size": 15806,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B062.jpg"
+        },
+        {
+          "filename": "asset-bf8102beb8-structure-audit-b063.jpg",
+          "hash": "bf8102beb80e85fa3e00d029111da9806d559473168bfc345d1b43a2ea19846d",
+          "size": 16942,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B063.jpg"
+        },
+        {
+          "filename": "asset-39a35fc4c1-structure-audit-b064.jpg",
+          "hash": "39a35fc4c19bdc1cb7574a18ac0aad2c4be72134c832f4d535b7ca3f5b252b80",
+          "size": 15618,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B064.jpg"
+        },
+        {
+          "filename": "asset-0b3e23d1db-structure-audit-b065.jpg",
+          "hash": "0b3e23d1db4aa00f639679ed476864985f78175977ba64a098d62975425b66fd",
+          "size": 16085,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B065.jpg"
+        },
+        {
+          "filename": "asset-c4f759fcd3-structure-audit-b066.jpg",
+          "hash": "c4f759fcd32e2f354eb7f01b459d87b786fe5979ba27ef8ca9fbfdd09fbea767",
+          "size": 15796,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B066.jpg"
+        },
+        {
+          "filename": "asset-fb35521647-structure-audit-b067.jpg",
+          "hash": "fb3552164779c21eedc4a784339c2001bb5649b83abb7c932827b687417dfaac",
+          "size": 16110,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B067.jpg"
+        },
+        {
+          "filename": "asset-a60f9f8a98-structure-audit-b068.jpg",
+          "hash": "a60f9f8a98968e7aa1799c0d79602b46481d94920d5984693885e9da1ccc6822",
+          "size": 14969,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B068.jpg"
+        },
+        {
+          "filename": "asset-d323d3ae48-structure-audit-b069.jpg",
+          "hash": "d323d3ae48fa47a3cfe89fd6f098b21358df396f46fb5655d82673106d79ec29",
+          "size": 13461,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B069.jpg"
+        },
+        {
+          "filename": "asset-709e6ce914-structure-audit-b070.jpg",
+          "hash": "709e6ce91494d57d1a22d92fa25cc92a322112e62b0fba2aa080c3551db4342d",
+          "size": 12240,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B070.jpg"
+        },
+        {
+          "filename": "asset-25bd70b971-structure-audit-b071.jpg",
+          "hash": "25bd70b9716adc2b861125743f675dca2000cb8e284e89ba591762fac071dfe9",
+          "size": 15214,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B071.jpg"
+        },
+        {
+          "filename": "asset-4868fa5924-structure-audit-b072.jpg",
+          "hash": "4868fa5924454b576227e3853b7a26dd92ed7c2b1b52ffedb1438cb6841a8420",
+          "size": 14107,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B072.jpg"
+        },
+        {
+          "filename": "asset-9b786f2d2e-structure-audit-b073.jpg",
+          "hash": "9b786f2d2e80dd2fd6ceca633208369b6685840084b92be1b4b5fc5afad26ffb",
+          "size": 15665,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B073.jpg"
+        },
+        {
+          "filename": "asset-6e1879fa11-structure-audit-b074.jpg",
+          "hash": "6e1879fa116e3192cc2f3666c25f6d101d556980eaa880a43a2fc8c749ef0148",
+          "size": 15656,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B074.jpg"
+        },
+        {
+          "filename": "asset-33c30beff6-structure-audit-b075.jpg",
+          "hash": "33c30beff605a61c1349d06604e697f7838e554975aa1e875d68a38e83a12b78",
+          "size": 15727,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B075.jpg"
+        },
+        {
+          "filename": "asset-9d8790a42c-structure-audit-b076.jpg",
+          "hash": "9d8790a42c9105498d826f3c5160a39bce4a0f448fa80cd65e32a0f4afa07929",
+          "size": 16086,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B076.jpg"
+        },
+        {
+          "filename": "asset-7d499bdd60-structure-audit-b077.jpg",
+          "hash": "7d499bdd60e29fbddd929e44ad6d485c44545db1faa86880d7ad2b55e16896b5",
+          "size": 14899,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B077.jpg"
+        },
+        {
+          "filename": "asset-7113a02536-structure-audit-b078.jpg",
+          "hash": "7113a0253659c714d5f1d6d094828c540c45012f26fb2328649bfe4d29309976",
+          "size": 13546,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B078.jpg"
+        },
+        {
+          "filename": "asset-397077a209-structure-audit-b079.jpg",
+          "hash": "397077a209469d1336e56c0b20c2b3f3b6255295ee235c03e4a36a7dfd025d64",
+          "size": 13791,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B079.jpg"
+        },
+        {
+          "filename": "asset-b7139e3198-structure-audit-b080.jpg",
+          "hash": "b7139e3198b1483f9690cce82cdd19c97588d0c6fa148c0cf4c2dc6bedcb7529",
+          "size": 12684,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B080.jpg"
+        },
+        {
+          "filename": "asset-ec01371bd1-structure-audit-b081.jpg",
+          "hash": "ec01371bd1f9572d7b2cd41e9e92dae00872a56fe50ab56272ead14c4241c4b1",
+          "size": 16181,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B081.jpg"
+        },
+        {
+          "filename": "asset-2de935f071-structure-audit-b082.jpg",
+          "hash": "2de935f07161fd813a31c0f59948742e401fdc93265714bd18a92405c48c6a15",
+          "size": 14483,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B082.jpg"
+        },
+        {
+          "filename": "asset-fb25c83b6c-structure-audit-b083.jpg",
+          "hash": "fb25c83b6c1695ae851a6ef95e92cc53e1f8eaed553564a33d919e88840f6b74",
+          "size": 14755,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B083.jpg"
+        },
+        {
+          "filename": "asset-144cd76ad5-structure-audit-b084.jpg",
+          "hash": "144cd76ad52351c2928c4aefbf5a261894c08f7051eb41fb8d6333a6d135b916",
+          "size": 14335,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B084.jpg"
+        },
+        {
+          "filename": "asset-1ba1d2b14f-structure-audit-b085.jpg",
+          "hash": "1ba1d2b14fce9f1964c983cc991d3e98053bbf81143a36b2f129b353cbe048fe",
+          "size": 8680,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B085.jpg"
+        },
+        {
+          "filename": "asset-9bd07f2c8b-structure-audit-b086.jpg",
+          "hash": "9bd07f2c8b0558e516152b360676b2680ea64296cb5e9a953acea297fb422ada",
+          "size": 13216,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/B086.jpg"
+        },
+        {
+          "filename": "asset-880aec1d63-structure-audit-p087.jpg",
+          "hash": "880aec1d63264851b52e56f7e4aa5d674b46c9969e9b0bfa5aaf3b2fcaf139f3",
+          "size": 13691,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P087.jpg"
+        },
+        {
+          "filename": "asset-4755d4a144-structure-audit-p088.jpg",
+          "hash": "4755d4a1448a96ebe1f611de3bf9c8bc908c3a2daa0367159fca71ab3ec7834c",
+          "size": 14776,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P088.jpg"
+        },
+        {
+          "filename": "asset-87319dd419-structure-audit-p089.jpg",
+          "hash": "87319dd41919c9f93f5d50741ecc533d9ba58223b521df2418bc07e3fab1988a",
+          "size": 15010,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P089.jpg"
+        },
+        {
+          "filename": "asset-bd827a1414-structure-audit-p090.jpg",
+          "hash": "bd827a141463e6c19427a4e88ec9bb425ef01e3762fc7fbf678c5bef135f2fc3",
+          "size": 15896,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P090.jpg"
+        },
+        {
+          "filename": "asset-fa4df028dc-structure-audit-p091.jpg",
+          "hash": "fa4df028dc3ca493f9a1ee530f3a749003038320c970ac0eafb02c4382237693",
+          "size": 14250,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P091.jpg"
+        },
+        {
+          "filename": "asset-79ef3958ad-structure-audit-p092.jpg",
+          "hash": "79ef3958ad5fbef3e8480d21b4092f2579e5a6a13aa7c2422e1c3ecf99efc511",
+          "size": 12911,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P092.jpg"
+        },
+        {
+          "filename": "asset-6139564db2-structure-audit-p093.jpg",
+          "hash": "6139564db2c10561e1a660c5ed329a5239f1fe15e1e3541428465ab310f8218d",
+          "size": 13815,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P093.jpg"
+        },
+        {
+          "filename": "asset-00c13a092d-structure-audit-p094.jpg",
+          "hash": "00c13a092d371b20b87838e00cb7d7567f6bf70de02d2149167a47663008c96f",
+          "size": 14251,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P094.jpg"
+        },
+        {
+          "filename": "asset-147fddeda3-structure-audit-p095.jpg",
+          "hash": "147fddeda330d95c77bd203e36e1445aff8c60a1b5556b44f165ba3fd6b254d9",
+          "size": 13508,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P095.jpg"
+        },
+        {
+          "filename": "asset-c5547f318b-structure-audit-p096.jpg",
+          "hash": "c5547f318b9243f8efe71b303166afdd3801097131cedc346b37b8a319169b58",
+          "size": 14670,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P096.jpg"
+        },
+        {
+          "filename": "asset-64e39406be-structure-audit-p097.jpg",
+          "hash": "64e39406bef9c2b3c3a161eaf344f386f8c60c9dfd6362b2208e6da1d93c3e87",
+          "size": 13932,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P097.jpg"
+        },
+        {
+          "filename": "asset-68c0704a7a-structure-audit-p098.jpg",
+          "hash": "68c0704a7abd6cdea41b7298bfc75c792944f13e3fba506cf2bde95872fd0bea",
+          "size": 16145,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P098.jpg"
+        },
+        {
+          "filename": "asset-e7167724d8-structure-audit-p099.jpg",
+          "hash": "e7167724d8a76920902530c28e7b017facd0f789c736dc0d32490f9b9f85867c",
+          "size": 16727,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P099.jpg"
+        },
+        {
+          "filename": "asset-98b7beda78-structure-audit-p100.jpg",
+          "hash": "98b7beda78277d1f88e9d80bc4da4d2a84b714f39fe7170239a66c24d4a54756",
+          "size": 16093,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P100.jpg"
+        },
+        {
+          "filename": "asset-065277f032-structure-audit-p101.jpg",
+          "hash": "065277f03214731a274e73abec06b0041db5ab65aef6e883735cbd8f91566c5c",
+          "size": 12026,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P101.jpg"
+        },
+        {
+          "filename": "asset-0fda0aa92a-structure-audit-p102.jpg",
+          "hash": "0fda0aa92a453493e04b5ca368cf372112c3bd29c20118e51b4475772c426c2e",
+          "size": 14431,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P102.jpg"
+        },
+        {
+          "filename": "asset-678aebf46f-structure-audit-p103.jpg",
+          "hash": "678aebf46f441372b66cfb8421e3a299fc73fd2b747bf827360e606c30dc2f3b",
+          "size": 14898,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P103.jpg"
+        },
+        {
+          "filename": "asset-4be081eff7-structure-audit-p104.jpg",
+          "hash": "4be081eff7b3411aa71464ed5c8086ef57ae3562ad551a4834ee484e2bbaade8",
+          "size": 13078,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P104.jpg"
+        },
+        {
+          "filename": "asset-ebd2e817f2-structure-audit-p105.jpg",
+          "hash": "ebd2e817f2b24101ebf63f3a8954b9078f5eac1f4a77319539750436db145945",
+          "size": 13762,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P105.jpg"
+        },
+        {
+          "filename": "asset-17b4fedd21-structure-audit-p106.jpg",
+          "hash": "17b4fedd218e06801eaa45805aeaa847acc0a302664d2f7309193b335042cd21",
+          "size": 8978,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P106.jpg"
+        },
+        {
+          "filename": "asset-c8d55ef2f5-structure-audit-p107.jpg",
+          "hash": "c8d55ef2f50681ae1c933d3deae8f0a2a50e8d683647a0e16c81275f931f0d3c",
+          "size": 11028,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P107.jpg"
+        },
+        {
+          "filename": "asset-6d14cd960d-structure-audit-p108.jpg",
+          "hash": "6d14cd960dacb970aa552a6fff6ec6c401278bd442fef52f078564c4af6c0055",
+          "size": 13270,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P108.jpg"
+        },
+        {
+          "filename": "asset-33d7cb98b5-structure-audit-p109.jpg",
+          "hash": "33d7cb98b5f7e2aab9c5307dd768d558d80fbd1fe0017dfcba36c260a4490398",
+          "size": 11517,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P109.jpg"
+        },
+        {
+          "filename": "asset-a30f4afecd-structure-audit-p110.jpg",
+          "hash": "a30f4afecd37c4d82f7b090ff28da9b0e4bc8bdca2cd38acc6af707a648124dd",
+          "size": 13735,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P110.jpg"
+        },
+        {
+          "filename": "asset-dd2789d871-structure-audit-p111.jpg",
+          "hash": "dd2789d8717734b781e1bf3f66c84c30b73714d1718dbc57d29422ec86f8e1f3",
+          "size": 10909,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P111.jpg"
+        },
+        {
+          "filename": "asset-97c39d438f-structure-audit-p112.jpg",
+          "hash": "97c39d438fba5c202a0fbe48b365a24b5bdf6ab52676f1c6cb3976e419519f5e",
+          "size": 13842,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P112.jpg"
+        },
+        {
+          "filename": "asset-c7a66d5697-structure-audit-p113.jpg",
+          "hash": "c7a66d5697f872773c304693b0869297eec7161edc4a54b6e2ef7168d2d7b9a9",
+          "size": 13164,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P113.jpg"
+        },
+        {
+          "filename": "asset-01d4e1f385-structure-audit-p114.jpg",
+          "hash": "01d4e1f385d4c0c4c6614b1b200f7994ece9167638b57e703a4016e117a74902",
+          "size": 15865,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P114.jpg"
+        },
+        {
+          "filename": "asset-87638c4591-structure-audit-p115.jpg",
+          "hash": "87638c4591ba5b221bfa6b794846c67d488856c9ad9f89dde44aa446faeb6bed",
+          "size": 15669,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P115.jpg"
+        },
+        {
+          "filename": "asset-f089e10d99-structure-audit-p116.jpg",
+          "hash": "f089e10d99cf7321c796e1de3c68e81688b6073570827bf0707b459a8b62adb8",
+          "size": 14488,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P116.jpg"
+        },
+        {
+          "filename": "asset-4d443297c2-structure-audit-p117.jpg",
+          "hash": "4d443297c2ab0a1a7416399749603d76023d08d2d41d5ddc054696f274a753d8",
+          "size": 14717,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P117.jpg"
+        },
+        {
+          "filename": "asset-45f9d1402b-structure-audit-p118.jpg",
+          "hash": "45f9d1402ba50fe6eb38226ad2883e82eddb1fb895622276f76251a12eed9cfb",
+          "size": 14113,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P118.jpg"
+        },
+        {
+          "filename": "asset-2a9bba5eaa-structure-audit-p119.jpg",
+          "hash": "2a9bba5eaab0701efa393e589f00c46cad1040d08623d588a18cf5e4863936c7",
+          "size": 13916,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P119.jpg"
+        },
+        {
+          "filename": "asset-0da1610a83-structure-audit-p120.jpg",
+          "hash": "0da1610a83d10c40696cb7d5b8349b3d48c1fe5704352ee556a35870d6b73e04",
+          "size": 13163,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P120.jpg"
+        },
+        {
+          "filename": "asset-b6aa418172-structure-audit-p121.jpg",
+          "hash": "b6aa418172a6efae9fef2cb705c6eea20d9aba95abf384388d5a8c368af006ad",
+          "size": 13969,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P121.jpg"
+        },
+        {
+          "filename": "asset-9ad293ac99-structure-audit-p122.jpg",
+          "hash": "9ad293ac99e131d48c646139808967ce00dd3e9609c4757350ef2c7809160f3e",
+          "size": 11291,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P122.jpg"
+        },
+        {
+          "filename": "asset-b8bd4362ef-structure-audit-p123.jpg",
+          "hash": "b8bd4362ef767377c584e0f7d54e2e4c8db072e5f4f6badd2936164c70563bc7",
+          "size": 15544,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P123.jpg"
+        },
+        {
+          "filename": "asset-556f0fd8e3-structure-audit-p124.jpg",
+          "hash": "556f0fd8e35cdd589d52d8608da6ea087981af459245ec6ae2eaa3c76a2a29d5",
+          "size": 12928,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P124.jpg"
+        },
+        {
+          "filename": "asset-a6a6c97fe1-structure-audit-p125.jpg",
+          "hash": "a6a6c97fe1693cfd14737034f32b56436e75b6a8df786d566f30619372283ea3",
+          "size": 14387,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P125.jpg"
+        },
+        {
+          "filename": "asset-9947cb2046-structure-audit-p126.jpg",
+          "hash": "9947cb2046ea357faf602382a2c700750c97168507491d0f28b229cb9c5436ab",
+          "size": 12837,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P126.jpg"
+        },
+        {
+          "filename": "asset-1721334c6d-structure-audit-p127.jpg",
+          "hash": "1721334c6d1b44e662c88ffacdec6427966d0247d8d3156cb974655dff1650c0",
+          "size": 15403,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P127.jpg"
+        },
+        {
+          "filename": "asset-0fbf3b715e-structure-audit-p128.jpg",
+          "hash": "0fbf3b715e6ae909995de27893c0a563a1e5de1c82d253d0829d084f08e05bb4",
+          "size": 14665,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P128.jpg"
+        },
+        {
+          "filename": "asset-ebeb2a062f-structure-audit-p129.jpg",
+          "hash": "ebeb2a062f7497facff68cef948d4d3e3b33b899a9da0060cdbc5cb0716bd006",
+          "size": 11667,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P129.jpg"
+        },
+        {
+          "filename": "asset-6e3f96dbd2-structure-audit-p130.jpg",
+          "hash": "6e3f96dbd271f32fd1ad2d144793611d73dadc7350a4c0981a1692ee7ccffee3",
+          "size": 15417,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P130.jpg"
+        },
+        {
+          "filename": "asset-ebfbf92178-structure-audit-p131.jpg",
+          "hash": "ebfbf921785b70a0bc9a9ab68aab156e83ef75615ea16197f2eaf91bb1e43ed1",
+          "size": 13508,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P131.jpg"
+        },
+        {
+          "filename": "asset-dee755e934-structure-audit-p132.jpg",
+          "hash": "dee755e934477dbc0442c11f5d5ddadb48837f2c31a268dfed15396f64299b8a",
+          "size": 11292,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P132.jpg"
+        },
+        {
+          "filename": "asset-a4075da584-structure-audit-p133.jpg",
+          "hash": "a4075da58469998a60ac1d68ba301a1797c549a92d8721715275b039c2ae763a",
+          "size": 13001,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P133.jpg"
+        },
+        {
+          "filename": "asset-fd75ac6fea-structure-audit-p134.jpg",
+          "hash": "fd75ac6fea0f8ac14cc73e2e858bda821b77293e24abf2a9f5a9696dc1cfd43d",
+          "size": 10771,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P134.jpg"
+        },
+        {
+          "filename": "asset-fd4a03a4e0-structure-audit-p135.jpg",
+          "hash": "fd4a03a4e0a7f0309f047bc8f55ecce653c4e860b518fe8caa0849cf01e2b52e",
+          "size": 10747,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P135.jpg"
+        },
+        {
+          "filename": "asset-8f5c06e41a-structure-audit-p136.jpg",
+          "hash": "8f5c06e41aee72dc347c13acc05004db0893430ee7fb018ab2870566fb357778",
+          "size": 11892,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P136.jpg"
+        },
+        {
+          "filename": "asset-fa60605b9b-structure-audit-p137.jpg",
+          "hash": "fa60605b9baab4512400d7624772b44bb1a99f6d5be6d5430faf7acd1e44d9e6",
+          "size": 12463,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P137.jpg"
+        },
+        {
+          "filename": "asset-7e8de6dfa4-structure-audit-p138.jpg",
+          "hash": "7e8de6dfa4ca560eb91a2ef1426d0bb51c62ca6197437248f0b8a39a46b44c00",
+          "size": 13657,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P138.jpg"
+        },
+        {
+          "filename": "asset-88155e7bdf-structure-audit-p139.jpg",
+          "hash": "88155e7bdf1d754faa784a5df48448711b87ce16363b34f0f78380bd0e02736c",
+          "size": 10048,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P139.jpg"
+        },
+        {
+          "filename": "asset-f36c499531-structure-audit-p140.jpg",
+          "hash": "f36c4995318f810c1bb34d0284b410fabb432ef354eb43ef5566ca5e5c06c0ea",
+          "size": 16141,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P140.jpg"
+        },
+        {
+          "filename": "asset-88501e8bc5-structure-audit-p141.jpg",
+          "hash": "88501e8bc584bf5644afac402a6b9ec90660b27bfcb031a45fc3090b09b8782d",
+          "size": 14393,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P141.jpg"
+        },
+        {
+          "filename": "asset-362b4f8e94-structure-audit-p142.jpg",
+          "hash": "362b4f8e94e796de2c77d49fa37d2b0e36adb3400b2fb19caad2810e83f9b55c",
+          "size": 13838,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P142.jpg"
+        },
+        {
+          "filename": "asset-03513b9abe-structure-audit-p143.jpg",
+          "hash": "03513b9abe335eca3cde33603b36ede1d85676282a20da99d7ab7bab8a7ae7c2",
+          "size": 16209,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P143.jpg"
+        },
+        {
+          "filename": "asset-9191857b0a-structure-audit-p144.jpg",
+          "hash": "9191857b0a17b413c7a0f2935403649e06283e11dc12f17ff9c2355f32411b24",
+          "size": 13449,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P144.jpg"
+        },
+        {
+          "filename": "asset-a854aaa57d-structure-audit-p145.jpg",
+          "hash": "a854aaa57dec1343e9b60b43b26df4cb16458c3de38ee2c0ae00154d5cac0839",
+          "size": 15744,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P145.jpg"
+        },
+        {
+          "filename": "asset-a20f940615-structure-audit-p146.jpg",
+          "hash": "a20f9406158c2e9ee5c970b91d3cb4a831664d196beac44a9b4ac2a599730ead",
+          "size": 13016,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P146.jpg"
+        },
+        {
+          "filename": "asset-ce62c738f5-structure-audit-p147.jpg",
+          "hash": "ce62c738f567821ec295977fd78bdaa829790c0e4e0f72e744e51d423681428e",
+          "size": 14972,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P147.jpg"
+        },
+        {
+          "filename": "asset-86a2ad9b2e-structure-audit-p148.jpg",
+          "hash": "86a2ad9b2e100a5756e7a51a38608886ea0175eac5547aed0f2f3fbc0434e55b",
+          "size": 13489,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P148.jpg"
+        },
+        {
+          "filename": "asset-2802040a35-structure-audit-p149.jpg",
+          "hash": "2802040a3508bfd466beda33d6f4a7994fde4823d967c371443bb5917559ae66",
+          "size": 15575,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P149.jpg"
+        },
+        {
+          "filename": "asset-3394c9aaf3-structure-audit-p150.jpg",
+          "hash": "3394c9aaf3521c66474ce92c0224287b19e25975f1f2616a74b81c77d5f0c129",
+          "size": 14356,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P150.jpg"
+        },
+        {
+          "filename": "asset-197b461612-structure-audit-p151.jpg",
+          "hash": "197b4616128a1fb74b84f474b0228ee242b8a9bf9917109c3f0b120160511802",
+          "size": 11970,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P151.jpg"
+        },
+        {
+          "filename": "asset-623c2612dc-structure-audit-p152.jpg",
+          "hash": "623c2612dccdfc5676551434692a4d60f90776897e529239f0486b158b5e2125",
+          "size": 15306,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P152.jpg"
+        },
+        {
+          "filename": "asset-7e33524c57-structure-audit-p153.jpg",
+          "hash": "7e33524c57c449511554031fe582f1e33f8003ffb5847d1b114f0fdcc8e6316e",
+          "size": 14611,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P153.jpg"
+        },
+        {
+          "filename": "asset-8051854a86-structure-audit-p154.jpg",
+          "hash": "8051854a86ae6c9f0c24d2311c4c14a56a95fcedb6fb752ed119de6103c72aef",
+          "size": 13283,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P154.jpg"
+        },
+        {
+          "filename": "asset-0bd8bc1472-structure-audit-p155.jpg",
+          "hash": "0bd8bc1472e534fddf2eeb1ad1f5fc5129821f758d6dd5de7af1d238295c846f",
+          "size": 14933,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P155.jpg"
+        },
+        {
+          "filename": "asset-981533c005-structure-audit-p156.jpg",
+          "hash": "981533c005fe3b26ed6bc7a4486b240bd1d62b03fb5f9c45f74b8d12b458baf1",
+          "size": 14748,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P156.jpg"
+        },
+        {
+          "filename": "asset-baefc2999b-structure-audit-p157.jpg",
+          "hash": "baefc2999ba9727b7e7c1faa7c0d08ffb4b7a1b721c8940b3f91ba401497df60",
+          "size": 14364,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P157.jpg"
+        },
+        {
+          "filename": "asset-3de32fb889-structure-audit-p158.jpg",
+          "hash": "3de32fb8890e53e918e0dfaead4c4f35edfee0e34d5c5410b1c323336aed0420",
+          "size": 13194,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P158.jpg"
+        },
+        {
+          "filename": "asset-b5c6759be5-structure-audit-p159.jpg",
+          "hash": "b5c6759be53d03fcf36840629b3c1f503eb3f74f508973fbbf9f2e9fde39af08",
+          "size": 13530,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P159.jpg"
+        },
+        {
+          "filename": "asset-407a40bb18-structure-audit-p160.jpg",
+          "hash": "407a40bb1863308cdcb849e36a611aa2787de359cde138b2457af95ec344460e",
+          "size": 11503,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P160.jpg"
+        },
+        {
+          "filename": "asset-b421a00b6c-structure-audit-p161.jpg",
+          "hash": "b421a00b6c6127ab460c092178f8c97168ac0dd49acfdb4b851f589ad2a13980",
+          "size": 13868,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P161.jpg"
+        },
+        {
+          "filename": "asset-45218c536e-structure-audit-p162.jpg",
+          "hash": "45218c536e9553f8dda59e201d76f64ac501adc65141c1d3944e27ef0cb34c60",
+          "size": 14865,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P162.jpg"
+        },
+        {
+          "filename": "asset-459fe3c85c-structure-audit-p163.jpg",
+          "hash": "459fe3c85cf35fe7a2ec8dc1d0b0d9f6e0dea58595b0e28429c70c0e4baea49f",
+          "size": 14009,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P163.jpg"
+        },
+        {
+          "filename": "asset-ea060e8e18-structure-audit-p164.jpg",
+          "hash": "ea060e8e180b2843e2a8fc8f4498f228ef70431e9de297db1377839d5bcfeedb",
+          "size": 13054,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P164.jpg"
+        },
+        {
+          "filename": "asset-c71d6f0b65-structure-audit-p165.jpg",
+          "hash": "c71d6f0b65eb28634695f6a455a0fb05985f9dc5ad92374a992d2593fe15a5ce",
+          "size": 16192,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P165.jpg"
+        },
+        {
+          "filename": "asset-9e0fddcd68-structure-audit-p166.jpg",
+          "hash": "9e0fddcd68309d7e95a18eb8a799a6a7b9e005a184cfa9ad66f839d04e4db3e3",
+          "size": 12987,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P166.jpg"
+        },
+        {
+          "filename": "asset-a0dab7ed20-structure-audit-p167.jpg",
+          "hash": "a0dab7ed201a8e91ff2ce86482169c0264e12c084805de101d4064a2450abfc9",
+          "size": 13956,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P167.jpg"
+        },
+        {
+          "filename": "asset-645a3af412-structure-audit-p168.jpg",
+          "hash": "645a3af412baf5babc96893b7a2f77aa934cec0aeaede4da216df1604fa1ff19",
+          "size": 14755,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P168.jpg"
+        },
+        {
+          "filename": "asset-a49a262ca2-structure-audit-p169.jpg",
+          "hash": "a49a262ca2e261c3f5ea0ffab826c455a8c2145d81805effd0cb797f8fd3fb1a",
+          "size": 10002,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P169.jpg"
+        },
+        {
+          "filename": "asset-43889d165e-structure-audit-p170.jpg",
+          "hash": "43889d165ec25873e5b618f5be2c2b9a705d30abf801df7b2df0f953165f3365",
+          "size": 15637,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P170.jpg"
+        },
+        {
+          "filename": "asset-2bddf4e90f-structure-audit-p171.jpg",
+          "hash": "2bddf4e90fad2025b7172b99703d0f5a0f8819c5229d2e451ea3c1b86ec26b1b",
+          "size": 13335,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P171.jpg"
+        },
+        {
+          "filename": "asset-4e271e2299-structure-audit-p172.jpg",
+          "hash": "4e271e22994eb304c5dabfd1a3c357e70d23195bceccd96e8e254f3b43a464f6",
+          "size": 12028,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P172.jpg"
+        },
+        {
+          "filename": "asset-c7a73b460f-structure-audit-p173.jpg",
+          "hash": "c7a73b460f4827088956bbeae684d8fe4ba4432c7f13a89e94a5575303769483",
+          "size": 12600,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P173.jpg"
+        },
+        {
+          "filename": "asset-a0ced8242a-structure-audit-p174.jpg",
+          "hash": "a0ced8242a763e90b2b425759a9d88a69ac93e3b60dcce793305949ee8d73425",
+          "size": 14056,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P174.jpg"
+        },
+        {
+          "filename": "asset-4237ccce80-structure-audit-p175.jpg",
+          "hash": "4237ccce80e951b4a8be610307009312015ce9b2db66256581a9687529ceff27",
+          "size": 13300,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P175.jpg"
+        },
+        {
+          "filename": "asset-60e74d069f-structure-audit-p176.jpg",
+          "hash": "60e74d069f7e1a8128a375ab8482a63746882e2f5b46497cf64a7886257d4b5d",
+          "size": 9433,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P176.jpg"
+        },
+        {
+          "filename": "asset-28b2f04c72-structure-audit-p177.jpg",
+          "hash": "28b2f04c72e5eec017778665aa593e08d1c20d645f0c3d3b7bb977987204bf0a",
+          "size": 10671,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P177.jpg"
+        },
+        {
+          "filename": "asset-ebe66c48e9-structure-audit-p178.jpg",
+          "hash": "ebe66c48e9e4bb3226cd17d65ce7c01ed915100af350414eae05f1030125fd08",
+          "size": 12295,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P178.jpg"
+        },
+        {
+          "filename": "asset-3cca4f075f-structure-audit-p179.jpg",
+          "hash": "3cca4f075f249b9bccc11511a2161471ca0bfbf70a247b1dad9cc3885b13ae6d",
+          "size": 12188,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P179.jpg"
+        },
+        {
+          "filename": "asset-d99c4e5cf3-structure-audit-p180.jpg",
+          "hash": "d99c4e5cf3f8d6adf38b039918a6b8cb6c51e7c969f19fa5121e3a50608557af",
+          "size": 15578,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P180.jpg"
+        },
+        {
+          "filename": "asset-9215dfd809-structure-audit-p181.jpg",
+          "hash": "9215dfd8090bc13af4de176243877a3d7bac7230af3a4bac4ea07283e9483fcf",
+          "size": 14122,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P181.jpg"
+        },
+        {
+          "filename": "asset-1f6720abec-structure-audit-p182.jpg",
+          "hash": "1f6720abecb0b9987d94675f912c32a3c3632544d12e6de0a68deedb1bc39929",
+          "size": 15355,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P182.jpg"
+        },
+        {
+          "filename": "asset-bd20ea0761-structure-audit-p183.jpg",
+          "hash": "bd20ea0761edc124e27cd9aad603c1f742a2c7884abd66db4196510429594040",
+          "size": 12823,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P183.jpg"
+        },
+        {
+          "filename": "asset-4f481e3ddf-structure-audit-p184.jpg",
+          "hash": "4f481e3ddf02d8065fcbbe05a7c3a39f05076579edf202519a3e2be6438ada9e",
+          "size": 13301,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P184.jpg"
+        },
+        {
+          "filename": "asset-335ab0591d-structure-audit-p185.jpg",
+          "hash": "335ab0591d2b23578649d4f71d639f1d7208dbeb96e261c435dfdbbc12629c78",
+          "size": 13635,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P185.jpg"
+        },
+        {
+          "filename": "asset-747556fdcc-structure-audit-p186.jpg",
+          "hash": "747556fdcc047c18d3bbfb01cbad6c41ebea64e484c50b4b6f826ff495197894",
+          "size": 14860,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P186.jpg"
+        },
+        {
+          "filename": "asset-8692767d7c-structure-audit-p187.jpg",
+          "hash": "8692767d7c0d9c15ed1abb17b9841bf728c0f3b21bf0f67a3caf14f98169aecf",
+          "size": 12971,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P187.jpg"
+        },
+        {
+          "filename": "asset-db845c2fd7-structure-audit-p188.jpg",
+          "hash": "db845c2fd77c6c75a4ce60b7cc041965bb2a52023bffe1cc0afb342186ce4ee3",
+          "size": 11614,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P188.jpg"
+        },
+        {
+          "filename": "asset-876e54eb88-structure-audit-p189.jpg",
+          "hash": "876e54eb8884d2f7780b4423069c5f5ae4dbc62ea6da0cdef09e7e1bbf14c38e",
+          "size": 14612,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P189.jpg"
+        },
+        {
+          "filename": "asset-dc747a024a-structure-audit-p190.jpg",
+          "hash": "dc747a024a64aec070a4e6db661f5d6595c12aa64df525e66a9f2173f4d0c970",
+          "size": 13851,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P190.jpg"
+        },
+        {
+          "filename": "asset-af822c940f-structure-audit-p191.jpg",
+          "hash": "af822c940fa64ae4166198eba9e438f959671cb65170083fd8a50df4e2684dbe",
+          "size": 9235,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P191.jpg"
+        },
+        {
+          "filename": "asset-937d53fc0b-structure-audit-p192.jpg",
+          "hash": "937d53fc0b884e5d4ca47b89885167a02926b77b6011850743ae014ff3420ebb",
+          "size": 9476,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P192.jpg"
+        },
+        {
+          "filename": "asset-0e8715cbca-structure-audit-p193.jpg",
+          "hash": "0e8715cbca31874fa3a21fae10c41c34b93d826a66c0df0ee2d40634c3d37931",
+          "size": 12472,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P193.jpg"
+        },
+        {
+          "filename": "asset-20bc473112-structure-audit-p194.jpg",
+          "hash": "20bc473112e8fd598736705ab9e6ce078fa757904c19138ad2fc0228fc7af404",
+          "size": 13157,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P194.jpg"
+        },
+        {
+          "filename": "asset-0a1497b6c0-structure-audit-p195.jpg",
+          "hash": "0a1497b6c05d03eac930492a3712b68b7754d4796c17df66f10840123ce50c54",
+          "size": 13256,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "plans/structure-audit/paris-centre/thumbs/P195.jpg"
+        }
+      ]
+    },
+    {
+      "id": "pont-national-bdtopo",
+      "name": "Pont National in BD TOPO",
+      "license": "etalab-2.0 AND ODbL-1.0",
+      "attribution": "© IGN, BD TOPO, Licence Ouverte 2.0; © OpenStreetMap contributors",
+      "sourceUrl": "https://geoservices.ign.fr/bdtopo",
+      "type": "2d",
+      "subtype": "maptile",
+      "generator": {
+        "script": "tools/bdtopo-plan.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3bffe0f4e1-pont-national-bdtopo-r2.png",
+          "hash": "3bffe0f4e1fc1a5248edfeec8b25c107cefc41b815f16a7ecff235fab21d3237",
+          "size": 456039,
+          "fileFormat": "png",
+          "extension": "png",
+          "localPath": "plans/bridgeheads/pont-national-bdtopo-r2.png"
+        },
+        {
+          "filename": "asset-1f388f83c7-pont-national-bdtopo.png",
+          "hash": "1f388f83c71ed083b51b674f31690376efbbf8eddd3f1d06dd1f0d24e0183773",
+          "size": 679273,
+          "fileFormat": "png",
+          "extension": "png",
+          "localPath": "plans/bridgeheads/pont-national-bdtopo.png"
+        }
+      ]
+    }
+  ]
+}

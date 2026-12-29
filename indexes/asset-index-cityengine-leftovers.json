@@ -1,0 +1,273 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-leftovers",
+  "description": "Files that lay in Git and that no game reads: superseded surfaces, previews, an icon, a font, a trial",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "leftovers"
+  },
+  "assets": [
+    {
+      "id": "surfaces-before-lib",
+      "name": "The eight first surfaces, before public/traced/lib",
+      "creationDate": "2026-12-22",
+      "license": "LicenseRef-Unknown",
+      "notes": "Sealed: from scans whose names were not noted.",
+      "type": "2d",
+      "subtype": "texture",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6fe5444014-surfaces-before-lib-m0-c.jpg",
+          "hash": "6fe54440140883fd86cd566bf0ab8de771d86aa4d056864bfd0a3ab2ecb25e98",
+          "size": 80513,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m0_c.jpg",
+          "sealedName": "sealed-1bf93ab8a254e1afb5215ec21580c6ca.bin"
+        },
+        {
+          "filename": "asset-9b51991667-surfaces-before-lib-m0-n.jpg",
+          "hash": "9b51991667347409da8409825ce7e210cd2098c9e727cce182442ea74a65a8c4",
+          "size": 12266,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m0_n.jpg",
+          "sealedName": "sealed-78c4ba13283ae5235ab2947431aac3a2.bin"
+        },
+        {
+          "filename": "asset-7d8cbc7081-surfaces-before-lib-m1-c.jpg",
+          "hash": "7d8cbc70812b00c80c027f4240289ba713e1e261482efb720ec2203756529b72",
+          "size": 139518,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m1_c.jpg",
+          "sealedName": "sealed-b340cf0d2a2d1cf832f468c6cd91544e.bin"
+        },
+        {
+          "filename": "asset-df61d7b4c4-surfaces-before-lib-m1-n.jpg",
+          "hash": "df61d7b4c4da763d91ca1546b126e4b4ef44d1746463316c043e12ace38efc6e",
+          "size": 133981,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m1_n.jpg",
+          "sealedName": "sealed-491180852f7a0575d538fa03cb13b43b.bin"
+        },
+        {
+          "filename": "asset-98c4a715fe-surfaces-before-lib-m2-c.jpg",
+          "hash": "98c4a715fec87998a1eb2e8088085ce9df3aed14ccfba46498f3a01eec7bb15f",
+          "size": 112034,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m2_c.jpg",
+          "sealedName": "sealed-432c88cc8490d29ef48455941597ddcd.bin"
+        },
+        {
+          "filename": "asset-2e652f59ac-surfaces-before-lib-m2-n.jpg",
+          "hash": "2e652f59ac23533ce1508c64d20f974f796fd7d2cb0322903065d3314b213a83",
+          "size": 52121,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m2_n.jpg",
+          "sealedName": "sealed-18eb3a6c4178ef7c4d642a8556d8d3c9.bin"
+        },
+        {
+          "filename": "asset-fb2775f014-surfaces-before-lib-m3-c.jpg",
+          "hash": "fb2775f0145c4ddb54e759aa49748a7c2cbdd34cda5502c5817d32540c9b6212",
+          "size": 46610,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m3_c.jpg",
+          "sealedName": "sealed-6168190b1b4f9022b7b3767cdde994ba.bin"
+        },
+        {
+          "filename": "asset-a2b29df195-surfaces-before-lib-m3-n.jpg",
+          "hash": "a2b29df195cca904095aa394b305050964c42850c77fcc845643cd437bc0a066",
+          "size": 49128,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m3_n.jpg",
+          "sealedName": "sealed-63a4cf4ed9736eef18b69038d609bd7c.bin"
+        },
+        {
+          "filename": "asset-3f16b29db9-surfaces-before-lib-m4-c.jpg",
+          "hash": "3f16b29db991df495d896f75de882e29b47dc0822f5e641c906ca73bd3e58efc",
+          "size": 87439,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m4_c.jpg",
+          "sealedName": "sealed-a8b1bb33a34e23407641bf8940f17ba6.bin"
+        },
+        {
+          "filename": "asset-4bc185f15e-surfaces-before-lib-m4-n.jpg",
+          "hash": "4bc185f15e67f423a6c6c2cf2ad7d01b469eb526a9c001b9d11a094ba4238437",
+          "size": 63809,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m4_n.jpg",
+          "sealedName": "sealed-9228eba747e19fbf2a903feaa1365728.bin"
+        },
+        {
+          "filename": "asset-51e11aad2b-surfaces-before-lib-m5-c.jpg",
+          "hash": "51e11aad2b80332cb6a33cb977adc08fab4e8938ca5c00527e751a8dfe450a91",
+          "size": 150179,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m5_c.jpg",
+          "sealedName": "sealed-8f1ff47b265e697bff582c847bd834d7.bin"
+        },
+        {
+          "filename": "asset-09fcef3b80-surfaces-before-lib-m5-n.jpg",
+          "hash": "09fcef3b80dfb3d472ac9115f01e753c1db03cb27f5b32c926f9b85d17a498b0",
+          "size": 135718,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m5_n.jpg",
+          "sealedName": "sealed-ec6b437e29ce5c531bfaaf42cee74f63.bin"
+        },
+        {
+          "filename": "asset-5fbb74620d-surfaces-before-lib-m6-c.jpg",
+          "hash": "5fbb74620d41baf739372c153a99b11557e8ca7f961c9cd3a29d7bad2f47a360",
+          "size": 66069,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m6_c.jpg",
+          "sealedName": "sealed-006d04be9d73e232b8c03d7425c16f9b.bin"
+        },
+        {
+          "filename": "asset-9e7b544bc5-surfaces-before-lib-m6-n.jpg",
+          "hash": "9e7b544bc5315ccbe9a3249cb64fc791c545f82d6ef6615b612e36eaa05afca2",
+          "size": 99417,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m6_n.jpg",
+          "sealedName": "sealed-324e5605e7d3a888ef826feb5f1b6f74.bin"
+        },
+        {
+          "filename": "asset-dfdfe888f5-surfaces-before-lib-m7-c.jpg",
+          "hash": "dfdfe888f56a157bad4a239fe1a3979aa1eaff30884495e60d24433b0c22a2b6",
+          "size": 114794,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m7_c.jpg",
+          "sealedName": "sealed-ece48535d966f4ffc5b8f2b377d16078.bin"
+        },
+        {
+          "filename": "asset-9c6a75a290-surfaces-before-lib-m7-n.jpg",
+          "hash": "9c6a75a2901f38dfde0f66bbb346f3297611f2ae2b96edff2dd7e40a8cd26ba1",
+          "size": 151507,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "localPath": "public/traced/m7_n.jpg",
+          "sealedName": "sealed-3b4496249e85385095aa973645d0f7eb.bin"
+        }
+      ]
+    },
+    {
+      "id": "posters-preview",
+      "name": "Contact sheets of the posters",
+      "license": "LicenseRef-CityEngine",
+      "type": "2d",
+      "subtype": "texture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein",
+      "generator": {
+        "script": "tools/affiches/render.ts"
+      },
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6ec42da994-posters-preview-paris.png",
+          "hash": "6ec42da9941c9a5e0e50c0c5d10650e4dcfe6bd43fa3a9b504610bff339e8f8b",
+          "size": 5495983,
+          "fileFormat": "png",
+          "extension": "png",
+          "localPath": "public/affiches/paris-preview.png"
+        },
+        {
+          "filename": "asset-363f90edd3-posters-preview-sf.png",
+          "hash": "363f90edd3a2d4bf28608a8d4efe5414884f94d6e2285a5751048ec6162d969c",
+          "size": 5691230,
+          "fileFormat": "png",
+          "extension": "png",
+          "localPath": "public/affiches/sf-preview.png"
+        }
+      ]
+    },
+    {
+      "id": "app-icon-godot",
+      "name": "Icon of the first port to phones",
+      "creationDate": "2026-12-16",
+      "license": "LicenseRef-CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-74488b332e-app-icon-godot-1024.png",
+          "hash": "74488b332ed884e3b1fd682596af095fb00c7f8c8099d4018fe9f1766f2847d1",
+          "size": 738608,
+          "fileFormat": "png",
+          "extension": "png",
+          "localPath": "port/godot/app_icon_1024.png"
+        }
+      ]
+    },
+    {
+      "id": "font-metropolitain",
+      "name": "Metropolitain",
+      "license": "LicenseRef-Unknown",
+      "artist": "Dieter Steffmann",
+      "notes": "Sealed: \"Copyright (c) Typographer Mediengestaltung, 2000. All rights reserved.\"; no licence noted.",
+      "type": "2d",
+      "subtype": "2dsign",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-44e79d0d35-font-metropolitain.ttf",
+          "hash": "44e79d0d3506c48ceb0fbaba0d44ec00b28ee7a7d61f7fe073da9582493b2f37",
+          "size": 37064,
+          "fileFormat": "ttf",
+          "extension": "ttf",
+          "localPath": "public/fonts/metropolitain.ttf",
+          "sealedName": "sealed-39543963723a84e71653fe33eaed8a3e.bin"
+        }
+      ]
+    },
+    {
+      "id": "tea-garden-pagoda-trial",
+      "name": "Pagoda of the Tea Garden, a trial of tools/skp2glb",
+      "license": "LicenseRef-Unknown",
+      "notes": "Sealed: a model turned by tools/skp2glb; whose it was is not noted.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ea00adc512-tea-garden-pagoda-trial-out.glb",
+          "hash": "ea00adc512a0a4646faa90494f65d61889369aa52ccdcecefbde4281b150fac6",
+          "size": 333536,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "localPath": "out.glb",
+          "sealedName": "sealed-e7fc14ca6284d371ea07d5946f91e46b.bin"
+        }
+      ]
+    }
+  ]
+}

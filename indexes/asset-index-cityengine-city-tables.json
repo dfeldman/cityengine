@@ -1,0 +1,145 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-city-tables",
+  "description": "Tables of a city that the C++ game reads beside its tiles: shops, their use, posters, ground beside tunnels. Made by steps of the bake; a new bake makes others",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "city-tables",
+    "type": "2d",
+    "subtype": "json"
+  },
+  "assets": [
+    {
+      "id": "shops-paris-centre",
+      "name": "Shops of Paris",
+      "creationDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors; Overture Maps Foundation, overturemaps.org; BDCOM 2023, Apur, Ville de Paris, CCI Paris Île-de-France (ODbL)",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "notes": "An ODbL database. Rows and their licences: port/ASSETS.md, Real shops.",
+      "generator": {
+        "script": "port/tools/poi/build.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-24b4381fb7-shops-paris-centre.bin",
+          "hash": "24b4381fb777f3dd6354d175795313d189adf189136485e82179f9efaf42df7c",
+          "size": 2654633,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/poi/paris-centre.bin"
+        },
+        {
+          "filename": "asset-5bf27ae88e-shops-paris-centre-use.bin",
+          "hash": "5bf27ae88eeb6f78b9defd356404f09232254b6fa0585e5f112d105bc3cb1ecc",
+          "size": 1035368,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/poi/paris-centre-use.bin"
+        }
+      ]
+    },
+    {
+      "id": "shops-san-francisco",
+      "name": "Shops of San Francisco",
+      "creationDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors; Overture Maps Foundation, overturemaps.org; DataSF (PDDL)",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "notes": "An ODbL database. Rows and their licences: port/ASSETS.md, Real shops. No names of owners.",
+      "generator": {
+        "script": "port/tools/poi/build.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-cb9e6b37b7-shops-san-francisco.bin",
+          "hash": "cb9e6b37b74a682f222402df65d25f63084dd1ca31e78eabcdfd4e4dd7da3e75",
+          "size": 603866,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/poi/san-francisco.bin"
+        },
+        {
+          "filename": "asset-f98d0e8f43-shops-san-francisco-use.bin",
+          "hash": "f98d0e8f438f72cad75c0b796e168838ee69d94b590c59a4101505761ecf08ff",
+          "size": 78884,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/poi/san-francisco-use.bin"
+        }
+      ]
+    },
+    {
+      "id": "ad-plan-paris-centre",
+      "name": "Which poster hangs where, Paris",
+      "creationDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "generator": {
+        "script": "bakery/steps/ad-plan"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a31518bdef-ad-plan-paris-centre.bin",
+          "hash": "a31518bdefb0c4b77cb40977a6654945b3375fbacdf653d22f2efbee080dc571",
+          "size": 298789,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/ad-plan-paris-centre.bin"
+        }
+      ]
+    },
+    {
+      "id": "ad-plan-san-francisco",
+      "name": "Which poster hangs where, San Francisco",
+      "creationDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "generator": {
+        "script": "bakery/steps/ad-plan"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d790ca0f1b-ad-plan-san-francisco.bin",
+          "hash": "d790ca0f1b4c7e36a10fb47328ed2c71a466c23d4f43061ca739532175d397da",
+          "size": 165249,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/ad-plan-san-francisco.bin"
+        }
+      ]
+    },
+    {
+      "id": "upper-ground-paris-centre",
+      "name": "Street level over tunnels, Paris",
+      "creationDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors; terrain model of IGN, Licence Ouverte 2.0",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "generator": {
+        "script": "bakery/steps/upper"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-50caecc6aa-upper-ground-paris-centre.bin",
+          "hash": "50caecc6aac290ec101684ead5a5115c656ed7cc4d4b97878f182f8531c3e599",
+          "size": 11522,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/upper/paris-centre.bin"
+        }
+      ]
+    }
+  ]
+}

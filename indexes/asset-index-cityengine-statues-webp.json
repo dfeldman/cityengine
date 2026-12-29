@@ -7968,11 +7968,13 @@
       "creationDate": "2026-12-23",
       "license": "LicenseRef-unrecorded",
       "attribution": "Made from \"source photo unrecorded\" (https://commons.wikimedia.org/wiki/File:source_photo_unrecorded), unrecorded",
+      "notes": "Sealed: which photograph it was made from is not noted. (The model it is a copy of, assetkit-models-paris, lies open in the bucket.)",
       "type": "3d",
       "subtype": "sculpture",
       "length": 2.47,
       "width": 1.98,
       "height": 2.9,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [],
       "aiModel": "hunyuan3d-2-1-shape/generate",
@@ -7989,7 +7991,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-dfb533b473495cc20980b9a1827b9cfe.bin"
         },
         {
           "filename": "asset-d9e295732b-droits-group-lod1.glb",
@@ -8001,7 +8004,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-d68ac5ecafadaef67427032980cc5a39.bin"
         }
       ],
       "extra": {
@@ -8018,11 +8022,13 @@
       "creationDate": "2026-12-23",
       "license": "LicenseRef-unrecorded",
       "attribution": "Made from \"source photo unrecorded\" (https://commons.wikimedia.org/wiki/File:source_photo_unrecorded), unrecorded",
+      "notes": "Sealed: which photograph it was made from is not noted. (The model it is a copy of, assetkit-models-paris, lies open in the bucket.)",
       "type": "3d",
       "subtype": "sculpture",
       "length": 1.2,
       "width": 0.8,
       "height": 2.4,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [],
       "aiModel": "hunyuan3d-2-1-shape/generate",
@@ -8039,7 +8045,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-91aed637c25ab9d9f52853499bdbffb5.bin"
         },
         {
           "filename": "asset-ad17d9590c-droits-toga-lod1.glb",
@@ -8051,7 +8058,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-369afd4052c041847047d1317ae79514.bin"
         }
       ],
       "extra": {

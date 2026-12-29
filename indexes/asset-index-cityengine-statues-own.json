@@ -302,12 +302,13 @@
       "attribution": "Made from \"Bordeaux statue.jpg\" by Eutouring (https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg), CC BY-SA 4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23641878",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 3.9,
       "width": 3.91,
       "height": 3.8,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg"
@@ -326,7 +327,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-c03e296b2ef5a74ec9ad7f229853cae0.bin"
         },
         {
           "filename": "asset-5f9eb4b712-bordeaux-lod1.glb",
@@ -338,7 +340,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-7277a750f21ce7f4e1ce6f6d553da57c.bin"
         }
       ],
       "extra": {
@@ -346,7 +349,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/bordeaux/bordeaux.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/bordeaux"
+          "original": "assetkit-models-paris/bordeaux",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-bordeaux"
+          ]
         }
       }
     },
@@ -499,12 +505,13 @@
       "attribution": "Made from \"Chèvre et enfants, Hôpital Sainte-Anne 02.jpg\" by couscouschocolat from Issy-Les-Moulineaux, France (https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg), CC BY 2.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23448482",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 0.78,
       "width": 1.36,
       "height": 1.9,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg"
@@ -523,7 +530,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-69cfad712b2d61ead3bf360477cbd202.bin"
         },
         {
           "filename": "asset-9f94fdce51-chevre-et-enfants-lod1.glb",
@@ -535,7 +543,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-498b2307d8fc60e34bebe9b2339c6fa2.bin"
         }
       ],
       "extra": {
@@ -543,7 +552,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/chevre-et-enfants/chevre-et-enfants.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/chevre-et-enfants"
+          "original": "assetkit-models-paris/chevre-et-enfants",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-chevre-et-enfants"
+          ]
         }
       }
     },
@@ -603,12 +615,13 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Comptine%2C_1st_arrondissement_of_Paris.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q2990864",
       "artist": "Anne Rochett",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 2.29,
       "width": 2.24,
       "height": 2,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Comptine%2C_1st_arrondissement_of_Paris.jpg"
@@ -627,7 +640,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-2f1938b950d7472c47d1b3b963cc499f.bin"
         },
         {
           "filename": "asset-7c8870c3dd-comptine-lod1.glb",
@@ -639,7 +653,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-eb99f557d0a036a6fe405efd3f4cb870.bin"
         }
       ],
       "extra": {
@@ -647,7 +662,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/comptine/comptine.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/comptine"
+          "original": "assetkit-models-paris/comptine",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-comptine"
+          ]
         }
       }
     },
@@ -659,12 +677,13 @@
       "attribution": "Made from \"Bordeaux statue.jpg\" by Eutouring (https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg), CC BY-SA 4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23641878",
-      "notes": "A part of the original, cut in Blender by pav.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by pav.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 3.9,
       "width": 3.91,
       "height": 3.8,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg"
@@ -683,7 +702,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-9e6b5e8a048b5a2b9b020b6d3ffd12b3.bin"
         },
         {
           "filename": "asset-d09fdc57da-concorde-body-bordeaux-lod1.glb",
@@ -695,7 +715,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-eca97075ef18d4eddd44485633389451.bin"
         }
       ],
       "extra": {
@@ -703,7 +724,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/concorde-body-bordeaux/concorde-body-bordeaux.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/bordeaux"
+          "original": "assetkit-models-paris/bordeaux",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-concorde-body-bordeaux"
+          ]
         }
       }
     },
@@ -715,12 +739,13 @@
       "attribution": "Made from \"Pavillon surmonté par la figure allégorique de la ville de Lyon, place de la Concorde, 8ème arrondissement, Paris, PH73553.jpg\" by Blancard, Hippolyte (1843 - 1924), photographe (https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg), CC0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23641882",
-      "notes": "A part of the original, cut in Blender by pav.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by pav.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 3.18,
       "width": 3.18,
       "height": 4.6,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg"
@@ -739,7 +764,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-b71c0eeabfb66bda5b6877dfbda829bb.bin"
         },
         {
           "filename": "asset-90a74a4e85-concorde-body-lyon-lod1.glb",
@@ -751,7 +777,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-063323e0a39e410567acb2c66fa34154.bin"
         }
       ],
       "extra": {
@@ -759,7 +786,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/concorde-body-lyon/concorde-body-lyon.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/lyon"
+          "original": "assetkit-models-paris/lyon",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-concorde-body-lyon"
+          ]
         }
       }
     },
@@ -771,12 +801,13 @@
       "attribution": "Made from \"Statue of Marseille on place de la Concorde, Paris 2012.jpg\" by Bastiaan from Nieuwegein, Netherlands (https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg), CC BY-SA 2.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23641883",
-      "notes": "A part of the original, cut in Blender by pav.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by pav.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 2.89,
       "width": 3.43,
       "height": 3.2,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg"
@@ -795,7 +826,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-fc8515fde39f64659a1ec342c46b5398.bin"
         },
         {
           "filename": "asset-95bccc3e26-concorde-marseille-lod1.glb",
@@ -807,7 +839,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-1bfdb8d0233447705cea98a7a33debc5.bin"
         }
       ],
       "extra": {
@@ -815,7 +848,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/concorde-marseille/concorde-marseille.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/marseille"
+          "original": "assetkit-models-paris/marseille",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-concorde-marseille"
+          ]
         }
       }
     },
@@ -827,12 +863,13 @@
       "attribution": "Made from \"Statue of Nantes on place de la Concorde, Paris 18 April 2018.jpg\" by Kevin Decherf from France (https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg), CC BY-SA 2.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23641884",
-      "notes": "A part of the original, cut in Blender by pav.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by pav.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 1.46,
       "width": 1.83,
       "height": 2.2,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg"
@@ -851,7 +888,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-b144e485d121f3eeddfde945cf91222e.bin"
         },
         {
           "filename": "asset-a10bdff79f-concorde-nantes-lod1.glb",
@@ -863,7 +901,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-fa83f26605aecb9753e1b89b531c7727.bin"
         }
       ],
       "extra": {
@@ -871,7 +910,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/concorde-nantes/concorde-nantes.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/nantes"
+          "original": "assetkit-models-paris/nantes",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-concorde-nantes"
+          ]
         }
       }
     },
@@ -3270,12 +3312,13 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tuileries_Coysevox_Renomm%C3%A9e_2.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q18154639",
       "artist": "Antoine Coysevox",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 1.66,
       "width": 3.11,
       "height": 3.5,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Tuileries_Coysevox_Renomm%C3%A9e_2.jpg"
@@ -3294,7 +3337,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-d1854d98e2c35ed92bbf8ce6ef4b1950.bin"
         },
         {
           "filename": "asset-92450d14c7-la-renommee-montee-sur-pegase-lod1.glb",
@@ -3306,7 +3350,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-db1cee6883129ff3788cd377fca69870.bin"
         }
       ],
       "extra": {
@@ -3314,7 +3359,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/la-renommee-montee-sur-pegase/la-renommee-montee-sur-pegase.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/la-renommee-montee-sur-pegase"
+          "original": "assetkit-models-paris/la-renommee-montee-sur-pegase",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-la-renommee-montee-sur-pegase"
+          ]
         }
       }
     },
@@ -3421,12 +3469,13 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercure_chevauchant_P%C3%A9gase_by_Antoine_Coysevox%2C_Paris_18_May_2022.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q18155874",
       "artist": "Antoine Coysevox",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 2.19,
       "width": 3.18,
       "height": 3.15,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Mercure_chevauchant_P%C3%A9gase_by_Antoine_Coysevox%2C_Paris_18_May_2022.jpg"
@@ -3445,7 +3494,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-6cb2a716011ae4530eb00b5fb15e77c3.bin"
         },
         {
           "filename": "asset-7f89c1017d-mercure-monte-sur-pegase-lod1.glb",
@@ -3457,7 +3507,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-c2103999a57136799d01f00e41995149.bin"
         }
       ],
       "extra": {
@@ -3465,7 +3516,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/mercure-monte-sur-pegase/mercure-monte-sur-pegase.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/mercure-monte-sur-pegase"
+          "original": "assetkit-models-paris/mercure-monte-sur-pegase",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-mercure-monte-sur-pegase"
+          ]
         }
       }
     },
@@ -3948,12 +4002,13 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rhinoc%C3%A9ros_by_Alfred_Jacquemart%2C_Mus%C3%A9e_d%27Orsay%2C_Paris_November_1%2C_2012.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q23639890",
       "artist": "Henri-Alfred Jacquemart",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 2.22,
       "width": 3.46,
       "height": 2.86,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Rhinoc%C3%A9ros_by_Alfred_Jacquemart%2C_Mus%C3%A9e_d%27Orsay%2C_Paris_November_1%2C_2012.jpg"
@@ -3972,7 +4027,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-24e8fbb411ac93734042034f54c38b31.bin"
         },
         {
           "filename": "asset-f8bd2b54f9-rhinoceros-lod1.glb",
@@ -3984,7 +4040,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-49ac87ba45993d36596ea23a8b46b135.bin"
         }
       ],
       "extra": {
@@ -3992,7 +4049,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/rhinoceros/rhinoceros.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/rhinoceros"
+          "original": "assetkit-models-paris/rhinoceros",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-rhinoceros"
+          ]
         }
       }
     },
@@ -4145,12 +4205,13 @@
       "attribution": "Made from \"Statue Équestre José San Martín - Paris XIV (FR75) - 2026-09-06 - 3.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg), CC BY-SA 4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q18168595",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 6.3,
       "width": 3.22,
       "height": 5,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg"
@@ -4169,7 +4230,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-a8244a1a33ac193a8ae7eb0aaa4cb9e1.bin"
         },
         {
           "filename": "asset-b1d1d1fd93-statue-de-jose-san-martin-lod1.glb",
@@ -4181,7 +4243,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-b2bf1159f1221dcc229b055ef2cb105f.bin"
         }
       ],
       "extra": {
@@ -4189,7 +4252,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/statue-de-jose-de-san-martin/statue-de-jose-de-san-martin.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/statue-de-jose-de-san-martin"
+          "original": "assetkit-models-paris/statue-de-jose-de-san-martin",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-statue-de-jose-de-san-martin"
+          ]
         }
       }
     },
@@ -4201,12 +4267,13 @@
       "attribution": "Made from \"Statue Duc Orléans Neuilly Seine 8.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg), CC BY-SA 4.0",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg",
       "clickUrl": "https://www.wikidata.org/wiki/Q20004804",
-      "notes": "A part of the original, cut in Blender by trim.py.",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so. A part of the original, cut in Blender by trim.py.",
       "type": "3d",
       "subtype": "sculpture",
       "length": 1.66,
       "width": 3.21,
       "height": 6,
+      "sealed": true,
       "isAi": true,
       "aiSourceUrls": [
         "https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg"
@@ -4225,7 +4292,8 @@
             "lod0"
           ],
           "lod": 0,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-4f2828b34cb48aa8a4bd8aa9981b748a.bin"
         },
         {
           "filename": "asset-18fa519691-statue-equestre-du-duc-d-orleans-lod1.glb",
@@ -4237,7 +4305,8 @@
             "lod1"
           ],
           "lod": 1,
-          "isProd": true
+          "isProd": true,
+          "sealedName": "sealed-24d1bda06547e93397367ac222f371cd.bin"
         }
       ],
       "extra": {
@@ -4245,7 +4314,10 @@
           "kit": "assetkit",
           "kitPath": "public/img2glb/webp/statue-equestre-du-duc-d-orleans/statue-equestre-du-duc-d-orleans.lod*.glb",
           "recipe": "bakery/workshop/statues",
-          "original": "assetkit-models-paris/statue-equestre-du-duc-d-orleans"
+          "original": "assetkit-models-paris/statue-equestre-du-duc-d-orleans",
+          "alsoIn": [
+            "cityride-statues-build/statues-recipe-trimmed-statue-equestre-du-duc-d-orleans"
+          ]
         }
       }
     },
