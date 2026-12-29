@@ -1,0 +1,14 @@
+{
+  "id": "dauphine-mini",
+  "name": "Porte Dauphine test area (Périphérique cover paths, Guimard entrance)",
+  "note": "A test area (2026-12-11): the paths over the Périphérique cover at Porte Dauphine and their links into the Bois, and the Guimard édicule.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8712, "lon": 2.2745},
+  "radius": 250,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

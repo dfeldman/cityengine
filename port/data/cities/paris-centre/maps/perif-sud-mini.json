@@ -1,0 +1,13 @@
+{
+  "id": "perif-sud-mini",
+  "name": "Périphérique south test area",
+  "note": "A test area: overpasses over the périphérique (48.822465, 2.313944; 48.821063, 2.320527; 48.820044, 2.325386).",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.82, "lon": 2.323},
+  "radius": 750,
+  "wide": false,
+  "ground": "grass",
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

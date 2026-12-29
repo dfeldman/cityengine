@@ -11,7 +11,7 @@
     "usgs-lidar": "source:usgs-lidar/{map}/**?",
     "fixes": "data:cities/{data}/fixes/*.json?"
   },
-  "writes": ["city.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "fringe.json", "boats.json", "bridges.json",
+  "writes": ["place.json", "city.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "fringe.json", "boats.json", "bridges.json",
              "named-nodes.json", "laid-streets.json", "named-buildings.json", "sports-ways.json", "landmark-ways.json", "water-rings.json", "mapped-trees.json", "quay-walls-found.json"],
   "params": {
     "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (bakery/lib/bake/downloads.ts)"},
@@ -31,6 +31,9 @@
     "storeys-from-records-in": {"type": "list", "default": [], "does": "districts (districtOf) where the storeys in the records count for more than the guess from the neighbours"},
     "paving-stones-are-setts": {"type": "boolean", "default": false, "does": "streets that OSM gives as paving_stones are laid in setts, not in slabs"},
     "cobbled-service-roads": {"type": "string", "default": "", "does": "regular expression: service roads with such a name are cobbled whatever OSM says"},
+    "streets-of-stairs": {"type": "string", "default": "", "does": "regular expression: steps with such a name are a street and run from wall to wall, not a park's stair of 3 m"},
+    "quay-streets": {"type": "string", "default": "", "does": "regular expression: the streets along the top of a quay wall, for the pass lower-quays"},
+    "lower-quay-roads": {"type": "string", "default": "", "does": "regular expression: roads at the water's level, never part of a bridge's junction and always cleared under its deck"},
     "islands": {"type": "string", "default": "", "does": "file with traffic islands drawn by hand, from the top of the checkout; empty: none"},
     "ponds": {"type": "string", "default": "", "does": "file with ponds drawn by hand; empty: none"}
   },

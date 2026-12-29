@@ -1,0 +1,12 @@
+{
+  "id": "sausalito-mini",
+  "name": "Sausalito test area",
+  "note": "A test area: the street-row planting where no register reaches.",
+  "region": "san-francisco",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 37.858, "lon": -122.485},
+  "radius": 400,
+  "ground": "grass",
+  "styles": [{"id": "victorian", "weight": 3}, {"id": "stucco", "weight": 3}, {"id": "brick", "weight": 1}]
+}

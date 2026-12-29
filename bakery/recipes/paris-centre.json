@@ -4,7 +4,7 @@
   "products": {"river": ["river"], "upper": ["upper"], "setts": ["setts"], "building-labels": ["building-labels"]},
   "game": {"river": "public/cities/{map}/v3", "upper": "port/assets/upper"},
   "params": {
-    "ground-measured": {"map": "paris-centre", "pass-changes": {"1-city": [{"after": "survey", "add": ["lidar"]}]}},
+    "ground-measured": {"pass-changes": {"1-city": [{"after": "survey", "add": ["lidar"]}]}},
     "city": {
       "raised-approaches": true,
       "bridges-clear-rails": false,
@@ -12,6 +12,9 @@
       "storey-height": 3.1,
       "paving-stones-are-setts": true,
       "cobbled-service-roads": "^Port (de|du|des|d') ",
+      "streets-of-stairs": "^Rue\\b",
+      "quay-streets": "^Quai ",
+      "lower-quay-roads": "^(Port|Voie|Berges?) ",
       "islands": "data/islands/paris.json",
       "pass-changes": {"1-city": [
         {"after": "place", "add": ["river-band"]},

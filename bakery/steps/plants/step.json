@@ -2,7 +2,7 @@
   "name": "plants",
   "does": "Every tree, and the gardens planted by hand.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/areas.json", "product:package/zones.json", "product:package/mapped-trees.json"],
+    "package": ["product:package/place.json", "product:package/city.json", "product:package/edges.json", "product:package/buildings.json", "product:package/areas.json", "product:package/zones.json", "product:package/mapped-trees.json"],
     "osm": "source:osm/{map}/**",
     "sf-street-trees": "source:sf-street-trees/{map}/**?"
   },

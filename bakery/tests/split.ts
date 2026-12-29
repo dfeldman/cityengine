@@ -2,9 +2,10 @@
 import { deepStrictEqual as same, ok, throws } from 'node:assert'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { KIT as CITY } from '../lib/bake/city/passes.ts'
 import { startState, type State } from '../lib/bake/city/state.ts'
+import type { CitySpec } from '../lib/bake/place.ts'
 import { KIT as FURNITURE } from '../lib/bake/furniture/passes.ts'
 import { measuredOf, measuredParts } from '../lib/bake/ground-measured/files.ts'
 import { KIT as GROUND } from '../lib/bake/ground-measured/passes.ts'
@@ -186,10 +187,11 @@ check('the measured ground comes back, with lidar and without', () => {
     ext: { west: 1, east: 2, south: 3, north: 4 }, fineBox: { south: 1, west: 2, north: 3, east: 4 }, tx0: -40, tz0: -40, cols: 2, rows: 3, fx0: 0, fz0: 0, fcols: 3, frows: 2,
     skylineGround: [0.1 + 0.2], terrainCredit: 'a survey', heights: [1 / 3, -0, 2, 3, 4, NaN], fine: Float64Array.from([1 / 7, 2, 3, 4, 5, 6]), lidarPosts: Uint8Array.from([1, 0, 0, 1, 1, 0]),
   } as unknown as State
+  const small = { id: 'small', centre: { lat: 0.1 + 0.2, lon: 1 / 3 } } as unknown as CitySpec
   for (const lidarPosts of [s.lidarPosts, null]) {
-    const files = new Map([...measuredParts('small', { ...s, lidarPosts })].map(([f, c]) => [f, bytes(c)]))
-    const { map, given: { inFineGrid, ...given } } = measuredOf(reading(files))
-    same([map, given], ['small', { ...s, lidarPosts }])
+    const files = new Map([...measuredParts(small, { ...s, lidarPosts })].map(([f, c]) => [f, bytes(c)]))
+    const { place, given: { inFineGrid, ...given } } = measuredOf(reading(files))
+    same([place, given], [small, { ...s, lidarPosts }])
     ok(inFineGrid!(0, 0) && !inFineGrid!(-0.1, 0))
     files.set('fine.bin', files.get('fine.bin')!.subarray(8))
     throws(() => measuredOf(reading(files)), /not as long as/)
@@ -226,7 +228,9 @@ check('the table and the comment on top say what a pass takes and leaves', () =>
   for (const [step, kit] of Object.entries(KITS)) for (const [name, { takes, leaves, load }] of Object.entries(kit.passes)) {
     const file = join(BAKERY, 'lib/bake', step, /import\('(.*)'\)/.exec(String(load))![1])
     used.add(file)
-    const text = readFileSync(file, 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end), code = text.slice(end)
+    const text = readFileSync(file, 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end)
+    // (with the helpers beside it that take the whole state)
+    const code = [text.slice(end), ...[...text.matchAll(/from '(\.\.\/(?!relief)[\w-]+\.ts)'/g)].map((m) => join(dirname(file), m[1])).filter((f) => /\(s: State/.test(readFileSync(f, 'utf8'))).map((f) => readFileSync(f, 'utf8'))].join('\n')
     const said = (word: string): string[] => (head.match(new RegExp(`\\* ${word}: ([^.]*)\\.`))?.[1] ?? '').split(/[\s,*]+/).filter(Boolean)
     same(said('Takes'), takes, `${name}, comment: takes`)
     same(said('Leaves'), leaves, `${name}, comment: leaves`)

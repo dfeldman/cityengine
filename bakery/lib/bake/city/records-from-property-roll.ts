@@ -3,7 +3,7 @@
  *
  * Takes: recordOf.
  */
-import { detailBboxOf } from '../../../../tools/cities.ts'
+import { detailBboxOf } from '../place.ts'
 import type { Given, State } from './state.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {

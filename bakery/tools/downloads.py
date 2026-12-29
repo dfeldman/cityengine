@@ -166,7 +166,7 @@ def main(args):
         if os.path.exists(os.path.join(work, "missing.txt")):
             with open(os.path.join(work, "missing.txt")) as f:
                 print("asked for in the checkout and not there (or not in a step's `code`):", *sorted(set(f.read().split())), sep="\n  ")
-        newest = by_source(gathered, engine.inputs.downloads, table, os.path.join(work, "sources"))
+        newest = by_source(gathered, engine.inputs.place, table, os.path.join(work, "sources"))
         for s, date in newest.items():
             o = sources.read(s)
             shot = snapshot or o.get("use") or date[:7]

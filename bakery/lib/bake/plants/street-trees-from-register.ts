@@ -3,7 +3,7 @@
  *
  * Takes: proj, streetTrees.
  */
-import { detailBboxOf } from '../../../../tools/cities.ts'
+import { detailBboxOf } from '../place.ts'
 import type { Given, State } from '../city/state.ts'
 
 export async function pass(s: State, given: Given): Promise<void> {

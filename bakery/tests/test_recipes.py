@@ -27,23 +27,16 @@ class Recipe(unittest.TestCase):
         self.assertEqual(r, {"products": {"a": ["one"]}, "tests": {}, "params": {"one": {"x": 1}}, "game": {"a": "g"}})
         self.assertEqual(self.recipe("again", extends="few", products={"b": ["two"]})["products"], {"a": ["one"], "b": ["two"]})
 
-    def test_the_folder_of_the_downloads_bears_the_name_of_the_place(self):
-        """the passes look in the folder called like the place (lib/bake/downloads.ts)"""
-        r = recipes.Recipes()
-        for name in r.names():
-            recipe = r.recipe(name)
-            self.assertEqual(recipe["params"]["ground-measured"]["map"], recipe.get("downloads", name), name)
-
 
 class Parts(unittest.TestCase):
-    def test_downloads_of_another_name(self):
+    def test_a_map_of_another_place(self):
         asked, folder = [], tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, folder)
         for kind, given in (("source", None), ("source", "y"), ("map", "y")):
-            i = inputs.Inputs(store.Store(folder), folder, "x", "d", downloads=given)
+            i = inputs.Inputs(store.Store(folder), folder, "x", "d", place=given)
             i._source = i._place = lambda kind, rest, spec: (asked.append(rest), ("", {"f": "0"}, None))[1]
-            i.find({"from": kind + ":s/{map}/{data}"}, "here")
-        self.assertEqual(asked, ["s/x/d", "s/y/d", "s/x/d"])
+            i.find({"from": kind + ":s/{map}/{place}/{data}"}, "here")
+        self.assertEqual(asked, ["s/x/x/d", "s/y/y/d", "s/x/y/d"])
 
     def test_behind_a_part_of_a_product(self):
         """a step that takes one file of a product was made with all that the product was made from"""

@@ -7,10 +7,11 @@ import type { State } from '../../lib/bake/city/state.ts'
 import { readList } from '../../lib/bake/exact.ts'
 import { cityOf, HANDED, LISTS, partText } from '../../lib/bake/parts.ts'
 import { KIT } from '../../lib/bake/furniture/passes.ts'
+import { placeIn } from '../../lib/bake/place.ts'
 import { run } from '../../lib/bake/run.ts'
 
 const read = reader('package'), city = cityOf(read, ['areas'])
-const s = await run(KIT, city.id, {
+const s = await run(KIT, placeIn(read), {
   reg: region(city.region), kept: readList<PackedEdge>(read(HANDED.laidStreets)), roundabouts: city.roundabouts ?? [], areas: city.areas,
   ways: readList<OsmWay>(read(HANDED.landmarkWays)), waterBodies: readList<State['waterBodies'][number]>(read(HANDED.waterRings)),
 })

@@ -15,7 +15,7 @@
  * A step of the bake; copied from tools/landmark-where.ts of 29 December 2026. The tiles are read in the order of their names, not as the
  * disk lists them: the centres are sums, and the order of a sum can move their last digit.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { Projection } from '../../../src/city/geo.ts'
 import { readManifestFile } from '../../../src/city/manifest.ts'
@@ -60,7 +60,9 @@ for (const f of readdirSync(dir).sort()) {
   }
 }
 
-const entries = await readManifestFile<{ osm?: string | string[]; name?: string; lat?: number; lon?: number }>(resolve(import.meta.dirname, '../../../public/landmarks', `${region}.json`))
+const list = resolve(import.meta.dirname, '../../../public/landmarks', `${region}.json`)
+if (!existsSync(list)) console.log(`nobody has listed landmarks of ${region} (public/landmarks/${region}.json): none`)
+const entries = existsSync(list) ? await readManifestFile<{ osm?: string | string[]; name?: string; lat?: number; lon?: number }>(list) : []
 const proj = new Projection(m.origin)
 const at: Record<string, [number, number]> = {}
 let missing = 0

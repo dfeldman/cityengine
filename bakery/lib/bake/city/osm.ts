@@ -6,7 +6,7 @@
  */
 import { Projection } from '../../../../src/city/geo.ts'
 import { region } from '../../../../src/city/region.ts'
-import { detailBboxOf } from '../../../../tools/cities.ts'
+import { detailBboxOf } from '../place.ts'
 import { authoredWays } from '../../../../tools/deck-conform.ts'
 import { type OsmWay, campusQuery, cityQuery, outerRings, overpassTiled, stepsQuery, wideQuery } from '../../../../tools/overpass.ts'
 import { bbox, overpassBox, overpassDetail, sameBox } from '../osm-fetch.ts'

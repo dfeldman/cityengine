@@ -26,7 +26,8 @@ export function surfaceOf(tags: Record<string, string>): PackedEdge['surface'] {
 }
 const STREET_STAIR_W = 6.5
 
-export function widthOf(tags: Record<string, string>): number {
+/** `stairStreet`: says of a street's name that its steps are a street, not a park's stair (parameter streets-of-stairs) */
+export function widthOf(tags: Record<string, string>, stairStreet: (name: string) => boolean): number {
   const w = parseFloat(tags.width ?? '')
   if (Number.isFinite(w) && w > 0.5 && w < 40) return w
   // a flight of steps IN a sidewalk (OSM steps=sidewalk: Lombard's crooked block, Kearny, Filbert) is a sidewalk's width,
@@ -34,7 +35,7 @@ export function widthOf(tags: Record<string, string>): number {
   if (tags.highway === 'steps' && tags.steps === 'sidewalk') return 1.5
   // a the river city STREET that is a flight of steps (Montmartre: Rue Foyatier, Maurice Utrillo, Chevalier de la Barre) runs wall to
   // wall, not the 3 m of a park stair: a narrow flight sat in a grass trough (2026-12-07)
-  if (tags.highway === 'steps' && /^Rue\b/.test(tags.name ?? '')) return STREET_STAIR_W
+  if (tags.highway === 'steps' && stairStreet(tags.name ?? '')) return STREET_STAIR_W
   // an ALLEY is one lane between walls, whatever class OSM gives it (Montclair Terrace, above Lombard's crooked block: a
   // residential street's 9 m and pavements made an 8 m corridor that levelled the Lombard beds and stairs 4 m up, 2026-10-16)
   if (tags.service === 'alley') return 4

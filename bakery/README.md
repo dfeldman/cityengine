@@ -22,6 +22,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     python3 bakery/tests/test_compiled.py steps in C++ (seconds)
     python3 bakery/tests/test_packs.py    data packs, web files, publishing (seconds)
     python3 bakery/tests/test_downloads.py missing downloads, and which steps read them (seconds)
+    python3 bakery/tests/test_places.py   where the maps lie (seconds)
     python3 bakery/tests/test_recipes.py  products taken away, names of maps, lists from two sides (seconds)
     python3 bakery/tests/test_split.py    the parts of a city survive writing and reading (seconds)
 
@@ -46,10 +47,11 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 ```
 
 - A **product** is made by a chain of steps: the first makes it, each later one refines it. `"+"` is the chain of the recipe it extends. Readers of a product always get the end of the chain, so a step in the middle needs no other change. `[]` takes a product away, with its tests and parameters: `"products": {"upper": []}`.
-- The name of the recipe is the name of the map: `{map}` in what steps read and in `game`. **Where the map lies** says the parameter `map` of `ground-measured`, a name in `tools/cities.ts`; the steps after it have it from the files. A second map of the same place, such as `plain-mini`, says `"downloads": "sf-mini"`: the folder it has in the sources that keep one for each map, always called like the place. It takes away the products whose files bear the name of the place (`port/assets/...`).
+- The name of the recipe is the name of the map: `{map}` in what steps read and in `game`. **Where the map lies** (box, region, styles of building) says its place, `port/data/cities/<city>/maps/<map>.json`; the steps after `ground-measured` have it from the files. A second map of the same place, such as `plain-mini`, says `"place": "sf-mini"`: that file, and the folder it has in the sources that keep one for each place. It takes away the products whose files bear the name of the place (`port/assets/...`).
 - **Lists of places** can come from a hand (`port/data/cities/<city>/places`) and from a step. `"places": {"from-steps": ["courts"]}` says that the step wins; a list that comes from both and is not named stops the bake.
 - `game` in `standard.json` says which products go into the game, and where. Every other product is an intermediate and may be deleted.
 - What is special about a city's tiles is a list of passes in its recipe (`paris-centre.json`, `san-francisco.json`): `"pass-changes": {"1-city": [...]}` of the step that has the pass (`ground-measured`, `city`, `plants`, `walls` ...); a small map extends its city and adds `"2-map": [...]`. The standard passes alone make a city of OSM and elevation tiles (`plain-mini.json`). Single places (heights, cobbles, mistakes of the survey) are data: `port/data/cities/<city>/fixes/`, each with its reason.
+- Rules that go by the names of streets are words of one language: parameters of `city` (`quay-streets`, `lower-quay-roads`, `streets-of-stairs`, `cobbled-service-roads`), empty unless the recipe says otherwise.
 - A difference between cities is a step or a parameter in a recipe. **No step, and nothing in the runner, may know a city's name**; `tests/test_runner.py` looks for them.
 
 ### The steps of a map
@@ -85,10 +87,12 @@ A small map has all of its city's, so that they are tried there; the first bake 
 
 ### A new map
 
-1. Its place: a line in `tools/cities.ts`. Its recipe: `{"extends": "san-francisco", "params": {"ground-measured": {"map": "NAME"}}}`, or for a city `"extends": "standard"` with `"data"`, the folder in `port/data/cities`, and the `box` of `courts`. A city without herds: `"zoo-herds": []`, and out of `from-steps`.
+[NEW-MAP.md](NEW-MAP.md) tells it at length, with times.
+
+1. Its place: `port/data/cities/<city>/maps/NAME.json`. Its recipe: `{"extends": "san-francisco"}`, or for a city `"extends": "standard"` with `"data"`, the folder in `port/data/cities`, and the `box` of `courts`. A city without herds: `"zoo-herds": []`, and out of `from-steps`.
 2. Its downloads: `python3 bakery/tools/downloads.py fetch NAME --cache FOLDER`. It runs the steps of the recipe that read downloads, and those they need, in their order; takes each file they ask for from the folder, or else from the network, and pins them as `NAME/...` in the snapshots in use. It is the only thing here that may use the network. `--local`: only what osmium cuts from the extracts in `FOLDER/osm`, the network stays closed. `pin NAME`: only what lies there already.
 3. `python3 bakery/sources/deposit.py`, for the indexes.
-4. For a city also the sources that keep one file for each: `osm-area-CITY` (a cut of OpenStreetMap) and `overture-places`; or take away `courts`, `zoo-herds`, `shops-mapped`, `shops` and `building-use`.
+4. For a city also the sources that keep one file for each: `osm-area-CITY` (a cut of OpenStreetMap: `python3 bakery/tools/area.py NAME FOLDER` asks for a small one) and `overture-places`. Without the second, or without a register of shops: `"shops-mapped": {"without": ["overture-places"]}`, `"shops": {"without": ["registers"]}`.
 5. `bake NAME`, then `bake credits NAME`.
 
 ## A step: `steps/<name>/step.json` and its code
@@ -104,6 +108,7 @@ A small map has all of its city's, so that they are tried there; the first bake 
 | `packages` | the Node packages it uses. It gets these and what they depend on, from `node_modules` of the checkout or of the main checkout; no others can be found. Their versions are part of the key |
 | `python` | the Python packages it uses, such as `["numpy", "PIL"]`, by the names they are imported by. Then it runs with the Python and the packages of `bakery/python.txt`, and can import no others; the versions are part of the key. `bake python` puts them into the store, once for each machine (network) |
 | `programs` | programs of this machine that it starts, such as `osmium`. Their versions are part of the key; the job says where each is |
+| `browser` | `chromium-headless-shell`, with `playwright` in `packages`: the browser this Playwright was made for, its revision in the key. `lib/drawn.mjs` runs a drawing script with the fonts of the input `fonts` only |
 | `refines` | it takes what the step before it made, as the input `before` |
 | `tests` | it is a test |
 | `path` | folders of the checkout for Python's imports |

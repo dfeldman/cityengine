@@ -38,4 +38,9 @@ function bring(p) {
 
 for (const name of ['existsSync', 'readFileSync']) fs[name] = (p, ...rest) => { bring(p); return real[name](p, ...rest) }
 syncBuiltinESMExports()
-if (fetch) globalThis.mayFetch = true
+if (fetch) {
+  globalThis.mayFetch = true
+  // (servers want to know the tool, not who runs it)
+  const ask = globalThis.fetch
+  globalThis.fetch = (url, how = {}) => ask(url, { ...how, headers: { ...how.headers, 'User-Agent': 'map-bake/1.0' } })
+}

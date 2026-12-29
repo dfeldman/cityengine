@@ -2,7 +2,6 @@
   "_": "All that is special about this city is here.",
   "extends": "standard", "data": "san-francisco",
   "params": {
-    "ground-measured": {"map": "san-francisco"},
     "city": {
       "storeys-from-records-in": ["fidi"],
       "ponds": "data/water/san-francisco.json",

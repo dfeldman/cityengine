@@ -2,7 +2,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { type LocalZone, type ZoneFile, localZones } from '../../../src/map/zones.ts'
-import type { CitySpec } from '../../../tools/cities.ts'
+import type { CitySpec } from './place.ts'
 import { ROOT } from './root.ts'
 
 /** Where a region's landmark entries stand by point (lat, lon and a size): each one's centre and the half of its larger side. */

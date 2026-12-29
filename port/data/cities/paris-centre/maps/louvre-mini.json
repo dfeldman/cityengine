@@ -1,0 +1,14 @@
+{
+  "id": "louvre-mini",
+  "name": "Louvre test area (Seine band: Pont Neuf, Arts, Carrousel)",
+  "note": "A test area: Pont Neuf, Pont des Arts, Pont du Carrousel, the Louvre quais, the tip of the Île de la Cité.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8585, "lon": 2.34},
+  "radius": 450,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

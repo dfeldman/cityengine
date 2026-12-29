@@ -2,7 +2,7 @@
   "name": "furniture",
   "does": "What stands on the pavements: columns, kiosks, stops, signals, benches of bikes, statues.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/areas.json", "product:package/laid-streets.json", "product:package/landmark-ways.json", "product:package/water-rings.json"],
+    "package": ["product:package/place.json", "product:package/city.json", "product:package/areas.json", "product:package/laid-streets.json", "product:package/landmark-ways.json", "product:package/water-rings.json"],
     "osm": "source:osm/{map}/**",
     "fixes": "data:cities/{data}/fixes/*.json?"
   },

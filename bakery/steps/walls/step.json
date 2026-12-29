@@ -2,7 +2,7 @@
   "name": "walls",
   "does": "Retaining walls, sea walls, the railings of parks, and the quay walls with openings where a road goes through.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/edges.json", "product:package/areas.json", "product:package/quay-walls-found.json"],
+    "package": ["product:package/place.json", "product:package/city.json", "product:package/edges.json", "product:package/areas.json", "product:package/quay-walls-found.json"],
     "osm": "source:osm/{map}/**"
   },
   "writes": ["walls.json", "quay-walls.json"],

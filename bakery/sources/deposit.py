@@ -37,7 +37,7 @@ ELSEWHERE = {"polyhaven-plants": {
 # Data sets, one archive each: why it is sealed, or None.
 DATA = {
     "100style-walks": None, "apur": None, "bdcom-2023": None, "bdtopo": None, "ign-lidar": None, "ign-lidar-fine": None,
-    "insee-first-names": None, "osm": None, "osm-area-paris-centre": None, "osm-area-san-francisco": None, "overture-places": None,
+    "insee-first-names": None, "osm": None, "osm-area-paris-centre": None, "osm-area-san-francisco": None, "osm-area-montreal": None, "nrcan-lidar": None, "overture-places": None,
     "sf-property-roll": None, "sf-street-trees": None,
     "building-looks": "Sealed: read off photographs of Panoramax; the licence is not settled.",
     "datasf-businesses": "Sealed: a register with names and addresses of owners; not to be passed on.",

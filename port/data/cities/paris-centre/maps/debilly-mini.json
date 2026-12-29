@@ -1,0 +1,14 @@
+{
+  "id": "debilly-mini",
+  "name": "Port Debilly test area (multi-level)",
+  "note": "A test area: Port Debilly, the ramps through the quay walls, the moored boats (docs/SEINE-MULTILEVEL.md).",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8615, "lon": 2.294},
+  "radius": 300,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

@@ -5,15 +5,17 @@
  * Takes: bandAt, streetRegion, kept, fx0, fz0, fcols, frows, wetIndex, fineGround, shelfPosts.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
+import { named } from '../named.ts'
 import { sampleGridF } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, _given: Given): void {
+export function pass(s: State, { params }: Given): void {
+  const quay = named(params['quay-streets'])
   /*
    * THE LOWER QUAYS ARE A SHELF, NOT A SLOPE (owner, 2026-11-05, Port du Louvre 48.860476, 2.330698): the survey's ground
    * between a quay street and the river is a smooth grass bank, where the river city has a vertical wall and a wide cobbled lower
-   * quay at one level. Every LQ_STEP m along every `Quai ` street, stepping out to the water: a sample is a lower quay
+   * quay at one level. Every LQ_STEP m along every quay street (parameter `quay-streets`), stepping out to the water: a sample is a lower quay
    * where the ground falls LQ_MIN_DROP or more from the street to LQ_BANK m short of the water. OSM cuts a quay into
    * many short ways, so the samples are pooled across ALL of them: each one's shelf is the median level of the good
    * samples within LQ_LEVEL_R m (a single sample on the slope reads too high), and a majority over LQ_VOTE_R m decides
@@ -39,7 +41,7 @@ export function pass(s: State, _given: Given): void {
     const ss: S[] = []
     const lq = s.streetRegion.lowerQuays ? new Set(s.streetRegion.lowerQuays) : null
     for (const e of s.kept) {
-      if (!e.name || !/^Quai /.test(e.name) || e.foot || e.bridge || e.tunnel || (lq && !lq.has(e.name))) continue
+      if (!e.name || !quay(e.name) || e.foot || e.bridge || e.tunnel || (lq && !lq.has(e.name))) continue
       const pts = unpackPoints(e.points)
       const d = e.width / 2 + e.walk + 0.15
       for (let i = 1; i < pts.length; i++) {

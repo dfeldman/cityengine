@@ -35,6 +35,3 @@ export const JUNCTION_R = 45
 /** a plate needs this many road points in JUNCTION_R; a motorway/trunk way or slip road neither founds a plate nor counts in its level
  *  (Pont Amont's trunk_link end founded its own plate on Quai de Bercy, beside Pont National's, and lifted the quay to 8.2) */
 export const PLATE_MIN_ROADS = 8, PLATE_FREEWAY = /^(motorway|trunk)(_link)?$/
-
-/** (the lower-quay roads by name — Port, Voie, Berges: never of a plate, always cleared under a road deck; DECK_LOW_NAME env) */
-export const DECK_LOW_NAME = new RegExp('^(Port|Voie|Berges?) ')

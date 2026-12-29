@@ -1,0 +1,13 @@
+{
+  "id": "jtg-mini",
+  "name": "SF test area (Japanese Tea Garden)",
+  "note": "A test area: the Japanese Tea Garden, for its landscape (tea-garden-landscape.ts, docs/TEA-GARDEN.md).",
+  "region": "san-francisco",
+  "live": false,
+  "test": true,
+  "streetTrees": "datasf",
+  "centre": {"lat": 37.770273, "lon": -122.470089},
+  "radius": 450,
+  "ground": "grass",
+  "styles": [{"id": "victorian", "weight": 5}, {"id": "stucco", "weight": 2}]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "sevres-mini",
+  "name": "Sevres test area (Seine band: Pont de Sevres, Ile Seguin)",
+  "note": "A test area: Pont de Sevres, Pont Renault, Passerelle Sud and the Ile Seguin.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.827, "lon": 2.229},
+  "radius": 450,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

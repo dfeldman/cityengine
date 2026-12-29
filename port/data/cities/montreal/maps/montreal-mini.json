@@ -1,0 +1,13 @@
+{
+  "id": "montreal-mini",
+  "name": "Montréal test area (Saint-Henri, canal)",
+  "note": "A test of the bake, not a destination: rows of duplexes, the Atwater market, the canal with its footbridge and the tunnel under it, a metro station, railways, a motorway.",
+  "region": "quebec",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 45.4808, "lon": -73.5785},
+  "radius": 500,
+  "wide": false,
+  "ground": "grass",
+  "styles": [{"id": "brick", "weight": 6}, {"id": "tenement", "weight": 1}, {"id": "classical", "weight": 1}]
+}

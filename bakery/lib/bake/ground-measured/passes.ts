@@ -17,6 +17,11 @@ export const PASSES: Passes = {
     takes: ['proj', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'heights', 'fine', 'lidarPosts'],
     leaves: [],
   },
+  'lidar-from-cog': {
+    load: () => import('./lidar-from-cog.ts'),
+    takes: ['proj', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'heights', 'fine', 'lidarPosts', 'terrainCredit'],
+    leaves: [],
+  },
 }
 
 export const KIT: Kit = {

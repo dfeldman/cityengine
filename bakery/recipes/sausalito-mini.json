@@ -1,2 +1,2 @@
 {"extends": "san-francisco",
- "params": {"ground-measured": {"map": "sausalito-mini"}, "city": {"without": ["usgs-lidar"], "ponds": ""}, "plants": {"pass-changes": {"2-map": [{"drop": ["street-trees-from-register"]}]}}}}
+ "params": {"city": {"without": ["usgs-lidar"], "ponds": ""}, "plants": {"pass-changes": {"2-map": [{"drop": ["street-trees-from-register"]}]}}}}

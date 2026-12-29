@@ -1,6 +1,6 @@
 {
   "_": "A test: the standard passes alone make a city of nothing but OSM and elevation tiles. No city's pass, no city's data. It is a second map of a place that has one, so nothing whose file bears the place's name.",
-  "extends": "standard", "data": "san-francisco", "downloads": "sf-mini",
+  "extends": "standard", "data": "san-francisco", "place": "sf-mini",
   "products": {"land": [], "ad-plan": [], "shops-mapped": [], "shops": [], "building-use": [], "courts": []},
-  "params": {"ground-measured": {"map": "sf-mini"}, "city": {"without": ["usgs-lidar"]}, "places": {"from-steps": ["zoo-herds"]}}
+  "params": {"city": {"without": ["usgs-lidar"]}, "places": {"from-steps": ["zoo-herds"]}}
 }

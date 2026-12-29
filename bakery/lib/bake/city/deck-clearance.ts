@@ -5,7 +5,8 @@
  */
 import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
 import { meetDecks } from '../../../../tools/bridges.ts'
-import { DEBUG, DECK_LOW_NAME, JUNCTION_R, PLATE_FREEWAY } from '../sizes.ts'
+import { named } from '../named.ts'
+import { DEBUG, JUNCTION_R, PLATE_FREEWAY } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
 /** a deck clears an at-grade way passing under it (not joined to it, not of a plate) by this much, road / foot or service; short,
@@ -23,7 +24,8 @@ const DECK_MIN_GAP = 1
  *  under them); cleared from DECK_LOW_MIN_GAP up, and lifted where a plated end could not lower it far enough. DECK_LOW=0 off */
 const DECK_LOW_MIN_GAP = -0.5
 
-export function pass(s: State, _given: Given): void {
+export function pass(s: State, { params }: Given): void {
+  const lowRoads = named(params['lower-quay-roads'])
   /*
    * DECK CLEARANCE (2026-11-07, Pont National: its left end, at the lidar's 4.0, stood 2.3 m over the Quai d'Ivry passing under it,
    * drawn as a wall across the quay — the approach there is an elevated boulevard, so no plate levels that end). An at-grade way
@@ -47,7 +49,7 @@ export function pass(s: State, _given: Given): void {
   const lowUnder = (e: PackedEdge): boolean => {
     let v = lowMemo.get(e)
     if (v === undefined) {
-      v = DECK_LOW_NAME.test(e.name ?? '')
+      v = lowRoads(e.name ?? '')
       if (!v) { const q = unpackPoints(e.points); for (let i = 1; i < q.length && !v; i++) v = s.lowKeys.has(s.quayNodeKey(q[i - 1])) && s.lowKeys.has(s.quayNodeKey(q[i])) }
       lowMemo.set(e, v)
     }

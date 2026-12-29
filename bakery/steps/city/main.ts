@@ -15,6 +15,7 @@
  * the same every session, which is what makes two rides down the same street comparable.
  */
 import { reader, write } from '../../lib/job.ts'
+import { exactText } from '../../lib/bake/exact.ts'
 import { KIT } from '../../lib/bake/city/passes.ts'
 import { measuredOf } from '../../lib/bake/ground-measured/files.ts'
 import { landmarkClaims } from '../../lib/bake/hand-files.ts'
@@ -22,9 +23,10 @@ import { isNamedPlace } from '../../lib/bake/named-nodes.ts'
 import { partsOf } from '../../lib/bake/parts.ts'
 import { run } from '../../lib/bake/run.ts'
 
-const { map, given } = measuredOf(reader('ground'))
-const s = await run(KIT, map, given)
-const claimed = landmarkClaims(s.pkg.region ?? map), SPORTS = new Set(['pitch', 'playground', 'sports_centre', 'stadium'])
+const { place, given } = measuredOf(reader('ground'))
+const s = await run(KIT, place, given)
+const claimed = landmarkClaims(s.pkg.region ?? place.id), SPORTS = new Set(['pitch', 'playground', 'sports_centre', 'stadium'])
+write('place.json', [exactText(place, 'place')])
 for (const [file, content] of partsOf({
   pkg: s.pkg, ground: s.shipped, zones: s.zones, riverDrop: s.streetRegion.riverDrop ?? 0, datumRaw: s.datumRaw,
   handed: {

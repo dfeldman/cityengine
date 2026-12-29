@@ -1,6 +1,5 @@
 {
   "_": "The one place of `upper` lies outside this area.",
   "extends": "paris-centre",
-  "products": {"upper": []},
-  "params": {"ground-measured": {"map": "cite-mini"}}
+  "products": {"upper": []}
 }

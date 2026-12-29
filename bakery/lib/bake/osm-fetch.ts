@@ -1,5 +1,5 @@
 /** Asks for OpenStreetMap by box: the detail box and regions, or the whole box. The answers are pinned downloads. */
-import { type CitySpec, bboxOf, detailBboxOf } from '../../../tools/cities.ts'
+import { type CitySpec, bboxOf, detailBboxOf } from './place.ts'
 import { filterToRegion, mergeResults, regionBbox, regionsOf } from '../../../tools/detail.ts'
 import { type Bbox, type OverpassResult, overpassTiled } from '../../../tools/overpass.ts'
 

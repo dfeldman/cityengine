@@ -12,7 +12,8 @@ import type { PackedTerrain } from '../../../../src/city/terrain.ts'
 import type { GroundModel } from '../../../../src/map/ground.ts'
 import type { LocalZone } from '../../../../src/map/zones.ts'
 import type { bridgeHeights } from '../../../../tools/bridges.ts'
-import type { CitySpec } from '../../../../tools/cities.ts'
+import type { lambert } from '../cog.ts'
+import type { CitySpec } from '../place.ts'
 import type { DeckZone } from '../../../../tools/deck-zones.ts'
 import type { Bbox, OsmNode, OsmRelation, OsmWay } from '../../../../tools/overpass.ts'
 import type { ParcelFacts } from '../../../../tools/sf-parcels.ts'
@@ -47,7 +48,12 @@ export type Params = {
   'storeys-from-records-in': string[]
   'paving-stones-are-setts': boolean
   'cobbled-service-roads': string
+  'streets-of-stairs': string
+  'quay-streets': string
+  'lower-quay-roads': string
   'trees-per-km2': number
+  /** ground-measured's: a survey in GeoTIFFs, one for each square of the grid; {square} in `files` is <column>_<row> */
+  cog: { files: string; folder: string; credit: string; lambert: Parameters<typeof lambert>[0]; squares: { metres: number; west: number; south: number } }
   islands: string
   ponds: string
 }

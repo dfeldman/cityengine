@@ -7,6 +7,7 @@
     "osm": "source:osm-area-{data}/*.osm.pbf",
     "registers": ["source:bdcom-2023/*.json", "source:datasf-businesses/*.json", "source:insee-first-names/*.json"]
   },
+  "params": {"without": {"type": "list", "default": [], "does": "\"registers\": this city has no register of shops; the names of owners in the others still tell which mapped name is a private person's"}},
   "writes": ["*.bin"],
   "run": ["python3", "main.py"],
   "code": ["main.py", "lib:shops.py", "lib:osm.py", "repo:port/tools/poi/build.py", "repo:port/tools/poi-bake.py", "repo:port/assets/signs/glyphs.json",

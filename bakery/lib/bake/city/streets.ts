@@ -13,6 +13,7 @@ import { region } from '../../../../src/city/region.ts'
 import { zonesAt } from '../../../../src/map/zones.ts'
 import { footBridgeLinks } from '../../../../tools/bridges.ts'
 import { loadZones } from '../hand-files.ts'
+import { named } from '../named.ts'
 import { PAVE_STREETS, isFoot, pavementForNA, surfaceOf, wayTags, widthOf, widthOfNA } from '../street-tags.ts'
 import type { Given, State } from './state.ts'
 
@@ -20,7 +21,7 @@ export function pass(s: State, given: Given): void {
   const { spec, params, fixes } = given
   // streets that are cobbled though OSM does not say so: named one by one, and roads whose names begin like this
   const cobbled = new Set((fixes<{ maps: string[]; names: string[] }[]>('cobbled-streets') ?? []).filter((c) => c.maps.includes(spec.id)).flatMap((c) => c.names))
-  const quayRoads = params['cobbled-service-roads'] ? new RegExp(params['cobbled-service-roads']) : null
+  const quayRoads = named(params['cobbled-service-roads']), stairStreet = named(params['streets-of-stairs'])
   // ---- streets: split every way at every node shared with another way
   const useCount = new Map<number, number>()
   for (const w of s.streets) for (const n of w.nodes) useCount.set(n, (useCount.get(n) ?? 0) + 1)
@@ -43,7 +44,7 @@ export function pass(s: State, given: Given): void {
         for (let k = 1; k < geom.length; k++) len += haversine(geom[k - 1], geom[k])
         if (len > 0.5) {
           const kerbToKerb = s.streetRegion.streetWidth === 'carriageway'
-          const corridor = kerbToKerb ? widthOfNA(w.tags) : widthOf(w.tags)
+          const corridor = kerbToKerb ? widthOfNA(w.tags) : widthOf(w.tags, stairStreet)
           const foot = isFoot(w.tags)
           // mapped separately (`sidewalk=separate`, or its lanes counted): the tagged width is the carriageway —
           // the Pont Notre-Dame's two lanes came out as one 2.8 m lane between 4 m pavements
@@ -71,7 +72,7 @@ export function pass(s: State, given: Given): void {
             // (and a the river city STREET OSM gives as paving_stones — Montorgueil, Vendôme, the Marais's pedestrian lanes — is laid in
             //  pavés, not the concrete the generic table gives it, which a carriageway then drew as asphalt; owner, 2026-11-06.
             //  Footways keep concrete: there it is the pavement's slabs.)
-            points: packPoints(pts), surface: (cobbled.has(w.tags.name ?? '') || ((quayRoads && w.tags.highway === 'service' && quayRoads.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
+            points: packPoints(pts), surface: (cobbled.has(w.tags.name ?? '') || ((w.tags.highway === 'service' && quayRoads(w.tags.name) && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
               (params['paving-stones-are-setts'] && w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway)))) ? 'cobblestone' : surfaceOf(w.tags),
             // the carriageway is the corridor less its two pavements, never narrower than a single lane —
             // or, where the region measures kerb to kerb, the width itself

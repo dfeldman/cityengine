@@ -2,6 +2,7 @@
   "osm": ["overpass-"],
   "terrain-tiles": ["tiles/"],
   "ign-lidar": ["ign-mnt/", "ign-mns-grid/"],
+  "nrcan-lidar": ["nrcan-hrdem/"],
   "bdtopo": ["bdtopo/", "bdtopo-roads/", "bdtopo-lines/", "bdtopo-rails/", "bdtopo-water/"],
   "apur": ["apur/"],
   "sf-property-roll": ["sf-rolls-"],

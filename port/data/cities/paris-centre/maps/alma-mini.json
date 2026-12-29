@@ -1,0 +1,14 @@
+{
+  "id": "alma-mini",
+  "name": "Alma test area (tunnel mouths)",
+  "note": "A test area: the Voie Georges-Pompidou into its tunnel under the Place de l'Alma.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8641, "lon": 2.3008},
+  "radius": 300,
+  "datum": 32.94,
+  "wide": false,
+  "ground": "grass",
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

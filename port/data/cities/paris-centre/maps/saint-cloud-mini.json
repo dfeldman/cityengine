@@ -1,0 +1,13 @@
+{
+  "id": "saint-cloud-mini",
+  "name": "Saint-Cloud test area (park gardens)",
+  "note": "A test area: the Parc de Saint-Cloud from the Grande Gerbe to the Cascade.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8372, "lon": 2.2135},
+  "radius": 450,
+  "wide": false,
+  "ground": "grass",
+  "styles": [{"id": "classical", "weight": 3}, {"id": "haussmann", "weight": 2}]
+}

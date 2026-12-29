@@ -7,7 +7,7 @@
 import { chooseStyle } from '../../../../src/city/facade.ts'
 import { packPoints } from '../../../../src/city/package.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { detailBboxOf, detailOf } from '../../../../tools/cities.ts'
+import { detailBboxOf, detailOf } from '../place.ts'
 import { detailTest, regionBbox, regionsOf } from '../../../../tools/detail.ts'
 import { type Bbox, type OsmWay, fringeQuery, overpassTiled } from '../../../../tools/overpass.ts'
 import { roofFor, styleFor } from '../building-tags.ts'

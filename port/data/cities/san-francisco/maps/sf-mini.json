@@ -1,0 +1,13 @@
+{
+  "id": "sf-mini",
+  "name": "SF test area (Haight)",
+  "note": "A test area, not a destination: small enough to re-bake in minutes while the bake is being changed.",
+  "region": "san-francisco",
+  "live": false,
+  "test": true,
+  "streetTrees": "datasf",
+  "centre": {"lat": 37.77, "lon": -122.45},
+  "radius": 500,
+  "ground": "grass",
+  "styles": [{"id": "victorian", "weight": 5}, {"id": "brownstone", "weight": 2}, {"id": "classical", "weight": 2}]
+}

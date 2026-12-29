@@ -4,7 +4,8 @@
  * Takes: bandAt, kept, lowKeys, quayNodeKey, plateWays, plateEnds.
  */
 import { type PackedEdge, unpackPoints } from '../../../../src/city/package.ts'
-import { DEBUG, DECK_LOW_NAME, JUNCTION_R, PLATE_FREEWAY, PLATE_MIN_ROADS } from '../sizes.ts'
+import { named } from '../named.ts'
+import { DEBUG, JUNCTION_R, PLATE_FREEWAY, PLATE_MIN_ROADS } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
 const JUNCTION_MAX_STEP = 6
@@ -30,7 +31,8 @@ const PLATE_MOUTH_R = JUNCTION_R
 /** a way whose own heights near a plate sit this far under it is a lower path (a quay walk), not of the junction; ways leaving it climb no steeper than PLATE_GRADE */
 const PLATE_LOW = 2.5, PLATE_GRADE = 0.1
 
-export function pass(s: State, _given: Given): void {
+export function pass(s: State, { params }: Given): void {
+  const lowRoads = named(params['lower-quay-roads'])
   // (each way's heights before any bridge lifts them: a bridge found later to be at grade over a cut goes back to them)
   /*
    * A bridgehead's junction at ONE level (owner, 2026-11-05, the Pont de Saint-Cloud: "a spaghetti of roads in the air"). The ground
@@ -107,13 +109,13 @@ export function pass(s: State, _given: Given): void {
     walk([...seen])
     // (seeded by a segment: a road passing the end at the level of the ways joined to it is of the junction, its nodes within
     //  reach walked on from. It never FOUNDS a plate — bake 3 let Quai d'Ivry under Pont National's elevated left end found one at
-    //  the quay's 1.8 — and a lower-quay road (DECK_LOW_NAME: Voie Georges Pompidou under Pont Mirabeau) is never of one)
+    //  the quay's 1.8 — and a lower-quay road (parameter lower-quay-roads: Voie Georges Pompidou under Pont Mirabeau) is never of one)
     let segSeeded = 0
     const base = [...got].flatMap((e) => e.heights!.filter((_, i) => levelRoad(e) && Math.hypot(e.points[2 * i] - c.x, e.points[2 * i + 1] - c.z) < JUNCTION_R)).sort((x, y) => x - y)
     if (PLATE_SEED_SEG > 0 && base.length >= PLATE_MIN_ROADS) {
       const baseLevel = base[Math.floor(base.length * PLATE_QUANTILE)], more: number[] = []
       for (const e of flatRoads) {
-        if (got.has(e) || DECK_LOW_NAME.test(e.name ?? '')) continue
+        if (got.has(e) || lowRoads(e.name ?? '')) continue
         const p = e.points, h = e.heights!
         let hit = false
         for (let i = 1; i < h.length && !hit; i++) {

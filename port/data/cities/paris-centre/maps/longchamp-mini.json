@@ -1,0 +1,14 @@
+{
+  "id": "longchamp-mini",
+  "name": "Rue de Longchamp test area (false hump)",
+  "note": "A test area (owner, 2026-12-11): a 2 m hump in Rue de Longchamp by Rue de la Pompe that the lidar does not have.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.866747, "lon": 2.279475},
+  "radius": 220,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

@@ -2,7 +2,7 @@
   "name": "sports-grounds",
   "does": "The courts and playgrounds that fit into the pitches of the map.",
   "reads": {
-    "package": ["product:package/city.json", "product:package/sports-ways.json"],
+    "package": ["product:package/place.json", "product:package/city.json", "product:package/sports-ways.json"],
     "fixes": "data:cities/{data}/fixes/*.json?"
   },
   "writes": ["courts.json"],

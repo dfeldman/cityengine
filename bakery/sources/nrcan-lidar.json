@@ -1,0 +1,18 @@
+{
+  "name": "nrcan-lidar",
+  "what": "High Resolution Digital Elevation Model, mosaic of 2 m, bare earth, heights by CGVD2013: the blocks of its files that lie under a map, as they are packed there.",
+  "maker": "Natural Resources Canada, with the provinces and cities that flew the lidar",
+  "license": "OGL-Canada-2.0",
+  "credit": "Contains information licensed under the Open Government Licence – Canada: Natural Resources Canada, HRDEM Mosaic",
+  "url": "https://open.canada.ca/data/en/dataset/0fe65119-e96e-4a57-8bfe-9d9245fba06b",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-29",
+      "tree": "98a809eb93bbb72da9070053cdaf4641356592b28679565ad0986067c9eccad3",
+      "files": 37,
+      "bytes": 41865019
+    }
+  },
+  "use": "2026-12"
+}

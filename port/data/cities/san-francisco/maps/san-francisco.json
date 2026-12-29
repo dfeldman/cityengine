@@ -1,0 +1,19 @@
+{
+  "id": "san-francisco",
+  "name": "San Francisco",
+  "note": "The hills. A grid laid over terrain that does not care about grids, which is the whole point of having elevation at all — the streets here touch 17% and riding them flat would be a lie about the place rather than a simplification of it.",
+  "region": "san-francisco",
+  "live": true,
+  "streetTrees": "datasf",
+  "skyline": [
+    {"name": "Golden Gate Bridge", "lat": 37.8198, "lon": -122.47822, "procedural": "goldenGateBridge", "heightM": 227, "bearing": -7.05, "boost": 1.15},
+    {"name": "Bay Bridge", "lat": 37.79738, "lon": -122.3787, "procedural": "bayBridge", "heightM": 160, "bearing": 40.24, "boost": 1},
+    {"name": "Sutro Tower", "lat": 37.75523, "lon": -122.45277, "procedural": "sutroTower", "heightM": 298}
+  ],
+  "centre": {"lat": 37.793, "lon": -122.412},
+  "radius": 3340,
+  "box": {"west": 9800, "east": 7800, "north": 9300, "south": 4500},
+  "detail": {"west": 9800, "east": 4500, "north": 9300, "south": 4500},
+  "ground": "grass",
+  "styles": [{"id": "victorian", "weight": 5}, {"id": "stucco", "weight": 3}, {"id": "classical", "weight": 1}, {"id": "skyscraper", "weight": 1}]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "osm-area-montreal",
+  "what": "Everything OpenStreetMap has in -73.59772,45.46733,-73.55928,45.49427, for the steps that ask osmium: one answer of Overpass (bakery/tools/area.py).",
+  "maker": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "credit": "© OpenStreetMap contributors",
+  "url": "https://www.openstreetmap.org/copyright",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-29",
+      "tree": "5b405960a703d51c5aaa4e67e33095807b941480e77390cb251e4acefd5921ac",
+      "files": 1,
+      "bytes": 2197563
+    }
+  },
+  "use": "2026-12"
+}

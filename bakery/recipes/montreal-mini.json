@@ -1,0 +1,15 @@
+{
+  "_": "A small test area, never shipped: does the bake bend to a city that is neither of the two it grew up with?",
+  "extends": "standard", "data": "montreal",
+  "products": {"zoo-herds": []},
+  "params": {
+    "ground-measured": {"pass-changes": {"1-city": [{"after": "survey", "add": ["lidar-from-cog"]}]}, "cog": {
+      "files": "https://canelevation-dem.s3.ca-central-1.amazonaws.com/hrdem-mosaic-2m/{square}-mosaic-2m-dtm.tif", "folder": "nrcan-hrdem",
+      "credit": "Contains information licensed under the Open Government Licence – Canada: Natural Resources Canada, HRDEM Mosaic",
+      "lambert": {"parallels": [49, 77], "lat": 49, "lon": -95}, "squares": {"metres": 500000, "west": -3000000, "south": -1500000}
+    }},
+    "shops-mapped": {"without": ["overture-places"]}, "shops": {"without": ["registers"]},
+    "courts": {"box": [-73.60, 45.46, -73.55, 45.50]},
+    "places": {"from-steps": ["courts"]}
+  }
+}

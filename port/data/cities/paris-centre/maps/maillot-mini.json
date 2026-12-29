@@ -1,0 +1,13 @@
+{
+  "id": "maillot-mini",
+  "name": "Porte Maillot test area (trench, mouths, overpasses)",
+  "note": "A test area (widened 2026-12-10 to take in the Ternes bridge and the Rue du Général Anselin slip): the périphérique in its cut and tunnels under Porte Maillot, the avenue over it.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8786, "lon": 2.28},
+  "radius": 450,
+  "wide": false,
+  "ground": "grass",
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

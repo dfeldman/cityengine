@@ -1,0 +1,14 @@
+{
+  "id": "cite-mini",
+  "name": "Île de la Cité test area (quay stairs)",
+  "note": "A test area (owner, 2026-12-04): stairs landward of the quay walls by the Pont Neuf, the Petit-Pont's stair, the Pont Saint-Louis.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.855, "lon": 2.3468},
+  "radius": 550,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

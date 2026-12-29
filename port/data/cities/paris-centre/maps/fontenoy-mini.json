@@ -1,0 +1,14 @@
+{
+  "id": "fontenoy-mini",
+  "name": "Place de Fontenoy test area (UNESCO)",
+  "note": "A test area (2026-12-11): UNESCO's Y, Conference hall, entrance pavilion and canopies, the Fontenoy lawn's patios and flags.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8496, "lon": 2.306},
+  "radius": 350,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

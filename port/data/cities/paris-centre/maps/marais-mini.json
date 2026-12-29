@@ -1,0 +1,14 @@
+{
+  "id": "marais-mini",
+  "name": "Marais test area (Seine band: Pont Louis-Philippe)",
+  "note": "A test area: Pont Louis-Philippe and the Voie Georges-Pompidou under it.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.854, "lon": 2.356},
+  "radius": 350,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

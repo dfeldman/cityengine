@@ -1,0 +1,14 @@
+{
+  "id": "debussy-mini",
+  "name": "Square Claude-Debussy test area (courts, Périphérique footbridge)",
+  "note": "A test area (owner, 2026-12-11): the Centre sportif Henry de Montherlant courts, the curvy blocks by Square Claude-Debussy, the path bridge over the Périphérique at Av. du Maréchal Fayolle.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8678, "lon": 2.2703},
+  "radius": 330,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}

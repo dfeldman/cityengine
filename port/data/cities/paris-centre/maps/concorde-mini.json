@@ -1,0 +1,14 @@
+{
+  "id": "concorde-mini",
+  "name": "Concorde test area (bike tunnel)",
+  "note": "A test area: the Tunnel Concorde under the Port de la Concorde.",
+  "region": "paris",
+  "live": false,
+  "test": true,
+  "centre": {"lat": 48.8648, "lon": 2.3202},
+  "radius": 300,
+  "wide": false,
+  "ground": "grass",
+  "datum": 32.94,
+  "styles": [{"id": "haussmann", "weight": 1}]
+}
