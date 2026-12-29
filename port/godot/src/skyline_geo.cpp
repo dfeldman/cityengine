@@ -12,7 +12,7 @@ bool buildFar(const geo::Json& towns, double minH, std::vector<Item>& out) {
   const auto es = geo::farclusters::farSkyline(d[0], d[1], d[2], d[3], d[4]);
   for (size_t i = 0; i < es.size(); i++) {
     geo::MeshBuilder mb;
-    if (i < 4) geo::farclusters::cluster(mb, d[i], minH); else geo::farclusters::portOfOaklandCranes(mb, d[4]);
+    if (i < 4) geo::farclusters::cluster(mb, d[i], towns, minH); else geo::farclusters::portOfOaklandCranes(mb, d[4]);
     Item it; it.name = es[i].name; it.procedural = es[i].procedural; it.lat = es[i].lat; it.lon = es[i].lon; it.ground = es[i].ground; it.heightM = es[i].heightM;
     it.boost = es[i].boost; it.hazeMax = es[i].hazeMax;
     it.positions = std::move(mb.positions); it.normals = std::move(mb.normals); it.uvs = std::move(mb.uvs); it.colors = std::move(mb.colors); it.indices = std::move(mb.indices);

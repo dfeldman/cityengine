@@ -33,8 +33,8 @@ int main(int argc, char** argv) {
     const std::string kind = g["kind"].s;
     if (kind == "model") {
       const std::string nm = g["name"].s; MeshBuilder m;
-      if (nm == "oaklandDowntown") fc::cluster(m, data[0]); else if (nm == "emeryvilleTowers") fc::cluster(m, data[1]); else if (nm == "berkeleyDowntown") fc::cluster(m, data[2]);
-      else if (nm == "burlingameShore") fc::cluster(m, data[3]); else if (nm == "portOfOaklandCranes") fc::portOfOaklandCranes(m, data[4]);
+      if (nm == "oaklandDowntown") fc::cluster(m, data[0], towns); else if (nm == "emeryvilleTowers") fc::cluster(m, data[1], towns); else if (nm == "berkeleyDowntown") fc::cluster(m, data[2], towns);
+      else if (nm == "burlingameShore") fc::cluster(m, data[3], towns); else if (nm == "portOfOaklandCranes") fc::portOfOaklandCranes(m, data[4]);
       else { fail(nm, "unknown model"); continue; }
       models++; checks += 3; verts += (long)m.vertexCount();
       if (g["nv"].n != (double)m.vertexCount() || g["ni"].n != (double)m.indices.size()) { fail(nm, "counts " + std::to_string(m.vertexCount()) + "/" + std::to_string(m.indices.size())); continue; }
