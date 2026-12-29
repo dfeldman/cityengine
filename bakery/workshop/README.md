@@ -21,3 +21,4 @@ The `.md` files beside each README are the working notes of the time, copied unc
 | letters | choosing the places for large 3D lettering |
 | trailer | `trailer.mp4`, `public/splash`, `og.jpg` |
 | tripo | finding the reference pictures of the Tripo models, for the credits |
+| gardens | the drawings behind `port/data/cities/paris-centre/fixes/gardens/plans.json` (`write.ts` writes it) |

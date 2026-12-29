@@ -13,6 +13,7 @@
     "ride-graphs": ["ride-graphs"],
     "far-city": ["far-city"],
     "landmark-places": ["landmark-places"],
+    "landmark-builders": ["landmark-builders"],
     "courts": ["courts"],
     "zoo-herds": ["zoo-herds"],
     "places": ["places"],
@@ -29,7 +30,9 @@
     "building-use": ["building-use"]
   },
   "tests": {
-    "map": ["test-map-complete"],
+    "landmark-builders": ["test-landmark-lists"],
+    "package": ["test-landmarks"],
+    "map": ["test-map-complete", "test-landmarks"],
     "profile": ["test-profile"],
     "surfaces": ["test-surfaces"]
   },

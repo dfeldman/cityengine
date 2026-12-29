@@ -1,0 +1,9 @@
+{
+  "name": "landmark-builders",
+  "does": "The names of the landmark models that the game can make, read from its source; for the tests of the lists of landmarks.",
+  "_": "Not asked from the game itself: that answer (world_snap ported) needs all of it compiled, minutes and gigabytes after every change of a model. Nor from the registry of the old browser game, 1,280 modules that go with it. Read as text, every name the game knows is found; so are some 700 words that are no model (`arcade`, `brick`), so an entry that asks for one of those as a model is not caught.",
+  "reads": {"rows": "data:landmarks/*.json"},
+  "writes": ["names.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "repo:port/godot/src/landmarks_port.cpp", "repo:port/geo/landmarks/*.hpp"]
+}

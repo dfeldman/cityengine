@@ -1,0 +1,10 @@
+{
+  "_": "Faults of the landmarks that stay for now, for the bake's tests test-landmark-lists and test-landmarks: only a fault that is not here fails. `fault`: no model (the game cannot make it), taken (an earlier entry has its building), not on the map (`osm`: the buildings that are not there). Take a line out when it is mended.",
+  "list": [
+    {"fault": "not on the map", "name": "Embarcadero Station", "osm": ["way/773030142"], "why": "OpenStreetMap has nothing at all for this number (BUGS.md 113, 2026-09-23); the entrance stands without its dress"},
+    {"fault": "not on the map", "name": "Civic Center Station", "osm": ["way/775660875"], "why": "the same"},
+    {"fault": "not on the map", "name": "Montgomery Street Station", "osm": ["way/550652205"], "why": "the same"},
+    {"fault": "not on the map", "name": "Building 616479965", "osm": ["way/616479965"], "why": "the same: a theatre, mapped as a roof only"},
+    {"fault": "taken", "name": "Palace of Fine Arts: the exhibition hall", "why": "Two models of one building: palaceHall (parks.json, of the C++ game only) and pofaHall (prominent.json, which comes first). The browser game drops the later one, the C++ game does not: look whether it draws both, and take one out (found 2026-12-29)"}
+  ]
+}

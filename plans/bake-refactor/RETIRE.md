@@ -7,17 +7,23 @@ found outside the lists below is comments only.
 ## First
 
 1. Compare full San Francisco and Paris. Only four test areas have been compared so far (Cité, San Francisco, Sausalito, Montréal): every file is the same but for the new `post/stamp.json`.
-2. **Decide about the private package.** The old bake writes `tools/cache/bake/<city>/package.json`; the new one writes nothing there. About 70 tools (at-point, level-map,
-   tour-sheet, junctions, rides ...) and four tests read it through `tools/bake-files.ts`. After the switch they refuse, or go on with the last old bake. Either a small export from
-   the step `city`, or let them go.
-3. **Two short ways are lost**: `--rides` (ride graphs only) and `--decks` (bridge decks only). `bake MAP --to ride-graphs` does the first; for the second the step `city` runs again.
+   Both new tests of the landmarks pass on today's tiles of both cities (run by hand on `public/cities/*/v3`, not yet in a bake of the whole city).
+2. **Save the old private packages** if they may be needed: `tools/cache/bake/<city>/` is ignored by git, and the next step writes over it.
+3. **After each `bake use MAP`, for the inspection tools**: `python3 bakery/tools/package.py MAP tools/cache/bake/MAP --replace`. About 70 tools (at-point, level-map, tour-sheet,
+   junctions, rides ...) and four tests read these files through `tools/bake-files.ts`, and refuse them if their number is not that of `public/cities/MAP/v3`. `--replace` is needed
+   only over files of the old bake. In a worktree `tools/cache` is a link to the main checkout: the tool stops there unless told `--through-links`.
+   Compared for Cité: tiles and `terrain.bin` are the same to the byte; `package.json` and `index.json` differ only in `baked` (2000-01-01), `bake.json` in number, time and a new `from`.
+   Not made: `decks-undo.json`. Only `bake.ts --decks` read it. A full city has not been tried with the tool.
+4. **Two short ways are lost.** `--rides`: now `bake MAP --to ride-graphs`. `--decks`: change the constant and bake. For Cité (ramp length and steepest grade in the bridge code):
+   23 of 36 steps, 54 s, of it `city` 17 s; `--to map` 9 of 12 steps, 21 s. `city` took 37-51 s when the machine was busy. In a full city `city` runs whole again (time not measured).
 
 ## Delete (one commit, about 12,400 lines)
 
 In `tools/`: `bake.ts bake-lock.ts bake-audit.ts map-v3.ts v3-writer.ts far-massing.ts landmark-where.ts detail.ts elevated-walks.ts heights.ts multilevel.ts paris-bdtopo.ts
 seabed.ts sf-parcels.ts sf-trees.ts step-walls.ts street-paint.ts survey-pins.ts trail-clear.ts tunnels.ts`. In `src/city/`: `bike-ramps.ts`.
 
-`bake-audit.ts` (are landmarks standing in the bake?) has no successor in `bakery/`: say so, or make it a test step first.
+Also `docs/bake-audit-baseline.json`: its 4 for San Francisco are now lines with reasons in `port/data/cities/san-francisco/known/landmarks.json` (Paris had none). `bake-audit.ts` is
+followed by the test steps `test-landmark-lists` and `test-landmarks` (`bakery/README.md`, "Landmarks"); its list of tall buildings without a model is a note of the second.
 
 In the same commit, or `npm test` fails:
 
@@ -52,7 +58,7 @@ Each has a copy in `bakery/lib/bake`, so from now on a repair in one does not re
 | `landmark-rank.ts`, `paris-apur.ts`, `terrarium.ts` | landmarks; paris-civic; far-clusters | `landmark-rank.ts`, `planning-office.ts`, `elevation-tiles.ts` |
 | `gardens/*` | rides, gardens/patch, 1 test | `garden-*.ts`; the drawings in `bakery/workshop/gardens` |
 | `signs.ts`, `signgen/` | `signgen/build.sh` (makes the sign models; the old bake also called it), `letters-bake.py` | none |
-| `audit-builders.ts` | `npm run audit:builders`, 1 test | none |
+| `audit-builders.ts` | `npm run audit:builders`, 1 test; looks at the browser game's models and goes with them | `landmark-builders` (names in the C++ game) |
 
 `src/`: all the rest stays; the browser game and `bakery/` share it. City checks left there and used by steps: `building-types.ts` (`classifierFor`), `plantings.ts:268`,
 `ridefile.ts:58`, `overrides.ts:33`, `ridegraph.ts:1653` (see NEW-MAP.md). `src/city/sf/bridges.ts` is named in the recipe of San Francisco: the deck heights are formulas shared with the models.

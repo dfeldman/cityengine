@@ -25,6 +25,8 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     python3 bakery/tests/test_places.py   where the maps lie (seconds)
     python3 bakery/tests/test_recipes.py  products taken away, names of maps, lists from two sides (seconds)
     python3 bakery/tests/test_split.py    the parts of a city survive writing and reading (seconds)
+    python3 bakery/tests/test_landmarks.py what the tests of the landmarks find, and what they leave alone (seconds)
+    python3 bakery/tools/package.py MAP OUT  the old bake's private files (package.json ...) from a bake, for the tools in tools/ (seconds)
 
 Only `use` touches the game's folders. The first time, and whenever it finds files there that it did not put there, it takes them into the store before it writes, and says so. It never deletes a file of somebody else. It refuses to write through a linked folder that leads out of the checkout (`public/cities` of a worktree is often one) unless you say `--through-links`. `bake lay BAKE FOLDER` puts the files of a bake into a folder you name.
 
@@ -63,6 +65,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 | `plants`, `walls`, `furniture`, `name-plates`, `sports-grounds`, `named-places` | what stands there, each from the parts of `city` it needs; lists of passes too |
 | `tiles` | cuts all of it into the tiles, `index.json` and `terrain.bin`: the product `map` |
 | `ride-graphs` | the streets as the rider's routes |
+| `landmark-builders` | the names of the models the game can make, read from its C++ source as text; only the tests of the landmarks use them |
 | `far-city` | `farmass.bin`, the blocks of the city far away |
 | `landmark-places` | where the landmarks of the region stand; not in the game yet |
 | `courts`, `zoo-herds` | boules, table tennis, skate parks, baseball; the herds and what they keep off |
@@ -164,6 +167,12 @@ The record of a bake holds maker, licence, date and address of every source and 
 A step with `"tests": true`, named in the recipe under the product it looks at (input `tested`), or under `bake` for the whole. It notes each check with `check(name, ok, found)` and ends with `done()` (`lib/testing.py`); `note()` is for what is worth knowing but stops nothing. Results are stored and stand in the bake's record.
 
 If one fails, nothing that needs the product is made, the bake gets no ID, and the current bake stays. Products that do not depend on it are still made and tested, so one run shows all faults. A test reads a format on its own account; sharing the writer's code finds nothing.
+
+## Landmarks
+
+`test-landmark-lists` looks at the lists in `public/landmarks` by themselves: every model exists, no two entries want one building, every file is read. `test-landmarks` looks for the building of each entry, first in the parts of the city, then in the tiles. A landmark outside a small map is no fault; one whose place nobody knows (neither the entry nor `<region>.where.json`) is a note on a small map and a fault of the whole city.
+
+A fault that stays for now stands in `port/data/cities/CITY/known/landmarks.json` with its reason; only others fail, and one that is mended is noted so that its line can go. The names of the models are the quoted words of the C++ source, so a misspelling that is itself another word there is not found.
 
 ## Packs and the web
 
