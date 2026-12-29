@@ -77,6 +77,15 @@ The same format at three sizes. A far tile is also complete alone.
 Between two levels the finer one hangs a skirt; the edges need not meet exactly. A level 0 tile whose detail is low (suburb, open country) says `"detail": "plain"`: fewer layers, same format. No level is needed to draw another one: the game may show level 1 until level 0 is there.
 
 ## 3. The contents
+### 3.00 Very large buildings, and things with several roles (owner, 29 December 2026)
+**Every building is stored once, whole, in the tile of its centre, up to 400 m long. Longer ones are special cases, made by hand** (split, a structure, or a landmark builder); the bake lists them and stops if one has no entry. No copies in other tiles.
+- Why it holds: the game keeps rings of 200 m tiles round the rider. The furthest a building stands out past its own tile is 306 m in Paris and 85 m in San Francisco [M]; three rings cover 600 m, two 400 m. With one ring this would no longer be true.
+- Counted by longest distance between corners, all tiles, without parts [M]: Paris 219,108 buildings, 181 over 200 m, 41 over 300, **15 over 400**; San Francisco 111,399, 44, 7, **1**. Tokyo not known.
+- Level of detail goes by the distance to the nearest wall, not to the centre. "Large" means the footprint: a tall tower on a small plot needs the skyline role instead.
+
+**Roles instead of types.** The Golden Gate Bridge is a skyline object, a deck and a large building at once. So a thing has one identity and any of these roles: **skyline** (a simple form in the city's file, for far away), **surface** (what one stands on: ground or structure, in the tiles), **solid** (what one cannot pass), **model** (a landmark builder, named in the tile, drawn once). An overpass has surface and solid; a stadium solid, model, perhaps skyline.
+- **The data owns the surface, the builder draws round it.** A builder reads the deck's line and heights and never makes its own, or wheels and road part.
+- Skyline and model must hand over at one distance: never both, never neither.
 ### 3.0 Surfaces come first, routes lie on them (owner, 29 December 2026)
 **Every route lies on the ground or on a structure, by definition. A route has no height of its own, and no shape is ever made out of a route.** Routes are streets, paths, stairs and rails, for riders, people, cars and trains alike.
 - **The bake makes surfaces**: the ground, already shaped by the streets on it, and structures with outline and heights. Where OpenStreetMap has only a line for a bridge, the bake turns it into a structure, once. The game never does.
