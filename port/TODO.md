@@ -251,7 +251,16 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 - TRAILER (25 Dec, build/live/trailer/out): 30 s, with the owner for a look. Not posted. Splash film goes on the site only after a yes. Missing: painted truck, beach.
 
 ## Driving on the left (before Tokyo)
-- San Francisco, seed 2, `TUNE_side_DRIVE_SIDE=-1`: 162 car-to-car contacts and 31 rider touches in 10 minutes (right: 39 and 2); five other rides show no such jump. Cause not looked for.
+- Contacts (29 December). Cause of the jump in San Francisco seed 2 (162 car-to-car, 31 rider touches): Market Street. 120 of the 162 were there, all along it: its one-way carriageways run beside the main line in the direction of a map that keeps right, so the kerb lane of a car that keeps left lay against the oncoming lane. Now such a carriageway's cars keep to its far edge (`oncomingAtKerb` in geo/traffic/side.hpp, `Traffic::laneOf`; never asked where one keeps right). A map drawn for the left does not have the problem. Rides of 10 minutes, `tests/traffic_flow_test.cpp minutes=10`, car-to-car contacts / rider touches (each ride goes its own way, so a few more or less mean nothing):
+
+  | seed | SF right | SF left before | SF left now | Paris right | Paris left before | Paris left now |
+  |---|---|---|---|---|---|---|
+  | 1 | 48 / 2 | 54 / 1 | 41 / 3 | 6 / 0 | 5 / 1 | 5 / 1 |
+  | 2 | 39 / 2 | 162 / 31 | 67 / 0 | 12 / 1 | 20 / 0 | 16 / 0 |
+  | 3 | 12 / 0 | 31 / 2 | 18 / 0 | 14 / 12 | 21 / 4 | 21 / 4 |
+  | 4 | 12 / 0 | 28 / 2 | 20 / 3 | 15 / 3 | 17 / 2 | 23 / 1 |
+
+  Left: Market Street's side carriageways are too near the two-way line for two cars to pass everywhere; lane paint there is not moved. `verbose=1` prints every contact with street, lane and place.
 - One-way streets, roundabouts, mast-arm signals and mapped tram tracks still keep right: list in CITY-MODULES.md, "Driving side".
 
 ## Packs: declared files (done 29 December; ASSETS.md, Declared files)

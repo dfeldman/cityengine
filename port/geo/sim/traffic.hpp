@@ -130,6 +130,15 @@ class Traffic {
   Traffic(const RideGraph& graph, TrafficConfig cfg, TrafficOptions opt = TrafficOptions()) : S(graph.side), ACROSS(side::acrossTurn<Turn>(S)), NEAR(side::nearTurn<Turn>(S)), g(graph), cfg(cfg), signals(opt.signals), zoneFactor(opt.zoneFactor), taxis(opt.taxis), bayLeft(opt.bayLeft),
     carFree(opt.carFree), closed(opt.closed), edgeFactor(opt.edgeFactor), lookAhead(opt.lookAhead), twoShares(opt.twoWheelers), r(0xc0ffee) { this->cfg.density *= opt.density; }
 
+  /** laneOf, but at the far edge of a carriageway whose oncoming half lies at its kerb (side.hpp oncomingAtKerb): only where one keeps left, on a map drawn for the right */
+  double laneOf(const RideEdge& e) const {
+    const double l = sim::laneOf(e); if (S > 0 || !e.oneway) return l;
+    if (halvesOf != g.version) { halvesOf = g.version; halves.clear(); }
+    auto it = halves.find(e.id); if (it == halves.end()) it = halves.emplace(e.id, side::oncomingAtKerb(S, e, g.edgeList, [](const RideEdge& f) { return drives(f) && !f.tunnel; })).first;
+    return it->second ? -jsMax(l, jsMin(2.6, e.width / 2 - side::HALF_EDGE)) : l;
+  }
+  mutable std::unordered_map<Id, bool> halves; mutable size_t halvesOf = (size_t)-1;   // laneOf's answers, until the map graph changes
+
   // traffic.ts:327 `all`
   const std::vector<std::unique_ptr<Vehicle>>& all() const { return vehicles; }
   /** the streets a vehicle is on now, added to `out` (traffic.ts:286 edgesInUse: game.ts prunes the map graph's far edges, and never one in use) */
