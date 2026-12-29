@@ -47,10 +47,10 @@ static bool same(const MultiPolygon& a, const MultiPolygon& b) {
 }
 
 int main(int argc, char** argv) {
-  const char* path = argc > 1 ? argv[1] : "port/golden/out/polygon_clipping.txt";
+  const char* path = argc > 1 ? argv[1] : "port/tests/golden/polygon_clipping.txt";
   std::ifstream f(path);
   if (!f) {
-    printf("FAIL cannot open %s (run npx vite-node port/golden/polygon-clipping.ts)\n", path);
+    printf("FAIL cannot open %s\n", path);
     return 1;
   }
   std::string line;

@@ -2,6 +2,7 @@
 //   clang++ -std=c++17 -O2 -Iport/base -Iport/geo port/tests/caps_test.cpp -o port/build/caps_test && port/build/caps_test port/golden/out/caps.txt
 // Streams are compared in order: counts and indices exact, floats within EPS (tunable). Prints one line per failing case
 // (first FAIL_SHOW only) and a summary; exit code 1 on any failure.
+// The golden in git is a sample of the cases (the whole old output was compared once; it is not in git).
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -28,7 +29,7 @@ static double maxDiff(const std::vector<double>& a, const std::vector<double>& b
 }
 
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/caps.txt");
+  std::ifstream f(argc > 1 ? argv[1] : "port/tests/golden/caps.txt");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line;
   int cases = 0, fails = 0;

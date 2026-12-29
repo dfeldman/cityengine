@@ -1,7 +1,5 @@
-// J5 furniture test: city_furniture.hpp (S10+S11 prefix, S13 signals) against golden/furniture-trace.mjs (per tile, configs all + only-furniture).
-//   node port/golden/furniture-trace.mjs city=cite-mini [prepare=1]      (recorder server :5291 running)
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_furniture_test.cpp -o port/build/city_furniture_test
-//   port/build/city_furniture_test cite-mini      (repo root; PREPARE=1 when the golden was made with prepare=1)
+// J5 furniture test: city_furniture.hpp (S10+S11 prefix, S13 signals) of each tile and config against a small record in git (tile_golden.hpp).
+//   port/build/city_furniture_test cite-mini      (repo root)
 #include "city_roads.hpp"
 #include "city_furniture.hpp"
 #include "compare.hpp"
@@ -10,22 +8,13 @@
 
 using namespace geo;
 
-static std::string hx(uint32_t v) { char b[16]; std::snprintf(b, sizeof b, "%08x", v); return b; }
-static uint32_t hashF32r(const std::vector<double>& v, size_t from, size_t to) { std::vector<double> s(v.begin() + from, v.begin() + to); return hashF32(s); }
-static MeshHash hashRange(const MeshBuilder& b, size_t v0, size_t v1, size_t i0, size_t i1) {
-  MeshHash h; h.nv = v1 - v0; h.ni = i1 - i0;
-  h.hP = hashF32r(b.positions, v0 * 3, v1 * 3); h.hN = hashF32r(b.normals, v0 * 3, v1 * 3); h.hU = hashF32r(b.uvs, v0 * 2, v1 * 2); h.hC = hashF32r(b.colors, v0 * 4, v1 * 4);
-  std::vector<uint32_t> ix; for (size_t i = i0; i < i1; i++) ix.push_back(b.indices[i] - (uint32_t)v0);
-  h.hI = hashU32(ix);
-  return h;
-}
-static std::string cmp(const Json& w, const MeshHash& h) {
-  std::string why;
-  if (h.nv != (size_t)w["nv"].n) why += " nv(" + std::to_string(h.nv) + " vs " + std::to_string((size_t)w["nv"].n) + ")";
-  if (h.ni != (size_t)w["ni"].n) why += " ni(" + std::to_string(h.ni) + " vs " + std::to_string((size_t)w["ni"].n) + ")";
-  const char* k[5] = {"hP", "hN", "hU", "hC", "hI"}; const uint32_t v[5] = {h.hP, h.hN, h.hU, h.hC, h.hI};
-  for (int i = 0; i < 5; i++) if (hx(v[i]) != w[k[i]].s) why += std::string(" ") + k[i];
-  return why;
+/** the part of a mesh from vertex v0 and index i0 as a mesh of its own */
+static TileMesh part(const char* name, const MeshBuilder& b, size_t v0, size_t v1, size_t i0, size_t i1) {
+  TileMesh m; m.name = name;
+  const auto cut = [&](const std::vector<double>& v, size_t n) { return std::vector<double>(v.begin() + v0 * n, v.begin() + v1 * n); };
+  m.b.positions = cut(b.positions, 3); m.b.normals = cut(b.normals, 3); m.b.uvs = cut(b.uvs, 2); m.b.colors = cut(b.colors, 4);
+  for (size_t i = i0; i < i1; i++) m.b.indices.push_back(b.indices[i] - (uint32_t)v0);
+  return m;
 }
 
 int main(int argc, char** argv) {
@@ -43,38 +32,24 @@ int main(int argc, char** argv) {
     TileData td = adaptTile(Json::parse(readFile(dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json")), idx);
     c.ingest(td);
   }
-  std::ifstream g("port/golden/out/furniture-trace-" + city + ".jsonl");
-  std::string line;
-  std::map<std::string, std::vector<SignalHeadOut>> heads;
-  int tiles = 0, okA = 0, okB = 0, nB = 0, okH = 0, bPlaced = 0, shown = 0;
-  while (std::getline(g, line)) {
-    const Json w = Json::parse(line);
-    const std::string tile = w["tile"].s, cfg = w["cfg"].s;
+  tg::Tiles gold("port/tests/golden/city-furniture-" + city + ".jsonl");
+  tg::Stat st;
+  for (const auto& [tile, cfg] : gold.order) {
     c.off = tg::offFor(cfg);
     TileBuild T = buildTile(c, tile);
     FurnitureOut F;
     furnitureS10S11(c, T, F);
     furnitureS13(c, T, F);
-    tiles++;
-    const std::string a = cmp(w["A"], hashRange(F.furniture, 0, F.lanternsNv, 0, F.lanternsNi));
-    const std::string b = cmp(w["B"], hashRange(F.furniture, F.padsNv, F.endNv, F.padsNi, F.endNi));
-    if (a.empty()) okA++; else if (shown++ < 12) std::printf("  MISMATCH %s %s S10-11:%s\n", tile.c_str(), cfg.c_str(), a.c_str());
-    if (w["B"]["nv"].n > 0) nB++;
-    if (b.empty()) { okB++; if (w["B"]["nv"].n > 0) bPlaced++; } else if (shown++ < 12) std::printf("  MISMATCH %s %s S13:%s\n", tile.c_str(), cfg.c_str(), b.c_str());
-    auto& cum = heads[tile];  // the TS list is never cleared between configs of one tile
-    cum.insert(cum.end(), F.heads.begin(), F.heads.end());
-    std::string hd;
-    {
-      const Json& wh = w["heads"];
-      if (wh.a.size() != cum.size()) hd = "count(" + std::to_string(cum.size()) + " vs " + std::to_string(wh.a.size()) + ")";
-      else for (size_t i = 0; i < wh.a.size() && hd.empty(); i++) {
-        const Json& h = wh.a[i]; const SignalHeadOut& m = cum[i];
-        if (!numEq(h["nodeId"].n, m.nodeId, 1e-12) || !numEq(h["edgeId"].n, m.edgeId, 1e-12) || !numEq(h["facing"].n, m.facing, 1e-12) || !numEq(h["scale"].n, m.scale, 1e-12) || h["at"].a.size() != m.at.size()) hd = "head" + std::to_string(i);
-        else for (size_t q = 0; q < m.at.size(); q++) for (int k = 0; k < 3; k++) if (!numEq(h["at"].a[q].a[k].n, m.at[q][k], 1e-9)) hd = "at" + std::to_string(i);
-      }
+    const std::vector<TileMesh> got{part("furniture:props", F.furniture, 0, F.lanternsNv, 0, F.lanternsNi), part("furniture:signals", F.furniture, F.padsNv, F.endNv, F.padsNi, F.endNi)};
+    gold.compare(tile, cfg, got, [](const std::string&) { return true; }, st);
+    Json heads = Json::array();
+    for (const SignalHeadOut& m : F.heads) {
+      Json h = Json::array(); h.push(m.nodeId); h.push(m.edgeId); h.push(m.facing); h.push(m.scale);
+      for (const auto& p : m.at) for (int k = 0; k < 3; k++) h.push(p[k]);
+      heads.push(h);
     }
-    if (hd.empty()) okH++; else if (shown++ < 12) std::printf("  MISMATCH %s %s heads:%s\n", tile.c_str(), cfg.c_str(), hd.c_str());
+    gold.value(tile, cfg + " heads", heads);
   }
-  std::printf("S10-11 prefix  %d/%d  S13 signals %d/%d (%d tiles place signals)  heads %d/%d\n", okA, tiles, okB, tiles, bPlaced, okH, tiles);
-  return okA == tiles && okB == tiles && okH == tiles ? 0 : 1;
+  tg::report("furniture", st);
+  return gold.close() || !st.tiles ? 1 : 0;
 }

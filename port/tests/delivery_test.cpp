@@ -7,7 +7,7 @@
 #include "game/deliveries.hpp"
 #include "game/map_graph.hpp"
 #include "ride/ridebin.hpp"
-#include "compare.hpp"
+#include "golden.hpp"
 
 using namespace geo;
 using namespace geo::game;
@@ -31,7 +31,7 @@ static const char* KIND[] = {"offer", "offerExpired", "declined", "accepted", "p
 
 static int runOne(const std::string& city, bool kitchensOn) {
   const std::string tag = city + (kitchensOn ? "-k" : "-b");
-  std::ifstream in("port/golden/out/delivery-" + tag + ".jsonl");
+  golden::Lines in("port/tests/golden/delivery-" + tag + ".jsonl");
   if (!in) { std::printf("no golden for %s\n", tag.c_str()); return 2; }
   CityData cd;  // (no tilePreparer: the golden reads adaptTile's tiles)
   cd.load(".", city, 0, 0, 60);
@@ -40,8 +40,8 @@ static int runOne(const std::string& city, bool kitchensOn) {
   ride::RideGraph map = mapGraph(cd.tiles);
   const Json idx = Json::parse(cityReadFile(dir + "/index.json"));
   std::string line;
-  std::getline(in, line);
-  const Json meta = Json::parse(line);
+  in.next(line);
+  const Json& meta = in.rec(line);
   const double SEED = meta["seed"].n; const int JOBS = (int)meta["jobs"].n; const double DT = meta["dt"].n;
   DeliveryGlue glue(cd.tiles, map, rides, idx, [](double, double) { return 0.0; });
   DeliveryDriver drv(glue, DeliveryDriver::config(glue, idx, *profile::load(".", idx["id"].s), ".", kitchensOn, 12.0), SEED);
@@ -110,8 +110,8 @@ static int runOne(const std::string& city, bool kitchensOn) {
     else if (wasDelivered) { rec.set("seconds", ev.seconds); rec.set("bumps", ev.bumps); rec.set("delivered", drv.delivered); rec.set("levelAfter", drv.delivery.level); finished++; }
     else if (ev.kind == DeliveryEvent::spoiled) finished++;
     go = Json();
-    std::getline(in, line);
-    check(Json::parse(line), rec, (std::string(KIND[ev.kind]) + " step " + std::to_string(step)).c_str());
+    in.next(line);
+    check(in.rec(line), rec, (std::string(KIND[ev.kind]) + " step " + std::to_string(step)).c_str());
     if (ev.kind == DeliveryEvent::pickedUp) { pickups++; if (pickups % 3 == 0) drv.collided(); }
   };
   for (step = 0; step < 400000 && finished < JOBS; step++) {
@@ -119,8 +119,8 @@ static int runOne(const std::string& city, bool kitchensOn) {
     quiet++;
     if (quiet > 600 && drv.delivery.target()) { const Stop* s = drv.delivery.target(); at = {s->x, s->z}; quiet = 0; }
   }
-  std::getline(in, line);
-  { Json w = Json::parse(line), g = Json::object(); g.set("k", "end"); g.set("level", drv.delivery.level); g.set("delivered", drv.delivered); g.set("finished", finished); check(w, g, "end"); }
+  in.next(line);
+  { const Json& w = in.rec(line); Json g = Json::object(); g.set("k", "end"); g.set("level", drv.delivery.level); g.set("delivered", drv.delivered); g.set("finished", finished); check(w, g, "end"); }
   std::printf("delivery %s: %d checks, %d jobs finished (%d delivered), %d mismatches\n", tag.c_str(), lines, finished, drv.delivered, bad);
   return bad ? 1 : 0;
 }

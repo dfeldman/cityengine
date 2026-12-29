@@ -1,5 +1,6 @@
 // Compares geo::shadows (shadows.hpp) with the golden JS output of port/golden/shadows.ts. EPS 0: every stream bit-exact, in order.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/shadows_test.cpp -o port/build/shadows_test && port/build/shadows_test [port/golden/out/shadows.txt]
+// The golden in git is a sample of the cases (the whole old output was compared once; it is not in git).
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -29,7 +30,7 @@ static double cmp(std::ifstream& f, const geo::MeshBuilder& m) {
   return d;
 }
 int main(int argc, char** argv) {
-  std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/shadows.txt");
+  std::ifstream f(argc > 1 ? argv[1] : "port/tests/golden/shadows.txt");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
   std::string line; int cases = 0, fails = 0, offFails = 0; double worst = 0;
   while (std::getline(f, line)) {

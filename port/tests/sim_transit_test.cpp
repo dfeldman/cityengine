@@ -5,7 +5,7 @@
 //   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/sim_traffic_test.cpp -o port/build/sim_traffic_test
 //   port/build/sim_traffic_test cite-mini 1
 #include <cstdio>
-#include "compare.hpp"
+#include "golden.hpp"
 #include "ride/ridebin.hpp"
 #include "sim/traffic.hpp"
 #include "sim/crowd.hpp"
@@ -22,11 +22,11 @@ int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "sf-mini";
   const int seed = argc > 2 ? std::atoi(argv[2]) : 1;
   RideGraph g = ride::loadRide("public/cities/" + city + "/v3");
-  std::ifstream in("port/golden/out/sim-transit-" + city + "-" + std::to_string(seed) + ".jsonl");
+  golden::Lines in("port/tests/golden/sim-transit-" + city + "-" + std::to_string(seed) + ".jsonl");
   if (!in) { std::printf("no golden for %s %d\n", city.c_str(), seed); return 2; }
   std::string line;
-  std::getline(in, line);
-  const Json meta = Json::parse(line);
+  in.next(line);
+  const Json& meta = in.rec(line);
   const double DT = meta["dt"].n;
   const int STEPS = (int)meta["steps"].n;
 
@@ -72,16 +72,16 @@ int main(int argc, char** argv) {
   };
   {
     std::string l0;
-    std::getline(in, l0);
-    Json want = Json::parse(l0);
+    in.next(l0);
+    const Json& want = in.rec(l0);
     const RegionStock& st = life.stock;
     Json got = Json::object(); got.set("k", "stock"); got.set("region", sfRegion ? "sf" : "paris"); got.set("minLine", st.minLine);
     got.set("rail", kindJ(st.rail)); got.set("metro", kindJ(st.metro)); got.set("tram", kindJ(st.tram)); got.set("cable", kindJ(st.cable)); got.set("light", kindJ(st.light)); got.set("gondola", kindJ(st.gondola));
     // (the golden's per-kind `liveries` is the kind's own list: the base variant's list; the mirror's null checks only the variants' lists)
     for (const char* kn : {"rail", "metro", "tram", "cable", "light", "gondola"}) if (want[kn].isNull() == false) { const_cast<Json&>(want[kn]).set("liveries", Json()); }
     check(want, got, "stock");
-    std::getline(in, l0);
-    const Json tiles = Json::parse(l0);
+    in.next(l0);
+    const Json& tiles = in.rec(l0);
     for (size_t ti = 0; ti < tiles["tiles"].size(); ti++) {
       const Json& t = tiles["tiles"][ti];
       std::vector<Point> stops;
@@ -98,8 +98,8 @@ int main(int argc, char** argv) {
       }
       life.addRails(rs, t["key"].str());
     }
-    std::getline(in, l0);
-    Json wantR = Json::parse(l0);
+    in.next(l0);
+    const Json& wantR = in.rec(l0);
     Json rl = Json::array(), tl = Json::array();
     for (auto& r : life.rails) { Json a = Json::array(); a.push(r.kind); a.push(r.length); a.push((double)r.points.size()); Json ss = Json::array(); for (double q : r.stops) ss.push(q); a.push(ss); a.push(r.heights ? 1 : 0); rl.push(a); }
     for (auto& t : life.trains) tl.push(arr({(double)t.rail, t.s, (double)t.dir, t.speed, (double)t.variant}));
@@ -162,6 +162,8 @@ int main(int argc, char** argv) {
     return Plan{x.turn, x.edgeId};
   };
   auto rplan = plan();
+  constexpr int CHUNK = 300;   // steps under one digest: all that the old game's golden held step by step
+  Json acc = Json::array();
   for (int step = 0; step < STEPS; step++) {
     const bool stand = step % 600 >= 500;
     const double speed = stand ? 0 : 5;
@@ -221,16 +223,13 @@ int main(int argc, char** argv) {
     o.set("side", arr({side.left, side.right}));
     o.set("weave", nzD(wv));
     o.set("sums", arr({sS, sSp, sX, sZ, sH, sId}));
-    std::getline(in, line);
-    Json w = Json::parse(line);
-    check(w, o, "step " + std::to_string(step));
+    acc.push(o);
     steps++;
     {
       double cS = 0, cX = 0, cZ = 0, cP = 0, cY = 0;
       for (auto& wp : crowd.all()) { const Walker& q = *wp; cS += q.s; cX += q.at.x; cZ += q.at.z; cP += q.phase; cY += q.dodge + q.id * 1e-3; }
       Json c = Json::object(); c.set("k", "c"); c.set("i", step); c.set("n", (double)crowd.all().size()); c.set("sums", arr({cS, cX, cZ, cP, cY}));
-      std::getline(in, line);
-      check(Json::parse(line), c, "crowd step " + std::to_string(step));
+      acc.push(c);
     }
     {
       double bx = 0, bz = 0, by = 0, bh = 0, bs = 0, bp = 0;
@@ -247,8 +246,7 @@ int main(int argc, char** argv) {
       o2.set("k", "tr"); o2.set("i", step); o2.set("nb", (double)life.transitBodies.size()); o2.set("bsum", arr({bx, bz, by, bh, bs, bp}));
       o2.set("nt", (double)life.trains.size()); o2.set("tsum", arr({ts, tv, tw, th, tsh, tsp})); o2.set("nv", (double)tv2.size()); o2.set("vsum", arr({ax, az, ae, as, ab}));
       o2.set("info", arr({(double)ti.size(), iy, ihd})); o2.set("ids", life.transitBodies.empty() ? Json() : Json(life.transitBodies[0].id));
-      std::getline(in, line);
-      check(Json::parse(line), o2, "transit step " + std::to_string(step));
+      acc.push(o2);
       if (step % (int)(meta.has("every") ? meta["every"].n : 25) == 0) {
         Json T = Json::object(); T.set("k", "T"); T.set("i", step);
         Json bj = Json::array();
@@ -265,14 +263,11 @@ int main(int argc, char** argv) {
         Json pj = Json::array();
         for (auto& t : ti) pj.push(arr({(double)t.id, (double)t.kind, t.x, t.z, t.y, t.heading, t.v, t.wait, (double)t.stops}));
         T.set("p", pj);
-        std::getline(in, line);
-        check(Json::parse(line), T, "transit dump @" + std::to_string(step));
+        acc.push(T);
       }
     }
     if (step % (int)(meta.has("every") ? meta["every"].n : 25) == 0) {
       {
-        std::getline(in, line);
-        const Json ww = Json::parse(line);
         Json list = Json::array();
         static const char* KN[] = {"walk", "run", "cycle"};
         for (auto& wp : crowd.all()) {
@@ -289,10 +284,8 @@ int main(int argc, char** argv) {
           list.push(a);
         }
         Json wj = Json::object(); wj.set("k", "w"); wj.set("i", step); wj.set("w", list);
-        check(ww, wj, "walkers @" + std::to_string(step));
+        acc.push(wj);
       }
-      std::getline(in, line);
-      const Json wv2 = Json::parse(line);
       Json v = Json::object(); v.set("k", "v"); v.set("i", step);
       Json list = Json::array();
       for (auto& vp : traffic.all()) {
@@ -311,8 +304,13 @@ int main(int argc, char** argv) {
         list.push(a);
       }
       v.set("v", list);
-      check(wv2, v, "vehicles @" + std::to_string(step));
+      acc.push(v);
       vchecks++;
+    }
+    if (step % CHUNK == CHUNK - 1 || step == STEPS - 1) {
+      if (!in.next(line)) { std::printf("FAIL the golden ends before step %d\n", step); return 1; }
+      check(in.rec(line)["d"], acc, "steps up to " + std::to_string(step));
+      acc = Json::array();
     }
   }
   std::printf("%s seed %d: %d steps, %d full-state dumps, %d mismatches%s\n", city.c_str(), seed, steps, vchecks, bad, bad ? " FAIL" : " ok");

@@ -5,7 +5,7 @@
 #include <chrono>
 #include <cstdio>
 #include <map>
-#include "compare.hpp"
+#include "golden.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/route.hpp"
 
@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
   const auto t0 = std::chrono::steady_clock::now();
   RideGraph g = loadRide("public/cities/" + city + "/v3");
   const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
-  std::ifstream in("port/golden/out/ride-graph-" + city + ".jsonl");
+  golden::Lines in("port/tests/golden/ride-graph-" + city + ".jsonl");   // (in git: every nth record of each kind)
   if (!in) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   std::map<std::string, int> counts;
   std::string line;
@@ -37,8 +37,8 @@ int main(int argc, char** argv) {
     const std::string d = jsonDiff(want, got);
     if (!d.empty() && bad++ < 8) std::printf("FAIL %s %s: %s\n", k.c_str(), what.c_str(), d.c_str());
   };
-  while (std::getline(in, line)) {
-    const Json w = Json::parse(line);
+  while (in.next(line)) {
+    const Json& w = in.rec(line);
     const std::string k = w["k"].s;
     if (k == "meta") {
       counts["meta"]++;
