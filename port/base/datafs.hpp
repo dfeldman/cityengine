@@ -26,6 +26,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -132,6 +133,17 @@ class Pack {
   }
 };
 
+/** GP_DECLARED=<list> (tools/files.py guard CITY): what port/data/files declares, one key a line. A file that is read, or
+ *  found by stat, and is not in it prints `GP_UNDECLARED <key>` once: a hole in the declarations (ASSETS.md). */
+inline std::unordered_set<std::string> declaredFiles(const char* list) {
+  std::unordered_set<std::string> keys;
+  if (!list || !*list) return keys;
+  std::ifstream f(list);
+  for (std::string line; std::getline(f, line);) if (!line.empty()) keys.insert(line);
+  if (keys.empty()) std::fprintf(stderr, "GP_UNDECLARED no list in %s\n", list);
+  return keys;
+}
+
 /** The mount table and the repo root. One per process. */
 struct State {
   std::shared_mutex mu;
@@ -150,8 +162,9 @@ struct State {
     {"/Users/dfeldman/avatarkit", "kits/avatarkit"},
   };
   std::mutex logMu;
-  std::set<std::string> logged;
+  std::set<std::string> logged, reported;
   bool log = std::getenv("GP_FILELOG") != nullptr;
+  std::unordered_set<std::string> declared = declaredFiles(std::getenv("GP_DECLARED"));
 };
 inline State& state() { static State* s = new State(); return *s; }  // (never destroyed: no teardown-order trouble)
 
@@ -203,7 +216,14 @@ inline std::string relative(const std::string& path0, const std::string& r) {
   return p;
 }
 
+inline void undeclared(State& s, const std::string& rel) {
+  if (s.declared.empty() || s.declared.count(rel)) return;
+  std::lock_guard<std::mutex> l(s.logMu);
+  if (s.reported.insert(rel).second) std::fprintf(stderr, "GP_UNDECLARED %s\n", rel.c_str());
+}
+
 inline void logOnce(State& s, const std::string& rel, const char* from, size_t n) {
+  if (std::strcmp(from, "missing") != 0) undeclared(s, rel);
   if (!s.log) return;
   std::lock_guard<std::mutex> l(s.logMu);
   if (s.logged.insert(rel).second) std::fprintf(stderr, "GP_FILE %s %s %zu\n", rel.c_str(), from, n);
@@ -251,11 +271,11 @@ inline bool stat(const std::string& path, Info& out) {
     outside = outsideKey(s, path, rel, kitDisk);
     // the loose file first: the texture cache's keys carry its time, and a mounted pack must not change them
     if (s.diskFallback || outside) {
-      if (s.fetch && !outside) { auto it = s.index.find(rel); if (it != s.index.end()) { out.size = it->second; out.mtime = 0; return true; } }
-      else { struct ::stat sb; if (::stat((outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str(), &sb) == 0) { out.size = (uint64_t)sb.st_size; out.mtime = (int64_t)sb.st_mtime; return true; } }
+      if (s.fetch && !outside) { auto it = s.index.find(rel); if (it != s.index.end()) { undeclared(s, rel); out.size = it->second; out.mtime = 0; return true; } }
+      else { struct ::stat sb; if (::stat((outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str(), &sb) == 0) { if (!S_ISDIR(sb.st_mode)) undeclared(s, rel); out.size = (uint64_t)sb.st_size; out.mtime = (int64_t)sb.st_mtime; return true; } }
     }
     if (outside) return false;
-    for (auto& p : s.packs) { auto it = p->entries.find(rel); if (it != p->entries.end()) { out.size = it->second.usize; out.mtime = 0; return true; } }
+    for (auto& p : s.packs) { auto it = p->entries.find(rel); if (it != p->entries.end()) { undeclared(s, rel); out.size = it->second.usize; out.mtime = 0; return true; } }
     if (!s.fetch || !s.diskFallback) return false; }
   std::string b; if (!read(path, b)) return false;   // newer than the index
   out.size = b.size(); out.mtime = 0; return true;
