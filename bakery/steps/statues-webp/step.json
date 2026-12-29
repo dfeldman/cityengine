@@ -1,11 +1,14 @@
 {
   "name": "statues-webp",
-  "does": "The statues of the asset kit as the game reads them: the same shape, one WebP picture of its colour, no other maps. A statue without a KTX2 picture stays as it is.",
-  "reads": {"models": {"from": "asset:{param:index}/{param:which}", "files": "prod"}},
+  "does": "The statues of the asset kit as the game reads them: the same shape, one WebP picture of its colour, no other maps. A statue without a KTX2 picture stays as it is, and so does one that was corrected afterwards: its corrected file is taken.",
+  "reads": {"models": {"from": "asset:{param:index}/{param:which}", "files": "prod"},
+            "corrected": {"from": "asset:{param:own}/{param:corrected}", "files": "prod"}},
   "writes": ["*/*.glb"],
   "params": {
     "index": {"type": "string", "default": "", "does": "the index of the asset kit that lists the statues"},
     "which": {"type": "string", "default": "*", "does": "their names"},
+    "own": {"type": "string", "default": "", "does": "the index that holds the corrected statues"},
+    "corrected": {"type": "object", "default": {}, "does": "{name: reason} of the statues whose file in `own` is taken in place of the kit's, unchanged"},
     "quality": {"type": "number", "default": 86, "does": "of the WebP picture"}
   },
   "run": ["node", "main.mjs"],

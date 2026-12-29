@@ -38,6 +38,7 @@ They are pinned as they are: an index of assetmgr holds their hashes (`indexes/a
 |---|---|---|
 | `port/build/texweb/**` | `bake shared-textures` (steps `web-textures`, `surface-textures`) | a picture's texture is named by its content and found through `index.txt`; the game reads that only after its side is changed. Until then the parameter `names: asked` gives the names of before. Surfaces keep their names; 10 of 16 differ from those of before in up to 103 bytes, because the runner compiles without fused sums |
 | `port/build/shaders/**` | `bake shared-shaders` (steps `shader-texts`, `shader-programs`, `shaders`, `metal-libs`) | the same names and contents. `lite_shaders.py` has two results, by Python's hash seed: they differ in two shaders. The runner fixes the seed |
-| `port/assets/signs/glyphs-lm.*` | `bake shared` (step `landmark-letters`) | Chinese from Noto Sans SC, not PingFang |
+| `port/assets/signs/glyphs-lm.*` | `bake shared` (step `landmark-letters`) | Chinese from Noto Sans SC, not PingFang. Not approved yet: `use` leaves it out |
+| `kits/assetkit/public/img2glb/webp/**`, `port/assets/statue-models-{paris,sf}.json` | `bake shared` (steps `statues-webp`, `statue-models`) | the 9 statues trimmed by hand or made anew come unchanged from cityengine-statues-own; the recipe lists them with the reason (`corrected`). A statue corrected by hand from now on needs a line there. `use` writes into the kit only with `--through-links` |
 
 Tables turned into C++ (`port/tools/gen-*.ts`, `port/shaders/tools/glsl2gd.mjs`) are source code in git, and their generators are frozen.

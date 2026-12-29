@@ -51,12 +51,22 @@ class Engine:
     # inputs
 
     def reads(self, step):
-        """{input: where from}, with `{param:NAME}` replaced by that parameter: so a recipe can name a source or a product"""
+        """{input: where from}, with `{param:NAME}` replaced by that parameter: so a recipe can name a source or a product.
+        A list, or an object {name: reason}, stands for one place for each name in it"""
         params = self.recipes.params(step, self.recipe)
 
         def fill(text):
-            return PARAM.sub(lambda m: str(params[m[1]]), text)
-        return {k: {**spec, "from": [fill(p) for p in spec["from"]] if isinstance(spec["from"], list) else fill(spec["from"])} for k, spec in step["reads"].items()}
+            out = [text]
+            for name in dict.fromkeys(PARAM.findall(text)):
+                values = params[name] if isinstance(params[name], (list, dict)) else [params[name]]
+                out = [t.replace(f"{{param:{name}}}", str(v)) for t in out for v in values]
+            return out
+
+        def filled(given):
+            if isinstance(given, list):
+                return [t for p in given for t in fill(p)]
+            return fill(given) if any(isinstance(params[n], (list, dict)) for n in PARAM.findall(given)) else fill(given)[0]
+        return {k: {**spec, "from": filled(spec["from"])} for k, spec in step["reads"].items()}
 
     def read(self, step, given, slot):
         """{input: tree}; None in place of a tree that is not made yet (only in a dry run). `given`: "before" for a step that

@@ -8,59 +8,75 @@ file changes, with the old one beside it (`old`), so a run that was cut off can 
 """
 import datetime, os
 
-import store as stores
+import assets, store as stores
 
 
 def record(repo, map_name):
     return "used", f"{stores.digest(os.path.realpath(repo).encode())[:8]}-{map_name}.json"
 
 
+def place(repo, path):
+    """(folder, path in it) of a file of the game: `kits/NAME/...` lies in that repository of bakery/kits.txt, where the game looks for it"""
+    parts = path.split("/", 2)
+    if parts[0] == "kits" and len(parts) == 3:
+        for name, home, _ in assets.kits(repo):
+            if name == parts[1]:
+                return home, parts[2]
+    return repo, path
+
+
+def at(repo, path):
+    return os.path.join(*place(repo, path))
+
+
 def state(store, repo, paths):
     """{path: hash, {"link": where to} or None}"""
-    full = {p: os.path.join(repo, p) for p in paths}
+    full = {p: at(repo, p) for p in paths}
     hashes = store.hash_files([f for f in full.values() if os.path.isfile(f) and not os.path.islink(f)])
     return {p: {"link": os.readlink(f)} if os.path.islink(f) else hashes.get(f) for p, f in full.items()}
 
 
 def in_the_way(repo, path):
     """files where a folder must be, or all files in a folder where a file must be"""
-    parts = path.split("/")
+    root, inside = place(repo, path)
+    before, parts = path[:len(path) - len(inside)], inside.split("/")
     for n in range(1, len(parts)):
-        above = os.path.join(repo, *parts[:n])
+        above = os.path.join(root, *parts[:n])
         if os.path.lexists(above) and not os.path.isdir(above):
-            return ["/".join(parts[:n])]
-    full = os.path.join(repo, path)
+            return [before + "/".join(parts[:n])]
+    full = os.path.join(root, inside)
     if not os.path.isdir(full) or os.path.islink(full):
         return []
     links = [os.path.join(d, b) for d, below, _ in os.walk(full) for b in below if os.path.islink(os.path.join(d, b))]
-    return [os.path.relpath(f, repo) for f in links + [os.path.join(d, n) for d, _, names in os.walk(full) for n in names]]
+    return [before + os.path.relpath(f, root) for f in links + [os.path.join(d, n) for d, _, names in os.walk(full) for n in names]]
 
 
 def check_places(repo, paths, links):
-    """no file may land outside the checkout, by `..` or through a linked folder"""
+    """no file may land outside the checkout: never by `..`; in a kit beside it, or through a linked folder, only with `links`"""
     real = os.path.realpath(repo)
     for folder in sorted({os.path.dirname(p) for p in paths}):
-        to = os.path.realpath(os.path.join(repo, folder))
+        to = os.path.realpath(os.path.dirname(at(repo, folder + "/x")))
         if os.path.normpath(folder).split("/")[0] == ".." or os.path.isabs(folder):
             raise SystemExit(f"{folder} is outside the checkout")
         if to != real and not to.startswith(real + os.sep) and not links:
-            raise SystemExit(f"{folder} leads out of this checkout, to {to}, through a link. Nothing was changed; --through-links writes there")
+            raise SystemExit(f"{folder} leads out of this checkout, to {to}. Nothing was changed; --through-links writes there")
 
 
 def remove(repo, path):
     """a file, and the folders that are empty without it"""
-    full = os.path.join(repo, path)
+    root, inside = place(repo, path)
+    full = os.path.join(root, inside)
     if os.path.lexists(full):
         os.remove(full)
     up = os.path.dirname(full)
-    while up != repo and os.path.isdir(up) and not os.path.islink(up) and not os.listdir(up):
+    while up != root and os.path.isdir(up) and not os.path.islink(up) and not os.listdir(up):
         os.rmdir(up)
         up = os.path.dirname(up)
 
 
 def write(store, repo, path, what):
     """beside its place first, then moved there: whole or not at all"""
-    full = os.path.join(repo, path)
+    full = at(repo, path)
     for d, _, _ in list(os.walk(full, topdown=False)) if os.path.isdir(full) and not os.path.islink(full) else []:
         os.rmdir(d)   # (empty by now)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -100,7 +116,7 @@ def change(store, repo, map_name, want, bake, links, after=None):
         with store.many():
             for p, x in now.items():
                 if isinstance(x, str):
-                    store.put(store.object(x) if store.has(x) else os.path.join(repo, p), kept=True, known=x)
+                    store.put(store.object(x) if store.has(x) else at(repo, p), kept=True, known=x)
         saved = f"{map_name}-{datetime.datetime.now():%Y%m%d-%H%M%S-%f}.json"
         store.write({"map": map_name, "repo": repo, "before": bake, "used": used, "files": now}, "replaced", saved)
     todo = {p: x for p, x in want.items() if now[p] != x}

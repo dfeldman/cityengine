@@ -79,18 +79,21 @@ async function convert(glb) {
   return Buffer.concat([head, ...body])
 }
 
-const models = job.in.models
+const { models, corrected } = job.in, own = new Set(readdirSync(corrected)), all = readdirSync(models).sort()
+const lost = [...own].filter((id) => !all.includes(id))
+if (lost.length) throw new Error(`corrected, but not among the statues of the kit: ${lost.join(', ')}`)
 let made = 0
-for (const id of readdirSync(models).sort()) {
-  const seen = new Set()
-  for (const file of readdirSync(`${models}/${id}`).sort()) {
+for (const id of all) {
+  const seen = new Set(), folder = `${own.has(id) ? corrected : models}/${id}`
+  for (const file of readdirSync(folder).sort()) {
     const lod = /lod(\d+)\.glb$/.exec(file)?.[1]
     if (lod === undefined || seen.has(lod)) throw new Error(`${id}: which level of detail is ${file}?`)
     seen.add(lod)
-    const glb = await convert(readFileSync(`${models}/${id}/${file}`)).catch((e) => { throw new Error(`${id}/${file}: ${e.message}`) })
+    const as = readFileSync(`${folder}/${file}`)
+    const glb = own.has(id) ? as : await convert(as).catch((e) => { throw new Error(`${id}/${file}: ${e.message}`) })
     mkdirSync(`${job.out}/${id}`, { recursive: true })
     writeFileSync(`${job.out}/${id}/${id}.lod${lod}.glb`, glb)
     made++
   }
 }
-console.log(made, 'statues')
+console.log(made, 'files,', own.size, 'statues as corrected')

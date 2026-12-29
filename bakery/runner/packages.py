@@ -1,13 +1,14 @@
 """Node packages a step declares (`packages` in step.json): finds them and what they depend on in node_modules of the checkout, or of the
 main checkout when a worktree has none, and copies exactly these into the clean room. Their versions are part of the step's key.
 """
-import json, os, re, shutil, subprocess
+import functools, json, os, re, shutil, subprocess
 
 import store as stores
 
 NOT_TAKEN = ("node_modules", ".git")
 
 
+@functools.cache
 def main(repo):
     """the main checkout, when this is a worktree of it"""
     git = subprocess.run(["git", "-C", repo, "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()

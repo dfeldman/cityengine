@@ -28,7 +28,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     python3 bakery/tests/test_landmarks.py what the tests of the landmarks find, and what they leave alone (seconds)
     python3 bakery/tools/package.py MAP OUT  the old bake's private files (package.json ...) from a bake, for the tools in tools/ (seconds)
 
-Only `use` touches the game's folders. The first time, and whenever it finds files there that it did not put there, it takes them into the store before it writes, and says so. It never deletes a file of somebody else. It refuses to write through a linked folder that leads out of the checkout (`public/cities` of a worktree is often one) unless you say `--through-links`. `bake lay BAKE FOLDER` puts the files of a bake into a folder you name.
+Only `use` touches the game's folders. The first time, and whenever it finds files there that it did not put there, it takes them into the store before it writes, and says so. It never deletes a file of somebody else. It refuses to write through a linked folder that leads out of the checkout (`public/cities` of a worktree is often one) unless you say `--through-links`. The same goes for files of a kit (`"game": {...: "kits/assetkit/..."}`): they lie in that repository of `bakery/kits.txt`, where the game looks for them, and not in the checkout; without the flag `use` changes nothing at all. `bake lay BAKE FOLDER` puts the files of a bake into a folder you name.
 
 ## Where it stands (29 December 2026)
 
@@ -105,7 +105,7 @@ A small map has all of its city's, so that they are tried there; the first bake 
 | `does` | one sentence |
 | `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `baked:PATH/{map}.bin` (this file of the game for each map in the recipe's `maps`: from the bake in use, or as it lies in the checkout), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
 | `writes` | the files it makes, all of them; anything else is an error |
-| `params` | `{name: {"type", "default", "does"}}`. `{param:NAME}` in `reads` is replaced by the value: so a recipe can name the source, and the step need not know a city |
+| `params` | `{name: {"type", "default", "does"}}`. `{param:NAME}` in `reads` is replaced by the value: so a recipe can name the source, and the step need not know a city. A list, or an object `{name: reason}`, stands for one place for each name |
 | `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named. With `includes:` before it: a C++ program and all the headers it includes, below |
 | `c++` | `{"headers": ["repo:port/base"], "flags": [], "libraries": ["z"]}`: what the compiler is told for them |
 | `packages` | the Node packages it uses. It gets these and what they depend on, from `node_modules` of the checkout or of the main checkout; no others can be found. Their versions are part of the key |
@@ -123,7 +123,7 @@ It runs in a **clean room**: copies of its inputs and code, an empty environment
 
 ### What no map owns: `recipes/shared.json`
 
-`bake shared` makes painted sheets, packed pictures and lettering for all maps; `bake shared-sounds` the sound banks, which need an ffmpeg with libvorbis (Homebrew's has none). They have no `data`, so `bake all` leaves them out. The scripts stay in `port/tools` and elsewhere: a step lays its inputs where the script looks for them (`lib/scripts.py`), and `lib/fonts.py` sees to it that text is set with raqm and with fonts of the inputs only.
+`bake shared` makes painted sheets, packed pictures and lettering for all maps; `bake shared-sounds` the sound banks, which need an ffmpeg with libvorbis (Homebrew's has none). They have no `data`, so `bake all` leaves them out. `use shared` puts in place what the owner approved, the products under `game`; `script-letters` and `landmark-letters` are made and not yet used. The scripts stay in `port/tools` and elsewhere: a step lays its inputs where the script looks for them (`lib/scripts.py`), and `lib/fonts.py` sees to it that text is set with raqm and with fonts of the inputs only.
 
 ### C++
 

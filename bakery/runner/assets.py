@@ -10,7 +10,7 @@ WHICH = {"all": lambda f: True, "prod": lambda f: f.get("isProd"), "source": lam
 
 
 def kits(repo):
-    """[(folder, [where its tools put a file])] of the repositories beside this one that have indexes too; <NAME>_DIR says where another copy is"""
+    """[(name, folder, [where its tools put a file])] of the repositories beside this one that have indexes too; <NAME>_DIR says where another copy is"""
     out, path = [], os.path.join(BAKERY, "kits.txt")
     if not os.path.exists(path):
         return out
@@ -19,7 +19,7 @@ def kits(repo):
     for line in lines:
         name, *places = line.split("#")[0].split() or [""]
         if name:
-            out.append((os.environ.get(name.upper() + "_DIR") or os.path.join(os.path.dirname(packages.main(repo)), name), places))
+            out.append((name, os.environ.get(name.upper() + "_DIR") or os.path.join(os.path.dirname(packages.main(repo)), name), places))
     return out
 
 
@@ -29,7 +29,7 @@ class Assets:
 
     def path(self, name):
         """the file of an index; notes whose it is"""
-        for home, places in [(self.repo, []), *kits(self.repo)]:
+        for _, home, places in [("", self.repo, []), *kits(self.repo)]:
             path = os.path.join(home, "indexes", f"asset-index-{name}.json")
             if os.path.exists(path):
                 self._homes[name] = home, places

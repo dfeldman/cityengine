@@ -11,7 +11,7 @@
   bake credits BAKE [--json]          who made what it was made from; fails if anything lacks a maker, licence, date or address
 
   bake use BAKE             puts its files where the game reads them; what was there before is kept
-  bake use --back MAP       puts back what was there           --through-links: also where a linked folder leads out of the checkout
+  bake use --back MAP       puts back what was there           --through-links: also where a linked folder leads out of the checkout, and into the kits beside it
 
   bake publish BAKE --to FOLDER       lays packs and web files out, named by content, the lists of names last; FOLDER.tsv says how to send each
 

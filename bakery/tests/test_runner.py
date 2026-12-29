@@ -562,6 +562,41 @@ if new != job.params["new"]:
         use.use(self.store, b, self.repo, links=True)
         self.assertEqual(os.listdir(away), ["x"])
 
+    def test_use_in_a_kit(self):
+        """kits/NAME is the repository beside this one, not a folder of the checkout, and is written to only if one says so"""
+        kit = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, kit)
+        before = os.environ.get("ASSETKIT_DIR")
+        os.environ["ASSETKIT_DIR"] = kit
+        self.addCleanup(lambda: os.environ.pop("ASSETKIT_DIR") if before is None else os.environ.update(ASSETKIT_DIR=before))
+        self.recipe["game"] = {"m": "kits/assetkit/public/a", "n": "game"}
+        os.makedirs(kit + "/public/a/m.json")
+        with open(kit + "/public/a/m.json/old", "w") as f:
+            f.write("old")
+        b = self.finish()[1]
+        with self.assertRaisesRegex(SystemExit, "leads out of this checkout"):
+            use.use(self.store, b, self.repo)
+        self.assertEqual((os.listdir(kit + "/public/a/m.json"), os.path.exists(self.repo + "/game")), (["old"], False))
+        use.use(self.store, b, self.repo, links=True)
+        self.assertTrue(os.path.isfile(kit + "/public/a/m.json"))
+        self.assertFalse(os.path.exists(self.repo + "/kits"))
+        use.back(self.store, "x", self.repo, links=True)
+        self.assertEqual((os.listdir(kit + "/public/a/m.json"), os.path.exists(self.repo + "/game")), (["old"], False))
+
+    def test_reads_what_a_list_names(self):
+        """{param:NAME} of a list or an object: one place for each name; none if it is empty"""
+        for n in "abc":
+            self.file(f"port/data/{n}.json", n)
+        self.step("first", "import job, os\njob.write('n.json', sorted(os.listdir(job.folder('data'))))\n", reads={"data": "data:{param:which}.json"}, writes=["n.json"],
+                  params={"which": {"type": "object", "default": {}}})
+        self.recipe["products"] = {"n": ["first"]}
+        self.recipe["game"] = {}
+        self.bake()
+        self.assertEqual(self.made("n", "n.json"), [])
+        self.recipe["params"] = {"first": {"which": {"a": "why", "c": "why"}}}
+        self.bake()
+        self.assertEqual(self.made("n", "n.json"), ["a.json", "c.json"])
+
     # code by its imports, and packages
 
     def test_imports_are_found(self):

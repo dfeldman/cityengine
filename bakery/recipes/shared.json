@@ -1,5 +1,5 @@
 {
-  "_": "Pictures and lettering that no map owns. No map itself, so bake all leaves it out: bake shared. maps: whose shops script-letters reads.",
+  "_": "Pictures and lettering that no map owns. No map itself, so bake all leaves it out: bake shared. maps: whose shops script-letters reads. What is not under game is made, and not approved yet: script-letters, landmark-letters.",
   "maps": {
     "paris-centre": {},
     "san-francisco": {}
@@ -36,17 +36,33 @@
     "kiosk-covers": "public/affiches",
     "chalk-boards": "port/assets/signs",
     "sign-fonts": "port/assets/signs",
-    "script-letters": "port/assets/signs",
-    "landmark-letters": "port/assets/signs",
     "metro-sign": "port/assets",
     "street-mosaics": "port/assets/mosaics",
-    "flags": "port/assets/flags"
+    "flags": "port/assets/flags",
+    "litter": "port/assets/litter",
+    "road-signs": "port/assets/roadsigns",
+    "statues-webp": "kits/assetkit/public/img2glb/webp",
+    "statue-models": "port/assets"
   },
   "params": {
     "test-cells": {"across": 4, "down": 5},
     "kiosk-covers": {"green": "flux-kiosk-covers-paris", "round": "flux-kiosk-covers-san-francisco"},
     "script-letters": {"first": "paris-centre", "second": "san-francisco"},
-    "statues-webp": {"index": "assetkit-models-paris"},
+    "statues-webp": {
+      "index": "assetkit-models-paris",
+      "own": "cityengine-statues-own",
+      "corrected": {
+        "bordeaux": "trimmed by hand",
+        "chevre-et-enfants": "trimmed by hand",
+        "comptine": "trimmed by hand",
+        "la-renommee-montee-sur-pegase": "trimmed by hand",
+        "mercure-monte-sur-pegase": "trimmed by hand",
+        "pierre-de-wissant": "made anew from a second photograph",
+        "rhinoceros": "trimmed by hand",
+        "statue-de-jose-de-san-martin": "trimmed by hand",
+        "statue-equestre-du-duc-d-orleans": "trimmed by hand"
+      }
+    },
     "statue-models": {"first": "assetkit-models-paris", "second": "assetkit-models-sf"}
   },
   "tests": {
