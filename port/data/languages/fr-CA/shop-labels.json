@@ -1,0 +1,100 @@
+{
+ "_": "Over fr's: what Montreal calls the same shops. toLet stays À louer",
+ "unknown": [
+  {
+   "trade": "boutique",
+   "share": 32,
+   "labels": [
+    "Coiffeur",
+    "Retouches",
+    "Nettoyeur",
+    "Cordonnerie",
+    "Onglerie",
+    "Institut de beauté",
+    "Buanderie",
+    "Encadrement",
+    "Décoration",
+    "Téléphonie",
+    "Luminaires"
+   ]
+  },
+  {
+   "trade": "mode",
+   "share": 14,
+   "labels": [
+    "Vêtements",
+    "Chaussures",
+    "Maroquinerie",
+    "Bijoux",
+    "Friperie"
+   ]
+  },
+  {
+   "trade": "restaurant",
+   "share": 17,
+   "labels": [
+    "Restaurant",
+    "Restauration rapide",
+    "Crêperie",
+    "Sandwicherie"
+   ]
+  },
+  {
+   "trade": "epicerie",
+   "share": 9,
+   "labels": [
+    "Dépanneur",
+    "Primeurs",
+    "Épicerie"
+   ]
+  },
+  {
+   "trade": "galerie",
+   "share": 6,
+   "labels": [
+    "Galerie d'art",
+    "Antiquités"
+   ]
+  },
+  {
+   "trade": "asian",
+   "share": 5,
+   "labels": [
+    "Traiteur asiatique",
+    "Restaurant asiatique"
+   ]
+  },
+  {
+   "trade": "cafe",
+   "share": 6,
+   "labels": [
+    "Café",
+    "Café Bar"
+   ]
+  },
+  {
+   "trade": "office",
+   "share": 7,
+   "labels": [
+    "Agence",
+    "Assurances",
+    "Voyages"
+   ]
+  },
+  {
+   "trade": "librairie",
+   "share": 2,
+   "labels": [
+    "Librairie",
+    "Papeterie"
+   ]
+  },
+  {
+   "trade": "caviste",
+   "share": 2,
+   "labels": [
+    "Vins et spiritueux"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "_": "Over fr's: Quebec's words and dollars",
+ "prices": [
+  "2,50 $",
+  "3,99 $",
+  "1,29 $",
+  "5 $",
+  "0,99 $",
+  "2 pour 5 $"
+ ],
+ "notices": [
+  [
+   "Chat perdu",
+   "(il s'en fiche)"
+  ],
+  [
+   "Cours de",
+   "guitare"
+  ],
+  [
+   "Vente de garage",
+   "dimanche"
+  ],
+  [
+   "Nous",
+   "embauchons"
+  ],
+  [
+   "Cherche",
+   "coloc"
+  ],
+  [
+   "Fermé le",
+   "lundi"
+  ],
+  [
+   "Argent comptant",
+   "seulement"
+  ],
+  [
+   "Secouez",
+   "vos bottes"
+  ]
+ ]
+}

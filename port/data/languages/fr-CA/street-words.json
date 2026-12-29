@@ -1,0 +1,25 @@
+{
+ "_": "Over fr's: a blade on a post carries the short form of the kind of street",
+ "short": [
+  [
+   "Boulevard",
+   "Boul.",
+   false
+  ],
+  [
+   "Avenue",
+   "Av.",
+   false
+  ],
+  [
+   "Sainte",
+   "Ste",
+   false
+  ],
+  [
+   "Saint",
+   "St",
+   false
+  ]
+ ]
+}
