@@ -19,6 +19,12 @@
 #include "places/tunnel_styles.hpp"
 #include "places/sky.hpp"
 #include "places/wildlife.hpp"
+#include "places/dry_hills.hpp"
+#include "places/markets.hpp"
+#include "places/delivery_crossings.hpp"
+#include "places/known_trees.hpp"
+#include "places/cliffs.hpp"
+#include "places/rowing_lakes.hpp"
 #include "places/viewpoints.hpp"
 #include "places/ad_quarters.hpp"
 #include "places/rocks.hpp"
@@ -74,6 +80,12 @@ static void all(const Profile& p) {
   one<places::TunnelStyles>(p, [](auto& l) { return l.tunnels.size(); });
   one<places::Sky>(p, [](auto& l) { return l.heliports.size() + l.soaring.size() + l.seaRoute.size(); });
   one<places::Wildlife>(p, [](auto& l) { return l.birds.size() + l.cats.size() + l.ponds.size(); });
+  one<places::DryHills>(p, [](auto& l) { return l.hills.size(); });
+  one<places::Markets>(p, [](auto& l) { return l.markets.size(); });
+  one<places::DeliveryCrossings>(p, [](auto& l) { return l.crossings.size(); });
+  one<places::KnownTrees>(p, [](auto& l) { return l.trees.size(); });
+  one<places::Cliffs>(p, [](auto& l) { return l.cliffs.size(); });
+  one<places::RowingLakes>(p, [](auto& l) { return l.lakes.size(); });
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 

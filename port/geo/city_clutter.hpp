@@ -585,11 +585,11 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
     }
   };
   {
-    const auto& hm = ms::handMarketsOf(P.id);
+    const auto& hm = P.places<places::Markets>().markets;
     for (const auto& m : hm) {
-      const Point p = c.proj->toLocal({m.lat, m.lon});
+      const Point p = c.proj->toLocal(m.at);
       if (City::keyAt(p.x, p.z) != k) continue;
-      layStalls(p.x, p.z, m.bearing ? *m.bearing : c.streetBearing(p.x, p.z), m.n, m.style, std::fabs(jsRound(p.x * 13 + p.z * 29)));
+      layStalls(p.x, p.z, m.bearing ? *m.bearing : c.streetBearing(p.x, p.z), m.stalls, pf.market == "trestles" ? ms::Style::Trestles : ms::Style::Tents, std::fabs(jsRound(p.x * 13 + p.z * 29)));
     }
   }
   // ---- OSM points
@@ -600,7 +600,7 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
     const Model& bikes = bikeDocks(hexRgb(pf.bikeColour));
     for (const PackedFurniture& f : points) {
       if (f.kind == "market") {
-        layStalls(f.x, f.z, c.streetBearing(f.x, f.z), 8 + std::fmod(std::fabs(jsRound(f.x * 13 + f.z * 29)), 9), pf.market == "trestles" ? ms::Style::Paris : ms::Style::Sf, std::fabs(jsRound(f.x * 13 + f.z * 29)));
+        layStalls(f.x, f.z, c.streetBearing(f.x, f.z), 8 + std::fmod(std::fabs(jsRound(f.x * 13 + f.z * 29)), 9), pf.market == "trestles" ? ms::Style::Trestles : ms::Style::Tents, std::fabs(jsRound(f.x * 13 + f.z * 29)));
         continue;
       }
       if (boulevard && ps::PARIS_STREET.count(f.kind)) {

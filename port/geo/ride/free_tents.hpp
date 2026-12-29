@@ -19,7 +19,7 @@ inline void openTents(FreeTile& f, const City& c, const TileData& t, const std::
     double best = 1e18, h = 0; for (const PackedEdge& e : t.edges) if (!e.foot) for (size_t i = 2; i + 1 < e.points.size(); i += 2) { const double ax = e.points[i - 2], az = e.points[i - 1], dx = e.points[i] - ax, dz = e.points[i + 1] - az, u = std::clamp(((x - ax) * dx + (z - az) * dz) / std::max(1e-9, dx * dx + dz * dz), 0.0, 1.0), d = std::hypot(x - ax - dx * u, z - az - dz * u); if (d < best) { best = d; h = std::atan2(dx, dz); } }
     return h;
   };
-  if (c.proj) for (const auto& m : ms::handMarketsOf(c.profile->id)) { const Point p = c.proj->toLocal({m.lat, m.lon}); if (City::keyAt(p.x, p.z) == key) row(p.x, p.z, m.bearing ? *m.bearing : bearing(p.x, p.z), m.n); }
+  if (c.proj) for (const auto& m : c.profile->places<places::Markets>().markets) { const Point p = c.proj->toLocal(m.at); if (City::keyAt(p.x, p.z) == key) row(p.x, p.z, m.bearing ? *m.bearing : bearing(p.x, p.z), m.stalls); }
   for (const PackedFurniture& q : t.furniture) if (q.kind == "market") row(q.x, q.z, bearing(q.x, q.z), 8 + std::fmod(std::fabs(std::round(q.x * 13 + q.z * 29)), 9));
 }
 }  // namespace ride

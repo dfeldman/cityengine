@@ -1,0 +1,7 @@
+{
+  "lakes": [
+    {"at": [48.8655, 2.2635], "radius": 520, "boats": 14, "name": "the lower lake of the Bois de Boulogne"},
+    {"at": [48.8318, 2.414], "radius": 330, "boats": 10, "name": "Daumesnil"},
+    {"at": [48.8125, 2.1], "radius": 700, "boats": 10, "name": "Versailles, the great canal"}
+  ]
+}

@@ -3,6 +3,8 @@
 // every three deliveries). `// game.ts:N` tags. The hands-off rider's whole route is this: mode 'trainer' (modes.ts, platform => autoAccept 12 s), auto routing (`?route=auto`).
 // Not ported: cards, banners, the beacon, minimap pins, sfx, telemetry, the energy bar, `rate`, localStorage (delivered starts at 0), the pass (E: nobody presses it).
 #pragma once
+#include "places/delivery_crossings.hpp"
+#include "profile/profile.hpp"
 #include "datafs.hpp"
 #include <cmath>
 #include <fstream>
@@ -35,43 +37,25 @@ inline std::string shorten(const std::string& n) {
   return s;
 }
 
-// src/city/sf/bridges.ts:243 BAY_CROSSINGS, projected as game.ts:2072 does. Lat, lon; radius m.
-inline std::vector<Crossing> bayCrossings(const Projection& pr) {
-  struct P { const char* name; double lat, lon; };
-  struct C { const char* name; double chance, lat, lon, r; std::vector<P> places; };
-  const std::vector<C> src = {
-    {"to the islands", 0.35, 37.789645, -122.388406, 900, {
-      {"Avenue M & California Avenue, Treasure Island", 37.820875, -122.364028},
-      {"6th Street & Avenue I, Treasure Island", 37.824028, -122.36795},
-      {"Seven Seas Avenue & Trade Winds Avenue, Treasure Island", 37.818153, -122.370451},
-      {"Avenue N & Clipper Cove Way, Treasure Island", 37.819393, -122.364335},
-      {"Bristol Court & Macalla Road, Yerba Buena Island", 37.811469, -122.365858},
-      {"Meadow Drive & Yerba Buena Road, Yerba Buena Island", 37.810751, -122.367563}}},
-    {"to the city", 0.35, 37.817255, -122.367097, 1600, {
-      {"Harrison Street & The Embarcadero", 37.789645, -122.388406},
-      {"Folsom Street & The Embarcadero", 37.790748, -122.390148},
-      {"Howard Street & The Embarcadero", 37.792342, -122.391218},
-      {"Bryant Street & The Embarcadero", 37.787094, -122.388015},
-      {"Mission Street & The Embarcadero", 37.793719, -122.392607}}},
-  };
+/** the city's crossings in local metres */
+inline std::vector<Crossing> crossingsOf(const places::DeliveryCrossings& list, const Projection& pr) {
   std::vector<Crossing> out;
-  for (const C& c : src) {
+  for (const auto& c : list.crossings) {
     Crossing x; x.name = c.name; x.chance = c.chance;
-    const Point f = pr.toLocal({c.lat, c.lon});
-    x.from = {f.x, f.z, c.r};
-    for (const P& p : c.places) { const Point q = pr.toLocal({p.lat, p.lon}); x.places.push_back({p.name, q.x, q.z}); }
+    const Point f = pr.toLocal(c.at);
+    x.from = {f.x, f.z, c.radius};
+    for (const auto& g : c.goals) { const Point q = pr.toLocal(g.at); x.places.push_back({g.name, q.x, q.z}); }
     out.push_back(x);
   }
   return out;
 }
 
-// game.ts:2096 kitchens: src/city/<region>/restaurants.json, lat/lon -> local metres
-inline std::vector<Source> kitchensFor(const std::string& root, const std::string& region, const Projection& pr) {
+// game.ts:2096 kitchens: the profile's delivery.kitchens, a file from the repo's root, lat/lon -> local metres
+inline std::vector<Source> kitchensFor(const std::string& root, const std::string& file, const Projection& pr) {
   std::vector<Source> out;
-  const std::string dir = region == "san-francisco" ? "sf" : region == "paris" ? "paris" : "";
-  if (dir.empty()) return out;
+  if (file.empty()) return out;
   std::string text;
-  if (!geo::datafs::read(root + "/src/city/" + dir + "/restaurants.json", text)) return out;
+  if (!geo::datafs::read(root + "/" + file, text)) return out;
   const Json j = Json::parse(text);
   for (const Json& k : j["restaurants"].a) {
     Source s;
@@ -264,14 +248,13 @@ class DeliveryDriver {
   int delivered = 0;
   struct Stats { long offers = 0, accepted = 0, pickups = 0, deliveries = 0, spoiled = 0, moved = 0, routes = 0; } stats;
 
-  static DeliveryConfig config(const DeliveryGlue& g, const Json& index, const std::string& root, bool kitchens, std::optional<double> autoAccept,
+  static DeliveryConfig config(const DeliveryGlue& g, const Json& index, const Profile& profile, const std::string& root, bool kitchens, std::optional<double> autoAccept,
                                bool onlyBuilt = false) {  // onlyBuilt: drop kitchens outside the baked tiles (a mini bake: unreachable, the rider would circle at the graph's edge)
     DeliveryConfig c;
-    const std::string region = index["region"].type == Json::Str ? index["region"].s : "";
     const Projection pr(LatLon{index["origin"]["lat"].n, index["origin"]["lon"].n});
-    if (region == "san-francisco" && !ride::NO_MOTORWAY) c.crossings = bayCrossings(pr);   // (over the Bay Bridge, a motorway)
+    if (!ride::NO_MOTORWAY) c.crossings = crossingsOf(profile.places<places::DeliveryCrossings>(), pr);   // (over the Bay Bridge, a motorway)
     c.autoAccept = autoAccept;
-    if (kitchens) c.sources = kitchensFor(root, region, pr);
+    if (kitchens) c.sources = kitchensFor(root, profile.traffic.kitchens, pr);
     if (onlyBuilt) c.sources.erase(std::remove_if(c.sources.begin(), c.sources.end(), [&](const Source& k) { return !g.builtAt(k.x, k.z); }), c.sources.end());
     return c;
   }

@@ -68,6 +68,7 @@
     "zenith": [0.32, 0.5, 0.86],
     "horizon": [0.76, 0.84, 0.94]
   },
+  "delivery": {"kitchens": "src/city/sf/restaurants.json"},
   "air": {"airship": true},
   "sky": {"days": ["fair", "fog", "cirrus", "fair", "fog", "haze", "broken"]},
   "people": {

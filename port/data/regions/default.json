@@ -88,7 +88,7 @@
     "busSkin": 1,
     "taxi": {"livery": "taxi", "paints": [], "ownModel": true, "freeSign": [1.0, 0.93, 0.7], "takenSign": [0.62, 0.6, 0.52]}
   },
-  "delivery": {"timeFactor": 1},
+  "delivery": {"timeFactor": 1, "kitchens": ""},
   "air": {
     "jetHeadings": [150, 150, 330, 290, 100, 270],
     "jetAlt": [500.0, 1400.0],

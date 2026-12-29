@@ -1,4 +1,5 @@
 // extras_port.cpp — see extras_port.h. Counterparts: render/cliffs.ts (geo/cliffs.hpp), render/fountains.ts (geo/fountain_pieces.hpp), render/water.ts (geo/water_features.hpp).
+#include "places/cliffs.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "extras_port.h"
 #include "quality.h"
@@ -68,10 +69,10 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
       m.zones.push_back(std::move(z));
     }
   }
-  if (m.doCliffs && cd.index["origin"]["lat"].num(0) > 45) {  // (port) no zone of the map gives it: the Belvedere's island in the Buttes-Chaumont, its cliff bare over the lake
+  if (m.doCliffs) for (const auto& cliff : cd.profile->places<geo::places::Cliffs>().cliffs) {
     const double la = cd.index["origin"]["lat"].n, lo = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la * M_PI / 180); geo::cliffs::Zone z; z.bbox[0] = z.bbox[1] = 1e18; z.bbox[2] = z.bbox[3] = -1e18;
-    for (const auto& q : {std::pair{48.88030, 2.38293}, {48.88030, 2.38322}, {48.88060, 2.38343}, {48.88116, 2.38343}, {48.88135, 2.38313}, {48.88126, 2.38262}, {48.88123, 2.38218}, {48.88116, 2.38188}, {48.88091, 2.38206}, {48.88072, 2.38233}, {48.88056, 2.38247}, {48.88037, 2.38262}}) {
-      const double x = (q.second - lo) * KX, y = (q.first - la) * KZ; z.ring.push_back(x); z.ring.push_back(y); z.bbox[0] = std::min(z.bbox[0], x); z.bbox[1] = std::min(z.bbox[1], y); z.bbox[2] = std::max(z.bbox[2], x); z.bbox[3] = std::max(z.bbox[3], y); }
+    for (const geo::LatLon& q : cliff.ring) {
+      const double x = (q.lon - lo) * KX, y = (q.lat - la) * KZ; z.ring.push_back(x); z.ring.push_back(y); z.bbox[0] = std::min(z.bbox[0], x); z.bbox[1] = std::min(z.bbox[1], y); z.bbox[2] = std::max(z.bbox[2], x); z.bbox[3] = std::max(z.bbox[3], y); }
     m.zones.push_back(std::move(z));
   }
   if (m.doFountains && cd.proj) {  // game.ts:1072 fountainManifest(base, [city, region]): the first that is a JSON array

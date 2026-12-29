@@ -1473,7 +1473,7 @@ void RidePort::_process(double delta) {
       m.loop.reset(new geo::game::GameLoop(*m.graph, *m.mapGraph, *m.nav, *m.frame, *m.traffic, *m.crowd, std::move(w)));
       // game.ts:2111 new Delivery(...) with modes.ts trainer's autoAccept 12 s: the hands-off rider's whole route (offer -> pickup -> drop-off -> next offer)
       m.dglue.reset(new geo::game::DeliveryGlue(m.rideCity.tiles, *m.mapGraph, *m.graph, m.rideCity.index, [rc](double x, double z) { return rc->heightAt(x, z); }));
-      m.ddrv.reset(new geo::game::DeliveryDriver(*m.dglue, geo::game::DeliveryDriver::config(*m.dglue, m.rideCity.index, m.root, true, std::optional<double>(12.0)   /* couch too: nobody has a hand free (the owner) */, true), (double)seed));
+      m.ddrv.reset(new geo::game::DeliveryDriver(*m.dglue, geo::game::DeliveryDriver::config(*m.dglue, m.rideCity.index, *m.rideCity.profile, m.root, true, std::optional<double>(12.0)   /* couch too: nobody has a hand free (the owner) */, true), (double)seed));
       if (!std::getenv("GP_KEEPLEGACY")) { for (auto& kv : m.rideCity.index.o) if (kv.first == "tiles") kv.second = geo::Json(); }  // memory (port-only): read just above, never again
       m.ddrv->attach(*m.loop); m.ddrv->onEvent = [this](const geo::game::DeliveryEvent& e, std::optional<geo::Point>) { if (onJob) onJob(e); }; if (delivered0) set_delivered(delivered0);
       { auto* dd = m.ddrv.get(); bool* on = &jobs; m.loop->deliver = [dd, on](double dt, geo::Point at, bool hold, double) { if (*on) dd->update(dt, at, hold); }; }

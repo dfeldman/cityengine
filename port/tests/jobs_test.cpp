@@ -32,7 +32,7 @@ int main(int argc, char** argv) {
     for (auto& q : cards) if (q.s < q.most) { q.s += dt; const double d = hyp(at, q.at); q.dMin = std::min(q.dMin, d); if (ang(q.at) < 50 && clear(q.at)) q.seen += dt; }
   };
   const auto fresh = [&] { const Point p = w.mark; w = Watch{}; w.mark = p; w.falls0 = c.tumbles; w.bumps0 = c.loop->stats.collisions; };
-  const auto start = [&] { drv = std::make_unique<game::DeliveryDriver>(glue, game::DeliveryDriver::config(glue, c.cd.index, c.root, true, 12.0, true), k + 1); drv->attach(*c.loop); drv->delivered = k % 5 * 3; drv->delivery.level = game::DeliveryDriver::levelFor(drv->delivered); };
+  const auto start = [&] { drv = std::make_unique<game::DeliveryDriver>(glue, game::DeliveryDriver::config(glue, c.cd.index, *c.cd.profile, c.root, true, 12.0, true), k + 1); drv->attach(*c.loop); drv->delivered = k % 5 * 3; drv->delivery.level = game::DeliveryDriver::levelFor(drv->delivered); };
   std::printf("# %s %s %d at %.0f W\n", mode.c_str(), city.c_str(), k, watts);
   if (jobs) {
     if (k) c.jump(k); at = c.nav->at(); start(); int done = 0, spoiled = 0; double waited = 0, acceptedAt = 0, now = 0; Point from = at;

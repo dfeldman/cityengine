@@ -1,0 +1,6 @@
+{
+  "crossings": [
+    {"name": "to the islands", "chance": 0.35, "at": [37.789645, -122.388406], "radius": 900, "places": [{"name": "Avenue M & California Avenue, Treasure Island", "at": [37.820875, -122.364028]}, {"name": "6th Street & Avenue I, Treasure Island", "at": [37.824028, -122.36795]}, {"name": "Seven Seas Avenue & Trade Winds Avenue, Treasure Island", "at": [37.818153, -122.370451]}, {"name": "Avenue N & Clipper Cove Way, Treasure Island", "at": [37.819393, -122.364335]}, {"name": "Bristol Court & Macalla Road, Yerba Buena Island", "at": [37.811469, -122.365858]}, {"name": "Meadow Drive & Yerba Buena Road, Yerba Buena Island", "at": [37.810751, -122.367563]}]},
+    {"name": "to the city", "chance": 0.35, "at": [37.817255, -122.367097], "radius": 1600, "places": [{"name": "Harrison Street & The Embarcadero", "at": [37.789645, -122.388406]}, {"name": "Folsom Street & The Embarcadero", "at": [37.790748, -122.390148]}, {"name": "Howard Street & The Embarcadero", "at": [37.792342, -122.391218]}, {"name": "Bryant Street & The Embarcadero", "at": [37.787094, -122.388015]}, {"name": "Mission Street & The Embarcadero", "at": [37.793719, -122.392607]}]}
+  ]
+}

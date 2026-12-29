@@ -44,7 +44,7 @@ static int runOne(const std::string& city, bool kitchensOn) {
   const Json meta = Json::parse(line);
   const double SEED = meta["seed"].n; const int JOBS = (int)meta["jobs"].n; const double DT = meta["dt"].n;
   DeliveryGlue glue(cd.tiles, map, rides, idx, [](double, double) { return 0.0; });
-  DeliveryDriver drv(glue, DeliveryDriver::config(glue, idx, ".", kitchensOn, 12.0), SEED);
+  DeliveryDriver drv(glue, DeliveryDriver::config(glue, idx, *profile::load(".", idx["id"].s), ".", kitchensOn, 12.0), SEED);
   int bad = 0, lines = 0;
   auto check = [&](const Json& want, const Json& got, const char* what) {
     const std::string d = jsonDiff(want, got, 0);
@@ -58,7 +58,7 @@ static int runOne(const std::string& city, bool kitchensOn) {
     got.set("junctionCells", (double)glue.junctionCells()); got.set("sources", (double)drv.delivery.cfg.sources.size());
     Json cr = Json::array();
     if (geo::ride::NO_MOTORWAY && !drv.delivery.cfg.crossings.empty()) std::printf("FAIL a job over the motorway bridge\n");   // (the port keeps the bike off motorways: no such jobs; the list itself is still compared)
-    for (const Crossing& c : meta["crossings"].a.empty() ? std::vector<Crossing>{} : bayCrossings(Projection(LatLon{idx["origin"]["lat"].n, idx["origin"]["lon"].n}))) {
+    for (const Crossing& c : meta["crossings"].a.empty() ? std::vector<Crossing>{} : crossingsOf(profile::load(".", "san-francisco")->places<places::DeliveryCrossings>(), Projection(LatLon{idx["origin"]["lat"].n, idx["origin"]["lon"].n}))) {
       Json o = Json::object(); o.set("name", c.name); o.set("chance", c.chance);
       Json f = Json::object(); f.set("x", c.from.x); f.set("z", c.from.z); f.set("r", c.from.r); o.set("from", f);
       Json pl = Json::array(); for (auto& p : c.places) { Json q = Json::object(); q.set("name", p.name); q.set("x", p.x); q.set("z", p.z); pl.push(q); }

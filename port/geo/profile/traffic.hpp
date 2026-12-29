@@ -29,6 +29,7 @@ struct Traffic {
   int busSkin = 1;
   Taxi taxi;
   double deliveryTime = 1;                 // slower streets: times the usual seconds
+  std::string kitchens;                    // restaurants to fetch orders from: a file from the repo's root; "": made up
 };
 
 inline void parse(Traffic& t, const Json& j) {
@@ -48,6 +49,7 @@ inline void parse(Traffic& t, const Json& j) {
   take(x, "freeSign", t.taxi.freeSign); take(x, "takenSign", t.taxi.takenSign);
   if (const Json& p = x["paints"]; p.type == Json::Arr) for (const Json& c : p.a) if (c.a.size() == 3) t.taxi.paints.push_back({c.a[0].n, c.a[1].n, c.a[2].n});
   take(j["delivery"], "timeFactor", t.deliveryTime);
+  take(j["delivery"], "kitchens", t.kitchens);
 }
 
 }  // namespace profile

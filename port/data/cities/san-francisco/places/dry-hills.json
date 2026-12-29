@@ -1,0 +1,12 @@
+{
+  "hills": [
+    {"name": "Twin Peaks", "at": [37.7529, -122.4474], "radius": 520},
+    {"name": "Bernal Heights", "at": [37.743, -122.4142], "radius": 330},
+    {"name": "Corona Heights", "at": [37.7652, -122.4387], "radius": 170},
+    {"name": "Glen Canyon", "at": [37.7397, -122.433], "radius": 420},
+    {"name": "McLaren Park", "at": [37.719, -122.419], "radius": 520},
+    {"name": "Grandview", "at": [37.7587, -122.472], "radius": 110},
+    {"name": "Bayview Hill", "at": [37.7105, -122.39], "radius": 300},
+    {"name": "Tank Hill side", "at": [37.755, -122.4517], "radius": 260}
+  ]
+}

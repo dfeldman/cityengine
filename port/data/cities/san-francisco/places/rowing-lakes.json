@@ -1,0 +1,5 @@
+{
+  "lakes": [
+    {"at": [37.7686, -122.4745], "radius": 260, "boats": 10, "name": "Stow Lake"}
+  ]
+}

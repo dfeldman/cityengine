@@ -29,6 +29,11 @@ public/cities/san-francisco/post/places/calm-beaches.json
 public/cities/san-francisco/post/places/tunnel-styles.json
 public/cities/san-francisco/post/places/sky.json
 public/cities/san-francisco/post/places/wildlife.json
+public/cities/san-francisco/post/places/dry-hills.json
+public/cities/san-francisco/post/places/markets.json
+public/cities/san-francisco/post/places/delivery-crossings.json
+public/cities/san-francisco/post/places/known-trees.json
+public/cities/san-francisco/post/places/rowing-lakes.json
 src/city/styles.json
 port/data/landmarks/index.json
 data/appearance/specials.json

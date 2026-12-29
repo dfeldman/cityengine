@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
   // the destinations: the delivery game, auto-accepted (game/deliveries.hpp); a third argument "off" runs without
   const bool deliveriesOn = !(argc > 3 && std::string(argv[3]) == "off");
   game::DeliveryGlue glue(cd.tiles, map, rides, idx, [&](double x, double z) { return cd.heightAt(x, z); });
-  game::DeliveryDriver drv(glue, game::DeliveryDriver::config(glue, idx, ".", true, 12.0, true), 1);
+  game::DeliveryDriver drv(glue, game::DeliveryDriver::config(glue, idx, *profile::load(".", idx["id"].s), ".", true, 12.0, true), 1);
   if (deliveriesOn) drv.attach(loop);
   static const char* KIND[] = {"offer", "offerExpired", "declined", "accepted", "pickedUp", "delivered", "stopMoved", "spoiled", "forfeit", "eaten"};
   if (std::getenv("GL_LOG")) drv.onEvent = [&](const game::DeliveryEvent& ev, std::optional<geo::Point> d) {

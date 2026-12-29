@@ -13,6 +13,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "places/known_trees.hpp"
 #include "../carriageways.hpp"
 #include "json.hpp"
 #include "../projection.hpp"
@@ -166,7 +167,7 @@ inline Flora boulevardFlora() {
   return f;
 }
 // sf/flora.ts. `districts` is src/city/sf/districts.json (its seeds drive palmChance — the native build packs the table)
-inline Flora mildCoastFlora(const Projection& proj, const Json& districts) {
+inline Flora mildCoastFlora(const Projection& proj, const Json& districts, const places::KnownTrees& known) {
   struct Seed { std::string d; double lat, lon; };
   auto seeds = std::make_shared<std::vector<Seed>>();
   for (const auto& kv : districts["districts"].o) for (const Json& s : kv.second["seeds"].a) seeds->push_back({kv.first, s[0].n, s[1].n});
@@ -184,10 +185,9 @@ inline Flora mildCoastFlora(const Projection& proj, const Json& districts) {
   f.formModels = {{"oak", 4}, {"cypress", 6}, {"pine", 6}, {"eucalyptus", 4}, {"plane", 5}, {"laurel", 4}, {"evergreen", 4}, {"ficus", 4}, {"ficusGiant", 3}, {"deciduous", 4},
                   {"plum", 4}, {"canary", 4}, {"fan", 3}, {"queen", 3}, {"spiky", 3}, {"treefern", 3}};
   const Projection p = proj;
-  f.formAt = [p](double x, double z) {  // SEEN: three Monterey cypresses at Pier 27
+  f.formAt = [p, known](double x, double z) {
     const LatLon ll = p.toLatLon({x, z});
-    static const double SEEN[3][2] = {{37.8044924, -122.4018024}, {37.8044405, -122.4017441}, {37.8045035, -122.4017011}};
-    for (auto& s : SEEN) if (jsHypot({(ll.lat - s[0]) * 110574, (ll.lon - s[1]) * 87950}) < 3) return formCode("cypress");
+    for (const auto& s : known.trees) if (jsHypot({(ll.lat - s.at.lat) * 110574, (ll.lon - s.at.lon) * 87950}) < 3) return formCode(s.form.c_str());
     return 0;
   };
   f.palmChance = [p, seeds](double x, double z) {

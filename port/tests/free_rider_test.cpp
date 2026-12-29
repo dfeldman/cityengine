@@ -180,7 +180,7 @@ static int tourTest(const std::string& city, int which) {
   std::printf("tour %s (%.1f km): %d of %zu points reached, %d passed over\n", t.name.c_str(), t.stats.km, reached, guide.stops.size(), passed); c.say(" "); check(c.motorS == 0 || t.id == "treasure-island", "never on a motorway"); check(guide.done() && passed == 0, "the tour is finished"); check(c.stillMost <= 60, "never still over 60 s"); check(c.wallS == 0, "never inside a wall"); check(c.rider->cam.insideS == 0, "the camera is never inside anything"); return bad;
 }
 static int deliveryTest(const std::string& city, double minutes) {
-  Town c(city); logTo(c); game::DeliveryGlue glue(c.cd.tiles, c.map, c.rides, c.cd.index, [&](double x, double z) { return c.cd.heightAt(x, z); }); game::DeliveryDriver drv(glue, game::DeliveryDriver::config(glue, c.cd.index, c.root, true, 12.0, true), 1); drv.attach(*c.loop);
+  Town c(city); logTo(c); game::DeliveryGlue glue(c.cd.tiles, c.map, c.rides, c.cd.index, [&](double x, double z) { return c.cd.heightAt(x, z); }); game::DeliveryDriver drv(glue, game::DeliveryDriver::config(glue, c.cd.index, *c.cd.profile, c.root, true, 12.0, true), 1); drv.attach(*c.loop);
   int tx = c.cx, tz = c.cz; while (c.loop->simT < minutes * 60 && drv.stats.deliveries < 2) { c.step(); if (tx != c.cx || tz != c.cz) { tx = c.cx; tz = c.cz; glue.refresh(); } }
   std::printf("deliveries: %ld offers, %ld picked up, %ld delivered, %ld spoiled\n", (long)drv.stats.offers, (long)drv.stats.pickups, (long)drv.stats.deliveries, (long)drv.stats.spoiled); c.say(" "); check(c.motorS == 0, "never on a motorway"); check(drv.stats.deliveries >= 1, "a delivery is finished"); check(c.stillMost <= 60, "never still over 60 s"); check(c.wallS == 0, "never inside a wall"); return bad;
 }

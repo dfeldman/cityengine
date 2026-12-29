@@ -32,6 +32,8 @@ public/cities/paris-centre/post/places/zoo-herds.json
 public/cities/paris-centre/post/places/night-lights.json
 public/cities/paris-centre/post/places/sky.json
 public/cities/paris-centre/post/places/wildlife.json
+public/cities/paris-centre/post/places/cliffs.json
+public/cities/paris-centre/post/places/rowing-lakes.json
 src/city/styles.json
 port/data/landmarks/index.json
 port/data/landmarks/paris-towers.json

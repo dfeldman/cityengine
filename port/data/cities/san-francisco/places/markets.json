@@ -1,0 +1,7 @@
+{
+  "markets": [
+    {"name": "Ferry Building", "at": [37.795666, -122.394076], "bearing": 324, "stalls": 10},
+    {"name": "Ferry Building, south", "at": [37.795012, -122.393476], "bearing": 324, "stalls": 10},
+    {"name": "Civic Center", "at": [37.77995, -122.41395], "bearing": 300, "stalls": 8}
+  ]
+}

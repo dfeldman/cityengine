@@ -451,7 +451,7 @@ class VegShared {
       const geo::Json& idx = city.index;
       const geo::profile::Flora& trees = city.profile->flora;
       geo::veg::Flora flora = trees.set == "boulevard" ? geo::veg::boulevardFlora()
-        : geo::veg::mildCoastFlora(geo::Projection({idx["origin"]["lat"].n, idx["origin"]["lon"].n}), trees.districts.empty() ? geo::Json() : geo::Json::parse(geo::cityReadFile(repo + "/" + trees.districts)));
+        : geo::veg::mildCoastFlora(geo::Projection({idx["origin"]["lat"].n, idx["origin"]["lon"].n}), trees.districts.empty() ? geo::Json() : geo::Json::parse(geo::cityReadFile(repo + "/" + trees.districts)), city.profile->places<geo::places::KnownTrees>());
       veg.flora = flora; veg.farCrowns = false; veg.thickness = 3;
       std::vector<geo::veg::LibEntry> lib = geo::veg::readLibrary(geo::Json::parse(geo::cityReadFile(C.kit + "/trees/index.json")), 0, true);
       for (const auto& e : lib) assets.fileDir[e.file] = C.kit + "/trees";

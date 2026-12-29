@@ -434,7 +434,7 @@ struct GroundBuilder {
     if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
     try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
-    city.reset(new geo::City(cd.index, cd.profile, dir)); geo::loadDryGround(*city, cd.index, cd.city);
+    city.reset(new geo::City(cd.index, cd.profile, dir)); geo::loadDryGround(*city, cd.index);
     seaShore = geo::beachsurf::indexShore(cd.index);
     paris = city->profile->traits.haussmann;   // only for landmarks: a builder's name that two cities use
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)

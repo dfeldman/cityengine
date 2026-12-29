@@ -1,4 +1,5 @@
 // boats_port.cpp — see boats_port.h. Counterparts: render/boats.ts boatsLayer (geo/boats.hpp), render/river-traffic.ts RiverTraffic (geo/river_traffic.hpp).
+#include "places/rowing_lakes.hpp"
 #include "tune.hpp"
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "boats_port.h"
@@ -232,8 +233,7 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
   if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->bay = (cd.profile->nature.boats == "bay"); m.own->start();
     if (m.own->bay && cd.proj) for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point q = cd.proj->toLocal(geo::LatLon{s.lat, s.lon}); OwnBoat o; o.kind = s.kind; o.x = q.x; o.z = q.z; o.heading = s.bearing * M_PI / 180; o.seed = 1; m.ships.push_back(o); }
-    struct L { double lat, lon, r; int n; }; static const L PARIS[] = {{48.8655, 2.2635, 520, 14}, {48.8318, 2.4140, 330, 10}, {48.8125, 2.1000, 700, 10}}, BAY[] = {{37.7686, -122.4745, 260, 10}};   // the lower lake of the Bois de Boulogne, Daumesnil, Versailles' great canal; Stow Lake
-    if (cd.proj) for (const L* l = (cd.profile->nature.boats == "seine") ? PARIS : BAY, *e = (cd.profile->nature.boats == "seine") ? std::end(PARIS) : (cd.profile->nature.boats == "bay") ? std::end(BAY) : BAY; l < e; l++) { const geo::Point q = cd.proj->toLocal({l->lat, l->lon}); m.lakes.push_back({q.x, q.z, l->r, l->n, {}}); } }
+    if (cd.proj) for (const auto& l : cd.profile->places<geo::places::RowingLakes>().lakes) { const geo::Point q = cd.proj->toLocal(l.at); m.lakes.push_back({q.x, q.z, l.radius, l.boats, {}}); } }
   if (!gq::cfg().riverTraffic) { m.built = true; return; }
   const int cap = std::getenv("GP_BOATDENSE") ? 100000 : std::max(0, gq::cfg().boatCap);
   struct Spec { std::string name; std::vector<double> pts; std::vector<rt::BoatKind> fleet; };

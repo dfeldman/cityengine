@@ -4,6 +4,7 @@
 // Line-by-line, tagged `// file.ts:N`. Models handed to placeModel bare are `inline const Model <name>M`; the ones the TS builds as a fresh
 // closure per call (marketStall(seed), glassBell(seed), ...) are `std::function`s the caller places with placeClosure (the memo never hits).
 #pragma once
+#include "places/markets.hpp"
 #include "furniture_marks.hpp"
 #include "tune.hpp"
 #include <functional>
@@ -213,7 +214,7 @@ inline std::vector<std::array<double, 3>> tramShelterSpots(double x, double z, c
 
 // ---------------------------------------------------------------- market-stalls.ts
 namespace ms {
-enum class Style { Paris, Sf };
+enum class Style { Trestles, Tents };
 TUNE(double, TABLE_X, 0.55); TUNE(double, TABLE_HX, 0.5); TUNE(double, TABLE_HZ, 1.4); TUNE(double, TABLE_Y, 0.8);  // :19
 constexpr int CRATES_Z = 6, CRATES_X = 2, BUCKETS = 6, STEPS = 3;
 TUNE(double, CRATE_TILT, 0.07);
@@ -346,28 +347,21 @@ inline std::function<void(MeshBuilder&)> marketStall(double seed, Style style) {
     Picker r = picker(seed);
     // pickTrade
     static const std::vector<std::pair<int, double>> mixP = {{0, 5}, {1, 2}, {2, 2}, {3, 1}, {4, 1}}, mixS = {{0, 6}, {1, 3}, {3, 1}, {2, 1}};
-    const auto& mix = style == Style::Paris ? mixP : mixS;
+    const auto& mix = style == Style::Trestles ? mixP : mixS;
     double tot = 0; for (auto& m : mix) tot += m.second;
     double t = r() * tot;
     int trade = mix[0].first;
     for (auto& m : mix) { t -= m.second; if (t < 0) { trade = m.first; break; } }
-    const Rgb cloth = style == Style::Sf ? pickOf(r, CLOTHS) : Rgb{0.32, 0.26, 0.2};
+    const Rgb cloth = style == Style::Tents ? pickOf(r, CLOTHS) : Rgb{0.32, 0.26, 0.2};
     for (double z : {-TABLE_HZ + 0.15, TABLE_HZ - 0.15}) box(out, TABLE_X, TABLE_Y / 2, z, TABLE_HX - 0.1, TABLE_Y / 2, 0.03, {0.35, 0.3, 0.25}, FIXED);
     box(out, TABLE_X, TABLE_Y - 0.01, 0, TABLE_HX + 0.03, 0.02, TABLE_HZ + 0.05, cloth, FIXED);
-    if (style == Style::Sf) box(out, TABLE_X + TABLE_HX + 0.03, TABLE_Y - 0.22, 0, 0.005, 0.22, TABLE_HZ + 0.05, cloth, FIXED);
+    if (style == Style::Tents) box(out, TABLE_X + TABLE_HX + 0.03, TABLE_Y - 0.22, 0, 0.005, 0.22, TABLE_HZ + 0.05, cloth, FIXED);
     else box(out, TABLE_X, 0.4, 0, TABLE_HX - 0.05, 0.38, TABLE_HZ - 0.05, {0.82, 0.8, 0.74}, FIXED);
     if (trade == 0) produce(out, r); else if (trade == 1) flowers(out, r); else if (trade == 2) cheese(out, r); else if (trade == 3) bread(out, r); else fish(out, r);
     box(out, -0.75, 0.2, -1.0, 0.2, 0.2, 0.18, CRATE, FIXED);
-    if (style == Style::Sf) { const Rgb tc = pickOf(r, TENTS); const Rgb bc = pickOf(r, CLOTHS); tent(out, tc, bc); }
+    if (style == Style::Tents) { const Rgb tc = pickOf(r, TENTS); const Rgb bc = pickOf(r, CLOTHS); tent(out, tc, bc); }
     else awning(out, pickOf(r, AWNINGS), 2.15);
   };
-}
-struct HandMarket { double lat, lon; std::optional<double> bearing; double n; Style style; };
-inline const std::vector<HandMarket>& handMarketsOf(const std::string& regionId) {  // :190
-  static const double FERRY = (324 * M_PI) / 180;
-  static const std::vector<HandMarket> sf = {{37.795666, -122.394076, FERRY, 10, Style::Sf}, {37.795012, -122.393476, FERRY, 10, Style::Sf}, {37.77995, -122.41395, (300 * M_PI) / 180, 8, Style::Sf}};
-  static const std::vector<HandMarket> none;
-  return regionId == "san-francisco" ? sf : none;
 }
 }  // namespace ms
 
