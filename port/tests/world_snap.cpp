@@ -173,9 +173,10 @@ void settle(RidePort* r) {
     app::step(0.05);
     if (!r->ready) return false;
     std::lock_guard<std::mutex> lk(m.mu);
-    const bool calm = r->ready && m.pending.empty() && !m.cur && m.rideIn.empty() && m.lmIn.empty() && !m.busy;
+    const bool rooms = !m.shop.on || m.shop.applied || m.shop.magenta;  // (the sheet of rooms behind shop windows comes from a thread of its own)
+    const bool calm = rooms && r->ready && m.pending.empty() && !m.cur && m.rideIn.empty() && m.lmIn.empty() && !m.busy;
     held = "tiles " + std::to_string(m.pending.size()) + ", ride data " + std::to_string(m.rideIn.size()) + ", landmarks " + std::to_string(m.lmIn.size()) +
-      ", wanted " + std::to_string(m.wanted.size()) + (m.cur ? ", one coming in" : "") + (m.busy ? ", worker busy" : "");
+      ", wanted " + std::to_string(m.wanted.size()) + (m.cur ? ", one coming in" : "") + (m.busy ? ", worker busy" : "") + (rooms ? "" : ", no shop rooms");
     still = !calm ? 0 : still + (m.idles > was ? 1 : 0);
     return still >= 3;
   }, &held);

@@ -36,6 +36,7 @@ RUNS=(
 RETIRED=(
 )
 fail=0
+python3 port/tools/same-names.py || fail=1   # one name defined in two files: the linker keeps one of them without a word
 [ -f port/build/trig.bin ] || node port/golden/trig.mjs >/dev/null 2>&1  # trig_test input (1M Math.sin/cos samples)
 [ -f port/golden/out/polygon_clipping.txt ] || npx vite-node port/golden/polygon-clipping.ts >/dev/null 2>&1  # polygon_clipping_test golden
 [ -f port/golden/out/transit.jsonl ] || npx vite-node port/golden/transit.ts >/dev/null 2>&1  # transit_test golden (reads the ferris and balloons mirrors in out/)

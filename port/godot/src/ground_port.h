@@ -251,13 +251,13 @@ inline std::vector<InstGroup> splitInstances(geo::MeshBuilder& m, const std::vec
   const size_t nvTot = m.positions.size() / 3, nTri = m.indices.size() / 3;
   struct Ent { size_t base, nv; int32_t tris = 0; bool ok = true, taken = false; };
   std::vector<Ent> E; E.reserve(table.size());
-  std::map<const geo::Model*, std::vector<size_t>> groups;
+  std::vector<std::pair<const geo::Model*, std::vector<size_t>>> groups; std::unordered_map<const geo::Model*, size_t> groupOf;   // in the order they were placed: an order by address differs from run to run
   for (size_t i = 0; i < table.size(); i++) {
     const geo::InstRec& r = table[i];
     Ent e; e.base = r.base; e.nv = r.nv;
     if (e.base + e.nv > nvTot || r.affiches || !geo::MODEL_MEMO.count(r.model)) e.ok = false;
     E.push_back(e);
-    if (e.ok) groups[r.model].push_back(i);
+    if (e.ok) { const auto g = groupOf.emplace(r.model, groups.size()); if (g.second) groups.push_back({r.model, {}}); groups[g.first->second].second.push_back(i); }
   }
   std::vector<int32_t> ent(nvTot, -1);  // vertex -> entry
   for (size_t i = 0; i < E.size(); i++) if (E[i].ok) for (size_t v = E[i].base; v < E[i].base + E[i].nv; v++) ent[v] = (int32_t)i;

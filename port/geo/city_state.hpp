@@ -36,10 +36,7 @@ namespace geo {
 // ---- constants (city.ts:100,7329-7424; tiles.ts:25) ----
 constexpr double CITY_TILE_M = 200;                // tiles.ts:25 TILE
 TUNE(bool, GRADE_FORGETS, true);               // city.ts:100
-#ifndef GEO_HAVE_BTP
-#define GEO_HAVE_BTP
 TUNE(double, BRIDGE_TREE_PAD, 4);              // city.ts:7329
-#endif
 TUNE(double, RIVER_LIFT, 0.2);                 // city.ts:7354
 TUNE(double, RIVER_CLAMP, 0.3);                // city.ts:7356 (null: off)
 TUNE(double, WATER_WALL_STEP, 4);              // city.ts:7358

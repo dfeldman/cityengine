@@ -14,7 +14,7 @@ namespace geo {
 using Build = std::function<void(MeshBuilder&)>;  // rolling-stock.ts: (out: MeshBuilder) => void
 
 // models.ts:320 wheel(out, cx, cy, cz, r, halfWidth, colour, segments = 14)
-inline void wheel(MeshBuilder& out, double cx, double cy, double cz, double r, double halfWidth, const Rgb& colour, int segments = 14) {
+inline void trainWheel(MeshBuilder& out, double cx, double cy, double cz, double r, double halfWidth, const Rgb& colour, int segments = 14) {
   auto ring = [&](double s) {
     std::vector<V3> v((size_t)segments);
     for (int i = 0; i < segments; i++) {

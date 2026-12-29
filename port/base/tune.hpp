@@ -73,4 +73,5 @@ inline void onChange(std::function<void(const std::set<std::string>&)> f) { stat
 #define TUNE(T, NAME, DEF) inline const T& NAME = ::tune::ref<T>(__FILE__, #NAME, (T)(DEF))
 #define TUNE_CAT2(a, b) a##b
 #define TUNE_CAT(a, b) TUNE_CAT2(a, b)
-#define TUNE_AT(OBJ, FIELD) inline const int TUNE_CAT(tune_, __COUNTER__) = ::tune::bind(__FILE__, #OBJ "." #FIELD, OBJ.FIELD)
+// (static: the count differs from object to object, so an inline tune_7 would be another field in each and the linker would keep one)
+#define TUNE_AT(OBJ, FIELD) [[maybe_unused]] static const int TUNE_CAT(tune_, __COUNTER__) = ::tune::bind(__FILE__, #OBJ "." #FIELD, OBJ.FIELD)

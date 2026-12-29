@@ -20,6 +20,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "package.hpp"
+#include "split_long.hpp"
 #include "terrain.hpp"
 #include "tile.hpp"
 
@@ -43,12 +44,7 @@ TUNE(double, DISTANT_BANK_LIFT, 0);                                        // ci
 TUNE(bool, DISTANT_CUT, true);                                             // city.ts:1312
 TUNE(double, DISTANT_CUT_MIN, 0.5); TUNE(double, DISTANT_CUT_REACH, 8); TUNE(double, DISTANT_CUT_SINK, 0.5);
 TUNE(double, STAND_GAP_BIKE, 9); TUNE(double, STAND_GAP_MOTO, 7);                       // city.ts:2012
-constexpr double PIECE = 120;                                                  // city.ts:2040
 TUNE(double, ROOF_OVER_MIN, 2.2); TUNE(double, ROOF_OVER_MAX, 9); TUNE(double, ROOF_OVER_PAD, 0.5);  // city.ts:2072
-#ifndef GEO_HAVE_BTP
-#define GEO_HAVE_BTP
-TUNE(double, BRIDGE_TREE_PAD, 4);
-#endif
 TUNE(double, BRIDGE_CROWN_REACH, 0.5);                // city.ts:7329
 TUNE(double, WATER_DRY_RISE, 1.5); TUNE(double, WATER_LAWN_RISE, 0.05); TUNE(double, WATER_THIN_RISE, 1.7); TUNE(double, WATER_THIN, 0.35); TUNE(double, WATER_DECK_NEAR, 14); TUNE(double, WATER_DECK_FAR, 26);  // THIN: narrow water the coarse ground fills (less than this share of it lies free) and water by a bridge is shown under so much ground, or the bridge stands over a lawn (waterRise)
   // the second: inland water. The ground writes no depth inside a mapped water, so water left under a lawn is painted over it (Monceau: a flat green sheet)
@@ -939,38 +935,6 @@ inline bool insideRing(const std::vector<CityPoint>& ring, double x, double z) {
   }
   return hit;
 }
-
-// city.ts:2041 a long ground way in pieces of about PIECE m that share their cut points
-#ifndef GEO_HAVE_SPLITLONG
-#define GEO_HAVE_SPLITLONG
-inline std::vector<PackedEdge> splitLong(const PackedEdge& e) {
-  const size_t n = e.points.size() / 2;
-  if (n < 3) return {e};
-  double total = 0;
-  for (size_t i = 1; i < n; i++) total += jsHypot({e.points[2 * i] - e.points[2 * i - 2], e.points[2 * i + 1] - e.points[2 * i - 1]});
-  if (total <= PIECE * 1.6) return {e};
-  std::vector<PackedEdge> out;
-  size_t start = 0;
-  double acc = 0, k = 0;
-  auto cut = [&](size_t end, bool last) {
-    PackedEdge p = e;
-    p.points.assign(e.points.begin() + 2 * start, e.points.begin() + std::min(e.points.size(), 2 * end + 2));
-    if (e.heights) p.heights = std::vector<double>(e.heights->begin() + start, e.heights->begin() + std::min(e.heights->size(), end + 1));
-    p.a = start == 0 ? e.a : -(e.id * 1000 + k);
-    p.b = last ? e.b : -(e.id * 1000 + k + 1);
-    out.push_back(std::move(p));
-    k++;
-    start = end;
-    acc = 0;
-  };
-  for (size_t i = 1; i < n; i++) {
-    acc += jsHypot({e.points[2 * i] - e.points[2 * i - 2], e.points[2 * i + 1] - e.points[2 * i - 1]});
-    if (acc >= PIECE && i < n - 1) cut(i, false);
-  }
-  cut(n - 1, true);
-  return out;
-}
-#endif
 
 // city.ts:7277
 inline std::array<double, 3> hexRgb(const std::string& hex) {

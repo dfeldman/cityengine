@@ -101,7 +101,7 @@ inline void cableTrucks(MeshBuilder& out, const std::vector<double>& zs) {
   for (double z : zs) {
     box(out, 0, 0.36, z, 0.8, 0.12, 0.7, DARK, FIXED);
     for (double dz : {-0.45, 0.45})
-      for (double x : {-0.72, 0.72}) wheel(out, x, 0.28, z + dz, 0.28, 0.05, {0.2, 0.2, 0.21}, 12);
+      for (double x : {-0.72, 0.72}) trainWheel(out, x, 0.28, z + dz, 0.28, 0.05, {0.2, 0.2, 0.21}, 12);
   }
 }
 
@@ -422,7 +422,7 @@ inline Build pcc(const Livery& liv) {
     // the trucks, mostly under the skirt
     for (int e : {-1, 1}) {
       box(out, 0, 0.35, e * (L - 2.3), 1.0, 0.18, 1.1, DARK, F);
-      for (double w : {-0.9, 0.9}) for (double x : {-0.72, 0.72}) wheel(out, x, 0.33, e * (L - 2.3) + w, 0.33, 0.06, {0.18, 0.18, 0.19});
+      for (double w : {-0.9, 0.9}) for (double x : {-0.72, 0.72}) trainWheel(out, x, 0.33, e * (L - 2.3) + w, 0.33, 0.06, {0.18, 0.18, 0.19});
     }
   };
 }
@@ -474,7 +474,7 @@ inline void peterWitt(MeshBuilder& out) {
   // the trucks, open to view
   for (int e : {-1, 1}) {
     box(out, 0, 0.45, e * (L - 2), 0.95, 0.2, 1.0, DARK, F);
-    for (double w : {-0.8, 0.8}) for (double x : {-0.7, 0.7}) wheel(out, x, 0.38, e * (L - 2) + w, 0.36, 0.06, {0.18, 0.18, 0.19});
+    for (double w : {-0.8, 0.8}) for (double x : {-0.7, 0.7}) trainWheel(out, x, 0.38, e * (L - 2) + w, 0.36, 0.06, {0.18, 0.18, 0.19});
   }
 }
 
@@ -535,7 +535,7 @@ inline void muniLRV(MeshBuilder& out) {
   // the trucks under the skirt: one under each cab, one under the joint
   for (double z : {-L + 2.6, 0.0, L - 2.6}) {
     box(out, 0, 0.36, z, 0.95, 0.16, 1.1, DARK, F);
-    for (double w : {-0.85, 0.85}) for (double x : {-0.72, 0.72}) wheel(out, x, 0.33, z + w, 0.33, 0.06, {0.18, 0.18, 0.19});
+    for (double w : {-0.85, 0.85}) for (double x : {-0.72, 0.72}) trainWheel(out, x, 0.33, z + w, 0.33, 0.06, {0.18, 0.18, 0.19});
   }
 }
 
@@ -599,7 +599,7 @@ inline Build kiss(bool cab) {
     else for (int e : {-1, 1}) box(out, 0, 2.4, e * (L + 0.05), 0.75, 1.3, 0.08, DARK, F);
     for (double z : {-L + 2.4, L - 2.4}) {
       box(out, 0, 0.4, z, 1.0, 0.16, 1.2, DARK, F);
-      for (double w : {-0.95, 0.95}) for (double x : {-0.72, 0.72}) wheel(out, x, 0.42, z + w, 0.42, 0.06, {0.18, 0.18, 0.19});
+      for (double w : {-0.95, 0.95}) for (double x : {-0.72, 0.72}) trainWheel(out, x, 0.42, z + w, 0.42, 0.06, {0.18, 0.18, 0.19});
     }
   };
 }

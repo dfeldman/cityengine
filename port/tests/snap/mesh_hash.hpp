@@ -33,11 +33,14 @@ template <class M> long long putArrays(Hash& h, const M& d) {
   return (long long)d.P.size();
 }
 
+/** Only what is drawn: past `visible` lies what an earlier frame left, and how much room there is depends on the frames too. */
 inline long long put(Hash& h, const MultiMesh& m) {
-  h << m.count << m.colors << m.custom;
-  h.packed(m.buf);
+  const int n = m.visible < 0 ? m.count : std::min(m.count, m.visible);
+  h << n << m.colors << m.custom;
+  if (n == m.count) h.packed(m.buf);
+  else if (n) h.bytes(m.buf.ptr(), (size_t)m.buf.size() / m.count * n * sizeof(*m.buf.ptr()));
   if (m.mesh.is_valid()) put(h, *m.mesh.ptr());
-  return m.count;
+  return n;
 }
 
 }  // namespace snap
