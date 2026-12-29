@@ -27,12 +27,17 @@ static void add(GeometryInstance3D* n, Mesh* mesh, MultiMesh* mm) {
     Surface& s = mesh->surfaces[i]; if (!s.nv || !s.ni) continue; if (!mm && mesh->surfaces.size() > 1 && mask == 1 && !visible(x.xform(s.box))) continue;
     Material* mat = n->over.ptr(); if (!mat && n->kind == Node::MESH) { auto& so = static_cast<MeshInstance3D*>(n)->surfOver; if (i < so.size()) mat = so[i].ptr(); } if (!mat) mat = s.mat.ptr(); if (!mat) { static Ref<StandardMaterial3D> dm; if (dm.is_null()) dm.instantiate(); mat = dm.ptr(); }
     const bool skin = sk && s.off[Surface::BONES] >= 0; MaterialGpu* g = materialOf(mat, skin); if (!g || !g->sh->ok) continue; const int cast = g->cast && g->cast->sh->ok ? mask : mask & 1; if (!cast) continue; const bool fresh = !s.gpu; if (!surfaceUp(s, *g->sh)) continue; if (fresh && s.gpu) s.gpu->kind = kindOf(mat, n);
-    Draw w; w.mask = cast; w.s = &s; w.m = g; w.sh = g->sh; w.first = 0; w.count = (uint32_t)s.ni; w.inst = ib; w.off = ioff; w.n = icount; w.skel = skin ? sk : nullptr; w.dist = cd; w.ring = !g->sh->trans && !dbg[6] ? (int)(RING * std::log2(1 + d)) : 0; w.xf = x; w.single = !mm; w.pip = pipelineOf(g->sh, &s, iflags, mirror, sceneT); w.cpip = cast > 1 ? pipelineOf(g->cast->sh, &s, iflags, mirror, {SG_PIXELFORMAT_NONE, SG_PIXELFORMAT_DEPTH, 1}) : sg_pipeline{};
+    Draw w; w.mask = cast; w.s = &s; w.m = g; w.sh = g->sh; w.first = 0; w.count = (uint32_t)s.ni; w.inst = ib; w.off = ioff; w.n = icount; w.skel = skin ? sk : nullptr; w.dist = cd; w.ring = !g->sh->trans && !dbg[6] ? (int)(RING * std::log2(1 + d)) : 0; w.xf = x; w.single = !mm;
     size_t level = 0; static const bool noLod = std::getenv("ENGINE_NOLOD"); if (!noLod) for (auto& l : s.lods) { if (l.error * scale * lodK > lodPx * d * n->lodBias) break; w.first = l.first; w.count = l.count; level++; }
     const uint64_t pr = (uint64_t)(mat->priority + 128) & 255;   // opaque: priority, shader, material; see-through after, by priority then far to near
-    auto put = [&] { w.key = (w.sh->trans ? 1ull << 63 : 0) | pr << 54 | (w.sh->trans ? (uint64_t)(0xFFFFFFFFu - (uint32_t)std::min(4e9f, cd * 1000)) << 20 : (uint64_t)(w.sh->id & 1023) << 44 | (uint64_t)(w.m->id & 0xFFFFF) << 24 | ((uint64_t)(uintptr_t)w.s >> 4 & 0xFFFFFF)); draws.push_back(w); };
+    auto put = [&] {   // (a pipeline is asked for by what is drawn with it alone; one that is still being made leaves its thing out)
+      w.mask = cast;
+      w.pip = cast & 1 ? pipelineOf(w.sh, &s, iflags, mirror, sceneT, false) : sg_pipeline{}; if (!w.pip.id) w.mask &= ~1;
+      w.cpip = cast > 1 ? pipelineOf(w.m->cast->sh, &s, iflags, mirror, {SG_PIXELFORMAT_NONE, SG_PIXELFORMAT_DEPTH, 1}, false) : sg_pipeline{}; if (!w.cpip.id) w.mask &= 1;
+      if (!w.mask) return;
+      w.key = (w.sh->trans ? 1ull << 63 : 0) | pr << 54 | (w.sh->trans ? (uint64_t)(0xFFFFFFFFu - (uint32_t)std::min(4e9f, cd * 1000)) << 20 : (uint64_t)(w.sh->id & 1023) << 44 | (uint64_t)(w.m->id & 0xFFFFF) << 24 | ((uint64_t)(uintptr_t)w.s >> 4 & 0xFFFFFF)); draws.push_back(w); };
     MaterialGpu* const pl = g->plain; const uint32_t whole = pl && pl->sh->ok && (!g->cast || pl->cast->sh->ok) && level < s.plain.size() ? s.plain[level] : 0; w.holes = !g->sh->trans && (whole > 0 || !g->sh->cuts.empty());
-    if (whole) { Draw q = w; const uint32_t n0 = w.count; w.count = whole; w.holes = false; w.m = pl; w.sh = pl->sh; w.pip = pipelineOf(pl->sh, &s, iflags, mirror, sceneT); w.cpip = cast > 1 ? pipelineOf(pl->cast->sh, &s, iflags, mirror, {SG_PIXELFORMAT_NONE, SG_PIXELFORMAT_DEPTH, 1}) : sg_pipeline{}; put(); if (whole == n0) continue; w = q; w.first += whole; w.count = n0 - whole; }
+    if (whole) { Draw q = w; const uint32_t n0 = w.count; w.count = whole; w.holes = false; w.m = pl; w.sh = pl->sh; put(); if (whole == n0) continue; w = q; w.first += whole; w.count = n0 - whole; }
     put();
   }
 }

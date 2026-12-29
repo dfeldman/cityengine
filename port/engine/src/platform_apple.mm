@@ -23,6 +23,33 @@
 #include "render.hpp"
 #include "engine/gd.hpp"
 #include "mem_cap.hpp"
+static id<MTLDevice> device;
+// Pipelines made aside (pipelines.inl). platformPipelineStart: the next one sokol asks for only begins; platformPipelineTake: the next one is that finished one
+struct PipeMade { id<MTLRenderPipelineState> state = nil; NSError* err = nil; bool done = false; };
+static std::mutex pipeMu; static std::unordered_map<uint64_t, PipeMade> pipesMade; static uint64_t pipeNumber = 0, pipeBegins = 0, pipeTakes = 0;
+static id<MTLRenderPipelineState> pipeState(id<MTLDevice> dev, MTLRenderPipelineDescriptor* desc, NSError** err) {
+  if (const uint64_t n = std::exchange(pipeBegins, 0)) {
+#if TARGET_OS_OSX
+    if (@available(macOS 13.3, *)) if (n == 1) dev.shouldMaximizeConcurrentCompilation = YES;
+#endif
+    [dev newRenderPipelineStateWithDescriptor:desc completionHandler:^(id<MTLRenderPipelineState> state, NSError* e) { std::lock_guard<std::mutex> l(pipeMu); 
+#if !__has_feature(objc_arc)
+      [state retain];   // (sokol lets go of what it is given)
+#endif
+      pipesMade[n] = {state, nil, true}; }];
+    return nil;
+  }
+  if (const uint64_t n = std::exchange(pipeTakes, 0)) {
+    std::lock_guard<std::mutex> l(pipeMu); const auto it = pipesMade.find(n); PipeMade q = it->second; pipesMade.erase(it);
+    if (q.state) return q.state;
+  }
+  return [dev newRenderPipelineStateWithDescriptor:desc error:err];
+}
+uint64_t platformPipelineStart() {
+  return pipeBegins = ++pipeNumber;
+}
+bool platformPipelineDone(uint64_t k) { std::lock_guard<std::mutex> l(pipeMu); const auto it = pipesMade.find(k); return it != pipesMade.end() && it->second.done; }
+void platformPipelineTake(uint64_t k) { pipeTakes = k; }
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
 #define SOKOL_METAL
 #define SOKOL_NO_ENTRY
@@ -30,13 +57,14 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
 #define SOKOL_MTL_PASS_HOOK(d, label, c) passHook(d, label, c)
 static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d);
 #define SOKOL_MTL_PRESENT(c, d) present(c, d)
+#define SOKOL_MTL_RPS(dev, desc, err) pipeState(dev, desc, err)   // sokol_gfx.h, _sg_mtl_create_pipeline
 #include "sokol_app.h"
 #include "sokol_gfx.h"
 #include "sokol_glue.h"
 #include "sokol_log.h"
 #include "sokol_audio.h"
 static double sinceStart() { return godot::Time::get_singleton()->get_ticks_msec() / 1000.0; }
-static id<MTLDevice> device; static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
+static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
 bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device) std::fprintf(stderr, "engine: no Metal device\n"); return device != nil; }
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
 sg_environment platformEnvironment() { if (window) return sglue_environment(); sg_environment e{}; e.defaults.color_format = SG_PIXELFORMAT_RGBA8; e.defaults.depth_format = SG_PIXELFORMAT_NONE; e.defaults.sample_count = 1; e.metal.device = (__bridge const void*)device; return e; }

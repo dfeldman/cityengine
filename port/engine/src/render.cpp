@@ -39,7 +39,7 @@
 #endif
 #include "engine/trace.hpp"
 
-namespace eng { Stats stats; float dbg[12] = {}; }   // dbg 0: a shader id not drawn, 1: samples, 2: the scene's scale, 3: say what is drawn, shader by shader, 4: a shader id drawn alone, 5: 1 = no shadow pictures
+namespace eng { struct Program;   /* programs.inl */ bool pipesAside = false; Stats stats; float dbg[12] = {}; }   // dbg 0: a shader id not drawn, 1: samples, 2: the scene's scale, 3: say what is drawn, shader by shader, 4: a shader id drawn alone, 5: 1 = no shadow pictures
 namespace {
 // (never destroyed: a static picture, text say, is let go after them when the program ends)
 std::mutex& dropMu = *new std::mutex; std::vector<sg_buffer>& dropBuf = *new std::vector<sg_buffer>; std::vector<std::pair<sg_image, sg_view>>& dropTex = *new std::vector<std::pair<sg_image, sg_view>>; bool headless = false, up = false;
@@ -58,7 +58,8 @@ struct TexSlot { const std::string* name; int slot; bool array, nearest, screen,
 struct GpuShader { double chars = 0;
   sg_shader sh{}; bool ok = false, canvas = false, trans = false, zwrite = true, ztest = true, skin = false, stencil = false, stRead = false, stWrite = false; int cull = 1, blend = 0, stRef = 0, id = 0; sg_compare_func stCmp = SG_COMPAREFUNC_ALWAYS;
   std::vector<int> attrs; std::vector<Block> blocks; std::vector<TexSlot> texs; std::vector<std::pair<int, sg_sampler>> smps; std::unordered_map<uint64_t, sg_pipeline> pips; bool frameVs = false, frameFs = false, trace = false, shadow = false;
-  std::string text; uint64_t key = 0; std::vector<std::array<float, 4>> cuts; bool up = false; std::vector<std::string> keep;   // names the desc points at while the shader is made
+  uint64_t text = 0, key = 0; eng::Program* prog = nullptr;   // text: the hash of its bundle entry (reloadShaders)
+   std::vector<std::array<float, 4>> cuts; bool up = false; std::vector<std::string> keep;   // names the desc points at while the shader is made
 };
 struct MaterialGpu { MaterialGpu *cast = nullptr, *plain = nullptr; ~MaterialGpu() { delete cast; delete plain; }   // plain: the shader without its `discard`, for the triangles that have no holes (Surface::plain)
   uint32_t version = 0; int gen = 0; GpuShader* sh = nullptr; std::vector<std::vector<uint8_t>> blocks; std::vector<Ref<Texture2D>> texs; int id = 0; };
@@ -82,6 +83,9 @@ struct Frame { float proj[16], view[16], inv[16], cam[4], vp[4], sun[4], sunCol[
 static_assert(sizeof(Frame) == 304, "bake_shaders.py FRAME");
 
 #include "shader_bundle.inl"
+#include "shader_log.inl"
+#include "shader_libs.inl"
+#include "programs.inl"
 
 #include "shaders.inl"
 #include "pipelines.inl"

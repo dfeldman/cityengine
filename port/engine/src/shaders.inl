@@ -12,15 +12,19 @@ static std::unordered_map<uint64_t, uint64_t>& lateShaders() { static auto& m = 
 #ifdef __EMSCRIPTEN__
 static std::unordered_set<uint64_t>& asked() { static auto& m = *new std::unordered_set<uint64_t>; return m; }   // those of them the picture lacks
 #endif
-/** aside (the web): only start compiling; its number, 0: cannot */
-static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr) {
+/** aside (the web): only start compiling; its number, 0: cannot. made: the program itself, for a shader named before (shaderReal) */
+static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr, Program** made = nullptr) {
   const geo::Json j = geo::Json::parse(text); GpuShader* g = new GpuShader(); g->id = nextShader++;
 #ifndef __EMSCRIPTEN__
-  g->text = text;   // (reloadShaders compares)
+  g->text = textHash(text);   // (reloadShaders compares)
 #endif
   sg_shader_desc d{}; const geo::Json &y = j["y"], &m = j["mode"]; g->keep.reserve(128);
   auto keep = [&](const std::string& s) { g->keep.push_back(s); return g->keep.back().c_str(); }; auto stage = [](const std::string& s) { return s[0] == 'v' ? SG_SHADERSTAGE_VERTEX : SG_SHADERSTAGE_FRAGMENT; }; auto I = [](const geo::Json& v) { return v.type == geo::Json::Str ? std::atoi(v.s.c_str()) : (int)v.n; };
-  d.vertex_func.source = keep(j["vs"].s); d.fragment_func.source = keep(j["fs"].s); const bool msl = sg_query_backend() != SG_BACKEND_GLES3 && sg_query_backend() != SG_BACKEND_GLCORE; d.vertex_func.entry = d.fragment_func.entry = msl ? "main0" : "main";
+  d.vertex_func.source = j["vs"].s.c_str(); d.fragment_func.source = j["fs"].s.c_str(); const bool msl = sg_query_backend() != SG_BACKEND_GLES3 && sg_query_backend() != SG_BACKEND_GLCORE; d.vertex_func.entry = d.fragment_func.entry = msl ? "main0" : "main";
+  if (msl && (made || !LAZY)) for (auto [f, n] : {std::pair{&d.vertex_func, "vs"}, {&d.fragment_func, "fs"}}) {
+    const std::string_view l = libOf(j[n].s); if (!l.empty()) { f->source = nullptr; f->bytecode = {l.data(), l.size()}; }
+  }
+  if (msl && coldTag() && d.fragment_func.source) { d.vertex_func.source = keep(coldText(j["vs"].s)); d.fragment_func.source = keep(coldText(j["fs"].s)); d.vertex_func.entry = d.fragment_func.entry = keep(std::string("main0") + coldTag()); }
   static const std::map<std::string, int> SEM{{"POS", 0}, {"NRM", 1}, {"COL", 2}, {"UV", 3}, {"UV2", 4}, {"CUS0", 5}, {"CUS1", 6}, {"CUS2", 7}, {"BONES", 8}, {"WEIGHTS", 9}, {"M0", 10}, {"M1", 11}, {"M2", 12}, {"ICOL", 13}, {"ICUS", 14}, {"FSQ", 15}};
   static const char* GLSL[] = {"a_pos", "a_nrm", "a_col", "a_uv", "a_uv2", "a_cus0", "a_cus1", "a_cus2", "a_bones", "a_weights", "i_m0", "i_m1", "i_m2", "i_col", "i_cus", "a_pos"};
   for (size_t i = 0; i < j["attrs"].a.size(); i++) { const int s = SEM.at(j["attrs"][i].s); g->attrs.push_back(s); d.attrs[i].glsl_name = GLSL[s]; d.attrs[i].base_type = SG_SHADERATTRBASETYPE_FLOAT; }
@@ -38,11 +42,19 @@ static GpuShader* makeShader(const std::string& text, uint64_t* aside = nullptr)
   for (auto& c : m["cuts"].a) g->cuts.push_back({(float)c[(size_t)0].n, (float)c[1].n, (float)c[2].n, (float)c[3].n}); g->up = m["up"].b; g->canvas = m["canvas"].b; g->shadow = m["shadow"].b; g->trans = m["trans"].b; g->zwrite = m["zwrite"].b; g->ztest = m["ztest"].b; g->skin = m["skin"].b; g->cull = m["cull"].s == "back" ? 1 : m["cull"].s == "front" ? 2 : 0; g->blend = m["blend"].s == "add" ? 1 : m["blend"].s == "mul" ? 2 : 0;
   if (m["stencil"].type == geo::Json::Obj) { const geo::Json& s = m["stencil"]; g->stencil = true; g->stRead = s["read"].b; g->stWrite = s["write"].b; g->stRef = I(s["ref"]); static const std::map<std::string, sg_compare_func> C{{"always", SG_COMPAREFUNC_ALWAYS}, {"equal", SG_COMPAREFUNC_EQUAL}, {"not_equal", SG_COMPAREFUNC_NOT_EQUAL}, {"less", SG_COMPAREFUNC_LESS}, {"greater", SG_COMPAREFUNC_GREATER}, {"less_or_equal", SG_COMPAREFUNC_LESS_EQUAL}, {"greater_or_equal", SG_COMPAREFUNC_GREATER_EQUAL}}; auto it = C.find(s["cmp"].s); g->stCmp = it == C.end() || !g->stRead ? SG_COMPAREFUNC_ALWAYS : it->second; }
   const std::string label = j["key"].s; d.label = label.c_str(); g->chars = (double)j["fs"].s.size();
+  const uint64_t hash = programHash(j["vs"].s, j["fs"].s);
 #ifdef __EMSCRIPTEN__
-  if (aside) { *aside = platformProgramStart(d.vertex_func.source, d.fragment_func.source); if (*aside) { delete g; return nullptr; } }
+  if (aside && !programShared(hash)) { *aside = platformProgramStart(d.vertex_func.source, d.fragment_func.source); if (*aside) { delete g; return nullptr; } }
 #endif
-  const double shT = eng::wallS(); g->sh = sg_make_shader(&d); { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; n++; slow.shader += t * 1000; slow.shaders++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
+  if (LAZY && !made) { g->ok = true; g->keep.clear(); return g; }
+  const double shT = eng::wallS(); g->prog = programMake(d, hash); g->sh = g->prog->sh; if (made) *made = g->prog; if (g->prog->users == 1) { static double sum = 0; static int n = 0; const double t = eng::wallS() - shT; sum += t; shaderLog("shader", label.c_str(), t * 1000, j["fs"].s.size()); n++; slow.shader += t * 1000; slow.shaders++; static const bool say = std::getenv("GP_STUDIO") || std::getenv("GP_STUDIO_TILE") || std::getenv("GP_PROFILE"); if (say && t > 1) std::printf("STUDIO shader %s took %.1f s to compile; %d shaders, %.1f s so far\n", label.c_str(), t, n, sum); } g->ok = sg_query_shader_state(g->sh) == SG_RESOURCESTATE_VALID; if (!g->ok) std::fprintf(stderr, "engine: shader %s failed\n", label.c_str());
   g->keep.clear(); return g;
+}
+/** the program of a shader that was only named so far */
+static bool shaderReal(GpuShader* g) {
+  if (g->prog || !g->ok) return g->ok;
+  const auto e = bundle().find(hex(g->key)); Program* p = nullptr; if (e != bundle().end()) delete makeShader(std::string(e->second), nullptr, &p);
+  g->prog = p; g->ok = p && sg_query_shader_state(p->sh) == SG_RESOURCESTATE_VALID; if (p) g->sh = p->sh; return g->ok;
 }
 static int shaderGen = 0;   // (reloadShaders: materials look their shader up again)
 static uint64_t fnv(const std::string& s) { uint64_t h = 1469598103934665603ull; for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; } return h; }
@@ -89,7 +101,7 @@ int shadersLate() { return (int)asked().size() + (frameNo - heldAt < 3 ? 1 : 0);
 TUNE(double, FULL_MOST_MS, 260);   // a whole text whose first draw holds the page longer waits for a quiet moment (eng::quiet: standing, a map or menu open, the loading screen)
 TUNE(double, QUIET_MOST_MS, 300);   // (dearer ones never come: tools/lite_shaders.py STAY_MS, their light text is made to be looked at) and these for one where nothing moves (eng::quiet = 2: a map, a menu, the loading screen)
 static int keptLight = 0;
-static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; for (auto& p : o->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(o->sh); g->key = key; *o = std::move(*g); delete g; }
+static void swapIn(uint64_t key, GpuShader* g) { GpuShader* o = shaders[key]; programDrop(o->prog); g->key = key; *o = std::move(*g); delete g; }
 static void fullStep(double t, bool& any) {
   constexpr double AFTER_S = 6, GAP_S = 1.5, REST = 0.04;   // after the last thing the picture lacked; between two; holds are at most this share of the time
   static double calm = 0, next = 0, sum = 0; static FullShader at{0, 0}; static uint64_t id = 0; static int done = 0; if (!asked().empty() || !lateShaders().empty()) { calm = t; return; } if (!done && !at.key && !calm) calm = t;
@@ -118,7 +130,7 @@ static void shadersPoll() {
   if (any) shaderGen++; if (late.empty() && first) { std::fprintf(stderr, "engine: up to %d shaders compiled aside in %.1f s\n", (int)most, t0 - first); first = 0; most = 0; }
 }
 #else
-int shadersLate() { return 0; }
+int shadersLate() { return frameNo - pipesHeld < 3 ? 1 : 0; }
 #endif
 /** development: bake what this run asked for and lacked, then carry on */
 #ifdef ENGINE_IOS
@@ -128,7 +140,7 @@ static void bakeMissed() {
   if (missed.empty()) return; static std::unordered_set<std::string> tried; bool fresh = false; std::string keys; for (auto& k : missed) if (tried.insert(k).second) { fresh = true; keys += (keys.empty() ? "" : ",") + k; } missed.clear(); if (!fresh) return;   // (one that will not bake is asked for once, not every frame)
   std::fputs("engine: baking the missing shaders\n", stderr);
   if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' --add " + keys + " 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
-  if (loadBundle()) for (auto it = shaders.begin(); it != shaders.end();) { if (!it->second->sh.id) { stats.missingShaders--; it = shaders.erase(it);   /* (the placeholder stays: shaders and materials still point at it) */ } else ++it; }
+  if (loadBundle()) for (auto it = shaders.begin(); it != shaders.end();) { if (!it->second->ok) { stats.missingShaders--; it = shaders.erase(it);   /* (the placeholder stays: shaders and materials still point at it) */ } else ++it; }
 }
 #endif
 static GpuShader* canvasShader(const char* file) { static std::map<std::string, GpuShader*> c; GpuShader*& g = c[file]; if (!g || !g->ok) { const std::string t = std::string("#include \"res://engine/") + file + ".gdshader\"\n"; shaderNow = true; g = shaderOf(t, fnv(t)); shaderNow = false; } return g; }
@@ -140,7 +152,9 @@ int reloadShaders() {
 #else
   if (std::system(("python3 '" + geo::datafs::root() + "/port/engine/tools/bake_shaders.py' --slang " + platformSlang() + " 1>&2").c_str()) != 0) std::fputs("engine: the bake reported failures\n", stderr);
   if (!loadBundle()) return -1; int n = 0;
-  for (auto& q : shaders) { const auto e = bundle().find(hex(q.first)); if (e == bundle().end() || q.second->text == e->second) continue; GpuShader* g = makeShader(std::string(e->second)); if (!g->ok) { sg_destroy_shader(g->sh); delete g; continue; } for (auto& p : q.second->pips) sg_destroy_pipeline(p.second); sg_destroy_shader(q.second->sh); *q.second = std::move(*g); delete g; n++; }
+  for (auto& q : shaders) { const auto e = bundle().find(hex(q.first)); if (e == bundle().end() || q.second->text == textHash(std::string(e->second))) continue;
+    GpuShader* g = makeShader(std::string(e->second)); g->key = q.first; if (q.second->prog && !shaderReal(g)) { programDrop(g->prog); delete g; continue; } programDrop(q.second->prog);
+    *q.second = std::move(*g); delete g; n++; }
   shaderGen++; return n;
 #endif
 }

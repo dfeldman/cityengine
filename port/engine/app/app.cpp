@@ -223,6 +223,7 @@ void start(int argc, char** argv) {
   A.uncap = has("uncap"); measure::init(o); if (has("cap")) A.cap = num(o["cap"]); film::init(o); if (film::on()) A.uncap = true;
   A.mode = has("headless") ? HEADLESS : has("offscreen") || film::on() || !s.shot.empty() || !s.rideShot.empty() ? OFFSCREEN : WINDOW;
   if (A.mode != WINDOW) { A.w = 640; A.h = 400; } if (const char* q = std::getenv("GP_SAFE")) std::sscanf(q, "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("safe")) std::sscanf(o["safe"].c_str(), "%d,%d,%d,%d", &A.safe[0], &A.safe[1], &A.safe[2], &A.safe[3]); if (has("size")) { A.sized = true; std::sscanf(o["size"].c_str(), "%dx%d", &A.w, &A.h); } if (has("shaders")) A.bundle = o["shaders"];
+  { const char* e = std::getenv("ENGINE_ASIDE"); eng::pipesAside = e ? *e == '1' : (A.mode == WINDOW && !film::on()) || has("measure"); }   // (pictures for tests and films lack nothing: they wait for each pipeline)
   settings::init((A.mode == WINDOW || (A.mode == OFFSCREEN && std::getenv("ENGINE_DO") && std::getenv("ENGINE_USER_DIR"))) && !A.test && !measure::on() && s.rideMode);   // (a scripted run without a window may use a folder of its own)
   // the splash page's choices (web-site/index.html: ?game=delivery|tour|free&time=dawn|day|dusk|night&graphics=auto|low|medium|high) become the settings, so the menu shows them and can change them
   if (has("game")) settings::set("deliveries", o["game"] == "delivery" ? 1.0 : 0.0);

@@ -18523,7 +18523,12 @@ _SOKOL_PRIVATE sg_resource_state _sg_mtl_create_pipeline(_sg_pipeline_t* pip, co
             }
         #endif
         NSError* err = NULL;
+        #ifdef SOKOL_MTL_RPS   // (cityride: a pipeline made aside, platform_apple.mm; nil without an error: only begun)
+        id<MTLRenderPipelineState> mtl_rps = SOKOL_MTL_RPS(_sg.mtl.device, rp_desc, &err);
+        if (nil == mtl_rps && nil == err) { _SG_OBJC_RELEASE(rp_desc); return SG_RESOURCESTATE_FAILED; }
+        #else
         id<MTLRenderPipelineState> mtl_rps = [_sg.mtl.device newRenderPipelineStateWithDescriptor:rp_desc error:&err];
+        #endif
         _SG_OBJC_RELEASE(rp_desc);
         if (nil == mtl_rps) {
             SOKOL_ASSERT(err);

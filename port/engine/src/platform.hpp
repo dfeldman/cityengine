@@ -45,6 +45,10 @@ void platformSafe(int (&px)[4]);      // what the notch and the home bar take: t
 void platformFiles();                 // before app::start: loose files over HTTP
 void platformSaved(const std::string& f);   // a picture was written
 #endif
+#if defined(__APPLE__)
+#define ENGINE_PIPES_ASIDE 1
+uint64_t platformPipelineStart(); bool platformPipelineDone(uint64_t k); void platformPipelineTake(uint64_t k);   // platform_apple.mm: the next sg_make_pipeline only begins; is it made; the next one takes it
+#endif
 #ifdef __EMSCRIPTEN__
 uint64_t platformProgramStart(const char* vs, const char* fs); bool platformProgramDone(uint64_t k);   // platform_web.cpp: a shader compiled aside; 0: this browser cannot
 #endif
