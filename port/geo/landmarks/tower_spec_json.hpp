@@ -66,7 +66,7 @@ struct Reader {
     take(j, "continuous", f.continuous), take(j, "brace", f.brace), take(j, "arched", f.arched);
     take(j, "head", f.head), take(j, "material", f.material);
     if (const Json* b = j.find("bay")) {
-      f.bay.emplace();
+      f.bay = TowerFace::Bay{};   // (emplace() does not compile with clang on libstdc++)
       take(*b, "depth", f.bay->depth), take(*b, "round", f.bay->round);
     }
     return f;
