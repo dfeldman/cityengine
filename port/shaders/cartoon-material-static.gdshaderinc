@@ -782,6 +782,7 @@ void fragment() {
 #else
   bool clipped = sid > 15.5 && sid < 16.5; if (clipped) { if (!cl_look(vColour.rgb, vWorld, n, v, gx_, gy_, bend_, bayer4(FRAGCOORD.xy), vec2(step(vUV.x, -29.0), clamp(vUV.y, 0.0, 1.0)), m, nb)) discard; kind = 9; }
 #endif
+  ENGINE_SHAPE_DONE;
   bool bed = sid > 16.5 && sid < 17.5 && vUV.x < -29.0; if (bed) { fb_look(vColour.rgb, vUV, vWorld, n, v, gx_, gy_, bayer4(FRAGCOORD.xy), m, nb); kind = 9; }
   bool palace = sid > 0.5 && sid < 1.5 && vUV.x < -5000.0;   // the Louvre's own carving (louvre())
   bool carved = sid > 0.5 && sid < 1.5 && vUV.x < -900.0 && vUV.x > -5000.0; if (carved) { lmFace(n, gx_, gy_, ux_, uy_, bend_); lr_look(vColour.rgb, n, v, gx_, gy_, ux_, uy_, m, lean); kind = 1; }   // ... and the carved one of paris_louvre_rich.hpp

@@ -12,6 +12,7 @@ SHDC = os.environ.get('SOKOL_SHDC', os.path.expanduser('~/sokol-tools/bin/sokol-
 CPP = 'clang' if shutil.which('clang') else 'gcc'
 VAR = PORT + '/engine/shaders/variants'; OUT = PORT + '/build/shaders'; CACHE = OUT + '/cache'
 VERSION = '9'
+SELF = hashlib.sha1(open(os.path.abspath(__file__), 'rb').read()).hexdigest()[:12]
 MODES = set('blend_mix blend_add blend_mul cull_back cull_front cull_disabled depth_draw_always depth_draw_never depth_draw_opaque depth_test_disabled unshaded fog_disabled shadows_disabled ambient_light_disabled diffuse_lambert specular_disabled'.split())
 
 # the block every shader shares (render.cpp struct Frame)
@@ -52,8 +53,11 @@ def tuned(text, f):
         if not n and f.endswith('inc'): print('tune: no constant %s in %s' % (c, os.path.basename(f)))
     return text
 
-def expand(s, base):
-    return re.sub(r'^[ \t]*#include[ \t]+"([^"]+)".*$', lambda m: (lambda f: expand(tuned(open(f).read(), f), os.path.dirname(f)))(res(m[1], base)), strip(s), flags=re.M)
+OPENED = {}   # (a file is read, stripped and tuned once a process, not once a variant)
+def opened(f):
+    if f not in OPENED: OPENED[f] = expand(tuned(open(f).read(), f), os.path.dirname(f))
+    return OPENED[f]
+def expand(s, base): return re.sub(r'^[ \t]*#include[ \t]+"([^"]+)".*$', lambda m: opened(res(m[1], base)), strip(s), flags=re.M)
 def preprocess(s):
     r = subprocess.run([CPP, '-E', '-P', '-undef', '-x', 'c', '-w', '-'], input=s, capture_output=True, text=True)
     if r.returncode: raise Exception('preprocess: ' + r.stderr[:400])
@@ -96,9 +100,13 @@ def traced(code):
     """scene shaders see the light's functions, right after shader_type and render_mode"""
     i = code.rfind('render_mode'); i = code.find(';', i if i >= 0 else code.find('shader_type')) + 1
     return code[:i] + '\n#define TRACED 1\n#include "res://shaders/port/traced.gdshaderinc"\n' + code[i:] + ('\n#ifndef TRACED_DONE\nconst int b_plain = 1;\n#endif\n')
-def translate(code):
+# what light falls on a surface never decides its shape: in a shadow these say nothing, and all they call goes
+LIGHTS = set('tr_lit tr_ambient tr_street tr_lamps tr_hitLight tr_mirror tr_air tr_pane tr_behind tr_window tr_sunSeen tr_face tr_probeAt tr_sheet tr_room tr_skyAt tr_skyDome'.split())
+def whole_text(code):
     src = expand(code, PORT + '/shaders')
-    if 'shader_type spatial' in ' '.join(src.split()): src = expand(traced(src), PORT + '/shaders')
+    return expand(traced(src), PORT + '/shaders') if 'shader_type spatial' in ' '.join(src.split()) else src
+def translate(src):
+    """src: a shader with all it includes (whole_text)"""
     src = preprocess(src)
     for a, b in RENAME.items(): src = re.sub(r'\b%s\b' % a, b, src)
     # what the engine may draw without the holes (render.cpp, Cuts): `const vec4 ENGINE_CUT_x = vec4(attribute * 4 + component, modulus or 0, lo, hi)`: triangles whose value lies there keep the whole shader; `const float ENGINE_UP = 1.0`: all face up
@@ -127,7 +135,10 @@ def translate(code):
     if [x for x in stencil if not (x in ('read', 'write') or x.isdigit() or x.startswith('compare_'))]: raise Bad('stencil_mode ' + str(stencil))
     if SHADOW:   # only its shape: the fragment stage goes unless it cuts holes
         def body_(): return ' '.join(b for n in fns for _, _, _, b in fns[n])
+        for n in LIGHTS & set(fns): fns[n] = [(k, n, h, b if h.startswith('void') else 'return %s(0.0);' % h.split()[0]) for k, _, h, b in fns[n]]
+        k, n, h, b = fns['fragment'][0]; fns['fragment'] = [(k, n, h, b.split('ENGINE_SHAPE_DONE;')[0])]   # (the mark: its holes are cut by here)
         if 'discard' not in body_() and 'ALPHA_SCISSOR_THRESHOLD' not in body_(): fns['fragment'] = [('fn', 'fragment', 'void fragment()', ' ')]
+    else: fns['fragment'] = [(k, n, h, b.replace('ENGINE_SHAPE_DONE;', '')) for k, n, h, b in fns['fragment']]
     def reach(root):
         seen, todo = [], [root] if root in fns else []
         while todo:
@@ -280,27 +291,35 @@ def yaml_glsl(txt, slang):
             elif v: e[k] = v
     flush(); return r
 
+def bound(refl, y):
+    """the reflection without what the compiler found unused"""
+    ub, vi, sm = ({str(k) for k in y[x]} for x in ('ubs', 'views', 'smps'))
+    return dict(refl, ubs=[u for u in refl['ubs'] if str(u['slot']) in ub], texs=[t for t in refl['texs'] if t['view'] in vi], smps=[t for t in refl['smps'] if str(t['slot']) in sm])
 def bake(key, code, slangs, verbose):
     global SKIN, SHADOW, WHOLE
     WHOLE = '#define ENGINE_WHOLE' in code
     SHADOW = '#define ENGINE_SHADOW' in code
     SKIN = '#define ENGINE_SKIN' in code
-    glsl, refl = translate(code); glsl = '@module m\n' * 0 + glsl
-    h = hashlib.sha1((VERSION + glsl).encode()).hexdigest()[:20]; out = {}
+    src = whole_text(code); told = '%s/src-%s.json' % (CACHE, hashlib.sha1((SELF + ' %d%d%d ' % (WHOLE, SHADOW, SKIN) + src).encode()).hexdigest()[:20])   # nothing in it changed: nothing is translated
+    if os.path.exists(told) and all(os.path.exists('%s/%s-%s.json' % (CACHE, json.load(open(told))['h'], sl)) for sl in slangs): q = json.load(open(told)); glsl, refl, h = '', q['refl'], q['h']
+    else: glsl, refl = translate(src); h = hashlib.sha1((VERSION + glsl).encode()).hexdigest()[:20]
+    out = {}
     for sl in slangs:
         cf_ = '%s/%s-%s.json' % (CACHE, h, sl)
-        if os.path.exists(cf_): out[sl] = json.load(open(cf_)); out[sl].update(refl, key=key); continue
+        if os.path.exists(cf_): out[sl] = json.load(open(cf_)); out[sl].update(bound(refl, out[sl]['y']), key=key); continue
         with tempfile.TemporaryDirectory() as td:
             open(td + '/s.glsl', 'w').write(glsl)
             r = subprocess.run([SHDC, '-i', td + '/s.glsl', '-o', td + '/o', '-l', sl, '-f', 'bare_yaml'], capture_output=True, text=True)
             if r.returncode or not os.path.exists(td + '/o_reflection.yaml'):
                 open('%s/fail-%s.glsl' % (OUT, key), 'w').write(glsl); raise Bad((r.stdout + r.stderr).replace(td, '')[:1500])
             y = yaml_glsl(open(td + '/o_reflection.yaml').read(), sl)
+            refl = bound(refl, y)
             for u in refl['ubs']:
                 if str(u['size']) != y['ubs'][u['slot']]['size']: raise Bad('block size %s, shdc has %s' % (u, y['ubs'][u['slot']]['size']))
             ext = '.metal' if 'metal' in sl else '.wgsl' if sl == 'wgsl' else '.glsl'
             d = dict(vs=open('%s/o_p_%s_vertex%s' % (td, sl, ext)).read(), fs=open('%s/o_p_%s_fragment%s' % (td, sl, ext)).read(), y=y)
         t_ = '%s.%d' % (cf_, os.getpid()); json.dump(d, open(t_, 'w')); os.replace(t_, cf_); d = dict(d); d.update(refl, key=key); out[sl] = d
+    if glsl: t_ = '%s.%d' % (told, os.getpid()); json.dump(dict(h=h, refl=refl), open(t_, 'w')); os.replace(t_, told)
     return out
 def job(a):
     try: return a[0], bake(*a), None
@@ -315,7 +334,7 @@ def main():
         if f[:-9] != k: print('note: %s is keyed %s' % (f, k))
         jobs.append((k, code, slangs, a.v))
     bundles = {s: [] for s in slangs}; bad = 0
-    with cf.ProcessPoolExecutor(max(1, min(len(jobs), 8 if sys.platform == 'darwin' else os.cpu_count()))) as ex:
+    with cf.ProcessPoolExecutor(max(1, min(len(jobs), int(os.environ.get('J', 4 if sys.platform == 'darwin' else os.cpu_count()))))) as ex:
         for k, o, err in ex.map(job, jobs):
             if err: bad += 1; print('FAIL %s %s\n     %s' % (k, ' '.join(open('%s/%s.gdshader' % (VAR, k)).read().split())[:150], err)); continue
             for s in slangs: bundles[s].append(o[s])

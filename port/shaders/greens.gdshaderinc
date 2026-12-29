@@ -13,7 +13,7 @@ void vertex() {
   vP = vec4(q.xyz, VERTEX.y); vN = mat3(w) * NORMAL; POSITION = PROJECTION_MATRIX * VIEW_MATRIX * bjs_F * vec4(q.xyz, 1.0);
 }
 void fragment() {
-  vec3 at = vec3(vA.xy, vA.z); vec4 c = texture(grC, at); bool leaf = vA.w > 0.5; if (leaf && c.a < 0.42) discard; vec4 r = texture(grN, at);
+  vec3 at = vec3(vA.xy, vA.z); vec4 c = texture(grC, at); bool leaf = vA.w > 0.5; if (leaf && c.a < 0.42) discard; ENGINE_SHAPE_DONE; vec4 r = texture(grN, at);
   vec3 v = normalize(tr_eye - vP.xyz), ng = normalize(vN); if (dot(ng, v) < 0.0) ng = -ng;
   vec3 dx = dFdx(vP.xyz), dy = dFdy(vP.xyz); vec2 ux = dFdx(vA.xy), uy = dFdy(vA.xy); vec3 a = cross(dy, ng), b = cross(ng, dx), T = a * ux.x + b * uy.x, B = a * ux.y + b * uy.y; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); vec2 h = r.xy * 2.0 - 1.0;
   vec3 n = normalize(ng + (T * h.x - B * h.y) * k * (leaf ? 0.6 : 0.9)); TrMat m = tr_mat(c.rgb * vC, clamp(r.z, 0.25, 0.95)); m.ao = r.w * (leaf ? mix(0.6, 1.0, smoothstep(0.0, 0.3, vP.w)) : mix(0.7, 1.0, smoothstep(0.0, 0.08, vP.w)));

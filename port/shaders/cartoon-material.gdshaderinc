@@ -801,6 +801,7 @@ void fragment() {
       if (bayer4(FRAGCOORD.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
     }
   }
+  ENGINE_SHAPE_DONE;
   // a surface a builder asked for, in any static material; the automatic pale-stone look only on the monuments
   vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface, gEmit, gBump) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
   // a carved surface's own bent normal (the LOUVRE), for the smooth share of the sun and the sky only: the banded step stays

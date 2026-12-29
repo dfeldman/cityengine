@@ -568,6 +568,7 @@ void fragment() {
   // 3.0.6 = a ROOF surface drawn procedurally (roofs.ts ROOF_KIND_*): zinc, slate, tile, flat. It samples the wall page like kind 0.0
   float roofK = kindRaw > 2.5 ? kindRaw - 2.0 : 0.0;
   float kindInt = kindRaw > 2.5 ? 0.0 : kindRaw;
+#ifndef ENGINE_SHADOW   // (a shadow only needs the rails' holes)
   bool curtain = false;   // a glass wall in one piece (geo/buildings.hpp curtainWall): glass.gdshaderinc draws it; half a kind above the wall's, the glass tint beyond that
 #if GRASS_AREAS == 0 && PLAZA_AREAS == 0 && PAGE_ARRAY == 0
   curtain = flatGround < 0.5 && kindRaw < 0.5 && kindV > 0.4999; if (curtain) kindV -= 0.5;
@@ -659,6 +660,7 @@ void fragment() {
   }
 #endif
 #endif
+#endif
   // 2 = a wrought-iron RAIL (BUGS.md #23): uv.x metres along it, uv.y 0 at its foot to 1 at its top. The
   // openwork is cut here, not modelled: a top and bottom rail, bars every 11 cm, and a band of rings at
   // mid-height, each antialiased by its own screen size — a bar thinner than a pixel coverage-fades and is
@@ -687,8 +689,11 @@ void fragment() {
 #ifndef ENGINE_WHOLE
     if (cover_l < 0.5) discard;
 #endif
+#ifndef ENGINE_SHADOW
     albedo = vec4(1.0, 1.0, 1.0, 1.0);
+#endif
   }
+  ENGINE_SHAPE_DONE;
 
   vec3 n = normalize(vNormal);
   vec3 view = normalize(vWorld - eye);

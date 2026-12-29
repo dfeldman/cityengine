@@ -283,6 +283,9 @@ void fragment() {
   float ltFw = length(fwidth(vRel.xz));
   float ltGloss = 0.0;
 #endif
+#if TRAIL == 0
+  ENGINE_SHAPE_DONE;
+#endif
 #if ROAD_DETAIL > 0
   float polish = 0.0, gloss = 0.0;
   // (derivatives here, in uniform flow, for the lines drawn inside branches below)
@@ -320,6 +323,7 @@ void fragment() {
     gk *= 1.0 + 0.4 * tVerge;
 #endif
   }
+  ENGINE_SHAPE_DONE;
 
 #endif
 #if COBBLE > 0
