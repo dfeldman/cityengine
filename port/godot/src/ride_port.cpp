@@ -1360,7 +1360,7 @@ static void memAttrib(RidePort::Impl& m) {
     step("g.bayCache", [&] { c.bayCache.clear(); });
     step("g.j6", [&] { geo::j6(c) = geo::J6State(); });
     step("g.index", [&] { c.index = geo::Json(); });
-    step("g.terrain", [&] { c.terrain.reset(); c.pt = geo::PackedTerrain(); c.wallGround.reset(); c.waterWalls.reset(); });
+    step("g.terrain", [&] { c.terrain.reset(); c.pt = geo::PackedTerrain(); c.rules.clear(); });
     step("g.grade", [&] { c.grade = geo::StreetGrade(); c.gradeIn = decltype(c.gradeIn)(); c.gradeRefs = decltype(c.gradeRefs)(); });
     step("g.water", [&] { c.water.clear(); c.quayWalls.clear(); c.waterRings.clear(); });
     step("g.tiles", [&] { c.edgesIn = decltype(c.edgesIn)(); c.nodes = decltype(c.nodes)(); c.buildingsIn = decltype(c.buildingsIn)(); c.areasIn = decltype(c.areasIn)(); c.pointsIn = decltype(c.pointsIn)(); c.nodesIn = decltype(c.nodesIn)(); c.own.clear(); c.outlines = decltype(c.outlines)(); });
@@ -1388,7 +1388,7 @@ static void memAttrib(RidePort::Impl& m) {
     step((p + "buildingsIn").c_str(), [&] { cd->buildingsIn.clear(); });
     step((p + "tiles").c_str(), [&] { std::vector<geo::TileData>().swap(cd->tiles); });
     step((p + "edgesIn").c_str(), [&] { cd->edgesIn.clear(); });
-    step((p + "terrain").c_str(), [&] { cd->terrain.reset(); cd->wallGround.reset(); });
+    step((p + "terrain").c_str(), [&] { cd->terrain.reset(); cd->rules.clear(); });
     step((p + "grade").c_str(), [&] { cd->grade = geo::StreetGrade(); cd->gradeIn.clear(); cd->gradeRefs.clear(); cd->edgeBuckets.clear(); cd->edgeSeen.clear(); });
     step((p + "index").c_str(), [&] { cd->index = geo::Json(); cd->profile = geo::profile::none(); });
   }

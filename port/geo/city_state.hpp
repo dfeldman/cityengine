@@ -20,6 +20,7 @@
 #include "city_data.hpp"
 #include "garden_tiles.hpp"
 #include "grade.hpp"
+#include "ground_rules.hpp"
 #include "jsnum.hpp"
 #include "json.hpp"
 #include "package.hpp"
@@ -37,17 +38,11 @@ namespace geo {
 constexpr double CITY_TILE_M = 200;                // tiles.ts:25 TILE
 TUNE(bool, GRADE_FORGETS, true);               // city.ts:100
 TUNE(double, BRIDGE_TREE_PAD, 4);              // city.ts:7329
-TUNE(double, RIVER_LIFT, 0.2);                 // city.ts:7354
-TUNE(double, RIVER_CLAMP, 0.3);                // city.ts:7356 (null: off)
-TUNE(double, WATER_WALL_STEP, 4);              // city.ts:7358
 TUNE(double, WT_WALL_FACE_RAISE, 0.6);         // city.ts:7364
 TUNE(bool, FLUSH_FOOT_RAMPS, true);            // city.ts:7408
 TUNE(double, FLUSH_FOOT_DH, 0.4);
 TUNE(double, LID_FLUSH_PAD, 15); TUNE(double, LID_FLUSH_DH, 0.3);  // city.ts:7406
 TUNE(bool, LID_FLUSH_RAMPS, true);
-TUNE(double, WATER_WALL_LAND, 30);             // city.ts:7424
-TUNE(double, POND, 8000); TUNE(double, POND_DROP, 0.3);     // package.ts:558-561
-TUNE(double, WATER_JOIN_STEP, 2);              // package.ts:595
 
 // ---- insertion-ordered containers (JS Map / Set) ----
 template <class K, class V>
@@ -95,12 +90,6 @@ struct OSet {
 };
 
 // ---- small geometry (bridge-structures.ts:353,484; bridge-axis.ts:4,77; city.ts:7333; tiles.ts:188) ----
-inline bool insideEO(const std::vector<XZ>& r, double x, double z) {  // bridge-structures.ts:353 inside
-  bool o = false;
-  for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++)
-    if ((r[i].z > z) != (r[j].z > z) && x < ((r[j].x - r[i].x) * (z - r[i].z)) / (r[j].z - r[i].z) + r[i].x) o = !o;
-  return o;
-}
 inline bool inOutline(const std::vector<XZ>& ring, double x, double z, double pad = 1) {  // bridge-structures.ts:484
   if (insideEO(ring, x, z)) return true;
   for (size_t i = 0, j = ring.size() - 1; i < ring.size(); j = i++) {
@@ -191,87 +180,6 @@ inline bool steeperThanWall(const PackedEdge& e) {  // package.ts:549
 }
 inline bool isRaised(const PackedEdge& e) { return e.bridge || e.ramp; }  // package.ts:521
 
-// ---- package.ts water: waterLevels (600), watermask.ts waterLookup (130) ----
-struct WaterBody { Flat ring; std::vector<Flat> holes; std::optional<double> level; bool river = false, sea = false; };
-inline double ringArea(const Flat& r) {  // package.ts:562
-  double a = 0;
-  for (size_t i = 0; i < r.size(); i += 2) { const size_t j = (i + 2) % r.size(); a += r[i] * r[j + 1] - r[j] * r[i + 1]; }
-  return std::fabs(a / 2);
-}
-inline std::vector<double> waterLevels(const std::vector<WaterBody>& water, const std::function<double(double, double)>& heightAt, double drop, std::optional<double> seaLevel = std::nullopt) {
-  std::vector<double> own;
-  for (const auto& a : water) {
-    double lv = INFINITY;
-    for (size_t i = 0; i < a.ring.size(); i += 2) lv = jsMin(lv, heightAt(a.ring[i], a.ring[i + 1]));
-    own.push_back(lv);
-  }
-  std::vector<int> parent(water.size());
-  for (size_t i = 0; i < parent.size(); i++) parent[i] = (int)i;
-  std::function<int(int)> find = [&](int i) { return parent[i] == i ? i : (parent[i] = find(parent[i])); };
-  const double CELL = 3;
-  auto joins = [&](int a, int b) { return water[a].level || water[b].level || water[a].sea || water[b].sea || std::fabs(own[a] - own[b]) < WATER_JOIN_STEP; };
-  std::map<std::pair<long long, long long>, std::vector<int>> grid;
-  for (size_t k = 0; k < water.size(); k++) {
-    const Flat& ring = water[k].ring;
-    for (size_t i = 0; i < ring.size(); i += 2) {
-      const long long gx = (long long)std::floor(ring[i] / CELL), gz = (long long)std::floor(ring[i + 1] / CELL);
-      for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-        auto it = grid.find({gx + dx, gz + dz});
-        if (it == grid.end()) continue;
-        for (int o : it->second) if (o != (int)k && joins(o, (int)k)) parent[find(o)] = find((int)k);
-      }
-      auto& list = grid[{gx, gz}];
-      if (std::find(list.begin(), list.end(), (int)k) == list.end()) list.push_back((int)k);
-    }
-  }
-  std::map<int, double> low, size;
-  for (size_t k = 0; k < own.size(); k++) { const int r = find((int)k); auto it = low.find(r); low[r] = it == low.end() ? jsMin(INFINITY, own[k]) : jsMin(it->second, own[k]); }
-  for (size_t k = 0; k < water.size(); k++) { const int r = find((int)k); size[r] += ringArea(water[k].ring); }
-  bool riverKnown = false;
-  for (const auto& a : water) if (a.level) riverKnown = true;
-  for (auto& kv : low) kv.second = kv.second - (riverKnown || size[kv.first] < POND ? jsMin(drop, POND_DROP) : drop);
-  for (size_t k = 0; k < water.size(); k++) if (water[k].level) low[find((int)k)] = *water[k].level;
-  std::set<int> salt;
-  if (seaLevel) for (size_t k = 0; k < water.size(); k++) if (water[k].sea) salt.insert(find((int)k));
-  std::vector<double> out;
-  for (size_t k = 0; k < own.size(); k++) out.push_back(salt.count(find((int)k)) ? *seaLevel : low[find((int)k)]);
-  return out;
-}
-// watermask.ts:130 — the lowest level among the bodies holding (x, z), or nullopt (the cell index is only a broad phase; same answers)
-struct WetBody { std::vector<XZ> ring; std::vector<std::vector<XZ>> holes; double x0, x1, z0, z1, level; };
-/** insideEO, asked often of a long ring: the edges filed by the bands of z they cross, so a point meets only those of its own band. The same answer to the bit. */
-struct BandRing {
-  std::vector<XZ> r; std::vector<std::vector<uint32_t>> bands; double z0 = 0, k = 0;
-  explicit BandRing(std::vector<XZ> ring) : r(std::move(ring)) {
-    constexpr size_t EDGES_A_BAND = 2, BANDS_MAX = 4096; if (r.size() < 24) return;
-    double a = r[0].z, b = a; for (const XZ& p : r) { a = std::min(a, p.z); b = std::max(b, p.z); } if (!(b > a)) return;
-    bands.resize(std::min(BANDS_MAX, r.size() / EDGES_A_BAND)); z0 = a; k = (double)bands.size() / (b - a);
-    for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) for (size_t q = band(std::min(r[i].z, r[j].z)), e = band(std::max(r[i].z, r[j].z)); q <= e; q++) bands[q].push_back((uint32_t)i);
-  }
-  size_t band(double z) const { return (size_t)std::min(std::max((z - z0) * k, 0.0), (double)bands.size() - 1); }
-  bool inside(double x, double z) const {
-    if (bands.empty()) return !r.empty() && insideEO(r, x, z); bool o = false;
-    for (const uint32_t i : bands[band(z)]) { const XZ &a = r[i], &b = r[i ? i - 1 : r.size() - 1]; if ((a.z > z) != (b.z > z) && x < ((b.x - a.x) * (z - a.z)) / (b.z - a.z) + a.x) o = !o; }
-    return o;
-  }
-};
-inline std::function<std::optional<double>(double, double)> waterLookup(std::vector<WetBody> bodies) {
-  struct Banded { BandRing ring; std::vector<BandRing> holes; double x0, x1, z0, z1, level; };
-  auto B = std::make_shared<std::vector<Banded>>();
-  for (WetBody& w : bodies) { std::vector<BandRing> hs; for (auto& h : w.holes) hs.emplace_back(std::move(h)); B->push_back({BandRing(std::move(w.ring)), std::move(hs), w.x0, w.x1, w.z0, w.z1, w.level}); }
-  return [B](double x, double z) -> std::optional<double> {
-    std::optional<double> lv;
-    for (const Banded& w : *B) {
-      if (x < w.x0 || x > w.x1 || z < w.z0 || z > w.z1) continue;
-      if (!w.ring.inside(x, z)) continue;
-      bool holed = false;
-      for (const BandRing& h : w.holes) if (h.inside(x, z)) { holed = true; break; }
-      if (!holed) lv = !lv || w.level < *lv ? std::optional<double>(w.level) : lv;
-    }
-    return lv;
-  };
-}
-
 // ---- the junctions and outlines City.ingest files (city.ts:2085-2430) ----
 struct Arm { double ux = 0, uz = 0, half = 0; bool foot = false; std::string surface; bool raised = false; double edgeId = 0;  bool arrives = true; };  // arrives (port-only): traffic comes in along it (signal_heads.hpp)
 struct Junction { XZ at{}; double radius = 0, walk = 0; int edges = 0; std::vector<Arm> arms; bool park = false; };
@@ -283,7 +191,6 @@ struct LidOutline { double id = 0; std::vector<XZ> ring; double x0 = 0, x1 = 0, 
 struct TramSeg { double ax, az, bx, bz; bool cable; };
 struct TrackSeg { double ax, az, bx, bz; };
 struct AreaIn : TileArea { std::optional<std::array<double, 3>> tint; };  // city.ts:2545 areasIn (+ retypeAreas' tint)
-struct Retype { std::string from, to; std::optional<std::array<double, 3>> tint; std::vector<double> ring; };
 
 inline std::vector<std::string> splitKey(const std::string& k) {
   std::vector<std::string> out;
@@ -304,18 +211,9 @@ class City {
   std::unique_ptr<Terrain> terrain;
   StreetGrade grade;
   std::vector<QuayWall> quayWalls;
-  /** (port) the unmapped walls of each tile held (step_walls.hpp), and the ground read beside them */
-  std::map<std::string, std::vector<QuayWall>> stepWalls; std::unique_ptr<WallGround> stepGround;
-  void fileStepWalls(const std::string& k, std::vector<QuayWall> w) {
-    if (!WG_ON) return; const auto it = stepWalls.find(k); if (w.empty() && it == stepWalls.end()) return;
-    if (w.empty()) stepWalls.erase(it); else stepWalls[k] = std::move(w);
-    std::vector<QuayWall> all; for (auto& q : stepWalls) all.insert(all.end(), q.second.begin(), q.second.end());
-    auto g = std::make_unique<WallGround>(all); wallGround->more = all.empty() ? nullptr : g.get(); stepGround = std::move(g); terrain->invalidateHeights();
-  }
-  std::unique_ptr<WallGround> wallGround, waterWalls;
+  GroundRules rules;                                  // all that shapes the terrain besides its posts (ground_rules.hpp): the same in every terrain
   std::vector<WaterBody> water;                       // pkg.water = wholeWater(pkg)
-  std::set<std::string> off;                          // omit(): sections to leave out ('grade' is read here)
-  std::vector<Retype> retypes;                        // city.ts:2753
+  std::set<std::string> off;                          // omit(): sections to leave out
   std::map<double, std::map<std::array<double, 3>, std::shared_ptr<void>>> bayCache;   // (the port keeps each piece's own: BAYS_BY_PIECE)   // city.ts:2155 bayCache, keyed by edge id: SHARED by every piece of a split way, across tiles (type-erased: city_roads.hpp)
   // city.ts:2138,2278: what the game / landmarks set (empty on a fresh City, as in the tile-section golden)
   struct PavedGround { std::vector<XZ> ring; double x0 = 0, x1 = 0, z0 = 0, z1 = 0; };
@@ -388,13 +286,7 @@ class City {
     // adapt.ts:32 adaptIndex: the sea's surface in the code frame, sea = -datumMsl (the bake writes datumMsl only for a city with a sea)
     if (index["sea"].type != Json::Num && index["datumMsl"].type == Json::Num) { Json s; s.type = Json::Num; s.n = -index["datumMsl"].n; index.o.emplace_back("sea", std::move(s)); }
     if (index["origin"].type == Json::Obj) proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
-    for (const Json& a : index["legacy"]["water"].a) {  // adaptIndex: water = legacy.water
-      WaterBody w; for (const Json& v : a["ring"].a) w.ring.push_back(v.n);
-      for (const Json& h : a["holes"].a) { Flat f; for (const Json& v : h.a) f.push_back(v.n); w.holes.push_back(f); }
-      if (a["level"].type == Json::Num) w.level = a["level"].n;
-      w.river = a["river"].type == Json::Bool && a["river"].b; w.sea = a["sea"].type == Json::Bool && a["sea"].b;
-      water.push_back(std::move(w));
-    }
+    water = waterBodies(index); quayWalls = quayWallsOf(index);
     bool hasT = false;
     if (index["terrain"].type == Json::Obj) {
       const Json& g = index["terrain"];
@@ -409,59 +301,8 @@ class City {
     }
     // city.ts:2559 (Babylon: groundLayerMaterial, setPavementStyle — nothing to port)
     terrain.reset(new Terrain(hasT ? &pt : nullptr, TILE));
-    terrain->setGrade([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : gradeAt(x, z); });
-    terrain->grass = [this](double x, double z, double raw) { return off.count("grade") ? raw : grade.grassAt(x, z, raw); };
-    terrain->setOpen([this](double x, double z, double raw) { return off.count("grade") ? raw : grade.openAt(x, z, raw); });
-    terrain->setCut([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : grade.cutAt(x, z); });
-    if (!v3dir.empty()) terrain->setPlaza(surfaces::plazas(v3dir));
-    if (squares::ON) {      // (port) square_smooth.hpp
-      auto f = std::make_unique<squares::Field>(); Terrain* t = terrain.get(); f->paved = [this](double x, double z) { return pavedAt(x, z); }; f->step = [t](double x, double z) { return t->stepAt(x, z); };
-      f->look = [t](double x, double z, double& off, double& raw) { bool s = false; raw = t->rawHeightAt(x, z); off = t->heightBase(x, z, s) - raw; return s; }; terrain->squares = std::move(f); }
-    if (proj) {
-      terrain->setTweaks(prepareTweaks(profile->ground.tweaks, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
-      for (const profile::RetypeArea& r : profile->ground.retypes) {  // city.ts:2576
-        Retype t; t.from = r.from; t.to = r.to; t.tint = r.tint;
-        for (const LatLon& ll : r.ring) { const Point q = proj->toLocal(ll); t.ring.push_back(q.x); t.ring.push_back(q.z); }
-        retypes.push_back(std::move(t));
-      }
-    }
-    for (const Json& w : index["legacy"]["quayWalls"].a) {
-      QuayWall q; q.ax = w["ax"].n; q.az = w["az"].n; q.bx = w["bx"].n; q.bz = w["bz"].n; q.top = w["top"].num(0); q.low = w["low"].num(0); q.cap = w["cap"].num(0);
-      if (w["parapet"].type == Json::Num) q.parapet = w["parapet"].n;
-      quayWalls.push_back(q);
-    }
-    if (WG_ON) { wallGround.reset(new WallGround(quayWalls)); if (!quayWalls.empty() || stepwall::on()) terrain->setWalls(wallGround.get()); }   // (port: also with none mapped, for step_walls.hpp)
     if (!stepwall::mapped()) stepwall::setup(index, profile->traits.quays);
-    if (!quayWalls.empty()) waterWalls.reset(new WallGround(quayWalls, WATER_WALL_LAND));
-    // game.ts:655 the sandy beaches' coastline and the beach face it gives the ground (the elevation data has the sand 3 m over the sea at the waterline),
-    // and the seabed off those beaches held under the sea (game.ts:662 seaShore: beach-surf.ts seaClamp, the data's offshore sandbars)
-    if (auto ramp = upper::with(shoreland::fromIndex(index).all, v3dir, index["id"].type == Json::Str ? index["id"].s : "")) terrain->setShore(std::move(ramp));  // (shore_land.hpp: and the dry land over the sea)
-    // RIVER_CLAMP (city.ts:2592): inside a river's outline the ground is held RIVER_CLAMP under the sheet, except on a quay wall's land side
-    {
-      std::vector<size_t> riv;
-      for (size_t i = 0; i < water.size(); i++) if (water[i].river) riv.push_back(i);
-      if (!riv.empty()) {
-        const auto lv = waterLevels(water, [this](double x, double z) { return terrain->heightAt(x, z); }, profile->water.riverDrop);
-        std::vector<WetBody> bodies;
-        for (size_t i : riv) {
-          const WaterBody& a = water[i];
-          WetBody b; for (size_t k = 0; k < a.ring.size(); k += 2) b.ring.push_back({a.ring[k], a.ring[k + 1]});
-          b.x0 = INFINITY; b.x1 = -INFINITY; b.z0 = INFINITY; b.z1 = -INFINITY;
-          for (const XZ& q : b.ring) { b.x0 = std::min(b.x0, q.x); b.x1 = std::max(b.x1, q.x); b.z0 = std::min(b.z0, q.z); b.z1 = std::max(b.z1, q.z); }
-          for (const Flat& h : a.holes) b.holes.push_back(unpackPoints_(h));
-          b.level = (a.level ? *a.level : lv[i]) + 0.03 + RIVER_LIFT - RIVER_CLAMP;
-          bodies.push_back(std::move(b));
-        }
-        auto look = waterLookup(std::move(bodies));
-        WallGround* W = waterWalls.get();
-        terrain->setRiver([look, W](double x, double z, double h) {
-          const auto top = look(x, z);
-          if (!top || h <= *top) return h;
-          if (W && W->signed_(x, z, WATER_WALL_STEP).value_or(-1) > 0) return h;
-          return *top;
-        });
-      }
-    }
+    rules.setup(*terrain, grade, index, *profile, proj, v3dir);
     // distantGround, distantSea, groundOccluder: Babylon meshes (J10 / render side)
     terrain->onTile = nullptr;
   }
@@ -475,11 +316,11 @@ class City {
   bool has(const std::string& k) const { return ingested.has(k) && !light.has(k); }
 
   // city.ts:2629 fileGrade / fileTileGrade / forgetTileGrade
-  void fileGrade(const PackedEdge& e) { if (grade.add(e)) terrain->invalidateHeights(); }
+  void fileGrade(const PackedEdge& e) { grade.add(e); }
   void fileTileGrade(const TileData& t) {
     std::vector<double> ids;
     for (const PackedEdge& e : t.edges) {
-      if (!onSurface(e) || onModelLevel(e)) continue;
+      if (!rules.levels(e)) continue;
       fileGrade(e);
       if (!GRADE_FORGETS) continue;
       ids.push_back(e.id);
@@ -492,35 +333,21 @@ class City {
     if (!ids) return;
     const std::vector<double> mine = *ids;
     gradeIn.erase(k);
-    bool gone = false;
     std::unordered_set<double> dead;   // (they leave together: one erase of an OMap goes over all of it)
     for (double id : mine) {
       if (dead.count(id)) continue;
       const int n = (gradeRefs.has(id) ? gradeRefs.at(id) : 1) - 1;
       if (n > 0) { gradeRefs.set(id, n); continue; }
       dead.insert(id);
-      if (grade.remove(id)) gone = true;
+      grade.remove(id);
     }
     if (!dead.empty()) gradeRefs.eraseIf([&](double id) { return dead.count(id) > 0; });
-    if (gone) terrain->invalidateHeights();
   }
 
   std::optional<double> gradeAt(double x, double z) { return grade.at(x, z); }       // city.ts:2757
   std::optional<double> deckAt(double x, double z) { return grade.deckAt(x, z); }    // city.ts:2759
 
-  // city.ts:2113 onModelLevel
-  bool onModelLevel(const PackedEdge& e) {
-    if (!e.foot) return false;
-    if (!onModelTestSet) { onModelTestSet = true; onModelTest = proj ? ride::modelLevelAt(profile->ground.modelWalks, *proj) : nullptr; }
-    if (!onModelTest) return false;
-    if (auto* v = onModelCache.find(e.id)) return *v;
-    const auto ps = unpackPoints(e.points);
-    size_t n = 0;
-    for (const XZ& q : ps) if (onModelTest(q.x, q.z)) n++;
-    const bool v = n * 2 >= ps.size();
-    onModelCache.set(e.id, v);
-    return v;
-  }
+  bool onModelLevel(const PackedEdge& e) { return rules.onModelLevel(e); }  // city.ts:2113
 
   // city.ts:2343 flushRamp
   bool flushRamp(const PackedEdge& e, bool nearLid) {
@@ -540,17 +367,11 @@ class City {
 
   // city.ts:2781 ingest (the tile is mutated, as the TS does: retypes, addRailDecks)
   void ingest(TileData& t) {
-    for (const Retype& r : retypes) {
-      for (TileArea& a : t.areas) {
-        if (a.kind != r.from) continue;
-        const auto p = unpackPoints(a.ring);
-        double x = 0, z = 0;
-        for (const XZ& q : p) { x += q.x; z += q.z; }
-        if (!p.empty() && inRing(r.ring, x / p.size(), z / p.size())) {
-          a.kind = r.to; a.level.reset();
-          if (r.tint) { retintOf[&a] = *r.tint; a.surface.reset(); }
-        }
-      }
+    std::shared_ptr<const PavedTile> paved = t.paving;
+    if (!paved) { const auto [tx, tz] = keyTile(t.key); paved = rules.paved(t, tx, tz); }
+    for (TileArea& a : t.areas) if (const Retype* r = rules.retypeOf(a)) {
+      a.kind = r->to; a.level.reset();
+      if (r->tint) { retintOf[&a] = *r->tint; a.surface.reset(); }
     }
     auto areasOf = [&]() {
       std::vector<AreaIn> v;
@@ -561,9 +382,9 @@ class City {
     if (light.has(t.key)) {
       light.erase(t.key);
       const auto [tx, tz] = keyTile(t.key);
-      terrain->addTile(tx, tz, t.terrain); fileStepWalls(t.key, stepwall::find(t));
+      rules.land(tx, tz, t);
       buildingsIn.set(t.key, t.buildings);
-      areasIn.set(t.key, areasOf());
+      areasIn.set(t.key, areasOf()); { const auto [tx, tz] = keyTile(t.key); rules.lay(tx, tz, paved); }
       if (!t.courts.empty()) courtsIn.set(t.key, t.courts);
       fileTileGrade(t);
       return;
@@ -575,7 +396,7 @@ class City {
     if (profile->traits.quays) addRailDecks(t);
     {
       const auto [tx, tz] = keyTile(t.key);
-      terrain->addTile(tx, tz, t.terrain); fileStepWalls(t.key, stepwall::find(t));
+      rules.land(tx, tz, t);
     }
     fileTileGrade(t);
     const bool quays = profile->traits.quays;
@@ -683,7 +504,7 @@ class City {
       railSeen.add(r.id);
       for (const std::string& tk : tilesOfLine(r.points)) { railsIn.getOrAdd(tk).push_back(r); if (mine) railBuckets[r.id].push_back(tk); }
     }
-    areasIn.set(t.key, areasOf());
+    areasIn.set(t.key, areasOf()); { const auto [tx, tz] = keyTile(t.key); rules.lay(tx, tz, paved); }
     if (!t.courts.empty()) courtsIn.set(t.key, t.courts);
   }
 
@@ -700,7 +521,7 @@ class City {
   // city.ts:2756 forget — a far tile's raw data lets go; its streets, junctions and furniture stay
   void forget(const std::string& k) {
     if (!ingested.has(k) || light.has(k)) return;
-    buildingsIn.erase(k); areasIn.erase(k); courtsIn.erase(k);
+    buildingsIn.erase(k); areasIn.erase(k); courtsIn.erase(k); { const auto [tx, tz] = keyTile(k); rules.lift(tx, tz); }
     // TODO stallCache.delete(k) (J3 stallsIn)
     forgetTileGrade(k);
     light.add(k);
@@ -712,7 +533,7 @@ class City {
   void forgetDeep(const std::string& k) {
     if (!ingested.has(k)) return;
     forget(k);
-    ingested.erase(k); light.erase(k); fileStepWalls(k, {});
+    ingested.erase(k); light.erase(k); rules.fileStepWalls(k, {});
     plantingsIn.erase(k); tramsIn.erase(k); tracksIn.erase(k); litTiles.erase(k);
     auto oi = own.find(k);
     if (oi == own.end()) return;
@@ -736,7 +557,7 @@ class City {
         edgeBuckets.erase(id); edgeNodes.erase(id);
         bayCache.erase(id);
       }
-      onModelCache.eraseIf([&](double id) { return gone.count(id) > 0; }); deckWalk.eraseIf([&](double id) { return gone.count(id) > 0; });
+      rules.forgetStreets([&](double id) { return gone.count(id) > 0; }); deckWalk.eraseIf([&](double id) { return gone.count(id) > 0; });
       for (const std::string& bk : buckets) if (auto* l = edgesIn.find(bk)) l->erase(std::remove_if(l->begin(), l->end(), [&](const PackedEdge& e) { return gone.count(e.id) > 0; }), l->end());
       edgesIn.eraseIf([&](const std::string& bk) { if (!buckets.count(bk)) return false; const auto* l = edgesIn.find(bk); return l && l->empty(); });
       edgeSeen.eraseIf([&](double id) { return gone.count(id) > 0; });
@@ -826,12 +647,7 @@ class City {
     return out;
   }
 
-  /** (port) paving of the map's own, a square's or a yard's, at a place (square_smooth.hpp) */
-  bool pavedAt(double x, double z) {
-    const auto* here = areasIn.find(keyAt(x, z)); if (!here) return false; const auto in = [&](const Flat& r) { bool o = false; if (r.size() < 6) return o; for (size_t i = 0, j = r.size() - 2; i < r.size(); j = i, i += 2) if ((r[i + 1] > z) != (r[j + 1] > z) && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) o = !o; return o; };
-    for (const AreaIn& a : *here) if ((a.kind == "paved" || a.kind == "lot") && in(a.ring)) { bool hole = false; for (const Flat& h : a.holes) if (in(h)) { hole = true; break; } if (!hole) return true; }
-    return false;
-  }
+  bool pavedAt(double x, double z) const { return rules.paving.at(x, z); }   // (port) paving of the map's own, a square's or a yard's
 
   // ---- water (city.ts:2662-2750, 3405-3430) ----
   bool dryAt(double x, double z) {
@@ -1066,9 +882,6 @@ class City {
   }
 
   std::map<const TileArea*, std::array<double, 3>> retintOf;  // a retyped piece's tint, until ingest copies it to areasIn
-  bool onModelTestSet = false;
-  std::function<std::optional<double>(double, double)> onModelTest;
-  OMap<double, bool> onModelCache;
   std::optional<std::map<long long, std::vector<double>>> waterBands;
   std::optional<OMap<std::string, std::vector<QuayWall>>> wallsByTile;
 };

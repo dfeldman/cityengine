@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -103,6 +104,9 @@ inline void gradeFile(GradeCells& cells, GradeSeg* sg, double reach, bool out = 
 class StreetGrade {
  public:
   struct Hit { double h = 0; bool cut = false, below = false; };
+  /** (port) told of the box in which a street that came or went changes the levels: the heights kept there are forgotten (Terrain::changed) */
+  std::function<void(double, double, double, double)> changed;
+  void tell(const GradeSeg& g) const { if (changed) changed(std::min(g.ax, g.bx) - g.half, std::min(g.az, g.bz) - g.half, std::max(g.ax, g.bx) + g.half, std::max(g.az, g.bz) + g.half); }
 
   // grade.ts:71 File a street (idempotent by id). Bridges, tunnels and streets without heights have no corridor.
   // true when the street was filed (the levels changed: Terrain's height cache is forgotten)
@@ -126,7 +130,7 @@ class StreetGrade {
       if (e.ramp && i == 2) rampEnds[gradeEndKey(sg->ax, sg->az)] += 1;
       if (e.ramp && i == e.points.size() - 2) rampEnds[gradeEndKey(sg->bx, sg->bz)] += 1;
       gradeFile(cells, sg, half + GRASS_MARGIN);
-      gradeFile(tight, sg, half);
+      gradeFile(tight, sg, half); tell(*sg);
       segs.push_back(std::move(owned));
     }
     return true;
@@ -144,7 +148,7 @@ class StreetGrade {
     for (auto& up : segs) {
       GradeSeg* sg = up.get();
       gradeFile(cells, sg, sg->half + GRASS_MARGIN, true);
-      gradeFile(tight, sg, sg->half, true);
+      gradeFile(tight, sg, sg->half, true); tell(*sg);
       for (int w = 0; w < 2; w++) {
         const bool on = w == 0 ? sg->squareA : sg->squareB;
         const double x = w == 0 ? sg->ax : sg->bx, z = w == 0 ? sg->az : sg->bz;

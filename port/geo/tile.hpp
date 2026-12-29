@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -87,12 +88,14 @@ struct PackedBoat { Json id; Flat ring; Json name; };
 struct PackedCourt { std::string sport; double x = 0, z = 0, heading = 0, len = 0, wid = 0; bool half = false, clay = false; };
 struct TileTerrain { double step = 0, cols = 0; std::vector<double> dm; Json src; std::optional<double> resM; };
 
+struct PavedTile;
 struct TileData {
   std::string key;
   std::vector<PackedEdge> edges; std::vector<PackedBuilding> buildings; std::vector<PackedBuilding> claimedBuildings; std::vector<PackedFringe> fringe; std::vector<TileArea> areas;
   std::vector<double> trees; std::vector<PackedPoi> pois; std::vector<PackedFurniture> furniture; std::vector<PackedLandmark> landmarks;
   std::vector<PackedRail> rails; std::vector<double> plantings; std::optional<std::vector<double>> plantingY;
   std::vector<PackedBoat> boats; std::vector<PackedBridge> bridges; std::vector<PackedCourt> courts; std::optional<TileTerrain> terrain;
+  std::shared_ptr<const PavedTile> paving;   // (port) paving.hpp: made as the tile is read, shared by the terrains that take it; null: not yet
 };
 
 struct MapIndexLite { double zFloor = 0, tile = 0; Json dict; };

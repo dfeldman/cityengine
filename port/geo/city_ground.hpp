@@ -294,7 +294,7 @@ inline void buildAreas(City& c, TileBuild& T) {
       capPolygonWithHoles(T.water, rings, y, {0, 0, 0}, 0, 2.4, isShoreTile ? WATER_SHORE_MAX_EDGE : 0);
       if (isShoreTile) {
         const bool inland = a.level && !(seaLevel && *a.level < *seaLevel + 0.5);
-        WallGround* WW = c.waterWalls.get();
+        WallGround* WW = c.rules.waterWalls.get();
         dropDryWater(T.water, i0, y, [&](double x, double z) { return c.terrain->heightAt(x, z); },
                      WW ? std::function<std::optional<double>(double, double)>([&, WW](double x, double z) { return WW->signed_(x, z, jsMax(WATER_WALL_STEP, c.terrain->stepAt(x, z))); }) : nullptr,
                      inland ? WATER_LAWN_RISE : WATER_DRY_RISE, inland ? waterRise(c, T.water, i0, y, T.aroundEdges) : nullptr);

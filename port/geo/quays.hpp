@@ -246,7 +246,7 @@ struct QuaysLayer {
   std::set<std::string> lq; bool hasLq = false;
   std::unique_ptr<WallIndex> walls;
   std::vector<Water> water;
-  const std::map<std::string, std::vector<QuayWall>>* steps = nullptr;   // (port) the unmapped walls by tile (City::stepWalls, step_walls.hpp)
+  const std::map<std::string, std::vector<QuayWall>>* steps = nullptr;   // (port) the unmapped walls by tile (GroundRules::stepWalls, step_walls.hpp)
 
   QuaysLayer(Terrain& t, const std::vector<WaterBody>& bodies, double drop_, const std::set<std::string>& lowerQuays, const std::vector<QuayWall>& quayWalls) : terrain(&t), drop(drop_) {
     lq = lowerQuays; hasLq = !lq.empty();

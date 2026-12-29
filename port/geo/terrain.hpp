@@ -115,7 +115,10 @@ class Terrain {
   }
 
   // terrain.ts:182 the heights changed: every cached height is forgotten
-  void invalidateHeights() { gen++; }
+  void invalidateHeights() { gen++; if (squares) squares->clear(); }
+  /** (port) they changed inside this box only: the smoothed squares elsewhere (square_smooth.hpp, dear to work out) stay */
+  void changed(double x0, double z0, double x1, double z1) { gen++; if (squares) squares->forget(x0, z0, x1, z1); }
+  void changedTile(double tx, double tz) { changed(tx * tile, tz * tile, (tx + 1) * tile, (tz + 1) * tile); }
   int32_t heights() const { return gen; }
 
   // terrain.ts:185 the profile's `terrainTweaks`, in local metres: applied to each fine block as it lands
@@ -159,12 +162,12 @@ class Terrain {
     Block blk{step, cols, std::move(dm), std::nullopt};
     if (step != b->step) blk.src = b->step;
     blocks[k] = std::move(blk);
-    invalidateHeights();
+    changedTile(tx, tz);
     if (onTile) onTile(tx, tz);
   }
 
   // terrain.ts:222 Forget a tile's ground (game.ts, as the tile leaves the ring).
-  void dropTile(double tx, double tz) { if (blocks.erase(at(tx, tz))) { invalidateHeights(); if (onTile) onTile(tx, tz); } }
+  void dropTile(double tx, double tz) { if (blocks.erase(at(tx, tz))) { changedTile(tx, tz); if (onTile) onTile(tx, tz); } }
 
   // terrain.ts:228 How many tiles have their own fine ground right now
   size_t blockCount() const { return blocks.size(); }
@@ -202,7 +205,7 @@ class Terrain {
 
   // terrain.ts:299 the raw ground as a park's grass is draped on it: below any street beside it
   double grassHeightAt(double x, double z) {
-    double raw = rawHeightAt(x, z) + (squares ? squares->at(x, z, gen) : 0);
+    double raw = rawHeightAt(x, z) + (squares ? squares->at(x, z) : 0);
     if (_plaza) raw = _plaza(x, z, raw);
     return grass ? grass(x, z, raw) : raw;
   }
@@ -280,11 +283,11 @@ class Terrain {
 
   // terrain.ts:258
   double heightNow(double x, double z) {
-    bool street = false; const double h = heightBase(x, z, street); const double s = street || !squares ? h : h + squares->at(x, z, gen);      // (port) square_smooth.hpp
+    bool street = false; const double h = heightBase(x, z, street); const double s = street || !squares ? h : h + squares->at(x, z);      // (port) square_smooth.hpp
     return _plaza ? _plaza(x, z, s) : s;
   }
  public:
-  std::unique_ptr<squares::Field> squares;      // (port) set by city_state.hpp
+  std::unique_ptr<squares::Field> squares;      // (port) set by ground_rules.hpp
   /** the ground without square_smooth.hpp; `street`: a levelled street's or a cut's */
   double heightBase(double x, double z, bool& street) {
     // in a street's cut (into a tunnel mouth) what is drawn follows the street, below the ground
