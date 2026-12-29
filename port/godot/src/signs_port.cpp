@@ -113,7 +113,7 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     if (!m.places.empty()) { const int n = geo::shop_names::christen(*m.profile->words, m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
     if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
-  m.fronts.init(m.places, m.profile->words, geo::profile::isParisLook(*m.profile), m.profile->buildings.palettes);
+  m.fronts.init(m.places, m.profile, m.profile->buildings.palettes);
   m.fronts.taken = [&cd](double x, double z) { return geo::landmark_shops::inLandmark(cd, x, z); };
   m.noSign = geo::landmark_shops::noSign(geo::landmarkManifest(root + "/public/landmarks", m.cityId, cd.profile->id));
   if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
@@ -312,7 +312,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
       const std::string text = at.textAt(sm.page, uc, vc);
       if (text.empty()) continue;
       gq.clear();
-      geo::letters::letter(G, at.draw, text, gq);
+      geo::letters::letter(G, at.draw, text, m.profile->words->streets, gq);
       if (gq.empty()) continue;
       // cell pixels -> page UV -> this quad's (s, t) along P0->P1 and P0->P3 (every sign quad is a parallelogram with its cell's corners)
       const double cx0 = std::floor(uc * at.pageW / at.cellW) * at.cellW, cy0 = std::floor(vc * at.pageH / at.cellH) * at.cellH;
@@ -334,11 +334,11 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     }
   }
   // the shops the walls were built for (geo/shopfront.hpp): their signs and blades, each with its letters fitted to it (geo/shop_signs.hpp)
-  geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, geo::profile::isParisLook(*m.profile));   // gleam: their light on the pavement after dark
+  geo::MeshBuilder fascia, gleam, lines; scriptsHere(m.root, m.profile->city, m.profile->words->writing.upright);   // gleam: their light on the pavement after dark
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
-    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const bool paris = geo::profile::isParisLook(*m.profile);
-    geo::shop_signs::build(fascia, L, at, f.span, f.name, *m.profile->words, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
+    const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const geo::Profile& place = *m.profile;
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, place, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, place, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, place, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, place);   // (the boards: shop_goods.hpp)
     scriptLine(lines, w, f.span);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }

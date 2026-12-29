@@ -22,10 +22,13 @@ struct RealFleet {
   struct Lod { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, last = 0, cap = 0; };
   struct Body { ck::CarLayout L; double length = 0, width = 0, height = 0, headY = 1.18, headZ = 0.29, roofY = 1.45;   // headY, headZ: a driver's head, from where the glass is
     Lod lod[LEVELS]; };
-  Body body[NBODY]; const char* const* trades = nullptr; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; std::string sidesFile; Ref<Image> sidesIm; Ref<ImageTexture> sidesTex; Ref<Texture2DArray> skins; FarView view;
+  Body body[NBODY]; std::vector<std::string> names8; std::vector<const char*> trades; std::vector<Array> arrays; std::vector<Ref<Image>> pages; std::thread th; std::atomic<int> stage{0}; std::atomic<bool> stop{false}; bool up = false; int made = 0; Ref<ShaderMaterial> mat, vanMat; std::string sidesFile; Ref<Image> sidesIm; Ref<ImageTexture> sidesTex; Ref<Texture2DArray> skins; FarView view;
   bool on() const { return stage.load() >= 0; }
 
-  void start(const std::string& root, const char* const* names) { trades = names; th = std::thread([this, root] { load(root); }); }
+  void start(const std::string& root, const std::vector<std::string>& names) {
+    names8.clear(); trades.clear(); for (size_t i = 0; i < 8 && !names.empty(); i++) names8.push_back(names[i % names.size()]);   // (work_vans.hpp wants eight)
+    for (const std::string& n : names8) trades.push_back(n.c_str());
+    th = std::thread([this, root] { load(root); }); }
   ~RealFleet() { stop = true; if (th.joinable()) th.join(); }
   Ref<Image> page(const std::string& f) {
     std::string b; if (!geo::datafs::read(f, b)) return {}; const int size = gq::cfg().mobile ? SIZE / 2 : SIZE; const tc::Fmt fmt = tc::format(); const std::string key = tc::cacheDir() + "/cars/" + std::to_string(tc::fnv(b + std::to_string(size) + tc::name(fmt))) + ".tex";
@@ -35,7 +38,7 @@ struct RealFleet {
     tc::writeCache(key, im); return im;
   }
   void work(int c) {   // one of the port's own, three levels (its corners: van.gdshaderinc)
-    for (int l = 0; l < LODS; l++) { const geo::vans::Van q = geo::vans::build(c - NREAL, LODS - 1 - l, trades); if (!l) { Body& B = body[c]; B.L = q.L; B.length = q.length; B.width = q.width; B.height = q.height; B.headY = q.headY; B.headZ = q.headZ; }
+    for (int l = 0; l < LODS; l++) { const geo::vans::Van q = geo::vans::build(c - NREAL, LODS - 1 - l, trades.empty() ? nullptr : trades.data()); if (!l) { Body& B = body[c]; B.L = q.L; B.length = q.length; B.width = q.width; B.height = q.height; B.headY = q.headY; B.headZ = q.headZ; }
       const int64_t n = (int64_t)q.v.size(); PackedVector3Array P, N; PackedColorArray C; PackedVector2Array U, U2; PackedInt32Array I; P.resize(n); N.resize(n); C.resize(n); U.resize(n); U2.resize(n); I.resize((int64_t)q.i.size());
       for (int64_t i = 0; i < n; i++) { const auto& a = q.v[(size_t)i]; const auto k = geo::vans::look(a.mat); P.set(i, Vector3(a.p[0], a.p[1], a.p[2])); N.set(i, Vector3(a.n[0], a.n[1], a.n[2])); C.set(i, Color((float)k.mat / 255.f, (float)k.c[0], (float)k.c[1], (float)k.c[2])); U.set(i, Vector2(a.axle[0], a.axle[1])); U2.set(i, Vector2((float)q.hub, 0)); }
       for (const auto& r : q.runs) for (uint32_t i = r.from; i < r.to; i++) { if (r.trade == geo::vans::SIDE_RUN) { const auto& p = q.v[i].p; const double u = std::clamp((p[2] - r.z0) / (r.z1 - r.z0), 0.0, 1.0), h = std::clamp((r.y1 - p[1]) / (r.y1 - r.y0), 0.0, 1.0); U2.set(i, Vector2((float)(r.s > 0 ? u : 1 - u), (float)(10 + h))); } else U2.set(i, Vector2((float)q.hub, (float)(1 + r.trade))); }   /* (a painted side: its picture's u, and 10 + v from the top) */ for (size_t i = 0; i < q.i.size(); i++) I.set((int64_t)i, (int32_t)q.i[i]);

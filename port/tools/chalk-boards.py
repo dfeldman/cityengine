@@ -3,6 +3,7 @@
 Cells 0-15 boards, 16-19 fronts (San Francisco: ice, drinks machine, propane, water; Paris: drinks fridge, gas cage, crate, -). All words and names are ours. geo/shop_goods_mesh.hpp G_BOARD shows them.
 Fonts: build/poi-src/fonts (free, licences in assets/signs/licences). python3 tools/chalk-boards.py [sheet.jpg]"""
 import math, random, sys
+LANG = {"paris-centre": "fr", "san-francisco": "en"}   # a sheet belongs to the language
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 W, H, S = 256, 384, 3
 F = 'build/poi-src/fonts/'
@@ -110,8 +111,8 @@ for city, L, FR in (('paris-centre', PARIS, ['fridge', 'gaz', 'crate', 'crate'])
     assert len(L) == 16; page = Image.new('RGB', (W * 4, H * 5))
     for i, q in enumerate(L): page.paste(cell(*q, seed=i * 7 + 3), (i % 4 * W, i // 4 * H))
     for i, k in enumerate(FR): page.paste(front(k), (i * W, 4 * H))
-    page.save(f'assets/signs/boards-{city}.png', optimize=True)
+    page.save(f'assets/signs/boards-{LANG[city]}.png', optimize=True)
 if len(sys.argv) > 1:
     s = Image.new('RGB', (1000, 940))
-    for i, c in enumerate(('paris-centre', 'san-francisco')): s.paste(Image.open(f'assets/signs/boards-{c}.png').resize((500, 937), Image.LANCZOS), (i * 500, 0))
+    for i, c in enumerate(('paris-centre', 'san-francisco')): s.paste(Image.open(f'assets/signs/boards-{LANG[c]}.png').resize((500, 937), Image.LANCZOS), (i * 500, 0))
     s.save(sys.argv[1], quality=80)

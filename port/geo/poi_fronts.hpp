@@ -176,28 +176,27 @@ inline Tile decide(const pois::Index& places, const std::vector<const PackedBuil
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the building's side
-TUNE(double, HOME_GROUND, 1); TUNE(double, HOME_REACH, 38); TUNE(double, HOME_SHOPS, 2);   // San Francisco: a ground floor is a home's unless this many open shops stand within so many m (0: a front guessed to be shops stays one)
 TUNE(double, KEEP_OFFICE, 0.5);     // share of the office blocks and towers whose glass ground floor stays though the survey found no shop there
 TUNE(double, SURVEY_CELL, 100);     // m: the survey has been where one of its shops is in this cell or one beside it
 TUNE(double, ROW_REACH, 30);        // m: a place one list alone knows (San Francisco) has a window only where another stands this near
 TUNE(double, TWIN_REACH, 20);       // m: the very same room so near is to be avoided above all
 TUNE(double, NEAR_KIND, 0.3);        // what a room of a near kind (shop_interiors.hpp nearKinds) costs, against 1 for the same room next door
 TUNE(double, TURN_REACH, 45);       // m: two shops of one trade this near show two different rooms, where the trade has them
-TUNE(double, PLOT_PARIS, 5.2); TUNE(double, PLOT_SF, 7.0); TUNE(double, PLOT_WIDE, 1.45);  // m: the front of a shop, and times this for a trade that needs room
-inline double plotOf(const std::string& trade, bool paris) {
+TUNE(double, PLOT_WIDE, 1.45);  // the front of a shop (shops.lotWidth) times this for a trade that needs room
+inline double plotOf(const std::string& trade, const Profile& place) {
   static const std::unordered_set<std::string> wide{"restaurant", "bistrot", "cafe-zinc", "epicerie", "pharmacie", "asian", "diner", "corner", "pharmacy", "laundromat", "chinese", "bar", "hall-lobby"};
-  return (paris ? (double)PLOT_PARIS : (double)PLOT_SF) * (wide.count(trade) ? (double)PLOT_WIDE : 1);
+  return place.shops.lotWidth * (wide.count(trade) ? (double)PLOT_WIDE : 1);
 }
 
 struct Decider {
   const pois::Index* places = nullptr;
-  bool paris = false; words::WordsPtr words = words::none();
+  ProfilePtr place = profile::none();
   Palettes palettes;
   std::function<bool(double, double)> taken;   // (decide)
   std::unordered_map<const pois::Poi*, uint16_t> turns;   // shop_interiors.hpp roomByTurn; from 128 on: the look (shop_wish.hpp Span)
   /** San Francisco: each place in turn takes the room its neighbours of any trade have least; where the same one still stands close by, its mirror image or walls of another colour */
   void unlike(const pois::Index& ix) {
-    namespace si = shop_interiors; const auto R = si::Region::Sf; struct Had { int room, look; }; std::unordered_map<const pois::Poi*, Had> had;
+    namespace si = shop_interiors; const auto R = si::setNamed(place->shops.rooms); struct Had { int room, look; }; std::unordered_map<const pois::Poi*, Had> had;
     struct Opt { int room, turn; double cost; }; std::vector<Opt> o; std::vector<std::pair<double, Had>> near;
     for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) {
       if (poi_bays::isClosed(p)) continue; const int t = std::max(0, si::tradeNamed(R, p.trade, p.name)), q0 = si::roomFor(R, t, p.name, p.x, p.z, p.kind, 0); if (q0 < 0) continue;
@@ -212,10 +211,10 @@ struct Decider {
       had[&p] = {best->room, look}; turns[&p] = (uint16_t)(best->turn + 128 * (4 + look));
     }
   }
-  void init(const pois::Index& ix, words::WordsPtr W, bool french, const Palettes& pal) {
-    places = &ix; words = std::move(W); paris = french; palettes = pal; walked.clear();
+  void init(const pois::Index& ix, ProfilePtr of, const Palettes& pal) {
+    places = &ix; place = std::move(of); palettes = pal; walked.clear();
     turns.clear();   // which of its kind's rooms each place has: none like a neighbour's of the same sort (12: whole for kinds of 2, 3 and 4 rooms)
-    if (!french) unlike(ix); else for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) {
+    if (!place->shops.roomsByTrade) unlike(ix); else for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) {
       if (poi_bays::isClosed(p)) continue;
       double cost[12] = {}; const uint32_t h = shop_interiors::mix32((uint32_t)(int64_t)std::llround(p.x * 100) * 73856093u ^ (uint32_t)(int64_t)std::llround(p.z * 100) * 19349663u);
       for (const pois::Poi* q : ix.within(p.x - TURN_REACH, p.z - TURN_REACH, p.x + TURN_REACH, p.z + TURN_REACH)) {
@@ -225,7 +224,7 @@ struct Decider {
       int best = 0; for (int i = 1, at = (int)(h % 12); i <= 12; i++) { const int k = (at + i * 5) % 12; if (i == 1 || cost[k] < cost[best] - 1e-9) best = k; }
       turns[&p] = (uint8_t)best;
     }
-    if (french) for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) if (p.source == 5) walked.insert(cellOf(p.x, p.z));
+    if (const double by = place->shops.surveySource; by > 0) for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) if (p.source == by) walked.insert(cellOf(p.x, p.z));
   }
   bool on() const { return places && !places->empty(); }
   bool surveyed(double x, double z) const {
@@ -248,7 +247,7 @@ struct Decider {
   /** is this place's word enough for a shop window here (the American lists hold firms in flats and upstairs) */
   bool worthy(const pois::Poi& p, const PackedBuilding& b, bool guess) const {
     static const std::unordered_set<std::string> homes{"marinaHouse", "edwardianHouse", "rowhouse", "capeCod", "presidioStucco", "presidio", "presidioBrick", "church", "parishouse"};
-    if (guess || poi_bays::isClosed(p) || (paris && p.source != 3 && p.source != 4)) return true;
+    if (guess || poi_bays::isClosed(p) || (!place->shops.sources.empty() && !place->shops.trusts(p.source))) return true;
     const bool home = b.archetype && homes.count(*b.archetype), office = p.trade == "office";
     if (p.source <= 1 && !office) return true;
     if (p.source == 2 && !office && !home) return true;
@@ -260,12 +259,13 @@ struct Decider {
   template <class RingT> std::shared_ptr<const shop_wish::Front> front(const PackedBuilding& b, const RingT& ring, const Tile& tile) const {
     auto f = std::make_shared<shop_wish::Front>();
     double cx = 0, cz = 0; for (const auto& p : ring) { cx += p.x; cz += p.z; } cx /= (double)ring.size(); cz /= (double)ring.size();
-    f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->paris = paris; f->words = words;
+    f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->place = place;
     const bool office = b.archetype && (*b.archetype == "office" || *b.archetype == "tower");
-    f->only = paris && surveyed(cx, cz) && !(office && shop_wish::chance(f->seed, 77) < KEEP_OFFICE);
-    if (!paris && !office && HOME_GROUND > .5) {
+    f->only = surveyed(cx, cz) && !(office && shop_wish::chance(f->seed, 77) < KEEP_OFFICE);
+    if (const profile::HomeGround& home = place->shops.homeGround; home.count > 0 && !office) {
+      const double HOME_REACH = home.within;
       int shops = 0; for (const pois::Poi* q : places->within(cx - HOME_REACH, cz - HOME_REACH, cx + HOME_REACH, cz + HOME_REACH)) if (q->trade != "office" && q->source <= 2 && !poi_bays::isClosed(*q) && std::hypot(q->x - cx, q->z - cz) < HOME_REACH) shops++;
-      f->only = shops < HOME_SHOPS;
+      f->only = shops < home.count;
     }
     const auto it = std::lower_bound(tile.begin(), tile.end(), b.id, [](const Front& a, double id) { return a.id < id; });
     if (it == tile.end() || it->id != b.id) return f;
@@ -282,8 +282,8 @@ struct Decider {
         if (d < best) { best = d; s.x = a.x + ux * t; s.z = a.z + uz * t; s.nx = uz; s.nz = -ux; }
       }
       if (best > 6) continue;
-      s.width = plotOf(w->p->trade, paris); s.who = w->p; s.trade = w->p->trade; s.kind = w->p->kind; s.shut = poi_bays::isClosed(*w->p);
-      if (!s.shut) { const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; const int turn = turns.count(w->p) ? (int)turns.at(w->p) : -1; s.look = turn < 0 ? 0 : (uint8_t)(turn / 128); s.room = shop_interiors::roomByTurn(R, std::max(0, shop_interiors::tradeNamed(R, s.trade, w->p->name)), w->p->name, s.x, s.z, w->p->kind, turn < 0 ? -1 : turn % 128); }
+      s.width = plotOf(w->p->trade, *place); s.who = w->p; s.trade = w->p->trade; s.kind = w->p->kind; s.shut = poi_bays::isClosed(*w->p);
+      if (!s.shut) { const auto R = shop_interiors::setNamed(place->shops.rooms); const int turn = turns.count(w->p) ? (int)turns.at(w->p) : -1; s.look = turn < 0 ? 0 : (uint8_t)(turn / 128); s.room = shop_interiors::roomByTurn(R, std::max(0, shop_interiors::tradeNamed(R, s.trade, w->p->name)), w->p->name, s.x, s.z, w->p->kind, turn < 0 ? -1 : turn % 128); }
       f->shops.push_back(s);
     }
     return f;

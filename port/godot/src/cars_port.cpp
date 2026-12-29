@@ -70,8 +70,6 @@ using MixRow = geo::profile::CarKind;
 constexpr ck::Rgb TRADE_COLOURS[6][2] = {  // street-fleet.ts:60 TRADE_COLOURS: cab, box
   {{0.1, 0.1, 0.11}, {0.95, 0.85, 0.6}}, {{0.75, 0.08, 0.06}, {0.2, 0.45, 0.8}}, {{0.1, 0.25, 0.55}, {0.96, 0.96, 0.94}},
   {{0.9, 0.45, 0.05}, {0.12, 0.3, 0.18}}, {{0.95, 0.95, 0.94}, {0.7, 0.1, 0.12}}, {{0.1, 0.4, 0.25}, {0.97, 0.9, 0.55}}};
-const char* const EN_TRADES[8] = {"BREAD", "FISH", "MILK", "PIZZA", "FLOWERS", "PRODUCE", "MOVING", "ICE CREAM"};  // street-fleet.ts:69
-const char* const FR_TRADES[8] = {"PAIN", "POISSON", "FROMAGE", "FLEURS", "PRIMEUR", "BOUCHERIE", "LIVRAISON", "VINS"};  // paris/cars.ts:14
 constexpr ck::Rgb VAN_PAINT[] = {{0.92, 0.92, 0.90}, {0.92, 0.92, 0.90}, {0.90, 0.90, 0.88}, {0.93, 0.93, 0.93}, {0.88, 0.88, 0.85}, {0.92, 0.92, 0.90}, {0.62, 0.63, 0.65}, {0.72, 0.73, 0.75}, {0.30, 0.32, 0.34}, {0.10, 0.10, 0.11}, {0.08, 0.13, 0.28}, {0.55, 0.07, 0.07}};   // working vans: mostly white
 
 // street-fleet.ts:112 a well-mixed hash of the id
@@ -295,7 +293,7 @@ struct CarFleet::Impl {
   };
   Node3D* parent = nullptr;
   geo::ProfilePtr place;   // its traffic: the mix, the liveries
-  bool french() const { return place->locale.language == "fr"; }   // words on the sides of vans
+  const geo::words::VehicleWords& said() const { return place->words->vehicles; }
   RealFleet real;
   Ref<Shader> shader;
   Ref<ShaderMaterial> mat;
@@ -422,17 +420,18 @@ struct CarFleet::Impl {
       livery = pick->livery;
       spec = ck::randomSpec(pick->kind, seed, livery);
       if (livery != "none") {  // the region's dress (street-fleet.ts:73 SF_DRESS, paris/cars.ts:33 dress)
-        const auto trade = [&](const char* const* trades) {  // street-fleet.ts:65 tradeDress
+        const auto trade = [&](const std::vector<std::string>& trades) {  // street-fleet.ts:65 tradeDress
           const ck::Rgb* tc = TRADE_COLOURS[(h >> 14) % 6];
-          t.trade = ((int)spec.seed + (int)((h >> 10) & 1) * SEEDS) % 8; spec.text = trades[t.trade];
+          if (trades.empty()) return;
+          t.trade = ((int)spec.seed + (int)((h >> 10) & 1) * SEEDS) % 8; spec.text = trades[(size_t)t.trade % trades.size()];
           spec.paint = tc[0]; spec.paint2 = tc[1];
         };
         const geo::profile::Taxi& cab = place->traffic.taxi;
         if (livery == "taxi") {
           if (cab.livery != "taxi") spec = ck::applyLivery(spec, cab.livery);
           if (!cab.paints.empty()) { const auto& c = cab.paints[(h >> 12) % cab.paints.size()]; spec.paint = spec.paint2 = {c[0], c[1], c[2]}; }
-        } else if (livery == "fire" && french()) spec.text = "POMPIERS";
-        else if (livery == "delivery") trade(french() ? FR_TRADES : EN_TRADES);
+        } else if (livery == "fire" && !said().fire.empty()) spec.text = said().fire;
+        else if (livery == "delivery") trade(said().trades);
       }
       // a plain car keeps the colour the traffic sim gave it; a livery is its own (street-fleet.ts:251)
       if (livery == "none") { spec.paint = {v.colour[0], v.colour[1], v.colour[2]}; if (spec.archetype == "van" || spec.archetype == "truckus" || spec.archetype == "trucheu" || spec.archetype == "boxtruck" || spec.archetype == "stepvan") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])]; }
@@ -544,7 +543,7 @@ CarFleet::CarFleet(Node3D* parent, geo::ProfilePtr place) : I(new Impl) {
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") ? "" : I->french() ? "sides-fr.webp" : "sides-sf.webp", I->real.start(geo::datafs::root(), I->french() ? FR_TRADES : EN_TRADES); else I->real.stage = -1;
+  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") || I->place->words->pictures.vans.empty() ? "" : "sides-" + I->place->words->pictures.vans + ".webp", I->real.start(geo::datafs::root(), I->said().trades); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 

@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
-#include "words/words.hpp"
+#include "profile/profile.hpp"
 #include "tune.hpp"
 
 namespace geo {
@@ -21,12 +21,12 @@ TUNE(double, OFF_WALL, 2.6);       // m: a wall this far off the building's line
 
 struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; std::string trade, kind; int room = -1; bool shut = false; uint8_t look = 0; };  // look: Span; x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
 /** one building: its shops, the surest first; only: the survey has been here, so a bay no shop has is not one */
-struct Front { std::vector<Shop> shops; bool only = false, paris = false; std::shared_ptr<const words::Words> words = words::none(); uint32_t seed = 0; };
+struct Front { std::vector<Shop> shops; bool only = false; ProfilePtr place = profile::none(); uint32_t seed = 0; };
 
 /** one wall of it */
 struct WallWish {
   struct At { double t = 0, width = 0; const void* who = nullptr; const Shop* shop = nullptr; };
-  std::vector<At> shops; bool only = false, main = false, paris = false; std::shared_ptr<const words::Words> words = words::none(); uint32_t seed = 0;
+  std::vector<At> shops; bool only = false, main = false; ProfilePtr place = profile::none(); uint32_t seed = 0;
 };
 /** a shop's sign on its fascia: a flat thing d deep (0: letters alone on what is behind), its middle (t, y) along the wall and over the building's foot, half sizes */
 struct Sign {
@@ -52,7 +52,7 @@ inline double chance(uint32_t a, uint32_t b) {
 }
 /** the building's shops that stand on the wall from a, along (ux, uz), len long, outward (nx, nz) */
 inline WallWish onWall(const Front& f, double ax, double az, double ux, double uz, double nx, double nz, double len, bool main) {
-  WallWish w; w.only = f.only; w.main = main; w.paris = f.paris; w.words = f.words;
+  WallWish w; w.only = f.only; w.main = main; w.place = f.place;
   w.seed = f.seed ^ (uint32_t)(int32_t)std::lround(ax * 7 + az * 13) * 2654435761u;
   for (const Shop& s : f.shops) {
     if (s.nx * nx + s.nz * nz < 0.995) continue;
@@ -87,7 +87,7 @@ inline std::vector<int> allot(const WallWish& w, int bays, double margin, double
       freeBays--; grew = true;
     }
   }
-  if (w.only && w.paris) for (int b = 0; b < bays && freeBays > hold; b++) {   // (San Francisco: only is a street of homes, nothing stands empty there)
+  if (w.only && w.place->shops.surveySource > 0) for (int b = 0; b < bays && freeBays > hold; b++) {   // (San Francisco: only is a street of homes, nothing stands empty there)
     if (own[(size_t)b] != NOBODY || chance(w.seed, (uint32_t)b) >= (w.main ? (double)VACANT_MAIN : (double)VACANT_SIDE)) continue;
     for (int n = 0; b < bays && own[(size_t)b] == NOBODY && freeBays > hold && (n + 1) * bayW <= std::max((double)VACANT_W, bayW); n++, b++) { own[(size_t)b] = EMPTY; freeBays--; }
   }

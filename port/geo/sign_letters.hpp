@@ -3,6 +3,7 @@
 // emit glyph quads in CELL PIXELS (canvas coordinates, y down) over a glyph page baked once by port/tools/sign-glyphs.mjs (the browser's own
 // canvas and font stacks). The caller maps cell pixels onto each text quad of signs.hpp's mesh (signs_port.cpp). Kerning is not kept (advances only).
 #pragma once
+#include "words/words.hpp"
 #include <array>
 #include <cmath>
 #include <string>
@@ -148,20 +149,16 @@ inline void drawShop(Pen& P, const std::string& name) {
 }
 
 // signs.ts:678 drawPlaque
-inline void drawPlaque(Pen& P, const std::string& name) {
+inline void drawPlaque(Pen& P, const std::string& name, const words::StreetWords& street) {
   const double W = signs::PLAQUE_W, H = signs::PLAQUE_H;
   P.strokeRect(9, 9, W - 18, H - 18, 5);
   const std::string upper = signs::toUpper(name);
   std::string small, big = upper;
-  static const char* KINDS[] = {"RUE", "AVENUE", "BOULEVARD", "PLACE", "QUAI", "IMPASSE", "PASSAGE", "ALLÉE", "COUR", "SQUARE", "VILLA", "CITÉ", "PONT", "PARC", "JARDIN", "PORT"};
-  static const char* OF[] = {" DE LA", " DES", " DU", " DE L'", " DE", " D'", ""};
   auto ws = [](char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v'; };
   bool matched = false;
-  for (const char* kd : KINDS) {
-    const std::string k = kd;
+  for (const std::string& k : street.kinds) {
     if (upper.compare(0, k.size(), k) != 0) continue;
-    for (const char* of : OF) {
-      const std::string o = of;
+    for (const std::string& o : street.links) {
       size_t p = k.size();
       if (upper.compare(p, o.size(), o) != 0) continue;
       p += o.size();
@@ -260,25 +257,23 @@ inline std::string replaceWord(const std::string& s, const std::string& word, co
   return s;
 }
 // signs.ts:1182 drawBlade
-inline void drawBlade(Pen& P, const std::string& name) {
+inline void drawBlade(Pen& P, const std::string& name, const words::StreetWords& street) {
   const double W = signs::BLADE_W, H = signs::BLADE_H;
   P.strokeRect(8, 8, W - 16, H - 16, 4);
-  std::string t = replaceWord(name, "West", "W", false);
-  t = replaceWord(t, "East", "E", false); t = replaceWord(t, "North", "N", false); t = replaceWord(t, "South", "S", false);
-  t = replaceWord(t, "Street", "St", true); t = replaceWord(t, "Avenue", "Ave", true); t = replaceWord(t, "Boulevard", "Blvd", true);
-  t = replaceWord(t, "Place", "Pl", true); t = replaceWord(t, "Drive", "Dr", true);
+  std::string t = name;
+  for (const auto& s : street.shorts) t = replaceWord(t, s.word, s.by, s.atEnd);
   double size = 72;
   while (P.width(SANS600, t, size) > W - 40 && size > 20) size -= 2;
   P.fill(SANS600, t, W / 2, H / 2 + 4, size);
 }
 
 /** the lettering of `text` in a cell of atlas kind `d`, in cell pixels */
-inline void letter(const Glyphs& G, signs::Draw d, const std::string& text, std::vector<GQuad>& out) {
+inline void letter(const Glyphs& G, signs::Draw d, const std::string& text, const words::StreetWords& streets, std::vector<GQuad>& out) {
   Pen P{G, out};
   switch (d) {
     case signs::Draw::Shop: drawShop(P, text); break;
-    case signs::Draw::Plaque: drawPlaque(P, text); break;
-    case signs::Draw::Blade: drawBlade(P, text); break;
+    case signs::Draw::Plaque: drawPlaque(P, text, streets); break;
+    case signs::Draw::Blade: drawBlade(P, text, streets); break;
     case signs::Draw::Word: drawWord(P, text); break;
     case signs::Draw::Plate: drawPlate(P, text); break;
     case signs::Draw::Wayfinding: drawWayfinding(P, text); break;

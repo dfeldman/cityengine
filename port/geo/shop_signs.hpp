@@ -12,6 +12,7 @@
 #include "words/words.hpp"
 #include "sign_letters.hpp"
 #include "shop_things.hpp"
+#include "shop_upright.hpp"
 #include "sign_scripts.hpp"
 
 namespace geo {
@@ -86,14 +87,14 @@ inline std::string latinOf(const std::string& n) {
   while (!o.empty() && (o.back() == ' ' || o.back() == '-' || o.back() == '(')) o.pop_back(); while (!o.empty() && o[0] == ' ') o.erase(0, 1); return o;
 }
 /** the sign of span s with this name; returns whether there is one, and in `at` the rectangle it takes of the wall */
-inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& full, const words::Words& words, bool paris, Rect& at) {
+inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& full, const Profile& place, Rect& at) {
   using S = shop_wish::Sign; const S& g = s.sign; if (g.shape == S::None || full.empty()) return false; const bool scripts = sign_scripts::wants(s); const std::string name = scripts ? latinOf(full) : full;   // (scripts: a line in another script has the left 55 % of the board)
   const bool alone = g.shape == S::Painted || g.shape == S::Raised || g.shape == S::Wall || g.shape == S::Cloth, cloth = g.shape == S::Cloth, oval = g.shape == S::Oval, neon = g.shape == S::Neon, lit = g.glow;
   double hw = g.hw, hh = g.hh; const double inX = oval ? 0.72 : alone ? 0.94 : 0.88, inY = oval ? 0.8 : g.shape == S::Arch ? 0.8 : 0.88;
   Text T = fit(G, g.face, name, 2 * hw * inX * (scripts ? 0.43 : 1), 2 * hh * inY); if (T.lines.empty() && !scripts) return false;
   std::string second; const double room = 2 * hh * inY; double small = 0; const int plain = shop_wish::chance(s.seed, 65) < 0.5 ? SMALL : NARROW; bool aside = false;
   if (!scripts && T.lines.size() == 1 && room > 0.4 && g.shape != S::Oval && !neon && shop_wish::chance(s.seed, 61) < (cloth ? 0.8 : 0.5)) {
-    second = secondOf(s, name, words.signWords); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.1, room * 0.24); std::vector<letters::GQuad> none; letters::Pen p{G, none};
+    second = secondOf(s, name, place.words->signWords); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.1, room * 0.24); std::vector<letters::GQuad> none; letters::Pen p{G, none};
     // (on a long front: the name to the left, what is sold to the right of it, both on one line)
     if (cloth && !second.empty() && T.width + p.width(plain, second, room * 0.36, trackOf(plain) * room * 0.36) + 0.9 < 2 * hw) { aside = true; small = room * 0.36; }
     else if (!second.empty() && p.width(plain, second, small, trackOf(plain) * small) < 2 * hw * inX) { const double k = std::min(1.0, room * 0.62 / T.em); T.em *= k; T.track *= k; T.width = std::max(T.width * k, p.width(plain, second, small, trackOf(plain) * small)); } else second.clear();
@@ -152,7 +153,7 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   const size_t n1 = q.size();   // the name's quads; a second line's follow
   if (aside) { const double sw = pen.width(plain, second, small, trackOf(plain) * small), gap = (2 * hw - T.width - sw) / 3; for (auto& e : q) for (auto& p : e.p) p[0] += -hw + gap + T.width / 2; pen.fill(plain, second, hw - gap - sw / 2, T.em * 0.03, small, trackOf(plain) * small); }
   else if (!second.empty()) { for (auto& e : q) for (auto& p : e.p) p[1] -= room * 0.13; pen.fill(plain, second, 0, down + room * 0.31, small, trackOf(plain) * small); }
-  const bool raised = g.shape == S::Raised || (g.shape == S::Painted && !paris); const double lift = raised ? RAISE : LIFT;
+  const bool raised = g.shape == S::Raised || (g.shape == S::Painted && place.signs.lettersRaised); const double lift = raised ? RAISE : LIFT;
   const auto lay = [&](double d, double sx, double sy, const V3& c, double k) { for (const auto& e : q) out.quad({P(e.p[0][0] + sx, -e.p[0][1] + sy, d), P(e.p[1][0] + sx, -e.p[1][1] + sy, d), P(e.p[2][0] + sx, -e.p[2][1] + sy, d), P(e.p[3][0] + sx, -e.p[3][1] + sy, d)}, nf, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, c, k); };
   const auto lum = [](const auto& c) { return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; };
   if (raised && lum(g.ink) > lum(g.back) + SHADOW_DARK) {   // (its shadow; never a light one behind lit letters: that was the name a second time)
@@ -168,10 +169,10 @@ inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
 
 /** a sign at right angles to the wall on an iron bracket, before the shop's post: round, shield, board or, late places, neon; the chemist's cross and the tobacconist's red diamond */
 TUNE(double, BLADE_FOOT, 2.35); TUNE(double, BLADE_H, 0.62);
-inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris, double floor, Rect& at) {
-  const bool cross = s.trade == "pharmacie", carotte = paris && s.trade == "tabac"; if (!s.sign.blade) return false;
-  const double t = s.t1 - 0.17, lo = std::max(floor + BLADE_FOOT, s.head - 0.1), hi = std::min(s.band - 0.05, lo + (cross || carotte ? 0.85 : (double)BLADE_H)); if (hi - lo < 0.42) return false;
-  const size_t v0 = out.vertexCount(); const double hh = (hi - lo) / 2, yc = (lo + hi) / 2, r = hh, o0 = s.out + 0.2, xc = o0 + r;
+inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, const Profile& place, double floor, Rect& at) {
+  const bool cross = place.signs.tradeMarks.count("cross") && s.trade == "pharmacie", carotte = place.signs.tradeMarks.count("carotte") && s.trade == "tabac", upright = place.words->writing.upright && !cross && !carotte; if (!s.sign.blade) return false;
+  const auto tall = shop_upright::hang(s); const double t = s.t1 - 0.17, lo = upright ? tall.y - tall.hh : std::max(floor + BLADE_FOOT, s.head - 0.1), hi = upright ? tall.y + tall.hh : std::min(s.band - 0.05, lo + (cross || carotte ? 0.85 : (double)BLADE_H)); if (hi - lo < 0.42) return false;
+  const size_t v0 = out.vertexCount(); const double hh = (hi - lo) / 2, yc = (lo + hi) / 2, r = upright ? (double)shop_upright::UP_HALF : hh, o0 = s.out + 0.2, xc = o0 + r;
   const auto P = [&](double o, double y, double a) -> V3 { return {W.ax + W.ux * (t + a) + W.nx * o, W.base + y, W.az + W.uz * (t + a) + W.nz * o}; };
   const V3 u{W.ux, 0, W.uz}, mu{-W.ux, 0, -W.uz}; const std::array<V2, 4> UV0{};
   const V3 iron{0.07, 0.07, 0.075}; const uint32_t h = s.seed; const auto dice = [&](uint32_t k) { return shop_wish::chance(h, k * 7919u + 13u); };
@@ -184,9 +185,10 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
       const double ex = b[0] - a[0], ey = b[1] - a[1], l = std::hypot(ex, ey); if (l < 1e-6) continue; out.quad({P(xc + a[0], yc + a[1], -th), P(xc + b[0], yc + b[1], -th), P(xc + b[0], yc + b[1], th), P(xc + a[0], yc + a[1], th)}, {W.nx * ey / l, -ex / l, W.nz * ey / l}, UV0, rim, code(PAINT)); }
   };
   V3 behind{0.75, 0.05, 0.05};   // (the plate's colour, for the letters' edges)
+  double up = 0;   // (upright: the letter's middle over the board's)
   const auto word = [&](const std::string& w, double wide, double high, const V3& ink, Mode m, double th, int face) {
     std::vector<letters::GQuad> q; letters::Pen pen{G, q}; const double em = std::min(high, wide / std::max(1e-6, pen.width(face, w, 1))); if (em < 0.075) return false; pen.fill(face, w, 0, em * 0.03, em);
-    for (const int side : {1, -1}) for (const auto& e : q) { const auto X = [&](int i) { return P(xc - side * e.p[(size_t)i][0], yc - e.p[(size_t)i][1], side * (th + 0.006)); }; out.quad({X(0), X(1), X(2), X(3)}, side > 0 ? u : mu, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(m, behind)); }
+    for (const int side : {1, -1}) for (const auto& e : q) { const auto X = [&](int i) { return P(xc - side * e.p[(size_t)i][0], yc + up - e.p[(size_t)i][1], side * (th + 0.006)); }; out.quad({X(0), X(1), X(2), X(3)}, side > 0 ? u : mu, {V2{e.uv[0][0], e.uv[0][1]}, V2{e.uv[1][0], e.uv[1][1]}, V2{e.uv[2][0], e.uv[2][1]}, V2{e.uv[3][0], e.uv[3][1]}}, ink, code(m, behind)); }
     return true;
   };
   if (cross) { const double a = r * 0.36; const auto one = [&](double f, const V3& c, double k, double th) { const double R = r * f, A = a * f; plate({{-A, -R}, {A, -R}, {A, R}, {-A, R}}, c, iron, k, th); plate({{-R, -A}, {-A, -A}, {-A, A}, {-R, A}}, c, iron, k, th); plate({{A, -A}, {R, -A}, {R, A}, {A, A}}, c, iron, k, th); };
@@ -194,25 +196,30 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   else if (carotte) { const double w = r * 0.5; plate({{0, -r}, {w, 0}, {0, r}, {-w, 0}}, V3{0.75, 0.05, 0.05}, iron, code(BOX_FACE), 0.06); plate({{0, -r * 0.86}, {w * 0.82, 0}, {0, r * 0.86}, {-w * 0.82, 0}}, V3{0.80, 0.07, 0.06}, iron, code(BOX_FACE), 0.064); word("TABAC", w * 1.35, 0.16, V3{0.97, 0.95, 0.9}, LIT_LETTER, 0.066, NARROW); }
   else {
     std::vector<std::array<double, 2>> o; const double pick = dice(33); const bool neon = s.sign.shape == shop_wish::Sign::Neon;
-    if (pick < 0.4) for (int k = 0; k < 20; k++) { const double a = 2 * M_PI * k / 20; o.push_back({r * std::cos(a), r * std::sin(a)}); }
+    if (upright) o = shop_upright::board(hh);
+    else if (pick < 0.4) for (int k = 0; k < 20; k++) { const double a = 2 * M_PI * k / 20; o.push_back({r * std::cos(a), r * std::sin(a)}); }
     else if (pick < 0.65) o = {{-r * 0.8, r * 0.85}, {-r * 0.8, -r * 0.1}, {-r * 0.5, -r * 0.65}, {0, -r}, {r * 0.5, -r * 0.65}, {r * 0.8, -r * 0.1}, {r * 0.8, r * 0.85}, {0, r}};
     else o = {{-r, -r * 0.72}, {r, -r * 0.72}, {r, r * 0.72}, {-r, r * 0.72}};
     const V3 back = neon ? V3{0.05, 0.05, 0.06} : s.sign.shape == shop_wish::Sign::Raised ? V3{0.10, 0.10, 0.11} : s.sign.back, ink = s.sign.shape == shop_wish::Sign::Raised ? V3{0.95, 0.93, 0.88} : s.sign.ink;
     behind = {std::max(0.02, back[0]), std::max(0.02, back[1]), std::max(0.02, back[2])}; std::vector<std::array<double, 2>> in; for (const auto& p : o) in.push_back({p[0] * 0.9, p[1] * 0.9});
     const std::string w = signs::firstWord(name); const size_t mark = out.vertexCount(), im = out.indices.size();
     plate(o, s.sign.rim, iron, neon ? code(TUBE) : code(PAINT), 0.018); plate(in, back, iron, code(neon ? HALO_FACE : s.sign.glow ? SPOT_FACE : PAINT, neon ? s.sign.ink : V3{1, 0.9, 0.72}), 0.022);
-    if (!word(w, r * 1.62, r * 0.75, ink, neon ? TUBE : s.sign.glow ? LIT_LETTER : LETTER, 0.022, s.sign.face)) { out.positions.resize(mark * 3); out.normals.resize(mark * 3); out.uvs.resize(mark * 2); out.colors.resize(mark * 4); out.indices.resize(im); return false; }
+    if (upright) {
+      const auto ls = s.han.empty() ? shop_upright::letters(name) : std::vector<std::string>{};   // (characters: sign_scripts.hpp stack)
+      const auto row = shop_upright::rows(ls.size(), hh);
+      for (size_t i = 0; i < ls.size(); i++) { up = row.first - row.step * (double)i; word(ls[i], row.size, row.size, ink, neon ? TUBE : s.sign.glow ? LIT_LETTER : LETTER, 0.022, s.sign.face); }
+    } else if (!word(w, r * 1.62, r * 0.75, ink, neon ? TUBE : s.sign.glow ? LIT_LETTER : LETTER, 0.022, s.sign.face)) { out.positions.resize(mark * 3); out.normals.resize(mark * 3); out.uvs.resize(mark * 2); out.colors.resize(mark * 4); out.indices.resize(im); return false; }
   }
   // the bracket: an arm over it and a brace
   const auto bar = [&](double o1, double y1, double o2, double y2) { for (const double a : {0.012, -0.012}) { const V3& n = a > 0 ? u : mu; out.quad({P(o1, y1 - 0.012, a), P(o2, y2 - 0.012, a), P(o2, y2 + 0.012, a), P(o1, y1 + 0.012, a)}, n, UV0, iron, code(PAINT)); } };
-  const double top = yc + r; bar(s.out, top + 0.03, xc + r * 0.8, top + 0.03); bar(s.out, top - 0.2, o0 + 0.02, top + 0.02);
+  const double top = yc + hh; bar(s.out, top + 0.03, xc + r * 0.8, top + 0.03); bar(s.out, top - 0.2, o0 + 0.02, top + 0.02);
   out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num;
   at = {t - 0.03, t + 0.03, lo, top + 0.042};
   return true;
 }
 
 /** what stands out further, San Francisco mostly: the name on an awning's hanging edge, a tall blade up the wall, a theatre's lit canopy over the pavement. `at`: the blade's or the canopy's place on the wall */
-inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, bool paris, Rect& at) {
+inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& name, const Profile& place, Rect& at) {
   const auto& g = s.sign; if (name.empty() || s.shut) return false; const size_t v0 = out.vertexCount(); bool did = false;
   const V3 nf{W.nx, 0, W.nz}, nb{-W.nx, 0, -W.nz}, u{W.ux, 0, W.uz}, mu{-W.ux, 0, -W.uz}, white{0.95, 0.93, 0.88}, iron{0.07, 0.07, 0.075}; const std::array<V2, 4> UV0{}, FULL{V2{-1, -1}, V2{1, -1}, V2{1, 1}, V2{-1, 1}};
   const auto P = [&](double t, double y, double o) -> V3 { return {W.ax + W.ux * t + W.nx * o, W.base + y, W.az + W.uz * t + W.nz * o}; };
@@ -259,7 +266,7 @@ inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, c
       if (!(g.tall > 1)) at = {x0, x1, y0, y1}; did = true;
     }
   }
-  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num; (void)nb; (void)paris;
+  out.uvs2.resize(out.vertexCount() * 2, 0); const double num = 0.02 + 0.96 * shop_wish::chance(s.seed, 991); for (size_t v = v0; v < out.vertexCount(); v++) out.uvs2[v * 2] = num; (void)nb; (void)place;
   return did;
 }
 

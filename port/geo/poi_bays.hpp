@@ -11,7 +11,7 @@
 #include <vector>
 #include "mesh_builder.hpp"
 #include "pois.hpp"
-#include "words/words.hpp"
+#include "profile/profile.hpp"
 #include "tune.hpp"
 
 namespace geo {
@@ -21,11 +21,7 @@ TUNE(double, JOIN_GAP, 1.3);        // m between two bays of one shop
 TUNE(double, SHOP_W, 8.5);          // m: a named shop grows over free bays beside it up to this
 TUNE(double, JOIN, 0.75);           // ... this often
 TUNE(double, PLAIN_W, 6.5);         // m: a nameless shop takes bays up to this
-TUNE(double, CLOSED_PARIS, 0.10);   // share of the nameless fronts that are shut for good (the survey's published file leaves empty shops out: an estimate)
-TUNE(double, CLOSED_SF, 0.18);      // (of the commercial spaces filed for 2024 5 % say vacant, before those that did not file: an estimate)
 TUNE(double, CLOSED_EMPTY, 0.6);     // share of the fronts the survey found nobody at and that stayed shops all the same (shop_wish.hpp VACANT_*) that are shut
-TUNE(double, SIGNED_PARIS, 0.3);    // share of the open ones with their trade over the door: few, for the Paris survey walked every street and found no shop there
-TUNE(double, SIGNED_SF, 0.5);
 TUNE(double, LET, 0.35);            // share of the shut ones with a letting board
 TUNE(double, SLAT, 0.1); TUNE(double, SLAT_DEEP, 0.018); TUNE(double, SHUT_OUT, 0.09); TUNE(double, SHUT_TOP, 1.08);  // the shutter: slat pitch, depth, distance off the wall, end below the storey's top
 
@@ -53,7 +49,8 @@ inline double chance(double x, double z, uint32_t use) {
 }
 
 /** one building's bays: `bays` is sorted by wall and place along it; shut: the vacancy filings that front this building */
-inline std::vector<Fill> fill(std::vector<Bay>& bays, const words::Words& W, bool paris, const std::vector<const pois::Poi*>& shut, double reach) {
+inline std::vector<Fill> fill(std::vector<Bay>& bays, const Profile& place, const std::vector<const pois::Poi*>& shut, double reach) {
+  const words::Words& W = *place.words;
   std::sort(bays.begin(), bays.end(), [](const Bay& a, const Bay& b) { return a.wall != b.wall ? a.wall < b.wall : a.t0 < b.t0; });
   std::vector<Fill> out;
   std::vector<char> used(bays.size(), 0);
@@ -107,7 +104,7 @@ inline std::vector<Fill> fill(std::vector<Bay>& bays, const words::Words& W, boo
     while (j + 1 < bays.size() && !used[j + 1] && bays[j + 1].span == bays[i].span && next(j, j + 1) && bays[j + 1].t1 - bays[i].t0 <= PLAIN_W) used[++j] = 1;
     const Bay& b = bays[i];
     Fill f; f.bay0 = i; f.bay1 = j;
-    if (chance(b.x, b.z, 2) < (b.span >= 0 ? (double)CLOSED_EMPTY : paris ? (double)CLOSED_PARIS : (double)CLOSED_SF)) { f.what = Fill::Closed; f.label = letting(b); out.push_back(f); continue; }
+    if (chance(b.x, b.z, 2) < (b.span >= 0 ? (double)CLOSED_EMPTY : place.shops.closed)) { f.what = Fill::Closed; f.label = letting(b); out.push_back(f); continue; }
     const auto& ks = W.shopLabels.unknown; double sum = 0; for (const words::Unknown& k : ks) sum += k.share;
     for (int tries = 0; tries < 4; tries++) {  // (not the trade of the last one again)
       double at = chance(b.x, b.z, 10 + (uint32_t)tries) * sum; size_t k = 0;
@@ -116,7 +113,7 @@ inline std::vector<Fill> fill(std::vector<Bay>& bays, const words::Words& W, boo
       if (f.label != last) break;
     }
     last = f.label;
-    if (chance(b.x, b.z, 3) >= (paris ? (double)SIGNED_PARIS : (double)SIGNED_SF)) f.label.clear();
+    if (chance(b.x, b.z, 3) >= place.shops.signed_) f.label.clear();
     out.push_back(f);
   }
   return out;

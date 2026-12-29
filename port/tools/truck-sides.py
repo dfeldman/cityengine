@@ -46,6 +46,6 @@ def main():
             p = f'{D}/truck_{city}-{i_d}.png'
             if not os.path.exists(p): miss += 1; print('no picture', p) if '--part' not in sys.argv else None; continue
             sheet.paste(panel(Image.open(p), name, line, side), (i % COLS * W, i // COLS * H))
-        sheet.save(f'{D}/{city}.jpg', quality=88); print(f'{city}.jpg {sheet.width} x {sheet.height}, {os.path.getsize(f"{D}/{city}.jpg") / 1e6:.2f} MB'); sheet.save(f'{PORT}/assets/cars/sides-{city}.webp', quality=84, method=6)
+        sheet.save(f'{D}/{city}.jpg', quality=88); print(f'{city}.jpg {sheet.width} x {sheet.height}, {os.path.getsize(f"{D}/{city}.jpg") / 1e6:.2f} MB'); sheet.save(f'{PORT}/assets/cars/sides-{'en' if city == 'sf' else city}.webp', quality=84, method=6)
     if miss and '--part' not in sys.argv: sys.exit(1)
 main()

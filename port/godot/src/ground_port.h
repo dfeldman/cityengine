@@ -459,7 +459,8 @@ struct GroundBuilder {
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
-    afficheCd = &cd; if (gq::cfg().affiches) try { afficheSet = geo::profile::isParisLook(*cd.profile) ? "paris" : "sf"; affichePage.load(cd.root, afficheSet); const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
+    afficheCd = &cd; if (gq::cfg().affiches) try { if (afficheSet = cd.profile->words->pictures.posters; afficheSet.empty()) throw std::runtime_error("the language names no posters");
+      affichePage.load(cd.root, afficheSet); const double la = city->index["origin"]["lat"].n, lo = city->index["origin"]["lon"].n; std::string b;   // the whole city's plan (tools/ad-plan.sh); a city without one plans from the tiles it has
       if (!geo::datafs::read(cd.root + "/port/assets/ad-plan-" + cd.city + ".bin", b) || !affichePage.plan.read(b, affichePage.ads, afficheSet, la, lo)) { std::fprintf(stderr, "[affiches] no plan of the whole city %s: ads may repeat\n", cd.city.c_str()); affichePage.plan.build(affichePage.ads, afficheSet, la, lo, cd.tiles); } } catch (const std::exception& e) { afficheSet.clear(); UtilityFunctions::printerr(String("affiches: ") + e.what()); }
     try { mosaicsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); }
     try { flagsB.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("flags: ") + e.what()); }
@@ -802,9 +803,9 @@ struct GroundBuilder {
       // landmarks.ts:1856 its moving water (water.ts Water.raise parented to the placed model): the three water parts, with the tile it is owned by
       extras.appendLandmarkWater(out, lmSide, m.name);
       if (!lmSide.shopPanes.empty()) {  // its shop windows: the glass of our own shops (geo/shopfront.hpp), each with a photographed room
-        geo::MeshBuilder b; const geo::shop_interiors::Region R = paris ? geo::shop_interiors::Region::Paris : geo::shop_interiors::Region::Sf;
+        geo::MeshBuilder b; const geo::shop_interiors::Region R = geo::shop_interiors::setNamed(city->profile->shops.rooms);
         for (lmk::Output::Pane q : lmSide.shopPanes) {
-          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, city->terrain->heightAt(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, paris, q.top)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
+          { double g = -1e9; for (double f : {0.0, .5, 1.0}) g = std::max(g, city->terrain->heightAt(q.a[0] + (q.b[0] - q.a[0]) * f + q.n[0] * geo::BURY_OUT, q.a[2] + (q.b[2] - q.a[2]) * f + q.n[1] * geo::BURY_OUT)); if (!geo::shop_steps::seat(q.a[1], q.h, q.foot, g, *city->profile, q.top)) continue; q.b[1] = q.a[1]; }   // no window under the pavement (shop_steps.hpp)
           const uint32_t h = geo::shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = geo::shop_interiors::roomOfKind(R, geo::shop_interiors::kindSaid(R, q.name, q.kind), h); if (room < 0) continue;
           const double w = std::hypot(q.b[0] - q.a[0], q.b[2] - q.a[2]), wide = geo::shop_interiors::themedWide(w, {}), rid = (h % 997) / 997.0; const size_t v = b.vertexCount(); const geo::V2 uv{wide, rid};
           b.quad({geo::V3{q.a[0], q.a[1], q.a[2]}, geo::V3{q.b[0], q.b[1], q.b[2]}, geo::V3{q.b[0], q.b[1] + q.h, q.b[2]}, geo::V3{q.a[0], q.a[1] + q.h, q.a[2]}}, {q.n[0], 0, q.n[1]}, {uv, uv, uv, uv}, geo::V3{0, 0, 0}, 1);

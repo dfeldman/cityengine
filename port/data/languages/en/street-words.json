@@ -1,0 +1,52 @@
+{
+ "_": "Words of street names. plaque: the kind of street and the little word after it, written small above the name on a wall plaque; short: on a blade, [word, short form, only at the end]; the first of a word only",
+ "kinds": [],
+ "links": [],
+ "short": [
+  [
+   "West",
+   "W",
+   false
+  ],
+  [
+   "East",
+   "E",
+   false
+  ],
+  [
+   "North",
+   "N",
+   false
+  ],
+  [
+   "South",
+   "S",
+   false
+  ],
+  [
+   "Street",
+   "St",
+   true
+  ],
+  [
+   "Avenue",
+   "Ave",
+   true
+  ],
+  [
+   "Boulevard",
+   "Blvd",
+   true
+  ],
+  [
+   "Place",
+   "Pl",
+   true
+  ],
+  [
+   "Drive",
+   "Dr",
+   true
+  ]
+ ]
+}

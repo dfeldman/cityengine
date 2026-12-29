@@ -123,5 +123,19 @@
   "banks": {"mend": false, "close": false, "edge": false, "stone": "limestone"},
   "bridges": {"oneDeck": true, "footStyles": false},
   "wildlife": "river-town",
-  "boats": {"moored": "seine"}
+  "boats": {"moored": "seine"},
+  "currency": "€",
+  "signs": {"tradeMarks": ["carotte", "cross"], "letters": "painted", "boards": "by-name"},
+  "shops": {
+    "_note": "closed: an estimate, the survey's published file leaves empty shops out. sources 3 and 4, surveySource 5: the city's survey of shops (BDCOM), tools/poi/build.py",
+    "lotWidth": 5.2, "closed": 0.10, "signed": 0.3,
+    "homeGround": {"count": 0},
+    "sources": [3, 4], "surveySource": 5,
+    "fronts": {"style": "joinery", "neon": 0.12, "mono": 0.35, "hoods": 0.16, "tall": 0, "awnings": 0.2, "foodAwnings": 0.8, "blindWalls": false,
+      "paints": [[0.07, 0.17, 0.13], [0.33, 0.06, 0.07], [0.08, 0.13, 0.26], [0.055, 0.055, 0.06], [0.21, 0.33, 0.37], [0.40, 0.26, 0.11], [0.27, 0.13, 0.21], [0.47, 0.55, 0.47], [0.80, 0.76, 0.66], [0.62, 0.36, 0.10], [0.55, 0.62, 0.68], [0.16, 0.10, 0.07]]},
+    "window": {"open": 0.5, "neon": 0.07, "clutter": 0.7, "openOnly": ["kebab", "phone", "alimentation", "tacos", "cyber", "grill"], "sausages": 0.5, "ducks": 0.6},
+    "outside": {"boards": 0.62, "doorside": 0.6, "market": true, "chalk": true, "small": ["fridge", "drinkCrates", "fridge", "gasCage"], "big": ["gasCage", "drinkCrates"]},
+    "steps": {"tolerance": 0.3, "flat": true},
+    "rooms": {"set": "french", "byTrade": true}
+  }
 }

@@ -12,7 +12,7 @@ namespace geo { struct CityData; class City; struct DrawnWall; struct MeshBuilde
 namespace gp {
 struct TileGround;
 /** the signs' second lines (geo/sign_scripts.hpp), laid from the finished signs: scriptsHere before the first sign is built */
-void scriptsHere(const std::string& root, bool paris);
+void scriptsHere(const std::string& root, const std::string& city, bool upright);
 void scriptLine(geo::MeshBuilder& lines, const geo::DrawnWall& w, const geo::shop_wish::Span& s);
 void scriptPart(geo::MeshBuilder& lines, const std::string& key, TileGround& out);
 struct GoodsBuilder { void tile(const geo::CityData& cd, geo::City& city, const std::string& root, const std::string& key, int tx, int tz, const std::map<double, std::vector<geo::DrawnWall>>& walls, TileGround& out); };

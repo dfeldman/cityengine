@@ -90,5 +90,18 @@
   "bridges": {"oneDeck": false, "footStyles": true, "longDecks": false},
   "facade": {"historic": "classical", "graded": false, "fireEscapes": true, "doors": "stoop"},
   "wildlife": "bay-town",
-  "boats": {"moored": ""}
+  "boats": {"moored": ""},
+  "currency": "$",
+  "signs": {"tradeMarks": [], "letters": "raised", "boards": "plain"},
+  "shops": {
+    "lotWidth": 7.0, "closed": 0.12, "signed": 0.5,
+    "homeGround": {"count": 2, "within": 38},
+    "sources": [], "surveySource": 0,
+    "fronts": {"style": "tile", "stone": 0.42, "stoneEat": 0.45, "stoneBake": 0.4, "neon": 0.55, "mono": 0.5, "hoods": 0.34, "tall": 0.22, "awnings": 0.42, "foodAwnings": 0.6, "blindWalls": true,
+      "paints": [[0.07, 0.07, 0.075], [0.13, 0.20, 0.30], [0.62, 0.60, 0.55], [0.30, 0.09, 0.07], [0.10, 0.24, 0.21], [0.72, 0.70, 0.66], [0.24, 0.17, 0.11], [0.55, 0.33, 0.10], [0.33, 0.35, 0.37]]},
+    "window": {"open": 0.45, "neon": 0.28, "clutter": 0.85, "openOnly": [], "sausages": 0, "ducks": 1.2},
+    "outside": {"boards": 0.55, "doorside": 0.85, "market": false, "chalk": false, "small": ["iceChest", "drinks", "water", "firewood", "propane"], "big": ["propane", "firewood", "water"]},
+    "steps": {"tolerance": 0.12, "flat": false},
+    "rooms": {"set": "american", "byTrade": false}
+  }
 }

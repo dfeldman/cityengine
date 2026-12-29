@@ -207,7 +207,7 @@ port/build/texweb/astc/ab975de6c788baf6.tex
 public/cities/san-francisco/v3/farmass.bin
 src/city/sf/slow-streets.json
 src/city/sf/restaurants.json
-port/assets/cars/sides-sf.webp
+port/assets/cars/sides-en.webp
 port/build/texweb/astc/9de3d9a5941b48ad.tex
 port/build/texweb/astc/e1b01dcbfa92c8ad.tex
 port/build/texweb/astc/1ff73ec3ca9bcd0e.tex

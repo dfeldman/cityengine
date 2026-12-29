@@ -1,0 +1,47 @@
+{
+ "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each",
+ "open": "OPEN",
+ "openWidth": 0.27,
+ "prices": [
+  "$2.99",
+  "2 for $5",
+  "$1.49",
+  "$7.99",
+  "99¢",
+  "$4.50"
+ ],
+ "notices": [
+  [
+   "LOST CAT",
+   "(he is fine)"
+  ],
+  [
+   "Help",
+   "wanted"
+  ],
+  [
+   "Band needs",
+   "drummer"
+  ],
+  [
+   "Cash",
+   "only"
+  ],
+  [
+   "Room for rent",
+   "sit down first"
+  ],
+  [
+   "Back in",
+   "5 min"
+  ],
+  [
+   "No bikes",
+   "inside"
+  ],
+  [
+   "Yard sale",
+   "Sunday"
+  ]
+ ]
+}

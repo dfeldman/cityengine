@@ -1,0 +1,14 @@
+{
+ "_": "Words painted on vehicles. trades: on eight kinds of delivery van; fire: on a fire engine (\"\": none)",
+ "trades": [
+  "BREAD",
+  "FISH",
+  "MILK",
+  "PIZZA",
+  "FLOWERS",
+  "PRODUCE",
+  "MOVING",
+  "ICE CREAM"
+ ],
+ "fire": ""
+}

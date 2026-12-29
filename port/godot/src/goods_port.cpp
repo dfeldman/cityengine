@@ -42,8 +42,8 @@ Ref<Image> scriptPage; std::once_flag scriptOnce;   // read on the worker, hande
 Ref<ShaderMaterial> scriptMaterial() { static Ref<ShaderMaterial> m; if (!m.is_valid()) { m.instantiate(); m->set_shader(ResourceLoader::get_singleton()->load("res://shaders/port/sign-scripts.gdshader")); if (scriptPage.is_valid()) m->set_shader_parameter("page", ImageTexture::create_from_image(scriptPage)); scriptPage = Ref<Image>(); } return m; }
 }  // namespace
 
-void scriptsHere(const std::string& root, bool paris) {
-  std::call_once(scriptOnce, [&] { geo::sign_scripts::where() = {root, paris ? "paris-centre" : "san-francisco"}; if (!geo::sign_scripts::lib().ok) return; scriptPage = tc::load(root + "/port/assets/signs/scripts.png", false); if (scriptPage.is_valid()) scriptPage->generate_mipmaps(); });
+void scriptsHere(const std::string& root, const std::string& city, bool upright) {
+  std::call_once(scriptOnce, [&] { geo::sign_scripts::where() = {root, city, upright}; if (!geo::sign_scripts::lib().ok) return; scriptPage = tc::load(root + "/port/assets/signs/scripts.png", false); if (scriptPage.is_valid()) scriptPage->generate_mipmaps(); });
 }
 void scriptLine(geo::MeshBuilder& lines, const geo::DrawnWall& d, const geo::shop_wish::Span& s) {
   const auto q = geo::signs::wallFrame(d); if (geo::sign_scripts::lay(lines, s, d.ax, d.az, q.ux, q.uz, q.nx, q.nz, d.base) && flag("GP_GOODSLOG")) std::fprintf(stderr, "SCRIPT x=%.1f z=%.1f %s\n", d.ax + q.ux * s.sign.t, d.az + q.uz * s.sign.t, geo::sign_scripts::of(s)->text.c_str());
@@ -53,16 +53,16 @@ void scriptPart(geo::MeshBuilder& lines, const std::string& key, TileGround& out
 }
 void GoodsBuilder::tile(const geo::CityData& cd, geo::City& city, const std::string& root, const std::string& key, int tx, int tz, const std::map<double, std::vector<geo::DrawnWall>>& walls, TileGround& out) {
   static const bool off = flag("GP_NOGOODS"), log = flag("GP_GOODSLOG"); if (off) return;
-  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + (geo::profile::isParisLook(*cd.profile) ? "paris-centre" : "san-francisco") + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
+  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + cd.profile->words->pictures.boards + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
   bool any = false; for (const auto& w : walls) for (const auto& d : w.second) any = any || !d.spans.empty(); if (!any) return;
   const geo::TileData* own = cd.tileAt(key); if (!own) return;
   std::vector<geo::PackedEdge> edges; std::vector<const geo::PackedEdge*> refs; std::set<double> once;
   for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const geo::TileData* t = cd.tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : t->edges) if (once.insert(e.id).second) { edges.push_back(e); refs.push_back(&e); }
-  geo::Terrain& te = *city.terrain; const auto ground = [&te](double x, double z) { return te.heightAt(x, z) + 0.15; }; const gg::Streets st(edges); const bool paris = geo::profile::isParisLook(*cd.profile);
+  geo::Terrain& te = *city.terrain; const auto ground = [&te](double x, double z) { return te.heightAt(x, z) + 0.15; }; const gg::Streets st(edges); const geo::Profile& place = *cd.profile; const bool paris = place.shops.outside.market;
   std::vector<std::array<double, 3>> there; if (furn::on() && !flag("GP_NOGREENS")) for (const auto& m : geo::greens::places(*own, refs, [&te](double x, double z) { return te.heightAt(x, z); }).marks) if (m.kind < geo::fine::GREEN + geo::greens::WEED) there.push_back({m.x, m.z, .3});   // the pots before the shops (terraces_port.cpp stands them there by the same rule)
   const auto taken = [&](double x, double z, double r) { for (const auto& q : there) if (std::hypot(q[0] - x, q[1] - z) < r + q[2]) return true; return false; };
   gg::Laid L; 
-  for (const auto& w : walls) for (const auto& d : w.second) { if (d.spans.empty() || d.len < 1) continue; const auto q = geo::signs::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz}; for (const auto& sp : d.spans) { const size_t n0 = L.marks.size(); const int fruit0 = L.fruit, flower0 = L.flowers; gg::before(sp, s, st, paris, ground, taken, L);
+  for (const auto& w : walls) for (const auto& d : w.second) { if (d.spans.empty() || d.len < 1) continue; const auto q = geo::signs::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz}; for (const auto& sp : d.spans) { const size_t n0 = L.marks.size(); const int fruit0 = L.fruit, flower0 = L.flowers; gg::before(sp, s, st, place, ground, taken, L);
     if (!sp.shut && sp.d1 > sp.d0 && !flag("GP_NOPROPS")) { namespace pr = geo::props; const double yaw = std::atan2(q.nx, q.nz), h = geo::boulders::hash(sp.t0 + d.ax, d.az, 41), g = geo::boulders::hash(sp.t0 + d.ax, d.az, 43); const auto at = [&](double t, double o) { return std::array<double, 2>{d.ax + q.ux * t + q.nx * o, d.az + q.uz * t + q.nz * o}; };   // geo/props.hpp: a crate or a pail of ours before the stand, or a pair of pots at the door
       bool fruit = false, flowers = false; fruit = L.fruit > fruit0; flowers = L.flowers > flower0;   // (the stand is there: goods knows the trades by its own list)
       const auto set = [&](const pr::Model& m, double t, double out_) { const auto p = at(t, out_); if (taken(p[0], p[1], m.radius + .1)) return; const double y = ground(p[0], p[1]); pr::put(out.boulders, m, p[0], y, p[1], yaw); out.posts.push_back({(float)p[0], (float)p[1], (float)m.radius}); there.push_back({p[0], p[1], m.radius}); };

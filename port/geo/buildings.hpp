@@ -713,7 +713,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   }
   WallPlan w = planWall(plan, len, seed, street ? &st : nullptr, prole);
   // (port) San Francisco: some shop buildings' side walls have no windows, and an old name painted across them (shop_signs.hpp painted)
-  const bool blind = plan.shops && !wish.paris && !street && len >= BLIND_LEN && plan.height >= BLIND_HEIGHT && wish.shops.empty() && plan.shops->shops.size() > 0 && shop_wish::chance((uint32_t)(int64_t)(std::fabs(plan.shops->shops[0].x) * 16), 93) < BLIND_WALLS;
+  const bool blind = plan.shops && wish.place->shops.fronts.blindWalls && !street && len >= BLIND_LEN && plan.height >= BLIND_HEIGHT && wish.shops.empty() && plan.shops->shops.size() > 0 && shop_wish::chance((uint32_t)(int64_t)(std::fabs(plan.shops->shops[0].x) * 16), 93) < BLIND_WALLS;
   if (blind) {
     std::string stone; for (const Cell& c : w.cells) if (stone.empty() && c.element.size() > 5 && c.element.compare(c.element.size() - 5, 5, "/wall") == 0) stone = c.element;
     if (!stone.empty()) { w.cells.clear(); for (const auto& s : plan.storeys) { Cell c; c.x0 = 0; c.x1 = len; c.y0 = s.y0; c.y1 = s.y1; c.element = stone; w.cells.push_back(c); } std::vector<Feature> f; for (const Feature& q : w.features) if (!q.x0) f.push_back(q); w.features = f; w.spans.clear(); w.door.reset(); }
@@ -739,8 +739,8 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     if (wallGround) for (const shop_wish::Span& s : w.spans) shopY0 = std::max(shopY0, std::min((double)BURY_SHOP, wallGround(a.x + ux * (s.t0 + s.t1) / 2 + nx * BURY_OUT, a.z + uz * (s.t0 + s.t1) / 2 + nz * BURY_OUT) - baseY));
     shopY0 = std::max(0.0, std::min(shopY0, shopY1 - 2.9)); const double wallY0 = shopY0;
     for (shop_wish::Span& s : w.spans) { s.floor = wallY0; if (!wallGround || shop_steps::STEPS < .5) continue;   // (port) each shop at the pavement of its own door, not all of a wall at one height (shop_steps.hpp)
-      const auto d = shopfront::doorAt(s, shopfront::design(s, wish.paris)); const double t0 = d[0] < s.t1 ? d[0] : s.t0 + .3, t1 = d[0] < s.t1 ? d[1] : s.t1 - .3, g = shop_steps::highest(shopPave, t0, t1);
-      if (std::fabs(g - wallY0) > shop_steps::tol(wish.paris)) s.floor = std::max(-(double)shop_steps::STEP_DOWN, std::min(g, shopY1 - shop_steps::STEP_ROOM)); shopY0 = std::max(shopY0, s.floor); }
+      const auto d = shopfront::doorAt(s, shopfront::design(s, *wish.place)); const double t0 = d[0] < s.t1 ? d[0] : s.t0 + .3, t1 = d[0] < s.t1 ? d[1] : s.t1 - .3, g = shop_steps::highest(shopPave, t0, t1);
+      if (std::fabs(g - wallY0) > shop_steps::tol(*wish.place)) s.floor = std::max(-(double)shop_steps::STEP_DOWN, std::min(g, shopY1 - shop_steps::STEP_ROOM)); shopY0 = std::max(shopY0, s.floor); }
     for (const Cell& c : w.cells) { bool of = false; for (const auto& s : w.spans) of = of || inSpan(c, s); if (!of) kept.push_back(c); }
     std::vector<Feature> feats;
     for (const Feature& f : w.features) {
@@ -753,7 +753,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (f1 - at > 0.15) { Feature g = f; g.x0 = at; g.x1 = f1; feats.push_back(g); }
     }
     w.features = feats;
-    shopfront::plan(w.spans, *wish.words, wish.paris, wish.only, shopY1, shopLow);
+    shopfront::plan(w.spans, *wish.place, wish.only, shopY1, shopLow);
     for (shop_wish::Span& s : w.spans) if (s.sign.tall > 0) {   // a tall blade: as high as nothing deep stands out of the wall beside the shop's end
       const double t = s.t1 - 0.17, foot = s.band - 0.3; double top = std::min(plan.height - 0.5, foot + 3.4 + 1.8 * shop_wish::chance(s.seed, 71));
       for (const Feature& f : w.features) if (f.depth > 0.18 && f.y1 > foot - 0.1 && (f.x0 ? *f.x0 : 0) < t + 0.4 && (f.x1 ? *f.x1 : len) > t - 0.4) top = std::min(top, f.y0 - 0.15);
@@ -898,7 +898,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     traceMark(out, "shopfront"); const double pave = street && street->pavement ? *street->pavement : 2.0;
     for (shop_wish::Span& s : w.spans) {
       const size_t v = out.vertexCount();
-      shopfront::build(out, s, wish.paris, at, ux, uz, nx, nz, s.floor, shopLow, tint, rgb(plan.palette.trim), pave, (role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR), wallGround ? shop_steps::Pave([&](double t) { return wallGround(a.x + ux * t + nx * BURY_OUT, a.z + uz * t + nz * BURY_OUT) - baseY; }) : shop_steps::Pave{});
+      shopfront::build(out, s, *wish.place, at, ux, uz, nx, nz, s.floor, shopLow, tint, rgb(plan.palette.trim), pave, (role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR), wallGround ? shop_steps::Pave([&](double t) { return wallGround(a.x + ux * t + nx * BURY_OUT, a.z + uz * t + nz * BURY_OUT) - baseY; }) : shop_steps::Pave{});
       if (shut && ((role.shutStart && s.t0 < CORNER_CLEAR) || (role.shutEnd && len - s.t1 < CORNER_CLEAR))) closeFrom(v);
     }
   }

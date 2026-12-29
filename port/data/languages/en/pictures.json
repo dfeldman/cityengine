@@ -1,0 +1,7 @@
+{
+ "_": "Pictures with words. posters: public/affiches/<posters>.webp and its list; boards: port/assets/signs/boards-<boards>.png; graffiti: port/assets/litter/tags-<graffiti>.png; vans: port/assets/cars/sides-<vans>.webp. A city may name its own in its words/pictures.json",
+ "posters": "sf",
+ "boards": "en",
+ "graffiti": "en",
+ "vans": "en"
+}

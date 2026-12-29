@@ -1,0 +1,31 @@
+{
+ "_": "Words of street names. plaque: the kind of street and the little word after it, written small above the name on a wall plaque; short: on a blade, [word, short form, only at the end]; the first of a word only",
+ "kinds": [
+  "RUE",
+  "AVENUE",
+  "BOULEVARD",
+  "PLACE",
+  "QUAI",
+  "IMPASSE",
+  "PASSAGE",
+  "ALLÉE",
+  "COUR",
+  "SQUARE",
+  "VILLA",
+  "CITÉ",
+  "PONT",
+  "PARC",
+  "JARDIN",
+  "PORT"
+ ],
+ "links": [
+  " DE LA",
+  " DES",
+  " DU",
+  " DE L'",
+  " DE",
+  " D'",
+  ""
+ ],
+ "short": []
+}

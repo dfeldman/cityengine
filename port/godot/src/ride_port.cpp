@@ -1011,10 +1011,10 @@ void RidePort::_job() {
     m.env.city = &m.buildCity;
     if (!m.simpleGround) { geo::ProfTimer pt("ground.init"); m.ground.init(m.buildCity, m.root); m.env.coversBuilding = m.ground.coversBuildingFn(); m.env.housesLayer = m.ground.houses.on(); m.env.galleries = gq::cfg().arcades && gq::cfg().galleryRange > 0; m.env.poi = m.ground.signs.decider(); m.ground.city->streetsForget = !std::getenv("GP_NOSTREETFORGET"); }
     if (!m.simpleGround) m.ground.midRing = std::getenv("GP_NOLMRING") ? 0 : gq::cfg().midRing;  // game.ts:838 (before the start tiles: their point entries are ring landmarks)
-    if (!m.simpleGround) { m.shop.init(m.ground.paris, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); m.env.uses = m.shop.uses(m.buildCity.city); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
+    if (!m.simpleGround) { m.shop.init(m.buildCity.profile->shops.rooms, m.root); m.ground.signs.setShopRegistry(m.shop.registry()); m.env.uses = m.shop.uses(m.buildCity.city); }  // shop-interiors.ts: the facade shader's SHOP_IM (quality.h shopInteriors; GP_NOINTERIORS=1 off)
     if (!m.simpleGround && gq::cfg().litter && !std::getenv("GP_NOLITTER") && idx["origin"].type == geo::Json::Obj) try {   // litter-glsl.ts setLitterPlace
-      const std::string reg = geo::profile::isParisLook(*m.buildCity.profile) ? "paris" : "san-francisco";
-      m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), reg, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + reg + ".png", false));
+      const geo::Profile& place = *m.buildCity.profile;
+      m.litter.init(geo::Json::parse(geo::cityReadFile(m.root + "/port/assets/litter/litter.json")), place.id, {idx["origin"]["lat"].n, idx["origin"]["lon"].n}, tc::load(m.root + "/port/assets/litter/tags-" + place.words->pictures.graffiti + ".png", false));
     } catch (const std::exception& e) { UtilityFunctions::printerr(String("litter: ") + e.what()); }
     geo::greens::root() = m.root;
     if (!m.simpleGround) { geo::ProfTimer pt("veg.init"); m.veg.init(m.buildCity, m.root); if (m.litter.on) m.veg.litter = &m.litter; if (!m.veg.error.empty()) UtilityFunctions::printerr(String("RidePort veg: ") + m.veg.error.c_str()); }
@@ -1525,7 +1525,7 @@ void RidePort::_process(double delta) {
       m.loop->onBoard = [mp]() { return mp->transit->onBoard(); };
     }
     m.loop->bumped = [mp](const geo::game::Bump& b) {
-      const auto t = geo::game::bumpBanner(b, mp->rideCity.profile->locale.language == "fr"); mp->bumpSeq++; mp->bannerMs = geo::game::BANNER_MS; mp->bumpTitle = t.first; mp->bumpSub = t.second;
+      const auto t = geo::game::bumpBanner(b, mp->rideCity.profile->words->shouts); mp->bumpSeq++; mp->bannerMs = geo::game::BANNER_MS; mp->bumpTitle = t.first; mp->bumpSub = t.second;
       if (std::getenv("GP_DEBUG")) std::fprintf(stderr, "RIDE-BUMP sim=%.1f %s side=%d | %s | %s\n", mp->loop->simT, b.what.c_str(), b.side, t.first.c_str(), t.second.c_str());
     };
     ready = true;

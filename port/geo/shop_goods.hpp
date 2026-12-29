@@ -48,15 +48,22 @@ inline Trade tradeOf(const shop_wish::Span& s, Rnd& r, bool& strong) {
 }
 
 // ---- by the door: the folding board of who serves food, and what a late shop keeps outside. SF: ice, a drinks machine, propane, firewood, water; Paris: a drinks fridge, crates, a gas cage
-TUNE(double, P_BOARD_PARIS, 0.62); TUNE(double, P_BOARD_SF, 0.55); TUNE(double, P_DOORSIDE_SF, 0.85); TUNE(double, P_DOORSIDE_PARIS, 0.6); TUNE(double, P_SECOND, 0.5); TUNE(double, BOARD_ACROSS, 0.70); TUNE(double, BOARD_FLAT, 0.47);
+TUNE(double, P_SECOND, 0.5); TUNE(double, BOARD_ACROSS, 0.70); TUNE(double, BOARD_FLAT, 0.47);
 enum class Town { Both, Paris, SanFrancisco };
 inline Town townOf(int k) { return k >= ICE_CHEST && k <= WATER ? Town::SanFrancisco : k >= FRIDGE && k <= DRINK_CRATES ? Town::Paris : Town::Both; }
 struct Bulk { double half, deep; };
 inline Bulk bulkOf(int k) { switch (k) { case ICE_CHEST: return {.51, .65}; case DRINKS: return {.47, .77}; case PROPANE: return {.57, .50}; case FIREWOOD: return {.43, .41}; case WATER: return {.43, .37}; case FRIDGE: return {.33, .64}; case GAS_CAGE: return {.52, .46}; default: return {.36, .36}; } }
 inline bool hasBoard(const shop_wish::Span& s) { for (const char* t : {"restaurant", "bistrot", "diner", "asian", "pizza", "cafe", "cafe-zinc", "taqueria", "salon-the", "caviste", "coffee", "coffee-shop", "bakery", "boulangerie", "patisserie", "bar", "wine"}) if (s.trade == t) return true; return false; }
-inline std::vector<int> doorsideOf(const shop_wish::Span& s, bool paris, Rnd& r) {
-  const bool small = s.trade == "corner" || s.trade == "liquor" || (s.trade == "epicerie" && s.kind.empty()) || s.kind == "grocer", big = s.kind == "supermarket"; if ((!small && !big) || r() > (paris ? (double)P_DOORSIDE_PARIS : (double)P_DOORSIDE_SF)) return {};
-  std::vector<int> v = paris ? (big ? std::vector<int>{GAS_CAGE, DRINK_CRATES} : std::vector<int>{FRIDGE, DRINK_CRATES, FRIDGE, GAS_CAGE}) : big ? std::vector<int>{PROPANE, FIREWOOD, WATER} : std::vector<int>{ICE_CHEST, DRINKS, WATER, FIREWOOD, PROPANE}; for (size_t i = v.size() - 1; i > 0; i--) std::swap(v[i], v[(size_t)(r() * (double)(i + 1))]); return v;
+/** a thing by its name in the profile (shops.outside.small, big); -1 unknown */
+inline int goodsNamed(const std::string& n) {
+  static const std::unordered_map<std::string, int> all{{"iceChest", ICE_CHEST}, {"drinks", DRINKS}, {"water", WATER}, {"firewood", FIREWOOD}, {"propane", PROPANE},
+                                                        {"fridge", FRIDGE}, {"drinkCrates", DRINK_CRATES}, {"gasCage", GAS_CAGE}};
+  const auto it = all.find(n); return it == all.end() ? -1 : it->second;
+}
+inline std::vector<int> doorsideOf(const shop_wish::Span& s, const Profile& place, Rnd& r) {
+  const bool small = s.trade == "corner" || s.trade == "liquor" || (s.trade == "epicerie" && s.kind.empty()) || s.kind == "grocer", big = s.kind == "supermarket"; if ((!small && !big) || r() > place.shops.outside.doorside) return {};
+  std::vector<int> v; for (const std::string& n : big ? place.shops.outside.big : place.shops.outside.small) if (const int k = goodsNamed(n); k >= 0) v.push_back(k);
+  for (size_t i = v.size(); i-- > 1;) std::swap(v[i], v[(size_t)(r() * (double)(i + 1))]); return v;
 }
 
 struct Ware { int kind; Tint a, b; bool green; };
@@ -105,8 +112,9 @@ struct Streets {
 struct Site { double x, z, ux, uz, nx, nz; };         // the wall's beginning, along it (left to right as t runs), out of it
 
 /** the goods of one shop. taken: is there something at (x, z) within r already */
-inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, bool paris, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& taken, Laid& out) {
-  Rnd r{s.seed * 2654435761u ^ 0x5bd1e995u ^ (uint32_t)(int32_t)std::lround(w.x * 3 + w.z * 5 + s.t0 * 11)}; r(); bool strong = true; const Trade tr = tradeOf(s, r, strong); const bool folds = !s.shut && hasBoard(s); Rnd e{s.seed * 2246822519u ^ 0x9e3779b9u}; e(); const std::vector<int> side = s.shut ? std::vector<int>{} : doorsideOf(s, paris, e); if (tr == Trade::None && !folds && side.empty()) return; if (tr != Trade::None) out.wanted++;
+inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, const Profile& town, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& taken, Laid& out) {
+  const bool market = town.shops.outside.market, euro = town.locale.currency == "€";
+  Rnd r{s.seed * 2654435761u ^ 0x5bd1e995u ^ (uint32_t)(int32_t)std::lround(w.x * 3 + w.z * 5 + s.t0 * 11)}; r(); bool strong = true; const Trade tr = tradeOf(s, r, strong); const bool folds = !s.shut && hasBoard(s); Rnd e{s.seed * 2246822519u ^ 0x9e3779b9u}; e(); const std::vector<int> side = s.shut ? std::vector<int>{} : doorsideOf(s, town, e); if (tr == Trade::None && !folds && side.empty()) return; if (tr != Trade::None) out.wanted++;
   const double a = s.g1 > s.g0 ? s.g0 - .1 : s.t0 + .35, b = s.g1 > s.g0 ? s.g1 + .1 : s.t1 - .35, off = std::max(0., s.out) + OFF_WALL, yaw = std::atan2(w.nx, w.nz);
   std::vector<std::array<double, 2>> free; if (s.d1 > s.d0) { free.push_back({a, s.d0 - DOOR_FREE}); free.push_back({s.d1 + DOOR_FREE, b}); } else free.push_back({a, b});
   // (a piece's own x runs along (cos yaw, -sin yaw): the wall's way or against it)
@@ -120,7 +128,7 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
 
   const auto cut = [&](double c0, double c1) { std::vector<std::array<double, 2>> q; for (const auto& g : free) { if (c1 <= g[0] || c0 >= g[1]) { q.push_back(g); continue; } if (c0 - g[0] > .3) q.push_back({g[0], c0}); if (g[1] - c1 > .3) q.push_back({c1, g[1]}); } free = q; };
   static const bool plain = [] { const char* v = std::getenv("GP_NODOORSIDE"); return v && *v && *v != '0'; }();
-  if (folds && !plain && e() < (paris ? (double)P_BOARD_PARIS : (double)P_BOARD_SF)) {   // beside the door, across the way where there is room for it, else along the wall
+  if (folds && !plain && e() < town.shops.outside.boards) {   // beside the door, across the way where there is room for it, else along the wall
     const bool door = s.d1 > s.d0, left = !door || s.d0 - a > b - s.d1; for (int side_ = 0; side_ < 2; side_++) { const bool l = side_ ? !left : left; const double hw = .36, t = !door ? a + hw : l ? s.d0 - DOOR_FREE - hw : s.d1 + DOOR_FREE + hw; if (t - hw < s.t0 + .05 || t + hw > s.t1 - .05) continue;
       const Place p = place(t, hw, BOARD_ACROSS); const bool across = p.room >= BOARD_ACROSS - 1e-6; if (!p.ok || p.room < BOARD_FLAT) continue; const int cell = (int)(e() * 15.99); const double turn = across ? (e() < .5 ? 1 : -1) * (.75 + .5 * e()) : (e() - .5) * .12; static const Tint PAINT[4] = {{.12, .12, .12}, {.55, .12, .09}, {.12, .30, .24}, {.80, .77, .68}};
       put(p, e() < .6 ? BOARD : BOARD_PAINTED, 0, 0, across ? .36 : .235, turn, PAINT[(int)(e() * 3.99)], {(cell % 4) / 3., (cell / 4) / 3., 0}); post(p, across ? .72 : .46, .4); out.boards++; cut(t - hw - .1, t + hw + .1); break; } }
@@ -130,11 +138,11 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
 
   switch (tr) {
     case Trade::Fruit: {
-      static const Tint SFB[4] = {{.10, .34, .18}, {.10, .34, .18}, {.58, .10, .08}, {.13, .27, .42}}; const Tint paint = paris ? Tint{.16, .27, .20} : SFB[(int)(r() * 3.99)]; const bool woods = paris ? r() < .8 : r() < .15, slate = paris ? r() < .75 : r() < .1, both = strong || r() < .5; const auto& W = wares(); std::vector<int> pile; bool green = r() < .5;
+      static const Tint SFB[4] = {{.10, .34, .18}, {.10, .34, .18}, {.58, .10, .08}, {.13, .27, .42}}; const Tint paint = market ? Tint{.16, .27, .20} : SFB[(int)(r() * 3.99)]; const bool woods = market ? r() < .8 : r() < .15, slate = market ? r() < .75 : r() < .1, both = strong || r() < .5; const auto& W = wares(); std::vector<int> pile; bool green = r() < .5;
       const auto next = [&]() -> const Ware& { if (pile.empty()) { for (int i = 0; i < (int)W.size(); i++) pile.push_back(i); for (size_t i = pile.size() - 1; i > 0; i--) std::swap(pile[i], pile[(size_t)(r() * (i + 1))]); } green = !green && r() < .75; for (size_t i = pile.size(); i-- > 0;) if (W[(size_t)pile[i]].green == green) { const int q = pile[i]; pile.erase(pile.begin() + (long)i); return W[(size_t)q]; } const int q = pile.back(); pile.pop_back(); return W[(size_t)q]; };
       const Tint yellow{.95, .84, .22}, white{.94, .93, .88}, card = r() < .5 ? yellow : white;
       const int n = row(PITCH, both ? DEEP : SHELF_DEEP, SHELF_DEEP - .03, strong ? MOST_STANDS : 3, [&](const Place& p, int) { const bool two = both && p.room >= DEEP; put(p, two ? (woods ? STAND_WOOD : STAND) : woods ? SHELF_WOOD : SHELF, 0, 0, 0, 0, paint); post(p, two ? DEEP : SHELF_DEEP, two ? .62 : .5);
-        for (int rw = 0; rw < (two ? 2 : 1); rw++) for (double q : {-1., 1.}) { const double y = rw ? LOW_Y : HIGH_Y, z = rw ? LOW_Z : HIGH_Z; const Ware& g = next(); put(p, g.kind, q * PITCH / 4, y, z, 0, g.a, g.b, .94 + .12 * r()); if (r() < .9) put(p, slate ? SLATE : CARD, q * PITCH / 4 + (r() - .5) * .26, y + .045, z - CR_Z * .72, (r() - .5) * .3, card, {r(), r(), paris ? 1. : 0.}); } });
+        for (int rw = 0; rw < (two ? 2 : 1); rw++) for (double q : {-1., 1.}) { const double y = rw ? LOW_Y : HIGH_Y, z = rw ? LOW_Z : HIGH_Z; const Ware& g = next(); put(p, g.kind, q * PITCH / 4, y, z, 0, g.a, g.b, .94 + .12 * r()); if (r() < .9) put(p, slate ? SLATE : CARD, q * PITCH / 4 + (r() - .5) * .26, y + .045, z - CR_Z * .72, (r() - .5) * .3, card, {r(), r(), euro ? 1. : 0.}); } });
       if (n > 0) out.fruit++;
       break; }
     case Trade::Flowers: {
@@ -148,7 +156,7 @@ inline void before(const shop_wish::Span& s, const Site& w, const Streets& st, b
     case Trade::Books: { const int n = row(1.02, .50, .42, 3, [&](const Place& p, int) { put(p, BOOKS, 0, 0, 0, r() < .5 ? 0 : (r() - .5) * .04); post(p, .5, .52); }); if (n) out.books++; break; }
     case Trade::Cards: { const int n = row(.62, .56, .52, 2, [&](const Place& p, int) { put(p, SPINNER, 0, 0, 0, 0); post(p, .56, .3); }); if (n) out.cards++; break; }
     case Trade::Clothes: { const int n = row(1.36, .58, .55, 1, [&](const Place& p, int) { put(p, RAIL, 0, 0, 0, (r() - .5) * .06, {r(), r(), r()}); post(p, .58, .66); }); if (n) out.clothes++; break; }
-    case Trade::Bread: { const int n = row(paris ? .56 : PITCH, .46, .44, 1, [&](const Place& p, int) { if (paris) put(p, BAGUETTES, 0, 0, 0); else { put(p, SHELF_WOOD, 0, 0, 0); for (double q : {-1., 1.}) put(p, CRATE_LOAF, q * PITCH / 4, HIGH_Y, HIGH_Z); } post(p, .46, paris ? .3 : .5); }); if (n) out.bread++; break; }
+    case Trade::Bread: { const int n = row(market ? .56 : PITCH, .46, .44, 1, [&](const Place& p, int) { if (market) put(p, BAGUETTES, 0, 0, 0); else { put(p, SHELF_WOOD, 0, 0, 0); for (double q : {-1., 1.}) put(p, CRATE_LOAF, q * PITCH / 4, HIGH_Y, HIGH_Z); } post(p, .46, market ? .3 : .5); }); if (n) out.bread++; break; }
     case Trade::Wine: { const int n = row(.56, .40, .38, 2, [&](const Place& p, int) { put(p, CRATE_WINE, 0, 0, 0, (r() - .5) * .1, {.42, .05, .10}, {.7, .55, .2}); post(p, .4, .3); }); if (n) out.wine++; break; }
     default: break;
   }

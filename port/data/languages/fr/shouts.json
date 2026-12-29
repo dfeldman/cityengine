@@ -1,0 +1,46 @@
+{
+ "_": "What people say. customers: by the stars they give, 1 to 5; ate: the courier ate the order; walker, dog: whom the bicycle touched",
+ "customers": [
+  [
+   "Putain! Enfin!!",
+   "Merde alors! Non non non!",
+   "Catastrophe! Is cold! Is broken!"
+  ],
+  [
+   "Merde, c'est froid! Cold!",
+   "Très lent... slow, monsieur!",
+   "Oh là là... pas bien."
+  ],
+  [
+   "Oui, merci.",
+   "Bof. OK.",
+   "Ça va. Merci."
+  ],
+  [
+   "Merci! Très bien!",
+   "Super, merci!",
+   "Bon! Good! À bientôt!"
+  ],
+  [
+   "Magnifique! Très très bien!",
+   "Oh là là, super rapide! Merci!!",
+   "C'est chaud! Hot! Parfait!",
+   "Bravo! Champion! Merci beaucoup!"
+  ]
+ ],
+ "ate": [
+  "Où est ma pizza?? Merde!",
+  "Vous avez MANGÉ?! Non! Une étoile!",
+  "Putain! Is empty! Voleur!"
+ ],
+ "walker": [
+  "Pardon !",
+  "Attention !",
+  "Excusez-moi !"
+ ],
+ "dog": [
+  "Mon chien !",
+  "Attention au chien !",
+  "Oh là là !"
+ ]
+}

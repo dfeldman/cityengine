@@ -452,7 +452,7 @@ inline uint32_t nameHash(const std::string& s) {
 }
 struct Look { std::string key; Tint tint; double ink = 0; };
 // signs.ts:341
-inline Look frenchSign(const std::string& name, const std::string& kind) {
+inline Look lookByName(const std::string& name, const std::string& kind) {
   const uint32_t h = nameHash(name);
   const std::vector<int>& l = BY_KIND(kind);
   const auto& c = COLOURS(kind);
@@ -1096,7 +1096,8 @@ struct Signs {
     return names.at(ix.originLat + z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), x, z, trade, label, wide);
   }
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
-  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, const words::Words& W, bool french, Result& R, Counts& c, int& placed, shop_names::Namer& names, const pois::Index* ix = nullptr) {
+  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, const Profile& place, Result& R, Counts& c, int& placed, shop_names::Namer& names, const pois::Index* ix = nullptr) {
+    const words::Words& W = *place.words;
     std::string painted; int blanks = 0;
     for (const DrawnWall& w : walls) {
       const Frame f = wallFrame(w);
@@ -1122,7 +1123,7 @@ struct Signs {
         if (s.shut) continue;
         Hung h; const double t = (s.t0 + s.t1) / 2; h.spot = Spot{w.ax + f.ux * t, w.az + f.uz * t, f.nx, f.nz, s.sign.hw * 2, b.id, 0, 0}; h.wall = &w; h.slot = {s.sign.t, w.base + s.sign.y, s.sign.hw * 2}; h.hh = s.sign.hh;
         h.name = name; h.ground = w.base; h.fascia = s.sign.y; h.kind = pois::kindOf(s.trade); h.real = named; h.trade = s.trade; h.source = p ? p->source : -1; h.t0 = s.t0; h.t1 = s.t1; h.span = (int)i;
-        R.hung.push_back(h); if (named && !french && painted.empty() && signs::jsLength(name) <= 22) painted = name;
+        R.hung.push_back(h); if (named && place.shops.fronts.blindWalls && painted.empty() && signs::jsLength(name) <= 22) painted = name;
       }
     }
     if (!painted.empty()) for (const DrawnWall& w : walls) if (w.blank && blanks++ < 3) R.painted.push_back({&w, painted, (uint32_t)(int64_t)b.id * 2654435761u});
@@ -1208,7 +1209,7 @@ struct Signs {
     std::set<double>& waitFor = R.waitFor;
     std::set<double> signed_;
     std::vector<Hung>& hung = R.hung;
-    const bool french = profile::isParisLook(*profile);
+    const bool byName = profile->signs.boardsByName;
     std::map<const DrawnWall*, std::vector<WallObstacle>> onWall;
     struct Settled { Spot spot; BoardSlot slot; };
     auto settle = [&](const DrawnWall& w, double t, double width, double building) -> std::optional<Settled> {
@@ -1266,7 +1267,7 @@ struct Signs {
           for (size_t bi = 0; bi < bays.size(); bi++) {
             const Bay& y = bays[bi];
             const Frame f = wallFrame(*y.w);
-            if (!poiFaces(p, f.nx, f.nz) || (!y.drawn && !french && p.source >= 6)) continue;  // (an American register's row is a front only where one is drawn)
+            if (!poiFaces(p, f.nx, f.nz) || (!y.drawn && profile->shops.sources.empty() && p.source >= 6)) continue;  // (an American register's row is a front only where one is drawn)
             const double t = std::max(y.t0, std::min(y.t1, (p.x - y.w->ax) * f.ux + (p.z - y.w->az) * f.uz));
             const double d = jsHypot({p.x - (y.w->ax + f.ux * t), p.z - (y.w->az + f.uz * t)});
             if (d > K.max(p.source) + K.wallSlack && !y.who) continue;
@@ -1289,7 +1290,7 @@ struct Signs {
           const std::optional<BoardSlot> slot = fasciaSlot(w, s0, s1, extra, R.plates);
           if (!slot || std::fabs(slot->t - mid) > K.maxSlide) continue;  // no room over this bay
           const std::string kind = pois::kindOf(p.trade);
-          const Look look = french ? frenchSign(p.name, kind) : Look{p.name, BOARD(kind), 0};
+          const Look look = byName ? lookByName(p.name, kind) : Look{p.name, BOARD(kind), 0};
           const std::optional<Cell> cell = A.shops.acquire(look.key, k);
           if (!cell) continue;
           extra.push_back({slot->t - slot->width / 2, slot->t + slot->width / 2, slot->y - LOW_BOARD, slot->y + LOW_BOARD, 0.1, "board"});
@@ -1333,7 +1334,7 @@ struct Signs {
       } else at = settle(*got0->w, got0->t, std::min(3.2, got0->w->len * 0.8), own->building);
       if (!at) continue;
       const std::string shown = filed ? filed->shown() : poi->name;
-      const Look look = french ? frenchSign(shown, poi->kind) : Look{shown, BOARD(poi->kind), 0};
+      const Look look = byName ? lookByName(shown, poi->kind) : Look{shown, BOARD(poi->kind), 0};
       const std::optional<Cell> cell = A.shops.acquire(look.key, k);
       if (!cell) continue;
       signed_.insert(at->spot.building);
@@ -1356,7 +1357,7 @@ struct Signs {
         const std::vector<DrawnWall>* walls = wallsOf(b.id);
         bool any = false; if (walls) for (const DrawnWall& w : *walls) any = any || !w.spans.empty();
         const auto guessed = [&] { const FacadePlan* pl = planOf(b.id); return pl && pl->ground == "shopfront" && !(pl->dress && pl->dress->shops == "none"); };
-        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, *profile->words, french, R, c, placed, names, near.places); continue; }  // (a building on a tile's edge can be in two tiles' lists)
+        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, *profile, R, c, placed, names, near.places); continue; }  // (a building on a tile's edge can be in two tiles' lists)
         const bool guess = guessed();
         if (!guess && !any) continue;
         if (!walls) { if (waitFor.insert(b.id).second) c.unrecorded++; continue; }
@@ -1377,7 +1378,7 @@ struct Signs {
         if (!signed_.count(b.id)) c.bayNobody += (int)bays.size();  // a building with shop windows and no known shop
         static const std::vector<const pois::Poi*> noneShut;
         const auto sh = shutAt.find(b.id);
-        for (poi_bays::Fill f : poi_bays::fill(bays, *profile->words, french, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
+        for (poi_bays::Fill f : poi_bays::fill(bays, *profile, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
           const int n = (int)(f.bay1 - f.bay0 + 1);
           if (f.what == poi_bays::Fill::Joined) { c.bayJoined += n; continue; }
           const auto room = [&](const std::string& name, double t0, double t1) {
@@ -1409,7 +1410,7 @@ struct Signs {
           if (!slot || std::fabs(slot->t - at) > POI_CLAIM.maxSlide) { c.noRoom++; continue; }
           const std::string kind = pois::kindOf(f.trade);
           if (profile->words->shopNames.byPattern && !shut && near.places) f.label = inventedAt(names, *near.places, (y0.x + y1.x) / 2, (y0.z + y1.z) / 2, f.trade, f.label).text;
-          Look look = french ? frenchSign(f.label, kind) : Look{f.label, BOARD(kind), 0};
+          Look look = byName ? lookByName(f.label, kind) : Look{f.label, BOARD(kind), 0};
           // (the same word in other colours at the next place: by where it is)
           if (!shut) { const auto& cs = COLOURS(kind); const auto& tc = cs[(size_t)(poi_bays::chance(y0.x, y0.z, 8) * (double)cs.size()) % cs.size()]; look.tint = tc.first; look.ink = tc.second; }
           else { look.tint = {0.86, 0.85, 0.82}; look.ink = 0.45; }
@@ -1465,7 +1466,7 @@ struct Signs {
         if (!got) { if (!walls) { c.unrecorded++; waitFor.insert(b.id); } continue; }
         const auto at = settle(*got->w, got->t, std::min(3.2, got->w->len * 0.6), b.id);
         if (!at) continue;
-        const Look look = french ? frenchSign(pickd.name, pickd.kind) : Look{pickd.name, BOARD(pickd.kind), 0};
+        const Look look = byName ? lookByName(pickd.name, pickd.kind) : Look{pickd.name, BOARD(pickd.kind), 0};
         const std::optional<Cell> cell = A.shops.acquire(look.key, k);
         if (!cell) continue;
         board(pages.on(cell->page), at->spot, look.tint, cell->u0, cell->v0, 0, at->slot.y, look.ink);

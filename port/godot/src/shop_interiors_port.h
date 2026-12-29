@@ -61,18 +61,18 @@ struct ShopInteriorsPort {
   static bool envOn(const char* n) { const char* v = std::getenv(n); return v && *v && std::string(v) != "0"; }
 
   /** setup (any thread): the region, and the sheet loading in the background */
-  void init(bool paris, const std::string& root_) {
+  void init(const std::string& rooms, const std::string& root_) {
     root = root_;   // (uses() reads by it too, with the interiors off)
     geo::room_slots::ROOMS_ON = true;
     if (!gq::cfg().shopInteriors || envOn("GP_NOINTERIORS")) {
 #ifndef __EMSCRIPTEN__   // (the browser's light text dresses those windows itself: tools/lite_shaders.py homes())
       geo::room_slots::ROOMS_ON = !gq::cfg().mobile;   // a phone has no pictures of rooms: no window waits for one, a home's is dressed instead
 #else
-      reg.region = paris ? si::Region::Paris : si::Region::Sf; si::phoneSheet = true; nRooms = si::roomCount((int)reg.region); webRooms();   // (the panes' numbers are the small sheet's)
+      reg.region = si::setNamed(rooms); si::phoneSheet = true; nRooms = si::roomCount((int)reg.region); webRooms();   // (the panes' numbers are the small sheet's)
 #endif
       return;
     }
-    reg.region = paris ? si::Region::Paris : si::Region::Sf;
+    reg.region = si::setNamed(rooms);
     si::phoneSheet = gq::cfg().mobile;   // (its sheets have fewer rooms: before any tile is built)
     nRooms = si::roomCount((int)reg.region);
     on = true;

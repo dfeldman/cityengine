@@ -11,12 +11,16 @@
 #include "json.hpp"
 #include "shop_labels.hpp"
 #include "shop_names.hpp"
+#include "street_words.hpp"
 
 namespace geo {
 namespace words {
 
 /** upright: the letters of a sign stand one below the other */
 struct Writing { bool upright = false; std::string script = "latin"; };
+
+/** which sets of pictures have the words in them (pictures.json); empty: none */
+struct Pictures { std::string posters, boards, graffiti, vans; };
 
 struct Words {
   std::string language;                                  // to show and to log, not to compare
@@ -27,6 +31,11 @@ struct Words {
   std::map<std::string, Invented> quarterInvented;       // by the profile's shopDistricts lang, and "wharf"
   ShopLabels shopLabels;
   SignWords signWords;
+  WindowWords window;
+  VehicleWords vehicles;
+  StreetWords streets;
+  Shouts shouts;
+  Pictures pictures;
 };
 using WordsPtr = std::shared_ptr<const Words>;
 
@@ -41,6 +50,13 @@ inline Words parse(const Json& j) {
   for (const auto& [name, q] : j["quarterInvented"].o) parse(w.quarterInvented[name], q);
   parse(w.shopLabels, j["shopLabels"]);
   parse(w.signWords, j["signWords"]);
+  parse(w.window, j["windowWords"]);
+  parse(w.vehicles, j["vehicleWords"]);
+  parse(w.streets, j["streetWords"]);
+  parse(w.shouts, j["shouts"]);
+  const Json& p = j["pictures"];
+  take(p, "posters", w.pictures.posters); take(p, "boards", w.pictures.boards);
+  take(p, "graffiti", w.pictures.graffiti); take(p, "vans", w.pictures.vans);
   return w;
 }
 

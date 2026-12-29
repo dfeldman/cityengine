@@ -2,7 +2,7 @@
 // Pure logic, header-only: the trades of each region, the trade of a shop from its name (tradeOf), the registry of signed shopfronts (registerShopFront /
 // dropShopFronts), the nearest-SHOP_N list that goes to the shader (updateShopFronts) and the shader's cumulative trade mix (bindShopInteriors).
 // The shader itself is shaders/shop-interiors.gdshaderinc; the sheet loader and the uniform feed are godot/src/shop_interiors_port.h.
-// Region 'paris' or 'sf' (shopRegionOf(roadPaint)).
+// Region: which set of rooms (setNamed).
 #pragma once
 #include <map>
 #include <algorithm>
@@ -26,7 +26,8 @@ constexpr int LAYER_PX = 512, SHEET_COLS = 8;  // :29
 constexpr double HALL_W = 12, HALL_H = 8.5, HALL_D = 15;  // :54
 
 enum class Region { Paris = 0, Sf = 1 };
-inline Region shopRegionOf(const std::string& roadPaint) { return roadPaint == "paris" ? Region::Paris : Region::Sf; }  // shop-interiors.ts:127
+/** the set of photographed rooms a profile names (shops.rooms.set) */
+inline Region setNamed(const std::string& set) { return set == "french" ? Region::Paris : Region::Sf; }
 inline const char* regionName(Region r) { return r == Region::Paris ? "paris" : "sf"; }
 
 /** each region's trades, in layer order (shop-interiors-layout.ts:33) */
@@ -39,7 +40,18 @@ inline const std::vector<std::string>& TRADES(Region r) {
 }
 inline int indexOf(Region r, const std::string& t) {
   const auto& v = TRADES(r);
-  for (size_t i = 0; i < v.size(); i++) if (v[i] == t) return (int)i;
+  const auto at = [&](const std::string& name) { for (size_t i = 0; i < v.size(); i++) if (v[i] == name) return (int)i; return -1; };
+  if (const int i = at(t); i >= 0) return i;
+  // the same trade by the other set's name: a city that speaks one language may have the other's rooms (Montreal)
+  static const std::vector<std::pair<const char*, const char*>> same{
+    {"boulangerie", "bakery"}, {"patisserie", "bakery"}, {"cafe", "coffee"}, {"coffee-shop", "coffee-mod"}, {"salon-the", "coffee-mod"}, {"bistrot", "diner"},
+    {"restaurant", "diner"}, {"asian", "chinese"}, {"tabac", "smoke"}, {"pharmacie", "pharmacy"}, {"opticien", "optician"}, {"epicerie", "corner"},
+    {"librairie", "books"}, {"mode", "boutique"}, {"fleuriste", "boutique"}, {"galerie", "gallery"}, {"cafe-zinc", "bar"}, {"caviste", "liquor"},
+    {"home-cuisine", "home-kitchen"}, {"home-salon", "home-living"}, {"home-chambre", "home-bedroom"}};
+  for (const auto& p : same) {
+    if (t == p.first) if (const int i = at(p.second); i >= 0) return i;
+    if (t == p.second) if (const int i = at(p.first); i >= 0) return i;
+  }
   return -1;
 }
 inline int OFFICE(Region r) { return indexOf(r, "office"); }  // :43

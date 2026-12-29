@@ -30,6 +30,6 @@ const got = await page.evaluate(() => ({ data: lt.data, png: Object.fromEntries(
   const c = document.createElement('canvas'); [c.width, c.height] = lt.size; lt.paint(c.getContext('2d'), k); return [k, c.toDataURL('image/png')] })) }))
 await browser.close()
 mkdirSync('port/assets/litter', { recursive: true })
-for (const [k, url] of Object.entries(got.png)) writeFileSync(`port/assets/litter/tags-${k}.png`, Buffer.from(url.split(',')[1], 'base64'))
+for (const [k, url] of Object.entries(got.png)) writeFileSync(`port/assets/litter/tags-${{ paris: 'fr', 'san-francisco': 'en' }[k] ?? k}.png`, Buffer.from(url.split(',')[1], 'base64'))
 writeFileSync('port/assets/litter/litter.json', JSON.stringify(got.data) + '\n')
 console.log('litter:', Object.keys(got.png).join(', '))

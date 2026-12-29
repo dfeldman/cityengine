@@ -553,10 +553,10 @@ Tables in local metres or tile numbers (town, bank_close COAST_X, street_rules M
 |---|---|---|
 | posters | public/affiches/{paris,sf}.webp, src/city/affiches/{paris,sf}.json | region (ground_port.h:462), then ad_plan quarters and `port/assets/ad-plan-<city>.bin` |
 | magazines, newspapers | public/affiches/kiosk.webp, kiosk-sf.webp (and -lo) | kiosk family (ground_port.h:933, affiches_port.h) |
-| truck and van sides | port/assets/cars/sides-{fr,sf}.webp | flag (cars_port.cpp:559) |
-| graffiti | port/assets/litter/tags-{paris,san-francisco}.png, litter.json | region, else San Francisco (ride_port.cpp:1012) |
+| truck and van sides | port/assets/cars/sides-{fr,en}.webp | language: pictures.vans |
+| graffiti | port/assets/litter/tags-{fr,en}.png, litter.json | language: pictures.graffiti; amounts by region |
 | murals | public/murals/00-99.webp | hash of the building; shared by all cities |
-| chalk and shop boards | port/assets/signs/boards-<city>.png | city (goods_port.cpp:45) |
+| chalk and shop boards | port/assets/signs/boards-{fr,en}.png | language: pictures.boards |
 | signs in other scripts | port/assets/signs/scripts.{json,png} | city key inside the file (sign_scripts.hpp:31) |
 | road signs | port/assets/roadsigns/{fr,us}.{json,png} | roadSigns.catalogue: already right |
 | shop rooms (packaging, menus) | public/shop-interiors/{paris,sf}*.webp | flag (shop_interiors.hpp, ground_port.h:805) |

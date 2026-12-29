@@ -65,7 +65,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [x] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
 - [ ] 2 data out of headers
 - [ ] 3 modules instead of city names in geo, then godot/src and engine/app
-- [ ] 4 language (begun: shop names, labels and second lines; the rest in HANDOVER-WORDS.md)
+- [ ] 4 language (words and picture sets done; what is left in HANDOVER-WORDS.md)
 - [ ] 5 furniture and other catalogs
 - [x] 6 layer gate; engine free of geo
 - [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change

@@ -1,0 +1,47 @@
+{
+ "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each",
+ "open": "OUVERT",
+ "openWidth": 0.34,
+ "prices": [
+  "2,50 €",
+  "3,90 €",
+  "1,20 €",
+  "5 €",
+  "0,99 €",
+  "7,50 €"
+ ],
+ "notices": [
+  [
+   "Chat perdu",
+   "(il s'en fiche)"
+  ],
+  [
+   "Cours de",
+   "piano"
+  ],
+  [
+   "Vide-grenier",
+   "dimanche"
+  ],
+  [
+   "On",
+   "recrute !"
+  ],
+  [
+   "Chorale",
+   "cherche basse"
+  ],
+  [
+   "Fermé le",
+   "mardi"
+  ],
+  [
+   "Pas de",
+   "monnaie"
+  ],
+  [
+   "Tirez",
+   "la porte"
+  ]
+ ]
+}

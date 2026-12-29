@@ -1,0 +1,47 @@
+{
+ "_": "What people say. customers: by the stars they give, 1 to 5; ate: the courier ate the order; walker, dog: whom the bicycle touched",
+ "customers": [
+  [
+   "Finally.",
+   "Was that a scenic route?",
+   "It looks like it fell off the bike."
+  ],
+  [
+   "A little cold, but fine.",
+   "Took a while…",
+   "Hmm, it got a bit shaken."
+  ],
+  [
+   "Got it, thanks.",
+   "OK, thanks.",
+   "Cheers."
+  ],
+  [
+   "Right on time, thanks!",
+   "Great, thank you!",
+   "Nice one, see you next time."
+  ],
+  [
+   "Still hot! Best courier in the city.",
+   "Wow, that was fast!",
+   "Perfect. You are my new favourite."
+  ]
+ ],
+ "ate": [
+  "Where is my food?? Never ordering again.",
+  "Did you EAT it? One star.",
+  "The app says delivered. My plate says otherwise.",
+  "I can see crumbs in your beard on the doorbell camera.",
+  "Refund requested. Courier reported."
+ ],
+ "walker": [
+  "Sorry!",
+  "Watch it!",
+  "Excuse me!"
+ ],
+ "dog": [
+  "My dog!",
+  "Watch the dog!",
+  "Hey, easy!"
+ ]
+}

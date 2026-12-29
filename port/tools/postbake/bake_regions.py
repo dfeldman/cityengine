@@ -25,7 +25,7 @@ def differences(base, own):
     return out
 
 
-CPP_ONLY = {"streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
+CPP_ONLY = {"shops", "signs", "currency", "streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
             "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound"}   # fields that the TypeScript game does not know
 
 

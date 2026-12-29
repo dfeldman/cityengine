@@ -13,6 +13,7 @@
 // delivery.update / TourGuide (the DRIVER: sets frame.destination / tour — see `Driver`), Crowd.setWater, tram obstacles,
 // first-person, landmark cards, hud. `usualRoom` (city.clearBehind), `through` (trees.canopyAlong), `vaultH` stay neutral (World hooks).
 #pragma once
+#include "../words/words.hpp"
 #include <chrono>
 #include <functional>
 #include <map>
@@ -95,16 +96,14 @@ inline std::optional<double> tumbleRollAt(double t, int side) {
 /** a bump, for the HUD's banner (game.ts:4083 / :4144 hud.banner(title, sub, 2600)) */
 struct Bump { std::string what; bool car = false, junction = false; int side = 1; long collisions = 0; };
 constexpr double BANNER_MS = 2600;
-/** game.ts:4082-4083 (a car) and :4141-4144 (a walker, a dog, its lead; in French in Paris: PARIS_BUGS #265): the banner's title and line */
-inline std::pair<std::string, std::string> bumpBanner(const Bump& b, bool paris) {
+/** game.ts:4082-4083 (a car) and :4141-4144 (a walker, a dog, its lead: in the city's language): the banner's title and line */
+inline std::pair<std::string, std::string> bumpBanner(const Bump& b, const words::Shouts& said) {
   if (b.car) {
     static const char* lines[] = {"Oops!", "Whoa there!", "Bonk!", "Oof!"};
     return {lines[b.collisions % 4], "bumped a " + b.what + (b.junction ? " in the junction" : "") + " \u00b7 " + std::to_string(b.collisions) + " this ride"};
   }
-  static const char* dogP[] = {"Mon chien !", "Attention au chien !", "Oh l\u00e0 l\u00e0 !"}, *dogE[] = {"My dog!", "Watch the dog!", "Hey, easy!"};
-  static const char* pedP[] = {"Pardon !", "Attention !", "Excusez-moi !"}, *pedE[] = {"Sorry!", "Watch it!", "Excuse me!"};
-  const char** lines = b.what.rfind("dog", 0) == 0 ? (paris ? dogP : dogE) : (paris ? pedP : pedE);
-  return {lines[b.collisions % 3], "clipped a " + b.what + " \u00b7 " + std::to_string(b.collisions) + " this ride"};
+  const std::vector<std::string>& lines = b.what.rfind("dog", 0) == 0 ? said.dog : said.walker;
+  return {lines.empty() ? std::string("Oops!") : lines[(size_t)b.collisions % lines.size()], "clipped a " + b.what + " \u00b7 " + std::to_string(b.collisions) + " this ride"};
 }
 
 class GameLoop {
