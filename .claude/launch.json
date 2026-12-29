@@ -21,6 +21,25 @@
         "--strictPort"
       ],
       "port": 5300
+    },
+    {
+      "name": "port-recorder",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--config",
+        "port/golden/recorder/vite.config.ts",
+        "--port",
+        "5291",
+        "--strictPort"
+      ],
+      "port": 5291
+    },
+    {
+      "name": "teststreet",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "5297", "--bind", "127.0.0.1", "--directory", "research/teststreet/build/web"],
+      "port": 5297
     }
   ]
 }

@@ -138,9 +138,17 @@ export const TIERS: Record<Tier, TierSettings> = {
      * 'beachcrowd' because it is gated by its own name rather than by 'crowd': the sand had eight kit
      * bodies on it on a tier that had asked for `bodies: 0` and no crowd at all. The cable cars' passengers
      * follow 'crowd' now (game.ts), so they need no name here.
+     *
+     * The second line (2026-12-19, the owner: Paris, and SF after a while, killed by Safari again) is the systems
+     * that arrived after October, each gated by its own name, none of them on this list — the same mistake as the
+     * name plates. Measured riding at an iPhone viewport (docs/IOS_MEMORY.md, "December"): 'carkit' is a 2048²
+     * letters texture (21 MB) for plates on cars, 'twowheelers' builds full kit bodies to ride them, 'boulders' ~100
+     * PBR materials with three maps each, 'roadsigns' and 'flags' a DynamicTexture atlas each; 'zoo', 'birds',
+     * 'critters' and 'aircraft' are model libraries loaded as the rider moves.
      */
     without: ['plants', 'trees', 'crowd', 'beachcrowd', 'furniture', 'signs', 'signplates', 'fountains',
-              'courts', 'rain'],
+              'courts', 'rain',
+              'carkit', 'twowheelers', 'boulders', 'roadsigns', 'flags', 'zoo', 'birds', 'critters', 'aircraft'],
     groundStride: 2,
     buildMs: 7,
     /*

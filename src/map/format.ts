@@ -179,7 +179,7 @@ export interface MapIndex {
    * v2 index records not yet moved into tiles (MAP-FORMAT §11), carried verbatim IN THE V2 FRAME: whole water
    * bodies, retaining walls, the landmark list the menu and minimap read.
    */
-  legacy: { water: PackedArea[]; walls?: PackedWall[]; landmarks: PackedLandmark[]; roundabouts?: CityPackage['roundabouts']; quayWalls?: CityPackage['quayWalls']; garden?: CityPackage['garden'] }
+  legacy: { water: PackedArea[]; walls?: PackedWall[]; landmarks: PackedLandmark[]; roundabouts?: CityPackage['roundabouts']; quayWalls?: CityPackage['quayWalls']; islands?: CityPackage['islands']; garden?: CityPackage['garden'] }
   /**
    * `buildings` and `edges` are counts, and not decoration: game.ts bounds the ground occluder by the tiles that
    * hold anything (BUGS.md #225), so a zero here changes what hides what.
@@ -384,6 +384,8 @@ export interface Court3 {
   len: number
   wid: number
   half?: boolean
+  /** a red clay (terre battue) surface: dropped here until 2026-12-11, so every clay court in the game drew as a hard court */
+  clay?: boolean
 }
 
 export interface MapTile {

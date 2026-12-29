@@ -446,6 +446,38 @@ export function mergeBridgeLanes<E extends { id: number; a: number; b: number; p
   return { edges: edges.filter((e) => !gone.has(e.id)), lanes, stubs }
 }
 
+/** the unnamed foot bridges (footway, path, pedestrian) whose line crosses a motorway's or a trunk road's (the Périphérique, the A13) */
+export function footBridgesOverFastRoads(edges: { id: number; kind?: string; bridge?: boolean; name?: string; points: number[] }[]): Set<number> {
+  const FOOT = /^(footway|path|pedestrian)$/
+  const box = (q: Pt[]) => {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+    for (const u of q) { x0 = Math.min(x0, u.x); x1 = Math.max(x1, u.x); z0 = Math.min(z0, u.z); z1 = Math.max(z1, u.z) }
+    return { x0, x1, z0, z1 }
+  }
+  const fast = edges.filter((e) => /^(motorway|trunk)(_link)?$/.test(e.kind ?? '') && !e.bridge).map((e) => { const q = pts(e.points); return { q, ...box(q) } })
+  const cross = (a: Pt, b: Pt, c: Pt, d: Pt): boolean => {
+    const s = (p: Pt, q: Pt, r: Pt): number => (q.x - p.x) * (r.z - p.z) - (q.z - p.z) * (r.x - p.x)
+    return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0
+  }
+  // (and not a road bridge's SIDEWALK: OSM leaves those unnamed too, and Porte Maillot's — Av. de Neuilly, Rue du Général Anselin, the
+  //  Porte des Ternes — came out ridden beside their roads)
+  const roadMids = edges.filter((e) => e.bridge && !/^(footway|path|pedestrian|cycleway|steps)$/.test(e.kind ?? '')).map((e) => {
+    const m = Math.floor(e.points.length / 4) * 2
+    return { x: e.points[m], z: e.points[m + 1] }
+  })
+  const out = new Set<number>()
+  for (const e of edges) {
+    if (!e.bridge || e.name || !FOOT.test(e.kind ?? '')) continue
+    const m = Math.floor(e.points.length / 4) * 2
+    if (roadMids.some((r) => Math.hypot(r.x - e.points[m], r.z - e.points[m + 1]) < FOOT_DECK_ROAD)) continue
+    const q = pts(e.points)
+    const b = box(q)
+    if (fast.some((f) => f.x0 <= b.x1 && f.x1 >= b.x0 && f.z0 <= b.z1 && f.z1 >= b.z0
+      && q.some((u, i) => i > 0 && f.q.some((v, j) => j > 0 && cross(q[i - 1], u, f.q[j - 1], v))))) out.add(e.id)
+  }
+  return out
+}
+
 /**
  * THE NAMED FOOT BRIDGES, OPEN TO BIKES (owner, 2026-10-30: "the seine is a natural focal point for cyclists"; 41 of them,
  * the Pont des Arts and the Passerelles Debilly and Senghor among them, were footways and so not in the bike graph). A bridge
@@ -474,6 +506,13 @@ export function footBridgeLinks(edges: (Pick<BridgeEdge, 'id' | 'a' | 'b' | 'poi
     if (e.bridge && e.name && FOOT.test(e.kind ?? '') && /^(Pont|Passerelle)\b/.test(e.name)) (groups.get(e.name) ?? groups.set(e.name, []).get(e.name)!).push(e)
   }
   /*
+   * …and an UNNAMED foot bridge over a motorway or trunk: the way across the Périphérique into the Bois de Boulogne at
+   * Av. du Maréchal Fayolle (way 85552459, owner 2026-12-11: "a very important route into the bois du boulogne by bike")
+   * is a plain `highway=path`, and its east end, a footway beside the avenue, reads as pavement — so it dangled in the air
+   * at one end of the bike graph. Each such way is its own group, under the same rule: open only if both ends reach it.
+   */
+  for (const id of footBridgesOverFastRoads(edges)) { const e = edges.find((x) => x.id === id)!; groups.set(`#${e.id}`, [e]) }
+  /*
    * …and a pavement is not a foot bridge (the Seine audit, 2026-10-30). OSM names a road bridge's sidewalks for the bridge too: the Pont National,
    * Sèvres, Suresnes, Daydé, Renault, Neuilly, Invalides and Courbevoie each came out in the ride graph as a road and a footway side by side, a
    * loop joined at both ends and the rider asked which. Where a road of the same name is on a bridge the group's ways stay footways.
@@ -500,7 +539,9 @@ export function footBridgeLinks(edges: (Pick<BridgeEdge, 'id' | 'a' | 'b' | 'poi
         const n = todo.shift()!
         const here = at.get(n) ?? []
         // (not on its own way: the Passerelle Nord is a pedestrian way, rideable, and its far end stopped there, a dead end on the Île Seguin)
-        if (here.some((e) => !own.has(e.id) && rideable(e))) {
+        // (an unnamed bridge over a motorway lands in a park as often as on a street: the Bois de Boulogne's paths and tracks are
+        //  ridden as off-street paths (city/ridegraph.ts `offStreetPaths`), so reaching one is reaching the network)
+        if (here.some((e) => !own.has(e.id) && (rideable(e) || (name.startsWith('#') && !e.bridge && /^(path|track|bridleway)$/.test(e.kind ?? ''))))) {
           const via: number[] = []
           for (let k: number | null = n; k !== null && best.get(k)!.via !== null; k = best.get(k)!.from) via.push(best.get(k)!.via!)
           links.set(end, via)
@@ -1230,6 +1271,87 @@ function deckY(n: number, ways: BridgeEdge[]): number {
     if (e.b === n) return e.heights![e.heights!.length - 1]
   }
   return 0
+}
+
+/** a joining foot way taken into its bridge while it stands this far over the ground (metres) at its worst… */
+export const FOOT_DECK_CLEAR = 0.8
+/** …for at least this share of its points, */
+export const FOOT_DECK_SHARE = 0.3
+/** and only a way this short (metres), and no further than this from the bridge's own end */
+export const FOOT_DECK_WAY = 60
+export const FOOT_DECK_REACH = 90
+/** a foot bridge with a road bridge's middle this near its own (metres) is that road's sidewalk */
+export const FOOT_DECK_ROAD = 40
+
+/**
+ * A FOOT BRIDGE MAPPED SHORT (owner, 2026-12-11: the path bridge over the Périphérique at Av. du Maréchal Fayolle, way
+ * 85552459, "renders very oddly, not actually connecting to the ground - it needs to be a bit longer… The ride graph goes into
+ * the air when it connects to the footbridge, causing floating NPCs"). OSM's bridge way stopped 35 m short of the avenue: the
+ * two footways that finish the approach were held at the deck's 16-17.6 m over ground falling to 12.4, with no deck drawn under
+ * them. Here (only for an unnamed foot bridge over a motorway or trunk, `footBridgesOverFastRoads`, standing alone) a non-bridge foot way that meets it AT the deck's height (within half a metre), is at most
+ * `FOOT_DECK_WAY` long and stands `FOOT_DECK_CLEAR` over the ground for `FOOT_DECK_SHARE` of its points becomes part of the
+ * bridge, and so on outward up to `FOOT_DECK_REACH` metres, until a way is on the ground. Returns the ids taken in.
+ */
+export function extendFootBridges(edges: { id: number; a: number; b: number; kind?: string; bridge?: boolean; tunnel?: boolean; points: number[]; heights?: number[] }[],
+  groundAt: (x: number, z: number) => number): Set<number> {
+  const FOOT = /^(footway|path|cycleway|pedestrian)$/
+  const at = new Map<number, typeof edges>()
+  for (const e of edges) for (const n of [e.a, e.b]) (at.get(n) ?? at.set(n, []).get(n)!).push(e)
+  const len = (e: typeof edges[number]): number => {
+    let L = 0
+    for (let i = 2; i < e.points.length; i += 2) L += Math.hypot(e.points[i] - e.points[i - 2], e.points[i + 1] - e.points[i - 1])
+    return L
+  }
+  const endH = (e: typeof edges[number], node: number): number => node === e.a ? e.heights![0] : e.heights![e.heights!.length - 1]
+  // (a foot way on a road bridge is its SIDEWALK, and the pavements beyond it follow the road's own approach: only a bridge
+  //  that stands alone is extended — the same test as `rampFootBridgeEnds`; with it, 2,488 pavements in paris-centre were taken)
+  const roadMids = edges.filter((e) => e.bridge && !FOOT.test(e.kind ?? '') && e.kind !== 'steps').map((e) => {
+    const m = Math.floor(e.points.length / 4) * 2
+    return { x: e.points[m], z: e.points[m + 1] }
+  })
+  const over = footBridgesOverFastRoads(edges)
+  const taken = new Set<number>()
+  const airborne = (w: typeof edges[number]): { worst: number; air: number } => {
+    let air = 0
+    let worst = 0
+    for (let i = 0; i < w.heights!.length; i++) {
+      const over = w.heights![i] - groundAt(w.points[i * 2], w.points[i * 2 + 1])
+      worst = Math.max(worst, over)
+      if (over > FOOT_DECK_CLEAR) air++
+    }
+    return { worst, air }
+  }
+  for (const e of edges) {
+    if (!e.bridge || e.tunnel || !e.heights?.length || !FOOT.test(e.kind ?? '') || !over.has(e.id)) continue
+    const m = Math.floor(e.points.length / 4) * 2
+    if (roadMids.some((r) => Math.hypot(r.x - e.points[m], r.z - e.points[m + 1]) < FOOT_DECK_ROAD)) continue
+    for (const start of [e.a, e.b]) {
+      // walk out from this end along foot ways held up at the deck's level; a chain is taken only where it COMES DOWN — reaches a
+      // way on the ground — within reach: footways on a station's slab or a dalle (Gare du Nord, Bercy, the BnF's rail yards) never do,
+      // and with them 1,324 ways in paris-centre were taken
+      const from = new Map<typeof edges[number], typeof edges[number]>()   // candidate way → the way before it (or e)
+      const todo: { node: number; h: number; d: number; via: typeof edges[number] }[] = [{ node: start, h: endH(e, start), d: 0, via: e }]
+      const landed: (typeof edges[number])[] = []
+      while (todo.length) {
+        const { node, h, d, via } = todo.pop()!
+        for (const w of at.get(node) ?? []) {
+          if (w === via || w.bridge || w.tunnel || taken.has(w.id) || from.has(w) || !w.heights?.length || !FOOT.test(w.kind ?? '')) continue
+          if (Math.abs(endH(w, node) - h) > 0.5) continue
+          const { worst, air } = airborne(w)
+          if (worst <= FOOT_DECK_CLEAR) { if (via !== e) landed.push(via); continue }
+          const L = len(w)
+          if (L > FOOT_DECK_WAY || d + L > FOOT_DECK_REACH || air < w.heights.length * FOOT_DECK_SHARE) continue
+          from.set(w, via)
+          const far = node === w.a ? w.b : w.a
+          // (a way that ends on the ground at its far end is itself the landing)
+          if (Math.abs(w.heights[node === w.a ? w.heights.length - 1 : 0] - groundAt(w.points[node === w.a ? w.points.length - 2 : 0], w.points[node === w.a ? w.points.length - 1 : 1])) <= FOOT_DECK_CLEAR) { landed.push(w); continue }
+          todo.push({ node: far, h: endH(w, far), d: d + L, via: w })
+        }
+      }
+      for (let w: typeof edges[number] | undefined = landed[0]; w && w !== e; w = from.get(w)) { w.bridge = true; taken.add(w.id) }
+    }
+  }
+  return taken
 }
 
 /**

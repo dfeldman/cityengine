@@ -5,7 +5,7 @@
  *   superChapelle: photo (Commons, Porte de la Chapelle, 2022): pale grey-cream concrete, small regular windows.
  *   tourAlbert: photo (fr.wikipedia): white panels and glazed bands on a steel frame, an open dark storey a third of the way up.
  *   tourSequana: photo (Commons): an ellipse of blue-teal glass with a dark band at every floor.
- *   superMontparnasse, tourItalie37, tourVandrezanne: NO usable photo; a plain concrete grid, heights from OSM and APUR. Their look is unverified.
+ *   tourItalie37, tourVandrezanne: NO usable photo (superMontparnasse moved to photo-towers.ts with the owner's photo); a plain concrete grid, heights from OSM and APUR. Their look is unverified.
  */
 import type { MeshBuilder } from '../../../buildings.ts'
 import type { Fit } from '../../fit.ts'
@@ -24,13 +24,6 @@ export const pullmanMontparnasse = make({
   tiers: [{ to: 1, face: cont(face('fins', '#fbfbf8', '#0f1215', 3.0, 0.68, 3.8, 0.3, 'stucco')) }],
   crown: { kind: 'stepped', steps: 2, height: 5, inset: 3.5, face: face('blank', '#dedcd6', '#444', 3, 0.5, 3) },
   penthouse: 1,
-})
-
-/** Résidence Super Montparnasse (Zehrfuss, 1966-68, 29 levels): no photo found; concrete grid, a guess. */
-export const superMontparnasse = make({
-  height: 90, roof: hex('#7e7b73'), base: plinth(4.5, '#8a8478'),
-  tiers: [{ to: 1, face: cont(face('fins', '#f6f5f0', '#14181b', 4.0, 0.76, 3.1, 0.3, 'stucco')) }],
-  crown: { kind: 'parapet', height: 1.1, colour: hex('#a8a193') }, penthouse: 1,
 })
 
 /** Tour Super-Chapelle (Remondet, 1968, 28 levels): pale grey-cream, small windows in a regular grid. */

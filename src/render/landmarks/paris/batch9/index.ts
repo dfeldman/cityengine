@@ -3,8 +3,10 @@
  */
 import type { MeshBuilder } from '../../../buildings.ts'
 import type { Fit } from '../../fit.ts'
-import { pullmanMontparnasse, superMontparnasse, superChapelle, tourAlbert, tourMercuriales, tourItalie37, tourVandrezanne, tourSequana } from './towers.ts'
+import { pullmanMontparnasse, superChapelle, tourAlbert, tourMercuriales, tourItalie37, tourVandrezanne, tourSequana } from './towers.ts'
+import { superMontparnasse, hautMesnil, tourMirabeau, tourMattei } from './photo-towers.ts'
 
 export const PARIS_BATCH9: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
   pullmanMontparnasse, superMontparnasse, superChapelle, tourAlbert, tourMercuriales, tourItalie37, tourVandrezanne, tourSequana,
+  hautMesnil, tourMirabeau, tourMattei,
 }

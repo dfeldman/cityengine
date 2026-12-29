@@ -26,7 +26,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { Vector3 } from '@babylonjs/core/Maths/math.vector'
 import type { Scene } from '@babylonjs/core/scene'
 import { DAYLIGHT, NIGHT, WETNESS, type SkyLook } from './facade-material.ts'
-import { GRASS_GLSL, getGrassDetail } from './grass-glsl.ts'
+import { GRASS_GLSL, GRASS_UNIFORMS, bindGrass, getGrassDetail } from './grass-glsl.ts'
 import { LITTER_GLSL, LITTER_UNIFORMS, LT, SITE, bindLitter, litterDefines, litterSamplers } from './litter-glsl.ts'
 
 /** How many metres of road one tile of a surface page covers. Matches tools/roadgen/paint.py. */
@@ -91,6 +91,19 @@ export const CLIFF_SURFACES = new Set(['grass', 'dirt', 'sand'])
  *   2  full (Medium/High): a second rotated sample of the page against tiling, utility patches, sealed cracks, manholes
  * No new textures at any level: everything is arithmetic on the page already loaded.
  */
+/**
+ * Cobbled streets (surface cobblestone: OSM sett / cobblestone / a Paris street's paving_stones). The page drew them as
+ * dark as asphalt and the setts were gone by ~15 m, so a cobbled street read as tarmac (Panoramax pairs 2026-12-12: Rue
+ * de Croulebarbe, Place du Maréchal Juin, the cemetery avenues). Paris pavés are lighter granite with the courses
+ * visible far down the street. Carriageways and plain road meshes only; a paged square keeps SURFACE_ON_PAGE's tint.
+ */
+export const COB = {
+  /** brightness over the page as the road draws it, and its tint */
+  gain: 1.45, tint: [0.97, 0.99, 1.04] as const,  // (cool: the warm sun already browns it; 1.03,1,0.96 read beige)
+  /** the setts' contrast against the page mean, near and far (asphalt: RD.contrastNear/Far) */
+  contrastNear: 0.95, contrastFar: 0.6,
+}
+
 export const RD = {
   /** the grain's contrast against the page mean, near and far, and the depths (m) between */
   contrastNear: 0.62, contrastFar: 0.22, near: 6, far: 70,
@@ -525,7 +538,13 @@ void main(void) {
 #if TRAIL > 0
 ${TRAIL_SHAPE}
 #endif
+#if COBBLE > 0
+  gk = mix(${f(COB.contrastNear)}, ${f(COB.contrastFar)}, dist);
+#endif
   vec3 base = (mean + grain * gk) * vTint * 1.25;
+#if COBBLE > 0
+  base *= ${f(COB.gain)} * ${v3(COB.tint)};
+#endif
   // broad tone in world metres: resurfaced stretches, old greyed ones
   float m1 = vnoise(vWorld.xz * ${f(1 / RD.macro1)});
   float m2 = vnoise(vWorld.xz * ${f(1 / RD.macro2)} + 17.0);
@@ -542,6 +561,9 @@ ${TRAIL_SURFACE}
 #else
   // 2.0 was chosen when the tints were brighter and at this exposure it washed every street out
   vec3 base = tex * vTint * 1.25;
+#if COBBLE > 0
+  base *= ${f(COB.gain)} * ${v3(COB.tint)};
+#endif
 #endif
 #if GRASS_GROUND > 0
   // the base ground is unkempt grass (render/grass-glsl.ts): its own colours, the page supplying only its grain
@@ -912,17 +934,19 @@ export function roadMaterial(scene: Scene, surface: string, assetBase: string,
   const mat = new ShaderMaterial(name, scene, 'road', {
     attributes: ['position', 'normal', 'uv', 'color'],
     uniforms: ['world', 'worldViewProjection', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
-      'fogColour', 'fogDensity', 'pageMetres', 'marked', 'night', 'wetness', 'zenith', 'horizon', 'eye', 'cliff', 'lanes', ...LITTER_UNIFORMS],
+      'fogColour', 'fogDensity', 'pageMetres', 'marked', 'night', 'wetness', 'zenith', 'horizon', 'eye', 'cliff', 'lanes', ...LITTER_UNIFORMS, ...GRASS_UNIFORMS],
     samplers: ['surfaceTex', ...litterSamplers(false, ltSite)],
     defines: [`#define ROAD_DETAIL ${ROAD_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`,
       `#define GRASS_GROUND ${surface === 'grass' && !variant && getGrassDetail() > 0 ? 1 : 0}`, ...trailDefines(look),
       ...litterDefines(ltSite),
       `#define PAVE ${variant === 'layer:corridor' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`,
-      `#define KERB ${variant === 'layer:carriage' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`],
+      `#define KERB ${variant === 'layer:carriage' && ROAD_DETAIL > 0 ? (PAVE_PARIS ? 2 : 1) : 0}`,
+      `#define COBBLE ${surface === 'cobblestone' && (!variant || variant === 'layer:carriage') ? 1 : 0}`],
   })
   bindLitter(mat, scene, false, ltSite)
   // (only the base ground's own material: a road, a deck's sides and the painted layers are never cliffs)
   mat.setFloat('cliff', CLIFF_SURFACES.has(surface) && !variant ? 1 : 0)
+  if (surface === 'grass' && !variant) bindGrass(mat)
   /*
    * A SINGLE PIXEL OF THE PAGE'S OWN AVERAGE COLOUR, until the page itself arrives.
    *

@@ -116,7 +116,10 @@ class Store {
   c: Record<string, ArrayLike<number>> = {}
   lru: (FlatEdge | null)[] = new Array(CACHE).fill(null)
   at = 0
-  constructor(bin: ArrayBuffer, readonly side: RideSide) {
+  // (a plain field, not `readonly side` in the parameters: node's type stripping refuses parameter properties, and the bake runs on it)
+  readonly side: RideSide
+  constructor(bin: ArrayBuffer, side: RideSide) {
+    this.side = side
     for (const col of side.cols) this.c[col.name] = new CTOR[col.kind](bin, col.off, col.len)
   }
   remember(e: FlatEdge): void {

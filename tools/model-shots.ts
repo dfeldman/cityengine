@@ -384,10 +384,13 @@ if (process.argv[1]?.endsWith('model-shots.ts')) {
     if (!viewsAsked) views = auto
   }
   if (one) {
-    const [nm, nums] = one.includes(':') ? [one.split(':')[0], one.split(':')[1]] : ['view', one]
-    const n = nums.split(',').map(Number)
-    if (n.length < 3 || n.some((q) => !Number.isFinite(q))) throw new Error('--view=<name>:<alpha>,<beta>,<radius>[,<tx>,<ty>,<tz>]')
-    views = [[nm, n[0], n[1], n[2], n[3] ?? 0, n[4] ?? 0, n[5] ?? 0]]
+    // (several from one load: --view='a:…;b:…')
+    views = one.split(';').map((v, i): V => {
+      const [nm, nums] = v.includes(':') ? [v.split(':')[0], v.split(':')[1]] : [`view${i || ''}`, v]
+      const n = nums.split(',').map(Number)
+      if (n.length < 3 || n.some((q) => !Number.isFinite(q))) throw new Error('--view=<name>:<alpha>,<beta>,<radius>[,<tx>,<ty>,<tz>][;<name>:…]')
+      return [nm, n[0], n[1], n[2], n[3] ?? 0, n[4] ?? 0, n[5] ?? 0]
+    })
   }
   console.log(model, await page.evaluate('window.__modelTris'), 'triangles')
   for (const [name, ...v] of views) {

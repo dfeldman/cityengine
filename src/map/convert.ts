@@ -392,6 +392,7 @@ export function convertTile(t: TileData, ctx: ConvertContext): MapTile {
     out.courts = t.courts.map((c) => ({
       sport: c.sport, x: lx(c.x), y: ly(c.z), heading: c.heading, len: Math.round(c.len * 100), wid: Math.round(c.wid * 100),
       ...(c.half ? { half: true } : {}),
+      ...(c.clay ? { clay: true } : {}),
     }))
   }
   if (t.terrain) {

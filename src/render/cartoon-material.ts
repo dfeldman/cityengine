@@ -228,6 +228,149 @@ vec3 mirrorTile(vec2 cell, vec3 n, vec3 tt, vec3 bt, vec3 c) {
 #define H_SPEC_WET 0.35
 #define H_SPEC_DRY 0.06
 #define H_MOTTLE 0.06
+// ---- LOUVRE (owner, 2026-12-10: "covered in a unique, intricate stone work pattern"): surface 1 ASHLAR with uv.x below
+// -5000, the palace's own stone, from louvre-palace.ts stonework(), which says per face what it is and how big. kind 0 a
+// plain wall (fine ashlar in long courses), 1 a rustication band (vermiculated, a smooth margin, chamfered), 2 a panel's
+// sunk field (rinceaux), 3 a boss (a rosette), 4 trim (moulded edges, a running frieze of scrolls or egg-and-dart on a
+// long band, scrollwork deep in a big face). Each is a height field, 1 the face and 0 the deepest cut, lit through gBump
+// (main bends the smooth part of the sun with it) and darkened in its hollows. Carving fades out over LV_NEAR..LV_FAR.
+#define LV_COURSE 0.42      // ashlar course height, m
+#define LV_BLOCK 1.3        // mean block length, m
+#define LV_JOINT 0.008      // a joint's half width, m
+#define LV_JOINT_DARK 0.12  // a joint's own darkening, close to (a Louvre joint is a hairline)
+#define LV_DEPTH 0.03       // relief depth the light sees, m per unit of height
+#define LV_CAVITY 0.42      // the deepest hollow is this much darker
+#define LV_FIELD 0.5        // a panel's sunk ground under its carving (0 would be as dark as the deepest cut)
+#define LV_NEAR 22.0
+#define LV_FAR 75.0
+#define LV_VERM 0.055       // vermiculation scale, m
+#define LV_SCROLL 0.62      // rinceau period along a band, m
+#define LV_EGG 0.22         // egg-and-dart period, m
+#define LV_TONE 0.035       // a block's own tone, full range
+#define LV_MOTTLE 0.08      // bedding in the stone, full range
+#define LV_WALL_BUMP 0.3    // how much of the joints' relief the light sees (all of it striped the walls)
+#define LV_SPECK 0.07       // the shell pits of the Lutetian limestone, darker by this
+vec3 gBump = vec3(0.0);
+float lvGroove(float d, float c, float w) { return 1.0 - smoothstep(0.0, w, abs(d - c)); }
+float lvBead(float d, float c, float w) { float x = (d - c) / w; return sqrt(max(0.0, 1.0 - x * x)); }
+// a scroll: an Archimedean spiral round o out to R, turning by tw (+1 or -1), its stroke w wide, an eye at its heart
+float lvSpiral(vec2 q, vec2 o, float R, float w, float tw) {
+  vec2 d = q - o;
+  float r = length(d);
+  float k = R / 2.3;
+  float ph = fract(tw * atan(d.y, d.x) / 6.2832 - r / k);
+  float s = 1.0 - smoothstep(0.35 * w, 0.6 * w, abs(ph - 0.5) * k);
+  float eye = 1.0 - smoothstep(0.7 * w, 1.1 * w, r);
+  return max(s * (1.0 - smoothstep(0.85 * R, R, r)), eye);
+}
+// a running scroll along x (period P) in a strip y in [-hh, hh]: a waving stem, a scroll off it each half wave, alternately
+// above and below, and a leaf where each scroll leaves the stem
+float lvRinceau(vec2 q, float P, float hh) {
+  float x = q.x / P;
+  float cell = floor(x);
+  float sd = mod(cell, 2.0) < 0.5 ? 1.0 : -1.0;
+  float sy = 0.4 * hh * sin(3.1416 * x);
+  float slope = 0.4 * hh * 3.1416 / P * cos(3.1416 * x);
+  float w = clamp(0.09 * hh, 0.012, 0.05);
+  float stem = 1.0 - smoothstep(0.5 * w, w, abs(q.y - sy) / sqrt(1.0 + slope * slope));
+  float R = min(0.42 * P, 0.62 * hh);
+  float sc = lvSpiral(q, vec2((cell + 0.55) * P, -sd * 0.38 * hh), R, w, sd);
+  vec2 lf = (q - vec2((cell + 0.2) * P, sy - sd * 0.25 * hh)) / vec2(0.22 * P, 0.12 * hh + 0.01);
+  float leaf = sqrt(max(0.0, 1.0 - dot(lf, lf))) * (0.75 + 0.25 * sin(lf.x * 9.0));
+  return max(max(stem * 0.85, sc), leaf * 0.9);
+}
+float lvAshlar(vec2 p) {
+  float row = floor(p.y / LV_COURSE);
+  float L = LV_BLOCK * (0.7 + 0.6 * hash2(vec2(row, 3.1)));
+  float u = p.x / L + hash2(vec2(row, 9.7));
+  float fy = fract(p.y / LV_COURSE);
+  float dy = min(fy, 1.0 - fy) * LV_COURSE;
+  float dx = min(fract(u), 1.0 - fract(u)) * L;
+  return smoothstep(0.0, LV_JOINT, min(dx, dy));
+}
+// the height of kind k at q (the face's own metres from its bottom left), p (world face metres, for patterns that run on
+// across faces), the face sz (W, H)
+float lvHeight(float k, vec2 q, vec2 p, vec2 sz) {
+  float m = min(min(q.x, sz.x - q.x), min(q.y, sz.y - q.y));
+  if (k < 0.5) return lvAshlar(p);
+  if (k < 1.5) {
+    float L = 1.15;
+    float u = (q.x + hash2(vec2(floor(p.y / 0.6), 4.0)) * L) / L;
+    m = min(m, min(fract(u), 1.0 - fract(u)) * L);
+    vec2 w = q / LV_VERM;
+    float f = vnoise(w) * 0.65 + vnoise(w * 2.3 + 5.0) * 0.35;
+    float worms = smoothstep(0.08, 0.2, abs(fract(f * 3.0) - 0.5));
+    return smoothstep(0.0, 0.015, m) * mix(1.0, 0.3 + 0.7 * worms, smoothstep(0.03, 0.045, m));
+  }
+  if (k < 2.5) {
+    vec2 c = q - 0.5 * sz;
+    float h = sz.y > sz.x ? lvRinceau(vec2(q.y, c.x), clamp(0.95 * sz.x, 0.35, 0.9), 0.45 * sz.x) : lvRinceau(vec2(q.x, c.y), clamp(0.95 * sz.y, 0.35, 0.9), 0.45 * sz.y);
+    return mix(LV_FIELD, 1.0, h) * smoothstep(0.0, 0.03, m) + (1.0 - smoothstep(0.0, 0.03, m));
+  }
+  if (k < 3.5) {
+    vec2 c = (q - 0.5 * sz) / (0.5 * max(min(sz.x, sz.y), 0.05));
+    float r = length(c);
+    float a = atan(c.y, c.x);
+    float pet = 0.5 + 0.42 * abs(cos(a * 4.0));
+    float rose = (1.0 - smoothstep(pet - 0.12, pet, r)) * (0.55 + 0.45 * abs(cos(a * 8.0)) * r);
+    return max(0.2 + 0.8 * rose, 1.0 - smoothstep(0.16, 0.22, r));
+  }
+  // trim: a moulded edge (chamfer, groove, bead, groove) and inside it a frieze or scrollwork
+  float h = 0.8 + 0.2 * smoothstep(0.0, 0.02, m) - 0.35 * lvGroove(m, 0.05, 0.012) + 0.25 * lvBead(m, 0.1, 0.028) - 0.3 * lvGroove(m, 0.155, 0.012);
+  float inner = smoothstep(0.17, 0.2, m);
+  if (sz.y < 1.3 && sz.x > 2.5 * sz.y && sz.y > 0.3) {
+    float zh = sz.y - 0.4;
+    float fr;
+    if (zh < 0.32) {
+      vec2 e = vec2(fract(p.x / LV_EGG) - 0.5, (q.y - 0.5 * sz.y) / max(zh, 0.05));
+      float egg = sqrt(max(0.0, 1.0 - dot(e / vec2(0.3, 0.4), e / vec2(0.3, 0.4))));
+      float shell = lvGroove(length(e / vec2(0.3, 0.4)), 1.18, 0.12);
+      float dart = (1.0 - smoothstep(0.02, 0.05, abs(abs(e.x) - 0.5))) * (1.0 - smoothstep(0.2, 0.45, e.y + 0.1));
+      fr = max(max(egg, shell * 0.8), dart * 0.8);
+    } else {
+      fr = lvRinceau(vec2(p.x, q.y - 0.5 * sz.y), LV_SCROLL * max(1.0, zh * 1.4), 0.5 * zh);
+    }
+    h = mix(h, mix(0.2, 1.0, fr), inner);
+  } else if (m > 0.35) {
+    vec2 g = q / 0.9;
+    vec2 cl = floor(g);
+    float tw = mod(cl.x + cl.y, 2.0) < 0.5 ? 1.0 : -1.0;
+    h = mix(0.25, 1.0, lvSpiral(fract(g), vec2(0.5), 0.47, 0.06, tw)) * smoothstep(0.35, 0.4, m) + h * (1.0 - smoothstep(0.35, 0.4, m));
+  }
+  return h;
+}
+vec3 louvre(vec3 c, vec3 n, vec2 p) {
+  float k = ceil(-vUV.x / 10000.0) - 1.0;
+  float A = vUV.x + (k + 1.0) * 10000.0;
+  float wd = floor(A / 100.0 + 0.0005);
+  float hd = floor(vUV.y / 100.0 + 0.0005);
+  vec2 q = vec2(A - 100.0 * wd, vUV.y - 100.0 * hd);
+  vec2 sz = vec2(wd, hd) * 0.1;
+  bool vert = abs(n.y) < 0.7;
+  // the stone itself: bedding, a tone per block, the odd pale replacement, the shell pits close to
+  float row = floor(p.y / LV_COURSE);
+  vec2 blk = vec2(row, floor(p.x / LV_BLOCK + hash2(vec2(row, 9.7))));
+  c *= 1.0 - LV_SPECK * step(0.92, hash2(floor(p * 40.0))) * nearFade(5.0, 14.0);
+  // (not aged(): the Louvre was cleaned, no crust, just a quiet tone per block and the bedding)
+  c *= 1.0 + LV_TONE * (hash2(blk + 7.3) - 0.5) * nearFade(25.0, 80.0);
+  c *= 1.0 + LV_MOTTLE * (vnoise(p / vec2(2.4, 0.9)) * 0.6 + vnoise(p / vec2(0.7, 0.3)) * 0.4 - 0.5);
+  float fd = nearFade(LV_NEAR, LV_FAR);
+  // past the carving, each kind's mean: hollows read as a darker tone
+  float mean = k < 0.5 ? 1.0 : k < 1.5 ? 0.82 : k < 2.5 ? 0.75 : k < 3.5 ? 0.7 : 0.9;
+  if (fd <= 0.0 || !vert) return c * (1.0 - LV_CAVITY * (1.0 - mean) * (vert ? 1.0 : 0.0));
+  const float E = 0.006;
+  float h = lvHeight(k, q, p, sz);
+  float hu = lvHeight(k, q + vec2(E, 0.0), p + vec2(E, 0.0), sz);
+  float hv = lvHeight(k, q + vec2(0.0, E), p + vec2(0.0, E), sz);
+  // joints fade sooner than carving (they are a centimetre wide)
+  float jf = k < 0.5 ? 0.5 * nearFade(8.0, 26.0) : 1.0;
+  vec2 t2 = normalize(vec2(-n.z, n.x));
+  vec3 T = vec3(t2.x, 0.0, t2.y);
+  vec2 sl = (vec2(hu, hv) - h) / E * LV_DEPTH * fd * (k < 0.5 ? LV_WALL_BUMP * jf : 1.0);
+  gBump = normalize(n - sl.x * T - sl.y * vec3(0.0, 1.0, 0.0)) - n;
+  float cav = mix(1.0 - LV_CAVITY * (1.0 - mean), 1.0 - LV_CAVITY * (1.0 - h) * (k < 0.5 ? LV_JOINT_DARK / LV_CAVITY * 2.0 * jf : 1.0), fd);
+  return c * cav;
+}
 vec3 surfaceLook(vec3 c, vec3 n, float sid) {
   vec2 p = faceCoords(n);
   float vert = abs(n.y) < 0.7 ? 1.0 : 0.0;
@@ -397,6 +540,7 @@ vec3 surfaceLook(vec3 c, vec3 n, float sid) {
     return c * tone;
   }
   if (sid < 1.5) {
+    if (vUV.x < -5000.0) return louvre(c, n, p);
     // 1 ASHLAR: dressed stone blocks, 1.1 x 0.55 m
     float row = floor(p.y / 0.55);
     float u = p.x / 1.1 + 0.5 * mod(row, 2.0);
@@ -630,14 +774,17 @@ void main(void) {
       if (bayer4(gl_FragCoord.xy) > mix(0.3, 0.8, edgeOn * edgeOn)) discard;
     }
   }
+  // a surface a builder asked for, in any static material; the automatic pale-stone look only on the monuments
+  vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
+  // a carved surface's own bent normal (the LOUVRE), for the smooth share of the sun and the sky only: the banded step stays
+  // on the face's normal, or every carving near the band would speckle
+  vec3 nb = normalize(n + gBump);
   float sunDot = dot(n, -normalize(sunDir));
   float sun = max(sunDot, 0.0);
   // banded rather than smooth: the step is what makes it read as drawn rather than rendered (not the boats: MARINE)
   bool hide = vSurface > 23.5 && vSurface < 24.5;
-  sun = hide ? clamp((sunDot + H_WRAP) / (1.0 + H_WRAP), 0.0, 1.0) : marine > 0.5 ? clamp((sunDot + M_WRAP) / (1.0 + M_WRAP), 0.0, 1.0) : smoothstep(0.0, 0.02, sun - 0.5) * 0.55 + sun * 0.45;
-  float up = n.y * 0.5 + 0.5;
-  // a surface a builder asked for, in any static material; the automatic pale-stone look only on the monuments
-  vec3 base = vSurface > 0.5 ? surfaceLook(vColour.rgb, n, vSurface) : marine > 0.5 ? marineLook(vColour.rgb, n, vUV.y) : stone > 0.5 ? dressed(vColour.rgb, n) : vColour.rgb;
+  sun = hide ? clamp((sunDot + H_WRAP) / (1.0 + H_WRAP), 0.0, 1.0) : marine > 0.5 ? clamp((sunDot + M_WRAP) / (1.0 + M_WRAP), 0.0, 1.0) : smoothstep(0.0, 0.02, sun - 0.5) * 0.55 + max(dot(nb, -normalize(sunDir)), 0.0) * 0.45;
+  float up = nb.y * 0.5 + 0.5;
   vec3 lit = base * (mix(groundColour, skyColour, up) + sunColour * sun);
   // a rim light, so a dark shape never disappears into a dark background
   float rim = pow(1.0 - max(dot(n, -vView), 0.0), 3.0);

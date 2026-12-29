@@ -111,6 +111,8 @@ export interface CityIndex {
   skyline?: CityPackage['skyline']
   /** the roundabouts OSM maps (CityPackage.roundabouts): the ride graph's, and the monuments in their middles */
   roundabouts?: CityPackage['roundabouts']
+  /** the kerbed traffic islands (CityPackage.islands), whole: few and small */
+  islands?: CityPackage['islands']
   /** the Seine's quay walls (CityPackage.quayWalls) */
   quayWalls?: CityPackage['quayWalls']
   /** every named landmark, for the menu and the minimap (they are also in their tiles, for the plates) */
@@ -334,6 +336,7 @@ export function splitPackage(pkg: CityPackage, waterLevel: (ring: Point[], area:
     ...(pkg.garden ? { garden: pkg.garden } : {}),
     ...(pkg.roundabouts && pkg.roundabouts.length > 0 ? { roundabouts: pkg.roundabouts } : {}),
     ...(pkg.quayWalls && pkg.quayWalls.length > 0 ? { quayWalls: pkg.quayWalls } : {}),
+    ...(pkg.islands && pkg.islands.length > 0 ? { islands: pkg.islands } : {}),
     attribution: pkg.attribution, baked: pkg.baked, tile: TILE,
   }
   return { index, tiles }

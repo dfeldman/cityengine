@@ -19,7 +19,8 @@ import { setTimeOfDay, setWeather, type TimeOfDay, type Weather } from './render
 import { Rain } from './render/rain.ts'
 import { DebugPanel, LookPad, OrbitLook, copyText } from './ui/debug.ts'
 import { Projection } from './city/geo.ts'
-import { guimardTest } from './render/paris/guimard-sites.ts'
+import { GUIMARD_EDICULES, guimardTest } from './render/paris/guimard-sites.ts'
+import { railGapTest } from './render/paris/rail-gaps.ts'
 import { RED_WALLACE } from './render/paris/wallace.ts'
 import { loadLooks } from './city/appearance.ts'
 import { parseLatLon } from './ui/goto.ts'
@@ -45,6 +46,7 @@ import { Plants } from './render/plants.ts'
 import { roundaboutMonuments } from './render/paris/roundabout-monuments.ts'
 import { RIDE_OVERRIDES } from './city/overrides.ts'
 import { quickMarksLayer } from './render/quickmarks.ts'
+import { setIslandRings, trafficIslandsLayer } from './render/traffic-islands.ts'
 import { postersLayer } from './render/posters.ts'
 import { Fountains, fountainManifest, wallaceLayer } from './render/fountains.ts'
 import { bridgeStructuresLayer, PARIS_BRIDGES, STEEL_OVER_WATER } from './render/bridge-structures.ts'
@@ -145,6 +147,7 @@ import { capTextures } from './render/texture-cap.ts'
 import { Vegetation, foliageLights } from './render/vegetation.ts'
 import { updateCartoonEye } from './render/cartoon-material.ts'
 import { DAYLIGHT, setFacadeDetail, setWeathering, updateEye } from './render/facade-material.ts'
+import { setShopRegion, shopRegionOf, updateShopFronts } from './render/shop-interiors.ts'
 import { setRoadDetail } from './render/road-material.ts'
 import { setLitter, setLitterPlace } from './render/litter-glsl.ts'
 import { updateLeafMap } from './render/leaf-map.ts'
@@ -201,6 +204,7 @@ import * as sfx from './ui/sfx.ts'
 import { Cemetery, inCemetery } from './render/sf/cemetery.ts'
 import { Cemeteries, cemeteryManifest } from './render/cemeteries.ts'
 import { inGolfCourse } from './render/sf/golf.ts'
+import { setupVr, type VrHandle } from './render/vr.ts'
 
 const ASSETS = new URL('facades/', document.baseURI).href
 
@@ -632,6 +636,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     return Number.isFinite(x0) ? { x0, x1, z0, z1 } : undefined
   })()
+  setShopRegion(shopRegionOf(region(pkg.region).roadPaint)) // shop-interiors.ts: which sheet of rooms
   setHandOrigin(pkg.origin) // hand-looks.ts: area palettes are lat/lon rings
   const city = new City(scene, { name: pkg.name, origin: pkg.origin, ground: pkg.ground, region: pkg.region, terrain: pkg.terrain, sea: index.sea,
     water: pkg.water, box: index.box, walls: index.walls, garden: index.garden, contentBox, ...(index.quayWalls ? { quayWalls: index.quayWalls } : {}) }, atlas, ASSETS).omit(off)
@@ -639,6 +644,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   if (region(pkg.region).pointFurniture.metro === 'guimard') {
     const gp = new Projection(pkg.origin)
     city.guimardAt = guimardTest((lat, lon) => gp.toLocal({ lat, lon }))
+    city.ediculeAt = guimardTest((lat, lon) => gp.toLocal({ lat, lon }), 8, GUIMARD_EDICULES)
+    city.railGapAt = railGapTest((lat, lon) => gp.toLocal({ lat, lon }))
     city.redWallace = gp.toLocal({ lat: RED_WALLACE[0], lon: RED_WALLACE[1] })
   }
   /*
@@ -1022,6 +1029,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the river's parapets and the bouquinistes on the quays (render/quays.ts)
   const quays = quaysLayer(scene, pkg, city.terrain, region(pkg.region).riverDrop ?? 0, region(pkg.region).lowerQuays, index.quayWalls)
   city.addLayer(quays)
+  // the kerbed traffic islands OSM maps (render/traffic-islands.ts): absent from a package baked before them
+  if (index.islands?.length && !off.has('islands')) {
+    // (and the signal posts and lamps beside one stand on it: render/traffic-islands.ts islandSpot)
+    setIslandRings(index.islands)
+    city.addLayer(trafficIslandsLayer(scene, city.terrain, index.islands))
+  }
   // the bridges, each built once from its outline in its own design (render/bridge-structures.ts, BUGS.md #37)
   city.addLayer(bridgeStructuresLayer(scene, pkg, city.terrain, region(pkg.region).riverDrop ?? 0,
     pkg.region === 'paris' ? PARIS_BRIDGES : {}, (id) => city.coversOutline(id), pkg.region === 'paris' ? undefined : STEEL_OVER_WATER))
@@ -1182,6 +1195,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       dry: dry.length ? (x, z) => dry.some((d) => x >= d.bbox[0] && x <= d.bbox[2] && z >= d.bbox[1] && z <= d.bbox[3] && inRing(d.ring, x, z)) : undefined,
     })
     city.addLayer(mask.layer(1))
+    ;(window as unknown as { __grassMask?: GrassMask }).__grassMask = mask   // read by godot-spike/tools/tex-capture.mjs
     // (group 3, the buildings' own: depth is cleared between groups, and there the hills' and the buildings' depth hides it)
     const near = new GrassNear(scene, mask, { quality: q, fieldGlsl: GRASS_FIELD_GLSL, cityFog: true, renderingGroupId: 3 })
     near.setLight(DAYLIGHT.sun.negate(), { sky: DAYLIGHT.skyColour, sunCol: DAYLIGHT.sunColour, fog: DAYLIGHT.fogColour, fogD: DAYLIGHT.fogDensity, expo: 1 })
@@ -1815,8 +1829,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let peopleDone = off.has('life')
   void (rider?.ready ?? Promise.resolve()).then(() => {
     ;(window as unknown as { riderReady?: boolean }).riderReady = true
+    ;(window as unknown as { __rider?: unknown }).__rider = rider
     if (off.has('life')) return
-    const c = new BakedCrowd(scene, opts.bodies ?? tier.bodies)
+    const c = new BakedCrowd(scene, opts.bodies ?? tier.bodies, !off.has('crowd'))
     c.hurry = () => START_HOLD && loading !== null
     /*
      * The cable cars' passengers (render/cable-riders.ts), built after the street crowd: one body at a time.
@@ -1859,7 +1874,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the shrubs and flower beds in the parks (render/plants.ts, PARIS_EXPAND §6 item 8)
   const plants = new Plants(scene, city.terrain, new URL('plants/', document.baseURI).href)
   // the zoo's enclosures dress themselves with the plants' boulders and shrubs
-  if (zoo) zoo.plant = (list) => plants.addPlants(list)
+  if (zoo && !off.has('trees') && !off.has('plants')) zoo.plant = (list) => plants.addPlants(list)
   // which shrubs grow where, by zone (map format v3; a v2 city has none and gets the defaults everywhere)
   if (index.zones?.length) plants.zones = new PlantZones(index.zones)
   if (pkg.region === 'paris') plants.woodWalls = true
@@ -1868,7 +1883,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // (a formal garden has only its planned plants: render/garden.ts draws them)
   for (const r of index.garden?.formal ?? []) plants.clearings.push(unpackPoints(r))
   plantsClear = (ring) => plants.clear(ring)
-  if (!off.has('trees') && !off.has('plants')) {
+  const plantsOn = !off.has('trees') && !off.has('plants')
+  if (plantsOn) {
     city.addLayer(plants.layer())
     void plants.load().catch((e) => console.warn('plants did not load:', e))
     ;(window as unknown as Record<string, unknown>).__plants = plants
@@ -3129,6 +3145,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   camera.maxZ = 1400   // comfortably outside the sky dome (SKY_RADIUS)
   camera.fov = 1.02
   scene.activeCamera = camera
+  // EXPERIMENTAL VR (render/vr.ts): Chrome with a headset only; the headset rides along with this camera
+  let vr: VrHandle | null = null
+  void setupVr(scene).then((h) => { vr = h }).catch((e) => console.warn('VR unavailable:', e))
   /*
    * FIRST PERSON (H, Menu → Ride, `?view=first`; owner, 2026-11-27): the eye at the rider's own eyes, the arms, the
    * hands on the bars, the stem and the front wheel in the bottom of the view (render/rider.ts `eyeAt`: a helmet cam,
@@ -4167,13 +4186,15 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         for (; decksPlanted < landmarks.decks.length; decksPlanted++) {
           const d = landmarks.decks[decksPlanted]
           // (a bed — a deck whose trees stand close to its edge — is planted edge to edge: render/plants.ts `bedPlanting`)
-          if (d.shrubs !== false) plants.addDeck(d.ring, d.y, d.keepOff !== undefined)
-          if (d.trees !== false) trees.addDeck(d.ring, d.y, d.keepOff, d.spacing, d.form)
+          if (d.shrubs !== false && plantsOn) plants.addDeck(d.ring, d.y, d.keepOff !== undefined)
+          if (d.trees !== false && !off.has('trees')) trees.addDeck(d.ring, d.y, d.keepOff, d.spacing, d.form)
         }
       }
       // the single plants landmarks place (Lombard Street's hydrangeas), the same way: as their tiles stream in
+      // (not with the plants off: a named `tree:` species imports the whole tree library as hidden templates — ~55 MB
+      // of leaf and bark textures on the phone tier, docs/IOS_MEMORY.md)
       if (landmarks && plantsPlaced < landmarks.plants.length) {
-        plants.addPlants(landmarks.plants.slice(plantsPlaced))
+        if (plantsOn) plants.addPlants(landmarks.plants.slice(plantsPlaced))
         plantsPlaced = landmarks.plants.length
       }
       trees.update(camera.position)
@@ -4322,8 +4343,10 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       statues?.update(camera.position)
       vases?.update(camera.position)
       fountains?.update()
+      vr?.follow(camera)
       tunnels.update(camera.position)
       updateEye(scene, camera.position)
+      updateShopFronts(camera.position)
       updateCartoonEye(scene, camera.position)
       updateWater(scene, now / 1000, camera.position)
       rain?.update(dt, camera.position)

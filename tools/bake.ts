@@ -19,7 +19,9 @@ const HEIGHT_FIXES: Record<number, number> = {
   72056047: 4.5, // the grey shed at the loop's east end
 }
 /** Pitches whose courts are red clay though OSM gives no surface: the same club's bank of four. */
-const CLAY_PITCHES = new Set<number>([24732817])
+const CLAY_PITCHES = new Set<number>([24732817,
+  // Centre sportif Henry de Montherlant (16e, owner 2026-12-11): red courts in the aerial, OSM says asphalt
+  233359197, 233359198, 233359199, 233359200, 233359201, 233359202, 233359203])
 /** covered= values that put a way under a building at grade: a passage, drawn as an arch (covered=yes, arcade, colonnade…) */
 const COVERED_PASSAGE = /^(yes|building_passage|arcade|building_arcade|colonnade|archway)$/
 
@@ -81,7 +83,7 @@ import { CITIES, bboxOf, city, detailBboxOf, detailOf, extentOf, type CitySpec }
 import { detailKm2, detailOutlines, detailTest, filterToRegion, mergeResults, regionBbox, regionsOf } from './detail.ts'
 import { joinNearMisses } from './gaps.ts'
 import { bakeGardens, rowPoints } from './gardens/index.ts'
-import { bridgesQuery, campusQuery, fencesQuery, gardenPartsQuery, sandQuery, wallsQuery, squaresQuery, stepsQuery, wideQuery, fringeQuery, cityQuery, furnitureQuery, partRelationsQuery, innerRings, outerRings, overpassTiled, type Bbox, type OsmWay, type LatLon, type OverpassResult } from './overpass.ts'
+import { bridgesQuery, campusQuery, islandsQuery, fencesQuery, gardenPartsQuery, sandQuery, wallsQuery, squaresQuery, stepsQuery, wideQuery, fringeQuery, cityQuery, furnitureQuery, partRelationsQuery, innerRings, outerRings, overpassTiled, type Bbox, type OsmWay, type LatLon, type OverpassResult } from './overpass.ts'
 
 /** the trees a city plants by hand (data/trees/<city>.json: the Japanese Tea Garden's lanes), local metres */
 function handTreesOf(id: string, toLocal: (lat: number, lon: number) => { x: number; z: number }): Planting[] {
@@ -97,9 +99,9 @@ import { PARIS_STANDS } from '../src/city/paris/stands.ts'
 import { TILE, splitPackage, tilesOfLine, type CityIndex, type TileEntry } from '../src/city/tiles.ts'
 import { layBikeRamps } from '../src/city/bike-ramps.ts'
 import { waterLookup } from '../src/render/watermask.ts'
+import { carveSeabed, rasterGuards, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, type Guard } from './seabed.ts'
 import { MIN_SPACING, TREE_CAP, TREES_PER_KM2, newPlantReport, packPlantings, plantCity, handTrees, type Planting, type PlantReport } from '../src/city/plantings.ts'
 import { inside } from '../src/city/park-planting.ts'
-import { carveSeabed, rasterGuards, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, type Guard } from './seabed.ts'
 import { classifyParis } from '../src/city/paris/btype.ts'
 import { formCode } from '../src/city/tree-forms.ts'
 import { PlantZones } from '../src/city/zone-planting.ts'
@@ -115,7 +117,7 @@ import { rideGraph, rideStats } from '../src/city/ridegraph.ts'
 import { frontageOf, totemPoint } from '../src/city/landmark-place.ts'
 import { landmarkKind, score } from './landmark-rank.ts'
 import { BT_FOOT_DECKS, DALLE_BT, WALKWAYS, applyWalkways, btFootDecks, btOffset, capUnderDecks, dalleHeight, dalleVerts, stairsAtDeckEnds } from './defense-decks.ts'
-import { alignDeckEnds, closedFootBridge, bridgeHeights, liftWalksOffTheSea, meetDecks, rampFootBridgeEnds, footBridgeLinks, mergeBridgeLanes } from './bridges.ts'
+import { alignDeckEnds, closedFootBridge, bridgeHeights, liftWalksOffTheSea, meetDecks, rampFootBridgeEnds, footBridgeLinks, mergeBridgeLanes, extendFootBridges } from './bridges.ts'
 import { bedPosts, footWaysOnTracks, levelParisRails, parisRailRecord, railFineTiles, roofedBy, stationShells, straightDeck } from './rail-levels.ts'
 import { levelFootOnDecks } from '../src/render/rail-overbridge.ts'
 import { RAIL_DECKS } from '../src/city/paris/rail-decks.ts'
@@ -233,6 +235,9 @@ const bbox = (c: CitySpec, pad = 0): Bbox => bboxOf(c, pad)
  * A DETAIL-ONLY query: over the detail box exactly as before (the same query text, so its cache answers), and over
  * each detail region's bbox, cut down to the region (tools/detail.ts `filterToRegion`; docs/VERSAILLES.md).
  */
+/** traffic islands outside this area (m²) are left out: a painted dot, or a whole mis-tagged square */
+const ISLAND_MIN_AREA = 2, ISLAND_MAX_AREA = 2000
+
 async function overpassDetail(query: (b: Bbox) => string, spec: CitySpec, step?: number, single?: number): Promise<OverpassResult> {
   const main = await overpassTiled(query, detailBboxOf(spec), step, single)
   const regs = regionsOf(spec)
@@ -507,6 +512,9 @@ const SURVEY_MISTAKES: { lat: number; lon: number; r: number; why: string }[] = 
   // (the terre-plein is flat; the lidar read a 5 m pit on its north-west and a 1 m hump round the arch's feet off the vents and
   //  roofs of the visitor centre and the metro under it — owner, 2026-12-10. r to just inside the roundabout's inner kerb)
   { lat: 48.873792, lon: 2.295028, r: 58, why: "the Étoile's terre-plein round the Arc de Triomphe (owner, 2026-12-10)" },
+  // (the MNT keeps the street end of an 8-storey block, way 162442156 (301 m², under the big-building pass's 800 m²), as ground 3–11 m over
+  //  the kerb; the corridor maximum lifted Rue de Longchamp onto its foot in a 2 m hump — owner, 2026-12-11, longchamp-mini)
+  { lat: 48.866640, lon: 2.279520, r: 22, why: 'an apartment block on Rue de Longchamp by Rue de la Pompe (owner, 2026-12-11)' },
 ]
 
 async function bake(spec: CitySpec): Promise<void> {
@@ -997,7 +1005,7 @@ async function bake(spec: CitySpec): Promise<void> {
     if (region(spec.region).rideFootBridges) {
       const ids = footBridgeLinks(edges)
       for (const e of edges) if (ids.has(e.id)) e.trail = true
-      console.log(`  ${ids.size} ways of named foot bridges opened to bikes`)
+      console.log(`  ${ids.size} ways of foot bridges (named, or unnamed over a motorway) opened to bikes`)
     }
   }
   // (and the islands a ferry serves: their paths are kept though no street reaches them — region `ferryIslands`)
@@ -1352,6 +1360,33 @@ async function bake(spec: CitySpec): Promise<void> {
     console.warn(`  squares: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
     return { ways: [] as OsmWay[], relations: [] as typeof relations }
   })
+  // the traffic islands, on their own query (tools/overpass.ts islandsQuery): closed rings, 2–2000 m², in local metres to 0.1 m
+  const islandWays = await overpassDetail(islandsQuery, spec).catch((e) => {
+    console.warn(`  islands: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
+    return { ways: [] as OsmWay[], relations: [] as typeof relations }
+  })
+  const islands: number[][] = []
+  for (const w of islandWays.ways) {
+    const g = w.geometry
+    if (!g || g.length < 4 || g[0].lat !== g.at(-1)!.lat || g[0].lon !== g.at(-1)!.lon) continue
+    if ((w.tags.layer && Number(w.tags.layer) !== 0) || (w.tags.bridge && w.tags.bridge !== 'no')) continue
+    const pts = g.slice(0, -1).map((p) => proj.toLocal(p))
+    let a = 0
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.z - q.x * p.z }
+    if (Math.abs(a / 2) < ISLAND_MIN_AREA || Math.abs(a / 2) > ISLAND_MAX_AREA) continue
+    islands.push(pts.flatMap((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]))
+  }
+  // …and the ones OSM leaves out, traced by hand (data/islands/<region>.json, [lat, lon] rings): kept when wholly in the box
+  const handIslandsFile = resolve(import.meta.dirname, '..', 'data', 'islands', `${spec.region ?? spec.id}.json`)
+  let handIslands = 0
+  if (existsSync(handIslandsFile)) {
+    for (const { ring } of (JSON.parse(readFileSync(handIslandsFile, 'utf8')) as { islands: { ring: [number, number][] }[] }).islands) {
+      if (!ring.every(([lat, lon]) => lat > wholeBox.south && lat < wholeBox.north && lon > wholeBox.west && lon < wholeBox.east)) continue
+      islands.push(ring.flatMap(([lat, lon]) => { const p = proj.toLocal({ lat, lon }); return [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10] }))
+      handIslands++
+    }
+  }
+  if (islands.length) console.log(`  ${islands.length} traffic islands${handIslands ? ` (${handIslands} drawn by hand)` : ''}`)
   // the bare ground — sand and dirt — on its own query, so the street query's cache is untouched (#200)
   const bare = await overpassDetail(sandQuery, spec).catch((e) => {
     console.warn(`  sand: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
@@ -2556,41 +2591,6 @@ async function bake(spec: CitySpec): Promise<void> {
     }
   }
   /*
-   * DECKS (ZoneProps `deck`): a pier on fill or piles is level, and the elevation tiles smear it down toward the sea bed
-   * round its edges — Pier 39 sank to 6 m under its own carousel plaza (2026-10-17). Inside the zone the fine ground is
-   * set to sea level + `deck`; within 3 m outside it, blended back to the ground. The coarse grid is averaged from the
-   * fine one below, so both agree.
-   */
-  {
-    const deckZones = loadZones(spec, (lat, lon) => proj.toLocal({ lat, lon })).filter((zn) => typeof zn.props.deck === 'number')
-    let n = 0
-    const BLEND = 3
-    for (const zn of deckZones) {
-      const ring: { x: number; z: number }[] = []
-      for (let i = 0; i < zn.ring.length; i += 2) ring.push({ x: zn.ring[i], z: zn.ring[i + 1] })
-      const target = -datumRaw + zn.props.deck!
-      const edgeDist = (x: number, z: number): number => {
-        let best = Infinity
-        for (let i = 0; i < ring.length; i++) {
-          const a = ring[i], b = ring[(i + 1) % ring.length], dx = b.x - a.x, dz = b.z - a.z
-          const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1e-9)))
-          best = Math.min(best, Math.hypot(a.x + dx * t - x, a.z + dz * t - z))
-        }
-        return best
-      }
-      const [bx0, bz0, bx1, bz1] = zn.bbox
-      const c0 = Math.max(0, Math.floor((bx0 - BLEND - fx0) / FINE_STEP)), c1 = Math.min(fcols - 1, Math.ceil((bx1 + BLEND - fx0) / FINE_STEP))
-      const r0 = Math.max(0, Math.floor((bz0 - BLEND - fz0) / FINE_STEP)), r1 = Math.min(frows - 1, Math.ceil((bz1 + BLEND - fz0) / FINE_STEP))
-      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
-        const x = fx0 + c * FINE_STEP, z = fz0 + r * FINE_STEP
-        const i = r * fcols + c
-        if (zonesAt([zn], x, z).length) { fineGround[i] = Math.round(target * 100) / 100; n++; continue }
-        const d = edgeDist(x, z)
-        if (d < BLEND) { const k = d / BLEND; fineGround[i] = Math.round((target * (1 - k) + fineGround[i] * k) * 100) / 100; n++ }
-      }
-    }
-    if (n) console.log(`  ${n} fine ground samples laid as decks (zones with deck)`)
-  /*
    * THE SEA'S BED under the open sea (tools/seabed.ts): in the DATUM frame, so the sea is `-datumRaw` (as `seaLevel` below).
    * Before the decks, which then still lay their piers, and before the decimation, so the coarse grid follows the fine one;
    * the coarse posts the fine grid does not reach take the same rule themselves. SEABED_BAKE=0 skips it (A/B).
@@ -2685,6 +2685,41 @@ async function bake(spec: CitySpec): Promise<void> {
     console.log(`  sea bed: ${fine_.lowered} fine posts (max ${fine_.maxDrop.toFixed(1)} m) and ${coarse_.lowered} coarse posts outside it lowered under the open sea; `
       + `${guarded} sea posts guarded (${buildings.length} buildings, ${structures} piers/breakwaters/bridges, ${spots.length} landmark spots)`)
   }
+  /*
+   * DECKS (ZoneProps `deck`): a pier on fill or piles is level, and the elevation tiles smear it down toward the sea bed
+   * round its edges — Pier 39 sank to 6 m under its own carousel plaza (2026-10-17). Inside the zone the fine ground is
+   * set to sea level + `deck`; within 3 m outside it, blended back to the ground. The coarse grid is averaged from the
+   * fine one below, so both agree.
+   */
+  {
+    const deckZones = loadZones(spec, (lat, lon) => proj.toLocal({ lat, lon })).filter((zn) => typeof zn.props.deck === 'number')
+    let n = 0
+    const BLEND = 3
+    for (const zn of deckZones) {
+      const ring: { x: number; z: number }[] = []
+      for (let i = 0; i < zn.ring.length; i += 2) ring.push({ x: zn.ring[i], z: zn.ring[i + 1] })
+      const target = -datumRaw + zn.props.deck!
+      const edgeDist = (x: number, z: number): number => {
+        let best = Infinity
+        for (let i = 0; i < ring.length; i++) {
+          const a = ring[i], b = ring[(i + 1) % ring.length], dx = b.x - a.x, dz = b.z - a.z
+          const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1e-9)))
+          best = Math.min(best, Math.hypot(a.x + dx * t - x, a.z + dz * t - z))
+        }
+        return best
+      }
+      const [bx0, bz0, bx1, bz1] = zn.bbox
+      const c0 = Math.max(0, Math.floor((bx0 - BLEND - fx0) / FINE_STEP)), c1 = Math.min(fcols - 1, Math.ceil((bx1 + BLEND - fx0) / FINE_STEP))
+      const r0 = Math.max(0, Math.floor((bz0 - BLEND - fz0) / FINE_STEP)), r1 = Math.min(frows - 1, Math.ceil((bz1 + BLEND - fz0) / FINE_STEP))
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        const x = fx0 + c * FINE_STEP, z = fz0 + r * FINE_STEP
+        const i = r * fcols + c
+        if (zonesAt([zn], x, z).length) { fineGround[i] = Math.round(target * 100) / 100; n++; continue }
+        const d = edgeDist(x, z)
+        if (d < BLEND) { const k = d / BLEND; fineGround[i] = Math.round((target * (1 - k) + fineGround[i] * k) * 100) / 100; n++ }
+      }
+    }
+    if (n) console.log(`  ${n} fine ground samples laid as decks (zones with deck)`)
   }
   /*
    * ---- and the coarse grid is DERIVED from the fine one where the fine one reaches.
@@ -4182,8 +4217,11 @@ async function bake(spec: CitySpec): Promise<void> {
     const lifted = liftWalksOffTheSea(kept, seaLevel, piers, 3.5, (x, z) => waterAt(x, z) !== null)
     if (lifted.size) console.log(`  ${lifted.size} walks lifted off the sea bed onto ${piers.length} piers' decks and floats`)
   }
-  // a foot bridge's ends down to the paths they meet (tools/bridges.ts `rampFootBridgeEnds`)
+  // a foot bridge's ends down to the paths they meet (tools/bridges.ts `rampFootBridgeEnds`), after the foot ways held up at a
+  // short-mapped bridge's deck are taken into it (`extendFootBridges`)
   {
+    const x = extendFootBridges(kept, groundAt)
+    if (x.size) console.log(`  ${x.size} foot ways held over the ground at a foot bridge's deck taken into the bridge (${[...x].slice(0, 8).join(', ')})`)
     const r = rampFootBridgeEnds(kept, spec.region === 'paris')
     if (r.size) console.log(`  ${r.size} foot-bridge ends graded down to the paths they join`)
   }
@@ -4877,6 +4915,8 @@ async function bake(spec: CitySpec): Promise<void> {
     pois.push({
       x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, name,
       kind: n.tags.shop ? 'shop' : FOOD.has(amenity) ? 'food' : CULTURE.has(amenity) ? 'culture' : 'service',
+      // the trade, for the room behind the window (render/shop-interiors.ts)
+      ...((n.tags.shop ?? amenity) ? { tag: n.tags.shop ?? (n.tags.cuisine ? `${amenity}:${n.tags.cuisine}` : amenity) } : {}),
     })
   }
   console.log(`  ${pois.length} named places${zhNamed ? ` (${zhNamed} in Chinatown by their Chinese name)` : ''}`)
@@ -5666,7 +5706,7 @@ async function bake(spec: CitySpec): Promise<void> {
     box: { x0: -ext.west, x1: ext.east, z0: -ext.south, z1: ext.north },
     ...(regionsOf(spec).length ? { detail: detailOutlines(spec, (g) => proj.toLocal(g)) } : {}),
     start: { edgeId: start.e.id, s: 0 },
-    edges: kept, buildings, areas, trees, rails, pois, furniture, landmarks, terrain, fringe, roundabouts,
+    edges: kept, buildings, areas, trees, rails, pois, furniture, landmarks, terrain, fringe, roundabouts, ...(islands.length ? { islands } : {}),
     ...(quayWallsOf ? { quayWalls: (() => {
       const city = quayWallsOf((x, z) => shipped.heightAt(x, z)).filter((q) => !deckZones.some((z) => z.near((q.ax + q.bx) / 2, (q.az + q.bz) / 2, 3)))
       // (deduped ACROSS the zones, 2026-11-08: a hand zone's BD TOPO override and the Seine band under it draw the same BD TOPO wall lines; per zone, 116 pairs z-fought at Pont National)

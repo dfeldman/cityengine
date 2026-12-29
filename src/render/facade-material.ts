@@ -35,9 +35,10 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture'
 import { RawTexture2DArray } from '@babylonjs/core/Materials/Textures/rawTexture2DArray'
 import type { Scene } from '@babylonjs/core/scene'
 import { STYLES, wallPageOf } from '../city/facade.ts'
-import { GRASS_GLSL, GRASS_CODE_BASE, GRASS_CODE_STEP, getGrassDetail } from './grass-glsl.ts'
+import { GRASS_GLSL, GRASS_CODE_BASE, GRASS_CODE_STEP, GRASS_UNIFORMS, bindGrass, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_GLSL, PLAZA_CODE_BASE, PLAZA_CODE_STEP } from './plaza-glsl.ts'
 import { LITTER_GLSL, LITTER_UNIFORMS, SITE, bindLitter, litterDefines, litterSamplers } from './litter-glsl.ts'
+import { SHOP_IM_GLSL, bindShopInteriors } from './shop-interiors.ts'
 
 const VERTEX = `
 precision highp float;
@@ -57,6 +58,8 @@ varying float vKind;
 varying float vDepth;
 varying vec3 vWorld;
 varying vec2 vFoot;        // height above the building's foot, its seed
+// how deep the building runs behind this wall, + 1 in metres, packed as uv2.y's integer part (0 = not known): shop rooms skip shallow ones
+varying float vRoomD;
 #if PAGE_ARRAY > 0
 // (2026-12-09) a page set's glass looks, by layer: the layer rides in color.a, PAGE_STRIDE a step (facadePagesMaterial)
 uniform vec4 glassMixes[PAGE_LAYERS];
@@ -66,7 +69,9 @@ varying vec4 vGlassMix;
 
 void main(void) {
   vec4 wp = world * vec4(position, 1.0);
-  vFoot = vec2(position.y - uv2.x, uv2.y);
+  float dq = floor(uv2.y);
+  vFoot = vec2(position.y - uv2.x, uv2.y - dq);
+  vRoomD = dq;
   // camera-relative: render/camera-relative.ts (windows fought their walls 16 km out, on the road to Versailles)
   gl_Position = vpRel * vec4(wp.xyz - camPos, 1.0);
   vUV = uv;
@@ -115,6 +120,7 @@ uniform vec4 glassMix;     // per style (GLASS_LOOKS): odds a pane has sheers, d
 #endif
 uniform float glassCoat;   // per style: odds a building with no glass tint of its own gets coated (tinted, reflective) glass
 varying vec2 vFoot;
+varying float vRoomD;
 
 /*
  * WEATHERING (owner, 2026-11-18: "better materials… building weathering"). A painted page tiles the same at the
@@ -306,25 +312,25 @@ vec3 coatColour(float k) {
 #define ROOF_FINE_NEAR 22.0   // metres: the seams / courses / tiles are full strength inside this, gone by FAR
 #define ROOF_FINE_FAR 100.0
 #define ROOF_SLOPE_STRETCH 1.35 // slope length per metre of plan, on a pitched face (its normal is not the true slope normal)
-#define ROOF_ZINC vec3(0.46, 0.50, 0.55)  // zinc's blue-grey, scaled by the palette roof's luminance
+#define ROOF_ZINC vec3(0.60, 0.64, 0.69)  // zinc's blue-grey, scaled by the palette roof's luminance (was 0.46,0.50,0.55: navy from above, IGN 2026-12-12)
 #define ROOF_ZINC_SEAM 0.5    // standing-seam pitch, metres
 #define ROOF_ZINC_SEAM_DARK 0.17
 #define ROOF_PATINA 0.12      // broad lighter/greener drifts on zinc
 #define ROOF_SHEEN_POW 26.0   // zinc's sun glint; its strength is roofSheen below
 #define ROOF_ZINC_SHEEN 0.16
-#define ROOF_SLATE vec3(0.27, 0.29, 0.33)
+#define ROOF_SLATE vec3(0.38, 0.41, 0.47)  // lighter, still blue (was 0.27,0.29,0.33)
 #define ROOF_SLATE_H 0.24     // slate course height and width, metres
 #define ROOF_SLATE_W 0.32
-#define ROOF_TILE vec3(0.70, 0.33, 0.21)  // clay tile: orange-red, pulled toward the palette's roof by ROOF_TILE_KEEP
+#define ROOF_TILE vec3(0.68, 0.36, 0.25)  // clay tile: orange-red, pulled toward the palette's roof by ROOF_TILE_KEEP
 #define ROOF_TILE_KEEP 0.3
 #define ROOF_TILE_W 0.26      // a barrel's width across the slope, and a tile's length down it
 #define ROOF_TILE_L 0.38
 #define ROOF_TILE_VAR 0.2     // per-tile brightness, +-
-#define ROOF_TAR vec3(0.50, 0.48, 0.45)   // flat roofs: warm-grey tar and gravel, with lighter membrane patches…
-#define ROOF_COAT vec3(0.74, 0.74, 0.72)  // …a white / silver reflective coating on ROOF_COAT_ODDS of them
-#define ROOF_TAN vec3(0.63, 0.57, 0.48)   // …and a tan granule cap sheet on ROOF_TAN_ODDS
+#define ROOF_TAR vec3(0.56, 0.565, 0.58)  // a cool grey: the warm sun turned warm-grey tar cream from above (IGN 2026-12-12)   // flat roofs: warm-grey tar and gravel, with lighter membrane patches…
+#define ROOF_COAT vec3(0.70, 0.72, 0.76)  // …a white / silver reflective coating on ROOF_COAT_ODDS of them
+#define ROOF_TAN vec3(0.62, 0.59, 0.53)   // …and a tan granule cap sheet on ROOF_TAN_ODDS
 #define ROOF_COAT_ODDS 0.22
-#define ROOF_TAN_ODDS 0.14
+#define ROOF_TAN_ODDS 0.08
 #define ROOF_FLAT_KEEP 0.12   // how much of the palette's (dark grey) roof colour survives on a flat roof
 #define ROOF_PATCH_AMT 0.32   // a membrane patch's strength
 #define ROOF_GRAIN 0.07       // the gravel's fine speckle, +- (fades with distance)
@@ -446,6 +452,10 @@ vec3 roomMap(vec3 view, vec3 n, vec3 uAxis, vec2 pf, float r) {
   c *= 1.0 / (1.0 + 0.1 * s);   // light falls off down the room
   return c;
 }
+#if SHOP_IM > 0
+precision highp sampler2DArray;
+${SHOP_IM_GLSL}
+#endif
 
 void main(void) {
   // The ground variant is drawn with culling off, so it must refuse its own underside, or a lawn standing
@@ -597,6 +607,7 @@ void main(void) {
 #endif
     float fresnel = f0 + (1.0 - f0) * pow(1.0 - cosine, 5.0);
     float shopP = 0.0;
+    float shopIMk = 0.0;   // how much of the pane is a traced shop interior (render/shop-interiors.ts)
 
 #if FACADE_DETAIL > 0
     // each pane a touch off the plane of the next, so neighbours reflect different bits of sky (real glazing is never coplanar)
@@ -663,6 +674,19 @@ void main(void) {
       }
 #endif
       interior = mix(room, dress * behind, cover);
+#if SHOP_IM > 0
+      // now and then an upper window is someone's flat: a traced home room behind it (render/shop-interiors.ts shopUpper)
+      // (and on tinted or coated glass, an office: the odd pane whose blinds are up); a tall cell at the base is a hall's glass
+      if (shopLow < 0.5 && kindInt > 0.5 && kindInt < 1.5 && abs(n.y) < 0.4) {
+        bool hall = cellH >= SHOP_HALL_CELL && paneH - 0.5 * cellH < SHOP_HALL_BASE;
+        vec4 su = hall ? shopHall(view, n, vFoot.x, wc) : shopUpper(view, n, wc, 1.0 - wf.y, cellH * G_ART, winR, gcode >= 0.0);
+        if (hall) su.rgb *= gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3);
+        if (su.w > 0.0) {
+          interior = mix(interior, su.rgb * mix(SHOP_GAIN + SHOP_DAY_IN * behind, vec3(1.0), night), su.w);
+          shopIMk = su.w;
+        }
+      }
+#endif
       // a shop window: a lit shop behind (its back and sides, goods along the bottom of the display) and the street in the glass
       shopP = step(0.5, kindInt) * step(kindInt, 1.5) * shopLow * (1.0 - step(0.4, abs(n.y)));
       if (shopP > 0.5) {
@@ -673,6 +697,14 @@ void main(void) {
         float band = (1.0 - smoothstep(SHOP_GOODS_TOP - 0.06, SHOP_GOODS_TOP, sv)) * smoothstep(0.2, 0.28, sv);
         shopRoom = mix(shopRoom, gc * (0.35 + 0.65 * gm) * SHOP_LIGHT * (SHOP_LIGHT_AMT + 0.25), band * SHOP_GOODS);
         interior = shopRoom * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3));
+#if SHOP_IM > 0
+        // (a hall where the building is deep enough for one, else a shop room)
+        vec4 si = cellH >= SHOP_HALL_CELL ? shopHall(view, n, vFoot.x, wc) : vec4(0.0);
+        if (si.w <= 0.0) si = shopInterior(view, n, vFoot.x, wc);
+        vec3 im = si.rgb * mix(SHOP_GAIN + SHOP_DAY_IN * behind, vec3(1.0), night);
+        interior = mix(interior, im * (gcode < 0.0 ? vec3(1.0) : mix(vec3(1.0), glassTint, 0.3)), si.w);
+        shopIMk = si.w;
+#endif
         vec3 street = SHOP_REFL * (mix(groundColour, skyColour, 0.5) + sunColour * 0.3);
         sky = mix(street, sky, smoothstep(0.15, 0.6, reflected.y));
       }
@@ -700,7 +732,7 @@ void main(void) {
        */
       vec3 cell = floor(vec3(vWorld.x, vWorld.y, vWorld.z) / vec3(2.7, 3.1, 2.7));
       float r = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-      float on = step(0.58, r) * night;
+      float on = step(0.58, r) * night * (1.0 - shopIMk);
       vec3 warm = vec3(1.0, 0.85, 0.60) * (0.5 + 0.5 * fract(r * 7.3));
       lit = mix(lit, warm, on * 0.9);
     }
@@ -1057,19 +1089,23 @@ export function facadeMaterial(scene: Scene, styleId: string, assetBase: string,
   // but not a far stand-in's
   const litterSite = variant === 'ground' ? -1 : variant === 'pavement' ? SITE.pavement : SITE.none
   const litterWalls = !variant && !styleId.endsWith('-far')
+  // shop interiors (render/shop-interiors.ts): a near wall's material, High facade detail, WebGL2 (a texture array)
+  const shopIM = litterWalls && FACADE_DETAIL > 1 && ((scene.getEngine() as unknown as { webGLVersion?: number }).webGLVersion ?? 1) >= 2
   const mat = new ShaderMaterial(name, scene, 'facade', {
     attributes: ['position', 'normal', 'uv', 'color', 'uv2'],
     uniforms: ['world', 'worldViewProjection', 'vpRel', 'camPos', 'sunDir', 'sunColour', 'skyColour', 'groundColour',
       'fogColour', 'fogDensity', 'eye', 'zenith', 'horizon', 'night', 'flatGround', 'weathering', 'stoneKind', 'pageCourses', 'glassMix', 'glassCoat',
-      ...LITTER_UNIFORMS],
-    samplers: ['wallTex', 'atlasTex', ...litterSamplers(litterWalls, litterSite)],
+      ...LITTER_UNIFORMS, ...GRASS_UNIFORMS, ...(shopIM ? ['shopFronts', 'shopMix', 'shopTradeN', 'shopHome0', 'shopOffice', 'shopHall0'] : [])],
+    samplers: ['wallTex', 'atlasTex', ...litterSamplers(litterWalls, litterSite), ...(shopIM ? ['shopTex'] : [])],
     defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`,
       `#define GRASS_AREAS ${variant === 'ground' && getGrassDetail() > 0 ? 1 : 0}`,
       // paved squares (render/plaza-glsl.ts): the ground variant, with facade detail on
       `#define PLAZA_AREAS ${variant === 'ground' && FACADE_DETAIL > 0 ? 1 : 0}`,
-      ...litterDefines(litterSite, litterWalls), '#define PAGE_ARRAY 0'],
+      ...litterDefines(litterSite, litterWalls), '#define PAGE_ARRAY 0', `#define SHOP_IM ${shopIM ? 1 : 0}`],
   })
   bindLitter(mat, scene, litterWalls, litterSite)
+  if (variant === 'ground') bindGrass(mat)
+  if (shopIM) bindShopInteriors(mat, scene, assetBase)
   bindCameraRelative(mat, scene)
   const [kind, courses] = STONE_PAGES[wallPageOf(styleId).replace(/-far$/, '')] ?? [0, 0]
   mat.setFloat('stoneKind', kind)
@@ -1190,7 +1226,7 @@ export function facadePagesMaterial(scene: Scene, set: PageSet, assetBase: strin
       ...LITTER_UNIFORMS],
     samplers: ['pageTex', ...litterSamplers(false, SITE.none)],
     defines: [`#define FACADE_DETAIL ${FACADE_DETAIL}`, `#define GRASS_DETAIL ${getGrassDetail()}`, '#define GRASS_AREAS 0', '#define PLAZA_AREAS 0',
-      ...litterDefines(SITE.none, false), '#define PAGE_ARRAY 1', `#define PAGE_LAYERS ${pages.length}`,
+      ...litterDefines(SITE.none, false), '#define PAGE_ARRAY 1', '#define SHOP_IM 0', `#define PAGE_LAYERS ${pages.length}`,
       `#define PAGE_STRIDE ${PAGE_STRIDE.toFixed(1)}`],
   })
   bindLitter(mat, scene, false, SITE.none)

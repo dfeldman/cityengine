@@ -79,7 +79,7 @@
     }
   },
   "paris": {
-    "courtSports": {"_note": "2026-11-05, Cité universitaire gardens: the Parc Est soccer pitches, Stade Ouest (rugby, named so courtEligible skips it) and the two handball courts by the Porte de Gentilly get their markings", "30174582": "soccer", "37524482": "soccer", "211640148": "rugby", "864277614": "handball", "864277615": "handball"},
+    "courtSports": {"_note": "2026-11-05, Cité universitaire gardens: the Parc Est soccer pitches, Stade Ouest (rugby, named so courtEligible skips it) and the two handball courts by the Porte de Gentilly get their markings", "30174582": "soccer", "37524482": "soccer", "211640148": "rugby", "864277614": "handball", "864277615": "handball", "_note2": "2026-12-11, owner: Centre sportif Henry de Montherlant (Bd Lannes, 16e): seven red courts named 'Court n° 1'-'7' (so courtEligible skips them) inside a named sports_centre; n° 7 is tagged multi but is a tennis court in the aerial", "233359197": "tennis", "233359198": "tennis", "233359199": "tennis", "233359200": "tennis", "233359201": "tennis", "233359202": "tennis", "233359203": "tennis"},
     "timeZone": "Europe/Paris",
     "note": "Paris. Cream limestone almost everywhere (Haussmann's city is one colour, and that colour is what makes it Paris), slate-blue zinc roofs and black ironwork. No lamp posts on the pavement edge: Paris street lamps hang from the buildings. Black bollards (potelets) line the narrow pavements to keep cars off them. Crossings are the passage piéton: broad white bands, wider apart than a zebra (crossings: bands).",
     "palettes": {

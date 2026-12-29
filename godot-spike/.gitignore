@@ -1,0 +1,7 @@
+# build outputs and Godot's import cache
+project/bin/*.framework/
+project/bin/*.a
+project/.godot/
+.sconsign.dblite
+src/*.o
+src/*.os

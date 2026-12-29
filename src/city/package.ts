@@ -277,6 +277,8 @@ export interface PackedPoi {
   z: number
   name: string
   kind: 'shop' | 'food' | 'culture' | 'service'
+  /** the OSM shop=, or amenity= with :cuisine (render/shop-interiors-layout.ts tradeOf reads it); absent in older bakes */
+  tag?: string
 }
 
 /**
@@ -430,6 +432,9 @@ export interface CityPackage {
   quayWalls?: QuayWall[]
   /** the roundabouts OSM maps (junction=roundabout rings, tools/bake.ts), for the ride graph beside the hand-made ones */
   roundabouts?: { lat: number; lon: number; r: number; R: number; name?: string }[]
+  /** the kerbed traffic islands OSM maps as areas (`area:highway=traffic_island`), each ring flat [x0, z0, x1, z1, …] in local
+   *  metres, open (render/traffic-islands.ts). Optional: a package baked before them has none */
+  islands?: number[][]
   id: string
   name: string
   origin: { lat: number; lon: number }

@@ -179,9 +179,10 @@ export class BakedCrowd {
   /** build without waiting for a drawn frame between steps (game.ts sets it: true while the loading screen is up) */
   hurry: () => boolean = () => false
 
-  constructor(scene: Scene, count = 10) {
+  /** `extras: false` (the street crowd is off): no pram, skater or wheelchair bodies either */
+  constructor(scene: Scene, count = 10, extras = true) {
     this.scene = scene
-    this.ready = this.build(count)
+    this.ready = this.build(count, extras)
   }
 
   /*
@@ -200,7 +201,7 @@ export class BakedCrowd {
     })
   }
 
-  private async build(count: number): Promise<void> {
+  private async build(count: number, extras: boolean): Promise<void> {
     count = Math.min(count, BODY_CAP)
     // one at a time: the kit builds bodies on a worker, and eight at once would stall the ride
     // the cyclists go in third and fifth: a walker and a runner first, so the pavements fill before the road
@@ -218,6 +219,11 @@ export class BakedCrowd {
         console.warn('crowd variant', i, e instanceof Error ? e.message : String(e))
       }
     }
+    /*
+     * With the street crowd off (ultra: every phone) the prams, skaters and wheelchairs were still built — full kit
+     * bodies with their textures on a tab Safari kills (docs/IOS_MEMORY.md, December).
+     */
+    if (!extras) return
     for (let i = 0; i < PRAM_BODIES; i++) {
       try {
         const seed = 0xa54ff53a ^ Math.imul(i + 1, 0x9e3779b9)

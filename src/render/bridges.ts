@@ -38,6 +38,27 @@ const UNDER: Rgb = [0.36, 0.35, 0.33]
 interface Frame { x: number; z: number; y: number; nx: number; nz: number; s: number }
 
 /** Per-vertex frames along a polyline with heights: position, height, and a mitred sideways normal. */
+/*
+ * A deck stands its pavement kerb-high over its way, so where the way comes down onto the ground at a land end the deck stopped
+ * 15–20 cm over it with nothing under its edge, and the slot showed the bridge structure's top (or the river) beneath it: a pale band
+ * across the whole bridge, read as a gap (owner, 2026-12-13, the Pont d'Iéna's left-bank head). A face across each land end closes
+ * it, from LAND_END_SINK under the ground to the deck's top.
+ */
+/** an end is a land end when the ground there is within this of the way (m) */
+const LAND_END_DY = 0.4
+/** how far the end face runs down into the ground (m) */
+const LAND_END_SINK = 0.3
+function landEndFaces(out: MeshBuilder, f: Frame[], outer: number, top: number, ground: (x: number, z: number) => number, tint: Rgb): void {
+  if (f.length < 2) return
+  for (const a of [f[0], f[f.length - 1]]) {
+    if (Math.abs(ground(a.x, a.z) - a.y) > LAND_END_DY) continue
+    const l = { x: a.x - a.nx * outer, z: a.z - a.nz * outer }, r = { x: a.x + a.nx * outer, z: a.z + a.nz * outer }
+    const bl = Math.min(ground(l.x, l.z), a.y) - LAND_END_SINK, br = Math.min(ground(r.x, r.z), a.y) - LAND_END_SINK
+    const n: [number, number, number] = a === f[0] ? [a.nz, 0, -a.nx] : [-a.nz, 0, a.nx]
+    out.quad([[l.x, bl, l.z], [r.x, br, r.z], [r.x, a.y + top, r.z], [l.x, a.y + top, l.z]], n, [[0, 0], [1, 0], [1, 1], [0, 1]], tint, FIXED)
+  }
+}
+
 function frames(pts: { x: number; z: number }[], hs: number[]): Frame[] {
   const out: Frame[] = []
   let s = 0
@@ -210,6 +231,7 @@ export function deck(out: MeshBuilder, e: PackedEdge, terrain: Terrain, walk = e
     strip(out, f, -outer, outer, 0.05, PAVING)
   }
   const top = road > 0 ? 0.15 : 0.05
+  landEndFaces(out, f, outer, top, ground, PAVING)
   // a planted walk on a viaduct (the Coulée Verte, BUGS.md #32): clipped hedges along both edges, with a
   // taller shrub every few metres
   if (hedged) {

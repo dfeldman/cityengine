@@ -37,9 +37,9 @@
     ],
     "name": "Résidence Super Montparnasse",
     "procedural": "superMontparnasse",
-    "height": 90,
-    "note": "batch9/towers.ts: OSM 90 m, APUR 88.8; no photo, skin a guess.",
-    "madeBy": "claude-sonnet-5-5"
+    "height": 88,
+    "note": "batch9/photo-towers.ts: owner's photo 2026-12-12; IGN lidar 88 m top, ~76 m north-east wing. Navy panel bearing is a guess.",
+    "madeBy": "claude-opus-5-5"
   },
   {
     "osm": [
@@ -100,5 +100,45 @@
     "height": 92,
     "note": "batch9/towers.ts: twin of Jade; OSM 92 m.",
     "madeBy": "claude-sonnet-5-5"
+  },
+  {
+    "osm": [
+      "way/210609572"
+    ],
+    "name": "Résidence du Haut Mesnil (tower 1)",
+    "procedural": "hautMesnil",
+    "height": 58,
+    "note": "batch9/photo-towers.ts: owner's photo 2026-12-12; IGN lidar 58 m.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/70001151"
+    ],
+    "name": "Résidence du Haut Mesnil (tower 2)",
+    "procedural": "hautMesnil",
+    "height": 55,
+    "note": "batch9/photo-towers.ts: 19 levels, height scaled from tower 1.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/70001942"
+    ],
+    "name": "Résidence du Haut Mesnil (tower 3)",
+    "procedural": "hautMesnil",
+    "height": 44,
+    "note": "batch9/photo-towers.ts: 15 levels, height scaled from tower 1.",
+    "madeBy": "claude-opus-5-5"
+  },
+  {
+    "osm": [
+      "way/150143696"
+    ],
+    "name": "Tour Mattéi",
+    "procedural": "tourMattei",
+    "height": 59,
+    "note": "batch9/photo-towers.ts: owner's photo 2026-12-12; IGN lidar ~59 m; MATTEI sign on the south-west front.",
+    "madeBy": "claude-opus-5-5"
   }
 ]

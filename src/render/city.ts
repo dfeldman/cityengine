@@ -44,7 +44,7 @@ import { Clocks } from './clocks.ts'
 import { GRASS_TYPE, grassCode, getGrassDetail } from './grass-glsl.ts'
 import { PLAZA_TYPE, plazaCode } from './plaza-glsl.ts'
 import { GardenTiles, GARDEN_TINT, insideRing as inGardenRing } from './garden.ts'
-import { MeshBuilder, buildBuilding, capPolygon, fronts, recordWalls, type DrawnWall, type StreetFacing, type Arch, type AtlasManifest, type Ring, capPolygonWithHolesSteps } from './buildings.ts'
+import { MeshBuilder, buildBuilding, capPolygon, fronts, recordWalls, setWallGround, type DrawnWall, type StreetFacing, type Arch, type AtlasManifest, type Ring, capPolygonWithHolesSteps } from './buildings.ts'
 import { archSize, passageArches } from './passages.ts'
 import { capUnderDecks } from './deck-cap.ts'
 import { LID_SLAB_T, LID_TOP_SINK, LID_TOP_GROUND, inOutline } from './bridge-structures.ts'
@@ -151,7 +151,9 @@ export let MID = 6
 import { onSurface, steeperThanWall, waterLevels, wholeWater } from '../city/package.ts'
 import { buildingFooting, simplifyRing } from '../map/footing.ts'
 import { isParisHouse } from './paris-houses.ts'
+import { gradePalette, gradeRoof } from './paris-grade.ts'
 import { signalLamps, type SignalHead } from './lamps.ts'
+import { islandSpot } from './traffic-islands.ts'
 import { signalFor } from './signal-models.ts'
 import { StreetGrade } from '../city/grade.ts'
 
@@ -355,6 +357,27 @@ const key = tileKey
  */
 /** ?grasstype=1..4 draws every grass polygon as that type (a look-development knob) */
 const GRASS_FORCE = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('grasstype')) || 0 : 0
+/** a court's triangles lying flat this close to its ground (m, before the drape) are its surface and lines: render/sports.ts */
+const COURT_FLAT_Y = 0.2
+
+/** A builder's triangles in two: those whose three corners all lie below `y` (built heights, before any drape), and the rest. */
+function splitFlat(b: MeshBuilder, y: number): [MeshBuilder, MeshBuilder] {
+  const lo = new MeshBuilder()
+  const hi = new MeshBuilder()
+  for (let t = 0; t < b.indices.length; t += 3) {
+    const tri = [b.indices[t], b.indices[t + 1], b.indices[t + 2]]
+    const to = tri.every((i) => b.positions[i * 3 + 1] < y) ? lo : hi
+    for (const i of tri) {
+      to.indices.push(to.positions.length / 3)
+      to.positions.push(b.positions[i * 3], b.positions[i * 3 + 1], b.positions[i * 3 + 2])
+      to.normals.push(b.normals[i * 3], b.normals[i * 3 + 1], b.normals[i * 3 + 2])
+      to.uvs.push(b.uvs[i * 2], b.uvs[i * 2 + 1])
+      to.colors.push(b.colors[i * 4], b.colors[i * 4 + 1], b.colors[i * 4 + 2], b.colors[i * 4 + 3])
+    }
+  }
+  return [lo, hi]
+}
+
 function grassKind(a: PackedArea, tint: readonly number[]): number {
   if (getGrassDetail() === 0 || (a.kind !== 'grass' && a.kind !== 'park' && a.kind !== 'pitch') || a.beds || a.surface || a.brick || tint !== AREA_TINT[a.kind]) return 0
   if (GRASS_FORCE) return grassCode(GRASS_FORCE)
@@ -2057,6 +2080,8 @@ export class City {
   private readonly assets: string
   private readonly roadAssets: string
   readonly terrain: Terrain
+  /** buildings.ts BURIED STOREYS: the ground a wall stands in */
+  private readonly groundAtWall = (x: number, z: number): number => this.terrain.heightAt(x, z)
   /** the depth occluder, rebuilt from the fine ground where tiles carry it (BUGS.md #240) */
   private occluder: GroundOccluder | null = null
   private readonly tiles = new Map<string, Tile>()
@@ -2072,6 +2097,10 @@ export class City {
   private wallace: WallaceFountains | null = null
   /** which Paris métro entrances are Guimard's (render/paris/guimard-sites.ts); set by game.ts, the rest are `parisEntrance` */
   guimardAt: ((x: number, z: number) => boolean) | null = null
+  /** where a Guimard édicule (a landmark) stands over the stair instead of the open railing; set by game.ts */
+  ediculeAt: ((x: number, z: number) => boolean) | null = null
+  /** where a landmark gate stands in a park's railing with no OSM way through it (render/paris/rail-gaps.ts); set by game.ts */
+  railGapAt: ((x: number, z: number) => boolean) | null = null
   /** where each metro entrance was actually drawn (moved off the road / out of a block; absent = not drawn), by OSM node; the METROPOLITAIN boards follow it */
   readonly metroSpot = new Map<string, { x: number; z: number; heading: number }>()
   /** the red Wallace fountain (render/paris/wallace.ts RED_WALLACE), in local metres; set by game.ts */
@@ -4721,12 +4750,22 @@ export class City {
     // (a padel court's glass and mesh walls, drawn see-through: the court and its players show through them)
     const courtGlass = new MeshBuilder()
     if (!this.off.has('courts')) for (const c of this.courtsIn.get(k) ?? []) court(courts, c, courtGlass)
-    if (courts.triangles > 0) {
-      const m = new Mesh(`courts:${k}`, this.scene)
-      yield* this.terrain.drapeSteps(courts.positions, true)
-      courts.toVertexData().applyToMesh(m)
+    /*
+     * …but the FLAT part (the surface and its lines) in the carriageway's group: in the walk group the ground occluder stands
+     * only 0.15 m under the ground (0.05 at a crest — see groundOccluder, `GROUP.building`), and a court surface draped 5 cm
+     * over it vanished, the nets left standing on the turf (the Henry de Montherlant courts, 16e, owner 2026-12-11: "the
+     * tennis courts seem to be below ground and invisible"). The road group's occluder is the full OCC_SINK down, and its
+     * depth is cleared over the areas all the same. The nets and posts stay in the walk group, so a building behind a
+     * court does not paint over them.
+     */
+    const [courtFlat, courtUp] = splitFlat(courts, COURT_FLAT_Y)
+    for (const [b, group, name] of [[courtFlat, GROUP.road, 'courts'], [courtUp, GROUP.walk, 'courtsUp']] as const) {
+      if (b.triangles === 0) continue
+      const m = new Mesh(`${name}:${k}`, this.scene)
+      yield* this.terrain.drapeSteps(b.positions, true)
+      b.toVertexData().applyToMesh(m)
       m.material = cartoonMaterial(this.scene, 'cartoonStatic', false)
-      m.renderingGroupId = GROUP.walk
+      m.renderingGroupId = group
       meshes.push(m)
     }
     if (courtGlass.triangles > 0) {
@@ -5029,10 +5068,13 @@ export class City {
         while (acc < seg) {
           const t = acc / seg
           const side = n % 2 === 0 ? 1 : -1
-          const px = pts[i - 1].x + dx * t + (-dz / seg) * off * side
-          const pz = pts[i - 1].z + dz * t + (dx / seg) * off * side
+          let px = pts[i - 1].x + dx * t + (-dz / seg) * off * side
+          let pz = pts[i - 1].z + dz * t + (dx / seg) * off * side
           const heading = Math.atan2(dx, dz) + (side > 0 ? Math.PI : 0)
-          if (skippedIf(kerbside.whyNoFurniture(px, pz, market ? 7 : 4), px, pz, rule ? rule.label : 'lamp/bench') || (!rule && insideTwin(e, pts, px, pz))) { acc += rule ? rule.pitch : market ? 15 : 22 + ((e.id + n) % 9); n++; continue }
+          // (a lamp beside a traffic island stands on it, as the signal posts do)
+          const isle = islandSpot(px, pz)
+          if (isle) { px = isle.x; pz = isle.z }
+          if (!isle && (skippedIf(kerbside.whyNoFurniture(px, pz, market ? 7 : 4), px, pz, rule ? rule.label : 'lamp/bench') || (!rule && insideTwin(e, pts, px, pz)))) { acc += rule ? rule.pitch : market ? 15 : 22 + ((e.id + n) % 9); n++; continue }
           // what stands on the pavement is regional: Paris hangs its lamps on the buildings
           // a bench only where the pavement has room to sit on it, and not at every other lamp post
           // (Paris sits more often: a Davioud bench one slot in ten, render/paris/furniture.ts)
@@ -5594,6 +5636,7 @@ export class City {
             for (let p = 0; p < n; p++) {
               const mx = a.x + ux * step * (p + 0.5), mz = a.z + uz * step * (p + 0.5)
               if (crossed(a.x + ux * step * p, a.z + uz * step * p, a.x + ux * step * (p + 1), a.z + uz * step * (p + 1))) continue
+              if (retaining === undefined && this.railGapAt?.(mx, mz)) continue
               /*
                * A RETAINING WALL (bake: every Paris `barrier=retaining_wall`): a buff rubble face from below the low ground up to a
                * parapet over the high, measured across the wall at this piece, and a coping — or, where the terrain shows no such
@@ -5724,8 +5767,11 @@ export class City {
         const set = n.radius + 1.4
         // on the near-side kerb: to the right of somebody arriving down this arm
         const kerb = a.half + n.walk * 0.55
-        const px = n.at.x + a.ux * set - a.uz * kerb
-        const pz = n.at.z + a.uz * set + a.ux * kerb
+        let px = n.at.x + a.ux * set - a.uz * kerb
+        let pz = n.at.z + a.uz * set + a.ux * kerb
+        // a post that lands in the road beside a traffic island stands on the island (render/traffic-islands.ts)
+        const isle = islandSpot(px, pz)
+        if (isle) { px = isle.x; pz = isle.z }
         /*
          * …but never a post standing in another carriageway or its median (owner, 2026-10-06, Market at 4th and at 5th:
          * "traffic light poles in the middle of the street … we could just remove some as there are a lot"). On
@@ -5733,7 +5779,7 @@ export class City {
          * with its lamps; its arm's traffic still keeps its timed light (sim/signals.ts), and the other arms' posts
          * still show it.
          */
-        if (signalKerb.whyNoFurniture(px, pz, 1.2) !== null) continue
+        if (!isle && signalKerb.whyNoFurniture(px, pz, 1.2) !== null) continue
         // the region's own signal: a Paris post, or a North American mast arm out over this arm's lanes
         // (SF: a corner post on a narrow street, a mast arm on a wide one — render/signal-models.ts)
         const reach = a.half * 1.1 + n.walk * 0.55
@@ -6669,6 +6715,8 @@ export class City {
       }
       if (f.kind === 'metro') this.metroSpot.set(`${f.x},${f.z}`, { x: px, z: pz, heading: heading + turn })
       if ((model === parisEntrancePanel || model === bartEntrancePanel) && STATION_PANELS.length < 200) STATION_PANELS.push([Math.round(px * 10) / 10, Math.round(pz * 10) / 10, Math.round((heading + turn) * 100) / 100])
+      // (a Guimard ÉDICULE is a landmark of its own, drawn over the stair: render/paris/guimard-sites.ts `GUIMARD_EDICULES`)
+      if (model === guimardEntrance && this.ediculeAt?.(px, pz)) continue
       placeModel(furniture, model, px, 0.15, pz, heading + turn)
       // and beside a Paris entrance, its totem: the yellow M in its ring on a post, what a rider sees from down the street
       // (not beside one of Guimard's own, which carries its METROPOLITAIN board instead)
@@ -6861,6 +6909,9 @@ export class City {
         b.palette ? [b.palette] : areaPalettes(ring[0].x, ring[0].z, styleId) ?? this.region.palettes[styleId], look ?? undefined)
       // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
       if (this.region.roadPaint === 'paris') plan.noFireEscape = true
+      // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source
+      const parisRoof = this.region.roadPaint === 'paris' ? gradeRoof(b.roofColour) : b.roofColour
+      if (this.region.roadPaint === 'paris') plan.palette = gradePalette(plan.palette)
       const out = byStyle.get(styleId) ?? new MeshBuilder()
       byStyle.set(styleId, out)
       if (this.pickable) {
@@ -6907,15 +6958,17 @@ export class City {
       DRAWN_WALLS.set(b.id, drawn)
       ;(this.drawnIn.get(k) ?? this.drawnIn.set(k, []).get(k)!).push(b.id)
       recordWalls(drawn)
+      setWallGround(this.off.has('bury') ? null : this.groundAtWall)
       buildBuilding(out, ring, plan, this.atlas, b.id, 0.16 + foot,
         // (a label's roof: a gable, a hip or a mansard is most of a small building's outline against the sky)
         // (a pitched roof the map calls flat has no height of its own: `||`, not `??` — the bake's 0 drew a mansard as nothing)
-        look?.roof ? { shape: look.roof, height: (look.roof !== 'flat' && b.roofHeight) || Math.min(4, 1.2 + plan.height * 0.18), direction: b.roofDirection, colour: b.roofColour }
-          : { shape: b.roof, height: b.roofHeight, direction: b.roofDirection, colour: b.roofColour, walled: this.region.roadPaint === 'paris' },
+        look?.roof ? { shape: look.roof, height: (look.roof !== 'flat' && b.roofHeight) || Math.min(4, 1.2 + plan.height * 0.18), direction: b.roofDirection, colour: parisRoof }
+          : { shape: b.roof, height: b.roofHeight, direction: b.roofDirection, colour: parisRoof, walled: this.region.roadPaint === 'paris' },
         // (a label's dormers, or none where it saw none)
         look?.dormers !== undefined && this.region.roofscape ? { ...this.region.roofscape, dormers: look.dormers }
           : look?.dormers ? { chimneys: false, dormers: true } : this.region.roofscape, streetOf, this.off.has('courts') ? [] : (b.holes ?? []).map(unpackPoints), special?.part === 'canopy' ? () => [] : this.archesFor(b, ring, plan.height))
       recordWalls(null)
+      setWallGround(null)
       // a label's sign, read off the photograph, over the ground floor of its longest street wall (`?labels=1`)
       // a pump canopy's columns: a pair or a row down its long axis, from the ground to its underside
       if (special?.part === 'canopy' && minHeight && minHeight > 1.5) {

@@ -42,7 +42,7 @@ if (at) {
 }
 /*
  * Several views from ONE load (a load is ~55 s, a view ~1 s): repeat --view, each a space-separated list of
- * key=value overriding the flags above for that picture: out, bearing, dist, lift, height, pitch, from, aimh, fov,
+ * key=value overriding the flags above for that picture: out, at, bearing, dist, lift, height, pitch, from, aimh, fov,
  * res (tiny|low|med|hi).
  *   --view='out=/s/a.png bearing=30 dist=8' --view='out=/s/b.png bearing=120 dist=8 res=low'
  * With no --view, the flags make the one picture, as before. Diagnostics (--probe, --eval, --ray…) run after the last.
@@ -103,8 +103,11 @@ for (let attempt = 1; attempt <= TRIES && !fresh.ok; attempt++) {
   fresh = await freshCheck(start, BASE)
 }
 
-async function shoot(v: View, [x, y, z]: number[]) {
+async function shoot(v: View, found: number[]) {
   if (v.res) await page.setViewportSize(RES[v.res])
+  let [x, y, z] = found
+  // at=x,z looks at another point from the same load (it should lie in the tiles already loaded round --at)
+  if (v.at) { [x, z] = v.at.split(',').map(Number); y = await page.evaluate(`window.__heightAt(${x}, ${z})`) as number }
   // --dist=8 stands the camera eight times further off, for something the size of a building
   const k = Number(va(v, 'dist', '1'))
   // --bearing=23 stands the camera out along that compass bearing from the point (to face a facade that faces it)

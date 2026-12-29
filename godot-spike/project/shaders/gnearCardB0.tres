@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/gnearCardA0.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/grass-blade.png" id="2"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/bladeTex = ExtResource("2")
+shader_parameter/uLayer = Vector4(30, 1, 1, 0)
+shader_parameter/uK0 = Vector4(0, 0, 0, 0.85)
+shader_parameter/uK1 = Vector4(1, 1, 1, 22)
+shader_parameter/uK2 = Vector4(1, 1, 1, 30)
+shader_parameter/uInOut = Vector2(10, 14)

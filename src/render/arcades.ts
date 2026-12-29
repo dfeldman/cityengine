@@ -13,6 +13,7 @@
  * wall, or left out and its two arches made one).
  */
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
+import { gradePalette } from './paris-grade.ts'
 import type { Scene } from '@babylonjs/core/scene'
 import { MeshBuilder, capPolygonWithHoles } from './buildings.ts'
 import { cartoonMaterial } from './cartoon-material.ts'
@@ -83,7 +84,9 @@ function wallColour(b: PackedBuilding, regionId: string): Rgb {
   const r0 = unpackPoints(b.ring)[0]
   const style = b.style as StyleId
   const pal = b.palette ? [b.palette] : areaPalettes(r0.x, r0.z, style) ?? region(regionId).palettes[style]
-  return rgb(planFacade(style, b.id, { levels: b.levels, height: b.height, minHeight: b.minHeight }, pal).palette.wall)
+  const wall = planFacade(style, b.id, { levels: b.levels, height: b.height, minHeight: b.minHeight }, pal).palette.wall
+  // the same Paris grade the mesher applies (city.ts), or the arcade strip would not match its wall
+  return rgb(region(regionId).roadPaint === 'paris' ? gradePalette({ wall, roof: '#000000' }).wall : wall)
 }
 
 /** distance from point (x, z) to segment a–b */

@@ -166,8 +166,6 @@ export const fdsBanded = raised(FDS)
 export const fdsBalcon = raised({ ...FDS, tiers: [{ to: 1, face: band(FDS_PALE, '#7d878e', 0.55) }], crown: { kind: 'parapet', height: 1.4, colour: hex('#dedbd3') } })
 export const fdsBronze = raised({ ...FDS, tiers: [{ to: 1, face: band(FDS_RED, '#3e3a38', 0.55) }], roof: hex('#6e5148') })
 export const fdsCristal = raised({ ...FDS, roof: hex('#7c8a91'), tiers: [{ to: 1, face: { kind: 'curtain', wall: hex('#b9c4ca'), glass: hex(FDS_BLUE), pitch: 2.4, floor: 3.4 } }], crown: { kind: 'parapet', height: 2, colour: hex('#b3bec2') } })
-/** the Tour Mirabeau's offices, a fat stepped block (way/53447028, 50 m on a square of 73 m) and Le Village beside: a brown curtain over its ring */
-export const fdsMirabeau = raised({ ...FDS, height: 50, roof: hex('#6d675a'), tiers: [{ to: 0.7, face: { kind: 'bands', wall: hex('#8a7c69'), glass: hex('#45413c'), solid: 0.4, floor: 3.2 } }, { to: 1, inset: 5, face: { kind: 'bands', wall: hex('#8a7c69'), glass: hex('#45413c'), solid: 0.4, floor: 3.2 } }] })
 
 /**
  * LES OLYMPIADES (Michel Holley, 1969–77, on the Gare des Gobelins's goods yard): towers named for Olympic cities standing on a dalle over the lorries. Sandblasted precast panels on a 6 m module, ribbed in a hyperbolic section: from far off they're vertical stripes (fr.wikipedia). The bars are grids.

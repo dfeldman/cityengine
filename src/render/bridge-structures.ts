@@ -130,7 +130,7 @@ export const PARIS_BRIDGES: Record<string, StructureStyle> = {
   //  river's centre line in render/river-traffic.ts: at [1,1,1,1] they stood in the péniches' and hotel boats')
   'Pont des Invalides': { kind: 'stone', arches: 4, rise: 0.55, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', wetSpans: [1, 1.8, 1.8, 1] },
   "Pont de l'Alma": { kind: 'girder', pierAt: [0.72], depth: 2.2, parapet: 'iron', lamps: 'modern', iron: [0.33, 0.35, 0.36], figures: true },
-  "Pont d'Iéna": { kind: 'stone', arches: 5, rise: 0.5, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern', horsemen: true },
+  "Pont d'Iéna": { kind: 'stone', arches: 5, rise: 0.5, shape: 'segment', cutwater: 'round', parapet: 'stone', lamps: 'lantern' },  // (its four horsemen are img2glb models now: paris-statues-img2glb.json cavalier-*; `horsemen` drew stick figures beside them)
   // (the bridges left to the default of stone arches, 2026-10-30, the Seine audit: owner, "We should audit every seine bridge too"; each from its own page on
   //  fr.wikipedia and the IGN aerial. A concrete or steel beam bridge of the 1960s drew as a Second Empire arcade; the Mirabeau as five stone arches, not its 32, 93, 32 of steel)
   'Pont Mirabeau': { kind: 'iron', spans: [32.4, 93, 32.4], rise: 0.17, shape: 'segment', cutwater: 'pointed', pier: 0.05, parapet: 'iron', lamps: 'lantern', ribs: 5, iron: [0.2, 0.27, 0.27], figures: true },

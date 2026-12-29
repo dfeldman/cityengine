@@ -1,0 +1,9 @@
+[configuration]
+entry_symbol = "citybench_init"
+compatibility_minimum = "4.5"
+
+[libraries]
+macos.release = "res://bin/libcitybench.macos.template_release.framework"
+macos.debug = "res://bin/libcitybench.macos.template_release.framework"
+ios.release = "res://bin/libcitybench.ios.template_release.a"
+ios.debug = "res://bin/libcitybench.ios.template_release.a"

@@ -52,7 +52,7 @@ const JOINT: Rgb = shade(STONE, 0.5) // the channels, and the joints of the plai
 const WIN_REVEAL = 0.16 // m beyond the glass
 const ARCH_REVEAL = 0.18 // the same for the arched ground-floor windows, m (0: none)
 /** carved panels between the upper windows (the photographs: a moulded frame, a sunk field, a carved boss). Tunable. */
-const PANEL_FIELD: Rgb = shade(STONE, 0.74)
+const PANEL_FIELD: Rgb = shade(STONE, 0.86) // (0.74 when it was flat: the carving now darkens it, LV_FIELD in the shader)
 const PANEL_BOSS: Rgb = shade(STONE, 1.05)
 const PANEL_W = 1.3 // m
 /** faces that would lie in one plane are kept this far apart, so neither flickers through the other (owner, 2026-12-09). Tunable. */
@@ -86,6 +86,64 @@ const DARK: Rgb = hex('#3a3d3c')
 const GILT: Rgb = hex('#c09a48') // the gilded lead of the pavilions' crowns
 const GLAZED: Rgb = hex('#86aaa2')
 const plain = surfaceTag('stucco')
+/**
+ * THE LOUVRE'S STONEWORK (owner, 2026-12-10: "covered in a unique, intricate stone work pattern"). Every face of the palace's
+ * own stone and trim is handed to the shader's LOUVRE look (cartoon-material.ts, LV_ there) with what it is and how big:
+ * plain walls get fine ashlar, the rustication bands vermiculation, the panels carved rinceaux, the bosses rosettes, and the
+ * trim moulded edges, with a running frieze of scrolls or egg-and-dart where it is a long band. The face's kind and its own
+ * metres ride in its uv: x = −(kind+1)·10000 + u + 100·W(dm), y = v + 100·H(dm), u and v from its bottom-left corner. Only
+ * this builder's vertices, and only stone and trim tones (any shade of STONE or TRIM): the shared helpers stay as they were.
+ */
+/** plain stone bands this high (m), and four times as long, are carved friezes. Tunable. */
+const FRIEZE_H = [0.35, 1.3]
+const LV = { wall: 0, rust: 1, panel: 2, boss: 3, trim: 4 } as const
+/** the quad just drawn is this kind, whatever its tone */
+function mark(q: MeshBuilder, kind: number): void {
+  for (let i = q.uvs.length - 8; i < q.uvs.length; i += 2) { q.uvs[i] = -100 - kind; q.uvs[i + 1] = 0 }
+}
+/** a colour's family: STONE, TRIM, or neither (its tone is a shade of one, so its ratios are the same) */
+function family(r: number, g: number, b: number): number {
+  if (r <= 0.05) return -1
+  const near = (c: Rgb): boolean => Math.abs(g / r - c[1] / c[0]) < 0.012 && Math.abs(b / r - c[2] / c[0]) < 0.012
+  return near(STONE) ? LV.wall : near(TRIM) ? LV.trim : -1
+}
+function stonework(out: MeshBuilder, v0: number, i0: number): void {
+  const n = out.positions.length / 3 - v0
+  const up = new Int32Array(n).map((_, i) => i)
+  const root = (i: number): number => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i] } return i }
+  for (let t = i0; t < out.indices.length; t += 3) {
+    const a = root(out.indices[t] - v0)
+    up[root(out.indices[t + 1] - v0)] = a
+    up[root(out.indices[t + 2] - v0)] = a
+  }
+  const faces = new Map<number, number[]>()
+  for (let i = 0; i < n; i++) { const r = root(i); let f = faces.get(r); if (!f) faces.set(r, f = []); f.push(i + v0) }
+  const tag = surfaceTag('ashlar')
+  for (const vs of faces.values()) {
+    const k0 = vs[0]
+    if (out.colors[k0 * 4 + 3] !== FIXED) continue
+    let kind = out.uvs[k0 * 2] <= -100 ? -100 - out.uvs[k0 * 2] : family(out.colors[k0 * 4], out.colors[k0 * 4 + 1], out.colors[k0 * 4 + 2])
+    if (kind < 0) continue
+    const nx = out.normals[k0 * 3], ny = out.normals[k0 * 3 + 1], nz = out.normals[k0 * 3 + 2]
+    const flat = Math.abs(ny) > 0.7
+    if (flat && kind === LV.trim) kind = LV.wall
+    const tl = Math.hypot(nx, nz) || 1, tx = -nz / tl, tz = nx / tl
+    let u0 = Infinity, u1 = -Infinity, y0 = Infinity, y1 = -Infinity
+    for (const v of vs) {
+      const u = out.positions[v * 3] * tx + out.positions[v * 3 + 2] * tz, y = out.positions[v * 3 + 1]
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+    }
+    const W = Math.min(99, Math.round((u1 - u0) * 10)), H = Math.min(599, Math.round((y1 - y0) * 10))
+    // a long low band of plain stone (a frieze, an apron under the windows) is carved like the trim's
+    if (kind === LV.wall && !flat && y1 - y0 >= FRIEZE_H[0] && y1 - y0 <= FRIEZE_H[1] && u1 - u0 > 4 * (y1 - y0)) kind = LV.trim
+    for (const v of vs) {
+      const u = flat ? 0 : out.positions[v * 3] * tx + out.positions[v * 3 + 2] * tz - u0, y = flat ? 0 : out.positions[v * 3 + 1] - y0
+      out.uvs[v * 2] = -(kind + 1) * 10000 + Math.min(u, 99.99) + 100 * (flat ? 0 : W)
+      out.uvs[v * 2 + 1] = Math.min(y, 99.99) + 100 * (flat ? 0 : H)
+      out.colors[v * 4 + 3] = tag
+    }
+  }
+}
 const LOW = -5
 /**
  * The Passage Richelieu as OSM and the ride graph have it (ways 202347/202348): it crosses the pavilion 2.4 m west of its
@@ -250,6 +308,7 @@ function rusticate(q: MeshBuilder, L: number, y0: number, y1: number, holes: Gat
   for (let y = y0 + RUST_COURSE - RUST_BAND_H; y + RUST_BAND_H < y1; y += RUST_COURSE) {
     for (const [a, b] of clearRuns(L, holes, y - RUST_CHAN_H, y + RUST_BAND_H)) {
       rectOn(q, '-z', 0, a, b, y, y + RUST_BAND_H, RUST, RUST_D)
+      mark(q, LV.rust)
       rectOn(q, '-z', 0, a, b, y - RUST_CHAN_H, y, JOINT, RUST_D * 0.5)
     }
   }
@@ -258,8 +317,10 @@ function rusticate(q: MeshBuilder, L: number, y0: number, y1: number, holes: Gat
 function panel(q: MeshBuilder, x: number, y0: number, y1: number, w = PANEL_W): void {
   rectOn(q, '-z', 0, x - w / 2, x + w / 2, y0, y1, TRIM, 0.04)
   rectOn(q, '-z', 0, x - w / 2 + 0.14, x + w / 2 - 0.14, y0 + 0.14, y1 - 0.14, PANEL_FIELD, 0.06)
+  mark(q, LV.panel)
   const ym = (y0 + y1) / 2, r = Math.min(w * 0.3, (y1 - y0) * 0.22)
   q.quad([[x, ym - r * 1.3, -0.08], [x + r, ym, -0.08], [x, ym + r * 1.3, -0.08], [x - r, ym, -0.08]], [0, 0, -1], UV, PANEL_BOSS, FIXED)
+  mark(q, LV.boss)
 }
 /** The ground storey up to `top`: a wall from LOW with every arch in it, the decorative ones `depth` deep to a dark back, the gates open through it. */
 function ground(q: MeshBuilder, L: number, top: number, gates: Gate[], D: number, blind: { x: number; w: number; crown: number; depth: number }[] = [], c: Rgb = STONE, rust?: [number, number]): void {
@@ -907,6 +968,7 @@ function roofPav(out: MeshBuilder, P0: P, f: P, o: { hw: number; d: number; eave
 }
 
 export function louvrePalace(out: MeshBuilder): void {
+  const v0 = out.positions.length / 3, i0 = out.indices.length
   const nap = napoleon(true)
   const car = napoleon(false)
   const cc = courCarree(3.4)
@@ -980,4 +1042,5 @@ export function louvrePalace(out: MeshBuilder): void {
   // Flore and Marsan, the palace's two great ends
   roofPav(out, [-434, -16.5], [-0.447, -0.894], { hw: 12.5, d: 29, eaves: 28, rise: 15 })
   roofPav(out, [-311.5, 269.5], [-0.9, 0.433], { hw: 15, d: 28, eaves: 28, rise: 15 })
+  stonework(out, v0, i0)
 }

@@ -37,6 +37,8 @@ export function convertIndex(v2: CityIndex, zFloor: number, dict: MapDict, tiles
       // (the roundabouts OSM maps: the ride graph's, and the monuments in their middles — dropped here until 2026-10-30)
       ...(v2.roundabouts && v2.roundabouts.length ? { roundabouts: v2.roundabouts } : {}),
       ...(v2.quayWalls && v2.quayWalls.length ? { quayWalls: v2.quayWalls } : {}),
+      // (the traffic islands, render/traffic-islands.ts)
+      ...(v2.islands && v2.islands.length ? { islands: v2.islands } : {}),
       ...(v2.garden ? { garden: v2.garden } : {}) },
     tiles,
   }

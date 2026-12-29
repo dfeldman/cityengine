@@ -22,7 +22,7 @@
 import type { MeshBuilder } from '../../buildings.ts'
 import type { Fit } from '../fit.ts'
 import type { Rgb } from '../../models.ts'
-import { box } from '../../models.ts'
+import { box, strut } from '../../models.ts'
 import { surfaceTag } from '../../cartoon-material.ts'
 import { boxAlong, colonnade, cupola } from '../parts.ts'
 import { sign } from '../signage.ts'
@@ -33,6 +33,21 @@ const ROOF: Rgb = [0.6, 0.6, 0.58]
 const PAVING: Rgb = [0.74, 0.72, 0.66]
 const DARK: Rgb = [0.3, 0.3, 0.3]
 const SKYLIGHT: Rgb = [0.55, 0.68, 0.64]
+
+/**
+ * A colonnade whose columns each stand on the ground under them (`gr`), lengthened so every capital and the entablature
+ * stay level at y0 + height: the court falls ~1.3 m from its middle to its west side (probe 2026-12-12).
+ */
+function grounded(out: MeshBuilder, a: { x: number; z: number }, b: { x: number; z: number }, y0: number, height: number, n: number,
+                  gr: (x: number, z: number) => number, opts: Parameters<typeof colonnade>[6]): void {
+  const top = y0 + height
+  for (let i = 0; i < n; i++) {
+    const p = { x: a.x + (b.x - a.x) * i / n, z: a.z + (b.z - a.z) * i / n }
+    const q = { x: a.x + (b.x - a.x) * (i + 1) / n, z: a.z + (b.z - a.z) * (i + 1) / n }
+    const g = Math.min(y0, gr((p.x + q.x) / 2, (p.z + q.z) / 2) + 0.05)
+    colonnade(out, p, q, g, top - g, 1, opts)
+  }
+}
 
 export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
   // (smooth: the real stone is pale, fine-jointed limestone, and the ashlar page read as grey blocks)
@@ -45,17 +60,29 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
   const zP = -6         // the museum's court face, where the portico stands
   const H = 14          // the wings' cornice
   const CH = 9.5        // the colonnades' columns
+  // The entry's offset lifts the model 5.5 m (parks.json): its base was sunk to the lowest ground under the 60 x 94 m
+  // footprint, ~5.5 m under the court, and the colonnades and wings stood buried to mid-height (2026-12-12). The outer
+  // walls reach FOOT down so no daylight shows where the hill falls away round the back.
+  const FOOT = 6
+  const gr = (x: number, z: number): number => _fit.groundAt?.(x, z) ?? 0
 
   // THE COURT, paved (and handed to the city as paved ground, draped: the park's slope rose through a slab, 2026-10-04)
-  box(out, 0, 0.12, (zF + zP) / 2, cx, 0.12, (zF - zP) / 2, PAVING, surfaceTag('concrete'))
+  // (no paving slab of its own: the court falls ~1.3 m across, x −16 to 0, and a level slab stood a metre proud on the
+  //  low side; the draped ground below paves it)
+  void PAVING
   out.grounds.push([{ x: -cx, z: zP }, { x: cx, z: zP }, { x: cx, z: zF }, { x: -cx, z: zF }])
   // The Thinker's plinth (the statue is for the GLB pipeline, owner 2026-10-06)
-  box(out, 0, 1.0, zF - 9, 1.3, 1.0, 1.3, STONE, stone)
+  // (a slim granite block, ~1.3 m across x 1.6 m deep, top 2.0: Commons The_Thinker_at_Legion_of_Honor.jpg against the
+  //  1.89 m bronze; was 2.6 m square, twice too wide, 2026-12-12). It stands on the DRAPED court, not the base: the court
+  //  is ~5.8 m over the model's base there, and the plinth and the bronze were buried under it. Its top is 2.0 over the
+  //  ground; the statue entry attaches `draped` at y 2.0 (san-francisco-statues.json, sf-thinker).
+  const gT = _fit.groundAt?.(0, zF - 9) ?? 0
+  box(out, 0, gT + 0.75, zF - 9, 0.65, 1.25, 0.8, STONE, stone)
 
   // THE WINGS down both sides of the court, from the museum to the front pavilions, under low hipped roofs
   for (const s of [-1, 1]) {
     const x = s * (cx + wing / 2)
-    box(out, x, H / 2, (zP + D) / 2, wing / 2, H / 2, (D - zP) / 2, STONE, stone)
+    box(out, x, (H - FOOT) / 2, (zP + D) / 2, wing / 2, (H + FOOT) / 2, (D - zP) / 2, STONE, stone)
     box(out, x, H + 0.5, (zP + D) / 2, wing / 2 + 0.45, 0.5, (D - zP) / 2 + 0.45, SHADE, stone)        // the cornice
     for (let k = 0; k < 4; k++) box(out, x, H + 1.2 + k * 0.6, (zP + D) / 2, wing / 2 - 1 - k * 1.1, 0.3, (D - zP) / 2 - 1 - k * 0.6, ROOF, surfaceTag('concrete'))
     // the pavilion's front: a plinth course, a blind round-arched niche and a tall narrow one, a relief panel up high
@@ -69,7 +96,7 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
     box(out, x, 8.9, zf + 0.06, wing / 2 + 0.1, 0.18, 0.08, SHADE, stone)                               // a string course
     // the court colonnade in front of the wing, its roof a flat deck back to the wall
     const cxIn = s * (cx - 3.2)
-    colonnade(out, { x: cxIn, z: zP + 3 }, { x: cxIn, z: zF - 6 }, 0.25, CH, 14, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
+    grounded(out, { x: cxIn, z: zP + 3 }, { x: cxIn, z: zF - 6 }, 0.25, CH, 14, gr, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
     box(out, s * (cx - 1.6), CH + 1.55, (zP + zF - 3) / 2, 1.6, 0.18, (zF - zP - 9) / 2, STONE, stone)
     box(out, s * (cx - 0.05), CH / 2, (zP + zF) / 2, 0.05, CH / 2, (zF - zP) / 2, [0.8, 0.78, 0.72], stone)   // the wall behind it
     // the outside walls, plain with tall windows dark between pilasters (seen from the drives)
@@ -81,7 +108,7 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
 
   // THE FRONT: the double colonnade between the pavilions, an entablature and a balustrade over both rows
   for (const s of [-1, 1]) {
-    for (const z of [zF, zF - 3.4]) colonnade(out, { x: s * 6.2, z }, { x: s * (cx - 0.6), z }, 0.25, CH, 6, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
+    for (const z of [zF, zF - 3.4]) grounded(out, { x: s * 6.2, z }, { x: s * (cx - 0.6), z }, 0.25, CH, 6, gr, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
     box(out, s * (cx + 6.2) / 2, CH + 1.55, zF - 1.7, (cx - 6.2) / 2, 0.18, 2.2, STONE, stone)       // the deck over the walk
     // the balustrade: a rail on balusters
     box(out, s * (cx + 6.2) / 2, CH + 2.95, zF + 0.1, (cx - 6.2) / 2, 0.14, 0.3, STONE, stone)
@@ -104,7 +131,7 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
   // THE PORTICO across the back of the court: six Corinthian columns, the lettered entablature, the attic
   const PH = 12.5
   colonnade(out, { x: -8.5, z: zP + 4 }, { x: 8.5, z: zP + 4 }, 0.9, PH, 6, { order: 'corinthian', colour: STONE, entablature: 2.2, radius: 0.62, out: 0 })
-  box(out, 0, 0.45, zP + 2.5, 10.5, 0.45, 3.2, STONE, stone)                                              // its steps
+  box(out, 0, -0.3, zP + 2.5, 10.5, 1.2, 3.2, STONE, stone)                                                // its steps
   box(out, 0, PH + 2.0, zP + 2, 10.2, 1.2, 2.3, STONE, stone)                                           // the entablature
   box(out, 0, PH + 3.4, zP + 2.1, 10.6, 0.25, 2.5, SHADE, stone)                                        // its cornice
   box(out, 0, PH + 5.2, zP + 1.6, 9.6, 1.6, 2.0, STONE, stone)                                          // the attic
@@ -113,11 +140,11 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
   box(out, 0, 3.2, zP + 0.04, 2.0, 3.2, 0.04, DARK, 0)
   box(out, 0, 9, zP + 0.04, 7, 1.2, 0.04, [0.8, 0.78, 0.72], stone)
   // the colonnade carrying on either side of the portico along the museum's court face
-  for (const s of [-1, 1]) colonnade(out, { x: s * 11.5, z: zP + 3 }, { x: s * (cx - 3.2), z: zP + 3 }, 0.25, CH, 3, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
+  for (const s of [-1, 1]) grounded(out, { x: s * 11.5, z: zP + 3 }, { x: s * (cx - 3.2), z: zP + 3 }, 0.25, CH, 3, gr, { order: 'ionic', colour: STONE, entablature: 1.3, radius: 0.42, out: 0 })
 
   // THE MUSEUM behind: the gallery block, its roof with a long skylight down the middle, the low dome over the rotunda
   const zm = (-D + zP) / 2, hd = (zP + D) / 2
-  box(out, 0, (H + 1) / 2, zm, W, (H + 1) / 2, hd, STONE, stone)
+  box(out, 0, (H + 1 - FOOT) / 2, zm, W, (H + 1 + FOOT) / 2, hd, STONE, stone)
   box(out, 0, H + 1.4, zm, W + 0.4, 0.4, hd + 0.4, SHADE, stone)
   box(out, 0, H + 2.0, zm, W - 1.5, 0.2, hd - 1.5, ROOF, surfaceTag('concrete'))
   for (const x of [-12, 12]) box(out, x, H + 2.6, zm, 3, 0.5, hd - 4, SKYLIGHT, surfaceTag('glass'))
@@ -126,8 +153,12 @@ export function legionOfHonor(out: MeshBuilder, _fit: Fit): void {
   // the walk out of the arch towards the fountain, between white railings
   out.grounds.push([{ x: -4, z: D }, { x: 4, z: D }, { x: 4, z: D + 26 }, { x: -4, z: D + 26 }])
   for (const s of [-1, 1]) {
-    box(out, s * 4.2, 1.0, D + 13, 0.03, 0.03, 13, [0.94, 0.94, 0.92], surfaceTag('metal'))
-    for (let k = 0; k <= 10; k++) box(out, s * 4.2, 0.5, D + k * 2.6, 0.025, 0.5, 0.025, [0.94, 0.94, 0.92], surfaceTag('metal'))
+    // (on the ground: the walk falls ~1 m from the arch to the drive, and level rails floated over it)
+    for (let k = 0; k < 10; k++) {
+      const za = D + k * 2.6, zb = za + 2.6, ya = gr(s * 4.2, za), yb = gr(s * 4.2, zb)
+      strut(out, [s * 4.2, ya + 1.0, za], [s * 4.2, yb + 1.0, zb], 0.06, 0.06, [0.94, 0.94, 0.92], surfaceTag('metal'))
+    }
+    for (let k = 0; k <= 10; k++) { const y = gr(s * 4.2, D + k * 2.6); box(out, s * 4.2, y + 0.45, D + k * 2.6, 0.025, 0.6, 0.025, [0.94, 0.94, 0.92], surfaceTag('metal')) }
   }
 }
 

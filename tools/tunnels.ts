@@ -552,6 +552,8 @@ function lidSlabs(decks: LidDeck[]): LidSlab[] {
         const nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l
         pts.push({ x: k.line[i].x + nx * r, z: k.line[i].z + nz * r }, { x: k.line[i].x - nx * r, z: k.line[i].z - nz * r })
       }
+      // (out to a dipped crossing's rims: the whole chord across the trench is deck, LID_DIP_MIN)
+      pts.push(...(k.rims ?? []))
     }
     const dl = Math.hypot(dx, dz) || 1
     // an oriented rectangle on the trench's axis: two long sides along it, two mouths across (a hull's corners made a
@@ -573,7 +575,7 @@ function lidSlabs(decks: LidDeck[]): LidSlab[] {
  * it as its own edge with `bridge`, flat at the slab's level, drawn as a surface on the slab (render/city.ts
  * `structured`) and never levelled into the ground, so the trench stays open beneath it.
  */
-type LidDeck = { line: P[]; cum: number[]; ys: number[]; L: number; half: number; chain: Set<TunnelEdge>; top: number; slab?: P[] }
+type LidDeck = { line: P[]; cum: number[]; ys: number[]; L: number; half: number; chain: Set<TunnelEdge>; top: number; slab?: P[]; rims?: P[] }
 function overLids(edges: TunnelEdge[], decks: LidDeck[], drop: Set<number>): number {
   let id = edges.reduce((m, e) => Math.max(m, e.id), 0) + 1
   let node = LID_NODE0
@@ -688,12 +690,91 @@ const LID_DECK_STEP = 0.5
 const LID_EASE = 10
 /** a lid's slab reaches this far past its trench road's kerb, each side (over the trench's banks) */
 export const LID_SLAB_MARGIN = Number(process.env.LID_SLAB_MARGIN ?? 3)
+/**
+ * DIPPED CROSSINGS (Porte Maillot, 2026-12-11): the lidar MNT takes the decks out, so a street over a wide open trench was
+ * draped down into it — the Avenue de Neuilly from −0.3 on the bank to −6.0 over the Périphérique, the lid read off that
+ * (`top`), the slab 6 m under the place and the trench LID_CLEAR under THAT, 3.4 m below the lidar's floor. A way crossing
+ * the lid line (|cos| under LID_CROSS_COS) whose lowest rim, the most it climbs to within LID_BANK_REACH m either side,
+ * stands LID_DIP_MIN m over it there is chorded rim to rim; the lid's level is that rim (its bank), and the slab reaches
+ * the rims. The lid tests (embankment, at grade) still read the dipped street. LID_DIP_MIN=0 → off.
+ */
+export const LID_DIP_MIN = Number(process.env.LID_DIP_MIN ?? 1.5)
+const LID_BANK_REACH = Number(process.env.LID_BANK_REACH ?? 60), LID_CROSS_COS = 0.7
+/** a rim is where the way first comes within this of its side's highest point (the dip's edge, not the far crest) */
+const LID_RIM_TOL = 0.3
 /** the roads of open lids, trench and ramps: the bake grades the ground to them and never calls them structures */
 export const lidRoadIds = new Set<number>()
 /** the decks cut out over open lids: their heights are the street's, and nothing after re-levels them */
 export const lidDeckIds = new Set<number>()
 /** new ids for the decks cut out of the crossing ways */
 const LID_NODE0 = 8.5e14
+
+type Sample = { e: TunnelEdge; i: number; s: number; h: number; p: P }
+/** a way dipped into a lid's trench: its rims either side (`s` along it from the crossing) and the vertices between */
+type Chord = { rim: number; a: Sample; b: Sample; mid: Sample[] }
+/** the ways crossing a lid line that dip into its trench (LID_DIP_MIN): read only, `lidTunnels` chords them later */
+function dippedCrossings(edges: TunnelEdge[], byNode: Map<number, TunnelEdge[]>, line: P[], cum: number[], L: number, order: TunnelEdge[], mouths: number[]): Chord[] {
+  const out: Chord[] = []
+  const crosser = (e: TunnelEdge): boolean => !e.tunnel && !e.bore && !e.bridge && (e.layer ?? 0) >= 0 && !!e.heights?.length &&
+    e.heights.length * 2 === e.points.length && !lidRoadIds.has(e.id) && !order.includes(e)
+  const pad = LID_BANK_REACH + 10
+  const x0 = Math.min(...line.map((q) => q.x)) - pad, x1 = Math.max(...line.map((q) => q.x)) + pad
+  const z0 = Math.min(...line.map((q) => q.z)) - pad, z1 = Math.max(...line.map((q) => q.z)) + pad
+  const done = new Set<number>()
+  for (const o of edges) {
+    if (!crosser(o) || done.has(o.id) || mouths.includes(o.a) || mouths.includes(o.b)) continue
+    const op = unpackPoints(o.points)
+    if (op.every((q) => q.x < x0 || q.x > x1 || q.z < z0 || q.z > z1)) continue
+    const oc = lengths(op), Lo = oc[oc.length - 1]
+    let best = { along: 0, off: Infinity }, bd = 0
+    for (let d = 1; d < L; d += 2) { const h = nearest(op, oc, nearestPoint(line, cum, d)); if (h.off < best.off) { best = h; bd = d } }
+    if (best.off > (o.width ?? 4) / 2 + 1) continue
+    // (across the lid, not along it)
+    const q0 = nearestPoint(op, oc, Math.max(0, best.along - 1)), q1 = nearestPoint(op, oc, Math.min(Lo, best.along + 1))
+    const l0 = nearestPoint(line, cum, Math.max(0, bd - 1)), l1 = nearestPoint(line, cum, Math.min(L, bd + 1))
+    const ox = q1.x - q0.x, oz = q1.z - q0.z, lx = l1.x - l0.x, lz = l1.z - l0.z
+    if (Math.abs(ox * lx + oz * lz) / ((Math.hypot(ox, oz) || 1) * (Math.hypot(lx, lz) || 1)) > LID_CROSS_COS) continue
+    done.add(o.id)
+    // its profile LID_BANK_REACH either side of the crossing, on through the way that carries it on
+    const samples: Sample[] = op.map((p, i) => ({ e: o, i, s: oc[i] - best.along, h: o.heights![i], p }))
+    for (const dir of [-1, 1]) {
+      let cur = o, node = dir < 0 ? o.a : o.b, run = dir < 0 ? best.along : Lo - best.along
+      for (let g = 0; g < 12 && run < LID_BANK_REACH; g++) {
+        const cp = unpackPoints(cur.points), atA = cur.a === node
+        const end = atA ? cp[0] : cp[cp.length - 1], prev = atA ? cp[1] : cp[cp.length - 2]
+        const ex = end.x - prev.x, ez = end.z - prev.z, el = Math.hypot(ex, ez) || 1
+        let next: TunnelEdge | undefined, score = 0.7
+        for (const n of byNode.get(node) ?? []) {
+          if (n === cur || done.has(n.id) || !crosser(n)) continue
+          const np = unpackPoints(n.points), fa = n.a === node, s0 = fa ? np[0] : np[np.length - 1], s1 = fa ? np[1] : np[np.length - 2]
+          const c = ((s1.x - s0.x) * ex + (s1.z - s0.z) * ez) / (el * (Math.hypot(s1.x - s0.x, s1.z - s0.z) || 1))
+          const sc = c + (n.name && n.name === o.name ? 0.2 : 0)
+          if (c > 0.7 && sc > score) { score = sc; next = n }
+        }
+        if (!next) break
+        const np = unpackPoints(next.points), nc = lengths(np), Ln = nc[nc.length - 1], fa = next.a === node
+        np.forEach((p, i) => samples.push({ e: next!, i, s: dir * (run + (fa ? nc[i] : Ln - nc[i])), h: next!.heights![i], p }))
+        done.add(next.id)
+        run += Ln
+        node = fa ? next.b : next.a
+        cur = next
+      }
+    }
+    let k = 1
+    while (k < op.length - 1 && oc[k] < best.along) k++
+    const t = Math.max(0, Math.min(1, (best.along - oc[k - 1]) / ((oc[k] - oc[k - 1]) || 1)))
+    const h0 = o.heights![k - 1] + (o.heights![k] - o.heights![k - 1]) * t
+    const left = samples.filter((v) => v.s < 0 && v.s >= -LID_BANK_REACH).sort((u, v) => v.s - u.s)
+    const right = samples.filter((v) => v.s > 0 && v.s <= LID_BANK_REACH).sort((u, v) => u.s - v.s)
+    if (!left.length || !right.length) continue
+    const mL = Math.max(...left.map((v) => v.h)), mR = Math.max(...right.map((v) => v.h))
+    const a = left.find((v) => v.h >= mL - LID_RIM_TOL)!, b = right.find((v) => v.h >= mR - LID_RIM_TOL)!
+    const rim = Math.min(a.h, b.h)
+    if (rim - h0 < LID_DIP_MIN) continue
+    out.push({ rim, a, b, mid: samples.filter((v) => v.s > a.s && v.s < b.s) })
+  }
+  return out
+}
 
 /**
  * LID TUNNELS (owner, 2026-11-07, the Quai de Bercy under the Avenue des Terroirs de France: "not real tunnels in the
@@ -715,7 +796,8 @@ export function lidTunnels(edges: TunnelEdge[], report?: (name: string, why: str
   const seen = new Set<number>()
   /** the street level beside each lid and its ramps: the cycle tracks and pavements alongside stay up on it */
   const beside: { x: number; z: number; h: number; r: number }[] = []
-  const decks: { line: P[]; cum: number[]; ys: number[]; L: number; half: number; chain: Set<TunnelEdge>; top: number }[] = []
+  const decks: LidDeck[] = []
+  const chords: Chord[] = []
   const mouthY = new Map<number, number>()
   /*
    * TWIN CARRIAGEWAYS (2026-11-16, the Avenue de New York under the Place de Varsovie): a dual carriageway's two halves are two
@@ -802,7 +884,10 @@ export function lidTunnels(edges: TunnelEdge[], report?: (name: string, why: str
       gBeside = g
       if (top - g > LID_EMBANK) { report?.(name, `under an embankment (street over it ${top.toFixed(1)}, ground beside ${g.toFixed(1)}): not a lid`); continue }
     }
-    const lidY = top - LID_CLEAR
+    // the banks a dipped street over it climbs back to (LID_DIP_MIN): read now, chorded once every chain is judged
+    const dips = LID_DIP_MIN > 0 ? dippedCrossings(edges, byNode, line, cum, L, order, mouths) : []
+    const bank = Math.max(top, ...dips.map((c) => c.rim))
+    const lidY = bank - LID_CLEAR
     const heres = mouths.map((n) => {
       const into = (byNode.get(n) ?? []).filter(road)
       return into.length ? Math.min(...into.map((o) => (o.a === n ? o.heights![0] : o.heights![o.heights!.length - 1]))) : lidY
@@ -890,19 +975,28 @@ export function lidTunnels(edges: TunnelEdge[], report?: (name: string, why: str
         }
       }
     })
-    for (let d = 0; d <= L; d += 4) { const q = nearestPoint(line, cum, d); beside.push({ x: q.x, z: q.z, h: top, r: (order[0].width ?? 8) / 2 + LID_BESIDE }) }
+    for (let d = 0; d <= L; d += 4) { const q = nearestPoint(line, cum, d); beside.push({ x: q.x, z: q.z, h: bank, r: (order[0].width ?? 8) / 2 + LID_BESIDE }) }
     for (const e of order) {
       const p = unpackPoints(e.points)
       e.heights = p.map((q) => { const t = L > 0 ? nearest(line, cum, q).along / L : 0; return Math.round((ys[0] + (ys[1] - ys[0]) * t) * 100) / 100 })
       if (LID_OPEN) { delete e.tunnel; if ((e.layer ?? 0) < 0) delete e.layer; e.cut = true; lidRoadIds.add(e.id) }
       else { e.bore = true; e.lid = LID_CLEAR }
     }
-    if (LID_OPEN) decks.push({ line, cum, ys, L, half: Math.max(...order.map((e) => e.width ?? 8)) / 2, chain: new Set(order), top })
+    if (LID_OPEN) decks.push({ line, cum, ys, L, half: Math.max(...order.map((e) => e.width ?? 8)) / 2, chain: new Set(order), top: bank, rims: dips.flatMap((c) => [c.a.p, c.b.p]) })
+    chords.push(...dips)
     if (LID_OPEN) mouths.forEach((n, mi) => mouthY.set(n, ys[mi]))
-    report?.(name, `lid tunnel, ${Math.round(L)} m: ridden ${LID_CLEAR} m under the street over it at ${top.toFixed(1)}, ground beside ${gBeside.toFixed(1)} (mouths ${ys.map((y) => y.toFixed(1)).join(' / ')}), ${ramped} way(s) ramped down to it`)
+    report?.(name, `lid tunnel, ${Math.round(L)} m: ridden ${LID_CLEAR} m under the street over it at ${top.toFixed(1)}${bank > top ? ` (its banks ${bank.toFixed(1)}: ${dips.length} dipped crossing(s))` : ''}, ground beside ${gBeside.toFixed(1)} (mouths ${ys.map((y) => y.toFixed(1)).join(' / ')}), ${ramped} way(s) ramped down to it`)
     lidLines.push({ name, line, cum, L })
   }
   }
+  // the dipped crossings chorded rim to rim (after every chain is judged: a chorded street over one carriageway read as an embankment over its twin)
+  let chorded = 0
+  for (const c of chords) for (const v of c.mid) {
+    if (lidRoadIds.has(v.e.id)) continue
+    const want = c.a.h + (c.b.h - c.a.h) * (v.s - c.a.s) / ((c.b.s - c.a.s) || 1)
+    if (want > v.e.heights![v.i] + 0.01) { v.e.heights![v.i] = Math.round(want * 100) / 100; chorded++ }
+  }
+  if (chorded) report?.('lid tunnels', `${chorded} vertices of ${chords.length} dipped crossings chorded up to their banks`)
   /*
    * Every other road out of a lid's mouth comes down to it as well (the Quai de Bercy's link between its two trenches'
    * mouths, 86, stood 1.8 m over both; a branch, 156, as much over one): between two mouths straight from one to the

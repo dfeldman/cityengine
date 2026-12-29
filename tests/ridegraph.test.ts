@@ -23,7 +23,8 @@ const DEG = Math.PI / 180
 
 describe('classify', () => {
   const road = edge(1, 2, [[0, 0], [0, 100]])
-  const foot = edge(2, 3, [[0, 100], [0, 200]], { kind: 'footway', foot: true })
+  // (a pavement: beside the road all along — a footway leading off the road's end is a path, and ridden: PATH_NEAR_SAMPLES)
+  const foot = edge(2, 3, [[5, 0], [5, 50], [5, 100]], { kind: 'footway', foot: true })
   const aisle = edge(2, 4, [[0, 100], [50, 100]], { kind: 'service', service: 'parking_aisle' })
   const tunnel = edge(2, 5, [[0, 100], [-50, 100]], { tunnel: true })
   const steps = edge(2, 6, [[0, 100], [30, 130]], { kind: 'steps', foot: true })

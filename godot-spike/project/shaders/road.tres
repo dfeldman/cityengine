@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/road.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://textures/road-asphalt.png" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/surfaceTex = ExtResource("2")
+shader_parameter/cliff = 0.0
+shader_parameter/sunDir = Vector3(-0.42, -0.72, -0.55)
+shader_parameter/sunColour = Vector3(1.16, 1.05, 0.87)
+shader_parameter/skyColour = Vector3(0.42, 0.47, 0.58)
+shader_parameter/groundColour = Vector3(0.22, 0.21, 0.19)
+shader_parameter/fogColour = Vector3(0.72, 0.76, 0.82)
+shader_parameter/fogDensity = 0.0012
+shader_parameter/pageMetres = 6.0
+shader_parameter/marked = 1.0
+shader_parameter/lanes = 1.0
+shader_parameter/night = 0.0
+shader_parameter/wetness = 0.0
+shader_parameter/zenith = Vector3(0.40, 0.55, 0.82)
+shader_parameter/horizon = Vector3(0.80, 0.85, 0.92)

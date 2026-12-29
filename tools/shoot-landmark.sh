@@ -4,7 +4,7 @@
 # CITY (default san-francisco) must be baked here, refused unless the bake-private files are the bake that shipped
 # (tools/bake-files.ts).
 # VIEWS='out=/s/a.png bearing=30 dist=8|out=/s/b.png bearing=120 res=low' takes several pictures from ONE load (~55 s a load,
-# ~1 s a view); keys: out bearing dist lift height pitch from aimh fov res(tiny|low|med|hi), the rest from the args.
+# ~1 s a view); keys: out at bearing dist lift height pitch from aimh fov res(tiny|low|med|hi), the rest from the args.
 # The last line says whether the code on disk matched what the page ran (exit 3, STALE: … if not). It starts at the point itself (`?at=`), not the nearest street in the 200 MB package: that cost 2-4 GB a shot.
 cd "$(dirname "$0")/.."
 CITY=${CITY:-san-francisco}

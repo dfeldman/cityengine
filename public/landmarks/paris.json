@@ -1573,6 +1573,12 @@
     "include": "paris/curial.json"
   },
   {
+    "include": "paris/debussy.json"
+  },
+  {
+    "include": "paris/bois-gates.json"
+  },
+  {
     "include": "paris/ceinture.json"
   },
   {

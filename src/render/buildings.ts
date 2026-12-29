@@ -224,6 +224,7 @@ function wall(
   const nz = -ux
 
   const w = planWall(plan, len, seed, street, role)
+  if (wallGround) w.cells = burySunk(w.cells, a, ux, uz, nx, nz, baseY, wallGround)
   const tint = rgb(plan.palette.wall)
   // the ground storey's own paint, where the palette gives one: its cells are the ones drawn with the style's
   // ground element (a shopfront, an arcade, a stoop, a glazed front) rather than the wall's
@@ -297,6 +298,7 @@ function wall(
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, plan)
   }
   const runs = street && arches.length === 0 ? awnings(out, w.cells, plan, seed, at, ux, uz, nx, nz, street) : []
+  if (street && !street.alley && arches.length === 0) shopDoors(out, w.cells, seed, at, nx, nz)
   if (wallSink) recordWall(wallSink, a, b, len, baseY, plan, w.cells, w.features, runs, arches)
 }
 
@@ -321,6 +323,41 @@ export interface DrawnWall {
   obstacles: WallObstacle[]
 }
 let wallSink: DrawnWall[] | null = null
+
+/**
+ * BURIED STOREYS (owner, 2026-12-10: windows "in floors that are mostly underground, when a building is partially submerged due
+ * to terrain"). A building stands on its lowest corner, so on a hill its uphill walls' lower storeys are in the ground. With a
+ * ground sampler set (City, while it draws), a cell whose foot is more than BURY_TOL under the ground in front of it, anywhere
+ * along it, is drawn as plain wall: windows, shopfronts and doors start on the first storey wholly above grade.
+ */
+const BURY_TOL = 0.35
+/** how far out from the wall the ground is read (m): clear of the building's own flattening */
+const BURY_OUT = 0.8
+/** samples along a cell, at least two */
+const BURY_STEP = 1.5
+let wallGround: ((x: number, z: number) => number) | null = null
+/** City: the terrain, while it draws its buildings; null for none (the showcase, landmarks) */
+export function setWallGround(fn: ((x: number, z: number) => number) | null): void { wallGround = fn }
+function burySunk(cells: Cell[], a: { x: number; z: number }, ux: number, uz: number, nx: number, nz: number, baseY: number, ground: (x: number, z: number) => number): Cell[] {
+  const memo = new Map<number, number>()
+  const grade = (t: number): number => {
+    const k = Math.round(t * 4)
+    let g = memo.get(k)
+    if (g === undefined) memo.set(k, (g = ground(a.x + ux * t + nx * BURY_OUT, a.z + uz * t + nz * BURY_OUT) - baseY))
+    return g
+  }
+  let any = false
+  const out = cells.map((c) => {
+    if (c.y0 > 20) return c
+    const n = Math.max(2, Math.ceil((c.x1 - c.x0) / BURY_STEP) + 1)
+    let top = -Infinity
+    for (let i = 0; i < n; i++) top = Math.max(top, grade(c.x0 + (c.x1 - c.x0) * i / (n - 1)))
+    if (c.y0 >= top - BURY_TOL) return c
+    any = true
+    return { ...c, element: 'buried' }
+  })
+  return any ? out : cells
+}
 /** how far over the ground storey's top a sign can reach (a hanging blade): obstacles above it are not recorded */
 const SIGN_REACH = 2.5
 /** City: collect the walls of the building it is about to draw into `into`, or stop (null) */
@@ -540,6 +577,55 @@ const TRICOLOUR: [number, number, number][] = [[0.16, 0.25, 0.58], [0.93, 0.92, 
  * front than head height.
  */
 interface AwningRun { x0: number; x1: number; top: number; drop: number; valance: number; depth: number }
+/**
+ * SHOP DOORS (owner, 2026-12-10). The shopfront paintings are all glass, so a row of shops had no way in. Along each run of street-level
+ * shopfront cells, one door every DOOR_EVERY metres (at least one a run, DOOR_RATE of the time): a frame, a leaf with a glass light
+ * over a kick panel, a push bar, standing DOOR_OUT proud of the glass. Its colour from DOOR_COLOURS, by the shop.
+ */
+const DOOR_EVERY = 5, DOOR_RATE = 0.85, DOOR_W = 0.95, DOOR_H = 2.25, DOOR_OUT = 0.03, DOOR_FRAME = 0.07
+const DOOR_COLOURS: [number, number, number][] = [[0.08, 0.08, 0.09], [0.1, 0.22, 0.16], [0.35, 0.1, 0.09], [0.32, 0.22, 0.13], [0.1, 0.14, 0.26], [0.55, 0.55, 0.53]]
+const DOOR_GLASS: [number, number, number] = [0.1, 0.12, 0.14]
+function shopDoors(out: MeshBuilder, cells: Cell[], seed: number, at: (t: number, y: number) => [number, number, number], nx: number, nz: number): void {
+  const shop = cells.filter((c) => c.y0 <= 0.5 && c.y1 - c.y0 > DOOR_H + 0.2 && /\/(shopfront|glazed|recessed)$/.test(c.element)).sort((a, b) => a.x0 - b.x0)
+  const runs: Cell[][] = []
+  for (const c of shop) {
+    const last = runs[runs.length - 1]
+    if (last && c.x0 - last[last.length - 1].x1 < 0.1) last.push(c)
+    else runs.push([c])
+  }
+  const r = rng(seed ^ 0x5d00a)
+  const FLAT: [number, number][] = [[0.02, 0.02], [0.03, 0.02], [0.03, 0.03], [0.02, 0.03]]
+  const face = (t0: number, t1: number, y0: number, y1: number, d: number, c: [number, number, number]): void => {
+    const o = (p: [number, number, number]): [number, number, number] => [p[0] + nx * d, p[1], p[2] + nz * d]
+    out.quad([o(at(t0, y0)), o(at(t1, y0)), o(at(t1, y1)), o(at(t0, y1))], [nx, 0, nz], FLAT, c, KIND_WALL)
+  }
+  for (const run of runs) {
+    const len = run[run.length - 1].x1 - run[0].x0
+    const n = Math.max(1, Math.round(len / DOOR_EVERY))
+    for (let k = 0; k < n; k++) {
+      if (r() > DOOR_RATE) continue
+      // a cell in this stretch of the run, the door at its left or right edge
+      const want = run[0].x0 + (k + 0.5) * len / n
+      const c = run.reduce((b, x) => (Math.abs((x.x0 + x.x1) / 2 - want) < Math.abs((b.x0 + b.x1) / 2 - want) ? x : b))
+      if (c.x1 - c.x0 < DOOR_W + 0.3) continue
+      const t0 = r() < 0.5 ? c.x0 + 0.12 : c.x1 - 0.12 - DOOR_W, t1 = t0 + DOOR_W
+      const y0 = c.y0 + 0.02, top = y0 + DOOR_H
+      const col = DOOR_COLOURS[Math.floor(r() * DOOR_COLOURS.length)]
+      const glass = r() < 0.75
+      // the frame (sides and head), then the leaf: a kick panel, the glass or a solid panel, a rail, a push bar
+      face(t0 - DOOR_FRAME, t0, y0, top + DOOR_FRAME, DOOR_OUT, col)
+      face(t1, t1 + DOOR_FRAME, y0, top + DOOR_FRAME, DOOR_OUT, col)
+      face(t0, t1, top, top + DOOR_FRAME, DOOR_OUT, col)
+      face(t0, t1, y0, y0 + 0.4, DOOR_OUT * 0.6, col)
+      face(t0, t0 + 0.09, y0 + 0.4, top, DOOR_OUT * 0.6, col)
+      face(t1 - 0.09, t1, y0 + 0.4, top, DOOR_OUT * 0.6, col)
+      face(t0 + 0.09, t1 - 0.09, top - 0.12, top, DOOR_OUT * 0.6, col)
+      face(t0 + 0.09, t1 - 0.09, y0 + 0.4, top - 0.12, DOOR_OUT * 0.4, glass ? DOOR_GLASS : shadeRgb(col, 0.85))
+      face(t0 + 0.15, t1 - 0.15, y0 + 1.0, y0 + 1.05, DOOR_OUT * 1.6, [0.6, 0.6, 0.58])
+    }
+  }
+}
+
 function awnings(out: MeshBuilder, cells: Cell[], plan: FacadePlan, seed: number,
                  at: (t: number, y: number) => [number, number, number],
                  ux: number, uz: number, nx: number, nz: number, street: StreetFacing): AwningRun[] {
@@ -874,6 +960,9 @@ export function glassCode(hex: string): number {
   return ((r << 8) | (g << 4) | b) + 1
 }
 
+/** the deepest a wall's depth behind it is told to the shader as (uv2.y's integer part, facade-material vRoomD) */
+const ROOM_WIDTH_MAX = 60
+
 /** (the recursive calls below go to buildBuildingRaw: the tint is added once, here — nested wrappers summed it past 0.5 and the shader decoded pure red) */
 export function buildBuilding(...a: Parameters<typeof buildBuildingRaw>): void {
   const c0 = a[0].colors.length
@@ -883,7 +972,24 @@ export function buildBuilding(...a: Parameters<typeof buildBuildingRaw>): void {
   const out = a[0]
   padFoot(out, v0)
   const foot = a[5] ?? 0, seed = 0.001 + 0.998 * (Math.imul(a[4] | 0, 2654435761) >>> 0) / 4294967296  // (0 means none: a mesh without the channel reads 0)
-  for (let v = v0; v < out.positions.length / 3; v++) out.uvs2.push(foot, seed)
+  // …and in seed's integer part, how deep the building runs behind this vertex's wall (+1; 0 = a roof or not known)
+  const ring = a[1], P = out.positions, N = out.normals, memo = new Map<string, number>()
+  for (let v = v0; v < P.length / 3; v++) {
+    const nx = N[v * 3], ny = N[v * 3 + 1], nz = N[v * 3 + 2]
+    let dq = 0
+    if (Math.abs(ny) < 0.4 && ring.length > 2) {
+      const h = Math.hypot(nx, nz), ux = nx / h, uz = nz / h, d0 = P[v * 3] * ux + P[v * 3 + 2] * uz
+      const key = `${Math.round(ux * 50)},${Math.round(uz * 50)},${Math.round(d0)}`
+      let deep = memo.get(key)
+      if (deep === undefined) {
+        deep = 0
+        for (const r of ring) deep = Math.max(deep, Math.abs(d0 - (r.x * ux + r.z * uz)))  // (either side: the footprint lies behind its wall)
+        memo.set(key, deep)
+      }
+      dq = 1 + Math.min(Math.floor(deep), ROOM_WIDTH_MAX)
+    }
+    out.uvs2.push(foot, seed + dq)
+  }
   const hex = a[2].dress?.glassTint ?? a[2].glassTint
   if (!hex) return
   const f = glassCode(hex) / GLASS_SCALE, c = a[0].colors

@@ -37,6 +37,7 @@ import { bladeSlot, boardObstacle, boardSlot, nearestWall, wallFrame, type Board
 import { Carriageways } from '../city/carriageways.ts'
 import type { TileLayer } from './city.ts'
 import { TILE, tileKey, type Near } from '../city/tiles.ts'
+import { dropShopFronts, registerShopFront, shopFrontsChanged } from './shop-interiors.ts'
 
 const VERTEX = `
 precision highp float;
@@ -565,7 +566,7 @@ export class Signs implements TileLayer {
       signed.add(spot.building)
       board(pages.on(cell.page), spot, look.tint, cell.u0, cell.v0, 0, slot.y, look.ink)
       hung.push({ spot, wall: near0.w, slot, name: poi.name, tint: look.tint, ink: look.ink, ground: near0.w.base,
-        fascia: slot.y - near0.w.base, kind: poi.kind, real: true })
+        fascia: slot.y - near0.w.base, kind: poi.kind, real: true, tag: poi.tag })
       placed++
     })
 
@@ -627,6 +628,10 @@ export class Signs implements TileLayer {
     }
     c.count = placed
     if (placed > 0) meshes.push(...pages.meshes(this.scene, this.shops, `signs:${k}`))
+    // the shop behind each sign shows its trade (render/shop-interiors.ts)
+    dropShopFronts(k)
+    for (const h of hung) registerShopFront(k, h.spot.x, h.spot.z, h.name, Math.max(2, Math.min(4, h.wall.len * 0.5)), h.spot.nx, h.spot.nz, h.tag)
+    shopFrontsChanged()
     const pr = projectingSigns(this.scene, this.words, k, hung, this.probe)
     meshes.push(...pr.meshes)
     c.projecting = pr.n
@@ -647,6 +652,8 @@ export class Signs implements TileLayer {
 
   release(k: string): void {
     this.waiting.delete(k)
+    dropShopFronts(k)
+    shopFrontsChanged()
     for (const a of [this.shops, this.corners, this.words, this.plates]) a?.release(k)
     const c = this.counts.get(k)
     if (!c) return
@@ -870,6 +877,8 @@ interface Hung {
   kind: PackedPoi['kind']
   /** a place OSM names, as opposed to an invented name over an anonymous shopfront */
   real: boolean
+  /** the OSM shop or amenity tag of a real one (package.ts PackedPoi.tag) */
+  tag?: string
 }
 
 const WORD_PAGE_W = 4096

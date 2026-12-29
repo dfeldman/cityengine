@@ -179,7 +179,7 @@ page.on('requestfailed', (r) => { const h = new URL(r.url()).origin; if (!failed
 await page.addInitScript(clockShim(settings))
 /** the game page: dash.html since the landing page took index.html (2026-12-05), / before */
 const GAME_PAGE = existsSync(resolve(import.meta.dirname, '..', '..', 'dash.html')) ? 'dash.html' : ''
-const url = `${BASE}/${GAME_PAGE}?city=${city}${tour ? `&tour=${tour.id}` : `&at=${atLL}`}&device=bike&tier=${TIERS[quality]}${DPR > 1 ? `&dpr=${DPR}` : ''}${arg('extra')}`
+const url = `${BASE}/${GAME_PAGE}?city=${city}${tour ? `&tour=${tour.id}` : `&at=${atLL}`}&device=bike&starthold=0&tier=${TIERS[quality]}${DPR > 1 ? `&dpr=${DPR}` : ''}${arg('extra')}`
 console.log(`opening ${url}`)
 await page.goto(url)
 /*

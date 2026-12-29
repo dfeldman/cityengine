@@ -12,6 +12,7 @@
  * One mesh per style for the whole ring: it is all far away and all static, so nothing is gained by tiling.
  */
 import { areaPalettes, handLook } from '../city/hand-looks.ts'
+import { gradePalette, gradeRoof } from './paris-grade.ts'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import type { Scene } from '@babylonjs/core/scene'
 import { MeshBuilder } from './buildings.ts'
@@ -78,7 +79,9 @@ export function massing(scene: Scene, list: PackedFringe[], reg: Region, terrain
     const palettes: Palette[] = areaPalettes(ring[0].x, ring[0].z, f.style) ?? reg.palettes[f.style] ?? styleOf(f.style).palettes
     // the palette the near city gives it (facade.ts planFacade), so a building does not change colour as its tile loads
     const pal = paletteFor(f.id, palettes)
-    const tint = rgb(handLook(f.id, null)?.palette?.wall ?? pal.wall)
+    const paris = reg.roadPaint === 'paris'
+    const wallHex = handLook(f.id, null)?.palette?.wall ?? pal.wall
+    const tint = rgb(paris ? gradePalette({ wall: wallHex, roof: '#000000' }).wall : wallHex)
     // explicit Z (map format v3) when the city was baked with it: the same rule, decided at bake
     let foot = Infinity
     if (f.baseY !== undefined) foot = f.baseY
@@ -112,7 +115,7 @@ export function massing(scene: Scene, list: PackedFringe[], reg: Region, terrain
     const roof = roofLayer >= 0 ? roofsAll : roofs.get(f.style) ?? new MeshBuilder()
     if (roofLayer < 0) roofs.set(f.style, roof)
     const c0 = roof.colors.length
-    buildRoof(roof, ring, { shape: f.roof, y: top, height: f.roofHeight, colour: f.roofColour })
+    buildRoof(roof, ring, { shape: f.roof, y: top, height: f.roofHeight, colour: paris ? gradeRoof(f.roofColour) : f.roofColour })
     // (buildRoof tags its roof kind, 3..6, in the alpha: the layer goes above it)
     if (roofLayer >= 0) for (let i = c0 + 3; i < roof.colors.length; i += 4) roof.colors[i] += roofLayer * PAGE_STRIDE
   }

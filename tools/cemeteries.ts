@@ -37,7 +37,9 @@ const region = spec.region ?? id
 const b = detailBboxOf(spec)
 const tmp = mkdtempSync(join(tmpdir(), 'cem-'))
 const src = join('tools/cache/osm', PBF[region])
-execFileSync('osmium', ['extract', '-b', `${b.west},${b.south},${b.east},${b.north}`, src, '-o', join(tmp, 'box.pbf'), '--overwrite'])
+// (-s smart: the default strategy dropped outlines crossing the box's edge — the Batignolles cemetery on the north edge,
+//  2026-12-12 — and a multipolygon with a member way partly outside)
+execFileSync('osmium', ['extract', '-s', 'smart', '-b', `${b.west},${b.south},${b.east},${b.north}`, src, '-o', join(tmp, 'box.pbf'), '--overwrite'])
 execFileSync('osmium', ['tags-filter', join(tmp, 'box.pbf'), 'a/landuse=cemetery', 'a/amenity=grave_yard', '-o', join(tmp, 'cem.pbf'), '--overwrite'])
 const geo = execFileSync('osmium', ['export', join(tmp, 'cem.pbf'), '-f', 'geojsonseq', '--add-unique-id=type_id'], { maxBuffer: 1 << 28 }).toString()
 
