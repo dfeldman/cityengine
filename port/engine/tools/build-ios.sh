@@ -6,5 +6,6 @@ set -e; cd "$(dirname "$0")/../../.."; export DEVELOPER_DIR=${DEVELOPER_DIR:-/Ap
 case ${1:-sim} in sim) SDK=iphonesimulator; SLANG=metal_sim; PLAT=iPhoneSimulator;; device) SDK=iphoneos; SLANG=metal_ios; PLAT=iPhoneOS;; *) echo "sim or device"; exit 2;; esac
 OUT=port/build/engine-ios-${1:-sim}
 python3 port/engine/tools/bake_shaders.py --slang $SLANG | tail -1
+[ $SLANG = metal_ios ] && { python3 port/engine/tools/metal_libs.py --slang metal_ios --jobs "${J:-3}" | tail -1; }   # compiled ahead; the simulator compiles the texts itself
 [ -f $OUT/CMakeCache.txt ] || cmake -S port/engine -B $OUT -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT=$SDK -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 -DIOS_PLATFORM=$PLAT >/dev/null
 cmake --build $OUT -j "${J:-3}"; echo "built $OUT/cityride.app"

@@ -99,6 +99,9 @@ target_compile_definitions(cityride PRIVATE $<$<BOOL:${ENGINE_NULL}>:ENGINE_NULL
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")   # tools/build-ios.sh. Stack: the main thread gets 1 MB there unless told
   if(IOS_PLATFORM STREQUAL "iPhoneOS")
     set(SHADERS ${PORT}/build/shaders/metal_ios.json)
+    if(EXISTS ${PORT}/build/shaders/metal_ios.libs)   # compiled ahead (tools/metal_libs.py); without it the phone compiles the texts
+      list(APPEND SHADERS ${PORT}/build/shaders/metal_ios.libs)
+    endif()
   else()
     set(SHADERS ${PORT}/build/shaders/metal_sim.json)
   endif()

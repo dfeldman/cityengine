@@ -51,8 +51,8 @@ Both sets are therefore needed: do not delete either until the two agree.
 
 ## Left
 - Programs a ride makes fell by a fifth, not by half. LITTER_SITE as a uniform would save 2 or 3 a ride; about 35 of the rest are shadows of 1 to 5 KB.
-- `tools/try-build.sh` and the iOS app do not carry the `.libs` yet: copy `metal_macos.libs` beside the `.json`; for iOS run `metal_libs.py --slang metal_ios`
-  and add the file in `CMakeLists.txt` beside `metal_ios.json`. `--strip FILE` makes the bundle without those texts (6 MB instead of about 100).
+- `tools/try-build.sh` and the iOS app (`build-ios.sh device`) carry the `.libs` (2026-12-29); the iOS ones are compiled for the iPhone SDK and not yet tried on a phone.
+  `--strip FILE` makes the bundle without those texts (6 MB instead of about 100): not used by either yet.
 - signs (109 KB) and furniture (109 KB) still have long shadow texts.
 - Browser, Paris: some trees are white. They were before this work too.
 
