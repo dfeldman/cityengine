@@ -15,6 +15,7 @@ The bake: BAKE-CHOICES.md, on hold. Notes per subject: build/live/notes/*.md (on
 - It finds what looks right by luck: freed memory, a dead temporary (the statues of 29 December: empty on the Mac, still there on Linux), an index past its table. Each fault once, with file and line, where the memory was freed and made. It ends with 1 for a fault, with 2 when something did not build or run.
 - Cure a fault, do not silence it. `tools/asan-known.txt` is only for other people's code, each with its reason. A failed comparison of check.sh is not a fault and does not count here; an exception nobody caught does (ABRT).
 - A test without its golden ends at once and checks nothing: look at the failed ones in port/build/asan/check.log there.
+- It also sends the tree species files (treekit_test). With them the game grows its trees, as on the Mac: a world-snap baseline made in the same folder without them then shows Paris trees as changed.
 - Not covered: drawing (no GPU: `--headless`), the window, sound, the Mac, iOS and web files, values never set (MemorySanitizer), two threads on one value (ThreadSanitizer), leaks.
 - The tools there: libclang-rt-18-dev in /scratch/ce/tools/clang; llvm-symbolizer (package llvm-18) with a small starter in ~/asan-rt/llvm.
 
