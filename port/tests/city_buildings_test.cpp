@@ -117,12 +117,13 @@ int main(int argc, char** argv) {
           if (wantNone != !got) { d = "wall " + std::to_string(i) + ": " + (wantNone ? "want none, got a street" : "want a street, got none"); break; }
           if (wantNone) continue;
           const Json& w = *hr;
-          auto cmp = [&](const char* f, const std::optional<double>& g) {
+          auto cmp = [&](const char* f, const std::optional<double>& g, double tol = 0) {
             const Json& x = w[f];
             const bool wn = x.type != Json::Num;
-            if (wn != !g || (!wn && x.n != *g)) d = "wall " + std::to_string(i) + "." + f + ": want " + (wn ? std::string("none") : jsNumberToString(x.n)) + " got " + (g ? jsNumberToString(*g) : std::string("none"));
+            if (wn != !g || (!wn && !(std::fabs(x.n - *g) <= tol))) d = "wall " + std::to_string(i) + "." + f + ": want " + (wn ? std::string("none") : jsNumberToString(x.n)) + " got " + (g ? jsNumberToString(*g) : std::string("none"));
           };
-          cmp("rate", got->rate); cmp("rise", got->rise); cmp("pavement", got->pavement);
+          // rise: 5 cm, the record knows no smoothed squares (square_smooth.hpp), which all three terrains share since 29 Dec 2026 (most seen: 2.6 cm)
+          cmp("rate", got->rate); cmp("rise", got->rise, .05); cmp("pavement", got->pavement);
           if (w["main"].b != got->main) d = "wall " + std::to_string(i) + ".main";
           if ((w["alley"].type == Json::Bool && w["alley"].b) != got->alley) d = "wall " + std::to_string(i) + ".alley";
           if (!d.empty()) break;
