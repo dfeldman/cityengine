@@ -17,6 +17,10 @@ if [ -n "${SAN-}" ]; then
   export ASAN_OPTIONS=${ASAN_OPTIONS:-halt_on_error=0:detect_leaks=0:handle_abort=1}
 fi
 mkdir -p "$B"
+# The goldens come from node on arm64, whose sin/cos/atan2/exp round a*b+c once: x86 needs the same (geo/v8_fma.hpp), or 0.4% of the sines are 1 ulp off
+[ "$(uname -m)" = x86_64 ] && CXX="$CXX -DGEO_EXACT_FMA -mfma"
+LIBS=${LIBS:--lz}
+mkdir -p port/build
 # test name | args (one run per line); env prefix allowed
 RUNS=(
   "caps_test|" "tiles_test|" "facade_test|" "roofs_test|" "terrain_test|" "grade_test|" "open_ground_test|"
