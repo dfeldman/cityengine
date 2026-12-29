@@ -1,0 +1,18 @@
+{
+  "id": "tokyo",
+  "_map": "no baked map yet, so the menu does not offer it (tools/postbake/city_list.py); take this line out with the first bake",
+  "map": false,
+  "name": "Tokyo",
+  "title": "Tokyo",
+  "tagline": "Tokyo, from the bay to the western hills",
+  "shot": "",
+  "order": 4,
+  "lat": 35.6812,
+  "lon": 139.7671,
+  "region": "japan",
+  "language": "ja",
+  "timeZone": "Asia/Tokyo",
+  "profile": {
+    "bike": {"frame": "#5d7f6b", "guard": "#c9ccce", "letters": "#f3eee2", "basket": "#8b8e90", "name": "HAYATE", "number": "5 310"}
+  }
+}

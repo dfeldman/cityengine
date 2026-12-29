@@ -6,7 +6,7 @@ namespace geo {
 namespace profile {
 
 struct Flags {
-  std::string national = "stars-and-stripes";   // or "tricolour"
+  std::string national = "stars-and-stripes";   // or "tricolour", "maple-leaf", "sun-disc"
   bool european = false;                        // the flag of the European Union beside it on town halls
   bool everySchool = true;                      // schools and museums fly one too; else two in five do
   bool hotels = false;                          // three flags over a hotel's door

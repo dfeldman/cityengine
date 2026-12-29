@@ -8,7 +8,7 @@ namespace profile {
 struct Locale {
   std::string language = "en";             // port/data/languages/<language>
   std::string timeZone;                    // "Europe/Paris"
-  std::string currency = "$";              // "$", "€"
+  std::string currency = "$";              // "$", "€", "¥"
   bool imperial = false;                   // miles and feet
 };
 

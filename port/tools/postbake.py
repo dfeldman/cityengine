@@ -2,6 +2,7 @@
 """Post-bake: small steps that add to a baked city what the bake does not give.
 
   python3 port/tools/postbake.py CITY|all [STEP ...]
+  python3 port/tools/postbake.py MAP --as CITY     the map dressed as another city, for a look (tools/postbake/dress.py)
 
 A step is a file in tools/postbake/ with run(ctx), named in STEPS below. It reads the bake and port/data, and writes
 only to public/cities/CITY/post/. The bake's own files are never changed.
@@ -35,6 +36,8 @@ def main(args):
     if not args:
         return print(__doc__)
     sys.path.insert(0, os.path.join(PORT, "tools/postbake"))
+    if args[1:2] == ["--as"]:
+        return importlib.import_module("dress").run(Context(args[0]), args[2])
     baked = sorted(c for c in os.listdir(CITIES) if os.path.exists(os.path.join(CITIES, c, "v3/index.json")))
     wanted = [s for s in STEPS if not args[1:] or s in args[1:]]
     for city in baked if args[0] == "all" else [args[0]]:

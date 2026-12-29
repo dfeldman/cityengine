@@ -142,6 +142,8 @@ def catalogue_refs(rel):
 def walk(rel_dir):
     out = set()
     for d, _, fs in os.walk(os.path.join(REPO, rel_dir)):
+        if d.endswith('/post/as') or '/post/as/' in d:   # maps in another city's dress: for developers only (postbake/dress.py)
+            continue
         for f in fs:
             out.add(os.path.relpath(os.path.join(d, f), REPO))
     return out

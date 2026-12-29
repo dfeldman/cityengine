@@ -9,6 +9,7 @@
 #include <string>
 #include "datafs.hpp"
 #include "json.hpp"
+#include "post_files.hpp"
 #include "shop_labels.hpp"
 #include "shop_names.hpp"
 #include "street_words.hpp"
@@ -60,7 +61,7 @@ inline Words parse(const Json& j) {
   return w;
 }
 
-inline std::string pathOf(const std::string& root, const std::string& city) { return root + "/public/cities/" + city + "/post/words.json"; }
+inline std::string pathOf(const std::string& root, const std::string& city) { return postfiles::path(root, city, "words.json"); }
 
 /** without the file (or with a broken one) there are no words: signs stay empty, and the log says so once */
 inline Words read(const std::string& root, const std::string& city) {

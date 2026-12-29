@@ -84,6 +84,34 @@ inline void flag(MeshBuilder& out, double x, double y, double z, double nx, doub
   }
 }
 
+/** a flag of three upright bands with a sign on the middle one: a disc, or a leaf drawn as a lozenge (it is seen from 20 m) */
+struct Banded { std::array<Rgb, 3> bands; Rgb sign; double size; int corners; };
+
+/** the national flags beside the two that flag() knows; null: one of those */
+inline const Banded* banded(const std::string& national) {
+  const Rgb red{0.8, 0.1, 0.14}, white{0.95, 0.95, 0.95};
+  static const std::map<std::string, Banded> ALL = {
+      {"maple-leaf", {{red, white, red}, red, 0.26, 4}},
+      {"sun-disc", {{white, white, white}, {0.74, 0.0, 0.15}, 0.31, 16}}};
+  const auto it = ALL.find(national);
+  return it == ALL.end() ? nullptr : &it->second;
+}
+
+inline void bandedFlag(MeshBuilder& out, const Banded& f, double x, double y, double z, double nx, double nz) {
+  flag(out, x, y, z, nx, nz, false, false, &f.bands);
+  const double L = 3, w = 1.6, h = 1.05, mid = 1 - w / L / 2;   // as in flag()
+  const auto at = [&](double along, double up, double side) -> V3 {
+    const double t = mid + along / L;
+    return {x + nx * L * 0.82 * t - nz * side, y + L * 0.57 * t - h / 2 + up, z + nz * L * 0.82 * t + nx * side};
+  };
+  for (double side : {-0.01, 0.01})
+    for (int k = 0; k < f.corners; k += 2) {
+      const auto rim = [&](int i) { const double a = i * 2 * M_PI / f.corners; return at(std::cos(a) * f.size, std::sin(a) * f.size, side); };
+      out.quad({at(0, 0, side), rim(k), rim(k + 1), rim(k + 2)}, {-nz * (side < 0 ? -1 : 1), 0, nx * (side < 0 ? -1 : 1)},
+               {V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}}, f.sign, FIXED);
+    }
+}
+
 // quickmarks.ts:70 GUESTS: a hotel's third flag, Italy, Belgium, Ireland
 inline const std::array<std::array<Rgb, 3>, 3>& guests() {
   static const std::array<std::array<Rgb, 3>, 3> G = {{
@@ -117,6 +145,7 @@ inline uint32_t poiHash(double x, double z) {
 inline MeshBuilder build(const Near& near, const HeightAt& heightAt, const profile::Flags& flags) {
   MeshBuilder out;
   const bool tricolour = flags.national == "tricolour";
+  const Banded* own = banded(flags.national);
   if (flags.hotels) {
     std::optional<signs::BuildingIndex> index;
     for (const PackedPoi& p : near.tile->pois) {
@@ -149,7 +178,8 @@ inline MeshBuilder build(const Near& near, const HeightAt& heightAt, const profi
     // quickmarks.ts:137 Paris's flags are not everywhere: every civic building flies the tricolour with the EU flag beside it
     const bool some = (uint32_t)imul(l.id, 2654435761.0) % 5 < 2;
     if (l.kind == "civic" || ((l.kind == "school" || l.kind == "museum") && (flags.everySchool || some))) {
-      flag(out, f.x + f.nx * 0.1, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1, f.nx, f.nz, tricolour);
+      if (own) bandedFlag(out, *own, f.x + f.nx * 0.1, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1, f.nx, f.nz);
+      else flag(out, f.x + f.nx * 0.1, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1, f.nx, f.nz, tricolour);
       if (flags.european && l.kind == "civic") {
         const double ax = -f.nz * 2.2, az = f.nx * 2.2;
         flag(out, f.x + f.nx * 0.1 + ax, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1 + az, f.nx, f.nz, tricolour, true);

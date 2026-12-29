@@ -9,7 +9,7 @@ import cpp_text
 
 FOLDERS = ['base', 'geo', 'godot/src', 'engine/app', 'engine/src', 'engine/include']
 SHORT = {'sf', 'paris', 'nyc'}   # names in the code that are not ids
-STYLES = {'chicago'}             # an id that is also the name of an architectural style; comparing a region with it still counts
+STYLES = {'chicago', 'japan', 'canada'}   # an id that is also an architectural style, or a flag and a kitchen; comparing a region with it still counts
 BUILDERS = 'geo/landmarks/'      # one place each: a city's name is allowed there, switching on it is not
 INCLUDE = re.compile(r'^\s*#\s*include')
 ID = r'(?:\w+(?:\.|->))*(?:regionId|cityId|region_?|city)(?:\["id"\])?(?:\.s|\.id)?'

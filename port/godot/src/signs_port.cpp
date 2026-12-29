@@ -129,7 +129,7 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
   // game.ts:1260 Chinatown's rings (the profile's shops.districts), projected
   if (cd.proj)
     for (const geo::profile::ShopDistrict& d : cd.profile->shops.districts) {
-      if (d.language != "zh") continue;
+      if (d.language.empty()) continue;
       std::vector<geo::XZ> ring;
       for (const geo::LatLon& ll : d.ring) { const geo::Point p = cd.proj->toLocal(ll); ring.push_back({p.x, p.z}); }
       m.districts.push_back(std::move(ring));

@@ -5,7 +5,7 @@
 namespace geo {
 namespace profile {
 
-/** the traffic signs: which catalogue (port/assets/roadsigns/<catalogue>.json), and whether the streets have parking signs */
+/** the traffic signs: which catalogue (port/assets/roadsigns/<catalogue>.json; it may borrow another's pictures), and whether the streets have parking signs */
 struct RoadSigns {
   std::string catalogue;
   bool parking = false;

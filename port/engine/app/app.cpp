@@ -29,6 +29,7 @@
 #include "datapacks_port.h"
 #include "json.hpp"
 #include "packs.hpp"
+#include "post_files.hpp"
 #include "render.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
@@ -215,6 +216,7 @@ void start(int argc, char** argv) {
 #endif
   std::map<std::string, std::string> o; for (auto& x : a) { OS::get_singleton()->args.push_back(String(x.c_str())); if (x.rfind("--", 0) == 0) { const size_t q = x.find('='); o[x.substr(2, q == std::string::npos ? std::string::npos : q - 2)] = q == std::string::npos ? "" : x.substr(q + 1); } }
   auto has = [&](const char* k) { return o.count(k) > 0; };
+  if (has("as")) geo::postfiles::dress() = o["as"];   // the map in another city's dress (base/post_files.hpp)
   s.smoke = has("smoke"); s.shot = o["shot"]; s.camArg = o["cam"]; s.packs = o["packs"]; s.packsOnly = has("packs-only"); s.sweep = has("pack-sweep"); if (has("fov")) s.fov = num(o["fov"]); if (has("ride-smoke")) s.rideSmoke = num(o["ride-smoke"]); if (has("rec-after-ready")) s.recAfter = (int)num(o["rec-after-ready"]);
   if (has("ride-shot")) s.rideShot = o["ride-shot"].empty() ? "." : o["ride-shot"]; if (has("shot-times")) { s.times.clear(); for (auto& t : split(o["shot-times"], ',')) s.times.push_back(num(t)); }
   s.rideMode = has("ride") || s.rideSmoke > 0 || !s.rideShot.empty() || s.recAfter >= 0 || s.sweep || has("ride-city") || !(!s.shot.empty() || has("smoke") || has("tx") || has("static"));   // the game is the ride; --static (or a shot, a smoke, a tile) is the fixed view

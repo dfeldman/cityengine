@@ -12,6 +12,7 @@
 #include <mutex>
 #include <string>
 #include "datafs.hpp"
+#include "post_files.hpp"
 #include "buildings.hpp"
 #include "flags.hpp"
 #include "furniture.hpp"
@@ -106,7 +107,7 @@ inline Profile parse(const Json& j) {
   return p;
 }
 
-inline std::string pathOf(const std::string& root, const std::string& city) { return root + "/public/cities/" + city + "/post/profile.json"; }
+inline std::string pathOf(const std::string& root, const std::string& city) { return postfiles::path(root, city, "profile.json"); }
 
 /** reads the file; without one (or with a broken one) the default region, and one line in the log */
 inline Profile read(const std::string& root, const std::string& city) {
@@ -121,7 +122,7 @@ inline Profile read(const std::string& root, const std::string& city) {
     Profile p = parse(j);
     std::set<std::string> kinds;
     take(j, "places", kinds);
-    p.placeFiles = std::make_shared<const places::Places>(path.substr(0, path.rfind('/')) + "/places", kinds);
+    p.placeFiles = std::make_shared<const places::Places>(postfiles::folder(root, city) + "/places", kinds);
     return p;
   }
   catch (const std::exception& e) {

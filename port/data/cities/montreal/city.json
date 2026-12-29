@@ -1,0 +1,18 @@
+{
+  "id": "montreal",
+  "_map": "no baked map yet, so the menu does not offer it (tools/postbake/city_list.py); take this line out with the first bake",
+  "map": false,
+  "name": "Montréal",
+  "title": "Montréal",
+  "tagline": "Montréal, between the mountain and the river",
+  "shot": "",
+  "order": 3,
+  "lat": 45.5165,
+  "lon": -73.5735,
+  "region": "quebec",
+  "language": "fr-CA",
+  "timeZone": "America/Toronto",
+  "profile": {
+    "bike": {"frame": "#2b4c7e", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "BORÉAL", "number": "1 642"}
+  }
+}

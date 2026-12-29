@@ -54,10 +54,12 @@ def point_furniture(of):
 def regions():
     base = P.region("default")
     out = {"_note": NOTE, "default": {**for_typescript(base), "shopNames": "en"}}
-    named = {f[:-5] for f in os.listdir(os.path.join(P.DATA, "regions"))} - {"default", "europe", "north-america", "united-states"}
+    named = {f[:-5] for f in os.listdir(os.path.join(P.DATA, "regions"))} - {"default", "europe", "north-america", "united-states", "canada"}
     for name in sorted(named):
         out[name] = differences(base, for_typescript(P.region(name)))
     for c in P.cities():
+        if not P.read("cities", c, "city.json").get("map", True):
+            continue
         p = for_typescript(P.profile(c))
         head = {"timeZone": p["timeZone"], "shopNames": p["language"]}
         out[p["id"]] = {**head, **differences(base, {k: v for k, v in p.items() if k not in ("city", "id", "language", "timeZone")})}

@@ -3,7 +3,7 @@
 
   python3 port/tools/postbake/city_list.py [--check]
 
-A new city appears by adding its folder. Written (in git): port/assets/cities.json for the game, port/web-site/cities.js
+A new city appears by adding its folder, unless its city.json says "map": false (no baked map yet: NEW-CITY.md). Written (in git): port/assets/cities.json for the game, port/web-site/cities.js
 for the page. Order: "order" in city.json, then the id.
 """
 import json, os, sys
@@ -16,6 +16,7 @@ FIELDS = ("id", "title", "name", "tagline", "shot", "lat", "lon", "region")
 
 def entries():
     found = [P.read("cities", c, "city.json") for c in P.cities()]
+    found = [c for c in found if c.get("map", True)]
     found.sort(key=lambda c: (c.get("order", 99), c["id"]))
     return [{k: c.get(k, c["name"] if k == "title" else "") for k in FIELDS} for c in found]
 

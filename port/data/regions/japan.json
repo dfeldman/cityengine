@@ -1,0 +1,53 @@
+{
+  "extends": "default",
+  "_note": "Tokyo's streets: driven on the left, white marks, narrow and without trees in iron grates, no car at the kerb. Vending machines, kei cars, poles with wires, red post boxes and blue street plates are WANTED (port/NEW-CITY.md).",
+  "units": "metric",
+  "currency": "¥",
+  "centreLine": "white",
+  "crossings": "zebra",
+  "signals": "post",
+  "hydrants": false,
+  "streetSigns": "none",
+  "roadSigns": null,
+  "awnings": 0.3,
+  "facade": {"historic": "classical", "fireEscapes": true, "doors": "stoop"},
+  "defaultLevels": {"residential": 3, "commercial": 6, "house": 2, "industrial": 2},
+  "levelInference": {"radius": 40, "percentile": 0.4, "maxLevels": 12},
+  "furniture": {"lampPosts": true, "benches": false, "clutter": false},
+  "furnitureSet": {"treePit": "open-bed", "busStop": "plain-pole", "bikeShare": "docks", "bikeColour": "#c8322b", "bikeParking": true, "cabinet": "single", "wildPosters": 0},
+  "people": {
+    "density": 2.4,
+    "cycling": 1.3,
+    "wardrobe": "layers",
+    "warmShare": 0.45,
+    "tops": ["#15171c", "#15171c", "#22262e", "#2a3350", "#f2f1ec", "#f2f1ec", "#e6e2d8", "#cfc7b6", "#8c8f94", "#5b6068", "#b7a58a", "#7f8f86", "#9db0c4", "#7a3038"],
+    "bottoms": ["#111215", "#111215", "#1d2230", "#2b3040", "#3f4348", "#6b6a66", "#c9bfa9"],
+    "helmets": 0.12,
+    "schoolBags": true,
+    "dogs": {"dachshund": 3.0, "corgi": 2.5, "jackRussell": 1.5, "labrador": 1.0, "golden": 1.0, "mutt": 1.0}
+  },
+  "traffic": {
+    "side": "left",
+    "density": 1,
+    "parked": 0,
+    "_mix": "smart, hatchback, van and minivan stand in for kei cars",
+    "mix": [["hatchback", 26], ["minivan", 18], ["sedan", 10], ["van", 12], ["smart", 8], ["suv", 6], ["boxtruck", 3], ["trucheu", 2, "delivery"], ["trucheu", 1], ["sedan", 12, "taxi"]],
+    "wagons": 2,
+    "towTrucks": false,
+    "twoWheelers": [0.3, 5, 3, 0.3],
+    "taxi": {"livery": "taxi", "paints": [[0.05, 0.06, 0.12], [0.05, 0.05, 0.06], [0.05, 0.06, 0.12], [0.85, 0.55, 0.1]], "ownModel": false, "freeSign": [0.95, 0.2, 0.12], "takenSign": [0.2, 0.75, 0.35]}
+  },
+  "transit": {"stock": "metro", "tram": "tram"},
+  "surface": {"grass": "lush"},
+  "wildlife": "river-town",
+  "flora": {"set": "boulevard"},
+  "flags": {"national": "sun-disc", "european": false, "everySchool": false, "hotels": false},
+  "signs": {"tradeMarks": [], "letters": "raised", "boards": "by-name"},
+  "shops": {
+    "lotWidth": 5.0, "closed": 0.06, "signed": 0.7,
+    "fronts": {"style": "tile", "neon": 0.6, "tall": 0.7, "awnings": 0.35, "foodAwnings": 0.5, "blindWalls": false},
+    "window": {"open": 0.15, "neon": 0.2, "clutter": 0.95, "ducks": 0},
+    "outside": {"boards": 0.7, "doorside": 0.7, "small": ["drinks", "water"], "big": ["drinks", "water"]},
+    "steps": {"tolerance": 0.12, "flat": true}
+  }
+}

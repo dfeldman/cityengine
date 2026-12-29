@@ -53,7 +53,7 @@ void scriptPart(geo::MeshBuilder& lines, const std::string& key, TileGround& out
 }
 void GoodsBuilder::tile(const geo::CityData& cd, geo::City& city, const std::string& root, const std::string& key, int tx, int tz, const std::map<double, std::vector<geo::DrawnWall>>& walls, TileGround& out) {
   static const bool off = flag("GP_NOGOODS"), log = flag("GP_GOODSLOG"); if (off) return;
-  std::call_once(boardOnce, [&] { boardPage = tc::load(root + "/port/assets/signs/boards-" + cd.profile->words->pictures.boards + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
+  std::call_once(boardOnce, [&] { if (cd.profile->words->pictures.boards.empty()) return; boardPage = tc::load(root + "/port/assets/signs/boards-" + cd.profile->words->pictures.boards + ".png", false); if (boardPage.is_valid()) boardPage->generate_mipmaps(); });
   bool any = false; for (const auto& w : walls) for (const auto& d : w.second) any = any || !d.spans.empty(); if (!any) return;
   const geo::TileData* own = cd.tileAt(key); if (!own) return;
   std::vector<geo::PackedEdge> edges; std::vector<const geo::PackedEdge*> refs; std::set<double> once;

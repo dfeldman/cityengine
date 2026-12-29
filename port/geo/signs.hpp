@@ -1085,7 +1085,7 @@ struct Signs {
     for (uint16_t ch : utf16(cityId)) seed = (seed ^ ch) * 0x01000193u;
     invented = inventShopNames(profile->words->invented, INVENTED, seed);
     const auto ofQuarter = [this](const char* name) { const auto q = profile->words->quarterInvented.find(name); return q == profile->words->quarterInvented.end() ? words::Invented() : q->second; };
-    chinatown = inventShopNames(ofQuarter("zh"), 120, seed ^ 0x2au);
+    for (const profile::ShopDistrict& d : profile->shops.districts) if (!d.language.empty()) { chinatown = inventShopNames(ofQuarter(d.language.c_str()), 120, seed ^ 0x2au); break; }   // (one such language a city)
     wharf = inventShopNames(ofQuarter("wharf"), 120, seed ^ 0x3bu);
     for (const SignedJunction& j : junctions) junctionsIn[jsNumberToString(std::floor(j.at.x / TILE)) + "," + jsNumberToString(std::floor(j.at.z / TILE))].push_back(j);
   }

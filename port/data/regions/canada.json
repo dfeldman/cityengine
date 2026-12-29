@@ -1,0 +1,7 @@
+{
+  "extends": "north-america",
+  "_note": "What Canadian cities share: metres, the signs of the United States without those that speak English or count in miles.",
+  "units": "metric",
+  "roadSigns": {"catalogue": "ca", "parking": true},
+  "flags": {"national": "maple-leaf", "european": false, "everySchool": false, "hotels": false}
+}

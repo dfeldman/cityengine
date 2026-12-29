@@ -12,7 +12,7 @@ struct Unknown { std::string trade; double share = 0; List labels; };   // share
 
 struct ShopLabels {
   std::string toLet;
-  std::vector<Unknown> unknown;
+  std::vector<Unknown> unknown{{"boutique", 1, {""}}};   // never empty: a language without the list has shops without a word
 };
 
 struct SignWords {
@@ -22,11 +22,13 @@ struct SignWords {
 
 inline void parse(ShopLabels& s, const Json& j) {
   take(j, "toLet", s.toLet);
+  std::vector<Unknown> given;
   for (const Json& e : j["unknown"].a) {
     Unknown u;
     take(e, "trade", u.trade); take(e, "share", u.share); take(e, "labels", u.labels);
-    if (!u.labels.empty()) s.unknown.push_back(std::move(u));
+    if (!u.labels.empty()) given.push_back(std::move(u));
   }
+  if (!given.empty()) s.unknown = std::move(given);
 }
 
 inline void parse(SignWords& s, const Json& j) {

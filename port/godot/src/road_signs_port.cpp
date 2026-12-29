@@ -52,9 +52,12 @@ void RoadSignsBuilder::init(const geo::CityData& cd, geo::City& city) {
   if (!gq::cfg().roadSigns || envOn("GP_NOROADSIGNS")) return;
   const auto& rs = cd.profile->signs.road;
   if (!rs) return;
-  const std::string f = cd.root + "/port/assets/roadsigns/" + rs->catalogue + ".json";
-  m.cat = geo::roadsigns::loadCatalogue(geo::Json::parse(geo::cityReadFile(f)));
-  m.parking = rs->parking; m.catId = rs->catalogue;
+  const auto file = [&](const std::string& id) { return geo::Json::parse(geo::cityReadFile(cd.root + "/port/assets/roadsigns/" + id + ".json")); };
+  const geo::Json own = file(rs->catalogue);
+  const std::string lender = geo::roadsigns::borrowedFrom(own);
+  m.cat = geo::roadsigns::loadCatalogue(lender.empty() ? own : file(lender));
+  geo::roadsigns::leaveOut(m.cat, own);
+  m.parking = rs->parking; m.catId = lender.empty() ? rs->catalogue : lender;   // (catId names the picture)
   m.parkStyle = cd.profile->park;
   m.on = true;
 }

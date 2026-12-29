@@ -74,6 +74,12 @@ struct Catalogue {
 };
 
 inline UV uvOf(const Json& a) { return {a[0].n, a[1].n, a[2].n, a[3].n}; }
+/** a catalogue that borrows the pictures of another ("from") and leaves out the faces that would be wrong there ("without") */
+inline std::string borrowedFrom(const Json& j) { return j["from"].type == Json::Str ? j["from"].s : ""; }
+inline void leaveOut(Catalogue& c, const Json& j) {
+  for (const Json& id : j["without"].a)
+    c.faces.erase(std::remove_if(c.faces.begin(), c.faces.end(), [&](const Face& f) { return f.id == id.s; }), c.faces.end());
+}
 /** port/assets/roadsigns/<id>.json (port/tools/road-signs-atlas.mjs) */
 inline Catalogue loadCatalogue(const Json& j) {
   Catalogue c;
