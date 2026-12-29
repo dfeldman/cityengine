@@ -398,6 +398,15 @@ Measured in `port/SURFACES.md`; the game reads `post/surfaces.bin` (`port/geo/su
 - **Holes**: ring, floor height, and whether closed for wheels but open to the eye (glass above). A hole is then no longer also a pit in `terrainTweaks`.
 - **Decks and tunnels**: ribbons that meet the street at the same height at both ends, clear height for tunnels (a bus needs 4.5 m), and explicit mouths.
 
+### Later: an acid test city
+Wanted by the owner (29 December 2026), who leans towards making it **after** the new tile format. An invented map of about 500 x 500 m that has every feature at once, so that one bake of a minute and one short ride show what a change broke.
+- A hand-written map file and invented ground (hill, river, cliff, flat). It is a map like any other: a place file, a recipe, and a source of its own.
+- One block a subject: two-level bridge, tunnel, lid over an underpass, raised deck, stairs, funicular, bike ramp, tram and rails, river with quays and boats, sea, market, park and garden plan, each kind of building, roof, shop, tree and sign, a few landmarks.
+- The same city in several dresses: French, North American, later Japanese with left-hand traffic.
+- A list that the bake checks itself: every pass and every kind of object occurs at least once. A new feature without a place in the city fails the test.
+- The game's half: a fixed ride and fixed pictures.
+- It does not replace the real small maps: invented data is never as untidy as real data.
+
 ### Later: tiles, bake and game redesigned together
 The owner wants this for a clearer split of concerns, but **only after both the bake and the game are modular**. Until then no format change, and placement rules stay where they are. Study: [LATER-TILES.md](LATER-TILES.md) (one "structure" object per bridge, deck or tunnel; places of kiosks, benches and the like baked as kind, x, z, yaw, seed; four tile fields that no C++ reads).
 

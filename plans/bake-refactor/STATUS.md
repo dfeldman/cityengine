@@ -18,6 +18,12 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 | Old bake deleted | after the two cities agree |
 | Binaries out of Git | to do: needs the index files uploaded and the game's checkout step |
 
+## Old or new, chosen by the owner from side-by-side sheets, 29 December 2026
+- New: the 24 statues whose picture differs (the old ones have shade baked in as spots), litter tags, truck sides, kiosk covers.
+- Old: the 9 statues that were trimmed by hand or made anew (Mercure, duc d'Orléans, Bordeaux, Chèvre et Enfants, Rhinocéros, Pierre de Wissant ...): the step `statues-webp` must take the corrected models as its input before it is used. Posters stay old until their fonts agree.
+- Seen on the sheets, wrong in old and new alike: Luís de Camões is in shreds; Ronsard has a loose shard at its foot.
+- Shop interiors, as rendered, stay made assets.
+
 ## With the runtime session
 Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted by us then. foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
 
