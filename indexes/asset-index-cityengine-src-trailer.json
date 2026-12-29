@@ -1,0 +1,269 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-trailer",
+  "description": "Originals the game does not use: Stills for the trailer",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-trailer"
+  },
+  "assets": [
+    {
+      "id": "still-hd2-eiffel-f0070",
+      "name": "still hd2 eiffel f0070",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6e9fdddea4-still-hd2-eiffel-f0070.jpg",
+          "hash": "6e9fdddea49832c49b21dc6f67bee115c53962d9a94b57e6c3152e5bba7771ff",
+          "size": 931627,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "hd2/eiffel/f0070.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-hd2-gg-f0070",
+      "name": "still hd2 gg f0070",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4c6f4d71bf-still-hd2-gg-f0070.jpg",
+          "hash": "4c6f4d71bfa559aadb5555d5c8fce6142d137c8c8b5691599a7f843656fcdd61",
+          "size": 664078,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "hd2/gg/f0070.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-hd2-gg2-f0100",
+      "name": "still hd2 gg2 f0100",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-80757e81dc-still-hd2-gg2-f0100.jpg",
+          "hash": "80757e81dc3412ce3078357540a8f554ee5fb0398c1e12a601a0cbc0ebf56c71",
+          "size": 575054,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "hd2/gg2/f0100.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-hd2-latin-f0020",
+      "name": "still hd2 latin f0020",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cb2c5504cc-still-hd2-latin-f0020.jpg",
+          "hash": "cb2c5504ccb1f2eed967438a6f42097e8f4cd75ee59f78da4c3825aad9e2f77d",
+          "size": 871333,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "hd2/latin/f0020.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-hd2-troca2-f0120",
+      "name": "still hd2 troca2 f0120",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5bf0ec6763-still-hd2-troca2-f0120.jpg",
+          "hash": "5bf0ec67639b59ecb02f910fca0ef931567307f12059be171e16fef7c2fd88e1",
+          "size": 625834,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "hd2/troca2/f0120.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-pic-eiffel3-f0012",
+      "name": "still pic eiffel3 f0012",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3bb80cb715-still-pic-eiffel3-f0012.jpg",
+          "hash": "3bb80cb7156ab9d119ac2cc7fa8e2ca07f314ac0236fead42d30ed4ee782adc3",
+          "size": 999954,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "pic/eiffel3/f0012.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-pic-gg3-f0044",
+      "name": "still pic gg3 f0044",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-40f6cc09e7-still-pic-gg3-f0044.jpg",
+          "hash": "40f6cc09e79c7dc1cfb26d10e37f7b6ef6751d4786e3cab69c56594dd72d0e13",
+          "size": 635886,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "pic/gg3/f0044.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "still-pic-sfnight-f0012",
+      "name": "still pic sfnight f0012",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine",
+      "type": "2d",
+      "subtype": "screenshot",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-trailer-stills",
+        "trailer"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6879957ed5-still-pic-sfnight-f0012.jpg",
+          "hash": "6879957ed5719c04f6417a855bf6f7576bb2caf86a705ab68f58bda8379d481f",
+          "size": 849596,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "pic/sfnight/f0012.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-trailer-stills",
+          "snapshot": "2026-12-25"
+        }
+      }
+    }
+  ]
+}

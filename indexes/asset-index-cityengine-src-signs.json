@@ -1,0 +1,51 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-signs",
+  "description": "Originals the game does not use: Signs",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-signs"
+  },
+  "assets": [
+    {
+      "id": "sign-galeries-lafayette",
+      "name": "sign galeries lafayette",
+      "creationDate": "2026-12-10",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine (tools/signgen)",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "3dsign",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-galeries-lafayette-sign",
+        "sign"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cc556ea113-sign-galeries-lafayette.glb",
+          "hash": "cc556ea11308b2e7c7654ee397129f6e6d49f54b2e219ba617ff11e50ef7e2c7",
+          "size": 1850140,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "galeries-lafayette.glb",
+          "sealedName": "sealed-25ae3ab3436195acb02441b7cd61b305.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-galeries-lafayette-sign",
+          "snapshot": "2026-12-10",
+          "alsoIn": [
+            "cityride-tripo/public-models-signs-galeries-lafayette"
+          ]
+        }
+      }
+    }
+  ]
+}

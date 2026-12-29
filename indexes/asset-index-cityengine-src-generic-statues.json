@@ -1,0 +1,3890 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-generic-statues",
+  "description": "Originals the game does not use: Statues of no one in particular: pictures, raw shapes and the finished models",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-generic-statues"
+  },
+  "assets": [
+    {
+      "id": "statues-of-osm",
+      "name": "Statues of the two cities, after OpenStreetMap",
+      "creationDate": "2026-12-25",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d8f9344b5b-statues-of-osm-all.json",
+          "hash": "d8f9344b5b44bc4068d6549f8c0987c8d1345ff5bc61065df2b7555e899236ba",
+          "size": 1045775,
+          "fileFormat": "json",
+          "extension": "json",
+          "isSource": true,
+          "fileNote": "all.json"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-beard-pictures",
+      "name": "gs bust beard pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous nineteenth century man with a full beard, coat collar and cravat, shoulders cut off neatly, on a small round socle",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-29636de1c6-gs-bust-beard-pictures-100.png",
+          "hash": "29636de1c6b44de187ac6cb4040faba1f176d91558f20fcf43774a8e8ba72ec7",
+          "size": 1207193,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-beard_100.png"
+        },
+        {
+          "filename": "asset-93c966856f-gs-bust-beard-pictures-107.png",
+          "hash": "93c966856f076356f68a81abede582dd15796fd39ef11bf566db35aebaeaf5ad",
+          "size": 949655,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-beard_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-moustache-pictures",
+      "name": "gs bust moustache pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "white marble portrait bust of an invented, anonymous man with a thick moustache and short parted hair, high collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f799b08b70-gs-bust-moustache-pictures-100.png",
+          "hash": "f799b08b70fc2c8a9d2917b951600f1fbd60b8d3140afd4cd20e399629e87e77",
+          "size": 1003618,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-moustache_100.png"
+        },
+        {
+          "filename": "asset-3d0cb79b94-gs-bust-moustache-pictures-107.png",
+          "hash": "3d0cb79b94fd372547d451a74f6c6fc9de19819749747437da025a2eef1b4557",
+          "size": 818028,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-moustache_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-old-pictures",
+      "name": "gs bust old pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous clean-shaven old man with a high forehead and swept back hair, open shirt collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fbd5b7b303-gs-bust-old-pictures-100.png",
+          "hash": "fbd5b7b303dfc15903cd154cca3ae8098e5c96e558c2122a2d27946631b603fb",
+          "size": 1212481,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-old_100.png"
+        },
+        {
+          "filename": "asset-91bcbe3f7e-gs-bust-old-pictures-107.png",
+          "hash": "91bcbe3f7e97b568fe6a789167828837ac4af2d6e2cdf2a4f55e2d5fff18f412",
+          "size": 933994,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-old_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-woman-pictures",
+      "name": "gs bust woman pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous woman of about 1900, hair in a bun, high lace collar, on a small round socle",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f7070b1e8e-gs-bust-woman-pictures-100.png",
+          "hash": "f7070b1e8eed24ee225e17bee1fcae822519bf67060df96f467735b725c85735",
+          "size": 1152997,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-woman_100.png"
+        },
+        {
+          "filename": "asset-66328fdb53-gs-bust-woman-pictures-107.png",
+          "hash": "66328fdb537d091164385dc11eba8a1dd33bd1fcc04828a5202ff5251a6664f4",
+          "size": 881467,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-bust-woman_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-child-hoop-pictures",
+      "name": "gs child hoop pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze park statue of a child in a nineteenth century coat, short trousers and cap, standing with a small toy boat under one arm, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-92b69e59fc-gs-child-hoop-pictures-100.png",
+          "hash": "92b69e59fc5d29cb06300e4b86400ef2234abb9d74ecd4a46f21d2aab4d23e0e",
+          "size": 1003173,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-child-hoop_100.png"
+        },
+        {
+          "filename": "asset-689af0a6ee-gs-child-hoop-pictures-107.png",
+          "hash": "689af0a6eeb81c180075c005da65c198b89f5b8dead5991d52fc14e849946dfb",
+          "size": 760988,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-child-hoop_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-equestrian-pictures",
+      "name": "gs equestrian pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze equestrian monument of an invented, anonymous rider in a cloak on a calmly standing horse, all four thick legs on the ground, reins in his hand, no sword, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ad7dddb2a1-gs-equestrian-pictures-100.png",
+          "hash": "ad7dddb2a1036fc2bc0e714f2e546e498c9d5c193e8d00ec3e457040dc2ee3bc",
+          "size": 1101969,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-equestrian_100.png"
+        },
+        {
+          "filename": "asset-ce729b14d7-gs-equestrian-pictures-107.png",
+          "hash": "ce729b14d793d84825051f1b448db0dd0476d27b8230f2e87d239002e3638618",
+          "size": 746749,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-equestrian_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-group-two-pictures",
+      "name": "gs group two pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "white marble sculpture group of two standing robed women side by side, shoulders touching, holding one garland together, classical garden sculpture, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-614aee9663-gs-group-two-pictures-100.png",
+          "hash": "614aee9663c2be4b180ccc5c0576a0d67379678581d49c2d03fdfdb5acb2f885",
+          "size": 986659,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-group-two_100.png"
+        },
+        {
+          "filename": "asset-2cf994b43d-gs-group-two-pictures-107.png",
+          "hash": "2cf994b43d1c38f6191909aac73ed1ce9d002bdc02e8ad3f57deb89129e02721",
+          "size": 819684,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-group-two_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-cloak-pictures",
+      "name": "gs man cloak pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "white marble statue of an invented, anonymous scholar in a long heavy cloak falling to the feet, holding a closed book against his chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-539ff898c7-gs-man-cloak-pictures-100.png",
+          "hash": "539ff898c7eedba72bd64171f1640fb5f8efd5a797aa1a792ec9dfedea7c7685",
+          "size": 992543,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-cloak_100.png"
+        },
+        {
+          "filename": "asset-05629a5c2f-gs-man-cloak-pictures-107.png",
+          "hash": "05629a5c2fb9ddfa23f253e62bf39586e7ac85475ed3206e188646d959000c77",
+          "size": 802705,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-cloak_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-coat-pictures",
+      "name": "gs man coat pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "nineteenth century bronze public monument statue of an invented, anonymous middle-aged man standing in a long frock coat, one hand on his lapel, the other holding a rolled paper against his side, legs together, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-485c08ffdf-gs-man-coat-pictures-100.png",
+          "hash": "485c08ffdf07c245d167364fd7753253ec36d657c5143598160ca96f51467589",
+          "size": 1068077,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-coat_100.png"
+        },
+        {
+          "filename": "asset-2ef9dd7d4a-gs-man-coat-pictures-107.png",
+          "hash": "2ef9dd7d4a7b83ff9ac3c153709973cd64e8fc22b93748b26117eb006215d2d9",
+          "size": 618328,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-coat_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-modern-pictures",
+      "name": "gs man modern pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous twentieth century man in a plain suit with an overcoat, hands in the coat pockets, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-83d5ee3423-gs-man-modern-pictures-100.png",
+          "hash": "83d5ee3423422b5a7fdd23e944154bbd6d1424871ec0a3ba5f5e0921863d3211",
+          "size": 1125210,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-modern_100.png"
+        },
+        {
+          "filename": "asset-4a9effde73-gs-man-modern-pictures-107.png",
+          "hash": "4a9effde73595051da1651df95a1a5d4f29a72f3e3a34db3f9081becce545d37",
+          "size": 807052,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-modern_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-officer-pictures",
+      "name": "gs man officer pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze monument statue of an invented, anonymous nineteenth century officer in a plain long tunic and boots, bare head, both hands resting on the hilt of a sabre that stands before him, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e54438daea-gs-man-officer-pictures-100.png",
+          "hash": "e54438daeaf65a4cd2ad2aa8d2e416668eea27cfd2795353db5af4332a1aceac",
+          "size": 1080826,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-officer_100.png"
+        },
+        {
+          "filename": "asset-3105a0d6a8-gs-man-officer-pictures-107.png",
+          "hash": "3105a0d6a81ef0c31eb5a5bc214d8824b8b02fc76b6221ab57e19e3aee8fe411",
+          "size": 700827,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-officer_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-orator-pictures",
+      "name": "gs man orator pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze public monument statue of an invented, anonymous statesman in a buttoned coat with a cape over one shoulder, one arm folded, standing beside a short stone pillar he leans on, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2bf260eaf4-gs-man-orator-pictures-100.png",
+          "hash": "2bf260eaf462cb07b29120c4b91ad6975db6ceccf433aa402a6a3ad9266eded2",
+          "size": 1162946,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-orator_100.png"
+        },
+        {
+          "filename": "asset-877f61b277-gs-man-orator-pictures-107.png",
+          "hash": "877f61b2772932cf004e2884e096df6b4727b625ebb1ca1295f5b274f54495c6",
+          "size": 631371,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-orator_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-man-seated-pictures",
+      "name": "gs man seated pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "white marble monument statue of an invented, anonymous old man in a robe seated in a solid armchair, hands on the armrests, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8167e66dc5-gs-man-seated-pictures-100.png",
+          "hash": "8167e66dc5cd405216e9fef8a3260791ed9fc2c97ad8b0c8fd5062b29689341c",
+          "size": 1010657,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-seated_100.png"
+        },
+        {
+          "filename": "asset-6a07083999-gs-man-seated-pictures-107.png",
+          "hash": "6a07083999d9249eb33f370611f7cfb77f47fd41cafc222f930ce7133087d2b0",
+          "size": 828632,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-man-seated_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-mother-child-pictures",
+      "name": "gs mother child pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of a standing robed and veiled mother holding a small clothed child on her arm, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6279ef5f16-gs-mother-child-pictures-100.png",
+          "hash": "6279ef5f1692bcde59c8afc74731e99ac3dbcbcc4dc87829a989169f8aae4697",
+          "size": 1095337,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-mother-child_100.png"
+        },
+        {
+          "filename": "asset-247f529b5b-gs-mother-child-pictures-107.png",
+          "hash": "247f529b5b493d772bc778e1a73b4e01e3308b4f0cc8f1febdb5c5c69d86c564",
+          "size": 716043,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-mother-child_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-saint-staff-pictures",
+      "name": "gs saint staff pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of an anonymous bearded saint in a long robe with a thick staff held close to the body and a book, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0be6006662-gs-saint-staff-pictures-100.png",
+          "hash": "0be6006662dcfb181e571762a0c25a41155af8977b05ab42e081291148dc4279",
+          "size": 1142131,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-saint-staff_100.png"
+        },
+        {
+          "filename": "asset-30d2d8d94a-gs-saint-staff-pictures-107.png",
+          "hash": "30d2d8d94a193db92d7c23fb48afe123edcda3f0407bb7753b869fbc8b68bc23",
+          "size": 661306,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-saint-staff_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-soldier-pictures",
+      "name": "gs soldier pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze war memorial statue of an anonymous infantry soldier of about 1916 in a long greatcoat and simple round helmet, standing at rest with both hands on the barrel of a rifle whose butt is on the ground, on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-07d2fa5321-gs-soldier-pictures-100.png",
+          "hash": "07d2fa53217d9f82a8128055d92d0221ba96195cd8ebc564a83a9d988278adc6",
+          "size": 1104865,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-soldier_100.png"
+        },
+        {
+          "filename": "asset-9912a9b967-gs-soldier-pictures-107.png",
+          "hash": "9912a9b96769aa4b19ce2010299ff4f1d69e56de99c647552938d5ae80e73d2a",
+          "size": 811859,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-soldier_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-draped-pictures",
+      "name": "gs woman draped pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "white marble allegorical statue of a standing woman in a long classical draped robe, holding a small wreath in front of her, hair pinned up, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-032943698c-gs-woman-draped-pictures-100.png",
+          "hash": "032943698c358543df80110be5d0c35fdbbe948406b02e758a7d0c20030d39c4",
+          "size": 967113,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-draped_100.png"
+        },
+        {
+          "filename": "asset-a292ad3879-gs-woman-draped-pictures-107.png",
+          "hash": "a292ad38797ee3cbc109bf3fce41cfa8fe359ddce48f8c01d90b5c27a978de8b",
+          "size": 601217,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-draped_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-modern-pictures",
+      "name": "gs woman modern pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous early twentieth century woman in a long skirt, jacket and short hair, holding a book in both hands, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-89dcd5383e-gs-woman-modern-pictures-100.png",
+          "hash": "89dcd5383e8e5777f3b37b75f9397ca57e81d382a22873d49801614bdcf9c8d9",
+          "size": 1076038,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-modern_100.png"
+        },
+        {
+          "filename": "asset-96fcd40e84-gs-woman-modern-pictures-107.png",
+          "hash": "96fcd40e84bbf274a1a9b7e64abb3fe4b6878c6aa4b5e2f98f4b6687301bebae",
+          "size": 705085,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-modern_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-republic-pictures",
+      "name": "gs woman republic pictures",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+      "type": "2d",
+      "subtype": "painting",
+      "isAi": true,
+      "aiPrompt": "bronze allegorical public monument of a standing woman in a long classical robe and sturdy laurel crown, one hand resting on an upright stone tablet, the other holding a laurel branch against her chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "flux-generic-statues",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-606a64a59f-gs-woman-republic-pictures-100.png",
+          "hash": "606a64a59f0c5c98088810bc1c8cf1013fd7b6f88e0fa91c9ac8bcedabdd7a82",
+          "size": 959582,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-republic_100.png"
+        },
+        {
+          "filename": "asset-2a3c64be22-gs-woman-republic-pictures-107.png",
+          "hash": "2a3c64be22a856b51190110b22c2b316b37c0d06b7f07d9f0877e9a289ab1f26",
+          "size": 636307,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "gs-woman-republic_107.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-generic-statues",
+          "snapshot": "2026-12-24"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-beard-raw",
+      "name": "gs bust beard raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous nineteenth century man with a full beard, coat collar and cravat, shoulders cut off neatly, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2caea7b81c-gs-bust-beard-raw-p-huny-1234.glb",
+          "hash": "2caea7b81ce0b53fb6de8cc5ae5f003cb6b38ae5b0ae4c036203a8a4ca7143c5",
+          "size": 4504180,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-beard-huny-1234.glb"
+        },
+        {
+          "filename": "asset-e0d69c0a57-gs-bust-beard-raw-p-huny-solid.glb",
+          "hash": "e0d69c0a57205b533cbb68d39a6d752e5db2c6a9103119d596d559a5fc7555b7",
+          "size": 7200968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-beard-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-moustache-raw",
+      "name": "gs bust moustache raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble portrait bust of an invented, anonymous man with a thick moustache and short parted hair, high collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7d76a75fe5-gs-bust-moustache-raw-p-huny-1234.glb",
+          "hash": "7d76a75fe56bd641ac76a8b5e70a1c04d9652a77fef42b7c09e1899f55215677",
+          "size": 5806132,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-moustache-huny-1234.glb"
+        },
+        {
+          "filename": "asset-1b194ae86d-gs-bust-moustache-raw-p-huny-solid.glb",
+          "hash": "1b194ae86db8a06fbf28b3a041218cdbc93e23a57a164a7b3006585733b58638",
+          "size": 7200968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-moustache-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-old-raw",
+      "name": "gs bust old raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous clean-shaven old man with a high forehead and swept back hair, open shirt collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-95ba733389-gs-bust-old-raw-p-huny-1234.glb",
+          "hash": "95ba733389babbc0b9b935f840ebaf6d1d3aab3834884fdb1fad9fc8920d128a",
+          "size": 4294864,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-old-huny-1234.glb"
+        },
+        {
+          "filename": "asset-e5c6a7a272-gs-bust-old-raw-p-huny-solid.glb",
+          "hash": "e5c6a7a272ec3f5be786334c798f028fb1b82ac918dcbda3cee2bd4b11d92e6a",
+          "size": 7200964,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-old-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-woman-raw",
+      "name": "gs bust woman raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous woman of about 1900, hair in a bun, high lace collar, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e96c3128b4-gs-bust-woman-raw-p-huny-1234.glb",
+          "hash": "e96c3128b41ac14923e71d05dabd8fbce6627dec2ecf2fd70a728fe382fb6f4a",
+          "size": 4093972,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-woman-huny-1234.glb"
+        },
+        {
+          "filename": "asset-dd043452ae-gs-bust-woman-raw-p-huny-solid.glb",
+          "hash": "dd043452aecdab257c5acaba0dae77add0eeedd40c1264b9294c3cc7d5bf74c1",
+          "size": 7200968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-bust-woman-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-child-hoop-raw",
+      "name": "gs child hoop raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze park statue of a child in a nineteenth century coat, short trousers and cap, standing with a small toy boat under one arm, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b5399a44af-gs-child-hoop-raw-p-huny-1234.glb",
+          "hash": "b5399a44af8df1a8b222ace0af6f300dab3ef25e262ce2181d20709f5828827f",
+          "size": 3108712,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-child-hoop-huny-1234.glb"
+        },
+        {
+          "filename": "asset-8043975536-gs-child-hoop-raw-p-huny-solid.glb",
+          "hash": "80439755366ecebf88fc73d3aeaa945fa806bc690f4d172b3699ee35bf07e07d",
+          "size": 6640468,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-child-hoop-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-equestrian-raw",
+      "name": "gs equestrian raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze equestrian monument of an invented, anonymous rider in a cloak on a calmly standing horse, all four thick legs on the ground, reins in his hand, no sword, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-009798c0e8-gs-equestrian-raw-p-huny-1234.glb",
+          "hash": "009798c0e8395cf3a73ab95fabe6f9bc4c187faf90555210ae784b1bdd942722",
+          "size": 5345640,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-equestrian-huny-1234.glb"
+        },
+        {
+          "filename": "asset-6b0ee59ccf-gs-equestrian-raw-p-huny-solid.glb",
+          "hash": "6b0ee59ccf98755449ebec365e83ff8cee156fc32ed436a1893725e7c87452ba",
+          "size": 7200724,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-equestrian-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-group-two-raw",
+      "name": "gs group two raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble sculpture group of two standing robed women side by side, shoulders touching, holding one garland together, classical garden sculpture, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-63f78a8cce-gs-group-two-raw-p-huny-1234.glb",
+          "hash": "63f78a8cce0b7abcb9977f77f9ea24386ed00584de7351c525cc848a95679775",
+          "size": 5862228,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-group-two-huny-1234.glb"
+        },
+        {
+          "filename": "asset-264f39f7f3-gs-group-two-raw-p-huny-solid.glb",
+          "hash": "264f39f7f31d98344365460f2718442251d06dac5bfc9e88cdc8574814855057",
+          "size": 7200872,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-group-two-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-cloak-raw",
+      "name": "gs man cloak raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble statue of an invented, anonymous scholar in a long heavy cloak falling to the feet, holding a closed book against his chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8e88470c25-gs-man-cloak-raw-p-huny-1234.glb",
+          "hash": "8e88470c252ec3f7c2a677bf0c6948dd6f12a4b27501e17a54bca256b9537eab",
+          "size": 3850684,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-cloak-huny-1234.glb"
+        },
+        {
+          "filename": "asset-a775718bf5-gs-man-cloak-raw-p-huny-solid.glb",
+          "hash": "a775718bf589f1f3846d867c41797d0b516b747867d4cae281db0839e9d97eb3",
+          "size": 7200920,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-cloak-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-coat-raw",
+      "name": "gs man coat raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "nineteenth century bronze public monument statue of an invented, anonymous middle-aged man standing in a long frock coat, one hand on his lapel, the other holding a rolled paper against his side, legs together, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e7d8f82485-gs-man-coat-raw-p-huny-1234.glb",
+          "hash": "e7d8f82485c37a2ae393395053ec50c73cdc7a6dc9af2a356c9d061720cc6aae",
+          "size": 3004720,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-coat-huny-1234.glb"
+        },
+        {
+          "filename": "asset-7a54e4c850-gs-man-coat-raw-p-huny-solid.glb",
+          "hash": "7a54e4c85055ec015988da8b122242ab5ad261a9eca9326aa3a7acce16942fb0",
+          "size": 6074452,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-coat-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-modern-raw",
+      "name": "gs man modern raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous twentieth century man in a plain suit with an overcoat, hands in the coat pockets, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b62276254d-gs-man-modern-raw-p-huny-1234.glb",
+          "hash": "b62276254d8a3e1a72586d1dcb08dc37bb0c25e193dcf5934619138223153193",
+          "size": 2858336,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-modern-huny-1234.glb"
+        },
+        {
+          "filename": "asset-c7bb6fdd53-gs-man-modern-raw-p-huny-solid.glb",
+          "hash": "c7bb6fdd53e722ca8e8df131c588d5ee109a513182e32a91649b45a9dc882b2b",
+          "size": 5929304,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-modern-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-officer-raw",
+      "name": "gs man officer raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze monument statue of an invented, anonymous nineteenth century officer in a plain long tunic and boots, bare head, both hands resting on the hilt of a sabre that stands before him, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8316349195-gs-man-officer-raw-p-huny-1234.glb",
+          "hash": "8316349195bd758eb711624d77424d09cb23cf27f8c71bae1aa2f3e9d6cfe2c7",
+          "size": 3075796,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-officer-huny-1234.glb"
+        },
+        {
+          "filename": "asset-785b1e5de7-gs-man-officer-raw-p-huny-solid.glb",
+          "hash": "785b1e5de715084fe500038bab31927d8b3c82672e9d3c31d01775b9dff9f12f",
+          "size": 6324436,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-officer-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-orator-raw",
+      "name": "gs man orator raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public monument statue of an invented, anonymous statesman in a buttoned coat with a cape over one shoulder, one arm folded, standing beside a short stone pillar he leans on, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9dfd6c467d-gs-man-orator-raw-p-huny-1234.glb",
+          "hash": "9dfd6c467d813f304ec4464b6eb4c48b23bcf3139e76768c699fba3becac2940",
+          "size": 4082008,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-orator-huny-1234.glb"
+        },
+        {
+          "filename": "asset-ad7e10a8b4-gs-man-orator-raw-p-huny-solid.glb",
+          "hash": "ad7e10a8b4e0226cb24ea67be74d0eea82de0bc7775cd05c0c9153442e92a7ad",
+          "size": 6935720,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-orator-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-seated-raw",
+      "name": "gs man seated raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble monument statue of an invented, anonymous old man in a robe seated in a solid armchair, hands on the armrests, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-926b890223-gs-man-seated-raw-p-huny-1234.glb",
+          "hash": "926b8902236986e6996afffff6ccec193bbaed1ab271c21005f4acd1e8c51424",
+          "size": 7374052,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-seated-huny-1234.glb"
+        },
+        {
+          "filename": "asset-c485eeedc7-gs-man-seated-raw-p-huny-solid.glb",
+          "hash": "c485eeedc75e769c75068f4e86bdf783fab32cc27a0b191f7994fe7db8d043f0",
+          "size": 7200968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-man-seated-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-mother-child-raw",
+      "name": "gs mother child raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of a standing robed and veiled mother holding a small clothed child on her arm, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f8fcfd00df-gs-mother-child-raw-p-huny-1234.glb",
+          "hash": "f8fcfd00dff4473c4c7bea9a11f8e70fb4de05aeb8c44bc13766c416f70fda49",
+          "size": 2859040,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-mother-child-huny-1234.glb"
+        },
+        {
+          "filename": "asset-2e0ea6cb11-gs-mother-child-raw-p-huny-solid.glb",
+          "hash": "2e0ea6cb112781abfb846b4a49cf4973650417c6dfb96cb841cc41fcef9afd89",
+          "size": 5961704,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-mother-child-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-saint-staff-raw",
+      "name": "gs saint staff raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of an anonymous bearded saint in a long robe with a thick staff held close to the body and a book, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e793c49d25-gs-saint-staff-raw-p-huny-1234.glb",
+          "hash": "e793c49d25050f6aa4a42cdf5c75a2e5603bf39afa68b45aec3b10c284d176c9",
+          "size": 3533196,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-saint-staff-huny-1234.glb"
+        },
+        {
+          "filename": "asset-373cbf1509-gs-saint-staff-raw-p-huny-solid.glb",
+          "hash": "373cbf150911a22d3036b84dfa29ea40e91a1c664337f4b51f2afaa36146f59d",
+          "size": 7200916,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-saint-staff-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-soldier-raw",
+      "name": "gs soldier raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze war memorial statue of an anonymous infantry soldier of about 1916 in a long greatcoat and simple round helmet, standing at rest with both hands on the barrel of a rifle whose butt is on the ground, on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1924f39708-gs-soldier-raw-p-huny-1234.glb",
+          "hash": "1924f39708f71ef3e0c97b867961e8ee9865dafa6cb66bf8901c957a8c9de729",
+          "size": 3481224,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-soldier-huny-1234.glb"
+        },
+        {
+          "filename": "asset-50a117fad2-gs-soldier-raw-p-huny-solid.glb",
+          "hash": "50a117fad23dc7ae8a6e4c6cb19757ad7d20866a32db489b8bf2aa91be8dd988",
+          "size": 6867892,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-soldier-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-draped-raw",
+      "name": "gs woman draped raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble allegorical statue of a standing woman in a long classical draped robe, holding a small wreath in front of her, hair pinned up, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8882fc7815-gs-woman-draped-raw-p-huny-1234.glb",
+          "hash": "8882fc7815f1db0e7ccab7d3a79c737be5e89e72f8714d445e0ecfeeca8ad022",
+          "size": 3351592,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-draped-huny-1234.glb"
+        },
+        {
+          "filename": "asset-0c0e0ebba5-gs-woman-draped-raw-p-huny-solid.glb",
+          "hash": "0c0e0ebba50139d8e2d29015ee49df24f49d5ae62e23e8f6f38f09b34fce707f",
+          "size": 6101288,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-draped-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-modern-raw",
+      "name": "gs woman modern raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous early twentieth century woman in a long skirt, jacket and short hair, holding a book in both hands, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8f74bf46a2-gs-woman-modern-raw-p-huny-1234.glb",
+          "hash": "8f74bf46a250ff8bb9fa921a151a5fa59b55b8fce1d57d851389444a60e41531",
+          "size": 2731200,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-modern-huny-1234.glb"
+        },
+        {
+          "filename": "asset-5f28cfc821-gs-woman-modern-raw-p-huny-solid.glb",
+          "hash": "5f28cfc821fea5a07c3db4316f7e2bf21dd296dd3f3007abdf38f2c88cceccd8",
+          "size": 5717480,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-modern-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-republic-raw",
+      "name": "gs woman republic raw",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Hunyuan3D 2.1",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze allegorical public monument of a standing woman in a long classical robe and sturdy laurel crown, one hand resting on an upright stone tablet, the other holding a laurel branch against her chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "hunyuan-generic-statues-raw",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4233757869-gs-woman-republic-raw-p-huny-1234.glb",
+          "hash": "42337578698e824f12f175747fdffa41d66192590c83ee4813c180744e2f7552",
+          "size": 2915280,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-republic-huny-1234.glb"
+        },
+        {
+          "filename": "asset-c0f0f2309c-gs-woman-republic-raw-p-huny-solid.glb",
+          "hash": "c0f0f2309c4384162d2f21f94c729da45e48e0b9f56e1dda399f0a8f260421cb",
+          "size": 6050024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "p-gs-woman-republic-huny-solid.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "hunyuan-generic-statues-raw",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bear-made",
+      "name": "gs bear made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-03fe209aaa-gs-bear-made-lod0.glb",
+          "hash": "03fe209aaa46479b156143eafd091cca9966f56558f50760000064e3d8405b02",
+          "size": 159644,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bear/gs-bear.lod0.glb"
+        },
+        {
+          "filename": "asset-3c44ad2fda-gs-bear-made-lod1.glb",
+          "hash": "3c44ad2fda7d45b8a19b675a58dcdcbebbe5a513e566bba93028cc8da1b74dc3",
+          "size": 48748,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bear/gs-bear.lod1.glb"
+        },
+        {
+          "filename": "asset-3556e1bb0c-gs-bear-made-lod2.glb",
+          "hash": "3556e1bb0cc65de9baa3f392544be9859322c3ae9cdd40775d8a006b17fd0082",
+          "size": 17904,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bear/gs-bear.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-boar-made",
+      "name": "gs boar made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f934af6aed-gs-boar-made-lod0.glb",
+          "hash": "f934af6aed9f728a976d17e68a775d6bbbafe67e4e4d978e48a571f1939b7e21",
+          "size": 152804,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-boar/gs-boar.lod0.glb"
+        },
+        {
+          "filename": "asset-2a675d2553-gs-boar-made-lod1.glb",
+          "hash": "2a675d2553dabaaac5c876fca1f93bf988e3408e8f89ad13d0e1f14ef0dc6a88",
+          "size": 45424,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-boar/gs-boar.lod1.glb"
+        },
+        {
+          "filename": "asset-95e6882f14-gs-boar-made-lod2.glb",
+          "hash": "95e6882f145306337a0ef6eef0c61b94d791059058b729750b11b30cf6cdb428",
+          "size": 16072,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-boar/gs-boar.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-boy-fish-made",
+      "name": "gs boy fish made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-522b4bca8c-gs-boy-fish-made-lod0.glb",
+          "hash": "522b4bca8c353228c2ee9e15c509695f866061e63565ec4903a76582fd4cae38",
+          "size": 178972,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-boy-fish/gs-boy-fish.lod0.glb"
+        },
+        {
+          "filename": "asset-93b3cdf5aa-gs-boy-fish-made-lod1.glb",
+          "hash": "93b3cdf5aa4e85835b1b68c5347947cb3b82a2088dc3212672bf77c191aad380",
+          "size": 53464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-boy-fish/gs-boy-fish.lod1.glb"
+        },
+        {
+          "filename": "asset-c5b90ab7cf-gs-boy-fish-made-lod2.glb",
+          "hash": "c5b90ab7cf4d2197e9789d7a79604234ccab72672c8be28699c061e5b13da9d6",
+          "size": 19164,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-boy-fish/gs-boy-fish.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-beard-made",
+      "name": "gs bust beard made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous nineteenth century man with a full beard, coat collar and cravat, shoulders cut off neatly, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7714db6b50-gs-bust-beard-made-lod0.glb",
+          "hash": "7714db6b5015cb58028793ed2f93ffe6ecf0001848ff975fb9333fd890d36e95",
+          "size": 161260,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-beard/gs-bust-beard.lod0.glb"
+        },
+        {
+          "filename": "asset-4f769ce9ec-gs-bust-beard-made-lod1.glb",
+          "hash": "4f769ce9ec961e561ebc07d062db43da2a79078749454d9946756f2d633a87eb",
+          "size": 48524,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-beard/gs-bust-beard.lod1.glb"
+        },
+        {
+          "filename": "asset-59a98bc756-gs-bust-beard-made-lod2.glb",
+          "hash": "59a98bc756658925355508928d14f61836acba14f8c5548a8480a0a31f630fca",
+          "size": 16824,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-beard/gs-bust-beard.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-lady-made",
+      "name": "gs bust lady made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-320d5c7907-gs-bust-lady-made-lod0.glb",
+          "hash": "320d5c79078376b6ffce92b497748514d5d30c276ea8a35e46949b051fb36941",
+          "size": 181796,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-lady/gs-bust-lady.lod0.glb"
+        },
+        {
+          "filename": "asset-d3a5a8a164-gs-bust-lady-made-lod1.glb",
+          "hash": "d3a5a8a164e05804a847eb2eaa6bad282c36a82704f729873245bdf1c8e5c212",
+          "size": 51656,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-lady/gs-bust-lady.lod1.glb"
+        },
+        {
+          "filename": "asset-5a49bd0aa9-gs-bust-lady-made-lod2.glb",
+          "hash": "5a49bd0aa9c9855c0fa4c911a8a8ed8e9994fd963b874f44c5d8182d489490ca",
+          "size": 17748,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-lady/gs-bust-lady.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-moustache-made",
+      "name": "gs bust moustache made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble portrait bust of an invented, anonymous man with a thick moustache and short parted hair, high collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-08f711d3db-gs-bust-moustache-made-lod0.glb",
+          "hash": "08f711d3dbb31b9ff288874b8a97403a64bf7d9dfa9a1028bfb52d97523004c4",
+          "size": 167348,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-moustache/gs-bust-moustache.lod0.glb"
+        },
+        {
+          "filename": "asset-c3b61a760f-gs-bust-moustache-made-lod1.glb",
+          "hash": "c3b61a760fdcbe33c0bfd5917d1b7543755870675cb7b851b86d36ad4f6cf17f",
+          "size": 47544,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-moustache/gs-bust-moustache.lod1.glb"
+        },
+        {
+          "filename": "asset-9ceebdcad7-gs-bust-moustache-made-lod2.glb",
+          "hash": "9ceebdcad76748f81087e4a3a424862eeee121e716911f325a8e793a90aeba14",
+          "size": 17424,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-moustache/gs-bust-moustache.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-old-made",
+      "name": "gs bust old made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous clean-shaven old man with a high forehead and swept back hair, open shirt collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c60e7a0640-gs-bust-old-made-lod0.glb",
+          "hash": "c60e7a064053ff7f3aa9c09059279eb94b3366098b2fa0b0ac071ed2fa1ab1e8",
+          "size": 160568,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-old/gs-bust-old.lod0.glb"
+        },
+        {
+          "filename": "asset-be3099a0fb-gs-bust-old-made-lod1.glb",
+          "hash": "be3099a0fb02e62ac2daa80d84acb37134b3f35bc21a93e7c89e2c3831d764a7",
+          "size": 47560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-old/gs-bust-old.lod1.glb"
+        },
+        {
+          "filename": "asset-122631db21-gs-bust-old-made-lod2.glb",
+          "hash": "122631db21b2b65e0a574e18e9d923cdb0621b72d61a05165c7b5b03e010883a",
+          "size": 16216,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-old/gs-bust-old.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-roman-made",
+      "name": "gs bust roman made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d86ddf9f99-gs-bust-roman-made-lod0.glb",
+          "hash": "d86ddf9f99acbe4c4d2eb30c6415f1153b24b169c8dafe7326c2f2bf2e41428b",
+          "size": 172464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-roman/gs-bust-roman.lod0.glb"
+        },
+        {
+          "filename": "asset-f8367c9faa-gs-bust-roman-made-lod1.glb",
+          "hash": "f8367c9faae233efd51d9dcf6cbeac55de6a904f90437a26a459e5ea744d9704",
+          "size": 48808,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-roman/gs-bust-roman.lod1.glb"
+        },
+        {
+          "filename": "asset-e1a8b778ab-gs-bust-roman-made-lod2.glb",
+          "hash": "e1a8b778ab033d68b99a27ddd90829c219daf710ae47a63baf8c1b4b575b964d",
+          "size": 17000,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-roman/gs-bust-roman.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-woman-made",
+      "name": "gs bust woman made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze portrait bust of an invented, anonymous woman of about 1900, hair in a bun, high lace collar, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9f763a81c6-gs-bust-woman-made-lod0.glb",
+          "hash": "9f763a81c63b493eca788a77cfbb265c91a28e09b9b9c7c3acd55266f8b1c259",
+          "size": 173612,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-bust-woman/gs-bust-woman.lod0.glb"
+        },
+        {
+          "filename": "asset-362ba1ad56-gs-bust-woman-made-lod1.glb",
+          "hash": "362ba1ad56983f556afa8de8df6e54c51bf5c0f8d72a9c88a63a68b5c2db7c9b",
+          "size": 52192,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-bust-woman/gs-bust-woman.lod1.glb"
+        },
+        {
+          "filename": "asset-bc47a3658a-gs-bust-woman-made-lod2.glb",
+          "hash": "bc47a3658a0d5162208fdf80fdaeccc733c167d19d56d6e8ddf17aebef1e6f4c",
+          "size": 17868,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-bust-woman/gs-bust-woman.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-child-hoop-made",
+      "name": "gs child hoop made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze park statue of a child in a nineteenth century coat, short trousers and cap, standing with a small toy boat under one arm, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6f10039e03-gs-child-hoop-made-lod0.glb",
+          "hash": "6f10039e0342be9a8074e368420acf7f3e7694200c7360a28fa8c8b3dcef7899",
+          "size": 206132,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-child-hoop/gs-child-hoop.lod0.glb"
+        },
+        {
+          "filename": "asset-34b5d281b7-gs-child-hoop-made-lod1.glb",
+          "hash": "34b5d281b77943941084c9bff79d0ce00b52cbae82b99ea2b08abf680c8e26b8",
+          "size": 58560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-child-hoop/gs-child-hoop.lod1.glb"
+        },
+        {
+          "filename": "asset-582f09e06b-gs-child-hoop-made-lod2.glb",
+          "hash": "582f09e06b97c5081cf7a7a4722ef34a3c15fd79f879d1da7daaa26bb1e73cf5",
+          "size": 20444,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-child-hoop/gs-child-hoop.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-dog-made",
+      "name": "gs dog made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered stone garden statue of a sitting hound on a low plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cd3fe97aa6-gs-dog-made-lod0.glb",
+          "hash": "cd3fe97aa62ce515137d9df5986541ed5a85198f1d35990c8ba3c7ddd1fb3492",
+          "size": 150560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-dog/gs-dog.lod0.glb"
+        },
+        {
+          "filename": "asset-f40a7711c4-gs-dog-made-lod1.glb",
+          "hash": "f40a7711c4bc5ed1f92543be04d6c94ebf7e297bc342fedbe944c5aed4fd094b",
+          "size": 44852,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-dog/gs-dog.lod1.glb"
+        },
+        {
+          "filename": "asset-ae27b0fe77-gs-dog-made-lod2.glb",
+          "hash": "ae27b0fe7722558813cecd9f36b7f0066b9428b6c43dc7e740390132db416e5e",
+          "size": 16784,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-dog/gs-dog.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-dolphin-made",
+      "name": "gs dolphin made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3a1210828b-gs-dolphin-made-lod0.glb",
+          "hash": "3a1210828b16681b253015f5557568dc7147166f2091d5f3cae9d994249a52d9",
+          "size": 152024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-dolphin/gs-dolphin.lod0.glb"
+        },
+        {
+          "filename": "asset-5f95478ac5-gs-dolphin-made-lod1.glb",
+          "hash": "5f95478ac528fae468e4fb96da22ca918536c040edcc7b005030b6946ef2b4de",
+          "size": 44828,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-dolphin/gs-dolphin.lod1.glb"
+        },
+        {
+          "filename": "asset-c7dcad5936-gs-dolphin-made-lod2.glb",
+          "hash": "c7dcad5936757e9617b1785c02cded0ab5cbbfc2a70c130d910eabb053e3f2fd",
+          "size": 15748,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-dolphin/gs-dolphin.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-equestrian-made",
+      "name": "gs equestrian made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze equestrian monument of an invented, anonymous rider in a cloak on a calmly standing horse, all four thick legs on the ground, reins in his hand, no sword, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e200821c59-gs-equestrian-made-lod0.glb",
+          "hash": "e200821c595a3af485f992e18bbcf8ef2244b70749a5082ae9d1a378e1591c54",
+          "size": 231152,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-equestrian/gs-equestrian.lod0.glb"
+        },
+        {
+          "filename": "asset-696c56a155-gs-equestrian-made-lod1.glb",
+          "hash": "696c56a1552329843d5926df1799054c6511138e4c3fc8f7b4d77b3fc04ab88a",
+          "size": 67464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-equestrian/gs-equestrian.lod1.glb"
+        },
+        {
+          "filename": "asset-6fed1a1dc5-gs-equestrian-made-lod2.glb",
+          "hash": "6fed1a1dc52a12b6d43455ef161c0fdead8eb703c4f4fa6113cec978550c8be7",
+          "size": 26064,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-equestrian/gs-equestrian.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-gardener-made",
+      "name": "gs gardener made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered stone statue of an eighteenth century gardener in coat and hat leaning on a thick spade, small base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-06a6662ffb-gs-gardener-made-lod0.glb",
+          "hash": "06a6662ffbf327e26704d52a123db1d9c6510b4242a87184e55860a89f652bbb",
+          "size": 196740,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-gardener/gs-gardener.lod0.glb"
+        },
+        {
+          "filename": "asset-a4b051f09d-gs-gardener-made-lod1.glb",
+          "hash": "a4b051f09dbc51ae2c455d8d3f0e2ed7659f4259a65c9bc45c03b57b9a5b5220",
+          "size": 56792,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-gardener/gs-gardener.lod1.glb"
+        },
+        {
+          "filename": "asset-61f7f48541-gs-gardener-made-lod2.glb",
+          "hash": "61f7f48541fdb68a6923e38147eb1d33f35eddfa662b0abfda95dc9106b97008",
+          "size": 20464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-gardener/gs-gardener.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-girl-reading-made",
+      "name": "gs girl reading made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e5c23c085a-gs-girl-reading-made-lod0.glb",
+          "hash": "e5c23c085ac2929c25ff276090c857b156c975e8fe722af8ca2e91d3304a6803",
+          "size": 170596,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-girl-reading/gs-girl-reading.lod0.glb"
+        },
+        {
+          "filename": "asset-9a4f85b8ed-gs-girl-reading-made-lod1.glb",
+          "hash": "9a4f85b8ed11d2bbe9b3984e32a827aefd9ea2f34010eac88784b59bd1defd42",
+          "size": 49768,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-girl-reading/gs-girl-reading.lod1.glb"
+        },
+        {
+          "filename": "asset-164ed7f39b-gs-girl-reading-made-lod2.glb",
+          "hash": "164ed7f39ba95a6fcddbe34c9a2974432499a57dbe40163be8af02f181976322",
+          "size": 17648,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-girl-reading/gs-girl-reading.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-group-two-made",
+      "name": "gs group two made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble sculpture group of two standing robed women side by side, shoulders touching, holding one garland together, classical garden sculpture, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3faa499601-gs-group-two-made-lod0.glb",
+          "hash": "3faa4996010c3159cd55519716d9a8bae5e8ed2ce05b4e8bcf808fc8dec86e3a",
+          "size": 222956,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-group-two/gs-group-two.lod0.glb"
+        },
+        {
+          "filename": "asset-14db3059da-gs-group-two-made-lod1.glb",
+          "hash": "14db3059daf8a7bd667c96ec5b67ad5e1867f854e8bda2ced38b7921d14ce750",
+          "size": 61008,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-group-two/gs-group-two.lod1.glb"
+        },
+        {
+          "filename": "asset-9301525e9b-gs-group-two-made-lod2.glb",
+          "hash": "9301525e9bcd74404c09a6bbc397932f64f36f84f06b4272c277876b9ac5788c",
+          "size": 22192,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-group-two/gs-group-two.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-heron-made",
+      "name": "gs heron made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze garden sculpture of a heron, thick sturdy legs merged with a clump of reeds on a round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5d0e8bb581-gs-heron-made-lod0.glb",
+          "hash": "5d0e8bb581aa4aee5af95f30dcc1ef55140814d81f55dea37df55624600ffbfd",
+          "size": 174124,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-heron/gs-heron.lod0.glb"
+        },
+        {
+          "filename": "asset-0f63a52afc-gs-heron-made-lod1.glb",
+          "hash": "0f63a52afc4b5ea920dcdd81ef91e0c63ef1618f037cc70457390fa7d8013d73",
+          "size": 56472,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-heron/gs-heron.lod1.glb"
+        },
+        {
+          "filename": "asset-9af9edd7a7-gs-heron-made-lod2.glb",
+          "hash": "9af9edd7a7e3a37d18a2339259947ffc36ef88f992d494f4c5a41d9ddbe59481",
+          "size": 21740,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-heron/gs-heron.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-lion-lying-made",
+      "name": "gs lion lying made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered stone garden statue of a lion lying down on a low rectangular plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-051a6a8418-gs-lion-lying-made-lod0.glb",
+          "hash": "051a6a84189b9af5b678844bacb0016434e9ef8699667b656748abd5e6dcc8f8",
+          "size": 152324,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-lion-lying/gs-lion-lying.lod0.glb"
+        },
+        {
+          "filename": "asset-c2a490b3a2-gs-lion-lying-made-lod1.glb",
+          "hash": "c2a490b3a233eaf248f0feb23578f6870387939a02e473105b2e1c6a44ec3c2a",
+          "size": 46508,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-lion-lying/gs-lion-lying.lod1.glb"
+        },
+        {
+          "filename": "asset-07fd10b23c-gs-lion-lying-made-lod2.glb",
+          "hash": "07fd10b23caa4656e61d58df2ee7b91c3ed431d8b16aff5ab37d945bb7f6c4cf",
+          "size": 15212,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-lion-lying/gs-lion-lying.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-lion-sitting-made",
+      "name": "gs lion sitting made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered stone garden statue of a sitting lion, on a low plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ee09e683a3-gs-lion-sitting-made-lod0.glb",
+          "hash": "ee09e683a33100083334af8c8ec76b45980e2141fafa50240a589ea112c7eeff",
+          "size": 164832,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-lion-sitting/gs-lion-sitting.lod0.glb"
+        },
+        {
+          "filename": "asset-647dfada43-gs-lion-sitting-made-lod1.glb",
+          "hash": "647dfada43bb2fa4b750291bbb7f5dc45ff924a733a9918a79a48eca65011624",
+          "size": 47560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-lion-sitting/gs-lion-sitting.lod1.glb"
+        },
+        {
+          "filename": "asset-f6b2f83d5a-gs-lion-sitting-made-lod2.glb",
+          "hash": "f6b2f83d5a3a2e4e34beb22a4395bdb60efa6553af0a738df376f93d8eaba520",
+          "size": 15884,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-lion-sitting/gs-lion-sitting.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-cloak-made",
+      "name": "gs man cloak made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble statue of an invented, anonymous scholar in a long heavy cloak falling to the feet, holding a closed book against his chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-42ba424805-gs-man-cloak-made-lod0.glb",
+          "hash": "42ba424805fe366e2581fce8757a51719acd376e585bd5a1380467fa1a8ccd77",
+          "size": 210096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-cloak/gs-man-cloak.lod0.glb"
+        },
+        {
+          "filename": "asset-036e6b531b-gs-man-cloak-made-lod1.glb",
+          "hash": "036e6b531b5ec6d1b2ba7fcba325b4196b916e55741022f327832f48ad90b80e",
+          "size": 60920,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-cloak/gs-man-cloak.lod1.glb"
+        },
+        {
+          "filename": "asset-df5ef6a641-gs-man-cloak-made-lod2.glb",
+          "hash": "df5ef6a641351cd1770d204db17ea462e764b1f8bc2942d10cecfb273594df59",
+          "size": 21840,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-cloak/gs-man-cloak.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-coat-made",
+      "name": "gs man coat made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "nineteenth century bronze public monument statue of an invented, anonymous middle-aged man standing in a long frock coat, one hand on his lapel, the other holding a rolled paper against his side, legs together, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bdbc48c2c0-gs-man-coat-made-lod0.glb",
+          "hash": "bdbc48c2c05192f2c9c81c060242f926ea053bfbc484b995c4f9d86b3b211cdf",
+          "size": 211836,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-coat/gs-man-coat.lod0.glb"
+        },
+        {
+          "filename": "asset-9e0a2ed086-gs-man-coat-made-lod1.glb",
+          "hash": "9e0a2ed086d2ac483be781b720ecb9905905f5a774b0cf4d6b68019d0603ba9a",
+          "size": 61420,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-coat/gs-man-coat.lod1.glb"
+        },
+        {
+          "filename": "asset-9a0ad0d1dc-gs-man-coat-made-lod2.glb",
+          "hash": "9a0ad0d1dcd97bdc8a8ca340d0e001da0c4ce25b8edb79e053cabd60aaab1170",
+          "size": 21736,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-coat/gs-man-coat.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-modern-made",
+      "name": "gs man modern made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous twentieth century man in a plain suit with an overcoat, hands in the coat pockets, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bfa2f85ef9-gs-man-modern-made-lod0.glb",
+          "hash": "bfa2f85ef9cf054169286a7815658ea1fcdd2eb6062b33cfb84be87c498f1d2a",
+          "size": 203196,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-modern/gs-man-modern.lod0.glb"
+        },
+        {
+          "filename": "asset-939f6a41f6-gs-man-modern-made-lod1.glb",
+          "hash": "939f6a41f68d3fd73147d9c707941b697f8de5e4bde160ba3bb8e199c4bc559f",
+          "size": 60396,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-modern/gs-man-modern.lod1.glb"
+        },
+        {
+          "filename": "asset-7a14b947cd-gs-man-modern-made-lod2.glb",
+          "hash": "7a14b947cded7e68e8b257b347bd6578c0652778d7402fd3ee3ba361d3094fb4",
+          "size": 20536,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-modern/gs-man-modern.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-officer-made",
+      "name": "gs man officer made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze monument statue of an invented, anonymous nineteenth century officer in a plain long tunic and boots, bare head, both hands resting on the hilt of a sabre that stands before him, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-db0cad19f2-gs-man-officer-made-lod0.glb",
+          "hash": "db0cad19f2df7f754864c114800d50a3ff0f3eb3b455432f55719175c4eea77a",
+          "size": 217908,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-officer/gs-man-officer.lod0.glb"
+        },
+        {
+          "filename": "asset-55b3bbad13-gs-man-officer-made-lod1.glb",
+          "hash": "55b3bbad13a4c2574c3c2cf4dee157b25a034d8aeadb32ffbb77a999ed8380eb",
+          "size": 63476,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-officer/gs-man-officer.lod1.glb"
+        },
+        {
+          "filename": "asset-ee5f8618f2-gs-man-officer-made-lod2.glb",
+          "hash": "ee5f8618f219406f45c99de1498b389326b826c84fb4322397caf95c5665a669",
+          "size": 22260,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-officer/gs-man-officer.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-orator-made",
+      "name": "gs man orator made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public monument statue of an invented, anonymous statesman in a buttoned coat with a cape over one shoulder, one arm folded, standing beside a short stone pillar he leans on, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-10cf4cbd9b-gs-man-orator-made-lod0.glb",
+          "hash": "10cf4cbd9b00d8f53fe1a2b77165b5fac5ed46816bd69239a1ab59f5fe5dfa08",
+          "size": 204668,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-orator/gs-man-orator.lod0.glb"
+        },
+        {
+          "filename": "asset-9d7049b14e-gs-man-orator-made-lod1.glb",
+          "hash": "9d7049b14e0948df4b06c4737205a06097cebb88277eb1487b878aa979fb333b",
+          "size": 58660,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-orator/gs-man-orator.lod1.glb"
+        },
+        {
+          "filename": "asset-09d5c84762-gs-man-orator-made-lod2.glb",
+          "hash": "09d5c847629dafa7f2297bd96c844ccda16e50547c3e219c201b39f8430ec961",
+          "size": 20616,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-orator/gs-man-orator.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-man-seated-made",
+      "name": "gs man seated made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble monument statue of an invented, anonymous old man in a robe seated in a solid armchair, hands on the armrests, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2c3606d1ef-gs-man-seated-made-lod0.glb",
+          "hash": "2c3606d1efd97947d6d4c9497afad6154990bd4e28d3ff222fb88778409c1971",
+          "size": 214108,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-man-seated/gs-man-seated.lod0.glb"
+        },
+        {
+          "filename": "asset-03c927673e-gs-man-seated-made-lod1.glb",
+          "hash": "03c927673e9787a06628319cab9f85c180159e3660d732a65d834440629298bd",
+          "size": 61260,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-man-seated/gs-man-seated.lod1.glb"
+        },
+        {
+          "filename": "asset-1b40b163b6-gs-man-seated-made-lod2.glb",
+          "hash": "1b40b163b67eeb44345d235d578d90522fb7d9f7d4e2ebf80b8ff534b55773dd",
+          "size": 21632,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-man-seated/gs-man-seated.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-mother-child-made",
+      "name": "gs mother child made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of a standing robed and veiled mother holding a small clothed child on her arm, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6be966fc7d-gs-mother-child-made-lod0.glb",
+          "hash": "6be966fc7deb6a902b72af7e6ed0ac41c5c4e70d3011dfbe1175a1fc0a7682cd",
+          "size": 201192,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-mother-child/gs-mother-child.lod0.glb"
+        },
+        {
+          "filename": "asset-65aeb87960-gs-mother-child-made-lod1.glb",
+          "hash": "65aeb87960d76ae4a2ebe6f30306a6d265a3f9c8a6ae43f80da9774139d405c1",
+          "size": 60640,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-mother-child/gs-mother-child.lod1.glb"
+        },
+        {
+          "filename": "asset-5367c2a1e2-gs-mother-child-made-lod2.glb",
+          "hash": "5367c2a1e278fb51f7930de27233fec9d0af30602954ec59f834a808dd8bfcde",
+          "size": 19092,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-mother-child/gs-mother-child.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-rooster-made",
+      "name": "gs rooster made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze sculpture of a proud rooster with thick tail feathers on a round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ba4a43cb45-gs-rooster-made-lod0.glb",
+          "hash": "ba4a43cb4530158c9afa112a715dfa363295bc1fbc9904cd0eb8d15a3f65bccb",
+          "size": 143028,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-rooster/gs-rooster.lod0.glb"
+        },
+        {
+          "filename": "asset-5f827e05e5-gs-rooster-made-lod1.glb",
+          "hash": "5f827e05e5fdee7417873b49003c6de688b48a92970edbc85321bb44b352774f",
+          "size": 40608,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-rooster/gs-rooster.lod1.glb"
+        },
+        {
+          "filename": "asset-d61d32274a-gs-rooster-made-lod2.glb",
+          "hash": "d61d32274a3c4cd308c59b44bfff72d116fe3d106e814fc9de3a6de7cc9fdef3",
+          "size": 14524,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-rooster/gs-rooster.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-saint-staff-made",
+      "name": "gs saint staff made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered limestone statue of an anonymous bearded saint in a long robe with a thick staff held close to the body and a book, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-06facdb8c0-gs-saint-staff-made-lod0.glb",
+          "hash": "06facdb8c0912ea2fa2a9e678c6b6837533bf80b351a9bdd163f1bd2a8e7a5b0",
+          "size": 212044,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-saint-staff/gs-saint-staff.lod0.glb"
+        },
+        {
+          "filename": "asset-9bdaad7adc-gs-saint-staff-made-lod1.glb",
+          "hash": "9bdaad7adcc88bcc2ce9efde9cf61c69534253e57e15f4f64c7297bbdbc2f75e",
+          "size": 63780,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-saint-staff/gs-saint-staff.lod1.glb"
+        },
+        {
+          "filename": "asset-8cf3cf83a8-gs-saint-staff-made-lod2.glb",
+          "hash": "8cf3cf83a8d8b2b2cd52614be72462f7e347bb386aa4778145fbe8a9f71d0cdc",
+          "size": 21988,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-saint-staff/gs-saint-staff.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-sealion-made",
+      "name": "gs sealion made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-83a27a8bff-gs-sealion-made-lod0.glb",
+          "hash": "83a27a8bff838254b6fb851116e70830b8f8e9a94f7eb27e35d591a1129ce9df",
+          "size": 121600,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-sealion/gs-sealion.lod0.glb"
+        },
+        {
+          "filename": "asset-fd2b4cd541-gs-sealion-made-lod1.glb",
+          "hash": "fd2b4cd5419913a022d601dd73e0ec3e9af49bdc1c63193930c2fd7814731018",
+          "size": 37256,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-sealion/gs-sealion.lod1.glb"
+        },
+        {
+          "filename": "asset-3dac276048-gs-sealion-made-lod2.glb",
+          "hash": "3dac27604806602a3eef283e84af9e99705226c97fa3122e771afee0a769d93a",
+          "size": 13640,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-sealion/gs-sealion.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-season-autumn-made",
+      "name": "gs season autumn made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-91fb06b46d-gs-season-autumn-made-lod0.glb",
+          "hash": "91fb06b46d4f92525a3e1d5377f3577b5bdd74cae65f9b46674eeceff76ebe6e",
+          "size": 176660,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-season-autumn/gs-season-autumn.lod0.glb"
+        },
+        {
+          "filename": "asset-126fdd921f-gs-season-autumn-made-lod1.glb",
+          "hash": "126fdd921fb5144715b283220c98f85ee67e13b2a1b0a5bb6a0b8d48f1c7f158",
+          "size": 52960,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-season-autumn/gs-season-autumn.lod1.glb"
+        },
+        {
+          "filename": "asset-8a6e3f9e6c-gs-season-autumn-made-lod2.glb",
+          "hash": "8a6e3f9e6ce2018a0fddd27a8a2c28c9553bb8f3501e0e46f4379f16bc7d0095",
+          "size": 16568,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-season-autumn/gs-season-autumn.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-season-spring-made",
+      "name": "gs season spring made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1ec87b1861-gs-season-spring-made-lod0.glb",
+          "hash": "1ec87b1861eca81a5b47fb3ccbd1a9a1d2783897a1e3ad5a58d911059c9debe8",
+          "size": 177092,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-season-spring/gs-season-spring.lod0.glb"
+        },
+        {
+          "filename": "asset-b9681daad6-gs-season-spring-made-lod1.glb",
+          "hash": "b9681daad6cc1dd6001861e7838496d11647c58997c6cadb2a621f50b30c1c68",
+          "size": 51256,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-season-spring/gs-season-spring.lod1.glb"
+        },
+        {
+          "filename": "asset-c86390e40f-gs-season-spring-made-lod2.glb",
+          "hash": "c86390e40fbb4e154baa620c9aeee85752ccaa02f02370e7b770b3a9980b8456",
+          "size": 17108,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-season-spring/gs-season-spring.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-season-summer-made",
+      "name": "gs season summer made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-82bdeaefbc-gs-season-summer-made-lod0.glb",
+          "hash": "82bdeaefbca742b68a02eb2bdd3c9972e7bc607b2465eae5d8e01e11ee1429d0",
+          "size": 180656,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-season-summer/gs-season-summer.lod0.glb"
+        },
+        {
+          "filename": "asset-327a9e32ce-gs-season-summer-made-lod1.glb",
+          "hash": "327a9e32ce0b8de1cf47710164ddb8121924d4f844e7cd26e83eaa017125f472",
+          "size": 54800,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-season-summer/gs-season-summer.lod1.glb"
+        },
+        {
+          "filename": "asset-707856c4ee-gs-season-summer-made-lod2.glb",
+          "hash": "707856c4ee73c1ab5aac49ee6d58beef22ff150165d3adca57abcd7da33975d3",
+          "size": 18900,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-season-summer/gs-season-summer.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-season-winter-made",
+      "name": "gs season winter made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9be9237e5b-gs-season-winter-made-lod0.glb",
+          "hash": "9be9237e5b2e02b480237a203857bb43466b6e9130e4d4f49ea3df9dc243b283",
+          "size": 163152,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-season-winter/gs-season-winter.lod0.glb"
+        },
+        {
+          "filename": "asset-4e44acf581-gs-season-winter-made-lod1.glb",
+          "hash": "4e44acf5814e38b37dbb5aa2f5d7d79117dd7fa8777c3d581c12fe1cdaeb0a58",
+          "size": 47340,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-season-winter/gs-season-winter.lod1.glb"
+        },
+        {
+          "filename": "asset-6986f59bf3-gs-season-winter-made-lod2.glb",
+          "hash": "6986f59bf382b632ebaa7232269d08777d0efd62aa47fb9c6d25c84b1725ee5c",
+          "size": 15880,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-season-winter/gs-season-winter.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-shepherdess-made",
+      "name": "gs shepherdess made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "weathered stone statue of an eighteenth century shepherdess in a wide long skirt with a lamb at her feet, small base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7ab7626655-gs-shepherdess-made-lod0.glb",
+          "hash": "7ab7626655308acc5175645af477d6915dbb58eedbdae41286849ce380e15216",
+          "size": 182352,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-shepherdess/gs-shepherdess.lod0.glb"
+        },
+        {
+          "filename": "asset-5fce6ddb91-gs-shepherdess-made-lod1.glb",
+          "hash": "5fce6ddb91b94eb9a2b20f9ed9393b6bdf34c54c67c57f8cde5323ccaef82104",
+          "size": 50992,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-shepherdess/gs-shepherdess.lod1.glb"
+        },
+        {
+          "filename": "asset-cab85c0ceb-gs-shepherdess-made-lod2.glb",
+          "hash": "cab85c0ceb48d354b10180f739b3b797b31eb7a6662af381e4f42b0af744b097",
+          "size": 18068,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-shepherdess/gs-shepherdess.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-soldier-made",
+      "name": "gs soldier made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze war memorial statue of an anonymous infantry soldier of about 1916 in a long greatcoat and simple round helmet, standing at rest with both hands on the barrel of a rifle whose butt is on the ground, on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7d5d0d5702-gs-soldier-made-lod0.glb",
+          "hash": "7d5d0d57023d83a4387871530842011a3e49027d2b76c6d987c3dc4fe8d050d4",
+          "size": 215552,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-soldier/gs-soldier.lod0.glb"
+        },
+        {
+          "filename": "asset-0ade74f515-gs-soldier-made-lod1.glb",
+          "hash": "0ade74f515ea2812bb49fe3d35d004f5cf38a1a63f8d6a3c2d72fb99fee783d5",
+          "size": 62024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-soldier/gs-soldier.lod1.glb"
+        },
+        {
+          "filename": "asset-e6dcc120b1-gs-soldier-made-lod2.glb",
+          "hash": "e6dcc120b1e388710d226cce988c9765da50bc3d1579e892e254fa0c83646eeb",
+          "size": 22804,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-soldier/gs-soldier.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-stag-made",
+      "name": "gs stag made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7c606f875d-gs-stag-made-lod0.glb",
+          "hash": "7c606f875dcf38fedaf9c0b59c536bc1707a28e81bc543f0b9e62d867d3a38be",
+          "size": 167936,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-stag/gs-stag.lod0.glb"
+        },
+        {
+          "filename": "asset-ccc798daa1-gs-stag-made-lod1.glb",
+          "hash": "ccc798daa103a28d65b87edf16c65ab875b8635e7e39abe0c2e8f0536ba760f5",
+          "size": 48272,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-stag/gs-stag.lod1.glb"
+        },
+        {
+          "filename": "asset-cd475f059c-gs-stag-made-lod2.glb",
+          "hash": "cd475f059c55ea79b2e69666dd2487108f8d4b231c3206bd5c7458e94c0d90c0",
+          "size": 17448,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-stag/gs-stag.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-draped-made",
+      "name": "gs woman draped made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "white marble allegorical statue of a standing woman in a long classical draped robe, holding a small wreath in front of her, hair pinned up, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-864be5c712-gs-woman-draped-made-lod0.glb",
+          "hash": "864be5c712dfcb063619f768435d77f34152fe1e34f51d88178965b106ab6646",
+          "size": 207020,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-woman-draped/gs-woman-draped.lod0.glb"
+        },
+        {
+          "filename": "asset-a56238d5d8-gs-woman-draped-made-lod1.glb",
+          "hash": "a56238d5d8c519a8017f924d4b876a8436ca09d428531b202f05a3000497d960",
+          "size": 58560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-woman-draped/gs-woman-draped.lod1.glb"
+        },
+        {
+          "filename": "asset-79778bcc05-gs-woman-draped-made-lod2.glb",
+          "hash": "79778bcc0520bb01a20babf783892bd601ca7b96f194a97f094cddbf89814e14",
+          "size": 19648,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-woman-draped/gs-woman-draped.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-modern-made",
+      "name": "gs woman modern made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze public statue of an invented, anonymous early twentieth century woman in a long skirt, jacket and short hair, holding a book in both hands, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d3a317fe69-gs-woman-modern-made-lod0.glb",
+          "hash": "d3a317fe69d03c15b36339c215927e9c4173bad2067c34e9efbf9a19539e957f",
+          "size": 204480,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-woman-modern/gs-woman-modern.lod0.glb"
+        },
+        {
+          "filename": "asset-692a2f4c76-gs-woman-modern-made-lod1.glb",
+          "hash": "692a2f4c7633a25e24b75e2f7d69930bec34c9e2873adb9ed43796eb42283922",
+          "size": 58728,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-woman-modern/gs-woman-modern.lod1.glb"
+        },
+        {
+          "filename": "asset-179b460a6e-gs-woman-modern-made-lod2.glb",
+          "hash": "179b460a6e2bf4fece1f02b0d7239804c1f45bf21c4c1eb7ffea0568c20b6364",
+          "size": 20768,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-woman-modern/gs-woman-modern.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-republic-made",
+      "name": "gs woman republic made",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+      "type": "3d",
+      "subtype": "sculpture",
+      "isAi": true,
+      "aiPrompt": "bronze allegorical public monument of a standing woman in a long classical robe and sturdy laurel crown, one hand resting on an upright stone tablet, the other holding a laurel branch against her chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-generic-statues-made",
+        "statue"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bd3ce48867-gs-woman-republic-made-lod0.glb",
+          "hash": "bd3ce48867193c791b1686bc23027f3646c168429e181dd259d0326d8a14f31f",
+          "size": 216268,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 0,
+          "isSource": true,
+          "fileNote": "out/gs-woman-republic/gs-woman-republic.lod0.glb"
+        },
+        {
+          "filename": "asset-7318be1c6f-gs-woman-republic-made-lod1.glb",
+          "hash": "7318be1c6fc54281ef0e25393eeaa8117388210514888e25be13aff24084b0f1",
+          "size": 59592,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 1,
+          "isSource": true,
+          "fileNote": "out/gs-woman-republic/gs-woman-republic.lod1.glb"
+        },
+        {
+          "filename": "asset-efdce19b90-gs-woman-republic-made-lod2.glb",
+          "hash": "efdce19b90e089f4a88e6f8a4aff31539cac4ee795539ca75555f3ccfc70dadf",
+          "size": 19592,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "lod": 2,
+          "isSource": true,
+          "fileNote": "out/gs-woman-republic/gs-woman-republic.lod2.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-generic-statues-made",
+          "snapshot": "2026-12-25"
+        }
+      }
+    }
+  ]
+}

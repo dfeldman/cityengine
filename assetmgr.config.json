@@ -5,6 +5,7 @@
   },
   "publicUrl": "https://pub-32f6f3f21c18414cbeaf4bf0ac34ebe5.r2.dev",
   "repo": "https://github.com/dfeldman/cityengine",
+  "concurrency": 2,
   "assetsDir": "assets",
   "ignoreDirs": [
     "public",

@@ -1,0 +1,1471 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-cars",
+  "description": "Originals the game does not use: Cars by Comrade1280",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-cars"
+  },
+  "assets": [
+    {
+      "id": "generic-civil-service-vehicles-pack",
+      "name": "generic civil service vehicles pack",
+      "downloadDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "sketchfab-civil-service-cars",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b846400afc-generic-civil-service-vehicles-pack.glb",
+          "hash": "b846400afc2e1fab96dada90ef359ba47439fc34c745f9ed24815f7502c1f752",
+          "size": 55961824,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "generic_civil_service_vehicles_pack.glb",
+          "sealedName": "sealed-05facd301e49199c08293aea934dcbcb.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "sketchfab-civil-service-cars",
+          "snapshot": "2026-12-24",
+          "alsoIn": [
+            "cityride-carpacks/generic-civil-service-vehicles-pack"
+          ]
+        }
+      }
+    },
+    {
+      "id": "generic-passenger-car-pack",
+      "name": "generic passenger car pack",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+      "artist": "Comrade1280",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "sketchfab-passenger-cars",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-1d3869f1af-generic-passenger-car-pack.glb",
+          "hash": "1d3869f1afa742a1c401850b2e691cc93ce7255ffd1ff25ebcf1250fcba1add0",
+          "size": 26701140,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "generic_passenger_car_pack.glb",
+          "sealedName": "sealed-cc92bc9dd8c204d74b8e5225dcbbead4.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "sketchfab-passenger-cars",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-carpacks/generic-passenger-car-pack"
+          ]
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car0",
+      "name": "comrade1280 car0",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6d64343c36-comrade1280-car0.raw",
+          "hash": "6d64343c36d2d92ee103978c25efc8fb70f2b0ada57ef13904a7eeec16ea1b62",
+          "size": 725704,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car0.raw",
+          "sealedName": "sealed-c50b5c82ca07e64021862f1efa98d570.bin"
+        },
+        {
+          "filename": "asset-c0ddf00689-comrade1280-car0-0c.img",
+          "hash": "c0ddf006897578ca0a3676429505c443ea99b6432eb2440bd4b70d6e0dda14a6",
+          "size": 1003523,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car0_0c.img",
+          "sealedName": "sealed-828d4f8557e5f4d60013a01054d4aed4.bin"
+        },
+        {
+          "filename": "asset-622b27be94-comrade1280-car0-0r.img",
+          "hash": "622b27be9477eca3daa49f85fba5e2fa38a4e931ee0bc7d48d6328bdbca30a6c",
+          "size": 16425,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car0_0r.img",
+          "sealedName": "sealed-adaa93ab7f771ba649dbdcb353f40c03.bin"
+        },
+        {
+          "filename": "asset-9788b67384-comrade1280-car0-1c.img",
+          "hash": "9788b67384fe4ad80c25505a9962fd8126c9daa9fc4f32ad61d8f466d0da81f6",
+          "size": 1439262,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car0_1c.img",
+          "sealedName": "sealed-af44164798d25554907221ba961d5e82.bin"
+        },
+        {
+          "filename": "asset-3c91c2df62-comrade1280-car0-1r.img",
+          "hash": "3c91c2df62b9aaf49ace44545fc04a75e5097e4a911135874e5951390f00f7fa",
+          "size": 92805,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car0_1r.img",
+          "sealedName": "sealed-9c27f9809b2577661b22777ff3232979.bin"
+        },
+        {
+          "filename": "asset-e0c55a368f-comrade1280-car0-3c.img",
+          "hash": "e0c55a368fd21490c78d9c3f3e49341d5675a22659b06153c7c47e0afe03d6f8",
+          "size": 818702,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car0_3c.img",
+          "sealedName": "sealed-90b2dcfd3a393500bb665d1c634d390d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car1",
+      "name": "comrade1280 car1",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3775862189-comrade1280-car1.raw",
+          "hash": "377586218961dd0eef3a8911a74991b730acbdcb3c1dfac3db1fcb8c41c2f5ac",
+          "size": 602204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car1.raw",
+          "sealedName": "sealed-de5591cbf6af99c2c2766601ae7e6bf8.bin"
+        },
+        {
+          "filename": "asset-d6a595357b-comrade1280-car1-0c.img",
+          "hash": "d6a595357be69f456b0795ce1e4b10b9ebffb0e6fc4067f55c0052fdf9d1c82d",
+          "size": 1063072,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car1_0c.img",
+          "sealedName": "sealed-fdf57c2e15702a64d93d32508b65df21.bin"
+        },
+        {
+          "filename": "asset-82d360a26d-comrade1280-car1-0r.img",
+          "hash": "82d360a26dcab0f03b250e7f3ae54e0f0467d2d58b5baa3fef36e9cb07f9e3fd",
+          "size": 11001,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car1_0r.img",
+          "sealedName": "sealed-4d6a369f38155630c208ee3894f3b7a6.bin"
+        },
+        {
+          "filename": "asset-55384df60a-comrade1280-car1-1c.img",
+          "hash": "55384df60ab692913fd21c483c978f0c4eb8b40142bb6192574e8c23ed2cfcce",
+          "size": 1587376,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car1_1c.img",
+          "sealedName": "sealed-435895c001355f96bbc2e1af444a6eeb.bin"
+        },
+        {
+          "filename": "asset-5be9bf64a4-comrade1280-car1-1r.img",
+          "hash": "5be9bf64a4fa0ec558500f8d189d5017502c29bc48aac542ea4dcd2821b8ed51",
+          "size": 118987,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car1_1r.img",
+          "sealedName": "sealed-6e89b612074a34bab124ad12386dbf07.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car1_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car10",
+      "name": "comrade1280 car10",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-68346badb0-comrade1280-car10.raw",
+          "hash": "68346badb0edafaff5ac19e520b688dc260682674bb02297a2d3e655c3746a72",
+          "size": 935204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car10.raw",
+          "sealedName": "sealed-d29dc246692393624b93db11acf9140c.bin"
+        },
+        {
+          "filename": "asset-ccdc95e975-comrade1280-car10-0c.img",
+          "hash": "ccdc95e975bd1abc6a571cbe8efeac9ebb61d3a8aac1655db1b611c3c4a8e292",
+          "size": 1290908,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car10_0c.img",
+          "sealedName": "sealed-57437be810d60a80306362a0cb6ab51e.bin"
+        },
+        {
+          "filename": "asset-beebfa8ad4-comrade1280-car10-0r.img",
+          "hash": "beebfa8ad45c046bb134eb024b2ee7322bb7960e4ec0661e2076c70778d76395",
+          "size": 37053,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car10_0r.img",
+          "sealedName": "sealed-01057e6f1981d27d894808c7837c4474.bin"
+        },
+        {
+          "filename": "asset-d51ddad3da-comrade1280-car10-3c.img",
+          "hash": "d51ddad3dab12fbcd4d729e2268d530da70c1b2858cd75948bf75473cbf4af7f",
+          "size": 815335,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car10_3c.img",
+          "sealedName": "sealed-d9a28718335089fb8b36e5ae0e451831.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car11",
+      "name": "comrade1280 car11",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8e874c06f4-comrade1280-car11.raw",
+          "hash": "8e874c06f496a2a8e327f1f9913c6cb3253ac92db5ec281d4234cc3a1e11da1c",
+          "size": 904804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car11.raw",
+          "sealedName": "sealed-ea61c9bd94edbbf462c3506b367142bc.bin"
+        },
+        {
+          "filename": "asset-3032c1d8c1-comrade1280-car11-0c.img",
+          "hash": "3032c1d8c1819914071ca71151549024327d245603050d9b2c88d2f9a0378464",
+          "size": 798168,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car11_0c.img",
+          "sealedName": "sealed-35ad51df7e1b5b79528ed7805847a78e.bin"
+        },
+        {
+          "filename": "asset-d39736e5f6-comrade1280-car11-0r.img",
+          "hash": "d39736e5f6357f73ff6ab8d3f05e896c0604a0e16a13297edadcb5988063e30d",
+          "size": 21145,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car11_0r.img",
+          "sealedName": "sealed-b58d902b8e6a7f1922c7237defe44adc.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car11_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car12",
+      "name": "comrade1280 car12",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6db48996e8-comrade1280-car12.raw",
+          "hash": "6db48996e855470eeb6cee2f496c9fd49da5e5a8abf1850a5ebb2e4718a66fd1",
+          "size": 1208204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car12.raw",
+          "sealedName": "sealed-70052cdcea3e2b82d74a71aec4b9ae85.bin"
+        },
+        {
+          "filename": "asset-6ad678e7d6-comrade1280-car12-0c.img",
+          "hash": "6ad678e7d6d86b03d381eebcd2732443f71dff3aef43739311b76c0b3d84cfe5",
+          "size": 1906657,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car12_0c.img",
+          "sealedName": "sealed-7ad112ce6173aca596ed2497370af979.bin"
+        },
+        {
+          "filename": "asset-0420ee5845-comrade1280-car12-0r.img",
+          "hash": "0420ee58457de242d4ce9db8afbef931a168113a56451609eea0c5aa4e7e7c68",
+          "size": 48104,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car12_0r.img",
+          "sealedName": "sealed-af0f7e9df5c5bf841e7eab14abef41d0.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car12_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car13",
+      "name": "comrade1280 car13",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8791fb70a5-comrade1280-car13.raw",
+          "hash": "8791fb70a5d0caea0c091eaf03dfda091fbfd95d3897157d5c4c7a6aaa75130b",
+          "size": 1274704,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car13.raw",
+          "sealedName": "sealed-5bca63cb53e55288bfc94d442e595291.bin"
+        },
+        {
+          "filename": "asset-76f571ef3f-comrade1280-car13-0c.img",
+          "hash": "76f571ef3f167df2d7c0f71f3f2231e5955afef2976d6c499697c504ac2139f2",
+          "size": 1117271,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car13_0c.img",
+          "sealedName": "sealed-280380c1559129542303a445da41515c.bin"
+        },
+        {
+          "filename": "asset-04b06b31a1-comrade1280-car13-0r.img",
+          "hash": "04b06b31a13f3a74a3d89bbdccb04564534687220bda3b3f5748a8047847441f",
+          "size": 80019,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car13_0r.img",
+          "sealedName": "sealed-0321ef549f3ccfca744d22ec01bb62d1.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car13_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car14",
+      "name": "comrade1280 car14",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-72bfc36b79-comrade1280-car14.raw",
+          "hash": "72bfc36b790b457fa694182c2b5fe1deb973e4160e8840ec51735f57d280950e",
+          "size": 831004,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car14.raw",
+          "sealedName": "sealed-7cd5e953fc32e310f1b82ee7aba4e9aa.bin"
+        },
+        {
+          "filename": "asset-fcd3b336cb-comrade1280-car14-0c.img",
+          "hash": "fcd3b336cbcd7d8d115608f57867e02642d02efe3562e2a7ab5a9496d06d39d7",
+          "size": 681495,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car14_0c.img",
+          "sealedName": "sealed-e38dd2a83c705e7c68570f117ae0f926.bin"
+        },
+        {
+          "filename": "asset-a10796a170-comrade1280-car14-0r.img",
+          "hash": "a10796a170749043600b8b4ee7e1e9eb7910fd02a509206eea58239d07d6b0e4",
+          "size": 97732,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car14_0r.img",
+          "sealedName": "sealed-91ceb7a2eb45695b36a2b2d4907d1e19.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car14_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car15",
+      "name": "comrade1280 car15",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4bb501ad49-comrade1280-car15.raw",
+          "hash": "4bb501ad49af0b9155ccf872f7c3110100d144557ccc26dbf2bb1a22b733fc21",
+          "size": 820804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car15.raw",
+          "sealedName": "sealed-cdb069f511ad5da977e30e42a0eb2318.bin"
+        },
+        {
+          "filename": "asset-003c21bd6f-comrade1280-car15-0c.img",
+          "hash": "003c21bd6fee2004d269d0276c9c6e99fd02ff707c806467d0e9f064995341cc",
+          "size": 1511526,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car15_0c.img",
+          "sealedName": "sealed-ccd6a8a7d7904d365ed07851e4600aab.bin"
+        },
+        {
+          "filename": "asset-29913ae0e4-comrade1280-car15-0r.img",
+          "hash": "29913ae0e4304b5d1fc830d7b4ef9f75165b995b383c1c8ddcb87d88a0559bdb",
+          "size": 38645,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car15_0r.img",
+          "sealedName": "sealed-330484a24cc500ef2453b8c96492ad90.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car15_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car16",
+      "name": "comrade1280 car16",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4758392fed-comrade1280-car16.raw",
+          "hash": "4758392fed20a55f992b23b62c2f98138669e99408dbbf0262007ad3ab13bd04",
+          "size": 1142804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car16.raw",
+          "sealedName": "sealed-ce882f749b67d17a9f1efea1a1d4e94c.bin"
+        },
+        {
+          "filename": "asset-976fd78751-comrade1280-car16-0c.img",
+          "hash": "976fd7875149e7cbe03eff8edd7bb92ecc2cdd2ab0b8a855e6b79a13eda4287e",
+          "size": 732981,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car16_0c.img",
+          "sealedName": "sealed-bf8dc8d5580fb78c522149ae318bf478.bin"
+        },
+        {
+          "filename": "asset-99d3f59e88-comrade1280-car16-0r.img",
+          "hash": "99d3f59e8817d55b7ffeaf5653a30940c9ee52cdf93b959ff0799056d393a765",
+          "size": 21621,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car16_0r.img",
+          "sealedName": "sealed-fe03a1d9096706b079920c9ab1d96a5a.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car16_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car17",
+      "name": "comrade1280 car17",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b88dbf5e0c-comrade1280-car17.raw",
+          "hash": "b88dbf5e0c0b005dfbaa5291ed67390f68d4d3b725a5a80e5ddf499f2dc3d2c5",
+          "size": 726204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car17.raw",
+          "sealedName": "sealed-45dd0aa2f0718688aa8db97dff32dc0b.bin"
+        },
+        {
+          "filename": "asset-6a7e3e1c40-comrade1280-car17-0c.img",
+          "hash": "6a7e3e1c402aaf962fa407eb971c1a03c9b2266438690c0204a6e84a32e2dece",
+          "size": 1330104,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car17_0c.img",
+          "sealedName": "sealed-2238876fca8e6a55528391e79d8a1339.bin"
+        },
+        {
+          "filename": "asset-7230c91846-comrade1280-car17-0r.img",
+          "hash": "7230c91846eb059aac5116b079fbf18c74113b0a9b7539e58866514515aa925d",
+          "size": 76869,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car17_0r.img",
+          "sealedName": "sealed-fca76808fb37bda57443486db10c720a.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car17_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car18",
+      "name": "comrade1280 car18",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4b19eed490-comrade1280-car18.raw",
+          "hash": "4b19eed4904027f208f8f9b69aab1b4b355d15d3468eba9dcded9336b369f8f2",
+          "size": 795304,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car18.raw",
+          "sealedName": "sealed-adfd936972cd1bdab31813f8c9dade8c.bin"
+        },
+        {
+          "filename": "asset-2486c63677-comrade1280-car18-0c.img",
+          "hash": "2486c63677ba7ab7e0ef70891675ab0932b3bb1d76b1bd59bd4364a267976f3f",
+          "size": 1666463,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car18_0c.img",
+          "sealedName": "sealed-a199e3542da4a1a40a8c2a4b967f4c8f.bin"
+        },
+        {
+          "filename": "asset-33b55266e8-comrade1280-car18-0r.img",
+          "hash": "33b55266e82f6e64810688a4fa35607931dfaa441ef211e497ce068d427c1176",
+          "size": 22980,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car18_0r.img",
+          "sealedName": "sealed-11d070db11c773d2b238ab817baca993.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car18_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car19",
+      "name": "comrade1280 car19",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-025c27541f-comrade1280-car19.raw",
+          "hash": "025c27541fb77c37a706239ca2fde68f32c2909891f3420351df147dd598b318",
+          "size": 600704,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car19.raw",
+          "sealedName": "sealed-c25835bc23d80101e1014effaebaeac2.bin"
+        },
+        {
+          "filename": "asset-0c5db9bdc5-comrade1280-car19-0c.img",
+          "hash": "0c5db9bdc51ac50a15d9ad8394548b464f39fe2237abceba6699c166fe142578",
+          "size": 1190236,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car19_0c.img",
+          "sealedName": "sealed-8e8366c1d7b4e8851e27e735b5eb9b75.bin"
+        },
+        {
+          "filename": "asset-fd809f58b8-comrade1280-car19-0r.img",
+          "hash": "fd809f58b8e98e67f71a0247ee5f14a6b9d36169b376522dade9c952c64e45d5",
+          "size": 108165,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car19_0r.img",
+          "sealedName": "sealed-d4efebeaebf5a01463f98b9fd76700ab.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car19_3c.img": "comrade1280-car10"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car2",
+      "name": "comrade1280 car2",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a802b86df9-comrade1280-car2.raw",
+          "hash": "a802b86df9c9576ff8dd72370b18e1a103715b12c88708160bf79a1cc8d872b9",
+          "size": 680804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car2.raw",
+          "sealedName": "sealed-57eea0df3897ec23c69583d61761e4f8.bin"
+        },
+        {
+          "filename": "asset-95c92cf1cd-comrade1280-car2-0c.img",
+          "hash": "95c92cf1cd9fd9601e33676035e5d21f68881f9fa1b2a0eba8aebb7eeb438ed1",
+          "size": 1115799,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car2_0c.img",
+          "sealedName": "sealed-9c0a484f06577ec1ad3d4012d3dbb43d.bin"
+        },
+        {
+          "filename": "asset-c1fdab7e49-comrade1280-car2-0r.img",
+          "hash": "c1fdab7e495a125a42090914c319963f9d6530ae6aee58bbb14d828572fd9b48",
+          "size": 18349,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car2_0r.img",
+          "sealedName": "sealed-488a1dae0f6b26b796baf707fc97a473.bin"
+        },
+        {
+          "filename": "asset-8b0445e70f-comrade1280-car2-1c.img",
+          "hash": "8b0445e70fdcd6b378875f593243803b798285ca633fb2e14f610176d03977c6",
+          "size": 1580677,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car2_1c.img",
+          "sealedName": "sealed-31dfa47813972c076acb3fa685226ec4.bin"
+        },
+        {
+          "filename": "asset-fef1e92532-comrade1280-car2-1r.img",
+          "hash": "fef1e925322343f996511694d6828320b5f2b9e805b6a9032d3916d04d5d8f81",
+          "size": 68488,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car2_1r.img",
+          "sealedName": "sealed-8d4426ce858be8b7268d1281962ca3c1.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car2_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car3",
+      "name": "comrade1280 car3",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7213a99318-comrade1280-car3.raw",
+          "hash": "7213a993185275507b1f1ca06bacf30b0700e9eded90a6e22f2a24ead1093620",
+          "size": 745004,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car3.raw",
+          "sealedName": "sealed-e5bf6401b2cf0ca70460ea5b46785ffe.bin"
+        },
+        {
+          "filename": "asset-26992d7ec4-comrade1280-car3-0c.img",
+          "hash": "26992d7ec4f2bf4576806fc71ca9d893a3ce1f403fb7bf368dd7a1730523b287",
+          "size": 819061,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car3_0c.img",
+          "sealedName": "sealed-39ddf6166f4542bfde19dca2c8a7e556.bin"
+        },
+        {
+          "filename": "asset-fbd5acf25b-comrade1280-car3-0r.img",
+          "hash": "fbd5acf25bc2353f09eace3d13d9ba81e9e5711a0448981796e682b763c848e0",
+          "size": 13650,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car3_0r.img",
+          "sealedName": "sealed-657bc053dec44245238d88bd419ef5e7.bin"
+        },
+        {
+          "filename": "asset-73f8c7d7b3-comrade1280-car3-1c.img",
+          "hash": "73f8c7d7b3e0f80a7a132c6a2a9594fd22952e69e6bd69e00b38bda9523f20f6",
+          "size": 1351246,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car3_1c.img",
+          "sealedName": "sealed-467895f99f578de0bac3739dce36db2e.bin"
+        },
+        {
+          "filename": "asset-c70a471f3c-comrade1280-car3-1r.img",
+          "hash": "c70a471f3c98a232d3173712198182e9db350d28875c674b62cd3c22efe311de",
+          "size": 86842,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car3_1r.img",
+          "sealedName": "sealed-9cf8ae8f3f356a206bf501a4d78018ea.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car3_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car4",
+      "name": "comrade1280 car4",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bb5ee72e3e-comrade1280-car4.raw",
+          "hash": "bb5ee72e3eb2935fec086707813689a4b80d106ac99234ce94d120caff983211",
+          "size": 650204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car4.raw",
+          "sealedName": "sealed-9eb8b2daa9c803f7421d2edd83cfc046.bin"
+        },
+        {
+          "filename": "asset-acb8a0b77b-comrade1280-car4-0c.img",
+          "hash": "acb8a0b77bd6de92f64caff8d5ae4037002ea4ec7769b4916b7a2a51306fbb07",
+          "size": 407956,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car4_0c.img",
+          "sealedName": "sealed-e1dade7a00b5b737d666e5a608159319.bin"
+        },
+        {
+          "filename": "asset-95db0df077-comrade1280-car4-0r.img",
+          "hash": "95db0df077600af1c36fc2f384311445d77549800c4b3ca7097abfbd8948263a",
+          "size": 19938,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car4_0r.img",
+          "sealedName": "sealed-c9ef7df83d5ab028ca308ccef5b78460.bin"
+        },
+        {
+          "filename": "asset-83cbcb5016-comrade1280-car4-1c.img",
+          "hash": "83cbcb5016f266b4074982d35d1b2bcab050920a20e53039633bd66a084c4736",
+          "size": 1423281,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car4_1c.img",
+          "sealedName": "sealed-209ed30cca79848dfaf5a08efdbd9fc5.bin"
+        },
+        {
+          "filename": "asset-d76a446de7-comrade1280-car4-1r.img",
+          "hash": "d76a446de757bf2d4761e7b271705cfcb5f7986a6783252277632bb73eaf2926",
+          "size": 55431,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car4_1r.img",
+          "sealedName": "sealed-32a5a3c3e7d8c1f988e2083b9308317c.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car4_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car5",
+      "name": "comrade1280 car5",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c6bcdfffee-comrade1280-car5.raw",
+          "hash": "c6bcdfffee448a6dd897be5b0bc96278dc32b13b8759895254943e7b61aa05fa",
+          "size": 691804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car5.raw",
+          "sealedName": "sealed-aaea6ac732f28bc2658c4ad99e3094d5.bin"
+        },
+        {
+          "filename": "asset-3bc80acbfd-comrade1280-car5-0c.img",
+          "hash": "3bc80acbfdf66a4e4047c449326c9467b95c1dba55f35110ad2aa745eda03429",
+          "size": 763394,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car5_0c.img",
+          "sealedName": "sealed-c3109d201139d96916d37dbaf5afbd3d.bin"
+        },
+        {
+          "filename": "asset-fad236a958-comrade1280-car5-0r.img",
+          "hash": "fad236a958f381dec5c193927fa298dbb414f62cfa61cdc0e9c3bb704c79e59f",
+          "size": 13914,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car5_0r.img",
+          "sealedName": "sealed-930f99d4a9293b32a81302c211128557.bin"
+        },
+        {
+          "filename": "asset-212b4a1e00-comrade1280-car5-1c.img",
+          "hash": "212b4a1e00276f9555faa22709cfa91cdf0d650905d22378d29f38d429de95fa",
+          "size": 1486489,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car5_1c.img",
+          "sealedName": "sealed-ec27137ede7458a2151a2ff6e3d323de.bin"
+        },
+        {
+          "filename": "asset-df6dc7a80d-comrade1280-car5-1r.img",
+          "hash": "df6dc7a80d66d1b88cbe6e91252b4545968615c6e0c9b7d238dbebf781c665a4",
+          "size": 75255,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car5_1r.img",
+          "sealedName": "sealed-18ea32c665d9044048b90514e76f0a75.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car5_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car6",
+      "name": "comrade1280 car6",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b956dc7a6e-comrade1280-car6.raw",
+          "hash": "b956dc7a6e2b8a2ea8f73ae4d615fe2d41f577752b22b3d21dd6724b8e257973",
+          "size": 712204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car6.raw",
+          "sealedName": "sealed-b43a0990a9ae306dec1dc1bc858e747c.bin"
+        },
+        {
+          "filename": "asset-0086baca2a-comrade1280-car6-0c.img",
+          "hash": "0086baca2a9812e0724663e47e359b3c44ea1e2282ed5a09cc4fd8ea1c7482c8",
+          "size": 1025112,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car6_0c.img",
+          "sealedName": "sealed-e4c660043ed08030eace5dcbafe89ea2.bin"
+        },
+        {
+          "filename": "asset-8924ca9d1b-comrade1280-car6-0r.img",
+          "hash": "8924ca9d1b07d1aea724496d7953d4dc565e713e388814d0d750bde4cdb10b56",
+          "size": 50293,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car6_0r.img",
+          "sealedName": "sealed-4e4540bb8a51d8a8fe07f1c5b9b6cc42.bin"
+        },
+        {
+          "filename": "asset-682f3cbded-comrade1280-car6-1c.img",
+          "hash": "682f3cbded259db00442c325d41d001fd84896285db150cd22063ccf635e0f4a",
+          "size": 571566,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car6_1c.img",
+          "sealedName": "sealed-792a0a69475429422bcb85378f51489d.bin"
+        },
+        {
+          "filename": "asset-4932241e40-comrade1280-car6-1r.img",
+          "hash": "4932241e402a4ced87afeda92e0cee47efd3a326c6b6e938bd6591de47ad6ec4",
+          "size": 33329,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car6_1r.img",
+          "sealedName": "sealed-89b985996e188ca2ebd79d6d027d770d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car6_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car7",
+      "name": "comrade1280 car7",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cef77394c7-comrade1280-car7.raw",
+          "hash": "cef77394c7b1313404537cc66150262bd340b596a48a150a199398152c13ceb1",
+          "size": 626804,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car7.raw",
+          "sealedName": "sealed-7d5f4877e5bb6fc54ffc903c57106f0a.bin"
+        },
+        {
+          "filename": "asset-a65e0190d8-comrade1280-car7-0c.img",
+          "hash": "a65e0190d80a12d694749883d7a53c5aebe658c5e2f574ce08014ec57d99d331",
+          "size": 854243,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car7_0c.img",
+          "sealedName": "sealed-0dda78c65ea1545b019287894a565fc2.bin"
+        },
+        {
+          "filename": "asset-13c396b4a2-comrade1280-car7-0r.img",
+          "hash": "13c396b4a201f8a5f82981eedc20c9c9b4a629b781e4c769df7b25200ba9534c",
+          "size": 16090,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car7_0r.img",
+          "sealedName": "sealed-cfcde001acfc762614f6c8dc5b141ac6.bin"
+        },
+        {
+          "filename": "asset-db58374826-comrade1280-car7-1c.img",
+          "hash": "db5837482676430a34e0ddcba637035ef6754f0f36f3509df8637ae900d6610b",
+          "size": 1977581,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car7_1c.img",
+          "sealedName": "sealed-691d2b18960c31339462dd7594a5c9b8.bin"
+        },
+        {
+          "filename": "asset-de06e90955-comrade1280-car7-1r.img",
+          "hash": "de06e90955f54c1146c0688a7251ce4fafb4aabbd99084e89a199d9b23d3dd2c",
+          "size": 76221,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car7_1r.img",
+          "sealedName": "sealed-cdb1df76f0e548599b81558ae8c4f27d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car7_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car8",
+      "name": "comrade1280 car8",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8b172907a5-comrade1280-car8.raw",
+          "hash": "8b172907a5660f09cb2e3d49dac60b6fa67bc27f827e40d8130f9b58f5f888b0",
+          "size": 795104,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car8.raw",
+          "sealedName": "sealed-bbf7e1c85da4797c1d6c69bb6a353856.bin"
+        },
+        {
+          "filename": "asset-a4ec196beb-comrade1280-car8-0c.img",
+          "hash": "a4ec196beb29768e113ff9c51e6abae089064048e5bd47ea12d26ff77f7c0abf",
+          "size": 397053,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car8_0c.img",
+          "sealedName": "sealed-fd61bd90c2b08b1839534d656e1bc178.bin"
+        },
+        {
+          "filename": "asset-7aad8d6980-comrade1280-car8-0r.img",
+          "hash": "7aad8d6980a652cca2ad9d2028714c2b84f6e43d5e1bc3e9f62cdd0b2cfdb643",
+          "size": 15031,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car8_0r.img",
+          "sealedName": "sealed-cf46c502e15010d1f74b6351e648cc21.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car8_1c.img": "comrade1280-car5",
+            "car8_1r.img": "comrade1280-car5",
+            "car8_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    },
+    {
+      "id": "comrade1280-car9",
+      "name": "comrade1280 car9",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+      "artist": "Comrade1280",
+      "notes": "Sealed: taken out of the two packs, which are sealed.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "comrade1280-cars-unpacked",
+        "car"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-449ea2cf31-comrade1280-car9.raw",
+          "hash": "449ea2cf31ae7e5af44e559419e2900d3279aefeb2c73c51a0ab7ca2d90d5697",
+          "size": 698204,
+          "fileFormat": "raw",
+          "extension": "raw",
+          "isSource": true,
+          "fileNote": "car9.raw",
+          "sealedName": "sealed-d7688bdd5716f42a464b378df897d497.bin"
+        },
+        {
+          "filename": "asset-715a3548dd-comrade1280-car9-0c.img",
+          "hash": "715a3548dd96ca5ea6e03f86fad1554fbd608fc08fd56ee288fc1259f0cce24d",
+          "size": 1246648,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car9_0c.img",
+          "sealedName": "sealed-679a1de5d12e31f9328792929edb0071.bin"
+        },
+        {
+          "filename": "asset-676c0e1c88-comrade1280-car9-0r.img",
+          "hash": "676c0e1c88f121857bcd3cd2fc453fd47786496f7f1229a556d4d51fc1a69404",
+          "size": 18808,
+          "fileFormat": "img",
+          "extension": "img",
+          "isSource": true,
+          "fileNote": "car9_0r.img",
+          "sealedName": "sealed-fe514e86ea285837ec805a35e5752068.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "comrade1280-cars-unpacked",
+          "snapshot": "2026-12-22",
+          "sameAs": {
+            "car9_1c.img": "comrade1280-car6",
+            "car9_1r.img": "comrade1280-car6",
+            "car9_3c.img": "comrade1280-car0"
+          }
+        }
+      }
+    }
+  ]
+}

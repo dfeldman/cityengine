@@ -1,0 +1,1699 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-people",
+  "description": "Originals the game does not use: Outfits by Style3D and the cast made of them",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-people"
+  },
+  "assets": [
+    {
+      "id": "outfit-a-deep-grey-green-loose-hooded-sweatshirt",
+      "name": "A deep grey-green loose hooded sweatshirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"A deep grey-green loose hooded sweatshirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/a-deep-grey-green-loose-hooded-sweatshirt-f3f096785c834e45a92daeb71190deee)",
+      "sourceUrl": "https://sketchfab.com/3d-models/a-deep-grey-green-loose-hooded-sweatshirt-f3f096785c834e45a92daeb71190deee",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0e64b26026-outfit-a-deep-grey-green-loose-hooded-sweatshirt.glb",
+          "hash": "0e64b2602657a6c1466ccbc4ba8d376b6afc564e364c013f4f49a390212e5f81",
+          "size": 43548244,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "a_deep_grey-green_loose_hooded_sweatshirt.glb",
+          "sealedName": "sealed-a5d2bb50048f09a3f4960585c05b4148.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/a-deep-grey-green-loose-hooded-sweatshirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-beige-business-suit-with-short-skirt",
+      "name": "Beige Business Suit with Short Skirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Beige Business Suit with Short Skirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/beige-business-suit-with-short-skirt-83652198bbf2496d8d39ff4be41ad980)",
+      "sourceUrl": "https://sketchfab.com/3d-models/beige-business-suit-with-short-skirt-83652198bbf2496d8d39ff4be41ad980",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e249ffac8d-outfit-beige-business-suit-with-short-skirt.glb",
+          "hash": "e249ffac8d80eeb8d5f8b61c5b625d5b3469c5de40f72588226a65531217d86d",
+          "size": 32952704,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "beige_business_suit_with_short_skirt.glb",
+          "sealedName": "sealed-9b87157f3a2bba878e4e9064721a956d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/beige-business-suit-with-short-skirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-and-white-woven-bubble-sleeve-dress",
+      "name": "Black and White Woven Bubble Sleeve Dress",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black and White Woven Bubble Sleeve Dress\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-and-white-woven-bubble-sleeve-dress-c5885d8e3b464ed6be70e6150a3d03d9)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-and-white-woven-bubble-sleeve-dress-c5885d8e3b464ed6be70e6150a3d03d9",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-58cee24dc6-outfit-black-and-white-woven-bubble-sleeve-dress.glb",
+          "hash": "58cee24dc677d1d7ded3a28a3fc68409188300240935985422ef0b9da390b264",
+          "size": 15667960,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_and_white_woven_bubble_sleeve_dress.glb",
+          "sealedName": "sealed-f780c9968168935886c1f766aab9984c.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-and-white-woven-bubble-sleeve-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-business-suit-set",
+      "name": "Black business suit set",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black business suit set\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-business-suit-set-3d61d6d1a6bc400898709f0a92ac9105)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-business-suit-set-3d61d6d1a6bc400898709f0a92ac9105",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3334852b1e-outfit-black-business-suit-set.glb",
+          "hash": "3334852b1e3d1f628d44b1d8e144d52295e303e4fb7a285f07165a452ee55a38",
+          "size": 60278312,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_business_suit_set.glb",
+          "sealedName": "sealed-0f1f3be2e876251b491f54e3f8af3a93.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-business-suit-set"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-denim-overall-dress",
+      "name": "Black Denim Overall Dress",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Denim Overall Dress\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-denim-overall-dress-09c6f4cdafee4ed2a566affa4cbebf66)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-denim-overall-dress-09c6f4cdafee4ed2a566affa4cbebf66",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6bfbbab489-outfit-black-denim-overall-dress.glb",
+          "hash": "6bfbbab489e0cb7bda507fa8ea0f6490f1298ec7c882c63d8921ebdaf3a471f9",
+          "size": 16453856,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_denim_overall_dress.glb",
+          "sealedName": "sealed-6ed29d46782ec5dbbcf46d83b2ef6ff9.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-denim-overall-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-drawstring-skirt",
+      "name": "Black Drawstring Skirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Drawstring Skirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-drawstring-skirt-c245de362c4c4453b519a47be2a1891f)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-drawstring-skirt-c245de362c4c4453b519a47be2a1891f",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bc9deb89d6-outfit-black-drawstring-skirt.glb",
+          "hash": "bc9deb89d69f22d0e5a802c56fefa3114026093a3321cc5213b7dd9f925cc599",
+          "size": 20572268,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_drawstring_skirt.glb",
+          "sealedName": "sealed-f31a7fe0c59740ba1e4bf4afe529a97e.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-drawstring-skirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-dress",
+      "name": "Black Dress",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Dress\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-dress-b0b0e79eca3d4927b9bb25ded81221ec)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-dress-b0b0e79eca3d4927b9bb25ded81221ec",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e1ad1aeadd-outfit-black-dress.glb",
+          "hash": "e1ad1aeadd7206e2d15932628723602cc70dac5e60148d66390059dee879a502",
+          "size": 21623240,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_dress.glb",
+          "sealedName": "sealed-56b8907e387f568a8c5f8d84b317abde.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-floor-length-wide-leg-pants",
+      "name": "Black Floor-Length Wide-Leg Pants",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Floor-Length Wide-Leg Pants\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-floor-length-wide-leg-pants-6664e7d7fcf146679324e833ad8ba5da)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-floor-length-wide-leg-pants-6664e7d7fcf146679324e833ad8ba5da",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4440e868a7-outfit-black-floor-length-wide-leg-pants.glb",
+          "hash": "4440e868a79f998d472dc20811d99c1f76d973eb65e0a366c003d3136fab2bfa",
+          "size": 28199140,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_floor-length_wide-leg_pants.glb",
+          "sealedName": "sealed-a002a6f0c99bc89e4ca81a94a00b0981.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-floor-length-wide-leg-pants"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-jacket-coat",
+      "name": "Black jacket coat",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black jacket coat\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-jacket-coat-2181e25803164fd690c0debb4d4f391a)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-jacket-coat-2181e25803164fd690c0debb4d4f391a",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f654d383b1-outfit-black-jacket-coat.glb",
+          "hash": "f654d383b1e1d806fdbec2e9a4124117eff3a1a1a304e0d294556627df945829",
+          "size": 44734096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_jacket_coat.glb",
+          "sealedName": "sealed-23fc21a209687a0ca8aa17ec8387c59f.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-jacket-coat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-leather-belted-skirt",
+      "name": "Black Leather Belted Skirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Leather Belted Skirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-leather-belted-skirt-51c1990676b24c7fb5630d3a3bfe0cf6)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-leather-belted-skirt-51c1990676b24c7fb5630d3a3bfe0cf6",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4b93b2f0e2-outfit-black-leather-belted-skirt.glb",
+          "hash": "4b93b2f0e2eb18c0325f62a43793ff473d2d5c71f2b2fc10ed0356d8b677ce15",
+          "size": 30604108,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_leather_belted_skirt.glb",
+          "sealedName": "sealed-d30e9ae94c5a6d592e7b404981a0807e.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-leather-belted-skirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-loose-fitting-patched-hoodie",
+      "name": "Black Loose-Fitting Patched Hoodie",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Loose-Fitting Patched Hoodie\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-loose-fitting-patched-hoodie-7fc56187b92a4d278e0c3e0ca8462d0b)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-loose-fitting-patched-hoodie-7fc56187b92a4d278e0c3e0ca8462d0b",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fe49616f58-outfit-black-loose-fitting-patched-hoodie.glb",
+          "hash": "fe49616f58bf92edb36c6b321431e3e8919049a99a425cb8578b6a2ae3e6aefd",
+          "size": 42506440,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_loose-fitting_patched_hoodie.glb",
+          "sealedName": "sealed-50b4efb91ace5ed0dab49c12eb226a18.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-loose-fitting-patched-hoodie"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-simple-outfit",
+      "name": "Black simple outfit",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black simple outfit\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-simple-outfit-606416bf37b947e3890fcd1c16e70b8f)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-simple-outfit-606416bf37b947e3890fcd1c16e70b8f",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d2998d142c-outfit-black-simple.glb",
+          "hash": "d2998d142ca387ce1ecb46b5adc1706b118ef07fcb54bcf3da33d33deb4490c6",
+          "size": 47935868,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_simple_outfit.glb",
+          "sealedName": "sealed-b5509fc501238ea520a2095858089129.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-simple-outfit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-black-sleeveless-cotton-dress-with-chain",
+      "name": "Black Sleeveless Cotton Dress With Chain",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Black Sleeveless Cotton Dress With Chain\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/black-sleeveless-cotton-dress-with-chain-c05cf64d82934739bb68477c07ca905a)",
+      "sourceUrl": "https://sketchfab.com/3d-models/black-sleeveless-cotton-dress-with-chain-c05cf64d82934739bb68477c07ca905a",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2f43606ae6-outfit-black-sleeveless-cotton-dress-with-chain.glb",
+          "hash": "2f43606ae6a0fb9b21ee81754b4da6875f038f5982def40db26ec0f3fabe5b3d",
+          "size": 28983832,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "black_sleeveless_cotton_dress_with_chain.glb",
+          "sealedName": "sealed-a4d98bfb2223dbd9df520ea13b529e7b.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/black-sleeveless-cotton-dress-with-chain"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-brown-jacket-coat",
+      "name": "Brown jacket coat",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Brown jacket coat\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/brown-jacket-coat-cd08671e14e544529b5165564c5d5102)",
+      "sourceUrl": "https://sketchfab.com/3d-models/brown-jacket-coat-cd08671e14e544529b5165564c5d5102",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4193bd3b9c-outfit-brown-jacket-coat.glb",
+          "hash": "4193bd3b9cf17e2dc8bae4d27c1da511911463d4594fd472fc144158691324cc",
+          "size": 36267944,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "brown_jacket_coat.glb",
+          "sealedName": "sealed-e61261a816149009586729953fb86f29.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/brown-jacket-coat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-brown-outwear",
+      "name": "brown outwear",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"brown outwear\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/brown-outwear-574561446eff4fb0a6746fe931662dd3)",
+      "sourceUrl": "https://sketchfab.com/3d-models/brown-outwear-574561446eff4fb0a6746fe931662dd3",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ddd2c94b9f-outfit-brown-outwear.glb",
+          "hash": "ddd2c94b9ffe5dcf3b4f1446c0c6e1c44cd6269c7777abb8d9c3014b6698908f",
+          "size": 35537452,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "brown_outwear.glb",
+          "sealedName": "sealed-9154eb6dd797f0ebd0a8e0222fb4357f.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/brown-outwear"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-chiffon-dress",
+      "name": "Chiffon Dress",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Chiffon Dress\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/chiffon-dress-08f8c0d5076f4df69f4234f4971261e5)",
+      "sourceUrl": "https://sketchfab.com/3d-models/chiffon-dress-08f8c0d5076f4df69f4234f4971261e5",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0d62a83689-outfit-chiffon-dress.glb",
+          "hash": "0d62a83689a41f256ba6993867ea993d6f826c4efb9fd5aa28bed736c19d1384",
+          "size": 31877280,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "chiffon_dress.glb",
+          "sealedName": "sealed-758ba5d9f2e93c046e0b48c137b8be9f.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/chiffon-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-color-block-zip-up-hoodie",
+      "name": "Color Block Zip-up Hoodie",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Color Block Zip-up Hoodie\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/color-block-zip-up-hoodie-cf8468faccc5429586a41a9cea26ecc0)",
+      "sourceUrl": "https://sketchfab.com/3d-models/color-block-zip-up-hoodie-cf8468faccc5429586a41a9cea26ecc0",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-111f6f7d6d-outfit-color-block-zip-up-hoodie.glb",
+          "hash": "111f6f7d6d6976dae3eda25ddc222445ed169ba90a42f5c02d1de38c464d1ead",
+          "size": 17489348,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "color_block_zip-up_hoodie.glb",
+          "sealedName": "sealed-f8230880db8155dbaf933b0002b42022.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/color-block-zip-up-hoodie"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-cowboy-shirt",
+      "name": "Cowboy Shirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Cowboy Shirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/cowboy-shirt-a3da546b27a34eb0a95adeb2f5921551)",
+      "sourceUrl": "https://sketchfab.com/3d-models/cowboy-shirt-a3da546b27a34eb0a95adeb2f5921551",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a1988f8028-outfit-cowboy-shirt.glb",
+          "hash": "a1988f802836bf9860f8b7ae19ab0e72421bf8f5f56f4b84da4a0cdbfdfbaf5a",
+          "size": 18619260,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "cowboy_shirt.glb",
+          "sealedName": "sealed-17116873cab2e6fc081bf9e043f13187.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/cowboy-shirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-dark-blue-irregular-pleated-loose-midi-skirt",
+      "name": "Dark Blue Irregular Pleated Loose Midi Skirt",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Dark Blue Irregular Pleated Loose Midi Skirt\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/dark-blue-irregular-pleated-loose-midi-skirt-d0ff0d786dd747b68ec68a39371f1072)",
+      "sourceUrl": "https://sketchfab.com/3d-models/dark-blue-irregular-pleated-loose-midi-skirt-d0ff0d786dd747b68ec68a39371f1072",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b54f793a3a-outfit-dark-blue-irregular-pleated-loose-midi-skirt.glb",
+          "hash": "b54f793a3a251fc6c178a7b87cc4c7977202effefcaf416b9d39759e5a4c68cc",
+          "size": 32210768,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "dark_blue_irregular_pleated_loose_midi_skirt.glb",
+          "sealedName": "sealed-7cc29db35012e135ed9090f60cc0a49c.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/dark-blue-irregular-pleated-loose-midi-skirt"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-distressed-denim-suit",
+      "name": "Distressed Denim Suit",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Distressed Denim Suit\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/distressed-denim-suit-03dab4e2504340e28a35287b0dbf0c00)",
+      "sourceUrl": "https://sketchfab.com/3d-models/distressed-denim-suit-03dab4e2504340e28a35287b0dbf0c00",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b2c7952a2d-outfit-distressed-denim-suit.glb",
+          "hash": "b2c7952a2d41fa298929df37279a5aa12d1640bb48b5c7fa3ce7557e3b16f5b0",
+          "size": 59956096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "distressed_denim_suit.glb",
+          "sealedName": "sealed-7713ac423a9a840937a0e480ed757232.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/distressed-denim-suit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-green-and-white-hoodie",
+      "name": "Green and white hoodie",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Green and white hoodie\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/green-and-white-hoodie-af100701826e4bb9abc1ff1a1d24ab1e)",
+      "sourceUrl": "https://sketchfab.com/3d-models/green-and-white-hoodie-af100701826e4bb9abc1ff1a1d24ab1e",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dc49014c8b-outfit-green-and-white-hoodie.glb",
+          "hash": "dc49014c8b22e9cb21a31215472bbc30653e8421fd02d603e6200093e6631e8a",
+          "size": 16894996,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "green_and_white_hoodie.glb",
+          "sealedName": "sealed-2d2d13f7337c7a4a26df858daf708eba.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/green-and-white-hoodie"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-jacket-coat",
+      "name": "Jacket Coat",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Jacket Coat\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/jacket-coat-df3ad1c552794e31bd590265135af614)",
+      "sourceUrl": "https://sketchfab.com/3d-models/jacket-coat-df3ad1c552794e31bd590265135af614",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-308c62724e-outfit-jacket-coat.glb",
+          "hash": "308c62724e43f81fc870608b2f471293b87a31ef873a260986219ad2f4a58dd6",
+          "size": 52943312,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "jacket_coat.glb",
+          "sealedName": "sealed-619249d61a4fd01de640de495c1979a6.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/jacket-coat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-khaki-short-sleeved-shorts-sports-suit",
+      "name": "Khaki short-sleeved shorts sports suit",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Khaki short-sleeved shorts sports suit\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/khaki-short-sleeved-shorts-sports-suit-85f2874cf24c4066aaf450ca9d382096)",
+      "sourceUrl": "https://sketchfab.com/3d-models/khaki-short-sleeved-shorts-sports-suit-85f2874cf24c4066aaf450ca9d382096",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-60fcdbdc86-outfit-khaki-short-sleeved-shorts-sports-suit.glb",
+          "hash": "60fcdbdc862f48ef8d25db572fb68a8f153011d582ed4161666ccaa25ecc3960",
+          "size": 43127700,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "khaki_short-sleeved_shorts_sports_suit.glb",
+          "sealedName": "sealed-6a4b96486e04b64ae383769208b73df1.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/khaki-short-sleeved-shorts-sports-suit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-khaki-woven-symmetrical-loose-jacket",
+      "name": "Khaki woven symmetrical loose jacket",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Khaki woven symmetrical loose jacket\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/khaki-woven-symmetrical-loose-jacket-491211137ebc4a21b014e1b3cddc455d)",
+      "sourceUrl": "https://sketchfab.com/3d-models/khaki-woven-symmetrical-loose-jacket-491211137ebc4a21b014e1b3cddc455d",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b376313b6d-outfit-khaki-woven-symmetrical-loose-jacket.glb",
+          "hash": "b376313b6d4aa50bdd423abe41c0471ee61857f87b9e4c5f484f74a8300e04fa",
+          "size": 33914776,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "khaki_woven_symmetrical_loose_jacket.glb",
+          "sealedName": "sealed-39df2b8179561cfcf5d00553d32ecec9.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/khaki-woven-symmetrical-loose-jacket"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-knitted-hooded-short-sweaterhoodie",
+      "name": "Knitted Hooded Short Sweater/hoodie",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Knitted Hooded Short Sweater/hoodie\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/knitted-hooded-short-sweaterhoodie-9abfb22e16564d4587bb8dbbc7a61de3)",
+      "sourceUrl": "https://sketchfab.com/3d-models/knitted-hooded-short-sweaterhoodie-9abfb22e16564d4587bb8dbbc7a61de3",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5a490c358e-outfit-knitted-hooded-short-sweaterhoodie.glb",
+          "hash": "5a490c358e73eb9aaeb6f6300a22a966488db29f1dccddaa5912f4146f45be48",
+          "size": 25559968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "knitted_hooded_short_sweaterhoodie.glb",
+          "sealedName": "sealed-93ce455e0a67ba8c25ad08609fc129d4.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/knitted-hooded-short-sweaterhoodie"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-long-sleeved-jacket-paired-with-shorts",
+      "name": "Long-Sleeved Jacket Paired with Shorts",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Long-Sleeved Jacket Paired with Shorts\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/long-sleeved-jacket-paired-with-shorts-e742234ccca14789b1d35b1a5f19cc1c)",
+      "sourceUrl": "https://sketchfab.com/3d-models/long-sleeved-jacket-paired-with-shorts-e742234ccca14789b1d35b1a5f19cc1c",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7e2cb82b26-outfit-long-sleeved-jacket-paired-with-shorts.glb",
+          "hash": "7e2cb82b26a50ac476417a5c48baec02f44ff009558402a59767ac4a04e584b8",
+          "size": 18298500,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "long-sleeved_jacket_paired_with_shorts.glb",
+          "sealedName": "sealed-8e5ad92cbec213c9718f9888811f994e.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/long-sleeved-jacket-paired-with-shorts"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-man-black-business-suit",
+      "name": "Man Black Business Suit",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Man Black Business Suit\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/man-black-business-suit-7a669a06fb954d459985ccaa98672177)",
+      "sourceUrl": "https://sketchfab.com/3d-models/man-black-business-suit-7a669a06fb954d459985ccaa98672177",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f178370192-outfit-man-black-business-suit.glb",
+          "hash": "f1783701928d7a6707831fb1360c76ef32a967f17b89ff08076d773ecc4842cd",
+          "size": 33098800,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "man_black_business_suit.glb",
+          "sealedName": "sealed-e89d2febbc0f4418b2963bd79ea2a100.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/man-black-business-suit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-navy-blue-casual-suit-with-white-jeans",
+      "name": "Navy Blue Casual Suit With White Jeans",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Navy Blue Casual Suit With White Jeans\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/navy-blue-casual-suit-with-white-jeans-aa74542541a14138b71e0a4f6f0bb040)",
+      "sourceUrl": "https://sketchfab.com/3d-models/navy-blue-casual-suit-with-white-jeans-aa74542541a14138b71e0a4f6f0bb040",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-585b4cc519-outfit-navy-blue-casual-suit-with-white-jeans.glb",
+          "hash": "585b4cc5195560d746c7133e1a128810c8aa43f8f3e0dfe8ad7b6147230325dc",
+          "size": 43321316,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "navy_blue_casual_suit_with_white_jeans.glb",
+          "sealedName": "sealed-e5cfa5228b635771d3439beefa5ffd7d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/navy-blue-casual-suit-with-white-jeans"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfits-list",
+      "name": "List of the outfits",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "Outfits by Style3D CG, CC BY 4.0",
+      "sourceUrl": "https://sketchfab.com/Style3DMeta",
+      "artist": "Style3D CG (Style3D Meta)",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4b260f4928-outfits-list.json",
+          "hash": "4b260f4928787e71c635f90d46d730994ff8e26d69e38bc64de9809f04852f48",
+          "size": 10327,
+          "fileFormat": "json",
+          "extension": "json",
+          "isSource": true,
+          "fileNote": "outfits.json"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22"
+        }
+      }
+    },
+    {
+      "id": "outfit-outwear-look-3",
+      "name": "Outwear- Look-3",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Outwear- Look-3\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/outwear-look-3-79d6a7284db9401aa04ca8f6eac393f1)",
+      "sourceUrl": "https://sketchfab.com/3d-models/outwear-look-3-79d6a7284db9401aa04ca8f6eac393f1",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-541c469158-outfit-outwear-look-3.glb",
+          "hash": "541c46915898cc9220301328457eabd6dc516ed0960ba19e1818f0097708621b",
+          "size": 26361624,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "outwear-_look-3.glb",
+          "sealedName": "sealed-0391d79d727f0d26e1f287eb34151aa2.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/outwear-look-3"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-patchwork-floral-dress",
+      "name": "Patchwork floral dress拼接碎花长裙",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Patchwork floral dress拼接碎花长裙\" by Style3D Meta, CC BY 4.0 (https://sketchfab.com/3d-models/patchwork-floral-dress-2c346132d575426b9dcda3561d9d580b)",
+      "sourceUrl": "https://sketchfab.com/3d-models/patchwork-floral-dress-2c346132d575426b9dcda3561d9d580b",
+      "artist": "Style3D Meta",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-160fba2b39-outfit-patchwork-floral-dress.glb",
+          "hash": "160fba2b3900f164084795ee3e4c64614148a7c3af3e794852287d12759dcad8",
+          "size": 31919464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "patchwork_floral_dress.glb",
+          "sealedName": "sealed-208c6e8b30705708e9b154de7b09be68.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/patchwork-floral-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-pink-short-leather-jacket",
+      "name": "Pink Short Leather Jacket",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Pink Short Leather Jacket\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/pink-short-leather-jacket-e45bdd7dc2c84be9a0a215150052d23a)",
+      "sourceUrl": "https://sketchfab.com/3d-models/pink-short-leather-jacket-e45bdd7dc2c84be9a0a215150052d23a",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ae6ead9f6e-outfit-pink-short-leather-jacket.glb",
+          "hash": "ae6ead9f6ec709e79d9c248d78c546a64e83d81895392de599bedbc995bcfae4",
+          "size": 27584332,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "pink_short_leather_jacket.glb",
+          "sealedName": "sealed-1151dcb1e9aa041c58c4275fbf902249.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/pink-short-leather-jacket"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-polka-dot-dress",
+      "name": "Polka Dot Dress",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Polka Dot Dress\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/polka-dot-dress-c27c8df7e86c4537b528401b3ccf6e74)",
+      "sourceUrl": "https://sketchfab.com/3d-models/polka-dot-dress-c27c8df7e86c4537b528401b3ccf6e74",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ecbd0502cf-outfit-polka-dot-dress.glb",
+          "hash": "ecbd0502cfcedde031cd63aecb64a5e7b2fc810893495aec79f4ad2044d3b8f5",
+          "size": 19749252,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "polka_dot_dress.glb",
+          "sealedName": "sealed-3f5989e3fdde7fa68f640dafc0fea724.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/polka-dot-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-purple-down-coat",
+      "name": "Purple Down Coat",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Purple Down Coat\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/purple-down-coat-482f2f6b0724424093a958cbcb65ca2c)",
+      "sourceUrl": "https://sketchfab.com/3d-models/purple-down-coat-482f2f6b0724424093a958cbcb65ca2c",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cba3024925-outfit-purple-down-coat.glb",
+          "hash": "cba3024925ef15587ee218cf7dab22a7fd3f77e5641429e2e146232401baad62",
+          "size": 10087704,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "purple_down_coat.glb",
+          "sealedName": "sealed-369739909199ad6bfd2fd720f46d6a86.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/purple-down-coat"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-sweatshirt-and-jacket-and-workwear-pants",
+      "name": "Sweatshirt and jacket and workwear pants",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Sweatshirt and jacket and workwear pants\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/sweatshirt-and-jacket-and-workwear-pants-ceabc26ccd8a48ed9dea753c6f7bcd2e)",
+      "sourceUrl": "https://sketchfab.com/3d-models/sweatshirt-and-jacket-and-workwear-pants-ceabc26ccd8a48ed9dea753c6f7bcd2e",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d01f2e2711-outfit-sweatshirt-and-jacket-workwear-pants.glb",
+          "hash": "d01f2e27118ee64cbbc3a0cd9d4f4e3840e5fb2760a90e1bfc1abe120ddfd0ae",
+          "size": 25645352,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "sweatshirt_and_jacket_and_workwear_pants.glb",
+          "sealedName": "sealed-39a89cb1c6f52bda3bbeca97f8397f14.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/sweatshirt-and-jacket-and-workwear-pants"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-white-shirt-black-leather-skirt-outfit",
+      "name": "White shirt black leather skirt outfit",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"White shirt black leather skirt outfit\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/white-shirt-black-leather-skirt-outfit-9f9e3d05217a4f969cd08224ad0b0aee)",
+      "sourceUrl": "https://sketchfab.com/3d-models/white-shirt-black-leather-skirt-outfit-9f9e3d05217a4f969cd08224ad0b0aee",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7d293964d7-outfit-white-shirt-black-leather-skirt.glb",
+          "hash": "7d293964d77c2a42c700cb129bb74d3783cd844dd428b53d9a2ed006acbb539b",
+          "size": 25501328,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "white_shirt_black_leather_skirt_outfit.glb",
+          "sealedName": "sealed-dd0bc62e62039bce4b6f216212acb4c5.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/white-shirt-black-leather-skirt-outfit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-white-suit-set",
+      "name": "White Suit Set",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"White Suit Set\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/white-suit-set-46111b5492f944bd862b8ca9ca4ba78b)",
+      "sourceUrl": "https://sketchfab.com/3d-models/white-suit-set-46111b5492f944bd862b8ca9ca4ba78b",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e202cfe221-outfit-white-suit-set.glb",
+          "hash": "e202cfe2215849e248f7d77031c6e734b3aedd87a93702a499b62bdf32318024",
+          "size": 35249468,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "white_suit_set.glb",
+          "sealedName": "sealed-10a9874082707301ddc77c556518a898.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/white-suit-set"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-wide-shoulder-blazer-and-skirt-ensemble",
+      "name": "Wide-Shoulder Blazer and Skirt Ensemble",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Wide-Shoulder Blazer and Skirt Ensemble\" by Style3D CG, CC BY 4.0 (https://sketchfab.com/3d-models/wide-shoulder-blazer-and-skirt-ensemble-5fb3cf3e06dc4f13bec0e3b4060c43ff)",
+      "sourceUrl": "https://sketchfab.com/3d-models/wide-shoulder-blazer-and-skirt-ensemble-5fb3cf3e06dc4f13bec0e3b4060c43ff",
+      "artist": "Style3D CG",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-e82f35242c-outfit-wide-shoulder-blazer-and-skirt-ensemble.glb",
+          "hash": "e82f35242c503f5277e23c657ef5af89ecf87821d4e302acac555d51584074d1",
+          "size": 73857540,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "wide-shoulder_blazer_and_skirt_ensemble.glb",
+          "sealedName": "sealed-cac1e3fc8b97db38980b0662fda5dfb6.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/wide-shoulder-blazer-and-skirt-ensemble"
+          ]
+        }
+      }
+    },
+    {
+      "id": "outfit-womens-form-fitting-waist-dress",
+      "name": "Women's form-fitting waist dress女式合体收腰连衣裙",
+      "downloadDate": "2026-12-22",
+      "license": "CC-BY-4.0",
+      "attribution": "\"Women's form-fitting waist dress女式合体收腰连衣裙\" by Style3D Meta, CC BY 4.0 (https://sketchfab.com/3d-models/womens-form-fitting-waist-dress-ad28659f670540839af0e9b98b4ab742)",
+      "sourceUrl": "https://sketchfab.com/3d-models/womens-form-fitting-waist-dress-ad28659f670540839af0e9b98b4ab742",
+      "artist": "Style3D Meta",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "garment",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "style3d-outfits",
+        "outfit"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9610d82bb1-outfit-womens-form-fitting-waist-dress.glb",
+          "hash": "9610d82bb123f13dd7a7ca1396dca5ea94de579d8a4e324e215b2874e116ee4f",
+          "size": 53252280,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "womens_form-fitting_waist_dress.glb",
+          "sealedName": "sealed-988169c3cc5244940171432a580e7173.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "style3d-outfits",
+          "snapshot": "2026-12-22",
+          "alsoIn": [
+            "cityride-outfits/womens-form-fitting-waist-dress"
+          ]
+        }
+      }
+    },
+    {
+      "id": "cast-dressed",
+      "name": "cast dressed",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "CityEngine; outfits by Style3D CG, CC BY 4.0; motion from the 100STYLE dataset, Mason, Starke and Komura, 2022, CC BY 4.0",
+      "artist": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+      "type": "3d",
+      "subtype": "avatar",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-cast-bakes",
+        "people"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5a2b677aa6-cast-dressed.bin",
+          "hash": "5a2b677aa65c24d3ff36a2e4d73d8741b2795b09468242ab30dcdac4c38b344d",
+          "size": 19711270,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "cast-dressed.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-cast-bakes",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "cast-run-clips",
+      "name": "cast run clips",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "CityEngine; outfits by Style3D CG, CC BY 4.0; motion from the 100STYLE dataset, Mason, Starke and Komura, 2022, CC BY 4.0",
+      "artist": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+      "type": "3d",
+      "subtype": "avatar",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-cast-bakes",
+        "people"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2f5a956b9f-cast-run-clips.bin",
+          "hash": "2f5a956b9f794ea87000e4a40dd3a6e8e60d4e46577c0e720e1917830c58ad92",
+          "size": 19729154,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "cast-run-clips.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-cast-bakes",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "cast-before-hands",
+      "name": "cast before hands",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "CityEngine; outfits by Style3D CG, CC BY 4.0; motion from the 100STYLE dataset, Mason, Starke and Komura, 2022, CC BY 4.0",
+      "artist": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+      "type": "3d",
+      "subtype": "avatar",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-cast-before",
+        "people"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5b38cf1e8a-cast-before-hands.bin",
+          "hash": "5b38cf1e8a2e610c9c0b03ad80dd50b4ad40458082416e6710b016d6453c0dd9",
+          "size": 15971656,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "cast-before-hands.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-cast-before",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "cast-before",
+      "name": "cast before",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "CityEngine; outfits by Style3D CG, CC BY 4.0; motion from the 100STYLE dataset, Mason, Starke and Komura, 2022, CC BY 4.0",
+      "artist": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+      "type": "3d",
+      "subtype": "avatar",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "cityengine-cast-before",
+        "people"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-02bc513e6f-cast-before.bin",
+          "hash": "02bc513e6f49deb8820bc59f5598064a6bac7493743e56219b0ab68e4244ab66",
+          "size": 19728955,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "cast-before.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "cityengine-cast-before",
+          "snapshot": "2026-12-23"
+        }
+      }
+    }
+  ]
+}

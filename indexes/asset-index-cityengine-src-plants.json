@@ -1,0 +1,2304 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-plants",
+  "description": "Originals the game does not use: Plants and pots of Poly Haven",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-plants"
+  },
+  "assets": [
+    {
+      "id": "polyhaven-list",
+      "name": "polyhaven list",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "sourceUrl": "https://polyhaven.com/models",
+      "artist": "Rico Cilliers, James Ray Cock, Amal Kumar, Rob Tuytel, Jenelle van Heerden (Poly Haven)",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4f4c217981-polyhaven-list-got.tsv",
+          "hash": "4f4c217981b916e3e74d95bf12ade5abf5da5be2a419200f3ad44942b536d9da",
+          "size": 2999,
+          "fileFormat": "tsv",
+          "extension": "tsv",
+          "isSource": true,
+          "fileNote": "got.tsv"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-anthurium-botany-01-sealed",
+      "name": "Anthurium Botany 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Anthurium Botany 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/anthurium_botany_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-74a7f17e6d-polyhaven-anthurium-botany-01-sealed-alpha-1k.png",
+          "hash": "74a7f17e6d9da6174a5bb0b28bc5effa1fdc07e7755ba39d8c62f79a2dfe0887",
+          "size": 45560,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/textures/anthurium_botany_01_alpha_1k.png",
+          "sealedName": "sealed-9403923c6fc58de7d4755cc100733ea1.bin"
+        },
+        {
+          "filename": "asset-88d9ce05e4-polyhaven-anthurium-botany-01-sealed-arm-1k.jpg",
+          "hash": "88d9ce05e4b301ae9cd5b479459262c4690a3ee2de80a8f5e18a288ff5e96bee",
+          "size": 542795,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/textures/anthurium_botany_01_arm_1k.jpg",
+          "sealedName": "sealed-138f12156b626cb233d49718e93413bf.bin"
+        },
+        {
+          "filename": "asset-f759421f00-polyhaven-anthurium-botany-01-sealed-diff-1k.jpg",
+          "hash": "f759421f00e848d7d2915b409d98c6311cc601e4be17d4155e0852429fa4993e",
+          "size": 448508,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/textures/anthurium_botany_01_diff_1k.jpg",
+          "sealedName": "sealed-8b11e4b2af1ba2509cfde85e4adb43ee.bin"
+        },
+        {
+          "filename": "asset-f0cf940590-polyhaven-anthurium-botany-01-sealed-nor-gl-1k.jpg",
+          "hash": "f0cf940590733a2a5a9b0db362bd093c39b28405c66b1d084aa203efe6f0d3fc",
+          "size": 494107,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/textures/anthurium_botany_01_nor_gl_1k.jpg",
+          "sealedName": "sealed-986dff5c4046392a64fdac20196da9d5.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-anthurium-botany-01",
+      "name": "Anthurium Botany 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Anthurium Botany 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/anthurium_botany_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6a23daf128-polyhaven-anthurium-botany-01.bin",
+          "hash": "6a23daf128e297ad99e984bec11bdea3c6eab64e52d07cbdc948ace5a05b2e25",
+          "size": 1744256,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/anthurium_botany_01.bin"
+        },
+        {
+          "filename": "asset-6b3f6b8eda-polyhaven-anthurium-botany-01.gltf",
+          "hash": "6b3f6b8eda6cc0edfefd6a58f6758ef6538c35b2ca2a76189383f23b246dd8c6",
+          "size": 10675,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "anthurium_botany_01/anthurium_botany_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-calathea-orbifolia-01-sealed",
+      "name": "Calathea Orbifolia 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Calathea Orbifolia 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-24336cb9a9-polyhaven-calathea-orbifolia-01-sealed-alpha-1k.png",
+          "hash": "24336cb9a92fb48e9521d8674c50f96e1b32a664265c8c0e9eda8429767d4cdf",
+          "size": 57282,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/textures/calathea_orbifolia_01_alpha_1k.png",
+          "sealedName": "sealed-dca1b1ef30232a522b5fd5fb3f35fa7d.bin"
+        },
+        {
+          "filename": "asset-df4ea4dfc7-polyhaven-calathea-orbifolia-01-sealed-arm-1k.jpg",
+          "hash": "df4ea4dfc74a6965476200cffea69886ac26d3c089f356a7b69518149ef585e0",
+          "size": 421555,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/textures/calathea_orbifolia_01_arm_1k.jpg",
+          "sealedName": "sealed-9d27861e062af267e0a248d3bb9235a4.bin"
+        },
+        {
+          "filename": "asset-a105a093d7-polyhaven-calathea-orbifolia-01-sealed-diff-1k.jpg",
+          "hash": "a105a093d74317a3853319a06fdc78cad2a13e353962298d2094195720b9b4a0",
+          "size": 455819,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/textures/calathea_orbifolia_01_diff_1k.jpg",
+          "sealedName": "sealed-85b94586fc63d409d1c28ffcff6dc127.bin"
+        },
+        {
+          "filename": "asset-52aac88c18-polyhaven-calathea-orbifolia-01-sealed-nor-gl-1k.jpg",
+          "hash": "52aac88c18bf42c369aad9b2b5e41dbe58b015ca2fac7ff6ed4cb21147cb49c8",
+          "size": 581558,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/textures/calathea_orbifolia_01_nor_gl_1k.jpg",
+          "sealedName": "sealed-8cc1b9423bd99c97fc6a607621d8bc96.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-calathea-orbifolia-01",
+      "name": "Calathea Orbifolia 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Calathea Orbifolia 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/calathea_orbifolia_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-df1668bcb4-polyhaven-calathea-orbifolia-01.bin",
+          "hash": "df1668bcb44914abac046217bbdae9867a3702198f7c374135f2b4456df8b038",
+          "size": 407968,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/calathea_orbifolia_01.bin"
+        },
+        {
+          "filename": "asset-399130c01b-polyhaven-calathea-orbifolia-01.gltf",
+          "hash": "399130c01bfff6b493f885652112c3c841c3814b024a3d3c87773e0c5ab4f156",
+          "size": 9309,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "calathea_orbifolia_01/calathea_orbifolia_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-dandelion-01-sealed",
+      "name": "Dandelion 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Dandelion 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/dandelion_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8fa462009b-polyhaven-dandelion-01-sealed-alpha-1k.png",
+          "hash": "8fa462009b79d58741ba058418cd0ac7e9ec61b049b601f1351179204256c8eb",
+          "size": 130962,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "dandelion_01/textures/dandelion_01_alpha_1k.png",
+          "sealedName": "sealed-1e91bfa0a49d1ecca63fa28359c38846.bin"
+        },
+        {
+          "filename": "asset-dad70c2075-polyhaven-dandelion-01-sealed-arm-1k.jpg",
+          "hash": "dad70c20756581fd795548f52a23580d94a2af538664dbbfe64e66a76e4eebb6",
+          "size": 448489,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "dandelion_01/textures/dandelion_01_arm_1k.jpg",
+          "sealedName": "sealed-9d9ec5a48d575237e5607b67177f3a04.bin"
+        },
+        {
+          "filename": "asset-4dddc23570-polyhaven-dandelion-01-sealed-mask-1k.png",
+          "hash": "4dddc23570f264502aa41797209d7f68b7318d27196da9032297c91c17b078a1",
+          "size": 12650,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "dandelion_01/textures/dandelion_01_mask_1k.png",
+          "sealedName": "sealed-ae2a7f9794be152443bd5ab0654e89f0.bin"
+        },
+        {
+          "filename": "asset-fd69513a48-polyhaven-dandelion-01-sealed-nor-gl-1k.jpg",
+          "hash": "fd69513a4803145f634b5ace49fed8709e454b3026d060687071757a72c33250",
+          "size": 495857,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "dandelion_01/textures/dandelion_01_nor_gl_1k.jpg",
+          "sealedName": "sealed-15453ca927527a4533bc2b5bfcb090f2.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-dandelion-01",
+      "name": "Dandelion 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Dandelion 01 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/dandelion_01",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ccff5a564f-polyhaven-dandelion-01.bin",
+          "hash": "ccff5a564f56a69374c09c25ae86c3684c46329309b4eef4569255b1ad54bdd0",
+          "size": 1676648,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "dandelion_01/dandelion_01.bin"
+        },
+        {
+          "filename": "asset-68f804fe29-polyhaven-dandelion-01.gltf",
+          "hash": "68f804fe29f641f37b03c470cf9065d34aacd1b4f580ed6f35385626c2bb42b7",
+          "size": 8915,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "dandelion_01/dandelion_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "17e49d535dfce890e539038a80eaa77d90dab5f1781350266dd8f736ee7370d6": "asset-17e49d535d-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-fern-02-sealed",
+      "name": "Fern 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Fern 02 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ea3c64284c-polyhaven-fern-02-sealed-alpha-1k.png",
+          "hash": "ea3c64284c7ebdeedf484d2d816eae92825ec526140c3bb83859ddc7a64001f9",
+          "size": 114589,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "fern_02/textures/fern_02_alpha_1k.png",
+          "sealedName": "sealed-4e4d99d2395bdc3d8c96593ada20bc06.bin"
+        },
+        {
+          "filename": "asset-ebfb5d76ce-polyhaven-fern-02-sealed-arm-1k.jpg",
+          "hash": "ebfb5d76ce9cbdaec20bcd22dce9b755f0b1b8650ef29ca13555e3e6961025d7",
+          "size": 280359,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "fern_02/textures/fern_02_arm_1k.jpg",
+          "sealedName": "sealed-6b6bc637c85f8eb92a0b9a2a9fa5bb7b.bin"
+        },
+        {
+          "filename": "asset-45bce132c6-polyhaven-fern-02-sealed-nor-gl-1k.jpg",
+          "hash": "45bce132c6e96a0864bc89ab5da51361ab3f4afa83a6669ae499ab5ca811f621",
+          "size": 367222,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "fern_02/textures/fern_02_nor_gl_1k.jpg",
+          "sealedName": "sealed-4cdea66cdafa6814213d19bd1eabe387.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-fern-02",
+      "name": "Fern 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Fern 02 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/fern_02",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-fe1abb762b-polyhaven-fern-02.bin",
+          "hash": "fe1abb762bcbbc7ad9e86925c8080437a62add257d9280e9142fdc85c226e64c",
+          "size": 176176,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "fern_02/fern_02.bin"
+        },
+        {
+          "filename": "asset-33974295ee-polyhaven-fern-02.gltf",
+          "hash": "33974295ee19670af4877705fc7d91f33f42d6302f0d44a625e072271223031f",
+          "size": 6899,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "fern_02/fern_02.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "a828a6e7b4c01c826911e2eac4b3afc7457dab7b3b392a31c681ed88b7d50029": "asset-a828a6e7b4-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-flower-empodium-sealed",
+      "name": "Flower Empodium",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Flower Empodium by Jenelle van Heerden, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/flower_empodium",
+      "artist": "Jenelle van Heerden, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-41aa40a0f5-polyhaven-flower-empodium-sealed-alpha-1k.png",
+          "hash": "41aa40a0f570160ca64e8d99e49b4eecdc852158a6b021545831f0d654b0529e",
+          "size": 111029,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "flower_empodium/textures/flower_empodium_alpha_1k.png",
+          "sealedName": "sealed-5d1adc2228f48ffc3ba3b2f8f8a76226.bin"
+        },
+        {
+          "filename": "asset-5b49a907db-polyhaven-flower-empodium-sealed-arm-1k.jpg",
+          "hash": "5b49a907dbd98d4d421992ce38ab17db35ed79451af062104efe5bc3e437a852",
+          "size": 267088,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "flower_empodium/textures/flower_empodium_arm_1k.jpg",
+          "sealedName": "sealed-6f98686972f540fbc7ff0c362392b8a8.bin"
+        },
+        {
+          "filename": "asset-c752bc6905-polyhaven-flower-empodium-sealed-nor-gl-1k.jpg",
+          "hash": "c752bc6905810e552816189c7e157d111bb9b64402eab9625271a5b4fad4c1ab",
+          "size": 346423,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "flower_empodium/textures/flower_empodium_nor_gl_1k.jpg",
+          "sealedName": "sealed-576458e3a08d8bd6284009cc76b30784.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-flower-empodium",
+      "name": "Flower Empodium",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Flower Empodium by Jenelle van Heerden, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/flower_empodium",
+      "artist": "Jenelle van Heerden, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-32256fa72a-polyhaven-flower-empodium.bin",
+          "hash": "32256fa72adcf06602f5d80d1b98d2042c546bb3c65aa81a871ffbe22c834a5c",
+          "size": 101936,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "flower_empodium/flower_empodium.bin"
+        },
+        {
+          "filename": "asset-3f39d6b7db-polyhaven-flower-empodium.gltf",
+          "hash": "3f39d6b7dba6de81014f5ce41e43ac1204a45bfe146cbb425515103c4c5e9798",
+          "size": 8859,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "flower_empodium/flower_empodium.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "eca8de7f24d5612d918ddd02339698f9c44b00ad5a9d2fb61d6acda267786129": "asset-eca8de7f24-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-flower-gazania-sealed",
+      "name": "Flower Gazania",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Flower Gazania by James Ray Cock, Jenelle van Heerden, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/flower_gazania",
+      "artist": "James Ray Cock, Jenelle van Heerden",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b6e4db1c49-polyhaven-flower-gazania-sealed-alpha-1k.png",
+          "hash": "b6e4db1c4925217bfbb7da0c030f88acb15cc28fbfbf977a585f6b35fb2cf711",
+          "size": 110222,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "flower_gazania/textures/flower_gazania_alpha_1k.png",
+          "sealedName": "sealed-33be979bb1559e5f91f289f4bad70ae6.bin"
+        },
+        {
+          "filename": "asset-80800dca73-polyhaven-flower-gazania-sealed-arm-1k.jpg",
+          "hash": "80800dca73ad66b8c51b089db771b7a15c9e57dfd959e0da5cde434b3d8151b4",
+          "size": 670914,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "flower_gazania/textures/flower_gazania_arm_1k.jpg",
+          "sealedName": "sealed-60eb261b88a14e65a9dcba721f1f3c0b.bin"
+        },
+        {
+          "filename": "asset-802d0f9234-polyhaven-flower-gazania-sealed-nor-gl-1k.jpg",
+          "hash": "802d0f9234ccd778c537b3b5ea3714f219d73a80ab794ea77271ab47dbbc9789",
+          "size": 874324,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "flower_gazania/textures/flower_gazania_nor_gl_1k.jpg",
+          "sealedName": "sealed-c456e72aa0a9003364b566ceadc227e7.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-flower-gazania",
+      "name": "Flower Gazania",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Flower Gazania by James Ray Cock, Jenelle van Heerden, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/flower_gazania",
+      "artist": "James Ray Cock, Jenelle van Heerden",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a3864c51fc-polyhaven-flower-gazania.bin",
+          "hash": "a3864c51fce2dacb01629a0c364730e5988ac5a7a937acc0e2635c946d786797",
+          "size": 848136,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "flower_gazania/flower_gazania.bin"
+        },
+        {
+          "filename": "asset-73c7f4094f-polyhaven-flower-gazania.gltf",
+          "hash": "73c7f4094f2ad78ddfbe6373f8372ddb736a5d9fc6485db08ae32301edc95a24",
+          "size": 19686,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "flower_gazania/flower_gazania.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "9d3022ebe7bfe0493a3e46aad87ea4746ea51df8c8b3e19294f1bb718a3147bb": "asset-9d3022ebe7-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-nettle-plant-sealed",
+      "name": "Nettle Plant",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Nettle Plant by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/nettle_plant",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-61d98e886a-polyhaven-nettle-plant-sealed-alpha-1k.png",
+          "hash": "61d98e886a20e401f7eb6e2d64e8513b2409e54feb41e83ecbf3b10aaa035810",
+          "size": 189288,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "nettle_plant/textures/nettle_plant_alpha_1k.png",
+          "sealedName": "sealed-2288639e5b1580d2caaa52d99dcc2c0d.bin"
+        },
+        {
+          "filename": "asset-8fb33e5e93-polyhaven-nettle-plant-sealed-arm-1k.jpg",
+          "hash": "8fb33e5e939b4e089f08c867bf449d9e27aa32af94990c3cad1a89dcabd44f14",
+          "size": 467172,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "nettle_plant/textures/nettle_plant_arm_1k.jpg",
+          "sealedName": "sealed-18491040c923a52563e287da11dd875a.bin"
+        },
+        {
+          "filename": "asset-ab5d0cdc9a-polyhaven-nettle-plant-sealed-nor-gl-1k.jpg",
+          "hash": "ab5d0cdc9a487a8874b6e9a11bf67ef90319f02bbd74579576198aca90b0fa85",
+          "size": 654754,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "nettle_plant/textures/nettle_plant_nor_gl_1k.jpg",
+          "sealedName": "sealed-f463c7e9692202280be7fa75fde15c8c.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-nettle-plant",
+      "name": "Nettle Plant",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Nettle Plant by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/nettle_plant",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-24810f9d80-polyhaven-nettle-plant.bin",
+          "hash": "24810f9d80b5fafdd71e1599b0cc81afa3eb9b744cfa8bf388c5e9f30271ba46",
+          "size": 956560,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "nettle_plant/nettle_plant.bin"
+        },
+        {
+          "filename": "asset-45baafa16f-polyhaven-nettle-plant.gltf",
+          "hash": "45baafa16feb0017e6a46712e2aa7afe7841fd00905075ead8316a5fc8314b0e",
+          "size": 10450,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "nettle_plant/nettle_plant.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "7172a9971818a18a7cb7ebaa144d9d2313b83d2a6180c9582000f7260542ea7b": "asset-7172a99718-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-periwinkle-plant-sealed",
+      "name": "Periwinkle Plant",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Periwinkle Plant by Amal Kumar, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
+      "artist": "Amal Kumar",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-d964e2e111-polyhaven-periwinkle-plant-sealed-arm-1k.jpg",
+          "hash": "d964e2e1118c2ca88c137b45590f48d83d3471fef48e913cbd57bf7122bbe4a3",
+          "size": 281673,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "periwinkle_plant/textures/periwinkle_plant_arm_1k.jpg",
+          "sealedName": "sealed-7f4f676794ca6f196a45044394db1e66.bin"
+        },
+        {
+          "filename": "asset-36d2464e75-polyhaven-periwinkle-plant-sealed-nor-gl-1k.jpg",
+          "hash": "36d2464e7500f741500228b955c1fb0f26d954e869bd26f93dd25c0fafc5087d",
+          "size": 418428,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "periwinkle_plant/textures/periwinkle_plant_nor_gl_1k.jpg",
+          "sealedName": "sealed-84d7278c1e097230f367b5d3ce46fa6f.bin"
+        },
+        {
+          "filename": "asset-e1dc2746b6-polyhaven-periwinkle-plant-sealed-opacity-1k.png",
+          "hash": "e1dc2746b641606ae2772667c719e2b593b548759a51d86ce093322c22e903de",
+          "size": 86094,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "periwinkle_plant/textures/periwinkle_plant_opacity_1k.png",
+          "sealedName": "sealed-5f924e0a1b9352c53d4b42e6cae99a57.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-periwinkle-plant",
+      "name": "Periwinkle Plant",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Periwinkle Plant by Amal Kumar, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/periwinkle_plant",
+      "artist": "Amal Kumar",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f039855d84-polyhaven-periwinkle-plant.bin",
+          "hash": "f039855d84d59f764838285c2b041a5cf255d103afc856e219a62482826d9655",
+          "size": 1859752,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "periwinkle_plant/periwinkle_plant.bin"
+        },
+        {
+          "filename": "asset-df781eea76-polyhaven-periwinkle-plant.gltf",
+          "hash": "df781eea76123fc6eee97e6e8d466743e3a5fb08e1a2c3f5025a57e090d2cc55",
+          "size": 15189,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "periwinkle_plant/periwinkle_plant.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "elsewhere": {
+            "32d61084e6c07fa3ca8e03b35b347a12717f971efc90e8fe1185931ee2298c56": "asset-32d61084e6-plantgen-polyhaven-full-source.jpg"
+          }
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-01-sealed",
+      "name": "Planter Box 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 01 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_01",
+      "artist": "James Ray Cock",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-b80b08f881-polyhaven-planter-box-01-sealed-arm-1k.jpg",
+          "hash": "b80b08f88166360af32a076082daaed820f0d364a5bef0acea651485017ccbd6",
+          "size": 745610,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_01/textures/planter_box_01_arm_1k.jpg",
+          "sealedName": "sealed-46aa4a81182860b0d2c85fee900ce210.bin"
+        },
+        {
+          "filename": "asset-5ad77068bf-polyhaven-planter-box-01-sealed-diff-1k.jpg",
+          "hash": "5ad77068bf07ca371e18322c04641754a7758f4479e2835b93f671b4a5143bee",
+          "size": 633117,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_01/textures/planter_box_01_diff_1k.jpg",
+          "sealedName": "sealed-94c2c96ea637c3b7d4656db4e078a7d2.bin"
+        },
+        {
+          "filename": "asset-7d2ad01fdf-polyhaven-planter-box-01-sealed-nor-gl-1k.jpg",
+          "hash": "7d2ad01fdfc8ea9e39af0ddc1db710380afad859dc3848302ff72d21a6e21a27",
+          "size": 707323,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_01/textures/planter_box_01_nor_gl_1k.jpg",
+          "sealedName": "sealed-4404a03c1b366621fc2821f6bdfe8154.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-01",
+      "name": "Planter Box 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 01 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_01",
+      "artist": "James Ray Cock",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cc97bc9ee0-polyhaven-planter-box-01.bin",
+          "hash": "cc97bc9ee05a90c78e27ca575a83eba86955e863dea8a12826f6ff02c2c11db3",
+          "size": 250580,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "planter_box_01/planter_box_01.bin"
+        },
+        {
+          "filename": "asset-15c7ff7396-polyhaven-planter-box-01.gltf",
+          "hash": "15c7ff7396d872e5cad6743c796ff0f42e1f3f831fd334a26aa1fdbd11834a1f",
+          "size": 2787,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "planter_box_01/planter_box_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-02-sealed",
+      "name": "Planter Box 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 02 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_02",
+      "artist": "James Ray Cock",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dcb9a181bd-polyhaven-planter-box-02-sealed-arm-1k.jpg",
+          "hash": "dcb9a181bd084811fdecb3412b5cb5167d9acedda53eb2eae50455e0b4b63b40",
+          "size": 750404,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_02/textures/planter_box_02_arm_1k.jpg",
+          "sealedName": "sealed-a5bef74d673beacc363c9d9cd7f5853d.bin"
+        },
+        {
+          "filename": "asset-0500b512d9-polyhaven-planter-box-02-sealed-diff-1k.jpg",
+          "hash": "0500b512d922e2dc311fb4d1bd23dd982732f1ed2d79264f608487e69ef193c1",
+          "size": 620574,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_02/textures/planter_box_02_diff_1k.jpg",
+          "sealedName": "sealed-4a036d8aa3c3a977b38003f3bbd4e6d6.bin"
+        },
+        {
+          "filename": "asset-c55e6d9db9-polyhaven-planter-box-02-sealed-nor-gl-1k.jpg",
+          "hash": "c55e6d9db96b71cf4c863735927a80c0a3e4fed1c48229b386e8e1d29af8da58",
+          "size": 735299,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_02/textures/planter_box_02_nor_gl_1k.jpg",
+          "sealedName": "sealed-817e13267432cb2d37101c89a7ca23a8.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-02",
+      "name": "Planter Box 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 02 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_02",
+      "artist": "James Ray Cock",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-eedaf12238-polyhaven-planter-box-02.bin",
+          "hash": "eedaf12238996e02f5aa8e44515ec8746cc1bac19cb3480a5914a7b4ea20dcda",
+          "size": 359296,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "planter_box_02/planter_box_02.bin"
+        },
+        {
+          "filename": "asset-9ae29e8131-polyhaven-planter-box-02.gltf",
+          "hash": "9ae29e813136cb056c672edbc5833ff5af2042b3cd15abc652e9d3fc338dca71",
+          "size": 2787,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "planter_box_02/planter_box_02.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-03-sealed",
+      "name": "Planter Box 03",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 03 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_03",
+      "artist": "James Ray Cock",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-dcb2eb57ee-polyhaven-planter-box-03-sealed-arm-1k.jpg",
+          "hash": "dcb2eb57ee82838bcd9c65227b2780dbdc1d1f33aa7ec00a198130344334385d",
+          "size": 743133,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_03/textures/planter_box_03_arm_1k.jpg",
+          "sealedName": "sealed-eb5fdbd89c7147f1ccd5b06942750735.bin"
+        },
+        {
+          "filename": "asset-0cb9ed4e29-polyhaven-planter-box-03-sealed-diff-1k.jpg",
+          "hash": "0cb9ed4e292860bce7f1fcb65820f8292d331d5b654ac09904028c149b5bb4a0",
+          "size": 643298,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_03/textures/planter_box_03_diff_1k.jpg",
+          "sealedName": "sealed-950bed8c103ae99bee6e9d671508452d.bin"
+        },
+        {
+          "filename": "asset-1c27f3533f-polyhaven-planter-box-03-sealed-nor-gl-1k.jpg",
+          "hash": "1c27f3533f68d6680d756e2a02fb01e052219d47a299b86d2c71be8f3443ac68",
+          "size": 749007,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_box_03/textures/planter_box_03_nor_gl_1k.jpg",
+          "sealedName": "sealed-6130a9f921351f00246024f9bf4584f7.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-box-03",
+      "name": "Planter Box 03",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Box 03 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_box_03",
+      "artist": "James Ray Cock",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ef81654922-polyhaven-planter-box-03.bin",
+          "hash": "ef816549229850ba3015ca8df20c8df6a076c594575d4dc4d952e71e518fd70d",
+          "size": 420144,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "planter_box_03/planter_box_03.bin"
+        },
+        {
+          "filename": "asset-56a1a36abd-polyhaven-planter-box-03.gltf",
+          "hash": "56a1a36abdfcbdec20e379392c0c3d5d9ba0fff1003cf8f3858fdb58ef9ba9e5",
+          "size": 2790,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "planter_box_03/planter_box_03.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-pot-clay-sealed",
+      "name": "Planter Pot Clay",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Pot Clay by Amal Kumar, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_pot_clay",
+      "artist": "Amal Kumar",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-68e9e509db-polyhaven-planter-pot-clay-sealed-arm-1k.jpg",
+          "hash": "68e9e509db4e330b48924c606d4a9a99b54e105c1fe1690ff2811a05d95a0def",
+          "size": 613484,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_pot_clay/textures/planter_pot_clay_arm_1k.jpg",
+          "sealedName": "sealed-db4584b6753920d0890008c3bbb87779.bin"
+        },
+        {
+          "filename": "asset-4f2962fd23-polyhaven-planter-pot-clay-sealed-diff-1k.jpg",
+          "hash": "4f2962fd238401e49fd400596fdccd1ee9e2cca9ed21e44bb924dca3076f524c",
+          "size": 596319,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_pot_clay/textures/planter_pot_clay_diff_1k.jpg",
+          "sealedName": "sealed-536593ee4fa0e4fc1ace09aba1e70b5b.bin"
+        },
+        {
+          "filename": "asset-25a564e55b-polyhaven-planter-pot-clay-sealed-nor-gl-1k.jpg",
+          "hash": "25a564e55b247a94863b513853b1aeaad5c894dd78e92e1fd89e794b83b483c4",
+          "size": 506446,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "planter_pot_clay/textures/planter_pot_clay_nor_gl_1k.jpg",
+          "sealedName": "sealed-063dbae114a5c5ea2235d659184c4317.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-planter-pot-clay",
+      "name": "Planter Pot Clay",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Planter Pot Clay by Amal Kumar, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/planter_pot_clay",
+      "artist": "Amal Kumar",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-effd0a038a-polyhaven-planter-pot-clay.bin",
+          "hash": "effd0a038a75a054e55e2f5f71a84c57c1c6efc4e453ae3e62d4ce5167a2913c",
+          "size": 78096,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "planter_pot_clay/planter_pot_clay.bin"
+        },
+        {
+          "filename": "asset-f2989068dc-polyhaven-planter-pot-clay.gltf",
+          "hash": "f2989068dcff9737c9f3d49d435b70e36d553822ac87134daac055ae9706af1e",
+          "size": 2813,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "planter_pot_clay/planter_pot_clay.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-01-sealed",
+      "name": "Potted Plant 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 01 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_01",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-380ff44359-polyhaven-potted-plant-01-sealed-leaves-alpha-1k.png",
+          "hash": "380ff44359f128b7cf0e2912b378a0f61f4b0d8e8707dbe043c92465d82e9592",
+          "size": 90654,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_leaves_alpha_1k.png",
+          "sealedName": "sealed-0afc0e5b321a2e8016b6e888b22f93d4.bin"
+        },
+        {
+          "filename": "asset-b73891a0a6-polyhaven-potted-plant-01-sealed-leaves-diff-1k.jpg",
+          "hash": "b73891a0a606e139d0fcdd9e6fe503cd1210be3fc9c55fbd033941288231ccaa",
+          "size": 124730,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_leaves_diff_1k.jpg",
+          "sealedName": "sealed-0916dbf852321e251139ca391b0ffd8b.bin"
+        },
+        {
+          "filename": "asset-2faa756e0e-polyhaven-potted-plant-01-sealed-leaves-nor-gl-1k.jpg",
+          "hash": "2faa756e0ee2b8341c752b283b93599157bf56f4083a9f61b825cdfa0c7138ff",
+          "size": 177105,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_leaves_nor_gl_1k.jpg",
+          "sealedName": "sealed-acc6d7a7d9ce821bda669c6aeacd91c8.bin"
+        },
+        {
+          "filename": "asset-765e3bd1bf-polyhaven-potted-plant-01-sealed-leaves-rough-1k.jpg",
+          "hash": "765e3bd1bfdad39dd0d1cd755eafd1f9f1d46cbbb6013988cbfd1197de27a1f9",
+          "size": 91706,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_leaves_rough_1k.jpg",
+          "sealedName": "sealed-c92bd591f72888d8d47ac2a498de0ac4.bin"
+        },
+        {
+          "filename": "asset-51c9d80e8a-polyhaven-potted-plant-01-sealed-pot-diff-1k.jpg",
+          "hash": "51c9d80e8abe585bd3dbcebe7cba1d3ed1a22b137c7cb66baf0e462c08dca312",
+          "size": 204900,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_pot_diff_1k.jpg",
+          "sealedName": "sealed-d53b24e34310155009d3e05ee24082e5.bin"
+        },
+        {
+          "filename": "asset-ec02e51751-polyhaven-potted-plant-01-sealed-pot-nor-gl-1k.jpg",
+          "hash": "ec02e51751e0822d229d48bea1373b06e2675c3725ff04fd1f87ac516719e620",
+          "size": 200349,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_pot_nor_gl_1k.jpg",
+          "sealedName": "sealed-268411f2f223932a1de2c7f25f73b5d5.bin"
+        },
+        {
+          "filename": "asset-1256199fe3-polyhaven-potted-plant-01-sealed-pot-rough-1k.jpg",
+          "hash": "1256199fe3a88a0534bcd4c8bf141cfa9a28b68fce3f286193d0713796fd8561",
+          "size": 173192,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_01/textures/potted_plant_01_pot_rough_1k.jpg",
+          "sealedName": "sealed-6b8e702db6aa1fbe9b24fa332d918919.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-01",
+      "name": "Potted Plant 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 01 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_01",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a8dd1f7ce7-polyhaven-potted-plant-01.bin",
+          "hash": "a8dd1f7ce75f50dc25bbedc20809da02ee4193815c155b883a329925fa5548f7",
+          "size": 5345188,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "potted_plant_01/potted_plant_01.bin"
+        },
+        {
+          "filename": "asset-23b3029440-polyhaven-potted-plant-01.gltf",
+          "hash": "23b30294407684b02f14800d6685bd8938da5d2111e17753ac8dd3c37d8c88a0",
+          "size": 7969,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "potted_plant_01/potted_plant_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-02-sealed",
+      "name": "Potted Plant 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 02 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_02",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-af56887c4a-polyhaven-potted-plant-02-sealed-leaves-alpha-1k.png",
+          "hash": "af56887c4a14b1ace924906529ee56d46ad102e0738bcdf53569a57ce1a56bd1",
+          "size": 100823,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_leaves_alpha_1k.png",
+          "sealedName": "sealed-bb902180aa1123b187f806a7f32d700e.bin"
+        },
+        {
+          "filename": "asset-3643dce6e6-polyhaven-potted-plant-02-sealed-leaves-diff-1k.jpg",
+          "hash": "3643dce6e6c0a9f40129bd837ec1a11802e8f43ea43cb29e58219d82e0ac632b",
+          "size": 167700,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_leaves_diff_1k.jpg",
+          "sealedName": "sealed-be2f9bd7a8e0baa25278c04387777ebb.bin"
+        },
+        {
+          "filename": "asset-e0fe090ff7-polyhaven-potted-plant-02-sealed-leaves-nor-gl-1k.jpg",
+          "hash": "e0fe090ff7a511729c9bbe59df7288b400430fdab178529443dec75e0f06007d",
+          "size": 127232,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_leaves_nor_gl_1k.jpg",
+          "sealedName": "sealed-b99d9ed5121bf0f1d13945f51e47c7a2.bin"
+        },
+        {
+          "filename": "asset-ac8959f70c-polyhaven-potted-plant-02-sealed-leaves-rough-1k.jpg",
+          "hash": "ac8959f70c0e91e77f3cd6fd3f73578b8aed64ac6c33fc34ac027a4e88276960",
+          "size": 102396,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_leaves_rough_1k.jpg",
+          "sealedName": "sealed-785fb19741fe00a059239a8b04184276.bin"
+        },
+        {
+          "filename": "asset-684949bf24-polyhaven-potted-plant-02-sealed-pot-diff-1k.jpg",
+          "hash": "684949bf24821d7e951d46915366b5a388d2e4ccaaa9d5284e718c83604705e9",
+          "size": 155244,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_pot_diff_1k.jpg",
+          "sealedName": "sealed-402aafdb134329b73dd7c750081793ca.bin"
+        },
+        {
+          "filename": "asset-981a68721c-polyhaven-potted-plant-02-sealed-pot-nor-gl-1k.jpg",
+          "hash": "981a68721c8b7b9ac26b96d0210334599d5e8f529362f505082c071a0a58e86c",
+          "size": 108343,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_pot_nor_gl_1k.jpg",
+          "sealedName": "sealed-1f432d83500539789e190e14b87c9424.bin"
+        },
+        {
+          "filename": "asset-4e92ad8ee0-polyhaven-potted-plant-02-sealed-pot-rough-1k.jpg",
+          "hash": "4e92ad8ee0f098050785d9a025e2c5a7d55bc7a7f7e1916cc7627fc7824a938f",
+          "size": 114886,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_02/textures/potted_plant_02_pot_rough_1k.jpg",
+          "sealedName": "sealed-72573f32e8391164bdc6e6e7e8888ac7.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-02",
+      "name": "Potted Plant 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 02 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_02",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-9c9812482c-polyhaven-potted-plant-02.bin",
+          "hash": "9c9812482c78a59789ed32fa842b4cbd9365e09c900c31ebb998e5efe627fe97",
+          "size": 1852244,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "potted_plant_02/potted_plant_02.bin"
+        },
+        {
+          "filename": "asset-c533dcce0d-polyhaven-potted-plant-02.gltf",
+          "hash": "c533dcce0d1aa4379eb7db04601a04983f8df2422b28578de922655a416e64a9",
+          "size": 6653,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "potted_plant_02/potted_plant_02.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-04-sealed",
+      "name": "Potted Plant 04",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 04 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_04",
+      "artist": "James Ray Cock",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-7f32883455-polyhaven-potted-plant-04-sealed-arm-1k.jpg",
+          "hash": "7f3288345570ef700c851ea382ed267490ffc8c901ccc31f2ec5507e4d098e48",
+          "size": 478413,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_04/textures/potted_plant_04_arm_1k.jpg",
+          "sealedName": "sealed-29e1176e6cd12088fdf700df4e1e6e15.bin"
+        },
+        {
+          "filename": "asset-8693a97155-polyhaven-potted-plant-04-sealed-diff-1k.jpg",
+          "hash": "8693a971557fbafb12a24a2e23c1a04ab6b04ecdc4d26808c5ad3516a4971f24",
+          "size": 577545,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_04/textures/potted_plant_04_diff_1k.jpg",
+          "sealedName": "sealed-20c3a5b65652c8ab520937033281a789.bin"
+        },
+        {
+          "filename": "asset-66e4627f66-polyhaven-potted-plant-04-sealed-nor-gl-1k.jpg",
+          "hash": "66e4627f6691a2d8104a6c53a39b41daddbd5bad8103e73f372c39166a3dcb07",
+          "size": 817786,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "potted_plant_04/textures/potted_plant_04_nor_gl_1k.jpg",
+          "sealedName": "sealed-3764dad433997843aab393e9a7873ef2.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-potted-plant-04",
+      "name": "Potted Plant 04",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Potted Plant 04 by James Ray Cock, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/potted_plant_04",
+      "artist": "James Ray Cock",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-158c1d2750-polyhaven-potted-plant-04.bin",
+          "hash": "158c1d27503d4845eb3573f00c01ae3f4f77f1d6ca8754c67bf1762745946f7f",
+          "size": 241800,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "potted_plant_04/potted_plant_04.bin"
+        },
+        {
+          "filename": "asset-b3a3bc3e97-polyhaven-potted-plant-04.gltf",
+          "hash": "b3a3bc3e97da75844999c4da07b7104b6c023f729a7c045979929b9504184339",
+          "size": 7081,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "potted_plant_04/potted_plant_04.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-02-sealed",
+      "name": "Shrub 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 02 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5c2c31bac3-polyhaven-shrub-02-sealed-alpha-1k.png",
+          "hash": "5c2c31bac311051db77443e1780078403c2df0a832c40fe6ed7bcd982695cdf0",
+          "size": 91741,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_02/textures/shrub_02_alpha_1k.png",
+          "sealedName": "sealed-b277ef6f652374d533dc992e66c24805.bin"
+        },
+        {
+          "filename": "asset-7186bf604d-polyhaven-shrub-02-sealed-arm-1k.jpg",
+          "hash": "7186bf604d5c02f873aef6de2346cc06b6fa48f47d054edbef36d2c3772c0890",
+          "size": 313715,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_02/textures/shrub_02_arm_1k.jpg",
+          "sealedName": "sealed-6fb0e5df5077ea40519d340663d87b27.bin"
+        },
+        {
+          "filename": "asset-9956eff294-polyhaven-shrub-02-sealed-diff-1k.jpg",
+          "hash": "9956eff294034d70516d867e9668428a23d782feb3d4c34061dce5e44bacd5a8",
+          "size": 395120,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_02/textures/shrub_02_diff_1k.jpg",
+          "sealedName": "sealed-64a4b57a96b1a88146ca700f6feae21c.bin"
+        },
+        {
+          "filename": "asset-5079f3b113-polyhaven-shrub-02-sealed-mask-1k.png",
+          "hash": "5079f3b1136b10f715934f401c7f75b3fa015e24c92680f8758e09f8f0cdf7e2",
+          "size": 12041,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_02/textures/shrub_02_mask_1k.png",
+          "sealedName": "sealed-fb1c73238b979228079fe95e3cf4dd4d.bin"
+        },
+        {
+          "filename": "asset-54c24e4333-polyhaven-shrub-02-sealed-nor-gl-1k.jpg",
+          "hash": "54c24e433365d5410223b7ebd2b33042b80831f80976e10768114db5ef6911d7",
+          "size": 490815,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_02/textures/shrub_02_nor_gl_1k.jpg",
+          "sealedName": "sealed-3b51c903a42f764deecd09910b94ff64.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-02",
+      "name": "Shrub 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 02 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_02",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5c1b79da1c-polyhaven-shrub-02.bin",
+          "hash": "5c1b79da1cfdbac90599542ccd1f75ba433a3a4d356b1ea03655adb39b0e2c96",
+          "size": 758692,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "shrub_02/shrub_02.bin"
+        },
+        {
+          "filename": "asset-99de0a70fe-polyhaven-shrub-02.gltf",
+          "hash": "99de0a70fe88ad414615cc8d8e020617c8512e2abfe08b911b153a6fcc40d93e",
+          "size": 8083,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "shrub_02/shrub_02.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-03-sealed",
+      "name": "Shrub 03",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 03 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_03",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-daef002788-polyhaven-shrub-03-sealed-alpha-1k.png",
+          "hash": "daef00278879a024fd05216aaa1376067a5f25f1b911d08d9bbdc50fda4a0d66",
+          "size": 79069,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_03/textures/shrub_03_alpha_1k.png",
+          "sealedName": "sealed-0682dbf83368e53f813551b24137b341.bin"
+        },
+        {
+          "filename": "asset-3e2b16812a-polyhaven-shrub-03-sealed-arm-1k.jpg",
+          "hash": "3e2b16812a623037138eedace958210c5f3443a827bbe69663045bba5612f815",
+          "size": 396238,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_03/textures/shrub_03_arm_1k.jpg",
+          "sealedName": "sealed-11ac755151f96ffa23211d7f5d2d183b.bin"
+        },
+        {
+          "filename": "asset-3cadc7aba4-polyhaven-shrub-03-sealed-diff-1k.jpg",
+          "hash": "3cadc7aba46d3aabbd7d6d2b1d04aa32e2a7da0bc87c2d38ef3cb1ee42cb03ec",
+          "size": 481841,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_03/textures/shrub_03_diff_1k.jpg",
+          "sealedName": "sealed-4a8f74f47ed30e6b95b7a72727f6e592.bin"
+        },
+        {
+          "filename": "asset-ff856bacfc-polyhaven-shrub-03-sealed-nor-gl-1k.jpg",
+          "hash": "ff856bacfce859b8a7555dd9a3b92fbd36b2e775d486be71df485afb4235d6c9",
+          "size": 504734,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_03/textures/shrub_03_nor_gl_1k.jpg",
+          "sealedName": "sealed-67c33c3b35ff90013c06d24a4d82e0d8.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-03",
+      "name": "Shrub 03",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 03 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_03",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bf4df21e6d-polyhaven-shrub-03.bin",
+          "hash": "bf4df21e6d2a2bc5f00b4c9142f776171fe7da00cf960001825748067af542b6",
+          "size": 238684,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "shrub_03/shrub_03.bin"
+        },
+        {
+          "filename": "asset-b76d7c14bc-polyhaven-shrub-03.gltf",
+          "hash": "b76d7c14bc027e834e82d3f984c32b5d060e62908aa90ff9420a637ca253a8ea",
+          "size": 7296,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "shrub_03/shrub_03.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-04-sealed",
+      "name": "Shrub 04",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 04 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_04",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6ddd60dcdb-polyhaven-shrub-04-sealed-alpha-1k.png",
+          "hash": "6ddd60dcdbdcf55d7258ae747866f68f5acc9d88a7735c9eb05b02d6dec527e3",
+          "size": 42906,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_04/textures/shrub_04_alpha_1k.png",
+          "sealedName": "sealed-f1c897419df47492635a575e32905417.bin"
+        },
+        {
+          "filename": "asset-d1085df021-polyhaven-shrub-04-sealed-arm-1k.jpg",
+          "hash": "d1085df021928b29b0f38dde7e58e9a2e304c4e8d838e390b37cf57f8aa492e8",
+          "size": 332957,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_04/textures/shrub_04_arm_1k.jpg",
+          "sealedName": "sealed-819c5f0fda5a1427ebf68f7efa67d9be.bin"
+        },
+        {
+          "filename": "asset-0b0fa0a474-polyhaven-shrub-04-sealed-diff-1k.jpg",
+          "hash": "0b0fa0a474753d13f3093858cea79d0de05da1e6a0c5d6e181cd351080980b6c",
+          "size": 373350,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_04/textures/shrub_04_diff_1k.jpg",
+          "sealedName": "sealed-40cf931a722226b3dec09addf817e069.bin"
+        },
+        {
+          "filename": "asset-457e06ca26-polyhaven-shrub-04-sealed-mask-1k.png",
+          "hash": "457e06ca26207e27021e8f252ba3e45a30ebdce0fbcf05d2843e28a9af75da90",
+          "size": 9682,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_04/textures/shrub_04_mask_1k.png",
+          "sealedName": "sealed-4b5c6cf3c749ef07ddb2813d0bbd318b.bin"
+        },
+        {
+          "filename": "asset-200d791e04-polyhaven-shrub-04-sealed-nor-gl-1k.jpg",
+          "hash": "200d791e0474495bfc876ba1c289dade669c6a5b124647c55bc840a875f6b51c",
+          "size": 449241,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_04/textures/shrub_04_nor_gl_1k.jpg",
+          "sealedName": "sealed-81d7bc263be13521030220c24b0133e4.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-04",
+      "name": "Shrub 04",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub 04 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_04",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cb442c3968-polyhaven-shrub-04.bin",
+          "hash": "cb442c39682e54cc63f912aa78ab17a03566f947a61adbbbaaa6473166744f01",
+          "size": 749084,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "shrub_04/shrub_04.bin"
+        },
+        {
+          "filename": "asset-782832cbc5-polyhaven-shrub-04.gltf",
+          "hash": "782832cbc57e96686b78c6ef9df6234c25f564f78421c8ed4bd42c3631f5aeae",
+          "size": 2882,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "shrub_04/shrub_04.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-sorrel-01-sealed",
+      "name": "Shrub Sorrel 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub Sorrel 01 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_sorrel_01",
+      "artist": "Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-4788b2a1e8-polyhaven-shrub-sorrel-01-sealed-alpha-1k.png",
+          "hash": "4788b2a1e8a53cf6f706b1e75bc4007afec3fc823fd3ccaf9b48a52dc1eb04da",
+          "size": 64408,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/textures/shrub_sorrel_01_alpha_1k.png",
+          "sealedName": "sealed-7af2f481c428d83909fc50878e0ef2bc.bin"
+        },
+        {
+          "filename": "asset-a1b49322e2-polyhaven-shrub-sorrel-01-sealed-arm-1k.jpg",
+          "hash": "a1b49322e2b0ea988336fca959145dbb53b483b8f9ff2ec5f23dda20c486bdb8",
+          "size": 201949,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/textures/shrub_sorrel_01_arm_1k.jpg",
+          "sealedName": "sealed-78a60cca2feba80fa7fc873a781e8728.bin"
+        },
+        {
+          "filename": "asset-9aa62e5776-polyhaven-shrub-sorrel-01-sealed-diff-1k.jpg",
+          "hash": "9aa62e57767f5b964b8d52e6406ebadb0205fa469d5a369a946fba13a3bc950f",
+          "size": 385129,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/textures/shrub_sorrel_01_diff_1k.jpg",
+          "sealedName": "sealed-e99577a350939d963607eba4d95af7c8.bin"
+        },
+        {
+          "filename": "asset-0bb2e2aba7-polyhaven-shrub-sorrel-01-sealed-nor-gl-1k.jpg",
+          "hash": "0bb2e2aba7831a4e642ad6b1985ad82b0a574930ec6982f9a1a66ad8b41a94b3",
+          "size": 470891,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/textures/shrub_sorrel_01_nor_gl_1k.jpg",
+          "sealedName": "sealed-69376e1cda10df84ccdd8f58b4de48f4.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-shrub-sorrel-01",
+      "name": "Shrub Sorrel 01",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Shrub Sorrel 01 by Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/shrub_sorrel_01",
+      "artist": "Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-725f46bf6d-polyhaven-shrub-sorrel-01.bin",
+          "hash": "725f46bf6d330486bf22d4b897fa1d8ef01cdc77a72f1400a3939f86740b4e5d",
+          "size": 110936,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/shrub_sorrel_01.bin"
+        },
+        {
+          "filename": "asset-97e2c9b564-polyhaven-shrub-sorrel-01.gltf",
+          "hash": "97e2c9b564610a1077de9e15de07acbf19f2e66619016aeebb7987e191ad3ce1",
+          "size": 17428,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "shrub_sorrel_01/shrub_sorrel_01.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    },
+    {
+      "id": "polyhaven-weed-plant-02-sealed",
+      "name": "Weed Plant 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Weed Plant 02 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/weed_plant_02",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ceb4716275-polyhaven-weed-plant-02-sealed-alpha-1k.png",
+          "hash": "ceb47162756cba3d8306ce8aa7097f81786c9cd98785b7da5b191806a88ae44e",
+          "size": 182453,
+          "fileFormat": "png",
+          "extension": "png",
+          "isSource": true,
+          "fileNote": "weed_plant_02/textures/weed_plant_02_alpha_1k.png",
+          "sealedName": "sealed-b93f31add819849830a725a27e5050bb.bin"
+        },
+        {
+          "filename": "asset-82dd00b135-polyhaven-weed-plant-02-sealed-arm-1k.jpg",
+          "hash": "82dd00b135a605aecf09d46bdaa6e71cdfc221d7b53e20e6f446da6e9e5bf942",
+          "size": 571490,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "weed_plant_02/textures/weed_plant_02_arm_1k.jpg",
+          "sealedName": "sealed-1109b8ca22db2f921ad1a716366a6839.bin"
+        },
+        {
+          "filename": "asset-6bcbf7f0b8-polyhaven-weed-plant-02-sealed-diff-1k.jpg",
+          "hash": "6bcbf7f0b8eaf5156b9021f998dd9233ba4b095aa590f3621b94f47550e21eb9",
+          "size": 457595,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "weed_plant_02/textures/weed_plant_02_diff_1k.jpg",
+          "sealedName": "sealed-402ba0368c352a5961680ee16100c7be.bin"
+        },
+        {
+          "filename": "asset-53e2773626-polyhaven-weed-plant-02-sealed-nor-gl-1k.jpg",
+          "hash": "53e277362656eaea87a59bc7c5b551e73d2cdb5b852b21d0ffb84becfc7b941d",
+          "size": 679362,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isSource": true,
+          "fileNote": "weed_plant_02/textures/weed_plant_02_nor_gl_1k.jpg",
+          "sealedName": "sealed-c514c63ac5c13da0b0a02302cbd63391.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23",
+          "alsoIn": [
+            "cityride-flux/flux-greens"
+          ]
+        }
+      }
+    },
+    {
+      "id": "polyhaven-weed-plant-02",
+      "name": "Weed Plant 02",
+      "downloadDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Weed Plant 02 by Rob Tuytel, Rico Cilliers, Poly Haven, CC0",
+      "sourceUrl": "https://polyhaven.com/a/weed_plant_02",
+      "artist": "Rob Tuytel, Rico Cilliers",
+      "type": "3d",
+      "subtype": "scenery",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "polyhaven-plants",
+        "plant"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2b77b91a88-polyhaven-weed-plant-02.bin",
+          "hash": "2b77b91a881055365a56156e8a131277187f72b82c1d55806bb5b0a5053e5e9d",
+          "size": 330884,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isSource": true,
+          "fileNote": "weed_plant_02/weed_plant_02.bin"
+        },
+        {
+          "filename": "asset-20fe9aa14e-polyhaven-weed-plant-02.gltf",
+          "hash": "20fe9aa14ec8160de54d8027422ce6db93bcc6211299509067ee3edbceff218b",
+          "size": 9128,
+          "fileFormat": "gltf",
+          "extension": "gltf",
+          "isSource": true,
+          "fileNote": "weed_plant_02/weed_plant_02.gltf"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "snapshot": "2026-12-23"
+        }
+      }
+    }
+  ]
+}

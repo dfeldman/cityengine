@@ -1,0 +1,533 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-animals",
+  "description": "Originals the game does not use: Animals by Tripo",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-animals"
+  },
+  "assets": [
+    {
+      "id": "animal-bear",
+      "name": "animal bear",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8c6f60c609-animal-bear.glb",
+          "hash": "8c6f60c60958237362f8c1a6524d459bdd35ff0d528e1cbed59bb5f0b10cd85d",
+          "size": 1841212,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "bear.glb",
+          "sealedName": "sealed-494db8962527a0b453b1ab2dc28e08a4.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-bear"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-bison",
+      "name": "animal bison",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-8fd3bd468f-animal-bison.glb",
+          "hash": "8fd3bd468f129731cc285f301036dbd54ed5febbfffaca317d665d5312959676",
+          "size": 11331976,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "bison.glb",
+          "sealedName": "sealed-735fbddb32256bae766923be7e37bc07.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-bison"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-buck",
+      "name": "animal buck",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-0694aae111-animal-buck.glb",
+          "hash": "0694aae1110d4c6e4cfc9b61e06fadb7db7386fd6d00263289c50cfcede135ad",
+          "size": 58522892,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "buck.glb",
+          "sealedName": "sealed-f91f8328e0acda8677a596549cb0ac7b.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-buck"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-doe",
+      "name": "animal doe",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-85259efc7b-animal-doe.glb",
+          "hash": "85259efc7b7402ccf6a93c7c71aa0ac641fb32a8b7dd3c0fdc814549d8b4981e",
+          "size": 55429388,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "doe.glb",
+          "sealedName": "sealed-13c51a97f55455b5ffa1d302f38449fc.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-doe"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-elephant",
+      "name": "animal elephant",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2c8513ea18-animal-elephant.glb",
+          "hash": "2c8513ea18286b104cb6fa0ed9e2eebf64fd3d0892ae23dc76c0e7860aba6c98",
+          "size": 55792680,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "elephant.glb",
+          "sealedName": "sealed-f3cf36269953bef092b11a0c2d0a56a2.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-elephant"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-fawn",
+      "name": "animal fawn",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a105053210-animal-fawn.glb",
+          "hash": "a105053210c5ba1762caa6f322235db9b9ef74b8b7d5e9a718d90ad36cf7fd10",
+          "size": 67099240,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "fawn.glb",
+          "sealedName": "sealed-b8444af4b4817ba97793914cc7f76664.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-fawn"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-flamingo",
+      "name": "animal flamingo",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6906c39cf1-animal-flamingo.glb",
+          "hash": "6906c39cf1495649aecabdd40a56835ba66579502de5f0173b79e5a7a184f143",
+          "size": 57505480,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "flamingo.glb",
+          "sealedName": "sealed-c2b4b0532dca6279da281f825d326e26.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-flamingo"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-giraffe",
+      "name": "animal giraffe",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-145f3ed2f5-animal-giraffe.glb",
+          "hash": "145f3ed2f57a9f0ae21a4be66b40f1aec6c1ae8bb3fa4c1c742a401bdb3c3b6c",
+          "size": 3784528,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "giraffe.glb",
+          "sealedName": "sealed-fdcf85708cc2b9cdfa13d6a6ab43a396.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-giraffe"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-goldenretriever",
+      "name": "animal goldenretriever",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ebf50c3350-animal-goldenretriever.glb",
+          "hash": "ebf50c3350f4e79015d4284751ee69fe79ed16cc39e97aa111bf00f87fde2635",
+          "size": 56827956,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "goldenretriever.glb",
+          "sealedName": "sealed-abc2d439b0236620d188283d48dc14d2.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-goldenretriever"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-goose",
+      "name": "animal goose",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-49ab135c45-animal-goose.glb",
+          "hash": "49ab135c455441b2f3b4fb87beb2cbb8eb9e8277aaad3d69d979f764919060c0",
+          "size": 59861580,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "goose.glb",
+          "sealedName": "sealed-24537f80642d06f58e25945322ddfdb7.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-goose"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-lion",
+      "name": "animal lion",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c807c9fdb3-animal-lion.glb",
+          "hash": "c807c9fdb37a571ed32427419ecabce295149504c0d7ee43c2af83df9bdd71e2",
+          "size": 2113908,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "lion.glb",
+          "sealedName": "sealed-a1710412dc3503e24bf9486726b356ef.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-lion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-rabbit",
+      "name": "animal rabbit",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6cd0c0861a-animal-rabbit.glb",
+          "hash": "6cd0c0861a4728dd4b1d84d983bd92e9ddfaa860b38e438a0dab8f4c7f396b7e",
+          "size": 59022000,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "rabbit.glb",
+          "sealedName": "sealed-cc4e3c483fdb3e122c2ae37680c5c37d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-rabbit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "animal-swan",
+      "name": "animal swan",
+      "creationDate": "2026-11-20",
+      "license": "LicenseRef-CityEngine",
+      "artist": "CityEngine, with Tripo",
+      "notes": "Sealed: the bucket holds this sealed already (see alsoIn), and it stays so.",
+      "type": "3d",
+      "subtype": "scenery",
+      "sealed": true,
+      "isAi": true,
+      "aiTool": "Tripo",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "tripo-animals",
+        "animal"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c290dbe559-animal-swan.glb",
+          "hash": "c290dbe5599674a0030883ec47ce54a728dcea8b08015c240cfd6f99f1b7eec8",
+          "size": 59298612,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isSource": true,
+          "fileNote": "swan.glb",
+          "sealedName": "sealed-3bf3196572279a7fb98a6705c2869582.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "tripo-animals",
+          "snapshot": "2026-11-20",
+          "alsoIn": [
+            "cityride-tripo/animal-experiments-swan"
+          ]
+        }
+      }
+    }
+  ]
+}

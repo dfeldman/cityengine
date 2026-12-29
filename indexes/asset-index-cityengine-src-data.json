@@ -1,0 +1,670 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-src-data",
+  "description": "Originals the game does not use: Downloaded data sets, one archive for each snapshot",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cityengine-src-data"
+  },
+  "assets": [
+    {
+      "id": "100style-walks-2026-12-23",
+      "name": "100style-walks, 2026-12-23",
+      "downloadDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "100STYLE dataset, Mason, Starke and Komura, 2022",
+      "description": "Six takes of the 100STYLE motion capture: Neutral, HandsInPockets, Rushed, Old.",
+      "artist": "Ian Mason, Sebastian Starke, Taku Komura",
+      "type": "3d",
+      "subtype": "animation",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "100style-walks",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3e937742f8-100style-walks-2026-12-23.gz",
+          "hash": "3e937742f893193ea6484ad7379ff6fa4b311ae27d311a432c762e77bcf595d6",
+          "size": 12585051,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "100style-walks-2026-12-23.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "100style-walks",
+          "snapshot": "2026-12-23",
+          "tree": "c691a2819dcfb896aad3e36db8d2cad5583c44e8ce37e15ff4684bd42bb693d0",
+          "files": 6,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "apur-2026-10",
+      "name": "apur, 2026-10",
+      "downloadDate": "2026-10-30",
+      "license": "ODbL-1.0",
+      "attribution": "© Apur",
+      "sourceUrl": "https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0",
+      "description": "Emprise bâtie Paris: each building's outline, building period, height and roof material.",
+      "artist": "Apur, Atelier parisien d'urbanisme",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "apur",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-49bb60a539-apur-2026-10.gz",
+          "hash": "49bb60a539580707c8ae08a7203fff20dfa5b27e22bd350bed7f000630ac65ae",
+          "size": 6671694,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "apur-2026-10.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "apur",
+          "snapshot": "2026-10",
+          "tree": "1f3699d1431ad319ce3368647c1b6f95fdb4aecea2c25c827e10d926212b0807",
+          "files": 2,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "bdcom-2023-2026-12",
+      "name": "bdcom-2023, 2026-12",
+      "downloadDate": "2026-12-23",
+      "license": "ODbL-1.0",
+      "attribution": "BDCOM 2023: Apur, Ville de Paris, CCI Paris Île-de-France",
+      "sourceUrl": "https://carto2.apur.org/apur/rest/services/BDCOM/bdcom2023/MapServer/0",
+      "description": "BDCOM 2023, the walked survey of every ground-floor shop of Paris: sign, activity, address, place; the columns port/tools/poi/build.py --fetch asks for.",
+      "artist": "Apur, Ville de Paris, CCI Paris Île-de-France",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "bdcom-2023",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-ffdeb7a6be-bdcom-2023-2026-12.gz",
+          "hash": "ffdeb7a6bed4dc8a6d623180b2d3078836999dc26bc1ed607bb004e4b6ca4693",
+          "size": 2262413,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "bdcom-2023-2026-12.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "bdcom-2023",
+          "snapshot": "2026-12",
+          "tree": "3ae6e7bbc5efe59daf10b7fcf40b4aa5fb36d466d772d57e231cb5f66e1e4e16",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "bdtopo-2026-11",
+      "name": "bdtopo, 2026-11",
+      "downloadDate": "2026-11-08",
+      "license": "etalab-2.0",
+      "attribution": "BD TOPO, © IGN, Licence Ouverte 2.0",
+      "sourceUrl": "https://geoservices.ign.fr/",
+      "description": "BD TOPO: buildings with their materials, roads, railways, walls and quays, water, each point with its height.",
+      "artist": "IGN, Institut national de l'information géographique et forestière",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "bdtopo",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-a3a02e9af0-bdtopo-2026-11.gz",
+          "hash": "a3a02e9af043cd26fa6d6c12e95c00c6f7233527eaec970c2d856de69656a8d6",
+          "size": 1645189,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "bdtopo-2026-11.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "bdtopo",
+          "snapshot": "2026-11",
+          "tree": "1ea5522dd109e0a9bafab7be330ca5dc619168b209d281d61af2ac197f7ccd11",
+          "files": 55,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "ign-lidar-2026-11",
+      "name": "ign-lidar, 2026-11",
+      "downloadDate": "2026-11-08",
+      "license": "etalab-2.0",
+      "attribution": "LiDAR HD, © IGN, Licence Ouverte 2.0",
+      "sourceUrl": "https://geoservices.ign.fr/",
+      "description": "LiDAR HD: heights of the bare ground (MNT, ign-mnt) and of everything on it (MNS, ign-mns-grid), in squares of 0.01 degrees.",
+      "artist": "IGN, Institut national de l'information géographique et forestière",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "ign-lidar",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-5a3e6aafd2-ign-lidar-2026-11.gz",
+          "hash": "5a3e6aafd21e70bc1ddcdcc99b9c74f78bce40a4d7e8480c2caaa314cd328321",
+          "size": 60346570,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "ign-lidar-2026-11.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "ign-lidar",
+          "snapshot": "2026-11",
+          "tree": "d43530673581103fc9c0f520e1062fdd1845e223905ffb1ffa21953482884538",
+          "files": 53,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "ign-lidar-fine-2026-11",
+      "name": "ign-lidar-fine, 2026-11",
+      "downloadDate": "2026-11-06",
+      "license": "etalab-2.0",
+      "attribution": "LiDAR HD, © IGN, Licence Ouverte 2.0",
+      "sourceUrl": "https://data.geopf.fr/wms-r/wms",
+      "description": "LiDAR HD, heights of the bare ground (MNT) in the finest cut we took (1024 x 1024 to a square of 0.01 degrees, about 0.7 x 1.1 m): the squares round covered roads whose edges are mended by hand.",
+      "artist": "IGN, Institut national de l'information géographique et forestière",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "ign-lidar-fine",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-79c39ef23d-ign-lidar-fine-2026-11.gz",
+          "hash": "79c39ef23d2ff1e8c48d243439ea2356164b44231d16227bec39dd93e42f2f02",
+          "size": 13559049,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "ign-lidar-fine-2026-11.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "ign-lidar-fine",
+          "snapshot": "2026-11",
+          "tree": "2d9a5902c8c188958f244f96dc7f9b651c918b422bba589697fd2d25d09195c2",
+          "files": 4,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "insee-first-names-2026-12",
+      "name": "insee-first-names, 2026-12",
+      "downloadDate": "2026-12-23",
+      "license": "etalab-2.0",
+      "attribution": "Insee, Fichier des prénoms, Licence Ouverte 2.0",
+      "sourceUrl": "https://www.insee.fr/fr/statistiques/fichier/7633685/nat2022_csv.zip",
+      "description": "First names given in France 1900-2022 (nat2022), as port/tools/poi/build.py --fetch keeps them: the frequent and the rare, without numbers.",
+      "artist": "Insee",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "insee-first-names",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-58a5b8feac-insee-first-names-2026-12.gz",
+          "hash": "58a5b8feac911f248a899abf4359a1220df3a49d176b5d0c89eb77d0055cea99",
+          "size": 81799,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "insee-first-names-2026-12.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "insee-first-names",
+          "snapshot": "2026-12",
+          "tree": "592de3384473ae89c85efcdd851cc8c29bdb566d80c137bec3ae7a6afce20a37",
+          "files": 2,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "osm-2026-12",
+      "name": "osm, 2026-12",
+      "downloadDate": "2026-12-29",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "description": "Streets, buildings and their tags, parks, water, trees: answers in the form of the Overpass API, one file for each question, cut from Geofabrik extracts or asked of Overpass.",
+      "artist": "OpenStreetMap contributors",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "osm",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-6de32c3219-osm-2026-12.gz",
+          "hash": "6de32c3219f50cad81bfbac90f74e865bd5c8062a5dc23ee6d2c4193d25c00f4",
+          "size": 3694113,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "osm-2026-12.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "osm",
+          "snapshot": "2026-12",
+          "tree": "7dc606245eea4fc075ab8674714ba2b50e9c64f5585127ff4e459466b5ffc453",
+          "files": 44,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "osm-area-paris-centre-2026-10",
+      "name": "osm-area-paris-centre, 2026-10",
+      "downloadDate": "2026-10-29",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf",
+      "description": "Everything OpenStreetMap has in 2.05,48.77,2.49,48.95, for the steps that ask osmium: cut with osmium extract from the ile-de-france extract of Geofabrik.",
+      "artist": "OpenStreetMap contributors",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "osm-area-paris-centre",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-c33e7bfdc3-osm-area-paris-centre-2026-10.gz",
+          "hash": "c33e7bfdc3e8520ec436e7569563a6f5740898ec34c58722b3dda22cab81f6aa",
+          "size": 114647542,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "osm-area-paris-centre-2026-10.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "osm-area-paris-centre",
+          "snapshot": "2026-10",
+          "tree": "8359eda10ca9fc113a1a4c019fd50aa969a0ff59ea3f6c7c802cfaa8ded82505",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "osm-area-san-francisco-2026-09",
+      "name": "osm-area-san-francisco, 2026-09",
+      "downloadDate": "2026-09-22",
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "sourceUrl": "https://download.geofabrik.de/north-america/us/california/norcal-latest.osm.pbf",
+      "description": "Everything OpenStreetMap has in -122.57,37.70,-122.32,37.90, for the steps that ask osmium: cut with osmium extract from the norcal extract of Geofabrik.",
+      "artist": "OpenStreetMap contributors",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "osm-area-san-francisco",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-74f93f8d30-osm-area-san-francisco-2026-09.gz",
+          "hash": "74f93f8d3011b0e4cd8f7bfaabf6c3fa482e7cd2552d4f5aa2412ca42c43c077",
+          "size": 20303010,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "osm-area-san-francisco-2026-09.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "osm-area-san-francisco",
+          "snapshot": "2026-09",
+          "tree": "8d69756e1eeb5c45d1bac4fec0c480fad071b5fa499312daa495e0c70cd4ec90",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "overture-places-2026-12-16-0",
+      "name": "overture-places, 2026-12-16.0",
+      "downloadDate": "2026-12-22",
+      "license": "CDLA-Permissive-2.0 AND Apache-2.0 AND CC0-1.0",
+      "attribution": "Overture Maps Foundation, overturemaps.org; Foursquare OS Places © Foursquare Labs, Inc.",
+      "sourceUrl": "https://overturemaps.org",
+      "description": "Shops and other places of Overture Maps, release 2026-12-16.0, theme places, in the box of each city: the .parquet as port/tools/poi-bake.py --fetch asked for it, and the eight columns it reads as lines of JSON (written once with duckdb 2.0.1, same rows, same order).",
+      "artist": "Overture Maps Foundation, with Meta, Microsoft, Foursquare Labs, AllThePlaces, BrightQuery and others",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "overture-places",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-bd10d4e228-overture-places-2026-12-16-0.gz",
+          "hash": "bd10d4e228cf5ad4a547a07d09c8dba986a74896499bcb30b110c1bf593411eb",
+          "size": 31525349,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "overture-places-2026-12-16.0.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "overture-places",
+          "snapshot": "2026-12-16.0",
+          "tree": "586dbd3db787d69fd2f0e41a040c4332bebbb0a16a12d386eb231d2372148063",
+          "files": 4,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "sf-property-roll-2026-12",
+      "name": "sf-property-roll, 2026-12",
+      "downloadDate": "2026-12-29",
+      "license": "PDDL-1.0",
+      "attribution": "DataSF, City and County of San Francisco",
+      "sourceUrl": "https://data.sf.gov/resource/wv5m-vpq2.json",
+      "description": "Assessor Historical Secured Property Tax Rolls (wv5m-vpq2), 2025: year, storeys, units, use and construction of each parcel.",
+      "artist": "DataSF, City and County of San Francisco",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "sf-property-roll",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-f4fcaa2b1b-sf-property-roll-2026-12.gz",
+          "hash": "f4fcaa2b1b1390b8e7b6f8a0942580ad94ab623c8ded271b21b40248ea7bf4af",
+          "size": 77197,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "sf-property-roll-2026-12.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "sf-property-roll",
+          "snapshot": "2026-12",
+          "tree": "e02c942309823099a2277e534a22dcc9abf38a93ef1226f8b660d814c25f0c02",
+          "files": 2,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "sf-street-trees-2026-09",
+      "name": "sf-street-trees, 2026-09",
+      "downloadDate": "2026-09-28",
+      "license": "PDDL-1.0",
+      "attribution": "DataSF, City and County of San Francisco",
+      "sourceUrl": "https://data.sfgov.org/resource/tkzw-k3nq.json",
+      "description": "Street Tree List (tkzw-k3nq): species, place and trunk of each tree on the city's pavements.",
+      "artist": "DataSF, City and County of San Francisco",
+      "type": "2d",
+      "subtype": "json",
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "sf-street-trees",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-2f692483f6-sf-street-trees-2026-09.gz",
+          "hash": "2f692483f694cc87ae0853b2a80b67c27a628bdc5fe18a1a09894d79b24c3c38",
+          "size": 17423,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "sf-street-trees-2026-09.tar.gz"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "sf-street-trees",
+          "snapshot": "2026-09",
+          "tree": "e8a684d5d6261207e158f0fb26a3191c59ab7e67190e207cfcd1842fa718e5c0",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "building-looks-2026-11",
+      "name": "building-looks, 2026-11",
+      "creationDate": "2026-11-07",
+      "downloadDate": "2026-11-07",
+      "license": "LicenseRef-Unknown",
+      "sourceUrl": "https://panoramax.fr",
+      "description": "What claude-haiku-5-5 read off street photographs of large and modern buildings, by number of the building (tools/paris-looks.py, src/city/paris-looks.json): walls, windows, balconies. Words and colours only, no picture. The licence of the labels is written nowhere; the photographs are Panoramax's.",
+      "artist": "CityEngine, with Claude Haiku 5.5; after photographs of Panoramax",
+      "notes": "Sealed: read off photographs of Panoramax; the licence is not settled.",
+      "type": "2d",
+      "subtype": "json",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "building-looks",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-08890a18b5-building-looks-2026-11.gz",
+          "hash": "08890a18b5ee1e0c240fe8737fb34520860679c0ea2237892cfdfe2c956d10d5",
+          "size": 555855,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "building-looks-2026-11.tar.gz",
+          "sealedName": "sealed-8e15b4aec1f1d046f523bfb82cb4e663.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "building-looks",
+          "snapshot": "2026-11",
+          "tree": "13f4dbf0fdc24a03b896d89262659c9d4a07f6f668cb7ab1a18496b0f1de12e4",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "datasf-businesses-2026-12",
+      "name": "datasf-businesses, 2026-12",
+      "downloadDate": "2026-12-23",
+      "license": "PDDL-1.0",
+      "attribution": "City and County of San Francisco (DataSF)",
+      "sourceUrl": "https://data.sf.gov/resource/g8m3-pdis",
+      "description": "Registered Business Locations (g8m3-pdis) and Taxable Commercial Spaces (rzkk-54yv) as port/tools/poi/build.py --fetch keeps them: without the owners' names, of which only first names many have and hashes are left. Hashes of private names: not to be passed on.",
+      "artist": "DataSF, City and County of San Francisco",
+      "notes": "Sealed: a register with names and addresses of owners; not to be passed on.",
+      "type": "2d",
+      "subtype": "json",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "datasf-businesses",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-38d4c7238b-datasf-businesses-2026-12.gz",
+          "hash": "38d4c7238bcbf4caee3725cebbc18273ce9caffed913016cd3fe64279794d6ba",
+          "size": 6042602,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "datasf-businesses-2026-12.tar.gz",
+          "sealedName": "sealed-99d0cdb26dd7ddedae67231bfd7f79ad.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "datasf-businesses",
+          "snapshot": "2026-12",
+          "tree": "c784ed59df3093a9b40713fc66ac78f4c712d12a6bd6c2632eeaa11ee0c98e33",
+          "files": 4,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "terrain-tiles-2026-10",
+      "name": "terrain-tiles, 2026-10",
+      "downloadDate": "2026-10-29",
+      "license": "LicenseRef-Joerd-attribution",
+      "attribution": "AWS Terrain Tiles: Mapzen, Tilezen and the agencies they draw on (USGS, NOAA, IGN and others)",
+      "sourceUrl": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+      "description": "Heights of the ground as pictures (Terrarium), zoom 12 and 15.",
+      "artist": "Mapzen, Tilezen and the agencies they draw on (USGS, NOAA, IGN and others)",
+      "notes": "Sealed: many agencies with terms of their own; not looked through yet.",
+      "type": "2d",
+      "subtype": "json",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "terrain-tiles",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-cd20fd6052-terrain-tiles-2026-10.gz",
+          "hash": "cd20fd60527988d942f0fdf7ab5300466bf386eff814f1b83fdcf8b69f514dec",
+          "size": 15345946,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "terrain-tiles-2026-10.tar.gz",
+          "sealedName": "sealed-005cf61b41b872d63efd00e1bb01f347.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "terrain-tiles",
+          "snapshot": "2026-10",
+          "tree": "55c7b1b69b9cb1f1d4614049e6e94c7d72d1725c0c85db5692cc0df23872978f",
+          "files": 195,
+          "archive": "tar.gz"
+        }
+      }
+    },
+    {
+      "id": "usgs-lidar-2026-10",
+      "name": "usgs-lidar, 2026-10",
+      "downloadDate": "2026-10-25",
+      "license": "LicenseRef-Unknown",
+      "attribution": "USGS 3DEP",
+      "sourceUrl": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public",
+      "description": "Bare ground of the cliffs in a 4 m grid, made by tools/lidar/dtm.py from the ground points of the lidar survey CA_SanFrancisco_1_B23 (3DEP, 2023).",
+      "artist": "U.S. Geological Survey (USGS), 3DEP",
+      "notes": "Sealed: the licence is not noted.",
+      "type": "2d",
+      "subtype": "json",
+      "sealed": true,
+      "assetKeywords": [
+        "not-in-game",
+        "source",
+        "usgs-lidar",
+        "data"
+      ],
+      "assetFiles": [
+        {
+          "filename": "asset-3ca3224127-usgs-lidar-2026-10.gz",
+          "hash": "3ca3224127bd88a16d89eec6b9e2c30856c22540e72a1b73b83b1ac7962cd0c3",
+          "size": 325881,
+          "fileFormat": "tar.gz",
+          "extension": "gz",
+          "isSource": true,
+          "fileNote": "usgs-lidar-2026-10.tar.gz",
+          "sealedName": "sealed-931f71e23db9505ba79db188dc60e6d7.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "usgs-lidar",
+          "snapshot": "2026-10",
+          "tree": "05a0ef92753a05c44a3feb2c05d6ad4df27321561882a082f768bc91c56f98c8",
+          "files": 1,
+          "archive": "tar.gz"
+        }
+      }
+    }
+  ]
+}
