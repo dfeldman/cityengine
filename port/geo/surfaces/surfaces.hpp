@@ -50,7 +50,7 @@ class Surfaces {
     each(x, z, [&](const Surface& q, double y) {
       if (q.kind == Kind::Plaza) return;
       if (q.kind == Kind::Hole) open = true;
-      if (q.wall) { if (nearY < y - 0.1) s.wall = true; return; }
+      if (q.wall) { if (nearY < y - 0.1 && nearY >= y - q.thick) s.wall = true; return; }
       if (y > nearY + step) { if (q.kind == Kind::Deck) s.over = std::min(s.over, y - q.thick); return; }
       if (s.ok && s.y >= y) return;
       s.ok = true; s.y = y; s.kind = q.kind; s.tag = q.tag; s.what = &q;
@@ -60,6 +60,13 @@ class Surfaces {
     if (below) s.over = std::min(s.over, s.y + s.what->clear);
     else if (ground <= nearY + step && (!s.ok || ground > s.y)) { s.ok = true; s.y = ground; s.kind = Kind::Plaza; s.tag = 0; s.what = nullptr; }
     return s;
+  }
+
+  /** is a place within a deck, or a house on one; over: how far above its top still counts */
+  bool solid(double x, double y, double z, double over = 0.1) const {
+    bool in = false;
+    each(x, z, [&](const Surface& q, double top) { in = in || (q.kind == Kind::Deck && y < top + over && y > top - q.thick); });
+    return in;
   }
 
   /** is the drawn ground open here: a hole, or a tunnel whose roof would stand out of the ground (its mouth) */

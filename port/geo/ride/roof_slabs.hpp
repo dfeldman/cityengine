@@ -7,10 +7,15 @@
 #include "model_walks.hpp"
 namespace geo {
 namespace ride {
-inline std::vector<Slab> salesforcePark(const Projection& pr) {
+inline std::vector<surfaces::Surface> salesforcePark(const Projection& pr) {
   std::vector<lmt22::transbay_ts::RoofPiece> got; { MeshBuilder scratch; Fit fit; fit.hx = 219; fit.hz = 28; fit.height = 21; lmt22::transbay_ts::roofPieces = &got; lmt22::transbay_ts::park(scratch, fit); lmt22::transbay_ts::roofPieces = nullptr; }   // transbay.json "size"
-  const auto c = pr.toLocal({game::TC_LAT, game::TC_LON}); const double r = game::TC_ROTATE * 3.14159265358979323846 / 180, co = std::cos(r), si = std::sin(r); std::vector<Slab> out;
-  for (auto& p : got) { Slab s; for (auto& q : p.ring) { s.pts.push_back(c.x + q.x * co + q.z * si); s.pts.push_back(c.z - q.x * si + q.z * co); } s.y = game::TC_BASE_Y + p.y; s.wall = p.wall; s.foot = p.kind == 1 ? Footing::Grass : p.kind == 2 ? Footing::Gravel : Footing::Asphalt; out.push_back(std::move(s)); }
+  const auto c = pr.toLocal({game::TC_LAT, game::TC_LON}); const double r = game::TC_ROTATE * 3.14159265358979323846 / 180, co = std::cos(r), si = std::sin(r); std::vector<surfaces::Surface> out;
+  for (auto& p : got) {
+    surfaces::Surface s; s.kind = surfaces::Kind::Deck; s.wall = p.wall; s.thick = p.wall ? SLAB_HOUSE : DECK_THICK; s.x = c.x; s.z = c.z; s.a = game::TC_BASE_Y + p.y;
+    s.tag = (int)(p.kind == 1 ? Footing::Grass : p.kind == 2 ? Footing::Gravel : Footing::Asphalt); s.rings.emplace_back();
+    for (auto& q : p.ring) { s.rings[0].push_back((float)(q.x * co + q.z * si)); s.rings[0].push_back((float)(q.z * co - q.x * si)); }
+    out.push_back(std::move(s));
+  }
   return out;
 }
 template <class C> void roofSlabs(CityFreeWorld& w, const C& city) {

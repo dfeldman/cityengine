@@ -15,6 +15,9 @@ int main() {
   ride::roofSlabs(a, sf);
   const Point c = sf.proj->toLocal({game::TC_LAT, game::TC_LON});
   const double street = sf.heightAt(c.x, c.z);
+  if (std::getenv("DUMP")) for (double y = 0; y < 40; y += 1) for (int i = -260; i <= 260; i += 3) for (int j = -260; j <= 260; j += 3) {   // every answer, to compare two versions
+    double h = 0; ride::Footing f{}; const int q = a.slabAt(c.x + i, c.z + j, street + y, h, f); std::printf("%d %d %g %d %.3f %d %d\n", i, j, y, q, h, (int)f, (int)a.hard(c.x + i, street + y, c.z + j));
+  }
   int over = 0;   // points of the park, on a grid round its middle, that carry a rider
   double low = 1e9, high = -1e9;
   for (int i = -20; i <= 20; i++) for (int j = -20; j <= 20; j++) {
@@ -22,12 +25,12 @@ int main() {
     if (a.slabAt(c.x + i * 5, c.z + j * 5, street + 60, y, f) <= 0) continue;
     over++; low = std::min(low, y - street); high = std::max(high, y - street);
   }
-  std::printf("Salesforce Park: %zu slabs, %d points carry, %.1f to %.1f m over the street\n", a.slabs_.size(), over, over ? low : 0, over ? high : 0);
-  expect(!a.slabs_.empty() && over > 50, "San Francisco has the park on the roof");
+  std::printf("Salesforce Park: %zu slabs, %d points carry, %.1f to %.1f m over the street\n", a.floors.added().size(), over, over ? low : 0, over ? high : 0);
+  expect(!a.floors.empty() && over > 50, "San Francisco has the park on the roof");
   expect(low > 10 && high < 40, "the park is at roof height");
   paris.setup(".", "paris-centre");
   ride::roofSlabs(b, paris);
-  expect(b.slabs_.empty() && b.modelLevel, "Paris has no roof park, but the paved levels of its models");
+  expect(b.floors.empty() && b.modelLevel, "Paris has no roof park, but the paved levels of its models");
   std::printf("%s\n", bad ? "FAIL" : "ok");
   return bad ? 1 : 0;
 }

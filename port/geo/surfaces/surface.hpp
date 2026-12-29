@@ -17,7 +17,7 @@ struct Road { float ax, az, bx, bz, reach, ya, yb; };   // a carriageway a plaza
 
 struct Surface {
   Kind kind = Kind::Plaza;
-  bool ribbon = false, wall = false;       // wall: a house on a deck up to its height, nobody stands inside
+  bool ribbon = false, wall = false;       // wall: a house on a deck, y its roof, thick its height: nobody stands inside
   int tag = 0;                             // the caller's own word for what it is made of (ride::Footing)
   int64_t id = 0;                          // the map's, or a hash of the hand list's name
   double x = 0, z = 0;                     // what the places below are measured from
