@@ -52,16 +52,12 @@ python3 port/tools/loose-loops.py || fail=1  # a loop over part of a temporary: 
 python3 port/tools/city-words.py || fail=1   # a word drawn in the world stands in port/data, not in the code
 python3 port/tools/same-names.py || fail=1   # one name defined in two files: the linker keeps one of them without a word
 [ -f port/build/trig.bin ] || node port/golden/trig.mjs >/dev/null 2>&1  # trig_test input (1M Math.sin/cos samples)
-[ -f port/golden/out/polygon_clipping.txt ] || npx vite-node port/golden/polygon-clipping.ts >/dev/null 2>&1  # polygon_clipping_test golden
-[ -f port/golden/out/transit.jsonl ] || npx vite-node port/golden/transit.ts >/dev/null 2>&1  # transit_test golden (reads the ferris and balloons mirrors in out/)
 [ -f port/golden/out/people.json ] || npx vite-node port/golden/people.ts >/dev/null 2>&1  # people_test golden
 [ -f port/golden/out/zoo.json ] || npx vite-node port/golden/zoo.ts >/dev/null 2>&1  # zoo_test golden 
 [ -f port/golden/out/players.json ] || npx vite-node port/golden/players.ts >/dev/null 2>&1  # players_test golden
 [ -f port/golden/out/holds.json ] || npx vite-node port/golden/holds.ts >/dev/null 2>&1  # holds_test golden (lounge clips, beachwear)
 [ -f port/golden/out/tour.jsonl ] || npx vite-node port/golden/tour.ts >/dev/null 2>&1  # tour_test golden
 [ -f port/golden/out/collide.jsonl ] || npx vite-node port/golden/collide.ts >/dev/null 2>&1  # collide_test golden (the rider's pedestrian bump)
-[ -f port/golden/out/veg-jtg-mini.jsonl ] || npx vite-node -c port/golden/veg.vite.config.ts port/golden/veg.ts -- city=jtg-mini tiles=20 >/dev/null 2>&1  # veg_test jtg-mini golden (succulent zones)
-[ -f port/golden/out/plants.jsonl ] || npx vite-node -c port/golden/veg.vite.config.ts port/golden/plants.ts >/dev/null 2>&1  # plants_test golden (landmark named plants)
 # ONLY='regex': only the runs whose line matches it. KEEP=1: do not build again what stands there (a second round). J: compilers and runs at once.
 if [ -n "${ONLY-}" ]; then R2=(); for r in "${RUNS[@]}"; do [[ "$r" =~ $ONLY ]] && R2+=("$r"); done; RUNS=("${R2[@]}"); fi
 built=()

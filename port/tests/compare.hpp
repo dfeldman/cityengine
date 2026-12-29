@@ -39,7 +39,8 @@ struct Digest {
 };
 inline std::string digest(const Json& j) {
   Digest d; d.add(j); char b[160];
-  std::snprintf(b, sizeof b, "~%zu %.6g %.6g %.6g %016llx", d.n, d.n ? d.lo : 0, d.n ? d.hi : 0, std::fabs(d.sum) < 1e-6 ? 0 : d.sum, (unsigned long long)d.h);
+  std::snprintf(b, sizeof b, "~%zu %.6g %.6g %.6g %016llx", d.n, d.n ? d.lo : 0, d.n ? d.hi : 0, std::isnan(d.sum) ? std::fabs(d.sum) : std::fabs(d.sum) < 1e-6 ? 0 : d.sum,   // (a NaN has another sign on x86)
+       (unsigned long long)d.h);
   return b;
 }
 /** what the golden keeps of a value: long lists as their digest */
