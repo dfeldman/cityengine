@@ -6,10 +6,22 @@
 #include <memory>
 #include <string>
 #include "sokol_gfx.h"
-int platformRun();                    // the window's loop (app::step / rendered); returns the exit code
+struct sapp_event;
+/** a window's life, as its owner wants it */
+struct WindowCalls { void (*init)() = nullptr; void (*frame)() = nullptr; void (*cleanup)() = nullptr; void (*event)(const sapp_event*) = nullptr; int w = 0, h = 0; bool highDpi = true; const char* title = ""; };
+void platformRun(const WindowCalls& c);   // the window's loop; in a browser it returns at once
+namespace eng {
+/** what the program tells the platform code, which knows nothing of it. `save`: the system may end us now. `cap`: pictures a second at most (0: the screen's), kept up to date each frame. w, h: the picture's size where there is no window */
+struct Host { void (*save)() = [] {}; double cap = 0; int w = 1280, h = 800; };
+Host& host();
+}
+bool platformHidden();                // covered, minimised or on another desktop
+void platformGrab(bool on); bool platformGrabbing();   // this frame goes to a readable target, not the window
+void platformBenchStart(); std::string platformBenchStop();   // the GPU's time a frame between the two, pass by pass (Metal; else "")
+struct Pad { bool on = false; bool b[16] = {}; float x = 0, lt = 0, rt = 0; };   // b: the browser's standard numbering
+Pad platformPad();
 bool platformOffscreen();             // a GPU without a window
 void platformPool(const std::function<void()>& f);   // one frame of a loop without a window
-void platformScript();                // ENGINE_DO in a loop without a window
 sg_environment platformEnvironment();
 void platformReady();                 // after sg_setup
 bool platformSwapchain(sg_swapchain& s);   // false: no window

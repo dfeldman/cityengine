@@ -13,11 +13,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <vector>
-#include "app.hpp"
 #include "platform.hpp"
 #include "render.hpp"
-#include "avatarkit/assets.hpp"
-#include "datafs.hpp"
 #define SOKOL_GFX_IMPL
 #define SOKOL_LOG_IMPL
 #define SOKOL_GLCORE   // (not ES: its sokol has no views of single mip levels, which the sky needs)
@@ -26,14 +23,9 @@
 #include "sokol_gfx.h"
 #include "sokol_log.h"
 static bool window = false, clip01 = false, grabFrame = false;
-// ENGINE_KITS=<folder with assetkit/ and avatarkit/>: the two kits, which the port looks for in their author's home. Before anything reads a file
-static const bool kits = [] {
-  const char* e = std::getenv("ENGINE_KITS"); if (!e || !*e) return false; const std::string k = e; setenv("ASSETKIT_DIR", (k + "/assetkit").c_str(), 0); setenv("ASSETKIT", (k + "/assetkit/public").c_str(), 0);
-  geo::avatarkit::assetRootRef() = k + "/avatarkit/public/mh/"; geo::avatarkit::mhBaseRef() = k + "/avatarkit/src/body/mhbase.json"; geo::datafs::state().aliases.push_back({k + "/avatarkit", "kits/avatarkit"}); return true;
-}();
 // what window.inl asks of a window
 extern "C" {
-double sapp_frame_duration(void) { return 1 / 60.0; } int sapp_width(void) { return app::args().w; } int sapp_height(void) { return app::args().h; } float sapp_dpi_scale(void) { return 1; }
+double sapp_frame_duration(void) { return 1 / 60.0; } int sapp_width(void) { return eng::host().w; } int sapp_height(void) { return eng::host().h; } float sapp_dpi_scale(void) { return 1; }
 void sapp_lock_mouse(bool) {} bool sapp_mouse_locked(void) { return false; } void sapp_toggle_fullscreen(void) {} void sapp_quit(void) {} const char* sapp_get_clipboard_string(void) { return ""; } void sapp_set_clipboard_string(const char*) {}
 void sapp_run(const sapp_desc*) { std::fputs("engine: no windows in the Linux build: --offscreen or --headless\n", stderr); std::exit(1); }
 }
@@ -70,11 +62,12 @@ bool platformRead(sg_image img, int w, int h, uint8_t* out) {
   return true;
 }
 void platformAudioMix() {}
-static bool platformHidden() { return false; }
+bool platformHidden() { return false; }
 // ENGINE_GPUTIME=1: the graphics card's own time for a picture, every 60 pictures: the least (nobody else on the card then) and the middle one
 void gpuTime(bool begin) {
   static const bool on = std::getenv("ENGINE_GPUTIME") != nullptr; if (!on) return; static GLuint q[8] = {}; static int64_t n = 0; static std::vector<double> v; if (!q[0]) glGenQueries(8, q);
   if (begin) { if (n >= 8) { GLuint64 t = 0; glGetQueryObjectui64v(q[n % 8], GL_QUERY_RESULT, &t); v.push_back(t / 1e6); } glBeginQuery(GL_TIME_ELAPSED, q[n % 8]); return; } glEndQuery(GL_TIME_ELAPSED); n++;
   if (v.size() >= 60) { std::sort(v.begin(), v.end()); const char* g = std::getenv("ENGINE_GRASS"); std::printf("GPUTIME least=%.2f middle=%.2f ms grass=%s\n", v[0], v[30], g ? g : "-"); std::fflush(stdout); v.clear(); }
 }
+void platformBenchStart() {} std::string platformBenchStop() { return {}; }   // (no such clocks here)
 #include "window.inl"

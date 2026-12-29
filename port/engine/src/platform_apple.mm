@@ -19,10 +19,9 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "app.hpp"
-#include "ui/menu.hpp"
 #include "platform.hpp"
 #include "render.hpp"
+#include "engine/gd.hpp"
 #include "mem_cap.hpp"
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
 #define SOKOL_METAL
@@ -36,37 +35,14 @@ static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d);
 #include "sokol_glue.h"
 #include "sokol_log.h"
 #include "sokol_audio.h"
-#if TARGET_OS_OSX
-// ---- the menu bar: what the keys do, where people look for it. An item's tag is the key it stands for (sokol's codes), 0 and below: see pick
-@interface CityMenu : NSObject
-- (void)pick:(NSMenuItem*)i;
-@end
-@implementation CityMenu
-- (void)pick:(NSMenuItem*)i {
-  if (i.tag == 0) app::openSettings(); else if (i.tag == -1) app::menu::openKeys(); else if (i.tag == -2) sapp_toggle_fullscreen(); else { app::rideKey((int)i.tag, true, 0); app::rideKey((int)i.tag, false, 0); }
-}
-@end
-static void menuBar() {
-  if (NSApp.mainMenu.numberOfItems) return; static CityMenu* to = [CityMenu new]; NSMenu* bar = [NSMenu new];
-  auto menu = [&](NSString* title) { NSMenuItem* h = [NSMenuItem new]; NSMenu* m = [[NSMenu alloc] initWithTitle:title]; h.submenu = m; [bar addItem:h]; return m; };
-  auto item = [&](NSMenu* m, NSString* title, NSInteger tag, NSString* key = @"") { NSMenuItem* i = [[NSMenuItem alloc] initWithTitle:title action:@selector(pick:) keyEquivalent:key]; i.target = to; i.tag = tag; [m addItem:i]; return i; };
-  NSMenu* m = menu(@"City Ride"); item(m, @"Settings\u2026", 0, @","); item(m, @"Keys", -1); [m addItem:NSMenuItem.separatorItem]; [m addItemWithTitle:@"Hide City Ride" action:@selector(hide:) keyEquivalent:@"h"]; [m addItemWithTitle:@"Quit City Ride" action:@selector(terminate:) keyEquivalent:@"q"];
-  m = menu(@"Ride"); item(m, @"Pause and Look Round   (Space)", SAPP_KEYCODE_SPACE); item(m, @"Next Camera   (H)", SAPP_KEYCODE_H); item(m, @"Turn Round   (U)", SAPP_KEYCODE_U); item(m, @"Fly Around   (V)", SAPP_KEYCODE_V); [m addItem:NSMenuItem.separatorItem]; item(m, @"Map   (M)", SAPP_KEYCODE_M); item(m, @"Search\u2026", SAPP_KEYCODE_G, @"f");
-  m = menu(@"View"); item(m, @"Show or Hide the Display   (K)", SAPP_KEYCODE_K); item(m, @"Frame Rate and Figures   (F3)", SAPP_KEYCODE_F3); item(m, @"Full Screen", -2, @"f").keyEquivalentModifierMask = NSEventModifierFlagCommand | NSEventModifierFlagControl;
-  NSApp.mainMenu = bar;
-}
-#endif
+static double sinceStart() { return godot::Time::get_singleton()->get_ticks_msec() / 1000.0; }
 static id<MTLDevice> device; static bool window = false, grabFrame = false;   // grabFrame: this frame goes to a readable target, not the window (ENGINE_DO's shot)
 bool platformOffscreen() { device = MTLCreateSystemDefaultDevice(); if (!device) std::fprintf(stderr, "engine: no Metal device\n"); return device != nil; }
 void platformPool(const std::function<void()>& f) { @autoreleasepool { f(); } }
 sg_environment platformEnvironment() { if (window) return sglue_environment(); sg_environment e{}; e.defaults.color_format = SG_PIXELFORMAT_RGBA8; e.defaults.depth_format = SG_PIXELFORMAT_NONE; e.defaults.sample_count = 1; e.metal.device = (__bridge const void*)device; return e; }
-void platformReady() {
-#if TARGET_OS_OSX
-  if (window) menuBar();
-#endif
-}
+void platformReady() {}
 /** covered, minimised or on another desktop: no drawable comes then, and asking for one stands a second */
-static bool platformHidden() {
+bool platformHidden() {
 #if TARGET_OS_IPHONE
   return false;
 #else
@@ -93,7 +69,7 @@ static void passHook(MTLRenderPassDescriptor* d, const char* label, id<MTLComman
   if (!can || wholeOnly || names->size() >= (size_t)MOST) return; const NSUInteger i = names->size() * 4; names->push_back(label ? label : "?"); MTLRenderPassSampleBufferAttachmentDescriptor* a = d.sampleBufferAttachments[0]; a.sampleBuffer = sb[slot]; a.startOfVertexSampleIndex = i; a.endOfVertexSampleIndex = i + 1; a.startOfFragmentSampleIndex = i + 2; a.endOfFragmentSampleIndex = i + 3;
 }
 /** under a cap of 30 every picture stands two refreshes: "the next one after the GPU is done" gives 1 and 3 by turns whenever the GPU's end lies near a refresh (seen on the phone) */
-static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d) { const double cap = TARGET_OS_SIMULATOR ? 0 : app::args().cap; if (cap > 0 && cap < 59) [c presentDrawable:d afterMinimumDuration:1 / cap - 0.004]; else [c presentDrawable:d]; }
+static void present(id<MTLCommandBuffer> c, id<CAMetalDrawable> d) { const double cap = TARGET_OS_SIMULATOR ? 0 : eng::host().cap; if (cap > 0 && cap < 59) [c presentDrawable:d afterMinimumDuration:1 / cap - 0.004]; else [c presentDrawable:d]; }
 /** when each picture really reached the screen: an even pace is what the eye sees, not the frame's own time */
 static void notePresented(const void* p) {
 #if !TARGET_OS_SIMULATOR   // (the simulator has no such time)
@@ -105,9 +81,9 @@ void platformGauge(bool on, bool passes) {
 #if TARGET_OS_IPHONE
   UIApplication.sharedApplication.idleTimerDisabled = YES;
   static bool told = false; if (!std::exchange(told, true)) {
-    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:nil usingBlock:^(NSNotification*) { geo::memcap::warned = true; std::printf("PHONE-APP %.1f memory warning\n", app::now()); std::fflush(stdout); }];
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:nil usingBlock:^(NSNotification*) { geo::memcap::warned = true; std::printf("PHONE-APP %.1f memory warning\n", sinceStart()); std::fflush(stdout); }];
     for (NSNotificationName n : {UISceneWillDeactivateNotification, UISceneDidActivateNotification, UISceneDidEnterBackgroundNotification, UISceneWillEnterForegroundNotification})   // what the system did to the game, in the ride's log: a soak once stood still and nothing said why
-    [NSNotificationCenter.defaultCenter addObserverForName:n object:nil queue:nil usingBlock:^(NSNotification* q) { std::printf("PHONE-APP %.1f %s\n", app::now(), q.name.UTF8String); std::fflush(stdout); }];
+    [NSNotificationCenter.defaultCenter addObserverForName:n object:nil queue:nil usingBlock:^(NSNotification* q) { std::printf("PHONE-APP %.1f %s\n", sinceStart(), q.name.UTF8String); std::fflush(stdout); }];
   }
   if (const char* turn = std::getenv("GP_TURN"); on && turn) if (@available(iOS 16.0, *)) {   // a measured ride on its side with the phone lying flat: left or right (tools/phone.sh, TURN=)
     static bool once = false; if (UIWindow* w = (__bridge UIWindow*)sapp_ios_get_window(); w && !std::exchange(once, true)) { UIWindowSceneGeometryPreferencesIOS* p = [[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:turn[0] == 'l' ? UIInterfaceOrientationMaskLandscapeLeft : UIInterfaceOrientationMaskLandscapeRight]; [w.windowScene requestGeometryUpdateWithPreferences:p errorHandler:^(NSError* e) { std::printf("PHONE-TURN %s\n", e.localizedDescription.UTF8String); }]; }
@@ -141,8 +117,8 @@ std::string platformDocs() {
   return eng::userDir();
 #endif
 }
-static void profStart() { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.by.clear(); passTimes.gpu = 0; passTimes.frames = 0; profOn = true; }
-static std::string profStop() {
+void platformBenchStart() { std::lock_guard<std::mutex> g(passTimes.mu); passTimes.by.clear(); passTimes.gpu = 0; passTimes.frames = 0; profOn = true; }
+std::string platformBenchStop() {
   profOn = false; std::lock_guard<std::mutex> g(passTimes.mu); const double n = std::max(1, passTimes.frames); char b[96]; std::snprintf(b, sizeof b, "gpu=%.2f", passTimes.gpu / n); std::string s = b; for (auto& p : passTimes.by) { std::snprintf(b, sizeof b, " | %s %.2f+%.2f", p.first.c_str(), p.second.v / n, p.second.f / n); s += b; } return s;
 }
 bool platformClipZeroOne() { return true; }

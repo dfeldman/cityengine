@@ -9,6 +9,7 @@
 #include "render.hpp"
 #ifndef ENGINE_NULL
 #include "platform.hpp"
+#include "window.hpp"
 #endif
 #ifdef __APPLE__
 #include <pthread/qos.h>
@@ -34,15 +35,18 @@ int main(int argc, char** argv) {
 #ifdef __APPLE__
   pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);   // (or the paced loop drifts onto the slow cores)
 #endif
+#ifndef ENGINE_NULL
+  app::window::attach();
+#endif
 #ifdef __EMSCRIPTEN__
   platformFiles();
 #endif
   std::setvbuf(stdout, nullptr, _IOLBF, 1 << 14); app::start(argc, argv); app::Args& a = app::args();
 #ifdef __EMSCRIPTEN__
-  if (a.mode != app::HEADLESS) return platformRun();   // (returns at once: the browser calls the frames)
+  if (a.mode != app::HEADLESS) return app::window::run();   // (returns at once: the browser calls the frames)
 #endif
 #ifndef ENGINE_NULL
-  if (a.mode == app::WINDOW) return platformRun();
+  if (a.mode == app::WINDOW) return app::window::run();
   if (a.mode == app::OFFSCREEN && !platformOffscreen()) return 1;
 #endif
   eng::renderInit(a.bundle, a.mode == app::HEADLESS);
@@ -53,7 +57,7 @@ int main(int argc, char** argv) {
 #ifdef ENGINE_NULL
     frame();
 #else
-    static const bool acts = std::getenv("ENGINE_DO") || std::getenv("ENGINE_PAD"); if (a.mode == app::OFFSCREEN || acts) platformScript();   // (free rider: a headless ride can be steered by a script too)
+    static const bool acts = std::getenv("ENGINE_DO") || std::getenv("ENGINE_PAD"); if (a.mode == app::OFFSCREEN || acts) app::window::drive();   // (free rider: a headless ride can be steered by a script too)
       // (works with the screen locked, when a window gets no frames)
     platformPool(frame);
 #endif

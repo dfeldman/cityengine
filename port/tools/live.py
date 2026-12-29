@@ -5,7 +5,7 @@
   python3 port/tools/live.py shot out.jpg "ll=48.8606,2.3376 bearing=170 dist=60 up=1.7 aim=9" ["…" …]    several views: one sheet. what=USPS_BOX (or POT, PLANT+3, any Kind of geo/furniture_marks.hpp) with ll= near it: the nearest one, camera 3 m in front; x= z= instead of ll=; from=lat,lon instead of bearing/dist
   python3 port/tools/live.py ride out.jpg "37.8199,-122.4786 wait=16 power=6 keys=U,V" […]    from the saddle: the place is pasted into the game as a player would, power put on, then a picture (keys: pressed first; no place: goes on from where he is)
   python3 port/tools/live.py shaders            bake and swap in what changed under port/shaders and port/engine/shaders (then: shot)
-  python3 port/tools/live.py do "env GP_TIME=night" "wait 1" …    raw steps (engine/src/window.inl script())
+  python3 port/tools/live.py do "env GP_TIME=night" "wait 1" …    raw steps (engine/app/window_script.cpp)
   python3 port/tools/live.py stop | log
 --at=NAME keeps several games apart (default: the city's name given at start, else the only one open). C++ edits need a build and a new start.
 --on=ml1: the same on the Linux box (tools/ml1-live.py)."""

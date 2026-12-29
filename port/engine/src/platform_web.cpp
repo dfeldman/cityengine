@@ -7,7 +7,6 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "app.hpp"
 #include "platform.hpp"
 #include "render.hpp"
 #include "datafs.hpp"
@@ -56,7 +55,7 @@ void platformReady() { clip01 = web_clip() != 0; if (!clip01) std::fprintf(stder
 EM_JS_DEPS(web_deps, "$UTF8ToString,$stringToUTF8,$FS");
 static std::string webStamp;   // of a published copy: ?b=..., so that what is stamped may be kept for ever
 EM_JS(void, web_stamp, (char* to), { stringToUTF8(globalThis.rideStamp || "", to, 40); });
-extern "C" EMSCRIPTEN_KEEPALIVE void web_lost() { app::saveNow(); }   // the page (shell.html) calls it when the browser took the graphics away, then loads itself again
+extern "C" EMSCRIPTEN_KEEPALIVE void web_lost() { eng::host().save(); }   // the page (shell.html) calls it when the browser took the graphics away, then loads itself again
 EM_JS(double, web_get, (const char* key, const char* stamp), {
   const url = ((typeof document !== "undefined" && globalThis.rideBase) || "") + "data/" + UTF8ToString(key).split("/").map(encodeURIComponent).join("/") + (HEAPU8[stamp >>> 0] ? "?b=" + UTF8ToString(stamp) : ""), page = typeof document !== "undefined";
   for (let n = 0; n < 4; n++) {
@@ -73,7 +72,7 @@ EM_JS(void, web_take, (char* to, int tiny), { HEAPU8.set(globalThis.webGot, to >
 // A published copy's index names all it holds but the numbered tiles: what it lacks is not asked for (some twenty 404s a visit). The index does not change after platformFiles().
 static bool inPack(const std::string& key) { if (webStamp.empty() || key.find("/v3/") != std::string::npos) return true; const auto& ix = geo::datafs::state().index; if (ix.empty() || ix.count(key) > 0) return true; std::fprintf(stderr, "engine: not in pack %s\n", key.c_str()); return false; }
 static bool webFetch(const std::string& key, std::string& out) { if (!inPack(key)) return false; const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0], geo::memcap::tiny); return true; }
-static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) app::saveNow(); return false; }
+static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) eng::host().save(); return false; }
 void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); { char b[40] = ""; web_stamp(b); webStamp = b; } std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
 
 // Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
@@ -103,5 +102,6 @@ extern "C" EMSCRIPTEN_KEEPALIVE void web_sync_again() { web_sync(); }
 void platformAudioMix() {}
 void platformSync() { web_sync(); }
 void platformSaved(const std::string& f) { web_saved(f.c_str()); }   // a shot goes to the development server
-static bool platformHidden() { return false; }   // (a hidden page gets no frames at all)
+bool platformHidden() { return false; }   // (a hidden page gets no frames at all)
+void platformBenchStart() {} std::string platformBenchStop() { return {}; }   // (no such clocks here)
 #include "window.inl"
