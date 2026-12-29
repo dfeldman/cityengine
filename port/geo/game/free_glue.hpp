@@ -24,7 +24,7 @@ inline void attachDeck(sim::Crowd& crowd, const CityData& cd) {
 }
 /** free riding with no goal: the bike leads itself (ride/wander.hpp). Water: the sea and the Seine by the ground's height; sights: the tours' and the ones ridden past */
 inline void attachWander(ride::FreeRider& r, CityData& cd) {
-  auto w = std::make_shared<ride::Wander>(r.rides); CityData* c = &cd; const bool sf = !profile::isParisLook(*cd.profile); const double level = sf ? -85.0 : -5.9;
+  auto w = std::make_shared<ride::Wander>(r.rides); CityData* c = &cd; const double level = cd.profile->water.wetBelow;
   w->wet = [c, level](double x, double z) { return c->terrain && c->terrain->rawHeightAt(x, z) < level; };
   if (cd.proj) { std::string id = cd.index["id"].s; const auto& t = toursFor(id); auto add = [&](double lat, double lon) { const Point p = cd.proj->toLocal({lat, lon}); w->sights.push_back(p); }; for (auto& q : t.sights) add(q.lat, q.lon); for (auto& u : t.tours) for (auto& q : u.stops) if (!q.text.empty()) add(q.lat, q.lon); }
   r.frame.wander = std::move(w);

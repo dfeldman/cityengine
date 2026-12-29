@@ -13,7 +13,7 @@
   "language": "fr",
   "timeZone": "Europe/Paris",
   "profile": {
-    "modules": ["mosaics", "balloons", "eiffel-night"],
+    "modules": ["roundabout-monuments", "garden-vases", "mosaics", "balloons", "eiffel-night"],
     "transit": {"cabin": {"name": "funicular", "slope": true, "top": "Sacré-Cœur", "bottom": "Place Saint-Pierre", "upTo": "the Sacré-Cœur", "downTo": "the Place Saint-Pierre"}},
     "bike": {"frame": "#2c6e57", "guard": "#e9e2cf", "letters": "#f1ead8", "basket": "#4a4d50", "name": "LUTÈCE", "number": "4 217"}
   }

@@ -121,7 +121,7 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     const geo::Json g = geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs.json"));
     m.glyphs = geo::letters::Glyphs::fromJson(g);
     // game.ts:1270 Paris's wayfinding boards name its stations (stations.ts, carried in the glyph file)
-    if (geo::profile::isParisLook(*cd.profile) && cd.proj)
+    if (cd.profile->furnitureSet.wayfinding && cd.proj)
       for (const geo::Json& s : g["stations"].a) { const geo::Point p = cd.proj->toLocal({s["lat"].n, s["lon"].n}); m.destinations.push_back({s["name"].s, p.x, p.z}); }
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs glyphs: ") + e.what()); m.letters = false; }
   try { m.glyphsLm = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-lm.json"))); m.glyphsShop = geo::letters::Glyphs::fromJson(geo::Json::parse(geo::cityReadFile(root + "/port/assets/signs/glyphs-shop.json"))); }

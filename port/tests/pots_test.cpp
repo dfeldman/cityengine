@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
     for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) {
       std::vector<std::pair<int, int>> need; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) if (avail.count({x + i, z + j}) && in.insert({x + i, z + j}).second) need.push_back({x + i, z + j}); if (!need.empty()) cd.ingest(cd.readSome(need, 8));
       const std::string key = tileKeyStr(x, z); const TileData* td = cd.tileAt(key); if (!td) continue; greens::balconies().clear();
-      BuildingsEnv env; env.city = &cd; env.galleries = true; std::map<std::string, MeshBuilder> by; door_side::Side S; S.paris = paris; facade_fine::Set F; { door_side::Collect on(&S); facade_fine::Collect f(&F); buildingsStep(env, key, by); }
+      BuildingsEnv env; env.city = &cd; env.galleries = true; std::map<std::string, MeshBuilder> by; door_side::Side S; S.porte = paris; facade_fine::Set F; { door_side::Collect on(&S); facade_fine::Collect f(&F); buildingsStep(env, key, by); }
       const auto h = [&](double a, double b) { return env.heightAt(a, b); }; std::map<std::string, std::vector<fine::Mark>> got; std::vector<greens::Balcony> rails; rails.swap(greens::balconies());
       pots::doors(S.marks, paris); if (!old) { pots::ready(cd, key, env.nearEdges, S); pots::sweep(S.marks, h, false); } got["door"] = S.marks; if (!old) pots::street(got["front"], S, &F, h);
       std::vector<const PackedEdge*> es; std::vector<const PackedBuilding*> bs; std::set<double> once; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { const TileData* t = cd.tileAt(tileKeyStr(x + i, z + j)); if (!t) continue; for (const auto& e : t->edges) if (once.insert(e.id).second) es.push_back(&e); for (const auto& b : t->buildings) bs.push_back(&b); }

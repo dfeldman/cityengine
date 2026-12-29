@@ -3,6 +3,7 @@
 // building it stands in (render/signs.ts buildingIndex / faceFor, ported here as geo::signs). Line-by-line, `// quickmarks.ts:<line>`;
 // the TS names are kept. The builder returns the geometry (MeshBuilder); the Godot side makes the part (quickmarks_port.cpp).
 #pragma once
+#include "profile/flags.hpp"
 #include <array>
 #include <cmath>
 #include <cstdint>
@@ -30,7 +31,7 @@ using HeightAt = std::function<double(double, double)>;
 using Tri = std::array<double, 3>;
 
 // quickmarks.ts:31 flag(): the pole, out from the wall and up at 35 degrees, and the flag hanging from its end
-inline void flag(MeshBuilder& out, double x, double y, double z, double nx, double nz, bool paris, bool eu = false,
+inline void flag(MeshBuilder& out, double x, double y, double z, double nx, double nz, bool tricolour, bool eu = false,
                  const std::array<Rgb, 3>* own = nullptr) {
   const double L = 3;
   const double tx = x + nx * L * 0.82;
@@ -58,16 +59,16 @@ inline void flag(MeshBuilder& out, double x, double y, double z, double nx, doub
     }
     return;
   }
-  const std::array<Rgb, 3> tricolour = {Rgb{0.18, 0.28, 0.62}, Rgb{0.95, 0.95, 0.95}, Rgb{0.82, 0.15, 0.18}};
+  const std::array<Rgb, 3> blueWhiteRed = {Rgb{0.18, 0.28, 0.62}, Rgb{0.95, 0.95, 0.95}, Rgb{0.82, 0.15, 0.18}};
   const std::array<Rgb, 3> usFlag = {Rgb{0.72, 0.12, 0.16}, Rgb{0.95, 0.95, 0.95}, Rgb{0.72, 0.12, 0.16}};
-  const std::array<Rgb, 3> bands = own ? *own : (paris ? tricolour : usFlag);
+  const std::array<Rgb, 3> bands = own ? *own : (tricolour ? blueWhiteRed : usFlag);
   for (int b = 0; b < 3; b++) {
     const double t0 = 1 - (w / L) + (b / 3.0) * (w / L);
     const double t1 = 1 - (w / L) + ((b + 1) / 3.0) * (w / L);
     const V3 p0 = {x + (tx - x) * t0, y + (ty - y) * t0, z + (tz - z) * t0};
     const V3 p1 = {x + (tx - x) * t1, y + (ty - y) * t1, z + (tz - z) * t1};
     // Paris's bands are vertical (hoist to fly); the US flag's stripes run along it
-    if (paris || own) {
+    if (tricolour || own) {
       out.quad({V3{p0[0], p0[1] - h, p0[2]}, V3{p1[0], p1[1] - h, p1[2]}, V3{p1[0], p1[1], p1[2]}, V3{p0[0], p0[1], p0[2]}}, {-nz, 0, nx}, uvs(), bands[b], FIXED);
     } else {
       const V3 q0 = {x + (tx - x) * (1 - w / L), y + (ty - y) * (1 - w / L), z + (tz - z) * (1 - w / L)};
@@ -75,7 +76,7 @@ inline void flag(MeshBuilder& out, double x, double y, double z, double nx, doub
       out.quad({V3{q0[0], q0[1] + yb(b + 1), q0[2]}, V3{tx, ty + yb(b + 1), tz}, V3{tx, ty + yb(b), tz}, V3{q0[0], q0[1] + yb(b), q0[2]}}, {-nz, 0, nx}, uvs(), bands[b], FIXED);
     }
   }
-  if (!paris && !own) {
+  if (!tricolour && !own) {
     const V3 q0 = {x + (tx - x) * (1 - w / L), y + (ty - y) * (1 - w / L), z + (tz - z) * (1 - w / L)};
     const V3 mid = {x + (tx - x) * (1 - w / L / 2.2), y + (ty - y) * (1 - w / L / 2.2), z + (tz - z) * (1 - w / L / 2.2)};
     out.quad({V3{q0[0], q0[1] - h * 0.55, q0[2]}, V3{mid[0], mid[1] - h * 0.55, mid[2]}, V3{mid[0], mid[1] + 0.01, mid[2]}, V3{q0[0], q0[1] + 0.01, q0[2]}},
@@ -112,10 +113,11 @@ inline uint32_t poiHash(double x, double z) {
   return (uint32_t)imul((double)a, 2654435761.0);
 }
 
-// quickmarks.ts:81 quickMarksLayer.build(near): the marks of one tile. `paris` = region === 'paris'.
-inline MeshBuilder build(const Near& near, const HeightAt& heightAt, bool paris) {
+// quickmarks.ts:81 quickMarksLayer.build(near): the marks of one tile.
+inline MeshBuilder build(const Near& near, const HeightAt& heightAt, const profile::Flags& flags) {
   MeshBuilder out;
-  if (paris) {
+  const bool tricolour = flags.national == "tricolour";
+  if (flags.hotels) {
     std::optional<signs::BuildingIndex> index;
     for (const PackedPoi& p : near.tile->pois) {
       if (p.kind != "service" || p.name.empty() || !isHotelName(p.name)) continue;
@@ -127,7 +129,7 @@ inline MeshBuilder build(const Near& near, const HeightAt& heightAt, bool paris)
       const uint32_t h = poiHash(p.x, p.z);
       for (int i = 0; i < 3; i++) {
         const double o = (i - 1) * 1.7;
-        flag(out, s->x + s->nx * 0.1 + ax * o, g + 4.3, s->z + s->nz * 0.1 + az * o, s->nx, s->nz, true, i == 1,
+        flag(out, s->x + s->nx * 0.1 + ax * o, g + 4.3, s->z + s->nz * 0.1 + az * o, s->nx, s->nz, tricolour, i == 1 && flags.european,
              i == 2 ? &guests()[h % guests().size()] : nullptr);
       }
     }
@@ -146,11 +148,11 @@ inline MeshBuilder build(const Near& near, const HeightAt& heightAt, bool paris)
     const double eaves = b.height ? *b.height : (levels != 0 ? levels * 3.3 : 12);
     // quickmarks.ts:137 Paris's flags are not everywhere: every civic building flies the tricolour with the EU flag beside it
     const bool some = (uint32_t)imul(l.id, 2654435761.0) % 5 < 2;
-    if (l.kind == "civic" || ((l.kind == "school" || l.kind == "museum") && (!paris || some))) {
-      flag(out, f.x + f.nx * 0.1, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1, f.nx, f.nz, paris);
-      if (paris && l.kind == "civic") {
+    if (l.kind == "civic" || ((l.kind == "school" || l.kind == "museum") && (flags.everySchool || some))) {
+      flag(out, f.x + f.nx * 0.1, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1, f.nx, f.nz, tricolour);
+      if (flags.european && l.kind == "civic") {
         const double ax = -f.nz * 2.2, az = f.nx * 2.2;
-        flag(out, f.x + f.nx * 0.1 + ax, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1 + az, f.nx, f.nz, paris, true);
+        flag(out, f.x + f.nx * 0.1 + ax, g + std::min(eaves - 2, 8.5), f.z + f.nz * 0.1 + az, f.nx, f.nz, tricolour, true);
       }
     } else if (l.kind == "church") {
       // quickmarks.ts:150 a bell tower at the front, inside the footprint, its spire in slate

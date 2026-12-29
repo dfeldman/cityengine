@@ -26,7 +26,7 @@ def differences(base, own):
 
 
 CPP_ONLY = {"shops", "signs", "currency", "streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
-            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound", "furnitureSet"}   # fields that the TypeScript game does not know
+            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound", "furnitureSet", "flora", "wetBelow", "flags"}   # fields that the TypeScript game does not know
 
 
 def for_typescript(profile):

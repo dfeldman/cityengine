@@ -164,7 +164,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     if (gs::hasPedestal(e)) S.pedestalTiles[{(int)std::floor(p.x / m.TILE), (int)std::floor(p.z / m.TILE)}].push_back(i);
   }
   // roundabout-monuments.ts: Paris only (game.ts:1050), one in the middle of each ring the bake found unless a landmark or a hand-made place is there
-  if (geo::profile::isParisLook(*cd.profile) && cd.index["legacy"]["roundabouts"].type == geo::Json::Arr) {
+  if (cd.profile->modules.has("roundabout-monuments") && cd.index["legacy"]["roundabouts"].type == geo::Json::Arr) {
     std::vector<geo::LatLon> pts; std::set<std::string> seen;
     geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, "paris.json", pts, seen);
     // (the city's own manifest, when it has one: landmarkManifest tries <city>.json first)
@@ -185,7 +185,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
     }
   }
   // vases.ts:Vases.load: the Paris region's versailles-vases.json, inside the city's box
-  S.vasesOn = gq::cfg().vases && geo::profile::isParisLook(*cd.profile);
+  S.vasesOn = gq::cfg().vases && cd.profile->modules.has("garden-vases");
   if (S.vasesOn) {
     const std::string t = readAll(root + "/public/landmarks/versailles-vases.json");
     const size_t p0 = t.find_first_not_of(" \t\r\n");

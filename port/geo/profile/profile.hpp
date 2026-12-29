@@ -13,6 +13,7 @@
 #include <string>
 #include "datafs.hpp"
 #include "buildings.hpp"
+#include "flags.hpp"
 #include "furniture.hpp"
 #include "furniture_set.hpp"
 #include "ground.hpp"
@@ -46,6 +47,7 @@ struct Profile {
   profile::Signs signs;
   profile::Furniture furniture;
   profile::FurnitureSet furnitureSet;
+  profile::Flags flags;
   profile::Water water;
   profile::Ground ground;
   profile::Buildings buildings;
@@ -58,6 +60,7 @@ struct Profile {
   profile::Transit transit;
   profile::Surface surface;
   profile::Nature nature;
+  profile::Flora flora;
   profile::Sound sound;
   ParkStyle park;
 };
@@ -77,6 +80,7 @@ inline Profile parse(const Json& j) {
   parse(p.signs, j);
   parse(p.furniture, j);
   parse(p.furnitureSet, j);
+  parse(p.flags, j);
   parse(p.water, j);
   parse(p.ground, j);
   parse(p.buildings, j);
@@ -89,6 +93,7 @@ inline Profile parse(const Json& j) {
   parse(p.transit, j);
   parse(p.surface, j);
   parse(p.nature, j);
+  parse(p.flora, j);
   parse(p.sound, j);
   parse(p.park, j);
   return p;

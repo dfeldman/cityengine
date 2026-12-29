@@ -12,12 +12,12 @@ namespace gp {
 struct TileGround;
 
 struct QuickMarksBuilder {
-  /** once, before any tile (GroundBuilder::init): region from the index (paris = region === 'paris') and the quality switches */
+  /** once, before any tile (GroundBuilder::init): the quality switches */
   void init(const geo::CityData& cd, geo::City& city);
   /** one tile's marks and metro panels, appended to out.parts */
   void tile(const std::string& key, TileGround& out);
   const geo::CityData* cd = nullptr;
   geo::City* city = nullptr;
-  bool paris = false, doQuick = true, doMetro = true;
+  bool doQuick = true, doMetro = true;
 };
 }  // namespace gp

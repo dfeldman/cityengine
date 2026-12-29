@@ -154,7 +154,7 @@ struct Flora {
   std::map<std::string, int> formModels;
 };
 // paris/flora.ts
-inline Flora parisFlora() {
+inline Flora boulevardFlora() {
   Flora f;
   f.street = {{"sf_plane", 6}, {"sf_plane_pollard", 3}, {"beech", 2}, {"elm", 2}, {"ash", 2}, {"maple", 1}};
   f.park = {{"oak", 4}, {"beech", 3}, {"sf_plane", 3}, {"elm", 2}, {"maple", 1}, {"scots_pine", 1}};
@@ -166,7 +166,7 @@ inline Flora parisFlora() {
   return f;
 }
 // sf/flora.ts. `districts` is src/city/sf/districts.json (its seeds drive palmChance — the native build packs the table)
-inline Flora sfFlora(const Projection& proj, const Json& districts) {
+inline Flora mildCoastFlora(const Projection& proj, const Json& districts) {
   struct Seed { std::string d; double lat, lon; };
   auto seeds = std::make_shared<std::vector<Seed>>();
   for (const auto& kv : districts["districts"].o) for (const Json& s : kv.second["seeds"].a) seeds->push_back({kv.first, s[0].n, s[1].n});

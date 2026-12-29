@@ -449,9 +449,9 @@ class VegShared {
     try {
       assets.stats = &stats; assets.repo = repo; assets.kit = C.kit;
       const geo::Json& idx = city.index;
-      const bool paris = geo::profile::isParisLook(*city.profile);
-      geo::veg::Flora flora = paris ? geo::veg::parisFlora()
-        : geo::veg::sfFlora(geo::Projection({idx["origin"]["lat"].n, idx["origin"]["lon"].n}), geo::Json::parse(geo::cityReadFile(repo + "/src/city/sf/districts.json")));
+      const geo::profile::Flora& trees = city.profile->flora;
+      geo::veg::Flora flora = trees.set == "boulevard" ? geo::veg::boulevardFlora()
+        : geo::veg::mildCoastFlora(geo::Projection({idx["origin"]["lat"].n, idx["origin"]["lon"].n}), trees.districts.empty() ? geo::Json() : geo::Json::parse(geo::cityReadFile(repo + "/" + trees.districts)));
       veg.flora = flora; veg.farCrowns = false; veg.thickness = 3;
       std::vector<geo::veg::LibEntry> lib = geo::veg::readLibrary(geo::Json::parse(geo::cityReadFile(C.kit + "/trees/index.json")), 0, true);
       for (const auto& e : lib) assets.fileDir[e.file] = C.kit + "/trees";
@@ -483,7 +483,7 @@ class VegShared {
         std::stable_sort(zones.zones.begin(), zones.zones.end(), [](const geo::veg::PlantZone& a, const geo::veg::PlantZone& b) { return b.priority < a.priority; });
         if (!zones.zones.empty()) plants.zones = &zones;
       }
-      plants.woodWalls = paris;
+      plants.woodWalls = trees.woodWalls;
       const geo::Json pidx = geo::Json::parse(geo::cityReadFile(C.kit + "/plants/index.json"));
       for (const geo::Json& t : pidx["trees"].a) assets.fileDir[t["file"].s] = C.kit + "/plants";
       plants.load(pidx);
@@ -491,13 +491,13 @@ class VegShared {
       plantIdx = pidx; treeIdx = geo::Json::parse(geo::cityReadFile(C.kit + "/trees/index.json"));
       try { rockIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/rocks/index.json")); } catch (...) {}
       for (const geo::Json& t : treeIdx["trees"].a) if (!assets.fileDir.count(t["file"].s)) assets.fileDir[t["file"].s] = C.kit + "/trees";  // loadTree takes every season but winter (readLibrary above kept summer only)
-      try { propIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/props/index.json")); geo::props::read(propIdx); propsParis = paris; geo::garden::cityNow() = paris ? 1 : 2; } catch (...) { std::fprintf(stderr, "PROPS no public/props\n"); }
+      try { propIdx = geo::Json::parse(geo::cityReadFile(repo + "/public/props/index.json")); geo::props::read(propIdx); propSet = geo::props::setNamed(city.profile->furnitureSet.props); ownStones = trees.ownStones; geo::garden::cityNow() = propSet; } catch (...) { std::fprintf(stderr, "PROPS no public/props\n"); }
       for (const geo::props::Model& m : geo::props::lib().all) assets.fileDir[m.file] = repo + "/public/props";
       for (const geo::Json& r : rockIdx["rocks"].a) if (!assets.fileDir.count(r["file"].s)) assets.fileDir[r["file"].s] = C.kit + "/rocks";
       cityOf = &city;  // garden_kit.hpp: the bodies of water that get a planted shore
       std::vector<geo::garden::Water> all; for (const geo::Json& a : idx["legacy"]["water"].a) { geo::garden::Water w; const auto ring = [&](const geo::Json& q) { geo::garden::RingF f; for (const geo::Json& v : q.a) f.push_back(v.n); if (f.size() >= 6) w.add(f); }; ring(a["ring"]); for (const geo::Json& q : a["holes"].a) ring(q); all.push_back(std::move(w)); }
       const geo::Projection pj({idx["origin"]["lat"].n, idx["origin"]["lon"].n});
-      if (!std::getenv("GP_NOGARDENS")) for (const auto& g : geo::garden::places()) { if (!g.seen && geo::garden::NEXT_PLACES < 0.5) continue; if ((std::string(g.city) == "paris") != paris) continue; const auto q = pj.toLocal({g.lat, g.lon}); int best = -1; double bd = 60; for (size_t i = 0; i < all.size(); i++) if (!all[i].rings.empty() && q.x > all[i].x0 - 60 && q.x < all[i].x1 + 60 && q.z > all[i].z0 - 60 && q.z < all[i].z1 + 60) { const double d = all[i].off(q.x, q.z); if (d < bd) { bd = d; best = (int)i; } } if (best >= 0) { bool twice = false; for (const Garden& o : gardens) twice |= o.body == best; if (!twice) gardens.push_back({g.name, g.style, best, all[(size_t)best]}); } }
+      if (!std::getenv("GP_NOGARDENS")) for (const auto& g : geo::garden::places()) { if (!g.seen && geo::garden::NEXT_PLACES < 0.5) continue; if ((std::string(g.city) == "paris") != (propSet == geo::props::OLD_WORLD)) continue; const auto q = pj.toLocal({g.lat, g.lon}); int best = -1; double bd = 60; for (size_t i = 0; i < all.size(); i++) if (!all[i].rings.empty() && q.x > all[i].x0 - 60 && q.x < all[i].x1 + 60 && q.z > all[i].z0 - 60 && q.z < all[i].z1 + 60) { const double d = all[i].off(q.x, q.z); if (d < bd) { bd = d; best = (int)i; } } if (best >= 0) { bool twice = false; for (const Garden& o : gardens) twice |= o.body == best; if (!twice) gardens.push_back({g.name, g.style, best, all[(size_t)best]}); } }
       waters = std::move(all);
       ready = true;
     } catch (const std::exception& e) { error = e.what(); }
@@ -539,7 +539,7 @@ class VegShared {
     };
     static std::map<std::string, std::array<double, 2>> rockSize; static std::once_flag rockOnce; std::call_once(rockOnce, [&] { for (const geo::Json& r : rockIdx["rocks"].a) rockSize[r["file"].s] = {r["bounds"]["radius"].num(1), r["bounds"]["bottom"].num(0)}; });
     const auto rockLevels = [&](const std::string& part0, double x, const float* m4, int kind, float far) {   // three levels by distance; `part0` ends in LOD0_primitive0
-      const std::string bare = part0.rfind("f:", 0) == 0 ? part0.substr(2) : part0; if (!propsParis && bare.rfind("prop-", 0) != 0 && bare.rfind("river", 0) != 0) {   // San Francisco: our own stones for the kit's blocks (owner, 24 Dec), as wide, bedded a sixth deep
+      const std::string bare = part0.rfind("f:", 0) == 0 ? part0.substr(2) : part0; if (ownStones && bare.rfind("prop-", 0) != 0 && bare.rfind("river", 0) != 0) {   // San Francisco: our own stones for the kit's blocks (owner, 24 Dec), as wide, bedded a sixth deep
         static const bool old = std::getenv("GP_OLDROCKS") != nullptr; const auto v = geo::props::stones(m4[12], m4[14]); const auto r = rockSize.find(bare.substr(0, std::min(bare.find(':'), bare.find('~'))));
         if (!old && !v.empty() && r != rockSize.end()) { const double z = m4[14] + 0., w = std::sqrt((double)m4[0] * m4[0] + m4[2] * m4[2]) * r->second[0], a = 6.2832 * geo::veg::plantsHash(m4[12], z, 51); const auto& pick = v[(size_t)(geo::veg::plantsHash(m4[12], z, 52) * v.size()) % v.size()]; const geo::props::Model& P = *pick.first; const double k = std::min(w / P.radius, 2.6), hy = std::sqrt((double)m4[5] * m4[5] + m4[4] * m4[4] + m4[6] * m4[6]), ky = k * std::min(1.25, std::max(.8, hy / std::max(.01, w / r->second[0])));
           const float c = (float)(std::cos(a) * k), s = (float)(std::sin(a) * k), n4[16] = {c, 0, -s, 0, 0, (float)ky, 0, 0, s, 0, c, 0, m4[12], (float)(m4[13] + r->second[1] * hy - .16 * P.top * ky), m4[14], 1}; const std::string to = geo::veg::treePart(P.file + pick.second, 0); static const bool say = std::getenv("GP_PROPSLOG") != nullptr; if (say && far > 60) std::fprintf(stderr, "ROCK %s %.1f %.1f %.2f\n", P.file.c_str(), m4[12], m4[14], w); const float cut2[4] = {0.f, (float)ROCK_A, (float)ROCK_B, far}; std::string q = to; const size_t at2 = q.rfind(":LOD0_"); for (int l = 0; l < 3; l++) { q[at2 + 4] = (char)('0' + l); put(20 + l, q, x, n4, kind, cut2[l], cut2[l + 1], GARDEN_CELL); } return; } }
@@ -613,8 +613,8 @@ class VegShared {
     {  // geo/props.hpp: rocks, pots, figures beside the parks' paths; and what the open vessels, the shops' too, hold
       static const bool off = std::getenv("GP_NOPROPS") != nullptr, log = std::getenv("GP_PROPSLOG") != nullptr; geo::props::Out mine; const double X0 = tx * TILE, Z0 = tz * TILE;
       if (!off) { const std::vector<geo::veg::Planting> grown = geo::veg::unpackPlantings(td.plantings);
-        geo::props::park(mine, td.edges, propsParis, X0, Z0, X0 + TILE, Z0 + TILE, h, [&](double x, double z, double r) { for (const auto& p : grown) if (std::hypot(p.x - x, p.z - z) < r + 0.7) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (const auto& w : waters) if (x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && (w.wet(x, z) || w.wet(x + r, z) || w.wet(x - r, z) || w.wet(x, z + r) || w.wet(x, z - r))) return true; return false; }); }
-      if (geo::rockplaces::PLACES && !off && !propsParis && gq::cfg().cliffBlockShare > 0.5) {  // geo/rock_places.hpp: chert on the hill tops, rubble by the sea; none on LOW
+        geo::props::park(mine, td.edges, propSet, X0, Z0, X0 + TILE, Z0 + TILE, h, [&](double x, double z, double r) { for (const auto& p : grown) if (std::hypot(p.x - x, p.z - z) < r + 0.7) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; for (const auto& w : waters) if (x > w.x0 - r && x < w.x1 + r && z > w.z0 - r && z < w.z1 + r && (w.wet(x, z) || w.wet(x + r, z) || w.wet(x - r, z) || w.wet(x, z + r) || w.wet(x, z - r))) return true; return false; }); }
+      if (geo::rockplaces::PLACES && !off && ownStones && gq::cfg().cliffBlockShare > 0.5) {  // geo/rock_places.hpp: chert on the hill tops, rubble by the sea; none on LOW
         static const double sea = -84.51; std::vector<geo::cliffs::Way> ways; for (const auto& e : td.edges) { geo::cliffs::Way w; w.pts = e.points; w.half = (e.width > 0 ? e.width : 2) / 2 + e.walk; ways.push_back(std::move(w)); } const geo::cliffs::WayIndex onWay(ways); const size_t n0 = mine.size();
         geo::rockplaces::tile(mine, X0, Z0, X0 + TILE, Z0 + TILE, sea, h, [&](double x, double z, double r) { if (onWay(x, z, std::min(4.4, r + 0.6))) return true; for (const auto& c : plantClear) if (geo::veg::insideFlat(c, x, z)) return true; return false; });
         if (log) { double lo = 1e9, hi = -1e9; for (double q = 5; q < TILE; q += 10) for (double w = 5; w < TILE; w += 10) { const double y = h(X0 + q, Z0 + w); lo = std::min(lo, y); hi = std::max(hi, y); } std::fprintf(stderr, "ROCKPLACES tile %d,%d: %zu ground %.1f %.1f rocks %zu", tx, tz, mine.size() - n0, lo - sea, hi - sea, geo::props::stones(X0, Z0).size()); if (mine.size() > n0) std::fprintf(stderr, " first %.6f,%.6f", 37.793 + mine[n0].second.z / 111320, mine[n0].second.x / 87970.0 - 122.412); std::fprintf(stderr, "\n"); }
@@ -738,7 +738,7 @@ class VegShared {
   struct Garden { std::string name; unsigned style; int body; geo::garden::Water water; bool known = false; double level = 0; }; std::vector<Garden> gardens; std::vector<geo::garden::Water> waters; geo::CityData* cityOf = nullptr;
   struct KitModel { std::string file; double top = 1, radius = 1; }; std::map<std::string, std::vector<KitModel>> kitFile;   // part of garden_parts.hpp -> its GLB files (with the part's tone), their heights and half breadths, the first few
   const std::vector<KitModel>& kitFiles(const geo::garden::Part& P) {
-    auto it = kitFile.find(P.name); if (it != kitFile.end()) return it->second; auto& v = kitFile[P.name]; std::string m = P.model; if (!propsParis && m.rfind("rock:", 0) == 0 && m != "rock:river" && !std::getenv("GP_OLDROCKS")) m = "prop:rock"; if (m.rfind("prop:", 0) == 0) { for (const auto& q : geo::props::lib().all) if ((int)v.size() < P.variants && q.file.rfind("prop-" + m.substr(5), 0) == 0 && (!q.city || q.city == (propsParis ? 1 : 2))) v.push_back({q.file, q.top, q.radius}); for (size_t i = 0; i < v.size(); i++) { char q[64]; std::snprintf(q, sizeof q, "~%.2f,1,1,1", i % 2 ? P.tone1 : P.tone0); v[i].file += q; } if (v.empty()) std::fprintf(stderr, "GARDEN no model for %s\n", P.model); return v; }
+    auto it = kitFile.find(P.name); if (it != kitFile.end()) return it->second; auto& v = kitFile[P.name]; std::string m = P.model; if (ownStones && m.rfind("rock:", 0) == 0 && m != "rock:river" && !std::getenv("GP_OLDROCKS")) m = "prop:rock"; if (m.rfind("prop:", 0) == 0) { for (const auto& q : geo::props::lib().all) if ((int)v.size() < P.variants && q.file.rfind("prop-" + m.substr(5), 0) == 0 && (!q.city || q.city == propSet)) v.push_back({q.file, q.top, q.radius}); for (size_t i = 0; i < v.size(); i++) { char q[64]; std::snprintf(q, sizeof q, "~%.2f,1,1,1", i % 2 ? P.tone1 : P.tone0); v[i].file += q; } if (v.empty()) std::fprintf(stderr, "GARDEN no model for %s\n", P.model); return v; }
     const bool rock = m.rfind("rock:", 0) == 0, tree = m.rfind("tree:", 0) == 0; const std::string sp = rock || tree ? m.substr(5) : m;
     for (const geo::Json& t : (rock ? rockIdx["rocks"] : tree ? treeIdx["trees"] : plantIdx["trees"]).a) { if ((int)v.size() >= P.variants) break; if ((t["species"].s != sp && t["file"].s != sp) || !assets.fileDir.count(t["file"].s)) continue; if (rock && t.has("form") && t["form"].s != "single") continue; if (t.has("season") && t["season"].s == "winter") continue; const double top = rock ? t["bounds"]["top"].num(1) : t["height"].num(1); if (rock && t["bounds"]["radius"].num(1) > 1.3 * top) continue;   /* (a slab: hardly seen when bedded) */ if (top > 0) v.push_back({t["file"].s, top, std::max(0.05, t["bounds"]["radius"].num(1))}); }
     if (!tree) for (size_t i = 0; i < v.size(); i++) { char q[64]; std::snprintf(q, sizeof q, "~%.2f,%.2f,%.2f,%.2f", P.tone0 + (P.tone1 - P.tone0) * (v.size() > 1 ? (double)i / (double)(v.size() - 1) : 0.5), P.tr, P.tg, P.tb); v[i].file += q; }   // every model of a part has its own tone: no more draws for it
@@ -748,7 +748,7 @@ class VegShared {
   geo::veg::Vegetation veg;
   geo::veg::Plants plants;
   geo::veg::PlantZones zones;
-  bool propsParis = false; geo::Json propIdx; geo::Json plantIdx, treeIdx, rockIdx;  // plants/, trees/ and rocks/ index.json (loadNamed)
+  int propSet = geo::props::NEW_WORLD; bool ownStones = true; geo::Json propIdx; geo::Json plantIdx, treeIdx, rockIdx;  // plants/, trees/ and rocks/ index.json (loadNamed)
   std::vector<std::vector<double>> plantClear;  // plants.ts clearings: landmark paving rings (x,z pairs)
 };
 

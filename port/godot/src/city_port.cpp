@@ -48,7 +48,7 @@ struct CityPort::Result {
   std::map<std::string, Ref<Image>> pageImages;  // wall pages (walls/<page>.png) by page name
   std::set<std::string> styleIds;
   long groundMs = 0, nParts = 0, nLandmarks = 0, vegTrees = 0, vegPalms = 0, vegPlants = 0, vegInst = 0, vegGroups = 0, vegGlbBytes = 0, vegTexBytes = 0, vegGlbs = 0;
-  bool paris = false;
+  geo::profile::Surface stones;
 };
 
 // The root flip F = diag(1,1,-1) of port/shaders/README.md: the facade shader reads TS-frame positions and normals (world = F * MODEL_MATRIX),
@@ -152,7 +152,7 @@ void CityPort::_job() {
     if (city.index["origin"].type == Json::Obj) setHandOrigin({city.index["origin"]["lat"].n, city.index["origin"]["lon"].n});
     BuildingsEnv env; env.city = &city;
     gp::GroundBuilder ground; ground.landmarksOn = ground_landmarks;
-    if (!simple_shader) { ground.init(city, root); ground.ingestAll(city); R.paris = ground.paris; env.coversBuilding = ground.coversBuildingFn(); env.housesLayer = ground.houses.on(); env.galleries = gq::cfg().arcades && gq::cfg().galleryRange > 0; env.poi = ground.signs.decider(); }
+    if (!simple_shader) { ground.init(city, root); ground.ingestAll(city); R.stones = city.profile->surface; env.coversBuilding = ground.coversBuildingFn(); env.housesLayer = ground.houses.on(); env.galleries = gq::cfg().arcades && gq::cfg().galleryRange > 0; env.poi = ground.signs.decider(); }
     vp::VegShared veg;
     if (!simple_shader) { veg.init(city, root); if (!veg.error.empty()) UtilityFunctions::printerr(String("CityPort veg: ") + veg.error.c_str()); }
     R.nTiles = (long)city.tiles.size();
@@ -313,7 +313,7 @@ void CityPort::_process(double dt) {
     return m;
   };
   if (atlasTex.is_valid()) gmats.atlas = atlasTex;
-  gmats.paris = R.paris;
+  gmats.stones = R.stones;
   long meshes = 0;
   for (auto& t : R.tiles) {
     auto add = [&](const Ref<ArrayMesh>& m, const Ref<ShaderMaterial>& mat, const String& name) {

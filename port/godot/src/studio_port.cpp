@@ -100,7 +100,7 @@ struct StudioPort::Impl {
     if (kind == "water") { geo::MeshBuilder b; geo::capPolygonWithHoles(b, {ring}, 0, {1, 1, 1}, 0, 2.4, GROUND_STEP); lift(b, o.y); gp::Part p; p.name = "water:studio"; p.mat = "water"; p.tag = "sea"; p.pri = gp::PRI_WATER; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); return; }
     { geo::MeshBuilder b; geo::capPolygonWithHoles(b, {ring}, -0.03, {1, 1, 1}, 0, 6, GROUND_STEP); lift(b, o.y); gp::Part p; p.name = "ground:studio"; p.mat = "road:grass"; p.pri = gp::PRI_BASE; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); ground.need(g, "roads/grass", "/public/roads/grass.png"); }
     if (kind == "grass") return;
-    geo::MeshBuilder b; const double pz = ground.paris ? geo::plazaType(true, ring) : 0;   /* San Francisco's squares have red bands: too much under a thing to be judged */ const auto* t = geo::AREA_TINT("paved"); geo::capPolygonWithHoles(b, {ring}, 0, *t, pz != 0 ? geo::plazaCode(pz) : 0, 2.4, GROUND_STEP); if (pz != 0) geo::layPlazaUvs(b, 0, ring); lift(b, o.y + gp::LIFT_AREAS);
+    geo::MeshBuilder b; const double pz = ground.city->profile->surface.stoneSquares ? geo::plazaType(true, ring) : 0;   /* San Francisco's squares have red bands: too much under a thing to be judged */ const auto* t = geo::AREA_TINT("paved"); geo::capPolygonWithHoles(b, {ring}, 0, *t, pz != 0 ? geo::plazaCode(pz) : 0, 2.4, GROUND_STEP); if (pz != 0) geo::layPlazaUvs(b, 0, ring); lift(b, o.y + gp::LIFT_AREAS);
     gp::Part p; p.name = "areas:studio"; p.mat = "facade:brutalist:ground"; p.pri = gp::PRI_AREAS; p.d = gp::pack(b, false); g.parts.push_back(std::move(p)); ground.need(g, "walls/" + geo::wallPageOf("brutalist"), "/public/facades/walls/" + geo::wallPageOf("brutalist") + ".png");
   }
   void landmark(const std::string& name, Made& o) {
@@ -171,7 +171,7 @@ struct StudioPort::Impl {
   // ---- main thread ----
   int levelOf() const { return level == "near" ? 0 : level == "mid" ? 1 : level == "far" ? 2 : -1; }
   void adopt(StudioPort* self, std::unique_ptr<Made> o) {
-    if (!dressed) { dressed = true; gmats.atlas = atlas.is_valid() ? ImageTexture::create_from_image(atlas) : Ref<ImageTexture>(); atlas = Ref<Image>(); gmats.paris = ground.paris; sims = memnew(Node3D); sims->set_name("sims"); self->add_child(sims); }
+    if (!dressed) { dressed = true; gmats.atlas = atlas.is_valid() ? ImageTexture::create_from_image(atlas) : Ref<ImageTexture>(); atlas = Ref<Image>(); gmats.stones = ground.city->profile->surface; sims = memnew(Node3D); sims->set_name("sims"); self->add_child(sims); }
     if (!o->error.empty()) { cur = std::move(o); return; }
     if (stage) { stage->queue_free(); self->remove_child(stage); } stage = memnew(Node3D); stage->set_name("stage"); self->add_child(stage); gmats.addImages(o->g->images);
     for (const gp::Part& p : o->g->parts) stage->add_child(gp::makeNode(p, sp::isShadowPart(p) ? sp::material(p.mat) : gmats.get(p), String(p.name.c_str())));

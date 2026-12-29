@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
   const Json index = Json::parse(readFile(dir + "index.json"));
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   const std::string region = index["region"].type == Json::Str ? index["region"].s : "paris";
-  Flora flora = region == "paris" ? parisFlora() : sfFlora(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}), Json::parse(readFile("src/city/sf/districts.json")));
+  Flora flora = region == "paris" ? boulevardFlora() : mildCoastFlora(Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}), Json::parse(readFile("src/city/sf/districts.json")));
   Vegetation veg; veg.flora = flora; veg.heightAt = STUB_H; veg.farCrowns = region == "paris"; veg.thickness = 3;
   Plants plants; plants.heightAt = STUB_H; plants.rawHeightAt = STUB_H; plants.woodWalls = region == "paris";
   PlantZones zones;

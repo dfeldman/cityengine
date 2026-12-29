@@ -191,7 +191,7 @@ inline std::vector<Cell> burySunk(const std::vector<Cell>& cells, const P2& a, d
     Cell d = c;
     d.element = "buried";
     if (const size_t cut = c.element.rfind('/'); BURY_RAISE > 0 && storey > 0 && c.y0 < .5 && c.y1 <= storey + .05 && cut != std::string::npos && c.y1 - top >= BURY_RAISE) {
-      const std::string k = c.element.substr(cut + 1); if (k == "window" || k == "shopfront" || k == "glazed" || k == "carriage" || k == "arcade" || (k == "recessed" && door_side::SIDE && door_side::SIDE->paris)) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }
+      const std::string k = c.element.substr(cut + 1); if (k == "window" || k == "shopfront" || k == "glazed" || k == "carriage" || k == "arcade" || (k == "recessed" && door_side::SIDE && door_side::SIDE->porte)) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }
     }
     if (BURY_RAISE > 0 && storey > 0 && c.y0 >= .5 && c.y1 - top >= BURY_RAISE_UP && c.element.size() > 7 && c.element.compare(c.element.size() - 7, 7, "/window") == 0) { Cell e = c; e.y0 = top; d.y1 = top; out.push_back(d); out.push_back(e); continue; }   // (the storey over a buried one)
     out.push_back(d);

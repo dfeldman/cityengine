@@ -436,7 +436,7 @@ struct GroundBuilder {
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
     city.reset(new geo::City(cd.index, cd.profile, dir)); geo::loadDryGround(*city, cd.index, cd.city);
     seaShore = geo::beachsurf::indexShore(cd.index);
-    paris = geo::profile::isParisLook(*city->profile);
+    paris = city->profile->traits.haussmann;   // only for landmarks: a builder's name that two cities use
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
     covers.reset(new geo::covers::Covers(city.get()));  // game.ts:1227 landmarks.onCover = city.coverRaised; the City's hooks read it (empty = no landmark covers)
     { geo::covers::Covers* cv = covers.get();
@@ -915,7 +915,7 @@ struct GroundBuilder {
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
-      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); geo::feet::settle(T, *city, fineOnes); geo::fence::beds(paris, fineOnes); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); geo::land::marks(key, fineOnes); std::vector<geo::fine::Mark> kerbOnes; if (furn::on()) { static const std::vector<double> none; const auto* tl = city->plantingsIn.find(key); kerbOnes = geo::kerb_life::lay(key, fineOnes, tl ? *tl : none); } for (auto* l : {&fineOnes, &kerbOnes}) for (auto& q : *l) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); if (!kerbOnes.empty()) addFurniture(out, key + ":kerb", std::move(kerbOnes)); }
+      if (furnErr.empty()) { fineOnes = geo::fine::take(F.furniture); fineOnes.insert(fineOnes.end(), geo::fine::COURTS.begin(), geo::fine::COURTS.end()); geo::fine::COURTS.clear(); geo::feet::settle(T, *city, fineOnes); geo::fence::beds(city->profile->surface.fences == "iron", fineOnes); clearFurniture(*city, fineOnes, key, F.signalKerb.get()); geo::land::marks(key, fineOnes); std::vector<geo::fine::Mark> kerbOnes; if (furn::on()) { static const std::vector<double> none; const auto* tl = city->plantingsIn.find(key); kerbOnes = geo::kerb_life::lay(key, fineOnes, tl ? *tl : none); } for (auto* l : {&fineOnes, &kerbOnes}) for (auto& q : *l) q.y += city->terrain->heightAt(q.x, q.z); addFurniture(out, key, fineOnes, &*city); if (!kerbOnes.empty()) addFurniture(out, key + ":kerb", std::move(kerbOnes)); }
       for (double id : city->lightsIn(key)) out.lit.push_back(id);
       out.heads = std::move(F.heads); out.benches = std::move(F.benches);   // people
       // clocks.ts Clocks.raise (city.ts:6806): each street clock's two hands, baked at their dial on the same ground; clock-hands-port.gdshaderinc turns them with the time
@@ -1131,7 +1131,7 @@ struct GroundBuilder {
 // ---- main thread: materials -----------------------------------------------------------------------------------------------------------
 struct GroundMats {
   const Litter* litter = nullptr;
-  bool paris = false;
+  geo::profile::Surface stones;   // the place's stones and lawns
   int64_t clockLast = -1000000;
   std::map<std::string, Ref<ShaderMaterial>> mats;
   std::map<std::string, Ref<Shader>> shaders;
@@ -1201,8 +1201,8 @@ struct GroundMats {
       const bool carriage = variant == "layer:carriage", trail = variant == "layer:trail";
       const bool look_ = trail && !trailDefs(surface).empty();
       if (trail) defs += trailDefs(surface);
-      if (variant == "layer:corridor") defs += paris ? "#define PAVE 2\n" : "#define PAVE 1\n";
-      if (carriage) defs += paris ? "#define KERB 2\n" : "#define KERB 1\n";
+      if (variant == "layer:corridor") defs += stones.pavement == "granite" ? "#define PAVE 2\n" : "#define PAVE 1\n";
+      if (carriage) defs += stones.kerb == "granite" ? "#define KERB 2\n" : "#define KERB 1\n";
       if (surface == "asphalt" && carriage) defs += gq::cfg().mobile ? "#define ASPHALT 1\n" : "#define ASPHALT 1\n#define ROAD_DETAIL 2\n";
       if (variant == "layer:corridor") defs += settsDef() + (gq::cfg().mobile ? "" : "#define ROAD_DETAIL 2\n");
       const bool square_ = variant.rfind("layer:square-", 0) == 0;
@@ -1212,7 +1212,7 @@ struct GroundMats {
       const int gd = gq::cfg().grass;
       const bool grassGround = surface == "grass" && variant.empty() && gd > 0;
       defs += "#define GRASS_DETAIL " + std::to_string(gd) + "\n";
-      if (grassGround) defs += paris ? "#define GRASS_GROUND 1\n#define COURTS 1\n" : "#define GRASS_GROUND 1\n#define COURTS 2\n";
+      if (grassGround) defs += stones.grass == "lush" ? "#define GRASS_GROUND 1\n#define COURTS 1\n" : "#define GRASS_GROUND 1\n#define COURTS 2\n";
       const int ltSite = Litter::roadSite(surface, variant); if (litter) { defs += litter->defines(ltSite, false); litter->bind(m, ltSite, false); }
       m->set_shader(shaderFor("road-material", defs, k.layer, false, false));
       m->set_shader_parameter("surfaceTex", texOf("roads/" + surface));
@@ -1220,7 +1220,7 @@ struct GroundMats {
       const bool marked = (surface == "asphalt" || surface == "concrete") && !look_;
       m->set_shader_parameter("marked", marked ? 1.0f : 0.0f);
       m->set_shader_parameter("lanes", (carriage || (variant.empty() && marked)) ? 1.0f : 0.0f);
-      m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? (paris ? 1.0f : 2.0f) : 0.0f);
+      m->set_shader_parameter("cliff", ((surface == "grass" || surface == "dirt" || surface == "sand") && variant.empty()) ? (stones.grass == "lush" ? 1.0f : 2.0f) : 0.0f);
       m->set_shader_parameter("wetness", (float)lk::state().WETNESS);   // facade-material.ts:1002
       look(m);
     } else if (startsWith(p.mat, "facade:")) {

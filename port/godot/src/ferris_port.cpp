@@ -65,11 +65,13 @@ FerrisPort::FerrisPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) 
   Impl& m = *I; m.parent = parent; m.mats = mats; m.cd = &cd; m.TILE = cd.TILE; m.log = envOn("GP_FERRISLOG");
   m.on = gq::cfg().ferris && !envOn("GP_NOFERRIS") && !envOn("GP_NOEXTRAS");
   if (!m.on) return;
-  // game.ts:1815 the wheel by region: SkyStar for san-francisco, the Roue de Paris for paris
-  if (geo::profile::isSanFranciscoLook(*cd.profile)) m.wheel.W = geo::ferris::SKYSTAR;
-  else if (geo::profile::isParisLook(*cd.profile)) m.wheel.W = geo::ferris::ROUE_DE_PARIS;
-  else { m.on = false; return; }
   const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+  // the wheel that stands near this map; most cities have none
+  constexpr double NEAR = 60000;   // m
+  m.on = false;
+  for (const geo::ferris::WheelSpec& w : {geo::ferris::SKYSTAR, geo::ferris::ROUE_DE_PARIS})
+    if (const auto at = pr.toLocal({w.lat, w.lon}); std::hypot(at.x, at.z) < NEAR) { m.wheel.W = w; m.on = true; }
+  if (!m.on) return;
   const auto p = pr.toLocal({m.wheel.W.lat, m.wheel.W.lon});
   m.px = p.x; m.pz = p.z; m.has = true; m.ride.reset(new geo::game::FerrisRide(m.wheel));
   m.tileKey = geo::tileKeyStr(std::floor(p.x / m.TILE), std::floor(p.z / m.TILE));

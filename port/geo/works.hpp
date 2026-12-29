@@ -36,18 +36,18 @@ inline void claim(std::vector<Stall>& st) {
     for (Stall& q : st) { if (!q.kerb || q.works || q.side != s.side) continue; const double dx = q.x - s.x, dz = q.z - s.z, a = dx * s.ux + dz * s.uz, o = dz * s.ux - dx * s.uz; if (a < 4.4 || a > 7.2 || std::fabs(o) > .15 || q.ux * s.ux + q.uz * s.uz < .999) continue; s.works = 1; q.works = 2; s.run = a; s.occupied = q.occupied = true; at.push_back({s.x, s.z}); break; } }
   for (Stall& s : st) if (s.kerb && !s.works && s.spare >= 0 && std::fabs(s.grade.value_or(0)) < WK_STEEP_SMALL && draw(s.id, 23) < WK_SMALL && clear(s, WK_ROOM)) { s.works = 3; s.occupied = true; at.push_back({s.x, s.z}); }
 }
-template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stall>& st, bool paris, const H& height) {
+template <class H> void lay(std::vector<fine::Mark>& out, const std::vector<Stall>& st, bool rails, const H& height) {
   using namespace fine::works; for (const Stall& s : st) { if (s.works != 1 && s.works != 3) continue; const double mid = s.works == 1 ? s.run / 2 : 0, yaw = std::atan2(s.ux, s.uz);
     // a: m along the street from the middle; o: m towards the lane; t: turned
     const auto put = [&](int k, double a, double o, double t = 0, fine::Tint A = {1, 1, 1}, fine::Tint B = {1, 1, 1}) { const double u = a + mid, w = -s.side * o * (s.lift > 0 ? .8 : 1), x = s.x + s.ux * u - s.uz * w, z = s.z + s.uz * u + s.ux * w; fine::Mark m; m.kind = fine::WORKS + k; m.x = x; m.z = z; m.y = height(x, z) + s.lift; m.yaw = yaw + t; m.a = A; m.b = B;
       for (const auto& g : pots::keep().gates) if (pots::inGate(g, x, z, .3)) return; for (const auto& W : pots::keep().ways) { m.wide = 0; if (fence::wayOff(m, {W}) < (W.half < 1.7 ? .45 : std::max(-2.05, WK_LINE - W.half))) return; m.wide = 1; } out.push_back(m); };   // (a path that leaves the kerb here, a door on a narrow pavement: that piece stays away)
-    const auto r = [&](unsigned k) { return draw(s.id, 40 + k); }; const int cone = paris ? CONE_P : CONE_SF; const double Q = M_PI / 2, on = std::cos(s.heading - yaw) > 0 ? -1 : 1;   // on: the end traffic comes from
-    const fine::Tint brick = paris ? fine::Tint{.36, .33, .29} : fine::Tint{.36, .13, .08}, loo = paris ? fine::Tint{.05, .20, .12} : r(9) < .5 ? fine::Tint{.04, .15, .36} : fine::Tint{.03, .24, .22};
+    const auto r = [&](unsigned k) { return draw(s.id, 40 + k); }; const int cone = rails ? CONE_P : CONE_SF; const double Q = M_PI / 2, on = std::cos(s.heading - yaw) > 0 ? -1 : 1;   // on: the end traffic comes from
+    const fine::Tint brick = rails ? fine::Tint{.36, .33, .29} : fine::Tint{.36, .13, .08}, loo = rails ? fine::Tint{.05, .20, .12} : r(9) < .5 ? fine::Tint{.04, .15, .36} : fine::Tint{.03, .24, .22};
     if (s.works == 1) { const double E = mid + 1.95; const bool hut = r(1) < .35; put(TRENCH, -.9 * on, -.12, 0); put(HEAP, (hut ? 1.55 : 1.75) * on, -.05, r(2) * 6.28); put(r(3) < .5 ? KERBS : BRICKS, 3.35 * on, -.15, .12 * (r(4) - .5), brick); if (hut) put(TOILET, -3.35 * on, -.3, -s.side * Q, loo);
-      if (paris) { for (int k = 0; k < 4; k++) put(BARRIER_P, -2.97 + 1.98 * k, .86, Q + .05 * (r(10 + k) - .5)); for (double e : {-1., 1.}) put(BARRIER_P, e * E, -.05, .06 * (r(16) - .5)); for (int k = 0; k < 4; k++) put(TAPE, -3 + 2 * k, -.88, 0); }
+      if (rails) { for (int k = 0; k < 4; k++) put(BARRIER_P, -2.97 + 1.98 * k, .86, Q + .05 * (r(10 + k) - .5)); for (double e : {-1., 1.}) put(BARRIER_P, e * E, -.05, .06 * (r(16) - .5)); for (int k = 0; k < 4; k++) put(TAPE, -3 + 2 * k, -.88, 0); }
       else { for (int k = 0; k < 5; k++) put(k & 1 ? cone : BARREL, -3.6 + 1.8 * k, .72, r(10 + k) * 6); for (double e : {-1., 1.}) { put(TRESTLE, e * E, .15, e < 0 ? M_PI : 0); } for (int k = 0; k < 3; k++) put(cone, -2.6 + 2.6 * k, -.80, r(20 + k)); }
-      put(paris ? SIGN_P : SIGN_SF, (E + .42) * on, -.2, on < 0 ? M_PI : 0);
-    } else { const double q = r(1); const int bar = paris ? BARRIER_P : TRESTLE;
+      put(rails ? SIGN_P : SIGN_SF, (E + .42) * on, -.2, on < 0 ? M_PI : 0);
+    } else { const double q = r(1); const int bar = rails ? BARRIER_P : TRESTLE;
       if (q < .34) { put(bar, 1.5 * on, .1, (on < 0 ? M_PI : 0) + .3 * (r(2) - .5)); put(cone, .5 * on, .55, 1); put(cone, -.7 * on, .52, 2); if (r(3) < .6) put(cone, -1.7 * on, .3, 3); if (r(4) < .4) put(PLATE, -.6 * on, -.1); }
       else if (q < .54) { put(SKIP, 0, 0, 0, r(2) < .4 ? fine::Tint{.50, .27, .02} : r(2) < .7 ? fine::Tint{.42, .13, .04} : fine::Tint{.17, .25, .34}); for (double e : {-1., 1.}) put(cone, e * 2.05, .5, e); }
       else if (q < .72) { for (int k = 0; k < 2 + (r(2) < .5); k++) put(BAG, -1.1 + 1.12 * k, -.3 + .2 * r(5 + k), .4 * (r(8 + k) - .5), {1, 1, 1}, r(3) < .5 ? fine::Tint{.42, .33, .20} : fine::Tint{.24, .23, .22}); put(cone, 1.95 * on, .5, 2); if (r(4) < .5) put(cone, -1.95 * on, .5, 2); }

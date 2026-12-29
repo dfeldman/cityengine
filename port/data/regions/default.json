@@ -33,7 +33,7 @@
   "roadSigns": null,
   "awnings": 0.2,
   "furnitureSet": {
-    "metro": "plain", "busStop": "", "tramStop": "", "fountain": "tap", "kiosk": "plain", "column": "morris", "postbox": "",
+    "works": "trestles", "wayfinding": false, "props": "new-world", "plants": "mediterranean", "metro": "plain", "busStop": "", "tramStop": "", "fountain": "tap", "kiosk": "plain", "column": "morris", "postbox": "",
     "billboard": "", "callBox": "", "callBoxFill": 0, "bikeShare": "docks", "bikeColour": "#3f464d", "street": "",
     "market": "tents", "stopSigns": false, "bikeParking": false, "motoParking": false, "kioskByMetro": false, "bench": "slats",
     "benchEvery": 14, "squareBenches": false, "cornerBarrier": "", "paradeStreet": "", "wallLamp": "lantern",
@@ -91,7 +91,7 @@
   "delivery": {"timeFactor": 1},
   "sound": {"bank": "", "water": "river", "ocean": [0, 0, 0]},
   "transit": {"stock": "streetcar", "tram": "streetcar"},
-  "surface": {"setts": false, "stoneSquares": false, "stabilisedPaths": false, "cliffFaces": false, "bedEdge": 1, "fences": "iron"},
+  "surface": {"pavement": "concrete", "kerb": "concrete", "grass": "dry", "setts": false, "stoneSquares": false, "stabilisedPaths": false, "cliffFaces": false, "bedEdge": 1, "fences": "iron"},
   "banks": {"mend": true, "close": true, "edge": true, "stone": "concrete"},
   "bridges": {"oneDeck": false, "footStyles": true, "longDecks": false},
   "facade": {"historic": "classical", "graded": false, "fireEscapes": true, "doors": "stoop"},
@@ -109,5 +109,8 @@
     "outside": {"boards": 0.55, "doorside": 0.85, "market": false, "chalk": false, "small": ["iceChest", "drinks", "water", "firewood", "propane"], "big": ["propane", "firewood", "water"]},
     "steps": {"tolerance": 0.12, "flat": false},
     "rooms": {"set": "american", "byTrade": false}
-  }
+  },
+  "flora": {"set": "mild-coast", "districts": "", "woodWalls": false, "ownStones": true},
+  "wetBelow": -85,
+  "flags": {"national": "stars-and-stripes", "european": false, "everySchool": true, "hotels": false}
 }

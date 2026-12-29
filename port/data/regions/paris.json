@@ -68,7 +68,7 @@
   "viaduct": "paris",
   "brickStreets": {"names": [], "share": 0.08, "colour": [0.5, 0.37, 0.33]},
   "furnitureSet": {
-    "metro": "guimard", "busStop": "glass-shelter", "tramStop": "glass-shelter", "fountain": "wallace", "kiosk": "green-dome",
+    "works": "crowd-rails", "wayfinding": true, "props": "old-world", "plants": "classic", "metro": "guimard", "busStop": "glass-shelter", "tramStop": "glass-shelter", "fountain": "wallace", "kiosk": "green-dome",
     "postbox": "yellow-post", "billboard": "landscape-panel", "bikeShare": "bollard-row", "bikeColour": "#4d5a60",
     "street": "boulevard", "market": "trestles", "bikeParking": true, "motoParking": true, "kioskByMetro": true,
     "bench": "twin-seat", "benchEvery": 10, "squareBenches": true, "cornerBarrier": "cross-rail", "wallLamp": "swan-neck",
@@ -114,7 +114,7 @@
   "delivery": {"timeFactor": 1.8},
   "sound": {"bank": "paris"},
   "transit": {"stock": "metro", "tram": "tram"},
-  "surface": {"setts": true, "stoneSquares": true, "stabilisedPaths": true, "cliffFaces": true},
+  "surface": {"pavement": "granite", "kerb": "granite", "grass": "lush", "setts": true, "stoneSquares": true, "stabilisedPaths": true, "cliffFaces": true},
   "banks": {"mend": false, "close": false, "edge": false, "stone": "limestone"},
   "bridges": {"oneDeck": true, "footStyles": false},
   "wildlife": "river-town",
@@ -132,5 +132,8 @@
     "outside": {"boards": 0.62, "doorside": 0.6, "market": true, "chalk": true, "small": ["fridge", "drinkCrates", "fridge", "gasCage"], "big": ["gasCage", "drinkCrates"]},
     "steps": {"tolerance": 0.3, "flat": true},
     "rooms": {"set": "french", "byTrade": true}
-  }
+  },
+  "flora": {"set": "boulevard", "woodWalls": true, "ownStones": false},
+  "wetBelow": -5.9,
+  "flags": {"national": "tricolour", "european": true, "everySchool": false, "hotels": true}
 }

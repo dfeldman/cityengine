@@ -22,14 +22,16 @@ TUNE(double, PROP_CELL, 50);        // m: the same model at most once in such a 
 TUNE(double, PROP_SHOP, 0.022);     // shops without goods outside that have a pair of pots at the door
 TUNE(double, PROP_CRATES, 0.33);    // fruit and flower shops with a crate or a pail of ours in front
 enum Kind : int { ROCK = 0, POT, FIGURE, BENCH, TAP, CRATE, FLOWERS, LAMP, BASE, RIPRAP, BED, KINDS };
-struct Model { std::string file; Kind kind = ROCK; int city = 0; double top = 1, radius = 0.5; bool open = false; };   // city: 0 both, 1 Paris, 2 San Francisco
+enum { OLD_WORLD = 1, NEW_WORLD = 2 };   // the sets of things only one kind of place has
+inline int setNamed(const std::string& s) { return s == "old-world" ? OLD_WORLD : NEW_WORLD; }
+struct Model { std::string file; Kind kind = ROCK; int city = 0; double top = 1, radius = 0.5; bool open = false; };   // city: its set: 0 every one, else OLD_WORLD or NEW_WORLD
 struct Lib { std::vector<Model> all; std::map<std::string, const Model*> by; };
 inline Lib& lib() { static Lib L; return L; }
 /** once, before the first tile */
 inline void read(const Json& j) { static const char* N[KINDS] = {"rock", "pot", "figure", "bench", "tap", "crate", "flowers", "lamp", "base", "riprap", "bed"}; Lib& L = lib(); L.all.clear(); L.by.clear();
-  for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s == "pa" ? 1 : q["city"].s == "sf" ? 2 : 0, q["top"].num(1), q["radius"].num(.5), q["open"].b});
+  for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s == "pa" ? OLD_WORLD : q["city"].s == "sf" ? NEW_WORLD : 0, q["top"].num(1), q["radius"].num(.5), q["open"].b});
   for (const Model& m : L.all) L.by[m.file] = &m; }
-inline std::vector<const Model*> here(Kind k, bool paris) { std::vector<const Model*> r; for (const Model& m : lib().all) if (m.kind == k && (m.city == 0 || m.city == (paris ? 1 : 2))) r.push_back(&m); return r; }
+inline std::vector<const Model*> here(Kind k, int set) { std::vector<const Model*> r; for (const Model& m : lib().all) if (m.kind == k && (m.city == 0 || m.city == set)) r.push_back(&m); return r; }
 /** San Francisco's stones by the ground they lie on (x east, z north, metres): red chert only where the hills are made of it (Twin Peaks, Corona Heights, Buena Vista, Glen Canyon, Strawberry Hill; the
  *  Marin headlands), green serpentine from Fort Point through the Presidio and on Potrero Hill, brown and grey sandstone everywhere else (Lands End). A model and its tint "~tone,r,g,b": few tints, each is a mesh of its own. */
 inline bool chertAt(double x, double z) { return z > 3300 || (x > -6300 && x < -1700 && z < -2350 && z > -6900); }
@@ -53,9 +55,9 @@ inline void taken(const Model& m, double x, double z, std::map<std::string, int>
 using Out = std::vector<std::pair<std::string, boulders::Placed>>;
 inline void put(Out& o, const Model& m, double x, double y, double z, double yaw, double k = 1, double sink = 0) { boulders::Placed p; p.x = x; p.y = y - sink * m.top * k; p.z = z; p.sx = p.sy = k; p.yaw = yaw + 3.141592653589793; o.push_back({m.file, p}); }   // (the models' fronts are drawn towards -z: seen on the sheet, 24 Dec)
 /** beside the paths of the parks, in x0..x1, z0..z1. ground: its height; blocked(x, z, r): water, a building, a tree, anything else */
-inline void park(Out& o, const std::vector<PackedEdge>& edges, bool paris, double x0, double z0, double x1, double z1, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& blocked) {
+inline void park(Out& o, const std::vector<PackedEdge>& edges, int set, double x0, double z0, double x1, double z1, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& blocked) {
   const auto H = [](double a, double b, double k) { return boulders::hash(std::floor(a * 2), std::floor(b * 2), k); }; const auto in = [&](double x, double z) { return x >= x0 && x < x1 && z >= z0 && z < z1; };
-  const auto allRocks = here(ROCK, paris), pots = here(POT, paris), figs = here(FIGURE, paris), taps = here(TAP, paris), benches = here(BENCH, paris); std::vector<std::array<double, 3>> laid; std::map<std::string, int> used;
+  const auto allRocks = here(ROCK, set), pots = here(POT, set), figs = here(FIGURE, set), taps = here(TAP, set), benches = here(BENCH, set); std::vector<std::array<double, 3>> laid; std::map<std::string, int> used;
   const auto free = [&](double x, double z, double r) { if (!in(x, z) || blocked(x, z, r)) return false; for (const auto& q : laid) if (std::hypot(q[0] - x, q[1] - z) < r + q[2] + 0.3) return false;
     for (const PackedEdge& e : edges) for (size_t i = 0; i + 3 < e.points.size(); i += 2) { const double ax = e.points[i], az = e.points[i + 1], dx = e.points[i + 2] - ax, dz = e.points[i + 3] - az, L = dx * dx + dz * dz, t = L > 0 ? std::min(1., std::max(0., ((x - ax) * dx + (z - az) * dz) / L)) : 0; if (std::hypot(ax + t * dx - x, az + t * dz - z) < std::max(1.5, e.width) / 2 + r + (e.foot ? 0.25 : PROP_STREET + e.walk)) return false; }
     return std::fabs(ground(x + r, z) - ground(x - r, z)) + std::fabs(ground(x, z + r) - ground(x, z - r)) < 1.0 * std::max(.5, r); };

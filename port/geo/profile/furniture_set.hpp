@@ -36,6 +36,10 @@ struct FurnitureSet {
   std::string treePit = "open-bed";        // open-bed, cast-grille (some of them open)
   std::string cabinet = "single";          // single, double: the grey boxes of the street's wires
   double cabinetKerb = .62;                // m from the kerb to its middle
+  std::string props = "new-world";         // or "old-world": pots, figures, taps and crates (geo/props.hpp)
+  std::string plants = "mediterranean";    // or "classic": what grows in pots and window boxes (geo/pots.hpp)
+  std::string works = "trestles";          // or "crowd-rails": what stands round a hole in the street (geo/works.hpp)
+  bool wayfinding = false;                 // boards that point to the stations of the glyph file (geo/signs.hpp)
   double wildPosters = 0;                  // pasted on blank walls: 1 = as in an old quarter
 };
 
@@ -49,6 +53,8 @@ inline void parse(FurnitureSet& f, const Json& j) {
   take(o, "bench", f.bench); take(o, "benchEvery", f.benchEvery); take(o, "squareBenches", f.squareBenches);
   take(o, "cornerBarrier", f.cornerBarrier); take(o, "paradeStreet", f.paradeStreet); take(o, "wallLamp", f.wallLamp);
   take(o, "treePit", f.treePit); take(o, "cabinet", f.cabinet); take(o, "cabinetKerb", f.cabinetKerb); take(o, "wildPosters", f.wildPosters);
+  take(o, "props", f.props); take(o, "plants", f.plants);
+  take(o, "works", f.works); take(o, "wayfinding", f.wayfinding);
 }
 
 }  // namespace profile

@@ -80,5 +80,7 @@
   "sound": {"bank": "sf", "water": "bay"},
   "surface": {"bedEdge": 2, "fences": "timber"},
   "bridges": {"longDecks": true},
-  "boats": {"moored": "bay"}
+  "boats": {"moored": "bay"},
+  "flora": {"districts": "src/city/sf/districts.json"},
+  "banks": {"wildCoast": -8640}
 }

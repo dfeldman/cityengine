@@ -46,8 +46,8 @@ int main(int argc, char** argv) {
     Near near;
     near.key = "t";
     near.tile = &tile;
-    const bool paris = j["paris"].b;
-    const MeshBuilder m = quickmarks::build(near, [](double x, double z) { return 0.01 * x - 0.02 * z + 1; }, paris);
+    const profile::Flags flags = j["paris"].b ? profile::Flags{"tricolour", true, false, true} : profile::Flags{};
+    const MeshBuilder m = quickmarks::build(near, [](double x, double z) { return 0.01 * x - 0.02 * z + 1; }, flags);
     const Json& s = j["sums"];
     const double got[5] = {sum(m.positions), sum(m.normals), sum(m.uvs), sum(m.colors), sumIdx(m.indices)};
     const double want[5] = {s["P"].n, s["N"].n, s["U"].n, s["C"].n, s["I"].n};
