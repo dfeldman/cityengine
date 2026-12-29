@@ -13,7 +13,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 5. Raised roads: wedges where two ways meet, road drawn above the wheels: under the wheels, in the centre of the view.
 6. Paris banks painted as stone wall with torn tops ("sand dune"), about 111 places: the largest ugly thing along the Seine.
 7. Delivery times and sight cards: hands-off rides should earn 4 to 5 stars, and 21 of 96 cards name a sight that never shows.
-8. The known fails of the tests (116): until they are cured or dropped, no other item can be proven not to break something.
+8. Four known fails (tests/known-fails.txt), two of them real: cloth on the riders and a kerb step in Paris.
 9. Frame time again on a quiet Mac, full quality, both cities: one ride gave p95 40 -> 53 ms and nobody has settled it.
 10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
 
@@ -131,11 +131,13 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Untried: Japanese beyond made-up shop names, upright signs in a picture | M | CM
 - web-site/splash.js holds its city numbers by name | S | T
 
-## 7. Tests and tools (7)
-- 116 known fails (tests/known-fails.txt): sort into cure, new golden, drop; foot_low, front_life, marin and ride_big crash | L | T, CM
-- [?] ride_run takes another turn from step 2304 (between cc11945e and b1e4e5a8): a real change or not? | S | T
-- quays cite-mini since 762be35b (six tiles without walls, two without trees); garden_roses, city_furniture, cloth, shore, overhead, traffic not looked into | M | D
-- [?] city_street normals 2.46 long; grade, city_roads, city_ground tests after the wooden ramp and beach path rules; Bois floor green? | S | D
+## 7. Tests and tools (9)
+- cloth_test: 221 of 258 poses over the limit (mean 19.4 cm2 for 6, worst 167.5 for 60), mostly inner layers | M | T
+- San Francisco foot bridges: 3 missing, 23 too steep, one end 1.5 m off | M | T
+- Kerb step on a Paris ride line at 1334.9,-2381.6 (rue des Martyrs) | S | T
+- [?] Doubted goldens, frozen as today: maillot-mini road walks -2,-2 and -1,-2; SF stairs tile -32,0 (nv 1444, was 1464) and -16,0 (1.11); cite-mini lidroad meshes; garden_roses tile 1,1 (8802, was 8634); sf-mini pointsIn (32, was 31); courtsUp nets (1.41) | M | D
+- [?] landmarks_test takes up to 12 GB: cause not found (a leak in a builder, or only the test?) | S | T
+- [?] Bois floor green after the wooden ramp and beach path rules? | S | D
 - Full `pack-sweep.sh` against the declared files (an hour); first seconds in the browser without greens-c.png | S | T
 - [?] fpv_test measures the old scanned arms: rewrite or drop | S | T
 - [O] ml1 /scratch full: move old goldens to the builder | S | T
