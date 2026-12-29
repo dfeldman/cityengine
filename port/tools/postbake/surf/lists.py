@@ -1,8 +1,9 @@
 """Holes, decks and tunnels: from the hand lists in port/data/cities/CITY/places/ (holes.json, decks.json, tunnels.json) and the bake's bore flag.
 
-  holes.json    [{"id", "name", "ring": [[lat, lon], ...], "floor": m under the rim, "source"}]
+  holes.json    [{"id", "name", "ring": [[lat, lon], ...], "y": the floor, or "floor": m under the rim, "source"}]
   decks.json    [{"id", "name", "ring": [[lat, lon], ...], "y": m in the city's frame, "thick": m, "clear": m}]
-  tunnels.json  [{"id", "name", "line": [[lat, lon, y], ...], "half": m, "clear": m}]
+  tunnels.json  [{"id", "name", "line": [[lat, lon, y], ...], "half": m, "clear": m}], or "ways": [ids of baked streets]
+                in place of the line, for a tunnel the bake has only as a cut street
 """
 import json, math, os, zlib
 from surf import tiles
@@ -50,23 +51,33 @@ def holes(ctx, tl):
         s = ringed(ctx, "hole", e, (0, 0, 0))
         rim = [y for y in (tl.height(p[0] + s["x"], p[1] + s["z"]) for p in s["rings"][0]) if y is not None]
         if rim:
-            s["plane"] = (sorted(rim)[len(rim) // 2] - e["floor"], 0, 0)
+            s["plane"] = (e["y"] if "y" in e else sorted(rim)[len(rim) // 2] - e["floor"], 0, 0)
             out.append(s)
     return out
 
 
-def decks(ctx):
-    return [ringed(ctx, "deck", e, (e["y"], 0, 0), thick=e.get("thick", DECK_THICK), clear=e.get("clear", 0)) for e in places(ctx, "decks.json")]
+def decks(ctx, tl):
+    """the hand list, and every street on a bridge as the bake has it"""
+    bridges = [ribbon(s.id, along(s), s.half + s.walk, 0, "deck", DECK_THICK) for s in tl.streets if s.flags & tiles.BRIDGE and s.hs]
+    return bridges + [ringed(ctx, "deck", e, (e["y"], 0, 0), thick=e.get("thick", DECK_THICK), clear=e.get("clear", 0)) for e in places(ctx, "decks.json")]
 
 
-def ribbon(id, pts, half, clear):
+def along(s):
+    return [(p[0], p[1], h) for p, h in zip(s.pts, s.hs)]
+
+
+def ribbon(id, pts, half, clear, kind="tunnel", thick=0):
     x, z = pts[0][0], pts[0][1]
-    return dict(kind="tunnel", id=id, x=x, z=z, line=[(p[0] - x, p[1] - z, p[2]) for p in pts], half=half, clear=clear)
+    return dict(kind=kind, id=id, x=x, z=z, line=[(p[0] - x, p[1] - z, p[2]) for p in pts], half=half, clear=clear, thick=thick)
 
 
 def tunnels(ctx, tl):
-    out = [ribbon(s.id, [(p[0], p[1], h) for p, h in zip(s.pts, s.hs)], s.half + min(1.8, s.walk), BORE_CLEAR)
+    out = [ribbon(s.id, along(s), s.half + min(1.8, s.walk), BORE_CLEAR)
            for s in tl.streets if s.flags & tiles.BORE and s.hs]
     for e in places(ctx, "tunnels.json"):
+        if "ways" in e:
+            out += [ribbon(s.id, along(s), s.half + min(1.8, s.walk), e.get("clear", BORE_CLEAR))
+                    for s in tl.streets if s.id in e["ways"] and s.hs and not s.flags & tiles.BORE]
+            continue
         out.append(ribbon(number(e["id"]), [local(ctx, p) + (p[2],) for p in e["line"]], e["half"], e.get("clear", BORE_CLEAR)))
     return out

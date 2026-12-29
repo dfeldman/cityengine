@@ -1,0 +1,4 @@
+[
+  {"id": "macarthur", "name": "General Douglas MacArthur Tunnel", "ways": [67170, 67196], "clear": 5},
+  {"id": "geary-underpass", "name": "Geary Boulevard underpass", "ways": [54101, 54102], "clear": 4.5}
+]
