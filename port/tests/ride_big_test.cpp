@@ -7,7 +7,7 @@
 using namespace geo; using namespace geo::ride;
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "paris-centre";
-  const Json w = Json::parse(readFile("port/golden/out/ride-summary-" + city + ".json"));
+  const Json w = Json::parse(readFile("port/tests/golden/ride-summary-" + city + ".json"));
   const auto t0 = std::chrono::steady_clock::now();
   const std::string dir = "public/cities/" + city + "/v3";
   RideGraph g = decodeRide(readBytes(dir + "/ride-bike.bin"), readBytes(dir + "/ride-bike.side.json"));   // the packed file alone: loadRide() then sets footbridges to their height (foot_low.hpp, d177c519), which puts points into some edges
