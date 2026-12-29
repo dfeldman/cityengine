@@ -3,9 +3,11 @@
 # The copy: program, shaders, settings, the small public folders. City tiles and models stay links (they are shared and only grow).
 # ~/CityRide/Paris.command and "San Francisco.command" open it with a double click. VERSION.txt says what it is.
 set -e; setopt null_glob extended_glob
-P=${0:A:h:h}; R=${P:h}; T=${TRY:-$HOME/CityRide}; G=game-$(date +%m%d-%H%M); N=$T/$G; rm -rf $N; mkdir -p $N/port/build $N/public
+P=${0:A:h:h}; R=${P:h}; T=${TRY:-$HOME/CityRide}
+python3 $P/tools/postbake.py --check $(python3 $P/tools/postbake/city_list.py --ids)   # stops here when a list is missing or outdated
+G=game-$(date +%m%d-%H%M); N=$T/$G; rm -rf $N; mkdir -p $N/port/build $N/public
 cp -c $P/build/traced/cityride $N/cityride
-for d in assets shaders geo godot tune engine; do cp -cR $P/$d $N/port/$d; done
+for d in assets data shaders geo godot tune engine; do cp -cR $P/$d $N/port/$d; done
 python3 $P/engine/tools/metal_libs.py | tail -1 || true   # programs compiled ahead (.libs): seconds when nothing changed; without Xcode the game compiles the texts itself
 mkdir $N/port/build/shaders; cp -c $P/build/shaders/metal_macos.(json|libs) $N/port/build/shaders/
 for f in $R/public/*; do if [[ -L $f ]]; then ln -s ${f:A} $N/public/${f:t}; else cp -cR $f $N/public/; fi; done

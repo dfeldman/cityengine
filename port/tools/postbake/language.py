@@ -8,8 +8,9 @@ A city in another language, for a trial, without touching the city:
  Objects merge, lists are replaced; {"insert": [[index, word], ...]} puts words
 into the list below it, each at that index of the finished list (the order decides which shop gets which name).
 """
-import glob, json, math, os, sys
+import json, math, os, sys
 
+import stamp
 from city_profile import DATA, city_for, profile, read
 
 
@@ -19,7 +20,8 @@ def subject(path):
 
 
 def folder(*parts):
-    return {subject(p): read(os.path.relpath(p, DATA)) for p in sorted(glob.glob(os.path.join(DATA, *parts, "*.json")))}
+    where = os.path.join(DATA, *parts)
+    return {subject(name): read(where, name) for name in stamp.names(where)}
 
 
 def merge(base, own):

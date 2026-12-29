@@ -13,6 +13,7 @@
 #include <string>
 #include "datafs.hpp"
 #include "post_files.hpp"
+#include "stamp.hpp"
 #include "air.hpp"
 #include "buildings.hpp"
 #include "flags.hpp"
@@ -142,6 +143,7 @@ inline ProfilePtr load(const std::string& root, const std::string& city) {
   std::lock_guard<std::mutex> guard(lock);
   const std::string path = pathOf(root, city);
   if (path == heldPath) if (ProfilePtr p = held.lock()) return p;
+  stamp::report(root, city);
   auto made = std::make_shared<Profile>(read(root, city));
   made->words = words::load(root, city);
   const ProfilePtr p = made;

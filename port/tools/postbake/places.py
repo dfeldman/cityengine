@@ -5,7 +5,7 @@ A test map (...-mini) gets the lists of its big city. The names of the files go 
 game asks for no file that is not there. Lists of a file that start with "_" are notes and are dropped.
 """
 import glob, json, math, os
-import city_profile
+import city_profile, stamp
 
 FAR_KM = 60   # a position further from the city's origin than this is a slip of the hand
 KM_PER_DEGREE = 111.2
@@ -16,7 +16,7 @@ def folder(city):
 
 
 def kinds(city):
-    return sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(folder(city), "*.json")))
+    return [name[:-5] for name in stamp.names(folder(city))]
 
 
 def positions(o):
@@ -68,6 +68,7 @@ def run(ctx):
     city = city_profile.city_for(ctx.city, ctx.index)
     home = city_profile.read("cities", city, "city.json")
     wanted = kinds(city)
+    stamp.used.clear()   # (a list depends on its own file only)
     for kind in wanted:
         path = os.path.join(folder(city), kind + ".json")
         data = city_profile.read(path)
@@ -76,3 +77,4 @@ def run(ctx):
     for old in glob.glob(os.path.join(ctx.post, "places", "*")):   # a list that is no longer kept
         if os.path.basename(old)[:-5] not in wanted:
             os.remove(old)
+            ctx.forget("places/" + os.path.basename(old))

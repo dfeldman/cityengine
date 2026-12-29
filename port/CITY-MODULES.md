@@ -36,6 +36,8 @@ Region and language are independent: Montreal is a North American region with Fr
 ## Post-bake
 `port/tools/postbake/` holds one small step per file, run by `python3 port/tools/postbake.py CITY [step]` after the bake. It writes only to `public/cities/<city>/post/` and never touches the bake's files. First step: `city_profile` (merges default, region chain and city into `profile.json`). Later: plazas, holes, decks, tunnels.
 
+**Never forgotten.** Each run writes `post/stamp.json`: every file made, with its size and check sum, and the sources it was made from. `python3 port/tools/postbake.py --check CITY|all` prints a line for each file missing, changed or older than its sources, and ends with 1. The game says the same once when a city is opened (`geo/profile/stamp.hpp`, lines `[postbake] ...`; the sources only where `port/data` lies beside it). `world-snap.sh`, `try-build.sh`, `build-packs.py` and `build-web.sh` refuse to go on until it is clean. A step reads its sources through `postbake/stamp.py` (`source()`, `names()`), or the stamp does not know them.
+
 A map in another city's dress, to look at a profile that has no map yet: `python3 port/tools/postbake.py paris-centre --as montreal`, then `cityride --city=paris-centre --as=montreal` (`tools/postbake/dress.py`, `base/post_files.hpp`). Run the first again after every change of the data. How to add a city: NEW-CITY.md.
 
 ## Lists of places

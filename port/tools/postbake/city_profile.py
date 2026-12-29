@@ -4,12 +4,14 @@ Objects merge key by key, everything else (lists too) is replaced. Keys that sta
 """
 import glob, json, os
 
+import stamp
+
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(PORT, "data")
 
 
 def read(*parts):
-    with open(os.path.join(DATA, *parts), encoding="utf-8") as f:
+    with open(stamp.source(os.path.join(DATA, *parts)), encoding="utf-8") as f:
         return without_notes(json.load(f))
 
 
@@ -49,8 +51,10 @@ def cities():
 def places(city):
     """What is true of single places in this city: every file in its profile folder, side by side."""
     out = {}
-    for path in sorted(glob.glob(os.path.join(DATA, "cities", city, "profile", "*.json"))):
-        for k, v in read(os.path.relpath(path, DATA)).items():
+    folder = os.path.join(DATA, "cities", city, "profile")
+    for name in stamp.names(folder):
+        path = os.path.join(folder, name)
+        for k, v in read(path).items():
             if k in out:
                 raise SystemExit(f"{path}: {k} is already given by another file of this city")
             out[k] = v

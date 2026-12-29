@@ -3,6 +3,8 @@
 //   port/tools/test.sh places_test   (from the repo's root)
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
+#include <fstream>
 #include "places/bridges.hpp"
 #include "places/courts.hpp"
 #include "places/golf_courses.hpp"
@@ -124,6 +126,27 @@ static void all(const Profile& p) {
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 
+/** a missing, a changed and an outdated file each give a line (profile/stamp.hpp); the real cities give none */
+static void stamps() {
+  const std::string root = "port/build/stamp-test", post = root + "/public/cities/x/post";
+  const auto put = [&](const std::string& path, const std::string& text) { std::ofstream(root + "/" + path) << text; };
+  std::system(("rm -rf " + root + " && mkdir -p " + post + " " + root + "/port/data/regions").c_str());
+  put("port/data/regions/default.json", "{}");
+  put("public/cities/x/post/good.json", "{}");
+  put("public/cities/x/post/long.json", "{ }");
+  put("public/cities/x/post/old.json", "{}");
+  const std::string now = std::to_string(stamp::crcOf("{}")), names = std::to_string(stamp::crcOf("default.json"));
+  put("public/cities/x/post/stamp.json", "{\"files\":{\"gone.json\":{\"size\":2},\"long.json\":{\"size\":2},\"good.json\":{\"size\":2,\"from\":{\"port/data/regions/default.json\":" + now +
+    ",\"port/data/regions/\":" + names + ",\"port/tools/none.py\":5}},\"old.json\":{\"size\":2,\"from\":{\"port/data/regions/default.json\":1}}}}");
+  datafs::setRoot(root);
+  const auto lines = stamp::faults(root, "x");
+  if (lines.size() != 3) { bad++; std::printf("FAIL stamp: %zu lines, not 3\n", lines.size()); for (auto& l : lines) std::printf("  %s\n", l.c_str()); }
+  if (stamp::faults(root, "y").size() != 1) { bad++; std::printf("FAIL stamp: a city without a stamp says nothing\n"); }
+  datafs::setRoot(".");
+  for (const char* city : {"san-francisco", "paris-centre"})
+    for (auto& l : stamp::faults(".", city)) { bad++; std::printf("FAIL %s/post/%s\n", city, l.c_str()); }
+}
+
 int main() {
   for (const char* city : {"san-francisco", "paris-centre", "sf-mini"}) {
     const ProfilePtr p = profile::load(".", city);
@@ -132,6 +155,7 @@ int main() {
     std::printf("%s: %.1f ms\n", city, total);
   }
   if (!profile::none()->places<places::Stairs>().streets.empty()) { bad++; std::printf("FAIL a city without files has places\n"); }
+  stamps();
   std::printf(bad ? "places: FAIL\n" : "places: ok\n");
   return bad != 0;
 }

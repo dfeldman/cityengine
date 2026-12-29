@@ -31,11 +31,14 @@ run() {   # run DIR: both cities at once, into DIR/<city>-{tiles,ride}.txt
   return $bad
 }
 
+# a list the post-bake did not write is an empty list, and the city another one: no comparison before it is right
+fresh() { python3 "$port/tools/postbake.py" --check $cities || { echo "world-snap: post-bake first"; exit 2; }; }
+
 case $what in
   build) build ;;
-  save) build; quick=; run "$out/new" || exit 2; rm -rf "$out/base"; mv "$out/new" "$out/base"
+  save) fresh; build; quick=; run "$out/new" || exit 2; rm -rf "$out/base"; mv "$out/new" "$out/base"
     { git -C "$port" rev-parse HEAD; git -C "$port" status --short -- . | head -20; } > "$out/base/commit.txt"; wc -l "$out"/base/*-tiles.txt "$out"/base/*-ride.txt ;;
   check) [ -d "$out/base" ] || { echo "no baseline: world-snap.sh save first"; exit 2; }
-    build; run "$out/now" || exit 2; python3 "$port/tools/world_snap_diff.py" "$out/base" "$out/now" ;;
+    fresh; build; run "$out/now" || exit 2; python3 "$port/tools/world_snap_diff.py" "$out/base" "$out/now" ;;
   *) sed -n 2,6p "$0"; exit 2 ;;
 esac

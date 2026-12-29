@@ -6,6 +6,7 @@
                 in place of the line, for a tunnel the bake has only as a cut street
 """
 import json, math, os, zlib
+import stamp
 from surf import tiles
 
 BORE_CLEAR = 5.0          # m over the road: as TUNNEL_HIGH in ride/free_world.hpp
@@ -16,7 +17,8 @@ R = 6378137.0
 def places(ctx, name):
     port = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     p = os.path.join(port, "data/cities", ctx.city, "places", name)
-    return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else []
+    stamp.names(os.path.dirname(p))   # (a new list counts)
+    return json.load(open(stamp.source(p), encoding="utf-8")) if os.path.exists(p) else []
 
 
 def local(ctx, ll):

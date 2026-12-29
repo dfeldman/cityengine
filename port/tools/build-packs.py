@@ -11,7 +11,7 @@ GP_FILELOG output) or a bare path both work; '#' starts a comment. Paths that do
 A pack never holds files of a pack it requires: pass --exclude <other pack's list> to drop them.
 Packs repackage existing files as they are. Nothing is uploaded from here.
 """
-import argparse, datetime, hashlib, json, os, sys, zipfile
+import argparse, datetime, hashlib, json, os, subprocess, sys, zipfile
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STORED = {'.png', '.jpg', '.jpeg', '.webp', '.glb', '.ktx', '.ktx2', '.astc', '.gz', '.zip', '.ogg', '.mp3'}
@@ -48,7 +48,14 @@ def read_list(path):
     return sorted(set(out))
 
 
+def demand_postbake(city):
+    """A pack with a missing or outdated list of places is a city without them, and nobody would see it."""
+    if city and subprocess.run([sys.executable, os.path.join(REPO, 'port/tools/postbake.py'), '--check', city]).returncode:
+        sys.exit(f'{city}: no pack before the post-bake is right')
+
+
 def cmd_pack(a):
+    demand_postbake(a.city)
     files = read_list(a.list)
     for ex in a.exclude or []:
         files = sorted(set(files) - set(read_list(ex)))
