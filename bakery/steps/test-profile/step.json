@@ -1,0 +1,8 @@
+{
+  "name": "test-profile",
+  "does": "The profile has what the game cannot do without, and names exactly the lists of places that are there.",
+  "tests": true,
+  "reads": {"places": {"from": "product:places", "optional": true}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

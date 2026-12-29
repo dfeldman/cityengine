@@ -1,0 +1,13 @@
+{
+  "name": "words",
+  "does": "The words of a city: its language with the city's own over it.",
+  "reads": {
+    "data": ["data:languages/*/*.json", "data:regions/*.json", "data:cities/{data}/city.json", "data:cities/{data}/profile/*.json?",
+             "data:cities/{data}/words/*.json?", "data:cities/{data}/words/*/*.json?"],
+    "map": "map:index.json"
+  },
+  "writes": ["words.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:postbake.py", "repo:port/tools/postbake/language.py", "repo:port/tools/postbake/city_profile.py", "repo:port/tools/postbake/stamp.py"],
+  "path": ["port/tools/postbake"]
+}

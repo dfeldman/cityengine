@@ -1,0 +1,34 @@
+{
+  "_": "What every map gets. A city's recipe extends it: bakery/README.md, 'A recipe'.",
+  "products": {
+    "places": [
+      "places"
+    ],
+    "profile": [
+      "profile"
+    ],
+    "words": [
+      "words"
+    ],
+    "surfaces": [
+      "surfaces"
+    ]
+  },
+  "tests": {
+    "profile": [
+      "test-profile"
+    ],
+    "surfaces": [
+      "test-surfaces"
+    ],
+    "bake": [
+      "test-map-complete"
+    ]
+  },
+  "game": {
+    "places": "public/cities/{map}/post/places",
+    "profile": "public/cities/{map}/post",
+    "words": "public/cities/{map}/post",
+    "surfaces": "public/cities/{map}/post"
+  }
+}

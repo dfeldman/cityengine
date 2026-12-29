@@ -1,0 +1,12 @@
+{
+  "name": "test-surfaces",
+  "does": "surfaces.bin can be read as the game reads it, and what is in it makes sense.",
+  "tests": true,
+  "reads": {"map": "map:index.json"},
+  "params": {
+    "lowest": {"type": "number", "default": -40, "does": "m over the sea: no surface lies lower"},
+    "highest": {"type": "number", "default": 500, "does": "m over the sea: none lies higher"}
+  },
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "places",
+  "does": "The hand-written lists of single places (kiosks, stairs, viewpoints ...): checked, without their notes.",
+  "reads": {"data": ["data:cities/{data}/city.json", "data:cities/{data}/places/*.json?"]},
+  "writes": ["*.json?"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:postbake.py", "repo:port/tools/postbake/places.py", "repo:port/tools/postbake/city_profile.py", "repo:port/tools/postbake/stamp.py"],
+  "path": ["port/tools/postbake"]
+}
