@@ -126,10 +126,10 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 ## 6. City and language leftovers (7)
 - Left driving: one-way streets, roundabouts, mast-arm signals, van door, Golden Gate cars still keep right (CITY-MODULES.md, Driving side) | L | CM
 - Left driving: Market Street's side carriageways too near the main line (contacts 67 against 39) | M | T
-- Words in code: HOTEL, TABAC (geo/shop_signs.hpp:196, :237), TAXI PARISIEN (geo/carkit/body.hpp); app menus English only; rooms, magazines and posters go by set, not by language [?] | S | CM
+- App menus English only; one magazine page for each kind of kiosk, whatever the language; `ja` and `zh` have no words for taxis, bins, vans [?] | S | CM
 - [?] No field yet: pots, house bins, covers, path lamps, kiosk slide, metro panel | S | CM
 - [?] geo/far_clusters.hpp holds five towns; the gate misses bare positions in metres; locals called `paris` that hold a trait | S | CM
-- [?] Untried: Japanese beyond made-up shop names, upright signs in a picture, traffic.density, traffic.parked, people.warmShare off their defaults | M | CM
+- [?] Untried: Japanese beyond made-up shop names, upright signs in a picture | M | CM
 - web-site/splash.js holds its city numbers by name | S | T
 
 ## 7. Tests and tools (7)
