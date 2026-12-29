@@ -384,8 +384,8 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 | = signals | paris, to be fr | mastArm |
 | = roadSigns.catalogue | fr | us |
 | = viaduct | paris, to be iron | not set |
-| ground.pavement, ground.kerb (shader keys 1, 2) | `-paris` materials | defaults |
-| ground.grass, ground.sand (GRASS_GROUND, COURTS) | 1, 1 | 1, 2 |
+| ~~ground.pavement, ground.kerb (shader keys 1, 2)~~ done: surface.pavement, surface.kerb | `-paris` materials | defaults |
+| ~~ground.grass, ground.sand (GRASS_GROUND, COURTS)~~ done: surface.grass | 1, 1 | 1, 2 |
 | ~~ground.paths~~ done: surface.stabilisedPaths | stabilised | plain |
 | ~~ground.setts~~ done: surface.setts | granite kinds from setts file | basalt |
 | ~~ground.squares {tint, uv, kinds}~~ done: surface.setts, surface.stoneSquares | uv 24 for paved | uv 2.4 |
@@ -393,10 +393,10 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 | ~~parking.bays~~ done: trait downtownGrid | off | on (town.hpp) |
 | crossings.table (raised setts) | yes | no |
 | ~~banks.mend, banks.stone, banks.close, banks.edge~~ done: banks.* | none, limestone (PALE), no, no | all, default, yes, yes |
-| banks.coastX (wild cliffs west of it) | none | -8640 (local metres: store as a longitude) |
+| ~~banks.coastX (wild cliffs west of it)~~ done: banks.wildCoast | none | -8640 (local metres: store as a longitude) |
 | rails.onBed | yes | no |
 | ~~bridges.overWater, footStyles, deck, rampWidths, lidFlush, oneDeck, longDecks~~ done: bridges.*, trait quays | parisBridges; none; oneDeck yes; longDecks no | sf- keys; oneDeck no; longDecks yes |
-| water.kind, water.level (from index.json and =riverLevel) | river, -5.9 | sea, -85 |
+| ~~water.kind, water.level (from index.json and =riverLevel)~~ done: wetBelow | river, -5.9 | sea, -85 |
 
 ### Traits (bundles; each a bool, all off by default)
 | trait | Paris | SF | what it switches |
@@ -422,7 +422,7 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 | homes.windows {shares, flatWidth} | home_windows.hpp table 1; 9.0 | table 0; 7.6 |
 | ~~doorSide.set~~ done: facade.doors | porte | stoop, garage |
 | ~~fences.greens, fences.woods, fences.beds.share~~ done: surface.fences | 4, 2, 0 (fences.hpp:22), on, .30 | 13, 11, off, .40 |
-| pots.shop, pots.sill, pots.kinds | .34, .08 | .50, .07 |
+| pots.shop, pots.sill (follow facade.doors); ~~pots.kinds~~ done: furnitureSet.plants | .34, .08 | .50, .07 |
 | murals.rate, rateHot | .004, .05 | .004, .05 |
 
 ### Shops
@@ -445,16 +445,18 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 ### Street furniture
 | field | Paris | San Francisco |
 |---|---|---|
-| = pointFurniture.metro, kiosk, busStop, callBox | guimard, paris, paris, - | bart, plain, muni, sf |
-| pointFurniture.set, tramStop, column, postbox, stopSign, billboard, metroPanelEvery, kioskSlide | the `paris` half of city_clutter.hpp:597-832 | the other half |
+| ~~pointFurniture.metro, kiosk, busStop, callBox~~ done: furnitureSet | guimard, paris, paris, - | bart, plain, muni, sf |
+| ~~pointFurniture.set, tramStop, column, postbox, stopSign, billboard~~ done: furnitureSet | the `paris` half of city_clutter.hpp:597-832 | the other half |
+| kiosk slide (kiosk_spots.hpp SLIDE_FAR), metro panel at every n-th | 21; n | 48; - |
 | = furniture.lampPosts, benches, bollards | exist | exist (bollards null) |
-| furniture.treePit, houseNumber, houseBin, cabinet, cover, pathLamp, pathMast | cast grille or bed, enamel plate, wheeled bin, ...; lamp head .62 m | open bed only, brass figures, cart, ...; lamp head .50 m |
-| furniture.cabinetKerb (m) | .85 | .57 |
+| ~~furniture.treePit, houseNumber, cabinet~~ done: furnitureSet.treePit, cabinet; the number follows facade.doors | |  |
+| furniture.houseBin, cover, pathLamp, pathMast | cast grille or bed, enamel plate, wheeled bin, ...; lamp head .62 m | open bed only, brass figures, cart, ...; lamp head .50 m |
+| ~~furniture.cabinetKerb (m)~~ done: furnitureSet.cabinetKerb (.62 live in SF: tune/city.conf) | .85 | .57 |
 | kerbLife {heaps, bikes} | .22, .20 | .16, .06 (Mission .22) |
-| works.set, markets.style | fr, Style::Paris | us, Style::Sf |
-| flags.national, flags.civic | tricolour; an EU flag beside it on town halls | stars and stripes; no second flag |
+| ~~works.set~~ done: furnitureSet.works; markets.style | fr, Style::Paris | us, Style::Sf |
+| ~~flags.national, flags.civic~~ done: flags | tricolour; an EU flag beside it on town halls | stars and stripes; no second flag |
 | ads.billboard, ads.perFace | landscape, 2 | wide, 1 |
-| props.sets | pa | sf |
+| ~~props.sets~~ done: furnitureSet.props | pa | sf |
 
 ### People and bikes
 | field | Paris | San Francisco |
@@ -483,7 +485,7 @@ Existing fields keep their names. "=" marks one that exists. The values are thos
 ### Nature, water, sound
 | field | Paris | San Francisco |
 |---|---|---|
-| flora | paris | sf, with tree-districts.json |
+| ~~flora~~ done: flora | paris | sf, with tree-districts.json |
 | ~~wildlife.birds, critters, waterfowl, gullsInTown, coast, seed~~ done: wildlife | tables in birds.hpp, critters.hpp, waterfowl.hpp | same place |
 | ~~boats.moored~~ done | parisBoats() | sfBoats() |
 | ~~sound.bank, sound.water~~ done | paris, river | sf, ocean and bay |

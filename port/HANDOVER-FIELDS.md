@@ -9,15 +9,16 @@ Task: CITY-MODULES.md rules; "Fields" in CITY-NAMES.md. The code must not know w
 - `profile/transit.hpp` (stock, the word for a tram, the cabin: funicular or gondola), `street_rules.hpp` (Market Street, Sunset Dunes, slow streets: `data/cities/san-francisco/profile/street-rules.json`), `surface.hpp` (surface.*, banks.*, bridges.*), `nature.hpp` (wildlife, boats.moored), `buildings.hpp` facade.*, `sound.hpp` water and ocean.
 - Modules: mosaics, balloons, eiffel-night, far-clusters, salesforce-park. Traits now asked: haussmann, woodHouses, hillHouses, downtownGrid, quays, seaWall, gardenWalks, arcades.
 - The list of cities: `python3 port/tools/postbake/city_list.py` writes `assets/cities.json` (game: `engine/app/cities.hpp`) and `web-site/cities.js` (page) from every `city.json` (title, tagline, shot, order). Run it after adding a folder. The page's road and building counts (STATS in splash.js) are still written there by hand; a city without them gets no numbers.
+- `furniture_set.hpp` (`furnitureSet`: each thing picks an entry of `geo/furniture_catalog.hpp` by key; replaces pointFurniture, which bake_regions.py still derives for the TypeScript), `flags.hpp`, `flora` (nature.hpp), `wetBelow` (water.hpp), `surface.pavement/kerb/grass`, `banks.wildCoast`. GroundMats has `stones` (a Surface), no flag.
 
 ## Not done
-1. Left for the merge with port-b (it edits these files): stationsFor, gamePoints, `region()` in engine/app transit.cpp and viewpoints.cpp; statues_port, quickmarks_port, people_port (beaches, extra courts); hotspotsOf; tile_full.hpp extra_courts; tunnels and borecut tables; nl::places.
-2. `isParisLook`/`isSanFranciscoLook` left elsewhere: `grep -rn "isParisLook\|isSanFranciscoLook" port/geo port/godot/src`. Furniture: city_furniture.hpp (seats, bollards), city_clutter.hpp (kiosk, column, paint). ground_port.h `paris` still feeds landmarks, shop rooms, shop steps and fence::beds. veg_port.h (flora, woodWalls, propsParis, garden places). ferris_port (which wheel), goods_port (boards), signs_port, signs.hpp. free_glue.hpp:27 water level (-85 / -5.9). layers_port: the porch of the Sacre-Coeur.
-3. Not begun: pots.*, murals.rate, homes.windows, crossings.table, rails.onBed, ground.pavement / kerb / grass / sand, banks.coastX, furniture_port and studio_port, aircraft.hpp:313,330 (sky places by region), graffiti set in ride_port.cpp:1016 (a picture set: language step).
-4. Catalogs: `data/catalogs/` does not exist and was not judged; idea: city_profile replaces "@file/key" by the entry.
+1. `geo/profile/legacy.hpp` still stands. Users outside tests: ground_conform.hpp and ground_port.h (borecut), layers_port.cpp (SF_TUNNELS), tile_full.hpp and people_port.cpp (extra_courts), people_port.cpp (beaches), night_lights_port.h (places). All read tables that port-b moves: merge, switch them to `profile.places<T>()`, change the tests that use it, delete it.
+2. At the merge: port-b's quickmarks_port.cpp reads `pointFurniture.metro`; it is `furnitureSet.metro` now. Then also: region strings in transit, viewpoints, people_port, statues_port.
+3. Not begun: home_windows (FLAT_SF/PARIS, shares; plan.sf in buildings, facade, facade_fine, room_slots), murals rate, crossings table, rails.onBed, `paint == "paris"` in city_roads, "paris" in roads.signals and viaduct, ParisDress names, shop_interiors and shop_rooms Region, shop_goods Town, street_extras market Style, ad_plan and affiches "paris"/"sf", aircraft.hpp (2 sites), `paris` bools in birds, critters, waterfowl, sound_scene, part names in works_fine and kerb_fine, SF_/PARIS_ mark names (benches, shelters, bins), foot_bridges "sf-" keys, HOTEL/TABAC words, room-name patterns, kerb_life's Mission box, the garden city check in veg_port.
+4. No field yet: shares of pots (they follow facade.doors), house bins, covers, path lamps, how far a kiosk slides, metro panel at every n-th.
 5. Language stand-ins: `locale.language == "fr"` picks trades, POMPIERS, sides-fr.webp, customers' lines, the bump banner.
-6. Many locals are still called `paris` though they hold a trait or a field (city_bridges, city_retaining, city_ground, fences): rename when touched.
-7. Open from traffic.side: San Francisco seed 2 kept left had 31 touches and 162 car-car contacts in 10 minutes (right: 2 and 39); not looked into. Test: `tests/traffic_flow_test.cpp` (build with -fno-access-control).
+6. Many locals are still called `paris` though they hold a trait or a field: rename when touched.
+7. `data/catalogs/` does not exist and was not judged. Open from traffic.side: San Francisco seed 2 kept left had more car contacts than right (tests/traffic_flow_test.cpp).
 
 ## Recipe
 Header in geo/profile + member and parse line in profile.hpp; value in data; top-level name in CPP_ONLY (tools/postbake/bake_regions.py); default compared in tests/profile_test.cpp; then
@@ -28,6 +29,9 @@ Header in geo/profile + member and parse line in profile.hpp; value in data; top
 
 ## Traps
 - `public/cities` is ONE folder for both worktrees. city_profile run in one drops the keys that only the other knows. It happened on 29 Dec: `origin` and `places` of port-b were lost for a while and put back by hand, the file is now the union. Until both branches are merged, whoever runs it must put the other's keys back; after the merge run it once.
-- world-snap baseline: saved at the commit before the first field. A check now lists 33 lines, all `region:` keys (it prints 30: raise MOST in world_snap_diff.py to see all); anything else is a real difference. Not covered by it: cloud of the day, lamp warmth, UI texts, how the bicycle and taxis look.
+- world-snap baseline: the full check at 3c8ba0a1 (29 Dec), so a check should list nothing but swapped `street_inst` pairs (below). MOST in world_snap_diff.py limits the list to 30.
 - `sims:signal_lamps` in San Francisco's ride-10s differed once in a full check (both cities at once), then was equal in three single runs: it seems to depend on timing; cause not looked for.
 - Do not edit headers while a build runs. Lines are very long: cut every grep.
+- `port/tune/city.conf` overrides every TUNE default: the value in a header is not always the live one (cabinet kerb: .57 in code, .62 live). Rename or remove its line with the tunable.
+- `street_inst:X,Y:0` and `:1` may swap in a check: splitInstances sorts by heap address and the number is in the name that is hashed. Same two counts = no change.
+- macOS sed knows no `\b`: use perl. After a rename build with `-- -k` to see all errors at once.
