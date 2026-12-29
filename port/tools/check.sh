@@ -10,7 +10,13 @@ CXX="${CLANG:-clang++} -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -
 [ "$(uname -m)" = x86_64 ] && CXX="$CXX -DGEO_EXACT_FMA -mfma"
 LIBS=${LIBS:--lz}
 export ENGINE_REPO="$PWD"   # the sources and maps every test reads: this copy, never another checkout
-mkdir -p port/build
+B=port/build
+# SAN=address: the same tests with AddressSanitizer, in a folder of their own (all of it with the game: tools/asan-far.sh)
+if [ -n "${SAN-}" ]; then
+  B=port/build/tests-$SAN; CXX="$CXX -g -fno-omit-frame-pointer -fsanitize=$SAN -fsanitize-recover=$SAN -D_GLIBCXX_SANITIZE_VECTOR"
+  export ASAN_OPTIONS=${ASAN_OPTIONS:-halt_on_error=0:detect_leaks=0:handle_abort=1}
+fi
+mkdir -p "$B"
 # test name | args (one run per line); env prefix allowed
 RUNS=(
   "caps_test|" "tiles_test|" "facade_test|" "roofs_test|" "terrain_test|" "grade_test|" "open_ground_test|"
@@ -66,10 +72,10 @@ for r in "${RUNS[@]}"; do
   [[ " ${built[*]-} " == *" $t "* ]] && continue
   built+=("$t")
   [ -f "port/tests/$t.cpp" ] || { echo "MISSING port/tests/$t.cpp"; fail=1; continue; }
-  [ -n "${KEEP-}" ] && [ -x "port/build/$t" ] && continue
-  rm -f "port/build/$t"
+  [ -n "${KEEP-}" ] && [ -x "$B/$t" ] && continue
+  rm -f "$B/$t"
   X=""; [ $t = far_form_test ] && X="port/engine/third_party/meshoptimizer/src/*.cpp"
-  ( $CXX $X "port/tests/$t.cpp" $LIBS -o "port/build/$t" 2> "port/build/$t.err" || $CXX -std=c++20 $X "port/tests/$t.cpp" $LIBS -lpthread -o "port/build/$t" 2> "port/build/$t.err" || echo "COMPILE FAIL $t" ) &
+  ( $CXX $X "port/tests/$t.cpp" $LIBS -o "$B/$t" 2> "$B/$t.err" || $CXX -std=c++20 $X "port/tests/$t.cpp" $LIBS -lpthread -o "$B/$t" 2> "$B/$t.err" || echo "COMPILE FAIL $t" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
 wait
@@ -77,20 +83,20 @@ one() {  # one run: its verdict goes to $2
   local r=$1 pre args t env="" log rc out bad
   pre=${r%%|*}; args=${r#*|}; t=${pre##* }
   [ "$pre" != "$t" ] && env=${pre% *}
-  if [ ! -x "port/build/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error port/build/$t.err))"; return; fi
+  if [ ! -x "$B/$t" ]; then echo "FAIL  $t: did not compile ($(grep -m1 error $B/$t.err))"; return; fi
   log=$2.log  # watchdog: ${CHECK_MAX:-900}s per run, or 300s with no output
-  local d=. bin="port/build/$t"; case $t in beach_life_test|cast_follow_test|cast_riding_test|fpv_test|hands_test) d=port; bin="build/$t" ;; esac  # these read assets/ from port/
+  local d=. bin="$B/$t"; case $t in beach_life_test|cast_follow_test|cast_riding_test|fpv_test|hands_test) d=port; bin="${B#port/}/$t" ;; esac  # these read assets/ from port/
   ( cd $d && exec bash "$OLDPWD/port/tools/capped.sh" "${CHECK_MAX:-900}" "${CHECK_IDLE:-300}" "$OLDPWD/$log" env $env "$bin" $args ); rc=$?; out=$(cat "$log")
-  bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
+  bad=$(echo "$out" | grep -aE " 0/0 |[1-9][0-9]* (failed|failures|mismatch)|FAIL|ERROR: AddressSanitizer" | grep -avE " 0 (failed|failures|mismatch)" | head -${LINES_BAD:-3})
   if [ $rc -ne 0 ] || [ -n "$bad" ]; then echo "FAIL  $env $t $args (rc=$rc)"; echo "$bad" | sed 's/^/      /'
   else echo "ok    $env $t $args: $(echo "$out" | tail -1 | cut -c1-90)"; fi
 }
-mkdir -p port/build/check; n=0
+mkdir -p $B/check; n=0
 for r in "${RUNS[@]}"; do
-  n=$((n + 1)); ( t0=$SECONDS; one "$r" "port/build/check/$n" > "port/build/check/$n.txt" 2>&1; echo "      [$((SECONDS - t0))s] $r" >> "port/build/check/$n.txt" ) &
+  n=$((n + 1)); ( t0=$SECONDS; one "$r" "$B/check/$n" > "$B/check/$n.txt" 2>&1; echo "      [$((SECONDS - t0))s] $r" >> "$B/check/$n.txt" ) &
   while [ "$(jobs -rp | wc -l)" -ge "$J" ]; do sleep 0.2; done
 done
 wait
-for i in $(seq $n); do cat "port/build/check/$i.txt"; grep -q '^FAIL' "port/build/check/$i.txt" && fail=1; done
+for i in $(seq $n); do cat "$B/check/$i.txt"; grep -q '^FAIL' "$B/check/$i.txt" && fail=1; done
 for r in ${RETIRED[@]+"${RETIRED[@]}"}; do echo "retired  $r"; done
 exit $fail

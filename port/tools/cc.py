@@ -9,7 +9,7 @@ def room():
     except OSError: pass
     try: v = subprocess.run(['vm_stat'], capture_output=True, text=True).stdout; return sum(int(l.split()[-1].rstrip('.')) for l in v.splitlines() if l.startswith(('Pages free', 'Pages inactive', 'Pages speculative'))) * os.sysconf('SC_PAGE_SIZE') >> 30
     except Exception: return 999
-LIMIT = (8 if SHARED else 2) << 30   # bytes kept; the longest unused go first
+LIMIT = int(os.environ.get('CC_KEEP_GB', 8 if SHARED else 2)) << 30   # bytes kept; the longest unused go first
 a = sys.argv[1:]
 def plain(): os.execvp(a[0], a)
 prog = '-c' not in a   # a program made in one go from one source (the tests): the whole program is kept
