@@ -6,7 +6,7 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 |---|---|
 | Join of versailles-detail-regions | done, 0d2af041; bake results unchanged for cite-mini and sf-mini |
 | Runner: store, clean room, IDs, trace, tests, sources, assets, credits, use | done |
-| Originals pinned, recipes of ignored folders saved | done (30 sources, 15 indexes); only on the owner's Mac, no copy in R2 yet |
+| Originals pinned, recipes of ignored folders saved | done (30 sources, 15 indexes); only on the owner's Mac until they are uploaded through assetmgr |
 | Cut A, the old bake as one closed step | small areas equal byte for byte; paris-centre and san-francisco being pinned and compared |
 | Cut B, tiles and rides | under way |
 | Cuts C to F | to do |
@@ -27,5 +27,9 @@ Recipe lines: products of the same names in `standard` (all but `setts`, `buildi
 ## Answered by the owner, 29 December 2026
 - Tripo: a paid account with full rights. Lettering from macOS fonts is fine for signs. Packs are fetched from dash.dfeldman.org.
 
-## Open
-- A copy of `~/city-store/kept` in R2 (sources: PLAN.md §14.5). Nearly all of it may be public. To stay private: `statue-photos-guided` (about 40 of its photos have no licence noted) and, to be careful, `datasf-businesses` (open data, but with hashes of owners' names). The car packs and outfits are CC BY and may be public with credit.
+- **All assets live in assetmgr, originals too**, in the one assets bucket: no bucket of our own. What the game does not use gets a tag that says so. What must not be public is `sealed`: encrypted by assetmgr with a key only the owner has.
+
+## To do from that
+- Indexes for every source in `bakery/sources`, tagged `not-in-game`; one asset per picture or model, one archive per downloaded data set. Sealed: `statue-photos-guided` (about 40 photos without a noted licence), `datasf-businesses` (hashes of owners' names), and whatever has no known licence. CC BY models are public, with credit.
+- `bake source fetch NAME`: brings back what the store lacks from assetmgr, by hash.
+- Upload after the list of what is public has been checked.
