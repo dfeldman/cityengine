@@ -1,0 +1,13 @@
+{
+  "name": "test-web",
+  "does": "Every file a browser may ask for has a name; behind each name lies the content it is the hash of, and unpacked it is the file that was given.",
+  "tests": true,
+  "reads": {
+    "lists": "product:web-lists",
+    "rest": "declared:checkout/web",
+    "made": "declared:made/web?"
+  },
+  "params": {"cleaned": {"type": "list", "default": ["json", "jsonl", "txt", "conf", "html", "tsv", "md"], "does": "endings of texts from which private paths and addresses are taken: they may differ from what was given, by getting shorter"}},
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

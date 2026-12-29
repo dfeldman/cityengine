@@ -13,16 +13,18 @@
   bake use BAKE             puts its files where the game reads them; what was there before is kept
   bake use --back MAP       puts back what was there           --through-links: also where a linked folder leads out of the checkout
 
+  bake publish BAKE --to FOLDER       lays packs and web files out, named by content, the lists of names last; FOLDER.tsv says how to send each
+
   bake source               the sources, and which snapshot is in use
   bake source add NAME SNAPSHOT PATH... [--accessed DATE] [--more]    takes files or folders into the store, for good
   bake source check [NAME]  reads all of it again: is everything there, and whole?
 
-MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Only `use` writes into the game's folders, and `lay` into
-the folder you name. The store is ~/city-store (or CITY_STORE).
+MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Only `use` writes into the game's folders, and `lay` and
+`publish` into the folder you name. The store is ~/city-store (or CITY_STORE).
 """
 import json, os, sys, time
 
-import bakes, credits, engine as engines, recipes as recipe_files, sources, store as stores, use
+import bakes, credits, engine as engines, publish, recipes as recipe_files, sources, store as stores, use
 
 
 FEW = 12   # files of a list that `trace` prints
@@ -184,6 +186,13 @@ def main(args):
                 return source(sources.Sources(store, recipes.repo), rest)
             elif word == "use":
                 put_to_use(store, recipes.repo, rest)
+            elif word == "publish":
+                folder = take(rest, "--to", True)
+                if not folder:
+                    raise SystemExit("bake publish BAKE --to FOLDER")
+                b = bakes.get(store, *rest)
+                r = publish.publish(store, b, folder)
+                print(f"{b['id']}: {r['new']} files are new in {os.path.abspath(folder)}, {r['same']} were there; then {', '.join(r['heads'])}")
             elif word == "lay":
                 name, folder = rest
                 b = bakes.get(store, name)

@@ -1,0 +1,13 @@
+{
+  "name": "web-lists",
+  "does": "Which files a browser may ask for, those of all maps and those of each, and what it asks for at the start.",
+  "reads": {
+    "maps": "declared:maps",
+    "rest": ["declared:checkout/web", "declared:checkout/rules"],
+    "made": ["declared:made/web?", "declared:made/rules?"]
+  },
+  "writes": ["web.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:declared.py", "repo:port/tools/files.py", "repo:port/tools/files_rules.py", "repo:port/tools/files_web.py", "repo:port/tools/build-packs.py",
+           "repo:port/tools/not-free-models.json", "repo:port/engine/tools/tex-pack.py"]
+}

@@ -8,12 +8,12 @@ A test is a step too: it has a key, its result is stored, and it stands in the r
 anything reads that product. If it fails, what needs the product is not made and the bake does not become the current one; the
 rest is still made, so that one run shows every fault.
 """
-import glob, json, os, shutil, tempfile, time
+import glob, json, os, re, shutil, tempfile, time
 
 import imports, room, store as stores
 from inputs import Inputs
 from packages import Packages
-from recipes import WHOLE
+from recipes import WHOLE, of_products
 
 FORMAT = 1   # part of every key: raise it when the meaning of job.json changes
 
@@ -41,7 +41,8 @@ class Engine:
     def __init__(self, recipes, store, map_name, dry=False, fresh=False, say=print):
         self.recipes, self.store, self.map, self.dry, self.fresh, self.say = recipes, store, map_name, dry, fresh, say
         self.recipe, self.repo = recipes.check(map_name), recipes.repo
-        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry)
+        self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry,
+                             maps={m: {**o, "data": recipes.recipe(m).get("data", "")} for m, o in self.recipe.get("maps", {}).items()})
         self.packages = Packages(store, self.repo)
         self.parts, self.done, self.under_way, self.failed, self._code = [], {}, [], {}, {}
         self.last = store.read("last", map_name + ".json") or {}
@@ -53,16 +54,33 @@ class Engine:
         refines what the one before it made, "tested" for a test"""
         out = dict(given)
         for name, spec in step["reads"].items():
-            source = spec["from"]
-            if isinstance(source, str) and source.startswith("product:"):
-                product = source[8:]
-                if product in self.recipe["products"]:
-                    out[name] = self.product(product)
-                elif not spec.get("optional"):
-                    raise SystemExit(f"{slot} reads {product}, which no step of this recipe makes")
+            if wanted := of_products(spec):
+                known = [(p, pattern) for p, pattern in wanted if p in self.recipe["products"]]
+                if len(known) < len(wanted) and not spec.get("optional"):
+                    raise SystemExit(f"{slot} reads {', '.join(p for p, _ in wanted if (p, _) not in known)}, which no step of this recipe makes")
+                if known:
+                    out[name] = self.some(slot, name, [(self.product(p), p, pattern) for p, pattern in known])
             else:
                 out[name] = self.inputs.find(spec, slot)[0]
         return out
+
+    def some(self, slot, name, parts):
+        """the files of products that an input asks for: `product:map` is all of them, `product:map/*.json` those that fit. So a step
+        does not run again for a file it never reads"""
+        if any(tree is None for tree, *_ in parts):
+            return None
+        if len(parts) == 1 and not parts[0][2]:
+            return parts[0][0]
+        files = {}
+        for tree, product, pattern in parts:
+            fits = re.compile(glob.translate(pattern or "**", recursive=True, include_hidden=True, seps="/")).match
+            found = {p: h for p, h in tree.files.items() if fits(p)}
+            if not found:
+                raise Failed(f"{slot}: {name}: {product} has no file {pattern}")
+            if two := [p for p, h in found.items() if files.get(p, h) != h]:
+                raise SystemExit(f"{slot}: {name}: two different files would be {two[0]}")
+            files.update(found)
+        return stores.Tree(files)
 
     def check(self, only=None):
         """finds every file of every step that is going to be used, so that a mistake stops the bake before it starts"""
@@ -77,8 +95,8 @@ class Engine:
                 self.code(step)
                 self.packages.find(step.get("packages", []))
                 for spec in step["reads"].values():
-                    if isinstance(spec["from"], str) and spec["from"].startswith("product:"):
-                        todo.append(spec["from"][8:])
+                    if wanted := of_products(spec):
+                        todo += [p for p, _ in wanted]
                     else:
                         self.inputs.find(spec, f"step {step['name']}")
 
@@ -175,7 +193,7 @@ class Engine:
 
     def note(self, part):
         self.parts.append(part)
-        part.origins = {k: self.inputs.find(spec, part.slot)[1] for k, spec in part.step["reads"].items() if not str(spec["from"]).startswith("product:")}
+        part.origins = {k: self.inputs.find(spec, part.slot)[1] for k, spec in part.step["reads"].items() if not of_products(spec)}
         if self.dry or part.state != "stored":
             self.say(f"  {part.state:8} {part.slot}" + (f"  ({part.why})" if part.why else ""))
         return part

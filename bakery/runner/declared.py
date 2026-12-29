@@ -1,0 +1,85 @@
+"""What the declarations of the game's files (port/data/files) ask for, for the maps of a recipe (`maps`):
+
+  declared:made/PART, declared:checkout/PART     PART: packs (what goes into zips), web (what a browser may ask for), rules (what
+                                                 the rules read to find the names)
+  declared:maps                                  maps.json: {map: {"data": the folder of its data, "lacks": what it may be without}}
+
+`made`: from the bake of a map that is in use, in the record as bake:ID/path. `checkout`: everything else, as it lies there. So
+the record says of every file which it was, and a file moves from one to the other by itself when a step begins to make it.
+"""
+import json, os, shutil, subprocess, sys, tempfile
+
+import store as stores
+
+PROGRAM = "bakery/lib/declared.py"
+PARTS = ("packs", "web", "rules")
+
+
+class Declared:
+    def __init__(self, store, repo, maps):
+        self.store, self.repo, self.maps, self._found = store, repo, maps, None   # maps: as in maps.json
+
+    def from_bakes(self):
+        """{path: (hash, ID)} of the bakes in use. One that was made from other files than lie here now is a mistake."""
+        out = {}
+        for m in self.maps:
+            id = self.store.read("current", m)
+            if not id:   # not baked here yet: all as it lies in the checkout, if the old post-bake calls it right
+                old = os.path.join(self.repo, "port/tools/postbake.py")
+                if os.path.isfile(old) and (said := subprocess.run([sys.executable, old, "--check", m], capture_output=True, text=True)).returncode:
+                    raise SystemExit(f"{m} has no bake, and its old post-bake is not right:\n{(said.stdout + said.stderr).strip()[-1500:]}")
+                continue
+            bake = self.store.read("bakes", id + ".json")
+            inputs = {p: h for p, h in bake["inputs"].items() if ":" not in p.split("/")[0]}
+            here = {p: os.path.join(self.repo, p) for p in inputs}
+            now = self.store.hash_files([f for f in here.values() if os.path.isfile(f)])
+            old = [p for p, h in inputs.items() if now.get(here[p]) != h]
+            if old:
+                raise SystemExit(f"{id} was made from other files than lie here now ({len(old)}, such as {old[0]}): bake {m} first")
+            for p, h in bake["files"].items():
+                if out.setdefault(p, (h, id))[0] != h:
+                    raise SystemExit(f"{out[p][1]} and {id} make {p}, and not the same")
+                if not self.store.has(h):
+                    raise SystemExit(f"{p} of {id} is no longer in the store: bake {m} again")
+        return out
+
+    def look(self):
+        if self._found:
+            return self._found
+        if not self.maps:
+            raise SystemExit("the recipe names no \"maps\"")
+        made = self.from_bakes()
+        work = tempfile.mkdtemp(prefix="declared-", dir=self.store.path("tmp"))
+        try:
+            ask = {"repo": self.repo, "view": os.path.join(work, "view"), "maps": self.maps, "over": {p: self.store.object(h) for p, (h, _) in made.items()}}
+            done = subprocess.run([sys.executable, "-B", os.path.join(self.repo, PROGRAM)], input=json.dumps(ask), capture_output=True, text=True)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)   # (it holds links; what they lead to stays)
+        if done.returncode:
+            raise SystemExit("the declared files: " + done.stderr.strip()[-1500:])
+        self._found = {**json.loads(done.stdout), "made": made}
+        if left := self._found["left"]:
+            print(f"  left out: {len(left)} old files that the bakes do not make any more, such as {left[0]}")
+        return self._found
+
+    def find(self, rest):
+        """(what stands before a name in the record, {name: hash}, {name: where it lies}) as the other kinds of inputs.py"""
+        if rest == "maps":
+            return "declared:", {"maps.json": stores.hash_json(self.maps)}, {}
+        side, _, part = rest.partition("/")
+        if side not in ("made", "checkout") or part not in PARTS:
+            raise SystemExit(f"declared:{rest} must be declared:maps or declared:made/ or checkout/ and one of {', '.join(PARTS)}")
+        f = self.look()
+        if part != "rules" and f["errors"]:
+            raise SystemExit("the declared files:\n  " + "\n  ".join(list(dict.fromkeys(f["errors"]))[:20]))
+        if side == "made":
+            made = {k: f["made"][k] for k in f[part] if k in f["made"]}
+            return (lambda k: f"bake:{made[k][1]}/"), {k: h for k, (h, _) in made.items()}, {}
+        def place(k):
+            kit = next((x for x in f["kits"] if k.startswith(x)), None)
+            return os.path.join(f["kits"][kit], k[len(kit):]) if kit else os.path.join(self.repo, k)
+        lie = {k: place(k) for k in f[part] if k not in f["made"]}
+        if gone := [k for k, p in lie.items() if not os.path.isfile(p)]:
+            raise SystemExit(f"declared, but not there: {', '.join(gone[:5])}")
+        hashes = self.store.hash_files(list(lie.values()))
+        return "", {k: hashes[p] for k, p in lie.items()}, lie

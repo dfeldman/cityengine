@@ -3,6 +3,8 @@
 A recipe, bakery/recipes/<map>.json:
   extends    another recipe; objects merge key by key, everything else is replaced
   data       the folder of port/data/cities this map takes its data from (a test area names its city)
+  maps       {map: {"lacks": [...]}}, of a recipe that is no map itself: the maps whose files it puts together, and which declarations
+             (feature/name) one of them may be without. For the inputs `declared:`
   products   {product: [step, ...]}; "+" stands for the chain of the recipe it extends
   tests      {product: [test step, ...]}, run on the product before anything reads it; under "bake": after everything else
   params     {step: {parameter: value}}
@@ -14,10 +16,10 @@ import glob, json, os, re
 
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
-RECIPE_KEYS = {"extends", "data", "products", "tests", "params", "game"}
+RECIPE_KEYS = {"extends", "data", "maps", "products", "tests", "params", "game"}
 STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
-KINDS = ("data", "map", "product", "source", "asset")   # of what a step can read: inputs.py, and engine.py for products
+KINDS = ("data", "map", "product", "source", "asset", "declared")   # of what a step can read: inputs.py, and engine.py for products
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
 TYPES = {"number": (int, float), "string": str, "boolean": bool, "list": list, "object": dict}
 
@@ -28,6 +30,12 @@ def load(path):
             return json.load(f)
     except json.JSONDecodeError as e:
         raise SystemExit(f"{os.path.relpath(path, REPO)}: {e}")
+
+
+def of_products(spec):
+    """[(product, pattern of its files or "")] of an input that takes what steps of the bake make; [] for one from outside it"""
+    given = spec["from"] if isinstance(spec["from"], list) else [spec["from"]]
+    return [p[8:].partition("/")[::2] for p in given] if all(p.startswith("product:") for p in given) else []
 
 
 def without_notes(o):
@@ -104,10 +112,10 @@ class Recipes:
             kind, _, rest = p.partition(":") if isinstance(p, str) else ("", "", "")
             if kind not in KINDS or not rest:
                 raise SystemExit(f"{where}: do not know where {p} is ({', '.join(k + ':' for k in KINDS)})")
-            if kind == "product" and isinstance(given, list):
-                raise SystemExit(f"{where}: a product must be an input of its own")
             if kind in ("source", "asset") and not all(rest.partition("/")[::2]):
                 raise SystemExit(f"{where}: {p} must be {'source:NAME/PATTERN' if kind == 'source' else 'asset:INDEX/ID or asset:INDEX/*'}")
+        if len({p.startswith("product:") for p in (given if isinstance(given, list) else [given])}) > 1:
+            raise SystemExit(f"{where}: products and files from outside the bake must be inputs of their own")
         if "files" in spec and (spec["files"] not in ("all", "prod", "source") or not all(p.startswith("asset:") for p in (given if isinstance(given, list) else [given]))):
             raise SystemExit(f"{where}: \"files\" is for assets, and is all, prod or source")
 

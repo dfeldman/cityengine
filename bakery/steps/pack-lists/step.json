@@ -1,0 +1,13 @@
+{
+  "name": "pack-lists",
+  "does": "Which file goes into which data pack, from the declarations: shared, and for each map basic and advanced; no file twice.",
+  "reads": {
+    "maps": "declared:maps",
+    "cities": "data:cities/*/city.json",
+    "rest": ["declared:checkout/packs", "declared:checkout/rules"],
+    "made": ["declared:made/packs?", "declared:made/rules?"]
+  },
+  "writes": ["packs.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:declared.py", "repo:port/tools/files.py", "repo:port/tools/files_rules.py", "repo:port/tools/build-packs.py", "repo:port/tools/not-free-models.json"]
+}

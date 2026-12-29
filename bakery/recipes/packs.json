@@ -1,0 +1,8 @@
+{
+  "_": "The game as it is published. No map itself, so `bake all` leaves it out: bake its maps first.",
+  "extends": "packs-standard",
+  "maps": {
+    "paris-centre": {},
+    "san-francisco": {}
+  }
+}

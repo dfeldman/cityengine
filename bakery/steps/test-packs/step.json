@@ -1,0 +1,12 @@
+{
+  "name": "test-packs",
+  "does": "Every file the declarations ask for is in the packs it belongs to and in no other; every zip opens, and each entry is what the lists and the inputs say.",
+  "tests": true,
+  "reads": {
+    "maps": "declared:maps",
+    "rest": ["declared:checkout/packs", "declared:checkout/rules"],
+    "made": ["declared:made/packs?", "declared:made/rules?"]
+  },
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:declared.py", "repo:port/tools/files.py", "repo:port/tools/files_rules.py", "repo:port/tools/build-packs.py", "repo:port/tools/not-free-models.json"]
+}

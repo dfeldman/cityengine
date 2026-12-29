@@ -4,6 +4,7 @@
   map:PATTERN          the map as the old bake left it
   source:NAME/PATTERN  the snapshot in use of a source (sources.py)
   asset:INDEX/ID       a made asset, or many with * (assets.py)
+  declared:...         what the declarations of the game's files ask for (declared.py)
 
 {data} and {map} are replaced; a ? at the end: may be absent. Every file is noted under the name it has in the record of the bake.
 """
@@ -11,13 +12,15 @@ import glob, json, os
 
 import store as stores
 from assets import Assets
+from declared import Declared
 from sources import Sources
 
 
 class Inputs:
-    def __init__(self, store, repo, map_name, data, take=True):
+    def __init__(self, store, repo, map_name, data, take=True, maps=None):
         self.store, self.repo, self.map, self.data, self.take = store, repo, map_name, data, take
         self.sources, self.assets = Sources(store, repo), Assets(store, repo)
+        self.declared = Declared(store, repo, maps or {})
         self.used = {}      # name in the record: hash
         self.origins = {}   # source:NAME@SNAPSHOT or asset:INDEX/ID: who made it, licence and so on
         self._found = {}
@@ -39,13 +42,13 @@ class Inputs:
                 except SystemExit as e:
                     raise SystemExit(f"{where}: {e}")
                 if not found and not optional:
-                    raise SystemExit(f"{where}: no file {os.path.join(prefix, rest) if lie is not None else pattern}")
+                    raise SystemExit(f"{where}: no file {os.path.join(prefix, rest) if kind in self.roots() else pattern}")
                 for name, h in found.items():
                     if files.setdefault(name, h) != h:
-                        raise SystemExit(f"{where}: two different files would be {name} in one input ({', '.join(before)}, {prefix})")
-                    self.used[prefix + name] = h
+                        raise SystemExit(f"{where}: two different files would be {name} in one input ({', '.join(before)}, {pattern})")
+                    self.used[(prefix(name) if callable(prefix) else prefix) + name] = h
                 origin.update(lie or {})
-                before.append(prefix)
+                before += sorted({prefix(n) for n in found}) if callable(prefix) else [prefix]
             self._found[known] = stores.Tree(files, origin), before
         return self._found[known]
 
@@ -67,3 +70,8 @@ class Inputs:
         for id in {n.split("/")[0] for n in found}:
             self.origins[f"asset:{index}/{id}"] = self.assets.about(index, id)
         return f"asset:{index}/", found, None
+
+    def _declared(self, kind, rest, spec):
+        if rest == "maps" and self.take:
+            self.store.put_json(self.declared.maps)
+        return self.declared.find(rest)

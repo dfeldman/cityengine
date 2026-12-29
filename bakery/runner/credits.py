@@ -44,14 +44,19 @@ def credits(store, bake):
                 for p in prefixes:
                     if r["inputs"].get(p + path) == h:
                         files.setdefault(owner(p + path) or p, set()).add(p + path)
-    cards, gaps, ours = {}, [], len(files.pop(OURS, ()))
+    cards, gaps, ours = {}, [], len(files.pop(OURS, ())) + len(files.pop("declared:", ()))
+    for bake_of in [p for p in files if p.startswith("bake:")]:   # files another bake made: its credits are ours too
+        c = credits(store, bakes.get(store, bake_of[5:-1]))
+        del files[bake_of]
+        cards.update(c["credits"])
+        gaps += c["gaps"]
     for origin, names in sorted(files.items()):
         if origin in r["origins"]:
             c, missing = card(origin, r["origins"][origin])
             cards[origin] = {**c, "files": len(names)}
             gaps += [f"{origin}: no {', '.join(missing)}"] if missing else []
         else:
-            gaps.append(f"{origin}: {len(names)} files of the old bake, whose sources nobody noted")
+            gaps.append(f"{origin or 'the checkout'}: {len(names)} files {'of the old bake, ' if origin else ''}whose sources nobody noted")
     return {"id": r["id"], "credits": cards, "gaps": gaps, "ours": ours}
 
 

@@ -18,16 +18,20 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     bakery/bake source                    the sources; `source add`, `source check`: below
     bakery/bake help                      the rest
     python3 bakery/tests/test_runner.py   the runner's own tests (seconds)
+    bakery/bake publish packs --to FOLDER packs and web files by content: below
+    python3 bakery/tests/test_packs.py    data packs, web files, publishing (seconds)
+    python3 bakery/tests/test_old_bake.py missing downloads, and the lists of hand-made data (seconds)
 
 Only `use` touches the game's folders. The first time, and whenever it finds files there that it did not put there, it takes them into the store before it writes, and says so. It never deletes a file of somebody else. It refuses to write through a linked folder that leads out of the checkout (`public/cities` of a worktree is often one) unless you say `--through-links`. `bake lay BAKE FOLDER` puts the files of a bake into a folder you name.
 
 ## Where it stands (29 December 2026)
 
-- Done: runner, store, tests as steps, trace, clean, use; sources, made assets, credits, Node packages, though no step reads a source or an asset yet. The four steps of the old post-bake (`places`, `profile`, `words`, `surfaces`), which still use its modules in `port/tools/postbake`.
-- The tiles still come from the old bake: steps read them as `map:` files. The old bake itself is not in here yet; first its two lines of work must be joined (plan, phase 0).
+- Done: runner, store, tests as steps, trace, clean, use; sources, made assets, credits, Node packages. The four steps of the old post-bake (`places`, `profile`, `words`, `surfaces`), which still use its modules in `port/tools/postbake`.
+- The old bake is one step, `old-bake`: a copy of `tools/bake.ts` that bakes one map from pinned downloads, and nothing else. `far-city` and `landmark-places` are steps of their own. No step reads `map:` files any more.
+- A download that is not there stops `old-bake`, with the file and the query, unless the recipe says the map has none: `"params": {"old-bake": {"without": ["usgs-lidar"]}}`. `python3 bakery/tools/downloads.py pin MAP --cache FOLDER` finds what a map reads in an old cache and pins it; `fetch MAP` gets what is missing from the network. No step does.
+- What `landmark-places` makes is not put into the game yet: the file is one per region, and a test area would overwrite its city's.
 - The files equal those of `postbake.py`, byte for byte, but for two things: `profile.json` no longer keeps keys of its former self that no source has, and a test area gets its city's lists of holes, decks and tunnels.
-- So `bake credits` still fails for every map: nobody noted what the tiles of the old bake were made from.
-- Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, publishing, `stamp.json` for the game.
+- Not yet: `bake fetch`, copies of the sources in R2, zones, work by square, uploading, `stamp.json` for the game.
 
 ## A recipe: `recipes/<map>.json`
 
@@ -47,7 +51,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 | Key | |
 |---|---|
 | `does` | one sentence |
-| `reads` | `{input: from}`. From is `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` or `product:<name>`; a list of them, but for products. `*`, `**`, `{map}` and `{data}` work in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
+| `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
 | `writes` | the files it makes, all of them; anything else is an error |
 | `params` | `{name: {"type", "default", "does"}}` |
 | `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named |
@@ -94,6 +98,27 @@ The record of a bake holds maker, licence, date and address of every source and 
 A step with `"tests": true`, named in the recipe under the product it looks at (input `tested`), or under `bake` for the whole. It notes each check with `check(name, ok, found)` and ends with `done()` (`lib/testing.py`); `note()` is for what is worth knowing but stops nothing. Results are stored and stand in the bake's record.
 
 If one fails, nothing that needs the product is made, the bake gets no ID, and the current bake stays. Products that do not depend on it are still made and tested, so one run shows all faults. A test reads a format on its own account; sharing the writer's code finds nothing.
+
+## Packs and the web
+
+    bakery/bake packs                     the data packs and the web files of all cities (packs-mini: of one test area)
+    bakery/bake publish packs --to FOLDER
+
+The recipe `packs` has no `data`, so it is no map and `bake all` leaves it out; `maps` says whose files it puts together. **Which files** the declarations say (`port/data/files`), opened by the game's own `port/tools/files.py`, in the clean room again. The inputs, for a step of such a recipe: `declared:made/PART` is what the bakes in use of these maps made, `declared:checkout/PART` all the rest; PART is `packs`, `web` or `rules` (what the rules read), and `declared:maps` the maps. In the record the first stand as `bake:ID/path`, so `bake inputs packs` says of every file which it is, and it changes by itself once a step makes a file. A bake of a map made from other files than lie here now stops it. Of files declared by a pattern (tiles), a map gets the bake's or the checkout's, never a mixture.
+
+**Names.** A name with 16 letters of a hash stands for one content, for ever. Same files, same bytes: entries sorted, one date, one set of rights, no clock.
+
+| In the folder | |
+|---|---|
+| `packs/<id>-<hash>.zip` | hash over all that is in it and how it was deflated; `version` in the index and in its `manifest.json` |
+| `packs/<id>-<hash>.files.json` | the hash of each entry |
+| `packs/index.json` | `{"format": 1, "packs": [{"id", "version", "file", "url", "bytes", "sha256", "requires", ...}]}`: from the old id to the new name. `url` is the same as `file`: what the game reads today |
+| `g/files/<hash>.<ending>` | a web file as it is sent, texts and tables packed with gzip |
+| `g/manifest.json` | `all` and `maps.<map>.paths`: files of lines `size name path`; `maps.<map>.start`: names to fetch at once; `headers`: type and encoding by ending |
+
+`publish` writes the named files first, never over one that is there (another content under a name stops it before it writes anything), then the two heads, `index.json` and `manifest.json`, each in one move. It deletes nothing, and keeps each head also as `index-<hash>.json`: the way back is `publish` of the older bake. `FOLDER.tsv` says how to send each file, as `web-upload.sh` reads it. An upload must keep that order: named files with `rclone copy --immutable`, then `rclone check`, then the heads with `--ignore-times`.
+
+The page, its scripts and the program are not in here; `port/tools/web-pack.py` makes them.
 
 ## The store: `~/city-store` (or `CITY_STORE`)
 

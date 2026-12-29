@@ -1,0 +1,11 @@
+{
+  "_": "The same for one test area, which has no list of shops of its own.",
+  "extends": "packs-standard",
+  "maps": {
+    "cite-mini": {
+      "lacks": [
+        "shops/shop-places"
+      ]
+    }
+  }
+}

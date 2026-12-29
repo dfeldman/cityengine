@@ -1,0 +1,12 @@
+{
+  "name": "packs",
+  "does": "The data packs as zips that are named by what is in them, the list of the contents of each, and the index the game reads.",
+  "reads": {
+    "lists": "product:pack-lists",
+    "rest": "declared:checkout/packs",
+    "made": "declared:made/packs?"
+  },
+  "writes": ["*.zip", "*.files.json", "index.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:zips.py"]
+}

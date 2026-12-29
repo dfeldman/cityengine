@@ -1,0 +1,29 @@
+{
+  "_": "What goes to the players: the data packs and the files of the web version, for the `maps` of a recipe that extends this. README, 'Packs and the web'.",
+  "products": {
+    "pack-lists": [
+      "pack-lists"
+    ],
+    "packs": [
+      "packs"
+    ],
+    "web-lists": [
+      "web-lists"
+    ],
+    "web": [
+      "web"
+    ]
+  },
+  "tests": {
+    "packs": [
+      "test-packs"
+    ],
+    "web": [
+      "test-web"
+    ]
+  },
+  "game": {
+    "packs": "port/build/site/packs",
+    "web": "port/build/site/g"
+  }
+}
