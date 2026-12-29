@@ -56,5 +56,5 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [x] 6 layer gate; engine free of geo
 - [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change
 - [ ] 8 surfaces: plazas, holes, decks, tunnels
-- [ ] 9 shaders: fewer programs, shorter compiles
+- [x] 9 shaders: fewer programs, shorter compiles (numbers and what is left: `engine/shaders/README.md`)
 - [ ] 10 a few unported landmarks; one list of what is left
