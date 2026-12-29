@@ -14,7 +14,7 @@
  *    Otherwise away from a wall right behind it, otherwise towards the nearest street or path. The method is in the note.
  *  - PEDESTAL, SIZE, MATERIAL: not written here; statues.ts reads them from the index (`extra.model.plinth`, `scale`,
  *    `material`), so the review page's values stay the one source. An override may still give `plinth`/`plinthColour`.
- *  - CREDITS: docs/credits/paris-img2glb-statues.md, each placed model's licence and source photo (from the index).
+ *  - CREDITS: docs/credits/statues.md, each placed model's licence and source photo (from the index).
  *  - DOUBLES: skipped when paris-statues.json already has it (name, or within DOUBLE_M), or a procedural landmark draws it
  *    (its name, near it), or the name says it is a relief / façade piece.
  *

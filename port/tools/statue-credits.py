@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The credit of every placed statue model that docs/credits/paris-img2glb-statues.md does not name yet, in a section of its own at its end (written anew each time).
+"""The credit of every placed statue model that docs/credits/statues.md does not name yet, in a section of its own at its end (written anew each time).
 tools/img2glb-statues.ts writes the rest of that file, but only for the rows it placed itself. python3 tools/statue-credits.py [--check]"""
 import json, os, sys, urllib.parse
-HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '../..'); MD = os.path.join(REPO, 'docs/credits/paris-img2glb-statues.md')
+HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.join(HERE, '../..'); MD = os.path.join(REPO, 'docs/credits/statues.md')
 INDEX = os.path.expanduser('~/assetkit/indexes/asset-index-assetkit-models-paris.json'); HEAD = '\n## Placed since, in the C++ game\n'
 PARTS = {'concorde-body-bordeaux': 'bordeaux', 'concorde-body-lyon': 'lyon', 'concorde-nantes': 'nantes', 'concorde-marseille': 'marseille'}   # own-models.json: cut from these
 
