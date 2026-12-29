@@ -21,7 +21,7 @@ export async function pass(s: State, given: Given): Promise<void> {
    * church with a spire, anything stepped — as a plain `building` outline for the footprint PLUS a set of
    * `building:part` ways inside it carrying the real heights. Both are ways with a shape and a height, so
    * taking every one of them builds the detailed parts AND the crude single-height box they are meant to
-   * replace, one inside the other with coincident walls. That is what made a glass tower in San Francisco
+   * replace, one inside the other with coincident walls. That is what made a glass tower in the bay city
    * appear to have a brick building inside it: the podium's walls and the outline's walls are the same
    * walls, and the depth test picks per pixel.
    *
@@ -172,7 +172,7 @@ export async function pass(s: State, given: Given): Promise<void> {
    * is emitted separately below (the `areaRels` loop, "Multipolygon relations"), so the result was the
    * relation's own crude box AND every one of its parts, both drawn, coincident walls and all — the "old
    * generic model showing through the new model" the owner reported for the Marriott Marquis, whose
-   * `building:part`s (three `chicago`-styled 24 m boxes) sit inside `relation/6483285`'s footprint with no
+   * `building:part`s (three office-tower-styled 24 m boxes) sit inside `relation/6483285`'s footprint with no
    * way outline to claim them (BUGS.md #171). Packed as `rel.id * 2 + 1`, the same id space `packedIds` and
    * the `areaRels` loop below already use for a relation, so the manifest's `isReplaced`/`claims` (which
    * follow a part's `partOf` to its owner) reach these exactly as they do a superseded way's parts.

@@ -66,7 +66,7 @@ export function pass(s: State, given: Given): void {
     edges: s.kept, buildings: s.buildings, areas: s.areas, trees: s.trees, rails: s.rails, furniture: s.furniture, landmarks: s.landmarks, terrain: s.terrain, fringe: s.fringe, roundabouts: s.roundabouts, ...(s.islands.length ? { islands: s.islands } : {}),
     ...(s.quayWallsOf ? { quayWalls: (() => {
       const city = s.quayWallsOf((x, z) => s.shipped.heightAt(x, z)).filter((q) => !s.deckZones.some((z) => z.near((q.ax + q.bx) / 2, (q.az + q.bz) / 2, 3)))
-      // (deduped ACROSS the zones, 2026-11-08: a hand zone's BD TOPO override and the Seine band under it draw the same BD TOPO wall lines; per zone, 116 pairs z-fought at Pont National)
+      // (deduped ACROSS the zones, 2026-11-08: a hand zone's BD TOPO override and the river's band under it draw the same BD TOPO wall lines; per zone, 116 pairs z-fought at Pont National)
       const zone = dedupeWalls(s.deckZones.flatMap((z) => { const v = z.walls(null, (x, zz) => s.shipped.heightAt(x, zz)), rv = z.riverWalls((x, zz) => s.shipped.heightAt(x, zz)); console.log(`  deck zone ${z.spec.name}: ${v.length} wall pieces between levels, ${rv.length} on the river`); return [...v, ...rv] }), s.deckZones.some((z) => z.shape))
       // (a zone's wall out in its band, on a line the city already walls: the city's stands)
       // (the band, 2026-11-09: a city piece along a zone wall, segment-wise within DZ_WALL_YIELD, yields to it; the old midpoint test

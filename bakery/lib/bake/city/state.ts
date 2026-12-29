@@ -35,6 +35,22 @@ export type Given = {
   spec: CitySpec
   /** for every `catch` round a download: goes on with `instead` only where the recipe says that the map has none of this source */
   less: <T>(source: string, e: unknown, instead?: T) => T
+  /** the parameters of the step (step.json says what they mean) */
+  params: Params
+  /** the single places of this city: port/data/cities/<city>/fixes/<name>.json, its `list` or whole; undefined where the city has none */
+  fixes: <T>(name: string) => T | undefined
+}
+export type Params = {
+  'raised-approaches': boolean
+  'bridges-clear-rails': boolean
+  'disused-rails': boolean
+  'storey-height': number
+  'storeys-from-records-in': string[]
+  'paving-stones-are-setts': boolean
+  'cobbled-service-roads': string
+  'trees-per-km2': number
+  islands: string
+  ponds: string
 }
 export type Pass = (s: State, given: Given) => void | Promise<void>
 
@@ -233,6 +249,8 @@ export type State = {
   /** finds the quay walls on a finished ground */
   quayWallsOf: ((G: (x: number, z: number) => number) => QuayWall[]) | null
   // ---- bridges, tunnels, levels
+  /** the height above the sea that is 0, as the heights of the foot decks gave it */
+  walkDatum: number | undefined
   /** the places where all foot bridges take one layer */
   layerCaps: { radius: number; layer: number; x: number; z: number }[]
   /** the streets of the plates at bridge ends */
@@ -260,6 +278,8 @@ export type State = {
   furniture: PackedFurniture[]
   /** the mapped trees, x and z in turn */
   trees: number[]
+  /** the street trees of the city's register */
+  streetTrees: Planting[] | undefined
   /** the garden trees planted by hand */
   gardenRows: Planting[]
   /** the rings where no other tree grows */
@@ -267,3 +287,26 @@ export type State = {
   /** the city, put together */
   pkg: Baked['pkg']
 }
+
+/** What is there from the start, empty: what only some cities have a pass for. Such a pass fills it, all others work without. */
+export const startState = () => ({
+  river: null,
+  bandAt: () => false,
+  bandAny: () => false,
+  recordOf: null,
+  lidarPosts: null,
+  structMask: null,
+  shelfPosts: [],
+  quayDetail: undefined,
+  lowKeys: new Set(),
+  quayNodeKey: (q) => `${Math.round(q.x * 2)},${Math.round(q.z * 2)}`,
+  quayWallsOf: null,
+  plateWays: new Set(),
+  plateEnds: [],
+  walkDatum: undefined,
+  stepSkipRings: [],
+  earlyRamps: false,
+  streetTrees: undefined,
+  gardenRows: [],
+  gardenClears: [],
+} satisfies Partial<State>)

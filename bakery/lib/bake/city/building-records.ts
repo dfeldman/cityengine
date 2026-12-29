@@ -1,22 +1,22 @@
 /**
- * Looks buildings up in the city's own records (age, use, height), and guesses the storeys of those without any from their neighbours.
- * Gives the functions that style buildings later.
+ * Looks buildings up in the city's own records (age, use, height), and guesses the storeys of those without any from their
+ * neighbours. Gives the functions that style buildings later.
  *
- * Takes: relations, proj, outlines, parts, ownerOf.
- * Leaves: reg, classify, recordOf, ringOfWay, withLevels, tallest, inferredCount, audit.
+ * Takes: relations, proj, outlines, parts, ownerOf, recordOf.
+ * Leaves: reg, classify, ringOfWay, withLevels, tallest, inferredCount, audit.
  */
 import { classifierFor } from '../../../../src/city/building-types.ts'
 import { region } from '../../../../src/city/region.ts'
 import { districtOf } from '../../../../src/city/sf/btype.ts'
 import getBuildingParamsFromOSMTags from '../../../../src/vendor/streets-gl/osm/getBuildingParamsFromOSMTags.ts'
-import { detailBboxOf } from '../../../../tools/cities.ts'
 import { NeighbourGrid, type TaggedNeighbour, centroid, hasHeightTag, inferLevels, taggedLevels } from '../../../../tools/heights.ts'
 import { type OsmWay, outerRings } from '../../../../tools/overpass.ts'
-import { HEIGHT_FIXES } from '../fixes.ts'
 import type { Given, State } from './state.ts'
 
-export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+export function pass(s: State, given: Given): void {
+  const { spec, params, fixes } = given
+  // heights read off pictures, for buildings whose guess is badly wrong
+  const heightFixes = new Map((fixes<{ way: number; height: number }[]>('building-heights') ?? []).map((f) => [f.way, f.height]))
   // ---- buildings
   /*
    * Heights nobody tagged. The tag layer would call every one of them a single storey; the region's own
@@ -28,31 +28,6 @@ export async function pass(s: State, given: Given): Promise<void> {
   s.classify = classifierFor(spec.region)
   /** one row per building: what the classifier decided and which rule decided it (written out below) */
   s.audit = []
-  // and the city's own records, where the region has them: SF's Assessor rolls (tools/sf-parcels.ts)
-  // (over a box half a kilometre wider than the detail box: Overpass returns whole buildings, so those on its edge reach
-  // past it, and with the rolls cut at the same line the ~5 900 south of 37.7526 had no record and fell to the default —
-  // 24th Street's houses and shops drawn as SoMa's brick lofts, 2026-10-21)
-  const PAD = 0.005
-  const rollBox = (b: ReturnType<typeof detailBboxOf>) => ({ south: b.south - PAD, west: b.west - PAD, north: b.north + PAD, east: b.east + PAD })
-  s.recordOf = spec.region === 'san-francisco'
-    ? await import('../../../../tools/sf-parcels.ts').then(async (m) => m.parcelIndex(await m.fetchRolls(rollBox(detailBboxOf(spec)))))
-      .catch((e: unknown) => { less('sf-property-roll', e); console.warn(`  sf-parcels: not fetched (${String(e).slice(0, 120)})`); return null })
-    // Paris: every building's age and whether it is a public facility, from APUR (tools/paris-apur.ts)
-    : spec.region === 'paris'
-      ? await Promise.all([
-        import('../../../../tools/paris-apur.ts').then(async (m) => m.apurIndex(await m.fetchApur()))
-          .catch((e: unknown) => { less('apur', e); console.warn(`  apur: not fetched (${String(e).slice(0, 120)})`); return null }),
-        // and every building's wall and roof material, from BD TOPO (tools/paris-bdtopo.ts), suburbs too
-        import('../../../../tools/paris-bdtopo.ts').then(async (m) => m.topoIndex(await m.fetchTopoFor(spec)))
-          .catch((e: unknown) => { less('bdtopo', e); console.warn(`  bdtopo: not fetched (${String(e).slice(0, 120)})`); return null }),
-      ]).then(([apur, topo]) => apur || topo
-        ? (ring: { lat: number; lon: number }[]) => {
-            const a = apur?.(ring) ?? null, t = topo?.(ring) ?? null
-            // APUR's surveyed height wins inside Paris; BD TOPO's measures the suburbs
-            return a || t ? { ...(a ?? { construction: '99', units: 0, parcels: 1 }), ...(t ?? {}), ...(a?.height ? { height: a.height } : {}) } : null
-          }
-        : null)
-    : null
   const taggedNear: TaggedNeighbour[] = []
   s.ringOfWay = (w: OsmWay): { x: number; z: number }[] | null =>
     w.geometry && w.geometry.length >= 4 ? w.geometry.slice(0, -1).map((g) => s.proj.toLocal(g)) : null
@@ -73,7 +48,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   /** the tags to hand the tag layer: the mapper's, plus a guessed level count where they gave none */
   s.withLevels = (tags0: Record<string, string>, ring: { x: number; z: number }[] | null, id?: number)
     : { tags: Record<string, string>; inferred: boolean } => {
-    const fix = id === undefined ? undefined : HEIGHT_FIXES[id]
+    const fix = id === undefined ? undefined : heightFixes.get(id)
     const tags = fix === undefined ? tags0 : { ...tags0, height: String(fix) }
     // a part hung in the air by min_level/min_height is left to the tag layer: a guessed total would fight it
     if (!ring || tags['building:min_level'] !== undefined || tags.min_height !== undefined) {
@@ -88,16 +63,16 @@ export async function pass(s: State, given: Given): Promise<void> {
      * floor being recorded as one storey, and raised a few on a stray parcel point.
      */
     /*
-     * PARIS HAS A HEIGHT LIMIT (owner, 2026-10-31: "We also display some tall buildings that I'm fairly sure don't exist, so check for buildings over
+     * THE RIVER CITY HAS A HEIGHT LIMIT (owner, 2026-10-31: "We also display some tall buildings that I'm fairly sure don't exist, so check for buildings over
      * the 37 meter height limit"). A mapper's storeys with no height went to the tag layer at 4 m each, so an ordinary ten-storey block of the
-     * thirteenth stood at 40 m where APUR's survey measures 30: 1,200 of the 2,100 buildings over the limit were that. A Paris storey is about
+     * thirteenth stood at 40 m where APUR's survey measures 30: 1,200 of the 2,100 buildings over the limit were that. A the river city storey is about
      * 3.1 m. APUR's measure where it has one that makes sense of the storeys (it reads a tower on a podium by the podium, and 0.2 m under the BnF's
      * esplanade, so a tower keeps its storeys), else the storeys at their true height.
      */
-    if (spec.region === 'paris' && !tags.height && tags['building:levels'] !== undefined) {
+    if (params['storey-height'] && !tags.height && tags['building:levels'] !== undefined) {
       const stated = Number(tags['building:levels'])
       if (stated > 0) {
-        const byStoreys = 1 + stated * 3.1
+        const byStoreys = 1 + stated * params['storey-height']
         const rec = tags['building:part'] === undefined && s.recordOf ? s.recordOf(ring.map((q) => s.proj.toLatLon(q))) as { height?: number } | null : null
         const measured = rec?.height && rec.height >= 3 && rec.height >= byStoreys * 0.65 && rec.height <= byStoreys * 1.35 ? rec.height : undefined
         return { tags: { ...tags, height: (measured ?? byStoreys).toFixed(1) }, inferred: false }
@@ -110,16 +85,16 @@ export async function pass(s: State, given: Given): Promise<void> {
       const ll = ring.map((q) => s.proj.toLatLon(q))
       const rec = s.recordOf(ll) as (ReturnType<NonNullable<typeof s.recordOf>> & { height?: number }) | null
       /*
-       * Paris: the building's MEASURED height (APUR's survey median, tools/paris-apur.ts) where the mapper gave none — OSM
-       * has a height for few of Paris's buildings, and the guess was seven storeys everywhere (owner, 2026-10-30: OSM "is
+       * the river city: the building's MEASURED height (APUR's survey median, tools/apur.ts) where the mapper gave none — OSM
+       * has a height for few of the river city's buildings, and the guess was seven storeys everywhere (owner, 2026-10-30: OSM "is
        * often weird on buildings"). Storeys from it at about 3.1 m, the ground storey taller.
        */
-      if (spec.region === 'paris' && rec?.height) {
-        const levels = Math.max(1, Math.round((rec.height - 1) / 3.1))
+      if (rec?.height) {
+        const levels = Math.max(1, Math.round((rec.height - 1) / (params['storey-height'] || 3.1)))
         return { tags: { ...tags, height: rec.height.toFixed(1), 'building:levels': String(levels) }, inferred: true }
       }
       if (rec?.stories && rec.stories > lv && rec.stories <= 60 && rec.parcels <= 2 && rec.use && rec.use !== 'SRES' && rec.use !== 'MRES'
-        && districtOf(ll[0].lat, ll[0].lon) === 'fidi') {
+        && params['storeys-from-records-in'].includes(districtOf(ll[0].lat, ll[0].lon) ?? '')) {
         return { tags: { ...tags, 'building:levels': String(rec.stories) }, inferred: true }
       }
     }

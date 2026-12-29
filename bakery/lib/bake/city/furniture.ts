@@ -1,19 +1,19 @@
 /**
- * Places the street furniture and the mapped trees, clears it out of parks with rules of their own, narrows the park ways, and moves
- * what stands in the road onto the pavement. Replaces some streets by changed copies.
+ * Places the street furniture and the mapped trees, clears it out of parks with rules of their own, narrows the park ways, and
+ * moves what stands in the road onto the pavement. Replaces some streets by changed copies.
  *
- * Takes: ways, nodes, proj, streetRegion, reg, kept, roundabouts, areas, waterBodies.
+ * Takes: ways, nodes, proj, reg, kept, roundabouts, areas, waterBodies.
  * Leaves: furniture, trees.
  */
 import { Carriageways } from '../../../../src/city/carriageways.ts'
 import type { PackedFurniture } from '../../../../src/city/package.ts'
-import { PARIS_STANDS } from '../../../../src/city/paris/stands.ts'
 import { cityParkMask, parkEdge, roadFix } from '../../../../src/city/park-area.ts'
 import { furnitureQuery } from '../../../../tools/overpass.ts'
 import { landmarkClaims, landmarkSpots } from '../hand-files.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
+import { type KindRule, fits } from '../kind-rules.ts'
 
 /*
  * How big a `park`/`wood` polygon has to be before the bake treats it as open country: four hectares, a
@@ -24,23 +24,9 @@ import type { Given, State } from './state.ts'
  * anywhere near this line.
  */
 const PARK_RING_M2 = 40000
-/** The kinds only Paris's street draws (Region pointFurniture.parisStreet). */
-function parisStreetKind(t: Record<string, string>): PackedFurniture['kind'] | null {
-  if (t.indoor === 'yes') return null
-  if (t.amenity === 'waste_basket') return 'litter'
-  if (t.amenity === 'recycling') return 'recycling'
-  // (the Sanisette: JCDecaux's, or a public one standing free; a café's or a park building's are not one)
-  if (t.amenity === 'toilets') return t.building === undefined && (t.operator === 'JCDecaux' || t.access === 'yes') ? 'sanisette' : null
-  if (t.amenity === 'marketplace') return t.covered !== 'yes' && t.building === undefined ? 'market' : null
-  if (t.tourism !== 'artwork' && t.historic !== 'memorial') return null
-  // (a figure on a wall, or on some floor of a building, is not a figure on a plinth)
-  if (t.level !== undefined || /wall|building|facade/.test(`${t.support ?? ''} ${t.location ?? ''}`)) return null
-  const what = t.artwork_type ?? t.memorial ?? ''
-  return what === 'bust' ? 'bust' : what === 'statue' ? 'statue' : what === 'sculpture' ? 'sculpture' : null
-}
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, fixes } = given
   // ---- street furniture, from its own small query
   s.furniture = []
   {
@@ -49,7 +35,9 @@ export async function pass(s: State, given: Given): Promise<void> {
       less('osm', e); console.warn(`  furniture: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
       return { nodes: [] as { lat: number; lon: number; tags: Record<string, string> }[] }
     })
-    const parisStreet = s.streetRegion.pointFurniture.parisStreet === true
+    // the kinds and the stands that only this city has (fixes/street-furniture.json)
+    const own = fixes<{ kinds: KindRule[]; stands: { lat: number; lon: number; kind: PackedFurniture['kind'] }[] }>('street-furniture')
+    const regionKind = (t: Record<string, string>): PackedFurniture['kind'] | null => own?.kinds.find((k) => fits(k, t))?.kind ?? null
     for (const n of f.nodes) {
       const t = n.tags
       const kind: PackedFurniture['kind'] | null = t.railway === 'subway_entrance' ? 'metro'
@@ -62,7 +50,7 @@ export async function pass(s: State, given: Given): Promise<void> {
         /*
          * BUGS.md #152. OSM's `advertising=billboard` covers everything from a highway bulletin to a poster
          * frame screwed to a wall, and us-furniture.ts draws ONE thing: a 14.6 x 4.3 m freestanding bulletin
-         * on a steel post. San Francisco's cut has 103 of these nodes and only 19 are tagged as standing on
+         * on a steel post. the bay city's cut has 103 of these nodes and only 19 are tagged as standing on
          * their own (`support=ground|pole|pedestal`); 15 say outright they are on a wall or roof, and 69 say
          * nothing. Drawing all of them put big roadside hoardings all over a city where, as the owner puts
          * it, "freestanding billboards are rare".
@@ -74,7 +62,7 @@ export async function pass(s: State, given: Given): Promise<void> {
         : t.advertising === 'billboard' && /^(ground|pole|pedestal)$/.test(t.support ?? '') ? 'billboard'
         : t.highway === 'stop' ? 'stop'
         : t.highway === 'bus_stop' ? 'busstop'
-        // (bike parking at the kerb, Paris's, almost always full — owner, 2026-10-29: drawn where the region asks)
+        // (bike parking at the kerb, the river city's, almost always full — owner, 2026-10-29: drawn where the region asks)
         : t.amenity === 'bicycle_parking' && t.covered !== 'yes' && t.indoor !== 'yes' && (t.bicycle_parking ?? 'stands') !== 'building' ? 'bikeparking'
         : t.amenity === 'motorcycle_parking' && t.covered !== 'yes' && t.indoor !== 'yes' && t.parking !== 'underground' ? 'motoparking'
         : t.amenity === 'post_box' ? 'postbox'
@@ -83,11 +71,11 @@ export async function pass(s: State, given: Given): Promise<void> {
         : t.emergency === 'fire_alarm_box' && t.indoor !== 'yes' ? 'callbox'
         // a street clock on a post (owner, 2026-10-04: the sidewalk clock by Union Square); a wall clock needs its wall
         : t.amenity === 'clock' && /^(pole|ground|pedestal)$/.test(t.support ?? '') ? 'clock'
-        : parisStreet ? parisStreetKind(t) : null
+        : regionKind(t)
       if (!kind) continue
       const p = s.proj.toLocal(n)
       const wallace = kind === 'fountain' && /wallace/i.test(`${t.name ?? ''} ${t.brand ?? ''} ${t.model ?? ''} ${t['fountain'] ?? ''} ${t.description ?? ''}`)
-      // (a bus stop with its shelter: OSM's shelter=yes, two in three of Paris's — the rest are the post alone)
+      // (a bus stop with its shelter: OSM's shelter=yes, two in three of the river city's — the rest are the post alone)
       const shelter = kind === 'busstop' && t.shelter === 'yes'
       s.furniture.push({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, kind, ...(wallace ? { wallace: true as const } : {}),
         ...(shelter ? { shelter: true as const } : {}) })
@@ -96,8 +84,8 @@ export async function pass(s: State, given: Given): Promise<void> {
      * …and what stands where the visitors are, which OSM does not map; no statue on a modelled landmark's ground, which draws
      * its own (a palace's court and a park's model carry theirs), and none in a claimed way's ring.
      */
-    if (parisStreet) {
-      for (const sh of PARIS_STANDS) {
+    if (own) {
+      for (const sh of own.stands) {
         const p = s.proj.toLocal(sh)
         s.furniture.push({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, kind: sh.kind })
       }
@@ -105,10 +93,10 @@ export async function pass(s: State, given: Given): Promise<void> {
       const claimed = landmarkClaims(spec.region ?? spec.id)
       const rings = s.ways.filter((w) => claimed.has(w.id) && w.geometry && w.geometry.length >= 4).map((w) => w.geometry!.slice(0, -1).map((g) => s.proj.toLocal(g)))
       const figures = new Set(['statue', 'bust', 'sculpture'])
-      // (and a roundabout's island has its monument: render/paris/roundabout-monuments.ts)
+      // (and a roundabout's island has its monument: render/roundabout-monuments.ts)
       const isles = s.roundabouts.map((q) => ({ ...s.proj.toLocal({ lat: q.lat, lon: q.lon }), r: q.r }))
       // (…and none out in the river: a bridge's own reliefs are nodes on its face, the Alexandre III's nymphs and the Alma's Zouave, and each stood on a white plinth
-      //  on the water, mid-stream. The structure has them: render/bridge-structures.ts. The Seine audit, 2026-10-30)
+      //  on the water, mid-stream. The structure has them: render/bridge-structures.ts. The river audit, 2026-10-30)
       const inRiver = (x: number, z: number): boolean => s.waterBodies.some((w) => Math.abs(area(w.ring)) >= 300_000 && pointInRing(w.ring, x, z))
       const clear = s.furniture.filter((x) => !figures.has(x.kind) || !(spots.some((s) => Math.hypot(s.x - x.x, s.z - x.z) < s.r + 2)
         || isles.some((s) => Math.hypot(s.x - x.x, s.z - x.z) < s.r) || rings.some((r) => pointInRing(r, x.x, x.z)) || inRiver(x.x, x.z)))
@@ -117,7 +105,7 @@ export async function pass(s: State, given: Given): Promise<void> {
       for (const x of clear) s.furniture.push(x)
     }
     const count = (k: string): number => s.furniture.filter((x) => x.kind === k).length
-    if (parisStreet) console.log(`  paris street: ${count('litter')} litter hoops, ${count('recycling')} glass bells, ${count('sanisette')} sanisettes, ${count('statue')} statues, ${count('bust')} busts, ${count('sculpture')} sculptures, ${count('market')} markets`)
+    if (own) console.log(`  the city's own: ${count('litter')} litter hoops, ${count('recycling')} glass bells, ${count('sanisette')} sanisettes, ${count('statue')} statues, ${count('bust')} busts, ${count('sculpture')} sculptures, ${count('market')} markets`)
     console.log(`  furniture: ${count('metro')} métro entrances, ${count('fountain')} fountains `
       + `(${s.furniture.filter((x) => x.wallace).length} Wallace), ${count('column')} columns, ${count('kiosk')} kiosks, `
       + `${count('bikeshare')} bike docks, ${count('signals')} signal nodes, ${count('tramstop')} tram stops, `

@@ -6,11 +6,9 @@
  */
 import { haversine } from '../../../../src/city/geo.ts'
 import { packPoints } from '../../../../src/city/package.ts'
-import { parisRailRecord } from '../../../../tools/rail-levels.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, given: Given): void {
-  const { spec } = given
+export function pass(s: State, _given: Given): void {
   // ---- the railways trains run on
   s.rails = []
   s.sunkRails = []
@@ -19,14 +17,8 @@ export function pass(s: State, given: Given): void {
   for (const w of s.railways) {
     if (!w.geometry || w.geometry.length < 2) continue
     // A tunnel is a railway you cannot see, and a train on one drives straight through the buildings above
-    // it. OSM tags Paris full of these; `layer` below zero catches the rest.
-    // (Paris: which of those are really under something is `railFate`'s and the ground's: tools/rail-levels.ts)
-    if (spec.region === 'paris') {
-      const got = parisRailRecord(w.tags, w.id, packPoints(w.geometry.map((g) => s.proj.toLocal(g))))
-      if (got.rail) (got.fate === 'sunk' ? s.sunkRails : s.rails).push(got.rail)
-      else if (got.buried) s.buriedRails.push({ points: packPoints(w.geometry.map((g) => s.proj.toLocal(g))) })
-      continue
-    }
+    // it. OSM tags the river city full of these; `layer` below zero catches the rest.
+    // (the river city: which of those are really under something is `railFate`'s and the ground's: tools/rail-levels.ts)
     if ((w.tags.tunnel && w.tags.tunnel !== 'no') || w.tags.covered === 'yes' || parseInt(w.tags.layer ?? '0', 10) < 0) {
       if (w.tags.railway === 'rail') s.buriedRails.push({ points: packPoints(w.geometry.map((g) => s.proj.toLocal(g))) })
       continue
@@ -34,7 +26,7 @@ export function pass(s: State, given: Given): void {
     /*
      * …and a railway OSM puts below the street some other way: `level` below zero, or `cutting=yes`, with no layer to
      * say otherwise. The RER C along the Quai André-Citroën is mapped so (level=-1, cutting=yes, no layer), and drawn at
-     * the surface it ran at grade across the port roads — when, as the owner says (2026-10-30), "Paris has essentially
+     * the surface it ran at grade across the port roads — when, as the owner says (2026-10-30), "the river city has essentially
      * no at-grade rail crossings, so when one appears … it is because the levels are coded incorrectly in OSM".
      * Set aside until the ground is known: where the ground really has the cutting, the track lies in it (below).
      */

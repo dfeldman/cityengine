@@ -12,7 +12,7 @@ import { DEBUG } from './sizes.ts'
  * ever look at closed rings, so the coast was fetched (tools/overpass.ts's wide query) and never used.
  *
  * Three steps:
- *  1. **Stitch** the ways end-to-end into chains, by matching endpoints — exactly San Francisco's coastline
+ *  1. **Stitch** the ways end-to-end into chains, by matching endpoints — exactly the bay city's coastline
  *     turned out to be almost entirely ONE chain (the bay shore, the Golden Gate, and Ocean Beach are one
  *     continuous OSM way sequence), plus a handful of separate closed rings.
  *  2. **Clip** each chain to the city box. `Projection.toLocal` is linear in lat (z) and lon (x), so the box
@@ -20,7 +20,7 @@ import { DEBUG } from './sizes.ts'
  *     projection distortion to worry about at this scale.
  *  3. **Close** each clipped run into a polygon by tracing the box boundary from where it leaves the box to
  *     where the next run enters. The direction matters: naively following the SHORT way round encloses the
- *     LAND (verified against San Francisco's own data — that ring contains the Ferry Building and the
+ *     LAND (verified against the bay city's own data — that ring contains the Ferry Building and the
  *     Presidio); the correct closure is the LONG way round, which is what "water is on the right" actually
  *     means once the coastline hits an artificial box edge instead of more coastline.
  *
@@ -29,9 +29,9 @@ import { DEBUG } from './sizes.ts'
  * the sea, never water of its own. One entirely inside the box is used as a hole outright (fixing its winding
  * to be opposite the outer ring's, the usual hole convention); one that straddles the box edge is left alone
  * (not subtracted) and logged, since properly clipping a hole is a different problem from clipping the
- * outer ring and none of San Francisco's islands need it. A box corner sitting entirely at sea, or a chain
+ * outer ring and none of the bay city's islands need it. A box corner sitting entirely at sea, or a chain
  * that crosses the box more than once, both fall out of the same general algorithm — nothing here treats the
- * single-crossing case specially — but they are exercised for San Francisco: `natural=coastline` clips into
+ * single-crossing case specially — but they are exercised for the bay city: `natural=coastline` clips into
  * one run entering and leaving near the Golden Gate/Lands End corner and a second run of two pieces where it
  * crosses the box's east edge twice, near Alcatraz/Angel Island.
  */
@@ -186,8 +186,8 @@ export function coastlineWater(ways: OsmWay[], box: Bbox, proj: Projection): { a
          * inside the box, or an arc whose entry and exit coincide at a corner. Each is a single-chain
          * problem, so abandoning that one ring is safe.
          *
-         * This was a `throw`, which aborted the entire bake — and the state it aborted into is the one San
-         * Francisco is in today: NO bay and NO ocean at all, because `natural=coastline` was never consumed.
+         * This was a `throw`, which aborted the entire bake — and the state it aborted into is the one the bay
+         * city is in today: NO bay and NO ocean at all, because `natural=coastline` was never consumed.
          * Nine chains of water beat zero. Skip the bad one, say so loudly enough that it is not forgotten,
          * and keep the rest.
          */
@@ -227,7 +227,7 @@ export function coastlineWater(ways: OsmWay[], box: Bbox, proj: Projection): { a
 
   // islands: a closed ring entirely inside the box becomes a hole (opposite winding from the outer ring, the
   // usual convention); one straddling the box edge is left un-subtracted and counted, rather than clipped as
-  // if it were open coastline -- none of San Francisco's islands need it, and clipping a hole ring correctly
+  // if it were open coastline -- none of the bay city's islands need it, and clipping a hole ring correctly
   // is a different problem from clipping the outer ring
   let islandsSkipped = 0
   const holesByRing: number[][][] = rings.map(() => [])

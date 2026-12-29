@@ -4,6 +4,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { changed, checkOrder, PASSES, RESULT, type Change } from '../lib/bake/city/passes.ts'
+import { startState } from '../lib/bake/city/state.ts'
 import { exactText, listText, readList } from '../lib/bake/exact.ts'
 import { groundOf, heightOver } from '../lib/bake/ground.ts'
 import { isNamedPlace, type NamedNode } from '../lib/bake/named-nodes.ts'
@@ -173,17 +174,23 @@ const ORDER: string[] = json('steps/city/step.json').params.passes.default
 /** `s.field` in the code of a pass */
 const FIELD = String.raw`(?<!(?<!\.\.)\.|[\w$])s\.`
 
+/** what a recipe says to the step city, with what it extends: as runner/recipes.py merges it */
+type City = { passes?: string[]; 'pass-changes'?: Record<string, Change[]> }
+function changesOf(name: string): City {
+  const own = json(`recipes/${name}.json`), city: City = own.params?.city ?? {}, base = own.extends ? changesOf(own.extends) : {}
+  return { ...base, ...city, 'pass-changes': { ...base['pass-changes'], ...city['pass-changes'] } }
+}
 check('the passes fit together, in the standard order and in every recipe', () => {
   checkOrder(ORDER)
   for (const f of readdirSync(join(BAKERY, 'recipes'))) {
-    const own = json(`recipes/${f}`).params?.city ?? {}
-    try { checkOrder(changed(own.passes ?? ORDER, own['pass-changes'] ?? [])) } catch (e) { throw new Error(`${f}: ${(e as Error).message}`) }
+    const own = changesOf(f.replace('.json', ''))
+    try { checkOrder(changed(own.passes ?? ORDER, own['pass-changes'] ?? {})) } catch (e) { throw new Error(`${f}: ${(e as Error).message}`) }
   }
 })
 check('the table and the comment on top say what a pass takes and leaves', () => {
   const files = readdirSync(join(BAKERY, 'lib/bake/city')).filter((f) => !['passes.ts', 'state.ts'].includes(f)).map((f) => f.slice(0, -3))
   same(files.sort(), Object.keys(PASSES).sort())
-  const fields = new Set<string>(Object.values(PASSES).flatMap((p) => p.leaves))   // (some passes have an `s` of their own in a small corner)
+  const fields = new Set<string>([...Object.keys(startState()), ...Object.values(PASSES).flatMap((p) => p.leaves)])   // (some passes have an `s` of their own in a small corner)
   for (const [name, { takes, leaves }] of Object.entries(PASSES)) {
     const text = readFileSync(join(BAKERY, `lib/bake/city/${name}.ts`), 'utf8'), end = text.indexOf('*/'), head = text.slice(0, end), code = text.slice(end)
     const said = (word: string): string[] => (head.match(new RegExp(`\\* ${word}: ([^.]*)\\.`))?.[1] ?? '').split(/[\s,*]+/).filter(Boolean)
@@ -194,9 +201,9 @@ check('the table and the comment on top say what a pass takes and leaves', () =>
   }
 })
 check('an order that cannot work is an error that says why', () => {
-  const some = (...c: unknown[]): string[] => changed(ORDER, c as Change[])
+  const some = (...c: unknown[]): string[] => changed(ORDER, { '1-city': c as Change[] })
   throws(() => checkOrder(some({ after: 'osm', add: ['tress'] })), /there is no pass tress/)
-  throws(() => checkOrder(some({ after: 'osm', add: ['ways'] })), /ways takes proj, which no pass before it leaves \(river-band leaves it\)[^]*ways is named twice/)
+  throws(() => checkOrder(some({ after: 'osm', add: ['ways'] })), /ways takes proj, which no pass before it leaves \(place leaves it\)[^]*ways is named twice/)
   throws(() => checkOrder(some({ drop: ['fringe'] })), /package takes fringe, .*\(fringe leaves it\)/)
   throws(() => checkOrder(some({ drop: ['ground-model'] })), /the finished city takes shipped/)
   throws(() => checkOrder([]), /the finished city takes pkg/)
@@ -206,6 +213,7 @@ check('an order that cannot work is an error that says why', () => {
   ok(RESULT.length > 0)
 })
 check('a recipe adds, drops and replaces passes', () => {
-  same(changed(['a', 'b', 'c'], [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }]), ['a', 'x', 'y', 'd', 'e'])
-  checkOrder(changed(ORDER, [{ drop: ['walls'] }]))
+  same(changed(['a', 'b', 'c'], { x: [{ after: 'a', add: ['x', 'y'] }, { drop: ['b'] }, { replace: 'c', with: ['d'] }, { after: 'd', add: ['e'] }] }), ['a', 'x', 'y', 'd', 'e'])
+  same(changed(['a'], { '2-map': [{ after: 'x', add: ['y'] }], '1-city': [{ after: 'a', add: ['x'] }] }), ['a', 'x', 'y'])   // (by name: the city's first)
+  checkOrder(changed(ORDER, { x: [{ drop: ['sea-walks'] }] }))
 })

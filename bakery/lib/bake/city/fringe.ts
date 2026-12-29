@@ -66,8 +66,8 @@ export async function pass(s: State, given: Given): Promise<void> {
         seen.add(w.id); fringeWays.push(w); regionFringe.add(w.id)
       }
     }
-    // the box the strips' buildings must lie outside: the DETAIL box where the box was grown for regions (Paris's grew
-    // over its own west strip), the box itself elsewhere (San Francisco's east strip is inside its box, and stays out)
+    // the box the strips' buildings must lie outside: the DETAIL box where the box was grown for regions (the river city's grew
+    // over its own west strip), the box itself elsewhere (the bay city's east strip is inside its box, and stays out)
     const shut = regionsOf(spec).length ? detailOf(spec) : s.ext
     for (const w of fringeWays) {
       if (!w.geometry || w.geometry.length < 4 || w.tags['building:part']) continue

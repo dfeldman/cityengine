@@ -6,7 +6,7 @@ import { type LocalZone, type ZoneFile, localZones } from '../../../src/map/zone
 import type { CitySpec } from '../../../tools/cities.ts'
 import { ROOT } from './root.ts'
 
-/** the trees a city plants by hand (data/trees/<city>.json: the Japanese Tea Garden's lanes), local metres */
+/** the trees a city plants by hand (data/trees/<city>.json: a tea garden's lanes), local metres */
 export function handTreesOf(id: string, toLocal: (lat: number, lon: number) => { x: number; z: number }): Planting[] {
   const f = resolve(ROOT, 'data', 'trees', `${id}.json`)
   if (!existsSync(f)) return []

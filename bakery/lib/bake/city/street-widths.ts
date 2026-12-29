@@ -5,7 +5,7 @@
  * Takes: proj, streetRegion, kept, buildings.
  */
 import { applyStreetWidths } from '../../../../tools/street-paint.ts'
-import { fitMainRoads, fitStreetsBetweenBuildings, kerbToKerbRegion, parisParkingLanes } from '../street-fit.ts'
+import { fitStreetsBetweenBuildings } from '../street-fit.ts'
 import { pavementForNA } from '../street-tags.ts'
 import type { Given, State } from './state.ts'
 
@@ -17,7 +17,4 @@ export function pass(s: State, _given: Given): void {
     console.log(`  street widths by hand: ${n.join(' / ')} edges`)
   }
   if (s.streetRegion.streetWidth === 'carriageway') fitStreetsBetweenBuildings(s.kept, s.buildings)
-  if (s.streetRegion.roadPaint === 'paris') parisParkingLanes(s.kept, s.buildings)
-  // (after the parking lanes, which widen a secondary without looking at a contre-allée beside it: Avenue Kléber)
-  if (!kerbToKerbRegion(s.streetRegion)) fitMainRoads(s.kept, s.buildings)
 }

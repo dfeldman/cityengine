@@ -52,8 +52,8 @@ export function pass(s: State, _given: Given): void {
     /*
      * LEVEL across its width (BUGS.md #38): a street is flat from kerb to kerb, however the hillside falls
      * across it — the elevation data never has the cut or the fill a real road sits on, and draped, every
-     * street along a slope was tipped towards the downhill side (the quais above the Seine, all of San
-     * Francisco). Its height at each point is the HIGHEST ground across its corridor, pavements included:
+     * street along a slope was tipped towards the downhill side (the quais above the river, all of the bay
+     * city). Its height at each point is the HIGHEST ground across its corridor, pavements included:
      * a fill, never a cut, so the road stands at or above the ground on both sides and nothing the terrain
      * hides (the ground occluder, just under the raw surface) can hide it. The renderer draws the downhill side's
      * retaining wall (render/city.ts `retainingWalls`).

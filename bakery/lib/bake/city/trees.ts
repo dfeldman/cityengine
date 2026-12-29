@@ -2,13 +2,13 @@
  * Decides every tree of the city: the city's register, zones, parks, streets, rows and those planted by hand. Writes trees and
  * plantings into the package.
  *
- * Takes: proj, zones, gardenRows, gardenClears, pkg.
+ * Takes: proj, zones, streetTrees, gardenRows, gardenClears, pkg.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { inside } from '../../../../src/city/park-planting.ts'
-import { MIN_SPACING, type PlantReport, TREES_PER_KM2, TREE_CAP, newPlantReport, packPlantings, plantCity } from '../../../../src/city/plantings.ts'
+import { MIN_SPACING, type PlantReport, TREE_CAP, newPlantReport, packPlantings, plantCity } from '../../../../src/city/plantings.ts'
 import { PlantZones } from '../../../../src/city/zone-planting.ts'
-import { detailBboxOf, extentOf } from '../../../../tools/cities.ts'
+import { extentOf } from '../../../../tools/cities.ts'
 import { detailKm2, regionsOf } from '../../../../tools/detail.ts'
 import { handTreesOf } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
@@ -27,23 +27,16 @@ function logPlanting(n: number, r: PlantReport, zoneCount: number, cap: number, 
     + (r.capped ? `, ${r.capped} by the old city-wide ceiling of ${cap} (${km2.toFixed(1)} km²) — a zone's density is being overruled` : ''))
 }
 
-export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+export function pass(s: State, given: Given): void {
+  const { spec, params } = given
   // every tree, decided here so a streamed tile always grows the same ones (city/plantings.ts)
   // a ceiling by AREA, not per city: 1,900 over the Marais's box is ~680 a square kilometre, and a city-wide
-  // 1,900 would have left twenty square kilometres of central Paris almost bare
+  // 1,900 would have left twenty square kilometres of central the river city almost bare
   const ex = extentOf(spec)
-  // (the area MODELLED where there are detail regions: Paris's box grew by the empty country on the way to Versailles)
+  // (the area MODELLED where there are detail regions: the river city's box grew by the empty country on the way to Versailles)
   const km2 = regionsOf(spec).length ? detailKm2(spec) : ((ex.west + ex.east) * (ex.south + ex.north)) / 1e6
-  // (Paris twice over: OSM maps 166 000 of its trees — the city's own register — before the Bois's forest is planted)
-  const cap = Math.max(TREE_CAP, Math.round(TREES_PER_KM2 * km2 * (spec.region === 'paris' ? 2 : 1)))
-  // the city's own record of its street trees, where the region has one (SF: tools/sf-trees.ts), in place of the
-  // mapped and the guessed ones
-  const street = spec.streetTrees === 'datasf'
-    ? await Promise.all([import('../../../../tools/sf-trees.ts'), import('../../../../src/city/sf/trees.ts')])
-      .then(async ([t, f]) => f.sfPlantings(await t.fetchStreetTrees(detailBboxOf(spec)), (g) => s.proj.toLocal(g), () => true))
-      .catch((e: unknown) => { less('sf-street-trees', e); console.warn(`  sf-trees: not fetched (${String(e).slice(0, 120)})`); return undefined })
-    : undefined
+  // (the river city twice over: OSM maps 166 000 of its trees — the city's own register — before the Bois's forest is planted)
+  const cap = Math.max(TREE_CAP, Math.round(params['trees-per-km2'] * km2))
   // everything else by ZONE (src/city/zone-planting.ts): the parks' planting, and invented street rows wherever a
   // zone says the register does not reach. A city with no planting zones keeps the old rules.
   const plantZones = new PlantZones(s.zones)
@@ -111,7 +104,7 @@ export async function pass(s: State, given: Given): Promise<void> {
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (mappedNear.has(`${gx + dx},${gz + dz}`)) return false
     return true
   })
-  s.pkg.plantings = packPlantings(plantCity(s.pkg, cap, street, plantZones, planted, [...rowed, ...handTreesOf(spec.id, (lat, lon) => s.proj.toLocal({ lat, lon }))]))
+  s.pkg.plantings = packPlantings(plantCity(s.pkg, cap, s.streetTrees, plantZones, planted, [...rowed, ...handTreesOf(spec.id, (lat, lon) => s.proj.toLocal({ lat, lon }))]))
   logPlanting(s.pkg.plantings.length / 5, planted, plantZones.count, cap, km2)
   { const n0 = s.pkg.plantings.length, kept: number[] = []
     for (let i = 0; i < n0; i += 5) if (!underDeck(s.pkg.plantings[i], s.pkg.plantings[i + 1])) kept.push(...s.pkg.plantings.slice(i, i + 5))

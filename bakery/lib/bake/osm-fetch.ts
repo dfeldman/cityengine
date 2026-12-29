@@ -1,5 +1,4 @@
 /** Asks for OpenStreetMap by box: the detail box and regions, or the whole box. The answers are pinned downloads. */
-import { region } from '../../../src/city/region.ts'
 import { type CitySpec, bboxOf, detailBboxOf } from '../../../tools/cities.ts'
 import { filterToRegion, mergeResults, regionBbox, regionsOf } from '../../../tools/detail.ts'
 import { type Bbox, type OverpassResult, overpassTiled } from '../../../tools/overpass.ts'
@@ -26,12 +25,3 @@ export const overpassBox = (query: (b: Bbox) => string, spec: CitySpec, step?: n
 /** two boxes the same, to the metre: then the wide fetch would only repeat the near one */
 export const sameBox = (a: { south: number; north: number; west: number; east: number }, b: typeof a): boolean =>
   Math.abs(a.south - b.south) < 1e-6 && Math.abs(a.north - b.north) < 1e-6 && Math.abs(a.west - b.west) < 1e-6 && Math.abs(a.east - b.east) < 1e-6
-
-/**
- * THE SEINE BAND IS THE DEFAULT (2026-11-16, owner: "make the proper bake settings the default"): a city whose region has a river
- * level (Paris) bakes with the band and the multi-level pass unless BDTOPO_BAND=0. A paris-centre bake run without the flag lost
- * the multi-level pass and lifted the Pont d'Iéna's crossings 4 m over the lidar (docs/SEINE-MULTILEVEL.md, Round 9).
- */
-export function bandOn(spec: CitySpec): boolean {
-  return region(spec.region).riverLevel !== undefined
-}

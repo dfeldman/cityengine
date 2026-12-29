@@ -8,7 +8,7 @@ import { conformWithUndo, describe } from '../../../../tools/deck-conform.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { spec, params } = given
   /*
    * The ways over a MODELLED bridge take the model's deck heights, and the chain off each end of it is regraded to
    * meet them (src/city/bridge-decks.ts, tools/deck-conform.ts): the Golden Gate's roadway and sidewalks, both
@@ -20,7 +20,7 @@ export function pass(s: State, given: Given): void {
   if (deckWork) console.log(`  bridge decks: ${describe(deckWork.report)}`)
   // …and the ways meeting a deck the model moved meet it again (tools/bridges.ts `meetDecks`: Pont au Change, the Alma)
   if (deckWork) {
-    const met = meetDecks(s.kept.filter((e) => !e.authored && !s.bandAny(e)), false, spec.region === 'paris')
+    const met = meetDecks(s.kept.filter((e) => !e.authored && !s.bandAny(e)), false, params['raised-approaches'])
     if (met.length) console.log(`  ${met.length} ways met their modelled bridge's conformed deck`)
   }
 }

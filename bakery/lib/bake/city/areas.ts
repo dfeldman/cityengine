@@ -4,12 +4,11 @@
  * Takes: wholeBox, ways, relations, proj, streetRegion.
  * Leaves: areas, areaWays, areaRels, islands, buried.
  */
-import { existsSync, readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { packPoints } from '../../../../src/city/package.ts'
 import { type OsmWay, islandsQuery, sandQuery, squaresQuery } from '../../../../tools/overpass.ts'
 import { areaKind, isGarden, isRiver } from '../area-tags.ts'
-import { LANDMARK_WATER } from '../fixes.ts'
 import { overpassDetail } from '../osm-fetch.ts'
 import { area, ccw } from '../rings.ts'
 import { ROOT } from '../root.ts'
@@ -19,7 +18,9 @@ import type { Given, State } from './state.ts'
 const ISLAND_MIN_AREA = 2, ISLAND_MAX_AREA = 2000
 
 export async function pass(s: State, given: Given): Promise<void> {
-  const { spec, less } = given
+  const { spec, less, params, fixes } = given
+  // water that a landmark's model draws itself
+  const landmarkWater = new Set((fixes<{ way: number }[]>('landmark-water') ?? []).map((w) => w.way))
   // ---- the green and the wet, and the paved squares (their own query: only as areas, never as streets)
   const squares = await overpassDetail(squaresQuery, spec).catch((e) => {
     less('osm', e); console.warn(`  squares: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
@@ -42,9 +43,9 @@ export async function pass(s: State, given: Given): Promise<void> {
     s.islands.push(pts.flatMap((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]))
   }
   // …and the ones OSM leaves out, traced by hand (data/islands/<region>.json, [lat, lon] rings): kept when wholly in the box
-  const handIslandsFile = resolve(ROOT, 'data', 'islands', `${spec.region ?? spec.id}.json`)
+  const handIslandsFile = params.islands && resolve(ROOT, params.islands)
   let handIslands = 0
-  if (existsSync(handIslandsFile)) {
+  if (handIslandsFile) {
     for (const { ring } of (JSON.parse(readFileSync(handIslandsFile, 'utf8')) as { islands: { ring: [number, number][] }[] }).islands) {
       if (!ring.every(([lat, lon]) => lat > s.wholeBox.south && lat < s.wholeBox.north && lon > s.wholeBox.west && lon < s.wholeBox.east)) continue
       s.islands.push(ring.flatMap(([lat, lon]) => { const p = s.proj.toLocal({ lat, lon }); return [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10] }))
@@ -57,10 +58,10 @@ export async function pass(s: State, given: Given): Promise<void> {
     less('osm', e); console.warn(`  sand: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
     return { ways: [] as OsmWay[], relations: [] as typeof s.relations }
   })
-  // …and the water OSM does not map, drawn by hand (data/water/<city>.json: the Japanese Tea Garden's ponds, traced from
+  // …and the water OSM does not map, drawn by hand (data/water/<city>.json: a tea garden's ponds, traced from
   // the garden's own map and checked against the lidar ground — owner, 2026-10-25)
-  const handWaterFile = resolve(ROOT, 'data', 'water', `${spec.id}.json`)
-  const handWater: OsmWay[] = !existsSync(handWaterFile) ? [] : (JSON.parse(readFileSync(handWaterFile, 'utf8')) as { ponds: { name: string; ring: [number, number][] }[] }).ponds
+  const handWaterFile = params.ponds && resolve(ROOT, params.ponds)
+  const handWater: OsmWay[] = !handWaterFile ? [] : (JSON.parse(readFileSync(handWaterFile, 'utf8')) as { ponds: { name: string; ring: [number, number][] }[] }).ponds
     .map((p, k) => ({ type: 'way' as const, id: -1 - k, nodes: [], tags: { natural: 'water', water: 'pond', name: p.name },
       geometry: [...p.ring, p.ring[0]].map(([lat, lon]) => ({ lat, lon })) }))
   if (handWater.length) console.log(`  ${handWater.length} ponds drawn by hand (${handWaterFile})`)
@@ -80,7 +81,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   for (const w of s.areaWays) {
     // (a pitch the region says is gone — `courtSports` 'none' — leaves no patch of turf either)
     // water a landmark lays on the ground itself: OSM's flat sheet would flood across the slope it sits on
-    if (LANDMARK_WATER.has(w.id)) continue
+    if (landmarkWater.has(w.id)) continue
     const kind = s.streetRegion.courtSports?.[String(w.id)] === 'none' ? null : areaKind(w)
     if (!kind || !w.geometry || w.geometry.length < 4) continue
     const ring = w.geometry.slice(0, -1).map((g) => s.proj.toLocal(g))

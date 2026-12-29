@@ -15,7 +15,7 @@ export function pass(s: State, given: Given): void {
    * THE PONT NEUF CROSSES THE CITÉ AT ONE LEVEL (owner, 2026-10-31: "the bridge is really messed up where it goes over the island. there are a bunch of
    * stray staircases imported from osm around the statue"). Over the island it is mapped as streets at grade, with foot bridges and tunnels between the
    * steps round Henri IV, and the ramps up to those stood the road 5 m over both of its own arms. Every way in the ring takes the bridge's level, easing back to
-   * its own over `fade` outside; and the terre-plein's steps and walks go, for the model that draws the platform (landmarks/paris/bugs/terre-plein.ts).
+   * its own over `fade` outside; and the terre-plein's steps and walks go, for the model that draws the platform (landmarks/bugs/terre-plein.ts).
    */
   for (const f of s.streetRegion.flatStreets ?? []) {
     const flat = (ring: [number, number][]): number[] => ring.flatMap(([lat, lon]) => { const q = s.proj.toLocal({ lat, lon }); return [q.x, q.z] })

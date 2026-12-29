@@ -128,7 +128,7 @@ export function pass(s: State, given: Given): void {
    * — pier sheds genuinely do stand over water, so "too low" and "correct" look alike from the shore.
    */
   s.seaLevel = s.shoreRaw === null ? null : Math.round(-s.datumRaw * 100) / 100
-  // a loop, not a spread: central Paris's grid is 340 000 samples, past what a call's arguments can hold
+  // a loop, not a spread: central the river city's grid is 340 000 samples, past what a call's arguments can hold
   let lo = Infinity
   let hi = -Infinity
   for (const g of s.ground) { if (g < lo) lo = g; if (g > hi) hi = g }

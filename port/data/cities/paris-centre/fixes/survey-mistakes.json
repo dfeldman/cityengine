@@ -1,0 +1,8 @@
+{
+  "_": "Spots where the lidar took something with no big footprint for ground (a moored balloon, a marquee): within r metres a bump over the 48 m opening of the ground goes back to it, as at a big building.",
+  "list": [
+    {"lat":48.841329,"lon":2.273955,"r":20,"why":"the Ballon de Paris on its pad, Parc André-Citroën (owner, 2026-11-18)"},
+    {"lat":48.873792,"lon":2.295028,"r":58,"why":"the Étoile's terre-plein round the Arc de Triomphe (owner, 2026-12-10)","more":"The terre-plein is flat; the lidar read a 5 m pit on its north-west and a 1 m hump round the arch's feet off the vents and roofs of the visitor centre and the metro under it. r to just inside the roundabout's inner kerb."},
+    {"lat":48.86664,"lon":2.27952,"r":22,"why":"an apartment block on Rue de Longchamp by Rue de la Pompe (owner, 2026-12-11)","more":"The survey keeps the street end of an 8-storey block, way 162442156 (301 m², under the big-building pass's 800 m²), as ground 3–11 m over the kerb; the corridor maximum lifted Rue de Longchamp onto its foot in a 2 m hump. Seen on longchamp-mini."}
+  ]
+}

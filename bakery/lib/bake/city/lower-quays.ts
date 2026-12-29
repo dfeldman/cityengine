@@ -1,9 +1,8 @@
 /**
- * Makes a shelf of the lower quays: level ground along the river under the quay wall, where the survey has a slope. Changes the fine
- * ground.
+ * Makes a shelf of the lower quays: level ground along the river under the quay wall, where the survey has a slope. Changes the
+ * fine ground.
  *
- * Takes: bandAt, streetRegion, kept, fx0, fz0, fcols, frows, wetIndex, fineGround.
- * Leaves: shelfPosts.
+ * Takes: bandAt, streetRegion, kept, fx0, fz0, fcols, frows, wetIndex, fineGround, shelfPosts.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
 import { sampleGridF } from '../relief.ts'
@@ -13,7 +12,7 @@ import type { Given, State } from './state.ts'
 export function pass(s: State, _given: Given): void {
   /*
    * THE LOWER QUAYS ARE A SHELF, NOT A SLOPE (owner, 2026-11-05, Port du Louvre 48.860476, 2.330698): the survey's ground
-   * between a quay street and the Seine is a smooth grass bank, where Paris has a vertical wall and a wide cobbled lower
+   * between a quay street and the river is a smooth grass bank, where the river city has a vertical wall and a wide cobbled lower
    * quay at one level. Every LQ_STEP m along every `Quai ` street, stepping out to the water: a sample is a lower quay
    * where the ground falls LQ_MIN_DROP or more from the street to LQ_BANK m short of the water. OSM cuts a quay into
    * many short ways, so the samples are pooled across ALL of them: each one's shelf is the median level of the good
@@ -22,7 +21,6 @@ export function pass(s: State, _given: Given): void {
    * ground is set to the shelf; render/quays.ts finds it and draws the wall, the setts and the stairs.
    */
   // the shelf's posts, so the tiles they are in ship the 4 m ground (a 20 m post cannot hold a wall)
-  s.shelfPosts = []
   {
     const LQ_STEP = 2, LQ_REACH = 80, LQ_TOP_FALL = 0.8, LQ_MIN_DROP = 2.5, LQ_BANK = 3, LQ_LEVEL_R = 250, LQ_VOTE_R = 35, LQ_VOTE = 0.5
     const G = (x: number, z: number): number => sampleGridF(s.fineGround, s.fcols, s.frows, s.fx0, s.fz0, FINE_STEP, x, z)
@@ -105,7 +103,7 @@ export function pass(s: State, _given: Given): void {
         if (c < 0 || r < 0 || c >= s.fcols || r >= s.frows) continue
         const k = r * s.fcols + c
         if (g0[k] >= st.street - LQ_TOP_FALL) continue
-        if (s.bandAt(px, pz)) continue // (the Seine band: no lower-quay shelf; BD TOPO's ground)
+        if (s.bandAt(px, pz)) continue // (the river's band: no lower-quay shelf; BD TOPO's ground)
         if (s.fineGround[k] !== y) { s.fineGround[k] = y; posts++ }
         s.shelfPosts.push(px, pz)
       }

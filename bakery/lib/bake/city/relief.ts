@@ -1,18 +1,19 @@
 /**
- * Puts the true relief back where the opening took too much: in zones that ask for the raw survey, and everywhere the lidar measured,
- * without its bridges and buildings.
+ * Puts the true relief back where the opening took too much: in zones that ask for the raw survey, and everywhere the lidar
+ * measured, without its bridges and buildings.
  *
  * Takes: proj, kept, buildings, fx0, fz0, fcols, frows, inRing, fine, lidarPosts, structMask, fineWet, fineGround.
  */
 import { zonesAt } from '../../../../src/map/zones.ts'
-import { SURVEY_MISTAKES } from '../fixes.ts'
 import { loadZones } from '../hand-files.ts'
 import { bareEarthF, classBlur, deckOff, structureMask } from '../relief.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { spec, fixes } = given
+  // places where the lidar took something with no big footprint for ground: within r metres it goes back to what is round it
+  const surveyMistakes = fixes<{ lat: number; lon: number; r: number }[]>('survey-mistakes') ?? []
   /*
    * …except where a zone asks for the RAW relief (`relief: 'raw'`): the 60 m opening is for city blocks, and on a
    * narrow steep island it takes the summit off — Alcatraz, 150 m across, came out 11 m high where the data says
@@ -116,11 +117,11 @@ export function pass(s: State, given: Given): void {
     }
     /*
      * …and the few things the survey took for ground with no big footprint to say so (owner, 2026-11-18: "a giant peak in the ground
-     * … likely caused by a stray LIDAR reading of the balloon itself" — the Ballon de Paris moored on its pad, 16 m of spike 15 m
+     * … likely caused by a stray LIDAR reading of the balloon itself" — a moored balloon moored on its pad, 16 m of spike 15 m
      * across). Within `r` of each the same bump test as a big building's, fading out over `SURVEY_FADE` past it.
      */
     const SURVEY_FADE = 10
-    for (const sh of SURVEY_MISTAKES) {
+    for (const sh of surveyMistakes) {
       const c = s.proj.toLocal({ lat: sh.lat, lon: sh.lon }), R = sh.r + SURVEY_FADE
       for (let rr = Math.max(0, Math.floor((c.z - R - s.fz0) / FINE_STEP)); rr <= Math.min(s.frows - 1, Math.ceil((c.z + R - s.fz0) / FINE_STEP)); rr++) {
         for (let cc = Math.max(0, Math.floor((c.x - R - s.fx0) / FINE_STEP)); cc <= Math.min(s.fcols - 1, Math.ceil((c.x + R - s.fx0) / FINE_STEP)); cc++) {

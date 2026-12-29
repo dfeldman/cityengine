@@ -1,0 +1,7 @@
+{
+  "_": "What stands ON a river bridge is part of it (the audit of the river, 2026-10-30): small buildings on the outline of a bridge with such a name go. pylons: bridges whose four pylons OSM maps as buildings beside the outline.",
+  "names": "^(Pont|Passerelle)\\b",
+  "pylons": [
+    "Pont Alexandre III"
+  ]
+}

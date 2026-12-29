@@ -17,10 +17,10 @@ export function pass(s: State, _given: Given): void {
    */
   s.groundAt = (x: number, z: number): number => sampleGrid(s.ground, s.cols, s.rows, s.tx0, s.tz0, STEP, x, z)
   // the water's own surface, as the renderer draws it: one level per river, its lowest bank less the region's
-  // drop (city/package.ts waterLevels). Taken at bank level, every bridge over the Seine — and the Pont
+  // drop (city/package.ts waterLevels). Taken at bank level, every bridge over the river — and the Pont
   // Morland over the Arsenal's mouth — was lifted the full clearance above its own quays (BUGS.md #31, #37)
   s.wetAreas = s.areas.filter((a) => a.kind === 'water')
-  // (a river of real size, where the region knows its level: the channels and the basins that touch it take it from there. A RIVER: until Batch 4, 2026-10-31, every water over 8000 m² took the Seine's
+  // (a river of real size, where the region knows its level: the channels and the basins that touch it take it from there. A RIVER: until Batch 4, 2026-10-31, every water over 8000 m² took the river's
   //  surface, so the Bois's lakes, Daumesnil, the Buttes-Chaumont and Montsouris all lay at −6 m in pits of pale bank, Lac Inférieur's a cream strip 40 m wide. They keep their own lowest bank)
   if (s.streetRegion.riverLevel !== undefined) {
     for (const a of s.wetAreas) if (a.river && Math.abs(area(unpackPoints(a.ring))) >= 8000) a.level = Math.round((s.streetRegion.riverLevel - s.datumRaw) * 100) / 100

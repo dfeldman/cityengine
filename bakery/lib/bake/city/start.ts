@@ -21,7 +21,7 @@ export function pass(s: State, _given: Given): void {
     /*
      * For the STATS and the coverage set only; the ride files themselves are written from `rideFor` below,
      * which supplies the region's roundabouts. `as never` used to stand where the real type goes, and it hid
-     * a missing `roundabouts` from the compiler — every San Francisco bake then died inside rideGraph.
+     * a missing `roundabouts` from the compiler — every the bay city bake then died inside rideGraph.
      */
     const rg = rideGraph(asEdges, mode, {
       roundabouts: [],

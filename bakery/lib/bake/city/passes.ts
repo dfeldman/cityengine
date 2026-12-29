@@ -1,16 +1,23 @@
 /**
  * The passes of a city's bake, and what each takes from the state and leaves there (state.ts). Their order is no matter of this file:
- * it is the parameter `passes` of the step `city`, which a recipe changes with `pass-changes`:
+ * it is the parameter `passes` of the step `city`, which a recipe changes with `pass-changes`, a list of changes under each name:
  *
  *     {"after": "bridges", "add": ["my-pass"]}   puts passes in after another
  *     {"drop": ["trees"]}                        leaves passes out
  *     {"replace": "fringe", "with": ["other"]}   puts others in its place
  *
+ * The lists are applied in the order of their names, so a city writes "1-city" and a small map of it adds "2-map": recipes merge by
+ * name, and the small map keeps all its city has. A child that writes "1-city" itself puts its own list in place of the city's.
+ *
+ * No pass asks which city it is in. What only some cities need is a pass of its own that a recipe adds, a parameter (step.json), or
+ * data (port/data/cities/<city>/fixes). What such a pass fills is there from the start, empty (`startState`), and counts as taken.
+ * In the comments "the river city" and "the bay city" are the two in which the rules were learnt.
+ *
  * A new pass is a file beside this one with one function `pass`, and an entry here. `tests/split.ts` compares `takes` and `leaves`
  * with the code. The order is checked before anything runs: a pass must find all it takes. It cannot be checked that a list has
  * already been changed in the way a pass expects; that stands on top of each pass.
  */
-import type { Pass, State } from './state.ts'
+import { type Pass, type State, startState } from './state.ts'
 
 type Field = keyof State
 type Entry = { load: () => Promise<{ pass: Pass }>; takes: Field[]; leaves: Field[] }
@@ -22,10 +29,15 @@ export const PASSES: Record<string, Entry> = {
     takes: [],
     leaves: ['wholeBox', 'ways', 'nodes', 'relations', 'copyright', 'timestamp', 'campusWays', 'authored'],
   },
+  place: {
+    load: () => import('./place.ts'),
+    takes: [],
+    leaves: ['proj', 'streetRegion', 'layerCaps'],
+  },
   'river-band': {
     load: () => import('./river-band.ts'),
-    takes: ['ways'],
-    leaves: ['proj', 'river', 'bandAt', 'bandAny', 'streetRegion'],
+    takes: ['ways', 'proj', 'river', 'bandAt', 'bandAny', 'streetRegion'],
+    leaves: [],
   },
   ways: {
     load: () => import('./ways.ts'),
@@ -42,10 +54,20 @@ export const PASSES: Record<string, Entry> = {
     takes: ['authored', 'streets', 'proj', 'streetRegion'],
     leaves: ['edges', 'kept'],
   },
+  'records-from-property-roll': {
+    load: () => import('./records-from-property-roll.ts'),
+    takes: ['recordOf'],
+    leaves: [],
+  },
+  'records-from-survey': {
+    load: () => import('./records-from-survey.ts'),
+    takes: ['recordOf'],
+    leaves: [],
+  },
   'building-records': {
     load: () => import('./building-records.ts'),
-    takes: ['relations', 'proj', 'outlines', 'parts', 'ownerOf'],
-    leaves: ['reg', 'classify', 'recordOf', 'ringOfWay', 'withLevels', 'tallest', 'inferredCount', 'audit'],
+    takes: ['relations', 'proj', 'outlines', 'parts', 'ownerOf', 'recordOf'],
+    leaves: ['reg', 'classify', 'ringOfWay', 'withLevels', 'tallest', 'inferredCount', 'audit'],
   },
   buildings: {
     load: () => import('./buildings.ts'),
@@ -55,6 +77,16 @@ export const PASSES: Record<string, Entry> = {
   'street-widths': {
     load: () => import('./street-widths.ts'),
     takes: ['proj', 'streetRegion', 'kept', 'buildings'],
+    leaves: [],
+  },
+  'parking-lanes-from-kerb': {
+    load: () => import('./parking-lanes-from-kerb.ts'),
+    takes: ['kept', 'buildings'],
+    leaves: [],
+  },
+  'main-road-widths': {
+    load: () => import('./main-road-widths.ts'),
+    takes: ['streetRegion', 'kept', 'buildings'],
     leaves: [],
   },
   areas: {
@@ -79,7 +111,17 @@ export const PASSES: Record<string, Entry> = {
   },
   'buildings-checked': {
     load: () => import('./buildings-checked.ts'),
-    takes: ['ways', 'proj', 'buildings', 'inferredCount', 'areas'],
+    takes: ['buildings', 'inferredCount', 'areas'],
+    leaves: [],
+  },
+  'buildings-from-footprints': {
+    load: () => import('./buildings-from-footprints.ts'),
+    takes: ['ways', 'proj', 'classify', 'buildings'],
+    leaves: [],
+  },
+  'lean-to-roofs': {
+    load: () => import('./lean-to-roofs.ts'),
+    takes: ['buildings'],
     leaves: [],
   },
   passages: {
@@ -92,6 +134,11 @@ export const PASSES: Record<string, Entry> = {
     takes: ['railways', 'proj'],
     leaves: ['rails', 'sunkRails', 'buriedRails'],
   },
+  'rails-any-level': {
+    load: () => import('./rails-any-level.ts'),
+    takes: ['railways', 'proj'],
+    leaves: ['rails', 'sunkRails', 'buriedRails'],
+  },
   survey: {
     load: () => import('./survey.ts'),
     takes: ['proj'],
@@ -99,8 +146,8 @@ export const PASSES: Record<string, Entry> = {
   },
   lidar: {
     load: () => import('./lidar.ts'),
-    takes: ['proj', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'heights', 'fine'],
-    leaves: ['lidarPosts', 'structMask'],
+    takes: ['proj', 'fineBox', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'heights', 'fine', 'lidarPosts'],
+    leaves: [],
   },
   'bare-earth': {
     load: () => import('./bare-earth.ts'),
@@ -119,8 +166,8 @@ export const PASSES: Record<string, Entry> = {
   },
   'lower-quays': {
     load: () => import('./lower-quays.ts'),
-    takes: ['bandAt', 'streetRegion', 'kept', 'fx0', 'fz0', 'fcols', 'frows', 'wetIndex', 'fineGround'],
-    leaves: ['shelfPosts'],
+    takes: ['bandAt', 'streetRegion', 'kept', 'fx0', 'fz0', 'fcols', 'frows', 'wetIndex', 'fineGround', 'shelfPosts'],
+    leaves: [],
   },
   'water-beds': {
     load: () => import('./water-beds.ts'),
@@ -129,8 +176,18 @@ export const PASSES: Record<string, Entry> = {
   },
   datum: {
     load: () => import('./datum.ts'),
-    takes: ['ways', 'relations', 'proj', 'streetRegion', 'buildings', 'areas', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'inFineGrid', 'ground', 'fineGround', 'shoreRaw'],
+    takes: ['fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround'],
     leaves: ['datumRaw'],
+  },
+  'raised-slabs': {
+    load: () => import('./raised-slabs.ts'),
+    takes: ['proj', 'streetRegion', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw'],
+    leaves: [],
+  },
+  'sea-bed': {
+    load: () => import('./sea-bed.ts'),
+    takes: ['ways', 'relations', 'proj', 'buildings', 'areas', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'inFineGrid', 'ground', 'fineGround', 'datumRaw', 'shoreRaw'],
+    leaves: [],
   },
   'coarse-ground': {
     load: () => import('./coarse-ground.ts'),
@@ -139,13 +196,18 @@ export const PASSES: Record<string, Entry> = {
   },
   'fine-tiles': {
     load: () => import('./fine-tiles.ts'),
-    takes: ['proj', 'rails', 'sunkRails', 'fx0', 'fz0', 'fcols', 'frows', 'shelfPosts'],
+    takes: ['proj', 'fx0', 'fz0', 'fcols', 'frows'],
     leaves: ['zones', 'blockTiles', 'fineTiles'],
+  },
+  'fine-ground-at-rails': {
+    load: () => import('./fine-ground-at-rails.ts'),
+    takes: ['rails', 'sunkRails', 'shelfPosts', 'blockTiles', 'fineTiles'],
+    leaves: [],
   },
   'quay-detail': {
     load: () => import('./quay-detail.ts'),
-    takes: ['proj', 'streetRegion', 'kept', 'boatWays', 'buildings', 'areas', 'fx0', 'fz0', 'fcols', 'frows', 'inRing', 'wetIndex', 'fineGround', 'datumRaw', 'blockTiles', 'fineTiles'],
-    leaves: ['quayDetail', 'lowKeys', 'quayNodeKey', 'quayWallsOf'],
+    takes: ['proj', 'streetRegion', 'kept', 'boatWays', 'buildings', 'areas', 'fx0', 'fz0', 'fcols', 'frows', 'inRing', 'wetIndex', 'fineGround', 'datumRaw', 'blockTiles', 'fineTiles', 'quayDetail', 'lowKeys', 'quayNodeKey', 'quayWallsOf'],
+    leaves: [],
   },
   'bridge-ends': {
     load: () => import('./bridge-ends.ts'),
@@ -156,6 +218,11 @@ export const PASSES: Record<string, Entry> = {
     load: () => import('./ground-model.ts'),
     takes: ['rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'zones', 'blockTiles', 'fineTiles', 'quayDetail'],
     leaves: ['shipped', 'groundFine'],
+  },
+  'funiculars-straight': {
+    load: () => import('./funiculars-straight.ts'),
+    takes: ['rails', 'groundFine'],
+    leaves: [],
   },
   'street-heights': {
     load: () => import('./street-heights.ts'),
@@ -177,10 +244,15 @@ export const PASSES: Record<string, Entry> = {
     takes: ['proj', 'streetRegion', 'kept', 'areas', 'inRing', 'zones'],
     leaves: [],
   },
+  'cycle-lanes-into-bridges': {
+    load: () => import('./cycle-lanes-into-bridges.ts'),
+    takes: ['kept'],
+    leaves: [],
+  },
   bridgeheads: {
     load: () => import('./bridgeheads.ts'),
-    takes: ['proj', 'bandAt', 'streetRegion', 'kept', 'lowKeys', 'quayNodeKey'],
-    leaves: ['layerCaps', 'plateWays', 'plateEnds'],
+    takes: ['bandAt', 'kept', 'lowKeys', 'quayNodeKey', 'plateWays', 'plateEnds'],
+    leaves: [],
   },
   overpasses: {
     load: () => import('./overpasses.ts'),
@@ -189,8 +261,28 @@ export const PASSES: Record<string, Entry> = {
   },
   bridges: {
     load: () => import('./bridges.ts'),
-    takes: ['proj', 'streetRegion', 'kept', 'buried', 'waterBodies', 'rails', 'groundAt', 'layerCaps'],
+    takes: ['streetRegion', 'kept', 'buried', 'waterBodies', 'rails', 'groundAt', 'layerCaps'],
     leaves: ['preBridge', 'decks'],
+  },
+  'foot-decks-from-survey': {
+    load: () => import('./foot-decks-from-survey.ts'),
+    takes: ['proj', 'streetRegion', 'kept', 'groundAt', 'walkDatum'],
+    leaves: [],
+  },
+  'listed-walkways': {
+    load: () => import('./listed-walkways.ts'),
+    takes: ['proj', 'kept', 'groundAt', 'walkDatum'],
+    leaves: [],
+  },
+  'deck-ends': {
+    load: () => import('./deck-ends.ts'),
+    takes: ['kept', 'layerCaps'],
+    leaves: [],
+  },
+  'stairs-at-deck-ends': {
+    load: () => import('./stairs-at-deck-ends.ts'),
+    takes: ['kept', 'layerCaps'],
+    leaves: [],
   },
   'deck-clearance': {
     load: () => import('./deck-clearance.ts'),
@@ -204,8 +296,18 @@ export const PASSES: Record<string, Entry> = {
   },
   tunnels: {
     load: () => import('./tunnels.ts'),
-    takes: ['proj', 'river', 'bandAt', 'bandAny', 'streetRegion', 'kept', 'fx0', 'fz0', 'fcols', 'frows', 'fineGround', 'zones', 'groundFine', 'groundAt'],
+    takes: ['proj', 'bandAt', 'streetRegion', 'kept', 'fx0', 'fz0', 'fcols', 'frows', 'fineGround', 'zones', 'groundAt'],
     leaves: ['lidSlabsOut'],
+  },
+  'lids-over-underpasses': {
+    load: () => import('./lids-over-underpasses.ts'),
+    takes: ['proj', 'river', 'bandAt', 'bandAny', 'streetRegion', 'kept', 'groundFine', 'lidSlabsOut'],
+    leaves: [],
+  },
+  'sunk-tunnel-mouths': {
+    load: () => import('./sunk-tunnel-mouths.ts'),
+    takes: ['proj', 'bandAt', 'streetRegion', 'kept'],
+    leaves: [],
   },
   'bridge-models': {
     load: () => import('./bridge-models.ts'),
@@ -219,7 +321,12 @@ export const PASSES: Record<string, Entry> = {
   },
   'rail-levels': {
     load: () => import('./rail-levels.ts'),
-    takes: ['proj', 'streetRegion', 'kept', 'buildings', 'rails', 'sunkRails', 'buriedRails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'groundFine', 'groundAt', 'decks'],
+    takes: ['rails', 'sunkRails', 'groundFine', 'groundAt', 'decks'],
+    leaves: [],
+  },
+  'rail-levels-by-ground': {
+    load: () => import('./rail-levels-by-ground.ts'),
+    takes: ['proj', 'streetRegion', 'kept', 'buildings', 'rails', 'sunkRails', 'buriedRails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'groundFine', 'decks'],
     leaves: [],
   },
   'laid-walks': {
@@ -239,12 +346,17 @@ export const PASSES: Record<string, Entry> = {
   },
   furniture: {
     load: () => import('./furniture.ts'),
-    takes: ['ways', 'nodes', 'proj', 'streetRegion', 'reg', 'kept', 'roundabouts', 'areas', 'waterBodies'],
+    takes: ['ways', 'nodes', 'proj', 'reg', 'kept', 'roundabouts', 'areas', 'waterBodies'],
     leaves: ['furniture', 'trees'],
   },
   'surface-ways': {
     load: () => import('./surface-ways.ts'),
-    takes: ['bandAny', 'kept', 'underground', 'rails', 'shipped'],
+    takes: ['bandAny', 'kept', 'underground', 'shipped'],
+    leaves: [],
+  },
+  'no-walks-on-tracks': {
+    load: () => import('./no-walks-on-tracks.ts'),
+    takes: ['kept', 'rails'],
     leaves: [],
   },
   start: {
@@ -252,9 +364,24 @@ export const PASSES: Record<string, Entry> = {
     takes: ['proj', 'streetRegion', 'kept'],
     leaves: ['start'],
   },
-  'buildings-finished': {
-    load: () => import('./buildings-finished.ts'),
-    takes: ['proj', 'kept', 'recordOf', 'buildings', 'audit', 'raisedOutlines'],
+  'buildings-inside-others': {
+    load: () => import('./buildings-inside-others.ts'),
+    takes: ['buildings', 'audit'],
+    leaves: [],
+  },
+  'public-buildings': {
+    load: () => import('./public-buildings.ts'),
+    takes: ['proj', 'recordOf', 'buildings'],
+    leaves: [],
+  },
+  'floating-parts': {
+    load: () => import('./floating-parts.ts'),
+    takes: ['buildings', 'raisedOutlines'],
+    leaves: [],
+  },
+  arcades: {
+    load: () => import('./arcades.ts'),
+    takes: ['kept', 'buildings'],
     leaves: [],
   },
   'deck-zones': {
@@ -264,12 +391,17 @@ export const PASSES: Record<string, Entry> = {
   },
   multilevel: {
     load: () => import('./multilevel.ts'),
-    takes: ['proj', 'river', 'kept', 'boatWays', 'areas', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'lidSlabsOut'],
-    leaves: ['stepSkipRings', 'earlyRamps'],
+    takes: ['proj', 'river', 'kept', 'boatWays', 'areas', 'rails', 'tx0', 'tz0', 'cols', 'rows', 'fx0', 'fz0', 'fcols', 'frows', 'ground', 'fineGround', 'datumRaw', 'terrain', 'terrainFine', 'blockTiles', 'fineTiles', 'quayDetail', 'shipped', 'lidSlabsOut', 'stepSkipRings', 'earlyRamps'],
+    leaves: [],
   },
   'trench-walls': {
     load: () => import('./trench-walls.ts'),
-    takes: ['kept', 'buildings', 'groundAt', 'layerCaps', 'lidSlabsOut'],
+    takes: ['kept', 'lidSlabsOut'],
+    leaves: [],
+  },
+  'buildings-under-decks': {
+    load: () => import('./buildings-under-decks.ts'),
+    takes: ['kept', 'buildings', 'groundAt', 'layerCaps'],
     leaves: [],
   },
   package: {
@@ -279,22 +411,37 @@ export const PASSES: Record<string, Entry> = {
   },
   walls: {
     load: () => import('./walls.ts'),
+    takes: ['proj', 'pkg'],
+    leaves: [],
+  },
+  'park-railings': {
+    load: () => import('./park-railings.ts'),
     takes: ['proj', 'areas', 'pkg'],
     leaves: [],
   },
   gardens: {
     load: () => import('./gardens.ts'),
-    takes: ['proj', 'pkg'],
-    leaves: ['gardenRows', 'gardenClears'],
+    takes: ['proj', 'gardenRows', 'gardenClears', 'pkg'],
+    leaves: [],
   },
   'bridge-outlines': {
     load: () => import('./bridge-outlines.ts'),
-    takes: ['proj', 'groundFine', 'lidSlabsOut', 'pkg'],
+    takes: ['proj', 'lidSlabsOut', 'pkg'],
+    leaves: [],
+  },
+  'bridges-cleared': {
+    load: () => import('./bridges-cleared.ts'),
+    takes: ['groundFine', 'pkg'],
+    leaves: [],
+  },
+  'street-trees-from-register': {
+    load: () => import('./street-trees-from-register.ts'),
+    takes: ['proj', 'streetTrees'],
     leaves: [],
   },
   trees: {
     load: () => import('./trees.ts'),
-    takes: ['proj', 'zones', 'gardenRows', 'gardenClears', 'pkg'],
+    takes: ['proj', 'zones', 'streetTrees', 'gardenRows', 'gardenClears', 'pkg'],
     leaves: [],
   },
   'last-edits': {
@@ -308,8 +455,9 @@ export const RESULT: Field[] = ['nodes', 'streetRegion', 'datumRaw', 'zones', 's
 
 const list = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === 'string')
 
-/** the order with a recipe's changes, one after another; a change that does not fit is an error */
-export function changed(order: string[], changes: Change[]): string[] {
+/** the order with a recipe's changes: the lists by their names, each change after the other; one that does not fit is an error */
+export function changed(order: string[], lists: Record<string, Change[]>): string[] {
+  const changes = Object.keys(lists).sort().flatMap((k) => lists[k])
   const out = [...order]
   const at = (name: string, c: Change): number => {
     const i = out.indexOf(name)
@@ -328,7 +476,7 @@ export function changed(order: string[], changes: Change[]): string[] {
 
 /** stops for an order that cannot work: an unknown pass, one named twice, one that takes what no pass before it left */
 export function checkOrder(order: string[]): void {
-  const left = new Map<Field, string>(), wrong: string[] = []
+  const left = new Map<Field, string>(Object.keys(startState()).map((f) => [f as Field, 'the start'])), wrong: string[] = []
   const later = (f: Field, i: number): string => {
     const by = order.slice(i).find((n) => PASSES[n]?.leaves.includes(f)) ?? Object.keys(PASSES).find((n) => PASSES[n].leaves.includes(f))
     return by ? ` (${by} leaves it)` : ''

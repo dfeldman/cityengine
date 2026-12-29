@@ -1,20 +1,17 @@
 /**
- * Marks the roads that get a trench wall beside a lid, and lowers plain buildings that stand up through a deck. Changes the streets
- * and the buildings.
+ * Marks the roads that get a trench wall beside a lid, and lowers plain buildings that stand up through a deck. Changes the
+ * streets and the buildings.
  *
- * Takes: kept, buildings, groundAt, layerCaps, lidSlabsOut.
+ * Takes: kept, lidSlabsOut.
  */
 import { unpackPoints } from '../../../../src/city/package.ts'
-import { capUnderDecks } from '../../../../tools/defense-decks.ts'
 import { lidRoadIds } from '../../../../tools/tunnels.ts'
-import { landmarkClaims } from '../hand-files.ts'
 import type { Given, State } from './state.ts'
 
 /** how far along a lid road from its slab the trench is walled (m; render/city.ts TRENCH_*): the ramps are tunnels.ts LID_RAMP */
 const LID_WALL_REACH = 70
 
-export function pass(s: State, given: Given): void {
-  const { spec } = given
+export function pass(s: State, _given: Given): void {
   /*
    * TRENCH WALLS, by distance from the slab along the lid roads: a node inside a slab is 0, and a lid road is walled out to
    * LID_WALL_REACH m from it (render/city.ts). A ramp's chain walks on along the quay at its own grade, where the ground
@@ -52,10 +49,5 @@ export function pass(s: State, given: Given): void {
       if (Math.max(da, db) > LID_WALL_REACH) e.trenchTo = da <= db ? Math.min(l, LID_WALL_REACH - da) : -Math.min(l, LID_WALL_REACH - db)
     }
     console.log(`  lid tunnels: ${walled} trench ways walled, to ${LID_WALL_REACH} m from the slab`)
-  }
-  // generic buildings a raised deck runs through, capped under it, in the footBridgeLayers zones (tools/defense-decks.ts)
-  if (spec.region === 'paris' && s.layerCaps.length) {
-    const capped = capUnderDecks(s.buildings, s.kept, s.groundAt, landmarkClaims(spec.region ?? spec.id), (x, z) => s.layerCaps.some((c) => Math.hypot(x - c.x, z - c.z) < c.radius))
-    if (capped.length) console.log(`  ${capped.length} generic buildings capped under a deck (${capped.slice(0, 8).join(', ')})`)
   }
 }

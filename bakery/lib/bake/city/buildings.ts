@@ -1,6 +1,6 @@
 /**
- * Makes a building from every outline that is a way: style, height, roof, form of the footprint, name. Writes the line that says which
- * rule styled it.
+ * Makes a building from every outline that is a way: style, height, roof, form of the footprint, name. Writes the line that says
+ * which rule styled it.
  *
  * Takes: campusWays, proj, shipModels, isPart, outlines, superseded, ownerOf, relOwnerOf, raiseTo, capTo, buildingWays, classify,
  *   recordOf, ringOfWay, withLevels, tallest, inferredCount, audit.
@@ -20,7 +20,7 @@ import type { Given, State } from './state.ts'
 export function pass(s: State, given: Given): void {
   const { spec } = given
   /*
-   * A part with no height inside a LOW building that was measured (APUR, Paris). Parts skip the survey (it measures
+   * A part with no height inside a LOW building that was measured (APUR, the river city). Parts skip the survey (it measures
    * the whole building) and fell to the neighbour guess: the Gare du Pont de l'Alma's two flat station roofs, mapped
    * as `building:part=roof` multipolygons round their kiosks, stood as 28 m Haussmann blocks on the quai Branly where
    * APUR measures 4 m (owner, 2026-12-04: "really 1-story flat shed-like structures"). Under LOW_MEASURED_TOP the
@@ -32,7 +32,7 @@ export function pass(s: State, given: Given): void {
   const partTop = (w: OsmWay): number | undefined => {
     if (!s.isPart(w.tags) || hasHeightTag(w.tags) || w.tags.min_height !== undefined || w.tags['building:min_level'] !== undefined) return undefined
     const o = s.ownerOf.get(w.id) ?? outlineById.get(s.relOwnerOf.get(w.id) ?? -1)
-    const rec = spec.region === 'paris' && o?.geometry && s.recordOf ? s.recordOf(o.geometry) as { height?: number } | null : null
+    const rec = o?.geometry && s.recordOf ? s.recordOf(o.geometry) as { height?: number } | null : null
     if (rec?.height && rec.height >= 2.5 && rec.height <= LOW_MEASURED_TOP) return rec.height
     return w.tags['building:part'] === 'roof' ? ROOF_PART_TOP : undefined
   }
@@ -139,7 +139,7 @@ export function pass(s: State, given: Given): void {
         spec.styles, w.id))
     const dressTags = campusAmenity(owner?.tags ?? w.tags, ownerRing, styleChosen)
     // (a school is not an `institution` — the city's schools are various — but a school dressed as a HOME is wrong
-    //  everywhere: San Francisco's public schools are stucco and concrete, Spanish or Moderne, so stucco it is)
+    //  everywhere: the bay city's public schools are stucco and concrete, Spanish or Moderne, so stucco it is)
     /*
      * And a BIG building whose own tags say it is not a home — a store, an office, a phone exchange, a school building
      * off its grounds — that the mix dressed as one: Office Depot on Geary, Marin City's shopping centre, the AT&T
@@ -206,7 +206,7 @@ export function pass(s: State, given: Given): void {
       minHeight: (/^(roof|carport|shelter|gazebo)$/.test(w.tags.building ?? '') || w.tags['building:part'] === 'roof') && (p.buildingHeight ?? 0) > 1.5
         ? Math.max(p.buildingMinHeight ?? 0, (tall ? raised! : low ? capped! : p.buildingHeight!) - 0.5)
         : p.buildingMinHeight,
-      ...withRoofMaterial(roofFor(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags }, p, styleId, ccwRing, w.id), spec.region === 'paris' ? s.recordOf?.(w.geometry) as { roofMat?: string } | null : null),
+      ...withRoofMaterial(roofFor(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags }, p, styleId, ccwRing, w.id), s.recordOf?.(w.geometry) as { roofMat?: string } | null),
       ...(own.inferred ? { levelsInferred: true as const } : {}),
       ...(kind ? { archetype: kind.archetype } : {}),
       ...(kind?.wall ? { wall: kind.wall } : {}),

@@ -19,7 +19,7 @@
  *
  * And zoom 15 is the FLOOR: zoom 16 is a 404 on this pyramid, so 3.78 m per pixel here is the finest the
  * source has and a grid finer than 4 m would store interpolation, not data (#206e). 3DEP's 1 m lidar over
- * San Francisco exists but is not in these tiles; `TileTerrain.step` is per tile so it can be taken where
+ * the bay city exists but is not in these tiles; `TileTerrain.step` is per tile so it can be taken where
  * it exists later without re-architecting (#206f).
  */
 export const COARSE_ZOOM = 12

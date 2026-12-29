@@ -11,7 +11,7 @@ import { outerRings } from '../../../../tools/overpass.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { params } = given
   // the walks over the bay off the sea bed: onto their piers' decks, or a float (tools/bridges.ts `liftWalksOffTheSea`)
   if (s.seaLevel !== null) {
     const piers: { ring: { x: number; z: number }[]; floating: boolean }[] = []
@@ -40,7 +40,7 @@ export function pass(s: State, given: Given): void {
   {
     const x = extendFootBridges(s.kept, s.groundAt)
     if (x.size) console.log(`  ${x.size} foot ways held over the ground at a foot bridge's deck taken into the bridge (${[...x].slice(0, 8).join(', ')})`)
-    const r = rampFootBridgeEnds(s.kept, spec.region === 'paris')
+    const r = rampFootBridgeEnds(s.kept, params['raised-approaches'])
     if (r.size) console.log(`  ${r.size} foot-bridge ends graded down to the paths they join`)
   }
 }

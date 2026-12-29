@@ -15,7 +15,7 @@ import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
   const { spec } = given
-  // Multipolygon relations: the Seine is one, and so is every courtyard block. Skipping them is why the
+  // Multipolygon relations: the river is one, and so is every courtyard block. Skipping them is why the
   // water shader had no water and why the Loop came back with half the buildings it should have.
   let fromRelations = 0
   let hugeAreas = 0
@@ -65,7 +65,7 @@ export function pass(s: State, given: Given): void {
         if (rel.tags.name && worthNaming(rel.tags)) s.named.push({ id: rel.id * 2 + 1, tags: rel.tags, ring: ccwPts })
       } else {
         /*
-         * With its holes. Île Saint-Louis is an inner ring of the Seine, and without the inner rings the
+         * With its holes. Île Saint-Louis is an inner ring of the river, and without the inner rings the
          * island was river — the buildings on it stood in the water.
          */
         const holes = innerRings(rel)

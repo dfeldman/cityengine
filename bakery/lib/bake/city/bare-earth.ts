@@ -52,7 +52,7 @@ export function pass(s: State, _given: Given): void {
   }
   /*
    * The same mask on the fine grid, through the INDEX rather than a linear scan. The loop above is 2.6 M
-   * samples against 49 rings; the fine grid is 14 M, and San Francisco's bay ring is ~2 600 points whose
+   * samples against 49 rings; the fine grid is 14 M, and the bay city's bay ring is ~2 600 points whose
    * bounding box covers the whole city, so nothing rejects it — that is BUGS.md #179's ten-billion-edge-test
    * disaster, relocated from the browser into the bake. `waterLookup` is the exact index that fixed it
    * there (verified: 4 005 327 probes, zero differing answers, 81x faster), so it is reused here rather

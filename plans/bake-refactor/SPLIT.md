@@ -41,9 +41,11 @@ JSON files, one per kind of thing: `edges.json`, `buildings.json`, `areas.json`,
 
 Its passes share too much to pass through files: sets of edge objects, a ground that is a chain of functions. So the step holds them in one `State`, each pass is a file `bakery/lib/bake/levels/<pass>.ts` with one function `(state, params) => void` and a comment on what it changes, and **the recipe lists the passes in order**:
 
-    "params": {"levels": {"passes": ["smooth", "junctions", ..., "bridge-plates", ..., "seine-band"]}}
+    "params": {"city": {"pass-changes": {"1-city": [{"after": "survey", "add": ["lidar"]}, ...]}}}
 
-The standard list is what every city needs; a city's recipe adds its own with `"+"`-like entries (`{"after": "junctions", "add": ["bridge-plates"]}`). So a new pass in the middle is one line, a city's special treatment is a line in its recipe, and no pass asks where it is. A pass that needs data gets it as an input of the step (`bdtopo`, `lidar`), optional where only one city has it.
+As it stands (cut F): the whole of `city` is passes (`bakery/lib/bake/city/`, table in `passes.ts`). The standard list is what every city needs. A city's recipe adds, drops or replaces under the name `1-city`, a small map of it under `2-map`; lists are applied in the order of their names, and recipes merge by name, so a map keeps what its city has. What a city's pass fills is there from the start, empty (`startState` in `state.ts`): any such pass can be left out. No pass asks where it is; what differs is a pass, a parameter (`step.json`) or data (`port/data/cities/<city>/fixes/`).
+
+Left for later: tables of single places in `tools/` (authored ways, closed bridges, bike ramps, deck profiles, garden plans) that are looked up by the region's name, landmarks and zones by region, and `bakery/lib/bake/old-tools.ts`, which gives modules with a city in their names other names.
 
 ## Test areas
 

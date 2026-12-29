@@ -12,7 +12,7 @@ export function pass(s: State, _given: Given): void {
   /*
    * POND BEDS (2026-10-26). The lidar has no ground returns over water, and the tiles' height there is a smoothed
    * blur of the banks round it — so a pond came out as a MOUND under its water plane: in the garden test area the
-   * Japanese Tea Garden's Main Pond's bed stood 1.7 m over its own water (a pond's level is its lowest bank,
+   * tea garden's Main Pond's bed stood 1.7 m over its own water (a pond's level is its lowest bank,
    * city/package.ts waterLevels), and from the south bank the water plane cut across a green hill with the far
    * bank's rocks in the air over it. A small body of water — a pond, a lake; not the sea or a river, which keep #58's
    * rule below — has a bed: every fine post well inside its ring goes down to half a metre under its level, the level
@@ -69,7 +69,7 @@ export function pass(s: State, _given: Given): void {
   }
   /*
    * THE LIDAR'S RIVER IS ITS SURFACE, not its bed: an MNT reads the water, not unevenly but a metre out here and there, and the
-   * plane is drawn from the banks, so strips of "bed" stood over the water all along the Seine as flat grey-blue mudflats (Pont
+   * plane is drawn from the banks, so strips of "bed" stood over the water all along the river as flat grey-blue mudflats (Pont
    * Neuf, 2026-10-30). So every wet post not on the shore goes under. The shore keeps its height, and the quays their walls.
    */
   if (s.lidarPosts) {
@@ -108,7 +108,7 @@ export function pass(s: State, _given: Given): void {
         if (wetBeside) shoreline.push(s.ground[i])
       }
     }
-    // (only where there IS a sea: a bake with none — jtg-mini, 450 m round the Japanese Tea Garden — took its "shore"
+    // (only where there IS a sea: a bake with none — jtg-mini, 450 m round a tea garden — took its "shore"
     //  from the ponds' own banks and raised every pond's bed to it, 3 m over the water, a mound under each water plane
     //  with the bank's rocks in the air round it, 2026-10-26)
     if (shoreline.length > 0 && s.areas.some((a) => a.kind === 'water' && a.sea)) {

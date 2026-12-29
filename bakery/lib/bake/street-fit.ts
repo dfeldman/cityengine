@@ -21,7 +21,7 @@ function wallGrid(buildings: PackedBuilding[]): Map<string, number[][]> {
       const seg = [r[i], r[i + 1], r[j], r[j + 1]]
       const k = `${Math.floor((seg[0] + seg[2]) / 2 / GAP_CELL)},${Math.floor((seg[1] + seg[3]) / 2 / GAP_CELL)}`
       // (pushed, not spread into a fresh array: that copied every cell's list once per wall — fine for a borough,
-      //  quadratic for Paris's 150,000 buildings)
+      //  quadratic for the river city's 150,000 buildings)
       const list = grid.get(k)
       if (list) list.push(seg)
       else grid.set(k, [seg])
@@ -198,8 +198,8 @@ export function fitMainRoads(edges: PackedEdge[], buildings: PackedBuilding[]): 
 }
 
 /**
- * PARIS'S PARKING LANE (Mapillary sampling and the owner's street view, 2026-10-29: cars parked along the kerbs of
- * nearly every street; "parking bays marked in dashes along the kerb"). The class defaults make a Paris rue one lane
+ * THE RIVER CITY'S PARKING LANE (Mapillary sampling and the owner's street view, 2026-10-29: cars parked along the kerbs of
+ * nearly every street; "parking bays marked in dashes along the kerb"). The class defaults make a the river city rue one lane
  * between its pavements — 3.4 m of carriageway on 184 km of one-way street in the core — where the real street is
  * that lane AND a parking lane, 6 m kerb to kerb. Where the buildings leave the room (the median gap between the walls
  * has 2.4 m to spare beyond the street as drawn), the carriageway gains the parking lane: to 5.6 m on a one-way rue, and
@@ -207,7 +207,7 @@ export function fitMainRoads(edges: PackedEdge[], buildings: PackedBuilding[]): 
  * only where a parked car clears the traffic lane). Never narrows anything; a street with open ground beside it (no
  * wall within 20 m on a side) is left as it is.
  */
-export function parisParkingLanes(edges: PackedEdge[], buildings: PackedBuilding[]): void {
+export function parkingLanes(edges: PackedEdge[], buildings: PackedBuilding[]): void {
   const grid = wallGrid(buildings)
   let widened = 0
   for (const e of edges) {
@@ -219,5 +219,5 @@ export function parisParkingLanes(edges: PackedEdge[], buildings: PackedBuilding
     e.width = Math.round((e.width + need) * 100) / 100
     widened++
   }
-  console.log(`  ${widened} Paris streets given their parking lane`)
+  console.log(`  ${widened} streets given their parking lane`)
 }

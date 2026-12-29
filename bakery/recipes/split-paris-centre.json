@@ -1,0 +1,42 @@
+{
+  "_": "All that is special about this city is here: passes for what its surveys know, parameters, and data/cities/paris-centre/fixes.",
+  "extends": "split-standard", "data": "paris-centre",
+  "params": {
+    "city": {
+      "map": "paris-centre",
+      "raised-approaches": true,
+      "bridges-clear-rails": false,
+      "disused-rails": true,
+      "storey-height": 3.1,
+      "paving-stones-are-setts": true,
+      "cobbled-service-roads": "^Port (de|du|des|d') ",
+      "trees-per-km2": 2000,
+      "islands": "data/islands/paris.json",
+      "pass-changes": {"1-city": [
+        {"after": "place", "add": ["river-band"]},
+        {"after": "streets", "add": ["records-from-survey"]},
+        {"after": "street-widths", "add": ["parking-lanes-from-kerb"]},
+        {"after": "buildings-checked", "add": ["buildings-from-footprints", "lean-to-roofs"]},
+        {"replace": "rails", "with": ["rails-any-level"]},
+        {"after": "survey", "add": ["lidar"]},
+        {"after": "hand-levels", "add": ["lower-quays"]},
+        {"after": "datum", "add": ["raised-slabs"]},
+        {"after": "fine-tiles", "add": ["fine-ground-at-rails", "quay-detail", "bridge-ends"]},
+        {"after": "ground-model", "add": ["funiculars-straight"]},
+        {"after": "covers", "add": ["cycle-lanes-into-bridges", "bridgeheads", "overpasses"]},
+        {"after": "bridges", "add": ["foot-decks-from-survey", "listed-walkways"]},
+        {"after": "deck-ends", "add": ["stairs-at-deck-ends", "deck-clearance"]},
+        {"after": "tunnels", "add": ["lids-over-underpasses"]},
+        {"replace": "rail-levels", "with": ["rail-levels-by-ground"]},
+        {"after": "surface-ways", "add": ["no-walks-on-tracks"]},
+        {"after": "buildings-inside-others", "add": ["public-buildings"]},
+        {"after": "floating-parts", "add": ["arcades"]},
+        {"after": "deck-zones", "add": ["multilevel"]},
+        {"after": "trench-walls", "add": ["buildings-under-decks"]},
+        {"after": "walls", "add": ["park-railings", "gardens"]},
+        {"after": "bridge-outlines", "add": ["bridges-cleared"]}
+      ]}
+    },
+    "ride-graphs": {"garden-walks": true}
+  }
+}

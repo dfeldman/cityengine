@@ -1,0 +1,5 @@
+{
+  "_": "A test: the standard passes alone make a city of nothing but OSM and elevation tiles. No city's pass, no city's data.",
+  "extends": "split-standard", "data": "san-francisco",
+  "params": {"city": {"map": "sf-mini", "without": ["usgs-lidar"]}}
+}

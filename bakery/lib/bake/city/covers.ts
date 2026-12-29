@@ -1,18 +1,16 @@
 /**
- * Paints streets and brick squares, covers the ground of zones (scrub, moss, meadow, lawns), and sets the widths of bare viaducts and
- * of bridges with cycle lanes.
+ * Paints streets and brick squares, covers the ground of zones (scrub, moss, meadow, lawns), and sets the widths of bare viaducts
+ * and of bridges with cycle lanes.
  *
  * Takes: proj, streetRegion, kept, areas, inRing, zones.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
-import { mergeBridgeLanes } from '../../../../tools/bridges.ts'
 import { centroid } from '../../../../tools/heights.ts'
 import { applyStreetPaint, markBrickSquares } from '../../../../tools/street-paint.ts'
 import { ccw } from '../rings.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, given: Given): void {
-  const { spec } = given
+export function pass(s: State, _given: Given): void {
   // (not the region's authored ways: their heights are their own, and nothing is ramped up to them)
   // the region's street paint and brick squares (tools/street-paint.ts: Market Street, owner 2026-10-04)
   const painted = applyStreetPaint(s.kept, (s.streetRegion.streetPaint ?? []).map((r) => ({ street: r.street, paint: r.paint,
@@ -23,7 +21,7 @@ export function pass(s: State, given: Given): void {
   // lawns mapped inside them the only grass (PackedArea `beds`)
   {
     /*
-     * A mapped lawn a zone says is not one (`ground: 'scrub'`): Francisco Park's steep upper slope is grass in OSM and
+     * A mapped lawn a zone says is not one (`ground: 'scrub'`): a park on a steep slope's steep upper slope is grass in OSM and
      * native scrub on the ground (owner's Street View photographs, 2026-10-21) — it becomes park, and so the beds round it.
      */
     const scrubZones = s.zones.filter((zn) => zn.props.ground === 'scrub' || zn.props.ground === 'garden')
@@ -62,7 +60,7 @@ export function pass(s: State, given: Given): void {
     }
     /*
      * …and a LAWN a zone lays down where OSM maps none (`ground: 'grass'`): the one grass in a park of beds is what OSM
-     * says is grass, and at Francisco Park that is the steep upper slope while the mown lawn — the dog run along Bay
+     * says is grass, and at a park on a steep slope that is the steep upper slope while the mown lawn — the dog run along Bay
      * Street — is not mapped at all (owner, 2026-10-21: "the front is a grass dog park").
      */
     const lawnZones = s.zones.filter((zn) => zn.props.ground === 'grass')
@@ -80,14 +78,6 @@ export function pass(s: State, given: Given): void {
       if (!e.bridge || e.foot || !/^(primary|secondary|trunk|tertiary)(_link)?$/.test(e.kind ?? '') || Math.hypot(e.points[0] - c.x, e.points[1] - c.z) > v.radius) continue
       e.walk = 0.6
       e.width = Math.max(e.width, 7)
-    }
-  }
-  if (spec.region === 'paris') {
-    const merged = mergeBridgeLanes(s.kept)
-    if (merged.lanes) {
-      s.kept.length = 0
-      for (const e of merged.edges) s.kept.push(e)
-      console.log(`  bridges: ${merged.lanes} cycle lanes merged into their roadways, ${merged.stubs} stubs of lane gone`)
     }
   }
 }

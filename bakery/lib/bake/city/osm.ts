@@ -18,7 +18,7 @@ export async function pass(s: State, given: Given): Promise<void> {
   /*
    * Two fetches, two boxes (tools/cities.ts `detail`): the city in detail over the blocks that are modelled, and
    * the wide box — roads, rails, water, the coast and the motorway BRIDGES — over everything the box reaches.
-   * San Francisco's box runs out to both bridges so they can be ridden; its detail box stops at the city, so
+   * the bay city's box runs out to both bridges so they can be ridden; its detail box stops at the city, so
    * Oakland's buildings are never baked.
    */
   const detailBox = detailBboxOf(spec)

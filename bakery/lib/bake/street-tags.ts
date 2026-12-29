@@ -32,7 +32,7 @@ export function widthOf(tags: Record<string, string>): number {
   // a flight of steps IN a sidewalk (OSM steps=sidewalk: Lombard's crooked block, Kearny, Filbert) is a sidewalk's width,
   // not the 3 m of a free-standing stairway (owner, 2026-10-16: Lombard's stairs "much narrower than in our model")
   if (tags.highway === 'steps' && tags.steps === 'sidewalk') return 1.5
-  // a Paris STREET that is a flight of steps (Montmartre: Rue Foyatier, Maurice Utrillo, Chevalier de la Barre) runs wall to
+  // a the river city STREET that is a flight of steps (Montmartre: Rue Foyatier, Maurice Utrillo, Chevalier de la Barre) runs wall to
   // wall, not the 3 m of a park stair: a narrow flight sat in a grass trough (2026-12-07)
   if (tags.highway === 'steps' && /^Rue\b/.test(tags.name ?? '')) return STREET_STAIR_W
   // an ALLEY is one lane between walls, whatever class OSM gives it (Montclair Terrace, above Lombard's crooked block: a
@@ -55,7 +55,7 @@ export function widthOf(tags: Record<string, string>): number {
 
 /** What the ride graph and the bridge builder need to know about a way, beyond its shape. */
 /**
- * Which curbs carry a bus lane (PackedEdge `busSide`), from the tags San Francisco and Paris use: `lanes:bus`/`lanes:psv`
+ * Which curbs carry a bus lane (PackedEdge `busSide`), from the tags the bay city and the river city use: `lanes:bus`/`lanes:psv`
  * (with :forward/:backward), `bus:lanes`/`psv:lanes` (with :forward/:backward; any `designated`), `busway`, `busway:right`,
  * `busway:left`, `busway:both`. Forward lanes are on the right of the way's direction, backward ones on its left; on a
  * one-way street an undirected lane is on the right unless `busway:left` says otherwise.

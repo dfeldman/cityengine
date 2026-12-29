@@ -1,16 +1,15 @@
 /**
- * Lifts ways at grade out of the ground, and drops footways that are drawn twice: on the centre of a street, or on tracks. Changes the
- * streets, their list too.
+ * Lifts ways at grade out of the ground, and drops footways that are drawn twice: on the centre of a street, or on tracks.
+ * Changes the streets, their list too.
  *
- * Takes: bandAny, kept, underground, rails, shipped.
+ * Takes: bandAny, kept, underground, shipped.
  */
 import { packPoints, unpackPoints } from '../../../../src/city/package.ts'
 import { meetDecks } from '../../../../tools/bridges.ts'
-import { footWaysOnTracks } from '../../../../tools/rail-levels.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { params } = given
   /*
    * NEVER UNDER THE GROUND (owner, 2026-10-16, BUGS.md #298: "more underground path here"; "we should do some checks
    * for underground paths on steep hills"). The renderer draws the ground at the higher of the hillside and a street's
@@ -56,7 +55,7 @@ export function pass(s: State, given: Given): void {
     }
     console.log(`  ${lifted} ways lifted out of the ground (more than 0.3 m under it), ${inserted} vertices added on humps`)
     // (the lift can take a deck's end up from the way that met it, so they meet once more: the Alma's and the Carrousel's cycleways)
-    const met = meetDecks(s.kept.filter((e) => !e.authored && !s.bandAny(e)), true, spec.region === 'paris')
+    const met = meetDecks(s.kept.filter((e) => !e.authored && !s.bandAny(e)), true, params['raised-approaches'])
     if (met.length) console.log(`  ${met.length} ways met their decks again after the lift`)
   }
   /*
@@ -98,19 +97,9 @@ export function pass(s: State, given: Given): void {
     if (dropped.size) {
       const keepE = s.kept.filter((e) => !dropped.has(e.id))
       s.kept.length = 0
-      // (not `push(...keepE)`: Paris's edges as arguments overflowed the stack)
+      // (not `push(...keepE)`: the river city's edges as arguments overflowed the stack)
       for (const e of keepE) s.kept.push(e)
     }
     console.log(`  ${before - s.kept.length} foot ways dropped that ran down a street's own centreline (the same alley mapped twice)`)
-  }
-  // (Paris: nor on the tracks, with nothing under them: tools/rail-levels.ts `footWaysOnTracks`)
-  if (spec.region === 'paris') {
-    const onTracks = footWaysOnTracks(s.kept, s.rails)
-    if (onTracks.size) {
-      const keepE = s.kept.filter((e) => !onTracks.has(e.id))
-      s.kept.length = 0
-      for (const e of keepE) s.kept.push(e)
-    }
-    console.log(`  ${onTracks.size} foot ways dropped that ran along a railway track`)
   }
 }

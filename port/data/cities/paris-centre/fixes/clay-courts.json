@@ -1,0 +1,7 @@
+{
+  "_": "Pitches whose courts are red clay though OSM gives no surface, or another.",
+  "list": [
+    {"ways":[24732817],"why":"The Boulogne tennis club by the A13: its bank of four"},
+    {"ways":[233359197,233359198,233359199,233359200,233359201,233359202,233359203],"why":"Centre sportif Henry de Montherlant (16e, owner 2026-12-11): red courts in the aerial, OSM says asphalt"}
+  ]
+}

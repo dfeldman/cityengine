@@ -15,13 +15,13 @@
  */
 import type { CitySpec } from '../../../tools/cities.ts'
 import { PASSES } from '../../lib/bake/city/passes.ts'
-import type { State } from '../../lib/bake/city/state.ts'
+import { type Given, type Params, type State, startState } from '../../lib/bake/city/state.ts'
 import { isNamedPlace } from '../../lib/bake/named-nodes.ts'
 import type { Baked } from '../../lib/bake/parts.ts'
 import { less } from './downloads.ts'
 
-export async function bake(spec: CitySpec, order: string[]): Promise<Baked> {
-  const s = {} as State, given = { spec, less }
+export async function bake(spec: CitySpec, order: string[], params: Params, fixes: Given['fixes']): Promise<Baked> {
+  const s = startState() as unknown as State, given: Given = { spec, less, params, fixes }
   for (const name of order) await (await PASSES[name].load()).pass(s, given)
   return {
     pkg: s.pkg, ground: s.shipped, zones: s.zones, riverDrop: s.streetRegion.riverDrop ?? 0, datumRaw: s.datumRaw,

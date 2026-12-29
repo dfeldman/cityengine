@@ -1,0 +1,5 @@
+{
+  "_": "Which streets are quays, by name (regular expressions). low: roads on the lower quays, whose tiles get the finer ground. banks: streets along the banks, from which the level of the quay's wall is taken.",
+  "low": "^(Quai |Port |Voie Georges)",
+  "banks": "^(Quai |Cours |Avenue de New-York|Port )"
+}

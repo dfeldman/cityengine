@@ -1,6 +1,6 @@
 /**
- * Cuts every way at the nodes it shares with another, gives each piece its width, pavement and surface, opens trails, and keeps the
- * largest connected net (and the islands a ferry reaches).
+ * Cuts every way at the nodes it shares with another, gives each piece its width, pavement and surface, opens trails, and keeps
+ * the largest connected net (and the islands a ferry reaches).
  *
  * Takes: authored, streets, proj, streetRegion.
  * Leaves: edges, kept.
@@ -12,13 +12,15 @@ import { mainCarriageway, pavementFor } from '../../../../src/city/pavement.ts'
 import { region } from '../../../../src/city/region.ts'
 import { zonesAt } from '../../../../src/map/zones.ts'
 import { footBridgeLinks } from '../../../../tools/bridges.ts'
-import { COBBLED_STREETS } from '../fixes.ts'
 import { loadZones } from '../hand-files.ts'
 import { PAVE_STREETS, isFoot, pavementForNA, surfaceOf, wayTags, widthOf, widthOfNA } from '../street-tags.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { spec, params, fixes } = given
+  // streets that are cobbled though OSM does not say so: named one by one, and roads whose names begin like this
+  const cobbled = new Set((fixes<{ maps: string[]; names: string[] }[]>('cobbled-streets') ?? []).filter((c) => c.maps.includes(spec.id)).flatMap((c) => c.names))
+  const quayRoads = params['cobbled-service-roads'] ? new RegExp(params['cobbled-service-roads']) : null
   // ---- streets: split every way at every node shared with another way
   const useCount = new Map<number, number>()
   for (const w of s.streets) for (const n of w.nodes) useCount.set(n, (useCount.get(n) ?? 0) + 1)
@@ -64,13 +66,13 @@ export function pass(s: State, given: Given): void {
               sideRamp: [w.tags.ramp, w.tags['ramp:bicycle'], w.tags['ramp:stroller']].includes('yes') ? true as const : undefined,
               stoneSteps: /^(paving_stones|sett|cobblestone|unhewn_cobblestone|stone|granite)$/.test(w.tags.surface ?? '') ? true as const : undefined,
             } : {}),
-            // (Paris's lower quays, the "Port de …" roads along the Seine, are cobbled whatever OSM says — owner, 2026-10-30,
+            // (the river city's lower quays, the "Port de …" roads along the river, are cobbled whatever OSM says — owner, 2026-10-30,
             //  at the Port de Javel: "this road is actually cobblestone which may not be reflected in OSM")
-            // (and a Paris STREET OSM gives as paving_stones — Montorgueil, Vendôme, the Marais's pedestrian lanes — is laid in
+            // (and a the river city STREET OSM gives as paving_stones — Montorgueil, Vendôme, the Marais's pedestrian lanes — is laid in
             //  pavés, not the concrete the generic table gives it, which a carriageway then drew as asphalt; owner, 2026-11-06.
             //  Footways keep concrete: there it is the pavement's slabs.)
-            points: packPoints(pts), surface: ((COBBLED_STREETS[spec.id] ?? []).includes(w.tags.name ?? '') || (s.streetRegion.roadPaint === 'paris' && ((w.tags.highway === 'service' && /^Port (de|du|des|d') /.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
-              (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))))) ? 'cobblestone' : surfaceOf(w.tags),
+            points: packPoints(pts), surface: (cobbled.has(w.tags.name ?? '') || ((quayRoads && w.tags.highway === 'service' && quayRoads.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
+              (params['paving-stones-are-setts'] && w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway)))) ? 'cobblestone' : surfaceOf(w.tags),
             // the carriageway is the corridor less its two pavements, never narrower than a single lane —
             // or, where the region measures kerb to kerb, the width itself
             width: main ?? (foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk)),

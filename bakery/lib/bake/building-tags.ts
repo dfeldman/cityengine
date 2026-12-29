@@ -1,7 +1,7 @@
 /** From a building's tags to its style, its roof, its name plate and its shops. */
 import { type StyleId, style as styleOf } from '../../../src/city/facade.ts'
 import type { RoofShape } from '../../../src/city/package.ts'
-import { ROOF_RGB, roofKind } from '../../../src/city/paris/materials.ts'
+import { ROOF_RGB, roofKind } from './old-tools.ts'
 import { landmarkKind, score } from '../../../tools/landmark-rank.ts'
 
 /**
@@ -22,7 +22,7 @@ const worship = (t: Record<string, string>): boolean =>
  *
  * So medical and university buildings take a plain modern institutional style whatever the mix would have
  * given them, exactly as places of worship take `classical`. SCHOOLS ARE DELIBERATELY LEFT OUT: they are
- * 182 of the 330 buildings this would otherwise catch, San Francisco's are genuinely various (brick,
+ * 182 of the 330 buildings this would otherwise catch, the bay city's are genuinely various (brick,
  * classical, stucco), and nobody has complained about them.
  */
 const institution = (t: Record<string, string>): boolean =>
@@ -64,7 +64,7 @@ export function roofFor(
   const span = Math.min(maxx - minx, maxz - minz)
 
   // Only a roof shape the MAPPER actually wrote counts. The vendored helper falls back to 'flat' when there
-  // is no tag, so trusting its answer made every building in Paris flat-roofed and threw away the whole
+  // is no tag, so trusting its answer made every building in the river city flat-roofed and threw away the whole
   // point of guessing from the style.
   const tagged = (tags['roof:shape'] ?? tags['building:roof:shape']) ? p.buildingRoofType : undefined
   const map: Record<string, RoofShape> = {

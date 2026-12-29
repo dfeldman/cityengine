@@ -1,6 +1,6 @@
 /**
- * Lays the ground round the ends of road bridges by the river: street level, then a bank. Changes the fine ground and the tiles that
- * ship it.
+ * Lays the ground round the ends of road bridges by the river: street level, then a bank. Changes the fine ground and the tiles
+ * that ship it.
  *
  * Takes: streetRegion, kept, areas, fx0, fz0, fcols, frows, wetIndex, fineGround, datumRaw, blockTiles, fineTiles.
  */
@@ -12,8 +12,7 @@ import { area } from '../rings.ts'
 import { FINE_STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, given: Given): void {
-  const { spec } = given
+export function pass(s: State, _given: Given): void {
   /*
    * THE BRIDGE ENDS ARE LAID, NOT MEASURED (owner, 2026-11-06: "maybe we totally ignore the measured terrain near bridges and just
    * make a fake gentle slope to the water. then the bridge renderer can build on top of that"). Round every road bridge's end on land
@@ -21,16 +20,16 @@ export function pass(s: State, given: Given): void {
    * quartile of the survey in a ring just outside — falling at BE_SLOPE to BE_ABOVE over the river at its edge. The streets round the
    * end level from it, the deck lands on it, and the lower quays (above, the quay detail) still cut their shelf through it.
    */
-  if (spec.region === 'paris' && s.streetRegion.riverLevel !== undefined) {
+  if (s.streetRegion.riverLevel !== undefined) {
     const riverY = s.streetRegion.riverLevel - s.datumRaw
     const BE_R = 50, BE_FADE = 25, BE_SLOPE = 1, BE_ABOVE = 0.6, BE_NEAR_WATER = 80, BE_SEEK = 60
     const gAt = (x: number, z: number): number => sampleGridF(s.fineGround, s.fcols, s.frows, s.fx0, s.fz0, FINE_STEP, x, z)
     const wetAt = (x: number, z: number): boolean => s.wetIndex(x, z) !== null
     /*
-     * …the RIVER, not any water (PARIS_BUGS.md #326, 2026-11-22): `riverY` is the Seine's level, so an end beside a lake or a canal
+     * …the RIVER, not any water (the list of bugs #326, 2026-11-22): `riverY` is the river's level, so an end beside a lake or a canal
      * was laid down to it — Lac Daumesnil's island bridge sat in a dry gorge 19 m under the lidar and its own lake, the Canal de
-     * l'Ourcq's bridges 23 m (water at 52 m NGF, the Seine at 27). "Near" and the distance to the water count only the rings that
-     * take the Seine's level (`a.river`, 8000 m² and more: the same test as the water levels below); every other water stays
+     * l'Ourcq's bridges 23 m (water at 52 m NGF, the river at 27). "Near" and the distance to the water count only the rings that
+     * take the river's level (`a.river`, 8000 m² and more: the same test as the water levels below); every other water stays
      * out of the laying, and its bridges keep the survey's ground.
      */
     const riverIndex = waterLookup(s.areas.filter((a) => a.kind === 'water' && a.river && Math.abs(area(unpackPoints(a.ring))) >= 8000).map((a) => {

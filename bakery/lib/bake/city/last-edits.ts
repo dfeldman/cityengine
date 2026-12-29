@@ -10,12 +10,13 @@ import { Projection } from '../../../../src/city/geo.ts'
 import { onSurface } from '../../../../src/city/package.ts'
 import { TILE } from '../../../../src/city/tiles.ts'
 import { GroundModel } from '../../../../src/map/ground.ts'
-import { SURVEY_MISTAKES } from '../fixes.ts'
 import { FINE_STEP, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
 export function pass(s: State, given: Given): void {
-  const { spec } = given
+  const { spec, fixes } = given
+  // places where the lidar took something with no big footprint for ground: within r metres it goes back to what is round it
+  const surveyMistakes = fixes<{ lat: number; lon: number; r: number }[]>('survey-mistakes') ?? []
   if (!s.earlyRamps) {
     // the declared bike ramps beside bridgeheads' stairs (src/city/bike-ramps.ts; `--rides` lays them again without a bake)
     const pj = new Projection(s.pkg.origin), r = layBikeRamps(s.pkg.edges, spec.region ?? spec.id, (lat, lon) => pj.toLocal({ lat, lon }))
@@ -49,14 +50,14 @@ export function pass(s: State, given: Given): void {
     if (s.pkg.quayWalls.length < n0) console.log(`  quay walls: ${n0 - s.pkg.quayWalls.length} pieces a road crosses taken out (openings)`)
   }
   /*
-   * SURVEY MISTAKES, last (owner, 2026-11-18, the Ballon de Paris): the fine grid was flattened there with the lidar's relief, but the
+   * SURVEY MISTAKES, last (owner, 2026-11-18, a moored balloon): the fine grid was flattened there with the lidar's relief, but the
    * 1 m detail over it (the Garigliano deck zone's MNT, then the multi-level pass) read the balloon back in. Inside a mistake's ring the
    * detail answers the fine grid.
    */
-  if (SURVEY_MISTAKES.length) {
+  if (surveyMistakes.length) {
     // (the level: the median of the ground on a rim just outside the ring — the multi-level pass relaid the fine posts from the detail
     //  too, so the grid inside is no longer the flattened one)
-    const ms = SURVEY_MISTAKES.map((m) => {
+    const ms = surveyMistakes.map((m) => {
       const c = s.proj.toLocal({ lat: m.lat, lon: m.lon }), rim: number[] = []
       for (let a = 0; a < 32; a++) rim.push(s.shipped.heightAt(c.x + Math.cos(a / 32 * Math.PI * 2) * (m.r + 3), c.z + Math.sin(a / 32 * Math.PI * 2) * (m.r + 3)))
       rim.sort((p, q) => p - q)

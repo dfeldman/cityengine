@@ -14,9 +14,9 @@ import { COARSE_ZOOM, FINE_STEP, FINE_ZOOM, STEP } from '../sizes.ts'
 import type { Given, State } from './state.ts'
 
 /**
- * The coarse ground's reach beyond the box, metres, at most: the box's largest half-width, capped. Paris's box grew to
- * 19 km west to hold Versailles, which uncapped would have made its coarse grid four times the size. 9800 is San
- * Francisco's own, so it is unchanged.
+ * The coarse ground's reach beyond the box, metres, at most: the box's largest half-width, capped. the river city's box grew to
+ * 19 km west to hold Versailles, which uncapped would have made its coarse grid four times the size. 9800 is the bay
+ * city's own, so it is unchanged.
  */
 const COARSE_PAD_MAX = 9800
 
@@ -75,7 +75,7 @@ export async function pass(s: State, given: Given): Promise<void> {
    */
   /*
    * …and CLAMPED INSIDE the coarse grid, which is not the formality it looks like. The coarse grid reaches
-   * the box's own largest half-width beyond it, so in San Francisco (9.8 km) it dwarfs box + 1.5 km — but in
+   * the box's own largest half-width beyond it, so in the bay city (9.8 km) it dwarfs box + 1.5 km — but in
    * a small city (Brooklyn Heights: a 700 m radius, so a 700 m pad) the fine box is the LARGER of the two.
    * Where the fine grid poked out, every check against the coarse grid below was comparing against its
    * clamped edge value: the NODATA guard replaced thousands of perfectly good samples with one repeated
@@ -106,10 +106,10 @@ export async function pass(s: State, given: Given): Promise<void> {
    * 20 m crater in the ground with a street running into it.
    *
    * The coarse grid is the trusted large-scale surface, so a fine sample that disagrees with it by more
-   * than `NODATA_GAP` is replaced by it. The threshold is taken from measurement, not taste: over San
-   * Francisco (9.0 M samples) the largest GENUINE disagreement between the two zooms is 9.7 m and the
+   * than `NODATA_GAP` is replaced by it. The threshold is taken from measurement, not taste: over the bay
+   * city (9.0 M samples) the largest GENUINE disagreement between the two zooms is 9.7 m and the
    * 99.9th percentile is 6.3 m, so 30 m is three times the worst real difference and still catches every
-   * Brooklyn hole. This fires zero times in San Francisco — it is here so that New York, which #176 names
+   * Brooklyn hole. This fires zero times in the bay city — it is here so that the grid city, which #176 names
    * as where this is all going, does not bake a cratered city in silence.
    */
   s.inFineGrid = (x: number, z: number): boolean =>

@@ -5,11 +5,13 @@
  * Leaves: sportsCourts.
  */
 import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../../../../src/city/sports.ts'
-import { CLAY_PITCHES } from '../fixes.ts'
 import { pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, _given: Given): void {
+export function pass(s: State, given: Given): void {
+  const { fixes } = given
+  // red clay, though OSM gives no surface or another
+  const clayPitches = new Set((fixes<{ ways: number[] }[]>('clay-courts') ?? []).flatMap((c) => c.ways))
   /*
    * ---- THE SPORTS-PITCH KIT (BUGS.md #214, src/city/sports.ts, src/render/sports.ts)
    *
@@ -27,7 +29,7 @@ export function pass(s: State, _given: Given): void {
    * `venues` below is empty in practice and the enclosure test cannot fire. Widening the query invalidates
    * every cached Overpass response and every osmium cut, which is not a thing to do while a four-hour bake
    * is running. The size threshold still catches the big venues on its own: no basketball, tennis,
-   * pickleball or four-square polygon in the San Francisco cut exceeds 5,000 m², and the 21 soccer and 8
+   * pickleball or four-square polygon in the bay city cut exceeds 5,000 m², and the 21 soccer and 8
    * baseball areas that do are not drawn by the `court` part at all.
    */
   const venues = s.areaWays.filter((w) => (w.tags.leisure === 'sports_centre' || w.tags.leisure === 'stadium')
@@ -50,7 +52,7 @@ export function pass(s: State, _given: Given): void {
     const bank = tileCourts(ring, sport)
     const one = bank ? null : fitCourt(ring, sport)
     if (!bank && !one) { courtsExcluded++; continue }
-    const clay = w.tags.surface === 'clay' || CLAY_PITCHES.has(w.id)
+    const clay = w.tags.surface === 'clay' || clayPitches.has(w.id)
     for (const fit of bank ?? [one!]) s.sportsCourts.push({
       sport: fit.sport, x: Math.round(fit.x * 100) / 100, z: Math.round(fit.z * 100) / 100,
       heading: Math.round(fit.heading * 10000) / 10000,

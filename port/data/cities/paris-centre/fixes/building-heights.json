@@ -1,0 +1,7 @@
+{
+  "_": "Heights (m) of untagged buildings whose guess from the neighbours is badly wrong, by OSM way. Read off aerials.",
+  "list": [
+    {"way":72055805,"height":6,"why":"The Boulogne tennis club by the A13 (48.8479, 2.2297, owner 2026-11-04): two low sheds guessed at 28 m. The long white hall along the courts' east end."},
+    {"way":72056047,"height":4.5,"why":"The Boulogne tennis club by the A13 (48.8479, 2.2297, owner 2026-11-04): two low sheds guessed at 28 m. The grey shed at the loop's east end."}
+  ]
+}

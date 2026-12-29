@@ -1,1 +1,1 @@
-{"extends": "split-standard", "data": "san-francisco", "params": {"city": {"map": "sf-mini", "without": ["usgs-lidar"]}}}
+{"extends": "split-san-francisco", "params": {"city": {"map": "sf-mini", "without": ["usgs-lidar"], "ponds": ""}}}

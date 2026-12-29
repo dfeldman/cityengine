@@ -591,20 +591,10 @@ const n = import(s)
         self.assertEqual(packages.Packages(self.store, self.repo + "/tree").find(["top"]), {"top": "1.0.0"})
 
 
-# what is left of the old bake and still knows a city (plans/bake-refactor/SPLIT.md, cut F): a file leaves this list with its last name
+# what still knows a city: the old bake as one step, until both cities have been baked without it; and the one file through which the
+# passes reach modules of tools/ and src/ that have a city in their names (plans/bake-refactor/SPLIT.md, cut F)
 OLD_BAKE = """
-steps/old-bake/bake.ts lib/bake/building-tags.ts lib/bake/coastline.ts lib/bake/fixes.ts lib/bake/hand-files.ts lib/bake/osm-fetch.ts
-lib/bake/sizes.ts lib/bake/street-fit.ts lib/bake/street-tags.ts lib/bake/city/areas.ts lib/bake/city/bare-earth.ts lib/bake/city/bridge-ends.ts
-lib/bake/city/bridge-models.ts lib/bake/city/bridge-outlines.ts lib/bake/city/bridgeheads.ts lib/bake/city/bridges.ts
-lib/bake/city/building-outlines.ts lib/bake/city/building-records.ts lib/bake/city/buildings-checked.ts lib/bake/city/buildings-finished.ts
-lib/bake/city/buildings.ts lib/bake/city/coarse-ground.ts lib/bake/city/covers.ts lib/bake/city/datum.ts lib/bake/city/deck-clearance.ts
-lib/bake/city/fine-tiles.ts lib/bake/city/fringe.ts lib/bake/city/furniture.ts lib/bake/city/gardens.ts lib/bake/city/ground-model.ts
-lib/bake/city/junctions.ts lib/bake/city/laid-walks.ts lib/bake/city/last-edits.ts lib/bake/city/lidar.ts lib/bake/city/lower-quays.ts
-lib/bake/city/multilevel.ts lib/bake/city/osm.ts lib/bake/city/overpasses.ts lib/bake/city/package.ts lib/bake/city/quay-detail.ts
-lib/bake/city/rail-levels.ts lib/bake/city/rails.ts lib/bake/city/relations.ts lib/bake/city/relief.ts lib/bake/city/river-band.ts
-lib/bake/city/sea-walks.ts lib/bake/city/sports-grounds.ts lib/bake/city/start.ts lib/bake/city/street-heights.ts lib/bake/city/street-widths.ts
-lib/bake/city/streets.ts lib/bake/city/surface-ways.ts lib/bake/city/survey.ts lib/bake/city/trees.ts lib/bake/city/trench-walls.ts
-lib/bake/city/tunnels.ts lib/bake/city/walls.ts lib/bake/city/water-beds.ts lib/bake/city/water-levels.ts lib/bake/city/ways.ts
+steps/old-bake/bake.ts lib/bake/old-tools.ts
 """.split()
 
 

@@ -1,51 +1,13 @@
 /**
- * Finishes the buildings: one inside another set back, public ones in their dress, floating slabs and raised outlines brought to the
- * ground. Changes the list of buildings.
+ * Gives parts that hang in the air to the building they hang inside, and puts down raised buildings with nothing under them.
  *
- * Takes: proj, kept, recordOf, buildings, audit, raisedOutlines.
+ * Takes: buildings, raisedOutlines.
  */
-import { cutArcadeStrips } from '../../../../src/city/arcade-cut.ts'
-import { insetNested } from '../../../../src/city/nesting.ts'
 import { type PackedBuilding, unpackPoints } from '../../../../src/city/package.ts'
 import { pointInRing } from '../rings.ts'
 import type { Given, State } from './state.ts'
 
-export function pass(s: State, given: Given): void {
-  const { spec } = given
-  /*
-   * The road and pavement polygons used to be unioned here, offline, with a polygon clipper. That produced
-   * exactly the right shapes and failed on roughly one tile in six — and a failed tile is a street with no
-   * road surface in it. The renderer now paints the same result as ordered layers instead
-   * (`src/render/city.ts`), which cannot fail, so the bake no longer computes them.
-   */
-
-  // a building mapped inside another pulled in a hand's width, so their shared walls stop z-fighting — here,
-  // over the whole city: per streamed tile the pair were often in different tiles and never met (BUGS.md #24)
-  // the audit trail, grouped by rule so a systematically wrong style is one sort away (docs/BUILDINGS.md)
-  const byRule = new Map<string, number>()
-  for (const row of s.audit) { const r = row.split(',')[7]; byRule.set(r, (byRule.get(r) ?? 0) + 1) }
-  console.log(`  ${s.audit.length} buildings classified by ${byRule.size} rules`)
-
-  const nested = insetNested(s.buildings)
-  s.buildings.length = 0
-  for (const b of nested) s.buildings.push(b)
-  /*
-   * APUR'S PUBLIC BUILDINGS OF THE OLD CITY (its `b_ee`), whatever OSM calls them: most of a government quarter is `building=yes`, and
-   * had shops, balconies and shutters. No shops, which is what asks for the government's front (city/facade.ts); and the old hôtels
-   * among them in stone, not in the Marais's plaster and shutters.
-   */
-  if (s.recordOf && spec.region === 'paris') {
-    let dressed = 0
-    for (const b of s.buildings) {
-      if ((b.minHeight ?? 0) > 2 || !/^(haussmann|marais|brick)$/.test(b.style ?? '')) continue
-      const rec = s.recordOf(unpackPoints(b.ring).map((q) => s.proj.toLatLon(q))) as { use?: string; construction?: string } | null
-      if (rec?.use !== 'facility' || Number(rec.construction) > 5) continue
-      b.noShops = true
-      if (b.style === 'marais') b.style = 'haussmann'
-      dressed++
-    }
-    console.log(`  ${dressed} public buildings of the old city: no shops, balconies or shutters`)
-  }
+export function pass(s: State, _given: Given): void {
   /*
    * A SLAB IN THE AIR inside an outline that has parts is one of them, whatever OSM's relation says: four of the Panthéon's parapets
    * (1459134825…) are in no relation, so when its model took the outline away they stayed, hanging over the roof (owner, 2026-10-30:
@@ -108,14 +70,5 @@ export function pass(s: State, given: Given): void {
       if (!held) { delete R.b.minHeight; grounded++ }
     }
     if (grounded) console.log(`  raised buildings with nothing under them, grounded: ${grounded}`)
-  }
-  /*
-   * ARCADE CUT-BACK (owner, 2026-12-09, Rue de Rivoli): a block mapped whole from the ground AND with its raised gallery strip
-   * over the street face has the strip's footprint cut out of the outline, so the gallery is open ground under the strip and
-   * render/arcades.ts stands the strip on its arcade (city/arcade-cut.ts: the rule and its thresholds). ARCADE_CUT=0 off.
-   */
-  if (spec.region === 'paris') {
-    const ac = cutArcadeStrips(s.buildings, s.kept)
-    console.log(`  arcade cut-back: ${ac.cut} gallery strips cut out of ${ac.hosts} outlines (skipped ${JSON.stringify(ac.skipped)})`)
   }
 }
