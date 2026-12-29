@@ -83,9 +83,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - [?] Keys Z, N, Backspace, ?: built, never pressed in a test | S | D
 - [O] Captions from people, small riddles ("finds"), food carts, a prettier map: wanted? | L | LN, OL H10
 
-## 3. Surfaces: plazas, holes, decks, tunnels (10)
+## 3. Surfaces: plazas, holes, decks, tunnels (9)
 - Streets that cross a square stand up to .9 m over it (Civic Center, Ghirardelli, Concorde): lower them in geo/grade.hpp first | M | SF
-- Three terrains disagree by up to .7 m beside streets: people and wheels off the drawn paving (geo/city_state.hpp:420, :458) | M | SF
 - Large squares by hand as polygons with a level (Concorde); count only areas that have a plane | M | SF
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
 - Decks, steps 2 to 5: model walks, free rider, deck caps, people and props ask the one query | L | SF

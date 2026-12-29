@@ -4,7 +4,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. `geo/sur
 ## Who answers "how high is it at x, z" today
 | Who asks | Answer comes from | Knows decks and tunnels? |
 |---|---|---|
-| everything that is drawn (ground, pavement, houses, props) | `City::terrain` -> `Terrain::heightAt` (geo/terrain.hpp:191), hooks set in geo/city_state.hpp:415-460 | no; decks are drawn by city_bridges.hpp and foot_bridges.hpp on the street's own heights |
+| everything that is drawn (ground, pavement, houses, props) | `City::terrain` -> `Terrain::heightAt` (geo/terrain.hpp:191), hooks set in geo/ground_rules.hpp | no; decks are drawn by city_bridges.hpp and foot_bridges.hpp on the street's own heights |
 | the rider on the map's streets | geo/ride/frame.hpp:211-216: the ride edge's heights, else `rideCity`'s terrain (geo/city_data.hpp:225) | yes, by the edge |
 | the free rider and his wheels | `CityFreeWorld::ground` (geo/ride/free_world.hpp:191): tubes, then streets, the terrain, roof parks, model levels (model_walks.hpp) | yes, five rules in a row |
 | camera | `floorAt`, `hard` in free_world.hpp, asked from geo/ride/free_rider.hpp:108-135 | yes |
@@ -15,7 +15,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. `geo/sur
 | traced shadows, rain, leaves | the drawn meshes as a raster, `TraceGrid::ground(x, z, nearY)` (geo/trace_grid.hpp:610) | the top and one cover |
 
 ### Where they disagree
-- There are THREE terrains (`City` drawn, `rideCity`, `buildCity`). `square_smooth.hpp` is set only on the drawn one (city_state.hpp:420): beside streets the paving is drawn up to .7 m off the ground that people, scooters and wheels stand on. The river clamp (city_state.hpp:458) is likewise only on the drawn one. The plaza hook is set on all of them.
+- (ended) There are three terrains (`City` drawn, `rideCity`, `buildCity`: each has its own thread and caches), with ONE set of rules: `GroundRules::setup` (geo/ground_rules.hpp) sets every hook, for all of them. A new hook goes there, nowhere else. tests/terrain_same_test.cpp fails at the first difference (it was up to 1.09 m on paving, 10 m under rivers). What a rule needs of a tile's areas is worked out once by the reader (`TileData::paving`, paving.hpp) and shared, since the two small cities keep no areas.
 - A street's height exists three times: the edge's own, the corridor's level (grade.hpp), the bare ground. `free_world.hpp:200-206` chooses between them by distance (DECK_GAP).
 - Steps up differ: STEP_STREET, GROUND_STEP (free_world.hpp), STEP_UP (trace_grid.hpp:608), STEP (surfaces.hpp).
 - Thickness and headroom are constants in each file: DECK_THICK .5 for the camera, TUNNEL_HIGH 4.2, the drawn tubes in tunnels.hpp and sf_tunnels.hpp.
@@ -43,7 +43,7 @@ Areas with 4 m2 or more of bumps (`square_humps`, both cities whole), off -> on:
 Rides (`free_rider_test ride <city> 1 1`, hands off, 1 min, .3 km): the same line off and on in both cities, no falls, bumps or walls. One seed; not checked that its way crosses a fitted plaza.
 Pictures off / on, eight places (Concorde, Vosges, Republique, a lawn by the Champs-Elysees; Union Square, Civic Center, Ferry Building, Portsmouth Square), small: nearly alike. The bent raised band in the paving before the Ferry Building is there in both, slightly changed; Civic Center's kerbside strip a little cleaner. Nothing clearly better, nothing clearly worse.
 Next: (1) count only areas that have a plane, so that relief does not hide the result; (2) streets inside a plaza; (3) large squares such as Concorde by hand, as polygons with a level.
-Traps met: ground written by hand is not in the baked posts (terrainTweaks: left alone; dry land over the sea: tiles.py DRY); a half plane cut of a concave ring needs a real clip, or its bridging edges count as border; a neighbour beyond a wall must not take part in the blend; the smooth-square offset is only on the drawn terrain.
+Traps met: ground written by hand is not in the baked posts (terrainTweaks: left alone; dry land over the sea: tiles.py DRY); a half plane cut of a concave ring needs a real clip, or its bridging edges count as border; a neighbour beyond a wall must not take part in the blend; a change of levels must say where it is (`Terrain::changed`), or every smoothed square is worked out again.
 
 ## Moving the other kinds over
 **Holes** (3 steps). 1: `cutsGround` in `ground_conform.hpp`, beside `bore_cut.hpp` `mesh`, drops the bare ground's triangles inside the ring. 2: `CityFreeWorld::ground` asks `at` before the terrain, so that a wheel may fall to the floor; a rail or `barred` round the rim first, or hands-off riders fall in. 3: remove the hole's `pit` from terrainTweaks. Traps: three terrains; a cut edge needs a wall down to the floor, or one sees under the city; the trace grid must be opened too or the hole stays black; the inverted pyramid has glass over it: closed for wheels, open for the eye.
