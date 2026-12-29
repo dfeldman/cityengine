@@ -1,0 +1,13 @@
+{
+ "_": "People and animals: the scanned walkers, the bodies avatarkit makes (crowd, rider), the zoo.",
+ "files": [
+  {"name": "walkers", "path": "port/assets/people/cast.bin", "pack": "shared", "by": ["cast_port.cpp"]},
+  {"name": "walker-pictures", "path": ["port/assets/people/p*_c.jpg", "port/assets/people/p*_a.jpg"], "pack": "shared", "by": ["cast_port.cpp"]},
+  {"name": "body", "path": ["kits/avatarkit/src/body/mhbase.json", "kits/avatarkit/public/mh/index.json", "kits/avatarkit/public/mh/modifiers.json", "kits/avatarkit/public/mh/anim/ual.json"], "pack": "shared", "by": ["assets.hpp", "anim.hpp", "kits_linux.cpp"]},
+  {"name": "body-shapes", "rule": "mh-targets", "index": "kits/avatarkit/public/mh/modifiers.json", "pack": "shared", "by": ["assets.hpp"]},
+  {"name": "clothes", "rule": "mh-proxies", "index": "kits/avatarkit/public/mh/index.json", "pack": "shared", "by": ["assets.hpp"]},
+  {"name": "rider-pictures", "rule": "mh-pictures", "index": "kits/avatarkit/public/mh/index.json", "wardrobe": ["port/geo/avatarkit/spec.hpp", "port/godot/src/crowd_bake.cpp"], "pack": "shared", "by": ["crowd_bake.cpp"],
+   "why": "skin, eyes, hair and the clothes the wardrobe in the source names; the small .lo picture on a phone, the full one else"},
+  {"name": "zoo", "images": true, "path": "public/models/common/*.glb", "not": ["dog-*"], "pack": "shared", "by": ["zoo_port.cpp", "zoo_species.hpp"]}
+ ]
+}

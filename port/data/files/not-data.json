@@ -1,0 +1,21 @@
+{
+ "_": "Paths in the sources that are not game data: written by the game, or a part of its own machinery. files.py check knows them by the literal and its file.",
+ "literals": [
+  {"literal": "kits/assetkit", "by": ["datafs.hpp"], "why": "where the kits' keys lead"},
+  {"literal": "kits/avatarkit", "by": ["datafs.hpp"], "why": "where the kits' keys lead"},
+  {"literal": "manifest.json", "by": ["datafs.hpp"], "why": "the table inside a pack, not a file of the game"},
+  {"literal": "/args.txt", "by": ["app.cpp"], "why": "developer: arguments sent to a phone"},
+  {"literal": "/public/cities", "by": ["app.cpp"], "why": "asks whether the repo lies there"},
+  {"literal": "/port/build/map-shots/", "by": ["map_test.cpp"], "why": "written by a test"},
+  {"literal": "http://127.0.0.1:8765/index.json", "by": ["packs.cpp"], "why": "the packs' own list"},
+  {"literal": "/settings.json", "by": ["settings.cpp"], "why": "the player's settings, written by the game"},
+  {"literal": "/usr/share/glvnd/egl_vendor.d/10_nvidia.json", "by": ["platform_linux.cpp"], "why": "the system's"},
+  {"literal": "data/", "by": ["platform_web.cpp"], "why": "the site's folder for all keys"},
+  {"literal": "/v3/", "by": ["platform_web.cpp"], "why": "tells tiles from other files"},
+  {"literal": "/shaders.txt", "by": ["shaders.inl"], "why": "written for the shader tools"},
+  {"literal": "nnnnn.tex", "by": ["surf_pack.hpp"], "why": "names of packed surfaces in the cache (web-textures)"},
+  {"literal": "ccccc.tex", "by": ["surf_pack.hpp"], "why": "names of packed surfaces in the cache (web-textures)"},
+  {"literal": "/Users/dfeldman/avatarkit/src/body/mhbase.json", "by": ["assets.hpp"], "why": "developer's default, replaced by the kit's key"},
+  {"literal": "/public/", "by": ["upper_ground.hpp"], "why": "cuts the repo off a path"}
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "_": "Statues, fountains, vases, cemeteries, flags. A model goes only where a list of the city places it.",
+ "files": [
+  {"name": "model-lists", "path": ["port/assets/statue-models.json", "port/assets/statue-models-sf.json", "port/assets/statue-models-paris.json", "port/assets/statue-models-generic.json"], "pack": "shared", "when": "start", "by": ["statues_port.cpp"]},
+  {"name": "statue-lists", "rule": "statue-lists", "pack": "city", "when": "start", "by": ["statues_port.cpp"]},
+  {"name": "models", "images": true, "rule": "statues", "pack": "city", "level": "advanced", "by": ["statues_port.cpp"]},
+  {"name": "vases", "path": "public/landmarks/versailles-vases.json", "if": "garden-vases", "pack": "city", "when": "start", "by": ["statues_port.cpp"]},
+  {"name": "fountains", "first": ["public/landmarks/{city}-fountains.json", "public/landmarks/{region}-fountains.json"], "pack": "city", "when": "start", "optional": true, "by": ["extras_port.cpp"]},
+  {"name": "fountains-generic", "first": ["public/landmarks/{city}-fountains-generic.json", "public/landmarks/{region}-fountains-generic.json"], "pack": "city", "when": "start", "optional": true, "by": ["extras_port.cpp"]},
+  {"name": "cemeteries", "first": ["public/landmarks/{city}-cemeteries.json", "public/landmarks/{region}-cemeteries.json"], "pack": "city", "when": "start", "optional": true, "by": ["cemeteries_port.cpp"]},
+  {"name": "flag-poles", "path": ["public/flags/{city}.json", "public/flags/{city}-placed.json"], "pack": "city", "optional": true, "by": ["flags_port.cpp"]},
+  {"name": "flags", "path": "port/assets/flags/atlas.png", "pack": "shared", "by": ["flags_port.h"]}
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "_": "Sound: one bank for all cities and one the profile names.",
+ "files": [
+  {"name": "shared-bank", "path": "public/sound/shared.bank", "pack": "shared", "by": ["sound_bank.hpp"]},
+  {"name": "city-bank", "path": "public/sound/{profile:sound.bank}.bank", "pack": "city", "by": ["sound_bank.hpp"]},
+  {"name": "zones", "path": "port/tune/sound/zones.conf", "pack": "shared", "by": ["sound.cpp"]}
+ ]
+}
