@@ -1,0 +1,23 @@
+{
+ "_": "What a shop sells, by its name or its (English) tag on the map: [pattern, trade], the first that fits (geo/words/room_names.hpp). Lower case",
+ "names": [
+  ["coffee|caf[ée]|espresso|roast|\\btea\\b|boba", "coffee"],
+  ["diner|breakfast|pancake|grill|burger|fast_food", "diner"],
+  ["taco|taquer|burrito|mexic|cantina", "taqueria"],
+  ["dim sum|chinese|\\bwok\\b|noodle|dumpling|asian|sushi|\\bthai\\b|\\bpho\\b|ramen|japanese|vietnamese|korean", "chinese"],
+  ["pizz", "pizza"],
+  ["pharm|\\bdrugs?\\b|chemist|\\brx\\b", "pharmacy"],
+  ["liquor|\\bwine\\b|spirits|alcohol|bottle shop|beverage", "liquor"],
+  ["market|grocery|\\bdeli\\b|convenience|corner|\\bmart\\b|supermarket", "corner"],
+  ["laund|washeteria|\\bwash\\b|cleaners|dry_cleaning", "laundromat"],
+  ["baker|bagel|donut|pastry|patisserie|confectionery", "bakery"],
+  ["\\bbar\\b|\\bpub\\b|tavern|saloon|brew|lounge", "bar"],
+  ["\\bbooks?\\b|comic|records|stationery", "books"],
+  ["galler|art space|\\bart\\b|antiq", "gallery"],
+  ["smoke|tobacco|\\bvape\\b|cigar|head shop", "smoke"],
+  ["optic|eyewear|vision|optometr|spectacle", "optician"],
+  ["realty|real estate|\\bbank\\b|insurance|\\blaw\\b|attorney|accountant|\\btax\\b|estate_agent|office|credit union", "office"],
+  ["restaurant|kitchen|bistro|cuisine", "diner"],
+  ["outfitter|shoes|jewel|clothes|boutique|fashion", "boutique"]
+ ]
+}

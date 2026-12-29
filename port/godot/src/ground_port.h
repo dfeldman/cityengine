@@ -423,6 +423,7 @@ struct GroundBuilder {
   std::mutex placesMu; std::vector<LmPlace> lmPlaces;
   geo::murals::Out pendingMurals;   // murals.hpp, handed over as the ivy is
   geo::MeshBuilder pendingIvy;  // building-ivy.ts: the tile's ivy, built by the buildings loop (city_buildings.hpp env.ivyOut) just before tile() on the same worker; tile() turns it into the part "ivy:<key>"
+  std::string magazines, magazinesRound;   // the pages in the kiosks' racks (pictures.json)
   affiches::Page affichePage; const geo::CityData* afficheCd = nullptr; std::string afficheSet; std::atomic<long> afficheFaces{0};  // the region's page of street ads; empty: none
   MosaicsBuilder mosaicsB;  // street-mosaics.ts: the tiled tricolore / cocarde inlays in the Paris pavement: mosaics_port.cpp
   FlagsBuilder flagsB;  // flags.ts: the poles' flags (the city's flagpoles JSON): flags_port.cpp
@@ -460,6 +461,7 @@ struct GroundBuilder {
     try { entertainers.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("entertainers: ") + e.what()); }
     try { signs.init(cd, *city, root_); } catch (const std::exception& e) { UtilityFunctions::printerr(String("signs: ") + e.what()); }
     try { quick.init(cd, *city); } catch (const std::exception& e) { UtilityFunctions::printerr(String("quickmarks: ") + e.what()); }
+    magazines = cd.profile->words->pictures.magazines; magazinesRound = cd.profile->words->pictures.magazinesRound;
     afficheCd = &cd; if (gq::cfg().affiches) try { if (afficheSet = cd.profile->words->pictures.posters; afficheSet.empty()) throw std::runtime_error("the language names no posters");
       affichePage.load(cd.root, afficheSet);
       affichePage.plan.of(*cd.profile);
@@ -933,7 +935,7 @@ struct GroundBuilder {
         affiches::furniture(affichePage, geo::affichesOf(F.furniture), ground, am); geo::AFFICHES.erase(&F.furniture);
         if (const geo::TileData* td = afficheCd->tileAt(key)) for (const geo::PackedFurniture& f : td->furniture) if (f.kind == "column") affiches::column(affichePage, f.x, f.z, ground, am);
         for (const bool lit : {true, false}) if (const geo::MeshBuilder& mb = lit ? am.lit : am.paper; !mb.indices.empty()) { Part ap; ap.name = std::string("affiches:") + key; ap.mat = lit ? "affiche:lit" : "affiche:paper"; ap.d = pack(mb, false); out.parts.push_back(std::move(ap)); }
-        if (!am.kiosk.indices.empty()) { Part kp; kp.name = "kiosk:" + key; kp.mat = "affiche:kiosk"; kp.d = pack(am.kiosk, false); out.parts.push_back(std::move(kp)); need(out, "kiosk", std::string("/public/affiches/kiosk") + (am.round ? "-round" : "") + (gq::cfg().mobile || !gq::cfg().litter ? "-lo.webp" : ".webp"), true); }   // (LOW, phones, the web: the small page)
+        if (!am.kiosk.indices.empty()) { Part kp; kp.name = "kiosk:" + key; kp.mat = "affiche:kiosk"; kp.d = pack(am.kiosk, false); out.parts.push_back(std::move(kp)); need(out, "kiosk", "/public/affiches/" + (am.round ? magazinesRound : magazines) + (gq::cfg().mobile || !gq::cfg().litter ? "-lo.webp" : ".webp"), true); }   // (LOW, phones, the web: the small page)
         if (am.faces) { need(out, "affiches", "/public/affiches/" + afficheSet + ".webp", true); afficheFaces += am.faces; }
       }
       if (!furnErr.empty()) out.error += " furniture " + key + ": " + furnErr;

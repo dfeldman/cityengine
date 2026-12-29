@@ -1,5 +1,5 @@
 {
- "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each",
+ "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each; chalk: the board on the pavement, [dish, price]",
  "open": "OPEN",
  "openWidth": 0.27,
  "prices": [
@@ -43,5 +43,70 @@
    "Yard sale",
    "Sunday"
   ]
- ]
+ ],
+ "chalk": {
+  "today": "Today's special",
+  "deal": "Lunch deal",
+  "cellar": "The cellar",
+  "meals": [
+   [
+    "Clam chowder",
+    "$9"
+   ],
+   [
+    "Roast chicken",
+    "$18"
+   ],
+   [
+    "Crab roll",
+    "$22"
+   ],
+   [
+    "Burger, fries",
+    "$16"
+   ]
+  ],
+  "asian": [
+   [
+    "Noodle soup",
+    "$14"
+   ],
+   [
+    "Pork dumplings",
+    "$11"
+   ],
+   [
+    "Fried rice",
+    "$13"
+   ]
+  ],
+  "cafe": [
+   [
+    "Soup, half sandwich",
+    "$12"
+   ],
+   [
+    "Avocado toast",
+    "$11"
+   ],
+   [
+    "Pie of the day",
+    "$7"
+   ]
+  ],
+  "wine": [
+   [
+    "By the glass",
+    "$9"
+   ],
+   [
+    "New this month",
+    "$18"
+   ],
+   [
+    "Case of six",
+    "$96"
+   ]
+  ]
+ }
 }

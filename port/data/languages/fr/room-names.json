@@ -1,0 +1,24 @@
+{
+ "_": "What a shop sells, by its name or its (English) tag on the map: [pattern, trade], the first that fits (geo/words/room_names.hpp). Lower case",
+ "names": [
+  ["boulang|bakery|\\bpain\\b|fournil|baguette|^paul$", "boulangerie"],
+  ["p[âa]tiss|chocolat|macaron|confis|pastry|confectionery", "patisserie"],
+  ["bar[- ]tabac|\\bzinc\\b", "cafe-zinc"],
+  ["\\btabac\\b|tobacco|newsagent|\\bpmu\\b|\\bpresse\\b|maison de la presse", "tabac"],
+  ["pharma|chemist", "pharmacie"],
+  ["opti(que|cien|cian)|lunet|krys|afflelou", "opticien"],
+  ["coffee|espresso|torr[ée]fact|roaster|\\bbarista", "coffee-shop"],
+  ["cavist|\\bcaves?\\b|\\bvins?\\b|\\bwine\\b|nicolas|alcohol|spirits|whisk|champagne", "caviste"],
+  ["fleuris|\\bfleurs?\\b|florist", "fleuriste"],
+  ["salon de th|\\btea\\b|\\bth[ée]\\b", "salon-the"],
+  ["galer|galler|antiq", "galerie"],
+  ["librair|\\blivres?\\b|\\bbooks?\\b|bouquin|papeter|stationery", "librairie"],
+  ["sushi|japon|ramen|\\bpho\\b|chinois|chinese|\\bthai\\b|vi[eê]t|\\bwok\\b|asia|cor[ée]e|korea|noodle|japanese|vietnamese", "asian"],
+  ["[ée]picer|fromag|primeur|boucher|traiteur|\\bdeli\\b|cheese|butcher|greengrocer|supermarket|convenience|franprix|monop|carrefour", "epicerie"],
+  ["caf[ée]|\\bbar\\b|\\bpub\\b", "cafe"],
+  ["bistr|brasser|cr[êe]per|bouillon", "bistrot"],
+  ["restaurant|pizz|trattoria|cuisine|\\btable\\b|gastro|grill|fast_food|burger", "restaurant"],
+  ["agence|immobili|\\bbanque\\b|assurance|cabinet|notaire|avocat|bureau|estate_agent|\\bbank\\b|insurance|office", "office"],
+  ["\\bmode\\b|chaussure|boutique|clothes|shoes|fashion|bijou|jewel|maroquin|\\bbags?\\b|horlog|watch", "mode"]
+ ]
+}

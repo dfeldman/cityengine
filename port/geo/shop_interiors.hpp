@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 #include "shop_rooms.hpp"
+#include "words/thing_words.hpp"
 
 namespace geo {
 namespace shop_interiors {
@@ -95,36 +96,20 @@ inline std::wstring foldLower(const std::string& s) {
   }
   return o;
 }
-struct Word { std::wregex re; std::string trade; };
+using Word = words::RoomName;
 inline Word W(const wchar_t* pat, const char* trade) { return {std::wregex(pat, std::regex::ECMAScript), trade}; }
-inline const std::vector<Word>& words(Region r) {
-  static const std::vector<Word> frenchSet = {
-    W(LR"(boulang|bakery|\bpain\b|fournil|baguette|^paul$)", "boulangerie"), W(LR"(p[âa]tiss|chocolat|macaron|confis|pastry|confectionery)", "patisserie"),
-    W(LR"(bar[- ]tabac|\bzinc\b)", "cafe-zinc"), W(LR"(\btabac\b|tobacco|newsagent|\bpmu\b|\bpresse\b|maison de la presse)", "tabac"),
-    W(LR"(pharma|chemist)", "pharmacie"), W(LR"(opti(que|cien|cian)|lunet|krys|afflelou)", "opticien"),
-    W(LR"(coffee|espresso|torr[ée]fact|roaster|\bbarista)", "coffee-shop"), W(LR"(cavist|\bcaves?\b|\bvins?\b|\bwine\b|nicolas|alcohol|spirits|whisk|champagne)", "caviste"),
-    W(LR"(fleuris|\bfleurs?\b|florist)", "fleuriste"), W(LR"(salon de th|\btea\b|\bth[ée]\b)", "salon-the"), W(LR"(galer|galler|antiq)", "galerie"),
-    W(LR"(librair|\blivres?\b|\bbooks?\b|bouquin|papeter|stationery)", "librairie"),
-    W(LR"(sushi|japon|ramen|\bpho\b|chinois|chinese|\bthai\b|vi[eê]t|\bwok\b|asia|cor[ée]e|korea|noodle|japanese|vietnamese)", "asian"),
-    W(LR"([ée]picer|fromag|primeur|boucher|traiteur|\bdeli\b|cheese|butcher|greengrocer|supermarket|convenience|franprix|monop|carrefour)", "epicerie"),
-    W(LR"(caf[ée]|\bbar\b|\bpub\b)", "cafe"), W(LR"(bistr|brasser|cr[êe]per|bouillon)", "bistrot"),
-    W(LR"(restaurant|pizz|trattoria|cuisine|\btable\b|gastro|grill|fast_food|burger)", "restaurant"),
-    W(LR"(agence|immobili|\bbanque\b|assurance|cabinet|notaire|avocat|bureau|estate_agent|\bbank\b|insurance|office)", "office"),
-    W(LR"(\bmode\b|chaussure|boutique|clothes|shoes|fashion|bijou|jewel|maroquin|\bbags?\b|horlog|watch)", "mode"),
-  };
-  static const std::vector<Word> americanSet = {
-    W(LR"(coffee|caf[ée]|espresso|roast|\btea\b|boba)", "coffee"), W(LR"(diner|breakfast|pancake|grill|burger|fast_food)", "diner"),
-    W(LR"(taco|taquer|burrito|mexic|cantina)", "taqueria"), W(LR"(dim sum|chinese|\bwok\b|noodle|dumpling|asian|sushi|\bthai\b|\bpho\b|ramen|japanese|vietnamese|korean)", "chinese"),
-    W(LR"(pizz)", "pizza"), W(LR"(pharm|\bdrugs?\b|chemist|\brx\b)", "pharmacy"),
-    W(LR"(liquor|\bwine\b|spirits|alcohol|bottle shop|beverage)", "liquor"), W(LR"(market|grocery|\bdeli\b|convenience|corner|\bmart\b|supermarket)", "corner"), W(LR"(laund|washeteria|\bwash\b|cleaners|dry_cleaning)", "laundromat"),
-    W(LR"(baker|bagel|donut|pastry|patisserie|confectionery)", "bakery"), W(LR"(\bbar\b|\bpub\b|tavern|saloon|brew|lounge)", "bar"),
-    W(LR"(\bbooks?\b|comic|records|stationery)", "books"), W(LR"(galler|art space|\bart\b|antiq)", "gallery"),
-    W(LR"(smoke|tobacco|\bvape\b|cigar|head shop)", "smoke"), W(LR"(optic|eyewear|vision|optometr|spectacle)", "optician"),
-    W(LR"(realty|real estate|\bbank\b|insurance|\blaw\b|attorney|accountant|\btax\b|estate_agent|office|credit union)", "office"),
-    W(LR"(restaurant|kitchen|bistro|cuisine)", "diner"), W(LR"(outfitter|shoes|jewel|clothes|boutique|fashion)", "boutique"),
-  };
-  return r == Region::French ? frenchSet : americanSet;
+/** a language's trade in a set of rooms that calls it otherwise: French signs over American rooms, and the other way round */
+inline std::string likeOf(Region r, const std::string& trade) {
+  static const std::vector<std::array<const char*, 2>> pairs{   // {french set, american set}: the first that fits
+    {"boulangerie", "bakery"}, {"patisserie", "bakery"}, {"cafe", "coffee"}, {"cafe-zinc", "coffee"}, {"coffee-shop", "coffee"}, {"salon-the", "coffee"}, {"tabac", "smoke"}, {"pharmacie", "pharmacy"},
+    {"opticien", "optician"}, {"caviste", "liquor"}, {"galerie", "gallery"}, {"librairie", "books"}, {"asian", "chinese"}, {"epicerie", "corner"}, {"bistrot", "diner"}, {"restaurant", "diner"},
+    {"mode", "boutique"}, {"fleuriste", "boutique"}, {"restaurant", "taqueria"}, {"restaurant", "pizza"}, {"cafe", "bar"}, {"boutique", "laundromat"}};
+  if (indexOf(r, trade) >= 0) return trade;
+  for (const auto& p : pairs) if (trade == p[r == Region::French]) return p[r != Region::French];
+  return trade;
 }
+/** the patterns of the language spoken there, whichever set of rooms the city has */
+inline const std::vector<Word>& names() { return words::spoken().load()->rooms; }
 }  // namespace detail
 
 /** the variants of a trade that comes in several rooms: a named shop picks one by its name (:68) */
@@ -149,10 +134,11 @@ inline int tradeOf(Region r, const std::string& name, const std::string& tag = "
   for (const std::string* s : {&tag, &name}) {
     if (s->empty()) continue;
     const std::wstring w = detail::foldLower(*s);
-    for (const detail::Word& wd : detail::words(r)) {
+    for (const detail::Word& wd : detail::names()) {
       if (!std::regex_search(w, wd.re)) continue;
-      const std::vector<std::string>* v = variantsOf(r, wd.trade);
-      if (!v) return indexOf(r, wd.trade);
+      const std::string trade = detail::likeOf(r, wd.trade);
+      const std::vector<std::string>* v = variantsOf(r, trade);
+      if (!v) return indexOf(r, trade);
       int32_t h = 0;  // for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) | 0  (a code point's first UTF-16 unit)
       for (wchar_t cp : detail::decode(name)) {
         uint32_t u = (uint32_t)cp;
@@ -216,7 +202,7 @@ inline std::string kindSaid(Region r, const std::string& said, const std::string
   if (said.empty()) return other;
   const std::wstring w = detail::foldLower(said); for (const detail::Word& q : first) if (std::regex_search(w, q.re) && roomsOf((int)r, q.trade).second > 0) return q.trade;
   const int t = tradeOf(r, said); if (t < 0) return other;
-  for (const auto& kv : detail::words(r)) if (std::regex_search(w, kv.re)) { const std::string k = kindNamed(r, kv.trade, said); if (!k.empty()) return k; const auto& o = kindsOf(r, kv.trade); for (const KindOdds& q : o) if (roomsOf((int)r, q.kind).second > 0) return q.kind; break; }
+  for (const auto& kv : detail::names()) if (std::regex_search(w, kv.re)) { const std::string like = detail::likeOf(r, kv.trade), k = kindNamed(r, like, said); if (!k.empty()) return k; const auto& o = kindsOf(r, like); for (const KindOdds& q : o) if (roomsOf((int)r, q.kind).second > 0) return q.kind; break; }
   return other;
 }
 inline uint32_t mix32(uint32_t h) { h ^= h >> 16; h *= 2246822519u; h ^= h >> 13; h *= 3266489917u; return h ^ (h >> 16); }

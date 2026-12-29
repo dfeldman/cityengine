@@ -13,6 +13,7 @@
 #include "shop_labels.hpp"
 #include "shop_names.hpp"
 #include "street_words.hpp"
+#include "thing_words.hpp"
 
 namespace geo {
 namespace words {
@@ -21,7 +22,7 @@ namespace words {
 struct Writing { bool upright = false; std::string script = "latin"; };
 
 /** which sets of pictures have the words in them (pictures.json); empty: none */
-struct Pictures { std::string posters, boards, graffiti, vans; };
+struct Pictures { std::string posters, boards, graffiti, vans, magazines, magazinesRound; };
 
 struct Words {
   std::string language;                                  // to show and to log, not to compare
@@ -35,6 +36,7 @@ struct Words {
   WindowWords window;
   VehicleWords vehicles;
   StreetWords streets;
+  ThingWords things;
   Shouts shouts;
   Pictures pictures;
 };
@@ -54,10 +56,13 @@ inline Words parse(const Json& j) {
   parse(w.window, j["windowWords"]);
   parse(w.vehicles, j["vehicleWords"]);
   parse(w.streets, j["streetWords"]);
+  parse(w.things, j["thingWords"]);
+  parse(w.things.rooms, j["roomNames"]);
   parse(w.shouts, j["shouts"]);
   const Json& p = j["pictures"];
   take(p, "posters", w.pictures.posters); take(p, "boards", w.pictures.boards);
   take(p, "graffiti", w.pictures.graffiti); take(p, "vans", w.pictures.vans);
+  take(p, "magazines", w.pictures.magazines); take(p, "magazinesRound", w.pictures.magazinesRound);
   return w;
 }
 
@@ -89,6 +94,7 @@ inline WordsPtr load(const std::string& root, const std::string& city) {
   WordsPtr w = std::make_shared<const Words>(read(root, city));
   heldPath = path;
   held = w;
+  speak(w->things);
   return w;
 }
 

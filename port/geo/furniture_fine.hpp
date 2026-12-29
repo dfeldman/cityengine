@@ -3,6 +3,7 @@
 // 6,000 for larger things) and far (300 or fewer). Frame: the foot at the origin, +z ahead, x across. Drawn by godot/src/furniture_port.h with shaders/furniture.gdshaderinc. Picture: tests/furniture_view.cpp
 #pragma once
 #include <algorithm>
+#include "words/thing_words.hpp"
 #include "furniture_marks.hpp"
 #include "moto_mesh.hpp"
 

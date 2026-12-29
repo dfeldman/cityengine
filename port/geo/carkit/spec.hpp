@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "../jsnum.hpp"
+#include "../words/thing_words.hpp"
 
 namespace geo {
 namespace carkit {
@@ -265,13 +266,13 @@ inline CarSpec applyLivery(const CarSpec& spec, const std::string& livery) {
     s.paint2 = {0.0, 0.6, 0.5};
     s.beltHeight = jsMin(s.beltHeight, s.height * 0.29);
     s.noseHeight = jsMin(s.noseHeight, s.beltHeight);
-  } else if (livery == "police") { s.paint = {0.08, 0.08, 0.1}; s.paint2 = {0.92, 0.92, 0.92}; textOr("POLICE"); }
-  else if (livery == "police-fr") { s.paint = {0.95, 0.95, 0.96}; s.paint2 = {0.95, 0.95, 0.96}; textOr("POLICE"); }
-  else if (livery == "ambulance") { s.paint = {0.95, 0.95, 0.93}; s.paint2 = {0.95, 0.95, 0.93}; textOr("AMBULANCE"); }
-  else if (livery == "ambulance-fr") { s.paint = {0.96, 0.96, 0.95}; s.paint2 = {0.96, 0.96, 0.95}; textOr("SAMU"); }
-  else if (livery == "fire") { s.paint = {0.78, 0.05, 0.04}; s.paint2 = {0.78, 0.05, 0.04}; textOr("FIRE DEPT"); }
-  else if (livery == "mail") { s.paint = {0.95, 0.95, 0.94}; s.paint2 = {0.95, 0.95, 0.94}; textOr("US MAIL"); }
-  else if (livery == "mail-fr") { s.paint = {1.0, 0.8, 0.0}; s.paint2 = {1.0, 0.8, 0.0}; textOr("LA POSTE"); }
+  } else if (livery == "police") { s.paint = {0.08, 0.08, 0.1}; s.paint2 = {0.92, 0.92, 0.92}; textOr(geo::words::thing("van.police")); }
+  else if (livery == "police-fr") { s.paint = {0.95, 0.95, 0.96}; s.paint2 = {0.95, 0.95, 0.96}; textOr(geo::words::thing("van.police")); }
+  else if (livery == "ambulance") { s.paint = {0.95, 0.95, 0.93}; s.paint2 = {0.95, 0.95, 0.93}; textOr(geo::words::thing("van.ambulance")); }
+  else if (livery == "ambulance-fr") { s.paint = {0.96, 0.96, 0.95}; s.paint2 = {0.96, 0.96, 0.95}; textOr(geo::words::thing("van.rescue")); }
+  else if (livery == "fire") { s.paint = {0.78, 0.05, 0.04}; s.paint2 = {0.78, 0.05, 0.04}; textOr(geo::words::thing("van.fire")); }
+  else if (livery == "mail") { s.paint = {0.95, 0.95, 0.94}; s.paint2 = {0.95, 0.95, 0.94}; textOr(geo::words::thing("van.mail")); }
+  else if (livery == "mail-fr") { s.paint = {1.0, 0.8, 0.0}; s.paint2 = {1.0, 0.8, 0.0}; textOr(geo::words::thing("van.mail")); }
   else if (livery == "delivery") { s.paint2 = {0.95, 0.6, 0.1}; }
   else if (livery == "transit") { s.paint = {0.7, 0.71, 0.72}; s.paint2 = {0.7, 0.71, 0.72}; }
   return s;

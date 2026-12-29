@@ -59,9 +59,19 @@ int main(int argc, char** argv) {
   std::ifstream gf(gpath);
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   std::string line;
+  const auto spoken = [](const char* lang) {   // the names of a language, as its file has them
+    std::ifstream f(std::string("port/data/languages/") + lang + "/room-names.json");
+    std::string text((std::istreambuf_iterator<char>(f)), {});
+    geo::words::ThingWords t; parse(t.rooms, geo::Json::parse(text)); return t;
+  };
+  const geo::words::ThingWords french = spoken("fr"), english = spoken("en");
+  const auto regionOf = [&](const std::string& s) {   // and from now on the names are that language's
+    const bool paris = s == "paris"; geo::words::speak(paris ? french : english);
+    return paris ? si::Region::French : si::Region::American;
+  };
   long checks = 0, bad = 0, names = 0, regs = 0, eyes = 0, gated = 0, lists = 0;
   auto fail = [&](const std::string& what, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", what.c_str(), d.c_str()); };
-  auto regionOf = [](const std::string& s) { return s == "paris" ? si::Region::French : si::Region::American; };
+
   si::Registry* reg = nullptr;
   std::unique_ptr<si::Registry> regOwner;
   std::array<double, si::SHOP_N * 4> arr{};

@@ -609,14 +609,14 @@ inline BuildResult buildBody(const CarSpec& input) {
     const double signW = TAXI_DIM.signW, signH = TAXI_DIM.signH, signD = TAXI_DIM.signD;
     box(-signW * 0.4, signW * 0.4, H - 0.01, H + 0.025, roofMid - signD * 0.35, roofMid + signD * 0.35, Role::FIXED, DARK, 0.008);
     box(-signW / 2, signW / 2, H + 0.025, H + 0.025 + signH, roofMid - signD / 2, roofMid + signD / 2, Role::SIGN, SIGN_WHITE, 0.025);
-    letters("TAXI", H + 0.025 + signH * 0.12, signH * 0.76, roofMid, signD / 2, INK, signW * 0.9);
+    letters(geo::words::thing("taxi.roof"), H + 0.025 + signH * 0.12, signH * 0.76, roofMid, signD / 2, INK, signW * 0.9);
     top = H + 0.025 + signH;
     checkerBand();
   } else if (s.livery == "taxi-dark") {
     // the white TAXI PARISIEN lightbox, blue letters, and the green "for hire" lamp below its face
     const double darkW = TAXI_DIM.darkW, darkH = TAXI_DIM.darkH, darkD = TAXI_DIM.darkD;
     box(-darkW / 2, darkW / 2, H - 0.01, H + darkH, roofMid - darkD / 2, roofMid + darkD / 2, Role::SIGN, SIGN_WHITE, 0.025);
-    letters("TAXI PARISIEN", H + darkH * 0.28, darkH * 0.64, roofMid, darkD / 2, TAXI_BLUE, darkW * 0.92);
+    letters(geo::words::thing("taxi.roof"), H + darkH * 0.28, darkH * 0.64, roofMid, darkD / 2, TAXI_BLUE, darkW * 0.92);
     for (double f : {1.0, -1.0}) box(-darkW * 0.3, darkW * 0.3, H + 0.005, H + darkH * 0.22,
                                      roofMid + f * darkD / 2 - (f > 0 ? 0.005 : 0.012), roofMid + f * darkD / 2 + (f > 0 ? 0.012 : 0.005), Role::TAXI_LAMP, Rgb{0.1, 0.5, 0.2});
     top = H + darkH;
@@ -634,13 +634,13 @@ inline BuildResult buildBody(const CarSpec& input) {
         if (za > zb) box(sd * (w - 0.01), sd * (w + 0.006), sill + 0.06, beltH - ch - 0.02, zb, za, Role::PAINT2, DARK);
       }
       const double y0 = sill + 0.06 + (beltH - ch - 0.08 - sill) * 0.35;
-      if (za > zb) sideText(textOr("POLICE"), (za + zb) / 2, y0, 0.13, (za - zb) * 0.8, w + 0.006, INK);
+      if (za > zb) sideText(textOr(geo::words::thing("van.police")), (za + zb) / 2, y0, 0.13, (za - zb) * 0.8, w + 0.006, INK);
     } else {
       // Police nationale: a blue band the length of the car above the arches, a red line over it, POLICE in white
       const double y0 = R + Ra + 0.03, y1 = jsMin(y0 + 0.2, beltH - ch - 0.04);
       sideStrip(zF - noseCh, zR + tailCh, y0, y1, Role::FIXED, FR_BLUE);
       sideStrip(zF - noseCh, zR + tailCh, y1 + 0.015, y1 + 0.04, Role::FIXED, FR_RED);
-      if (za > zb) sideText(textOr("POLICE"), (za + zb) / 2, y0, y1 - y0, (za - zb) * 0.8, w + 0.012, SIGN_WHITE);
+      if (za > zb) sideText(textOr(geo::words::thing("van.police")), (za + zb) / 2, y0, y1 - y0, (za - zb) * 0.8, w + 0.012, SIGN_WHITE);
     }
     top = H + 0.13;
   } else if (s.livery == "ambulance" || s.livery == "ambulance-fr") {
@@ -659,12 +659,12 @@ inline BuildResult buildBody(const CarSpec& input) {
       const double ys = floor + 0.25;
       sideStrip(zF - noseCh, re + 0.02, ys, ys + 0.16, Role::FIXED, ink);
       for (double sd : sides) box(sd * (w + 0.025), sd * (w + 0.04), ys, ys + 0.16, zR + 0.05, re - 0.12, Role::FIXED, ink);
-      sideText(textOr("AMBULANCE"), (zR + re) / 2, ys + 0.3, jsMin(0.32, H - ys - 0.45), (re - zR) * 0.85, w + 0.04, ink);
+      sideText(textOr(geo::words::thing("van.ambulance")), (zR + re) / 2, ys + 0.3, jsMin(0.32, H - ys - 0.45), (re - zR) * 0.85, w + 0.04, ink);
     } else {
       const double y0 = (beltH + sill) / 2;
       for (double sd : sides) box(sd * (w - 0.01), sd * (w + 0.006), y0, y0 + 0.16, zR + 0.15, ws0 - 0.1, Role::FIXED, ink);
       const double zb = windows.empty() ? ws1 : windows[0].second;
-      sideText(textOr("AMBULANCE"), (zb + zR) / 2, beltH + 0.1, jsMin(0.45, H - beltH - 0.35), (zb - zR - 0.3) * 0.9, w + 0.006, ink);
+      sideText(textOr(geo::words::thing("van.ambulance")), (zb + zR) / 2, beltH + 0.1, jsMin(0.45, H - beltH - 0.35), (zb - zR - 0.3) * 0.9, w + 0.006, ink);
     }
     top = H + 0.1;
   } else if (s.livery == "mail" || s.livery == "mail-fr") {
@@ -679,7 +679,7 @@ inline BuildResult buildBody(const CarSpec& input) {
       sideStrip(zF - noseCh, zR + tailCh, y0, y0 + 0.06, Role::FIXED, STRIPE);
       sideStrip(zF - noseCh, zR + tailCh, y0 + 0.08, y0 + 0.14, Role::FIXED, FR_BLUE);
     }
-    sideText(textOr(fr ? "LA POSTE" : "US MAIL"), (zb + zR + 0.2) / 2, beltH + 0.08, jsMin(0.42, H - beltH - 0.3), (zb - zR - 0.3) * 0.9, halfW((zb + zR) / 2) + 0.004, FR_BLUE);
+    sideText(textOr(geo::words::thing("van.mail")), (zb + zR + 0.2) / 2, beltH + 0.08, jsMin(0.42, H - beltH - 0.3), (zb - zR - 0.3) * 0.9, halfW((zb + zR) / 2) + 0.004, FR_BLUE);
   }
 
   // ---- trucks: the US conventional, the European cab-over, the step van -----------------------------------  body.ts:752
@@ -742,7 +742,7 @@ inline BuildResult buildBody(const CarSpec& input) {
     // the cab's light bar: red both halves
     box(-roofW * 0.85, -0.02, cabH - 0.01, cabH + 0.1, ws1 - 0.32, ws1 - 0.08, Role::BEACON_A, Rgb{0.75, 0.06, 0.05}, 0.02);
     box(0.02, roofW * 0.85, cabH - 0.01, cabH + 0.1, ws1 - 0.32, ws1 - 0.08, Role::BEACON_B, Rgb{0.75, 0.06, 0.05}, 0.02);
-    sideText(textOr("FIRE DEPT"), (z0 + z1) / 2, yBand + 0.3, jsMin(0.55, H - yBand - 0.55), (z1 - z0) * 0.8, w + 0.045, GOLD);
+    sideText(textOr(geo::words::thing("van.fire")), (z0 + z1) / 2, yBand + 0.3, jsMin(0.55, H - yBand - 0.55), (z1 - z0) * 0.8, w + 0.045, GOLD);
     top = jsMax(top, ly + 0.12);
   }
   // a trade's lettering on a box truck's box, in the cab's paint (so each copy keeps its own pair of colours)  body.ts:817

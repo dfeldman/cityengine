@@ -121,8 +121,16 @@ static void cmpLayout(const CarLayout& L, const Json& j) {
 static bool mutateRun = false;
 
 // the spec the C++ generators give for a case id (kinds plain/livery/text/game); false = hand-mutated, no generator
+/** the TypeScript's own words for a livery, which it keeps in its code: ours come from the language (words/thing_words.hpp) */
+static void speakAs(const std::string& livery) {
+  geo::words::ThingWords t;
+  t.of = {{"taxi.roof", {livery == "taxi-dark" ? "TAXI PARISIEN" : "TAXI"}}, {"van.police", {"POLICE"}}, {"van.ambulance", {"AMBULANCE"}},
+          {"van.rescue", {"SAMU"}}, {"van.fire", {"FIRE DEPT"}}, {"van.mail", {livery == "mail-fr" ? "LA POSTE" : "US MAIL"}}};
+  geo::words::speak(std::move(t));
+}
 static bool generate(const Json& c, CarSpec& out) {
   const std::string kind = c["kind"].str();
+  speakAs(c["livery"].str());
   double sd = c["seed"].n + (mutateRun ? 1 : 0);
   if (kind == "plain" || kind == "livery") { out = randomSpec(c["a"].str(), sd, c["livery"].str()); return true; }
   if (kind == "text") { out = randomSpec(c["a"].str(), sd, c["livery"].str()); out.text = c["text"].str(); return true; }
@@ -148,6 +156,7 @@ static void cases(const Json& G) {
     CarSpec g;
     if (generate(c, g)) { cmpSpec("spec", g, c["spec"]); gen++; }
     CarSpec in = specOf(c["spec"]);
+    speakAs(in.livery);
     cmps("shapeKey", shapeKey(in), c["shapeKey"].str());
     cmpSpec("sanitized", sanitize(in), c["sanitized"]);
     BuildResult r = buildBody(in);

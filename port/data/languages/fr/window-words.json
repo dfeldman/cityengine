@@ -1,5 +1,5 @@
 {
- "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each",
+ "_": "What stands on a shop window. open: the glowing word and the card on the door, openWidth: half of its frame in metres; prices: six cards; notices: small papers, two lines each; chalk: the board on the pavement, [dish, price]",
  "open": "OUVERT",
  "openWidth": 0.34,
  "prices": [
@@ -43,5 +43,90 @@
    "Tirez",
    "la porte"
   ]
- ]
+ ],
+ "chalk": {
+  "today": "Plat du jour",
+  "deal": "Formule midi",
+  "cellar": "La cave",
+  "meals": [
+   [
+    "Blanquette de veau",
+    "14,50 €"
+   ],
+   [
+    "Bavette, frites maison",
+    "16 €"
+   ],
+   [
+    "Risotto aux cèpes",
+    "15 €"
+   ],
+   [
+    "Confit de canard",
+    "17 €"
+   ],
+   [
+    "Dos de cabillaud",
+    "16,50 €"
+   ],
+   [
+    "Parmentier de boeuf",
+    "13,50 €"
+   ],
+   [
+    "Gigot, flageolets",
+    "15,50 €"
+   ]
+  ],
+  "asian": [
+   [
+    "Bo bun boeuf",
+    "11,50 €"
+   ],
+   [
+    "Ramen du chef",
+    "13 €"
+   ],
+   [
+    "Soupe pho",
+    "11 €"
+   ],
+   [
+    "Porc au caramel",
+    "12 €"
+   ]
+  ],
+  "cafe": [
+   [
+    "Quiche, salade",
+    "9,50 €"
+   ],
+   [
+    "Croque-monsieur",
+    "8,50 €"
+   ],
+   [
+    "Tarte du jour",
+    "6 €"
+   ],
+   [
+    "Soupe et tartine",
+    "9 €"
+   ]
+  ],
+  "wine": [
+   [
+    "Vins au verre",
+    "dès 5 €"
+   ],
+   [
+    "Arrivage du mois",
+    "9,90 €"
+   ],
+   [
+    "Caisse de six",
+    "54 €"
+   ]
+  ]
+ }
 }

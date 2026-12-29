@@ -430,8 +430,7 @@ struct CarFleet::Impl {
         if (livery == "taxi") {
           if (cab.livery != "taxi") spec = ck::applyLivery(spec, cab.livery);
           if (!cab.paints.empty()) { const auto& c = cab.paints[(h >> 12) % cab.paints.size()]; spec.paint = spec.paint2 = {c[0], c[1], c[2]}; }
-        } else if (livery == "fire" && !said().fire.empty()) spec.text = said().fire;
-        else if (livery == "delivery") trade(said().trades);
+        } else if (livery == "delivery") trade(said().trades);
       }
       // a plain car keeps the colour the traffic sim gave it; a livery is its own (street-fleet.ts:251)
       if (livery == "none") { spec.paint = {v.colour[0], v.colour[1], v.colour[2]}; if (spec.archetype == "van" || spec.archetype == "truckus" || spec.archetype == "trucheu" || spec.archetype == "boxtruck" || spec.archetype == "stepvan") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])]; }

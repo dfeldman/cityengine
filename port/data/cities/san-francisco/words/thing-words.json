@@ -1,0 +1,32 @@
+{
+ "_": "The city's own, over its language's",
+ "van.mail": "US MAIL",
+ "bin.motto": "KEEP THE HILLS CLEAN",
+ "boat.ferry": "BAY FERRY",
+ "post.city": "SAN FRANCISCO",
+ "paper.names": [
+  "THE BAY LANTERN",
+  "FOG & FERRY",
+  "HILLSIDE WEEKLY",
+  "THE CABLE POST"
+ ],
+ "paper.heads": [
+  "FERRY LATE AGAIN",
+  "SEALS KEEP THE PIER",
+  "HILL WINS BY A BLOCK",
+  "FOG STAYS ON",
+  "BAKER FINDS OLD BELL",
+  "STAIRS TO REOPEN",
+  "PARROTS BACK IN TOWN",
+  "WIND TAKES KITE FAIR"
+ ],
+ "rail.front": "F MARKET & WHARVES",
+ "rail.frontShort": "F WHARVES",
+ "rail.back": "F CASTRO",
+ "rail.line": "F LINE",
+ "rail.owner": "MUNICIPAL RAILWAY",
+ "rail.city": "SAN FRANCISCO",
+ "lightRail.front": "N OCEAN BEACH",
+ "lightRail.line": "N JUDAH",
+ "lightRail.back": "N CALTRAIN"
+}

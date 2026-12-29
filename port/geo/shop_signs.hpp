@@ -193,7 +193,7 @@ inline bool blade(MeshBuilder& out, const letters::Glyphs& G, const Place& W, co
   };
   if (cross) { const double a = r * 0.36; const auto one = [&](double f, const V3& c, double k, double th) { const double R = r * f, A = a * f; plate({{-A, -R}, {A, -R}, {A, R}, {-A, R}}, c, iron, k, th); plate({{-R, -A}, {-A, -A}, {-A, A}, {-R, A}}, c, iron, k, th); plate({{A, -A}, {R, -A}, {R, A}, {A, A}}, c, iron, k, th); };
     one(1, V3{0.03, 0.10, 0.06}, code(HALO_FACE, V3{0.1, 1, 0.35}), 0.05); one(0.86, V3{0.10, 0.85, 0.32}, code(TUBE, V3{0.1, 1, 0.35}), 0.058); one(0.66, V3{0.03, 0.16, 0.08}, code(PAINT), 0.063); }
-  else if (carotte) { const double w = r * 0.5; plate({{0, -r}, {w, 0}, {0, r}, {-w, 0}}, V3{0.75, 0.05, 0.05}, iron, code(BOX_FACE), 0.06); plate({{0, -r * 0.86}, {w * 0.82, 0}, {0, r * 0.86}, {-w * 0.82, 0}}, V3{0.80, 0.07, 0.06}, iron, code(BOX_FACE), 0.064); word("TABAC", w * 1.35, 0.16, V3{0.97, 0.95, 0.9}, LIT_LETTER, 0.066, NARROW); }
+  else if (carotte) { const double w = r * 0.5; plate({{0, -r}, {w, 0}, {0, r}, {-w, 0}}, V3{0.75, 0.05, 0.05}, iron, code(BOX_FACE), 0.06); plate({{0, -r * 0.86}, {w * 0.82, 0}, {0, r * 0.86}, {-w * 0.82, 0}}, V3{0.80, 0.07, 0.06}, iron, code(BOX_FACE), 0.064); word(geo::words::thing("sign.tobacco"), w * 1.35, 0.16, V3{0.97, 0.95, 0.9}, LIT_LETTER, 0.066, NARROW); }
   else {
     std::vector<std::array<double, 2>> o; const double pick = dice(33); const bool neon = s.sign.shape == shop_wish::Sign::Neon;
     if (upright) o = shop_upright::board(hh);
@@ -234,7 +234,7 @@ inline bool extras(MeshBuilder& out, const letters::Glyphs& G, const Place& W, c
   static const std::array<V3, 4> PLATE{V3{0.32, 0.04, 0.05}, V3{0.05, 0.10, 0.22}, V3{0.05, 0.20, 0.15}, V3{0.09, 0.08, 0.09}};
   const V3 tube = TUBES[(size_t)(shop_wish::chance(s.seed, 81) * 4) % 4], back = PLATE[(size_t)(shop_wish::chance(s.seed, 82) * 4) % 4];
   if (g.tall > 1) {   // the letters one under the other between two tubes
-    std::string w = s.trade == "hall-lobby" && s.kind != "theatre" && signs::toUpper(name).find("HOTEL") != std::string::npos ? "HOTEL" : signs::toUpper(name); if (w.rfind("THE ", 0) == 0) w = w.substr(4);
+    std::string w = s.trade == "hall-lobby" && s.kind != "theatre" && signs::toUpper(name).find(geo::words::thing("sign.hotel")) != std::string::npos ? geo::words::thing("sign.hotel") : signs::toUpper(name); if (w.rfind("THE ", 0) == 0) w = w.substr(4);
     std::vector<uint32_t> cs; for (const uint32_t c : signs::codepoints(w)) { if (cs.size() >= 4 && c == ' ') break; cs.push_back(c); }
     const double t = s.t1 - 0.17, lo = std::max(s.band - 0.3, W.floor + BLADE_FOOT), hi = g.tall, o0 = s.out + 0.16, o1 = o0 + 0.62, oc = (o0 + o1) / 2, em = std::min(0.46, (hi - lo - 0.3) / (double)std::max<size_t>(1, cs.size()) / 0.98), th = 0.07;
     if (cs.size() >= 3 && cs.size() <= 11 && em > 0.2) {

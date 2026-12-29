@@ -1,0 +1,59 @@
+{
+ "_": "Words on the model of a thing (geo/words/thing_words.hpp): a word, or a list. A city adds its own in words/thing-words.json; a word nobody gives stays off",
+ "sign.hotel": "HOTEL",
+ "sign.tobacco": "TOBACCO",
+ "taxi.roof": "TAXI",
+ "van.police": "POLICE",
+ "van.ambulance": "AMBULANCE",
+ "van.rescue": "RESCUE",
+ "van.fire": "FIRE DEPT",
+ "van.mail": "MAIL",
+ "map.head": "MAP",
+ "bikes.head": "BIKES",
+ "bikes.rent": "RENT HERE",
+ "bikes.stand": "BIKES",
+ "bikes.standRent": "RENT HERE",
+ "toilet.free": "FREE",
+ "toilet.vacant": "VACANT",
+ "toilet.name": "TOILETS",
+ "bin.glass": "GLASS",
+ "bin.litter": "LITTER",
+ "bin.motto": "",
+ "bin.trash": "TRASH",
+ "bin.pull": "PULL",
+ "bin.city": "LITTER",
+ "post.letters": "LETTERS",
+ "post.times": "COLLECTED MON - SAT 4 PM",
+ "post.box": "LETTERS",
+ "post.elsewhere": "OTHER",
+ "paper.names": [
+  "THE MORNING",
+  "THE GAZETTE",
+  "THE COURIER",
+  "THE EVENING"
+ ],
+ "paper.heads": [
+  "TRAIN LATE AGAIN",
+  "PIGEONS STAY PUT",
+  "HILL WINS BY A BLOCK",
+  "RAIN TONIGHT",
+  "BAKER FINDS OLD BELL",
+  "STAIRS TO REOPEN",
+  "CAT COMES HOME",
+  "WIND TAKES KITE FAIR"
+ ],
+ "boat.names": [
+  "PELICAN",
+  "SIRIUS",
+  "ARGO",
+  "MISTRAL",
+  "AURORA",
+  "CALYPSO"
+ ],
+ "boat.ferry": "FERRY",
+ "container.lines": [
+  "NORDVIK",
+  "TRAMONT"
+ ],
+ "container.owner": "NVKU"
+}

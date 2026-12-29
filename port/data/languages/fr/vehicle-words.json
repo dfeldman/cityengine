@@ -1,5 +1,5 @@
 {
- "_": "Words painted on vehicles. trades: on eight kinds of delivery van; fire: on a fire engine (\"\": none)",
+ "_": "Words painted on vehicles. trades: on eight kinds of delivery van",
  "trades": [
   "PAIN",
   "POISSON",
@@ -9,6 +9,5 @@
   "BOUCHERIE",
   "LIVRAISON",
   "VINS"
- ],
- "fire": "POMPIERS"
+ ]
 }
