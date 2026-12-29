@@ -111,7 +111,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   const geo::Projection proj(geo::LatLon{cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   S.origin = {cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n};
   std::optional<double> sea; if (cd.index["datumMsl"].type == geo::Json::Num) sea = -cd.index["datumMsl"].n;  // adapt.ts:32 sea = -datumMsl
-  std::vector<std::string> folders; try { for (const geo::Json& f : geo::Json::parse(readAll(root + "/port/assets/statue-models.json"))["folders"].a) folders.push_back(f.s); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] no list of models: %s\n", e.what()); }
+  std::vector<std::string> folders; try { const geo::Json list = geo::Json::parse(readAll(root + "/port/assets/statue-models.json")); for (const geo::Json& f : list["folders"].a) folders.push_back(f.s); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] no list of models: %s\n", e.what()); }
   for (const std::string& r : folders) {
     const std::string t = readAll(root + "/port/assets/statue-models-" + r + ".json");
     if (!t.empty()) { try { gs::readModelIndex(geo::Json::parse(t), S.models); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] model index %s: %s\n", r.c_str(), e.what()); } }

@@ -58,7 +58,8 @@ static int runOne(const std::string& city, bool kitchensOn) {
     got.set("junctionCells", (double)glue.junctionCells()); got.set("sources", (double)drv.delivery.cfg.sources.size());
     Json cr = Json::array();
     if (geo::ride::NO_MOTORWAY && !drv.delivery.cfg.crossings.empty()) std::printf("FAIL a job over the motorway bridge\n");   // (the port keeps the bike off motorways: no such jobs; the list itself is still compared)
-    for (const Crossing& c : meta["crossings"].a.empty() ? std::vector<Crossing>{} : crossingsOf(profile::load(".", "san-francisco")->places<places::DeliveryCrossings>(), Projection(LatLon{idx["origin"]["lat"].n, idx["origin"]["lon"].n}))) {
+    const std::vector<Crossing> crossings = meta["crossings"].a.empty() ? std::vector<Crossing>{} : crossingsOf(profile::load(".", "san-francisco")->places<places::DeliveryCrossings>(), Projection(LatLon{idx["origin"]["lat"].n, idx["origin"]["lon"].n}));
+    for (const Crossing& c : crossings) {
       Json o = Json::object(); o.set("name", c.name); o.set("chance", c.chance);
       Json f = Json::object(); f.set("x", c.from.x); f.set("z", c.from.z); f.set("r", c.from.r); o.set("from", f);
       Json pl = Json::array(); for (auto& p : c.places) { Json q = Json::object(); q.set("name", p.name); q.set("x", p.x); q.set("z", p.z); pl.push(q); }

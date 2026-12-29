@@ -258,8 +258,10 @@ int BAYS_MAIN(int argc, char** argv) {
     const double k = m.colors[0] * 17.3 + m.colors[1] * 31.7 + m.colors[2] * 57.1;
     check(m.vertexCount() > 100 && k - std::floor(k) < 0.25 && k - std::floor(k) > 0, "a shutter does not glow after dark");
   }
-  for (const bool paris : {true, false}) for (const words::Unknown& k : words::load(".", paris ? "paris-centre" : "san-francisco")->shopLabels.unknown)
-    check(geo::shop_interiors::tradeNamed(paris ? geo::shop_interiors::Region::French : geo::shop_interiors::Region::American, k.trade, "x") >= 0, std::string("a room for ") + k.trade);
+  for (const bool paris : {true, false}) {
+    const auto w = words::load(".", paris ? "paris-centre" : "san-francisco");
+    for (const words::Unknown& k : w->shopLabels.unknown) check(geo::shop_interiors::tradeNamed(paris ? geo::shop_interiors::Region::French : geo::shop_interiors::Region::American, k.trade, "x") >= 0, std::string("a room for ") + k.trade);
+  }
 
   // the building's side: the shops of a wall get their bays, the rest are not shops
   { shop_wish::WallWish w; w.only = true; w.shops = {{12, 8, &w}, {5, 5, &bays}, {21, 4, &shut}};
