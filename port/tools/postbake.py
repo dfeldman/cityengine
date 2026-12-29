@@ -10,7 +10,7 @@ import importlib, json, os, sys
 
 PORT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CITIES = os.path.join(os.path.dirname(PORT), "public/cities")
-STEPS = ["city_profile", "language"]   # in the order they run
+STEPS = ["city_profile", "language", "surfaces"]   # in the order they run
 
 
 class Context:

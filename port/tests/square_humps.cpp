@@ -1,5 +1,5 @@
 // square_humps — bumps in paved squares: every paved area of the map on a 1 m grid; a bump is a point more than LIM m off the middle of its neighbours 2 m either side (x, z or a diagonal), .15 in 4 m, on the DRAWN ground (top layer of the meshes); over .8 m it is a step, counted apart. FIELD=1: the asked height (heightAt) instead.
-//   bin/square_humps CITY OUT.tsv [LAT,LON,HALF …]   PART=i/n one strip.   GRID=1 with one small box: prints the heights every metre.   BEFORE=1 without square_smooth.hpp
+//   bin/square_humps CITY OUT.tsv [LAT,LON,HALF …]   PART=i/n one strip.   GRID=1 with one small box: prints the heights every metre.   BEFORE=1 without square_smooth.hpp   PLAZAS=1 with surfaces/plaza.hpp
 #include <cstdio>
 #include <cstdlib>
 #include <set>
@@ -14,6 +14,7 @@ static bool in(const Flat& r, double x, double z) { bool q = false; for (size_t 
 int main(int argc, char** argv) {
   const std::string name = argv[1], root = std::getenv("ENGINE_REPO"); const double LIM = std::getenv("LIM") ? std::atof(std::getenv("LIM")) : .15;
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
+  if (const char* p = std::getenv("PLAZAS")) const_cast<bool&>(surfaces::PLAZAS) = p[0] == '1';
   CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE; std::set<std::pair<int, int>> avail, got, want;
   for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["ty"].n, (int)t["tx"].n});
   City city(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180);

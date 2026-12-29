@@ -4,6 +4,7 @@
 // Babylon-only parts (scene, materials, distantGround, groundOccluder, plog) are comments. Landmark covers (coverEdges, takeEdge, ...) and the
 // layers' callbacks are TODOs for J10; names follow the TS. Includes city_data.hpp (read only) for splitLong / tileKeyStr / cityReadFile.
 #pragma once
+#include "surfaces/plaza.hpp"
 #include "kiosk_spots.hpp"
 #include "tune.hpp"
 #include <algorithm>
@@ -415,6 +416,7 @@ class City {
     terrain->grass = [this](double x, double z, double raw) { return off.count("grade") ? raw : grade.grassAt(x, z, raw); };
     terrain->setOpen([this](double x, double z, double raw) { return off.count("grade") ? raw : grade.openAt(x, z, raw); });
     terrain->setCut([this](double x, double z) -> std::optional<double> { return off.count("grade") ? std::nullopt : grade.cutAt(x, z); });
+    if (!v3dir.empty()) terrain->setPlaza(surfaces::plazas(v3dir));
     if (squares::ON) {      // (port) square_smooth.hpp
       auto f = std::make_unique<squares::Field>(); Terrain* t = terrain.get(); f->paved = [this](double x, double z) { return pavedAt(x, z); }; f->step = [t](double x, double z) { return t->stepAt(x, z); };
       f->look = [t](double x, double z, double& off, double& raw) { bool s = false; raw = t->rawHeightAt(x, z); off = t->heightBase(x, z, s) - raw; return s; }; terrain->squares = std::move(f); }

@@ -202,9 +202,13 @@ class Terrain {
 
   // terrain.ts:299 the raw ground as a park's grass is draped on it: below any street beside it
   double grassHeightAt(double x, double z) {
-    const double raw = rawHeightAt(x, z) + (squares ? squares->at(x, z, gen) : 0);
+    double raw = rawHeightAt(x, z) + (squares ? squares->at(x, z, gen) : 0);
+    if (_plaza) raw = _plaza(x, z, raw);
     return grass ? grass(x, z, raw) : raw;
   }
+
+  /** plazas made even (surfaces/plaza.hpp): given the ground without them, returns the ground */
+  void setPlaza(HeightHook v) { _plaza = std::move(v); invalidateHeights(); }
 
   // terrain.ts:305 the quay walls: near one, the ground is read on the point's own side of it
   WallGround* walls() const { return _walls; }
@@ -268,7 +272,7 @@ class Terrain {
   HeightCache hc, rc;
   std::vector<TerrainTweak> _tweaks;
   Hook _grade, _cut; HeightHook _open;
-  HeightHook _shore, _river;
+  HeightHook _shore, _river, _plaza;
   WallGround* _walls = nullptr;
 
   // terrain.ts:167 tiles are keyed by one packed integer (15 bits each)
@@ -276,7 +280,8 @@ class Terrain {
 
   // terrain.ts:258
   double heightNow(double x, double z) {
-    bool street = false; const double h = heightBase(x, z, street); return street || !squares ? h : h + squares->at(x, z, gen);      // (port) square_smooth.hpp
+    bool street = false; const double h = heightBase(x, z, street); const double s = street || !squares ? h : h + squares->at(x, z, gen);      // (port) square_smooth.hpp
+    return _plaza ? _plaza(x, z, s) : s;
   }
  public:
   std::unique_ptr<squares::Field> squares;      // (port) set by city_state.hpp

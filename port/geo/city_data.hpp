@@ -31,6 +31,7 @@
 #include "terrain.hpp"
 #include "beach_surf.hpp"
 #include "shore_land.hpp"
+#include "surfaces/plaza.hpp"
 #include "upper_ground.hpp"
 #include "terrain_tweaks.hpp"
 #include "tile.hpp"
@@ -225,6 +226,7 @@ struct CityData {
     terrain->grass = [this](double x, double z, double r) { return grade.grassAt(x, z, r); };
     terrain->setCut([this](double x, double z) { return grade.cutAt(x, z); }); terrain->setOpen([this](double x, double z, double raw) { return grade.openAt(x, z, raw); });
     if (auto ramp = upper::with(shoreland::fromIndex(index).all, root + "/public/", index["id"].type == Json::Str ? index["id"].s : "")) terrain->setShore(std::move(ramp));  // game.ts:655 the beach face and the seabed (as City: city_state.hpp)
+    terrain->setPlaza(surfaces::plazas(dir));
     if (index["origin"].type == Json::Obj) {
       proj = Projection({index["origin"]["lat"].n, index["origin"]["lon"].n});
       terrain->setTweaks(prepareTweaks(profile->ground.tweaks, *proj, [this](double x, double z) { return terrain->rawHeightAt(x, z); }));
