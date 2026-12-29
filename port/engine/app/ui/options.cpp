@@ -203,7 +203,13 @@ bool hud(const char* name) { return settings::get(std::string("hud.") + name, 1.
 const std::vector<std::string>& hudPresets() { static const std::vector<std::string> v = {"Usual", "Everything", "Minimal"}; return v; }
 int hudPreset() { bool usual = true, every = true, least = true; for (auto& e : ELEMENTS) { const bool timed = std::string(e.key) == "hud.time"; const double v = settings::get(e.key, timed ? -1.0 : 1.0); usual &= timed ? v < 0 : v > 0; every &= v > 0; least &= (v > 0) == e.minimal && v >= 0; } return usual ? 0 : every ? 1 : least ? 2 : -1; }
 void setHudPreset(int i) { for (auto& e : ELEMENTS) settings::set(e.key, i == 2 ? (double)e.minimal : i == 0 && std::string(e.key) == "hud.time" ? -1.0 : 1.0); }
-bool imperial(const geo::Profile& city) { const std::string u = settings::get("units", "auto"); return u == "mph" || (u != "kmh" && city.locale.imperial); }
+/** the corner a video lies in stays free of the display (ui/legible.hpp) */
+void videoRoom() {
+  static const char* const AT[5] = {"off", "top_left", "top_right", "bottom_left", "bottom_right"}; const std::string v = settings::get("hud.video", std::string("off"));
+  int c = 0; for (int i = 1; i < 5; i++) if (v == AT[i]) c = i; ui::keepFree(c);
+}
+int units() { const std::string u = settings::get("units", "auto"); return u == "mph" ? 1 : u == "kmh" ? 0 : -1; }
+bool imperial(const geo::Profile& city) { const int u = units(); return u < 0 ? city.locale.imperial : u > 0; }
 bool clock(const std::string& mode) { const double v = settings::get("hud.time", -1.0); return v < 0 ? mode != "couch" : v > 0; }
 static std::string yes(bool b) { return b ? "on" : "off"; }
 const std::vector<const char*>& groups() { static const std::vector<const char*> g = {"Graphics", "Performance", "World", "Weather and time", "HUD layout", "Ride"}; return g; }
@@ -253,10 +259,11 @@ std::vector<Option>& all() {
   add({"hud.size", "HUD layout", "Size", {{0.8, nullptr, "Small"}, {1, nullptr, "Normal"}, {1.35, nullptr, "Large"}, {2.2, nullptr, "TV"}}, false, [] { ui::size(settings::get("hud.size", 1.0)); }, nullptr, 1});
   add({"hud.position", "HUD layout", "Numbers at", {{0, "top", "Top"}, {0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom", "Bottom"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
   add({"hud.order_at", "HUD layout", "Order card at", {{0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}});
+  add({"hud.video", "HUD layout", "Room for a video", {{0, "off", "Off"}, {0, "top_left", "Top left"}, {0, "top_right", "Top right"}, {0, "bottom_left", "Bottom left"}, {0, "bottom_right", "Bottom right"}}, false, videoRoom});
   add({"hud.opacity", "HUD layout", "Panels", {{0, nullptr, "Clear"}, {0.4, nullptr, "Light"}, {0.8, nullptr, "Usual"}, {1, nullptr, "Solid"}}, false, [] { ui::opacity(settings::get("hud.opacity", 0.8)); }, nullptr, 2});
   add({"controls", "HUD layout", "Effort buttons", {{-1, nullptr, "When touched"}, {1, nullptr, "Always"}, {0, nullptr, "Never"}}});
   // Ride
-  add({"units", "Ride", "Speed units", {{0, "auto", "Local"}, {0, "kmh", "km/h"}, {0, "mph", "mph"}}});
+  add({"units", "Ride", "Speed units", {{0, "auto", "Local"}, {0, "kmh", "km/h"}, {0, "mph", "mph"}}, false, [] { if (ride) ride->set_units(units()); }});
   add({"view", "Ride", "Camera", {{0, "chase", "Far behind"}, {0, "close", "Close behind"}, {0, "first", "Rider's eyes"}}, false, [] { if (ride) { const std::string v = settings::get("view", std::string("chase")); ride->set_view(v == "first" ? 0 : v == "close" ? 1 : 2); } }});   // free rider: three views
   add({"ride.free", "Ride", "Riding", {{1, nullptr, "Free"}, {0, nullptr, "On rails"}}, false, [] { if (ride) ride->set_free(settings::get("ride.free", 1.0) > 0); }});   // free rider
   add({"steering", "Ride", "Steering", {{0, nullptr, "By mode"}, {1, nullptr, "Hold to steer"}, {2, nullptr, "Pick at junctions"}}, false, [] { if (ride) ride->set_steering((int)settings::get("steering", 0.0)); }});

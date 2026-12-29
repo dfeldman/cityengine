@@ -9,6 +9,7 @@
 #include "datafs.hpp"
 #include "jobs.hpp"
 #include "options.hpp"
+#include "turns.hpp"
 #include "ride_port.h"
 #include "settings.hpp"
 #include "sokol_app.h"   // key codes only
@@ -16,8 +17,9 @@
 #include "ui.hpp"
 namespace app::menu {
 using namespace ui;
-constexpr double IDLE_S = 180, SUMMARY_S = 60;   // PORT-ONLY: nobody there: the ride goes on
-constexpr float ROW_H = 44, INFO_H = 32, WIDE = 440;
+constexpr double IDLE_S = stage::MENU_S, SUMMARY_S = stage::SUMMARY_S;   // PORT-ONLY: nobody there: the ride goes on
+constexpr float ROW_LEAST = 44, INFO_H = 32, WIDE = 440;
+static float rowH() { return tapSize(ROW_LEAST) / u() + (finger() ? 3 : 0); }   // (3: between two rows)
 struct Item { enum Kind { ACT, SUB, CHOICE, INFO } kind = ACT; std::string label, value, note; std::function<void()> run; std::function<void(int)> step; std::function<std::vector<Item>()> sub; bool stay = false, off = false; };
 struct Level { std::string title; std::function<std::vector<Item>()> items; int focus = -1; float at = 0; bool follow = false; };
 static godot::RidePort* ride = nullptr; static std::vector<Level> stack; static std::vector<Item> items; static double idle = 0, sumLeft = 0; static bool summary = false, wasPaused = false; static float sumAt = 0; static std::function<void()> tours;
@@ -130,26 +132,26 @@ static void drawSummary(double dt) {
     for (auto d = t.done.rbegin(); d != t.done.rend(); ++d, y += 52 * U) { if (y > list.foot() || y + 52 * U < list.y) continue; box({list.x, y, list.w, 47 * U}, 10 * U, ROW); food(d->emoji, {list.x + 8 * U, y + 7 * U, 32 * U, 32 * U}); const float room = list.w - 190 * U; std::string what = d->what; if (!what.empty() && what[0] >= 'a' && what[0] <= 'z') what[0] -= 32; text(list.x + 50 * U, y + 16 * U, what, 14 * U, true, INK, -1, room); text(list.x + 50 * U, y + 33 * U, MISS[d->how] + d->from + " to " + d->to, 11 * U, false, MUTED, -1, room); if (d->stars) for (int i = 0; i < 5; i++) icon(STAR, list.right() - 126 * U + i * 14 * U, y + 23 * U, 12 * U, i < d->stars ? Col{255, 201, 60, 255} : Col{255, 255, 255, 50}); text(list.right() - 8 * U, y + 23 * U, jobs::money(d->dollars), 14 * U, true, d->how == jobs::Done::DELIVERED ? GREEN : MUTED, 1); }
     hit(list, nullptr); scroll(list, nullptr, 0); clip(nullptr);
   }
-  button({r.cx() - 80 * U, r.foot() - 66 * U, 160 * U, 42 * U}, "Ride on", "Enter", GO, [] { close(); }); text(r.cx(), r.foot() - 13 * U, "goes on by itself in " + std::to_string((int)std::ceil(sumLeft)) + " s", 10.5f * U, false, MUTED, 0);
+  button({r.cx() - 80 * U, r.foot() - 24 * U - tapSize(42), 160 * U, tapSize(42)}, "Ride on", "Enter", GO, [] { close(); }); text(r.cx(), r.foot() - 13 * U, "goes on by itself in " + std::to_string((int)std::ceil(sumLeft)) + " s", 10.5f * U, false, MUTED, 0);
 }
 void draw(double dt) {
   if (!isOpen()) return; idle += dt; if (summary) { drawSummary(dt); return; } if (idle > IDLE_S) { close(); return; }
   Level& l = stack.back(); items = l.items(); if (!can(l.focus)) { l.focus = -1; for (int i = 0; i < (int)items.size(); i++) if (can(i)) { l.focus = i; break; } }
-  dim(); const float U = u(); const Rect s = screen(); const bool wait = options::pending(); const std::string note = l.focus >= 0 ? items[(size_t)l.focus].note : ""; float rows = 0; for (auto& i : items) rows += (i.kind == Item::INFO ? INFO_H : ROW_H) * U; const float head = 52 * U, noteH = 26 * U, foot = (noteH + (wait ? 50 : 0) * U), W = std::min(s.w - 20 * U, WIDE * U), H = std::min(s.h - 20 * U, head + rows + foot + 8 * U); const Rect r{s.cx() - W / 2, s.cy() - H / 2, W, H};
+  dim(); const float U = u(); const Rect s = screen(); const bool wait = options::pending(); const std::string note = l.focus >= 0 ? items[(size_t)l.focus].note : ""; float rows = 0; for (auto& i : items) rows += (i.kind == Item::INFO ? INFO_H : rowH()) * U; const float head = tapSize(46) + 6 * U, noteH = 26 * U, foot = (noteH + (wait ? tapSize(40) + 10 * U : 0)), W = std::min(s.w - 20 * U, WIDE * U), H = std::min(s.h - 20 * U, head + rows + foot + 8 * U); const Rect r{s.cx() - W / 2, s.cy() - H / 2, W, H};
   hit({0, 0, (float)args().w, (float)args().h}, [] { close(); }); box(r, 20 * U, SOLID); ring(r, 20 * U, 1.5f * U, LINE); hit(r, nullptr);
-  const bool deep = stack.size() > 1; if (deep) { const Rect b{r.x + 6 * U, r.y + 6 * U, 44 * U, 42 * U}; icon(BACK, b.cx(), b.cy(), 20 * U, INK); hit(b, [] { back(); }); } text(r.x + (deep ? 50 : 18) * U, r.y + 27 * U, l.title, 20 * U, true, INK); { const Rect b{r.right() - 50 * U, r.y + 6 * U, 44 * U, 42 * U}; icon(CLOSE, b.cx(), b.cy(), 18 * U, MUTED); hit(b, [] { close(); }); }
-  const Rect list{r.x + 8 * U, r.y + head, W - 16 * U, H - head - foot - 6 * U}; if (l.follow) { l.follow = false; float y = 0; for (int i = 0; i < l.focus; i++) y += (items[(size_t)i].kind == Item::INFO ? INFO_H : ROW_H) * U; l.at = std::clamp(l.at, y + ROW_H * U - list.h, y); }
+  const bool deep = stack.size() > 1; if (deep) { const float t = tapSize(42); const Rect b{r.x + 2 * U, r.y, t, t}; icon(BACK, b.cx(), b.cy(), 20 * U, INK); hit(b, [] { back(); }); } text(r.x + (deep ? (finger() ? 62 : 50) : 18) * U, r.y + 27 * U, l.title, 20 * U, true, INK); { const float t = tapSize(42); const Rect b{r.right() - 2 * U - t, r.y, t, t}; icon(CLOSE, b.cx(), b.cy(), 18 * U, MUTED); hit(b, [] { close(); }); }
+  const Rect list{r.x + 8 * U, r.y + head, W - 16 * U, H - head - foot - 6 * U}; if (l.follow) { l.follow = false; float y = 0; for (int i = 0; i < l.focus; i++) y += (items[(size_t)i].kind == Item::INFO ? INFO_H : rowH()) * U; l.at = std::clamp(l.at, y + rowH() * U - list.h, y); }
   scroll(list, &l.at, rows - list.h); flush(); clip(&list); float y = list.y - l.at;
   for (int i = 0; i < (int)items.size(); i++) {
-    const Item& t = items[(size_t)i]; const float h = (t.kind == Item::INFO ? INFO_H : ROW_H) * U; const Rect q{list.x, y, list.w, h - 3 * U}; y += h; if (q.foot() < list.y || q.y > list.foot()) continue; const bool lit = i == l.focus; if (lit) box(q, 11 * U, {255, 255, 255, 38}); if (lit) box({q.x + 1 * U, q.y + 9 * U, 3.5f * U, q.h - 18 * U}, 2 * U, AMBER);
+    const Item& t = items[(size_t)i]; const float h = (t.kind == Item::INFO ? INFO_H : rowH()) * U; const Rect q{list.x, y, list.w, h - 3 * U}; y += h; if (q.foot() < list.y || q.y > list.foot()) continue; const bool lit = i == l.focus; if (lit) box(q, 11 * U, {255, 255, 255, 38}); if (lit) box({q.x + 1 * U, q.y + 9 * U, 3.5f * U, q.h - 18 * U}, 2 * U, AMBER);
     const Col c = t.off ? INK.with(0.4f) : t.kind == Item::INFO ? MUTED : INK; const float px = (t.kind == Item::INFO ? 13 : 15) * U, x = q.x + 14 * U; float right = q.right() - 12 * U;
     if (t.kind == Item::SUB) { icon(NEXT, right - 5 * U, q.cy(), 15 * U, MUTED); right -= 18 * U; }
-    if (t.kind == Item::CHOICE) { const float vw = std::min(width(t.value, 14 * U, true), q.w * 0.52f); icon(NEXT, right - 5 * U, q.cy(), 15 * U, lit ? AMBER : MUTED); text(right - 18 * U, q.cy(), t.value, 14 * U, true, lit ? AMBER : INK, 1, q.w * 0.52f); const float bx = right - 18 * U - vw - 15 * U; icon(BACK, bx, q.cy(), 15 * U, lit ? AMBER : MUTED); text(x, q.cy(), t.label, px, false, c, -1, bx - 14 * U - x); hit(q, [i] { go(i, 1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); hit({bx - 22 * U, q.y, 36 * U, q.h}, [i] { go(i, -1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); continue; }
+    if (t.kind == Item::CHOICE) { const float vw = std::min(width(t.value, 14 * U, true), q.w * 0.52f); icon(NEXT, right - 5 * U, q.cy(), 15 * U, lit ? AMBER : MUTED); text(right - 18 * U, q.cy(), t.value, 14 * U, true, lit ? AMBER : INK, 1, q.w * 0.52f); const float bx = right - 18 * U - vw - 15 * U; icon(BACK, bx, q.cy(), 15 * U, lit ? AMBER : MUTED); text(x, q.cy(), t.label, px, false, c, -1, bx - 14 * U - x); hit(q, [i] { go(i, 1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); hit({bx - tapSize(36) + 14 * U, q.y, tapSize(36), q.h}, [i] { go(i, -1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); continue; }
     const float vw = t.value.empty() ? 0 : text(right, q.cy(), t.value, 13 * U, t.kind == Item::INFO, t.kind == Item::INFO ? INK : MUTED, 1, q.w * 0.62f); text(x, q.cy(), t.label, px, t.kind == Item::ACT, c, -1, right - vw - 10 * U - x);
     if (can(i)) hit(q, [i] { go(i, 1); }, [i] { if (!stack.empty()) stack.back().focus = i; }); else hit(q, nullptr);
   }
   scroll(list, nullptr, 0); clip(nullptr); if (rows > list.h + 1) { const float k = list.h / rows; box({r.right() - 6 * U, list.y + list.h * l.at / rows, 3 * U, list.h * k}, 1.5f * U, {255, 255, 255, 70}); }
-  const float fy = r.foot() - foot; text(r.cx(), fy + 11 * U, note, 11.5f * U, false, MUTED, 0, W - 20 * U); if (wait) button({r.x + 14 * U, fy + noteH, W - 28 * U, 40 * U}, "Restart ride to apply", "R", GO, [] { close(); restartRide(""); });
+  const float fy = r.foot() - foot; text(r.cx(), fy + 11 * U, note, 11.5f * U, false, MUTED, 0, W - 20 * U); if (wait) button({r.x + 14 * U, fy + noteH, W - 28 * U, tapSize(40)}, "Restart ride to apply", "R", GO, [] { close(); restartRide(""); });
 }
 std::string state() { if (summary) return " menu=summary"; if (stack.empty()) return ""; std::string s = " menu='" + stack.back().title + "'"; if (can(stack.back().focus)) s += " row='" + items[(size_t)stack.back().focus].label + "=" + items[(size_t)stack.back().focus].value + "'"; if (options::pending()) s += " pending"; return s; }
 /** the interface's share of the mouse and the fingers: true: it was used */

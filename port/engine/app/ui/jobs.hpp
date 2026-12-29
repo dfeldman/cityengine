@@ -11,7 +11,7 @@ Session& session();
 void init(godot::RidePort* r);                    // each new ride
 void step(const godot::RidePort::Hud& h, double dt);
 double earned(); int delivered();                 // in this city, kept
-float height(const godot::RidePort::Hud& h, bool shown); void draw(const godot::RidePort::Hud& h, float x, float y, float w);   // the card that is up: an offer, the receipt, the leg being ridden
+float height(const godot::RidePort::Hud& h, bool shown, bool way); void draw(const godot::RidePort::Hud& h, float x, float y, float w);   // the card that is up: an offer, the receipt, the leg being ridden (way: it says itself how far and in what direction; not when the large figures do)
 void confetti();
 std::string far(double metres, bool imperial); std::string clock(double seconds); std::string money(double v);
 }

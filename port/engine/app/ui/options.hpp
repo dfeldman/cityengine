@@ -22,5 +22,7 @@ void tick(double dt, double cpuMs, bool playing);   // the resolution on Auto: d
 double scaleNow();
 bool hud(const char* name);                // "hud.<name>": this part of the display is on
 const std::vector<std::string>& hudPresets(); int hudPreset(); void setHudPreset(int i);   // -1: the rider's own mix
+void videoRoom();   // "hud.video" to the display
+int units();   // the setting: -1 as the city has it, 0 km/h, 1 mph
 bool imperial(const geo::Profile& city); bool clock(const std::string& mode);
 }

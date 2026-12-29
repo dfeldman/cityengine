@@ -11,9 +11,11 @@ constexpr Col INK{245, 247, 250, 255}, MUTED{245, 247, 250, 170}, SOLID{24, 29, 
 struct Rect { float x = 0, y = 0, w = 0, h = 0; bool in(float X, float Y) const { return X >= x && Y >= y && X <= x + w && Y <= y + h; } float right() const { return x + w; } float foot() const { return y + h; } float cx() const { return x + w / 2; } float cy() const { return y + h / 2; } };
 void frame();                     // once a frame, before anything of it
 void flush();                     // what was given so far goes to the renderer: before anybody else draws, and at the end
-float u(); bool portrait(); Rect screen();   // screen: less the notch and the home bar
+float u(); bool portrait(); Rect screen();   // screen: less the notch, the home bar and the room for a video; portrait: upright, or so narrow that things stand in one column
+Rect whole(); void keepFree(int corner);      // whole: with that room; keepFree: legible.hpp's Corner
+float tapSize(float mouse);                      // the least side of what is pressed: `mouse` u() for a mouse, 60 points for a finger
 void size(double k);              // the rider's own size of the display, 1 = usual
-void opacity(double k); Col panel();   // the panels over the ride, 0.8 = usual
+void opacity(double k); Col panel();   // the panels over the ride
 // drawing
 void clip(const Rect* r);
 void box(const Rect& r, float radius, Col c); void ring(const Rect& r, float radius, float width, Col c);

@@ -10,22 +10,27 @@
 #include "app.hpp"
 #include "engine/gd.hpp"
 #include "food_index.hpp"
+#include "legible.hpp"
 #include "render.hpp"
 #include "text.hpp"
 extern const unsigned char kFoodPng[]; extern const unsigned kFoodPngLen;   // tools/embed.py
 namespace app::ui {
-constexpr float TAU = 6.2831853f, SHORT = 390, GROW = 1400, U_MIN = 0.8f, CAP = 0.357f, SLOP = 8, ROOM = 330;   // SHORT: the short side, in points, up to which one point is one; past it u() grows by 1 in GROW points. CAP: half the height of the capitals
+constexpr float TAU = 6.2831853f, CAP = CAPITAL / 2, SLOP = 8;   // CAP: half the height of the capitals; how large u() is: legible.hpp
 static float scale = 1, own = 1; static std::vector<eng::Vert2D> v; static eng::Clip2D clipNow; static bool byFinger = false;
 void size(double k) { own = (float)k; }
-static float solid = 0.8f; void opacity(double k) { solid = (float)k; } Col panel() { return {18, 22, 30, (uint8_t)(255 * solid)}; }
+static Corner kept = NO_VIDEO; void keepFree(int corner) { kept = (Corner)corner; }
+static float solid = PLATE_USUAL; void opacity(double k) { solid = (float)k; } Col panel() { return {PLATE[0], PLATE[1], PLATE[2], (uint8_t)(255 * solid)}; }
 void frame() {
-  const Args& a = args(); const float s = std::min(a.w, a.h) / std::max(0.5f, a.dpi), base = s <= SHORT ? s / SHORT : 1 + (s - SHORT) / GROW; const char* e = std::getenv("GP_HUD_SIZE"); const float k = e ? (float)std::atof(e) : own;   // (GP_HUD_SIZE, GP_HANDHELD: test aids)
-  scale = std::max(U_MIN, k > 1 ? std::min(base * k, std::max(base, s / ROOM)) : base * k) * std::max(0.5f, a.dpi);   // (ROOM: made larger, the short side still holds that many points, or the cards would meet)
+  const Args& a = args(); const float s = std::min(a.w, a.h) / std::max(0.5f, a.dpi);
+  const char* e = std::getenv("GP_HUD_SIZE"); const float k = e ? (float)std::atof(e) : own;   // (GP_HUD_SIZE, GP_HANDHELD: test aids)
+  scale = unit(s, k) * std::max(0.5f, a.dpi);
   extern void atlasFrame(); atlasFrame(); extern void pressFrame(); pressFrame(); v.clear(); clipNow = {};
 }
 float u() { return scale; }
-bool portrait() { return args().h > args().w; }
-Rect screen() { const Args& a = args(); return {(float)a.safe[1], (float)a.safe[0], (float)(a.w - a.safe[1] - a.safe[3]), (float)(a.h - a.safe[0] - a.safe[2])}; }
+bool portrait() { return args().h > args().w || screen().w < NARROW * scale; }
+Rect whole() { const Args& a = args(); return {(float)a.safe[1], (float)a.safe[0], (float)(a.w - a.safe[1] - a.safe[3]), (float)(a.h - a.safe[0] - a.safe[2])}; }
+Rect screen() { const Rect r = whole(); const Span q = beside({r.x, r.y, r.w, r.h}, kept, std::max(0.5f, args().dpi)); return {q.x, q.y, q.w, q.h}; }
+float tapSize(float mouse) { return finger() ? std::max(TAP_POINTS * scale, TAP_POINTS * std::max(0.5f, args().dpi)) : mouse * scale; }
 
 // ---- the letters ----
 constexpr int N = 1024; struct Glyph { float u0 = 0, v0 = 0, u1 = 0, v1 = 0, x = 0, y = 0, w = 0, h = 0, adv = 0; };
@@ -150,5 +155,5 @@ void button(const Rect& r, const std::string& label, const std::string& key, Sty
   const float U = u(), px = std::min(14.5f * U, r.h * 0.42f); const bool held = pressedOn(r); if (s == QUIET) { box(r, r.h / 2, {255, 255, 255, (uint8_t)(held ? 50 : 14)}); ring(r, r.h / 2, 1.5f * U, {255, 255, 255, 120}); } else box(r, r.h / 2, s == GO ? (held ? Col{225, 160, 20, 255} : AMBER) : Col{(uint8_t)(held ? 84 : 44), (uint8_t)(held ? 94 : 52), (uint8_t)(held ? 112 : 64), 235});
   const Col c = s == GO ? DARK : INK; const float kw = key.empty() || finger() ? 0 : width(key, px * 0.78f, true) + 7 * U, lw = std::min(width(label, px, true), r.w - kw - 12 * U), x = r.cx() - (lw + kw) / 2; text(x, r.cy(), label, px, true, c, -1, lw + 1); if (kw > 0) text(x + lw + 7 * U, r.cy(), key, px * 0.78f, true, c.with(0.6f)); hit(r, std::move(press));
 }
-void round(float cx, float cy, float r, Icon i, std::function<void()> press) { const Rect q{cx - r, cy - r, r * 2, r * 2}; box(q, r, pressedOn(q) ? Col{70, 80, 98, 235} : panel()); icon(i, cx, cy, r * 0.95f, INK); hit(q, std::move(press)); }
+void round(float cx, float cy, float r, Icon i, std::function<void()> press) { const float t = std::max(r, tapSize(0) / 2); const Rect q{cx - r, cy - r, r * 2, r * 2}, on{cx - t, cy - t, t * 2, t * 2}; box(q, r, pressedOn(on) ? Col{70, 80, 98, 235} : panel()); icon(i, cx, cy, r * 0.95f, INK); hit(on, std::move(press)); }
 }  // namespace app::ui

@@ -1,8 +1,8 @@
 #pragma once
-// app/ui/stage.hpp — ONE place for whatever comes and goes over the ride, so that never more than one new thing is there (the state is in hud.cpp).
+// app/ui/stage.hpp — ONE place for whatever comes and goes over the ride, so that never more than one new thing is there (who comes when: turns.hpp).
 // Every card, toast and pill, where it goes, and which beats which:
-//   standing (always there, each side's line in hudDraw stacks them): the numbers top middle (upright: top left), menu and map top right, the leg being ridden top left, the tour's line under it,
-//     energy and money bottom left, the ways on bottom middle, U-turn + - bottom right, a way out of a ride or a tower ("get off", "come down") over the ways
+//   standing (always there, each side's line in hudDraw stacks them): the large figures and the next turn top middle (upright: top left), menu and map top right, the leg being ridden top left, the tour's line under it,
+//     the small numbers, energy and money bottom left, the ways on bottom middle, U-turn + - bottom right, a way out of a ride or a tower ("get off", "come down") over the ways
 //   passing (one at a time, the first of this list that waits; each runs out by itself):
 //     BANNER   what just happened       middle        dropped when it had to wait for STALE_S
 //     RECEIPT  a delivery paid          top left      its time runs only while it is seen

@@ -13,9 +13,12 @@
 #include "stage.hpp"
 namespace app::jobs {
 using namespace ui; using godot::RidePort; using geo::game::DeliveryEvent;
-constexpr double RECEIPT_S = 5.5, STAR_FIRST = 0.27, STAR_EACH = 0.12, CONFETTI_S = 2.5, EAT_EVERY_S = 60; constexpr size_t KEPT = 200;   // KEPT: a ride of days must not grow
+constexpr double RECEIPT_S = 5.5, STAR_FIRST = 0.27, STAR_EACH = 0.12, CONFETTI_S = 2.5, EAT_EVERY_S = 60, EAT_SHOWN_S = 20; constexpr size_t KEPT = 200;   // KEPT: a ride of days must not grow
 static RidePort* ride = nullptr; static Session tally; static double money_ = 0, eatHint = 0; static int count = 0, accepted = -1; static double lastDist = -1, lastSim = -1;
 static struct { bool on = false; double t = 0; std::string emoji, title; geo::game::Rating r; double seconds = 0; int level = 0; } slip;
+static bool legWay = true;
+/** the button for eating what is late: for a while after each banner that says so */
+static bool eatShown(const RidePort::Hud& h) { return h.late && eatHint > EAT_EVERY_S - EAT_SHOWN_S; }
 static bool slipWaits = false;   // the receipt is not up yet: its time stands
 static double chance() { static std::mt19937 g(std::random_device{}()); return std::uniform_real_distribution<double>(0, 1)(g); }
 Session& session() { return tally; }
@@ -54,7 +57,7 @@ static std::string big(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <=
 static void tag(float x, float yMid, const char* s, float px, Col back) { const float w = width(s, px, true) + px * 0.9f; box({x, yMid - px * 0.75f, w, px * 1.5f}, px, back); text(x + px * 0.45f, yMid, s, px, true, INK); }
 static void take() { if (ride) ride->accept(); } static void leave() { if (ride) ride->decline(); } static void eat() { if (ride) ride->eat(); }
 static int showing = 0;   // what height() found it to be: 1 the offer, 2 the receipt, 3 the leg
-constexpr float LEG_H = 58, PAID_H = 112, LEVEL_H = 22; static float tapH() { return finger() ? 44 : 30; } static float offerH() { return 78 + tapH(); }
+constexpr float LEG_H = 58, PAID_H = 112, LEVEL_H = 22; static float tapH() { return tapSize(30) / u(); } static float offerH() { return 78 + tapH(); }
 /** what, how far, the money: the streets come with the leg, once it is taken. It is answered by nobody: the line runs out */
 static float offer(const RidePort::Hud& h, float x, float y, float w) {
   const float U = u(), p = 12 * U, in = w - 2 * p, bh = tapH() * U; const Rect r{x, y, w, offerH() * U}; box(r, 16 * U, SOLID); hit(r, nullptr);
@@ -65,10 +68,10 @@ static float offer(const RidePort::Hud& h, float x, float y, float w) {
 }
 static float leg(const RidePort::Hud& h, float x, float y, float w) {
   const float U = u(); const bool drop = h.phase == 3, im = options::imperial(ride->profile()); const Col c = drop ? GREEN : AMBER; const Rect r{x, y, w, LEG_H * U}; box(r, 16 * U, panel()); box({x, y + 12 * U, 4 * U, 34 * U}, 2 * U, c); hit(r, nullptr);
-  food(h.emoji, {x + 12 * U, y + 9 * U, 40 * U, 40 * U}); const float tx = x + 60 * U, room = w - 60 * U - 74 * U;
+  food(h.emoji, {x + 12 * U, y + 9 * U, 40 * U, 40 * U}); const float tx = x + 60 * U, room = w - 60 * U - (legWay ? 74 : 12) * U;
   text(tx, y + 14 * U, drop ? "Deliver near" : h.hasSource ? "Pick up at" : "Pick up near", 11 * U, false, MUTED, -1, room); text(tx, y + 29 * U, drop ? h.to : h.from, 15 * U, true, INK, -1, room); text(tx, y + 45.5f * U, (h.item.empty() ? std::string("Delivery") : big(h.item)) + " \u00b7 " + clock(h.jobS), 11.5f * U, false, MUTED, -1, room);
-  if (h.hasTarget) { const double dx = h.targetX - h.x, dz = h.targetZ - h.z; icon(UP, r.right() - 38 * U, y + 20 * U, 25 * U, c, (float)(std::atan2(dx, dz) - h.heading)); text(r.right() - 38 * U, y + 44 * U, far(std::hypot(dx, dz), im), 17 * U, true, INK, 0); }
-  if (!h.late) return r.foot(); const std::string s = "Eat the " + (h.item.empty() ? std::string("order") : h.item); const float bw = std::min(w, width(s, 14 * U, true) + 60 * U); button({x, r.foot() + 6 * U, bw, tapH() * U}, s, "E", PLAIN, eat); return r.foot() + (6 + tapH()) * U;
+  if (h.hasTarget && legWay) { const double dx = h.targetX - h.x, dz = h.targetZ - h.z; icon(UP, r.right() - 38 * U, y + 20 * U, 25 * U, c, (float)(std::atan2(dx, dz) - h.heading)); text(r.right() - 38 * U, y + 44 * U, far(std::hypot(dx, dz), im), 17 * U, true, INK, 0); }
+  if (!eatShown(h)) return r.foot(); const std::string s = "Eat the " + (h.item.empty() ? std::string("order") : h.item); const float bw = std::min(w, width(s, 14 * U, true) + 60 * U); button({x, r.foot() + 6 * U, bw, tapH() * U}, s, "E", PLAIN, eat); return r.foot() + (6 + tapH()) * U;
 }
 static float receipt(float x, float y, float w) {
   const float U = u(), in = (float)std::clamp(slip.t / 0.25, 0.0, 1.0), p = 12 * U; const Rect r{x, y + (1 - in) * -8 * U, w, (PAID_H + (slip.level ? LEVEL_H : 0)) * U}; box(r, 16 * U, SOLID.with(in)); y = r.y; hit(r, [] { slip.on = false; }); const double all = slip.r.fee + slip.r.tip; const std::string m = all > 0 ? "+" + money(all) : "";
@@ -78,15 +81,15 @@ static float receipt(float x, float y, float w) {
   if (slip.level) text(r.cx(), y + 116 * U, "Level " + std::to_string(slip.level) + "!", 15 * U, true, AMBER, 0, w - 2 * p); return r.foot();
 }
 /** what the card needs, 0: none is up. An order to answer shows even when the rider keeps the order off the display. The receipt and the offer take their turn (stage.hpp) */
-float height(const RidePort::Hud& h, bool shown) {
-  const float U = u(); showing = 0; slipWaits = false; if (slip.on && shown) { if (stage::ask(stage::RECEIPT)) { showing = 2; return (PAID_H + (slip.level ? LEVEL_H : 0)) * U; } slipWaits = true; }
-  if (h.phase == 1) { if (!stage::ask(stage::OFFER)) return 0; showing = 1; return offerH() * U; } if (h.phase < 2 || !shown) return 0; showing = 3; return (LEG_H + (h.late ? 6 + tapH() : 0)) * U;
+float height(const RidePort::Hud& h, bool shown, bool way) {
+  const float U = u(); legWay = way; showing = 0; slipWaits = false; if (slip.on && shown) { if (stage::ask(stage::RECEIPT)) { showing = 2; return (PAID_H + (slip.level ? LEVEL_H : 0)) * U; } slipWaits = true; }
+  if (h.phase == 1) { if (!stage::ask(stage::OFFER)) return 0; showing = 1; return offerH() * U; } if (h.phase < 2 || !shown) return 0; showing = 3; return (LEG_H + (eatShown(h) ? 6 + tapH() : 0)) * U;
 }
 void draw(const RidePort::Hud& h, float x, float y, float w) { if (showing == 1) offer(h, x, y, w); else if (showing == 2) receipt(x, y, w); else if (showing == 3) leg(h, x, y, w); }
 /** a burst for four stars and more, two seconds and a half */
 void confetti() {
   if (!slip.on || !stage::on(stage::RECEIPT) || slip.t > CONFETTI_S || (slip.r.stars < 4 && !slip.level)) return; static double born = -1; struct Bit { float x, y, vx, vy, turn, spin, w, h; Col c; }; static std::vector<Bit> bits; const float U = u();
   if (born < 0 || slip.t < born || bits.empty()) { bits.clear(); static const Col C[6] = {{255, 201, 60, 255}, GREEN, RED, {76, 195, 255, 255}, INK, {176, 124, 255, 255}}; for (int i = 0; i < (slip.r.stars == 5 || slip.level ? 110 : 60); i++) { const float a = (float)chance() - 0.5f; bits.push_back({a * 0.4f, 0, ((float)chance() - 0.5f) * 700, -250 - (float)chance() * 420, (float)chance() * 6, ((float)chance() - 0.5f) * 14, 6 + (float)chance() * 6, 3 + (float)chance() * 4, C[(int)(chance() * 6) % 6]}); } } born = slip.t;
-  const float t = (float)slip.t, fade = std::clamp(1 - (t - 1.6f) / 0.9f, 0.f, 1.f), W = (float)args().w, H = (float)args().h; for (auto& b : bits) { const float drag = (1 - std::exp(-1.2f * t)) / 1.2f; rect(W * (0.5f + b.x) + b.vx * drag * U, H * 0.3f + (b.vy * t + 450 * t * t) * U, b.w * U, b.h * U * std::fabs(std::cos(b.spin * t)) + U, b.turn + b.spin * t, b.c.with(fade)); }
+  const float t = (float)slip.t, fade = std::clamp(1 - (t - 1.6f) / 0.9f, 0.f, 1.f), W = screen().w, H = screen().h, X = screen().x, Y = screen().y; for (auto& b : bits) { const float drag = (1 - std::exp(-1.2f * t)) / 1.2f; rect(X + W * (0.5f + b.x) + b.vx * drag * U, Y + H * 0.3f + (b.vy * t + 450 * t * t) * U, b.w * U, b.h * U * std::fabs(std::cos(b.spin * t)) + U, b.turn + b.spin * t, b.c.with(fade)); }
 }
 }  // namespace app::jobs

@@ -26,7 +26,7 @@ bool rideKey(int key, bool down, int mods);   // mods: 1 cmd or ctrl, 2 shift, 4
  void touchTap(float u); bool lookDrag(float dx, float dy, bool move); bool lookZoom(float k); void pasted(const std::string& s); bool goTo(double lat, double lon); void note(const std::string& s);
 void setClipboard(std::function<void(const std::string&)> f); void loadingStep(godot::RidePort* r, double dt); void loadingDraw(); bool loadingUp();   // loading.cpp
 void toolsInit(godot::RidePort* r, bool dev); void toolsStep(double dt); std::string toolsState(); bool mapOn(); bool mapInput(int kind, float x, float y, float a = 0, float b = 0, float c = 0); void frameTimes(double dt, double stepMs, bool measure); void sayFrames();
-// hud.cpp: the display; hudTop, hudFoot: how much of the top left and of the bottom it took last frame (what stacks over or under it asks); hudExitEdge: the nth exit of the junction on show, 0 none
+// hud.cpp: the display; hudTop, hudFoot, hudLow: how much of the top left, of the bottom and of the bottom left it took last frame (what stacks over or under it asks); hudExitEdge: the nth exit of the junction on show, 0 none
 void who(godot::RidePort* r, const std::string& spec); void followNamed(const std::string& word, int n); void followStep(godot::RidePort* r);   // find.cpp: what is drawn near by, and a camera that stays on it
 void whoStep(const std::string& spec); void goStep(double x, double z);
 void studioStep(const std::string& spec); void clockTo(double s);
@@ -34,7 +34,7 @@ bool look(const std::string& spec);   // "x=1 z=2 bearing=90 dist=30 up=6 aim=5 
 void ridesRelease(); bool backHeld(); void pad(double bars, double brake); bool padRides(), padMenus();   // free rider: held values
 void effort(double watts);   // the effort outright (a pad's trigger)
 void speedLines(double dt, double v);   // speedlines.cpp
-void hudDraw(godot::RidePort* r, double dt, bool show); void hudOff(); bool hudNote(const std::string& s); float hudTop(); float hudFoot(); double hudExitEdge(int n);
+void hudDraw(godot::RidePort* r, double dt, bool show); void hudOff(); bool hudNote(const std::string& s); float hudTop(); float hudFoot(); float hudLow(); double hudExitEdge(int n);
 // app.cpp: a new ride inside the running game (the same city: ""), from the next frame on; couch or trainer, now and kept
 void restartRide(const std::string& city); std::string playMode(); void setPlayMode(const std::string& mode); void openMap(bool search); void openSettings(); void touchHold(float u, bool down);
 bool hidden(); void setHidden(bool on); void hudHint(bool on); void hudWake();   // K; hudWake: a finger asks for the way back

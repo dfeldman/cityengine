@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include "app.hpp"
+#include "ui/turns.hpp"
 #include "game/transit_loop.hpp"
 #include "game/viewpoints.hpp"
 #include "pills.hpp"
@@ -45,7 +46,7 @@ void fragment() {
 }
 )";
 constexpr int OBSCURA_LAYER = 1;                    // over the grade (sky_port.cpp GRADE_LAYER 0), under the words
-constexpr double ALONE_S = 300, BANNER_MS = 4500;   // ALONE_S PORT-ONLY: nobody touching anything for this long comes down by itself, so the ride goes on
+constexpr double ALONE_S = stage::LOOKOUT_S, BANNER_MS = 4500;   // ALONE_S PORT-ONLY: nobody touching anything for this long comes down by itself, so the ride goes on
 static RidePort* ride = nullptr; static bool on = true; static std::vector<geo::game::ObservePoint> all; static const geo::game::ObservePoint *up = nullptr, *near_ = nullptr; static geo::game::OrbitLook orb; static double alone = 0, clock_ = 0; static bool keys[6] = {}, fast = false; static long ups = 0;
 static ColorRect* sheet = nullptr; static Ref<ShaderMaterial> table;
 void viewInit(RidePort* r, bool o) { ride = r; on = o; all.clear(); up = near_ = nullptr; sheet = nullptr; }

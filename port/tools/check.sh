@@ -31,7 +31,7 @@ RUNS=(
   "shore_test|san-francisco" "shore_test|sf-mini" "beach_surf_test|san-francisco" "beach_surf_test|sf-mini"
   "aircraft_test|" "birds_test|" "critters_test|" "dogs_test|" "dogkit_test|" "far_clusters_test|" "golf_test|" "balloons_test|"
   "street_entertainers_test|spots cite-mini" "street_entertainers_test|spots paris-centre" "street_entertainers_test|spots san-francisco" "street_entertainers_test|props" "street_entertainers_test|layout" "street_entertainers_test|clips"
-  "ferris_test|" "transit_test|" "tour_test|" "collide_test|" "trace_grid_test|paris-centre" "trace_grid_test|san-francisco" "free_rider_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
+  "hud_test|" "ferris_test|" "transit_test|" "tour_test|" "collide_test|" "trace_grid_test|paris-centre" "trace_grid_test|san-francisco" "free_rider_test|" "building_ivy_test|paris-centre" "building_ivy_test|sf-mini" "street_mosaics_test|paris-centre" "street_mosaics_test|cite-mini" "shop_interiors_test|cite-mini" "shop_interiors_test|paris-centre" "stairway_test|" "polygon_clipping_test|"
   # tests of 23/24 December (the ones with a city argument run where public/ and data/ are: ".")
   "arms_test|" "beach_life_test|" "cast_follow_test|" "cast_riding_test|" "cast_sitting_test|" "child_traffic_test|" "cloth_test|" "far_form_test|port/assets /tmp/far.ppm 380 240"
   "fences_test|. paris-centre 48.8530 2.3400 900 2" "fences_test|. san-francisco 37.7760 -122.4330 900 2" "foot_low_test|san-francisco" "foot_low_test|paris-centre" "fpv_test|grips=1" "free_watch_test|"
