@@ -67,13 +67,13 @@
 {"at":"1,-1 only-walks trail:sand","n":1,"nv":464,"ni":696,"h":"139f61da b1a400c5 190d9c61 86dd05c5 d3efbf9f"}
 {"at":"1,-1 only-walks walks","n":1,"nv":1272,"ni":0,"h":"d89732fe 9b63def5 f98aee65 240324b5 8e53a420"}
 {"at":"1,0 only-roads flatroad:cobblestone","n":1,"nv":176,"ni":264,"h":"689aa34b 145312c5 2d0e42c5 39a3e9c5 c6430029"}
-{"at":"1,0 only-roads ground:occluder:drop","n":3,"nv":212238,"ni":212238,"h":"9dba086f 29a66ce5 33e50b45 92961445 7595c841"}
+{"at":"1,0 only-roads ground:occluder:drop","n":3,"nv":207594,"ni":207594,"h":"a4a76d2f 205b0f25 36f5d645 b7367345 70676b59"}
 {"at":"1,0 only-roads ground:occluder:retaining","n":3,"nv":312,"ni":468,"h":"c2c8a7b7 c8a6ca05 32eab345 b04d2c25 38473a00"}
 {"at":"1,0 only-roads ground:occluder:road","n":1,"nv":120,"ni":318,"h":"725e8cb8 8b6b9645 f060aab2 11513337 668bcb25"}
 {"at":"1,0 only-roads markings","n":1,"nv":16,"ni":24,"h":"e84589ee 0a9e1cc5 619d5799 46650665 05b169b5"}
 {"at":"1,0 only-roads retaining","n":1,"nv":104,"ni":156,"h":"64280073 3566e585 5fa39e45 0d2ca9e5 09adb93d"}
 {"at":"1,0 only-roads road:cobblestone","n":1,"nv":120,"ni":318,"h":"725e8cb8 8b6b9645 f060aab2 11513337 534c89ae"}
-{"at":"1,0 only-roads road:grass","n":1,"nv":41117,"ni":70842,"h":"429791f2 5db3e218 6c3ab75d fe1d4d89 8f2d0974"}
+{"at":"1,0 only-roads road:grass","n":1,"nv":40551,"ni":69234,"h":"0f0ea2d5 4e969038 151bb2f4 22e4b0eb b72f8979"}
 {"at":"1,0 only-walks corridor","n":1,"nv":8677,"ni":15081,"h":"5fbc9a55 12cfdd98 aef6d66a 754c483a 3ea61129"}
 {"at":"1,0 only-walks trail:dirt","n":1,"nv":200,"ni":300,"h":"1955d49d 118e1145 6c136ac5 0a778005 0151cf8c"}
 {"at":"1,0 only-walks trail:sand","n":1,"nv":1572,"ni":2358,"h":"4e222748 fb81ab85 7cbd269d 144e0fc5 d82fa1ad"}
