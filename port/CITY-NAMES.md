@@ -194,10 +194,8 @@ Lines per class (sites, which are the rows below, in brackets):
 | shop_goods.hpp | 51, 58, 123 | goods at the door, boards: shares | P | shops.outside {goods, boards} |
 |  | 52-53, 57, 59, 108-109, 133, 137, 151 | gas cages or ice chests; crate and board colours | V | shops.goods |
 | shop_interiors.hpp | 28-30, 34, 38, 47, 51, 53, 89, ... (18) | rooms by trade, their shares, name patterns, home kitchens | V | rooms.set (table in data); name patterns per language |
-| shop_names_sf.hpp | 32-33 | quarters with their own names | D | features/<city>/quarters.json |
 |  | 162, 166, 168, 175-176, 188-189, 191, 193, ... (13) | name pools (french or not) | V | language: shopNames |
 |  | 209 | name pools | V | language: shopNames |
-| shop_names_wit.hpp | 15, 54 | name pools | V | language: shopNames |
 | shop_room_look.hpp | 13, 214, 425 | look of each room sheet cell | D | public/shop-interiors/<set>.json beside its picture |
 | shop_rooms.hpp | 14-15, 18 | runs of rooms in a sheet | D | public/shop-interiors/<set>.json |
 | shop_signs.hpp | 69, 74, 77, 80, 93, 100 | second line: "Depuis", trades | V | language: signWords |
@@ -507,7 +505,7 @@ Size in KB of the whole header. Everything goes to `port/data/features/<city>/`,
 | shop_room_look | 83 | light and colour of each room picture | public/shop-interiors/<set>.json |
 | moored | 65 | boat kit (code) and named boats | boats.json |
 | game/tours_data | 54 | tours with texts | tours.json |
-| shop_names_sf, shop_names_wit | 45, 28 | name pools; quarters | languages/<lang>/shop-names.json; quarters.json |
+| (done: geo/shop_names.hpp, words/) shop_names_sf, shop_names_wit | 45, 28 | name pools; quarters | languages/<lang>/shop-names.json; quarters.json |
 | street_entertainers | 43 | places | entertainers.json |
 | extra_courts_data | 42 | sports courts | courts.json |
 | zoo_herds, zoo_keepouts | 35, 8 | enclosures | zoos.json |
@@ -539,7 +537,6 @@ Tables in local metres or tile numbers (town, bank_close COAST_X, street_rules M
 | where | words |
 |---|---|
 | geo/game/tours_data.hpp, viewpoints.hpp, transit.hpp | tour, sight and station names; the texts are English UI |
-| geo/shop_names_sf.hpp, shop_names_wit.hpp | shop names (English, French, Spanish, Chinese quarters) |
 | geo/signs.hpp, shop_signs.hpp, shop_interiors.hpp, poi_bays.hpp, shop_display.hpp | trades, "Depuis", "À louer", OUVERT, name patterns that choose a room |
 | geo/sign_letters.hpp:156, 266-268 | street types (RUE...) and English abbreviations |
 | geo/city_roads.hpp:563, us_furniture.hpp:267 | STOP on the road; PATH OF GOLD plate |

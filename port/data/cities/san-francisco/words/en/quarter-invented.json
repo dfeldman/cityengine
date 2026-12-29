@@ -1,0 +1,36 @@
+{
+  "wharf": {
+    "trades": [
+      ["% Seafood", "food"],
+      ["%’s Crab House", "food"],
+      ["% Chowder", "food"],
+      ["% Fish & Chips", "food"],
+      ["% Oyster Bar", "food"],
+      ["% Sourdough", "food"],
+      ["% Grill", "food"],
+      ["%’s Crab Stand", "food"],
+      ["% Fish Market", "food"],
+      ["% Clam Shack", "food"],
+      ["% Cafe", "food"],
+      ["% Ice Cream", "food"],
+      ["% Fudge Co.", "food"],
+      ["% Chocolates", "food"],
+      ["% Candy", "shop"],
+      ["% Saltwater Taffy", "shop"],
+      ["% Gifts", "shop"],
+      ["% Souvenirs", "shop"],
+      ["% T-Shirts", "shop"],
+      ["% Trading Post", "shop"],
+      ["% Arcade", "culture"],
+      ["% Photo", "culture"],
+      ["% Bay Cruises", "service"],
+      ["% Bike Rentals", "service"]
+    ],
+    "names": [
+      "Bay Street", "Golden Gate", "Pier Side", "Harbor", "Anchor", "Lighthouse", "Seagull", "Sea Lion", "Captain Joe",
+      "Old Wharf", "Dockside", "Fog City", "Tidewater", "Mariner", "Salty Pete", "Bayview", "Frisco", "Cable Car", "Crab Pot",
+      "Netmender", "Lucky Catch", "Big Tony", "Nonna Rosa", "Lombardi", "Ferrante", "Bellini", "Marino", "Gianelli", "Paolo",
+      "North Shore"
+    ]
+  }
+}

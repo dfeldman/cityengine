@@ -11,6 +11,7 @@
 #include <vector>
 #include "mesh_builder.hpp"
 #include "pois.hpp"
+#include "words/words.hpp"
 #include "tune.hpp"
 
 namespace geo {
@@ -42,20 +43,8 @@ struct Fill {
   std::string trade, label;   // Trade: label empty = no sign; Closed: the letting board, or empty
 };
 
-struct Kind { const char* trade; double share; std::vector<const char*> labels; };
-/** the trades of the fronts nobody knows. No chemist, tobacconist, bank, hotel or post office: the lists have every one, so one more would be false */
-inline const std::vector<Kind>& kinds(bool paris) {
-  static const std::vector<Kind> fr{
-    {"boutique", 32, {"Coiffure", "Retouches", "Pressing", "Cordonnerie", "Onglerie", "Institut de beauté", "Laverie", "Encadrement", "Décoration", "Téléphonie", "Luminaires"}},
-    {"mode", 14, {"Prêt-à-porter", "Chaussures", "Maroquinerie", "Bijoux", "Friperie"}}, {"restaurant", 17, {"Restaurant", "Restauration rapide", "Crêperie", "Sandwicherie"}},
-    {"epicerie", 9, {"Alimentation générale", "Primeurs", "Épicerie fine"}}, {"galerie", 6, {"Galerie d'art", "Antiquités"}}, {"asian", 5, {"Traiteur asiatique", "Restaurant asiatique"}},
-    {"cafe", 6, {"Café", "Café Bar"}}, {"office", 7, {"Agence", "Assurances", "Voyages"}}, {"librairie", 2, {"Librairie", "Papeterie"}}, {"caviste", 2, {"Vins et spiritueux"}}};
-  static const std::vector<Kind> us{
-    {"boutique", 34, {"Hair Salon", "Nails", "Barber Shop", "Alterations", "Shoe Repair", "Gifts", "Hardware", "Flowers", "Frames"}}, {"diner", 20, {"Restaurant", "Sandwiches", "Burgers"}},
-    {"corner", 12, {"Market", "Groceries", "Produce"}}, {"laundromat", 8, {"Cleaners", "Laundry", "Coin Laundry"}}, {"coffee", 7, {"Coffee", "Cafe"}}, {"bar", 5, {"Cocktails"}},
-    {"office", 6, {"Insurance", "Tax Service", "Realty"}}, {"liquor", 4, {"Liquors", "Wine & Spirits"}}, {"gallery", 2, {"Gallery"}}, {"books", 2, {"Books"}}};
-  return paris ? fr : us;
-}
+// The trades of the fronts nobody knows: words::ShopLabels::unknown. No chemist, tobacconist, bank, hotel or post office in it: the lists have
+// every one, so one more would be false.
 /** 0..1 for a place on the ground (to 10 cm) and a use: the same whatever tile asks */
 inline double chance(double x, double z, uint32_t use) {
   uint32_t h = (uint32_t)(int32_t)std::lround(x * 10) * 73856093u ^ (uint32_t)(int32_t)std::lround(z * 10) * 19349663u ^ use * 83492791u;
@@ -64,12 +53,12 @@ inline double chance(double x, double z, uint32_t use) {
 }
 
 /** one building's bays: `bays` is sorted by wall and place along it; shut: the vacancy filings that front this building */
-inline std::vector<Fill> fill(std::vector<Bay>& bays, bool paris, const std::vector<const pois::Poi*>& shut, double reach) {
+inline std::vector<Fill> fill(std::vector<Bay>& bays, const words::Words& W, bool paris, const std::vector<const pois::Poi*>& shut, double reach) {
   std::sort(bays.begin(), bays.end(), [](const Bay& a, const Bay& b) { return a.wall != b.wall ? a.wall < b.wall : a.t0 < b.t0; });
   std::vector<Fill> out;
   std::vector<char> used(bays.size(), 0);
   for (size_t i = 0; i < bays.size(); i++) used[i] = bays[i].shop >= 0;
-  const auto letting = [&](const Bay& b) { return std::string(chance(b.x, b.z, 5) < LET ? (paris ? "À louer" : "For Lease") : ""); };
+  const auto letting = [&](const Bay& b) { return chance(b.x, b.z, 5) < LET ? W.shopLabels.toLet : std::string(); };
   for (const pois::Poi* p : shut) {
     int at = -1; double best = reach;
     for (size_t i = 0; i < bays.size(); i++) if (!used[i] && !(bays[i].who && bays[i].who != p)) {
@@ -119,7 +108,7 @@ inline std::vector<Fill> fill(std::vector<Bay>& bays, bool paris, const std::vec
     const Bay& b = bays[i];
     Fill f; f.bay0 = i; f.bay1 = j;
     if (chance(b.x, b.z, 2) < (b.span >= 0 ? (double)CLOSED_EMPTY : paris ? (double)CLOSED_PARIS : (double)CLOSED_SF)) { f.what = Fill::Closed; f.label = letting(b); out.push_back(f); continue; }
-    const auto& ks = kinds(paris); double sum = 0; for (const Kind& k : ks) sum += k.share;
+    const auto& ks = W.shopLabels.unknown; double sum = 0; for (const words::Unknown& k : ks) sum += k.share;
     for (int tries = 0; tries < 4; tries++) {  // (not the trade of the last one again)
       double at = chance(b.x, b.z, 10 + (uint32_t)tries) * sum; size_t k = 0;
       while (k + 1 < ks.size() && (at -= ks[k].share) >= 0) k++;

@@ -191,7 +191,7 @@ inline double plotOf(const std::string& trade, bool paris) {
 
 struct Decider {
   const pois::Index* places = nullptr;
-  bool paris = false;
+  bool paris = false; words::WordsPtr words = words::none();
   Palettes palettes;
   std::function<bool(double, double)> taken;   // (decide)
   std::unordered_map<const pois::Poi*, uint16_t> turns;   // shop_interiors.hpp roomByTurn; from 128 on: the look (shop_wish.hpp Span)
@@ -212,8 +212,8 @@ struct Decider {
       had[&p] = {best->room, look}; turns[&p] = (uint16_t)(best->turn + 128 * (4 + look));
     }
   }
-  void init(const pois::Index& ix, bool french, const Palettes& pal) {
-    places = &ix; paris = french; palettes = pal; walked.clear();
+  void init(const pois::Index& ix, words::WordsPtr W, bool french, const Palettes& pal) {
+    places = &ix; words = std::move(W); paris = french; palettes = pal; walked.clear();
     turns.clear();   // which of its kind's rooms each place has: none like a neighbour's of the same sort (12: whole for kinds of 2, 3 and 4 rooms)
     if (!french) unlike(ix); else for (const auto& kv : ix.tiles) for (const pois::Poi& p : kv.second) {
       if (poi_bays::isClosed(p)) continue;
@@ -260,7 +260,7 @@ struct Decider {
   template <class RingT> std::shared_ptr<const shop_wish::Front> front(const PackedBuilding& b, const RingT& ring, const Tile& tile) const {
     auto f = std::make_shared<shop_wish::Front>();
     double cx = 0, cz = 0; for (const auto& p : ring) { cx += p.x; cz += p.z; } cx /= (double)ring.size(); cz /= (double)ring.size();
-    f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->paris = paris;
+    f->seed = (uint32_t)(int64_t)b.id * 2654435761u; f->paris = paris; f->words = words;
     const bool office = b.archetype && (*b.archetype == "office" || *b.archetype == "tower");
     f->only = paris && surveyed(cx, cz) && !(office && shop_wish::chance(f->seed, 77) < KEEP_OFFICE);
     if (!paris && !office && HOME_GROUND > .5) {

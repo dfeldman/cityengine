@@ -1,0 +1,45 @@
+{
+  "_": "Small second lines on shop signs (geo/shop_signs.hpp).",
+  "since": "Depuis ",
+  "trades": [
+    ["boulangerie", "Boulangerie · Pâtisserie"],
+    ["patisserie", "Pâtisserie · Chocolats"],
+    ["cafe", "Café"],
+    ["cafe-zinc", "Café Tabac"],
+    ["bistrot", "Brasserie"],
+    ["restaurant", "Restaurant"],
+    ["asian", "Cuisine d'Asie"],
+    ["pharmacie", "Pharmacie"],
+    ["opticien", "Opticien"],
+    ["fleuriste", "Fleurs et plantes"],
+    ["librairie", "Librairie"],
+    ["caviste", "Vins et spiritueux"],
+    ["coffee-shop", "Café torréfié"],
+    ["salon-the", "Salon de thé"],
+    ["galerie", "Galerie d'art"]
+  ],
+  "kinds": [
+    ["butcher", "Boucherie"],
+    ["cheese", "Fromagerie"],
+    ["fish", "Poissonnerie"],
+    ["hair", "Coiffure"],
+    ["shoes", "Chaussures"],
+    ["jewels", "Bijouterie"],
+    ["florist", "Fleuriste"],
+    ["supermarket", "Alimentation"],
+    ["grocer", "Épicerie fine"],
+    ["toys", "Jouets"]
+  ],
+  "offers": [
+    ["restaurant", "Pizza au feu de bois"],
+    ["restaurant", "Cuisine maison"],
+    ["restaurant", "Grillades · Salades"],
+    ["boulangerie", "Pain au levain · Tartes"],
+    ["fleuriste", "Bouquets · Mariages"],
+    ["epicerie", "Fruits · Légumes · Vins"],
+    ["caviste", "Vins de propriété"],
+    ["cafe", "Petit déjeuner · Plats du jour"],
+    ["boutique", "Cadeaux · Décoration"],
+    ["mode", "Prêt-à-porter"]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "trades": [
+    ["%酒家", "food"],
+    ["%茶樓", "food"],
+    ["%餅家", "food"],
+    ["%燒臘", "food"],
+    ["%海味", "shop"],
+    ["%藥材", "service"],
+    ["%珠寶", "shop"],
+    ["%雜貨", "shop"],
+    ["%麵家", "food"],
+    ["%書局", "culture"],
+    ["%金行", "shop"],
+    ["%茶行", "shop"],
+    ["% Bakery", "food"],
+    ["% Restaurant", "food"],
+    ["% Jewelry", "shop"],
+    ["% Herbs", "service"],
+    ["% Market", "shop"],
+    ["% Gift Shop", "shop"],
+    ["% Tea Co.", "shop"],
+    ["% Noodle House", "food"],
+    ["% Trading Co.", "shop"],
+    ["% Seafood", "food"]
+  ],
+  "names": ["金龍", "新華", "永利", "和記", "同興", "福來", "大中華", "萬利", "廣東", "鴻運", "美華", "泰和"],
+  "romanised": [
+    "Golden Dragon", "Sun Wah", "Wing Lee", "Wo Kee", "Tung Hing", "Fook Loy", "Great China", "Man Lee", "Canton", "Hung Wan",
+    "Mei Wah", "Tai Wo"
+  ]
+}

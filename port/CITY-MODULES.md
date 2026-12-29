@@ -23,9 +23,13 @@ The why is in CITY-MODULES-PLAN.md. This file wins where the two differ. Every h
 | `port/data/cities/<city>/profile/*.json` | what is true of single places and belongs in the profile (ground corrections, decks, street widths); all files are laid side by side |
 | `port/data/cities/<city>/places/*.json` | lists loaded by the module that needs them: golf courses, viewpoints, tours, kiosks, ad quarters |
 | `port/data/regions/<region>.json` | how the place is built: road paint and texture, road signs, bins, lamps, signals, palettes, driving side, traffic mix, densities, clothing. `extends` names a parent (`default` <- `north-america` <- `united-states` <- `san-francisco`); `traits` add up along the chain |
-| `port/data/languages/<lang>.json` | shop names, words on signs and boards, which picture sets (posters, graffiti, ads) are in that language |
+| `port/data/languages/<lang>/*.json` | one small file per subject: shop names, labels, words on signs; later which picture sets belong to it. `language.json` may say `{"extends": "fr"}` |
+| `port/data/cities/<city>/words/` | the city's own words over its language: `*.json` always, `<lang>/*.json` only in that language |
 
 `src/city/regions.json` is now GENERATED from these for the old bake (`port/tools/postbake/bake_regions.py`).
+
+The step `language` merges the words into `post/words.json`; `geo/words/` reads it, and `profile.words` hands it on (`words::Words`, never null). Code asks for a list or a word, never which language it is. A new subject: a file in the language's folder (`shop-names.json` becomes the key `shopNames`), a struct and a `parse` in `geo/words/`, one member in `words.hpp`. Lists have an order that decides who gets what: `{"insert": [[index, word]]}` puts a city's word into its place. Try another language: `tools/postbake/language.py CITY LANG OUT`, test `words_test`. `writing.direction` (across, upright) is read, nobody uses it yet.
+The app's own texts (menus, help, jobs) stay English. A string table would be `port/data/ui/<lang>.json`, read in engine/app by one `tr("key")`; it follows the player's language, not the city's.
 
 Region and language are independent: Montreal is a North American region with French. A district may have its own language (Chinatown).
 
@@ -61,7 +65,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [x] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
 - [ ] 2 data out of headers
 - [ ] 3 modules instead of city names in geo, then godot/src and engine/app
-- [ ] 4 language
+- [ ] 4 language (begun: shop names, labels and second lines; the rest in HANDOVER-WORDS.md)
 - [ ] 5 furniture and other catalogs
 - [x] 6 layer gate; engine free of geo
 - [ ] 7 proof: Montreal and left-driving Tokyo profiles on existing maps with no code change

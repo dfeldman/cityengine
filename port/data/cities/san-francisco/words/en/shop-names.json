@@ -1,0 +1,74 @@
+{
+  "trades": {
+    "Hair Salon": {"wits": {"insert": [[4, "Fogproof Hair"], [12, "Karl's Hairdresser"]]}},
+    "Barber Shop": {"wits": {"insert": [[3, "Lather & Fog"]]}},
+    "Alterations": {"wits": {"insert": [[3, "The Hem of the Bay"], [7, "A Stitch in Fog"]]}},
+    "Shoe Repair": {"wits": {"insert": [[11, "Soles of the Bay"]]}},
+    "Hardware": {"wits": {"insert": [[0, "Quake & Bake Hardware"]]}},
+    "Flowers": {"wits": {"insert": [[3, "Forget-Me-Fog"]]}},
+    "Restaurant": {"wits": {"insert": [[3, "Soup of the Fog"]]}},
+    "Burgers": {"wits": {"insert": [[3, "Fog & Fries"], [9, "Burger of the Bay"]]}},
+    "Cleaners": {"wits": {"insert": [[3, "Fog Out Cleaners"]]}},
+    "Coffee": {"wits": {"insert": [[2, "Fog Cutter Coffee"]]}},
+    "Cocktails": {"wits": {"insert": [[3, "Fog & Tonic"]]}},
+    "Insurance": {"patterns": {"insert": [[11, "@ Quake & Flood"]]}, "wits": {"insert": [[5, "Acts of Fog"]]}},
+    "Liquors": {"wits": {"insert": [[1, "Ice Cold Fog"]]}},
+    "Wine & Spirits": {"wits": {"insert": [[0, "Notes of Fog"]]}},
+    "Gallery": {"wits": {"insert": [[7, "Fog Study No. 9"]]}},
+    "Bakery": {"wits": {"insert": [[13, "Batch of Fog"]]}},
+    "Pizza": {"wits": {"insert": [[2, "Pie in the Fog"], [8, "Thirty Minutes or Fog"]]}},
+    "Smoke Shop": {"wits": {"insert": [[1, "Mostly Fog Actually"]]}},
+    "Dim Sum": {"wits": {"insert": [[1, "Fog City Wonton"]]}}
+  },
+  "people": {"insert": [[64, "Lombardo"]]},
+  "stock": {
+    "Sandwiches": {"puns": {"insert": [[28, "Wrap It Up Karl"], [32, "Bay to Bread"], [36, "Stacked Fog"], [41, "Swiss Mission"]]}},
+    "Restaurant": {"puns": {"insert": [[3, "Karl's Cousin's Kitchen"], [7, "Table for Fog"]]}},
+    "Burgers": {"puns": {"insert": [[4, "Two All-Fog Patties"], [19, "Extra Crispy Fog"]]}},
+    "Cocktails": {
+      "puns": {
+        "insert": [
+          [7, "Fogged Glasses"],
+          [11, "Shaken Not Quaked"],
+          [22, "The Last N-Judah"],
+          [32, "Stirred by Karl"],
+          [38, "Whiskey Tango Foghorn"],
+          [41, "The Foghorn Leg"]
+        ]
+      }
+    },
+    "Market": {"puns": {"insert": [[20, "Ice Cream in Fog"], [39, "Quake Kit Market"]]}},
+    "Nails": {"puns": {"insert": [[24, "Fog Gray No. 12"]]}},
+    "Shoe Repair": {"puns": {"insert": [[14, "Shoehorn & Foghorn"]]}},
+    "Barber Shop": {"puns": {"insert": [[4, "Fade to Fog"]]}},
+    "Gifts": {"puns": {"insert": [[5, "Tiny Cable Cars"], [18, "Fog in a Jar"]]}}
+  },
+  "tails": {
+    "insert": [
+      [1, "in the Fog"],
+      [2, "by the Bay"],
+      [3, "of the Avenues"],
+      [6, "After the Quake"],
+      [7, "on the Fault Line"],
+      [9, "of Karl the Fog"],
+      [17, "off the Cable Car"],
+      [24, "at Foghorn Hour"]
+    ]
+  },
+  "localWords": [
+    "Foghorn", "Fogline", "Karl the Fog", "Gray July", "Marine Layer", "Low Cloud", "Second Sweater", "Drizzle", "Sunbreak",
+    "Microclimate", "Westerly", "Gull", "Sea Lion", "Pelican", "Barnacle", "Bull Kelp", "Sand Dollar", "Dungeness", "Low Tide",
+    "High Tide", "King Tide", "Breakwater", "Driftwood", "Lantern", "Ferry Bell", "Buoy", "Anchor", "Tugboat", "Windward",
+    "Leeward", "Switchback", "Steep Street", "Seventeen Percent", "Top of the Hill", "Bottom of the Hill", "Wrong Hill",
+    "Second Hill", "Parking Brake", "Curbed Wheels", "Hillside", "Stairway", "One-Way", "Double Parked", "Last Stop", "Transfer",
+    "Owl Bus", "Cable & Grip", "Turntable", "Trolley Wire", "Streetcar", "Bay Window", "Corner Turret", "Fire Escape", "Walk-Up",
+    "In-Law Unit", "Painted Lady", "Gingerbread", "Redwood", "Cypress", "Eucalyptus", "Wild Parrot", "Coyote", "Raccoon",
+    "Hummingbird", "Nasturtium", "Poppy", "Jade Plant", "Fuchsia", "Sourdough", "Forty-Niner", "Seven Hills", "Forty-Seven Hills",
+    "Seven by Seven", "Little Quake", "Aftershock", "Fault Line", "Bedrock", "Landfill", "Sand Dune", "Two Bridges", "South Tower",
+    "Far Side", "Outer Lands", "Avenues", "Golden Hour", "Blue Hour", "Early Fog", "Evening Fog", "Morning Bell", "Burn-Off",
+    "Clear by Noon", "Sweater Weather", "Bent Cypress", "Lighthouse", "Old Pier", "Sea Wall", "Shipwright", "Sail Loft",
+    "Rope Walk", "Lucky Penny", "Rent Control", "Good Neighbor", "Late Ferry", "Slow Bus", "Third Gear", "Granny Gear",
+    "Wet Bench", "Leaky Skylight", "Bus Shelter", "Crosswind", "Chimney Pot", "Tide Pool", "Night Heron", "Plum Blossom",
+    "Garden Snail", "Paper Kite", "Tin Roof", "Salt Box", "Green Flash", "Blue Door", "Brass Rail", "Corner Lamp"
+  ]
+}

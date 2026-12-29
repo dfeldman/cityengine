@@ -1,0 +1,228 @@
+{
+  "_": [
+    "Q", "u", "a", "r", "t", "e", "r", "s", " ", "w", "i", "t", "h", " ", "s", "h", "o", "p", " ", "n", "a", "m", "e", "s", " ",
+    "o", "f", " ", "t", "h", "e", "i", "r", " ", "o", "w", "n", ";", " ", "t", "h", "e", " ", "f", "i", "r", "s", "t", " ", "c",
+    "i", "r", "c", "l", "e", " ", "t", "h", "a", "t", " ", "h", "o", "l", "d", "s", " ", "t", "h", "e", " ", "s", "h", "o", "p",
+    " ", "w", "i", "n", "s", ".", " ", "t", "w", "o", "C", "h", "a", "r", "a", "c", "t", "e", "r", "s", ":", " ", "a", " ", "C",
+    "h", "i", "n", "e", "s", "e", " ", "h", "o", "u", "s", "e", " ", "n", "a", "m", "e", ";", " ", "t", "r", "a", "d", "e", "W",
+    "o", "r", "d", "s", ":", " ", "t", "h", "e", " ", "q", "u", "a", "r", "t", "e", "r", "'", "s", " ", "o", "w", "n", " ", "w",
+    "o", "r", "d", " ", "f", "o", "r", " ", "a", " ", "t", "r", "a", "d", "e", " ", "(", "#", " ", "i", "n", " ", "i", "t", "s",
+    " ", "p", "a", "t", "t", "e", "r", "n", "s", ")", "."
+  ],
+  "circles": [
+    ["chinatown", 37.7945, -122.407, 330],
+    ["northbeach", 37.8005, -122.4095, 480],
+    ["japantown", 37.7853, -122.4297, 330],
+    ["castro", 37.7615, -122.435, 480],
+    ["haight", 37.7695, -122.447, 620],
+    ["mission", 37.7535, -122.4165, 1000],
+    ["mission", 37.763, -122.419, 520],
+    ["beach", 37.757, -122.504, 1700],
+    ["marina", 37.8, -122.437, 700]
+  ],
+  "names": {
+    "chinatown": {
+      "scheme": "twoCharacters",
+      "first": [
+        ["永", "Wing"],
+        ["新", "Sun"],
+        ["金", "Kam"],
+        ["福", "Fook"],
+        ["和", "Wo"],
+        ["龍", "Lung"],
+        ["祥", "Cheung"],
+        ["美", "Mei"],
+        ["東", "Tung"],
+        ["大", "Tai"],
+        ["中", "Chung"],
+        ["南", "Nam"],
+        ["德", "Tak"],
+        ["生", "Sang"],
+        ["華", "Wah"]
+      ],
+      "second": [
+        ["興", "Hing"],
+        ["利", "Lee"],
+        ["記", "Kee"],
+        ["發", "Fat"],
+        ["豐", "Fung"],
+        ["源", "Yuen"],
+        ["華", "Wah"],
+        ["生", "Sang"],
+        ["祥", "Cheung"]
+      ],
+      "third": [
+        ["", ""],
+        ["興", "Hing"],
+        ["利", "Lee"],
+        ["記", "Kee"],
+        ["發", "Fat"],
+        ["豐", "Fung"],
+        ["源", "Yuen"],
+        ["華", "Wah"],
+        ["生", "Sang"],
+        ["祥", "Cheung"],
+        ["永", "Wing"],
+        ["新", "Sun"],
+        ["金", "Kam"],
+        ["福", "Fook"],
+        ["和", "Wo"],
+        ["龍", "Lung"],
+        ["美", "Mei"],
+        ["東", "Tung"],
+        ["大", "Tai"],
+        ["中", "Chung"],
+        ["南", "Nam"],
+        ["德", "Tak"]
+      ],
+      "patterns": ["% #", "% # Co.", "New % #", "Lucky % #", "% & Sons #", "Old % #"],
+      "tradeWords": {
+        "Hair Salon": "",
+        "Nails": "",
+        "Barber Shop": "",
+        "Alterations": "",
+        "Shoe Repair": "",
+        "Gifts": "禮品",
+        "Hardware": "",
+        "Flowers": "花",
+        "Frames": "",
+        "Restaurant": "餐館",
+        "Sandwiches": "",
+        "Burgers": "",
+        "Market": "雜貨",
+        "Groceries": "雜貨",
+        "Produce": "水果",
+        "Cleaners": "洗衣",
+        "Laundry": "洗衣",
+        "Coin Laundry": "洗衣",
+        "Coffee": "",
+        "Cafe": "茶",
+        "Cocktails": "酒",
+        "Insurance": "",
+        "Tax Service": "",
+        "Realty": "",
+        "Liquors": "酒",
+        "Wine & Spirits": "酒",
+        "Gallery": "",
+        "Books": "書",
+        "Bakery": "餅家",
+        "Pizza": "",
+        "Taqueria": "",
+        "Smoke Shop": "",
+        "Pharmacy": "藥材",
+        "Dim Sum": "酒家"
+      }
+    },
+    "northbeach": {
+      "people": [
+        "Nonna Pia", "Zio Beppe", "Fratelli Bruno", "Rossella", "Zia Carmela", "Gianfranco", "Bacigalupo", "Figone", "Santucci",
+        "Fratelli Orsi", "Zio Nino", "Costanza", "Pietro & Pia", "Ghirardi", "Scarpelli", "Tarantella", "Nonno Aldo", "Luisella",
+        "Boccaccio", "Parodi", "Canepa", "Zia Assunta", "Fratelli Vanni", "Devincenzi", "Mariuccia", "Ottavio", "Gemma",
+        "Campanile", "Trombetta", "Zio Sal"
+      ],
+      "localWords": [
+        "Bocce Court", "Bell Tower", "Two Steeples", "Accordion", "Espresso Hour", "Bella Nebbia", "Il Gabbiano", "La Collina",
+        "Opera Box", "Beat Poet", "Telegraph Goat", "Parrot Steps", "La Barca", "Mezzanotte", "Piazza", "Tre Scalini", "Il Tram",
+        "Buon Vento", "Lanterna", "La Sirena"
+      ]
+    },
+    "japantown": {
+      "people": [
+        "Morita", "Kobayashi", "Hanako", "Fujikawa", "Okamura", "Sakai", "Nishida", "Kiyomi", "Uchida", "Matsuda", "Arai",
+        "Haruki", "Miyake", "Sugimoto", "Ishii", "Kuroda", "Tamiko", "Ogawa", "Shimizu", "Noguchi", "Yoshiko", "Kitagawa",
+        "Hamada", "Endo", "Iwata"
+      ],
+      "localWords": [
+        "Sakura", "Kiri", "Tsuru", "Maneki", "Kaze", "Hoshi", "Momiji", "Umi", "Koi", "Origami", "Peace Plaza", "Five Tiers",
+        "Taiko", "Matsu", "Tanuki", "Ume", "Kitsune", "Lantern Row", "Hinode", "Suzume"
+      ]
+    },
+    "castro": {
+      "localWords": [
+        "Rainbow Crossing", "Glitter Hill", "Leather & Lace", "Disco Nap", "Marquee", "Second Husband", "Fabulous", "Drag Brunch",
+        "Mustache", "Pink Triangle Park", "Big Flag", "Sequin", "Chosen Family", "Tea Dance", "High Heel", "Good Judy", "Harness",
+        "Feather Boa", "Curtain Call", "Sunny Side"
+      ]
+    },
+    "haight": {
+      "localWords": [
+        "Tie-Dye", "Paisley", "Purple Bus", "Incense", "Patchouli", "Third Eye", "Sitar", "Love Bead", "Ashbury Cat", "Panhandle",
+        "Bell-Bottom", "Cosmic", "Lava Lamp", "Mellow", "Flower Child", "Tambourine", "Karma", "Wah-Wah", "Far Out", "Sunflower"
+      ]
+    },
+    "mission": {
+      "people": [
+        "Lupita", "Don Chuy", "Doña Carmen", "Tía Meche", "Los Primos", "Rosalba", "Don Beto", "Doña Elvia", "Las Comadres",
+        "Tío Nacho", "Marisol", "Don Ramiro", "Abuela Chela", "Los Cuates", "Xiomara", "Don Goyo", "Doña Tencha", "Yolanda",
+        "Los Hermanos Rivas", "Maribel", "Don Fito", "Nena", "Los Tres Primos", "Doña Lichita", "Chabela", "Don Memo", "La Güera",
+        "El Güero", "Socorro", "Doña Queta"
+      ],
+      "localWords": [
+        "La Neblina", "El Colibrí", "La Esquina", "El Mural", "La Palmera", "El Sol de la 24", "La Paloma", "El Nopal", "La Loma",
+        "El Papalote", "La Sirena", "El Gallito", "La Bugambilia", "El Tranvía", "La Estrella", "El Faro", "La Calaca",
+        "El Corazón", "La Guayaba", "El Zócalo", "La Golondrina", "El Jacal", "La Rosa Mística", "El Quetzal"
+      ],
+      "tradeWords": {
+        "Hair Salon": "Salón",
+        "Nails": "Uñas",
+        "Barber Shop": "Barbería",
+        "Alterations": "Sastrería",
+        "Shoe Repair": "Zapatería",
+        "Gifts": "Regalos",
+        "Hardware": "Ferretería",
+        "Flowers": "Florería",
+        "Frames": "Marcos",
+        "Restaurant": "Fonda",
+        "Sandwiches": "Tortas",
+        "Burgers": "Hamburguesas",
+        "Market": "Mercado",
+        "Groceries": "Abarrotes",
+        "Produce": "Frutería",
+        "Cleaners": "Tintorería",
+        "Laundry": "Lavandería",
+        "Coin Laundry": "Lavandería Automática",
+        "Coffee": "Cafetería",
+        "Cafe": "Café",
+        "Cocktails": "Cantina",
+        "Insurance": "Seguros",
+        "Tax Service": "Impuestos",
+        "Realty": "Bienes Raíces",
+        "Liquors": "Licores",
+        "Wine & Spirits": "Vinos",
+        "Gallery": "Galería",
+        "Books": "Librería",
+        "Bakery": "Panadería",
+        "Pizza": "Pizzería",
+        "Taqueria": "Taquería",
+        "Smoke Shop": "Tabaquería",
+        "Pharmacy": "Farmacia",
+        "Dim Sum": "Restaurante"
+      },
+      "patterns": [
+        "# %", "# @", "%'s #", "# & Más %", "# Nueva @", "# Donde %", "@ #", "# de %", "# y Algo Más @", "Casa %", "# Económica @",
+        "# Familiar %"
+      ],
+      "localPatterns": ["# @", "# Nueva @", "@ #", "# y Algo Más @", "# Económica @"],
+      "instead": {"Café": [9, "Café Casa %"]},
+      "tradeAfter": "Casa ",
+      "spots": [
+        "", " Nº 2", " del Barrio", " Feliz", " Express", " Real", " Central", " del Sol", " del Norte", " del Sur", " Imperial",
+        " Ideal", " del Valle", " Popular", " del Mar", " Universal"
+      ]
+    },
+    "beach": {
+      "localWords": [
+        "Dune", "N-Judah", "Offshore", "Wetsuit", "Rip Current", "Snowy Plover", "Beach Fire", "Sloat", "Great Highway",
+        "Windmill", "Foam", "Salt Air", "Sandy Socks", "Playland", "Last Avenue", "End of the Line", "Swell", "Sea Fig",
+        "Long Board", "Outerlands Fog"
+      ]
+    },
+    "marina": {
+      "localWords": [
+        "Yacht Rock", "Spinnaker", "Jogger", "Rotunda", "Regatta", "Swan Lagoon", "Green Lawn", "Crissy", "Stroller",
+        "Liquefaction", "Bow & Stern", "Kite", "Halyard", "Small Dog", "Boathouse", "Jib", "Golden Retriever", "Marina Bell",
+        "Regatta Row", "Telltale"
+      ]
+    }
+  }
+}

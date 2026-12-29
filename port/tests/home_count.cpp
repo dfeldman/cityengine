@@ -6,7 +6,7 @@
 int main() {
   tune::load(std::string(".") + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
-  const std::string city = "san-francisco"; CityData frame; frame.setup(".", city); pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); shop_names_sf::christen(now);
+  const std::string city = "san-francisco"; CityData frame; frame.setup(".", city); pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); shop_names::christen(*frame.profile->words, now);
   struct D { const char* name; double lat, lon; }; for (const D& d : {D{"Alamo Square", 37.7763, -122.4327}, D{"Mission", 37.7575, -122.4155}, D{"Sunset", 37.7540, -122.4900}}) {
     Area A(city, d.lat, d.lon, 1, &now); long real = 0, guess = 0, homes = 0; std::vector<const DrawnWall*> all;
     for (auto& kv : A.walls) { bool any = false, r = false, g = false; for (const DrawnWall& w : kv.second) { all.push_back(&w); any = any || w.decided; for (const auto& q : w.spans) (q.who ? r : g) = true; } if (any) (r ? real : g ? guess : homes)++; }

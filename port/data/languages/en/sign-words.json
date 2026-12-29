@@ -1,0 +1,28 @@
+{
+  "_": "Small second lines on shop signs (geo/shop_signs.hpp).",
+  "since": "Since ",
+  "trades": [
+    ["coffee", "Coffee"],
+    ["diner", "Restaurant"],
+    ["bakery", "Bakery"],
+    ["bar", "Cocktails"],
+    ["books", "Books"],
+    ["laundromat", "Laundry"],
+    ["liquor", "Wine & Spirits"],
+    ["pizza", "Pizza"],
+    ["optician", "Optometry"],
+    ["pharmacy", "Pharmacy"],
+    ["gallery", "Gallery"]
+  ],
+  "kinds": [],
+  "offers": [
+    ["pizza", "Brick oven pies"],
+    ["diner", "Breakfast all day"],
+    ["coffee", "Roasted on site"],
+    ["bakery", "Bread · Cakes · Pies"],
+    ["corner", "Cold drinks · Produce"],
+    ["laundromat", "Wash & fold"],
+    ["boutique", "Gifts · Cards"],
+    ["mode", "Prêt-à-porter"]
+  ]
+}

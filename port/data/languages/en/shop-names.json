@@ -1,0 +1,577 @@
+{
+  "_": [
+    "M", "a", "d", "e", "-", "u", "p", " ", "n", "a", "m", "e", "s", " ", "f", "o", "r", " ", "s", "h", "o", "p", "s", " ", "n",
+    "o", "b", "o", "d", "y", " ", "k", "n", "o", "w", "s", ".", " ", "p", "a", "t", "t", "e", "r", "n", "s", ":", " ", "%", " ",
+    "a", " ", "p", "e", "r", "s", "o", "n", ",", " ", "@", " ", "a", " ", "w", "o", "r", "d", " ", "o", "f", " ", "t", "h", "e",
+    " ", "c", "i", "t", "y", ".", " ", "g", "e", "o", "/", "w", "o", "r", "d", "s", "/", "s", "h", "o", "p", "_", "n", "a", "m",
+    "e", "s", ".", "h", "p", "p", " ", "r", "e", "a", "d", "s", " ", "i", "t", ",", " ", "g", "e", "o", "/", "s", "h", "o", "p",
+    "_", "n", "a", "m", "e", "s", ".", "h", "p", "p", " ", "d", "e", "a", "l", "s", " ", "t", "h", "e", " ", "n", "a", "m", "e",
+    "s", " ", "o", "u", "t", "."
+  ],
+  "scheme": "patterns",
+  "trades": {
+    "Hair Salon": {
+      "noun": "Beauty Salon",
+      "patterns": [
+        "Salon %", "% Hair Studio", "% & Daughters Hair", "@ Hair", "@ Salon", "The @ Cut", "Hair by %", "@ Blowout Bar",
+        "% Hair Parlor", "@ Shear Works", "Studio %", "@ Locks"
+      ],
+      "wits": [
+        "Hair Today", "Bangs & Regrets", "The Mane Hill", "Frizz Ahead", "Curl Up & Dye Happy", "Shear Drop",
+        "A Cut Above Sea Level", "The Humid Hour", "Roots & Rent", "Split Ends Meet", "Permanent Wave", "Blow Dry County"
+      ]
+    },
+    "Nails": {
+      "noun": "Nails",
+      "patterns": [
+        "% Nails", "@ Nails", "@ Nail Bar", "Nails by %", "% Nail Parlor", "@ Polish", "The @ Manicure", "% & Sisters Nails",
+        "@ Nail Studio", "@ Lacquer", "% Nail Room", "@ Cuticle Club"
+      ],
+      "wits": [
+        "Ten Little Hills", "Hammer & Nails (No Hammer)", "File Under Fabulous", "Tip Top Tips", "Second Coat", "Chip Happens",
+        "Polished Off", "The Tenth Finger", "Nail Biters Anonymous", "Hands Down", "Tough As", "Coat Check",
+        "Nailed It on the Hill", "Wet Paint"
+      ]
+    },
+    "Barber Shop": {
+      "noun": "Barbers",
+      "patterns": [
+        "%'s Barber Shop", "% & Sons Barbers", "@ Barbers", "@ Barber Shop", "The @ Barber", "% Barbering Co.", "% the Barber",
+        "@ Clip Joint", "@ Shave Parlor", "% Cuts", "Old Man %'s", "@ Fades"
+      ],
+      "wits": [
+        "A Little Off the Hill", "Close Shave on Clay", "Hot Towel Hall", "The Third Chair", "Sideburns", "Just the Neck",
+        "Comb Over Here", "The Short Side", "Beard Permit", "Clip Clop", "Two Chairs No Waiting", "Sit Still",
+        "The Talking Barber"
+      ]
+    },
+    "Alterations": {
+      "noun": "Tailor",
+      "patterns": [
+        "% Alterations", "% the Tailor", "@ Tailoring", "@ Alterations", "% & Daughter Tailors", "@ Needle & Thread",
+        "% Hem & Mend", "@ Stitch Shop", "The @ Seam", "% Custom Tailors", "@ Mending", "% Sewing Room"
+      ],
+      "wits": [
+        "So It Seams", "Taking It In", "Letting It Out", "Pins & Needles", "On the Mend", "Sew What", "Zipper Emergency",
+        "Loose Threads", "Button Up It's July", "Cut from the Same", "The Inseam", "Darn It"
+      ]
+    },
+    "Shoe Repair": {
+      "noun": "Shoe Repair",
+      "patterns": [
+        "% Shoe Repair", "% & Son Cobblers", "@ Shoe Repair", "@ Cobbler", "The @ Heel", "% Boot & Shoe", "@ Sole Service",
+        "% Leather Works", "@ Resoling", "@ Boot Shop", "Old %'s Shoe Hospital", "@ Last & Awl"
+      ],
+      "wits": [
+        "Hills Ate My Heels", "Sole Survivor", "Saving Soles Since Tuesday", "Well Heeled", "The Uphill Boot", "Down at Heel",
+        "Tongue & Lace", "Worn on the Outside", "The Last Cobbler", "Both Feet", "Heel Thyself", "Walked Here", "Left Shoe First"
+      ]
+    },
+    "Gifts": {
+      "noun": "Gifts",
+      "patterns": [
+        "@ Gifts", "% Gifts & Sundries", "@ Curios", "The @ Gift Shop", "@ Cards & Gifts", "% Variety", "@ Trinkets",
+        "% & Aunt Gifts", "@ Novelties", "@ Paper & Ribbon", "% Emporium", "@ Keepsakes"
+      ],
+      "wits": [
+        "You Shouldn't Have", "Last Minute Aunt", "Something for Your Mother", "Not Another Candle", "Small Useless Things",
+        "Wrapped Already", "The Forgotten Birthday", "It's the Thought", "Regift & Co.", "Oh You Remembered",
+        "Things with Bridges on Them", "Card Included", "The Third Mug", "Housewarmers"
+      ]
+    },
+    "Hardware": {
+      "noun": "Hardware",
+      "patterns": [
+        "% Hardware", "% & Sons Hardware", "@ Hardware", "@ Tool & Supply", "%'s Nuts & Bolts", "@ Lock & Key",
+        "% Paint & Hardware", "@ Fix-It", "The @ Hammer", "% Building Supply", "@ Household", "@ Screw & Nail"
+      ],
+      "wits": [
+        "One More Trip", "Righty Tighty", "The Odd Screw", "Strap Your Water Heater", "Measure Twice", "Landlord Special",
+        "Duct & Cover", "The Missing Washer", "It Was Like That", "Studs Found Here", "Level on a Hill", "Three Kinds of Tape",
+        "The Right Bit"
+      ]
+    },
+    "Flowers": {
+      "noun": "Flowers",
+      "patterns": [
+        "% Flowers", "% & Daughters Florist", "@ Flowers", "@ Florist", "The @ Bouquet", "@ Blooms", "% Flower Stand",
+        "@ Petal & Stem", "% Garden & Floral", "@ Bunches", "@ Rose Shop", "@ Greenhouse"
+      ],
+      "wits": [
+        "Sorry Again Flowers", "Stems from a Misunderstanding", "The Late Bloomer", "Thorn Free", "Petal Uphill", "Wilt Thou",
+        "Bud's Cousin", "Daisy Chain of Events", "Fresh Cut Wednesday", "Dirt & Roses", "The Apology Bunch", "Vase Not Included",
+        "Lilies of the Alley"
+      ]
+    },
+    "Frames": {
+      "noun": "Frames",
+      "patterns": [
+        "% Frames", "% Framing Co.", "@ Frame Shop", "@ Framing", "The @ Frame", "% & Partner Framers", "@ Mat & Moulding",
+        "@ Picture Framing", "% Custom Frames", "@ Glass & Frame", "@ Gilders", "% Frameworks"
+      ],
+      "wits": [
+        "I Was Framed", "A Little to the Left", "Hung Straight on a Hill", "The Crooked Picture", "Edges", "Four Corners Framing",
+        "Diploma & Dog", "Under Glass", "Matted & Mounted", "The Whole Picture", "Earthquake Wire Included", "Nice Border",
+        "Hang in There", "Square Enough"
+      ]
+    },
+    "Restaurant": {
+      "noun": "Restaurant",
+      "patterns": [
+        "%'s Kitchen", "% & Daughters", "The @ Table", "@ Kitchen", "@ Grill", "@ Supper Club", "Cafe %", "% Family Restaurant",
+        "@ Diner", "@ Eating House", "Chez %", "The @ Spoon", "@ Oyster & Chop", "Mama %'s", "@ Dining Room"
+      ],
+      "wits": [
+        "Second Helping", "The Good Booth", "Elbows on the Table", "Party of One", "The Wobbly Table", "Table by the Heater",
+        "Bring a Sweater", "Burnt Ends of the Earth", "The Long Wait", "Plate Tectonics", "Steep & Hungry", "Order the Fish",
+        "Leftovers Tomorrow", "Crab Season", "Extra Napkins"
+      ]
+    },
+    "Sandwiches": {
+      "noun": "Sandwiches",
+      "patterns": [
+        "%'s Sandwiches", "% & Sons Deli", "@ Sandwiches", "@ Deli", "The @ Sub", "@ Hoagie House", "% Delicatessen",
+        "@ Lunch Counter", "@ Rolls & Rye", "The @ Hero", "% Sandwich Shop", "@ Bread & Filling"
+      ],
+      "wits": [
+        "Dutch Crunch Time", "Hold the Mayor", "The Club Sandwich Club", "Pickle on the Side", "Crusts On", "Between Two Hills",
+        "Lettuce Pray", "Half Now Half Later", "The Leaning Reuben", "Toasted Obviously", "Rye Not", "Everything On It",
+        "The Desk Lunch", "Mustard Point"
+      ]
+    },
+    "Burgers": {
+      "noun": "Burgers",
+      "patterns": [
+        "%'s Burgers", "@ Burgers", "@ Burger Stand", "The @ Patty", "% Bros. Burgers", "@ Char-Grill", "@ Shake & Fry",
+        "% Drive-Up", "@ Griddle", "@ Burger Bar", "Big %'s", "@ Smash & Fry"
+      ],
+      "wits": [
+        "Bun Intended", "The Uphill Burger", "Smashed on Purpose", "Double Parked Double", "Medium Rare Sunshine", "Patty Hearth",
+        "Ketchup Fault", "Napkins Required", "Holy Griddle", "Grilled Suspect", "The Flat Top", "Shake Table"
+      ]
+    },
+    "Market": {
+      "noun": "Market",
+      "patterns": [
+        "% Market", "% Bros. Market", "@ Market", "@ Corner Store", "%'s Corner", "@ Food Mart", "@ Provisions",
+        "% & Family Grocery", "The @ Pantry", "@ Superette", "@ Mini Mart", "% Food Center"
+      ],
+      "wits": [
+        "Out of Oat Milk", "The Corner of Something", "Two Bags Please", "Open Later Than You", "Ice & Avocados",
+        "Cat on the Counter Market", "Milk Run", "The Nearest Lemon", "Exact Change", "Forgot the Eggs", "Up the Block",
+        "Beer Bread Batteries", "Uphill Groceries", "The Good Bananas"
+      ]
+    },
+    "Groceries": {
+      "noun": "Grocery",
+      "patterns": [
+        "% Groceries", "% & Sons Grocers", "@ Grocery", "@ Grocers", "% Fine Foods", "@ Dry Goods", "The @ Larder",
+        "@ General Store", "% Food Co.", "@ Bulk & Bin", "@ Neighborhood Grocery", "% International Foods"
+      ],
+      "wits": [
+        "The Shopping List", "Carried It Uphill", "Beans Etcetera", "Aisle Three of Three", "Paper or Paper", "The Full Shelf",
+        "Rice Rice Lentil", "Second Shelf Down", "The Bottomless Tote", "Ripe by Thursday", "Pantry Raid", "A Pinch of Everything",
+        "The Jar Department", "Small Cart"
+      ]
+    },
+    "Produce": {
+      "noun": "Produce",
+      "patterns": [
+        "% Produce", "% & Sons Fruit", "@ Produce", "@ Fruit Stand", "@ Greens", "The @ Orchard", "% Fruit & Vegetable",
+        "@ Farm Stand", "@ Roots & Leaves", "%'s Vegetables", "@ Harvest", "@ Citrus"
+      ],
+      "wits": [
+        "Lettuce In", "Artichoke Hold", "The Bruised Peach", "Squeeze Gently", "Romaine Calm", "Peas & Quiet", "Kale Force Winds",
+        "Plum Tuckered", "Beet It", "Thumping Melons", "Too Many Zucchini", "Fig Deal", "The Honest Tomato", "Turnip Anyway"
+      ]
+    },
+    "Cleaners": {
+      "noun": "Cleaners",
+      "patterns": [
+        "% Cleaners", "% & Daughter Cleaners", "@ Cleaners", "@ Wet & Dry Cleaners", "% Dry Cleaning", "@ Press & Fold",
+        "The @ Press", "@ Garment Care", "% Valet Cleaners", "@ Steam Cleaners", "@ Shirt Laundry", "% One-Hour Cleaners"
+      ],
+      "wits": [
+        "Spotless Reputation", "The Stain Remains Unnamed", "Pressing Matters", "Red Wine Emergency", "No Starch No Opinion",
+        "Ready Thursday", "Lost Button Cleaners", "Clean Slate Street", "The Ironing Is Over", "Collar & Cuff", "Out Out Spot",
+        "Soup on Tie", "Creases Welcome"
+      ]
+    },
+    "Laundry": {
+      "noun": "Laundry",
+      "patterns": [
+        "% Laundry", "% Hand Laundry", "@ Laundry", "@ Wash House", "@ Suds", "The @ Hamper", "@ Wash & Fold", "% Family Laundry",
+        "@ Rinse Room", "@ Soap & Water", "The @ Clothesline", "% Linen Service"
+      ],
+      "wits": [
+        "The Other Sock", "Suds & Duds", "Tumble Dry Hill", "Never Dries Outside", "Whites & Regrets", "Permanent Press Club",
+        "Delicates Only Sometimes", "Spin City Limits", "The Lint Trap", "Fluff Piece", "Soak It In", "Warm Towels Now",
+        "Cold Cold Rinse", "Airing Dirty Linen"
+      ]
+    },
+    "Coin Laundry": {
+      "noun": "Coin Laundry",
+      "patterns": [
+        "% Coin Laundry", "% Coin-Op", "@ Coin Laundry", "@ Coin Wash", "@ Launderette", "The @ Quarter", "@ Wash-O-Mat",
+        "@ Self-Serve Wash", "%'s Washateria", "@ Spin", "@ Bubble Wash", "@ Dryers & Change"
+      ],
+      "wits": [
+        "Quarters Please", "Forty Minutes of Peace", "Socks Go In", "The Change Machine", "Load Bearing", "Wash Dry Wait",
+        "Bring Your Own Soap", "Third Dryer's the Good One", "Lost & Tumbled", "Heavy Load", "The Spin Cycle Path",
+        "Last Wash at Nine", "Somebody's Shirt", "Laundry & Gossip"
+      ]
+    },
+    "Coffee": {
+      "noun": "Coffee",
+      "patterns": [
+        "% Coffee", "% & Sons Roasters", "@ Coffee", "@ Roasters", "@ Coffee Bar", "The @ Cup", "@ Espresso", "@ Drip",
+        "% Coffee House", "@ Grounds", "@ Bean & Leaf", "The @ Percolator"
+      ],
+      "wits": [
+        "Grounds for Appeal", "The Uphill Latte", "Brewed Awakening-ish", "No Wifi Just Weather", "The Slow Pour",
+        "Decaf Is a Rumor", "Third Cup", "Spill Point", "Bitter & Sweater", "Before We Speak", "Cortado Avenue", "The Steep Climb",
+        "Half Caf Whole Hill"
+      ]
+    },
+    "Cafe": {
+      "noun": "Cafe",
+      "patterns": [
+        "Cafe %", "% Cafe", "@ Cafe", "The @ Cafe", "@ Tea & Toast", "@ Bakery Cafe", "Little % Cafe", "@ Luncheonette",
+        "@ Coffee & Pie", "% Tearoom", "@ Breakfast Room", "@ Counter"
+      ],
+      "wits": [
+        "Window Seat Cafe", "Two Eggs & a View", "Toast of the Town", "Cafe Overcast", "The Late Riser", "One More Refill",
+        "The Reading Table", "Muffin Top of the Hill", "Cafe Cardigan", "The Warm Side", "Crumbs", "Jam Session", "Cafe Not Yet",
+        "Soft Boiled"
+      ]
+    },
+    "Cocktails": {
+      "noun": "Lounge",
+      "patterns": [
+        "%'s", "% & %'s Bar", "The @", "@ Tavern", "@ Lounge", "@ Cocktail Bar", "%'s Saloon", "@ Taproom", "The @ Room",
+        "@ Public House", "The Drunken @", "@ Alehouse"
+      ],
+      "wits": [
+        "The Second Round", "Last Call for July", "The Soggy Coaster", "The Tilted Stool", "Ice Plant", "One for the Hill",
+        "Sensible Coats", "The Dim View", "Nobody's Local", "The Wet Umbrella", "Jukebox Jury Duty", "The Long Way Home",
+        "Olive or Twist"
+      ]
+    },
+    "Insurance": {
+      "noun": "Insurance",
+      "patterns": [
+        "% Insurance", "% & % Insurance", "@ Insurance", "@ Mutual", "% Agency", "@ Casualty & Fire", "% Family Insurance",
+        "@ Home & Auto", "@ Assurance", "The @ Policy", "% & Sons Underwriters"
+      ],
+      "wits": [
+        "Just in Case", "Shaky Ground Insurance", "The Fine Print", "Knock on Wood", "Better Safe Mutual", "Rolled Downhill Auto",
+        "What Are the Odds", "Belt & Suspenders", "Other Driver's Fault", "When Not If", "Umbrella Policy", "The Big One Agency",
+        "Deductible & Daughters"
+      ]
+    },
+    "Tax Service": {
+      "noun": "Tax Service",
+      "patterns": [
+        "% Tax Service", "% & % Tax", "@ Tax", "@ Bookkeeping", "% Accounting", "@ Tax & Notary", "The @ Ledger",
+        "% Tax & Immigration", "@ Returns", "%, Enrolled Agent", "@ Accountancy", "% Bookkeepers"
+      ],
+      "wits": [
+        "Shoebox of Receipts", "April Is Coming", "Deduct Season", "The Honest Column", "Many Happy Returns", "Audit This",
+        "Carry the One", "The Fourteenth of April", "Home Office Maybe", "Net of Everything", "Dependents Welcome",
+        "Taxing Matters", "Rounding Up", "Is It Deductible"
+      ]
+    },
+    "Realty": {
+      "noun": "Realty",
+      "patterns": [
+        "% Realty", "% & % Realty", "@ Realty", "@ Properties", "% Real Estate", "@ Homes", "The @ Key", "% Property Management",
+        "@ Flats & Houses", "@ Brokers", "% & Daughters Real Estate", "@ Leasing"
+      ],
+      "wits": [
+        "Million Dollar Garage", "Peekaboo View Realty", "Cozy Means Small", "Fixer Upper Homes", "Room for a Bicycle",
+        "Partial Bridge View", "Original Details", "Steps to Everything", "Charming Realty Allegedly", "Over Asking",
+        "Sunny Side Realty", "The Third Bedroom Is a Closet", "Location Thrice", "As Is Properties"
+      ]
+    },
+    "Liquors": {
+      "noun": "Liquors",
+      "patterns": [
+        "% Liquors", "% Bros. Liquors", "@ Liquors", "@ Bottle Shop", "%'s Spirits", "@ Beer & Ice", "The @ Bottle",
+        "@ Liquor & Deli", "@ Package Store", "% Beverage", "@ Wine & Liquor", "@ Jug Shop"
+      ],
+      "wits": [
+        "The Brown Bag", "Proof of Hill", "Bottle Neck", "Good Spirits Only", "The Top Shelf", "Corked & Carried",
+        "Cheap Red Good Mood", "High Proof Low Clouds", "Neighbor's Gin", "The Last Six-Pack", "Bitters & Sons", "Two Limes",
+        "Bring a Bottle"
+      ]
+    },
+    "Wine & Spirits": {
+      "noun": "Wine & Spirits",
+      "patterns": [
+        "% Wines", "% & Daughters Wine", "@ Wine Shop", "@ Cellars", "@ Vintners", "The @ Cork", "@ Wine & Spirits",
+        "% Wine Merchants", "@ Bottles", "The @ Barrel", "@ Grape & Grain", "% Cellar"
+      ],
+      "wits": [
+        "The Second Glass", "Under Twenty Dollars", "Legs & Tannins", "Pour Decisions", "Vine & Punishment", "It Needs to Breathe",
+        "The Patient Bottle", "House Red", "Pinot Envy-ish", "Cork Dorks", "Screwtop & Proud", "The Dry Hill",
+        "A Nice One to Bring"
+      ]
+    },
+    "Gallery": {
+      "noun": "Gallery",
+      "patterns": [
+        "% Gallery", "Galerie %", "@ Gallery", "@ Contemporary", "@ Fine Art", "% & % Projects", "The @ Wall", "@ Print Room",
+        "% Fine Prints", "@ Editions", "@ Art Space", "Studio @"
+      ],
+      "wits": [
+        "My Kid Could", "White Wall Black Coffee", "Untitled (Gallery)", "Price on Request", "Free Wine Thursdays",
+        "Mostly Bridges", "The Quiet Room", "Ask About the Chair", "Do Touch", "Gallery of Maybe", "Hung Over Sofa",
+        "Oil & Weather", "Please Step Back"
+      ]
+    },
+    "Books": {
+      "noun": "Books",
+      "patterns": [
+        "% Books", "% & % Booksellers", "@ Books", "@ Used Books", "The @ Page", "@ Bookshop", "% Rare Books", "@ Paperbacks",
+        "@ Book Nook", "The @ Shelf", "% & Cat Books", "@ Stories"
+      ],
+      "wits": [
+        "The Unread Pile", "Dog-Eared", "One More Chapter", "Spine & Punishment", "Foxed & Loved", "Plot Hole Books",
+        "Rainy Day Reader", "The Overdue Return", "Marginalia", "Good Bones Used Books", "The Long Paragraph",
+        "Borrowed Never Returned", "Tall Tales Steep Stairs", "Footnote"
+      ]
+    },
+    "Bakery": {
+      "noun": "Bakery",
+      "patterns": [
+        "% Bakery", "% & Daughters Bakery", "@ Bakery", "@ Bread Co.", "The @ Loaf", "@ Bakehouse", "% Pastry", "@ Cakes",
+        "@ Flour & Salt", "The @ Oven", "@ Morning Buns", "% Panadería"
+      ],
+      "wits": [
+        "Loaf Handles", "Proof Positive", "The Early Crumb", "Rise & Whine", "Butter Late", "Knead to Know",
+        "Half a Dozen Reasons", "Crust Fund", "Starter Home Bakery", "Day Old Half Price", "The Flaky Neighbor", "Dough Re Mi",
+        "Warm at Six"
+      ]
+    },
+    "Pizza": {
+      "noun": "Pizza",
+      "patterns": [
+        "%'s Pizza", "% Bros. Pizza", "@ Pizza", "@ Slice", "The @ Pie", "@ Pizzeria", "Big %'s Pizza", "@ Pizza Kitchen",
+        "@ Brick Oven", "% & Son Pizza", "@ Pie Shop", "Little % Pizza"
+      ],
+      "wits": [
+        "A Slice of Hill", "Upper Crust Lower Rent", "The Folded Slice", "Extra Cheese District", "Cold for Breakfast",
+        "The Leaning Slice", "Dough or Die", "Pepperoni Peak", "No Pineapple No Judgment", "Two Toppings", "Hot Box",
+        "The Last Slice"
+      ]
+    },
+    "Taqueria": {
+      "noun": "Taqueria",
+      "patterns": [
+        "Taqueria %", "Taqueria @", "Tacos %", "%'s Tacos", "@ Tacos", "Taqueria Los %", "@ Burritos", "Antojitos %",
+        "@ Taco Counter", "Cocina %", "@ Tortas & Tacos", "El Rincón de %"
+      ],
+      "wits": [
+        "Con Todo", "Salsa Verde Hill", "Dos Servilletas", "Taqueria La Neblina Fría", "Extra Guac Extra Rent",
+        "El Burrito Imposible", "Taqueria Otra Más", "Foil & Fortune", "Super Con Queso", "La Última Tortilla",
+        "Taqueria Cuesta Arriba", "Pico de Hill", "Chips Gratis", "Horchata Nights"
+      ]
+    },
+    "Smoke Shop": {
+      "noun": "Smoke Shop",
+      "patterns": [
+        "% Smoke Shop", "@ Smoke Shop", "@ Tobacco", "% Cigars", "The @ Pipe", "@ Smokes & Papers", "% & Son Tobacconist",
+        "@ Humidor", "@ Vapor", "The @ Lighter", "@ Smoke & Gift", "%'s Pipes"
+      ],
+      "wits": [
+        "Where There's", "Smoke Signals Hill", "The Borrowed Lighter", "Quit Tomorrow", "Up in It", "Second Wind Smokes",
+        "The Last Match", "Puff Piece", "Cough & Co.", "Ash & Bay", "The Rolling Hills", "Got a Light", "Blow Over Here"
+      ]
+    },
+    "Pharmacy": {
+      "noun": "Pharmacy",
+      "patterns": [
+        "% Pharmacy", "% & Sons Druggists", "@ Pharmacy", "@ Drugs", "@ Apothecary", "The @ Remedy", "% Drug Co.", "@ Chemists",
+        "@ Family Pharmacy", "% Prescriptions", "@ Medicine Shop", "The @ Tonic"
+      ],
+      "wits": [
+        "Take Two", "With Food Pharmacy", "Bitter Pill & Sons", "The Spoonful", "Feel Better Drugs", "Sniffles",
+        "Common Cold Comfort", "Twice Daily", "Shake Well", "Side Effects May Vary", "The Cough Drop", "Childproof Cap",
+        "Ask Your Pharmacist", "Bedside Table"
+      ]
+    },
+    "Dim Sum": {
+      "noun": "Restaurant",
+      "patterns": [
+        "% Garden", "House of %", "@ Dumpling House", "% Noodle House", "@ Noodles", "New % Restaurant", "@ Seafood Restaurant",
+        "% BBQ & Rice", "@ Tea House", "The @ Wok", "% Kitchen", "@ Hot Pot"
+      ],
+      "wits": [
+        "Lucky Eight Dumplings", "The Lazy Susan", "Double Happiness on the Hill", "Soup Dumpling Weather", "Jade Rice Bowl",
+        "The Red Stool", "One More Basket", "Long Life Noodles", "Golden Teapot", "Chopstick Alley", "The Round Table",
+        "Ginger & Scallion", "Steam & Bamboo"
+      ]
+    }
+  },
+  "sameTrade": {
+    "Salon": "Hair Salon",
+    "Bar": "Cocktails",
+    "Liquor": "Liquors",
+    "Laundromat": "Coin Laundry",
+    "Deli": "Sandwiches",
+    "Shop": "Gifts"
+  },
+  "tradeKeys": {"chinese": "Dim Sum"},
+  "bare": [
+    "dry cleaners", "barbershop", "barber", "laundromat", "real estate", "liquor", "nail salon", "beauty salon", "salon",
+    "coffee shop", "deli", "florist", "grocery", "bar", "hardware store", "donuts", "tailor", "spa", "massage", "optometry",
+    "jewelry", "furniture", "clothing", "dentist", "store", "shop", "smoke shop", "corner store"
+  ],
+  "people": [
+    "Abruzzo", "Achterberg", "Adeyemi", "Alvarado", "Amador", "Andrade", "Aquino", "Arslan", "Baptiste", "Barrientos", "Bautista",
+    "Begley", "Bertolucci", "Bhatt", "Brannigan", "Calloway", "Carmody", "Castellanos", "Chaudhry", "Cho", "Cordero", "Crowley",
+    "Dang", "Delacroix", "Delaney", "Desai", "Dimakis", "Doyle", "Dragović", "Duarte", "Eklund", "Escobedo", "Espinoza", "Farrell",
+    "Feng", "Ferreira", "Finnegan", "Fonseca", "Gallo", "Garabedian", "Ghazarian", "Gilhooly", "Goldfarb", "Gomes", "Grabowski",
+    "Guerrero", "Haddad", "Halvorsen", "Hashimoto", "Hennessy", "Hoang", "Hovsepian", "Huynh", "Ibarra", "Iyer", "Jankowski",
+    "Kaminski", "Kapoor", "Karimi", "Kealoha", "Kowalczyk", "Kwan", "Lagomarsino", "Lindqvist", "Luong", "Mahoney", "Malhotra",
+    "Mancini", "Marchetti", "McGillicuddy", "Medeiros", "Mendoza", "Mercado", "Mikhailov", "Moreno", "Nakashima", "Nasser",
+    "Novak", "Nwosu", "Okafor", "Olmstead", "Orozco", "Ota", "Pacheco", "Papadakis", "Pellegrino", "Petrov", "Phan", "Quintero",
+    "Rafferty", "Rahimi", "Ramos", "Reyes", "Romanov", "Rosales", "Rubinstein", "Salazar", "Santos", "Sarkisian", "Schultheiss",
+    "Shapiro", "Silveira", "Sokolov", "Sorensen", "Suleiman", "Tagliaferri", "Takeda", "Tesfaye", "Tran", "Tupou", "Ulrich",
+    "Valdez", "Vance", "Villanueva", "Vukić", "Weatherby", "Yamamoto", "Yilmaz", "Zamora", "Zelaya", "Zhou"
+  ],
+  "first": ["", "Ada ", "Bo ", "Cy ", "Dot ", "Eve ", "Flo ", "Gus ", "Ike ", "Jo ", "Kit ", "Lou ", "May ", "Ned ", "Ola ", "Ray "],
+  "adjectives": [
+    "", "Big ", "Blue ", "Golden ", "Green ", "Happy ", "Little ", "Lost ", "Lucky ", "Merry ", "Quiet ", "Red ", "Sunny ",
+    "Tiny ", "Twin ", "Wild "
+  ],
+  "kin": ["", "-Ross", "-Ruiz", "-Lee", "-Webb"],
+  "lanes": ["", " Hill", " Lane", " Bay", " Row"],
+  "stock": {
+    "Sandwiches": {
+      "puns": [
+        "The Soggy Bottom", "Extra Pickle Please", "Sourdough Diplomacy", "Slice of Seawall", "The Bread Zeppelin",
+        "Sub Marine Layer", "Ham Radio", "On a Roll Uphill", "Thousand Island Commute", "Mayo Clinic Not", "Turkey Trot",
+        "The Toothpick", "Lunch Is a Hill", "Avocado Obviously", "The Big Dipper", "Heel of the Loaf", "Roast Beef Truce",
+        "Brown Bag Theory", "Wry Bread", "The Melt Zone", "Tuna Turner Street", "Cut Diagonally", "The Third Slice",
+        "Hero Worship", "Provolone Ranger", "Salami Tsunami", "Lunch Before Noon", "The Picnic Bench", "Baloney & Sons",
+        "The Crumb Tray", "Double Wrapped", "Pastrami Mommy", "No Tomato", "The Paper Boat", "Mustard on My Sleeve",
+        "Eat It Over the Sink", "Hoagie Carmichael St", "The Dolores Lunch"
+      ],
+      "things": ["The Sandwich", "Pickles", "The Hoagie", "The Melt", "Sourdough", "Lunch"]
+    },
+    "Restaurant": {
+      "puns": [
+        "Fork in the Hill", "The Second Seating", "Spoons Akimbo", "The Early Bird Special", "Salt Air & Pepper", "Butter Side Up",
+        "The Patient Cook", "What's Left", "Doggy Bag Society", "The Corner Booth", "Medium Well Done", "Bib Included",
+        "Chowder & Chatter", "The Fifth Burner", "Ask for Gladys", "Two Forks Up", "Gravy Train Terminal", "The Lazy Ladle",
+        "Stew Generis", "Eat Slowly", "The Sunday Roast on Tuesday", "Whisk Taker", "Noodle Incident", "Sauce Boat Captain",
+        "Family Recipe Not Ours", "The Cioppino Question", "The Good China", "Seconds Anyone", "The Folding Chair",
+        "Hot Plate Tectonics", "The Bread Came Late", "Sand in the Clams", "Halibut Time", "Ladle Late", "Fennel Countdown",
+        "Thyme & Again & Again", "Dine & Dashboard", "The Napkin Ring", "Artichoke Heart Throb", "The Hungry Gripman"
+      ],
+      "things": ["The Table", "Supper", "The Ladle", "Dinner", "The Skillet", "The Spoon"]
+    },
+    "Burgers": {
+      "puns": [
+        "The Patty Wagon", "Bun Voyage", "Lettuce Meet", "Cheese Louise Street", "The Greasy Bag", "Onion Ring Leader",
+        "Fries Before Skies", "Ground Control", "Special Sauce Secret", "Rare Sunshine", "The Sesame Seedling", "Between the Buns",
+        "Grill Sergeant", "Flip Side", "Meat Me Halfway", "Curly Fries Straight Hill", "Drippin' Off the Dock", "The Pickle Chip",
+        "The Double Stack", "Milkshake Epicenter", "Well Done You", "Bacon Strip Mall", "Hold the Onion", "Bite the Bun",
+        "The Paper Hat", "Smash & Sand", "Burger Meister Hill", "Three Napkin Minimum", "Char & Chat", "Cheddar Late",
+        "Frying Saucer", "Salt Shaker 7.9", "Melted on Market", "The Skinny Fry", "Stack Exchange St", "Griddle Me This",
+        "Juicy Lucille", "One With Everything", "Aioli Fault", "The Side of Rings"
+      ],
+      "things": ["The Burger", "Fries", "The Griddle", "The Double", "Shakes", "The Bun"]
+    },
+    "Cocktails": {
+      "puns": [
+        "The Wrong Stairs", "Sip Happens", "Gin & Bear It", "The Slippery Stool", "Rye & Shine", "Tequila Mockingbird St",
+        "The Empty Coat Rack", "Bitters Together", "High Spirits Low Rent", "The Swizzle", "Aftershock & Tonic", "The Quiet Drunk",
+        "Neat", "The Third Martini", "Two Ice Cubes", "The Designated Walker", "Bar None the Less", "The Sticky Menu",
+        "Barback Mountain", "Lime & Punishment", "Rum for the Hill", "One Cherry", "The Dog Is a Regular", "Cash Only Karma",
+        "Pool Table Slope", "The Jigger", "Night Owl Transfer", "Muddled", "The Fire Exit", "Vermouth & Consequences",
+        "The Password Is Password", "Closing Tab", "Tiny Umbrella Club", "The Lost Glove", "Happy Quarter Hour", "Drinks Nearby"
+      ],
+      "things": ["The Barstool", "Last Call", "The Nightcap", "The Martini", "Whiskey", "The Jukebox"]
+    },
+    "Market": {
+      "puns": [
+        "The Last Avocado", "Nine Items or So", "Bananas & Batteries", "The Bag Costs a Quarter", "Out of Limes",
+        "One of Everything", "The Cat Works Here", "Midnight Oat Milk", "Eggs Upstairs", "Next Door's Next Door",
+        "The Crooked Cart", "Chips Etcetera", "Sparkling Water District", "A Dollar Short", "Back for Butter", "Two Lemons",
+        "Candles & Canned Soup", "The Slow Freezer", "The Bell on the Door", "Forgot My List", "Ripe Today", "Good Till Thursday",
+        "The Little Everything", "Cereal Killer Prices", "The Snack Fault", "Loose Change", "What Was I Here For",
+        "Toilet Paper & Tulips", "The Fourth Aisle", "Corner of This & That", "Milk Eggs Gossip", "Kettle Chip & Pin",
+        "Half Gallon Hat", "The Sack Race", "The Paper Bag", "Popsicle Weather Never", "The Neighborly Shelf", "Sweater & Soup"
+      ],
+      "things": ["The Corner Store", "Milk & Eggs", "The Market", "Provisions", "The Pantry", "Snacks"]
+    },
+    "Nails": {
+      "puns": [
+        "Hill Climbers' Toes", "File Cabinet", "Tips Appreciated", "Top Coat Weather", "Cuticle Cute", "Lacquer Up",
+        "Ten Out of Ten", "The Pinky Promise", "Red Again", "Dry Time", "Gel Break", "Thumbs Up Thumbs Down", "Buff Enough",
+        "Glitter Fault", "Finger Painting for Adults", "Polish & Politics", "Clawdia's", "Toe the Line", "On Hand",
+        "The Little Brush", "Base Coat Topcoat Raincoat", "Pretty Handy", "Acrylic Lyrics", "Knuckle Down", "Don't Touch Anything",
+        "Nailed & Dangerous", "Soak & Gossip", "All Hands on Dock", "Toes Before Dunes", "Second Hand", "The French Tip Off",
+        "Both Hands Now", "Ten Tiny Canvases", "Polish Remover Remorse", "Mani Happy Returns", "Ruby Tuesday Toes", "Peel Slowly",
+        "Fresh Set Sunset", "Sand & Polish"
+      ],
+      "things": ["Polish", "The Manicure", "Ten Fingers", "The Nail File", "Lacquer", "Fingertips"]
+    },
+    "Shoe Repair": {
+      "puns": [
+        "Sole Proprietor", "Laced & Found", "The Squeaky Loafer", "Hills 1 Heels 0", "Gumshoe", "Arch Support Group",
+        "Heel Appeal", "Boot Camp Hill", "The Other Shoe", "Waiting for the Other Shoe", "Resole Yourself", "Walk It Off",
+        "Tread Lightly", "Last But Not Least", "Size Nine and a Half", "A Mile in Yours", "Scuff Love", "The Flat Heel Society",
+        "Cobbled Together", "Loafing Around", "Wingtip Weather", "Toe Cap Hill", "Stiletto Rescue", "New Soles Old Souls",
+        "Limp No More", "Walked from Daly City", "Rubber Meets Hill", "Insole Mates", "The Shoe Tree", "Polish & Patience",
+        "Knots & Aglets", "Stepped in It", "Half Soles Whole Hearts", "The Worn Left Heel", "Buckle Up Shoe", "Tack & Glue",
+        "The Brown Oxford", "Puddle Proof", "Downhill Toes"
+      ],
+      "things": ["The Heel", "The Old Boot", "Soles", "The Cobbler", "The Loafer", "Laces"]
+    },
+    "Alterations": {
+      "puns": [
+        "A Hem to Remember", "Seam Ripper Street", "Hem & Haw", "As You Sew", "Taken In Again", "Tuck Everlasting Pants",
+        "The Long Inseam", "Needle Me", "Let It Out After Dinner", "Thread Lightly", "Bobbin Along", "Seams Fine", "Fits Now",
+        "Two Inches Shorter", "Cuffed", "The Missing Button", "Zip It", "Pinned Down", "The Thimble", "Shorten Everything",
+        "The Wedding Dress Emergency", "Patch Adamson", "Measure Me Twice", "Sew Be It", "Dart Attack", "Before the Burrito",
+        "Hemingway Up", "A Pleat to Meet You", "Pocket Expansion", "Stitch & Bay", "Loose Around the Hills", "Fitted Sheet Metal",
+        "The Spare Button", "Tape Around the Neck", "Selvage Yard", "Sewing Circle Line", "Bias Cut Admitted",
+        "Mind the Gap Tooth Zipper", "New Lining Silver", "Unstitched"
+      ],
+      "things": ["The Hem", "The Needle", "Buttons", "The Thimble Shop", "The Tailor", "Threads"]
+    },
+    "Barber Shop": {
+      "puns": [
+        "Hair Peace", "The Even Trim", "Number Two All Over", "Bay Fade", "Shave the Date", "The Cowlick", "Razor's Hedge",
+        "Short Back & Hillsides", "Mustache You a Question", "Talc of the Town", "The Part", "Same as Last Time", "Trim Reaper",
+        "Buzz Kill Hill", "Neck & Neck", "Barber of Civil", "The Hot Lather", "Sit Up Straight", "Next in Line",
+        "Clipper Ship Cuts", "Pompadour & Circumstance", "The Swivel Chair", "Whisker Business", "Don't Move", "Taper Trail",
+        "Mirror Behind You", "Chin Up", "Off the Ears", "Hair on the Floor", "The Old Strop", "The Striped Pole",
+        "Sports Page Barbers", "Fringe Benefits Denied", "A Dollar for the Kid", "The Quiet Chair", "Lower the Ears",
+        "Bald Ambition", "Aftershave Aftershock", "Stubble Trouble"
+      ],
+      "things": ["The Barber", "The Razor", "Clippers", "The Hot Shave", "The Haircut", "Sideburn"]
+    },
+    "Gifts": {
+      "puns": [
+        "Regrets & Ribbons", "Birthday Yesterday", "Tissue Paper Tiger", "Keepsake City", "Oh It's Lovely", "Snow Globe No Snow",
+        "Bow Selecta", "Magnets & Marvels", "Nice Little Nothing", "The Emergency Present", "Just Because", "For Your Boss",
+        "Tchotchke Terrace", "Return Within Thirty Days", "One Size Fits Aunt", "A Mug with a Hill", "The Wrapping Table",
+        "You Have Everything", "The Host Gift", "Postcards I Never Sent", "Socks Again", "Under Ten Dollars",
+        "The White Elephant's Cousin", "Soap Shaped Like Things", "The Good Card", "Better Than Cash", "Trinket Trolley",
+        "Hint Hint", "Gift Horse Dentist", "Dust Collectors", "It Was on Your List", "Paper Crane & Co.", "Souvenir of Here",
+        "Bric-a-Bay", "The Puzzle Is Missing One", "Something Shiny", "A Bell for Your Bike", "Ribbon Curling"
+      ],
+      "things": ["Gifts", "The Present", "Trinkets", "Postcards", "The Keepsake", "Curios"]
+    }
+  },
+  "tails": [
+    "on the Hill", "at Low Tide", "Up the Stairs", "Under the Wires", "by the Bus Stop", "in a Sweater", "on a Slope",
+    "Past the Tunnel", "at the End of the Line", "Around the Corner", "in July", "of the Outer Lands", "with Parrots",
+    "Between Two Hills", "Before the Bridge", "of the Forty-Niners' Aunt", "on the Steep Side", "in the Sun Belt",
+    "by the Seawall", "with a Partial View", "Below the Turret", "on Rent Control"
+  ]
+}

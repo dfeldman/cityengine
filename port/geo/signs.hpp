@@ -36,7 +36,7 @@
 #include "poi_bays.hpp"
 #include "poi_fronts.hpp"
 #include "pois.hpp"
-#include "shop_names_sf.hpp"
+#include "shop_names.hpp"
 #include "tile.hpp"
 #include "wall_taken.hpp"
 
@@ -120,69 +120,9 @@ inline bool hasTabac(const std::string& name) {
 
 // ---------------------------------------------------------------------------------------------------------------- shopnames.ts
 struct Invented { std::string name, kind; };
-struct Vocabulary { std::vector<std::pair<std::string, std::string>> trades; std::vector<std::string> names; };
-// shopnames.ts:19
-inline const Vocabulary& vocabulary(const std::string& lang) {
-  static const Vocabulary FR{{
-    {"Boulangerie %", "food"}, {"Pâtisserie %", "food"}, {"Café %", "food"}, {"Brasserie %", "food"},
-    {"Bistrot %", "food"}, {"Crêperie %", "food"}, {"Fromagerie %", "food"}, {"Chocolatier %", "food"},
-    {"Épicerie %", "food"}, {"Caviste %", "food"}, {"Boucherie %", "food"}, {"Traiteur %", "food"},
-    {"Pharmacie %", "service"}, {"Opticien %", "service"}, {"Coiffure %", "service"}, {"Pressing %", "service"},
-    {"Librairie %", "culture"}, {"Galerie %", "culture"}, {"Papeterie %", "shop"}, {"Fleuriste %", "shop"},
-    {"Maroquinerie %", "shop"}, {"Bijouterie %", "shop"}, {"Chaussures %", "shop"}, {"Tabac %", "shop"},
-    {"Quincaillerie %", "shop"}, {"Mercerie %", "shop"}, {"Antiquités %", "culture"}, {"Horlogerie %", "shop"},
-    {"Salon de thé %", "food"}, {"Bar-Tabac %", "food"}, {"Cave %", "shop"}, {"% Coffee", "food"},
-  }, {
-    "Martin", "Bernard", "Dubois", "Moreau", "Laurent", "Lefèvre", "Roux", "Fournier", "Girard", "Bonnet",
-    "Mercier", "Blanc", "Garnier", "Chevalier", "Rousseau", "Faure", "du Marais", "des Arts", "Saint-Paul",
-    "de la Place", "des Archives", "du Temple", "des Vosges", "Turenne", "Beaubourg", "du Pont",
-    "de la Bastille", "Sévigné", "Charlot", "des Rosiers",
-  }};
-  // shopnames.ts:39
-  static const Vocabulary EN{{
-    {"%’s Deli", "food"}, {"% Coffee", "food"}, {"% Bagels", "food"}, {"% Pizza", "food"},
-    {"% Diner", "food"}, {"% Bakery", "food"}, {"% Noodle House", "food"}, {"% Tacos", "food"},
-    {"% Pharmacy", "service"}, {"% Cleaners", "service"}, {"% Barbers", "service"}, {"% Optical", "service"},
-    {"% Books", "culture"}, {"% Gallery", "culture"}, {"% Hardware", "shop"}, {"% Florist", "shop"},
-    {"% Market", "shop"}, {"% Shoes", "shop"}, {"% Jewelers", "shop"}, {"% Wine & Spirits", "shop"},
-    {"% Outfitters", "shop"}, {"% Records", "culture"}, {"% Bank", "service"}, {"% Nails", "service"},
-    {"% Smoke Shop", "shop"}, {"% Coffee Roasters", "food"}, {"% Espresso Bar", "food"}, {"% Art Space", "culture"}, {"% Liquors", "shop"},
-  }, {
-    "Joe", "Sal", "Rosie", "Murphy", "Lucky", "Golden", "Liberty", "Main Street", "Lakeside", "Hudson",
-    "Union", "Corner", "Empire", "Blue Line", "Riverside", "Harbor", "Franklin", "Madison", "Station",
-    "Brooklyn", "Metro", "Park", "Sunrise", "Keystone", "Greenwood", "Atlas", "Pioneer", "Elm", "Monroe",
-  }};
-  // shopnames.ts:60
-  static const Vocabulary ZH{{
-    {"%酒家", "food"}, {"%茶樓", "food"}, {"%餅家", "food"}, {"%燒臘", "food"}, {"%海味", "shop"}, {"%藥材", "service"},
-    {"%珠寶", "shop"}, {"%雜貨", "shop"}, {"%麵家", "food"}, {"%書局", "culture"}, {"%金行", "shop"}, {"%茶行", "shop"},
-    {"% Bakery", "food"}, {"% Restaurant", "food"}, {"% Jewelry", "shop"}, {"% Herbs", "service"}, {"% Market", "shop"},
-    {"% Gift Shop", "shop"}, {"% Tea Co.", "shop"}, {"% Noodle House", "food"}, {"% Trading Co.", "shop"}, {"% Seafood", "food"},
-  }, {"金龍", "新華", "永利", "和記", "同興", "福來", "大中華", "萬利", "廣東", "鴻運", "美華", "泰和"}};
-  // shopnames.ts:76
-  static const Vocabulary WHARF{{
-    {"% Seafood", "food"}, {"%’s Crab House", "food"}, {"% Chowder", "food"}, {"% Fish & Chips", "food"},
-    {"% Oyster Bar", "food"}, {"% Sourdough", "food"}, {"% Grill", "food"}, {"%’s Crab Stand", "food"},
-    {"% Fish Market", "food"}, {"% Clam Shack", "food"}, {"% Cafe", "food"}, {"% Ice Cream", "food"},
-    {"% Fudge Co.", "food"}, {"% Chocolates", "food"}, {"% Candy", "shop"}, {"% Saltwater Taffy", "shop"},
-    {"% Gifts", "shop"}, {"% Souvenirs", "shop"}, {"% T-Shirts", "shop"}, {"% Trading Post", "shop"},
-    {"% Arcade", "culture"}, {"% Photo", "culture"}, {"% Bay Cruises", "service"}, {"% Bike Rentals", "service"},
-  }, {
-    "Bay Street", "Golden Gate", "Pier Side", "Harbor", "Anchor", "Lighthouse", "Seagull", "Sea Lion", "Captain Joe",
-    "Old Wharf", "Dockside", "Fog City", "Tidewater", "Mariner", "Salty Pete", "Bayview", "Frisco", "Cable Car",
-    "Crab Pot", "Netmender", "Lucky Catch", "Big Tony", "Nonna Rosa", "Lombardi", "Ferrante", "Bellini", "Marino",
-    "Gianelli", "Paolo", "North Shore",
-  }};
-  return lang == "fr" ? FR : lang == "zh" ? ZH : lang == "wharf" ? WHARF : EN;
-}
-// shopnames.ts:68
-inline const std::vector<std::string>& ZH_EN() {
-  static const std::vector<std::string> v{"Golden Dragon", "Sun Wah", "Wing Lee", "Wo Kee", "Tung Hing", "Fook Loy", "Great China", "Man Lee", "Canton", "Hung Wan", "Mei Wah", "Tai Wo"};
-  return v;
-}
 // shopnames.ts:95 `count` distinct invented names, the same ones every session for the same seed
-inline std::vector<Invented> inventShopNames(const std::string& lang, int count, uint32_t seed) {
-  const Vocabulary& v = vocabulary(lang);
+inline std::vector<Invented> inventShopNames(const words::Invented& v, int count, uint32_t seed) {
+  if (v.trades.empty() || v.names.empty()) return {};
   uint32_t a = seed;
   auto r = [&]() -> double {
     a = a + 0x6d2b79f5u;
@@ -199,7 +139,7 @@ inline std::vector<Invented> inventShopNames(const std::string& lang, int count,
     // (an English trade takes the romanised name: Sun Wah Bakery, not 新華 Bakery)
     bool latin = false;
     for (char ch : tr.first) if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) { latin = true; break; }
-    const std::string& who = lang == "zh" && latin ? ZH_EN()[wi] : v.names[wi];
+    const std::string& who = latin && wi < v.romanised.size() ? v.romanised[wi] : v.names[wi];
     std::string name = tr.first;
     const size_t pc = name.find('%');
     if (pc != std::string::npos) name.replace(pc, 1, who);
@@ -1143,30 +1083,31 @@ struct Signs {
       : profile(std::move(of)), noSign(std::move(noSign_)), inPark(std::move(inPark_)), inChinatown(std::move(zh)), TILE(tile) {
     uint32_t seed = 0x5eed;
     for (uint16_t ch : utf16(cityId)) seed = (seed ^ ch) * 0x01000193u;
-    invented = inventShopNames(profile->locale.language, INVENTED, seed);
-    chinatown = inventShopNames("zh", 120, seed ^ 0x2au);
-    wharf = inventShopNames("wharf", 120, seed ^ 0x3bu);
+    invented = inventShopNames(profile->words->invented, INVENTED, seed);
+    const auto ofQuarter = [this](const char* name) { const auto q = profile->words->quarterInvented.find(name); return q == profile->words->quarterInvented.end() ? words::Invented() : q->second; };
+    chinatown = inventShopNames(ofQuarter("zh"), 120, seed ^ 0x2au);
+    wharf = inventShopNames(ofQuarter("wharf"), 120, seed ^ 0x3bu);
     for (const SignedJunction& j : junctions) junctionsIn[jsNumberToString(std::floor(j.at.x / TILE)) + "," + jsNumberToString(std::floor(j.at.z / TILE))].push_back(j);
   }
 
-  /** a name for the front nobody knows (shop_names_sf.hpp) */
-  static shop_names_sf::Name inventedAt(shop_names_sf::Namer& names, const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label, double wide = 9) {
+  /** a name for the front nobody knows (shop_names.hpp) */
+  static shop_names::Name inventedAt(shop_names::Namer& names, const pois::Index& ix, double x, double z, const std::string& trade, const std::string& label, double wide = 9) {
     static const bool off = std::getenv("BARE_NAMES") != nullptr; if (off) return {label, ""};   // (as before, to compare)
     return names.at(ix.originLat + z / 110990, ix.originLon + x / (111320 * std::cos(ix.originLat * 0.017453292519943295)), x, z, trade, label, wide);
   }
   /** the shops of a decided building's walls: who hangs what (shop_signs.hpp draws them), and the count */
-  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, bool french, Result& R, Counts& c, int& placed, shop_names_sf::Namer& names, const pois::Index* ix = nullptr) {
+  static void hangSpans(const PackedBuilding& b, const std::vector<DrawnWall>& walls, const words::Words& W, bool french, Result& R, Counts& c, int& placed, shop_names::Namer& names, const pois::Index* ix = nullptr) {
     std::string painted; int blanks = 0;
     for (const DrawnWall& w : walls) {
       const Frame f = wallFrame(w);
       for (size_t i = 0; i < w.spans.size(); i++) {
         shop_wish::Span s = w.spans[i]; const pois::Poi* p = static_cast<const pois::Poi*>(s.who); c.bays += s.bays;
         std::string name; bool named = false;
-        if (s.shut) { c.bayShut += s.bays; if (shop_wish::chance(s.seed, 51) < poi_bays::LET) name = french ? "À louer" : "For Lease"; }
+        if (s.shut) { c.bayShut += s.bays; if (shop_wish::chance(s.seed, 51) < poi_bays::LET) name = W.shopLabels.toLet; }
         else if (p) { name = p->shown(); s.han = p->han; named = p->source != 8; (named ? c.bayShop : c.bayTrade)++; c.bayJoined += s.bays - 1; c.onBay++; c.bySource[(size_t)std::min(8, p->source)]++; }
-        else { c.bayPlain += s.bays; for (const auto& k : poi_bays::kinds(french)) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()];
-          if (!french && ix && !name.empty()) { const double t = (s.t0 + s.t1) / 2; const auto n = inventedAt(names, *ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name, s.t1 - s.t0); name = n.text; s.han = n.han; } }
-        if (french && ix && !named && !s.shut && !name.empty()) { const double t = (s.t0 + s.t1) / 2; name = inventedAt(names, *ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name, s.t1 - s.t0).text; }
+        else { c.bayPlain += s.bays; for (const auto& k : W.shopLabels.unknown) if (k.trade == s.trade) name = k.labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)k.labels.size()) % k.labels.size()];
+          if (W.shopNames.byPattern && ix && !name.empty()) { const double t = (s.t0 + s.t1) / 2; const auto n = inventedAt(names, *ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name, s.t1 - s.t0); name = n.text; s.han = n.han; } }
+        if (!W.shopNames.byPattern && ix && !named && !s.shut && !name.empty()) { const double t = (s.t0 + s.t1) / 2; name = inventedAt(names, *ix, w.ax + f.ux * t, w.az + f.uz * t, s.trade, name, s.t1 - s.t0).text; }
         for (const PlateAt& q : R.plates) {  // a street name plate on this fascia: the sign gives way
           const double t = (q.x - w.ax) * f.ux + (q.z - w.az) * f.uz; if (q.building != b.id || q.nx * f.nx + q.nz * f.nz < 0.99 || t + 0.6 < s.t0 || t - 0.6 > s.t1) continue;
           double a = s.sign.t - s.sign.hw, e = s.sign.t + s.sign.hw; if (t < (s.t0 + s.t1) / 2) a = std::max(a, t + 0.6); else e = std::min(e, t - 0.6);
@@ -1403,7 +1344,7 @@ struct Signs {
       hung.push_back(h);
       placed++;
     }
-    shop_names_sf::Namer names(french, std::lround(std::floor(rx0 / TILE + .5)), std::lround(std::floor(rz0 / TILE + .5)));   // (one for the whole tile)
+    shop_names::Namer names(*profile->words, std::lround(std::floor(rx0 / TILE + .5)), std::lround(std::floor(rz0 / TILE + .5)));   // (one for the whole tile)
     if (real) {  // the bays no place claimed (poi_bays.hpp): no made-up brand among them
       std::map<const DrawnWall*, std::vector<size_t>> boards;
       std::set<double> hungFor;
@@ -1415,7 +1356,7 @@ struct Signs {
         const std::vector<DrawnWall>* walls = wallsOf(b.id);
         bool any = false; if (walls) for (const DrawnWall& w : *walls) any = any || !w.spans.empty();
         const auto guessed = [&] { const FacadePlan* pl = planOf(b.id); return pl && pl->ground == "shopfront" && !(pl->dress && pl->dress->shops == "none"); };
-        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, french, R, c, placed, names, near.places); continue; }  // (a building on a tile's edge can be in two tiles' lists)
+        if (walls && !walls->empty() && (*walls)[0].decided) { if (any) signed_.insert(b.id); if (hungFor.insert(b.id).second) hangSpans(b, *walls, *profile->words, french, R, c, placed, names, near.places); continue; }  // (a building on a tile's edge can be in two tiles' lists)
         const bool guess = guessed();
         if (!guess && !any) continue;
         if (!walls) { if (waitFor.insert(b.id).second) c.unrecorded++; continue; }
@@ -1436,7 +1377,7 @@ struct Signs {
         if (!signed_.count(b.id)) c.bayNobody += (int)bays.size();  // a building with shop windows and no known shop
         static const std::vector<const pois::Poi*> noneShut;
         const auto sh = shutAt.find(b.id);
-        for (poi_bays::Fill f : poi_bays::fill(bays, french, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
+        for (poi_bays::Fill f : poi_bays::fill(bays, *profile->words, french, sh == shutAt.end() ? noneShut : sh->second, POI_CLAIM.maxLot + POI_CLAIM.wallSlack)) {
           const int n = (int)(f.bay1 - f.bay0 + 1);
           if (f.what == poi_bays::Fill::Joined) { c.bayJoined += n; continue; }
           const auto room = [&](const std::string& name, double t0, double t1) {
@@ -1467,7 +1408,7 @@ struct Signs {
           const std::optional<BoardSlot> slot = fasciaSlot(w, at - width / 2 - 0.1, at + width / 2 + 0.1, extra, R.plates);
           if (!slot || std::fabs(slot->t - at) > POI_CLAIM.maxSlide) { c.noRoom++; continue; }
           const std::string kind = pois::kindOf(f.trade);
-          if (!french && !shut && near.places) f.label = inventedAt(names, *near.places, (y0.x + y1.x) / 2, (y0.z + y1.z) / 2, f.trade, f.label).text;
+          if (profile->words->shopNames.byPattern && !shut && near.places) f.label = inventedAt(names, *near.places, (y0.x + y1.x) / 2, (y0.z + y1.z) / 2, f.trade, f.label).text;
           Look look = french ? frenchSign(f.label, kind) : Look{f.label, BOARD(kind), 0};
           // (the same word in other colours at the next place: by where it is)
           if (!shut) { const auto& cs = COLOURS(kind); const auto& tc = cs[(size_t)(poi_bays::chance(y0.x, y0.z, 8) * (double)cs.size()) % cs.size()]; look.tint = tc.first; look.ink = tc.second; }
@@ -1502,7 +1443,7 @@ struct Signs {
         if (!spot) continue;
         const bool zh = inChinatown && inChinatown(spot->x, spot->z);
         const bool wh = !zh && b.style == "wharf";
-        const std::vector<Invented>& list0 = zh ? chinatown : wh ? wharf : invented;
+        const std::vector<Invented>& list0 = zh && !chinatown.empty() ? chinatown : wh && !wharf.empty() ? wharf : invented;
         const double base = zh ? (double)invented.size() : wh ? (double)(invented.size() + chinatown.size()) : 0;
         double j = std::fmod(std::fabs(b.id), (double)list0.size());
         bool ok = false;

@@ -1,0 +1,376 @@
+{
+  "_": "Made-up names for shops nobody knows. patterns: L the trade, % a family.",
+  "scheme": "family",
+  "patterns": ["L %", "L Maison %", "L Chez %", "L % & Fils", "L % et Cie", "L % Sœurs", "% L", "L Au Petit %", "L Atelier %", "L % Père"],
+  "people": [
+    "Aubry", "Auger", "Bailly", "Barbier", "Baron", "Barre", "Benoît", "Berger", "Bertin", "Besson", "Blanchet", "Bodin", "Bonnet",
+    "Boucher", "Boulanger", "Bourdon", "Bouvier", "Breton", "Briand", "Brunet", "Camus", "Carlier", "Caron", "Carpentier",
+    "Chabot", "Charpentier", "Chauvin", "Chevalier", "Clément", "Colin", "Collet", "Cordier", "Coste", "Cousin", "Daniel", "David",
+    "Delaunay", "Delmas", "Denis", "Descamps", "Devaux", "Diallo", "Dumas", "Dumont", "Dupuis", "Durand", "Duval", "Étienne",
+    "Fabre", "Faure", "Fernandez", "Ferrand", "Fleury", "Fontaine", "Fournier", "Gaillard", "Garnier", "Gauthier", "Gautier",
+    "Gilbert", "Girard", "Giraud", "Godard", "Gros", "Guérin", "Guichard", "Guillot", "Hamel", "Hamon", "Hardy", "Hébert", "Henry",
+    "Hubert", "Huet", "Humbert", "Imbert", "Jacob", "Jacquet", "Joly", "Jourdan", "Julien", "Klein", "Lacroix", "Lambert",
+    "Langlois", "Laurent", "Lebon", "Leclerc", "Lefort", "Legrand", "Lejeune", "Lemaire", "Lenoir", "Leroux", "Lévêque", "Louis",
+    "Maillard", "Mallet", "Marchal", "Marchand", "Marty", "Masson", "Mathieu", "Menard", "Mercier", "Meunier", "Meyer", "Michel",
+    "Millet", "Monnier", "Moreau", "Morel", "Morin", "Moulin", "Nguyen", "Nicolas", "Noël", "Olivier", "Pasquier", "Paul",
+    "Pelletier", "Perret", "Perrin", "Picard", "Poirier", "Poulain", "Prévost", "Renard", "Renaud", "Rey", "Richard", "Rivière",
+    "Robin", "Roche", "Rolland", "Roussel", "Roy", "Royer", "Sanchez", "Schmitt", "Simon", "Tessier", "Thibault", "Vasseur",
+    "Vidal", "Weber"
+  ],
+  "first": [
+    "", "Ada ", "Anne ", "Cléo ", "Ève ", "Guy ", "Jean ", "Léa ", "Léon ", "Lou ", "Luc ", "Max ", "Nina ", "Paul ", "Rose ",
+    "Zoé "
+  ],
+  "kin": ["", "-Roy", "-Blanc", "-Petit", "-Leroy"],
+  "stock": {
+    "Restaurant": {
+      "puns": [
+        "La Fourchette Fêlée", "Encore une Louche", "La Nappe à Carreaux", "Le Plat du Jour d'Hier", "Table Bancale",
+        "Sauce à Part", "Le Rab", "Les Coudes sur la Table", "Passe-moi le Sel", "À Table les Autres", "Le Pain Saucé",
+        "La Dernière Frite", "Mijoté Longtemps", "Deux Couverts", "Trois Petits Plats", "La Louche Pas Nette", "Qui Dort Dîne",
+        "Ventre à Table", "Le Bouillon de Onze Heures", "Chaud Devant", "L'Addition Salée", "Le Couvert est Mis", "Reprenez-en",
+        "Le Gratin des Fauchés", "Pot-au-Feu Rouge", "Cuit à Point Nommé", "Les Pieds Sous la Table", "La Carotte Râpeuse",
+        "Oignon Fait la Force", "La Marmite Fâchée", "Sel de Mer Sel de Table", "Le Navet Triomphant", "Un Os dans le Potage",
+        "La Belle Assiette", "Poireau que Jamais", "La Cuillère en Bois", "Beurre Blanc Bonnet", "La Casserole Bavarde",
+        "Au Bon Reste", "Le Persil Fané", "Mange ta Soupe", "L'Ardoise Effacée", "Le Torchon Brûle", "Faim de Semaine",
+        "Faim de Mois", "Le Dessert d'Abord", "Service Compris", "Sans Réservation", "La Tambouille", "Fromage ET Dessert"
+      ],
+      "things": ["La Marmite", "Le Chaudron", "La Table", "Les Casseroles", "La Cantine", "Le Bouillon", "La Cuisine"]
+    },
+    "Restauration rapide": {
+      "puns": [
+        "Vite Fait Bien Frit", "Sur le Pouce Vert", "Frites Alors", "Croque & File", "Frite Foraine", "Huile Essentielle",
+        "La Patate Pressée", "Fast Bouffe Lente", "Au Galop", "Doigts Gras", "Ketchup Mayo Bobo", "Faim Subite",
+        "Dix Minutes de Pause", "Le Cornet Percé", "Mange Debout", "La Barquette", "Steak-Moi", "Le Burger de Proximité",
+        "Serviette S'il Vous Plaît", "Bun Appétit", "À Emporter ou Pas", "Plus Vite que la Faim", "La Frite Philosophe",
+        "Sauce Samedi", "Le Triple Étage", "Chaud les Nuggets", "Bec Pressé", "Petite Faim Grande Frite", "La Pause Express",
+        "Gras Double", "Pressé mais Poli", "Trois Sauces Offertes", "Le Plateau Volant", "Ça Croustille", "Le Poulet Ponctuel",
+        "Frichti Express", "Miam Garanti", "Un Menu Sinon Rien", "Le Creux de Quatre Heures", "Bien Grillé", "Le Coin Friture",
+        "L'Appétit Vient en Marchant", "Tout Schuss la Frite"
+      ],
+      "things": ["La Friterie", "Les Frites", "Le Comptoir", "Le Burger", "La Baraque", "Les Beignets"]
+    },
+    "Sandwicherie": {
+      "puns": [
+        "Tranche de Vie", "Jambon Heure", "Pain Perdu Retrouvé", "La Mie Câline-toi", "Entre Deux Pains", "Au Casse-Dalle",
+        "Beurre Doux Dehors", "Le Cornichon Masqué", "Croûte que Croûte", "La Demi-Baguette", "Le Long Quignon", "Pain Pan",
+        "Le Jambon Volant", "Rillettes et Moi", "Mie-Temps", "Mie-Figue Mie-Raisin", "La Tartine Tombée", "Côté Beurre",
+        "Bonne Mine de Pain", "Garniture Comprise", "Un Pain c'est Tout", "Le Croque Mitaine", "La Miette", "Sauciflard & Cie",
+        "Crudités Sans Crudité", "Le Banc du Midi", "Pique-Nique en Ville", "Mange ton Pain Noir", "Sésame Ouvre-toi",
+        "Thon sur Ton", "Le Poulet Mayonnaise", "L'Œuf ou le Poulet", "Jambon Beurre Cornichon", "Le Panier Repas",
+        "Miettes à Pigeons", "La Baguette Tragique", "La Bonne Tranche", "Avec ou Sans Beurre", "Le Complet Jambon",
+        "Pain sur la Planche", "Sandwich à l'Heure", "Le Petit Creux", "Pavot & Pavé", "Moutarde au Nez", "Encas de Besoin",
+        "Au Cas Où", "Le Casse-Croûte Cassé", "Bien Garni"
+      ],
+      "things": ["Le Sandwich", "La Baguette", "Le Cornichon", "Le Casse-Croûte", "Les Tartines", "Le Pain Beurre"]
+    },
+    "Crêperie": {
+      "puns": [
+        "Crêpe de Mousse", "La Bolée Renversée", "Crêpe Hyène", "Sarrasin sans Gêne", "Beurre Salé Forcément",
+        "Le Blé en Herbe Noire", "Saute Crêpe", "La Galette Ronde", "Crêpe Suzon", "Une Complète Sinon Rien",
+        "Il Pleut des Galettes", "Brest Même Pas", "Le Cidre Bouché Bée", "L'Andouille Assumée", "Ti Coin Salé",
+        "Mer d'Huile et Beurre", "Le Billig Brûlant", "Retournez-la", "Crêpe et Chuchotements", "Ça Colle au Plafond",
+        "La Première est Ratée", "Rozenn & sa Poêle", "Le Phare Breton du Coin", "Sucre Citron Soupir", "La Chandeleur Permanente",
+        "Le Biniou Sucré", "Marée Basse Beurre Haut", "Le Ciré Jaune", "Trois Mouettes", "L'Embrun", "Froment sans Tourment",
+        "Bol de Bretagne", "La Pâte Repose", "Gwen a Faim", "Pas de Pluie Pas de Crêpe", "La Coiffe & la Poêle",
+        "Caramel au Large", "Finistère Montparnasse", "Le Korrigan Gourmand", "Le Menhir Moelleux"
+      ],
+      "things": ["La Crêpe", "La Galette", "Les Bolées", "Le Billig", "Le Sarrasin", "La Poêle"]
+    },
+    "Galerie d'art": {
+      "puns": [
+        "Le Mur du Fond", "Sans Titre (Galerie)", "Accroché Trop Haut", "Le Clou du Spectacle", "Mon Neveu en Fait Autant",
+        "Blanc sur Blanc Cassé", "Prix sur Demande", "Le Vernissage Permanent", "Huile & Vinaigre", "L'Œil du Cyclope",
+        "Croûtes & Chefs-d'Œuvre", "Nature Presque Morte", "Le Point de Fuite", "Peinture Fraîche", "Ceci est une Galerie",
+        "Galerie Provisoire", "Le Cadre Vide", "Une Tache Exprès", "Ne Pas Toucher", "L'Atelier d'à Côté", "Le Chevalet Boiteux",
+        "Trait pour Trait", "Le Nu Frileux", "Galerie des Refusés d'Hier", "Aplats du Jour", "L'Esquisse", "Toile de Fond",
+        "Mur Porteur", "La Perspective Fausse", "Galerie Presque", "Un Bleu Impossible", "Lignes & Consorts", "Le Modèle a Bougé",
+        "L'Abstrait Concret", "Petits Formats", "Carton d'Invitation", "Rouge Vif Galerie", "Sculptures Encombrantes",
+        "Le Regard Oblique", "Ombre Portée", "Sur Papier Libre"
+      ],
+      "things": ["Galerie", "La Toile", "Le Pinceau", "L'Atelier", "Les Aquarelles", "Le Chevalet"]
+    },
+    "Antiquités": {
+      "puns": [
+        "C'était Mieux Avant", "Le Grenier de la Tante", "Vieux Mais Bien", "Trois Pieds sur Quatre", "D'Époque ou Presque",
+        "Louis Combien", "La Commode Pas Commode", "Poussière d'Époque", "Dans son Jus", "Le Temps Retapé", "L'Horloge Arrêtée",
+        "Vingt Ans d'Âge", "Le Buffet Froid", "Succession Difficile", "Un Louis de Trop", "Le Fauteuil Voltigeur",
+        "Objets Perdus de Vue", "Le Vase Ébréché", "Au Siècle Dernier", "La Pendule Têtue", "Chine & Rechine", "Le Vieux Neuf",
+        "Hier Encore Ouvert", "Vide-Château", "Patine Garantie", "La Clé Sans Serrure", "L'Armoire à Secrets", "Débarras du Baron",
+        "Bibelots & Bobards", "Sorti du Grenier", "Le Guéridon Tournant", "La Marquise Fauchée", "Le Lustre Défunt",
+        "Un Air de Déjà Vieux", "Trouvailles & Vermoulures", "Napoléon Trois et Demi", "Tiroir Secret", "La Malle Égarée",
+        "Rococo & Compagnie", "Le Miroir Piqué"
+      ],
+      "things": ["Le Grenier", "La Commode", "La Brocante", "Les Bibelots", "La Pendule", "Le Guéridon"]
+    },
+    "Institut de beauté": {
+      "puns": [
+        "Cire Constance", "Peau Neuve Demain", "Belle de Jeudi", "Le Bouton Vaincu", "Masque Tombé", "Épile ou Face",
+        "Rides et Rires", "La Peau de l'Ourse", "Un Poil Mieux", "Rose aux Joues", "Le Bain de Jouvence", "Beauté du Quartier",
+        "Concombre sur les Yeux", "Sans Poil et Sans Reproche", "Argile & Compagnie", "Grain de Peau", "Le Teint Frais",
+        "Cernes et Merveilles", "À Fleur de Pores", "Miroir Mon Beau", "La Bonne Mine", "Sourcil du Peuple", "Cils Vous Plaît",
+        "Haussement de Sourcil", "Peau d'Ange Gardien", "Vapeur Douce", "L'Heure Lisse", "Le Pore du Salut", "Ça se Lisse",
+        "Crème de la Crème du Coin", "Joue contre Joue", "Cinq Minutes de Plus", "Le Gommage des Fautes", "Lisse au Pays",
+        "Doux comme un Dimanche", "Pince à Épiler le Temps", "L'Huile Douce", "Belle Malgré l'Heure", "Le Peignoir",
+        "Tout Beau Tout Chaud"
+      ],
+      "things": ["La Houppette", "Le Boudoir", "Les Cils", "Le Miroir", "La Peau Douce", "Le Peignoir Blanc"]
+    },
+    "Épicerie fine": {
+      "puns": [
+        "Fine Bouche", "La Truffe au Vent", "Confiture de Vieux Garçon", "Le Bocal Rare", "Un Peu Cher Mais Bon",
+        "Câpres & Capricieux", "Olive et Compère", "Moutarde Montée", "Le Sel de la Vie Chère", "Sardine Millésimée",
+        "Le Cornichon Distingué", "Pot de Miel Pot de Vin", "La Bonne Pâte", "Petite Cuillère Grand Pot", "Terrine à Terre",
+        "Foie de Canaille", "Épices et Tout", "La Cave à Jambons", "Le Garde-Manger", "Miel de Balcon", "Truffes et Attrape",
+        "Le Poivre Voyageur", "L'Anchois Cornélien", "Cornichon de Luxe", "Du Beurre dans les Épinards",
+        "Les Provisions du Dimanche", "Vinaigre Doux", "La Boîte à Sardines", "Safran de Course", "Confit & Confidences",
+        "Le Placard Gourmand", "À la Bonne Heure du Goûter", "Riz Amer Riz Doux", "Pâtes Fraîches Idées Claires", "Pesto Pressé",
+        "Panier Percé", "Bouchées Doubles", "L'Huile Vierge Folle", "Le Caviar des Voisins", "Gelée Royale & Fils"
+      ],
+      "things": ["Le Bocal", "Le Garde-Manger", "Les Olives", "La Terrine", "L'Épicerie", "Les Confitures"]
+    },
+    "Laverie": {
+      "puns": [
+        "La Chaussette Orpheline", "Blanc comme Neige d'Avril", "Trente Degrés à l'Ombre", "Essorage Compris",
+        "Le Tambour Battant", "Linge Sale en Famille", "Ça Mousse", "La Bulle", "Le Hublot", "Deux Pièces de Un Euro",
+        "Séchage de Cours", "La Lessive du Lundi", "Tourne Toujours", "Mousse que Mousse", "Propre en Ordre", "Le Bouton Perdu",
+        "Machine Arrière", "Adieu Taches", "Couleurs à Part", "La Corde à Linge", "Quarante Minutes", "Le Drap Housse",
+        "Lave-moi Tout", "Coton Tige & Coton Chaud", "Le Bac à Savon", "Savon Noir Linge Blanc", "La Pince à Linge",
+        "Rétréci au Lavage", "Petite Laine Froide", "Le Dernier Tour", "Ni Vu ni Tache", "La Taie d'Oreiller",
+        "Lavomatique mon Amour", "Bain Moussant", "La Grande Lessive", "Pull Feutré", "Laver Rêver", "Linge de Maison Bleue",
+        "Bulles & Bavardages", "Sèche tes Larmes"
+      ],
+      "things": ["La Laverie", "Les Bulles", "Le Lavoir", "Les Chaussettes", "Le Savon", "Le Tambour"]
+    },
+    "Café": {
+      "puns": [
+        "Le Petit Noir", "Un Allongé Debout", "Le Sucre Mouillé", "La Soucoupe Volée", "Café Encore", "Le Zinc Rayé",
+        "Marc de Café", "Noisette & Casserole", "Le Serré", "Crème & Châtiment", "La Tasse Ébréchée", "Café Couché Tard",
+        "Le Grain de Trop", "Terrasse Chauffée", "Moulu Moulu", "Double Express Régional", "L'Arrière-Salle", "La Petite Cuillère",
+        "Café des Retardataires", "Café Presque Froid", "La Pause Longue", "Le Comptoir Bavard", "Deux Sucres",
+        "Le Journal d'Hier", "Café du Coin d'en Face", "Le Garçon Arrive", "La Chaise en Rotin", "Café Philo le Mardi",
+        "Grains de Folie Douce", "L'Éveil", "Au Dernier Croissant", "Café des Indécis", "Le Demi-Sucre",
+        "Au Rendez-Vous des Voisins", "Un Déca Déçu", "Le Tabouret", "La Mousse au Nez", "Tasse-toi", "Le Filtre d'Amour",
+        "Café Sans Wifi"
+      ],
+      "things": ["Café", "Le Zinc", "La Terrasse", "Le Comptoir Café", "Les Tasses", "Le Percolateur"]
+    },
+    "Café Bar": {
+      "puns": [
+        "Le Coup de l'Étrier", "Un Dernier pour la Route Pavée", "Demi Portion", "Le Bock Émissaire", "Pression Permanente",
+        "La Mousse Monte", "Bar à Tin", "Le Verre Solitaire", "Au Demi Plein", "Apéro Permanent", "Le Glaçon", "La Soif du Mardi",
+        "Trinque & Trinquons", "Le Diabolo Menthe à l'Eau", "Aux Pieds de Comptoir", "Ricochet", "Santé Fragile",
+        "Dernier Service", "Le Perroquet Gris", "La Tournée du Patron", "Le Sous-Bock", "Cacahuètes & Cie", "L'Heure Heureuse",
+        "Le Bouchon Perdu"
+      ],
+      "things": ["Le Bar", "Le Zinc du Bar", "Le Tonneau", "La Buvette", "Les Demis"]
+    },
+    "Coiffure": {
+      "puns": [
+        "Tif et Tondeuse", "Coupe-Gorge & Coupe Courte", "Un Cheveu sur la Soupe", "Épi c'est Tout", "Mèche Rebelle",
+        "Imagin'Hair", "Hair de Rien", "À un Cheveu Près", "Raie Publique", "Frange Franche", "De Mèche avec Vous",
+        "Tif Tif Hourra", "Boucle d'Or & Bigoudis", "Coup de Peigne", "La Mèche Vendue", "L'Épi Rebelle", "Chauve qui Peut",
+        "Courant d'Hair", "Tiré par les Cheveux", "Coupe du Monde du Quartier", "Perruque & Pellicule", "Bigoudi Midi",
+        "La Houppe", "Brushing sous la Pluie", "Quatre Tifs en l'Hair", "Permanente Temporaire", "Ciseaux Doux",
+        "La Raie au Milieu"
+      ],
+      "things": ["Le Peigne", "Les Bigoudis", "Les Ciseaux", "La Mèche", "La Frange"]
+    },
+    "Alimentation générale": {
+      "puns": [
+        "Ouvert Tard", "Le Dépanneur Dépanné", "Il Manque du Lait", "Tout Sauf la Lune", "Chips & Bougies", "Le Paquet de Pâtes",
+        "Minuit Moins le Quart", "Encore Ouvert", "Un Peu de Tout", "Le Dernier Yaourt", "Chat sur la Caisse",
+        "Sucre Farine et Potins", "Sel Poivre Piles", "Trois Tomates et du Vin", "La Bonne Pioche", "On a Aussi des Œufs"
+      ],
+      "things": ["L'Alimentation", "Les Provisions", "L'Épicier", "Le Panier", "Les Courses"]
+    },
+    "Primeurs": {
+      "puns": [
+        "Avoir la Pêche", "Bonne Poire", "Ramène ta Fraise", "Tomates & Tomes", "Salades Racontées", "Haut comme Trois Pommes",
+        "Le Radis Fort", "Pas un Radis", "La Cerise en Plus", "Courge Toujours", "Chou Devant", "Petit Pois Chiche",
+        "Fenouil Fouille", "La Mandarine Bavarde", "Le Poireau Pressé", "Les Carottes sont Crues", "Artichaut Cœur Tendre",
+        "Melon Sonnant"
+      ],
+      "things": ["Le Cageot", "Les Poires", "Le Potager", "La Cerise", "Les Primeurs"]
+    },
+    "Encadrement": {
+      "puns": [
+        "Quatre Coins Droits", "Sous Verre", "Hors Cadre", "Le Clou de Travers", "Bien Encadré", "Cadre Supérieur",
+        "Baguettes Magiques", "Passe-Partout", "Dans l'Angle", "Bord à Bord", "L'Onglet Parfait", "Un Cadre de Vie",
+        "À Angle Droit", "Cadre Moyen", "Marge Blanche", "Le Verre Dormant"
+      ],
+      "things": ["Le Cadre", "Les Baguettes", "La Dorure", "L'Encadreur"]
+    },
+    "Téléphonie": {
+      "puns": [
+        "Allô Quoi", "Écran Fêlé", "Plus de Batterie", "Une Seule Barre", "Raccroche Toi", "Ne Quittez Pas", "Le Bon Numéro",
+        "Allô Maman Bobo Mobile", "Occupé", "Décroche", "Coque en Stock", "Tombé dans l'Eau", "Chargeur Perdu", "Bip Bip",
+        "Hors Forfait", "La Bonne Tonalité"
+      ],
+      "things": ["Le Téléphone", "Allô", "Le Combiné", "Les Coques"]
+    },
+    "Pressing": {
+      "puns": [
+        "Faux Pli", "Pli Sélectif", "Tache de Vin", "Le Col Blanc", "Prêt Jeudi", "Pas un Pli", "Vapeur & Tremblements",
+        "Chemise Froissée", "Nickel Pressing", "Le Pli Bien Pris", "Sauce sur Cravate", "Amidon Damidé", "Cintre Droit",
+        "Repassez Demain", "Fer de Lance", "Costume Sauvé", "Froissé Jamais", "Le Bouton Retrouvé"
+      ],
+      "things": ["Le Cintre", "Le Fer", "Pressing", "Les Chemises"]
+    },
+    "Prêt-à-porter": {
+      "puns": [
+        "Rien à me Mettre", "Taille Unique ou Presque", "Manches Courtes Idées Longues", "Trop Grand pour Moi", "Porté Deux Fois",
+        "La Robe d'Après", "Froufrou Raisonnable", "Demi-Mesure", "Rayures & Ratures", "Col Roulé Boulé", "La Poche Profonde",
+        "Un Brin de Toilette", "Bas les Pattes d'Eph", "Dessus Dessous", "En Veste et Contre Tout", "Cabine Trois"
+      ],
+      "things": ["La Robe", "La Garde-Robe", "Les Jupons", "La Marinière", "Le Pardessus"]
+    },
+    "Cordonnerie": {
+      "puns": [
+        "Le Talon d'Achille", "Semelle de Plomb", "Ressemelle-moi", "Bien dans ses Pompes", "Lacet Défait", "Clé Minute Papillon",
+        "Coup de Pompe", "Marche ou Rêve", "Le Pied Marin", "À Côté de ses Pompes", "Talon Rouge Talon Plat", "Cuir & Patience",
+        "Pied à Terre", "La Clé Perdue", "Lâche pas la Semelle", "Sept Lieues par Jour"
+      ],
+      "things": ["La Semelle", "Le Talon", "Le Lacet", "Les Souliers", "Le Cordonnier"]
+    },
+    "Décoration": {
+      "puns": [
+        "Coussins Coussines", "Chez Soi Enfin", "Le Vase Communiquant", "Un Pouf sinon Rien", "Bougies & Bricoles",
+        "Tout pour la Maison Bleue", "Le Papier Peint Ment", "Étagère Bancale", "L'Intérieur du Dehors", "Murs Mûrs",
+        "Joli mais Fragile", "Meuble-toi", "Plaid Coupable", "Un Rien d'Intérieur", "Ça Change Tout", "Nappe Monde"
+      ],
+      "things": ["Le Coussin", "Les Rideaux", "La Maison", "Le Paravent", "Les Tapis"]
+    },
+    "Friperie": {
+      "puns": [
+        "Déjà Porté Déjà Aimé", "Mamie Avait du Goût", "Au Kilo de Souvenirs", "Jean Passe", "Fripes et Potins",
+        "Seconde Main Première Classe", "Les Années Folles Encore", "Naphtaline & Paillettes", "La Veste de Papa",
+        "Pull Over the Rainbow", "Fripon Fripe", "Encore Mettable", "Retour de Mode", "Chemise Hawaïenne en Mars",
+        "Le Blouson du Voisin", "Froc Star"
+      ],
+      "things": ["La Fripe", "Les Bretelles", "Le Blouson", "La Malle", "Les Vieux Jeans"]
+    },
+    "Retouches": {
+      "puns": [
+        "Fil à Retordre", "De Fil en Aiguille", "Ourlet Joli", "Le Dé à Coudre", "Sur le Fil", "Cousu Main Dans la Main",
+        "Un Point c'est Tout", "Point à la Ligne", "Fermeture Éclair Tonnerre", "Reprise Économique", "Trop Long",
+        "L'Ourlet Défait", "Dix Doigts & un Fil", "Deux Tailles en Moins", "Bouton de Rechange", "Ça se Reprend"
+      ],
+      "things": ["L'Aiguille", "Le Fil", "L'Ourlet", "Les Boutons", "La Bobine"]
+    },
+    "Bijoux": {
+      "puns": [
+        "Oui Peut-Être", "Perle Rare et Fils", "Bague à Part", "Toc & Troc", "Tout ce qui Brille", "Collier au Cou",
+        "Caillou Genou", "Plaqué Or Jamais", "Un Anneau de Trop", "Strass & Stress", "La Boucle Perdue", "Diamant Demain",
+        "Le Petit Carat", "Sans Alliance", "Breloques & Berlues", "L'Or du Temps"
+      ],
+      "things": ["La Perle", "Les Breloques", "Le Bijou", "La Bague", "Les Colliers"]
+    },
+    "Luminaires": {
+      "puns": [
+        "Watt Else", "Ampoule au Pied", "Lumière Tamisée", "Abat-Jour Tranquille", "Soir de Panne", "Le Fil et l'Ampoule",
+        "Clair-Obscur", "Éteins en Sortant", "L'Idée Lumineuse", "Va-et-Vient", "Lampe Pigeon Vole", "Lustre & Illustre",
+        "Entre Chien et Lampe", "Plein Phare", "À Contre-Jour", "Le Courant Passe"
+      ],
+      "things": ["La Lampe", "L'Abat-Jour", "Le Lampion", "Les Ampoules", "La Lanterne"]
+    },
+    "Onglerie": {
+      "puns": [
+        "Bec et Ongles", "Au Bout des Doigts", "Sur le Bout des Ongles", "Dix sur Dix Doigts", "L'Ongle Incarné-ment Vôtre",
+        "Vernis Soit Qui", "Vernis pas Fini", "Griffes de Velours", "Main dans la Main", "Rubis sur l'Ongle", "Coup de Lime",
+        "Ongle Tonton", "La Deuxième Couche", "Pouce Joli", "Sèche Vite", "Les Doigts de Fée du Bus", "Haut les Mains",
+        "Rouge Baiser Rouge Vernis"
+      ],
+      "things": ["Le Vernis", "Les Dix Doigts", "L'Ongle", "La Lime", "Les Griffes"]
+    },
+    "Chaussures": {
+      "puns": [
+        "Pointure Trente-Neuf et Demi", "Trouver Chaussure", "Pieds Nus Demain", "Bottes de Pluie Fine", "Ampoule Garantie",
+        "La Pantoufle de Verre Pilé", "Escarpins Escarpés", "Ça Fait Mal au Début", "Pied de Nez", "Sandales & Scandale",
+        "Le Soulier Neuf", "Deux Pieds Gauches", "Marche à l'Ombre du Pied", "Mocassin Demande", "Ça Va se Détendre",
+        "Petit à Petit Pied"
+      ],
+      "things": ["Les Bottines", "Le Soulier", "Les Escarpins", "La Pantoufle", "Les Sandales"]
+    },
+    "Maroquinerie": {
+      "puns": [
+        "Le Sac à Malices", "L'Affaire est dans le Sac", "Cuir de Peau", "Vide-Poches Pleines", "Valise en Carton Doré",
+        "Pleine Fleur", "Le Fond du Sac", "Cartable Buissonnier", "Portefeuille Vide", "Peau de Chagrin Gai", "Bandoulière",
+        "Sacoche & Gavroche", "Où sont mes Clés", "Le Fermoir", "Cuir Chevelu Interdit", "Plein le Sac"
+      ],
+      "things": ["Le Sac", "La Sacoche", "Le Cartable", "La Besace", "Les Valises"]
+    },
+    "Restaurant asiatique": {
+      "puns": [
+        "Le Bol Qui Fume", "Baguettes sans Beurre", "La Nouille Heureuse", "Riz Tournelle", "Phở Follet", "Trois Raviolis",
+        "Le Wok en Colère", "Vapeur du Soir", "Le Panda Gourmet", "Lotus & Citronnelle", "Nem Pas Peur", "Piment Doux Piment Fou",
+        "La Jonque Dorée", "Bouillon d'Orient Express", "Gingembre Tendre", "Le Tigre Végétarien"
+      ],
+      "things": ["Le Lotus", "Les Raviolis", "Le Bol", "Les Nouilles", "Le Wok"]
+    },
+    "Traiteur asiatique": {
+      "puns": [
+        "Au Poids s'il Vous Plaît", "Nem la Vie", "Rouleau de Printemps en Mars", "Le Canard Laqué Laquais",
+        "Vapeurs & Merveilles", "Sauce Soja Vous", "Porc au Caramel Mou", "Bambou Debout", "Trois Perles Coco",
+        "Le Samoussa Volant", "Crevette en Beignet", "Le Grand Cuiseur", "Six Pièces Chaudes", "La Barquette de Jade",
+        "Bouchées de Dragon"
+      ],
+      "things": ["La Perle de Coco", "Le Bambou", "Les Nems", "Le Dragon", "La Vapeur"]
+    },
+    "Agence": {
+      "puns": [
+        "Vue sur Cour", "Studio Lumineux de Loin", "Sixième sans Ascenseur", "Neuf Mètres Carrés", "Poutres Apparentes",
+        "Charme de l'Ancien", "Proche de Tout", "Calme sur Rue", "Coup de Cœur Immobile", "Loi Carré Rond", "Double Exposition",
+        "Cave & Digicode", "À Rafraîchir", "Les Clés Demain", "Parquet Moulures Cheminée", "La Chambre de Bonne"
+      ],
+      "things": ["L'Agence", "Les Clés", "La Clef", "Le Palier"]
+    },
+    "Assurances": {
+      "puns": [
+        "On ne Sait Jamais", "Tous Risques", "Parapluie & Paratonnerre", "Dégât des Eaux Vives", "Bris de Glace à l'Eau",
+        "Le Constat Aimable", "Franchise Totale", "Au Cas où Jamais", "Tuile Tombée", "Mieux Vaut Prévoir", "Petit Sinistre",
+        "Touchons du Bois", "Le Filet", "Bonus Malus & Fils", "Peau de Banane", "Risque Zéro et Demi"
+      ],
+      "things": ["Le Parapluie", "L'Assurance", "La Prudence", "Le Bon Risque"]
+    },
+    "Voyages": {
+      "puns": [
+        "Loin d'Ici", "Ailleurs & Compagnie", "Partir un Peu", "Le Hublot de Gauche", "Valise Bouclée", "Partir Revenir Repartir",
+        "Retard Indéterminé", "Le Tour du Pâté de Monde", "Carte Postale en Retard", "Vol de Jour", "Bagage à Main",
+        "Côté Fenêtre", "Le Quai Numéro Neuf", "Vacances du Voisin", "Nord Sud Est Paresse", "Passeport Périmé"
+      ],
+      "things": ["La Valise", "Voyages", "Le Cap", "L'Escale", "Les Escales"]
+    },
+    "Vins et spiritueux": {
+      "puns": [
+        "Vin sur Vin", "Le Tire-Bouchon Tordu", "Bouchon de Cinq Heures", "Cave Canem", "En Vin et Contre Tous", "Dernière Goutte",
+        "Le Raisin a Raison", "Rouge Gorge Sèche", "Le Nez Dedans", "Un Blanc dans la Conversation", "Robe & Jambes", "Vin Dieu",
+        "La Bouteille à Moitié", "Grappe à Grappe", "Le Tanin Tranquille", "La Cuvée du Voisin"
+      ],
+      "things": ["La Cave", "Le Bouchon", "La Grappe", "Les Tonneaux", "Le Pichet"]
+    },
+    "Librairie": {
+      "puns": [
+        "Page Cornée", "La Pile en Retard", "Lire ou Dormir", "Encore un Chapitre", "Le Marque-Page", "Point Virgule",
+        "Entre les Lignes", "Il Était une Autre Fois", "La Quatrième de Couverture", "Tome Deux Manquant", "Le Roman Fleuve",
+        "La Page Volante", "Notes de Bas de Page", "À Suivre", "Livres & Lubies", "L'Encre Sèche"
+      ],
+      "things": ["La Page", "Les Livres", "Le Chapitre", "La Virgule"]
+    },
+    "Papeterie": {
+      "puns": [
+        "Feuille Blanche", "Gomme & Remords", "Taille-Crayon", "Encre Sympathique", "Petits Carreaux", "Grands Carreaux",
+        "Papier Mâché ses Mots", "Plume au Vent", "Le Buvard", "Trombones & Coulisse", "Marge Rouge", "Brouillon", "Colle à Tout",
+        "Lettre Morte Vivante", "Le Crayon Mordu", "Cahier de Vacances"
+      ],
+      "things": ["Le Crayon", "La Plume", "Les Cahiers", "L'Encrier"]
+    }
+  },
+  "tails": [
+    "de Minuit", "à Bicyclette", "des Toits", "du Passage", "en Goguette", "sans Souci", "d'en Face", "du Dimanche", "en Cavale",
+    "de l'Impasse", "du Boulevard", "à Pois", "de Tante Odette", "du Troisième Étage", "des Pavés", "de Travers", "sous la Pluie",
+    "du Quai", "au Balcon", "de la Concierge", "des Moineaux", "du Réverbère", "en Pantoufles", "de la Place", "aux Quatre Vents",
+    "du Marronnier", "de Bon Matin", "en Vadrouille", "de l'Oncle Fernand", "des Gouttières", "du Square", "à Moustache",
+    "de la Cour", "des Beaux Jours", "du Chat Perché", "de la Lune", "du Petit Bal"
+  ]
+}

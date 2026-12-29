@@ -110,11 +110,10 @@ void SignsBuilder::init(const geo::CityData& cd, geo::City& city, const std::str
     try { m.places.parse(geo::cityReadFile(root + "/port/assets/poi/" + cd.city + ".bin")); } catch (const std::exception&) {}
     if (m.places.empty()) try { m.places.parse(geo::cityReadFile(root + "/public/cities/" + cd.city + "/pois.bin")); } catch (const std::exception&) {}
     if (!m.places.empty() && std::fabs(m.places.originLat - cd.index["origin"]["lat"].n) + std::fabs(m.places.originLon - cd.index["origin"]["lon"].n) > 1e-7) m.places = geo::pois::Index();  // another bake's frame
-    if (!geo::profile::isParisLook(*m.profile) && !m.places.empty()) { const int n = geo::shop_names_sf::christen(m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
-    if (geo::profile::isParisLook(*m.profile)) geo::shop_names_sf::know(m.places);
+    if (!m.places.empty()) { const int n = geo::shop_names::christen(*m.profile->words, m.places); if (m.debug) std::fprintf(stderr, "[signs] %d places with only their trade for a name got one\n", n); }
     if (m.debug) std::fprintf(stderr, "[signs] %zu real places (assets/poi, else pois.bin)\n", m.places.count);
   }
-  m.fronts.init(m.places, geo::profile::isParisLook(*m.profile), m.profile->buildings.palettes);
+  m.fronts.init(m.places, m.profile->words, geo::profile::isParisLook(*m.profile), m.profile->buildings.palettes);
   m.fronts.taken = [&cd](double x, double z) { return geo::landmark_shops::inLandmark(cd, x, z); };
   m.noSign = geo::landmark_shops::noSign(geo::landmarkManifest(root + "/public/landmarks", m.cityId, cd.profile->id));
   if (!gq::cfg().shopSigns || envOn("GP_NOSIGNS")) return;  // game.ts:1266 off 'signs'
@@ -339,7 +338,7 @@ void SignsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   const geo::letters::Glyphs& L = m.glyphsShop;   // (tools/sign-fonts.py)
   if (m.letters && L.ok()) for (const auto& f : r.fascias) {
     const geo::DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); const geo::shop_signs::Place at{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, f.span.floor}; geo::shop_signs::Rect box; const bool paris = geo::profile::isParisLook(*m.profile);
-    geo::shop_signs::build(fascia, L, at, f.span, f.name, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
+    geo::shop_signs::build(fascia, L, at, f.span, f.name, *m.profile->words, paris, box); geo::shop_signs::blade(fascia, L, at, f.span, f.name, paris, f.span.floor, box); geo::shop_signs::extras(fascia, L, at, f.span, f.name, paris, box); static const bool bare = std::getenv("GP_NOGLASS") != nullptr; if (!bare) geo::shop_display::glass(fascia, L, at, f.span, f.name, paris);   // (the boards: shop_goods.hpp)
     scriptLine(lines, w, f.span);
     if (geo::glowWanted()) geo::shop_signs::gleam(gleam, at, f.span, hAt);
   }

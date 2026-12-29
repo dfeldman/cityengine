@@ -1,0 +1,20 @@
+{
+  "_": "What stands over a shop nobody knows: its trade, how often, and the words (geo/poi_bays.hpp).",
+  "toLet": "For Lease",
+  "unknown": [
+    {
+      "trade": "boutique",
+      "share": 34,
+      "labels": ["Hair Salon", "Nails", "Barber Shop", "Alterations", "Shoe Repair", "Gifts", "Hardware", "Flowers", "Frames"]
+    },
+    {"trade": "diner", "share": 20, "labels": ["Restaurant", "Sandwiches", "Burgers"]},
+    {"trade": "corner", "share": 12, "labels": ["Market", "Groceries", "Produce"]},
+    {"trade": "laundromat", "share": 8, "labels": ["Cleaners", "Laundry", "Coin Laundry"]},
+    {"trade": "coffee", "share": 7, "labels": ["Coffee", "Cafe"]},
+    {"trade": "bar", "share": 5, "labels": ["Cocktails"]},
+    {"trade": "office", "share": 6, "labels": ["Insurance", "Tax Service", "Realty"]},
+    {"trade": "liquor", "share": 4, "labels": ["Liquors", "Wine & Spirits"]},
+    {"trade": "gallery", "share": 2, "labels": ["Gallery"]},
+    {"trade": "books", "share": 2, "labels": ["Books"]}
+  ]
+}

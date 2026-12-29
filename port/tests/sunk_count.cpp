@@ -12,7 +12,7 @@ int main(int argc, char** argv) {
   CityData frame; frame.setup(".", city); std::vector<std::pair<int, int>> tiles; for (const Json& t : frame.index["tiles"].a) if (t["buildings"].n > 20) tiles.push_back({(int)t["tx"].n, (int)t["ty"].n});
   std::sort(tiles.begin(), tiles.end()); std::mt19937 rng(11); std::shuffle(tiles.begin(), tiles.end(), rng);
   if (const char* at = std::getenv("AT")) { double la, lo; std::sscanf(at, "%lf,%lf", &la, &lo); const Point p = frame.proj->toLocal({la, lo}); tiles = {{(int)std::floor(p.x / frame.TILE), (int)std::floor(p.z / frame.TILE)}}; }
-  pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); if (city == "san-francisco") shop_names_sf::christen(now); else shop_names_sf::know(now);
+  pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); shop_names::christen(*words::load(".", city), now);
   for (int i = part; i < N && i < (int)tiles.size(); i += parts) {
     const LatLon g = frame.proj->toLatLon({(tiles[i].first + .5) * frame.TILE, (tiles[i].second + .5) * frame.TILE}); Area A(city, g.lat, g.lon, 0, &now);
     for (auto& kv : A.walls) for (const DrawnWall& w : kv.second) {

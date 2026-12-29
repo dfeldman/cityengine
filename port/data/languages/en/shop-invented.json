@@ -1,0 +1,38 @@
+{
+  "trades": [
+    ["%’s Deli", "food"],
+    ["% Coffee", "food"],
+    ["% Bagels", "food"],
+    ["% Pizza", "food"],
+    ["% Diner", "food"],
+    ["% Bakery", "food"],
+    ["% Noodle House", "food"],
+    ["% Tacos", "food"],
+    ["% Pharmacy", "service"],
+    ["% Cleaners", "service"],
+    ["% Barbers", "service"],
+    ["% Optical", "service"],
+    ["% Books", "culture"],
+    ["% Gallery", "culture"],
+    ["% Hardware", "shop"],
+    ["% Florist", "shop"],
+    ["% Market", "shop"],
+    ["% Shoes", "shop"],
+    ["% Jewelers", "shop"],
+    ["% Wine & Spirits", "shop"],
+    ["% Outfitters", "shop"],
+    ["% Records", "culture"],
+    ["% Bank", "service"],
+    ["% Nails", "service"],
+    ["% Smoke Shop", "shop"],
+    ["% Coffee Roasters", "food"],
+    ["% Espresso Bar", "food"],
+    ["% Art Space", "culture"],
+    ["% Liquors", "shop"]
+  ],
+  "names": [
+    "Joe", "Sal", "Rosie", "Murphy", "Lucky", "Golden", "Liberty", "Main Street", "Lakeside", "Hudson", "Union", "Corner",
+    "Empire", "Blue Line", "Riverside", "Harbor", "Franklin", "Madison", "Station", "Brooklyn", "Metro", "Park", "Sunrise",
+    "Keystone", "Greenwood", "Atlas", "Pioneer", "Elm", "Monroe"
+  ]
+}

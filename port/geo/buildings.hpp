@@ -753,7 +753,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
       if (f1 - at > 0.15) { Feature g = f; g.x0 = at; g.x1 = f1; feats.push_back(g); }
     }
     w.features = feats;
-    shopfront::plan(w.spans, wish.paris, wish.only, shopY1, shopLow);
+    shopfront::plan(w.spans, *wish.words, wish.paris, wish.only, shopY1, shopLow);
     for (shop_wish::Span& s : w.spans) if (s.sign.tall > 0) {   // a tall blade: as high as nothing deep stands out of the wall beside the shop's end
       const double t = s.t1 - 0.17, foot = s.band - 0.3; double top = std::min(plan.height - 0.5, foot + 3.4 + 1.8 * shop_wish::chance(s.seed, 71));
       for (const Feature& f : w.features) if (f.depth > 0.18 && f.y1 > foot - 0.1 && (f.x0 ? *f.x0 : 0) < t + 0.4 && (f.x1 ? *f.x1 : len) > t - 0.4) top = std::min(top, f.y0 - 0.15);

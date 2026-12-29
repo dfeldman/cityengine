@@ -17,7 +17,7 @@ namespace pb = geo::poi_bays;
 
 static pois::Index places(const std::string& p) { pois::Index i; i.parse(slurp(p));
 #ifndef BASE
-  if (p.find("san-francisco") != std::string::npos && !std::getenv("BARE_NAMES")) shop_names_sf::christen(i); else shop_names_sf::know(i);   // (as signs_port.cpp)
+  const auto W = words::load(".", p.find("san-francisco") != std::string::npos ? "san-francisco" : "paris-centre"); if (std::getenv("BARE_NAMES")) shop_names::know(i); else shop_names::christen(*W, i);   // (as signs_port.cpp)
 #endif
   return i; }
 
@@ -41,6 +41,11 @@ static long platesAll = 0, platesOn = 0;   // street plates, and those that lie 
 struct Faults { long signs = 0, glass = 0, over = 0, plot = 0, corner = 0, each = 0, plate = 0, thing = 0, any = 0, letters = 0, quads = 0, canopies = 0, talls = 0, walls = 0;
   void add(const Faults& o) { signs += o.signs; glass += o.glass; over += o.over; plot += o.plot; corner += o.corner; each += o.each; plate += o.plate; thing += o.thing; any += o.any; letters += o.letters; quads += o.quads; canopies += o.canopies; talls += o.talls; walls += o.walls; } };
 static const geo::letters::Glyphs& glyphs() { static const geo::letters::Glyphs G = geo::letters::Glyphs::fromJson(Json::parse(slurp("port/assets/signs/glyphs-shop.json"))); return G; }
+static char kindOfName(const words::Words& W, const std::string& name) {
+  static const auto kinds = shop_names::kindsOfNames(W.shopNames);
+  const auto i = kinds.find(name);
+  return i == kinds.end() ? 'f' : i->second;
+}
 static Faults faults(const sg::Result& r, bool paris) {
   struct R4 { const DrawnWall* w; double t0, t1, y0, y1, p0, p1; const void* own; }; std::vector<R4> all; Faults F;
   for (const sg::Hung& h : r.hung) {
@@ -52,7 +57,7 @@ static Faults faults(const sg::Result& r, bool paris) {
     all.push_back({h.wall, h.slot.t - h.slot.width / 2, h.slot.t + h.slot.width / 2, h.slot.y - h.wall->base - hh, h.slot.y - h.wall->base + hh, h.t1 > h.t0 ? h.t0 : -1e9, h.t1 > h.t0 ? h.t1 : 1e9, &h}); }
 #ifndef BASE
   for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); geo::shop_signs::Rect at; MeshBuilder m; const geo::shop_signs::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0};
-    if (geo::shop_signs::build(m, glyphs(), P, f.span, f.name, paris, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); else if (!f.name.empty()) F.letters++;
+    if (geo::shop_signs::build(m, glyphs(), P, f.span, f.name, *profile::load(".", paris ? "paris-centre" : "san-francisco")->words, paris, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f}); else if (!f.name.empty()) F.letters++;
     F.quads += (long)m.vertexCount() / 4;
     if (geo::shop_signs::blade(m, glyphs(), P, f.span, f.name, paris, w.shopY0, at)) all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, &f});
     const size_t b4 = m.vertexCount(); at = {0, 0, 0, 0}; if (geo::shop_signs::extras(m, glyphs(), P, f.span, f.name, paris, at) && at.t1 > at.t0) { all.push_back({&w, at.t0, at.t1, at.y0, at.y1, f.span.t0, f.span.t1, nullptr}); (f.span.sign.marquee > 0 ? F.canopies : F.talls)++; } F.quads += (long)(m.vertexCount() - b4) / 4;
@@ -205,7 +210,7 @@ int BAYS_MAIN(int argc, char** argv) {
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
       struct B { const DrawnWall* w; std::string name; double t0, t1, y0, y1; }; std::vector<B> built;
       for (const auto& f : r.fascias) { const DrawnWall& w = *f.wall; const sg::Frame q = sg::wallFrame(w); ss::Rect at; MeshBuilder m; const ss::Place P{w.ax, w.az, q.ux, q.uz, q.nx, q.nz, w.base, w.shopY0};
-        if (!ss::build(m, glyphs(), P, f.span, f.name, paris, at)) continue; signs++; if (const char* dn = getenv("DUMP")) if (f.name == dn) { std::printf("dump %s %d %d %g %g %g\n", f.name.c_str(), (int)f.span.sign.shape, (int)f.span.sign.glow, f.span.sign.back[0], f.span.sign.back[1], f.span.sign.back[2]);
+        if (!ss::build(m, glyphs(), P, f.span, f.name, *a.profile->words, paris, at)) continue; signs++; if (const char* dn = getenv("DUMP")) if (f.name == dn) { std::printf("dump %s %d %d %g %g %g\n", f.name.c_str(), (int)f.span.sign.shape, (int)f.span.sign.glow, f.span.sign.back[0], f.span.sign.back[1], f.span.sign.back[2]);
           for (size_t v = 0; v + 3 < m.vertexCount(); v += 4) { const int mode = (int)((-m.colors[v * 4 + 3] - 1) / 262144); std::printf("q %d %g %g %g", mode, m.colors[v * 4], m.colors[v * 4 + 1], m.colors[v * 4 + 2]); for (int k = 0; k < 4; k++) std::printf(" %g %g %g %g %g", (m.positions[(v + k) * 3] - w.ax) * q.ux + (m.positions[(v + k) * 3 + 2] - w.az) * q.uz, (double)m.positions[(v + k) * 3 + 1], (m.positions[(v + k) * 3] - w.ax) * q.nx + (m.positions[(v + k) * 3 + 2] - w.az) * q.nz, (double)m.uvs[(v + k) * 2], (double)m.uvs[(v + k) * 2 + 1]); std::printf("\n"); } } built.push_back({&w, f.name, at.t0, at.t1, at.y0, at.y1});
         struct Q { double x, y, z, h, l; }; std::map<std::array<float, 4>, std::vector<Q>> by; long twins = 0, dim = 0, letters = 0;
         for (size_t v = 0; v + 3 < m.vertexCount(); v += 4) { const int mode = (int)((-m.colors[v * 4 + 3] - 1) / 262144); if (mode != ss::LETTER && mode != ss::LIT_LETTER && mode != ss::TUBE && mode != ss::WALL_PAINT) continue;
@@ -230,7 +235,7 @@ int BAYS_MAIN(int argc, char** argv) {
     for (int dz = -n; dz <= n; dz++) for (int dx = -n; dx <= n; dx++) { const sg::Result r = a.signs(S, a.centreX + dx, a.centreZ + dz, &now);
       for (const auto& f : r.fascias) { const sg::Frame q = sg::wallFrame(*f.wall); const double t = (f.span.t0 + f.span.t1) / 2; const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * t, f.wall->az + q.uz * t});
         const auto* who = static_cast<const pois::Poi*>(f.span.who); const bool made = !f.span.shut && (!who || who->source == 8 || !who->sign.empty());
-        std::printf("%.6f,%.6f n %.0f w %.1f %s%s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), (made ? std::string(" MADE:") + (f.span.han.empty() ? shop_names_sf::kindOfName(profile::isParisLook(*a.profile), f.name) : 'c') : std::string()).c_str(), SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? f.span.sign.valance > 0 ? "awn+name" : "awn" : "", (std::string(f.span.sign.tall > 1 ? "TALL " : "") + (f.span.sign.marquee > 0 ? "MARQUEE " : "") + f.name).c_str()); }
+        std::printf("%.6f,%.6f n %.0f w %.1f %s%s %s%s%s %s%s | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.span.t1 - f.span.t0, f.span.trade.c_str(), (made ? std::string(" MADE:") + (f.span.han.empty() ? kindOfName(*a.profile->words, f.name) : 'c') : std::string()).c_str(), SH[f.span.sign.shape], f.span.sign.glow ? "*" : "", f.span.sign.blade ? "+blade" : "", f.span.shut ? "SHUT" : "", f.span.awning[1] > 0 ? f.span.sign.valance > 0 ? "awn+name" : "awn" : "", (std::string(f.span.sign.tall > 1 ? "TALL " : "") + (f.span.sign.marquee > 0 ? "MARQUEE " : "") + f.name).c_str()); }
       for (const auto& f : r.painted) { const sg::Frame q = sg::wallFrame(*f.wall); const LatLon g = a.city.proj->toLatLon({f.wall->ax + q.ux * f.wall->len / 2, f.wall->az + q.uz * f.wall->len / 2}); std::printf("%.6f,%.6f n %.0f w %.1f PAINTED %.1f high | %s\n", g.lat, g.lon, std::atan2(q.nx, q.nz) * 180 / M_PI, f.wall->len, f.wall->top - f.wall->base, f.name.c_str()); } }
     return 0;
   }
@@ -240,7 +245,7 @@ int BAYS_MAIN(int argc, char** argv) {
   for (int i = 0; i < 10; i++) bays.push_back({0, i * 4.0, i * 4.0 + 3.5, 1000 + i * 4.0 + 1.75, 50, 0, 1, i == 2 ? 7 : -1});
   pois::Poi shut; shut.x = 1034; shut.z = 45; shut.trade = "closed"; shut.source = 7;
   std::vector<char> seen(10, 0); bool vacant = false;
-  for (const pb::Fill& f : pb::fill(bays, true, {&shut}, 20)) {
+  for (const pb::Fill& f : pb::fill(bays, *words::load(".", "paris-centre"), true, {&shut}, 20)) {
     for (size_t i = f.bay0; i <= f.bay1; i++) { check(!seen[i], "a bay has one front"); seen[i] = 1; if (i == 8 && f.what == pb::Fill::Closed) vacant = true; }
     if (f.what == pb::Fill::Joined) check(f.shop == 7 && f.bay0 >= 1 && f.bay1 <= 4, "a shop grows only over its neighbours");
     if (f.what == pb::Fill::Trade) check(!f.trade.empty(), "a nameless shop has a trade");
@@ -252,7 +257,7 @@ int BAYS_MAIN(int argc, char** argv) {
     const double k = m.colors[0] * 17.3 + m.colors[1] * 31.7 + m.colors[2] * 57.1;
     check(m.vertexCount() > 100 && k - std::floor(k) < 0.25 && k - std::floor(k) > 0, "a shutter does not glow after dark");
   }
-  for (const bool paris : {true, false}) for (const pb::Kind& k : pb::kinds(paris))
+  for (const bool paris : {true, false}) for (const words::Unknown& k : words::load(".", paris ? "paris-centre" : "san-francisco")->shopLabels.unknown)
     check(geo::shop_interiors::tradeNamed(paris ? geo::shop_interiors::Region::Paris : geo::shop_interiors::Region::Sf, k.trade, "x") >= 0, std::string("a room for ") + k.trade);
 
   // the building's side: the shops of a wall get their bays, the rest are not shops

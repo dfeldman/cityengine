@@ -1,0 +1,40 @@
+{
+  "trades": [
+    ["Boulangerie %", "food"],
+    ["Pâtisserie %", "food"],
+    ["Café %", "food"],
+    ["Brasserie %", "food"],
+    ["Bistrot %", "food"],
+    ["Crêperie %", "food"],
+    ["Fromagerie %", "food"],
+    ["Chocolatier %", "food"],
+    ["Épicerie %", "food"],
+    ["Caviste %", "food"],
+    ["Boucherie %", "food"],
+    ["Traiteur %", "food"],
+    ["Pharmacie %", "service"],
+    ["Opticien %", "service"],
+    ["Coiffure %", "service"],
+    ["Pressing %", "service"],
+    ["Librairie %", "culture"],
+    ["Galerie %", "culture"],
+    ["Papeterie %", "shop"],
+    ["Fleuriste %", "shop"],
+    ["Maroquinerie %", "shop"],
+    ["Bijouterie %", "shop"],
+    ["Chaussures %", "shop"],
+    ["Tabac %", "shop"],
+    ["Quincaillerie %", "shop"],
+    ["Mercerie %", "shop"],
+    ["Antiquités %", "culture"],
+    ["Horlogerie %", "shop"],
+    ["Salon de thé %", "food"],
+    ["Bar-Tabac %", "food"],
+    ["Cave %", "shop"],
+    ["% Coffee", "food"]
+  ],
+  "names": [
+    "Martin", "Bernard", "Dubois", "Moreau", "Laurent", "Lefèvre", "Roux", "Fournier", "Girard", "Bonnet", "Mercier", "Blanc",
+    "Garnier", "Chevalier", "Rousseau", "Faure", "des Arts", "de la Place"
+  ]
+}

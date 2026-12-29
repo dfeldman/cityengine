@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "words/words.hpp"
 #include "tune.hpp"
 
 namespace geo {
@@ -20,12 +21,12 @@ TUNE(double, OFF_WALL, 2.6);       // m: a wall this far off the building's line
 
 struct Shop { double x = 0, z = 0, nx = 0, nz = 0, width = 5.5; const void* who = nullptr; std::string trade, kind; int room = -1; bool shut = false; uint8_t look = 0; };  // look: Span; x, z: on the wall; n: the wall's outward normal; who: the pois::Poi
 /** one building: its shops, the surest first; only: the survey has been here, so a bay no shop has is not one */
-struct Front { std::vector<Shop> shops; bool only = false, paris = false; uint32_t seed = 0; };
+struct Front { std::vector<Shop> shops; bool only = false, paris = false; std::shared_ptr<const words::Words> words = words::none(); uint32_t seed = 0; };
 
 /** one wall of it */
 struct WallWish {
   struct At { double t = 0, width = 0; const void* who = nullptr; const Shop* shop = nullptr; };
-  std::vector<At> shops; bool only = false, main = false, paris = false; uint32_t seed = 0;
+  std::vector<At> shops; bool only = false, main = false, paris = false; std::shared_ptr<const words::Words> words = words::none(); uint32_t seed = 0;
 };
 /** a shop's sign on its fascia: a flat thing d deep (0: letters alone on what is behind), its middle (t, y) along the wall and over the building's foot, half sizes */
 struct Sign {
@@ -34,7 +35,7 @@ struct Sign {
   double hood = 0, valance = 0, tall = 0, marquee = 0;   // Cloth: on the front of a deep awning that stands so far out (hood);   // the name on the awning's hanging edge, so high; a tall blade up the wall to here (over the building's foot); a theatre's lit canopy, so far out
 };
 struct Span {
-  std::string han;  // a made-up name in Chinese characters (shop_names_sf.hpp), written beside the Latin one by sign_scripts.hpp
+  std::string han;  // a made-up name in Chinese characters (shop_names.hpp), written beside the Latin one by sign_scripts.hpp
   double t0 = 0, t1 = 0; const void* who = nullptr;   // who null: an empty shop, or one the style guessed
   int bays = 1; bool shut = false; int room = -1; std::string trade, kind; uint32_t seed = 0; uint8_t look = 0;   // shopfront.hpp: closed for good; the room behind the glass; look: 0 free, else 4 + 1 (its mirror image) + 2 (walls in another colour): the same room stands close by (poi_fronts.hpp)
   double head = 0, band = 0, top = 0, out = 0; Sign sign;       // over the building's foot: the glass ends, the ground storey ends; how far the fascia stands off the wall
@@ -51,7 +52,7 @@ inline double chance(uint32_t a, uint32_t b) {
 }
 /** the building's shops that stand on the wall from a, along (ux, uz), len long, outward (nx, nz) */
 inline WallWish onWall(const Front& f, double ax, double az, double ux, double uz, double nx, double nz, double len, bool main) {
-  WallWish w; w.only = f.only; w.main = main; w.paris = f.paris;
+  WallWish w; w.only = f.only; w.main = main; w.paris = f.paris; w.words = f.words;
   w.seed = f.seed ^ (uint32_t)(int32_t)std::lround(ax * 7 + az * 13) * 2654435761u;
   for (const Shop& s : f.shops) {
     if (s.nx * nx + s.nz * nz < 0.995) continue;

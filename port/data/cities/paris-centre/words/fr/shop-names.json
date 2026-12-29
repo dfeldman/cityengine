@@ -1,0 +1,10 @@
+{
+  "stock": {
+    "Restauration rapide": {"puns": {"insert": [[15, "Entre Deux Métros"]]}},
+    "Crêperie": {"puns": {"insert": [[10, "Kenavo Paname"], [15, "La Bigoudène à Paris"]]}},
+    "Galerie d'art": {"puns": {"insert": [[21, "Cent Fois le Même Pont"]]}},
+    "Cordonnerie": {"puns": {"insert": [[16, "Cirage de Ponts"]]}},
+    "Traiteur asiatique": {"puns": {"insert": [[5, "Riz Cantonais Parisien"]]}}
+  },
+  "tails": {"insert": [[1, "du Faubourg"], [6, "du Dernier Métro"], [7, "de la Butte"], [9, "du Canal"], [31, "du Vieux Pont"]]}
+}

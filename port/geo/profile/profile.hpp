@@ -30,10 +30,12 @@
 #include "traits.hpp"
 #include "transit.hpp"
 #include "water.hpp"
+#include "../words/words.hpp"
 
 namespace geo {
 
 struct Profile {
+  words::WordsPtr words = words::none();    // what is written and said there (words/words.hpp); never null
   std::string city;                        // the city whose files it was made from: a test map (…-mini) has its big city's
   std::string id = "default";              // the region
   profile::Traits traits;
@@ -116,7 +118,9 @@ inline ProfilePtr load(const std::string& root, const std::string& city) {
   std::lock_guard<std::mutex> guard(lock);
   const std::string path = pathOf(root, city);
   if (path == heldPath) if (ProfilePtr p = held.lock()) return p;
-  ProfilePtr p = std::make_shared<const Profile>(read(root, city));
+  auto made = std::make_shared<Profile>(read(root, city));
+  made->words = words::load(root, city);
+  const ProfilePtr p = made;
   heldPath = path;
   held = p;
   return p;

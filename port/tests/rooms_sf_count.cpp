@@ -9,9 +9,9 @@ int main(int argc, char** argv) {
   tune::load("./port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
   for (int c : {0, 1}) std::printf("city %d: %d rooms, slots %zu of %d\n", c, si::roomCount(c), rs::setOf(c).slots.size(), rs::MOST);
   loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
-  const std::string city = "san-francisco"; CityData frame; frame.setup(".", city); pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); shop_names_sf::christen(now);
+  const std::string city = "san-francisco"; CityData frame; frame.setup(".", city); pois::Index now; now.parse(slurp("port/assets/poi/" + city + ".bin")); shop_names::christen(*frame.profile->words, now);
   const auto kindAt = [&](int q) -> std::string { for (const auto& r : si::roomRuns(1)) if (q >= r.first && q < r.first + r.count) return r.kind; return "?"; };
-  struct Nothing {}; const auto t0 = clock(); poi_fronts::Decider D; D.init(now, false, poi_fronts::Palettes{}); std::printf("turns: %zu places in %.2f s\n", D.turns.size(), (double)(clock() - t0) / CLOCKS_PER_SEC);
+  struct Nothing {}; const auto t0 = clock(); poi_fronts::Decider D; D.init(now, words::load(".", city), false, poi_fronts::Palettes{}); std::printf("turns: %zu places in %.2f s\n", D.turns.size(), (double)(clock() - t0) / CLOCKS_PER_SEC);
   const Point mid = frame.proj->toLocal({37.7910, -122.4030}); std::map<std::string, std::array<long, 2>> n; std::map<std::string, std::vector<std::string>> eg; struct R { double x, z; int room, look; }; std::vector<R> all;
   for (const auto& kv : now.tiles) for (const auto& p : kv.second) {
     if (poi_bays::isClosed(p)) continue; const int tn = D.turns.count(&p) ? D.turns.at(&p) : -1, q = si::roomByTurn(si::Region::Sf, std::max(0, si::tradeNamed(si::Region::Sf, p.trade, p.name)), p.name, p.x, p.z, p.kind, tn < 0 ? -1 : tn % 128);

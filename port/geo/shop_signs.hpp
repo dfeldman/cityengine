@@ -9,6 +9,7 @@
 #include <vector>
 #include "shop_interiors.hpp"
 #include "shop_wish.hpp"
+#include "words/words.hpp"
 #include "sign_letters.hpp"
 #include "shop_things.hpp"
 #include "sign_scripts.hpp"
@@ -66,18 +67,13 @@ inline Text fit(const letters::Glyphs& G, int style, std::string name, double w,
 }
 
 /** the small line under some names: the trade; on a shop nobody knows, now and then a year (never on a real one) */
-inline std::string secondOf(const shop_wish::Span& s, const std::string& name, bool paris) {
-  static const std::vector<std::array<const char*, 2>> fr{{"boulangerie", "Boulangerie · Pâtisserie"}, {"patisserie", "Pâtisserie · Chocolats"}, {"cafe", "Café"}, {"cafe-zinc", "Café Tabac"}, {"bistrot", "Brasserie"}, {"restaurant", "Restaurant"}, {"asian", "Cuisine d'Asie"},
-    {"pharmacie", "Pharmacie"}, {"opticien", "Opticien"}, {"fleuriste", "Fleurs et plantes"}, {"librairie", "Librairie"}, {"caviste", "Vins et spiritueux"}, {"coffee-shop", "Café torréfié"}, {"salon-the", "Salon de thé"}, {"galerie", "Galerie d'art"}};
-  static const std::vector<std::array<const char*, 2>> us{{"coffee", "Coffee"}, {"diner", "Restaurant"}, {"bakery", "Bakery"}, {"bar", "Cocktails"}, {"books", "Books"}, {"laundromat", "Laundry"}, {"liquor", "Wine & Spirits"}, {"pizza", "Pizza"}, {"optician", "Optometry"}, {"pharmacy", "Pharmacy"}, {"gallery", "Gallery"}};
-  static const std::vector<std::array<const char*, 2>> kinds{{"butcher", "Boucherie"}, {"cheese", "Fromagerie"}, {"fish", "Poissonnerie"}, {"hair", "Coiffure"}, {"shoes", "Chaussures"}, {"jewels", "Bijouterie"}, {"florist", "Fleuriste"}, {"supermarket", "Alimentation"}, {"grocer", "Épicerie fine"}, {"toys", "Jouets"}};
-  if (!s.who && shop_wish::chance(s.seed, 62) < 0.4) return (paris ? "Depuis " : "Since ") + std::to_string(1899 + (int)(shop_wish::chance(s.seed, 63) * 85));
+inline std::string secondOf(const shop_wish::Span& s, const std::string& name, const words::SignWords& W) {
+  if (!s.who && shop_wish::chance(s.seed, 62) < 0.4) return W.since + std::to_string(1899 + (int)(shop_wish::chance(s.seed, 63) * 85));
   if (!s.who) {   // (nobody to be wrong about)
-    static const std::vector<std::array<const char*, 2>> more{{"restaurant", "Pizza au feu de bois"}, {"restaurant", "Cuisine maison"}, {"restaurant", "Grillades · Salades"}, {"boulangerie", "Pain au levain · Tartes"}, {"fleuriste", "Bouquets · Mariages"}, {"epicerie", "Fruits · Légumes · Vins"}, {"caviste", "Vins de propriété"}, {"cafe", "Petit déjeuner · Plats du jour"},
-      {"pizza", "Brick oven pies"}, {"diner", "Breakfast all day"}, {"coffee", "Roasted on site"}, {"bakery", "Bread · Cakes · Pies"}, {"corner", "Cold drinks · Produce"}, {"laundromat", "Wash & fold"}, {"boutique", paris ? "Cadeaux · Décoration" : "Gifts · Cards"}, {"mode", "Prêt-à-porter"}};
-    std::vector<const char*> own; for (const auto& k : more) if (s.trade == k[0]) own.push_back(k[1]); if (!own.empty() && s.kind.empty()) return own[(size_t)(shop_wish::chance(s.seed, 64) * (double)own.size()) % own.size()];
+    std::vector<const std::string*> own; for (const auto& k : W.offers) if (s.trade == k[0]) own.push_back(&k[1]);
+    if (!own.empty() && s.kind.empty()) return *own[(size_t)(shop_wish::chance(s.seed, 64) * (double)own.size()) % own.size()];
   }
-  std::string t; for (const auto& k : paris ? fr : us) if (s.trade == k[0]) t = k[1]; if (paris) for (const auto& k : kinds) if (s.kind == k[0]) t = k[1];
+  std::string t; for (const auto& k : W.trades) if (s.trade == k[0]) t = k[1]; for (const auto& k : W.kinds) if (s.kind == k[0]) t = k[1];
   return t.empty() || shop_interiors::detail::foldLower(name).find(shop_interiors::detail::foldLower(t).substr(0, 4)) != std::wstring::npos ? "" : t;
 }
 
@@ -90,14 +86,14 @@ inline std::string latinOf(const std::string& n) {
   while (!o.empty() && (o.back() == ' ' || o.back() == '-' || o.back() == '(')) o.pop_back(); while (!o.empty() && o[0] == ' ') o.erase(0, 1); return o;
 }
 /** the sign of span s with this name; returns whether there is one, and in `at` the rectangle it takes of the wall */
-inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& full, bool paris, Rect& at) {
+inline bool build(MeshBuilder& out, const letters::Glyphs& G, const Place& W, const shop_wish::Span& s, const std::string& full, const words::Words& words, bool paris, Rect& at) {
   using S = shop_wish::Sign; const S& g = s.sign; if (g.shape == S::None || full.empty()) return false; const bool scripts = sign_scripts::wants(s); const std::string name = scripts ? latinOf(full) : full;   // (scripts: a line in another script has the left 55 % of the board)
   const bool alone = g.shape == S::Painted || g.shape == S::Raised || g.shape == S::Wall || g.shape == S::Cloth, cloth = g.shape == S::Cloth, oval = g.shape == S::Oval, neon = g.shape == S::Neon, lit = g.glow;
   double hw = g.hw, hh = g.hh; const double inX = oval ? 0.72 : alone ? 0.94 : 0.88, inY = oval ? 0.8 : g.shape == S::Arch ? 0.8 : 0.88;
   Text T = fit(G, g.face, name, 2 * hw * inX * (scripts ? 0.43 : 1), 2 * hh * inY); if (T.lines.empty() && !scripts) return false;
   std::string second; const double room = 2 * hh * inY; double small = 0; const int plain = shop_wish::chance(s.seed, 65) < 0.5 ? SMALL : NARROW; bool aside = false;
   if (!scripts && T.lines.size() == 1 && room > 0.4 && g.shape != S::Oval && !neon && shop_wish::chance(s.seed, 61) < (cloth ? 0.8 : 0.5)) {
-    second = secondOf(s, name, paris); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.1, room * 0.24); std::vector<letters::GQuad> none; letters::Pen p{G, none};
+    second = secondOf(s, name, words.signWords); if (upperOf(plain)) second = signs::toUpper(second); small = std::max(0.1, room * 0.24); std::vector<letters::GQuad> none; letters::Pen p{G, none};
     // (on a long front: the name to the left, what is sold to the right of it, both on one line)
     if (cloth && !second.empty() && T.width + p.width(plain, second, room * 0.36, trackOf(plain) * room * 0.36) + 0.9 < 2 * hw) { aside = true; small = room * 0.36; }
     else if (!second.empty() && p.width(plain, second, small, trackOf(plain) * small) < 2 * hw * inX) { const double k = std::min(1.0, room * 0.62 / T.em); T.em *= k; T.track *= k; T.width = std::max(T.width * k, p.width(plain, second, small, trackOf(plain) * small)); } else second.clear();

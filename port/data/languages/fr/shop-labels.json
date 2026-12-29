@@ -1,0 +1,23 @@
+{
+  "_": "What stands over a shop nobody knows: its trade, how often, and the words (geo/poi_bays.hpp).",
+  "toLet": "À louer",
+  "unknown": [
+    {
+      "trade": "boutique",
+      "share": 32,
+      "labels": [
+        "Coiffure", "Retouches", "Pressing", "Cordonnerie", "Onglerie", "Institut de beauté", "Laverie", "Encadrement",
+        "Décoration", "Téléphonie", "Luminaires"
+      ]
+    },
+    {"trade": "mode", "share": 14, "labels": ["Prêt-à-porter", "Chaussures", "Maroquinerie", "Bijoux", "Friperie"]},
+    {"trade": "restaurant", "share": 17, "labels": ["Restaurant", "Restauration rapide", "Crêperie", "Sandwicherie"]},
+    {"trade": "epicerie", "share": 9, "labels": ["Alimentation générale", "Primeurs", "Épicerie fine"]},
+    {"trade": "galerie", "share": 6, "labels": ["Galerie d'art", "Antiquités"]},
+    {"trade": "asian", "share": 5, "labels": ["Traiteur asiatique", "Restaurant asiatique"]},
+    {"trade": "cafe", "share": 6, "labels": ["Café", "Café Bar"]},
+    {"trade": "office", "share": 7, "labels": ["Agence", "Assurances", "Voyages"]},
+    {"trade": "librairie", "share": 2, "labels": ["Librairie", "Papeterie"]},
+    {"trade": "caviste", "share": 2, "labels": ["Vins et spiritueux"]}
+  ]
+}

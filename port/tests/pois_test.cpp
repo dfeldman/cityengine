@@ -72,7 +72,7 @@ struct Area {
     env.reset(new BuildingsEnv()); env->city = &city;
     env->drawn = &walls;
     profile = city.profile;
-    if (dec) { decider.init(*dec, profile::isParisLook(*profile), profile->buildings.palettes); env->poi = &decider; if (landmarksOwn) decider.taken = [this](double x, double z) { return landmark_shops::inLandmark(city, x, z); }; }
+    if (dec) { decider.init(*dec, profile->words, profile::isParisLook(*profile), profile->buildings.palettes); env->poi = &decider; if (landmarksOwn) decider.taken = [this](double x, double z) { return landmark_shops::inLandmark(city, x, z); }; }
     for (int dz = -reach - 1; dz <= reach + 1; dz++) for (int dx = -reach - 1; dx <= reach + 1; dx++) {
       std::map<std::string, MeshBuilder> byStyle;
       const auto t0 = std::chrono::steady_clock::now();

@@ -158,13 +158,13 @@ inline shop_wish::Sign signOf(const shop_wish::Span& s, const Design& d, bool pa
 }
 
 /** what a wall's shops are, before anything is drawn: the ground storey is y0..y1 over the foot; `low`: the first thing in the way over the glass (a string course) */
-inline void plan(std::vector<shop_wish::Span>& spans, bool paris, bool only, double y1, double low) {
+inline void plan(std::vector<shop_wish::Span>& spans, const words::Words& W, bool paris, bool only, double y1, double low) {
   namespace si = shop_interiors; const si::Region R = paris ? si::Region::Paris : si::Region::Sf;
   for (shop_wish::Span& s : spans) {
     std::string label;   // (what its sign will say, signs.hpp hangSpans: the room is that trade's)
     if (!s.who) {  // nobody known: empty, or a shop with its trade alone
       s.shut = dice(s.seed, 40) < (only ? (double)poi_bays::CLOSED_EMPTY : paris ? (double)poi_bays::CLOSED_PARIS : (double)poi_bays::CLOSED_SF);
-      const auto& ks = poi_bays::kinds(paris); double sum = 0; for (const auto& k : ks) sum += k.share;
+      const auto& ks = W.shopLabels.unknown; double sum = 0; for (const auto& k : ks) sum += k.share;
       double at = dice(s.seed, 41) * sum; size_t k = 0; while (k + 1 < ks.size() && (at -= ks[k].share) >= 0) k++;
       s.trade = ks[k].trade; label = ks[k].labels[(size_t)(shop_wish::chance(s.seed, 52) * (double)ks[k].labels.size()) % ks[k].labels.size()];
     }
