@@ -85,6 +85,7 @@
 #include "sim/energy.hpp"
 #include "game/map_graph.hpp"
 #include "ride/frame.hpp"
+#include "ride/next_turn.hpp"
 #include "ride/ridebin.hpp"
 #include "sim/crowd.hpp"
 #include "sim/traffic.hpp"
@@ -1505,7 +1506,7 @@ void RidePort::_process(double delta) {
       mp->trams->sim().trackDirection = [mp](const std::vector<geo::ProfPt>& pts) { return geo::sim::trackRun(pts, [mp](double x, double z) { std::vector<const geo::ride::RideEdge*> o; const auto [cx, cz] = mp->rideCity.tileOf(x, z); for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { auto it = mp->rideCity.edgesIn.find(geo::tileKeyStr(cx + dx, cz + dz)); if (it != mp->rideCity.edgesIn.end()) for (const geo::PackedEdge& e : it->second) if (auto* f = mp->mapGraph->findEdge((geo::ride::Id)e.id)) o.push_back(f); } return o; }, mp->mapGraph->side); };
     }
     if (!std::getenv("GP_OLDPEOPLE")) m.castF.reset(new cityport::CastFleet(m.simRoot, m.root, *m.mapGraph)), m.castF->livesIn(m.rideCity.profile->people); if (m.castF && !std::getenv("GP_OLDRIDERS")) m.castR.reset(new cityport::CastRiders(m.simRoot, m.rideCity.profile->people.helmets, std::getenv("GP_RIDER") ? std::atoi(std::getenv("GP_RIDER")) : cityport::riderPicked()));   // people
-    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, m.rideCity.profile, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() && lk::state().POUR < 0.5 ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); }
+    { const char* cb = std::getenv("GP_CROWDBOXES"); if (!(cb && *cb && std::string(cb) != "0")) m.crowdF.reset(new cityport::CrowdFleet(m.simRoot, m.rideCity.profile, m.rider, !m.simpleGround && m.ground.terraces.wantsDiners() && lk::state().POUR < 0.5 ? gq::cfg().cafeDinerBodies : 0, m.scoot ? RIDE_VARIANTS : 0)); if (m.crowdF) m.crowdF->units(unitsAsked); }
     // game.ts:4129 the rider's bump on a walker's dog / lead reads the dog where it is drawn (dog-walks.ts:103); the banner for the HUD (game.ts:4144)
     m.loop->leadTest = std::getenv("GP_LEADTEST") != nullptr;  // (test aid, off by default) see Loop::leadTest
     m.loop->dogWhere = [mp](int id, double& x, double& z, double& h, double hand[2]) { const cityport::DogsPort* d = mp->crowdF ? mp->crowdF->dogs() : nullptr; return d && d->where(id, x, z, h, hand); };
@@ -1922,6 +1923,7 @@ void RidePort::set_play(const std::string& mode, bool deliveries) { play = mode;
 std::string RidePort::dataRoot() const { return I ? I->root : std::string(); }
 std::vector<RidePort::Sight> RidePort::landmarkPlaces() const { std::vector<Sight> o; if (!I) return o; std::lock_guard<std::mutex> lk(I->ground.placesMu); for (const auto& p : I->ground.lmPlaces) o.push_back({p.name, p.x, p.z}); return o; }
 double RidePort::speedup() const { return play == "couch" ? 2 : play == "trainer" ? 1.25 : 1; }
+void RidePort::set_units(int asked) { unitsAsked = asked; if (I && I->crowdF) I->crowdF->units(asked); }
 void RidePort::set_steering(int how) { steering = how; set_mode(play); }
 void RidePort::set_mode(const std::string& mode) {
   play = mode; if (!I || !ready || !I->ddrv) return; Impl& m = *I; hold(0); m.lastAxis = 0; m.ddrv->delivery.cfg.autoAccept = std::optional<double>(12.0)   /* couch too: nobody has a hand free (the owner) */; m.frame->ride.speedup = speedup(); fastFrom(); m.nav->fast = fastWanted && !m.freeRider;
@@ -1966,6 +1968,12 @@ RidePort::Hud RidePort::hud() const {
     }
   }
   return h;
+}
+RidePort::HudTurn RidePort::next_turn(double within) const {
+  HudTurn t; if (!I || !ready || !I->haveOut || !I->nav || !I->graph || (I->transit && I->transit->aboard())) return t;
+  const auto& route = I->frame->route; if (route && route->turnRound) { t.ok = t.round = true; return t; }
+  const auto n = geo::ride::nextTurn(*I->nav, *I->graph, within, route ? std::optional<geo::ride::Id>(route->target.edgeId) : std::nullopt);
+  t.ok = n.ok; t.round = n.round; t.ahead = n.ahead; t.angle = n.angle; t.node = (double)n.node; t.street = n.street; return t;
 }
 void RidePort::set_deliveries(bool on) { if (jobs && !on && I && I->ddrv) I->ddrv->onDelivery(I->ddrv->delivery.phase == geo::game::Phase::offered ? I->ddrv->delivery.decline() : I->ddrv->delivery.forfeit()); jobs = on; }
 bool RidePort::accept() { if (!I || !I->ddrv) return false; const auto e = I->ddrv->delivery.accept(); I->ddrv->onDelivery(e); return !e.empty(); }

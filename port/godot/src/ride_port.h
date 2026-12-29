@@ -101,6 +101,8 @@ class RidePort : public Node3D {
     bool energyOn = false, bonked = false; double energy = 1; double bumpSeq = 0, bumpMs = 0; std::string bumpTitle, bumpSub;
   };
   Hud hud() const;
+  struct HudTurn { bool ok = false, round = false; double ahead = 0, angle = 0, node = 0; std::string street; };
+  HudTurn next_turn(double within) const;   // geo/ride/next_turn.hpp: the next turn of his way, looked for so many metres ahead
   std::string sound_city() const; bool sound_world(snd::World& w, bool full);   // app/sound.cpp: what can be heard round the rider (geo/sound_scene.hpp); full: the cars, birds and places too. False: paused
   struct Sight { std::string name; double x, z; };
   /** a picture's camera (tools/look.py): looking at the point (x, z), `aim` over its ground, from `dist` away on the compass side `bearing` (degrees from north: 90 = seen from the east), `up` over the ground there */
@@ -112,6 +114,7 @@ class RidePort : public Node3D {
   std::function<void(const geo::game::DeliveryEvent&)> onJob;   // the shell's cards and money
   void set_delivered(int n);                              // this city's count, kept by the shell: the level comes from it
   void set_mode(const std::string& mode);                 // modes.ts, also in the middle of a ride: couch or trainer
+  void set_units(int asked);                              // the console of the bike: -1 as the city has it, 0 km/h, 1 mph; at once
   void set_steering(int how);                             // 0 the mode's own, 1 held, 2 picked at junctions
   void set_energy(bool on); void refill();                // couch mode's bar (geo/sim/energy.hpp): off unless the shell asks
   double speedup() const;
@@ -137,7 +140,7 @@ class RidePort : public Node3D {
   double fixed_dt = 0;      // > 0: one sim step of this length per frame (tests); 0: real time in steps of SIM_DT
   bool paused = false;
   int seed = 1;
-  std::string play; bool jobs = true; int steering = 0, delivered0 = 0; std::shared_ptr<geo::sim::Energy> energy;
+  std::string play; bool jobs = true; int steering = 0, delivered0 = 0, unitsAsked = -1; std::shared_ptr<geo::sim::Energy> energy;
   bool lod = true;           // generate mesh LODs on the worker (gp::lodCfg) and set Viewport.mesh_lod_threshold
   double lod_threshold = 4;  // pixels of simplification error tolerated (Godot's default is 1)
   int lod_min_tris = 4000;

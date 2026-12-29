@@ -43,6 +43,7 @@ class CrowdFleet {
   void riderElsewhere(double bikeSize, const double eye[3]);   // people: the player's body is drawn by cast_riders.cpp; his bike stays here, built to his size
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s
+  void units(int asked);   // what the bike's console shows: -1 as the city has it, 0 km/h, 1 mph; at once
   void rider(double crank, double speed, bool coasting, double steer = 0);
   void order(const std::string& repo, const std::string& item, const std::string& emoji, bool carried);      // food_port.h: what he fetches ("" for nothing), and whether it lies in the basket; before rider()
   // first person (rider.ts setFirstPerson): the arms and the bike alone, posed for a camera at the eyes; `faceSeen` (applyFace): the camera is where it can see the face

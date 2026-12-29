@@ -345,8 +345,8 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     }
   }
   /** the hire bicycle of the city (geo/city_bike.hpp), at a rider's size */
-  static BikeModel cityBike(const geo::Profile& place, double size) {
-    namespace cb = geo::citybike; const auto P = cb::build(cb::look(place.bike, place.locale.imperial)); const auto& B = geo::cast::bicycle(); const float k = (float)size; BikeModel m; m.ownLamps = true; m.wheelRadius = B.wheel * size;
+  static BikeModel cityBike(const geo::Profile& place, double size, bool imperial) {
+    namespace cb = geo::citybike; const auto P = cb::build(cb::look(place.bike, imperial)); const auto& B = geo::cast::bicycle(); const float k = (float)size; BikeModel m; m.ownLamps = true; m.wheelRadius = B.wheel * size;
     for (int n = 0; n < 7; n++) { BikePart b; b.node = n; b.positions = P[(size_t)n].pos; for (float& v : b.positions) v *= k; b.normals = P[(size_t)n].nor; b.colours = P[(size_t)n].col; b.uvs = P[(size_t)n].uv; b.indices = P[(size_t)n].idx; m.parts.push_back(std::move(b)); }
     const float at[7][3] = {{0, 0, 0}, {0, 0, 0}, {0, B.wheel, B.rear}, {0, B.wheel, B.front}, {0, B.bb.y, B.bb.z}, {-B.pedalX, -B.crank, 0}, {B.pedalX, B.crank, 0}}; for (int n = 0; n < 7; n++) for (int e = 0; e < 3; e++) m.pos[n][e] = at[n][e] * k;
     const geo::cast::Vec h = cb::onAxis(.62f); for (auto [d, v, s] : {std::tuple{m.steerPivot, h, k}, std::tuple{m.steerAxis, cb::AXIS, 1.f}, std::tuple{m.lampAt, cb::LAMP_AT, k}, std::tuple{m.tailAt, cb::TAIL_AT, k}}) { d[0] = v.x * s; d[1] = v.y * s; d[2] = v.z * s; } m.ok = true; return m;
@@ -391,6 +391,19 @@ void fragment() { float r = clamp(1.0 - length(UV * 2.0 - 1.0), 0.0, 1.0); ALBED
     bikeLight(bk.n[1], bm.lampAt, true, bm.ownLamps); bikeLight(bk.n[0], bm.tailAt, false, bm.ownLamps); bk.ok = true;
   }
   std::vector<Ref<ShaderMaterial>> bikeMats; int bikeShows = -1;
+  int unitsAsked = -1; double bikeSize = 1;   // the console: -1 miles or kilometres as the city has them, 0 km/h, 1 mph (the player's setting)
+  bool miles() const { return unitsAsked < 0 ? place->locale.imperial : unitsAsked > 0; }
+  /** the player's bicycle, in place of the one that stands there (its first, or one with the other unit on its console) */
+  void changeBike() {
+    Node3D* old = bk.n[0]; riderNode->remove_child(old); memdelete(old); food.lost(); bikeMats.clear(); bikeShows = -1;
+    for (auto& a : arm) a = nullptr;
+    bikeLights.clear(); bikeLit = -1;
+    const auto& b = geo::cast::bicycle();
+    const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front};
+    buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, bikeSize, true) : cityBike(*place, bikeSize, miles()));
+    if (rb.first) bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT));
+    if (rb.standing) bk.n[0]->set_visible(false);
+  }
   foodport::Food food; std::string foodItem, foodEmoji; bool foodIn = false;      // the order in the basket
   Node3D* arm[5] = {}; Ref<ShaderMaterial> armMat;      // his hands, the sleeves' lower parts, their upper parts
   void armPart(int n, const geo::citybike::Part& p, Node3D* on, float k) {
@@ -657,7 +670,7 @@ void CrowdFleet::rider(double crank, double speed, bool coasting, double steer) 
   (void)speed; (void)coasting;
   const float fr = m.rb.standing ? (float)std::fmod(m.time * m.rb.standFps, (double)FRAMES) : (float)(crankPhase(crank) * FRAMES);
   for (auto& mt : m.rb.mats) mt->set_shader_parameter("frame", fr);
-  if (const int v = (int)std::lround(std::min(99., std::fabs(speed) < .3 ? 0. : std::fabs(speed) * (m.place->locale.imperial ? 2.23694 : 3.6))); m.bk.ok && v != m.bikeShows) { m.bikeShows = v; for (auto& mt : m.bikeMats) mt->set_shader_parameter("speed", (float)v); }
+  if (const int v = (int)std::lround(std::min(99., std::fabs(speed) < .3 ? 0. : std::fabs(speed) * (m.miles() ? 2.23694 : 3.6))); m.bk.ok && v != m.bikeShows) { m.bikeShows = v; for (auto& mt : m.bikeMats) mt->set_shader_parameter("speed", (float)v); }
   if (m.bk.ok && m.bk.model.ownLamps) m.food.tick(m.foodItem, m.foodEmoji, m.foodIn, m.bk.n[1], (float)(m.bk.model.wheelRadius / geo::cast::bicycle().wheel), m.rb.first, (float)m.dt, (float)speed, (float)steer);
   if (m.bk.ok) m.animateBike(crank, speed * m.dt, steer);   // rider.ts:554 the wheels turn with the distance rolled, the cranks with the legs' angle
 }
@@ -699,11 +712,15 @@ void CrowdFleet::setDinerSeats(long key, const std::vector<gp::DinerSeat>& seats
   m.dDirty = true;
 }
 void CrowdFleet::dropDinerSeats(long key) { if (I->seatsByTile.erase(key)) I->dDirty = true; }
-void CrowdFleet::showBike(Node3D* on, const geo::Profile& place, double size, double crank, double steer) { Impl* m = new Impl(); m->riderNode = on; m->buildBike(Impl::cityBike(place, size)); m->animateBike(crank, 0, steer); }      // (kept as long as the studio is open)
+void CrowdFleet::showBike(Node3D* on, const geo::Profile& place, double size, double crank, double steer) { Impl* m = new Impl(); m->riderNode = on; m->buildBike(Impl::cityBike(place, size, place.locale.imperial)); m->animateBike(crank, 0, steer); }      // (kept as long as the studio is open)
 void CrowdFleet::castUp() { I->cast = true; }   // people
 void CrowdFleet::riderElsewhere(double size, const double eye[3]) {   // people
   Impl& m = *I; if (!m.riderOk) return; for (int i = 0; i < 3; i++) m.rEye[i] = eye[i]; if (m.rAway) return; m.rAway = true; for (auto* n : m.rb.nodes) n->set_visible(false);
-  if (m.bk.ok) { Node3D* old = m.bk.n[0]; m.riderNode->remove_child(old); memdelete(old); m.food.lost(); m.bikeMats.clear(); m.bikeShows = -1; for (auto& a : m.arm) a = nullptr; m.bikeLights.clear(); m.bikeLit = -1; const auto& b = geo::cast::bicycle(); const CastBikeFit f{b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; (void)f; m.buildBike(std::getenv("GP_OLDBIKE") ? castBike(f, size, true) : Impl::cityBike(*m.place, size)); if (m.rb.first) m.bk.n[0]->set_position(Vector3(0, 0, (float)geo::avatarkit::FPV_SHIFT)); if (m.rb.standing) m.bk.n[0]->set_visible(false); }
+  m.bikeSize = size; if (m.bk.ok) m.changeBike();
+}
+void CrowdFleet::units(int asked) {
+  Impl& m = *I; const bool was = m.miles(); m.unitsAsked = asked;
+  if (m.miles() != was && m.rAway && m.bk.ok) m.changeBike();   // (its unit is written on the console's glass: the bicycle is built anew)
 }
 void CrowdFleet::dinersElsewhere() { if (I->dAway) return; I->dAway = true; for (auto& v : I->dvars) { v.n = 0; v.mm->set_visible_instance_count(0); } I->dDrawn = 0; }   // people
 int CrowdFleet::dinersPlaced() const { int n = 0; for (const auto& kv : I->seatsByTile) n += (int)kv.second.size(); return n; }
