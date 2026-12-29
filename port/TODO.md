@@ -253,3 +253,9 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 ## Driving on the left (before Tokyo)
 - San Francisco, seed 2, `TUNE_side_DRIVE_SIDE=-1`: 162 car-to-car contacts and 31 rider touches in 10 minutes (right: 39 and 2); five other rides show no such jump. Cause not looked for.
 - One-way streets, roundabouts, mast-arm signals and mapped tram tracks still keep right: list in CITY-MODULES.md, "Driving side".
+
+## Packs: declare, do not guess (owner, 29 December)
+Today pack-lists.py derives the packs from logs of a sweep (what the game happened to read), with exceptions by hand and the city guessed from the path. Wanted:
+- Each feature declares its files in a small data file (which files or folder or catalogue, quality level, at the start or later); a city's files follow from its profile, language, places and landmarks.
+- A declared file that does not exist fails the pack build; reading an undeclared file is an error in development and tests.
+- Packs and web-site/start-*.txt are generated from the declarations. The sweep stays only as a test that nothing undeclared is read.
