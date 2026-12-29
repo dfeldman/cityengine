@@ -42,7 +42,13 @@
   "LE CHAT EST RENTRE",
   "VENT SUR LA FOIRE"
  ],
- "boat.names": [
+ "boat.ferry": "NAVETTE",
+ "container.lines": [
+  "NORDVIK",
+  "TRAMONT"
+ ],
+ "container.owner": "NVKU",
+ "boat.river": [
   "MARGUERITE",
   "SIRIUS",
   "ARGO",
@@ -50,10 +56,12 @@
   "AURORE",
   "CALYPSO"
  ],
- "boat.ferry": "NAVETTE",
- "container.lines": [
-  "NORDVIK",
-  "TRAMONT"
- ],
- "container.owner": "NVKU"
+ "boat.bay": [
+  "PELICAN",
+  "SIRIUS",
+  "ARGO",
+  "MISTRAL",
+  "AURORA",
+  "CALYPSO"
+ ]
 }

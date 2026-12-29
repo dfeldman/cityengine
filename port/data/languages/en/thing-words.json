@@ -42,18 +42,26 @@
   "CAT COMES HOME",
   "WIND TAKES KITE FAIR"
  ],
- "boat.names": [
+ "boat.ferry": "FERRY",
+ "container.lines": [
+  "NORDVIK",
+  "TRAMONT"
+ ],
+ "container.owner": "NVKU",
+ "boat.river": [
+  "MARGUERITE",
+  "SIRIUS",
+  "ARGO",
+  "MISTRAL",
+  "AURORE",
+  "CALYPSO"
+ ],
+ "boat.bay": [
   "PELICAN",
   "SIRIUS",
   "ARGO",
   "MISTRAL",
   "AURORA",
   "CALYPSO"
- ],
- "boat.ferry": "FERRY",
- "container.lines": [
-  "NORDVIK",
-  "TRAMONT"
- ],
- "container.owner": "NVKU"
+ ]
 }

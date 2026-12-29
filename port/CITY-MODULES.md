@@ -72,7 +72,7 @@ The ground is a height field; plazas, holes, decks and tunnels are not. Each bec
 - [x] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
 - [x] 2 data out of headers (`data/cities/<city>/places`, `data/landmarks`)
 - [x] 3 no city name in geo, godot/src and engine/app: 1767 hits then, 0 now (`tools/city-names.py`)
-- [x] 4 language: words and picture sets (small rest: CITY-MODULES-LEFT.md)
+- [x] 4 language: words and picture sets; words on models: `words::thing` (small rest: CITY-MODULES-LEFT.md)
 - [x] 5 furniture by key (`geo/furniture_catalog.hpp`); no shared catalogue of car mixes and liveries: no two regions share one yet
 - [x] 6 layer gate; engine free of geo
 - [x] 7 proof: Montreal and Tokyo are data and ride on the maps of Paris and San Francisco (NEW-CITY.md; it took a few general fixes in code, no city check; what still looks like the map's own city is listed there)
