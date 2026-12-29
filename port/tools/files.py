@@ -10,8 +10,8 @@
   files.py why KEY              which declaration covers a file
   files.py sizes                megabytes per feature and pack
 
-A pack is `shared`, `city` (with level basic or advanced), `web` (only the browser asks), or `program` (comes with the
-program). City names come from port/data/cities/*/city.json: a new city needs no change here."""
+A pack is `shared`, `city` (with level basic or advanced), `web` (only the browser asks), `program` (comes with the
+program), or `page` (the splash page round the browser game, tools/web-pack.py). City names come from port/data/cities/*/city.json: a new city needs no change here."""
 import fnmatch, glob, importlib.util, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -185,9 +185,14 @@ def start_list(city, errors):
             keys = [k for k in expand(ctx, e)]
             for k in sorted(keys):
                 for name in packed_names(k) if web else [k]:
-                    if e.get('pack') != 'program' and not e.get('level') == 'advanced':
+                    if e.get('pack') not in ('program', 'page') and not e.get('level') == 'advanced':
                         out[name] = 1
     return list(out)
+
+
+def web_files(errors):
+    """All that the browser game may ask for: every pack of every city, and what is declared for the web alone."""
+    return {k for _, _, keys in everything(errors) for k, (pack, _) in keys.items() if pack not in ('program', 'page')}
 
 
 def write(path, lines):
@@ -223,7 +228,7 @@ def main():
             print(city, c.get('shot', city), c.get('title', c['name']), sep='\t')
     elif a[0] == 'holes':
         rows = [l.split() for l in open(a[1], errors='replace') if l.startswith('GP_FILE ')]
-        program = {k for _, _, ks in everything(errors) for k, h in ks.items() if h[0] == 'program' or (h[1] == 'advanced' and a[2] == 'mobile')}
+        program = {k for _, _, ks in everything(errors) for k, h in ks.items() if h[0] in ('program', 'page') or (h[1] == 'advanced' and a[2] == 'mobile')}
         print('\n'.join(sorted({f'{r[2]} {r[1]}' for r in rows if r[2] in ('outside', 'corrupt') or
                                 (r[2] == 'missing' and r[1] not in program and os.path.isfile(bp.source(r[1])))})))
     elif a[0] == 'check':

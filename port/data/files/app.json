@@ -6,7 +6,7 @@
   {"name": "credits", "path": ["port/assets/credits/credits.html", "docs/credits/statues.md"], "pack": "shared", "by": ["menu.cpp"]},
   {"name": "web-index", "path": "port/build/web/index.txt", "pack": "web", "when": "start", "made": true, "by": ["platform_web.cpp"]},
   {"name": "web-shaders-start", "path": "port/build/shaders/glsl300es-first.json", "pack": "web", "when": "start", "made": true, "by": ["shader_bundle.inl"]},
-  {"name": "web-shaders", "path": ["port/build/shaders/glsl300es-rest.json", "port/build/shaders/glsl300es-rest/*", "port/build/shaders/glsl300es.json"], "pack": "web", "made": true, "by": ["shader_bundle.inl", "render.cpp"]},
+  {"name": "web-shaders", "path": ["port/build/shaders/glsl300es-rest.json", "port/build/shaders/glsl300es-rest/*"], "pack": "web", "made": true, "by": ["shader_bundle.inl"]},
   {"name": "web-textures", "path": ["port/build/texweb/astc/*", "port/build/texweb/bc/*"], "pack": "web", "made": true, "by": ["platform_web.cpp"], "why": "pictures packed ahead for the browser (tex-pack.py)"},
   {"name": "shader-warm-list", "path": "port/engine/shaders/warm.txt", "pack": "shared", "when": "start", "by": ["shaders.inl"]},
   {"name": "shader-texts", "path": ["port/build/shaders/*.json", "port/build/shaders/*.libs"], "pack": "program", "made": true, "by": ["render.cpp", "shader_libs.inl", "shader_bundle.inl"]},

@@ -1,5 +1,7 @@
 #!/bin/bash
-# The web build of a frozen copy (~/cr-web-frozen, refreshed by rsync from here) compiled on builder.internal; ls shows the new files. Without times (-c, no -t): a file sent late must look new to make.
-cd ~/cr-web-frozen; rsync -rlc --delete --exclude=build --exclude=/assets --exclude=/golden port/ builder.internal:web/port/; rsync -rlt port/assets/ui builder.internal:web/port/assets/
-ssh -o BatchMode=yes builder.internal 'cd ~/web; source ~/tools/emsdk/emsdk_env.sh >/dev/null 2>&1; export PATH=/scratch/ce/tools/cmake/bin:$PATH; [ -f port/build/engine-web/CMakeCache.txt ] || emcmake cmake -S port/engine -B port/build/engine-web 2>&1 | tail -3; cd port/build/engine-web && make -j12 > ../web.log 2>&1; echo BUILD $?; grep -E "error|undefined" ../web.log | cut -c1-300 | head -6; tail -1 ../web.log'
-rsync -t "builder.internal:web/port/build/engine-web/cityride.*" port/build/engine-web/ && ls -la port/build/engine-web | grep "cityride\." | cut -c30-110
+# The web program compiled on builder.internal: bash port/engine/tools/build-web-far.sh [SOURCE, a checkout or a frozen copy: this checkout]; ls shows the new files in SOURCE/port/build/engine-web.
+# Without times (-c, no -t): a file sent late must look new to make. cmake runs each time: it lists the sources.
+cd "${1:-$(dirname "$0")/../../..}" || exit 1; mkdir -p port/build/engine-web
+rsync -rlc --delete --exclude=/build --exclude=/assets --exclude=/golden --exclude=__pycache__ port/ builder.internal:web/port/ && rsync -rlt port/assets/ui builder.internal:web/port/assets/ || exit 1
+ssh -n -o BatchMode=yes -o ServerAliveInterval=15 builder.internal 'cd ~/web; source ~/tools/emsdk/emsdk_env.sh >/dev/null 2>&1; export PATH=/scratch/ce/tools/cmake/bin:$PATH; emcmake cmake -S port/engine -B port/build/engine-web 2>&1 | tail -2; cd port/build/engine-web && nice make -k -j12 > ../web.log 2>&1; r=$?; grep -E "error|undefined" ../web.log | cut -c1-300 | head -8; tail -1 ../web.log; echo BUILD $r; exit $r' || exit 1
+rsync -t "builder.internal:web/port/build/engine-web/cityride*.{html,js,wasm}" port/build/engine-web/ && ls -la port/build/engine-web | grep cityride | cut -c30-110

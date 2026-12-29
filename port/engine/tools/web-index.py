@@ -6,9 +6,8 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../../tools')
 import files
 
-errors, keys = [], set()
-for _, _, found in files.everything(errors):
-    keys |= {k for k, (pack, _) in found.items() if pack != 'program' and not re.search(r'/v3/-?\d+_-?\d+\.', k)}
+errors = []
+keys = {k for k in files.web_files(errors) if not re.search(r'/v3/-?\d+_-?\d+\.', k)}
 if errors:
     sys.exit('\n'.join('FILES: ' + e for e in dict.fromkeys(errors)))
 keys.discard('port/build/web/index.txt')
