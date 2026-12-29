@@ -9,6 +9,7 @@
 #include <map>
 #include <set>
 #include "city_furniture.hpp"
+#include "kiosk_racks.hpp"
 #include "street_extras.hpp"
 #include "frontage.hpp"
 #include "steel_rows.hpp"
