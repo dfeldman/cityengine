@@ -24,8 +24,8 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 
 Recipe lines: products of the same names in `standard` (all but `setts`, `building-labels`: paris-centre only); game: `"shops": "port/assets/poi", "building-use": "port/assets/poi"`. san-francisco params: `"courts": {"box": [-122.54, 37.70, -122.35, 37.88]}`. paris-centre params: `"courts": {"box": [2.215, 48.785, 2.445, 48.936]}, "building-labels": {"old_town": "paris"}, "setts": {"box": [2.07, 48.78, 2.42, 48.92], "lat": 48.86, "honour_west_of": 2.2, "kinds": {"Cour d'Honneur": 4, "Cour Royale": 4, "Place d'Armes": 4, "Esplanade du Grand Trianon": 4, "Place du Musée du Louvre": 2, "Cour Carrée": 2, "Place de la Concorde": 0, "Place Vendôme": 3, "Place du Tertre": 1, "Place Georges Pompidou": 0, "Place de la Sorbonne": 2, "Place Dauphine": 1}}`. zoo-herds: the hand-written input then drops its keepOut.
 
-## Questions for the owner (none blocks the work)
-1. A copy of `~/city-store/kept` (about 14 GB) in R2: which bucket? The assets bucket is public; bought packs, macOS-font lettering and sources marked `redistribute: false` must not go there.
-2. Which Tripo plan made the zoo animals, and is CC0 right for them?
-3. The address the game fetches its packs from.
-4. Lettering made with macOS fonts: keep, or redraw in free fonts?
+## Answered by the owner, 29 December 2026
+- Tripo: a paid account with full rights. Lettering from macOS fonts is fine for signs. Packs are fetched from dash.dfeldman.org.
+
+## Open
+- A copy of `~/city-store/kept` in R2 (sources: PLAN.md §14.5). Nearly all of it may be public. To stay private: `statue-photos-guided` (about 40 of its photos have no licence noted) and, to be careful, `datasf-businesses` (open data, but with hashes of owners' names). The car packs and outfits are CC BY and may be public with credit.

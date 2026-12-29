@@ -2,16 +2,16 @@
   "name": "tripo-animals",
   "what": "The animals of the zoo and the retriever as Tripo exported them, before tools/animals rigged and packed them.",
   "maker": "CityEngine, with Tripo",
-  "license": "unknown",
+  "license": "LicenseRef-CityEngine",
   "url": "unknown",
-  "redistribute": false,
+  "redistribute": true,
   "snapshots": {
     "2026-11-20": {
       "accessed": "2026-11-20",
       "tree": "50dfd76d4cd6dddeb23554f092fabe0edea85a651af9862a0d3bf63255ee7ced",
       "files": 14,
       "bytes": 605936932,
-      "note": "Made on the owner's Tripo account; which plan, and so which licence, is not noted anywhere. The packed copies stand in index streetrunner under its default CC0-1.0."
+      "note": "Made on the owner's paid Tripo account; the owner holds full rights (said 2026-12-29). The packed copies stand in index streetrunner under its default CC0-1.0."
     }
   },
   "use": "2026-11-20"
