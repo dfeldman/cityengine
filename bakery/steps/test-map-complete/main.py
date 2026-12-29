@@ -2,18 +2,18 @@ import json, math, os
 import job
 from testing import check, done, few, note
 
-index, folder, most = job.read("map", "index.json"), job.folder("map"), job.params["step"]
+index, folder, most = job.read("tested", "index.json"), job.folder("tested"), job.params["step"]
 T = index["tile"]
 WIDE = 0.3   # m: a gap one could see
 names = {f"{t['tx']}_{t['ty']}.json" for t in index["tiles"]}
-there = set(os.listdir(folder)) - {"index.json"}
+there = {f for f in os.listdir(folder) if "_" in f and f.endswith(".json")}
 check("every tile of the index is there", names <= there, f"{len(names)} tiles; missing: {few(sorted(names - there))}")
 check("no tile is there that the index does not know", there <= names, few(sorted(there - names)))
 
 ground, wrong = {}, []
 for name in sorted(names & there):
     try:
-        t = job.read("map", name)
+        t = job.read("tested", name)
     except json.JSONDecodeError:
         wrong.append(name)
         continue

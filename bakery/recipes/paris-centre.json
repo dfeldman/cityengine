@@ -1,1 +1,1 @@
-{"extends": "standard", "data": "paris-centre"}
+{"extends": "standard", "data": "paris-centre", "params": {"old-bake": {"map": "paris-centre"}}}

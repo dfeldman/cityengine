@@ -1,0 +1,18 @@
+{
+  "name": "apur",
+  "what": "Emprise bâtie Paris: each building's outline, building period, height and roof material.",
+  "maker": "Apur, Atelier parisien d'urbanisme",
+  "license": "ODbL-1.0",
+  "credit": "© Apur",
+  "url": "https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0",
+  "redistribute": true,
+  "snapshots": {
+    "2026-10": {
+      "accessed": "2026-10-30",
+      "tree": "1f3699d1431ad319ce3368647c1b6f95fdb4aecea2c25c827e10d926212b0807",
+      "files": 2,
+      "bytes": 21213183
+    }
+  },
+  "use": "2026-10"
+}

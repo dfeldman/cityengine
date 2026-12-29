@@ -1,0 +1,18 @@
+{
+  "name": "bdtopo",
+  "what": "BD TOPO: buildings with their materials, roads, railways, walls and quays, water, each point with its height.",
+  "maker": "IGN, Institut national de l'information géographique et forestière",
+  "license": "etalab-2.0",
+  "credit": "BD TOPO, © IGN, Licence Ouverte 2.0",
+  "url": "https://geoservices.ign.fr/",
+  "redistribute": true,
+  "snapshots": {
+    "2026-11": {
+      "accessed": "2026-11-08",
+      "tree": "1ea5522dd109e0a9bafab7be330ca5dc619168b209d281d61af2ac197f7ccd11",
+      "files": 55,
+      "bytes": 32763004
+    }
+  },
+  "use": "2026-11"
+}

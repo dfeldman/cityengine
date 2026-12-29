@@ -3,7 +3,7 @@
   "does": "The city profile: default, the chain of regions and the city's own values, merged into one file.",
   "reads": {
     "data": ["data:regions/*.json", "data:cities/{data}/city.json", "data:cities/{data}/profile/*.json?"],
-    "map": "map:index.json",
+    "map": "product:map/index.json",
     "places": {"from": "product:places", "optional": true}
   },
   "writes": ["profile.json"],

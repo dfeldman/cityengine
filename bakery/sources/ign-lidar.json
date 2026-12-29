@@ -1,0 +1,18 @@
+{
+  "name": "ign-lidar",
+  "what": "LiDAR HD: heights of the bare ground (MNT, ign-mnt) and of everything on it (MNS, ign-mns-grid), in squares of 0.01 degrees.",
+  "maker": "IGN, Institut national de l'information géographique et forestière",
+  "license": "etalab-2.0",
+  "credit": "LiDAR HD, © IGN, Licence Ouverte 2.0",
+  "url": "https://geoservices.ign.fr/",
+  "redistribute": true,
+  "snapshots": {
+    "2026-11": {
+      "accessed": "2026-11-08",
+      "tree": "d43530673581103fc9c0f520e1062fdd1845e223905ffb1ffa21953482884538",
+      "files": 53,
+      "bytes": 84692917
+    }
+  },
+  "use": "2026-11"
+}

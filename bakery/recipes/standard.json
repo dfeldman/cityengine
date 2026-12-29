@@ -1,6 +1,15 @@
 {
   "_": "What every map gets. A city's recipe extends it: bakery/README.md, 'A recipe'.",
   "products": {
+    "map": [
+      "old-bake"
+    ],
+    "far-city": [
+      "far-city"
+    ],
+    "landmark-places": [
+      "landmark-places"
+    ],
     "places": [
       "places"
     ],
@@ -15,17 +24,19 @@
     ]
   },
   "tests": {
+    "map": [
+      "test-map-complete"
+    ],
     "profile": [
       "test-profile"
     ],
     "surfaces": [
       "test-surfaces"
-    ],
-    "bake": [
-      "test-map-complete"
     ]
   },
   "game": {
+    "map": "public/cities/{map}/v3",
+    "far-city": "public/cities/{map}/v3",
     "places": "public/cities/{map}/post/places",
     "profile": "public/cities/{map}/post",
     "words": "public/cities/{map}/post",

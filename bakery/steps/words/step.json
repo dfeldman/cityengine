@@ -4,7 +4,7 @@
   "reads": {
     "data": ["data:languages/*/*.json", "data:regions/*.json", "data:cities/{data}/city.json", "data:cities/{data}/profile/*.json?",
              "data:cities/{data}/words/*.json?", "data:cities/{data}/words/*/*.json?"],
-    "map": "map:index.json"
+    "map": "product:map/index.json"
   },
   "writes": ["words.json"],
   "run": ["python3", "main.py"],

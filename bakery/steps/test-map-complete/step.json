@@ -1,8 +1,7 @@
 {
   "name": "test-map-complete",
-  "does": "The tiles of the old bake: each one the index names is there and can be read, and the ground agrees along the edges of neighbours.",
+  "does": "The tiles: each one the index names is there and can be read, and the ground agrees along the edges of neighbours.",
   "tests": true,
-  "reads": {"map": ["map:index.json", "map:*_*.json"]},
   "params": {"step": {"type": "number", "default": 0.011, "does": "m: neighbours may differ by this much where both have a height on their common edge (the tiles round to 1 cm)"}},
   "run": ["python3", "main.py"],
   "code": ["main.py"]

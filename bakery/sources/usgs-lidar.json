@@ -1,0 +1,19 @@
+{
+  "name": "usgs-lidar",
+  "what": "Bare ground of the cliffs in a 4 m grid, made by tools/lidar/dtm.py from the ground points of the lidar survey CA_SanFrancisco_1_B23 (3DEP, 2023).",
+  "maker": "U.S. Geological Survey (USGS), 3DEP",
+  "license": "unknown",
+  "credit": "USGS 3DEP",
+  "url": "https://s3-us-west-2.amazonaws.com/usgs-lidar-public",
+  "redistribute": false,
+  "_license": "Nobody noted it; until somebody has looked it up it stays out of the public bucket.",
+  "snapshots": {
+    "2026-10": {
+      "accessed": "2026-10-25",
+      "tree": "05a0ef92753a05c44a3feb2c05d6ad4df27321561882a082f768bc91c56f98c8",
+      "files": 1,
+      "bytes": 1503519
+    }
+  },
+  "use": "2026-10"
+}

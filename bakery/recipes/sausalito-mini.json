@@ -1,0 +1,1 @@
+{"extends": "san-francisco", "params": {"old-bake": {"map": "sausalito-mini", "without": ["usgs-lidar"]}}}

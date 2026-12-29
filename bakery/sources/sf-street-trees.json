@@ -1,0 +1,18 @@
+{
+  "name": "sf-street-trees",
+  "what": "Street Tree List (tkzw-k3nq): species, place and trunk of each tree on the city's pavements.",
+  "maker": "DataSF, City and County of San Francisco",
+  "license": "PDDL-1.0",
+  "credit": "DataSF, City and County of San Francisco",
+  "url": "https://data.sfgov.org/resource/tkzw-k3nq.json",
+  "redistribute": true,
+  "snapshots": {
+    "2026-09": {
+      "accessed": "2026-09-28",
+      "tree": "e8a684d5d6261207e158f0fb26a3191c59ab7e67190e207cfcd1842fa718e5c0",
+      "files": 1,
+      "bytes": 85147
+    }
+  },
+  "use": "2026-09"
+}

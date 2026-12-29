@@ -2,7 +2,7 @@
   "name": "surfaces",
   "does": "Plazas, holes, decks and tunnels in one list (port/SURFACES.md).",
   "reads": {
-    "map": ["map:index.json", "map:*_*.json"],
+    "map": ["product:map/index.json", "product:map/*_*.json"],
     "profile": "product:profile",
     "places": {"from": "product:places", "optional": true}
   },

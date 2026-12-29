@@ -1,0 +1,18 @@
+{
+  "name": "terrain-tiles",
+  "what": "Heights of the ground as pictures (Terrarium), zoom 12 and 15.",
+  "maker": "Mapzen, Tilezen and the agencies they draw on (USGS, NOAA, IGN and others)",
+  "license": "see https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "credit": "AWS Terrain Tiles: Mapzen, Tilezen and the agencies they draw on (USGS, NOAA, IGN and others)",
+  "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium",
+  "redistribute": true,
+  "snapshots": {
+    "2026-10": {
+      "accessed": "2026-10-29",
+      "tree": "55c7b1b69b9cb1f1d4614049e6e94c7d72d1725c0c85db5692cc0df23872978f",
+      "files": 195,
+      "bytes": 15353527
+    }
+  },
+  "use": "2026-10"
+}

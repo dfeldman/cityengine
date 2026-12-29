@@ -1,0 +1,9 @@
+{
+  "name": "landmark-places",
+  "does": "Where each landmark of the lists stands, for the search screen (<region>.where.json).",
+  "reads": {"map": ["product:map/index.json", "product:map/*_*.json"]},
+  "writes": ["*.where.json"],
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "_code": "*[!e].json: all lists but this step's own result.",
+  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json"]
+}
