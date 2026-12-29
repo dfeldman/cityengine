@@ -625,7 +625,10 @@ inline void zyngaHQ_650_Townsend(MeshBuilder& out, const Fit& fit) {
   for (int j = 0; j < NS; j++) { const Seg& s = S[j]; if (s.k == 0 && s.L > 15 && (gj < 0 || s.n.x < S[gj].n.x)) gj = j; }
   const double G0z = drum.c.z + drum.r + 3, G1z = G0z + 40;
   auto gu = [&](double z) { return (z - S[gj].a.z) / S[gj].t.z; };
-  const double gA = jsMax(0, jsMin(gu(G0z), gu(G1z))), gB = jsMin(S[gj].L, jsMax(gu(G0z), gu(G1z)));
+  // the garage's gap lies within its wall; none where no wall is long enough, or it runs across (a gap that never ends fills the memory)
+  const bool gap = gj >= 0 && std::fabs(S[gj].t.z) > 1e-3;
+  const double gA = gap ? jsMin(S[gj].L, jsMax(0, jsMin(gu(G0z), gu(G1z)))) : 0;
+  const double gB = gap ? jsMax(gA, jsMin(S[gj].L, jsMax(gu(G0z), gu(G1z)))) : 0;
 
   auto wall = [&](int j, double u0, double u1, double top) {
     const Seg& s = S[j];
