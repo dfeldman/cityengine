@@ -6,6 +6,7 @@
 #include "../../geo/fountain_pieces.hpp"
 #include "../../geo/beach_surf.hpp"
 
+#include <unordered_map>
 #include <cmath>
 #include <cstdlib>
 #include <set>
@@ -24,7 +25,8 @@ struct ExtrasBuilder::Impl {
   bool doCliffs = true, doFountains = true, doWallace = true, debug = false;
   std::vector<geo::cliffs::Zone> zones; std::optional<double> sea; double blockShare = 0.8;
   struct Placed { geo::fountains::Spec spec; double x = 0, z = 0, rot = 0; int tx = 0, tz = 0; };
-  std::vector<Placed> fountains; long skippedLandmark = 0;
+  std::vector<Placed> fountains;
+  std::unordered_multimap<std::string, geo::fountains::Spec> atLandmark;  // those of a landmark, by its name: they stand where it does
   std::set<std::string> sent;
   bool haveDemo = false; double demoX = 0, demoZ = 0; std::string demoTile;
   long nCliffs = 0, nFountains = 0, nWallace = 0, nSurf = 0;
@@ -81,7 +83,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
       std::vector<geo::fountains::Spec> specs = geo::fountains::parseManifest(text);
       if (!envOn("GP_NOGENSTAT")) try { for (auto& s : geo::fountains::parseManifest(geo::cityReadFile(root + "/public/landmarks/" + n + "-fountains-generic.json"))) specs.push_back(std::move(s)); } catch (...) {}   // the generic library's water; its basins are statue entries without a model
       for (geo::fountains::Spec& s : specs) {
-        if (!s.hasLatLon) { m.skippedLandmark++; continue; }  // by landmark name: needs the landmark's placement (the Concorde, Versailles basins ... are unported builders)
+        if (!s.hasLatLon) { m.atLandmark.emplace(s.landmark, std::move(s)); continue; }  // raised with it: appendLandmarkWater
         const geo::Point p = cd.proj->toLocal({s.lat, s.lon});
         Impl::Placed pl; pl.x = p.x; pl.z = p.z; pl.rot = s.bearing * DEG; pl.tx = (int)std::floor(p.x / cd.TILE); pl.tz = (int)std::floor(p.z / cd.TILE);
         pl.spec = std::move(s);
@@ -94,7 +96,7 @@ void ExtrasBuilder::init(const geo::CityData& cd, geo::City& city, const std::st
     double x = 0, z = 0;
     if (std::sscanf(d, "%lf,%lf", &x, &z) == 2) { m.haveDemo = true; m.demoX = x; m.demoZ = z; m.demoTile = geo::tileKeyStr(std::floor(x / cd.TILE), std::floor(z / cd.TILE)); }
   }
-  std::fprintf(stderr, "[extras] cliff zones=%zu fountains=%zu (by landmark, skipped: %ld) sea=%s\n", m.zones.size(), m.fountains.size(), m.skippedLandmark, m.sea ? "set" : "none");
+  std::fprintf(stderr, "[extras] cliff zones=%zu fountains=%zu (at a landmark: %zu) sea=%s\n", m.zones.size(), m.fountains.size(), m.atLandmark.size(), m.sea ? "set" : "none");
 }
 
 void ExtrasBuilder::appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name, double scale) {
@@ -114,8 +116,40 @@ void ExtrasBuilder::appendWater(TileGround& out, const std::vector<geo::water::F
   }
 }
 
+/** a fountain's pieces into `mb`, its origin at x, y, z, turned by `rot`; a draped one: each piece over the ground under it */
+static void raisePieces(geo::MeshBuilder& mb, const geo::fountains::Spec& s, geo::Terrain& ground, double x, double y, double z, double rot, double scale) {
+  using namespace geo::fountains;
+  const double c = std::cos(rot), sn = std::sin(rot);
+  auto worldX = [&](const P3& p) { return x + p[0] * c * scale + p[2] * sn * scale; };
+  auto worldZ = [&](const P3& p) { return z - p[0] * sn * scale + p[2] * c * scale; };
+  if (!s.drape) return buildPieces(mb, s.pieces, [&](const P3& p) -> P3 { return {worldX(p), y + p[1] * scale, worldZ(p)}; });
+  for (const Piece& piece : s.pieces) {
+    const P3& foot = piece.kind == Piece::Arc ? piece.from : piece.kind == Piece::Lip ? piece.a : piece.at;
+    const double g = ground.heightAt(worldX(foot), worldZ(foot));
+    buildPieces(mb, {piece}, [&](const P3& p) -> P3 { return {worldX(p), g + p[1] * scale, worldZ(p)}; });
+  }
+}
+
+/** fountains.ts:223 the jets the city's list gives a landmark by its name (the Tuileries' octagon, Versailles' basins, place des Vosges).
+ *  A builder redrawn here with jets of its own (the Concorde, Varsovie, Saint-Michel, the Innocents) needs none. */
+void ExtrasBuilder::appendLandmarkFountains(TileGround& out, const lmk::Output& lm, const std::string& name) {
+  const auto [from, to] = I->atLandmark.equal_range(name);
+  if (from == to || !I->doFountains) return;
+  for (const auto& w : lm.water)
+    if (w.kind == (int)geo::water::Feature::Jet || w.kind == (int)geo::water::Feature::Sheet) return;
+  geo::MeshBuilder mb;
+  for (auto it = from; it != to; ++it) raisePieces(mb, it->second, *I->city->terrain, lm.waterAt[0], lm.waterAt[1], lm.waterAt[2], lm.waterAt[3], lm.waterAt[4]);
+  if (mb.indices.empty()) return;
+  Part p;
+  p.name = "fountain:" + name, p.mat = "fountain", p.pri = 2;
+  p.d = pack(mb, false);
+  out.parts.push_back(std::move(p)), I->nFountains++;
+}
+
 void ExtrasBuilder::appendLandmarkWater(TileGround& out, const lmk::Output& lm, const std::string& name) {
-  if (lm.water.empty() || std::getenv("GP_NOLMWATER")) return;
+  if (std::getenv("GP_NOLMWATER")) return;
+  if (I) appendLandmarkFountains(out, lm, name);
+  if (lm.water.empty()) return;
   std::vector<geo::water::Feature> fs;
   for (const lmk::Output::Water& w : lm.water) {
     geo::water::Feature f; f.kind = (geo::water::Feature::Kind)w.kind; f.hasLand = w.hasLand; f.land = w.land; f.width = w.width; f.spread = w.spread; f.out = w.out; f.drop = w.drop; f.y = w.y; f.r = w.r;
@@ -178,22 +212,13 @@ void ExtrasBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
     for (const Impl::Placed& f : m.fountains) {
       if (f.tx != tx || f.tz != tz) continue;
       const geo::fountains::Spec& s = f.spec;
-      const double c = std::cos(f.rot), sn = std::sin(f.rot);
       double y = 0;
       if (s.onWater) {
         const auto w = m.city->waterLevelAt(f.x + std::sin(f.rot) * s.probe, f.z + std::cos(f.rot) * s.probe);
         if (!w) continue;  // the pool's tile is not in (the TS tries again in 500 ms; here the tile is rebuilt when it arrives)
         y = *w;
       } else y = m.city->terrain->heightAt(f.x, f.z);
-      if (s.drape) {
-        for (const geo::fountains::Piece& piece : s.pieces) {
-          const auto& foot = piece.kind == geo::fountains::Piece::Arc ? piece.from : piece.kind == geo::fountains::Piece::Lip ? piece.a : piece.at;
-          const double g = m.city->terrain->heightAt(f.x + foot[0] * c + foot[2] * sn, f.z - foot[0] * sn + foot[2] * c);
-          geo::fountains::buildPieces(mb, {piece}, [&](const geo::fountains::P3& p) -> geo::fountains::P3 { return {f.x + p[0] * c + p[2] * sn, g + p[1], f.z - p[0] * sn + p[2] * c}; });
-        }
-      } else {
-        geo::fountains::buildPieces(mb, s.pieces, [&](const geo::fountains::P3& p) -> geo::fountains::P3 { return {f.x + p[0] * c + p[2] * sn, y + p[1], f.z - p[0] * sn + p[2] * c}; });
-      }
+      raisePieces(mb, s, *m.city->terrain, f.x, y, f.z, f.rot, 1);
     }
     if (!mb.indices.empty()) {
       Part p; p.name = "fountain:" + key; p.mat = "fountain"; p.pri = 2;

@@ -29,6 +29,7 @@ struct ExtrasBuilder {
    *  appends the three meshes as parts. The landmark builders that push out.water are not ported, so only GP_WATERDEMO calls this. */
   void appendWater(TileGround& out, const std::vector<geo::water::Feature>& features, double x, double y, double z, double rot, const std::string& name, double scale = 1);
   /** a placed landmark's MeshBuilder.water (lmk::Output::water, in the model's own frame, at Output::waterAt): the same meshes Water.raise parents to it */
+  void appendLandmarkFountains(TileGround& out, const lmk::Output& lm, const std::string& name);
   void appendLandmarkWater(TileGround& out, const lmk::Output& lm, const std::string& name);
   struct Impl;
   std::unique_ptr<Impl> I;
