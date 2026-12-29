@@ -23,7 +23,8 @@ rsync -rLt --include='/*-mini*/***' --exclude='*' "$repo/public/cities/" "$HOST:
 rsync -rLt --max-size=60m "$repo/port/golden/" "$HOST:$F/port/golden/" || exit 2
 # input of trig_test (made by node, which is not there) and the species files of treekit_test
 (cd "$repo" && mkdir -p port/build && { [ -f port/build/trig.bin ] || node port/golden/trig.mjs > /dev/null; } && $SSH "$HOST" "mkdir -p $F/port/build" && rsync -t port/build/trig.bin "$HOST:$F/port/build/") || exit 2
-(cd "$HOME/assetkit" && rsync -rLtR tools/*gen/species "$HOST:$F/kits/assetkit/") || exit 2
+(cd "$HOME/assetkit" && rsync -rLtR tools/*gen/species tools/*gen/*.json "$HOST:$F/kits/assetkit/") || exit 2
+(cd "$repo" && rsync -rLtR --exclude=node_modules --include='*/' --include='*.json' --exclude='*' tools/sftrees "$HOST:$F/") || exit 2
 # Detached there, with a log: a connection that dies does not stop it.
 work="cd $F && RIDE=${RIDE:-600} J=${J:-4} QUICK=${QUICK-} CITIES='${CITIES:-san-francisco paris-centre}' ONLY='${ONLY-}' KEEP='${KEEP-}' bash port/tools/asan-run.sh ${1:-all}"
 $SSH "$HOST" "rm -f $F/asan.done; { setsid nohup bash -s > $F/asan.log 2>&1 < /dev/stdin & } ; sleep 1" <<< "($work); echo \$? > ~/$F/asan.done" || exit 2

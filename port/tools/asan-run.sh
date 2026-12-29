@@ -13,8 +13,8 @@ export LD_LIBRARY_PATH=$root/lib ENGINE_KITS=$root/kits ENGINE_REPO=$root CC_JOB
 export ASAN_SYMBOLIZER_PATH=${ASAN_SYMBOLIZER_PATH:-$HOME/asan-rt/llvm/llvm-symbolizer}
 [ -x "$ASAN_SYMBOLIZER_PATH" ] || { echo "asan: no llvm-symbolizer at $ASAN_SYMBOLIZER_PATH (package llvm-18)"; exit 2; }
 rm -rf "$out"; mkdir -p "$out/faults"
-# One fault must not hide the next (halt_on_error=0). handle_abort: an exception nobody caught shows its place too. Leaks are not looked for.
-export ASAN_OPTIONS=symbolize=0:halt_on_error=0:detect_leaks=0:detect_stack_use_after_return=1:detect_container_overflow=1:handle_abort=1:log_exe_name=1:log_path=$out/faults/f
+# One fault must not hide the next (halt_on_error=0). handle_abort: an exception nobody caught shows its place too. hard_rss_limit: others work on that machine. Leaks are not looked for.
+export ASAN_OPTIONS=symbolize=0:halt_on_error=0:detect_leaks=0:detect_stack_use_after_return=1:detect_container_overflow=1:handle_abort=1:hard_rss_limit_mb=14000:log_exe_name=1:log_path=$out/faults/f
 
 # the Mac's home folder stands in some sources as a default: there it means this folder (the next send puts them back)
 grep -rlI /Users/dfeldman/ port/tests port/base port/geo port/data port/tools | grep -v asan-run | xargs -r sed -i -e "s,/Users/dfeldman/cityengine,$root,g" \
