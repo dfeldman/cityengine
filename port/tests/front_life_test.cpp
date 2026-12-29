@@ -9,6 +9,7 @@
 #include "door_side.hpp"
 #include "furniture_fine.hpp"
 using namespace geo;
+static int threw = 0;
 int main(int argc, char** argv) {
   const std::string name = std::getenv("CITY") ? std::getenv("CITY") : "san-francisco", root = std::getenv("ENGINE_REPO"); const bool paris = name.find("san-") != 0; const double LONG = std::getenv("LONG") ? atof(std::getenv("LONG")) : 10; CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE;
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
@@ -28,7 +29,11 @@ int main(int argc, char** argv) {
     if (run >= LONG) { empty++; emptyM += run; k.empty++; k.m += run; char q[200]; std::snprintf(q, 200, "run %.0f y1 %.1f foot %d ll=%.6f,%.6f bearing=%.0f", run, p.storeys[0].y1, foot, lat0 + (az + uz * len / 2) / KZ, lon0 + (ax + ux * len / 2) / KX, std::fmod(std::atan2(nx, nz) * 57.29578 + 360, 360)); if (k.ex.empty()) { k.ex = q; for (auto& s : el) k.ex += " " + s; } }
     if (std::getenv("CAM") && foot + paris && len > 6 && cams++ % atoi(std::getenv("CAM")) == 0) std::printf("CAM %s len %.1f run %.1f ll=%.6f,%.6f bearing=%.0f\n", (p.style + ":" + p.ground).c_str(), len, run, lat0 + (az + uz * len / 2) / KZ, lon0 + (ax + ux * len / 2) / KX, std::fmod(std::atan2(nx, nz) * 57.29578 + 360, 360)); };
   for (auto& k : want) { std::vector<std::pair<int, int>> need; for (int z = -1; z <= 1; z++) for (int x = -1; x <= 1; x++) if (avail.count({k.first + x, k.second + z}) && in.insert({k.first + x, k.second + z}).second) need.push_back({k.first + x, k.second + z});
-    for (auto& lt : cd.readSome(need)) if (lt.present) cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); std::map<std::string, MeshBuilder> by; S.marks.clear(); door_side::Collect q(&S); buildingsStep(env, tileKeyStr(k.first, k.second), by, [](const BuildingCall&) {}, [](const BuildingCall&, const std::exception& e) { std::printf("threw %s\n", e.what()); }); for (auto& [n, m] : by) tris += m.indices.size() / 3; }
+    for (auto& lt : cd.readSome(need)) if (lt.present) cd.ingestOne(std::move(lt.t), lt.tx, lt.ty, lt.x, lt.z, true); std::map<std::string, MeshBuilder> by; S.marks.clear(); door_side::Collect q(&S); buildingsStep(env, tileKeyStr(k.first, k.second), by, [](const BuildingCall&) {}, [](const BuildingCall&, const std::exception& e) { std::printf("threw %s\n", e.what()); threw++; }); for (auto& [n, m] : by) tris += m.indices.size() / 3; }
   std::printf("street walls over %.0f m %d (%.0f m), with %.0f m or more of empty wall %d (%.0f m) | doors %d: number %d lamp %d letter box %d | garages %d of kinds", LONG, walls, allM, LONG, empty, emptyM, doors, no, lamp, box, garages); for (int g : gar) std::printf(" %d", g); std::printf(", colours %zu | marks %zu, wall triangles %zu\n", colours.size(), marks, tris);
-  std::vector<std::pair<std::string, K>> v(kinds.begin(), kinds.end()); std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.second.empty > b.second.empty; }); for (size_t i = 0; i < v.size() && i < 9; i++) if (v[i].second.empty) std::printf("  %-34s %4d of %4d, %.0f m | %s\n", v[i].first.c_str(), v[i].second.empty, v[i].second.walls, v[i].second.m, v[i].second.ex.c_str()); return 0;
+  std::vector<std::pair<std::string, K>> v(kinds.begin(), kinds.end()); std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.second.empty > b.second.empty; }); for (size_t i = 0; i < v.size() && i < 9; i++) if (v[i].second.empty) std::printf("  %-34s %4d of %4d, %.0f m | %s\n", v[i].first.c_str(), v[i].second.empty, v[i].second.walls, v[i].second.m, v[i].second.ex.c_str());
+  // the worst allowed: today's (29 Dec 2026) at the points of check.sh. Paris's empty walls are sunk ground storeys.
+  const int emptyMost = paris ? 21 : 0, doorsLeast = paris ? 114 : 524;
+  if (empty > emptyMost || doors < doorsLeast || threw) { std::printf("FAIL empty walls %d (at most %d), doors %d (at least %d), %d threw\n", empty, emptyMost, doors, doorsLeast, threw); return 1; }
+  return 0;
 }

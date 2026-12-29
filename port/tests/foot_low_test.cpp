@@ -38,4 +38,9 @@ int main(int argc, char** argv) {
     if (b1 || b2 || b3 || b4 || b5 || !e.walkStyle.empty()) std::printf("%.0f %s w%.1f %s deck %.3f%s ride %.3f%s free %.3f end %.2f slope %.3f struct%d at %.1f,%.1f\n", e.id, e.kind.c_str(), e.width, e.walkStyle.c_str(), dDeck, anyDeck ? "" : "(none)", dRide, anyRide ? "" : "(none)", dFree, dEnd, sl, city.structured(e) ? 1 : 0, P[P.size()/2].x, P[P.size()/2].z);
   }
   std::printf("%s bridges %d ground again %d missing %d | over 3 cm: deck %d ride %d free %d | ends %d over 5 cm %d | steep %d | no deck %d no ride way %d\n", name.c_str(), n, flat, missing, badDeck, badRide, badFree, ends, badEnd, steep, noDeck, noRide);
+  // the worst allowed: what both cities gave on 29 Dec 2026 (not all of it is right; see known-fails.txt and RUNTIME-LEFT.md)
+  const bool sf = name == "san-francisco"; const auto most = [&](const char* what, int got, int inSf, int inParis) { const int m = sf ? inSf : inParis; if (got <= m) return 0; std::printf("FAIL %s %d, at most %d\n", what, got, m); return 1; };
+  int worse = most("missing", missing, 3, 0) + most("deck over 3 cm", badDeck, 12, 9) + most("ride over 3 cm", badRide, 0, 2) + most("free over 3 cm", badFree, 30, 20) + most("ends over 5 cm", badEnd, 17, 1) + most("steep", steep, 23, 0) + most("no deck", noDeck, 0, 0) + most("no ride way", noRide, 62, 56);
+  if (n < (sf ? 107 : 80)) { std::printf("FAIL only %d bridges\n", n); worse++; }
+  return worse ? 1 : 0;
 }

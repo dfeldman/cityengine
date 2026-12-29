@@ -9,6 +9,7 @@
 #include "door_side.hpp"
 #include "furniture_fine.hpp"
 using namespace geo;
+static int threw = 0;
 int main(int argc, char** argv) {
   const std::string name = std::getenv("CITY") ? std::getenv("CITY") : "san-francisco", root = std::getenv("ENGINE_REPO"); const bool paris = name.find("san-") != 0; const double LONG = std::getenv("LONG") ? atof(std::getenv("LONG")) : 10; CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE;
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
@@ -23,6 +24,10 @@ int main(int argc, char** argv) {
         K& q = kinds[c.plan.style + ":" + c.plan.ground]; q.n++; q.steep += hi - lo > 2; q.flat += c.b.roof.empty() || c.b.roof == "flat"; q.skip += !c.skyline; q.h += c.plan.height; q.a += std::fabs(ar); cols[c.plan.palette.wall]++;
         for (size_t i = 0; i < c.ring.size() && std::getenv("CAM"); i++) { const P2 &u = c.ring[i], &v = c.ring[(i + 1) % c.ring.size()]; const double l = std::hypot(v.x - u.x, v.z - u.z); if (l < 5) continue; const auto s = c.streetOf((int)i); if (!s) continue; if (cams++ % atoi(std::getenv("CAM"))) break; const double sg = ar > 0 ? 1 : -1, nx = (v.z - u.z) / l * sg, nz = -(v.x - u.x) / l * sg;
           std::printf("CAM %s h %.1f fall %.1f ll=%.6f,%.6f bearing=%.0f\n", c.plan.style.c_str(), c.plan.height, hi - lo, lat0 + (u.z + v.z) / 2 / KZ, lon0 + (u.x + v.x) / 2 / KX, std::fmod(std::atan2(nx, nz) * 57.29578 + 360, 360)); break; } },
-      [](const BuildingCall&, const std::exception& e) { std::printf("FAIL %s\n", e.what()); }); for (auto& b : by) tris[b.first] += b.second.indices.size() / 3; }
+      [](const BuildingCall&, const std::exception& e) { std::printf("FAIL %s\n", e.what()); threw++; }); for (auto& b : by) tris[b.first] += b.second.indices.size() / 3; }
   size_t gr = 0; for (auto& m : S.marks) gr += m.kind >= fine::GREEN && m.kind < fine::GREEN + 32; std::printf("shrubs %zu of %zu marks\n", gr, S.marks.size()); size_t all = 0; for (auto& t : tris) all += t.second; std::printf("wall triangles %zu, wall colours %zu\n", all, cols.size()); for (auto& k : kinds) std::printf("%-28s %4d  on a slope %d  map roof flat %d  no skyline %d  h %.1f  m2 %.0f\n", k.first.c_str(), k.second.n, k.second.steep, k.second.flat, k.second.skip, k.second.h / k.second.n, k.second.a / k.second.n);
+  // the worst allowed: today's (29 Dec 2026) at the point of check.sh
+  const int edwardian = kinds["edwardian:garage"].n, victorian = kinds["victorian:stoop"].n;
+  if (edwardian < 267 || victorian < 218 || threw) { std::printf("FAIL edwardian:garage %d (at least 267), victorian:stoop %d (at least 218), %d threw\n", edwardian, victorian, threw); return 1; }
+  return 0;
 }
