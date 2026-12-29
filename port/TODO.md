@@ -257,7 +257,8 @@ Street meshes with normals 2.46 long (city_street, lampglow); some 30 shop rooms
 ## Packs: declared files (done 29 December; ASSETS.md, Declared files)
 Left:
 - `port/tools/phone-pack.py` still has its own list (whole folders and a logged ride); make it a user of files.py.
-- The site's `web-pack.py` (port/build/live, not in git) adds folders and `web-seen.txt` to the lists: with these lists it needs neither.
+- The site's `web-pack.py` (port/build/live, 79 lines, not in git): move what is needed of it into port/tools as a user of files.py. It adds folders and `web-seen.txt` to the lists, which it no longer needs. Broken in it by renames: line 14 names docs/credits/paris-img2glb-statues.md (now statues.md); it does not copy web-site/cities.js, which splash.js imports. `startlist.py` beside it has the two cities by name.
+- Local branch `port-b-packs-draft` (commit 1d982adf, not merged) has drafts to compare or take from: city_files.py, start-lists.py, splash and trainer from the city's data. Its lists by rule are replaced by port/data/files.
 - `greens-c.png` (7 MB) was in San Francisco's start list and is `later` now: look at the first seconds in the browser.
 - Code still opens files by path, not by declared name; the static check is what holds.
 - A full `pack-sweep.sh` (about an hour) has not been run against the declarations.
