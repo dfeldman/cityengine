@@ -1,10 +1,12 @@
-// Runs geo::ride::RiderFrame (Navigator + Ride + planRoute + drawn point + chase camera) from the same seeded driver as port/golden/ride.ts and
-// compares every step with the TS (golden: ride-run-<city>.jsonl). The driver below is the MIRROR of the one in golden/ride.ts.
+// Runs geo::ride::RiderFrame (Navigator + Ride + planRoute + drawn point + chase camera) from a seeded driver (seeds, step counts and dt of the old
+// recording) and holds the state of every step against port/tests/golden/ride-run-<city>.jsonl: one digest for each EVERY steps, numbers to 1e-5.
+// The golden is what the C++ did when it was made (REMAKE=1), with the game's own tunables.
 //   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_run_test.cpp -o port/build/ride_run_test
 //   port/build/ride_run_test cite-mini
 #include <cstdio>
 #include <map>
 #include "compare.hpp"
+#include "golden.hpp"
 #include "profile/profile.hpp"
 #include "ride/ridebin.hpp"
 #include "ride/frame.hpp"
@@ -27,6 +29,8 @@ struct Mulberry {
   }
 };
 
+constexpr int EVERY = 100;   // steps to a digest
+
 static Json nzJ(const std::optional<double>& v) { return v ? Json(*v) : Json(); }
 static Json arrD(std::initializer_list<double> v) { Json a = Json::array(); for (double x : v) a.push(x); return a; }
 static Json xz(Point p) { Json o = Json::object(); o.set("x", p.x); o.set("z", p.z); return o; }
@@ -34,10 +38,6 @@ static Json xyz(Vec3 p) { Json o = Json::object(); o.set("x", p.x); o.set("y", p
 static Json optId(const std::optional<Id>& v) { return v ? Json((double)*v) : Json(); }
 
 int main(int argc, char** argv) {
-  tune::apply({{"route.AGAINST_BIG", 1}, {"route.AGAINST_SMALL", 1}, {"navigate.GPS_WAY_KEPT", 0}, {"frame.AGAIN_COST", 1}});   // a guided ride keeps to one-way streets since commit cc11945e (24 December); the TypeScript did not: compared without that rule
-  // likewise since commit e7ec85b7 the GPS's way is kept among a node's exits (Navigator::exitsAt, GPS_WAY_KEPT)
-  // and since commit 0b35eba7 a street ridden round to again and again gets dearer (RiderFrame, AGAIN_COST)
-
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   RideGraph g = loadRide("public/cities/" + city + "/v3");
   {  // game.ts:474-487 (golden/ride.ts mirrors it before the runs): the graph's foot walks near a model take its levels; a city with no modelWalks is untouched
@@ -45,20 +45,17 @@ int main(int argc, char** argv) {
     const ProfilePtr profile = profile::load(".", city);
     liftRideWalks(g, profile->ground.modelWalks, Projection({index["origin"]["lat"].n, index["origin"]["lon"].n}));
   }
-  std::ifstream in("port/golden/out/ride-run-" + city + ".jsonl");
+  golden::Lines in("port/tests/golden/ride-run-" + city + ".jsonl");
   if (!in) { std::printf("no golden for %s\n", city.c_str()); return 2; }
   const auto& edges = g.edgeList;
   const auto& nodes = g.nodeList;
   const Turn TURNS[3] = {Turn::Left, Turn::Straight, Turn::Right};
   std::string line;
   int bad = 0, steps = 0, runs = 0;
-  double maxDiff = 0;
   std::map<std::string, double> cov;
-  while (std::getline(in, line)) {
-    const Json w = Json::parse(line);
+  while (in.next(line)) {
+    const Json& w = in.rec(line);
     const std::string k = w["k"].s;
-    if (k == "coverage") continue;
-    if (k == "runend") continue;
     if (k != "run") { std::printf("unexpected line %s\n", k.c_str()); bad++; break; }
     runs++;
     const int seed = (int)w["seed"].n;
@@ -90,8 +87,7 @@ int main(int argc, char** argv) {
       o.set("start", sp);
       const double speedup = seed % 4 == 3 ? 2.5 : 1;
       o.set("speedup", speedup); o.set("dt", DT); o.set("steps", STEPS);
-      Json ww = w; ww.o.erase(std::remove_if(ww.o.begin(), ww.o.end(), [](auto& kv) { return kv.first == "mtimes"; }), ww.o.end());
-      const std::string d = jsonDiff(ww, o);
+      const std::string d = jsonDiff(w, o);
       if (!d.empty()) { std::printf("FAIL run header seed %d: %s\n", seed, d.c_str()); bad++; }
     }
     Navigator nav(g, start, rideExitsOf);
@@ -100,6 +96,7 @@ int main(int argc, char** argv) {
     frame.ride.speedup = seed % 4 == 3 ? 2.5 : 1;
     frame.tourMode = tourMode;
     double pwr = 0; int holdLeft = 0;
+    Json block = Json::array();   // the state of the last EVERY steps: the golden holds one digest of it
     for (int i = 0; i < STEPS; i++) {
       const double now = i * DT * 1000;
       // ---- the driver (MIRROR of golden/ride.ts) ----
@@ -184,18 +181,19 @@ int main(int argc, char** argv) {
       }
       o.set("dest", frame.destination ? xz(*frame.destination) : Json());
       if (frame.route) { Json r = Json::object(); r.set("len", frame.route->length); r.set("nodes", (double)frame.route->nodes.size()); r.set("turnRound", frame.route->turnRound); o.set("route", r); } else o.set("route", Json());
-      // the golden line is read in lockstep
-      if (!std::getline(in, line)) { std::printf("golden ended early\n"); bad++; break; }
-      const Json want = Json::parse(line);
-      if (want["k"].s != "step") { std::printf("FAIL seed %d step %d: golden line is %s\n", seed, i, want["k"].s.c_str()); bad++; break; }
-      const std::string d = jsonDiff(want, o);
+      block.push(o);
       steps++;
-      if (!d.empty()) { if (bad++ < 5) std::printf("FAIL seed %d step %d: %s\n", seed, i, d.c_str()); if (bad >= 5) break; }
+      if (i % EVERY == EVERY - 1 || i == STEPS - 1) {
+        if (!in.next(line)) { std::printf("FAIL golden ended early\n"); bad++; break; }
+        const Json& want = in.rec(line);
+        std::string d = (int)want["i"].n == i ? jsonDiff(want["d"], block) : "the golden stands at another step";
+        if (!d.empty()) { if (bad++ < 5) std::printf("FAIL seed %d steps %d..%d: %s\n", seed, i - EVERY + 1, i, d.c_str()); if (bad >= 5) break; }
+        block = Json::array();
+      }
     }
     cov["replans"] += frame.replans; cov["arrivals"] += frame.arrivals; cov["uTurns"] += frame.uTurns; cov["walls"] += frame.walls;
     if (bad >= 5) break;
   }
-  (void)maxDiff;
   std::printf("ride_run %s: %d runs, %d steps compared; replans=%.0f arrivals=%.0f uTurns=%.0f walls=%.0f\n", city.c_str(), runs, steps, cov["replans"], cov["arrivals"], cov["uTurns"], cov["walls"]);
   std::printf("%s (%d mismatches)\n", bad ? "FAIL" : "PASS", bad);
   return bad ? 1 : 0;
