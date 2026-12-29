@@ -9,6 +9,7 @@
   "language": "en",
   "timeZone": "America/Los_Angeles",
   "profile": {
-    "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park"]
+    "modules": ["golf", "houseboats", "kiosk-spots", "salesforce-park"],
+    "bike": {"frame": "#b8452c", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "KARL", "number": "1 906"}
   }
 }

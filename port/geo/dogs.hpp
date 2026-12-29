@@ -464,7 +464,7 @@ struct WalkerIn {
 /** terrain, as dog-walks asks it: heightAt / rawHeightAt (null terrain = 0) */
 struct GroundFn { std::function<double(double, double)> heightAt, rawHeightAt; };
 
-struct Breed { std::string name; DogSpec spec; double weights[2]; bool geometry = false; std::vector<BoneInfo> bones; std::vector<std::unique_ptr<Skel>> free; };
+struct Breed { std::string name; DogSpec spec; double weight = 1; bool geometry = false; std::vector<BoneInfo> bones; std::vector<std::unique_ptr<Skel>> free; };
 struct Walking {
   std::unique_ptr<Skel> skel; std::unique_ptr<DogAnimator> anim; Breed* breed = nullptr;
   Vector3 pos; double heading = 0; double ph[3] = {0, 0, 0}; double t = 0; double hand[2] = {0, 0}; double lead[2] = {0, 0}; bool hasLead = false;
@@ -475,10 +475,11 @@ struct Walking {
 
 class DogWalks {
  public:
-  explicit DogWalks(const std::string& region = "") : paris_(region == "paris") {   // dog-walks.ts:90
-    static const struct { const char* n; double p, s; } ROSTER[] = {{"labrador", 2, 4}, {"golden", 1.5, 3}, {"jackRussell", 3, 1.5}, {"dachshund", 2.5, 1.5}, {"beagle", 2, 1.5}, {"borderCollie", 1.5, 2},
-      {"aussie", 0.8, 2.5}, {"corgi", 1.5, 2}, {"germanShepherd", 1.2, 1.5}, {"husky", 0.5, 1.5}, {"dalmatian", 0.6, 0.6}, {"greyhound", 0.8, 0.6}, {"rottweiler", 0.5, 0.6}, {"newfoundland", 0.3, 0.4}};
-    for (const auto& r : ROSTER) { auto b = std::make_unique<Breed>(); b->name = r.n; b->spec = preset(r.n); b->weights[0] = r.p; b->weights[1] = r.s; breeds_.push_back(std::move(b)); }
+  /** weights: how common a breed is here, "mutt" for the mixed ones; one that is not named has 1 */
+  explicit DogWalks(const std::map<std::string, double>& weights = {}) {
+    const auto weightOf = [&](const std::string& n) { const auto i = weights.find(n); return i == weights.end() ? 1.0 : i->second; };   // dog-walks.ts:90
+    static const char* const ROSTER[] = {"labrador", "golden", "jackRussell", "dachshund", "beagle", "borderCollie", "aussie", "corgi", "germanShepherd", "husky", "dalmatian", "greyhound", "rottweiler", "newfoundland"};
+    for (const char* r : ROSTER) { auto b = std::make_unique<Breed>(); b->name = r; b->spec = preset(r); b->weight = weightOf(r); breeds_.push_back(std::move(b)); }
     Rng r(20261120);
     const auto& names = presetList();
     for (int i = 0; i < 4; i++) {   // MUTTS, each as common as MUTT_WEIGHT
@@ -487,7 +488,7 @@ class DogWalks {
       DogSpec m = mixSpecs(names[ia].second, names[ib].second, t);
       for (const ParamInfo& q : PARAMS()) m.*(q.m) += (r() - 0.5) * (q.max - q.min) * 0.12;
       m.seed = (double)toInt32(r() * 200);
-      auto b = std::make_unique<Breed>(); b->name = "mutt" + std::to_string(i); b->spec = normalizeSpec(m); b->weights[0] = b->weights[1] = 1.5; breeds_.push_back(std::move(b));
+      auto b = std::make_unique<Breed>(); b->name = "mutt" + std::to_string(i); b->spec = normalizeSpec(m); b->weight = weightOf("mutt"); breeds_.push_back(std::move(b));
     }
     for (auto& b : breeds_) b->bones = boneInfos(b->spec);
   }
@@ -550,10 +551,9 @@ class DogWalks {
   }
 
  private:
-  bool paris_;
   std::vector<std::unique_ptr<Breed>> breeds_;
   std::vector<std::pair<int, std::unique_ptr<Walking>>> walking_;
-  double weight(const Breed& b) const { return b.weights[paris_ ? 0 : 1]; }
+  double weight(const Breed& b) const { return b.weight; }
 
   std::unique_ptr<Walking> acquire(const WalkerIn& w, Breed& b) {   // :171
     const int seed = w.dogSeed;

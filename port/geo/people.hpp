@@ -149,12 +149,12 @@ inline const Rgb WOODS[5] = {{0.78, 0.55, 0.28}, {0.55, 0.32, 0.16}, {0.88, 0.7,
 inline const Rgb BRASS = {0.86, 0.68, 0.25}, DARK = {0.1, 0.09, 0.09}, VELVET = {0.28, 0.04, 0.06}, STEEL = {0.75, 0.76, 0.78}, ONE = {1, 1, 1};
 struct Busk { double x = 0, y = 0, z = 0, yaw = 0; int what = GUITAR; double h = 0; };
 
-inline int choose(const std::string& region, double x, double z) {   // :498
-  static const double P[3] = {3, 3, 1.5}, SF[3] = {4, 0.8, 2}; const double* w = region == "san-francisco" ? SF : P; double r = hash(x, z, 31) * (0.0 + w[0] + w[1] + w[2]);
+inline int choose(const std::array<double, 3>& w, double x, double z) {   // :498
+  double r = hash(x, z, 31) * (0.0 + w[0] + w[1] + w[2]);
   for (int k = 0; k < 3; k++) { r -= w[k]; if (r <= 0) return k; } return GUITAR;
 }
 // :506 the layer's build: `own` the tile, `roads` its edges and the block's round it
-inline std::vector<Busk> layerBuild(const TileData& own, const std::vector<const PackedEdge*>& around, const std::string& region, const std::function<double(double, double)>& heightAt) {
+inline std::vector<Busk> layerBuild(const TileData& own, const std::vector<const PackedEdge*>& around, const std::array<double, 3>& weights, const std::function<double(double, double)>& heightAt) {
   std::vector<Busk> out; struct Road { std::vector<XZ> p; double half; }; std::vector<Road> roads; bool have = false;
   auto road = [&](const PackedEdge& e) { if (e.kind != "pedestrian" && e.kind != "footway" && !e.tunnel) roads.push_back({unpackPoints(e.points), e.width / 2 + ROAD_MARGIN}); };
   auto onRoad = [&](double x, double z) {
@@ -162,7 +162,7 @@ inline std::vector<Busk> layerBuild(const TileData& own, const std::vector<const
     for (const Road& r : roads) for (size_t i = 0; i + 1 < r.p.size(); i++) { const XZ &a = r.p[i], &b = r.p[i + 1]; const double ex = b.x - a.x, ez = b.z - a.z, L = jsOr1(ex * ex + ez * ez), t = jsMax(0, jsMin(1, ((x - a.x) * ex + (z - a.z) * ez) / L)); if (jsHypot({x - a.x - ex * t, z - a.z - ez * t}) < r.half) return true; }
     return false;
   };
-  auto add = [&](double x, double z, double yaw) { if (onRoad(x, z) || onRoad(x + jsSin(yaw) * CASE_AT, z + jsCos(yaw) * CASE_AT)) return; out.push_back({x, heightAt(x, z), z, yaw, choose(region, x, z), hash(x, z, 37)}); };
+  auto add = [&](double x, double z, double yaw) { if (onRoad(x, z) || onRoad(x + jsSin(yaw) * CASE_AT, z + jsCos(yaw) * CASE_AT)) return; out.push_back({x, heightAt(x, z), z, yaw, choose(weights, x, z), hash(x, z, 37)}); };
   static const char* STREETS[] = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "pedestrian"};
   for (const PackedEdge& e : own.edges) {
     bool st = false; for (const char* s : STREETS) st = st || e.kind == s; if (!st || e.park || e.onModel || e.inSquare || e.crossing || e.bridge || (e.service && !e.service->empty()) || !onSurface(e)) continue;

@@ -58,7 +58,7 @@ struct CrowdBody {
 };
 
 // crowd-baked.ts:1104 wardrobeFor(region): call before the first body
-void crowdWardrobe(const std::string& region);
+void crowdWardrobe(const std::string& key);
 // crowd-baked.ts:230 plan: body `index` of the street crowd, `cycle` = the pedalling variant (index 100 + i there)
 CrowdBody bakeCrowdBody(int index, bool cycle);
 // crowd-baked.ts:229..252: body `i` of the pram pushers (gait 4), the skaters (5) or the wheelchair users (3), the pram, board or chair merged in (its frame wears the instance's prop colour)

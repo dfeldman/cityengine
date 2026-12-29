@@ -66,28 +66,13 @@ TUNE(int, CAP_SHAPE, 96);                  // instances per shape (near cars onl
 TUNE(int, CAP_WHEELS, 1200);               // instances of the shared wheel mesh
 TUNE(bool, SWAP_WINDING, true);            // carkit build() lists a, c, b (Babylon, left-handed); Godot under the (1,1,-1) root flip wants this checked by eye
 
-// ---- the mixes: street-fleet.ts:45 MIX (SF), paris/cars.ts:25 PARIS_CARS.mix ---------------------------------------------------
-struct MixRow { const char* arch; int w; const char* livery; };
-constexpr MixRow SF_MIX[] = {  // street-fleet.ts:46
-  {"sedan", 22, "none"}, {"hatchback", 18, "none"}, {"suv", 18, "none"}, {"coupe", 4, "none"}, {"convertible", 3, "none"}, {"smart", 1, "none"}, {"minivan", 7, "none"},
-  {"pickup", 6, "none"}, {"van", 7, "none"}, {"boxtruck", 2, "none"}, {"truckus", 2, "none"}, {"truckus", 1, "delivery"},
-  {"stepvan", 2, "delivery"}, {"sedan", 6, "taxi"}, {"minivan", 2, "taxi"},
-  {"sedan", 1, "police"}, {"suv", 1, "police"}, {"boxambulance", 1, "ambulance"}, {"firetruck", 1, "fire"},
-  {"postvan", 2, "mail"}, {"boxtruck", 2, "delivery"}};
-constexpr MixRow PARIS_MIX[] = {  // paris/cars.ts:26
-  {"hatchback", 34, "none"}, {"sedan", 14, "none"}, {"van", 14, "none"}, {"minivan", 8, "none"}, {"suv", 6, "none"},
-  {"coupe", 2, "none"}, {"smart", 5, "none"}, {"convertible", 1, "none"}, {"boxtruck", 2, "none"}, {"trucheu", 2, "none"}, {"trucheu", 1, "delivery"},
-  {"sedan", 5, "taxi"}, {"minivan", 2, "taxi"}, {"hatchback", 1, "taxi"},
-  {"hatchback", 1, "police-fr"}, {"van", 1, "police-fr"}, {"van", 1, "ambulance-fr"}, {"firetruck", 1, "fire"},
-  {"postvan", 3, "mail-fr"}, {"boxtruck", 3, "delivery"}};
+using MixRow = geo::profile::CarKind;
 constexpr ck::Rgb TRADE_COLOURS[6][2] = {  // street-fleet.ts:60 TRADE_COLOURS: cab, box
   {{0.1, 0.1, 0.11}, {0.95, 0.85, 0.6}}, {{0.75, 0.08, 0.06}, {0.2, 0.45, 0.8}}, {{0.1, 0.25, 0.55}, {0.96, 0.96, 0.94}},
   {{0.9, 0.45, 0.05}, {0.12, 0.3, 0.18}}, {{0.95, 0.95, 0.94}, {0.7, 0.1, 0.12}}, {{0.1, 0.4, 0.25}, {0.97, 0.9, 0.55}}};
-const char* const SF_TRADES[8] = {"BREAD", "FISH", "MILK", "PIZZA", "FLOWERS", "PRODUCE", "MOVING", "ICE CREAM"};  // street-fleet.ts:69
+const char* const EN_TRADES[8] = {"BREAD", "FISH", "MILK", "PIZZA", "FLOWERS", "PRODUCE", "MOVING", "ICE CREAM"};  // street-fleet.ts:69
 const char* const FR_TRADES[8] = {"PAIN", "POISSON", "FROMAGE", "FLEURS", "PRIMEUR", "BOUCHERIE", "LIVRAISON", "VINS"};  // paris/cars.ts:14
 constexpr ck::Rgb VAN_PAINT[] = {{0.92, 0.92, 0.90}, {0.92, 0.92, 0.90}, {0.90, 0.90, 0.88}, {0.93, 0.93, 0.93}, {0.88, 0.88, 0.85}, {0.92, 0.92, 0.90}, {0.62, 0.63, 0.65}, {0.72, 0.73, 0.75}, {0.30, 0.32, 0.34}, {0.10, 0.10, 0.11}, {0.08, 0.13, 0.28}, {0.55, 0.07, 0.07}};   // working vans: mostly white
-constexpr ck::Rgb TAXI_PAINT[8] = {  // paris/cars.ts:17
-  {0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {0.08, 0.08, 0.09}, {0.92, 0.92, 0.9}, {0.92, 0.92, 0.9}, {0.55, 0.56, 0.58}, {0.3, 0.31, 0.33}, {0.12, 0.16, 0.3}};
 
 // street-fleet.ts:112 a well-mixed hash of the id
 uint32_t hashId(int n) {
@@ -309,7 +294,8 @@ struct CarFleet::Impl {
     bool hasLast = false; ck::Pose last;                    // carkit PoseSmoother
   };
   Node3D* parent = nullptr;
-  bool paris = false;
+  geo::ProfilePtr place;   // its traffic: the mix, the liveries
+  bool french() const { return place->locale.language == "fr"; }   // words on the sides of vans
   RealFleet real;
   Ref<Shader> shader;
   Ref<ShaderMaterial> mat;
@@ -420,32 +406,33 @@ struct CarFleet::Impl {
     std::string livery = "none";
     if (v.kind == geo::sim::VehicleKind::Bus) {
       // Muni's livery, or RATP's in Paris (paris/cars.ts:36 bus)
-      spec = ck::randomSpec("bus", seed, paris ? "ratp" : "transit");
-      livery = paris ? "ratp" : "transit";
+      spec = ck::randomSpec("bus", seed, place->traffic.busLivery);
+      livery = place->traffic.busLivery;
     } else {
-      const MixRow* mix = paris ? PARIS_MIX : SF_MIX;
-      const int nmix = paris ? (int)(sizeof PARIS_MIX / sizeof PARIS_MIX[0]) : (int)(sizeof SF_MIX / sizeof SF_MIX[0]);
+      const std::vector<MixRow>& mix = place->traffic.mix;
+      const int nmix = (int)mix.size();
       // (the sim says which cars are taxis; no convertibles on the move: PARKED_ONLY, street-fleet.ts:82)
-      auto ok = [&](const MixRow& m) { return (std::string(m.livery) == "taxi") == v.taxi && std::string(m.arch) != "convertible"; };
+      auto ok = [&](const MixRow& m) { return (m.livery == "taxi") == v.taxi && m.kind != "convertible"; };
       int total = 0;
-      for (int i = 0; i < nmix; i++) if (ok(mix[i])) total += mix[i].w;
+      for (int i = 0; i < nmix; i++) if (ok(mix[i])) total += mix[i].weight;
       int x = (int)((h >> 8) % (uint32_t)total);
       const MixRow* pick = nullptr;
-      for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].w; if (x < 0) { pick = &mix[i]; break; } }
+      for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].weight; if (x < 0) { pick = &mix[i]; break; } }
       if (static const bool trucks = std::getenv("GP_TRUCKS") != nullptr; trucks && !v.taxi) { static const MixRow T[] = {{"boxtruck", 1, "delivery"}, {"stepvan", 1, "delivery"}, {"truckus", 1, "delivery"}, {"trucheu", 1, "delivery"}}; pick = &T[(h >> 8) % 4]; }   // (test: every car a delivery, to look at their sides)
       livery = pick->livery;
-      spec = ck::randomSpec(pick->arch, seed, livery);
+      spec = ck::randomSpec(pick->kind, seed, livery);
       if (livery != "none") {  // the region's dress (street-fleet.ts:73 SF_DRESS, paris/cars.ts:33 dress)
         const auto trade = [&](const char* const* trades) {  // street-fleet.ts:65 tradeDress
           const ck::Rgb* tc = TRADE_COLOURS[(h >> 14) % 6];
           t.trade = ((int)spec.seed + (int)((h >> 10) & 1) * SEEDS) % 8; spec.text = trades[t.trade];
           spec.paint = tc[0]; spec.paint2 = tc[1];
         };
-        if (paris) {
-          if (livery == "taxi") { const ck::Rgb& c = TAXI_PAINT[(h >> 12) % 8]; spec = ck::applyLivery(spec, "taxi-paris"); spec.paint = c; spec.paint2 = c; }
-          else if (livery == "fire") spec.text = "POMPIERS";
-          else if (livery == "delivery") trade(FR_TRADES);
-        } else if (livery == "delivery") trade(SF_TRADES);
+        const geo::profile::Taxi& cab = place->traffic.taxi;
+        if (livery == "taxi") {
+          if (cab.livery != "taxi") spec = ck::applyLivery(spec, cab.livery);
+          if (!cab.paints.empty()) { const auto& c = cab.paints[(h >> 12) % cab.paints.size()]; spec.paint = spec.paint2 = {c[0], c[1], c[2]}; }
+        } else if (livery == "fire" && french()) spec.text = "POMPIERS";
+        else if (livery == "delivery") trade(french() ? FR_TRADES : EN_TRADES);
       }
       // a plain car keeps the colour the traffic sim gave it; a livery is its own (street-fleet.ts:251)
       if (livery == "none") { spec.paint = {v.colour[0], v.colour[1], v.colour[2]}; if (spec.archetype == "van" || spec.archetype == "truckus" || spec.archetype == "trucheu" || spec.archetype == "boxtruck" || spec.archetype == "stepvan") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])]; }
@@ -454,7 +441,7 @@ struct CarFleet::Impl {
     }
     t.spec = ck::sanitize(spec);
     t.key = ck::shapeKey(t.spec);
-    if (gq::cfg().carModels && real.on()) t.real = RealFleet::pick(v.kind == geo::sim::VehicleKind::Bus ? "bus" : t.spec.archetype, livery, paris, h);
+    if (gq::cfg().carModels && real.on()) t.real = RealFleet::pick(v.kind == geo::sim::VehicleKind::Bus ? "bus" : t.spec.archetype, livery, place->traffic, h);
     t.kit = t.real >= 0 ? RealFleet::kit(t.real, livery) : -1;
     t.paint = spec.paint; t.paint2 = spec.paint2;
     t.bands = livery == "transit" ? t.spec.height : livery == "ratp" ? t.spec.height + 10 : 0;  // fleet.ts:84
@@ -477,20 +464,20 @@ struct CarFleet::Impl {
       {0.35, 0.36, 0.38}, {0.55, 0.1, 0.1}, {0.15, 0.22, 0.42}, {0.7, 0.7, 0.66}, {0.3, 0.33, 0.3}};   // street-fleet.ts:68
     p.st = s;
     const uint32_t h = hashId((int)(uint32_t)(int64_t)s.id);
-    const MixRow* mix = paris ? PARIS_MIX : SF_MIX;
-    const int nmix = paris ? (int)(sizeof PARIS_MIX / sizeof PARIS_MIX[0]) : (int)(sizeof SF_MIX / sizeof SF_MIX[0]);
+    const std::vector<MixRow>& mix = place->traffic.mix;
+    const int nmix = (int)mix.size();
     static const std::set<std::string> NOT_PARKED{"boxtruck", "truckus", "trucheu", "stepvan", "firetruck", "boxambulance", "bus", "schoolbus"};   // street-fleet.ts:65
-    auto ok = [&](const MixRow& m) { return std::string(m.livery) == "none" && !NOT_PARKED.count(m.arch); };
+    auto ok = [&](const MixRow& m) { return m.livery == "none" && !NOT_PARKED.count(m.kind); };
     int total = 0;
-    for (int i = 0; i < nmix; i++) if (ok(mix[i])) total += mix[i].w;
+    for (int i = 0; i < nmix; i++) if (ok(mix[i])) total += mix[i].weight;
     int x = (int)((h >> 8) % (uint32_t)total);
     const MixRow* pick = nullptr;
-    for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].w; if (x < 0) { pick = &mix[i]; break; } }
-    ck::CarSpec spec = ck::randomSpec(pick->arch, 1 + (int)(h % SEEDS), "none");
-    if (std::string(pick->arch) != "convertible") spec.paint = PARKED_PAINT[(h >> 4) % (sizeof PARKED_PAINT / sizeof PARKED_PAINT[0])];   // a convertible keeps its loud colour
-    if (std::string(pick->arch) == "van") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])];
+    for (int i = 0; i < nmix; i++) { if (!ok(mix[i])) continue; if (!pick) pick = &mix[i]; x -= mix[i].weight; if (x < 0) { pick = &mix[i]; break; } }
+    ck::CarSpec spec = ck::randomSpec(pick->kind, 1 + (int)(h % SEEDS), "none");
+    if (pick->kind != "convertible") spec.paint = PARKED_PAINT[(h >> 4) % (sizeof PARKED_PAINT / sizeof PARKED_PAINT[0])];   // a convertible keeps its loud colour
+    if (pick->kind == "van") spec.paint = VAN_PAINT[(h >> 13) % (sizeof VAN_PAINT / sizeof VAN_PAINT[0])];
     p.spec = ck::sanitize(spec); p.key = ck::shapeKey(p.spec); p.paint = spec.paint; p.packedPaint = packRgb(p.paint); p.phase = (double)(h % 97) / 100.0;
-    if (gq::cfg().carModels && real.on()) p.real = RealFleet::pick(pick->arch, "none", paris, h);
+    if (gq::cfg().carModels && real.on()) p.real = RealFleet::pick(pick->kind, "none", place->traffic, h);
   }
   void placeParked(Parked& p, const ck::HeightFn& groundAt) {
     const ck::CarLayout& L = p.real >= 0 ? real.body[p.real].L : p.shape->layout;
@@ -536,15 +523,16 @@ inline void ackermann(const ck::CarLayout& L, double steer, double& left, double
 }
 }  // namespace
 
+static ck::Rgb signOf(const geo::profile::Taxi& t, bool isFree) { const auto& c = isFree ? t.freeSign : t.takenSign; return {c[0], c[1], c[2]}; }   // the lamp on a taxi's roof
 /** a car's wear for RealFleet::put(): the same car always gets the same, parked or moving */
-static int wearOf(double phase, float paint, int body, bool work, bool paris) {
+static int wearOf(double phase, float paint, int body, bool work, bool greyDust) {
   const uint32_t h = hashId((int)std::lround(phase * 100) * 7919 + (int)paint + body * 131); const double u = (h % 1000) / 1000.0, t = ((h >> 12) % 1000) / 1000.0, bad = 1 - WEAR_SHABBY, dirty = bad - WEAR_DIRTY;
   const double w = work ? WEAR_WORK_MIN + (WEAR_WORK_MAX - WEAR_WORK_MIN) * t : u < WEAR_CLEAN ? 0.09 * t : u < dirty ? 0.24 + 0.26 * t : u < bad ? 0.56 + 0.22 * t : 0.88 + 0.12 * t;
-  return (paris ? 1 : 0) + 2 * (int)std::lround(std::clamp(w, 0.0, 1.0) * 63) + (work ? 128 : 0);
+  return (greyDust ? 1 : 0) + 2 * (int)std::lround(std::clamp(w, 0.0, 1.0) * 63) + (work ? 128 : 0);
 }
 
-CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
-  I->parent = parent; I->paris = paris;
+CarFleet::CarFleet(Node3D* parent, geo::ProfilePtr place) : I(new Impl) {
+  I->parent = parent; I->place = place;
   const bool letters = gq::cfg().carLetters != 0;
   { String code = CAR_SHADER; I->shader.instantiate(); I->shader->set_code(letters ? code.replace("//LETTERS_DEFINE", "#define LETTERS") : code); }
   I->mat.instantiate(); I->mat->set_shader(I->shader);
@@ -556,7 +544,7 @@ CarFleet::CarFleet(Node3D* parent, bool paris) : I(new Impl) {
   I->wheelMesh = I->toMesh(ck::buildWheel().build());
   I->makeNode("car_wheels", I->wheelMesh, CAP_WHEELS, I->wheelMM, I->wheelNode);
   I->wheelBuf.resize((int64_t)CAP_WHEELS * 16);
-  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") ? "" : I->paris ? "sides-fr.webp" : "sides-sf.webp", I->real.start(geo::datafs::root(), I->paris ? FR_TRADES : SF_TRADES); else I->real.stage = -1;
+  I->startWorker(); if (gq::cfg().carModels) I->real.sidesFile = std::getenv("GP_NOSIDES") ? "" : I->french() ? "sides-fr.webp" : "sides-sf.webp", I->real.start(geo::datafs::root(), I->french() ? FR_TRADES : EN_TRADES); else I->real.stage = -1;
 }
 CarFleet::~CarFleet() { I->stopWorker(); }
 
@@ -564,7 +552,7 @@ void CarFleet::begin(double dt, double camX, double camZ, bool have) {
   Impl& m = *I;
   m.frame++; m.dt = dt; m.camX = camX; m.camZ = camZ; m.haveCam = have;
   m.nearN = 0; m.wheelN = 0; m.haveNear = false;
-  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.paris ? 1.0f : 0.0f); m.real.begin(); m.real.view.at(m.parent);
+  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.place->traffic.greyDust ? 1.0f : 0.0f); m.real.begin(); m.real.view.at(m.parent);
   for (auto& kv : m.shapes) kv.second->n = 0;
 }
 
@@ -677,10 +665,10 @@ bool CarFleet::draw(geo::sim::Vehicle& v, const ck::HeightFn& groundAt) {
   const Transform3D body(B, Vector3((float)pose.x, (float)pose.y, (float)pose.z));
   // who is in it: a driver always, now and then somebody beside or behind (the car's own number says)
   { const double a = (hashId((int)v.id + 7001) % 1000) / 1000.0; bits += 128 + (a < BESIDE ? 256 : 0) + (a > 1 - BEHIND ? 512 : 0); }
-  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? (m.paris ? 2 : 1) : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade, wearOf(t.phase, packRgb(t.paint), t.real, t.kit >= 0 || t.real >= AMBULANCE, m.paris));
+  if (t.real >= 0) m.real.put(t.real, dc, body, packRgb(t.paint), t.steer, t.spin, bits, t.real >= NREAL ? packTwo(t.real == NREAL + geo::vans::STEPVAN ? t.paint : t.paint2) : t.real == CITYBUS ? m.place->traffic.busSkin : t.kit == NREAL + geo::vans::KIT_POLICE ? 3 : 0, t.phase, t.trade, wearOf(t.phase, packRgb(t.paint), t.real, t.kit >= 0 || t.real >= AMBULANCE, m.place->traffic.greyDust));
   if (t.real < 0 && t.shape) { const double H = L.max[1]; const bool cab = H > 1.75; bits += 1024 * std::clamp((int)std::lround((L.frontAxleZ - (cab ? 0.35 : 1.05) + 1) / 0.05), 0, 127) + 131072 * std::clamp((int)std::lround((std::min(H - 0.25, cab ? 1.55 : 1.18) - 0.9) / 0.05), 0, 63);   // (where the driver's head is)
     Impl::Shape& sh = *t.shape; putXf(sh.buf.ptrw() + (int64_t)sh.n * 16, body, packRgb(t.paint), packRgb(t.paint2), (float)bits, w); sh.n++; }
-  if (t.kit >= 0) m.real.put(t.kit, dc, m.real.onRoof(t.real, body), packRgb(t.sign ? (m.paris ? ck::Rgb{0.15, 0.85, 0.30} : ck::Rgb{1.0, 0.93, 0.70}) : (m.paris ? ck::Rgb{0.90, 0.12, 0.10} : ck::Rgb{0.62, 0.60, 0.52})), 0, 0, bits, 0, t.phase);   // (free or taken, by its sign)
+  if (t.kit >= 0) m.real.put(t.kit, dc, m.real.onRoof(t.real, body), packRgb(signOf(m.place->traffic.taxi, t.sign)), 0, 0, bits, 0, t.phase);   // (free or taken, by its sign)
   double steerL, steerR; ackermann(L, t.steer, steerL, steerR);
   float* wd = m.wheelBuf.ptrw();
   if (t.real < 0) for (size_t k = 0; k < L.wheels.size() && m.wheelN < CAP_WHEELS; k++) {
@@ -736,8 +724,8 @@ void CarFleet::drawParked(const ck::HeightFn& groundAt, double focusX, double fo
     if (p.real >= 0) {
       if (!m.real.up) { if (!m.real.on()) p.real = -1; continue; }
       if (!p.placed) m.placeParked(p, groundAt);
-      if (static const bool log = std::getenv("GP_CARLOG") != nullptr; log && dx * dx + dz * dz < 14400) { static std::unordered_set<const void*> told; if (told.insert(&p).second) std::fprintf(stderr, "PARKED x=%.1f z=%.1f heading %.0f body %d wear %d\n", p.st.x, p.st.z, p.st.heading * 57.29578, p.real, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.paris) / 2 % 64); }
-      m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase, -1, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.paris)); m.parkedNowN++; continue;
+      if (static const bool log = std::getenv("GP_CARLOG") != nullptr; log && dx * dx + dz * dz < 14400) { static std::unordered_set<const void*> told; if (told.insert(&p).second) std::fprintf(stderr, "PARKED x=%.1f z=%.1f heading %.0f body %d wear %d\n", p.st.x, p.st.z, p.st.heading * 57.29578, p.real, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.place->traffic.greyDust) / 2 % 64); }
+      m.real.put(p.real, std::sqrt(dx * dx + dz * dz), p.body, p.packedPaint, 0, p.phase * 6, 0, 0, p.phase, -1, wearOf(p.phase, p.packedPaint, p.real, p.real >= AMBULANCE, m.place->traffic.greyDust)); m.parkedNowN++; continue;
     }
     if (!p.shape) { p.shape = m.shapeFor(p.key, p.spec); if (!p.shape) continue; }   // its body is still on the worker
     Impl::Shape& sh = *p.shape;

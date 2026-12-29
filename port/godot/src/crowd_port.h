@@ -5,6 +5,7 @@
 // The rider's bike (crowd_bake.cpp BikeModel) is the kit's own, one Node3D per moving part; crowd cyclists are baked with their bike merged in. Wheelchair users, pram pushers and skaters: quality.h crowdExtras. Skipped: the per-part NEAR / SHOES ranges (the
 // merged path draws every part out to RANGE), the PEOPLE light layer (the scene's own light), peopleLights.
 #pragma once
+#include "profile/profile.hpp"
 #include <memory>
 #include <godot_cpp/classes/node3d.hpp>
 #include "sim/crowd.hpp"
@@ -29,7 +30,7 @@ class CrowdFleet {
   // `riderNode`: the placeholder rider (its child 1 is the capsule body, hidden once the real body is ready); null = no rider body
   // `dinerBodies`: the café diners (cafe-diners.ts): that many seated bodies are baked after the street crowd (0 = none); seats come from the terraces (setDinerSeats)
   // `rideBodies`: the two-wheelers' riders (two-wheelers.ts VARIANTS): that many bodies per ride pose (stand, seat, moto) are baked first, after the rider's own (0 = none)
-  CrowdFleet(godot::Node3D* parent, bool paris, godot::Node3D* riderNode = nullptr, int dinerBodies = 0, int rideBodies = 0);
+  CrowdFleet(godot::Node3D* parent, geo::ProfilePtr place, godot::Node3D* riderNode = nullptr, int dinerBodies = 0, int rideBodies = 0);
   ~CrowdFleet();
   // one frame: dt accumulates the baked-animation clock (crowd-baked.ts update `time += dt`); `rx, rz` = the rider (TS frame) the draw range is measured from.
   // Builds the next variant of the plan, one per call (the TS yields a frame between steps).
@@ -38,7 +39,7 @@ class CrowdFleet {
   bool draw(const geo::sim::Walker& w, double groundY);
   void dog(const geo::sim::Walker& w, double groundY);   // people: the dog of a walker drawn elsewhere (cast_port.cpp)
   void castUp();   // people: cast_port.cpp and cast_riders.cpp draw everybody now: the bodies not baked yet are left out
-  static void showBike(godot::Node3D* on, bool paris, double size, double crank, double steer);      // the player's bicycle by itself (the studio)
+  static void showBike(godot::Node3D* on, const geo::Profile& place, double size, double crank, double steer);      // the player's bicycle by itself (the studio)
   void riderElsewhere(double bikeSize, const double eye[3]);   // people: the player's body is drawn by cast_riders.cpp; his bike stays here, built to his size
   void end();
   // the rider's body (game.ts rider avatar): crank 0..2pi picks the baked pedalling frame; `speed` m/s

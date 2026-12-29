@@ -33,7 +33,7 @@ class CastFleet {
   const Head& head(int person) const;
   double away(double x, double z) const;      // from the eye
   const geo::sim::Stroller* walk(const geo::sim::Walker& w, double groundY, const Ground& ground);      // as draw(), for people who push something: posed, not drawn
-  void inParis(bool yes);      // children carry school bags there on weekdays (GP_SCHOOLDAY=0/1 says otherwise)
+  void livesIn(const geo::profile::People& folk);      // what they wear and carry; school bags on weekdays (GP_SCHOOLDAY=0/1 says otherwise)
   static CastFleet* now();      // the one that is up, or null
   void lineup(const Ground& ground);      // (test) GP_LINEUP's rows, before the riders' end
   void end(const Ground& ground);

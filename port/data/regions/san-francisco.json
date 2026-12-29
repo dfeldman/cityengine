@@ -54,5 +54,24 @@
   "levelInference": {"radius": 40, "percentile": 0.4, "maxLevels": 6, "types": {"apartments": 4}},
   "hydrantPaint": {"body": "#e8e6df", "tops": [["#2f5fa8", 4], ["#c0392b", 3], ["#1e1e1e", 1.5], ["#e0b62a", 1.5]]},
   "roadSigns": {"parking": false},
-  "_note": "Nob Hill: houses and small apartment blocks, with a few hotels on the crest. The building type decides first and the neighbours are asked over a shorter distance, because a hotel tower on the corner says nothing about the Victorians down the hill. The rest of the profile is item G."
+  "_note": "Nob Hill: houses and small apartment blocks, with a few hotels on the crest. The building type decides first and the neighbours are asked over a shorter distance, because a hotel tower on the corner says nothing about the Victorians down the hill. The rest of the profile is item G.",
+  "light": {
+    "sunElevation": 58,
+    "fogDensity": 0.001,
+    "sun": [1.26, 1.15, 0.98],
+    "sky": [0.39, 0.46, 0.62],
+    "ground": [0.21, 0.2, 0.19],
+    "fog": [0.7, 0.77, 0.86],
+    "zenith": [0.32, 0.5, 0.86],
+    "horizon": [0.76, 0.84, 0.94]
+  },
+  "sky": {"days": ["fair", "fog", "cirrus", "fair", "fog", "haze", "broken"]},
+  "people": {
+    "dogs": {"labrador": 4.0, "golden": 3.0, "jackRussell": 1.5, "dachshund": 1.5, "beagle": 1.5, "borderCollie": 2.0, "aussie": 2.5, "corgi": 2.0, "germanShepherd": 1.5, "husky": 1.5, "dalmatian": 0.6, "greyhound": 0.6, "rottweiler": 0.6, "newfoundland": 0.4, "mutt": 1.5},
+    "buskers": [4, 0.8, 2],
+    "acts": [1, 3, 0.5, 3, 0, 1.5]
+  },
+  "traffic": {
+    "mix": [["sedan", 22], ["hatchback", 18], ["suv", 18], ["coupe", 4], ["convertible", 3], ["smart", 1], ["minivan", 7], ["pickup", 6], ["van", 7], ["boxtruck", 2], ["truckus", 2], ["truckus", 1, "delivery"], ["stepvan", 2, "delivery"], ["sedan", 6, "taxi"], ["minivan", 2, "taxi"], ["sedan", 1, "police"], ["suv", 1, "police"], ["boxambulance", 1, "ambulance"], ["firetruck", 1, "fire"], ["postvan", 2, "mail"], ["boxtruck", 2, "delivery"]]
+  }
 }

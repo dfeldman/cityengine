@@ -102,16 +102,16 @@ struct RealFleet {
   static int kit(int c, const std::string& livery) { return livery == "taxi" && (c == MINIVAN || c == WAGON || c == SEDAN) ? NREAL + geo::vans::KIT_TAXI : livery == "police-fr" && c == HATCH ? NREAL + geo::vans::KIT_POLICE : -1; }
   Transform3D onRoof(int c, const Transform3D& x) const { Transform3D o = x; o.origin = x.xform(Vector3(0, (float)body[c].roofY, (float)(body[c].headZ + HEAD_BACK - ROOF_BACK))); return o; }
   /** which body carkit's archetype and livery become, or -1 (carkit draws it) */
-  static int pick(const std::string& arch, const std::string& livery, bool paris, uint32_t h) {
+  static int pick(const std::string& arch, const std::string& livery, const geo::profile::Traffic& t, uint32_t h) {
     const uint32_t k = (h >> 9) % 12;
-    if (const int w = geo::vans::kindOf(arch, livery, h); w >= 0 && (w < geo::vans::LORRY_US || livery != "none" || k >= (paris ? 6u : 9u))) return NREAL + w;   // (the other lorries: refuse and breakdown trucks, below)
+    if (const int w = geo::vans::kindOf(arch, livery, h); w >= 0 && (w < geo::vans::LORRY_US || livery != "none" || k >= (uint32_t)t.refuseTrucks)) return NREAL + w;   // (the other lorries: refuse and breakdown trucks, below)
     if (arch == "bus") return CITYBUS; if (arch == "firetruck") return FIRETRUCK; if (arch == "boxambulance") return AMBULANCE;
-    if (livery == "police") return POLICE; if (livery == "mail") return POSTVAN; if (livery == "taxi") return arch == "minivan" ? MINIVAN : paris ? (k < 5 ? WAGON : SEDAN) : YELLOWCAB;
+    if (livery == "police") return POLICE; if (livery == "mail") return POSTVAN; if (livery == "taxi") return arch == "minivan" ? MINIVAN : t.taxi.ownModel ? YELLOWCAB : k < 5 ? WAGON : SEDAN;
     if (livery == "police-fr" && arch == "hatchback") return HATCH;
     if (livery != "none") return -1;
-    if (arch == "sedan") return k < (paris ? 4u : 2u) ? WAGON : SEDAN; if (arch == "hatchback") return k < 5 ? COMPACT : HATCH; if (arch == "coupe") return k < 4 ? SPORT : COUPE; if (arch == "suv") return k < 3 ? OFFROAD : SUV;
+    if (arch == "sedan") return k < (uint32_t)t.wagons ? WAGON : SEDAN; if (arch == "hatchback") return k < 5 ? COMPACT : HATCH; if (arch == "coupe") return k < 4 ? SPORT : COUPE; if (arch == "suv") return k < 3 ? OFFROAD : SUV;
     if (arch == "convertible") return SPORT; if (arch == "smart") return COMPACT;   // (every private car is a model; carkit does the working vehicles: vans, trucks, France's police and ambulances)
-    if (arch == "minivan") return MINIVAN; if (arch == "pickup") return PICKUP; if (arch == "truckus" || arch == "trucheu") return k < 6 ? GARBAGE : k < 9 && !paris ? TOWTRUCK : -1; return -1;
+    if (arch == "minivan") return MINIVAN; if (arch == "pickup") return PICKUP; if (arch == "truckus" || arch == "trucheu") return k < 6 ? GARBAGE : k < 9 && t.towTrucks ? TOWTRUCK : -1; return -1;
   }
 };
 }}  // namespace cityport

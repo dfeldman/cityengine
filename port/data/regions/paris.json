@@ -81,5 +81,41 @@
   },
   "landmarkPlate": {"fill": "#e9e0cc", "text": "#2a2622"},
   "signals": "paris",
-  "_note": "Paris. Cream limestone almost everywhere (Haussmann's city is one colour, and that colour is what makes it Paris), slate-blue zinc roofs and black ironwork. No lamp posts on the pavement edge: Paris street lamps hang from the buildings. Black bollards (potelets) line the narrow pavements to keep cars off them. Crossings are the passage piéton: broad white bands, wider apart than a zebra (crossings: bands)."
+  "_note": "Paris. Cream limestone almost everywhere (Haussmann's city is one colour, and that colour is what makes it Paris), slate-blue zinc roofs and black ironwork. No lamp posts on the pavement edge: Paris street lamps hang from the buildings. Black bollards (potelets) line the narrow pavements to keep cars off them. Crossings are the passage piéton: broad white bands, wider apart than a zebra (crossings: bands).",
+  "light": {
+    "sunElevation": 44,
+    "fogDensity": 0.0015,
+    "sun": [1.14, 1.02, 0.84],
+    "sky": [0.5, 0.52, 0.58],
+    "ground": [0.23, 0.22, 0.2],
+    "fog": [0.78, 0.77, 0.78],
+    "zenith": [0.46, 0.58, 0.8],
+    "horizon": [0.86, 0.87, 0.9]
+  },
+  "lamps": {"warm": true, "pathWarmth": 0.15, "pathLight": "ring-lens"},
+  "people": {
+    "density": 2,
+    "cycling": 1.6,
+    "wardrobe": "layers",
+    "tops": ["#1c2541", "#1c2541", "#101114", "#101114", "#2b2d31", "#4a4e57", "#8a8f98", "#f2f0ea", "#e8e0cf", "#c8a97e", "#c8a97e", "#a47148", "#d9c3a5", "#6b2737", "#7a1f2b", "#243b2f", "#3e5c76", "#3b3a36", "#e03131", "#1f6bff"],
+    "bottoms": ["#111111", "#111111", "#1f2937", "#263066", "#0d1233", "#3b4a63", "#2e2a26", "#4a4e57", "#c8b596"],
+    "helmets": 0.34,
+    "schoolBags": true,
+    "carry": [0, 10, 8, 5, 7, 2, 2, 1.5, 4.5, 2, 0],
+    "raincoats": ["#c9ad7f", "#22335a", "#b79a6c", "#3a3f47", "#4d5a3e", "#e0b02a", "#7a2a39", "#55606e", "#2f6f7a"],
+    "dogs": {"labrador": 2.0, "golden": 1.5, "jackRussell": 3.0, "dachshund": 2.5, "beagle": 2.0, "borderCollie": 1.5, "aussie": 0.8, "corgi": 1.5, "germanShepherd": 1.2, "husky": 0.5, "dalmatian": 0.6, "greyhound": 0.8, "rottweiler": 0.5, "newfoundland": 0.3, "mutt": 1.5}
+  },
+  "traffic": {
+    "mix": [["hatchback", 34], ["sedan", 14], ["van", 14], ["minivan", 8], ["suv", 6], ["coupe", 2], ["smart", 5], ["convertible", 1], ["boxtruck", 2], ["trucheu", 2], ["trucheu", 1, "delivery"], ["sedan", 5, "taxi"], ["minivan", 2, "taxi"], ["hatchback", 1, "taxi"], ["hatchback", 1, "police-fr"], ["van", 1, "police-fr"], ["van", 1, "ambulance-fr"], ["firetruck", 1, "fire"], ["postvan", 3, "mail-fr"], ["boxtruck", 3, "delivery"]],
+    "wagons": 4,
+    "refuseTrucks": 6,
+    "towTrucks": false,
+    "greyDust": true,
+    "twoWheelers": [3, 6, 2.2, 0.8],
+    "busLivery": "ratp",
+    "busSkin": 2,
+    "taxi": {"livery": "taxi-paris", "paints": [[0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.08, 0.08, 0.09], [0.92, 0.92, 0.9], [0.92, 0.92, 0.9], [0.55, 0.56, 0.58], [0.3, 0.31, 0.33], [0.12, 0.16, 0.3]], "ownModel": false, "freeSign": [0.15, 0.85, 0.3], "takenSign": [0.9, 0.12, 0.1]}
+  },
+  "delivery": {"timeFactor": 1.8},
+  "sound": {"bank": "paris"}
 }

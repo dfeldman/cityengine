@@ -27,6 +27,19 @@ static void defaults() {
   expect(a.park.minPieceM2 == b.park.minPieceM2 && a.park.maxRoadWidth == b.park.maxRoadWidth && a.park.maxTrailWidth == b.park.maxTrailWidth && a.park.pavements == b.park.pavements && a.park.keepFurniture == b.park.keepFurniture, "default park");
 }
 
+static void sameStreetLife() {
+  const Profile a, b = profile::parse(Json::parse(text("port/data/regions/default.json")));
+  expect(!b.light.day.given && a.light.days == b.light.days && a.light.warmLamps == b.light.warmLamps && a.light.pathWarmth == b.light.pathWarmth && a.light.pathLight == b.light.pathLight, "default light");
+  const auto &p = a.people, &q = b.people;
+  expect(p.density == q.density && p.cycling == q.cycling && p.wardrobe == q.wardrobe && p.helmets == q.helmets && p.carry == q.carry && p.raincoats == q.raincoats && p.buskers == q.buskers && p.acts == q.acts, "default people");
+  expect(a.bike.frame == b.bike.frame && a.bike.guard == b.bike.guard && a.bike.letters == b.bike.letters && a.bike.basket == b.bike.basket && a.bike.name == b.bike.name, "default bicycle");
+  const auto &t = a.traffic, &u = b.traffic;
+  bool mix = t.mix.size() == u.mix.size();
+  for (size_t i = 0; mix && i < t.mix.size(); i++) mix = t.mix[i].kind == u.mix[i].kind && t.mix[i].weight == u.mix[i].weight && t.mix[i].livery == u.mix[i].livery;
+  expect(mix && t.wagons == u.wagons && t.refuseTrucks == u.refuseTrucks && t.towTrucks == u.towTrucks && t.greyDust == u.greyDust && t.twoWheelers == u.twoWheelers && t.busLivery == u.busLivery, "default traffic");
+  expect(t.busSkin == u.busSkin && t.taxi.livery == u.taxi.livery && t.taxi.ownModel == u.taxi.ownModel && t.taxi.freeSign == u.taxi.freeSign && t.deliveryTime == u.deliveryTime && a.sound.bank == b.sound.bank, "default taxis, deliveries, sound");
+}
+
 static void strangeFiles() {
   const Profile p = profile::parse(Json::parse(R"({"id": "x", "nobodyKnowsThis": {"a": [1, 2]}, "traits": ["quays", "castles"], "riverDrop": 3, "awnings": "many", "roadSigns": null})"));
   expect(p.id == "x" && p.traits.quays && !p.traits.haussmann && p.water.riverDrop == 3, "unknown fields and traits are passed over");
@@ -49,7 +62,7 @@ static void cities() {
 }
 
 int main() {
-  defaults(); strangeFiles(); cities();
+  defaults(); sameStreetLife(); strangeFiles(); cities();
   std::printf("%s: %d checks, %d bad\n", bad ? "FAIL" : "ok", n, bad);
   return bad ? 1 : 0;
 }

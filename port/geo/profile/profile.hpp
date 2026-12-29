@@ -15,11 +15,15 @@
 #include "buildings.hpp"
 #include "furniture.hpp"
 #include "ground.hpp"
+#include "light.hpp"
 #include "locale.hpp"
 #include "park.hpp"
+#include "people.hpp"
 #include "roads.hpp"
 #include "shops.hpp"
 #include "signs.hpp"
+#include "sound.hpp"
+#include "traffic.hpp"
 #include "traits.hpp"
 #include "water.hpp"
 
@@ -39,6 +43,11 @@ struct Profile {
   profile::Ground ground;
   profile::Buildings buildings;
   profile::Shops shops;
+  profile::Light light;
+  profile::People people;
+  profile::Bike bike;
+  profile::Traffic traffic;
+  profile::Sound sound;
   ParkStyle park;
 };
 
@@ -61,6 +70,11 @@ inline Profile parse(const Json& j) {
   parse(p.ground, j);
   parse(p.buildings, j);
   parse(p.shops, j);
+  parse(p.light, j);
+  parse(p.people, j);
+  parse(p.bike, j);
+  parse(p.traffic, j);
+  parse(p.sound, j);
   parse(p.park, j);
   return p;
 }

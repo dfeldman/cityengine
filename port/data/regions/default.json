@@ -53,5 +53,32 @@
     "fogDensity": 0.0032
   },
   "_note": "What a North American downtown looks like: lamp posts along every pavement, benches here and there, zebra crossings at junctions.",
-  "units": "metric"
+  "units": "metric",
+  "sky": {"days": ["broken", "fair", "cirrus", "broken", "haze", "fair", "cirrus"]},
+  "lamps": {"warm": false, "pathWarmth": 0.35, "pathLight": "hooded-stem"},
+  "people": {
+    "density": 1,
+    "cycling": 1,
+    "wardrobe": "everyday",
+    "helmets": 0.72,
+    "schoolBags": false,
+    "carry": [0, 18, 7, 4, 6, 6, 1, 1, 0, 0, 0],
+    "raincoats": ["#e3b322", "#24406e", "#b8322c", "#4f6b3c", "#2f8f94", "#3a3f47", "#d9692a", "#5b88b5", "#6c7178"],
+    "buskers": [3, 3, 1.5],
+    "acts": [3, 2, 1, 3, 0, 1]
+  },
+  "bike": {"frame": "#b8452c", "guard": "#2f3338", "letters": "#f3eee2", "basket": "#55585b", "name": "", "number": ""},
+  "traffic": {
+    "mix": [["sedan", 22], ["hatchback", 18], ["suv", 12], ["van", 7], ["minivan", 7], ["sedan", 6, "taxi"]],
+    "wagons": 2,
+    "refuseTrucks": 9,
+    "towTrucks": true,
+    "greyDust": false,
+    "twoWheelers": [3, 2, 1.5, 1.5],
+    "busLivery": "transit",
+    "busSkin": 1,
+    "taxi": {"livery": "taxi", "paints": [], "ownModel": true, "freeSign": [1.0, 0.93, 0.7], "takenSign": [0.62, 0.6, 0.52]}
+  },
+  "delivery": {"timeFactor": 1},
+  "sound": {"bank": "sf"}
 }

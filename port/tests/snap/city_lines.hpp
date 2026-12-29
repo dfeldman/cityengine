@@ -21,7 +21,7 @@ inline void regionLines(Lines& L, const geo::Json& region) {
 inline void lightLines(Lines& L, const std::string& city) {
   const char* names[] = {"dawn", "day", "dusk", "night"};
   for (int t = 0; t < 4; t++) {
-    const geo::daylight::State s = geo::daylight::ride(city, (geo::daylight::TimeOfDay)t);
+    const geo::daylight::State s = geo::daylight::ride(geo::profile::load(".", city)->light.day, (geo::daylight::TimeOfDay)t);
     Hash h;
     for (const auto* v : {&s.d.sun, &s.d.sunColour, &s.d.skyColour, &s.d.groundColour, &s.d.fogColour, &s.d.zenith, &s.d.horizon}) put(h, *v);
     h << s.d.fogDensity << s.NIGHT << s.OVERCAST;

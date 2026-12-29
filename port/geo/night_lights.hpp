@@ -48,7 +48,7 @@ struct Shape { double r = 0; bool palm = false; std::array<std::array<float, 10>
 struct Row { double ax, az, bx, bz, w, y0; bool post; };   // a piece of a clipped row of trees on trunks (garden_plant.hpp Piece): m wide, its underside y0 over the ground
 struct In {
   std::vector<Row> rows;
-  bool paris = true; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<Shape> shapes; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls; std::vector<Round> always; std::vector<Front> fronts;
+  bool ringLens = true; double pathWarmth = 0.15; double x0 = 0, z0 = 0, T = 0; std::vector<PackedEdge> edges; std::vector<fence::Way> ridden; std::vector<veg::Planting> trees; std::vector<Shape> shapes; std::vector<PackedPoi> pois; std::vector<TileArea> areas; std::vector<Wall> walls; std::vector<Round> always; std::vector<Front> fronts;
   std::function<double(double, double)> ground; std::function<bool(double, double)> solid;
   std::function<double(double, double)> top;   // solid: in a house or in water; top: the highest drawn ground within a metre (paving, kerbs, turf), if it is known
 };
@@ -149,14 +149,14 @@ inline Out tile(const In& in) {
         for (; left < L; left += wide * (MAST_NEAR + (MAST_FAR - MAST_NEAR) * hash(ax + ux * left, az + uz * left, 11))) {
           const int side = k++ % 2 ? 1 : -1; const double off = side * (e.width / 2 + PATH_OFF), px = ax + ux * left - uz * off, pz = az + uz * left + ux * off; if (!mine(px, pz)) continue;
           bool hit = false; for (const auto& s : masts) hit |= std::hypot(s.x - px, s.z - pz) < MAST_APART * wide; if (hit) continue; for (const auto& t : in.trees) hit |= std::hypot(t.x - px, t.z - pz) < 0.9;
-          if (hit || clearOf(ways, {px, pz}) < PATH_KEEP || in.solid(px, pz)) continue; masts.push_back({px, in.ground(px, pz), pz, std::atan2(uz * side, -ux * side), in.paris ? MAST_FR : MAST_US});
+          if (hit || clearOf(ways, {px, pz}) < PATH_KEEP || in.solid(px, pz)) continue; masts.push_back({px, in.ground(px, pz), pz, std::atan2(uz * side, -ux * side), in.ringLens ? MAST_FR : MAST_US});
         }
         left -= L;
       }
     }
     if (masts.size() <= (size_t)MAST_MOST) break;
   }
-  for (const Stand& s : masts) { o.stands.push_back(s); quad(o.far, s.x, s.y + MAST_HIGH, s.z, WARM, 0.55, 0.34); LampLight l; l.x = s.x; l.z = s.z; l.h = MAST_HIGH; l.r = MAST_POOL; l.warm = in.paris ? 0.3 : 0.2; l.part = 1; o.lamps.push_back(l); o.paths++; }
+  for (const Stand& s : masts) { o.stands.push_back(s); quad(o.far, s.x, s.y + MAST_HIGH, s.z, WARM, 0.55, 0.34); LampLight l; l.x = s.x; l.z = s.z; l.h = MAST_HIGH; l.r = MAST_POOL; l.warm = in.ringLens ? 0.3 : 0.2; l.part = 1; o.lamps.push_back(l); o.paths++; }
   // the low lights of the paths: too many in a tile, and all of them stand further apart (a path is lit along its whole length or not at all)
   std::vector<Stand> stood;
   for (double wide = 1; wide < 6; wide *= 1.25) {
@@ -168,14 +168,14 @@ inline Out tile(const In& in) {
         for (; left < L; left += wide * (PATH_NEAR + (PATH_FAR - PATH_NEAR) * hash(ax + ux * left, az + uz * left, 9))) {
           const int side = k++ % 2 ? 1 : -1; const double off = side * (e.width / 2 + PATH_OFF), px = ax + ux * left - uz * off, pz = az + uz * left + ux * off; if (!mine(px, pz)) continue;
           bool hit = false; for (const auto& s : stood) hit |= std::hypot(s.x - px, s.z - pz) < 5 * wide; if (hit) continue; for (const auto& s : masts) hit |= std::hypot(s.x - px, s.z - pz) < 6; for (const auto& t : in.trees) hit |= std::hypot(t.x - px, t.z - pz) < 0.8;
-          if (hit || clearOf(ways, {px, pz}) < PATH_KEEP || in.solid(px, pz)) continue; stood.push_back({px, in.ground(px, pz), pz, std::atan2(uz * side, -ux * side), in.paris ? FR_BOLLARD : US_HOOD});
+          if (hit || clearOf(ways, {px, pz}) < PATH_KEEP || in.solid(px, pz)) continue; stood.push_back({px, in.ground(px, pz), pz, std::atan2(uz * side, -ux * side), in.ringLens ? FR_BOLLARD : US_HOOD});
         }
         left -= L;
       }
     }
     if (stood.size() <= most) break;
   }
-  for (const Stand& s : stood) { const double hi = in.paris ? FR_HIGH : US_HIGH; o.stands.push_back(s); quad(o.far, s.x, s.y + hi, s.z, WARM, 0.5, 0.16); LampLight l; l.x = s.x; l.z = s.z; l.h = PATH_LIGHT_UP; l.r = PATH_POOL; l.warm = in.paris ? 0.15 : 0.35; l.part = PATH_PART; o.lamps.push_back(l); o.paths++; }
+  for (const Stand& s : stood) { const double hi = in.ringLens ? FR_HIGH : US_HIGH; o.stands.push_back(s); quad(o.far, s.x, s.y + hi, s.z, WARM, 0.5, 0.16); LampLight l; l.x = s.x; l.z = s.z; l.h = PATH_LIGHT_UP; l.r = PATH_POOL; l.warm = in.pathWarmth; l.part = PATH_PART; o.lamps.push_back(l); o.paths++; }
   // garlands from house to house over pedestrian streets
   for (const auto& e : in.edges) {
     if (!plain(e)) continue; const bool street = e.kind == "pedestrian" && e.name && !e.park;

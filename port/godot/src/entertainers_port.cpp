@@ -61,7 +61,7 @@ double nowMs() { return std::chrono::duration<double, std::milli>(std::chrono::s
 constexpr int ACT_BITS = 8;   // EntSpot::act = act | stand mask << ACT_BITS (:131 Spot.drop; at most 7 onlookers)
 struct EntertainersBuilder::Impl {
   const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false;
-  std::string region; std::vector<se::Hot> hot;
+  se::Weights acts{}; std::vector<se::Hot> hot;
   std::atomic<long> nTiles{0}, nSpots{0}, nHot{0};
 };
 EntertainersBuilder::EntertainersBuilder() {}
@@ -72,8 +72,8 @@ void EntertainersBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.debug = envOn("GP_DEBUG");
   m.on = gq::cfg().entertainers && !envOn("GP_NOENTERTAINERS") && !envOn("GP_NOEXTRAS");
-  m.region = cd.profile->id.empty() ? "paris" : cd.profile->id;
-  if (cd.proj) m.hot = se::hotsFor(m.region, *cd.proj);   // :376 this.hot: only when the package has an origin
+  m.acts = cd.profile->people.acts;
+  if (cd.proj) m.hot = se::hotsFor(cd.profile->id, *cd.proj);   // :376 this.hot: only when the package has an origin
 }
 
 void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
@@ -97,7 +97,7 @@ void EntertainersBuilder::tile(const std::string& key, int tx, int tz, TileGroun
   const se::Rect rect{tx * T, tz * T, (tx + 1) * T, (tz + 1) * T};
   geo::Terrain& terrain = *m.city->terrain;
   const se::HeightFn hAt = [&terrain](double x, double z) { return terrain.heightAt(x, z); };
-  std::vector<se::Spot> spots = se::layerBuild(near, around, rect, m.hot, m.region, hAt);
+  std::vector<se::Spot> spots = se::layerBuild(near, around, rect, m.hot, m.acts, hAt);
   // :861 clear: the act's nine vertical rays, against this tile's own drawn parts (the scene's meshes in the TS); a blocked act is dropped, a clear one stands on its floor
   if (!envOn("GP_NOENTCLEAR") && !spots.empty()) {
     TileRays rays(out.parts, rect.x0 - 8, rect.z0 - 8, rect.x1 + 8, rect.z1 + 8);

@@ -175,9 +175,8 @@ inline Dress dress(const Person& w, uint32_t id) {
 /** rain (ride_port.cpp, by the weather; owner, 24 Dec: fewer people, and those in raincoats or under umbrellas): who has no umbrella wears a coat, and many coats take a raincoat's colour */
 inline bool rainy = false; TUNE(float, RAIN_COLOUR, .85f);      // the share of the coats that do
 inline bool coated(const Person& w) { for (const Slot& s : w.wear) if ((int)s.type == W_COAT) return true; return false; }
-inline void raincoat(Dress& o, const Person& w, uint32_t id, bool paris) {
-  static const uint32_t SF[9] = {0xe3b322, 0x24406e, 0xb8322c, 0x4f6b3c, 0x2f8f94, 0x3a3f47, 0xd9692a, 0x5b88b5, 0x6c7178}, FR[9] = {0xc9ad7f, 0x22335a, 0xb79a6c, 0x3a3f47, 0x4d5a3e, 0xe0b02a, 0x7a2a39, 0x55606e, 0x2f6f7a};
-  if (unit(id, 421) > RAIN_COLOUR) return; const uint32_t h = (paris ? FR : SF)[(int)(unit(id, 422) * 8.99f)];
+inline void raincoat(Dress& o, const Person& w, uint32_t id, const std::vector<uint32_t>& colours) {
+  if (colours.empty() || unit(id, 421) > RAIN_COLOUR) return; const uint32_t h = colours[(int)(unit(id, 422) * ((float)colours.size() - .01f))];
   for (int k = 0; k < SLOTS; k++) if ((int)w.wear[k].type == W_COAT) { for (int e = 0; e < 3; e++) o.dye[k][e] = std::clamp(std::pow((h >> (16 - 8 * e) & 255) / 255.f, 2.2f), .006f, .8f); lift(o.dye[k], CLOTH_DARK); return; }      // (the outer one only)
 }
 /** what people run in: a clear, strong colour above, something quiet or matching below, light shoes */

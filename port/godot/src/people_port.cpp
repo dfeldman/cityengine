@@ -55,7 +55,7 @@ void PeopleBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
   if (gq::cfg().buskers) {
     std::vector<const geo::PackedEdge*> around;
     for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (dx || dz) if (const geo::TileData* n = m.cd->tileAt(geo::tileKeyStr(tx + dx, tz + dz))) for (const geo::PackedEdge& e : n->edges) around.push_back(&e);
-    std::vector<gpl::busk::Busk> all = gpl::busk::layerBuild(*own, around, m.region, [&](double x, double z) { return terrain.heightAt(x, z); });
+    std::vector<gpl::busk::Busk> all = gpl::busk::layerBuild(*own, around, m.cd->profile->people.buskers, [&](double x, double z) { return terrain.heightAt(x, z); });
     if (!all.empty()) {   // buskers.ts:612 clear: nothing standing where they, their case and their listeners would be (this tile's own parts; the TS rays the whole scene)
       TileRays rays(out.parts, x0, z0, x0 + T, z0 + T);
       for (const auto& b : all) { double p[5][2]; gpl::busk::clearPoints(b, p); rays.prepare(b.x, b.z, 1.2); bool ok = true; for (auto& q : p) { const double g = terrain.heightAt(q[0], q[1]), y = rays.top(q[0], q[1], g - 30, g + 30); ok = ok && !(y > g + gpl::busk::CLEAR_H); } if (ok) t->busks.push_back(b); }

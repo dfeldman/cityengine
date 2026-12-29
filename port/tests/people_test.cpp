@@ -4,6 +4,7 @@
 #include <sstream>
 #include "compare.hpp"
 #include "people.hpp"
+#include "profile/people.hpp"
 using namespace geo; using namespace geo::people;
 static long checks = 0, bad = 0; static double worst = 0;
 static void near(double a, double b, double tol, const std::string& w) { checks++; const double e = std::fabs(a - b); if (std::isfinite(e)) worst = std::max(worst, e); if (!(e <= tol) && ++bad <= 20) std::printf("  FAIL %s: %.12g want %.12g\n", w.c_str(), a, b); }
@@ -29,7 +30,7 @@ int main() {
   auto tileAt = [&](const std::string& k) -> const TileData* { auto it = tileMap.find(k); return it == tileMap.end() ? nullptr : &it->second; }; std::vector<busk::Busk> all; long tiles = 0;
   for (const Json& t : G["busk"].a) { const std::string key = t["tile"].s; const TileData* own = tileAt(key); if (!own) { near(0, 1, 0, "no tile " + key); continue; } const size_t cm = key.find(','); const int tx = std::atoi(key.c_str()), tz = std::atoi(key.c_str() + cm + 1); std::vector<const PackedEdge*> around;
     for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) if (const TileData* n = tileAt(tileKeyStr(tx + dx, tz + dz))) for (const PackedEdge& e : n->edges) around.push_back(&e);
-    const auto got = busk::layerBuild(*own, around, "paris", height); near((double)got.size(), (double)t["spots"].a.size(), 0, "buskers " + key); tiles++;
+    const auto got = busk::layerBuild(*own, around, geo::profile::People().buskers, height); near((double)got.size(), (double)t["spots"].a.size(), 0, "buskers " + key); tiles++;
     for (size_t i = 0; i < got.size() && i < t["spots"].a.size(); i++) { const auto w = nums(t["spots"].a[i]); const double v[6] = {got[i].x, got[i].y, got[i].z, got[i].yaw, (double)got[i].what, got[i].h}; for (size_t k = 0; k < 6; k++) near(v[k], w[k], 1e-7, "busker"); all.push_back(got[i]); } }
   for (size_t i = 0; i < G["layout"].a.size() && i < all.size(); i++) { const Json& w = G["layout"].a[i]; const busk::Drawn d = busk::layout(all[i], height); near(1.0 + (double)d.crowd.size(), (double)w["bodies"].a.size(), 0, "listeners"); person(d.who, nums(w["bodies"].a[0]), "musician"); for (size_t k = 0; k < d.crowd.size() && k + 1 < w["bodies"].a.size(); k++) person(d.crowd[k], nums(w["bodies"].a[k + 1]), "listener");
     const auto h = nums(w["held"].a[0]), g = nums(w["ground"].a[0]); for (size_t k = 0; k < 3; k++) near(d.held[k], h[16 + k], 1e-9, "held colour"); near(d.ground.x, g[12], 1e-3, "case x"); near(d.ground.y, g[13], 1e-3, "case y"); near(d.ground.z, g[14], 1e-3, "case z"); near(std::cos(d.ground.yaw), g[0], 1e-5, "case yaw");

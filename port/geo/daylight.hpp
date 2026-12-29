@@ -6,6 +6,7 @@
 //   src/render/photo.ts            PBR_FOG 47;   src/game.ts 500 (Settings fog off), 459-463 (OBSERVE_FOG, placeAir);   far-massing.ts 35 FAR_FOG
 // Pure math, doubles, no Godot. The game's order: setTimeOfDay -> applyCityLook -> setWeather -> (fog setting).
 #pragma once
+#include "profile/light.hpp"
 #include "tune.hpp"
 #include <cmath>
 #include <cstring>
@@ -49,40 +50,16 @@ struct State {
 inline void setTimeOfDay(State& s, TimeOfDay when) { const SkyLook& l = LOOK(when); s.d = l; s.NIGHT = l.night; }
 
 // city-looks.ts:29 CITY_LOOKS (day only; fields left out keep the base look)
-struct CityLook {
-  bool hasEl = false, hasAz = false; double sunElevationDeg = 0, sunAzimuthDeg = 0;
-  bool hasC[6] = {false, false, false, false, false, false};   // sunColour, skyColour, groundColour, fogColour, zenith, horizon
-  V3 c[6];
-  bool hasFog = false; double fogDensity = 0;
-};
-inline const CityLook* cityLook(const std::string& key) {
-  static const CityLook sf = {true, false, 58, 0, {true, true, true, true, true, true},
-    {{1.26, 1.15, 0.98}, {0.39, 0.46, 0.62}, {0.21, 0.20, 0.19}, {0.70, 0.77, 0.86}, {0.32, 0.50, 0.86}, {0.76, 0.84, 0.94}}, true, 0.0010};
-  static const CityLook paris = {true, false, 44, 0, {true, true, true, true, true, true},
-    {{1.14, 1.02, 0.84}, {0.50, 0.52, 0.58}, {0.23, 0.22, 0.20}, {0.78, 0.77, 0.78}, {0.46, 0.58, 0.80}, {0.86, 0.87, 0.90}}, true, 0.0015};
-  return key == "sf" ? &sf : key == "paris" ? &paris : nullptr;
-}
-// city-looks.ts:55  /^(sf|san-francisco)/ and /^paris/ ; "" = none
-inline std::string keyOf(const std::string& city) {
-  if (city.compare(0, 2, "sf") == 0 || city.compare(0, 13, "san-francisco") == 0) return "sf";
-  if (city.compare(0, 5, "paris") == 0) return "paris";
-  return "";
-}
-// city-looks.ts:58
-inline void applyCityLook(State& st, const std::string& city, TimeOfDay when) {
-  const std::string key = keyOf(city);
-  const CityLook* l = key.empty() ? nullptr : cityLook(key);
-  if (!l || when != TimeOfDay::day) return;
+/** the place's own look by day (profile "light"); the other hours are the same everywhere */
+inline void applyCityLook(State& st, const profile::DayLook& l, TimeOfDay when) {
+  if (!l.given || when != TimeOfDay::day) return;
   constexpr double PI = 3.141592653589793;
-  if (l->hasEl || l->hasAz) {
-    const V3 s = st.d.sun;
-    const double az = l->hasAz ? (l->sunAzimuthDeg * PI) / 180 : jsAtan2(s.z, s.x);
-    const double el = ((l->hasEl ? l->sunElevationDeg : (std::asin(-s.y / len(s)) * 180) / PI) * PI) / 180;
-    st.d.sun = {jsCos(az) * jsCos(el), -jsSin(el), jsSin(az) * jsCos(el)};
-  }
-  V3* dst[6] = {&st.d.sunColour, &st.d.skyColour, &st.d.groundColour, &st.d.fogColour, &st.d.zenith, &st.d.horizon};
-  for (int i = 0; i < 6; i++) if (l->hasC[i]) *dst[i] = l->c[i];
-  if (l->hasFog) st.d.fogDensity = l->fogDensity;
+  const double az = jsAtan2(st.d.sun.z, st.d.sun.x), el = (l.sunElevation * PI) / 180;
+  st.d.sun = {jsCos(az) * jsCos(el), -jsSin(el), jsSin(az) * jsCos(el)};
+  const auto set = [](V3& to, const std::array<double, 3>& c) { to = {c[0], c[1], c[2]}; };
+  set(st.d.sunColour, l.sun); set(st.d.skyColour, l.sky); set(st.d.groundColour, l.ground);
+  set(st.d.fogColour, l.fog); set(st.d.zenith, l.zenith); set(st.d.horizon, l.horizon);
+  st.d.fogDensity = l.fogDensity;
 }
 
 // facade-material.ts:995 flatten: pull a colour towards its own luminance, then scale it
@@ -108,10 +85,10 @@ inline void setWeather(State& st, Weather w) {
 }
 
 // the whole game.ts:493-500 sequence. fog = settings().fog (game.ts:500: off clears the air)
-inline State ride(const std::string& city, TimeOfDay when = TimeOfDay::day, Weather w = Weather::clear, bool fog = true, bool cityLook = true) {
+inline State ride(const profile::DayLook& look, TimeOfDay when = TimeOfDay::day, Weather w = Weather::clear, bool fog = true, bool cityLook = true) {
   State s;
   setTimeOfDay(s, when);
-  if (cityLook) applyCityLook(s, city, when);
+  if (cityLook) applyCityLook(s, look, when);
   setWeather(s, w);
   if (!fog) s.d.fogDensity = 0;
   return s;

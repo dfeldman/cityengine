@@ -11,7 +11,7 @@ namespace cityport {
 class CastRiders {
  public:
   using Ground = CastFleet::Ground;
-  CastRiders(godot::Node3D* parent, bool paris, int riderPick);
+  CastRiders(godot::Node3D* parent, double helmets /* share of cyclists with one */, int riderPick);
   ~CastRiders();
   bool ready() const;                                  // the cast and the machines are there
   void begin(double dt);

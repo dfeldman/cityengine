@@ -20,7 +20,6 @@ namespace {
 TUNE(double, FOOT_DOWN_S, .55); TUNE(double, FOOT_DOWN_V, .15); TUNE(double, FOOT_UP_V, .45);      // s to put a foot down or up; m/s under which it goes down, over which it comes up
 TUNE(double, STOP_LEAN, .10); TUNE(double, TURN_LEAN, .75); TUNE(double, TURN_LEAN_MOST, .30);      // rad: the bike on one foot; into a bend, as a share of what balance asks, and at most
 TUNE(double, METRES_A_TURN, 5.1); TUNE(double, COAST_SHARE, .22); TUNE(double, SIGNAL_SHARE, .05); TUNE(double, STAND_SLOPE, .045);      // m the bike goes in a turn of the cranks; how often they roll without pedalling; how often an arm is out; the slope above which some stand up
-TUNE(double, HELMETS_SF, .72); TUNE(double, HELMETS_PARIS, .34);      // cyclists with a helmet
 TUNE(double, ABREAST, .85); TUNE(double, ABREAST_LONG, 2.0);      // m: cyclists the simulation has in one place ride this far apart, once they are this close behind each other
 TUNE(double, BIKE_FAR, 60);      // m from the eye: farther bikes keep their cranks and wheels, but no pedals
 constexpr int STRIDE = 16;
@@ -50,7 +49,7 @@ static CastRiders* g_riders = nullptr;
 struct CastRiders::Impl {
   struct Pool { Ref<MultiMesh> mm; MultiMeshInstance3D* node = nullptr; PackedFloat32Array buf; int n = 0, cap = 0, shown = 0; Vector3 lo, hi; };
   struct Man { int person = -1; Dress dress; Ride r; double v = 0, yaw = 0, w = 0, slope = 0, wheel = 0, rolled = 0, lx = 0, lz = 0, ox = 0, oz = 0, down = 0, pedal = 1, side = 0; long seen = 0; bool helmet = false; float shell[3] = {}, paint[3] = {}; };
-  Node3D* parent; bool paris; int pick; std::thread worker; std::atomic<int> stage{0}; bool up = false; BikeModel bike; CastMachines mc; BikePart cap, lid; std::map<std::string, Pool> pools; Ref<ShaderMaterial> mat; std::unordered_map<long, Man> men; std::vector<int> riders, close, drivers, chairs, any, statues; double dt = 0, clock = 0; long frame = 0; Stats st; double spent = 0;
+  Node3D* parent; double helmets; int pick; std::thread worker; std::atomic<int> stage{0}; bool up = false; BikeModel bike; CastMachines mc; BikePart cap, lid; std::map<std::string, Pool> pools; Ref<ShaderMaterial> mat; std::unordered_map<long, Man> men; std::vector<int> riders, close, drivers, chairs, any, statues; double dt = 0, clock = 0; long frame = 0; Stats st; double spent = 0;
   struct Spot { int kind; double x, z, h; long id = 0; }; std::vector<Spot> spots, spotsWas;
   std::map<std::string, int> names; std::vector<Track> tracks; std::unordered_map<uint32_t, int> actors; int player = -1; bool chairTest = false; Man me; Person reach; double eyeAt[3] = {}; bool haveEye = false;
   static CastBikeFit points() { const Bicycle& b = bicycle(); return {b.bb.y, b.crank, b.pedalX, b.saddle.y, b.saddle.z, b.grip.x, b.grip.y, b.grip.z, b.wheel, b.rear, b.front}; }
@@ -72,7 +71,7 @@ struct CastRiders::Impl {
   /** somebody out of a list, not like those riding near */
   int choose(const std::vector<int>& from, uint32_t id) { int best = from[0]; float bs = 1e9f; for (int k : from) { float c = unit(id, 100u + (uint32_t)k); if (P(k).age > .65f) c += .35f; if (P(k).is('F')) c += .25f; for (auto& kv : men) if (kv.second.person == k && kv.second.seen > frame - 60) c += .6f; if (c < bs) bs = c, best = k; } return best; }
   Man& man(long key, const std::vector<int>& from, double x, double z, double yaw) {
-    Man& m = men[key]; if (m.person >= 0 && m.seen >= frame - 120) return m; m = Man(); const uint32_t id = (uint32_t)key * 2654435761u ^ 0x51f15e5u; m.person = choose(from, id); m.dress = geo::cast::dress(P(m.person), id); m.lx = x; m.lz = z; m.yaw = yaw; m.r.crank = unit(id, 74) * 6.28f; m.helmet = unit(id, 73) < (paris ? HELMETS_PARIS : HELMETS_SF) && !hooded(P(m.person)); for (auto& s : P(m.person).wear) if (s.type == W_HAT) m.helmet = false; std::memcpy(m.shell, SHELLS[(int)(unit(id, 72) * 6.99f)], 12); std::memcpy(m.paint, FRAMES_[(int)(unit(id, 71) * 9.99f)], 12); m.seen = 0; return m;
+    Man& m = men[key]; if (m.person >= 0 && m.seen >= frame - 120) return m; m = Man(); const uint32_t id = (uint32_t)key * 2654435761u ^ 0x51f15e5u; m.person = choose(from, id); m.dress = geo::cast::dress(P(m.person), id); m.lx = x; m.lz = z; m.yaw = yaw; m.r.crank = unit(id, 74) * 6.28f; m.helmet = unit(id, 73) < helmets && !hooded(P(m.person)); for (auto& s : P(m.person).wear) if (s.type == W_HAT) m.helmet = false; std::memcpy(m.shell, SHELLS[(int)(unit(id, 72) * 6.99f)], 12); std::memcpy(m.paint, FRAMES_[(int)(unit(id, 71) * 9.99f)], 12); m.seen = 0; return m;
   }
   // the head's own turn on top of a pose: a helmet on it
   static std::string carryName(int c, bool far) { return "carry" + std::to_string(c) + (far ? "far" : ""); }
@@ -98,7 +97,7 @@ struct CastRiders::Impl {
     if (pedals) for (int i : {5, 6}) put(i == 5 ? "pedalL" : "pedalR", S * cr * Transform3D(Basis(X, -m.r.crank), node(i)), m.paint);
   }
 };
-CastRiders::CastRiders(Node3D* parent, bool paris, int pick) : I(new Impl) { Impl* m = I.get(); m->parent = parent; m->paris = paris; m->pick = pick; g_riders = this; m->worker = std::thread([m] { m->bike = castBike(Impl::points(), 1, false); m->mc = castMachines(PRAM_Y, PRAM_Z, Chair().plateZ); m->cap = helmet(false); m->lid = helmet(true); m->stage = 1; }); }
+CastRiders::CastRiders(Node3D* parent, double helmets, int pick) : I(new Impl) { Impl* m = I.get(); m->parent = parent; m->helmets = helmets; m->pick = pick; g_riders = this; m->worker = std::thread([m] { m->bike = castBike(Impl::points(), 1, false); m->mc = castMachines(PRAM_Y, PRAM_Z, Chair().plateZ); m->cap = helmet(false); m->lid = helmet(true); m->stage = 1; }); }
 CastRiders::~CastRiders() { if (g_riders == this) g_riders = nullptr; if (I->worker.joinable()) I->worker.join(); }
 bool CastRiders::ready() const { return I->up; }
 CastRiders* CastRiders::now() { return g_riders && g_riders->I->up && CastFleet::now() ? g_riders : nullptr; }

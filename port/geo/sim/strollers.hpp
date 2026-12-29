@@ -1,4 +1,5 @@
 #pragma once
+#include "../profile/people.hpp"
 // strollers.hpp — the people on foot as bodies: each follows its walker of the crowd (sim/crowd.hpp decides where the streets and pavements are, who goes with whom, who gives way) the way a person would:
 // at a pace of their own, turning in an arc, slowing before a stop, setting their feet down and leaving them there. Also what people do besides walking: look in a window or at a phone, wait at the kerb
 // for a car, talk, look at each other, and stumble or jump aside for the rider. Nothing here draws. direct() steers the crowd only through a walker's speed and place across the pavement.
@@ -58,7 +59,7 @@ struct Stroller {
 
 class Strollers {
  public:
-  std::function<void(const Shove&)> onShove; long shoves = 0, dodges = 0; double msStep = 0; bool paris = false, schoolBags = false;      // (a weekday in Paris)
+  std::function<void(const Shove&)> onShove; long shoves = 0, dodges = 0; double msStep = 0; bool schoolBags = false; profile::People folk;      // (a weekday in Paris)
   Strollers(const cast::Cast& cast, const RideGraph& graph) : C(cast), g(graph) {
     for (size_t i = 0; i < C.clips.size(); i++) { const auto& c = C.clips[i]; if (c.kind == cast::WALK) (c.name.rfind("old", 0) == 0 ? olds : c.name.rfind("slow", 0) == 0 ? slow : c.stride / c.secs > 1.15f ? fast : plain).push_back((int)i); if (c.kind == cast::STAND) stands.push_back((int)i); if (c.kind == cast::TALK) talkClip = (int)i; if (c.kind == cast::RUN) { if (c.name.rfind("run", 0) == 0) runs.push_back((int)i); else jog = (int)i; } }
     std::sort(fast.begin(), fast.end(), [&](int a, int b) { return C.clips[a].stride / C.clips[a].secs < C.clips[b].stride / C.clips[b].secs; });
@@ -161,13 +162,13 @@ class Strollers {
     s.child = w.leader || w.kind != WalkerKind::Run ? L != leads.end() && L->second.family && w.id >= L->second.kidFrom : w.height < .8; if (C.kids >= C.sport) s.child = false;      // (at a playground the game says who is small)
     if (s.child) { const float u = cast::unit(id, 211); s.years = 4 + 9 * u; s.nextSkip = now + 3 + stroll::SKIP_EVERY_HI * cast::unit(id, 212); }
     // who: nobody like the people round about
-    const bool wet = cast::rainy && !s.runs && !s.child, under = wet && w.edgeId >= 0 && cast::isOpen(cast::carries(id, paris, false, w.dog || (L != leads.end() && L->second.family)));
+    const bool wet = cast::rainy && !s.runs && !s.child, under = wet && w.edgeId >= 0 && cast::isOpen(cast::carries(id, folk.carry, false, w.dog || (L != leads.end() && L->second.family)));
     int best = 0; float bs = 1e9f; const bool bag = s.child && schoolBags && !s.runs && s.years > 5.5f && cast::unit(id, 213) < stroll::BAG_SHARE; const bool kit = s.runs && !s.child && C.sport < (int)C.people.size(); for (int k = s.child ? C.kids : kit ? C.sport : 0; k < (s.child ? C.sport : kit ? (int)C.people.size() : C.town); k++) { const auto& P = C.people[k]; float c = cast::unit(id, 100 + (uint32_t)k); if (cast::leftOut(P, k)) c += 50; if (wet && !cast::coated(P)) c += under ? stroll::WET_UNDER : stroll::WET_BARE; if (s.child) c += (P.is('R') != bag ? 9.f : 0.f) + (P.is('U') ? 9.f : 0.f); else if (old) c += P.age > .65f ? 0 : 6; else if (P.age > .65f) c += .7f; if (s.runs && !s.child && !kit) c += (P.is('S') && P.name != "black_simple_outfit" && P.name.rfind("short-sleeved", 0) != 0 && P.name.rfind("navy_blue_casual", 0) != 0 && P.name.rfind("distressed", 0) != 0 /* (their sleeves hang torn, or the trousers are wide) */ ? 0 : 9) + ((int)P.wear[0].type == cast::W_COAT ? 6 : 0) + ((int)P.wear[1].type == cast::W_DENIM ? .3f : 0); if (s.cruise > 1.4f && !s.runs && !s.child) c += P.is('F') || P.is('C') ? 0 : .3f;
       for (auto& kv : live) { const Stroller& o = kv.second; if (o.person != k || &o == &s || o.seen < frame - 60) continue; const double d = std::hypot(o.x - w.at.x, o.z - w.at.z); if (d < 45) c += 1.6f * (float)(1 - d / 60); } if (c < bs) bs = c, best = k; }
-    s.person = best; const auto& P = C.people[best]; s.dress = cast::dress(P, id); if (cast::rainy) cast::raincoat(s.dress, P, id, paris); if (s.runs) cast::sporty(s.dress, P, id); s.size = .965f + .075f * cast::unit(id, 71); s.head = 1; if (s.child) cast::childShape(P, s.years, (cast::unit(id, 71) - .5f) * .06f, s.size, s.head); s.stand = stands[(size_t)(cast::unit(id, 72) * stands.size())]; s.idle = cast::unit(id, 73); s.phase = cast::unit(id, 74); s.lean = (cast::unit(id, 75) - .5f) * .07f;
+    s.person = best; const auto& P = C.people[best]; s.dress = cast::dress(P, id); if (cast::rainy) cast::raincoat(s.dress, P, id, folk.raincoats); if (s.runs) cast::sporty(s.dress, P, id); s.size = .965f + .075f * cast::unit(id, 71); s.head = 1; if (s.child) cast::childShape(P, s.years, (cast::unit(id, 71) - .5f) * .06f, s.size, s.head); s.stand = stands[(size_t)(cast::unit(id, 72) * stands.size())]; s.idle = cast::unit(id, 73); s.phase = cast::unit(id, 74); s.lean = (cast::unit(id, 75) - .5f) * .07f;
     if (s.runs) { s.walkA = s.walkB = runs.empty() ? jog : runs[(size_t)(cast::unit(id, 81) * runs.size())]; } else { auto one = [&](const std::vector<int>& v, uint32_t salt) { return v[(size_t)(cast::unit(id, salt) * v.size())]; }; auto pace = [&](int c) { return C.clips[c].stride / C.clips[c].secs * P.scale * s.size; }; const float v = s.cruise / 1.08f;
       if (old) { s.walkA = one(slow, 81); s.walkB = one(olds, 82); s.mixW = .22f + .22f * cast::unit(id, 83); } else { s.walkA = v < pace(plain[0]) * .82f ? one(slow, 81) : one(plain, 81); int b = fast[0]; for (int c : fast) if (pace(c) < v * 1.35f) b = c; if (v < pace(s.walkA)) { s.walkB = one(plain, 82); s.mixW = .6f * cast::unit(id, 83); } else { s.walkB = b; s.mixW = std::clamp((v - pace(s.walkA)) / std::max(.05f, pace(b) - pace(s.walkA)), 0.f, 1.f); } } }
-    if (!s.child && !s.runs && w.edgeId >= 0) s.carry = cast::carries(id, paris, P.male > .5f, w.dog || (L != leads.end() && L->second.family));
+    if (!s.child && !s.runs && w.edgeId >= 0) s.carry = cast::carries(id, folk.carry, P.male > .5f, w.dog || (L != leads.end() && L->second.family));
     s.x = w.at.x; s.z = w.at.z; s.yaw = s.face = (float)w.heading; s.v = (float)w.speed; s.simV = s.v; s.last = w.at;
   }
   void shove(Stroller& s, bool hit, double speed, int side, double fx, double fz) {

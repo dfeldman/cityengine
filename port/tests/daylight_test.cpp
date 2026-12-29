@@ -1,12 +1,18 @@
 // render/facade-material.ts setTimeOfDay/setWeather, city-looks.ts applyCityLook, sky.ts dome uniforms against golden/out/daylight.jsonl (npx vite-node port/golden/daylight.ts)
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/daylight_test.cpp -o port/build/daylight_test && port/build/daylight_test
 #include "daylight.hpp"
+#include "profile/profile.hpp"
 #include "compare.hpp"
 #include <cstdio>
 
 using namespace geo;
 using namespace geo::daylight;
 
+/** the goldens name cities, also ones that are only a name */
+static geo::profile::DayLook lookOf(const std::string& city) {
+  const char* of = city.rfind("sf", 0) == 0 || city.rfind("san-francisco", 0) == 0 ? "san-francisco" : city.rfind("paris", 0) == 0 ? "paris-centre" : nullptr;
+  return of ? geo::profile::load(".", of)->light.day : geo::profile::DayLook();
+}
 int main() {
   std::ifstream f("port/golden/out/daylight.jsonl");
   if (!f) { std::printf("no golden port/golden/out/daylight.jsonl\n"); return 2; }
@@ -27,7 +33,7 @@ int main() {
     const Json j = Json::parse(line);
     rows++;
     const std::string row = j["city"].s + "/" + j["hour"].s + "/" + j["weather"].s + (j["fog"].b ? "" : "/nofog");
-    const State s = ride(j["city"].s, (TimeOfDay)name(j["hour"].s, H, 4), (Weather)name(j["weather"].s, W, 3), j["fog"].b);
+    const State s = ride(lookOf(j["city"].s), (TimeOfDay)name(j["hour"].s, H, 4), (Weather)name(j["weather"].s, W, 3), j["fog"].b);
     const Dome d = dome(s);
     auto v3 = [&](const char* k, const V3& v) { cmp(j[k][0].n, v.x, k, row); cmp(j[k][1].n, v.y, k, row); cmp(j[k][2].n, v.z, k, row); };
     v3("sun", s.d.sun); v3("sunColour", s.d.sunColour); v3("skyColour", s.d.skyColour); v3("groundColour", s.d.groundColour);

@@ -19,7 +19,7 @@ int main() {
     ok(w < 1e-12, c["name"].s + " worst " + std::to_string(w));
   }
   for (const Json& s : G["specs"].a) { Json want = s["spec"]; const std::string a = specToJson(beachSpec(s["seed"].n)).dump(), b = specToJson(normalizeSpec(&want)).dump(); ok(a == b, "beachSpec " + std::to_string((long)s["seed"].n) + "\n   " + a.substr(0, 300) + "\n   " + b.substr(0, 300)); }
-  wardrobeFor("paris");
+  wardrobeFor("layers");
   for (int i = 0; i < 4; i++) {
     const double seed = (double)(int32_t)(0xa54ff53au ^ (uint32_t)((uint64_t)(i + 1) * 0x9e3779b9ull)); const AvatarGeometry g = buildAvatarGeometry(cityClothes(randomSpec(seed), seed, 4 + i), Quality::Low); const std::string id = " body " + std::to_string(i);
     { AvatarRig av(g.rig); HandleHold h; double worst = 0; int n = 0;

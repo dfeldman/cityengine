@@ -39,7 +39,7 @@ int main(int argc, char** argv) {
   opt.carFree = [](const RideEdge& e) { return std::fmod((double)e.id, 53.0) == 0; };
   opt.closed = [](const RideEdge& e) { return std::fmod((double)e.id, 61.0) == 7; };
   opt.edgeFactor = [](const RideEdge& e) { return std::fmod((double)e.id, 7.0) == 0 ? 0.5 : 1.0; };
-  opt.twoWheelers = SHARES_SF;
+  opt.twoWheelers = SHARES_FEW;
   Traffic traffic(g, TRAFFIC_dense, opt);
   Crowd crowd(g, CROWD_busy); crowd.G.runSpread = 0;   // (the old game's paces, to compare with it)
   std::vector<const RideEdge*> cand;

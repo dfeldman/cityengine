@@ -5,6 +5,7 @@
 // Threads: the rider (main thread) and the tile builder (one worker) each own a CityData, so Terrain's / StreetGrade's mutable height caches are never
 // shared. The worker turns a tile into packed arrays (no RenderingServer calls); the main thread makes the ArrayMeshes, a few ms per frame at most.
 #pragma once
+namespace geo { struct Profile; }
 #include <functional>
 #include <atomic>
 #include <cmath>
@@ -75,7 +76,7 @@ class RidePort : public Node3D {
   void observe(bool on, double x = 0, double z = 0, bool air = false); bool observing() const { return obsOn; }
   void observeAhead(double x, double z) { leadX = x; leadZ = z; }   // flying: the streets are asked for round here, further on in the flight's direction (observe() puts it back)
   void banner(const std::string& title, const std::string& sub, double ms = 0);   // hud.banner; ms 0 = the usual time
-  double ground(double x, double z) const; std::string region() const;
+  double ground(double x, double z) const; std::string region() const; const geo::Profile& profile() const;
   std::function<void(const std::string&)> onNote;         // hud.note: the shell shows it
   bool go_to_xz(double x, double z, double face = NAN);   // game.ts __jump: the street nearest that point; the delivery under way is forfeit. face: a heading, the nearer of the street's two ways. False: no street
   void clear_route();

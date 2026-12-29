@@ -469,7 +469,7 @@ inline const std::vector<Preset>& PRESETS() {
 // cityengine src/render/crowd-baked.ts 1062-1133: the crowd's wardrobes and cityClothes
 
 struct CityWardrobe { std::vector<std::string> topsF, topsM, bottomsF, bottomsM, athleticTops, athleticBottoms, dresses; };
-inline const CityWardrobe& CITY_WARDROBE() {  // crowd-baked.ts:1063
+inline const CityWardrobe& EVERYDAY_WARDROBE() {  // crowd-baked.ts:1063
   static const CityWardrobe w = {
       {"joepal_crude_t-shirt_female", "joepal_crude_t-shirt_female", "joepal_crude_t-shirt_female", "joepal_crude_t-shirt_female", "joepal_crude_t-shirt_female",
        "mindfront_knitted_sweater_01", "mindfront_knitted_sweater_02", "elvs_hooded_sweat_jacket1", "janexx_old_female_sweater", "punkduck_lace_up_blouse"},
@@ -482,9 +482,9 @@ inline const CityWardrobe& CITY_WARDROBE() {  // crowd-baked.ts:1063
       {"toigo_shift_dress", "mindfront_f_dress_11", "mindfront_f_dress_02", "elvs_halter_dress_knee_length", "toigo_camisole_dress_with_full_skirt", "aethelraed_flapper_dress", "toigo_halter_dress_knee_length"}};
   return w;
 }
-inline const CityWardrobe& PARIS_WARDROBE() {  // crowd-baked.ts:1087  {...CITY_WARDROBE, topsF, topsM}
+inline const CityWardrobe& LAYERS_WARDROBE() {  // crowd-baked.ts:1087  {...EVERYDAY_WARDROBE, topsF, topsM}
   static const CityWardrobe w = [] {
-    CityWardrobe p = CITY_WARDROBE();
+    CityWardrobe p = EVERYDAY_WARDROBE();
     p.topsF = {"mindfront_knitted_sweater_01", "mindfront_knitted_sweater_02", "mindfront_knitted_sweater_01", "mindfront_cardigan_long_open_front", "mindfront_cardigan_long_open_front",
                "punkduck_winter_coat", "punkduck_winter_coat", "punkduck_winter_coat", "punkduck_lace_up_blouse", "janexx_old_female_sweater", "ews_striped_shirt", "joepal_crude_t-shirt_female"};
     p.topsM = {"mindfront_knitted_sweater_01", "mindfront_knitted_sweater_02", "toigo_fisherman_sweater", "namuhekam_male_polo_shirt", "punkduck_winter_coat", "punkduck_winter_coat",
@@ -494,11 +494,11 @@ inline const CityWardrobe& PARIS_WARDROBE() {  // crowd-baked.ts:1087  {...CITY_
   return w;
 }
 struct CityClothesState {  // crowd-baked.ts:1103,1107  `let wardrobe`, `let women`
-  const CityWardrobe* wardrobe = &CITY_WARDROBE();
+  const CityWardrobe* wardrobe = &EVERYDAY_WARDROBE();
   int women = 0;
 };
 inline CityClothesState& cityClothesState() { static CityClothesState s; return s; }
-inline void wardrobeFor(const std::string& region) { cityClothesState().wardrobe = region == "paris" ? &PARIS_WARDROBE() : &CITY_WARDROBE(); }  // crowd-baked.ts:1104
+inline void wardrobeFor(const std::string& key) { cityClothesState().wardrobe = key == "layers" ? &LAYERS_WARDROBE() : &EVERYDAY_WARDROBE(); }  // crowd-baked.ts:1104
 
 // crowd-baked.ts:1109  cityClothes(spec, seed, index)
 inline AvatarSpec cityClothes(const AvatarSpec& spec, double seed, int index) {

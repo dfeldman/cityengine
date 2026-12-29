@@ -6,6 +6,7 @@
 #include <fstream>
 #include "compare.hpp"
 #include "dogs.hpp"
+#include "profile/profile.hpp"
 
 using namespace geo;
 namespace dg = geo::dogs;
@@ -20,7 +21,8 @@ int main(int argc, char** argv) {
   long checks = 0, bad = 0, breeds = 0, frames = 0;
   auto fail = [&](const std::string& where, const std::string& d) { bad++; if (bad <= 14) std::printf("  FAIL %s: %s\n", where.c_str(), d.c_str()); };
   auto cmp = [&](const std::string& where, const Json& want, const Json& got, double eps = 1e-9) { checks++; const std::string d = jsonDiff(want, got, eps); if (!d.empty()) fail(where, d); };
-  dg::DogWalks walks("paris");
+  const std::map<std::string, double> west = geo::profile::load(".", "san-francisco")->people.dogs;   // the goldens hold both cities' weights
+  dg::DogWalks walks(geo::profile::load(".", "paris-centre")->people.dogs);
   for (size_t i = 0; i < walks.breeds().size(); i++) walks.setGeometryReady(i);
   std::vector<dg::WalkerIn> ws;
   dg::GroundFn terrain{[](double x, double) { return 1.5 + 0.4 * jsSin(x * 0.07); }, [](double, double z) { return 2 + 0.3 * jsCos(z * 0.05); }};
@@ -35,7 +37,7 @@ int main(int argc, char** argv) {
       std::vector<double> sp = {b->spec.seed};
       for (const dg::ParamInfo& q : dg::PARAMS()) sp.push_back(b->spec.*(q.m));
       cmp(g["name"].s + ".spec", g["spec"], numArr(sp));
-      cmp(g["name"].s + ".w", g["w"], numArr({b->weights[0], b->weights[1]}));
+      cmp(g["name"].s + ".w", g["w"], numArr({b->weight, west.count(b->name) ? west.at(b->name) : west.at("mutt")}));
       size_t k = 0;
       for (const dg::BoneInfo& bi : b->bones) {
         if (bi.name.compare(0, 3, "ear") == 0) continue;

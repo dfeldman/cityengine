@@ -2,6 +2,8 @@
 // variable alone, so the default written in the struct holds. Every parse function of the profile is a list of these.
 #pragma once
 #include <array>
+#include <cstdint>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>

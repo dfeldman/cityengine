@@ -45,12 +45,7 @@ TUNE(double, SPACING, 18);          // :61
 TUNE(double, HOT_SPACING, 10);      // :62
 TUNE(double, HOT_STEP, 1.5);        // :64
 TUNE(double, ROAD_CLEAR, 2.5);      // :66
-// :68 WEIGHTS by region, in ACTS order
-inline const double* weightsOf(const std::string& region) {
-  static const double paris[NACTS] = {3, 2, 1, 3, 0, 1};
-  static const double sf[NACTS] = {1, 3, 0.5, 3, 0, 1.5};
-  return region == "san-francisco" ? sf : paris;   // WEIGHTS[region] ?? WEIGHTS.paris
-}
+using Weights = std::array<double, NACTS>;   // how common each act is, in ACTS order (profile people.acts)
 // :73 CROWD (min, max) per act; :74 the arc
 inline const double CROWD[NACTS][2] = {{2, 5}, {3, 7}, {0, 2}, {1, 4}, {1, 4}, {3, 7}};
 TUNE(double, CROWD_R0, 3.2); TUNE(double, CROWD_R1, 4.6); TUNE(double, CROWD_ARC, 1.1);
@@ -274,7 +269,7 @@ inline double openYaw(const Ground& g, double x, double z, double seed) {
 }
 
 // :600 A paved piece's generic act spots (hashed on the spots themselves)
-inline std::vector<Spot> squareSpots(const Ring& ring, const Ground& g, const std::string& region, const HeightFn& heightAt, const std::vector<Spot>& taken) {
+inline std::vector<Spot> squareSpots(const Ring& ring, const Ground& g, const Weights& weights, const HeightFn& heightAt, const std::vector<Spot>& taken) {
   double area = 0, cx = 0, cz = 0;
   for (size_t i = 0; i < ring.size(); i++) {
     const XZ& a = ring[i]; const XZ& b = ring[(i + 1) % ring.size()];
@@ -290,7 +285,6 @@ inline std::vector<Spot> squareSpots(const Ring& ring, const Ground& g, const st
   if (!want) return {};
   double x0 = INFINITY, z0 = INFINITY, x1 = -INFINITY, z1 = -INFINITY;
   for (const XZ& p : ring) { x0 = jsMin(x0, p.x); z0 = jsMin(z0, p.z); x1 = jsMax(x1, p.x); z1 = jsMax(z1, p.z); }
-  const double* weights = weightsOf(region);
   double total = 0; for (int a = 0; a < NACTS; a++) total += weights[a];
   std::vector<Spot> out;
   struct Cand { double x, z, h; };
@@ -353,7 +347,7 @@ inline Around aroundOf(const TileMap& tiles, const Near& near) {
   return a;
 }
 struct Rect { double x0, z0, x1, z1; };
-inline std::vector<Spot> layerBuild(const Near& near, const Around& around, const Rect& rect, const std::vector<Hot>& hot, const std::string& region, const HeightFn& heightAt) {
+inline std::vector<Spot> layerBuild(const Near& near, const Around& around, const Rect& rect, const std::vector<Hot>& hot, const Weights& weights, const HeightFn& heightAt) {
   const Ground g = groundOf(around.edges, around.areas, around.buildings);
   std::vector<Spot> spots;
   for (const Hot& h : hot) {
@@ -371,7 +365,7 @@ inline std::vector<Spot> layerBuild(const Near& near, const Around& around, cons
   }
   for (const TileArea& a : near.tile->areas) {
     if (a.kind != "paved" || a.parking) continue;
-    const std::vector<Spot> ss = squareSpots(unpackPoints(a.ring), g, region, heightAt, spots);
+    const std::vector<Spot> ss = squareSpots(unpackPoints(a.ring), g, weights, heightAt, spots);
     spots.insert(spots.end(), ss.begin(), ss.end());
   }
   return spots;

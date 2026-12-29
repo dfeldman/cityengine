@@ -59,7 +59,7 @@ struct DogsPort::Impl {
   };
   struct Meshed { size_t breed; std::shared_ptr<gd::DogGeometry> g; };
   Node3D* parent = nullptr;
-  bool paris = false, on = true;
+  bool on = true;
   std::unique_ptr<gd::DogWalks> walks;
   std::vector<gd::WalkerIn> in;
   std::vector<Ref<ArrayMesh>> meshes;          // by breed index
@@ -80,7 +80,7 @@ struct DogsPort::Impl {
     // (the specs are copied: the worker never touches `walks`, whose breeds the main thread edits)
     std::vector<std::pair<size_t, gd::DogSpec>> jobs;
     std::vector<double> w;
-    for (size_t i = 0; i < walks->breeds().size(); i++) { jobs.push_back({i, walks->breeds()[i]->spec}); w.push_back(walks->breeds()[i]->weights[paris ? 0 : 1]); }
+    for (size_t i = 0; i < walks->breeds().size(); i++) { jobs.push_back({i, walks->breeds()[i]->spec}); w.push_back(walks->breeds()[i]->weight); }
     std::vector<size_t> order(jobs.size());
     for (size_t i = 0; i < order.size(); i++) order[i] = i;
     std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return w[a] > w[b]; });   // dog-walks.ts: the commonest here first
@@ -233,13 +233,13 @@ struct DogsPort::Impl {
   }
 };
 
-DogsPort::DogsPort(Node3D* parent, bool paris) : I(new Impl) {
+DogsPort::DogsPort(Node3D* parent, const std::map<std::string, double>& breeds) : I(new Impl) {
   Impl& m = *I;
-  m.parent = parent; m.paris = paris;
+  m.parent = parent; 
   const char* e = std::getenv("GP_NODOGS");
   m.on = gq::cfg().dogs && !(e && *e && std::string(e) != "0");
   if (!m.on) return;
-  m.walks.reset(new gd::DogWalks(paris ? "paris" : "san-francisco"));
+  m.walks.reset(new gd::DogWalks(breeds));
   m.walks->maxDogs = gq::cfg().dogMax;
   m.meshes.resize(m.walks->breeds().size());
   m.dogMat.instantiate(); m.dogMat->set_flag(BaseMaterial3D::FLAG_ALBEDO_FROM_VERTEX_COLOR, true); m.dogMat->set_roughness(0.9f); m.dogMat->set_specular(0.15f);

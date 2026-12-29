@@ -7,5 +7,8 @@
   "box": {"x0": -19000, "x1": 10300, "z0": -7900, "z1": 4175},
   "region": "paris",
   "language": "fr",
-  "timeZone": "Europe/Paris"
+  "timeZone": "Europe/Paris",
+  "profile": {
+    "bike": {"frame": "#2c6e57", "guard": "#e9e2cf", "letters": "#f1ead8", "basket": "#4a4d50", "name": "LUTÈCE", "number": "4 217"}
+  }
 }

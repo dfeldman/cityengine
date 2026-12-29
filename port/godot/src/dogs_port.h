@@ -18,7 +18,7 @@ bool nearestDog(NearDog& o);
 class DogsPort {
  public:
   struct Impl;
-  DogsPort(godot::Node3D* parent, bool paris);
+  DogsPort(godot::Node3D* parent, const std::map<std::string, double>& breeds);
   ~DogsPort();
   // a walker the crowd drew as a body this frame (CrowdFleet::draw): kept if it has a dog; `groundY` as CrowdFleet::draw's (the dog's feet are at the walker's)
   void add(const geo::sim::Walker& w, double groundY);

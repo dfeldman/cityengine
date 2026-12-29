@@ -4,6 +4,7 @@
 // one shared wheel MultiMesh. Cars beyond FAR_M are not drawn here: draw() returns false and the caller draws its box stand-in (as the TS's `far` draw).
 // Skipped: two-wheelers (still boxes).
 #pragma once
+#include "profile/profile.hpp"
 #include <memory>
 #include <godot_cpp/classes/node3d.hpp>
 #include "carkit.hpp"
@@ -18,7 +19,7 @@ namespace cityport {
 class CarFleet {
  public:
   struct Impl;
-  CarFleet(godot::Node3D* parent, bool paris);
+  CarFleet(godot::Node3D* parent, geo::ProfilePtr place);
   ~CarFleet();
   // one frame: `cam` is the camera in the TS frame (x, y, z); `have` false puts every car near
   void begin(double dt, double camX, double camZ, bool have);

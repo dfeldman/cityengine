@@ -9,6 +9,7 @@
 #include <fstream>
 #include "compare.hpp"
 #include "street_entertainers.hpp"
+#include "profile/profile.hpp"
 #include "street_entertainers_clips.hpp"
 
 using namespace geo;
@@ -30,6 +31,7 @@ static int spotsTest(const std::string& city) {
   }
   const std::string region = index["region"].type == Json::Str ? index["region"].s : "paris";
   const Projection proj({index["origin"]["lat"].n, index["origin"]["lon"].n});
+  const se::Weights acts = profile::load(".", region == "san-francisco" ? "san-francisco" : "paris-centre")->people.acts;
   const std::vector<se::Hot> hot = se::hotsFor(region, proj);
   std::ifstream gf(std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/street-entertainers-spots-" + city + ".jsonl");
   if (!gf) { std::printf("FAIL no golden\n"); return 1; }
@@ -46,7 +48,7 @@ static int spotsTest(const std::string& city) {
     const auto [txd, tzd] = keyTile(k);
     const se::Rect rect = {txd * 200, tzd * 200, (txd + 1) * 200, (tzd + 1) * 200};
     const se::Around ar = se::aroundOf(tiles, near);
-    const std::vector<se::Spot> spots = se::layerBuild(near, ar, rect, hot, region, HEIGHT);
+    const std::vector<se::Spot> spots = se::layerBuild(near, ar, rect, hot, acts, HEIGHT);
     tilesN++; nspots += (long)spots.size();
     Json sj = Json::array();
     for (const se::Spot& s : spots) {

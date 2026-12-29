@@ -30,7 +30,7 @@ int main(int argc, char** argv) {
   ride::RiderFrame frame(rides, nav);
   std::set<double> lit;  // stand-in for city.lit (a tile build's lightsIn): every third node, only to exercise the lights
   sim::Signals signals(map, [&](ride::Id id) { return id % 3 == 0; });
-  sim::TrafficOptions topt; topt.signals = &signals; topt.twoWheelers = sim::SHARES_PARIS;
+  sim::TrafficOptions topt; topt.signals = &signals; topt.twoWheelers = sim::SHARES_MANY;
   sim::Traffic traffic(map, sim::TRAFFIC_dense, topt);
   sim::Crowd crowd(map, sim::CROWD_busy);
   game::World w;

@@ -120,7 +120,7 @@ inline bool segmentHits(const Box& b, double ax, double az, double bx, double bz
 // ---- two-wheelers.ts
 enum class TwoWheel { None = -1, Kick = 0, Vespa, Moto, Cruiser };
 struct TwoWheelShares { double v[4]; };
-constexpr TwoWheelShares SHARES_SF{{3, 2, 1.5, 1.5}}, SHARES_PARIS{{3, 6, 2.2, 0.8}}, SHARES_NONE{{0, 0, 0, 0}};
+constexpr TwoWheelShares SHARES_FEW{{3, 2, 1.5, 1.5}}, SHARES_MANY{{3, 6, 2.2, 0.8}}, SHARES_NONE{{0, 0, 0, 0}};
 constexpr Size TWO_SIZE[4] = {{1.2, 0.6}, {1.9, 0.75}, {2.1, 0.8}, {2.6, 1.0}};
 constexpr double TWO_CRUISE[4][2] = {{3.6, 1.2}, {5, 2.5}, {5.5, 2.5}, {5, 2.5}};
 inline TwoWheel twoWheelOf(double id, const TwoWheelShares& sh) {

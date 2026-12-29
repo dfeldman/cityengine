@@ -54,7 +54,7 @@ int main() {
   cmpSpec(randomSpec(4000000000.0), "random4e9");
   for (auto& p : PRESETS()) cmpSpec(p.spec, "preset " + p.id);
   for (const char* region : {"city", "paris"}) {
-    wardrobeFor(region);
+    wardrobeFor(region == "paris" ? "layers" : "everyday");
     for (int s = 1; s <= 8; s++) for (int idx : {0, 1, 2, 11, -1}) cmpSpec(cityClothes(randomSpec(s), s, idx), std::string("city ") + region + " " + std::to_string(s) + "/" + std::to_string(idx));
   }
   std::printf("specs: %zu compared, %ld mismatches so far\n", si, bad);
@@ -85,7 +85,7 @@ int main() {
     Quality q = g["q"].str() == "low" ? Quality::Low : g["q"].str() == "medium" ? Quality::Medium : Quality::High;
     AvatarSpec spec;
     if (tag.rfind("random", 0) == 0) spec = randomSpec(std::atof(tag.c_str() + 6));
-    else { wardrobeFor("paris"); int s = std::atoi(tag.c_str() + 5); spec = cityClothes(randomSpec(s), s, s); }
+    else { wardrobeFor("layers"); int s = std::atoi(tag.c_str() + 5); spec = cityClothes(randomSpec(s), s, s); }
     run(spec, q, g);
     std::printf("  %s done (bad so far %ld)\n", (tag + "/" + g["q"].str()).c_str(), bad);
     std::fflush(stdout);

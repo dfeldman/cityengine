@@ -6,12 +6,13 @@
 #include <functional>
 #include <string>
 #include "cast_riding.hpp"
+#include "profile/people.hpp"
 namespace geo::citybike {
 using cast::Vec; using cast::cross; using cast::dot; using cast::norm; using cast::len;
 enum Mat { PAINT = 1, TYRE, ALLOY, STEEL, GRIP, SADDLE, PLASTIC, LETTER, REFLECTOR, LAMP, TAIL, CHAIN, WIRE, SCREEN, GAP };
 struct Part { std::vector<float> pos, nor, col, uv; std::vector<uint32_t> idx; };      // col: the material / 255, then its colour (display values)
 struct Look { uint32_t frame, guard, letters, basket; std::string name, number, unit; };
-inline Look look(bool paris) { return paris ? Look{0x2c6e57, 0xe9e2cf, 0xf1ead8, 0x4a4d50, "LUTÈCE", "4 217", "KM/H"} : Look{0xb8452c, 0x2f3338, 0xf3eee2, 0x55585b, "KARL", "1 906", "MPH"}; }
+inline Look look(const profile::Bike& b, bool imperial) { return {b.frame, b.guard, b.letters, b.basket, b.name, b.number, imperial ? "MPH" : "KM/H"}; }
 inline const Vec AXIS = cast::norm(Vec{0, .9407f, -.3393f}), FOOT{0, .3247f, .5577f};      // the steering axis, and where it passes the front hub
 inline Vec onAxis(float t) { return FOOT + AXIS * t; }
 inline const Vec LAMP_AT{0, .770f, .672f}, TAIL_AT{0, .515f, -.742f};

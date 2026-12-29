@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 // cast_carry.hpp — what grown-up walkers carry: which one has what, where it hangs on his body, the arm that carries it, and the things' own small meshes.
 // Rigid, one mesh a kind, drawn by CastRiders::carry (godot/src/cast_riders.cpp); only the straps are cut to each body. Body frame as cast.hpp: +z ahead, y up, metres.
 #include "cast_riding.hpp"
@@ -8,12 +9,11 @@ inline bool isOpen(int c) { return c >= OPENED && c < CARRIES; }
 TUNE(float, UP_GOLF, .15f); TUNE(float, UP_RIM, .17f); TUNE(float, UP_DOME, .12f); TUNE(float, UP_RAINBOW, .06f);      // the share of each; the rest are plain
 inline float umbrellasUp = 0;                                  // the share of walkers under one (ride_port.cpp, by the weather)
 TUNE(float, UP_DRIZZLE, .7f); TUNE(float, UP_POUR, .82f); TUNE(float, FOLK_DRIZZLE, .55f); TUNE(float, FOLK_POUR, .35f);      // in a drizzle, a downpour: the share under one, and how many of the usual people are out
-// of a hundred grown-up walkers, how many have each (San Francisco, Paris)
-constexpr float CARRY_SHARE[2][CARRIES] = {{0, 18, 7, 4, 6, 6, 1, 1, 0, 0, 0}, {0, 10, 8, 5, 7, 2, 2, 1.5f, 4.5f, 2, 0}};
+using CarryShare = std::array<double, 11>;                // of a hundred grown-up walkers, how many have each (profile people.carry)
 constexpr float CASE_LONG = 1.02f, CARRY_SWING = .28f, BIKE_PACKS = .25f;      // m from the grip to the wheels; what is left of the swing of an arm with a load; cyclists with a backpack
 inline bool inHand(int c) { return c >= PAPER; }
 /** backOnly: the hands are taken (a dog's lead, a child) */
-inline int carries(uint32_t id, bool paris, bool man, bool backOnly) { if (umbrellasUp > 0 && !backOnly && unit(id, 407) < umbrellasUp) { float k = unit(id, 408); for (int c = OPEN_GOLF; c < CARRIES; c++) { k -= c == OPEN_GOLF ? (float)UP_GOLF : c == OPEN_RIM ? (float)UP_RIM : c == OPEN_DOME ? (float)UP_DOME : (float)UP_RAINBOW; if (k < 0) return c; } return OPENED; } float u = unit(id, 401) * 100; for (int c = 1; c < CARRIES; c++) { u -= CARRY_SHARE[paris][c]; if (u < 0) { if (man && c == HANDBAG) c = PACK; return backOnly && inHand(c) ? (int)NOTHING : c; } } return NOTHING; }
+inline int carries(uint32_t id, const CarryShare& share, bool man, bool backOnly) { if (umbrellasUp > 0 && !backOnly && unit(id, 407) < umbrellasUp) { float k = unit(id, 408); for (int c = OPEN_GOLF; c < CARRIES; c++) { k -= c == OPEN_GOLF ? (float)UP_GOLF : c == OPEN_RIM ? (float)UP_RIM : c == OPEN_DOME ? (float)UP_DOME : (float)UP_RAINBOW; if (k < 0) return c; } return OPENED; } float u = unit(id, 401) * 100; for (int c = 1; c < (int)share.size(); c++) { u -= (float)share[c]; if (u < 0) { if (man && c == HANDBAG) c = PACK; return backOnly && inHand(c) ? (int)NOTHING : c; } } return NOTHING; }
 
 /** where things lie on one body, at rest */
 struct CarryFit { float back = -.12f, top = 1.4f, side = .2f, sg = 1; bool longHair = false; };

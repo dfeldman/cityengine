@@ -1,6 +1,8 @@
 #include "tune.hpp"
 #include "engine/trace.hpp"
 #include "sky_port.h"
+#include "datafs.hpp"
+#include "profile/profile.hpp"
 #include "quality.h"
 #include <algorithm>
 #include <cstdlib>
@@ -92,10 +94,13 @@ bool envOn(const char* k, bool dflt) {
 }
 TimeOfDay hourOf(const String& s) { return s == "dawn" ? TimeOfDay::dawn : s == "dusk" ? TimeOfDay::dusk : s == "night" ? TimeOfDay::night : TimeOfDay::day; }
 Weather weatherOf(const String& s) { return s == "overcast" ? Weather::overcast : s == "rain" || s == "drizzle" ? Weather::rain : s == "downpour" ? Weather::downpour : Weather::clear; }
-// the day's clouds, by the date: San Francisco has its fog bank, Paris more broken cloud. GP_SKY=fair|broken|cirrus|haze|fog asks for one (engine/src/trace.inl skyKind)
-void skyOfDay(const std::string& city) {
-  static bool mine = false; if (std::getenv("GP_SKY") && !mine) return; mine = true; static const char* const SF[] = {"fair", "fog", "cirrus", "fair", "fog", "haze", "broken"}; static const char* const PARIS[] = {"broken", "fair", "cirrus", "broken", "haze", "fair", "cirrus"};
-  const size_t day = (size_t)(std::time(nullptr) / 86400); const char* k = (city.rfind("san", 0) == 0 || city.rfind("sf", 0) == 0 ? SF : PARIS)[(day * 5 + day / 7) % 7];
+// the day's clouds, by the date (profile "sky.days"). GP_SKY=fair|broken|cirrus|haze|fog asks for one (engine/src/trace.inl skyKind)
+void skyOfDay(const std::vector<std::string>& days) {
+  static bool mine = false;
+  if (days.empty() || (std::getenv("GP_SKY") && !mine)) return;
+  mine = true;
+  const size_t day = (size_t)(std::time(nullptr) / 86400);
+  const char* k = days[(day * 5 + day / 7) % days.size()].c_str();
 #ifdef _WIN32
   _putenv_s("GP_SKY", k);
 #else
@@ -117,8 +122,9 @@ void SkyPort::build() {
   if (built) return;
   built = true;
   const String hour = OS::get_singleton()->get_environment("GP_TIME"), wx = OS::get_singleton()->get_environment("GP_WEATHER");
-  skyOfDay(std::string(city.utf8().get_data()));
-  lk::state() = ride(std::string(city.utf8().get_data()), hourOf(hour), weatherOf(wx), envOn("GP_FOG", true));
+  const geo::ProfilePtr place = geo::profile::load(geo::datafs::root(), city.utf8().get_data());
+  skyOfDay(place->light.days);
+  lk::state() = ride(place->light.day, hourOf(hour), weatherOf(wx), envOn("GP_FOG", true));
   const State& s = lk::state();
   const Dome d = geo::daylight::dome(s); lk::setLight(s, hour.utf8().get_data(), gq::cfg().fogMul);
 

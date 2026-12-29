@@ -65,9 +65,6 @@ inline const std::vector<std::string> HAIR = {"#16110e", "#2e1f17", "#4b3122", "
 inline const std::vector<std::string> TOPS = {"#1c2541", "#101114", "#2b2d31", "#4a4e57", "#8a8f98", "#f2f0ea", "#e8e0cf", "#c8a97e", "#a47148",
   "#5b5f3a", "#6b2737", "#7a1f2b", "#3e5c76", "#6f8faf", "#b9c7d6", "#d9c3a5", "#3b3a36", "#556b2f", "#1f6bff", "#e03131", "#ffd42a", "#12a874", "#e5157f", "#f59e0b", "#22c7ee", "#7c3aed"};
 inline const std::vector<std::string> BOTTOMS = {"#111111", "#1f2937", "#263066", "#0d1233", "#3b4a63", "#5a6f8f", "#6b7280", "#c8b596", "#8b5a2b", "#4b4f3a", "#2e2a26", "#d0d4e0"};
-inline const std::vector<std::string> PARIS_TOPS = {"#1c2541", "#1c2541", "#101114", "#101114", "#2b2d31", "#4a4e57", "#8a8f98", "#f2f0ea", "#e8e0cf",
-  "#c8a97e", "#c8a97e", "#a47148", "#d9c3a5", "#6b2737", "#7a1f2b", "#243b2f", "#3e5c76", "#3b3a36", "#e03131", "#1f6bff"};
-inline const std::vector<std::string> PARIS_BOTTOMS = {"#111111", "#111111", "#1f2937", "#263066", "#0d1233", "#3b4a63", "#2e2a26", "#4a4e57", "#c8b596"};
 inline const std::vector<std::string> SPORT_TOPS = {"#1f6bff", "#22c7ee", "#e03131", "#e5157f", "#ffd42a", "#12a874", "#ffffff", "#111111"};
 inline const std::vector<std::string> SPORT_BOTTOMS = {"#111111", "#1f2937", "#263066"};
 
