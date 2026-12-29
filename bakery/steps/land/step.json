@@ -1,0 +1,14 @@
+{
+  "name": "land",
+  "does": "What stands on wide railway land: stacks of containers and lamp masts, clear of the tracks.",
+  "reads": {
+    "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
+    "profile": "product:profile",
+    "words": "product:words",
+    "places": "product:places"
+  },
+  "writes": ["*.txt"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:planner.py", "includes:repo:port/tools/land/land-bake.cpp", "repo:public/facades/atlas.json", "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+  "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
+}

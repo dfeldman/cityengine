@@ -1,6 +1,7 @@
 """Sources: files somebody else made, downloaded and kept unchanged. Who made them, under which licence and when they were fetched
 stands in bakery/sources/<name>.json, written by hand but for its snapshots (README.md, "A source"). The contents, and the list
-of each snapshot's files, lie in kept/ of the store.
+of each snapshot's files, lie in kept/ of the store. The list lies in bakery/sources/trees/ too, in git, so that another machine
+knows what to fetch (fetch.py).
 """
 import datetime, glob, os, re
 
@@ -82,10 +83,25 @@ class Sources:
             self._read[name] = o
         return self._read[name]
 
+    def tree_path(self, name, snapshot):
+        return os.path.join(self.folder, "trees", f"{name}@{snapshot}.json")
+
+    def note_tree(self, name, snapshot):
+        """the list of a snapshot's files, the very bytes the store has, into the checkout"""
+        p, src = self.tree_path(name, snapshot), self.store.object(self.read(name)["snapshots"][snapshot]["tree"])
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(src, "rb") as f:
+            data = f.read()
+        with open(p, "wb") as f:
+            f.write(data)
+
     def files(self, name, snapshot):
+        h = self.read(name)["snapshots"][snapshot]["tree"]
         try:
-            return self.store.tree(self.read(name)["snapshots"][snapshot]["tree"])
+            return self.store.tree(h)
         except stores.Damaged:
+            if os.path.isfile(p := self.tree_path(name, snapshot)) and stores.read_hash(p) == h:
+                return load(p)
             raise SystemExit(f"source {name}: the list of snapshot {snapshot} is not in the store {self.store.root}")
 
     def find(self, name, pattern):
@@ -142,6 +158,7 @@ class Sources:
             o["use"] = snapshot
         stores.save(self.path(name), o)
         self._read.pop(name)
+        self.note_tree(name, snapshot)
         return o
 
     def check(self, name):

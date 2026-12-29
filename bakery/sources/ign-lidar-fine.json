@@ -1,0 +1,18 @@
+{
+  "name": "ign-lidar-fine",
+  "what": "LiDAR HD, heights of the bare ground (MNT) in the finest cut we took (1024 x 1024 to a square of 0.01 degrees, about 0.7 x 1.1 m): the squares round covered roads whose edges are mended by hand.",
+  "maker": "IGN, Institut national de l'information géographique et forestière",
+  "license": "etalab-2.0",
+  "credit": "LiDAR HD, © IGN, Licence Ouverte 2.0",
+  "url": "https://data.geopf.fr/wms-r/wms",
+  "redistribute": true,
+  "snapshots": {
+    "2026-11": {
+      "accessed": "2026-11-06",
+      "tree": "2d9a5902c8c188958f244f96dc7f9b651c918b422bba589697fd2d25d09195c2",
+      "files": 4,
+      "bytes": 16778756
+    }
+  },
+  "use": "2026-11"
+}

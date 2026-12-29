@@ -1,0 +1,8 @@
+{
+  "name": "town-heat",
+  "does": "How built-up a city is, tile by tile: floor area over ground, for how busy its streets are.",
+  "reads": {"map": ["product:map/index.json", "product:map/*_*.json"]},
+  "writes": ["town-heat.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

@@ -10,7 +10,7 @@ rest is still made, so that one run shows every fault.
 """
 import glob, json, os, re, shutil, tempfile, time
 
-import imports, programs, room, store as stores
+import compiled, imports, programs, room, store as stores
 from inputs import Inputs
 from packages import Packages
 from recipes import WHOLE, of_products
@@ -44,7 +44,7 @@ class Engine:
         self.inputs = Inputs(store, self.repo, map_name, self.recipe.get("data", ""), take=not dry,
                              maps={m: {**o, "data": recipes.recipe(m).get("data", "")} for m, o in self.recipe.get("maps", {}).items()})
         self.packages = Packages(store, self.repo)
-        self.parts, self.done, self.under_way, self.failed, self._code = [], {}, [], {}, {}
+        self.parts, self.done, self.under_way, self.failed, self._code, self._mains = [], {}, [], {}, {}, {}
         self.last = store.read("last", map_name + ".json") or {}
 
     # inputs
@@ -105,22 +105,24 @@ class Engine:
 
     def code(self, step):
         """the step's files by their place in the checkout: beside step.json, `repo:` from its top, `lib:` from bakery/lib;
-        with `imports:` before that: the file and all it imports"""
+        with `imports:` before that: the file and all it imports; with `includes:` a C++ program and its headers"""
         if step["name"] in self._code:
             return self._code[step["name"]]
-        files = {}
-        bases = {"repo": self.repo, "lib": os.path.join(os.path.dirname(self.recipes.steps_folder), "lib")}
+        files, mains = {}, {}
         given = ["lib:job.py"] + (["lib:testing.py"] if step.get("tests") else [])
         for pattern in [*step["code"], *given]:
             *kinds, rest = pattern.split(":")
-            follow = kinds[:1] == ["imports"]
-            place = kinds[follow:]
-            if len(place) > 1 or place and place[0] not in bases:
-                raise SystemExit(f"step {step['name']}: do not know where the code {pattern} is")
-            path = os.path.normpath(os.path.join(bases[place[0]] if place else step["folder"], rest))
+            follow = kinds[0] if kinds[:1] in (["imports"], ["includes"]) else None
+            path = self.place(step, pattern.removeprefix(f"{follow}:"))
             if follow:
                 try:
-                    files.update({n: os.path.join(self.repo, n) for n in imports.follow(path, self.repo, self.store)})
+                    if follow == "imports":
+                        names = imports.follow(path, self.repo, self.store)
+                    else:
+                        main, told = os.path.relpath(path, self.repo), self.told(step)[0]
+                        names = compiled.follow(main, self.repo, told)
+                        mains[compiled.name_of(rest)] = main, {n: os.path.join(self.repo, n) for n in names}
+                    files.update({n: os.path.join(self.repo, n) for n in names})
                 except SystemExit as e:
                     raise SystemExit(f"step {step['name']}: {e}")
                 continue
@@ -130,7 +132,30 @@ class Engine:
             for p in found:
                 files[os.path.relpath(p, self.repo)] = p
         self._code[step["name"]] = stores.Tree({n: self.store.hash_file(p) for n, p in files.items()}, files)
+        self._mains[step["name"]] = mains
         return self._code[step["name"]]
+
+    def place(self, step, written):
+        """where a file or folder of a step's code is: FILE, repo:FILE or lib:FILE"""
+        *kinds, rest = written.split(":")
+        bases = {"repo": self.repo, "lib": os.path.join(os.path.dirname(self.recipes.steps_folder), "lib")}
+        if len(kinds) > 1 or kinds and kinds[0] not in bases:
+            raise SystemExit(f"step {step['name']}: do not know where the code {written} is")
+        return os.path.normpath(os.path.join(bases[kinds[0]] if kinds else step["folder"], rest))
+
+    def told(self, step):
+        """what the C++ compiler is told for a step: (flags, libraries)"""
+        return compiled.flags(step, lambda p: os.path.relpath(self.place(step, p), self.repo))
+
+    def compile(self, slot, step, code):
+        """{name: hash} of the C++ programs of a step"""
+        out = {}
+        for name, (main, files) in self._mains[step["name"]].items():
+            try:
+                out[name] = compiled.make(self.store, self.repo, main, stores.Tree({n: code.files[n] for n in files}, files), *self.told(step), fresh=self.fresh)
+            except ValueError as e:
+                raise Failed(f"{slot}: {main} does not compile:\n{e}")
+        return out
 
     # steps
 
@@ -170,13 +195,15 @@ class Engine:
 
     def part(self, slot, step, given):
         inputs, code = self.read(step, given, slot), self.code(step)
-        program = room.tool(step["run"][0])
+        program = compiled.tool() if step["run"][0] == "c++" else room.tool(step["run"][0])
         facts = {"code": code.hash, "program": program[1], "parameters": self.recipes.params(step, self.recipe),
                  "inputs": {k: t.hash if t is not None else None for k, t in inputs.items()}}
         if step.get("packages"):
             facts["packages"] = self.packages.find(step["packages"])
         if step.get("programs"):
             facts["programs"] = programs.versions(step["programs"])
+        if self._mains[step["name"]]:
+            facts["compiler"] = {"version": compiled.tool()[1], "flags": [*self.told(step)]}
         if any(t is None for t in inputs.values()):
             return self.note(Part(slot, step, None, None, "perhaps", "waits for " + ", ".join(k for k, t in inputs.items() if t is None)))
         if not self.dry:   # what the record of a bake points to
@@ -205,12 +232,13 @@ class Engine:
         old = self.last.get(slot)
         if not old:
             return "new"
-        changed = [k for k in ("code", "program", "parameters", "packages", "programs") if old.get(k) != facts.get(k)]
+        changed = [k for k in ("code", "program", "parameters", "packages", "programs", "compiler") if old.get(k) != facts.get(k)]
         changed += [k for k in facts["inputs"] if old.get("inputs", {}).get(k) != facts["inputs"][k]]
         return "changed: " + ", ".join(changed) if changed else "its result is gone or damaged"
 
     def run(self, slot, step, key, inputs, code, facts, why):
         begun = time.time()
+        made = self.compile(slot, step, code)
         work = tempfile.mkdtemp(prefix=step["name"] + "-", dir=self.store.path("tmp"))
         try:
             try:
@@ -224,14 +252,18 @@ class Engine:
             out = os.path.join(work, "out")
             os.makedirs(out)
             job = {"in": {n: os.path.join(work, "in", n) for n in inputs}, "params": facts["parameters"], "out": out}
-            if step.get("programs"):
-                job["programs"] = programs.places(step["programs"])
+            if step.get("programs") or made:
+                job["programs"] = {**programs.places(step.get("programs", [])), **{n: os.path.join(work, "programs", n) for n in made}}
+            self.store.lay_out(stores.Tree(made), os.path.join(work, "programs"))
+            for n in made:
+                os.chmod(job["programs"][n], 0o755)
             with open(os.path.join(work, "job.json"), "w", encoding="utf-8") as f:
                 json.dump(job, f, ensure_ascii=False)
             home = os.path.join(work, "code")
             paths = [os.path.join(home, os.path.relpath(os.path.dirname(self.recipes.steps_folder), self.repo), "lib")]
             paths += [os.path.join(home, p) for p in step.get("path", [])]
-            done, strict = room.run([room.tool(step["run"][0])[0], *step["run"][1:]], work, os.path.join(home, os.path.relpath(step["folder"], self.repo)), self.repo, paths)
+            command = [job["programs"][compiled.name_of(step["run"][1])], *step["run"][2:]] if step["run"][0] == "c++" else [room.tool(step["run"][0])[0], *step["run"][1:]]
+            done, strict = room.run(command, work, os.path.join(home, os.path.relpath(step["folder"], self.repo)), self.repo, paths)
             if done.returncode:
                 raise Failed(f"{slot} failed ({done.returncode}):\n" + "\n".join((done.stdout + done.stderr).strip().split("\n")[-30:]))
             files = self.collect(slot, step, out)

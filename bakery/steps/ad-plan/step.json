@@ -1,0 +1,16 @@
+{
+  "name": "ad-plan",
+  "does": "Which poster hangs in each place for ads of the whole city, so that the same one is not seen twice near by.",
+  "reads": {
+    "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
+    "profile": "product:profile",
+    "words": "product:words",
+    "places": "product:places"
+  },
+  "writes": ["ad-plan-*.bin"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:planner.py", "includes:ad_plan_city.cpp", "repo:port/tune/*.conf",
+           "repo:src/city/affiches/*.json", "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json",
+           "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+  "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
+}

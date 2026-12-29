@@ -18,13 +18,14 @@
   bake source               the sources, and which snapshot is in use
   bake source add NAME SNAPSHOT PATH... [--accessed DATE] [--more]    takes files or folders into the store, for good
   bake source check [NAME]  reads all of it again: is everything there, and whole?
+  bake source fetch NAME [SNAPSHOT]    brings the contents the store lacks from assetmgr's bucket
 
 MAP is a recipe or `all`. BAKE is an ID, or a map for its current bake. Only `use` writes into the game's folders, and `lay` and
 `publish` into the folder you name. The store is ~/city-store (or CITY_STORE).
 """
 import json, os, sys, time
 
-import bakes, credits, engine as engines, publish, recipes as recipe_files, sources, store as stores, use
+import bakes, credits, engine as engines, fetch, publish, recipes as recipe_files, sources, store as stores, use
 
 
 FEW = 12   # files of a list that `trace` prints
@@ -102,6 +103,8 @@ def source(all, args):
         if o["use"] != shot:
             print(f"  {o['use']} is still the one in use: change \"use\" in {all.path(name)}")
         return 0
+    if word == "fetch" and len(rest) in (1, 2):
+        return fetch.Fetch(all).source(*rest)
     if word not in ("list", "check") or len(rest) > (word == "check"):
         raise SystemExit(f"bake source: do not understand {' '.join(args)}")
     bad = 0

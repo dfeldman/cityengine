@@ -19,6 +19,7 @@ It grows here, on the branch `port-traced`, beside the C++ game, and will replac
     bakery/bake help                      the rest
     python3 bakery/tests/test_runner.py   the runner's own tests (seconds)
     bakery/bake publish packs --to FOLDER packs and web files by content: below
+    python3 bakery/tests/test_compiled.py steps in C++ (seconds)
     python3 bakery/tests/test_packs.py    data packs, web files, publishing (seconds)
     python3 bakery/tests/test_old_bake.py missing downloads, and the lists of hand-made data (seconds)
 
@@ -44,6 +45,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 
 - A **product** is made by a chain of steps: the first makes it, each later one refines it. `"+"` is the chain of the recipe it extends. Readers of a product always get the end of the chain, so a step in the middle needs no other change.
 - `game` in `standard.json` says which products go into the game, and where. Every other product is an intermediate and may be deleted.
+- What is special about a city's tiles is a list of passes in its recipe (`split-paris-centre.json`, `split-san-francisco.json`): `"pass-changes": {"1-city": [...]}` of the step `city`; a small map extends its city and adds `"2-map": [...]`. The standard passes alone make a city of OSM and elevation tiles (`split-plain.json`). Single places (heights, cobbles, mistakes of the survey) are data: `port/data/cities/<city>/fixes/`, each with its reason.
 - A difference between cities is a step or a parameter in a recipe. **No step, and nothing in the runner, may know a city's name**; `tests/test_runner.py` looks for them.
 
 ## A step: `steps/<name>/step.json` and its code
@@ -54,7 +56,8 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 | `reads` | `{input: from}`. From is `declared:...` ("Packs and the web"), `data:...` (files of `port/data`, `{data}` is the city's folder), `map:...` (tiles of the old bake), `source:NAME/PATTERN`, `asset:INDEX/ID`, `asset:INDEX/*` `product:<name>` or `product:<name>/PATTERN` (only these files of it, so that the step does not run again for others); a list of them, but products and files from outside in inputs of their own. `*` and `**` work in all, `{map}` and `{data}` in all but products. A `?` at the end, or `{"from": ..., "optional": true}` for a product: it may be absent. For assets `{"from": ..., "files": "prod"}`, or `"source"`: only these files of each |
 | `writes` | the files it makes, all of them; anything else is an error |
 | `params` | `{name: {"type", "default", "does"}}` |
-| `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named |
+| `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named. With `includes:` before it: a C++ program and all the headers it includes, below |
+| `c++` | `{"headers": ["repo:port/base"], "flags": [], "libraries": ["z"]}`: what the compiler is told for them |
 | `packages` | the Node packages it uses. It gets these and what they depend on, from `node_modules` of the checkout or of the main checkout; no others can be found. Their versions are part of the key |
 | `programs` | programs of this machine that it starts, such as `osmium`. Their versions are part of the key; the job says where each is |
 | `refines` | it takes what the step before it made, as the input `before` |
@@ -64,6 +67,12 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 The program finds `$JOB`, a JSON file with the folders of its inputs, its parameters and the folder to write to. Any language will do; `lib/job.py` reads it for Python.
 
 It runs in a **clean room**: copies of its inputs and code, an empty environment, no network, no view of the checkout or the home folder. So an input that was not declared fails at once. Before the first step starts, the runner finds every file, source, asset and package that any of them will need. An error stops it; there is no "warn and go on".
+
+### C++
+
+`"code": ["includes:main.cpp"], "run": ["c++", "main.cpp"]`: the step is that program. Or a Python step starts it: `"code": ["main.py", "includes:repo:port/tests/x.cpp"]`, and `$JOB` says under `programs` where `x` is. The compiler finds the headers (`-MM`); a header of the checkout is code of the step, those of the system are covered by the compiler's version. Both the version and the flags are part of the key. A program is compiled once for each (code, compiler, flags), in the clean room, one at a time, and only when a step has to run; `bake clean` may delete it. A mistake shows the compiler's first lines.
+
+The game's own planners read a city as the game does, from a checkout, and go on when a file is missing. `lib/planner.py` lays the inputs where they look for them and stops for every missing file that the step did not name. `foot-low`, `ad-plan`, `land` and `upper` are such steps. A recipe that has `map-today` in place of the step that bakes the map takes today's tiles, to try them.
 
 ## A source: `sources/<name>.json`
 
@@ -85,6 +94,8 @@ and then `bake source add city-trees 2026-12 FOLDER --accessed 2026-12-29`, whic
 - A path in the snapshot is the path below the folder you gave, or the name of the file you gave. `.DS_Store` is left out.
 - A new download is a new snapshot. It is used once `use` names it. `--more` adds files to a snapshot; it never changes one.
 - `bake source check` reads every byte again.
+- `bake source fetch NAME [SNAPSHOT]` brings what the store lacks from assetmgr's bucket and checks it. It goes by `sources/trees/` (each snapshot's list of files, in git, written by `add`) and the indexes. Sealed files need `ASSETMGR_SEAL_KEY`; without it they are named and the rest is fetched.
+- After a new source or snapshot: `python3 bakery/sources/deposit.py` writes the indexes `cityengine-src-*` again, with credits, the tag `not-in-game` and what is sealed, and lays the files out in `assets/` as clones. What `sources/sealed-in-bucket.txt` lists is sealed in the bucket by other indexes and stays so, under the same name. A new source needs a line there. Then `assetmgr upload`, from its `src/cli.ts`: the `dist/` of 19 October cannot seal.
 
 ## A made asset
 

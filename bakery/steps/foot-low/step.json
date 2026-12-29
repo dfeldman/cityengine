@@ -1,0 +1,16 @@
+{
+  "name": "foot-low",
+  "does": "Low footbridges: the height profile of each foot way that the map had lifted too high above its banks.",
+  "reads": {
+    "map": ["product:map/index.json", "product:map/terrain.bin", "product:map/*_*.json"],
+    "profile": "product:profile",
+    "places": "product:places",
+    "by-hand": "data:bridges-*.txt"
+  },
+  "writes": ["foot-low.json"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:planner.py", "includes:repo:port/tests/foot_low_make.cpp", "repo:port/tune/*.conf",
+           "repo:src/city/styles.json", "repo:src/city/park-roads.json", "repo:data/appearance/specials.json", "repo:public/facades/atlas.json",
+           "repo:public/landmarks/*.json", "repo:public/landmarks/*/*.json"],
+  "c++": {"headers": ["repo:port/base", "repo:port/geo", "repo:port/geo/ride", "repo:port/geo/sim", "repo:port/engine/include"], "libraries": ["z"]}
+}

@@ -14,12 +14,12 @@ A step, bakery/steps/<name>/step.json: README.md, "A step".
 """
 import glob, json, os, re
 
-import programs
+import compiled, programs
 
 BAKERY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(BAKERY)
 RECIPE_KEYS = {"extends", "data", "maps", "products", "tests", "params", "game"}
-STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs"}
+STEP_KEYS = {"name", "does", "reads", "refines", "writes", "params", "run", "code", "path", "tests", "packages", "programs", "c++"}
 WHOLE = "bake"   # the name under `tests` for what looks at the whole bake
 KINDS = ("data", "map", "product", "source", "asset", "declared")   # of what a step can read: inputs.py, and engine.py for products
 PACKAGE = re.compile(r"(@[\w.-]+/)?[\w.-]+")
@@ -105,6 +105,8 @@ class Recipes:
         if not isinstance(packages, list) or not all(isinstance(p, str) and PACKAGE.fullmatch(p) for p in packages):
             raise SystemExit(f"step {name}: \"packages\" must be a list of names of Node packages")
         if fault := programs.faults(s.get("programs", [])):
+            raise SystemExit(f"step {name}: {fault}")
+        if fault := compiled.faults(s):
             raise SystemExit(f"step {name}: {fault}")
         return s
 
