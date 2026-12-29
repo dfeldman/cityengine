@@ -7,7 +7,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 
 ## Ten to do first
 1. DONE 29 December, headless: six rides of 30 minutes (seeds 3, 11, 27 in both cities, mobile quality), 47 km, all PASS, longest stop 5 s, no wall or car contact. San Francisco seed 27 arrived once where the others arrived nine times: not looked into. Not covered: free riding by hand, what one sees.
-2. Low walls, park railings and seawall against the rider: he could ride through some and stuck at others; the cures of 24 December were only counted by test rides.
+2. Walls, railings: mostly cured 29 December (he slides along everything that stands still, nobody falls there; Paris railings are in the bike's world). What is left: group 1.
 3. Rider or camera under the road on steep San Francisco streets: the whole picture breaks at speed, downhill.
 4. Bike console and HUD: the unit follows the city, and the numbers must be read from 1 m by a sweating rider; cheap, and seen on every ride.
 5. Raised roads: wedges where two ways meet, road drawn above the wheels: under the wheels, in the centre of the view.
@@ -18,8 +18,8 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 10. A phone build of today's tree on the owner's iPhone: city modules and precompiled shaders were never on a phone, and Paris died of memory there.
 
 ## 1. Faults the rider sees (37)
-- Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider at the kerb was not soaked. tools/soak.sh still starts Godot: make it run the engine | S | T
-- Low walls (geo/bank_edge.hpp), park railings, seawall: ridden through, or stuck 6 s at a retaining wall in 10 of 350 rides (later cut to 7 s at most); one steered ride of 300 still goes through | M | T, CK, notes/steep-ground
+- Hands-off soak: passed on 29 December (above); `--ride-smoke` rides to destinations, the free rider with a random hand on the bars rode 4 hours (`person`, seeds 3 and 11, both cities): no wall entered, still at most 11 s, 7 falls (cause not looked at). tools/soak.sh still starts Godot: make it run the engine | S | T
+- Walls: `free_rider_test walls CITY 100 1`: still climbed from below or crossed in 7 of 336 rides (SF) and 10 of 364 (Paris; some of these only ride round by the street, which the test counts too); the ground answers with a second surface up to .6 m above again and again (seen at Noe Street -1811,-3925: 1.1 m up over flat terrain; which surface: not found). Held within 1 m over 2 s: 23 and 29 cases, longest 4.7 s. `rails paris-centre 300 1`: through 5 of 300, held 5, longest 3.0 s. TRACE=x,z prints a spot. Not seen in the game | S | 29 Dec
 - [?] Rider off the ground or camera under it, downhill: Cable Roadway (x -6584, z 6436; 2.3 m), South St (-6126,6011), Locust (-6783,7140), Macalla (3679,2147), Glendale; Taylor hops .39 m (tests/hills_check.cpp) | M | T
 - [?] Ground over the road by more than .6 m: 37.80357,-122.47080 (1.85); 37.87508,-122.53379; Guerrero 37.75659,-122.42331; Market 37.75660,-122.44192; 37.76122,-122.39267; Crossover 37.76919,-122.47844 | M | T
 - Raised roads: wedges where two ways meet (Paris 304, SF 69; part cured 28 Dec, not counted again), road drawn over 3 cm above ride height at about 7 % of samples | M | T, notes/bridges
