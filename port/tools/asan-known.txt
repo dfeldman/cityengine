@@ -1,2 +1,1 @@
-# Faults of other people's code that we leave (tools/asan-run.sh), each with its reason. Ours are cured, never listed.
-# interceptor_via_fun:NAME or interceptor_via_lib:NAME
+# Faults of other people's code that stay (tools/asan-faults.py), one per line: "third_party/file.c:line: reason". Ours are cured, never listed.

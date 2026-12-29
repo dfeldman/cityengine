@@ -14,7 +14,7 @@ export ASAN_SYMBOLIZER_PATH=${ASAN_SYMBOLIZER_PATH:-$HOME/asan-rt/llvm/llvm-symb
 [ -x "$ASAN_SYMBOLIZER_PATH" ] || { echo "asan: no llvm-symbolizer at $ASAN_SYMBOLIZER_PATH (package llvm-18)"; exit 2; }
 rm -rf "$out"; mkdir -p "$out/faults"
 # One fault must not hide the next (halt_on_error=0). handle_abort: an exception nobody caught shows its place too. Leaks are not looked for.
-export ASAN_OPTIONS=halt_on_error=0:detect_leaks=0:detect_stack_use_after_return=1:detect_container_overflow=1:handle_abort=1:log_exe_name=1:log_path=$out/faults/f:suppressions=$root/port/tools/asan-known.txt
+export ASAN_OPTIONS=symbolize=0:halt_on_error=0:detect_leaks=0:detect_stack_use_after_return=1:detect_container_overflow=1:handle_abort=1:log_exe_name=1:log_path=$out/faults/f
 
 # the Mac's home folder stands in some sources as a default: there it means this folder (the next send puts them back)
 grep -rlI /Users/dfeldman/ port/tests port/base port/geo port/data port/tools | grep -v asan-run | xargs -r sed -i -e "s,/Users/dfeldman/cityengine,$root,g" \
@@ -46,6 +46,6 @@ if [ "$what" != game ]; then
   echo "asan: tests $((SECONDS - t0)) s, $(grep -ac '^ok ' "$CHECK") ok, $(grep -ac '^FAIL' "$CHECK") failed (a failed test is check.sh's matter, a fault is ours)"
   grep -a '^COMPILE\|did not compile\|CAPPED' "$CHECK" | sort -u | head -20
 fi
-python3 port/tools/asan-faults.py "$out/faults" || bad=1
+python3 port/tools/asan-faults.py "$out/faults" port/tools/asan-known.txt || bad=1
 [ $bad = 0 ] && [ -e "$out/failed" ] && bad=2
 exit $bad
