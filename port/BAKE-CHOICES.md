@@ -48,3 +48,9 @@ Lines of `tools/bake.ts` in this branch (29 Dec 2026). "Field" is what should de
 Outside `bake.ts`: `src/city/plantings.ts` 268 (tall street trees: `matureTrees`), `src/city/ridefile.ts` 58 (`oneDeck`), `tools/devmaps-prep.ts` 272 and 504 (only the debug map).
 
 First to do: 5711/6632, 7114, 629, 5102, 5462, 3591, 3900 and 3914 (plain, nothing around them). Then `bridgePlates` with 3136, 3618, 3765 and 3864 in one go: they lean on each other. The sources last; without one a new city has OSM's own heights and the coarse ground, which is what San Francisco has for most of these.
+
+## State of the main checkout, looked at on 29 December 2026, 11:15 (nothing changed there)
+- `tools/bake.ts` there was last saved on 18 December, and no code file after 19 December: old unfinished work, not a session at work. 80 files, +2431 -609, not committed; 61 more untracked.
+- None of the added lines in its bake.ts compares a city's name, so the table above holds; line numbers move.
+- Its branch `versailles-detail-regions` has 100 commits that port-traced lacks, among them two of the bake: afe6e284 (sea bed under open sea) and 3fe03c8e (fine ground on San Francisco's Bay shore). The maps we ride were baked with that line of work.
+- So, in this order: commit that work on its branch (the owner's word is needed), bring the bake's commits into port-traced, then replace the checks one by one, each proven on a -mini map with identical output.
