@@ -44,6 +44,7 @@ public/cities/san-francisco/post/places/stairs.json
 public/cities/san-francisco/post/places/stations.json
 public/cities/san-francisco/post/places/street-lamps.json
 public/cities/san-francisco/post/places/tours.json
+public/cities/san-francisco/post/places/town-heat.json
 public/cities/san-francisco/post/places/tunnel-styles.json
 public/cities/san-francisco/post/places/tunnels.json
 public/cities/san-francisco/post/places/viewpoints.json

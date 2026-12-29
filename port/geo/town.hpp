@@ -1,4 +1,4 @@
-// town.hpp — PORT-ONLY: San Francisco's streets as busy as they are: how built-up a place is (town_heat.hpp), and what follows from it: traffic, people, taxis, paving instead of lawn on unmapped ground, and, in all the
+// town.hpp — PORT-ONLY: San Francisco's streets as busy as they are: how built-up a place is (the city's town-heat.json, see loadHeat), and what follows from it: traffic, people, taxis, paving instead of lawn on unmapped ground, and, in all the
 // city, cars parked at the kerb where a street has the room, lane lines, parking marks, stop lines, crosswalks at the lights. Paris: nothing here applies. GP_NOTOWN=1: all off, as before. Counts: GP_CENSUS=1, "who TOWN 60".
 #pragma once
 #include <cmath>
@@ -6,7 +6,11 @@
 #include <mutex>
 #include <string>
 #include <vector>
-#include "town_heat.hpp"
+#include <cstdio>
+#include <exception>
+#include "datafs.hpp"
+#include "json.hpp"
+#include "post_files.hpp"
 #include "tune.hpp"
 #include "traffic/side.hpp"
 namespace geo::town {
@@ -30,7 +34,22 @@ TUNE(double, WORD_GAP, 1.2); TUNE(double, WORD_H, 3.6); TUNE(double, WORD_W, 2.2
 TUNE(double, CENTRE_SMALL, 11.6);    // m of carriageway from which a residential street or a lane has the double yellow (nearly all are 9 m: none)
 TUNE(double, CENTRE_DOWN, 0.3);      // or this far downtown (heat)
 inline bool on() { static const bool v = std::getenv("GP_NOTOWN") == nullptr; return v; }
-inline double cell(int x, int z) { return x < HX || z < HZ || x >= HX + HW || z >= HZ + HD ? 0 : (HEAT[z - HZ][x - HX] - '0') / 10.0; }
+// the heat table of the city open: rows of letters, a letter less '0' = tenths; none (Paris, a city without the file) = no heat
+inline std::vector<std::string> HEAT; inline int HX = 0, HZ = 0;
+inline int HD() { return (int)HEAT.size(); }
+/** post/town-heat.json, else post/places/town-heat.json (the copy the places step makes); a missing file = no table */
+inline void loadHeat(const std::string& root, const std::string& city) {
+  HEAT.clear(); HX = HZ = 0; std::string text;
+  if (!datafs::read(postfiles::path(root, city, "town-heat.json"), text) && !datafs::read(postfiles::folder(root, city) + "/places/town-heat.json", text)) return;
+  try {
+    const Json j = Json::parse(text);
+    const Json* rows = j.find("rows");
+    if (!rows || rows->type != Json::Arr) return;
+    for (const Json& r : rows->a) HEAT.push_back(r.s);
+    HX = (int)j.find("x0")->n; HZ = (int)j.find("z0")->n;
+  } catch (const std::exception& e) { std::fprintf(stderr, "[town] town-heat.json does not parse: %s\n", e.what()); HEAT.clear(); HX = HZ = 0; }
+}
+inline double cell(int x, int z) { const int i = z - HZ, k = x - HX; return i < 0 || i >= HD() || k < 0 || k >= (int)HEAT[i].size() ? 0 : (HEAT[i][k] - '0') / 10.0; }
 /** floor area over ground here, smooth from tile to tile (the city's metres) */
 inline double built(double x, double z) { const double u = x / 200 - .5, v = z / 200 - .5; const int i = (int)std::floor(u), j = (int)std::floor(v); const double a = u - i, b = v - j;
   return (cell(i, j) * (1 - a) + cell(i + 1, j) * a) * (1 - b) + (cell(i, j + 1) * (1 - a) + cell(i + 1, j + 1) * a) * b; }

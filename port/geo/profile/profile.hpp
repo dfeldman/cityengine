@@ -37,6 +37,7 @@
 #include "water.hpp"
 #include "../words/words.hpp"
 #include "../places/places.hpp"
+#include "../town.hpp"
 
 namespace geo {
 
@@ -127,6 +128,7 @@ inline Profile read(const std::string& root, const std::string& city) {
     std::set<std::string> kinds;
     take(j, "places", kinds);
     p.placeFiles = std::make_shared<const places::Places>(postfiles::folder(root, city) + "/places", kinds);
+    town::loadHeat(root, city);   // the city's heat table (town.hpp), read with its profile
     return p;
   }
   catch (const std::exception& e) {
