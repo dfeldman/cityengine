@@ -77,10 +77,10 @@ int main() {
     std::vector<double> pts; std::vector<BoatKind> fleet;
     if (name == "paris") { pts = river; fleet = pf; }
     else {
-      const BayRoute* r = nullptr; for (const BayRoute& x : routes) if (x.name == name) r = &x;
+      decltype(&routes[0]) r = nullptr; for (const auto& x : routes) if (x.name == name) r = &x;
       if (!r) { fail(name, "unknown route"); continue; }
-      for (const auto& ll : r->points) { const Point q = proj.toLocal({ll[0], ll[1]}); pts.push_back(q.x); pts.push_back(q.z); }
-      fleet = r->fleet;
+      for (const auto& ll : r->line) { const Point q = proj.toLocal(ll); pts.push_back(q.x); pts.push_back(q.z); }
+      fleet = routeFleet(r->fleet);
     }
     sims++;
     Traffic rt(pts, fleet, true);

@@ -1,4 +1,4 @@
-# Runs of port/tools/check.sh that fail before the city modules refactor (2026-12-29, commit c70a53f6, J=4: 212 ok).
+# Runs of port/tools/check.sh that fail (2026-12-29, after the city modules refactor, J=4). Most want a golden file that is not here.
 # A later round is worse only if it fails with a line that is not here. Compare:
 #   J=4 bash port/tools/check.sh | grep '^FAIL'   (spaces run together, sorted; what follows "did not compile" cut)
 FAIL CITY=paris-centre front_life_test 48.8735,2.3400,300 (rc=139)
@@ -20,7 +20,6 @@ FAIL caps_test (rc=2)
 FAIL cemeteries_test montmartre-mini (rc=1)
 FAIL cemeteries_test paris-centre (rc=1)
 FAIL cemeteries_test san-francisco (rc=1)
-FAIL child_traffic_test: did not compile
 FAIL city_bridges_test cite-mini (rc=0)
 FAIL city_furniture_test cite-mini (rc=1)
 FAIL city_ground_test cite-mini (rc=0)
@@ -45,23 +44,18 @@ FAIL dogs_test (rc=1)
 FAIL extras_test (rc=2)
 FAIL facade_test (rc=2)
 FAIL far_clusters_test (rc=1)
-FAIL fences_test: did not compile
 FAIL ferris_test (rc=1)
 FAIL flags_test fontenoy-mini paris-centre-placed (rc=1)
 FAIL flags_test paris-centre (rc=1)
 FAIL flags_test san-francisco (rc=1)
 FAIL foot_low_test paris-centre (rc=139)
 FAIL foot_low_test san-francisco (rc=139)
-FAIL free_rider_test: did not compile
 FAIL fringe_test cite-mini (rc=1)
 FAIL fringe_test paris-centre (rc=1)
 FAIL fringe_test san-francisco (rc=1)
-FAIL front_styles_test: did not compile
-FAIL game_loop_test: did not compile
-FAIL garden_roses_test: did not compile
+FAIL garden_roses_test (rc=1)
 FAIL golf_test (rc=1)
 FAIL grass_test cite-mini (rc=2)
-FAIL jam_test: did not compile
 FAIL kerb_test . paris-centre 2 (rc=1)
 FAIL lampglow_test cite-mini (rc=2)
 FAIL lampglow_test sf-mini (rc=2)
@@ -70,8 +64,6 @@ FAIL marin_test 37.7600,-122.4200,300 (rc=139)
 FAIL model_walks_test bir-hakeim-mini (rc=2)
 FAIL model_walks_test paris-centre (rc=2)
 FAIL models_test (rc=1)
-FAIL motion_test: did not compile
-FAIL open_ground_test: did not compile
 FAIL overhead_test paris-centre (rc=1)
 FAIL overhead_test porte-versailles-mini (rc=1)
 FAIL overhead_test san-francisco (rc=1)
@@ -115,18 +107,13 @@ FAIL statues_test cite-mini (rc=1)
 FAIL statues_test paris-centre (rc=1)
 FAIL street_mosaics_test cite-mini (rc=1)
 FAIL street_mosaics_test paris-centre (rc=1)
-FAIL strollers_test: did not compile
 FAIL terraces_test cite-mini (rc=1)
 FAIL terraces_test paris-centre (rc=1)
-FAIL traffic_flow_test: did not compile
 FAIL traffic_test (rc=1)
 FAIL trains_test (rc=2)
-FAIL trams_test: did not compile
-FAIL transit_speed_test: did not compile
 FAIL transit_test (rc=1)
 FAIL tsport_lm_test (rc=2)
 FAIL tunnels_test neuilly-mini (rc=2)
 FAIL tunnels_test san-francisco sf (rc=2)
 FAIL us_furniture_test (rc=1)
 FAIL vases_test (rc=1)
-FAIL waterfowl_test: did not compile
