@@ -29,7 +29,7 @@ How the owner's reasons map: 1 (very many, or equal to the ground) is 5; 2 (move
 
 Two rules follow:
 - **Never store what equals a default.** No height means "on the ground". No `on` means the open ground.
-- **Never store the same truth twice.** A street's height is kept three times today [C, `SURFACES.md`]. In V4 it is on the street; the ride graph and the structure refer to it.
+- **Never store the same truth twice.** A street's height is kept three times today [C, `SURFACES.md`]. In V4 it belongs to the surface (ground or structure); street, rail and ride graph only name that surface (section 3.0).
 
 ## 2. Independence
 ### The square, the halo and the seam rule
@@ -77,6 +77,15 @@ The same format at three sizes. A far tile is also complete alone.
 Between two levels the finer one hangs a skirt; the edges need not meet exactly. A level 0 tile whose detail is low (suburb, open country) says `"detail": "plain"`: fewer layers, same format. No level is needed to draw another one: the game may show level 1 until level 0 is there.
 
 ## 3. The contents
+### 3.0 Surfaces come first, routes lie on them (owner, 29 December 2026)
+**Every route lies on the ground or on a structure, by definition. A route has no height of its own, and no shape is ever made out of a route.** Routes are streets, paths, stairs and rails, for riders, people, cars and trains alike.
+- **The bake makes surfaces**: the ground, already shaped by the streets on it, and structures with outline and heights. Where OpenStreetMap has only a line for a bridge, the bake turns it into a structure, once. The game never does.
+- **A route says which**: `on` names a structure, no `on` means the ground. A route that goes over a bridge is cut where the surface changes; the two surfaces meet there at the same height, and the bake tests it.
+- **A tunnel is a structure too**: a floor with a roof. A flight of steps is a structure with a pitch, or ground.
+- **A route without a surface is a fault of the bake**: it gets one, or it is left out. V3 has many: of 4,067 tunnel edges in Paris only 82 have a surface [S].
+- **Not routes in this sense**: what hangs, floats or flies (gondolas, boats, planes). Their path is a line in space or on the water.
+
+This overrules every "heights" on streets, paths and rails further down (tables 3.1 and 3.2, the example), which were written before it. To be reworked: how the ground holds a street's bed. A 20 m grid is too coarse for a smooth ride. Proposal: the ground layer is the grid **plus street beds** (a line with heights and a half width, as the ground's own part), so the truth stands once, in the ground, and costs about what the streets' heights cost today [G]. A finer grid near streets is the other way, simpler to read and much bigger.
 Units: metres with two decimals, from the tile's south-west corner, x east, z north. Heights `y` in metres above the city's zero. Directions in degrees, clockwise from north. Along a line, "left" and "right" follow the line. A ring runs anticlockwise; wall *i* runs from corner *i* to the next. Every thing that can be corrected has a stable `id`.
 ### 3.1 Every kind of thing
 "-" means nothing there. "Key" means the tile names it and the app or region holds what it looks like.
@@ -335,8 +344,8 @@ Largest risks: step 3 for ground beside quays and lids, where the rules look far
 | 1 | Structures cut into tiles, or one list a city? | **Tiles** | A list is simpler to make and to look through (one record for a whole bridge), but tiles no longer draw alone, and Tokyo's list is long |
 | 2 | Buildings over the edge: whole in the tile of their centre? | **Yes**, plus the thin `foreign` ring | Cutting them would make tiles truly complete, but roofs, bays and ornament would have to be cut too. Without `foreign`: 2 % smaller, and grass or a bin may stand in a house until its tile comes |
 | 3 | Is the number of bays baked? | **Yes**, for walls on a street | Without it doors stay a guess of the game, and ads, pots and signs still need the game's code in the bake. Price: a new bay width for a style needs a bake |
-| 4 | Heights of footpaths: only where they differ from the ground? | **Yes**, by more than 5 cm | Heights on all: about as big as today's streets, no rule to explain, but a second truth beside the ground |
-| 5 | Ground baked already fitted to the streets? | **Not yet**: posts as now, the game presses the street's bed in, from the halo | Fitted ground needs finer posts near streets (far more bytes) but ends three terrains and many run-time rules. Decide with the heights redesign |
+| 4 | ~~Heights of footpaths~~ | **Settled by the owner's rule in 3.0**: no route has heights; a path that leaves the ground is on a structure | - |
+| 5 | Ground baked already fitted to the streets? | **Yes, follows from 3.0**: grid plus street beds in the ground layer | A finer grid near streets: one thing to read instead of two, but far more bytes. Leaving the fitting to the game keeps today's rules, which is what 3.0 ends |
 | 6 | Tile size | **Keep 200 m**, far tiles 1.6 and 12.8 km | 400 m: fewer copies and files, but four times the wait and memory per tile. Changing it later is a new bake, not a new format |
 | 7 | Small placed things (benches, kiosks, buskers): all baked? | **Those the map or a person knows, and those that others must avoid.** Pots, gullies and kerb clutter stay a rule | All baked: everything can be corrected by hand, but each change of a rule needs a bake |
 | 8 | May a player download part of a city? | **Plan for it** (blocks of 1.6 km) | One pack a city is simpler and is what we have, but Tokyo may be several hundred MB with its pictures |
