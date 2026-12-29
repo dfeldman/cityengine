@@ -77,6 +77,7 @@
 #include "landmarks/sf_ferry_building.hpp"
 #include "landmarks/paris_eiffel_tower_full.hpp"
 #include "landmarks/paris_far_montparnasse.hpp"
+#include "landmarks/paris_far_notre_dame.hpp"
 #include "landmarks/sf_sutro_tower.hpp"
 #include "landmarks/paris_sainte_chapelle.hpp"
 #include "landmarks/paris_institut_wings.hpp"
@@ -512,6 +513,7 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"madeleine", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::madeleine(mb, p.built); }},
     {"ferryBuilding", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::ferryBuilding(mb, p.built); }},
     {"montparnasse", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::far_montparnasse::montparnasse(mb); }},
+    {"notreDame", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::far_notre_dame::notreDame(mb); }},
     {"eiffelTower", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; const int was = geo::LM_LEVEL; geo::LM_LEVEL = 3; geo::eiffelTowerFull(mb); geo::LM_LEVEL = was; }},   // the skyline's, past SKYLINE_SWAP: the same lattice, thicker bars
     {"eiffelTowerFull", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::eiffelTowerFull(mb); }},
     {"sutroTowerNear", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::sutroTowerNear(mb, &p.built); }},
