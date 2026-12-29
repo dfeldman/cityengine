@@ -4,12 +4,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 what=${1:-all}; root=$PWD; out=$root/port/build/asan; bin=$root/port/build/engine-asan
-RIDE=${RIDE:-180}; J=${J:-4}; bad=0
+RIDE=${RIDE:-600}; J=${J:-4}; bad=0
 CHECK=$out/check.log
 BOTH_GB=20   # free memory from which both cities may run at once
 mkdir -p lib; ln -sf /scratch/ce/tools/sysroot/usr/lib/x86_64-linux-gnu/lib{EGL,OpenGL,GLdispatch}.so.* lib/
 export TZ=UTC CC=clang CXX=clang++ PATH=/scratch/ce/tools/bin:/scratch/ce/tools/cmake/bin:$PATH
-export LD_LIBRARY_PATH=$root/lib ENGINE_KITS=$root/kits ENGINE_REPO=$root CC_JOBS=$J CC_ROOM=4 CC_KEEP_GB=6
+export LD_LIBRARY_PATH=$root/lib ENGINE_KITS=$root/kits ENGINE_REPO=$root CC_JOBS=$J CC_ROOM=4 CC_KEEP_GB=6 SNAP_WAIT=900
 export ASAN_SYMBOLIZER_PATH=${ASAN_SYMBOLIZER_PATH:-$HOME/asan-rt/llvm/llvm-symbolizer}
 [ -x "$ASAN_SYMBOLIZER_PATH" ] || { echo "asan: no llvm-symbolizer at $ASAN_SYMBOLIZER_PATH (package llvm-18)"; exit 2; }
 rm -rf "$out"; mkdir -p "$out/faults"

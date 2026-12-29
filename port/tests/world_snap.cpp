@@ -25,7 +25,7 @@ namespace {
 constexpr int QUICK = 6;             // tiles of a quick run
 constexpr double CLOCK_AT = 1000;    // s: where the ride's clock starts (clouds, water, flags)
 constexpr double REFRESH_S = 1;
-constexpr double WAIT_MOST_S = 120;  // for one tile, or for the city
+const double WAIT_MOST_S = std::getenv("SNAP_WAIT") ? std::atof(std::getenv("SNAP_WAIT")) : 120;  // for one tile, or for the city (tools/asan-run.sh waits longer)
 
 using Impl = RidePort::Impl;
 struct Stop { double lat, lon; std::string name; };

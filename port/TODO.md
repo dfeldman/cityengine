@@ -10,6 +10,14 @@ The bake: BAKE-CHOICES.md, on hold. Notes per subject: build/live/notes/*.md (on
 - Traffic: `tests/traffic_flow_test.cpp minutes=10`; `verbose=1` prints each contact with street, lane and place.
 - Switches for before and after: GP_OLDPOTS=1, GP_NOCARRY=1, GP_LINEUP (people in a row), STEPWALLS=1, `TUNE_plaza_PLAZAS=1`, GP_HIDE=fence,hedge,... (find what draws a thing).
 
+## AddressSanitizer: before each merge into the main line
+- `tools/asan-far.sh` (from any worktree; compiles and runs on builder.internal, in ~/snap-asan, a link to /scratch: its 15 GB fill the home disk): world_snap and a hands-off ride in both cities, then all of check.sh. `game` or `tests` for one half; `ONLY='regex'`, `RIDE=600`, `J=4`. TIMES
+- It finds what looks right by luck: freed memory, a dead temporary (the statues of 29 December: empty on the Mac, still there on Linux), an index past its table. Each fault once, with file and line, where the memory was freed and made. It ends with 1 for a fault, with 2 when something did not build or run.
+- Cure a fault, do not silence it. `tools/asan-known.txt` is only for other people's code, each with its reason. A failed comparison of check.sh is not a fault and does not count here; an exception nobody caught does (ABRT).
+- A test without its golden ends at once and checks nothing: look at the failed ones in port/build/asan/check.log there.
+- Not covered: drawing (no GPU: `--headless`), the window, sound, the Mac, iOS and web files, values never set (MemorySanitizer), two threads on one value (ThreadSanitizer), leaks.
+- The tools there: libclang-rt-18-dev in /scratch/ce/tools/clang; llvm-symbolizer (package llvm-18) with a small starter in ~/asan-rt/llvm.
+
 ## Machines and builds
 - After a new source file: `cmake -S port/engine -B port/build/engine`, then `cmake --build port/build/engine -j 4` (files are listed at configure time), or the link fails.
 - Do not edit headers during a build: the game then crashes (CastFleet::begin). Rebuild, ride, only then `tools/try-build.sh`.
