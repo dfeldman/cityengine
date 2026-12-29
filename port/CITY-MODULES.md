@@ -68,14 +68,15 @@ Still assumes the right:
 The ground is a height field; plazas, holes, decks and tunnels are not. Each becomes a post-bake list of polygons or ribbons with heights, and one runtime question "what can be stood on at x, z, near height y" answers for rider, people, cars and props alike. Groundwork, map of today and plan: SURFACES.md.
 
 ## Steps
-- [ ] 0 world-snap, gate on city names, inventory
+- [x] 0 world-snap, gate on city names, inventory
 - [x] 1 one profile (data files, post-bake merge, C++ `geo/profile/`)
-- [ ] 2 data out of headers
-- [ ] 3 modules instead of city names in geo, then godot/src and engine/app
-- [ ] 4 language (words and picture sets done; what is left in HANDOVER-WORDS.md)
-- [ ] 5 furniture and other catalogs
+- [x] 2 data out of headers (`data/cities/<city>/places`, `data/landmarks`)
+- [x] 3 no city name in geo, godot/src and engine/app: 1767 hits then, 0 now (`tools/city-names.py`)
+- [x] 4 language: words and picture sets (small rest: CITY-MODULES-LEFT.md)
+- [x] 5 furniture by key (`geo/furniture_catalog.hpp`); no shared catalogue of car mixes and liveries: no two regions share one yet
 - [x] 6 layer gate; engine free of geo
 - [x] 7 proof: Montreal and Tokyo are data and ride on the maps of Paris and San Francisco (NEW-CITY.md; it took a few general fixes in code, no city check; what still looks like the map's own city is listed there)
 - [x] 8 surfaces: plazas, holes, decks, tunnels (groundwork only: roof parks use it, plazas are OFF, the rest is data; SURFACES.md)
 - [x] 9 shaders: fewer programs, shorter compiles (numbers and what is left: `engine/shaders/README.md`)
 - [x] 10 landmarks: one computed list (LANDMARKS-LEFT.md: every placed one has a builder), the far stand-ins of Paris, the water of landmark fountains; the tower rows are data (`data/landmarks/*.json`, read by `geo/landmarks/tower_rows.hpp`)
+- [x] 11 files the game reads are declared (`data/files/*.json`, ASSETS.md "Declared files"): packs and the web version are made from them

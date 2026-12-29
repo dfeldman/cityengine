@@ -29,7 +29,7 @@ Seen in pictures: road paint, yellow or white centre lines, side of driving, sho
 
 ## Code that still cannot say it with data
 - `tools/bake.ts` compares the region with "paris" about 40 times (line by line: BAKE-CHOICES.md) (or with "san-francisco"): each is a choice a new city gets the San Francisco side of. The biggest piece of work before a real map; go through them with the first small bake.
-- By region name, with San Francisco or nothing for all others: aircraft (`aircraft.hpp`), colonies of birds and critters, hand-kept markets, litter places, 3D letters, names on the map (`map_data.cpp`), deliveries (`deliveries.hpp`: no dishes of its own means none). Most are on the list in HANDOVER-PLACES.md.
+- By region name, with San Francisco or nothing for all others: aircraft (`aircraft.hpp`), colonies of birds and critters, hand-kept markets, litter places, 3D letters, names on the map (`map_data.cpp`), deliveries (`deliveries.hpp`: no dishes of its own means none). Most are on the list in CITY-MODULES-LEFT.md.
 - `roadPaint` is one word for a whole country's marks ("" or "paris"): kerb colours, stop lines and STOP words should be fields of their own.
 - One second language a city (`shopDistricts`): Signs keeps one list. Montreal's Chinatown is fine, a city with three quarters is not.
 - Left driving: list in CITY-MODULES.md, "Driving side"; contacts of cars in San Francisco with seed 2 (TODO.md).
