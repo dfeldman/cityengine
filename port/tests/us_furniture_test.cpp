@@ -1,6 +1,6 @@
 // street-lights / us-furniture / signal-models test: geo sf_furniture.hpp + us_furniture.hpp against golden/us-furniture.ts
 // (FNV-1a of the Float32/Uint32 streams, affiche faces, signalFor / signalLamps grid, LAMP_LIGHTS entries; all exact).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/us_furniture_test.cpp -o port/build/us_furniture_test && port/build/us_furniture_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/us_furniture_test.cpp -o port/build/us_furniture_test && port/build/us_furniture_test
 #include <cstdio>
 #include <fstream>
 #include <map>

@@ -2,7 +2,7 @@
 //   {b}    every ship / fleet kind's mesh over sizes and seeds (counts, weighted sums, the first mesh in full)
 //   {sim}  RiverTraffic over the Seine's river line and each Bay route: each boat's body and wake sums and its state at checkpoints over two simulated hours (dt 0.05),
 //          the rider hopping along the line, the water an analytic function of (x, z) that is null in places
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/traffic_test.cpp -o port/build/traffic_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/traffic_test.cpp -o port/build/traffic_test
 //   port/build/traffic_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

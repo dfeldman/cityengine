@@ -3,13 +3,13 @@
 // every three deliveries). `// game.ts:N` tags. The hands-off rider's whole route is this: mode 'trainer' (modes.ts, platform => autoAccept 12 s), auto routing (`?route=auto`).
 // Not ported: cards, banners, the beacon, minimap pins, sfx, telemetry, the energy bar, `rate`, localStorage (delivered starts at 0), the pass (E: nobody presses it).
 #pragma once
-#include "../datafs.hpp"
+#include "datafs.hpp"
 #include <cmath>
 #include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
-#include "../json.hpp"
+#include "json.hpp"
 #include "../projection.hpp"
 #include "../ride/frame.hpp"
 #include "../tile.hpp"

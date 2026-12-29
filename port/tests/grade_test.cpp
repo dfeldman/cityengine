@@ -1,5 +1,5 @@
 // Compares geo::StreetGrade (+ Terrain with its grade/grass/cut hooks) and geo::Carriageways with city/grade.ts and city/carriageways.ts (golden: port/golden/grade.ts).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/grade_test.cpp -o port/build/grade_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/grade_test.cpp -o port/build/grade_test
 //   port/build/grade_test cite-mini
 #include <algorithm>
 #include <cstdio>

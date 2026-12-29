@@ -1,7 +1,7 @@
 // cemeteries test: port/geo/cemeteries.hpp (render/cemeteries.ts STYLES, proto(), plot(), One.layout()) against golden/out/cemeteries-<city>.jsonl (golden/cemeteries.ts):
 // the 9 part meshes (counts, weighted sums, full vertex streams), then per cemetery the clearance segments, the number of parts, per-proto counts, weighted sums of every Placed
 // field, the first 40 Placed and (small ones, or full=1) all of them. Tiles load lazily from public/cities/<city>/v3 (adaptTile), as worldFor's rule needs them.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/cemeteries_test.cpp -o port/build/cemeteries_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/cemeteries_test.cpp -o port/build/cemeteries_test
 //   port/build/cemeteries_test montmartre-mini        (from the repo root; paris-centre, san-francisco too)
 #include <cstdio>
 #include <fstream>

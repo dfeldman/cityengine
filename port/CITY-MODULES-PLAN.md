@@ -47,7 +47,7 @@ The same region config is materialised three ways, each knowing a different subs
 
 **Already good — build on these, don't reinvent:**
 - The merge in `regionMerged` / `region.ts` (default ⊕ own per key).
-- The `TUNE` system (`geo/tune.hpp` + `port/tune/*.conf`): hot-reloadable scalar/flag overrides.
+- The `TUNE` system (`base/tune.hpp` + `port/tune/*.conf`): hot-reloadable scalar/flag overrides.
 - Generated `_data.hpp` headers via `port/tools/*.py` (`setts-data.py`, `extra-courts.py`, `masks-header.py`) — a working "OSM → header" pipeline, just aimed at compile-time instead of runtime.
 - **Data packs** + `datafs.hpp` (`port/ASSETS.md`): per-city zips, downloaded at runtime, read by path with a loose-file fallback. This is the delivery mechanism for extracted data.
 - **Externalised multilingual signs** (`geo/sign_scripts.hpp` reads `port/assets/signs/scripts.json` + `scripts.png` atlas, built by `tools/sign-scripts.py`, already handles zh/ja/ko/th/ar/he/hi/ta/vi) — the proven model for language correctness.

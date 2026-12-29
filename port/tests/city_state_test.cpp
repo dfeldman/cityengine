@@ -1,6 +1,6 @@
 // Compares geo::City (city_state.hpp, BUILDSTEPS-MAP J0) with a fresh render/city.ts City: region(), the state ingest() leaves, the pure queries,
 // lightsIn, and the forget -> light re-ingest scenario. Golden: port/golden/city-state.mjs (needs the :5291 recorder server).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_state_test.cpp -o port/build/city_state_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_state_test.cpp -o port/build/city_state_test
 //   port/build/city_state_test cite-mini      (run from the repo root; golden port/golden/out/city-state-<city>.jsonl)
 #include <cstdio>
 #include <fstream>

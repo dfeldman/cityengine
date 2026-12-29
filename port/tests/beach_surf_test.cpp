@@ -1,5 +1,5 @@
 // beach_surf test: port/geo/beach_surf.hpp (render/beach-surf.ts beachRuns, shoreRamp) against golden/out/beach_surf-<city>.jsonl (golden/beach_surf.ts).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/beach_surf_test.cpp -o port/build/beach_surf_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/beach_surf_test.cpp -o port/build/beach_surf_test
 //   port/build/beach_surf_test san-francisco        (from the repo root; sf-mini = no sea, no runs)
 #include <cstdio>
 #include <fstream>

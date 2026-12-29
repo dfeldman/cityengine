@@ -1,5 +1,5 @@
 #pragma once
-// geo/mem_cap.hpp — what the memory cap asks of everybody (engine/app/memcap.cpp decides, once a second). 0: nothing; 1: no margins of data kept; 2: a tile's build and its meshes one after
+// base/mem_cap.hpp — what the memory cap asks of everybody (engine/app/memcap.cpp decides, once a second). 0: nothing; 1: no margins of data kept; 2: a tile's build and its meshes one after
 // the other, meshes nobody has drawn for a while packed; 3: large pictures and statues fewer; 4: the system warned. The tiles round the rider are never let go.
 #include <algorithm>
 #include <atomic>

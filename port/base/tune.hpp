@@ -1,5 +1,5 @@
 #pragma once
-// geo/tune.hpp — numbers and feature flags kept in text files, so that they can be changed without compiling.
+// base/tune.hpp — numbers and feature flags kept in text files, so that they can be changed without compiling.
 //
 //   TUNE(double, LAMP_REACH, 27);          // in lamp_port.h, in place of   constexpr double LAMP_REACH = 27;
 //   port/tune/*.conf:   lamp_port.LAMP_REACH = 27      # the file the number lives in, a dot, its name.  Or once:  [lamp_port]

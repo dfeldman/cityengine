@@ -1,5 +1,5 @@
 // cast_follow_test — geo/cast_follow.hpp: the dressed people taking over the kit's baked motions (crowd_bake.cpp): hands, feet and hips arrive where they are asked to be, nothing jumps, nobody sinks into the ground. strip=out.jpg: pictures.
-//   clang++ -std=c++17 -O2 -w -Igeo -Igeo/ride -Igeo/sim -Igodot/src -I<stb> tests/cast_follow_test.cpp -lz -o build/riders-tests/cast_follow_test      (run in port/; needs the kit's own files, so on the Mac)
+//   clang++ -std=c++17 -O2 -w -Ibase -Igeo -Igeo/ride -Igeo/sim -Igodot/src -I<stb> tests/cast_follow_test.cpp -lz -o build/riders-tests/cast_follow_test      (run in port/; needs the kit's own files, so on the Mac)
 #include <sstream>
 #include <fstream>
 #define STB_IMAGE_IMPLEMENTATION

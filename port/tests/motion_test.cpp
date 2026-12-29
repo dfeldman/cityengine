@@ -1,5 +1,5 @@
 // motion_test — how people on foot move, in numbers, measured on the finished pose and not on what the code meant to do: how far a sole slides while it touches the ground, speeds, company, starts, stops, turns, talk, steps in time with a neighbour, slopes.
-//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/motion_test.cpp -lz -o port/build/motion_test && port/build/motion_test cite-mini [secs=120] [slope=0.25] [far=1] [strip=out.jpg what=walk|start|stop|turn|talk|up|down|skip|run] [posts=1: a bollard 5 m ahead of everybody, over and over]
+//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/motion_test.cpp -lz -o port/build/motion_test && port/build/motion_test cite-mini [secs=120] [slope=0.25] [far=1] [strip=out.jpg what=walk|start|stop|turn|talk|up|down|skip|run] [posts=1: a bollard 5 m ahead of everybody, over and over]
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <cstdio>

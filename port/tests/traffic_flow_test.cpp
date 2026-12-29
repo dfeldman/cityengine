@@ -1,5 +1,5 @@
 // Does the traffic hold the rider up? Seeded hands-off rides of the free rider through the real, streamed cities with the game's own loop, lights, street rules and dense traffic.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Igeo -Igeo/ride -Igeo/sim tests/traffic_flow_test.cpp -lz -o build/traffic/flow && build/traffic/flow          (in port/)
+//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Ibase -Igeo -Igeo/ride -Igeo/sim tests/traffic_flow_test.cpp -lz -o build/traffic/flow && build/traffic/flow          (in port/)
 //   minutes=20 seeds=3 jobs=3 (rides at a time)  old=1 (nothing in the rider's favour: sim/rider_favour.hpp off)  level=3 (0 none .. 3 dense)   one ride: city=paris-centre seed=1  verbose=1
 // City data: $ENGINE_REPO/public (default /Users/dfeldman/cityengine), only read.
 #define main free_rider_main
@@ -8,7 +8,7 @@
 #include <cstring>
 #include <new>
 #include "../godot/src/street_rules.h"
-#include "../geo/tune.hpp"
+#include "tune.hpp"
 using geo::sim::Vehicle;
 constexpr double STOPPED_V = 0.6, NEAR_M = 150, STUCK_S = 60, SLOW_S = 20;
 

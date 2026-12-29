@@ -1,6 +1,6 @@
 // golf test: port/geo/golf.hpp (render/sf/golf.ts inGolfCourse + game.ts conformTile's golf filter) against golden/out/golf.jsonl (golden/golf.ts): the outline's inside/outside over a 120 x 120
 // lattice, and 60 synthetic tiles' plantings (with and without plantingY) after the filter.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/golf_test.cpp -o port/build/golf_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/golf_test.cpp -o port/build/golf_test
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

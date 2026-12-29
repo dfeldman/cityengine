@@ -12,7 +12,7 @@
 #include "blank_wall.hpp"
 #include "signage.hpp"
 #include "../models.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 
 namespace geo {
 namespace moscone_hall {

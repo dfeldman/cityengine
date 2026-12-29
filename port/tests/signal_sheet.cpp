@@ -1,5 +1,5 @@
 // A small picture of the traffic lights (geo/signal_heads.hpp), drawn in software: no window, no GPU. The lit lenses are drawn as lamps_port.h's shader does, roughly.
-//   clang++ -std=c++17 -O2 -w -Iport/geo -I$HOME/sokol-tools/stb port/tests/signal_sheet.cpp -lz -o port/build/watch/signal_sheet && port/build/watch/signal_sheet out.png [paris|post|mast|mastfar] [phase 0 red, 1 amber, 2 green]
+//   clang++ -std=c++17 -O2 -w -Iport/base -Iport/geo -I$HOME/sokol-tools/stb port/tests/signal_sheet.cpp -lz -o port/build/watch/signal_sheet && port/build/watch/signal_sheet out.png [paris|post|mast|mastfar] [phase 0 red, 1 amber, 2 green]
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 #include "sf_furniture.hpp"

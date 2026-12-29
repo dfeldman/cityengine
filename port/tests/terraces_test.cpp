@@ -1,7 +1,7 @@
 // terraces test: port/geo/terraces.hpp (render/terraces.ts buildTerraces) against golden/out/terraces-<city>.jsonl (golden/terraces.ts): for every tile with a food POI, the number of
 // terraces, the seats (the chairs somebody sits in), the vertex/index counts, the mesh's weighted sums and (the first two tiles with a terrace, or all with full=1) its vertex streams.
 // The terrain is the golden's analytic HEIGHT and the ground is heightAt + 0.15 (the TS's answer when no ground mesh is there).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/terraces_test.cpp -o port/build/terraces_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/terraces_test.cpp -o port/build/terraces_test
 //   port/build/terraces_test cite-mini        (from the repo root; paris-centre too)
 #include <cstdio>
 #include <fstream>

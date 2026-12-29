@@ -1,11 +1,11 @@
-"""Includes that go upwards. Layers, lowest first: engine/src + engine/include, geo, godot/src, engine/app.
+"""Includes that go upwards. Layers, lowest first: base, engine/src + engine/include, geo, godot/src, engine/app.
 Found by the file the name leads to, since the build puts every folder on the search path."""
 import os, re
 import cpp_text
 
-LAYERS = [('engine/include', 0), ('engine/src', 0), ('geo', 1), ('godot/src', 2), ('engine/app', 3)]
+LAYERS = [('base', 0), ('engine/include', 1), ('engine/src', 1), ('geo', 2), ('godot/src', 3), ('engine/app', 4)]
 # Which layers a layer may include. geo stands on its own: it is also built without the engine (tests, bake checks).
-MAY = {0: {0}, 1: {1}, 2: {0, 1, 2}, 3: {0, 1, 2, 3}}
+MAY = {0: {0}, 1: {0, 1}, 2: {0, 2}, 3: {0, 1, 2, 3}, 4: {0, 1, 2, 3, 4}}
 INCLUDE = re.compile(r'^\s*#\s*include\s*["<]([^">]+)[">]')
 
 

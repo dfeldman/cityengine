@@ -1,7 +1,7 @@
 // ride_fit_test — geo/avatarkit/ride_fit.hpp (avatarkit render/two-wheeler.ts measureRideFit), geo/two_wheelers.hpp mountFor(kind, fit) / poseOf / hash01, and the two-wheelers.ts variant() order
 // (settle the ride clip, measure the fit, bake the loop) vs port/golden/out/ride-fit.json (golden/ride-fit.ts). The fit is compared by bytes, the mounts and baked matrices by bytes, hash01
 // to 1e-9 (V8's Math.sin and fdlibm differ by an ulp now and then, times 43758).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/ride_fit_test.cpp -lz -o port/build/ride_fit_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/ride_fit_test.cpp -lz -o port/build/ride_fit_test
 #include <cstdio>
 #include <cstring>
 #include <fstream>

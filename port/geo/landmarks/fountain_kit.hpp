@@ -7,7 +7,7 @@
 #include "kit.hpp"
 #include "../fountain_turned.hpp"
 #include "../painted_water.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 namespace geo {
 namespace fkit {
 TUNE(double, JET_FAT, 1.7);      // a jet's half width, of the painted stick's radius

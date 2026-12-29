@@ -1,7 +1,7 @@
 // street_mosaics test: port/geo/street_mosaics.hpp (src/render/street-mosaics.ts StreetMosaics.build) against golden/out/street-mosaics-<city>.jsonl (golden/street-mosaics.ts):
 // every tile with a piece: its vertex / index counts, weighted sums and (the first two tiles, or all with full=1) the vertex streams. The terrain is the golden's analytic HEIGHT;
 // the atlas's cell UVs are port/assets/mosaics/atlas.json (tools/mosaics-atlas.mjs); the town halls come from public/landmarks/paris-mosaics.json projected from the city's origin.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/street_mosaics_test.cpp -o port/build/street_mosaics_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/street_mosaics_test.cpp -o port/build/street_mosaics_test
 //   port/build/street_mosaics_test paris-centre       (from the repo root; cite-mini too)
 #include <cstdio>
 #include <fstream>

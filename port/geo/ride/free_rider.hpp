@@ -9,7 +9,7 @@
 //    bike is on after a person has ridden it (`seat`); off the streets a way back is looked for on the ground (`search`).
 // Frame: x east, z north, y up, metres; heading 0 = +z, growing to +x (right); lean and curvature here are positive to the right.
 #include <algorithm>
-#include "../tune.hpp"
+#include "tune.hpp"
 #include <cmath>
 #include <functional>
 #include <optional>

@@ -8,7 +8,7 @@
 #include <cmath>
 #include <vector>
 #include "models.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 
 namespace geo {
 namespace blank_wall {

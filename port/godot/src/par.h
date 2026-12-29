@@ -2,7 +2,7 @@
 // par.h — each(n, f): f(0) … f(n - 1) over a few helper threads and the caller's own, back when all are done. For the tile worker's independent pieces (a mesh's distance models).
 // The helpers are made once, at the first call. One caller at a time (a second waits its turn).
 #include "tune.hpp"
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include <algorithm>
 #include <atomic>
 #include <condition_variable>

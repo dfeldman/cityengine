@@ -5,7 +5,7 @@
 // Frame: x east, z north, y up, metres. Not thread safe (the terrain's height cache is not); makeFreeTile is pure and may run on a worker.
 #include <algorithm>
 #include "land.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include <cmath>
 #include <functional>
 #include <memory>

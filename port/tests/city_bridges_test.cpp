@@ -1,5 +1,5 @@
 // J9 tile-section test: bridges, ramps, decks, rails (city_bridges.hpp) against golden/out/tiles-sections-<city>.jsonl, configs only-bridges and all (decks:/lidroad: meshes).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_bridges_test.cpp -o port/build/city_bridges_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_bridges_test.cpp -o port/build/city_bridges_test
 //   port/build/city_bridges_test cite-mini [fullfile.jsonl]      (run from the repo root)
 #include "city_roads.hpp"
 #include "compare.hpp"

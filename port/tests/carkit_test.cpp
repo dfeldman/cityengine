@@ -1,5 +1,5 @@
 // carkit_test — geo/carkit vs assetkit/carkit (golden/carkit.ts -> golden/out/carkit.json). Bit exact (eps 0).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Igeo -Itests tests/carkit_test.cpp -o build/carkit_test && build/carkit_test [mutate]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Ibase -Igeo -Itests tests/carkit_test.cpp -o build/carkit_test && build/carkit_test [mutate]
 // Per case (1628: every archetype x 40 seeds, x every livery, trade texts, the game's call sites, hand-mutated specs): the spec randomSpec/applyLivery/painted
 // produce, shapeKey, sanitize, the layout (wheels, track, extent, steer), and the body geometry (counts + FNV-1a of every buffer, labels, first/last vertices).
 // Also the shared wheel, slopePose / steerForCurvature / groundPose / wheelDrops / toWorld, V8's acos/atan/atan2 and mulberry32 streams.

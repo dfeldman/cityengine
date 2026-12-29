@@ -3,7 +3,7 @@
 // is rebuilt from the matching city/facade.ts:planFacade record (same style, seed and drawn values) when the recorder sampled it,
 // else from the plan's own dress (facade.ts:908 balconyLevels = dress.paris.balconies ?? style.balcony.levels). Both routes are
 // cross-checked wherever both exist. wallGround and streetOf/arches come from the record's hooks; a miss is fatal.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/rec_building_test.cpp -o port/build/rec_building_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/rec_building_test.cpp -o port/build/rec_building_test
 //   port/build/rec_building_test [port/golden/out/rec-cite-mini.jsonl]
 #include <cstdio>
 #include <map>

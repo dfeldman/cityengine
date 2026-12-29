@@ -1,5 +1,5 @@
 // Compares port/geo/roses.hpp (roses.ts) and port/geo/flower_gardens.hpp (flower-gardens.ts) with the golden from port/golden/roses.ts.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/roses_test.cpp -o port/build/roses_test && port/build/roses_test [golden.jsonl]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/roses_test.cpp -o port/build/roses_test && port/build/roses_test [golden.jsonl]
 // Floats within EPS (1e-9), indices exact. Prints the first FAIL_SHOW mismatches, a per-kind tally and `N cases, F failed`; exit 1 on failure.
 #include <cstdio>
 #include <fstream>

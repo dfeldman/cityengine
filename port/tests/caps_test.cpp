@@ -1,5 +1,5 @@
 // Compares geo:: caps with the golden JS output written by port/golden/caps.ts.
-//   clang++ -std=c++17 -O2 -Iport/geo port/tests/caps_test.cpp -o port/build/caps_test && port/build/caps_test port/golden/out/caps.txt
+//   clang++ -std=c++17 -O2 -Iport/base -Iport/geo port/tests/caps_test.cpp -o port/build/caps_test && port/build/caps_test port/golden/out/caps.txt
 // Streams are compared in order: counts and indices exact, floats within EPS (tunable). Prints one line per failing case
 // (first FAIL_SHOW only) and a summary; exit code 1 on any failure.
 #include <cmath>

@@ -1,5 +1,5 @@
 // J10 layer test: render/bridge-structures.ts (bridge_structures.hpp) against golden/out/layers-bridge-structures-<city>.jsonl (golden/layers.mjs layer=bridge-structures).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/bridge_structures_test.cpp -o port/build/bridge_structures_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/bridge_structures_test.cpp -o port/build/bridge_structures_test
 //   port/build/bridge_structures_test cite-mini            (from the repo root; TILE=tx,tz for one tile; 2nd arg: a full dump)
 #include "bridge_structures.hpp"
 #include "compare.hpp"

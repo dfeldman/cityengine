@@ -1,7 +1,7 @@
 // render/grass-mask.ts (grass_mask.hpp) + the placement side of render/grass-near.ts (grass_near.hpp) against golden/out/grass-<city>.jsonl:
 // per-tile raster (with garden-flat extras; and with a synthetic dry zone), the rider window near() (type bytes, height window, origin, redraw flag), typeAt,
 // the shell/card geometry and instance buffers per quality, the uniform vectors, the blade drawing list.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/grass_test.cpp -o port/build/grass_test && port/build/grass_test cite-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/grass_test.cpp -o port/build/grass_test && port/build/grass_test cite-mini
 #include "grass_near.hpp"
 #include "compare.hpp"
 #include "layers_test.hpp"

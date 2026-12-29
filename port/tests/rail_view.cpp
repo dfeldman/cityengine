@@ -1,4 +1,4 @@
-// rail_view: the rail cars of rail_cars.hpp on one sheet (no game): c++ -std=c++17 -O2 -Igeo tests/rail_view.cpp -o build/rail_view && build/rail_view out.ppm [far]
+// rail_view: the rail cars of rail_cars.hpp on one sheet (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/rail_view.cpp -o build/rail_view && build/rail_view out.ppm [far]
 #include <cstdio>
 #include <cstdlib>
 #include "rail_cars.hpp"

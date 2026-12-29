@@ -1,6 +1,6 @@
 // dress-bake.cpp: dressed people out of our avatar kit (MakeHuman shapes, skins, clothes) and the Style3D CG outfits -> build/people-dress/people.bin + p<layer>_c.jpg / _a.jpg, for people-bake.cpp.
 // A copy of research/teststreet/tools/bake_people.cpp (with outfit.hpp, simplify.hpp, mocap.hpp) with a colour of its own for every garment: where a picture takes dye it holds only light and dark.
-//   cd port && clang++ -std=c++20 -O2 -ffp-contract=off -Igeo -Itools/people -Iengine/third_party/stb tools/people/dress-bake.cpp -lz -o build/dress-bake && build/dress-bake [3,17]
+//   cd port && clang++ -std=c++20 -O2 -ffp-contract=off -Ibase -Igeo -Itools/people -Iengine/third_party/stb tools/people/dress-bake.cpp -lz -o build/dress-bake && build/dress-bake [3,17]
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image.h"

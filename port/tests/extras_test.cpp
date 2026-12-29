@@ -1,6 +1,6 @@
 // Compares port/geo/cliffs.hpp (cliffs.ts), port/geo/fountain_pieces.hpp (fountains.ts buildPieces) and port/geo/water_features.hpp
 // (water.ts Geo/addJet/addSheet/addPool/addSplash/landing/raise) with the golden from port/golden/extras.ts.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/extras_test.cpp -o port/build/extras_test && port/build/extras_test [golden.jsonl]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/extras_test.cpp -o port/build/extras_test && port/build/extras_test [golden.jsonl]
 // Floats within EPS (1e-9), indices exact, nulls match non-finite numbers. Prints the first FAIL_SHOW mismatches, a per-kind
 // tally and `N cases, F failed`; exit 1 on failure.
 #include <cstdio>

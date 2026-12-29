@@ -61,7 +61,7 @@ How bikenyc does it (read from its code; write our own, copy nothing). It simula
 | Shop interiors: a much better variety, high quality (owner, 2026-12-22: "looking a bit out of place" next to the new street). Several rooms per trade, real depth, own lamps, goods in the window, the new light's exposure by day, dusk, night | P | 138 rooms in (tools/shop-interiors, public/shop-interiors); seen by day and at night in both cities. Open: GPU cost not measured; flat cut-out goods on SF's shop glass (from where was not found) stand in front of them |
 | Write-up: how the new rendering works and how its speed compares with the old one, with measured numbers (owner, 2026-12-22) | P | needs old/new frame times, same place, idle machine |
 | Switches for every costly part of the new light (mirrors, shadow size/reach, bounced light, scanned walls, rooms behind glass, lamps, leaves), with an iPhone preset (owner, 2026-12-22) | P | quality.h + options menu + engine TraceOptions; each measured on its own |
-| Numbers and feature flags in text files (port/tune/*.conf), read at start and again when saved; used by generic buildings, light, traffic, people… (owner, 2026-12-22) | P | geo/tune.hpp |
+| Numbers and feature flags in text files (port/tune/*.conf), read at start and again when saved; used by generic buildings, light, traffic, people… (owner, 2026-12-22) | P | base/tune.hpp |
 | Front and back lights on the rider's bike at night, lighting the road (owner) | P | |
 | People sitting on café chairs look off: pose, height, feet (owner) | P | |
 

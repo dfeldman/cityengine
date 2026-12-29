@@ -1,5 +1,5 @@
 // cafe_diners test: port/geo/cafe_diners.hpp (cafe-diners.ts update's per-seat choices) against port/golden/out/cafe-diners.jsonl (golden/cafe-diners.ts). Exact.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/cafe_diners_test.cpp -o port/build/cafe_diners_test   (repo root)
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/cafe_diners_test.cpp -o port/build/cafe_diners_test   (repo root)
 #include <cstdio>
 #include <fstream>
 #include "cafe_diners.hpp"

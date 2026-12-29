@@ -1,6 +1,6 @@
 // city.ts landmark covers (covers.hpp: coverRaised, takeEdge, coversOutline, coversBuilding, outsideCovers, inCover, coverEdges + decksNear's deckWalk) against
 // golden/out/covers-<city>.jsonl (golden/covers.mjs): covers derived from the bake's own data, fed in order; stale tiles, counts, taken ways, order-free queries.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/covers_test.cpp -o port/build/covers_test && port/build/covers_test neuilly-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/covers_test.cpp -o port/build/covers_test && port/build/covers_test neuilly-mini
 #include "covers.hpp"
 #include "city_bridges.hpp"
 #include "compare.hpp"

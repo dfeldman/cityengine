@@ -1,6 +1,6 @@
 // Compares geo::quickmarks::build (port/geo/quickmarks.hpp) with the golden from port/golden/quickmarks.ts (quickMarksLayer.build on the real
 // source): the sums of the MeshBuilder's positions, normals, uvs, colors and indices, and the triangle count, per case, at 1e-9.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src port/tests/quickmarks_test.cpp -o port/build/quickmarks_test && port/build/quickmarks_test [golden.jsonl]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests -Iport/godot/src port/tests/quickmarks_test.cpp -o port/build/quickmarks_test && port/build/quickmarks_test [golden.jsonl]
 #include <cmath>
 #include <cstdio>
 #include <fstream>

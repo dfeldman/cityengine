@@ -1,6 +1,6 @@
 // veg_test: the vegetation layers (veg/trees.hpp, veg/plants.hpp) against golden/veg.ts (port/golden/out/veg-<city>.jsonl). Inputs come from the RAW bake tiles
 // through geo::adaptTile, so the chain tile json -> plantings -> thicken -> model pools -> seat -> LOD buckets / plantTile -> models -> buckets is tested end to end.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/veg_test.cpp -o port/build/veg_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/veg_test.cpp -o port/build/veg_test
 //   port/build/veg_test cite-mini [assetkit=/Users/dfeldman/assetkit/public]     (and sf-mini)
 // STUB ground (the golden's): heightAt(x,z) = 3 sin(0.013 x) + 2 cos(0.017 z). The game's terrain (with its grade hooks) is tested by terrain_test.
 #include <cstdio>

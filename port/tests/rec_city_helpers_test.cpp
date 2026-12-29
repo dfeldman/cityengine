@@ -2,7 +2,7 @@
 // Mesh-appending functions compare the MeshBuilder delta (recMbDiff); callbacks (quadStrip's ground / kerb) are replayed from hooks.
 // Not checkable from this log (builder content / outputs not recorded): dropSteep, splitFlat, drapeRigid, layPlazaUvs, distantGround,
 // sinkDistantUnder, distantSea: those get a recorded-argument run plus self-consistency checks (reported as such).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/rec_city_helpers_test.cpp -o port/build/rec_city_helpers_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/rec_city_helpers_test.cpp -o port/build/rec_city_helpers_test
 //   port/build/rec_city_helpers_test [port/golden/out/rec-cite-mini.jsonl]
 #include <cstdio>
 #include <deque>

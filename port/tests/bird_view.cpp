@@ -1,4 +1,4 @@
-// bird_view: birds.hpp's birds with their skin (bird_skin.hpp) as a picture, no game: c++ -std=c++20 -O2 -Igeo tests/bird_view.cpp -o build/bird_view && build/bird_view out.ppm pigeon,gullWestern [fine]
+// bird_view: birds.hpp's birds with their skin (bird_skin.hpp) as a picture, no game: c++ -std=c++20 -O2 -Ibase -Igeo tests/bird_view.cpp -o build/bird_view && build/bird_view out.ppm pigeon,gullWestern [fine]
 // a row a kind: from the side, half from the front, half from behind, pecking, puffed up, taking off
 #include <cstdio>
 #include "birds_presets.hpp"

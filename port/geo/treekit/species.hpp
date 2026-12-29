@@ -1,7 +1,7 @@
 // treekit/species.hpp — tools/treekit/genkit.py (species loading, --set overrides, library jitter fold-in, build of one tree into LODs)
 // plus tools/sftrees/gen.py load_species (tt:/ttc: prefixes, compact, set). Pure JSON manipulation; no Blender.
 #pragma once
-#include "../datafs.hpp"
+#include "datafs.hpp"
 #include <fstream>
 #include <map>
 #include <sstream>

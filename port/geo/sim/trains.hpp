@@ -17,7 +17,7 @@
 #include "../js_atrig.hpp"
 #include "../js_trig.hpp"
 #include "../terrain.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 
 namespace geo {
 namespace sim {

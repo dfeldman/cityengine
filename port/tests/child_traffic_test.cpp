@@ -1,5 +1,5 @@
 // child_traffic_test — somebody stands in the lane in front of a car for a minute and a half: past a grown-up a car creeps on in the end (FOOT_PATIENCE), past a child never.
-//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/child_traffic_test.cpp -lz -o port/build/child_traffic_test && port/build/child_traffic_test
+//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/child_traffic_test.cpp -lz -o port/build/child_traffic_test && port/build/child_traffic_test
 #include <cstdio>
 #include "city_data.hpp"
 #include "tile_full.hpp"

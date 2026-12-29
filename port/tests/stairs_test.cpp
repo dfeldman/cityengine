@@ -1,5 +1,5 @@
 // J10 layer test: render/stairs.ts (stairs.hpp) against golden/out/layers-stairs-<city>.jsonl
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/stairs_test.cpp -o port/build/stairs_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/stairs_test.cpp -o port/build/stairs_test
 #include "stairs.hpp"
 #include "landmarks/sf_lyon_steps.hpp"
 #include "compare.hpp"

@@ -1,6 +1,6 @@
 // Runs geo::ride::RiderFrame (Navigator + Ride + planRoute + drawn point + chase camera) from the same seeded driver as port/golden/ride.ts and
 // compares every step with the TS (golden: ride-run-<city>.jsonl). The driver below is the MIRROR of the one in golden/ride.ts.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_run_test.cpp -o port/build/ride_run_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_run_test.cpp -o port/build/ride_run_test
 //   port/build/ride_run_test cite-mini
 #include <cstdio>
 #include <map>

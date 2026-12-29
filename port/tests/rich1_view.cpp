@@ -1,5 +1,5 @@
 // rich1_view: the Hôtel de Ville and the Sacré-Cœur, plain and rich, as pictures (no game): sun with shadow, sky light darkened in corners, back faces left out as the game does.
-// c++ -std=c++17 -O2 -w -Igeo tests/rich1_view.cpp -o build/rich1_view && build/rich1_view OUT.ppm W H "who,x,y,z,yaw,pitch,fov" ...   who: h s p c o f a (load()'s table; capital: the rich one); x y z the eye in the model's frame; yaw 0 looks to +z, + to the right (+x); degrees
+// c++ -std=c++17 -O2 -w -Ibase -Igeo tests/rich1_view.cpp -o build/rich1_view && build/rich1_view OUT.ppm W H "who,x,y,z,yaw,pitch,fov" ...   who: h s p c o f a (load()'s table; capital: the rich one); x y z the eye in the model's frame; yaw 0 looks to +z, + to the right (+x); degrees
 #include <cstdio>
 #include "lm_level.hpp"
 #include <cstring>

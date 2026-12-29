@@ -1,6 +1,6 @@
 // avatarkit_anim_test — geo/avatarkit/{bjs,anim,crowd_baked}.hpp vs the TS (golden/avatarkit-anim.ts): Babylon maths primitives, the crowd's baked strides (bind pose, inverse bind,
 // 33 frames of 22 float32 skinning matrices, node poses, BikeFit), the merged crowd mesh, and a rider's avatar.update() sequences. All bit exact (eps 0; float32 matrices by bytes).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Igeo -Itests tests/avatarkit_anim_test.cpp -o build/avatarkit_anim_test && build/avatarkit_anim_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Ibase -Igeo -Itests tests/avatarkit_anim_test.cpp -o build/avatarkit_anim_test && build/avatarkit_anim_test
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

@@ -1,5 +1,5 @@
 // tour test: the guided tours (data, difficulty, times, the guide, the sights, which names are one thing) and the energy bar against golden/out/tour.jsonl (golden/tour.ts)
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/tour_test.cpp -lz -o port/build/tour_test && port/build/tour_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/tour_test.cpp -lz -o port/build/tour_test && port/build/tour_test
 #include <cstdio>
 #include <fstream>
 #include <memory>

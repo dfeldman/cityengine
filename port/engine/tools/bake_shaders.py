@@ -35,7 +35,7 @@ def res(p, base):
 def strip(s): return re.sub(r'"[^"\n]*"|//[^\n]*|/\*.*?\*/', lambda m: m[0] if m[0][0] == '"' else '\n' * m[0].count('\n'), s, flags=re.S)
 TUNED = None
 def tuned(text, f):
-    """port/tune/*.conf: shader.<file>.<CONST> = v takes the place of the number in `const float CONST = …` (geo/tune.hpp)"""
+    """port/tune/*.conf: shader.<file>.<CONST> = v takes the place of the number in `const float CONST = …` (base/tune.hpp)"""
     global TUNED
     if TUNED is None:
         TUNED = {}; d = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) + '/tune'

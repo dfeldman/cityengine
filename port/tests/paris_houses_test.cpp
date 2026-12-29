@@ -1,7 +1,7 @@
 // paris houses test: port/geo/paris_houses.hpp (render/paris-houses.ts parisHousesLayer.build -> drawHouse) against golden/out/houses-<city>.jsonl
 // (golden/paris-houses.ts): for every tile with a `parishouse` of its own, the house count, the vertex count after each house, the mesh's weighted sums
 // and (the first two tiles, or all with full=1) its vertex streams. The terrain is the golden's analytic HEIGHT.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/paris_houses_test.cpp -o port/build/paris_houses_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/paris_houses_test.cpp -o port/build/paris_houses_test
 //   port/build/paris_houses_test versailles-mini        (from the repo root; sevres-mini, paris-centre too)
 #include <cstdio>
 #include <fstream>

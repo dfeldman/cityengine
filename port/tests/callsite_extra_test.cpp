@@ -2,7 +2,7 @@
 // hand-look id, a grid of area points, and synthetic decks, passages, slivers, footings, colours, streets) — for what the recorder log
 // never calls. Compares each result bit-exactly. Prints `fn: N cases, F failed`.
 //   npx vite-node port/tests/callsite_extra.ts
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/callsite_extra_test.cpp -o port/build/callsite_extra_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/callsite_extra_test.cpp -o port/build/callsite_extra_test
 //   port/build/callsite_extra_test [port/golden/out/callsite-extra.jsonl]
 #include <cstdio>
 #include <map>

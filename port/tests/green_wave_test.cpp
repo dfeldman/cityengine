@@ -1,6 +1,6 @@
 // The green wave (geo/sim/signals.hpp favour(), rider_favour.hpp) on one crossing: a stream of riders at every moment of the round, 4 speeds. Lights only ever go green, amber, red;
 // never both streets at once; the other street always gets its turn; and how many riders find it green, with and without.
-//   clang++ -std=c++17 -O2 -Igeo -Igeo/ride -Igeo/sim tests/green_wave_test.cpp -o build/traffic/wave && build/traffic/wave          (in port/)
+//   clang++ -std=c++17 -O2 -Ibase -Igeo -Igeo/ride -Igeo/sim tests/green_wave_test.cpp -o build/traffic/wave && build/traffic/wave          (in port/)
 #include <cstdio>
 #include "../geo/sim/signals.hpp"
 using namespace geo; using namespace geo::sim;

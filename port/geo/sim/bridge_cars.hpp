@@ -6,7 +6,7 @@
 #include <vector>
 #include "../lamp_glow.hpp"
 #include "../landmarks/sf_golden_gate.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "traffic.hpp"
 namespace geo {
 namespace sim {

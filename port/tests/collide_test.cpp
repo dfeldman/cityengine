@@ -1,6 +1,6 @@
 // collide test: the rider's pedestrian bump (game.ts:4112-4148) — sim/common.hpp overlap / segmentHits (collide.ts) and game/loop.hpp tumbleRollAt (rider.ts tumbleRoll)
 // against golden/out/collide.jsonl (golden/collide.ts), plus golden-free checks of bumpBanner (game.ts:4082 / :4141, inline in the TS: no golden).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/collide_test.cpp -o port/build/collide_test && port/build/collide_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/collide_test.cpp -o port/build/collide_test && port/build/collide_test
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

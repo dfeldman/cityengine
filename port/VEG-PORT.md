@@ -3,7 +3,7 @@
 Code: `port/geo/veg/{palms,trees,plants}.hpp`. Goldens: `port/golden/veg.ts` (+ `veg.vite.config.ts`, `veg-stubs/`). Tests: `port/tests/veg_palms_test.cpp`, `veg_test.cpp`.
 
     npx vite-node -c port/golden/veg.vite.config.ts port/golden/veg.ts -- city=cite-mini tiles=60     # sf-mini tiles=24 also writes veg-palms.jsonl
-    clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/veg_test.cpp -o port/build/veg_test && port/build/veg_test sf-mini
+    clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/veg_test.cpp -o port/build/veg_test && port/build/veg_test sf-mini
 
 ## Survey (src/render + src/city)
 - **Trees are GLBs**, not procedural: 680 library files (`assetkit/public/trees`, 228 MB, 3 LODs each; `public/sftrees` = SF species) chosen by `flora.ts` per region. Only PALMS are procedural.

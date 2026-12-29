@@ -1,5 +1,5 @@
 // avatarkit_test — geo/avatarkit vs the TS avatarkit (golden/avatarkit.ts): spec JSON (randomSpec seeds, presets, cityClothes) and geometry buffers (FNV-1a over LE bytes), bit exact.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Igeo -Itests tests/avatarkit_test.cpp -o build/avatarkit_test && build/avatarkit_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Ibase -Igeo -Itests tests/avatarkit_test.cpp -o build/avatarkit_test && build/avatarkit_test
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>

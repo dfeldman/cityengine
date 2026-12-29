@@ -1,5 +1,5 @@
 // tunnel_check.cpp: every road tunnel and passage of a city (tunnel_check CITY; ONLY=name part, MIN=metres, LIST=1): rays out of the rider's head against all that is drawn. A roof over it, walls beside it,
-// a floor under the wheel, nothing across the way.   g++ -std=c++17 -O2 -Igeo -Igeo/ride -Igeo/sim -Iengine/include tests/tunnel_check.cpp -lz
+// a floor under the wheel, nothing across the way.   g++ -std=c++17 -O2 -Ibase -Igeo -Igeo/ride -Igeo/sim -Iengine/include tests/tunnel_check.cpp -lz
 #include <cstdio>
 #include <cstdlib>
 #include <set>

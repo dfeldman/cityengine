@@ -1,7 +1,7 @@
 // Godot-free soak of game/loop.hpp on a mini city: the ride graph + the MAP graph (game/map_graph.hpp from the prepared tiles), traffic + crowd + signals, the real
 // hands-off frame loop for N steps. NOT a golden (no TS counterpart yet): it asserts what the game guarantees — finite state, the rider
 // moves, no stall past the trainer-soak's 20 s, collisions rare — and prints the map graph's size and the glue counters.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/game_loop_test.cpp -o port/build/game_loop_test && port/build/game_loop_test cite-mini [steps]
+//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/game_loop_test.cpp -o port/build/game_loop_test && port/build/game_loop_test cite-mini [steps]
 #include <cstdio>
 #include "city_data.hpp"
 #include "tile_full.hpp"

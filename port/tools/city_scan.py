@@ -7,7 +7,7 @@
 import glob, json, os, re
 import cpp_text
 
-FOLDERS = ['geo', 'godot/src', 'engine/app', 'engine/src', 'engine/include']
+FOLDERS = ['base', 'geo', 'godot/src', 'engine/app', 'engine/src', 'engine/include']
 SHORT = {'sf', 'paris', 'nyc'}   # names in the code that are not ids
 STYLES = {'chicago'}             # an id that is also the name of an architectural style; comparing a region with it still counts
 BUILDERS = 'geo/landmarks/'      # one place each: a city's name is allowed there, switching on it is not

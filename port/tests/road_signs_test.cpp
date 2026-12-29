@@ -2,7 +2,7 @@
 // 3x3 neighbourhood, the build's counters, the posts [x, z, why, face], the mesh's weighted sums and (the first two tiles, or all with full=1) its vertex streams.
 // Stand-ins shared with the golden: terrain = the analytic HEIGHT, a junction is lit when its id % 6 == 0 (all decided), no park. The graph is built the way the game
 // builds a tile's: from the whole city in key order, as the golden's (RS_R=n: from the tile's neighbourhood only, as the game's worker does).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/road_signs_test.cpp -o port/build/road_signs_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/road_signs_test.cpp -o port/build/road_signs_test
 //   port/build/road_signs_test cite-mini        (from the repo root; sf-mini and paris-centre too)
 #include <cstdio>
 #include <fstream>

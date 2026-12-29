@@ -1,5 +1,5 @@
 // plants_test: a landmark's NAMED plants (veg/plants.hpp Plants::loadNamed + update; plants.ts:398-466, :538) against golden/plants.ts (port/golden/out/plants.jsonl).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/plants_test.cpp -o port/build/plants_test && port/build/plants_test [assetkit]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/plants_test.cpp -o port/build/plants_test && port/build/plants_test [assetkit]
 // The placement/default-pool half (plantTile, bedPlanting, models, core) is veg_test's. STUB ground: veg_test's; rawHeightAt is that + 0.5.
 #include <cstdio>
 #include <fstream>

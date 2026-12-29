@@ -1,5 +1,5 @@
 // people on cafe chairs and benches (geo/cast_sitting.hpp): feet on the ground, thighs level, hips on the seat; with strip=out.jpg a picture from the side and from in front.
-//   clang++ -std=c++17 -O2 -w -Iport/geo -Iport/tests -Iport/engine/third_party/stb port/tests/cast_sitting_test.cpp -lz -o port/build/cast_sitting_test && port/build/cast_sitting_test [strip=out.jpg] [n=people]      (from the repo's root)
+//   clang++ -std=c++17 -O2 -w -Iport/base -Iport/geo -Iport/tests -Iport/engine/third_party/stb port/tests/cast_sitting_test.cpp -lz -o port/build/cast_sitting_test && port/build/cast_sitting_test [strip=out.jpg] [n=people]      (from the repo's root)
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <chrono>

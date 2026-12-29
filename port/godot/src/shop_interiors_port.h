@@ -29,7 +29,7 @@
 #include "datafs_godot.h"
 #include "quality.h"
 #include "tex_compress.h"
-#include "../../geo/tune.hpp"
+#include "tune.hpp"
 #include "../../geo/shop_interiors.hpp"
 #include "../../geo/room_slots.hpp"
 

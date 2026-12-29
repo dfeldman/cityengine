@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-#include "../json.hpp"
+#include "json.hpp"
 
 namespace geo {
 namespace treekit {

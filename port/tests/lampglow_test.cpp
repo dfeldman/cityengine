@@ -1,7 +1,7 @@
 // render/lamp-glow.ts (geo/lamp_glow.hpp) + the lamp lights city.ts collects (LAMP_SINK, placeModel, the cobra heads of city_clutter.hpp) against golden/out/lampglow-<city>.jsonl:
 // per tile at night (furniture section) the `street:k` and `lampglow:k` meshes (every stream hashed, eps 0), by day no glow mesh at all; plus lampGlowMesh on synthetic lights
 // (explicit radius, warm, clamps, a 5000-lamp mesh) and its day/none behaviour.   node port/golden/lampglow.mjs city=<c>  (port/golden/lampglow.mjs: plain :5200 server)
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/lampglow_test.cpp -o port/build/lampglow_test && port/build/lampglow_test cite-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/lampglow_test.cpp -o port/build/lampglow_test && port/build/lampglow_test cite-mini
 #include "tile_full.hpp"
 #include "compare.hpp"
 #include "prepare.hpp"

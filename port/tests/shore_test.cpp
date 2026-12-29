@@ -1,6 +1,6 @@
 // shore test: port/geo/shore.hpp (render/shore.ts buildShore, shoreDistance, beachTint, riprapTint, revetmentBand, and city.ts's revetment filing) against golden/out/shore-<city>.jsonl
 // (golden/shore.ts): the coastline index, 1000 sample points (distance + the two tints) and the per-tile revetment ribbons.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/shore_test.cpp -o port/build/shore_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/shore_test.cpp -o port/build/shore_test
 //   port/build/shore_test san-francisco        (from the repo root; sf-mini = no sea, null index)
 #include <cstdio>
 #include <fstream>

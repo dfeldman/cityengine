@@ -1,6 +1,6 @@
 // Compares geo::ride (ridebin decode, exits/rideExits/trunkName/mapEdgeAt/project/locate, nearestOnGraph, planRoute) with the TS (golden: port/golden/ride.ts).
 //   npx vite-node port/golden/ride.ts -- cities=cite-mini,sf-mini seeds=10 steps=4000
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_graph_test.cpp -o port/build/ride_graph_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_graph_test.cpp -o port/build/ride_graph_test
 //   port/build/ride_graph_test cite-mini
 #include <chrono>
 #include <cstdio>

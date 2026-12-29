@@ -1,6 +1,6 @@
 // balloons test: port/geo/balloons.hpp (render/paris/balloons.ts Balloon cycle + matrices, and the citroenBallonFloat / vasqueFloat builders) against golden/out/balloons.jsonl
 // (golden/balloons.ts): the three meshes' counts, sums and vertex streams; then two balloons stepped through ~2 cycles, height and both matrices (Float32 as Babylon stores them).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/balloons_test.cpp -o port/build/balloons_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/balloons_test.cpp -o port/build/balloons_test
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

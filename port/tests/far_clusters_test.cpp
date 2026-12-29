@@ -1,6 +1,6 @@
 // far_clusters test: port/geo/far_clusters.hpp (render/landmarks/sf/far-clusters.ts) against golden/out/far_clusters.jsonl (golden/far_clusters.ts): the five builders' counts,
 // weighted sums and full vertex streams, and the FAR_SKYLINE entries.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/far_clusters_test.cpp -o port/build/far_clusters_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/far_clusters_test.cpp -o port/build/far_clusters_test
 //   port/build/far_clusters_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

@@ -1,4 +1,4 @@
-// boat_view: the boats of boat_fleet.hpp on one sheet (no game): c++ -std=c++17 -O2 -Igeo tests/boat_view.cpp -o boat_view && boat_view out.ppm [kind ...]
+// boat_view: the boats of boat_fleet.hpp on one sheet (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/boat_view.cpp -o boat_view && boat_view out.ppm [kind ...]
 #include <cstdio>
 #include <cstdlib>
 #include "boat_fleet.hpp"

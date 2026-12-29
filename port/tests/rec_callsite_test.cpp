@@ -2,7 +2,7 @@
 // map/footing.ts (simplifyRing), render/sliver.ts, render/deck-cap.ts, render/passages.ts (archSize, passageArches), city/hand-looks.ts,
 // render/paris-grade.ts — through their geo:: ports and compares each return value (jsonDiff, eps 0: bit-exact numbers) against the
 // recorded `ret`. One pass over the log; prints `fn: N records, F failed` per function.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/rec_callsite_test.cpp -o port/build/rec_callsite_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/rec_callsite_test.cpp -o port/build/rec_callsite_test
 //   port/build/rec_callsite_test [port/golden/out/rec-cite-mini.jsonl]
 #include <cstdio>
 #include <map>

@@ -1,5 +1,5 @@
 // strollers_test — the people on foot (geo/cast.hpp, geo/sim/strollers.hpp) on a mini city's own pavements: feet that stay where they are set, paces, company, pauses, no jumps, and what the rider does to them.
-//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/strollers_test.cpp -lz -o port/build/strollers_test && port/build/strollers_test cite-mini [seconds] [strip=out.jpg what=walk|stop|bump|cast]
+//   cd <repo> && clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests -Iport/engine/third_party/stb port/tests/strollers_test.cpp -lz -o port/build/strollers_test && port/build/strollers_test cite-mini [seconds] [strip=out.jpg what=walk|stop|bump|cast]
 #define STB_IMAGE_IMPLEMENTATION
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include <chrono>

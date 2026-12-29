@@ -4,7 +4,7 @@
 #include "quality.h"
 #include "../../geo/arcades.hpp"
 #include "../../geo/gallery_rows.hpp"
-#include "../../geo/tune.hpp"
+#include "tune.hpp"
 
 #include <cstdlib>
 #include <set>

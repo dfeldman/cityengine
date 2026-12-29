@@ -28,7 +28,7 @@ Not ported: first-person eye, transit/cable cars, park raw ground, FOV, HUD/mini
 TourGuide/Sights (pure but need tour data), locate() needs the MAP graph (callback).
 No Math.random anywhere in the sim (golden asserts 0 calls). Hands-off: with no route the rider holds THE COURSE (straight on). The driver is the DELIVERY GAME (platform => mode 'trainer', autoAccept 12 s; tours are a different mode, `deliveries = !opts.tour`): game/delivery.hpp + game/deliveries.hpp, hooked by GameLoop::deliver/collided and RiderFrame::deliveryRouted. Kitchens are read from src/city/<region>/restaurants.json; `onlyBuilt` drops kitchens outside a mini bake.
 
-## Tests (clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/tests ...; goldens: npx vite-node port/golden/ride.ts -- cities=cite-mini,sf-mini seeds=10 steps=4000)
+## Tests (clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/tests ...; goldens: npx vite-node port/golden/ride.ts -- cities=cite-mini,sf-mini seeds=10 steps=4000)
 ride_graph_test <city>  decode + exits/rideExits/trunkName/mapEdgeAt/project/locate/nearestOnGraph/planRoute (eps 1e-9, in practice bit-exact)
 ride_run_test <city>    10 seeded runs x 4000 steps (dt 0.05), every step compared: nav state, drawn point, pose, camera, route
 ride_big_test <city>    whole-city decode checksums (paris-centre, san-francisco)

@@ -1,6 +1,6 @@
 // J5 furniture test: city_furniture.hpp (S10+S11 prefix, S13 signals) against golden/furniture-trace.mjs (per tile, configs all + only-furniture).
 //   node port/golden/furniture-trace.mjs city=cite-mini [prepare=1]      (recorder server :5291 running)
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_furniture_test.cpp -o port/build/city_furniture_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_furniture_test.cpp -o port/build/city_furniture_test
 //   port/build/city_furniture_test cite-mini      (repo root; PREPARE=1 when the golden was made with prepare=1)
 #include "city_roads.hpp"
 #include "city_furniture.hpp"

@@ -13,7 +13,7 @@
 #include "engine/gd.hpp"
 #include "meshoptimizer.h"
 #include "render.hpp"
-#include "../../geo/stage_ms.hpp"
+#include "stage_ms.hpp"
 
 namespace godot {
 // ---- names and objects (leaked on purpose: glue statics outlive main) -----------------------------------------------------------

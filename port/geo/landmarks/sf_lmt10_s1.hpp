@@ -13,7 +13,7 @@
 #include "parts.hpp"
 #include "../jsnum.hpp"
 #include "../rocks.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 
 namespace geo {
 namespace lmt10 {

@@ -1,7 +1,7 @@
 // aircraft test: port/geo/aircraft.hpp (render/aircraft-models.ts builders + render/aircraft.ts traffic) against golden/out/aircraft.jsonl (golden/aircraft.ts):
 // every model's counts, weighted sums and vertex streams; then three scenarios (region, busy, seed, roofAt) run for thousands of simulated seconds with the rider
 // orbiting and the camera turning: at each checkpoint every pool's instances (matrix, colour) and samples() are compared.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/aircraft_test.cpp -o port/build/aircraft_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/aircraft_test.cpp -o port/build/aircraft_test
 //   port/build/aircraft_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

@@ -1,5 +1,5 @@
 // Compares geo:: roofs with the golden JS output written by port/golden/roofs.ts.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo port/tests/roofs_test.cpp -o port/build/roofs_test && port/build/roofs_test [port/golden/out/roofs.jsonl]
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo port/tests/roofs_test.cpp -o port/build/roofs_test && port/build/roofs_test [port/golden/out/roofs.jsonl]
 // Streams are compared in order: counts and indices exact, floats within EPS. JSON null (JS NaN/Infinity) matches any
 // non-finite value. Prints the first FAIL_SHOW mismatches and `N cases, F failed`; exit code 1 on failure.
 #include <cmath>

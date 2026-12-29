@@ -1,5 +1,5 @@
 // paris/furniture.ts + famous-lamps.ts test: geo paris_furniture.hpp against golden/paris-furniture.ts (FNV-1a of the Float32/Uint32 streams + affiche faces).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/paris_furniture_test.cpp -o port/build/paris_furniture_test && port/build/paris_furniture_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/paris_furniture_test.cpp -o port/build/paris_furniture_test && port/build/paris_furniture_test
 #include <cstdio>
 #include <fstream>
 #include <map>

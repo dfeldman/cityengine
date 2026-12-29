@@ -3,7 +3,7 @@
 set -e
 R=/Users/dfeldman/cityengine/port; E=$R/engine; B=$R/build/engine-map; T=$E/third_party
 mkdir -p $B $R/build/map-shots
-INC="-I$E/include -I$E/src -I$E/app -I$E/app/map -I$R/geo -I$R/godot/src -I$T/stb -I$T/cgltf -I$T/sokol -I$T/sokol/util -I$T/meshoptimizer/src -I$T/libwebp -I$T/libwebp/src -I$T/astc-encoder/include -I$T/astc-encoder/source"
+INC="-I$E/include -I$E/src -I$E/app -I$E/app/map -I$R/base -I$R/geo -I$R/godot/src -I$T/stb -I$T/cgltf -I$T/sokol -I$T/sokol/util -I$T/meshoptimizer/src -I$T/libwebp -I$T/libwebp/src -I$T/astc-encoder/include -I$T/astc-encoder/source"
 F="-std=gnu++17 -O2 -ffp-contract=off -fexceptions"
 [ -f $B/fonts.cpp ] || python3 $E/tools/embed.py $B/fonts.cpp kFontSemi=$T/fonts/OpenSans-SemiBold.ttf kFontBold=$T/fonts/OpenSans-ExtraBold.ttf
 for f in $E/src/scene.cpp $E/src/image.cpp $E/src/text.cpp $E/src/render.cpp $B/fonts.cpp; do o=$B/$(basename $f .cpp).o; [ $o -nt $f ] || clang++ $F -w $INC -c $f -o $o; done

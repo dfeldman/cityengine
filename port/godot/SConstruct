@@ -4,7 +4,7 @@
 import os
 cpp = os.environ.get("GODOT_CPP", os.path.expanduser("~/godot-tools/godot-cpp"))
 env = SConscript(os.path.join(cpp, "SConstruct"))
-env.Append(CPPPATH=["src/", "../geo/"], CXXFLAGS=["-O2", "-ffp-contract=off", "-std=c++17", "-fexceptions"])  # geo throws (json parse, unknown style): after godot-cpp's -fno-exceptions
+env.Append(CPPPATH=["src/", "../base/", "../geo/"], CXXFLAGS=["-O2", "-ffp-contract=off", "-std=c++17", "-fexceptions"])  # geo throws (json parse, unknown style): after godot-cpp's -fno-exceptions
 if os.environ.get("GP_LINKMAP"):  # (test: memtrace.h symbolising) the linker's symbol map of the stripped library
     env.Append(LINKFLAGS=["-Wl,-map," + os.environ["GP_LINKMAP"]])
 sources = Glob("src/*.cpp")

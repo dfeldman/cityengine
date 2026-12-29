@@ -1,4 +1,4 @@
-// datafs (geo/datafs.hpp, port/ASSETS.md): a pack built by tools/build-packs.py from real repo files reads back
+// datafs (base/datafs.hpp, port/ASSETS.md): a pack built by tools/build-packs.py from real repo files reads back
 // byte-equal through the mount table, deflated and stored entries alike; packs win over loose files, newest first;
 // with the disk fallback off, only pack entries are readable. Run from the repo root (check.sh does).
 #include <cstdio>

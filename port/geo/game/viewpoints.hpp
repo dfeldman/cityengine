@@ -1,6 +1,6 @@
 // viewpoints.hpp — going up to look: game.ts:2985-3112 (OBSERVE, nearTop, goUp), game/observe-points.ts and ui/debug.ts OrbitLook (the camera there). No engine.
 #pragma once
-#include "../tune.hpp"
+#include "tune.hpp"
 #include <algorithm>
 #include <cmath>
 #include <functional>

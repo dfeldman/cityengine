@@ -1,6 +1,6 @@
 // stairway test: port/geo/landmarks/stairway.hpp + sf_lyon_steps.hpp (render/landmarks/stairway.ts, sf/lyon-steps.ts, sf/stairways.ts, stairs.ts QUAY_STAIR_STYLE)
 // against golden/out/stairway.jsonl (golden/stairway.ts): the meshes (every stream, 1e-9) and the flights / landings the decorators read.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/stairway_test.cpp -o port/build/stairway_test ; port/build/stairway_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/stairway_test.cpp -o port/build/stairway_test ; port/build/stairway_test
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

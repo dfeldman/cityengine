@@ -1,4 +1,4 @@
-// scooters_view: the motor scooters and the kick scooter as a picture (no game): c++ -std=c++17 -O2 -Igeo tests/scooters_view.cpp -o build/scooters_view && build/scooters_view out.ppm [1: dots where the rider sits, holds and stands] [fine]
+// scooters_view: the motor scooters and the kick scooter as a picture (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/scooters_view.cpp -o build/scooters_view && build/scooters_view out.ppm [1: dots where the rider sits, holds and stands] [fine]
 #include <cstdio>
 #include <cstdlib>
 #include "scooters.hpp"

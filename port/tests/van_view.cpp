@@ -1,4 +1,4 @@
-// van_view: the working vehicles of work_vans.hpp on one sheet (no game): c++ -std=c++17 -O2 -Igeo tests/van_view.cpp -o van_view && van_view out.ppm
+// van_view: the working vehicles of work_vans.hpp on one sheet (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/van_view.cpp -o van_view && van_view out.ppm
 #include <cstdio>
 #include <cstdlib>
 #include "work_vans.hpp"

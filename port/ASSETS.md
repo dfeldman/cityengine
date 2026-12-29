@@ -75,7 +75,7 @@ An older pack is replaced only after the new one has been verified. Packs are ne
 
 ## Plan and status
 
-1. `geo/datafs.hpp`: header-only zip reader (central directory, raw inflate with zlib) and mount table. It is safe on
+1. `base/datafs.hpp`: header-only zip reader (central directory, raw inflate with zlib) and mount table. It is safe on
    worker threads (pread, no shared seek). With `GP_FILELOG=1` it logs every path read.
 2. `tools/build-packs.py`: builds a pack from a file list and writes the manifest; builds `index.json` from the packs.
 3. A test: every pack entry is byte-equal to its source file.
@@ -193,7 +193,7 @@ the sweep.
 ## Status 2026-12-16
 
 Done:
-- **Reader:** `geo/datafs.hpp`, with `datafs_test` in check.sh (24 checks).
+- **Reader:** `base/datafs.hpp`, with `datafs_test` in check.sh (24 checks).
   - All file reads in geo/ and godot/src go through it: `cityReadFile`, the tile reader, prepare, facade styles,
     avatarkit, deliveries, ridebin, treekit, images (`gp::dfImage`), statue GLBs (`append_from_buffer`), vegetation,
     skyline, far massing and flags.

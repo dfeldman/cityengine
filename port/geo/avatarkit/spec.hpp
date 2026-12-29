@@ -13,7 +13,7 @@
 #include <utility>
 #include <vector>
 
-#include "../json.hpp"
+#include "json.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "jsmath.hpp"

@@ -3,8 +3,8 @@
 // AK_MHBASE are read from disk (override with setAssetRoot / setMhBase; the TS reads them over fetch or node fs the same way).
 // Loading is lazy (the TS preloads, then builds synchronously): a proxy or target is read on first use and cached.
 #pragma once
-#include "../datafs.hpp"
-#include "../mem_cap.hpp"
+#include "datafs.hpp"
+#include "mem_cap.hpp"
 #include <mutex>
 #include <algorithm>
 #include <cstdint>
@@ -18,7 +18,7 @@
 #include <utility>
 #include <vector>
 
-#include "../json.hpp"
+#include "json.hpp"
 #include "spec.hpp"
 
 namespace geo {
@@ -141,7 +141,7 @@ inline OrderedWeights targetWeights(const Macros& macros, const std::vector<std:
 }
 
 // mhmodifiers.ts:119  packed targets: <root>/targets/<t>.bin = uint32 n, float32 step, uint16 idx[n] (padded to 4), int16 d[3n]
-/** what was read last, up to `most` bytes on a phone (geo/mem_cap.hpp), everything elsewhere; whoever holds a pointer keeps his piece */
+/** what was read last, up to `most` bytes on a phone (base/mem_cap.hpp), everything elsewhere; whoever holds a pointer keeps his piece */
 template <class T> struct AssetCache {
   struct Row { std::shared_ptr<const T> p; size_t bytes = 0; uint64_t at = 0; };
   std::unordered_map<std::string, Row> rows; std::mutex mu; size_t held = 0; uint64_t clock = 0;

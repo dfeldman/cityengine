@@ -7,7 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "kit.hpp"
 
 namespace geo {

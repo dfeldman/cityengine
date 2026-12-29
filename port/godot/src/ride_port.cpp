@@ -1,5 +1,5 @@
 #include "tune.hpp"
-#include "../../geo/stage_ms.hpp"
+#include "stage_ms.hpp"
 #include "viewport_aa.h"
 #include "look_port.h"
 #include <godot_cpp/classes/performance.hpp>
@@ -19,7 +19,7 @@
 #include <algorithm>
 #include <chrono>
 #include "prof.hpp"
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <deque>

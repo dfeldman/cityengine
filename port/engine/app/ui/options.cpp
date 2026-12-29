@@ -13,7 +13,7 @@
 #include "ride_port.h"
 #include "render.hpp"
 #include "settings.hpp"
-#include "../../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include "sky_port.h"
 #include "ui.hpp"
 #include "viewport_aa.h"

@@ -1,5 +1,5 @@
 // geo/ride/overrides.hpp vs port/golden/overrides.ts (city/overrides.ts RIDE_OVERRIDES + what ridefile.ts rideFor hands rideGraph), eps 0.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/overrides_test.cpp -o port/build/overrides_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/overrides_test.cpp -o port/build/overrides_test
 //   port/build/overrides_test louvre-mini      (also tuileries-mini, seine-centre-mini, sf-mini, sausalito-mini, paris-centre, ...)
 #include <algorithm>
 #include <cstdio>

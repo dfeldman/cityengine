@@ -1,5 +1,5 @@
 // Whole-city ride-graph decode (paris-centre, san-francisco) against the TS: counts and checksums over every edge (golden: port/golden/ride.ts big=).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_big_test.cpp -o port/build/ride_big_test && port/build/ride_big_test paris-centre
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/tests port/tests/ride_big_test.cpp -o port/build/ride_big_test && port/build/ride_big_test paris-centre
 #include <chrono>
 #include <cstdio>
 #include "compare.hpp"

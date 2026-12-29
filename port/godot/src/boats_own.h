@@ -2,7 +2,7 @@
 // boat-glass.gdshader, boat-water.gdshader). boats_port.cpp puts them, once a frame. GP_BOXBOATS=1: the TypeScript's boxes instead.
 #pragma once
 #include "../../geo/boat_fleet.hpp"
-#include "../../geo/tune.hpp"
+#include "tune.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cmath>

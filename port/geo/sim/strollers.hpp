@@ -6,7 +6,7 @@
 #include <unordered_map>
 #include "../cast.hpp"
 #include "../cast_carry.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "crowd.hpp"
 namespace geo::sim {
 namespace stroll {   // tunables

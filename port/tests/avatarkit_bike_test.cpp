@@ -1,7 +1,7 @@
 // avatarkit_bike_test — geo/avatarkit/bike.hpp vs the TS (golden/avatarkit-bike.ts): the Babylon mesh builders (tube, torus, cylinder, sphere, box), the avatarkit Bike (every mesh in
 // getMeshes() order: geometry, array kind, world matrix at rest and posed), the crowd's rigid props, rider.ts's merged parts, the cyclists' whole merged variant mesh, the skateboard and the
 // wheelchair. All eps 0: float32 buffers by FNV-1a over the bytes.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Igeo -Itests tests/avatarkit_bike_test.cpp -o build/avatarkit_bike_test && build/avatarkit_bike_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Ibase -Igeo -Itests tests/avatarkit_bike_test.cpp -o build/avatarkit_bike_test && build/avatarkit_bike_test
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

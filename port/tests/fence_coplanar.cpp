@@ -1,4 +1,4 @@
-// fence_coplanar: faces of one tree bed with its fence, and of every fence part, that lie in (nearly) one plane and overlap: where depth cannot tell them apart. c++ -std=c++20 -O2 -Igeo tests/fence_coplanar.cpp
+// fence_coplanar: faces of one tree bed with its fence, and of every fence part, that lie in (nearly) one plane and overlap: where depth cannot tell them apart. c++ -std=c++20 -O2 -Ibase -Igeo tests/fence_coplanar.cpp
 #include <cstdio>
 #include <map>
 #include "furniture_fine.hpp"

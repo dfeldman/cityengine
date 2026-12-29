@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tune.py — the numbers in port/tune/*.conf (geo/tune.hpp).
+"""tune.py — the numbers in port/tune/*.conf (base/tune.hpp).
   tools/tune.py sync              write every number the code reads into its file (what is there is kept; new ones come with the code's value and comment)
   tools/tune.py find WORD…        where a number is, and what it is now
   tools/tune.py set KEY=V …       change values (the running game takes them at once)
@@ -14,7 +14,7 @@ def home(path):
     if re.search(r'/sim/|car|crowd|people|stroll|cast|bird|critter|dog|zoo|boat|aircraft|sky_life|tram|two|entertain|busker|beach|diner|traffic|fleet|life', path[len(P):]): return 'life'
     return 'city'
 T = re.compile(r'\bTUNE\((\w+), (\w+), ([^;]*?)\);'); IN = re.compile(r'\bTUNE_IN\((\w+), (\w+(?:\.\w+|\[\d+\])*)\);')
-def sources(): return [f for d in ('geo', 'godot/src', 'engine/src', 'engine/app') for e in ('hpp', 'h', 'cpp', 'inl') for f in glob.glob(f'{P}/{d}/**/*.{e}', recursive=True) if not f.endswith('geo/tune.hpp')]
+def sources(): return [f for d in ('base', 'geo', 'godot/src', 'engine/src', 'engine/app') for e in ('hpp', 'h', 'cpp', 'inl') for f in glob.glob(f'{P}/{d}/**/*.{e}', recursive=True) if not f.endswith('base/tune.hpp')]
 def numbers():
     out = {}
     for f in sorted(sources()):

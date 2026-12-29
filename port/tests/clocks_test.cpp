@@ -1,7 +1,7 @@
 // clocks test: port/geo/clocks.hpp (render/clocks.ts clockTime, handAngles, Clocks.raise) against golden/out/clocks.jsonl (golden/clocks.ts, run on the real source on a NullEngine).
 // time lines: the hour and minute hand angles in the four zones across the daylight-saving switches; hands line: each hand's mesh position + own-frame vertices and normals
 // (the C++ bakes position into the vertices, so the sum is compared, at 1e-6: the TS streams are Float32; the colour channel carries the pivot there).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/clocks_test.cpp -o port/build/clocks_test && port/build/clocks_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/clocks_test.cpp -o port/build/clocks_test && port/build/clocks_test
 #include <cstdio>
 #include <fstream>
 #include "clocks.hpp"

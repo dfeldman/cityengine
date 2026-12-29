@@ -1,6 +1,6 @@
 // overhead test: port/geo/overhead.hpp (render/overhead.ts OverheadLines.addRails) against golden/out/overhead-<city>.jsonl (golden/overhead.ts): per tile with electric tram track, the rails
 // that drew (id, vertex/index counts, weighted sums, and the vertex streams of the first two). Terrain = the golden's analytic HEIGHT, blocked = its analytic BLOCKED (poles shifted along the line).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/overhead_test.cpp -o port/build/overhead_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/overhead_test.cpp -o port/build/overhead_test
 //   port/build/overhead_test sf-mini        (from the repo root; porte-versailles-mini, san-francisco too)
 #include <cstdio>
 #include <fstream>

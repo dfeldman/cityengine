@@ -1,7 +1,7 @@
 // arcades test: port/geo/arcades.hpp (render/arcades.ts buildArcades + city/arcade-fronts.ts findArcades) against golden/out/arcades-<city>.jsonl (golden/arcades.ts):
 // for every tile with an arcaded strip in its 3x3 neighbourhood, the found strips and walls, the build's counters, lantern lights, the mesh's weighted sums and (the first
 // two tiles, or all with full=1) its vertex streams. The terrain is the golden's analytic HEIGHT.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/arcades_test.cpp -o port/build/arcades_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/arcades_test.cpp -o port/build/arcades_test
 //   port/build/arcades_test louvre-mini        (from the repo root; paris-centre too)
 #include <cstdio>
 #include <fstream>

@@ -1,5 +1,5 @@
 // geo/ride/model_walks.hpp vs port/golden/model-walks.ts (city/model-walks.ts + game.ts:474-487 + map/store.ts liftPackedWalks), eps 0.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/model_walks_test.cpp -o port/build/model_walks_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/model_walks_test.cpp -o port/build/model_walks_test
 //   port/build/model_walks_test bir-hakeim-mini      (also: paris-centre)
 #include <cstdio>
 #include <set>

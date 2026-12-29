@@ -1,6 +1,6 @@
 // The free rider (geo/ride/free_rider.hpp) without a window: the body on a flat made-up ground (stopping, wet, tunnelling, walls, kerbs, the hop), and the
 // real cities streamed tile by tile round it with the real game loop: an hour hands-off in each, tours, a delivery, and a person's random hand on the bars.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim port/tests/free_rider_test.cpp -lz -o port/build/free_rider_test && port/build/free_rider_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim port/tests/free_rider_test.cpp -lz -o port/build/free_rider_test && port/build/free_rider_test
 // No arguments: everything, four processes at a time. `free_rider_test ride|person|tour|delivery <city> [minutes] [seed]`: one of them. ENGINE_REPO: where public/ is. FR_LOG=1: more to read.
 #include <sys/wait.h>
 #include <unistd.h>

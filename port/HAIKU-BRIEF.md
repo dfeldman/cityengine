@@ -52,7 +52,7 @@ Port the landmark builders listed under ROWS from TS (src/render/landmarks/**) t
   `until mkdir /tmp/gp-build.lock 2>/dev/null; do sleep 5; done; <cmd>; rmdir /tmp/gp-build.lock`
 - To iterate quickly, regenerate the golden (the command is in the header of port/golden/landmarks.ts), then build and run
   just the landmarks test:
-  `cd /Users/dfeldman/cityengine && clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test | tail -5`
+  `cd /Users/dfeldman/cityengine && clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test | tail -5`
 
 **Final verification, in this order**
 1. Regenerate the golden.
@@ -82,7 +82,7 @@ Port the landmark builders listed under ROWS from TS (src/render/landmarks/**) t
   landmarks-claims.tsv, LANDMARKS-*.md, SCOPE.md) take only small Edits. Re-read before each one, because another agent
   may have just changed it.
 - Put each builder in its own new .hpp. Add its #include, test dispatch line and Godot table row only after
-  `clang++ -std=c++17 -fsyntax-only -Iport/geo <your.hpp>` passes. A broken include stops every agent's build.
+  `clang++ -std=c++17 -fsyntax-only -Iport/base -Iport/geo <your.hpp>` passes. A broken include stops every agent's build.
 - Hold the lock /tmp/gp-build.lock for every golden regeneration, landmarks_test build and run, check.sh run and scons
   build. They share outputs: port/golden/out/landmarks.jsonl and port/build/.
 - A failure in another agent's builder is not yours to fix. Note it in your report.

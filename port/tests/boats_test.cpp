@@ -1,7 +1,7 @@
 // boats test: port/geo/moored.hpp + port/geo/boats.hpp (render/moored.ts, paris/moored.ts, paris/named-boats.ts, sf/moored.ts, boats.ts) against golden/out/boats-*.jsonl (golden/boats.ts):
 //   boats-builders.jsonl   every builder over sizes and seeds (deck height, counts, weighted sums, the first mesh in full), the name -> named-boat table
 //   boats-<city>.jsonl     the layer, per tile (counts, sums, the first two meshes in full) over the golden's analytic terrain (water level + 0.3..5.6 m), with Paris's hand boats
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/boats_test.cpp -o port/build/boats_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/boats_test.cpp -o port/build/boats_test
 //   port/build/boats_test seine-centre-mini        (from the repo root; also cite-mini, san-francisco)
 #include <cstdio>
 #include <fstream>

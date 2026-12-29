@@ -2,7 +2,7 @@
 #pragma once
 #include <algorithm>
 #include <atomic>
-#include "../tune.hpp"
+#include "tune.hpp"
 namespace geo {
 namespace rich1 {
 TUNE(bool, SC_LIFT, true);               // the Sacré-Cœur raised to the parvis's level

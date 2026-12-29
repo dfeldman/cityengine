@@ -1,5 +1,5 @@
 // J1 tile-section test (BUILDSTEPS-MAP.md section 7): geo::City + city_ground.hpp against golden/out/tiles-sections-<city>.jsonl, configs only-areas and only-water.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_ground_test.cpp -o port/build/city_ground_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_ground_test.cpp -o port/build/city_ground_test
 //   port/build/city_ground_test cite-mini [fullfile.jsonl]      (run from the repo root)
 #include "city_ground.hpp"
 #include "compare.hpp"

@@ -1,8 +1,8 @@
-// app/memcap.cpp — the memory cap of a phone: once a second the footprint against a budget; over it, one rung of geo/mem_cap.hpp at a time, far and unseen things first, with time to settle between; well under it for a
+// app/memcap.cpp — the memory cap of a phone: once a second the footprint against a budget; over it, one rung of base/mem_cap.hpp at a time, far and unseen things first, with time to settle between; well under it for a
 // while, one rung back. The budget is the preset's, or less where the system leaves less. The system's own warning: all rungs at once for a moment, everything free handed back piece by piece, and a lower budget until there is room again.
 // On an iPhone always (--memcap=0: off); elsewhere with --memlimit=MB, which plays a phone whose apps may have that much. GP_MEMWARN=seconds: a warning, made up. Its lines: PHONE-CAP.
 #include "memcap.hpp"
-#include "../../geo/stage_ms.hpp"
+#include "stage_ms.hpp"
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -16,7 +16,7 @@
 #include <malloc.h>
 #include <unistd.h>
 #endif
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include "app.hpp"
 #include "engine/gd.hpp"
 #include "measure.hpp"

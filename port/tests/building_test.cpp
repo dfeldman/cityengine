@@ -1,7 +1,7 @@
 // building_test: replays port/golden/out/building.jsonl (or a path argument) through geo::planFacade + geo::buildBuilding and compares the
 // mesh streams P, N, U, C, I, U2 in order (counts and indices exact, floats within 1e-9; JSON null matches a non-finite value).
 // Mirrors port/golden/building.ts. Run from /Users/dfeldman/cityengine:
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/building_test.cpp -o port/build/building_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/building_test.cpp -o port/build/building_test
 //   port/build/building_test [port/golden/out/building-sf.jsonl]
 #include <cmath>
 #include <cstdio>

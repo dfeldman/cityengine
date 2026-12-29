@@ -1,6 +1,6 @@
 // ride_clips_test — geo/avatarkit/ride_clips.hpp (avatarkit anim/ride.ts addRideClips) vs port/golden/out/ride-clips.json (golden/ride-clips.ts): the three riding clips' frames,
 // rot and hips float64 arrays, by bytes. Run from the repo root.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/ride_clips_test.cpp -o port/build/ride_clips_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/ride_clips_test.cpp -o port/build/ride_clips_test
 #include <cstdio>
 #include <cstring>
 #include <fstream>

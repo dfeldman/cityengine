@@ -1,6 +1,6 @@
 // dogs test (stage A): port/geo/dogs.hpp (src/render/dog-walks.ts + assetkit/dogkit spec, rig, anim) against golden/out/dogs.jsonl (golden/dogs.ts): every breed's spec (the roster and the mutts) and
 // rig joints, then the real DogWalks replayed frame by frame (positions, headings, hands, lead dist and sag, the lead's 13 path points).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/dogs_test.cpp -o port/build/dogs_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/dogs_test.cpp -o port/build/dogs_test
 //   port/build/dogs_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

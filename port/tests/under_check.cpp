@@ -1,4 +1,4 @@
-// under_check.cpp: every place where a street runs under a deck (under_check CITY [NAME]): what is over it, head room, length.   g++ -std=c++17 -O2 -Igeo -Iengine/include tests/under_check.cpp -lz
+// under_check.cpp: every place where a street runs under a deck (under_check CITY [NAME]): what is over it, head room, length.   g++ -std=c++17 -O2 -Ibase -Igeo -Iengine/include tests/under_check.cpp -lz
 #include <cstdio>
 #include <set>
 #include "city_buildings.hpp"

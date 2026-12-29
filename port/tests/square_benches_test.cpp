@@ -1,5 +1,5 @@
 // paris/square-benches.ts test: geo square_benches.hpp against golden/square-benches.ts (every squareBenches call on real tiles, two ok masks).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/square_benches_test.cpp -o port/build/square_benches_test && port/build/square_benches_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/square_benches_test.cpp -o port/build/square_benches_test && port/build/square_benches_test
 #include <cstdio>
 #include <fstream>
 #include <sstream>

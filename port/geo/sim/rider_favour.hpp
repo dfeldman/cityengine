@@ -2,7 +2,7 @@
 // rider_favour.hpp — PORT-ONLY: what the traffic does so that a free rider (Traffic::updateFree) is never held up for long, and by how much. Traffic::favour = false switches all of it off.
 // Only with updateFree: the rail rider and the goldens never see it.
 #include <vector>
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "common.hpp"
 #define GEO_RIDER_FAVOUR 1
 namespace geo {

@@ -11,7 +11,7 @@
 #include "fit.hpp"
 #include "models.hpp"
 #include "blank_wall.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "../jsnum.hpp"
 #include "../js_trig.hpp"
 #include "../js_atrig.hpp"

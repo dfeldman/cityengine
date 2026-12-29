@@ -1,7 +1,7 @@
 #include <sstream>
 #include <set>
 // Compares geo:: landmark kit, columns, ring helpers, fit/placement math and five builders with port/golden/landmarks.ts.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test [golden.jsonl]
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/landmarks_test.cpp -o port/build/landmarks_test && port/build/landmarks_test [golden.jsonl]
 // Streams compared in order, floats within EPS (1e-9), indices exact. Prints the first FAIL_SHOW mismatches, a per-kind tally
 // and `N cases, F failed`; exit 1 on failure.
 #include <cstdio>

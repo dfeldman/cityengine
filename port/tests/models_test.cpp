@@ -1,5 +1,5 @@
 // J5 model-kit test: geo models.hpp against golden/models.ts (every exported builder of src/render/models.ts, varied args; FNV-1a of the Float32/Uint32 streams).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/models_test.cpp -o port/build/models_test && port/build/models_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/models_test.cpp -o port/build/models_test && port/build/models_test
 #include <cstdio>
 #include <fstream>
 #include <map>

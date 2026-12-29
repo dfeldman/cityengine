@@ -7,7 +7,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "../json.hpp"
+#include "json.hpp"
 #include "../topiary_cone.hpp"
 #include "fit.hpp"
 #include "kit.hpp"

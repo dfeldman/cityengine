@@ -72,7 +72,7 @@ else()
   set_source_files_properties(src/platform_web.cpp PROPERTIES COMPILE_DEFINITIONS NDEBUG)   # the same
 endif()
 add_executable(cityride ${ENGINE} ${GLUE})
-target_include_directories(cityride PRIVATE include src app ${PORT}/geo ${PORT}/godot/src ${T}/stb ${T}/cgltf ${T}/sokol ${T}/sokol/util)
+target_include_directories(cityride PRIVATE include src app ${PORT}/base ${PORT}/geo ${PORT}/godot/src ${T}/stb ${T}/cgltf ${T}/sokol ${T}/sokol/util)
 target_compile_options(cityride PRIVATE -ffp-contract=off $<$<NOT:$<BOOL:${EMSCRIPTEN}>>:-fexceptions> -w)
 if(EMSCRIPTEN)
   target_compile_options(cityride PRIVATE -sUSE_ZLIB=1 "-ffile-prefix-map=${REPO}/=/repo/")   # (a published program names no folder of ours)

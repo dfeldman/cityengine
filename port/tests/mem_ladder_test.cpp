@@ -1,7 +1,7 @@
-// the memory cap's decisions (geo/mem_cap.hpp Ladder) over made-up rides: c++ -std=c++20 -Igeo tests/mem_ladder_test.cpp
+// the memory cap's decisions (base/mem_cap.hpp Ladder) over made-up rides: c++ -std=c++20 -Ibase -Igeo tests/mem_ladder_test.cpp
 #include <cstdio>
 #include <functional>
-#include "../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 static int bad = 0; static void want(bool ok, const char* s) { std::printf("%s %s\n", ok ? "ok  " : "BAD ", s); bad += !ok; }
 struct Out { int most = 0, last = 0, steps = 0, warns = 0; double sticky = 0; double at3 = 0; };
 static Out ride(double limit, double base, int secs, std::function<double(int, int)> used, int warnAt = -1) {   // used(second, rung)

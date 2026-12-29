@@ -14,7 +14,7 @@
 #include <unordered_map>
 #include <vector>
 #include "../carriageways.hpp"
-#include "../json.hpp"
+#include "json.hpp"
 #include "../projection.hpp"
 #include "../tile.hpp"
 #include "palms.hpp"

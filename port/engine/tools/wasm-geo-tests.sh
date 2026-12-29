@@ -16,7 +16,7 @@ STACK=8MB          # main thread shadow stack (native main thread: 8 MB)
 THREAD_STACK=2MB   # emscripten's default is 64 KB, too small for tile parsing on workers
 NODE_STACK=${NODE_STACK:-}  # V8 call stack in KB (--stack-size). Empty = node default (~1 MB, like a browser)
 POOL=8             # city_data.hpp uses up to 8 loader threads
-INC="-Iport/geo -Iport/tests -Iport/godot/src"
+INC="-Iport/base -Iport/geo -Iport/tests -Iport/godot/src"
 OUT=port/build/wasm-tests
 [ "$MODE" = native ] && OUT=$OUT/native
 [ "$MODE" = wasm ] && [ "${FMA:-1}" != 1 ] && OUT=$OUT/nofma

@@ -1,5 +1,5 @@
 // Compares geo::Terrain (+ terrain_tweaks, wall_ground, projection) with city/terrain.ts on a bake (golden: port/golden/terrain.ts).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/terrain_test.cpp -o port/build/terrain_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/terrain_test.cpp -o port/build/terrain_test
 //   port/build/terrain_test cite-mini
 #include <algorithm>
 #include <cstdio>

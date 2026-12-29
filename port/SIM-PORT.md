@@ -30,7 +30,7 @@ steps every walker (37 fields). The golden driver is a scripted rider (5 m/s, st
 Exercised: buses, taxis, two-wheelers, car-free streets, lights/stop signs, left turns, passing a stopped rider, weave, leader/wall (1000+ leaders, 4-33 walls per run), dogs, prams, skaters, groups,
 cyclists yielding to cars and cars following cyclists. NOT exercised: collisions (0 hits: the scripted rider keeps 1.5 m right of the lane), chairs (0 drawn), rechooseOn (off in the game).
 Run: port/golden/sim-traffic.sh [steps=3000]   (one process per city/seed: crowd.ts's module-global nextWalkerId feeds the chair/pram/skate draws)
-     clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/sim_traffic_test.cpp -o port/build/sim_traffic_test && port/build/sim_traffic_test sf-mini 1
+     clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/sim_traffic_test.cpp -o port/build/sim_traffic_test && port/build/sim_traffic_test sf-mini 1
 Numerics: Math.pow(x,4)/(**2) are std::pow (V8's ieee754::pow may differ by an ulp; no mismatch seen in 12k steps); Math.hypot = jsHypot; sin/cos/atan2 = libm.
 
 ## Left out of the ported core (listed, not needed for the ride loop)

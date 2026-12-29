@@ -1,6 +1,6 @@
 // dogkit test (dog stage B, the mesh): port/geo/dogkit/*.hpp (assetkit/dogkit sdf, shape, ears, surfacenets, geometry, color, eyes, mouth) against golden/out/dogkit.jsonl (golden/dogkit.ts).
 // A ladder: noise, nets, rig, ears, prims, field (each at 1e-9), then every dog's whole mesh (positions, normals, colours, indices, skin, fur; eyes; mouth; bones) as raw float32/uint32 bytes.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/dogkit_test.cpp -o port/build/dogkit_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/dogkit_test.cpp -o port/build/dogkit_test
 //   port/build/dogkit_test        (from the repo root)
 #include <cstdio>
 #include <cstdlib>

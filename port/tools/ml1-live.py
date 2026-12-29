@@ -44,7 +44,7 @@ name = opt.get('at') or os.environ.get('ML1_NAME', '')
 if a[0] not in ('status', 'list') and not re.fullmatch(r'[A-Za-z0-9_-]+', name): sys.exit('say --at=NAME: your own folder on ml1')
 if name in ('share', 'cc', 'shaders', 'texcache', 'line'): sys.exit('that name is taken')
 D = f'{R}/{name}'; P = f'{D}/port'
-SRC = ['geo', 'godot', 'engine', 'shaders', 'tune', 'tools', 'assets']
+SRC = ['base', 'geo', 'godot', 'engine', 'shaders', 'tune', 'tools', 'assets']
 def send():
     ssh(f'mkdir -p {P}/build/shaders {SH}/public {SH}/data {SH}/src {SH}/tools {SH}/kits/assetkit/tools {SH}/kits/avatarkit/src {R}/cc {R}/shaders && cd {D} && ln -sfn {SH}/public public && ln -sfn {SH}/data data && ln -sfn {SH}/src src && ln -sfn {SH}/tools tools && ln -sfn {R}/shaders {P}/build/shaders/cache && ln -sfn /scratch/ce/public/cities {SH}/public/cities')
     # by content and without the times: a file edited here while a build ran there would otherwise look older than its object
@@ -82,10 +82,10 @@ def build():         # a file that does not compile and is not named in --mine=g
     for go in range(3):
         out = make()
         if 'built in' in out: break
-        bad = sorted({m for m in re.findall(re.escape(P) + r'/((?:geo|godot|shaders|engine)/[^:\s]+):\d+:\d+: (?:fatal )?error', out)} - set(mine) - set(swapped)) if 'mine' in opt else []
+        bad = sorted({m for m in re.findall(re.escape(P) + r'/((?:base|geo|godot|shaders|engine)/[^:\s]+):\d+:\d+: (?:fatal )?error', out)} - set(mine) - set(swapped)) if 'mine' in opt else []
         if go == 2 or not bad: sys.exit('the build failed' + ('' if 'mine' in opt else ' (errors in files of others? say --mine=your,files and theirs are taken from the last good build)'))
         ssh(f'mkdir -p {GOOD}; cd {GOOD}; ' + '; '.join(f'[ -f {shlex.quote(b)} ] && cp {shlex.quote(b)} {P}/{shlex.quote(b)}' for b in bad) + '; true'); swapped += bad; print('not yours and broken just now, taken from the last good build: ' + ', '.join(bad))
-    if not swapped: ssh(f'mkdir -p {GOOD}; flock {GOOD}.lock rsync -a --delete --exclude=variants {P}/geo {P}/godot {P}/engine {P}/shaders {P}/tune {GOOD}/', check=False)
+    if not swapped: ssh(f'mkdir -p {GOOD}; flock {GOOD}.lock rsync -a --delete --exclude=variants {P}/base {P}/geo {P}/godot {P}/engine {P}/shaders {P}/tune {GOOD}/', check=False)
 # runs there: the games of all folders, told by their program's place; nothing else on the box is looked at, let alone touched
 BOX = r"""
 import fcntl, glob, os, signal, subprocess, sys, time, xml.etree.ElementTree as X

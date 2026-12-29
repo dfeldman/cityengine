@@ -1,5 +1,5 @@
 // render/facade-material.ts setTimeOfDay/setWeather, city-looks.ts applyCityLook, sky.ts dome uniforms against golden/out/daylight.jsonl (npx vite-node port/golden/daylight.ts)
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/daylight_test.cpp -o port/build/daylight_test && port/build/daylight_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/daylight_test.cpp -o port/build/daylight_test && port/build/daylight_test
 #include "daylight.hpp"
 #include "compare.hpp"
 #include <cstdio>

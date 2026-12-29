@@ -1,6 +1,6 @@
 // pois_test: geo/pois.hpp (the reader of public/cities/<city>/pois.bin) and the bay claiming of geo/signs.hpp, on the real tiles and the walls
 // buildings_step draws. From the repo root:
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo port/tests/pois_test.cpp -lz -o port/build/pois_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo port/tests/pois_test.cpp -lz -o port/build/pois_test
 //   port/build/pois_test              checks (reader; claiming on a few tiles of paris-centre, where its data is)
 //   port/build/pois_test report       shop bays with a real name before and after at six busy places; NAMES="a|b" prints where those hang
 #include <chrono>

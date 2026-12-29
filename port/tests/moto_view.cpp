@@ -1,4 +1,4 @@
-// moto_view: the motorcycle and the cruiser as a picture (no game): c++ -std=c++17 -O2 -Igeo tests/moto_view.cpp -o build/moto_view && build/moto_view out.ppm
+// moto_view: the motorcycle and the cruiser as a picture (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/moto_view.cpp -o build/moto_view && build/moto_view out.ppm
 #include <cstdio>
 #include "moto.hpp"
 using namespace geo;

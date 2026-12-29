@@ -1,6 +1,6 @@
 // guimard_sites test: port/geo/guimard_sites.hpp (render/paris/guimard-sites.ts GUIMARD_SITES, GUIMARD_EDICULES, guimardTest) against golden/out/guimard-sites-<city>.jsonl
 // (golden/guimard_sites.ts): the 86 sites projected, and every metro furniture point of the city plus probes at 19.9/20.1 and 7.9/8.1 m round each site, through both tests.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/guimard_sites_test.cpp -o port/build/guimard_sites_test && port/build/guimard_sites_test paris-centre
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/guimard_sites_test.cpp -o port/build/guimard_sites_test && port/build/guimard_sites_test paris-centre
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

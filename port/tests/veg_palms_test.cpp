@@ -1,5 +1,5 @@
 // veg_palms_test: geo::palm against golden/veg.ts (port/golden/out/veg-palms.jsonl): every kind x 4 seeds x 3 LODs, the trunk/collar/leaves streams.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/veg_palms_test.cpp -o port/build/veg_palms_test && port/build/veg_palms_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/veg_palms_test.cpp -o port/build/veg_palms_test && port/build/veg_palms_test
 #include <cstdio>
 #include <fstream>
 #include "veg/palms.hpp"

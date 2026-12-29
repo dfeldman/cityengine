@@ -1,5 +1,5 @@
 // trace_grid_test — geo/trace_grid.hpp on the real cities, headless: rides 5 km at 30 km/h and checks the windows the light is traced through.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src port/tests/trace_grid_test.cpp -lz -o port/build/trace_grid_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests -Iport/godot/src port/tests/trace_grid_test.cpp -lz -o port/build/trace_grid_test
 //   port/build/trace_grid_test paris-centre | san-francisco      (ENGINE_REPO=<checkout with the city data>; PNG=<file>: the top-down picture)
 // Tiles are built on a worker as the game does (ground, roads, buildings, bridge decks, furniture; trees from the plantings), the ride runs on a virtual clock.
 #include <cstdio>

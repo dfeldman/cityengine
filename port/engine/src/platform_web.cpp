@@ -1,4 +1,4 @@
-// engine/platform_web.cpp — the browser: WebGL2 through sokol_app, loose files over HTTP (geo/datafs.hpp's fetch hook)
+// engine/platform_web.cpp — the browser: WebGL2 through sokol_app, loose files over HTTP (base/datafs.hpp's fetch hook)
 #include <emscripten.h>
 #include <emscripten/html5.h>
 #include <emscripten/threading.h>
@@ -20,7 +20,7 @@ unsigned int webProgram(const char* vs, const char* fs);
 #define SG_GL_PROGRAM(vs, fs) webProgram(vs, fs)
 #include "sokol_app.h"
 #include "sokol_gfx.h"
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include "sokol_glue.h"
 #include "sokol_log.h"
 // Shaders compiled aside: the browser does it on threads of its own, and the page asks from time to time (KHR_parallel_shader_compile). Asked at once, each stops the page for 0.1 to 1 s, and every thread that waits for the page with it.

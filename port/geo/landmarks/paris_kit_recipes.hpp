@@ -5,7 +5,7 @@
 #include "church.hpp"
 #include "paris_kit_civic.hpp"
 #include "paris_kit_hotel.hpp"
-#include "../json.hpp"
+#include "json.hpp"
 
 namespace geo {
 

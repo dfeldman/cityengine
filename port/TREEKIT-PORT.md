@@ -4,7 +4,7 @@ Code `port/geo/treekit/{rng,np,curves,spine,mesh,tree,lod,species}.hpp` (+ `zigg
 
     PY=/Applications/Blender.app/Contents/Resources/5.2/python/bin/python3.13   # has numpy; never starts Blender (bpy stubbed in the golden)
     $PY port/golden/treekit.py both        # detail (32 trees, full meshes, ~15 s) + all (every library tree, ~4 min)
-    clang++ -std=c++17 -O2 -ffp-contract=off -Igeo -Itests port/tests/treekit_test.cpp -o port/build/treekit_test && port/build/treekit_test [detail|all|both] [mutate]
+    clang++ -std=c++17 -O2 -ffp-contract=off -Ibase -Igeo -Itests port/tests/treekit_test.cpp -o port/build/treekit_test && port/build/treekit_test [detail|all|both] [mutate]
 
 ## Survey
 - **Pipeline** (assetkit `tools/treekit`, 1.8k lines): species JSON (+`extends`, `--set`, library jitter via `resolve_relative`) -> `build_tree` (trunk, leaders, levels by distribution/whorls, envelope pruning, leaf cards or conifer fronds) -> `fit_budget` (LOD0 triangle fit) -> `derive_lod` x3 (`apply_lod` keep flags) -> `assemble` (tube sweeps + cards into flat arrays). ALL of that is pure Python + numpy. Blender (`blendkit.py`, `genkit.build_one`) only wraps the arrays: `from_pydata`, vertex colours, custom normals, material nodes, glTF export, previews. No modifier, decimate, UV unwrap or bake anywhere: UVs are computed in `tube`/`card`. So the port stops at no gap: the "pre-Blender mesh" IS the mesh.

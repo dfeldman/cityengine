@@ -1,6 +1,6 @@
 // The traffic round a FREE rider (sim/free_watch.hpp): ten simulated minutes at the Opera, on the Etoile and in downtown San Francisco with a scripted rider who is on no graph: he swerves, rides
 // against the traffic, stops in the lane and crosses on red. Everything is counted here, from the poses, not by the traffic itself.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/geo/sim port/tests/free_watch_test.cpp -o port/build/watch/free_watch_test && port/build/watch/free_watch_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim port/tests/free_watch_test.cpp -o port/build/watch/free_watch_test && port/build/watch/free_watch_test
 //   options: scene=0|1|2|3 (3: cable cars, 4: standing in the lane)  slots=0 (no lanes abreast)  minutes=10  old=1 (the rider as a place on the street graph, as before)  verbose=1; FAVOUR=0 in the environment: nothing in the rider's favour (rider_favour.hpp)
 // City data: $ENGINE_REPO/public/cities (default /Users/dfeldman/cityengine).
 #include <chrono>

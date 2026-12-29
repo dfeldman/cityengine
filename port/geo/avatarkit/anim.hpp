@@ -14,7 +14,7 @@
 #include <stdexcept>
 #include <vector>
 
-#include "../json.hpp"
+#include "json.hpp"
 #include "assets.hpp"
 #include "bjs.hpp"
 #include "mhbody.hpp"

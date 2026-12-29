@@ -10,7 +10,7 @@
 #include <array>
 #include "../js_trig.hpp"
 #include "../models.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "floodlights.hpp"
 #include "golden_gate.hpp"
 #include "kit.hpp"

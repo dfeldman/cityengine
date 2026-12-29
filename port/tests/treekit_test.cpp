@@ -1,5 +1,5 @@
 // treekit_test — geo/treekit vs the Python treekit geometry path (golden/treekit.py).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Igeo -Itests tests/treekit_test.cpp -o build/treekit_test && build/treekit_test [detail|all|both] [mutate]
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Ibase -Igeo -Itests tests/treekit_test.cpp -o build/treekit_test && build/treekit_test [detail|all|both] [mutate]
 // detail: 32 trees x 3 LODs x (bark, leaves): resolved species spec, node table, every vertex/normal/uv/colour/index (eps 1e-9; indices exact).
 // all:    every library tree (deciduous 500, conifer 180, bush 120, SF 105): node/leaf counts, tris per LOD exact, bounds.
 // mutate: builds with seed+1 to prove the comparison bites.

@@ -4,7 +4,7 @@
 // (the recorded streetOf hook calls), each wall's arches (the anon hook calls) and whether arches were passed at all.
 // Exactness is limited by City state the port rebuilds rather than replays (see the TODOs in city_data.hpp / city_buildings.hpp): the game's
 // terrain/grade at the time of the call (tiles streamed in over time), the 3x3 edges (no coverEdges/decksNear), landmark claims.
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_buildings_test.cpp -o port/build/city_buildings_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_buildings_test.cpp -o port/build/city_buildings_test
 //   port/build/city_buildings_test [port/golden/out/rec-cite-mini.jsonl] [cite-mini]
 #include <cstdio>
 #include <map>

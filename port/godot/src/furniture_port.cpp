@@ -1,5 +1,5 @@
 // furniture_port.cpp — see furniture_port.h
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #include "furniture_port.h"
 #include "../../geo/landmarks/models.hpp"
 namespace geo { using Rgb = std::array<double, 3>; }   // (as bridge_structures.hpp has it: letters3d.hpp needs it)

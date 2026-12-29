@@ -1,6 +1,6 @@
 // vases test: port/geo/vases.hpp (render/vases.ts) against golden/out/vases.jsonl (golden/vases.ts): the showcase, each kind x material x near/far, the kind-from-name rule,
 // and the constructor's placement + per-cell merge over public/landmarks/versailles-vases.json (analytic HEIGHT). Whole vertex streams for the first three meshes.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/vases_test.cpp -o port/build/vases_test ; port/build/vases_test   (from the repo root)
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/vases_test.cpp -o port/build/vases_test ; port/build/vases_test   (from the repo root)
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

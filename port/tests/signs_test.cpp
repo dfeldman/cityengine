@@ -2,7 +2,7 @@
 // the junctions from the ride graph (game.ts:1250), every building's drawn walls (buildings.ts recordWalls, built the golden's way), and per tile the
 // layer's counters, the hung boards (spot and slot), and each page mesh's counts and weighted sums (full vertex streams for the first three tiles).
 // Atlases are shared across tiles and each tile is released three tiles later, as the golden does. The terrain is the golden's analytic HEIGHT.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/signs_test.cpp -o port/build/signs_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/signs_test.cpp -o port/build/signs_test
 //   port/build/signs_test cite-mini        (from the repo root; paris-centre and sf-mini too)
 #include <cstdio>
 #include <fstream>

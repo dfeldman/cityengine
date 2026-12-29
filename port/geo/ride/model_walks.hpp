@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 #include "../js_trig.hpp"
-#include "../json.hpp"
+#include "json.hpp"
 #include "../jsnum.hpp"
 #include "../projection.hpp"
 #include "../package.hpp"

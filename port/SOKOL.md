@@ -12,7 +12,7 @@ One codebase, native (Metal) and web (WASM + WebGL2), no Godot at run time. Owne
 - **Shaders:** `tools/bake_shaders.py` translates gdshader code (generated files and the inline strings alike) to annotated GLSL, runs
   `sokol-shdc`, and packs a bundle keyed by a hash of the shader code. A native development run writes any code it lacks to `port/engine/shaders/variants/` and bakes it; the web cannot, so ride natively (both cities, day and night) before a web build.
 - **Frame:** linear HDR target (as Godot Mobile), reverse-Z, stencil; then glow, sRGB encode, the TS grade, HUD.
-- **Data:** `geo/datafs.hpp`. Native: packs or loose files. Web: HTTP fetch of the same paths; `port/build/web/index.txt` answers stat and list.
+- **Data:** `base/datafs.hpp`. Native: packs or loose files. Web: HTTP fetch of the same paths; `port/build/web/index.txt` answers stat and list.
 - **Web:** pthreads (needs COOP/COEP headers), `port/engine/tools/serve.mjs`.
 
 ## Toolchain (official sources, in ~/sokol-tools)
@@ -88,7 +88,7 @@ node port/tools/trailer.mjs --tour=paris-seine --speed=4 --hud       # a whole t
 - Simplify meshes with every attribute in the error and window edges protected, or flat walls lose their windows close up (`ImporterMesh::generate_lods`).
 - sokol's GL backend kept the instance step rate in an int8: `tools/patch_sokol.py`, run again after updating sokol.
 - On the web a thread made while the page's thread waits never starts, so the pool holds them all at once (`PTHREAD_POOL_SIZE`).
-- Emscripten's strtod is 40 times slower than native: `geo/fast_num.hpp`.
+- Emscripten's strtod is 40 times slower than native: `base/fast_num.hpp`.
 - A browser may tick at 30 a second when the display sleeps: check a blank page before blaming the game.
 
 - Ground shadows are lighter here than in Godot Mobile (measured on one street: about 0.51 of the lit ground's linear light against 0.18; `shadows.ts` asks for 0.62 to 0.72 before fog). This engine blends what the shader returns, so it is nearer the source; no side by side with the TypeScript game has been made.

@@ -1,7 +1,7 @@
 // street_entertainers test: port/geo/street_entertainers.hpp (render/street-entertainers.ts + entertainer-spots.ts) against golden/out/street-entertainers-*.jsonl (golden/street-entertainers.ts).
 //   spots <city>: every tile's acts (hotspots + generic squares; x, y, z, yaw, act, at at 1e-9) and the WHY counters; props: propMeshes()/frameMesh() vertex counts and position-weighted sums;
 //   layout: update()'s per-act draw (every body and prop push: the float matrix, offset, speed, colours) for synthetic spots at four clocks.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/street_entertainers_test.cpp -o port/build/street_entertainers_test   (repo root)
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/street_entertainers_test.cpp -o port/build/street_entertainers_test   (repo root)
 //   port/build/street_entertainers_test spots cite-mini | props | layout
 #include <cstdio>
 #include <cstring>

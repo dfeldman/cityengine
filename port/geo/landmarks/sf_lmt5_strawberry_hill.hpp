@@ -7,7 +7,7 @@
 #include <cmath>
 #include <string>
 #include <vector>
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "kit.hpp"
 #include "../cliffs.hpp"
 #include "../rocks.hpp"

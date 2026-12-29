@@ -1,7 +1,7 @@
 // flags test: port/geo/flags.hpp (render/flags.ts flagsLayer.build) against golden/out/flags-<city>.jsonl (golden/flags.ts): for every tile with a pole, the pole count,
 // the posts' and the cloth's counts and weighted sums, and (the first two tiles, or all with full=1) the vertex streams. The terrain is the golden's analytic HEIGHT.
 // The poles come from public/flags/<name>.json (args: city, then the pole file names, default <city>,<city>-placed); the projection is the city's.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/flags_test.cpp -o port/build/flags_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/flags_test.cpp -o port/build/flags_test
 //   port/build/flags_test paris-centre            port/build/flags_test fontenoy-mini paris-centre-placed   (from the repo root)
 #include <cstdio>
 #include <fstream>

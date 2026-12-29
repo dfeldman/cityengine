@@ -1,7 +1,7 @@
 // The per-tile coarse ground backing (port/godot/src/ground_distant.h) against the ported whole-city distantGround + sinkDistantUnder (city.ts:1358/1323):
 // every post of every tile's backing must be at the whole-city backing's height (less the port's own sink), and the tiles together must cover every
 // cell of the bake's tile rectangle (a hole in the real ground, the Tuileries tunnel mouth in louvre-mini, shows this backing instead of the sky).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src port/tests/distant_tile_test.cpp -o port/build/distant_tile_test && port/build/distant_tile_test louvre-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests -Iport/godot/src port/tests/distant_tile_test.cpp -o port/build/distant_tile_test && port/build/distant_tile_test louvre-mini
 #include "compare.hpp"
 #include "city_roads.hpp"
 #include "layers_test.hpp"

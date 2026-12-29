@@ -9,7 +9,7 @@
 #include "parts.hpp"
 #include "fit.hpp"
 #include "models.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 namespace geo {
 namespace sf_temple_music {
 TUNE(double, TM_HALF, 8.85); TUNE(double, TM_ARCH, 6.05); TUNE(double, TM_SPRING, 8.3); TUNE(double, TM_WING, 17.4); TUNE(double, TM_WING_D, 6.4); TUNE(double, TM_WING_BACK, 2.8); TUNE(double, TM_DEEP, 12.5);

@@ -2,7 +2,7 @@
 // Input: ride-<mode>.bin bytes + ride-<mode>.side.json text. Edges are materialized eagerly (the TS keeps an LRU of 4096 and views
 // the columns; TODO(native): a column view for mobile memory — the Navigator only needs points/heights/over of the edges near the rider).
 #pragma once
-#include "../datafs.hpp"
+#include "datafs.hpp"
 #include <cstring>
 #include <fstream>
 #include <map>

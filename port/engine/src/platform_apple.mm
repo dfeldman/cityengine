@@ -23,7 +23,7 @@
 #include "ui/menu.hpp"
 #include "platform.hpp"
 #include "render.hpp"
-#include "../../geo/mem_cap.hpp"
+#include "mem_cap.hpp"
 #define SOKOL_IMPL   // (each header's implementation once: nothing below may include them again)
 #define SOKOL_METAL
 #define SOKOL_NO_ENTRY

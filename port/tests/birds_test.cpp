@@ -1,6 +1,6 @@
 // birds test: port/geo/birds.hpp (assetkit/birdkit + render/birds.ts) against golden/out/birds.jsonl (golden/birds.ts): every preset's meshes and dims, writePose for fixed poses, six Flocks on an
 // analytic world over 120 simulated seconds, and the whole Birds (sites, colonies, drawer bookkeeping) on a synthetic city for three scenarios.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/birds_test.cpp -o port/build/birds_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/birds_test.cpp -o port/build/birds_test
 //   port/build/birds_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

@@ -1,6 +1,6 @@
 // J6/J7 tile-section test: the whole `street:k` mesh (city_furniture.hpp S10/S11/S13 + city_clutter.hpp S12/S16/S17 + garden_plant.hpp) against the
 // tile-section golden (golden/tiles-sections.mjs, configs only-furniture and all).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/city_street_test.cpp -o port/build/city_street_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/city_street_test.cpp -o port/build/city_street_test
 //   [PREPARE=1] [GOLDEN=file] port/build/city_street_test cite-mini [fullfile.jsonl]      (repo root)
 #include "tile_full.hpp"
 #include "compare.hpp"

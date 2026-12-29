@@ -1,5 +1,5 @@
 // J10 layer test: render/quays.ts (quays.hpp) against golden/out/layers-quays-<city>.jsonl (golden/layers.mjs layer=quays): every tile's meshes (main, seam, depth copies) and tree plantings.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/quays_test.cpp -o port/build/quays_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/quays_test.cpp -o port/build/quays_test
 //   port/build/quays_test cite-mini            (from the repo root; TILE=tx,tz to run one tile)
 #include "compare.hpp"
 #include "layers_test.hpp"

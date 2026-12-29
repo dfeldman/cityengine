@@ -8,7 +8,7 @@
 #include "fit.hpp"
 #include "signage.hpp"
 #include "../letters3d_hook.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 namespace geo {
 namespace foch {
 TUNE(double, PLAT_W, 2.3); TUNE(double, PLAT_F, 3.45); TUNE(double, PLAT_B, 3.6); TUNE(double, PLAT_H, 0.86);            // half width, reach to the front and back, height

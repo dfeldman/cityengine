@@ -1,6 +1,6 @@
 // two_wheelers test: port/geo/two_wheelers.hpp (avatarkit twoWheelerParts + mountFor(kind, null) as two-wheelers.ts machine()) against golden/out/two-wheelers.jsonl
 // (golden/two_wheelers.ts): triangle and vertex counts, the position-weighted sums of every vertex stream, and the mount, per type, at 1e-9.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/two_wheelers_test.cpp -o port/build/two_wheelers_test && port/build/two_wheelers_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/two_wheelers_test.cpp -o port/build/two_wheelers_test && port/build/two_wheelers_test
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

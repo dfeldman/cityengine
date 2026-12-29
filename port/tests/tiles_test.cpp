@@ -1,5 +1,5 @@
 // Compares geo::adaptTile with map/adapt.ts on every tile of a bake (golden: port/golden/tiles.ts).
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/tests port/tests/tiles_test.cpp -o port/build/tiles_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/tiles_test.cpp -o port/build/tiles_test
 //   port/build/tiles_test cite-mini
 #include <cstdio>
 #include <fstream>

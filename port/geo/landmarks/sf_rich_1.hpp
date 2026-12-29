@@ -8,7 +8,7 @@
 #include <array>
 #include <cmath>
 #include <vector>
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "paris_rich_1.hpp"
 #include "floodlights.hpp"
 #include "sf_city_hall.hpp"

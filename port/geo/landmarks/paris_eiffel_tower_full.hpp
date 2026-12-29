@@ -2,7 +2,7 @@
 #pragma once
 #include "kit.hpp"
 #include "../lm_level.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 
 namespace geo {
 namespace eiffel {

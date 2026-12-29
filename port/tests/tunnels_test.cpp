@@ -1,6 +1,6 @@
 // render/tunnels.ts (tunnels.hpp) against golden/out/tunnels-<city>.jsonl: geometry hashes of every tunnel mesh (tube, mass, portal + entry per mouth) and the
 // visibility state (inside, tube/entry/portal enabled, portal.first, cameraInside, occludersOff, hides, headroom) along the scripted camera path.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/tunnels_test.cpp -o port/build/tunnels_test && port/build/tunnels_test cite-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/tunnels_test.cpp -o port/build/tunnels_test && port/build/tunnels_test cite-mini
 #include "tunnels.hpp"
 #include "sf_tunnels.hpp"
 #include "compare.hpp"

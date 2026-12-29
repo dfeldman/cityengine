@@ -1,7 +1,7 @@
 // fringe test: port/geo/fringe.hpp (render/fringe.ts massing, asMassing, midRoads) against golden/out/fringe-<city>.jsonl (golden/fringe.ts): for every tile with far buildings, the meshes of
 // (a) its fringe unmerged, (b) merged into page layers (the golden's fixed pageLayer rule), (c) its buildings (asMassing) + fringe, (d) midRoads of its edges: names, vertex/index counts,
 // weighted sums and (the first three meshes) the vertex streams. Terrain = the golden's analytic HEIGHT.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/fringe_test.cpp -o port/build/fringe_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/fringe_test.cpp -o port/build/fringe_test
 //   port/build/fringe_test cite-mini        (from the repo root; paris-centre, san-francisco too)
 #include <cstdio>
 #include <fstream>

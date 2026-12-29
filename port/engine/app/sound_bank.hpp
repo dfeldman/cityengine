@@ -1,8 +1,8 @@
 #pragma once
 // app/sound_bank.hpp — PORT-ONLY (SOUND.md): the banks tools/sound-bank.py packs. A bank stays in memory as packed Ogg (shared 4.7 MB, a city under 2); loops are unpacked as they play.
 // Music and voices come in banks of their own (music-<city>.bank, voices-<lang>.bank), read only while their switch is on; a piece of music may name a file of its own, read when it is wanted.
-#include "../../geo/datafs.hpp"
-#include "../../geo/json.hpp"
+#include "datafs.hpp"
+#include "json.hpp"
 #include "sound_mix.hpp"
 #include <map>
 #include <string>

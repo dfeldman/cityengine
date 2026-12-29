@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 #include "../mesh_builder.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "models.hpp"
 namespace geo {
 namespace wallwork {

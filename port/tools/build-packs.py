@@ -16,7 +16,7 @@ import argparse, datetime, hashlib, json, os, sys, zipfile
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 STORED = {'.png', '.jpg', '.jpeg', '.webp', '.glb', '.ktx', '.ktx2', '.astc', '.gz', '.zip', '.ogg', '.mp3'}
 FORMAT = 1
-# Pack keys for data outside the repo -> where the files live (geo/datafs.hpp aliases; ASSETS.md)
+# Pack keys for data outside the repo -> where the files live (base/datafs.hpp aliases; ASSETS.md)
 KITS = {
     'kits/assetkit/': (os.environ.get('ASSETKIT_DIR') or '/Users/dfeldman/assetkit').rstrip('/') + '/',
     'kits/avatarkit/': '/Users/dfeldman/avatarkit/',

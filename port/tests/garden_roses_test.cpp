@@ -1,6 +1,6 @@
 // Compares the FLOWER_GARDENS wiring of GardenTiles::flatsIn (garden_tiles.hpp) and GardenPlant::plant (garden_plant.hpp) with the golden from
 // port/golden/garden-roses.ts (garden.ts:445-515, 814-844): beds in a rosarium planted with their flower, lawns edged, extra lawns laid.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests -Iport/godot/src port/tests/garden_roses_test.cpp -o port/build/garden_roses_test && port/build/garden_roses_test [golden.jsonl]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests -Iport/godot/src port/tests/garden_roses_test.cpp -o port/build/garden_roses_test && port/build/garden_roses_test [golden.jsonl]
 #include <cstdio>
 #include <fstream>
 #include <sstream>

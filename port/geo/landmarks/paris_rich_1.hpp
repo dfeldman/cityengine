@@ -10,7 +10,7 @@
 #include <vector>
 #include "../lm_level.hpp"
 #include "rich_switch.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 #include "kit.hpp"
 #include "paris_hotel_de_ville.hpp"
 #include "paris_monuments_common.hpp"

@@ -1,6 +1,6 @@
 // critters test: port/geo/critters.hpp (assetkit/critterkit + render/critters.ts) against golden/out/critters.jsonl (golden/critters.ts): every preset's meshes and dims, writePose for fixed poses,
 // eight Groups on an analytic world over 160 simulated seconds, and the whole Critters (sites, colonies, drawer bookkeeping) on a synthetic city for four scenarios.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/critters_test.cpp -o port/build/critters_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/critters_test.cpp -o port/build/critters_test
 //   port/build/critters_test        (from the repo root)
 #include <cstdio>
 #include <fstream>

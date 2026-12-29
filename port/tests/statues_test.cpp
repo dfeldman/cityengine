@@ -2,7 +2,7 @@
 // golden/out/statues-<city>.jsonl (golden/statues.ts). The manifests are the game's (public/landmarks/<city|region>-statues[-img2glb].json), the model facts are
 // port/assets/statue-models-<region>.json (tools/statue-index.py), the terrain the golden's analytic HEIGHT. Also writes port/build/statues-assets-<city>.txt: the asset files
 // (relative to the asset kit's public/) the city's manifests ask for, for a later asset manager.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/statues_test.cpp -o port/build/statues_test ; port/build/statues_test cite-mini
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/statues_test.cpp -o port/build/statues_test ; port/build/statues_test cite-mini
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

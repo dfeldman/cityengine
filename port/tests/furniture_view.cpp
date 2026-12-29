@@ -1,4 +1,4 @@
-// furniture_view: the pieces of furniture_fine.hpp as a picture, near above and far below (no game): c++ -std=c++17 -O2 -Igeo tests/furniture_view.cpp -o build/furniture_view && build/furniture_view out.ppm [first last]
+// furniture_view: the pieces of furniture_fine.hpp as a picture, near above and far below (no game): c++ -std=c++17 -O2 -Ibase -Igeo tests/furniture_view.cpp -o build/furniture_view && build/furniture_view out.ppm [first last]
 #include <cstdio>
 #include <cstdlib>
 #include "furniture_fine.hpp"

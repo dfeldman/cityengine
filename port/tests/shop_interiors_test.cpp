@@ -1,7 +1,7 @@
 // shop interiors test: port/geo/shop_interiors.hpp (render/shop-interiors.ts + shop-interiors-layout.ts) against golden/out/shop-interiors-<city>.jsonl
 // (golden/shop-interiors.ts): the layout and the shader's cumulative mix, tradeOf over every POI name of the bake plus a battery (accents, capitals, variants),
 // then the registry replayed (register per tile, drop and re-register, nearest-24 lists at eye points, the 2 m gate).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/shop_interiors_test.cpp -o port/build/shop_interiors_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/shop_interiors_test.cpp -o port/build/shop_interiors_test
 //   port/build/shop_interiors_test cite-mini        (from the repo root; paris-centre too)
 #include <cstdio>
 #include <fstream>

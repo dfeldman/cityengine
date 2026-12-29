@@ -1,7 +1,7 @@
 // Test for game/delivery.hpp + game/deliveries.hpp against port/golden/delivery.ts: the delivery game's chosen jobs, destinations (streetPoint) and planned routes over a sequence of
 // accept / pickup / deliver / spill events on a mini city, compared EXACTLY (eps 0). The driver below is the MIRROR of golden/delivery.ts.
 //   npx vite-node port/golden/delivery.ts   then
-//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/delivery_test.cpp -o port/build/delivery_test && port/build/delivery_test cite-mini
+//   clang++ -std=c++17 -O2 -ffp-contract=off -w -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/delivery_test.cpp -o port/build/delivery_test && port/build/delivery_test cite-mini
 #include <cstdio>
 #include "city_data.hpp"
 #include "game/deliveries.hpp"

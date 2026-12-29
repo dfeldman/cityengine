@@ -1,5 +1,5 @@
 // ferris test: port/geo/ferris.hpp (src/render/sf/ferris.ts: wheelMesh, gondolaMesh, cabinMesh, legsMesh, the wheel's pose maths) against golden/out/ferris.jsonl (golden/ferris.ts).
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/ferris_test.cpp -o port/build/ferris_test ; port/build/ferris_test   (from the repo root)
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/ferris_test.cpp -o port/build/ferris_test ; port/build/ferris_test   (from the repo root)
 #include <cstdio>
 #include <fstream>
 #include "compare.hpp"

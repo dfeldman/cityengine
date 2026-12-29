@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 #include "delivery.hpp"
-#include "../tune.hpp"
+#include "tune.hpp"
 namespace geo {
 namespace game {
 struct Rating { int stars = 0; double fee = 0, tip = 0; std::string line; };

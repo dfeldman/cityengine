@@ -1,6 +1,6 @@
 // building_ivy test: port/geo/building_ivy.hpp (src/render/building-ivy.ts hasIvy / buildingIvy + landmarks/ivy.ts ivyWall) against golden/out/building-ivy-<city>.jsonl (golden/building-ivy.ts):
 // every tile's real buildings (id, ring, style) with the golden's fixed stand-ins for what the city supplies (groundAt, streetOf, clear, height, noShops), at the golden's multiplier.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/building_ivy_test.cpp -o port/build/building_ivy_test
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/building_ivy_test.cpp -o port/build/building_ivy_test
 //   port/build/building_ivy_test paris-centre       (from the repo root; sf-mini too)
 #include <cstdio>
 #include <fstream>

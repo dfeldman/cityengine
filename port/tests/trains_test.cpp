@@ -1,7 +1,7 @@
 // Compares port/geo/trains_models.hpp (the SF and Paris model builders of sf_trains.hpp, paris_trains.hpp, the stock tables
 // and trains_helpers.hpp) with the golden from port/golden/trains.ts: every region's kind and variant model list, each of its
 // mid/head/tail meshes (positions, normals, uvs, colours, indices) and its hasHead/hasTail flags.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/trains_test.cpp -o port/build/trains_test && port/build/trains_test [golden.jsonl]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/trains_test.cpp -o port/build/trains_test && port/build/trains_test [golden.jsonl]
 // Floats within EPS (1e-9), indices exact. Prints the first FAIL_SHOW mismatches, then `N cases, F failed`; exit 1 on failure.
 #include <cstdio>
 #include <fstream>

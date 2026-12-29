@@ -1,5 +1,5 @@
 // Compares geo::shadows (shadows.hpp) with the golden JS output of port/golden/shadows.ts. EPS 0: every stream bit-exact, in order.
-//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/geo -Iport/tests port/tests/shadows_test.cpp -o port/build/shadows_test && port/build/shadows_test [port/golden/out/shadows.txt]
+//   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/shadows_test.cpp -o port/build/shadows_test && port/build/shadows_test [port/golden/out/shadows.txt]
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>

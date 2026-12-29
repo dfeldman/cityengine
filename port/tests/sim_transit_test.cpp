@@ -2,7 +2,7 @@
 // Compares geo::sim::Traffic (+ Signals) with the TS (golden: port/golden/sim-traffic.ts) step by step: every step's summary (counts, collisions, the rider's leader / wall /
 // alongside / weave answers, sums over all vehicles) and, every `every` steps, every vehicle's full state. The driver below is the MIRROR of the golden's.
 //   npx vite-node port/golden/sim-traffic.ts -- cities=cite-mini,sf-mini seeds=2 steps=3000
-//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/sim_traffic_test.cpp -o port/build/sim_traffic_test
+//   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/geo/ride -Iport/geo/sim -Iport/tests port/tests/sim_traffic_test.cpp -o port/build/sim_traffic_test
 //   port/build/sim_traffic_test cite-mini 1
 #include <cstdio>
 #include "compare.hpp"
