@@ -1,0 +1,937 @@
+# works without a model of their own, any sculptor (source photographs must be free); best known and nearest to a tour first; metres are straight between the way points of the tours
+rank	score	city	kind	name	by	wikidata	metres to a tour	osm	lat	lon	stands there now
+1	43.24	paris-centre	bust			Q643348	138	n13928462929	48.862616	2.305937	generic bust-roman
+2	29.74	paris-centre	bust	Elie Wiesel	Denis Chetboune	Q18391	415	n11011417765	48.864051	2.361113	stand-in or nothing
+3	23.71	paris-centre	child	Au Gagne Petit		Q22921074	8	n4783203122	48.866611	2.333783	stand-in or nothing
+4	23.25	paris-centre	standing man	Le Départ des volontaires de 1792	François Rude	Q28061748	11	n3462009691	48.873857	2.295288	stand-in or nothing
+5	22.4	paris-centre	war memorial	La Résistance de 1814	Antoine Étex	Q207162	17	n3462009690	48.873701	2.294786	stand-in or nothing
+6	22.02	paris-centre	modern abstract	Horizons suspendus	Dominique Labauvie	Q3140571	27	n2534652214	48.885545	2.372664	stand-in or nothing
+7	19.45	paris-centre	standing man	Fontaine Bela Bartok	Jean-Yves Lechevallier	Q17347027	43	w242954694	48.851339	2.285206	stand-in or nothing
+8	19.19	paris-centre	standing man	Pierre-Jean de Béranger	Henri Lagriffoul	Q324998	366	n3657641339	48.864944	2.360282	stand-in or nothing
+9	17.79	paris-centre	saint	Notre-Dame de Paris		Q7934019	61	n11111197772	48.853268	2.347886	stand-in or nothing
+10	15.99	paris-centre	standing man	Édicule Guimard	Hector Guimard	Q3579100	85	w996669195	48.855211	2.347146	stand-in or nothing
+11	14.7	san-francisco	fountain	Ruth Asawa’s San Francisco Fountain	Ruth Asawa	Q17026805	105	w288512968	37.78888	-122.407074	stand-in or nothing
+12	14.66	paris-centre	war memorial	Borne du Serment de Koufra		Q85855005	106	n13142895604	48.83613	2.241095	stand-in or nothing
+13	14.3	paris-centre	war memorial	Borne du Serment de Koufra			49	n8611297895	48.801788	2.129885	stand-in or nothing
+14	13.51	san-francisco	standing man	Shaking Man	Terry Allen	Q60748270	128	n3257706561	37.784213	-122.402567	stand-in or nothing
+15	13.24	paris-centre	standing man	La Foule	Raymond Mason	Q3209192	133	n4487801090	48.861799	2.328496	stand-in or nothing
+16	12.77	paris-centre	sculpture, unknown		Charles-Auguste Lebourg	Q829304	108	n528275434	48.886011	2.341452	stand-in or nothing
+17	11.98	paris-centre	modern abstract	Le Passe-Muraille	Jean Marais	Q23637009	38	n4379056701	48.88754	2.33807	stand-in or nothing
+18	11.36	paris-centre	bust	Isocrate	Pierre Granier	Q3441667	180	n1385957869	48.806866	2.119461	stand-in or nothing
+19	10.79	paris-centre	standing man	La Fontaine de la Charité	Augustin Félix Fortin	Q16636583	225	n9123101146	48.857753	2.3635	stand-in or nothing
+20	10.75	paris-centre	bust	Ulysse	Philippe_Magnier	Q3441667	199	n1388348794	48.806947	2.119857	stand-in or nothing
+21	9.97	paris-centre	relief	Stendhal	Auguste Rodin	Q18191195	0	w62874962	48.846359	2.339656	nothing or stand-in
+22	9.92	paris-centre	standing woman	Pomone	Robert Wlérick	Q23593489	1	n5310162926	48.861987	2.289111	generic season-spring
+23	9.82	paris-centre	standing man	La Danse Triomphale	Carlo Sarrabezolles	Q82308941	3	n7133659723	48.862324	2.292032	generic season-summer
+24	9.78	paris-centre	fountain	Fontaine des Fleuves		Q15972378	3	w72937684	48.865995	2.321507	stand-in or nothing
+25	9.71	paris-centre	fountain	Vivier nord		Q18155892	4	w54201241	48.863109	2.330558	stand-in or nothing
+26	9.57	paris-centre	animal	Chevaux et Chien	Georges Guyot	Q18168647	7	n2680395487	48.861653	2.289525	generic dog
+27	9.44	paris-centre	modern abstract	Le cri, l'écrit	Fabrice Hyber	Q3221933	9	n3099606111	48.846241	2.339032	generic abstract-4
+28	9.35	paris-centre	relief	La Paix de 1815	Antoine Étex	Q106599158	10	n3462009689	48.873954	2.294968	nothing or stand-in
+29	9.34	paris-centre	sculpture, unknown	Athéna	Philippe-Laurent Roland	Q23640105	11	n2387428446	48.862231	2.319054	nothing or stand-in
+30	9.18	paris-centre	figure, no name	Strasbourg		Q23641886	13	w54194602	48.865852	2.322689	generic season-spring
+31	9.13	paris-centre	standing woman	Jeanne d'Albret	Jean-Louis Brian	Q18145893	14	n3099199085	48.846389	2.338095	generic woman-modern
+32	9.0	paris-centre	figure, no name	Hippomene	Guillaume Coustou the Elder	Q18147630	17	n5341809805	48.863594	2.32807	generic season-autumn
+33	8.85	paris-centre	standing man	Luís de Camões	Clara Menerès	Q23593212	274	n3066566738	48.859397	2.287062	stand-in or nothing
+34	8.79	paris-centre	allegory	Hercule Farnese	Giovanni Comino	Q18147624	21	n5341812795	48.863088	2.328227	generic season-summer
+35	8.77	paris-centre	fountain	Exèdre nord		Q18155894	21	w576724335	48.863685	2.327918	stand-in or nothing
+36	8.77	paris-centre	figure, no name	Faune au Chevreau	Pierre Lepautre	Q18147626	21	n5341809806	48.863751	2.327711	nothing or stand-in
+37	8.69	paris-centre	standing man	Le Bel Costumé	Jean Dubuffet	Q3220400	23	n5341890380	48.864279	2.326087	generic abstract-2
+38	8.68	paris-centre	figure, no name	Lille		Q23641881	23	w54194607	48.866197	2.322669	generic season-summer
+39	8.66	paris-centre	allegory	Le Point du Jour	Legros	Q18822308	23	n1385958089	48.807331	2.113405	nothing or stand-in
+40	8.6	paris-centre	bust	Gustave Eiffel		Q2928782	24	n3422228091	48.858731	2.294489	nothing or stand-in
+41	8.55	paris-centre	standing man	The Welcoming Hands	Louise Bourgeois	Q3523338	25	n4086219315	48.865302	2.322946	nothing or stand-in
+42	8.22	paris-centre	figure, no name	Brest		Q23641880	32	w54194601	48.866516	2.32059	generic shepherdess
+43	8.18	paris-centre	figure, no name	Nantes		Q23641884	33	w54194586	48.86511	2.319561	nothing or stand-in
+44	7.98	paris-centre	fountain	Bassin du Miroir		Q2887544	320	w5013340	48.803991	2.112755	nothing or stand-in
+45	7.77	paris-centre	standing woman	Venus Callipyge	Francois Barois	Q18147661	43	n5341809808	48.863143	2.327272	nothing or stand-in
+46	7.75	paris-centre	fountain	Exèdre sud		Q18155895	43	w96156168	48.86308	2.327478	stand-in or nothing
+47	7.56	paris-centre	figure, no name	Daphné	Nicolas Coustou	Q18147632	48	n5341809810	48.862986	2.327632	generic man-cloak
+48	7.53	san-francisco	standing man	Willie McCovey Statue		Q97178957	49	n302034119	37.776564	-122.388449	generic man-officer
+49	7.13	paris-centre	animal	Les Lions	Jean Baptiste Henraux	Q18191173	60	n2047063911	48.845732	2.336782	generic lion-sitting
+50	7.11	paris-centre	bust	Charles Gounod		Q180278	1643	n12812458578	48.843343	2.219902	stand-in or nothing
+51	7.08	paris-centre	allegory	Force et Tendresse	Eugene Dodeigne	Q3076887	62	n5341852786	48.863395	2.331457	nothing or stand-in
+52	7.07	paris-centre	sculpture, unknown	Confidence	Daniel Dezeuz	Q2992476	62	n5341809811	48.86291	2.327426	generic season-winter
+53	7.04	paris-centre	sculpture, unknown	Agrippine d'après l'antique	Robert Doisy	Q18147660	63	n4086247183	48.864008	2.324072	nothing or stand-in
+54	7.0	paris-centre	fountain	Fontaine des Mers		Q15972365	64	w72937685	48.864962	2.320749	stand-in or nothing
+55	6.98	paris-centre	figure, no name	Rouen		Q23641885	65	w54194609	48.866721	2.321012	generic gardener
+56	6.8	paris-centre	group	Les Trois Grâces	Mme Baumel-Schwenck	Q18191170	71	n3099606924	48.848545	2.335037	generic group-two
+57	6.77	paris-centre	figure, no name	Bordeaux		Q23641878	72	w54194591	48.864764	2.319578	generic girl-reading
+58	6.76	paris-centre	standing man	Monument à Alexandre Ier de Yougoslavie et Pierre Ier de Serbie		Q18168591	72	w573363031	48.863464	2.268131	generic man-coat
+59	6.69	paris-centre	allegory	Statue de la Liberté	Auguste Bartholdi		276	n2549604493	48.846376	2.333151	stand-in or nothing
+60	6.53	paris-centre	standing man	Retour de Chasse	Antonin Carles	Q18147652	80	n5341852787	48.86358	2.331499	generic man-coat
+61	6.49	paris-centre	animal	Angel Bear	Richard Texier	Q24798244	81	n4825695214	48.880031	2.354821	stand-in or nothing
+62	6.32	paris-centre	sculpture, unknown	L'homme aux semelles devant	Jean-Robert Ipoustéguy	Q3203611	467	n2366444199	48.846747	2.362175	stand-in or nothing
+63	6.14	paris-centre	bust	Grand Commandement Blanc		Q3113567	94	n5342242205	48.864253	2.322387	generic bust-moustache
+64	6.0	paris-centre	figure, no name	Lyon		Q23641882	100	w54191271	48.864439	2.321656	generic season-autumn
+65	5.97	san-francisco	standing man	Orlando Cepeda Statue		Q1356662	1	n13106059073	37.779725	-122.389352	generic man-coat
+66	5.96	paris-centre	modern abstract	La sphère des droits de l'homme	Walter De Maria	Q23640124	102	w664165869	48.861483	2.31854	nothing or stand-in
+67	5.95	paris-centre	sculpture, unknown	L'Heure de tous	Arman	Q3203476	102	n1632535601	48.87587	2.326622	generic abstract-2
+68	5.88	paris-centre	standing man	Lavoisier	Auguste Ottin	Q39607	3294	n3393895641	48.818964	2.319622	stand-in or nothing
+69	5.86	paris-centre	standing man	Cœur de Gaucho	Sesostris Vitullo	Q3010810	132	n9667186290	48.849049	2.358784	stand-in or nothing
+70	5.83	paris-centre	standing man	Chevalier de La Barre	Emmanuel Ball	Q23637015	107	n2422037552	48.885999	2.341573	stand-in or nothing
+71	5.8	paris-centre	standing woman	Femme se regardant dans un miroir	Ludwig Georges Matrai	Q18191134	109	n3099607893	48.84877	2.334379	generic woman-draped
+72	5.76	paris-centre	war memorial	monument aux médaillés militaires		Q139889773	110	n13860305563	48.854054	2.313412	nothing or stand-in
+73	5.75	san-francisco	standing man	Gaylord Perry Statue		Q1496596	6	n13106059074	37.779661	-122.389431	generic man-modern
+74	5.74	paris-centre	saint	Saint-Denis		Q23637014	111	n4379056702	48.888201	2.337201	generic man-cloak
+75	5.72	paris-centre	standing man	Mort de Laïs	Roland Mathieu-Meusnier	Q18147641	112	n5341863353	48.861958	2.329027	generic man-seated
+76	5.69	paris-centre	figure, no name	Carolina	Marcello Tommasi	Q2939929	113	n5355026411	48.857012	2.33667	nothing or stand-in
+77	5.65	paris-centre	allegory	Silène portant Bacchus		Q464091	9	n1385958956	48.807967	2.111436	generic season-spring
+78	5.64	san-francisco	standing man	Juan Marichal Statue		Q125358557	116	n12453092301	37.777276	-122.390441	generic man-orator
+79	5.63	paris-centre	standing man	La Dordogne	Antoine Coysevox	Q208174	10	n1188901074	48.805141	2.11982	nothing or stand-in
+80	5.56	paris-centre	allegory	La Marne	Étienne Le Hongre	Q41983	12	n1432532113	48.805425	2.118759	nothing or stand-in
+81	5.54	paris-centre	sculpture, unknown	Harmonie	Volti	Q3127515	554	n1202451049	48.865467	2.356632	stand-in or nothing
+82	5.51	san-francisco	bust	Louis Pasteur	Harriet G. Moore	Q529	13	n6839078151	37.779997	-122.463666	generic bust-old
+83	5.45	paris-centre	obelisk or stele	L'Archive	Grada Kilomba	Q140128648	125	n13912958170	48.862778	2.308515	generic stele
+84	5.42	paris-centre	standing woman	Flore Farnèse	Antoine André	Q18147625	127	n2165181098	48.862228	2.327598	generic woman-modern
+85	5.42	san-francisco	standing man	Large Four Piece Reclining Figure	Henry Moore	Q19759070	127	n7191732933	37.778077	-122.420106	generic man-coat
+86	5.28	paris-centre	war memorial	Mémorial du génocide arménien d'Issy-les-Moulineaux	David Erevantzi	Q20508662	560	n260279489	48.819042	2.259764	stand-in or nothing
+87	5.27	paris-centre	figure, no name	Marseille		Q23641883	135	w54191274	48.864234	2.321233	generic season-winter
+88	5.2	paris-centre	modern abstract	L'Arche	Pierre Tual	Q3202261	571	n4905280031	48.865197	2.344001	stand-in or nothing
+89	5.01	paris-centre	allegory	La Loire	Thomas Regnaudin	Q1469	30	n6468279369	48.805079	2.118542	nothing or stand-in
+90	4.99	paris-centre	standing man	La Garonne	Antoine Coysevox	Q5077	30	n1188900637	48.805311	2.119926	nothing or stand-in
+91	4.98	paris-centre	war memorial			Q96602267	61	n7630386166	48.881295	2.274771	generic stele
+92	4.98	paris-centre	standing man	Le Rhône	Jean-Baptiste Tuby	Q602	31	n6468279374	48.804803	2.119603	nothing or stand-in
+93	4.94	paris-centre	allegory	La Seine	Étienne Le Hongre	Q1471	32	n1432532115	48.805593	2.118859	nothing or stand-in
+94	4.9	san-francisco	saint	St. Ignatius of Loyola		Q44281	34	n11226001066	37.776097	-122.450464	generic saint-staff
+95	4.89	paris-centre	standing man	Le Labyrinthe de Stahly	François Stahly	Q3209185	187	n6552432278	48.847966	2.355253	nothing or stand-in
+96	4.88	paris-centre	standing man	Harde de Cerfs	Arthur Jacques Leduc	Q18191157	157	w62874916	48.845134	2.335789	generic man-coat
+97	4.78	paris-centre	allegory	Pierre Mendès France	Pierre Peignot	Q18191187	164	n3099199075	48.845259	2.335483	generic season-autumn
+98	4.74	paris-centre	standing man	Le Loiret	Thomas Regnaudin	Q1245601	40	n6468279368	48.80556	2.119298	nothing or stand-in
+99	4.7	paris-centre	modern abstract	Belt II	Kyubei Kiyomizu	Q2895130	201	n5549948705	48.848593	2.359586	nothing or stand-in
+100	4.57	paris-centre	standing man	Diderot	Jean Gautherin	Q448	47	w62299605	48.853393	2.334363	nothing or stand-in
+101	4.52	san-francisco	standing man	Eadweard James Muybridge		Q190568	49	n7221410486	37.799505	-122.449619	generic man-coat
+102	4.51	paris-centre	standing man	From Boullée to Eternity	Dan Graham	Q3088245	716	n2456767492	48.832672	2.287655	stand-in or nothing
+103	4.49	paris-centre	standing man	Folie Titon		Q3074958	685	n428054194	48.850527	2.385844	stand-in or nothing
+104	4.45	paris-centre	standing man	Stefan Zweig		Q18191193	187	n3099604764	48.848372	2.333447	generic man-modern
+105	4.44	paris-centre	standing man	La Saône	Jean-Baptiste Tuby	Q187834	52	n6468279375	48.804622	2.119495	nothing or stand-in
+106	4.42	paris-centre	standing man	Vision du Poète	Georges Bareau	Q23593295	190	n1752811315	48.861734	2.268046	generic man-orator
+107	4.41	paris-centre	bust	Buste d'August Strindberg	Carl Eldh	Q7724	54	n5324451135	48.85122	2.335513	generic bust-old
+108	4.41	paris-centre	obelisk or stele	Stèle	Liuba Kirova	Q3501400	224	n5548107517	48.848216	2.359673	nothing or stand-in
+109	4.29	paris-centre	allegory	Silène portant Bacchus	Jean-Balthazar Keller	Q464091	60	n6283591539	48.804432	2.119979	nothing or stand-in
+110	4.26	san-francisco	standing man	Tony Bennett Commemorative Statue	Bruce Wolfe	Q296729	61	n11060777761	37.792088	-122.410708	generic man-modern
+111	4.25	paris-centre	bust	Buste du Baron Taylor		Q23646399	203	w78548956	48.868414	2.360233	generic bust-old
+112	4.14	paris-centre	standing man	Au Planteur		Q2870264	828	n5659090133	48.866665	2.347293	stand-in or nothing
+113	4.05	san-francisco	standing man	Robert Louis Stevenson		Q40699786	220	n9611042258	37.795066	-122.40567	nothing or stand-in
+114	4.03	paris-centre	obelisk or stele			Q654476	111	n12752211313	48.828374	2.223769	generic stele
+115	4.01	paris-centre	war memorial	Monument Pershing - Lafayette		Q3323243	785	w239436872	48.813533	2.155427	stand-in or nothing
+116	3.98	paris-centre	standing man	Cléopâtre Mourant	Jean-Baptiste Goy		1	n5158726721	48.808528	2.10932	generic man-modern
+117	3.96	san-francisco	standing man	La Rose des Vents	Jean-Michel Othoniel		2	n4212477106	37.771988	-122.460139	generic abstract-0
+118	3.96	paris-centre	animal	Un Amour tenant un oiseau et deux enfants	Jean Degoullons		2	n2457051282	48.805113	2.119609	nothing or stand-in
+119	3.96	paris-centre	sculpture, unknown	Empereur romain			2	n10151369327	48.808117	2.110856	generic abstract-4
+120	3.95	paris-centre	child	Nymphe et enfant tenant des oiseaux	Pierre Legros		2	n2486144617	48.805177	2.11937	nothing or stand-in
+121	3.94	paris-centre	child	Nymphe et Amour tenant une guirlande de fleurs	Jean Raon		2	n6468279377	48.805241	2.11912	nothing or stand-in
+122	3.94	paris-centre	standing man	Statue de Gribeauval			2	w64955010	48.856795	2.31173	nothing or stand-in
+123	3.93	san-francisco	standing man	Tune In	Charles Gadeken		3	n12128803630	37.770772	-122.479237	nothing or stand-in
+124	3.93	paris-centre	child	Un Amour tenant un flambeau et deux enfants	Pierre Granier		3	n2486144618	48.805308	2.118874	nothing or stand-in
+125	3.93	paris-centre	standing woman	Flore			3	n3099607894	48.848719	2.336006	generic season-summer
+126	3.92	paris-centre	standing man	La Fourberie	Le Conte		3	n1385957203	48.80633	2.115239	nothing or stand-in
+127	3.92	paris-centre	allegory	Bacchus	Louis-Aimé Lejeune		3	n5158712523	48.808194	2.110541	generic season-summer
+128	3.92	paris-centre	bust		Charles Romain Capellaro	Q240643	2069	n10555420254	48.86232	2.39435	nothing or stand-in
+129	3.9	paris-centre	sculpture, unknown	L'Homme	Pierre Traverse		4	n2680395469	48.861559	2.289117	generic season-autumn
+130	3.89	paris-centre	group	Le Baiser	Constantin Brâncuși	Q3220192	1044	n9582816262	48.839229	2.327668	stand-in or nothing
+131	3.89	san-francisco	saint	Madonna	Beniamino Bufano		4	n1804670348	37.806089	-122.429346	generic mother-child
+132	3.87	paris-centre	figure, no name	Jeunesse	Achiam		5	n6413913887	48.812725	2.233459	generic season-autumn
+133	3.86	paris-centre	standing woman	Flore	Louis-Aimé Lejeune		5	n5310162927	48.861708	2.2887	generic woman-modern
+134	3.86	paris-centre	modern abstract	Neptune II	François Stahly	Q3338299	277	n11813823749	48.848011	2.360322	nothing or stand-in
+135	3.86	san-francisco	modern abstract	Buckyball	Leo Villareal		6	n6433062291	37.801249	-122.39877	nothing or stand-in
+136	3.84	paris-centre	standing man	La Campagne	Paul Cornet		6	n5718823307	48.862415	2.288474	nothing or stand-in
+137	3.83	paris-centre	war memorial	Monument aux Morts		Q136097090	241	n2584826467	48.818407	2.251869	generic stele
+138	3.83	paris-centre	sculpture, unknown	Thémis	Jean-Antoine Houdon		7	n2387428445	48.86239	2.318561	nothing or stand-in
+139	3.83	paris-centre	standing man	Le Matin	Pryas		7	n5718823306	48.862484	2.288369	nothing or stand-in
+140	3.82	paris-centre	standing woman	Flore	Marcel Gimond		7	n5718823305	48.862549	2.288261	nothing or stand-in
+141	3.82	paris-centre	allegory	Junon			7	n1385957295	48.806436	2.114862	nothing or stand-in
+142	3.82	paris-centre	saint	Saint Jean-Baptiste			7	n9732447513	48.850809	2.334838	nothing or stand-in
+143	3.81	paris-centre	figure, no name	L'Equité	Jean-Louis Jaley		8	n2556891778	48.856148	2.34331	nothing or stand-in
+144	3.8	paris-centre	modern abstract	La Grande Fenêtre	Agustin Càrdenas	Q3209497	284	n11813823750	48.848041	2.360456	nothing or stand-in
+145	3.8	paris-centre	standing man	Galerie des Rois			8	n6419399963	48.853277	2.349114	nothing or stand-in
+146	3.78	san-francisco	standing man	Swimming With A Flamingo			9	n12641797702	37.771794	-122.462131	generic man-coat
+147	3.76	paris-centre	saint	Saint Vincent de Paul assis, tenant des petits enfants	Émilien Cabuchet		10	n9743378906	48.85118	2.33462	nothing or stand-in
+148	3.75	san-francisco	standing man	Hippocrates	Kostas Georgkas	Q5264	90	n6711257655	37.763728	-122.45756	generic man-coat
+149	3.75	paris-centre	standing woman	La Femme	Daniel Bacqué		10	n2680395492	48.861712	2.28935	generic woman-draped
+150	3.74	san-francisco	modern abstract	The Band	Anton Standteiner		10	n11240402860	37.78868	-122.398093	nothing or stand-in
+151	3.69	san-francisco	modern abstract	Urge	Chico MacMurtrie		13	n3257706562	37.783461	-122.40167	nothing or stand-in
+152	3.68	paris-centre	standing man	E. Branly	Charles Sarrabezoles	Q18191126	258	w62874954	48.846684	2.333269	generic man-coat
+153	3.67	paris-centre	standing man	La Jeunesse	Alexandre Descatoire		14	n5718823304	48.862619	2.288157	nothing or stand-in
+154	3.66	paris-centre	allegory	La Force	Jean-Louis Jaley		14	n2556891807	48.856198	2.34335	nothing or stand-in
+155	3.65	san-francisco	standing man	Los Lobos de Loyola	Pancho Cardenas		14	n4212482733	37.776272	-122.451883	nothing or stand-in
+156	3.65	paris-centre	sculpture, unknown	Farandole	Victor Douek		14	n12178377137	48.808723	2.191172	generic abstract-5
+157	3.63	san-francisco	modern abstract	Talking Heads			15	n12851992838	37.776231	-122.42443	nothing or stand-in
+158	3.61	paris-centre	allegory	Le Triomphe de 1810	Jean-Pierre Cortot		16	n3462009692	48.873602	2.29511	nothing or stand-in
+159	3.61	paris-centre	modern abstract	Mercure	Corneille Van Clève	Q1150	99	n10948895425	48.805125	2.115734	generic abstract-4
+160	3.6	san-francisco	modern abstract	Orbital	Jason Kelly Johnson & Nataly Gattegno		17	n12152934893	37.769819	-122.387867	generic abstract-4
+161	3.59	paris-centre	standing man			Q25915503	143	n12547488524	48.860255	2.333327	nothing or stand-in
+162	3.56	paris-centre	allegory	Hercule et Télèphe			18	n1385957717	48.806673	2.113968	nothing or stand-in
+163	3.56	san-francisco	standing man	Jesse Owens	Edith Peres-Lethmate		19	n6743302327	37.77713	-122.454399	generic man-modern
+164	3.54	paris-centre	saint	Saint Paul	Jean-Baptiste Révillon		19	n9743378905	48.851183	2.334481	nothing or stand-in
+165	3.54	paris-centre	modern abstract	L'Échiquier, grand	Germaine Richier		19	n13607744842	48.863922	2.327115	generic abstract-3
+166	3.54	paris-centre	figure, no name	Salon	Alison Saar		19	n13124751946	48.865477	2.318555	nothing or stand-in
+167	3.5	paris-centre	child	Trois enfants tenant une guirlande	Pierre Laviron;Pierre Legros		21	n6468279376	48.805107	2.118752	nothing or stand-in
+168	3.49	paris-centre	child	Nymphe et Amour tenant un carquois	Jean Raon		22	n6468279378	48.805043	2.118993	nothing or stand-in
+169	3.48	paris-centre	standing woman	Nymphe et jeune triton	Pierre Legros		22	n2486144616	48.804977	2.119239	nothing or stand-in
+170	3.48	paris-centre	child	Deux Amours et une fillette tenant un miroir	Jean-Baptiste Poultier		23	n6468279367	48.804913	2.119483	nothing or stand-in
+171	3.47	paris-centre	standing woman	Vénus Médicis			23	n1385957790	48.806773	2.113595	nothing or stand-in
+172	3.45	paris-centre	standing man	Mihai Eminescu		Q18180812	285	w182697262	48.849254	2.346758	generic man-coat
+173	3.42	san-francisco	standing man	Armillary Sphere			25	n11226001065	37.776173	-122.450744	generic man-orator
+174	3.41	paris-centre	allegory	Silène portant Bacchus	Simon Mazière	Q464091	114	n4267057848	48.804662	2.11698	nothing or stand-in
+175	3.41	paris-centre	standing woman	Jean-Marie Vianney, curé d'Ars			26	n9743378903	48.851154	2.334396	nothing or stand-in
+176	3.37	paris-centre	saint	Saint Jean-Baptiste de la Salle avec deux enfants			28	n9732447511	48.850772	2.334559	nothing or stand-in
+177	3.36	paris-centre	saint	Notre dame du bon repos	Fernand Pointeau		28	n7418460306	48.809056	2.19626	generic mother-child
+178	3.33	san-francisco	animal	Street Whale	Reuben Rude		30	w1454996523	37.77081	-122.472648	nothing or stand-in
+179	3.33	paris-centre	fountain	Fontaine de Neptune		Q16928450	978	n8960209611	48.848546	2.322029	stand-in or nothing
+180	3.32	san-francisco	figure, no name	Eat, Travel, Play, Care			31	n12641813302	37.771589	-122.460923	generic man-modern
+181	3.3	paris-centre	figure, no name	Tendresse	Achiam		32	n6414710099	48.812973	2.23349	generic season-winter
+182	3.29	san-francisco	monument, form unknown	Down to the Seas in Ships			32	n8722361747	37.804264	-122.401836	nothing or stand-in
+183	3.27	paris-centre	standing woman	Flore			33	n3099607379	48.846544	2.337834	generic season-spring
+184	3.26	san-francisco	modern abstract	Wild	Ari Takata-Vasquez		34	n12156350661	37.789485	-122.396871	nothing or stand-in
+185	3.25	paris-centre	standing man	Édicule Guimard	Hector Guimard		727	n5313588579	48.844944	2.401301	stand-in or nothing
+186	3.22	san-francisco	modern abstract	Untitled, by Joel Shapiro (1999)	Joel Shapiro		37	n11019019842	37.788595	-122.395689	generic abstract-5
+187	3.22	san-francisco	figure, no name	Live			37	n12641813303	37.772124	-122.463324	generic man-officer
+188	3.22	paris-centre	animal	Chat			37	n13274492570	48.87483	2.360687	stand-in or nothing
+189	3.21	san-francisco	allegory	Neptune’s Daughter	Melvin Earl Cummings		37	n6551999578	37.771825	-122.467898	generic woman-draped
+190	3.19	paris-centre	standing man	La Vérité	Augustin Dumont		38	n2556891913	48.856394	2.343506	nothing or stand-in
+191	3.18	paris-centre	figure, no name	Les jardins	Robert Couturier		39	n5718823311	48.862251	2.287826	nothing or stand-in
+192	3.17	paris-centre	modern abstract	cnit			39	n5994920605	48.891867	2.239468	nothing or stand-in
+193	3.17	paris-centre	child	Deux Amours et un enfant soufflant dans une conque	Corneille Van Clève		39	n2486144619	48.805428	2.119801	nothing or stand-in
+194	3.16	paris-centre	child	Nymphe et enfant à la conque	Philippe Magnier		40	n2486144620	48.805491	2.119559	nothing or stand-in
+195	3.16	paris-centre	allegory	Le Printemps	Paul Niclausse		40	n5718823309	48.862182	2.287928	nothing or stand-in
+196	3.16	paris-centre	figure, no name	Les fruits	Félix Desruelles		40	n5718823310	48.862118	2.288035	nothing or stand-in
+197	3.15	paris-centre	bust	Bacchus	Jean Degoullons;Jean Raon	Q645312	135	n1385957712	48.806662	2.110903	generic bust-beard
+198	3.15	paris-centre	animal	Un Amour, deux enfants et un cygne	Jacques Buirette;François Lespingola		40	n2486144622	48.80562	2.119071	nothing or stand-in
+199	3.15	paris-centre	figure, no name	Les oiseaux	Louis Brasseur		40	n5718823308	48.862319	2.287721	nothing or stand-in
+200	3.14	paris-centre	standing man	La Fidélité	Armand Lefebvre		41	n1385956926	48.806002	2.11506	nothing or stand-in
+201	3.1	san-francisco	modern abstract	Confluence	Peter Schifrin		43	n6488849506	37.788012	-122.409892	nothing or stand-in
+202	3.1	paris-centre	saint	Saint Antoine de Padoue			44	n9732455410	48.851234	2.33536	nothing or stand-in
+203	3.09	paris-centre	monument, form unknown	Place de l'Alma			44	n14320702401	48.864583	2.301602	generic stele
+204	3.09	paris-centre	figure, no name	L'Espérance	Carlo Sarrabezolles	Q23459497	335	n5200180273	48.837082	2.273355	generic season-autumn
+205	3.09	paris-centre	standing man	La Prudence	Augustin Dumont		44	n2556891942	48.856441	2.343543	nothing or stand-in
+206	3.09	san-francisco	modern abstract	Ocean Gate	Henry Spencer Moore		44	n9828842234	37.771001	-122.469338	nothing or stand-in
+207	3.09	san-francisco	modern abstract	Skyward	Peter Schifrin		44	n6488849508	37.78805	-122.409627	generic abstract-2
+208	3.08	san-francisco	modern abstract	Rooted (In)Justice	Dana King		45	n10152341440	37.771604	-122.476975	generic abstract-3
+209	3.02	paris-centre	bust	Dora Maar	Picasso		48	n1506812726	48.854292	2.333891	stand-in or nothing
+210	2.98	paris-centre	child	Nymphe et enfant au trident	Philippe Magnier		51	n2486144621	48.804901	2.118434	nothing or stand-in
+211	2.98	paris-centre	standing man	Promesse de Bonheur	Maria Papa Rostkowska		51	n6057089888	48.86205	2.318212	stand-in or nothing
+212	2.98	paris-centre	saint	Sainte Thérèse de l'Enfant Jésus			51	n9732447514	48.851174	2.335495	nothing or stand-in
+213	2.98	paris-centre	standing man	François Coppée		Q23639905	354	w238842785	48.851642	2.314222	nothing or stand-in
+214	2.96	san-francisco	modern abstract	Making the World Many	Anish Kapoor		52	n11230382858	37.786165	-122.397284	generic abstract-4
+215	2.96	san-francisco	modern abstract	Red Gothic	Aristides Demetrios		53	n10969887234	37.78012	-122.465155	generic abstract-1
+216	2.93	paris-centre	standing man	Édicule Guimard	Hector Guimard	Q3579100	1129	w1226581020	48.869056	2.380415	stand-in or nothing
+217	2.93	paris-centre	figure, no name			Q25915500	208	n5311942255	48.866289	2.310498	nothing or stand-in
+218	2.91	paris-centre	figure, no name	Monument de l’amiral Gaspard de Coligny	Gustave Crauk		56	n5687347684	48.861449	2.339752	nothing or stand-in
+219	2.89	paris-centre	standing man	Le Mélancolique	Michel de la Perdrix		58	n1385956538	48.805874	2.118727	nothing or stand-in
+220	2.87	paris-centre	animal	Un Amour tenant un oiseau et deux enfants, dont un assis	Simon Mazière		59	n6468279373	48.80479	2.118559	nothing or stand-in
+221	2.86	paris-centre	standing woman	Nymphe et Zéphyr	Étienne Le Hongre		60	n6468279371	48.804727	2.118796	nothing or stand-in
+222	2.86	paris-centre	child	Nymphe et Amour	Étienne Le Hongre		60	n6468279372	48.804661	2.119047	nothing or stand-in
+223	2.85	san-francisco	modern abstract	Not Out Of The Woods Yet	Richard Deacon		60	n11019019812	37.788364	-122.396526	nothing or stand-in
+224	2.85	paris-centre	child	Deux Amours, un enfant et deux dauphins	François Lespingola;Michel Monier		60	n6468279370	48.804596	2.119292	nothing or stand-in
+225	2.83	san-francisco	bust	Minuteman	Robert Arneson		62	n6621497641	37.77069	-122.469458	nothing or stand-in
+226	2.82	paris-centre	war memorial	Monument aux morts de la Guerre de 1870		Q96602285	382	n7630406205	48.88157	2.265691	generic stele
+227	2.82	san-francisco	standing woman	Winged Woman Walking VI	Stephen De Staebler		63	n6621497635	37.77059	-122.469316	nothing or stand-in
+228	2.8	san-francisco	figure, no name	Eat, Travel, Play, Care			64	n12641813403	37.771431	-122.459907	generic man-orator
+229	2.75	paris-centre	saint	Saint-François-Régis Clet		Q1448655	997	n10147417423	48.847878	2.322081	stand-in or nothing
+230	2.73	san-francisco	standing woman	Portrait of a Phenomenal Woman		Q19526	180	n13111181571	37.77914	-122.416468	nothing or stand-in
+231	2.71	san-francisco	modern abstract	Fountain	Louise Nevelson		72	n9828842243	37.770673	-122.469329	nothing or stand-in
+232	2.69	paris-centre	animal	Éléphant	Emmanuel Fleury		73	n11200325999	48.887234	2.260031	nothing or stand-in
+233	2.69	paris-centre	standing man			Q234911	1913	n14135760393	48.819093	2.288521	generic man-modern
+234	2.68	san-francisco	animal	Concrete Turtle			74	n10211005351	37.770793	-122.495402	nothing or stand-in
+235	2.68	san-francisco	bust			Q1680239	18	n13128893182	37.779248	-122.418711	nothing or stand-in
+236	2.68	paris-centre	sculpture, unknown	Antinoüs	Pierre Le Gros		74	n1385956945	48.806055	2.118624	nothing or stand-in
+237	2.68	paris-centre	sculpture, unknown	Faune	Domenico Guidi		74	n12598283731	48.806869	2.115921	generic abstract-0
+238	2.67	san-francisco	modern abstract	Statue	Bill Woodrow		75	n7830656936	37.763252	-122.45911	generic abstract-5
+239	2.67	paris-centre	standing man	Statue de Maryse Bastié		Q23459507	413	n3507316664	48.837294	2.272089	generic man-modern
+240	2.66	san-francisco	modern abstract	Smile	J. Seward Johnson Jr.		75	n1147880103	37.790985	-122.391723	nothing or stand-in
+241	2.66	paris-centre	standing man	Statue de Bernard Palissy	Louis Barrias;Thiébaut		76	n9860140282	48.853699	2.334628	nothing or stand-in
+242	2.63	paris-centre	allegory	L’Hiver	Jean-Baptiste Théodon		78	n12604031677	48.805767	2.11468	nothing or stand-in
+243	2.63	paris-centre	sculpture, unknown	Adrastée			78	n1386900288	48.806918	2.1159	generic abstract-4
+244	2.62	san-francisco	saint	Saint Francis of Assisi	Clara Huntington	Q676555	194	n9595951803	37.76816	-122.468814	generic saint-staff
+245	2.62	paris-centre	saint	Statue de Saint-Louis			79	n676907609	48.849218	2.341323	nothing or stand-in
+246	2.6	san-francisco	modern abstract	Geneses	Christine Corday		81	n10859142596	37.784086	-122.401977	nothing or stand-in
+247	2.6	san-francisco	modern abstract	Penguins	Albert Laessle		81	n11198771206	37.77224	-122.467616	generic abstract-3
+248	2.59	san-francisco	bust			Q705708	23	n13128930102	37.779278	-122.418771	nothing or stand-in
+249	2.58	paris-centre	allegory	Maquette du "Triomphe de la République"	Jules Dalou		82	n3455615167	48.8657	2.315462	nothing or stand-in
+250	2.58	paris-centre	standing man	Le Suffrage Universel	Raymond Gaispard		82	n6061322148	48.861645	2.318643	nothing or stand-in
+251	2.57	paris-centre	standing man	Francisco de Paula Santander			83	n1825830263	48.862866	2.267654	generic man-cloak
+252	2.57	paris-centre	sculpture, unknown	Pan	Domenico Guidi		84	n12598283732	48.806948	2.115968	generic abstract-2
+253	2.57	san-francisco	modern abstract	R-Evolution	Marco Cochrane		84	n14103710908	37.79472	-122.394496	nothing or stand-in
+254	2.56	paris-centre	figure, no name	L'ordre public	Raymond Gaispard		85	n6061322149	48.861659	2.318497	nothing or stand-in
+255	2.55	paris-centre	sculpture, unknown	Tigrane	Mathieu Lespagnandelle		85	n1385957013	48.806199	2.11847	nothing or stand-in
+256	2.55	san-francisco	bust			Q878728	26	n13128893161	37.779425	-122.418755	nothing or stand-in
+257	2.55	san-francisco	bust			Q230733	27	n13128930105	37.779374	-122.41879	nothing or stand-in
+258	2.52	paris-centre	modern abstract	La Tour, Sculpture-habitacle n°3	André Bloc		88	w159695339	48.813042	2.228655	nothing or stand-in
+259	2.51	san-francisco	bust			Q1701740	29	n13128893171	37.779226	-122.418844	nothing or stand-in
+260	2.51	san-francisco	modern abstract	Volute	Albert Paley		90	n11018990302	37.786486	-122.399145	nothing or stand-in
+261	2.5	paris-centre	standing man	Claude Bernard		Q208230	210	n3370212880	48.849207	2.345613	nothing or stand-in
+262	2.49	paris-centre	allegory	HERCULE, DIT AUSSI VERTUMNE	Nicolas Poussin		91	n11150667055	48.805492	2.115013	nothing or stand-in
+263	2.48	paris-centre	sculpture, unknown	Feu	Nicolas Dossier		92	n4267057849	48.804674	2.117781	nothing or stand-in
+264	2.46	san-francisco	obelisk or stele	Kanrin Maru Monument		Q2698119	216	n6597733393	37.785682	-122.5007	generic stele
+265	2.46	san-francisco	modern abstract	News	J. Seward Johnson, Jr.		94	n11019019882	37.791381	-122.391868	generic abstract-0
+266	2.46	paris-centre	allegory	La Victoire ou l'Hommage à l'abolition de l'esclavage	Yvan Maston		94	n13235344531	48.876056	2.36094	generic season-summer
+267	2.46	paris-centre	sculpture, unknown	ANCHIMOLE, DIT AUSSI MORPHÉE	Nicolas Poussin		94	n11150667053	48.805548	2.114802	nothing or stand-in
+268	2.46	paris-centre	saint	Antoine de Saint-Exupéry	Madeleine Tézenas Du Montcel		94	n11233623926	48.857568	2.31109	generic man-cloak
+269	2.45	paris-centre	figure, no name	Pouce	Cesar	Q56717881	461	n6456309528	48.825263	2.231708	generic gardener
+270	2.45	paris-centre	sculpture, unknown	Faune à la Flûte	Simon Hurtrelle		95	n2334432669	48.806337	2.118297	nothing or stand-in
+271	2.44	san-francisco	bust			Q461391	34	n13128893166	37.779255	-122.418898	nothing or stand-in
+272	2.43	paris-centre	sculpture, unknown	Montesquieu			96	w644565245	48.861702	2.317858	nothing or stand-in
+273	2.43	paris-centre	standing man	Le Gladiateur mourant Ludovisi	Monier		97	n1385955995	48.805071	2.116005	generic abstract-4
+274	2.43	paris-centre	allegory	Bacchus	Granier		97	n2334432681	48.806417	2.11805	nothing or stand-in
+275	2.42	paris-centre	sculpture, unknown	Ganymède et Zeus			98	n1385957733	48.806688	2.117018	generic abstract-0
+276	2.41	san-francisco	bust			Q5537899	37	n13128893183	37.779427	-122.418885	nothing or stand-in
+277	2.4	san-francisco	bust			Q5365075	37	n13128930109	37.779358	-122.418918	nothing or stand-in
+278	2.4	paris-centre	monument, form unknown	Site historique de l'Hôpital Richaud		Q3145203	475	w52376136	48.807983	2.133979	generic stele
+279	2.4	paris-centre	standing man	À Coluche	Guillaume Werle	Q2190	3353	n6582277498	48.818482	2.319284	nothing or stand-in
+280	2.38	paris-centre	equestrian	Statue équestre de Louis XIV	François-Joseph Bosio	Q3497623	479	w368793311	48.865754	2.341165	nothing or stand-in
+281	2.38	paris-centre	sculpture, unknown	Monochrome for Paris	Nancy Rubins	Q15726556	1424	n8319722248	48.82972	2.381866	stand-in or nothing
+282	2.38	paris-centre	sculpture, unknown	Taridate	Antoine André		102	n4267057847	48.804636	2.11752	nothing or stand-in
+283	2.38	paris-centre	bust	Charles de Gaulle			102	n8443392051	48.824083	2.212621	generic bust-old
+284	2.38	paris-centre	standing man	La Jeune Vendangeuse	Pierre Vigoureux		102	w1214526927	48.863878	2.297725	nothing or stand-in
+285	2.37	paris-centre	allegory	L'abondance			103	n1386900305	48.807121	2.116037	generic woman-republic
+286	2.35	san-francisco	standing man	Phillip Burton			105	n258660872	37.805108	-122.429561	generic man-orator
+287	2.35	paris-centre	allegory	L'Art	Auguste Ottin		106	n11263923670	48.860243	2.336426	nothing or stand-in
+288	2.32	san-francisco	modern abstract	Cloud Portal	Ned Kahn		109	n12423981705	37.796331	-122.398174	generic abstract-5
+289	2.31	paris-centre	figure, no name	Rabelais			109	n5592990075	48.812614	2.238618	generic season-summer
+290	2.3	san-francisco	seated	The Thinker	Auguste Rodin		110	n2567140420	37.784721	-122.50049	nothing or stand-in
+291	2.3	paris-centre	sculpture, unknown	Cariatides	Jean Louis Brian		110	n11263923672	48.860221	2.336499	nothing or stand-in
+292	2.3	san-francisco	standing man	Resting Hermes			111	n7223598886	37.792226	-122.408731	generic man-officer
+293	2.3	paris-centre	sculpture, unknown	Circlè	Laurent Magnier		111	n11150667048	48.804994	2.115765	generic abstract-1
+294	2.29	paris-centre	sculpture, unknown	Uranie	Martin Cartier		112	n1385955934	48.804878	2.116199	generic abstract-2
+295	2.29	paris-centre	allegory	Mercure	Mélo		112	n1385955899	48.804809	2.116454	generic season-summer
+296	2.29	paris-centre	standing woman	Vénus Callipyge	Jean-Jacques Clérion		112	n4267057846	48.804608	2.117247	nothing or stand-in
+297	2.28	paris-centre	sculpture, unknown	Antinoüs	Pierre Le Gros		113	n1385955866	48.80474	2.116707	generic abstract-3
+298	2.28	paris-centre	group	La Sculpture et la Peinture	Jean Louis Brian		113	n11263923671	48.86021	2.336542	nothing or stand-in
+299	2.26	paris-centre	sculpture, unknown	Cariatides	Jean Louis Brian		116	n11263923673	48.860201	2.33659	nothing or stand-in
+300	2.25	paris-centre	sculpture, unknown	Podalire			116	n12604000123	48.807402	2.115684	generic abstract-1
+301	2.25	san-francisco	modern abstract	Passage	Kent Roberts		117	n10016178649	37.802712	-122.431776	generic abstract-2
+302	2.24	paris-centre	standing man	Eugène Carrière	Jean-René Carrière	Q461464	252	w868154414	48.889465	2.337204	generic man-orator
+303	2.23	san-francisco	standing man	Whaling Out of San Francisco			119	n8744048933	37.781362	-122.388097	nothing or stand-in
+304	2.22	paris-centre	modern abstract	Sculpture-habitacle n°2	André Bloc		120	w159695332	48.813313	2.228466	nothing or stand-in
+305	2.22	paris-centre	standing man	Le Travail manuel	Auguste Ottin		120	n11263923669	48.860185	2.33666	nothing or stand-in
+306	2.22	paris-centre	standing man	Docteur Guillaume Dupuytren	Max Barneaud		120	n13611512808	48.854781	2.348908	nothing or stand-in
+307	2.21	san-francisco	obelisk or stele	Ina Donna Coolbrith		Q3797509	257	n9432605688	37.798067	-122.413624	generic stele
+308	2.2	paris-centre	modern abstract	Quelque chose de...	Bertrand Lavier	Q108537261	532	n9088729008	48.839891	2.378897	nothing or stand-in
+309	2.18	san-francisco	standing man	Yellow Dot			125	n12641813204	37.770996	-122.45689	generic man-officer
+310	2.17	paris-centre	standing man	Statue de Le Nôtre			127	w127612020	48.80548	2.141176	generic man-cloak
+311	2.16	san-francisco	modern abstract	Tandem II	Charles Ginnever		128	n6711257681	37.763889	-122.457078	generic abstract-5
+312	2.15	paris-centre	figure, no name	Pèlerins des nuages et de l’eau	Torao Yazaki	Q3411747	1597	w62820150	48.829017	2.413744	stand-in or nothing
+313	2.14	paris-centre	obelisk or stele	Monument aux morts des Guerres de 1870 et de 1871		Q96602277	550	n12849820474	48.829184	2.254543	generic obelisk
+314	2.13	paris-centre	sculpture, unknown	Paralum (Mosaïque) de Vasarely	Viktor Vasarely		131	n6552432279	48.848301	2.355837	nothing or stand-in
+315	2.09	paris-centre	bust	Jean Moulin		Q632	281	n2523782453	48.823401	2.24981	generic bust-moustache
+316	2.08	paris-centre	animal	Les Chevaux du soleil	Gaspard et Balthazar Marsy		139	n5743357126	48.806659	2.118692	nothing or stand-in
+317	2.07	paris-centre	standing woman	La Femme maure	Anna Quinquaud		139	w1214526926	48.864136	2.297041	nothing or stand-in
+318	2.07	paris-centre	bust		JH Coeffin	Q23608361	357	n4294378829	48.879201	2.291026	generic bust-roman
+319	2.06	paris-centre	obelisk or stele	Stèle mémorialle du Général Leclerc		Q312391	286	n4982124363	48.805604	2.18396	generic stele
+320	2.06	san-francisco	allegory	Seals Sculpture			142	n5184723410	37.778411	-122.387651	generic season-spring
+321	2.04	paris-centre	sculpture, unknown	L'arbre des frères Martel			144	n9604265416	48.83595	2.239641	generic abstract-3
+322	2.04	san-francisco	saint	Angel Adams and Gary Snyder	Sam Falls		144	n12439601097	37.784788	-122.397529	generic saint-staff
+323	2.02	paris-centre	group	Le Couple	Jano Ayrel		147	n3825613306	48.800894	2.129743	generic group-two
+324	2.01	san-francisco	modern abstract	Locks and Keys for Harry Bridges	Mildred Howard		149	n11711863747	37.786867	-122.403236	nothing or stand-in
+325	1.98	paris-centre	standing man	Afonso Henrique Le Conquérent	Jano Aão Gutileiro		152	n3825613302	48.800817	2.129855	generic man-cloak
+326	1.98	paris-centre	animal	Cheval cabré	Camilo Otero	Q18168586	609	n4691939008	48.841888	2.348087	nothing or stand-in
+327	1.97	paris-centre	standing man	Génocide de Arméniens de 1915			155	n3825613305	48.800862	2.129535	generic man-coat
+328	1.96	san-francisco	standing man	Deep Gradient / Suspect Terrain	John Roloff		156	n10859142567	37.785333	-122.401639	generic man-officer
+329	1.94	paris-centre	animal	Statue de l'archange saint-Michel terrassant le dragon			159	n13754922086	48.850851	2.350476	nothing or stand-in
+330	1.92	paris-centre	saint	Hommage à Saint-John Perse	Patrice Alexandre	Q18177090	632	n6516452098	48.843527	2.356747	generic saint-staff
+331	1.91	paris-centre	monument, form unknown	Luogo della conversione di Alessandro Manzoni			164	n12207149259	48.865034	2.332302	nothing or stand-in
+332	1.91	paris-centre	group	Couple de lutteurs corps à corps (série Nouba)	Ousman Sow		164	n9188677171	48.863135	2.338099	generic group-two
+333	1.9	san-francisco	bust			Q5497814	86	n13128893175	37.779243	-122.419493	nothing or stand-in
+334	1.9	paris-centre	sculpture, unknown	Aruncus			165	n12604031678	48.805032	2.114222	nothing or stand-in
+335	1.9	paris-centre	standing man	L'Instant Rond	Patrice Tabart		165	n11194580268	48.857399	2.360779	stand-in or nothing
+336	1.9	paris-centre	allegory	Bacchus	Robert Le Lorrain		166	n12604127527	48.806818	2.109699	generic woman-republic
+337	1.89	paris-centre	standing woman	Marsyas et Olympe	Jean-Baptiste Goy		167	n1385955522	48.804225	2.116686	nothing or stand-in
+338	1.89	paris-centre	standing man	Henri de Monantheuil			168	n4547721845	48.849073	2.344892	generic man-modern
+339	1.88	paris-centre	allegory	Junon			169	n12604127531	48.807109	2.108492	generic season-spring
+340	1.87	paris-centre	allegory	Hercule	René Grégoire		171	n12604127530	48.807043	2.108778	generic woman-draped
+341	1.87	paris-centre	allegory	Hercule Mazarin			171	n12604127528	48.806896	2.109379	generic season-autumn
+342	1.86	paris-centre	child	Femme à l’enfant			173	n12604127529	48.806968	2.109088	generic girl-reading
+343	1.85	paris-centre	sculpture, unknown	Mosaïque et bassin d'André Baudoin	André Baudoin		174	n6552432280	48.847637	2.356992	generic season-spring
+344	1.84	san-francisco	bust			Q4762896	94	n13128893168	37.779182	-122.419588	nothing or stand-in
+345	1.82	paris-centre	bust	Esculape			180	n6920515034	48.816441	2.104828	nothing or stand-in
+346	1.81	san-francisco	bust			Q5345086	98	n13128930111	37.779317	-122.419617	nothing or stand-in
+347	1.81	paris-centre	bust	Femme Romaine			181	n6920515035	48.81645	2.104824	nothing or stand-in
+348	1.81	paris-centre	sculpture, unknown	Entourage à écusson Guimard	Hector Guimard	Q16828178	1927	n5313588576	48.830873	2.354821	stand-in or nothing
+349	1.8	paris-centre	bust	L'Europe			183	n6920515036	48.816471	2.104832	nothing or stand-in
+350	1.8	paris-centre	bust	Hadrien, dit à tort Antonin le Pieux			184	n1385956535	48.805861	2.111643	generic bust-beard
+351	1.79	paris-centre	modern abstract	La Tour d'exercice	Wang Du	Q3213193	769	n1015358604	48.884347	2.289096	generic abstract-2
+352	1.78	paris-centre	bust	Didon			187	n6920515037	48.816511	2.10485	nothing or stand-in
+353	1.78	paris-centre	bust	Personnage romain, dit à tort Septime Sévère			187	n1385956491	48.805799	2.111709	generic bust-old
+354	1.76	san-francisco	standing man	George D. Monardo statue	Michael D. Jernigan		190	n11742146324	37.768402	-122.435038	generic man-modern
+355	1.76	paris-centre	bust	Mithridate			192	n6920515038	48.816561	2.104865	generic bust-old
+356	1.75	paris-centre	sculpture, unknown	Méléagre			192	n1385956384	48.80568	2.111875	generic abstract-2
+357	1.75	paris-centre	allegory	Victoire de la fontaine du Palmier	Louis-Simon Boizot		192	n10314657321	48.85753	2.362425	nothing or stand-in
+358	1.75	san-francisco	standing man	Doppel Fountain	Shawn Smith		193	n2338269190	37.76627	-122.387944	nothing or stand-in
+359	1.73	san-francisco	modern abstract	Balanced, Unbalanced T	Fletcher Benton		196	n7191732936	37.777901	-122.420924	nothing or stand-in
+360	1.73	paris-centre	bust	Femme romaine			197	n6920515039	48.816612	2.10487	generic bust-woman
+361	1.73	paris-centre	figure, no name	Monument à l'Amiral de Grasse			198	n10081457485	48.859868	2.287817	generic woman-draped
+362	1.72	paris-centre	standing man	Général de Gaulle			198	n4814319175	48.810705	2.191757	generic man-orator
+363	1.72	paris-centre	standing man	Le Cèdre d'or	Dominique Bailly		200	n10911747809	48.827498	2.258926	generic abstract-5
+364	1.71	paris-centre	bust	Antonin			202	n6920515040	48.816655	2.104867	generic bust-beard
+365	1.71	paris-centre	bust	Hannibal, dit à tort Octavien			202	n1385956148	48.805534	2.111988	generic bust-old
+366	1.7	paris-centre	animal	Saint-Georges terrassant le dragon	Appel·les Fenosa		203	n12941441105	48.858025	2.356608	stand-in or nothing
+367	1.7	paris-centre	bust	Apollon			203	n1385956447	48.805751	2.111411	generic bust-old
+368	1.7	san-francisco	modern abstract	Lionbull	Leonardo Linares		203	n12788883203	37.784697	-122.40317	generic abstract-3
+369	1.69	san-francisco	child	The Hawaiians (Mother and Child)	Gwynn Murrill		204	n6576249554	37.793493	-122.398895	generic child-hoop
+370	1.69	paris-centre	standing man	Claude Gelée dit le Lorrain	Rodin		204	w278789689	48.854138	2.31514	generic man-modern
+371	1.69	paris-centre	bust	Personnage antique, dit à tort Hannibal			205	n1385956127	48.805473	2.112052	generic bust-moustache
+372	1.68	paris-centre	bust	Alexandre le Grand			206	n1385956399	48.805693	2.111472	generic bust-moustache
+373	1.68	paris-centre	modern abstract	Lazare Hoche	Jules Dalou		207	n11139241444	48.846126	2.346711	nothing or stand-in
+374	1.66	paris-centre	modern abstract	L'accueillant	Jean Dubuffet	Q18913612	2107	n1733123540	48.879857	2.402768	stand-in or nothing
+375	1.65	paris-centre	modern abstract	Melmoth	Reinhoud d'Haese		213	n11813823745	48.848326	2.359592	nothing or stand-in
+376	1.64	paris-centre	standing man	Antinoüs du Belvédère			216	n1385956150	48.805544	2.111587	generic man-seated
+377	1.64	paris-centre	standing man	René Goscinny		Q129078375	859	n6622448988	48.856939	2.274927	stand-in or nothing
+378	1.63	paris-centre	bust	L'Afrique			218	n6920526593	48.816805	2.104878	generic bust-moustache
+379	1.63	paris-centre	standing man	Sous le Chapeau	Andras Lapis		218	n4376626690	48.849117	2.332645	stand-in or nothing
+380	1.63	paris-centre	standing man	Les Arbres	Boris LE JEUNE	Q23608105	772	n13800780422	48.882747	2.29308	generic abstract-1
+381	1.62	paris-centre	figure, no name	Mongolian	Shen HongBiao		221	n5200152120	48.844584	2.342918	generic gardener
+382	1.62	paris-centre	bust	Claude			221	n6920526592	48.816837	2.104879	generic bust-beard
+383	1.61	paris-centre	standing man	La Danaïde	Rodin		223	n6800027784	48.855263	2.31559	nothing or stand-in
+384	1.6	paris-centre	war memorial	Monument aux Morts		Q136097061	785	n3294536865	48.844004	2.327014	generic stele
+385	1.6	paris-centre	bust	Marc Aurèle			224	n1385956106	48.805365	2.111818	generic bust-beard
+386	1.6	paris-centre	bust	Vitellius			225	n6920526591	48.816869	2.104871	generic bust-old
+387	1.59	paris-centre	bust	L'Asie			228	n6920526590	48.8169	2.104853	generic bust-beard
+388	1.59	paris-centre	bust	Raoul Follereau			228	n5519226589	48.876337	2.363996	stand-in or nothing
+389	1.58	paris-centre	sculpture, unknown	Éve	Rodin		229	n6800027783	48.85534	2.315658	nothing or stand-in
+390	1.58	paris-centre	standing man	Speakers' Corner			230	n11168091667	48.859395	2.350621	stand-in or nothing
+391	1.57	paris-centre	bust	Démostène			232	n6920526589	48.816928	2.104827	generic bust-moustache
+392	1.56	paris-centre	war memorial			Q23459601	525	w120726132	48.841392	2.299343	generic stele
+393	1.56	paris-centre	child	Le petit théâtre de Jean Arp	Jean Arp		236	n6552432281	48.847596	2.354897	generic girl-reading
+394	1.54	paris-centre	bust	Alexandre le Grand			240	n2053327521	48.816994	2.104795	generic bust-beard
+395	1.54	paris-centre	bust	Scipion			240	n6920515084	48.816976	2.104667	generic bust-beard
+396	1.54	paris-centre	bust	Femme, dite à tort l'Europe			240	n6920526588	48.816941	2.10448	generic bust-lady
+397	1.53	paris-centre	bust	Agrippine			241	n6920526585	48.816976	2.104617	generic bust-moustache
+398	1.53	paris-centre	bust	Caracalla			241	n6920526587	48.816958	2.104521	generic bust-beard
+399	1.53	paris-centre	bust	L'Afrique			242	n6920526586	48.81697	2.104569	generic bust-old
+400	1.52	paris-centre	modern abstract	Hydrorrhage	Jean-Robert Ipoustéguy		244	n11813823747	48.848169	2.359941	nothing or stand-in
+401	1.51	paris-centre	figure, no name	Daubenton			246	n1000196804	48.878892	2.263945	nothing or stand-in
+402	1.51	paris-centre	group	Les Trois Ombres	Rodin		247	w278789668	48.855508	2.316366	nothing or stand-in
+403	1.51	paris-centre	sculpture, unknown	Lavoisier	Zadkine		247	n6766093127	48.860513	2.316835	generic gardener
+404	1.49	paris-centre	war memorial			Q96602264	555	n11940702044	48.803834	2.191323	generic stele
+405	1.48	paris-centre	modern abstract	La sirène	Jean Tinguely; Niki de Saint Phalle		254	n2104261990	48.859351	2.351465	nothing or stand-in
+406	1.48	paris-centre	sculpture, unknown	L'homme au nez cassé	Rodin		255	n6800041986	48.855369	2.316111	nothing or stand-in
+407	1.47	paris-centre	sculpture, unknown	L'âge d'airain	Rodin		258	n6800041987	48.855221	2.316088	nothing or stand-in
+408	1.47	paris-centre	animal	La tête de l'homme oiseau			259	n11846412282	48.858169	2.361918	generic heron
+409	1.46	san-francisco	modern abstract	Islands of the Pacific	Adaline Kent		260	n10876329237	37.817256	-122.371022	nothing or stand-in
+410	1.45	paris-centre	sculpture, unknown	Les cinq ailes	Alexander Calder		264	n6349478305	48.847174	2.358874	nothing or stand-in
+411	1.44	paris-centre	figure, no name	Dans le bonheur	Diadji Diop	Q23315502	890	n7141833662	48.835091	2.408553	generic girl-reading
+412	1.44	paris-centre	standing man	Ferdinand de Lesseps			268	n9833696185	48.807305	2.147218	generic man-cloak
+413	1.43	paris-centre	modern abstract	Le Grand Signe	Marta Colvin		269	n11813823748	48.847986	2.360169	nothing or stand-in
+414	1.43	san-francisco	bust	Andrew Furuseth			269	n11021366871	37.786477	-122.392789	nothing or stand-in
+415	1.43	paris-centre	saint	Sainte Jeanne d'Arc	André Besqueut		270	n12768418025	48.846443	2.347672	nothing or stand-in
+416	1.42	paris-centre	figure, no name	Molière	Xavier Veilhan		273	n9789880345	48.800087	2.127997	generic season-autumn
+417	1.42	paris-centre	modern abstract	Rulpidon	Ulysse Lacoste		273	n12036161669	48.844207	2.344355	generic abstract-4
+418	1.41	paris-centre	bust	Faune			275	n7107780600	48.819321	2.112303	nothing or stand-in
+419	1.4	paris-centre	standing man	La Charité	Charles-René Laitié		280	n12768493820	48.846663	2.347818	nothing or stand-in
+420	1.39	paris-centre	war memorial			Q136067915	604	n13165087284	48.883341	2.381651	nothing or stand-in
+421	1.39	paris-centre	figure, no name	L'Éspérance	Joseph-Silvestre Brun		281	n12768494203	48.846684	2.34784	nothing or stand-in
+422	1.39	paris-centre	child	L'amour	Jean Tinguely; Niki de Saint Phalle		282	n2104261984	48.859565	2.351643	nothing or stand-in
+423	1.39	paris-centre	animal	La grenouille	Jean Tinguely; Niki de Saint Phalle		282	n2104261988	48.859618	2.351513	nothing or stand-in
+424	1.39	paris-centre	modern abstract	La spirale	Jean Tinguely; Niki de Saint Phalle		283	n2104261991	48.859594	2.3516	nothing or stand-in
+425	1.38	paris-centre	sculpture, unknown	Mise au tombeau			285	n12768440943	48.846426	2.347872	nothing or stand-in
+426	1.38	san-francisco	bust	Harry Lundberg			285	n11021366870	37.786343	-122.39296	nothing or stand-in
+427	1.38	paris-centre	bust	Racine	J.Frère		285	n12768483160	48.846679	2.347889	nothing or stand-in
+428	1.38	paris-centre	modern abstract	1SQMH	Didier Fiuza Faustino	Q2813480	2682	n3800734930	48.821309	2.368989	stand-in or nothing
+429	1.37	paris-centre	saint	Sainte Thérèse de l'enfant Jésus	A.Roché		288	n12768427626	48.846407	2.347908	nothing or stand-in
+430	1.36	paris-centre	bust	Pascal	J.Frère		290	n12768476486	48.846673	2.347955	nothing or stand-in
+431	1.36	paris-centre	war memorial	Mémorial de l'Escadrille La Fayette		Q3333144	2616	w261680971	48.836635	2.171975	stand-in or nothing
+432	1.35	paris-centre	bust	Chiquito de Cambo 1881 - 1950		Q3184526	515	n10936906870	48.838137	2.265045	generic bust-beard
+433	1.34	paris-centre	sculpture, unknown	Poème mythique	Jimenez Deridia	Q23608189	968	n13244746547	48.886009	2.290159	generic season-winter
+434	1.32	san-francisco	figure, no name	Original 1848 shoreline			304	n12641813301	37.791242	-122.399278	generic man-orator
+435	1.32	san-francisco	modern abstract	“Playland Revisited”, Ray Beldner 1996			306	n6536212408	37.773405	-122.509919	generic abstract-1
+436	1.31	paris-centre	sculpture, unknown			Q23459643	650	w120726146	48.840514	2.300409	generic gardener
+437	1.31	paris-centre	sculpture, unknown	Wings	Norman Wah Man Ko		310	n11807113700	48.84643	2.356635	generic gardener
+438	1.3	paris-centre	war memorial			Q136057102	659	n257741848	48.825313	2.273173	generic stele
+439	1.28	paris-centre	saint	Saint Benoît	Séraphin Denécheau		320	n12768487692	48.846613	2.348374	nothing or stand-in
+440	1.26	paris-centre	saint	Saint Etienne	A-H Fromanger		325	n12768451646	48.846399	2.348424	nothing or stand-in
+441	1.26	paris-centre	standing man	Fresque de Gischia	Léon Gischia		327	n6552677301	48.846613	2.354893	nothing or stand-in
+442	1.25	paris-centre	standing man	Statue d'Urbain Le Verrier		Q23448474	1045	w79611353	48.836821	2.33653	nothing or stand-in
+443	1.25	paris-centre	saint	Vierge à l'enfant			328	n785653586	48.849285	2.330979	generic mother-child
+444	1.25	paris-centre	allegory	Mercure			329	n1410096037	48.809109	2.117009	generic season-autumn
+445	1.25	paris-centre	standing man	Fresque de Gischia	Léon Gischia		331	n6552657917	48.846508	2.355083	generic man-orator
+446	1.24	paris-centre	animal	Dragon	Jean Hardy		333	n4265122873	48.816083	2.100342	nothing or stand-in
+447	1.24	paris-centre	saint	Vierge à l'Enfant	D. Foyatier		335	n12768475621	48.846463	2.348558	nothing or stand-in
+448	1.23	paris-centre	animal	Dragon	Jean Hardy		338	n4265122874	48.816278	2.100502	nothing or stand-in
+449	1.23	san-francisco	modern abstract	Ark	Bruce Hasson		339	n6651758229	37.784286	-122.412054	nothing or stand-in
+450	1.22	paris-centre	sculpture, unknown			Q17984024	712	w120726128	48.839979	2.300756	generic season-winter
+451	1.21	paris-centre	modern abstract	Structure architecturale	Francesco Marino Di Teana		344	n13794275949	48.847515	2.36094	nothing or stand-in
+452	1.21	paris-centre	sculpture, unknown	Demeure I	Etienne Martin		347	n4905284716	48.847629	2.361088	nothing or stand-in
+453	1.2	san-francisco	bust		Larry T. Shank	Q3091058	225	n13111249265	37.779175	-122.41595	nothing or stand-in
+454	1.2	paris-centre	fountain			Q3076215	729	r17057748	48.869669	2.285337	nothing or stand-in
+455	1.19	paris-centre	standing man	Mobiles de Steiner	Adam Steiner		356	n6552432282	48.846035	2.356277	nothing or stand-in
+456	1.18	san-francisco	bust			Q692	230	n7027439589	37.768694	-122.466708	generic bust-moustache
+457	1.18	san-francisco	animal	Little Saigon: 2 lions			357	n9735505764	37.783472	-122.417511	nothing or stand-in
+458	1.18	san-francisco	animal	Little Saigon: 2 lions			358	n9735505763	37.783452	-122.417658	generic lion-sitting
+459	1.17	san-francisco	modern abstract	The Silly Pink Bunny	Jeremy Fish, Brin Berliner		362	n14023142820	37.772544	-122.426283	generic abstract-4
+460	1.17	paris-centre	standing man	Borne du Segment de Koufra			364	n12526854892	48.804231	2.176558	generic man-seated
+461	1.15	san-francisco	modern abstract	Victoria	Richard Deutsch		371	n10693862613	37.778359	-122.414048	generic abstract-5
+462	1.13	paris-centre	modern abstract	Granit	Ruggero Pazzi		381	n11813823751	48.847198	2.36122	nothing or stand-in
+463	1.1	paris-centre	figure, no name	Eurydice mordue par un serpent	Charles-François Leboeuf		397	n687994258	48.866914	2.339436	nothing or stand-in
+464	1.08	paris-centre	modern abstract	Les Métamètres	Évariste Richer		403	n14290292728	48.859655	2.35922	nothing or stand-in
+465	1.08	san-francisco	standing man	Fort Statue			406	n5040160408	37.803609	-122.475161	nothing or stand-in
+466	1.07	paris-centre	standing woman	Jeanne d'Arc			409	n10727767745	48.863326	2.344638	nothing or stand-in
+467	1.07	paris-centre	sculpture, unknown	L'Apinaute	Matali Crasset	Q138601361	1248	n13624946514	48.894992	2.389314	generic man-cloak
+468	1.07	paris-centre	allegory	Sculpture musicale	A. Zuber		411	n8284069787	48.840955	2.40236	generic season-spring
+469	1.06	paris-centre	obelisk or stele			Q381244	273	n2366203441	48.832719	2.229418	generic stele
+470	1.06	paris-centre	sculpture, unknown	Océan	Jean-Baptiste Lemoyne		418	n12618409698	48.808638	2.12153	generic abstract-2
+471	1.05	paris-centre	standing man	Général Dumas		Q137274559	1279	w115131625	48.882711	2.310833	nothing or stand-in
+472	1.04	paris-centre	modern abstract	Sculpture	Márta Pán		427	n11813823752	48.846891	2.36166	nothing or stand-in
+473	1.03	paris-centre	animal	Lion de l'Atlas			431	n1125740220	48.846288	2.360867	nothing or stand-in
+474	1.02	paris-centre	standing man	Le Faune dansant	Georges Chauvel	Q122173304	1317	n11161919258	48.837179	2.214168	generic abstract-1
+475	1.02	paris-centre	obelisk or stele	En mémoire des victimes blessées et assassinées des attentats du 13 novembre 2015		Q21479779	731	n13387053002	48.863321	2.371431	generic stele
+476	0.97	paris-centre	saint	Saint-Paul			472	n13202130203	48.85989	2.364778	nothing or stand-in
+477	0.96	san-francisco	modern abstract	Signal	Tom Loughlin		473	n7237427004	37.822694	-122.376382	generic abstract-5
+478	0.96	paris-centre	standing man	Jules Janssen		Q298581	788	n1381505950	48.805503	2.233129	generic man-orator
+479	0.95	paris-centre	figure, no name	Rodin			482	n13726959925	48.815066	2.250929	generic woman-draped
+480	0.94	paris-centre	modern abstract	En attendant le mo(nu)ment	Société Réaliste		489	n6535610385	48.874153	2.373293	generic abstract-0
+481	0.94	paris-centre	saint	Saint-Pierre			490	n13202130204	48.860053	2.364785	nothing or stand-in
+482	0.93	paris-centre	sculpture, unknown	L'âne		Q3205083	1464	n9534706111	48.831215	2.300892	nothing or stand-in
+483	0.92	paris-centre	standing woman	Cérès Mattei, dite aussi Faustine	François Lespingola		502	n12847273676	48.809393	2.121715	generic woman-draped
+484	0.92	paris-centre	bust	Augustin Fresnel			504	n1750393722	48.842143	2.344696	nothing or stand-in
+485	0.92	paris-centre	modern abstract		Georges Ayvayan	Q80034	341	n9071637715	48.812088	2.187453	generic abstract-1
+486	0.92	paris-centre	allegory	Junon Cesi, dite aussi Bérénice	François Lespingola		505	n12847273675	48.808882	2.12369	generic woman-republic
+487	0.91	paris-centre	bust	André Marie Ampère			506	n1750393712	48.842131	2.34475	nothing or stand-in
+488	0.91	paris-centre	bust	Siméon Denis Poisson			507	n1750393871	48.842117	2.344624	nothing or stand-in
+489	0.91	paris-centre	bust	Léon Foucault			508	n1750393835	48.84212	2.344802	nothing or stand-in
+490	0.91	paris-centre	sculpture, unknown	2 CV Citroën			508	n10832163981	48.840367	2.275614	generic abstract-0
+491	0.91	paris-centre	bust	François Arago			509	n1750393760	48.842109	2.34485	nothing or stand-in
+492	0.91	paris-centre	bust	Augustin Louis Cauchy			510	n1750393739	48.842087	2.344608	nothing or stand-in
+493	0.91	paris-centre	bust	Pierre-Simon Laplace			511	n1750393860	48.842099	2.344895	nothing or stand-in
+494	0.91	paris-centre	bust	Joseph-Louis Lagrange			513	n1750393817	48.84206	2.344595	nothing or stand-in
+495	0.9	paris-centre	bust	Jean-Baptiste Biot			513	n1750393807	48.842084	2.344961	nothing or stand-in
+496	0.9	paris-centre	sculpture, unknown	Homo consummator deperditus	Ngoc Duong Varoqui		515	w1119539480	48.84176	2.34035	nothing or stand-in
+497	0.9	paris-centre	bust	Claude Pouillet			515	n1750393757	48.842072	2.345011	nothing or stand-in
+498	0.9	paris-centre	standing woman	Statue de femme nue debout			516	n5375202485	48.828812	2.276466	nothing or stand-in
+499	0.9	paris-centre	bust	Georges-Louis Leclerc de Buffon			516	n1750393788	48.842028	2.344578	nothing or stand-in
+500	0.9	paris-centre	bust	Antoine Lavoisier			517	n14058947901	48.842063	2.345061	nothing or stand-in
+501	0.9	paris-centre	bust	Claude Louis Berthollet			518	n1750393754	48.842051	2.345108	nothing or stand-in
+502	0.9	paris-centre	animal	Ours brun	Georges Lucien Guyot		519	n3663080442	48.844912	2.359792	nothing or stand-in
+503	0.9	paris-centre	bust	Théodore Simon Jouffroy			520	n1750393874	48.841996	2.344563	nothing or stand-in
+504	0.9	paris-centre	bust	Louis Joseph Gay Lussac			520	n1750393830	48.842041	2.345154	nothing or stand-in
+505	0.89	paris-centre	sculpture, unknown	Cuvier			523	n1125739790	48.844502	2.356932	nothing or stand-in
+506	0.89	paris-centre	standing man	Milan Rastislav Stefanik		Q319962	862	n1379714631	48.804677	2.231356	generic man-coat
+507	0.89	paris-centre	bust	Victor Cousin			525	n1750393876	48.841948	2.344538	nothing or stand-in
+508	0.89	paris-centre	bust	Étienne Geoffroy Saint-Hilaire			526	n1750393886	48.841987	2.345197	nothing or stand-in
+509	0.88	paris-centre	bust	George Cuvier			528	n10036333703	48.844456	2.35723	nothing or stand-in
+510	0.88	paris-centre	bust	Augustin Thierry			528	n1750393743	48.841914	2.34452	nothing or stand-in
+511	0.88	paris-centre	bust	Louis Jacques Thénard			530	n1750393826	48.841957	2.345182	nothing or stand-in
+512	0.88	paris-centre	allegory	L'arbre De La Paix	Hedva Ser		531	n12644373850	48.863938	2.276445	generic season-summer
+513	0.88	paris-centre	bust	François-René de Chateaubriand			532	n1750393766	48.841878	2.344502	nothing or stand-in
+514	0.88	paris-centre	bust	François Sulpice Beudant			533	n1750393763	48.841923	2.345165	nothing or stand-in
+515	0.88	paris-centre	sculpture, unknown	Tot’Aime, Monuments aux Vivants	Jean-Charles de Castelbajac		535	n13602674510	48.824313	2.231276	generic abstract-5
+516	0.87	paris-centre	bust	Alphonse de Lamartine			536	n1750393708	48.841843	2.344483	nothing or stand-in
+517	0.87	paris-centre	bust	Antoine Laurent de Jussieu			537	n1750393717	48.84189	2.345149	nothing or stand-in
+518	0.87	paris-centre	sculpture, unknown	Hommage au Capitaine Dreyfus			537	n11139538126	48.861131	2.355426	generic shepherdess
+519	0.87	paris-centre	war memorial			Q96602250	1056	n7909129014	48.826318	2.188855	generic stele
+520	0.87	paris-centre	bust	Georges Cuvier			540	n1750393783	48.841861	2.345134	nothing or stand-in
+521	0.87	paris-centre	bust	Charles Rollin			540	n1750393751	48.841806	2.344466	nothing or stand-in
+522	0.86	san-francisco	modern abstract	Trixie			544	n9405708827	37.757871	-122.421123	generic abstract-1
+523	0.86	paris-centre	bust	René Descartes			544	n1750393863	48.841819	2.345113	nothing or stand-in
+524	0.86	paris-centre	bust	Jean-Jacques Rousseau			545	n1750393814	48.841763	2.344495	nothing or stand-in
+525	0.86	paris-centre	bust	Montesqieu			546	n1750393844	48.841754	2.344537	nothing or stand-in
+526	0.86	paris-centre	bust	Blaise Pascal			547	n1750393748	48.841791	2.345098	nothing or stand-in
+527	0.86	paris-centre	bust	Voltaire			548	n1750393881	48.841741	2.344591	nothing or stand-in
+528	0.86	paris-centre	bust	Jean-Baptiste Massillon			550	n1750393810	48.841729	2.344645	nothing or stand-in
+529	0.86	paris-centre	bust	Pierre Corneille			550	n1750393857	48.841758	2.345081	nothing or stand-in
+530	0.86	paris-centre	bust	Jean de La Bruyère			551	n1750393801	48.841718	2.344694	nothing or stand-in
+531	0.85	paris-centre	bust	Nicolas Malebranche			553	n1750393852	48.841707	2.344746	nothing or stand-in
+532	0.85	paris-centre	child	Turenne enfant	Lucien-Benoit Hercule		554	n428151169	48.862462	2.364494	generic boy-fish
+533	0.85	paris-centre	bust	Molière			554	n1750393839	48.841724	2.345066	nothing or stand-in
+534	0.85	paris-centre	bust	Fénelon			555	n1750393769	48.841695	2.3448	nothing or stand-in
+535	0.85	paris-centre	bust	Jacques-Bénigne Bossuet			556	n1750393793	48.841683	2.344853	nothing or stand-in
+536	0.85	paris-centre	bust	Jean Racine			558	n1750393796	48.841686	2.345045	nothing or stand-in
+537	0.85	paris-centre	bust	Jean de La Fontaine			558	n1750393804	48.84167	2.344912	nothing or stand-in
+538	0.84	paris-centre	bust	Nicolas Boileau			560	n1750393849	48.841656	2.344974	nothing or stand-in
+539	0.84	paris-centre	standing man	Frédéric Chopin	Jacques Froment-Meurice	Q1268	917	n11144474532	48.879449	2.306091	generic man-orator
+540	0.84	paris-centre	figure, no name	Ourasi 1980-2013	Arnaud Kasper	Q3274562	4303	n3995352206	48.820918	2.449856	stand-in or nothing
+541	0.84	paris-centre	war memorial	Borne du Serment de Koufra			3242	n3875140654	48.794304	2.271946	stand-in or nothing
+542	0.84	paris-centre	relief	L'ange de Turbigo	Auguste Émile Delange		564	n4376627090	48.865624	2.356384	nothing or stand-in
+543	0.83	paris-centre	standing man	Aux Évadés			571	n1449497785	48.863858	2.277049	generic man-cloak
+544	0.83	paris-centre	standing man	Statue de Jean-Baptiste de la Quintinie			575	n366702541	48.799093	2.121373	generic man-orator
+545	0.82	paris-centre	modern abstract	Hommage à Paul Celan	Alexander Polzin		580	n5486097645	48.861573	2.354591	generic abstract-5
+546	0.81	paris-centre	figure, no name	Statue de l’étalon Amiral			590	n6381380585	48.867922	2.261892	generic shepherdess
+547	0.81	paris-centre	standing man	Les Mangoustes de Beauvais	Stefan Rinck		592	n13758986074	48.854176	2.32511	stand-in or nothing
+548	0.8	paris-centre	standing man	L'Arbre Neuronal	Marc Vellay		596	n13758998803	48.854141	2.325262	stand-in or nothing
+549	0.79	paris-centre	bust	Charles Gounod	Antonin Mercié	Q180278	987	w68335800	48.879019	2.309686	nothing or stand-in
+550	0.79	paris-centre	standing man	Statue de Larrey			614	w210308182	48.840941	2.341483	generic man-coat
+551	0.78	paris-centre	figure, no name	Zeus	Atelier blam		617	n1202444861	48.865841	2.355508	generic man-cloak
+552	0.78	paris-centre	war memorial	Monument aux victimes de l'Afrique-du-Nord		Q23638000	1776	n2376344267	48.881559	2.398951	generic stele
+553	0.77	paris-centre	standing man	La Fontaine aux Cygnes	Marcel Loyau		626	n1178996346	48.843402	2.246148	generic abstract-5
+554	0.77	paris-centre	standing man	Ambroise Thomas	Alexandre Falguière	Q297717	1022	w68335779	48.879334	2.309817	nothing or stand-in
+555	0.76	paris-centre	figure, no name	Chasseur à pied	Auguste Arnaud	Q16303545	4812	n8671121169	48.818155	2.455471	stand-in or nothing
+556	0.75	paris-centre	war memorial	Monument aux morts de la guerre franco-prussienne		Q88208277	1863	n6914927937	48.848587	2.418428	generic stele
+557	0.74	paris-centre	bust	Théodore Monod			658	n1125740266	48.843309	2.356245	nothing or stand-in
+558	0.74	san-francisco	modern abstract	Microcosmic	Moto Ohtake		663	n13396521002	37.778564	-122.396842	generic abstract-1
+559	0.74	paris-centre	obelisk or stele	Au Corps Expéditionnaire Français d'Italie		Q381244;Q2997787	1073	n12765578470	48.884552	2.296453	generic stele
+560	0.73	paris-centre	saint	Au grand Saint-Antoine			669	n13089034045	48.869936	2.352883	nothing or stand-in
+561	0.73	paris-centre	sculpture, unknown	L'Homme qui marche	Auguste Rodin		672	n10949153617	48.807785	2.241623	generic abstract-4
+562	0.73	paris-centre	modern abstract	Grand Labour	Didier Marcel		676	n13633041562	48.823521	2.233005	generic abstract-1
+563	0.72	paris-centre	modern abstract	Fontaine	François Stahly		683	n9842052221	48.80663	2.23501	generic abstract-0
+564	0.72	paris-centre	group	L'Agriculture et l'Industrie	Charles Gumery		684	n2392409661	48.86728	2.353886	nothing or stand-in
+565	0.72	paris-centre	standing man	Statue du Chevalier Bayard			689	n3294534610	48.845435	2.327691	generic man-cloak
+566	0.7	paris-centre	group	Mercure et la Musique	Auguste Ottin		702	n2392409647	48.867048	2.353746	nothing or stand-in
+567	0.7	paris-centre	obelisk or stele	Monument des Fédérés		Q47007501	1137	n5729901137	48.837281	2.329634	generic stele
+568	0.69	paris-centre	sculpture, unknown	Aurdierne			714	n5313931670	48.850203	2.261861	nothing or stand-in
+569	0.69	paris-centre	sculpture, unknown	Ploaré			716	n5313931671	48.850229	2.261878	nothing or stand-in
+570	0.69	paris-centre	standing man	Général Leclerc			720	n10135382902	48.824828	2.27359	generic man-officer
+571	0.69	paris-centre	war memorial	Mémorial de la France combattante		Q3333148	2029	w1487060844	48.871639	2.213833	generic stele
+572	0.68	paris-centre	modern abstract	Vertebrata	Quentin Garel		730	n6516420010	48.842715	2.35849	generic abstract-3
+573	0.68	paris-centre	obelisk or stele	Flossenbürg		Q15155640	2066	n2707989160	48.859373	2.399098	nothing or stand-in
+574	0.67	paris-centre	bust	Monument commémoratif à Paul Huet		Q1354027	1192	n5741426787	48.839044	2.221265	generic bust-beard
+575	0.67	paris-centre	fountain	Nymphée de Chatou		Q22923336	5454	n2656806844	48.892248	2.161486	stand-in or nothing
+576	0.67	paris-centre	figure, no name	Belle	Achiam		748	n11927064634	48.8203	2.266019	generic season-summer
+577	0.67	paris-centre	obelisk or stele	Général de Gaulle		Q2042	1198	n1215879032	48.844833	2.234202	generic stele
+578	0.67	paris-centre	animal	Les Chevaux de Marly	Guillaume Coustou (1677-1746)	Q2963060	5486	n1401166441	48.866228	2.101638	stand-in or nothing
+579	0.67	paris-centre	sculpture, unknown	Gay-Lussac			752	n1125739693	48.842452	2.356543	nothing or stand-in
+580	0.66	paris-centre	obelisk or stele	Neuengamme		Q96118740	2107	n12324653721	48.859592	2.399548	nothing or stand-in
+581	0.66	paris-centre	standing man	René-Just Haüy			756	n1125740465	48.842416	2.356565	nothing or stand-in
+582	0.66	paris-centre	animal	Les Chevaux de Marly	Guillaume Coustou (1677-1746)	Q2963060	5518	n1401166438	48.866411	2.100825	stand-in or nothing
+583	0.66	paris-centre	equestrian	Statue équestre de Lafayette			759	w74627563	48.813334	2.155637	generic equestrian
+584	0.66	paris-centre	standing man	Fontaine Corot	Adolphe Geoffroy Dechaume		759	n7570544886	48.821932	2.184056	generic man-modern
+585	0.66	paris-centre	standing man	Maréchal de Lattre de Tassigny	Philippe Kaeppelin		760	n4962441445	48.823828	2.27263	nothing or stand-in
+586	0.66	paris-centre	sculpture, unknown	Jussieu			760	n1125740071	48.842374	2.356589	nothing or stand-in
+587	0.66	paris-centre	standing man	Alexandre Brongniart			765	n1125740122	48.842331	2.356614	nothing or stand-in
+588	0.65	paris-centre	saint	Vierge			768	n13520014478	48.851814	2.323459	generic mother-child
+589	0.65	paris-centre	sculpture, unknown	Lamarck			770	n1125739759	48.842288	2.35664	nothing or stand-in
+590	0.65	paris-centre	allegory	La Science	Eugène Guillaume		774	n1125739569	48.842251	2.356661	nothing or stand-in
+591	0.65	paris-centre	saint	Geoffroy Saint-Hilaire			779	n1125739686	48.842205	2.356688	nothing or stand-in
+592	0.65	paris-centre	obelisk or stele	Convoi 73		Q15155840	2173	n2707989158	48.860026	2.400173	nothing or stand-in
+593	0.64	paris-centre	obelisk or stele	Bergen-Belsen		Q15155607	2180	n2707989157	48.860137	2.400127	generic stele
+594	0.64	paris-centre	obelisk or stele	Natzweiler-Struthof		Q15155797	2181	n2707989162	48.860306	2.399876	generic stele
+595	0.64	paris-centre	obelisk or stele	Dachau		Q15155639	2183	n2707989159	48.860217	2.400046	generic stele
+596	0.64	paris-centre	standing man	Georges Cuvier			783	n1125739969	48.842166	2.356711	nothing or stand-in
+597	0.64	paris-centre	sculpture, unknown	Buffon			788	n1125740351	48.842127	2.356734	nothing or stand-in
+598	0.64	paris-centre	standing man	Guy-Crescent Fagon			792	n1125739636	48.842084	2.356759	nothing or stand-in
+599	0.64	paris-centre	war memorial			Q136062425	1499	n10936667377	48.826678	2.17555	generic stele
+600	0.63	paris-centre	obelisk or stele	Vol 772 UTA		Q96105756	2216	n13195961305	48.861052	2.399343	nothing or stand-in
+601	0.63	paris-centre	standing man	Guy de la Brosse			797	n1125740442	48.842045	2.356782	nothing or stand-in
+602	0.63	paris-centre	standing man	Tour Eiffel			797	n4964630760	48.827383	2.279837	nothing or stand-in
+603	0.63	paris-centre	sculpture, unknown	Les chasseurs d'aigles	Jules Coutan		801	n5514207597	48.842959	2.362436	nothing or stand-in
+604	0.63	paris-centre	equestrian	Statue équestre de Pershing			807	w74631099	48.813676	2.155202	generic equestrian
+605	0.63	paris-centre	war memorial	Monument aux soldats polonais		Q96113062	2247	n12115539759	48.863032	2.396686	nothing or stand-in
+606	0.62	paris-centre	war memorial	Monument aux soldats belges		Q96042751	2256	n12115539761	48.863217	2.396583	nothing or stand-in
+607	0.62	paris-centre	war memorial	Monument aux soldats arméniens		Q96112970	2257	n12115539758	48.863078	2.396793	nothing or stand-in
+608	0.62	san-francisco	modern abstract	Shadow Kingdom	Adriane Colburn		813	n8117601542	37.766595	-122.396863	generic abstract-0
+609	0.62	paris-centre	war memorial	Monument aux soldats tchécoslovaques		Q96035892	2268	n12115539762	48.863269	2.396738	nothing or stand-in
+610	0.62	paris-centre	war memorial	Monument aux fusillés du Mont-Valérien		Q109560579	2287	n1917561153	48.872914	2.210866	generic stele
+611	0.61	paris-centre	war memorial		BRETON Charles sculpteur	Q88210455	1571	n6914927701	48.84328	2.418134	generic stele
+612	0.6	paris-centre	figure, no name	Homme couché nu	Lucien Gibert		843	n12498025907	48.89477	2.334624	generic season-autumn
+613	0.6	paris-centre	sculpture, unknown	Dispatchwork	Jan Vormann		847	n8095080520	48.8915	2.386441	generic season-autumn
+614	0.6	paris-centre	figure, no name	Athlète	Guy Charles Revol		854	n13286855205	48.878583	2.245394	generic girl-reading
+615	0.59	paris-centre	sculpture, unknown	Alliance 2020	Victoire d'Harcourt		858	n11198072370	48.845941	2.314627	generic abstract-3
+616	0.59	paris-centre	figure, no name	Athlète	Gaston Cadenat		859	n13286855204	48.878617	2.245321	generic woman-draped
+617	0.59	paris-centre	war memorial	À la Guerre franco-prussienne		Q96602274	2411	n8076142815	48.896382	2.302129	generic stele
+618	0.58	paris-centre	standing man	Le Gouffre	Sylvain Kinsburger		884	n5153411225	48.880087	2.381999	generic season-winter
+619	0.57	paris-centre	modern abstract	Neptune II	François Stahly		894	n9747226672	48.805543	2.241521	generic abstract-1
+620	0.57	paris-centre	war memorial			Q136096944	1682	w1383852570	48.843523	2.219342	generic stele
+621	0.57	paris-centre	war memorial	Monument aux morts de Malakoff		Q96602256	2474	n2125350879	48.819705	2.301519	generic stele
+622	0.56	paris-centre	sculpture, unknown	L'apporteur de l'espoir	Denis Monfleur		917	n7911947885	48.842656	2.366537	nothing or stand-in
+623	0.56	paris-centre	bust	Général Borgnis-Desbordes			919	n11673146339	48.795191	2.122425	generic bust-old
+624	0.56	paris-centre	modern abstract	Sans titre	François Stahly		926	n9747226671	48.805747	2.243193	generic abstract-3
+625	0.55	paris-centre	obelisk or stele			Q96602284	1772	w87529073	48.821918	2.290626	nothing or stand-in
+626	0.54	paris-centre	obelisk or stele			Q96602270	1787	n2399052704	48.802458	2.25583	generic obelisk
+627	0.54	paris-centre	fountain			Q96612915	1791	n5578641665	48.830213	2.177712	stand-in or nothing
+628	0.54	paris-centre	sculpture, unknown	Monument à la Mission Flatters		Q23418752	2626	w79805328	48.82261	2.337695	generic season-winter
+629	0.54	paris-centre	war memorial	Monument aux Morts		Q136096406	2643	w73429126	48.882482	2.41175	generic stele
+630	0.53	paris-centre	animal	L'oiseau	Niki de Saint Phalle		983	n12741105490	48.839171	2.32908	generic heron
+631	0.51	paris-centre	sculpture, unknown	Homme au Bras levé	Olivier Brice		1015	n1754652815	48.868146	2.3485	generic group-two
+632	0.51	paris-centre	war memorial			Q136098119	1897	n2499815407	48.830987	2.354213	generic stele
+633	0.5	paris-centre	standing woman	Édith Piaf 1915 1963	Lisbeth Delisle	Q23638215	2821	n1151571145	48.864808	2.405336	generic woman-modern
+634	0.5	paris-centre	monument, form unknown	La première descente en parachute de l'histoire			1039	n14096761801	48.879032	2.311305	generic stele
+635	0.5	paris-centre	war memorial			Q136096210	1934	n7160902188	48.825818	2.41534	generic stele
+636	0.5	paris-centre	war memorial	Monument aux morts de Garches		Q96602248	2853	w78806664	48.843485	2.186846	nothing or stand-in
+637	0.49	paris-centre	war memorial	Monument aux morts de la seconde guerre mondiale		Q136097949	2883	n6912837372	48.885652	2.415772	generic stele
+638	0.49	paris-centre	figure, no name	Le prophète	Léopold Kretz		1071	n11117108501	48.8396	2.326557	nothing or stand-in
+639	0.48	paris-centre	animal	Le Chat	Niki de Saint Phalle		1097	n11117108502	48.839619	2.326049	nothing or stand-in
+640	0.48	paris-centre	war memorial	Monument aux morts de la guerre de 1870		Q136095750	2985	n7056857232	48.885438	2.417151	generic stele
+641	0.48	paris-centre	war memorial	Monument aux morts du Dix-Neuf Janvier		Q96602281	2997	n10578642509	48.850447	2.195208	generic stele
+642	0.48	paris-centre	standing man	Missak Manouchian	Michel Adjar		1109	n1650105492	48.815522	2.265047	generic man-coat
+643	0.47	san-francisco	modern abstract	Close to the Wind	John Libberton		1123	n8735028461	37.861159	-122.489634	generic abstract-5
+644	0.47	paris-centre	standing man	Le Merle Moqueur	Christian Renonciat		1126	n4218321429	48.816539	2.26724	generic abstract-5
+645	0.47	paris-centre	war memorial	Monument des Fusillés		Q96602241	3048	n8286886113	48.791632	2.26298	generic stele
+646	0.47	paris-centre	standing man	Le Défi du soleil	Gérard Garouste		1139	n5928368775	48.836088	2.216032	generic group-two
+647	0.47	paris-centre	sculpture, unknown	Le beau rêveur	Arne Quinze		1140	n10302250559	48.830082	2.291975	generic abstract-5
+648	0.46	paris-centre	war memorial			Q136095781	2108	n11165040132	48.845757	2.213424	generic stele
+649	0.46	paris-centre	saint	Statue de Saint-Michel			1145	w793781049	48.793997	2.153938	generic saint-staff
+650	0.46	paris-centre	monument, form unknown	Monument aux mères françaises		Q23384116	3104	w479861151	48.819905	2.35596	generic stele
+651	0.46	paris-centre	saint	Notre-Dame du Chêne			1152	n1092891479	48.796976	2.175359	generic mother-child
+652	0.46	paris-centre	obelisk or stele			Q473894	2136	n9845631648	48.89223	2.20682	generic stele
+653	0.45	paris-centre	figure, no name	Statue du général Daumesnil	Louis Rochet	Q86730106	3184	n2144772095	48.846721	2.43956	generic man-orator
+654	0.45	paris-centre	animal	Le Chat			1188	n2785107129	48.846794	2.408542	nothing or stand-in
+655	0.45	paris-centre	standing man	Azimutage II	Marcel Van Thiene	Q23312883	3201	n9107956722	48.837902	2.441465	generic man-seated
+656	0.45	paris-centre	war memorial	monument aux morts de la Première Guerre mondiale		Q96602199	3205	n11923689793	48.793686	2.270036	generic stele
+657	0.45	paris-centre	obelisk or stele	Jean-François Champollion		Q260	1865	n1915793662	48.859957	2.394066	nothing or stand-in
+658	0.45	paris-centre	animal	Chien Bleu			1196	n5805248240	48.870748	2.227152	generic dog
+659	0.45	paris-centre	war memorial	monument aux morts de la Guerre de 1870		Q96602197	3216	n12850621370	48.793298	2.269567	generic stele
+660	0.45	paris-centre	war memorial			Q136096434	2207	n13869501594	48.813972	2.285515	generic stele
+661	0.44	paris-centre	animal	Poisson-sirène			1199	n11117157072	48.837904	2.326758	nothing or stand-in
+662	0.44	paris-centre	war memorial	À Nos Morts		Q96602287	3231	w87394497	48.804551	2.290209	nothing or stand-in
+663	0.44	paris-centre	standing man	Le Grand Dialogue	Alicia Penalba	Q23313221	3263	n9107956721	48.838802	2.442329	generic abstract-4
+664	0.44	paris-centre	animal	Coq Rouge			1224	n5805248209	48.870868	2.226816	generic rooster
+665	0.43	paris-centre	standing man	Pour la Chimère	Paul Landowski		1234	n1232263944	48.84774	2.240938	generic man-modern
+666	0.43	paris-centre	standing man	Ligne Volume	Yaacov Agam	Q23313249	3318	n3925536327	48.838474	2.443081	nothing or stand-in
+667	0.43	paris-centre	war memorial			Q88324001	2289	w149271803	48.821403	2.414457	nothing or stand-in
+668	0.43	paris-centre	standing man	Lapin Violet			1250	n5805248208	48.870984	2.226493	generic man-coat
+669	0.43	paris-centre	obelisk or stele	Robert Badinter		Q336046	1961	n12964101904	48.895242	2.311102	generic stele
+670	0.43	paris-centre	obelisk or stele	Tombeau de Jane Lucot		Q88395365	3378	n8379817518	48.810355	2.381746	generic stele
+671	0.42	paris-centre	obelisk or stele	Tombeau de Léonard Sadi Carnot (Physicien)		Q88395380	3382	n3830919657	48.810388	2.381473	generic stele
+672	0.42	paris-centre	obelisk or stele	Tombeau des familles Chevallier et Féré		Q88395388	3388	n8379817519	48.810351	2.381375	generic stele
+673	0.42	paris-centre	obelisk or stele	Tombeau de la famille Pariset		Q88395376	3394	n8379817517	48.81031	2.381331	generic stele
+674	0.42	paris-centre	obelisk or stele	Tombeau de la famille J. B. Robin		Q88395371	3407	n8379817523	48.810198	2.381253	generic stele
+675	0.42	paris-centre	obelisk or stele	Tombeau de Pierre Philibert Pompée		Q88395386	3409	n8379771514	48.810212	2.381128	generic stele
+676	0.42	paris-centre	animal	Cheval du Monument au général Alvear	Antoine Bourdelle		1294	n7973345012	48.843046	2.318641	nothing or stand-in
+677	0.41	paris-centre	standing man	Monument à Henri Sellier			1302	n5419164009	48.870998	2.225619	generic man-orator
+678	0.41	paris-centre	figure, no name	Hippomène et Atalante			1307	n5457933338	48.837707	2.21557	generic man-cloak
+679	0.41	paris-centre	war memorial	Monument aux morts de la Guerre de 1870		Q136095774	3494	n7646109337	48.880661	2.191858	generic stele
+680	0.41	paris-centre	war memorial	Monument aux morts		Q136064359	3499	w83238165	48.817199	2.318783	generic stele
+681	0.41	paris-centre	war memorial	Monument aux morts de la Guerre de 1870		Q86691838	3516	n5538057132	48.847424	2.443973	nothing or stand-in
+682	0.41	paris-centre	modern abstract	Grande lave	Marcel Petit	Q23313113	3534	n9124646502	48.839368	2.446032	generic abstract-3
+683	0.4	paris-centre	figure, no name			Q23418749	2459	n3456937515	48.824122	2.338327	generic season-summer
+684	0.4	paris-centre	war memorial	Hommage à la Résistance		Q23942955	3584	w444245203	48.858386	2.436638	generic stele
+685	0.4	paris-centre	sculpture, unknown	Le discobole			1344	n9347339420	48.836959	2.213033	generic abstract-3
+686	0.4	paris-centre	modern abstract	Rik de Hop La Houppe	Martial Raysse		1345	n11434746162	48.832713	2.375145	nothing or stand-in
+687	0.4	paris-centre	relief	Monument à Clément Ader			1351	n2461944719	48.792253	2.117929	nothing or stand-in
+688	0.4	paris-centre	war memorial			Q96602272	2480	w866482690	48.896786	2.302924	generic stele
+689	0.4	paris-centre	allegory	Bacchus			1359	n5457941562	48.836708	2.21212	generic season-summer
+690	0.4	paris-centre	allegory	Le Second Versant de la Vie	Henri-Edouard Vernhes		1360	n13045893665	48.839149	2.217455	nothing or stand-in
+691	0.4	paris-centre	war memorial	Monument aux morts de la guerre franco-prussienne		Q88485602	3642	n6914045180	48.813648	2.362974	generic stele
+692	0.39	paris-centre	allegory	Hercule			1375	n5457941561	48.836684	2.211692	generic season-autumn
+693	0.39	paris-centre	animal	Lion de Médicis			1377	n5457933340	48.836952	2.212224	generic lion-lying
+694	0.39	paris-centre	standing man	Le Soir			1379	n13045893664	48.839205	2.217133	generic season-summer
+695	0.39	paris-centre	seated	Le Gladiateur			1391	w138943754	48.799611	2.228458	generic girl-reading
+696	0.39	paris-centre	animal	Le lion de belfort			1392	n14320702402	48.834169	2.332013	nothing or stand-in
+697	0.39	paris-centre	standing woman	Cérès			1395	n5457946538	48.836739	2.211331	generic woman-modern
+698	0.38	paris-centre	war memorial	Mémorial 1914-1918		Q136097573	3769	w378316046	48.807122	2.379645	generic stele
+699	0.38	paris-centre	standing man			Q318741	1033	n5884572147	48.813232	2.136031	generic man-cloak
+700	0.38	paris-centre	war memorial	Monument aux morts des volontaires danois de Rueil-Malmaison		Q96602252	3849	n7909045684	48.879006	2.187656	generic stele
+701	0.37	paris-centre	animal	Lion de Médicis			1453	n5457933343	48.837239	2.211025	generic lion-sitting
+702	0.37	paris-centre	allegory	Jupiter			1456	n5457933337	48.837082	2.210623	generic woman-draped
+703	0.37	paris-centre	animal	Lion de Médicis			1464	n5457933341	48.837835	2.212076	generic lion-sitting
+704	0.37	paris-centre	animal	Lion de Médicis			1468	n5457933342	48.837387	2.211005	generic lion-lying
+705	0.37	paris-centre	standing man	La Verticale	Jacques Zwobaba		1469	n13188224551	48.892702	2.215936	generic abstract-0
+706	0.37	paris-centre	standing man	Christine de Pizan			1481	n13634793201	48.895506	2.359105	generic man-modern
+707	0.37	paris-centre	standing woman	Jeanne Barret			1494	n13634748102	48.895523	2.359548	generic woman-modern
+708	0.36	paris-centre	allegory	Neptune			1498	n5457935333	48.837513	2.210554	generic season-spring
+709	0.36	paris-centre	allegory	Europe	Pierre Margara		1503	n4543821705	48.825464	2.394599	generic season-autumn
+710	0.36	paris-centre	allegory	Apollon			1505	n5457941560	48.838003	2.211471	generic woman-republic
+711	0.36	paris-centre	standing woman	Flore			1512	n5457941559	48.837923	2.211127	generic woman-modern
+712	0.36	paris-centre	standing woman	Vénus			1513	n5457935334	48.837769	2.210752	generic season-summer
+713	0.36	paris-centre	obelisk or stele	Charles de Gaule		Q2042	2354	n12518732707	48.838616	2.187062	generic stele
+714	0.36	paris-centre	standing woman	Louise Michel			1533	n13634815401	48.896106	2.359063	generic season-summer
+715	0.36	paris-centre	standing man	Paulette Nardal			1537	n13634748101	48.896036	2.359504	generic man-orator
+716	0.35	paris-centre	sculpture, unknown	Molosse	André Abbal		1575	n14029449792	48.833338	2.351265	nothing or stand-in
+717	0.35	paris-centre	sculpture, unknown	Molosse	André Abbal		1575	n14029449793	48.833314	2.351187	nothing or stand-in
+718	0.35	paris-centre	war memorial	Monument aux Morts		Q96602260	4169	w91810431	48.791874	2.28718	generic stele
+719	0.35	paris-centre	bust	Buste de Frédéric PIC			1585	n8108528226	48.819503	2.282323	generic bust-old
+720	0.34	paris-centre	standing woman	Simone Veil			1589	n13634801103	48.896757	2.359003	generic woman-draped
+721	0.34	paris-centre	war memorial		Pierre Curillon	Q116847887	2894	n1411501014	48.891518	2.196494	generic stele
+722	0.34	paris-centre	standing woman	Simone de Beauvoir			1591	n13634739602	48.896677	2.35946	generic season-summer
+723	0.34	paris-centre	war memorial	Monument du Comte de Dampierre		Q96601811	4205	n14158175416	48.800579	2.30366	generic stele
+724	0.34	paris-centre	standing man	Alice Guy			1592	n13634815501	48.896792	2.358996	generic woman-modern
+725	0.34	paris-centre	standing man	Gisèle Halimi			1599	n13634739601	48.896767	2.359458	generic season-spring
+726	0.34	paris-centre	allegory	L'Enfance de Bacchus	Pierre Traverse		1629	n11282877585	48.882574	2.397405	generic woman-republic
+727	0.34	paris-centre	sculpture, unknown	L'Homme qui roule	Bertrand Besse-Saige;Guy Taburiaux		1631	n11069939813	48.835332	2.364183	nothing or stand-in
+728	0.33	paris-centre	war memorial			Q136095396	3007	n6234342375	48.822046	2.318835	generic stele
+729	0.33	paris-centre	war memorial	Monument aux Amis des Sports morts pour la France		Q129675643	4449	n12133113515	48.829296	2.456766	generic stele
+730	0.33	paris-centre	bust	Buste du Général de Gaulle			1695	n4663069213	48.823597	2.39664	generic bust-old
+731	0.32	paris-centre	animal	Baby Bear	Bordalo II		1697	n12861557458	48.82825	2.377976	nothing or stand-in
+732	0.32	paris-centre	animal	La Baleine			1709	w295256566	48.886319	2.214698	nothing or stand-in
+733	0.32	paris-centre	bust	Adolphe Schneider			1715	w73584482	48.805066	2.259005	generic bust-moustache
+734	0.32	paris-centre	war memorial			Q96602184	3128	w87394540	48.801499	2.282505	nothing or stand-in
+735	0.32	paris-centre	war memorial			Q96602188	3132	n11119507160	48.801315	2.282262	nothing or stand-in
+736	0.32	paris-centre	sculpture, unknown			Q23448524	3138	n3588040136	48.818033	2.335685	generic gardener
+737	0.32	san-francisco	modern abstract	Coming About	Jeff Reed and Jennifer Madden		1731	n2408180708	37.873492	-122.456028	generic fountain-column
+738	0.32	paris-centre	modern abstract	Cyprian Norwid	Aleksander Sliwa		1731	n6987051304	48.828158	2.377206	generic abstract-2
+739	0.32	paris-centre	war memorial			Q96602182	3179	n11119511081	48.801211	2.28306	generic stele
+740	0.31	paris-centre	figure, no name	L'Oise	René Letourneur		8916	n3645622631	48.897774	2.107284	stand-in or nothing
+741	0.31	paris-centre	sculpture, unknown	Fontaine aux Orchidées	Monique Arradon		1763	w300835188	48.888615	2.212694	generic fountain-jet
+742	0.31	paris-centre	allegory	La Seine	René Letourneur		8939	n3645622632	48.897984	2.107277	stand-in or nothing
+743	0.31	paris-centre	standing man	Open Book	Diane Maclean		1799	n10303261914	48.893396	2.312016	generic man-orator
+744	0.3	paris-centre	war memorial	Monument aux morts de la Guerre de 1870		Q88329432	4776	n8458526742	48.803954	2.43581	generic stele
+745	0.3	paris-centre	war memorial			Q96602209	3303	w87389251	48.795929	2.276165	nothing or stand-in
+746	0.3	paris-centre	war memorial			Q88395359	3327	n3824943263	48.810761	2.382102	generic stele
+747	0.3	paris-centre	sculpture, unknown	Tontine	Damien Valero		1840	n8125007714	48.846421	2.420088	generic season-spring
+748	0.3	paris-centre	war memorial			Q88395363	3335	w79153051	48.810633	2.38231	generic stele
+749	0.3	paris-centre	animal	Le Chat Perché			1869	n823960765	48.889863	2.210803	nothing or stand-in
+750	0.3	paris-centre	standing man	Armand Carrel			1878	n8412501341	48.848616	2.418645	generic man-orator
+751	0.29	paris-centre	standing man	Cristal Cheminée	Pascale Marthine Tayou		1892	n7392146885	48.896368	2.39865	generic man-coat
+752	0.29	paris-centre	modern abstract	La Béance Suspendue	Denis Monfleur	Q93084289	4988	n6416452161	48.843588	2.465493	generic abstract-5
+753	0.29	paris-centre	figure, no name	Sépulture anticipée de Violaine VANOYEKE			1911	n13811442601	48.860877	2.393465	generic woman-draped
+754	0.29	paris-centre	war memorial			Q88485544	3500	w918607506	48.815337	2.348386	generic stele
+755	0.29	paris-centre	war memorial			Q136043574	3523	n11967476155	48.841642	2.079269	generic stele
+756	0.28	paris-centre	standing man			Q271676	1436	n14027511753	48.834979	2.35235	generic man-coat
+757	0.28	paris-centre	war memorial			Q88313298	3551	n6917174733	48.819507	2.436381	generic stele
+758	0.28	paris-centre	sculpture, unknown	Globe terrestre			1993	n11127471878	48.8698	2.212297	generic abstract-4
+759	0.28	paris-centre	sculpture, unknown	Rhin	Louis Dideron		1993	n13059402396	48.871699	2.214513	generic abstract-2
+760	0.28	paris-centre	war memorial	Souvenirs des soldats de Magadascar		Q17745966	5213	n3246237814	48.833899	2.468557	generic stele
+761	0.28	paris-centre	sculpture, unknown	Sienne	René Andrei		1997	n13059402395	48.871692	2.214434	generic abstract-1
+762	0.28	paris-centre	sculpture, unknown	Narvik	Robert Juvin		2001	n13059402394	48.871685	2.21436	generic abstract-4
+763	0.28	paris-centre	sculpture, unknown	Chaufferie avec cheminée	Jean Dubuffet	Q15716339	5233	n2046141604	48.792349	2.386867	generic girl-reading
+764	0.28	paris-centre	war memorial			Q75196717	3619	w83817403	48.847131	2.445552	nothing or stand-in
+765	0.28	paris-centre	standing man	Bir Hakeim	Raymond Martin		2005	n13059402393	48.871678	2.214284	generic man-cloak
+766	0.28	paris-centre	sculpture, unknown	Cassino	Ulysse Gemignani		2009	n13059402392	48.871672	2.214212	generic abstract-2
+767	0.28	paris-centre	sculpture, unknown	Fezzan	Aimé Bizette-Lindet		2017	n13059402390	48.871657	2.214056	generic abstract-2
+768	0.28	paris-centre	sculpture, unknown	Action	Alfred Janniot		2021	n13059402389	48.871651	2.213982	generic abstract-4
+769	0.28	paris-centre	standing man	Croix de Lorraine			2028	w1422322721	48.871645	2.213847	generic man-orator
+770	0.27	paris-centre	standing man	Les Forces aériennes françaises libres	Claude Grange		2033	n13059300619	48.871628	2.213739	generic abstract-5
+771	0.27	paris-centre	bust	Buste d'Honoré de Balzac			2038	n11443337306	48.862779	2.393123	generic bust-old
+772	0.27	paris-centre	sculpture, unknown	Saumur	Pierre Duroux		2041	n13059300621	48.871614	2.213586	generic abstract-4
+773	0.27	paris-centre	sculpture, unknown	Alençon	René Leleu		2045	n13059300622	48.871608	2.21351	generic abstract-3
+774	0.27	paris-centre	sculpture, unknown	Maquis	Raymond Corbin		2049	n13059300623	48.871601	2.213435	generic abstract-1
+775	0.27	paris-centre	sculpture, unknown	Paris	Marcel Dambois		2053	n13059300624	48.871594	2.213358	generic abstract-2
+776	0.27	paris-centre	sculpture, unknown	Casabianca	Georges Saupique		2057	n13059300625	48.871587	2.213284	generic abstract-3
+777	0.27	paris-centre	sculpture, unknown	Alsace	Joseph Rivière		2061	n13059300626	48.87158	2.213206	generic abstract-2
+778	0.27	paris-centre	war memorial			Q136059933	3812	n6914045181	48.813582	2.357483	generic stele
+779	0.26	paris-centre	war memorial	Monument aux morts de la guerre franco-prussienne	Charles Breton	Q72334772	5527	n6914024837	48.846469	2.472334	generic stele
+780	0.26	paris-centre	figure, no name	Buchenwald-Dora			2167	n13990513306	48.860169	2.399804	generic season-autumn
+781	0.26	paris-centre	figure, no name	Oranienburg-Sachsenhausen			2170	n13990513305	48.860246	2.399751	generic season-summer
+782	0.25	paris-centre	war memorial			Q88331552	4042	n2062424300	48.805585	2.420061	generic stele
+783	0.25	paris-centre	relief	Les forces élémentaires	Félix Joffre		2265	n12872020346	48.826365	2.346458	nothing or stand-in
+784	0.25	paris-centre	modern abstract	Fontaine, Place des Grès	Daniel Milhaud		2276	n1151571164	48.858967	2.405937	generic fountain-jet
+785	0.24	paris-centre	obelisk or stele			Q3296334	1694	n13141607749	48.89537	2.286054	generic obelisk
+786	0.24	paris-centre	standing man	Arbre Sculpté			2355	n6617879412	48.827491	2.424961	generic man-coat
+787	0.24	paris-centre	war memorial			Q136096119	4261	n6912695771	48.874726	2.43131	generic stele
+788	0.23	paris-centre	war memorial			Q136071262	4402	n6912847680	48.886268	2.436605	nothing or stand-in
+789	0.23	paris-centre	standing man	Statue Henri IV			2492	n270246571	48.819836	2.415854	generic man-modern
+790	0.22	paris-centre	bust	Eugène Delacroix			2527	n7320270030	48.823676	2.423517	generic bust-beard
+791	0.22	paris-centre	war memorial			Q82001933	4574	n6986006662	48.861165	2.45019	generic stele
+792	0.22	paris-centre	standing man	Enseigne du Mouton			2551	n12919076011	48.819267	2.415998	generic man-coat
+793	0.22	paris-centre	war memorial			Q209831	1880	w1383852574	48.840192	2.207271	generic stele
+794	0.22	paris-centre	war memorial			Q82002700	4594	n6912689941	48.861453	2.450227	generic stele
+795	0.22	paris-centre	war memorial			Q96602278	4619	n6127718505	48.795203	2.302721	generic stele
+796	0.22	paris-centre	war memorial			Q136095421	4657	n6986001972	48.862514	2.450181	generic stele
+797	0.21	paris-centre	war memorial			Q85988161	4756	w766734635	48.80461	2.436704	generic stele
+798	0.21	paris-centre	war memorial			Q136061548	4786	n13027174080	48.860866	2.114095	generic stele
+799	0.21	paris-centre	standing man	Statue du Général de Gaulle			2682	n3116575066	48.843308	2.433762	generic man-orator
+800	0.21	paris-centre	modern abstract	L'arche de la fraternité	Georges Rousse		2705	n7647521691	48.823768	2.362046	generic abstract-1
+801	0.21	paris-centre	war memorial			Q85987191	4862	n5544037457	48.801079	2.431215	generic stele
+802	0.21	paris-centre	war memorial			Q88414258	4871	n2335529747	48.795136	2.393433	generic stele
+803	0.2	paris-centre	modern abstract	Le Nocturlabe	Claude VISEUX		2810	n1939367948	48.818228	2.37451	generic abstract-2
+804	0.2	paris-centre	obelisk or stele			Q23320319	5070	n5155424521	48.833252	2.466479	nothing or stand-in
+805	0.2	paris-centre	obelisk or stele			Q17745970	5082	n13685385413	48.834651	2.466875	nothing or stand-in
+806	0.2	paris-centre	obelisk or stele	Pierre Kérautret		Q134086644	4366	n8668480486	48.885713	2.436078	generic stele
+807	0.2	paris-centre	group	Statue du Couple de Paysans	Pierre Curillon		2864	n5538477214	48.891109	2.196932	generic group-two
+808	0.2	paris-centre	standing man	Hommage à Danielle Casanova		Q457505	4377	n8668480487	48.885633	2.436216	generic man-modern
+809	0.2	paris-centre	allegory	Maréchaux de France			2868	n14235358901	48.84706	2.198174	generic season-spring
+810	0.2	paris-centre	war memorial			Q17745968	5179	w1493522816	48.835106	2.468254	generic stele
+811	0.2	paris-centre	obelisk or stele			Q654476	5220	n10746697913	48.795623	2.425568	generic stele
+812	0.2	paris-centre	saint	Notre-Dame de l'Espérance			2922	n3495187668	48.817981	2.371813	generic mother-child
+813	0.2	paris-centre	saint	Sainte Geneviève et Saint Germain d'Auxerre			2925	n9446205507	48.890708	2.196146	nothing or stand-in
+814	0.19	paris-centre	sculpture, unknown	Goen			2937	n10587565316	48.839572	2.437872	generic man-cloak
+815	0.19	paris-centre	bust	André Honnorat			2956	n3122813121	48.819662	2.338581	generic bust-beard
+816	0.19	paris-centre	sculpture, unknown	Wingfly	Claude Viseux		2974	n7264803002	48.819617	2.33319	generic group-two
+817	0.19	paris-centre	sculpture, unknown	Arcal	Claude Viseux		2985	n7264803001	48.819523	2.333143	generic season-autumn
+818	0.19	paris-centre	war memorial			Q136047085	5340	n13027149763	48.863141	2.140538	generic stele
+819	0.19	paris-centre	standing woman	Astrid, Reine des Belges (1905 - 1935)	R. Couveirgnes		3003	n10034843816	48.819323	2.340662	generic season-spring
+820	0.19	paris-centre	bust	Charles V			3026	n8379029120	48.845574	2.437797	generic bust-beard
+821	0.19	paris-centre	standing man	Swing Time	Albert Hirsch		3033	n6278659850	48.814268	2.303547	generic man-seated
+822	0.19	paris-centre	modern abstract	Pacha Mama	VANARSKY Jack		3044	n2963894152	48.813951	2.380481	generic abstract-2
+823	0.19	paris-centre	sculpture, unknown	Sphère-lumière	SKODA Wladimir		3051	n2668459473	48.812517	2.385987	generic abstract-1
+824	0.19	paris-centre	bust	D. Tagore			3057	n12923949941	48.82058	2.360575	generic bust-beard
+825	0.19	paris-centre	standing man	Les Oiseaux			3079	w300801247	48.888786	2.194334	generic abstract-2
+826	0.18	paris-centre	modern abstract	Fontana 1971	Baltasar lobo		3096	n8097793845	48.818531	2.34153	generic abstract-3
+827	0.18	paris-centre	modern abstract	Instantanea melancolica 1971	Oscar Estruga		3112	n3588040150	48.818377	2.341306	generic abstract-1
+828	0.18	paris-centre	standing man	La Voix des Cloches			3124	n6595103529	48.847732	2.438232	generic gardener
+829	0.18	paris-centre	bust	Buste de Daumesnil			3129	n2144715114	48.849421	2.43735	generic bust-old
+830	0.18	paris-centre	standing man	Swami Vivekananda			3134	n3139015548	48.818301	2.34312	generic man-cloak
+831	0.18	paris-centre	sculpture, unknown	Sabatier			3151	n6549768687	48.818285	2.330077	generic abstract-3
+832	0.18	paris-centre	sculpture, unknown	Les rochers dans le ciel	Didier Marcel		3197	n10302345812	48.819306	2.357351	nothing or stand-in
+833	0.18	paris-centre	figure, no name	L'homme supérieur	Étienne Béothy		3229	n4125846751	48.814146	2.307476	generic season-summer
+834	0.18	paris-centre	sculpture, unknown	Les rochers dans le ciel	Didier Marcel		3232	n10302345813	48.819032	2.357593	nothing or stand-in
+835	0.18	paris-centre	standing man	Claude Bourgelat			3233	w121000470	48.814468	2.421876	generic man-modern
+836	0.18	paris-centre	standing man	Edmond Nocard			3238	w121000401	48.814567	2.422238	generic man-coat
+837	0.18	paris-centre	war memorial			Q136048936	5784	n5692293521	48.794298	2.333396	generic stele
+838	0.18	paris-centre	war memorial			Q88485627	5790	w64417182	48.792005	2.363337	generic stele
+839	0.18	paris-centre	obelisk or stele			Q127607287	5797	n6502301765	48.794125	2.33659	generic stele
+840	0.18	paris-centre	standing man	La Muraille	Jean Amado		3249	n3505607564	48.811084	2.383903	generic abstract-1
+841	0.18	paris-centre	standing man	Statue du Général de Gaulle			3260	n12616267101	48.86499	2.417715	generic man-cloak
+842	0.18	paris-centre	saint	Saint-Frambourg			3277	n3491381993	48.811033	2.382944	generic saint-staff
+843	0.17	paris-centre	war memorial			Q136067058	5888	n6912836445	48.89565	2.45602	nothing or stand-in
+844	0.17	paris-centre	bust	Henri Ginoux			3303	n2547654707	48.81812	2.322623	generic bust-moustache
+845	0.17	paris-centre	group	Groupe de trois athlètes hommes au repos	Lucien Gibert		3338	n12500622414	48.81674	2.347411	generic group-two
+846	0.17	paris-centre	war memorial			Q88342039	5967	n6914024838	48.799732	2.453518	generic stele
+847	0.17	paris-centre	group	Groupe de trois athlètes femmes au repos	Lucien Gibert		3350	n9706334868	48.8166	2.346882	generic group-two
+848	0.17	paris-centre	war memorial			Q136062406	5978	n6858432572	48.870192	2.097725	generic stele
+849	0.17	paris-centre	standing man	Statue d'Eugène Étienne		Q2612305	5144	n9592834017	48.833669	2.467564	nothing or stand-in
+850	0.17	paris-centre	sculpture, unknown	Naga's line	Claude Viseux		3380	n7067454709	48.816101	2.331119	generic season-winter
+851	0.17	paris-centre	standing woman	La femme au coquillage	Émile Fernand-Dubois		3385	n5865111582	48.817421	2.316696	generic woman-draped
+852	0.17	paris-centre	figure, no name	À la santé de la révolution	Ipoustéguy		3411	n2127536008	48.86513	2.421613	generic gardener
+853	0.17	paris-centre	sculpture, unknown	Cornical	Claude Viseux		3412	n7067454710	48.815829	2.330889	generic group-two
+854	0.17	paris-centre	war memorial			Q136060191	6104	n13027174081	48.872174	2.104473	nothing or stand-in
+855	0.17	paris-centre	standing man	Henri Bouley			3437	w424822114	48.813002	2.423561	generic man-cloak
+856	0.17	paris-centre	sculpture, unknown	Lien transformel II	Claude Viseux		3445	n7055509187	48.815557	2.330661	generic man-cloak
+857	0.17	paris-centre	sculpture, unknown	Lien transformel I	Claude Viseux		3449	n7055509188	48.815517	2.330629	generic season-summer
+858	0.17	paris-centre	sculpture, unknown	Kite	Claude Viseux		3463	n7055509189	48.815399	2.330527	generic gardener
+859	0.16	paris-centre	allegory	La République (1911)			3530	n2203217293	48.807364	2.391522	generic season-autumn
+860	0.16	paris-centre	bust	Henri Dunant		Q12091	5471	n8403469519	48.81788	2.465345	generic bust-old
+861	0.16	paris-centre	animal	Oiseau de la marée noire	Claude Viseux		3606	n7055509191	48.814204	2.329522	generic heron
+862	0.16	paris-centre	sculpture, unknown	Passage des lavandières de la Bièvre			3624	n12150677950	48.814157	2.347374	nothing or stand-in
+863	0.16	paris-centre	sculpture, unknown	Vertébral	Claude Viseux		3684	n7055509193	48.813552	2.328974	generic abstract-1
+864	0.16	paris-centre	war memorial			Q136057560	6560	n10694477836	48.870023	2.07365	generic stele
+865	0.15	paris-centre	relief	Végétation exotique	Catherine-Anne Lurçat		3790	n4563246565	48.80547	2.387287	nothing or stand-in
+866	0.15	paris-centre	allegory	Sculpture sans titre	Laurent Touchard		3837	n8652980928	48.804699	2.405373	generic season-autumn
+867	0.15	paris-centre	sculpture, unknown	Combination	Claude Viseux		3891	n7098381084	48.811835	2.327529	generic season-spring
+868	0.15	paris-centre	figure, no name	Le jeune homme à la flûte	Guillaume Werle		3900	n5931456199	48.81168	2.317243	generic season-spring
+869	0.15	paris-centre	sculpture, unknown	Colector	Claude Viseux		3910	n7098381083	48.811671	2.327392	generic abstract-0
+870	0.15	paris-centre	standing man	Matrice Artésienne II	Claude Viseux		3955	n7098381082	48.8113	2.32708	generic man-seated
+871	0.15	paris-centre	standing man	Matrice Artésienne I	Claude Viseux		3958	n7098381081	48.811278	2.327061	generic man-coat
+872	0.14	paris-centre	standing woman	Statue de Marie			3995	n10167532568	48.857624	2.17949	generic season-spring
+873	0.14	paris-centre	modern abstract	Siloscope	LAb[au]		4024	n7431505965	48.80346	2.409332	generic abstract-0
+874	0.14	paris-centre	bust	Nelson Mandela			4040	n11244813238	48.804638	2.41638	generic bust-beard
+875	0.14	paris-centre	obelisk or stele	Hommage à Pierre Mauroy		Q156511	6171	n5598727726	48.790892	2.33142	generic stele
+876	0.14	paris-centre	modern abstract	Hommage à Barbara	Marie Orensanz		4067	n13302406734	48.810014	2.317778	generic abstract-2
+877	0.14	paris-centre	modern abstract	Synclinal n°7	Jean-Gabriel Coignet		4072	n7414864133	48.802837	2.407937	generic abstract-5
+878	0.14	paris-centre	sculpture, unknown	Vase aux paons	Auguste Cain		4088	n13910340943	48.872152	2.181877	generic abstract-3
+879	0.14	paris-centre	allegory	L'Agriculture			4107	n7179970948	48.862197	2.441161	generic season-autumn
+880	0.14	paris-centre	standing man	Croix de Lorraine			4121	n7151232377	48.806795	2.426051	generic man-seated
+881	0.14	paris-centre	allegory	L'Industrie			4131	n7179970947	48.862478	2.441234	generic woman-draped
+882	0.14	paris-centre	standing man	Jean Jaurès			4148	n3227409997	48.804442	2.419698	generic man-coat
+883	0.14	paris-centre	figure, no name	Socle de la statue de Beethoven	José de Charmoy		4252	w1049293259	48.842605	2.455542	generic season-autumn
+884	0.13	paris-centre	allegory	Statue de la République Française, dite Marianne			4314	n2505043476	48.877685	2.181615	generic season-summer
+885	0.13	paris-centre	figure, no name	Le calligraphe Fu Mi	Wang Keqing		4337	n8740188571	48.858288	2.449072	generic season-autumn
+886	0.13	paris-centre	war memorial			Q136062296	7742	n12715705166	48.881297	2.072802	generic stele
+887	0.13	paris-centre	modern abstract	Sculpture sans titre	Louis Chavignier		4381	n7414859982	48.799568	2.39313	generic abstract-5
+888	0.13	paris-centre	group	Les trois figures	René Letourneur		4405	n11509577449	48.79058	2.289857	generic group-two
+889	0.13	paris-centre	relief	Œuvre sans titre	Boyan		4485	n7412392747	48.798581	2.394223	nothing or stand-in
+890	0.13	paris-centre	figure, no name	Rêve-désir			4491	n2659848402	48.800076	2.380622	nothing or stand-in
+891	0.13	paris-centre	bust	Abbé Megemont			4504	n7467948493	48.850974	2.456434	nothing or stand-in
+892	0.13	paris-centre	figure, no name	Rêve-désir			4512	n2659815940	48.799888	2.380586	nothing or stand-in
+893	0.13	paris-centre	saint	Vierge à l'Enfant			4512	n11078300652	48.796369	2.302564	generic mother-child
+894	0.13	paris-centre	figure, no name	statue de Joséphine			4596	w73302400	48.874541	2.175848	nothing or stand-in
+895	0.13	paris-centre	modern abstract	Sculpture sans titre	Jean Amado		4622	n2235176415	48.798342	2.383623	generic abstract-4
+896	0.12	paris-centre	sculpture, unknown	Totem			4650	n9144673951	48.833466	2.46074	generic season-summer
+897	0.12	paris-centre	standing man	François Debergue			4938	n13027134665	48.859188	2.140961	generic man-modern
+898	0.12	paris-centre	modern abstract	Sculpture sans titre	Jean-Jules Chasse-Pot		4967	n7414831555	48.795763	2.379913	generic abstract-0
+899	0.12	paris-centre	modern abstract	Horloge biologique	Pierre Szekely		5060	n2158839622	48.79366	2.389717	generic abstract-3
+900	0.11	paris-centre	animal	L'Aigle de Waterloo			5072	n13027105475	48.860814	2.139564	nothing or stand-in
+901	0.11	paris-centre	saint	Statue de la Vierge à l'Enfant			5080	w84111760	48.886307	2.445871	generic mother-child
+902	0.11	paris-centre	standing man	Le Crisalide	Johann Le Guillerm		5081	n9592931114	48.83379	2.466718	nothing or stand-in
+903	0.11	paris-centre	modern abstract	Le Crayon	6 BIS		5099	n2106120485	48.793078	2.393614	generic abstract-0
+904	0.11	paris-centre	modern abstract	Les Grands Fumeurs	Alain Séchas		5118	n2158902062	48.793384	2.386969	generic abstract-5
+905	0.11	paris-centre	allegory	Statue de Neptune			5122	n2710526301	48.87021	2.166158	generic season-autumn
+906	0.11	paris-centre	modern abstract	Les Grands Fumeurs	Alain Séchas		5126	n2158902091	48.793261	2.387405	generic abstract-3
+907	0.11	paris-centre	modern abstract	Capsulaire f1	Claude Viseux		5145	n2387161050	48.794083	2.415517	generic abstract-1
+908	0.11	paris-centre	modern abstract	Sculpture sans titre	Costa Coulentianos		5196	n7414885364	48.792444	2.38948	generic abstract-0
+909	0.11	paris-centre	modern abstract	Fontaine Philippe Lagueyrie	Étienne Pirot		5228	n9932583608	48.8893	2.164757	generic abstract-3
+910	0.11	paris-centre	modern abstract	Sculpture sans titre	Monique Arradon		5232	n7408453564	48.791943	2.392183	generic abstract-5
+911	0.11	paris-centre	standing man	Le Palétuvier	Ilona MIKNEVICIUTE		5263	n9714529237	48.878542	2.44706	generic abstract-5
+912	0.11	paris-centre	modern abstract	L'homme anthropométrique	Roy Adzak		5265	n2354782403	48.791583	2.393629	generic abstract-5
+913	0.11	paris-centre	standing woman	La Femme Enceinte	Richard Di Rosa		5428	n7415731384	48.790066	2.395278	generic woman-draped
+914	0.11	paris-centre	sculpture, unknown	Hommage à Matisse	Maurice Cardon		5449	n7475556925	48.853814	2.468601	generic woman-draped
+915	0.11	paris-centre	standing man	La Forge de Marly-le-Roi			5493	n11123958767	48.865385	2.095891	nothing or stand-in
+916	0.11	paris-centre	bust	Charles de Gaulle			5545	n6765176010	48.818161	2.466646	generic bust-beard
+917	0.11	paris-centre	standing man	Maison d'Alexandre Stavinsky			5559	n11123958768	48.866163	2.096786	nothing or stand-in
+918	0.1	paris-centre	standing woman	Jeanne d'Arc			5601	n7232908241	48.889815	2.452948	generic season-spring
+919	0.1	paris-centre	saint	Statue de la Vierge			5618	n11123958769	48.866846	2.097629	generic mother-child
+920	0.1	paris-centre	standing man	La Création de l'Homme	Jean-Paul Douziech		5632	n8309309873	48.795706	2.332379	generic abstract-2
+921	0.1	paris-centre	bust	Victorien Sardou			5716	n4218785768	48.866794	2.092458	generic bust-old
+922	0.1	paris-centre	standing man	La Rencontre	Raymond Martin		5770	n5811537319	48.794393	2.334934	nothing or stand-in
+923	0.1	paris-centre	standing man	Maison d'Alexander Dumas, fils			5771	n11123958770	48.867753	2.094685	nothing or stand-in
+924	0.1	paris-centre	obelisk or stele			Q77004	4378	n12784517756	48.885717	2.436238	nothing or stand-in
+925	0.1	paris-centre	obelisk or stele			Q77004	4378	n14293136039	48.885717	2.436238	generic stele
+926	0.1	paris-centre	figure, no name	L'Homme ailé	KAZO (Zoltán Kálmánchey)		5923	n5418890406	48.793077	2.332642	generic woman-draped
+927	0.1	paris-centre	modern abstract	Danse à Bougival	Seward Johnson		5941	n7202063336	48.868526	2.141991	generic abstract-0
+928	0.1	paris-centre	bust	Jacques Restignat			5963	n11198309282	48.792933	2.328588	generic bust-moustache
+929	0.1	paris-centre	modern abstract	Les Oiseaux	Charlotte Franchisey		5990	n5402590887	48.79242	2.334729	generic abstract-1
+930	0.09	paris-centre	bust	Ho Chi Minh			6174	n7006829577	48.865705	2.471533	generic bust-beard
+931	0.09	paris-centre	figure, no name	Oratoire de la rue des mèches			6780	n10083470217	48.791115	2.455306	generic woman-draped
+932	0.09	paris-centre	saint	Vierge Marie et enfant (Apocalypse)			6829	n10084498918	48.791164	2.456481	generic mother-child
+933	0.09	paris-centre	sculpture, unknown	Mètre étalon			6863	n9697573694	48.877208	2.141893	generic abstract-3
+934	0.07	paris-centre	bust	Abbé Pierre de Porcaro			9002	n9865105686	48.897397	2.093787	generic bust-moustache
+935	0.07	paris-centre	figure, no name	Debussy			9018	n9865105685	48.897506	2.093447	generic season-winter

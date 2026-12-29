@@ -1,0 +1,1 @@
+[{"id": "part-orangery-box", "colour": [0.04, 0.1, 0.07], "dark": [0.015, 0.035, 0.025], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[900, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-orangery-box-huny-solid", "yaw": 0, "h": 0.9, "x": 0, "y": -0.573}]}]

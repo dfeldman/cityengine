@@ -1,0 +1,1 @@
+[{"id": "part-bust-roman", "colour": [0.62, 0.61, 0.58], "dark": [0.25, 0.24, 0.225], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[1000, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-bust-roman-huny-solid", "yaw": 0, "h": 0.8, "x": 0, "y": -0.214}]}]

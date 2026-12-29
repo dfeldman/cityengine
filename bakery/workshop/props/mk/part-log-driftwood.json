@@ -1,0 +1,1 @@
+[{"id": "part-log-driftwood", "colour": [0.45, 0.42, 0.37], "dark": [0.16, 0.145, 0.125], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[600, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-log-driftwood-trel-solid", "yaw": 180, "h": 0.5, "x": 0, "y": -0.324}]}]

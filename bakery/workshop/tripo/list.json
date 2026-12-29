@@ -1,0 +1,6162 @@
+{
+ "lincoln-city-hall": {
+  "name": "Abraham Lincoln, City Hall",
+  "artist": "Haig Patigian",
+  "notes": "Untextured: BRONZE (owner's photo, 2026-10-18: 'I was wrong it is actually bronze' — the file name says copperoxide). Seated figure with chair and its base ~2.9 m, on a pale granite die about as tall as the seated figure, a little wider than deep, on a base course (drawn by the renderer).",
+  "desc": "Seated bronze Lincoln on the Polk Street side of City Hall (1928).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-bff3fe9d6f-lincoln-city-hall-civic-center-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-441fc2b816-lincoln-city-hall-civic-center-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-b69c69099d-lincoln-city-hall-civic-center-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.9
+    },
+    "unitsToMetres": 2.9,
+    "plinth": [
+     2.3,
+     2.6,
+     2.2
+    ],
+    "material": "bronze",
+    "source": "sf_abraham_lincoln_copperoxide.glb",
+    "reference": "statues_to_model/lincoln-statue-city-hall/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19134,
+      "tex": 256,
+      "kB": 266
+     },
+     {
+      "lod": 1,
+      "triangles": 6695,
+      "tex": 256,
+      "kB": 96
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "admission-day-miner": {
+  "name": "Admission Day Monument, the flag-waving miner",
+  "artist": "Douglas Tilden",
+  "notes": "Untextured: bronze. The model is the miner and his flag only (no base, no column). 3.2 m is a guess: a ~2.2 m figure plus the raised flag. Front -z: the stride and the head point toward -z in the +x view. The column and Genius figure are not in the model; the granite step it stands on is a 0.9 m plinth.",
+  "desc": "Bronze young Native Son with a flag over his shoulder, at the foot of the Admission Day Monument column (1897).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-239baf8e7f-admission-day-native-sons-tilden-market-street-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-30927d8c9d-admission-day-native-sons-tilden-market-street-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-cc0cc6d5cd-admission-day-native-sons-tilden-market-street-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-z",
+    "scale": {
+     "axis": "y",
+     "metres": 3.2
+    },
+    "unitsToMetres": 3.2,
+    "plinth": [
+     2,
+     2,
+     0.9
+    ],
+    "material": "bronze",
+    "source": "admission_day.glb",
+    "reference": "statues_to_model/admission-day-monument/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7916,
+      "tex": 256,
+      "kB": 109
+     },
+     {
+      "lod": 1,
+      "triangles": 1930,
+      "tex": 256,
+      "kB": 27
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "alma": {
+  "name": "Alma (1891 scow schooner)",
+  "artist": null,
+  "notes": "18 m on deck; the model's z runs from the bowsprit tip past the boom, ~25 m. Its lowest point is the lowered leeboard, ~2.4 m below the hull, so the waterline (1.1 m draft) is ~3.5 m above it. Sails set, as Tripo made her.",
+  "desc": "Flat-bottomed San Francisco Bay scow schooner built 1891 at Hunters Point; museum ship of the San Francisco Maritime NHP.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-44b80a3913-alma-scow-schooner-hyde-street-pier-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-3b9642fcbe-alma-scow-schooner-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-0f45dce219-alma-scow-schooner-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-z",
+    "scale": {
+     "axis": "z",
+     "metres": 25
+    },
+    "unitsToMetres": 25,
+    "draft": 3.5,
+    "material": "textured",
+    "source": "ship_alma.glb",
+    "reference": "items_to_model/alma-scow-schooner/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18231,
+      "tex": 1024,
+      "kB": 613
+     },
+     {
+      "lod": 1,
+      "triangles": 7244,
+      "tex": 512,
+      "kB": 283
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "ashurbanipal": {
+  "name": "Ashurbanipal, Civic Center",
+  "artist": "Fred Parhad",
+  "notes": "Textured (dark bronze, 5 MB jpeg: shrunk to 512/256). Wikipedia: 15 ft (4.6 m) overall; Parhad's site says 8 ft for the figure, so 2.5 m figure on a 2.0 m pedestal. Front -x: the face and tablet show in the -x view. LOD1 would not simplify below ~7.9k triangles at error 0.02 (UV seams), so its error limit is 0.1.",
+  "desc": "Bronze Assyrian king Ashurbanipal carrying a lion cub and a tablet, by the Main Library (1988).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-99f38de62c-ashurbanipal-civic-center-assyrian-parhad-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-204ac9dff3-ashurbanipal-civic-center-assyrian-parhad-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-8f9c02aaa1-ashurbanipal-civic-center-assyrian-parhad-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-a6a7320bac-ashurbanipal-civic-center-assyrian-parhad-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f1db8012ee-ashurbanipal-civic-center-assyrian-parhad-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-9a21514eb1-ashurbanipal-civic-center-assyrian-parhad-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.5
+    },
+    "unitsToMetres": 2.5,
+    "plinth": [
+     1.4,
+     1.4,
+     2
+    ],
+    "material": "textured",
+    "source": "ashurbanipal.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7868,
+      "tex": 512,
+      "kB": 403
+     },
+     {
+      "lod": 1,
+      "triangles": 1451,
+      "tex": 256,
+      "kB": 50
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "balclutha": {
+  "name": "Balclutha (1886 full-rigged ship)",
+  "artist": null,
+  "notes": "Model length (z, 1.0 unit) runs from the bowsprit tip to the stern: 92 m overall (301 ft). The red bottom (antifouling) is about 8% of the length, and she floats light: in the 2012 photo (3-context.jpg) the upper part of the red shows, so the waterline is 4.5 m above the model's lowest point (2026-10-18). Her bow points toward the pier's shore end, by the Eureka (the same photo; about.md's 'north-west' is wrong). Two LODs only: the simplifier stops at ~8 k triangles whatever the error limit (the rigging is hundreds of separate textured strips with UV seams), and most of the memory is the texture; beyond lod1's range a game draws its own stand-in (cityengine: the procedural ship).",
+  "desc": "Steel-hulled three-masted full-rigged ship built 1886 by Charles Connell & Co., Glasgow; museum ship of the San Francisco Maritime National Historical Park at Hyde Street Pier.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-4c977b9e8a-balclutha-ship-hyde-street-pier-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-36a27b07ad-balclutha-ship-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-6bee28ed92-balclutha-ship-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 92
+    },
+    "unitsToMetres": 92,
+    "draft": 4.5,
+    "material": "textured",
+    "source": "ship_balaclutha.glb",
+    "reference": "items_to_model/balclutha/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18237,
+      "tex": 1024,
+      "kB": 699
+     },
+     {
+      "lod": 1,
+      "triangles": 8072,
+      "tex": 512,
+      "kB": 364
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "beethoven-bust": {
+  "name": "Beethoven bust, Music Concourse",
+  "artist": "Henry Baerer",
+  "notes": "Untextured: bronze. The model is the bust with a small socle (~1.3 m, about.md says ~1 m bust); the tall granite shaft with the muse is a 2.2 m plinth. Front -x (the face in the -x view).",
+  "desc": "Bronze bust of Beethoven on a granite pedestal, Golden Gate Park (1915).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-75728353a9-beethoven-music-concourse-golden-gate-park-baerer-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-e17be00a96-beethoven-music-concourse-golden-gate-park-baerer-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-c43be3ebfe-beethoven-music-concourse-golden-gate-park-baerer-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.3
+    },
+    "unitsToMetres": 1.3,
+    "plinth": [
+     1.2,
+     1.2,
+     2.2
+    ],
+    "material": "bronze",
+    "source": "beethoven.glb",
+    "reference": "statues_to_model/beethoven-bust/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8244,
+      "tex": 256,
+      "kB": 114
+     },
+     {
+      "lod": 1,
+      "triangles": 2014,
+      "tex": 256,
+      "kB": 29
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "franklin-washington-square": {
+  "name": "Benjamin Franklin, Washington Square",
+  "artist": "Henry D. Cogswell (donor)",
+  "notes": "Untextured: bronze. The file is named city_hall but the about.md (Washington Square) is the one used; a standing coat-and-breeches Franklin with a paper in hand matches both. 2.4 m figure on a ~3.4 m granite pedestal. Front -x.",
+  "desc": "Bronze Franklin in 18th-century dress holding a paper, on a tall granite drinking-fountain pedestal (1879).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f73ecf8fe9-franklin-washington-square-cogswell-north-beach-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-827fd4258c-franklin-washington-square-cogswell-north-beach-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a5ca44c9ec-franklin-washington-square-cogswell-north-beach-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.4
+    },
+    "unitsToMetres": 2.4,
+    "plinth": [
+     1.8,
+     1.8,
+     3.4
+    ],
+    "material": "bronze",
+    "source": "benjamin_franklin_city_hall.glb",
+    "reference": "statues_to_model/benjamin-franklin-statue/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8100,
+      "tex": 256,
+      "kB": 112
+     },
+     {
+      "lod": 1,
+      "triangles": 1928,
+      "tex": 256,
+      "kB": 28
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "blue-and-gold-ferry": {
+  "name": "Blue & Gold Fleet ferry",
+  "artist": null,
+  "notes": "42 m is a guess at the class; set when placed.",
+  "desc": "A Blue & Gold Fleet catamaran ferry (Pier 41, Sausalito, Tiburon).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-64d885be29-ferry-blue-and-gold-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-f1d0b938ae-ferry-blue-and-gold-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-7bb2ebb278-ferry-blue-and-gold-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 42
+    },
+    "unitsToMetres": 42,
+    "draft": 2.5,
+    "material": "textured",
+    "source": "ship_sf_blue_ferry.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9211,
+      "tex": 512,
+      "kB": 308
+     },
+     {
+      "lod": 1,
+      "triangles": 3182,
+      "tex": 256,
+      "kB": 130
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-cranes": {
+  "name": "Bronze cranes, Japanese Tea Garden",
+  "artist": null,
+  "notes": "1.7 m estimated. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k.",
+  "desc": "The two bronze cranes at the Main Pond's south-west end.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f15cd44e2b-bronze-cranes-herons-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-0b66356f48-bronze-cranes-herons-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-16acdd2b23-bronze-cranes-herons-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-f893f29aa7-bronze-cranes-herons-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-036b31cd4a-bronze-cranes-herons-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.7
+    },
+    "unitsToMetres": 1.734,
+    "material": "textured",
+    "source": "sf_japanese_garden_herons_sculpture.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 37567,
+      "tex": 512,
+      "kB": 662
+     },
+     {
+      "lod": 1,
+      "triangles": 9392,
+      "tex": 256,
+      "kB": 168
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "exploratorium-buckyball": {
+  "name": "Buckyball, Exploratorium Pier 15",
+  "artist": "Leo Villareal (2016)",
+  "notes": "Textured. 25 ft (7.6 m) overall (Exploratorium, SF Travel). Rotationally symmetric, so the front is arbitrary (+z). 15 000/4 000-triangle budget as a monument; thin struts, so LOD1 error 0.04. LOD1 stops at ~6 500 triangles (237 kB), above the 4 000 target.",
+  "desc": "Leo Villareal's Buckyball: two nested geodesic spheres of LED nodes on a tripod standing in a railed ring, Pier 15 plaza.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f073620591-buckyball-villareal-exploratorium-pier-15-light-art-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-4c5572fd81-buckyball-villareal-exploratorium-pier-15-light-art-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a86efb12e8-buckyball-villareal-exploratorium-pier-15-light-art-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-c4fea444b5-buckyball-villareal-exploratorium-pier-15-light-art-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-d20ddb10e8-buckyball-villareal-exploratorium-pier-15-light-art-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.6
+    },
+    "unitsToMetres": 7.6,
+    "material": "textured",
+    "source": "sf_exploratorium_sculpture.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14126,
+      "tex": 512,
+      "kB": 436
+     },
+     {
+      "lod": 1,
+      "triangles": 3448,
+      "tex": 256,
+      "kB": 72
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "bufano-peace": {
+  "name": "Bufano's Peace, Brotherhood Way",
+  "artist": "Beniamino Bufano",
+  "notes": "Textured. About 38 ft (11.6 m) overall (SF Arts Commission / ARG Conservation). The model has its own round base. Front -x (the face and rose robe show in the -x view). Peace stands at 800 Brotherhood Way, inside San Francisco (SFO was its first home).",
+  "desc": "Bufano's 38 ft Peace (1958): a hooded stainless-steel figure with gold leaf, granite and tile mosaic, a gift of the San Francisco Chronicle; first at the airport, since 1996 beside the dog park on Brotherhood Way.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f35c9274a4-bufano-peace-brotherhood-way-stainless-steel-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-c4aabfd1aa-bufano-peace-brotherhood-way-stainless-steel-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-38bb15ae8a-bufano-peace-brotherhood-way-stainless-steel-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 11.6
+    },
+    "unitsToMetres": 11.6,
+    "material": "textured",
+    "source": "bufano_peace.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 11720,
+      "tex": 512,
+      "kB": 360
+     },
+     {
+      "lod": 1,
+      "triangles": 3515,
+      "tex": 256,
+      "kB": 135
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "bufano-penguins": {
+  "name": "Bufano's Penguins, Gateway Commons",
+  "artist": "Beniamino Bufano",
+  "notes": "Textured (grey granite, red beak). About 1.8 m including its octagonal base (about.md says 1.5-2 m; the base is part of the model). Front +z (the chick and crossed feet show in the +z view).",
+  "desc": "Bufano's simplified granite penguin with a small chick at its feet and a red-capped beak, on an octagonal base.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-46ada03000-bufano-penguins-gateway-granite-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6b96cd5d61-bufano-penguins-gateway-granite-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-4121362ba9-bufano-penguins-gateway-granite-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.8
+    },
+    "unitsToMetres": 1.8,
+    "material": "textured",
+    "source": "bufano_penguin.glb",
+    "reference": "statues_to_model/bufano-penguin/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7870,
+      "tex": 512,
+      "kB": 250
+     },
+     {
+      "lod": 1,
+      "triangles": 1874,
+      "tex": 256,
+      "kB": 73
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "bufano-st-francis": {
+  "name": "Bufano's St. Francis, Fisherman's Wharf",
+  "artist": "Beniamino Bufano",
+  "notes": "Untextured: the granite is drawn as concrete. 18 ft (5.5 m), 12-20 tons of granite (Kerouac.com, HMDB). The model has its own tapered base. Front -x (the hooded face shows in the -x view).",
+  "desc": "Monolithic hooded granite St. Francis with arms spread, at Taylor and Beach (Frank Cresci Plaza).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-8af4092899-bufano-st-francis-fisherman-s-wharf-granite-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-80ae35aa26-bufano-st-francis-fisherman-s-wharf-granite-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-bf38da5483-bufano-st-francis-fisherman-s-wharf-granite-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 5.5
+    },
+    "unitsToMetres": 5.5,
+    "material": "plaster",
+    "source": "bufano_assisi.glb",
+    "reference": "statues_to_model/bufano-st-francis/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14632,
+      "tex": 256,
+      "kB": 205
+     },
+     {
+      "lod": 1,
+      "triangles": 3901,
+      "tex": 256,
+      "kB": 58
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "ca-thayer": {
+  "name": "C.A. Thayer (1895 lumber schooner)",
+  "artist": null,
+  "notes": "Model x runs over 67 m overall (219 ft, bowsprit and boom). A stray rope stood ~0.24 units out to the side (owner, 2026-10-18: 'may interfere with nearby objects'): cropped at |z| > 0.13 (the hull's half-beam is 0.084, deck fittings reach 0.12). Draft ~3.5 m (depth of hold).",
+  "desc": "Three-masted wooden lumber schooner built 1895 by Hans Bendixsen, Fairhaven CA; museum ship at Hyde Street Pier.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-ec411d9ab7-ca-thayer-schooner-hyde-street-pier-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-bc05367676-ca-thayer-schooner-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-588037c6be-ca-thayer-schooner-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-x",
+    "scale": {
+     "axis": "x",
+     "metres": 67
+    },
+    "unitsToMetres": 67,
+    "draft": 3.5,
+    "material": "textured",
+    "source": "ship_ca_thayer.glb",
+    "crop": {
+     "axis": "z",
+     "max": 0.13
+    },
+    "reference": "items_to_model/ca-thayer/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18849,
+      "tex": 1024,
+      "kB": 957
+     },
+     {
+      "lod": 1,
+      "triangles": 13743,
+      "tex": 512,
+      "kB": 694
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "carnival-luminosa": {
+  "name": "Carnival Luminosa (cruise ship)",
+  "artist": null,
+  "notes": "294 m. For later placement.",
+  "desc": "A cruise ship that calls at Pier 27.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-a2229671bb-cruise-ship-carnival-luminosa-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-9e865cb5c6-cruise-ship-carnival-luminosa-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-423b4cd1bc-cruise-ship-carnival-luminosa-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 294
+    },
+    "unitsToMetres": 294,
+    "draft": 8,
+    "material": "textured",
+    "source": "ship_carnival_luminosa.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9069,
+      "tex": 512,
+      "kB": 309
+     },
+     {
+      "lod": 1,
+      "triangles": 2718,
+      "tex": 256,
+      "kB": 115
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "cervantes-monument": {
+  "name": "Cervantes Monument, Golden Gate Park",
+  "artist": "Jo Mora",
+  "notes": "Textured. About 3.5 m overall (about.md: 3-3.5 m, bust and boulder). The boulder is its own base. Front -z: the bust's collar, the scroll and the kneeling figures face -z.",
+  "desc": "Jo Mora's Cervantes Monument (1916): a bronze bust on a granite boulder, Don Quixote and Sancho Panza kneeling at its foot.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-fc7d7aa2fc-cervantes-don-quixote-jo-mora-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-0180152c57-cervantes-don-quixote-jo-mora-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-3a6c5a31be-cervantes-don-quixote-jo-mora-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-z",
+    "scale": {
+     "axis": "y",
+     "metres": 3.5
+    },
+    "unitsToMetres": 3.5,
+    "material": "textured",
+    "source": "cervantes.glb",
+    "reference": "statues_to_model/cervantes-monument-golden-gate-park/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 11993,
+      "tex": 512,
+      "kB": 380
+     },
+     {
+      "lod": 1,
+      "triangles": 2997,
+      "tex": 256,
+      "kB": 119
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "charlemagne": {
+  "name": "Charlemagne et ses Leudes, Notre-Dame",
+  "artist": "Louis Rochet and Charles Rochet",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-ca854c34ea-charlemagne-notre-dame-equestrian-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-7f49b9815a-charlemagne-notre-dame-equestrian-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - charlemagne at notre-dame.glb",
+    "packed": "public/models/paris/charlemagne.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "de-gaulle": {
+  "name": "Charles de Gaulle, Champs-Élysées",
+  "artist": "Jean Cardot",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-a41c0ad0e4-de-gaulle-champs-elysees-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-ad7fecc8b9-de-gaulle-champs-elysees-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - charles de gaulle striding champs elysee.glb",
+    "packed": "public/models/paris/de-gaulle.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "chinatown-guardian-lion": {
+  "name": "Chinatown guardian lion, Dragon Gate",
+  "artist": "traditional (a gift from Taiwan, 1970)",
+  "notes": "Untextured: granite drawn as concrete. One model, placed twice (a pair, mirrored in bearing). Front -x (the face shows in the -x view). 1.4 m including its own base, on a ~0.6 m pedestal.",
+  "desc": "Seated Chinese guardian lion (shishi) in carved granite, one of the pair at the Dragon Gate, Grant Avenue at Bush.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-0b7bfd0899-guardian-lion-foo-dog-dragon-gate-chinatown-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-943ca7456f-guardian-lion-foo-dog-dragon-gate-chinatown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a60d596821-guardian-lion-foo-dog-dragon-gate-chinatown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.4
+    },
+    "unitsToMetres": 1.4,
+    "plinth": [
+     0.9,
+     0.7,
+     0.6
+    ],
+    "material": "plaster",
+    "source": "chinatown_guardian_lion_concrete.glb",
+    "reference": "statues_to_model/chinatown-guardian-lions/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7999,
+      "tex": 256,
+      "kB": 111
+     },
+     {
+      "lod": 1,
+      "triangles": 1905,
+      "tex": 256,
+      "kB": 28
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "corpus-pier-14": {
+  "name": "Corpus, Pier 14",
+  "artist": "Michael Christian",
+  "notes": "Untextured: bronze (the real piece is steel, the packer has no steel shader). 16 ft (4.9 m) per the Big Art Loop. Front (the end with the eye bumps) taken as +z by judgement; a temporary Big Art Loop loan (installed Oct 2025). No reference folder.",
+  "desc": "Corpus: a 16 ft steel creature on spindly rooted legs, Big Art Loop, Pier 14 on the Embarcadero (2025, from Burning Man).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-302b31f934-corpus-pier-14-big-art-loop-michael-christian-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8d4707f6dc-corpus-pier-14-big-art-loop-michael-christian-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-6cd1334a9c-corpus-pier-14-big-art-loop-michael-christian-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 4.9
+    },
+    "unitsToMetres": 5.105,
+    "material": "bronze",
+    "source": "sf_pier_14_coorpus_bronze.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7997,
+      "tex": 256,
+      "kB": 111
+     },
+     {
+      "lod": 1,
+      "triangles": 2047,
+      "tex": 256,
+      "kB": 30
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "corridor-pin-blue": {
+  "name": "Corridor Pin, Blue (Oldenburg and van Bruggen)",
+  "artist": null,
+  "notes": "6.4 m (21 ft). Not yet placed.",
+  "desc": "The giant blue safety pin (1999) in the de Young's sculpture garden.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-4a495a40ca-safety-pin-oldenburg-de-young-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-89c77d6163-safety-pin-oldenburg-de-young-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-815902eecc-safety-pin-oldenburg-de-young-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 6.4
+    },
+    "unitsToMetres": 6.402,
+    "material": "textured",
+    "source": "oldenburg_giant_safety_pin.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9378,
+      "tex": 512,
+      "kB": 268
+     },
+     {
+      "lod": 1,
+      "triangles": 2812,
+      "tex": 256,
+      "kB": 106
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "pier39-crab-topiary": {
+  "name": "Crab topiary, Pier 39",
+  "artist": "Pier 39",
+  "notes": "Textured. Height ~2.5 m is a guess (no source found); front taken as -x (claws up toward the viewer).",
+  "desc": "Dark crab with raised claws, its shell planted with flowers: the crab topiary at Pier 39.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e0601bc347-crab-topiary-pier-39-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6ec7f7fc5c-crab-topiary-pier-39-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-2131080063-crab-topiary-pier-39-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.5
+    },
+    "unitsToMetres": 2.5,
+    "material": "textured",
+    "source": "pier_39_crab_topiary.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7902,
+      "tex": 512,
+      "kB": 281
+     },
+     {
+      "lod": 1,
+      "triangles": 1978,
+      "tex": 256,
+      "kB": 97
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "dewey-monument": {
+  "name": "Dewey Monument top (capital and Victory)",
+  "artist": "Robert Ingersoll Aitken (figure), Newton J. Tharp (column)",
+  "notes": "Textured (white stone capital, verdigris figure). Its foot is the capital's neck, 0.208 model units across = the shaft's 5 ft (1.5 m, Wikipedia) under the capital: 7.2 m tall. Sits on a plain cylinder (cityengine draws the shaft). Supersedes dewey-victory (figure only).",
+  "desc": "The top of the Dewey Monument, Union Square (1903): the Corinthian capital, the drum and globe, and the bronze Victory with trident and wreath.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e90f9082e0-dewey-monument-victory-union-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8ebfc70b15-dewey-monument-victory-union-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-c8c8e734a9-dewey-monument-victory-union-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.2
+    },
+    "unitsToMetres": 7.2,
+    "material": "textured",
+    "source": "sf_dewey_monument_with_pedestal.glb",
+    "reference": "statues_to_model/dewey-monument-victory/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19631,
+      "tex": 1024,
+      "kB": 576
+     },
+     {
+      "lod": 1,
+      "triangles": 6870,
+      "tex": 512,
+      "kB": 233
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "dewey-monument-pbr": {
+  "name": "Dewey Monument top (capital and Victory), PBR",
+  "artist": "Robert Ingersoll Aitken (figure), Newton J. Tharp (column)",
+  "notes": "The same mesh as dewey-monument with Tripo's PBR textures (base colour + metallic-roughness). Packed to compare with the plain textured one (owner, 2026-10-18).",
+  "desc": "The top of the Dewey Monument, Union Square (1903): the Corinthian capital, the drum and globe, and the bronze Victory with trident and wreath.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-d3a493c329-dewey-monument-victory-union-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-0ed0b08f5d-dewey-monument-victory-union-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f32ffbaca1-dewey-monument-victory-union-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.2
+    },
+    "unitsToMetres": 7.2,
+    "material": "textured",
+    "source": "sf_dewey_monument_with_pedestal_pbr.glb",
+    "reference": "statues_to_model/dewey-monument-victory/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19631,
+      "tex": 1024,
+      "kB": 785
+     },
+     {
+      "lod": 1,
+      "triangles": 6870,
+      "tex": 512,
+      "kB": 297
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-drum-bridge": {
+  "name": "Drum bridge, Japanese Tea Garden",
+  "artist": null,
+  "notes": "Textured. The AI made the bridge on the diagonal, 29° off its axes, so its box read 6.9 m wide and the first pack squashed x to 0.3 and sheared it (owner, 2026-10-26: 'skewed'). Now turned straight first (`yaw`), which makes it 0.30 wide for its length with no squash: 8 m span (the brief's 6 m of treads plus the landings), 2.4 m wide, 3.85 m rise; placed over the procedural pool of teaGardenGrounds.",
+  "desc": "The steep half-moon wooden drum bridge (taiko-bashi) over the Tea Garden's pond.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-27cef38fc8-drum-bridge-japanese-tea-garden-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-35b3079f76-drum-bridge-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-9d9fb0618e-drum-bridge-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-1acba9ae4d-drum-bridge-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-c57fee57a2-drum-bridge-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-bc5fb06648-drum-bridge-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-bd896b79bb-drum-bridge-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-58ebd05d21-drum-bridge-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-cad394a31d-drum-bridge-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-4b96c2db53-drum-bridge-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-b04c3c1939-drum-bridge-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "bridge",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 8
+    },
+    "unitsToMetres": 7.985,
+    "material": "textured",
+    "source": "japanese_drum_bridge.glb",
+    "yaw": 29.25,
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7937,
+      "tex": 512,
+      "kB": 336
+     },
+     {
+      "lod": 1,
+      "triangles": 3792,
+      "tex": 256,
+      "kB": 71
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "eureka": {
+  "name": "Eureka (1890 paddle-wheel ferry)",
+  "artist": null,
+  "notes": "91 m overall (299 ft 6 in), 24 m over the guards; double-ended, so either end is its front. Model 'based on mini' (owner, 2026-10-18). Source replaced 2026-10-26 with the owner's new export (sf_eureka_ferry_based_on_miniature.glb). The new export is long along z (the old was x).",
+  "desc": "Side-wheel walking-beam passenger and car ferry built 1890 (as Ukiah, rebuilt 1922 as Eureka); museum ship at Hyde Street Pier.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-ff35032759-eureka-ferry-hyde-street-pier-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-09c9f5be46-eureka-ferry-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-ff606df776-eureka-ferry-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-e870bbebe0-eureka-ferry-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-8875a8864b-eureka-ferry-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 91
+    },
+    "unitsToMetres": 91,
+    "draft": 3,
+    "material": "textured",
+    "source": "sf_eureka_ferry_based_on_miniature.glb",
+    "reference": "items_to_model/eureka-ferry/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18786,
+      "tex": 1024,
+      "kB": 643
+     },
+     {
+      "lod": 1,
+      "triangles": 7486,
+      "tex": 512,
+      "kB": 298
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "francis-scott-key-monument": {
+  "name": "Francis Scott Key Monument, Golden Gate Park",
+  "artist": "William Wetmore Story",
+  "notes": "Textured scan; includes its own stepped base and the canopy, so no plinth. About 14-15 m overall (about.md estimate). Front is +z (the inscription tablet side, preview). Key himself was toppled in 2020; the model shows the intact monument.",
+  "desc": "The 1888 Francis Scott Key Monument: a travertine baldachin with the seated bronze Key under the canopy and Columbia with her flag staff above, at the east end of the Music Concourse.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-8c22fd8859-francis-scott-key-monument-music-concourse-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-4ac9d5f4a6-francis-scott-key-monument-music-concourse-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-d268657f7c-francis-scott-key-monument-music-concourse-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 14.5
+    },
+    "unitsToMetres": 14.5,
+    "material": "textured",
+    "source": "sf_francis_scott_key_monument.glb",
+    "reference": "statues_to_model/francis-scott-key-monument/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14870,
+      "tex": 512,
+      "kB": 385
+     },
+     {
+      "lod": 1,
+      "triangles": 3844,
+      "tex": 256,
+      "kB": 132
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "pershing-golden-gate-park": {
+  "name": "General Pershing, Golden Gate Park",
+  "artist": "Haig Patigian",
+  "notes": "Untextured: bronze. The figure is about 2.6 m with its thin base; the granite pedestal (~3.2 m) is drawn by the renderer. Front -z (the face and the helmet's side show in the -z view).",
+  "desc": "Haig Patigian's bronze General Pershing (1922), a German helmet at his feet, on a tall granite pedestal at the Music Concourse.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-70a55d3e45-pershing-patigian-golden-gate-park-world-war-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-5d8d5ce6bf-pershing-patigian-golden-gate-park-world-war-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-fe359ff4f9-pershing-patigian-golden-gate-park-world-war-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-z",
+    "scale": {
+     "axis": "y",
+     "metres": 2.6
+    },
+    "unitsToMetres": 2.6,
+    "plinth": [
+     1.9,
+     1.9,
+     3.2
+    ],
+    "material": "bronze",
+    "source": "general_pershing.glb",
+    "reference": "statues_to_model/general-pershing-statue/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7916,
+      "tex": 256,
+      "kB": 110
+     },
+     {
+      "lod": 1,
+      "triangles": 1880,
+      "tex": 256,
+      "kB": 27
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "clemenceau": {
+  "name": "Georges Clemenceau, Champs-Élysées",
+  "artist": "François Cogné",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-b939388d88-clemenceau-champs-elysees-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-624c6592e2-clemenceau-champs-elysees-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - clemenceau champs elysee.glb",
+    "packed": "public/models/paris/clemenceau.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "danton": {
+  "name": "Georges Danton, Carrefour de l’Odéon",
+  "artist": "Auguste Paris",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-4c9f5a48b5-danton-odeon-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-461facf273-danton-odeon-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner- danton.glb",
+    "packed": "public/models/paris/danton.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "goddess-of-democracy-portsmouth": {
+  "name": "Goddess of Democracy, Portsmouth Square",
+  "artist": "Thomas Marsh and Shanghai/Beijing Central Academy of Fine Arts students (replica of the 1989 Tiananmen statue)",
+  "notes": "Untextured: bronze. About 3 m including the model's own thin slab; the real figure stands on a pale granite block about 0.9 m high (Commons photo), drawn by the renderer. Front -x (torch at the left, hair swept right in the -x view, as in the Commons 3/4 photo).",
+  "desc": "Bronze woman holding a torch aloft in both hands, a 1994 replica of the Tiananmen Square 'Goddess of Democracy', in Portsmouth Square, Chinatown.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-c191791ff2-goddess-of-democracy-portsmouth-square-tiananmen-chinatown-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-80a3d1a21e-goddess-of-democracy-portsmouth-square-tiananmen-chinatown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-255beefd33-goddess-of-democracy-portsmouth-square-tiananmen-chinatown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3
+    },
+    "unitsToMetres": 3,
+    "plinth": [
+     1.3,
+     1.3,
+     0.9
+    ],
+    "material": "bronze",
+    "source": "goddess_of_democracy.glb",
+    "reference": "statues_to_model/goddess-of-democracy/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7902,
+      "tex": 256,
+      "kB": 114
+     },
+     {
+      "lod": 1,
+      "triangles": 1926,
+      "tex": 256,
+      "kB": 31
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "golden-gate-ferry": {
+  "name": "Golden Gate Ferry",
+  "artist": null,
+  "notes": "50 m is a guess at the class; set when placed.",
+  "desc": "A Golden Gate Ferry (the Ferry Building to Sausalito and Larkspur).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-dae75145fa-ferry-golden-gate-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-bdddbc977c-ferry-golden-gate-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-ccec434de6-ferry-golden-gate-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+x",
+    "scale": {
+     "axis": "x",
+     "metres": 50
+    },
+    "unitsToMetres": 50,
+    "draft": 2.5,
+    "material": "textured",
+    "source": "ship_sf_gold_ferry.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8857,
+      "tex": 512,
+      "kB": 310
+     },
+     {
+      "lod": 1,
+      "triangles": 4336,
+      "tex": 256,
+      "kB": 166
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-buddha": {
+  "name": "Great Buddha, Japanese Tea Garden",
+  "artist": "cast in Tajima, Japan (1790)",
+  "notes": "Untextured: bronze. About 3.3 m (10.8 ft) with its lotus throne; it sits on the procedural stepped stone plinth of teaGardenGrounds (1.5 m).",
+  "desc": "Seated bronze Amida Buddha with its halo, on a lotus throne: the Tea Garden's Great Buddha, given by the Gump family in 1949.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-cb6b05e774-buddha-japanese-tea-garden-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-94a7654564-buddha-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-fb4a18c4a9-buddha-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3.3
+    },
+    "unitsToMetres": 3.3,
+    "material": "bronze",
+    "source": "japanese_garden_buddha.glb",
+    "reference": "statues_to_model/great-buddha-japanese-tea-garden/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7884,
+      "tex": 256,
+      "kB": 111
+     },
+     {
+      "lod": 1,
+      "triangles": 1970,
+      "tex": 256,
+      "kB": 29
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "guardians-of-the-gate": {
+  "name": "Guardians of the Gate sea lions, Pier 39",
+  "artist": "Miles Metzger",
+  "notes": "Untextured: bronze. The model carries its own rock base. Real size 4 ft 6 in x 8 ft x 5 ft (public-art list; which is height is not stated), so 1.4 m high. Front +x (guess: the two animals face that way).",
+  "desc": "Everdur bronze family of sea lions on a rock base, West Park beside Pier 39 (1992).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-0b445da356-sea-lions-guardians-of-the-gate-pier-39-metzger-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6768ee90c7-sea-lions-guardians-of-the-gate-pier-39-metzger-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-6aac4ece56-sea-lions-guardians-of-the-gate-pier-39-metzger-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.4
+    },
+    "unitsToMetres": 1.4,
+    "material": "bronze",
+    "source": "pier_39_sea_lion_bronze_statue.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7840,
+      "tex": 256,
+      "kB": 113
+     },
+     {
+      "lod": 1,
+      "triangles": 1960,
+      "tex": 256,
+      "kB": 32
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "genie-liberte": {
+  "name": "Génie de la Liberté, Colonne de Juillet",
+  "artist": "Auguste Dumont",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-6e51e29499-genie-liberte-bastille-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-9c6a70a3de-genie-liberte-bastille-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - bastille collone statue.glb",
+    "packed": "public/models/paris/genie-liberte.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "tea-garden-hagiwara-gate": {
+  "name": "Hagiwara Gate, Japanese Tea Garden",
+  "artist": null,
+  "notes": "4.5 m estimated; not in OSM, placed on the path between the gift shop and the Sunken Garden. Packed at the source's full 18k triangles with 1024 px textures (2026-10-26): the owner found the halved pack poor, and the source is the ceiling.",
+  "desc": "The ornately carved Hagiwara Gate onto the brick terrace over the Sunken Garden, where the Hagiwara house stood.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-b4670c31f4-hagiwara-gate-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-04dfe9e82d-hagiwara-gate-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-18c4a17e3d-hagiwara-gate-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-4cf1b13464-hagiwara-gate-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-77ee50340e-hagiwara-gate-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 4.5
+    },
+    "unitsToMetres": 5.235,
+    "material": "textured",
+    "source": "sf_japanese_garden_hanigawa_gate.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 17853,
+      "tex": 1024,
+      "kB": 664
+     },
+     {
+      "lod": 1,
+      "triangles": 6248,
+      "tex": 512,
+      "kB": 274
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "henri-iv": {
+  "name": "Henri IV, Pont Neuf",
+  "artist": "François-Frédéric Lemot",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-d6f88083f0-henri-iv-pont-neuf-equestrian-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-1e0e933f83-henri-iv-pont-neuf-equestrian-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner -henry iv equestrian at pont neuf.glb",
+    "packed": "public/models/paris/henri-iv.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "hercules": {
+  "name": "Hercules (1907 steam tug)",
+  "artist": null,
+  "notes": "46 m (151 ft); draft 5.5 m aft, ~4.5 m mean.",
+  "desc": "Ocean-going steam tug built 1907 by John H. Dialogue & Son, Camden NJ; museum ship at Hyde Street Pier.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-76d7c09cea-hercules-tugboat-hyde-street-pier-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-7991b57eb7-hercules-tugboat-hyde-street-pier-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a8485bbd66-hercules-tugboat-hyde-street-pier-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-x",
+    "scale": {
+     "axis": "x",
+     "metres": 46
+    },
+    "unitsToMetres": 46,
+    "draft": 4.5,
+    "material": "textured",
+    "source": "ship_hercules_tugboat.glb",
+    "reference": "items_to_model/hercules-tug/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18280,
+      "tex": 1024,
+      "kB": 659
+     },
+     {
+      "lod": 1,
+      "triangles": 7252,
+      "tex": 512,
+      "kB": 308
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "hills-bros-coffee-drinker": {
+  "name": "Hills Bros. coffee drinker",
+  "artist": null,
+  "notes": "Textured scan. Height is a guess (3.5 m for a rooftop figure). Front -x: he faces the viewer from -x, cup to his mouth (preview). Own small base; no plinth.",
+  "desc": "The robed Arab coffee drinker of the Hills Bros. trademark, raising his cup, as a figure on the roof of the Hills Bros. coffee works on the Embarcadero.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-2a0335657f-hills-bros-coffee-embarcadero-trademark-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6558e44d8c-hills-bros-coffee-embarcadero-trademark-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a24c4e1ccd-hills-bros-coffee-embarcadero-trademark-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3.5
+    },
+    "unitsToMetres": 3.5,
+    "material": "textured",
+    "source": "sf_hill_bros_coffee_drinker.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7828,
+      "tex": 512,
+      "kB": 201
+     },
+     {
+      "lod": 1,
+      "triangles": 1956,
+      "tex": 256,
+      "kB": 63
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "hope-peace-hands": {
+  "name": "Hope / Peace hands (Giuseppe Palumbo), Pier 28",
+  "artist": "Giuseppe Palumbo",
+  "notes": "Textured scan with its two small bases. Size not published: 2.2 m is a guess. Front -x: the hands face the viewer from -x (preview); they stand side by side along z.",
+  "desc": "Two sculpted hands, one crossing fingers for hope and one in a V for peace, each on its own dark block; Big Art Loop, Pier 28, the Embarcadero.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-577100e101-hope-peace-hands-pier-28-big-art-loop-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8b27af1477-hope-peace-hands-pier-28-big-art-loop-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-bce20ce16f-hope-peace-hands-pier-28-big-art-loop-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.2
+    },
+    "unitsToMetres": 3.055,
+    "material": "textured",
+    "source": "sf_hope_peace_hands.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8003,
+      "tex": 512,
+      "kB": 219
+     },
+     {
+      "lod": 1,
+      "triangles": 2000,
+      "tex": 256,
+      "kB": 71
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "jeanne-darc-pyramides": {
+  "name": "Jeanne d'Arc, Place des Pyramides",
+  "artist": "Emmanuel Frémiet",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-6227b5f948-jeanne-arc-pyramides-equestrian-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-2cbbdd04f6-jeanne-arc-pyramides-equestrian-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - jean darc place d pyramides.glb",
+    "packed": "public/models/paris/jeanne-darc-pyramides.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "joseph-strauss": {
+  "name": "Joseph Strauss, Golden Gate Bridge",
+  "artist": "Frederick W. Schweigardt (1941)",
+  "notes": "Untextured: bronze. ~2.5 m figure including the model's own small bronze slab; it stands on a low round grey disc (Legacy Circle, ~0.4 m) which is not drawn. Front -x (tie and plans show in the -x view).",
+  "desc": "Bronze Joseph B. Strauss, chief engineer of the Golden Gate Bridge, in a three-piece suit with rolled plans, on the Strauss Legacy Circle at the bridge's south end.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7484156c7d-joseph-strauss-golden-gate-bridge-legacy-circle-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-32374eff41-joseph-strauss-golden-gate-bridge-legacy-circle-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-8d2d00f02e-joseph-strauss-golden-gate-bridge-legacy-circle-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.6
+    },
+    "unitsToMetres": 2.6,
+    "material": "bronze",
+    "source": "joseph_strauss.glb",
+    "reference": "statues_to_model/joseph-strauss-statue/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8050,
+      "tex": 256,
+      "kB": 114
+     },
+     {
+      "lod": 1,
+      "triangles": 1960,
+      "tex": 256,
+      "kB": 30
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "la-chiffonniere": {
+  "name": "La Chiffonniere (Dubuffet), Embarcadero Plaza",
+  "artist": "Jean Dubuffet",
+  "notes": "Textured scan with its round base disc. 22 ft (6.7 m) per Public Art Fund / Wikipedia. Front -x (the face and torso panels read from -x in the preview); Dubuffet's piece has no true front.",
+  "desc": "Dubuffet's 1978 painted-epoxy-and-stainless La Chiffonniere (the ragpicker), 6.7 m tall, in Embarcadero Plaza.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-1207ad06cc-la-chiffonniere-dubuffet-embarcadero-plaza-justin-herman-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6d5344f503-la-chiffonniere-dubuffet-embarcadero-plaza-justin-herman-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-688d6ce7f7-la-chiffonniere-dubuffet-embarcadero-plaza-justin-herman-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 6.7
+    },
+    "unitsToMetres": 6.7,
+    "material": "textured",
+    "source": "sf_la_chiffoniere.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 15021,
+      "tex": 512,
+      "kB": 370
+     },
+     {
+      "lod": 1,
+      "triangles": 3851,
+      "tex": 256,
+      "kB": 126
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "lalanne-ape": {
+  "name": "Lalanne ape",
+  "artist": null,
+  "notes": "1.9 m guessed; where it stands is not known yet. Not placed.",
+  "desc": "A Lalanne bronze ape.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-c762d1ed9b-lalanne-ape-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-43d5af0dba-lalanne-ape-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a27a3e0d82-lalanne-ape-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.9
+    },
+    "unitsToMetres": 1.9,
+    "material": "textured",
+    "source": "sf_lelanne_ape.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9623,
+      "tex": 512,
+      "kB": 136
+     },
+     {
+      "lod": 1,
+      "triangles": 2885,
+      "tex": 256,
+      "kB": 43
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-lantern-of-peace": {
+  "name": "Lantern of Peace, Japanese Tea Garden",
+  "artist": null,
+  "notes": "3 m with base, estimated.",
+  "desc": "The 9,000 lb bronze Lantern of Peace (1953) on its granite base, before the pagoda.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e4506a989f-lantern-of-peace-bronze-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-4296ce2462-lantern-of-peace-bronze-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-e1057a3ac3-lantern-of-peace-bronze-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 3
+    },
+    "unitsToMetres": 3,
+    "material": "textured",
+    "source": "sf_japanese_garden_bronze_lantern.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9411,
+      "tex": 512,
+      "kB": 270
+     },
+     {
+      "lod": 1,
+      "triangles": 2824,
+      "tex": 256,
+      "kB": 99
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "marianne-lion": {
+  "name": "Lion, Monument à la République",
+  "artist": "Léopold Morice",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-1e4102cf3b-lion-republique-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-b1eb9f9d12-lion-republique-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - marianne monument la republique - lion part.glb",
+    "packed": "public/models/paris/marianne-lion.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "lottas-fountain": {
+  "name": "Lotta's Fountain",
+  "artist": "gift of Lotta Crabtree (1875)",
+  "notes": "Textured, bronze-coloured. About 24 ft (7.3 m) overall, the whole fountain column including its base (Wikipedia gives no height; the earlier procedural stand-in used 8 m with a 0.5 m offset). Four-sided, so the front is arbitrary (+z).",
+  "desc": "The cast-iron fountain column at Market, Geary and Kearny Streets, given to the city by the actress Lotta Crabtree in 1875.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-eb5d949145-lotta-s-fountain-crabtree-market-street-kearny-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8a03e41bea-lotta-s-fountain-crabtree-market-street-kearny-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-26a0e1f308-lotta-s-fountain-crabtree-market-street-kearny-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-38f960031c-lotta-s-fountain-crabtree-market-street-kearny-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-d67f1932b7-lotta-s-fountain-crabtree-market-street-kearny-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "fountain",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.3
+    },
+    "unitsToMetres": 7.3,
+    "material": "textured",
+    "source": "lotta_fountain.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 10390,
+      "tex": 512,
+      "kB": 381
+     },
+     {
+      "lod": 1,
+      "triangles": 2832,
+      "tex": 256,
+      "kB": 126
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "gandhi": {
+  "name": "Mahatma Gandhi, Ferry Building",
+  "artist": "Zlatko Paunov",
+  "notes": "Untextured: bronze. 8 ft (2.4 m) striding figure on its rough bronze base (Wikipedia, 'Statue of Mahatma Gandhi (San Francisco)'), on a block with a plaque raised on two steps — a long low block, wider than deep, in the Commons photo (drawn by the renderer).",
+  "desc": "Bronze striding Gandhi with his staff, at the Ferry Building (1988).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-20fa32fe37-gandhi-ferry-building-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8e54575828-gandhi-ferry-building-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f8f0e715e0-gandhi-ferry-building-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.4
+    },
+    "unitsToMetres": 2.4,
+    "plinth": [
+     2.6,
+     1.5,
+     1.1
+    ],
+    "material": "bronze",
+    "source": "gandhi.glb",
+    "reference": "statues_to_model/gandhi-statue-ferry-building/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19840,
+      "tex": 256,
+      "kB": 272
+     },
+     {
+      "lod": 1,
+      "triangles": 6944,
+      "tex": 256,
+      "kB": 96
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-main-gate": {
+  "name": "Main Gate, Japanese Tea Garden",
+  "artist": null,
+  "notes": "7.5 m estimated. Front provisional. Packed at the source's full 18k triangles with 1024 px textures (2026-10-26): the owner found the halved pack poor, and the source is the ceiling.",
+  "desc": "The two-storey timber Main Gate on the Music Concourse side (OSM calls it the South Gate), natural hinoki under two stacked roofs.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-89dc25a59a-main-gate-south-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-5824f2d6d4-main-gate-south-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-0f8ee5f14a-main-gate-south-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-ac809fcd6e-main-gate-south-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-91409b1566-main-gate-south-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.5
+    },
+    "unitsToMetres": 7.641,
+    "material": "textured",
+    "source": "sf_japanese_garden_main_gate.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18811,
+      "tex": 1024,
+      "kB": 910
+     },
+     {
+      "lod": 1,
+      "triangles": 6578,
+      "tex": 512,
+      "kB": 382
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "marianne": {
+  "name": "Marianne, Place de la République",
+  "artist": "Léopold Morice",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-099c61651c-marianne-republique-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-1818932922-marianne-republique-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - marianne place de la republique - marianne part.glb",
+    "packed": "public/models/paris/marianne.glb"
+   }
+  },
+  "created": "2026-09-22"
+ },
+ "mechanics-monument": {
+  "name": "Mechanics Monument",
+  "artist": "Douglas Tilden",
+  "notes": "Untextured: bronze. The model carries the lower granite base; ~7.5 m overall.",
+  "desc": "Bronze group of five mechanics working a punch press, Market and Battery Streets (1901), honouring Peter Donahue.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e35bc652d6-mechanics-monument-market-street-donahue-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-0ab5d42e16-mechanics-monument-market-street-donahue-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-33a781973a-mechanics-monument-market-street-donahue-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 7.5
+    },
+    "unitsToMetres": 7.5,
+    "material": "bronze",
+    "source": "mechanics_monument.glb",
+    "reference": "statues_to_model/mechanics-monument/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19434,
+      "tex": 256,
+      "kB": 270
+     },
+     {
+      "lod": 1,
+      "triangles": 6797,
+      "tex": 256,
+      "kB": 97
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "miguel-hidalgo": {
+  "name": "Miguel Hidalgo, Dolores Park",
+  "artist": "Unknown (gift of the Mexican Colony, 1962)",
+  "notes": "Untextured: bronze. ~3 m figure on a small rock base (the model has it); stands on a tall black granite die (~2.6 m) on a low black platform (drawn by the renderer from the Commons photo). Face seen from -x.",
+  "desc": "Bronze standing Father Miguel Hidalgo in a long coat and boots, one arm out, at the upper corner of Dolores Park (1962).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-37fa80a9dd-hidalgo-dolores-park-mexico-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-2a6dfce19a-hidalgo-dolores-park-mexico-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-baa90fa8c1-hidalgo-dolores-park-mexico-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3
+    },
+    "unitsToMetres": 3,
+    "plinth": [
+     1.6,
+     1.6,
+     2.6
+    ],
+    "material": "bronze",
+    "source": "migurl_hidalgo.glb",
+    "reference": "statues_to_model/miguel-hidalgo/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7886,
+      "tex": 256,
+      "kB": 110
+     },
+     {
+      "lod": 1,
+      "triangles": 1968,
+      "tex": 256,
+      "kB": 28
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "naga-sea-serpent": {
+  "name": "Naga, the sea serpent",
+  "artist": "Cjay Roughgarden, Stephanie Shipman, Jacquelyn Scott",
+  "notes": "Textured. Scaled by its 100 ft (OSM description) length along z; head taken at +z.",
+  "desc": "Lighted aqua and silver sea serpent sculpture, 100 ft long (2025).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-9c68e6d3e0-naga-sea-serpent-sunset-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-08af24f422-naga-sea-serpent-sunset-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-2b74bb6c0d-naga-sea-serpent-sunset-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 30.5
+    },
+    "unitsToMetres": 30.5,
+    "material": "textured",
+    "source": "sf_naga_the_sea_serpent.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14914,
+      "tex": 512,
+      "kB": 339
+     },
+     {
+      "lod": 1,
+      "triangles": 3976,
+      "tex": 256,
+      "kB": 104
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "roxy-paine-node": {
+  "name": "Node, Roxy Paine",
+  "artist": "Roxy Paine",
+  "notes": "Untextured; stainless steel drawn in plaster (the greyest shader the packer knows). 102 ft (SF Chronicle). No front. Squashed to 0.4 across its lean (x): the AI model leans 0.74 of its height sideways, which tipped its top out over 4th Street; the real branch rises nearly straight from the plaza with kinks (owner, 2026-10-25).",
+  "desc": "102 ft stainless-steel branching tower at the Yerba Buena/Moscone Muni station (2023).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-71c3428abd-node-roxy-paine-moscone-yerba-buena-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-e9cb57a587-node-roxy-paine-moscone-yerba-buena-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-3a27b7c09d-node-roxy-paine-moscone-yerba-buena-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-5d58514b69-node-roxy-paine-moscone-yerba-buena-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-cad3c82560-node-roxy-paine-moscone-yerba-buena-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 31
+    },
+    "unitsToMetres": 31,
+    "material": "plaster",
+    "source": "sf_node_sculpture_silver.glb",
+    "squash": {
+     "axis": "x",
+     "factor": 0.4
+    },
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14790,
+      "tex": 256,
+      "kB": 204
+     },
+     {
+      "lod": 1,
+      "triangles": 3944,
+      "tex": 256,
+      "kB": 56
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "junipero-serra": {
+  "name": "Padre Junipero Serra, Golden Gate Park",
+  "artist": "Douglas Tilden",
+  "notes": "Untextured: bronze (green-black patina in life). Figure ~3.5-4 m on a granite pedestal ~1.5 x 1.5 x 4 m (about.md estimates; Wikipedia 9 m overall). Front -x (face, raised hand and cross seen from -x). Toppled in 2020; the model shows it standing.",
+  "desc": "Douglas Tilden's 1907 bronze of Fra Junipero Serra, arm raised, holding a tall cross, on a granite pedestal on the Music Concourse.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-159fdf01c5-junipero-serra-tilden-music-concourse-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-477a0c127e-junipero-serra-tilden-music-concourse-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-2e67fe3176-junipero-serra-tilden-music-concourse-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3.8
+    },
+    "unitsToMetres": 3.8,
+    "plinth": [
+     1.6,
+     1.6,
+     4.2
+    ],
+    "material": "bronze",
+    "source": "sf_junipero_serra.glb",
+    "reference": "statues_to_model/junipero-serra-golden-gate-park/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7917,
+      "tex": 256,
+      "kB": 113
+     },
+     {
+      "lod": 1,
+      "triangles": 1875,
+      "tex": 256,
+      "kB": 29
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-pagoda": {
+  "name": "Pagoda, Japanese Tea Garden",
+  "artist": null,
+  "notes": "20 m tall, 7.5 m across its lowest tier (16 m still read short — owner, 2026-10-26; the manifest's procedural one was 18). OSM's 8.9 m footprint is the podium. Front set by eye in the game. Packed at the source's full 18k triangles with 1024 px textures (2026-10-26): the owner found the halved pack poor, and the source is the ceiling.",
+  "desc": "The five-tiered vermilion pagoda (1915 Panama-Pacific Exposition), moved into the garden after the fair.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-9d7359e255-pagoda-japanese-tea-garden-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-f996dfbae2-pagoda-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f18188c8ca-pagoda-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-18313af788-pagoda-japanese-tea-garden-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-ae0f7cb28a-pagoda-japanese-tea-garden-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 20
+    },
+    "unitsToMetres": 20.414,
+    "material": "textured",
+    "source": "sf_japanese_garden_pagoda.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 17960,
+      "tex": 1024,
+      "kB": 779
+     },
+     {
+      "lod": 1,
+      "triangles": 6625,
+      "tex": 512,
+      "kB": 350
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "japantown-peace-pagoda": {
+  "name": "Peace Pagoda, Japantown",
+  "artist": null,
+  "notes": "About 100 ft (30 m). Replaces the procedural one (scratch-1.json). LOD0 is the ORDINARY simplifier, which locks at 170,000 triangles on the scan's UV seams (as the Sutro lion did) — the sloppy one at 0.6% and at 3% both turned its thin concrete tiers into blobs (owner, 2026-10-26: \"something went very wrong in simplification\"); LOD1 sloppy at 1% for the distance.",
+  "desc": "The five-tiered concrete Peace Pagoda (1968, Yoshiro Taniguchi) in Japantown's Peace Plaza, a gift from Osaka.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-984c7f1e82-peace-pagoda-japantown-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-f333f533df-peace-pagoda-japantown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-cae1deb36d-peace-pagoda-japantown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-b66f6b4028-peace-pagoda-japantown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-95617d2770-peace-pagoda-japantown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-d9dc5b9f9e-peace-pagoda-japantown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-aece17ba64-peace-pagoda-japantown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-1d7cfe147a-peace-pagoda-japantown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 30
+    },
+    "unitsToMetres": 30.526,
+    "material": "textured",
+    "source": "sf_japantown_peace_pagoda.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 170602,
+      "tex": 1024,
+      "kB": 5471
+     },
+     {
+      "lod": 1,
+      "triangles": 18392,
+      "tex": 512,
+      "kB": 305
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "de-young-perry-lion": {
+  "name": "Perry's bronze lion, de Young",
+  "artist": "Roland Hinton Perry (1898)",
+  "notes": "Textured (dark green bronze). Seated lion on its own rock base; height 1.4 m is a guess (no source gives it). Front +x: the head and open mouth face +x in the +z and -z views. LOD1 over budget: the simplifier stops at ~8 200 triangles (375 kB) whatever the ratio or error (UV seams).",
+  "desc": "Seated bronze lion on a rock, by the de Young Museum in Golden Gate Park.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7006380a6c-lion-perry-de-young-golden-gate-park-music-concourse-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-73ea222af9-lion-perry-de-young-golden-gate-park-music-concourse-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-c990dcc42e-lion-perry-de-young-golden-gate-park-music-concourse-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-7305f09e93-lion-perry-de-young-golden-gate-park-music-concourse-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-c2f144e140-lion-perry-de-young-golden-gate-park-music-concourse-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-a8fa74e94d-lion-perry-de-young-golden-gate-park-music-concourse-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.4
+    },
+    "unitsToMetres": 1.4,
+    "material": "textured",
+    "source": "sf_de_young_lion.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8223,
+      "tex": 512,
+      "kB": 487
+     },
+     {
+      "lod": 1,
+      "triangles": 1790,
+      "tex": 256,
+      "kB": 76
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "philo-farnsworth": {
+  "name": "Philo T. Farnsworth, Presidio",
+  "artist": "",
+  "notes": "Untextured: bronze. Life-size figure with its own low base, ~2.1 m. Front -x.",
+  "desc": "Bronze Farnsworth, inventor of television, Letterman Digital Arts Center.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-a57208c738-farnsworth-television-presidio-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8b3b75a965-farnsworth-television-presidio-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-83e7b7f2fb-farnsworth-television-presidio-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.1
+    },
+    "unitsToMetres": 2.1,
+    "material": "bronze",
+    "source": "sf_philo_t_farnsworth.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7938,
+      "tex": 256,
+      "kB": 120
+     },
+     {
+      "lod": 1,
+      "triangles": 1886,
+      "tex": 256,
+      "kB": 34
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "pioneer-mother": {
+  "name": "Pioneer Mother, Golden Gate Park",
+  "artist": "Charles Grafly",
+  "notes": "Untextured: bronze. The model has the small stepped bronze top (~3 m figure, 3.3 m with it); the tall red-brown stone base with the ship relief (about 3.3 m of the ~7.9 m total) is the plinth. Face seen from -x.",
+  "desc": "Bronze mother with two children, arm outstretched, on the stepped top of Grafly's 1915 monument (moved to Golden Gate Park in 1940).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e4081646aa-pioneer-mother-grafly-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-fc7e869346-pioneer-mother-grafly-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-01c78d7cdc-pioneer-mother-grafly-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3.3
+    },
+    "unitsToMetres": 3.3,
+    "plinth": [
+     2.6,
+     1.9,
+     3.3
+    ],
+    "material": "bronze",
+    "source": "pioneer_mother_bronze.glb",
+    "reference": "statues_to_model/pioneer-mother/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 11454,
+      "tex": 256,
+      "kB": 158
+     },
+     {
+      "lod": 1,
+      "triangles": 2860,
+      "tex": 256,
+      "kB": 40
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "georgia-okeeffe": {
+  "name": "Portrait of Georgia O'Keeffe (Marisol)",
+  "artist": "Marisol Escobar",
+  "notes": "Textured scan. Height not found in sources: 1.8 m is a guess for the figure on its low pedestal (the model's irregular base slab is part of the scan). Front -x: the face and both dogs face the viewer from -x (preview).",
+  "desc": "Marisol's 1982 bronze Portrait of Georgia O'Keeffe: a blocky bust-on-pedestal figure with her two chow dogs, in Sydney G. Walton Square.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f800350648-georgia-o-keeffe-marisol-walton-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-3188563c53-georgia-o-keeffe-marisol-walton-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-3610b97a90-georgia-o-keeffe-marisol-walton-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.8
+    },
+    "unitsToMetres": 2.25,
+    "material": "textured",
+    "source": "sf_georgia_okeefe.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7955,
+      "tex": 512,
+      "kB": 239
+     },
+     {
+      "lod": 1,
+      "triangles": 2111,
+      "tex": 256,
+      "kB": 78
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "puddle-jumpers": {
+  "name": "Puddle Jumpers, Transamerica Redwood Park",
+  "artist": "Unconfirmed",
+  "notes": "Untextured: bronze. Chain of five, ~3.2 m long (children ~1.1 m, the leader leaping); no base. Leader (arm flung out) is at -z, so the group runs toward -z.",
+  "desc": "Five bronze children running and leaping in a chain through a puddle, Transamerica Redwood Park.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e4b2409328-puddle-jumpers-redwood-park-transamerica-children-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-9e15bd9d4c-puddle-jumpers-redwood-park-transamerica-children-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-9d56028546-puddle-jumpers-redwood-park-transamerica-children-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-z",
+    "scale": {
+     "axis": "z",
+     "metres": 3.2
+    },
+    "unitsToMetres": 3.2,
+    "material": "bronze",
+    "source": "puddle_jumpers.glb",
+    "reference": "statues_to_model/puddle-jumpers/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 11368,
+      "tex": 256,
+      "kB": 156
+     },
+     {
+      "lod": 1,
+      "triangles": 2838,
+      "tex": 256,
+      "kB": 40
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "queen-mary-2": {
+  "name": "Queen Mary 2 (ocean liner)",
+  "artist": null,
+  "notes": "345 m. For later placement.",
+  "desc": "The Cunard liner, a Pier 27 caller.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-d902e9661c-queen-mary-2-ocean-liner-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-e4a66ae2cd-queen-mary-2-ocean-liner-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-73d0b15fd7-queen-mary-2-ocean-liner-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "+x",
+    "scale": {
+     "axis": "x",
+     "metres": 345
+    },
+    "unitsToMetres": 345,
+    "draft": 10,
+    "material": "textured",
+    "source": "ship_queen_mary_2.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 9524,
+      "tex": 512,
+      "kB": 271
+     },
+     {
+      "lod": 1,
+      "triangles": 2864,
+      "tex": 256,
+      "kB": 101
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "stevenson-galleon": {
+  "name": "Robert Louis Stevenson Memorial galleon, Portsmouth Square",
+  "artist": "Bruce Porter and Willis Polk (1897)",
+  "notes": "Textured. The model is only the ship and its carved base (the granite shaft, ~10 ft, is drawn by the procedural stevensonMemorial), so it is attached on top of that shaft. Ship long axis is z with the bowsprit at +z (front). 1.1 m overall height is a guess (no source gives it): the procedural stand-in's galleon is ~1 m long. A monument finial, not a boat: it floats on nothing.",
+  "desc": "The bronze galleon with sails set on its carved wave base, the finial of the Robert Louis Stevenson Memorial in Portsmouth Square.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-0fd75c1501-stevenson-hispaniola-galleon-portsmouth-square-memorial-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8b44f46129-stevenson-hispaniola-galleon-portsmouth-square-memorial-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-1913c2aec1-stevenson-hispaniola-galleon-portsmouth-square-memorial-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.1
+    },
+    "unitsToMetres": 1.258,
+    "material": "textured",
+    "source": "robert_louis_stevenson_memorial.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7915,
+      "tex": 512,
+      "kB": 243
+     },
+     {
+      "lod": 1,
+      "triangles": 1995,
+      "tex": 256,
+      "kB": 83
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "roman-gladiator": {
+  "name": "Roman Gladiator, Golden Gate Park",
+  "artist": "Georges Geefs (1881)",
+  "notes": "Textured; the model carries its own pedestal (about 40% of the height). about.md: ~2.5 m bronze figure on a stone pedestal; with the pedestal as drawn (photo 1-front.jpg: figure about 60% of the whole) that is ~4.2 m overall. Front +z: the sword-arm and outstretched arm point to +z and the cloak streams to -z; the plaque is on the +z face.",
+  "desc": "Bronze gladiator with a raised short sword and flowing cloak, on a granite pedestal with a bronze plaque, beside the de Young Museum (the 1894 Midwinter Fair commemoration).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-1e781e0c56-roman-gladiator-geefs-de-young-golden-gate-park-midwinter-fair-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-f11204dca7-roman-gladiator-geefs-de-young-golden-gate-park-midwinter-fair-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-3fde452c1a-roman-gladiator-geefs-de-young-golden-gate-park-midwinter-fair-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 4.2
+    },
+    "unitsToMetres": 4.2,
+    "material": "textured",
+    "source": "roman_gladiator.glb",
+    "reference": "statues_to_model/roman-gladiator/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7931,
+      "tex": 512,
+      "kB": 220
+     },
+     {
+      "lod": 1,
+      "triangles": 1887,
+      "tex": 256,
+      "kB": 66
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "asawa-mermaid-fountain": {
+  "name": "Ruth Asawa's Andrea fountain figures, Ghirardelli Square",
+  "artist": "Ruth Asawa",
+  "notes": "Untextured: bronze. The model is the figures only, no basin, 1.0 x 1.0 units wide. OSM's pool (way 939539789) is 5.2 m across, so 1 unit = 5 m and the height is 0.39 x 5 = 1.9 m (a seated mermaid then ~1.45 m, about.md says ~1.2). No obvious front; +z chosen.",
+  "desc": "Two bronze mermaids with turtles, frogs and lily pads, from the Andrea fountain (1968).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-32cfbcd2f1-asawa-andrea-fountain-mermaid-ghirardelli-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-694255a5d4-asawa-andrea-fountain-mermaid-ghirardelli-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-eb77de2c6c-asawa-andrea-fountain-mermaid-ghirardelli-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "fountain",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.9
+    },
+    "unitsToMetres": 4.817,
+    "material": "bronze",
+    "source": "asawa_mermaid_fountain.glb",
+    "reference": "statues_to_model/asawa-mermaid-fountain/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14768,
+      "tex": 256,
+      "kB": 203
+     },
+     {
+      "lod": 1,
+      "triangles": 3920,
+      "tex": 256,
+      "kB": 55
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "lou-seal-plaza": {
+  "name": "Seal balancing a ball, Seals Plaza",
+  "artist": "Alfredo Osorio (Seals Plaza sculpture, 1996)",
+  "notes": "Untextured: bronze. The file is named Lou Seal (the Giants mascot); the model is a seal balancing a ball on a split-ring base, which matches the Seals Plaza sculpture outside the ballpark, so it is placed there. Height ~2 m is a guess (no source gives it). Head toward -z.",
+  "desc": "Bronze seal balancing a ball on its nose, on a ring base, in Seals Plaza at Oracle Park's Marina Gate.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e5a44dd635-lou-seal-seals-plaza-oracle-park-giants-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-b4e2d66e87-lou-seal-seals-plaza-oracle-park-giants-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-69075aeba3-lou-seal-seals-plaza-oracle-park-giants-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-z",
+    "scale": {
+     "axis": "y",
+     "metres": 2
+    },
+    "unitsToMetres": 2.947,
+    "material": "bronze",
+    "source": "oracle_park_lou_seal.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7752,
+      "tex": 256,
+      "kB": 117
+     },
+     {
+      "lod": 1,
+      "triangles": 1936,
+      "tex": 256,
+      "kB": 35
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "skygate": {
+  "name": "Skygate, the Embarcadero",
+  "artist": "Roger Barr",
+  "notes": "Untextured; the packer has no steel shader, so plaster (pale grey) stands in for the silver. 26 ft = 7.9 m (OSM description). Symmetric, so front +z. No reference folder.",
+  "desc": "Skygate (1985): a 26 ft silver steel gateway of twisting ribbons on the Embarcadero, dedicated to Eric Hoffer.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-1ac1229123-skygate-roger-barr-eric-hoffer-embarcadero-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-ba79d0b6d1-skygate-roger-barr-eric-hoffer-embarcadero-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-04c4329069-skygate-roger-barr-eric-hoffer-embarcadero-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 7.9
+    },
+    "unitsToMetres": 7.9,
+    "material": "plaster",
+    "source": "sf_skygate_silver.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 11952,
+      "tex": 256,
+      "kB": 168
+     },
+     {
+      "lod": 1,
+      "triangles": 2988,
+      "tex": 256,
+      "kB": 45
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-small-stone-lantern": {
+  "name": "Small stone lantern, Japanese Tea Garden",
+  "artist": null,
+  "notes": "1.3 m estimated. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k.",
+  "desc": "A low, broad stone lantern (yukimi type) by the water.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f9c77ba1b2-stone-lantern-yukimi-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-c2a17a34ea-stone-lantern-yukimi-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a851e13bf5-stone-lantern-yukimi-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-083042d355-stone-lantern-yukimi-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-76b3a9a35e-stone-lantern-yukimi-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 1.3
+    },
+    "unitsToMetres": 1.386,
+    "material": "textured",
+    "source": "sf_japanese_garden_small_stone_lantern.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 80679,
+      "tex": 512,
+      "kB": 1271
+     },
+     {
+      "lod": 1,
+      "triangles": 20344,
+      "tex": 256,
+      "kB": 325
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "presidio-spanish-cannon": {
+  "name": "Spanish bronze cannon, Presidio",
+  "artist": "Cast in Peru, 17th century",
+  "notes": "Textured. Barrel ~2.3 m (guess: NPS gives no length); the model has its concrete mounting block. Muzzle toward +z (bore seen from +z).",
+  "desc": "Spanish bronze cannon on a concrete block, as on the Presidio's Main Post (Pershing Square and the Officers' Club).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-fda98375e2-cannon-presidio-spanish-pershing-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-21d4676c6a-cannon-presidio-spanish-pershing-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-d006757aec-cannon-presidio-spanish-pershing-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 2.3
+    },
+    "unitsToMetres": 2.3,
+    "material": "textured",
+    "source": "presidio_spanish_cannon.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7666,
+      "tex": 512,
+      "kB": 239
+     },
+     {
+      "lod": 1,
+      "triangles": 1916,
+      "tex": 256,
+      "kB": 72
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "sphinx-de-young": {
+  "name": "Sphinx, de Young Museum",
+  "artist": "Arthur Putnam",
+  "notes": "Untextured: off-white concrete = plaster. The head faces -x. About 2 m tall including base: 1.6 m sphinx on a low 0.4 m plinth (the model has no base). Place twice (the museum's pair is mirrored).",
+  "desc": "One of a pair of reclining concrete sphinxes (c. 1910) flanking the approach to the de Young Museum, Golden Gate Park.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-b96484f13e-sphinx-de-young-golden-gate-park-putnam-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6b4b588691-sphinx-de-young-golden-gate-park-putnam-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-e72ce07c71-sphinx-de-young-golden-gate-park-putnam-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.6
+    },
+    "unitsToMetres": 2.027,
+    "plinth": [
+     2.8,
+     1.5,
+     0.4
+    ],
+    "material": "plaster",
+    "source": "sf_sphinxes_de_young_museum_whitestone.glb",
+    "reference": "statues_to_model/sphinxes-de-young-museum/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7670,
+      "tex": 256,
+      "kB": 106
+     },
+     {
+      "lod": 1,
+      "triangles": 1916,
+      "tex": 256,
+      "kB": 28
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "goldsworthy-spire": {
+  "name": "Spire (Andy Goldsworthy), Presidio",
+  "artist": "Andy Goldsworthy",
+  "notes": "Textured (charred dark on one side, pale on the other). The file is named golden_gate_park_spire but is the Presidio Spire. OSM height 30.48 m; rotationally near-symmetric, front arbitrary. No plinth: rises from the ground.",
+  "desc": "2008 land-art spire of 37 Monterey cypress trunks lashed in a tapering bundle, about 30 m tall, in the Presidio.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7c349c8b8f-spire-goldsworthy-presidio-cypress-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-485e83c977-spire-goldsworthy-presidio-cypress-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-78c5357c30-spire-goldsworthy-presidio-cypress-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 30.5
+    },
+    "unitsToMetres": 30.5,
+    "material": "textured",
+    "source": "sf_golden_gate_park_spire.glb",
+    "reference": "statues_to_model/goldsworthy-spire/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14986,
+      "tex": 512,
+      "kB": 378
+     },
+     {
+      "lod": 1,
+      "triangles": 3840,
+      "tex": 256,
+      "kB": 122
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "jeremiah-obrien": {
+  "name": "SS Jeremiah O'Brien (1943 Liberty ship)",
+  "artist": null,
+  "notes": "134.6 m (441 ft 6 in); laden draft 8.5 m, as a museum ship riding higher, ~6 m.",
+  "desc": "Liberty ship built 1943 at the New England Shipbuilding Corporation, South Portland, Maine; one of two operational Liberty ships, museum ship in San Francisco.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-dfb6020bf5-jeremiah-obrien-liberty-ship-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-fb7dc1c340-jeremiah-obrien-liberty-ship-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-a6202f5e26-jeremiah-obrien-liberty-ship-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-x",
+    "scale": {
+     "axis": "x",
+     "metres": 134.6
+    },
+    "unitsToMetres": 134.6,
+    "draft": 6,
+    "material": "textured",
+    "source": "ship_ss_jeremiah_obrien.glb",
+    "reference": "items_to_model/ss-jeremiah-obrien/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18995,
+      "tex": 1024,
+      "kB": 594
+     },
+     {
+      "lod": 1,
+      "triangles": 7567,
+      "tex": 512,
+      "kB": 280
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "st-francis-hugging-globe": {
+  "name": "St Francis Hugging the Globe, St Mary's Cathedral",
+  "artist": "Timothy Schmalz",
+  "notes": "Textured bronze. About 2 m overall including its block (brief estimate). The kneeling figure faces +z toward the globe.",
+  "desc": "Bronze St Francis kneeling and embracing the world, on a relief-carved block (unveiled 2026), the plaza of St Mary's Cathedral.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-94f2c56fe2-st-francis-globe-schmalz-mary-s-cathedral-gough-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-8e4563e0ed-st-francis-globe-schmalz-mary-s-cathedral-gough-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-d8651868dd-st-francis-globe-schmalz-mary-s-cathedral-gough-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 2
+    },
+    "unitsToMetres": 2,
+    "material": "textured",
+    "source": "sf_cathedral_st_francis_hugging_globe.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8024,
+      "tex": 512,
+      "kB": 237
+     },
+     {
+      "lod": 1,
+      "triangles": 2054,
+      "tex": 256,
+      "kB": 74
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-stone-lantern": {
+  "name": "Stone lantern, Japanese Tea Garden",
+  "artist": null,
+  "notes": "2.2 m estimated. One model placed many times. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k.",
+  "desc": "A kasuga-type granite lantern, the common one through the garden.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-3a938542c4-stone-lantern-toro-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-54fdc880bf-stone-lantern-toro-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-27ee288687-stone-lantern-toro-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-c61f27f925-stone-lantern-toro-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-73dc0dbe9d-stone-lantern-toro-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 2.2
+    },
+    "unitsToMetres": 2.248,
+    "material": "textured",
+    "source": "sf_japanese_garden_stone_lantern.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 38130,
+      "tex": 512,
+      "kB": 673
+     },
+     {
+      "lod": 1,
+      "triangles": 9500,
+      "tex": 256,
+      "kB": 173
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-stone-pagoda": {
+  "name": "Stone pagoda, Japanese Tea Garden",
+  "artist": null,
+  "notes": "2.8 m estimated. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k.",
+  "desc": "The stone pagoda (\"treasure house\") by the Buddha, where the azaleas bloom.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-5ad956071c-stone-pagoda-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-f4e2d49379-stone-pagoda-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f575b91918-stone-pagoda-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-345dedb632-stone-pagoda-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-6a96c0e78d-stone-pagoda-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 2.8
+    },
+    "unitsToMetres": 2.861,
+    "material": "textured",
+    "source": "sf_japanese_garden_stone_pagoda.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 38162,
+      "tex": 512,
+      "kB": 631
+     },
+     {
+      "lod": 1,
+      "triangles": 9466,
+      "tex": 256,
+      "kB": 158
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "sun-yat-sen": {
+  "name": "Sun Yat-sen, St Mary's Square",
+  "artist": "Beniamino Bufano",
+  "notes": "Textured, with its own pink granite base, so no plinth. About 4-5 m with the pedestal: 4.5 m. Front (hands clasped, medallion) is -x.",
+  "desc": "Bufano's stainless-steel Sun Yat-sen (1937) on its pink granite base, St Mary's Square.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-fb0a0bdcb4-sun-yat-sen-bufano-st-marys-square-chinatown-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-5680be76c0-sun-yat-sen-bufano-st-marys-square-chinatown-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-e1383a28f3-sun-yat-sen-bufano-st-marys-square-chinatown-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 4.5
+    },
+    "unitsToMetres": 4.5,
+    "material": "textured",
+    "source": "sf_sun_yat_sen.glb",
+    "reference": "statues_to_model/sun-yat-sen-statue/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7655,
+      "tex": 512,
+      "kB": 228
+     },
+     {
+      "lod": 1,
+      "triangles": 1913,
+      "tex": 256,
+      "kB": 77
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "sutro-heights-lion": {
+  "name": "Sutro Heights gate lion",
+  "artist": "unattributed (1880s Sutro estate; the present pair are replicas)",
+  "notes": "The file is named sf_chinatown_stone_lion but it is a Western recumbent lion (mane, crossed paws, tail along the flank) matching the Sutro Heights reference photos, not a Chinese shishi: placed at Sutro Heights, not Chinatown. Textured (grey stone, 69 MB, 1.9 M triangles: simplified hard, 512/256 textures). ~1.5 m high incl. the model's own slab (about.md). Front guessed +x (head toward +x/+z in the previews); fixed by bearing in the placement. The ordinary simplifier stops at ~182 000 triangles here (UV seams lock the mesh), so both LODs use `sloppy` (meshopt simplifySloppy).",
+  "desc": "Recumbent stone lion with a full mane and paws stretched forward, on a rough stone slab: one of the pair flanking the entrance to Sutro Heights Park.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7bd31956f3-sutro-heights-lion-point-lobos-gate-lions-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-6ea0e3adca-sutro-heights-lion-point-lobos-gate-lions-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-bf701cdb8b-sutro-heights-lion-point-lobos-gate-lions-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-4d7745ead9-sutro-heights-lion-point-lobos-gate-lions-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-cd7dddef1f-sutro-heights-lion-point-lobos-gate-lions-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.5
+    },
+    "unitsToMetres": 2.206,
+    "material": "textured",
+    "source": "sf_chinatown_stone_lion.glb",
+    "reference": "statues_to_model/sutro-heights-lions/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7597,
+      "tex": 512,
+      "kB": 216
+     },
+     {
+      "lod": 1,
+      "triangles": 1885,
+      "tex": 256,
+      "kB": 63
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "taj-mahal-houseboat": {
+  "name": "Taj Mahal houseboat, Sausalito",
+  "artist": null,
+  "notes": "An easter egg (owner, 2026-10-18). Size estimated (~14 m long on its float); its arched entrance is on -x.",
+  "desc": "A houseboat in the form of a miniature Taj Mahal, Sausalito.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-a5b9f4c34a-taj-mahal-houseboat-sausalito-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-03482e6d91-taj-mahal-houseboat-sausalito-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-8704027fa4-taj-mahal-houseboat-sausalito-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-x",
+    "scale": {
+     "axis": "x",
+     "metres": 14
+    },
+    "unitsToMetres": 14,
+    "draft": 1,
+    "material": "textured",
+    "source": "ship_taj_mahal_houseboat.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 15936,
+      "tex": 1024,
+      "kB": 436
+     },
+     {
+      "lod": 1,
+      "triangles": 6373,
+      "tex": 512,
+      "kB": 208
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-tea-house": {
+  "name": "Tea House, Japanese Tea Garden",
+  "artist": null,
+  "notes": "Scaled to its OSM footprint (8.2 m long) plus eaves. Front provisional. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k. LOD0 with the ordinary simplifier (it may lock on seams near 170k, which is accepted for the one tea house), 1024 px textures; sloppy only for the distance LOD (2026-10-26).",
+  "desc": "The open timber tea house on its deck under a big low grey roof, beside its pond and waterfall.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-3bbc25f44c-tea-house-japanese-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-3db89d1533-tea-house-japanese-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-eb146bc0a0-tea-house-japanese-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-0f215ae0c8-tea-house-japanese-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-8e602b8f4a-tea-house-japanese-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-0e99b7f00a-tea-house-japanese-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-f16d8856f8-tea-house-japanese-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "z",
+     "metres": 9.5
+    },
+    "unitsToMetres": 9.685,
+    "material": "textured",
+    "source": "sf_japanese_garden_tea_house.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 171683,
+      "tex": 1024,
+      "kB": 5461
+     },
+     {
+      "lod": 1,
+      "triangles": 36163,
+      "tex": 512,
+      "kB": 577
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-temple-gate": {
+  "name": "Temple Gate, Japanese Tea Garden",
+  "artist": null,
+  "notes": "6 m, the manifest height. Front provisional. Packed at the source's full 18k triangles with 1024 px textures (2026-10-26): the owner found the halved pack poor, and the source is the ceiling.",
+  "desc": "The orange-painted Temple Gate from the 1915 exposition, grey-green tiled hip roof with gold ridge ornaments, at the top of the hill over the dwarf-tree collection.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-c7d22a1a62-temple-gate-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-a8a26916e5-temple-gate-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-002839bb6d-temple-gate-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-270844e4f0-temple-gate-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-60f20153b7-temple-gate-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "building",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 6
+    },
+    "unitsToMetres": 6.141,
+    "material": "textured",
+    "source": "sf_japanese_garden_temple_gate.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18311,
+      "tex": 1024,
+      "kB": 744
+     },
+     {
+      "lod": 1,
+      "triangles": 6400,
+      "tex": 512,
+      "kB": 314
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "cider-press": {
+  "name": "The Cider Press, Golden Gate Park",
+  "artist": "Thomas Shields Clarke",
+  "notes": "Untextured: bronze. 2.5 m (about.md). The model brings its own stone base. Front +z: the +z view shows the youth's chest and hands on the lever; -z shows his back. 15 000/4 000-triangle budget as a group.",
+  "desc": "Bronze group of a youth hauling on a cider press lever, a boy crouched at its foot (1892).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-e59534b91c-cider-press-golden-gate-park-music-concourse-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-1a6ce5984e-cider-press-golden-gate-park-music-concourse-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-71e5d6b585-cider-press-golden-gate-park-music-concourse-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 2.5
+    },
+    "unitsToMetres": 2.5,
+    "material": "bronze",
+    "source": "apple_cider_press.glb",
+    "reference": "statues_to_model/apple-cider-press/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14526,
+      "tex": 256,
+      "kB": 200
+     },
+     {
+      "lod": 1,
+      "triangles": 3874,
+      "tex": 256,
+      "kB": 54
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "lone-sailor-vista-point": {
+  "name": "The Lone Sailor, Vista Point",
+  "artist": "Stanley Bleifeld (1987; this cast 1995)",
+  "notes": "Textured; the model carries its own red polished granite base (the figure ~2.1 m on a ~0.4 m base: 2.5 m overall). Front -x (face and sea bag toward the camera in the -x view, as in the Commons photos).",
+  "desc": "Bronze US Navy sailor in a peacoat with a sea bag on a bollard, on a red granite plinth: the Lone Sailor replica at Vista Point beside the Golden Gate Bridge.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-750dde90e8-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-e04c29454a-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-9bb473cbae-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-1b33521923-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-72dadd0c73-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-a3a07c2d60-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-0abf39d58d-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-63d20e874e-lone-sailor-vista-point-golden-gate-bridge-navy-memorial-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.5
+    },
+    "unitsToMetres": 2.5,
+    "material": "textured",
+    "source": "lone_sailor.glb",
+    "reference": "statues_to_model/lone-sailor/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 8287,
+      "tex": 512,
+      "kB": 386
+     },
+     {
+      "lod": 1,
+      "triangles": 2788,
+      "tex": 256,
+      "kB": 70
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "ordonez-gun": {
+  "name": "The Ordonez Gun, Presidio",
+  "artist": "",
+  "notes": "Textured. Overall length (muzzle to carriage wheel) ~3.2 m is an estimate; muzzle at -z.",
+  "desc": "Battle-damaged Spanish gun from Subic Bay on its carriage, Pershing Square, Presidio.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-f30b69195b-ordonez-cannon-presidio-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-e1578778b7-ordonez-cannon-presidio-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-4fa81d11e6-ordonez-cannon-presidio-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "-z",
+    "scale": {
+     "axis": "z",
+     "metres": 3.2
+    },
+    "unitsToMetres": 3.2,
+    "material": "textured",
+    "source": "sf_ordonez_gun.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7568,
+      "tex": 512,
+      "kB": 250
+     },
+     {
+      "lod": 1,
+      "triangles": 2424,
+      "tex": 256,
+      "kB": 103
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "thomas-starr-king": {
+  "name": "Thomas Starr King, Golden Gate Park",
+  "artist": "Daniel Chester French",
+  "notes": "Untextured: bronze. About 2.5 m figure plus a thin slab base = 2.7 m, on a red granite pedestal about 2.4 m (the model has no pedestal). Front (face and papers) is -x.",
+  "desc": "Bronze Thomas Starr King (1892) in his frock coat holding back a cloak, on a red granite pedestal.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-64e41a969d-thomas-starr-king-daniel-chester-french-golden-gate-park-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-088a721f0f-thomas-starr-king-daniel-chester-french-golden-gate-park-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-53ef31a0f3-thomas-starr-king-daniel-chester-french-golden-gate-park-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.7
+    },
+    "unitsToMetres": 2.7,
+    "plinth": [
+     2.2,
+     2.4,
+     2.4
+    ],
+    "material": "bronze",
+    "source": "sf_thomas_starr_king.glb",
+    "reference": "statues_to_model/thomas-starr-king/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7973,
+      "tex": 256,
+      "kB": 114
+     },
+     {
+      "lod": 1,
+      "triangles": 1990,
+      "tex": 256,
+      "kB": 31
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "time-signature": {
+  "name": "Time Signature, Foundry Square",
+  "artist": "Richard Deutsch",
+  "notes": "Textured (grey steel). 48 ft (14.6 m) per the artist's site. An abstract stack with no real front; +z chosen. Big-monument LOD budget.",
+  "desc": "Five stacked, curved stainless-steel vessels (2008), 48 ft tall, in front of 400 Howard Street, Foundry Square.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-25eac48cbb-time-signature-foundry-square-deutsch-howard-street-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-2e1b2fcf39-time-signature-foundry-square-deutsch-howard-street-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-bb47ff7826-time-signature-foundry-square-deutsch-howard-street-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 14.6
+    },
+    "unitsToMetres": 14.6,
+    "material": "textured",
+    "source": "sf_time_signature.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14772,
+      "tex": 512,
+      "kB": 338
+     },
+     {
+      "lod": 1,
+      "triangles": 3938,
+      "tex": 256,
+      "kB": 120
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "tea-garden-tsukubai": {
+  "name": "Tsukubai, Japanese Tea Garden",
+  "artist": null,
+  "notes": "1.8 m long, estimated. Sloppy at 1.5–3% (2026-10-26): 0.6% was \"too aggressive\" (owner) — the scan is 1.9 M triangles, so that is still 30–60 k.",
+  "desc": "The boat-shaped stone water basin east of the gift shop, a carved turtle inside.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-78e5316484-tsukubai-water-basin-japanese-tea-garden-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-096eb72bb9-tsukubai-water-basin-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-857bd396ce-tsukubai-water-basin-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-df24672242-tsukubai-water-basin-japanese-tea-garden-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-4e9e4dc9c4-tsukubai-water-basin-japanese-tea-garden-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "x",
+     "metres": 1.8
+    },
+    "unitsToMetres": 1.838,
+    "material": "textured",
+    "source": "sf_japanese_garden_tsukubai.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 31253,
+      "tex": 512,
+      "kB": 563
+     },
+     {
+      "lod": 1,
+      "triangles": 7761,
+      "tex": 256,
+      "kB": 143
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "pampanito": {
+  "name": "USS Pampanito (1943 submarine)",
+  "artist": null,
+  "notes": "95 m (311 ft 6 in); surfaced draft ~4.6 m; the red bottom is below the waterline. Tripo made her 0.43 units tall to 1.0 long: 41 m at 95 m, against ~17-19 m keel to the top of the periscope shears; squashed in y by 0.47.",
+  "desc": "Balao-class fleet submarine launched 1943 at Portsmouth Navy Yard; museum ship at Pier 45, Fisherman's Wharf.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-710132291b-pampanito-submarine-pier-45-maritime-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-0a8637d5bd-pampanito-submarine-pier-45-maritime-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-fc959a566c-pampanito-submarine-pier-45-maritime-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "ship",
+    "front": "-x",
+    "scale": {
+     "axis": "x",
+     "metres": 95
+    },
+    "unitsToMetres": 95,
+    "draft": 4.5,
+    "material": "textured",
+    "source": "ship_uss_pampanito_submarine.glb",
+    "squash": {
+     "axis": "y",
+     "factor": 0.47
+    },
+    "reference": "items_to_model/uss-pampanito/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 18169,
+      "tex": 1024,
+      "kB": 865
+     },
+     {
+      "lod": 1,
+      "triangles": 11352,
+      "tex": 512,
+      "kB": 564
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "pardo-van-ness-lighting": {
+  "name": "Van Ness Lighting Sculpture, Jorge Pardo",
+  "artist": "Jorge Pardo",
+  "notes": "Textured. Tallest pole 20 ft = 6.1 m (SF Arts Commission); a row ~8.4 m long along z.",
+  "desc": "Thirteen poles topped by coloured spheres, tallest ~20 ft; two sets on Van Ness Avenue.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7fd362fbf6-pardo-van-ness-lighting-sculpture-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-b324bfb81d-pardo-van-ness-lighting-sculpture-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-ce343a82c5-pardo-van-ness-lighting-sculpture-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "object",
+    "front": "+z",
+    "scale": {
+     "axis": "y",
+     "metres": 6.1
+    },
+    "unitsToMetres": 8.336,
+    "material": "textured",
+    "source": "sf_pardo_van_ness.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14662,
+      "tex": 512,
+      "kB": 378
+     },
+     {
+      "lod": 1,
+      "triangles": 3948,
+      "tex": 256,
+      "kB": 145
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "venus-trinity": {
+  "name": "Venus, Trinity Place",
+  "artist": "Lawrence Argent",
+  "notes": "Textured dark steel. OSM height 28 m; press says 92 ft. Front taken as the side that shows the shoulders (-x), by judgement.",
+  "desc": "92 ft (28 m) stainless-steel Venus, a twisting modern take on the Venus de Milo, in the piazza of Trinity Place, 8th and Market (2016).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-b5dc4af931-venus-trinity-place-argent-market-street-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-c3444ea482-venus-trinity-place-argent-market-street-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-5a447f7d88-venus-trinity-place-argent-market-street-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-f843557023-venus-trinity-place-argent-market-street-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 28
+    },
+    "unitsToMetres": 28,
+    "material": "textured",
+    "source": "sf_venus.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 13142,
+      "tex": 512,
+      "kB": 400
+     },
+     {
+      "lod": 1,
+      "triangles": 3866,
+      "tex": 256,
+      "kB": 132
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "verdi-monument": {
+  "name": "Verdi Monument, Music Concourse",
+  "artist": "Orazio Grossoni",
+  "notes": "Textured. about.md: roughly 5 m total; the model includes its stepped granite platform, so no plinth. Front (bust and bronze group) is -x.",
+  "desc": "Gilded bronze bust of Giuseppe Verdi on a granite pylon with a bronze allegorical group, on a stepped platform (1914), Golden Gate Park.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-1eb1674b6e-verdi-music-concourse-golden-gate-park-grossoni-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-bef635ccb3-verdi-music-concourse-golden-gate-park-grossoni-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-558e91d9f9-verdi-music-concourse-golden-gate-park-grossoni-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 5
+    },
+    "unitsToMetres": 5,
+    "material": "textured",
+    "source": "sf_verdi.glb",
+    "reference": "statues_to_model/verdi-monument-golden-gate-park/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14846,
+      "tex": 512,
+      "kB": 344
+     },
+     {
+      "lod": 1,
+      "triangles": 3842,
+      "tex": 256,
+      "kB": 115
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "dewey-victory": {
+  "name": "Victory, Dewey Monument",
+  "artist": "Robert Ingersoll Aitken",
+  "notes": "Untextured: shade as copperoxide (named in the file). Scaled from the owner's photograph (2026-10-18): figure with globe ~2.45 x the shaft's diameter under the capital, which Wikipedia gives as 5 ft (1.5 m): ~3.8 m — a 9 ft figure (Wikipedia) plus the globe; the marker's 'twelve foot' would be the figure with her raised trident. On the 85 ft column (cityengine draws it).",
+  "desc": "Bronze Victory with trident and wreath on a globe atop the Dewey Monument's column, Union Square (1903).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-03d796876d-dewey-monument-victory-union-square-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-99c7058f23-dewey-monument-victory-union-square-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-eeb62d6057-dewey-monument-victory-union-square-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 3.8
+    },
+    "unitsToMetres": 3.8,
+    "material": "copperoxide",
+    "source": "dewey_monument_victory_copperoxide.glb",
+    "reference": "statues_to_model/dewey-monument-victory/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19002,
+      "tex": 256,
+      "kB": 261
+     },
+     {
+      "lod": 1,
+      "triangles": 6650,
+      "tex": 256,
+      "kB": 92
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "volunteer-firemen": {
+  "name": "Volunteer Firemen Memorial, Washington Square",
+  "artist": "Haig Patigian",
+  "notes": "Untextured: copperoxide (green-patinated bronze, per the Commons photo). About 3 m group on its low bronze base; the model has no stone pedestal, so a 1.5 m plinth. Front (the pointing fireman) is -x.",
+  "desc": "Bronze group of three volunteer firemen, one pointing aloft, one carrying a rescued woman (1933), on a round stone pedestal in Washington Square.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-52fee56f0a-firemen-volunteer-fire-department-washington-square-patigian-coit-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-9d82613ba0-firemen-volunteer-fire-department-washington-square-patigian-coit-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-2d92b619da-firemen-volunteer-fire-department-washington-square-patigian-coit-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.9
+    },
+    "unitsToMetres": 2.9,
+    "plinth": [
+     2.4,
+     2.4,
+     1.5
+    ],
+    "material": "copperoxide",
+    "source": "sf_volunteer_firemen_copperoxide.glb",
+    "reference": "statues_to_model/volunteer-firemen-memorial/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 15136,
+      "tex": 256,
+      "kB": 208
+     },
+     {
+      "lod": 1,
+      "triangles": 3784,
+      "tex": 256,
+      "kB": 53
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "wave-heart": {
+  "name": "Wave Heart, Ocean Beach",
+  "artist": "Wesley Skinner",
+  "notes": "Textured (dark wood/bronze). No source for its size found: sized 1.4 m tall (about 2 m wide), like the 5 ft Hearts in SF pieces. Flat form: faces +x/-x identically; +x chosen.",
+  "desc": "Heart-shaped sculpture of two sweeping wave forms (2025), Ocean Beach.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-7db859a52e-wave-heart-ocean-beach-skinner-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-4fc0c7ad5a-wave-heart-ocean-beach-skinner-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-463be2faae-wave-heart-ocean-beach-skinner-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "+x",
+    "scale": {
+     "axis": "y",
+     "metres": 1.4
+    },
+    "unitsToMetres": 2.033,
+    "material": "textured",
+    "source": "sf_wave_heart.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7850,
+      "tex": 512,
+      "kB": 217
+     },
+     {
+      "lod": 1,
+      "triangles": 2008,
+      "tex": 256,
+      "kB": 69
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "mckinley-memorial": {
+  "name": "William McKinley Memorial, the Panhandle",
+  "artist": "Robert Ingersoll Aitken",
+  "notes": "Textured. The model brings its round steps and pedestal; ~9 m overall (OSM statue 3.05 m; the procedural stand-in is ~11 m). Front -x (the in-place render showed her back at +x).",
+  "desc": "Victory with sword and palm on a granite pedestal, on round steps (1904), the Panhandle.",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-dabc726ba6-mckinley-panhandle-victory-aitken-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-706c147b2b-mckinley-panhandle-victory-aitken-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-e8fab4adce-mckinley-panhandle-victory-aitken-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 9
+    },
+    "unitsToMetres": 10.608,
+    "material": "textured",
+    "source": "sf_mckinley_monument.glb",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 14856,
+      "tex": 512,
+      "kB": 356
+     },
+     {
+      "lod": 1,
+      "triangles": 3896,
+      "tex": 256,
+      "kB": 129
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "willie-mays": {
+  "name": "Willie Mays, Oracle Park",
+  "artist": "William Behrends",
+  "notes": "Untextured: bronze. The model has its own thin base; on a granite pedestal ~1.5 m (drawn by the renderer).",
+  "desc": "Bronze Willie Mays at the swing, Willie Mays Plaza, Oracle Park (2000).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-4691c237bd-willie-mays-oracle-park-giants-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-084907855d-willie-mays-oracle-park-giants-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-6251ccd199-willie-mays-oracle-park-giants-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "statue",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.9
+    },
+    "unitsToMetres": 2.9,
+    "plinth": [
+     3.2,
+     3.2,
+     1.5
+    ],
+    "material": "bronze",
+    "source": "sf_willie_mays.glb",
+    "reference": "statues_to_model/willie-mays-statue/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 19186,
+      "tex": 256,
+      "kB": 270
+     },
+     {
+      "lod": 1,
+      "triangles": 6714,
+      "tex": 256,
+      "kB": 99
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "yoda-fountain": {
+  "name": "Yoda Fountain, Letterman Digital Arts Center",
+  "artist": "Lawrence Noble",
+  "notes": "Textured. Overall 2.5 m, matching the procedural fountain (presidio.json). The model is the pedestal and Yoda; Yoda faces -x.",
+  "desc": "Bronze Yoda on a faceted stone pedestal, Letterman Digital Arts Center, Presidio (2005).",
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-d84ef9fb38-yoda-fountain-letterman-lucasfilm-presidio-source.glb",
+    null,
+    [
+     "source"
+    ]
+   ],
+   [
+    "asset-2761d4d6c1-yoda-fountain-letterman-lucasfilm-presidio-lod0.glb",
+    null,
+    [
+     "lod0"
+    ]
+   ],
+   [
+    "asset-630809708f-yoda-fountain-letterman-lucasfilm-presidio-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-7daab0f914-yoda-fountain-letterman-lucasfilm-presidio-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ],
+   [
+    "asset-f3350bc2c6-yoda-fountain-letterman-lucasfilm-presidio-lod1.glb",
+    null,
+    [
+     "lod1"
+    ]
+   ]
+  ],
+  "extra": {
+   "model": {
+    "kind": "fountain",
+    "front": "-x",
+    "scale": {
+     "axis": "y",
+     "metres": 2.5
+    },
+    "unitsToMetres": 2.5,
+    "material": "textured",
+    "source": "sf_yoda_fountain.glb",
+    "reference": "statues_to_model/yoda-fountain/about.md",
+    "lods": [
+     {
+      "lod": 0,
+      "triangles": 7954,
+      "tex": 512,
+      "kB": 280
+     },
+     {
+      "lod": 1,
+      "triangles": 3572,
+      "tex": 256,
+      "kB": 143
+     }
+    ]
+   }
+  },
+  "created": null
+ },
+ "etienne-marcel": {
+  "name": "Étienne Marcel, Hôtel de Ville",
+  "artist": "Antonin Idrac and Laurent Marqueste",
+  "notes": "Tripo output, normalised to about 1 unit tall: scale to the real monument when placing.",
+  "desc": null,
+  "urls": [
+   null
+  ],
+  "files": [
+   [
+    "asset-6faac481bc-etienne-marcel-hotel-de-ville-equestrian-tripo.glb",
+    null,
+    [
+     "tripo"
+    ]
+   ],
+   [
+    "asset-c65a87251f-etienne-marcel-hotel-de-ville-equestrian-game.glb",
+    null,
+    [
+     "game"
+    ]
+   ]
+  ],
+  "extra": {
+   "streetrunner": {
+    "source": "streetrunner - etienne marcel.glb",
+    "packed": "public/models/paris/etienne-marcel.glb"
+   }
+  },
+  "created": "2026-09-22"
+ }
+}

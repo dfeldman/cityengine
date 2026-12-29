@@ -1,0 +1,316 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-shop-rooms",
+  "description": "Rooms behind shop windows, rendered from our own models: colours in three layers, depth, smaller sheets for phones and the browser",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "shop-interiors",
+    "license": "LicenseRef-CityEngine",
+    "type": "2d",
+    "subtype": "texture"
+  },
+  "assets": [
+    {
+      "id": "rooms-french-depth",
+      "name": "Shop rooms, french depth",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-166e9ddbc5-rooms-french-depth.webp",
+          "hash": "166e9ddbc50f2f8275dc259a92e28d3e78348ac56f9a0b81da77fa01438b4b8c",
+          "size": 1507810,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french-depth.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-french-m-depth",
+      "name": "Shop rooms, french m depth",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-eac21c23b0-rooms-french-m-depth.webp",
+          "hash": "eac21c23b023bf659d75e09d27bfec9c34376189abc884906a900af4f6343353",
+          "size": 451808,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french-m-depth.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-french-m",
+      "name": "Shop rooms, french m",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f21eeede98-rooms-french-m.webp",
+          "hash": "f21eeede984462fe1c18877a27ce8239d5e916801848efaecb98a61cd851e434",
+          "size": 3089448,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french-m.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-french-web-s",
+      "name": "Shop rooms, french web s",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0). How this sheet was made is not noted.",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-125d93cf92-rooms-french-web-s.webp",
+          "hash": "125d93cf924af99b9fb407bcb3cdafdf36bb5bdd4320f15ee3a9288dca9a4537",
+          "size": 282046,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french-web-s.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-french-web",
+      "name": "Shop rooms, french web",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0). How this sheet was made is not noted.",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-cceed72d7d-rooms-french-web.webp",
+          "hash": "cceed72d7d7fceabf9da9350e705b652a4c405d47dcede5dd1d7f5dc812c40da",
+          "size": 768136,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french-web.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-french",
+      "name": "Shop rooms, french",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-739261d848-rooms-french.webp",
+          "hash": "739261d848b9fa21264200b19b847be853223dd1624e88c1dbec37ab51c07c53",
+          "size": 13399588,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/french.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american-depth",
+      "name": "Shop rooms, american depth",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-23e8802e0d-rooms-american-depth.webp",
+          "hash": "23e8802e0d286b8314ae77e8cebe397463f6d726c9ce1d8c1d3806920d0f9ad5",
+          "size": 1599428,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american-depth.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american-m-depth",
+      "name": "Shop rooms, american m depth",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b2d6176c82-rooms-american-m-depth.webp",
+          "hash": "b2d6176c82606650f6ccae60f9b583e392407176b1e733f6718e952552e03a8c",
+          "size": 447122,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american-m-depth.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american-m",
+      "name": "Shop rooms, american m",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-207a80e5d7-rooms-american-m.webp",
+          "hash": "207a80e5d78b94ea8e943777e8adef9e2a2463132dd9f8171165d62342af274e",
+          "size": 3017650,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american-m.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american-web-s",
+      "name": "Shop rooms, american web s",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0). How this sheet was made is not noted.",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-facd20b546-rooms-american-web-s.webp",
+          "hash": "facd20b546299de69d0627e65d0f700de2f3a4bdd6afab80bffa1dbd6fe60868",
+          "size": 268050,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american-web-s.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american-web",
+      "name": "Shop rooms, american web",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0). How this sheet was made is not noted.",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f2d88125d3-rooms-american-web.webp",
+          "hash": "f2d88125d3951aae5079de3e4d6fa73b1a98da67eb85741202c0e009d402b44a",
+          "size": 726170,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american-web.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "rooms-american",
+      "name": "Shop rooms, american",
+      "creationDate": "2026-12-29",
+      "notes": "Blender Cycles (5.2 in the last rounds). The renders behind the sheets are not on this Mac; some surfaces are ambientCG scans (CC0).",
+      "generator": {
+        "script": "tools/shop-interiors/make.sh, pack.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b8855c4316-rooms-american.webp",
+          "hash": "b8855c43162080fbbd8f548bac0d33dc49f8503f87e73830589a6ed449be8d0b",
+          "size": 14614496,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/shop-interiors/american.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-cast-before",
+  "what": "The dressed people before each round of mending: cast-before.bin (before the clothes were mended), cast-before-hands.bin (before the sleeves were drawn back).",
+  "maker": "CityEngine; outfits by Style3D CG, motion by Mason, Starke and Komura, bodies by the MakeHuman community",
+  "license": "CC-BY-4.0",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "039de9aa03eb5c6a6ade295d9051a203a973da524a25aaf9535fa181ce9c5102",
+      "files": 2,
+      "bytes": 35700611,
+      "note": "What the sources ask for is in port/assets/credits/credits.html."
+    }
+  },
+  "use": "2026-12-23"
+}

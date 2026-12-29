@@ -1,0 +1,4 @@
+san-francisco settle=1
+{'columns': 46, 'kiosks': 25, 'bad': 0}
+paris-centre settle=1
+{'kiosks': 567, 'bad': 4, 'paris shelter': 2, 'tree': 1, 'lantern': 1, 'columns': 0}

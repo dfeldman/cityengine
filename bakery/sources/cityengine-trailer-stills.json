@@ -1,0 +1,17 @@
+{
+  "name": "cityengine-trailer-stills",
+  "what": "Eight stills of the game from which bakery/workshop/trailer/pics.py made splash pictures and og.jpg.",
+  "maker": "CityEngine",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-25": {
+      "accessed": "2026-12-25",
+      "tree": "c9e2d9af984622c8a788f13cfb4528d76690cbf82f3a4181bc4fdf63c4e94ab0",
+      "files": 8,
+      "bytes": 6153362
+    }
+  },
+  "use": "2026-12-25"
+}

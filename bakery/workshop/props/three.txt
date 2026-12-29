@@ -1,0 +1,29 @@
+san-francisco open after 476 s
+build/live/props/now/san-francisco-v1.jpg 1 views 45.7 s
+build/live/props/now/san-francisco-v2.jpg 1 views 101.7 s
+build/live/props/now/san-francisco-v3.jpg 1 views 41.6 s
+build/live/props/now/san-francisco-v4.jpg 1 views 73.4 s
+build/live/props/now/san-francisco-v5.jpg 1 views 49.3 s
+build/live/props/now/san-francisco-c1.jpg 1 views 36.2 s
+build/live/props/now/san-francisco-c2.jpg 1 views 48.0 s
+build/live/props/now/san-francisco-c3.jpg 1 views 4.0 s
+build/live/props/now/san-francisco-c4.jpg 1 views 25.4 s
+build/live/props/now/san-francisco-c5.jpg 1 views 37.7 s
+build/live/props/now/san-francisco-c6.jpg 1 views 123.7 s
+closed
+the build failed
+baked 664 shaders, 0 failed
+open games: none; say --at=NAME
+open games: none; say --at=NAME
+open games: none; say --at=NAME
+open games: none; say --at=NAME
+open games: none; say --at=NAME
+paris-centre open after 18 s
+build/live/props/now/low-GP_NOPROPS=0.jpg 1 views 29.3 s
+LOW GP_NOPROPS=0 
+closed
+paris-centre open after 17 s
+build/live/props/now/low-GP_NOPROPS=1.jpg 1 views 29.6 s
+LOW GP_NOPROPS=1 
+closed
+ALLDONE

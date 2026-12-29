@@ -1,0 +1,95 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-sound-banks",
+  "description": "The three sound banks the game loads, packed from the clips of index cityengine-sounds",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "sound",
+    "license": "CC0-1.0 AND CC-BY-4.0 AND CC-BY-3.0",
+    "attribution": "Every clip and its maker: data/sound/CREDITS.md",
+    "type": "audio",
+    "subtype": "soundeffect"
+  },
+  "assets": [
+    {
+      "id": "bank-shared",
+      "name": "Sound bank, shared",
+      "creationDate": "2026-12-24",
+      "generator": {
+        "script": "port/tools/sound-bank.py",
+        "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a906921ffd-bank-shared.bank",
+          "hash": "a906921ffd5c62436aaddc3e22c53201bb87d948ef42c2af91be7334e96f4f21",
+          "size": 4727049,
+          "fileFormat": "bank",
+          "extension": "bank",
+          "isProd": true,
+          "localPath": "public/sound/shared.bank"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "originals": "index cityengine-sounds",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "bank-paris",
+      "name": "Sound bank, paris",
+      "creationDate": "2026-12-24",
+      "generator": {
+        "script": "port/tools/sound-bank.py",
+        "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-978f1a88ac-bank-paris.bank",
+          "hash": "978f1a88ac8a864ee6e71a41b10faed434ec16953580dd1349ff8515e758a997",
+          "size": 1622945,
+          "fileFormat": "bank",
+          "extension": "bank",
+          "isProd": true,
+          "localPath": "public/sound/paris.bank"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "originals": "index cityengine-sounds",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "bank-sf",
+      "name": "Sound bank, sf",
+      "creationDate": "2026-12-24",
+      "generator": {
+        "script": "port/tools/sound-bank.py",
+        "hash": "2578b08e9d8e0c599640baab2b8137cc4fb3e5535077b3dd4f44c28bf2f95a79"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d63d43ef0e-bank-sf.bank",
+          "hash": "d63d43ef0e8d0085d760e093e1637d7e20bc5de4b2dd56a8147e374ad85388c9",
+          "size": 1258510,
+          "fileFormat": "bank",
+          "extension": "bank",
+          "isProd": true,
+          "localPath": "public/sound/sf.bank"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "originals": "index cityengine-sounds",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

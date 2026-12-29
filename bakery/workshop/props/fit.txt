@@ -1,0 +1,40 @@
+114 written
+part-rock-meuliere SIZE part-rock-meuliere [-0.68 -0.71 0. ] [0.68 0.71 0.7 ] 300000
+part-rock-chert SIZE part-rock-chert [-1.17 -1.18 0. ] [1.17 1.17 1. ] 300000
+part-rock-sandstone-pa SIZE part-rock-sandstone-pa [-0.78 -0.84 0. ] [0.78 0.84 1.2 ] 300000
+part-pot-terracotta SIZE part-pot-terracotta [-0.3 -0.3 0. ] [0.3 0.3 0.45] 300000
+part-pot-terracotta-swag SIZE part-pot-terracotta-swag [-0.33 -0.33 0. ] [0.33 0.33 0.6 ] 300000
+part-pot-terracotta-square SIZE part-pot-terracotta-square [-0.22 -0.22 0. ] [0.22 0.22 0.45] 300000
+part-orangery-box SIZE part-orangery-box [-0.54 -0.57 0. ] [0.54 0.57 0.9 ] 300000
+part-barrel-half SIZE part-barrel-half [-0.26 -0.26 0. ] [0.26 0.26 0.45] 300000
+part-urn-castiron-pa SIZE part-urn-castiron-pa [-0.28 -0.28 0. ] [0.28 0.28 0.7 ] 300000
+part-urn-lionhead SIZE part-urn-lionhead [-0.51 -0.39 0. ] [0.51 0.39 0.8 ] 300000
+part-urn-medicis SIZE part-urn-medicis [-0.36 -0.36 0. ] [0.36 0.36 0.75] 300000
+part-urn-castiron-sf SIZE part-urn-castiron-sf [-0.38 -0.38 0. ] [0.38 0.38 0.8 ] 300000
+part-trough-stone SIZE part-trough-stone [-0.72 -0.71 0. ] [0.72 0.71 0.45] 300000
+part-pot-glaze-dragon SIZE part-pot-glaze-dragon [-0.22 -0.22 0. ] [0.22 0.22 0.7 ] 300000
+part-pot-glaze-blue SIZE part-pot-glaze-blue [-0.36 -0.36 0. ] [0.36 0.36 0.5 ] 300000
+part-pot-concrete-round SIZE part-pot-concrete-round [-0.79 -0.8 0. ] [0.79 0.79 0.6 ] 300000
+part-jar-oil SIZE part-jar-oil [-0.27 -0.27 0. ] [0.27 0.27 0.9 ] 300000
+part-sundial SIZE part-sundial [-0.28 -0.28 0. ] [0.28 0.28 1.05] 300000
+part-birdbath SIZE part-birdbath [-0.54 -0.54 0. ] [0.54 0.54 0.85] 300000
+part-birdbath-castiron SIZE part-birdbath-castiron [-0.51 -0.51 0. ] [0.51 0.5 0.7 ] 300000
+part-bench-log SIZE part-bench-log [-0.89 -0.33 0. ] [0.89 0.32 0.5 ] 288868
+part-bench-stone SIZE part-bench-stone [-0.7 -0.29 0. ] [0.7 0.29 0.45] 300000
+part-statue-hare SIZE part-statue-hare [-0.1 -0.16 0. ] [0.1 0.17 0.5 ] 300000
+part-statue-heron SIZE part-statue-heron [-0.26 -0.23 0. ] [0.26 0.23 1.1 ] 300000
+part-tortoise SIZE part-tortoise [-0.21 -0.36 0. ] [0.21 0.35 0.3 ] 300000
+part-statue-frog SIZE part-statue-frog [-0.14 -0.16 0. ] [0.14 0.16 0.25] 300000
+part-statue-snail SIZE part-statue-snail [-0.25 -0.13 0. ] [0.25 0.13 0.35] 300000
+part-statue-sealion SIZE part-statue-sealion [-0.23 -0.35 0. ] [0.23 0.35 0.8 ] 300000
+part-statue-bear SIZE part-statue-bear [-0.36 -0.43 0. ] [0.36 0.43 1. ] 298356
+part-statue-stag-lying SIZE part-statue-stag-lying [-0.57 -0.48 0. ] [0.57 0.48 0.7 ] 300000
+part-lantern-post SIZE part-lantern-post [-0.27 -0.27 0. ] [0.27 0.27 1. ] 300000
+part-lantern-stone SIZE part-lantern-stone [-0.41 -0.41 0. ] [0.41 0.41 1.4 ] 300000
+part-drinking-fountain-pa SIZE part-drinking-fountain-pa [-0.22 -0.22 0. ] [0.22 0.22 1.3 ] 182000
+part-drinking-fountain-sf SIZE part-drinking-fountain-sf [-0.23 -0.23 0. ] [0.23 0.23 1. ] 300000
+part-stump-1 SIZE part-stump-1 [-0.52 -0.51 0. ] [0.52 0.51 0.45] 299178
+part-fountain-bowl-pa SIZE part-fountain-bowl-pa [-0.99 -0.99 0. ] [0.99 0.99 1.6 ] 300000
+part-lamphead-pa SIZE part-lamphead-pa [-0.2 -0.2 0. ] [0.2 0.2 0.85] 300000
+part-lamphead-sf SIZE part-lamphead-sf [-0.15 -0.15 0. ] [0.15 0.15 0.7 ] 300000
+

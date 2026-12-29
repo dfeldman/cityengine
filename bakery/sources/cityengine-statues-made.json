@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-statues-made",
+  "what": "Statues from the second photographs as finish.py made them, two levels each.",
+  "maker": "CityEngine, with Trellis 2; after photographs, see commons-statue-photos",
+  "license": "CC-BY-SA-4.0",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "4bbddd4a9701e565db4518053af19e2612c421e7ec3fa0090a3d1ce863db5fb6",
+      "files": 72,
+      "bytes": 22317580,
+      "note": "Each keeps the licence of its photograph; the strictest is given."
+    }
+  },
+  "use": "2026-12-24"
+}

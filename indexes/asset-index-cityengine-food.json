@@ -1,0 +1,1317 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-food",
+  "description": "Food for the delivery basket, made from pictures by AI models",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "food",
+    "license": "LicenseRef-CityEngine",
+    "type": "3d",
+    "subtype": "scenery",
+    "isAi": true
+  },
+  "assets": [
+    {
+      "id": "food-bag-baguettes",
+      "name": "bag baguettes",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "plain unprinted brown paper grocery bag standing upright with four long crusty golden baguettes sticking far out of the top",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-e738df41d8-food-bag-baguettes.glb",
+          "hash": "e738df41d87dc41ce7e84abfdda17dd4e6827aa140c75e0fc705fe75c2df2803",
+          "size": 162180,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/bag-baguettes.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-bag-paper",
+      "name": "bag paper",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "plain unprinted brown kraft paper takeaway bag standing upright, top folded over twice, slightly crumpled",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-d4c709c650-food-bag-paper.glb",
+          "hash": "d4c709c6507ca7ec5f32632eccc0d9d574a326baf2378a6211fb4cafacd90bc6",
+          "size": 163404,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/bag-paper.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-bagels",
+      "name": "bagels",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "plain unprinted brown paper bag lying open at the top, overflowing with a dozen sesame and poppy seed bagels",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-bb627c023e-food-bagels.glb",
+          "hash": "bb627c023ef64bb7805065b73ead9ac966a3ff9145c02636e0e97f93f828f8b3",
+          "size": 176492,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/bagels.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-baguette-sandwich",
+      "name": "baguette sandwich",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "long crusty baguette sandwich with ham, butter and green salad, lower half wrapped in plain brown paper tied with string",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-f06187b7e8-food-baguette-sandwich.glb",
+          "hash": "f06187b7e8bdb8eecd748d8502cec33b0bd2665c557ea180d2def986e97687e9",
+          "size": 214364,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/baguette-sandwich.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-bouillabaisse",
+      "name": "bouillabaisse",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "red enamelled pot filled to the brim with thick tomato fish stew, big red crab legs, prawns and mussels sticking out",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-f21f415a79-food-bouillabaisse.glb",
+          "hash": "f21f415a797e6bbb50b35c12dd047dde2041badcb97ab42b90a67af1b3211eaa",
+          "size": 267968,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/bouillabaisse.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-breadbowl",
+      "name": "breadbowl",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown cardboard tray holding one round crusty hollowed bread loaf filled to the brim with thick creamy clam chowder with parsley",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-e409eca81c-food-breadbowl.glb",
+          "hash": "e409eca81cebfd41e86abe88ae80bbb6d8f0a0ba97e67dcd665e4c13e3da6d1e",
+          "size": 202368,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/breadbowl.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-burger",
+      "name": "burger",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "open brown kraft burger box with a tall double cheeseburger and a heap of golden french fries",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-d8fbb6d0c6-food-burger.glb",
+          "hash": "d8fbb6d0c639380803b4658e15302d20d664096025a240a193da1c7c8ff73cd6",
+          "size": 176240,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/burger.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-burrito",
+      "name": "burrito",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "two fat burritos side by side in a brown cardboard tray, lower halves wrapped in silver foil, one cut open showing rice and beans",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-b3226f091a-food-burrito.glb",
+          "hash": "b3226f091a0658cefaafeec5d3edd71ce6dc5b201ab1d7d9d9587e89e0b7dea2",
+          "size": 193668,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/burrito.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-cake",
+      "name": "cake",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "birthday cake with pink icing, coloured sprinkles, cherries and six short thick candles, on a gold cardboard disc",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-f1f8e38372-food-cake.glb",
+          "hash": "f1f8e38372bc59e07190024b29cad517a6565cd912d7bf58d00397e3a2c8c311",
+          "size": 203148,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/cake.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-camembert",
+      "name": "camembert",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "baked camembert cheese in its round thin wooden box, golden top with a cross cut, melted cheese and a sprig of rosemary",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-495c5f331e-food-camembert.glb",
+          "hash": "495c5f331e3cc2467b32d324b4158909f2021d4ced42c86cf7b860422625ca51",
+          "size": 145620,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/camembert.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-cannoli",
+      "name": "cannoli",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open pink cardboard box filled with six Sicilian cannoli with cream and green pistachio ends",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-a64857d8e2-food-cannoli.glb",
+          "hash": "a64857d8e21821a18ffb8f8f69e3ab4844e3e16b669cc9d81f62afee94bcf342",
+          "size": 167188,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/cannoli.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-champagne",
+      "name": "champagne",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "copper bucket full of ice cubes with one dark green champagne bottle with gold foil top standing in it, blank bottle without label",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-b6059360d7-food-champagne.glb",
+          "hash": "b6059360d7e22ad52cba212b0d1cbb91f965d41ec30772aa05898339bdb5aa2c",
+          "size": 170852,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/champagne.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-charcuterie",
+      "name": "charcuterie",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "wooden board with a whole dry sausage partly sliced, folded ham slices, a block of pate and gherkins, all touching",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-7d62b17718-food-charcuterie.glb",
+          "hash": "7d62b1771842d470f6f9c95a288e8953e373a276c312ca608235e480d01cb799",
+          "size": 186008,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/charcuterie.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-cheese",
+      "name": "cheese",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round wooden board with a camembert with one wedge cut out, a big yellow wedge of comte cheese, a blue cheese wedge and a bunch of dark grapes, all touching",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-af172139a4-food-cheese.glb",
+          "hash": "af172139a4d062404b78391ec0276efb7b495dfd002e1099fc4a7904757aa259",
+          "size": 185752,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/cheese.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-chicken",
+      "name": "chicken",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "whole golden brown rotisserie chicken in a shallow black tray with roast potatoes around it",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-2b2a76827e-food-chicken.glb",
+          "hash": "2b2a76827ed8796b395a41e0ca0cdd854f49e09ed4c242b2f784aafd6a404b16",
+          "size": 206452,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/chicken.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-choucroute",
+      "name": "choucroute",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "big oval dark blue enamelled pot heaped high with pale sauerkraut, sausages, pork chops and boiled potatoes",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-880b9ce1cf-food-choucroute.glb",
+          "hash": "880b9ce1cf37fb8435c742d0b5fdf5e4d910bba9c43858e52b807375e7efd3de",
+          "size": 234792,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/choucroute.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-cocotte",
+      "name": "cocotte",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round orange enamelled cast iron cooking pot with two handles, filled to the brim with chunky beef stew with carrots and mushrooms, no lid",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-2678fbc10e-food-cocotte.glb",
+          "hash": "2678fbc10eea5c8f6f7f3cf33331cca8782e4f3f11630ef0a7a071a2c7e9ba5b",
+          "size": 184836,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/cocotte.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-coffee-tray",
+      "name": "coffee tray",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown moulded cardboard cup carrier holding four unprinted brown paper coffee cups with dark lids",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-5eab52f7c0-food-coffee-tray.glb",
+          "hash": "5eab52f7c0f561d776f4d0f1e2042401ebc4811a070b8f3d7e171da6246cf010",
+          "size": 185328,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/coffee-tray.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-cookies",
+      "name": "cookies",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open pink cardboard box filled with big round black and white iced cookies, half chocolate half vanilla icing",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-0ff507c6d3-food-cookies.glb",
+          "hash": "0ff507c6d3e424a8e7035e6137da9e6bc2142aa8f0d80dd1c3c483efb66c6354",
+          "size": 189920,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/cookies.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-crab",
+      "name": "crab",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "whole cooked orange Dungeness crab on a brown cardboard tray with lemon wedges",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-e0edac02e7-food-crab.glb",
+          "hash": "e0edac02e71e255cc39fcec84eb8bc8148795e0e06da736a99db9a14605153b8",
+          "size": 201444,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/crab.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-crepes",
+      "name": "crepes",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown cardboard tray with three folded golden brown French crepes side by side and one fried egg on top",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-a6db0bb6d7-food-crepes.glb",
+          "hash": "a6db0bb6d703e8dbbad2288c773fbba1c9bfd0c74eb41a192f1737d6728156ff",
+          "size": 168288,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/crepes.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-croissants",
+      "name": "croissants",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open brown cardboard bakery tray heaped with eight golden flaky croissants",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-ede3ee59e8-food-croissants.glb",
+          "hash": "ede3ee59e83823d7ea1bf392f1d059a45137bb4d6bad72d389fe97aba907e378",
+          "size": 172844,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/croissants.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-curry",
+      "name": "curry",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round brass tray with two small copper bowls of thick orange curry, a mound of yellow rice and a folded naan flatbread",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-9faa8a4c51-food-curry.glb",
+          "hash": "9faa8a4c51178618b58f9e3f14da6f65013023f48321f78852ed102fd57ecec3",
+          "size": 175472,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/curry.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-dimsum",
+      "name": "dimsum",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "stack of three round bamboo dim sum steamers, the top one open and full of plump pleated dumplings",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-7612f1bee5-food-dimsum.glb",
+          "hash": "7612f1bee5c999f96f091701c8388ffb819604c10428adca428479848f23eab8",
+          "size": 199428,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/dimsum.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-eclairs",
+      "name": "eclairs",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open mint green cardboard pastry tray with four chocolate eclairs and two mille-feuille slices side by side",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-937472a4e9-food-eclairs.glb",
+          "hash": "937472a4e980a7cdaa685975af4dba5d87473c4a55f9906b223ce89766fbe0cb",
+          "size": 175876,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/eclairs.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-escargots",
+      "name": "escargots",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round dark cast iron dish filled with twelve escargot snail shells with green parsley butter",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-763d859ad0-food-escargots.glb",
+          "hash": "763d859ad05c5bd8713e45507eef2c2efffff55b10e77626dd2a3bf858e9abc4",
+          "size": 216820,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/escargots.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-fish",
+      "name": "fish",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "oval dark metal dish with one whole golden fried flat fish, lemon slices and parsley",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-e577e15c42-food-fish.glb",
+          "hash": "e577e15c4232a743a19e293c159db5d99fe7980949aea52ef50348a641cbc2b2",
+          "size": 179784,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/fish.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-flowers",
+      "name": "flowers",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style. On no menu.",
+      "aiPrompt": "bouquet of red, yellow and pink tulips and roses wrapped in plain brown kraft paper, lying down",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-978719372d-food-flowers.glb",
+          "hash": "978719372d1e7b0fa60ebd648abfa26fb574476fd8d02523e0ca7e766542164d",
+          "size": 220312,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/flowers.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-hamper",
+      "name": "hamper",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "wicker picnic hamper with open lid, red checked cloth, a baguette, a dark wine bottle, cheese and red apples inside",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-4ce9faae5c-food-hamper.glb",
+          "hash": "4ce9faae5c174f27ea76ff42ce5fda9ebced05c1fd642c65676546db85130567",
+          "size": 219672,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/hamper.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-icecream",
+      "name": "icecream",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "three round unprinted pastel cardboard ice cream tubs standing close together in a brown cardboard tray, each heaped with a big scoop: green pistachio, pink strawberry, caramel",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-2ed90e24a8-food-icecream.glb",
+          "hash": "2ed90e24a8817ef60ff3e29b372e373282c98a5abc05b9f8ef9c1442fba69df1",
+          "size": 178340,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/icecream.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-lobster-bag",
+      "name": "lobster bag",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "plain unprinted brown paper bag standing upright with a big bright red cooked lobster climbing out of the top, claws hanging over the edge",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-30317b040c-food-lobster-bag.glb",
+          "hash": "30317b040c00b848ae0b02dd28622d338da793ef1618ddbd0cd44ffc2eb64cfc",
+          "size": 196484,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/lobster-bag.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-lobster",
+      "name": "lobster",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style. On no menu.",
+      "aiPrompt": "open brown cardboard box, plain and unprinted, with one whole big bright red cooked lobster lying across it, body, tail, legs and both large claws visible, on crumpled brown paper",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-53c7cc7e7c-food-lobster.glb",
+          "hash": "53c7cc7e7ca0615d9361942de3b9ddfbbd45d81f7c6a843d6ad7e79f53ae9a37",
+          "size": 171204,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/lobster.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-macarons",
+      "name": "macarons",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open turquoise gift box filled with neat rows of macarons in pink, green, yellow and brown",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-99cd2f0576-food-macarons.glb",
+          "hash": "99cd2f057674188e40c63d8a1ae4bd2f8c06b4202e8859f66f95160d36629f43",
+          "size": 240096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/macarons.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-milkshake",
+      "name": "milkshake",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "tall unprinted pink paper cup of chocolate milkshake with a big swirl of whipped cream, a cherry and a red striped straw",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-b89ca6b0fd-food-milkshake.glb",
+          "hash": "b89ca6b0fd17092b26b98d611ec145274fa40f8cfc5faeb9d3d6714c1512bfd5",
+          "size": 172696,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/milkshake.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-mussels",
+      "name": "mussels",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "black enamel pot heaped high with open orange and black mussels and green parsley",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-a090020c98-food-mussels.glb",
+          "hash": "a090020c98b802012e13694a49c8d1b423b9dd86c091f24796cc2cd6c0f1689d",
+          "size": 213076,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/mussels.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-noodle-box",
+      "name": "noodle box",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "bright red unprinted folded cardboard Chinese takeaway noodle box, open at the top with a heap of thick fried noodles and two wooden chopsticks stuck in",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-04cdc9708a-food-noodle-box.glb",
+          "hash": "04cdc9708ac9650331d5aa5044185f72e7f7538fa65f53d99760e2abcabeeac5",
+          "size": 185848,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/noodle-box.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-oysters",
+      "name": "oysters",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low wooden crate filled with crushed ice, a dozen open oysters and lemon halves",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-06b66798fe-food-oysters.glb",
+          "hash": "06b66798fe3855093df947594d70efbe2fea012cc28ca1170158f378c80b8a63",
+          "size": 277176,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/oysters.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-pastrami",
+      "name": "pastrami",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "very thick pastrami sandwich on dark rye bread cut in two halves, on a brown cardboard tray with a pickle",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-8b21971e99-food-pastrami.glb",
+          "hash": "8b21971e9991f9162b4d34f5f46dbdfd7cb699c2eb299f5caa985526b3a8673c",
+          "size": 193244,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/pastrami.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-pita",
+      "name": "pita",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown cardboard tray with two stuffed pita breads full of falafel balls, tomato and green salad",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-e0b69b7ec0-food-pita.glb",
+          "hash": "e0b69b7ec0c2779d8029e3799bfde2def756dd9b6e7e57eb8cc50de465497804",
+          "size": 222316,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/pita.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-pizza",
+      "name": "pizza",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "stack of three plain unprinted brown cardboard pizza boxes, the top one open flat with a whole margherita pizza with basil on it",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-127d60e7f4-food-pizza.glb",
+          "hash": "127d60e7f4b0859eb773fc9aab8c8861ae1f7833b4cb1b168d95b8a7bef60ee4",
+          "size": 189244,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/pizza.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-quiche",
+      "name": "quiche",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "deep round golden quiche with browned top and fluted crust in a dark metal tin, one slice missing",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-fa78ff0f42-food-quiche.glb",
+          "hash": "fa78ff0f4269e3d2baac8866576fcf3e23191f4654f847c4f4f997e56dcb3497",
+          "size": 183224,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/quiche.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-ramen",
+      "name": "ramen",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "big black bowl of ramen filled to the brim with thick noodles, sliced pork, half an egg, green onion and a sheet of dark seaweed",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-48fbb44266-food-ramen.glb",
+          "hash": "48fbb44266d0189f68557664fb69a95328dd7678f282d7297831c81f7fa4d78b",
+          "size": 168096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/ramen.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-seafood-tower",
+      "name": "seafood tower",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round metal platter of crushed ice heaped with one whole big red cooked lobster on top, oysters, pink prawns and lemon halves",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-6a66a88fbe-food-seafood-tower.glb",
+          "hash": "6a66a88fbe8f5d0e8ee94f4196ea8592c81dd33455d5d7387fe3f45cae5661c0",
+          "size": 283352,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/seafood-tower.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-sourdough",
+      "name": "sourdough",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "big round rustic sourdough loaf with a deep scored cross and flour dusted dark crust, sitting in a crumpled brown paper wrap",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-225ad93307-food-sourdough.glb",
+          "hash": "225ad9330722433a3ed76b1e80c543b105f1d7c9b152b62dde65311c3eb07dd1",
+          "size": 204248,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/sourdough.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-steak-frites",
+      "name": "steak frites",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "low open brown kraft takeaway box filled with a thick sliced grilled steak and a big heap of golden french fries",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-7469814220-food-steak-frites.glb",
+          "hash": "746981422016471ceaf7477522a50486c4391661085b69c27607eef801e53554",
+          "size": 201332,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/steak-frites.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-sushi",
+      "name": "sushi",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "black lacquer tray filled with rows of salmon and tuna nigiri sushi and maki rolls",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-d7a1b766fb-food-sushi.glb",
+          "hash": "d7a1b766fb293afd7db448b590fdd51c6375ab75263a8d833036d5c20293a80e",
+          "size": 216768,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/sushi.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-tacos",
+      "name": "tacos",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown cardboard tray with four corn tacos side by side full of red pork, pineapple, onion and green coriander",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-da6c53c17c-food-tacos.glb",
+          "hash": "da6c53c17ce1a4bbe24d7cf8e0173b01f2866ef8d841d24ebe569474730e4e00",
+          "size": 253764,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/tacos.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-tagine",
+      "name": "tagine",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "closed Moroccan terracotta tagine pot with a tall cone lid, painted blue and ochre bands",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-9e5b1fb06a-food-tagine.glb",
+          "hash": "9e5b1fb06aa88b6c38e73951e9369f00429d89b901e7ee7c5abae440ad797ddd",
+          "size": 197252,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/tagine.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-tart",
+      "name": "tart",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "round French apple tart with a spiral of caramelised apple slices and a fluted golden crust, on a brown cardboard disc",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-f1de89209e-food-tart.glb",
+          "hash": "f1de89209e382e00847c613385e47eb0fb7ee7fa6a5575224caf493b7bb5496b",
+          "size": 168704,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/tart.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "food-wine",
+      "name": "wine",
+      "creationDate": "2026-12-24",
+      "notes": "aiPrompt is the line of list.txt; pictures.py adds the style.",
+      "aiPrompt": "brown cardboard bottle carrier with a handle holding six dark green wine bottles with red foil tops, blank bottles without labels",
+      "aiModel": "FLUX.2 klein; Trellis 2 or Hunyuan3D 2.1",
+      "aiTool": "Modly: picture from FLUX, shape and paint from Trellis 2 (Hunyuan3D 2.1 for a few plain shapes; which is not noted), thinned in Blender",
+      "assetFiles": [
+        {
+          "filename": "asset-affa9e9c8b-food-wine.glb",
+          "hash": "affa9e9c8b27a3ddca3c26d899b455996982813ed4be8a99f9d203ed75d748f3",
+          "size": 226328,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "isProd": true,
+          "localPath": "public/food/wine.glb"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/food",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

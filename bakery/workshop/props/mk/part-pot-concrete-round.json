@@ -1,0 +1,1 @@
+[{"id": "part-pot-concrete-round", "colour": [0.46, 0.45, 0.43], "dark": [0.17, 0.165, 0.155], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[500, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-pot-concrete-round-huny-solid", "yaw": 0, "h": 0.6, "x": 0, "y": -0.7905}]}]

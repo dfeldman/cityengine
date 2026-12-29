@@ -1,0 +1,307 @@
+[
+ {
+  "id": "andre-honnorat",
+  "name": "André Honnorat",
+  "asset": "andre-honnorat",
+  "lat": 48.81966,
+  "lon": 2.33858,
+  "bearing": 339,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (5 m)"
+ },
+ {
+  "id": "aristide-briand",
+  "name": "Aristide Briand",
+  "asset": "aristide-briand",
+  "lat": 48.86268,
+  "lon": 2.31672,
+  "bearing": 38,
+  "lodRanges": [
+   30,
+   100
+  ],
+  "note": "img2glb paris-004; facing towards the camera of its photo (8 m)"
+ },
+ {
+  "id": "aux-victimes-du-devoir-de-la-garde-republicaine",
+  "name": "Aux victimes du devoir de la Garde républicaine",
+  "asset": "aux-victimes-du-devoir-de-la-garde-republicaine",
+  "lat": 48.83707,
+  "lon": 2.32953,
+  "bearing": 91,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (6 m)",
+  "beside": "À la mémoire des Sapeurs-Pompiers de la Ville de Paris morts au feu"
+ },
+ {
+  "id": "bassin-de-l-encelade",
+  "name": "Bassin de l'Encelade",
+  "asset": "bassin-de-l-encelade",
+  "lat": 48.8082,
+  "lon": 2.11258,
+  "bearing": 264,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-006; facing towards the camera of its photo (16 m)",
+  "beside": "Versailles: the treillage of the Bosquet de l'Encelade"
+ },
+ {
+  "id": "bordeaux",
+  "name": "Bordeaux",
+  "asset": "bordeaux",
+  "lat": 48.86476,
+  "lon": 2.31958,
+  "bearing": 110,
+  "lodRanges": [
+   38,
+   152
+  ],
+  "note": "img2glb paris-004; facing towards the camera of its photo (39 m)"
+ },
+ {
+  "id": "fontaine-de-la-rue-de-l-ermitage",
+  "name": "Fontaine de la rue de l'Ermitage",
+  "asset": "fontaine-de-la-rue-de-l-ermitage",
+  "lat": 48.81632,
+  "lon": 2.12174,
+  "bearing": 326,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-007; facing away from the wall 3.9 m behind"
+ },
+ {
+  "id": "fontaine-de-neptune",
+  "name": "Fontaine de Neptune",
+  "asset": "fontaine-de-neptune",
+  "lat": 48.84855,
+  "lon": 2.32203,
+  "bearing": 195,
+  "lodRanges": [
+   30,
+   120
+  ],
+  "note": "img2glb paris-005; facing away from the wall 0.2 m behind"
+ },
+ {
+  "id": "fontaine-des-mers",
+  "name": "Fontaine des Mers",
+  "asset": "fontaine-des-mers",
+  "lat": 48.86496,
+  "lon": 2.32075,
+  "bearing": 254,
+  "lodRanges": [
+   52,
+   208
+  ],
+  "note": "img2glb paris-005; facing towards the nearest cycleway (Place de la Concorde), 18 m"
+ },
+ {
+  "id": "fontaine-des-mers-488657-23211",
+  "name": "Fontaine des Mers",
+  "asset": "fontaine-des-mers-488657-23211",
+  "lat": 48.8657,
+  "lon": 2.3211,
+  "bearing": 192,
+  "lodRanges": [
+   55,
+   220
+  ],
+  "note": "img2glb paris-005; facing towards the camera of its photo (91 m)"
+ },
+ {
+  "id": "francois-coppee",
+  "name": "François Coppée",
+  "asset": "francois-coppee",
+  "lat": 48.85164,
+  "lon": 2.31422,
+  "bearing": 2,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-007; facing towards the camera of its photo (4 m)"
+ },
+ {
+  "id": "geoffroy-saint-hilaire",
+  "name": "Geoffroy Saint-Hilaire",
+  "asset": "geoffroy-saint-hilaire",
+  "lat": 48.84221,
+  "lon": 2.35669,
+  "bearing": 69,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing away from the wall 0.3 m behind",
+  "beside": "Georges Cuvier"
+ },
+ {
+  "id": "georges-cuvier",
+  "name": "Georges Cuvier",
+  "asset": "georges-cuvier",
+  "lat": 48.84217,
+  "lon": 2.35671,
+  "bearing": 69,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-016; facing away from the wall 0.1 m behind",
+  "beside": "Geoffroy Saint-Hilaire"
+ },
+ {
+  "id": "jeanne-d-arc",
+  "name": "Jeanne d'Arc",
+  "asset": "jeanne-d-arc",
+  "lat": 48.891501,
+  "lon": 2.3600241,
+  "bearing": 268,
+  "lodRanges": [
+   30,
+   112
+  ],
+  "note": "img2glb paris-008; facing away from the wall 1.1 m behind; moved 1.8 m off the primary (Rue de la Chapelle); the Basilique Sainte-Jeanne-d’Arc is a generic parisCivic church (kit eglise), which draws no statue"
+ },
+ {
+  "id": "l-enfance-de-bacchus-perraud",
+  "name": "L'enfance de Bacchus",
+  "asset": "l-enfance-de-bacchus-perraud",
+  "lat": 48.86556,
+  "lon": 2.29616,
+  "bearing": 266,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-009; facing towards the nearest footway, 20 m"
+ },
+ {
+  "id": "le-festin-des-lions",
+  "name": "Le Festin des Lions",
+  "asset": "le-festin-des-lions",
+  "lat": 48.84366,
+  "lon": 2.35543,
+  "bearing": 289,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-010; facing towards the nearest footway (Allée Marcellin Boule), 7 m",
+  "beside": "Fontaine aux lions du Jardin des plantes"
+ },
+ {
+  "id": "lille",
+  "name": "Lille",
+  "asset": "lille",
+  "lat": 48.8662,
+  "lon": 2.32267,
+  "bearing": 236,
+  "lodRanges": [
+   50,
+   200
+  ],
+  "note": "img2glb paris-011; facing towards the camera of its photo (139 m)"
+ },
+ {
+  "id": "lyon",
+  "name": "Lyon",
+  "asset": "lyon",
+  "lat": 48.86444,
+  "lon": 2.32166,
+  "bearing": 116,
+  "lodRanges": [
+   46,
+   184
+  ],
+  "note": "img2glb paris-011; facing towards the nearest pedestrian (Place de la Concorde), 12 m"
+ },
+ {
+  "id": "mercure-et-la-musique",
+  "name": "Mercure et la Musique",
+  "asset": "mercure-et-la-musique",
+  "lat": 48.86705,
+  "lon": 2.35375,
+  "bearing": 199,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-012; facing towards the nearest pedestrian (Rue Papin), 20 m",
+  "beside": "Fontaine des Arts-et-Métiers"
+ },
+ {
+  "id": "monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne",
+  "name": "Monument aux fusillés de la cascade du bois de Boulogne",
+  "asset": "monument-aux-fusilles-de-la-cascade-du-bois-de-boulogne",
+  "lat": 48.8617,
+  "lon": 2.2447,
+  "bearing": 265,
+  "lodRanges": [
+   30,
+   96
+  ],
+  "note": "img2glb paris-013; facing towards the nearest track (Allée Albert Ouzoulias), 36 m"
+ },
+ {
+  "id": "raoul-follereau",
+  "name": "Raoul Follereau",
+  "asset": "raoul-follereau",
+  "lat": 48.87634,
+  "lon": 2.364,
+  "bearing": 15,
+  "lodRanges": [
+   30,
+   104
+  ],
+  "note": "img2glb paris-014; facing towards the camera of its photo (9 m)"
+ },
+ {
+  "id": "rouen",
+  "name": "Rouen",
+  "asset": "rouen",
+  "lat": 48.86672,
+  "lon": 2.32101,
+  "bearing": 277,
+  "lodRanges": [
+   43,
+   172
+  ],
+  "note": "img2glb paris-014; facing towards the nearest footway, 6 m"
+ },
+ {
+  "id": "marseille",
+  "name": "Marseille",
+  "asset": "marseille",
+  "lat": 48.86423,
+  "lon": 2.32123,
+  "bearing": 207,
+  "lodRanges": [
+   32,
+   128
+  ],
+  "note": "img2glb paris-012; facing towards the nearest cycleway (Place de la Concorde), 15 m"
+ },
+ {
+  "id": "nantes",
+  "name": "Nantes",
+  "asset": "nantes",
+  "lat": 48.86511,
+  "lon": 2.31956,
+  "bearing": 30,
+  "lodRanges": [
+   30,
+   90
+  ],
+  "note": "img2glb paris-013; facing towards the camera of its photo (131 m)"
+ }
+]

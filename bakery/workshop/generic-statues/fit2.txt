@@ -1,0 +1,23 @@
+gs-man-coat SIZE gs-man-coat [-0.36 -0.3 0. ] [0.36 0.3 2.2 ] 253064
+gs-man-officer SIZE gs-man-officer [-0.41 -0.34 0. ] [0.41 0.34 2.3 ] 263480
+gs-man-orator SIZE gs-man-orator [-0.42 -0.32 0. ] [0.42 0.32 2.2 ] 288948
+gs-man-cloak SIZE gs-man-cloak [-0.41 -0.37 0. ] [0.41 0.37 2.2 ] 300000
+gs-man-modern SIZE gs-man-modern [-0.33 -0.29 0. ] [0.33 0.29 1.9 ] 247016
+gs-woman-draped SIZE gs-woman-draped [-0.31 -0.3 0. ] [0.31 0.3 2. ] 254180
+gs-woman-republic SIZE gs-woman-republic [-0.4 -0.42 0. ] [0.4 0.42 2.4 ] 252044
+gs-man-seated SIZE gs-man-seated [-0.54 -0.61 0. ] [0.54 0.61 2. ] 300000
+gs-woman-modern SIZE gs-woman-modern [-0.25 -0.25 0. ] [0.25 0.25 1.8 ] 238188
+gs-equestrian SIZE gs-equestrian [-0.59 -1.57 0. ] [0.59 1.57 3.6 ] 296934
+gs-soldier SIZE gs-soldier [-0.29 -0.53 0. ] [0.29 0.53 2. ] 286124
+gs-saint-staff SIZE gs-saint-staff [-0.34 -0.3 0. ] [0.34 0.3 1.9 ] 300000
+gs-mother-child SIZE gs-mother-child [-0.31 -0.29 0. ] [0.31 0.29 1.9 ] 248364
+gs-child-hoop SIZE gs-child-hoop [-0.22 -0.22 0. ] [0.22 0.22 1.2 ] 276648
+gs-group-two SIZE gs-group-two [-0.59 -0.32 0. ] [0.59 0.32 2.2 ] 300000
+gs-bust-beard SIZE gs-bust-beard [-0.24 -0.16 0. ] [0.24 0.16 0.8 ] 300000
+gs-bust-moustache SIZE gs-bust-moustache [-0.19 -0.26 0. ] [0.19 0.26 0.8 ] 300000
+gs-bust-old SIZE gs-bust-old [-0.22 -0.16 0. ] [0.22 0.16 0.8 ] 300000
+gs-bust-woman SIZE gs-bust-woman [-0.18 -0.14 0. ] [0.18 0.14 0.75] 300000
+
+39 models in the index
+(1200, 1240)
+FITDONE

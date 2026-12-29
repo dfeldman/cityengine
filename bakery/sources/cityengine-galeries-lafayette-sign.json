@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-galeries-lafayette-sign",
+  "what": "The sign of Galeries Lafayette as a model, read by port/tools/sign-extruded.mjs.",
+  "maker": "CityEngine (tools/signgen)",
+  "license": "unknown",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": false,
+  "snapshots": {
+    "2026-12-10": {
+      "accessed": "2026-12-10",
+      "tree": "f8272d25be78a62cdda7a99518e091fc615cb61953b40df35c971bca4332d79e",
+      "files": 1,
+      "bytes": 1850140,
+      "note": "Lettering from a font of macOS, shaped after a trademark. Its sisters in index streetrunner are listed as CC0-1.0."
+    }
+  },
+  "use": "2026-12-10"
+}

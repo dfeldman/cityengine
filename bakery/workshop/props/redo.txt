@@ -1,0 +1,5 @@
+# READY LIST for one run on ml1 when its card is free (24 Dec, evening). Run: sh build/live/props/redo.sh   (only this list; nothing else waits)
+# second picture and new models (props.sh models 2 ...):
+fruitstand-pa flowerstand-pa beehive-skep wheelbarrow log-1 rock-serpentine basin-tsukubai statue-owl statue-pelican statue-eagle
+# after it: judge by eye from the sheets, fit.py / painted.py, pack.py (props.md, "Judge, fit, enter")
+# worth a new picture in the same run (first round unusable): rockgroup-2 (cubes) rockgroup-3 (slabs) topiary-dino topiary-peacock sphinx (a lion came out) statue-boar rock-mossy-2 (a cut block)

@@ -1,0 +1,3226 @@
+paris-centre	404	ar	مطعم مغربي	1
+paris-centre	Nha Do	vi	Phở · Bún · Cơm	1
+paris-centre	Le Mumtaz	hi	भोजनालय	1
+paris-centre	Rani Mahal	hi	भोजनालय	1
+paris-centre	Chez Marianne	ar	مطعم لبناني	1
+paris-centre	Qasim	hi	भारतीय भोजन	1
+paris-centre	Diep	zh	餐館	1
+paris-centre	Sinorama	zh	大家樂	2
+paris-centre	Phở Banh Cuon 14	zh	最有人氣越南河粉	2
+paris-centre	Mian Mian	zh	餐館	1
+paris-centre	Suraj	hi	भारतीय भोजन	1
+paris-centre	Sohna Punjab	hi	भोजनालय	1
+paris-centre	Mama Nissa	ar	حلال	1
+paris-centre	Kokohana	ja	日本料理	1
+paris-centre	Kcoo King	ko	식당	1
+paris-centre	Sweet KT	ja	和食	1
+paris-centre	Matsuyama	ja	和食	1
+paris-centre	Joayo	ko	식당	1
+paris-centre	Krishna Bhavan	hi	भारतीय भोजन	1
+paris-centre	Panda Fast Food	zh	飯店	1
+paris-centre	Boucherie Louis Blanc	ar	ملحمة حلال	1
+paris-centre	Hanawa	ja	和食	1
+paris-centre	Kouchi Yaki	ja	日本料理	1
+paris-centre	Anika	hi	भोजनालय	1
+paris-centre	Le Lys d'or	zh	酒家	1
+paris-centre	Bốn Do (Do et Riz plus)	vi	Phở	1
+paris-centre	L'Orient d'Or	zh	福源丰	2
+paris-centre	Happy Nouilles	zh	大巴黎	2
+paris-centre	La Cantine du Siam	th	อาหารไทย	1
+paris-centre	Enzo Dürüm	ar	حلال	1
+paris-centre	Miyako	zh	故宫	2
+paris-centre	Chuan Yang	zh	酒家	1
+paris-centre	Curry Villa	hi	भारतीय भोजन	1
+paris-centre	La bonne bidoche	ar	ملحمة حلال	1
+paris-centre	Chez Farhat	ar	مطعم لبناني	1
+paris-centre	Raon	ko	한식	1
+paris-centre	Bai Thong	th	อาหารไทย	1
+paris-centre	Beirut Corner	ar	مطعم لبناني	1
+paris-centre	Maison Chouette	ar	حلال	1
+paris-centre	Royal Montgallet	zh	新富园	2
+paris-centre	Toto Sushi	ja	寿司	1
+paris-centre	Thai Time	th	อาหารไทย	1
+paris-centre	Mei Xi	zh	美西	2
+paris-centre	Haengbok	ko	불고기	1
+paris-centre	Sandwichs Vietnamiens	vi	Phở	1
+paris-centre	Sushi Bar	ja	寿司	1
+paris-centre	Bibimcup	ko	식당	1
+paris-centre	Les 2 Saveurs	zh	餐館	1
+paris-centre	Escale à Saïgon	vi	Phở · Bún · Cơm	1
+paris-centre	Le Bambou	vi	Phở	1
+paris-centre	Viet 1331	vi	Phở · Bún · Cơm	1
+paris-centre	Palais d'Asie	zh	華都酒家	2
+paris-centre	Youfeng (友风书店）	zh	友风书店	2
+paris-centre	Yi Bowl Noodle	zh	餐館	1
+paris-centre	Le Saigon	vi	Quán ăn	1
+paris-centre	Traiteur de la Gare	zh	车站快餐	2
+paris-centre	La Maison du Délice	zh	酒家	1
+paris-centre	Franprix	he	כשר	1
+paris-centre	Indian Swad	hi	भारतीय भोजन	1
+paris-centre	OKA sushi	ja	寿司	1
+paris-centre	Li Fa	zh	飯店	1
+paris-centre	Ramen Kodo	ja	ラーメン	1
+paris-centre	Caffé Vito	he	כשר	1
+paris-centre	Sukoshi	ko	식당	1
+paris-centre	Village Tao Tao	zh	餐館	1
+paris-centre	Aux Bon Petit Plats	zh	餐館	1
+paris-centre	Elephant	th	อาหารไทย	1
+paris-centre	Aki	ja	和食	1
+paris-centre	Sushiken	ja	寿司	1
+paris-centre	Le Phenix Royal	zh	餐館	1
+paris-centre	Sushi Maison	ja	寿司	1
+paris-centre	Le Méditerrannée	ar	مطعم لبناني	1
+paris-centre	New China	zh	酒家	1
+paris-centre	Khun Akorn	th	อาหารไทย	1
+paris-centre	Horiz	zh	酒家	1
+paris-centre	Temple Céleste	zh	酒家	1
+paris-centre	Les halles de l'Asie - 新今日超市	zh	新今日超市	2
+paris-centre	Pacifique	zh	酒家	1
+paris-centre	Do & Riz Convention	vi	Phở · Bún · Cơm	1
+paris-centre	Le Clos Y	ja	和食	1
+paris-centre	Delhicious	hi	भोजनालय	1
+paris-centre	Sama Beyrouth	he	כשר	1
+paris-centre	Higuma	ja	日本料理	1
+paris-centre	Udon Jubey	ja	うどん	1
+paris-centre	Ryo	ja	寿司	1
+paris-centre	Kintaro Café	ko	한식	1
+paris-centre	Koyuki	ja	日本料理	1
+paris-centre	Gamjatang	ko	아가사가	2
+paris-centre	Echizen Soba Togo	ja	日本料理	1
+paris-centre	Saku Vendôme	ja	和食	1
+paris-centre	Yako	ja	和食	1
+paris-centre	Kurry Up	hi	भारतीय भोजन	1
+paris-centre	Guibine	ko	한식	1
+paris-centre	La Taverne de Zhao - Grands Boulevards	zh	餐館	1
+paris-centre	La Boule Maître Kebabier	ar	حلال	1
+paris-centre	Shabour	he	שאבור	2
+paris-centre	Mimi Ramen	ja	ラーメン	1
+paris-centre	Madame Guan	zh	餐館	1
+paris-centre	Qasti Sharwarma	ar	مطعم لبناني	1
+paris-centre	Matsu Sushi	ja	日本料理	1
+paris-centre	Le Foyer Vietnam	vi	Phở · Bún · Cơm	1
+paris-centre	The Different Company 香水	zh	香水	2
+paris-centre	Maison Marais	ko	한식	1
+paris-centre	Au Petit Thaï	th	อาหารไทย	1
+paris-centre	Keko Momo	zh	麵館	1
+paris-centre	Delice House	zh	飯店	1
+paris-centre	Le Bourgeon	zh	酒家	1
+paris-centre	Le Comptoir de Wuhan	zh	蔡林记	2
+paris-centre	Le Soleil	vi	Phở	1
+paris-centre	Tai Yien	zh	飯店	1
+paris-centre	Le Président	zh	餐館	1
+paris-centre	Panda Belleville	vi	Phở	1
+paris-centre	Tricotin 2	zh	酒家	1
+paris-centre	Namoo	ko	식당	1
+paris-centre	Hoa Nam	vi	Phở · Bún · Cơm	1
+paris-centre	Melané	ko	한식	1
+paris-centre	Soma	ja	和食	1
+paris-centre	Guinga	ja	銀河	2
+paris-centre	Chez Bébert	ar	مطعم	1
+paris-centre	Restaurant Royal Pokhara	hi	भोजनालय	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	Restaurant de La Mosquée de Paris	ar	مطعم	1
+paris-centre	Pause Bobun	vi	Phở	1
+paris-centre	Le Lac de l'Ouest	zh	酒家	1
+paris-centre	Chikayo	ja	日本料理	1
+paris-centre	Yuki	ja	和食	1
+paris-centre	My Noodles	zh	餐館	1
+paris-centre	Saitama	ja	和食	1
+paris-centre	L'Étoile du Kashmir	hi	भारतीय भोजन	1
+paris-centre	Niigata	ja	和食	1
+paris-centre	Au Bois D'Acacia	ar	مطعم لبناني	1
+paris-centre	Al Ajami	ar	مطعم لبناني	1
+paris-centre	Restaurant Yang	zh	餐館	1
+paris-centre	Yemeni	ar	حلال	1
+paris-centre	Malatang Chenpanpan	zh	餐館	1
+paris-centre	Ajisai	ja	日本料理	1
+paris-centre	Palais Céleste	zh	餐館	1
+paris-centre	Chez Lin	zh	飯店	1
+paris-centre	Kayani	hi	भारतीय भोजन	1
+paris-centre	Bharath	hi	भोजनालय	1
+paris-centre	Chennai Dosa	hi	भारतीय भोजन	1
+paris-centre	Master Poulet	ar	حلال	1
+paris-centre	Kastoori	hi	भारतीय भोजन	1
+paris-centre	Naan & Curry	ar	حلال	1
+paris-centre	Fø Pizza	ar	حلال	1
+paris-centre	Toritori Ramen	ja	ラーメン	1
+paris-centre	New Festin Imperial	zh	飯店	1
+paris-centre	Asia Fusion	ja	日本料理	1
+paris-centre	Noura	ar	مطعم لبناني	1
+paris-centre	Le Berbère	ar	البربر	2
+paris-centre	Hayashi Sushi	ja	寿司	1
+paris-centre	Nori Sushi	ja	日本料理	1
+paris-centre	Sushi de la Jatte	ja	和食	1
+paris-centre	Hayaci	ja	日本料理	1
+paris-centre	Le Bois le Vent	ar	مطعم لبناني	1
+paris-centre	Sanki	ja	日本料理	1
+paris-centre	Frères Zhou	zh	飯店	1
+paris-centre	Fuji	ja	和食	1
+paris-centre	Matsuri	ja	和食	1
+paris-centre	Uzu	ja	日本料理	1
+paris-centre	Nagomi ramen	ja	日本料理	1
+paris-centre	Baguettes	vi	Quán ăn	1
+paris-centre	Oishii	ja	日本料理	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Bangkok factory	th	อาหารไทย	1
+paris-centre	Go Thaï	th	อาหารไทย	1
+paris-centre	Bo Sushi	ja	和食	1
+paris-centre	Asian Box	ja	日本料理	1
+paris-centre	Dolemon Sushi	ja	日本料理	1
+paris-centre	L'Empire du ravioli - 饺子帝国	zh	饺子帝国	2
+paris-centre	Minato	ja	和食	1
+paris-centre	Royal Inde	hi	भारतीय भोजन	1
+paris-centre	L'As du goût	ar	ملحمة حلال	1
+paris-centre	Boucherie Tizi Ouzou	ar	ملحمة حلال	1
+paris-centre	Délices de Belleville - 快樂糕餅店	zh	快樂糕餅店	2
+paris-centre	Pivert	ar	ملحمة حلال	1
+paris-centre	Le Pavillon de Jade	zh	酒家	1
+paris-centre	Un Jour à Hanoi	vi	Phở · Bún · Cơm	1
+paris-centre	Yaai Thaï	th	อาหารไทย	1
+paris-centre	Indian House	hi	भारतीय भोजन	1
+paris-centre	Chez Addy & Ida	he	כשר	1
+paris-centre	Icosium	ar	مطعم	1
+paris-centre	Go Ramen	ja	ラーメン	1
+paris-centre	Dosla	zh	飯店	1
+paris-centre	O' 3 Frères	ar	مطعم	1
+paris-centre	Kyoto	ja	寿司	1
+paris-centre	Gougouche	ar	ملحمة حلال	1
+paris-centre	La Can Tin'h	vi	Phở	1
+paris-centre	Kyoko	ja	和食	1
+paris-centre	Sanna Tandoori	hi	भोजनालय	1
+paris-centre	Seoul Mama	ko	식당	1
+paris-centre	Le Céleste Gourmand	zh	福来居	2
+paris-centre	Tokyotori	ja	和食	1
+paris-centre	Chez Sevin	ar	حلال	1
+paris-centre	Nagomi	ja	和食	1
+paris-centre	Le Bô Sushi	ja	日本料理	1
+paris-centre	Sakura Sushi	ja	和食	1
+paris-centre	GYū+	ja	日本料理	1
+paris-centre	Seng hong - 順興 - Banh-mi Dac biet	zh	順興	2
+paris-centre	City Store	zh	名豪 超市	2
+paris-centre	Pho Dau Bo	zh	飯店	1
+paris-centre	Chine Massena	zh	酒家	1
+paris-centre	Mer de Chine - 北海	zh	北海	2
+paris-centre	Café Ighouraf	ar	مطعم مغربي	1
+paris-centre	Kim & Kim	ko	한식	1
+paris-centre	Doriimu	zh	多瑞姆	2
+paris-centre	Perception	ko	식당	1
+paris-centre	La Condesa	ja	和食	1
+paris-centre	Piknik	ko	피크닉	2
+paris-centre	Sakura	ja	和食	1
+paris-centre	Fondue Chongqing	zh	天鹅重庆火锅	2
+paris-centre	El Fares	ar	مطعم لبناني	1
+paris-centre	Chez Rami	ar	مطعم لبناني	1
+paris-centre	L'Émir Traiteur	ar	مطعم لبناني	1
+paris-centre	Sushi Eiffel	ja	日本料理	1
+paris-centre	Le Trésor de Kashmir	hi	भोजनालय	1
+paris-centre	Les Cèdres du Liban	ar	مطعم لبناني	1
+paris-centre	Gogi Burger	ja	和食	1
+paris-centre	Moshimoshi	ja	日本料理	1
+paris-centre	Duret Mandarin	zh	餐館	1
+paris-centre	Sushi Ren	ja	日本料理	1
+paris-centre	Le XXV Paris	he	כשר	1
+paris-centre	King David	he	כשר	1
+paris-centre	Midam	ko	미담	2
+paris-centre	Ye Lin	zh	餐館	1
+paris-centre	Joyti	hi	भारतीय भोजन	1
+paris-centre	OZ	he	כשר	1
+paris-centre	Kashely	he	כשר	1
+paris-centre	Shinjuku	ja	日本料理	1
+paris-centre	Mandarin Dunois	zh	大中華酒樓	2
+paris-centre	Yanagawa	ja	和食	1
+paris-centre	Raviolis du Sichuan	zh	酒家	1
+paris-centre	Sushi Rainbow	ja	寿司	1
+paris-centre	Le grain de riz	vi	Phở	1
+paris-centre	Mokochaya	ja	和食	1
+paris-centre	Kikko	ja	和食	1
+paris-centre	Jardin de Thé	zh	飯店	1
+paris-centre	Sukhothai	th	อาหารไทย	1
+paris-centre	L'Atelier	ar	حلال	1
+paris-centre	ABC Délice	zh	餐館	1
+paris-centre	Itouya	ja	和食	1
+paris-centre	Mathura	hi	भारतीय भोजन	1
+paris-centre	Boulogne Sebbag	he	כשר	1
+paris-centre	Fujiyama	ja	日本料理	1
+paris-centre	La taverne de Zhao	zh	餐館	1
+paris-centre	Riku	ja	和食	1
+paris-centre	Franprix	he	כשר	1
+paris-centre	Sma Ma Mash	he	כשר	1
+paris-centre	Boucherie du Forum	ar	ملحمة حلال	1
+paris-centre	Wadon	ja	日本料理	1
+paris-centre	Le Mandarin de Choisy	zh	餐館	1
+paris-centre	Oishi Sushi	ja	日本料理	1
+paris-centre	Tin Tin	zh	東東	2
+paris-centre	Eatime	vi	Quán ăn	1
+paris-centre	Bon	th	อาหารไทย	1
+paris-centre	Original Farmer	ar	حلال	1
+paris-centre	Planet Sushi	ja	寿司	1
+paris-centre	Leader Cash	he	כשר	1
+paris-centre	Matsuri	ja	和食	1
+paris-centre	Sushi Poke	ja	寿司	1
+paris-centre	Naniwa-ya	ja	日本料理	1
+paris-centre	Laï-laï Ken	ja	来ㇰ	2
+paris-centre	Chez Xu	zh	餐館	1
+paris-centre	Kitchen Story	zh	家乡菜	2
+paris-centre	Pho Bar	vi	Phở	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Ohayō	ja	和食	1
+paris-centre	Fuji San	ja	和食	1
+paris-centre	Kacchi House	hi	भारतीय भोजन	1
+paris-centre	Qi Hong	zh	餐館	1
+paris-centre	Onigiri Mama	ja	日本料理	1
+paris-centre	Nouille Vivante	zh	麵館	1
+paris-centre	Dong Né Chicken	ko	한식	1
+paris-centre	Bibim House	ko	한식	1
+paris-centre	Michi	ja	寿司	1
+paris-centre	Happatei	ja	葉っぱ亭	2
+paris-centre	Sam Sun	ko	한식	1
+paris-centre	Kunitoraya	ja	和食	1
+paris-centre	Yi Fang Tea	zh	一芳水果茶	2
+paris-centre	Chun Yang	zh	奶茶	1
+paris-centre	Au ciel	zh	锅色天香	2
+paris-centre	Sakura	ja	寿司	1
+paris-centre	Maison Zheng	zh	大郑	2
+paris-centre	Villa Min	ko	한식	1
+paris-centre	Deli'Kasher	he	כשר	1
+paris-centre	Tasty Crousty	ar	حلال	1
+paris-centre	Le Pavillon Céleste	zh	酒家	1
+paris-centre	Eizosushi	ja	和食	1
+paris-centre	Juji Ya	ja	十時や	2
+paris-centre	Andy Sushi	zh	餐館	1
+paris-centre	Thaï Express	th	อาหารไทย	1
+paris-centre	Sushi Star	ja	日本料理	1
+paris-centre	Royal Kebab	ja	和食	1
+paris-centre	Himalayan Fusion	hi	भोजनालय	1
+paris-centre	Kap thai	th	อาหารไทย	1
+paris-centre	Haifa	zh	酒家	1
+paris-centre	Han Shi Fang	zh	飯店	1
+paris-centre	Kolam	ta	உணவகம்	1
+paris-centre	Yamato	ja	日本料理	1
+paris-centre	Mano	he	כשר	1
+paris-centre	Tokoyama	ja	日本料理	1
+paris-centre	Lamian Latian	zh	茶	1
+paris-centre	Royal Inde	hi	भारतीय भोजन	1
+paris-centre	Jium	ko	식당	1
+paris-centre	Ikko	ja	日本料理	1
+paris-centre	Edogawa	ja	日本料理	1
+paris-centre	Banh Mi Viet	vi	Phở · Bún · Cơm	1
+paris-centre	Au Vieux Cèdre	ar	مطعم لبناني	1
+paris-centre	Oi Sushi	ja	日本料理	1
+paris-centre	Yugen	ja	日本料理	1
+paris-centre	Okyama	ja	寿司	1
+paris-centre	Chez Nicos	ar	حلال	1
+paris-centre	Tin Tin	zh	飯店	1
+paris-centre	Boucherie Atlas	ar	ملحمة حلال	1
+paris-centre	O. Isso	ko	한식	1
+paris-centre	Kathmandou	hi	भारतीय भोजन	1
+paris-centre	Quai 14	hi	भोजनालय	1
+paris-centre	Boucherie Maraîchers	ar	ملحمة حلال	1
+paris-centre	JIA YAN	zh	餐館	1
+paris-centre	Kokodak	ko	한식	1
+paris-centre	La Muraille du Phénix	th	อาหารไทย	1
+paris-centre	Kim	ja	日本料理	1
+paris-centre	Chef et Vela	hi	भोजनालय	1
+paris-centre	Hako	ja	ラーメン	1
+paris-centre	Gourou	hi	भोजनालय	1
+paris-centre	Zendo	ja	日本料理	1
+paris-centre	Vallon du Liban	ar	مطعم لبناني	1
+paris-centre	Le Daily Syrien	ar	مطعم سوري	1
+paris-centre	Jardin de Montsouris	vi	Phở · Bún · Cơm	1
+paris-centre	Hao Hao	zh	酒家	1
+paris-centre	Aroï	th	อาหารไทย	1
+paris-centre	Mayutako	ja	日本料理	1
+paris-centre	Momoko	ja	和食	1
+paris-centre	Kiriko	ja	日本料理	1
+paris-centre	Yichiban	ja	日本料理	1
+paris-centre	Shogun Shusi	ja	和食	1
+paris-centre	Bao nan	zh	飯店	1
+paris-centre	Sambuja	ko	한식	1
+paris-centre	Les 5 Saisons	zh	飯店	1
+paris-centre	Délices Bobun 23	vi	Quán ăn	1
+paris-centre	Pho Tai	zh	最好吃越南河粉	2
+paris-centre	Pho 18	zh	同一老板	2
+paris-centre	La Tonkinoise	vi	Phở	1
+paris-centre	Miyazaki	ja	日本料理	1
+paris-centre	Sara's Kitchen	ta	உணவகம்	1
+paris-centre	Chez Jiang nan	zh	飯店	1
+paris-centre	Bambou Vert	vi	Phở · Bún · Cơm	1
+paris-centre	Arashi Yama	ja	日本料理	1
+paris-centre	Les Jumeaux	ar	ملحمة حلال	1
+paris-centre	Autour du Yangtse (食尚煮意)	zh	食尚煮意	2
+paris-centre	Au Bourgeon d'Or	zh	椿记小馆	2
+paris-centre	Dosanko Larmen	ja	大勝軒	2
+paris-centre	Chez Huang Pyrénées	th	อาหารไทย	1
+paris-centre	La Ferme de Courbevoie	ar	ملحمة حلال	1
+paris-centre	Fu Wei 闊以	zh	闊以	2
+paris-centre	Bishoku	ja	和食	1
+paris-centre	Chez Soyonne	ko	식당	1
+paris-centre	C'Roll Sushi	ja	寿司	1
+paris-centre	Chez Zhong	zh	餐館	1
+paris-centre	Mandarin de Ming	zh	飯店	1
+paris-centre	Kisoro Courbevoie	ja	日本料理	1
+paris-centre	Yang Xiao Chu	zh	杨小厨	2
+paris-centre	Hanoï Street	vi	Phở	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Thym-Thym	ar	مطعم لبناني	1
+paris-centre	Baan Thaï	th	อาหารไทย	1
+paris-centre	Beytna	ar	مطعم لبناني	1
+paris-centre	Délices de l'Himalaya	hi	भोजनालय	1
+paris-centre	La Maison des Frigos	ja	日本料理	1
+paris-centre	Chiang Rai Mai	th	อาหารไทย	1
+paris-centre	Kim Thai	th	อาหารไทย	1
+paris-centre	Pango	ko	식당	1
+paris-centre	Traiteur Phénicien	ar	مطعم لبناني	1
+paris-centre	Shikoku	ja	日本料理	1
+paris-centre	Nouilles ceintures	zh	麵館	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Boucherie Chayma	ar	ملحمة حلال	1
+paris-centre	Top Sushi	ja	和食	1
+paris-centre	Bloom Sushi – Wagram	ja	寿司	1
+paris-centre	La Delice Sushi	ja	寿司	1
+paris-centre	Librairie Japonaise Junku	ja	パリ・ジュンク堂書店	2
+paris-centre	Voyage Gourmand	zh	酒家	1
+paris-centre	Japikeo	ja	寿司	1
+paris-centre	Chez Younice	ar	مطعم مغربي	1
+paris-centre	Fukuyama	ja	日本料理	1
+paris-centre	Sushi Ajisen	ja	寿司	1
+paris-centre	Ambia	hi	भोजनालय	1
+paris-centre	Nhà Quê	vi	Quán ăn	1
+paris-centre	Saveurs de Tokyo	ja	日本料理	1
+paris-centre	Boucherie du Centre	ar	ملحمة حلال	1
+paris-centre	Chez Yong 鼎鼎香	zh	鼎鼎香	2
+paris-centre	Chào Sapa	vi	Phở · Bún · Cơm	1
+paris-centre	Sweet Orchidée	zh	茶	1
+paris-centre	Impérial Choisy	zh	美麗都酒家	2
+paris-centre	Mister Chen	zh	餐館	1
+paris-centre	Bubble House	zh	奶茶	1
+paris-centre	The Alley	zh	奶茶	1
+paris-centre	Thai Vien	th	อาหารไทย	1
+paris-centre	Pho Bom	vi	Quán ăn	1
+paris-centre	Boucherie Tadfousse	ar	ملحمة حلال	1
+paris-centre	Quan Nhà	vi	Phở · Bún · Cơm	1
+paris-centre	Paris Beirut	ar	مطعم لبناني	1
+paris-centre	Joayo	ko	불고기	1
+paris-centre	Azhen pâtes	zh	餐館	1
+paris-centre	Boucherie SMR d'Alésia	ar	ملحمة حلال	1
+paris-centre	Neelkanth	hi	भारतीय भोजन	1
+paris-centre	Chang Sheng	zh	飯店	1
+paris-centre	Aarchna	hi	भोजनालय	1
+paris-centre	Osaka Shiyato	ja	和食	1
+paris-centre	Saveurs d'Himalaya	hi	भारतीय भोजन	1
+paris-centre	Maharani Indian Cuisine	hi	भारतीय भोजन	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Jaisalmer	hi	भोजनालय	1
+paris-centre	Fukuda Sushi	ja	和食	1
+paris-centre	Pho 68	vi	Quán ăn	1
+paris-centre	Miam Miam Cool	zh	餐館	1
+paris-centre	Fuku Sushi	ja	日本料理	1
+paris-centre	Ngoc Xuyén SàiGòn	vi	Phở	1
+paris-centre	Fleurs de Mai	zh	美麗邨	2
+paris-centre	Jie Jia	zh	二姐家	2
+paris-centre	Thien Kim	vi	Phở · Bún · Cơm	1
+paris-centre	天天旺	zh	天天旺	2
+paris-centre	Xiang Mei Zi	zh	酒家	1
+paris-centre	L'Indochine	vi	Phở	1
+paris-centre	Dix Secondes Nouilles	zh	酒家	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Force	zh	酒家	1
+paris-centre	Basilic & Spice	th	อาหารไทย	1
+paris-centre	Pho Saigon	vi	Phở · Bún · Cơm	1
+paris-centre	Lao Lane Xang	th	อาหารไทย	1
+paris-centre	May Hong	vi	Phở	1
+paris-centre	La Mangue Verte	th	อาหารไทย	1
+paris-centre	Sweetea's	ko	식당	1
+paris-centre	Daboba	zh	茶	1
+paris-centre	Thai Royal	th	อาหารไทย	1
+paris-centre	Phở Mùi	vi	Phở · Bún · Cơm	1
+paris-centre	Le Soleil	ar	مطعم لبناني	1
+paris-centre	Talya	ar	مطعم لبناني	1
+paris-centre	Champa Lao	th	อาหารไทย	1
+paris-centre	E Ma Ho	ja	和食	1
+paris-centre	Boucherie Riquet Viandes	ar	ملحمة حلال	1
+paris-centre	Les Délices du Maroc	ar	مطعم مغربي	1
+paris-centre	My Tacos	ar	حلال	1
+paris-centre	Tagawa	ja	日本料理	1
+paris-centre	Mei Mei	zh	酒家	1
+paris-centre	Coki Traiteur	th	อาหารไทย	1
+paris-centre	Zahlé	ar	مطعم لبناني	1
+paris-centre	Nicosef	zh	飯店	1
+paris-centre	K-chimaek	ko	식당	1
+paris-centre	Al Fawar	ar	مطعم لبناني	1
+paris-centre	Osaka	ja	和食	1
+paris-centre	Boucherie Atlas	ar	ملحمة حلال	1
+paris-centre	Boucherie Ibrahim	ar	ملحمة حلال	1
+paris-centre	Saigon	vi	Phở · Bún · Cơm	1
+paris-centre	Xi Long	zh	飯店	1
+paris-centre	Quatre Amis	zh	那家小馆	2
+paris-centre	Le Maharaja	hi	भारतीय भोजन	1
+paris-centre	Street Point	ar	حلال	1
+paris-centre	Saitama Balard	ja	日本料理	1
+paris-centre	Bambou	zh	飯店	1
+paris-centre	Boucherie Chayma	ar	ملحمة حلال	1
+paris-centre	Madang	ko	마당	2
+paris-centre	Dokkebi	ko	도깨비	2
+paris-centre	La fontaine d'or	zh	餐館	1
+paris-centre	Kim Bánh	vi	Phở · Bún · Cơm	1
+paris-centre	Azabu	zh	麻布	2
+paris-centre	Ikko	ja	日本料理	1
+paris-centre	Chamie	zh	茶	1
+paris-centre	Bubble Mi	zh	奶茶	1
+paris-centre	King Food	ar	حلال	1
+paris-centre	Crazy Noodles	zh	西北疯	2
+paris-centre	Samsara	hi	भारतीय भोजन	1
+paris-centre	Allo Tandoori	hi	भारतीय भोजन	1
+paris-centre	Nouveau Thaï 18	th	อาหารไทย	1
+paris-centre	New bai fern	th	อาหารไทย	1
+paris-centre	Sushi Masséna	ja	日本料理	1
+paris-centre	Sushi Ciel	ja	日本料理	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Umami Ramen	ja	和食	1
+paris-centre	La Ferme des Lilas	ar	ملحمة حلال	1
+paris-centre	Boucherie Halal	ar	ملحمة حلال	1
+paris-centre	Lallous	ar	مطعم لبناني	1
+paris-centre	Uma Nota	ja	和食	1
+paris-centre	Asian Touch	th	อาหารไทย	1
+paris-centre	Mai Thai	th	อาหารไทย	1
+paris-centre	Pita Tacos	ar	حلال	1
+paris-centre	Yooki Sushi	ja	日本料理	1
+paris-centre	Guilo Guilo	ja	日本料理	1
+paris-centre	Baguettes Chinoises	zh	餐館	1
+paris-centre	Sourire de Saïgon	vi	Quán ăn	1
+paris-centre	Le Trésor des Gourmets	zh	飯店	1
+paris-centre	Royal Tching Tao	zh	餐館	1
+paris-centre	Zen Sushi	ja	日本料理	1
+paris-centre	Têt	vi	Phở	1
+paris-centre	Ommabab	ko	식당	1
+paris-centre	Tsuru	ja	和食	1
+paris-centre	Gooyigooyi	ko	한식	1
+paris-centre	Ramen Wang	ja	ラーメン	1
+paris-centre	Chine Store	zh	新今日超市	2
+paris-centre	Chez Shen	zh	酒家	1
+paris-centre	La Passerelle	ar	مطعم لبناني	1
+paris-centre	Man Cha	ja	日本料理	1
+paris-centre	Kyoto	ja	和食	1
+paris-centre	Pâtisserie Bonjour	zh	你好	2
+paris-centre	Toritcho	ja	鳥兆	2
+paris-centre	Jjan !	ko	식당	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	Le Fleuve Rouge	th	อาหารไทย	1
+paris-centre	Sakura Sushi	ja	和食	1
+paris-centre	Gong cha	zh	奶茶	1
+paris-centre	Papillon	ja	和食	1
+paris-centre	Jebli	ar	مطعم مغربي	1
+paris-centre	Nouilles danseuses	zh	餐館	1
+paris-centre	Wasabi	ja	日本料理	1
+paris-centre	Okito Wok	ja	和食	1
+paris-centre	Yoko Sushi	ja	日本料理	1
+paris-centre	Franprix	he	כשר	1
+paris-centre	New Hoa Khoan	zh	飯店	1
+paris-centre	Okinawa	ja	寿司	1
+paris-centre	Halal Baraka	ar	ملحمة حلال	1
+paris-centre	Inagiku	ja	和食	1
+paris-centre	Pharmacie Tolbiac	zh	城市药妆店	2
+paris-centre	Oriental Bowl	ar	مطعم	1
+paris-centre	L'Atelier des Nouilles	ja	日本料理	1
+paris-centre	Sushi Best	ja	日本料理	1
+paris-centre	Le Concert de Cuisine	ja	和食	1
+paris-centre	Le Lac de l'Ouest	th	อาหารไทย	1
+paris-centre	Kare	ja	ラーメン	1
+paris-centre	Odori	ko	한식	1
+paris-centre	Mama	ko	식당	1
+paris-centre	Pan Asie	ja	日本料理	1
+paris-centre	Guo Xin Ravioli	zh	餐館	1
+paris-centre	Aoi Thai Spicy	th	อาหารไทย	1
+paris-centre	Kodawari Ramen (Ueno)	ja	ラーメン	1
+paris-centre	Boucherie du plaisir	ar	ملحمة حلال	1
+paris-centre	Rouge DO	vi	Phở	1
+paris-centre	Sushi Q	ja	寿司	1
+paris-centre	Petit Yeban	vi	Phở · Bún · Cơm	1
+paris-centre	Ji Bai He	zh	飯店	1
+paris-centre	Toyosushi	ja	日本料理	1
+paris-centre	Muki Sushi	ja	和食	1
+paris-centre	Toyama	ja	日本料理	1
+paris-centre	Sushi Kekkoo	ja	和食	1
+paris-centre	La Cantine Coréenne	ko	한식	1
+paris-centre	Palais du Wenzhou	zh	酒家	1
+paris-centre	Mala Mala	zh	飯店	1
+paris-centre	Kimura	ja	きむら	2
+paris-centre	Au Piment du Centre	zh	川菜	1
+paris-centre	Michi Ramen	ja	ラーメン	1
+paris-centre	Comme au Vietnam	vi	Quán ăn	1
+paris-centre	Go Sushi	ja	日本料理	1
+paris-centre	La Maison Thaï	th	อาหารไทย	1
+paris-centre	Otakuni	ja	日本料理	1
+paris-centre	Imperial House	zh	酒家	1
+paris-centre	Boucherie du berger	ar	ملحمة حلال	1
+paris-centre	Sushi Zen	ja	和食	1
+paris-centre	Le Mandarin Saint-Cyr	zh	餐館	1
+paris-centre	New Sanna	hi	भारतीय भोजन	1
+paris-centre	Les Jardins du Belvédère	he	כשר	1
+paris-centre	Timgad	ar	مطعم مغربي	1
+paris-centre	G by Gaspard	hi	भारतीय भोजन	1
+paris-centre	Madame Fan	zh	酒家	1
+paris-centre	Okito	ja	日本料理	1
+paris-centre	Toyamah	ja	日本料理	1
+paris-centre	Nini	he	כשר	1
+paris-centre	Royal Kashmir	hi	भोजनालय	1
+paris-centre	El Benna	ar	مطعم تونسي	1
+paris-centre	Kaiyō	ja	和食	1
+paris-centre	Viet-Thaï	th	อาหารไทย	1
+paris-centre	Thaï Vien 2	th	อาหารไทย	1
+paris-centre	Cacher Délice	he	כשר	1
+paris-centre	Pâtisserie Tomo	ja	朋	2
+paris-centre	Fujiyama	ja	日本料理	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	Bozen Voltaire	ja	日本料理	1
+paris-centre	Nouveaux Délices	zh	餐館	1
+paris-centre	Royaume des Nouilles	he	כשר	1
+paris-centre	NEMESIS Artisan Kebabier	he	כשר	1
+paris-centre	L'Atelier	ar	حلال	1
+paris-centre	Zamane	ar	مطعم لبناني	1
+paris-centre	Sunny	ko	식당	1
+paris-centre	Hmart	zh	茶	1
+paris-centre	Julia	ar	مطعم لبناني	1
+paris-centre	Maison du Liban	ar	مطعم لبناني	1
+paris-centre	Sushi Spot	ja	寿司	1
+paris-centre	Sushiko	ja	日本料理	1
+paris-centre	Singh	hi	भोजनालय	1
+paris-centre	Neuilly Cacher	he	כשר	1
+paris-centre	Saïgon Étoile	vi	Phở · Bún · Cơm	1
+paris-centre	Yokosuka	ja	日本料理	1
+paris-centre	Yoyo	ja	日本料理	1
+paris-centre	Les Pâtes Vivantes	zh	活着的面条	2
+paris-centre	Boucherie Brancion	ar	ملحمة حلال	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	ChaPanda	zh	奶茶	1
+paris-centre	Ô Güsto	he	כשר	1
+paris-centre	Kirane's	hi	भारतीय भोजन	1
+paris-centre	Mai Do	vi	Quán ăn	1
+paris-centre	Kurry Up	hi	भारतीय भोजन	1
+paris-centre	Sushi Time's	ja	日本料理	1
+paris-centre	Guocheng	zh	酒家	1
+paris-centre	Trois fois plus de piment - Levallois	zh	酒家	1
+paris-centre	L'Ardoise	ar	حلال	1
+paris-centre	Le Shine	he	כשר	1
+paris-centre	Restaurant Istanbul	ar	حلال	1
+paris-centre	Yume House	ja	日本料理	1
+paris-centre	Boucherie Chamsi	ar	ملحمة حلال	1
+paris-centre	Fuuki	ja	和食	1
+paris-centre	Yuji	ja	日本料理	1
+paris-centre	Le Rital	ar	حلال	1
+paris-centre	Hyogo Sushi	ja	寿司	1
+paris-centre	Safrane	hi	भोजनालय	1
+paris-centre	Hokkaido Sushi	ja	日本料理	1
+paris-centre	Paradis de Sushi	ja	和食	1
+paris-centre	Poké Shop	zh	奶茶	1
+paris-centre	Delhi Bowl	hi	भोजनालय	1
+paris-centre	Aux Surprises	he	כשר	1
+paris-centre	Best Meal	ar	حلال	1
+paris-centre	Rimal	ar	مطعم لبناني	1
+paris-centre	Mr. Shnitz	he	כשר	1
+paris-centre	Chi's Vietfood	vi	Quán ăn	1
+paris-centre	Itadakizen	ja	和食	1
+paris-centre	Picorée	ko	식당	1
+paris-centre	Kaori	ja	日本料理	1
+paris-centre	Indiawalaa	hi	भोजनालय	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Côté Sushi	ja	和食	1
+paris-centre	Naruto Ramen	ja	ラーメン	1
+paris-centre	Baba Bey	ar	مطعم تونسي	1
+paris-centre	Phô 19	vi	Quán ăn	1
+paris-centre	Boucherie Laumière	ar	ملحمة حلال	1
+paris-centre	Thai-Lao	th	อาหารไทย	1
+paris-centre	Falafelo	ar	مطعم لبناني	1
+paris-centre	Pho Viet	vi	Phở · Bún · Cơm	1
+paris-centre	Goui	ko	한식	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	Flash Burger	he	כשר	1
+paris-centre	Umai Ramen	ja	日本料理	1
+paris-centre	Les Oudayas	ar	مطعم مغربي	1
+paris-centre	La Rose de Damas	ar	مطعم سوري	1
+paris-centre	Cheval d'Or	zh	酒家	1
+paris-centre	Boucherie Salmi (halal)	ar	ملحمة حلال	1
+paris-centre	Délices de Pantin	ar	حلال	1
+paris-centre	Koetsu	ja	和食	1
+paris-centre	Villa Punjab	hi	भारतीय भोजन	1
+paris-centre	Bubble Tea	zh	奶茶	1
+paris-centre	Boucherie Mezouari	ar	ملحمة حلال	1
+paris-centre	Darkoum	ar	مطعم مغربي	1
+paris-centre	Sushi Ba'r	ja	和食	1
+paris-centre	Mme Shawn Batignolles	th	อาหารไทย	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Nomikaï	ja	和食	1
+paris-centre	Kazoku	ja	日本料理	1
+paris-centre	Taissei	ja	日本料理	1
+paris-centre	Sushi Kyomy	ja	寿司	1
+paris-centre	Kanteen	ja	寿司	1
+paris-centre	Sushi YR	ja	和食	1
+paris-centre	Petit Naka	ja	プチなか	2
+paris-centre	Ba Miên	vi	Quán ăn	1
+paris-centre	Ippin ramen	ja	和食	1
+paris-centre	Ozumaki	ja	和食	1
+paris-centre	Boucherie Caïdi	ar	ملحمة حلال	1
+paris-centre	Oncle Delhi	hi	भारतीय भोजन	1
+paris-centre	Hallal boucherie	ar	ملحمة حلال	1
+paris-centre	Ichiban	ja	和食	1
+paris-centre	Brothers Smash & More	ar	حلال	1
+paris-centre	Wahaha	ko	식당	1
+paris-centre	Rimal	ar	مطعم لبناني	1
+paris-centre	Traiteur 47 Asia express	zh	酒家	1
+paris-centre	Bonheur	zh	酒家	1
+paris-centre	Le Chef Thai	th	อาหารไทย	1
+paris-centre	Au Maire Market	zh	乐家家超市	2
+paris-centre	Iza by Kura	ja	日本料理	1
+paris-centre	Zaatar Libanais	ar	مطعم لبناني	1
+paris-centre	Lotus Bleu	zh	餐館	1
+paris-centre	Sushi Bar	ja	日本料理	1
+paris-centre	Seto	ja	日本料理	1
+paris-centre	Nouveaux Delices de Malakoff	zh	酒家	1
+paris-centre	Les Stars du Ravioli	zh	饺子馆	2
+paris-centre	Kasapali	ar	ملحمة حلال	1
+paris-centre	Chez Dolly	hi	भारतीय भोजन	1
+paris-centre	Boucherie El Andalousse	ar	ملحمة حلال	1
+paris-centre	Andrea	ja	寿司	1
+paris-centre	Taiwan Xing Fu Tang	zh	奶茶	1
+paris-centre	Yi Xian Yuan	zh	酒家	1
+paris-centre	Boucherie Gouraya	ar	ملحمة حلال	1
+paris-centre	Bibimbaps	ko	식당	1
+paris-centre	Makinne	th	อาหารไทย	1
+paris-centre	Sushi 14	ja	寿司	1
+paris-centre	Tabemono	ja	日本料理	1
+paris-centre	Sushi Plus	ja	寿司	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	La Boucherie Gourmet	he	כשר	1
+paris-centre	Sensation	zh	酒家	1
+paris-centre	El Arzé	ar	مطعم لبناني	1
+paris-centre	Khao Thai	th	อาหารไทย	1
+paris-centre	hunami	ko	식당	1
+paris-centre	Laura	ar	مطعم لبناني	1
+paris-centre	Yooki	ja	和食	1
+paris-centre	Fong Lai	zh	飯店	1
+paris-centre	Thai at Home	th	อาหารไทย	1
+paris-centre	Le Pousse-Pousse	vi	Phở	1
+paris-centre	Nagoya Vouillé	ja	日本料理	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	Star Belle Sushi	ja	日本料理	1
+paris-centre	Manger à la Maison	zh	回家吃饭	2
+paris-centre	Ary's	he	כשר	1
+paris-centre	HBK Houseburger	he	כשר	1
+paris-centre	Missada	he	כשר	1
+paris-centre	K-Healthy	he	כשר	1
+paris-centre	Chez Omar	ar	مطعم لبناني	1
+paris-centre	Doï Southep	th	อาหารไทย	1
+paris-centre	Deux Fois Plus de Piment	zh	飯店	1
+paris-centre	Kai	ja	和食	1
+paris-centre	Restaurant Nie de Bonheur	zh	餐館	1
+paris-centre	Samurai	ja	和食	1
+paris-centre	Herushi	ja	日本料理	1
+paris-centre	Sin From Heaven	zh	茶	1
+paris-centre	Traiteur Chinois	zh	飯店	1
+paris-centre	Wan Gourmand	zh	餐館	1
+paris-centre	Haikara Deep Fried	ja	日本料理	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	New Delice	zh	餐館	1
+paris-centre	Ebis	ja	和食	1
+paris-centre	Bistrot Ordinaire	zh	餐館	1
+paris-centre	Green K	he	כשר	1
+paris-centre	Sakae	ja	和食	1
+paris-centre	Maison Shan	zh	餐館	1
+paris-centre	Yushin	ja	寿司	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Ramen Wagaya	ja	ラーメン	1
+paris-centre	Baladna	ar	مطعم لبناني	1
+paris-centre	Hanoï	vi	Phở · Bún · Cơm	1
+paris-centre	Agatto	zh	奶茶	1
+paris-centre	Les Artistes du Ravioli	zh	酒家	1
+paris-centre	時尚之家	zh	時尚之家	2
+paris-centre	Halal Pizza	ar	حلال	1
+paris-centre	Misso	ko	한식	1
+paris-centre	Jour et Nuit	ar	مطعم مغربي	1
+paris-centre	Jakidai	ja	和食	1
+paris-centre	Mam'Ayoka Pajol	ar	حلال	1
+paris-centre	Neige d'Été	ja	日本料理	1
+paris-centre	Baba Kitchen	ar	حلال	1
+paris-centre	Chez Trois	zh	餐館	1
+paris-centre	Toyama	ja	日本料理	1
+paris-centre	Cô My Cantine	vi	Phở · Bún · Cơm	1
+paris-centre	Shifu	zh	餐館	1
+paris-centre	Big Bang	ko	식당	1
+paris-centre	Ao Yama	ja	和食	1
+paris-centre	Shan Street Food	hi	भोजनालय	1
+paris-centre	Nafnafa	ar	مطعم لبناني	1
+paris-centre	Chez Maroun	ar	مطعم لبناني	1
+paris-centre	Korean Barbecue	ko	한식	1
+paris-centre	Sushi Room	ja	和食	1
+paris-centre	Force	zh	粵菜	1
+paris-centre	Fraternité Vietnamienne	vi	Phở	1
+paris-centre	Sushi Bar Montparnasse	ja	和食	1
+paris-centre	Zaeka	hi	भोजनालय	1
+paris-centre	Darkoum	ar	مطعم مغربي	1
+paris-centre	Shifu	zh	餐館	1
+paris-centre	Messieurs Kim	ko	식당	1
+paris-centre	MAO 餃子館	ja	餃子館	2
+paris-centre	Boucherie Henrino	he	כשר	1
+paris-centre	Wang Jiao	zh	旺角	2
+paris-centre	Elysées Hong-Kong	zh	飯店	1
+paris-centre	O Bento	ja	日本料理	1
+paris-centre	Lucky	zh	人间烟火	2
+paris-centre	Auberge de Belleville	zh	飯店	1
+paris-centre	Heng Yuan	zh	恒源	2
+paris-centre	Karaage-ya	ja	唐揚げや	2
+paris-centre	Luangpra	th	อาหารไทย	1
+paris-centre	Chez Momo	ar	حلال	1
+paris-centre	Jap & Zap	ja	日本料理	1
+paris-centre	Jjan!	ko	식당	1
+paris-centre	Kum Po 金賓快餐	zh	金賓快餐	2
+paris-centre	Le Rajasthan	hi	भारतीय भोजन	1
+paris-centre	Liban Bienvenue	ar	مطعم لبناني	1
+paris-centre	Fuji Tomy	ja	寿司	1
+paris-centre	Evil Sushi	ja	寿司	1
+paris-centre	Boucherie d'Agadir	ar	ملحمة حلال	1
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Kochi	ko	한식	1
+paris-centre	Sushi Sun	ja	和食	1
+paris-centre	Saveurs d'Asie	zh	飯店	1
+paris-centre	Alyssa	ar	مطعم لبناني	1
+paris-centre	La Gourmandise	zh	餐館	1
+paris-centre	Sushi Wasabi	ja	日本料理	1
+paris-centre	Huo Yan Shan	ar	حلال	1
+paris-centre	Matsuyama	ja	和食	1
+paris-centre	Nay Kitchen	th	อาหารไทย	1
+paris-centre	Parisik	ko	식당	1
+paris-centre	Kawasaki	ja	日本料理	1
+paris-centre	Yatai Ramen	ja	ラーメン	1
+paris-centre	Pho 21	vi	Phở · Bún · Cơm	1
+paris-centre	Les Délices du Kashmir	hi	भारतीय भोजन	1
+paris-centre	Toa	ko	식당	1
+paris-centre	Bánh Mi House	vi	Phở · Bún · Cơm	1
+paris-centre	Delices Home	ar	حلال	1
+paris-centre	Thaïsil	th	อาหารไทย	1
+paris-centre	Yatai Ramen	ja	日本料理	1
+paris-centre	Minami Umi	ja	和食	1
+paris-centre	Song Huong	vi	Phở · Bún · Cơm	1
+paris-centre	Phở Le Kok	vi	Quán ăn	1
+paris-centre	Loubnane	ar	مطعم لبناني	1
+paris-centre	Au Bon Phô	vi	Quán ăn	1
+paris-centre	GuLi	zh	酒家	1
+paris-centre	Lakshmi Bhavan	hi	भोजनालय	1
+paris-centre	Ajumma 아주마	ko	아주마	2
+paris-centre	Mussubï	ja	日本料理	1
+paris-centre	Wenzhou	zh	飯店	1
+paris-centre	La Pause Libanaise Street Food	ar	مطعم لبناني	1
+paris-centre	Sushi Izakaya	ja	寿司	1
+paris-centre	Izu Sushi	ja	日本料理	1
+paris-centre	Club Nippon	ja	和食	1
+paris-centre	Qasti	ar	مطعم لبناني	1
+paris-centre	Kiwa	ko	식당	1
+paris-centre	Happy Grill	ko	식당	1
+paris-centre	pâtes dansantes	zh	渔面传奇	2
+paris-centre	Pho 520	vi	Quán ăn	1
+paris-centre	La Seine Café	ar	السين	2
+paris-centre	Lao Chaleune	th	อาหารไทย	1
+paris-centre	Baobab	ar	حلال	1
+paris-centre	La Cuisine Chinoise	zh	酒家	1
+paris-centre	Okinawa	ja	日本料理	1
+paris-centre	Asahi Sushi	ja	和食	1
+paris-centre	Bistrot Le Rez De Chaussée	ja	日本料理	1
+paris-centre	Sodam	ko	한식	1
+paris-centre	All in Sushi	ja	寿司	1
+paris-centre	Yamato	ja	日本料理	1
+paris-centre	Nouvelle Amitié	ja	日本料理	1
+paris-centre	Les Amants Verts	th	อาหารไทย	1
+paris-centre	L'Escale du Liban	ar	مطعم لبناني	1
+paris-centre	Oyama	ja	寿司	1
+paris-centre	Pho Gambetta	vi	Phở · Bún · Cơm	1
+paris-centre	Carnet de Voyage	zh	云南三合食府	2
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Chez Basilic	th	อาหารไทย	1
+paris-centre	Sangeet	hi	भारतीय भोजन	1
+paris-centre	Tonton Thaï	vi	Phở	1
+paris-centre	Ambaal	ta	அம்பாள்	2
+paris-centre	Plats de Mamans - Étoile de Paris	hi	भोजनालय	1
+paris-centre	ASI Boucherie	ar	ملحمة حلال	1
+paris-centre	Apsara	hi	भोजनालय	1
+paris-centre	Mala	ta	மாலா	2
+paris-centre	Shalini	hi	भोजनालय	1
+paris-centre	Kanesh Café	hi	भारतीय भोजन	1
+paris-centre	Vishnu Café	ta	விஷ்ணு கபே	2
+paris-centre	Hai Lúa	vi	Quán ăn	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Resto Beyrouth	ar	مطعم لبناني	1
+paris-centre	Pierre Sang on Gambey	ko	식당	1
+paris-centre	Frais Ravioli	zh	酒家	1
+paris-centre	Eat Day	ja	寿司	1
+paris-centre	Yasoya	ja	日本料理	1
+paris-centre	Le Petit Falafel	ar	مطعم لبناني	1
+paris-centre	Tilal	ar	مطعم لبناني	1
+paris-centre	Le Baron	ar	مطعم لبناني	1
+paris-centre	Ata	ja	和食	1
+paris-centre	Malak Al Tawouk	ar	مطعم لبناني	1
+paris-centre	Dessi Khaannaa	hi	भोजनालय	1
+paris-centre	Crea tea	zh	茶	1
+paris-centre	Sushi Fleur	ja	日本料理	1
+paris-centre	Pho Montmartre	vi	Phở · Bún · Cơm	1
+paris-centre	Gabarina	ar	ملحمة حلال	1
+paris-centre	Annachi	hi	भोजनालय	1
+paris-centre	Miam-Miam Cool 面酷	zh	面酷	2
+paris-centre	Sushi Koo	ja	日本料理	1
+paris-centre	Street Bida	vi	Quán ăn	1
+paris-centre	Ippudo	ja	一風堂	2
+paris-centre	Sabon	he	סבון	2
+paris-centre	Yamagoya	ja	和食	1
+paris-centre	Cantine Voltaire	th	อาหารไทย	1
+paris-centre	So Fresh	zh	茶	1
+paris-centre	La Perle de Dalian	zh	餐館	1
+paris-centre	Pho 9	vi	Quán ăn	1
+paris-centre	Ayadi Gourmet	ar	مطعم سوري	1
+paris-centre	Mandoobar	ko	식당	1
+paris-centre	Gandhi Jis	hi	भोजनालय	1
+paris-centre	Jinchelin Thai	th	อาหารไทย	1
+paris-centre	New Susama	ja	和食	1
+paris-centre	Viet Pho	vi	Phở · Bún · Cơm	1
+paris-centre	Kessari	hi	भोजनालय	1
+paris-centre	Frankash	he	כשר	1
+paris-centre	Libshop	ar	مطعم لبناني	1
+paris-centre	Fondue 9 蜀九香	zh	蜀九香	2
+paris-centre	Welcome India	hi	भोजनालय	1
+paris-centre	Bulpan	ko	식당	1
+paris-centre	Yaki Shop	ja	日本料理	1
+paris-centre	Artgens	ko	식당	1
+paris-centre	Thuy	vi	Phở	1
+paris-centre	Sushi Yaki	ja	和食	1
+paris-centre	Banh-Mi Angela	vi	Phở · Bún · Cơm	1
+paris-centre	Aux 3 Eléphants	th	อาหารไทย	1
+paris-centre	Daon	ko	식당	1
+paris-centre	Royal Kashmir	hi	भोजनालय	1
+paris-centre	Yi Bowl Noodle	zh	麵館	1
+paris-centre	Y-Izakaya	ja	和食	1
+paris-centre	Kheak & Véro	th	อาหารไทย	1
+paris-centre	Okado	ja	和食	1
+paris-centre	Le Daily Syrien Veggie	ar	مطعم سوري	1
+paris-centre	Pamuk	ar	ملحمة حلال	1
+paris-centre	L'étoile de Rivoli	zh	飯店	1
+paris-centre	Cộng Cà Phê	vi	Phở · Bún · Cơm	1
+paris-centre	Autour du Yangtse	zh	餐館	1
+paris-centre	Nodaiwa	ja	和食	1
+paris-centre	Thaï Market	th	อาหารไทย	1
+paris-centre	Petit Bao	zh	餐館	1
+paris-centre	Hot Roll Sushi	ja	寿司	1
+paris-centre	Bistrot Tokyo	ja	和食	1
+paris-centre	Thaï Marceau	th	อาหารไทย	1
+paris-centre	Yong	zh	酒家	1
+paris-centre	An An	vi	Phở · Bún · Cơm	1
+paris-centre	Taiyaki	ja	日本料理	1
+paris-centre	Au Vieux Cèdre	ar	مطعم لبناني	1
+paris-centre	Yi One	zh	飯店	1
+paris-centre	Ozumaki	ja	寿司	1
+paris-centre	Street Food Beyrouth	ar	مطعم لبناني	1
+paris-centre	Sushi Ichi	ja	和食	1
+paris-centre	Sushi Lounge	ja	寿司	1
+paris-centre	Sushi Wasabi	ja	寿司	1
+paris-centre	Bodhi Vegan	vi	Phở	1
+paris-centre	Étoile Saigon	vi	Phở · Bún · Cơm	1
+paris-centre	Bếp Việt Mymy	vi	Quán ăn	1
+paris-centre	Kodawari Ramen (Yokochō)	ja	ラーメン	1
+paris-centre	Ippudo	ja	一風堂	2
+paris-centre	Benson Kfé	he	כשר	1
+paris-centre	Pho 20	vi	Quán ăn	1
+paris-centre	Yoki	ja	和食	1
+paris-centre	Chào Em	vi	Phở	1
+paris-centre	Yoki	ja	和食	1
+paris-centre	Zein	ar	مطعم لبناني	1
+paris-centre	Thai Panthong	th	อาหารไทย	1
+paris-centre	Mezzé de Beyrouth	ar	مطعم لبناني	1
+paris-centre	Arzeh	ar	مطعم لبناني	1
+paris-centre	Shun Xin	zh	餐館	1
+paris-centre	El Fares	ar	مطعم لبناني	1
+paris-centre	Kin Kan	th	อาหารไทย	1
+paris-centre	Matsuya	ja	和食	1
+paris-centre	Sushi Gare	ja	日本料理	1
+paris-centre	Suan Thai	th	อาหารไทย	1
+paris-centre	Le Drapeau de la Fidélité	vi	Phở · Bún · Cơm	1
+paris-centre	Shingane	ko	한식	1
+paris-centre	Planet Sushi	ja	日本料理	1
+paris-centre	Laxman	hi	भोजनालय	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Artist Noodle	zh	艺术家的面	2
+paris-centre	Benti - Restaurant tunisien Paris 11	ar	مطعم	1
+paris-centre	Le Petit Fakra	ar	مطعم لبناني	1
+paris-centre	Banemi	vi	Phở · Bún · Cơm	1
+paris-centre	Khao Lak	th	อาหารไทย	1
+paris-centre	Mèng Lak	th	อาหารไทย	1
+paris-centre	Madame Ngo	vi	Phở · Bún · Cơm	1
+paris-centre	Chez Joy	th	อาหารไทย	1
+paris-centre	Le Bec Fin - chez Saïd	ar	مطعم	1
+paris-centre	Chez Domi	zh	餐館	1
+paris-centre	NooRi	ja	日本料理	1
+paris-centre	Pti Nuage	vi	Quán ăn	1
+paris-centre	Chez David	he	כשר	1
+paris-centre	Dakawa	ko	한식	1
+paris-centre	Thaï Basilic	th	อาหารไทย	1
+paris-centre	Planet Sushi	ja	寿司	1
+paris-centre	Sous les Cerisiers	ja	和食	1
+paris-centre	Food Tea	zh	奶茶	1
+paris-centre	Thuy	vi	Phở	1
+paris-centre	Shawar’Mama	ar	مطعم لبناني	1
+paris-centre	Nems & Sushi	ja	日本料理	1
+paris-centre	Bobun	vi	Phở · Bún · Cơm	1
+paris-centre	Croq'vit	vi	Phở · Bún · Cơm	1
+paris-centre	Muzi	ja	和食	1
+paris-centre	Aux Trois Marches	ar	مطعم	1
+paris-centre	Les Saveurs de Saïgon	vi	Phở · Bún · Cơm	1
+paris-centre	O'32	ar	حلال	1
+paris-centre	Traiteur Express Tolbiac	zh	餐館	1
+paris-centre	Namaste	hi	भारतीय भोजन	1
+paris-centre	Le Traiteur d'Asie	zh	餐館	1
+paris-centre	Boucherie Musulmane Ennour	ar	ملحمة حلال	1
+paris-centre	Nouilles ceintures	zh	餐館	1
+paris-centre	Blueberry	ja	寿司	1
+paris-centre	La Paillote d'Asie	zh	珍記	2
+paris-centre	Chatime	zh	日出茶太	2
+paris-centre	Le Cristal	vi	Quán ăn	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Feng's Sushi Bar	ja	寿司	1
+paris-centre	Chang Thai	th	อาหารไทย	1
+paris-centre	Yamato	ja	日本料理	1
+paris-centre	Baba	zh	茶	1
+paris-centre	Lili	zh	餐館	1
+paris-centre	Kapunka	th	อาหารไทย	1
+paris-centre	La Table d’Hami	ko	식당	1
+paris-centre	Yamato	ja	日本料理	1
+paris-centre	À Revenir	zh	飯店	1
+paris-centre	L'As du Fallafel	he	כשר	1
+paris-centre	Apna Punjab	hi	भोजनालय	1
+paris-centre	Bo Sushi	ja	寿司	1
+paris-centre	Boucherie Adrad	ar	ملحمة حلال	1
+paris-centre	Thaï Viêt Gourmet	th	อาหารไทย	1
+paris-centre	Be Tea	zh	茶	1
+paris-centre	Diwan Paris	ar	مطعم لبناني	1
+paris-centre	Tuktuk	th	อาหารไทย	1
+paris-centre	Boucherie des Amis	ar	ملحمة حلال	1
+paris-centre	Chez nous	zh	家味	2
+paris-centre	O'Bon Traiteur	ar	مطعم لبناني	1
+paris-centre	Kokoro	ja	日本料理	1
+paris-centre	1000 & 1 Délices	ar	مطعم مغربي	1
+paris-centre	Eddar	ar	مطعم تونسي	1
+paris-centre	La Boucherie du Château	ar	ملحمة حلال	1
+paris-centre	Curry wala	th	อาหารไทย	1
+paris-centre	Libshop	ar	مطعم لبناني	1
+paris-centre	Mythé	zh	奶茶	1
+paris-centre	Really Delicious Food	zh	食味直	2
+paris-centre	Kamakiri Hakata  Udon	ja	和食	1
+paris-centre	Traiteur Chinois	zh	飯店	1
+paris-centre	Bien Bien	th	อาหารไทย	1
+paris-centre	Shikoku	ja	日本料理	1
+paris-centre	Spicy World	hi	भारतीय भोजन	1
+paris-centre	At Homs'	ar	مطعم لبناني	1
+paris-centre	Banh Mi K.V.	vi	Quán ăn	1
+paris-centre	Hoi An Caphe	vi	Phở · Bún · Cơm	1
+paris-centre	Les Gourmets de Galilée	zh	飯店	1
+paris-centre	890	zh	川菜	1
+paris-centre	La Gazelle d'Or	ar	مطعم	1
+paris-centre	Mahatna	hi	भारतीय भोजन	1
+paris-centre	Little Shao	zh	餐館	1
+paris-centre	Trois Fois Plus de Piment	zh	飯店	1
+paris-centre	PariSgel 巴黎凍品	zh	巴黎凍品	2
+paris-centre	Le Palais de Pelleport	vi	Phở	1
+paris-centre	Hoa Patay 82	ja	寿司	1
+paris-centre	Matsuri	ja	和食	1
+paris-centre	New Yoko	ja	和食	1
+paris-centre	Asia Snack	zh	餃子館	1
+paris-centre	Otoro	ja	日本料理	1
+paris-centre	Ippudo	ja	一風堂	2
+paris-centre	Old Kashmir	hi	भोजनालय	1
+paris-centre	Okinawa	ja	日本料理	1
+paris-centre	Br'Hoche	ar	مطعم	1
+paris-centre	Sétopa	ko	한식	1
+paris-centre	Shakti	hi	भोजनालय	1
+paris-centre	Boucherie La Tulipe	ar	ملحمة حلال	1
+paris-centre	Lao Tseu	zh	飯店	1
+paris-centre	Nodoo Ramen	ja	ラーメン	1
+paris-centre	Korea Kit'chen	ko	식당	1
+paris-centre	Sucrepice	zh	酒家	1
+paris-centre	Entre 2 Rives	vi	Quán ăn	1
+paris-centre	Chicken spot	ar	حلال	1
+paris-centre	Food Truck Djamdong Food	hi	भोजनालय	1
+paris-centre	Jin	ar	حلال	1
+paris-centre	L'Échappée	th	อาหารไทย	1
+paris-centre	Aux Saveurs de Beyrouth	ar	مطعم لبناني	1
+paris-centre	Le Temps de Sushis	ja	日本料理	1
+paris-centre	Yooki	ja	和食	1
+paris-centre	Fakra	ar	مطعم لبناني	1
+paris-centre	Le Sultan	ar	مطعم	1
+paris-centre	Tama Sushi	ko	식당	1
+paris-centre	Boua Thai	th	อาหารไทย	1
+paris-centre	St Charles	ar	ملحمة حلال	1
+paris-centre	111	vi	Quán ăn	1
+paris-centre	Kohyang	ko	식당	1
+paris-centre	Andiamo	ar	حلال	1
+paris-centre	Com	vi	Phở · Bún · Cơm	1
+paris-centre	Les Passagers de Beyrouth	ar	مطعم لبناني	1
+paris-centre	Le Daily Syrien - Traiteur	ar	مطعم لبناني	1
+paris-centre	Gyoza House	ja	日本料理	1
+paris-centre	Le Bar à sushi Izumi	ja	寿司	1
+paris-centre	Daikichi Sushi	ja	和食	1
+paris-centre	Saigon Deli	vi	Phở · Bún · Cơm	1
+paris-centre	Le Mijana	ar	مطعم لبناني	1
+paris-centre	Ravioli de Sichuan	zh	餐館	1
+paris-centre	Délices de Beyrouth	ar	مطعم لبناني	1
+paris-centre	Sao Mai	vi	Phở	1
+paris-centre	Boucherie Beni Douala	ar	ملحمة حلال	1
+paris-centre	K'si	hi	भारतीय भोजन	1
+paris-centre	Mr Zhang	zh	酒家	1
+paris-centre	Nobinobi	ja	日本料理	1
+paris-centre	ZG Ramen	ja	ラーメン	1
+paris-centre	Pho 11	vi	Phở · Bún · Cơm	1
+paris-centre	Khao tip	th	อาหารไทย	1
+paris-centre	Bistrot Beyrouth	ar	مطعم لبناني	1
+paris-centre	Yumi Bowl	th	อาหารไทย	1
+paris-centre	nânâ	th	อาหารไทย	1
+paris-centre	Kunitoraya - Restaurant	ja	和食	1
+paris-centre	Asia Food	ja	日本料理	1
+paris-centre	Mei Ko	ja	日本料理	1
+paris-centre	Konbi	ja	日本料理	1
+paris-centre	Yamato Grill	ja	和食	1
+paris-centre	Shimizu	ja	寿司	1
+paris-centre	Oky Sushi	ja	寿司	1
+paris-centre	Fofo	ja	寿司	1
+paris-centre	Daso	ko	한식	1
+paris-centre	Gitanjali	hi	भारतीय भोजन	1
+paris-centre	Shizuoka	ja	寿司	1
+paris-centre	Yoshi World	ja	和食	1
+paris-centre	Boucherie Musulmane Nour	ar	ملحمة حلال	1
+paris-centre	Moshi Mo	ja	日本料理	1
+paris-centre	Sushi Sun II	ja	日本料理	1
+paris-centre	Viande d'Exception	ar	ملحمة حلال	1
+paris-centre	Boucherie Nouvelle Avron	ar	ملحمة حلال	1
+paris-centre	Sanioura	ar	مطعم لبناني	1
+paris-centre	Hong Kong	zh	小香港	2
+paris-centre	L'Olivier	ar	مطعم لبناني	1
+paris-centre	Boucherie la Goutte d'or	ar	ملحمة حلال	1
+paris-centre	bà nội	vi	Phở · Bún · Cơm	1
+paris-centre	Cook'n Saj	ar	مطعم سوري	1
+paris-centre	Shin Izakaya	ja	日本料理	1
+paris-centre	Kbg	ko	식당	1
+paris-centre	Akabeko	ja	日本料理	1
+paris-centre	Ravi	hi	भोजनालय	1
+paris-centre	Tan-dinh Vifian	vi	Phở · Bún · Cơm	1
+paris-centre	Le Phenix	zh	御華園	2
+paris-centre	Sakura	ja	和食	1
+paris-centre	Oishi	ja	和食	1
+paris-centre	I Chiban	ja	寿司	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	Le Grand Bol 海碗居	zh	海碗居	2
+paris-centre	Lacigne	ja	和食	1
+paris-centre	Le Dodo	ar	حلال	1
+paris-centre	L'Atelier	ar	حلال	1
+paris-centre	Sweetea’s	ko	식당	1
+paris-centre	Le Diamant Rose	zh	飯店	1
+paris-centre	Le Mandarin	th	อาหารไทย	1
+paris-centre	Marwa	ar	مطعم لبناني	1
+paris-centre	L'Artisan Libanais	ar	مطعم لبناني	1
+paris-centre	Gourmandise Duhesme	zh	酒家	1
+paris-centre	Délice de l'Inde	hi	भोजनालय	1
+paris-centre	Bachir	ar	مطعم لبناني	1
+paris-centre	Sushiyaki	ja	日本料理	1
+paris-centre	Kapunka	th	อาหารไทย	1
+paris-centre	Sola	ja	和食	1
+paris-centre	Pho13	vi	Phở · Bún · Cơm	1
+paris-centre	Chicken World	ar	حلال	1
+paris-centre	Sola ramen	ja	ラーメン	1
+paris-centre	Le Comptoir Japonais	ja	日本料理	1
+paris-centre	Kim Yang	zh	餐館	1
+paris-centre	Saïdoune	ar	مطعم لبناني	1
+paris-centre	Le Tour du Liban	ar	مطعم لبناني	1
+paris-centre	Jumbo	zh	酒家	1
+paris-centre	Thalappakatti	hi	भारतीय भोजन	1
+paris-centre	Harmonie	zh	飯店	1
+paris-centre	Haxo Sushi	ja	寿司	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Bollynan	hi	भारतीय भोजन	1
+paris-centre	Boucherie Al Amana	ar	ملحمة حلال	1
+paris-centre	Sushi Crimée	ja	日本料理	1
+paris-centre	Kim Phúc	vi	Phở · Bún · Cơm	1
+paris-centre	Restaurant indien & Crêperie	hi	भारतीय भोजन	1
+paris-centre	Neko Ramen	ja	和食	1
+paris-centre	Shodai	zh	奶茶	1
+paris-centre	Shri Ganesh	hi	भारतीय भोजन	1
+paris-centre	Shin Jung	ko	한식	1
+paris-centre	Izu	ja	和食	1
+paris-centre	Baan Issan	th	อาหารไทย	1
+paris-centre	Rocher du Liban	ar	مطعم لبناني	1
+paris-centre	Bobo Paris Bubble Tea	zh	茶	1
+paris-centre	Hanami Ramen	ja	ラーメン	1
+paris-centre	Akiyoshi	ja	日本料理	1
+paris-centre	Comme chez toi	ar	مطعم لبناني	1
+paris-centre	Tandoori Kitchen	hi	भारतीय भोजन	1
+paris-centre	Tang Tea	zh	奶茶	1
+paris-centre	Yoshi	ja	和食	1
+paris-centre	Kapunka	th	อาหารไทย	1
+paris-centre	Madame Thaï	th	อาหารไทย	1
+paris-centre	Fresh noodles	zh	麵館	1
+paris-centre	Smash	ar	حلال	1
+paris-centre	Ko Samui	th	อาหารไทย	1
+paris-centre	Au Club Market	he	כשר	1
+paris-centre	Daï Daï Grill	he	כשר	1
+paris-centre	Yummy	ja	日本料理	1
+paris-centre	Boucherie Souss	ar	ملحمة حلال	1
+paris-centre	Restaurant Sancak	ar	مطعم لبناني	1
+paris-centre	B'bim	ko	한식	1
+paris-centre	Franprix	he	כשר	1
+paris-centre	Le Merci	vi	Phở · Bún · Cơm	1
+paris-centre	L'Échoppe 滑板巴黎	zh	滑板巴黎	2
+paris-centre	2D Atelier	zh	再来	2
+paris-centre	Sushi Shop Poincaré	ja	寿司	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Monts & Rizières	vi	Quán ăn	1
+paris-centre	Sushi M	ja	寿司	1
+paris-centre	Maythai	th	อาหารไทย	1
+paris-centre	Al Fadi	ar	مطعم لبناني	1
+paris-centre	La Table Libanaise	ar	مطعم لبناني	1
+paris-centre	Kurry Up	hi	भारतीय भोजन	1
+paris-centre	Ikira Sushi	ja	和食	1
+paris-centre	Chichisan	ja	日本料理	1
+paris-centre	Libshop	ar	مطعم لبناني	1
+paris-centre	Cô Tư	vi	Phở	1
+paris-centre	Boucherie Limouri	ar	ملحمة حلال	1
+paris-centre	Kokomi	ja	和食	1
+paris-centre	Indian Road	hi	भोजनालय	1
+paris-centre	Jaipur Palace	hi	भारतीय भोजन	1
+paris-centre	Traiteur Aux Bons Amis	zh	酒家	1
+paris-centre	IDAM	ko	한식	1
+paris-centre	Le Chinois de Bercy	zh	酒家	1
+paris-centre	La Pause Libanaise	ar	مطعم لبناني	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Ryukishin	ja	龍旗信	2
+paris-centre	Bean	ja	日本料理	1
+paris-centre	Tomiki	ja	和食	1
+paris-centre	Iné	ja	和食	1
+paris-centre	Le Taj Mahal	hi	भारतीय भोजन	1
+paris-centre	Le Sirocco	ar	مطعم مغربي	1
+paris-centre	Les Favoris	hi	भोजनालय	1
+paris-centre	Suzie Wong	zh	餐館	1
+paris-centre	La Mandarine	zh	酒家	1
+paris-centre	Toppoki	ko	식당	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	Délices du Liban	ar	مطعم لبناني	1
+paris-centre	SAaM	ko	한식	1
+paris-centre	Art & Thé	ar	مطعم	1
+paris-centre	Shinjuku	ja	日本料理	1
+paris-centre	Happy Sushi	ja	和食	1
+paris-centre	Chantana	th	อาหารไทย	1
+paris-centre	Korean Barbecue	ko	한식	1
+paris-centre	Phô 520	vi	Phở	1
+paris-centre	Juste Leblanc	zh	餐館	1
+paris-centre	Gourmet Tsingtao	zh	巷子深魯菜館	2
+paris-centre	天天食店	zh	天天食店	2
+paris-centre	Zamane	ar	مطعم لبناني	1
+paris-centre	Kupbap	ko	식당	1
+paris-centre	Parisfix 金讯	zh	金讯	2
+paris-centre	Guimi House	zh	餐館	1
+paris-centre	Yamanashi	ja	和食	1
+paris-centre	Mayur	hi	भारतीय भोजन	1
+paris-centre	Sakura	ja	寿司	1
+paris-centre	Boucherie du marché Mortier	ar	ملحمة حلال	1
+paris-centre	Quickly	zh	快可立	2
+paris-centre	Al Dar	ar	مطعم لبناني	1
+paris-centre	Franprix	he	כשר	1
+paris-centre	Thai at Home	th	อาหารไทย	1
+paris-centre	Teppanyaki Sushi	ja	日本料理	1
+paris-centre	Saveurs Zen	ja	日本料理	1
+paris-centre	Shan Goût	zh	飯店	1
+paris-centre	Okinawa Sun	ja	日本料理	1
+paris-centre	New Jawad	hi	भारतीय भोजन	1
+paris-centre	21g Dumpling	zh	飯店	1
+paris-centre	Minh Chau	vi	Phở	1
+paris-centre	Mamasans	ja	和食	1
+paris-centre	Sannine	ar	مطعم لبناني	1
+paris-centre	Joayo	ko	불고기	1
+paris-centre	La Cantine de Babelville	ar	حلال	1
+paris-centre	Hanafousa	ja	日本料理	1
+paris-centre	Mak Chicken	hi	भारतीय भोजन	1
+paris-centre	Céline Banh Mi	vi	Phở	1
+paris-centre	Mina Express	ar	مطعم لبناني	1
+paris-centre	La Kazdalerie	ar	مطعم مغربي	1
+paris-centre	Miznon Canal	he	כשר	1
+paris-centre	Okawari	ja	和食	1
+paris-centre	Dochilak	ko	한식	1
+paris-centre	Osaka	ja	和食	1
+paris-centre	Pontochoux Café	ja	日本料理	1
+paris-centre	Mamie Sushi	ja	寿司	1
+paris-centre	Le Grand Phénicien	ar	مطعم لبناني	1
+paris-centre	Al Mina	ar	مطعم لبناني	1
+paris-centre	Yi Fang Tea	zh	一芳水果茶	2
+paris-centre	Kim	ja	日本料理	1
+paris-centre	Nem	vi	Quán ăn	1
+paris-centre	Al Wady	ar	مطعم لبناني	1
+paris-centre	Noura	ar	مطعم لبناني	1
+paris-centre	Japanos	ja	ラーメン	1
+paris-centre	Bubble T. Paris	zh	茶	1
+paris-centre	Dolce pizza	ar	حلال	1
+paris-centre	Goütea	zh	奶茶	1
+paris-centre	Ramène ta fraise	zh	茶	1
+paris-centre	New Delhi Palace	hi	भारतीय भोजन	1
+paris-centre	Garden Thaï	th	อาหารไทย	1
+paris-centre	Chez Alex Wenzhou	zh	酒家	1
+paris-centre	Petits raviolis	zh	酒家	1
+paris-centre	Osaka	ja	和食	1
+paris-centre	Béryl	ar	مطعم لبناني	1
+paris-centre	Traiteur Chez Madame Lin	zh	餐館	1
+paris-centre	Roi du Couscous	ar	مطعم	1
+paris-centre	Rajasthan	hi	भारतीय भोजन	1
+paris-centre	Dix Mille Bonheurs	zh	餐館	1
+paris-centre	Falafel Salle au 1er Étage	ar	حلال	1
+paris-centre	Al Boustan	ar	مطعم لبناني	1
+paris-centre	Kapunka	th	อาหารไทย	1
+paris-centre	Five Pizza	ar	حلال	1
+paris-centre	Ta Sushi	ja	寿司	1
+paris-centre	Luangpra	th	อาหารไทย	1
+paris-centre	L'Arequier	zh	飯店	1
+paris-centre	Hotaru	ja	和食	1
+paris-centre	Iki	ja	日本料理	1
+paris-centre	L'Étoile	ar	ملحمة حلال	1
+paris-centre	Sanjo	ja	ラーメン	1
+paris-centre	Tham's	vi	Phở · Bún · Cơm	1
+paris-centre	L'Atelier de la Viande	ar	ملحمة حلال	1
+paris-centre	Chez Y Lan	vi	Phở	1
+paris-centre	Seoul Opera	ko	서울식당	2
+paris-centre	Le Chawarma du Palais	ar	مطعم لبناني	1
+paris-centre	Ichi Ramen	ja	和食	1
+paris-centre	Le Bon Bobun	vi	Phở	1
+paris-centre	Patang	hi	भोजनालय	1
+paris-centre	Kapunka Vegan	th	อาหารไทย	1
+paris-centre	Waza Sushi	ja	寿司	1
+paris-centre	Suan Thai	th	อาหารไทย	1
+paris-centre	Ai Hsu	ja	日本料理	1
+paris-centre	Mama Roasta	ar	حلال	1
+paris-centre	Keo	vi	Quán ăn	1
+paris-centre	2M	ar	ملحمة حلال	1
+paris-centre	Planet Sushi Paris - Madeleine	ja	和食	1
+paris-centre	KBG Au Saint Benoît	ko	불고기	1
+paris-centre	Pépé Santana	ar	حلال	1
+paris-centre	Boudalia	ar	ملحمة حلال	1
+paris-centre	Chongking Hot Pot Noodles	zh	火鍋	1
+paris-centre	Akira	ja	和食	1
+paris-centre	Asie Express	zh	餐館	1
+paris-centre	Koï	ja	日本料理	1
+paris-centre	La Mamma	ar	مطعم تونسي	1
+paris-centre	2M	ar	ملحمة حلال	1
+paris-centre	Soukhothai	th	อาหารไทย	1
+paris-centre	Les Jardins de Shah Jahan	hi	भोजनालय	1
+paris-centre	Sushi Club	ja	日本料理	1
+paris-centre	Zen Bo Bun	vi	Quán ăn	1
+paris-centre	Chez Nelly	th	อาหารไทย	1
+paris-centre	Idea Sushi	ja	日本料理	1
+paris-centre	Madama	ja	和食	1
+paris-centre	Aubestof	vi	Phở · Bún · Cơm	1
+paris-centre	Boucherie L'Esplanade	ar	ملحمة حلال	1
+paris-centre	Yamada 8	ja	和食	1
+paris-centre	New Jawad Longchamp	hi	भारतीय भोजन	1
+paris-centre	Trois Fois Plus de Piment	zh	飯店	1
+paris-centre	Boucherie Ines	ar	ملحمة حلال	1
+paris-centre	Tasty Crousty	ar	حلال	1
+paris-centre	Sukhumvit	th	อาหารไทย	1
+paris-centre	Naan & Co	hi	भोजनालय	1
+paris-centre	Food House	hi	भोजनालय	1
+paris-centre	Fouxing	zh	餐館	1
+paris-centre	Sushi Gan	ja	日本料理	1
+paris-centre	Master Poulet	ar	حلال	1
+paris-centre	Sandwich 17	vi	Quán ăn	1
+paris-centre	Banh mi 12	vi	Phở	1
+paris-centre	Taki	ja	和食	1
+paris-centre	Kanteen-Paris 17	ja	寿司	1
+paris-centre	PÂTES THAÏ Brancion	th	อาหารไทย	1
+paris-centre	Quai des Pêcheurs	zh	川江号子 - 渔人码头	2
+paris-centre	Thaï Thæ	th	อาหารไทย	1
+paris-centre	Sushi Villa	ja	和食	1
+paris-centre	Mazazic	ar	مطعم لبناني	1
+paris-centre	laïzé	zh	奶茶	1
+paris-centre	Bánh Mì	vi	Quán ăn	1
+paris-centre	Namasté Paris	hi	भारतीय भोजन	1
+paris-centre	Bonjour Vietnam	vi	Quán ăn	1
+paris-centre	Bao Bao	zh	酒家	1
+paris-centre	Les Saveurs du Maroc	ar	مطعم مغربي	1
+paris-centre	Udon Kisin	ja	うどん	1
+paris-centre	Sushi King	ja	寿司	1
+paris-centre	ZD Poke	ja	寿司	1
+paris-centre	Sürpriz - Berliner Kebab	ar	حلال	1
+paris-centre	Iki Ramen	ja	和食	1
+paris-centre	Yoom Dim Sum	zh	酒家	1
+paris-centre	Phô Cardinal	vi	Quán ăn	1
+paris-centre	Kifak	ar	مطعم لبناني	1
+paris-centre	Ban Mae	th	อาหารไทย	1
+paris-centre	Curry N Spicy	hi	भारतीय भोजन	1
+paris-centre	Chez Miki	ja	和食	1
+paris-centre	PW	ko	한식	1
+paris-centre	Cour des Halles	ar	ملحمة حلال	1
+paris-centre	Délices D'Asie	zh	餐館	1
+paris-centre	Chez Ajia	zh	愛呷	2
+paris-centre	Kuma	ja	日本料理	1
+paris-centre	Mee	ko	식당	1
+paris-centre	Seoul Mama	ko	식당	1
+paris-centre	Phô Neuf	zh	餐館	1
+paris-centre	La Bibimerie	ko	한식	1
+paris-centre	Chào Bà	vi	Phở · Bún · Cơm	1
+paris-centre	362 Báhn Mì Bubble Tea	zh	茶	1
+paris-centre	Hokkaido III	ja	和食	1
+paris-centre	La Table du Lamen	zh	酒家	1
+paris-centre	Figuig	ar	مطعم مغربي	1
+paris-centre	Chez HL	zh	酒家	1
+paris-centre	J'suis là	zh	酒家	1
+paris-centre	Phoenix 孔雀	zh	孔雀	2
+paris-centre	Sushi Zhang	ja	和食	1
+paris-centre	Sushi Lin	ja	日本料理	1
+paris-centre	Lido	zh	酒家	1
+paris-centre	Zaatar	ar	مطعم لبناني	1
+paris-centre	Le Petit Harajuku	ja	ラーメン	1
+paris-centre	Becky's	ar	مطعم لبناني	1
+paris-centre	Busan Park	ko	식당	1
+paris-centre	Alilang Restaurant Coréen	ko	식당	1
+paris-centre	Momoka	ja	日本料理	1
+paris-centre	The Berkeley	hi	भारतीय भोजन	1
+paris-centre	Naruto Ramen	ja	ラーメン	1
+paris-centre	Balagan	he	בלאגן	2
+paris-centre	O Sushi	ja	和食	1
+paris-centre	Bolly Street	ar	حلال	1
+paris-centre	Patay Boucherie	ar	ملحمة حلال	1
+paris-centre	Dao	zh	道餐廳	2
+paris-centre	Miss Chawarma	ar	مطعم لبناني	1
+paris-centre	Yoom Dim Sum	zh	酒家	1
+paris-centre	C'fusion sushi	ja	寿司	1
+paris-centre	My Garden	vi	Phở	1
+paris-centre	Yoshida	ja	日本料理	1
+paris-centre	Master Poulet	ar	حلال	1
+paris-centre	La Goulette	ar	مطعم تونسي	1
+paris-centre	Le 37m²	zh	奶茶	1
+paris-centre	Gangnam	ko	한식	1
+paris-centre	ChaPanda	zh	奶茶	1
+paris-centre	Hanoi Cà Phê	vi	Phở	1
+paris-centre	Joayo	ko	불고기	1
+paris-centre	锅内锅外 Fondue Le Festin	zh	锅内锅外	2
+paris-centre	Madame Piment	zh	成都厨房	2
+paris-centre	Fondue 9	zh	火鍋	1
+paris-centre	Oishi Sushi	ja	日本料理	1
+paris-centre	Teawan	zh	奶茶	1
+paris-centre	bahn mi 17	vi	Phở	1
+paris-centre	La Cantine Libanaise	ar	مطعم لبناني	1
+paris-centre	Blue Monkey Cà Phê	vi	Quán ăn	1
+paris-centre	Le Resto des Amis	zh	餐館	1
+paris-centre	Zafran	hi	भोजनालय	1
+paris-centre	Lyoom Cantine	ar	مطعم	1
+paris-centre	Gintoki	ja	日本料理	1
+paris-centre	Asian Wok	zh	餐館	1
+paris-centre	Rapid'naan	hi	भोजनालय	1
+paris-centre	La Pépite Du Maroc	ar	مطعم مغربي	1
+paris-centre	Tree Tea	zh	茶	1
+paris-centre	Space 21	zh	奶茶	1
+paris-centre	Au Vietnam	vi	Quán ăn	1
+paris-centre	Empire Céleste	zh	飯店	1
+paris-centre	Sushi Passy	ja	和食	1
+paris-centre	Daviel	ar	ملحمة حلال	1
+paris-centre	Le Royal Grill	ar	حلال	1
+paris-centre	Gong cha	zh	奶茶	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Thaï Paragon	th	อาหารไทย	1
+paris-centre	Au Vieux Hanoï	vi	Phở	1
+paris-centre	Chez An	vi	Phở	1
+paris-centre	Juné	zh	餐館	1
+paris-centre	Yinan & Hugo	zh	餐館	1
+paris-centre	Délice Daguerre	th	อาหารไทย	1
+paris-centre	Sushi Marché	ja	和食	1
+paris-centre	Sushi Da	ja	寿司	1
+paris-centre	Mezze de Beyrouth	ar	مطعم لبناني	1
+paris-centre	La table de Tunis	ar	مطعم تونسي	1
+paris-centre	Mithé	vi	Quán ăn	1
+paris-centre	Kool Food	ar	مطعم تونسي	1
+paris-centre	Jong-No	ko	식당	1
+paris-centre	Appa Kitchen	ko	한식	1
+paris-centre	Mogomogo	ja	寿司	1
+paris-centre	Smart Bowls	ja	日本料理	1
+paris-centre	L’Atelier de la Viande	ar	ملحمة حلال	1
+paris-centre	Van Long	vi	Quán ăn	1
+paris-centre	Sakanaya	ja	日本料理	1
+paris-centre	Misoya Ramen	ja	ラーメン	1
+paris-centre	Amour du Vitenam	vi	Quán ăn	1
+paris-centre	La Boucherie du Jour	ar	ملحمة حلال	1
+paris-centre	Berbeche	he	כשר	1
+paris-centre	O Dellys	ar	مطعم مغربي	1
+paris-centre	Ravioli nord est	zh	酒家	1
+paris-centre	Mami-son	ko	식당	1
+paris-centre	In Seoul	ko	식당	1
+paris-centre	Pause Goût Thé	zh	飯店	1
+paris-centre	La maison des crêpes	zh	飯店	1
+paris-centre	On the Bab	ko	한식	1
+paris-centre	Oniwa	ja	寿司	1
+paris-centre	Voi Vietnam	vi	Quán ăn	1
+paris-centre	Ya Xuan Sushi	zh	酒家	1
+paris-centre	Le Goût de Taïwan	zh	台灣味	2
+paris-centre	Neuf Dragons	zh	九龍	2
+paris-centre	Lak Thai	th	อาหารไทย	1
+paris-centre	Berbeche	he	כשר	1
+paris-centre	Bollynan	hi	भारतीय भोजन	1
+paris-centre	Bamboo Kitchen	th	อาหารไทย	1
+paris-centre	Kei	ja	和食	1
+paris-centre	Bubble Bae	zh	奶茶	1
+paris-centre	Sushi Konnichiwa	ja	寿司	1
+paris-centre	Yobo	ko	한식	1
+paris-centre	Hoa Sen	vi	Phở	1
+paris-centre	Gangnam	ko	한식	1
+paris-centre	Noom Tea	zh	茶	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	Tarboush	ar	حلال	1
+paris-centre	Takuya Sushi	ja	寿司	1
+paris-centre	Afendi	ar	مطعم لبناني	1
+paris-centre	convos	vi	Quán ăn	1
+paris-centre	Khao Thai	th	อาหารไทย	1
+paris-centre	Lahore Supermarché	ar	ملحمة حلال	1
+paris-centre	Hando	ja	日本料理	1
+paris-centre	Potala cuisine	ar	مطعم لبناني	1
+paris-centre	Koba	ja	和食	1
+paris-centre	Green Thaï	th	อาหารไทย	1
+paris-centre	viva ravioli	zh	酒家	1
+paris-centre	Royal Liban	ar	مطعم لبناني	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	Al Bacha	ar	مطعم لبناني	1
+paris-centre	Josef	ar	مطعم لبناني	1
+paris-centre	K13 HOT POT 蜀一蜀二川菜館	zh	蜀一蜀二川菜館	2
+paris-centre	Oishi	ja	ラーメン	1
+paris-centre	La tour de Belleville	zh	飯店	1
+paris-centre	Le Bangkokien	th	อาหารไทย	1
+paris-centre	Mostaza	ar	حلال	1
+paris-centre	La Marina	ja	寿司	1
+paris-centre	Ke Tea	zh	奶茶	1
+paris-centre	Thuy Long	vi	Phở · Bún · Cơm	1
+paris-centre	やすべえ	ja	やすべえ	2
+paris-centre	Chikoja	ko	식당	1
+paris-centre	Món Viêt	vi	Phở	1
+paris-centre	Bayt Ul Lahm	ar	ملحمة حلال	1
+paris-centre	Banh me tender 2	vi	Phở	1
+paris-centre	Amiro	ja	日本料理	1
+paris-centre	Sushi et Rock lovers	ja	寿司	1
+paris-centre	Sushi Emany	ja	ラーメン	1
+paris-centre	Sushi Xin Fa	ja	寿司	1
+paris-centre	Fondue Factory 火宴山	zh	火宴山	2
+paris-centre	Le Monde du Sandwich	he	כשר	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Boucherie Medina	ar	ملحمة حلال	1
+paris-centre	Honey Home	ja	寿司	1
+paris-centre	Pierre Sang Express	ko	한식	1
+paris-centre	Le Soleil	ar	حلال	1
+paris-centre	Sawadee Khap	th	อาหารไทย	1
+paris-centre	Zuzuttomo Ramen	ja	ラーメン	1
+paris-centre	Bao Bling	vi	Phở	1
+paris-centre	Bubble tea 幸福食光	zh	幸福食光	2
+paris-centre	Raviolis du Sichuan	zh	酒家	1
+paris-centre	eat Sushi	ja	寿司	1
+paris-centre	Maharaja	hi	भारतीय भोजन	1
+paris-centre	Tiger Thaï	th	อาหารไทย	1
+paris-centre	Chabas	th	อาหารไทย	1
+paris-centre	Tcham	ko	한식	1
+paris-centre	saveur de blés	zh	餃子館	1
+paris-centre	Youpi Tea'M	zh	奶茶	1
+paris-centre	Korean Barbecue	ko	한식	1
+paris-centre	Chez Haki	zh	餐館	1
+paris-centre	Sushi Yoshida	ja	寿司	1
+paris-centre	Break Pernety	ar	حلال	1
+paris-centre	Baitong Thaï	th	อาหารไทย	1
+paris-centre	Trois Fois Plus de Piment	zh	飯店	1
+paris-centre	Jardin doré	zh	酒家	1
+paris-centre	Bêp Viêt	vi	Quán ăn	1
+paris-centre	Orient Kfé	ar	مطعم مغربي	1
+paris-centre	Edwin エドウイン Supply	ja	エドウイン	2
+paris-centre	Haikara	ja	日本料理	1
+paris-centre	Maison Kachour	ar	ملحمة حلال	1
+paris-centre	Han Gang	ko	식당	1
+paris-centre	Sushi Fresh	ja	寿司	1
+paris-centre	Meow Tea	zh	奶茶	1
+paris-centre	Pleiku	vi	Phở · Bún · Cơm	1
+paris-centre	Gyoza House	ja	日本料理	1
+paris-centre	Madame Guan	zh	餐館	1
+paris-centre	Pizza Unica	ar	حلال	1
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Chantira	th	อาหารไทย	1
+paris-centre	Ai's Bento	ja	日本料理	1
+paris-centre	Mashil	ko	식당	1
+paris-centre	Doran Doran	ko	한식	1
+paris-centre	Comptoir Vietnam	vi	Phở	1
+paris-centre	Miyako	ja	寿司	1
+paris-centre	T’Xuan Salon de thé et dessert 糖轩	zh	糖轩	2
+paris-centre	JMT - Jon Mat Taeng Paris	ko	한식	1
+paris-centre	Gâteaux de Mochi	ja	日本料理	1
+paris-centre	Le Petit Panda	vi	Phở	1
+paris-centre	XiaoLongKan	zh	小龙坎火锅	2
+paris-centre	Joli Marché	ar	مطعم لبناني	1
+paris-centre	Anata	ja	寿司	1
+paris-centre	Samrana	hi	भारतीय भोजन	1
+paris-centre	Jinchan Shokudo	ja	和食	1
+paris-centre	Saigona	vi	Quán ăn	1
+paris-centre	Gangnam falafel	ar	مطعم لبناني	1
+paris-centre	Délices viêt	vi	Phở	1
+paris-centre	L'Atelier Artisan Crêpier	ar	حلال	1
+paris-centre	L'Hal'igot	ar	حلال	1
+paris-centre	Meng Zi Yuan	zh	零食鋪子	2
+paris-centre	Aki Café	ja	和食	1
+paris-centre	Sunny Thé	zh	奶茶	1
+paris-centre	Banoï	vi	Quán ăn	1
+paris-centre	中國紅酒行	zh	中國紅酒行	2
+paris-centre	Chen Market 中國紅超市	zh	中國紅超市	2
+paris-centre	BIM'S	ko	식당	1
+paris-centre	Shifumi	ja	ラーメン	1
+paris-centre	La Paix	ar	حلال	1
+paris-centre	Hon Ki	ja	和食	1
+paris-centre	Supercash	he	כשר	1
+paris-centre	Thai Samut	th	อาหารไทย	1
+paris-centre	Koï	ja	日本料理	1
+paris-centre	Bento&Go!	ja	和食	1
+paris-centre	Boucherie des Pyrénées	ar	ملحمة حلال	1
+paris-centre	Tokaido	ja	日本料理	1
+paris-centre	Paris Dabang	ko	식당	1
+paris-centre	Kuma	ja	日本料理	1
+paris-centre	Huarenjie	zh	華人街	2
+paris-centre	Le Street Four Libanais	ar	مطعم لبناني	1
+paris-centre	Fresh Cube	ja	フレッシュキュープ	2
+paris-centre	Traiteur impériale Au maire	zh	酒家	1
+paris-centre	Hai Fa	zh	餐館	1
+paris-centre	cô ba sàigòn	vi	Phở	1
+paris-centre	ZG Biangbiang	zh	餐館	1
+paris-centre	Dip tandoori	hi	भोजनालय	1
+paris-centre	Yoru	ja	日本料理	1
+paris-centre	TeaYammi	zh	奶茶	1
+paris-centre	Sushi Pacha	ja	寿司	1
+paris-centre	Hitomi	ja	寿司	1
+paris-centre	Nakagawa	ja	和食	1
+paris-centre	Butumak	ko	식당	1
+paris-centre	Junglii	hi	भारतीय भोजन	1
+paris-centre	Bellissimo Piatto	ar	حلال	1
+paris-centre	Sardé	ar	مطعم لبناني	1
+paris-centre	Chez Bob de Tunis	he	כשר	1
+paris-centre	Jia Hao	zh	飯店	1
+paris-centre	El Bahja	ar	ملحمة حلال	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Tête à tête	zh	飯店	1
+paris-centre	La Soummam	ar	مطعم مغربي	1
+paris-centre	Aux bonheurs	ja	和食	1
+paris-centre	Le palais de la griserie	th	อาหารไทย	1
+paris-centre	Boucherie Art Viandes	ar	ملحمة حلال	1
+paris-centre	Thaï Mang Mee	th	อาหารไทย	1
+paris-centre	Maître Naan	hi	भोजनालय	1
+paris-centre	Fujikayi	ja	日本料理	1
+paris-centre	Phở Passion	vi	Quán ăn	1
+paris-centre	Umami	ja	日本料理	1
+paris-centre	Boucherie Oasis	ar	ملحمة حلال	1
+paris-centre	Yi Fang Tea	zh	一芳水果茶	2
+paris-centre	Tin Tin	zh	飯店	1
+paris-centre	Babylone	ar	مطعم لبناني	1
+paris-centre	Asia Bo Bun	vi	Phở · Bún · Cơm	1
+paris-centre	Buena Onda Cà Phê	vi	Quán ăn	1
+paris-centre	Chanee Thaï	th	อาหารไทย	1
+paris-centre	Moja	hi	भारतीय भोजन	1
+paris-centre	Thym Sauvage	ar	مطعم لبناني	1
+paris-centre	locma	ar	مطعم لبناني	1
+paris-centre	KOI Thé Montorgueil	zh	茶	1
+paris-centre	Dlina	ar	مطعم لبناني	1
+paris-centre	Mala Mala	zh	飯店	1
+paris-centre	Max Tacos	ar	حلال	1
+paris-centre	Le petit veg	hi	भोजनालय	1
+paris-centre	Exotica	ar	مطعم لبناني	1
+paris-centre	Kintaro Café	ja	日本料理	1
+paris-centre	Maison Didon	ar	مطعم	1
+paris-centre	Himalaya	hi	भोजनालय	1
+paris-centre	1129 iiniku	ja	和食	1
+paris-centre	Zeytoun	ar	مطعم لبناني	1
+paris-centre	Sanchuan (三川)	zh	三川	2
+paris-centre	Saveurs D'Asie	zh	酒家	1
+paris-centre	Ecoviande	ar	ملحمة حلال	1
+paris-centre	Royal Bombay	hi	भोजनालय	1
+paris-centre	Ma Cantine Thaï	th	อาหารไทย	1
+paris-centre	Minato	ja	和食	1
+paris-centre	Malak al Tawouk	ar	مطعم لبناني	1
+paris-centre	Dom's	ar	مطعم لبناني	1
+paris-centre	Bian Bian Nouilles	zh	飯店	1
+paris-centre	Xuehong	zh	酒家	1
+paris-centre	Sashimi Bar	ja	日本料理	1
+paris-centre	Han Ilmi	ko	불고기	1
+paris-centre	Sōma Sando	ja	和食	1
+paris-centre	L'INFINI 无限车轮饼	zh	无限车轮饼	2
+paris-centre	mee	ko	한식	1
+paris-centre	Hwarang	ko	식당	1
+paris-centre	Nāu Café	vi	Phở	1
+paris-centre	Kakou Wang	zh	小食代	2
+paris-centre	Lili & Raf	ar	ملحمة حلال	1
+paris-centre	Koko Grill	ko	식당	1
+paris-centre	Sushi Shop	he	כשר	1
+paris-centre	Mâm viêt	vi	Phở	1
+paris-centre	Restaurant Thai Thai	th	อาหารไทย	1
+paris-centre	Ô Bubble	zh	茶	1
+paris-centre	Mari Mari	ko	한식	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Almanara	ar	مطعم لبناني	1
+paris-centre	Himeji-Jo	ja	和食	1
+paris-centre	Massala Magic	hi	भोजनालय	1
+paris-centre	Bibim Bao	ko	한식	1
+paris-centre	3 frères	ar	ملحمة حلال	1
+paris-centre	Kyo Montparnasse	ja	寿司	1
+paris-centre	Poké Planet	zh	奶茶	1
+paris-centre	Chatime	zh	茶	1
+paris-centre	Tea & Waffle	zh	茶	1
+paris-centre	New Aqib	hi	भारतीय भोजन	1
+paris-centre	Je Ju	ko	한식	1
+paris-centre	友豐書店	zh	友豐書店	2
+paris-centre	Saïgon d'Antan	vi	Quán ăn	1
+paris-centre	Yumy Bowl	zh	茶	1
+paris-centre	Raya Thaï	th	อาหารไทย	1
+paris-centre	Hallyu Kitchen	ko	식당	1
+paris-centre	Au Petit Te	th	อาหารไทย	1
+paris-centre	Basilic Thaï	th	อาหารไทย	1
+paris-centre	Dochilak	ko	한식	1
+paris-centre	Sushi Lounge	ja	寿司	1
+paris-centre	Ono	ja	日本料理	1
+paris-centre	Lac de Chine	zh	飯店	1
+paris-centre	Savy Savy	vi	Quán ăn	1
+paris-centre	Sevenbus	zh	奶茶	1
+paris-centre	Long & Tee	zh	奶茶	1
+paris-centre	Seng Ly Plats à Emporter	zh	飯店	1
+paris-centre	Lo Af	vi	Phở	1
+paris-centre	Kawamoto	ja	和食	1
+paris-centre	Végé Brancion	ar	مطعم لبناني	1
+paris-centre	Expres' So Tea	zh	奶茶	1
+paris-centre	BoBoQ	zh	奶茶	1
+paris-centre	Voltaire Sushi	ja	寿司	1
+paris-centre	Poke Sushi and Co	ja	日本料理	1
+paris-centre	Depan' Cacher	he	כשר	1
+paris-centre	Pho 144	vi	Phở · Bún · Cơm	1
+paris-centre	La Gazelle	ar	مطعم	1
+paris-centre	Aloï	th	อาหารไทย	1
+paris-centre	Snack Cham	ar	مطعم لبناني	1
+paris-centre	BlingBling	vi	Phở · Bún · Cơm	1
+paris-centre	Bubble Tea Dau B	zh	奶茶	1
+paris-centre	Itaglio	he	כשר	1
+paris-centre	Comme la Corée	ko	식당	1
+paris-centre	Enfaim	zh	茶	1
+paris-centre	Pizza Chadok	ar	مطعم تونسي	1
+paris-centre	Bap Time	ko	한식	1
+paris-centre	Buddie’s	he	כשר	1
+paris-centre	Chez Hu	th	อาหารไทย	1
+paris-centre	Khonkaen & Udon Thaï	th	อาหารไทย	1
+paris-centre	Grilled Cheese Factory	he	כשר	1
+paris-centre	Yoji Osaka	ja	寿司	1
+paris-centre	Manpuku	ja	日本料理	1
+paris-centre	Clubber	zh	飯店	1
+paris-centre	Honey Home	ja	寿司	1
+paris-centre	Le Thé	zh	茶	1
+paris-centre	Apsara	th	อาหารไทย	1
+paris-centre	Mr Chow	zh	飯店	1
+paris-centre	Wok On By	vi	Phở	1
+paris-centre	Noodle Panda	ja	ラーメン	1
+paris-centre	Yi Fang Tea	zh	一芳水果茶	2
+paris-centre	Shifu	zh	餐館	1
+paris-centre	Tokio	ja	日本料理	1
+paris-centre	O' Délices	ar	حلال	1
+paris-centre	Aux Saveurs du Liban	ar	مطعم لبناني	1
+paris-centre	Light Sushi	ja	寿司	1
+paris-centre	Zhen Bao Fang	ar	حلال	1
+paris-centre	PokeGo	zh	茶	1
+paris-centre	Chô Chaï	th	อาหารไทย	1
+paris-centre	Rétro	zh	奶茶	1
+paris-centre	Thaï Ming	th	อาหารไทย	1
+paris-centre	Gyoza Mura	ja	日本料理	1
+paris-centre	Little Seoul	ko	한식	1
+paris-centre	Hanwoo Haussmann	ko	한우	2
+paris-centre	Tamarin	th	อาหารไทย	1
+paris-centre	Sun coffee	zh	飯店	1
+paris-centre	Bubble tea bar	zh	茶	1
+paris-centre	Foyer mon Vietnam	vi	Quán ăn	1
+paris-centre	Poketea Factory	zh	茶	1
+paris-centre	Boucherie des Lilas	ar	ملحمة حلال	1
+paris-centre	Trois Crabes	vi	Phở · Bún · Cơm	1
+paris-centre	Isshin Ramen	ja	ラーメン	1
+paris-centre	Orchid Thaï	th	อาหารไทย	1
+paris-centre	Tao	zh	茶	1
+paris-centre	Yoshinori	ja	和食	1
+paris-centre	Ichiban	ja	和食	1
+paris-centre	Ward	ar	مطعم لبناني	1
+paris-centre	Délices Didot	zh	酒家	1
+paris-centre	O'31	zh	茶	1
+paris-centre	Fuwa Fuwa	ja	和食	1
+paris-centre	Pat	ko	한식	1
+paris-centre	Ramen Wang	ja	ラーメン	1
+paris-centre	La Tonkinoise	vi	Phở	1
+paris-centre	Matsuri Passy	ja	和食	1
+paris-centre	Station Krishna	hi	भोजनालय	1
+paris-centre	Ttea	zh	茶	1
+paris-centre	Matsuda	ja	和食	1
+paris-centre	Jin	ja	日本料理	1
+paris-centre	Yuxiangting	zh	火鍋	1
+paris-centre	Boucheries Gordon	ar	ملحمة حلال	1
+paris-centre	Gatt	ko	한식	1
+paris-centre	Cantine Libanaise	he	כשר	1
+paris-centre	Chez le Phénicien	ar	مطعم لبناني	1
+paris-centre	TH Factory	ar	ملحمة حلال	1
+paris-centre	Alexi 20	ar	مطعم لبناني	1
+paris-centre	Les Amis gourmands	zh	‌邮政编码	2
+paris-centre	Rannouch City	ar	مطعم لبناني	1
+paris-centre	Mian!	zh	飯店	1
+paris-centre	Restaurant Sichuan	zh	川里川外	2
+paris-centre	Bún Caphê	vi	Quán ăn	1
+paris-centre	Kim	ja	日本料理	1
+paris-centre	Krishna Bhavan - Dosamaa	hi	भारतीय भोजन	1
+paris-centre	Sushi Wasabi	ja	寿司	1
+paris-centre	Ikuzo	ja	日本料理	1
+paris-centre	Gala Food	zh	酒家	1
+paris-centre	Master Poulet	ar	حلال	1
+paris-centre	Red Fafa	zh	餐館	1
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Yoshikawa	ja	寿司	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Big food	ar	حلال	1
+paris-centre	Poketea Factory	ja	和食	1
+paris-centre	Fuugaya	ja	日本料理	1
+paris-centre	Moom Mam	th	อาหารไทย	1
+paris-centre	2Ne1 Paris Bubble Tea	zh	茶	1
+paris-centre	Fondue Dragon	zh	餐館	1
+paris-centre	Yatai Ramen	ja	ラーメン	1
+paris-centre	Sushi Way Forum des Halles	ja	寿司	1
+paris-centre	Kushikatsu Bon	ja	日本料理	1
+paris-centre	The Alley	zh	奶茶	1
+paris-centre	Xiu	vi	Quán ăn	1
+paris-centre	K-Vibe	ko	한식	1
+paris-centre	La Taverne de Zhao	zh	飯店	1
+paris-centre	La Taverne de Zhao - Louvre	zh	酒家	1
+paris-centre	Kikou Sushi	ja	寿司	1
+paris-centre	Genki	zh	茶	1
+paris-centre	Ace Boucherie & Traiteur	ko	한식	1
+paris-centre	Sam Bun	ko	식당	1
+paris-centre	New Hanoï	vi	Phở	1
+paris-centre	Yuk Ga	ko	식당	1
+paris-centre	Sushi Hiroshi	ja	寿司	1
+paris-centre	Petit Bao	zh	餐館	1
+paris-centre	Xinh Xinh	vi	Phở · Bún · Cơm	1
+paris-centre	Yummy	ja	日本料理	1
+paris-centre	Babel Dwichs	ar	حلال	1
+paris-centre	Poké'Up	zh	奶茶	1
+paris-centre	Sushi Mogador	ja	寿司	1
+paris-centre	Titine Bubble Tea	zh	茶	1
+paris-centre	La Cantine de Sam	ar	مطعم لبناني	1
+paris-centre	Kyoto	ja	和食	1
+paris-centre	Street Banh-Mi	vi	Phở	1
+paris-centre	Aux Délices du Liban	ar	مطعم لبناني	1
+paris-centre	Les mots et le ciel	ar	مطعم لبناني	1
+paris-centre	Les Délices du Maroc	ar	مطعم مغربي	1
+paris-centre	Sharma Ji	hi	भोजनालय	1
+paris-centre	Mala Boom	zh	飯店	1
+paris-centre	Enni Udon	ja	うどん	1
+paris-centre	Keopi	he	כשר	1
+paris-centre	Cuisi'Nad	ar	مطعم لبناني	1
+paris-centre	Tamarin	th	อาหารไทย	1
+paris-centre	Sakura	ja	寿司	1
+paris-centre	Ika	ja	日本料理	1
+paris-centre	Onoul	ko	식당	1
+paris-centre	L'As du Shawarma	ar	مطعم لبناني	1
+paris-centre	Chicken spot	ar	حلال	1
+paris-centre	Orient Extrême	ja	和食	1
+paris-centre	Al Maydan	ar	مطعم لبناني	1
+paris-centre	Akasen La Ligne Rouge	ja	日本料理	1
+paris-centre	Taguella	ar	حلال	1
+paris-centre	MyuMyu	zh	茶	1
+paris-centre	L'Angelina	ar	حلال	1
+paris-centre	O’Saveurs	ar	حلال	1
+paris-centre	BOBO - Anjou	ja	和食	1
+paris-centre	K Food	ko	식당	1
+paris-centre	La Mandarine	zh	酒家	1
+paris-centre	Faisal restaurant	hi	भारतीय भोजन	1
+paris-centre	Bánh Mi Sàigòn	vi	Phở	1
+paris-centre	Mắm From Hanoï	vi	Quán ăn	1
+paris-centre	Angthong	th	อาหารไทย	1
+paris-centre	Damyel	he	כשר	1
+paris-centre	bôl	vi	Quán ăn	1
+paris-centre	natumi	ja	日本料理	1
+paris-centre	BOBO	ja	和食	1
+paris-centre	Balhyo	ko	한식	1
+paris-centre	Thaï Thaï Gourmand	th	อาหารไทย	1
+paris-centre	Dalda-Li	ko	식당	1
+paris-centre	Beth Hamidrach Cacherout	he	כשר	1
+paris-centre	L’achta	ar	مطعم لبناني	1
+paris-centre	Chef le Chat	zh	奶茶	1
+paris-centre	Handi Street Food	vi	Quán ăn	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Mizu ramen	ja	ラーメン	1
+paris-centre	Dochilak	ko	한식	1
+paris-centre	Osaki sushi	ja	和食	1
+paris-centre	Hypercacher	he	כשר	1
+paris-centre	Pink bubbles	zh	奶茶	1
+paris-centre	Gala cantine	vi	Phở	1
+paris-centre	Nouilles vivantes	zh	好拉面	2
+paris-centre	Xiao Chen	ko	식당	1
+paris-centre	Hot Pot Nouilles	zh	流口水	2
+paris-centre	IRASSHAi	ja	和食	1
+paris-centre	Totto	ja	和食	1
+paris-centre	Mimi	th	อาหารไทย	1
+paris-centre	Rannouch	ar	مطعم لبناني	1
+paris-centre	Dalmania	hi	भोजनालय	1
+paris-centre	Tokyo Sushi	ja	寿司	1
+paris-centre	Popot'	zh	茶	1
+paris-centre	Les Trois Royaumes	ja	日本料理	1
+paris-centre	Villette Viande 23	ar	ملحمة حلال	1
+paris-centre	Bavola	ar	حلال	1
+paris-centre	Anouh	th	อาหารไทย	1
+paris-centre	Kubri	ar	مطعم لبناني	1
+paris-centre	Chez Vous	ar	مطعم لبناني	1
+paris-centre	DamaSeine	ar	مطعم سوري	1
+paris-centre	Sagan	ja	日本料理	1
+paris-centre	Good News	ar	حلال	1
+paris-centre	Adhiloka	hi	भारतीय भोजन	1
+paris-centre	Jjin	ko	식당	1
+paris-centre	Petit Bao	zh	小包子	2
+paris-centre	Otaku	ja	和食	1
+paris-centre	New Yakitori	ja	寿司	1
+paris-centre	Naked Kokum	hi	भोजनालय	1
+paris-centre	Au Ti Resto	zh	餐館	1
+paris-centre	SUBACO	ja	日本料理	1
+paris-centre	Taiyaki Oden	ja	和食	1
+paris-centre	La Belette Qui Tète	hi	भोजनालय	1
+paris-centre	Dong Nai	vi	Phở	1
+paris-centre	Bôl	ar	حلال	1
+paris-centre	Osè African Cuisine	ar	حلال	1
+paris-centre	Maison nouilles 12	zh	一碗情深	2
+paris-centre	Thaï Richer	th	อาหารไทย	1
+paris-centre	Séréni'Thé Paris 隐庐 YinLu	zh	隐庐	2
+paris-centre	Hua Resto	zh	餐館	1
+paris-centre	Shiki Sushi	ja	日本料理	1
+paris-centre	Jia Hao	zh	飯店	1
+paris-centre	Pho DuPin	vi	Phở · Bún · Cơm	1
+paris-centre	Los Brothers	ar	حلال	1
+paris-centre	Shawar'Mama	ar	مطعم لبناني	1
+paris-centre	Japanos	ja	ラーメン	1
+paris-centre	Indian Villa	hi	भारतीय भोजन	1
+paris-centre	Hainan Chicken Rice	zh	酒家	1
+paris-centre	Misaki iinuma - のコピ	ja	のコピ	2
+paris-centre	Erh - Ryuichi Utsumi	ja	和食	1
+paris-centre	Michi Ramen	ja	ラーメン	1
+paris-centre	Sushi Caly	ja	寿司	1
+paris-centre	Mala Town	zh	餐館	1
+paris-centre	Lyoom Cantine	ar	مطعم	1
+paris-centre	La maison du mochi	ja	和食	1
+paris-centre	Bay Side	ar	حلال	1
+paris-centre	La Kazdalerie	ar	مطعم مغربي	1
+paris-centre	Samourïce	ja	日本料理	1
+paris-centre	Lowso Thaï	th	อาหารไทย	1
+paris-centre	Hui Lau Shan	zh	許留山	2
+paris-centre	Bentouya	ja	日本料理	1
+paris-centre	Kwaï	th	อาหารไทย	1
+paris-centre	Jinmi	ko	식당	1
+paris-centre	Sushi rollz	ja	寿司	1
+paris-centre	Marceau Café	he	כשר	1
+paris-centre	G20	he	כשר	1
+paris-centre	Go-Oun	ko	식당	1
+paris-centre	Phô Awl	vi	Phở	1
+paris-centre	Nouilles Panda	zh	飯店	1
+paris-centre	L'Espérance	ar	مطعم لبناني	1
+paris-centre	Al Punjab	hi	भोजनालय	1
+paris-centre	Sunflower Ramen	ja	ラーメン	1
+paris-centre	Mountain	hi	भोजनालय	1
+paris-centre	Chicken Street	ar	حلال	1
+paris-centre	Guchaï	zh	奶茶	1
+paris-centre	Le Péclet	ja	寿司	1
+paris-centre	Ninasushi	ja	寿司	1
+paris-centre	LOOMI	ar	مطعم لبناني	1
+paris-centre	O.Isso	ko	한식	1
+paris-centre	Ikkyu	ja	和食	1
+paris-centre	Maracuja	zh	奶茶	1
+paris-centre	Le Jardin de Clichy	zh	餐館	1
+paris-centre	Seto	ja	日本料理	1
+paris-centre	Đòong Café	zh	奶茶	1
+paris-centre	Mandaloune	ar	مطعم لبناني	1
+paris-centre	Madito	ar	مطعم لبناني	1
+paris-centre	Darai	ko	식당	1
+paris-centre	Gaijin Ramen - The Restaurant	ja	和食	1
+paris-centre	Séoul Lab	ko	한식	1
+paris-centre	Sushi Plus	ja	寿司	1
+paris-centre	Chez Anna	ar	مطعم لبناني	1
+paris-centre	Pas Chiche	ar	مطعم لبناني	1
+paris-centre	Nagoya Ramen	ja	ラーメン	1
+paris-centre	Delice Asia	zh	佳肴怏餐	2
+paris-centre	Sushi Kawai	ja	寿司	1
+paris-centre	2Ne1 To any one	zh	茶	1
+paris-centre	Yabaï sando	ja	和食	1
+paris-centre	Yayami	ja	寿司	1
+paris-centre	Casablanca	ar	مطعم	1
+paris-centre	Yaki Kobe	ja	日本料理	1
+paris-centre	Le BM, café d'Emile et Rosa	ar	حلال	1
+paris-centre	GuLi	zh	酒家	1
+paris-centre	Isshin	ja	日本料理	1
+paris-centre	Janet by Homer	he	כשר	1
+paris-centre	Seeklo	hi	भारतीय भोजन	1
+paris-centre	Qian Xi	zh	飯店	1
+paris-centre	Neko Ramen	ja	ラーメン	1
+paris-centre	Kisoro Sushi	ja	寿司	1
+paris-centre	GuTea	zh	茶	1
+paris-centre	Machiya Bento & Pâtisserie	ja	日本料理	1
+paris-centre	Chez Lee Korea	ko	한식	1
+paris-centre	Toyama	ja	寿司	1
+paris-centre	atta	hi	भारतीय भोजन	1
+paris-centre	L’Étoile du Kashmir	hi	भारतीय भोजन	1
+paris-centre	Malak Al Tawouk	ar	مطعم لبناني	1
+paris-centre	Damyel	he	כשר	1
+paris-centre	Pocha !	ko	한식	1
+paris-centre	Matsu	ja	和食	1
+paris-centre	Bōkan	ja	日本料理	1
+paris-centre	Le raj's palace	hi	भारतीय भोजन	1
+paris-centre	Da Zhong Mian Tiao	zh	飯店	1
+paris-centre	bonboncha	zh	奶茶	1
+paris-centre	MezMez	ar	مطعم لبناني	1
+paris-centre	Village d'Ung	zh	飯店	1
+paris-centre	Itto	zh	餐館	1
+paris-centre	Heng-Heng	ar	ملحمة حلال	1
+paris-centre	Sushi D'or	ja	日本料理	1
+paris-centre	Tonton Ramen	ja	ラーメン	1
+paris-centre	Boucherie Rôtisserie Halal	ar	ملحمة حلال	1
+paris-centre	Meeza	ar	مطعم لبناني	1
+paris-centre	Yatai Ramen	ja	日本料理	1
+paris-centre	Sokcho	ko	식당	1
+paris-centre	La belle étoile	ar	ملحمة حلال	1
+paris-centre	Nanaumi	ja	和食	1
+paris-centre	Maï Taï One	vi	Phở	1
+paris-centre	Odoumak	ko	식당	1
+paris-centre	Xing Fu Tang	zh	幸福堂	2
+paris-centre	Panya Thaï	th	อาหารไทย	1
+paris-centre	Suguru Ramen	ja	ラーメン	1
+paris-centre	Chonqing	zh	飯店	1
+paris-centre	Kamar	ar	مطعم مغربي	1
+paris-centre	MIAN BAR	zh	茶	1
+paris-centre	DanDan	zh	麵館	1
+paris-centre	Lychee	zh	餐館	1
+paris-centre	Piou! Piou!	ar	حلال	1
+paris-centre	Piou! Piou!	ar	حلال	1
+paris-centre	Bubble Tea Snacks	zh	奶茶	1
+paris-centre	Bolkiri	vi	Phở	1
+paris-centre	Le Tê	zh	奶茶	1
+paris-centre	Kim-Long	vi	Quán ăn	1
+paris-centre	美心餅家	zh	美心餅家	2
+paris-centre	La Page 以利	zh	以利	2
+paris-centre	Kyokoi	ja	和食	1
+paris-centre	Sae Cham	ko	식당	1
+paris-centre	Don't Yell at Me	zh	茶	1
+paris-centre	Yummyso	zh	茶	1
+paris-centre	You	ja	和食	1
+paris-centre	Chez Baya	ar	مطعم تونسي	1
+paris-centre	H&H bubble tea	zh	奶茶	1
+paris-centre	Funky Bā	th	อาหารไทย	1
+paris-centre	Sunshine	th	อาหารไทย	1
+paris-centre	La Medita	ar	مطعم لبناني	1
+paris-centre	Street Wok	th	อาหารไทย	1
+paris-centre	Banh Mi Viet Nam	vi	Phở	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Frères Sushi	ja	日本料理	1
+paris-centre	INCHEON	ko	한식	1
+paris-centre	CM Nina	zh	餐館	1
+paris-centre	Alfi	he	כשר	1
+paris-centre	Sindang Grill	ko	한식	1
+paris-centre	Master Poulet	ar	حلال	1
+paris-centre	Nouilles en folie	zh	飯店	1
+paris-centre	Konoha Ramen	ja	日本料理	1
+paris-centre	Korean Seoson	ko	식당	1
+paris-centre	Mon P’tit Thaï	th	อาหารไทย	1
+paris-centre	Bubbleology	zh	奶茶	1
+paris-centre	Grill Marmara	ar	حلال	1
+paris-centre	Tang	zh	茶	1
+paris-centre	K Shop	he	כשר	1
+paris-centre	Traiteur J&Z	zh	飯店	1
+paris-centre	Pink Bubbles	zh	茶	1
+paris-centre	Bafang Dumpling	ar	حلال	1
+paris-centre	La Roche d'Orient	ar	مطعم لبناني	1
+paris-centre	Chanthaboury	th	อาหารไทย	1
+paris-centre	Tasty Crousty	ar	حلال	1
+paris-centre	Moö	ko	식당	1
+paris-centre	Ai Hua	zh	爱华	2
+paris-centre	KAWOK	zh	酒家	1
+paris-centre	Yi Fang Tea	zh	一芳水果茶	2
+paris-centre	Nouille 2	zh	成都厨房	2
+paris-centre	Casablanca	ar	مطعم مغربي	1
+paris-centre	Mr. Box Tea	zh	奶茶	1
+paris-centre	Black Sweet	zh	奶茶	1
+paris-centre	Baba	ar	مطعم مغربي	1
+paris-centre	PHO 7	vi	Quán ăn	1
+paris-centre	Le Bon Mood	th	อาหารไทย	1
+paris-centre	Pad Thaï	th	อาหารไทย	1
+paris-centre	HITE	ko	식당	1
+paris-centre	Boucherie Al Wafa	ar	ملحمة حلال	1
+paris-centre	Nilø	ko	한식	1
+paris-centre	Fu Dim	zh	酒家	1
+paris-centre	Boucherie Le Petit Valois	ar	ملحمة حلال	1
+paris-centre	Mana Léon	vi	Phở	1
+paris-centre	Ô Phô	vi	Phở	1
+paris-centre	Bolly Streets	hi	भारतीय भोजन	1
+paris-centre	Petite Cantine	zh	奶茶	1
+paris-centre	Yamaya	ja	和食	1
+paris-centre	Kensho	ja	和食	1
+paris-centre	Comptoir Bahn Mi	vi	Quán ăn	1
+paris-centre	Xi’an Xian	zh	餐館	1
+paris-centre	Chez Hashana	hi	भारतीय भोजन	1
+paris-centre	Crazy For Momo	hi	भोजनालय	1
+paris-centre	Okaya Sushi	ja	和食	1
+paris-centre	Chez Poon	zh	飯店	1
+paris-centre	Damyel	he	כשר	1
+paris-centre	Hando Vendôme	ja	寿司	1
+paris-centre	Koï’s	he	כשר	1
+paris-centre	Nikayo	ja	日本料理	1
+paris-centre	Susaana Coiffure	ta	சுஷானா சலுான்	2
+paris-centre	Dely's Naan	ar	حلال	1
+paris-centre	Thaï Food	th	อาหารไทย	1
+paris-centre	Shawar'Mama	ar	مطعم لبناني	1
+paris-centre	Cộng Cà Phê	vi	Phở · Bún · Cơm	1
+paris-centre	Zo Eun Sig Tag	ko	한식	1
+paris-centre	Bambou Bonheur	vi	Phở	1
+paris-centre	Nobisan	ja	和食	1
+paris-centre	La Reine du Kashmir	hi	भारतीय भोजन	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Rouj&Bleu	ar	حلال	1
+paris-centre	DOMA Restaurant Paris	ko	한식	1
+paris-centre	Restaurant Hadramaout	ar	حلال	1
+paris-centre	L’Othentique Vietnam	vi	Phở · Bún · Cơm	1
+paris-centre	Les Longues Nouilles	zh	酒家	1
+paris-centre	Tenten Udon	ja	和食	1
+paris-centre	Chez Tonton	zh	酒家	1
+paris-centre	Noura	ar	مطعم لبناني	1
+paris-centre	Sushi Way	ja	寿司	1
+paris-centre	Hanami Lunch - Onigirazu Ubé Matcha	zh	奶茶	1
+paris-centre	Hanami Taiyaki - Coffeeshop Icecream	ja	和食	1
+paris-centre	Lounja	ar	مطعم	1
+paris-centre	Nagomi Ramen	ja	和食	1
+paris-centre	Thaï in box	th	อาหารไทย	1
+paris-centre	Noura	ar	مطعم لبناني	1
+paris-centre	Ravioli Folie	zh	餃子館	1
+paris-centre	Maison Ambre	ar	مطعم مغربي	1
+paris-centre	BibimHouse	ko	한식	1
+paris-centre	Sakura	ja	和食	1
+paris-centre	Lahore Sweets	ar	حلال	1
+paris-centre	Mohae	ko	식당	1
+paris-centre	Marajah	hi	भोजनालय	1
+paris-centre	Mumbai Café	hi	भोजनालय	1
+paris-centre	Crêperie Bastille	ar	حلال	1
+paris-centre	Rice & Noodle	zh	酒家	1
+paris-centre	Naan Stop Charenton	hi	भारतीय भोजन	1
+paris-centre	Master Poulet Les Lilas	ar	حلال	1
+paris-centre	Le Maharaja 18	hi	भोजनालय	1
+paris-centre	Sawadi	th	อาหารไทย	1
+paris-centre	Cha-Cha Wonton	zh	餃子館	1
+paris-centre	SHWI Canal	ar	مطعم لبناني	1
+paris-centre	Boucherie Des Fins Gourmets	ar	ملحمة حلال	1
+paris-centre	La Pièce Du Boucher	ar	ملحمة حلال	1
+paris-centre	Taem	ar	ملحمة حلال	1
+paris-centre	Boucherie De La Place	ar	ملحمة حلال	1
+paris-centre	Marché Du Centre	ar	ملحمة حلال	1
+paris-centre	Boucherie Caïdi Halal	ar	ملحمة حلال	1
+paris-centre	Al Hamd	ar	ملحمة حلال	1
+paris-centre	Boucherie Marhaba	ar	ملحمة حلال	1
+paris-centre	Boucherie Villette Imazig	ar	ملحمة حلال	1
+paris-centre	La Troica Libanaise S P N	ar	ملحمة حلال	1
+paris-centre	Bò Bún	vi	Phở · Bún · Cơm	1
+paris-centre	BOUCHERIE HALAL TRAITEUR HL City	ar	ملحمة حلال	1
+paris-centre	Asalas	ar	ملحمة حلال	1
+paris-centre	Green Star Sushi	ja	寿司	1
+paris-centre	Lightea 19	zh	奶茶	1
+paris-centre	Ukiyo Ramen	ja	ラーメン	1
+paris-centre	Bulgo	ko	식당	1
+paris-centre	Shinsekai	ja	寿司	1
+paris-centre	Manee	th	อาหารไทย	1
+paris-centre	Mimi Sando	ja	和食	1
+paris-centre	TORA TORA	ja	和食	1
+paris-centre	Rannouch Express	ar	مطعم لبناني	1
+paris-centre	Toy	ja	ラーメン	1
+paris-centre	Koltouv Market	he	כשר	1
+paris-centre	Jin Xiu	zh	酒家	1
+paris-centre	Sushi Yoshinaga	ja	寿司	1
+paris-centre	Bloom Sushi Marais	ja	寿司	1
+paris-centre	Canard Doré	zh	酒家	1
+paris-centre	Kimchi Street	ko	식당	1
+paris-centre	Frenchy Food	ar	حلال	1
+paris-centre	Soleil Hanoï	vi	Quán ăn	1
+paris-centre	Yi Fang	zh	一芳水果茶	2
+paris-centre	Lodé	ja	寿司	1
+paris-centre	Wabi	zh	飯店	1
+paris-centre	Le Taj Mahal	hi	भारतीय भोजन	1
+paris-centre	Mojju	ko	식당	1
+paris-centre	Dông Phat	vi	Phở	1
+paris-centre	Vaijayanta	hi	भारतीय भोजन	1
+paris-centre	Phuoc	vi	Phở	1
+paris-centre	Don Don	ja	和食	1
+paris-centre	L'atelier du Kouskous	ar	مطعم مغربي	1
+paris-centre	Wei	zh	酒家	1
+paris-centre	Ssang Bong Lo	ko	한식	1
+paris-centre	Shifu	zh	餐館	1
+paris-centre	m.a.d	ar	حلال	1
+paris-centre	Tasty Crousty	ar	حلال	1
+paris-centre	Akira	th	อาหารไทย	1
+paris-centre	Villa thaï	th	อาหารไทย	1
+paris-centre	YGF Malatang （杨国福麻辣烫老佛爷店）	zh	杨国福麻辣烫老佛爷店	2
+paris-centre	Tengoku	ja	和食	1
+paris-centre	Kun	vi	Quán ăn	1
+paris-centre	Atelier Loc Lac	vi	Phở · Bún · Cơm	1
+paris-centre	Phô Levallois	vi	Quán ăn	1
+paris-centre	Délice de Condorcet	zh	酒家	1
+paris-centre	Junk - Saint George	ar	حلال	1
+paris-centre	Goa	hi	भोजनालय	1
+paris-centre	Atelier Annam	vi	Phở	1
+paris-centre	Ke Chuan	zh	酒家	1
+paris-centre	Viet Nam	vi	Phở	1
+paris-centre	Celina	ar	مطعم لبناني	1
+paris-centre	Gangnam	ko	한식	1
+paris-centre	Bab&Co	ko	식당	1
+paris-centre	Taozi pâtisserie	ja	和食	1
+paris-centre	Okito	ja	日本料理	1
+paris-centre	Kazuki	ja	寿司	1
+paris-centre	Osaka Royal	ja	和食	1
+paris-centre	Tora	ja	日本料理	1
+paris-centre	La fabrique à burger	ar	حلال	1
+paris-centre	Y'a Pas D'Sushi	ja	寿司	1
+paris-centre	L'Atelier Artisan Crêpier - 4 Temps	ar	حلال	1
+paris-centre	Côté Sushi	ja	和食	1
+paris-centre	Boucherie de la Chapelle	ar	ملحمة حلال	1
+paris-centre	Bangkok Bistronomie	th	อาหารไทย	1
+paris-centre	Kim & Nhi	vi	Phở	1
+paris-centre	Matsuri	ja	和食	1
+paris-centre	Asia Gourmet	zh	餐館	1
+paris-centre	Washi thai	th	อาหารไทย	1
+paris-centre	Matsuri	ja	和食	1
+paris-centre	Amaterasu	ja	和食	1
+paris-centre	La Défense Première	zh	餐館	1
+paris-centre	Marrakech	ar	مطعم مغربي	1
+paris-centre	Thaï Basilic	th	อาหารไทย	1
+paris-centre	Côté Sushi	ja	寿司	1
+paris-centre	Yo! Sushi	ja	寿司	1
+paris-centre	The X Pot	zh	香天下	2
+paris-centre	Restaurant Paul	ar	مطعم بول	2
+paris-centre	Maison Blanche Beauté	zh	髮型屋	1
+paris-centre	Chez Pépette	zh	髮型屋	1
+paris-centre	Espace Delay	zh	工藝品	1
+paris-centre	Sabai Sabai	zh	髮型屋	1
+paris-centre	Coiffure	zh	髮型屋	1
+paris-centre	Massages	zh	髮型屋	1
+paris-centre	Cadeaux Montres Maroquinerie	zh	工藝品	1
+paris-centre	Miss Coiffure	zh	髮型屋	1
+paris-centre	GEM le Bambou	zh	禮品	1
+paris-centre	Barber Avenue	zh	髮型屋	1
+paris-centre	Jean Paul Coiffure	zh	髮型屋	1
+paris-centre	Le Curl shop	zh	工藝品	1
+paris-centre	My nails	zh	髮型屋	1
+paris-centre	Ayasha	zh	工藝品	1
+paris-centre	Savant	zh	禮品	1
+paris-centre	Josh	zh	禮品	1
+paris-centre	La Perle d’Orient	zh	時裝	1
+paris-centre	Aviva	zh	工藝品	1
+paris-centre	Adopt'	zh	工藝品	1
+paris-centre	Salimar Beauty	zh	髮型屋	1
+paris-centre	Store 2000	zh	禮品	1
+paris-centre	Vénus beauty	zh	髮型屋	1
+paris-centre	Lao Douang Chan	zh	酒家	1
+paris-centre	Coiffure K.Y.	zh	髮型屋	1
+paris-centre	Miss & Men Coiffure	zh	髮型屋	1
+paris-centre	DOU DOU Relaxation	zh	髮型屋	1
+paris-centre	Le Paradis des Ongles	zh	髮型屋	1
+paris-centre	Muy Ly	zh	髮型屋	1
+paris-centre	Soleil Relaxe	zh	髮型屋	1
+paris-centre	Domone Coiffure	zh	髮型屋	1
+paris-centre	Xin Fu Tang	zh	酒家	1
+paris-centre	Shanghai	zh	時裝	1
+paris-centre	Le Lotus	zh	餐館	1
+paris-centre	Fu Pâtisserie	zh	餅家	1
+paris-centre	Discount Beauté	zh	髮型屋	1
+paris-centre	Aux Merveilles d'Asie	zh	工藝品	1
+paris-centre	Cycl'emouv	zh	禮品	1
+paris-centre	Émile Vany Coiffure	zh	髮型屋	1
+paris-centre	Sun Ly	zh	餐館	1
+paris-centre	Émilie Vany	zh	髮型屋	1
+paris-centre	Wong Heng	zh	餐館	1
+paris-centre	Choisy Coiffure	zh	髮型屋	1
+paris-centre	KLK Nails	zh	髮型屋	1
+paris-centre	Li Ka Fo	zh	酒家	1
+paris-centre	Tif' Folie	zh	髮型屋	1
+paris-centre	TJ Asian Fusion 2.0	zh	茶莊	1
+paris-centre	Wa Quan bazar	zh	工藝品	1
+paris-centre	Nouveau Corail Rouge	zh	工藝品	1
+paris-centre	Poly China	zh	工藝品	1
+paris-centre	China Europe	zh	禮品	1
+paris-centre	RVB Coiffure	zh	髮型屋	1
+paris-centre	Asia Palace	zh	餐館	1
+paris-centre	Tang Gourmet Paris	zh	餐館	1
+paris-centre	Tang Frères	zh	食品	1
+paris-centre	Chinatown Olympiades	zh	餐館	1
+paris-centre	Tai You	zh	工藝品	1
+paris-centre	Musica	zh	禮品	1
+paris-centre	Espace beauté Paris	zh	髮型屋	1
+paris-centre	China Europe	zh	食品	1
+paris-centre	MG Coiffure	zh	髮型屋	1
+paris-centre	Barber Shop	zh	髮型屋	1
+paris-centre	Cincin Coiffure	zh	髮型屋	1
+paris-centre	Nadine Coiffure & Esthétique	zh	髮型屋	1
+paris-centre	Victor Nails	zh	髮型屋	1
+paris-centre	CTSK Coiffure	zh	髮型屋	1
+paris-centre	Gloss&co	zh	髮型屋	1
+paris-centre	Chicken's King	zh	酒家	1
+paris-centre	Maison de Jade	zh	時裝	1
+paris-centre	You Wei	zh	餅家	1
+paris-centre	China Town Belleville	zh	酒家	1
+paris-centre	Yi Kang	zh	百貨	1
+paris-centre	Chen Market	zh	食品	1
+paris-centre	Tang Gourmet	zh	酒家	1
+paris-centre	Hong Shung	zh	食品	1
+paris-centre	Orientica Igra Shop	zh	工藝品	1
+paris-centre	Black Pearl	zh	髮型屋	1
+paris-centre	WEN Zhou Mei SHI Lin	zh	餐館	1
+paris-centre	Qian Yi Coiffure	zh	髮型屋	1
+paris-centre	San Yi	zh	食品	1
+paris-centre	Lotus	zh	茶莊	1
+san-francisco	Mezze and Mooore	ar	مطعم لبناني	1
+san-francisco	Teo Restaurant & Bar	zh	酒家	1
+san-francisco	Tú Lan	vi	Phở	1
+san-francisco	Sushi on North Beach - Katsu	ja	日本料理	1
+san-francisco	Little Kitchen	zh	飯店	1
+san-francisco	Asa Sushi	ja	寿司	1
+san-francisco	SOKO Hardware	ja	桑港金物	2
+san-francisco	Ike's Kitchen	ja	寿司	1
+san-francisco	Shabu club	ja	和食	1
+san-francisco	Inle Burmese Cuisine	th	อาหารไทย	1
+san-francisco	Pakwan	hi	भारतीय भोजन	1
+san-francisco	Thailand Restaurant	th	อาหารไทย	1
+san-francisco	Golden Island Cafe	zh	金銀島	2
+san-francisco	JW & L Market	zh	恆興超級市場	2
+san-francisco	Sakana	ja	寿司	1
+san-francisco	Zzan	ko	건배	2
+san-francisco	House of Thai 2	th	อาหารไทย	1
+san-francisco	Indian Oven	hi	भोजनालय	1
+san-francisco	KAIYŌ	ja	日本料理	1
+san-francisco	Sai's Vietnamese Restaurant	vi	Phở	1
+san-francisco	Bentotaro	ja	寿司	1
+san-francisco	Ping Yang	th	อาหารไทย	1
+san-francisco	Sushi Hashiri	ja	寿司	1
+san-francisco	Miyabiya Sushi and Grill	ja	寿司	1
+san-francisco	King Kee	zh	堅記	2
+san-francisco	Pakwan	hi	भारतीय भोजन	1
+san-francisco	Marrakech	ar	مطعم مغربي	1
+san-francisco	Sliders	ar	حلال	1
+san-francisco	Wen's Kitchen	zh	飯店	1
+san-francisco	Bamboo	zh	酒家	1
+san-francisco	Pho Vietnam	vi	Phở	1
+san-francisco	Hoi.An	vi	Phở · Bún · Cơm	1
+san-francisco	Big Bear Tea, Donut & Chinese Food	zh	茶	1
+san-francisco	Tsing Tao	zh	青島	2
+san-francisco	Shalimar	hi	भारतीय भोजन	1
+san-francisco	Golden Gate Pizza & Indian	hi	भोजनालय	1
+san-francisco	Thai Cottage Restaurant	th	อาหารไทย	1
+san-francisco	Thanh Long	vi	Quán ăn	1
+san-francisco	Rin's Thai	th	อาหารไทย	1
+san-francisco	Sam Wo Restaurant	zh	三和	2
+san-francisco	Feng Cha	zh	奉茶	2
+san-francisco	House of Hunan	zh	酒家	1
+san-francisco	Ryoko's	ja	寿司	1
+san-francisco	Spice Kit	vi	Quán ăn	1
+san-francisco	Mehfil Indian Restaurant	hi	भारतीय भोजन	1
+san-francisco	Dimples	ko	딤플	2
+san-francisco	Doobu	ko	식당	1
+san-francisco	Yank Sing	zh	飯店	1
+san-francisco	Ravi	hi	भोजनालय	1
+san-francisco	Henry's Hunan Restaurant	zh	酒家	1
+san-francisco	Amber India	hi	भोजनालय	1
+san-francisco	Wok Shop Cafe	zh	餐館	1
+san-francisco	Dash	ja	和食	1
+san-francisco	Noe Indian Kitchen	hi	भोजनालय	1
+san-francisco	Mamahuhu	zh	餐館	1
+san-francisco	Hamano Sushi	ja	寿司	1
+san-francisco	Piccolo Italia	ar	حلال	1
+san-francisco	Genki Ramen	ja	ラーメン	1
+san-francisco	Muguboka	ko	먹어보까	2
+san-francisco	Genki Crepes & Mini Mart	ja	元気	2
+san-francisco	Hong Kong Lounge	zh	餐館	1
+san-francisco	Sonamu	ko	소나무	2
+san-francisco	Le Soleil	vi	Phở	1
+san-francisco	lily	vi	Quán ăn	1
+san-francisco	Northern China BBQ	zh	酒家	1
+san-francisco	Donburi Ya	ja	日本料理	1
+san-francisco	Little Delhi	hi	भोजनालय	1
+san-francisco	Fang	zh	飯店	1
+san-francisco	Dinosaurs	vi	Quán ăn	1
+san-francisco	DeliShack	ar	مطعم	1
+san-francisco	Aditi	hi	भारतीय भोजन	1
+san-francisco	Yuet Lee Seafood Restaurant	zh	餐館	1
+san-francisco	Dim Sum Bistro	zh	蒸點小館	2
+san-francisco	Taishan Specialty	zh	飯店	1
+san-francisco	Little Garden	zh	餐館	1
+san-francisco	Fuwa Dumpling	zh	福娃饺子	2
+san-francisco	Kim Son	zh	金山餐廳	2
+san-francisco	Eastern Bakery	zh	東亞餅食公司	2
+san-francisco	Miss Saigon	vi	Phở	1
+san-francisco	606	zh	餐館	1
+san-francisco	Fin Thai Eatery	th	อาหารไทย	1
+san-francisco	Lemongrass	th	อาหารไทย	1
+san-francisco	Tai Chi Restaurant	zh	飯店	1
+san-francisco	Cafe Okawari	ja	和食	1
+san-francisco	First Korean Market	ko	서울식품	2
+san-francisco	Tanglad	vi	Phở	1
+san-francisco	Wasabi Bistro	ja	寿司	1
+san-francisco	Dumpling Kitchen	zh	酒家	1
+san-francisco	Thai House Express	th	อาหารไทย	1
+san-francisco	Phat Thai	th	อาหารไทย	1
+san-francisco	The Garden Restaurant	zh	餐館	1
+san-francisco	Naked Fish Sushi	ja	寿司	1
+san-francisco	Nippon Curry	ja	和食	1
+san-francisco	Honeybear Boba	zh	茶	1
+san-francisco	Izakaya Sozai	ja	居酒屋そざい	2
+san-francisco	um.ma	ko	한식	1
+san-francisco	Waraku	ja	和楽	2
+san-francisco	Wasabi & Ginger	ja	寿司	1
+san-francisco	Basil Thai Resaurant & Bar	th	อาหารไทย	1
+san-francisco	Dumpling Kitchen	zh	酒家	1
+san-francisco	Salmon Bar	ja	和食	1
+san-francisco	San Wang Restaurant	zh	山王飯店	2
+san-francisco	Han Il Kwan	ko	한일관	2
+san-francisco	Oyaji	ja	寿司	1
+san-francisco	Saap Ver	th	อาหารไทย	1
+san-francisco	Stone Korean Kitchen	ko	식당	1
+san-francisco	Perilla	vi	Quán ăn	1
+san-francisco	Z & Y Restaurant	zh	酒家	1
+san-francisco	Yank Sing	zh	飯店	1
+san-francisco	King of Noodles	zh	拉麵王	2
+san-francisco	United Dumplings	zh	餃子館	1
+san-francisco	Freshroll	vi	Quán ăn	1
+san-francisco	Heytea	zh	喜茶	2
+san-francisco	Menya Kanemaru	ja	麺屋金丸	2
+san-francisco	Omakase	ja	寿司	1
+san-francisco	Manora`s Thai Cuisine	th	อาหารไทย	1
+san-francisco	Eat Sushi	ja	寿司	1
+san-francisco	Basil Canteen	th	อาหารไทย	1
+san-francisco	Elephant Sushi	ja	寿司	1
+san-francisco	Cordon Bleu	vi	Quán ăn	1
+san-francisco	Mourad	ar	مطعم مغربي	1
+san-francisco	Shoji	ja	和食	1
+san-francisco	Hoa Phat	vi	Quán ăn	1
+san-francisco	Qing Shu	zh	青蔬	2
+san-francisco	Rose Indian Cusine	hi	भोजनालय	1
+san-francisco	Ushi Taro	ja	ラーメン	1
+san-francisco	KoThai Republic	th	อาหารไทย	1
+san-francisco	Pure Cane Juice Company	zh	茶	1
+san-francisco	Sriracha Thai Cuisine	th	อาหารไทย	1
+san-francisco	Masala Dosa	hi	भोजनालय	1
+san-francisco	Nan King Road Bistro	zh	餐館	1
+san-francisco	Hing Wang Bakery	zh	餐館	1
+san-francisco	Marnee Thai	th	อาหารไทย	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	Kiki	ja	日本料理	1
+san-francisco	Ebisu	ja	えびす	2
+san-francisco	You See Sushi	ja	日本料理	1
+san-francisco	Yummy Yummy	zh	火車頭牛肉粉	2
+san-francisco	Mai Ling Hair Design	zh	美玲美髮	2
+san-francisco	Momo Tea	zh	茶紫嫣粉	2
+san-francisco	NTR Biryani	hi	भोजनालय	1
+san-francisco	Great Dim Sum	zh	酒家	1
+san-francisco	Tamarind Hall	th	อาหารไทย	1
+san-francisco	Kamekyo	ja	和食	1
+san-francisco	Top Design Beauty Salon	zh	香港凱琪髮廊	2
+san-francisco	Shanghai Dumpling King	zh	飽餃店	2
+san-francisco	Jasmine Garden	vi	Phở	1
+san-francisco	Savor	ar	مطعم	1
+san-francisco	Izakaya Yoki	ja	和食	1
+san-francisco	Ha Tea	zh	哈茶	2
+san-francisco	Powell Florist	zh	新藝花店	2
+san-francisco	Taishan Cuisine	zh	台山風味餐廳	2
+san-francisco	Quickly - Kobe Bento	zh	茶	1
+san-francisco	House of Xian Dumpling	zh	餐館	1
+san-francisco	Brandy Ho's Hunan Food	zh	餐館	1
+san-francisco	Siu Wah Food Inc.	zh	紹華食品	2
+san-francisco	Wok Station	zh	飯店	1
+san-francisco	Yuanbao Jiaozi	zh	元寶餃子	2
+san-francisco	Quê Huong Vietnamese Deli	zh	家鄉越式美食	2
+san-francisco	Salon de Hong Kong	zh	新香港髮廊	2
+san-francisco	iTea	zh	潮尚茶飲	2
+san-francisco	Farmhouse Kitchen	th	อาหารไทย	1
+san-francisco	Mikado Sushi	ja	日本料理	1
+san-francisco	Hahn's Hibachi	ko	식당	1
+san-francisco	Ramen Izakaya Goku	ja	ラーメン	1
+san-francisco	May Lee's Restaurant	zh	美利小館	2
+san-francisco	Saigon BBQ Noodle House	vi	Phở · Bún · Cơm	1
+san-francisco	Sun Maxim's	zh	味國美食坊	2
+san-francisco	Hon's Wun-Tun House 洪記面家	zh	洪記面家	2
+san-francisco	Szechuan Cuisine	zh	酒家	1
+san-francisco	Noori	hi	भोजनालय	1
+san-francisco	Lucky Spot	zh	新領域服務中心	2
+san-francisco	Gao Viet Kitchen	vi	Quán ăn	1
+san-francisco	Wonderful Foods	zh	鄉味	2
+san-francisco	Modern Design Salon	zh	現代髮廊	2
+san-francisco	Sawaii Ramen	ja	和食	1
+san-francisco	Steam Rice Roll King	zh	酒家	1
+san-francisco	1011 Sip Tea	zh	奶茶	1
+san-francisco	Marnee Thai	th	อาหารไทย	1
+san-francisco	Irving Seafood Market	zh	好永興超級市場	2
+san-francisco	Quickly	zh	快可立	2
+san-francisco	New Wing Cheung Store	zh	永祥公司	2
+san-francisco	Korean Soul Chicken	ko	수원 왕갈비통닭	2
+san-francisco	Fish N Gari	ja	寿司	1
+san-francisco	Thai Spice	th	อาหารไทย	1
+san-francisco	Minie Mart 迷你店	zh	迷你店	2
+san-francisco	Jang Soo BBQ	ko	식당	1
+san-francisco	Fang Yi Fashion	zh	芳怡時装	2
+san-francisco	Yan Yang Beauty Salon	zh	艷陽髮型屋	2
+san-francisco	Hai Win LLC.	zh	海華参茸藥材公司	2
+san-francisco	Yoma Cafe	ja	日本料理	1
+san-francisco	Jian Bao	zh	飯店	1
+san-francisco	New Woey Loy Goey	zh	餐館	1
+san-francisco	Elephant Sushi	ja	寿司	1
+san-francisco	Bahn Mi & Boba	zh	茶	1
+san-francisco	Unique Beauty	zh	皮膚管理	2
+san-francisco	Bonjour Electronic Center	zh	桌悅手機維修	2
+san-francisco	TopCuts	zh	天藝	2
+san-francisco	iCafe SF	zh	熊茶馆	2
+san-francisco	Golden Star Vietnamese Restaurant	zh	金星越南餐廳	2
+san-francisco	Empero Taste	zh	酒家	1
+san-francisco	Oriental Shopping Center, Inc	zh	東方百貨商場	2
+san-francisco	Kusakabe	ja	寿司	1
+san-francisco	Chicken G's	ar	حلال	1
+san-francisco	Gourmet Delight B.B.Q.	zh	餐館	1
+san-francisco	New Golden Daisy	zh	粵菜	1
+san-francisco	Dabao Singapore	zh	餐館	1
+san-francisco	R & G Lounge	zh	粵菜	1
+san-francisco	Soho Mei	zh	酒家	1
+san-francisco	HD Rice Noodle	zh	過橋米錢	2
+san-francisco	Noodle Stop	zh	雲吞小館	2
+san-francisco	Noriega Cafe	zh	飯店	1
+san-francisco	Fujimaya-ya	ja	日本料理	1
+san-francisco	Cafe Bakery & Restaurant	zh	咖啡小館 港式西餐	2
+san-francisco	Peking Restaurant	zh	國賓飯店	2
+san-francisco	BB Tea	zh	牛奶仔	2
+san-francisco	The Crew	ko	친구들	2
+san-francisco	China North Dumpling	zh	東北水餃	2
+san-francisco	Wise Sons	he	כשר	1
+san-francisco	Hong's Kitchen	zh	酒家	1
+san-francisco	Toyose	ko	한식	1
+san-francisco	Wok & Go	zh	飯店	1
+san-francisco	City Chopsticks	zh	城市筷子	2
+san-francisco	Bun Mee	vi	Phở · Bún · Cơm	1
+san-francisco	Oyugu Sushi	ja	和食	1
+san-francisco	Dimdoduc	zh	點都得	2
+san-francisco	Miki Japanese	ja	日本料理	1
+san-francisco	Shanghai House	zh	家家福	2
+san-francisco	Superior Palace	zh	海中玉海鮮館	2
+san-francisco	Kio Ramen	ja	亀王	2
+san-francisco	The Sweet House	zh	甜甜屋	2
+san-francisco	Golden Chariot Bakery & Restaurant	zh	餐館	1
+san-francisco	Little Paris	vi	Quán ăn	1
+san-francisco	Mister Jiu's	zh	飯店	1
+san-francisco	House of Nanking	zh	酒家	1
+san-francisco	Terra Cotta Warrior	zh	酒家	1
+san-francisco	Sunset Pizza Company	hi	भारतीय भोजन	1
+san-francisco	Brothers Restaurant	ko	형제갈비	2
+san-francisco	Pho Tan Hoa	vi	Quán ăn	1
+san-francisco	Chotto	ja	日本料理	1
+san-francisco	Katsuo+Kombu	ja	日本料理	1
+san-francisco	My Father’s Kitchen	vi	Phở	1
+san-francisco	Tazaki Sushi	ja	寿司	1
+san-francisco	Kui Shin Bo 2	ja	日本料理	1
+san-francisco	Kirimachi Ramen	ja	ラーメン	1
+san-francisco	Shizen	ja	寿司	1
+san-francisco	Chung Hing Produce Co.	zh	祥興市場	2
+san-francisco	Lee's Sandwiches	vi	Quán ăn	1
+san-francisco	Jin Mi Korean Cuisine	ko	식당	1
+san-francisco	Noren Izakaya	ja	和食	1
+san-francisco	Jade Cafe	zh	餐館	1
+san-francisco	Sing Sing	zh	星星咖啡室	2
+san-francisco	YakiniQ	ko	불고기	1
+san-francisco	Daeho	ko	대호	2
+san-francisco	Bombay Buzzing	hi	भारतीय भोजन	1
+san-francisco	Sabra Grill	he	סבּרה	2
+san-francisco	Inga Donut	zh	餐館	1
+san-francisco	Golden Dragon Dining	zh	餐館	1
+san-francisco	Yokee Milk Tea	zh	奶茶	1
+san-francisco	Sushirrito	ja	寿司	1
+san-francisco	Mr. Mahjong	zh	飯店	1
+san-francisco	Rooster and Rice	th	อาหารไทย	1
+san-francisco	Godzila Sushi	ja	和食	1
+san-francisco	Lin's Kitchen	zh	飯店	1
+san-francisco	Salama Halal Meat	ar	ملحمة حلال	1
+san-francisco	China Live	zh	餐館	1
+san-francisco	Spices	zh	老湘記	2
+san-francisco	Kowloon Tong Dessert Cafe	zh	九龍塘甜品店	2
+san-francisco	Mizutani	ja	和食	1
+san-francisco	Thai Time	th	อาหารไทย	1
+san-francisco	Teaspoon	zh	奶茶	1
+san-francisco	Banh Mi Viet	vi	Phở · Bún · Cơm	1
+san-francisco	YH-Beijing	zh	頣和北京	2
+san-francisco	Perilla	vi	Quán ăn	1
+san-francisco	Hot Zushi	ja	和食	1
+san-francisco	Pabu	ja	寿司	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	A Salon	zh	奇績	2
+san-francisco	Akira	ja	和食	1
+san-francisco	Ocean Indian Cuisine	hi	भोजनालय	1
+san-francisco	Cheung Hing	zh	祥興	2
+san-francisco	Surisan	ko	한식	1
+san-francisco	Spicy King	zh	酒家	1
+san-francisco	Kufu-Ya	ja	福の屋	2
+san-francisco	Mensho Ramen	ja	ラーメン	1
+san-francisco	Yi Fang Tea	zh	一芳水果茶	2
+san-francisco	Happy Shabu Shabu	ja	日本料理	1
+san-francisco	Yemen Kitchen	ar	مطعم	1
+san-francisco	Dragon Beaux	zh	俏龍軒	2
+san-francisco	Ninniku	ja	寿司	1
+san-francisco	Sanraku	ja	寿司	1
+san-francisco	Ippudo (一風堂)	ja	一風堂	2
+san-francisco	Kola Pasi	hi	भारतीय भोजन	1
+san-francisco	Cherry Blossom Bakery	zh	愛麗餅屋	2
+san-francisco	Supertime Travel	zh	好時光旅行社	2
+san-francisco	Zajang Grill	ko	자장	2
+san-francisco	Venus Cafe	zh	大家樂	2
+san-francisco	Wendy Beauty Salon	zh	雲妮髮廊	2
+san-francisco	The Art of Toys	zh	英雄會館	2
+san-francisco	Tai Hong Book and Gift	zh	大興CD雜誌精品店	2
+san-francisco	Hairview Salon	zh	髮景髮型設計	2
+san-francisco	Kiss of Matcha	zh	茶	1
+san-francisco	May's Hair Design	zh	美的髮廊	2
+san-francisco	Good Luck Dim Sum	zh	好運忍心	2
+san-francisco	Gold Star Discount Store	zh	金星平價市場	2
+san-francisco	Sewa	hi	भोजनालय	1
+san-francisco	Cool Tea Bar	zh	茶	1
+san-francisco	Sichuan House	zh	佛騰魚香	2
+san-francisco	Ariake	ja	寿司	1
+san-francisco	Dragon River Restaurant	zh	龍兴家鄉菜	2
+san-francisco	Dumpling Time Express	zh	飯店	1
+san-francisco	Dinosaurs	vi	Quán ăn	1
+san-francisco	Kiss My Seoul	ko	한식	1
+san-francisco	Red Chilli	hi	भोजनालय	1
+san-francisco	Golden Years Travel	zh	弘程旅行社	2
+san-francisco	Taj Indian Cuisine	hi	भारतीय भोजन	1
+san-francisco	Jin Pot	ja	朕	2
+san-francisco	Taste Of Old Street	zh	老街面馆	2
+san-francisco	Thái Nghiệp Ký Mì Gia	zh	蔡業記麵家	2
+san-francisco	Sweet & Smile Massage	zh	樂樂足浴	2
+san-francisco	Boomerang	ko	부메랑	2
+san-francisco	New Jumbo Shrimp Restaurant	zh	珍寶家廚	2
+san-francisco	Hong Kong Modern Hair Design	zh	香港名髮廊	2
+san-francisco	Sushi Kinta	ja	日本料理	1
+san-francisco	Mr. Báhn Mì	vi	Quán ăn	1
+san-francisco	Good Luck	zh	奶茶	1
+san-francisco	Tasty Restaurant	zh	金德利港式西餐	2
+san-francisco	Jijime	ko	한식	1
+san-francisco	Boiling	zh	佛騰	2
+san-francisco	Amami Sushi	ja	寿司	1
+san-francisco	An Chi	vi	Quán ăn	1
+san-francisco	Uji	ja	宇治	2
+san-francisco	Sally's	ko	셀리	2
+san-francisco	Aria Korean Tapas	ko	한식	1
+san-francisco	Okina Sushi	ja	寿司	1
+san-francisco	Khan Toke Thai House	th	อาหารไทย	1
+san-francisco	sQwers	ja	和食	1
+san-francisco	Ginza	ja	ぎんざ	2
+san-francisco	Tenglong Chinese Restaurant	zh	騰龍閣餐館	2
+san-francisco	Ultimate	zh	優雅沙廊	2
+san-francisco	Harvest Wheat Field Bakery	zh	小麥田西餅店	2
+san-francisco	Home Hardware	zh	華龍	2
+san-francisco	Dumpling Bistro	zh	飯店	1
+san-francisco	Lucky Food	zh	台灣飯店	2
+san-francisco	T & L Market	zh	義興平價市場	2
+san-francisco	New Starting	zh	新起點	2
+san-francisco	Amausaan Uji Matcha	ja	甘兎庵	2
+san-francisco	New Lien Hing Supermarket	zh	新聯興超級市場	2
+san-francisco	The Enchanting Place	zh	靈敏足浴	2
+san-francisco	D & A Cafe	zh	文記茶館廳	2
+san-francisco	Cheung Hing	zh	長興	2
+san-francisco	King’s Thai Cuisine #2	th	อาหารไทย	1
+san-francisco	Wing Lee B.B.Q. Restaurant	zh	永利燒臘快餐店	2
+san-francisco	HK Mona Hair Studio	zh	思韵髮廊	2
+san-francisco	Om Indian Cuisine	hi	भारतीय भोजन	1
+san-francisco	Shanghai China Restaurant	zh	上海飯店	2
+san-francisco	Zaoh	ja	日本料理	1
+san-francisco	Hokkaido Sashimi Marketplace	zh	北海道刺身專門	2
+san-francisco	My Tofu House	zh	豆腐屋	2
+san-francisco	Taisan Huakee Restaurant	zh	台山利樺飯店	2
+san-francisco	Yin Xing Food Company	zh	銀興市場	2
+san-francisco	Xiao Long Bao Restaurant	zh	金陵小籠包	2
+san-francisco	Nakorn Thai	th	อาหารไทย	1
+san-francisco	Gourmet Dim Sum & Cafe	zh	百利點心	2
+san-francisco	Clement Dung Market	zh	容記孖結	2
+san-francisco	Sakesan	ja	和食	1
+san-francisco	Lidia Salon	zh	列治文推拿中心	2
+san-francisco	Khao Soi	th	อาหารไทย	1
+san-francisco	Wing Hing Seafood Market	zh	永興海鮮孖結	2
+san-francisco	Red A Bakery	zh	紅A餅店	2
+san-francisco	Hippie Thai Street Food	th	อาหารไทย	1
+san-francisco	Hair Touch	zh	彩藝髮廊	2
+san-francisco	Emperor Palace Restaurant	zh	海富海鮮酒家	2
+san-francisco	LH Restaurant	zh	联兴烧腊	2
+san-francisco	Muu Kara Thai Charcoal BBQ	ko	불고기	1
+san-francisco	Noor	hi	भारतीय भोजन	1
+san-francisco	Sushi Boat Restaurant	ja	寿司	1
+san-francisco	Kan's	zh	冠園	2
+san-francisco	Little Sushi Bar	ja	日本料理	1
+san-francisco	Shoshin Sushi	ja	初心	2
+san-francisco	Indian Clay Oven	hi	भोजनालय	1
+san-francisco	Chef Xiong Kitchen	zh	川香園鉄木真	2
+san-francisco	Hunan House	zh	餐館	1
+san-francisco	Powell Trading Company	zh	華藝貿易公司	2
+san-francisco	Artist Hair Design	zh	藝髮軒	2
+san-francisco	Zhen Mei Hair Salon	zh	甄美髮廊	2
+san-francisco	Mediterranean Aroma	ar	حلال	1
+san-francisco	Dumpling Time Thrive City	zh	飯店	1
+san-francisco	Okane	ja	寿司	1
+san-francisco	Toyama	ja	日本料理	1
+san-francisco	Star India	hi	भोजनालय	1
+san-francisco	Dumpling Home	zh	餃子館	1
+san-francisco	Ramen Yamadaya	ja	ラーメン	1
+san-francisco	Eiji	ja	寿司	1
+san-francisco	Bimi Poke	ja	和食	1
+san-francisco	The Halal Guys	ar	حلال	1
+san-francisco	Matcha Cafe Maiko	zh	茶	1
+san-francisco	Beque	ko	한식	1
+san-francisco	Yakitori Edomasa	ja	やきとり 江戸政	2
+san-francisco	Izumi Sushi	ja	寿司	1
+san-francisco	Takoyaki Yamachan	ja	和食	1
+san-francisco	iThai	th	อาหารไทย	1
+san-francisco	The Public Izakaya	ja	大眾酒屋	2
+san-francisco	Ganji	ja	日本料理	1
+san-francisco	Takara Sushi	ja	寿司	1
+san-francisco	Mamahuhu	zh	餐館	1
+san-francisco	Rural Ramen Bar	ja	ラーメン	1
+san-francisco	Enjoy Vegetarian	zh	飯店	1
+san-francisco	Sweetheart Cafe	zh	茶	1
+san-francisco	iCafe Chinatown	zh	茶	1
+san-francisco	Lady Luck Cafe	zh	奶茶	1
+san-francisco	bund Shanghai Restaurant	zh	上海飯店	2
+san-francisco	By Me Boba Tea	zh	奶茶	1
+san-francisco	The AA Bakery & Cafe	zh	永興餅家	2
+san-francisco	Golden Horse Restaurant	zh	新金馬餐綰	2
+san-francisco	Matsuyama Shabu House	ja	日本料理	1
+san-francisco	Sharetea	zh	歇腳亭	2
+san-francisco	Big Lantern	zh	酒家	1
+san-francisco	Gong Cha	zh	貢茶	2
+san-francisco	Kay Beauty & Skin Care	zh	琦琦美容	2
+san-francisco	Rolling Dumpling	th	อาหารไทย	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	New Ming's Restaurant	zh	餐館	1
+san-francisco	CoCo Bang	ko	꼬꼬방	2
+san-francisco	Red Jade	zh	飯店	1
+san-francisco	Pagoda	ko	파고다	2
+san-francisco	Eternity	zh	永恒	2
+san-francisco	New Peking	zh	新北京	2
+san-francisco	Quickly	zh	快可立	2
+san-francisco	Little Sweet at K-Box	zh	奶茶	1
+san-francisco	Roka Akor	ja	寿司	1
+san-francisco	Gourmet Carousel	zh	餐館	1
+san-francisco	Max's Opera Cafe	he	כשר	1
+san-francisco	Kitchen Aloha	ja	寿司	1
+san-francisco	Himalayan Hub	hi	भारतीय भोजन	1
+san-francisco	Lapats	th	อาหารไทย	1
+san-francisco	Quickly	zh	快可立	2
+san-francisco	Torraku Ramen	ja	ラーメン	1
+san-francisco	Blue Bottle Coffee	ja	ブルーボトルコーヒー	2
+san-francisco	Handroll Project	ja	寿司	1
+san-francisco	Flying Ninja	ja	寿司	1
+san-francisco	Yi Fang Tea	zh	一芳水果茶	2
+san-francisco	Lukfook Jewellry	zh	六福珠寶	2
+san-francisco	Fishmandu Sushi	ja	寿司	1
+san-francisco	Zushi Puzzle	ja	日本料理	1
+san-francisco	Pho 808	vi	Quán ăn	1
+san-francisco	Halal Spot	ar	حلال	1
+san-francisco	Mộng Thu	vi	Phở	1
+san-francisco	Clay Pot House	zh	飯店	1
+san-francisco	Sushi GoGo	ja	寿司	1
+san-francisco	Eight Tables	zh	餐館	1
+san-francisco	Warakubune Sushi	ja	寿司	1
+san-francisco	Zen Yai	th	อาหารไทย	1
+san-francisco	Sai Jai Thai	th	อาหารไทย	1
+san-francisco	Sushi Chef	ja	日本料理	1
+san-francisco	New Thai Elephant	th	อาหารไทย	1
+san-francisco	Dragon Horse	ja	寿司	1
+san-francisco	Mini Potstickers	zh	拇指生煎包	2
+san-francisco	Dragoneats	vi	Quán ăn	1
+san-francisco	Namaste	hi	भारतीय भोजन	1
+san-francisco	Dragon Well	zh	飯店	1
+san-francisco	Dong Baek	ko	식당	1
+san-francisco	Harborview	zh	飯店	1
+san-francisco	Mini Potstickers	zh	酒家	1
+san-francisco	Turn Café x Little Sweet	zh	茶	1
+san-francisco	Tsunami	ja	日本料理	1
+san-francisco	Freshroll	vi	Quán ăn	1
+san-francisco	Namaste Indian Cuisine	hi	भारतीय भोजन	1
+san-francisco	Kin Khao	th	อาหารไทย	1
+san-francisco	Tea Hut	zh	奶茶	1
+san-francisco	Udupi Palace	hi	भोजनालय	1
+san-francisco	Urban Ritual	zh	茶	1
+san-francisco	Domo	ja	寿司	1
+san-francisco	Blue Sky Restaurant	zh	酒家	1
+san-francisco	Izakaya Mayumi	ja	日本料理	1
+san-francisco	Besharam	hi	भारतीय भोजन	1
+san-francisco	Happy Lemon	zh	茶	1
+san-francisco	Fuku Ramen	ja	福ラーメン	2
+san-francisco	Big Fish House	ja	大魚屋	2
+san-francisco	C. Q. Noodle	zh	重慶砂鍋米線	2
+san-francisco	HK Lounge Bistro	zh	餐館	1
+san-francisco	Wabi-Sabi SF	ja	寿司	1
+san-francisco	Taste of Fusion Kitchen	zh	樓外樓	2
+san-francisco	Cool Bar	zh	茶	1
+san-francisco	Hello Bahn Mi	vi	Phở	1
+san-francisco	Buddhism Fung Shui Supply Company	zh	佛具城風水用品中心	2
+san-francisco	North Cal Trading	zh	北加電器	2
+san-francisco	Hotpot Champ	zh	火鍋	1
+san-francisco	Ushi Taro Ramen	ja	ラーメン	1
+san-francisco	Twin Star Hair & Beauty	zh	星級髮型設計	2
+san-francisco	Gola	ar	مطعم تونسي	1
+san-francisco	Poke Bar	ja	寿司	1
+san-francisco	Trisara	hi	भारतीय भोजन	1
+san-francisco	Ollei	ko	한식	1
+san-francisco	Bobo’s Cafe	vi	Quán ăn	1
+san-francisco	Quê Việt	vi	Phở · Bún · Cơm	1
+san-francisco	Lucky Creation	zh	酒家	1
+san-francisco	Nomu	ja	和食	1
+san-francisco	The Old Siam	th	อาหารไทย	1
+san-francisco	Gyu-Kaku	ja	日本料理	1
+san-francisco	Aura	zh	奶茶	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	Kangtai Herbs	zh	康泰参茸藥行	2
+san-francisco	Golden Phoenix Hair Salon	zh	金鳳髮廊	2
+san-francisco	Lilikoi	zh	奶茶	1
+san-francisco	Osha Thai	th	อาหารไทย	1
+san-francisco	Unbound Bookstore 格外书店	zh	格外书店	2
+san-francisco	Mokuku Japanese Shabu	ja	日本料理	1
+san-francisco	The Soup	zh	飯店	1
+san-francisco	Keeva	hi	भारतीय भोजन	1
+san-francisco	Teawood Cafe	zh	飯店	1
+san-francisco	Taishoken	ja	日本料理	1
+san-francisco	Oodle Yunnan Rice Noodle	zh	雲南過橋米線	2
+san-francisco	Y & Y	zh	火車頭	2
+san-francisco	Michiba Kitchen	ja	日本料理	1
+san-francisco	Apna Chulha	hi	भोजनालय	1
+san-francisco	Super Nature Power	zh	保健精品	2
+san-francisco	A-1	zh	飯店	1
+san-francisco	Pho Huong Viet	vi	Phở	1
+san-francisco	Chongqing Hot Pot	zh	餐館	1
+san-francisco	El Mansour Restaurant	ar	مطعم مغربي	1
+san-francisco	Modena Pizza	ar	حلال	1
+san-francisco	Timur	hi	भोजनालय	1
+san-francisco	Curry Hyuga	ja	日本料理	1
+san-francisco	LeQuy	vi	Quán ăn	1
+san-francisco	The Wild Fox	ja	日本料理	1
+san-francisco	Chic N' Time	vi	Quán ăn	1
+san-francisco	Heung Yuen	zh	酒家	1
+san-francisco	Fenikkusu	ja	寿司	1
+san-francisco	Aroi Thai	th	อาหารไทย	1
+san-francisco	Curry Up Now	hi	भोजनालय	1
+san-francisco	Kissakeko	ja	和食	1
+san-francisco	PPQ Dungeness Island	vi	Phở · Bún · Cơm	1
+san-francisco	Spicy & Cloud Restaurant	zh	飯店	1
+san-francisco	Little Sweet	zh	奶茶	1
+san-francisco	Ghien Banh Mi	vi	Quán ăn	1
+san-francisco	Banh Mi A Mui	vi	Quán ăn	1
+san-francisco	Wolfe's Lunch	ja	和食	1
+san-francisco	Ah Ma's Kitchen	zh	飯店	1
+san-francisco	Letssweet Kitchen	zh	餐館	1
+san-francisco	What The Cluck	th	อาหารไทย	1
+san-francisco	707 Sutter	ko	식당	1
+san-francisco	Akari Japanese Bistro	ja	和食	1
+san-francisco	Ly's	vi	Phở · Bún · Cơm	1
+san-francisco	Lers Ros Thai	th	อาหารไทย	1
+san-francisco	Ramenwell	ja	ラーメン	1
+san-francisco	Miyabi Sushi	ja	和食	1
+san-francisco	Copra	hi	भारतीय भोजन	1
+san-francisco	Mangrove	th	อาหารไทย	1
+san-francisco	Ipot	zh	火鍋	1
+san-francisco	Naan N Curry	hi	भारतीय भोजन	1
+san-francisco	Viva Goa	hi	भारतीय भोजन	1
+san-francisco	Grand Hot Pot Lounge	zh	紅館	2
+san-francisco	Apple Land Inc. Produce	zh	新發蔬菓店	2
+san-francisco	Sunrise Irving Market	zh	日升新鮮市場	2
+san-francisco	Fiery Hot Pot and Grill	zh	餐館	1
+san-francisco	Szchuan Tasty	zh	餐館	1
+san-francisco	Hunan Cafe #2	zh	餐館	1
+san-francisco	Hakka Restaurant	zh	酒家	1
+san-francisco	Sweet Time	zh	甜时	2
+san-francisco	Maru Sushi	ja	寿司	1
+san-francisco	San Ho Won	ko	식당	1
+san-francisco	Tenroku Sushi	ja	寿司	1
+san-francisco	Pink Pink Tea Shoppe	zh	奶茶	1
+san-francisco	Nande-Ya	ja	日本料理	1
+san-francisco	Osakaya	ja	日本料理	1
+san-francisco	Yi Fang Tea	zh	一芳水果茶	2
+san-francisco	Ramen Hiroshi	ja	ラーメン	1
+san-francisco	Seoul Garden Restaurant	ko	서울가든	2
+san-francisco	An Sushi	ja	庵	2
+san-francisco	Screen Savor	zh	奶茶	1
+san-francisco	SaSa Japanese Restaurant	ja	笹	2
+san-francisco	Kui Shin Bo	ja	食いしん坊	2
+san-francisco	Tycoon Kitchen	th	อาหารไทย	1
+san-francisco	Happy Lemon	zh	茶	1
+san-francisco	Win Fook Chinese Restaurant	zh	餐廳	1
+san-francisco	Other Avenues Grocery Co-op	zh	海味	1
+san-francisco	Ping's Raw Foods	zh	小食	1
+san-francisco	Sun Star Spa	zh	髮型屋	1
+san-francisco	Ming Tai Wun-Tun Noodle	zh	餐館	1
+san-francisco	Hang Out Spot	zh	小食	1
+san-francisco	Tak Kee Lee Restaurant	zh	小食	1
+san-francisco	S&t Hong Kong Seafood	zh	小食	1
+san-francisco	Hong Kun Chinese Herb	zh	參茸海味	1
+san-francisco	Fung Wong SF	zh	小食	1
+san-francisco	Elevation Bike Co	zh	禮品	1
+san-francisco	Hong Kong Sara Hair Design	zh	髮型屋	1
+san-francisco	Cheung Hing Restaurant	zh	餐館	1
+san-francisco	Heaven Grace Herbs	zh	百貨	1
+san-francisco	Big Air Hang Gliding	zh	小食	1
+san-francisco	J & Food Ginseing Co.	zh	百貨	1
+san-francisco	Mv Trading Co	zh	禮品	1
+san-francisco	Imperial Court Massage	zh	百貨	1
+san-francisco	New Hing Lung	zh	餐館	1
+san-francisco	Happy Bakery / Dim Sum To Go	zh	咖啡	1
+san-francisco	Mei Shen Ginseng	zh	禮品	1
+san-francisco	Toon Kee Restaurant	zh	酒家	1
+san-francisco	BBQ King	zh	餐館	1
+san-francisco	Fu's Noodle House	zh	餐廳	1
+san-francisco	Kingdom of Dumpling	zh	海味	1
+san-francisco	Asian American Food Co	zh	餐廳	1
+san-francisco	Booming Dim Sum	zh	酒家	1
+san-francisco	Sheng Kee Bakery	zh	餅家	1
+san-francisco	Canton House Gourmet	zh	餐廳	1
+san-francisco	Lady Jade's Beauty	zh	髮型屋	1
+san-francisco	Wah Sing Supermarket	zh	雜貨	1
+san-francisco	Gazebo Chinese Cuisine	zh	餐廳	1
+san-francisco	Palayan's Oriental Rugs	zh	藝術	1
+san-francisco	Kevin's Noodle House	zh	餐廳	1
+san-francisco	Mike's Chinese Cuisine	zh	餐廳	1
+san-francisco	Hong Kong Mona Hair Studio	zh	髮型屋	1
+san-francisco	Golden State Tennis	zh	禮品	1
+san-francisco	Hobby Co of San Francisco	zh	禮品	1
+san-francisco	Chang's Kitchen	zh	餐廳	1
+san-francisco	San Tung	zh	小食	1
+san-francisco	Tea House	zh	茶餐廳	1
+san-francisco	Tong Palace	zh	餐廳	1
+san-francisco	Wing Sing Restaurant #2	zh	餐廳	1
+san-francisco	Alice Chinese Bistro	zh	酒家	1
+san-francisco	Noodle In A Haystack	zh	小食	1
+san-francisco	T Phoenix	zh	茶餐廳	1
+san-francisco	Golden Buddha	zh	小食	1
+san-francisco	Wei Lee Chinese Food & Donut	zh	餐廳	1
+san-francisco	Golden State Auction Gallery	zh	百貨	1
+san-francisco	Secret Garden Tea House	zh	小食	1
+san-francisco	Crossroads Trading	zh	時裝	1
+san-francisco	Wok This Way	zh	酒家	1
+san-francisco	Jade Chocolates	zh	餅家	1
+san-francisco	Fong Gift Shop	zh	時裝	1
+san-francisco	King's Thai Cuisine	zh	餐廳	1
+san-francisco	Yong Fong Co.	zh	禮品	1
+san-francisco	Chin Restaurant & Sushi Bar	zh	酒家	1
+san-francisco	Lucky Cleaners	zh	洗衣	1
+san-francisco	Golden Bear Trading Company	zh	參茸海味	1
+san-francisco	May Lee Chinese Restaurant	zh	酒家	1
+san-francisco	Chinese Arts & Music Center	zh	書局	1
+san-francisco	Dumpling King	zh	餐廳	1
+san-francisco	Kat & Mei Skin Care	zh	百貨	1
+san-francisco	Ping's Meat Market	zh	雜貨	1
+san-francisco	lucky ocean aquarium	zh	百貨	1
+san-francisco	Gourmet Noodle House	zh	餐館	1
+san-francisco	Dumpling Baby	zh	小食	1
+san-francisco	Pho Huynh Sang	zh	小食	1
+san-francisco	H&H Fresh Fish Co	zh	雜貨	1
+san-francisco	Kunugi Noodle	zh	小食	1
+san-francisco	The Golden Hour	zh	禮品	1
+san-francisco	US China Fundation	zh	餐廳	1
+san-francisco	Blue Dragon Tattoo	zh	禮品	1
+san-francisco	Harmony Massage	zh	髮型屋	1
+san-francisco	Tint Nail Spa	zh	髮型屋	1
+san-francisco	Baby Fun	zh	雜貨	1
+san-francisco	Yong Chang Hair Design	zh	髮型屋	1
+san-francisco	Sa Sa Beauty	zh	髮型屋	1
+san-francisco	Wong Chong Kee Jewelery	zh	珠寶	1
+san-francisco	Karen Hair Salon	zh	髮型屋	1
+san-francisco	Kiki Supermarket	zh	雜貨	1
+san-francisco	Jenny Hair Salon	zh	髮型屋	1
+san-francisco	Powell Gifts	zh	工藝品	1
+san-francisco	Heung Cheung Trading Co.	zh	禮品	1
+san-francisco	Sunshine & Baby	zh	海味	1
+san-francisco	King Dynasty	zh	藝術	1
+san-francisco	Jason's Salon	zh	髮型屋	1
+san-francisco	Pet Central	zh	工藝品	1
+san-francisco	Cheng Hong Meat Market	zh	雜貨	1
+san-francisco	Green Palace Hair Salon	zh	髮型屋	1
+san-francisco	Yomie's Rice X Yogurt	zh	餅家	1
+san-francisco	Sam & Son Market	zh	海味	1
+san-francisco	Ma's Dim Sum & Cafe	zh	小食	1
+san-francisco	Lai Hong Lounge	zh	小食	1
+san-francisco	Tai Yick Trading Co	zh	禮品	1
+san-francisco	Sun Sang tong	zh	禮品	1
+san-francisco	HANG	zh	藝術	1
+san-francisco	Happy Chinese Restaurant	zh	餐廳	1
+san-francisco	Chef Bowl, Inc.	zh	參茸海味	1
+san-francisco	Gold Coin Trading Co	zh	蔬果	1
+san-francisco	Clay Medical Pharmacy	zh	藥房	1
+san-francisco	Feng Cai Trading Company	zh	禮品	1
+san-francisco	Boye & J Grocery	zh	參茸海味	1
+san-francisco	Gum Hua Lee Liquors	zh	酒莊	1
+san-francisco	Helen Beauty Salon	zh	髮型屋	1
+san-francisco	Ellison Enterprises	zh	藥房	1
+san-francisco	Feng Cai Trading Co.	zh	禮品	1
+san-francisco	Yummy Dim Sum & Fast Food	zh	酒家	1
+san-francisco	Long Hua's Grocery Store	zh	雜貨	1
+san-francisco	Jbc Market	zh	雜貨	1
+san-francisco	Jiang's Trading Company	zh	小食	1
+san-francisco	Hap Yuen Jewelry	zh	禮品	1
+san-francisco	New Wing Lung Food	zh	雜貨	1
+san-francisco	Gum Sun Market	zh	禮品	1
+san-francisco	Sk L Trading	zh	海味	1
+san-francisco	Hang Seng Meat Market	zh	雜貨	1
+san-francisco	Canton Market	zh	禮品	1
+san-francisco	New Wing Sing Bakery	zh	餅家	1
+san-francisco	Kwong Cheong Tai Grocery	zh	藥房	1
+san-francisco	Chong Hing Supermarket	zh	蔬果	1
+san-francisco	Lucky Bamboo & Florist	zh	花店	1
+san-francisco	Sheng Hing Market	zh	餐廳	1
+san-francisco	Duk Hing Chinese Deli & Meat	zh	海味	1
+san-francisco	Stockton Bakery	zh	餅家	1
+san-francisco	Mei's Groceries	zh	餐廳	1
+san-francisco	Wing Sing Dim Sum	zh	酒家	1
+san-francisco	VeggieLand Market	zh	海味	1
+san-francisco	Little Paradise	zh	參茸海味	1
+san-francisco	Red A Bakery	zh	餅家	1
+san-francisco	Chinatown Market	zh	餐館	1
+san-francisco	Wan Cheong Ginseng Co	zh	百貨	1
+san-francisco	Good Mong Kok Bakery	zh	餅家	1
+san-francisco	Hop Hing Ginseng Co	zh	百貨	1
+san-francisco	Kang Hua Trading Inc.	zh	百貨	1
+san-francisco	Gum Sum Jewelry	zh	珠寶	1
+san-francisco	Massage King	zh	髮型屋	1
+san-francisco	Benco Trading	zh	參茸海味	1
+san-francisco	Tai Sung Jewler	zh	珠寶	1
+san-francisco	Golden Way Trading Company	zh	海味	1
+san-francisco	King Exquisite	zh	禮品	1
+san-francisco	Wing Lung Co.	zh	百貨	1
+san-francisco	Dai Lee Food Inc.	zh	參茸海味	1
+san-francisco	YL Trading	zh	禮品	1
+san-francisco	Tran's Trading Co	zh	藥房	1
+san-francisco	Chinatown Taiwan Fruit Tea	zh	咖啡	1
+san-francisco	Wo Chong Company	zh	蔬果	1
+san-francisco	Bou Shing Ginseng & Tea Inc.	zh	禮品	1
+san-francisco	Market	zh	雜貨	1
+san-francisco	Delicious Dim Sum	zh	小食	1
+san-francisco	Eat Chinatown	zh	藝術	1
+san-francisco	Mark's Beauty Salon	zh	髮型屋	1
+san-francisco	Shuang Li Trading Co.	zh	百貨	1
+san-francisco	Market	zh	海味	1
+san-francisco	Broadway Trading	zh	百貨	1
+san-francisco	King Poultry & Produce	zh	百貨	1
+san-francisco	Yut Hing Food Co	zh	雜貨	1
+san-francisco	Xing Wang Market	zh	海味	1
+san-francisco	Cao Kee Market	zh	參茸海味	1
+san-francisco	Yee Cheong Hardware Store	zh	禮品	1
+san-francisco	Fu Duo Duo Market	zh	海味	1
+san-francisco	Dol Ho Restaurant	zh	餐館	1
+san-francisco	Dai Chung Wah Trading	zh	參茸海味	1
+san-francisco	Hing Lung Co	zh	小食	1
+san-francisco	Ho Kee Market	zh	禮品	1
+san-francisco	Duk Hing Express	zh	餐廳	1
+san-francisco	Wa Li Bakery & Cafe	zh	餅家	1
+san-francisco	Cowloon Supermarket	zh	海味	1
+san-francisco	J & L Vegi Supermarket	zh	參茸海味	1
+san-francisco	Hop Hing Market	zh	雜貨	1
+san-francisco	Sun Sang Market	zh	海味	1
+san-francisco	Mee Mee Bakery	zh	餅家	1
+san-francisco	Pang Kee Bargain Market	zh	海味	1
+san-francisco	Best Foods Produce	zh	參茸海味	1
+san-francisco	Jing Ye Co.	zh	禮品	1
+san-francisco	Chung Kui Imports & Exports	zh	禮品	1
+san-francisco	Kin Tat Co.	zh	雜貨	1
+san-francisco	Louie's Dim Sum Inc.	zh	餐廳	1
+san-francisco	Chung Chau City Inc.	zh	百貨	1
+san-francisco	Kun Sun Chinese Affairs	zh	酒家	1
+san-francisco	Sun Sun Trading Co.	zh	百貨	1
+san-francisco	Tan Tan Trading Co Inc.	zh	禮品	1
+san-francisco	Broadway Dim Sum and Cafe	zh	小食	1
+san-francisco	Dong Hing Supermarket	zh	海味	1
+san-francisco	House of Dim Sum	zh	餐館	1
+san-francisco	Good View Trading	zh	工藝品	1
+san-francisco	Wah Hing Market	zh	餐館	1
+san-francisco	Gum Sing Market	zh	禮品	1
+san-francisco	Tai Hing Market	zh	海味	1
+san-francisco	Hing Lung Restaurant	zh	餐廳	1
+san-francisco	New Asia Market	zh	雜貨	1
+san-francisco	Asia Market SF	zh	海味	1
+san-francisco	Long Hua Co.	zh	禮品	1
+san-francisco	SunMoon Market	zh	雜貨	1
+san-francisco	Asian Bowl	zh	酒家	1
+san-francisco	Noodle Bar & Grill	zh	餐館	1
+san-francisco	Sincere Care Medical Supply	zh	藥房	1
+san-francisco	Wellman's Pharmacy	zh	藥房	1
+san-francisco	Bagels by Tony Gemignani	zh	餅家	1
+san-francisco	Toscano Brothers	zh	餅家	1
+san-francisco	Sun Rising Gift Store	zh	工藝品	1
+san-francisco	Vallejo Seafood Company	zh	雜貨	1
+san-francisco	lee's market	zh	雜貨	1
+san-francisco	Chic N Noodle DO	zh	餐廳	1
+san-francisco	PO Kee Restaurant	zh	小食	1
+san-francisco	Northern Herbs	zh	參茸海味	1
+san-francisco	Sun Kau Shing Co., Inc.	zh	海味	1
+san-francisco	Biordi Art Imports	zh	藝術	1
+san-francisco	Molinari Delicatessen	zh	雜貨	1
+san-francisco	Eight Tables by George Chen	zh	酒家	1
+san-francisco	China Gate Trading Co	zh	百貨	1
+san-francisco	A & K Jewelry	zh	珠寶	1
+san-francisco	China Gate Gift	zh	禮品	1
+san-francisco	L.D Jewelry	zh	珠寶	1
+san-francisco	Truffoire	zh	禮品	1
+san-francisco	Anime Pop	zh	禮品	1
+san-francisco	Chan's Art and Gifts	zh	禮品	1
+san-francisco	Golden Star Tattoo	zh	百貨	1
+san-francisco	Hang Ah Tea Room	zh	餐廳	1
+san-francisco	A&D Nepali Indian Grocery	zh	雜貨	1
+san-francisco	1+ Tea House	zh	咖啡	1
+san-francisco	Lily May Sun	zh	髮型屋	1
+san-francisco	Jugao Dry Goods Store	zh	雜貨	1
+san-francisco	Ming And Jason's Hair Studio	zh	禮品	1
+san-francisco	Yee Fung Toy Assn	zh	百貨	1
+san-francisco	Wong's TV & Radio Services	zh	百貨	1
+san-francisco	Tung Fong Trading Company	zh	百貨	1
+san-francisco	Golden Hill Monument	zh	禮品	1
+san-francisco	Canton Flower Shop	zh	花店	1
+san-francisco	Ming Beauty Salon	zh	髮型屋	1
+san-francisco	Bo Yu Shem Jadeware	zh	珠寶	1
+san-francisco	Irving Subs Chinatown	zh	小食	1
+san-francisco	Hillclub Tea House	zh	茶餐廳	1
+san-francisco	Powell Trading Company	zh	禮品	1
+san-francisco	Arts Of China	zh	藝術	1
+san-francisco	Hello Chinatown	zh	百貨	1
+san-francisco	Jing Ying Gift Shop	zh	禮品	1
+san-francisco	Gold Wing Imports	zh	禮品	1
+san-francisco	Chinatown Kites	zh	禮品	1
+san-francisco	Asian Styles	zh	禮品	1
+san-francisco	Dragon Papa Dessert	zh	餅家	1
+san-francisco	Long Boat Jewelry	zh	珠寶	1
+san-francisco	Asian Trends	zh	百貨	1
+san-francisco	Peking Bazaar	zh	百貨	1
+san-francisco	Old Shanghai Home Decor	zh	工藝品	1
+san-francisco	Sweet Pop SF	zh	餅家	1
+san-francisco	A-1Restaurant SFO Chinatown	zh	餐館	1
+san-francisco	Wok Shop	zh	雜貨	1
+san-francisco	New Shanghai	zh	百貨	1
+san-francisco	Chinatown Made	zh	時裝	1
+san-francisco	Canton Bazaar	zh	工藝品	1
+san-francisco	Chinese Seafood Dim Sum	zh	酒家	1
+san-francisco	Sing Sang Jewelry	zh	珠寶	1
+san-francisco	Lion Trading	zh	百貨	1
+san-francisco	Stars Hair Salon	zh	髮型屋	1
+san-francisco	Jackson Produce	zh	參茸海味	1
+san-francisco	Lucky Massage	zh	髮型屋	1
+san-francisco	Golden King Restaurant	zh	餐廳	1
+san-francisco	Oriental Pearl Restaurant	zh	餐館	1
+san-francisco	Mow Lee Shing Kee & Co	zh	海味	1
+san-francisco	Se Se Shi Jae Gift Shop	zh	禮品	1
+san-francisco	Dragon Seed Bridal & Photo	zh	百貨	1
+san-francisco	Fu Yi Company	zh	禮品	1
+san-francisco	Hing Sing Co.	zh	禮品	1
+san-francisco	Tong Wah Trading Co	zh	咖啡	1
+san-francisco	Jun Yu's Barber Shop	zh	髮型屋	1
+san-francisco	New Lai Wah Florist	zh	花店	1
+san-francisco	New Went Worth Trading Co.	zh	禮品	1
+san-francisco	Tung Shing Trading Co.	zh	禮品	1
+san-francisco	730 Jackson Dim Sum	zh	餐廳	1
+san-francisco	Bou Coeng Hong Trading	zh	海味	1
+san-francisco	Wong Lee Bakery	zh	餅家	1
+san-francisco	San Sun	zh	小食	1
+san-francisco	Chen Tseng Trading Co	zh	百貨	1
+san-francisco	Dim Sum & Bakery	zh	餅家	1
+san-francisco	Paul's Jewellery Co.	zh	珠寶	1
+san-francisco	King Media	zh	百貨	1
+san-francisco	Li Ly's Hair Salon	zh	百貨	1
+san-francisco	Miss Q's Convenience	zh	海味	1
+san-francisco	Lin's Gift Trading Company	zh	禮品	1
+san-francisco	Beauty Jewelry & Gift Co	zh	禮品	1
+san-francisco	Sun Sing Center	zh	百貨	1
+san-francisco	On Waverly	zh	禮品	1
+san-francisco	China Dragon Trading Inc	zh	百貨	1
+san-francisco	Market	zh	參茸海味	1
+san-francisco	Imperial Palace	zh	酒家	1
+san-francisco	Sherman Hair Salon	zh	髮型屋	1
+san-francisco	Lin's Gift Trading Company	zh	禮品	1
+san-francisco	Golden Gate Bakery	zh	餅家	1
+san-francisco	Mei Mei Fashion	zh	百貨	1
+san-francisco	Superior Trading Company	zh	禮品	1
+san-francisco	J&l Trading	zh	小食	1
+san-francisco	Go Apple Co	zh	百貨	1
+san-francisco	Xin Yi Tian Pin	zh	茶餐廳	1
+san-francisco	Heart of Shanghai	zh	百貨	1
+san-francisco	Fong Seng Company	zh	雜貨	1
+san-francisco	Oriental Treasures	zh	時裝	1
+san-francisco	Magical Ice Cream	zh	餅家	1
+san-francisco	Impressions Orient	zh	百貨	1
+san-francisco	Golden Flower	zh	餐廳	1
+san-francisco	Ying Hobbies & Toys	zh	禮品	1
+san-francisco	Foot Reflexology	zh	髮型屋	1
+san-francisco	Wan Hua Co	zh	百貨	1
+san-francisco	Wen Sang Jade	zh	禮品	1
+san-francisco	Empress of China	zh	小食	1
+san-francisco	Fusion Dumpling	zh	餐廳	1
+san-francisco	Universal Trading Co	zh	百貨	1
+san-francisco	Went Worth Trading Co	zh	禮品	1
+san-francisco	Yu Fung Co	zh	百貨	1
+san-francisco	Asian Artwork	zh	禮品	1
+san-francisco	Ng Hing Kee Inc.	zh	百貨	1
+san-francisco	Y.K. Lau Co.	zh	工藝品	1
+san-francisco	Beijing 49er	zh	餐館	1
+san-francisco	Walmart Pharmacy	zh	藥房	1
+san-francisco	Chinatown Restaurant	zh	餐廳	1
+san-francisco	L&G Trading	zh	百貨	1
+san-francisco	Nam Yuen Restaurant	zh	酒家	1
+san-francisco	Charming Sun Market Inc	zh	參茸海味	1
+san-francisco	E Herbs Co	zh	禮品	1
+san-francisco	Mei Wo Florist	zh	花店	1
+san-francisco	Peking Garden	zh	小食	1
+san-francisco	Yee Hing Clothing Store	zh	百貨	1
+san-francisco	Yee Hing Clothing Store	zh	時裝	1
+san-francisco	Sam's	zh	餐廳	1
+san-francisco	The Baked Bear	zh	餅家	1
+san-francisco	Panda Gifts Shop	zh	百貨	1
+san-francisco	Lucky Star	zh	餐廳	1
+san-francisco	New Sun Hong Kong Restaurant	zh	酒家	1
+san-francisco	Mei Sheng Market	zh	參茸海味	1
+san-francisco	D & G Group	zh	雜貨	1
+san-francisco	Tuttimelon	zh	餅家	1
+san-francisco	Yee's Restaurant	zh	小食	1
+san-francisco	Summing Ho Trading Co.	zh	海味	1
+san-francisco	May Sun Market	zh	海味	1
+san-francisco	Lap Yip Watches Co Usa	zh	禮品	1
+san-francisco	Oriental House of Beauty	zh	髮型屋	1
+san-francisco	Imperial Fruit	zh	餅家	1
+san-francisco	Asia Star Fantasy	zh	禮品	1
+san-francisco	Ming's Poultry Inc	zh	海味	1
+san-francisco	Fortune Star Trading Inc	zh	百貨	1
+san-francisco	LA Woon Jewelry	zh	珠寶	1
+san-francisco	Wing Hang Co Chinese herbs	zh	禮品	1
+san-francisco	New Hollywood Bakery & Rest	zh	餅家	1
+san-francisco	Yin Du Wonton Noodle	zh	餐廳	1
+san-francisco	Cheung Yuen Dim Sum	zh	酒家	1
+san-francisco	Yuen Wei Inc	zh	百貨	1
+san-francisco	Produce	zh	雜貨	1
+san-francisco	Garden Of Eden	zh	參茸海味	1
+san-francisco	Osmanthus Dim Sum Lounge	zh	小食	1
+san-francisco	Réveille Coffee Co.	zh	茶餐廳	1
+san-francisco	Toppu Ramen & Dim Sum House	zh	小食	1
+san-francisco	King of Thai Noodle	zh	餐廳	1
+san-francisco	Chubby Noodle	zh	小食	1
+san-francisco	Portofino Seafood Co	zh	小食	1
+san-francisco	Fung Soong Massage	zh	禮品	1
+san-francisco	Joy Hing B.B.Q Noodle House	zh	餐廳	1
+san-francisco	Asian Palace Spa	zh	髮型屋	1
+san-francisco	Heller & Co	zh	百貨	1
+san-francisco	Good Life Company	zh	海味	1
+san-francisco	David's Food Store	zh	雜貨	1
+san-francisco	Versailles	zh	髮型屋	1
+san-francisco	Schilling & Co Cafe	zh	茶餐廳	1
+san-francisco	Victor Tung Couture	zh	百貨	1
+san-francisco	Lee's Deli	zh	餐廳	1
+san-francisco	Golden Saba Seafood	zh	餐廳	1
+san-francisco	Lost Coast Outfitters	zh	工藝品	1
+san-francisco	Schnitt Salon	zh	髮型屋	1
+san-francisco	Blades Co.	zh	髮型屋	1
+san-francisco	Blades Co Barber Shop	zh	髮型屋	1
+san-francisco	Maddan and Co	zh	小食	1
+san-francisco	Loveski Deli	zh	雜貨	1
+san-francisco	Fjällräven	zh	禮品	1
+san-francisco	The Danish & Donut Corner	zh	餅家	1
+san-francisco	V Studio Salons	zh	髮型屋	1
+san-francisco	Sun Gathering International	zh	小食	1

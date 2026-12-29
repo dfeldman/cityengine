@@ -1,0 +1,84 @@
+[letters] 27 signs in paris
+[letters] Cirque d'Hiver #0 wall 'CIRQUE D'HIVER' placed x=2569.95 y=8.61 z=320.30 over_street=5.8 gap=0.65 rough=1.18 face=250 tris=1968 hold=1.00 over=0.0
+[letters] Le Bataclan: the blade #0 blade 'BATACLAN' placed x=2845.03 y=7.57 z=295.46 over_street=4.4 gap=0.69 rough=0.69 face=42 tris=1314 hold=0.00 over=-3.7
+[letters] Cirque d'Hiver #0 wall 'CIRQUE D'HIVER' placed x=2569.95 y=8.61 z=320.30 over_street=5.7 gap=0.65 rough=1.18 face=250 tris=1968 hold=1.00 over=0.0
+[letters] Le Bataclan: the blade #0 blade 'BATACLAN' placed x=2845.03 y=7.60 z=295.46 over_street=4.4 gap=0.69 rough=0.69 face=42 tris=1314 hold=0.00 over=-3.7
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1731.4 y=18.1 z=960.2
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1733.0 y=18.1 z=964.8
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1513.9 y=25.2 z=1031.0
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1516.2 y=25.2 z=1038.0
+[letters] own Mémorial des Martyrs de la Déportation '1940' h=0.55 x=1496.6 y=-7.3 z=-986.2
+[letters] own Mémorial des Martyrs de la Déportation '1945' h=0.55 x=1509.1 y=-7.3 z=-972.3
+[letters] L'Olympia: the blade #0 blade 'L'OLYMPIA' placed x=-262.71 y=6.83 z=1073.76 over_street=5.2 gap=0.56 rough=0.60 face=165 tris=1062 hold=0.00 over=-7.3
+[letters] L'Olympia: the blade #0 blade 'L'OLYMPIA' placed x=-262.71 y=6.83 z=1073.76 over_street=5.2 gap=0.56 rough=0.60 face=165 tris=1062 hold=0.00 over=-7.3
+[letters] own Les Galeries Lafayette 'GALERIES LAFAYETTE' h=1.25 x=13.1 y=2.8 z=1416.5
+[letters] Théâtre des Variétés: the bill #0 wall 'LES DAMES' placed x=749.02 y=11.23 z=1225.40 over_street=6.7 gap=1.22 rough=1.55 face=14 tris=1993 hold=0.59 over=0.0
+[letters] Le Grand Rex: the blade #0 blade 'REX' placed x=1156.89 y=14.83 z=1092.06 over_street=9.0 gap=0.06 rough=0.07 face=94 tris=1168 hold=1.00 over=-0.9
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1513.9 y=25.2 z=1031.0
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1516.2 y=25.2 z=1038.0
+[letters] Max Linder Panorama #0 wall 'MAX LINDER' NO-HOST x=0.00 y=0.00 z=0.00 over_street=-1.5 gap=nan rough=0.00 face=194 tris=0 hold=1.00 over=0.0
+[letters] Théâtre des Variétés: the bill #0 wall 'LES DAMES' placed x=749.02 y=11.23 z=1225.40 over_street=6.7 gap=1.22 rough=1.55 face=14 tris=1993 hold=0.59 over=0.0
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1731.4 y=18.1 z=960.2
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1733.0 y=18.1 z=964.8
+[letters] Max Linder Panorama #0 wall 'MAX LINDER' placed x=944.77 y=8.17 z=1207.90 over_street=1.9 gap=0.42 rough=0.21 face=194 tris=920 hold=1.00 over=0.0
+[letters] Théâtre Mogador #0 blade 'MOGADOR' placed x=-54.20 y=6.47 z=1647.58 over_street=6.2 gap=0.02 rough=0.03 face=80 tris=1750 hold=1.00 over=-6.3
+[letters] Théâtre Mogador #1 blade 'MOGADOR' placed x=-57.50 y=6.49 z=1663.25 over_street=6.2 gap=0.02 rough=0.03 face=80 tris=3500 hold=1.00 over=-3.7
+[letters] Casino de Paris: the banners #0 blade 'Casino de Paris' placed x=-144.74 y=13.92 z=1997.91 over_street=6.0 gap=0.01 rough=0.03 face=248 tris=3092 hold=1.00 over=-5.1
+[letters] Casino de Paris: the banners #1 blade 'Casino de Paris' placed x=-140.64 y=13.65 z=1980.15 over_street=6.0 gap=0.04 rough=0.10 face=248 tris=6184 hold=1.00 over=-4.6
+[letters] Le Champo #0 wall 'LE CHAMPO' placed x=820.79 y=11.71 z=-1169.04 over_street=4.0 gap=0.16 rough=0.24 face=30 tris=680 hold=1.00 over=0.0
+[letters] Le Champo, rue Champollion #0 wall 'CINEMA' placed x=809.54 y=10.38 z=-1177.07 over_street=2.3 gap=0.07 rough=0.03 face=291 tris=1032 hold=1.00 over=0.0
+[letters] own Panthéon 'AUX GRANDS HOMMES LA PATRIE RECONNAISSANTE' h=0.85 x=978.6 y=47.0 z=-1574.2
+[letters] own Mémorial des Martyrs de la Déportation '1940' h=0.55 x=1496.6 y=-7.7 z=-986.2
+[letters] own Mémorial des Martyrs de la Déportation '1945' h=0.55 x=1509.1 y=-7.7 z=-972.3
+[letters] Café de Flore #0 wall 'Café de Flore' placed x=40.45 y=7.24 z=-710.74 over_street=3.8 gap=0.43 rough=0.49 face=199 tris=1213 hold=1.00 over=0.0
+[letters] Le Dôme: the neon #0 wall 'Le Dôme' placed x=-224.64 y=24.40 z=-2056.80 over_street=4.6 gap=0.35 rough=0.07 face=27 tris=1229 hold=1.00 over=0.0
+[letters] La Rotonde: the neon #0 wall 'LA ROTONDE' placed x=-217.30 y=22.93 z=-2016.69 over_street=4.0 gap=0.43 rough=0.13 face=207 tris=787 hold=1.00 over=0.0
+[letters] Café de Flore #0 wall 'Café de Flore' placed x=40.45 y=7.24 z=-710.74 over_street=3.8 gap=0.43 rough=0.49 face=199 tris=1213 hold=1.00 over=0.0
+[letters] Brasserie Lipp #0 wall 'BRASSERIE LIPP' placed x=37.66 y=7.68 z=-750.17 over_street=3.8 gap=0.17 rough=0.13 face=21 tris=1413 hold=1.00 over=0.0
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1513.9 y=25.2 z=1031.0
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1516.2 y=25.2 z=1038.0
+[letters] Le Brady #0 wall 'Le Brady' placed x=1714.29 y=6.13 z=1253.52 over_street=4.0 gap=0.64 rough=0.07 face=110 tris=1384 hold=1.00 over=0.0
+[letters] Le Brady #1 blade 'CINEMA' placed x=1715.71 y=6.33 z=1257.47 over_street=4.2 gap=0.00 rough=1.18 face=110 tris=1864 hold=1.00 over=-1.7
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1731.4 y=18.1 z=960.2
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1733.0 y=18.1 z=964.8
+[letters] Le Grand Rex: the blade #0 blade 'REX' placed x=1156.89 y=14.83 z=1092.06 over_street=9.0 gap=0.06 rough=0.07 face=94 tris=1168 hold=1.00 over=-0.9
+[letters] Cirque d'Hiver #0 wall 'CIRQUE D'HIVER' placed x=2569.95 y=8.61 z=320.30 over_street=5.8 gap=0.65 rough=1.18 face=250 tris=1968 hold=1.00 over=0.0
+[letters] Théâtre des Variétés: the bill #0 wall 'LES DAMES' placed x=749.02 y=11.23 z=1225.40 over_street=6.7 gap=1.22 rough=1.55 face=14 tris=1993 hold=0.59 over=0.0
+[letters] Le Bataclan: the blade #0 blade 'BATACLAN' placed x=2845.03 y=7.57 z=295.46 over_street=4.4 gap=0.69 rough=0.69 face=42 tris=1314 hold=0.00 over=-3.7
+[letters] Le Balzac #0 wall 'Le Balzac' placed x=-2353.94 y=21.65 z=1379.84 over_street=2.5 gap=0.18 rough=0.03 face=116 tris=904 hold=1.00 over=0.0
+[letters] own Palais des Congrès 'PALAIS DES CONGRES' h=3.20 x=-3566.9 y=42.5 z=2059.1
+[letters] Studio 28 #0 wall 'STUDIO 28' placed x=243.78 y=52.12 z=2855.75 over_street=2.6 gap=0.50 rough=0.47 face=296 tris=1164 hold=1.00 over=0.0
+[letters] Studio 28 #1 wall 'art et essai' placed x=244.64 y=51.69 z=2856.44 over_street=2.1 gap=0.60 rough=0.00 face=296 tris=2779 hold=1.00 over=0.0
+[letters] Le Select #0 roof 'Le Select' placed x=-268.34 y=22.98 z=-1995.46 over_street=4.3 gap=0.00 rough=0.00 face=206 tris=1666 hold=1.00 over=0.0
+[letters] Le Dôme: the neon #0 wall 'Le Dôme' placed x=-224.64 y=24.40 z=-2056.80 over_street=4.6 gap=0.35 rough=0.07 face=27 tris=1229 hold=1.00 over=0.0
+[letters] La Rotonde: the neon #0 wall 'LA ROTONDE' placed x=-217.30 y=22.93 z=-2016.69 over_street=4.0 gap=0.43 rough=0.13 face=207 tris=787 hold=1.00 over=0.0
+[letters] own Gare Montparnasse 'GARE MONTPARNASSE' h=1.10 x=-843.0 y=27.1 z=-2133.0
+[letters] Café de Flore #0 wall 'Café de Flore' placed x=40.45 y=7.24 z=-710.74 over_street=3.8 gap=0.43 rough=0.49 face=199 tris=1213 hold=1.00 over=0.0
+[letters] Brasserie Lipp #0 wall 'BRASSERIE LIPP' placed x=37.66 y=7.68 z=-750.17 over_street=3.8 gap=0.17 rough=0.13 face=21 tris=1413 hold=1.00 over=0.0
+[letters] own Panthéon 'AUX GRANDS HOMMES LA PATRIE RECONNAISSANTE' h=0.85 x=978.6 y=47.0 z=-1574.2
+[letters] Hôtel du Nord #0 wall 'HOTEL DU NORD' placed x=2355.49 y=8.67 z=1437.24 over_street=4.5 gap=0.05 rough=0.01 face=243 tris=622 hold=1.00 over=0.0
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1731.4 y=18.1 z=960.2
+[letters] own Porte Saint-Martin 'LUDOVICO MAGNO' h=0.85 x=1733.0 y=18.1 z=964.8
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1513.9 y=25.2 z=1031.0
+[letters] own Porte Saint-Denis 'LUDOVICO MAGNO' h=1.00 x=1516.2 y=25.2 z=1038.0
+[letters] Cirque d'Hiver #0 wall 'CIRQUE D'HIVER' placed x=2569.95 y=8.61 z=320.30 over_street=5.8 gap=0.65 rough=1.18 face=250 tris=1968 hold=1.00 over=0.0
+[letters] Le Bataclan: the blade #0 blade 'BATACLAN' placed x=2845.03 y=7.57 z=295.46 over_street=4.4 gap=0.69 rough=0.69 face=42 tris=1314 hold=0.00 over=-3.7
+[letters] Le Grand Rex: the blade #0 blade 'REX' placed x=1156.89 y=14.81 z=1092.06 over_street=9.0 gap=0.06 rough=0.07 face=94 tris=1168 hold=1.00 over=-0.9
+[letters] own Palais des Congrès 'PALAIS DES CONGRES' h=3.20 x=-3566.9 y=42.5 z=2059.1
+[letters] own Palais des Congrès 'PALAIS DES CONGRES' h=3.20 x=-3566.9 y=42.5 z=2059.1
+[letters] Hyatt Regency Étoile #0 wall 'HYATT REGENCY' placed x=-3489.12 y=128.06 z=2163.75 over_street=122.7 gap=0.57 rough=2.69 face=165 tris=1798 hold=0.76 over=0.0
+[letters] Hilton Paris Opéra #0 roof 'Hilton Paris Opéra' placed x=-474.55 y=22.37 z=1678.58 over_street=23.1 gap=0.00 rough=0.06 face=168 tris=3332 hold=1.00 over=0.0
+[letters] L'Olympia: the blade #0 blade 'L'OLYMPIA' placed x=-262.71 y=6.83 z=1073.76 over_street=5.2 gap=0.56 rough=0.60 face=165 tris=1062 hold=0.00 over=-7.3
+[letters] own Les Galeries Lafayette 'GALERIES LAFAYETTE' h=1.25 x=13.1 y=2.8 z=1416.5
+[letters] Théâtre des Variétés: the bill #0 wall 'LES DAMES' placed x=749.02 y=11.23 z=1225.40 over_street=6.7 gap=1.22 rough=1.55 face=14 tris=1993 hold=0.59 over=0.0
+[letters] Zénith #0 wall 'ZENITH' placed x=4423.48 y=32.44 z=3701.37 over_street=12.9 gap=0.00 rough=0.00 face=225 tris=1874 hold=1.00 over=0.0
+[letters] Allianz One #0 wall 'Allianz' placed x=-6032.69 y=92.04 z=3008.60 over_street=93.3 gap=0.07 rough=0.07 face=161 tris=864 hold=0.75 over=0.0
+[letters] own Les 4 Temps 'WESTFIELD LES 4 TEMPS' h=1.90 x=-7000.4 y=53.2 z=3428.1
+[letters] Tour Majunga: Deloitte #0 wall 'Deloitte.' placed x=-6479.80 y=173.12 z=3138.91 over_street=170.1 gap=1.12 rough=2.18 face=216 tris=628 hold=0.59 over=0.0
+[letters] Tour Majunga: AXA #0 wall 'AXA' placed x=-6461.81 y=187.37 z=3166.95 over_street=182.6 gap=0.94 rough=2.08 face=35 tris=923 hold=0.59 over=0.0
+[letters] own Les 4 Temps 'WESTFIELD LES 4 TEMPS' h=1.90 x=-7000.4 y=53.4 z=3428.1
+[letters] own Plenitude Arena 'plenitude arena' h=2.60 x=-7429.9 y=28.9 z=3848.6
+[letters] TotalEnergies #0 wall 'TotalEnergies' placed x=-6476.12 y=192.68 z=3581.31 over_street=174.4 gap=1.29 rough=2.39 face=135 tris=1006 hold=0.53 over=0.0
+[letters] Crazy Horse #0 wall 'le Crazy Horse' placed x=-2268.66 y=7.44 z=703.55 over_street=3.4 gap=0.17 rough=0.67 face=87 tris=3496 hold=1.00 over=0.0
+[letters] Allianz One #0 wall 'Allianz' placed x=-6032.69 y=92.04 z=3008.60 over_street=93.3 gap=0.07 rough=0.07 face=161 tris=864 hold=0.75 over=0.0
+[letters] own Les 4 Temps 'WESTFIELD LES 4 TEMPS' h=1.90 x=-7000.4 y=53.2 z=3428.1

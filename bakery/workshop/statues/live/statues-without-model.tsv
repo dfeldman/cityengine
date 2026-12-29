@@ -1,0 +1,494 @@
+# Paris statues, busts and sculptures drawn with a generic stand-in. San Francisco: its map has none. score = (known name, Wikidata, Wikipedia languages) / distance to a tour line
+rank	score	kind	name	by	metres to a tour	Wikipedias	osm	lat	lon	state
+1	99.68	bust	Coulomb (bust, Arts et Métiers)		8	101	n11889706763	48.866843	2.355214	has a model now: coulomb-cnam
+2	73.68	bust	Habib Bourguiba (bust)		21	80	n13928462929	48.862616	2.305933	
+3	71.1	bust	Émile Verhaeren (bust)		4	69	n7130414162	48.851653	2.345731	has a model now: verhaeren-buste
+4	60.89	bust	Elie Wiesel	Denis Chetboune	121	106	n11011417765	48.864051	2.361116	
+5	59.43	statue	Denis Papin (Arts et Métiers)	Aimé Millet	9	58	n14196698763	48.867004	2.355285	has a model now: papin-cnam
+6	43.08	bust	Charles Gounod		139	79	n12812458578	48.843343	2.219889	
+7	32.9	statue	Nicolas Leblanc (Arts et Métiers)		5	30	n14196698764	48.867042	2.355151	has a model now: leblanc-cnam
+8	29.82	bust	Chaptal (bust, Arts et Métiers)		16	29	n11889706764	48.866768	2.355162	has a model now: chaptal-cnam
+9	27.13	statue	Zénobe Gramme	Mathurin Moreau	38	29	n1202457766	48.865965	2.355606	rejected: a leg missing
+10	25.46	statue	Pierre-Jean de Béranger	Henri Lagriffoul	227	60	n3657641339	48.864944	2.360286	
+11	18.66	statue	Bernard Palissy (Sèvres)		59	22	n11360508206	48.844691	2.233798	
+12	17.33	statue	Santos-Dumont (Saint-Cloud)		1053	134	n1370423879	48.856797	2.220021	has a model now: santos-dumont-icare
+13	13.37	statue	À la mémoire de Théophile Alexandre Steinlen		209	28	n8092261891	48.889077	2.338107	has a model now: steinlen-monument
+14	12.56	statue	Molière	Armand Toussaint	2609	227	n3393895636	48.818734	2.31946	has a model now: moliere-montrouge
+15	7.98	sculpture	Le Passe-Muraille	Jean Marais	38	5	n4379056701	48.88754	2.33807	work in copyright: by hand only
+16	7.89	statue	Monument du Corps expéditionnaire russe		2	3	n8815952820	48.864433	2.310729	was a double, now cleared
+17	7.68	statue	Alfred Vulpian	Paul Richer	260	17	n4225805594	48.851082	2.339664	has a model now: vulpian-statue
+18	7.3	statue	Lavoisier	Auguste Ottin	2583	129	n3393895641	48.818965	2.319619	
+19	7.22	statue	Gladiator (Sainte-Anne)		1802	89	n12547517080	48.828482	2.340153	has a model now: gladiateur-cheval
+20	6.74	bust	Benjamin Godard (bust)	Jean-Baptiste Champeil	384	20	n6137041421	48.864976	2.275121	has a model now: godard-buste
+21	6.73	sculpture	Au Planteur		6	2	n5659090133	48.866665	2.347295	
+22	5.72	statue	Saint-François-Régis Clet		348	15	n10147417423	48.847878	2.322079	
+23	5.59	sculpture	Vénus des Arts	Arman	38	2	n4546850480	48.855309	2.337019	
+24	5.08	sculpture	Horizons suspendus	Dominique Labauvie	27	1	n2534652214	48.885545	2.372669	
+25	4.92	statue	Montaigne assis		33	1	n1904888793	48.849933	2.343998	has a model now: montaigne-assis
+26	4.89	sculpture	La Danse (Malfray)		34	1	n2361728730	48.841868	2.38735	has a model now: danse-malfray
+27	4.85	statue	Boileau	Hippolyte Maindron	2604	85	n3393895638	48.818786	2.319284	has a model now: boileau-montrouge
+28	4.72	statue	Aristide Briand		9	0	n3837560057	48.862685	2.316718	rejected: broken relief
+29	4.49	sculpture	Chevalier de La Barre	Emmanuel Ball	17	0	n2422037552	48.885999	2.341574	living sculptor (2001): not made
+30	4.41	sculpture	Harmonie	Volti	54	1	n1202451049	48.865467	2.356635	
+31	4.27	sculpture	Aux oubliées et oubliés !	Jean-Luc Verna	166	4	n12843775407	48.850752	2.368287	
+32	4.16	bust	Allan Kardec (bust)	Charles Romain Capellaro	1978	55	n10555420254	48.86232	2.394357	
+33	4.0	sculpture	Pierre de Wissant	Rodin	0	0	n6796052295	48.85491	2.316271	
+34	3.9	statue	Silvestre de Sacy		4	0	n13848453260	48.857822	2.332615	has a model now: silvestre-sacy
+35	3.87	statue	Jeunesse	Achiam	5	0	n6413913887	48.812725	2.233448	
+36	3.82	statue	Molière - Jean-Baptiste Poquelin		7	0	n1492900647	48.865544	2.336672	was a double, now cleared
+37	3.75	sculpture	Les Mangoustes de Beauvais	Stefan Rinck	10	0	n13758986074	48.854176	2.325109	
+38	3.7	sculpture	Saint-Georges terrassant le dragon	Appel·les Fenosa	12	0	n12941441105	48.858025	2.356611	
+39	3.68	sculpture	L'Arbre Neuronal	Marc Vellay	13	0	n13758998803	48.854141	2.325261	
+40	3.68	sculpture	Chat		13	0	n13274492570	48.87483	2.36069	
+41	3.66	sculpture	Homme au Bras levé	Olivier Brice	14	0	n1754652815	48.868146	2.348502	
+42	3.51	sculpture	La Fontaine de la Charité	Augustin Félix Fortin	149	2	n9123101146	48.857753	2.363503	rejected: ragged slabs
+43	3.47	sculpture	Speakers' Corner		23	0	n11168091667	48.859395	2.350624	
+44	3.43	statue	Le Pâtre et la Chèvre (Palais-Royal)		25	0	n9188677174	48.865254	2.337938	has a model now: patre-chevre
+45	3.43	statue	Buste d'André Gill		25	0	n1789318312	48.882842	2.340347	has a model now: gill-buste
+46	3.39	bust	Raoul Follereau		27	0	n5519226589	48.876337	2.363999	
+47	3.39	sculpture	Fontaine des Quatre-Saisons, figure	Aristide Maillol	27	0	n12478044900	48.854522	2.324895	
+48	3.35	statue	Denis Papin	Célestin Anatole Calmels	2578	57	n3393895640	48.819016	2.319442	has a model now: papin-montrouge
+49	3.33	statue	Parole portée à la mémoire des victimes du terrorisme	Nicolas Alquin	30	0	n11586617363	48.854546	2.310299	
+50	3.3	statue	Tendresse	Achiam	32	0	n6414710099	48.812974	2.233479	
+51	3.25	sculpture	Angel Bear	Richard Texier	81	0	n4825695214	48.880031	2.354825	
+52	3.24	bust	Ronsard		35	0	n3370212881	48.84903	2.346354	has a model now: ronsard-buste
+53	3.19	sculpture	Cœur de Gaucho	Sesostris Vitullo	132	1	n9667186290	48.849048	2.358788	
+54	3.19	statue	Zeus	Atelier blam	38	0	n1202444861	48.86584	2.355511	
+55	3.16	sculpture	Sous le Chapeau	Andras Lapis	40	0	n4376626690	48.849117	2.332645	
+56	3.12	sculpture	Lavoisier	Zadkine	42	0	n6766093127	48.860513	2.316832	
+57	3.11	statue	L'Instant Rond	Patrice Tabart	43	0	n11194580268	48.857399	2.360783	
+58	3.06	statue	René Goscinny		144	1	n6622448988	48.856938	2.274921	
+59	3.06	sculpture	Promesse de Bonheur	Maria Papa Rostkowska	46	0	n6057089888	48.86205	2.31821	
+60	3.03	bust	Dora Maar	Picasso	48	0	n1506812726	48.854292	2.333891	
+61	3.02	statue	Vierge à l'enfant		49	0	n785653586	48.849285	2.33098	
+62	2.92	sculpture	Le Baiser	Constantin Brâncuși	415	6	n9582816262	48.83923	2.327667	
+63	2.91	statue	À Coluche	Guillaume Werle	2638	50	n6582277498	48.818482	2.319284	
+64	2.87	statue	Saint-Denis		111	0	n4379056702	48.8882	2.337202	
+65	2.78	statue	(no name)		1739	34	n14135760393	48.819092	2.288515	
+66	2.74	statue	Victoire de la fontaine du Palmier	Louis-Simon Boizot	69	0	n10314657321	48.85753	2.362428	
+67	2.74	sculpture	Turenne enfant	Lucien-Benoit Hercule	69	0	n428151169	48.862462	2.364498	
+68	2.71	statue	Jules Bastien-Lepage	Auguste Rodin	71	0	n1415194162	48.82563	2.217163	
+69	2.69	sculpture	Éléphant	Emmanuel Fleury	73	0	n11200325999	48.887234	2.260023	
+70	2.69	sculpture	La tête de l'homme oiseau		73	0	n11846412282	48.858169	2.361922	
+71	2.69	statue	Edouard VII		73	0	n4118826592	48.871258	2.329188	has a model now: edouard-vii
+72	2.67	sculpture	Le Labyrinthe de Stahly	François Stahly	187	1	n6552432278	48.847966	2.355255	
+73	2.64	statue	Ferdinand de Lesseps		77	0	n9833696185	48.807306	2.147196	
+74	2.63	sculpture	Francisco de Paula Santander		78	0	n1825830263	48.862865	2.267646	
+75	2.62	statue	Statue de Saint-Louis		79	0	n676907609	48.849218	2.341324	
+76	2.59	statue	En mémoire des animaux de guerre	Gérard Collin-Thiébaut	82	0	n12473203556	48.851233	2.326139	
+77	2.59	statue	Statue de l'archange saint-Michel terrassant le dragon		82	0	n13754922086	48.850851	2.350478	
+78	2.56	sculpture	Belt II	Kyubei Kiyomizu	201	1	n5549948705	48.848594	2.359589	
+79	2.55	bust	Tarass Chevtchenko		85	0	n9743275919	48.854702	2.330816	has a model now: chevtchenko-buste
+80	2.53	sculpture	Pour la Chimère	Paul Landowski	87	0	n1232263944	48.84774	2.240928	
+81	2.48	bust	Charles de Gaulle		92	0	n8443392051	48.824083	2.212607	
+82	2.46	sculpture	Antoine de Saint-Exupéry	Madeleine Tézenas Du Montcel	94	0	n11233623926	48.857568	2.311087	
+83	2.46	sculpture	La Victoire ou l'Hommage à l'abolition de l'esclavage	Yvan Maston	94	0	n13235344531	48.876056	2.360944	
+84	2.4	sculpture	Stèle	Liuba Kirova	225	1	n5548107517	48.848216	2.359677	
+85	2.39	statue	Vierge		101	0	n13520014478	48.851814	2.323458	
+86	2.38	sculpture	Hommage à Paul Celan	Alexander Polzin	102	0	n5486097645	48.861573	2.354594	
+87	2.32	statue	Rabelais		109	0	n5592990075	48.812615	2.238607	
+88	2.25	statue	Luís de Camões	Clara Menerès	183	0	n3066566738	48.859397	2.287057	
+89	2.25	statue	Mongolian	Shen HongBiao	117	0	n5200152120	48.844584	2.342919	
+90	2.15	statue	Louis Pasteur		129	0	n1786694885	48.830897	2.177405	has a model now: pasteur-marnes
+91	2.11	sculpture	Neptune II	François Stahly	277	1	n11813823749	48.848011	2.360325	
+92	2.07	sculpture	La Grande Fenêtre	Agustin Càrdenas	284	1	n11813823750	48.848041	2.360459	
+93	2.04	sculpture	L'arbre des frères Martel		144	0	n9604265416	48.83595	2.23963	
+94	2.02	sculpture	Le Couple	Jano Ayrel	147	0	n3825613306	48.800894	2.129719	
+95	2.0	sculpture	Idee di pietra	Giuseppe Penone	150	0	n11102224211	48.862978	2.342227	
+96	1.98	sculpture	Afonso Henrique Le Conquérent	Jano Aão Gutileiro	153	0	n3825613302	48.800817	2.129831	
+97	1.97	statue	Saint-Paul		154	0	n13202130203	48.85989	2.364781	
+98	1.96	sculpture	Génocide de Arméniens de 1915		156	0	n3825613305	48.800862	2.129512	
+99	1.95	sculpture	Hommage au Capitaine Dreyfus		157	0	n11139538126	48.861131	2.355428	
+100	1.91	sculpture	Ploaré		164	0	n5313931671	48.85023	2.26187	
+101	1.9	sculpture	Aurdierne		166	0	n5313931670	48.850204	2.261853	
+102	1.89	statue	Au grand Saint-Antoine		168	0	n13089034045	48.869936	2.352885	
+103	1.89	sculpture	From Boullée to Eternity	Dan Graham	327	1	n2456767492	48.832672	2.287649	
+104	1.85	sculpture	Mosaïque et bassin d'André Baudoin	André Baudoin	174	0	n6552432280	48.847637	2.356995	
+105	1.8	sculpture	Rulpidon	Ulysse Lacoste	184	0	n12036161669	48.844206	2.344356	
+106	1.65	sculpture	Melmoth	Reinhoud d'Haese	214	0	n11813823745	48.848327	2.359596	
+107	1.63	bust	Marianne		217	0	n10676888234	48.810462	2.187211	has a model now: marianne-chaville
+108	1.56	statue	Abbé de l'Épée		235	0	n11984488408	48.843156	2.340995	has a model now: abbe-epee
+109	1.55	sculpture	Le petit théâtre de Jean Arp	Jean Arp	236	0	n6552432281	48.847597	2.3549	
+110	1.55	statue	L'Espérance	Carlo Sarrabezolles	335	0	n5200180273	48.837082	2.273348	
+111	1.52	sculpture	Hydrorrhage	Jean-Robert Ipoustéguy	244	0	n11813823747	48.848169	2.359944	
+112	1.49	statue	Statue du Chevalier Bayard		254	0	n3294534610	48.845434	2.32769	
+113	1.46	sculpture	L'homme aux semelles devant	Jean-Robert Ipoustéguy	467	1	n2366444199	48.846747	2.362178	
+114	1.45	sculpture	Les cinq ailes	Alexander Calder	264	0	n6349478305	48.847174	2.358878	
+115	1.43	sculpture	Le Grand Signe	Marta Colvin	269	0	n11813823748	48.847986	2.360172	
+116	1.42	statue	Molière	Xavier Veilhan	273	0	n9789880345	48.800088	2.127973	
+117	1.37	statue	Carpeaux au travail	Antoine Bourdelle	287	0	n12783816386	48.841194	2.300254	has a model now: carpeaux-travail
+118	1.33	statue	Statue de Maryse Bastié		413	0	n3507316664	48.837294	2.272082	
+119	1.32	sculpture	La Tour d'exercice	Wang Du	532	1	n1015358604	48.884347	2.28909	
+120	1.31	statue	Balzac (Falguière)		308	0	n12183015085	48.874665	2.302063	has a model now: balzac-falguiere
+121	1.3	sculpture	Wings	Norman Wah Man Ko	310	0	n11807113700	48.84643	2.356638	
+122	1.25	sculpture	Fresque de Gischia	Léon Gischia	331	0	n6552657917	48.846508	2.355085	
+123	1.22	sculpture	Le Chat	Niki de Saint Phalle	343	0	n11117108502	48.839619	2.326049	
+124	1.21	sculpture	Structure architecturale	Francesco Marino Di Teana	344	0	n13794275949	48.847515	2.360942	
+125	1.21	sculpture	Demeure I	Etienne Martin	347	0	n4905284716	48.847629	2.361091	
+126	1.19	statue	Le prophète	Léopold Kretz	355	0	n11117108501	48.8396	2.326557	
+127	1.19	sculpture	Mobiles de Steiner	Adam Steiner	356	0	n6552432282	48.846035	2.35628	
+128	1.17	sculpture	Borne du Segment de Koufra		364	0	n12526854892	48.804231	2.17654	
+129	1.15	sculpture	Cheval cabré	Camilo Otero	502	0	n4691939008	48.841888	2.348089	
+130	1.13	sculpture	En attendant le mo(nu)ment	Société Réaliste	381	0	n6535610385	48.874153	2.373298	
+131	1.13	sculpture	Granit	Ruggero Pazzi	381	0	n11813823751	48.847198	2.361224	
+132	1.08	statue	Aux travailleurs Chinois pendant la Première Guerre Mondiale		404	0	n12383005498	48.84532	2.372483	
+133	1.07	bust	Augustin Fresnel		412	0	n1750393722	48.842143	2.344697	
+134	1.07	sculpture	Sculpture musicale	A. Zuber	412	0	n8284069787	48.840955	2.402369	
+135	1.06	bust	André Marie Ampère		414	0	n1750393712	48.842131	2.344752	
+136	1.06	bust	Siméon Denis Poisson		414	0	n1750393871	48.842117	2.344625	
+137	1.06	bust	Augustin Louis Cauchy		417	0	n1750393739	48.842087	2.34461	
+138	1.06	bust	Léon Foucault		417	0	n1750393835	48.84212	2.344804	
+139	1.05	bust	François Arago		419	0	n1750393760	48.842109	2.344852	
+140	1.05	bust	Joseph-Louis Lagrange		419	0	n1750393817	48.84206	2.344596	
+141	1.05	bust	Pierre-Simon Laplace		421	0	n1750393860	48.842099	2.344897	
+142	1.05	bust	Georges-Louis Leclerc de Buffon		422	0	n1750393788	48.842029	2.34458	
+143	1.05	bust	Jean-Baptiste Biot		423	0	n1750393807	48.842084	2.344962	
+144	1.04	bust	Claude Pouillet		426	0	n1750393757	48.842072	2.345013	
+145	1.04	bust	Théodore Simon Jouffroy		426	0	n1750393874	48.841997	2.344565	
+146	1.04	bust	Antoine Lavoisier		427	0	n14058947901	48.842063	2.345063	
+147	1.04	sculpture	Sculpture	Márta Pán	427	0	n11813823752	48.846891	2.361664	
+148	1.03	bust	Claude Louis Berthollet		430	0	n1750393754	48.842051	2.34511	
+149	1.03	bust	Victor Cousin		430	0	n1750393876	48.841948	2.344539	
+150	1.03	bust	Louis Joseph Gay Lussac		432	0	n1750393830	48.842041	2.345156	
+151	1.03	sculpture	Statue de femme nue debout		432	0	n5375202485	48.828812	2.27646	
+152	1.03	bust	Augustin Thierry		434	0	n1750393743	48.841915	2.344521	
+153	1.02	bust	François-René de Chateaubriand		437	0	n1750393766	48.841878	2.344503	
+154	1.02	bust	Étienne Geoffroy Saint-Hilaire		438	0	n1750393886	48.841987	2.345199	
+155	1.02	bust	Alphonse de Lamartine		441	0	n1750393708	48.841843	2.344484	
+156	1.02	bust	Louis Jacques Thénard		441	0	n1750393826	48.841957	2.345183	
+157	1.01	bust	Charles Rollin		444	0	n1750393751	48.841806	2.344467	
+158	1.01	bust	François Sulpice Beudant		444	0	n1750393763	48.841924	2.345167	
+159	1.01	sculpture	L'oiseau	Niki de Saint Phalle	447	0	n12741105490	48.839171	2.329079	
+160	1.0	bust	Antoine Laurent de Jussieu		448	0	n1750393717	48.841891	2.345151	
+161	1.0	bust	Jean-Jacques Rousseau		449	0	n1750393814	48.841763	2.344497	
+162	1.0	sculpture	(no name)		0	0	n10069160162	48.833413	2.237499	
+163	1.0	bust	Georges Cuvier		451	0	n1750393783	48.841861	2.345136	
+164	1.0	bust	Montesqieu		451	0	n1750393844	48.841754	2.344539	
+165	0.99	bust	Voltaire		454	0	n1750393881	48.841741	2.344592	
+166	0.99	bust	René Descartes		455	0	n1750393863	48.84182	2.345114	
+167	0.99	bust	Jean-Baptiste Massillon		456	0	n1750393810	48.84173	2.344647	
+168	0.99	bust	Blaise Pascal		457	0	n1750393748	48.841791	2.345099	
+169	0.99	bust	Jean de La Bruyère		458	0	n1750393801	48.841719	2.344696	
+170	0.98	bust	Nicolas Malebranche		460	0	n1750393852	48.841706	2.344748	
+171	0.98	bust	Pierre Corneille		461	0	n1750393857	48.841759	2.345082	
+172	0.98	bust	Fénelon		462	0	n1750393769	48.841695	2.344801	
+173	0.98	sculpture	(no name)		3	0	n7717421053	48.855566	2.361976	
+174	0.98	bust	Molière		464	0	n1750393839	48.841723	2.345067	
+175	0.98	bust	Jacques-Bénigne Bossuet		465	0	n1750393793	48.841683	2.344854	
+176	0.97	statue	(no name)		4	0	n12757729321	48.850968	2.371776	
+177	0.97	bust	Jean de La Fontaine		467	0	n1750393804	48.84167	2.344914	
+178	0.97	bust	Jean Racine		468	0	n1750393796	48.841686	2.345047	
+179	0.97	bust	Nicolas Boileau		470	0	n1750393849	48.841656	2.344975	
+180	0.95	sculpture	(no name)		8	0	n11253842725	48.864087	2.298647	
+181	0.95	sculpture	(no name)		8	0	n11161114695	48.856034	2.352978	
+182	0.94	sculpture	(no name)		9	0	n2386595355	48.855329	2.364104	
+183	0.93	sculpture	(no name)		11	0	n11085885916	48.827024	2.223707	
+184	0.93	sculpture	La Fontaine aux Cygnes	Marcel Loyau	496	0	n1178996346	48.843402	2.246138	
+185	0.93	bust	(no name)		12	0	n5778653753	48.824215	2.210362	
+186	0.92	sculpture	(no name)		13	0	n11112603688	48.864378	2.314077	
+187	0.91	sculpture	(no name)		15	0	n11161114694	48.855973	2.352943	
+188	0.9	sculpture	(no name)		17	0	n11443278055	48.859547	2.32837	
+189	0.89	sculpture	Jacques Offenbach		525	0	n6019004746	48.889757	2.328971	
+190	0.88	sculpture	L'arbre De La Paix	Hedva Ser	530	0	n12644373850	48.863938	2.276438	
+191	0.88	statue	(no name)		20	0	n11327633155	48.841852	2.387817	
+192	0.88	statue	(no name)		20	0	n13357701738	48.858088	2.356659	
+193	0.88	sculpture	Les Arbres	Boris LE JEUNE	703	0	n13800780422	48.882747	2.293076	
+194	0.87	sculpture	Poisson-sirène		541	0	n11117157072	48.837904	2.326757	
+195	0.87	sculpture	(no name)		23	0	n11229781855	48.868105	2.31459	
+196	0.86	sculpture	(no name)		24	0	n11229781856	48.868119	2.314575	
+197	0.86	bust	(no name)	Léon Ruffat	24	0	n13428699627	48.866428	2.351181	
+198	0.86	sculpture	Poème mythique	Jimenez Deridia	721	0	n13244746547	48.886009	2.290154	
+199	0.85	statue	La Montmartoise	Théophile Camel	552	0	n4905532704	48.891768	2.332068	has a model now: montmartroise
+200	0.85	statue	(no name)		27	0	n12765578488	48.881376	2.283314	
+201	0.85	sculpture	(no name)		27	0	n11229781857	48.868141	2.314571	
+202	0.84	sculpture	(no name)		28	0	n2361728739	48.842023	2.387066	
+203	0.84	sculpture	(no name)		29	0	n11229781858	48.86816	2.314575	
+204	0.83	sculpture	Aux Évadés		571	0	n1449497785	48.863858	2.277043	
+205	0.83	sculpture	(no name)		31	0	n11229781859	48.868181	2.31459	
+206	0.81	sculpture	(no name)	Laurence Jenkell	35	0	n2680737661	48.873603	2.296763	
+207	0.81	sculpture	(no name)		35	0	n11085885917	48.826821	2.224432	
+208	0.76	sculpture	Alliance 2020	Victoire d'Harcourt	640	0	n11198072370	48.845941	2.314625	
+209	0.76	statue	(no name)		48	0	n703460756	48.855153	2.361855	
+210	0.75	sculpture	(no name)		49	0	n9089019622	48.859577	2.362167	
+211	0.75	bust	(no name)		50	0	n7608924633	48.844197	2.337023	
+212	0.75	sculpture	(no name)	Shamaï Haber	51	0	n5978053557	48.849901	2.326786	
+213	0.74	statue	(no name)		52	0	n12281784023	48.868016	2.316767	
+214	0.74	sculpture	Tour Eiffel		661	0	n4964630760	48.827384	2.27983	
+215	0.74	sculpture	(no name)		53	0	n9988054063	48.877888	2.371757	
+216	0.73	statue	Auguste Bartholdi		672	0	n7835202686	48.837238	2.32999	
+217	0.73	sculpture	(no name)		56	0	n1232263982	48.846944	2.238782	
+218	0.72	sculpture	(no name)		58	0	n12087731505	48.860397	2.359697	
+219	0.72	sculpture	Aux victimes du devoir de la Garde républicaine		682	0	n13250737756	48.837066	2.329528	
+220	0.72	statue	Dans le bonheur	Diadji Diop	890	0	n7141833662	48.835091	2.408562	
+221	0.69	statue	(no name)		67	0	n11846412279	48.858341	2.361674	
+222	0.69	statue	Général Leclerc		719	0	n10135382902	48.824828	2.273582	
+223	0.68	sculpture	Édicule Guimard	Hector Guimard	727	0	n5313588579	48.844945	2.401308	
+224	0.67	sculpture	(no name)		74	0	n12730648538	48.8246	2.219938	
+225	0.66	sculpture	Le beau rêveur	Arne Quinze	754	0	n10302250559	48.830082	2.29197	
+226	0.66	statue	Maréchal de Lattre de Tassigny	Philippe Kaeppelin	759	0	n4962441445	48.823828	2.272622	
+227	0.65	sculpture	(no name)		81	0	n11112969013	48.85464	2.363899	
+228	0.65	sculpture	(no name)		81	0	n11112969014	48.854656	2.363844	
+229	0.64	sculpture	(no name)	Pawel Jocz	84	0	n10704907422	48.834319	2.247274	
+230	0.64	statue	(no name)		85	0	n1568010105	48.833684	2.276128	
+231	0.62	sculpture	(no name)		90	0	n12229838532	48.830012	2.233786	
+232	0.62	statue	(no name)		93	0	n12730448816	48.825153	2.216296	
+233	0.61	sculpture	(no name)		94	0	n13980824784	48.809443	2.188317	
+234	0.61	sculpture	(no name)		97	0	n9386410852	48.865086	2.356984	
+235	0.6	statue	Homme couché nu	Lucien Gibert	843	0	n12498025907	48.89477	2.334625	
+236	0.6	sculpture	Dispatchwork	Jan Vormann	848	0	n8095080520	48.891499	2.386448	
+237	0.6	sculpture	(no name)		100	0	n12025262621	48.86415	2.292811	
+238	0.59	bust	(no name)	JH Coeffin	357	0	n4294378829	48.879201	2.291021	
+239	0.58	statue	(no name)		109	0	n10903313581	48.852149	2.321754	
+240	0.57	sculpture	(no name)		113	0	n6459434548	48.877921	2.369323	
+241	0.56	sculpture	(no name)		116	0	n13980824785	48.80963	2.188168	
+242	0.56	statue	(no name)		116	0	n12873973004	48.81666	2.195224	
+243	0.55	sculpture	(no name)		122	0	n13980848776	48.809736	2.188735	
+244	0.55	sculpture	(no name)		122	0	n11385317903	48.827925	2.248764	
+245	0.54	sculpture	(no name)		126	0	n13760969156	48.876003	2.361416	
+246	0.54	sculpture	(no name)		128	0	n12789644441	48.860522	2.365289	
+247	0.5	sculpture	(no name)		151	0	n8886856084	48.82415	2.260322	
+248	0.49	sculpture	(no name)		155	0	n6422742221	48.826051	2.225662	
+249	0.48	statue	(no name)		161	0	n14119514484	48.836618	2.290592	
+250	0.48	statue	Missak Manouchian	Michel Adjar	1108	0	n1650105492	48.815522	2.265039	
+251	0.48	bust	Statue Léon Dierx		1108	0	n7778236536	48.887313	2.316547	has a model now: dierx-buste
+252	0.47	sculpture	Le Merle Moqueur	Christian Renonciat	1125	0	n4218321429	48.816539	2.267232	
+253	0.47	statue	(no name)		815	1	n7285029767	48.899809	2.234063	
+254	0.46	sculpture	(no name)		176	0	n12787675577	48.869138	2.34195	
+255	0.45	sculpture	(no name)		183	0	n11114591317	48.851634	2.362091	
+256	0.45	sculpture	Le Chat		1188	0	n2785107129	48.846794	2.408551	
+257	0.45	sculpture	(no name)		185	0	n12787675578	48.868915	2.341845	
+258	0.45	statue	(no name)		186	0	n10734337575	48.846553	2.266681	
+259	0.45	sculpture	(no name)		186	0	n11114591318	48.851606	2.362131	
+260	0.45	sculpture	Chien Bleu		1197	0	n5805248240	48.870748	2.22714	
+261	0.44	statue	(no name)		192	0	n4634012310	48.843995	2.343602	
+262	0.44	statue	(no name)		192	0	n10734313293	48.84665	2.266771	
+263	0.44	sculpture	Coq Rouge		1225	0	n5805248209	48.870867	2.226804	
+264	0.43	bust	(no name)	Maria Kwietniewska	196	0	n5371367038	48.844125	2.344557	
+265	0.43	statue	Lapin Violet		1251	0	n5805248208	48.870984	2.22648	
+266	0.42	sculpture	(no name)		203	0	n1000092836	48.83283	2.23135	
+267	0.42	statue	(no name)		206	0	n4634012309	48.843932	2.343945	
+268	0.42	sculpture	(no name)		206	0	n8140118772	48.857264	2.366817	
+269	0.42	sculpture	(no name)	Davos Hanich	207	0	n2432317066	48.885416	2.377114	
+270	0.41	sculpture	Monument à Henri Sellier		1303	0	n5419164009	48.870998	2.225606	
+271	0.4	sculpture	Le retour du fils prodigue	Ossip Zadkine	1713	0	n8930105478	48.832103	2.355468	
+272	0.39	statue	(no name)		231	0	n721443342	48.85884	2.364619	
+273	0.39	statue	(no name)		234	0	n10264886357	48.827339	2.267822	
+274	0.39	statue	(no name)		236	0	n14251950413	48.818941	2.242712	
+275	0.39	statue	Christine de Pizan		1404	0	n13634793201	48.895505	2.359107	
+276	0.38	statue	Jeanne Barret		1420	0	n13634748102	48.895522	2.359551	
+277	0.38	sculpture	(no name)		248	0	n12787675576	48.869451	2.340932	
+278	0.37	bust	(no name)		253	0	n11497434530	48.8873	2.331071	
+279	0.37	statue	Louise Michel		1463	0	n13634815401	48.896105	2.359066	
+280	0.37	statue	Paulette Nardal		1470	0	n13634748101	48.896036	2.359507	
+281	0.37	sculpture	(no name)		256	0	n14002630650	48.847218	2.349511	
+282	0.37	bust	(no name)		257	0	n11787222807	48.881689	2.358695	
+283	0.36	sculpture	(no name)		265	0	n12787675575	48.869039	2.340737	
+284	0.36	statue	Simone Veil		1528	0	n13634801103	48.896757	2.359006	
+285	0.36	statue	Alice Guy		1531	0	n13634815501	48.896792	2.358999	
+286	0.36	statue	Simone de Beauvoir		1533	0	n13634739602	48.896677	2.359464	
+287	0.35	statue	Gisèle Halimi		1542	0	n13634739601	48.896767	2.359461	
+288	0.35	sculpture	(no name)	Ludmilla Tcherina	278	0	n11497434529	48.887564	2.330909	
+289	0.35	bust	(no name)		281	0	n11497434528	48.887582	2.330882	
+290	0.34	bust	(no name)		286	0	n7942727044	48.84969	2.367885	
+291	0.34	sculpture	(no name)		295	0	n8578611471	48.841441	2.33414	
+292	0.33	statue	Alice Milliat		1676	0	n13634702501	48.898154	2.359173	
+293	0.33	statue	Olympe de Gouges		1679	0	n13634702401	48.89816	2.359261	
+294	0.33	statue	(no name)		309	0	n11117397887	48.840058	2.326763	
+295	0.33	bust	Buste du Général de Gaulle		1694	0	n4663069213	48.823597	2.396647	
+296	0.32	sculpture	Baby Bear	Bordalo II	1697	0	n12861557458	48.82825	2.377981	
+297	0.32	sculpture	(no name)	Jean-François Briant	312	0	n1091703727	48.844863	2.388805	
+298	0.32	statue	(no name)		319	0	n12234019911	48.845384	2.259884	
+299	0.32	sculpture	Cyprian Norwid	Aleksander Sliwa	1731	0	n6987051304	48.828158	2.377211	
+300	0.32	sculpture	1SQMH	Didier Fiuza Faustino	2681	1	n3800734930	48.821309	2.368993	
+301	0.32	sculpture	Aux victimes des Révolutions	Paul Moreau-Vauthier	1739	0	n1688357881	48.863567	2.391155	
+302	0.32	sculpture	(no name)		325	0	n11030459996	48.864504	2.273595	
+303	0.32	sculpture	(no name)		326	0	n13255661971	48.84768	2.370375	
+304	0.31	sculpture	Mon Fils Marin	Chana ORLOFF	1759	0	n12072313744	48.827532	2.332249	
+305	0.31	statue	(no name)		332	0	n10147417422	48.847969	2.322482	
+306	0.31	sculpture	(no name)		335	0	n14277349908	48.844441	2.306291	
+307	0.3	statue	(no name)		344	0	n10147417424	48.847938	2.321936	
+308	0.3	sculpture	Le Chat Perché		1871	0	n823960765	48.889863	2.21079	
+309	0.3	statue	(no name)		358	0	n11497434525	48.887474	2.329564	
+310	0.3	sculpture	(no name)	Émile Gilioli	358	0	n13278130377	48.848731	2.36831	
+311	0.29	bust	Buste d'Honoré de Balzac		1885	0	n11443337306	48.862779	2.39313	
+312	0.29	sculpture	Cristal Cheminée	Pascale Marthine Tayou	1893	0	n7392146885	48.896368	2.398658	
+313	0.29	statue	Sépulture anticipée de Violaine VANOYEKE		1911	0	n13811442601	48.860876	2.393472	
+314	0.29	sculpture	(no name)		375	0	n13798815410	48.818549	2.227529	
+315	0.29	sculpture	(no name)		375	0	n5375202514	48.829656	2.277864	
+316	0.29	sculpture	(no name)		376	0	n4983797769	48.813234	2.19238	
+317	0.28	sculpture	(no name)		377	0	n12726552729	48.894735	2.241063	
+318	0.28	sculpture	Rhin	Louis Dideron	1994	0	n13059402396	48.871699	2.214498	
+319	0.28	sculpture	Globe terrestre		1994	0	n11127471878	48.8698	2.212283	
+320	0.28	sculpture	Sienne	René Andrei	1998	0	n13059402395	48.871692	2.214421	
+321	0.28	sculpture	Narvik	Robert Juvin	2002	0	n13059402394	48.871685	2.214346	
+322	0.28	sculpture	Bir Hakeim	Raymond Martin	2006	0	n13059402393	48.871679	2.21427	
+323	0.28	sculpture	Cassino	Ulysse Gemignani	2010	0	n13059402392	48.871671	2.214198	
+324	0.28	sculpture	Fusillés	Maurice Calka	2014	0	n13059402391	48.871664	2.214119	
+325	0.28	sculpture	Fezzan	Aimé Bizette-Lindet	2018	0	n13059402390	48.871657	2.214042	
+326	0.28	sculpture	Action	Alfred Janniot	2022	0	n13059402389	48.871651	2.213969	
+327	0.27	sculpture	Les Forces aériennes françaises libres	Claude Grange	2034	0	n13059300619	48.871628	2.213726	
+328	0.27	statue	(no name)		396	0	n8124758318	48.889629	2.262955	
+329	0.27	sculpture	Déportation	Henri Lagriffoul	2038	0	n13059300620	48.871621	2.213645	
+330	0.27	sculpture	Saumur	Pierre Duroux	2042	0	n13059300621	48.871615	2.213573	
+331	0.27	sculpture	Alençon	René Leleu	2046	0	n13059300622	48.871608	2.213496	
+332	0.27	sculpture	Maquis	Raymond Corbin	2050	0	n13059300623	48.8716	2.213421	
+333	0.27	sculpture	Paris	Marcel Dambois	2054	0	n13059300624	48.871593	2.213345	
+334	0.27	sculpture	Casabianca	Georges Saupique	2058	0	n13059300625	48.871587	2.213269	
+335	0.27	sculpture	Alsace	Joseph Rivière	2062	0	n13059300626	48.87158	2.213192	
+336	0.27	sculpture	(no name)		411	0	n11434746165	48.863777	2.281945	
+337	0.26	sculpture	(no name)		420	0	n5375202515	48.829331	2.278322	
+338	0.26	statue	Buchenwald-Dora		2167	0	n13990513306	48.860169	2.399811	
+339	0.26	statue	Oranienburg-Sachsenhausen		2171	0	n13990513305	48.860246	2.39976	
+340	0.26	statue	Édith Piaf 1915 1963	Lisbeth Delisle	2783	0	n1151571145	48.864807	2.405345	
+341	0.25	sculpture	(no name)		442	0	n11197377925	48.855658	2.373849	
+342	0.25	sculpture	(no name)		451	0	n2415681449	48.875625	2.303563	
+343	0.25	sculpture	Fontaine, Place des Grès	Daniel Milhaud	2276	0	n1151571164	48.858967	2.405944	
+344	0.25	sculpture	(no name)		458	0	n9732818364	48.836488	2.233274	
+345	0.24	sculpture	(no name)		484	0	n1597620177	48.817969	2.229766	
+346	0.23	sculpture	(no name)		489	0	n11117108500	48.838328	2.32643	
+347	0.23	statue	(no name)		493	0	n801199891	48.846432	2.320511	
+348	0.23	sculpture	(no name)		495	0	n11167727927	48.834811	2.400788	
+349	0.23	sculpture	(no name)		499	0	n13398682009	48.854463	2.376304	
+350	0.23	sculpture	(no name)		514	0	n10086459927	48.863959	2.276187	
+351	0.22	sculpture	(no name)	Etienne Pirot	525	0	n11117108499	48.837943	2.32609	
+352	0.22	sculpture	(no name)		525	0	n13366451317	48.825369	2.270444	
+353	0.22	sculpture	(no name)	Denis Mondineu	534	0	n11117157071	48.837923	2.326509	
+354	0.22	sculpture	(no name)	Magda Frank	536	0	n10966380223	48.837324	2.322752	
+355	0.21	sculpture	(no name)		549	0	n8016053585	48.873934	2.376323	
+356	0.21	bust	Henri Ginoux		2671	0	n2547654707	48.81812	2.322622	
+357	0.21	sculpture	L'arche de la fraternité	Georges Rousse	2704	0	n7647521691	48.823768	2.36205	
+358	0.21	sculpture	Sabatier		2718	0	n6549768687	48.818285	2.330076	
+359	0.21	statue	(no name)		581	0	n13933772168	48.845315	2.395691	
+360	0.21	statue	La femme au coquillage	Émile Fernand-Dubois	2776	0	n5865111582	48.817421	2.316694	
+361	0.2	sculpture	Le Nocturlabe	Claude VISEUX	2809	0	n1939367948	48.818228	2.374515	
+362	0.2	bust	(no name)		593	0	n7722291295	48.881426	2.315714	
+363	0.2	statue	L'homme supérieur	Étienne Béothy	2842	0	n4125846751	48.814146	2.307472	
+364	0.2	sculpture	(no name)		604	0	n7995599797	48.858013	2.373346	
+365	0.2	statue	(no name)		617	0	n11117157073	48.836969	2.325429	
+366	0.2	statue	Notre-Dame de l'Espérance		2921	0	n3495187668	48.817981	2.371818	
+367	0.19	sculpture	Colonne à griffes	Claude Viseux	2943	0	n7067454707	48.816404	2.331373	
+368	0.19	sculpture	Colonne à bec	Claude Viseux	2952	0	n7067454708	48.816308	2.331293	
+369	0.19	sculpture	Naga's line	Claude Viseux	2972	0	n7067454709	48.816101	2.331118	
+370	0.19	sculpture	Cornical	Claude Viseux	2998	0	n7067454710	48.81583	2.33089	
+371	0.19	sculpture	Lien transformel II	Claude Viseux	3024	0	n7055509187	48.815557	2.330662	
+372	0.19	bust	Charles V		3025	0	n8379029120	48.845575	2.437809	
+373	0.19	sculpture	Lien transformel I	Claude Viseux	3028	0	n7055509188	48.815517	2.330629	
+374	0.19	sculpture	Kite	Claude Viseux	3039	0	n7055509189	48.815398	2.330527	
+375	0.19	sculpture	Pacha Mama	VANARSKY Jack	3043	0	n2963894152	48.813951	2.380487	
+376	0.19	bust	D. Tagore		3043	0	n12923949941	48.82058	2.360578	
+377	0.19	sculpture	Sphère-lumière	SKODA Wladimir	3051	0	n2668459473	48.812518	2.385993	
+378	0.19	sculpture	Colonne rostrale	Claude Viseux	3081	0	n7055509190	48.814968	2.330167	
+379	0.18	sculpture	Les rochers dans le ciel	Didier Marcel	3106	0	n10302345812	48.819306	2.357354	
+380	0.18	sculpture	(no name)		665	0	n11119949548	48.837607	2.331764	
+381	0.18	sculpture	Les rochers dans le ciel	Didier Marcel	3115	0	n10302345811	48.819235	2.357417	
+382	0.18	sculpture	Les rochers dans le ciel	Didier Marcel	3129	0	n10302345809	48.819136	2.357634	
+383	0.18	sculpture	Les rochers dans le ciel	Didier Marcel	3140	0	n10302345813	48.819032	2.357597	
+384	0.18	sculpture	Oiseau de la marée noire	Claude Viseux	3155	0	n7055509191	48.814204	2.329521	
+385	0.18	sculpture	(no name)		683	0	n13142889773	48.886988	2.286113	
+386	0.18	sculpture	Colonne Tensil	Claude Viseux	3196	0	n7055509192	48.813796	2.329179	
+387	0.18	statue	Groupe de trois athlètes hommes au repos	Lucien Gibert	3200	0	n12500622414	48.816741	2.347414	
+388	0.18	statue	Groupe de trois athlètes femmes au repos	Lucien Gibert	3205	0	n9706334868	48.8166	2.346884	
+389	0.18	sculpture	Vertébral	Claude Viseux	3220	0	n7055509193	48.813552	2.328974	
+390	0.18	statue	(no name)		693	0	n4225184427	48.822661	2.269124	
+391	0.18	sculpture	La Muraille	Jean Amado	3249	0	n3505607564	48.811085	2.383909	
+392	0.18	sculpture	Colonne hélicoïdale	Claude Viseux	3273	0	n7055509194	48.813024	2.32853	
+393	0.18	statue	Saint-Frambourg		3277	0	n3491381993	48.811033	2.382949	
+394	0.17	sculpture	Combination	Claude Viseux	3395	0	n7098381084	48.811835	2.327529	
+395	0.17	statue	Le jeune homme à la flûte	Guillaume Werle	3405	0	n5931456199	48.811679	2.317241	
+396	0.17	sculpture	Colector	Claude Viseux	3412	0	n7098381083	48.811671	2.327391	
+397	0.17	statue	(no name)		750	0	n12854942843	48.88251	2.243822	
+398	0.17	sculpture	Matrice Artésienne II	Claude Viseux	3450	0	n7098381082	48.8113	2.32708	
+399	0.17	sculpture	Matrice Artésienne I	Claude Viseux	3452	0	n7098381081	48.811279	2.327061	
+400	0.16	sculpture	Hommage à Barbara	Marie Orensanz	3586	0	n13302406734	48.810014	2.317776	
+401	0.16	sculpture	(no name)		812	0	n10172273438	48.884163	2.236933	
+402	0.14	statue	(no name)		891	0	n5531586772	48.893569	2.22392	
+403	0.14	statue	(no name)		894	0	n5531586769	48.893481	2.223869	
+404	0.14	statue	(no name)		900	0	n5531586768	48.89348	2.223783	
+405	0.14	statue	(no name)		906	0	n8028027675	48.825019	2.279631	
+406	0.14	statue	(no name)		939	0	n12862004545	48.879256	2.242982	
+407	0.14	statue	(no name)		947	0	n12862004544	48.879327	2.242824	
+408	0.14	statue	(no name)		948	0	n12862004546	48.87918	2.242904	
+409	0.14	statue	(no name)		956	0	n12862004547	48.879252	2.242742	
+410	0.13	sculpture	(no name)		964	0	n12197770475	48.869829	2.378415	
+411	0.13	statue	(no name)		969	0	n13106116793	48.884936	2.229736	
+412	0.13	statue	(no name)		994	0	n13658912534	48.823085	2.276258	
+413	0.13	statue	(no name)		996	0	n8028027674	48.824395	2.280688	
+414	0.13	sculpture	(no name)		1009	0	n13065563919	48.883828	2.231896	
+415	0.13	sculpture	(no name)	Wim Delvoye	1045	0	n6842746639	48.834899	2.336625	
+416	0.12	sculpture	(no name)	Shamaï HABER	1068	0	n12055564842	48.834134	2.313876	
+417	0.12	statue	(no name)		1105	0	n13729824248	48.823021	2.279112	
+418	0.12	sculpture	(no name)		1108	0	n11770239545	48.839949	2.3626	
+419	0.12	sculpture	(no name)		1112	0	n6466891808	48.899007	2.251988	
+420	0.12	statue	(no name)		1120	0	n3797779862	48.822859	2.279027	
+421	0.12	sculpture	(no name)		1125	0	n4592681967	48.898667	2.253985	
+422	0.12	sculpture	(no name)		1135	0	n14020410802	48.828544	2.297045	
+423	0.12	sculpture	(no name)		1150	0	n6335442601	48.832194	2.326383	
+424	0.11	sculpture	(no name)		1218	0	n14020390512	48.828274	2.298231	
+425	0.11	statue	(no name)		1218	0	n13186392823	48.832479	2.331813	
+426	0.1	sculpture	(no name)		1299	0	n11030838828	48.892432	2.287693	
+427	0.1	statue	(no name)		1326	0	n13095100497	48.876912	2.389098	
+428	0.1	statue	(no name)		1335	0	n6318235727	48.831292	2.331218	
+429	0.1	statue	(no name)		1336	0	n11770239537	48.838143	2.364111	
+430	0.1	bust	(no name)		1344	0	n11770239538	48.838065	2.364077	
+431	0.1	sculpture	(no name)		1347	0	n11030838827	48.892946	2.287222	
+432	0.1	sculpture	(no name)		1349	0	n11770239539	48.838037	2.364183	
+433	0.09	sculpture	(no name)		1471	0	n10831845887	48.89439	2.31815	
+434	0.09	sculpture	(no name)		1486	0	n11200427121	48.893748	2.317306	
+435	0.09	sculpture	(no name)		1487	0	n11200427120	48.893812	2.317346	
+436	0.09	sculpture	(no name)		1598	0	n13255661976	48.86487	2.389107	
+437	0.08	sculpture	(no name)		1618	0	n11080379740	48.835257	2.363216	
+438	0.08	sculpture	(no name)		1620	0	n10587027563	48.89766	2.359681	
+439	0.08	sculpture	(no name)		1626	0	n12718442427	48.835364	2.364298	
+440	0.08	sculpture	(no name)		1632	0	n13936773706	48.855165	2.397803	
+441	0.08	statue	(no name)		1668	0	n13141765820	48.896061	2.286325	
+442	0.08	statue	(no name)		1677	0	n13141765819	48.896149	2.286239	
+443	0.08	sculpture	(no name)		1677	0	n2079256319	48.819685	2.288554	
+444	0.08	bust	(no name)	Renato Carvillani	1697	0	n11211039170	48.863352	2.390577	
+445	0.08	sculpture	(no name)	Albert-Ernest Carrier-Belleuse	1719	0	n11227602703	48.858618	2.393336	
+446	0.08	sculpture	(no name)		1721	0	n11627968304	48.825464	2.385781	
+447	0.08	sculpture	(no name)	Paul Gasq	1729	0	n11211024127	48.863234	2.391014	
+448	0.08	sculpture	(no name)		1733	0	n11627968311	48.825359	2.385739	
+449	0.08	bust	(no name)	David d'Angers	1746	0	n11229594325	48.860655	2.390875	
+450	0.08	sculpture	(no name)	Victor Edmond Leharivel-Durocher	1746	0	n11229594327	48.860647	2.390882	
+451	0.08	statue	(no name)	Louis Villeminot	1747	0	n11229594326	48.860644	2.390885	
+452	0.08	sculpture	(no name)		1770	0	n12785250595	48.828605	2.339143	
+453	0.08	sculpture	(no name)	Jack VANARSKY	1815	0	n11218161916	48.86002	2.392938	
+454	0.08	sculpture	(no name)	Auguste Clésinger	1818	0	n11218161907	48.860128	2.392824	
+455	0.08	sculpture	(no name)		1824	0	n9509756811	48.82951	2.370558	
+456	0.08	statue	(no name)		1830	0	n8096897169	48.88526	2.401239	
+457	0.08	sculpture	(no name)		1836	0	n11218230438	48.860537	2.392534	
+458	0.08	sculpture	(no name)	Aimé Millet	1841	0	n11215729570	48.862672	2.392525	
+459	0.07	sculpture	(no name)	Adolphe Wansart	1864	0	n11227563631	48.860732	2.392794	
+460	0.07	sculpture	(no name)		1869	0	n11227563636	48.860394	2.393414	
+461	0.07	sculpture	(no name)		1874	0	n11215712821	48.862837	2.392973	
+462	0.07	bust	(no name)	Ferdinand Taluet	1875	0	n11215712819	48.862757	2.392993	
+463	0.07	bust	(no name)		1877	0	n11215712810	48.862725	2.393018	
+464	0.07	sculpture	(no name)		1885	0	n4230211644	48.889735	2.210627	
+465	0.07	bust	(no name)	Pierre Jean David d’Angers	1887	0	n1915793659	48.862805	2.39315	
+466	0.07	bust	(no name)	Philippe Grass	1889	0	n2765555559	48.862845	2.393187	
+467	0.07	bust	(no name)	Hendrik Andersen	1943	0	n11218230499	48.860765	2.394293	
+468	0.07	statue	(no name)	Henri Dieupart	1953	0	n4011524116	48.865427	2.393886	
+469	0.07	bust	(no name)	Michel Béguine	1972	0	n11218230531	48.860909	2.394637	
+470	0.07	statue	(no name)		1990	0	n8108042940	48.882945	2.402742	
+471	0.07	sculpture	(no name)		2048	0	n7918375385	48.824469	2.314056	
+472	0.07	statue	(no name)		2056	0	n4853381995	48.899229	2.288963	
+473	0.07	bust	(no name)	Denis Saula	2092	0	n14029667808	48.827837	2.352237	
+474	0.06	sculpture	(no name)	Tetsuo Harada	2161	0	n975863298	48.892545	2.206487	
+475	0.06	statue	(no name)		2214	0	n9935100703	48.822236	2.32307	
+476	0.06	sculpture	(no name)		2217	0	n9935100715	48.822203	2.322973	
+477	0.06	bust	(no name)		2368	0	n11034676044	48.897596	2.304154	
+478	0.05	sculpture	(no name)		2580	0	n6610024470	48.818949	2.320769	
+479	0.05	statue	(no name)		2629	0	n6615017069	48.818535	2.324044	
+480	0.05	statue	(no name)		2634	0	n6615017070	48.818499	2.324242	
+481	0.05	sculpture	(no name)		2642	0	n6657337548	48.818379	2.322076	
+482	0.05	sculpture	(no name)		2673	0	n7659450781	48.899534	2.40818	
+483	0.05	statue	(no name)		2784	0	n1244401779	48.844747	2.434726	
+484	0.05	sculpture	(no name)		2909	0	n11017994883	48.813877	2.385848	
+485	0.05	sculpture	(no name)	Marc Charpin et Gérard Chireix	2993	0	n3763482524	48.812885	2.386913	
+486	0.05	statue	(no name)		3113	0	n2452863266	48.845043	2.439232	
+487	0.04	sculpture	(no name)		3188	0	n9631299683	48.814544	2.333834	
+488	0.04	sculpture	(no name)		3200	0	n12500622412	48.816732	2.347356	
+489	0.04	sculpture	(no name)		3204	0	n12500622413	48.8166	2.346825	
+490	0.04	sculpture	(no name)		3411	0	n9630712842	48.811726	2.328029	
+491	0.04	sculpture	(no name)	Frans Krajcberg	3555	0	n6854811895	48.810363	2.327222	
+492	0.04	sculpture	(no name)		3664	0	n13109070279	48.810919	2.338451	

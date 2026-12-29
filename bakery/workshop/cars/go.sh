@@ -1,0 +1,1 @@
+R=/scratch/cars-lod; rsync -a tools/cars ml1.internal:$R/ && ssh ml1.internal "cd $R && mkdir -p out && g++ -std=c++17 -O2 -w -Istb cars/bake_cars.cpp -o bake 2>&1 | grep error | head; g++ -std=c++17 -O2 -w cars/cars_view.cpp -lz -o cars_view; time ./bake raw out"

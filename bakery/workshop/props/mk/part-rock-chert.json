@@ -1,0 +1,1 @@
+[{"id": "part-rock-chert", "colour": [0.34, 0.14, 0.1], "dark": [0.11, 0.05, 0.035], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[500, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-rock-chert-trel-solid", "yaw": 180, "h": 1.0, "x": 0, "y": -1.171}]}]

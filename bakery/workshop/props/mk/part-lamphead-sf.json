@@ -1,0 +1,1 @@
+[{"id": "part-lamphead-sf", "colour": [0.045, 0.047, 0.05], "dark": [0.015, 0.015, 0.016], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[900, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-lamphead-sf-huny-solid", "yaw": 0, "h": 0.7, "x": 0, "y": -0.149}]}]

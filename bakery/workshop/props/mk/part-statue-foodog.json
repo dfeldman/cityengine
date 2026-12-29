@@ -1,0 +1,1 @@
+[{"id": "part-statue-foodog", "colour": [0.4, 0.4, 0.39], "dark": [0.13, 0.13, 0.12], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[1200, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-statue-foodog-huny-solid", "yaw": 0, "h": 1.1, "x": 0, "y": -0.4665}]}]

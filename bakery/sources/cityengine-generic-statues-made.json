@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-generic-statues-made",
+  "what": "The generic statues as they came from genfit.py, three levels each, and the survey of statues without a model (all.json, from OpenStreetMap).",
+  "maker": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-25": {
+      "accessed": "2026-12-25",
+      "tree": "eb7debb6d448f70f5821e3cba8acb666fb7d9a5dadc75a8f91aebe9e94961011",
+      "files": 118,
+      "bytes": 11030247,
+      "note": "all.json is a database made from OpenStreetMap (ODbL-1.0)."
+    }
+  },
+  "use": "2026-12-25"
+}

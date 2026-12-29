@@ -1,0 +1,5 @@
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include "mend.hpp"
+int main(int c, char** v) { std::ifstream i(v[1], std::ios::binary); std::stringstream s; s << i.rdbuf(); geo::cast::Cast C; C.load(s.str()); const auto& m = C.people[atoi(v[2])].lod[atoi(v[3])]; auto L = mend::layers(m); mend::Grid G(m); std::vector<double> a(L.n); for (size_t t = 0; t < G.n.size(); t++) if (G.on[t]) a[L.panel[m.i[t*3]]] += .5 * geo::cast::len(cross(mend::P3v(m.v[m.i[t*3+1]]) - mend::P3v(m.v[m.i[t*3]]), mend::P3v(m.v[m.i[t*3+2]]) - mend::P3v(m.v[m.i[t*3]]))); std::vector<int> o; for (int k = 0; k < L.n; k++) o.push_back(k); std::sort(o.begin(), o.end(), [&](int x, int y) { return a[x] > a[y]; }); if ((int)o.size() > 14) o.resize(14); printf("%d panels\n", L.n); for (int k : o) { printf("%3d %.0f cm2 slot %d lin %d :", k, a[k] * 1e4, [&] { for (size_t q = 0; q < m.v.size(); q++) if (L.panel[q] == k) return (int)m.v[q].mat; return 0; }(), L.lining[k]); for (int b : o) printf(" %d", (int)(L.over[k * L.n + b] * 5000)); printf("\n"); } }

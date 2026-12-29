@@ -1,0 +1,1 @@
+[{"id": "danse-malfray", "colour": [0.57, 0.53, 0.45], "dark": [0.2, 0.185, 0.15], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.14, "lods": [[12000, 1024], [4000, 512]], "parts": [{"raw": "reuilly-solid", "yaw": 180, "h": 1.35, "x": -0.03, "y": -0.71}]}]

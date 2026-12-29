@@ -1,0 +1,391 @@
+[letters] 27 signs in san-francisco
+[letters] own James R. Herman Cruise Terminal '27' h=2.60 x=933.7 y=-80.6 z=1306.8
+[letters] own James R. Herman Cruise Terminal 'PIER' h=0.70 x=931.1 y=-80.6 z=1307.1
+[letters] own James R. Herman Cruise Terminal '27' h=2.60 x=985.2 y=-80.6 z=1499.2
+[letters] own James R. Herman Cruise Terminal 'PIER' h=0.70 x=988.4 y=-80.6 z=1498.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] Roxie #0 marquee 'ROXIE' placed x=-914.87 y=-65.93 z=-3140.23 over_street=3.7 gap=0.05 rough=0.17 face=356 tris=1356
+[letters] Roxie #1 blade 'ROXIE' placed x=-914.86 y=-64.63 z=-3140.38 over_street=5.0 gap=0.00 rough=0.00 face=356 tris=2260
+[letters] Balboa Theatre #0 blade 'BALBOA' placed x=-7562.60 y=-23.92 z=-1914.92 over_street=5.3 gap=0.00 rough=0.00 face=177 tris=1640
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.46 y=-59.75 z=517.40 over_street=3.5 gap=0.05 rough=0.50 face=41 tris=4348
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=351 tris=0
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-51.47 z=633.02 over_street=4.6 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] Original Joe's #0 wall 'Original Joe's' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=351 tris=0
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] Hotel Whitcomb #0 blade 'HOTEL WHITCOMB' placed x=-277.86 y=-58.71 z=-1648.77 over_street=9.0 gap=0.00 rough=0.00 face=315 tris=2214
+[letters] own Dolby Laboratories (1275 Market) 'DOLBY' h=1.25 x=-357.2 y=-50.9 z=-1730.5
+[letters] own Dolby Laboratories (1275 Market) 'DOLBY' h=1.25 x=-356.7 y=-50.9 z=-1731.0
+[letters] own Fox Plaza '95' h=0.90 x=-506.1 y=-63.4 z=-1725.7
+[letters] own The Margot 'THE MARGOT' h=1.45 x=-242.3 y=-54.4 z=-1884.7
+[letters] own The Margot 'THE MARGOT' h=1.45 x=-242.6 y=-54.4 z=-1885.1
+[letters] own Orpheum Theatre 'ORPHEUM' h=1.15 x=-233.2 y=-49.4 z=-1553.4
+[letters] own Orpheum Theatre 'ORPHEUM' h=1.15 x=-232.5 y=-49.4 z=-1552.7
+[letters] own Odd Fellows Temple 'ODD FELLOWS' h=0.88 x=-40.1 y=-59.7 z=-1415.9
+[letters] own Odd Fellows Temple 'ODD FELLOWS' h=0.88 x=-40.4 y=-59.7 z=-1415.6
+[letters] own Strand Theatre 'A.C.T.' h=0.57 x=-72.5 y=-69.5 z=-1480.6
+[letters] own San Francisco Marriott Union Square 'MARRIOTT' h=2.40 x=322.5 y=-43.9 z=-383.1
+[letters] own San Francisco Marriott Union Square 'MARRIOTT' h=2.40 x=325.9 y=-43.9 z=-404.4
+[letters] own San Francisco Marriott Union Square 'MARRIOTT' h=2.40 x=345.1 y=-43.9 z=-390.5
+[letters] own San Francisco Marriott Union Square 'MARRIOTT' h=2.40 x=303.2 y=-43.9 z=-397.1
+[letters] own Nob Hill Theatre 'NOB HILL' h=0.62 x=243.9 y=-36.1 z=-365.3
+[letters] own Nob Hill Theatre 'NOB HILL' h=0.62 x=244.1 y=-36.1 z=-365.2
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] Sam Wo Restaurant #0 blade 'SAM WO' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=352 tris=0
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.46 y=-59.75 z=517.40 over_street=3.5 gap=0.05 rough=0.50 face=41 tris=4348
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] Sam Wo Restaurant #0 blade 'SAM WO' placed x=602.49 y=-65.68 z=149.78 over_street=3.7 gap=0.00 rough=0.12 face=352 tris=716
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] own Bank of California (400 California) 'THE BANK OF CALIFORNIA' h=0.62 x=928.4 y=-62.0 z=15.6
+[letters] own Ferry Building Gates E, F and G 'GATE E' h=0.55 x=1746.7 y=-75.7 z=199.5
+[letters] own Ferry Building Gates E, F and G 'GATE F' h=0.55 x=1776.7 y=-75.7 z=159.5
+[letters] own Ferry Building Gates E, F and G 'GATE G' h=0.55 x=1805.7 y=-75.7 z=118.5
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own Hills Bros. Coffee roof sign 'HILLS BROS COFFEE' h=2.43 x=2021.6 y=-54.2 z=-375.3
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-51.47 z=633.02 over_street=4.6 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] Original Joe's #0 wall 'Original Joe's' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=351 tris=0
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.46 y=-59.75 z=517.40 over_street=3.5 gap=0.05 rough=0.50 face=41 tris=4348
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] Original Joe's #0 wall 'Original Joe's' placed x=233.94 y=-55.25 z=816.30 over_street=4.3 gap=0.05 rough=0.23 face=351 tris=2310
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] John's Grill #0 blade 'JOHN'S GRILL' placed x=420.56 y=-66.86 z=-836.49 over_street=5.0 gap=0.00 rough=0.00 face=351 tris=2020
+[letters] own The Pickwick Hotel 'PICKWICK HOTEL' h=1.12 x=482.1 y=-47.0 z=-1123.7
+[letters] own The Pickwick Hotel 'PICKWICK HOTEL' h=1.12 x=481.8 y=-47.0 z=-1123.7
+[letters] own Macy's 'macy's' h=2.10 x=449.6 y=-24.2 z=-618.5
+[letters] own Macy's 'macy's' h=2.20 x=400.9 y=-35.6 z=-624.7
+[letters] own Macy's 'macy's' h=0.80 x=400.9 y=-62.3 z=-624.7
+[letters] own Neiman Marcus 'NEIMAN MARCUS' h=1.68 x=513.5 y=-47.0 z=-608.5
+[letters] own Macy's Men's Store 'MACY'S' h=1.20 x=553.6 y=-39.4 z=-686.6
+[letters] own Metreon 'METREON' h=2.50 x=728.2 y=-40.2 z=-917.4
+[letters] own Metreon 'AMC' h=1.60 x=794.7 y=-51.4 z=-960.5
+[letters] own Metreon 'IMAX' h=1.10 x=794.7 y=-53.7 z=-960.5
+[letters] own Hotel Union Square 'HOTEL UNION SQUARE' h=0.90 x=368.4 y=-66.7 z=-801.2
+[letters] Original Joe's #0 wall 'Original Joe's' placed x=233.94 y=-55.25 z=816.30 over_street=4.3 gap=0.05 rough=0.23 face=351 tris=2310
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-51.47 z=633.02 over_street=4.6 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] The Fillmore #0 wall 'THE' placed x=-1853.55 y=-35.58 z=-987.23 over_street=9.2 gap=0.05 rough=0.87 face=351 tris=1307
+[letters] Presidio Theatre, Chestnut Street #0 marquee 'Presidio' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=170 tris=0
+[letters] Presidio Theatre, Chestnut Street #0 marquee 'Presidio' placed x=-2638.97 y=-74.38 z=798.89 over_street=3.7 gap=0.05 rough=1.46 face=170 tris=11112
+[letters] own Oracle Park 'GIANTS' h=2.40 x=1870.6 y=-57.6 z=-1634.3
+[letters] Oracle Park #0 roof 'ORACLE PARK' placed x=1923.82 y=-35.89 z=-1550.64 over_street=44.3 gap=0.00 rough=10.89 face=314 tris=920
+[letters] own Oracle Park 'GIANTS' h=2.40 x=1870.6 y=-57.6 z=-1634.3
+[letters] Oracle Park #0 roof 'ORACLE PARK' placed x=1923.82 y=-35.89 z=-1550.64 over_street=44.3 gap=0.00 rough=10.89 face=314 tris=920
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] own Hills Bros. Coffee roof sign 'HILLS BROS COFFEE' h=2.43 x=2021.6 y=-54.2 z=-375.3
+[letters] own Chase Center 'CHASE CENTER' h=2.40 x=2162.2 y=-49.3 z=-2713.9
+[letters] Amoeba Music #0 wall 'Amoeba' placed x=-3585.25 y=2.09 z=-2650.33 over_street=3.6 gap=0.05 rough=0.18 face=351 tris=2802
+[letters] Twin Peaks Tavern #0 wall 'TWIN PEAKS' placed x=-2026.10 y=-35.05 z=-3406.26 over_street=4.8 gap=0.70 rough=1.53 face=300 tris=1174
+[letters] own Castro Theatre 'CASTRO' h=1.55 x=-2025.4 y=-28.8 z=-3445.4
+[letters] own Castro Theatre 'CASTRO' h=1.55 x=-2025.4 y=-28.8 z=-3444.9
+[letters] 4 Star Theatre #0 marquee '4 STAR' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=177 tris=0
+[letters] 4 Star Theatre #0 marquee '4 STAR' placed x=-6238.68 y=-40.29 z=-1202.38 over_street=3.6 gap=0.05 rough=0.05 face=177 tris=4724
+[letters] Grand Theater, Mission Street #0 blade 'GRAND' placed x=-574.87 y=-56.51 z=-4296.96 over_street=6.0 gap=0.00 rough=0.00 face=266 tris=1206
+[letters] own CCSF Mission Campus, Bartlett Building 'CCSF' h=1.00 x=-693.9 y=-55.9 z=-4262.7
+[letters] own New Mission Theater 'NEW MISSION' h=0.57 x=-610.4 y=-59.8 z=-4083.9
+[letters] own New Mission Theater 'NEW' h=0.90 x=-612.5 y=-40.0 z=-4083.5
+[letters] own New Mission Theater 'MISSION' h=2.10 x=-612.5 y=-49.4 z=-4083.5
+[letters] own New Mission Theater 'NEW' h=0.90 x=-612.4 y=-40.0 z=-4084.6
+[letters] own New Mission Theater 'MISSION' h=2.10 x=-612.4 y=-49.4 z=-4084.6
+[letters] Tommy's Joynt #0 wall 'TOMMY'S JOYNT' placed x=-840.80 y=-34.49 z=-831.39 over_street=3.7 gap=0.05 rough=0.64 face=81 tris=1592
+[letters] Great American Music Hall #0 wall 'The Great AMERICAN' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=351 tris=0
+[letters] own San Francisco Fire Station 3 '3' h=1.40 x=-648.2 y=-40.1 z=-708.1
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.46 y=-59.75 z=517.40 over_street=3.5 gap=0.05 rough=0.50 face=41 tris=4348
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-51.47 z=633.02 over_street=4.6 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] The Buena Vista #0 blade '' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=351 tris=0
+[letters] own The Cannery, south wing (Beach & Leavenworth) 'THE CANNERY' h=0.95 x=-629.1 y=-66.3 z=1551.3
+[letters] own The Cannery, south wing (Beach & Leavenworth) 'Norman's Ice Cream' h=0.49 x=-625.2 y=-75.6 z=1552.1
+[letters] own The Cannery, south wing (Beach & Leavenworth) 'THE CANNERY' h=0.80 x=-623.6 y=-66.3 z=1575.7
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Capurro's 'CAPURRO'S' h=0.95 x=-723.7 y=-75.6 z=1640.4
+[letters] own Capurro's 'CAPURRO'S' h=0.75 x=-735.9 y=-75.3 z=1647.1
+[letters] own The Cannery, north wing (Jefferson & Leavenworth) 'Ice Cream' h=0.60 x=-687.4 y=-77.6 z=1615.5
+[letters] own The Cannery, north wing (Jefferson & Leavenworth) 'THE CANNERY' h=0.95 x=-641.6 y=-68.4 z=1635.2
+[letters] own The Cannery, north wing (Jefferson & Leavenworth) 'V Boutique' h=0.60 x=-656.7 y=-77.6 z=1632.5
+[letters] own The Cannery, north wing (Jefferson & Leavenworth) 'THE CANNERY' h=0.80 x=-630.2 y=-68.4 z=1615.6
+[letters] own In-N-Out Burger, 333 Jefferson (Courtyard Marriott's Jefferson wing) 'IN-N-OUT' h=0.70 x=-563.8 y=-75.7 z=1648.4
+[letters] own Scoma's 'SCOMA'S' h=0.70 x=-524.4 y=-82.9 z=1771.6
+[letters] own Scoma's 'SCOMA'S' h=1.00 x=-591.1 y=-81.0 z=1778.4
+[letters] own Anchor's Landing garage (Anchorage Square) 'Ice Cream' h=0.60 x=-543.3 y=-77.8 z=1607.9
+[letters] own Anchor's Landing garage (Anchorage Square) 'ANCHOR'S LANDING' h=1.10 x=-484.3 y=-65.3 z=1618.5
+[letters] own Courtyard by Marriott and Anchor's Landing's court shops (580 Beach) 'Ice Cream' h=0.60 x=-548.6 y=-76.2 z=1601.4
+[letters] own Courtyard by Marriott and Anchor's Landing's court shops (580 Beach) 'Ice Cream' h=0.60 x=-569.5 y=-76.2 z=1613.6
+[letters] own Courtyard by Marriott and Anchor's Landing's court shops (580 Beach) 'Ice Cream' h=0.60 x=-591.0 y=-76.2 z=1588.7
+[letters] own Castagnola's 'CASTAGNOLA'S' h=0.80 x=-477.1 y=-74.2 z=1694.4
+[letters] own Castagnola's 'CASTAGNOLA'S' h=0.80 x=-490.9 y=-74.2 z=1702.7
+[letters] own Castagnola's 'CASTAGNOLA'S' h=0.80 x=-501.4 y=-74.2 z=1690.5
+[letters] own Castagnola's 'CASTAGNOLA'S' h=0.80 x=-487.6 y=-74.2 z=1682.2
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.1 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.1 z=1736.9
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] Alexandria Theatre #0 marquee 'ALEXANDRIA' placed x=-5762.16 y=-34.92 z=-1381.81 over_street=4.0 gap=0.05 rough=0.25 face=177 tris=1060
+[letters] Alexandria Theatre #1 blade 'ALEXANDRIA' placed x=-5762.16 y=-32.32 z=-1381.79 over_street=6.6 gap=0.00 rough=0.22 face=177 tris=1818
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.46 y=-59.75 z=517.40 over_street=3.5 gap=0.05 rough=0.50 face=41 tris=4348
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-51.47 z=633.02 over_street=4.6 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] Mel's Drive-In, Lombard Street #0 roof 'mel's drive-in' placed x=-2208.05 y=-68.66 z=732.79 over_street=5.1 gap=nan rough=3.04 face=351 tris=4548
+[letters] own San Francisco Fire Station 16 '16' h=1.40 x=-2168.7 y=-68.7 z=626.0
+[letters] House of Prime Rib #0 wall 'HOUSE OF' placed x=-944.56 y=-19.84 z=41.08 over_street=4.3 gap=0.05 rough=0.92 face=261 tris=3200
+[letters] Great American Music Hall #0 wall 'The Great AMERICAN' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=351 tris=0
+[letters] Tommy's Joynt #0 wall 'TOMMY'S JOYNT' placed x=-840.80 y=-34.49 z=-831.39 over_street=3.7 gap=0.05 rough=0.64 face=81 tris=1592
+[letters] own San Francisco Fire Station 3 '3' h=1.40 x=-648.2 y=-40.1 z=-708.1
+[letters] Great American Music Hall #0 wall 'The Great AMERICAN' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=351 tris=0
+[letters] 26 signs in san-francisco
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own James R. Herman Cruise Terminal '27' h=2.60 x=933.7 y=-80.6 z=1306.8
+[letters] own James R. Herman Cruise Terminal 'PIER' h=0.70 x=931.1 y=-80.6 z=1307.1
+[letters] own James R. Herman Cruise Terminal '27' h=2.60 x=985.2 y=-80.6 z=1499.2
+[letters] own James R. Herman Cruise Terminal 'PIER' h=0.70 x=988.4 y=-80.6 z=1498.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] Roxie #0 marquee 'ROXIE' placed x=-914.87 y=-66.18 z=-3140.23 over_street=3.4 gap=0.05 rough=0.17 face=356 tris=1356
+[letters] Roxie #1 blade 'ROXIE' placed x=-914.88 y=-64.03 z=-3140.13 over_street=5.6 gap=0.00 rough=0.00 face=356 tris=2260
+[letters] Balboa Theatre #0 blade 'BALBOA' placed x=-7562.60 y=-23.92 z=-1914.92 over_street=5.3 gap=0.00 rough=0.00 face=177 tris=1640
+[letters] Condor Club #0 blade 'CONDOR' placed x=473.24 y=-58.02 z=555.80 over_street=4.3 gap=0.00 rough=0.00 face=175 tris=4580
+[letters] Tosca Cafe #0 blade 'TOSCA' placed x=541.99 y=-62.32 z=493.27 over_street=5.4 gap=0.00 rough=0.00 face=221 tris=1328
+[letters] Big Al's #0 blade 'BIG AL'S' placed x=479.43 y=-57.81 z=556.60 over_street=4.6 gap=0.00 rough=0.00 face=171 tris=1600
+[letters] City Lights Booksellers #0 wall 'CITY LIGHTS BOOKSELLERS' placed x=477.43 y=-58.88 z=517.36 over_street=4.4 gap=0.05 rough=0.34 face=41 tris=4348
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=351 tris=0
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-53.27 z=633.02 over_street=2.8 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] Original Joe's #0 wall 'Original Joe's' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=351 tris=0
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] Sam Wo Restaurant #0 blade 'SAM WO' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.0 gap=nan rough=0.00 face=352 tris=0
+[letters] Sam Wo Restaurant #0 blade 'SAM WO' placed x=602.49 y=-65.68 z=149.78 over_street=3.7 gap=0.00 rough=0.12 face=352 tris=716
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] Original Joe's #0 wall 'Original Joe's' placed x=233.94 y=-55.25 z=816.30 over_street=4.3 gap=0.05 rough=0.23 face=351 tris=2310
+[letters] Hotel Whitcomb #0 blade 'HOTEL WHITCOMB' placed x=-277.86 y=-58.71 z=-1648.77 over_street=9.0 gap=0.00 rough=0.00 face=315 tris=2214
+[letters] own Dolby Laboratories (1275 Market) 'DOLBY' h=1.25 x=-357.2 y=-50.9 z=-1730.5
+[letters] own Dolby Laboratories (1275 Market) 'DOLBY' h=1.25 x=-356.7 y=-50.9 z=-1731.0
+[letters] own Fox Plaza '95' h=0.90 x=-506.1 y=-63.4 z=-1725.7
+[letters] own The Margot 'THE MARGOT' h=1.45 x=-242.3 y=-54.4 z=-1884.7
+[letters] own The Margot 'THE MARGOT' h=1.45 x=-242.6 y=-54.4 z=-1885.1
+[letters] own Orpheum Theatre 'ORPHEUM' h=1.15 x=-233.2 y=-49.4 z=-1553.4
+[letters] own Orpheum Theatre 'ORPHEUM' h=1.15 x=-232.5 y=-49.4 z=-1552.7
+[letters] own Odd Fellows Temple 'ODD FELLOWS' h=0.88 x=-40.1 y=-59.7 z=-1415.9
+[letters] own Odd Fellows Temple 'ODD FELLOWS' h=0.88 x=-40.4 y=-59.7 z=-1415.6
+[letters] own Strand Theatre 'A.C.T.' h=0.57 x=-72.5 y=-69.5 z=-1480.6
+[letters] Sam Wo Restaurant #0 blade 'SAM WO' placed x=602.49 y=-65.68 z=149.78 over_street=3.7 gap=0.00 rough=0.12 face=352 tris=716
+[letters] own Bank of California (400 California) 'THE BANK OF CALIFORNIA' h=0.62 x=928.4 y=-62.0 z=15.6
+[letters] Li Po Cocktail Lounge #0 blade '' placed x=483.22 y=-59.04 z=274.86 over_street=3.3 gap=0.00 rough=0.80 face=261 tris=11220
+[letters] Li Po Cocktail Lounge #1 blade '' placed x=483.22 y=-57.24 z=274.86 over_street=5.1 gap=0.00 rough=0.80 face=261 tris=11456
+[letters] own Great Star Theater 'GREAT STAR THEATER' h=0.57 x=554.3 y=-68.5 z=375.5
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] own Ferry Building Gates E, F and G 'GATE E' h=0.55 x=1746.7 y=-75.7 z=199.5
+[letters] own Ferry Building Gates E, F and G 'GATE F' h=0.55 x=1776.7 y=-75.7 z=159.5
+[letters] own Ferry Building Gates E, F and G 'GATE G' h=0.55 x=1805.7 y=-75.7 z=118.5
+[letters] Original Joe's #0 wall 'Original Joe's' placed x=233.94 y=-55.25 z=816.30 over_street=4.3 gap=0.05 rough=0.23 face=351 tris=2310
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1737.3
+[letters] own SkyStar Wheel 'SKYSTAR' h=1.10 x=-124.3 y=-76.4 z=1736.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.9
+[letters] own Pier 39 gate 'PIER 39' h=1.00 x=166.3 y=-76.4 z=1757.5
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'Hard Rock Cafe' h=0.60 x=191.5 y=-77.6 z=1726.6
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=194.0 y=-73.4 z=1726.9
+[letters] own Hard Rock Cafe frontage (Pier 39 Building Q) 'PIER 39' h=0.95 x=182.0 y=-73.4 z=1726.9
+[letters] Caffe Trieste #0 wall 'CAFFE TRIESTE' placed x=410.70 y=-53.27 z=633.02 over_street=2.8 gap=0.05 rough=0.81 face=351 tris=1382
+[letters] own Anchor's Landing court: shops on the In-N-Out wing's south wall 'Ice Cream' h=0.60 x=-586.5 y=-77.9 z=1621.6
+[letters] own Mirror Maze sign 'M' h=0.62 x=138.0 y=-78.4 z=1907.7
+[letters] own Mirror Maze sign 'I' h=0.62 x=138.3 y=-78.4 z=1907.1
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.6 y=-78.4 z=1906.5
+[letters] own Mirror Maze sign 'R' h=0.62 x=138.9 y=-78.4 z=1905.8
+[letters] own Mirror Maze sign 'O' h=0.62 x=139.2 y=-78.4 z=1905.2
+[letters] own Mirror Maze sign 'R' h=0.62 x=139.5 y=-78.4 z=1904.6
+[letters] John's Grill #0 blade 'JOHN'S GRILL' placed x=420.56 y=-66.86 z=-836.49 over_street=5.0 gap=0.00 rough=0.00 face=351 tris=2020
+[letters] own The Pickwick Hotel 'PICKWICK HOTEL' h=1.12 x=482.1 y=-47.0 z=-1123.7
+[letters] own The Pickwick Hotel 'PICKWICK HOTEL' h=1.12 x=481.8 y=-47.0 z=-1123.7
+[letters] own Macy's 'macy's' h=2.10 x=449.6 y=-24.2 z=-618.5
+[letters] own Macy's 'macy's' h=2.20 x=400.9 y=-35.6 z=-624.7
+[letters] own Macy's 'macy's' h=0.80 x=400.9 y=-62.3 z=-624.7
+[letters] own Neiman Marcus 'NEIMAN MARCUS' h=1.68 x=513.5 y=-47.0 z=-608.5
+[letters] own Macy's Men's Store 'MACY'S' h=1.20 x=553.6 y=-39.4 z=-686.6
+[letters] own Metreon 'METREON' h=2.50 x=728.2 y=-40.2 z=-917.4
+[letters] own Metreon 'AMC' h=1.60 x=794.7 y=-51.4 z=-960.5
+[letters] own Metreon 'IMAX' h=1.10 x=794.7 y=-53.7 z=-960.5
+[letters] own Hotel Union Square 'HOTEL UNION SQUARE' h=0.90 x=368.4 y=-66.7 z=-801.2
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] The Fillmore #0 wall 'THE' placed x=-1853.55 y=-35.58 z=-987.23 over_street=9.2 gap=0.05 rough=0.87 face=351 tris=1307
+[letters] Presidio Theatre, Chestnut Street #0 marquee 'Presidio' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=170 tris=0
+[letters] Presidio Theatre, Chestnut Street #0 marquee 'Presidio' placed x=-2638.97 y=-74.38 z=798.89 over_street=3.7 gap=0.05 rough=1.46 face=170 tris=11112
+[letters] own Oracle Park 'GIANTS' h=2.40 x=1870.6 y=-57.6 z=-1634.3
+[letters] Oracle Park #0 wall 'ORACLE PARK' placed x=1924.36 y=-66.22 z=-1551.16 over_street=14.0 gap=0.05 rough=0.33 face=314 tris=534
+[letters] own Oracle Park 'GIANTS' h=2.40 x=1870.6 y=-57.6 z=-1634.3
+[letters] Oracle Park #0 wall 'ORACLE PARK' placed x=1924.36 y=-66.22 z=-1551.16 over_street=14.0 gap=0.05 rough=0.33 face=314 tris=534
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] own Chase Center 'CHASE CENTER' h=2.40 x=2162.2 y=-49.3 z=-2713.9
+[letters] own Hills Bros. Coffee roof sign 'HILLS BROS COFFEE' h=2.43 x=2021.6 y=-54.2 z=-375.3
+[letters] Amoeba Music #0 wall 'Amoeba' placed x=-3585.25 y=2.09 z=-2650.33 over_street=3.6 gap=0.05 rough=0.18 face=351 tris=2802
+[letters] Twin Peaks Tavern #0 wall 'TWIN PEAKS' placed x=-2026.10 y=-36.40 z=-3406.26 over_street=3.4 gap=0.70 rough=1.53 face=300 tris=1174
+[letters] own Castro Theatre 'CASTRO' h=1.55 x=-2025.4 y=-28.8 z=-3445.4
+[letters] own Castro Theatre 'CASTRO' h=1.55 x=-2025.4 y=-28.8 z=-3444.9
+[letters] 4 Star Theatre #0 marquee '4 STAR' NO-HOST x=0.00 y=0.00 z=0.00 over_street=0.1 gap=nan rough=0.00 face=177 tris=0
+[letters] 4 Star Theatre #0 marquee '4 STAR' placed x=-6238.68 y=-40.29 z=-1202.38 over_street=3.6 gap=0.05 rough=0.05 face=177 tris=4724
+[letters] Grand Theater, Mission Street #0 blade 'GRAND' placed x=-574.87 y=-56.51 z=-4296.96 over_street=6.0 gap=0.00 rough=0.00 face=266 tris=1206
+[letters] own CCSF Mission Campus, Bartlett Building 'CCSF' h=1.00 x=-693.9 y=-55.9 z=-4262.7
+[letters] own New Mission Theater 'NEW MISSION' h=0.57 x=-610.4 y=-59.8 z=-4083.9
+[letters] own New Mission Theater 'NEW' h=0.90 x=-612.5 y=-40.0 z=-4083.5
+[letters] own New Mission Theater 'MISSION' h=2.10 x=-612.5 y=-49.4 z=-4083.5
+[letters] own New Mission Theater 'NEW' h=0.90 x=-612.4 y=-40.0 z=-4084.6
+[letters] own New Mission Theater 'MISSION' h=2.10 x=-612.4 y=-49.4 z=-4084.6
+[letters] Tommy's Joynt #0 wall 'TOMMY'S JOYNT' placed x=-840.53 y=-32.79 z=-831.35 over_street=5.4 gap=0.05 rough=0.91 face=81 tris=1592
+[letters] Great American Music Hall #0 wall 'The Great AMERICAN' placed x=-604.39 y=-46.97 z=-894.71 over_street=2.4 gap=0.15 rough=0.03 face=351 tris=3754
+[letters] own San Francisco Fire Station 3 '3' h=1.40 x=-648.2 y=-40.1 z=-708.1
+[letters] Alexandria Theatre #0 marquee 'ALEXANDRIA' placed x=-5762.16 y=-34.92 z=-1381.81 over_street=4.0 gap=0.05 rough=0.25 face=177 tris=1060
+[letters] Alexandria Theatre #1 blade 'ALEXANDRIA' placed x=-5762.16 y=-32.32 z=-1381.79 over_street=6.6 gap=0.00 rough=0.22 face=177 tris=1818
+[letters] Mel's Drive-In, Lombard Street #0 wall 'mel's drive-in' placed x=-2202.45 y=-70.42 z=732.64 over_street=3.3 gap=0.25 rough=0.04 face=351 tris=3710
+[letters] own San Francisco Fire Station 16 '16' h=1.40 x=-2168.7 y=-68.7 z=626.0
+[letters] House of Prime Rib #0 wall 'HOUSE OF' placed x=-944.57 y=-18.44 z=41.08 over_street=5.7 gap=0.05 rough=0.02 face=261 tris=3200
+[letters] Huntington Hotel #0 roof 'HOTEL' placed x=-9.72 y=46.21 z=-158.91 over_street=42.7 gap=0.00 rough=0.00 face=351 tris=1016
+[letters] Tadich Grill #0 blade 'TADICH' placed x=1103.05 y=-77.22 z=43.84 over_street=3.5 gap=0.00 rough=0.03 face=171 tris=2834
+[letters] own Bank of California (400 California) 'THE BANK OF CALIFORNIA' h=0.62 x=928.4 y=-62.0 z=15.6
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'HARBOR VIEW' h=0.55 x=1445.1 y=-72.2 z=214.9
+[letters] own Embarcadero Center 4 terraces (Sens, Harbor View) 'SENS RESTAURANT' h=0.60 x=1438.8 y=-66.6 z=218.2
+[letters] own Sailors' Union of the Pacific 'SAILORS' UNION OF THE PACIFIC' h=0.55 x=1697.7 y=-56.4 z=-722.3
+[letters] own Ferry Building Gates E, F and G 'GATE E' h=0.55 x=1746.7 y=-75.7 z=199.5
+[letters] own Ferry Building Gates E, F and G 'GATE F' h=0.55 x=1776.7 y=-75.7 z=159.5
+[letters] own Ferry Building Gates E, F and G 'GATE G' h=0.55 x=1805.7 y=-75.7 z=118.5
+[letters] own Hills Bros. Coffee roof sign 'HILLS BROS COFFEE' h=2.43 x=2021.6 y=-54.2 z=-375.3
+[letters] Great American Music Hall #0 wall 'The Great AMERICAN' placed x=-604.39 y=-46.97 z=-894.71 over_street=2.4 gap=0.15 rough=0.03 face=351 tris=3754
+[letters] Tommy's Joynt #0 wall 'TOMMY'S JOYNT' placed x=-840.53 y=-32.79 z=-831.35 over_street=5.4 gap=0.05 rough=0.91 face=81 tris=1592
+[letters] own San Francisco Fire Station 3 '3' h=1.40 x=-648.2 y=-40.1 z=-708.1

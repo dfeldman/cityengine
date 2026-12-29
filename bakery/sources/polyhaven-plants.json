@@ -1,0 +1,18 @@
+{
+  "name": "polyhaven-plants",
+  "what": "Potted plants, pots and weeds, glTF with 1K pictures; got.tsv names the makers of each. Read by port/tools/greens-bake.py.",
+  "maker": "Rico Cilliers, James Ray Cock, Amal Kumar, Rob Tuytel, Jenelle van Heerden (Poly Haven)",
+  "license": "CC0-1.0",
+  "url": "https://polyhaven.com/models",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "6367d79479eaa48665ae735d696313c68c1e7b8a2f16dbd15da335d843a10c99",
+      "files": 125,
+      "bytes": 49030157,
+      "note": "20 of the 47 models fetched: those the game uses."
+    }
+  },
+  "use": "2026-12-23"
+}

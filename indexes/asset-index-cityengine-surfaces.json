@@ -1,0 +1,4448 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-surfaces",
+  "description": "Ground, wall and roof surfaces of the traced renderer: free scans evened out and packed, and a few painted by scripts",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "surfaces",
+    "license": "CC0-1.0",
+    "type": "2d",
+    "subtype": "texture"
+  },
+  "assets": [
+    {
+      "id": "surface-0",
+      "name": "LIME",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Marble026",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Marble026\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME",
+          "source": "A:Marble026"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f1a2088b8b-surface-0-colour.jpg",
+          "hash": "f1a2088b8bd55f8acfa2c1eecee062fa6adea9308cd47530874c10025fd6c3e5",
+          "size": 229749,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m0_c.jpg"
+        },
+        {
+          "filename": "asset-e510ca7b41-surface-0-normals.jpg",
+          "hash": "e510ca7b41430cb43412a99e5395328e63efff026363425a495dc7cb6c594409",
+          "size": 156144,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m0_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-1",
+      "name": "PLASTER",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/plastered_wall",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Plastered Wall\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER",
+          "source": "P:plastered_wall"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e9e1edac53-surface-1-colour.jpg",
+          "hash": "e9e1edac532c1edb571dd340dd0bd4ae8970aa5d387273916fdd05208534f0d6",
+          "size": 184978,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m1_c.jpg"
+        },
+        {
+          "filename": "asset-270b6578d4-surface-1-normals.jpg",
+          "hash": "270b6578d405eae54adcce9371c0ea4f5d2029ff4e9acb2b80cd0060e07f4555",
+          "size": 413123,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m1_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-2",
+      "name": "PAVE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
+      "notes": "From the scan \"Concrete Floor Worn 001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PAVE",
+          "source": "P:concrete_floor_worn_001"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-05c9273811-surface-2-colour.jpg",
+          "hash": "05c9273811e910e3a7e000671c3e01887d50b37ccb291f43e747e9a54acd2ffc",
+          "size": 133874,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m2_c.jpg"
+        },
+        {
+          "filename": "asset-c73b3d9cd7-surface-2-normals.jpg",
+          "hash": "c73b3d9cd7d4499db3406e7093d21451e5fcb01f85222fdb762e63892a0045d7",
+          "size": 179698,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m2_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-3",
+      "name": "ZINC",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Metal032",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Metal032\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ZINC",
+          "source": "A:Metal032"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-48ba060bb0-surface-3-colour.jpg",
+          "hash": "48ba060bb0d221784c7728e8cabc7b0ddbe9c1fc5d2b5aa08133816f302a5d51",
+          "size": 133339,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m3_c.jpg"
+        },
+        {
+          "filename": "asset-445c0be2e4-surface-3-normals.jpg",
+          "hash": "445c0be2e4c3262a5d5e83c07f3d2fd90bac75a3d6a62b08c2b72154ccfd8169",
+          "size": 33457,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m3_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-4",
+      "name": "WOOD_PAINT",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/white_planks_clean",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"White Planks Clean\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_PAINT",
+          "source": "P:white_planks_clean"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ead5122e7d-surface-4-colour.jpg",
+          "hash": "ead5122e7d34025f12fb32f7aab8be960f3d62c7c4b9f4be19246040e098e010",
+          "size": 138468,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m4_c.jpg"
+        },
+        {
+          "filename": "asset-118b0560cb-surface-4-normals.jpg",
+          "hash": "118b0560cbff4619a9d4e62dd39260b3a656afd3e96d91d75823e8f35091f753",
+          "size": 145420,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m4_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-5",
+      "name": "ASPHALT",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Asphalt031",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Asphalt031\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ASPHALT",
+          "source": "A:Asphalt031"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a2b3ffc32e-surface-5-colour.jpg",
+          "hash": "a2b3ffc32e89d9704a88a3209d0eb2b435d5120b83b626a20afe595ec9ba83bc",
+          "size": 392751,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m5_c.jpg"
+        },
+        {
+          "filename": "asset-6222716653-surface-5-normals.jpg",
+          "hash": "6222716653a1f8214246328cac388ada6d94a8fc8cbbbba588800ce1ea93a2cd",
+          "size": 596833,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m5_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-6",
+      "name": "CONCRETE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/concrete_wall_008",
+      "artist": "Dario Barresi, Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Concrete Wall 008\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CONCRETE",
+          "source": "P:concrete_wall_008"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3a24ed354e-surface-6-colour.jpg",
+          "hash": "3a24ed354ee377a374e7a88d565da1d6cddd0f11a658116c842a44cdb1a4e0fc",
+          "size": 182197,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m6_c.jpg"
+        },
+        {
+          "filename": "asset-dc3e7dd722-surface-6-normals.jpg",
+          "hash": "dc3e7dd72205c8b17d8e2b0c47bcf824edac4164b8351dc9a856069ff9917147",
+          "size": 91675,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m6_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-7",
+      "name": "BARK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/bark_brown_01",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Bark Brown 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK",
+          "source": "P:bark_brown_01"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c7c6932034-surface-7-colour.jpg",
+          "hash": "c7c6932034b45515fe6d26317b08589ba70c6f83578d9c3abf50d2ac6d16bd83",
+          "size": 431629,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m7_c.jpg"
+        },
+        {
+          "filename": "asset-6d35e479b0-surface-7-normals.jpg",
+          "hash": "6d35e479b08a41e9612e14d0b7d399e1a528a374687c7d1d730f914ada41e43d",
+          "size": 644981,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m7_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-16",
+      "name": "LIME_BEDDED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/sandstone_blocks_04",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Sandstone Blocks 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME_BEDDED",
+          "source": "P:sandstone_blocks_04"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e857256201-surface-16-colour.jpg",
+          "hash": "e8572562016399a507ffbfa142be01790d3f61e8cc9c92c614c8b37e8141ba54",
+          "size": 254925,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m16_c.jpg"
+        },
+        {
+          "filename": "asset-36a0e4928e-surface-16-normals.jpg",
+          "hash": "36a0e4928e7f28b49c5c96373e6328495b03b8de8f185aea8de44b5f0e095e71",
+          "size": 320683,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m16_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-17",
+      "name": "LIME_WORN",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/grey_plaster_03",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Grey Plaster 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME_WORN",
+          "source": "P:grey_plaster_03"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c02e2e70f7-surface-17-colour.jpg",
+          "hash": "c02e2e70f7507ed8ddb252111602d5ccc74ecc00d0135d4012238ed1e7234ffa",
+          "size": 251509,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m17_c.jpg"
+        },
+        {
+          "filename": "asset-7af29ba8a3-surface-17-normals.jpg",
+          "hash": "7af29ba8a34d3eabe43351624e11535a313d69ed3e4f3fbd6f6850392b257c9a",
+          "size": 243525,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m17_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-18",
+      "name": "LIME_SOOT",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/grey_plaster_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Grey Plaster 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME_SOOT",
+          "source": "P:grey_plaster_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-cdddadee94-surface-18-colour.jpg",
+          "hash": "cdddadee94d6d2f67495287246d6e43c7ecba8b5137e4e3021029d3900ee71cf",
+          "size": 445727,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m18_c.jpg"
+        },
+        {
+          "filename": "asset-82210e77db-surface-18-normals.jpg",
+          "hash": "82210e77dbe897f7cd109ba9ba3354ed4ad0f6d08bf2682cc548a693f5d9da33",
+          "size": 451001,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m18_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-19",
+      "name": "LIME_CRACK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/sandstone_cracks",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Sandstone Cracks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME_CRACK",
+          "source": "P:sandstone_cracks"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1f453db611-surface-19-colour.jpg",
+          "hash": "1f453db611a43f0f59d5a30ce521f9a4826eb9b60e711f892ff6ed2d041718f3",
+          "size": 386068,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m19_c.jpg"
+        },
+        {
+          "filename": "asset-e98f02a1a4-surface-19-normals.jpg",
+          "hash": "e98f02a1a47b8f74b251da51f6eb2e7a1c4079f142d4a1cf0f82ef828706d615",
+          "size": 743127,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m19_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-20",
+      "name": "LIME_ROUGH",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Rock042S",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Rock042S\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LIME_ROUGH",
+          "source": "A:Rock042S"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8f8715f300-surface-20-colour.jpg",
+          "hash": "8f8715f3004c4e0c5625b2a48ab9e9e7f1b71cc7c9377959352e1774351cb13a",
+          "size": 428990,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m20_c.jpg"
+        },
+        {
+          "filename": "asset-ac0aeada4c-surface-20-normals.jpg",
+          "hash": "ac0aeada4c528ca06082ecf2c12b439bf7439a4df188960949d3b525350005ec",
+          "size": 430024,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m20_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-21",
+      "name": "GRANITE_FACE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Rock042S",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Rock042S\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "GRANITE_FACE",
+          "source": "A:Rock042S"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3b94fa0697-surface-21-colour.jpg",
+          "hash": "3b94fa0697ab6f5e4fd874ef2f2fb2fdd79857a8c6ec52ed956d8823c0670f5d",
+          "size": 376864,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m21_c.jpg"
+        },
+        {
+          "filename": "asset-ac0aeada4c-surface-21-normals.jpg",
+          "hash": "ac0aeada4c528ca06082ecf2c12b439bf7439a4df188960949d3b525350005ec",
+          "size": 430024,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m21_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-22",
+      "name": "GRANITE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Granite002A",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Granite002A\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "GRANITE",
+          "source": "A:Granite002A"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9cda545f28-surface-22-colour.jpg",
+          "hash": "9cda545f28fcdcab9ef1a434605b9a473369415cd77e4efc475493df6671d568",
+          "size": 488229,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m22_c.jpg"
+        },
+        {
+          "filename": "asset-28e710c76f-surface-22-normals.jpg",
+          "hash": "28e710c76f672e552e42fc90259bbb2350051e4f71f51f72496c9ef48638b448",
+          "size": 82440,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m22_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-23",
+      "name": "GRANITE_PINK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Granite001A",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Granite001A\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "GRANITE_PINK",
+          "source": "A:Granite001A"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f043f4bb85-surface-23-colour.jpg",
+          "hash": "f043f4bb8519a52e77509fd35f4d32c457094ce5cad118bfe116ada2d8e6875b",
+          "size": 617559,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m23_c.jpg"
+        },
+        {
+          "filename": "asset-df2f7ffffb-surface-23-normals.jpg",
+          "hash": "df2f7ffffbcdb1088ae965fb73b24f27b07a2854402663b43bc1f4e7a5e657f6",
+          "size": 119654,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m23_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-24",
+      "name": "MARBLE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Marble012",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Marble012\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "MARBLE",
+          "source": "A:Marble012"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1481674e2b-surface-24-colour.jpg",
+          "hash": "1481674e2b4e2905417bfdc45fce3f9fb569e4630d617c1b2c1916a791c702af",
+          "size": 316046,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m24_c.jpg"
+        },
+        {
+          "filename": "asset-9dde46ab10-surface-24-normals.jpg",
+          "hash": "9dde46ab10d2c362344e636c47ec85e7ee96b6a4612812eaaab8ee2a1c25d30c",
+          "size": 84279,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m24_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-25",
+      "name": "RUBBLE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/medieval_blocks_05",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Medieval Blocks 05\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "RUBBLE",
+          "source": "P:medieval_blocks_05"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-73e16e69fc-surface-25-colour.jpg",
+          "hash": "73e16e69fcc0789251ff3d5b0b54fe88ffb648fb765c859bcccfeabf6eb6453f",
+          "size": 353938,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m25_c.jpg"
+        },
+        {
+          "filename": "asset-4346b4ddbf-surface-25-normals.jpg",
+          "hash": "4346b4ddbfcfee3f826725651443759d982d908903528d52f4617c544abe2494",
+          "size": 632978,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m25_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-26",
+      "name": "STONE_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/white_sandstone_bricks_03",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"White Sandstone Bricks 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "STONE_OLD",
+          "source": "P:white_sandstone_bricks_03"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8dd78fda7c-surface-26-colour.jpg",
+          "hash": "8dd78fda7cfb0ff4e399d5e3338e89b010ca7cd95e6e107549de34d4ac0cb20c",
+          "size": 319056,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m26_c.jpg"
+        },
+        {
+          "filename": "asset-6eea8d5b48-surface-26-normals.jpg",
+          "hash": "6eea8d5b48a5abe505a6a95abc3c1113d5b06f72e101e6631a2e7ba71c63fa21",
+          "size": 318653,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m26_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-27",
+      "name": "PLASTER_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/grey_plaster",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Grey Plaster\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER_OLD",
+          "source": "P:grey_plaster"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-379989326f-surface-27-colour.jpg",
+          "hash": "379989326f0dbead4ea4d6d90d1da36bbed2468404924b714070602b69333764",
+          "size": 426896,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m27_c.jpg"
+        },
+        {
+          "filename": "asset-96df74c647-surface-27-normals.jpg",
+          "hash": "96df74c64783ddfbd70c384a00a587a888b4ecbf8298d24edab9fe8e321cbdac",
+          "size": 388008,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m27_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-28",
+      "name": "PLASTER_CRACK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Plaster007",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Plaster007\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER_CRACK",
+          "source": "A:Plaster007"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f5e0a957f6-surface-28-colour.jpg",
+          "hash": "f5e0a957f614e63a3f920e3c79c8874ca9e69955941dd5ea00556db491e00ff0",
+          "size": 234430,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m28_c.jpg"
+        },
+        {
+          "filename": "asset-5049b0fa59-surface-28-normals.jpg",
+          "hash": "5049b0fa595394a1ddf9e0a481c4fd6070193364034a7154622806a399d39e45",
+          "size": 428015,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m28_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-29",
+      "name": "PLASTER_PEEL",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/damaged_plaster",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Damaged Plaster\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER_PEEL",
+          "source": "P:damaged_plaster"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1b39d70f74-surface-29-mask.jpg",
+          "hash": "1b39d70f746d8cee169e2afe3fa3198e43c96969a1fd4bb59786420370bbc314",
+          "size": 141163,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m29_a.jpg"
+        },
+        {
+          "filename": "asset-cb1e3b13b3-surface-29-colour.jpg",
+          "hash": "cb1e3b13b31a9abecdf27a2d1715c08c1cd9313e4265f94027e14b13f427b5b6",
+          "size": 319120,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m29_c.jpg"
+        },
+        {
+          "filename": "asset-af26dedcae-surface-29-normals.jpg",
+          "hash": "af26dedcae07c444774fcdcea3151cc705c59e7601561a77cf0e0cc34869e3ca",
+          "size": 369916,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m29_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-30",
+      "name": "STUCCO",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/white_stucco_02",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"White Stucco 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "STUCCO",
+          "source": "P:white_stucco_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4f20f2c298-surface-30-colour.jpg",
+          "hash": "4f20f2c2983baedf88e6ae50a796c5bb739efe6b153b5b7d66545e624eec2870",
+          "size": 221663,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m30_c.jpg"
+        },
+        {
+          "filename": "asset-bf920ab3e5-surface-30-normals.jpg",
+          "hash": "bf920ab3e5e23ade11552140575a0931c65f0620b4fb9e1f1e72652e39c2597e",
+          "size": 547179,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m30_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-31",
+      "name": "PLASTER_DIRTY",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/white_plaster_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"White Plaster 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER_DIRTY",
+          "source": "P:white_plaster_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4e2a7a979a-surface-31-colour.jpg",
+          "hash": "4e2a7a979a453ec3be3f083569b2415ce05a5fffc59cd592d446b32d0bf18264",
+          "size": 281188,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m31_c.jpg"
+        },
+        {
+          "filename": "asset-47461d2028-surface-31-normals.jpg",
+          "hash": "47461d2028209f9d9b91402d537666ae8508f1340cc224ca23dd1caf014aff87",
+          "size": 271892,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m31_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-32",
+      "name": "PAINT_PEEL",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/peeling_painted_wall",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Peeling Painted Wall\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PAINT_PEEL",
+          "source": "P:peeling_painted_wall"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3edd7b3dde-surface-32-mask.jpg",
+          "hash": "3edd7b3dde18607ba0dcb5ce5ed64e01520dcfd210db875374539fa0b3df5286",
+          "size": 52103,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m32_a.jpg"
+        },
+        {
+          "filename": "asset-80c507ff6e-surface-32-colour.jpg",
+          "hash": "80c507ff6e628b44aa433e5c3ec6267cba1e7da10ac5c201a42435f83648bb34",
+          "size": 129096,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m32_c.jpg"
+        },
+        {
+          "filename": "asset-8491cb7f28-surface-32-normals.jpg",
+          "hash": "8491cb7f28f07ff1b01f1b388d3fe13a06704b27ae08706232647e136f6ced2e",
+          "size": 294907,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m32_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-33",
+      "name": "PLASTER_PATCH",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/plastered_wall_03",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Plastered Wall 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PLASTER_PATCH",
+          "source": "P:plastered_wall_03"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-eb21735065-surface-33-colour.jpg",
+          "hash": "eb21735065d900908a6cba021e196a2ba059cdbee51d6445fe6efaf564ad732f",
+          "size": 154533,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m33_c.jpg"
+        },
+        {
+          "filename": "asset-41fda97ba5-surface-33-normals.jpg",
+          "hash": "41fda97ba500fa0f3ef06a4086c82361a89c1fdd6d4562909f2abe99c747daa7",
+          "size": 106747,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m33_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-34",
+      "name": "BRICK_RED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/red_brick",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Red Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_RED",
+          "source": "P:red_brick"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fa58ec4cfb-surface-34-colour.jpg",
+          "hash": "fa58ec4cfbb4ce08ff10883c6930f92345676ddb0225494f069ebcaa0c81dcb1",
+          "size": 253919,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m34_c.jpg"
+        },
+        {
+          "filename": "asset-507a3eee90-surface-34-normals.jpg",
+          "hash": "507a3eee90e04fe040405a444bb7ecfdcc319b689cefbdc674c4d7bc1762f722",
+          "size": 412247,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m34_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-35",
+      "name": "BRICK_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_006",
+      "artist": "Jan Burghardt, Poly Haven",
+      "notes": "From the scan \"Brick Wall 006\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_OLD",
+          "source": "P:brick_wall_006"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-323eefddbc-surface-35-colour.jpg",
+          "hash": "323eefddbcddf13d1651eb8a0f0928d07c367996eb622939eb9574d42fee176c",
+          "size": 457176,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m35_c.jpg"
+        },
+        {
+          "filename": "asset-21fa5a354c-surface-35-normals.jpg",
+          "hash": "21fa5a354c5b25497f7483af611d7655f9045ee4648fe0d2f62057b147b82e5b",
+          "size": 452749,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m35_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-36",
+      "name": "BRICK_BROWN",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_07",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Brick Wall 07\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_BROWN",
+          "source": "P:brick_wall_07"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b496f9c92c-surface-36-colour.jpg",
+          "hash": "b496f9c92c6e44dbfda240fe2d3a5ff0431f5c6b249b1ea4ef4e5c1312c93adc",
+          "size": 417501,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m36_c.jpg"
+        },
+        {
+          "filename": "asset-f0e9871604-surface-36-normals.jpg",
+          "hash": "f0e98716045d86b5f731ebc8d036f201a89f4e302c7ded17b98b05119f508d44",
+          "size": 407006,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m36_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-37",
+      "name": "BRICK_DARK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_10",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Brick Wall 10\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_DARK",
+          "source": "P:brick_wall_10"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-15512905fc-surface-37-colour.jpg",
+          "hash": "15512905fc517ca3288e10e218cf7c28b8628b43d4607f58768ec45dcaba5142",
+          "size": 263681,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m37_c.jpg"
+        },
+        {
+          "filename": "asset-b828bd1902-surface-37-normals.jpg",
+          "hash": "b828bd1902c547585f135912da3d332af7acecf7005ba5443ac3db8cbe5a5975",
+          "size": 331438,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m37_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-38",
+      "name": "BRICK_YELLOW",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/yellow_brick",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Yellow Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_YELLOW",
+          "source": "P:yellow_brick"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fc3fcbe002-surface-38-colour.jpg",
+          "hash": "fc3fcbe00247e5be760466b302cbe95a2dc194260f193b23fe84cacc360bdd4a",
+          "size": 502556,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m38_c.jpg"
+        },
+        {
+          "filename": "asset-481bdeba8f-surface-38-normals.jpg",
+          "hash": "481bdeba8f92dd4966c73e0fcf806440d30873e09c6c08c76e6f034ddfd1a829",
+          "size": 542067,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m38_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-39",
+      "name": "BRICK_PAINTED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/painted_brick",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Painted Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_PAINTED",
+          "source": "P:painted_brick"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3508fc552f-surface-39-mask.jpg",
+          "hash": "3508fc552fde060ec1bdef631177f556c20e687039232ee697eb57301cb5b20c",
+          "size": 153506,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m39_a.jpg"
+        },
+        {
+          "filename": "asset-90f933b23e-surface-39-colour.jpg",
+          "hash": "90f933b23ed8e331e61cc0bf78870fb326f93e3111228f48deb61cce31662e1e",
+          "size": 280296,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m39_c.jpg"
+        },
+        {
+          "filename": "asset-b73e14f898-surface-39-normals.jpg",
+          "hash": "b73e14f898849a9db4a888cc8945a9e668e494026a11c156d37978f02a6b1ea0",
+          "size": 477754,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m39_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-40",
+      "name": "BRICK_WHITEWASH",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/whitewashed_brick",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Whitewashed Brick\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_WHITEWASH",
+          "source": "P:whitewashed_brick"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c7d004b7da-surface-40-colour.jpg",
+          "hash": "c7d004b7daecd0449553f91eb65f3c185de023cf9c17d547f2647a7254ca687f",
+          "size": 305257,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m40_c.jpg"
+        },
+        {
+          "filename": "asset-1b741c3407-surface-40-normals.jpg",
+          "hash": "1b741c3407d140187014e57b67f00591e778ffd01d3e54b3434a79700d791b4d",
+          "size": 358225,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m40_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-41",
+      "name": "BRICK_MIXED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/brick_wall_09",
+      "artist": "Rob Tuytel, Matterfield, Poly Haven",
+      "notes": "From the scan \"Brick Wall 09\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRICK_MIXED",
+          "source": "P:brick_wall_09"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-7fefb614d2-surface-41-colour.jpg",
+          "hash": "7fefb614d25a8575e88f30563b7f0106c3f96a2c43abd4daeb81387c62e3f240",
+          "size": 256289,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m41_c.jpg"
+        },
+        {
+          "filename": "asset-649bb3d26a-surface-41-normals.jpg",
+          "hash": "649bb3d26ae7adbc082ea40b71ebea11d33e2498696a3caa5b5cc33368bb421c",
+          "size": 393880,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m41_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-42",
+      "name": "TILE_GLAZED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/long_white_tiles",
+      "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
+      "notes": "From the scan \"Long White Tiles\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TILE_GLAZED",
+          "source": "P:long_white_tiles"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2bc298a695-surface-42-colour.jpg",
+          "hash": "2bc298a695511286ccc8019869b6196b87c6049c6c19d5b4e8d5d621181164be",
+          "size": 216260,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m42_c.jpg"
+        },
+        {
+          "filename": "asset-9927e3640d-surface-42-normals.jpg",
+          "hash": "9927e3640d6756de5235a972c893e1aea61a60d27ba68edd3e65687bec2643c0",
+          "size": 238951,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m42_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-43",
+      "name": "SLATE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/grey_roof_tiles_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Grey Roof Tiles 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SLATE",
+          "source": "P:grey_roof_tiles_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ba3b8f823a-surface-43-colour.jpg",
+          "hash": "ba3b8f823a9bf2410f354ce86b44439778ea93bc86c717de1b36b17d63629bdb",
+          "size": 220199,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m43_c.jpg"
+        },
+        {
+          "filename": "asset-0443efd094-surface-43-normals.jpg",
+          "hash": "0443efd094727150ff7632e00da76d0e391cff613413eb20628afad0e48d8591",
+          "size": 315043,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m43_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-44",
+      "name": "SLATE_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/grey_roof_tiles",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Grey Roof Tiles\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SLATE_OLD",
+          "source": "P:grey_roof_tiles"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d6b407e7a0-surface-44-colour.jpg",
+          "hash": "d6b407e7a0b1a9a862c6dbf5b0587c72b55113c26e1c63d266ff6c0dc7468e63",
+          "size": 335847,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m44_c.jpg"
+        },
+        {
+          "filename": "asset-68373f8fa4-surface-44-normals.jpg",
+          "hash": "68373f8fa4b6df1349b8bc1f661424a4935e06ffee2062537712ff35a592d88c",
+          "size": 289672,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m44_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-45",
+      "name": "ZINC_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Metal063",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Metal063\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ZINC_OLD",
+          "source": "A:Metal063"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e5160ede47-surface-45-colour.jpg",
+          "hash": "e5160ede4746820420fbd3a7043f2ba5674722f2ab90c799322537fcfa6c6672",
+          "size": 237505,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m45_c.jpg"
+        },
+        {
+          "filename": "asset-8b68d1fe3a-surface-45-normals.jpg",
+          "hash": "8b68d1fe3a0276952cd6f56a97de06e223acee1ff73ab2437ec22eb8d906df6f",
+          "size": 141496,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m45_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-46",
+      "name": "TILE_FLAT",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/roof_3",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Roof 3\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TILE_FLAT",
+          "source": "P:roof_3"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3438b3fd3e-surface-46-colour.jpg",
+          "hash": "3438b3fd3e0ca8dbb1d5c73a6f7d1b0b018f483e9cac944c8ec08af69b30be7e",
+          "size": 371806,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m46_c.jpg"
+        },
+        {
+          "filename": "asset-6453220d60-surface-46-normals.jpg",
+          "hash": "6453220d60df5f1ae800517ce7b3ece502552ac01f2d800ee39d90745ec5f003",
+          "size": 318759,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m46_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-47",
+      "name": "TILE_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/roof_07",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Roof 07\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TILE_OLD",
+          "source": "P:roof_07"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-425ceb81ef-surface-47-colour.jpg",
+          "hash": "425ceb81ef7b636fc33ab51d65ae9159f2a301074b9fec4c84805da09adc0e91",
+          "size": 341795,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m47_c.jpg"
+        },
+        {
+          "filename": "asset-14e1583e0e-surface-47-normals.jpg",
+          "hash": "14e1583e0e695d46375a2ddef1a3f13fbdc5bd1a53c588932a46b576acca98bf",
+          "size": 348599,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m47_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-48",
+      "name": "TILE_RED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/clay_roof_tiles_03",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Clay Roof Tiles 03\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TILE_RED",
+          "source": "P:clay_roof_tiles_03"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-29f35506ef-surface-48-colour.jpg",
+          "hash": "29f35506efcf52abda4b959c69bd2011db2c7ea7e24803ec3873d473bd047df7",
+          "size": 368194,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m48_c.jpg"
+        },
+        {
+          "filename": "asset-0b76ef2411-surface-48-normals.jpg",
+          "hash": "0b76ef241182ad8e02461a51758f821774d1bb05fa4480ed863b907625a09556",
+          "size": 370271,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m48_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-49",
+      "name": "TILE_ROUND",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/roof_09",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Roof 09\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TILE_ROUND",
+          "source": "P:roof_09"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4bdbbcf1d2-surface-49-colour.jpg",
+          "hash": "4bdbbcf1d2e3a968f60e93688119203908a2ea95bd05350c46f0d6ad93447437",
+          "size": 310048,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m49_c.jpg"
+        },
+        {
+          "filename": "asset-8b0657015d-surface-49-normals.jpg",
+          "hash": "8b0657015d48b062f59b5f90fc2d572d9ccc41945feb5d9f19e86de6c3dea7e7",
+          "size": 304278,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m49_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-50",
+      "name": "ROOF_GRAVEL",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/tarred_gravel",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Tarred Gravel\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ROOF_GRAVEL",
+          "source": "P:tarred_gravel"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-188e1279d3-surface-50-colour.jpg",
+          "hash": "188e1279d325ebfe0338447996987220290583b239c89cc2f040b033ccaa8841",
+          "size": 232593,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m50_c.jpg"
+        },
+        {
+          "filename": "asset-c0ca6a7aa2-surface-50-normals.jpg",
+          "hash": "c0ca6a7aa2eec005aa087543c317c89a1731e9446b45b5f385653c4a40260858",
+          "size": 414968,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m50_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-51",
+      "name": "WOOD_FLAKE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/green_rough_planks",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Green Rough Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_FLAKE",
+          "source": "P:green_rough_planks"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3ec4d0705a-surface-51-mask.jpg",
+          "hash": "3ec4d0705a86565323bfe81d0a73b6d63dbe53fae68788c9ed94a4ee565c452b",
+          "size": 142425,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m51_a.jpg"
+        },
+        {
+          "filename": "asset-daccc12deb-surface-51-colour.jpg",
+          "hash": "daccc12deb897816f09e1d2518c693c099613a775bf50d98dcb99d437aaeae7a",
+          "size": 368153,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m51_c.jpg"
+        },
+        {
+          "filename": "asset-22e064f633-surface-51-normals.jpg",
+          "hash": "22e064f633d870a23c75dc42ba779e3546fd9242e3abe38ca58f060e3053dbb3",
+          "size": 244106,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m51_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-52",
+      "name": "WOOD_FLAKE2",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/blue_painted_planks",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Blue Painted Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_FLAKE2",
+          "source": "P:blue_painted_planks"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c3fd71b8ad-surface-52-mask.jpg",
+          "hash": "c3fd71b8ad118d176c39cfa6490672107d723ac95161e22a5e0cf6a69ef90716",
+          "size": 169347,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m52_a.jpg"
+        },
+        {
+          "filename": "asset-05e00c9ff2-surface-52-colour.jpg",
+          "hash": "05e00c9ff2cb010417e4813f7a9abb4a7e71999949c4d603e306d07f69ccbb96",
+          "size": 374303,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m52_c.jpg"
+        },
+        {
+          "filename": "asset-491532d519-surface-52-normals.jpg",
+          "hash": "491532d519ceca94464d946f3c3a125c15b70dcd25f19d3e1f4b498fcdb35fdc",
+          "size": 341540,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m52_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-53",
+      "name": "WOOD_DARK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/wood_table_001",
+      "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
+      "notes": "From the scan \"Wood Table 001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_DARK",
+          "source": "P:wood_table_001"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5d7898f9c6-surface-53-colour.jpg",
+          "hash": "5d7898f9c6a2444dad1114b382b271efcb9e821ea6d0f76bb1ff7384fb31bc04",
+          "size": 262066,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m53_c.jpg"
+        },
+        {
+          "filename": "asset-bd8ef418eb-surface-53-normals.jpg",
+          "hash": "bd8ef418eb1df843bdd8a04d7a826ba01fcb3dd9952afea3ee5ca272cdd004b0",
+          "size": 194493,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m53_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-54",
+      "name": "WOOD_OAK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/oak_veneer_01",
+      "artist": "Jenelle van Heerden, Poly Haven",
+      "notes": "From the scan \"Oak Veneer 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_OAK",
+          "source": "P:oak_veneer_01"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ed140c42e9-surface-54-colour.jpg",
+          "hash": "ed140c42e9ea80d8495f907386c6d3fba3a7f5c140b7d9385451c78f9837c3f2",
+          "size": 212760,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m54_c.jpg"
+        },
+        {
+          "filename": "asset-8c700cb46e-surface-54-normals.jpg",
+          "hash": "8c700cb46e515db98daec609aad5e8bd01869f554650b91023d8b41b6406607c",
+          "size": 287396,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m54_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-55",
+      "name": "WOOD_GREY",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/weathered_planks",
+      "artist": "Dario Barresi, Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Weathered Planks\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "WOOD_GREY",
+          "source": "P:weathered_planks"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b7761c8681-surface-55-colour.jpg",
+          "hash": "b7761c868104a9ee0e6719a8fccd2d6723fd478a57b2aef060b9d01ee40197a4",
+          "size": 186460,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m55_c.jpg"
+        },
+        {
+          "filename": "asset-c702b27229-surface-55-normals.jpg",
+          "hash": "c702b27229fcc1125bc4265ca6bbd72ee5ffcdceaa467215e00ecee3e383e45d",
+          "size": 180317,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m55_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-56",
+      "name": "CLAPBOARD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/WoodSiding009",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"WoodSiding009\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CLAPBOARD",
+          "source": "A:WoodSiding009"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-14f4f85ab9-surface-56-colour.jpg",
+          "hash": "14f4f85ab9e4ce299a6d7b1e329a0f8009f879c9b7cf2ceb4e1a8f1af60628b7",
+          "size": 178939,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m56_c.jpg"
+        },
+        {
+          "filename": "asset-8c86af2483-surface-56-normals.jpg",
+          "hash": "8c86af2483cba4542f64440893833e57f1c96ffc2534fc5ba22f2f54ceee043a",
+          "size": 243446,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m56_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-57",
+      "name": "CLAPBOARD_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/weathered_plank_siding",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Weathered Plank Siding\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CLAPBOARD_OLD",
+          "source": "P:weathered_plank_siding"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-98da3cdef5-surface-57-colour.jpg",
+          "hash": "98da3cdef5ba99ae2bd0cfb05207f181fbf7a027b2136bacef9076112e6a7c24",
+          "size": 162083,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m57_c.jpg"
+        },
+        {
+          "filename": "asset-6f540d60f2-surface-57-normals.jpg",
+          "hash": "6f540d60f213d1f19c6663c848350bd0d899ed447a7d675ed7d694330b197c0d",
+          "size": 198024,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m57_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-58",
+      "name": "SHINGLE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/roof_slates_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Roof Slates 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SHINGLE",
+          "source": "P:roof_slates_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-334a064996-surface-58-colour.jpg",
+          "hash": "334a064996ed7ef306a19f3c7b1abddade74c37c7976044aae18d21b1a43b528",
+          "size": 311101,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m58_c.jpg"
+        },
+        {
+          "filename": "asset-f2971ee543-surface-58-normals.jpg",
+          "hash": "f2971ee5434f9ae4df361da926dbf73f2364d263f74e959a8c7db77b63d3ec3d",
+          "size": 440886,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m58_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-59",
+      "name": "METAL_PAINT",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/blue_metal_plate",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Blue Metal Plate\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "METAL_PAINT",
+          "source": "P:blue_metal_plate"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-482d26ee43-surface-59-colour.jpg",
+          "hash": "482d26ee43cc8a9183b45b943379137a98c1fae5367a5dc77bb293ff26c68767",
+          "size": 88429,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m59_c.jpg"
+        },
+        {
+          "filename": "asset-52dba75b96-surface-59-normals.jpg",
+          "hash": "52dba75b960a4ffbaaeacbdd3e3757de09e2b31b9515b14bc19b5e6ebcae1a56",
+          "size": 80403,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m59_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-60",
+      "name": "METAL_FLAKE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/PaintedMetal006",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"PaintedMetal006\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "METAL_FLAKE",
+          "source": "A:PaintedMetal006"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8b44702faf-surface-60-mask.jpg",
+          "hash": "8b44702faf09ac070f88939ea30a1017fcce9262d44f7a13d8a4d61bfbe30454",
+          "size": 184967,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "mask"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m60_a.jpg"
+        },
+        {
+          "filename": "asset-d5d99153d9-surface-60-colour.jpg",
+          "hash": "d5d99153d92610ee8282cef75c4a63248ae44e3c9a8633e4f929fc6635c713d9",
+          "size": 397227,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m60_c.jpg"
+        },
+        {
+          "filename": "asset-85c53327d7-surface-60-normals.jpg",
+          "hash": "85c53327d77fd2820549421316429bfd87cd124fb98af3872da678f216cba947",
+          "size": 477246,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m60_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-61",
+      "name": "RUST",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/rust_coarse_01",
+      "artist": "Dimitrios Savva, Rico Cilliers, Poly Haven",
+      "notes": "From the scan \"Rust Coarse 01\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "RUST",
+          "source": "P:rust_coarse_01"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-522231cb9d-surface-61-colour.jpg",
+          "hash": "522231cb9dc57168929d54d56c9e200ec5093cb5735d7346c09423df9a18e50b",
+          "size": 284002,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m61_c.jpg"
+        },
+        {
+          "filename": "asset-192faadd40-surface-61-normals.jpg",
+          "hash": "192faadd403842fe9a8e8cc3f1d3e3ec69bfa82efe2a39f066815ba683c033f4",
+          "size": 250098,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m61_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-62",
+      "name": "IRON",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/metal_plate_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Metal Plate 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "IRON",
+          "source": "P:metal_plate_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d79059c6b5-surface-62-colour.jpg",
+          "hash": "d79059c6b563c01dc229c216dcde6e29526fdcf956a3e0ed5a6f41b950393ac3",
+          "size": 177711,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m62_c.jpg"
+        },
+        {
+          "filename": "asset-034daa919e-surface-62-normals.jpg",
+          "hash": "034daa919ef61159bb984253b7286f4e83f876b8de3d8d1bd53346439a7ec2ae",
+          "size": 293485,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m62_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-63",
+      "name": "BRONZE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/rusty_metal_sheet",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Rusty Metal Sheet\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BRONZE",
+          "source": "P:rusty_metal_sheet"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c4419f0771-surface-63-colour.jpg",
+          "hash": "c4419f077186542c393c4f3ed5f0b5773a8dde5926c7a70e6efdaed27d55025f",
+          "size": 270592,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m63_c.jpg"
+        },
+        {
+          "filename": "asset-90e8720912-surface-63-normals.jpg",
+          "hash": "90e87209124207e2baaf8be716732ee1899e7d3277b8d159c5f76a38e1f3375e",
+          "size": 147737,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m63_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-64",
+      "name": "SHUTTER",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/painted_metal_shutter",
+      "artist": "Dario Barresi, Rico Cilliers, Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Painted Metal Shutter\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SHUTTER",
+          "source": "P:painted_metal_shutter"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-7ec25b3f86-surface-64-colour.jpg",
+          "hash": "7ec25b3f86ab062cdb9bd339ee49b71a8081c80d9828a3617f18d490a7d0c7f9",
+          "size": 188899,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m64_c.jpg"
+        },
+        {
+          "filename": "asset-7de035b344-surface-64-normals.jpg",
+          "hash": "7de035b344447acab4d19f72cdc3a95fa5152242787fcb424d81c050c530aac2",
+          "size": 298600,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m64_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-65",
+      "name": "CORRUGATED",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/corrugated_iron_02",
+      "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
+      "notes": "From the scan \"Corrugated Iron 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CORRUGATED",
+          "source": "P:corrugated_iron_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2ef7b600dc-surface-65-colour.jpg",
+          "hash": "2ef7b600dc4fdbc9dd032139745464ddb655b50b0fc4fe62feb72b52ea4ab5a3",
+          "size": 171578,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m65_c.jpg"
+        },
+        {
+          "filename": "asset-3e53b76c44-surface-65-normals.jpg",
+          "hash": "3e53b76c44d81c50bdf3914db05c5dd814c2c8c95a3723a65948bed585283f56",
+          "size": 268476,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m65_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-66",
+      "name": "CONC_BOARD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/concrete_layers",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Concrete Layers\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CONC_BOARD",
+          "source": "P:concrete_layers"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d3d4d50106-surface-66-colour.jpg",
+          "hash": "d3d4d50106202abab1240d47177b153c2b8df6a87e9d4dbdd141cc6f35585a9b",
+          "size": 208487,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m66_c.jpg"
+        },
+        {
+          "filename": "asset-6bc6f624ef-surface-66-normals.jpg",
+          "hash": "6bc6f624ef433a38ecf5062c5de022a8cf9fc821d67f7385bddb50253fd9b082",
+          "size": 307430,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m66_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-67",
+      "name": "CONC_STAIN",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/dirty_concrete",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Dirty Concrete\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CONC_STAIN",
+          "source": "P:dirty_concrete"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ee22594fb2-surface-67-colour.jpg",
+          "hash": "ee22594fb2e38dfa83359ce69c0604aa6cc9ad9f19c1426758657ecd22a62ad5",
+          "size": 358651,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m67_c.jpg"
+        },
+        {
+          "filename": "asset-af39d2fb36-surface-67-normals.jpg",
+          "hash": "af39d2fb36b58a879d2e70d424e1671dd0f819c3733bfaf5a570be5bc75dd40a",
+          "size": 512888,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m67_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-68",
+      "name": "CONC_OLD",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/concrete_floor_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Concrete Floor 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CONC_OLD",
+          "source": "P:concrete_floor_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-39f019fb2e-surface-68-colour.jpg",
+          "hash": "39f019fb2e93234a788cf1f7b7d322c088ac3de3020bfcfb70da904a5fb89d65",
+          "size": 488583,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m68_c.jpg"
+        },
+        {
+          "filename": "asset-2898b0f35e-surface-68-normals.jpg",
+          "hash": "2898b0f35eb22a4871fcd7014f78331cd16e816f3c06ac0ec3921711fb3df65d",
+          "size": 269258,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m68_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-69",
+      "name": "CONC_FORM",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/concrete_wall_009",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Concrete Wall 009\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "CONC_FORM",
+          "source": "P:concrete_wall_009"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f2bb6f97eb-surface-69-colour.jpg",
+          "hash": "f2bb6f97eb42a8093d4fb2d4f6ee790c2e064e4927303c6cd475b63855e1ae7e",
+          "size": 183068,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m69_c.jpg"
+        },
+        {
+          "filename": "asset-42342fb6b4-surface-69-normals.jpg",
+          "hash": "42342fb6b4af8f5e7da39105c328748992e4490d1a37e7202cc866a97109524e",
+          "size": 216804,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m69_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-70",
+      "name": "TERRAZZO",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Terrazzo019M",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Terrazzo019M\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "TERRAZZO",
+          "source": "A:Terrazzo019M"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-36f65579de-surface-70-colour.jpg",
+          "hash": "36f65579ded4204c66e19f27845c2ee4fcb0a4a6b126c12586e6dc2119745979",
+          "size": 261993,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m70_c.jpg"
+        },
+        {
+          "filename": "asset-1ecfcb4d7d-surface-70-normals.jpg",
+          "hash": "1ecfcb4d7dadc042b22b1479bcf2d387234b3649b1e09a5bde8aacd68afdf553",
+          "size": 84876,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m70_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-71",
+      "name": "ASPHALT_COARSE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/worn_asphalt",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Worn Asphalt\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ASPHALT_COARSE",
+          "source": "P:worn_asphalt"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9122b87943-surface-71-colour.jpg",
+          "hash": "9122b879437614b29185d6f532be4407bb810a9d766bfc91ec58d680c7ad8c7b",
+          "size": 278301,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m71_c.jpg"
+        },
+        {
+          "filename": "asset-888a770f7b-surface-71-normals.jpg",
+          "hash": "888a770f7b874ca88bfffda04ed0cbcf17f677ba4dc48dfdeae7949cefe9523f",
+          "size": 806086,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m71_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-72",
+      "name": "ASPHALT_CRACK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/asphalt_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Asphalt 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ASPHALT_CRACK",
+          "source": "P:asphalt_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c3a5234b1b-surface-72-colour.jpg",
+          "hash": "c3a5234b1bc794acc78152ac4ed94e5cacdd3717bd8834dcce85f81ffc65c03e",
+          "size": 461714,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m72_c.jpg"
+        },
+        {
+          "filename": "asset-d0c8cae9d6-surface-72-normals.jpg",
+          "hash": "d0c8cae9d6d029e60df29f11753776b0fc52e219770e2dd5b3d1079879cd7444",
+          "size": 672460,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m72_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-73",
+      "name": "ASPHALT_FINE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/clean_asphalt",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Clean Asphalt\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ASPHALT_FINE",
+          "source": "P:clean_asphalt"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-13910b9068-surface-73-colour.jpg",
+          "hash": "13910b906855b59067682ac951305b6ce4c627168444f8090e422fea24792856",
+          "size": 222669,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m73_c.jpg"
+        },
+        {
+          "filename": "asset-7bbfb72088-surface-73-normals.jpg",
+          "hash": "7bbfb720882a2271fb4eea390869aad3b9c22f8b20035d38193404f3627363fa",
+          "size": 226000,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m73_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-74",
+      "name": "ASPHALT_PATCH",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/asphalt_04",
+      "artist": "Jenelle van Heerden, Sergej Majboroda, Poly Haven",
+      "notes": "From the scan \"Asphalt 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "ASPHALT_PATCH",
+          "source": "P:asphalt_04"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-14ffa4c922-surface-74-colour.jpg",
+          "hash": "14ffa4c922f1b5bc6f48710cdd08d1fe0951b83f1d4cf1878f522e197a076162",
+          "size": 353337,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m74_c.jpg"
+        },
+        {
+          "filename": "asset-b56642f176-surface-74-normals.jpg",
+          "hash": "b56642f176b8d5f9db81e70e1185bdd1a1d8f16663cca8f60e8e9bfabc7c3f19",
+          "size": 345569,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m74_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-75",
+      "name": "FOOT_BITUMEN",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Asphalt030",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Asphalt030\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "FOOT_BITUMEN",
+          "source": "A:Asphalt030"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-05bb5d5303-surface-75-colour.jpg",
+          "hash": "05bb5d5303a2e0f1413ad021ec6bff477ca4241bd9bad5c5cb92256c1f1b094e",
+          "size": 499506,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m75_c.jpg"
+        },
+        {
+          "filename": "asset-857c5827e4-surface-75-normals.jpg",
+          "hash": "857c5827e468cd7678ddb589aadbd08408154cfe738d366b9b2041aa0d71bfab",
+          "size": 693862,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m75_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-76",
+      "name": "PAVE_CONC",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/garage_floor",
+      "artist": "Jenelle van Heerden, Poly Haven",
+      "notes": "From the scan \"Garage Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PAVE_CONC",
+          "source": "P:garage_floor"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2506c6b99c-surface-76-colour.jpg",
+          "hash": "2506c6b99c60156c9fba9d93d917ed0434f7f0dd57a955500cf1db7ab523a375",
+          "size": 187126,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m76_c.jpg"
+        },
+        {
+          "filename": "asset-5cc38805a3-surface-76-normals.jpg",
+          "hash": "5cc38805a392456dc7b92f239d2af2731fd692f2e1f0fce23d6fbf11faca1711",
+          "size": 136415,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m76_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-77",
+      "name": "PAVE_STONE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/stone_floor",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Stone Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "PAVE_STONE",
+          "source": "P:stone_floor"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-7fb2f6dbf3-surface-77-colour.jpg",
+          "hash": "7fb2f6dbf36e0cde421b9832ab7f7ac8dd2e8dccd2529d2922a922e00e8b4ab2",
+          "size": 329805,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m77_c.jpg"
+        },
+        {
+          "filename": "asset-e5f9fca5a1-surface-77-normals.jpg",
+          "hash": "e5f9fca5a1464b9dd7a458a8e2575da1235552d8c8e1527936760c73cae3fd37",
+          "size": 426479,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m77_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-78",
+      "name": "SAND_PARK",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/sandy_gravel",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Sandy Gravel\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SAND_PARK",
+          "source": "P:sandy_gravel"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0f3174d4fc-surface-78-colour.jpg",
+          "hash": "0f3174d4fc0756dfb0c23fe3974e2e3a46ebd6a62a5f9419b34dfdca9873d7b6",
+          "size": 262811,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m78_c.jpg"
+        },
+        {
+          "filename": "asset-17efd3b096-surface-78-normals.jpg",
+          "hash": "17efd3b096e24180389a210f3d91b2f82910fe4299181c596170772953e4c9ec",
+          "size": 489979,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m78_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-79",
+      "name": "SAND_WARM",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/stadium_limestone_gravel_floor",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Stadium Limestone Gravel Floor\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SAND_WARM",
+          "source": "P:stadium_limestone_gravel_floor"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5a07bc0487-surface-79-colour.jpg",
+          "hash": "5a07bc04877aec2ca77a4152933f8af7152bb9e80f6e3e095553adff37f0e712",
+          "size": 328354,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m79_c.jpg"
+        },
+        {
+          "filename": "asset-25ce5c1713-surface-79-normals.jpg",
+          "hash": "25ce5c17139c7adfd2e98628f9752b486d9f0c860cd99b2ecc6bf30f13bcb695",
+          "size": 614488,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m79_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-80",
+      "name": "GRAVEL",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/gravel_floor_02",
+      "artist": "Jenelle van Heerden, Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Gravel Floor 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "GRAVEL",
+          "source": "P:gravel_floor_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4673b696f3-surface-80-colour.jpg",
+          "hash": "4673b696f32368abb6d83c85e50e0d74ef826779feb06585c1666490871cc0ee",
+          "size": 548216,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m80_c.jpg"
+        },
+        {
+          "filename": "asset-c8a3414310-surface-80-normals.jpg",
+          "hash": "c8a34143101aedfdb7fc23d768610a94f71724c1b3fa0df964efacf971416714",
+          "size": 861201,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m80_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-81",
+      "name": "SOIL",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/brown_mud_02",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Brown Mud 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "SOIL",
+          "source": "P:brown_mud_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0488b669c2-surface-81-colour.jpg",
+          "hash": "0488b669c25331ee4a2c87c61ed5e270dfb0fd13803b894e66eea042ac988659",
+          "size": 290119,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m81_c.jpg"
+        },
+        {
+          "filename": "asset-3253edd3a0-surface-81-normals.jpg",
+          "hash": "3253edd3a05750833d58bff468c5e4166d9efb8617a1907c67dee1c5810bb970",
+          "size": 772449,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m81_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-82",
+      "name": "MULCH",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/wood_chips",
+      "artist": "eye-candy.xyz, Poly Haven",
+      "notes": "From the scan \"Wood Chips\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "MULCH",
+          "source": "P:wood_chips"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a5bb4b33b8-surface-82-colour.jpg",
+          "hash": "a5bb4b33b8805488432d48383f5d23779beb3d93bb19eebbd551a88c1d5fcd76",
+          "size": 493700,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m82_c.jpg"
+        },
+        {
+          "filename": "asset-5359f02e5b-surface-82-normals.jpg",
+          "hash": "5359f02e5bb4e96ecbcc441a00f4e6597854d672b394a6fbfe252ab25ed8a327",
+          "size": 770602,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m82_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-83",
+      "name": "LEAVES",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/forest_leaves_04",
+      "artist": "Rob Tuytel, Poly Haven",
+      "notes": "From the scan \"Forest Leaves 04\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LEAVES",
+          "source": "P:forest_leaves_04"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0c987ce728-surface-83-colour.jpg",
+          "hash": "0c987ce728b09956ba8d92e61328d455e45944e73b9ed12b03f88c84ca02897d",
+          "size": 487841,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m83_c.jpg"
+        },
+        {
+          "filename": "asset-1dbf1df3e1-surface-83-normals.jpg",
+          "hash": "1dbf1df3e1992788ab63729689dbebb416d57d139a9547494c41226681252e6c",
+          "size": 875068,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m83_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-84",
+      "name": "LEAVES_DRY",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/dry_decay_leaves",
+      "artist": "Amal Kumar, Poly Haven",
+      "notes": "From the scan \"Dry Decay Leaves\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "LEAVES_DRY",
+          "source": "P:dry_decay_leaves"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-93253a4280-surface-84-colour.jpg",
+          "hash": "93253a4280cf1609bd8444f923a7adaf2ef9836528498cc42ffba650046b68b7",
+          "size": 252199,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m84_c.jpg"
+        },
+        {
+          "filename": "asset-e7cab738cc-surface-84-normals.jpg",
+          "hash": "e7cab738cc26f4a5873164d993470af56116777b6f5b657ba0a7fd83a0fb0046",
+          "size": 459979,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m84_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-85",
+      "name": "GRASS",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/leafy_grass",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Leafy Grass\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "GRASS",
+          "source": "P:leafy_grass"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ad90a9f185-surface-85-colour.jpg",
+          "hash": "ad90a9f1850b6cb71dab25c812eb2ef4bee2a4a6102f52a52e39020694e2e85a",
+          "size": 516772,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m85_c.jpg"
+        },
+        {
+          "filename": "asset-7638f0214e-surface-85-normals.jpg",
+          "hash": "7638f0214efc2656a43d7dbdae3440e7cd48550f76885be806cf647f61ac93e9",
+          "size": 778975,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m85_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-86",
+      "name": "MOSS",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://ambientcg.com/a/Moss001",
+      "artist": "Lennart Demes, ambientCG",
+      "notes": "From the scan \"Moss001\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "MOSS",
+          "source": "A:Moss001"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ad87e64961-surface-86-colour.jpg",
+          "hash": "ad87e64961de18a11fd6fe169f9f5b7857967ab38e57d4f16f3123f91012ef65",
+          "size": 629196,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m86_c.jpg"
+        },
+        {
+          "filename": "asset-f43cb208f2-surface-86-normals.jpg",
+          "hash": "f43cb208f2350d08a87f66ceba60aabd9deebbed5c22a2800e5fc5ef62f79a5e",
+          "size": 1037325,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m86_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-87",
+      "name": "BARK_PLANE",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/japanese_sycamore",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Japanese Sycamore\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK_PLANE",
+          "source": "P:japanese_sycamore"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2623ec15e5-surface-87-colour.jpg",
+          "hash": "2623ec15e5bcfbacaaf748059f493531f69f6a9c939cb38ab9da78e22f554dcb",
+          "size": 289812,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m87_c.jpg"
+        },
+        {
+          "filename": "asset-031aaedaea-surface-87-normals.jpg",
+          "hash": "031aaedaea87818ddc4b0f9cafbd50c84fc739ebac240cc5f59c0e3240a39c7b",
+          "size": 259486,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m87_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-88",
+      "name": "BARK_FURROW",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/bark_willow_02",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Bark Willow 02\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK_FURROW",
+          "source": "P:bark_willow_02"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e442352185-surface-88-colour.jpg",
+          "hash": "e44235218506cbb250b6b06aa14251d60f91c0af955221e6317a298a0a14eeea",
+          "size": 398492,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m88_c.jpg"
+        },
+        {
+          "filename": "asset-f258037416-surface-88-normals.jpg",
+          "hash": "f2580374161f0703cedcc44ad3cb533b7d12452be0ad8e0a4555027a35fc5933",
+          "size": 677304,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m88_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-89",
+      "name": "BARK_LIME",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/trident_maple_bark",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Trident Maple Bark\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK_LIME",
+          "source": "P:trident_maple_bark"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-31caa18d7e-surface-89-colour.jpg",
+          "hash": "31caa18d7eca1043a4de5b3807578edcb57ae5f6a0cba989032f633b2883282b",
+          "size": 250938,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m89_c.jpg"
+        },
+        {
+          "filename": "asset-dc6e4a056a-surface-89-normals.jpg",
+          "hash": "dc6e4a056aba3118a1d0759223804b8e53b9235afc1ce4e913c4b02da482b859",
+          "size": 477213,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m89_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-90",
+      "name": "BARK_PALM",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/palm_bark",
+      "artist": "Charlotte Baglioni, Poly Haven",
+      "notes": "From the scan \"Palm Bark\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK_PALM",
+          "source": "P:palm_bark"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0a9524745f-surface-90-colour.jpg",
+          "hash": "0a9524745f6820dfaba3452efdd2a9043e632af3145aa2f5bf8e490668751756",
+          "size": 227669,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m90_c.jpg"
+        },
+        {
+          "filename": "asset-b7be6e3d94-surface-90-normals.jpg",
+          "hash": "b7be6e3d9432d185e315b3de865f73e8894d0329b7fc35621b550affeb4430d6",
+          "size": 619074,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m90_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "surface-91",
+      "name": "BARK_GUM",
+      "creationDate": "2026-12-23",
+      "downloadDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/a/bark_bluegum",
+      "artist": "Dimitrios Savva, Poly Haven",
+      "notes": "From the scan \"Bark Blue gum\", 1K, fetched 23 December 2026; the scan itself was not kept. Changed: evened out, some made neutral, packed.",
+      "generator": {
+        "script": "port/tools/materials-bake.py",
+        "hash": "802f61cd2b6ab70ec5330d33bc8c628f9675952f8787e3334483673bb35acf84",
+        "params": {
+          "layer": "BARK_GUM",
+          "source": "P:bark_bluegum"
+        }
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-73965032ec-surface-91-colour.jpg",
+          "hash": "73965032ec61ca04db21470fabd49291971810624f9a51aae0f445bd23c1fd51",
+          "size": 314892,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m91_c.jpg"
+        },
+        {
+          "filename": "asset-896ae24c72-surface-91-normals.jpg",
+          "hash": "896ae24c7212306f0ec4a3d7aba46c8c83af6b6ef3dd39fc95920836ae8f0311",
+          "size": 499475,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/lib/m91_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-8",
+      "name": "Painted surface 8",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fda8d6498c-painted-8-colour.jpg",
+          "hash": "fda8d6498cf95e38dc020163f93919f070196316178c66de37463f4ef6cc5af0",
+          "size": 144222,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m8_c.jpg"
+        },
+        {
+          "filename": "asset-5a89990096-painted-8-normals.jpg",
+          "hash": "5a899900968cc48f0a7c87be72dfcdcf1383c0fb4bbcb605320e052f08b12f36",
+          "size": 289164,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m8_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-9",
+      "name": "Painted surface 9",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-045f02f7ae-painted-9-colour.jpg",
+          "hash": "045f02f7ae00b2aaabf55ad3b3d6f38cad003bde5370b46109eca1cd753f53d4",
+          "size": 139650,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m9_c.jpg"
+        },
+        {
+          "filename": "asset-a5b0db2423-painted-9-normals.jpg",
+          "hash": "a5b0db24238fef40a759b5df31622501e05bf48c16bd5d051ad3f34d1a0b48ba",
+          "size": 212650,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m9_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-10",
+      "name": "Painted surface 10",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1fc40ee052-painted-10-colour.jpg",
+          "hash": "1fc40ee052c3f9fe302a29d80f7aa7c5796a246c023619e14d3989a2fc64f5c3",
+          "size": 141436,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m10_c.jpg"
+        },
+        {
+          "filename": "asset-96bb6f375d-painted-10-normals.jpg",
+          "hash": "96bb6f375dbb5f176bcb4a528d2b28ec89f527de358b2315f83d0f568b37f835",
+          "size": 191339,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m10_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-11",
+      "name": "Painted surface 11",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e8e07deb00-painted-11-colour.jpg",
+          "hash": "e8e07deb005eaca5f345ffb8ac253e80e51321d97ac5ab2a3707b838eae87bf0",
+          "size": 108989,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m11_c.jpg"
+        },
+        {
+          "filename": "asset-526ad4ede8-painted-11-normals.jpg",
+          "hash": "526ad4ede80f28abe6ad7c3e1f8943edd95f3ad330927fa0ad11abd9a492a0f3",
+          "size": 142419,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m11_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-12",
+      "name": "Painted surface 12",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a79e1d22cd-painted-12-colour.jpg",
+          "hash": "a79e1d22cd7008af35928f858af8340718553b3f1566274c96a3f6d3c8331581",
+          "size": 106552,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m12_c.jpg"
+        },
+        {
+          "filename": "asset-d9b52cc166-painted-12-normals.jpg",
+          "hash": "d9b52cc16665104756c074ecd46dfc6a64144df6a4a83e0a4d76fafbf6468231",
+          "size": 128430,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m12_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-13",
+      "name": "Painted surface 13",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-350c9bf883-painted-13-colour.jpg",
+          "hash": "350c9bf883cd52366942d176c42a666b1d0bb4bd2c446256ffa0ea50ea1b0df9",
+          "size": 100375,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m13_c.jpg"
+        },
+        {
+          "filename": "asset-a71aeecb36-painted-13-normals.jpg",
+          "hash": "a71aeecb3675a2673cb6311be00427e700ce213f4522cace6a83dd4a0ec7c300",
+          "size": 153909,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m13_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-14",
+      "name": "Painted surface 14",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2891ba6153-painted-14-colour.jpg",
+          "hash": "2891ba615362858687232d0c1b1d85928ee334d4ff626635f1aaab1335f8f1b1",
+          "size": 97633,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m14_c.jpg"
+        },
+        {
+          "filename": "asset-66f970be36-painted-14-normals.jpg",
+          "hash": "66f970be3694b46d349de726cd6e4774b132d311064adaa1c0dea8364e04f406",
+          "size": 121454,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m14_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "painted-15",
+      "name": "Painted surface 15",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-CityEngine",
+      "notes": "Computed, no picture behind it.",
+      "generator": {
+        "script": "port/tools/lawn-bake.py or port/tools/louvre-bake.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ccc8047d2f-painted-15-colour.jpg",
+          "hash": "ccc8047d2f7376de70658d22daa5d23ec2d56f8f29548786c6448e109cbc22ed",
+          "size": 88751,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m15_c.jpg"
+        },
+        {
+          "filename": "asset-9c69399d84-painted-15-normals.jpg",
+          "hash": "9c69399d84b76d983edf278f6799413749b54c7888d0a1b175fc3fedaec84319",
+          "size": 111618,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "public/traced/m15_n.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

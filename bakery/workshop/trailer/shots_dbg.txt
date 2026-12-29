@@ -1,0 +1,6 @@
+# name|city|from|to|time|weather|camera (az0,az1,dist0,dist1,up0,up1,aim,ahead,fov or first / chase)|skip|seconds
+powell|san-francisco|37.7955,-122.4100|37.7862,-122.4080|day|clear|14,-16,8,8,2.4,2.8,1.6,8,60|6|8|cable
+powell2|san-francisco|37.7862,-122.4080|37.7955,-122.4100|dusk|clear|16,-10,8,8,2.2,2.8,1.8,8,60|6|8|cable
+hyde|san-francisco|37.7950,-122.4181|37.8065,-122.4205|day|clear|14,-10,8,9,2.8,3.4,1.2,10,58|6|8|cable
+truck|san-francisco|37.7920,-122.4140|37.7935,-122.3980|day|clear|-12,14,8,8,2.4,2.8,1.8,9,60|5|8|truck
+truck2|san-francisco|37.7990,-122.4180|37.7925,-122.3990|day|clear|14,-12,8,8,2.4,2.8,1.8,9,60|5|8|truck

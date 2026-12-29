@@ -1,0 +1,81 @@
+# id | FLUX wish (covers 640x832; n_* newspapers 832x576)
+hebdo1|Portrait of an ordinary woman of 50 in a dark blazer, grey studio background, serious look, half length
+hebdo2|A power line and wind turbines at orange dawn, dramatic wide sky
+hebdo3|Portrait of an ordinary grey haired man of 60 in a plain jacket at a window, soft light
+hebdo4|Rooftops of Paris with zinc roofs and chimney pots under heavy clouds
+hebdo5|An empty classroom with wooden desks, morning light
+hebdo6|A crowd with umbrellas crossing a wide street seen from above
+mode1|An ordinary woman of 35 in a long camel coat and scarf walking past a pale stone wall, fashion photo, full length
+mode2|A woman of 40 in a red wool turtleneck, plain cream background, half length fashion portrait
+mode3|A man of 40 in a navy suit and round glasses on a stone stair, fashion photo
+mode4|A woman of 60 with short white hair in a green trench coat, plain pink background
+mode5|A woman of 30 in a yellow raincoat and hat, blue studio background
+mode6|Leather handbag, silk scarf and shoes arranged on a beige background, still life
+auto1|A generic red sports coupe without badges on a mountain road at sunset, low angle
+auto2|A generic small blue electric car without badges in a studio, three quarter front view
+auto3|A generic old cream coloured 1950s car without badges on a tree lined country road
+auto4|A generic green off road car without badges splashing through mud
+auto5|A motorcyclist with a closed helmet leaning into a bend on a generic orange motorcycle without badges
+velo1|A racing cyclist in a plain yellow jersey climbing a mountain hairpin road
+velo2|A group of road cyclists in plain coloured jerseys in a field of sunflowers
+velo3|A steel touring bicycle with leather bags leaning on a stone wall by a river
+velo4|A mountain biker in helmet jumping on a forest trail
+cuis1|A golden tarte tatin on a rustic table seen from above
+cuis2|A bowl of vegetable soup with bread on a dark table
+cuis3|Roast chicken with potatoes and herbs in an iron dish
+cuis4|Chocolate cake with raspberries on a white plate, pale pink background
+cuis5|A plate of colourful grilled vegetables, bright yellow background
+cuis6|Cheese board with grapes and a glass of red wine
+voy1|White village above a blue sea with bougainvillea
+voy2|A wooden boat on a turquoise lagoon, palm trees
+voy3|Red desert dunes with a line of camels at evening
+voy4|A lonely lighthouse on a rocky coast in a storm, Brittany
+voy5|A snowy mountain village at blue hour with lit windows
+voy6|A lantern lit old street in an Asian town in the rain
+jard1|A garden path between lavender and roses in full bloom
+jard2|Ripe tomatoes in a wicker basket in a kitchen garden
+jard3|Close view of a big pink dahlia
+jard4|A greenhouse full of green plants and terracotta pots
+sci1|A spiral galaxy, deep black space, blue and orange
+sci2|A human brain drawn as glowing blue threads on black
+sci3|A dinosaur skeleton in dramatic light on dark background
+sci4|The planet Mars half in shadow, black background
+sci5|A volcano erupting at night with lava streams
+hist1|A knight in armour on horseback, old oil painting style
+hist2|An Egyptian golden mask of an invented pharaoh on a dark blue background
+hist3|A sailing warship in a storm, old oil painting style
+hist4|A Roman aqueduct in evening light
+hist5|A steam locomotive in a 1900 station with steam, sepia photo
+deco1|A bright living room with a green velvet sofa and plants
+deco2|A country kitchen with blue cupboards and copper pans
+deco3|A small attic bedroom with white beams and linen
+deco4|A wooden house with big windows among pine trees
+enf1|Cute cartoon fox and hedgehog reading a book under a mushroom, bright children's book illustration
+enf2|Cute cartoon rocket with a smiling cat astronaut, bright children's illustration
+enf3|A funny cartoon octopus playing drums, bright children's illustration
+bd1|Comic book art, a detective in a hat in a rainy city alley, bold ink lines and flat colours
+bd2|Comic book art, a woman explorer with a lamp in a jungle temple, bold ink lines, flat colours
+bd3|Comic book art, a giant friendly robot above a small town, bold ink lines, flat colours
+bd4|Black and white manga art, a swordsman in a long coat on a cliff in the wind
+sport1|A rugby player in a plain blue jersey running with the ball in the rain
+sport2|A football player in a plain red jersey kicking a ball, stadium lights
+sport3|A tennis player in white serving on a clay court
+mus1|A double bass player on a dark stage in warm light
+mus2|An electric guitar without brand on a red background
+nat1|A grey wolf looking at the camera in snow
+nat2|A kingfisher on a branch with green background
+nat3|A sleeping ginger cat on a blue cushion
+nat4|A happy brown and white dog running on a beach
+mer1|A sailing boat with white sails heeling on dark blue sea
+photo1|Misty lake with a single tree, black and white fine art photo
+rail1|A small regional train crossing a high stone viaduct in the mountains
+sante1|A woman of 45 in a plain blue tracksuit stretching in a park, morning
+sante2|Lemons, honey, ginger and a cup of tea on a white table
+n_1|News photo, a mayor of a small town, ordinary man of 55, speaking to farmers beside tractors
+n_2|News photo, people with umbrellas waiting at a tram stop in the rain
+n_3|News photo, a flooded country road with a small boat
+n_4|News photo, runners at the start of a city marathon seen from above
+n_5|News photo, a fishing harbour in the morning with boats and gulls
+n_6|News photo, workers in helmets in front of a bridge under construction
+n_7|News photo, a football goalkeeper in plain jersey diving for the ball
+n_8|News photo, an old theatre facade with scaffolding

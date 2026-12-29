@@ -1,0 +1,19 @@
+{
+  "name": "style3d-outfits",
+  "what": "The 38 outfits the people wear, as downloaded from Sketchfab, and the list of the first ones with their addresses.",
+  "maker": "Style3D CG (Style3D Meta)",
+  "license": "CC-BY-4.0",
+  "credit": "Outfits by Style3D CG, CC BY 4.0",
+  "url": "https://sketchfab.com/Style3DMeta",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-22": {
+      "accessed": "2026-12-22",
+      "tree": "2306040744f14c0f9a91d3d8c13e08d8601f297edb3b598e6b8bcdda69820589",
+      "files": 39,
+      "bytes": 1262396255,
+      "note": "Each file names its own licence and address (glTF asset.extras). The list is port/build/outfits.txt, made from dressed.inc."
+    }
+  },
+  "use": "2026-12-22"
+}

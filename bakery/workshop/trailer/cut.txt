@@ -1,0 +1,14 @@
+# order|shot|first second used|beats in short and vertical (0: not there)|small line|title|splash y/n|crop w,x,y (shares; wide) |the same (tall)
+1|gg2|0.5|6|San Francisco|Golden Gate Bridge|y
+2|eiffel|1.0|4|Paris|Champ de Mars|y
+3|powell2|7.3/5.3|4|San Francisco|Powell Street|y|0.74,0,0.26|0.72,0,0.28
+4|latin|0.2|4|Paris|Latin Quarter|n||0.75,0.12,0.25
+5|lombard|2.4|4|San Francisco|Lombard Street|y
+6|troca2|3.0|4|Paris|Pont d'Iéna|y
+7|tunnel|6.2|4|San Francisco|Stockton Tunnel|n
+8|kiosk3|2.4|4/0|Paris|Grands Boulevards|n|0.64,0.34,0.28
+8b|germain|0.6|0/4|Paris|Boulevard Saint-Germain|y
+9|gg|1.5|4|San Francisco|Golden Gate Bridge|n
+10|martyrs|0.5|4|Paris|Rue des Martyrs|y
+11|calfly|1.0|4|San Francisco|California Street|y
+12|eiffel2|2.0|4|Paris|Champ de Mars|n

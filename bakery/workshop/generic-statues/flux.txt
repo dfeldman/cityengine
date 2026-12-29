@@ -1,0 +1,82 @@
+38 pictures, 38 to make
+gs-man-coat_100  19.9 s
+gs-man-coat_107  6.3 s
+gs-man-cloak_100  14.5 s
+gs-man-cloak_107  6.2 s
+gs-man-orator_100  6.0 s
+gs-man-orator_107  5.0 s
+gs-man-officer_100  8.7 s
+gs-man-officer_107  16.5 s
+a game waits for the card: a short stop
+FAILED gs-man-modern_100 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 780.74 MiB
+Requested               : 512.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 35.69 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 17179869
+FAILED gs-man-modern_107 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 522.86 MiB
+Requested               : 512.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 50.56 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 17179869
+FAILED gs-man-seated_100 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 259.72 MiB
+Requested               : 243.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 179.75 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 1717986
+FAILED gs-man-seated_107 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 265.34 MiB
+Requested               : 243.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 153.44 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 1717986
+FAILED gs-woman-draped_100 VRAM grow failed: 777912320 bytes
+
+FAILED gs-woman-draped_107 VRAM grow failed: 777912320 bytes
+
+FAILED gs-woman-republic_100 VRAM grow failed: 777912320 bytes
+
+FAILED gs-woman-republic_107 VRAM grow failed: 777912320 bytes
+
+FAILED gs-woman-modern_100 VRAM grow failed: 777912320 bytes
+
+FAILED gs-woman-modern_107 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 259.72 MiB
+Requested               : 243.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 164.25 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 1717986
+FAILED gs-equestrian_100 Allocation on device 0 would exceed allowed memory. (out of memory)
+Currently allocated     : 259.72 MiB
+Requested               : 243.00 MiB
+Device limit            : 7.66 GiB
+Free (according to CUDA): 139.06 MiB
+PyTorch limit (set by user-supplied memory fraction)
+                        : 1717986
+gs-equestrian_107  50.2 s
+gs-soldier_100  10.9 s
+gs-soldier_107  28.2 s
+gs-saint-staff_100  10.6 s
+gs-saint-staff_107  22.2 s
+gs-mother-child_100  10.7 s
+gs-mother-child_107  28.3 s
+gs-group-two_100  7.9 s
+gs-group-two_107  23.9 s
+gs-child-hoop_100  11.2 s
+gs-child-hoop_107  18.0 s
+gs-bust-beard_100  7.1 s
+gs-bust-beard_107  14.7 s
+gs-bust-moustache_100  6.2 s
+gs-bust-moustache_107  16.3 s
+gs-bust-old_100  5.3 s
+gs-bust-old_107  18.2 s
+gs-bust-woman_100  6.2 s
+gs-bust-woman_107  15.1 s
+27 made in 561 s, 11 failed: gs-man-modern_100 gs-man-modern_107 gs-man-seated_100 gs-man-seated_107 gs-woman-draped_100 gs-woman-draped_107 gs-woman-republic_100 gs-woman-republic_107 gs-woman-modern_100 gs-woman-modern_107 gs-equestrian_100

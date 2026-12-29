@@ -1,0 +1,4 @@
+cd "$(dirname "$0")/../../.." || exit 1
+ssh ml1.internal 'cd /scratch/bh; BL=$(ls -d ~/apps/blender-4*/blender | tail -1); CUDA_VISIBLE_DEVICES= nice -n 15 $BL -b -t 6 -P painted.py -- rock-mossy-1:0.9:700 rock-mossy-2:0.6:600 rock-mossy-3:1.3:700 rockgroup-1:1.0:900 crate-apples:0.3:900 crate-oranges:0.3:900 crate-lemons:0.3:900 crate-tomatoes:0.3:900 crate-cabbages:0.3:900 crate-artichokes:0.35:900 flowers-tulips:0.6:1100 flowers-roses:0.6:1100 flowers-hydrangea:0.6:1100 flowers-bucket:0.6:1100 pot-glaze-china:0.55:800 sack-potatoes:0.6:800 2>&1 | grep -c "^PAINTED"' &
+python3 build/live/props/fit.py $(grep -v '^#' build/live/props/set.txt) --dry > build/live/props/fit.txt 2>&1; tail -3 build/live/props/fit.txt | cut -c1-300
+wait; mkdir -p build/live/props/out; rsync -a ml1.internal:/scratch/bh/out/ --include='part-*/' --include='*.glb' --exclude='*' build/live/props/out/; ls build/live/props/out | wc -l; du -sh build/live/props/out

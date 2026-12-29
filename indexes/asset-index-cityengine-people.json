@@ -1,0 +1,2949 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-people",
+  "description": "The people of the streets: 80 dressed bodies with their motion, and the pictures of skin and clothes",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "people",
+    "license": "CC-BY-4.0",
+    "attribution": "Outfits by Style3D CG, motion from 100STYLE (Mason, Starke and Komura, 2022), bodies and shoes by the MakeHuman community, CC BY 4.0. All names: port/assets/credits/credits.html",
+    "type": "3d",
+    "subtype": "avatar"
+  },
+  "assets": [
+    {
+      "id": "cast",
+      "name": "The cast: bodies, three levels each, and motion clips",
+      "creationDate": "2026-12-23",
+      "notes": "Cannot be made again: the recipe is not whole. Changed: fitted to other bodies, simplified, mended, recoloured. Some parts are CC0.",
+      "assetFiles": [
+        {
+          "filename": "asset-9cc65f0069-cast.bin",
+          "hash": "9cc65f00698e6b6fcd23774f9797b2afc344d637aa0dbec5ba99b265fc93b723",
+          "size": 15969452,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/people/cast.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-0",
+      "name": "Person 0, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-a286b9d7e1-person-0-colour.jpg",
+          "hash": "a286b9d7e104d248c6745390e9860d4f2080b08dc12613525f4ea1931fd48e65",
+          "size": 85398,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p0_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-10",
+      "name": "Person 10, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-86dd0e5d34-person-10-colour.jpg",
+          "hash": "86dd0e5d3456209f1ab2ae65dbef91543bb7fe5d17788e078d46db30135ffe90",
+          "size": 26434,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p10_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-11",
+      "name": "Person 11, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-304a578991-person-11-colour.jpg",
+          "hash": "304a5789912d895c4d74efe8193dbbd0a23760231a205b87d513d83d9852f86f",
+          "size": 128582,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p11_c.jpg"
+        },
+        {
+          "filename": "asset-8ce5d755cb-person-11-alpha.jpg",
+          "hash": "8ce5d755cb5e5135e70dd3695c2af05bfa6ed98938d78c6a117a77a8df069fd3",
+          "size": 99863,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p11_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-12",
+      "name": "Person 12, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-f3919c4c43-person-12-colour.jpg",
+          "hash": "f3919c4c43248f8fa101f011182ccb0e71a3c26cf99cfd95df80eb54cc1b342a",
+          "size": 122879,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p12_c.jpg"
+        },
+        {
+          "filename": "asset-c997e48578-person-12-alpha.jpg",
+          "hash": "c997e485785ff6d0f59b1205364b431dafcc5da25fa30812145f9b05f6d960e6",
+          "size": 91100,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p12_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-13",
+      "name": "Person 13, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-48908752d4-person-13-colour.jpg",
+          "hash": "48908752d47460159dcfc11959c80717fa88517804498a521e98f2dbf83c3e6b",
+          "size": 68698,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p13_c.jpg"
+        },
+        {
+          "filename": "asset-4caf3d51d5-person-13-alpha.jpg",
+          "hash": "4caf3d51d505e99eb9db679a48d2b69d934eeeb6fda59d89f703145afcf7dc15",
+          "size": 80888,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p13_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-14",
+      "name": "Person 14, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-d0112fd398-person-14-colour.jpg",
+          "hash": "d0112fd398605ea625a7dfcab344878f1c757b0ee3aeb9f0af4144c8b5fc34f4",
+          "size": 84507,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p14_c.jpg"
+        },
+        {
+          "filename": "asset-665f0a2b51-person-14-alpha.jpg",
+          "hash": "665f0a2b5149a660e0ac8b2696cf6bc9e831627b315d4c6ce6ee6629f83e2944",
+          "size": 64310,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p14_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-15",
+      "name": "Person 15, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-c8b682eec4-person-15-colour.jpg",
+          "hash": "c8b682eec49b43ca6f4cca431d761046c1add0b2db89e434aabd9973ebe6543e",
+          "size": 105299,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p15_c.jpg"
+        },
+        {
+          "filename": "asset-468f8f3686-person-15-alpha.jpg",
+          "hash": "468f8f368680c804b5ea6931578ce8d85bb0650c11161415ae50c49e1acafe70",
+          "size": 77841,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p15_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-16",
+      "name": "Person 16, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-1fb4390313-person-16-colour.jpg",
+          "hash": "1fb43903139e26050e1f5688c5ef117c9d548823d4772fc78432d06d4c5146df",
+          "size": 75587,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p16_c.jpg"
+        },
+        {
+          "filename": "asset-1680549410-person-16-alpha.jpg",
+          "hash": "1680549410a349dbb817aa6892118c6b9d3937765a3aa6c3519bfaf5d86e9961",
+          "size": 83876,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p16_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-17",
+      "name": "Person 17, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-4ac367d91d-person-17-colour.jpg",
+          "hash": "4ac367d91d34022a60e3fca35e396303e5e823a8337424901c135665cf930f4b",
+          "size": 68262,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p17_c.jpg"
+        },
+        {
+          "filename": "asset-9d1867caad-person-17-alpha.jpg",
+          "hash": "9d1867caadad932545bff5802fb43ded1aca5c0072fc386896841c82e279f940",
+          "size": 68645,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p17_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-18",
+      "name": "Person 18, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-bfe8f81b6d-person-18-colour.jpg",
+          "hash": "bfe8f81b6d2c527e6743f0f4c642992b0baa98b391318a1ba508be9e3abbe87b",
+          "size": 192710,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p18_c.jpg"
+        },
+        {
+          "filename": "asset-31744b5f63-person-18-alpha.jpg",
+          "hash": "31744b5f63c4409ed14780181685448d7e45289ca6e3558e09c23d781c322fc6",
+          "size": 272171,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p18_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-19",
+      "name": "Person 19, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-77493f0db4-person-19-colour.jpg",
+          "hash": "77493f0db4f351e546e749f8e6ffe94f752b13333c634494afecbc9e9e68c23b",
+          "size": 44885,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p19_c.jpg"
+        },
+        {
+          "filename": "asset-04bf97e17d-person-19-alpha.jpg",
+          "hash": "04bf97e17de82fb695301617943d3ef05701935d5a03cfa1626b5379572c0d51",
+          "size": 55331,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p19_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-1",
+      "name": "Person 1, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-ce831f1f6e-person-1-colour.jpg",
+          "hash": "ce831f1f6ef72e3ede7fdc03356573ea8b09d5ca032d0f2fc15aca479e6bab4d",
+          "size": 82616,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p1_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-20",
+      "name": "Person 20, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-73d670d119-person-20-colour.jpg",
+          "hash": "73d670d11937bc83d98b591524ed25a18b2f8691ce35a69515d8927e9cc6d32b",
+          "size": 199775,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p20_c.jpg"
+        },
+        {
+          "filename": "asset-1a5e569c4c-person-20-alpha.jpg",
+          "hash": "1a5e569c4c7c67bbf7adfef7cf6a1392ad64105dd75114e686261aa4c8ca67c1",
+          "size": 214994,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p20_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-21",
+      "name": "Person 21, pictures",
+      "creationDate": "2026-12-22",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-42dc6b2f55-person-21-colour.jpg",
+          "hash": "42dc6b2f557162d5a2aee2b33b2d7400afbcc1fd228d373290d1223c5bbd4f92",
+          "size": 123641,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p21_c.jpg"
+        },
+        {
+          "filename": "asset-81de3cf64a-person-21-alpha.jpg",
+          "hash": "81de3cf64aa56039133b60476ea4ccbb91aec20960ed89844f3fd7baaccf84c2",
+          "size": 49321,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p21_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-22",
+      "name": "Person 22, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-e955a3f396-person-22-colour.jpg",
+          "hash": "e955a3f396c8355bd9aab2dc7131ab5915b11d1ebdeea61deff3c802e4c550ff",
+          "size": 106699,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p22_c.jpg"
+        },
+        {
+          "filename": "asset-82aa07a142-person-22-alpha.jpg",
+          "hash": "82aa07a1421677ae331cd0d8585155f01a3cdfdb43e3a57cdb434029d517b96a",
+          "size": 76576,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p22_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-23",
+      "name": "Person 23, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-71886b913c-person-23-colour.jpg",
+          "hash": "71886b913c73104d669dafd46d4ff1caca30c6c1fd8bfcb558c06e3e707016ff",
+          "size": 144772,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p23_c.jpg"
+        },
+        {
+          "filename": "asset-87e37d5c91-person-23-alpha.jpg",
+          "hash": "87e37d5c91fe9a906b08e1c72a7cca42beaf260c8ff12aa51b9a0ce0ab7c8fe5",
+          "size": 65129,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p23_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-24",
+      "name": "Person 24, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-f754e65ff1-person-24-colour.jpg",
+          "hash": "f754e65ff15c5d598e8087bab2a5b2deb4c463b0cb380b767e2866293407bac3",
+          "size": 121087,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p24_c.jpg"
+        },
+        {
+          "filename": "asset-24076f4b2a-person-24-alpha.jpg",
+          "hash": "24076f4b2a4747219db2f021596533822d15da83f74b63fbeb82cafff0ab9817",
+          "size": 93627,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p24_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-25",
+      "name": "Person 25, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-9351f37ad2-person-25-colour.jpg",
+          "hash": "9351f37ad29475a178fe0aa931b736d86175a3c6ee1c79d7e1ea0bc7ec835aa4",
+          "size": 53784,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p25_c.jpg"
+        },
+        {
+          "filename": "asset-a5f6897ade-person-25-alpha.jpg",
+          "hash": "a5f6897ade31e5e113394a9f206eaf5be7fc4abb64269ce132e3cc76bfe17c14",
+          "size": 50157,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p25_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-26",
+      "name": "Person 26, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-7e5e506111-person-26-colour.jpg",
+          "hash": "7e5e506111742d71b5b91fc46164ee8f384dc465c70a35173c75a71c2d101934",
+          "size": 109716,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p26_c.jpg"
+        },
+        {
+          "filename": "asset-c68055d373-person-26-alpha.jpg",
+          "hash": "c68055d373e4dffdc59e3b83ae9f708354b3f740c624b2f772cd58f813c233c7",
+          "size": 72841,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p26_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-27",
+      "name": "Person 27, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-a97b581289-person-27-colour.jpg",
+          "hash": "a97b581289e8f87de5c0900d0f53b3a707808a009cdea571b9b37192b9f2fd59",
+          "size": 75340,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p27_c.jpg"
+        },
+        {
+          "filename": "asset-78091ad3be-person-27-alpha.jpg",
+          "hash": "78091ad3be8d08963b9956facbb510999e5d3bde5656f135d9cc96fd8133d317",
+          "size": 54959,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p27_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-28",
+      "name": "Person 28, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-879d3398f8-person-28-colour.jpg",
+          "hash": "879d3398f89194fb6e5a090dd47bd238b7ea19db5ddb910920c7b36c9c835057",
+          "size": 149535,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p28_c.jpg"
+        },
+        {
+          "filename": "asset-41ab417815-person-28-alpha.jpg",
+          "hash": "41ab417815bb1c869e7b2478b8c0324408099acbd22ff31ccb6fd7ffdd2affa5",
+          "size": 84723,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p28_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-29",
+      "name": "Person 29, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-17157955e4-person-29-colour.jpg",
+          "hash": "17157955e4b6d8c6b1a812fc809c1442cb49115f6bb8c4f6dab2ac47059b7f2e",
+          "size": 83900,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p29_c.jpg"
+        },
+        {
+          "filename": "asset-595e668504-person-29-alpha.jpg",
+          "hash": "595e6685046fabdbdd71293d2516ae49cfe18ecc886149d71136d253216df85b",
+          "size": 64817,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p29_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-2",
+      "name": "Person 2, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-6ab2b19507-person-2-colour.jpg",
+          "hash": "6ab2b195073460bb2b9ba311ef501186691c04cefee99daf2716bf9fe9eb19c0",
+          "size": 90589,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p2_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-30",
+      "name": "Person 30, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-71f65b69aa-person-30-colour.jpg",
+          "hash": "71f65b69aa98ef9f223e6772ffd6c1b9055c1cc252be7d6a062dd36ad8290dd6",
+          "size": 76105,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p30_c.jpg"
+        },
+        {
+          "filename": "asset-100a5434ab-person-30-alpha.jpg",
+          "hash": "100a5434ab9bf23a9c65793ac239890b608f03f114546551226696d7c12bdcc7",
+          "size": 29361,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p30_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-31",
+      "name": "Person 31, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-ea64d620ad-person-31-colour.jpg",
+          "hash": "ea64d620ad5bec0add150e272fc644c680096cba39a952cb46e2b23841f3e0b0",
+          "size": 94082,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p31_c.jpg"
+        },
+        {
+          "filename": "asset-514a800123-person-31-alpha.jpg",
+          "hash": "514a800123a92d42a9d38ed0819a96fd7cbdac4b587f14d598a636dbef278463",
+          "size": 76082,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p31_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-32",
+      "name": "Person 32, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-268199cfd8-person-32-colour.jpg",
+          "hash": "268199cfd8e9bf303f3db1bcb0408c9b1df3520be20a3fb482cafc415e84e10b",
+          "size": 62579,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p32_c.jpg"
+        },
+        {
+          "filename": "asset-296641a7c7-person-32-alpha.jpg",
+          "hash": "296641a7c7f6a1806e8deba16860330ad65f230eca17376f8eb516bda37d5a6c",
+          "size": 51664,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p32_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-33",
+      "name": "Person 33, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-52df8b9342-person-33-colour.jpg",
+          "hash": "52df8b9342b7e87b33a3b8ffea1c0ee6ced2db6d77d2f81622d6ea08fc5cc6f0",
+          "size": 69132,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p33_c.jpg"
+        },
+        {
+          "filename": "asset-a26f1969a0-person-33-alpha.jpg",
+          "hash": "a26f1969a040034907235ce90f53e7e0f00faf44638d3845a413d394b837b42d",
+          "size": 58612,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p33_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-34",
+      "name": "Person 34, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-549c9d6f7d-person-34-colour.jpg",
+          "hash": "549c9d6f7d43e3e66be99a2416e1dd6c091893545a9db2d81810dd44cde1bf20",
+          "size": 82995,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p34_c.jpg"
+        },
+        {
+          "filename": "asset-f92ba7e989-person-34-alpha.jpg",
+          "hash": "f92ba7e989ec7ac0a3fb52f3dc7a256ac025b2ac48072d633d6820b1fa37f058",
+          "size": 67186,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p34_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-35",
+      "name": "Person 35, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-d55f634de4-person-35-colour.jpg",
+          "hash": "d55f634de48a1c22482ec369451a541ed971a7d6e0efffeb3cce0395a5bd2fd9",
+          "size": 226259,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p35_c.jpg"
+        },
+        {
+          "filename": "asset-a9bdb0aacd-person-35-alpha.jpg",
+          "hash": "a9bdb0aacd609e69456afb868a8a3451a97a693f184d3690422bff984136f315",
+          "size": 221012,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p35_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-36",
+      "name": "Person 36, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-6223d4ed2e-person-36-colour.jpg",
+          "hash": "6223d4ed2ecc4a0ff17a0931de2a765eeeca91925b4e5adb723a5f062edb3171",
+          "size": 155365,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p36_c.jpg"
+        },
+        {
+          "filename": "asset-5fc2b2bd0f-person-36-alpha.jpg",
+          "hash": "5fc2b2bd0fb5a2de413747f488fee75717d5c47703ec2da1c2c77d5c36b2a026",
+          "size": 156974,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p36_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-37",
+      "name": "Person 37, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-dce8854052-person-37-colour.jpg",
+          "hash": "dce8854052e3ed380eaed7ed7709366630b480844fddb2e1d3541da97967d80c",
+          "size": 55666,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p37_c.jpg"
+        },
+        {
+          "filename": "asset-903d993e71-person-37-alpha.jpg",
+          "hash": "903d993e71259230b9a38875aaed902448e6ebb1a24494959fae0b2abc39579a",
+          "size": 50570,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p37_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-38",
+      "name": "Person 38, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-e1302e6661-person-38-colour.jpg",
+          "hash": "e1302e6661b6fe1865797aec0e71496c1623587fbefa95a3fcfd4109f0014c17",
+          "size": 178373,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p38_c.jpg"
+        },
+        {
+          "filename": "asset-8a03d71dd0-person-38-alpha.jpg",
+          "hash": "8a03d71dd06b3bf5628d491e6efcbc37b85988e67952cf0cbb6ab3fd090d71c1",
+          "size": 207773,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p38_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-39",
+      "name": "Person 39, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-911ee1946f-person-39-colour.jpg",
+          "hash": "911ee1946f812fb7a445f1f6534e54bdef1d58c2f33e223c051ee84dce294c76",
+          "size": 67896,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p39_c.jpg"
+        },
+        {
+          "filename": "asset-e78495ceb8-person-39-alpha.jpg",
+          "hash": "e78495ceb864e36d11f3138b61b86e101367fc803c741178ea26e72536cb6f44",
+          "size": 52026,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p39_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-3",
+      "name": "Person 3, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-51b9d87789-person-3-colour.jpg",
+          "hash": "51b9d8778944c618e52c20f0a7978e3f78571ef2decd079197ad6d48b6e91ee5",
+          "size": 87187,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p3_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-40",
+      "name": "Person 40, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-dfdc1020a7-person-40-colour.jpg",
+          "hash": "dfdc1020a72e63587ed3ff89467dfbd98c30c4d832879d46efcd2807fb649bcd",
+          "size": 81335,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p40_c.jpg"
+        },
+        {
+          "filename": "asset-68f5d21a3f-person-40-alpha.jpg",
+          "hash": "68f5d21a3f0f45c5af64a5c8fb21a882942fc18cca458c845567d336ba0ff4c1",
+          "size": 59231,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p40_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-41",
+      "name": "Person 41, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-8770e9e0e5-person-41-colour.jpg",
+          "hash": "8770e9e0e5e39b3c24b4dc02b648ce6c4adac616b56e45c5f88b21373d9ad874",
+          "size": 142812,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p41_c.jpg"
+        },
+        {
+          "filename": "asset-a05f9b9ab6-person-41-alpha.jpg",
+          "hash": "a05f9b9ab64609e4e5c6e268c173f871677f0b599491647ef42e3f0c31ca7966",
+          "size": 150712,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p41_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-42",
+      "name": "Person 42, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-51535b29b0-person-42-colour.jpg",
+          "hash": "51535b29b0eb6ba9c1b0f068658fd96d4de5ae76170be79d5cc5362c92b5247f",
+          "size": 73808,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p42_c.jpg"
+        },
+        {
+          "filename": "asset-ed42a50eff-person-42-alpha.jpg",
+          "hash": "ed42a50effc32efffc3ed368f3a467dd998bed87c426122e8a23e6fbb208c9fb",
+          "size": 86460,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p42_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-43",
+      "name": "Person 43, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-07ee458627-person-43-colour.jpg",
+          "hash": "07ee458627a21f5adaf31b554860139e1c1a951703d51c18d4e61d376408b5fd",
+          "size": 96066,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p43_c.jpg"
+        },
+        {
+          "filename": "asset-bb44d4876c-person-43-alpha.jpg",
+          "hash": "bb44d4876c9da53bc800f431324ed949c30f301b165ddd084b3db38b861379c0",
+          "size": 79648,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p43_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-44",
+      "name": "Person 44, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-5b872a6835-person-44-colour.jpg",
+          "hash": "5b872a683515025daefba767c0aa357b1508166f83be8c82fd7d1d657a2ab8ea",
+          "size": 146812,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p44_c.jpg"
+        },
+        {
+          "filename": "asset-28f35231bd-person-44-alpha.jpg",
+          "hash": "28f35231bd4c960d18b5ea448478ce4667efdb25e03a4fdb0258c2975dba1798",
+          "size": 128629,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p44_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-45",
+      "name": "Person 45, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-d22936b73c-person-45-colour.jpg",
+          "hash": "d22936b73c116307b11b3b0590f79ad9a70781ce4cc7b402fb65e510c6025ae1",
+          "size": 126273,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p45_c.jpg"
+        },
+        {
+          "filename": "asset-d2c501c600-person-45-alpha.jpg",
+          "hash": "d2c501c600fc0f2f93388a78f9d3189b0813efa19d0ea0135221ab7f36b6bbb8",
+          "size": 72853,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p45_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-46",
+      "name": "Person 46, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-e9b68c5fce-person-46-colour.jpg",
+          "hash": "e9b68c5fcec70af10e60f306d319519f5fd34b68a1c321494fd215eb2ec5faf3",
+          "size": 113811,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p46_c.jpg"
+        },
+        {
+          "filename": "asset-f53cb3e1ae-person-46-alpha.jpg",
+          "hash": "f53cb3e1ae48624270620171ffd5bebca8edfe6f02515cee5329f9d14fdeb7cc",
+          "size": 87008,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p46_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-47",
+      "name": "Person 47, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-91c933b47e-person-47-colour.jpg",
+          "hash": "91c933b47e65043158a14fe2d98671e573b7d12e0d843fbe0c859c9cbce0dd3c",
+          "size": 96625,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p47_c.jpg"
+        },
+        {
+          "filename": "asset-77163fb2c8-person-47-alpha.jpg",
+          "hash": "77163fb2c89b8a83bd466c299850d34960033f05da48d21c17f3efe88dcd70fa",
+          "size": 111956,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p47_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-48",
+      "name": "Person 48, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-afe851d9f8-person-48-colour.jpg",
+          "hash": "afe851d9f88ea2a4eee1a0f3225c30070774cd1b054684411aff5148d91298dc",
+          "size": 123375,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p48_c.jpg"
+        },
+        {
+          "filename": "asset-3fec25f0ed-person-48-alpha.jpg",
+          "hash": "3fec25f0edc5623a329eb3136441eb6005f0092a039ced0e9420c7230814b0cf",
+          "size": 147499,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p48_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-49",
+      "name": "Person 49, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-91ba1125e5-person-49-colour.jpg",
+          "hash": "91ba1125e5a20347233a14fdf5f1434bc4c5284572b5f30225c94391db874f04",
+          "size": 144075,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p49_c.jpg"
+        },
+        {
+          "filename": "asset-20a2f40adf-person-49-alpha.jpg",
+          "hash": "20a2f40adf074216a119d8403552f1082a996a2d4dfe9c6c1c188856e8df4add",
+          "size": 69263,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p49_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-4",
+      "name": "Person 4, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-244a691436-person-4-colour.jpg",
+          "hash": "244a6914363c21e32f63924e08927fb9616976128e3560b40597d4d59aa79140",
+          "size": 62291,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p4_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-50",
+      "name": "Person 50, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-51e32b9b96-person-50-colour.jpg",
+          "hash": "51e32b9b962714c3ca6ee545a91958c8ab3bad8cade4bd457c834078b30c0735",
+          "size": 116082,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p50_c.jpg"
+        },
+        {
+          "filename": "asset-4a703b21b8-person-50-alpha.jpg",
+          "hash": "4a703b21b8d849166abdc9f551d43de2bcda5eac6b24ab030c56b644ae2f7330",
+          "size": 113756,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p50_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-51",
+      "name": "Person 51, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-c1744ee259-person-51-colour.jpg",
+          "hash": "c1744ee2590ee07af3d3da9ea158ae7db45f1ac95fbf6f0de8ff76184325bbae",
+          "size": 167445,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p51_c.jpg"
+        },
+        {
+          "filename": "asset-438d24c773-person-51-alpha.jpg",
+          "hash": "438d24c773340c8faae929b3faddb4cb543fe77a20348d6799dbfe420c27bace",
+          "size": 182990,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p51_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-52",
+      "name": "Person 52, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-5f08fd945e-person-52-colour.jpg",
+          "hash": "5f08fd945e09ba04e3598c37c36c5f0622662490a10bb5cf722da863d0a04cfa",
+          "size": 156126,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p52_c.jpg"
+        },
+        {
+          "filename": "asset-545393d893-person-52-alpha.jpg",
+          "hash": "545393d8936dfde160a5566ee50967f4b7b020e56c9c35cd3a549de70aac4277",
+          "size": 125949,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p52_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-53",
+      "name": "Person 53, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-deb8a982c7-person-53-colour.jpg",
+          "hash": "deb8a982c7a226325b71c74bacf0989c37323a500d85aa7c02aacb55b7177943",
+          "size": 102916,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p53_c.jpg"
+        },
+        {
+          "filename": "asset-85fc87929b-person-53-alpha.jpg",
+          "hash": "85fc87929b541bcf59ec0f33fb9f23146c6d706109b45b19583654ed42c4d9f5",
+          "size": 86928,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p53_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-54",
+      "name": "Person 54, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-318ea3d720-person-54-colour.jpg",
+          "hash": "318ea3d720b79dcf1af4a3c0c5a332ff7e7700f2feb10cc6154a66e5347dc8f1",
+          "size": 100974,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p54_c.jpg"
+        },
+        {
+          "filename": "asset-26296084b1-person-54-alpha.jpg",
+          "hash": "26296084b1ad374d650771b2904a695079c2a97dd366fcc78368293cd991a0f8",
+          "size": 87227,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p54_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-55",
+      "name": "Person 55, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-4ea227db7b-person-55-colour.jpg",
+          "hash": "4ea227db7b41d491db034d9a04da5e3dca2fa15d6396352e60cdbb97b97f63c1",
+          "size": 185643,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p55_c.jpg"
+        },
+        {
+          "filename": "asset-2328dad225-person-55-alpha.jpg",
+          "hash": "2328dad2256b584ee967a845a2a4ece3a15ede4f6c9ad39757daae17e1ade7dd",
+          "size": 63505,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p55_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-56",
+      "name": "Person 56, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-e5cd189036-person-56-colour.jpg",
+          "hash": "e5cd189036c4032bcc3a2de2877c21a17dbebb9155f7d3a9f96aefa128c84d79",
+          "size": 107764,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p56_c.jpg"
+        },
+        {
+          "filename": "asset-9eaa8445b7-person-56-alpha.jpg",
+          "hash": "9eaa8445b7da8afcb56eac59bc5b4db6a61f945bc3d1e3e63cac82f402746672",
+          "size": 138788,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p56_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-57",
+      "name": "Person 57, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-d4aac953b8-person-57-colour.jpg",
+          "hash": "d4aac953b8c51a170189f47cfb36d353cf8c837d3464b33892647122de49a7d9",
+          "size": 74467,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p57_c.jpg"
+        },
+        {
+          "filename": "asset-65188dc7b3-person-57-alpha.jpg",
+          "hash": "65188dc7b38d482713da6912df52142ec41a22b7848157c4946816c315479dfe",
+          "size": 127537,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p57_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-58",
+      "name": "Person 58, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-37f5241e5a-person-58-colour.jpg",
+          "hash": "37f5241e5a68a05a82e3b446260b54c2a8755a6de3c0e0dcb1380129a070b29c",
+          "size": 63113,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p58_c.jpg"
+        },
+        {
+          "filename": "asset-d026fc7c38-person-58-alpha.jpg",
+          "hash": "d026fc7c38d3fdb0e3df169016f4683548bd24ff284d9a52e740c739362d8bf5",
+          "size": 93044,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p58_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-59",
+      "name": "Person 59, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-cdcf36480f-person-59-colour.jpg",
+          "hash": "cdcf36480f182d9f9868deb488adce44a0ed92fb88a2808f6d529ebbcd4e3bae",
+          "size": 61189,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p59_c.jpg"
+        },
+        {
+          "filename": "asset-6fa7b4f5e6-person-59-alpha.jpg",
+          "hash": "6fa7b4f5e67bd4a93c8803e993ef08545dd81d1802162ccb13f2c495a9179db9",
+          "size": 96393,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p59_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-5",
+      "name": "Person 5, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-794a177937-person-5-colour.jpg",
+          "hash": "794a177937fbd860391e727cf42b06d1735d855bf3d2a924bb45462ba41f83ff",
+          "size": 69928,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p5_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-60",
+      "name": "Person 60, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-e0e5279ba2-person-60-colour.jpg",
+          "hash": "e0e5279ba22bdfec36822cf8f7dc197ad1e300c3f3e8263236a75247c4c9eec9",
+          "size": 81854,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p60_c.jpg"
+        },
+        {
+          "filename": "asset-3afa9a285e-person-60-alpha.jpg",
+          "hash": "3afa9a285e061253c94e03511e579e400a6d7a150bd113e34b7ce8f4e93f8e31",
+          "size": 118823,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p60_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-61",
+      "name": "Person 61, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-2655448597-person-61-colour.jpg",
+          "hash": "265544859764e4ac90d060f17aec04aeae0d4d600ade3d914e6ed1d54b787ed7",
+          "size": 52128,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p61_c.jpg"
+        },
+        {
+          "filename": "asset-65997d3614-person-61-alpha.jpg",
+          "hash": "65997d3614ce13bf483b2889fb162451aeab0662e4e8055d19975a65ba6140b5",
+          "size": 82106,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p61_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-62",
+      "name": "Person 62, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-8f15c9dd9e-person-62-colour.jpg",
+          "hash": "8f15c9dd9eb570f3dc55e98dbfaad446d0e91172d1065813cb64b72f96a543d6",
+          "size": 91049,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p62_c.jpg"
+        },
+        {
+          "filename": "asset-84b016b860-person-62-alpha.jpg",
+          "hash": "84b016b860eb8b5b8311379a3577b4ed0b43227c82e2f14983db34032b899968",
+          "size": 77761,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p62_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-63",
+      "name": "Person 63, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-6f527beb03-person-63-colour.jpg",
+          "hash": "6f527beb039d02533259e048d098d69a25a09e398ebd4c453a35d3b92d452720",
+          "size": 75912,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p63_c.jpg"
+        },
+        {
+          "filename": "asset-8bcdf5cba8-person-63-alpha.jpg",
+          "hash": "8bcdf5cba8816451f020fed4312ca8748fcb3c0399d3a2c1ff3bc467ee671188",
+          "size": 127031,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p63_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-64",
+      "name": "Person 64, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-8c55e072f4-person-64-colour.jpg",
+          "hash": "8c55e072f4709edf10455db27b7c24ef3bf8f9a058c739c2af1e67503eb71658",
+          "size": 85146,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p64_c.jpg"
+        },
+        {
+          "filename": "asset-68acc22b28-person-64-alpha.jpg",
+          "hash": "68acc22b28747a8ead5546fbc025ea47a46d3555986088037ce1138223a677ed",
+          "size": 79564,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p64_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-65",
+      "name": "Person 65, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-390c89a174-person-65-colour.jpg",
+          "hash": "390c89a174272326f4455f451f24f51390de0f8ee0eb10e6c1eb99a970b15658",
+          "size": 100708,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p65_c.jpg"
+        },
+        {
+          "filename": "asset-70c801548f-person-65-alpha.jpg",
+          "hash": "70c801548f759ad0cf4ff11d09416d0c2d6e2dd41d95e8149754d57402599bc8",
+          "size": 92292,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p65_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-66",
+      "name": "Person 66, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-9a2c016f19-person-66-colour.jpg",
+          "hash": "9a2c016f1928c460a17d1032a7ca3762bd2ec39390980096dc9df91be7853b69",
+          "size": 54545,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p66_c.jpg"
+        },
+        {
+          "filename": "asset-b2e8e8ae64-person-66-alpha.jpg",
+          "hash": "b2e8e8ae64cf3d423a5b312add4c5ba73e3f0f4421fa1101aea0e9532dd3c59d",
+          "size": 86966,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p66_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-67",
+      "name": "Person 67, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-26e83e6c03-person-67-colour.jpg",
+          "hash": "26e83e6c036d95f9b3c4c87dd77db584bfcced2c5a64f38665b78656c112c7d4",
+          "size": 43257,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p67_c.jpg"
+        },
+        {
+          "filename": "asset-8e3e62d8d9-person-67-alpha.jpg",
+          "hash": "8e3e62d8d986f05d88278f5144aa9078fc395ca58f5e6d8b028fa4d4035ef449",
+          "size": 83235,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p67_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-68",
+      "name": "Person 68, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-72bdc4847a-person-68-colour.jpg",
+          "hash": "72bdc4847a76ae7dd7c84bbafb03a9679082681ae85d2e853c57a68af39ab166",
+          "size": 45872,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p68_c.jpg"
+        },
+        {
+          "filename": "asset-61117e5bbb-person-68-alpha.jpg",
+          "hash": "61117e5bbb6f4829e3f3639984440fc46203b61e85c6c932d28eecc70a4041dc",
+          "size": 68937,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p68_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-6",
+      "name": "Person 6, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-39651f60ef-person-6-colour.jpg",
+          "hash": "39651f60efcad071cb635c1fe6ccb59ff51462cf6417c3fc0d5da27b4c6127d5",
+          "size": 93283,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p6_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-7",
+      "name": "Person 7, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-2840a7ad1f-person-7-colour.jpg",
+          "hash": "2840a7ad1f2468baee27f96a5fece526eeb5c64384ff62c93da12ffb9481dd4b",
+          "size": 92429,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p7_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-8",
+      "name": "Person 8, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-62ed22f223-person-8-colour.jpg",
+          "hash": "62ed22f223bbffb1e9fc8fbe3a51f661c41a501bd1ba1a9cb2382533a287f8af",
+          "size": 111921,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p8_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-9",
+      "name": "Person 9, pictures",
+      "creationDate": "2026-12-23",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-f117a28f81-person-9-colour.jpg",
+          "hash": "f117a28f8142e4785bd3da2b534543bc487f6595f641051a229e91faeabe89fd",
+          "size": 76459,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p9_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

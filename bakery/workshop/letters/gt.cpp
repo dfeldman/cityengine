@@ -1,0 +1,4 @@
+#include "shop_goods_mesh.hpp"
+#include <cstdio>
+int main(){ using namespace geo; for(int k=goods::FIRST;k<goods::LAST;k++){ auto n=goods::build(k,true),f=goods::build(k,false); float lo[3]={9,9,9},hi[3]={-9,-9,-9}; int bad=0; for(auto&q:n.v)for(int j=0;j<3;j++){lo[j]=std::min(lo[j],q.p[j]);hi[j]=std::max(hi[j],q.p[j]); if(!std::isfinite(q.p[j])||!std::isfinite(q.n[j]))bad++;} int flip=0; for(size_t t=0;t+2<n.i.size();t+=3){auto&a=n.v[n.i[t]],&b=n.v[n.i[t+1]],&c=n.v[n.i[t+2]]; moto::P3 u{b.p[0]-a.p[0],b.p[1]-a.p[1],b.p[2]-a.p[2]},w{c.p[0]-a.p[0],c.p[1]-a.p[1],c.p[2]-a.p[2]}; if(moto::dot(moto::cross(u,w),{a.n[0],a.n[1],a.n[2]})<0)flip++;}
+ printf("%d near %zu far %zu looks %zu x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f bad %d flip %d\n",k-1000,n.i.size()/3,f.i.size()/3,n.looks.size(),lo[0],hi[0],lo[1],hi[1],lo[2],hi[2],bad,flip);} }

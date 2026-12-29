@@ -1,0 +1,154 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-kiosks-posters",
+  "description": "Magazine covers and goods of the news kiosks, and the poster pages of the streets",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "affiches",
+    "license": "LicenseRef-CityEngine",
+    "type": "2d",
+    "subtype": "texture",
+    "isAi": true,
+    "aiModel": "FLUX.2 klein"
+  },
+  "assets": [
+    {
+      "id": "kiosk",
+      "name": "Magazines and papers, Paris kiosks",
+      "creationDate": "2026-12-24",
+      "aiTool": "FLUX.2 klein pictures, invented titles set by the script in free fonts (source google-sign-fonts)",
+      "generator": {
+        "script": "port/tools/kiosk/covers.py",
+        "hash": "28bca040ad6b2d7ac0b374374abfa4a1f36c1b516c251eebe5ab6c81b59ea3eb"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c3a1d9c888-kiosk.webp",
+          "hash": "c3a1d9c888049d22bae2da9b24026a3c93524e8b381f823467d52aca78dd9618",
+          "size": 1329836,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/affiches/kiosk.webp"
+        },
+        {
+          "filename": "asset-9a258c420c-kiosk-small.webp",
+          "hash": "9a258c420ce3270d97820b2309b866e120dcad3ec3eab6b0cce719010b75e531",
+          "size": 234088,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "fileKeywords": [
+            "small"
+          ],
+          "isProd": true,
+          "localPath": "public/affiches/kiosk-lo.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-kiosk-covers-paris",
+          "recipe": "bakery/workshop/kiosk-covers",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "kiosk-round",
+      "name": "Magazines and goods, San Francisco kiosks",
+      "creationDate": "2026-12-29",
+      "aiTool": "FLUX.2 klein pictures, invented titles set by the script in free fonts (source google-sign-fonts)",
+      "generator": {
+        "script": "port/tools/kiosk/covers_sf.py",
+        "hash": "5a0bfa81454b5951b161049f7a909b590e053e8b6046946f7b030d9fefdea6d4"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6d3bbcd757-kiosk-round.webp",
+          "hash": "6d3bbcd757c3812242763069f464cc185f98d7def0a12f00ee8cc6b8858ce157",
+          "size": 1414344,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/affiches/kiosk-round.webp"
+        },
+        {
+          "filename": "asset-07c1e5be92-kiosk-round-small.webp",
+          "hash": "07c1e5be924eae6327dae7c8766f35f77c8cd407c6f6e3eb6dba8882ea97d23d",
+          "size": 237294,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "fileKeywords": [
+            "small"
+          ],
+          "isProd": true,
+          "localPath": "public/affiches/kiosk-round-lo.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-kiosk-covers-san-francisco",
+          "recipe": "bakery/workshop/kiosk-covers",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "posters-paris",
+      "name": "Street posters, Paris",
+      "creationDate": "2026-12-23",
+      "notes": "Lettered in fonts of macOS, among others: whether a picture of such letters may be passed on was not checked.",
+      "aiTool": "FLUX.2 klein pictures, drawn and lettered in a browser",
+      "generator": {
+        "script": "tools/affiches/render.ts",
+        "hash": "6764fa42f2617a5c1531a1f703e60f4c501e6304d65e7e629f13f689daaca310"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0317f08095-posters-paris.webp",
+          "hash": "0317f08095968005b30fe3bdf4be8ba4c51670c9eef0615fd402e50fc85ebb3d",
+          "size": 2883056,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/affiches/paris.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-posters",
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "posters-sf",
+      "name": "Street posters, San Francisco",
+      "creationDate": "2026-12-23",
+      "notes": "Lettered in fonts of macOS, among others: whether a picture of such letters may be passed on was not checked.",
+      "aiTool": "FLUX.2 klein pictures, drawn and lettered in a browser",
+      "generator": {
+        "script": "tools/affiches/render.ts",
+        "hash": "6764fa42f2617a5c1531a1f703e60f4c501e6304d65e7e629f13f689daaca310"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f6bc63233a-posters-sf.webp",
+          "hash": "f6bc63233a5ac727f1e7fa4967741d07c17fa9c8886d1a9e0974a027fc83037b",
+          "size": 2846270,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/affiches/sf.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-posters",
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    }
+  ]
+}

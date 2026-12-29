@@ -1,0 +1,17 @@
+{
+  "name": "flux-kiosk-covers-san-francisco",
+  "what": "71 pictures for the magazines and goods of the San Francisco kiosks; prompts in port/tools/kiosk/covers_sf.txt.",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "605852968ecd250ed37bda7b3c50decf91c2250e5fa7acf31e5a30686629b0c8",
+      "files": 71,
+      "bytes": 50565817
+    }
+  },
+  "use": "2026-12-24"
+}

@@ -1,0 +1,20 @@
+built in 24 s
+baked 468 shaders, 0 failed
+on the rented machine
+waiting for a place: 4 games are open (games unused for 4 min are closed; status shows them)
+paris-centre open after 245 s
+build/live/letters/warm.jpg 6 views 169.9 s
+ 
+72 shops with goods
+epicerie epicerie/grocer at 539.1 1822.2 182 m off
+epicerie epicerie/grocer at 1406.0 -2247.1 173 m off
+epicerie epicerie/ at 300.5 -746.9 105 m off
+S: restaurant|Koetsu | 和食 at 294.4 742.0 38 m off
+S: epicerie|Lahore Supermarché | ملحمة حلال at 1620.6 1343.5 91 m off
+fleuriste fleuriste/florist at 1640.1 1392.2 122 m off
+librairie librairie/ at 29.0 -705.5 345 m off
+gifts boutique/gifts at 1722.6 1275.9 38 m off
+build/live/letters/g2.jpg 8 views 125.2 s
+ 
+closed
+ALLDONE

@@ -1,0 +1,5 @@
+on the rented machine
+san-francisco open after 12 s
+shop interiors: 124 rooms, 640 x 432, 183.0 MB on the GPU (372 layers cached, 0 encoded) in 549 ms
+closed
+ALL

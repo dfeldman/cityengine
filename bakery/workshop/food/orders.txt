@@ -1,0 +1,134 @@
+# order (item name as in src/city/*/restaurants.json) | model. Looked up by exact name; then by the emoji (lines "emoji"); then bag-paper
+baguette tradition|bag-baguettes
+baguette|bag-baguettes
+baguette and brie|bag-baguettes
+pain au chocolat|croissants
+dozen croissants|croissants
+chausson aux pommes|croissants
+kouign-amann|croissants
+morning buns|croissants
+babka|sourdough
+pain de campagne|sourdough
+sourdough loaf|sourdough
+focaccia|sourdough
+éclair au café|eclairs
+mille-feuille|eclairs
+box of macarons|macarons
+cannoli|cannoli
+black-and-white cookies|cookies
+birthday cake|cake
+tarte tatin|tart
+tarte aux pommes|tart
+egg tarts|tart
+quiche lorraine|quiche
+quiche aux poireaux|quiche
+quiche du jour|quiche
+gratin dauphinois|quiche
+camembert de Normandie|camembert
+baked camembert|camembert
+wedge of comté|cheese
+plateau de fromages|cheese
+salade de chèvre chaud|cheese
+dozen escargots|escargots
+soupe à l'oignon|cocotte
+onion soup gratinée|cocotte
+bœuf bourguignon|cocotte
+blanquette de veau|cocotte
+ratatouille|cocotte
+hot and sour soup|cocotte
+matzo ball soup|cocotte
+choucroute garnie|choucroute
+cassoulet|choucroute
+couscous royal|tagine
+tagine aux pruneaux|tagine
+bouillabaisse|bouillabaisse
+moules marinière|mussels
+moules-frites|mussels
+sole meunière|fish
+plateau de fruits de mer|seafood-tower
+gratin de homard|lobster-bag
+oyster dozen|oysters
+oysters on ice|oysters
+crab sandwich|crab
+clam chowder in a bread bowl|breadbowl
+steak frites|steak-frites
+dry-aged ribeye|steak-frites
+confit de canard|chicken
+coq au vin|chicken
+cuisses de grenouille|chicken
+duck with rice|chicken
+roast duck|chicken
+pied de cochon|charcuterie
+pot de rillettes|charcuterie
+foie gras|charcuterie
+planche de charcuterie|charcuterie
+œufs mayonnaise|charcuterie
+croque-monsieur|baguette-sandwich
+jambon-beurre|baguette-sandwich
+sandwich au saucisson|baguette-sandwich
+bánh mì|baguette-sandwich
+pastrami on rye|pastrami
+bagel with salmon|bagels
+bagel pastrami|bagels
+everything bagel|bagels
+bagel dozen|bagels
+lox and schmear|bagels
+falafel pita|pita
+shawarma plate|pita
+super burrito|burrito
+tacos al pastor|tacos
+double cheeseburger|burger
+tarte flambée|pizza
+margherita pizza|pizza
+garlic knots|croissants
+galette complète|crepes
+crêpe Suzette|crepes
+masala dosa|crepes
+picnic hamper|hamper
+butter chicken|curry
+lamb vindaloo|curry
+garlic naan|curry
+chicken kottu roti|curry
+kung pao chicken|noodle-box
+lo mein|noodle-box
+dan dan noodles|noodle-box
+tonkotsu ramen|ramen
+phở bò|ramen
+pho tai|ramen
+gyoza|dimsum
+steamed dumplings|dimsum
+pork buns|dimsum
+xiao long bao|dimsum
+sesame balls|dimsum
+sushi platter|sushi
+salted caramel ice cream|icecream
+mint chip pint|icecream
+pistachio gelato|icecream
+brown butter ice cream|icecream
+bottle of cabernet|wine
+bottle of pinot noir|wine
+champagne|champagne
+tray of lattes|coffee-tray
+affogato kit|coffee-tray
+mint tea|coffee-tray
+horchata|milkshake
+chocolate milkshake|milkshake
+bag of beans|bag-paper
+emoji 🥖|bag-baguettes
+emoji 🥐|croissants
+emoji 🍞|sourdough
+emoji 🥧|tart
+emoji 🧀|cheese
+emoji 🍲|cocotte
+emoji 🥘|cocotte
+emoji 🍕|pizza
+emoji 🥡|noodle-box
+emoji 🍜|ramen
+emoji 🥟|dimsum
+emoji 🍣|sushi
+emoji 🍷|wine
+emoji ☕|coffee-tray
+emoji 🦞|lobster-bag
+emoji 🍔|burger
+emoji 🍦|icecream
+emoji 🍨|icecream

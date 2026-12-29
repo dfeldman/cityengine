@@ -1,0 +1,3 @@
+#!/bin/zsh
+# takes from the rented machine to ml1, through this Mac without touching its disk: fetch.sh hd2/gg2 v2/gg2 …
+ssh -p RENTED_PORT root@RENTED_HOST "cd /scratch/ce/game/trailer/takes && tar cf - --exclude=user --exclude=pipe $*" | ssh ml1.internal 'cd /scratch/ce/keep/trailer-takes && tar xf -'

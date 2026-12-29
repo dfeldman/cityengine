@@ -1,0 +1,17 @@
+{
+  "name": "flux-murals",
+  "what": "The 100 wall paintings as FLUX drew them; prompts in port/tools/murals-gen.py.",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-22": {
+      "accessed": "2026-12-22",
+      "tree": "33b0908f277c8a75f8b3355f4d0a7f7750adfcfa9337647d3509980d7e42e3d3",
+      "files": 100,
+      "bytes": 239562294
+    }
+  },
+  "use": "2026-12-22"
+}

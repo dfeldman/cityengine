@@ -1,0 +1,46 @@
+132 written
+part-bench-log SIZE part-bench-log [-0.89 -0.33 0. ] [0.89 0.32 0.5 ] 288868
+part-statue-dog SIZE part-statue-dog [-0.22 -0.32 0. ] [0.22 0.32 0.8 ] 300000
+part-statue-cherub SIZE part-statue-cherub [-0.36 -0.31 0. ] [0.36 0.31 0.8 ] 298136
+part-statue-bear SIZE part-statue-bear [-0.36 -0.43 0. ] [0.36 0.43 1. ] 298356
+part-statue-foodog SIZE part-statue-foodog [-0.34 -0.47 0. ] [0.34 0.47 1.1 ] 300000
+part-statue-lion-lying SIZE part-statue-lion-lying [-0.57 -0.96 0. ] [0.57 0.96 0.9 ] 300000
+part-statue-lion-sitting SIZE part-statue-lion-sitting [-0.28 -0.49 0. ] [0.28 0.49 1.1 ] 300000
+part-statue-cat SIZE part-statue-cat [-0.1 -0.18 0. ] [0.1 0.18 0.4 ] 299978
+part-statue-rooster SIZE part-statue-rooster [-0.3 -0.16 0. ] [0.3 0.16 0.7 ] 300000
+part-statue-swan SIZE part-statue-swan [-0.39 -0.21 0. ] [0.39 0.21 0.7 ] 300000
+part-statue-gardener SIZE part-statue-gardener [-0.3 -0.3 0. ] [0.3 0.3 1.6] 300000
+part-statue-girl SIZE part-statue-girl [-0.33 -0.28 0. ] [0.33 0.28 1.1 ] 300000
+part-statue-shepherdess SIZE part-statue-shepherdess [-0.26 -0.24 0. ] [0.26 0.24 1.6 ] 284060
+part-season-spring SIZE part-season-spring [-0.29 -0.3 0. ] [0.29 0.29 1.7 ] 273320
+part-season-summer SIZE part-season-summer [-0.33 -0.29 0. ] [0.33 0.29 1.7 ] 280436
+part-season-autumn SIZE part-season-autumn [-0.3 -0.29 0. ] [0.3 0.29 1.7 ] 284192
+part-season-winter SIZE part-season-winter [-0.34 -0.33 0. ] [0.34 0.33 1.7 ] 300000
+part-faun SIZE part-faun [-0.34 -0.38 0. ] [0.34 0.38 1.1 ] 300000
+part-bust-roman SIZE part-bust-roman [-0.21 -0.21 0. ] [0.21 0.21 0.8 ] 300000
+part-bust-lady SIZE part-bust-lady [-0.23 -0.23 0. ] [0.23 0.23 0.8 ] 300000
+part-pedestal-round SIZE part-pedestal-round [-0.52 -0.52 0. ] [0.52 0.52 0.9 ] 300000
+part-fountain-dolphin SIZE part-fountain-dolphin [-0.3 -0.27 0. ] [0.3 0.27 1.1 ] 300000
+part-fountain-boy SIZE part-fountain-boy [-0.23 -0.23 0. ] [0.23 0.23 1.1 ] 299600
+part-fountain-tiers-2 SIZE part-fountain-tiers-2 [-0.66 -0.67 0. ] [0.66 0.67 1.9 ] 300000
+part-lantern-pagoda SIZE part-lantern-pagoda [-0.63 -0.58 0. ] [0.63 0.58 2.2 ] 300000
+part-urn-stone-lid SIZE part-urn-stone-lid [-0.22 -0.22 0. ] [0.22 0.22 1. ] 300000
+part-lantern-snow SIZE part-lantern-snow [-0.41 -0.41 0. ] [0.41 0.41 0.8 ] 300000
+part-stool-ceramic SIZE part-stool-ceramic [-0.25 -0.25 0. ] [0.25 0.25 0.45] 300000
+part-bench-stone-back SIZE part-bench-stone-back [-0.82 -0.42 0. ] [0.82 0.42 1. ] 300000
+part-urn-stone-low SIZE part-urn-stone-low [-0.59 -0.59 0. ] [0.59 0.59 0.5 ] 300000
+part-stump-redwood SIZE part-stump-redwood [-1.39 -1.52 0. ] [1.39 1.51 1. ] 300000
+part-cherubs-planter SIZE part-cherubs-planter [-0.89 -0.89 0. ] [0.89 0.89 0.9 ] 300000
+part-log-driftwood SIZE part-log-driftwood [-0.65 -0.33 0. ] [0.65 0.32 0.5 ] 300000
+part-pot-terracotta-low SIZE part-pot-terracotta-low [-0.22 -0.22 0. ] [0.22 0.22 0.25] 300000
+part-pot-zinc SIZE part-pot-zinc [-0.42 -0.34 0. ] [0.42 0.34 0.4 ] 300000
+part-bucket-wood SIZE part-bucket-wood [-0.2 -0.18 0. ] [0.2 0.18 0.35] 300000
+part-basket-wicker SIZE part-basket-wicker [-0.28 -0.28 0. ] [0.28 0.28 0.35] 300000
+part-barrel-full SIZE part-barrel-full [-0.3 -0.3 0. ] [0.3 0.3 0.9] 300000
+part-lamphead-round-pa SIZE part-lamphead-round-pa [-0.21 -0.2 0. ] [0.21 0.2 0.8 ] 300000
+part-topiary-rabbit SIZE part-topiary-rabbit [-0.36 -0.47 0. ] [0.36 0.47 1.3 ] 299844
+part-topiary-bear SIZE part-topiary-bear [-0.66 -0.74 0. ] [0.66 0.75 1.8 ] 300000
+part-topiary-swan SIZE part-topiary-swan [-0.68 -0.53 0. ] [0.68 0.53 1.4 ] 300000
+part-topiary-elephant SIZE part-topiary-elephant [-1.02 -1.05 0. ] [1.02 1.06 2.2 ] 300000
+part-topiary-dog SIZE part-topiary-dog [-0.38 -0.45 0. ] [0.38 0.46 1.4 ] 300000
+

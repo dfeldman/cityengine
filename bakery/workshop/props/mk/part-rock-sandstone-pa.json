@@ -1,0 +1,1 @@
+[{"id": "part-rock-sandstone-pa", "colour": [0.5, 0.43, 0.33], "dark": [0.17, 0.14, 0.1], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[400, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-rock-sandstone-pa-huny-solid", "yaw": 0, "h": 1.2, "x": 0, "y": -0.8395}]}]

@@ -1,0 +1,51 @@
+# name | city | kind | largest side m | triangles | material | flags (o = open vessel, c = colours, h = Hunyuan shape too) | what FLUX draws
+bag-paper|any|bag|0.32|4000|picture|c|plain unprinted brown kraft paper takeaway bag standing upright, top folded over twice, slightly crumpled
+bag-baguettes|pa|bag|0.62|4000|picture|c|plain unprinted brown paper grocery bag standing upright with four long crusty golden baguettes sticking far out of the top
+croissants|any|bakery|0.32|4000|picture|c|low open brown cardboard bakery tray heaped with eight golden flaky croissants
+eclairs|pa|bakery|0.30|4000|picture|c|low open mint green cardboard pastry tray with four chocolate eclairs and two mille-feuille slices side by side
+sourdough|any|bakery|0.28|4000|picture|ch|big round rustic sourdough loaf with a deep scored cross and flour dusted dark crust, sitting in a crumpled brown paper wrap
+tart|any|bakery|0.28|4000|picture|c|round French apple tart with a spiral of caramelised apple slices and a fluted golden crust, on a brown cardboard disc
+quiche|pa|bakery|0.27|4000|picture|c|deep round golden quiche with browned top and fluted crust in a dark metal tin, one slice missing
+macarons|pa|bakery|0.28|4000|picture|oc|low open turquoise gift box filled with neat rows of macarons in pink, green, yellow and brown
+cannoli|sf|bakery|0.28|4000|picture|c|low open pink cardboard box filled with six Sicilian cannoli with cream and green pistachio ends
+cookies|sf|bakery|0.28|4000|picture|oc|low open pink cardboard box filled with big round black and white iced cookies, half chocolate half vanilla icing
+cake|any|bakery|0.28|4000|picture|c|birthday cake with pink icing, coloured sprinkles, cherries and six short thick candles, on a gold cardboard disc
+cheese|pa|cheese|0.30|4000|picture|c|round wooden board with a camembert with one wedge cut out, a big yellow wedge of comte cheese, a blue cheese wedge and a bunch of dark grapes, all touching
+camembert|pa|cheese|0.18|3000|picture|c|baked camembert cheese in its round thin wooden box, golden top with a cross cut, melted cheese and a sprig of rosemary
+escargots|pa|dish|0.26|4000|picture|oc|round dark cast iron dish filled with twelve escargot snail shells with green parsley butter
+cocotte|pa|pot|0.30|4000|picture|oc|round orange enamelled cast iron cooking pot with two handles, filled to the brim with chunky beef stew with carrots and mushrooms, no lid
+choucroute|pa|pot|0.34|4000|picture|oc|big oval dark blue enamelled pot heaped high with pale sauerkraut, sausages, pork chops and boiled potatoes
+mussels|pa|pot|0.28|4000|picture|c|black enamel pot heaped high with open orange and black mussels and green parsley
+bouillabaisse|any|pot|0.30|4000|picture|oc|red enamelled pot filled to the brim with thick tomato fish stew, big red crab legs, prawns and mussels sticking out
+seafood-tower|pa|seafood|0.36|4000|picture|oc|round metal platter of crushed ice heaped with one whole big red cooked lobster on top, oysters, pink prawns and lemon halves
+lobster|any|seafood|0.45|4000|picture|oc|open brown cardboard box, plain and unprinted, with one whole big bright red cooked lobster lying across it, body, tail, legs and both large claws visible, on crumpled brown paper
+lobster-bag|any|seafood|0.42|4000|picture|c|plain unprinted brown paper bag standing upright with a big bright red cooked lobster climbing out of the top, claws hanging over the edge
+oysters|any|seafood|0.32|4000|picture|oc|low wooden crate filled with crushed ice, a dozen open oysters and lemon halves
+crab|sf|seafood|0.30|4000|picture|c|whole cooked orange Dungeness crab on a brown cardboard tray with lemon wedges
+fish|pa|seafood|0.36|4000|picture|c|oval dark metal dish with one whole golden fried flat fish, lemon slices and parsley
+steak-frites|any|meat|0.28|4000|picture|c|low open brown kraft takeaway box filled with a thick sliced grilled steak and a big heap of golden french fries
+chicken|any|meat|0.30|4000|picture|c|whole golden brown rotisserie chicken in a shallow black tray with roast potatoes around it
+charcuterie|pa|meat|0.32|4000|picture|c|wooden board with a whole dry sausage partly sliced, folded ham slices, a block of pate and gherkins, all touching
+baguette-sandwich|any|sandwich|0.32|4000|picture|c|long crusty baguette sandwich with ham, butter and green salad, lower half wrapped in plain brown paper tied with string
+pastrami|sf|sandwich|0.22|4000|picture|c|very thick pastrami sandwich on dark rye bread cut in two halves, on a brown cardboard tray with a pickle
+bagels|any|sandwich|0.30|4000|picture|c|plain unprinted brown paper bag lying open at the top, overflowing with a dozen sesame and poppy seed bagels
+pita|pa|sandwich|0.26|4000|picture|oc|brown cardboard tray with two stuffed pita breads full of falafel balls, tomato and green salad
+burrito|sf|sandwich|0.26|4000|picture|c|two fat burritos side by side in a brown cardboard tray, lower halves wrapped in silver foil, one cut open showing rice and beans
+tacos|sf|sandwich|0.28|4000|picture|oc|brown cardboard tray with four corn tacos side by side full of red pork, pineapple, onion and green coriander
+burger|sf|sandwich|0.24|4000|picture|c|open brown kraft burger box with a tall double cheeseburger and a heap of golden french fries
+pizza|any|pizza|0.34|4000|picture|c|stack of three plain unprinted brown cardboard pizza boxes, the top one open flat with a whole margherita pizza with basil on it
+crepes|pa|dish|0.28|4000|picture|c|brown cardboard tray with three folded golden brown French crepes side by side and one fried egg on top
+hamper|pa|bag|0.38|4000|picture|c|wicker picnic hamper with open lid, red checked cloth, a baguette, a dark wine bottle, cheese and red apples inside
+noodle-box|sf|asian|0.26|4000|picture|c|bright red unprinted folded cardboard Chinese takeaway noodle box, open at the top with a heap of thick fried noodles and two wooden chopsticks stuck in
+ramen|any|asian|0.24|4000|picture|c|big black bowl of ramen filled to the brim with thick noodles, sliced pork, half an egg, green onion and a sheet of dark seaweed
+dimsum|any|asian|0.28|4000|picture|oc|stack of three round bamboo dim sum steamers, the top one open and full of plump pleated dumplings
+sushi|sf|asian|0.32|4000|picture|oc|black lacquer tray filled with rows of salmon and tuna nigiri sushi and maki rolls
+curry|pa|asian|0.32|4000|picture|c|round brass tray with two small copper bowls of thick orange curry, a mound of yellow rice and a folded naan flatbread
+tagine|pa|pot|0.30|4000|picture|ch|closed Moroccan terracotta tagine pot with a tall cone lid, painted blue and ochre bands
+breadbowl|sf|pot|0.24|4000|picture|oc|brown cardboard tray holding one round crusty hollowed bread loaf filled to the brim with thick creamy clam chowder with parsley
+icecream|sf|sweet|0.26|4000|picture|c|three round unprinted pastel cardboard ice cream tubs standing close together in a brown cardboard tray, each heaped with a big scoop: green pistachio, pink strawberry, caramel
+wine|any|drink|0.34|4000|picture|c|brown cardboard bottle carrier with a handle holding six dark green wine bottles with red foil tops, blank bottles without labels
+champagne|sf|drink|0.36|4000|picture|c|copper bucket full of ice cubes with one dark green champagne bottle with gold foil top standing in it, blank bottle without label
+coffee-tray|any|drink|0.24|4000|picture|c|brown moulded cardboard cup carrier holding four unprinted brown paper coffee cups with dark lids
+milkshake|sf|drink|0.24|4000|picture|c|tall unprinted pink paper cup of chocolate milkshake with a big swirl of whipped cream, a cherry and a red striped straw
+flowers|any|bag|0.45|4000|picture|c|bouquet of red, yellow and pink tulips and roses wrapped in plain brown kraft paper, lying down

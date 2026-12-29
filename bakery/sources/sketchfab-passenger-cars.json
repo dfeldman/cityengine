@@ -1,0 +1,19 @@
+{
+  "name": "sketchfab-passenger-cars",
+  "what": "Generic passenger car pack, as downloaded from Sketchfab: ten bodies of the cars in the streets.",
+  "maker": "Comrade1280",
+  "license": "CC-BY-4.0",
+  "credit": "Generic passenger car pack by Comrade1280, CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-22": {
+      "accessed": "2026-12-22",
+      "tree": "2febab318d88132b564dcb942a556570f3b5a427e9439a2b6e0dfe154604e63e",
+      "files": 1,
+      "bytes": 26701140,
+      "note": "Licence, maker and address stand in the file itself."
+    }
+  },
+  "use": "2026-12-22"
+}

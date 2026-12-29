@@ -1,0 +1,17 @@
+{
+  "name": "flux-kiosk-covers-paris",
+  "what": "80 pictures for the magazines of the Paris kiosks; prompts in port/tools/kiosk/covers.txt.",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "d40fd91f9b527617fa7f09baadc16c83a1c50b0d2e2793f4c29e6fdfaab7297a",
+      "files": 80,
+      "bytes": 44349529
+    }
+  },
+  "use": "2026-12-24"
+}

@@ -1,0 +1,362 @@
+paris_batch9_photo_towers|MATTEI
+paris_galeries_lafayette|GALERIES LAFAYETTE
+paris_galeries_lafayette|signs/galeries-lafayette.glb
+paris_lmf11_a|BEATAE MARIAE VIRGINI LAURETANAE
+paris_lmf2_a|BIBLIOTH\xC3\x88QUE
+paris_lmf2_a|CLAV HAVEL
+paris_lmf2_c|LA CIN\u00C9MATH\u00C8QUE FRAN\u00C7AISE
+paris_lmf4_e|FACULT\u00C9 DE PHARMACIE
+paris_lmf4_g|LE MOBILIER NATIONAL
+paris_lmf4_j|BIBLIOTH\u00C8QUE NATIONALE
+paris_lmf4_p|ACCOR ARENA
+paris_lmt12_f|AIS
+paris_lmt12_f|CLAUDE DEBUSSY
+paris_lmt12_f|MUSICIEN FRAN\xC3\x87
+paris_lmt14_debussy|HENRY DE MONTHERLANT
+paris_lmt14_debussy|PISCINE GYMNASE
+paris_lmt15_minor|NANTERRE UNIVERSIT\xC3\x89
+paris_lmt15_minor|PONT CARDINET
+paris_lmt15_stations|GARE DE BERCY
+paris_lmt15_stations|GARE MONTPARNASSE
+paris_lmt25_shapes|HALLE GEORGES CARPENTIER
+paris_lmt28_b|LE DOME DE PARIS
+paris_lmt28_b|PALAIS DES SPORTS
+paris_lmt28_b|plenitude arena
+paris_lmt28_c|MOLITOR
+paris_lmt28_c|PISCINE GEORGES VALLEREY
+paris_lmt28_venues|PALAIS DES CONGRES
+paris_lmt29_mairies|LIBERT\u00C9  \u00C9GALIT\u00C9  FRATERNIT\u00C9
+paris_lmt29_mairies|MAIRIE DU 20\u1D49 ARR\u1D57
+paris_lmt29_mairies|MAIRIE DU XIII\u1D49 ARRONDISSEMENT
+paris_lmt29_mairies|MAIRIE DU XII\u1D49 ARR\u1D57
+paris_lmt29_mairies|MAIRIE DU XIX\u1D49 ARR\u1D57
+paris_lmt29_mairies|MAIRIE DU XI\u1D49 ARR\u1D57
+paris_lmt30_centquatre|BRES DE PARIS
+paris_lmt30_centquatre|DES POMPES FUN\xC3\x88
+paris_lmt30_centquatre|SERVICE MUNICIPAL
+paris_lmt31_b|MONT DE PI\u00c9T\u00c9
+paris_lmt34_quatre_temps|WESTFIELD LES 4 TEMPS
+paris_lmt6_museums4|MAIRIE DU VI\u1D49 ARR\u1D57
+paris_lmt6_museums4|MAIRIE DU X\u1D49 ARR\u1D57
+paris_monuments_statues|FENSE NATIONALE 1870-1871
+paris_palaces_cafes|); style.fascia = hex(
+paris_palaces_cafes|); style.fasciaText = 
+paris_palaces_cafes|); style.signGold = hex(
+paris_palaces_cafes|; style.height = 4.4; style.fasciaLetter = 0.6; style.signText = 
+paris_palaces_cafes|BOUILLON CHARTIER
+paris_palaces_cafes|LA COUPOLE
+paris_palais_chaillot|COMME IL RESPIRE MAIS L\u2019ARTISTE
+paris_palais_chaillot|TOUT HOMME CR\u00C9E SANS LE SAVOIR
+paris_pantheon|AUX GRANDS HOMMES LA PATRIE RECONNAISSANTE
+paris_rivegauche_rive_gauche|); s1.lit = 
+paris_rivegauche_rive_gauche|); s2.lit = 
+paris_rivegauche_rive_gauche|); sp.lit = 
+paris_rivegauche_rive_gauche|; s1.colour = hex(
+paris_rivegauche_rive_gauche|; s1.h = 2.3; s1.face = 
+paris_rivegauche_rive_gauche|; s1.weight = 
+paris_rivegauche_rive_gauche|Biblioth\u00e8que
+paris_rivegauche_rive_gauche|UGC CIN\u00c9 CIT\u00c9
+paris_rivegauche_zoo|); ss.lit = 
+paris_rivegauche_zoo|FAUVERIE
+paris_stMicroMontrouge|STMicroelectronics
+sf_batch_1006|BEACH CHALET
+sf_batch_1006|FIRST REPUBLIC BANK
+sf_batch_1006|FORT MASON CENTER
+sf_batch_1006|KENDRICK  HALL
+sf_batch_1006|Philz Coffee
+sf_batch_1006|SOBRATO CENTER
+sf_batch_1006|UNIVERSITY OF SAN FRANCISCO
+sf_first_harrison|SAILORS' UNION OF THE PACIFIC
+sf_legion_of_honor|HONNEUR ET PATRIE
+sf_lmf5|; ss.colour = Rgb{0.85, 0.85, 0.82}; ss.lit = 
+sf_lmf5|; ss.h = 0.28; ss.face = 
+sf_lmf5|LANDS END LOOKOUT
+sf_lmf5|MARITIME MUSEUM
+sf_lmf5|SAFEWAY
+sf_lmt10_model_tall|Hilton
+sf_lmt10_venues|CHASE CENTER
+sf_lmt10_venues|GIANTS
+sf_lmt16_a|UNION SQUARE
+sf_lmt16_b|EMBARCADERO CENTER
+sf_lmt16_b|HARBOR VIEW
+sf_lmt16_b|SENS RESTAURANT
+sf_lmt16_ferry|GATE 
+sf_lmt16_hallidie|BART
+sf_lmt16_hallidie|POWELL ST STATION
+sf_lmt16_hw|RED'S JAVA HOUSE
+sf_lmt17_a|AQUARIUM of the BAY
+sf_lmt17_ignatius|ST. IGNATIUS CHURCH
+sf_lmt17_margot|AMC
+sf_lmt17_margot|IMAX
+sf_lmt17_margot|METREON
+sf_lmt17_margot|THE MARGOT
+sf_lmt17_pier27|CRUISE TERMINAL PLAZA
+sf_lmt17_pier27|PORT OF SAN FRANCISCO
+sf_lmt1|CLIFF HOUSE
+sf_lmt1|RANDALL MUSEUM
+sf_lmt22_transbay|GONDOLA \xE2\x86\x93 SALESFORCE PLAZA
+sf_lmt22_transbay|LIFT \xC2\xB7 SALESFORCE PARK
+sf_lmt22_transbay|LIFT \xC2\xB7 STREET
+sf_lmt23_cca|CALIFORNIA COLLEGE OF THE ARTS
+sf_lmt23_cca|California College of the Arts
+sf_lmt23_cca|MONTGOMERY CAMPUS
+sf_lmt23_cca|cca
+sf_lmt23_oddities|AND
+sf_lmt23_oddities|CAMERA OBSCURA
+sf_lmt23_oddities|GIANT CAMERA
+sf_lmt23_oddities|HOLOGRAPH   GALLERY
+sf_lmt26|; ss.colour = Rgb{0.2, 0.18, 0.16}; ss.lit = 
+sf_lmt26|; ss.h = 0.9; ss.face = 
+sf_lmt26|; ss.weight = 
+sf_lmt26|AUDITORIUM
+sf_lmt26|BROADWAY SF
+sf_lmt26|ORPHEUM
+sf_lmt2_market_deco|DOLBY
+sf_lmt2_nema|PROPER
+sf_lmt2_venues|CASTRO
+sf_lmt2_venues|CURRAN
+sf_lmt2_venues|VOGUE
+sf_lmt5_art_institute|800 CHESTNUT
+sf_lmt5_art_institute|SAN FRANCISCO ART INSTITUTE
+sf_lmt5_b5|ART GALLERY OF THE MACANG MONASTERY
+sf_lmt5_b5|MACANG MONASTERY
+sf_lmt5_ccsf_mission|CCSF
+sf_lmt5_ccsf_mission|MISSION CAMPUS
+sf_lmt5_fountains|UNITED STATES MINT
+sf_lmt5_pier39_fronts|; s2.colour = WHITE; s2.lit = 
+sf_lmt5_pier39_fronts|; s2.h = 0.48; s2.face = 
+sf_lmt5_pier39_fronts|; s2.weight = 
+sf_lmt5_pier39_fronts|ARCADE & SPORTSGRILL
+sf_lmt5_pier39_fronts|BUBBA GUMP
+sf_lmt5_pier39_fronts|Bar & Grill
+sf_lmt5_pier39_fronts|Bubba Gump
+sf_lmt5_pier39_fronts|FAMILY DINING & GAMES  \xC2\xB7  LIVE SPORTS  \xC2\xB7  WATERFRONT DINING
+sf_lmt5_pier39_fronts|FISH HOUSE
+sf_lmt5_pier39_fronts|FOG HARBOR
+sf_lmt5_pier39_fronts|FOG HARBOR FISH HOUSE
+sf_lmt5_pier39_fronts|PIER
+sf_lmt5_pier39_fronts|PIER 39
+sf_lmt5_pier39_fronts|PIER 39 \xC2\xB7 K-DOCK \xC2\xB7 SINCE 1990
+sf_lmt5_pier39_fronts|PLAYERS
+sf_lmt5_pier39_fronts|SEA LIONS
+sf_lmt5_pier39_fronts|SHRIMP
+sf_lmt5_pier39_fronts|SHRIMP CO.
+sf_lmt5_pier39_fronts|SPORTSGRILL \xC2\xB7 ARCADE
+sf_lmt5_pier39_fronts|WIPEOUT
+sf_lmt5_small2|THE BANK OF CALIFORNIA
+sf_lmt5_small|Ghirardelli
+sf_lmt5_small|MARINA BRANCH LIBRARY
+sf_lmt5_small|MISSION
+sf_lmt5_small|NEW
+sf_lmt5_small|signs/ghirardelli.glb
+sf_lmt9_sixth_street|ODD FELLOWS
+sf_lmt9_venues|CONSERVATORY OF MUSIC
+sf_lmt9_venues|SAN FRANCISCO
+sf_lmt9_venues|SAN FRANCISCO BALLET
+sf_lmt9_venues|SFJAZZ
+sf_market_fidi_rest|FURNITURE
+sf_market_west_extra|GOLDEN GATE
+sf_notable_b| HOSPITAL
+sf_notable_b|2 BRYANT
+sf_notable_b|; ss.colour = Rgb{0.25, 0.22, 0.2}; ss.tracking = 0.6; ss.lit = 
+sf_notable_b|; ss.h = 1.1; ss.face = 
+sf_notable_b|; ss.weight = 
+sf_notable_b|CHINESE \xE6\x9D\xB1
+sf_notable_b|JULIUS' CASTLE
+sf_notable_b|KONG CHOW TEMPLE
+sf_notable_b|THE LIGHT HOUSE
+sf_notable_b|UNITED STATES POST OFFICE
+sf_notable_b|YWCA
+sf_notable_c|GOLDEN GATE UNIVERSITY
+sf_notable_c|HILLS BROS COFFEE
+sf_notable_d|; ss.colour = Rgb{0.45, 0.43, 0.38}; ss.lit = 
+sf_notable_d|; ss.h = 0.22; ss.w = 1.3; ss.face = 
+sf_notable_h|ALHAMBRA
+sf_notable_h|FOURTH CHURCH OF CHRIST SCIENTIST
+sf_pier39_style_data|ALCATRAZ GIFT SHOP
+sf_pier39_style_data|ALCATRAZ GIFT SHOP UPSTAIRS
+sf_pier39_style_data|ALEENK
+sf_pier39_style_data|ATM
+sf_pier39_style_data|Atalia’s
+sf_pier39_style_data|BREAKFAST · LUNCH · DINNER
+sf_pier39_style_data|BUBBA GUMP SHRIMP CO.
+sf_pier39_style_data|Biscoff
+sf_pier39_style_data|CRAB HOUSE
+sf_pier39_style_data|Charms by the Bay
+sf_pier39_style_data|Dreyer’s
+sf_pier39_style_data|Fudgery
+sf_pier39_style_data|GELATO
+sf_pier39_style_data|GOLDEN GATE
+sf_pier39_style_data|KRAZY KAPS
+sf_pier39_style_data|LE BEASTRO
+sf_pier39_style_data|MAGIC SHOP
+sf_pier39_style_data|MANGO’S
+sf_pier39_style_data|NA HOKU
+sf_pier39_style_data|NFL · COLLEGE · HATS
+sf_pier39_style_data|PIER MARKET
+sf_pier39_style_data|SWISS CHOCOLATE
+sf_pier39_style_data|WAFFLE CONES
+sf_pier39_style_data|awning
+sf_pier39_style_data|billboard
+sf_pier39_style_data|board
+sf_pier39_style_data|chalets
+sf_pier39_style_data|cone
+sf_pier39_style_data|crab
+sf_pier39_style_data|moorish
+sf_pier39_style_data|parapet
+sf_pier39_style_data|portal
+sf_pier39_style_data|tower
+sf_pier39_style_parts|; ss.colour = WHITE; ss.lit = 
+sf_pier39_style_parts|; ss.h = 0.22; ss.w = 0.4; ss.face = 
+sf_pier39_style_parts|; ss.weight = 
+sf_pier39_style|THE FLYER
+sf_pier39_style|TICKETS
+sf_pier39|; ss.colour = Rgb{0.97, 0.97, 0.95}; ss.lit = 
+sf_pier39|; ss.h = 0.45; ss.face = 
+sf_pier39|; ss.weight = 
+sf_piers|EXPLORATORIUM
+sf_piers|PIER 
+sf_prominent|; s1.colour = Rgb{0.95, 0.42, 0.12}; s1.lit = 
+sf_prominent|; s1.h = 2.6; s1.face = 
+sf_prominent|; s1.weight = 
+sf_prominent|CABLE CAR MUSEUM
+sf_prominent|Fidelity
+sf_prominent|JAMES R. HERMAN CRUISE TERMINAL
+sf_prominent|PIER
+sf_small_b7|Adobe
+sf_spa_palace_hotel|PALACE HOTEL
+sf_tower_row_signs|KPIX
+sf_union_square|ACT
+sf_wharf_carnival|BOUDIN
+sf_wharf_carnival|CRAB \xC2\xB7 SHRIMP \xC2\xB7 CHOWDER
+sf_wharf_carnival|FISHERMANS WHARF
+sf_wharf_carnival|OF SAN FRANCISCO
+sf_wharf_carnival|PIER 39
+sf_wharf_carnival|Restaurant & Bar Upstairs
+sf_wharf_carnival|SKYSTAR
+sf_wharf_carnival|SOURDOUGH
+sf_wharf_carnival|TICKETS
+sf_wharf_landside| TICKETS
+sf_wharf_landside|(AND LOCALS KNOW)
+sf_wharf_landside|, NAVY, 
+sf_wharf_landside|, Rgb{0.25, 0.27, 0.3}, 
+sf_wharf_landside|, Rgb{0.85, 0.1, 0.1}, 
+sf_wharf_landside|, Rgb{0.97, 0.97, 0.95}, 
+sf_wharf_landside|, Rgb{1.0, 0.35, 0.3}, 
+sf_wharf_landside|, Rgb{1.0, 0.85, 0.2}, 
+sf_wharf_landside|ARGONAUT
+sf_wharf_landside|BLUE MERMAID
+sf_wharf_landside|CHOWDER HOUSE & BAR
+sf_wharf_landside|CHURROS
+sf_wharf_landside|CRAB
+sf_wharf_landside|HOTEL
+sf_wharf_landside|NOW PLAYING \xC2\xB7
+sf_wharf_landside|OPEN
+sf_wharf_landside|PIZZA
+sf_wharf_landside|SEAFOOD BUFFET
+sf_wharf_landside|THE PHILHARMONIK
+sf_wharf_landside|YKYK
+sf_wharf_landside|zephyr
+sf_wharf_shops| BEST PIES
+sf_wharf_shops| CLOTHING \xC2\xB7
+sf_wharf_shops| COCKTAILS
+sf_wharf_shops| GENERAL STORE
+sf_wharf_shops| GIFTS \xC2\xB7
+sf_wharf_shops| MARINE SUPPLIES
+sf_wharf_shops| ONLY IN CALIFORNIA \xC2\xB7
+sf_wharf_shops| SEAFOOD \xC2\xB7
+sf_wharf_shops| SERVING FRESH FISH SINCE 1946
+sf_wharf_shops| SINCE 1892
+sf_wharf_shops| SINCE 1946 \xC2\xB7
+sf_wharf_shops| SNACKS
+sf_wharf_shops| SOUVENIRS \xC2\xB7
+sf_wharf_shops| SPORTSWEAR
+sf_wharf_shops| Since 1927
+sf_wharf_shops|$5 Draft Beer & Wine
+sf_wharf_shops|$6 Margaritas & Cocktails
+sf_wharf_shops|; ss.colour = Rgb{0.25, 0.25, 0.25}; ss.lit = 
+sf_wharf_shops|; ss.colour = YEL; ss.lit = 
+sf_wharf_shops|; ss.h = 0.28; ss.w = 0.4; ss.face = 
+sf_wharf_shops|; ss.h = 1.0; ss.face = 
+sf_wharf_shops|; ss.weight = 
+sf_wharf_shops|ALIOTO - LAZIO
+sf_wharf_shops|ALIOTO'S PLAZA
+sf_wharf_shops|AUNT FANNY'S
+sf_wharf_shops|BAR
+sf_wharf_shops|BAR & GRILL
+sf_wharf_shops|BAY CRUISE &
+sf_wharf_shops|BAY CRUISE & FERRY TERMINAL
+sf_wharf_shops|BURGER
+sf_wharf_shops|BURGERS
+sf_wharf_shops|Breakfast \xC2\xB7
+sf_wharf_shops|CALIFORNIA  SHELLFISH  CO.
+sf_wharf_shops|CANDY
+sf_wharf_shops|CANIQUE
+sf_wharf_shops|CAPURRO'S
+sf_wharf_shops|CASTAGNOLA'S
+sf_wharf_shops|CHOCOLATE STORE
+sf_wharf_shops|CHOWDER
+sf_wharf_shops|CIOPPINO'S
+sf_wharf_shops|COCKTAILS
+sf_wharf_shops|COFFEE BAR
+sf_wharf_shops|CRAB RESTAURANT
+sf_wharf_shops|CUCINA SICILIANA \xC2\xB7
+sf_wharf_shops|Chowder
+sf_wharf_shops|DEPARTMENT STORE
+sf_wharf_shops|ENTRANCE
+sf_wharf_shops|ESCAPE
+sf_wharf_shops|F. ALIOTO FISH CO.
+sf_wharf_shops|FAMILY OWNED \xC2\xB7
+sf_wharf_shops|FERRY TERMINAL
+sf_wharf_shops|FISH MARKET
+sf_wharf_shops|FISH SHACK
+sf_wharf_shops|FISHERMEN'S AND SEAMEN'S MEMORIAL CHAPEL
+sf_wharf_shops|FOR LEASE
+sf_wharf_shops|FRANCISCAN
+sf_wharf_shops|FRANK'S FISHERMAN
+sf_wharf_shops|FREE
+sf_wharf_shops|FRESH CRAB
+sf_wharf_shops|Fishermen's Grotto
+sf_wharf_shops|Franciscan Crab Restaurant
+sf_wharf_shops|GAME SHOW
+sf_wharf_shops|GENERAL STORE \xC2\xB7
+sf_wharf_shops|GIFTS \xC2\xB7
+sf_wharf_shops|GREAT BIG
+sf_wharf_shops|GUARDINO'S
+sf_wharf_shops|HOT PRETZELS
+sf_wharf_shops|HUT
+sf_wharf_shops|Hard Rock
+sf_wharf_shops|Hard Rock Cafe
+sf_wharf_shops|ILWU
+sf_wharf_shops|IN-N-OUT
+sf_wharf_shops|IT'SUGAR
+sf_wharf_shops|KLAMATH
+sf_wharf_shops|LEASE OPPORTUNITIES
+sf_wharf_shops|LIVE CRAB
+sf_wharf_shops|Lou's
+sf_wharf_shops|MUS\xC3\x89
+sf_wharf_shops|No9 Fishermen's Grotto
+sf_wharf_shops|PIER 39
+sf_wharf_shops|PIER 43\xC2\xBD
+sf_wharf_shops|PRETZELS
+sf_wharf_shops|RED & WHITE FLEET
+sf_wharf_shops|RESTAURANT
+sf_wharf_shops|RESTAURANT & BAR
+sf_wharf_shops|Restaurant & Bar
+sf_wharf_shops|SAN FRANCISCO
+sf_wharf_shops|SCOMA'S
+sf_wharf_shops|STEAK \xC2\xB7
+sf_wharf_shops|Sabella & LaTorre \xC2\xB7
+sf_wharf_shops|Since 1916
+sf_wharf_shops|THE ESCAPE GAME
+sf_wharf_shops|THE WHARF STORE
+sf_wharf_shops|Tarantino's
+sf_wharf_shops|The Crab Station
+sf_wharf_shops|WORLD FAMOUS FISHWICH
+sf_wharf_shops|WORLD'S LARGEST
+sf_wharf_shops|buena
+sf_wharf_shops|the
+sf_wharf_shops|vista
+sf_yerba_buena|MOSCONE CENTER
+sf_yerba_buena|MOSCONE NORTH
+sf_yerba_buena|YERBA BUENA GARDENS

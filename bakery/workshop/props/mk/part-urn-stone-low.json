@@ -1,0 +1,1 @@
+[{"id": "part-urn-stone-low", "colour": [0.57, 0.53, 0.45], "dark": [0.2, 0.185, 0.15], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[500, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-urn-stone-low-huny-solid", "yaw": 0, "h": 0.5, "x": 0, "y": -0.59}]}]

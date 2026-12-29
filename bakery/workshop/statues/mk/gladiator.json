@@ -1,0 +1,1 @@
+[{"id": "gladiateur-cheval", "colour": [0.31, 0.38, 0.34], "dark": [0.06, 0.09, 0.08], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.14, "lods": [[12000, 1024], [4000, 512]], "parts": [{"raw": "gladiator-solid", "yaw": 180, "h": 3.4, "x": -0.05, "y": -1.59}]}]

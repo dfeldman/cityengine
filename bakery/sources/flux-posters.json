@@ -1,0 +1,18 @@
+{
+  "name": "flux-posters",
+  "what": "All 278 pictures of the poster runs; prompts in port/tools/flux-wishes.txt. tools/affiches/render.ts reads them (AFFICHE_PHOTOS).",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "27e5b22da62dd3dd785b740eb996e14a7ddaa9863057735d7e6740bcef7136d9",
+      "files": 278,
+      "bytes": 293416745,
+      "note": "A few were not used; which ones is only partly noted (REJECT in render.ts), so all are kept."
+    }
+  },
+  "use": "2026-12-23"
+}

@@ -1,0 +1,23 @@
+own-model list 935
+baked stand-ins {'bust': 104, 'sculpture': 333, 'statue': 196} | rows without model, by what stands there: Counter({('paris', 'nothing'): 1084, ('paris', 'stand-in'): 440, ('san-f', 'nothing'): 189})
+{'placed: stand-in before Paris': 290, 'placed: nothing before Paris': 673, 'inside a house': 282, 'on a path, road or wall': 58, 'placed: nothing before SF': 110, 'nothing drawn, but beside a landmark that may carry it': 168, 'famous: needs its own model': 62, 'has its own form in the code': 17, 'nameless, 5 m from another piece': 33, 'relief: left out': 11, 'same piece nearer than 400 m': 33, 'animal without a piece': 8, 'no piece yet for ours|bear': 1}
+pieces {'soldier': 8, 'man-orator': 19, 'abstract-1': 48, 'abstract-5': 48, 'season-summer': 42, 'stele': 267, 'man-coat': 24, 'man-officer': 8, 'abstract-4': 37, 'bust-beard': 24, 'season-autumn': 39, 'bust-moustache': 16, 'man-modern': 20, 'abstract-0': 44, 'woman-draped': 29, 'girl-reading': 25, 'woman-republic': 5, 'season-winter': 21, 'man-cloak': 41, 'abstract-3': 49, 'gardener': 31, 'abstract-2': 44, 'shepherdess': 24, 'bust-old': 21, 'group-two': 33, 'lion-sitting': 4, 'man-seated': 7, 'lion-lying': 2, 'mother-child': 10, 'season-spring': 35, 'obelisk': 12, 'equestrian': 2, 'bust-woman': 1, 'bust-roman': 10, 'rooster': 1, 'boy-fish': 1, 'saint-staff': 6, 'woman-modern': 8, 'bust-lady': 1, 'heron': 3, 'child-hoop': 1, 'dog': 2}
+fountains mapped Counter({'paris': 892, 'san-f': 68}) small/drinking 178 with model 201 by size {('paris', 'over 18 m'): 38, ('paris', 'no outline'): 382, ('san-f', '8 to 18 m'): 7, ('paris', 'under 3 m'): 31, ('paris', '3 to 8 m'): 72, ('san-f', '3 to 8 m'): 6, ('paris', '8 to 18 m'): 41, ('san-f', 'no outline'): 26, ('san-f', 'under 3 m'): 2, ('san-f', 'over 18 m'): 1}
+{('san-f', 'column'): 8, ('paris', 'jet'): 64, ('paris', 'column'): 65, ('paris', 'figure'): 30, ('paris', 'modern'): 34, ('paris', 'trough'): 26, ('paris', 'tiers'): 24, ('san-f', 'modern'): 6, ('san-f', 'jet'): 10, ('paris', 'wall'): 1} {'over 18 m: left': 25, 'beside a landmark': 158, 'part of a bigger or neighbouring fountain': 132, 'famous: own model': 9, 'in a house': 7, 'on a path, road or wall': 7}
+allegory: Paris stand-in 4, nothing 47; SF nothing 2
+animal: Paris stand-in 16, nothing 21; SF nothing 4
+bust: Paris stand-in 72, nothing 69; SF nothing 21
+child: Paris stand-in 2, nothing 14; SF nothing 1
+equestrian: Paris stand-in 0, nothing 3; SF nothing 0
+figure, no name: Paris stand-in 73, nothing 140; SF nothing 18
+group: Paris stand-in 4, nothing 8; SF nothing 0
+modern abstract: Paris stand-in 27, nothing 48; SF nothing 88
+monument, form unknown: Paris stand-in 0, nothing 7; SF nothing 3
+obelisk or stele: Paris stand-in 6, nothing 153; SF nothing 15
+relief: Paris stand-in 0, nothing 14; SF nothing 2
+saint: Paris stand-in 10, nothing 23; SF nothing 4
+sculpture, unknown: Paris stand-in 161, nothing 219; SF nothing 0
+seated: Paris stand-in 0, nothing 2; SF nothing 1
+standing man: Paris stand-in 49, nothing 104; SF nothing 24
+standing woman: Paris stand-in 7, nothing 26; SF nothing 2
+war memorial: Paris stand-in 9, nothing 186; SF nothing 4

@@ -1,0 +1,1 @@
+[{"id": "part-stool-ceramic", "colour": [0.24, 0.38, 0.3], "dark": [0.08, 0.13, 0.1], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[700, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-stool-ceramic-huny-solid", "yaw": 0, "h": 0.45, "x": 0, "y": -0.2485}]}]

@@ -1,0 +1,1478 @@
+{
+ "lincoln-city-hall": {
+  "ref": "statues_to_model/lincoln-statue-city-hall/about.md",
+  "dir": "statues_to_model/lincoln-statue-city-hall",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Abraham Lincoln by Haig Patigian - San Francisco City Hall - DSC02814.JPG",
+    "- `1-front.jpg` — \"Abraham Lincoln by Haig Patigian - San Francisco City Hall - DSC02814.JPG\" (clean three-quarter front view showing face, hands, and chair detail clearly)"
+   ],
+   [
+    "2-side.jpg",
+    "Lincoln in San Francisco.jpg",
+    "- `2-side.jpg` — \"Lincoln in San Francisco.jpg\" (lower, more side-on angle showing the profile and the chair's carved side)"
+   ]
+  ],
+  "map": {
+   "1": "Abraham Lincoln by Haig Patigian - San Francisco City Hall - DSC02814.JPG",
+   "2": "Lincoln in San Francisco.jpg"
+  }
+ },
+ "admission-day-miner": {
+  "ref": "statues_to_model/admission-day-monument/about.md",
+  "dir": "statues_to_model/admission-day-monument",
+  "imgs": [
+   "1-front.png",
+   "2-side.png",
+   "73d8387e-2c18-449d-8acc-f13c20b37cfe.jpg",
+   "b24c610e-03b6-4a0b-bf33-913693837e1a.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Flag waver - Admission Day Monument - San Francisco - DSC03533.JPG",
+    "- `1-front.jpg` — \"Flag waver - Admission Day Monument - San Francisco - DSC03533.JPG\" (near-frontal view, clear read of face, flag, and stance)"
+   ],
+   [
+    "2-side.jpg",
+    "Flag waver - Admission Day Monument - San Francisco - DSC03527.JPG",
+    "- `2-side.jpg` — \"Flag waver - Admission Day Monument - San Francisco - DSC03527.JPG\" (three-quarter/side angle, shows the flag's drape and back leg differently)"
+   ]
+  ],
+  "map": {
+   "1": "Flag waver - Admission Day Monument - San Francisco - DSC03533.JPG",
+   "2": "Flag waver - Admission Day Monument - San Francisco - DSC03527.JPG"
+  }
+ },
+ "alma": {
+  "ref": "items_to_model/alma-scow-schooner/about.md",
+  "dir": "items_to_model/alma-scow-schooner",
+  "imgs": [
+   "1-side.jpg",
+   "2-bow.jpg",
+   "3-stern.jpg"
+  ],
+  "photos": [
+   [
+    "1-side.jpg",
+    "Schooner_Alma_sailing_along_the_San_Francisco_waterfront_(3d0a0065-c6fb-4963-e8da-20dcd74f8dcd",
+    "  - `1-side.jpg` — Commons file `File:Schooner Alma sailing along the San Francisco waterfront (3d0a0065-c6fb-4963-e8da-20dcd74f8dcd).jpg`, NPS Photo, public domain, https://commons.wikimedia.org/wiki/File:Schooner_Alma_sailing_along_the_San_Francisc"
+   ],
+   [
+    "2-bow.jpg",
+    "Alma,_scow_schooner,_built_1891,_builder_Fred_Seimer_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02321.jpg",
+    "  - `2-bow.jpg` — Commons file `File:Alma, scow schooner, built 1891, builder Fred Seimer - Hyde Street Pier - San Francisco, CA - DSC02321.jpg`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Alma,_scow_schooner,_built_1891,_builder_Fred_Seim"
+   ],
+   [
+    "3-stern.jpg",
+    "Alma_(scow_schooner,_San_Francisco",
+    "  - `3-stern.jpg` — Commons file `File:Alma (scow schooner, San Francisco) 1.JPG`, Sanfranman59, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Alma_(scow_schooner,_San_Francisco)_1.JPG (stern three-quarter showing cuddy, rudder, hull stripes)"
+   ]
+  ],
+  "map": {
+   "1": "Schooner Alma sailing along the San Francisco waterfront (3d0a0065-c6fb-4963-e8da-20dcd74f8dcd).jpg",
+   "2": "Alma, scow schooner, built 1891, builder Fred Seimer - Hyde Street Pier - San Francisco, CA - DSC02321.jpg",
+   "3": "Alma (scow schooner, San Francisco) 1.JPG"
+  }
+ },
+ "ashurbanipal": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "balclutha": {
+  "ref": "items_to_model/balclutha/about.md",
+  "dir": "items_to_model/balclutha",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-context.jpg"
+  ],
+  "photos": [
+   [
+    "3-context.jpg",
+    null,
+    "- **Location:** Hyde Street Pier / Aquatic Park, San Francisco (approx. 37.8090, -122.4222; she lies on the west side of the pier, bow toward the pier's shore end, by the Eureka — 3-context.jpg). NOTE: since 2025 the Hyde Street fleet has been moved "
+   ],
+   [
+    "1-front.jpg",
+    "San_Francisco_Maritime_National_Historical_Park_2019,_Balclutha,_Full_view.jpg",
+    "  - `1-front.jpg` — Commons file `File:San Francisco Maritime National Historical Park 2019, Balclutha, Full view.jpg`, Frank Schulenburg, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_National_Historical_Park_2019,_Bal"
+   ],
+   [
+    "2-side.jpg",
+    "Sailing_ship_Balclutha_(San_Francisco",
+    "  - `2-side.jpg` — Commons file `File:Sailing ship Balclutha (San Francisco).jpg`, Jet Lowe (HAER, Library of Congress), public domain, https://commons.wikimedia.org/wiki/File:Sailing_ship_Balclutha_(San_Francisco).jpg (black-and-white full broadside"
+   ],
+   [
+    "3-context.jpg",
+    "San_Francisco_(CA,_USA",
+    "  - `3-context.jpg` — Commons file `File:San Francisco (CA, USA), Hyde Street Pier, \"Balclutha\" -- 2012 -- 4183.jpg`, Dietmar Rabich, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:San_Francisco_(CA,_USA),_Hyde_Street_Pier,_\"Balclutha\"_--_2012"
+   ]
+  ],
+  "map": {
+   "1": "San Francisco Maritime National Historical Park 2019, Balclutha, Full view.jpg",
+   "2": "Sailing ship Balclutha (San Francisco).jpg",
+   "3": "San Francisco (CA, USA), Hyde Street Pier, \"Balclutha\" -- 2012 -- 4183.jpg"
+  }
+ },
+ "beethoven-bust": {
+  "ref": "statues_to_model/beethoven-bust/about.md",
+  "dir": "statues_to_model/beethoven-bust",
+  "imgs": [
+   "1-front.png"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Ludwig van Beethoven by Henry Baerer-Golden gate Park-San Francisco.jpg",
+    "  - `1-front.jpg` — \"Ludwig van Beethoven by Henry Baerer-Golden gate Park-San Francisco.jpg\" (Wikimedia Commons), licence CC-BY-SA-3.0 / GFDL (dual-licensed, self-published work)"
+   ]
+  ],
+  "map": {
+   "1": "Ludwig van Beethoven by Henry Baerer-Golden gate Park-San Francisco.jpg"
+  }
+ },
+ "franklin-washington-square": {
+  "ref": "statues_to_model/benjamin-franklin-statue/about.md",
+  "dir": "statues_to_model/benjamin-franklin-statue",
+  "imgs": [
+   "1-front.png",
+   "2-side.jpg"
+  ],
+  "photos": [],
+  "map": {
+   "1": "Statue of Ben Franklin in Washington Square, San Francisco. - panoramio.jpg",
+   "2": "Washington Square, San Francisco (2013).JPG"
+  }
+ },
+ "blue-and-gold-ferry": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-cranes": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "exploratorium-buckyball": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "bufano-peace": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "bufano-penguins": {
+  "ref": "statues_to_model/bufano-penguin/about.md",
+  "dir": "statues_to_model/bufano-penguin",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - Cropped from `4,5,6,7,8 Bufano sculptures.jpg` (panel 7) — used as 1-front.jpg"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - Cropped from `12,13,15,20 Bufano sculptures.jpg` (panel 20) — used as 2-side.jpg"
+   ]
+  ],
+  "map": {
+   "1": "4,5,6,7,8 Bufano sculptures.jpg",
+   "2": "12,13,15,20 Bufano sculptures.jpg"
+  }
+ },
+ "bufano-st-francis": {
+  "ref": "statues_to_model/bufano-st-francis/about.md",
+  "dir": "statues_to_model/bufano-st-francis",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.png"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `St Francis Fisherman's Wharf.jpg` — used as 1-front.jpg"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - Cropped from `4,5,6,7,8 Bufano sculptures.jpg` (panel 6) — used as 2-side.jpg"
+   ]
+  ],
+  "map": {
+   "1": "St Francis Fisherman's Wharf.jpg",
+   "2": "4,5,6,7,8 Bufano sculptures.jpg"
+  }
+ },
+ "ca-thayer": {
+  "ref": "items_to_model/ca-thayer/about.md",
+  "dir": "items_to_model/ca-thayer",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-rig.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "C.A._Thayer_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02069.jpg",
+    "  - `1-front.jpg` — Commons file `File:C.A. Thayer - Hyde Street Pier - San Francisco, CA - DSC02069.jpg`, Daderot, CC0 (public domain dedication), https://commons.wikimedia.org/wiki/File:C.A._Thayer_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02069."
+   ],
+   [
+    "2-side.jpg",
+    "C._A._Thayer_(San_Francisco",
+    "  - `2-side.jpg` — Commons file `File:C. A. Thayer (San Francisco).JPG`, Sanfranman59, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:C._A._Thayer_(San_Francisco).JPG (near-broadside of the bare hull (masts out of frame) showing hull stripe, b"
+   ],
+   [
+    "3-rig.jpg",
+    "CA_Thayer_HAER_041940.jpg",
+    "  - `3-rig.jpg` — Commons file `File:CA Thayer HAER 041940.jpg`, Jet Lowe (HAER, Library of Congress), public domain, https://commons.wikimedia.org/wiki/File:CA_Thayer_HAER_041940.jpg (black-and-white three-quarter showing the three masts, rigging, d"
+   ]
+  ],
+  "map": {
+   "1": "C.A. Thayer - Hyde Street Pier - San Francisco, CA - DSC02069.jpg",
+   "2": "C. A. Thayer (San Francisco).JPG",
+   "3": "CA Thayer HAER 041940.jpg"
+  }
+ },
+ "carnival-luminosa": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "cervantes-monument": {
+  "ref": "statues_to_model/cervantes-monument-golden-gate-park/about.md",
+  "dir": "statues_to_model/cervantes-monument-golden-gate-park",
+  "imgs": [
+   "1-front.png",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "California-06232 - Cervantes Monument (20015321044).jpg",
+    "- `1-front.jpg` — \"California-06232 - Cervantes Monument (20015321044).jpg\" (Wikimedia Commons, CC BY 2.0 / CC BY-SA — view from behind/side of Quixote & Sancho looking up at the bust, good detail on armor and cape)"
+   ],
+   [
+    "2-side.jpg",
+    "Cervantes Statue.jpg",
+    "- `2-side.jpg` — \"Cervantes Statue.jpg\" (Wikimedia Commons, CC BY-SA — wider view showing Quixote kneeling in profile with full boulder and bust, plus surrounding foliage for context)"
+   ]
+  ],
+  "map": {
+   "1": "California-06232 - Cervantes Monument (20015321044).jpg",
+   "2": "Cervantes Statue.jpg"
+  }
+ },
+ "charlemagne": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "de-gaulle": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "chinatown-guardian-lion": {
+  "ref": "statues_to_model/chinatown-guardian-lions/about.md",
+  "dir": "statues_to_model/chinatown-guardian-lions",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [],
+  "map": {
+   "1": "Dragon Gate Guardian Lion.jpg",
+   "2": "Chinese Lion at the Chinatown Gate.jpg"
+  }
+ },
+ "corpus-pier-14": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "corridor-pin-blue": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "pier39-crab-topiary": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "dewey-monument": {
+  "ref": "statues_to_model/dewey-monument-victory/about.md",
+  "dir": "statues_to_model/dewey-monument-victory",
+  "imgs": [
+   "1-front.png",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+    "- `1-front.jpg` — \"Goddess of Victory, Dewey Monument, San Francisco.jpg\" (close-up frontal view, clear trident/wreath detail)"
+   ],
+   [
+    "2-side.jpg",
+    "Victory statue, Dewey Monument from Cheesecake Factory.JPG",
+    "- `2-side.jpg` — \"Victory statue, Dewey Monument from Cheesecake Factory.JPG\" (three-quarter/side angle, clean sky background)"
+   ]
+  ],
+  "map": {
+   "1": "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+   "2": "Victory statue, Dewey Monument from Cheesecake Factory.JPG"
+  }
+ },
+ "dewey-monument-pbr": {
+  "ref": "statues_to_model/dewey-monument-victory/about.md",
+  "dir": "statues_to_model/dewey-monument-victory",
+  "imgs": [
+   "1-front.png",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+    "- `1-front.jpg` — \"Goddess of Victory, Dewey Monument, San Francisco.jpg\" (close-up frontal view, clear trident/wreath detail)"
+   ],
+   [
+    "2-side.jpg",
+    "Victory statue, Dewey Monument from Cheesecake Factory.JPG",
+    "- `2-side.jpg` — \"Victory statue, Dewey Monument from Cheesecake Factory.JPG\" (three-quarter/side angle, clean sky background)"
+   ]
+  ],
+  "map": {
+   "1": "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+   "2": "Victory statue, Dewey Monument from Cheesecake Factory.JPG"
+  }
+ },
+ "tea-garden-drum-bridge": {
+  "ref": "",
+  "dir": "items_to_model/tea-garden-drum-bridge",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-detail.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Japanese_Tea_Garden_(San_Francisco",
+    "  - `1-front.jpg` — Commons file `File:Japanese Tea Garden (San Francisco) - DSC00204.JPG`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Japanese_Tea_Garden_(San_Francisco)_-_DSC00204.JPG"
+   ],
+   [
+    "2-side.jpg",
+    "Japanese_Tea_Garden_(San_Francisco",
+    "  - `2-side.jpg` — `File:Japanese Tea Garden (San Francisco) - DSC00206.JPG`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Japanese_Tea_Garden_(San_Francisco)_-_DSC00206.JPG (also a front-on view, with reflection)"
+   ],
+   [
+    "3-detail.jpg",
+    "Golden_Gate_Park_721.jpg",
+    "  - `3-detail.jpg` — `File:Golden Gate Park 721.jpg`, Elisa.rolle, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Golden_Gate_Park_721.jpg (true three-quarter view of the steps; native 1024x768 px, low resolution (original, not upscaled))"
+   ]
+  ],
+  "map": {
+   "1": "Japanese Tea Garden (San Francisco) - DSC00204.JPG",
+   "2": "Japanese Tea Garden (San Francisco) - DSC00206.JPG",
+   "3": "Golden Gate Park 721.jpg"
+  }
+ },
+ "eureka": {
+  "ref": "items_to_model/eureka-ferry/about.md",
+  "dir": "items_to_model/eureka-ferry",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-bow.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "California-05942_-_Eureka_(20015170794",
+    "  - `1-front.jpg` — Commons file `File:California-05942 - Eureka (20015170794).jpg`, Dennis G. Jarvis, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:California-05942_-_Eureka_(20015170794).jpg (side three-quarter of the whole ship, overcast a"
+   ],
+   [
+    "2-side.jpg",
+    "Eureka-1.jpg",
+    "  - `2-side.jpg` — Commons file `File:Eureka-1.jpg`, Almonroth, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Eureka-1.jpg (full broadside from across the water, shows funnel, pilothouses and proportions; pier partly in front)"
+   ],
+   [
+    "3-bow.jpg",
+    "Eureka_(steam_ferryboat,_San_Francisco",
+    "  - `3-bow.jpg` — Commons file `File:Eureka (steam ferryboat, San Francisco).JPG`, Sanfranman59, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Eureka_(steam_ferryboat,_San_Francisco).JPG (end three-quarter with open car deck and pilothouse; p"
+   ]
+  ],
+  "map": {
+   "1": "California-05942 - Eureka (20015170794).jpg",
+   "2": "Eureka-1.jpg",
+   "3": "Eureka (steam ferryboat, San Francisco).JPG"
+  }
+ },
+ "francis-scott-key-monument": {
+  "ref": "statues_to_model/francis-scott-key-monument/about.md",
+  "dir": "statues_to_model/francis-scott-key-monument",
+  "imgs": [
+   "1-front.jpg",
+   "2-whole.jpg",
+   "3-key-figure.jpg",
+   "4-columbia.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `USA-San Francisco-Francis Scott Key Monument by William Wetmore Story-7.jpg` — 1-front.jpg (canopy with Key, base inscription)"
+   ],
+   [
+    "2-whole.jpg",
+    null,
+    "  - `...-6.jpg` — 2-whole.jpg (whole monument, small)"
+   ],
+   [
+    "3-key-figure.jpg",
+    null,
+    "  - `...-2.jpg` — 3-key-figure.jpg (Key in the arch, close)"
+   ],
+   [
+    "4-columbia.jpg",
+    null,
+    "  - `...-10.jpg` — 4-columbia.jpg (Columbia, flag, eagles)"
+   ]
+  ],
+  "map": {
+   "1": "USA-San Francisco-Francis Scott Key Monument by William Wetmore Story-7.jpg",
+   "2": "...-6.jpg",
+   "3": "...-2.jpg",
+   "4": "...-10.jpg"
+  }
+ },
+ "pershing-golden-gate-park": {
+  "ref": "statues_to_model/general-pershing-statue/about.md",
+  "dir": "statues_to_model/general-pershing-statue",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "USA-San Francisco-General Pershing by Haig Patigian-9.jpg",
+    "  - `1-front.jpg` — \"USA-San Francisco-General Pershing by Haig Patigian-9.jpg\" (Wikimedia Commons)"
+   ],
+   [
+    "2-side.jpg",
+    "USA-San Francisco-General Pershing by Haig Patigian-5.jpg",
+    "  - `2-side.jpg` — \"USA-San Francisco-General Pershing by Haig Patigian-5.jpg\" (Wikimedia Commons), three-quarter/side profile view"
+   ]
+  ],
+  "map": {
+   "1": "USA-San Francisco-General Pershing by Haig Patigian-9.jpg",
+   "2": "USA-San Francisco-General Pershing by Haig Patigian-5.jpg"
+  }
+ },
+ "clemenceau": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "danton": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "goddess-of-democracy-portsmouth": {
+  "ref": "statues_to_model/goddess-of-democracy/about.md",
+  "dir": "statues_to_model/goddess-of-democracy",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [],
+  "map": {
+   "1": "Goddess of Democracy SF.jpg",
+   "2": "San Francisco - Diosa de la Democracia.jpg"
+  }
+ },
+ "golden-gate-ferry": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-buddha": {
+  "ref": "statues_to_model/great-buddha-japanese-tea-garden/about.md",
+  "dir": "statues_to_model/great-buddha-japanese-tea-garden",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "California-06253 - Buddha (20017009603).jpg",
+    "- `1-front.jpg` — \"California-06253 - Buddha (20017009603).jpg\" (Wikimedia Commons, CC BY 2.0 — full frontal view showing figure, halo, and full lotus/tiered base)"
+   ],
+   [
+    "2-side.jpg",
+    "Japanese Gardens Buddha.jpg",
+    "- `2-side.jpg` — \"Japanese Gardens Buddha.jpg\" (Wikimedia Commons, CC BY-SA — tight, slightly upward-angled close-up of the face and head for sculptural detail; backlit but facial features remain legible)"
+   ]
+  ],
+  "map": {
+   "1": "California-06253 - Buddha (20017009603).jpg",
+   "2": "Japanese Gardens Buddha.jpg"
+  }
+ },
+ "guardians-of-the-gate": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "genie-liberte": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-hagiwara-gate": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "henri-iv": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "hercules": {
+  "ref": "items_to_model/hercules-tug/about.md",
+  "dir": "items_to_model/hercules-tug",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-detail.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02206.jpg",
+    "  - `1-front.jpg` — Commons file `File:Hercules - Hyde Street Pier - San Francisco, CA - DSC02206.jpg`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02206.jpg (bow three-quarter showing hu"
+   ],
+   [
+    "2-side.jpg",
+    "Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02128.jpg",
+    "  - `2-side.jpg` — Commons file `File:Hercules - Hyde Street Pier - San Francisco, CA - DSC02128.jpg`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02128.jpg (bow-quarter from above, shows"
+   ],
+   [
+    "3-detail.jpg",
+    "Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02222.jpg",
+    "  - `3-detail.jpg` — Commons file `File:Hercules - Hyde Street Pier - San Francisco, CA - DSC02222.jpg`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Hercules_-_Hyde_Street_Pier_-_San_Francisco,_CA_-_DSC02222.jpg (close view of pilot tower, "
+   ]
+  ],
+  "map": {
+   "1": "Hercules - Hyde Street Pier - San Francisco, CA - DSC02206.jpg",
+   "2": "Hercules - Hyde Street Pier - San Francisco, CA - DSC02128.jpg",
+   "3": "Hercules - Hyde Street Pier - San Francisco, CA - DSC02222.jpg"
+  }
+ },
+ "hills-bros-coffee-drinker": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "hope-peace-hands": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "jeanne-darc-pyramides": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "joseph-strauss": {
+  "ref": "statues_to_model/joseph-strauss-statue/about.md",
+  "dir": "statues_to_model/joseph-strauss-statue",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Joseph Strauss statue at the Golden Gate Bridge, San Francisco, California LCCN2013630018.tif",
+    "  - `1-front.jpg` — \"Joseph Strauss statue at the Golden Gate Bridge, San Francisco, California LCCN2013630018.tif\" (Wikimedia Commons / Library of Congress, Carol M. Highsmith), licence: PD (Library of Congress, no known copyright restrictions / PD-"
+   ],
+   [
+    "2-side.jpg",
+    "Joseph Baermann Strauss statue in April 2011 - panoramio.jpg",
+    "  - `2-side.jpg` — \"Joseph Baermann Strauss statue in April 2011 - panoramio.jpg\" (Wikimedia Commons, ex-Panoramio), a similarly frontal but distinct shot at a different location/setting showing the Golden Gate Bridge span in the background"
+   ]
+  ],
+  "map": {
+   "1": "Joseph Strauss statue at the Golden Gate Bridge, San Francisco, California LCCN2013630018.tif",
+   "2": "Joseph Baermann Strauss statue in April 2011 - panoramio.jpg"
+  }
+ },
+ "la-chiffonniere": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "lalanne-ape": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-lantern-of-peace": {
+  "ref": "",
+  "dir": "items_to_model/tea-garden-lantern-of-peace",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-detail.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Bronze_lantern_in_Japanese_Tea_Garden_(San_Francisco",
+    "  - `1-front.jpg` — `File:Bronze lantern in Japanese Tea Garden (San Francisco) (TK).JPG`, Tobias Kleinlercher, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Bronze_lantern_in_Japanese_Tea_Garden_(San_Francisco)_(TK).JPG"
+   ],
+   [
+    "2-side.jpg",
+    "Japanese_Tea_Garden_(San_Francisco",
+    "  - `2-side.jpg` — `File:Japanese Tea Garden (San Francisco) - DSC00161.JPG`, Daderot, CC0, https://commons.wikimedia.org/wiki/File:Japanese_Tea_Garden_(San_Francisco)_-_DSC00161.JPG"
+   ],
+   [
+    "3-detail.jpg",
+    "Lantern_in_the_Japanese_Garden_5.jpg",
+    "  - `3-detail.jpg` — `File:Lantern in the Japanese Garden 5.jpg`, PeteBobb, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lantern_in_the_Japanese_Garden_5.jpg"
+   ]
+  ],
+  "map": {
+   "1": "Bronze lantern in Japanese Tea Garden (San Francisco) (TK).JPG",
+   "2": "Japanese Tea Garden (San Francisco) - DSC00161.JPG",
+   "3": "Lantern in the Japanese Garden 5.jpg"
+  }
+ },
+ "marianne-lion": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "lottas-fountain": {
+  "ref": "",
+  "dir": "items_to_model/lottas-fountain",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-detail.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Lotta%27s_Fountain_3.jpg",
+    "  - `1-front.jpg` — Commons file `File:Lotta's Fountain 3.jpg`, Mliu92, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lotta%27s_Fountain_3.jpg"
+   ],
+   [
+    "2-side.jpg",
+    "Lotta%27s_Fountain,_San_Francisco_(2013",
+    "  - `2-side.jpg` — `File:Lotta's Fountain, San Francisco (2013) - 1.JPG`, Another Believer, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:Lotta%27s_Fountain,_San_Francisco_(2013)_-_1.JPG (cropped to the lower half; shows lion spout, basins, s"
+   ],
+   [
+    "3-detail.jpg",
+    "Lotta%27s_Fountain_detail_-_San_Francisco,_CA_-_DSC03508.JPG",
+    "  - `3-detail.jpg` — `File:Lotta's Fountain detail - San Francisco, CA - DSC03508.JPG`, Daderot, public domain (CC0), https://commons.wikimedia.org/wiki/File:Lotta%27s_Fountain_detail_-_San_Francisco,_CA_-_DSC03508.JPG (miners relief roundel)"
+   ]
+  ],
+  "map": {
+   "1": "Lotta's Fountain 3.jpg",
+   "2": "Lotta's Fountain, San Francisco (2013) - 1.JPG",
+   "3": "Lotta's Fountain detail - San Francisco, CA - DSC03508.JPG"
+  }
+ },
+ "gandhi": {
+  "ref": "statues_to_model/gandhi-statue-ferry-building/about.md",
+  "dir": "statues_to_model/gandhi-statue-ferry-building",
+  "imgs": [
+   "1-front.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Gandhi statue @ Embarcadero Ferry Terminal @ San Francisco (16950889345).jpg",
+    "- `1-front.jpg` — \"Gandhi statue @ Embarcadero Ferry Terminal @ San Francisco (16950889345).jpg\" (clear front three-quarter view with the Ferry Building clock tower behind)"
+   ]
+  ],
+  "map": {
+   "1": "Gandhi statue @ Embarcadero Ferry Terminal @ San Francisco (16950889345).jpg"
+  }
+ },
+ "tea-garden-main-gate": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "marianne": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "mechanics-monument": {
+  "ref": "statues_to_model/mechanics-monument/about.md",
+  "dir": "statues_to_model/mechanics-monument",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03537.JPG",
+    "- `1-front.jpg` — \"Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03537.JPG\" (frontal three-quarter view showing all five figures and the machine)"
+   ],
+   [
+    "2-side.jpg",
+    "Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03542.JPG",
+    "- `2-side.jpg` — \"Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03542.JPG\" (closer, slightly rotated angle emphasizing the rear figure and machine detail)"
+   ]
+  ],
+  "map": {
+   "1": "Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03537.JPG",
+   "2": "Mechanics Monument by Douglas Tilden - San Francisco, CA - DSC03542.JPG"
+  }
+ },
+ "miguel-hidalgo": {
+  "ref": "statues_to_model/miguel-hidalgo/about.md",
+  "dir": "statues_to_model/miguel-hidalgo",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Statue of Miguel Hidalgo from Dolores Park.jpg` — used as 1-front.jpg (clean frontal view, full figure + pedestal)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `Miguel Hidalgo statue Dolores Park backside.jpg` — used as 2-side.jpg (rear view, clear silhouette and coat folds from behind)"
+   ]
+  ],
+  "map": {
+   "1": "Statue of Miguel Hidalgo from Dolores Park.jpg",
+   "2": "Miguel Hidalgo statue Dolores Park backside.jpg"
+  }
+ },
+ "naga-sea-serpent": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "roxy-paine-node": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "junipero-serra": {
+  "ref": "statues_to_model/junipero-serra-golden-gate-park/about.md",
+  "dir": "statues_to_model/junipero-serra-golden-gate-park",
+  "imgs": [
+   "1-front.jpg",
+   "2-threequarter.jpg",
+   "3-plinth.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Junípero Serra (Statue).JPG` — 1-front.jpg (Burkhard Mücke, 2015-08-18, CC BY-SA 4.0; 2250x2952 original downsized to 1524x2000)"
+   ],
+   [
+    "2-threequarter.jpg",
+    null,
+    "  - `Junipero Serra by Tilden - DSC 0671 (4012983522).jpg` — 2-threequarter.jpg (scupperssf, 2009-10-11, CC BY 2.0; the original EXIF-rotated landscape, I rotated it upright, 1328x2000)"
+   ],
+   [
+    "3-plinth.jpg",
+    null,
+    "  - `Father Junipero Serra by Douglas Tilden - Golden Gate Park, San Francisco, CA - DSC05325.JPG` — 3-plinth.jpg (Daderot, 2015-05-24, public domain; 3648x5472 downsized to 1333x2000; pedestal shown in plants)"
+   ]
+  ],
+  "map": {
+   "1": "Junípero Serra (Statue).JPG",
+   "2": "Junipero Serra by Tilden - DSC 0671 (4012983522).jpg",
+   "3": "Father Junipero Serra by Douglas Tilden - Golden Gate Park, San Francisco, CA - DSC05325.JPG"
+  }
+ },
+ "tea-garden-pagoda": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "japantown-peace-pagoda": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "de-young-perry-lion": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "philo-farnsworth": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "pioneer-mother": {
+  "ref": "statues_to_model/pioneer-mother/about.md",
+  "dir": "statues_to_model/pioneer-mother",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-closeup.jpg",
+   "4-plinth.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Pioneer Mother by Charles Grafly - Golden Gate Park - 02.jpg` — 1-front.jpg (Daderot, 2026-05-19, CC0; 2086x3644 original, downsized to 1145x2000)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `Pioneer Mother (Grafly).jpg` — 2-side.jpg (Mutante, CC BY-SA 3.0; original stored 4000x3000 sideways with EXIF rotation; I rotated it upright, 1500x2000 after downsizing)"
+   ],
+   [
+    "3-closeup.jpg",
+    null,
+    "  - `Pioneer Mother by Charles Grafly - Golden Gate Park - 03.jpg` — 3-closeup.jpg (Daderot, CC0, 1125x2000)"
+   ],
+   [
+    "4-plinth.jpg",
+    null,
+    "  - `Pioneer Mother by Charles Grafly - Golden Gate Park - 07.jpg` — 4-plinth.jpg (Daderot, CC0, skull and ship relief; 2000x1124)"
+   ]
+  ],
+  "map": {
+   "1": "Pioneer Mother by Charles Grafly - Golden Gate Park - 02.jpg",
+   "2": "Pioneer Mother (Grafly).jpg",
+   "3": "Pioneer Mother by Charles Grafly - Golden Gate Park - 03.jpg",
+   "4": "Pioneer Mother by Charles Grafly - Golden Gate Park - 07.jpg"
+  }
+ },
+ "georgia-okeeffe": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "puddle-jumpers": {
+  "ref": "statues_to_model/puddle-jumpers/about.md",
+  "dir": "statues_to_model/puddle-jumpers",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `California-06354 - Puddle Jumpers (20611835706).jpg` — used as 1-front.jpg (wide view showing entire chain of 5 figures)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `California-06352 - Having Fun (20628958462).jpg` — used as 2-side.jpg (close-up of three faces/upper bodies, good surface/expression detail)"
+   ]
+  ],
+  "map": {
+   "1": "California-06354 - Puddle Jumpers (20611835706).jpg",
+   "2": "California-06352 - Having Fun (20628958462).jpg"
+  }
+ },
+ "queen-mary-2": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "stevenson-galleon": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "roman-gladiator": {
+  "ref": "statues_to_model/roman-gladiator/about.md",
+  "dir": "statues_to_model/roman-gladiator",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00140.jpg",
+    "  - `1-front.jpg` — \"Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00140.jpg\" (Wikimedia Commons), three-quarter/front view with de Young Museum in background"
+   ],
+   [
+    "2-side.jpg",
+    "Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00268.jpg",
+    "  - `2-side.jpg` — \"Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00268.jpg\" (Wikimedia Commons), a similar angle from the opposite side showing the raised sword arm and cloak clearly"
+   ]
+  ],
+  "map": {
+   "1": "Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00140.jpg",
+   "2": "Roman Gladiator by Georges Geefs, 1881 - De Young Museum, Golden Gate Park - DSC00268.jpg"
+  }
+ },
+ "asawa-mermaid-fountain": {
+  "ref": "statues_to_model/asawa-mermaid-fountain/about.md",
+  "dir": "statues_to_model/asawa-mermaid-fountain",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Ghirardelli Square Fountain, SF, CA, jjron 25.03.2012.jpg` — used as 1-front.jpg (clear close view of both mermaid figures and a turtle)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `San Francisco 029 (2814159705).jpg` — used as 2-side.jpg (different angle showing turtles and mermaids from behind/side, more turtles visible)"
+   ]
+  ],
+  "map": {
+   "1": "Ghirardelli Square Fountain, SF, CA, jjron 25.03.2012.jpg",
+   "2": "San Francisco 029 (2814159705).jpg"
+  }
+ },
+ "lou-seal-plaza": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "skygate": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-small-stone-lantern": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "presidio-spanish-cannon": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "sphinx-de-young": {
+  "ref": "statues_to_model/sphinxes-de-young-museum/about.md",
+  "dir": "statues_to_model/sphinxes-de-young-museum",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Sphinx by Arthur Putnam, c. 1910 ... DSC00129.JPG",
+    "- `1-front.jpg` — \"Sphinx by Arthur Putnam, c. 1910 ... DSC00129.JPG\" (Wikimedia Commons, CC BY-SA — near-frontal 3/4 view showing face, headdress, and full recumbent lion body)"
+   ],
+   [
+    "2-side.jpg",
+    "Sphinx by Arthur Putnam, c. 1910 ... DSC00130.JPG",
+    "- `2-side.jpg` — \"Sphinx by Arthur Putnam, c. 1910 ... DSC00130.JPG\" (Wikimedia Commons, CC BY-SA — true side profile showing full body length and de Young Museum facade behind)"
+   ]
+  ],
+  "map": {
+   "1": "Sphinx by Arthur Putnam, c. 1910 ... DSC00129.JPG",
+   "2": "Sphinx by Arthur Putnam, c. 1910 ... DSC00130.JPG"
+  }
+ },
+ "goldsworthy-spire": {
+  "ref": "statues_to_model/goldsworthy-spire/about.md",
+  "dir": "statues_to_model/goldsworthy-spire",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-base.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Spire by Andy Goldsworthy - Presidio, San Francisco, CA.jpg` (Commons) — 1-front.jpg; author Daderot, 28 Aug 2023; CC0; original 2152x3826, downsized to 1125x2000 (not upscaled)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - Flickr photo 7812274686 \"Andy Goldsworthy Spire, Presidio, San Francisco\" by Bit Boy, 2012-08-18, CC BY 2.0 — 2-side.jpg; original 1824x2736 (3k) downsized to 1333x2000"
+   ],
+   [
+    "3-base.jpg",
+    null,
+    "  - Flickr photo 7812274920 same author/title/licence, 2012-08-18 — 3-base.jpg; base detail, with a child for scale; 1803x2704 original downsized to 1333x2000"
+   ]
+  ],
+  "map": {
+   "1": "Spire by Andy Goldsworthy - Presidio, San Francisco, CA.jpg"
+  }
+ },
+ "jeremiah-obrien": {
+  "ref": "items_to_model/ss-jeremiah-obrien/about.md",
+  "dir": "items_to_model/ss-jeremiah-obrien",
+  "imgs": [
+   "1-side.jpg",
+   "2-bow.jpg",
+   "3-stern.jpg"
+  ],
+  "photos": [
+   [
+    "1-side.jpg",
+    "Liberty_Ship_Jeremiah_O'Brien_(15593289272",
+    "  - `1-side.jpg` — Commons file `File:Liberty Ship Jeremiah O'Brien (15593289272).jpg`, Tony Hisgett, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Liberty_Ship_Jeremiah_O'Brien_(15593289272).jpg (full broadside, shows the whole ship, masts, boo"
+   ],
+   [
+    "2-bow.jpg",
+    "SS_Jeremiah_O'Brien._(23974441247",
+    "  - `2-bow.jpg` — Commons file `File:SS Jeremiah O'Brien. (23974441247).jpg`, Bernard Spragg, CC0, https://commons.wikimedia.org/wiki/File:SS_Jeremiah_O'Brien._(23974441247).jpg (bow three-quarter showing name, anchors, forward booms and hull bands)"
+   ],
+   [
+    "3-stern.jpg",
+    "Jeremiah_O'Brien_(IMO_5171749",
+    "  - `3-stern.jpg` — Commons file `File:Jeremiah O'Brien (IMO 5171749).jpg`, Niels Johannes, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Jeremiah_O'Brien_(IMO_5171749).jpg (stern three-quarter with stern gun platform; taken at Chatham Dockya"
+   ]
+  ],
+  "map": {
+   "1": "Liberty Ship Jeremiah O'Brien (15593289272).jpg",
+   "2": "SS Jeremiah O'Brien. (23974441247).jpg",
+   "3": "Jeremiah O'Brien (IMO 5171749).jpg"
+  }
+ },
+ "st-francis-hugging-globe": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-stone-lantern": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-stone-pagoda": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "sun-yat-sen": {
+  "ref": "statues_to_model/sun-yat-sen-statue/about.md",
+  "dir": "statues_to_model/sun-yat-sen-statue",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [],
+  "map": {
+   "1": "Sun-Yat-Sen-statue-St-Mary-square.JPG",
+   "2": "Statue of Sun Yat-sen SF.jpg"
+  }
+ },
+ "sutro-heights-lion": {
+  "ref": "statues_to_model/sutro-heights-lions/about.md",
+  "dir": "statues_to_model/sutro-heights-lions",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `Sutro Heights Park lion, SF.jpg` — used as 1-front.jpg (clean frontal view, light and detail on the face/mane)"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `Sutro Heights Park lions, San Francisco (June 2013) 01.jpg` — used as 2-side.jpg (side/three-quarter profile, different lion or angle, shows body length and tail)"
+   ]
+  ],
+  "map": {
+   "1": "Sutro Heights Park lion, SF.jpg",
+   "2": "Sutro Heights Park lions, San Francisco (June 2013) 01.jpg"
+  }
+ },
+ "taj-mahal-houseboat": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-tea-house": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-temple-gate": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "cider-press": {
+  "ref": "statues_to_model/apple-cider-press/about.md",
+  "dir": "statues_to_model/apple-cider-press",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "9afd31ef-4e4d-4632-bb84-058274358a9f.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "USA-San Francisco-The Cider Press by Thomas Shields Clarke-1.jpg",
+    "  - `1-front.jpg` — \"USA-San Francisco-The Cider Press by Thomas Shields Clarke-1.jpg\" (Wikimedia Commons), full three-quarter view showing the whole group"
+   ],
+   [
+    "2-side.jpg",
+    "USA-San Francisco-The Cider Press by Thomas Shields Clarke-9.jpg",
+    "  - `2-side.jpg` — \"USA-San Francisco-The Cider Press by Thomas Shields Clarke-9.jpg\" (Wikimedia Commons), close-up of the main figure's head, torso and arms from a different angle"
+   ]
+  ],
+  "map": {
+   "1": "USA-San Francisco-The Cider Press by Thomas Shields Clarke-1.jpg",
+   "2": "USA-San Francisco-The Cider Press by Thomas Shields Clarke-9.jpg"
+  }
+ },
+ "lone-sailor-vista-point": {
+  "ref": "statues_to_model/lone-sailor/about.md",
+  "dir": "statues_to_model/lone-sailor",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    null,
+    "  - `USMC-02305.jpg` — used as 1-front.jpg"
+   ],
+   [
+    "2-side.jpg",
+    null,
+    "  - `2013, Lone Sailor Monument to the Maritime Services - panoramio.jpg` — used as 2-side.jpg (sunnier, slightly different angle with flags and building)"
+   ]
+  ],
+  "map": {
+   "1": "USMC-02305.jpg",
+   "2": "2013, Lone Sailor Monument to the Maritime Services - panoramio.jpg"
+  }
+ },
+ "ordonez-gun": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "thomas-starr-king": {
+  "ref": "statues_to_model/thomas-starr-king/about.md",
+  "dir": "statues_to_model/thomas-starr-king",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 03.jpg",
+    "  - `1-front.jpg` — \"Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 03.jpg\" (Wikimedia Commons)"
+   ],
+   [
+    "2-side.jpg",
+    "Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 05.jpg",
+    "  - `2-side.jpg` — \"Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 05.jpg\" (Wikimedia Commons), a rear three-quarter/back view showing the draped cloak from behind"
+   ]
+  ],
+  "map": {
+   "1": "Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 03.jpg",
+   "2": "Thomas Starr King by Daniel Chester French - Golden Gate Park - San Francisco, CA - 05.jpg"
+  }
+ },
+ "time-signature": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "tea-garden-tsukubai": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "pampanito": {
+  "ref": "items_to_model/uss-pampanito/about.md",
+  "dir": "items_to_model/uss-pampanito",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg",
+   "3-detail.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "USS_Pampanito.jpg",
+    "  - `1-front.jpg` — Commons file `File:USS Pampanito.jpg`, Slyronit, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:USS_Pampanito.jpg (bow three-quarter showing the whole forward hull, deck, sail and shears)"
+   ],
+   [
+    "2-side.jpg",
+    "San_Francisco_Maritime_National_Historical_Park_SS383_Pampanito.jpg",
+    "  - `2-side.jpg` — Commons file `File:San Francisco Maritime National Historical Park SS383 Pampanito.jpg`, Pierre André, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:San_Francisco_Maritime_National_Historical_Park_SS383_Pampanito.jpg (bow q"
+   ],
+   [
+    "3-detail.jpg",
+    "USS_Pampanito_in_San_Francisco,_California_-_Stierch.jpg",
+    "  - `3-detail.jpg` — Commons file `File:USS Pampanito in San Francisco, California - Stierch.jpg`, Sarah Stierch, CC BY 4.0, https://commons.wikimedia.org/wiki/File:USS_Pampanito_in_San_Francisco,_California_-_Stierch.jpg (sail/conning tower, perisco"
+   ]
+  ],
+  "map": {
+   "1": "USS Pampanito.jpg",
+   "2": "San Francisco Maritime National Historical Park SS383 Pampanito.jpg",
+   "3": "USS Pampanito in San Francisco, California - Stierch.jpg"
+  }
+ },
+ "pardo-van-ness-lighting": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "venus-trinity": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "verdi-monument": {
+  "ref": "statues_to_model/verdi-monument-golden-gate-park/about.md",
+  "dir": "statues_to_model/verdi-monument-golden-gate-park",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05247.JPG",
+    "- `1-front.jpg` — \"Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05247.JPG\" (Wikimedia Commons, CC BY-SA — full monument front view showing gold bust, VERDI inscription, and full bronze relief group with stepped base)"
+   ],
+   [
+    "2-side.jpg",
+    "Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05254.JPG",
+    "- `2-side.jpg` — \"Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05254.JPG\" (Wikimedia Commons, CC BY-SA — closer view of the bronze allegorical relief group, showing the figure, drapery, cherubs, and dedication plaque in"
+   ]
+  ],
+  "map": {
+   "1": "Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05247.JPG",
+   "2": "Giuseppe Verdi by Orzio Grossoni - Golden Gate Park, San Francisco, CA - DSC05254.JPG"
+  }
+ },
+ "dewey-victory": {
+  "ref": "statues_to_model/dewey-monument-victory/about.md",
+  "dir": "statues_to_model/dewey-monument-victory",
+  "imgs": [
+   "1-front.png",
+   "2-side.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+    "- `1-front.jpg` — \"Goddess of Victory, Dewey Monument, San Francisco.jpg\" (close-up frontal view, clear trident/wreath detail)"
+   ],
+   [
+    "2-side.jpg",
+    "Victory statue, Dewey Monument from Cheesecake Factory.JPG",
+    "- `2-side.jpg` — \"Victory statue, Dewey Monument from Cheesecake Factory.JPG\" (three-quarter/side angle, clean sky background)"
+   ]
+  ],
+  "map": {
+   "1": "Goddess of Victory, Dewey Monument, San Francisco.jpg",
+   "2": "Victory statue, Dewey Monument from Cheesecake Factory.JPG"
+  }
+ },
+ "volunteer-firemen": {
+  "ref": "statues_to_model/volunteer-firemen-memorial/about.md",
+  "dir": "statues_to_model/volunteer-firemen-memorial",
+  "imgs": [
+   "1-front.jpg",
+   "2-side.jpg"
+  ],
+  "photos": [],
+  "map": {
+   "1": "Volunteer Firemen Memorial by Haig Patigian - Washington Square, San Francisco, CA - DSC04876.JPG",
+   "2": "Volunteer Firemen Memorial by Haig Patigian - Washington Square, San Francisco, CA - DSC04880.JPG"
+  }
+ },
+ "wave-heart": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "mckinley-memorial": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "willie-mays": {
+  "ref": "statues_to_model/willie-mays-statue/about.md",
+  "dir": "statues_to_model/willie-mays-statue",
+  "imgs": [
+   "1-front.jpg"
+  ],
+  "photos": [
+   [
+    "1-front.jpg",
+    "Willie Mays Plaza.jpg",
+    "- `1-front.jpg` — \"Willie Mays Plaza.jpg\" from Wikimedia Commons (CC-BY-SA). This is a dusk/evening shot with the statue visible but relatively small in the frame, partially framed by palm trunks — it is the best available Commons image and is includ"
+   ]
+  ],
+  "map": {
+   "1": "Willie Mays Plaza.jpg"
+  }
+ },
+ "yoda-fountain": {
+  "ref": "statues_to_model/yoda-fountain/about.md",
+  "dir": "statues_to_model/yoda-fountain",
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ },
+ "etienne-marcel": {
+  "ref": "",
+  "dir": null,
+  "imgs": [],
+  "photos": [],
+  "map": {}
+ }
+}

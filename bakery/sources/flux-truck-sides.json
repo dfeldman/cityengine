@@ -1,0 +1,17 @@
+{
+  "name": "flux-truck-sides",
+  "what": "64 pictures for the sides of delivery trucks; prompts in port/tools/flux-wishes.txt and truck-sides.txt.",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "b1890f0767ca381f95d1015dbee26a0f8dfe833cf7a3654acf579efc28770ab9",
+      "files": 64,
+      "bytes": 30605589
+    }
+  },
+  "use": "2026-12-24"
+}

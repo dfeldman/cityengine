@@ -1,0 +1,1 @@
+[{"id": "part-pot-terracotta-low", "colour": [0.48, 0.23, 0.13], "dark": [0.17, 0.08, 0.05], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[500, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-pot-terracotta-low-huny-solid", "yaw": 0, "h": 0.25, "x": 0, "y": -0.215}]}]

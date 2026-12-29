@@ -1,0 +1,17 @@
+{
+  "name": "flux-generic-statues",
+  "what": "38 pictures from which the gs-* statues were made; prompts in bakery/workshop/generic-statues.",
+  "maker": "CityEngine, with FLUX.2 klein (Black Forest Labs)",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "969a2f51fb36eaaf06678029a274a278b957157e767fc09b6eaf3c9a66bc374e",
+      "files": 38,
+      "bytes": 34884712
+    }
+  },
+  "use": "2026-12-24"
+}

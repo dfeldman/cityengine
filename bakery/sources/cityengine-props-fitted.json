@@ -1,0 +1,18 @@
+{
+  "name": "cityengine-props-fitted",
+  "what": "Park and street props: fitted parts that pack.py reads (out), the chosen thinned shapes (chosen), the painted ones (painted).",
+  "maker": "CityEngine, with FLUX.2 klein, Hunyuan3D 2.1 and Trellis 2",
+  "license": "LicenseRef-CityEngine",
+  "url": "https://github.com/dfeldman/cityengine",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-24": {
+      "accessed": "2026-12-24",
+      "tree": "f0a6a71aca6ed8470d754369cfc860a052517489eb9f64ff4ef6428eb8bdd2b4",
+      "files": 692,
+      "bytes": 96958266,
+      "note": "The pictures and the closed skins behind them are not on this Mac."
+    }
+  },
+  "use": "2026-12-24"
+}

@@ -1,0 +1,76 @@
+who name | pose level: share before > now | cuff mm, cloth past the wrist mm (level 0, right) before > now
+ 0 man_black_business_sui   | fpv0 0.13>0.53 fpv1 0.08>0.08! | 50,70 > 55,70
+ 1 sweatshirt_and_jacket_   | | 51,67 > 53,67
+ 2 navy_blue_casual_suit_   | | 43,84 > 43,84
+ 3 black_simple_outfit      * | fpv0 0.63>0.82 fpv1 0.48>0.69 | 88,102 > 91,24
+ 4 white_shirt_black_leat   | | 48,104 > 46,104
+ 5 beige_business_suit_wi   | | 51,117 > 54,116
+ 6 white_suit_set           | plaina0 0.03>0.07! plaina1 0.01>0.04! briska0 0.11>0.17! briska1 0.09>0.15! standa0 0.07>0.16! standa1 0.04>0.06! | 53,197 > 54,197
+ 7 black_business_suit_se   | | 65,120 > 60,120
+ 8 black_sleeveless_cotto   | | 0,-523 > 0,-9000
+ 9 polka_dot_dress          | | 0,-207 > 0,-207
+10 black_dress              | | 0,-9000 > 0,-9000
+11 patchwork_floral_dress   | | 0,-103 > 0,-103
+12 womens_form-fitting_wa   | briska0 0.34>0.37! | 42,92 > 42,91
+13 wide-shoulder_blazer_a   | briska0 0.31>0.37! briska1 0.31>0.39! | 49,199 > 48,199
+14 outwear-_look-3          | plaina0 0.16>0.16! plaina1 0.11>0.10! briska0 0.22>0.22! briska1 0.11>0.11! standa0 0.15>0.15! standa1 0.09>0.09! | 61,114 > 57,114
+15 long-sleeved_jacket_pa   | | 0,-323 > 0,-356
+16 jacket_coat              | plaina0 0.29>0.29! plaina1 0.26>0.24! briska0 0.23>0.25! briska1 0.20>0.27! standa0 0.29>0.29! standa1 0.27>0.25! | 59,126 > 63,126
+17 black_jacket_coat        * | fpv0 0.01>0.05! fpv1 0.05>0.51 | 45,71 > 50,69
+18 purple_down_coat         | plaina0 0.06>0.07! plaina1 0.03>0.05! briska0 0.06>0.06! briska1 0.04>0.08! standa0 0.06>0.07! standa1 0.03>0.05! | 57,82 > 57,76
+19 brown_jacket_coat        | | 43,-18 > 29,-25
+20 brown_outwear            | plaina0 0.16>0.19! plaina1 0.06>0.05! briska0 0.10>0.09! briska1 0.08>0.07! standa0 0.21>0.21! standa1 0.11>0.08! | 41,163 > 42,163
+21 a_deep_grey-green_loos   * | fpv0 0.97>0.98 fpv1 0.96>0.96 | 44,7 > 45,7
+22 color_block_zip-up_hoo   | plaina0 0.17>0.18! plaina1 0.17>0.18! briska0 0.09>0.10! briska1 0.10>0.11! standa0 0.19>0.19! standa1 0.18>0.19! cycle0 0.06>0.06! cycle1 0.07>0.07! fpv0 0.00>0.00! fpv1 0.00>0.00! | 75,179 > 74,179
+23 green_and_white_hoodie   | fpv0 0.45>0.49 fpv1 0.41>0.81 | 60,59 > 59,59
+24 black_loose-fitting_pa   * | fpv0 0.11>0.12! fpv1 0.08>0.44 | 45,70 > 46,70
+25 pink_short_leather_jac   | | 40,25 > 42,25
+26 cowboy_shirt             * | fpv0 0.04>0.04! fpv1 0.04>0.74 | 48,82 > 48,82
+27 khaki_woven_symmetrica   | | 94,16 > 107,16
+28 bubble sleeve dress      | | 40,90 > 41,90
+29 denim overall dress      | | 32,34 > 32,34
+30 wide-leg trousers        | | 34,31 > 34,31
+31 chiffon dress            | | 51,74 > 53,74
+32 irregular midi skirt     | | 44,-7 > 44,-7
+33 distressed denim suit    * | plaina0 0.33>0.43! standa0 0.38>0.45! fpv0 0.00>0.20! fpv1 0.00>0.73 | 42,91 > 39,91
+34 short-sleeved sports suit | | 0,-280 > 0,-280
+35 knitted hoodie           | plaina0 0.14>0.16! plaina1 0.16>0.17! briska0 0.13>0.15! briska1 0.13>0.14! standa0 0.16>0.18! standa1 0.18>0.19! cycle0 0.10>0.11! cycle1 0.10>0.11! fpv0 0.00>0.00! fpv1 0.00>0.05! | 55,117 > 55,117
+36 winter coat              | | 51,23 > 51,23
+37 sweater and long skirt   | | 50,-18 > 50,-18
+38 grandmother              | | 32,28 > 32,28
+39 grandmother in a coat    | | 34,45 > 34,45
+40 navy suit, f             | fpv0 0.70>0.70 fpv1 0.71>0.71 | 34,17 > 34,17
+41 shift dress              | | 0,-428 > 0,-428
+42 t-shirt and jeans, f     | | 0,-254 > 0,-254
+43 dark suit                | fpv0 0.67>0.67 fpv1 0.68>0.68 | 40,23 > 40,23
+44 fisherman sweater        * | fpv0 0.91>0.91 fpv1 0.82>0.82 | 32,-4 > 29,-4
+45 grandfather              | | 30,8 > 30,8
+46 grandfather in a sweater | | 35,39 > 35,39
+47 knitted hat              * | fpv0 0.62>0.62 fpv1 0.59>0.59 | 38,30 > 38,30
+48 big man in a sweater     | | 43,28 > 43,28
+49 jacket and jeans         * | fpv0 0.56>0.56 fpv1 0.53>0.53 | 44,45 > 44,45
+50 t-shirt and jeans, m     * | fpv0 0.95>0.95 fpv1 0.86>0.86 | 0,-377 > 0,-377
+51 suit and tie             | fpv0 0.64>0.64 fpv1 0.64>0.64 | 47,26 > 47,26
+52 beach shorts             | | 0,-9000 > 0,-9000
+53 beach trunks             | | 0,-9000 > 0,-9000
+54 beach t-shirt            | | 0,-361 > 0,-361
+55 beach big man            | | 0,-9000 > 0,-9000
+56 beach tank top           | | 0,-589 > 0,-589
+57 beach swimsuit           | | 0,-465 > 0,-465
+58 beach swimsuit and hat   | | 0,-511 > 0,-511
+59 beach top and shorts     | | 0,-453 > 0,-453
+60 beach sarong             | | 0,-494 > 0,-494
+61 beach swimsuit and sarong | | 0,-492 > 0,-492
+62 beach sun dress          | | 0,-445 > 0,-445
+63 beach halter dress       | | 0,-503 > 0,-503
+briska0 mean 0.71 > 0.72
+briska1 mean 0.69 > 0.72
+cycle0 mean 0.65 > 0.68
+cycle1 mean 0.64 > 0.69
+fpv0 mean 0.44 > 0.49
+fpv1 mean 0.41 > 0.58
+plaina0 mean 0.75 > 0.76
+plaina1 mean 0.73 > 0.75
+standa0 mean 0.76 > 0.77
+standa1 mean 0.73 > 0.75
+14 of 64 people hide a hand

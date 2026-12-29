@@ -1,0 +1,17 @@
+{
+  "name": "noto-script-fonts",
+  "what": "11 Noto fonts for shop signs in Chinese, Japanese, Korean, Thai, Arabic, Hebrew, Hindi and Tamil, with licence texts.",
+  "maker": "The Noto Project Authors (Google, Adobe)",
+  "license": "OFL-1.1",
+  "url": "https://fonts.google.com/noto",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "182f6a323192cafa09592c59f4270d881abaa3a8b3093ef2ce23fa1dc0cae130",
+      "files": 23,
+      "bytes": 67607331
+    }
+  },
+  "use": "2026-12-23"
+}

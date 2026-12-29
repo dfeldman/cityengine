@@ -1,0 +1,21 @@
+open games: none; say --at=NAME
+on the rented machine
+paris-centre open after 16 s
+build/live/hands/f0.jpg 1 views 6.2 s
+build/live/hands/t.jpg 1 views 40.7 s
+closed
+on the rented machine
+paris-centre open after 17 s
+build/live/hands/f1.jpg 1 views 6.3 s
+closed
+on the rented machine
+closed g3 san-francisco, unused for 4 min
+paris-centre open after 17 s
+build/live/hands/f2.jpg 1 views 6.3 s
+closed
+on the rented machine
+waiting for a place: others came first (games unused for 4 min are closed; status shows them)
+paris-centre open after 18 s
+build/live/hands/f4.jpg 1 views 6.3 s
+closed
+ALLDONE

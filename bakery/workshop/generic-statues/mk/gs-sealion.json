@@ -1,0 +1,1 @@
+[{"id": "gs-sealion", "colour": [0.5, 0.5, 0.5], "dark": [0.15, 0.15, 0.15], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.06, "lods": [[3000, 512], [750, 256], [214, 128]], "parts": [{"raw": "p-statue-sealion-huny-solid", "yaw": 0.0, "h": 0.8, "x": 0, "y": -0.346}]}]

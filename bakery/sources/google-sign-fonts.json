@@ -1,0 +1,18 @@
+{
+  "name": "google-sign-fonts",
+  "what": "22 free fonts for shop signs, chalk boards and magazine covers, each with its licence text.",
+  "maker": "Google Fonts; the makers of each stand in its licence file and in port/assets/credits/credits.html",
+  "license": "OFL-1.1 AND Apache-2.0",
+  "url": "https://fonts.google.com",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "abef13f51db5104b2429f1ee0d0b5847b4fe0deb76f75965336f31c5aaae8512",
+      "files": 44,
+      "bytes": 5471367,
+      "note": "Permanent Marker and Yellowtail are Apache-2.0, the rest OFL-1.1."
+    }
+  },
+  "use": "2026-12-23"
+}

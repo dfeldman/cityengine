@@ -1,0 +1,260 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-splash",
+  "description": "First pictures of the page, the picture for links and the trailer: the game itself, photographed",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "splash",
+    "license": "LicenseRef-CityEngine",
+    "type": "2d",
+    "subtype": "photo"
+  },
+  "assets": [
+    {
+      "id": "splash-paris-dawn",
+      "name": "Splash picture paris dawn",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c165a10a16-splash-paris-dawn.jpg",
+          "hash": "c165a10a16c9e458bf6fb87195092fb4d3da2f63869257f66e807f7c27037770",
+          "size": 223491,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/paris-dawn.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-paris-day",
+      "name": "Splash picture paris day",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6f92bacc3a-splash-paris-day.jpg",
+          "hash": "6f92bacc3a7dadae0c5413d08d0f43e8411b0f15c20561fe45b31b3c87850092",
+          "size": 253320,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/paris-day.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-paris-dusk",
+      "name": "Splash picture paris dusk",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3dbafcc95a-splash-paris-dusk.jpg",
+          "hash": "3dbafcc95af2e1ab79b6aabae49d93e1ef5fdc06cac2b6b68ae499eb1cc5a5a5",
+          "size": 219073,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/paris-dusk.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-paris-night",
+      "name": "Splash picture paris night",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ba0db47d38-splash-paris-night.jpg",
+          "hash": "ba0db47d382fab748619ab3cc8e3b43319f39904b16533ae4c3f6750a7ca4703",
+          "size": 159490,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/paris-night.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-sf-dawn",
+      "name": "Splash picture sf dawn",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1f6f924d6a-splash-sf-dawn.jpg",
+          "hash": "1f6f924d6afcd5003f26ca4715b9019491f365671d39828c2f2eb6f15f686bbd",
+          "size": 258821,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/sf-dawn.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-sf-day",
+      "name": "Splash picture sf day",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fbe6089d8c-splash-sf-day.jpg",
+          "hash": "fbe6089d8ca00799e636b1c5c3ccf4e5d0b48c868339f4452d103cd727e45422",
+          "size": 263700,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/sf-day.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-sf-dusk",
+      "name": "Splash picture sf dusk",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-af27f2ceae-splash-sf-dusk.jpg",
+          "hash": "af27f2ceae60e0153689b061f9e1ad9824c0df5196ce3729f3ee384ba65a1c9b",
+          "size": 237256,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/sf-dusk.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "splash-sf-night",
+      "name": "Splash picture sf night",
+      "creationDate": "2026-12-29",
+      "notes": "Not the same bytes as what pics.py left in trailer/out/splash: the last step is not noted.",
+      "generator": {
+        "script": "bakery/workshop/trailer/pics.py"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9da1950cf1-splash-sf-night.jpg",
+          "hash": "9da1950cf12a7c755362d1721f23c0a3ea5aabfb83f8e92ef3298e3cfb0e3fb1",
+          "size": 185667,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "isProd": true,
+          "localPath": "public/splash/sf-night.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "trailer",
+      "name": "Trailer",
+      "creationDate": "2026-12-05",
+      "notes": "None of the videos in the trailer's folder has these bytes. If it has music, that is ACE-Step's.",
+      "type": "movie",
+      "subtype": "movie",
+      "generator": {
+        "script": "port/tools/trailer.mjs"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2808738506-trailer.mp4",
+          "hash": "2808738506ecf95fc4fa1f5ddf4f3c0d0a6ac0ad41ae48edf86891e3d1ad2180",
+          "size": 22574836,
+          "fileFormat": "mp4",
+          "extension": "mp4",
+          "isProd": true,
+          "localPath": "public/trailer.mp4"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/trailer",
+          "source": "cityengine-trailer-stills"
+        }
+      }
+    }
+  ]
+}

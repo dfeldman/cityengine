@@ -1,0 +1,13 @@
+11 pictures, 11 to make
+gs-man-modern_100  11.4 s
+gs-man-modern_107  4.6 s
+gs-man-seated_100  16.2 s
+gs-man-seated_107  4.2 s
+gs-woman-draped_100  15.2 s
+gs-woman-draped_107  4.8 s
+gs-woman-republic_100  14.8 s
+gs-woman-republic_107  4.7 s
+gs-woman-modern_100  15.2 s
+gs-woman-modern_107  4.7 s
+gs-equestrian_100  15.3 s
+11 made in 111 s, 0 failed

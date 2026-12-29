@@ -1,0 +1,5 @@
+built in 169 s
+baked 553 shaders, 0 failed
+on the rented machine
+waiting for a place: others came first (games unused for 4 min are closed; status shows them)
+paris-centre open after 34 s

@@ -1,0 +1,457 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-atlases",
+  "description": "Lettering, 3D letters, flags, litter, mosaics, road and metro signs: sheets drawn by scripts, some with fonts of macOS",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "signs",
+    "license": "LicenseRef-CityEngine",
+    "type": "2d",
+    "subtype": "texture"
+  },
+  "assets": [
+    {
+      "id": "glyphs",
+      "name": "Sign lettering",
+      "creationDate": "2026-12-16",
+      "notes": "Drawn with fonts of macOS: whether the result may be passed on was not checked.",
+      "generator": {
+        "script": "port/tools/sign-glyphs.mjs",
+        "hash": "78f748a919ea6890c53eb380d90515273138047aa3f96433d4dc649046175b68"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-402fa49b31-glyphs.png",
+          "hash": "402fa49b31b9d58eaaea59a3dd1256aec5330ea5059b83eff6e009e5b3723da9",
+          "size": 1489564,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/glyphs.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "glyphs-landmarks",
+      "name": "Lettering of landmarks",
+      "creationDate": "2026-12-18",
+      "notes": "Drawn with fonts of macOS: whether the result may be passed on was not checked.",
+      "generator": {
+        "script": "port/tools/sign-glyphs-lm.mjs",
+        "hash": "42a94855e5b1150ca638366c049902772e175d7a7af296874e303f272b7de4fb"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-581b294c89-glyphs-landmarks.png",
+          "hash": "581b294c892538e1ed040b8bfa577696676de64c0bdd01ccbc76b5871fcc6ff3",
+          "size": 2646386,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/glyphs-lm.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "glyphs-shop",
+      "name": "Shop sign lettering",
+      "creationDate": "2026-12-23",
+      "notes": "Fonts: source google-sign-fonts.",
+      "generator": {
+        "script": "port/tools/sign-fonts.py",
+        "hash": "20201ec1b7db352d522239c99ae7a4caaee0408ed42495b36cd61ffdd97cbece"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-71632bcbc9-glyphs-shop.png",
+          "hash": "71632bcbc98dd037e1d9459cad49366c7a7381130854af8fd99e8b9bf3a20f33",
+          "size": 2130933,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/glyphs-shop.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "glyphs-scripts",
+      "name": "Shop signs in other scripts",
+      "creationDate": "2026-12-23",
+      "notes": "Fonts: source noto-script-fonts. Names from OpenStreetMap (ODbL).",
+      "generator": {
+        "script": "port/tools/sign-scripts.py",
+        "hash": "1ce94d8d7da8b58bb13dc1d5bf4c6a6a98e3854215e64aeed40afac2568e0148"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-de80ad6579-glyphs-scripts.png",
+          "hash": "de80ad6579155549b6342c3cf07da8d1c58dbdb9b220a0182087c6bed7dc80af",
+          "size": 897771,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/scripts.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "boards-en",
+      "name": "Chalk boards, English",
+      "creationDate": "2026-12-29",
+      "notes": "Fonts: source google-sign-fonts.",
+      "generator": {
+        "script": "port/tools/chalk-boards.py",
+        "hash": "84f06dc8a9169973b78d049012101237c7ded787c4bfbb52ee148a81e7baa0d4"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ac811a26aa-boards-en.png",
+          "hash": "ac811a26aa7b09e4e8d4d1fa9329352c8b27ccbb6ece2a76fc8e04d62e851608",
+          "size": 1130086,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/boards-en.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "boards-fr",
+      "name": "Chalk boards, French",
+      "creationDate": "2026-12-29",
+      "notes": "Fonts: source google-sign-fonts.",
+      "generator": {
+        "script": "port/tools/chalk-boards.py",
+        "hash": "84f06dc8a9169973b78d049012101237c7ded787c4bfbb52ee148a81e7baa0d4"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c6993d4c40-boards-fr.png",
+          "hash": "c6993d4c40a9c8684004a1f080a5925be015c95042327c40b08c856015c27b99",
+          "size": 1272742,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/signs/boards-fr.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "letters-3d",
+      "name": "Large solid letters",
+      "creationDate": "2026-12-29",
+      "notes": "Shapes of the letters of macOS fonts: whether they may be passed on was not checked.",
+      "type": "3d",
+      "subtype": "3dsign",
+      "generator": {
+        "script": "port/tools/letters-bake.py",
+        "hash": "4690cc5418a6c12add995672a47eba890b16909d337488aff49ba41d4de0ae5a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-436f088e26-letters-3d.bin",
+          "hash": "436f088e267e72c76379652f438a3ac47ac2010163401649bd6460dbdd58c430",
+          "size": 451238,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/signs/letters3d.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "sign-galeries-lafayette",
+      "name": "Solid sign, Galeries Lafayette",
+      "creationDate": "2026-12-18",
+      "notes": "Drawn with fonts of macOS: whether the result may be passed on was not checked. After a trademark.",
+      "type": "3d",
+      "subtype": "3dsign",
+      "generator": {
+        "script": "port/tools/sign-extruded.mjs",
+        "hash": "cb8d84f3abedf2032fb8c50b1a4a9251bcce665e09e847c0eacf7a29b0f6664a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-42183b1e1a-sign-galeries-lafayette.bin",
+          "hash": "42183b1e1a4db08e874883bddf66fbdb0ecdb107cb11bdbff1817855d56723fa",
+          "size": 797912,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/signs/ext-galeries-lafayette.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "sign-ghirardelli",
+      "name": "Solid sign, Ghirardelli",
+      "creationDate": "2026-12-18",
+      "notes": "Drawn with fonts of macOS: whether the result may be passed on was not checked. After a trademark.",
+      "type": "3d",
+      "subtype": "3dsign",
+      "generator": {
+        "script": "port/tools/sign-extruded.mjs",
+        "hash": "cb8d84f3abedf2032fb8c50b1a4a9251bcce665e09e847c0eacf7a29b0f6664a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-59eebaa307-sign-ghirardelli.bin",
+          "hash": "59eebaa3076cb3413b071f6c63bd309efcae52b546572dedf1fe915b546147fa",
+          "size": 1227896,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/signs/ext-ghirardelli.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "shop-near",
+      "name": "Goods close behind the glass",
+      "creationDate": "2026-12-23",
+      "notes": "Blender, own models.",
+      "generator": {
+        "script": "tools/shop-interiors/near.py",
+        "hash": "209e16fb7d59c24673a47f0ec2c7e5e9bd64dd15997dc59c047898d6dfd55ced"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2e68a25871-shop-near.webp",
+          "hash": "2e68a25871aacafa26409cd453b2f9a8d06982b8d6c3bdcedb163d8805afde33",
+          "size": 1604598,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/signs/near.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "flags",
+      "name": "Flags",
+      "creationDate": "2026-12-16",
+      "generator": {
+        "script": "port/tools/flags-atlas.mjs",
+        "hash": "51fcc91d98e2e0fef72fe78ad45cd6b5f6e7a11d21d898600f82db27c5cee120"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6e8db99e50-flags.png",
+          "hash": "6e8db99e504d7fb6d658d2752ba3bc048889cd270259a135e44ea58a5b48a2ed",
+          "size": 401163,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/flags/atlas.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "metro-sign",
+      "name": "Metro sign",
+      "creationDate": "2026-12-16",
+      "generator": {
+        "script": "port/tools/metrosign-atlas.mjs",
+        "hash": "4382238c5d793df941f985516c524e71713c5cf4ca34ce94f76580d1ef69277a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6a4e9df6ee-metro-sign.png",
+          "hash": "6a4e9df6ee516082abff5beb25593915c2b95164607c2ed85e277ed887a93063",
+          "size": 68308,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/metrosign.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "litter-tags-en",
+      "name": "Litter",
+      "creationDate": "2026-12-29",
+      "generator": {
+        "script": "port/tools/litter-bake.mjs",
+        "hash": "351dae168e3c1acecbc10ecc2216d984106a68aa45fbb657ce08f04d53a90eea"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-658cd93ba5-litter-tags-en.png",
+          "hash": "658cd93ba500bf19692487a7f0ba6e4ead9772e0e9c39976abf6bcf77fafa7fb",
+          "size": 248256,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/litter/tags-en.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "litter-tags-fr",
+      "name": "Litter",
+      "creationDate": "2026-12-29",
+      "generator": {
+        "script": "port/tools/litter-bake.mjs",
+        "hash": "351dae168e3c1acecbc10ecc2216d984106a68aa45fbb657ce08f04d53a90eea"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-79bfccc458-litter-tags-fr.png",
+          "hash": "79bfccc458bd336ff1adc0b7208bb03bcfd03c854147ad1878efd550ee4b7d35",
+          "size": 232045,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/litter/tags-fr.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mosaics-atlas",
+      "name": "Street mosaics",
+      "creationDate": "2026-12-16",
+      "generator": {
+        "script": "port/tools/mosaics-atlas.mjs",
+        "hash": "8629b33341418433cdde3c8e925c386eb78d01d6117568476c850c2e5745a63b"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a19a7b27d5-mosaics-atlas.png",
+          "hash": "a19a7b27d536e58e77ee97a610488f53c807d6fc8e632f0c4083580799a02879",
+          "size": 97800,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/mosaics/atlas.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "roadsigns-fr",
+      "name": "Road signs",
+      "creationDate": "2026-12-16",
+      "generator": {
+        "script": "port/tools/road-signs-atlas.mjs",
+        "hash": "b65c0fc0dd7a60d55485aec7ba65ce9aeb364d56e13be28d64e5206eb8506394"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-bfca80482e-roadsigns-fr.png",
+          "hash": "bfca80482edfa8cb04a82ef5db0249485db72403d8f22feea5e3e43cf9873ca3",
+          "size": 233476,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/roadsigns/fr.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    },
+    {
+      "id": "roadsigns-us",
+      "name": "Road signs",
+      "creationDate": "2026-12-16",
+      "generator": {
+        "script": "port/tools/road-signs-atlas.mjs",
+        "hash": "b65c0fc0dd7a60d55485aec7ba65ce9aeb364d56e13be28d64e5206eb8506394"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f446f49c94-roadsigns-us.png",
+          "hash": "f446f49c94d282fc599c52f7755431650891c809dc238d61e1056716bb9929d4",
+          "size": 215343,
+          "fileFormat": "png",
+          "extension": "png",
+          "isProd": true,
+          "localPath": "port/assets/roadsigns/us.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "madeBy": "Claude Opus 5.5"
+        }
+      }
+    }
+  ]
+}

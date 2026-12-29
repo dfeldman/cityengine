@@ -1,0 +1,19 @@
+{
+  "name": "comrade1280-cars-unpacked",
+  "what": "The 20 vehicles that port/tools/cars/cars_unpack.py took out of the passenger pack (car0 to car9) and the civil service pack (car10 to car19), shapes and pictures. The civil pack itself is no longer here.",
+  "maker": "Comrade1280",
+  "license": "CC-BY-4.0",
+  "credit": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+  "url": "https://sketchfab.com/3d-models/generic-civil-service-vehicles-pack-8ff2a13f30914932a70c7950cfa58465",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-22": {
+      "accessed": "2026-12-22",
+      "tree": "38895c7cc9d6e5a443af8069e0ca72a8bdd1324fe128f1f5626610f491f9e4dd",
+      "files": 100,
+      "bytes": 68367127,
+      "note": "Changed by us: lettering left out, axes turned. The address is the civil pack; the passenger pack is source sketchfab-passenger-cars."
+    }
+  },
+  "use": "2026-12-22"
+}

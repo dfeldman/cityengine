@@ -1,0 +1,151 @@
+# name | city (pa Paris, sf San Francisco, any) | kind | height m | triangles near | material | flags (o = open hollow vessel, c = needs its own colours, w = stands against a wall, flat back) | what FLUX draws. ORDER = importance: made from the top
+urn-medicis|pa|urn|0.75|5000|limestone|o|empty French Medici garden urn of weathered pale limestone, wide bell shape with flared rim, two small handles, fluted lower part, square foot
+rock-mossy-1|any|rock|0.9|2500|mossy||rounded granite boulder, upper half covered with thick green moss
+lion-mask|any|wall|0.45|3500|bronze|w|bronze lion head mask for a wall fountain, open mouth, thick round backing plate
+pot-terracotta|any|pot|0.45|1200|terracotta|o|empty classic terracotta flower pot with a thick rolled rim, slightly weathered
+barrel-half|any|planter|0.45|2000|oak|o|empty half oak barrel used as a planter, three dark iron hoops
+orangery-box|pa|planter|0.9|2500|paint-green|o|empty square French orangery planter box, dark green painted wood panels, cast iron corner posts with ball finials, Versailles style
+urn-castiron-pa|pa|urn|0.7|5000|castiron-black|o|empty black cast iron French garden vase with egg and dart rim and gadrooned bowl on a square plinth foot
+urn-castiron-sf|sf|urn|0.8|4500|castiron-white|o|empty white painted American Victorian cast iron garden urn with wide shallow fluted bowl and ornate scroll handles on a square pedestal
+statue-cherub|any|statue|0.8|7000|limestone||weathered stone garden statue of a sitting winged cherub reading a book
+statue-hare|any|statue|0.5|3500|bronze||bronze garden sculpture of a sitting hare with upright thick ears
+statue-dog|any|statue|0.8|5000|limestone||weathered stone garden statue of a sitting hound on a low plinth
+statue-heron|any|statue|1.1|4000|bronze||bronze garden sculpture of a heron, thick sturdy legs merged with a clump of reeds on a round base
+birdbath|any|birdbath|0.85|4000|limestone|o|empty stone bird bath, shallow round bowl on a turned baluster column, square foot
+sundial|any|sundial|1.05|4000|limestone||stone garden sundial, turned baluster pedestal with a round bronze dial plate and a solid triangular gnomon
+fountain-tiers-3|any|fountain|2.6|9000|limestone|o|dry three tiered stone garden fountain, three round scalloped bowls growing smaller upwards, pineapple finial, no water
+bench-stone|any|bench|0.45|2000|limestone||simple stone garden bench, thick slab seat on two scrolled stone supports
+lantern-stone|any|lantern|1.4|5000|granite||Japanese granite stone lantern, broad curved roof, square light box, round post, hexagonal base
+stump-1|any|wood|0.45|2500|bark||old tree stump with spreading roots, bark and some moss, sawn top with rings
+log-1|any|wood|0.5|2500|bark||single thick fallen tree log lying on its side, rough bark, some moss, sawn ends
+millstone|any|stone|0.35|1500|granite||old round granite millstone lying flat, square hole in the middle, radial grooves
+pump-castiron|any|pump|1.4|6000|castiron-green||old dark green cast iron hand water pump, solid fluted column, thick curved handle and spout
+drinking-fountain-sf|sf|drinking|1.0|4000|granite||American park drinking fountain, solid octagonal exposed aggregate concrete pillar with a small round metal bowl on top
+drinking-fountain-pa|pa|drinking|1.3|5000|castiron-green||French public drinking fountain, short dark green cast iron column with domed cap, a spout and a small basin at the foot
+crate-apples|any|stand|0.3|3000|picture|c|wooden crate heaped with red and green apples
+flowers-bucket|any|stand|0.6|5000|picture|c|zinc florist bucket packed with a dense round bunch of pink and white peonies
+topiary-rabbit|any|topiary|1.3|6000|leaf||topiary sculpture of a sitting rabbit, dense clipped boxwood hedge
+wheelbarrow|any|tool|0.65|5000|picture|c|old wooden garden wheelbarrow with solid plank sides and a solid wooden wheel
+watering-can|any|tool|0.4|3500|zinc||old zinc watering can with a broad handle and a long thick spout with round rose
+lamphead-pa|pa|lamp|0.85|5000|castiron-green||head of an old Paris street lantern, four sided tapering dark green metal lantern with opaque milky white panels and a crowned top
+lamphead-sf|sf|lamp|0.7|3500|castiron-black||acorn shaped American street lamp head, opaque white globe on an ornate black cast iron collar, small finial on top
+cashbox|any|shop|0.4|5000|bronze||antique ornate brass cash register, solid body with round keys
+sphinx|pa|statue|1.0|8000|limestone||French eighteenth century garden sphinx, reclining stone lion body with a woman's head, on a low rectangular plinth
+season-spring|any|statue|1.7|9000|limestone||weathered stone garden statue of Spring, a standing woman in a long draped robe holding a garland of flowers, small round base
+season-summer|any|statue|1.7|9000|limestone||weathered stone garden statue of Summer, a standing woman in a long draped robe holding a sheaf of wheat against her shoulder, small round base
+season-autumn|any|statue|1.7|9000|limestone||weathered stone garden statue of Autumn, a standing bearded man in a long draped robe holding grapes against his chest, small round base
+season-winter|any|statue|1.7|9000|limestone||weathered stone garden statue of Winter, an old bearded man wrapped tightly in a heavy hooded cloak, small round base
+faun|any|statue|1.1|8000|bronze||bronze garden statue of a young faun with goat legs and fur, sitting on a rock and playing a short flute
+tortoise|any|statue|0.3|3000|bronze||bronze garden sculpture of a tortoise
+shell-basin|any|wall|0.4|3500|limestone|ow|large empty scallop shell basin of carved stone for a wall fountain
+rock-mossy-2|any|rock|0.6|2500|mossy||low broad flat boulder with cushions of green moss and grey lichen
+rock-mossy-3|any|rock|1.3|3000|mossy||tall craggy standing rock with moss in its cracks
+rockgroup-1|any|rock|1.0|4000|mossy||group of three mossy boulders of different size leaning tightly together
+rockgroup-2|any|rock|0.8|4000|granite||tight cluster of five angular grey granite rocks
+rockgroup-3|any|rock|1.6|5000|limestone||rockery outcrop of stacked weathered limestone slabs with moss
+rock-serpentine|sf|rock|0.9|2500|serpentine||rough green grey serpentine boulder with smooth waxy facets
+rock-chert|sf|rock|1.0|3000|chert||rust red layered chert rock outcrop with folded thin bands
+rock-sandstone-pa|pa|rock|1.2|3000|sandstone||large smooth rounded pale grey Fontainebleau sandstone boulder with bulging shapes
+rock-meuliere|pa|rock|0.7|2500|sandstone||rough porous orange brown millstone grit rock with many small holes
+pot-terracotta-swag|pa|pot|0.6|4500|terracotta|o|large empty French Anduze garden pot of glazed terracotta with garland swags and round medallions, green and ochre glaze
+pot-terracotta-low|any|pot|0.25|1200|terracotta|o|empty low wide terracotta bowl planter with a thick rim
+pot-terracotta-square|any|pot|0.45|1500|terracotta|o|empty square tapered terracotta planter with thick rim
+pot-strawberry|sf|pot|0.55|4000|terracotta|o|empty terracotta strawberry pot with several side pockets
+jar-oil|any|pot|0.9|3000|terracotta|o|tall old terracotta olive oil jar, bulging belly, narrow mouth, weathered
+pot-glaze-blue|any|pot|0.5|1500|glaze-blue|o|empty round cobalt blue glazed ceramic planter with drips at the rim
+pot-glaze-china|sf|pot|0.55|3500|picture|oc|empty Chinese fishbowl planter of white porcelain with blue painted flowers
+pot-glaze-dragon|sf|pot|0.7|5000|glaze-brown|o|tall empty Chinese stoneware egg jar with dragon relief, brown and yellow glaze
+stool-ceramic|sf|bench|0.45|3000|glaze-green||barrel shaped Chinese ceramic garden stool, green glaze, rows of raised studs
+pot-concrete-round|sf|planter|0.6|1500|concrete|o|large empty round exposed aggregate concrete street planter bowl
+pot-zinc|pa|pot|0.4|1500|zinc|o|empty round dull zinc planter with two ring handles lying flat
+trough-stone|pa|planter|0.45|2000|limestone|o|empty old rectangular carved stone trough, rough chiselled sides
+basket-wicker|any|pot|0.35|4500|wicker|o|empty round wicker basket planter, tight weave
+urn-stone-lid|pa|urn|1.0|6000|limestone||tall stone garden urn with a lid and a carved flame finial, garlands on the body, French gate pier ornament
+urn-stone-low|any|urn|0.5|3500|limestone|o|empty low wide stone garden tazza bowl on a short round foot
+urn-lionhead|any|urn|0.8|5500|limestone|o|empty stone garden vase with two lion heads as handles and a rope rim
+urn-basket|pa|urn|0.6|6000|limestone||carved stone basket heaped with carved stone fruit and flowers, garden pier ornament
+finial-pineapple|any|finial|0.6|4500|limestone||carved stone pineapple finial on a square foot
+finial-pinecone|any|finial|0.5|4500|limestone||carved stone pine cone finial on a square foot
+pedestal-round|any|pedestal|0.9|2500|limestone||empty round fluted stone garden pedestal, square base, flat top
+fountain-tiers-2|any|fountain|1.9|8000|castiron-green|o|dry two tiered cast iron garden fountain with leaf patterned bowls, solid stem, no water
+fountain-bowl-pa|pa|fountain|1.6|7000|limestone|o|dry French park fountain, one wide shallow stone bowl on a thick carved baluster foot, no water
+fountain-dolphin|any|fountain|1.1|7000|bronze||bronze fountain figure of a classical dolphin with a curled tail standing on its head, thick base
+fountain-boy|any|fountain|1.1|8000|bronze||bronze fountain statue of a boy in a tunic holding a large fish in his arms, round base
+fountain-wall-basin|pa|wall|1.6|6000|limestone|ow|dry stone wall fountain, arched back slab with a carved face as spout and a half round basin below
+mask-satyr|pa|wall|0.45|4000|limestone|w|carved stone bearded river god face mask for a wall fountain, thick flat back
+mask-ram|any|wall|0.4|4000|bronze|w|bronze ram head wall ornament with curled horns, thick round backing plate
+basin-tsukubai|sf|stone|0.45|2000|granite|o|Japanese tsukubai stone water basin, rough natural boulder with a round hollow in the top, dry
+lantern-snow|sf|lantern|0.8|4500|granite||low Japanese yukimi stone lantern with a wide round roof on three short thick legs
+lantern-pagoda|sf|lantern|2.2|7000|granite||Japanese five storey miniature stone pagoda garden ornament
+lantern-post|sf|lantern|1.0|2500|granite||simple rustic Japanese stone lantern of rough blocks, square post, mushroom shaped cap
+statue-foodog|sf|statue|1.1|9000|granite||Chinese stone guardian lion sitting on a square plinth, paw on a ball
+statue-lion-lying|any|statue|0.9|8000|limestone||weathered stone garden statue of a lion lying down on a low rectangular plinth
+statue-lion-sitting|any|statue|1.1|8000|limestone||weathered stone garden statue of a sitting lion, on a low plinth
+statue-owl|any|statue|0.4|3500|limestone||small stone garden statue of an owl on a stump
+statue-frog|any|statue|0.25|3000|bronze||bronze garden sculpture of a sitting frog
+statue-snail|pa|statue|0.35|2500|bronze||bronze garden sculpture of a snail
+statue-cat|any|statue|0.4|3000|castiron-black||black cast iron garden figure of a sitting cat
+statue-boar|any|statue|0.9|7000|bronze||bronze garden sculpture of a wild boar sitting on its haunches, on a low plinth
+statue-stag-lying|any|statue|0.7|7000|bronze||bronze garden sculpture of a young fallow deer lying down with folded legs, no antlers
+statue-bear|sf|statue|1.0|6000|driftwood||chainsaw carved redwood bear sitting upright
+statue-sealion|sf|statue|0.8|4000|bronze||bronze sculpture of a sea lion on a rock with its head raised
+statue-pelican|sf|statue|0.8|4000|bronze||bronze sculpture of a standing brown pelican with folded wings on a short wooden pile
+statue-eagle|sf|statue|0.9|6000|bronze||bronze garden sculpture of an eagle with folded wings perched on a rock
+statue-rooster|pa|statue|0.7|5000|bronze||bronze sculpture of a proud rooster with thick tail feathers on a round base
+statue-swan|any|statue|0.7|3500|limestone|o|empty white stone swan planter, hollow back, curved neck resting on the breast
+statue-girl|any|statue|1.1|7000|bronze||bronze garden statue of a girl in a long dress sitting on a tree stump reading a book
+statue-gardener|any|statue|1.6|8500|limestone||weathered stone statue of an eighteenth century gardener in coat and hat leaning on a thick spade, small base
+statue-shepherdess|pa|statue|1.6|9000|limestone||weathered stone statue of an eighteenth century shepherdess in a wide long skirt with a lamb at her feet, small base
+bust-roman|any|statue|0.8|6500|marble||white marble bust of an anonymous bearded Roman man on a round socle
+bust-lady|pa|statue|0.8|6500|marble||white marble bust of an anonymous eighteenth century lady with pinned up hair on a round socle
+cherubs-planter|pa|urn|0.9|9000|limestone|o|empty round stone planter bowl carried by three stone cherubs, French garden ornament
+sundial-wall|pa|wall|0.7|2500|limestone|w|carved square stone wall sundial slab with radiating lines and a solid triangular metal gnomon, no writing
+birdbath-castiron|sf|birdbath|0.7|4500|castiron-green|o|empty American cast iron bird bath, shallow leaf edged bowl on a fluted stem, broad round foot
+bench-stone-back|pa|bench|1.0|5000|limestone||curved French stone garden bench with a solid carved back and lion paw supports
+bench-log|sf|bench|0.5|2500|driftwood||rustic park bench made from one split redwood log on two short thick log supports
+table-stone|any|bench|0.75|3000|limestone||round stone garden table, thick round top on one carved pedestal
+table-chess|sf|bench|0.75|2500|concrete||concrete park chess table, square thick top with a black and white checkerboard, solid column
+stump-2|any|wood|0.6|3000|bark||broken hollow old tree stump with jagged top, moss and shelf fungi
+stump-redwood|sf|wood|1.0|3500|redwood||large redwood tree stump with deep furrowed red brown bark and buttressed roots
+log-2|any|wood|0.6|3000|bark||mossy rotten fallen log with a broken end and short branch stubs
+log-pile|any|wood|0.8|5000|bark||neat compact stack of split firewood logs
+log-driftwood|sf|wood|0.5|3500|driftwood||large bleached grey driftwood log with a twisted root end
+post-hydrant-pa|pa|drinking|0.9|3000|paint-red||French fire hydrant, red rounded metal pillar with a domed cover, no writing
+post-hydrant-sf|sf|drinking|0.8|4500|paint-white||San Francisco fire hydrant, squat white painted cast iron with domed cap and three capped outlets, no writing
+bollard-pa|pa|post|0.9|1800|castiron-green||Paris cast iron bollard, slim dark brown green post with a ball on top and a moulded base
+bollard-sf|sf|post|0.9|2000|castiron-black||heavy black cast iron harbour bollard with fluted shaft and rounded cap
+bitt-harbour|sf|post|0.6|2000|castiron-black||old mushroom shaped cast iron ship mooring bollard, worn, rust stains
+crate-oranges|any|stand|0.3|3000|picture|c|wooden crate heaped with bright oranges
+crate-lemons|any|stand|0.3|3000|picture|c|shallow wooden crate heaped with yellow lemons
+crate-tomatoes|any|stand|0.3|3000|picture|c|shallow wooden crate heaped with red tomatoes
+crate-cabbages|any|stand|0.35|4000|picture|c|wooden crate heaped with green and purple cabbages
+crate-artichokes|sf|stand|0.35|4500|picture|c|wooden crate heaped with green artichokes
+crate-oysters|pa|stand|0.3|3500|picture|c|shallow wooden crate heaped with grey oysters on seaweed
+crate-crabs|sf|stand|0.35|5000|picture|c|shallow wooden crate heaped with orange cooked crabs
+fruitstand-pa|pa|stand|1.1|8000|picture|c|small French greengrocer display, solid stepped wooden stand with three rows of crates full of fruit
+fruitstand-sf|sf|stand|1.1|8000|picture|c|small American farmers market display, solid tilted wooden table box full of heaped fruit in compartments
+flowerstand-pa|pa|stand|1.1|9000|picture|c|French florist display, solid stepped wooden stand closely packed with zinc buckets full of mixed cut flowers
+flowerstand-sf|sf|stand|1.0|8000|picture|c|low solid wooden flower stall box packed tightly with buckets of sunflowers and dahlias
+flowers-tulips|any|stand|0.5|4500|picture|c|round zinc bucket packed with a dense bunch of red and yellow tulips
+flowers-roses|any|stand|0.55|5000|picture|c|round zinc bucket packed with a dense bunch of red roses
+flowers-hydrangea|any|stand|0.6|4500|picture|c|terracotta pot with one dense round blue hydrangea bush
+sack-potatoes|any|stand|0.5|3500|picture|c|open burlap sack standing upright, rolled rim, full of potatoes
+sack-coffee|any|stand|0.55|3000|picture|c|open burlap sack standing upright, rolled rim, full of brown coffee beans
+sack-closed|any|stand|0.6|2500|sack||full closed burlap sack standing upright, tied top, no printing
+sacks-pile|any|stand|0.6|4000|sack||pile of four full burlap sacks lying on each other, no printing
+barrel-full|any|shop|0.9|2500|oak||closed standing oak wine barrel with six iron hoops
+barrel-lying|pa|shop|0.7|3000|oak||oak wine barrel lying on two solid wooden wedges
+basket-shopping|pa|shop|0.35|4500|picture|c|oval wicker market basket full of vegetables and a bread, thick handle
+cashbox-tin|any|shop|0.12|1500|paint-green||closed old green metal cash box with a solid handle on the lid and a keyhole
+bucket-wood|any|tool|0.35|2000|oak|o|empty old wooden bucket with two iron hoops
+beehive-skep|pa|tool|0.45|3000|wicker||old domed straw skep beehive with a small entrance
+lamphead-round-pa|pa|lamp|0.8|4500|castiron-green||head of an old round Paris street lantern, tapering cylinder of opaque milky white with dark green metal frame and domed cap
+lampbase-pa|pa|lamp|0.9|6000|castiron-green||ornate base of an old Paris cast iron lamp post, octagonal plinth with acanthus leaves, short stub of the column, dark green
+lampbase-sf|sf|lamp|0.9|5000|castiron-black||ornate base of an American cast iron street lamp post, round fluted plinth with raised garlands, short stub of the column, dark blue green
+topiary-bear|any|topiary|1.8|6500|leaf||topiary sculpture of a sitting bear, dense clipped boxwood hedge
+topiary-elephant|any|topiary|2.2|7000|leaf||topiary sculpture of a standing elephant, dense clipped hedge, thick legs
+topiary-peacock|pa|topiary|1.6|6000|leaf||topiary sculpture of a peacock with a long solid tail on a round clipped base, dense yew hedge
+topiary-swan|any|topiary|1.4|5000|leaf||topiary sculpture of a swan, dense clipped boxwood hedge
+topiary-dog|any|topiary|1.4|5500|leaf||topiary sculpture of a sitting poodle, dense clipped boxwood hedge
+topiary-whale|sf|topiary|1.5|5000|leaf||topiary sculpture of a whale with raised tail, dense clipped hedge
+topiary-dino|sf|topiary|2.6|7000|leaf||topiary sculpture of a long necked dinosaur with thick legs, dense clipped hedge

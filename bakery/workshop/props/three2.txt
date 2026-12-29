@@ -1,0 +1,16 @@
+paris-centre open after 66 s
+build/live/props/now/paris-centre-v1.jpg 1 views 174.4 s
+build/live/props/now/paris-centre-v2.jpg 1 views 89.2 s
+build/live/props/now/paris-centre-c1.jpg 1 views 85.9 s
+build/live/props/now/paris-centre-c2.jpg 1 views 168.1 s
+build/live/props/now/paris-centre-c3.jpg 1 views 70.5 s
+closed
+paris-centre open after 16 s
+build/live/props/now/low-GP_NOPROPS=0.jpg 1 views 32.7 s
+LOW GP_NOPROPS=0 BENCH 190 props frame=6.14 list=2.78 draws=404 Mtri=2.93
+closed
+paris-centre open after 16 s
+build/live/props/now/low-GP_NOPROPS=1.jpg 1 views 29.7 s
+LOW GP_NOPROPS=1 BENCH 190 props frame=7.03 list=3.13 draws=403 Mtri=2.94
+closed
+ALLDONE

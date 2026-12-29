@@ -1,0 +1,71 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-greens",
+  "description": "Potted plants, pots and weeds, thinned from Poly Haven models",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "greens",
+    "license": "CC0-1.0",
+    "type": "3d",
+    "subtype": "scenery"
+  },
+  "assets": [
+    {
+      "id": "greens",
+      "name": "Potted plants and pots",
+      "creationDate": "2026-12-23",
+      "sourceUrl": "https://polyhaven.com/models",
+      "artist": "Rico Cilliers, James Ray Cock, Amal Kumar, Rob Tuytel, Jenelle van Heerden (Poly Haven)",
+      "generator": {
+        "script": "port/tools/greens-bake.py",
+        "hash": "f2df617e464a20fbd95de1432f3b82b2b9296cd7397b9871605bd13a9af481dd"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e5f388b6fd-greens-shapes.bin",
+          "hash": "e5f388b6fde75a38928667fc2b899539f81cbea059c2af5fc5e61e048d13fca8",
+          "size": 2068482,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "fileKeywords": [
+            "shapes"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/greens/greens.bin"
+        },
+        {
+          "filename": "asset-e29c9189b0-greens-colour.png",
+          "hash": "e29c9189b0e0859fc44fdecbc01da34f166522185dfca4dd86513fd4cd303508",
+          "size": 7356256,
+          "fileFormat": "png",
+          "extension": "png",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/greens/greens-c.png"
+        },
+        {
+          "filename": "asset-bf7f3fa0d3-greens-normals.png",
+          "hash": "bf7f3fa0d32cd9790e68c54b342161f6f5746bff9cf7f383d999cdf2a370fd9c",
+          "size": 3155836,
+          "fileFormat": "png",
+          "extension": "png",
+          "fileKeywords": [
+            "normals"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/greens/greens-n.png"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "polyhaven-plants",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

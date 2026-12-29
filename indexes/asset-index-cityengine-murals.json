@@ -1,0 +1,3117 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-murals",
+  "description": "Wall paintings: 100 invented pictures by an AI model",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "murals",
+    "license": "LicenseRef-CityEngine",
+    "type": "2d",
+    "subtype": "painting",
+    "isAi": true
+  },
+  "assets": [
+    {
+      "id": "mural-00",
+      "name": "a giant hummingbird drinking from red trumpet flowers, turquoise backg",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giant hummingbird drinking from red trumpet flowers, turquoise background with gold leaves",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 100,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-966e82d05d-mural-00.webp",
+          "hash": "966e82d05d9cf820bd13d32c90ae566b70ec0534967e679bcd5176ed516af172",
+          "size": 198356,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/00.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "00.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-01",
+      "name": "two koi fish circling among lotus flowers and swirling deep blue water",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "two koi fish circling among lotus flowers and swirling deep blue water",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 101,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-dac240ac1f-mural-01.webp",
+          "hash": "dac240ac1fe12f967eee6d506f64559bd4fd2e236ce0426b6c74cf072709a222",
+          "size": 129956,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/01.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "01.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-02",
+      "name": "a woman with closed eyes and long flowing hair turning into waves and ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a woman with closed eyes and long flowing hair turning into waves and poppies, warm oranges and teal",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 102,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8eea3e52d6-mural-02.webp",
+          "hash": "8eea3e52d607e63519f86241d1bf8c896cc29be331580de071610906390b4b5d",
+          "size": 155342,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/02.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "02.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-03",
+      "name": "an abstract composition of overlapping circles, arcs and triangles in ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "an abstract composition of overlapping circles, arcs and triangles in ochre, cobalt, coral and cream",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 103,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-337acd29e6-mural-03.webp",
+          "hash": "337acd29e650660b7ad1f952e801b767fbfb2f854ae43ef98a9a5b016c126e8b",
+          "size": 48950,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/03.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "03.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-04",
+      "name": "a sleeping fox curled up under a huge moon with ferns, midnight blue a",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a sleeping fox curled up under a huge moon with ferns, midnight blue and rust",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 104,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e783708704-mural-04.webp",
+          "hash": "e78370870410f2a8a90a20e7c0d54b30be0f3cb4551e8279a2925e346afd9880",
+          "size": 152496,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/04.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "04.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-05",
+      "name": "a giant octopus holding teacups, coral pink on dark teal",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giant octopus holding teacups, coral pink on dark teal",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 105,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d87bd105e9-mural-05.webp",
+          "hash": "d87bd105e9a94b987b881d53c2ece778942b45a5c68058aff03754557e3de7f9",
+          "size": 101716,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/05.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "05.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-06",
+      "name": "a hot air balloon festival over patchwork hills, sunny pastel colours",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a hot air balloon festival over patchwork hills, sunny pastel colours",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 106,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ba5d3dae44-mural-06.webp",
+          "hash": "ba5d3dae440452251ed5ff2afa824a516e62a3578ac2e82d31143017b3284d8c",
+          "size": 73628,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/06.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "06.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-07",
+      "name": "a tiger walking through tropical leaves, bright orange and emerald, de",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a tiger walking through tropical leaves, bright orange and emerald, decorative folk style",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 107,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0a9a72d60b-mural-07.webp",
+          "hash": "0a9a72d60b277622e6349842638c285f7a1b0b4776d9888ffe735ce043bf826d",
+          "size": 218522,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/07.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "07.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-08",
+      "name": "a long landscape of rolling golden hills, cypress trees and a red brid",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a long landscape of rolling golden hills, cypress trees and a red bridge in fog, simplified shapes",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 108,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e7aa17a307-mural-08.webp",
+          "hash": "e7aa17a30724aacdc9e8b03fb4df0896a2d71f518791767392a5c1f5a4bfcc9c",
+          "size": 43316,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/08.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "08.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-09",
+      "name": "a crowd of colourful birds sitting on wires against a peach sky",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a crowd of colourful birds sitting on wires against a peach sky",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 109,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b043c341ce-mural-09.webp",
+          "hash": "b043c341ce8b60a87295628d80b49da64165e29740e4911972b80fb9b08b812e",
+          "size": 122414,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/09.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "09.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-10",
+      "name": "dancers in a line with swirling skirts, vivid Mexican folk colours, ma",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "dancers in a line with swirling skirts, vivid Mexican folk colours, marigolds",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 110,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c0eae44f11-mural-10.webp",
+          "hash": "c0eae44f11f0516278f9ef2e2ca43c87cf609eddb2c763e776729d40669e8ddf",
+          "size": 211794,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/10.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "10.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-11",
+      "name": "a whale swimming through clouds and stars, indigo and white",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a whale swimming through clouds and stars, indigo and white",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 111,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e0886064f6-mural-11.webp",
+          "hash": "e0886064f6466cfd8adef3d3fd3658e00c296ab83209418f63a1a49581fabdf1",
+          "size": 102082,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/11.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "11.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-12",
+      "name": "geometric mountains and a sun with rays, 1970s stripes in brown, orang",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "geometric mountains and a sun with rays, 1970s stripes in brown, orange, yellow and cream",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 112,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c8da67a6b3-mural-12.webp",
+          "hash": "c8da67a6b381fd7bafd09240a9a4fb7b69e9bb9db91aebe1355acee65f45a166",
+          "size": 85404,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/12.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "12.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-13",
+      "name": "cyclists riding together, simplified cubist shapes, red, blue, black a",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "cyclists riding together, simplified cubist shapes, red, blue, black and cream",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 113,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2ade3b4bd7-mural-13.webp",
+          "hash": "2ade3b4bd735a6832d87c8439764e76c81cadf806e8e4749e3b3d4faecca1f5d",
+          "size": 134992,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/13.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "13.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-14",
+      "name": "giant strawberries, lemons and figs with leaves, botanical painting on",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "giant strawberries, lemons and figs with leaves, botanical painting on black",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 114,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-057cf22e93-mural-14.webp",
+          "hash": "057cf22e932cb62c5f233d54642eb06c490665c3804f7d46800060e4491fc508",
+          "size": 129024,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/14.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "14.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-15",
+      "name": "jazz musicians with trumpet, double bass and piano, angular shapes, de",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "jazz musicians with trumpet, double bass and piano, angular shapes, deep blue and gold",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 115,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5c2db839a3-mural-15.webp",
+          "hash": "5c2db839a3edc8189bcc9482d52b9fe490fc2953193ac7639c1c31b39ddbb4e5",
+          "size": 138294,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/15.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "15.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-16",
+      "name": "a very tall heron standing in reeds with a rising sun, blue grey and v",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a very tall heron standing in reeds with a rising sun, blue grey and vermilion",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 116,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8f7e3b9b5e-mural-16.webp",
+          "hash": "8f7e3b9b5e32979b0a71e3a28bdf42c22833f138621a08a433ac388981709564",
+          "size": 117626,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/16.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "16.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-17",
+      "name": "a tall bouquet of peonies, tulips and irises in a painted vase, plum b",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a tall bouquet of peonies, tulips and irises in a painted vase, plum background",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 117,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fd7e4c12dd-mural-17.webp",
+          "hash": "fd7e4c12dd416b9a21e358d7a05ada38d1925687721c05c73d04c696074fb913",
+          "size": 107214,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/17.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "17.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-18",
+      "name": "a boy fishing from a crescent moon with a very long line, night blue a",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a boy fishing from a crescent moon with a very long line, night blue and lemon",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 118,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4229f7599d-mural-18.webp",
+          "hash": "4229f7599d49e8f59a366c2d1b4109710568cedd0de29ae7cb20a4e79f724bc0",
+          "size": 105372,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/18.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "18.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-19",
+      "name": "a giraffe wearing a striped scarf looking out of clouds, playful story",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giraffe wearing a striped scarf looking out of clouds, playful storybook",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 119,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-94aca803cb-mural-19.webp",
+          "hash": "94aca803cbfc308251c7b778c596802b6b1d786743936f430c638fbce95e05bf",
+          "size": 107934,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/19.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "19.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-20",
+      "name": "a portrait of an old sailor with a white beard full of tiny boats and ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a portrait of an old sailor with a white beard full of tiny boats and gulls, blues",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 120,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d43a7ea8e5-mural-20.webp",
+          "hash": "d43a7ea8e545de9e09c8cb4a9ee078355ebff5183c3e7dbf2ee25df10aaa3a63",
+          "size": 188506,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/20.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "20.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-21",
+      "name": "a great round tree with little houses, ladders and washing lines in it",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a great round tree with little houses, ladders and washing lines in its branches, green, ochre and pink, no people, no hands",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 121,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-312bee153f-mural-21.webp",
+          "hash": "312bee153f4e48ca182a5a52884e2c6342a7e065f319395290bd159556b3a404",
+          "size": 106422,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/21.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "21.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-22",
+      "name": "art nouveau peacock with spread tail feathers, emerald and gold",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "art nouveau peacock with spread tail feathers, emerald and gold",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 122,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a62001085f-mural-22.webp",
+          "hash": "a62001085fca19a4271496fcb41e48a01d61b5a945e82bb7f23a4fd294a86eb6",
+          "size": 312360,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/22.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "22.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-23",
+      "name": "a black cat on stacked rooftops under a yellow moon, Paris chimneys, b",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a black cat on stacked rooftops under a yellow moon, Paris chimneys, bold shapes",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 123,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ce570586e6-mural-23.webp",
+          "hash": "ce570586e6e8f97acfef5196f8ba97567e9fb634aa2783a347671fc9a4a67bd3",
+          "size": 84340,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/23.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "23.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-24",
+      "name": "a sea lion orchestra conducted by a pelican, playful, teal and brass",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a sea lion orchestra conducted by a pelican, playful, teal and brass",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 124,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a811c91921-mural-24.webp",
+          "hash": "a811c91921133836f485ef32889cf50c1f59715a5fa06ba5704cf40992aa97e9",
+          "size": 147736,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/24.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "24.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-25",
+      "name": "a fog dragon curling around orange bridge towers, simplified shapes",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a fog dragon curling around orange bridge towers, simplified shapes",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 125,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-598c64d8cf-mural-25.webp",
+          "hash": "598c64d8cfda8e5cc3b60b4f091a8f43aad262a63dfa053830c1e77917af6337",
+          "size": 65998,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/25.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "25.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-26",
+      "name": "a loaf of bread as a floating island with tiny farms and waterfalls",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a loaf of bread as a floating island with tiny farms and waterfalls",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 126,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6925bde21f-mural-26.webp",
+          "hash": "6925bde21f720255d7c638589a6447419a661b86227f0fe490a0d94c73a663dd",
+          "size": 192852,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/26.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "26.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-27",
+      "name": "a giant raccoon wearing a crown of peaches, royal purple and orange",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giant raccoon wearing a crown of peaches, royal purple and orange",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 127,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1e7738cfbc-mural-27.webp",
+          "hash": "1e7738cfbcf1b1bc1e3090a4ba977eedcac026591a3bcf763d500a67061f8073",
+          "size": 148480,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/27.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "27.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-28",
+      "name": "a cable car flying through a sky of umbrellas",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a cable car flying through a sky of umbrellas",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 128,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e50a8ec9a8-mural-28.webp",
+          "hash": "e50a8ec9a85a64de5c6bd87c0c87d8b31ad7672b863232881d0969d0a15c6aa9",
+          "size": 144340,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/28.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "28.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-29",
+      "name": "an astronaut planting sunflowers on the moon",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "an astronaut planting sunflowers on the moon",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 129,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6647113989-mural-29.webp",
+          "hash": "664711398968e297f1179364dc0cbc9e9576dfd25e13ccb1d0ed1afd8de4389b",
+          "size": 206084,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/29.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "29.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-30",
+      "name": "a kaleidoscope of moth wings, symmetrical, burgundy, cream and mint",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a kaleidoscope of moth wings, symmetrical, burgundy, cream and mint",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 130,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e93b0790be-mural-30.webp",
+          "hash": "e93b0790be9c5f7db827c5e3c6f145eba7fa6d20255b285a2c498ab72b797128",
+          "size": 201596,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/30.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "30.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-31",
+      "name": "a sleeping giant whose body is a green hillside with goats",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a sleeping giant whose body is a green hillside with goats",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 131,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d9883d9e15-mural-31.webp",
+          "hash": "d9883d9e150bf1e741869833969f08b044efe7d227d0823caec24ae193fc4f5d",
+          "size": 128448,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/31.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "31.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-32",
+      "name": "a rainbow knitted from thick wool, unravelling at one end into a windi",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a rainbow knitted from thick wool, unravelling at one end into a winding river, two giant knitting needles and balls of yarn as hills, no people",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 132,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fedf6a668b-mural-32.webp",
+          "hash": "fedf6a668b2dac2ea75c585558da412d67510b58f262ca7564fa15332e4b9f62",
+          "size": 176924,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/32.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "32.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-33",
+      "name": "a chess game between an owl and a hare by candlelight",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a chess game between an owl and a hare by candlelight",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 133,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-05a161f310-mural-33.webp",
+          "hash": "05a161f31069f362f6391d20d5953f06141e05b53a24dc755d4d5aa520142c7c",
+          "size": 115244,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/33.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "33.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-34",
+      "name": "a big friendly bulldog made of flower petals",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a big friendly bulldog made of flower petals",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 134,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-7af3720d71-mural-34.webp",
+          "hash": "7af3720d7154963339b61a75ed9b8360162f6b3e8c0c13b6215177caa7562d3d",
+          "size": 300788,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/34.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "34.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-35",
+      "name": "a giant blue and white teapot tipping by itself, its tea becoming an o",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giant blue and white teapot tipping by itself, its tea becoming an ocean wave with sailing ships, no people, no hands",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 135,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5b091a7846-mural-35.webp",
+          "hash": "5b091a784611718082be89df0f0804abd2df7126f4214245ceced2338f2478ad",
+          "size": 139542,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/35.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "35.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-36",
+      "name": "a heart built from interlocking hands in many skin tones",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a heart built from interlocking hands in many skin tones",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 136,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-cd24d0e523-mural-36.webp",
+          "hash": "cd24d0e52306111b9ba9167f92b3c5538823c5a13c20950ce65e3f3bb7484248",
+          "size": 119630,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/36.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "36.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-37",
+      "name": "a snail carrying a whole cathedral city on its shell",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a snail carrying a whole cathedral city on its shell",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 137,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1a193bec8d-mural-37.webp",
+          "hash": "1a193bec8dae8de7e3b9322583b7db126eea9c4e1e347f61106577eab831f5ef",
+          "size": 157982,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/37.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "37.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-38",
+      "name": "a deep sea diver holding a bunch of glowing jellyfish like balloons",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a deep sea diver holding a bunch of glowing jellyfish like balloons",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 138,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-07e3f9a805-mural-38.webp",
+          "hash": "07e3f9a805aa79e67a0b9e630aaea5834ca04a4924f2f44b10f83ed1bc86a859",
+          "size": 162538,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/38.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "38.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-39",
+      "name": "two foxes curled together under one striped blanket on a park bench in",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "two foxes curled together under one striped blanket on a park bench in falling leaves, simplified shapes, no people",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 139,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f72373a3ef-mural-39.webp",
+          "hash": "f72373a3ef0d47f5d4136cad68267c6fdc2324a4d3bad1f56bd487a5eb9bf70e",
+          "size": 82820,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/39.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "39.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-40",
+      "name": "a mandala of bicycles wheels, chains and wildflowers",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a mandala of bicycles wheels, chains and wildflowers",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 140,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-99ec4c04f9-mural-40.webp",
+          "hash": "99ec4c04f97dd3dcd7b6eaca8e6f66bf12a5dbe0a86d8e331ca89422fb43cd40",
+          "size": 333914,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/40.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "40.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-41",
+      "name": "a pop art slice of cake with cherries and halftone dots",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a pop art slice of cake with cherries and halftone dots",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 141,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5b8ad7a08b-mural-41.webp",
+          "hash": "5b8ad7a08b9984bd71edd9aea7a2db19d2ada19835fe630f666c0231049978a3",
+          "size": 207404,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/41.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "41.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-42",
+      "name": "an optical illusion of folded paper ribbons in pink, navy and white",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "an optical illusion of folded paper ribbons in pink, navy and white",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 142,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-74ac6cd4d1-mural-42.webp",
+          "hash": "74ac6cd4d11094d0bf9a2c42787024ca04c0cd91d23dc9784f188f00ece573aa",
+          "size": 74676,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/42.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "42.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-43",
+      "name": "a crocodile playing the accordion under paper lanterns",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a crocodile playing the accordion under paper lanterns",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 143,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-56955a7846-mural-43.webp",
+          "hash": "56955a78461ad32fcda4466a7696090ef1f1661ff95a053a62c5845a14e8be65",
+          "size": 164814,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/43.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "43.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-44",
+      "name": "a very long dachshund stretching across the whole picture past tiny ho",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a very long dachshund stretching across the whole picture past tiny houses",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 144,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1bc1a53814-mural-44.webp",
+          "hash": "1bc1a5381411a299873fdd3e9b3b7686809ccb0549a79fa58bc4b210272ceef1",
+          "size": 105204,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/44.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "44.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-45",
+      "name": "a parade of elephants carrying lanterns, dusk violet and gold",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a parade of elephants carrying lanterns, dusk violet and gold",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 145,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f9f7d9c23d-mural-45.webp",
+          "hash": "f9f7d9c23d33c1d0f94adc28109883dbfa2369a2e6828fc9f661f024ee3830a6",
+          "size": 101346,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/45.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "45.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-46",
+      "name": "a train of whales crossing a desert of pink dunes",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a train of whales crossing a desert of pink dunes",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 146,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-bdf5360162-mural-46.webp",
+          "hash": "bdf53601624371fc64d14cf77c709065306284d3c7b25050eec0cb9b6b762d2f",
+          "size": 45618,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/46.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "46.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-47",
+      "name": "rows of painted Victorian houses melting into ocean waves",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "rows of painted Victorian houses melting into ocean waves",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 147,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-88684c6ad1-mural-47.webp",
+          "hash": "88684c6ad1c12b3e301f1784524ebd63aa3ebbd9c7585dfc026c4bf5a62e93a2",
+          "size": 105276,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/47.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "47.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-48",
+      "name": "a monarch butterfly migration over poppies and blue hills",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a monarch butterfly migration over poppies and blue hills",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 148,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8e554618f8-mural-48.webp",
+          "hash": "8e554618f870ac3b6db78a503ef9c80ec086488615ccd843682495b9884e06be",
+          "size": 138256,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/48.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "48.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-49",
+      "name": "a banquet table where animals of the forest dine by candlelight",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a banquet table where animals of the forest dine by candlelight",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 149,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c21a30369b-mural-49.webp",
+          "hash": "c21a30369b38abd744dcf450024975afa282f38676be84793d99a0c7f0ef414d",
+          "size": 143894,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/49.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "49.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-50",
+      "name": "swimmers diving in a rhythm across bright pool blue, geometric 1960s s",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "swimmers diving in a rhythm across bright pool blue, geometric 1960s style",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 150,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ca7b79b17d-mural-50.webp",
+          "hash": "ca7b79b17d20b702d6a28985637dc62040b3fd0cd20c46cfd01685b427715916",
+          "size": 50250,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/50.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "50.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-51",
+      "name": "a row of glowing night market stalls with striped awnings, fruit, fish",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a row of glowing night market stalls with striped awnings, fruit, fish and lanterns, bold flat shapes, deep blue night",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 151,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-610f038a04-mural-51.webp",
+          "hash": "610f038a048ce83b02f78b15cd1f16b2f6992078d8ab16e3bbed9ab5378dcbb2",
+          "size": 57700,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/51.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "51.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-52",
+      "name": "a wild herd of horses made of brush strokes and ink splashes on ochre",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a wild herd of horses made of brush strokes and ink splashes on ochre",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 152,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e234314989-mural-52.webp",
+          "hash": "e2343149897b7accf3c2d7142e6e30956708f07542cd2068b1fb46b4e3384f50",
+          "size": 184942,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/52.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "52.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-53",
+      "name": "a giant sleeping cat curled around a small city",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a giant sleeping cat curled around a small city",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 153,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-fcc1b8bdb7-mural-53.webp",
+          "hash": "fcc1b8bdb7a0ace6a8a53a8ffc5be60c4dc9598164db4c1d3cb88730edc59d01",
+          "size": 164698,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/53.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "53.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-54",
+      "name": "rowers on a river under plane trees in dappled light, broad colour pat",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "rowers on a river under plane trees in dappled light, broad colour patches",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 154,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-4d7bdac372-mural-54.webp",
+          "hash": "4d7bdac372b3c8e3d3485d6ce238adde976a9dc71d12a9181fd9e94ed7e1eff5",
+          "size": 200496,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/54.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "54.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-55",
+      "name": "a skyline made of books, bottles and musical instruments",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a skyline made of books, bottles and musical instruments",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 155,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0bbc7c9f8c-mural-55.webp",
+          "hash": "0bbc7c9f8cbdbf33ebd4e43550204fa095ea4a2254eff7c9574f27c6aef2768c",
+          "size": 155262,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/55.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "55.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-56",
+      "name": "tropical parrots and monstera leaves, saturated, black background",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "tropical parrots and monstera leaves, saturated, black background",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 156,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b0cdd268d0-mural-56.webp",
+          "hash": "b0cdd268d072b2ce23201eb10124a475c4983c797b6cbe003dadbf99391a60c7",
+          "size": 167650,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/56.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "56.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-57",
+      "name": "a stormy sea with a tiny paper boat, woodblock print look",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a stormy sea with a tiny paper boat, woodblock print look",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 157,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-88c2dd2900-mural-57.webp",
+          "hash": "88c2dd290093d129cc6ca2ea06d42ed345e10ede18de4a1f41c34fdc2d186c33",
+          "size": 132282,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/57.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "57.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-58",
+      "name": "a stripe pattern that turns into a running cheetah",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a stripe pattern that turns into a running cheetah",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 158,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-25bcce33a8-mural-58.webp",
+          "hash": "25bcce33a8b1e90a65038176253719333c5191cad3461fafafa1112a4c9838bb",
+          "size": 149810,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/58.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "58.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-59",
+      "name": "a garden of enormous mushrooms with children on ladders",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a garden of enormous mushrooms with children on ladders",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 159,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3b34adf79e-mural-59.webp",
+          "hash": "3b34adf79e1aae6f651191a94b5d9d6405bd3f6bc1721107a029f7e30728c1a6",
+          "size": 213676,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/59.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "59.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-60",
+      "name": "a cabaret dancer with a feather fan, red and gold, elongated art deco ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a cabaret dancer with a feather fan, red and gold, elongated art deco shapes",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 160,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-7d8e5f3460-mural-60.webp",
+          "hash": "7d8e5f346021511e63a25336159b1fd0730e1e49fcd10c6b0fefa3af8a4e9ecf",
+          "size": 146798,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/60.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "60.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-61",
+      "name": "a lighthouse whose beam is full of fish",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a lighthouse whose beam is full of fish",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 161,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3414bddd6b-mural-61.webp",
+          "hash": "3414bddd6bd07ff1a6d28c550fe3e5a97e27a29e8755c07b381e2e3ad0947f02",
+          "size": 129776,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/61.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "61.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-62",
+      "name": "a tower of stacked chairs with a sparrow on top",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a tower of stacked chairs with a sparrow on top",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 162,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ed2b3efd55-mural-62.webp",
+          "hash": "ed2b3efd5512d6b69b1ab7bff74aad4bf0f6207378c0eb71026e18d266b8c9af",
+          "size": 96280,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/62.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "62.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-63",
+      "name": "a woman watering plants on her own hat, a garden growing up out of the",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a woman watering plants on her own hat, a garden growing up out of the frame",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 163,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-15dd8e7b9b-mural-63.webp",
+          "hash": "15dd8e7b9b95071d9af4ee1f1d0b6cd317cf166c6e8d6c56806543c6715aafd5",
+          "size": 173886,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/63.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "63.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-64",
+      "name": "a rocket made of a baguette leaving a trail of stars",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a rocket made of a baguette leaving a trail of stars",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 164,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ebe4df2ae7-mural-64.webp",
+          "hash": "ebe4df2ae741b34b832e349e1e8619868e3a5cb91bc886c4f309ef06e9d335b8",
+          "size": 99196,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/64.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "64.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-65",
+      "name": "a long legged flamingo wearing wellington boots in rain",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a long legged flamingo wearing wellington boots in rain",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 165,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d8b74cf249-mural-65.webp",
+          "hash": "d8b74cf249bea3ae1a04f31f41f24d099f94f9ca68ef5d2f96ca6b76705b7578",
+          "size": 137280,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/65.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "65.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-66",
+      "name": "a cellist whose instrument grows into a tree with autumn leaves",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a cellist whose instrument grows into a tree with autumn leaves",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 166,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ed7f731852-mural-66.webp",
+          "hash": "ed7f731852d876b4e495feb28ecb921c2d730fafb31fed5783c8946a2b233677",
+          "size": 154240,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/66.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "66.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-67",
+      "name": "a falling waterfall of tulips from an upturned umbrella",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a falling waterfall of tulips from an upturned umbrella",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 167,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5dc9c2cfc8-mural-67.webp",
+          "hash": "5dc9c2cfc8b66811b278e90cbe48e91a25690e5ee6365b6611f6807ae170e18d",
+          "size": 173778,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/67.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "67.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-68",
+      "name": "a bear on a very tall unicycle juggling oranges",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a bear on a very tall unicycle juggling oranges",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 168,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9f310b09c7-mural-68.webp",
+          "hash": "9f310b09c753c79db4d4ff7e072287aced0b53ab46e24e7933d17b1f1076fcd1",
+          "size": 146336,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/68.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "68.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-69",
+      "name": "an astronomer cat with a telescope on a spiral staircase to the stars",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "an astronomer cat with a telescope on a spiral staircase to the stars",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 169,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3404ff0e6d-mural-69.webp",
+          "hash": "3404ff0e6dcb3995657e6556c418d704b0515baa0ec34ec61c8402d75cfc077e",
+          "size": 183334,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/69.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "69.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-70",
+      "name": "a totem of stacked animals: tortoise, badger, hen, frog, wren",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a totem of stacked animals: tortoise, badger, hen, frog, wren",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 170,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-671cb0c84e-mural-70.webp",
+          "hash": "671cb0c84effb9cc34084175a8d01b70c1a19305669359748afafce5ab5a26af",
+          "size": 102214,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/70.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "70.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-71",
+      "name": "a redwood tree with doors, windows and lanterns in its trunk",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "a redwood tree with doors, windows and lanterns in its trunk",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 171,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-a4ad175518-mural-71.webp",
+          "hash": "a4ad175518413652b17f2d7d3fa0e184730f3dc208ed656b3c6831def545449e",
+          "size": 85464,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/71.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "71.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-72",
+      "name": "non-representational abstract painting, no objects, no figures: three ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: three soft floating rectangles of tomato red, plum and burnt orange",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 172,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e7845c6b79-mural-72.webp",
+          "hash": "e7845c6b798bf18c0968f39e3d46aa9e68ad0bd4df6af8617d5c2f8d550b4180",
+          "size": 37448,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/72.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "72.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-73",
+      "name": "non-representational abstract painting, no objects, no figures: hard e",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: hard edged interlocking blocks of teal, mustard, pink and black",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 173,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-db847bdcd9-mural-73.webp",
+          "hash": "db847bdcd95ec0f81344105216556bad75d1d34ce1f9ed5e68e6f1619da0b045",
+          "size": 36724,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/73.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "73.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-74",
+      "name": "non-representational abstract painting, no objects, no figures: concen",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: concentric rings slightly out of register, cobalt, white and vermilion",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 174,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5f05224db3-mural-74.webp",
+          "hash": "5f05224db361c5bdcff5295af34b03b24e7d1254d1fb652956294deded577d84",
+          "size": 115480,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/74.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "74.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-75",
+      "name": "non-representational abstract painting, no objects, no figures: a dens",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: a dense web of flung paint lines, black, white and turquoise on raw ochre",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 175,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f02e9b8d6d-mural-75.webp",
+          "hash": "f02e9b8d6d5e13f82d8780da74c15a20df230100901a0d7a926ed5fe6f0e3324",
+          "size": 337990,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/75.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "75.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-76",
+      "name": "non-representational abstract painting, no objects, no figures: op art",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: op art checkerboard bulging outward, black and white with one lime square",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 176,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-78abdfd8af-mural-76.webp",
+          "hash": "78abdfd8af87185a6bd3e142567fa877cf08f6b4591da3948e6aa93efce17d53",
+          "size": 109428,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/76.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "76.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-77",
+      "name": "non-representational abstract painting, no objects, no figures: torn p",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: torn paper shapes layered in coral, olive, sky blue and cream",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 177,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-81fab3adfb-mural-77.webp",
+          "hash": "81fab3adfb1f428016f1a357d155bf88e74641b31b8cfc168d9f0652c14e474b",
+          "size": 56554,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/77.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "77.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-78",
+      "name": "non-representational abstract painting, no objects, no figures: quarte",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: quarter circle tiles turned at random, terracotta, navy and sand",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 178,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1bdb001ba8-mural-78.webp",
+          "hash": "1bdb001ba8c6b54376c36a20430994cc7d71db95b2fa4910a128dace67cb0c1f",
+          "size": 55284,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/78.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "78.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-79",
+      "name": "non-representational abstract painting, no objects, no figures: broad ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: broad dripping bands of colour running down, magenta, orange and gold",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 179,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1dfda6fd52-mural-79.webp",
+          "hash": "1dfda6fd5299380ca06cde3b9f18de843d58b14db7da9890ea7d71b392890580",
+          "size": 68198,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/79.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "79.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-80",
+      "name": "non-representational abstract painting, no objects, no figures: wide c",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: wide calligraphic brush sweeps in black over pale pink and grey",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 180,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d468bd2fab-mural-80.webp",
+          "hash": "d468bd2fabef88304cfa0cb65b3f7327cd11e41d95ac6c6bc13a3533ef65ad5f",
+          "size": 82694,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/80.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "80.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-81",
+      "name": "non-representational abstract painting, no objects, no figures: overla",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: overlapping transparent discs, primary colours mixing where they cross",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 181,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-21091c0b51-mural-81.webp",
+          "hash": "21091c0b51d1b98c5771d2e66f29e43b1ed2c72470e9f0fa39b2551ff831204d",
+          "size": 86384,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/81.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "81.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-82",
+      "name": "non-representational abstract painting, no objects, no figures: a fiel",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: a field of small dashes flowing like a magnetic field, indigo on butter yellow",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 182,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-73635fd8f8-mural-82.webp",
+          "hash": "73635fd8f892ff0da286a2680d68210eb3f8eabb159674d41f02dbdc1c24610e",
+          "size": 292962,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/82.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "82.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-83",
+      "name": "non-representational abstract painting, no objects, no figures: stacke",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: stacked pebble shapes, sage, rust, slate and bone",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 183,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-46e7b1247e-mural-83.webp",
+          "hash": "46e7b1247e86521ed365ad7d574aeb39c222d5de1611223bc5ffeaa8e822169c",
+          "size": 62218,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/83.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "83.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-84",
+      "name": "non-representational abstract painting, no objects, no figures: diagon",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: diagonal rainbow stripes of uneven width folding back on themselves",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 184,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3abef3c7af-mural-84.webp",
+          "hash": "3abef3c7affe03cae3265dd400d471a4b8d28708f7de59111674be51a9de8266",
+          "size": 69730,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/84.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "84.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-85",
+      "name": "non-representational abstract painting, no objects, no figures: flowin",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: flowing topographic contour bands in deep greens, mint and peach",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 185,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d1fcf63f97-mural-85.webp",
+          "hash": "d1fcf63f97304090e054a6cbd7afb3adf7e9011df86e8cb99efd54afa7696d83",
+          "size": 54368,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/85.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "85.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-86",
+      "name": "non-representational abstract painting, no objects, no figures: a long",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: a long rhythm of tall arches and half circles, 1970s browns, orange and pink",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 186,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b868a565f2-mural-86.webp",
+          "hash": "b868a565f265989047d108e55c966dee7ba27ea2855aba2dcd5fac769e120a63",
+          "size": 54268,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/86.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "86.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-87",
+      "name": "non-representational abstract painting, no objects, no figures: shatte",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: shattered triangles fading from violet through crimson to yellow",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 187,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9ea1583593-mural-87.webp",
+          "hash": "9ea158359397c44b73df28f4bf0264cdc36663e0c954128368f8d3fe62600a62",
+          "size": 52114,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/87.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "87.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-88",
+      "name": "non-representational abstract painting, no objects, no figures: loose ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: loose gestural scribbles and blocks of white, ultramarine and tangerine",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 188,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-21799a951e-mural-88.webp",
+          "hash": "21799a951ede92485135c80dd347e3c6aa6ce4340b30aaece34d21c8f42a0d49",
+          "size": 149348,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/88.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "88.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-89",
+      "name": "non-representational abstract painting, no objects, no figures: woven ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: woven ribbons over and under, turquoise, ochre, black and white",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 189,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-3df5b9e4f6-mural-89.webp",
+          "hash": "3df5b9e4f6d461ff2a3d99d48a6b5ff469ef6798368b29ff598b22b885781427",
+          "size": 169222,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/89.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "89.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-90",
+      "name": "non-representational abstract painting, no objects, no figures: zigzag",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: zigzag chevrons shifting in scale, red, cream and forest green",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 190,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-31e9d57a8d-mural-90.webp",
+          "hash": "31e9d57a8d5f8a46bf4150d9f03ce56bebc85dc66e5ba5e223703569d98f33ac",
+          "size": 99014,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/90.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "90.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-91",
+      "name": "non-representational abstract painting, no objects, no figures: large ",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: large bean shaped forms drifting, mustard, lilac and dark green",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 191,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8ed7f24c3e-mural-91.webp",
+          "hash": "8ed7f24c3ea8a3899d6c6c0d78d4b53e0479bb1dd2cf741c639339b6097a513f",
+          "size": 51670,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/91.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "91.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-92",
+      "name": "non-representational abstract painting, no objects, no figures: gradie",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: gradient waves from midnight blue to pale rose, smooth layered curves",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 192,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-10537cc495-mural-92.webp",
+          "hash": "10537cc495ddf32143373bbb35a543144ad67e220085bd6eee78194c5112fd59",
+          "size": 26494,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/92.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "92.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-93",
+      "name": "non-representational abstract painting, no objects, no figures: a grid",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: a grid of squares each holding one bold different shape, eight flat colours",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 193,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0a9735c293-mural-93.webp",
+          "hash": "0a9735c2935e3bfdeaf7d192f209c64fea704814db98d5ec6280374c85714608",
+          "size": 68802,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/93.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "93.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-94",
+      "name": "non-representational abstract painting, no objects, no figures: tall v",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: tall vertical bars of irregular width, sunset colours against petrol blue",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 194,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ac76796d80-mural-94.webp",
+          "hash": "ac76796d80bef83e85de014f5b38799d76f28d114ba8bc59f6859e22854ea2a4",
+          "size": 48612,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/94.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "94.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-95",
+      "name": "non-representational abstract painting, no objects, no figures: a sing",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: a single winding thick line looping from bottom to top, scarlet on pale grey",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 195,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9bc141b325-mural-95.webp",
+          "hash": "9bc141b325fdb20f3508425dcbfd6e1a87316b0eccbd20333e4fadeb62bff7fc",
+          "size": 35828,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/95.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "95.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-96",
+      "name": "non-representational abstract painting, no objects, no figures: cascad",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: cascading semicircles tumbling downward, emerald, blush and black",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 196,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b9ddfcc25f-mural-96.webp",
+          "hash": "b9ddfcc25fe30cd06cddf9db9477c0016dfd58f6d98a1ff9058250933194c0f1",
+          "size": 67374,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/96.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "96.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-97",
+      "name": "non-representational abstract painting, no objects, no figures: steppe",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: stepped angular pyramid pattern with fine lines, gold, brick and turquoise",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 197,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-819734846f-mural-97.webp",
+          "hash": "819734846f5e501661b94e9dc6f37d55e74748f886ef7eab77752e8a54d2c63c",
+          "size": 143048,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/97.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "97.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-98",
+      "name": "non-representational abstract painting, no objects, no figures: splash",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: splashes and clouds of sprayed colour, cyan, violet and lemon on white",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 198,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-80d1fc577f-mural-98.webp",
+          "hash": "80d1fc577f1bcedfd0a7d4ba82fd054864e72735cc64d1f2fafd3b76b6845c07",
+          "size": 109280,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/98.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "98.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "mural-99",
+      "name": "non-representational abstract painting, no objects, no figures: balanc",
+      "creationDate": "2026-12-22",
+      "aiPrompt": "non-representational abstract painting, no objects, no figures: balanced arcs, thin lines and dots, cobalt, red and cream",
+      "aiModel": "FLUX.2 klein",
+      "aiSeed": 199,
+      "aiTool": "FLUX.2 klein through ml1's picture service; packed by port/tools/murals-pack.py",
+      "generator": {
+        "script": "port/tools/murals-gen.py",
+        "hash": "2bd26a0dcd108007d3ea698e23d6113ef1b11992f3c1513bc0a7a39cf37e001a"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-1e3abeb920-mural-99.webp",
+          "hash": "1e3abeb9209a7b4ca47eaaea23ca9b4165cdcf0058ae7c22cf1c1ac3b2ad8cc7",
+          "size": 102164,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "public/murals/99.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "source": "flux-murals",
+          "sourceFile": "99.png",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

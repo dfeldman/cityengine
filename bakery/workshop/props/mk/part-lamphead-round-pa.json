@@ -1,0 +1,1 @@
+[{"id": "part-lamphead-round-pa", "colour": [0.05, 0.1, 0.075], "dark": [0.015, 0.03, 0.023], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.1, "lods": [[800, 512], [300, 256], [120, 128]], "parts": [{"raw": "p-lamphead-round-pa-huny-solid", "yaw": 0, "h": 0.8, "x": 0, "y": -0.202}]}]

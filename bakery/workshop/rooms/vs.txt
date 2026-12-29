@@ -1,0 +1,10 @@
+ll=37.786528,-122.416388 bearing=261 dist=11 up=6 aim=7
+ll=37.793508,-122.407901 bearing=81 dist=9 up=4 aim=5
+ll=37.789387,-122.411927 bearing=261 dist=9 up=4 aim=5
+ll=37.771536,-122.408634 bearing=225 dist=10 up=1.7 aim=4
+ll=37.769480,-122.386571 bearing=85 dist=10 up=3 aim=5
+ll=37.769881,-122.420475 bearing=356 dist=10 up=1.7 aim=3
+ll=37.763444,-122.411402 bearing=86 dist=10 up=1.7 aim=3
+ll=37.784898,-122.430318 bearing=174 dist=10 up=1.7 aim=3
+ll=37.785355,-122.430694 bearing=351 dist=10 up=1.7 aim=3
+ll=37.782581,-122.414141 bearing=81 dist=10 up=3 aim=5

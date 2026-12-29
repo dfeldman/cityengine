@@ -1,0 +1,2 @@
+# redo.sh: the second round of the props whose first model was no good (redo.txt); needs ml1's card, waits for nobody: look first that it is free
+ssh ml1.internal 'cd /scratch/bh/props && setsid nohup bash props.sh models 2 fruitstand-pa flowerstand-pa beehive-skep wheelbarrow log-1 rock-serpentine basin-tsukubai statue-owl statue-pelican statue-eagle rockgroup-2 rockgroup-3 topiary-dino topiary-peacock sphinx statue-boar rock-mossy-2 > log-redo.txt 2>&1 < /dev/null &'

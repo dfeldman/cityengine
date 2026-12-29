@@ -1,0 +1,6 @@
+ll=48.84532,2.372478 bearing=39 dist=5 up=1.7 aim=1.8
+ll=48.8628426,2.3931833 bearing=303 dist=3.2 up=1.7 aim=1.8
+ll=48.868141,2.314572 bearing=26 dist=4.5 up=1.7 aim=1.8
+ll=48.813676,2.155202 bearing=140 dist=8 up=1.7 aim=1.8
+ll=48.849254,2.346758 bearing=297 dist=5 up=1.7 aim=1.8
+ll=48.861958,2.329027 bearing=295 dist=5 up=1.7 aim=1.8

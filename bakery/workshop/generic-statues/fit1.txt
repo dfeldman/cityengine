@@ -1,0 +1,22 @@
+gs-bust-lady SIZE gs-bust-lady [-0.23 -0.23 0. ] [0.23 0.23 0.8 ] 6500
+gs-bust-roman SIZE gs-bust-roman [-0.21 -0.21 0. ] [0.21 0.21 0.8 ] 6500
+gs-season-summer SIZE gs-season-summer [-0.33 -0.29 0. ] [0.33 0.29 1.7 ] 9000
+gs-season-spring SIZE gs-season-spring [-0.29 -0.3 0. ] [0.29 0.29 1.7 ] 9000
+gs-season-autumn SIZE gs-season-autumn [-0.3 -0.29 0. ] [0.3 0.29 1.7 ] 9000
+gs-season-winter SIZE gs-season-winter [-0.34 -0.33 0. ] [0.34 0.33 1.7 ] 9000
+gs-lion-sitting SIZE gs-lion-sitting [-0.28 -0.49 0. ] [0.28 0.49 1.1 ] 8000
+gs-lion-lying SIZE gs-lion-lying [-0.57 -0.96 0. ] [0.57 0.96 0.9 ] 8000
+gs-dog SIZE gs-dog [-0.22 -0.32 0. ] [0.22 0.32 0.8 ] 5000
+gs-rooster SIZE gs-rooster [-0.3 -0.16 0. ] [0.3 0.16 0.7 ] 5000
+gs-heron SIZE gs-heron [-0.26 -0.23 0. ] [0.26 0.23 1.1 ] 4000
+gs-sealion SIZE gs-sealion [-0.23 -0.35 0. ] [0.23 0.35 0.8 ] 4000
+gs-stag SIZE gs-stag [-0.57 -0.48 0. ] [0.57 0.48 0.7 ] 7000
+gs-bear SIZE gs-bear [-0.36 -0.43 0. ] [0.36 0.43 1. ] 5950
+gs-gardener SIZE gs-gardener [-0.3 -0.3 0. ] [0.3 0.3 1.6] 8500
+gs-girl-reading SIZE gs-girl-reading [-0.33 -0.28 0. ] [0.33 0.28 1.1 ] 7000
+gs-shepherdess SIZE gs-shepherdess [-0.26 -0.24 0. ] [0.26 0.24 1.6 ] 9000
+gs-boy-fish SIZE gs-boy-fish [-0.23 -0.23 0. ] [0.23 0.23 1.1 ] 7970
+gs-dolphin SIZE gs-dolphin [-0.3 -0.27 0. ] [0.3 0.27 1.1 ] 7000
+gs-boar SIZE gs-boar [-0.33 -0.49 0. ] [0.33 0.49 0.9 ] 300000
+
+20 models in the index

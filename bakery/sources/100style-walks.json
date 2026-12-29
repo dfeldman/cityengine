@@ -1,0 +1,19 @@
+{
+  "name": "100style-walks",
+  "what": "Six takes of the 100STYLE motion capture: Neutral, HandsInPockets, Rushed, Old.",
+  "maker": "Ian Mason, Sebastian Starke, Taku Komura",
+  "license": "CC-BY-4.0",
+  "credit": "100STYLE dataset, Mason, Starke and Komura, 2022",
+  "url": "unknown",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-23": {
+      "accessed": "2026-12-23",
+      "tree": "c691a2819dcfb896aad3e36db8d2cad5583c44e8ce37e15ff4684bd42bb693d0",
+      "files": 6,
+      "bytes": 29214471,
+      "note": "No address was noted; licence and makers from port/ASSETS.md."
+    }
+  },
+  "use": "2026-12-23"
+}

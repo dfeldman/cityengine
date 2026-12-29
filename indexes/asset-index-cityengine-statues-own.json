@@ -1,0 +1,4424 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-statues-own",
+  "description": "Statues made in this repo or cut from indexed ones, generic statues, and the masks of the Pont Neuf",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "statues-own",
+    "type": "3d",
+    "subtype": "sculpture",
+    "isAi": true
+  },
+  "assets": [
+    {
+      "id": "abbe-epee",
+      "name": "abbe epee",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Institut de Jeune Sourds - Gallo-Roman Kiln DSC06106 (51489603127).jpg\" by TimeTravelRome (https://commons.wikimedia.org/wiki/File:Institut_de_Jeune_Sourds_-_Gallo-Roman_Kiln_DSC06106_(51489603127).jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Institut_de_Jeune_Sourds_-_Gallo-Roman_Kiln_DSC06106_(51489603127).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Institut_de_Jeune_Sourds_-_Gallo-Roman_Kiln_DSC06106_(51489603127).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-94593db028-abbe-epee-lod0.glb",
+          "hash": "94593db0285ba271b1fa641d9c5569ddc7184d18515ed2043bdcc7f5d4a67118",
+          "size": 386748,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-be9eafb33e-abbe-epee-lod1.glb",
+          "hash": "be9eafb33e309a3a43ced813267dcd35f2afe4db60a790e8ae0ad97db3cb3493",
+          "size": 141112,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/abbe-epee/abbe-epee.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "balzac-falguiere",
+      "name": "balzac falguiere",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Honoré Balzac Place Georges Guillaumin - Paris VIII (FR75) - 2024-11-16 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_Honor%C3%A9_Balzac_Place_Georges_Guillaumin_-_Paris_VIII_(FR75)_-_2024-11-16_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Honor%C3%A9_Balzac_Place_Georges_Guillaumin_-_Paris_VIII_(FR75)_-_2024-11-16_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Honor%C3%A9_Balzac_Place_Georges_Guillaumin_-_Paris_VIII_(FR75)_-_2024-11-16_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-d799941f0e-balzac-falguiere-lod0.glb",
+          "hash": "d799941f0ed6c1c1732d2fb0713a0de9e0d205af932b6b89ba5ea9c7dd6d34b4",
+          "size": 408184,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e29ea101fb-balzac-falguiere-lod1.glb",
+          "hash": "e29ea101fb854a78e7fbd409f2b07177e3cd998e2ec07927d0038c510f1ee334",
+          "size": 150248,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/balzac-falguiere/balzac-falguiere.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "bartholdi-tombe",
+      "name": "bartholdi tombe",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"HC BARTHOLDI A CIM-Paris-Montpar 2014-11.jpg\" by Ederolland EdR (https://commons.wikimedia.org/wiki/File:HC_BARTHOLDI_A_CIM-Paris-Montpar_2014-11.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HC_BARTHOLDI_A_CIM-Paris-Montpar_2014-11.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:HC_BARTHOLDI_A_CIM-Paris-Montpar_2014-11.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-f14a7947ff-bartholdi-tombe-lod0.glb",
+          "hash": "f14a7947ff3c2b63a30312e3dc842884748ffe3e4954110082bbb449d24e2030",
+          "size": 374112,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-0253bdf730-bartholdi-tombe-lod1.glb",
+          "hash": "0253bdf73011d76168adec27e2b12ec4523627d4f0254de5e8723522c202e79b",
+          "size": 137128,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/bartholdi-tombe/bartholdi-tombe.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "bastien-lepage-meudon",
+      "name": "bastien lepage meudon",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Musée Rodin (37033978572).jpg\" by Jason Riedy from East Point, GA, USA (https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Rodin_(37033978572).jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Rodin_(37033978572).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_Rodin_(37033978572).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-9845ed6095-bastien-lepage-meudon-lod0.glb",
+          "hash": "9845ed6095ab1cc0506e478aa697ce47949ec84e270e0599baf449a25a39c134",
+          "size": 352848,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-047793caa6-bastien-lepage-meudon-lod1.glb",
+          "hash": "047793caa6c78d1603183ad1b156fd9b0079c242797d03786deedc529eb255df",
+          "size": 132568,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/bastien-lepage-meudon/bastien-lepage-meudon.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "becque-rodin",
+      "name": "becque rodin",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Made from \"Henry Becque by Auguste Rodin, Place Prosper-Goubaux, Paris 8.jpg\" by Wikimedia Commons / Mu (https://commons.wikimedia.org/wiki/File:Henry_Becque_by_Auguste_Rodin,_Place_Prosper-Goubaux,_Paris_8.jpg), CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Henry_Becque_by_Auguste_Rodin,_Place_Prosper-Goubaux,_Paris_8.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Henry_Becque_by_Auguste_Rodin,_Place_Prosper-Goubaux,_Paris_8.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-e8a140db8a-becque-rodin-lod0.glb",
+          "hash": "e8a140db8a105946be1a91ec2722c6ac4dffad76bb86d9799a9a3b732ead9ef0",
+          "size": 331116,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-34328537d8-becque-rodin-lod1.glb",
+          "hash": "34328537d8ed57170849d3a49fabb6329a5a772ddc037b41f29c12e870379fb4",
+          "size": 121548,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/becque-rodin/becque-rodin.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "boileau-montrouge",
+      "name": "boileau montrouge",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Boileau place Emile Cresp Montrouge (3).jpg\" by Ibex73 (https://commons.wikimedia.org/wiki/File:Statue_Boileau_place_Emile_Cresp_Montrouge_(3).jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Boileau_place_Emile_Cresp_Montrouge_(3).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Boileau_place_Emile_Cresp_Montrouge_(3).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-147bd3dcf3-boileau-montrouge-lod0.glb",
+          "hash": "147bd3dcf399d2d5506cf141c060ec3b2ee1f60ddafcf04e2d9764b344250b2a",
+          "size": 410792,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a1ffdd748c-boileau-montrouge-lod1.glb",
+          "hash": "a1ffdd748c5541ae4f034d3a3ca0f6c09ca62dd4f2c4d3d19fb0133299e94aff",
+          "size": 147584,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/boileau-montrouge/boileau-montrouge.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "bordeaux",
+      "name": "bordeaux",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Bordeaux statue.jpg\" by Eutouring (https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23641878",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 3.9,
+      "width": 3.91,
+      "height": 3.8,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-f0f3617be2-bordeaux-lod0.glb",
+          "hash": "f0f3617be2b3112983b990d1544b10e47f13835ee32e6969c937fdda592f6054",
+          "size": 448668,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-5f9eb4b712-bordeaux-lod1.glb",
+          "hash": "5f9eb4b712d216c12720577c6856d3fb912ddc5680ec739860394d431fc0cd7e",
+          "size": 203744,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/bordeaux/bordeaux.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/bordeaux"
+        }
+      }
+    },
+    {
+      "id": "briand-panneau",
+      "name": "briand panneau",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-4.0",
+      "attribution": "Made from \"Monument a Aristide Briand Paris.jpg\" by CVB (https://commons.wikimedia.org/wiki/File:Monument_a_Aristide_Briand_Paris.jpg), CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monument_a_Aristide_Briand_Paris.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Monument_a_Aristide_Briand_Paris.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-e40f7a0acf-briand-panneau-lod0.glb",
+          "hash": "e40f7a0acf2d5bd4435216514080bda111227c4ff9fdce95ab4b5276dc2c9aa5",
+          "size": 461208,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-581efbd2e4-briand-panneau-lod1.glb",
+          "hash": "581efbd2e4fc4d9c61c2db6dc66cb3e0ebd25dfde663ead6dfede254ca9da050",
+          "size": 187604,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/briand-panneau/briand-panneau.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "carpeaux-travail",
+      "name": "carpeaux travail",
+      "creationDate": "2026-12-23",
+      "license": "LicenseRef-PublicDomain",
+      "attribution": "Made from \"Carpeaux au travail.JPG\" by KatellG (https://commons.wikimedia.org/wiki/File:Carpeaux_au_travail.JPG), Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Carpeaux_au_travail.JPG",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Carpeaux_au_travail.JPG"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-481c086605-carpeaux-travail-lod0.glb",
+          "hash": "481c0866054bd86537efaff2c4a8bd8b0d879ca3b17f2c3ed423211968925be6",
+          "size": 353356,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e82d7b5719-carpeaux-travail-lod1.glb",
+          "hash": "e82d7b571906f0d2e64c54216a3a9a64963cfbbf5f489d59571a9c6f5e8279e5",
+          "size": 130088,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/carpeaux-travail/carpeaux-travail.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "chaptal-cnam",
+      "name": "chaptal cnam",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Jean-Antoine Chaptal - CNAM.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Jean-Antoine_Chaptal_-_CNAM.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jean-Antoine_Chaptal_-_CNAM.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Jean-Antoine_Chaptal_-_CNAM.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3cdd8864b3-chaptal-cnam-lod0.glb",
+          "hash": "3cdd8864b3d8a1355cf9972b0226915d509ec5a3a7dc597ed9706f35d8d07378",
+          "size": 371712,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-1315ea3dbd-chaptal-cnam-lod1.glb",
+          "hash": "1315ea3dbd321e92c585acd08bef6c77dcfea59cda8d43a9d7628036442e995f",
+          "size": 135372,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/chaptal-cnam/chaptal-cnam.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "chevre-et-enfants",
+      "name": "chevre et enfants",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Chèvre et enfants, Hôpital Sainte-Anne 02.jpg\" by couscouschocolat from Issy-Les-Moulineaux, France (https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23448482",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 0.78,
+      "width": 1.36,
+      "height": 1.9,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Ch%C3%A8vre_et_enfants%2C_H%C3%B4pital_Sainte-Anne_02.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-914912243c-chevre-et-enfants-lod0.glb",
+          "hash": "914912243ce8036ffa9aaa246043d535365029b559e939465a7a91c28d1ce725",
+          "size": 464080,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-9f94fdce51-chevre-et-enfants-lod1.glb",
+          "hash": "9f94fdce51a8bf087d5e8cc049c2b3ecad77cc21a6b354ac18aaa9099a4b14d0",
+          "size": 224656,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/chevre-et-enfants/chevre-et-enfants.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/chevre-et-enfants"
+        }
+      }
+    },
+    {
+      "id": "chevtchenko-buste",
+      "name": "chevtchenko buste",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Made from \"Tarass chevtchenko.jpg\" by Andriana (https://commons.wikimedia.org/wiki/File:Tarass_chevtchenko.jpg), CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tarass_chevtchenko.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Tarass_chevtchenko.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-26fd432825-chevtchenko-buste-lod0.glb",
+          "hash": "26fd432825394e60bf6e0d4802f66627ea1f655f01cd3c33ba38db17f30bb21f",
+          "size": 358320,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-5d4c87d481-chevtchenko-buste-lod1.glb",
+          "hash": "5d4c87d4813b65d70cd775973ff755b6ce12577fb44223dd30924c4935357fe9",
+          "size": 128308,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/chevtchenko-buste/chevtchenko-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "comptine",
+      "name": "comptine",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Comptine, 1st arrondissement of Paris.jpg\" by Rupumped (https://commons.wikimedia.org/wiki/File:Comptine%2C_1st_arrondissement_of_Paris.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Comptine%2C_1st_arrondissement_of_Paris.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q2990864",
+      "artist": "Anne Rochett",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 2.29,
+      "width": 2.24,
+      "height": 2,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Comptine%2C_1st_arrondissement_of_Paris.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-b56059914e-comptine-lod0.glb",
+          "hash": "b56059914e6b36c21e664864fc9014ca7f87f57fe925a84e51fede47c5802c9a",
+          "size": 419468,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-7c8870c3dd-comptine-lod1.glb",
+          "hash": "7c8870c3dd66574977a59c642bd5dc2abec1b6eabe2c7ff7a2571e13d40c03e7",
+          "size": 183048,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/comptine/comptine.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/comptine"
+        }
+      }
+    },
+    {
+      "id": "concorde-body-bordeaux",
+      "name": "concorde body bordeaux",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Bordeaux statue.jpg\" by Eutouring (https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23641878",
+      "notes": "A part of the original, cut in Blender by pav.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 3.9,
+      "width": 3.91,
+      "height": 3.8,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Bordeaux_statue.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-a16a921f85-concorde-body-bordeaux-lod0.glb",
+          "hash": "a16a921f85551248b419229eb7de4698ba0a4e9bfff722846648caf1d82af18b",
+          "size": 402156,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-d09fdc57da-concorde-body-bordeaux-lod1.glb",
+          "hash": "d09fdc57da172dfd1d6a0657b9e369ba12f9624185dc7bcd105fc418de149c0e",
+          "size": 173728,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/concorde-body-bordeaux/concorde-body-bordeaux.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/bordeaux"
+        }
+      }
+    },
+    {
+      "id": "concorde-body-lyon",
+      "name": "concorde body lyon",
+      "creationDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Made from \"Pavillon surmonté par la figure allégorique de la ville de Lyon, place de la Concorde, 8ème arrondissement, Paris, PH73553.jpg\" by Blancard, Hippolyte (1843 - 1924), photographe (https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg), CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23641882",
+      "notes": "A part of the original, cut in Blender by pav.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 3.18,
+      "width": 3.18,
+      "height": 4.6,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Pavillon_surmont%C3%A9_par_la_figure_all%C3%A9gorique_de_la_ville_de_Lyon%2C_place_de_la_Concorde%2C_8%C3%A8me_arrondissement%2C_Paris%2C_PH73553.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-7881987ee2-concorde-body-lyon-lod0.glb",
+          "hash": "7881987ee2d2e88c53f6684ac888465f69834f652741dc446e5ad144d0a7afed",
+          "size": 372960,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-90a74a4e85-concorde-body-lyon-lod1.glb",
+          "hash": "90a74a4e85754b938ace6c2cc7cb6ae4c91207b0b1b9a99f524227409d6d6a8c",
+          "size": 176424,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/concorde-body-lyon/concorde-body-lyon.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/lyon"
+        }
+      }
+    },
+    {
+      "id": "concorde-marseille",
+      "name": "concorde marseille",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-2.0",
+      "attribution": "Made from \"Statue of Marseille on place de la Concorde, Paris 2012.jpg\" by Bastiaan from Nieuwegein, Netherlands (https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg), CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23641883",
+      "notes": "A part of the original, cut in Blender by pav.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 2.89,
+      "width": 3.43,
+      "height": 3.2,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_of_Marseille_on_place_de_la_Concorde%2C_Paris_2012.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-43ad4c3300-concorde-marseille-lod0.glb",
+          "hash": "43ad4c33000272d1f4c39d7c7e14ea55302abc3eb470f7794ee5240e3045a311",
+          "size": 416624,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-95bccc3e26-concorde-marseille-lod1.glb",
+          "hash": "95bccc3e269d28bc86b12455cc01be036d975897e9b71e0bdbce5696647034ad",
+          "size": 206984,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/concorde-marseille/concorde-marseille.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/marseille"
+        }
+      }
+    },
+    {
+      "id": "concorde-nantes",
+      "name": "concorde nantes",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-2.0",
+      "attribution": "Made from \"Statue of Nantes on place de la Concorde, Paris 18 April 2018.jpg\" by Kevin Decherf from France (https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg), CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23641884",
+      "notes": "A part of the original, cut in Blender by pav.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 1.46,
+      "width": 1.83,
+      "height": 2.2,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_of_Nantes_on_place_de_la_Concorde%2C_Paris_18_April_2018.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-2449061d78-concorde-nantes-lod0.glb",
+          "hash": "2449061d78553da2897d0daac4d64f118ff311030004ae3284ada7fb477cdf39",
+          "size": 405224,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a10bdff79f-concorde-nantes-lod1.glb",
+          "hash": "a10bdff79f0cc615ce4fb72cdbd94b5b56c112e8aa0c3de6d7de6361bd4c613f",
+          "size": 198748,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/concorde-nantes/concorde-nantes.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/nantes"
+        }
+      }
+    },
+    {
+      "id": "coulomb-cnam",
+      "name": "coulomb cnam",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Charles-Augustin de Coulomb - CNAM.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Charles-Augustin_de_Coulomb_-_CNAM.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charles-Augustin_de_Coulomb_-_CNAM.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Charles-Augustin_de_Coulomb_-_CNAM.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-a0ef9eca99-coulomb-cnam-lod0.glb",
+          "hash": "a0ef9eca99588fe33b80249e9786dfa333a16fabdbfc4e211af6d3ebca197133",
+          "size": 367196,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-69564a9544-coulomb-cnam-lod1.glb",
+          "hash": "69564a9544da8eb495cc21564ba3c4092d367d99c04e442adec5542ea76e5130",
+          "size": 131880,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/coulomb-cnam/coulomb-cnam.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "danse-malfray",
+      "name": "danse malfray",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Féminine Jardin Reuilly Paul Pernin - Paris XII (FR75) - 2024-08-23 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_F%C3%A9minine_Jardin_Reuilly_Paul_Pernin_-_Paris_XII_(FR75)_-_2024-08-23_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_F%C3%A9minine_Jardin_Reuilly_Paul_Pernin_-_Paris_XII_(FR75)_-_2024-08-23_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_F%C3%A9minine_Jardin_Reuilly_Paul_Pernin_-_Paris_XII_(FR75)_-_2024-08-23_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-1a0a6725b9-danse-malfray-lod0.glb",
+          "hash": "1a0a6725b973cb0ab98e86f8e0a098194586448dab362dda538ae4f3bc1a346b",
+          "size": 387952,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-337152a258-danse-malfray-lod1.glb",
+          "hash": "337152a25803bc4801047b7d663b31685fd668f9eb04b79cde8d2a9bd27e6c38",
+          "size": 143312,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/danse-malfray/danse-malfray.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "daphne-sainte-anne",
+      "name": "daphne sainte anne",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Daphnée changée en Laurier, Hôpital Sainte-Anne 02.jpg\" by couscouschocolat from Issy-Les-Moulineaux, France (https://commons.wikimedia.org/wiki/File:Daphn%C3%A9e_chang%C3%A9e_en_Laurier,_H%C3%B4pital_Sainte-Anne_02.jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Daphn%C3%A9e_chang%C3%A9e_en_Laurier,_H%C3%B4pital_Sainte-Anne_02.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Daphn%C3%A9e_chang%C3%A9e_en_Laurier,_H%C3%B4pital_Sainte-Anne_02.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-5109af13a0-daphne-sainte-anne-lod0.glb",
+          "hash": "5109af13a056a480bab59c963caaf1be5559c0c904c901b41dd2823cf163dd4a",
+          "size": 391516,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6b453f8a42-daphne-sainte-anne-lod1.glb",
+          "hash": "6b453f8a42dc2bdd2ba6fb90c92de62eb5f3f806fa34167e611119a86992c9b3",
+          "size": 143044,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/daphne-sainte-anne/daphne-sainte-anne.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "dierx-buste",
+      "name": "dierx buste",
+      "creationDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Made from \"Paris 17e - Square des Batignolles - Buste de Léon Dierx (Léopold de Bony de Lavergne).jpg\" by Romainbehar (https://commons.wikimedia.org/wiki/File:Paris_17e_-_Square_des_Batignolles_-_Buste_de_L%C3%A9on_Dierx_(L%C3%A9opold_de_Bony_de_Lavergne).jpg), CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paris_17e_-_Square_des_Batignolles_-_Buste_de_L%C3%A9on_Dierx_(L%C3%A9opold_de_Bony_de_Lavergne).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Paris_17e_-_Square_des_Batignolles_-_Buste_de_L%C3%A9on_Dierx_(L%C3%A9opold_de_Bony_de_Lavergne).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-6d4943eb46-dierx-buste-lod0.glb",
+          "hash": "6d4943eb46f06a9256f74e635f84694a9aa84167d4651112197672b2b8e69a21",
+          "size": 361572,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-d1c9390aff-dierx-buste-lod1.glb",
+          "hash": "d1c9390aff42c1fd70c3ce189d41ae751c169337ff6e7fbb49733f2a893b235f",
+          "size": 131516,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/dierx-buste/dierx-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "edouard-vii",
+      "name": "edouard vii",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-4.0",
+      "attribution": "Made from \"CF8540 Paris 9e Place Edouard VII statue rwk.jpg\" by Mbzt (https://commons.wikimedia.org/wiki/File:CF8540_Paris_9e_Place_Edouard_VII_statue_rwk.jpg), CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CF8540_Paris_9e_Place_Edouard_VII_statue_rwk.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:CF8540_Paris_9e_Place_Edouard_VII_statue_rwk.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-343c5de30d-edouard-vii-lod0.glb",
+          "hash": "343c5de30d7994836263e3bf4b57d9c8c327864289ceb0d5dc4c03cd38a7cd31",
+          "size": 412664,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-4dd4cc7d4c-edouard-vii-lod1.glb",
+          "hash": "4dd4cc7d4c117e45771389554250ee01d85272c45322aea5636528b73880eba7",
+          "size": 149272,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/edouard-vii/edouard-vii.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "foch-equestre",
+      "name": "foch equestre",
+      "creationDate": "2026-12-25",
+      "license": "CC-BY-SA-2.0",
+      "attribution": "Made from \"Statue équestre du maréchal Foch place du Trocadéro-et-du-11-Novembre à Paris le 23 avril 2015 - 11\" by lionel_allorge (https://www.flickr.com/photos/24382531@N02/17388216292), CC BY-SA 2.0",
+      "sourceUrl": "https://www.flickr.com/photos/24382531@N02/17388216292",
+      "aiSourceUrls": [
+        "https://www.flickr.com/photos/24382531@N02/17388216292"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-678bc1b5ef-foch-equestre-lod0.glb",
+          "hash": "678bc1b5ef0837ed77000c84b4cbaf8f02000a656cfc26ab2d01888ffe7fa1cc",
+          "size": 594048,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-4fad90c8aa-foch-equestre-lod1.glb",
+          "hash": "4fad90c8aa376b62dccd62801e14b951eb9653186e5ca2fcadf7957f61578ec6",
+          "size": 173852,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/foch-equestre/foch-equestre.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gill-buste",
+      "name": "gill buste",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Buste André Gill Rue André Gill - Paris XVIII (FR75) - 2026-07-13 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Buste_Andr%C3%A9_Gill_Rue_Andr%C3%A9_Gill_-_Paris_XVIII_(FR75)_-_2026-07-13_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buste_Andr%C3%A9_Gill_Rue_Andr%C3%A9_Gill_-_Paris_XVIII_(FR75)_-_2026-07-13_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Buste_Andr%C3%A9_Gill_Rue_Andr%C3%A9_Gill_-_Paris_XVIII_(FR75)_-_2026-07-13_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-667b54c9d6-gill-buste-lod0.glb",
+          "hash": "667b54c9d630bcebf1440a3a69f269a3ae32b50b0b87080db7561dc3ad47df2e",
+          "size": 391664,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-0a6ecc46ad-gill-buste-lod1.glb",
+          "hash": "0a6ecc46adcf6182055fbe9733a5df56f995ed733059d58830ab10cdaab82ac4",
+          "size": 138124,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gill-buste/gill-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gladiateur-cheval",
+      "name": "gladiateur cheval",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Made from \"Légionnaire à cheval Sainte-Anne Paris.jpg\" by Siren-Com (https://commons.wikimedia.org/wiki/File:L%C3%A9gionnaire_%C3%A0_cheval_Sainte-Anne_Paris.jpg), CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C3%A9gionnaire_%C3%A0_cheval_Sainte-Anne_Paris.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:L%C3%A9gionnaire_%C3%A0_cheval_Sainte-Anne_Paris.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-497186d681-gladiateur-cheval-lod0.glb",
+          "hash": "497186d681cc3a37107d1672438324abc9b072a7dee85c9fb8977673e869ddf2",
+          "size": 434424,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-92671e98e5-gladiateur-cheval-lod1.glb",
+          "hash": "92671e98e5938cee0d0dffbe7b6e012ee1154eb73440c010ed42b8c9788d90ca",
+          "size": 157560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gladiateur-cheval/gladiateur-cheval.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "godard-buste",
+      "name": "godard buste",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Godard square Lamartine Paris.jpg\" by CVB (https://commons.wikimedia.org/wiki/File:Godard_square_Lamartine_Paris.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Godard_square_Lamartine_Paris.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Godard_square_Lamartine_Paris.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-29af217e79-godard-buste-lod0.glb",
+          "hash": "29af217e794d012ab024ff115576c34649e47dedd90474411efd2eae336176a9",
+          "size": 369788,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-d0060fc973-godard-buste-lod1.glb",
+          "hash": "d0060fc973debe4d5bb0071c5bc7046d4fb6f30e0803ca1ec6c70057b6814ba2",
+          "size": 132376,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/godard-buste/godard-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gramme-cnam",
+      "name": "gramme cnam",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Conservatoire national des Arts et Métiers - Statue de Zénobe Gramme.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Conservatoire_national_des_Arts_et_M%C3%A9tiers_-_Statue_de_Z%C3%A9nobe_Gramme.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Conservatoire_national_des_Arts_et_M%C3%A9tiers_-_Statue_de_Z%C3%A9nobe_Gramme.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Conservatoire_national_des_Arts_et_M%C3%A9tiers_-_Statue_de_Z%C3%A9nobe_Gramme.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-f9ab1bfaaf-gramme-cnam-lod0.glb",
+          "hash": "f9ab1bfaaf5907e8f1c2b07421c0c41ca442f28857655d6928211469811c5f0c",
+          "size": 425512,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-eb8f164089-gramme-cnam-lod1.glb",
+          "hash": "eb8f16408978ed2df5de0e92ad9af7c01f183b14578b2ae8004a56124600c345",
+          "size": 159448,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gramme-cnam/gramme-cnam.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-boy-fish",
+      "name": "Generic statue: boy fish",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-9d4a756e77-gs-boy-fish-lod0.glb",
+          "hash": "9d4a756e776e6ada335b10bfb661c9e04ae2c99897f10283a36d1801750187c1",
+          "size": 156744,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-f9f8267dd3-gs-boy-fish-lod1.glb",
+          "hash": "f9f8267dd3956265bec0914301dd0c724e477ba2d6699433f4efa26f6c8b60d2",
+          "size": 47516,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-9d9d6c2914-gs-boy-fish-lod2.glb",
+          "hash": "9d9d6c2914ec32fb8dc4682e50b105818aafdf40472dd04e09d7ff8d6ab8be08",
+          "size": 17404,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-boy-fish/gs-boy-fish.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-beard",
+      "name": "Generic statue: bust beard",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze portrait bust of an invented, anonymous nineteenth century man with a full beard, coat collar and cravat, shoulders cut off neatly, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-8101a5eb5b-gs-bust-beard-lod0.glb",
+          "hash": "8101a5eb5b02901d14c2d260f10036a9f6eccd8b9560ead7bf4e3627ac7b1374",
+          "size": 142732,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-ceb6bd5b2b-gs-bust-beard-lod1.glb",
+          "hash": "ceb6bd5b2bf17173bb00a0001e1e099fb0de65202a4e22ef376c04600cc53122",
+          "size": 42684,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-50951e6352-gs-bust-beard-lod2.glb",
+          "hash": "50951e6352998eb538d6693f33ecf5f7b6009efd4da5cd599a2baac9f9f82181",
+          "size": 15252,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-beard/gs-bust-beard.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-lady",
+      "name": "Generic statue: bust lady",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-86be87aedd-gs-bust-lady-lod0.glb",
+          "hash": "86be87aeddfd5aaba068b9a1d478f1556b29906c882181e53d531e78755a437a",
+          "size": 158936,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-b68925a5bf-gs-bust-lady-lod1.glb",
+          "hash": "b68925a5bfb9a92cefb555ad565dce5d67e9924264acbdd4ef7c9b6487755f78",
+          "size": 45836,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a30c5cad14-gs-bust-lady-lod2.glb",
+          "hash": "a30c5cad14fe3a9d4046089a98c46a2ef8e4a126fca2cf7200e6fd9cdd4dd902",
+          "size": 16160,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-lady/gs-bust-lady.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-moustache",
+      "name": "Generic statue: bust moustache",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "white marble portrait bust of an invented, anonymous man with a thick moustache and short parted hair, high collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-96f73fe22e-gs-bust-moustache-lod0.glb",
+          "hash": "96f73fe22e5193b0089a4cf6e4b5b7a57c61118dfb68a888a33c4d41f66e6d72",
+          "size": 146344,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-d47e4d1a80-gs-bust-moustache-lod1.glb",
+          "hash": "d47e4d1a8080d0bcadecdb3c34ab3ed3d341fbe428f8ddb8d586ace56179398f",
+          "size": 42380,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-8f7af3f93a-gs-bust-moustache-lod2.glb",
+          "hash": "8f7af3f93a97ebd27da52031cabd61eda609877264a0416505d28dfc09bec50c",
+          "size": 15760,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-moustache/gs-bust-moustache.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-old",
+      "name": "Generic statue: bust old",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze portrait bust of an invented, anonymous clean-shaven old man with a high forehead and swept back hair, open shirt collar and jacket, on a small square socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-978868aa3f-gs-bust-old-lod0.glb",
+          "hash": "978868aa3f371bc73052de3eb044f469843f23155714295f08364534f68037c1",
+          "size": 141512,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-b038164a31-gs-bust-old-lod1.glb",
+          "hash": "b038164a31f9743bc646707c04000c4bd387d8d51d1b9a101b259830605f2231",
+          "size": 41792,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-b5ea4b3be9-gs-bust-old-lod2.glb",
+          "hash": "b5ea4b3be9e09efedb3cd36a83a7aadda703a450772f849a848e2873e03ebe9f",
+          "size": 14664,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-old/gs-bust-old.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-roman",
+      "name": "Generic statue: bust roman",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-8bc70dc9a6-gs-bust-roman-lod0.glb",
+          "hash": "8bc70dc9a6ed5cc7dc9041513a7e390af07f5595440d315e61b535fd335c10e7",
+          "size": 150952,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-29518416a3-gs-bust-roman-lod1.glb",
+          "hash": "29518416a3e62cec2751b29d5d5d4f460052c57aa64c8c62299abbf232d19225",
+          "size": 43060,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-57c71a5dfc-gs-bust-roman-lod2.glb",
+          "hash": "57c71a5dfc6aa335726b0defc4bed31ae1702164757de0e9b535cf39267566bd",
+          "size": 15388,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-roman/gs-bust-roman.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-bust-woman",
+      "name": "Generic statue: bust woman",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze portrait bust of an invented, anonymous woman of about 1900, hair in a bun, high lace collar, on a small round socle",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-8fa6d0d35b-gs-bust-woman-lod0.glb",
+          "hash": "8fa6d0d35b7b3f6cd2abe187f8af2bcce875db599e8e90ea1c22f361981d4b3c",
+          "size": 151840,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-aa32af1acb-gs-bust-woman-lod1.glb",
+          "hash": "aa32af1acbfeae58bf849550f8cb2db55499acd08e31753e6eb29583a62b1c21",
+          "size": 46116,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-7de78677cc-gs-bust-woman-lod2.glb",
+          "hash": "7de78677cc51ca0ffe243e114006dd43bc73441f43b5b8a87092ff64101a4cc2",
+          "size": 16152,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-bust-woman/gs-bust-woman.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-child-hoop",
+      "name": "Generic statue: child hoop",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze park statue of a child in a nineteenth century coat, short trousers and cap, standing with a small toy boat under one arm, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-b50f8b1377-gs-child-hoop-lod0.glb",
+          "hash": "b50f8b1377928e9814da0fc6c370caddae979c9e9a33f5c840e77360d708113e",
+          "size": 183864,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-bbe6703d0b-gs-child-hoop-lod1.glb",
+          "hash": "bbe6703d0b92153563d0f8404c8da146ce8e1f538d23ceee6eac38b9ef8860d1",
+          "size": 52672,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-61e8453c90-gs-child-hoop-lod2.glb",
+          "hash": "61e8453c900b8039628f095c8d86474a4551f6f208e3e444ba6761abb127ace5",
+          "size": 18828,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-child-hoop/gs-child-hoop.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-dog",
+      "name": "Generic statue: dog",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered stone garden statue of a sitting hound on a low plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-d098e10445-gs-dog-lod0.glb",
+          "hash": "d098e1044501c739d930e4bc5fec6f9aa9e66a175869e6ac8b359d93e65d2e1f",
+          "size": 129272,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-51a07bd8c9-gs-dog-lod1.glb",
+          "hash": "51a07bd8c9b2ffca37577813e53bbf2e2f22f18d59a9a0caf53fad1a83a12142",
+          "size": 39224,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-67a32f9ed7-gs-dog-lod2.glb",
+          "hash": "67a32f9ed75a6c941c6360a6a5b5efb6299231630f5af7ad5cc54b00a1db0293",
+          "size": 14932,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-dog/gs-dog.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-dolphin",
+      "name": "Generic statue: dolphin",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3aa66208f8-gs-dolphin-lod0.glb",
+          "hash": "3aa66208f8cc08d759c00c8d4fb4e0b0d230370c1081cd24f0591b369a13eed6",
+          "size": 130724,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e5262c00e2-gs-dolphin-lod1.glb",
+          "hash": "e5262c00e2f89e3fcbc3dc76dfb6969f06c1542772698d041d500a500a2ff31a",
+          "size": 39608,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-24e5532263-gs-dolphin-lod2.glb",
+          "hash": "24e5532263713c9c95490f95d0bf588becdd77d03c03a6007059d31c60483e6b",
+          "size": 14040,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-dolphin/gs-dolphin.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-equestrian",
+      "name": "Generic statue: equestrian",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze equestrian monument of an invented, anonymous rider in a cloak on a calmly standing horse, all four thick legs on the ground, reins in his hand, no sword, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3487fa9a4c-gs-equestrian-lod0.glb",
+          "hash": "3487fa9a4cb50454a4d3fc1e76d440703f2d04f293d980763725bc5ba90dcc12",
+          "size": 209020,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-b48fd19e36-gs-equestrian-lod1.glb",
+          "hash": "b48fd19e3678032ff45e8178ffbd6205045bfbe93ad0567fe2a6585523e2a34b",
+          "size": 62180,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-d86ed6af50-gs-equestrian-lod2.glb",
+          "hash": "d86ed6af501b29ab19857b6dbd49c97ad7fadb67ac9f7db811415e6494df3c35",
+          "size": 24060,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-equestrian/gs-equestrian.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-gardener",
+      "name": "Generic statue: gardener",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered stone statue of an eighteenth century gardener in coat and hat leaning on a thick spade, small base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-1c41ba4f3a-gs-gardener-lod0.glb",
+          "hash": "1c41ba4f3a9bceb4a4ffe78185a0c9a60e276325447db6cebd12ed1dcbe995ca",
+          "size": 173740,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6c04720fe8-gs-gardener-lod1.glb",
+          "hash": "6c04720fe8f4ba28f5336d25a9a7b2ed930b6a840abf815a3477f6618a3c836b",
+          "size": 51180,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-3b8269272c-gs-gardener-lod2.glb",
+          "hash": "3b8269272c9395d2343b71334dbaa1d7b920e92d0da80c4ff2b1741c5839bf3a",
+          "size": 18704,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-gardener/gs-gardener.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-girl-reading",
+      "name": "Generic statue: girl reading",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-4f5f78f988-gs-girl-reading-lod0.glb",
+          "hash": "4f5f78f988c38def7d5bf8c643740d33de0126a67983cf662066d5fd29b29612",
+          "size": 149504,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-bdc2674d70-gs-girl-reading-lod1.glb",
+          "hash": "bdc2674d707c6ab350531eea3ec3d2c953e1b1d235e3c6abeb2be098cb6ded97",
+          "size": 43976,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6676cb6bc5-gs-girl-reading-lod2.glb",
+          "hash": "6676cb6bc518e546b70e90febe5054c40b1226a893786ca6441d26d16240ce51",
+          "size": 16000,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-girl-reading/gs-girl-reading.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-group-two",
+      "name": "Generic statue: group two",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "white marble sculpture group of two standing robed women side by side, shoulders touching, holding one garland together, classical garden sculpture, on a thin rectangular base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-c8726a8060-gs-group-two-lod0.glb",
+          "hash": "c8726a8060ef46fbddbd12bbd12dbbcaba447eab014750c0d1cc1b578284a8a7",
+          "size": 200680,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-957a6c259c-gs-group-two-lod1.glb",
+          "hash": "957a6c259cdbd9689bb0655fe8e72257933f55545ca9df0c8245b16551c7f15e",
+          "size": 54980,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-8fd7471232-gs-group-two-lod2.glb",
+          "hash": "8fd747123227a1c4fa4c57f4804ddc702b47b994bbdc6357586a6adc8637f2ea",
+          "size": 20320,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-group-two/gs-group-two.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-heron",
+      "name": "Generic statue: heron",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze garden sculpture of a heron, thick sturdy legs merged with a clump of reeds on a round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-0bfc4fd409-gs-heron-lod0.glb",
+          "hash": "0bfc4fd40968894f0804cf4c04cf1eca16d38fe805a78f747571530ea3505368",
+          "size": 150812,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-181c26ee40-gs-heron-lod1.glb",
+          "hash": "181c26ee400397fd33975d665847cbaa48dd792c610a3f01486faa395831815d",
+          "size": 49996,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-440cbc473a-gs-heron-lod2.glb",
+          "hash": "440cbc473af223ed05e6a223703454cbc630ed03bd90bc05ad9f748ba339f5ae",
+          "size": 19560,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-heron/gs-heron.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-lion-lying",
+      "name": "Generic statue: lion lying",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered stone garden statue of a lion lying down on a low rectangular plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3d5a200719-gs-lion-lying-lod0.glb",
+          "hash": "3d5a200719118e91719c9fb61e572cf44cacd7f970cd3aa8db6b0094c3a02e6d",
+          "size": 133088,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-81a813dccd-gs-lion-lying-lod1.glb",
+          "hash": "81a813dccd60ef2a353141a2c52152ad69fd73e94f94a20e05ae3705b12119a1",
+          "size": 40420,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-869c0f663d-gs-lion-lying-lod2.glb",
+          "hash": "869c0f663dff5e6fedf871aa3493d0d7009d3fe5a6becfcf1bfe4acb63cab40d",
+          "size": 13620,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-lion-lying/gs-lion-lying.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-lion-sitting",
+      "name": "Generic statue: lion sitting",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered stone garden statue of a sitting lion, on a low plinth",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-029970e16a-gs-lion-sitting-lod0.glb",
+          "hash": "029970e16a24e53ee2018a8221d2ab1f59246dcc0990f02c78d62d33e6757ca8",
+          "size": 143432,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6c23997cb4-gs-lion-sitting-lod1.glb",
+          "hash": "6c23997cb44013172396d46cf339314f398888c8c71043b2d5137a538f86b4f0",
+          "size": 41696,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6759bf0e0a-gs-lion-sitting-lod2.glb",
+          "hash": "6759bf0e0aabc38d3a6029db09e4d171eedbca446fbe8acaf73a5c3d80d09370",
+          "size": 14176,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-lion-sitting/gs-lion-sitting.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-cloak",
+      "name": "Generic statue: man cloak",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "white marble statue of an invented, anonymous scholar in a long heavy cloak falling to the feet, holding a closed book against his chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-62afb0eb81-gs-man-cloak-lod0.glb",
+          "hash": "62afb0eb8178bbfdb22e7b3ae04ea455134786a040d4b40c23eaee5c7197346f",
+          "size": 189088,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e86ecc4a7c-gs-man-cloak-lod1.glb",
+          "hash": "e86ecc4a7cd8656713a8a089f634e85bdd87ef9a8473354c110b15774959b0f0",
+          "size": 55716,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-2d3ee90b1f-gs-man-cloak-lod2.glb",
+          "hash": "2d3ee90b1fbc4e7de34683eae409082b2d9684859362e0f0e8286514326ea53c",
+          "size": 19984,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-cloak/gs-man-cloak.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-coat",
+      "name": "Generic statue: man coat",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "nineteenth century bronze public monument statue of an invented, anonymous middle-aged man standing in a long frock coat, one hand on his lapel, the other holding a rolled paper against his side, legs together, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-4f1b4791ce-gs-man-coat-lod0.glb",
+          "hash": "4f1b4791ce1f0efcc31371f72fb073226363eaf45b67bc748c74b037c38d0a3e",
+          "size": 190680,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-8fde1f8f8b-gs-man-coat-lod1.glb",
+          "hash": "8fde1f8f8b345eb54910a2d97b7c8fca99328120a8e9a9517e416723e9a002e1",
+          "size": 56244,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-fff0d57ae1-gs-man-coat-lod2.glb",
+          "hash": "fff0d57ae193c8182f22921aee1265ba04e080b3679f3f995af338e0668a08ea",
+          "size": 20024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-coat/gs-man-coat.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-modern",
+      "name": "Generic statue: man modern",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze public statue of an invented, anonymous twentieth century man in a plain suit with an overcoat, hands in the coat pockets, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-fb54cc4069-gs-man-modern-lod0.glb",
+          "hash": "fb54cc40696315fc88d85c404b57d5d398b6afc0ed5d55dda736251d08907f99",
+          "size": 183632,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-2aaaebff4b-gs-man-modern-lod1.glb",
+          "hash": "2aaaebff4b2b522ef2681f091e9a95ad03551e3dc645700bdb02e499213b225f",
+          "size": 54660,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-fffe3441fa-gs-man-modern-lod2.glb",
+          "hash": "fffe3441facf3bc9b38d040e120af6f6964f9ab6d7481d6021f647890207ff90",
+          "size": 18856,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-modern/gs-man-modern.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-officer",
+      "name": "Generic statue: man officer",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze monument statue of an invented, anonymous nineteenth century officer in a plain long tunic and boots, bare head, both hands resting on the hilt of a sabre that stands before him, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-61eeaffb85-gs-man-officer-lod0.glb",
+          "hash": "61eeaffb8569a719a8eb0a5222906f0c8c74654bfaaae90c3c75bc27222f4b96",
+          "size": 194924,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-9632dac20f-gs-man-officer-lod1.glb",
+          "hash": "9632dac20faa9c990a44e0e054971cc597afb419ffc9c3030312458af4bc3328",
+          "size": 57540,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-1cdeef94d5-gs-man-officer-lod2.glb",
+          "hash": "1cdeef94d511b544277fab6b77c334d02be6cf965cdc37cb10a28cbb8d5907ee",
+          "size": 20536,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-officer/gs-man-officer.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-orator",
+      "name": "Generic statue: man orator",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze public monument statue of an invented, anonymous statesman in a buttoned coat with a cape over one shoulder, one arm folded, standing beside a short stone pillar he leans on, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-d1bc4d7712-gs-man-orator-lod0.glb",
+          "hash": "d1bc4d77125eec045ba19ae025cfd7454e35e78dacd77a6c5aaaf6302da67ea4",
+          "size": 184052,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-ea58dae23c-gs-man-orator-lod1.glb",
+          "hash": "ea58dae23c20b6a3eb5a67253811bb3b3cfa9308d964581ec6cf167a3f7bc1f5",
+          "size": 53368,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-051b0d284d-gs-man-orator-lod2.glb",
+          "hash": "051b0d284d1fb67bb9a4a015b69f4ba90c07f1c1c07dbb5e775ed574a94d46e3",
+          "size": 19028,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-orator/gs-man-orator.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-man-seated",
+      "name": "Generic statue: man seated",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "white marble monument statue of an invented, anonymous old man in a robe seated in a solid armchair, hands on the armrests, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-6273839633-gs-man-seated-lod0.glb",
+          "hash": "6273839633fb470a15eeae985e10ebc4e15ff0aa346185e00a58a89e55d1596d",
+          "size": 192644,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-44dd3d76ef-gs-man-seated-lod1.glb",
+          "hash": "44dd3d76ef94d8c9b3d9f1b558f0e784e25bfa467d75e738e9a65756b47df5d7",
+          "size": 55784,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-77eecac651-gs-man-seated-lod2.glb",
+          "hash": "77eecac651b2422170f8e68443bfd2d9ae048984a66f026ed2d944423217e0b9",
+          "size": 19944,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-man-seated/gs-man-seated.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-mother-child",
+      "name": "Generic statue: mother child",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered limestone statue of a standing robed and veiled mother holding a small clothed child on her arm, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-88588f66dd-gs-mother-child-lod0.glb",
+          "hash": "88588f66dd61f40ea53be12135da2feb2d83cd9dafc4372c1fe874d0baa2f002",
+          "size": 181792,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-f1b096df03-gs-mother-child-lod1.glb",
+          "hash": "f1b096df032bf72a120358148da2d352da09524f8ff3d64be47679cea6d83c6c",
+          "size": 54504,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-68a1062e96-gs-mother-child-lod2.glb",
+          "hash": "68a1062e96eef60204cf188b7aa0e6591510f2903f7f017963724f1f903c53d1",
+          "size": 17452,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-mother-child/gs-mother-child.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-rooster",
+      "name": "Generic statue: rooster",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze sculpture of a proud rooster with thick tail feathers on a round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-99db9707e8-gs-rooster-lod0.glb",
+          "hash": "99db9707e8b599d9375f5921ca0812565eb1e11b27486d0dc44d4326891aaf8b",
+          "size": 121136,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6410882fda-gs-rooster-lod1.glb",
+          "hash": "6410882fdac3d4e27c483bae0ea53b988b61b11ceac64e2e1138201ae57e3080",
+          "size": 35580,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-fd925431d6-gs-rooster-lod2.glb",
+          "hash": "fd925431d64c3233ae6973fe981d8c2cdee53ad0a90e51a80465839859136082",
+          "size": 12788,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-rooster/gs-rooster.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-saint-staff",
+      "name": "Generic statue: saint staff",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered limestone statue of an anonymous bearded saint in a long robe with a thick staff held close to the body and a book, church sculpture, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-8f2543538d-gs-saint-staff-lod0.glb",
+          "hash": "8f2543538dc5785e8a3768c5b6f3f7af00e2b1dd5971759d457da47d8bf09c29",
+          "size": 190256,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-0730d6e4ce-gs-saint-staff-lod1.glb",
+          "hash": "0730d6e4ce5043669f97085bf855601c4c81c04154cd753e4a4c2fc03c1e3143",
+          "size": 58116,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-1b0659a1c2-gs-saint-staff-lod2.glb",
+          "hash": "1b0659a1c26e723654ac8e148eead1958559bfd1a8d9dbc58f470994e2bdcd2b",
+          "size": 20208,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-saint-staff/gs-saint-staff.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-season-autumn",
+      "name": "Generic statue: season autumn",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3d3ad6007b-gs-season-autumn-lod0.glb",
+          "hash": "3d3ad6007bc23dd898accd055a5de3eeb7784b06c20189a496647b2cca583dc2",
+          "size": 156740,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-3cc63238db-gs-season-autumn-lod1.glb",
+          "hash": "3cc63238db0a07305e62f1ba3a2b3b9616c3ebc3d30a75177e935b4885864d1f",
+          "size": 47236,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-463ad3932d-gs-season-autumn-lod2.glb",
+          "hash": "463ad3932d31f2f8df8ec0963384172371bf5f76cbd23092edab911130081ed7",
+          "size": 14924,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-season-autumn/gs-season-autumn.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-season-spring",
+      "name": "Generic statue: season spring",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-77fad86065-gs-season-spring-lod0.glb",
+          "hash": "77fad8606532614a5d8b39328134eb98621f78a2d42d56a9310b37fa3e0beeb9",
+          "size": 156996,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a539bc5e85-gs-season-spring-lod1.glb",
+          "hash": "a539bc5e854782ed11071167fccd7df73ac011470ba9096b21b331c636d594ea",
+          "size": 45528,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-8242d1c4cb-gs-season-spring-lod2.glb",
+          "hash": "8242d1c4cb8a0e41141f563afbe4e836320a0bd377972b74547621def8a2cedf",
+          "size": 15596,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-season-spring/gs-season-spring.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-season-summer",
+      "name": "Generic statue: season summer",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-16093e43cf-gs-season-summer-lod0.glb",
+          "hash": "16093e43cf1989ea60e3b134486328d1845fca31700030ca09f73c9b11cb2fc3",
+          "size": 160480,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-5c290d4cfd-gs-season-summer-lod1.glb",
+          "hash": "5c290d4cfdb642b31e05dbcb0db4d5cad7e7aeb88cd8d8ba907ef0c14f59cff0",
+          "size": 49300,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-cc9760d987-gs-season-summer-lod2.glb",
+          "hash": "cc9760d9877d5dfe8997e72843bcd47262b4b8b5e0d98813dcf4b8eefb960e5b",
+          "size": 17300,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-season-summer/gs-season-summer.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-season-winter",
+      "name": "Generic statue: season winter",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-85773130a0-gs-season-winter-lod0.glb",
+          "hash": "85773130a0cd97ca746d92d28e4b03ff587f2f9ffaee3c0bed0fdca4fc3d6dac",
+          "size": 144304,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-0f5f4a7213-gs-season-winter-lod1.glb",
+          "hash": "0f5f4a7213560d45f92d4ee9d1b6463b50392e10d9d55bd587a5eb51b465243a",
+          "size": 41648,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-c903a2581d-gs-season-winter-lod2.glb",
+          "hash": "c903a2581d7a942120d07e774cdfe2772ec03053591aeda1842c17af6d727d95",
+          "size": 14372,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-season-winter/gs-season-winter.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-shepherdess",
+      "name": "Generic statue: shepherdess",
+      "creationDate": "2026-12-24",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "weathered stone statue of an eighteenth century shepherdess in a wide long skirt with a lamb at her feet, small base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-184362e988-gs-shepherdess-lod0.glb",
+          "hash": "184362e988364d7222a224a080ca87b70c54f12f75a42feb98a9eebf4640474f",
+          "size": 162436,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-06ad472c01-gs-shepherdess-lod1.glb",
+          "hash": "06ad472c0140c1c4cdf50817ade275d7baa162aa9af2719e26fe0f1b24fa520c",
+          "size": 45468,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a0154e00f8-gs-shepherdess-lod2.glb",
+          "hash": "a0154e00f8ed10e0beb2515eb6fb5b19f7fe6d88e7533e2adf298af3537c7bf1",
+          "size": 16352,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-shepherdess/gs-shepherdess.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-soldier",
+      "name": "Generic statue: soldier",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze war memorial statue of an anonymous infantry soldier of about 1916 in a long greatcoat and simple round helmet, standing at rest with both hands on the barrel of a rifle whose butt is on the ground, on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-373385a9ea-gs-soldier-lod0.glb",
+          "hash": "373385a9ea1317acd5769589523701ca03ca9ca3fed085ab351f03fb3736d3a6",
+          "size": 193320,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-9fe56748db-gs-soldier-lod1.glb",
+          "hash": "9fe56748db7fa770b6509e5616efbd6af93ce137f8862e3303bc370db42e1f61",
+          "size": 56572,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-057cf7cea2-gs-soldier-lod2.glb",
+          "hash": "057cf7cea28a39570e2d8af8aafaa7c814a96b21b8b1cf6322fb12e9f2339bb2",
+          "size": 21024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-soldier/gs-soldier.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-draped",
+      "name": "Generic statue: woman draped",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "white marble allegorical statue of a standing woman in a long classical draped robe, holding a small wreath in front of her, hair pinned up, full figure on a thin round base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-579444a681-gs-woman-draped-lod0.glb",
+          "hash": "579444a681359ddbc17c7b1786636391f4323408c0a38ac5910589c8a028f3a7",
+          "size": 186644,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-19d0558e90-gs-woman-draped-lod1.glb",
+          "hash": "19d0558e90fcb0eb7f41abe7dc53d59e687d835fde9faf137f3d2a68cc8f1be0",
+          "size": 53208,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6bcaf572eb-gs-woman-draped-lod2.glb",
+          "hash": "6bcaf572eb494bfeb443263fb54e5bbb1849e95c68a6bcbf464409282f767bbb",
+          "size": 18008,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-woman-draped/gs-woman-draped.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-modern",
+      "name": "Generic statue: woman modern",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze public statue of an invented, anonymous early twentieth century woman in a long skirt, jacket and short hair, holding a book in both hands, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-9aa31b5200-gs-woman-modern-lod0.glb",
+          "hash": "9aa31b52003f24a4f60012d4cba88e88f5dd9332fddd90d5c20ee13f2fb4c64c",
+          "size": 183464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6138d84020-gs-woman-modern-lod1.glb",
+          "hash": "6138d84020dde3dc2fd892f40811f0e841c8ee3ad6b269cc8eec809c7e536baa",
+          "size": 53144,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e4ee585992-gs-woman-modern-lod2.glb",
+          "hash": "e4ee585992951f15d1651147219e90e9bc32536d2cebd44f7aa39549ba63968b",
+          "size": 19104,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-woman-modern/gs-woman-modern.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "gs-woman-republic",
+      "name": "Generic statue: woman republic",
+      "creationDate": "2026-12-25",
+      "license": "LicenseRef-CityEngine",
+      "aiPrompt": "bronze allegorical public monument of a standing woman in a long classical robe and sturdy laurel crown, one hand resting on an upright stone tablet, the other holding a laurel branch against her chest, full figure on a thin square base",
+      "aiModel": "FLUX.2 klein; Hunyuan3D 2.1 or Trellis 2",
+      "aiTool": "Modly; fitted in Blender by genfit.py",
+      "assetFiles": [
+        {
+          "filename": "asset-ba143f2c9e-gs-woman-republic-lod0.glb",
+          "hash": "ba143f2c9e5c92eb6b8b681c7e3d48b458c046143fd3fcb04f8bcdf1cd0c7fbc",
+          "size": 193912,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-e9e848a915-gs-woman-republic-lod1.glb",
+          "hash": "e9e848a915d3cf4f9da3b8dec80c325a27eeb3ec44716715e74f0262e81eab12",
+          "size": 54096,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        },
+        {
+          "filename": "asset-2195f0340e-gs-woman-republic-lod2.glb",
+          "hash": "2195f0340e8b8ebbd4e425ba4a34c8ca02cdac28ff777bda4653872c7da3ec43",
+          "size": 17972,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod2"
+          ],
+          "lod": 2,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/gs-woman-republic/gs-woman-republic.lod*.glb",
+          "recipe": "bakery/workshop/generic-statues",
+          "source": "cityengine-generic-statues-made"
+        }
+      }
+    },
+    {
+      "id": "la-renommee-montee-sur-pegase",
+      "name": "la renommee montee sur pegase",
+      "creationDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Made from \"Tuileries Coysevox Renommée 2.jpg\" by Vassil (https://commons.wikimedia.org/wiki/File:Tuileries_Coysevox_Renomm%C3%A9e_2.jpg), Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tuileries_Coysevox_Renomm%C3%A9e_2.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q18154639",
+      "artist": "Antoine Coysevox",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 1.66,
+      "width": 3.11,
+      "height": 3.5,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Tuileries_Coysevox_Renomm%C3%A9e_2.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-76a48619f2-la-renommee-montee-sur-pegase-lod0.glb",
+          "hash": "76a48619f20972103b11931ab103817e6c6bbb0a48d10cbc2202c3033ee7e21a",
+          "size": 472808,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-92450d14c7-la-renommee-montee-sur-pegase-lod1.glb",
+          "hash": "92450d14c7385f15731f6622d39f70e5abf4ec383708275e40246861911a72dc",
+          "size": 233476,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/la-renommee-montee-sur-pegase/la-renommee-montee-sur-pegase.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/la-renommee-montee-sur-pegase"
+        }
+      }
+    },
+    {
+      "id": "leblanc-cnam",
+      "name": "leblanc cnam",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Nicolas Leblanc - CNAM.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Nicolas_Leblanc_-_CNAM.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nicolas_Leblanc_-_CNAM.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Nicolas_Leblanc_-_CNAM.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-d6a94f3e8d-leblanc-cnam-lod0.glb",
+          "hash": "d6a94f3e8dd80de5f96c4bf1273235c0c9f1577cac08c8db919a139637049214",
+          "size": 389832,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-9b83077978-leblanc-cnam-lod1.glb",
+          "hash": "9b830779789d73cdbe688453b739ac1cba991dc391f5d22323f24f4b22071e4c",
+          "size": 138796,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/leblanc-cnam/leblanc-cnam.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "marianne-chaville",
+      "name": "marianne chaville",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Buste Marianne Boulevard République - Chaville (FR92) - 2023-02-18 - 2.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Buste_Marianne_Boulevard_R%C3%A9publique_-_Chaville_(FR92)_-_2023-02-18_-_2.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buste_Marianne_Boulevard_R%C3%A9publique_-_Chaville_(FR92)_-_2023-02-18_-_2.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Buste_Marianne_Boulevard_R%C3%A9publique_-_Chaville_(FR92)_-_2023-02-18_-_2.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-e7ab2a89fb-marianne-chaville-lod0.glb",
+          "hash": "e7ab2a89fb7f41d5e28ecc1c0be6cc30f58960cdc36e4ef45b68bff416850378",
+          "size": 403024,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a8f8cf75bb-marianne-chaville-lod1.glb",
+          "hash": "a8f8cf75bbf31a3d2554561171300122cb8e41a22cdf9a2dbcd6801ed77f6dc8",
+          "size": 141576,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/marianne-chaville/marianne-chaville.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "mercure-monte-sur-pegase",
+      "name": "mercure monte sur pegase",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Mercure chevauchant Pégase by Antoine Coysevox, Paris 18 May 2022.jpg\" by Michael Gaylard from Horsham, UK (https://commons.wikimedia.org/wiki/File:Mercure_chevauchant_P%C3%A9gase_by_Antoine_Coysevox%2C_Paris_18_May_2022.jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercure_chevauchant_P%C3%A9gase_by_Antoine_Coysevox%2C_Paris_18_May_2022.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q18155874",
+      "artist": "Antoine Coysevox",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 2.19,
+      "width": 3.18,
+      "height": 3.15,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Mercure_chevauchant_P%C3%A9gase_by_Antoine_Coysevox%2C_Paris_18_May_2022.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-bc59a1af9c-mercure-monte-sur-pegase-lod0.glb",
+          "hash": "bc59a1af9cd76157a3f75dc2a3d363e8bb965925daa8d8da498d12ec4b080150",
+          "size": 531544,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-7f89c1017d-mercure-monte-sur-pegase-lod1.glb",
+          "hash": "7f89c1017dde1f00445205502af69270da10e1e36bb2c075b5b0267e756a57c7",
+          "size": 257296,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/mercure-monte-sur-pegase/mercure-monte-sur-pegase.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/mercure-monte-sur-pegase"
+        }
+      }
+    },
+    {
+      "id": "moliere-montrouge",
+      "name": "moliere montrouge",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Molière place Emile Cresp Montrouge2.jpg\" by Ibex73 (https://commons.wikimedia.org/wiki/File:Statue_Moli%C3%A8re_place_Emile_Cresp_Montrouge2.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Moli%C3%A8re_place_Emile_Cresp_Montrouge2.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Moli%C3%A8re_place_Emile_Cresp_Montrouge2.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-84b0a6282b-moliere-montrouge-lod0.glb",
+          "hash": "84b0a6282b8969741927a0e3558b792883f9cc5201472eb9f4c7b3adc4674ccc",
+          "size": 394256,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a1f094f031-moliere-montrouge-lod1.glb",
+          "hash": "a1f094f0319fa84e4f9f2b476ea1b468d05911bd0860c0175752b17158a202d1",
+          "size": 139140,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/moliere-montrouge/moliere-montrouge.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "montaigne-assis",
+      "name": "montaigne assis",
+      "creationDate": "2026-12-23",
+      "license": "CC0-1.0",
+      "attribution": "Made from \"Statue of Montaigne, 5th arrondissement of Paris.jpg\" by A bit iffy (https://commons.wikimedia.org/wiki/File:Statue_of_Montaigne,_5th_arrondissement_of_Paris.jpg), CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Montaigne,_5th_arrondissement_of_Paris.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_of_Montaigne,_5th_arrondissement_of_Paris.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-9f61094eb9-montaigne-assis-lod0.glb",
+          "hash": "9f61094eb97da914e8ed3d8f00a4217016ff0435123cb10991a197c7c3d1226b",
+          "size": 405256,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-354bf5be4d-montaigne-assis-lod1.glb",
+          "hash": "354bf5be4d7244a68d965b433d1152b2144423f1d99fa46473dc961841e8b71b",
+          "size": 148504,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/montaigne-assis/montaigne-assis.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "montmartroise",
+      "name": "montmartroise",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Sculpture Montmartroise Square Carpeaux - Paris XVIII (FR75) - 2026-06-12 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Sculpture_Montmartroise_Square_Carpeaux_-_Paris_XVIII_(FR75)_-_2026-06-12_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sculpture_Montmartroise_Square_Carpeaux_-_Paris_XVIII_(FR75)_-_2026-06-12_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Sculpture_Montmartroise_Square_Carpeaux_-_Paris_XVIII_(FR75)_-_2026-06-12_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-83509d1b0e-montmartroise-lod0.glb",
+          "hash": "83509d1b0e430046477351935cf0cd0e84c1cd282b59b823107feb20d7147d2e",
+          "size": 407512,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-3b84a3abb1-montmartroise-lod1.glb",
+          "hash": "3b84a3abb16f2ab93af8c6e92ebaba7fc80798f628e291a21c0f639662e194f5",
+          "size": 146592,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/montmartroise/montmartroise.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "offenbach-tombe",
+      "name": "offenbach tombe",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Cimetière de Montmartre - Sépulture de Jacques Offenbach -03.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Cimeti%C3%A8re_de_Montmartre_-_S%C3%A9pulture_de_Jacques_Offenbach_-03.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cimeti%C3%A8re_de_Montmartre_-_S%C3%A9pulture_de_Jacques_Offenbach_-03.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Cimeti%C3%A8re_de_Montmartre_-_S%C3%A9pulture_de_Jacques_Offenbach_-03.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-9ffa331966-offenbach-tombe-lod0.glb",
+          "hash": "9ffa3319667806254d89ae7594e6582155ec34ff378f92d1bfbacf2696e7a3c9",
+          "size": 351384,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a4fc90626e-offenbach-tombe-lod1.glb",
+          "hash": "a4fc90626e67f99af1bf5ac51de6b21370446f0b11633144c247be2671f565f8",
+          "size": 129100,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/offenbach-tombe/offenbach-tombe.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "palissy-boulogne",
+      "name": "palissy boulogne",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Made from \"Statue de bronze de Bernard Palissy sculptée par Louis-Ernest Barrias 05.jpg\" by Lionel Allorge (https://commons.wikimedia.org/wiki/File:Statue_de_bronze_de_Bernard_Palissy_sculpt%C3%A9e_par_Louis-Ernest_Barrias_05.jpg), CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_de_bronze_de_Bernard_Palissy_sculpt%C3%A9e_par_Louis-Ernest_Barrias_05.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_de_bronze_de_Bernard_Palissy_sculpt%C3%A9e_par_Louis-Ernest_Barrias_05.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-3dd09fbd17-palissy-boulogne-lod0.glb",
+          "hash": "3dd09fbd17a6e880d2063b19e03199017e701e55f547e976c83a2999c895df95",
+          "size": 393796,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-6633e29d9b-palissy-boulogne-lod1.glb",
+          "hash": "6633e29d9bcf5b0f7d0cccff25cd2ce689076ed6bd89554968abbf8de482fe51",
+          "size": 145272,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/palissy-boulogne/palissy-boulogne.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "papin-cnam",
+      "name": "papin cnam",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Denis Papin - CNAM.jpg\" by MOSSOT (https://commons.wikimedia.org/wiki/File:Denis_Papin_-_CNAM.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Denis_Papin_-_CNAM.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Denis_Papin_-_CNAM.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-8653a8e0b3-papin-cnam-lod0.glb",
+          "hash": "8653a8e0b345db776168ccc612e1dd72f5a4128846a64a63d2e0228f74b3eb1e",
+          "size": 403996,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-a67b10dac9-papin-cnam-lod1.glb",
+          "hash": "a67b10dac951165553649ee0bf8a13d002538623065bab32669d7075dd0c2c00",
+          "size": 150084,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/papin-cnam/papin-cnam.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "papin-montrouge",
+      "name": "papin montrouge",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Papin place Emile Cresp Montrouge (1).jpg\" by Ibex73 (https://commons.wikimedia.org/wiki/File:Statue_Papin_place_Emile_Cresp_Montrouge_(1).jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Papin_place_Emile_Cresp_Montrouge_(1).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Papin_place_Emile_Cresp_Montrouge_(1).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-c838b4fce2-papin-montrouge-lod0.glb",
+          "hash": "c838b4fce282d1b70278c8661b3d57f9f3d87bbf263ef0adeb805252ea2a252d",
+          "size": 385248,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-5f1a6a5bb9-papin-montrouge-lod1.glb",
+          "hash": "5f1a6a5bb9019c94b1fe0f489c7adfa18dab9c70dbc8699c6a4b62ef6c4344d7",
+          "size": 144112,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/papin-montrouge/papin-montrouge.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "pasteur-marnes",
+      "name": "pasteur marnes",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Buste Louis Pasteur - Marnes-la-Coquette (FR92) - 2023-02-18 - 3.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Buste_Louis_Pasteur_-_Marnes-la-Coquette_(FR92)_-_2023-02-18_-_3.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buste_Louis_Pasteur_-_Marnes-la-Coquette_(FR92)_-_2023-02-18_-_3.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Buste_Louis_Pasteur_-_Marnes-la-Coquette_(FR92)_-_2023-02-18_-_3.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-06f680bf09-pasteur-marnes-lod0.glb",
+          "hash": "06f680bf0925ebd6b5939b43576eb4b22e3d9fd1efcf796fff0a88b434657fa1",
+          "size": 374304,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-292880a548-pasteur-marnes-lod1.glb",
+          "hash": "292880a5487d44d1dcf6006d95df97d4996366d80fa90b3d71a3bb8762dd11c0",
+          "size": 125048,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/pasteur-marnes/pasteur-marnes.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "patre-chevre",
+      "name": "patre chevre",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Paul Lemoyne, Le Pâtre et la chêvre. 1830. Marbre. Paris, jardin du Palais-Royal. Photo, Jamie Mulherron.jpg\" by Delfin Le Dauphin (https://commons.wikimedia.org/wiki/File:Paul_Lemoyne,_Le_P%C3%A2tre_et_la_ch%C3%AAvre._1830._Marbre._Paris,_jardin_du_Palais-Royal._Photo,_Jamie_Mulherron.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Lemoyne,_Le_P%C3%A2tre_et_la_ch%C3%AAvre._1830._Marbre._Paris,_jardin_du_Palais-Royal._Photo,_Jamie_Mulherron.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Paul_Lemoyne,_Le_P%C3%A2tre_et_la_ch%C3%AAvre._1830._Marbre._Paris,_jardin_du_Palais-Royal._Photo,_Jamie_Mulherron.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-cc18f85d06-patre-chevre-lod0.glb",
+          "hash": "cc18f85d06839407048d5f042567d0ef49cc206e92b76db2680b6d4b8e8b4136",
+          "size": 416036,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-26bb8c5ff7-patre-chevre-lod1.glb",
+          "hash": "26bb8c5ff747e282ecdc744d65ab29fc8143477a3ab5e138a8add04256969e3e",
+          "size": 152140,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/patre-chevre/patre-chevre.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "pierre-de-wissant",
+      "name": "pierre de wissant",
+      "creationDate": "2026-12-24",
+      "license": "CC-BY-3.0",
+      "attribution": "Made from \"Auguste rodin, i borghesi di calais, bronzetti, 05 pierre de wissant.jpg\" by Sailko (https://commons.wikimedia.org/wiki/File:Auguste_rodin,_i_borghesi_di_calais,_bronzetti,_05_pierre_de_wissant.jpg), CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Auguste_rodin,_i_borghesi_di_calais,_bronzetti,_05_pierre_de_wissant.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Auguste_rodin,_i_borghesi_di_calais,_bronzetti,_05_pierre_de_wissant.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-d9c43a7335-pierre-de-wissant-lod0.glb",
+          "hash": "d9c43a7335b828e659731849a482fc4c46f01285fceda9bf8f5ed92dc328e8a9",
+          "size": 361124,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-32ddcaa1e7-pierre-de-wissant-lod1.glb",
+          "hash": "32ddcaa1e77a1961d127d1e88e46d8998ee41f87d99d86d6b9e75f54165bf42e",
+          "size": 133300,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/pierre-de-wissant/pierre-de-wissant.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "rhinoceros",
+      "name": "rhinoceros",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Rhinocéros by Alfred Jacquemart, Musée d'Orsay, Paris November 1, 2012.jpg\" by Guilhem Vellut (https://commons.wikimedia.org/wiki/File:Rhinoc%C3%A9ros_by_Alfred_Jacquemart%2C_Mus%C3%A9e_d%27Orsay%2C_Paris_November_1%2C_2012.jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rhinoc%C3%A9ros_by_Alfred_Jacquemart%2C_Mus%C3%A9e_d%27Orsay%2C_Paris_November_1%2C_2012.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q23639890",
+      "artist": "Henri-Alfred Jacquemart",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 2.22,
+      "width": 3.46,
+      "height": 2.86,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Rhinoc%C3%A9ros_by_Alfred_Jacquemart%2C_Mus%C3%A9e_d%27Orsay%2C_Paris_November_1%2C_2012.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-9531020054-rhinoceros-lod0.glb",
+          "hash": "95310200540f2f883e3536fd82f0e0a08a1ca049f0e615ccbbbc84978b248699",
+          "size": 355524,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-f8bd2b54f9-rhinoceros-lod1.glb",
+          "hash": "f8bd2b54f958ed37c4bcb67e1c29e7cf2719234c840a1acc2c6a8f77ad19cf1a",
+          "size": 167724,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/rhinoceros/rhinoceros.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/rhinoceros"
+        }
+      }
+    },
+    {
+      "id": "ronsard-buste",
+      "name": "ronsard buste",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Buste Ronsard Square Yves Coppens - Paris V (FR75) - 2024-11-10 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Buste_Ronsard_Square_Yves_Coppens_-_Paris_V_(FR75)_-_2024-11-10_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buste_Ronsard_Square_Yves_Coppens_-_Paris_V_(FR75)_-_2024-11-10_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Buste_Ronsard_Square_Yves_Coppens_-_Paris_V_(FR75)_-_2024-11-10_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-ad7aa67d43-ronsard-buste-lod0.glb",
+          "hash": "ad7aa67d436a8375ff10f8b628ca359f1a4a8d8130504e90dd3bd710cbb51d62",
+          "size": 348856,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-c0bfe78477-ronsard-buste-lod1.glb",
+          "hash": "c0bfe78477f8ddf7c5760debc216a9da3d397d2b6736233c0b3bc04452b0c532",
+          "size": 127880,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/ronsard-buste/ronsard-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "santos-dumont-icare",
+      "name": "santos dumont icare",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Monument Santos Dumont - Saint-Cloud (FR92) - 2023-09-02 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Monument_Santos_Dumont_-_Saint-Cloud_(FR92)_-_2023-09-02_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monument_Santos_Dumont_-_Saint-Cloud_(FR92)_-_2023-09-02_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Monument_Santos_Dumont_-_Saint-Cloud_(FR92)_-_2023-09-02_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-2aae85a3d8-santos-dumont-icare-lod0.glb",
+          "hash": "2aae85a3d8f72eb83c07814a0ebef08e468ee648574ae539a1ebf07cd0fe38a9",
+          "size": 380360,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-5fee60eb8a-santos-dumont-icare-lod1.glb",
+          "hash": "5fee60eb8a402985d93e633cb24e3f9320f691ba4d79999c67d556d2ccd8f1b8",
+          "size": 136144,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/santos-dumont-icare/santos-dumont-icare.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "silvestre-sacy",
+      "name": "silvestre sacy",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Maison de la Recherche, INALCO - Statue Silvestre de Sacy 2 (oct 2021).jpg\" by Sebleouf (https://commons.wikimedia.org/wiki/File:Maison_de_la_Recherche,_INALCO_-_Statue_Silvestre_de_Sacy_2_(oct_2021).jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maison_de_la_Recherche,_INALCO_-_Statue_Silvestre_de_Sacy_2_(oct_2021).jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Maison_de_la_Recherche,_INALCO_-_Statue_Silvestre_de_Sacy_2_(oct_2021).jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-cf114b8a25-silvestre-sacy-lod0.glb",
+          "hash": "cf114b8a2565e0cb3f2c052afa4059e1ceb5ef261632ae4d7ad8793f3e3e1991",
+          "size": 402364,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-3cc27a25c7-silvestre-sacy-lod1.glb",
+          "hash": "3cc27a25c73620a0ed9e9876b151947e499436ad0b198b9553e5438228d6088e",
+          "size": 149188,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/silvestre-sacy/silvestre-sacy.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "statue-de-jose-de-san-martin",
+      "name": "statue de jose de san martin",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Équestre José San Martín - Paris XIV (FR75) - 2026-09-06 - 3.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q18168595",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 6.3,
+      "width": 3.22,
+      "height": 5,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_%C3%89questre_Jos%C3%A9_San_Mart%C3%ADn_-_Paris_XIV_%28FR75%29_-_2026-09-06_-_3.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-fa5268b674-statue-de-jose-san-martin-lod0.glb",
+          "hash": "fa5268b67487754ba87b48102ef7fa25e331914c502dc9c9c522cb061f5096e9",
+          "size": 408364,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-b1d1d1fd93-statue-de-jose-san-martin-lod1.glb",
+          "hash": "b1d1d1fd93ae51128133838e6e7f08e23a063c582f3ef33129ec27b184159a58",
+          "size": 193600,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/statue-de-jose-de-san-martin/statue-de-jose-de-san-martin.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/statue-de-jose-de-san-martin"
+        }
+      }
+    },
+    {
+      "id": "statue-equestre-du-duc-d-orleans",
+      "name": "statue equestre du duc d orleans",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Statue Duc Orléans Neuilly Seine 8.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg",
+      "clickUrl": "https://www.wikidata.org/wiki/Q20004804",
+      "notes": "A part of the original, cut in Blender by trim.py.",
+      "type": "3d",
+      "subtype": "sculpture",
+      "length": 1.66,
+      "width": 3.21,
+      "height": 6,
+      "isAi": true,
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Duc_Orl%C3%A9ans_Neuilly_Seine_8.jpg"
+      ],
+      "aiModel": "hunyuan3d-2-1-shape/generate",
+      "aiSeed": 1234,
+      "aiTool": "Modly",
+      "assetFiles": [
+        {
+          "filename": "asset-2fcb9b6e76-statue-equestre-du-duc-d-orleans-lod0.glb",
+          "hash": "2fcb9b6e767b44f8897c3b490739a56deb18e51b62ac3c4aa1307c7ba88c3a50",
+          "size": 385744,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-18fa519691-statue-equestre-du-duc-d-orleans-lod1.glb",
+          "hash": "18fa519691c80f529f2ee03acee0aed1d2ba53e23814b5624e97bf6651389400",
+          "size": 179176,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/statue-equestre-du-duc-d-orleans/statue-equestre-du-duc-d-orleans.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "original": "assetkit-models-paris/statue-equestre-du-duc-d-orleans"
+        }
+      }
+    },
+    {
+      "id": "steinlen-monument",
+      "name": "steinlen monument",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-2.0",
+      "attribution": "Made from \"Théophile Alexandre Steinlen, Paris 2013.jpg\" by couscouschocolat (https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile_Alexandre_Steinlen,_Paris_2013.jpg), CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile_Alexandre_Steinlen,_Paris_2013.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile_Alexandre_Steinlen,_Paris_2013.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-bb4abab3d6-steinlen-monument-lod0.glb",
+          "hash": "bb4abab3d620ff41e5d5edff4ca3e48497c5c1a8f9855332801455a226bd96da",
+          "size": 413700,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-767706ddcd-steinlen-monument-lod1.glb",
+          "hash": "767706ddcd7c02a314e7a12003b80398b20e0bd605c57347932445ccab55863f",
+          "size": 145480,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/steinlen-monument/steinlen-monument.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "verhaeren-buste",
+      "name": "verhaeren buste",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-4.0",
+      "attribution": "Made from \"Buste Émile Verhaeren Square André Lefèvre - Paris V (FR75) - 2023-04-15 - 1.jpg\" by Chabe01 (https://commons.wikimedia.org/wiki/File:Buste_%C3%89mile_Verhaeren_Square_Andr%C3%A9_Lef%C3%A8vre_-_Paris_V_(FR75)_-_2023-04-15_-_1.jpg), CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buste_%C3%89mile_Verhaeren_Square_Andr%C3%A9_Lef%C3%A8vre_-_Paris_V_(FR75)_-_2023-04-15_-_1.jpg",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Buste_%C3%89mile_Verhaeren_Square_Andr%C3%A9_Lef%C3%A8vre_-_Paris_V_(FR75)_-_2023-04-15_-_1.jpg"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-257bf44a78-verhaeren-buste-lod0.glb",
+          "hash": "257bf44a7823f2357f67e9a8fc72c63ac3f991d6dd0157eeb350a922663cd85e",
+          "size": 335724,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-fcddf22c29-verhaeren-buste-lod1.glb",
+          "hash": "fcddf22c29a258cf8df25aa7571606383fec564d3aaf84b54330bcfcf4e7b18c",
+          "size": 121908,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/verhaeren-buste/verhaeren-buste.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "vulpian-statue",
+      "name": "vulpian statue",
+      "creationDate": "2026-12-23",
+      "license": "CC-BY-SA-3.0",
+      "attribution": "Made from \"Statue Vulpian rue Antoine-Dubois.JPG\" by LPLT (https://commons.wikimedia.org/wiki/File:Statue_Vulpian_rue_Antoine-Dubois.JPG), CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_Vulpian_rue_Antoine-Dubois.JPG",
+      "aiSourceUrls": [
+        "https://commons.wikimedia.org/wiki/File:Statue_Vulpian_rue_Antoine-Dubois.JPG"
+      ],
+      "aiModel": "Trellis 2",
+      "aiTool": "Modly; closed, thinned and coloured by finish.py",
+      "assetFiles": [
+        {
+          "filename": "asset-2036407727-vulpian-statue-lod0.glb",
+          "hash": "2036407727b5a424f82e7ba1ddbbe4770fe251fc155d806ed725976b087d68ea",
+          "size": 347464,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod0"
+          ],
+          "lod": 0,
+          "isProd": true
+        },
+        {
+          "filename": "asset-12466c7a73-vulpian-statue-lod1.glb",
+          "hash": "12466c7a73646c2a22bab2605d79707b77aae0c09e1ccabeb708b1b1daffd387",
+          "size": 126284,
+          "fileFormat": "glb",
+          "extension": "glb",
+          "fileKeywords": [
+            "lod1"
+          ],
+          "lod": 1,
+          "isProd": true
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "kit": "assetkit",
+          "kitPath": "public/img2glb/webp/vulpian-statue/vulpian-statue.lod*.glb",
+          "recipe": "bakery/workshop/statues",
+          "source": "cityengine-statues-made"
+        }
+      }
+    },
+    {
+      "id": "pont-neuf-masks",
+      "name": "Masks of the Pont Neuf",
+      "creationDate": "2026-12-29",
+      "license": "CC0-1.0",
+      "attribution": "Photographs by Paris Musees (CC0)",
+      "aiModel": "Trellis 2 or Hunyuan3D 2.1",
+      "generator": {
+        "script": "port/tools/masks-bin.py",
+        "hash": "97238a19486ff09ef1b944c0dea1a23294f960bf5e2ba3f87aaf4214e4998156"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c70e3dcb58-pont-neuf-masks.bin",
+          "hash": "c70e3dcb58bdc854885f75ef437a843d4680219969895edda90e985f3b80f3a7",
+          "size": 104502,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/bridges/masks.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/statues",
+          "source": "commons-statue-photos",
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

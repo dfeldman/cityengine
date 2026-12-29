@@ -1,0 +1,44 @@
+rock-river|any|rock|0.4|1200|granite||smooth oval grey river boulder
+stepping-stone|any|rock|0.15|800|granite||single flat irregular natural stepping stone slab with rounded edges
+pot-terracotta-long|any|planter|0.22|1500|terracotta|o|empty long rectangular terracotta window box with thick rim
+pot-glaze-green|any|pot|0.6|1500|glaze-green|o|empty tall celadon green glazed ceramic planter
+pot-glaze-brown|any|pot|0.45|1500|glaze-brown|o|empty round belly planter with dark brown and black glaze
+pot-concrete-square|sf|planter|0.7|1200|concrete|o|empty square modern smooth concrete planter with rounded edges
+pot-concrete-hex|sf|planter|0.6|1200|concrete|o|empty hexagonal concrete street planter
+pot-zinc-tall|pa|planter|0.7|1200|zinc|o|empty tall square tapered zinc cafe terrace planter
+trough-redwood|sf|planter|0.5|1800|redwood|o|empty rectangular planter box of thick redwood planks
+box-wood-square|sf|planter|0.6|1800|oak|o|empty square planter box of weathered grey thick wooden planks
+finial-ball|any|finial|0.55|1200|limestone||stone ball finial on a turned neck and square foot
+pedestal-square|any|pedestal|1.0|1800|limestone||empty square panelled stone garden pedestal with mouldings, flat top
+fountain-millstone|any|fountain|0.45|2500|granite||round millstone fountain with a central hole lying on a ring of river pebbles, dry
+statue-fox|any|statue|0.5|3500|bronze||bronze garden sculpture of a sitting fox with its tail round its feet
+statue-goose|any|statue|0.7|3000|limestone||stone garden statue of a standing goose
+statue-gnome|any|statue|0.5|4500|picture|c|painted garden gnome with a red pointed hat, blue jacket and white beard, hands on his belly
+statue-monk|any|statue|1.0|5000|limestone||weathered stone garden statue of a monk in a hooded habit with folded hands
+statue-abstract|sf|statue|1.5|3000|bronze||smooth abstract modern bronze garden sculpture, one rounded flowing form with a hole, on a square stone base
+armillary|any|sundial|1.1|3500|limestone||stone garden pillar with a solid stone globe on top, engraved with bands
+birdbath-low|any|birdbath|0.25|1500|granite|o|low bird bath of rough natural stone with a shallow round hollow, dry
+bench-concrete-sf|sf|bench|0.8|2500|concrete||solid concrete park bench with thick wooden seat planks and solid concrete ends
+bench-round|any|bench|0.45|1800|limestone||drum shaped solid stone garden stool with carved band
+root-stump|any|wood|0.9|5000|driftwood||upturned weathered tree root ball with short thick roots
+bollard-stone|pa|post|0.6|1200|limestone||old worn conical stone corner guard post from a Paris carriage gate
+crate-empty|any|stand|0.3|2000|oak|o|empty wooden fruit crate with thick slats
+crate-melons|pa|stand|0.35|3500|picture|c|wooden crate heaped with round cantaloupe melons
+crate-bread|pa|stand|0.4|3500|picture|c|wicker basket heaped with crusty round country loaves
+crate-pumpkins|any|stand|0.45|3000|picture|c|low wooden crate heaped with orange pumpkins
+flowers-sunflowers|any|stand|0.7|5000|picture|c|round zinc bucket packed with a dense bunch of sunflowers
+sandbags|any|stand|0.5|3500|sack||small stacked pile of beige sandbags, no printing
+milk-can|any|shop|0.6|2500|zinc||old dented aluminium milk churn with lid and two handles
+cheese-wheels|pa|shop|0.35|2500|picture|c|stack of three large round cheese wheels, one cut open
+chest-wood|any|shop|0.5|3000|oak||closed old wooden chest with iron bands and rounded lid
+suitcase-stack|any|shop|0.6|3500|picture|c|stack of three closed vintage leather suitcases
+bucket-zinc|any|tool|0.3|1200|zinc|o|empty plain zinc bucket without handle
+wheelbarrow-metal|any|tool|0.6|4500|paint-green||modern garden wheelbarrow with a deep dark green metal tray full of soil, thick wheel, thick legs
+can-green|any|tool|0.35|3000|paint-green||green plastic garden watering can, thick handle, short thick spout
+beehive|any|tool|0.9|2500|paint-white||white painted wooden box beehive of three stacked boxes with flat roof on a solid base
+birdhouse|any|tool|0.35|1800|oak||wooden birdhouse with pitched roof and round hole
+doghouse|sf|tool|0.9|1800|paint-red||red painted wooden doghouse with pitched roof and arched doorway
+lamphead-globe|sf|lamp|0.6|1500|castiron-black||round opaque white globe street lamp head on a short moulded black iron collar
+lamp-bollard|any|lamp|0.8|1500|castiron-black||low modern garden path light, thick round black bollard with an opaque white band under a flat cap
+lamp-mushroom|any|lamp|0.45|1500|bronze||low bronze mushroom shaped garden path light, thick stem, domed cap
+topiary-horse|pa|topiary|2.2|7000|leaf||topiary sculpture of a horse with thick legs, dense clipped hedge

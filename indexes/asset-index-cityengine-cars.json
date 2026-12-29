@@ -1,0 +1,816 @@
+{
+  "format": "assetmgr-index/1",
+  "name": "cityengine-cars",
+  "description": "Cars, buses and service vehicles of the streets: bodies in several levels and their pictures",
+  "defaults": {
+    "project": "cityengine",
+    "projectName": "CityEngine",
+    "repo": "https://github.com/dfeldman/cityengine",
+    "folder": "cars",
+    "license": "CC-BY-4.0",
+    "attribution": "Generic passenger car pack and Generic civil service vehicles pack by Comrade1280, CC BY 4.0",
+    "type": "3d",
+    "subtype": "scenery"
+  },
+  "assets": [
+    {
+      "id": "bodies",
+      "name": "All 20 bodies",
+      "creationDate": "2026-12-23",
+      "sourceUrl": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5a0e24445a-bodies.bin",
+          "hash": "5a0e24445afc1fa2e87f7ad8f24940e9d7ead4cde832f61d3a8367713337c404",
+          "size": 4647126,
+          "fileFormat": "bin",
+          "extension": "bin",
+          "isProd": true,
+          "localPath": "port/assets/cars/cars.bin"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-00",
+      "name": "Pictures 00",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9b4fa2d22a-skin-00.webp",
+          "hash": "9b4fa2d22a2e08886ed10dcaf95a9db4b32d4df573b7ecd122b3b2d09c5bb3c3",
+          "size": 31288,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_00.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-01",
+      "name": "Pictures 01",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-038444cab2-skin-01.webp",
+          "hash": "038444cab27d8cdc62ee5c812d0b14ffab3c8971a4efbf0772db570e151084e8",
+          "size": 28198,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_01.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-02",
+      "name": "Pictures 02",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2751eee662-skin-02.webp",
+          "hash": "2751eee6625568b6f7e07ef9ea5a87afc20ed39f843aa63e7ad072183711ffff",
+          "size": 26008,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_02.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-03",
+      "name": "Pictures 03",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-9db118e72d-skin-03.webp",
+          "hash": "9db118e72d8efab5fd73ca5496606c9f5f1d269316a672625fe26e4d3db743f9",
+          "size": 33390,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_03.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-04",
+      "name": "Pictures 04",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d48570dd1f-skin-04.webp",
+          "hash": "d48570dd1f025fc865fdea69ac550795961fe153cc39b4ee2932db25edfdd574",
+          "size": 24794,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_04.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-05",
+      "name": "Pictures 05",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-e7e18a0c00-skin-05.webp",
+          "hash": "e7e18a0c00a778091938422de0c49d7fa10ba29fa178e4da943866d5c75b162d",
+          "size": 25916,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_05.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-06",
+      "name": "Pictures 06",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-f427b1a662-skin-06.webp",
+          "hash": "f427b1a66225bdd4435c31fd737cb2c50f98e1b71f87da6807ddfecf6bdf8ad0",
+          "size": 28260,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_06.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-07",
+      "name": "Pictures 07",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5f54f8e049-skin-07.webp",
+          "hash": "5f54f8e04993736911bec0afc3bc147b5116e81456713386553bdd0932051490",
+          "size": 30898,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_07.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-08",
+      "name": "Pictures 08",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-c9047547df-skin-08.webp",
+          "hash": "c9047547df82daf30d905304af70159ef6c3c6be7110e97d8c303e218b6e5e19",
+          "size": 33514,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_08.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-09",
+      "name": "Pictures 09",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-ded68acfde-skin-09.webp",
+          "hash": "ded68acfdecad805fe9e0c924caf15f18fea6b1d72b5661b7bb3334eead431d0",
+          "size": 30588,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_09.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-10",
+      "name": "Pictures 10",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-86d7624db6-skin-10.webp",
+          "hash": "86d7624db616977782e07fc8ecb8dcd9d6b1cb2a1b656aa0951067b67f074dd8",
+          "size": 44836,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_10.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-11",
+      "name": "Pictures 11",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d88d55742c-skin-11.webp",
+          "hash": "d88d55742caf9715d61e223c2b5f9bfa8576dc91c81182f2d1378593487220be",
+          "size": 31606,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_11.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-12",
+      "name": "Pictures 12",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b6401b0578-skin-12.webp",
+          "hash": "b6401b05781dfa869baa00055472fc4a16811a146d35b4ef8ebc44f7fab84939",
+          "size": 59874,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_12.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-13",
+      "name": "Pictures 13",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-2ec2fae1c3-skin-13.webp",
+          "hash": "2ec2fae1c3a2ff001565371d35522d225e7a580def3b2f7bbfcdd4b415eb4d69",
+          "size": 33804,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_13.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-14",
+      "name": "Pictures 14",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-8fdaef6052-skin-14.webp",
+          "hash": "8fdaef6052f287047c3303e0bd299826f73e3d53d24392f0679872c168d34c8e",
+          "size": 29120,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_14.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-15",
+      "name": "Pictures 15",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d1f94d422b-skin-15.webp",
+          "hash": "d1f94d422b0ea044efe7806cec11a5de093ad3550b6d4a17c552a14d73b122cc",
+          "size": 57284,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_15.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-16",
+      "name": "Pictures 16",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-b378852b40-skin-16.webp",
+          "hash": "b378852b40f6342ffade92d900683fef82fc6f91a8929a0aca86f1f8b99ac0f4",
+          "size": 38428,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_16.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-17",
+      "name": "Pictures 17",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-044c2f74e5-skin-17.webp",
+          "hash": "044c2f74e5e34790b054f9c3be21880fb3e5dd0631644dfea42d16a59ec1567f",
+          "size": 55746,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_17.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-18",
+      "name": "Pictures 18",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-841d825bb5-skin-18.webp",
+          "hash": "841d825bb51c862532ed0ba6bec983d5da9082d5464cb7c9e7020947c258c4fc",
+          "size": 43378,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_18.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-19",
+      "name": "Pictures 19",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5ea00ee224-skin-19.webp",
+          "hash": "5ea00ee224a788b58f9f38bf7b449d9eb59d5fc451361ab8a88f9fc21dfd016e",
+          "size": 42818,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_19.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-20",
+      "name": "Pictures 20",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-5264f12de4-skin-20.webp",
+          "hash": "5264f12de42c284047757574695fa207f23ac2eca8418203557f1f99197a5229",
+          "size": 35702,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_20.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-21",
+      "name": "Pictures 21",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-0c0ae5e525-skin-21.webp",
+          "hash": "0c0ae5e525d599255910084d0b99c56158d0679c70f25d9c05acf20b1967afbb",
+          "size": 34260,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_21.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-22",
+      "name": "Pictures 22",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-d40072a61f-skin-22.webp",
+          "hash": "d40072a61f75a5240b85a7869bd7ff06c2bdc3e40a17976fc0b83df6c1f25c55",
+          "size": 16392,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_22.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "skin-23",
+      "name": "Pictures 23",
+      "creationDate": "2026-12-22",
+      "notes": "Changed: lettering left out, repainted, resized, simplified.",
+      "type": "2d",
+      "subtype": "texture",
+      "generator": {
+        "script": "port/tools/cars/pack.py",
+        "hash": "0545c6f29b7415404695719fd1691feb46548a94e8501bb1f315982e7a218b74"
+      },
+      "assetFiles": [
+        {
+          "filename": "asset-6343ad1aef-skin-23.webp",
+          "hash": "6343ad1aef991a8479c28e81844a1c53d62564060b4ab9cb02bbc8cf6c48a8a9",
+          "size": 79444,
+          "fileFormat": "webp",
+          "extension": "webp",
+          "isProd": true,
+          "localPath": "port/assets/cars/skin_23.webp"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "sources": [
+            "sketchfab-passenger-cars",
+            "comrade1280-cars-unpacked"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+SUGGESTED POST
+Cycle Dash: a calm bike ride through San Francisco and Paris, built from real map data. Cross the Golden Gate, ride beside a cable car, end at the Eiffel Tower. No rush, just ride. Play free in your browser: https://dash.dfeldman.org
+
+CREDITS (description or first comment)
+All pictures are from the game itself; the camera was placed for the film.
+Map data: (c) OpenStreetMap contributors (ODbL). Places: Overture Maps Foundation. Paris shops: BDCOM 2023, Apur, Ville de Paris, CCI Paris Ile-de-France (ODbL). San Francisco shops: DataSF
+Heights and surfaces of Paris: IGN (BD TOPO, lidar), Licence Ouverte
+Statues and some small props: 3D models made from photographs and pictures with Hunyuan3D (Tencent) and TRELLIS (Microsoft); the photographers: docs/credits/paris-img2glb-statues.md
+Painted pictures (signs, truck sides, murals): made with FLUX (Black Forest Labs)
+Music: made with ACE-Step 1.5
+Cars: "Generic passenger car pack" and "Generic civil service vehicles pack" by Comrade1280, CC BY 4.0, changed (repainted, resized, simplified)
+Clothes: Style3D CG, CC BY 4.0, changed. Walking motion: 100STYLE by Ian Mason, Sebastian Starke and Taku Komura, CC BY 4.0, changed
+People: MakeHuman and its community. Surfaces, sky, pots, plants: Poly Haven and ambientCG (CC0)
+Trees: our own models; bark and leaves from Poly Haven (CC0; checked in assetkit's CREDITS.md)
+Every maker: port/assets/credits/credits.html, CREDITS.md
+
+NOT CHECKED: street sounds (makers and licences: port/SOUND.md), whether each statue photograph seen here asks for its own line (several are CC BY-SA). Hunyuan's licence names regions it does not cover (EU, UK, South Korea): read it before posting widely.

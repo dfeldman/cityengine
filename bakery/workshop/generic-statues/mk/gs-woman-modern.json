@@ -1,0 +1,1 @@
+[{"id": "gs-woman-modern", "colour": [0.5, 0.5, 0.5], "dark": [0.15, 0.15, 0.15], "ao_floor": 0.05, "ao_pow": 0.9, "ao": 1.0, "mottle": 0.06, "lods": [[6500, 512], [1625, 256], [464, 128]], "parts": [{"raw": "p-gs-woman-modern-huny-solid", "yaw": 0.0, "h": 1.8, "x": 0, "y": -0.2495}]}]
