@@ -9,7 +9,6 @@
 using namespace geo;
 
 int main(int argc, char** argv) {
-  tg::changed() = {{"decks:", "beams under the slabs"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
@@ -33,25 +32,16 @@ int main(int argc, char** argv) {
     if (prepared) td = prep(td);
     c.ingest(td);
   }
-  std::vector<tg::GKey> order;
-  const auto g = tg::loadGolden(std::getenv("GOLDEN") ? std::string(std::getenv("GOLDEN")) : "port/golden/out/tiles-sections-" + city + ".jsonl", {"all", "only-bridges"}, city, false, &order);
-  std::map<std::string, tg::GRec> fulls;
-  if (argc > 2) for (auto& kv : tg::loadGolden(argv[2], {"all"}, city, true)) for (auto& r : kv.second) if (r.full.type == Json::Obj) fulls[r.name] = r;
+  tg::Tiles g("port/tests/golden/tiles-bridges-" + city + ".jsonl");
   tg::Stat only, all;
-  int shown = 0;
   auto owns = [](const std::string& n) { return n.rfind("decks:", 0) == 0 || n.rfind("lidroad:", 0) == 0; };
-  for (const tg::GKey& key : order) {
+  for (const tg::GKey& key : g.order) {
     const std::string& tile = key.first; const std::string& cfg = key.second;
     c.off = tg::offFor(cfg);
     TileBuild T = buildTile(c, tile);
-    tg::compareTile(tile, g.at(key), T.meshes, owns, cfg == "all" ? all : only, shown, cfg, &fulls);
-  }
-  if (const char* dn = std::getenv("DUMP")) { // DUMP=tile: our decks positions as text
-    c.off = tg::offFor("only-bridges"); TileBuild T = buildTile(c, dn);
-    if (const auto* es = c.edgesIn.find(dn)) for (const PackedEdge& e : *es) if (c.raisedIds.has(e.id)) std::printf("edge %.0f foot%d br%d ramp%d w%.3f walk%.3f kind=%s surf=%s n=%zu\n", e.id, e.foot, e.bridge, e.ramp, e.width, e.walk, e.kind.c_str(), e.surface.c_str(), e.points.size() / 2);
-    for (auto& m : T.meshes) if (m.name.rfind("decks:", 0) == 0) { std::ofstream o("/private/tmp/claude-501/s/252194635435/scratchpad/ours.txt"); o.precision(10); for (double v : m.b.positions) o << (float)v << "\n"; }
+    g.compare(tile, cfg, T.meshes, owns, cfg == "all" ? all : only);
   }
   tg::report("only-bridges", only);
   tg::report("all(decks)", all);
-  return only.tilesOk == only.tiles && all.tilesOk == all.tiles ? 0 : 1;
+  return g.close();
 }

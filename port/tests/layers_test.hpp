@@ -40,52 +40,25 @@ struct Bake {
   }
 };
 
-// golden fx lines: tile -> raw JSON of the line
-inline std::map<std::string, Json> loadFx(const std::string& path, const std::string& cfg) {
-  std::map<std::string, Json> out;
-  std::ifstream f(path);
-  std::string line;
-  while (std::getline(f, line)) {
-    if (line.compare(0, 14, "{\"sec\":\"fx\",\"t") != 0) continue;
-    Json j = Json::parse(line);
-    if (j["cfg"].s == cfg) out[j["tile"].s] = std::move(j);
-  }
-  return out;
-}
-
-// runs `layer(near, rect, tile) -> meshes` over every tile of the bake and compares it with the golden's meshes for `cfg`; returns 0 when every tile matches
+// runs `layer(near, rect, tile) -> meshes` over every tile of the bake whose neighbours are known and compares it with the records of `cfg`; 0 when all agree
 inline int run(int argc, char** argv, const std::string& cfg, const std::function<std::vector<TileMesh>(Bake&, const Near&, const Rect&, const std::string&)>& layer,
-               const std::function<void(const std::string&, const Json*, int&)>& extra = nullptr) {
+               const std::function<void(const std::string&, tg::Tiles&)>& extra = nullptr) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   Bake B(city);
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/layers-" + cfg + "-" + city + ".jsonl";
-  std::vector<tg::GKey> order;
-  const auto g = tg::loadGolden(gpath, {cfg}, city, argc > 2, &order);
-  const auto fx = loadFx(gpath, cfg);
+  tg::Tiles g("port/tests/golden/layers-" + cfg + "-" + city + ".jsonl");
   tg::Stat st;
-  int shown = 0, extraBad = 0;
-  std::map<std::string, std::string> onlyTile;
   const char* only = std::getenv("TILE");
   for (const std::string& k : B.order) {
     if (only && k != only) continue;
-    auto f = fx.find(k);
-    if (f == fx.end()) { std::printf("  no golden for tile %s\n", k.c_str()); continue; }
     Near near;
-    const bool ok = nearOf(B.tiles, k, near, [&](const std::string& kk) { return B.exists.count(kk) > 0; });
-    if ((*f).second["nMeshes"].n < 0 || !ok) { if ((*f).second["nMeshes"].n >= 0 || ok) { std::printf("  near mismatch %s\n", k.c_str()); st.tiles++; } continue; }
+    if (!nearOf(B.tiles, k, near, [&](const std::string& kk) { return B.exists.count(kk) > 0; })) continue;
     const auto [tx, tz] = keyTile(k);
     const Rect rect{tx * B.TILE, tz * B.TILE, (tx + 1) * B.TILE, (tz + 1) * B.TILE};
-    std::vector<TileMesh> got = layer(B, near, rect, k);
-    auto w = g.find({k, cfg});
-    static const std::vector<tg::GRec> none;
-    std::map<std::string, tg::GRec> fulls;
-    if (argc > 2) for (auto& kv : tg::loadGolden(argv[2], {cfg}, city, true)) for (auto& r : kv.second) if (r.full.type == Json::Obj) fulls[r.name] = r;
-    tg::compareTile(k, w == g.end() ? none : w->second, got, [](const std::string&) { return true; }, st, shown, cfg, argc > 2 ? &fulls : nullptr);
-    if (extra) extra(k, &f->second, extraBad);
+    g.compare(k, cfg, layer(B, near, rect, k), [](const std::string&) { return true; }, st);
+    if (extra) extra(k, g);
   }
   tg::report(cfg.c_str(), st);
-  if (extraBad) std::printf("  side-output mismatches: %d\n", extraBad);
-  return st.tilesOk == st.tiles && !extraBad ? 0 : 1;
+  return g.close();
 }
 
 }  // namespace lt

@@ -10,7 +10,6 @@
 using namespace geo;
 
 int main(int argc, char** argv) { tsGround();
-  tg::changed() = {{"road:", "setts and bumps drawn by the shader, fewer cuts"}, {"ground:occluder:road", "follows road:"}, {"markings:", "own crossings and bays"}, {"corridor:", "pavement with laid stone, fewer cuts"}, {"retaining:", "wall_says uv"}, {"ground:occluder:retaining", "follows retaining:"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
@@ -34,32 +33,26 @@ int main(int argc, char** argv) { tsGround();
     if (prepared) td = prep(td);
     c.ingest(td);
   }
-  std::vector<tg::GKey> order;  // golden order: tiles in sequence, each in its configs, ONE City (kerbBays' cache is shared by a split way's pieces)
-  const auto g = tg::loadGolden("port/golden/out/tiles-sections-" + city + ".jsonl", {"all", "only-roads", "only-walks", "only-courts"}, city, false, &order);
-  std::map<std::string, tg::GRec> fulls;
-  if (argc > 2) for (auto& kv : tg::loadGolden(argv[2], {"all"}, city, true)) for (auto& r : kv.second) if (r.full.type == Json::Obj) fulls[r.name] = r;
+  // golden order: tiles in sequence, each in its configs, ONE City (kerbBays' cache is shared by a split way's pieces)
+  tg::Tiles g("port/tests/golden/tiles-roads-" + city + (std::getenv("PREPARE") ? "-prepared" : "") + ".jsonl");
   tg::Stat roads, walks, courts;
-  int shown = 0;
-  const bool onlyRoadsTiles = std::getenv("TILES") != nullptr;
-  (void)onlyRoadsTiles;
-  for (const tg::GKey& key : order) {
+  for (const tg::GKey& key : g.order) {
     const std::string& tile = key.first; const std::string& cfg = key.second;
-    const std::vector<tg::GRec>& want = g.at(key);
     c.off = tg::offFor(cfg);
     TileBuild T = buildTile(c, tile);
     if (cfg == "all") continue;  // (built for its side effects on the City only)
     if (cfg == "only-courts")
-      tg::compareTile(tile, want, T.meshes, [](const std::string& n) { return n.rfind("courts:", 0) == 0 || n.rfind("courtsUp:", 0) == 0 || n.rfind("courtGlass:", 0) == 0; }, courts, shown, "courts", &fulls);
+      g.compare(tile, cfg, T.meshes, [](const std::string& n) { return n.rfind("courts:", 0) == 0 || n.rfind("courtsUp:", 0) == 0 || n.rfind("courtGlass:", 0) == 0; }, courts);
     else if (cfg == "only-roads")
-      tg::compareTile(tile, want, T.meshes, [](const std::string& n) {
+      g.compare(tile, cfg, T.meshes, [](const std::string& n) {
         return n.rfind("road:", 0) == 0 || n.rfind("markings:", 0) == 0 || n.rfind("ground:occluder:drop", 0) == 0 || n.rfind("ground:occluder:road", 0) == 0 ||
-        n.rfind("retaining:", 0) == 0 || n.rfind("flatroad:", 0) == 0 || n.rfind("ground:occluder:retaining", 0) == 0; }, roads, shown, "roads", &fulls);
+        n.rfind("retaining:", 0) == 0 || n.rfind("flatroad:", 0) == 0 || n.rfind("ground:occluder:retaining", 0) == 0; }, roads);
     else
-      tg::compareTile(tile, want, T.meshes, [](const std::string& n) {
-        return n.rfind("walks:", 0) == 0 || n.rfind("corridor:", 0) == 0 || n.rfind("trail:", 0) == 0 || n.rfind("lidtop", 0) == 0 || n.rfind("ground:occluder:lidtop", 0) == 0; }, walks, shown, "walks", &fulls);
+      g.compare(tile, cfg, T.meshes, [](const std::string& n) {
+        return n.rfind("walks:", 0) == 0 || n.rfind("corridor:", 0) == 0 || n.rfind("trail:", 0) == 0 || n.rfind("lidtop", 0) == 0 || n.rfind("ground:occluder:lidtop", 0) == 0; }, walks);
   }
   tg::report("roads", roads);
   tg::report("walks", walks);
   tg::report("courts", courts);
-  return roads.tilesOk == roads.tiles && walks.tilesOk == walks.tiles && courts.tilesOk == courts.tiles ? 0 : 1;
+  return g.close();
 }

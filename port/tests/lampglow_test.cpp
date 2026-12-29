@@ -16,7 +16,6 @@ using namespace geo;
 static uint32_t hexv(const std::string& s) { return (uint32_t)std::strtoul(s.c_str(), nullptr, 16); }
 
 int main(int argc, char** argv) { tsGround();
-  tg::changed() = {{"street:", "furniture and planting of the port"}};
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
@@ -30,16 +29,14 @@ int main(int argc, char** argv) { tsGround();
     TileData td = adaptTile(Json::parse(readFile(f)), idx);
     c.ingest(td);
   }
-  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/golden/out/lampglow-" + city + ".jsonl";
-  std::vector<tg::GKey> order;
-  const auto g = tg::loadGolden(gpath, {"night", "day"}, city, false, &order);
+  const std::string gpath = std::getenv("GOLDEN") ? std::getenv("GOLDEN") : "port/tests/golden/lampglow-" + city + ".jsonl";
+  tg::Tiles g("port/tests/golden/tiles-lampglow-" + city + ".jsonl");
   std::vector<Json> synth;
   { std::ifstream f(gpath); std::string line; while (std::getline(f, line)) if (line.compare(0, 18, "{\"sec\":\"synth\",\"se") == 0) synth.push_back(Json::parse(line)); }
-  if (g.empty()) { std::printf("no golden %s\n", gpath.c_str()); return 2; }
   tg::Stat stN, stD;
-  int shown = 0, glowTiles = 0, glowLamps = 0;
+  int glowTiles = 0, glowLamps = 0;
   const char* only = std::getenv("TILE");
-  for (const tg::GKey& key : order) {
+  for (const tg::GKey& key : g.order) {
     const std::string& tile = key.first; const std::string& cfg = key.second;
     if (only && tile != only) continue;
     c.off = tg::offFor("only-furniture");
@@ -47,7 +44,7 @@ int main(int argc, char** argv) { tsGround();
     FurnitureOut F;
     TileBuild T = buildTileFull(c, tile, F);
     for (const TileMesh& m : T.meshes) if (cfg == "night" && m.name.rfind("lampglow:", 0) == 0) { glowTiles++; glowLamps += (int)(m.b.positions.size() / 3 / (1 + 2 * lampglow::POOL_SIDES + 4)); }
-    tg::compareTile(tile, g.at(key), T.meshes, [](const std::string& n) { return n.rfind("street:", 0) == 0 || n.rfind("lampglow:", 0) == 0; }, cfg == "night" ? stN : stD, shown, cfg, nullptr);
+    g.compare(tile, cfg, T.meshes, [](const std::string& n) { return n.rfind("street:", 0) == 0 || n.rfind("lampglow:", 0) == 0; }, cfg == "night" ? stN : stD);
   }
   LAMP_NIGHT = 0;
   tg::report("night", stN);
@@ -86,5 +83,5 @@ int main(int argc, char** argv) { tsGround();
   LAMP_NIGHT = 0;
   std::printf("synthetic %d/%d\n", synOk, synOk + synBad);
   const bool ok = stN.tilesOk == stN.tiles && stD.tilesOk == stD.tiles && synBad == 0 && glowTiles > 0;
-  return ok ? 0 : 1;
+  return g.close() || !ok ? 1 : 0;
 }
