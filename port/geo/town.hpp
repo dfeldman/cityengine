@@ -1,9 +1,13 @@
 // town.hpp — PORT-ONLY: San Francisco's streets as busy as they are: how built-up a place is (the city's town-heat.json, see loadHeat), and what follows from it: traffic, people, taxis, paving instead of lawn on unmapped ground, and, in all the
 // city, cars parked at the kerb where a street has the room, lane lines, parking marks, stop lines, crosswalks at the lights. Paris: nothing here applies. GP_NOTOWN=1: all off, as before. Counts: GP_CENSUS=1, "who TOWN 60".
 #pragma once
+#include <atomic>
 #include <cmath>
 #include <cstdlib>
+#include <map>
+#include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <cstdio>
@@ -34,22 +38,30 @@ TUNE(double, WORD_GAP, 1.2); TUNE(double, WORD_H, 3.6); TUNE(double, WORD_W, 2.2
 TUNE(double, CENTRE_SMALL, 11.6);    // m of carriageway from which a residential street or a lane has the double yellow (nearly all are 9 m: none)
 TUNE(double, CENTRE_DOWN, 0.3);      // or this far downtown (heat)
 inline bool on() { static const bool v = std::getenv("GP_NOTOWN") == nullptr; return v; }
-// the heat table of the city open: rows of letters, a letter less '0' = tenths; none (Paris, a city without the file) = no heat
-inline std::vector<std::string> HEAT; inline int HX = 0, HZ = 0;
-inline int HD() { return (int)HEAT.size(); }
+/** a city's heat table: rows of letters, a letter less '0' = tenths. Read once, never changed or freed: other threads read it while a profile is loaded */
+struct Heat {
+  std::vector<std::string> rows; int x0 = 0, z0 = 0;
+  double at(int x, int z) const { const int i = z - z0, k = x - x0; return i < 0 || i >= (int)rows.size() || k < 0 || k >= (int)rows[(size_t)i].size() ? 0 : (rows[(size_t)i][(size_t)k] - '0') / 10.0; }
+};
+inline std::atomic<const Heat*> heatNow{nullptr};   // of the city whose profile was loaded last; null: none (Paris)
 /** post/town-heat.json, else post/places/town-heat.json (the copy the places step makes); a missing file = no table */
-inline void loadHeat(const std::string& root, const std::string& city) {
-  HEAT.clear(); HX = HZ = 0; std::string text;
-  if (!datafs::read(postfiles::path(root, city, "town-heat.json"), text) && !datafs::read(postfiles::folder(root, city) + "/places/town-heat.json", text)) return;
+inline const Heat* readHeat(const std::string& root, const std::string& city) {
+  std::string text;
+  if (!datafs::read(postfiles::path(root, city, "town-heat.json"), text) && !datafs::read(postfiles::folder(root, city) + "/places/town-heat.json", text)) return nullptr;
   try {
-    const Json j = Json::parse(text);
-    const Json* rows = j.find("rows");
-    if (!rows || rows->type != Json::Arr) return;
-    for (const Json& r : rows->a) HEAT.push_back(r.s);
-    HX = (int)j.find("x0")->n; HZ = (int)j.find("z0")->n;
-  } catch (const std::exception& e) { std::fprintf(stderr, "[town] town-heat.json does not parse: %s\n", e.what()); HEAT.clear(); HX = HZ = 0; }
+    const Json j = Json::parse(text); const Json *rows = j.find("rows"), *x0 = j.find("x0"), *z0 = j.find("z0");
+    if (!rows || rows->type != Json::Arr || !x0 || !z0) throw std::runtime_error("x0, z0 or rows missing");
+    auto h = std::make_unique<Heat>(); for (const Json& r : rows->a) h->rows.push_back(r.s);
+    h->x0 = (int)x0->n; h->z0 = (int)z0->n; return h.release();
+  } catch (const std::exception& e) { std::fprintf(stderr, "[town] town-heat.json of %s: %s\n", city.c_str(), e.what()); return nullptr; }
 }
-inline double cell(int x, int z) { const int i = z - HZ, k = x - HX; return i < 0 || i >= HD() || k < 0 || k >= (int)HEAT[i].size() ? 0 : (HEAT[i][k] - '0') / 10.0; }
+inline void loadHeat(const std::string& root, const std::string& city) {
+  static std::mutex m; static std::map<std::string, const Heat*> known; std::lock_guard<std::mutex> hold(m);
+  const std::string key = postfiles::folder(root, city); auto it = known.find(key);
+  if (it == known.end()) { const Heat* h = readHeat(root, city); if (!h) { heatNow = nullptr; return; } it = known.emplace(key, h).first; }   // (none: asked again next time, on the web a file may come late)
+  heatNow = it->second;
+}
+inline double cell(int x, int z) { const Heat* h = heatNow.load(std::memory_order_acquire); return h ? h->at(x, z) : 0; }
 /** floor area over ground here, smooth from tile to tile (the city's metres) */
 inline double built(double x, double z) { const double u = x / 200 - .5, v = z / 200 - .5; const int i = (int)std::floor(u), j = (int)std::floor(v); const double a = u - i, b = v - j;
   return (cell(i, j) * (1 - a) + cell(i + 1, j) * a) * (1 - b) + (cell(i, j + 1) * (1 - a) + cell(i + 1, j + 1) * a) * b; }
