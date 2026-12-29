@@ -634,6 +634,7 @@ for (const fit of [{ hx: 60, hz: 40, height: 40 }, { hx: 75, hz: 50, height: 40 
 for (const fit of [{ hx: 21, hz: 50, height: 30 }, { hx: 10, hz: 30, height: 30 }, { hx: 30, hz: 70, height: 30 }]) lm('madeleine', madeleine, fit)
 for (const fit of [{ hx: 100, hz: 24, height: 30 }, { hx: 60, hz: 10, height: 30 }, { hx: 130, hz: 40, height: 30 }]) lm('ferryBuilding', ferryBuilding, fit)
 lm('eiffelTowerFull', eiffelTowerFull)
+// the far stand-ins of the skyline
 lm('sutroTowerNear', sutroTowerNear)
 lm('sutroTowerNear', sutroTowerNear, { hx: 20, hz: 20, height: 298 })
 lm('sutroTower', sutroTower, { hx: 20, hz: 20, height: 298 })  // the skyline FAR level (skyline_port.cpp), its landmarks.ts:1272 bare fit

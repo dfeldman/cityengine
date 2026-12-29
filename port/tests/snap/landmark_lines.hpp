@@ -51,7 +51,7 @@ inline int builders(const char* list) {
       put(h, o);
       n += (long long)o.indices.size() / 3;
     }
-    std::printf("%s %lld %016llx\n", name.c_str(), n, (unsigned long long)h.h);
+    std::printf("%s %lld %016llx\n", name.c_str(), n, (unsigned long long)h.h), std::fflush(stdout);
   }
   return 0;
 }
