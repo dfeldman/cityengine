@@ -170,7 +170,7 @@ class Kitchen(unittest.TestCase):
         def read(name):
             with gzip.open(f"{to}/g/files/{name}", "rt") as f:
                 return f.read()
-        rows = {k: (int(size), n) for name in (head["all"], head["maps"]["x"]["paths"]) for size, n, k in (l.split(" ", 2) for l in read(name).splitlines())}
+        rows = {k: (int(size), n) for name in (head["all"], head["maps"]["x"]["paths"], head["maps"]["x"]["tiles"]) for size, n, k in (l.split(" ", 2) for l in read(name).splitlines())}
         self.assertEqual(sorted(rows), sorted(["port/build/shader.json", "public/fine.png", "public/notes/a.json", "public/notes/b.json", "public/wall.png", POST + "profile.json", POST + "words.json"]))
         self.assertEqual(read(rows["public/notes/b.json"][1]), '{"made in": "/x"}')
         self.assertEqual(head["maps"]["x"]["start"], [rows[k][1] for k in ("public/notes/a.json", "public/notes/b.json", POST + "profile.json", POST + "words.json")])

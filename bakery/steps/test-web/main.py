@@ -23,9 +23,11 @@ strange = [n for n in there if n.rsplit(".", 1)[1] not in head["headers"]]
 check("each kind of file has its type", not strange, few(strange))
 
 paths, faults = {}, []
-for where, name, want in [("all", head["all"], lists["all"]), *((m, o["paths"], lists["maps"][m]["files"]) for m, o in head["maps"].items())]:
-    rows = [l.split(" ", 2) for l in unpacked(name).decode().splitlines()]
-    faults += [where] if [r[2] for r in rows] != want else []
+for where, name, want in [("all", head["all"], lists["all"]), *((m, o, lists["maps"][m]["files"]) for m, o in head["maps"].items())]:
+    parts = [name] if isinstance(name, str) else [name["paths"], name["tiles"]]
+    rows = [l.split(" ", 2) for n in parts for l in unpacked(n).decode().splitlines()]
+    faults += [f"{where}: a path twice"] if len({r[2] for r in rows}) != len(rows) else []
+    faults += [where] if sorted(r[2] for r in rows) != sorted(want) else []
     paths.update({k: (int(size), n) for size, n, k in rows})
 check("the lists of paths hold what the declarations ask for, no more and no less", not faults and head["maps"].keys() == lists["maps"].keys(), few(faults))
 
@@ -48,7 +50,7 @@ with ThreadPoolExecutor(8) as pool:
     said = [x for x in pool.map(look, sorted(paths.items())) if x]
 bad = [f"{k}: {w}" for k, w in said if w != "cleaned"]
 check("behind each path lies the file that was given", not bad, f"{len(paths)} paths; {few(bad)}")
-unasked = there - {n for _, n in paths.values()} - {head["all"], *(o["paths"] for o in head["maps"].values())}
+unasked = there - {n for _, n in paths.values()} - {head["all"], *(o[k] for o in head["maps"].values() for k in ("paths", "tiles"))}
 check("no file is there that no path leads to", not unasked, few(sorted(unasked)))
 start = [f"{m}: {len(o['start'])}" for m, o in head["maps"].items()]
 late = [m for m, o in head["maps"].items() if o["start"] != [paths.get(k, (0, ""))[1] for k in lists["maps"][m]["start"]]]

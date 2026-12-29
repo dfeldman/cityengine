@@ -114,7 +114,7 @@ The recipe `packs` has no `data`, so it is no map and `bake all` leaves it out; 
 | `packs/<id>-<hash>.files.json` | the hash of each entry |
 | `packs/index.json` | `{"format": 1, "packs": [{"id", "version", "file", "url", "bytes", "sha256", "requires", ...}]}`: from the old id to the new name. `url` is the same as `file`: what the game reads today |
 | `g/files/<hash>.<ending>` | a web file as it is sent, texts and tables packed with gzip |
-| `g/manifest.json` | `all` and `maps.<map>.paths`: files of lines `size name path`; `maps.<map>.start`: names to fetch at once; `headers`: type and encoding by ending |
+| `g/manifest.json` | `all` and `maps.<map>.paths`: files of lines `size name path`; `maps.<map>.tiles`: the same for its tiles, needed only while riding; `maps.<map>.start`: names to fetch at once; `headers`: type and encoding by ending |
 
 `publish` writes the named files first, never over one that is there (another content under a name stops it before it writes anything), then the two heads, `index.json` and `manifest.json`, each in one move. It deletes nothing, and keeps each head also as `index-<hash>.json`: the way back is `publish` of the older bake. `FOLDER.tsv` says how to send each file, as `web-upload.sh` reads it. An upload must keep that order: named files with `rclone copy --immutable`, then `rclone check`, then the heads with `--ignore-times`.
 

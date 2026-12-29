@@ -1,9 +1,10 @@
-import hashlib, importlib, os
+import hashlib, importlib, os, re
 from concurrent.futures import ThreadPoolExecutor
 import job
 
 FORMAT = 1
 LETTERS = 16   # of the hash, in a name
+TILE = re.compile(r"/v3/-?\d+_-?\d+\.json$")   # listed apart: a page needs that list only when it rides
 web = importlib.import_module("web-pack")
 out, lists = job._job["out"], job.read("lists", "web.json")
 
@@ -61,4 +62,5 @@ job.write("manifest.json", {
     "format": FORMAT,
     "headers": {e: [web.TYPES.get(e, "application/octet-stream"), "gzip" if e in web.PACKED else ""] for e in sorted({n.rsplit(".", 1)[1] for n in contents} | {"txt"})},
     "all": paths(lists["all"]),
-    "maps": {m: {"paths": paths(o["files"]), "start": [known[k][1] for k in o["start"]]} for m, o in lists["maps"].items()}})
+    "maps": {m: {"paths": paths([k for k in o["files"] if not TILE.search(k)]), "tiles": paths([k for k in o["files"] if TILE.search(k)]),
+                 "start": [known[k][1] for k in o["start"]]} for m, o in lists["maps"].items()}})
