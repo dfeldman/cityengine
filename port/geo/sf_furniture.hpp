@@ -399,7 +399,7 @@ inline void parisLight(MeshBuilder& o) {
 /** a junction's arms share `walk`, so its lights share a colour */
 inline bool yellowAt(double half, double reach) { return ((int)std::lround((reach - half * 1.1) * 20)) % 3 == 0; }
 }  // namespace sgf
-inline const Model finePostM{"finePost", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::BLACK)) return; sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::YELLOW)) return; sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { if (fine::mark(o, fine::SIGNAL_PARIS)) return; sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
+inline const Model finePostM{"finePost", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::BLACK)) return; sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::YELLOW)) return; sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { if (fine::mark(o, fine::SIGNAL_SLIM)) return; sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
 
 // signal-models.ts:236 — The signal model for a region's style on an arm, and where its lamps are. null: nullopt.
 struct SignalFor { const Model* model; std::vector<Lamp> lamps; };

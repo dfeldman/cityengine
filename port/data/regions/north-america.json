@@ -8,5 +8,7 @@
   "signals": "mastArm",
   "streetSigns": "blade",
   "awnings": 0.35,
-  "pointFurniture": {"american": true}
+  "furnitureSet": {
+    "tramStop": "ad-shelter", "postbox": "blue-legs", "billboard": "on-posts", "stopSigns": true
+  }
 }

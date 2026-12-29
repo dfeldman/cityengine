@@ -16,14 +16,13 @@ names geo/boat_fleet3.hpp 4
 names geo/bore_cut.hpp 2
 names geo/bridge_structures.hpp 2
 names geo/buildings.hpp 6
-names geo/cafe_guests.hpp 1
 names geo/carkit/body.hpp 1
 names geo/carkit/spec.hpp 2
 names geo/cemeteries.hpp 5
 names geo/city_bridges.hpp 12
 names geo/city_buildings.hpp 1
-names geo/city_clutter.hpp 20
-names geo/city_furniture.hpp 10
+names geo/city_clutter.hpp 4
+names geo/city_furniture.hpp 3
 names geo/city_ground.hpp 4
 names geo/city_helpers.hpp 2
 names geo/city_retaining.hpp 4
@@ -43,10 +42,9 @@ names geo/flower_gardens.hpp 5
 names geo/foot_bridges.hpp 9
 names geo/front_fences.hpp 6
 names geo/front_styles.hpp 2
-names geo/furniture_fine.hpp 3
+names geo/furniture_fine.hpp 1
 names geo/furniture_fine2.hpp 2
 names geo/furniture_fine3.hpp 7
-names geo/furniture_marks.hpp 2
 names geo/gallery_rows.hpp 2
 names geo/game/deliveries.hpp 15
 names geo/game/free_glue.hpp 2
@@ -59,7 +57,7 @@ names geo/guimard_sites.hpp 19
 names geo/hand_looks.hpp 5
 names geo/home_windows.hpp 5
 names geo/kerb_fine.hpp 4
-names geo/kerb_life.hpp 15
+names geo/kerb_life.hpp 13
 names geo/kiosk_spots.hpp 5
 names geo/marin_houses.hpp 2
 names geo/marin_trees.hpp 2
@@ -67,7 +65,6 @@ names geo/murals.hpp 2
 names geo/night_lights.hpp 4
 names geo/pot_places.hpp 13
 names geo/pots.hpp 10
-names geo/profile/furniture.hpp 2
 names geo/profile/legacy.hpp 2
 names geo/props.hpp 4
 names geo/quickmarks.hpp 10
@@ -81,7 +78,7 @@ names geo/river_traffic.hpp 17
 names geo/rock_places.hpp 2
 names geo/room_slots.hpp 7
 names geo/setts.hpp 4
-names geo/sf_furniture.hpp 3
+names geo/sf_furniture.hpp 2
 names geo/shop_goods.hpp 2
 names geo/shop_interiors.hpp 18
 names geo/shop_room_look.hpp 3
@@ -89,8 +86,7 @@ names geo/shop_rooms.hpp 3
 names geo/sound_scene.hpp 1
 names geo/statues.hpp 1
 names geo/street_entertainers.hpp 31
-names geo/street_extras.hpp 8
-names geo/street_small.hpp 2
+names geo/street_extras.hpp 7
 names geo/tile_full.hpp 3
 names geo/veg/trees.hpp 1
 names geo/waterfowl.hpp 4
@@ -108,7 +104,6 @@ names godot/src/city_port.cpp 4
 names godot/src/city_port.h 1
 names godot/src/extras_port.cpp 1
 names godot/src/ferris_port.cpp 1
-names godot/src/furniture_port.cpp 2
 names godot/src/goods_port.cpp 3
 names godot/src/ground_port.h 11
 names godot/src/landmarks_port.cpp 1

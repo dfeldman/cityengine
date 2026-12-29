@@ -32,7 +32,13 @@
   "streetSigns": "none",
   "roadSigns": null,
   "awnings": 0.2,
-  "pointFurniture": {"metro": "generic", "fountain": "tap", "kiosk": "plain", "bikeColour": "#3f464d"},
+  "furnitureSet": {
+    "metro": "plain", "busStop": "", "tramStop": "", "fountain": "tap", "kiosk": "plain", "column": "morris", "postbox": "",
+    "billboard": "", "callBox": "", "callBoxFill": 0, "bikeShare": "docks", "bikeColour": "#3f464d", "street": "",
+    "market": "tents", "stopSigns": false, "bikeParking": false, "motoParking": false, "kioskByMetro": false, "bench": "slats",
+    "benchEvery": 14, "squareBenches": false, "cornerBarrier": "", "paradeStreet": "", "wallLamp": "lantern",
+    "treePit": "open-bed", "cabinet": "single", "cabinetKerb": 0.62, "wildPosters": 0
+  },
   "landmarkPlate": {"fill": "#3b2f27", "text": "#e6d9b8"},
   "elevatedRailColour": "#3a3d40",
   "centreLine": "white",

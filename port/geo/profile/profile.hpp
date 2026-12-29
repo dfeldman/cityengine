@@ -14,6 +14,7 @@
 #include "datafs.hpp"
 #include "buildings.hpp"
 #include "furniture.hpp"
+#include "furniture_set.hpp"
 #include "ground.hpp"
 #include "light.hpp"
 #include "locale.hpp"
@@ -44,7 +45,7 @@ struct Profile {
   profile::Roads roads;
   profile::Signs signs;
   profile::Furniture furniture;
-  profile::PointFurniture pointFurniture;
+  profile::FurnitureSet furnitureSet;
   profile::Water water;
   profile::Ground ground;
   profile::Buildings buildings;
@@ -75,7 +76,7 @@ inline Profile parse(const Json& j) {
   parse(p.roads, j);
   parse(p.signs, j);
   parse(p.furniture, j);
-  parse(p.pointFurniture, j);
+  parse(p.furnitureSet, j);
   parse(p.water, j);
   parse(p.ground, j);
   parse(p.buildings, j);

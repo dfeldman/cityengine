@@ -134,7 +134,7 @@ inline void clockFace(MeshBuilder& out, double x, double y, double z, double nx,
 
 // ---------------------------------------------------------------- station-panels.ts
 namespace sp {
-TUNE(double, EVERY_PARIS, 2); TUNE(double, EVERY_SF, 2);                                   // :20
+TUNE(double, EVERY, 2);                                   // :20
 TUNE(double, HW, 0.6); TUNE(double, HH, 0.88); TUNE(double, Y, 1.5); TUNE(double, BORDER, 0.06); TUNE(double, DEPTH, 0.07); TUNE(double, PARIS_Z, -2.45); TUNE(double, BART_Z, -7.0);  // :22
 TUNE(bool, TRAM_ON, true);                                                    // TRAM_SHELTER (:66)
 TUNE(double, REACH, 9); TUNE(double, PARALLEL, 0.9); TUNE(double, CLEAR, 2.4); TUNE(double, FAR, 9); TUNE(double, STEP, 0.5); TUNE(double, HALF, 1.9); TUNE(double, KERB, 0.3); TUNE(double, TRACK, 2.0); TUNE(double, APART, 10);
@@ -597,7 +597,7 @@ inline StreetModel parisStreetModel(const std::string& kind, double seed) {
 
 // ---------------------------------------------------------------- wild-posting.ts
 namespace wp {
-TUNE(double, RATE, 0.035); TUNE(double, RATE_BLANK, 0.12); TUNE(double, SF_BOOST, 2.5); TUNE(double, MIN_WALL, 6); TUNE(double, MARGIN, 0.22);
+TUNE(double, RATE, 0.035); TUNE(double, RATE_BLANK, 0.12); TUNE(double, MIN_WALL, 6); TUNE(double, MARGIN, 0.22);
 TUNE(double, BILL_HW, 0.3); TUNE(double, BILL_HH, 0.44); TUNE(double, BILL_Y, 1.45); TUNE(double, FLYER_HW, 0.108); TUNE(double, FLYER_HH, 0.14); TUNE(double, FLYER_Y0, 1.05); TUNE(double, FLYER_Y1, 1.7); TUNE(double, FLYER_SPREAD, 1.4);
 TUNE(double, LIFT, 0.03); TUNE(double, LAYER, 0.005); TUNE(double, TILT, 0.16); TUNE(double, ROW_TILT, 0.025); TUNE(double, JITTER, 0.025); TUNE(double, OVERLAP, 0.04);
 TUNE(int, VARIANTS, 12);

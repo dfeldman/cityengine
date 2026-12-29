@@ -67,17 +67,12 @@
   "awnings": 0.9,
   "viaduct": "paris",
   "brickStreets": {"names": [], "share": 0.08, "colour": [0.5, 0.37, 0.33]},
-  "pointFurniture": {
-    "metro": "guimard",
-    "fountain": "wallace",
-    "kiosk": "paris",
-    "kioskByMetro": true,
-    "bikeColour": "#4d5a60",
-    "busStop": "paris",
-    "bikeShare": "velib",
-    "bikeParking": true,
-    "motoParking": true,
-    "parisStreet": true
+  "furnitureSet": {
+    "metro": "guimard", "busStop": "glass-shelter", "tramStop": "glass-shelter", "fountain": "wallace", "kiosk": "green-dome",
+    "postbox": "yellow-post", "billboard": "landscape-panel", "bikeShare": "bollard-row", "bikeColour": "#4d5a60",
+    "street": "boulevard", "market": "trestles", "bikeParking": true, "motoParking": true, "kioskByMetro": true,
+    "bench": "twin-seat", "benchEvery": 10, "squareBenches": true, "cornerBarrier": "cross-rail", "wallLamp": "swan-neck",
+    "treePit": "cast-grille", "cabinet": "double", "cabinetKerb": 0.85, "wildPosters": 1
   },
   "landmarkPlate": {"fill": "#e9e0cc", "text": "#2a2622"},
   "signals": "paris",

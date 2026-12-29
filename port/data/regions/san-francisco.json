@@ -49,7 +49,10 @@
     ]
   },
   "furniture": {"clutter": true},
-  "pointFurniture": {"metro": "bart", "busStop": "muni", "callBox": "sf", "callBoxFill": 0.25},
+  "furnitureSet": {
+    "metro": "sunken-stair", "busStop": "banded-pole", "kiosk": "green-round", "column": "green-round",
+    "callBox": "gamewell-box", "callBoxFill": 0.25, "paradeStreet": "Market Street", "wildPosters": 2.5
+  },
   "defaultLevels": {"residential": 3, "commercial": 4, "house": 2, "industrial": 2},
   "levelInference": {"radius": 40, "percentile": 0.4, "maxLevels": 6, "types": {"apartments": 4}},
   "hydrantPaint": {"body": "#e8e6df", "tops": [["#2f5fa8", 4], ["#c0392b", 3], ["#1e1e1e", 1.5], ["#e0b62a", 1.5]]},

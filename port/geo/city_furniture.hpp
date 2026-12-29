@@ -6,6 +6,7 @@
 #include "greens.hpp"
 #include "tune.hpp"
 #include "carriageways.hpp"
+#include "furniture_catalog.hpp"
 #include "lamp_glow.hpp"
 #include "city_state.hpp"
 #include "models.hpp"
@@ -147,7 +148,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   if (glowWanted() || LAMP_PLACES) LAMP_SINK[&furniture] = {};  // city.ts:4918 `if (glowWanted()) LAMP_SINK.set(furniture, [])` (lamp_glow.hpp; NIGHT is 0 unless the caller sets LAMP_NIGHT)
   const Profile& P = *c.profile;
   const profile::Furniture& RF = P.furniture;
-  const profile::PointFurniture& PF = P.pointFurniture;
+  const profile::FurnitureSet& PF = P.furnitureSet;
   const double ktx = T.tx, ktz = T.tz;
   const bool offFurniture = c.off.count("furniture") > 0;
   for (const PackedEdge* e : T.aroundEdges) if (!c.raisedIds.has(e->id)) F.kerbEdges.push_back(*e);
@@ -242,7 +243,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
     return false;
   };
   // the lamp/bench loop (5041)
-  const bool parisSeats = profile::isParisLook(P);
+  const Model* const seat = furniture_catalog::find("bench", PF.bench);
   const bool sfLights = RF.clutter;
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
@@ -255,7 +256,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
     const double off = rule && rule->inset ? e.width / 2 + *rule->inset : rule && rule->at == "kerb" ? e.width / 2 + 0.45 : e.width / 2 + walk * 0.55;
     double plen = 0;
     for (size_t i = 1; i < pts.size(); i++) plen += jsHypot({pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z});
-    const bool market = PF.american && e.name && *e.name == "Market Street";
+    const bool market = !PF.paradeStreet.empty() && e.name && *e.name == PF.paradeStreet;
     const bool poled = sfLights && onSurface(e) && streetHasPoles(e, plen) && !(rule && rule->noPoles);
     const Model& sfLight = e.width >= SF_ARTERIAL_WIDTH ? sfSteelLightM : sfConcreteLightM;
     double acc = 8 + jsMod(e.id, 11);
@@ -273,8 +274,8 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
         if (!isle && (skippedIf(kerbside.whyNoFurniture(px, pz, market ? 7 : 4)) || (!rule && insideTwin(e, pts, px, pz)))) {
           acc += rule ? rule->pitch : market ? 15 : 22 + jsMod(e.id + n, 9); n++; continue;
         }
-        if (jsMod(e.id + n, parisSeats ? 10 : 14) == 0 && walk >= 2.5) {
-          if (RF.benches && !nearStairMouth(px, pz)) { const double h = std::atan2(dz * side, -dx * side); placeModel(furniture, parisSeats ? parisBenchM : benchM, px, 0.15, pz, h); F.benches.push_back({parisSeats ? "parisBench" : "bench", px, pz, h}); }   // people
+        if (jsMod(e.id + n, PF.benchEvery) == 0 && walk >= 2.5) {
+          if (RF.benches && seat && !nearStairMouth(px, pz)) { const double h = std::atan2(dz * side, -dx * side); placeModel(furniture, *seat, px, 0.15, pz, h); F.benches.push_back({seat->name, px, pz, h}); }   // people
         } else if (rule && (RF.lampPosts || RF.boulevardLamps) && !nearStairMouth(px, pz)) {
           placeModel(furniture, *rule->model, px, 0.15, pz, heading);
           const double ox = pts[i - 1].x + dx * t + (dz / seg) * off * side, oz = pts[i - 1].z + dz * t - (dx / seg) * off * side;
@@ -312,14 +313,14 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   // tree pits (5142)
   const auto PIT_Y = [] { return fine::collecting ? 0.15 + PIT_LIFT : 0.15; };   // (port: the drawn pavement may stand a few cm off)
   if (!offFurniture) {
-    const bool paris = PF.parisStreet; const auto* pl = c.plantingsIn.find(T.k);
+    const bool cast = PF.treePit == "cast-grille"; const auto* pl = c.plantingsIn.find(T.k);
     if (pl) for (size_t i = 0; i + 4 < pl->size(); i += 5) {
       if (fine::collecting && !plantOld() ? (toInt32((*pl)[i + 4]) & 1) != 0 : (*pl)[i + 4] != 0) continue;   // (port) the number is park + 2 * form (tile.hpp): `!= 0` refused every street tree whose species is known
       const double x = (*pl)[i], z = (*pl)[i + 1]; bool inRoad = false;
       if (!kerbside.onPavement(x, z)) {   // (port) a boulevard's planes stand behind the mapped 1.8 m: a bed or grille there too, unless the tree is on grass
         static const bool wide = std::getenv("GP_NOGREENS") == nullptr; bool ok = false; if (!wide || !fine::collecting) continue;
         if (!plantOld()) { ok = !kerbside.inside(x, z, 0.0); }   // every tree beside the roads; none in a road
-        else if (!paris || kerbside.inside(x, z, 0.9)) continue;
+        else if (!cast || kerbside.inside(x, z, 0.9)) continue;
         if (plantOld()) {
         for (const CwNear& n : kerbside.near(x, z)) if (n.s->walk >= 1.2 && n.d <= n.s->half + n.s->walk + BED_REACH) ok = true;
         if (const auto* l = c.areasIn.find(T.k); ok && l) for (const auto& a : *l) if ((a.kind == "grass" || (a.kind == "park" && (plantOld() || !kerbside.onPaving(x, z, BED_PARK))) || a.kind == "wood" || a.kind == "garden" || a.kind == "sand") && pointInFlatRing(a.ring, x, z)) { ok = false; break; }
@@ -327,17 +328,17 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
         if (!ok) continue; }
       const double h = (double)((uint32_t)imul(toInt32(jsRound(x * 7 + z * 13)) ^ toInt32(0x9e3779b9), 0x85ebca6b) % 1000) / 1000;
       // (port) a third have the cast grille, some with its guard; the rest an open bed, planted here and there. San Francisco has beds only
-      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; static const bool old = std::getenv("GP_NOGREENS") != nullptr; const bool grille = paris && h < 0.40 && !inRoad;
+      const double h2 = (double)((uint32_t)imul(toInt32(jsRound(x * 31 + z * 5)), 0x85ebca6b) % 1000) / 1000; static const bool old = std::getenv("GP_NOGREENS") != nullptr; const bool grille = cast && h < 0.40 && !inRoad;
       // the iron corset only round a young tree (under 9 m): a grown plane's trunk is thicker than it
-      if (grille || old || !fine::collecting) { if (paris) placeModel(furniture, treePit(old || !fine::collecting ? h < 0.33 : h < 0.32 && (*pl)[i + 2] < 9.0), x, PIT_Y(), z, c.streetBearing(x, z)); continue; }
+      if (grille || old || !fine::collecting) { if (cast) placeModel(furniture, treePit(old || !fine::collecting ? h < 0.33 : h < 0.32 && (*pl)[i + 2] < 9.0), x, PIT_Y(), z, c.streetBearing(x, z)); continue; }
       placeClosure(furniture, "treeBed", [=](MeshBuilder& o) {
-        fine::mark(o, inRoad ? (paris ? fine::BED_SETTS : fine::BED_BRICK) : paris ? (h < 0.75 ? fine::BED_STEEL : fine::BED_SETTS) : h < 0.65 ? fine::BED_BRICK : fine::BED_STEEL); const int n = h2 < 0.34 ? 5 + (int)(h2 * 20) : (int)(h2 * 3.4);
+        fine::mark(o, inRoad ? (cast ? fine::BED_SETTS : fine::BED_BRICK) : cast ? (h < 0.75 ? fine::BED_STEEL : fine::BED_SETTS) : h < 0.65 ? fine::BED_BRICK : fine::BED_STEEL); const int n = h2 < 0.34 ? 5 + (int)(h2 * 20) : (int)(h2 * 3.4);
         for (int k = 0; k < n; k++) { const double a = h * 40 + k * 2.4, d = 0.34 + 0.16 * std::fmod(h2 * 7 + k * 0.37, 1.0), q = std::fmod(h * 13 + k * 0.61, 1.0); const int g = h2 < 0.34 ? (const int[]){greens::PERIWINKLE, greens::FERN_B, greens::SHRUB_C, greens::PERIWINKLE_B, greens::GAZANIA}[(k + (int)(h * 50)) % 5] : (const int[]){greens::WEED, greens::DANDELION, greens::SORREL, greens::WEED_B}[(int)(q * 3.99)]; const double s = g == greens::FERN_B ? 0.6 : g == greens::GAZANIA ? 2.0 : g == greens::SHRUB_C ? 0.8 : 1.3; greens::put(o, g, std::cos(a) * d, 0.035, std::sin(a) * d, a * 3, s * (0.8 + 0.5 * q), s * (0.8 + 0.5 * q)); }
       }, x, inRoad ? BED_ROAD_Y : PIT_Y(), z, c.streetBearing(x, z));
     }
   }
   // the squares' benches (5156)
-  if (PF.parisStreet && !offFurniture && c.proj) {
+  if (PF.squareBenches && !offFurniture && c.proj) {
     std::vector<std::vector<P2>> houses;
     if (const auto* bl = c.buildingsIn.find(T.k)) for (const PackedBuilding& b : *bl) { std::vector<P2> r; for (const XZ& p : unpackPoints(b.ring)) r.push_back({p.x, p.z}); houses.push_back(std::move(r)); }
     static const std::vector<double> none;
@@ -398,9 +399,9 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
     }
   }
   // fire alarm boxes OSM has not mapped (5225)
-  const double fill = PF.callBox.empty() ? 0 : PF.callBoxFill;
+  const double fill = furniture_catalog::find("callBox", PF.callBox) ? PF.callBoxFill : 0;
   if (fill > 0) {
-    const Model& boxModel = PF.callBox == "nyc" ? nycFireAlarmBoxM : sfFireAlarmBoxM;
+    const Model& boxModel = *furniture_catalog::find("callBox", PF.callBox);
     const Carriageways roads(F.kerbEdges);
     std::vector<XZ> mapped;
     for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
@@ -456,7 +457,7 @@ inline void furnitureS13(City& c, TileBuild& T, FurnitureOut& F) {
   const Carriageways& signalKerb = *F.signalKerb;
   const auto lights = c.lightsIn(T.k);
   std::set<double> lit(lights.items.begin(), lights.items.end());
-  if (P.furniture.bollards && profile::isParisLook(P)) {
+  if (const Model* const barrier = furniture_catalog::find("cornerBarrier", P.furnitureSet.cornerBarrier)) {
     for (double id : T.pads) {
       const Junction* n = c.nodes.find(id);
       if (!n) continue;
@@ -469,7 +470,7 @@ inline void furnitureS13(City& c, TileBuild& T, FurnitureOut& F) {
           const double s0 = n->radius + 4.8 + i * 1.27;
           const double px = n->at.x + a->ux * s0 - a->uz * kerb, pz = n->at.z + a->uz * s0 + a->ux * kerb;
           if (signalKerb.whyNoFurniture(px, pz, 0.6) != nullptr) break;
-          placeModel(furniture, parisBarrierM, px, 0.15, pz, std::atan2(a->ux, a->uz));
+          placeModel(furniture, *barrier, px, 0.15, pz, std::atan2(a->ux, a->uz));
         }
       }
     }

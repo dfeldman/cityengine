@@ -47,12 +47,6 @@
   "streetSigns": "none",
   "roadSigns": null,
   "awnings": 0.2,
-  "pointFurniture": {
-   "metro": "generic",
-   "fountain": "tap",
-   "kiosk": "plain",
-   "bikeColour": "#3f464d"
-  },
   "landmarkPlate": {
    "fill": "#3b2f27",
    "text": "#e6d9b8"
@@ -76,6 +70,12 @@
    "fogDensity": 0.0032
   },
   "units": "metric",
+  "pointFurniture": {
+   "metro": "generic",
+   "fountain": "tap",
+   "kiosk": "plain",
+   "bikeColour": "#3f464d"
+  },
   "shopNames": "en"
  },
  "chicago": {
@@ -97,19 +97,21 @@
    "parking": true
   },
   "awnings": 0.35,
-  "pointFurniture": {
-   "metro": "cta",
-   "bikeColour": "#3aa0d8",
-   "american": true,
-   "busStop": "plain"
-  },
   "elevatedRailColour": "#1c2621",
   "centreLine": "doubleYellow",
   "hydrants": true,
   "streetWidth": "carriageway",
   "signals": "mastArm",
   "units": "imperial",
-  "timeZone": "America/Chicago"
+  "timeZone": "America/Chicago",
+  "pointFurniture": {
+   "metro": "cta",
+   "fountain": "tap",
+   "kiosk": "plain",
+   "bikeColour": "#3aa0d8",
+   "busStop": "plain",
+   "american": true
+  }
  },
  "new-york": {
   "crossings": "continental",
@@ -125,20 +127,22 @@
    "parking": true
   },
   "awnings": 0.35,
-  "pointFurniture": {
-   "metro": "nyc",
-   "bikeColour": "#1f6fb8",
-   "american": true,
-   "busStop": "plain",
-   "callBox": "nyc",
-   "callBoxFill": 0.4
-  },
   "centreLine": "doubleYellow",
   "hydrants": true,
   "streetWidth": "carriageway",
   "signals": "mastArm",
   "units": "imperial",
-  "timeZone": "America/New_York"
+  "timeZone": "America/New_York",
+  "pointFurniture": {
+   "metro": "nyc",
+   "fountain": "tap",
+   "kiosk": "plain",
+   "bikeColour": "#1f6fb8",
+   "busStop": "plain",
+   "callBox": "nyc",
+   "callBoxFill": 0.4,
+   "american": true
+  }
  },
  "paris": {
   "timeZone": "Europe/Paris",
@@ -399,17 +403,6 @@
    "parking": true
   },
   "awnings": 0.9,
-  "pointFurniture": {
-   "metro": "guimard",
-   "fountain": "wallace",
-   "kiosk": "paris",
-   "bikeColour": "#4d5a60",
-   "busStop": "paris",
-   "bikeShare": "velib",
-   "bikeParking": true,
-   "motoParking": true,
-   "parisStreet": true
-  },
   "landmarkPlate": {
    "fill": "#e9e0cc",
    "text": "#2a2622"
@@ -5242,7 +5235,18 @@
    "Quai Panhard et Levassor",
    "Quai de la Gare"
   ],
-  "riverLevel": 26.9
+  "riverLevel": 26.9,
+  "pointFurniture": {
+   "metro": "guimard",
+   "fountain": "wallace",
+   "kiosk": "paris",
+   "bikeColour": "#4d5a60",
+   "busStop": "paris",
+   "bikeParking": true,
+   "motoParking": true,
+   "bikeShare": "velib",
+   "parisStreet": true
+  }
  },
  "san-francisco": {
   "timeZone": "America/Los_Angeles",
@@ -5537,13 +5541,6 @@
    "parking": false
   },
   "awnings": 0.35,
-  "pointFurniture": {
-   "metro": "bart",
-   "american": true,
-   "busStop": "muni",
-   "callBox": "sf",
-   "callBoxFill": 0.25
-  },
   "centreLine": "doubleYellow",
   "hydrants": true,
   "streetWidth": "carriageway",
@@ -6729,6 +6726,16 @@
     "lon": -122.4326,
     "radius": 1300
    }
-  ]
+  ],
+  "pointFurniture": {
+   "metro": "bart",
+   "fountain": "tap",
+   "kiosk": "plain",
+   "bikeColour": "#3f464d",
+   "busStop": "muni",
+   "callBox": "sf",
+   "callBoxFill": 0.25,
+   "american": true
+  }
  }
 }

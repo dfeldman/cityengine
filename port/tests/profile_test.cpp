@@ -1,6 +1,7 @@
 // The city profile (geo/profile/): the defaults in the structs are those of data/regions/default.json, unknown fields do no harm,
 // a city without a file is drawn as the default region, and both cities say what the game relies on.
 //   profile_test        (from the repository root, after port/tools/postbake.py all city_profile)
+#include <tuple>
 #include <cstdio>
 #include <fstream>
 #include <sstream>
@@ -18,8 +19,14 @@ static void defaults() {
   expect(a.signs.streets == b.signs.streets && a.signs.road.has_value() == b.signs.road.has_value() && a.signs.plateFill == b.signs.plateFill && a.signs.plateText == b.signs.plateText, "default signs");
   const auto &f = a.furniture, &g = b.furniture;
   expect(f.lampPosts == g.lampPosts && f.boulevardLamps == g.boulevardLamps && f.wallLamps == g.wallLamps && f.benches == g.benches && f.terraces == g.terraces && f.clutter == g.clutter && f.hydrants == g.hydrants && f.bollards.has_value() == g.bollards.has_value(), "default furniture");
-  const auto &p = a.pointFurniture, &q = b.pointFurniture;
-  expect(p.metro == q.metro && p.fountain == q.fountain && p.kiosk == q.kiosk && p.bikeColour == q.bikeColour && p.busStop == q.busStop && p.callBox == q.callBox && p.bikeShare == q.bikeShare, "default point furniture");
+  const auto kinds = [](const profile::FurnitureSet& s) {
+    return std::tie(s.metro, s.busStop, s.tramStop, s.fountain, s.kiosk, s.column, s.postbox, s.billboard, s.callBox, s.bikeShare, s.bikeColour,
+                    s.street, s.market, s.bench, s.cornerBarrier, s.paradeStreet, s.wallLamp, s.treePit, s.cabinet);
+  };
+  const auto rates = [](const profile::FurnitureSet& s) {
+    return std::tie(s.callBoxFill, s.stopSigns, s.bikeParking, s.motoParking, s.kioskByMetro, s.benchEvery, s.squareBenches, s.cabinetKerb, s.wildPosters);
+  };
+  expect(kinds(a.furnitureSet) == kinds(b.furnitureSet) && rates(a.furnitureSet) == rates(b.furnitureSet), "default furniture set");
   expect(a.traffic.side == 1 && b.traffic.side == 1, "default driving side");
   expect(a.traffic.density == b.traffic.density && a.traffic.parked == b.traffic.parked && a.people.warmShare == b.people.warmShare, "default densities and warm clothes");
   expect(a.water.riverDrop == b.water.riverDrop && a.water.lowerQuays == b.water.lowerQuays, "default water");
@@ -59,7 +66,7 @@ static void cities() {
   const ProfilePtr paris = profile::load(".", "paris-centre"), again = profile::load(".", "paris-centre");
   expect(paris == again, "the file is read once");
   expect(profile::isParisLook(*paris) && paris->traits.quays && paris->traits.haussmann && paris->locale.language == "fr" && !paris->locale.imperial, "Paris: head and traits");
-  expect(paris->pointFurniture.metro == "guimard" && paris->pointFurniture.kioskByMetro && paris->furniture.terraces && paris->water.lowerQuays.size() > 5, "Paris: furniture and quays");
+  expect(paris->furnitureSet.metro == "guimard" && paris->furnitureSet.kioskByMetro && paris->furniture.terraces && paris->water.lowerQuays.size() > 5, "Paris: furniture and quays");
   expect(!paris->ground.tweaks.empty() && !paris->ground.modelWalks.empty() && paris->buildings.historic == "marais" && paris->buildings.palettes.count("parismodern"), "Paris: ground and houses");
   const ProfilePtr sf = profile::load(".", "san-francisco");
   expect(profile::isSanFranciscoLook(*sf) && sf->traits.seaWall && !sf->traits.quays && sf->modules.has("golf") && !sf->modules.has("chess"), "San Francisco: head, traits, modules");

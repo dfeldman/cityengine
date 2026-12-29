@@ -1,4 +1,4 @@
-// profile/furniture.hpp — what stands on the pavement: rows along the kerb (furniture), single things from the map (pointFurniture), hydrants.
+// profile/furniture.hpp — what stands on the pavement: rows along the kerb (furniture) and hydrants; what each thing looks like: furniture_set.hpp.
 #pragma once
 #include "read.hpp"
 
@@ -25,16 +25,6 @@ struct Furniture {
   std::optional<HydrantPaint> hydrantPaint;
 };
 
-/** the style of each thing the map marks as a point; "" = not drawn */
-struct PointFurniture {
-  std::string metro = "generic", fountain = "tap", kiosk = "plain", busStop, callBox, bikeShare;
-  std::string bikeColour = "#3f464d";
-  double callBoxFill = 0;                  // share of corners given a box the map does not know
-  bool bikeParking = false, motoParking = false;
-  bool kioskByMetro = false;               // a newsstand by every station
-  bool american = false, parisStreet = false;   // the two whole sets
-};
-
 inline void parse(Furniture& f, const Json& j) {
   const Json& o = j["furniture"];
   take(o, "lampPosts", f.lampPosts); take(o, "boulevardLamps", f.boulevardLamps); take(o, "wallLamps", f.wallLamps);
@@ -51,15 +41,6 @@ inline void parse(Furniture& f, const Json& j) {
     for (const Json& t : p["tops"].a) if (t.a.size() == 2) got.tops.push_back({t.a[0].s, t.a[1].n});
     f.hydrantPaint = got;
   }
-}
-
-inline void parse(PointFurniture& f, const Json& j) {
-  const Json& o = j["pointFurniture"];
-  take(o, "metro", f.metro); take(o, "fountain", f.fountain); take(o, "kiosk", f.kiosk);
-  take(o, "busStop", f.busStop); take(o, "callBox", f.callBox); take(o, "bikeShare", f.bikeShare);
-  take(o, "bikeColour", f.bikeColour); take(o, "callBoxFill", f.callBoxFill);
-  take(o, "bikeParking", f.bikeParking); take(o, "motoParking", f.motoParking); take(o, "kioskByMetro", f.kioskByMetro);
-  take(o, "american", f.american); take(o, "parisStreet", f.parisStreet);
 }
 
 }  // namespace profile

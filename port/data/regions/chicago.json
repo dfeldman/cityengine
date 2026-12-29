@@ -3,7 +3,9 @@
   "facade": {"historic": "brick"},
   "defaultLevels": {"residential": 6, "commercial": 10, "house": 2, "industrial": 3},
   "levelInference": {"radius": 80, "percentile": 0.25, "maxLevels": 14},
-  "pointFurniture": {"busStop": "plain", "metro": "cta", "bikeColour": "#3aa0d8"},
+  "furnitureSet": {
+    "metro": "station-house", "busStop": "plain-pole", "bikeColour": "#3aa0d8"
+  },
   "elevatedRailColour": "#1c2621",
   "_note": "The Loop: towers stand beside three-storey survivors, and the towers are the ones mappers tag. The median of the tagged neighbours would make every untagged walk-up a skyscraper, so the lower quartile is asked, and capped. The rest of the Chicago profile is item G.",
   "timeZone": "America/Chicago"

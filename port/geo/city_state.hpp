@@ -638,7 +638,7 @@ class City {
     if (profile->modules.has("kiosk-spots")) { const auto [tx, tz] = keyTile(t.key); for (const auto& s : kiosk_spots::SF) if (!s.mapped) { const auto [sx, sz] = kiosk_spots::at(*this, s.lat, s.lon); int nth = 0; for (const auto* q = kiosk_spots::SF; q != &s; q++) nth += !q->mapped && std::hypot((q->lat - s.lat) * 111000, (q->lon - s.lon) * 88000) < 30; const double along = 17 * (nth % 2 ? -1 : 1) * (1 + nth / 2), kx = sx + std::sin(s.bearing) * along, kz = sz + std::cos(s.bearing) * along; if (std::floor(kx / TILE) != tx || std::floor(kz / TILE) != tz) continue;   // (port) the city's own kiosks that OSM lacks, on the first named street of their corner
       PackedFurniture k; k.x = kx; k.z = kz; k.kind = s.news ? "kiosk" : "column"; bucket(pointsIn, k.x, k.z, k); if (mine) mine->points.push_back({keyAt(k.x, k.z), k}); } }
     // a newsstand by every métro station (city.ts:2870), where the region has them
-    if (profile->pointFurniture.kioskByMetro) {
+    if (profile->furnitureSet.kioskByMetro) {
       const auto [tx, tz] = keyTile(t.key);
       std::vector<XZ> stands;
       for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)

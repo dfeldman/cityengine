@@ -19,7 +19,7 @@ int main(int c, char** v) {
     if (kiosk_spots::SETTLE) fine::clear(m, {});
     const Carriageways K = [&] { std::vector<PackedEdge> es; for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) if (auto* l = r.city->edgesIn.find(City::key(w.first + a, w.second + b))) for (const auto& e : *l) es.push_back(e); return Carriageways(es); }();
     for (const auto& q : m) { if (q.kind == fine::SF_COLUMN) cols++; if (q.kind != fine::NEWSSTAND && q.kind != fine::SF_STAND) continue; kiosks++; const auto b = fine::blockOf(q); std::set<std::string> on;
-      for (const auto& o : m) if (&o != &q && std::hypot(o.x - q.x, o.z - q.z) < 9 && !(o.kind >= fine::COVER_PARIS && o.kind <= fine::COVER_SF) && fine::meet(b, fine::blockOf(o), 0)) on.insert(fine::nameOf(o.kind));
+      for (const auto& o : m) if (&o != &q && std::hypot(o.x - q.x, o.z - q.z) < 9 && !(o.kind >= fine::COVER_CROSSED && o.kind <= fine::COVER_RINGED) && fine::meet(b, fine::blockOf(o), 0)) on.insert(fine::nameOf(o.kind));
       for (int a = -1; a <= 1; a++) for (int d = -1; d <= 1; d++) if (auto* l = r.city->plantingsIn.find(City::key(w.first + a, w.second + d))) for (size_t k = 0; k + 4 < l->size(); k += 5) if (std::hypot((*l)[k] - q.x, (*l)[k + 1] - q.z) < 5 && fine::meet(b, {(*l)[k], (*l)[k + 1], 0, .25, .25}, 0)) on.insert("tree");
       if (K.inside(q.x, q.z, 0)) on.insert("road"); bad += !on.empty(); for (auto& s : on) hit[s]++; if (kiosk_spots::SETTLE && c > 4) std::printf("AT %.1f %.1f %.2f\n", q.x, q.z, q.yaw); } }
   std::printf("SUM kiosks %d bad %d columns %d", kiosks, bad, cols); for (auto& h : hit) std::printf(" | %s %d", h.first.c_str(), h.second); std::puts("");

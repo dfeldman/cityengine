@@ -26,14 +26,29 @@ def differences(base, own):
 
 
 CPP_ONLY = {"shops", "signs", "currency", "streetRules", "transit", "surface", "banks", "bridges", "wildlife", "boats",
-            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound"}   # fields that the TypeScript game does not know
+            "traits", "modules", "facade", "light", "sky", "lamps", "people", "bike", "traffic", "delivery", "sound", "furnitureSet"}   # fields that the TypeScript game does not know
 
 
 def for_typescript(profile):
     out = {k: v for k, v in profile.items() if k not in CPP_ONLY}
-    if "pointFurniture" in out:
-        out["pointFurniture"] = {k: v for k, v in out["pointFurniture"].items() if k != "kioskByMetro"}
+    out["pointFurniture"] = point_furniture(profile["furnitureSet"])
     return out
+
+
+OLD_KEYS = {   # what the TypeScript bake calls the entries of furnitureSet
+    "metro": {"plain": "generic", "sunken-stair": "bart", "globe-lamps": "nyc", "station-house": "cta"},
+    "kiosk": {"green-dome": "paris", "green-round": "plain"},
+    "busStop": {"plain-pole": "plain", "banded-pole": "muni", "glass-shelter": "paris"},
+    "callBox": {"gamewell-box": "sf", "torch-post": "nyc"},
+}
+
+
+def point_furniture(of):
+    out = {k: OLD_KEYS.get(k, {}).get(of[k], of[k]) for k in ("metro", "fountain", "kiosk", "bikeColour", "busStop", "callBox")}
+    out.update({"callBoxFill": of["callBoxFill"], "bikeParking": of["bikeParking"], "motoParking": of["motoParking"],
+                "bikeShare": "velib" if of["bikeShare"] == "bollard-row" else "",
+                "american": of["postbox"] == "blue-legs", "parisStreet": of["street"] == "boulevard"})
+    return {k: v for k, v in out.items() if v}
 
 
 def regions():
