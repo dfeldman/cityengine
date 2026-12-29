@@ -147,7 +147,7 @@ inline const std::unordered_map<std::string, wallwork::Style>& reliefTable() {
 inline wallwork::Style reliefOf(const std::string& proc, const MeshBuilder& mb) {
   using namespace wallwork; const auto it = reliefTable().find(proc); if (it != reliefTable().end()) return it->second;
   double A[32] = {0}, pale = 0, red = 0; for (size_t i = 0; i + 2 < mb.indices.size(); i += 3) { const uint32_t* v = &mb.indices[i]; if (std::fabs(mb.normals[v[0] * 3 + 1]) > 0.1) continue; const double *a = &mb.positions[v[0] * 3], *b = &mb.positions[v[1] * 3], *c = &mb.positions[v[2] * 3], *k = &mb.colors[v[0] * 4];
-    const double ar = 0.5 * std::fabs(std::hypot((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), (b[2] - a[2]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[2] - a[2]))); const int s = k[3] > 0.5 ? 31 : (int)(k[3] * 64 + 0.5); if (paneColour(k[0], k[1], k[2], k[3])) { A[6] += ar; continue; } A[s] += ar; if (s == 0) (k[0] > 1.5 * k[2] && k[1] < 0.74 * k[0] ? red : pale) += ar; }
+    const double ar = 0.5 * std::fabs(std::hypot((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), (b[2] - a[2]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[2] - a[2]))); const int s = k[3] >= 0.5 ? 31 : (int)(k[3] * 64 + 0.5); if (paneColour(k[0], k[1], k[2], k[3])) { A[6] += ar; continue; } A[s] += ar; if (s == 0) (k[0] > 1.5 * k[2] && k[1] < 0.74 * k[0] ? red : pale) += ar; }
   A[1] += pale; A[2] += red; int m = 1; for (int s = 1; s < 31; s++) if (A[s] > A[m]) m = s;
   if (m == 1 || m == 8) return {MOULDED, 1, m == 1, true}; if (m == 2) return {PLAIN, 1, false, true}; if (m == 5 || m == 4 || m == 3) return {PLAIN, 0, false, true, false}; return {-1, 0, false, false};
 }
