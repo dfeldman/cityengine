@@ -500,29 +500,29 @@ Size in KB of the whole header. Everything goes to `port/data/features/<city>/`,
 | header | KB | content | file |
 |---|---|---|---|
 | landmarks/paris_d3_rows*, sf_tower_rows* | 722, 298 | rows of landmark parts | landmark data packs, one per landmark, beside the models |
-| letters3d_data | 712 | glyph outlines, 13 alphabets: no city data, but not code | port/assets/signs/letters3d.bin |
-| bridge_masks_data | 197 | carved heads of one Paris bridge | port/assets/bridges/masks.bin |
-| ride/foot_low_data | 164 | footways to lower, both cities | foot-low.bin |
-| setts_data | 85 | squares and streets in setts | setts.bin |
+| (done) letters3d_data | 712 | glyph outlines, 13 alphabets: no city data, but not code | port/assets/signs/letters3d.bin |
+| (done) bridge_masks_data | 197 | carved heads of one Paris bridge | port/assets/bridges/masks.bin |
+| (done) ride/foot_low_data | 164 | footways to lower, both cities | foot-low.bin |
+| (done) setts_data | 85 | squares and streets in setts | setts.bin |
 | shop_room_look | 83 | light and colour of each room picture | public/shop-interiors/<set>.json |
 | moored | 65 | boat kit (code) and named boats | boats.json |
 | game/tours_data | 54 | tours with texts | tours.json |
 | (done: geo/shop_names.hpp, words/) shop_names_sf, shop_names_wit | 45, 28 | name pools; quarters | languages/<lang>/shop-names.json; quarters.json |
-| street_entertainers | 43 | places | entertainers.json |
+| (done) street_entertainers | 43 | places | entertainers.json |
 | extra_courts_data | 42 | sports courts | courts.json |
-| zoo_herds, zoo_keepouts | 35, 8 | enclosures | zoos.json |
+| (done) zoo_herds, zoo_keepouts | 35, 8 | enclosures | zoos.json |
 | shop_interiors | 32 | trades to rooms, weights | public/shop-interiors/<set>.json |
-| cemeteries | 30 | keep-offs (few); the rest is code | cemeteries.json |
+| (done) cemeteries | 30 | keep-offs (few); the rest is code | cemeteries.json |
 | engine/app/map/map_data.cpp | 28 | names and outlines on the map | map-names.json |
 | river_traffic, boat_fleet3 | 26, 33 | routes, ships, berths | boats.json |
 | night_lights | 26 | lit places (few) | night-places.json |
-| garden_kit | 20 | gardens | gardens.json |
+| (done) garden_kit | 20 | gardens | gardens.json |
 | game/deliveries | 18 | crossings | ride.json |
 | ride/overrides, stairs, rail_gaps | 17, 4, 1 | repairs keyed by OSM id | ride.json, stairs.json |
 | sf_philharmonik_picture | 16 | an embedded picture | port/assets/landmarks/ |
 | hand_looks | 16 | palettes of areas | looks.json |
-| flower_gardens, rock_places, golf | 14, 8, 5 | rings | flower-gardens, rocks, golf-courses .json |
-| ad_plan | 14 | quarters | ad-quarters.json |
+| (done) flower_gardens, rock_places, golf | 14, 8, 5 | rings | flower-gardens, rocks, golf-courses .json |
+| (done) ad_plan | 14 | quarters | ad-quarters.json |
 | bridge_styles_json, bore_cut | 9, 7 | JSON in a string; tunnel mouths | bridges.json, tunnels.json |
 | kiosk_spots, guimard_sites | 9, 4 | kiosks, metro entrances | kiosks.json, metro-entrances.json |
 | game/transit, game/viewpoints | 8, 7 | stations, views | stations.json, viewpoints.json |

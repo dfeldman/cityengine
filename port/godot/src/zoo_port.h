@@ -5,6 +5,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include "places/zoo_herds.hpp"
 namespace geo { class Projection; struct WaterBody; class Terrain; }
 namespace godot { class Node3D; }
 namespace gp {
