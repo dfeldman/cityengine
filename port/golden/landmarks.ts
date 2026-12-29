@@ -50,6 +50,7 @@ import { eiffelTowerFull } from '../../src/render/landmarks/paris/eiffel-tower-f
 import { montparnasse } from '../../src/render/landmarks/paris/montparnasse.ts'
 import { notreDame } from '../../src/render/landmarks/paris/notre-dame.ts'
 import { pantheon } from '../../src/render/landmarks/paris/pantheon.ts'
+import { sacreCoeur } from '../../src/render/landmarks/paris/sacre-coeur.ts'
 import { sutroTowerNear, sutroTower } from '../../src/render/landmarks/sf/sutro-tower.ts'
 import { sainteChapelle } from '../../src/render/landmarks/paris/sainte-chapelle.ts'
 import { institutWings } from '../../src/render/landmarks/paris/palaces/institut-wings.ts'
@@ -641,6 +642,7 @@ lm('eiffelTowerFull', eiffelTowerFull)
 lm('montparnasse', montparnasse)
 lm('notreDame', notreDame)
 lm('pantheon', pantheon)
+lm('sacreCoeur', sacreCoeur)
 lm('sutroTowerNear', sutroTowerNear)
 lm('sutroTowerNear', sutroTowerNear, { hx: 20, hz: 20, height: 298 })
 lm('sutroTower', sutroTower, { hx: 20, hz: 20, height: 298 })  // the skyline FAR level (skyline_port.cpp), its landmarks.ts:1272 bare fit
