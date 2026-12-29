@@ -1,0 +1,23 @@
+{
+  "name": "city",
+  "does": "The finished city, before it is cut into tiles, in one file per kind of thing: the old bake without its tail (plans/bake-refactor/SPLIT.md, cut B; bakery/lib/bake/parts.ts).",
+  "reads": {
+    "osm": "source:osm/{map}/**",
+    "terrain-tiles": "source:terrain-tiles/{map}/**",
+    "ign-lidar": "source:ign-lidar/{map}/**?",
+    "bdtopo": "source:bdtopo/{map}/**?",
+    "apur": "source:apur/{map}/**?",
+    "sf-property-roll": "source:sf-property-roll/{map}/**?",
+    "sf-street-trees": "source:sf-street-trees/{map}/**?",
+    "usgs-lidar": "source:usgs-lidar/{map}/**?"
+  },
+  "writes": ["city.json", "absent.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "trees.json", "plantings.json", "named-nodes.json", "furniture.json", "landmarks.json", "courts.json", "fringe.json", "boats.json", "bridges.json", "walls.json", "quay-walls.json"],
+  "params": {
+    "map": {"type": "string", "default": "", "does": "which map of tools/cities.ts"},
+    "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (downloads.ts)"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "_code": "The last lines are hand-written data the old code reads as it goes. *[!e].json: all but <region>.where.json, which is made from the tiles.",
+  "code": ["imports:main.ts", "repo:public/landmarks/*[!e].json", "repo:public/landmarks/*/*.json", "repo:data/zones/*.json", "repo:data/islands/*.json", "repo:data/water/*.json", "repo:data/trees/*.json", "repo:data/*walkways.json"],
+  "packages": ["polygon-clipping", "pngjs"]
+}

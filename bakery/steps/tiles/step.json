@@ -1,0 +1,14 @@
+{
+  "name": "tiles",
+  "does": "Cuts the finished city into the tiles of map format v3, with their index and the coarse ground.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/absent.json", "product:package/zones.json", "product:package/terrain.json", "product:package/coarse.bin", "product:package/blocks.bin",
+                "product:package/edges.json", "product:package/buildings.json", "product:package/areas.json", "product:package/rails.json", "product:package/trees.json", "product:package/plantings.json",
+                "product:package/furniture.json", "product:package/landmarks.json", "product:package/courts.json", "product:package/fringe.json", "product:package/boats.json",
+                "product:package/bridges.json", "product:package/walls.json", "product:package/quay-walls.json"],
+    "named-places": "product:named-places/pois.json"
+  },
+  "writes": ["index.json", "terrain.bin", "*_*.json"],
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}

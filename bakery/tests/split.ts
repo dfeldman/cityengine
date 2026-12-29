@@ -1,0 +1,166 @@
+/** The checks of test_split.py, which runs this file and shows what it prints: one line a check. */
+import { deepStrictEqual as same, ok, throws } from 'node:assert'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { exactText, listText, readList } from '../lib/bake/exact.ts'
+import { groundOf, heightOver } from '../lib/bake/ground.ts'
+import { isNamedPlace, type NamedNode } from '../lib/bake/named-nodes.ts'
+import { namedPlaces } from '../lib/bake/named-places.ts'
+import { cityOf, LISTS, partsOf, type Baked, type ListName } from '../lib/bake/parts.ts'
+import { rideFiles } from '../lib/bake/ride-graphs.ts'
+import { riverLine } from '../lib/bake/river.ts'
+import { cutCity, stampOf } from '../lib/bake/tiles.ts'
+import { GroundModel } from '../../src/map/ground.ts'
+import { waterLevels } from '../../src/city/package.ts'
+import { Terrain } from '../../src/city/terrain.ts'
+import { splitPackage } from '../../src/city/tiles.ts'
+import { writeV3 } from '../../tools/v3-writer.ts'
+
+function check(name: string, f: () => void): void {
+  try { f(); console.log(`ok ${name}`) } catch (e) { console.log(`FAILED ${name}: ${(e as Error).stack}`) }
+}
+const bytes = (content: Iterable<string | Uint8Array>): Uint8Array => Buffer.concat([...content].map((c) => (typeof c === 'string' ? Buffer.from(c) : c)))
+
+// two tiles of 200 m: a street and a pond across their border, a house in each, a slope
+const N = 21, STEP = 20
+const heights = Array.from({ length: N * N }, (_, i) => (i % N) * 0.37 + Math.floor(i / N) * 0.11)
+const tiles: [number, number][] = [[0, 0], [1, 0], [0, 1], [1, 1]]
+const box = (x: number, z: number, w: number, d: number): number[] => [x, z, x + w, z, x + w, z + d, x, z + d]
+const place = (id: number, name: string, tags: Record<string, string>, lat = 48.001): NamedNode => ({ id, lat, lon: 2.001, tags: { name, ...tags } })
+const small = (): Baked => ({
+  pkg: {
+    id: 'small', name: 'Small', origin: { lat: 48, lon: 2 }, radius: 200, ground: 'dirt', region: 'nowhere', seaLevel: null, box: { x0: 0, x1: 400, z0: 0, z1: 400 },
+    start: { edgeId: 7, s: 0 }, attribution: ['x'], baked: '2000-01-01', roundabouts: [],
+    edges: [
+      { id: 7, a: 1, b: 2, points: [20, 50, 380, 50], heights: [1, 7.03], surface: 'asphalt', width: 8, walk: 2, kind: 'residential', name: 'Long\nStreet' },
+      { id: 8, a: 2, b: 3, points: [380, 50, 380, 350], heights: [7.03, 8], surface: 'asphalt', width: 6, walk: 2, kind: 'residential' },
+      { id: 9, a: 3, b: 1, points: [380, 350, 20, 350, 20, 50], heights: [8, 2, -0], surface: 'asphalt', width: 6, walk: 2, kind: 'residential' },
+    ],
+    buildings: [
+      { id: 1, ring: box(60, 80, 20, 20), height: 12, levels: 4, style: 'brick', roof: 'flat', roofHeight: 0, roofColour: [1, 0.5, 0.1 + 0.2] },
+      { id: 2, ring: box(260, 80, 20, 20), height: 9, levels: 3, style: 'brick', roof: 'flat', roofHeight: 0, roofColour: [1, 1, 1] },
+    ],
+    areas: [{ kind: 'water', ring: box(150, 120, 100, 40) }, { kind: 'grass', ring: box(300, 200, 40, 40) }],
+    rails: [], furniture: [], landmarks: [], fringe: [], courts: undefined,
+    trees: [10, 10], plantings: [10, 10, 6, 0, 0],
+    terrain: { x0: 0, z0: 0, step: STEP, cols: N, rows: N, heights, src: 'made up', resM: 30 },
+  } as unknown as Baked['pkg'],
+  ground: new GroundModel({
+    coarse: { x0: 0, z0: 0, step: STEP, cols: N, rows: N, h: heights }, tiles, fineTiles: new Set(['1,0']), fineStep: 4, tile: 200,
+    fine: { x0: 0, z0: 0, step: STEP, cols: N, rows: N, h: heights.map((h) => h + 1) },
+  }),
+  zones: [], riverDrop: 0.5, datumRaw: 31.4,
+  namedNodes: [place(4, 'Chez Nous', { amenity: 'cafe', cuisine: 'tea', 'name:zh': '茶' })],
+})
+/** all files that `city` and named-places write */
+function written(b: Baked): Map<string, Uint8Array> {
+  const files = new Map([...partsOf(b)].map(([f, c]) => [f, bytes(c)]))
+  return files.set(LISTS.pois, bytes(listText(namedPlaces(readList(files.get('named-nodes.json')!), b.pkg.origin, []), 'pois')))
+}
+const reading = (files: Map<string, Uint8Array>) => (f: string): Uint8Array => files.get(f)!
+const ALL = Object.keys(LISTS) as ListName[]
+/** the files of the tiles, by the given way to the index and the tiles */
+function laid(index: Parameters<typeof writeV3>[1], cut: Parameters<typeof writeV3>[2], raw: (x: number, z: number) => number): Map<string, Uint8Array> {
+  const dir = mkdtempSync(join(tmpdir(), 'split-'))
+  try {
+    writeV3(dir, index, cut, { raw, zones: [], datumMsl: 31.4, bake: '' })
+    return new Map(readdirSync(join(dir, 'v3')).sort().map((f) => [f, readFileSync(join(dir, 'v3', f))]))
+  } finally { rmSync(dir, { recursive: true }) }
+}
+function fromParts(b: Baked): Map<string, Uint8Array> {
+  const read = reading(written(b)), g = groundOf(read('terrain.json'), read('coarse.bin'), read('blocks.bin'))
+  const { index, tiles: cut } = cutCity(cityOf(read, ALL), g)
+  return laid(index, cut, heightOver(g))
+}
+
+check('numbers and text come back exactly', () => {
+  const list = [0.1 + 0.2, 5e-324, 1.7976931348623157e308, 9e14 + 1, -0, 0, 'a\n],\n"é\u2028', '', null, true, [], {}, { a: [-0, 1], b: { c: -0 } }]
+  const back = readList<unknown>(bytes(listText(list, 'x')))
+  same(back, list)
+  ok(Object.is(back[4], -0) && Object.is(back[5], 0) && Object.is((back[12] as { b: { c: number } }).b.c, -0))
+})
+check('what JSON loses is an error that says where', () => {
+  for (const [bad, says] of [[NaN, 'NaN'], [Infinity, 'Infinity'], [new Map(), 'Map'], [new Set(), 'Set'], [new Float32Array(1), 'Float32Array'], [() => 0, 'function'], [1n, 'bigint']] as const) {
+    throws(() => exactText({ a: [1, { b: bad }] }, 'edges[3]'), new RegExp(`edges\\[3\\]\\.a\\[1\\]\\.b is .*${says}`))
+  }
+  throws(() => exactText([1, undefined], 'x'), /x\[1\] is undefined/)
+  throws(() => exactText(new Array(2), 'x'), /x\[0\] is undefined/)
+  same(exactText({ a: undefined, b: 1 }, 'x'), '{"b":1}')
+})
+check('long lists, empty lists, broken lists', () => {
+  const long = Array.from({ length: 300000 }, (_, i) => i / 7), b = bytes(listText(long, 'x'))
+  ok([...listText(long, 'x')].length > 1)
+  same(readList(b), long)
+  same(readList(bytes(listText([], 'x'))), [])
+  throws(() => readList(b.subarray(0, 1000)), /breaks off/)
+  throws(() => readList(bytes(listText([1, 2], 'x')).subarray(0, 6)), /breaks off/)
+})
+check('the parts of a city come back; absent stays absent, empty stays empty', () => {
+  const b = small(), city = cityOf(reading(written(b)), ALL)
+  for (const k of ALL) if (k !== 'pois') same(city[k], b.pkg[k], k)
+  same(city.pois.map((p) => [p.name, p.kind, p.tag]), [['Chez Nous', 'food', 'cafe:tea']])
+  ok(!('courts' in city) && !('walls' in city) && city.fringe!.length === 0 && Object.is(city.edges[2].heights![2], -0))
+  same([city.id, city.seaLevel, city.riverDrop, city.datumRaw, city.start], ['small', null, 0.5, 31.4, { edgeId: 7, s: 0 }])
+})
+check('a part nobody listed is an error', () => {
+  const b = small();
+  (b.pkg as unknown as Record<string, unknown>).kites = [1]
+  throws(() => written(b), /kites/)
+})
+check('the ground comes back, also from a file that shares its memory', () => {
+  const b = small(), files = written(b), pool = Buffer.concat([Buffer.alloc(8), files.get('blocks.bin')!]).subarray(8)
+  const g = groundOf(files.get('terrain.json')!, files.get('coarse.bin')!, pool), at = heightOver(g)
+  same(g.blocks, b.ground.blocks)
+  same(g.coarse, b.pkg.terrain)
+  for (let x = -30; x < 450; x += 7.3) for (let z = -30; z < 450; z += 6.1) same(at(x, z), b.ground.heightAt(x, z))
+})
+check('ground that Int16 cannot hold, or that the package does not have, is an error', () => {
+  const b = small()
+  b.ground.blocks.get('0,0')!.dm[5] = NaN
+  throws(() => written(b), /tile 0,0 has the height NaN/)
+  const c = small()
+  c.pkg.terrain = { ...c.pkg.terrain!, heights: heights.map((h) => h + 1) }
+  throws(() => written(c), /different coarse ground/)
+})
+check('the tiles are those of the package itself, and what is in them', () => {
+  const b = small(), files = fromParts(b), ground = new Terrain(b.pkg.terrain)
+  const [pond] = waterLevels(b.pkg.areas.slice(0, 1), (x, z) => ground.heightAt(x, z), b.riverDrop)
+  const pois = namedPlaces(b.namedNodes, b.pkg.origin, [])
+  const { index, tiles: cut } = splitPackage({ ...b.pkg, pois }, (_, a) => (a.kind === 'water' ? pond : undefined), b.ground.blocks)
+  same([...files], [...laid({ ...index, tiles: [] }, [...cut.values()], (x, z) => b.ground.heightAt(x, z))])
+  same([...files.keys()], ['0_0.json', '0_1.json', '1_0.json', '1_1.json', 'index.json', 'terrain.bin'])
+  const at = (n: string): Record<string, unknown[]> & { terrain: { step: number } } => JSON.parse(Buffer.from(files.get(n)!).toString())
+  same(['0_0.json', '1_0.json', '0_1.json', '1_1.json'].map((n) => at(n).buildings.length), [1, 1, 0, 0])
+  same(['0_0.json', '1_0.json'].map((n) => at(n).terrain.step), [20, 4])
+  same(at('index.json').tiles.map((t) => (t as { edges: number }).edges), [2, 2, 1, 2])
+})
+check('the stamp says whether a file changed', () => {
+  const a = fromParts(small()), again = fromParts(small()), b = small()
+  b.pkg.buildings[1].height = 9.5
+  same(stampOf(a), stampOf([...again].reverse()))
+  ok(stampOf(a) !== stampOf(fromParts(b)))
+})
+check('named places: once in 40 m, no long names, Chinese ones in half of their quarter', () => {
+  const shop = { shop: 'tea', 'name:zh': '茶' }, all = [place(2, 'A', shop), place(3, 'B', shop), place(4, 'B', shop), place(5, 'x'.repeat(27), shop), place(6, 'A', shop, 48.1), place(7, 'C', { tourism: 'museum' })]
+  ok(!isNamedPlace(place(1, '', shop)) && !isNamedPlace(place(1, 'Bench', { natural: 'tree' })) && all.every(isNamedPlace))
+  const quarter = [[48, 2], [48, 2.002], [48.002, 2.002], [48.002, 2]]
+  same(namedPlaces(all, { lat: 48, lon: 2 }, [quarter]).map((p) => p.name), ['茶', 'B', 'A', 'C'])
+})
+check('ride graphs: both, the same twice, and none of the parts changed on the way', () => {
+  const read = reading(written(small())), city = cityOf(read, ['edges', 'buildings']), before = JSON.stringify(city)
+  const go = (): [string, string][] => [...rideFiles(city, small().pkg.terrain!, { gardenWalks: false })].map(([f, c]) => [f, Buffer.from(bytes(c)).toString('hex')])
+  const one = go()
+  same(one.map(([f]) => f), ['bike', 'run'].flatMap((m) => ['json', 'bin', 'side.json'].map((e) => `ride-${m}.${e}`)))
+  same(go(), one)
+  same(JSON.stringify(city), before)
+  ok(JSON.parse(Buffer.from(one[0][1], 'hex').toString()).edges.length > 0)
+})
+check('a river follows the middle of its water between its bridges', () => {
+  const span = (x: number, name: string) => ({ id: x, name, ring: [x, -60, x + 10, -60, x + 10, 60, x, 60] })
+  const pkg = { areas: [{ kind: 'water', ring: box(-600, -50, 1200, 100) }], bridges: [span(200, 'East'), span(-200, 'West'), span(0, 'Side')] } as unknown as Parameters<typeof riverLine>[0]
+  const { points, bridges } = riverLine(pkg, /Side/)
+  same(bridges, ['West', 'East'])
+  ok(points.length > 100 && points.every((v, i) => i % 2 === 0 || Math.abs(v) <= 1))
+  throws(() => riverLine({ ...pkg, bridges: [] }), /0 bridges/)
+})

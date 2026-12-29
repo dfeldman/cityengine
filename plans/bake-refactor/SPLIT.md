@@ -19,6 +19,8 @@ After every cut `tools/bake.ts` is not touched: the code is **copied into `baker
 
 **The edge of the step in A**: `bake()` for one city, without audit and far city. The far city, the audits, `where.json` and the city list are steps of their own; Blender's signs are made assets. The bake ID and date are not known inside a step: they are written by the runner's record, and the step puts fixed values. Every switch from the environment keeps its default as a named constant or parameter. A missing download, also one that is "less data" or silent today, is an error unless the recipe says the map has none. The two city-data fetchers for San Francisco keep a short answer for good after failed requests: check those two downloads for completeness before they are pinned.
 
+**B as it stands** (split recipes; `standard.json` still has the old step): `city` writes the finished city in parts (`bakery/lib/bake/parts.ts` lists them), and `named-places` (the first leaf of C), `tiles`, `ride-graphs` and `river` read only the parts they need. A list that becomes a leaf's own moves from `city` to `LEAVES` in parts.ts, and what the leaf needs is handed on as candidates, before any choice is made (`named-nodes.json`).
+
 ## Where code goes
 
 - `bakery/steps/<name>/main.ts`: reads its inputs, calls functions, writes its outputs. Under 100 lines.

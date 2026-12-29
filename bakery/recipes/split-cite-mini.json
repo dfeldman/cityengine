@@ -1,0 +1,1 @@
+{"extends": "split-standard", "data": "paris-centre", "params": {"city": {"map": "cite-mini"}, "ride-graphs": {"garden-walks": true}}}

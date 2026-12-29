@@ -1,0 +1,1 @@
+{"extends": "split-standard", "data": "san-francisco", "params": {"city": {"map": "sausalito-mini", "without": ["usgs-lidar"]}}}

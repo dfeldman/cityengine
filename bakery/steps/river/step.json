@@ -1,0 +1,14 @@
+{
+  "name": "river",
+  "does": "The middle line of the river, for the boats that move on it.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/absent.json", "product:package/areas.json", "product:package/bridges.json"]
+  },
+  "writes": ["river.json"],
+  "params": {
+    "name": {"type": "string", "default": "", "does": "what the river is called"},
+    "skip": {"type": "string", "default": "", "does": "names of bridges that do not cross the main channel, a regular expression"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}

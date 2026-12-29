@@ -1,0 +1,13 @@
+{
+  "name": "ride-graphs",
+  "does": "Which ways can be ridden or run, how they join, and the lines along them.",
+  "reads": {
+    "package": ["product:package/city.json", "product:package/absent.json", "product:package/edges.json", "product:package/buildings.json", "product:package/terrain.json", "product:package/coarse.bin"]
+  },
+  "writes": ["ride-bike.json", "ride-bike.bin", "ride-bike.side.json", "ride-run.json", "ride-run.bin", "ride-run.side.json"],
+  "params": {
+    "garden-walks": {"type": "boolean", "default": false, "does": "lay walks in the traced gardens (tools/gardens) where none are mapped"}
+  },
+  "run": ["node", "--max-old-space-size=16384", "--experimental-strip-types", "main.ts"],
+  "code": ["imports:main.ts"]
+}
