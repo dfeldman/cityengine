@@ -162,10 +162,12 @@ static std::map<std::string, std::string> opts; static std::vector<std::string> 
 static std::string cityWanted() { return opts.count("ride-city") ? opts["ride-city"] : s.port->get_city().s; }
 static void fetchPacks() { packing = true; packRetry = 0; packs::download(opts.count("pack-index") ? opts["pack-index"] : packs::INDEX_URL, packWant); }
 static int packRank(const std::string& z) { const std::string m = DataPacks::manifest_of(String(z.c_str())).s; return m.find("\"shared\"") != std::string::npos ? 0 : m.find("\"basic\"") != std::string::npos ? 1 : 2; }
+static std::string tuneDir;   // port/tune, set by tuneStart
 /** the packs are here: mount them and start what was asked for */
 static void begin() {
   std::vector<std::string> zips = split(s.packs, ':'); if (zips.empty() && s.packsOnly) zips = packs::installed(); std::stable_sort(zips.begin(), zips.end(), [](const std::string& x, const std::string& y) { return packRank(x) < packRank(y); });
   static std::set<std::string> mounted; for (auto& z : zips) { if (!mounted.insert(z).second) continue; const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
+  if (!mounted.empty()) tune::load(tuneDir, [](const std::string& f, std::string& t) { return geo::datafs::read(f, t); });   // the numbers lie in the shared pack
   if (s.rideMode) { startRide(opts); return; }
   s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
 }
@@ -190,7 +192,8 @@ static void addNodes() { s.ride = memnew(RidePort); s.sky = memnew(SkyPort); s.r
 /** the numbers in port/tune/*.conf: at the start, and in a development build whenever a file is saved */
 static bool tuneRead(const std::string& f, std::string& t) { return geo::datafs::read(f, t); }
 static void tuneStart(const std::string& repo) {
-  tune::load(repo + "/port/tune", tuneRead); if (PHONE) tune::state().times.clear();
+  tuneDir = repo + "/port/tune"; if (s.packs.empty() && !s.packsOnly) tune::load(tuneDir, tuneRead);   // (else begin() reads them, from the packs)
+  if (PHONE) tune::state().times.clear();
   tune::onChange([](const std::set<std::string>& c) {
     bool shaders = false, tiles = false, flags = false; for (auto& k : c) { const std::string sec = k.substr(0, k.find('.')); const bool light = sec == "light_port" || sec == "trace" || sec == "lamp_port" || sec == "sky_port"; shaders |= sec == "shader"; flags |= sec == "quality"; tiles |= sec != "shader" && !light && tune::builds(sec); }
     { const auto f = lk::relight; f(); }   // (a copy: setLight sets it anew while it runs) if (shaders) std::printf("tune: %d shaders\n", eng::reloadShaders()); if (tiles || flags) restartRide("");
