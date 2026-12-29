@@ -1,5 +1,5 @@
 // lmT12b c: paris/defense3/cluster3.ts d3GlassCrest (the canopyOf keys d3s1W68850953/d3s1W573378903 are unplaced, not ported) (a d3 look whose lobby depends on fit.height,
-// so the generated paris_d3_rows.hpp could not hold it).
+// so the rows of port/data/landmarks/la-defense.json could not hold it).
 #pragma once
 #include <algorithm>
 #include <cmath>

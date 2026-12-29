@@ -167,7 +167,7 @@
 #include "landmarks/paris_batch5_parks.hpp"
 #include "landmarks/sf_recipe_rows.hpp"
 #include "landmarks/sf_facade_rows.hpp"
-#include "landmarks/sf_tower_rows.hpp"
+#include "landmarks/tower_rows.hpp"
 #include "landmarks/sf_piers.hpp"
 #include "landmarks/sf_batch_1006.hpp"
 #include "landmarks/sf_painted_ladies.hpp"
@@ -212,8 +212,6 @@
 #include "landmarks/sf_lmt23.hpp"
 #include "landmarks/sf_lmt5.hpp"
 #include "landmarks/sf_s21.hpp"
-#include "landmarks/paris_tower_rows.hpp"
-#include "landmarks/paris_d3_rows.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
 #include "landmarks/paris_versailles_road.hpp"
@@ -1496,8 +1494,7 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (geo::lmt13::has(name)) geo::lmt13::build(name, m, f);  // lmT13 notable.ts (sf_lmt13.hpp)
   else if (sf_s21::has(name)) sf_s21::build(name, m, f);  // sfS21: art/park-sights/memorials/modern-pieces (sf_s21.hpp)
   else if (sf_flower_gardens_ts::has(name)) sf_flower_gardens_ts::build(name, m, f);  // flower-gardens.ts gardenBuilder rows
-  else if (sf_tower_rows::has(name)) sf_tower_rows::build(name, m, f);  // generated: port/tools/gen-tower-rows.ts
-  else if (paris_tower_rows::has(name)) paris_tower_rows::build(name, m, f);  // generated: CITY=paris port/tools/gen-tower-rows.ts
+  else if (tower_rows::has(name)) tower_rows::build(name, m, f);  // rows of port/data/landmarks
   else if (lma22::has(name)) lma22::build(name, m, f);  // lmA22: paris_lma22.hpp
   else if (lmg22::has(name)) lmg22::build(name, m, f);  // lmG22: paris_lmg22.hpp
   else if (lmq21::has(name)) lmq21::build(name, m, f);  // lmQ21: paris_lmq21.hpp
@@ -1534,7 +1531,6 @@ static void build(const std::string& name, MeshBuilder& m, const Json& fit) {
   else if (lmsc_windmills::has(name)) lmsc_windmills::build(name, m, f);  // lmSC: sf_lmsc_windmills.hpp
   else if (lmt10_dispatch::has(name)) lmt10_dispatch::build(name, m, f);  // lmT10: sf_lmt10.hpp
   else if (lmt5::has(name)) lmt5::build(name, m, f);  // lmT5: sf_lmt5.hpp
-  else if (paris_d3_rows::has(name)) paris_d3_rows::build(name, m, f);  // generated: port/tools/gen-d3-rows.ts
   else { std::printf("unknown landmark %s\n", name.c_str()); std::exit(2); }
 }
 

@@ -27,7 +27,7 @@ STATUES = {'paris-centre': 'port/assets/statue-models-paris.json', 'san-francisc
 
 
 # read in every city whatever its name says (found by the pack-only proof rides): shared
-SHARED_ANYWAY = ('src/city/paris-looks.json', 'src/render/paris/square-benches.json', 'port/assets/statue-models-', 'tools/sftrees/', 'public/sftrees/')
+SHARED_ANYWAY = ('port/data/landmarks/', 'src/city/paris-looks.json', 'src/render/paris/square-benches.json', 'port/assets/statue-models-', 'tools/sftrees/', 'public/sftrees/')
 
 
 def city_of(rel):
@@ -88,6 +88,11 @@ def refs_species(rel, j):
     return {f'{d}/species/{t["species"]}.json' for t in j.get('trees', []) if isinstance(t, dict) and t.get('species')}
 
 
+def refs_sets(rel, j):
+    """The rows of landmarks: each set the index names is <set>.json beside it."""
+    return {f'{os.path.dirname(rel)}/{s}.json' for s in j}
+
+
 def refs_mh_assets(rel, j):
     """avatarkit's MakeHuman index (geo/avatarkit/assets.hpp): every asset's proxy, proxy/<kind>/<id>.bin, plus the hair
     textures (the only ones the port reads: crowd_port.cpp hairTexture), both resolutions."""
@@ -110,6 +115,7 @@ def refs_mh_targets(rel, j):
 
 # Catalogues: (glob of the index's pack key, what it references, or None: listed on purpose, pulls in nothing)
 CATALOGUES = [
+    ('port/data/landmarks/index.json', refs_sets),                                       # tower_rows.hpp: a set is read when its first landmark is built
     ('kits/assetkit/public/plants/index.json', refs_files()),                            # plants.ts picks per bed
     ('public/props/index.json', refs_files('public/props')),                             # veg_port.h, goods_port.cpp: our own props
     ('public/food/index.json', refs_files('public/food')),                               # food_port.h: the orders in the bicycle's basket

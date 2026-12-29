@@ -208,7 +208,7 @@
 #include "landmarks/paris_batch5_parks.hpp"
 #include "landmarks/sf_recipe_rows.hpp"
 #include "landmarks/sf_facade_rows.hpp"
-#include "landmarks/sf_tower_rows.hpp"
+#include "landmarks/tower_rows.hpp"
 #include "landmarks/sf_piers.hpp"
 #include "landmarks/sf_batch_1006.hpp"
 #include "landmarks/sf_painted_ladies.hpp"
@@ -247,8 +247,6 @@
 #include "landmarks/sf_lmt20.hpp"
 #include "landmarks/sf_lmt21.hpp"
 #include "landmarks/sf_s21.hpp"
-#include "landmarks/paris_tower_rows.hpp"
-#include "landmarks/paris_d3_rows.hpp"
 #include "landmarks/paris_lmt7.hpp"
 #include "landmarks/paris_trianon.hpp"
 #include "landmarks/paris_audit_evolution.hpp"
@@ -1072,13 +1070,13 @@ bool partsUnion(const std::vector<Part>& parts, std::vector<double>& hull, doubl
   height = u->height;
   return true;
 }
-bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::villette_has(name) || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::sf_tower_rows::has(name) || geo::lmq21::has(name) || geo::lma22::has(name) || geo::lmg22::has(name) || geo::lmr21::has(name) || geo::lmpc::has(name) || geo::lmt3_dispatch::has(name) || geo::lmt4::has(name) || geo::lmt6_dispatch::has(name) || geo::lmt14_dispatch::has(name) || geo::lmt15::has(name) || geo::sf_lmt17::has(name) || geo::lmf5::has(name) || geo::lmt8::has(name) || geo::lmt12::has(name) || geo::lmt12b::has(name) || geo::lmt18::has(name) || geo::lmt19::has(name) || geo::lmt2_dispatch::has(name) || geo::lmt9_dispatch::has(name) || geo::lmt1::has(name) || geo::lmt10_dispatch::has(name) || geo::lmt16_dispatch::has(name) || geo::lmt22::has(name) || geo::spb::has(name) || geo::spc::has(name) || geo::lmt32::has(name) || geo::spa::has(name) || geo::lmt23::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_wharf_shops_ts::has(name) || geo::sf_wharf_carnival_ts::has(name) || geo::sf_wharf_landside_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_union_square_ts::has(name) || geo::sf_market_east_ts::has(name) || geo::sf_pier39_style_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::sf_s21::has(name) || geo::sf_s21::has(name) || geo::paris_tower_rows::has(name) || geo::paris_d3_rows::has(name) || geo::lmt7::has(name) || geo::lmt5::has(name) || geo::lmsc_windmills::has(name) || geo::lmt13::has(name) || geo::lmt20::has(name) || geo::lmt21::has(name) || geo::lmt25::has(name) || geo::lmt27::has(name) || geo::lmt28::has(name) || geo::lmt29::has(name) || geo::lmt30::has(name) || geo::lmt31::has(name) || geo::lmf4::has(name) || geo::lmf6::has(name) || geo::lmf11::has(name); }  // + SF recipe and facade rows (generated)
+bool isPorted(const std::string& name) { return table().count(name) != 0 || geo::villette_has(name) || geo::sf_recipe_rows::has(name) || geo::sf_facade_rows::has(name) || geo::tower_rows::has(name) || geo::lmq21::has(name) || geo::lma22::has(name) || geo::lmg22::has(name) || geo::lmr21::has(name) || geo::lmpc::has(name) || geo::lmt3_dispatch::has(name) || geo::lmt4::has(name) || geo::lmt6_dispatch::has(name) || geo::lmt14_dispatch::has(name) || geo::lmt15::has(name) || geo::sf_lmt17::has(name) || geo::lmf5::has(name) || geo::lmt8::has(name) || geo::lmt12::has(name) || geo::lmt12b::has(name) || geo::lmt18::has(name) || geo::lmt19::has(name) || geo::lmt2_dispatch::has(name) || geo::lmt9_dispatch::has(name) || geo::lmt1::has(name) || geo::lmt10_dispatch::has(name) || geo::lmt16_dispatch::has(name) || geo::lmt22::has(name) || geo::spb::has(name) || geo::spc::has(name) || geo::lmt32::has(name) || geo::spa::has(name) || geo::lmt23::has(name) || geo::sf_piers_ts::has(name) || geo::sf_batch_1006::has(name) || geo::sf_painted_ladies_ts::has(name) || geo::sf_church_ts::has(name) || geo::sf_market_fidi_rest_ts::has(name) || geo::sf_pier39_ts::has(name) || geo::sf_wharf_shops_ts::has(name) || geo::sf_wharf_carnival_ts::has(name) || geo::sf_wharf_landside_ts::has(name) || geo::sf_small_b4_ts::has(name) || geo::sf_towers_extra_ts::has(name) || geo::sf_foundry_ag_ts::has(name) || geo::sf_prominent_ts::has(name) || geo::sf_harrison_wf_rows_ts::has(name) || geo::sf_market_upper_rows_ts::has(name) || geo::sf_market_west_rows_ts::has(name) || geo::sf_embarcadero_south_rows_ts::has(name) || geo::sf_hospitals_rows_ts::has(name) || geo::sf_union_square_rows_ts::has(name) || geo::sf_union_square_ts::has(name) || geo::sf_market_east_ts::has(name) || geo::sf_pier39_style_ts::has(name) || geo::sf_downtown_t4_ts::has(name) || geo::sf_churches_5_ts::has(name) || geo::sf_civic_6_ts::has(name) || geo::sf_kit_churches_ts::has(name) || geo::sf_ring_tower_ts::has(name) || geo::sf_speaker_towers_ts::has(name) || geo::sf_bart_plazas_ts::has(name) || geo::sf_classical_column_ts::has(name) || geo::sf_b6_ts::has(name) || geo::sf_flower_gardens_ts::has(name) || geo::sf_s21::has(name) || geo::sf_s21::has(name) || geo::lmt7::has(name) || geo::lmt5::has(name) || geo::lmsc_windmills::has(name) || geo::lmt13::has(name) || geo::lmt20::has(name) || geo::lmt21::has(name) || geo::lmt25::has(name) || geo::lmt27::has(name) || geo::lmt28::has(name) || geo::lmt29::has(name) || geo::lmt30::has(name) || geo::lmt31::has(name) || geo::lmf4::has(name) || geo::lmf6::has(name) || geo::lmf11::has(name); }  // + SF recipe and facade rows (generated)
 
 static bool buildInner(const Input& in, const HeightAt& h, Output& out);
 /** the builders that are not in table(): each family knows its own names; false: nobody's */
 static bool buildFamily(const Input& in, const geo::Placement& p, geo::MeshBuilder& mb) {
   return geo::villette_build(in.proc, mb, p.built) || geo::sf_recipe_rows::build(in.proc, mb, p.built) ||
-         geo::sf_facade_rows::build(in.proc, mb, p.built) || geo::sf_tower_rows::build(in.proc, mb, p.built) ||
+         geo::sf_facade_rows::build(in.proc, mb, p.built) || geo::tower_rows::build(in.proc, mb, p.built) ||
          geo::lmq21::build(in.proc, mb, p.built) || geo::lma22::build(in.proc, mb, p.built) || geo::lmg22::build(in.proc, mb, p.built) ||
          geo::lmr21::build(in.proc, mb, p.built) || geo::lmpc::build(in.proc, mb, p.built) || geo::lmt3_dispatch::build(in.proc, mb, p.built) ||
          geo::lmt4::build(in.proc, mb, p.built) || geo::lmt6_dispatch::build(in.proc, mb, p.built) ||
@@ -1106,8 +1104,7 @@ static bool buildFamily(const Input& in, const geo::Placement& p, geo::MeshBuild
          geo::sf_speaker_towers_ts::build(in.proc, mb, p.built) || geo::sf_bart_plazas_ts::build(in.proc, mb, p.built) ||
          geo::sf_classical_column_ts::build(in.proc, mb, p.built) || geo::sf_b6_ts::build(in.proc, mb, p.built) ||
          geo::sf_flower_gardens_ts::build(in.proc, mb, p.built) || geo::sf_s21::build(in.proc, mb, p.built) ||
-         geo::paris_tower_rows::build(in.proc, mb, p.built) || geo::paris_d3_rows::build(in.proc, mb, p.built) ||
-         geo::lmt7::build(in.proc, mb, p.built) || geo::lmt5::build(in.proc, mb, p.built) || geo::lmsc_windmills::build(in.proc, mb, p.built) ||
+                  geo::lmt7::build(in.proc, mb, p.built) || geo::lmt5::build(in.proc, mb, p.built) || geo::lmsc_windmills::build(in.proc, mb, p.built) ||
          geo::lmt13::build(in.proc, mb, p.built) || geo::lmt20::build(in.proc, mb, p.built) || geo::lmt21::build(in.proc, mb, p.built) ||
          geo::lmt25::build(in.proc, mb, p.built) || geo::lmt27::build(in.proc, mb, p.built) || geo::lmt28::build(in.proc, mb, p.built) ||
          geo::lmt29::build(in.proc, mb, p.built) || geo::lmt30::build(in.proc, mb, p.built) || geo::lmt31::build(in.proc, mb, p.built) ||

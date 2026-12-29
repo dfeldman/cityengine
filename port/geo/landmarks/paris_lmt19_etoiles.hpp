@@ -1,4 +1,4 @@
-// lmT19: paris/ivry/etoiles.ts ivryJeanneHachette, ivryEtoile (terraces). Line-by-line; file-local names live in geo::lmt19::etoiles_ts. ivryTourRaspail is already in paris_tower_rows.hpp.
+// lmT19: paris/ivry/etoiles.ts ivryJeanneHachette, ivryEtoile (terraces). Line-by-line; file-local names live in geo::lmt19::etoiles_ts. ivryTourRaspail is already in port/data/landmarks/paris-towers.json.
 #pragma once
 #include <algorithm>
 #include <cmath>

@@ -1,4 +1,4 @@
-// lmT19: paris/defense2/archipel.ts archipel (archipelLow is in paris_tower_rows.hpp). Line-by-line; names in geo::lmt19::archipel_ts.
+// lmT19: paris/defense2/archipel.ts archipel (archipelLow is in port/data/landmarks/paris-towers.json). Line-by-line; names in geo::lmt19::archipel_ts.
 #pragma once
 #include <vector>
 #include "fit.hpp"

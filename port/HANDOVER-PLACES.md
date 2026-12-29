@@ -17,7 +17,7 @@ Worked example, golf: RING() of geo/golf.hpp -> data/cities/san-francisco/places
 ## Left, in this order
 - Small: hand_looks (ENTRIES by OSM id, palettes, AREAS; loadHandLooks has no profile and about 25 callers in tests), night_lights, river_traffic/boat_fleet3/moored, balloons/ferris, aircraft/birds/critters/beach_life/dry_ground/bank_mend, town (heat grid by tile number), street_rules, bore_cut, game/deliveries, engine/app/map/map_data.cpp, the single places at the end of section a of CITY-NAMES.md.
 - `isParisLook` still in ad_plan.hpp `build` (billboard shape, posters a stop: only when a city has no plan file).
-- Large: paris_d3_rows (957 rows), sf_tower_rows*. Each row is a function that fills a TowerSpec from `fit`; it needs a reader for TowerSpec/BaseSpec/Tier/face (names of the fields as keys) and a program that prints the specs. First look which rows use more of `fit` than its height.
+- Done 2026-12-29: paris_d3_rows, paris_tower_rows and sf_tower_rows are port/data/landmarks/*.json (reader: geo/landmarks/tower_spec_json.hpp).
 
 ## Traps
 - `places<T>()` gives a reference that lives as long as the profile: keep the ProfilePtr, never `const auto& x = profile::load(...)->places<T>()`.

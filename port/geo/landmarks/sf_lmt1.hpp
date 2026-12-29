@@ -1,4 +1,4 @@
-// lmT1: SF builders that call tower()/facade()/bankTemple() and then draw more (the hand cases the gen-tower-rows.ts generator lists as
+// lmT1: SF builders that call tower()/facade()/bankTemple() and then draw more (the hand cases the old generator of the tower rows lists as
 // "draws more than its tower()"). Line-by-line; `// file.ts:N` tags. Sources: sf/districts/{bank-temples,market-mid,market-west,manual-1,
 // tierA-1..4,model-opus,model-2,civic-1,parks,rebuild-e15,fidi-3}.ts, sf/oddities.ts, sf/experiments/{e9,e14}.ts, sf/batches/{b3,b4,b11}.ts.
 // The signs side channel (sign()/signText) is a documented no-op.

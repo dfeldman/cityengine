@@ -1,5 +1,5 @@
-// The lettering that three SF "tower row" builders add after their tower(): the generated sf_tower_rows.hpp holds only the tower spec, so the
-// signText calls live here and sf_tower_rows::build calls extras() after tower() (port/tools/gen-tower-rows.ts emits the same call).
+// The lettering that three SF "tower row" builders add after their tower(): their row (port/data/landmarks/sf-towers.json) holds only the tower spec, so the
+// signText calls live here and tower_rows::build calls extras() after tower().
 // fireStation3/16: sf/districts/tierA-5.ts:21 fireStation(); t4b62_32947763: sf/downtown-t4.ts:902; market1089: sf/market-fidi.ts:1845 + frontLettering :1832.
 #pragma once
 #include <string>

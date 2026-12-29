@@ -499,7 +499,7 @@ Size in KB of the whole header. Everything goes to `port/data/features/<city>/`,
 
 | header | KB | content | file |
 |---|---|---|---|
-| landmarks/paris_d3_rows*, sf_tower_rows* | 722, 298 | rows of landmark parts | landmark data packs, one per landmark, beside the models |
+| data/landmarks/*.json (was landmarks/paris_d3_rows*, sf_tower_rows*) | 563 | rows of landmark parts | done 2026-12-29: read by geo/landmarks/tower_rows.hpp |
 | (done) letters3d_data | 712 | glyph outlines, 13 alphabets: no city data, but not code | port/assets/signs/letters3d.bin |
 | (done) bridge_masks_data | 197 | carved heads of one Paris bridge | port/assets/bridges/masks.bin |
 | (done) ride/foot_low_data | 164 | footways to lower, both cities | foot-low.bin |
