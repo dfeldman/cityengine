@@ -446,7 +446,7 @@ Each phase leaves a bake that works. **Rule for phases 1 to 4: same files as bef
 | **6. Publishing** | Content names in R2, manifest in `datafs`, `publish`, going back. | a one-tile change uploads and downloads one tile |
 | **7. After** | One attribute vocabulary, `simple` and `kit` retired, BML; other machines; Tokyo; then the compact tile format. | |
 
-**Where it stands** (29 December 2026): of phase 1 the runner, store, clean room, IDs, trace, tests and `clean` are there, with the four post-bake steps, checked on both cities against today's files ([README](../../bakery/README.md)). Next: pinned sources and credits; and phase 0, without which the old bake cannot go in.
+**Where it stands**: [STATUS.md](STATUS.md).
 
 - Phases 2 and 6 touch other files than 3 and 4 and can run beside them.
 - The old commands work until phase 4 ends, then `tools/bake.ts` is deleted.
