@@ -21,6 +21,7 @@ import type { Terrain } from '../city/terrain.ts'
 import { buildingFooting, simplifyRing } from '../map/footing.ts'
 import type { TileLayer } from './city.ts'
 import { ROOF_RGB } from '../city/paris/materials.ts'
+import { gradeRoof } from './paris-grade.ts'
 
 type P = { x: number; z: number }
 type Rgb = [number, number, number]
@@ -36,6 +37,8 @@ export const HOUSES = {
   bay: 2.7, margin: 0.8,
   /** window: width, upper-storey height, ground-storey height, ground sill */
   win: { w: 0.95, h: 1.55, hGround: 1.45, sill: 0.95, frame: 0.07, shutterW: 0.44 },
+  /** how far each facade layer stands off the wall: a step under ~3 cm z-fights at a few hundred metres (owner, 2026-12-07) */
+  relief: { plinth: 0.03, frame: 0.04, glass: 0.07, bar: 0.1, transom: 0.105, shutter: 0.12, doorFrame: 0.04, door: 0.075, doorGlass: 0.11, garage: 0.06 },
   /** share of houses with shutters, percent */
   shutters: 80,
   door: { w: 1.0, h: 2.15, porchShare: 55 },
@@ -54,13 +57,16 @@ export const HOUSES = {
   /** a neighbour only makes a party wall (and so a ROW house) at this floor area (m²) and height (m): a garage or lean-to annex against a villa does not */
   partyMinArea: 45, partyMinHeight: 5,
   /** the street wall: height range, thickness, coping, pier; share with railings on a low wall; the gap widths */
-  wall: { h: [1.8, 2.5] as [number, number], t: 0.22, coping: 0.08, pier: 0.4, railShare: 25, lowH: 0.6, railH: 1.6, gate: 1.05, garage: 2.9, garageShare: 70,
+  // (owner 2026-12-12, "privacy walls don't look great": lower, piers at intervals with stepped caps, a real coping, a plinth,
+  //  iron gates and slatted metal garage gates — the plain 2.3 m slabs with plank-textured blocks in the gaps read as boxes)
+  wall: { h: [1.4, 2.0] as [number, number], t: 0.22, coping: 0.1, copingOver: 0.06, pier: 0.44, pierOver: 0.15, pierEvery: 3.6,
+    plinthH: 0.28, railShare: 50, lowH: 0.75, railH: 1.75, gate: 1.05, garage: 2.9, garageShare: 70, slat: 0.12,
     /** plot margin each side of the house front (m), and the least wall (m) */
     side: [3, 6] as [number, number], least: 12, most: 30 },
   /** the setback (pavement edge to house front) under which a house stands ON the street and gets no wall, and over which the plot is not fenced */
   onStreet: 0.9, farthest: 18,
   /** the hedge behind the wall: width, extra height over the wall, share of walls that have one */
-  hedge: { w: 0.85, over: [0.3, 0.9] as [number, number], share: 60, behind: 0.65 },
+  hedge: { w: 0.9, over: [0.6, 1.4] as [number, number], share: 60, behind: 0.75, lump: [0.9, 1.8] as [number, number], bump: 0.22, jitter: 0.2 },
   /** a street this far from the house front is not its street (m) */
   streetReach: 40,
   /** the eaves' overhang (m) */
@@ -69,20 +75,28 @@ export const HOUSES = {
 
 const WALLS: Record<string, { colours: Rgb[]; surface: Surface; trim: Rgb }> = {
   brick: { colours: [[0.66, 0.31, 0.22], [0.6, 0.28, 0.2], [0.7, 0.4, 0.28]], surface: 'brick', trim: [0.9, 0.87, 0.8] },
-  render: { colours: [[0.92, 0.86, 0.74], [0.9, 0.82, 0.68], [0.95, 0.92, 0.85], [0.88, 0.8, 0.66]], surface: 'stucco', trim: [0.97, 0.95, 0.9] },
+  // white render (owner 2026-12-12: "houses should be white"); one warm off-white, still bright under the warm sun
+  render: { colours: [[0.97, 0.97, 0.95], [0.95, 0.95, 0.93], [0.98, 0.97, 0.94], [0.94, 0.92, 0.87]], surface: 'stucco', trim: [0.99, 0.99, 0.98] },
   millstone: { colours: [[0.72, 0.64, 0.5], [0.66, 0.58, 0.46]], surface: 'ashlar', trim: [0.66, 0.32, 0.23] },
-  stone: { colours: [[0.84, 0.8, 0.72], [0.8, 0.77, 0.7]], surface: 'ashlar', trim: [0.94, 0.92, 0.87] },
+  stone: { colours: [[0.9, 0.88, 0.82], [0.87, 0.85, 0.8]], surface: 'ashlar', trim: [0.96, 0.95, 0.92] },
 }
 const SHUTTER: Rgb[] = [[0.27, 0.38, 0.32], [0.35, 0.42, 0.5], [0.92, 0.9, 0.85], [0.38, 0.3, 0.24], [0.5, 0.2, 0.17], [0.55, 0.57, 0.55]]
 const GLASS: Rgb = [0.2, 0.26, 0.31]
 const DOOR: Rgb[] = [[0.25, 0.3, 0.28], [0.4, 0.27, 0.2], [0.2, 0.24, 0.32], [0.55, 0.2, 0.18], [0.9, 0.88, 0.82]]
-const IRON: Rgb = [0.13, 0.14, 0.15]
-const HEDGE: Rgb[] = [[0.18, 0.34, 0.17], [0.22, 0.4, 0.2], [0.16, 0.3, 0.16]]
+const HEDGE: Rgb[] = [[0.22, 0.4, 0.19], [0.27, 0.46, 0.22], [0.2, 0.36, 0.18]]
 const PLINTH: Rgb = [0.55, 0.53, 0.5]
-const WALL_RENDER: Rgb[] = [[0.88, 0.83, 0.72], [0.9, 0.88, 0.8], [0.82, 0.78, 0.7]]
+const WALL_RENDER: Rgb[] = [[0.94, 0.93, 0.9], [0.96, 0.95, 0.93], [0.9, 0.89, 0.86]]
 const DRIVE: Rgb = [0.5, 0.49, 0.47]
+/** a front wall's coping: pale stone, or a terracotta tile cap */
+const COPING: Rgb[] = [[0.84, 0.82, 0.77], [0.8, 0.79, 0.75], [0.62, 0.34, 0.25]]
+/** iron gates and railings: black, anthracite, a dark green, a dark blue-grey */
+const GATE_IRON: Rgb[] = [[0.12, 0.13, 0.14], [0.2, 0.21, 0.23], [0.13, 0.22, 0.17], [0.18, 0.22, 0.28]]
+/** sliding garage gates: anthracite, white, grey, dark green */
+const GARAGE_GATE: Rgb[] = [[0.22, 0.23, 0.25], [0.9, 0.9, 0.88], [0.5, 0.52, 0.54], [0.16, 0.26, 0.21]]
 const TILE_COLOURS: Rgb[] = [[0.6, 0.32, 0.23], [0.66, 0.38, 0.26], [0.52, 0.28, 0.22]]
 const SLATE: Rgb = [0.27, 0.29, 0.33]
+/** share of unknown roofs that are tile, percent (the rest slate); IGN 2026-12-12: suburban roofs are about half grey */
+const TILE_SHARE = 50
 const CHIMNEY: Rgb = [0.6, 0.38, 0.3]
 
 function rngOf(seed: number): () => number {
@@ -95,6 +109,7 @@ function rngOf(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296
   }
 }
+const shade = (c: Rgb, k: number): Rgb => [c[0] * k, c[1] * k, c[2] * k]
 const pick = <T>(r: () => number, l: readonly T[]): T => l[Math.floor(r() * l.length) % l.length]
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 
@@ -254,7 +269,7 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
     const h = H
     w.rect(out, 0, w.L, y0 - 0.4, y0 + h, 0, wallC, tag)
     if (party[i]) return
-    if (b.wall !== 'stone') w.rect(out, 0, w.L, y0 - 0.4, y0 + HOUSES.plinth, 0.012, PLINTH, surfaceTag('ashlar'))
+    if (b.wall !== 'stone') w.rect(out, 0, w.L, y0 - 0.4, y0 + HOUSES.plinth, HOUSES.relief.plinth, PLINTH, surfaceTag('ashlar'))
     if (w.L < 1.9) return
     const nb = Math.max(1, Math.floor((w.L - 2 * HOUSES.margin) / HOUSES.bay))
     const pitch = (w.L - 2 * HOUSES.margin) / nb
@@ -265,7 +280,7 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
         const ground = s === 0
         if (ground && isDoor) { doorAndPorch(out, w, c, y0, doorC, r, !row); continue }
         if (ground && i === front && garageDoor && k === (nb > 1 ? (Math.min(doorBay, nb - 1) === 0 ? 1 : 0) : -1)) {
-          w.rect(out, c - 1.2, c + 1.2, y0, y0 + 2.1, 0.03, pick(r, DOOR), surfaceTag('planks'))
+          w.rect(out, c - 1.2, c + 1.2, y0, y0 + 2.1, HOUSES.relief.garage, pick(r, DOOR), surfaceTag('planks'))
           continue
         }
         // a side wall's ground floor is blind more often than the front's
@@ -285,9 +300,9 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
   const rect = ringArea(ring) / Math.max(1, 4 * hu * hv) >= HOUSES.rectFill && ring.length <= 8
   const hip = !row && r() * 100 < HOUSES.hipShare
   const rise = Math.max(HOUSES.riseMin, Math.min(HOUSES.riseMax, (hip ? Math.min(hu, hv) : hv) * HOUSES.pitch))
-  const base: Rgb = r() < 0.62 ? pick(r, TILE_COLOURS) : SLATE
+  const base: Rgb = r() * 100 < TILE_SHARE ? pick(r, TILE_COLOURS) : SLATE
   const known = b.roofColour && [...TILE_COLOURS, SLATE, ROOF_RGB.tile, ROOF_RGB.slate].some((c) => Math.hypot(c[0] - b.roofColour[0], c[1] - b.roofColour[1], c[2] - b.roofColour[2]) < 0.04)
-  const k0 = known ? b.roofColour : base
+  const k0 = gradeRoof(known ? b.roofColour : base)  // render/paris-grade.ts: slate lighter, tile a little less orange
   const jig = 0.92 + r() * 0.16
   const colour: Rgb = [k0[0] * jig, k0[1] * jig, k0[2] * jig]
   const tile = surfaceTag('tile')
@@ -336,8 +351,8 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
         const yt = yb + dh
         const sBack = frontV * hv * (1 - (yt - ye) / rh)
         out.quad([P3(u - dw, sF, yb - 0.1), P3(u + dw, sF, yb - 0.1), P3(u + dw, sF, yt), P3(u - dw, sF, yt)], [fw.nx, 0, fw.nz], UV, wallC, tag)
-        out.quad([P3(u - dw * 0.62, sF + frontV * 0.02, yb + 0.2), P3(u + dw * 0.62, sF + frontV * 0.02, yb + 0.2), P3(u + dw * 0.62, sF + frontV * 0.02, yt - 0.2),
-          P3(u - dw * 0.62, sF + frontV * 0.02, yt - 0.2)], [fw.nx, 0, fw.nz], UV, GLASS, surfaceTag('glass'))
+        out.quad([P3(u - dw * 0.62, sF + frontV * HOUSES.relief.glass, yb + 0.2), P3(u + dw * 0.62, sF + frontV * HOUSES.relief.glass, yb + 0.2), P3(u + dw * 0.62, sF + frontV * HOUSES.relief.glass, yt - 0.2),
+          P3(u - dw * 0.62, sF + frontV * HOUSES.relief.glass, yt - 0.2)], [fw.nx, 0, fw.nz], UV, GLASS, surfaceTag('glass'))
         for (const sg of [-1, 1]) {
           out.quad([P3(u + sg * dw, sF, yb - 0.1), P3(u + sg * dw, sBack, yt), P3(u + sg * dw, sBack, yt), P3(u + sg * dw, sF, yt)], N3(sg, 0, 0), UV, wallC, tag)
         }
@@ -423,74 +438,104 @@ export function drawHouse(out: MeshBuilder, b: PackedBuilding, others: Other[], 
   let cur = p0
   for (const g of gaps) { if (g.a > cur + 0.05) pieceSpans.push([cur, g.a]); cur = g.b }
   if (p1 > cur + 0.05) pieceSpans.push([cur, p1])
-  const T = HOUSES.wall.t
-  const pillar = (p: number): void => {
-    const y = gY(p)
-    box(out, wl, p - HOUSES.wall.pier / 2, p + HOUSES.wall.pier / 2, off(-HOUSES.wall.pier / 2), off(HOUSES.wall.pier / 2), y - 0.3, y + wallH + 0.25, fenceC, surfaceTag('stucco'))
-    box(out, wl, p - HOUSES.wall.pier / 2 - 0.04, p + HOUSES.wall.pier / 2 + 0.04, off(-HOUSES.wall.pier / 2 - 0.04), off(HOUSES.wall.pier / 2 + 0.04), y + wallH + 0.25, y + wallH + 0.33, [0.8, 0.78, 0.72], 0)
+  const T = HOUSES.wall.t, W = HOUSES.wall
+  const copeC = pick(r, COPING), ironC = pick(r, GATE_IRON)
+  // a pier: proud of the wall both sides, a little taller, with a slab cap and a smaller block on it
+  const pillar = (p: number, top: number): void => {
+    const y = gY(p), h2 = W.pier / 2
+    box(out, wl, p - h2, p + h2, off(-h2), off(h2), y - 0.3, y + top + W.pierOver, fenceC, surfaceTag('stucco'))
+    box(out, wl, p - h2, p + h2, off(-h2), off(h2), y - 0.3, y + W.plinthH, PLINTH, surfaceTag('ashlar'))
+    const capY = y + top + W.pierOver
+    box(out, wl, p - h2 - 0.05, p + h2 + 0.05, off(-h2 - 0.05), off(h2 + 0.05), capY, capY + 0.08, copeC, 0)
+    box(out, wl, p - h2 + 0.08, p + h2 - 0.08, off(-h2 + 0.08), off(h2 - 0.08), capY + 0.08, capY + 0.16, copeC, 0)
   }
+  // iron bars between two points along the line, from yA to yB above the ground there
+  const bars = (s0: number, s1: number, yA: number, yB: number, c: Rgb, spacing = 0.13): void => {
+    const n = Math.max(2, Math.floor((s1 - s0) / spacing))
+    for (let k = 0; k <= n; k++) {
+      const p = s0 + ((s1 - s0) * k) / n
+      box(out, wl, p - 0.012, p + 0.012, off(-0.012), off(0.012), yA, yB + 0.06, c, 0)   // (a spike above the top rail)
+    }
+    for (const yy of [yA + 0.06, yB - 0.06]) box(out, wl, s0, s1, off(-0.022), off(0.022), yy - 0.025, yy + 0.025, c, 0)
+  }
+  const wallTop = railed ? W.lowH : wallH
   for (const [s0, s1] of pieceSpans) {
     const ya = gY(s0), yb = gY(s1)
     const base = Math.min(ya, yb) - 0.3
-    const hh = railed ? HOUSES.wall.lowH : wallH
-    const topY = Math.max(ya, yb) + hh
+    const topY = Math.max(ya, yb) + wallTop
     box(out, wl, s0, s1, off(-T / 2), off(T / 2), base, topY, fenceC, surfaceTag('stucco'))
-    box(out, wl, s0, s1, off(-T / 2 - 0.04), off(T / 2 + 0.04), topY, topY + HOUSES.wall.coping, [0.8, 0.78, 0.72], 0)
-    if (railed) {
-      const rail = HOUSES.wall.railH
-      const nbar = Math.max(2, Math.floor((s1 - s0) / 0.16))
-      for (let k = 0; k <= nbar; k++) {
-        const p = s0 + ((s1 - s0) * k) / nbar
-        box(out, wl, p - 0.012, p + 0.012, off(-0.012), off(0.012), topY, topY + rail - HOUSES.wall.lowH, IRON, 0)
-      }
-      for (const yy of [topY + 0.05, topY + rail - HOUSES.wall.lowH - 0.05]) box(out, wl, s0, s1, off(-0.02), off(0.02), yy - 0.025, yy + 0.025, IRON, 0)
-    }
+    box(out, wl, s0, s1, off(-T / 2 - 0.01), off(T / 2 + 0.01), base, Math.max(ya, yb) + W.plinthH, PLINTH, surfaceTag('ashlar'))
+    box(out, wl, s0, s1, off(-T / 2 - W.copingOver), off(T / 2 + W.copingOver), topY, topY + W.coping, copeC, 0)
+    if (railed) bars(s0, s1, topY + W.coping, Math.max(ya, yb) + W.railH, ironC)
+    // piers at intervals along a long run (not at the run's ends: the gaps' piers and the corners stand there)
+    const n = Math.floor((s1 - s0) / W.pierEvery)
+    for (let k = 1; k < n; k++) pillar(s0 + ((s1 - s0) * k) / n, railed ? W.railH - 0.1 : wallH)
     if (hedgeOn && s1 - s0 > 1.2) {
       const hy = topY + (railed ? 0.2 + hedgeH : hedgeH)
-      box(out, wl, s0 + 0.1, s1 - 0.1, off(HOUSES.hedge.behind - HOUSES.hedge.w / 2), off(HOUSES.hedge.behind + HOUSES.hedge.w / 2), base + 0.4, hy, hedgeC, surfaceTag('clipped'))
+      // lumps of shrub, not one slab: each its own length, height, depth and shade (a single box read as a green coping)
+      const H = HOUSES.hedge
+      for (let q = s0 + 0.1; q < s1 - 0.3;) {
+        const len = Math.min(s1 - 0.1 - q, lerp(H.lump[0], H.lump[1], r()))
+        const dz = (r() - 0.5) * H.jitter, top = hy + (r() - 0.5) * 2 * H.bump
+        box(out, wl, q, q + len, off(H.behind - H.w / 2 + dz), off(H.behind + H.w / 2 + dz), base + 0.4, top, shade(hedgeC, 0.85 + r() * 0.3), surfaceTag('clipped'))
+        q += len * (0.85 + r() * 0.1)   // (they overlap a little)
+      }
     }
   }
+  // the run's two ends
+  if (pieceSpans.length) { pillar(pieceSpans[0][0], railed ? W.railH - 0.1 : wallH); pillar(pieceSpans[pieceSpans.length - 1][1], railed ? W.railH - 0.1 : wallH) }
   for (const g of gaps) {
-    pillar(g.a - HOUSES.wall.pier / 2 + 0.0); pillar(g.b + HOUSES.wall.pier / 2)
+    const gateH = Math.min(Math.max(wallH, W.railH), 1.9)
+    pillar(g.a - W.pier / 2, gateH); pillar(g.b + W.pier / 2, gateH)
     const ym = gY((g.a + g.b) / 2)
-    const gate = (g.b - g.a)
     if (g.kind === 'gate') {
-      wl.rect(out, g.a, g.b, ym, ym + Math.min(wallH, 1.9), off(0), pick(r, DOOR), surfaceTag(r() < 0.5 ? 'planks' : 'metal'))
+      // a wrought-iron gate: a frame, bars, a solid kick panel at the foot
+      const c = r() < 0.75 ? ironC : pick(r, GATE_IRON)
+      bars(g.a + 0.03, g.b - 0.03, ym + 0.05, ym + gateH, c, 0.11)
+      wl.rect(out, g.a + 0.03, g.b - 0.03, ym + 0.05, ym + 0.45, off(0), c, surfaceTag('metal'))
+      for (const p of [g.a + 0.04, g.b - 0.04]) box(out, wl, p - 0.03, p + 0.03, off(-0.03), off(0.03), ym, ym + gateH + 0.04, c, 0)
       box(out, wl, g.a, g.b, off(-T / 2), off(T / 2), ym - 0.05, ym + 0.02, [0.62, 0.6, 0.57], 0)
     } else {
-      if (r() < 0.7) wl.rect(out, g.a + 0.05, g.b - 0.05, ym, ym + Math.min(wallH, 2.1), off(0), pick(r, DOOR), surfaceTag(r() < 0.6 ? 'planks' : 'metal'))
+      // a sliding garage gate: solid, in horizontal slats (or, a quarter of them, iron bars over a kick panel)
+      const gh = Math.min(gateH, 1.8)
+      if (r() < 0.25) {
+        bars(g.a + 0.05, g.b - 0.05, ym + 0.05, ym + gh, ironC, 0.12)
+      } else {
+        const c = pick(r, GARAGE_GATE)
+        wl.rect(out, g.a + 0.05, g.b - 0.05, ym + 0.05, ym + gh, off(0.02), c, surfaceTag('metal'))
+        for (let y = ym + 0.05 + W.slat; y < ym + gh - 0.02; y += W.slat) box(out, wl, g.a + 0.05, g.b - 0.05, off(-0.01), off(0.0), y - 0.012, y + 0.012, shade(c, 0.72), 0)
+      }
       // the drive: a strip of paving from the pavement to the house
       const d = Math.min(setback + 0.3, 6)
       out.quad([wl.at(g.a, ym + 0.04, off(0.1)), wl.at(g.b, ym + 0.04, off(0.1)), wl.at(g.b, ym + 0.04, off(d)), wl.at(g.a, ym + 0.04, off(d))], [0, 1, 0], UV, DRIVE, surfaceTag('concrete'))
     }
-    void gate
   }
 }
 
 function windowAt(out: MeshBuilder, w: Wall, c: number, yBase: number, sh: number, ground: boolean, _wall: Rgb, trim: Rgb, shutters: boolean, shutterC: Rgb): void {
-  const { win } = HOUSES
+  const { win, relief: rl } = HOUSES
   const h = ground ? win.hGround : win.h
   const sill = yBase + (ground ? win.sill : sh * 0.18)
   const hw = win.w / 2
-  w.rect(out, c - hw - win.frame, c + hw + win.frame, sill - win.frame, sill + h + win.frame, 0.015, trim)
-  w.rect(out, c - hw, c + hw, sill, sill + h, 0.03, GLASS, surfaceTag('glass'))
-  w.rect(out, c - 0.02, c + 0.02, sill, sill + h, 0.04, trim)
-  w.rect(out, c - hw - 0.03, c + hw + 0.03, sill + h * 0.5 - 0.02, sill + h * 0.5 + 0.02, 0.04, trim)
+  w.rect(out, c - hw - win.frame, c + hw + win.frame, sill - win.frame, sill + h + win.frame, rl.frame, trim)
+  w.rect(out, c - hw, c + hw, sill, sill + h, rl.glass, GLASS, surfaceTag('glass'))
+  w.rect(out, c - 0.02, c + 0.02, sill, sill + h, rl.bar, trim)
+  w.rect(out, c - hw - 0.03, c + hw + 0.03, sill + h * 0.5 - 0.02, sill + h * 0.5 + 0.02, rl.transom, trim)
   // the sill, a little proud
   out.quad([w.at(c - hw - 0.1, sill - 0.04, 0.12), w.at(c + hw + 0.1, sill - 0.04, 0.12), w.at(c + hw + 0.1, sill - 0.04, 0.0), w.at(c - hw - 0.1, sill - 0.04, 0.0)], [0, -1, 0], UV, trim, 0)
   if (shutters) {
     const sw = win.shutterW
-    w.rect(out, c - hw - 0.04 - sw, c - hw - 0.04, sill - 0.02, sill + h + 0.02, 0.045, shutterC, surfaceTag('planks'))
-    w.rect(out, c + hw + 0.04, c + hw + 0.04 + sw, sill - 0.02, sill + h + 0.02, 0.045, shutterC, surfaceTag('planks'))
+    w.rect(out, c - hw - 0.04 - sw, c - hw - 0.04, sill - 0.02, sill + h + 0.02, rl.shutter, shutterC, surfaceTag('planks'))
+    w.rect(out, c + hw + 0.04, c + hw + 0.04 + sw, sill - 0.02, sill + h + 0.02, rl.shutter, shutterC, surfaceTag('planks'))
   }
 }
 
 function doorAndPorch(out: MeshBuilder, w: Wall, c: number, y0: number, doorC: Rgb, r: () => number, porchOk: boolean): void {
-  const { door } = HOUSES
+  const { door, relief: rl } = HOUSES
   const hw = door.w / 2
-  w.rect(out, c - hw - 0.08, c + hw + 0.08, y0, y0 + door.h + 0.08, 0.015, [0.95, 0.93, 0.88])
-  w.rect(out, c - hw, c + hw, y0 + 0.02, y0 + door.h, 0.035, doorC, surfaceTag('planks'))
-  w.rect(out, c - hw * 0.6, c + hw * 0.6, y0 + door.h * 0.62, y0 + door.h * 0.92, 0.045, GLASS, surfaceTag('glass'))
+  w.rect(out, c - hw - 0.08, c + hw + 0.08, y0, y0 + door.h + 0.08, rl.doorFrame, [0.95, 0.93, 0.88])
+  w.rect(out, c - hw, c + hw, y0 + 0.02, y0 + door.h, rl.door, doorC, surfaceTag('planks'))
+  w.rect(out, c - hw * 0.6, c + hw * 0.6, y0 + door.h * 0.62, y0 + door.h * 0.92, rl.doorGlass, GLASS, surfaceTag('glass'))
   // two steps up to it
   box(out, w, c - hw - 0.3, c + hw + 0.3, 0, 0.45, y0 - 0.3, y0 + 0.08, [0.66, 0.64, 0.6], surfaceTag('concrete'))
   if (porchOk && r() * 100 < door.porchShare) {

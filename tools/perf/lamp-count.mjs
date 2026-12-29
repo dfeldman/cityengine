@@ -8,7 +8,7 @@ const page = await browser.newPage({ viewport: { width: Number(process.env.W ?? 
 const errs = []
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text().slice(0, 300)) })
 page.on('pageerror', (e) => errs.push('PAGEERROR ' + String(e).slice(0, 400)))
-await page.goto(`http://localhost:5200/?city=${city}&at=${at}&freeze=1&without=life&time=${process.env.TIME ?? 'night'}`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${at}&freeze=1&without=life&time=${process.env.TIME ?? 'night'}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForTimeout(Number(process.env.WAIT ?? 3000))
 const r = await page.evaluate(() => {

@@ -15,6 +15,7 @@ import { SF_BRIDGE_DECKS, BAY_BIKEWAY, BAY_RIDDEN_RAMPS, SALESFORCE_PARK_WAYS, t
 import { PIER39_ROUTE, PIER39_ROUTE_MODEL } from '../src/city/sf/pier39-route.ts'
 import { TEA_GARDEN_LOOP, TEA_GARDEN_LOOP_MODEL } from '../src/city/sf/tea-garden-loop.ts'
 import { UNESCO_TRAILS, UNESCO_TRAILS_MODEL } from '../src/city/paris/unesco-trails.ts'
+import { PARIS_RIDE_LINKS } from '../src/city/paris/ride-links.ts'
 import type { OsmWay } from './overpass.ts'
 
 /** the decks each region's bridge models declare, by `procedural` */
@@ -45,11 +46,12 @@ export function decksOf(region: string, origin: { lat: number; lon: number }): B
  * (docs/SALESFORCE-PARK.md); since 2026-10-17 the Pier 39 Bikeway (src/city/sf/pier39-route.ts), on the deck; since
  * 2026-10-27 the Tea Garden Loop (src/city/sf/tea-garden-loop.ts), on the ground.
  */
-const REGION_WAYS: Record<string, { models: { model: string; ways: AuthoredWay[] }[]; ridden: [number, number][] }> = {
+const REGION_WAYS: Record<string, { models: { model: string | null; ways: AuthoredWay[] }[]; ridden: [number, number][] }> = {
   'san-francisco': { models: [{ model: 'bayBridgeNear', ways: BAY_BIKEWAY }, { model: 'salesforceTransitCenter', ways: SALESFORCE_PARK_WAYS },
     { model: PIER39_ROUTE_MODEL, ways: PIER39_ROUTE }, { model: TEA_GARDEN_LOOP_MODEL, ways: TEA_GARDEN_LOOP }], ridden: BAY_RIDDEN_RAMPS },
   // the Garden of Peace's walks at UNESCO (src/city/paris/unesco-trails.ts)
-  paris: { models: [{ model: UNESCO_TRAILS_MODEL, ways: UNESCO_TRAILS }], ridden: [] },
+  // and links the ride needs that OSM leaves a few metres open (src/city/paris/ride-links.ts)
+  paris: { models: [{ model: UNESCO_TRAILS_MODEL, ways: UNESCO_TRAILS }, { model: null, ways: PARIS_RIDE_LINKS }], ridden: [] },
 }
 
 function placementOf(region: string, procedural: string, origin: { lat: number; lon: number }): ReturnType<typeof placement> | null {
@@ -123,15 +125,24 @@ export function authoredWays(region: string, origin: { lat: number; lon: number 
     nodeAt.set(id, at)
     return id
   }
+  const betweenNodes = (w: AuthoredWay): { x: number; z: number; y: number }[] | null => {
+    const at = [w.a, w.b].map((e) => ('node' in e ? nodeAt.get(e.node) : undefined))
+    return at[0] && at[1] ? at.map((q) => ({ ...proj.toLocal(q!), y: 0 })) : null
+  }
   let next = -800_000_000
   const free = new Map<string, number>()
   const out: OsmWay[] = []
   let k = 0
   for (const group of spec.models) {
-  const pl = placementOf(region, group.model, origin)
-  if (!pl) continue
+  // (a group with no model joins two OSM nodes straight: its geometry is theirs)
+  const pl = group.model ? placementOf(region, group.model, origin) : null
+  if (group.model && !pl) continue
   for (const w of group.ways) {
-    const world = w.points.map((q) => ({ ...toWorld(pl, q), y: pl.baseY + q.y * pl.scale }))
+    const world = pl ? w.points.map((q) => ({ ...toWorld(pl, q), y: pl.baseY + q.y * pl.scale })) : betweenNodes(w)
+    if (!world) {
+      console.log(`  authored way ${w.name}: its nodes are not in this bake, left out`)
+      continue
+    }
     if (!world.every(inside)) {
       console.log(`  authored way ${w.name}: outside this bake, left out`)
       continue
@@ -152,7 +163,7 @@ export function authoredWays(region: string, origin: { lat: number; lon: number 
     nodes[0] = end(w.a, world[0])
     nodes[nodes.length - 1] = end(w.b, world[world.length - 1])
     const geometry = world.map((q, i) => nodeAt.get(nodes[i]) ?? proj.toLatLon(q))
-    nodes.forEach((n, i) => y.set(n, Math.round(world[i].y * 100) / 100))
+    if (!w.ground) nodes.forEach((n, i) => y.set(n, Math.round(world[i].y * 100) / 100))
     // (a `ground` way is tagged like any OSM path: the bake grades it over the terrain, and nothing holds its heights)
     const tags: Record<string, string> = w.ground
       ? { highway: w.kind, name: w.name, width: '3', bicycle: 'designated', surface: 'asphalt' }

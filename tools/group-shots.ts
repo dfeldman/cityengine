@@ -93,7 +93,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: VIEWPORT })
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 300)))
 // the model= param just needs SOME valid builder to boot the scene; __rebuildGroup replaces its geometry entirely
-await page.goto(`${BASE}/?model=${resolved[0].model}`)
+await page.goto(`${BASE}/dash.html?model=${resolved[0].model}`)
 await page.waitForFunction('window.modelReady === true', null, { timeout: 60_000 })
 const b = await page.evaluate(`window.__rebuildGroup(${JSON.stringify(resolved)})`) as { min: number[]; max: number[]; triangles: number }
 console.log(groupName, b.triangles, 'triangles, bounds', b.min, '..', b.max)

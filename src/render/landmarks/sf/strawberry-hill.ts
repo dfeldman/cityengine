@@ -195,6 +195,11 @@ export function goldenGatePavilion(out: MeshBuilder, fit: Fit): void {
  * 2026-10-04). Standalone, centred on the middle fountain; local +x runs along the axis (rotateDeg set in the
  * manifest), +z across it.
  */
+/**
+ * The Rideout figure's lower body, a tapering pale stone column out of the bowl (the photographs lose it in the jets'
+ * spray, and so did the Modly cut-out): its top over the bowl's bronze base (bowlY), where sf-rideout-swan (hips up) stands
+ */
+export const RIDEOUT_FIGURE_DY = 1.4
 export function musicConcourse(out: MeshBuilder, fit: Fit): void {
   const g = fit.groundAt ?? (() => 0)
   const HL = 100, HW = 52
@@ -282,15 +287,9 @@ export function musicConcourse(out: MeshBuilder, fit: Fit): void {
       out.water.push({ kind: 'splash', at: [f, BOWL_Y + 0.01, 0], r: 0.7 })
       continue
     }
-    // the figure and the swan, pale stone
-    const fy = bowlY + 0.35
-    prism(out, f, 0, fy, fy + 1.3, 0.42, 8, PALE, surfaceTag('ashlar'), 0.32)
-    prism(out, f, 0, fy + 1.3, fy + 2, 0.36, 8, PALE, surfaceTag('ashlar'), 0.28)
-    prism(out, f + 0.08, 0, fy + 2, fy + 2.35, 0.2, 8, PALE, surfaceTag('ashlar'), 0.17)
-    strut(out, [f + 0.25, fy + 0.6, 0.25], [f + 0.35, fy + 2.9, 0.1], 0.14, 0.11, PALE, surfaceTag('ashlar'))
-    strut(out, [f + 0.35, fy + 2.9, 0.1], [f - 0.1, fy + 3.2, 0.05], 0.11, 0.09, PALE, surfaceTag('ashlar'))
-    strut(out, [f - 0.1, fy + 3.2, 0.05], [f - 0.35, fy + 2.85, 0], 0.09, 0.06, PALE, surfaceTag('ashlar'))
-    for (const sg of [-1, 1]) strut(out, [f + 0.05, fy + 1.8, sg * 0.3], [f + 0.3, fy + 2.7, sg * 0.15], 0.08, 0.07, PALE, surfaceTag('ashlar'))
+    // the figure and the swan, pale stone: the Modly GLB sf-rideout-swan (san-francisco-statues.json) on a low stone
+    // boss in the bowl, its top RIDEOUT_FIGURE_DY over the bowl's (the entry's `at` y is read off a probe of this top)
+    prism(out, f, 0, bowlY + 0.3, bowlY + RIDEOUT_FIGURE_DY, 0.48, 12, PALE, surfaceTag('granite'), 0.3)
     /*
      * The ring of jets, from nozzles in the pool a stride out from the bowl, each topping out a metre over the bowl's
      * lip and coming down just inside it. For an apex `h` over the nozzle and a landing `dy` over it: vy = √(2gh), the

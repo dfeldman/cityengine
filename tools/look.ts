@@ -28,7 +28,7 @@ try {
   page.on('pageerror', (e: Error) => console.log('PAGEERROR', String(e.stack ?? e).slice(0, 600)))
   const [la, lo] = rest[0].split(',')
   const time = opt('time', 'day')
-  await page.goto(`http://localhost:5200/?city=${process.env.CITY ?? 'san-francisco'}&at=${la},${lo}&freeze=1&fog=off&far=7000&time=${time}`)
+  await page.goto(`http://localhost:5200/dash.html?city=${process.env.CITY ?? 'san-francisco'}&at=${la},${lo}&freeze=1&fog=off&far=7000&time=${time}`)
   await page.waitForFunction('window.gameReady === true', null, { timeout: 240000 }).catch(() => console.log('(not ready in 4 min)'))
   await page.waitForTimeout(3000)
   // (keys to press once loaded: `--keys=j` turns on the large path lines)

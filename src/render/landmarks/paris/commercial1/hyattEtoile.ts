@@ -22,12 +22,14 @@ const TOWER: P[] = [[-14.5, 9.2], [1.5, 9.2], [13.5, 2.2], [22.5, -7.8], [25.5, 
 const chaikin = (p: P[]): P[] => p.flatMap((a, i) => { const b = p[(i + 1) % p.length]; return [[a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]] as P[] })
 
 export const HYATT = {
-  PODIUM_H: 17, SMOOTH: 2, RIB_EVERY: 2, DX: 0, DZ: 0, /* nudge the lidar outline */
+  PODIUM_H: 17, SMOOTH: 2, DX: 0, DZ: 0, /* nudge the lidar outline */
   FLOOR: 3.4, BASE_GAP: 4, MAST_H: 50, CROWN: 6, RIBS: 6,
+  /* skin from Commons photos (Hyatt Regency Paris Étoile, 7 February 2014.jpg): dense white fins, warm tan spandrels, small dark windows */
+  FIN_STEP: 2.2, FIN_D: 0.6, FIN_W: 0.55, WIN_LO: 1.0, WIN_HI: 0.9, WIN_W: 0.55, /* window height = FLOOR-WIN_LO-WIN_HI; WIN_W = share of each bay */
 }
 
 export const hyattEtoile = (out: MeshBuilder, fit: Fit): void => {
-  const K = HYATT, H = fit.height, conc = hex('#d8d2c4'), rib = hex('#ebe6da'), glass = hex('#3a4650'), pod = hex('#b9b2a2'), podG = hex('#2e383f'), roofC = hex('#8f897c')
+  const K = HYATT, H = fit.height, conc = hex('#a6998b'), rib = hex('#f2efe8'), glass = hex('#2c353d'), pod = hex('#b9b2a2'), podG = hex('#2e383f'), roofC = hex('#8f897c')
   // podium: the relation's ring extruded
   const ring: P[] = fit.ring?.length ? fit.ring.map((p) => [p.x, p.z]) : [[-fit.hx, -fit.hz], [fit.hx, -fit.hz], [fit.hx, fit.hz], [-fit.hx, fit.hz]]
   for (let i = 0; i < ring.length; i++) {
@@ -44,13 +46,18 @@ export const hyattEtoile = (out: MeshBuilder, fit: Fit): void => {
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length]
     wall(out, a, b, y0, H, conc)
-    for (let f = 0; f < n; f++) {
-      const y = y0 + K.BASE_GAP + f * K.FLOOR
-      wall(out, a, b, y + 0.9, y + K.FLOOR - 0.5, glass, 0.04)
-    }
-    if (i % K.RIB_EVERY === 0) { // vertical ribs
-      const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz)
-      box(out, a[0] + dz / l * 0.35, (y0 + top) / 2, a[1] - dx / l * 0.35, 0.35, (top - y0) / 2, 0.35, rib)
+    const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = dz / l, nz = -dx / l
+    const bays = Math.max(1, Math.round(l / K.FIN_STEP)), bw = l / bays
+    for (let j = 0; j < bays; j++) {
+      const t0 = (j + 0.5 - K.WIN_W / 2) * bw / l, t1 = (j + 0.5 + K.WIN_W / 2) * bw / l
+      const p0: P = [a[0] + dx * t0, a[1] + dz * t0], p1: P = [a[0] + dx * t1, a[1] + dz * t1]
+      for (let f = 0; f < n; f++) {
+        const y = y0 + K.BASE_GAP + f * K.FLOOR
+        wall(out, p0, p1, y + K.WIN_LO, y + K.FLOOR - K.WIN_HI, glass, 0.04)
+      }
+      // white fin at the bay edge, standing proud of the face
+      const fx = a[0] + dx * (j * bw / l) + nx * K.FIN_D / 2, fz = a[1] + dz * (j * bw / l) + nz * K.FIN_D / 2
+      box(out, fx, (y0 + top) / 2, fz, K.FIN_W / 2, (top - y0) / 2, K.FIN_D / 2, rib)
     }
   }
   cap(out, pts, H, roofC)

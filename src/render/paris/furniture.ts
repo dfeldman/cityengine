@@ -33,11 +33,11 @@ const GLASS: Rgb = [0.95, 0.88, 0.72]
 /** lantern dimensions at scale 1 (metres): glass height, corner radius at the bottom / top, brim, hat, finial */
 const LN = { base: 0.07, glass: 0.58, r0: 0.145, r1: 0.215, brimR: 0.29, brimH: 0.06, hat: 0.2, fin: 0.14, mull: 0.011 }
 /** lantern's overall height at scale 1 */
-const LN_H = LN.base + LN.glass + LN.brimH + LN.hat + LN.fin
+export const LN_H = LN.base + LN.glass + LN.brimH + LN.hat + LN.fin
 const COL = { top: 6.75, shaftR0: 0.085, shaftR1: 0.058 }
 
 /** the Paris lantern, base plate at y; `full` false drops the corner mullions (distant / hanging lanterns) */
-function lanternParis(out: MeshBuilder, x: number, y: number, z: number, scale = 1, full = true): void {
+export function lanternParis(out: MeshBuilder, x: number, y: number, z: number, scale = 1, full = true): void {
   const s = scale, q = Math.PI / 4
   const yb = y + LN.base * s, yg = yb + LN.glass * s, yh = yg + LN.brimH * s, yt = yh + LN.hat * s
   lathe(out, x, z, [[0.1 * s, y], [LN.r0 * s * 1.15, y + 0.02 * s], [LN.r0 * s * 1.15, yb]], 4, IRON_G, FIXED, { phase: q, capBottom: full })

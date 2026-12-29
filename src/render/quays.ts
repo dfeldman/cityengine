@@ -62,6 +62,12 @@ const BERGE_REACH = 45
 // lower quays shorter than this along the street are dropped; gaps in one shorter than BERGE_MIN_GAP are filled
 const BERGE_MIN_RUN = 16
 const BERGE_MIN_GAP = 24
+/**
+ * Pass 1 reads the river and the walls only for steps within this of the tile (m); farther steps are counted along the quay and
+ * left blank. Past twice the short-run and gap rules' reach, no step can change how this tile's steps come out — and reading the
+ * whole of a kilometre of quai in every tile it touched made one tile's quays 135–260 ms in a frame (perf audit, 2026-11-30).
+ */
+const QUAY_STEP_WINDOW = 2 * (BERGE_MIN_RUN + BERGE_MIN_GAP)
 // stairs up from the lower quay, against the wall: one every BERGE_STAIR_PITCH metres of run, BERGE_STAIR_W wide
 const BERGE_STAIR_PITCH = 90
 const BERGE_STAIR_W = 1.8
@@ -102,7 +108,17 @@ const BERGE_BOXES = false
 const QW_THICK = WG_THICK
 const QW_DECK_TOE = WG_TOE
 const QW_CAP_UP = 0.08
+/**
+ * STRAY WALLS (owner, 2026-12-04: "stray quay walls … on level ground, near another (correct) quay wall", Île Saint-Louis):
+ * the bake ships some pieces (727 in paris-centre) whose top stands well above the ground on BOTH sides, which is level —
+ * a lower-quay line given the upper quay's top. A piece whose ground QW_STRAY_PROBE m out on each side differs by less than
+ * QW_STRAY_LEVEL and lies more than QW_STRAY_RISE below its top is not drawn.
+ */
+const QW_STRAY_PROBE = 3, QW_STRAY_LEVEL = 0.5, QW_STRAY_RISE = 2
 const QW_CAP_T = 0.3
+/** the cap stands QW_CAP_PROUD out of both faces and the wall box stops QW_CAP_SINK under the cap's top: flush, the cap's sides and top lay in
+ *  the wall's own faces and the 0.3 m strip along the landward side flickered (owner, 2026-12-07) */
+const QW_CAP_PROUD = 0.04, QW_CAP_SINK = 0.1
 /** the cap out over the slope behind a wall to the baked `cap` width: off, the wall's own thickness only — the ground is the 1 m survey now and
  *  a flat slab metres wide at the wall's top stood through it in a sawtooth (owner, 2026-11-08: "just the wall … with low tesselation") */
 const QW_CAP_WIDE = false
@@ -114,19 +130,26 @@ const QW_OVERLAP = 0.02
 const QW_MITRE = true, QW_MITRE_MAX = 2
 /** a piece's top slopes from end to end, meeting its neighbours' (owner, 2026-11-10: the wall down a tunnel mouth went up in steps); not across a step over QW_SLOPE_MAX m */
 const QW_SLOPE = true, QW_SLOPE_MAX = 1.5
+/*
+ * A tile's quays are built in steps (TileLayer.buildSteps): pauses between this many in-window quay steps (pass 1, the river and wall
+ * search), drawn steps, shipped walls, beach steps, and bank segments of this tile (skipped ones: QUAY_SKIP_SLICE). One Seine tile's
+ * quays were 140–170 ms of a single frame, the worst hitch left while riding (2026-12-09)
+ */
+const QUAY_PASS1_SLICE = 4, QUAY_DRAW_SLICE = 16, QUAY_WALL_SLICE = 4, QUAY_PLAGE_SLICE = 16, QUAY_RING_SLICE = 8, QUAY_SKIP_SLICE = 2000
 /** each piece's run-on past its a and b ends: QW_OVERLAP, and the mitre where another piece meets it end to end */
-function wallJoints(ws: QuayWall[]): Map<QuayWall, [number, number, number, number]> {
+/** piece i's run-on past a and b and its top at a and b are out[4i .. 4i+3] (flat: 67k little arrays in a Map were 12 MB of Paris's heap) */
+function wallJoints(ws: QuayWall[]): Float64Array {
   const key = (x: number, z: number): string => `${Math.round(x * 5)},${Math.round(z * 5)}`
   const at = new Map<string, QuayWall[]>()
   for (const w of ws) for (const k of [key(w.ax, w.az), key(w.bx, w.bz)]) { const l = at.get(k); if (l) l.push(w); else at.set(k, [w]) }
-  const out = new Map<QuayWall, [number, number, number, number]>()
+  const out = new Float64Array(ws.length * 4)
   // the top at an end: the mean of this piece's and the one meeting it there (within QW_SLOPE_MAX), so a run's top is a line, not stairs
   const topAt = (w: QuayWall, x: number, z: number): number => {
     if (!QW_SLOPE) return w.top
     const o = (at.get(key(x, z)) ?? []).filter((v) => v !== w && Math.abs(v.top - w.top) <= QW_SLOPE_MAX)
     return o.length ? (w.top + o.reduce((t, v) => t + v.top, 0) / o.length) / 2 : w.top
   }
-  for (const w of ws) {
+  ws.forEach((w, i) => {
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az) || 1, ux = (w.bx - w.ax) / len, uz = (w.bz - w.az) / len
     const thick = QW_THICK + (w.parapet !== undefined ? QW_DECK_TOE : 0)
     const ext = (x: number, z: number): number => {
@@ -139,8 +162,11 @@ function wallJoints(ws: QuayWall[]): Map<QuayWall, [number, number, number, numb
       }
       return QW_OVERLAP + best
     }
-    out.set(w, [...(QW_MITRE ? [ext(w.ax, w.az), ext(w.bx, w.bz)] : [QW_OVERLAP, QW_OVERLAP]), topAt(w, w.ax, w.az), topAt(w, w.bx, w.bz)] as [number, number, number, number])
-  }
+    out[4 * i] = QW_MITRE ? ext(w.ax, w.az) : QW_OVERLAP
+    out[4 * i + 1] = QW_MITRE ? ext(w.bx, w.bz) : QW_OVERLAP
+    out[4 * i + 2] = topAt(w, w.ax, w.az)
+    out[4 * i + 3] = topAt(w, w.bx, w.bz)
+  })
   return out
 }
 const QW_PARAPET_IN = 0.3
@@ -173,7 +199,7 @@ interface WallIndex {
 
 function wallIndex(ws: QuayWall[]): WallIndex {
   const joints = wallJoints(ws)
-  const C = 25, m = new Map<string, QuayWall[]>()
+  const C = 25, m = new Map<string, QuayWall[]>(), order = new Map(ws.map((w, i) => [w, i]))
   for (const w of ws) {
     for (let cx = Math.floor((Math.min(w.ax, w.bx) - QW_FIND) / C); cx <= Math.floor((Math.max(w.ax, w.bx) + QW_FIND) / C); cx++)
       for (let cz = Math.floor((Math.min(w.az, w.bz) - QW_FIND) / C); cz <= Math.floor((Math.max(w.az, w.bz) + QW_FIND) / C); cz++) {
@@ -182,7 +208,7 @@ function wallIndex(ws: QuayWall[]): WallIndex {
       }
   }
   return {
-    ends: (w) => joints.get(w) ?? [QW_OVERLAP, QW_OVERLAP, w.top, w.top],
+    ends: (w) => { const i = order.get(w); return i === undefined ? [QW_OVERLAP, QW_OVERLAP, w.top, w.top] : [joints[4 * i], joints[4 * i + 1], joints[4 * i + 2], joints[4 * i + 3]] },
     near(x, z, dx, dz) {
       for (const w of m.get(`${Math.floor(x / C)},${Math.floor(z / C)}`) ?? []) {
         const vx = w.bx - w.ax, vz = w.bz - w.az, L2 = vx * vx + vz * vz || 1, L = Math.sqrt(L2)
@@ -195,8 +221,13 @@ function wallIndex(ws: QuayWall[]): WallIndex {
       }
       return null
     },
+    // (from the grid, not a filter of every wall: asked per 3 m of the river's outline in every tile)
     inRect(r) {
-      return ws.filter((w) => { const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2; return x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1 })
+      const got = new Set<QuayWall>()
+      for (let cx = Math.floor(r.x0 / C); cx <= Math.floor(r.x1 / C); cx++)
+        for (let cz = Math.floor(r.z0 / C); cz <= Math.floor(r.z1 / C); cz++)
+          for (const w of m.get(`${cx},${cz}`) ?? []) { const x = (w.ax + w.bx) / 2, z = (w.az + w.bz) / 2; if (x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) got.add(w) }
+      return got.size ? [...got].sort((a, b) => order.get(a)! - order.get(b)!) : []
     },
   }
 }
@@ -209,12 +240,32 @@ const BOOKSELLERS = new Set(["Quai de l'Hôtel de Ville", 'Quai des Célestins',
 
 type P = { x: number; z: number }
 
-function inside(ring: P[], x: number, z: number): boolean {
-  let o = false
+/** the z height of one band of `ringTest`'s edge index (m) */
+const RING_BAND = 8
+/**
+ * `inside` for one ring, answered from its edges binned by z band: the Seine's outline has thousands of points and `wet` is asked
+ * dozens of times a quay metre, which made a quay tile's build a 200+ ms frame (perf audit, 2026-11-30). Exactly `inside`'s answer:
+ * an edge can only flip the count when z lies in its z range, and every edge is in each band its range touches.
+ */
+function ringTest(ring: P[]): (x: number, z: number) => boolean {
+  let z0 = Infinity, z1 = -Infinity
+  for (const q of ring) { z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
+  const nb = Math.max(1, Math.ceil((z1 - z0) / RING_BAND) + 1), bands: number[][] = Array.from({ length: nb }, () => [])
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    if ((ring[i].z > z) !== (ring[j].z > z) && x < ((ring[j].x - ring[i].x) * (z - ring[i].z)) / (ring[j].z - ring[i].z) + ring[i].x) o = !o
+    const lo = Math.floor((Math.min(ring[i].z, ring[j].z) - z0) / RING_BAND), hi = Math.floor((Math.max(ring[i].z, ring[j].z) - z0) / RING_BAND)
+    for (let b = lo; b <= hi; b++) bands[b].push(i, j)
   }
-  return o
+  return (x, z) => {
+    const b = Math.floor((z - z0) / RING_BAND)
+    if (b < 0 || b >= nb) return false
+    const E = bands[b]
+    let o = false
+    for (let k = 0; k < E.length; k += 2) {
+      const ri = ring[E[k]], rj = ring[E[k + 1]]
+      if ((ri.z > z) !== (rj.z > z) && x < ((rj.x - ri.x) * (z - ri.z)) / (rj.z - ri.z) + ri.x) o = !o
+    }
+    return o
+  }
 }
 
 /** An upright box of half-extents (hl along the direction u, hw across it, full height h) at p, on the ground y. */
@@ -247,8 +298,12 @@ export function quaysLayer(scene: Scene, pkg: Pick<CityPackage, 'areas' | 'water
   return {
     name: 'quays',
     build(near, rect) {
+      const g = this.buildSteps!(near, rect)
+      for (;;) { const r = g.next(); if (r.done) return r.value }
+    },
+    *buildSteps(near, rect) {
       const trees: Planting[] = []
-      const m = buildQuays(scene, near.tile.edges, water, terrain, drop, rect, `quays:${near.key}`, near.around.edges, lq, trees, walls)
+      const m = yield* buildQuays(scene, near.tile.edges, water, terrain, drop, rect, `quays:${near.key}`, near.around.edges, lq, trees, walls)
       if (plant) plant(`quays:${near.key}`, trees); else pending.set(near.key, trees)
       return m ? [m] : []
     },
@@ -257,7 +312,7 @@ export function quaysLayer(scene: Scene, pkg: Pick<CityPackage, 'areas' | 'water
   }
 }
 
-interface Water { ring: Point[]; holes: Point[][]; x0: number; x1: number; z0: number; z1: number; level: number }
+interface Water { ring: Point[]; holes: Point[][]; x0: number; x1: number; z0: number; z1: number; level: number; wet: (x: number, z: number) => boolean }
 type Point = { x: number; z: number }
 
 function prepareWater(pkg: Pick<CityPackage, 'areas' | 'water'>, terrain: Terrain, drop: number): Water[] {
@@ -267,14 +322,19 @@ function prepareWater(pkg: Pick<CityPackage, 'areas' | 'water'>, terrain: Terrai
     const ring = unpackPoints(a.ring)
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
-    return { ring, holes: (a.holes ?? []).map(unpackPoints), x0, x1, z0, z1, level: levels[k] }
+    const holes = (a.holes ?? []).map(unpackPoints), inRing = ringTest(ring), inHole = holes.map(ringTest)
+    const wet = (x: number, z: number): boolean => inRing(x, z) && !inHole.some((h) => h(x, z))
+    return { ring, holes, x0, x1, z0, z1, level: levels[k], wet }
   })
 }
 
-function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], terrain: Terrain, drop: number,
+function* buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], terrain: Terrain, drop: number,
   rect: { x0: number; z0: number; x1: number; z1: number }, name: string, around: CityPackage['edges'] = edges, lq: Set<string> | null = null, trees: Planting[] = [],
-  walls: WallIndex | null = null): Mesh | null {
+  walls: WallIndex | null = null): Generator<void, Mesh | null, void> {
   if (water.length === 0) return null
+  // (work since the last pause, counted in each loop's own slices: `pause(n)` is true when a step's worth is done)
+  let work = 0
+  const pause = (n: number): boolean => { work += 1 / n; if (work < 1) return false; work = 0; return true }
   /*
    * A bridge's mouth is open (the Seine audit, 2026-10-30). The parapet is laid along the quay's river side and knows nothing of what leaves it: at every bridge head on a
    * quay it ran on across the roadway, a metre of stone and on the booksellers' quays a row of green boxes across the Pont Royal's mouth and the Pont Saint-Michel's.
@@ -298,7 +358,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
   const mine = (x: number, z: number): boolean => x >= rect.x0 && x < rect.x1 && z >= rect.z0 && z < rect.z1
   // an island is a hole in the river: land
   const wet = (x: number, z: number): boolean => water.some((w) => x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1
-    && inside(w.ring, x, z) && !w.holes.some((h) => inside(h, x, z)))
+    && w.wet(x, z))
   const out = new MeshBuilder()
   const seam = new MeshBuilder()
   let metres = 0
@@ -324,6 +384,11 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         const mx = a.x + ux * (s + l / 2)
         const mz = a.z + uz * (s + l / 2)
         run += l
+        if (mx < rect.x0 - QUAY_STEP_WINDOW || mx > rect.x1 + QUAY_STEP_WINDOW || mz < rect.z0 - QUAY_STEP_WINDOW || mz > rect.z1 + QUAY_STEP_WINDOW) {
+          steps.push({ mx, mz, ux, uz, l, run, side: 0, edge: Infinity, top: -1, foot: -1, drop: 0, berge: false })
+          continue
+        }
+        if (pause(QUAY_PASS1_SLICE)) yield
         // which side is the river, and where its edge is: stepping out from the pavement up to 40 m each
         // way, the first point in water. The parapet stands a metre short of it — on the bank, which on the
         // Quai des Célestins is past a strip of lawn, not at the kerb
@@ -390,6 +455,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
       // another tile's piece: counted along the quay (the booksellers' rhythm), not drawn here
       if (!mine(mx, mz)) continue
       if (side === 0) continue
+      if (pause(QUAY_DRAW_SLICE)) yield
       let off = Math.max(d, edge - 1)
       // a lower quay between the street and the water: the slope becomes a wall under a paved cap
       const at = (o: number): number => terrain.heightAt(mx - uz * side * o, mz + ux * side * o)
@@ -465,9 +531,15 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
     return false
   })
   if (walls) for (const w of walls.inRect(rect)) {
+    if (pause(QUAY_WALL_SLICE)) yield
     const len = Math.hypot(w.bx - w.ax, w.bz - w.az)
     if (len < 0.2) continue
     const ux = (w.bx - w.ax) / len, uz = (w.bz - w.az) / len, nx = uz, nz = -ux
+    {
+      const cx = (w.ax + w.bx) / 2, cz = (w.az + w.bz) / 2
+      const h1 = terrain.rawHeightAt(cx + nx * QW_STRAY_PROBE, cz + nz * QW_STRAY_PROBE), h2 = terrain.rawHeightAt(cx - nx * QW_STRAY_PROBE, cz - nz * QW_STRAY_PROBE)
+      if (Math.abs(h1 - h2) < QW_STRAY_LEVEL && w.top - Math.max(h1, h2) > QW_STRAY_RISE) continue
+    }
     const [ea, eb, ta, tb] = walls.ends(w), half = (len + ea + eb) / 2
     const mx = (w.ax + w.bx) / 2 + ux * (eb - ea) / 2, mz = (w.az + w.bz) / 2 + uz * (eb - ea) / 2
     // the top along the piece: ta at a, tb at b (the box's middle is shifted by the run-ons); r its rise over the box's half-length
@@ -476,13 +548,14 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
     // the face runs on under a bridge's mouth (the abutment stands on it); its cap, parapet, stairs and trees do not
     // (a deck zone's wall stands QW_DECK_TOE out on its low side too: the ground's last 1 m step is inside the stone, not a slope in front of it)
     const toe = w.parapet !== undefined ? QW_DECK_TOE : 0
-    boxAt(out, { x: mx + nx * (QW_THICK - toe) / 2, z: mz + nz * (QW_THICK - toe) / 2 }, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3, BERGE_WALL, ASHLAR, STONE_TOP, r)
+    const capped = !inMouth(mx, mz)
+    boxAt(out, { x: mx + nx * (QW_THICK - toe) / 2, z: mz + nz * (QW_THICK - toe) / 2 }, w.low - 0.3, ux, uz, half, (QW_THICK + toe) / 2, top - w.low + 0.3 - (capped ? QW_CAP_SINK : 0), BERGE_WALL, ASHLAR, STONE_TOP, r)
     // the cordon under the top, on the face's low side; and a river wall's water stain along its foot
     if (top - w.low > 1.5) boxAt(out, { x: mx - nx * (toe + QW_CORDON_OUT / 2), z: mz - nz * (toe + QW_CORDON_OUT / 2) }, top - QW_CORDON_H - 0.25, ux, uz, half, QW_CORDON_OUT / 2 + 0.02, QW_CORDON_H, CORDON, ASHLAR, STONE_TOP, r, true)
     if (wet(mx - nx * (toe + 1.5), mz - nz * (toe + 1.5))) boxAt(out, { x: mx - nx * (toe + 0.03), z: mz - nz * (toe + 0.03) }, w.low - 0.3, ux, uz, half, 0.03, QW_STAIN_H + 0.3, STAIN)
-    if (inMouth(mx, mz)) continue
+    if (!capped) continue
     const c = QW_CAP_WIDE ? Math.max(w.cap, QW_THICK) : QW_THICK
-    boxAt(out, { x: mx + nx * c / 2, z: mz + nz * c / 2 }, top - QW_CAP_T, ux, uz, half, c / 2, QW_CAP_T, PAVE, FIXED, PAVE, r, true)
+    boxAt(out, { x: mx + nx * c / 2, z: mz + nz * c / 2 }, top - QW_CAP_T, ux, uz, half, c / 2 + QW_CAP_PROUD, QW_CAP_T, PAVE, FIXED, PAVE, r, true)
     // a lower quay's wall (dry ground at its foot): now and then a flight of stairs down its face, and a tree out on the paving
     const shelf = !wet(mx - nx * QW_SHELF_PROBE, mz - nz * QW_SHELF_PROBE)
     // (a deck zone's wall has its parapet given, and no stairs or trees: the zone says what links its levels)
@@ -532,7 +605,9 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         const l = Math.min(2, seg - s)
         const mx = a.x + ux * (s + l / 2), mz = a.z + uz * (s + l / 2)
         run += l
-        if (mx < PLAGES_X0 || mx > PLAGES_X1 || !mine(mx, mz) || inMouth(mx, mz)) continue
+        if (mx < PLAGES_X0 || mx > PLAGES_X1 || !mine(mx, mz)) continue
+        if (pause(QUAY_PLAGE_SLICE)) yield
+        if (inMouth(mx, mz)) continue
         let side = 0, edge = Infinity
         for (const sd of [-1, 1]) for (let o = e.width / 2; o <= 15; o += 0.5) {
           if (wet(mx - uz * sd * o, mz + ux * sd * o)) { if (o < edge) { edge = o; side = sd } break }
@@ -581,7 +656,8 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
         for (let k = 0; k < n; k++) {
           const p0 = { x: a.x + ((b.x - a.x) * k) / n, z: a.z + ((b.z - a.z) * k) / n }
           const p1 = { x: a.x + ((b.x - a.x) * (k + 1)) / n, z: a.z + ((b.z - a.z) * (k + 1)) / n }
-          if (!mine((p0.x + p1.x) / 2, (p0.z + p1.z) / 2)) continue
+          if (!mine((p0.x + p1.x) / 2, (p0.z + p1.z) / 2)) { if (pause(QUAY_SKIP_SLICE)) yield; continue }
+          if (pause(QUAY_RING_SLICE)) yield
           // not along a line between two bodies of water (the Seine is mapped as several polygons): water on
           // both sides is no bank, and each body drew its own wall there, z-fighting in the river (BUGS.md #36)
           {
@@ -622,6 +698,7 @@ function buildQuays(scene: Scene, edges: CityPackage['edges'], water: Water[], t
       }
     }
   }
+  yield
   const extra: Mesh[] = []
   if (seam.triangles > 0) {
     const sm = new Mesh(`${name}:seam`, scene)

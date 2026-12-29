@@ -30,4 +30,9 @@ import { paquebot } from './paquebot.ts'
 import { malesherbes5 } from './malesherbes5.ts'
 import { palaisBerlitz } from './palaisBerlitz.ts'
 import { franceTelevisions } from './franceTelevisions.ts'
-export const PARIS_COMMERCIAL1: Record<string, (out: MeshBuilder, fit: Fit) => void> = { hyattEtoile, tourLaSabliere, homeHamonicMasson, lumiereBercy, tourDGA, lesueurOperaBlock, plazaAthenee, keiko, creditMutuelBerthier, hotelFauchon, weworkFrance, lePigalle, felixPotin, hennebique, cercleNationalArmees, liszt7, liszt3, stHonore352, stHonore368, creditLyonnais, passyKennedy, orangeBridge, paquebot, malesherbes5, palaisBerlitz, franceTelevisions }
+import { stMicroMontrouge } from './stMicroMontrouge.ts'
+import { orleansCurvedSlab } from './orleansCurvedSlab.ts'
+import { orleansSlabHead } from './orleansSlabHead.ts'
+import { orleansJourdanSlab } from './orleansJourdanSlab.ts'
+import { piscineBrule } from './piscineBrule.ts'
+export const PARIS_COMMERCIAL1: Record<string, (out: MeshBuilder, fit: Fit) => void> = { hyattEtoile, tourLaSabliere, homeHamonicMasson, lumiereBercy, tourDGA, lesueurOperaBlock, plazaAthenee, keiko, creditMutuelBerthier, hotelFauchon, weworkFrance, lePigalle, felixPotin, hennebique, cercleNationalArmees, liszt7, liszt3, stHonore352, stHonore368, creditLyonnais, passyKennedy, orangeBridge, paquebot, malesherbes5, palaisBerlitz, franceTelevisions, stMicroMontrouge, orleansCurvedSlab, orleansSlabHead, orleansJourdanSlab, piscineBrule }

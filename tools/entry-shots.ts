@@ -58,7 +58,7 @@ const got = await fitForEntry(entry, city, front)
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: VIEWPORT })
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 300)))
-await page.goto(`${BASE}/?model=${got.model}`)
+await page.goto(`${BASE}/dash.html?model=${got.model}`)
 await page.waitForFunction('window.modelReady === true', null, { timeout: 60_000 })
 const b = await page.evaluate(`window.__rebuild(${JSON.stringify(got.fit)})`) as { min: number[]; max: number[]; triangles: number }
 console.log(`${got.model}  ${b.triangles} triangles  ${b.max[1].toFixed(1)} m tall`)

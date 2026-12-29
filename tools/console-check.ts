@@ -33,7 +33,7 @@ page.on('response', async (r) => {
   if (type.includes('text/html') && !url.endsWith('/') && !url.includes('?city=')) console.log(`[html for] ${url}\n`)
   if (r.status() >= 400) console.log(`[${r.status()}] ${url}\n`)
 })
-await page.goto(`${BASE}/?city=${city}${q ? `&q=${q}` : ''}`)
+await page.goto(`${BASE}/dash.html?city=${city}${q ? `&q=${q}` : ''}`)
 await page.waitForFunction(() => (window as unknown as { gameReady?: boolean }).gameReady, null, { timeout: 90_000 }).catch(() => console.log('[never became ready]'))
 await page.waitForTimeout(Number(process.env.WAIT ?? 12) * 1000)
 console.log(`${city}${q ? ` q=${q}` : ''}: ${seen.size} distinct warnings/errors`)

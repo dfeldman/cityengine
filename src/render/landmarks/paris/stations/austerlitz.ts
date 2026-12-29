@@ -75,7 +75,9 @@ export function gareDAusterlitz(out: MeshBuilder): void {
     capPolygon(out, side, 17.2, hex('#666b6e'), surfaceTag('metal'))
   }
   // ---- the Grande Halle, and the lower sheds over the platforms beyond it
-  const tx = clipBox(ring, -200, 200, zHall, 200).map((p) => p.x)
+  // (the sheds' width from just past the Halle's line: the outline's vertex ON it, at the Halle's own west side, made
+  //  the west shed 30 m wider than the platforms' part and hung it over the neighbours, as at Saint-Lazare, 2026-12-11)
+  const tx = clipBox(ring, -200, 200, zHall + 1, 200).map((p) => p.x)
   const ta = Math.min(...tx), tb = Math.max(...tx), tm = (ta + tb) / 2
   trainShed(out, AUSTERLITZ_SHED, {
     spans: [

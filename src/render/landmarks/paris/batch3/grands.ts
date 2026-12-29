@@ -9,7 +9,7 @@ import { strut } from '../../../models.ts'
 import { surfaceTag } from '../../../cartoon-material.ts'
 import type { Fit } from '../../fit.ts'
 import { block, hex, prism, shade, type Rgb } from '../../kit.ts'
-import { edgeAt, offsetRing, roundRing } from '../../parts.ts'
+import { edgeAt, offsetRing, roundRing, sign } from '../../parts.ts'
 import { tower, towerRing, type TowerSpec } from '../../tower.ts'
 import { extrude, fitted, palette, pts, statue, type Pal } from '../palaces/common.ts'
 import { bandRound, capRound, EMIT, lettersAlong } from '../palaces/showfront.ts'
@@ -266,9 +266,19 @@ export function galeriesLafayette(out: MeshBuilder, fit: Fit): void {
     }
     // the Haussmann front's sign and a parapet you can look over
     const a = GL[1], b = GL[2], L = Math.hypot(b.x - a.x, b.z - a.z)
-    lettersAlong(q, a, b, L / 2, 3.65, 'GALERIES LAFAYETTE', { h: 1.25, c: GILT, wide: 0.66, d: 0.17 })
-    lettersAlong(q, a, b, L / 2, eaves - 4.8, 'GALERIES LAFAYETTE', { h: 2.3, c: hex('#1c3a5c'), wide: 0.64, th: 0.36, d: 0.2 })
-    block(q, a.x, b.x, Math.min(a.z, b.z) + 1.6, Math.min(a.z, b.z) + 1.9, y, y + 1.1, IRON)
+    // over the doors a flat gilt name; under the cornice the extruded blue capitals (tools/signgen/signs.json),
+    // whose GLB has its face at z = 0 and its depth behind, so it stands off the wall by that depth and a little
+    const DOOR_Y = 3.65, CORNICE_Y = eaves - 4.8, CORNICE_OFF = 0.25 + 0.08
+    sign(q, { type: 'flat', text: 'GALERIES LAFAYETTE', h: 1.25, face: 'didone', colour: GILT, tracking: 0.12, lit: 'front', standoff: 0.2 },
+      { ring: GL, edge: 1, y: DOOR_Y })
+    const ex = (a.x + b.x) / 2 + ((b.z - a.z) / L) * CORNICE_OFF, ez = (a.z + b.z) / 2 - ((b.x - a.x) / L) * CORNICE_OFF
+    sign(q, { type: 'extruded', text: 'GALERIES LAFAYETTE', h: 2.3, model: 'signs/galeries-lafayette.glb', lit: 'front' },
+      { x: ex, y: CORNICE_Y, z: ez, heading: Math.atan2((b.z - a.z) / L, -(b.x - a.x) / L) })
+    // the parapet runs along the slanting front, set in 1.75 m (an axis-aligned block here floated a bar out over the street)
+    const PARAPET_IN = 1.75, tx = (b.x - a.x) / L, tz = (b.z - a.z) / L, nx = -tz, nz = tx
+    const at = (p: { x: number; z: number }, s: number): [number, number, number] =>
+      [p.x + nx * PARAPET_IN + tx * s, y + 0.55, p.z + nz * PARAPET_IN + tz * s]
+    strut(q, at(a, PARAPET_IN), at(b, -PARAPET_IN), 0.3, 1.1, IRON, 0, true)
   })
 }
 

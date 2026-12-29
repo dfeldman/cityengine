@@ -1,17 +1,12 @@
-# Temple protestant du Saint-Esprit (2026-11-04, claude-sonnet-5-5)
+# Église du Saint-Esprit (avenue Daumesnil, 12e)
 
-OSM way/67350058 (church, 20-point ring ~34 x 36 m, corner of rue Roquépine / rue d'Astorg). Builder `templeSaintEsprit` in
-src/render/landmarks/paris/protestant.ts (SE_* constants), entry in public/landmarks/paris/protestant.json (front 352 = outward
-normal of the rue Roquépine edge). The `parisCivic` entry for the same way was removed from civic.json.
+Builder `saintEspritDaumesnil` in src/render/landmarks/paris/audit/saint-esprit.ts; entry in public/landmarks/paris/audit.json
+(claims way/130906379 and the dome part way/228429036); the generic `parisCivic` eglise entry was removed from civic.json.
 
-Refs (Commons, geosearch): refs/saint-esprit/corner-b.jpg (P1040358 rwk) and corner-c.jpg (Roquépine/Astorg corner: buff ashlar,
-three storeys of tall green-grilled windows, rounded NW corner, pedimented portico on Roquépine, belfry behind), belfry-a1.jpg
-(lattice screens, pediment on each face, cross). Shots: shot-city-nw-corner.png (final, in-city, from WNW, SHOTS_LOWRES) and
-shot-city-oblique.png.
-
-Modelled: ashlar block on the OSM ring with base string course, cornice and slate roof pulled in; window bays with surrounds
-on every wall over 4 m; four-column portico + entablature + pediment on the front edge; square belfry with lattice panels,
-four pediments, slate pyramid, cross.
-Not verified: the portico (north face is hidden from every in-city camera by the 7-storey block across the street; model-shots
-for this entry builds on a different footprint, so is no check). Not modelled: balconies, rusticated joints, the NW chamfer's
-curve is only OSM's three facets, the portico's real depth/recess (guessed from photos), the roof's true profile.
+- **Measured** (IGN lidar MNS, refs/saint-esprit-daumesnil/lidar-uv-axis36.txt, the grid resampled in the nave frame,
+  axis 36 deg from east): dome crown 37 m at u -5.5 v 1.5 (the OSM dome part sits ~4 m SW of the lidar's crown),
+  27 m crossing plateau, narthex 20-25 m, aisles/choir 14-17 m, tower body ~42 m, spire point ~60 m at e,n (27, 28).
+- **From photos** (refs/.../photos.jpg, Commons category): red-pink brick, verdigris dome on a low drum with small
+  windows, square brick tower with tall slots, two setbacks and a concrete spire with a cross; arched glazed portal.
+- **Guessed**: window counts and sizes, the link block between narthex and tower, the tower's turn (55 deg, from the
+  OSM lobe), cross height, where the main entrance sits relative to the tower.

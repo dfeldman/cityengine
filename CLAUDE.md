@@ -1,6 +1,6 @@
 This project is a bicycling game with realistic worlds
-representing San Francisco (including some suburbs) 
-and Paris (including La Defense, excluding eastern edge). It runs in the browser with BabylonJS.
+representing San Francisco and Paris (both including some 
+suburbs).
 
 It includes terrain, roads, NPCs, cars, plants, and 
 buildings. You will spend most time writing code to 
@@ -10,11 +10,12 @@ Use minimal tokens. Photos are expensive: tinyres to find
 the shot, lowres to take it. Grep first, then read only the
 lines needed; tail long output.
 
-Delegate to the `helper` agent (Haiku for routine work, kept
+Delegate to the `helper` agent (Haiku for routine work, 
+Sonnet or Opus for advanced coding, try to keep
 under 100k context). One task per helper: message it only to
 correct or finish that task. For anything new, start a fresh
-one with the handover note. Run long jobs in the background;
-never poll.
+one with handover note. Run long jobs in the background 
+using the jobs system to avoid polling.
 
 When context passes 150k, or the task changes, remind the
 owner to clear. Build with tunable constants so you can adjust

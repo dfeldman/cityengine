@@ -1,4 +1,5 @@
-import type { MeshBuilder } from '../../../buildings.ts'
+import { MeshBuilder } from '../../../buildings.ts'
+import { into } from '../louvre-palace.ts'
 import { prism } from '../../../models.ts'
 import { beam, block, hex, pinnacle, pointedPane, shade } from '../../kit.ts'
 import type { Fit } from '../../fit.ts'
@@ -9,6 +10,13 @@ const FIXED = 0
 const HX = 33.2
 const HZ = 21.65
 
+/**
+ * The front wall in this frame: OSM's edge (−28.2, −9.0)→(−9.7, −21.6), facing bearing 296 (the Colonnade). The porch,
+ * the rose and the gable are drawn along it: FRONT_AT its middle, FRONT_DIR its direction, FRONT_HW half the front's width.
+ */
+const FRONT_AT: [number, number] = [-18.95, -15.3]
+const FRONT_DIR: [number, number] = [0.826, -0.5625]
+const FRONT_HW = 11.2
 /** OSM's outline of the mairie in this frame (osmium, 2026-10-30), the jogs ironed flat */
 const MAIRIE = pts([-9.7, -21.6, 10.3, -6.4, 4.8, 6.9, -1.9, 12.9, 2.1, 19.2, -5.8, 15.8, -13.2, 20.1, -21.1, 21.6, -33.2, 18.1, -31.0, 1.3, -24.6, -4.8, -28.2, -9.0])
 
@@ -37,49 +45,54 @@ function draw(out: MeshBuilder): void {
   extrude(out, [MAIRIE], p, { eaves: E, bay: 3.8, win: 1.3, rise: 4, inset: 1.5, dormers: true,
     storeys: [{ y: 0, h: 2.9, sill: 1.2 }, { y: 5.6, h: 3.4, sill: 0.8 }, { y: 10.6, h: 2.6, sill: 0.7 }] })
   // ---- the front: a wide slab on the outline's −z corner, porch, rose, gable
-  const c = -14
-  const hw = 12.6
-  const f = -22.4
-  block(out, c - hw, c + hw, f, f + 9, 0, E + 1.4, p.stone)
+  // (drawn square to OSM's front wall, not to the box: the box is the mairie's and the belfry's together, and the
+  //  mairie's front stands 34° off it, facing the Colonnade — square to the box the porch stood 7 m out over the
+  //  Place du Louvre's pavement, and the ride went through it, owner 2026-12-08)
+  const fq = new MeshBuilder()
+  const c = 0
+  const hw = FRONT_HW
+  const f = 0
+  block(fq, c - hw, c + hw, f, f + 9, 0, E + 1.4, p.stone)
   // the five-arched porch, as at Saint-Germain, a little proud
-  block(out, c - hw - 0.4, c + hw + 0.4, f - 3, f, 0, 7.6, p.stone)
-  block(out, c - hw - 0.6, c + hw + 0.6, f - 3.2, f, 7.6, 8.2, p.trim)
+  block(fq, c - hw - 0.4, c + hw + 0.4, f - 3, f, 0, 7.6, p.stone)
+  block(fq, c - hw - 0.6, c + hw + 0.6, f - 3.2, f, 7.6, 8.2, p.trim)
   const n = 5
   const bay = (2 * hw) / n
   for (let i = 0; i < n; i++) {
     const x = c - hw + (i + 0.5) * bay
-    pointedPane(out, f - 3.02, x, 0.4, bay - 1.1, 6.4, p.dark)
+    pointedPane(fq, f - 3.02, x, 0.4, bay - 1.1, 6.4, p.dark)
     if (i < n - 1) {
       const px = c - hw + (i + 1) * bay
-      block(out, px - 0.34, px + 0.34, f - 3.3, f - 2.8, 0, 7.6, p.trim)
-      pinnacle(out, px, f - 3, 8.2, 2.6, 0.5, p.trim)
+      block(fq, px - 0.34, px + 0.34, f - 3.3, f - 2.8, 0, 7.6, p.trim)
+      pinnacle(fq, px, f - 3, 8.2, 2.6, 0.5, p.trim)
     }
   }
-  for (const x of [c - hw - 0.2, c + hw + 0.2]) pinnacle(out, x, f - 3, 8.2, 2.8, 0.55, p.trim)
+  for (const x of [c - hw - 0.2, c + hw + 0.2]) pinnacle(fq, x, f - 3, 8.2, 2.8, 0.55, p.trim)
   // the balustrade over the porch, the rose above it
-  slabOn(out, '-z', f, c - hw, c + hw, 8.2, 9, 0.2, p.trim)
+  slabOn(fq, '-z', f, c - hw, c + hw, 8.2, 9, 0.2, p.trim)
   const R = 3.8
   const ry = 12.7
   const rim: [number, number, number] = shade(p.trim, 0.98)
-  rose(out, c, ry, f - 0.06, R + 0.7, rim, 24)
-  rose(out, c, ry, f - 0.12, R, p.glass, 24)
+  rose(fq, c, ry, f - 0.06, R + 0.7, rim, 24)
+  rose(fq, c, ry, f - 0.12, R, p.glass, 24)
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI
-    beam(out, [c - Math.cos(a) * R, ry - Math.sin(a) * R, f - 0.18], [c + Math.cos(a) * R, ry + Math.sin(a) * R, f - 0.18], 0.07, rim)
+    beam(fq, [c - Math.cos(a) * R, ry - Math.sin(a) * R, f - 0.18], [c + Math.cos(a) * R, ry + Math.sin(a) * R, f - 0.18], 0.07, rim)
   }
-  rose(out, c, ry, f - 0.22, 1.1, rim, 12)
+  rose(fq, c, ry, f - 0.22, 1.1, rim, 12)
   for (const s of [-1, 1]) {
-    pointedPane(out, f - 0.06, c + s * 8.8, 9.6, 2.4, 4.6, p.glass)
-    block(out, c + s * 6 - 0.36, c + s * 6 + 0.36, f - 0.3, f, 8.8, E + 1.4, p.trim)
+    pointedPane(fq, f - 0.06, c + s * 8.8, 9.6, 2.4, 4.6, p.glass)
+    block(fq, c + s * 6 - 0.36, c + s * 6 + 0.36, f - 0.3, f, 8.8, E + 1.4, p.trim)
   }
   // the gable and its roof
-  pedimentOn(out, '-z', f, c - hw + 2.4, c + hw - 2.4, E + 1.4, 6.8, 0.3, p.stone)
-  hipRoof(out, c - hw + 2.4, c + hw - 2.4, f + 0.2, f + 10, E + 1.4, 6.6, p.slate, 0)
+  pedimentOn(fq, '-z', f, c - hw + 2.4, c + hw - 2.4, E + 1.4, 6.8, 0.3, p.stone)
+  hipRoof(fq, c - hw + 2.4, c + hw - 2.4, f + 0.2, f + 10, E + 1.4, 6.6, p.slate, 0)
   for (const x of [c - hw, c + hw]) {
-    block(out, x - 0.7, x + 0.7, f - 0.5, f + 0.8, 0, E + 2, p.trim)
-    pinnacle(out, x, f + 0.15, E + 2, 3.6, 0.7, p.trim)
+    block(fq, x - 0.7, x + 0.7, f - 0.5, f + 0.8, 0, E + 2, p.trim)
+    pinnacle(fq, x, f + 0.15, E + 2, 3.6, 0.7, p.trim)
   }
-  pinnacle(out, c, f + 0.1, E + 8.1, 1.8, 0.4, p.trim)
+  pinnacle(fq, c, f + 0.1, E + 8.1, 1.8, 0.4, p.trim)
+  into(out, fq, FRONT_AT, FRONT_DIR[0], FRONT_DIR[1])
 
   // ---- the belfry, on the other half of the box
   const tx = 21.5

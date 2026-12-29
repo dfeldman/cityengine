@@ -3,14 +3,15 @@ import type { Rgb } from '../../../../models.ts'
 import type { Fit } from '../../../fit.ts'
 import { beam, hex, lathe, prism, shade } from '../../../kit.ts'
 import { ccw, FIXED, UV, type P2 } from '../../monuments/common.ts'
+import { rockPile } from './gilt-kit.ts'
 
 /*
  * THE BOSQUETS' MINOR ARCHITECTURE, Parc de Versailles: stone curbs round OSM's water (the bake draws the water and tools/versailles-fountains.py
  * its jets; never here), the white marble balustrade of the Dômes, the stepped curb of the Obélisque, and the three gilded-bead
  * fountains of Jean-Michel Othoniel's "Belles Danses" (2015) in the Théâtre d'Eau. Local frame: origin at each entry's lat/lon (the
  * water's node mean), x east, z north, as OSM's rings were measured with osmium on the Île-de-France pbf. Heights, widths and the bead
- * counts are guessed from photographs. Sculpture (the Enfants dorés' putti, the France Triomphante group) is a stand-in; the real
- * pieces are queued in guided-queue.md.
+ * counts are guessed from photographs. The France Triomphante group is a Modly GLB; so are the Enfants dorés' children (paris-statues.json
+ * bosquets-enfants-dores-*, 2026-12-05; ENFANTS_STANDIN brings back gilt posts).
  */
 type R2 = [number, number][]
 
@@ -137,8 +138,18 @@ const FRANCE: R2 = [[-2.4, 3.1], [-3.3, 2.25], [-3.61, 1.49], [-2.61, -0.89], [-
 
 const mean = (r: R2): [number, number] => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]
 
-/** where the stand-ins and Modly pieces attach (local x, y over the ground, z) */
-export const ENFANTS_PUTTI = { n: 8, r: 0.9, h: 0.9 }   // 8 gilded groups on the kerb, standing this far outside the water's edge, this tall
+const FRANCE_STANDIN = false    // true: a lead column on the plinth instead of the Modly France
+
+/** The Bassin des Enfants dorés as the château's photos show it (2026-12-05): Jean Hardy's six gilded lead children (1704, made for
+ *  Marly) on a painted rock island in the middle, and two more lying in the water at either end of it (one on its back, one prone,
+ *  swimming). Nothing stands on the kerb. The island's size and the axis it lies along are guessed (the OSM ring is near round). */
+export const ENFANTS_ISLE = { x: 0.2, z: -0.3, len: 3.2, w: 1.5, h: 0.35, axis: 0, swim: 4.4 }  // centre, long and wide, top over the ground; axis: bearing of its long side (deg from north); swim: the two lying children's distance from the centre
+const ENFANTS_STANDIN = { island: false, water: false }   // true: gilt posts stand in for the Modly children (paris-statues.json bosquets-enfants-dores-*) on the island / in the water
+const ROCK: Rgb = hex('#4a4038')   // the island's painted rockwork (was #6b5844: read tan in sun)
+/** boulders round the island's flat-topped lumps, so its edge reads as rock, not drums: count, radius and height as shares of the island's width */
+const ISLE_SKIRT = { n: 10, r: 0.32, h: 0.55 }
+/** where the stand-ins stand (local x, y over the ground, z) */
+export const ENFANTS_PUTTI = { n: 6, h: 0.9 }   // children on the island, this tall
 
 /** the Théâtre d'Eau: the pool's kerb and Othoniel's three Belles Danses, on the pool's floor */
 export function versaillesTheatreEau(out: MeshBuilder, fit: Fit): void {
@@ -150,16 +161,29 @@ export function versaillesTheatreEau(out: MeshBuilder, fit: Fit): void {
   for (const [x, z, ph] of BELLES) belleDanse(out, x, z, g - 0.15, ph)
 }
 
-/** the Bassin des Enfants dorés: a kerb, and eight gilded children standing round it (stand-ins; the Modly group is queued) */
+/** the Bassin des Enfants dorés: a kerb, the painted rock island in the middle, and (stand-ins) six gilded children on it and two lying in the water */
 export function versaillesEnfantsDores(out: MeshBuilder, fit: Fit): void {
-  const g = groundOf(fit)(0, 0), P = ENFANTS_PUTTI
+  const g = groundOf(fit)(0, 0), P = ENFANTS_PUTTI, I = ENFANTS_ISLE
   curb(out, g, ENFANTS, { h: 0.34 })
-  const w = ccw(toP(ENFANTS)), o = offset(w, CURB.out - 0.1)
-  for (let i = 0; i < P.n; i++) {
-    const p = o[Math.floor((i / P.n) * o.length)]
-    prism(out, p.x, p.z, g + CURB.h, g + CURB.h + 0.12, 0.28, 8, STONE, FIXED, 0.26)
-    beam(out, [p.x, g + CURB.h + 0.12, p.z], [p.x, g + CURB.h + P.h * 0.6, p.z], 0.11, GOLD)
-    prism(out, p.x, p.z, g + CURB.h + P.h * 0.6, g + CURB.h + P.h * 0.85, 0.09, 7, GOLD, FIXED, 0.08)
+  const a = (I.axis * Math.PI) / 180, ux = Math.sin(a), uz = Math.cos(a)   // along the island's long side
+  const at = (t: number, s = 0): [number, number] => [I.x + ux * t - uz * s, I.z + uz * t + ux * s]
+  for (const t of [-0.36, -0.18, 0, 0.18, 0.36]) {   // overlapping lumps of rock rising from the floor, highest in the middle
+    const [x, z] = at(t * I.len, (Math.abs(t) % 0.36 ? 0.12 : -0.08) * I.w), k = 1 - Math.abs(t)
+    prism(out, x, z, g - 0.6, g + I.h * k, (I.w / 2) * (0.75 + 0.25 * k), 9, shade(ROCK, 0.85 + 0.15 * k), FIXED, I.w * 0.38)   // flat-topped, so the children stand on it
+  }
+  for (let i = 0; i < ISLE_SKIRT.n; i++) {   // the skirt: boulders along both long sides and the ends
+    const t = ((i + 0.5) / ISLE_SKIRT.n - 0.5) * 2, side = i % 2 ? 1 : -1
+    const [x, z] = at(t * I.len * 0.5, side * I.w * 0.5 * (1 - 0.5 * t * t))
+    rockPile(out, x, g - 0.05, z, I.w * ISLE_SKIRT.r, I.h * ISLE_SKIRT.h, ROCK, i * 7.1, 4)
+  }
+  if (ENFANTS_STANDIN.island) for (let i = 0; i < P.n; i++) {
+    const [x, z] = at(((i + 0.5) / P.n - 0.5) * I.len * 0.9, (i % 2 ? 0.3 : -0.3) * I.w * 0.5), y = g + I.h * 0.8
+    beam(out, [x, y, z], [x, y + P.h * 0.6, z], 0.11, GOLD)
+    prism(out, x, z, y + P.h * 0.6, y + P.h * 0.85, 0.09, 7, GOLD, FIXED, 0.08)
+  }
+  if (ENFANTS_STANDIN.water) for (const s of [-1, 1]) {   // the two lying in the water
+    const [x0, z0] = at(s * I.swim), [x1, z1] = at(s * (I.swim - 0.8))
+    beam(out, [x0, g - 0.05, z0], [x1, g + 0.1, z1], 0.13, GOLD)
   }
 }
 
@@ -213,5 +237,5 @@ export function versaillesBassinFranceTriomphante(out: MeshBuilder, fit: Fit): v
   curb(out, g, FRANCE, { c: shade(STONE, 0.95) })
   const [cx, cz] = mean(FRANCE)   // the bronze/lead group's rock-plinth stand-in
   prism(out, cx, cz, g, g + 0.5, 0.9, 8, shade(STONE, 0.8), FIXED, 0.8)
-  beam(out, [cx, g + 0.5, cz], [cx, g + 1.9, cz], 0.2, LEAD)
+  if (FRANCE_STANDIN) beam(out, [cx, g + 0.5, cz], [cx, g + 1.9, cz], 0.2, LEAD)   // the group itself is the Modly GLB (versailles-france-triomphante)
 }

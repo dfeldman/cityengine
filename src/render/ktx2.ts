@@ -27,7 +27,8 @@ import mscJs from '@babylonjs/ktx2decoder/wasm/msc_basis_transcoder.js?url'
 import mscWasm from '@babylonjs/ktx2decoder/wasm/msc_basis_transcoder.wasm?url'
 import zstd from '@babylonjs/ktx2decoder/wasm/zstddec.wasm?url'
 
-const abs = (url: string): string => new URL(url, document.baseURI).href
+// no document in Node (bake-audit loads builders that import this through facade-material.ts): keep the bare URL
+const abs = (url: string): string => typeof document === 'undefined' ? url : new URL(url, document.baseURI).href
 
 KhronosTextureContainer2.URLConfig = {
   jsDecoderModule: abs(decoder),

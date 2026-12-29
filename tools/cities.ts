@@ -448,6 +448,49 @@ export const CITIES: CitySpec[] = [
     note: 'A test area: the Tunnel Concorde under the Port de la Concorde.',
   },
   {
+    id: 'longchamp-mini', live: false, test: true, region: 'paris',
+    name: 'Rue de Longchamp test area (false hump)',
+    centre: { lat: 48.866747, lon: 2.279475 }, radius: 220, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (owner, 2026-12-11): a 2 m hump in Rue de Longchamp by Rue de la Pompe that the lidar does not have.',
+  },
+  /* A test of the DEBUSSY BLOCK and the PÉRIPHÉRIQUE FOOTBRIDGE (owner, 2026-12-11): the Henry de Montherlant courts, the curvy blocks, and the path bridge (way 85552459) from Av. du Maréchal Fayolle into the Bois de Boulogne. */
+  {
+    id: 'debussy-mini', live: false, test: true, region: 'paris',
+    name: 'Square Claude-Debussy test area (courts, Périphérique footbridge)',
+    centre: { lat: 48.8678, lon: 2.2703 }, radius: 330, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (owner, 2026-12-11): the Centre sportif Henry de Montherlant courts, the curvy blocks by Square Claude-Debussy, the path bridge over the Périphérique at Av. du Maréchal Fayolle.',
+  },
+  {
+    id: 'dauphine-mini', live: false, test: true, region: 'paris',
+    name: 'Porte Dauphine test area (Périphérique cover paths, Guimard entrance)',
+    centre: { lat: 48.8712, lon: 2.2745 }, radius: 250, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (2026-12-11): the paths over the Périphérique cover at Porte Dauphine and their links into the Bois, and the Guimard édicule.',
+  },
+  {
+    id: 'cite-mini', live: false, test: true, region: 'paris',
+    name: 'Île de la Cité test area (quay stairs)',
+    centre: { lat: 48.8550, lon: 2.3468 }, radius: 550, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (owner, 2026-12-04): stairs landward of the quay walls by the Pont Neuf, the Petit-Pont\'s stair, the Pont Saint-Louis.',
+  },
+  {
+    id: 'fontenoy-mini', live: false, test: true, region: 'paris',
+    name: 'Place de Fontenoy test area (UNESCO)',
+    centre: { lat: 48.8496, lon: 2.3060 }, radius: 350, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area (2026-12-11): UNESCO\'s Y, Conference hall, entrance pavilion and canopies, the Fontenoy lawn\'s patios and flags.',
+  },
+  {
+    id: 'montmartre-mini', live: false, test: true, region: 'paris',
+    name: 'Montmartre test area (steep streets, sidewalks and stairs)',
+    centre: { lat: 48.8880, lon: 2.3430 }, radius: 380, wide: false, ground: 'grass', datum: 32.94,
+    styles: [{ id: 'haussmann', weight: 1 }],
+    note: 'A test area for the steep Montmartre hill: sidewalks below the road (48.889166, 2.342796), the stair and retaining wall at 48.888302, 2.343450, the steep stair at 48.887509, 2.344337.',
+  },
+  {
     id: 'tuileries-mini', live: false, test: true, region: 'paris',
     name: 'Tuileries test area (bike tunnel)',
     centre: { lat: 48.8613, lon: 2.3290 }, radius: 550, wide: false, ground: 'grass',
@@ -473,9 +516,9 @@ export const CITIES: CitySpec[] = [
   {
     id: 'maillot-mini', live: false, test: true, region: 'paris',
     name: 'Porte Maillot test area (trench, mouths, overpasses)',
-    centre: { lat: 48.8785, lon: 2.2825 }, radius: 350, wide: false, ground: 'grass',
+    centre: { lat: 48.8786, lon: 2.2800 }, radius: 450, wide: false, ground: 'grass',
     styles: [{ id: 'haussmann', weight: 1 }],
-    note: 'A test area: the périphérique in its cut and tunnels under Porte Maillot, the avenue over it.',
+    note: 'A test area (widened 2026-12-10 to take in the Ternes bridge and the Rue du Général Anselin slip): the périphérique in its cut and tunnels under Porte Maillot, the avenue over it.',
   },
   /* A test of BRIDGEHEAD DECKS (owner, 2026-11-07: "create a new mini city around this area, so we can rebake repeatedly"): Pont National, both banks, the Quai de Bercy's two tiers and the flying slip road. */
   {

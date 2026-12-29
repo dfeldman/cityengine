@@ -16,7 +16,7 @@ const browser = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle
 try {
   for (const at of spots) {
     const page = await (await browser.newContext({ viewport: { width: 960, height: 720 } })).newPage()
-    await page.goto(`http://localhost:5200/?city=san-francisco&at=${at}&freeze=1&fog=off`)
+    await page.goto(`http://localhost:5200/dash.html?city=san-francisco&at=${at}&freeze=1&fog=off`)
     await page.waitForFunction('window.gameReady === true', null, { timeout: 240000 }).catch(() => {})
     await page.waitForTimeout(5000)
     const deg: number[] = []

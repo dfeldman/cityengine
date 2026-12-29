@@ -18,6 +18,7 @@
  *   2. **Parks, gardens, grass and wood** — scattered inside the mapped polygons.
  *   3. **Wide streets**, evenly along the pavement, because a boulevard is tree-lined and OSM rarely says so.
  */
+import { keepGeometry } from './keep-geometry.ts'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
 import { Mesh } from '@babylonjs/core/Meshes/mesh'
 import { Color3 } from '@babylonjs/core/Maths/math.color'
@@ -59,6 +60,8 @@ export type { Planting }
 
 /** metres from the eye within which a tree is drawn at its full detail */
 const NEAR_LOD = 90
+/** drop each tree model's CPU vertex copy once uploaded (a model is never re-read after its crown is measured) */
+const TREE_DROP_CPU = true
 /** at most this many trees in view at full detail, and this many at the middle level */
 const MAX_FULL = 50
 const MAX_LIGHT = 300
@@ -435,6 +438,16 @@ export class Vegetation {
       shareMaterials(this.scene, [...new Set([...parts, ...far, ...farther])])
       const model: Model = { parts, far, farther, park, top: entry.bounds?.top ?? entry.height ?? 12 }
       models.push(model)
+      /*
+       * The CPU copy of every model's vertices, dropped once it is on the GPU (docs/MAP-MEMORY.md, 2026-12-10): a model is kept
+       * for the session once its species has been met, and after four jumps round Paris 404 tree meshes held 45 MB of vertex
+       * arrays nothing reads again — the parts are drawn by thin instances, which need the bounding box, not the vertices. The
+       * crown (the one reader, `crownOf`) is measured first; `clearCachedData` keeps the index count for drawing.
+       */
+      if (TREE_DROP_CPU && !keepGeometry()) {
+        crownOf(model)
+        for (const m of new Set([...parts, ...far, ...farther])) m.geometry?.clearCachedData()
+      }
       return model
     }
     const loads: Promise<unknown>[] = []

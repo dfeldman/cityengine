@@ -47,6 +47,44 @@ Wikidata (wikidata.org API, not WDQS: that is rate-limited), French/English Wiki
 `iiurlwidth=400`; look at 2–4 at most). OSM footprint and neighbours from the local pbf (osmium, seconds). Get real
 dimensions where written; otherwise estimate from photos against people/doors and say so in the entry's note.
 
+## 1b. Choose the route: GLB only, procedural only, or both
+
+Decide this from the photos before writing any code, and say which route you took in the entry's note. Modly's setup,
+the guided command and its lessons are in [MODLY.md](MODLY.md).
+
+**GLB only: no builder.** Use this when the monument *is* the sculpture and anything under it is a plain block:
+- a statue or bust on a plain pedestal;
+- a sculpted group, an animal, an abstract or contemporary sculpture;
+- a sculpted vase, urn or fountain figure standing free, with no basin or architecture of its own worth drawing;
+- a small (under ~3 m), organically shaped memorial that is carved rather than built.
+
+Make it with guided (section 3, below) and publish it. Then add one entry to public/landmarks/paris-statues.json with
+its own `lat`/`lon` and `bearing`, and a procedural `plinth: [width, depth, height]` (plus `plinthColour`). The pool
+draws the plinth within PLINTH_RANGE and the GLB nearer in (src/render/statues.ts).
+- No builder file, no monuments.json entry and no `attach`.
+- Skip section 2.
+- If OSM maps it as a `building` way, claim that way in a small manifest entry anyway, so no generic block is drawn there.
+- A big GLB-only work seen from far off (over ~8 m) may also want a cheap procedural far stand-in. The pool's `replaces` swaps it out while the GLB is loaded.
+
+**Procedural only: no Modly.** Use this when there is no sculpture in the round, only geometry the primitives can say.
+- Basins, steps, plinths, obelisks, plain or fluted columns, walls and slabs with plaques, pavilions, kiosks, rotundas, arches, tombs, water.
+- Shallow relief carved into a wall stays procedural.
+- So does anything repetitive or building-sized you can ride up to: AI models of geometric architecture come out mushy (landmark-model-routes, Tripo notes).
+
+**Both: the default for a fountain or a column with figures.** Use this when the monument has architecture *and* sculpture, such as a basin with tritons or a column with a statue on top.
+- Build the architecture procedurally (section 2).
+- Make each sculptural piece with guided (section 3) and `attach` it to your landmark.
+- This is also the route when the sculpture is small against the architecture: the procedural part carries the monument from afar.
+
+When unsure between "GLB only" and "both", ask whether the base has anything a guided model would get wrong:
+- a basin with water;
+- steps;
+- a moulded or inscribed pedestal you can read;
+- railings;
+- a footprint OSM gives exactly.
+
+If it has any of these, take "both". If not, take "GLB only".
+
 ## 2. Structural parts: procedural
 
 Follow the existing pattern: one builder file per monument in **src/render/landmarks/paris/monuments/minor/**, named

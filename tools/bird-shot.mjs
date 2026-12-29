@@ -12,7 +12,7 @@ const p = await (await b.newContext({ viewport: { width: +W, height: +H } })).ne
 const errs = []
 p.on('console', (m) => { if (m.type() === 'error' || /bird/i.test(m.text())) errs.push(m.text().slice(0, 200)) })
 p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 300)))
-await p.goto(`http://localhost:5200/?city=${city}&dev=1&birds=1`)
+await p.goto(`http://localhost:5200/dash.html?city=${city}&dev=1&birds=1`)
 try {
   await p.waitForFunction('window.riderReady === true && !!window.__birds', null, { timeout: 180000 })
   await p.waitForFunction('(window.__birds?.drawnCount ?? 0) > 0', null, { timeout: 90000 })

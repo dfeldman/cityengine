@@ -44,6 +44,8 @@ const rect = (x0: number, z0: number, x1: number, z1: number): P2[] => ring([x0,
  *  La Jeunesse (east), which the statue pool now draws (`la-joie-de-vivre`, img2glb batch; `trocadero-jeunesse-poisson`,
  *  paris-statues.json; 2026-11-23). true brings the blocks back. */
 const VARSOVIE_PYLONS = false
+/** the drums in the upper pools: centre (±x, z), radius, the top of the step round its foot and of the drum (frame y, over the ground) */
+export const DRUM = { x: 17, z: 56.75, r: 1.8, step: 1.75, y: 2.35 }
 export function fontaineVarsovie(out: MeshBuilder): void {
   // ---- the long pool and its head cross-basin (OSM's ring)
   pool(out, BASIN, 0)
@@ -95,7 +97,13 @@ export function fontaineVarsovie(out: MeshBuilder): void {
   for (const s of [-1, 1]) {
     const x0 = s > 0 ? 5 : -28.5, x1 = s > 0 ? 28.5 : -5
     pool(out, rect(x0, 51.6, x1, 62), top - 0.42)
-    pool(out, rect(s * 17 - 3.5, 54, s * 17 + 3.5, 59.5), top - 0.1, 0.5, 0.5)
+    // the round stepped drum in the middle of each, a fountain in itself, water spilling over its lip: Jouve's gilded
+    // Taureau et daim stands on the west one (−x; paris-statues.json `trocadero-taureau` attaches to DRUM), Guyot's
+    // Chevaux et chien on the east (no model yet). It was a raised square basin, and the bull stood on the terrace wall
+    // behind it (owner's photo, 2026-12-11)
+    prism(out, s * DRUM.x, DRUM.z, top - 0.45, DRUM.step, DRUM.r + 0.5, 24, shade(STONE, 0.95), FIXED, DRUM.r + 0.5, true)
+    prism(out, s * DRUM.x, DRUM.z, DRUM.step - 0.02, DRUM.y, DRUM.r, 24, STONE, FIXED, DRUM.r, true)
+    prism(out, s * DRUM.x, DRUM.z, DRUM.y - 0.02, DRUM.y + 0.01, DRUM.r - 0.15, 24, WATER, FIXED, DRUM.r - 0.15, true)
   }
   // the terrace's retaining wall along the top
   block(out, -30.3, 30.3, 62.6, 63.6, 0, top + 1.6, STONE)

@@ -57,9 +57,42 @@ export interface ShedSpec {
   /** move each interior span edge onto the nearest platform's middle, within this many metres (default 9) */
   snap?: number
   platform?: Rgb
+  /** trim each span's length to where it lies wholly inside the rings (a slanted or tapering plan), so no roof
+   *  overhangs the plan's edge onto its neighbours; off, a span runs the rings' whole extent across its strip */
+  fit?: boolean
 }
 
 /** the extent along z of the outline(s) over the strip a..b */
+/** inside any one of the rings (they may overlap) */
+function inside(rings: P2[][], x: number, z: number): boolean {
+  return rings.some((r) => {
+    let n = 0
+    for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+      const a = r[i], b = r[j]
+      if ((a.z > z) !== (b.z > z) && x < a.x + ((z - a.z) * (b.x - a.x)) / (b.z - a.z)) n++
+    }
+    return n % 2 === 1
+  })
+}
+
+/** the longest run of z in [z0, z1] over which the strip a..b lies wholly inside the rings (FIT_STEP m samples) */
+const FIT_STEP = 1
+const FIT_IN = 0.4   // how far in from the strip's sides the test points sit
+function fitZ(rings: P2[][], a: number, b: number, z0: number, z1: number): [number, number] | null {
+  const xs = [a + FIT_IN, (a + b) / 2, b - FIT_IN]
+  let best: [number, number] | null = null, run: number | null = null
+  for (let z = z0; z <= z1 + 1e-6; z += FIT_STEP) {
+    const ok = xs.every((x) => inside(rings, x, Math.min(z, z1)))
+    if (ok && run === null) run = z
+    if ((!ok || z + FIT_STEP > z1 + 1e-6) && run !== null) {
+      const end = ok ? Math.min(z, z1) : z - FIT_STEP
+      if (!best || end - run > best[1] - best[0]) best = [run, end]
+      run = null
+    }
+  }
+  return best
+}
+
 function stripZ(rings: P2[][], a: number, b: number): [number, number] | null {
   let z0 = Infinity, z1 = -Infinity
   for (const r of rings) {
@@ -176,7 +209,12 @@ export function trainShed(out: MeshBuilder, data: ShedData, spec: ShedSpec): voi
   for (const s of spans) {
     const got = stripZ(rings, s.a, s.b)
     if (!got) continue
-    const z0 = Math.max(got[0], s.z0 ?? -Infinity), z1 = Math.min(got[1], s.z1 ?? Infinity)
+    let z0 = Math.max(got[0], s.z0 ?? -Infinity), z1 = Math.min(got[1], s.z1 ?? Infinity)
+    if (spec.fit) {
+      const f = fitZ(rings, s.a, s.b, z0, z1)
+      if (!f) continue
+      ;[z0, z1] = f
+    }
     if (z1 - z0 < 4) continue
     const sec = section(s, glazed)
     // the roof: one strip per section segment, in lengths of four bays (a 200 m quad lights badly)

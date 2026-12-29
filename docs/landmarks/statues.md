@@ -1,5 +1,7 @@
 # Statues worth a real model (central Paris box)
 
+> **Out of date (2026-12-04):** the GLB count here predates most models (now 139 in paris-statues.json + 252 in paris-statues-img2glb.json). For what is still drawn procedurally, see [PROCEDURAL-STATUES.md](PROCEDURAL-STATUES.md) (tools/procedural-statues.ts).
+
 User request, 2026-09-21: freestanding statues that sit roughly at a rider's eye level, or are very prominent;
 busts fine; nothing built into a wall. Ranked by how much each would improve what a rider sees. Coordinates
 are approximate (to ~20 m) — the loader places a model by the manifest's lat/lon and a turn, and the view tool

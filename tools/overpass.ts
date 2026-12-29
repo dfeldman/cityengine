@@ -262,6 +262,21 @@ out geom qt;`
  * `natural=beach` and `natural=sand` are the beaches and the dunes; `shingle` is a pebble beach and reads
  * the same at rider height; `scree` and `bare_rock` are the coastal bluffs. `mud` is the bay's tidal flats.
  */
+/**
+ * The TRAFFIC ISLANDS: the kerbed medians and refuges OSM maps as areas in the road (`area:highway=traffic_island`),
+ * where the lights and lamps in the middle of a junction stand (owner, 2026-12-11, the Pont d'Iéna's ends on Google's
+ * aerial: "two traffic lights and a lamppost in the center of the road, but in a median of course"). Drawn as a raised
+ * slab by render/traffic-islands.ts. Its own query, so no other query's cache key changes.
+ */
+export function islandsQuery(b: Bbox): string {
+  const box = `${b.south},${b.west},${b.north},${b.east}`
+  return `[out:json][timeout:120];
+(
+  way["area:highway"="traffic_island"](${box});
+);
+out geom qt;`
+}
+
 export function sandQuery(b: Bbox): string {
   const box = `${b.south},${b.west},${b.north},${b.east}`
   return `[out:json][timeout:180];
@@ -305,7 +320,7 @@ export function fencesQuery(b: Bbox): string {
   const box = `${b.south},${b.west},${b.north},${b.east}`
   return `[out:json][timeout:180];
 (
-  way["barrier"~"^(fence|wall)$"](${box});
+  way["barrier"~"^(fence|wall|retaining_wall)$"](${box});
 );
 out geom qt;`
 }

@@ -1,6 +1,6 @@
 /**
  * Batch 11's ten (2026-10-31, claude-sonnet-5-5). For each, the one feature that makes it recognisable comes first; the skin follows a photograph where one was found (Commons), else is a guess and says so.
- *   mouchotte (photo, Commons "La fête à Mouchotte"): a long slab of white-framed glazed grid, grey-blue glass, a dark open ground floor.
+ *   mouchotte (photo, Commons "Quartier Gaité, immeubles d habitation"): a long slab, a fine white grid of pale glass, a dark open ground floor.
  *   chateauEauMontmartre (photo, Commons): a tall round shaft of pink stucco with slit windows, a wider tank drum on a corbel with an arcade band, a conical cap and lantern.
  *   usineElevatrice (photo, Commons 2021): a red-brick Art Deco pumping hall, a white window band under a flat roof, a flight of steps in front. OSM's 28 m is not what the photo shows (two storeys); built to ~13 m.
  *   archivesParis: NO photo found. Massing only: a blank stack tower with slit windows over a glazed reading-room base.
@@ -19,18 +19,27 @@ const face = (kind: Face['kind'], wall: string, glass: string, pitch: number, so
 const plinth = (h: number, c: string) => ({ height: h, face: { kind: 'blank' as const, wall: hex(c), material: 'concrete' as const } })
 const make = (spec: TowerSpec) => (out: MeshBuilder, fit: Fit): void => tower(out, fit, spec)
 
-/** Tour Mouchotte (Maine-Montparnasse, Beaudouin and Lods, 1960s): the long glazed slab. Feature: white-framed grid of grey-blue glass over a dark open ground floor. */
-export const mouchotte = (out: MeshBuilder, fit: Fit): void => {
+/** Immeuble Mouchotte (Maine-Montparnasse, Jean Dubuisson, 1959-64; OSM 18 levels): the ~200 m slab. Feature (Commons "Quartier Gaité, immeubles d'habitation.JPG"): a fine white aluminium grid, mostly pale reflecting glass, over a dark open ground floor. */
+// Pitch is two real 1.35 m bays and the face is 'punched' (matte frame, one pane per bay): the 1.35 m curtain aliased into broken white streaks at range.
+type DubuissonSlab = { height: number; base: number; floor: number; pitch: number; solid: number; frame: string; glass: string; ledge: number; ledgeEvery: number; kind: 'curtain' | 'punched'; plinth: string; plant: boolean }
+const MOUCHOTTE: DubuissonSlab = { height: 49, base: 4.5, floor: 2.6, pitch: 2.7, solid: 0.3, frame: '#e6e5df', glass: '#566b79', ledge: 0.12, ledgeEvery: 99, kind: 'punched', plinth: '#3d3f41', plant: true }
+/** The Gare Montparnasse office slab over Hall 1 (OSM part 229412474, 78 m; Dubuisson too, same grid; Commons "Paris Place Raoul-Dautry traffic bollards.jpg"). Its foot stands behind the hall's glass, so the plinth is the hall's height. */
+const GARE_SLAB: DubuissonSlab = { ...MOUCHOTTE, height: 78, base: 16, floor: 3.0, glass: '#6a7c88', frame: '#dcdcd6', plinth: '#55575a', plant: false }
+const dubuissonSlab = (M: DubuissonSlab) => (out: MeshBuilder, fit: Fit): void => {
+  const floors = Math.round((M.height - M.base) / M.floor)
   tower(out, fit, {
-    height: 49, roof: hex('#8a8a86'), base: plinth(4.5, '#3d3f41'),
-    tiers: [{ to: 1, face: { ...face('curtain', '#f2f1ec', '#7e93a1', 2.4, 0.5, 3.4, 0.25, 'metal'), continuous: false } }],
-    cornices: Array.from({ length: 12 }, (_, k) => ({ at: 4.5 + 3.4 * (k + 1), depth: 0.2, height: 0.5, colour: hex('#ecebe5') })),
-    crown: { kind: 'parapet', height: 1.2, colour: hex('#cfcec8') }, penthouse: 2,
+    height: M.height, roof: hex('#8a8a86'), base: plinth(M.base, M.plinth),
+    tiers: [{ to: 1, face: { ...face(M.kind, M.frame, M.glass, M.pitch, M.solid, M.floor, 0.18, M.kind === 'curtain' ? 'metal' : 'stucco'), continuous: false } }],
+    cornices: Array.from({ length: Math.floor((floors - 1) / M.ledgeEvery) }, (_, k) => ({ at: M.base + M.floor * M.ledgeEvery * (k + 1), depth: 0.12, height: M.ledge, colour: hex(M.frame) })),
+    crown: { kind: 'parapet', height: 1.0, colour: hex('#e2e1dc') }, penthouse: 2,
   })
+  if (!M.plant) return
   // the plant box set back on the roof, and a service stair-tower at one end
-  box(out, -fit.hx * 0.5, 49 + 1.8, 0, fit.hx * 0.22, 1.8, fit.hz * 0.45, hex('#9a9a96'))
-  box(out, fit.hx * 0.7, 49 + 2.4, 0, fit.hx * 0.08, 2.4, fit.hz * 0.4, hex('#b4b3ad'))
+  box(out, -fit.hx * 0.5, M.height + 1.8, 0, fit.hx * 0.22, 1.8, fit.hz * 0.45, hex('#9a9a96'))
+  box(out, fit.hx * 0.7, M.height + 2.4, 0, fit.hx * 0.08, 2.4, fit.hz * 0.4, hex('#b4b3ad'))
 }
+export const mouchotte = dubuissonSlab(MOUCHOTTE)
+export const gareMontparnasseSlab = dubuissonSlab(GARE_SLAB)
 
 /** Château d'eau de Montmartre (1930s): round, built here as prisms about the footprint's centre, whatever OSM's ring is. */
 export const chateauEauMontmartre = (out: MeshBuilder, fit: Fit): void => {
@@ -119,3 +128,7 @@ export const boisLePretre = (out: MeshBuilder, fit: Fit): void => {
     tiers: [{ to: 1, face: { ...face('bands', '#e7eaea', '#a9c3cf', 4, 0.2, 3.0, 0.5, 'metal'), continuous: false } }],
     crown: { kind: 'parapet', height: 1, colour: hex('#c9cfd1'), material: 'metal' } })
 }
+
+/** Immeuble Vaugirard/Pasteur (Maine-Montparnasse, Dubuisson; OSM ways 1078512495 office + 1078512496 housing, 17 levels, 56 m): Mouchotte's twin across the Jardin Atlantique, the same white grid (Commons "Jardin Atlantique" views). Added 2026-12-04 for montsud. */
+export const MONTSUD_VAUGIRARD: DubuissonSlab = { ...MOUCHOTTE, height: 56, base: 5.5, floor: 2.95 }
+export const vaugirardSlab = dubuissonSlab(MONTSUD_VAUGIRARD)

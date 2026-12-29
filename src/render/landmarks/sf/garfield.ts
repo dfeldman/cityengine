@@ -30,6 +30,13 @@ const LAWN: Rgb = [0.13, 0.22, 0.08]
 const TERRACE_R = 6.4
 const TERRACE_H = 0.8
 
+/**
+ * Where the Modly bronzes stand, over the terrace's ground (groundAt(0, 0)): Garfield on the cornice's plate (0.8 terrace
+ * + 1.35 steps + 0.4 base + 2.1 die + 0.32 frieze + 0.36 cornice + 0.24 plinth + 0.08 plate), the mourner's feet on the
+ * first step (0.8 + 0.7) at its front. Keep these and the statue entries' `at` in step.
+ */
+export const GARFIELD = { statueY: 5.65, mournerY: 1.5, mournerZ: -2.0 }
+
 export function garfieldMonument(out: MeshBuilder, fit: Fit): void {
   const g = surfaceTag('granite'), m = surfaceTag('metal')
   const y0 = fit.groundAt ? fit.groundAt(0, 0) : 0.5
@@ -47,7 +54,6 @@ export function garfieldMonument(out: MeshBuilder, fit: Fit): void {
     box(out, 0, y + h / 2, 0, w / 2, h / 2, w / 2, GRANITE, g)
     y += h
   }
-  const stepTop2 = y0 + TERRACE_H + 0.7 + 0.35
   // the die's base, the die (tapering), the frieze, the cornice in two projecting courses, the statue's plinth
   box(out, 0, y + 0.2, 0, 0.9, 0.2, 0.9, GRANITE, g)
   y += 0.4
@@ -63,63 +69,15 @@ export function garfieldMonument(out: MeshBuilder, fit: Fit): void {
   y += 0.24
   box(out, 0, y + 0.04, 0, 0.55, 0.04, 0.5, BRONZE, m)
   y += 0.08
-  garfield(out, 0, y, 0.05, 3.2, m)
+  // (the bronze Garfield stands on this plate: GLB sf-garfield in san-francisco-statues.json, at GARFIELD.statueY)
 
   // GARFIELD across the die's face, raised a little, 0.17 m letters; the two stars on the frieze
   letters(out, 'GARFIELD', 0, dieY + 1.3, -0.77 - 0.02 - 0.07 * 0.25, 0.17, g)
   for (const s of [-1, 1]) star(out, s * 0.42, dieY + 2.26, -0.79, 0.09, BRONZE, m)
   // the trophies on the die's two sides
   for (const s of [-1, 1]) trophy(out, s, dieY + 1.15, 0.74, m)
-  // the mourner, seated on the second step's front, facing out
-  mourner(out, 0, stepTop2, -1.7, m)
-}
-
-/** the standing Garfield, feet at y, facing −z: legs, the frock coat to the knee, hands clasped at the waist, a beard */
-function garfield(out: MeshBuilder, x: number, y: number, z: number, h: number, m: number): void {
-  const u = h / 1.8
-  for (const s of [-1, 1]) prism(out, x + s * 0.1 * u, z, y, y + 0.55 * u, 0.075 * u, 6, BRONZE, m, 0.07 * u)   // the legs
-  for (const s of [-1, 1]) box(out, x + s * 0.1 * u, y + 0.03 * u, z - 0.05 * u, 0.06 * u, 0.03 * u, 0.12 * u, BRONZE, m)  // the shoes
-  prism(out, x, z, y + 0.48 * u, y + 0.95 * u, 0.25 * u, 8, BRONZE, m, 0.2 * u)                                 // the coat's skirts
-  prism(out, x, z, y + 0.95 * u, y + 1.42 * u, 0.2 * u, 8, BRONZE, m, 0.23 * u)                                 // the chest
-  box(out, x, y + 1.42 * u, z, 0.25 * u, 0.04 * u, 0.12 * u, BRONZE, m)                                         // the shoulders
-  // the arms: down from the shoulders, the forearms forward and in to the clasped hands at the waist
-  const hands: V3 = [x, y + 0.98 * u, z - 0.2 * u]
-  for (const s of [-1, 1]) {
-    const sh: V3 = [x + s * 0.24 * u, y + 1.38 * u, z]
-    const el: V3 = [x + s * 0.23 * u, y + 1.06 * u, z - 0.04 * u]
-    strut(out, sh, el, 0.09 * u, 0.09 * u, BRONZE, m)
-    strut(out, el, [hands[0] + s * 0.04 * u, hands[1], hands[2]], 0.08 * u, 0.08 * u, BRONZE, m)
-  }
-  box(out, hands[0], hands[1], hands[2], 0.07 * u, 0.05 * u, 0.05 * u, PATINA, m)
-  prism(out, x, z, y + 1.44 * u, y + 1.5 * u, 0.05 * u, 6, BRONZE, m, 0.05 * u)                                  // the neck
-  prism(out, x, z, y + 1.5 * u, y + 1.76 * u, 0.1 * u, 8, PATINA, m, 0.09 * u)                                   // the head
-  prism(out, x, z - 0.05 * u, y + 1.43 * u, y + 1.58 * u, 0.05 * u, 6, BRONZE, m, 0.075 * u)                     // the beard
-}
-
-/** the mourner, seated, her seat at y, facing −z: the draped mass, knees, the hooded head, the sword, the wreath */
-function mourner(out: MeshBuilder, x: number, y: number, z: number, m: number): void {
-  // the seat block under her drapery, against the step behind
-  box(out, x, y + 0.3, z + 0.25, 0.42, 0.3, 0.3, BRONZE, m)
-  // the lap and the knees forward, the drapery falling to the step below in a sloped front
-  box(out, x, y + 0.55, z - 0.15, 0.4, 0.12, 0.3, BRONZE, m)
-  prism(out, x, z - 0.4, y - 0.35, y + 0.6, 0.5, 6, PATINA, m, 0.34)
-  // the torso, leaning a little forward, and the shoulders under the cloak
-  prism(out, x, z + 0.18, y + 0.62, y + 1.2, 0.3, 8, BRONZE, m, 0.24)
-  // the hood: a cowl over the bowed head
-  prism(out, x, z + 0.08, y + 1.15, y + 1.48, 0.2, 8, PATINA, m, 0.09)
-  prism(out, x, z + 0.02, y + 1.18, y + 1.38, 0.1, 6, BRONZE, m, 0.09)
-  // the sword, upright in her right hand: she faces −z, so her right is −x, the viewer's left (photograph 03)
-  const sx = x - 0.48
-  strut(out, [sx, y - 0.3, z - 0.1], [sx, y + 1.05, z - 0.1], 0.05, 0.02, PATINA, m)
-  strut(out, [sx - 0.14, y + 0.8, z - 0.1], [sx + 0.14, y + 0.8, z - 0.1], 0.04, 0.04, PATINA, m)
-  strut(out, [x - 0.3, y + 0.85, z + 0.05], [sx, y + 0.85, z - 0.1], 0.07, 0.07, BRONZE, m)
-  // the wreath, hanging from her left hand by her knee: a ring of leaf-lumps
-  const wx = x + 0.5, wy = y + 0.35, wz = z - 0.35
-  strut(out, [x + 0.3, y + 0.85, z + 0.05], [wx, wy + 0.2, wz], 0.07, 0.07, BRONZE, m)
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2
-    box(out, wx + Math.cos(a) * 0.17, wy + Math.sin(a) * 0.17, wz, 0.05, 0.05, 0.05, PATINA, m)
-  }
+  // the mourner, seated at the second step's front with her feet on the first: GLB sf-garfield-mourner, at
+  // GARFIELD.mournerY / mournerZ (san-francisco-statues.json)
 }
 
 /** a side trophy: an eagle, wings spread, over crossed flags, in relief on the die's ±x face (`s`) */

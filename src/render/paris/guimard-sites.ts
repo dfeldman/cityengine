@@ -94,7 +94,14 @@ export const GUIMARD_SITES: [number, number][] = [
 ]
 
 /** Within `r` metres of a listed Guimard entrance? Points given in the city's local metres. */
-export function guimardTest(toLocal: (lat: number, lon: number) => { x: number; z: number }, r = 20): (x: number, z: number) => boolean {
-  const at = GUIMARD_SITES.map(([lat, lon]) => toLocal(lat, lon))
+/**
+ * The ÉDICULES: Guimard's covered entrances, drawn as landmarks over their stairs (public/landmarks/paris/bois-gates.json),
+ * so the open railing is not drawn there. Porte Dauphine's, the last of the glass-roofed 'type B' (the IGN lidar MNS shows
+ * a 3 m roof 4 × 8 m at the Bd de l'Amiral-Bruix entrance, not at the Avenue Foch one OSM tags ref 2, 2026-12-11).
+ */
+export const GUIMARD_EDICULES: [number, number][] = [[48.872145, 2.27704]]
+
+export function guimardTest(toLocal: (lat: number, lon: number) => { x: number; z: number }, r = 20, sites = GUIMARD_SITES): (x: number, z: number) => boolean {
+  const at = sites.map(([lat, lon]) => toLocal(lat, lon))
   return (x, z) => at.some((p) => Math.abs(p.x - x) < r && Math.abs(p.z - z) < r && Math.hypot(p.x - x, p.z - z) < r)
 }

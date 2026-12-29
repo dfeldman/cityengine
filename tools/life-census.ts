@@ -84,7 +84,7 @@ page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)))
 page.on('requestfailed', (r) => errs.push('FAILED ' + r.url().slice(0, 160)))
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('#define')) errs.push(m.text().slice(0, 200)) })
 const first = stops[0] ?? { lat: index.start?.lat ?? 0, lon: index.start?.lon ?? 0 }
-await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/?city=${city}&tier=${tier}&dev=1&at=${first.lat.toFixed(7)},${first.lon.toFixed(7)}`)
+await page.goto(`${process.env.SHOTS_BASE ?? 'http://localhost:5200'}/dash.html?city=${city}&tier=${tier}&dev=1&at=${first.lat.toFixed(7)},${first.lon.toFixed(7)}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 240_000 })
 await page.waitForFunction('window.crowdReady === true', null, { timeout: 120_000 }).catch(() => console.log('(crowd never ready)'))
 // the set of walkers drawn as bodies, as the dogs receive it (game.ts passes strangers.drawn)

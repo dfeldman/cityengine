@@ -16,7 +16,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 1400, height: 800 } })
 page.on('console', (m) => { if (m.type() !== 'debug') console.log(`console ${m.type()}:`, m.text().slice(0, 300)) })
 page.on('pageerror', (e) => console.log('page error:', e.message.slice(0, 300)))
-await page.goto(`http://localhost:5200/?city=${city}&freeze=1&without=life${extra ? `,${extra}` : ''}`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&freeze=1&without=life${extra ? `,${extra}` : ''}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
   await page.waitForFunction('window.treesReady === true', null, { timeout: 120_000 }).catch(() => console.warn('  (trees still loading)'))
 await page.evaluate(`window.__view(${JSON.stringify(v.from)}, ${JSON.stringify(v.to)})`)

@@ -13,7 +13,7 @@ const p = await (await b.newContext({ viewport: { width: W, height: H } })).newP
 const errs = []
 p.on('console', (m) => { if (m.type() === 'error' || /critter/i.test(m.text())) errs.push(m.text().slice(0, 200)) })
 p.on('pageerror', (e) => errs.push('PAGEERR ' + String(e).slice(0, 300)))
-await p.goto(`http://localhost:5200/?city=${city}&dev=1&critters=${process.env.CRIT ?? 1}`)
+await p.goto(`http://localhost:5200/dash.html?city=${city}&dev=1&critters=${process.env.CRIT ?? 1}`)
 try { await p.waitForFunction('window.riderReady === true && !!window.__critters', null, { timeout: 180000 }) }
 catch (e) { console.log('TIMEOUT', String(e).slice(0, 120), errs.filter((x) => !x.includes('#define')).slice(-6).join('\n')); await b.close(); process.exit(1) }
 await p.addStyleTag({ content: 'body * { visibility: hidden !important } canvas { visibility: visible !important }' })

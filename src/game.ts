@@ -4,6 +4,7 @@
  * Standalone the controls are the keyboard; on Dandyhorse the same `Controls` interface is backed by the
  * platform session and nothing else here changes. See INTEGRATION.md.
  */
+import { installStaticCull } from './render/static-cull.ts'
 import { setHandOrigin } from './city/hand-looks.ts'
 import { CourtPlayers } from './sim/players.ts'
 import { setSignPlates } from './render/sign-plates.ts'
@@ -18,7 +19,8 @@ import { setTimeOfDay, setWeather, type TimeOfDay, type Weather } from './render
 import { Rain } from './render/rain.ts'
 import { DebugPanel, LookPad, OrbitLook, copyText } from './ui/debug.ts'
 import { Projection } from './city/geo.ts'
-import { guimardTest } from './render/paris/guimard-sites.ts'
+import { GUIMARD_EDICULES, guimardTest } from './render/paris/guimard-sites.ts'
+import { railGapTest } from './render/paris/rail-gaps.ts'
 import { RED_WALLACE } from './render/paris/wallace.ts'
 import { loadLooks } from './city/appearance.ts'
 import { parseLatLon } from './ui/goto.ts'
@@ -44,10 +46,12 @@ import { Plants } from './render/plants.ts'
 import { roundaboutMonuments } from './render/paris/roundabout-monuments.ts'
 import { RIDE_OVERRIDES } from './city/overrides.ts'
 import { quickMarksLayer } from './render/quickmarks.ts'
+import { setIslandRings, trafficIslandsLayer } from './render/traffic-islands.ts'
 import { postersLayer } from './render/posters.ts'
 import { Fountains, fountainManifest, wallaceLayer } from './render/fountains.ts'
 import { bridgeStructuresLayer, PARIS_BRIDGES, STEEL_OVER_WATER } from './render/bridge-structures.ts'
 import { passagesLayer } from './render/passages.ts'
+import { arcadesLayer } from './render/arcades.ts'
 import { parisHousesLayer } from './render/paris-houses.ts'
 import { boatsLayer, type LocalHandBoat } from './render/boats.ts'
 import { RiverTraffic, riverLine } from './render/river-traffic.ts'
@@ -84,14 +88,28 @@ function withRuntimeSkyline(pkg: { region?: string; origin: { lat: number; lon: 
 }
 import { SF_BRIDGE_DECKS, GONDOLA_NAME, GONDOLA_TRACK, LIFT_NAME } from './city/sf/bridges.ts'
 /** seconds a ride in one of Salesforce Park's lifts takes */
+/** how long a frame spends placing queued landmarks (render/landmarks.ts `drain`; at least one a frame) */
+const LANDMARK_PLACE_MS = 4
+/*
+ * THE LOADING SCREEN WAITS FOR START-UP'S WORK (owner, 2026-12-09: "the first 60 seconds after load being very slow creates a
+ * perception of slower speed"). It used to go after four seconds at most, and the next ~45 s ran at 11–19 fps while the landmarks
+ * were placed (~12 ms a frame), the pedestrian groups built (~4 ms) and, in Paris, the near tiles (~10 ms). Now it stays until the
+ * tiles in hand are built and none are on their way, no landmark is queued and every group of people is built — START_STEADY_FRAMES
+ * frames running — or START_HOLD_MS at most; under it the rider is held and the landmarks and tile builds get bigger slices, since
+ * nobody is watching the frame rate. `?starthold=0` brings back the old four seconds.
+ */
+const START_HOLD = new URLSearchParams(location.search).get('starthold') !== '0'
+const START_HOLD_MS = 30_000, START_STEADY_FRAMES = 20, START_PLACE_MS = 25, START_BUILD_X = 3
 const LIFT_SECONDS = 6
 import { BridgeDecks, placement, toWorld } from './city/bridge-decks.ts'
 import { Sky } from './render/sky.ts'
 import { Landmarks, landmarkManifest, packedIds, setKeepGeometry } from './render/landmarks.ts'
 import { Statues, statueManifest } from './render/statues.ts'
-import { Traffic, laneOf, onEdge, type RiderNow, type Vehicle } from './sim/traffic.ts'
+import { Vases } from './render/vases.ts'
+import { Traffic, laneOf, onEdge, type Body, type RiderNow, type Vehicle } from './sim/traffic.ts'
 import { Signals } from './sim/signals.ts'
 import { RoadSigns } from './render/road-signs.ts'
+import { StreetMosaics, MOSAICS_OFF } from './render/street-mosaics.ts'
 import { SignalLamps } from './render/lamps.ts'
 import { Tunnels } from './render/tunnels.ts'
 import { Beacon } from './render/beacon.ts'
@@ -102,6 +120,7 @@ import { DogWalks } from './render/dog-walks.ts'
 import { HERDS, Zoo } from './render/zoo.ts'
 import { Birds } from './render/birds.ts'
 import { Aircraft } from './render/aircraft.ts'
+import { EiffelNight } from './render/paris/eiffel-night.ts'
 import { Critters } from './render/critters.ts'
 import { waterLookup } from './render/watermask.ts'
 import { CableRiders } from './render/cable-riders.ts'
@@ -116,7 +135,7 @@ import { PLAYER_SPOT } from './render/sf/trains.ts'
 import { normalizeSpec, randomSpec } from 'avatarkit'
 import { Rider } from './render/rider.ts'
 import { Signs, setTextScale, type SignedJunction } from './render/signs.ts'
-import { GPU_PER_TILE_MB, HEAP_PER_TILE_MB, TIERS, type Tier } from './tier.ts'
+import { GPU_PER_TILE_MB, HEAP_PER_TILE_MB, HIGH_DPR, TIERS, type Tier } from './tier.ts'
 import { MODES, type GameMode } from './modes.ts'
 import SF_SLOW_STREETS from './city/sf/slow-streets.json'
 import { Energy } from './sim/energy.ts'
@@ -124,6 +143,7 @@ import { capTextures } from './render/texture-cap.ts'
 import { Vegetation, foliageLights } from './render/vegetation.ts'
 import { updateCartoonEye } from './render/cartoon-material.ts'
 import { DAYLIGHT, setFacadeDetail, setWeathering, updateEye } from './render/facade-material.ts'
+import { setShopRegion, shopRegionOf, updateShopFronts } from './render/shop-interiors.ts'
 import { setRoadDetail } from './render/road-material.ts'
 import { setLitter, setLitterPlace } from './render/litter-glsl.ts'
 import { updateLeafMap } from './render/leaf-map.ts'
@@ -132,7 +152,7 @@ import { GrassMask } from './render/grass-mask.ts'
 import { GrassNear } from './render/grass-near.ts'
 import { obscuraView } from './render/obscura.ts'
 import { bouldersLayer } from './render/boulders.ts'
-import { beachRuns, beachSurfLayer, inBeachZone, shoreFrame, shoreRamp } from './render/beach-surf.ts'
+import { beachRuns, beachSurfLayer, inBeachZone, seaShore, shoreFrame } from './render/beach-surf.ts'
 import { BeachCrowd } from './render/beach-crowd.ts'
 import { updateWater } from './render/water-material.ts'
 import { Hud } from './ui/hud.ts'
@@ -174,7 +194,7 @@ import { TestKit } from './game/testkit.ts'
 import { Transit, type Placer, type TransitKind, type VehicleView } from './sim/transit.ts'
 import { Ride, cornerRadius } from './sim/ride.ts'
 import { addEdges, departureBearing, exits, resolve, type CityGraph, type Edge } from './city/graph.ts'
-import { modelLevelAt, onLevels } from './city/model-walks.ts'
+import { modelLevelAt, onLevels, modelWalkCircles } from './city/model-walks.ts'
 import { locate, rideExits, type RideGraph } from './city/ridegraph.ts'
 import { nearestOnGraph, planRoute, type Route } from './sim/route.ts'
 import { SCENIC } from './city/scenic.ts'
@@ -183,12 +203,14 @@ import { unpackPoints, wholeWater, type CityPackage, type PackedArea, type Packe
 import { loadRide, openCity } from './city/tilestore.ts'
 import { PlantZones } from './city/zone-planting.ts'
 import { mapEdges } from './city/ridefile.ts'
+import { rideColumns, rideEdgeOver, rideOverIds } from './city/ridebin.ts'
 import type { AtlasManifest } from './render/buildings.ts'
 import { SpeedLines, fovFor } from './ui/speedlines.ts'
 import * as sfx from './ui/sfx.ts'
 import { Cemetery, inCemetery } from './render/sf/cemetery.ts'
 import { Cemeteries, cemeteryManifest } from './render/cemeteries.ts'
 import { inGolfCourse } from './render/sf/golf.ts'
+import { setupVr, type VrHandle } from './render/vr.ts'
 
 const ASSETS = new URL('facades/', document.baseURI).href
 
@@ -303,13 +325,18 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const rings = new URLSearchParams(location.search).get('rings')?.split(',').map(Number)
   setRings(rings?.[0] ?? tier.view, rings?.[1] ?? tier.mid)
   // An allocation rate, not a performance knob — see tier.ts `buildMs`.
-  setBuildBudget(Number(new URLSearchParams(location.search).get('buildms')) || tier.buildMs)
+  const buildMs = Number(new URLSearchParams(location.search).get('buildms')) || tier.buildMs
+  // (bigger under the loading screen: START_HOLD above; back to buildMs when it goes)
+  setBuildBudget(START_HOLD && !opts.freeze ? buildMs * START_BUILD_X : buildMs)
   setTextScale(tier.textScale)
   setGroundStride(tier.groundStride)
   // `?keepgeo=0|1` overrides the tier, to measure what the CPU copies of the models' vertices cost
   { const k = new URLSearchParams(location.search).get('keepgeo'); setKeepGeometry(k === null ? tier.keepGeometry : k === '1') }
   // the costly finishing passes (render/post.ts) go where the AO goes; Menu → Settings → Graphics overrides below
-  if (!tier.ao) for (const n of ['ao', 'shadows', 'bloom']) off.add(n)
+  // 2026-12-08: High (quality 'desktop' chosen by hand) is the "effects on" preset: it keeps AO/shadows/bloom although the
+  // desktop tier now has them off for Auto; the per-feature settings below still win (Off stays off)
+  const effectsPreset = (new URLSearchParams(location.search).get('tier') ?? settings().quality) === 'desktop'
+  if (!tier.ao && !effectsPreset) for (const n of ['ao', 'shadows', 'bloom']) off.add(n)
   // `?with=grade,plants` puts back what the tier leaves out, to measure it on a device without a code change
   const back = new Set((new URLSearchParams(location.search).get('with') ?? '').split(',').filter(Boolean))
   for (const w of tier.without) if (!back.has(w)) off.add(w)
@@ -349,6 +376,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   ;(window as unknown as { __marks?: unknown }).__marks = marks
   let firstFrameAt = 0
+  /** frames in a row with start-up's work all done (START_HOLD) */
+  let startSteady = 0
   const [src, atlas] = await Promise.all([
     // the index now, the tiles as the rider needs them (city/tilestore.ts, map/store.ts: the shipped bake, v3)
     openCity(document.baseURI, opts.city),
@@ -432,7 +461,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
    * would be the one clear patch in a fogged wood. `photo.ts` solves the identical problem the identical
    * way, and the walk is a few dozen materials.
    */
-  setInterval(() => { if (inPark) setRegionFog(scene, parkStyle.fogDensity) }, 2000)
+  /*
+   * The air from an observation top (owner, 2026-12-04: "greatly reduce fog when in observe mode on top of buildings,
+   * it's impossible to see anything until you turn it off"). The street's fog (~0.001–0.003/m) whites out a
+   * city seen from 200 m up within a kilometre; this one leaves ~11% haze at 1 km and ~30% at 3 km.
+   */
+  const OBSERVE_FOG = 0.00012
+  let observeAir = false
+  let farShown = false
+  /** whose air the shaders draw with now: the top's, the far city's, the park's, or the hour's own (null) */
+  const placeAir = (): number | null => observeAir ? OBSERVE_FOG : farShown ? FAR_FOG : inPark ? parkStyle.fogDensity : null
+  setInterval(() => { if (inPark && !observeAir) setRegionFog(scene, parkStyle.fogDensity) }, 2000)
   const prepare = tilePreparer(landmarkList, index, parkMap)
   /*
    * The ride graph first: it is global and baked (city/ridefile.ts) — the rider is steered through it, its
@@ -444,7 +483,17 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const rides: RideGraph = baked
   // (its walks on a model's own paved levels on those levels, as the tiles' are: city/model-walks.ts)
   const modelLevel = index.origin ? modelLevelAt(region(index.region).modelWalks, new Projection(index.origin)) : null
-  if (modelLevel) for (const e of rides.edges.values()) if (e.foot && e.heights) { const r = onLevels(modelLevel, e.points, e.heights); if (r) { e.heights = r.heights; e.onModel = true } }
+  // (only the ways with a point inside a model's circle: reading every foot way's points made ~128 MB of garbage at load and pinned them)
+  if (modelLevel) {
+    const circles = modelWalkCircles(region(index.region).modelWalks, new Projection(index.origin!)), c = rideColumns(rides)
+    for (let i = 0; i < c.ids.length; i++) {
+      let near = false
+      for (let p = c.pOff[i]; p < c.pOff[i + 1] && !near; p++) for (const k of circles) if (Math.hypot(c.px[p] - k.x, c.pz[p] - k.z) <= k.r) { near = true; break }
+      if (!near) continue
+      const e = rides.edges.get(c.ids[i])
+      if (e?.foot && e.heights) { const r = onLevels(modelLevel, e.points, e.heights); if (r) { e.heights = r.heights; e.onModel = true } }
+    }
+  }
   mark('rideGraph')
 
   /*
@@ -482,7 +531,13 @@ export async function game(canvas: HTMLCanvasElement, opts: {
 
   const __t0 = performance.now()
   // (`limitDeviceRatio`: an iPhone's 3x is nine times the pixels — the framebuffer and every full-screen target)
-  const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: tier.maxDpr === Infinity ? undefined : tier.maxDpr,
+  const dprAsked = Number(new URLSearchParams(location.search).get('dpr')) || 0
+  // (`?hcache=0`: the ground height cache off, city/terrain.ts — to compare against)
+  { const hb = new URLSearchParams(location.search).get('hcache'); if (hb !== null) Terrain.cacheBits = Math.max(0, Math.min(22, Number(hb) || 0)) }
+  // (High chosen by hand draws at HIGH_DPR, now 1 like Auto: src/tier.ts)
+  const highChosen = (new URLSearchParams(location.search).get('tier') ?? settings().quality) === 'desktop'
+  const maxDpr = dprAsked > 0 ? dprAsked : highChosen ? HIGH_DPR : tier.maxDpr
+  const engine = new Engine(canvas, true, { antialias: true, limitDeviceRatio: maxDpr === Infinity ? undefined : maxDpr,
     doNotHandleContextLost: !tier.recoverContext }, true)
   capTextures(engine, tier.textureCaps, tier.textureMax)
   /*
@@ -505,6 +560,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   plog('engine', Math.round(performance.now() - __t0))
   const __t1 = performance.now()
   const scene = new Scene(engine)
+  installStaticCull(scene)
   // the Babylon lights, always (render/crowd-baked.ts, vegetation.ts): the rider's avatar is lit by them, and with
   // the crowd and the trees left out (iOS's ultra tier) nothing made any light — the rider rode as a black silhouette
   peopleLights(scene)
@@ -590,6 +646,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     return Number.isFinite(x0) ? { x0, x1, z0, z1 } : undefined
   })()
+  setShopRegion(shopRegionOf(region(pkg.region).roadPaint)) // shop-interiors.ts: which sheet of rooms
   setHandOrigin(pkg.origin) // hand-looks.ts: area palettes are lat/lon rings
   const city = new City(scene, { name: pkg.name, origin: pkg.origin, ground: pkg.ground, region: pkg.region, terrain: pkg.terrain, sea: index.sea,
     water: pkg.water, box: index.box, walls: index.walls, garden: index.garden, contentBox, ...(index.quayWalls ? { quayWalls: index.quayWalls } : {}) }, atlas, ASSETS).omit(off)
@@ -597,6 +654,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   if (region(pkg.region).pointFurniture.metro === 'guimard') {
     const gp = new Projection(pkg.origin)
     city.guimardAt = guimardTest((lat, lon) => gp.toLocal({ lat, lon }))
+    city.ediculeAt = guimardTest((lat, lon) => gp.toLocal({ lat, lon }), 8, GUIMARD_EDICULES)
+    city.railGapAt = railGapTest((lat, lon) => gp.toLocal({ lat, lon }))
     city.redWallace = gp.toLocal({ lat: RED_WALLACE[0], lon: RED_WALLACE[1] })
   }
   /*
@@ -609,7 +668,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const beachShore = seaRings.length ? beachRuns(index.zones ?? [], seaRings, index.box ?? undefined) : []
   // and the rocky shores' (`water: 'waves'`), which get the same rollers breaking close in, and spray, but no beach face
   const rockShore = seaRings.length ? beachRuns(index.zones ?? [], seaRings, index.box ?? undefined, 'waves') : []
-  if (index.sea !== undefined && index.sea !== null) city.terrain.shore = shoreRamp(beachShore, index.sea)
+  // and the seabed off those beaches held under the sea (beach-surf.ts seaClamp: the data's offshore sandbars stood dry)
+  if (index.sea !== undefined && index.sea !== null) city.terrain.shore = seaShore(beachShore, seaRings, index.sea)
   plog('City ctor', Math.round(performance.now() - __t2))
   /*
    * Streaming (PARIS_EXPAND §2): each tile, when it arrives, is prepared (landmarks' buildings out, restyles
@@ -652,6 +712,56 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   anyTile.push((raw) => { if (keepArrived) seenRaw.push(raw) })
   /** told of every tile whose raw data is dropped (`wantTiles`): the landmarks release theirs */
   const anyDrop: ((key: string) => void)[] = []
+  /*
+   * THE MAP GRAPH FORGETS TOO (docs/MAP-MEMORY.md, 2026-12-10). Every full tile's streets went into `graph` and nothing ever took
+   * them out, so the graph held every street the session had passed: eight jumps round Paris took it from 2.7k edges to 27.5k and
+   * the heap up ~100 MB, on a phone whose tab dies at ~384 MB, in a game that must run for hours unattended. Each edge now counts
+   * the kept full tiles that file it (an edge is filed whole in every tile it crosses); when the last of them is dropped it is an
+   * orphan, and `pruneMapGraph` takes orphans out — never one a car or a walker is on, which waits for the next drop.
+   */
+  const tileEdgeIds = new Map<string, number[]>()
+  const edgeRefs = new Map<number, number>()
+  const orphanEdges = new Set<number>()
+  const fileTileEdges = (k: string, edges: readonly { id: number }[]): void => {
+    if (tileEdgeIds.has(k)) return
+    const ids = edges.map((e) => e.id)
+    tileEdgeIds.set(k, ids)
+    for (const id of ids) { edgeRefs.set(id, (edgeRefs.get(id) ?? 0) + 1); orphanEdges.delete(id) }
+  }
+  const unfileTileEdges = (k: string): void => {
+    const ids = tileEdgeIds.get(k)
+    if (!ids) return
+    tileEdgeIds.delete(k)
+    for (const id of ids) {
+      const n = (edgeRefs.get(id) ?? 1) - 1
+      if (n > 0) edgeRefs.set(id, n)
+      else { edgeRefs.delete(id); orphanEdges.add(id) }
+    }
+  }
+  /** who is standing on which street (set once the traffic and the crowd exist) */
+  const edgesInUse: ((out: Set<number>) => void)[] = []
+  let mapEdgesPruned = 0
+  const pruneMapGraph = (): void => {
+    if (!orphanEdges.size) return
+    const busy = new Set<number>()
+    for (const f of edgesInUse) f(busy)
+    for (const id of orphanEdges) {
+      if (busy.has(id)) continue
+      orphanEdges.delete(id)
+      const e = graph.edges.get(id)
+      if (!e) continue
+      graph.edges.delete(id)
+      mapEdgesPruned++
+      for (const nid of [e.a, e.b]) {
+        const n = graph.nodes.get(nid)
+        if (!n) continue
+        const i = n.edges.indexOf(id)
+        if (i >= 0) n.edges.splice(i, 1)
+        if (!n.edges.length) graph.nodes.delete(nid)
+      }
+    }
+  }
+  ;(window as unknown as { __mapPrune?: () => unknown }).__mapPrune = () => ({ edges: graph.edges.size, orphans: orphanEdges.size, pruned: mapEdgesPruned, tiles: tileEdgeIds.size })
   /*
    * The tile's own ground, for EVERY tile fetched — mid ring as well as full (BUGS.md #206k).
    *
@@ -767,6 +877,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const fresh = mapEdges(ready.edges.filter((e) => !graph.edges.has(e.id)), city.terrain)
     const t4 = performance.now()
     addEdges(graph, fresh)
+    fileTileEdges(k, ready.edges)
     const t5 = performance.now()
     bringStats.count++
     bringStats.loadMs += t1 - t0
@@ -843,9 +954,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         city.forget(k)
         const [dx, dz] = k.split(',').map(Number)
         city.terrain.dropTile(dx, dz)
+        unfileTileEdges(k)
         for (const f of anyDrop) f(k)
       }
     }
+    pruneMapGraph()
     return Promise.all(jobs.map(([k, full]) => bring(k, full))).then(() => undefined)
   }
   const first = startPoint(rides, index, opts)
@@ -926,12 +1039,20 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the river's parapets and the bouquinistes on the quays (render/quays.ts)
   const quays = quaysLayer(scene, pkg, city.terrain, region(pkg.region).riverDrop ?? 0, region(pkg.region).lowerQuays, index.quayWalls)
   city.addLayer(quays)
+  // the kerbed traffic islands OSM maps (render/traffic-islands.ts): absent from a package baked before them
+  if (index.islands?.length && !off.has('islands')) {
+    // (and the signal posts and lamps beside one stand on it: render/traffic-islands.ts islandSpot)
+    setIslandRings(index.islands)
+    city.addLayer(trafficIslandsLayer(scene, city.terrain, index.islands))
+  }
   // the bridges, each built once from its outline in its own design (render/bridge-structures.ts, BUGS.md #37)
   city.addLayer(bridgeStructuresLayer(scene, pkg, city.terrain, region(pkg.region).riverDrop ?? 0,
     pkg.region === 'paris' ? PARIS_BRIDGES : {}, (id) => city.coversOutline(id), pkg.region === 'paris' ? undefined : STEEL_OVER_WATER))
   mark('quays')
   // the arches and covered ways that take streets through buildings (render/passages.ts)
   city.addLayer(passagesLayer(scene, city.terrain, pkg.region === 'paris'))
+  // the stone galleries under the Rue de Rivoli's raised strips: piers, arches, balcony, hanging lanterns (render/arcades.ts)
+  if (pkg.region === 'paris') city.addLayer(arcadesLayer(scene, city.terrain, pkg.region))
   // the suburban single-family houses of the Paris city (render/paris-houses.ts)
   if (pkg.region === 'paris') city.addLayer(parisHousesLayer(scene, city.terrain))
   // the buildings people steer by, marked by their kind: flags on the civic ones, towers on the churches (BUGS.md #41)
@@ -999,6 +1120,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     city.addLayer(metroSignsLayer(scene, city.terrain, (x, z) => city.streetBearing(x, z), city.guimardAt ?? (() => true), (x, z) => city.metroSpot.get(`${x},${z}`) ?? null))
   }
   const sky = off.has('sky') ? null : new Sky(scene)
+  // the Eiffel Tower's beacon and its sparkle, after dark (render/paris/eiffel-night.ts)
+  const eiffelNight = pkg.region === 'paris' && !off.has('eiffelnight') ? EiffelNight.create(scene, pkg.origin, (x, z) => city.terrain.heightAt(x, z)) : null
   // airliners, helicopters, San Francisco's float planes and hot-air balloons (render/aircraft.ts); `?aircraft=N` busier
   const aircraft = off.has('aircraft') || off.has('life') ? null : new Aircraft(scene, pkg.region ?? '', pkg.origin,
     (x, z) => city.waterLevelAt(x, z) ?? city.terrain.heightAt(x, z), Number(new URLSearchParams(location.search).get('aircraft') ?? 1) || 1,
@@ -1026,7 +1149,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       (x, z) => city.terrain.heightAt(x, z)).then((f) => {
       ;(window as unknown as { __farMass?: unknown }).__farMass = f
       // from high up the street's fog would wash the loaded city out whiter than the far blocks beyond it: thin it to theirs
-      if (f) f.onShow = (on) => setRegionFog(scene, on ? FAR_FOG : inPark ? parkStyle.fogDensity : null)
+      if (f) f.onShow = (on) => { farShown = on; setRegionFog(scene, placeAir()) }
       if (f) scene.onBeforeCameraRenderObservable.add((cam) => { if (cam === scene.activeCamera) f.update(cam, city.ringAt.x, city.ringAt.z, farMassForce) })
     })
   }
@@ -1082,6 +1205,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       dry: dry.length ? (x, z) => dry.some((d) => x >= d.bbox[0] && x <= d.bbox[2] && z >= d.bbox[1] && z <= d.bbox[3] && inRing(d.ring, x, z)) : undefined,
     })
     city.addLayer(mask.layer(1))
+    ;(window as unknown as { __grassMask?: GrassMask }).__grassMask = mask   // read by godot-spike/tools/tex-capture.mjs
     // (group 3, the buildings' own: depth is cleared between groups, and there the hills' and the buildings' depth hides it)
     const near = new GrassNear(scene, mask, { quality: q, fieldGlsl: GRASS_FIELD_GLSL, cityFog: true, renderingGroupId: 3 })
     near.setLight(DAYLIGHT.sun.negate(), { sky: DAYLIGHT.skyColour, sunCol: DAYLIGHT.sunColour, fog: DAYLIGHT.fogColour, fogD: DAYLIGHT.fogDensity, expo: 1 })
@@ -1098,9 +1222,16 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const statues = off.has('landmarks') ? null : new Statues(scene, await statueManifest(document.baseURI, opts.city, pkg.region),
     pkg.origin, city.terrain, new URL('./', document.baseURI).href, () => landmarks?.placed ?? [], index.sea ?? null)
   ;(window as unknown as { __statues?: unknown }).__statues = statues
+  // (a statue model hides the stand-in's shadow by name, so those keep their own meshes: landmarks.ts LM_SHADOW_MERGE)
+  if (statues && landmarks) landmarks.setShadowApart(statues.replacedNames)
   /** a pooled statue is the real figure: no generic street figure within this many metres of it */
   const STATUE_FIGURE_CLEAR = 6
   for (const p of statues?.positions ?? []) city.noFigureNear(p.x, p.z, STATUE_FIGURE_CLEAR)
+  // Versailles's ornamental vases on their pedestals, from a static JSON (render/vases.ts; no rebake)
+  const vases = off.has('landmarks') ? null : await Vases.load(scene, new URL('./', document.baseURI).href, pkg.region, pkg.origin, city.terrain,
+    (index as { box?: { x0: number; x1: number; z0: number; z1: number } }).box)
+  ;(window as unknown as { __vases?: unknown }).__vases = vases
+  for (const p of vases?.positions ?? []) city.noFigureNear(p.x, p.z, 1.5)
   if (landmarks) {
     // a landmark that hand-builds a bridge or canopy suppresses the OSM way under it, the moment it is
     // placed and before any tile is handed over — see Landmarks.covers / City.coverRaised (BUGS.md #136)
@@ -1182,6 +1313,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const roadSigns = off.has('roadsigns') || !region(pkg.region).roadSigns ? null : new RoadSigns(scene, region(pkg.region), city.terrain, graph,
     (id) => city.litDecided(id) ? signals.control(id) : null, (x, z) => parkMap.contains(x, z, TILE))
   if (roadSigns) { city.addLayer(roadSigns); (window as unknown as { __roadSigns: RoadSigns }).__roadSigns = roadSigns }
+  // tiled tricolore and cocarde inlays in the Paris pavement (render/street-mosaics.ts); ?mosaics=0 or ?without=mosaics for none
+  if (!off.has('mosaics') && !MOSAICS_OFF && region(pkg.region).roadSigns?.catalogue === 'fr') city.addLayer(new StreetMosaics(scene, city.terrain, pkg.origin))
   // how thick the traffic is, by zone (ZoneProps.traffic, a multiplier): Chinatown gridlocked, the Presidio quiet
   // (and how thick the CROWD is, ZoneProps.crowd, the same way: the parks full of walkers, the headlands empty)
   const zoneProp = (key: 'traffic' | 'crowd') => {
@@ -1311,6 +1444,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // a few kick scooters, vespas and motorcycles among the cars (sim/two-wheelers.ts); more vespas in France
   const twoWheelers = off.has('twowheelers') ? SHARES_NONE : region(pkg.region).roadSigns?.catalogue === 'fr' ? SHARES_PARIS : SHARES_SF
   const traffic = new Traffic(graph, trafficLevel, { signals, zoneFactor, carFree, closed, edgeFactor, twoWheelers })
+  edgesInUse.push((out) => traffic.edgesInUse(out))
   const courtPlayers = new CourtPlayers()
   // the never-stuck squeeze THROUGH a standing car: only on a trainer, which cannot back up (sim/traffic.ts `squeeze`)
   // …and in the trainer modes (slow input: a rider who may have no controls at all, owner 2026-10-03) the squeeze comes
@@ -1342,21 +1476,39 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   let bikeHolder: object | null = null, bikeHeldSince = 0
   /** a cyclist just overtaken: swing out to the left (France) for the pass, the navigator's own nudge, back after a while */
   let overtakeNudge = false
-  const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number } | null => {
+  /*
+   * …but never for good (owner, 2026-12-04: "the most common way I get permanently stuck if I leave the game running":
+   * behind an NPC cyclist queued behind a car, or face to face with one coming the other way — crowd cyclists do not
+   * yield to the rider, the weave did not see them, and neither the 5 s valve nor the last resort let one go). Held by
+   * the same cyclist that is standing or coming at the rider for CYCLIST_VALVE s, the rider passes it (and the last
+   * resort passes every cyclist round them); a passed cyclist stops being solid to the rider for CYCLIST_PASSED s.
+   * Every hold needs a release a hands-off rider reaches: docs/NEVER-STUCK.md.
+   */
+  const CYCLIST_VALVE = 4, CYCLIST_PASSED = 15
+  const passedCyclists = new Map<number, number>()
+  let cyclistHeld: { id: number; since: number } | null = null
+  const cyclistPassed = (id: number): boolean => {
+    const until = passedCyclists.get(id)
+    if (until === undefined) return false
+    if (until > traffic.time) return true
+    passedCyclists.delete(id)
+    return false
+  }
+  const cyclistAhead = (r: RiderNow, shift: number): { gap: number; speed: number; id: number } | null => {
     const fx = Math.sin(r.heading), fz = Math.cos(r.heading)
     const rx = Math.cos(r.heading), rz = -Math.sin(r.heading)
-    let best: { gap: number; speed: number } | null = null, holder: object | null = null
+    let best: { gap: number; speed: number; id: number } | null = null, holder: object | null = null
     // ride time, not the wall: a dialogue, a pause or a hidden tab must not count as being held
     const now = simSeconds
     for (const [w, t] of passedBikes) if (now - t > CYCLIST_PASSED_S) passedBikes.delete(w)
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle' || passedBikes.has(w)) continue
+      if (w.kind !== 'cycle' || passedBikes.has(w) || (!off.has('cyclistvalve') && cyclistPassed(w.id))) continue
       const dx = w.at.x - r.at.x, dz = w.at.z - r.at.z
       const along = dx * fx + dz * fz
       if (along <= 0 || along > 25 || Math.abs(dx * rx + dz * rz - shift) > 0.9) continue
       if (w.y !== undefined && r.y !== undefined && Math.abs(w.y - r.y) > 3.5) continue
       const gap = Math.max(0, along - 1.9)
-      if (!best || gap < best.gap) { best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)) }; holder = w }
+      if (!best || gap < best.gap) { best = { gap, speed: Math.max(0, w.speed * Math.cos(w.heading - r.heading)), id: w.id }; holder = w }
     }
     // only a cyclist that is really holding the rider up counts towards the pass: close ahead, and no faster than the
     // rider is going (riding behind a quicker one is just riding)
@@ -1368,9 +1520,19 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     else if (holder && now - bikeHeldSince > CYCLIST_PASS_S) { passedBikes.set(holder, now); bikeHolder = null; overtakeNudge = true; return null }
     return best
   }
+  /** the crowd's cyclists near the rider, not passed, as bodies for the weave to steer round */
+  const cyclistBodies = (r: RiderNow): Body[] => {
+    const out: Body[] = []
+    for (const w of crowd.all) {
+      if (w.kind !== 'cycle' || !w.at || Math.abs(w.at.x - r.at.x) > 30 || Math.abs(w.at.z - r.at.z) > 30 || cyclistPassed(w.id)) continue
+      if (w.y !== undefined && r.y !== undefined && Math.abs(w.y - r.y) > 3.5) continue
+      out.push({ box: boxOf(w.at.x, w.at.z, w.heading, SIZE.bike), speed: w.speed, heading: w.heading })
+    }
+    return out
+  }
   const cyclistInside = (box: ReturnType<typeof boxOf>, was: ReturnType<typeof boxOf>): boolean => {
     for (const w of crowd.all) {
-      if (w.kind !== 'cycle' || passedBikes.has(w) || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4) continue
+      if (w.kind !== 'cycle' || passedBikes.has(w) || Math.abs(w.at.x - box.x) > 4 || Math.abs(w.at.z - box.z) > 4 || (!off.has('cyclistvalve') && cyclistPassed(w.id))) continue
       const b = boxOf(w.at.x, w.at.z, w.heading, SIZE.bike)
       if (overlap(box, b) && !overlap(was, b)) return true
     }
@@ -1379,7 +1541,14 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   const heldBy = (r: RiderNow): { gap: number; speed: number } | null => {
     const car = carHeldBy(r)
     const bike = cyclistAhead(r, weaveShift ?? 0)
-    return !bike ? car : !car || bike.gap < car.gap ? bike : car
+    const holder = !bike ? car : !car || bike.gap < car.gap ? bike : car
+    // the cyclist valve: its clock runs only while that cyclist stands or comes at the rider, close (only the frame's
+    // one real look: not `probe` calls)
+    if (bike && holder === bike && bike.speed < 1 && bike.gap < 3 && !off.has('cyclistvalve')) {
+      if (cyclistHeld?.id !== bike.id) cyclistHeld = { id: bike.id, since: traffic.time }
+      if (traffic.time - cyclistHeld.since > CYCLIST_VALVE) { passedCyclists.set(bike.id, traffic.time + CYCLIST_PASSED); cyclistHeld = null; return car }
+    } else cyclistHeld = null
+    return holder
   }
   const carHeldBy = (r: RiderNow): { gap: number; speed: number } | null => {
     const shift = weaveShift ?? 0
@@ -1420,10 +1589,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       cemeteries = new Cemeteries(scene, specs, {
         toLocal: (lat, lon) => pr.toLocal({ lat, lon }),
         ground: (x, z) => city.terrain.heightAt(x, z),
-        ways: () => [...graph.edges.values()].map((e) => ({ points: e.points, half: e.width / 2 + (e.foot ? 0 : Math.max(0, e.walk ?? 0)) })),
+        // (an unnamed footway is an alley between tomb rows: Père-Lachaise maps hundreds of them)
+        ways: () => [...graph.edges.values()].map((e) => ({ points: e.points, half: e.width / 2 + (e.foot ? 0 : Math.max(0, e.walk ?? 0)), row: e.kind === 'footway' && !e.name && !e.crossing })),
         paved: () => pkg.areas.filter((a) => a.kind === 'paved').map((a) => unpackPoints(a.ring)),
         version: () => graph.edges.size,
       })
+      ;(window as unknown as { __cemeteries?: unknown }).__cemeteries = cemeteries
     })
   }
   let lightClock = 0
@@ -1518,6 +1689,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   //  as anywhere else)
   if (pkg.region === 'paris') { crowd.cycling = 1.6; crowd.density = 2 }
   mark('crowd')
+  edgesInUse.push((out) => crowd.edgesInUse(out))
   crowd.setWater(wholeWater(pkg).map((a) => ({ ring: unpackPoints(a.ring), holes: (a.holes ?? []).map(unpackPoints) })))
   /*
    * The pools follow the density asked for (see `numArg` above), with the shipped defaults when nothing is.
@@ -1685,10 +1857,14 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     return new Rides(all)
   })() : null
+  /** every group of people built (the street crowd and those chained after it): the loading screen waits for it (START_HOLD) */
+  let peopleDone = off.has('life')
   void (rider?.ready ?? Promise.resolve()).then(() => {
     ;(window as unknown as { riderReady?: boolean }).riderReady = true
+    ;(window as unknown as { __rider?: unknown }).__rider = rider
     if (off.has('life')) return
-    const c = new BakedCrowd(scene, opts.bodies ?? tier.bodies)
+    const c = new BakedCrowd(scene, opts.bodies ?? tier.bodies, !off.has('crowd'))
+    c.hurry = () => START_HOLD && loading !== null
     /*
      * The cable cars' passengers (render/cable-riders.ts), built after the street crowd: one body at a time.
      *
@@ -1699,7 +1875,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      */
     if (!off.has('crowd') && !off.has('cableriders')) void c.ready.then(() => { cableRiders = new CableRiders(scene) })
     void c.ready.then(() => cafeDiners?.start()).then(() => marketPeople?.start()).then(() => entertainers?.start()).then(() => buskers?.start())
+      .finally(() => { peopleDone = true; mark('people') })
     void c.ready.then(() => {
+      mark('crowd')
       strangers = c
       // some strangers walk a dog on a lead (render/dog-walks.ts, dogkit dogs; who has one: sim/crowd.ts `dogShare`)
       if (!off.has('crowd') && !off.has('dogs')) {
@@ -1728,7 +1906,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the shrubs and flower beds in the parks (render/plants.ts, PARIS_EXPAND §6 item 8)
   const plants = new Plants(scene, city.terrain, new URL('plants/', document.baseURI).href)
   // the zoo's enclosures dress themselves with the plants' boulders and shrubs
-  if (zoo) zoo.plant = (list) => plants.addPlants(list)
+  if (zoo && !off.has('trees') && !off.has('plants')) zoo.plant = (list) => plants.addPlants(list)
   // which shrubs grow where, by zone (map format v3; a v2 city has none and gets the defaults everywhere)
   if (index.zones?.length) plants.zones = new PlantZones(index.zones)
   if (pkg.region === 'paris') plants.woodWalls = true
@@ -1737,7 +1915,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // (a formal garden has only its planned plants: render/garden.ts draws them)
   for (const r of index.garden?.formal ?? []) plants.clearings.push(unpackPoints(r))
   plantsClear = (ring) => plants.clear(ring)
-  if (!off.has('trees') && !off.has('plants')) {
+  const plantsOn = !off.has('trees') && !off.has('plants')
+  if (plantsOn) {
     city.addLayer(plants.layer())
     void plants.load().catch((e) => console.warn('plants did not load:', e))
     ;(window as unknown as Record<string, unknown>).__plants = plants
@@ -1786,17 +1965,18 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   function nearestStart(ll: { lat: number; lon: number }): ReturnType<typeof locate> {
     const p = new Projection(pkg.origin).toLocal(ll)
     let onRide: { id: number; s: number; d: number } | null = null
-    for (const e of rides.edges.values()) {
+    // (from the columns, not `e.points`: a sweep of every edge's points would rebuild them all — city/ridebin.ts)
+    const rc = rideColumns(rides)
+    for (let ei = 0; ei < rc.ids.length; ei++) {
       let run = 0
-      for (let i = 1; i < e.points.length; i++) {
-        const a = e.points[i - 1]
-        const b = e.points[i]
-        const dx = b.x - a.x
-        const dz = b.z - a.z
+      for (let i = rc.pOff[ei] + 1; i < rc.pOff[ei + 1]; i++) {
+        const ax = rc.px[i - 1], az = rc.pz[i - 1]
+        const dx = rc.px[i] - ax
+        const dz = rc.pz[i] - az
         const len = Math.hypot(dx, dz) || 1e-6
-        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / (len * len)))
-        const d = Math.hypot(p.x - a.x - dx * t, p.z - a.z - dz * t)
-        if (!onRide || d < onRide.d) onRide = { id: e.id, s: run + len * t, d }
+        const t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (len * len)))
+        const d = Math.hypot(p.x - ax - dx * t, p.z - az - dz * t)
+        if (!onRide || d < onRide.d) onRide = { id: rc.ids[ei], s: run + len * t, d }
         run += len
       }
     }
@@ -1909,26 +2089,54 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   // the nearest point of a street the rider can ride (not a tunnel, not a raised deck) to any wall of a footprint:
   // how far a building is from the street, and where its "door" is for the beacon's marker on the street
+  /*
+   * The ridable segments in a STREET_CELL grid, rebuilt when the graph grows (2026-12-09: streetPoint walked every edge of the
+   * streamed graph for each building the delivery game weighed — one call a building, 50–75 ms frames). A segment is filed in
+   * every cell its box ± STREET_REACH touches, so a query reads exactly the segments the old 40 m box reject let through.
+   */
+  const STREET_CELL = 50, STREET_REACH = 40
+  type Seg = { ax: number; az: number; bx: number; bz: number }
+  let segGrid = new Map<number, Seg[]>(), segGridFor = -1
+  const segCell = (cx: number, cz: number): number => (cx + 32768) * 65536 + (cz + 32768)
+  const segsNear = (x0: number, x1: number, z0: number, z1: number): Seg[][] => {
+    if (segGridFor !== graph.edges.size) {
+      segGrid = new Map()
+      for (const e of graph.edges.values()) {
+        if (e.raised || e.tunnel) continue
+        const p = e.points
+        for (let k = 1; k < p.length; k++) {
+          const g: Seg = { ax: p[k - 1].x, az: p[k - 1].z, bx: p[k].x, bz: p[k].z }
+          for (let cx = Math.floor((Math.min(g.ax, g.bx) - STREET_REACH) / STREET_CELL); cx <= Math.floor((Math.max(g.ax, g.bx) + STREET_REACH) / STREET_CELL); cx++)
+            for (let cz = Math.floor((Math.min(g.az, g.bz) - STREET_REACH) / STREET_CELL); cz <= Math.floor((Math.max(g.az, g.bz) + STREET_REACH) / STREET_CELL); cz++) {
+              const c = segCell(cx, cz), l = segGrid.get(c)
+              if (l) l.push(g); else segGrid.set(c, [g])
+            }
+        }
+      }
+      segGridFor = graph.edges.size
+    }
+    const out: Seg[][] = []
+    for (let cx = Math.floor(x0 / STREET_CELL); cx <= Math.floor(x1 / STREET_CELL); cx++)
+      for (let cz = Math.floor(z0 / STREET_CELL); cz <= Math.floor(z1 / STREET_CELL); cz++) { const l = segGrid.get(segCell(cx, cz)); if (l) out.push(l) }
+    return out
+  }
+  // the nearest point of a street the rider can ride (not a tunnel, not a raised deck) to any wall of a footprint:
+  // how far a building is from the street, and where its "door" is for the beacon's marker on the street
   const streetPoint = (ring: number[]): { d: number; x: number; z: number } => {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
     for (let i = 0; i < ring.length; i += 2) { x0 = Math.min(x0, ring[i]); x1 = Math.max(x1, ring[i]); z0 = Math.min(z0, ring[i + 1]); z1 = Math.max(z1, ring[i + 1]) }
     const best = { d: Infinity, x: ring[0], z: ring[1] }
-    for (const e of graph.edges.values()) {
-      if (e.raised || e.tunnel) continue
-      const p = e.points
-      for (let k = 1; k < p.length; k++) {
-        const a = p[k - 1]
-        const b = p[k]
-        // a cheap reject: the segment is nowhere near the footprint's box
-        if (Math.min(a.x, b.x) > x1 + 40 || Math.max(a.x, b.x) < x0 - 40 || Math.min(a.z, b.z) > z1 + 40 || Math.max(a.z, b.z) < z0 - 40) continue
-        for (let i = 0; i < ring.length; i += 2) {
-          const dx = b.x - a.x
-          const dz = b.z - a.z
-          const l2 = dx * dx + dz * dz || 1e-9
-          const t = Math.max(0, Math.min(1, ((ring[i] - a.x) * dx + (ring[i + 1] - a.z) * dz) / l2))
-          const d = Math.hypot(a.x + dx * t - ring[i], a.z + dz * t - ring[i + 1])
-          if (d < best.d) { best.d = d; best.x = a.x + dx * t; best.z = a.z + dz * t }
-        }
+    const seen = new Set<Seg>()
+    for (const l of segsNear(x0, x1, z0, z1)) for (const g of l) {
+      if (seen.has(g)) continue
+      seen.add(g)
+      // a cheap reject: the segment is nowhere near the footprint's box
+      if (Math.min(g.ax, g.bx) > x1 + STREET_REACH || Math.max(g.ax, g.bx) < x0 - STREET_REACH || Math.min(g.az, g.bz) > z1 + STREET_REACH || Math.max(g.az, g.bz) < z0 - STREET_REACH) continue
+      const dx = g.bx - g.ax, dz = g.bz - g.az, l2 = dx * dx + dz * dz || 1e-9
+      for (let i = 0; i < ring.length; i += 2) {
+        const t = Math.max(0, Math.min(1, ((ring[i] - g.ax) * dx + (ring[i + 1] - g.az) * dz) / l2))
+        const d = Math.hypot(g.ax + dx * t - ring[i], g.az + dz * t - ring[i + 1])
+        if (d < best.d) { best.d = d; best.x = g.ax + dx * t; best.z = g.az + dz * t }
       }
     }
     return best
@@ -1947,10 +2155,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     nameAt: (x, z) => {
       // the nearest named street on the ride graph (a far drop-off, before its tiles are in to find a crossing)
       let best: { name: string; d: number } | null = null
-      for (const e of rides.edges.values()) {
-        if (!e.name) continue
-        const d = Math.hypot(e.points[0].x - x, e.points[0].z - z)
-        if (d < 250 && (!best || d < best.d)) best = { name: e.name, d }
+      const rc = rideColumns(rides)
+      for (let ei = 0; ei < rc.ids.length; ei++) {
+        const d = Math.hypot(rc.px[rc.pOff[ei]] - x, rc.pz[rc.pOff[ei]] - z)
+        if (d >= 250 || (best && d >= best.d)) continue
+        const name = rides.edges.get(rc.ids[ei])?.name
+        if (name) best = { name, d }
       }
       return best ? `${best.name}` : null
     },
@@ -2058,11 +2268,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     nav.requestEdge(edgeId)
     ownChoiceAt = nav.next()?.nodeId ?? null
   }
-  const rideable = new Set([...rides.edges.values()].flatMap((e) => e.over.map((o) => o.id)))
+  const rideable = rideOverIds(rides)
   const minimap = new Minimap(document.getElementById('minimap') as HTMLCanvasElement, graph, {}, rideable)
   onTile((a) => minimap.addEdges(a.edges))
   // the whole city for the zoomed-out large map, and a click on it goes there (user: jump anywhere, for debugging)
-  minimap.setRide([...rides.edges.values()].map((e) => e.points))
+  minimap.setRide(rideColumns(rides))
   // the baked box, so the map shows where the world actually ends (BUGS.md #163)
   minimap.box = index.box ?? null
   minimap.detail = index.detail ?? null
@@ -2242,6 +2452,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** the lift being ridden: seconds in it, and the one just ridden (not held in again on the way out of it) */
   let liftTime = 0
   let liftUsed = -1
+  /** the last thing that knocked the rider over, for the probes (`__ride().lastHit`, tools/trainer-soak.ts) */
+  let lastHit: { what: string; speed: number; why: string | null; junction: boolean; weave: number | null } | null = null
   /** why the rider is held this frame, for the probes (`__ride().hold`) */
   let holdWhy = ''
   /*
@@ -2563,7 +2775,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     bugs.onSaved = (n, stored) => debug.toast(stored ? `bug report saved: ${n} in all (Menu → Bug reports)` : 'could not save the bug report: browser storage is full or off')
     bugs.onGo = (b) => { if (opts.goTo) { const why = opts.goTo(`${b.lat}, ${b.lon}`, true); if (why) debug.toast(why) } }
   }
-  const debug = new DebugPanel(toggleLook, () => {
+  const debug = new DebugPanel(toggleLook, (latLon = false) => {
     const at = frozen ? { x: orbit.look.x, z: orbit.look.z } : lastAt
     const ll = proj.toLatLon(at)
     const text = `${ll.lat.toFixed(6)}, ${ll.lon.toFixed(6)}`
@@ -2578,7 +2790,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
      * filed under, and what G or a paste takes back to the same view. The lat, lon is still in the toast.
      */
     const geo = geoHere()
-    void Promise.all([copyText(geo ?? text), nearestNames(at)]).then(([ok, names]) => {
+    void Promise.all([copyText(latLon ? text : geo ?? text), nearestNames(at)]).then(([ok, names]) => {
       debug.toast(`${ok ? 'copied' : 'could not copy'}  ${geo ? `${geo}  ·  ` : ''}${text}`
         + (facing ? `\nlooking at: ${facing.label}` : '')
         + (names.length ? `\nnearest: ${names.join(' · ')}` : '')
@@ -2651,6 +2863,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   }
   const comeDown = (): void => {
     observing = null
+    observeAir = false
+    setRegionFog(scene, placeAir())
     leaveTable()
     frozen = false
     orbit.active = false
@@ -2684,6 +2898,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     }
     orbit.lift = topY - city.terrain.heightAt(o.x, o.z) - 1.5
     observing = o.name
+    // (the thin air of the top; not in the Camera Obscura or Three Gems, which look at near things)
+    if (!o.obscura && !o.skyspace) { observeAir = true; setRegionFog(scene, placeAir()) }
     debug.frozen(true)
     lookPad?.show(true)
     if (o.obscura) {
@@ -2719,7 +2935,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   /** once a frame, from the ride loop: the pill by a tall landmark */
   const observeTick = (at: { x: number; z: number }): void => {
     // (unpaused some other way — ⏸ on a phone, a jump on the map: the table and its turning go too)
-    if (observing && !frozen) { observing = null; leaveTable() }
+    if (observing && !frozen) { observing = null; observeAir = false; setRegionFog(scene, placeAir()); leaveTable() }
     // (not while riding a wheel or a balloon: the ride is its own view)
     const o = frozen || skystar?.aboard ? null : nearTop(at)
     const what = o?.obscura ? `look in ${o.name}` : o?.skyspace ? `sit in ${o.name}` : o?.aloft ? `observe from ${o.name}, aloft` : `observe from the top of ${o?.name}`
@@ -2753,6 +2969,9 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   camera.maxZ = 1400   // comfortably outside the sky dome (SKY_RADIUS)
   camera.fov = 1.02
   scene.activeCamera = camera
+  // EXPERIMENTAL VR (render/vr.ts): Chrome with a headset only; the headset rides along with this camera
+  let vr: VrHandle | null = null
+  void setupVr(scene).then((h) => { vr = h }).catch((e) => console.warn('VR unavailable:', e))
   /*
    * FIRST PERSON (H, Menu → Ride, `?view=first`; owner, 2026-11-27): the eye at the rider's own eyes, the arms, the
    * hands on the bars, the stem and the front wheel in the bottom of the view (render/rider.ts `eyeAt`: a helmet cam,
@@ -3422,10 +3641,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       const pausedNow = controls.paused() ? 'paused' : frozen ? 'frozen' : menuHeld ? 'menu' : ''
       if (pausedNow !== pausedWas) { telemetryEvent(pausedNow ? 'pause' : 'unpause', { why: pausedNow || pausedWas }); pausedWas = pausedNow }
       const hold = frozen || menuHeld || jumpWait() || controls.paused() || riding || !!rider?.tumbling || !!loco?.holding || stillInWay(lastRider, now) || welcomeOpen() || !!playing.held?.()
+        // (under the loading screen, which now stays up to START_HOLD_MS: nobody rides off unseen)
+        || (START_HOLD && loading !== null)
         // (waiting at the gondola's station: the cabin is boarded, the track is not ridden; and in a lift)
         || (!riding && nav.edge.name === GONDOLA_NAME)
         || (!riding && nav.edge.name === LIFT_NAME && liftUsed !== nav.position.edgeId)
-      if (hold) holdWhy = frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling' : loco?.holding ? 'getting off/on'
+      if (hold) holdWhy = START_HOLD && loading !== null ? 'loading' : frozen ? 'frozen' : menuHeld ? 'menu' : landing ? 'landing' : controls.paused() ? 'paused' : riding ? 'riding' : rider?.tumbling ? 'tumbling' : loco?.holding ? 'getting off/on'
         : welcomeOpen() ? 'welcome' : nav.edge.name === GONDOLA_NAME ? 'gondola' : nav.edge.name === LIFT_NAME ? 'lift' : 'in the way'
       else holdWhy = ''
       // the watts the rider gets: what was measured (or typed), less what an empty energy bar will not pay for
@@ -3472,7 +3693,11 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         stallFrom = lastRider ? { ...lastRider.at } : null
       } else stalled += dt
       if (stalled > STALL_LIMIT && lastRider) {
-        const n = traffic.squeezeAround(lastRider)
+        let n = traffic.squeezeAround(lastRider)
+        // …and the crowd's cyclists round them (not vehicles, so squeezeAround never let one go)
+        if (!off.has('cyclistvalve')) for (const w of crowd.all) {
+          if (w.kind === 'cycle' && Math.hypot(w.at.x - lastRider.at.x, w.at.z - lastRider.at.z) < 10) { passedCyclists.set(w.id, traffic.time + CYCLIST_PASSED); n++ }
+        }
         if (n > 0) hud.note('squeezing through…')
         stalled = 0
       }
@@ -3554,7 +3779,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       const nowInPark = parkMap.contains(centre.x, centre.z, TILE)
       if (nowInPark !== inPark) {
         inPark = nowInPark
-        setRegionFog(scene, inPark ? parkStyle.fogDensity : null)
+        setRegionFog(scene, placeAir())
       }
       let at = sm.point
       let heading = sm.heading
@@ -3696,7 +3921,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           // (resting door-clear of the parked cars on the right, not in their row: Navigator `capHome`)
           const parkLine = off.has('parkline') ? null : traffic.parkedLine(riderNow, nav.nudged)
           nav.capHome(parkLine === null ? null : nav.nudged + parkLine - SIZE.bike.wid / 2 - DOOR_CLEAR)
-          weaveShift = traffic.weave(riderNow, reach.left, reach.right, nav.preferShift, weaveAt === null || off.has('weavehold') ? null : weaveAt - nav.nudged)
+          weaveShift = traffic.weave(riderNow, reach.left, reach.right, nav.preferShift, weaveAt === null || off.has('weavehold') ? null : weaveAt - nav.nudged, off.has('cyclistvalve') ? [] : cyclistBodies(riderNow))
           // steering by hand (fast input): the rider goes where they steer, and is held judged from there
           if (nav.fast && lastAxis !== 0) weaveShift = 0
           weaveAt = weaveShift === null || Math.abs(weaveShift) < 0.05 ? null : nav.nudged + weaveShift
@@ -3735,6 +3960,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
           hitUntil = now + 4000
           const side = Math.sin(heading) * (hv.at.z - at.z) - Math.cos(heading) * (hv.at.x - at.x) > 0 ? 1 : -1
           rider?.tumble(side)
+          lastHit = { what: hv.transit ?? hv.kind, speed: hv.speed, why: hv.why ?? null, junction: hits[0].nodeId >= 0, weave: weaveShift }
           const lines = ['Oops!', 'Whoa there!', 'Bonk!', 'Oof!']
           hud.banner(lines[collisions % lines.length], `bumped a ${hv.transit ?? hv.kind}${hits[0].nodeId >= 0 ? ' in the junction' : ''} · ${collisions} this ride`, 2600)
           sfx.bump()
@@ -3794,6 +4020,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
             collisions += 1
             ride.halt()
             rider?.tumble(Math.sin(heading) * (hit.z - at.z) - Math.cos(heading) * (hit.x - at.x) > 0 ? 1 : -1)
+            lastHit = { what, speed: w.speed, why: null, junction: false, weave: weaveShift }
             // (in French in Paris: PARIS_BUGS #265)
             const lines = what.startsWith('dog')
               ? (pkg.region === 'paris' ? ['Mon chien !', 'Attention au chien !', 'Oh là là !'] : ['My dog!', 'Watch the dog!', 'Hey, easy!'])
@@ -3831,6 +4058,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       }
       sky?.update(dt, at)
       aircraft?.update(dt, at)
+      eiffelNight?.update(dt)
       beachCrowd?.update(dt)
       // the raised decks (docs/SKYPARKS.md), drained before both layers update: a deck arrives when its
       // landmark's tile streams in, so a one-time hookup at startup would miss every one of them. Trees and
@@ -3839,13 +4067,15 @@ export async function game(canvas: HTMLCanvasElement, opts: {
         for (; decksPlanted < landmarks.decks.length; decksPlanted++) {
           const d = landmarks.decks[decksPlanted]
           // (a bed — a deck whose trees stand close to its edge — is planted edge to edge: render/plants.ts `bedPlanting`)
-          if (d.shrubs !== false) plants.addDeck(d.ring, d.y, d.keepOff !== undefined)
-          if (d.trees !== false) trees.addDeck(d.ring, d.y, d.keepOff, d.spacing, d.form)
+          if (d.shrubs !== false && plantsOn) plants.addDeck(d.ring, d.y, d.keepOff !== undefined)
+          if (d.trees !== false && !off.has('trees')) trees.addDeck(d.ring, d.y, d.keepOff, d.spacing, d.form)
         }
       }
       // the single plants landmarks place (Lombard Street's hydrangeas), the same way: as their tiles stream in
+      // (not with the plants off: a named `tree:` species imports the whole tree library as hidden templates — ~55 MB
+      // of leaf and bark textures on the phone tier, docs/IOS_MEMORY.md)
       if (landmarks && plantsPlaced < landmarks.plants.length) {
-        plants.addPlants(landmarks.plants.slice(plantsPlaced))
+        if (plantsOn) plants.addPlants(landmarks.plants.slice(plantsPlaced))
         plantsPlaced = landmarks.plants.length
       }
       trees.update(camera.position)
@@ -3996,9 +4226,12 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       // hand, so Babylon has no automatic for it
       landmarks?.update(camera.position)
       statues?.update(camera.position)
+      vases?.update(camera.position)
       fountains?.update()
+      vr?.follow(camera)
       tunnels.update(camera.position)
       updateEye(scene, camera.position)
+      updateShopFronts(camera.position)
       updateCartoonEye(scene, camera.position)
       updateWater(scene, now / 1000, camera.position)
       rain?.update(dt, camera.position)
@@ -4032,12 +4265,22 @@ export async function game(canvas: HTMLCanvasElement, opts: {
       minimap.draw(lastAt, camHeading, null)
     }
     { const gdt = !controls.paused() && !minimap.isLarge ? dt : 0; modeClock += gdt; playing.tick?.(gdt) } // the game's clock and tick
+    landmarks?.drain(START_HOLD && loading ? START_PLACE_MS : LANDMARK_PLACE_MS)
     scene.render()
     // the first frame builds every tile in view at once: its cost is the stutter a new area would bring
     if (marks.firstFrame === undefined) { mark('firstFrame'); firstFrameAt = performance.now() }
-    // the loading screen stays until the streets round the rider are built, or four seconds at most
-    if (loading && marks.firstFrame !== undefined && (city.idle || performance.now() - firstFrameAt > 4000)) {
+    // the loading screen stays until start-up's work is done (START_HOLD), or until the streets round the rider are built
+    // (`?starthold=0`); START_HOLD_MS or four seconds at most
+    if (loading && START_HOLD) startSteady = city.idle && !landmarks?.queued && peopleDone && inflight === 0 && waiting.length === 0 ? startSteady + 1 : 0
+    if (loading && marks.firstFrame !== undefined && ((START_HOLD ? startSteady >= START_STEADY_FRAMES : city.idle)
+        || performance.now() - firstFrameAt > (START_HOLD ? START_HOLD_MS : 4000))) {
       mark('streets')
+      if (START_HOLD) setBuildBudget(buildMs)
+      // (what the loading screen waited for, and when it went: tools/perf/probes/after-load.js)
+      const held = { ms: Math.round(performance.now() - firstFrameAt), done: startSteady >= START_STEADY_FRAMES,
+        idle: city.idle, landmarks: landmarks?.queued ?? 0, people: peopleDone, tiles: inflight + waiting.length }
+      ;(window as unknown as Record<string, unknown>).__startHold = held
+      plog('start hold', JSON.stringify(held))
       loading?.hide()
       loading = null
       // the load did not crash (ui/crashguard.ts); and if the last one did, say what was turned down
@@ -4121,6 +4364,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     x: lastAt.x, z: lastAt.z, y: lastY, terrain: city.terrain.heightAt(lastAt.x, lastAt.z), edge: nav.mapEdgeId(),
     elevation: nav.elevation().y, limit: ride.limit, surface: nav.edge.surface, foot: nav.edge.foot, grade: lastState?.grade ?? 0,
     junction: nav.next()?.ahead ?? null, speedup: ride.speedup, sim: simSeconds, travelled: nav.travelled,
+    collisions, lastHit,
   })
   /*
    * Views (tools/views.ts, views/<city>.json): `__view(from, to)` holds the camera at [lat, lon, metres above
@@ -4296,6 +4540,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   w.__placed = () => landmarks?.placed ?? []
   // the ride graph, for probes (tools/: which ways are rideable where, and at what heights)
   w.__rides = rides
+  // the map graph the tiles feed (for the memory tools: tools/heap-jumps.mjs)
+  ;(w as unknown as { __mapGraph?: unknown }).__mapGraph = graph
   w.__landmarks = landmarks
   w.__boats = () => [...(river?.positions() ?? []), ...bay.flatMap((b) => b.positions())]
   w.__trains = () => life.trainInfo()
@@ -4308,7 +4554,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
   // the prepared tiles, for probing what reached the city (tools/, debugging)
   w.__tiles = prepared.tiles
   // nothing left to stream round the camera's focus (render/city.ts `idle`)
-  w.__cityIdle = () => city.idle
+  w.__cityIdle = () => city.idle && !landmarks?.queued
   w.__cityObj = city
   w.__Ray = Ray
   addEventListener('keydown', (e) => {
@@ -4316,6 +4562,8 @@ export async function game(canvas: HTMLCanvasElement, opts: {
     const text = JSON.stringify((w.__viewHere as () => unknown)())
     void copyText(text).then((ok) => debug.toast(`${ok ? 'view copied' : 'could not copy'} — paste it into views/${opts.city}.json\n${text}`))
   })
+  // (from here a tile's landmarks are placed a few a frame, render/landmarks.ts `drain`)
+  if (landmarks) landmarks.defer = true
   ;(window as unknown as { gameReady?: boolean }).gameReady = true
   { const g = new URLSearchParams(location.search).get('geo'); if (g) { const why = geoGo(g); if (why) debug.toast(why) } }
   // beacons (src/telemetry.ts): the rider's place for heartbeats, a frame for bug screenshots, and loading is over
@@ -4326,7 +4574,7 @@ export async function game(canvas: HTMLCanvasElement, opts: {
 
   // on Dandyhorse: the session starts ticking now the rider is on the street (src/platform.ts)
   if (opts.platform) {
-    const streets = new Set([...rides.edges.values()].flatMap((e) => e.over.map((o) => o.id))).size
+    const streets = rideOverIds(rides).size
     opts.platform.attach({
       city: opts.city,
       streets,
@@ -4393,10 +4641,10 @@ const SHOWCASE_START: Record<string, { lat: number; lon: number; heading: number
 function startPoint(rides: RideGraph, index: CityIndex, opts: { at?: { lat: number; lon: number }; startEdge?: number }): { x: number; z: number } {
   if (opts.at) return new Projection(index.origin).toLocal(opts.at)
   const onRide = (id: number): { x: number; z: number } | null => {
-    for (const e of rides.edges.values()) {
-      if (e.over.some((o) => o.id === id)) return e.points[Math.floor(e.points.length / 2)]
-    }
-    return null
+    const ei = rideEdgeOver(rides, id)
+    if (ei < 0) return null
+    const c = rideColumns(rides), p = c.pOff[ei] + Math.floor((c.pOff[ei + 1] - c.pOff[ei]) / 2)
+    return { x: c.px[p], z: c.pz[p] }
   }
   return (opts.startEdge !== undefined ? onRide(opts.startEdge) : null) ?? onRide(index.start.edgeId)
     ?? rides.edges.values().next().value!.points[0]

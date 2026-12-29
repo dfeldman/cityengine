@@ -81,6 +81,8 @@ export interface ShapedEdge {
   bridge?: boolean
   tunnel?: boolean
   raised?: boolean
+  /** under a building, through an arch: its line is the arch's, never straightened off it */
+  passage?: boolean
 }
 
 /** how far a path strays OUTSIDE the drawn carriageways, worst over it (sampled every metre); 0 on them */
@@ -104,7 +106,7 @@ const THROUGH = 15
  * turning 20–60°) in its last 25 m — some the street's own OSM geometry, more the ride graph's own passes (a cluster
  * collapsed to its centre, a boulevard's two carriageways merged).
  *
- * Per junction of three or four streets (no footway, bridge or tunnel among them) with a pair running straight through
+ * Per junction of three or four streets (no footway, bridge, tunnel or passage under a building among them) with a pair running straight through
  * (within 15°) and some approach zigzagging:
  *   - the junction moves to where its streets' lines cross — each through pair's line is drawn between the far ends
  *     of its two approaches, which the jitter at the corner does not reach — but by no more than 4 m, and not at all
@@ -127,7 +129,8 @@ export function straightenJunctions<E extends ShapedEdge>(edges: E[], outside: O
     if (list.length < 3 || list.length > 4) continue
     const es = list.map((i) => edges[i])
     // (an edge that is a loop on this node is no approach)
-    if (es.some((e) => e.foot || e.bridge || e.tunnel || e.raised || e.a === e.b)) continue
+    // (a passage too: the Grands Guichets du Louvre's road was drawn straight across the pier between two arches, 2026-12-08)
+    if (es.some((e) => e.foot || e.bridge || e.tunnel || e.raised || e.passage || e.a === e.b)) continue
     const shapes = es.map((e) => approachShape(e, nid))
     if (shapes.some((s) => s === null)) continue
     const ss = shapes as ApproachShape[]
@@ -273,7 +276,7 @@ export function straightenJunctions<E extends ShapedEdge>(edges: E[], outside: O
     const rec = ends.get(e.id)
     if (!rec) {
       // (a bridge deck too: the cut is under a metre, still on the deck — tools/air-paths.ts checks)
-      if (e.foot || e.tunnel || e.a === e.b) return e
+      if (e.foot || e.tunnel || e.passage || e.a === e.b) return e
       let pts = e.points
       let hs = e.heights && e.heights.length === e.points.length ? e.heights : undefined
       if (junctionEnd(e.a)) { const q = ease(pts, hs); pts = q.ps; hs = q.h }

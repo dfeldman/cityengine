@@ -13,6 +13,12 @@ export const SLIVER = {
   aspect: 3,
   /** a sliver's wall height, at most */
   height: 3.2,
+  /** a TINY footprint (its rectangle's area under this, m²) of a guessed height is a stair tower, a lift shaft or an annex, not a
+   *  house: a 4 × 4 m cadastre piece on Montmartre's slope stood as a 16 m tower on a 9 m plinth (owner, 2026-12-07: "an
+   *  improbably tall and skinny generic tower building") */
+  tinyArea: 30,
+  /** a tiny footprint's height, at most this many times its short side */
+  tinyRatio: 1.6,
 }
 
 /** The short and long side of the minimum-area rectangle round `ring`. */
@@ -41,6 +47,12 @@ export function minRect(ring: { x: number; z: number }[]): { w: number; l: numbe
 export function sliverTamed(b: PackedBuilding, ring: { x: number; z: number }[]): PackedBuilding {
   if (!b.levelsInferred || (b.holes?.length ?? 0) > 0 || (b.height ?? 0) <= SLIVER.height) return b
   const r = minRect(ring)
+  // (only a footprint standing on the ground: a part with a min_height capped below it inverted, and its tile's whole mesh went)
+  if (r.w * r.l < SLIVER.tinyArea && (b.minHeight ?? 0) < 0.5) {
+    const h = Math.max(SLIVER.height, r.w * SLIVER.tinyRatio)
+    if ((b.height ?? 0) <= h) return b
+    return { ...b, height: h, levels: Math.max(1, Math.round(h / 3.1)) }
+  }
   if (r.w >= SLIVER.width || r.l < r.w * SLIVER.aspect) return b
   return { ...b, height: SLIVER.height, levels: 1, roof: 'flat', roofHeight: 0 }
 }

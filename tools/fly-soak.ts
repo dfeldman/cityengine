@@ -15,7 +15,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 const cdp = await page.context().newCDPSession(page)
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${arg('city', 'paris-centre')}&freeze=1${arg('extra') ? '&' + arg('extra') : ''}`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${arg('city', 'paris-centre')}&freeze=1${arg('extra') ? '&' + arg('extra') : ''}`)
 await page.waitForFunction('window.gameReady === true', null, { timeout: 300_000 })
 const sample = async (label: string): Promise<void> => {
   if (!process.argv.includes('--nogc')) await page.evaluate('window.gc && window.gc()')

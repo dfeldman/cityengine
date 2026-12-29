@@ -8,7 +8,7 @@ const { origin } = JSON.parse(readFileSync(`public/cities/${city}/v3/index.json`
 const c = new Projection(origin).toLocal({ lat: Number(lat), lon: Number(lon) })
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=metal', '--ignore-gpu-blocklist'] })
 const page = await browser.newPage({ viewport: { width: 800, height: 500 } })
-await page.goto(`http://localhost:5200/?city=${city}&at=${lat},${lon}&freeze=1&dev=1`)
+await page.goto(`http://localhost:5200/dash.html?city=${city}&at=${lat},${lon}&freeze=1&dev=1`)
 await page.waitForFunction('window.riderReady === true', null, { timeout: 180_000 })
 await page.waitForFunction('window.__cityIdle && window.__cityIdle()', null, { timeout: 90_000 }).catch(() => {})
 const r = process.env.JS ? await page.evaluate(readFileSync(process.env.JS, 'utf8')) : await page.evaluate(`(() => {

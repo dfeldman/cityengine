@@ -1,0 +1,9 @@
+# Canal Saint-Martin (audit, 2026-12-07, claude-opus-5-5)
+
+**Builder:** src/render/landmarks/paris/audit/canal-saint-martin.ts. The outline data is in canal-saint-martin-reaches.ts. The entries are in public/landmarks/paris/audit.json.
+
+- **Footbridges:** `canalPasserelleBirkin/Schneider/Riva/Arletty/Morgan/Villette`. Each is placed between the feet of its OSM flights, given as world x,z through `fit.toLocal`. Each has two curved plate girders, a humped plank deck, stair flights (stone on the quay, iron on the girders), candelabra at the feet, and crossed-diagonal railings. They use `coversRaised`. The crown height (4.4 m over the quay) and the flight run (6.5 m) are read off the photos, not measured. The names are OSM's current ones. The old names (Alibert, Richerand…) are not mapped.
+- **Road and swing bridges:** these are `PARIS_BRIDGES` girder styles in src/render/bridge-structures.ts: Pont Bernadette Lafont (rue Dieu swing bridge), Pont Hélène Duc (Grange-aux-Belles swing bridge), and Pont Maria Casarès and Pont Maria Pacôme. The pivot machinery is not drawn.
+- **Water:** the bake's canal levels are fixed per tile area: Marais −1.69, Récollets 3.13, Combat 9.55, Louis-Blanc 12.65, Villette 16.75. The lidar bed stood above them, so the canal showed as grass. regions.json `terrainTweaks` (paris) sink the Marais, Temple, Récollets and Combat outlines' beds 1 m under their water. `canalQuays*` stand stone walls on the outline edges and mitre gates at the lock heads. The water still lies about 3 m under the quays (really about 0.8 m); fixing that needs a rebake.
+- **Not done:** the Double Écluse des Morts and the Écluse de Jaurès outlines are missing from the bake, so they have no water. Also not done: the lock-keepers' houses and the Pont levant de Crimée.
+- **Refs:** docs/landmarks/refs/canal-saint-martin/ (Commons thumbs).

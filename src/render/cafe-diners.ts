@@ -9,7 +9,8 @@
  * out) and hands each tile's seats here; only the diners within `RANGE` of the eye are drawn, re-picked when the eye
  * has moved `REPICK` metres, so a dense quarter of cafés stays a few hundred bodies.
  */
-import { Avatar, GeometryService, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec } from 'avatarkit'
+import { quietBuild, sharedGeometry } from './avatar-geometry.ts'
+import { Avatar, cloneSpec, loadClips, normalizeSpec, randomSpec, type AvatarSpec } from 'avatarkit'
 import { BakedVertexAnimationManager } from '@babylonjs/core/BakedVertexAnimation/bakedVertexAnimationManager'
 import { VertexAnimationBaker } from '@babylonjs/core/BakedVertexAnimation/vertexAnimationBaker'
 import { Matrix, Quaternion, Vector3 } from '@babylonjs/core/Maths/math.vector'
@@ -97,9 +98,9 @@ export class CafeDiners {
     for (const c of spec.clothes) c.color = '#ffffff'
     if (spec.clothes.length >= 3) spec.clothes[spec.clothes.length - 1].id = 'shoes06'
     await initAssets()
-    const geometry = await new GeometryService().request(spec, 'low')
+    const geometry = await sharedGeometry().request(spec, 'low')
     if (!geometry) return null
-    const avatar = new Avatar(this.scene, spec, { geometry, quality: 'low', name: `${this.name}${index}` })
+    const avatar = quietBuild(this.scene, () => new Avatar(this.scene, spec, { geometry, quality: 'low', name: `${this.name}${index}` }))
     avatar.root.setEnabled(false)
     await avatar.whenReady()
     const clip = this.clip

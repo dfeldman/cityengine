@@ -19,7 +19,11 @@ const HEIGHT_FIXES: Record<number, number> = {
   72056047: 4.5, // the grey shed at the loop's east end
 }
 /** Pitches whose courts are red clay though OSM gives no surface: the same club's bank of four. */
-const CLAY_PITCHES = new Set<number>([24732817])
+const CLAY_PITCHES = new Set<number>([24732817,
+  // Centre sportif Henry de Montherlant (16e, owner 2026-12-11): red courts in the aerial, OSM says asphalt
+  233359197, 233359198, 233359199, 233359200, 233359201, 233359202, 233359203])
+/** covered= values that put a way under a building at grade: a passage, drawn as an arch (covered=yes, arcade, colonnade…) */
+const COVERED_PASSAGE = /^(yes|building_passage|arcade|building_arcade|colonnade|archway)$/
 
 /**
  * Turn a real place into a city package, once, offline.
@@ -49,7 +53,7 @@ const CLAY_PITCHES = new Set<number>([24732817])
  * the same every session, which is what makes two rides down the same street comparable.
  */
 import { openElevatedWalks } from './elevated-walks.ts'
-import { SHIPPED, assertFresh, decksUndoFile, isBaked, newBakeId, packageFile, recordBake, shippedDir, workDir } from './bake-files.ts'
+import { SHIPPED, assertFresh, decksUndoFile, isBaked, newBakeId, packageFile, recordBake, shippedDir, workDir, writeRideBin } from './bake-files.ts'
 import { applyStreetPaint, applyStreetWidths, markBrickSquares } from './street-paint.ts'
 import { Carriageways } from '../src/city/carriageways.ts'
 import { StreetGrade } from '../src/city/grade.ts'
@@ -79,7 +83,7 @@ import { CITIES, bboxOf, city, detailBboxOf, detailOf, extentOf, type CitySpec }
 import { detailKm2, detailOutlines, detailTest, filterToRegion, mergeResults, regionBbox, regionsOf } from './detail.ts'
 import { joinNearMisses } from './gaps.ts'
 import { bakeGardens, rowPoints } from './gardens/index.ts'
-import { bridgesQuery, campusQuery, fencesQuery, gardenPartsQuery, sandQuery, wallsQuery, squaresQuery, stepsQuery, wideQuery, fringeQuery, cityQuery, furnitureQuery, partRelationsQuery, innerRings, outerRings, overpassTiled, type Bbox, type OsmWay, type LatLon, type OverpassResult } from './overpass.ts'
+import { bridgesQuery, campusQuery, islandsQuery, fencesQuery, gardenPartsQuery, sandQuery, wallsQuery, squaresQuery, stepsQuery, wideQuery, fringeQuery, cityQuery, furnitureQuery, partRelationsQuery, innerRings, outerRings, overpassTiled, type Bbox, type OsmWay, type LatLon, type OverpassResult } from './overpass.ts'
 
 /** the trees a city plants by hand (data/trees/<city>.json: the Japanese Tea Garden's lanes), local metres */
 function handTreesOf(id: string, toLocal: (lat: number, lon: number) => { x: number; z: number }): Planting[] {
@@ -95,6 +99,7 @@ import { PARIS_STANDS } from '../src/city/paris/stands.ts'
 import { TILE, splitPackage, tilesOfLine, type CityIndex, type TileEntry } from '../src/city/tiles.ts'
 import { layBikeRamps } from '../src/city/bike-ramps.ts'
 import { waterLookup } from '../src/render/watermask.ts'
+import { carveSeabed, rasterGuards, SEABED_BAKE_BRIDGE_HALF, SEABED_BAKE_PIER_HALF, type Guard } from './seabed.ts'
 import { MIN_SPACING, TREE_CAP, TREES_PER_KM2, newPlantReport, packPlantings, plantCity, handTrees, type Planting, type PlantReport } from '../src/city/plantings.ts'
 import { inside } from '../src/city/park-planting.ts'
 import { classifyParis } from '../src/city/paris/btype.ts'
@@ -105,14 +110,14 @@ import { Projection, haversine } from '../src/city/geo.ts'
 import { COURT_MAX_M2, courtEligible, courtSport, fitCourt, ringArea, tileCourts } from '../src/city/sports.ts'
 import { chooseStyle, style as styleOf, type StyleId } from '../src/city/facade.ts'
 import { packPoints, unpackPoints, waterLevels, onSurface, type CityPackage, type PackedPoi, type QuayWall, type PackedArea, type PackedBuilding, type PackedFringe, type PackedEdge, type PackedCourt, type PackedFurniture, type PackedLandmark, type PackedRail, type RoofShape } from '../src/city/package.ts'
-import { pavementFor } from '../src/city/pavement.ts'
+import { mainCarriageway, pavementFor } from '../src/city/pavement.ts'
 import { ringForm, thresholds, type RingForm } from '../src/city/ring-forms.ts'
 import { largestComponent, lengthOf, type Edge } from '../src/city/graph.ts'
 import { rideGraph, rideStats } from '../src/city/ridegraph.ts'
 import { frontageOf, totemPoint } from '../src/city/landmark-place.ts'
 import { landmarkKind, score } from './landmark-rank.ts'
 import { BT_FOOT_DECKS, DALLE_BT, WALKWAYS, applyWalkways, btFootDecks, btOffset, capUnderDecks, dalleHeight, dalleVerts, stairsAtDeckEnds } from './defense-decks.ts'
-import { alignDeckEnds, closedFootBridge, bridgeHeights, liftWalksOffTheSea, meetDecks, rampFootBridgeEnds, footBridgeLinks, mergeBridgeLanes } from './bridges.ts'
+import { alignDeckEnds, closedFootBridge, bridgeHeights, liftWalksOffTheSea, meetDecks, rampFootBridgeEnds, footBridgeLinks, mergeBridgeLanes, extendFootBridges } from './bridges.ts'
 import { bedPosts, footWaysOnTracks, levelParisRails, parisRailRecord, railFineTiles, roofedBy, stationShells, straightDeck } from './rail-levels.ts'
 import { levelFootOnDecks } from '../src/render/rail-overbridge.ts'
 import { RAIL_DECKS } from '../src/city/paris/rail-decks.ts'
@@ -158,6 +163,7 @@ import { classifierFor } from '../src/city/building-types.ts'
 import { districtOf } from '../src/city/sf/btype.ts'
 import { buildSigns } from './signs.ts'
 import { insetNested } from '../src/city/nesting.ts'
+import { cutArcadeStrips } from '../src/city/arcade-cut.ts'
 import { GroundModel } from '../src/map/ground.ts'
 import { writeV3 } from './v3-writer.ts'
 import { HUGE_AREA_SPAN, tooBigForAnArea } from '../src/city/park-planting.ts'
@@ -229,6 +235,9 @@ const bbox = (c: CitySpec, pad = 0): Bbox => bboxOf(c, pad)
  * A DETAIL-ONLY query: over the detail box exactly as before (the same query text, so its cache answers), and over
  * each detail region's bbox, cut down to the region (tools/detail.ts `filterToRegion`; docs/VERSAILLES.md).
  */
+/** traffic islands outside this area (m²) are left out: a painted dot, or a whole mis-tagged square */
+const ISLAND_MIN_AREA = 2, ISLAND_MAX_AREA = 2000
+
 async function overpassDetail(query: (b: Bbox) => string, spec: CitySpec, step?: number, single?: number): Promise<OverpassResult> {
   const main = await overpassTiled(query, detailBboxOf(spec), step, single)
   const regs = regionsOf(spec)
@@ -243,17 +252,22 @@ const overpassBox = (query: (b: Bbox) => string, spec: CitySpec, step?: number, 
   spec.wide === false ? overpassDetail(query, spec, step, single) : overpassTiled(query, bbox(spec), step, single)
 
 /** Where a region's landmark entries stand by point (lat, lon and a size): each one's centre and the half of its larger side. */
-function landmarkSpots(region: string): { lat: number; lon: number; r: number }[] {
-  const out: { lat: number; lon: number; r: number }[] = []
+function landmarkSpots(region: string): { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] {
+  const out: { lat: number; lon: number; r: number; waterOnly?: { hx: number; hz: number; rot: number } }[] = []
   const dir = resolve(import.meta.dirname, '..', 'public', 'landmarks')
   const files = [resolve(dir, `${region}.json`)]
   const sub = resolve(dir, region)
   if (existsSync(sub)) for (const f of readdirSync(sub)) if (f.endsWith('.json')) files.push(resolve(sub, f))
   for (const f of files) {
     if (!existsSync(f)) continue
-    const d = JSON.parse(readFileSync(f, 'utf8')) as { lat?: number; lon?: number; size?: number[] }[] | { landmarks?: { lat?: number; lon?: number; size?: number[] }[] }
+    type E = { lat?: number; lon?: number; size?: number[]; waterOnly?: boolean; deckAbove?: number; rotateDeg?: number }
+    const d = JSON.parse(readFileSync(f, 'utf8')) as E[] | { landmarks?: E[] }
     for (const e of Array.isArray(d) ? d : d.landmarks ?? []) {
-      if (typeof e.lat === 'number' && typeof e.lon === 'number') out.push({ lat: e.lat, lon: e.lon, r: Math.max(6, ...(e.size ?? [12, 12])) / 2 })
+      if (typeof e.lat !== 'number' || typeof e.lon !== 'number') continue
+      const s = e.size ?? [12, 12]
+      // (a `waterOnly` entry on the water's level — a marina's slips and boats — draws only over the water: its rectangle, for the sea bed)
+      const wo = e.waterOnly && e.deckAbove !== undefined ? { hx: s[0] / 2, hz: (s[1] ?? s[0]) / 2, rot: ((e.rotateDeg ?? 0) * Math.PI) / 180 } : undefined
+      out.push({ lat: e.lat, lon: e.lon, r: Math.max(6, ...s) / 2, ...(wo ? { waterOnly: wo } : {}) })
     }
   }
   return out
@@ -304,6 +318,13 @@ const SURFACES: Record<string, PackedEdge['surface']> = {
 }
 
 /** Street classes whose `paving_stones` is Paris pavés (bake's edge surface): every carriageway and pedestrian street, not footways or paths. */
+// Streets the owner named as cobbled, by city: the Montmartre hill round Sacré-Cœur (owner, 2026-12-07). Keyed by city id, so the
+// same name elsewhere in Paris keeps its OSM surface.
+/** natural=water ways a landmark draws itself, draped (Square Louise-Michel's basin: sacre-coeur-terraces.ts) */
+const LANDMARK_WATER = new Set<number>([570241111])
+const COBBLED_STREETS: Record<string, string[]> = {
+  'montmartre-mini': ['Rue du Chevalier de la Barre', 'Rue de la Bonne'],
+}
 const PAVE_STREETS = new Set(['pedestrian', 'living_street', 'residential', 'unclassified', 'tertiary', 'secondary', 'primary', 'service',
   'tertiary_link', 'secondary_link', 'primary_link'])
 
@@ -317,12 +338,16 @@ function surfaceOf(tags: Record<string, string>): PackedEdge['surface'] {
   return 'asphalt'
 }
 
+const STREET_STAIR_W = 6.5
 function widthOf(tags: Record<string, string>): number {
   const w = parseFloat(tags.width ?? '')
   if (Number.isFinite(w) && w > 0.5 && w < 40) return w
   // a flight of steps IN a sidewalk (OSM steps=sidewalk: Lombard's crooked block, Kearny, Filbert) is a sidewalk's width,
   // not the 3 m of a free-standing stairway (owner, 2026-10-16: Lombard's stairs "much narrower than in our model")
   if (tags.highway === 'steps' && tags.steps === 'sidewalk') return 1.5
+  // a Paris STREET that is a flight of steps (Montmartre: Rue Foyatier, Maurice Utrillo, Chevalier de la Barre) runs wall to
+  // wall, not the 3 m of a park stair: a narrow flight sat in a grass trough (2026-12-07)
+  if (tags.highway === 'steps' && /^Rue\b/.test(tags.name ?? '')) return STREET_STAIR_W
   // an ALLEY is one lane between walls, whatever class OSM gives it (Montclair Terrace, above Lombard's crooked block: a
   // residential street's 9 m and pavements made an 8 m corridor that levelled the Lombard beds and stairs 4 m up, 2026-10-16)
   if (tags.service === 'alley') return 4
@@ -378,7 +403,8 @@ function wayTags(t: Record<string, string>): Pick<PackedEdge, 'noBike' | 'kind' 
      * PASSAGE, not a tunnel: at grade, rideable, and drawn as an arch (render/passages.ts). As a tunnel it
      * was dropped from the ride graph and both classic ways into the Place des Vosges were dead ends.
      */
-    ...(t.tunnel === 'building_passage' || (t.covered === 'yes' && !yes(t.tunnel)) ? { passage: true }
+    // (covered=arcade/colonnade too: Galerie de Nemours, Place Colette, `covered=colonnade`, ran into a solid wall; owner, 2026-12-04)
+    ...(t.tunnel === 'building_passage' || (COVERED_PASSAGE.test(t.covered ?? '') && !yes(t.tunnel)) ? { passage: true }
       : yes(t.tunnel) ? { tunnel: true } : {}),
   }
 }
@@ -483,6 +509,12 @@ function bandOn(spec: CitySpec): boolean {
  */
 const SURVEY_MISTAKES: { lat: number; lon: number; r: number; why: string }[] = [
   { lat: 48.841329, lon: 2.273955, r: 20, why: 'the Ballon de Paris on its pad, Parc André-Citroën (owner, 2026-11-18)' },
+  // (the terre-plein is flat; the lidar read a 5 m pit on its north-west and a 1 m hump round the arch's feet off the vents and
+  //  roofs of the visitor centre and the metro under it — owner, 2026-12-10. r to just inside the roundabout's inner kerb)
+  { lat: 48.873792, lon: 2.295028, r: 58, why: "the Étoile's terre-plein round the Arc de Triomphe (owner, 2026-12-10)" },
+  // (the MNT keeps the street end of an 8-storey block, way 162442156 (301 m², under the big-building pass's 800 m²), as ground 3–11 m over
+  //  the kerb; the corridor maximum lifted Rue de Longchamp onto its foot in a 2 m hump — owner, 2026-12-11, longchamp-mini)
+  { lat: 48.866640, lon: 2.279520, r: 22, why: 'an apartment block on Rue de Longchamp by Rue de la Pompe (owner, 2026-12-11)' },
 ]
 
 async function bake(spec: CitySpec): Promise<void> {
@@ -893,20 +925,32 @@ async function bake(spec: CitySpec): Promise<void> {
           const separate = measured && (/^(separate|no|none)$/.test(w.tags.sidewalk ?? '') || w.tags['sidewalk:both'] === 'separate')
           // (no pavement beside a freeway: the Bay Bridge's approaches had 3.8 m of paving each side, and people on it)
           const freeway = w.tags.highway === 'motorway' || w.tags.highway === 'motorway_link'
-          const walk = foot || freeway ? 0 : kerbToKerb ? pavementForNA(corridor) : separate ? 0.6 : pavementFor(corridor)
+          // a main road whose lanes or width are TAGGED: that is its carriageway, never a corridor to take pavements from
+          const main = !kerbToKerb && !foot && !freeway && !separate && measured ? mainCarriageway(w.tags, corridor) : null
+          const walk = foot || freeway ? 0 : kerbToKerb ? pavementForNA(corridor) : separate ? 0.6 : main !== null ? pavementFor(main) : pavementFor(corridor)
           edges.push({
             id: edgeId++, a: w.nodes[startIdx], b: w.nodes[i],
+            // (a stairway's own count, ramp and stone: render/stairs.ts lays Montmartre's long low stone flights and their
+            //  cobbled side ramps from them — owner, 2026-12-07, Sacré-Cœur's stairs drawn as uniform grey concrete)
+            ...(w.tags.highway === 'steps' ? {
+              // (the pitch, not the count: a way is split into edges at its junctions, and each piece keeps the way's spacing)
+              stepPitch: Number(w.tags.step_count) > 0 ? +(w.geometry.map((g) => proj.toLocal(g)).reduce((L, q, k, a) => k ? L + Math.hypot(q.x - a[k - 1].x, q.z - a[k - 1].z) : 0, 0) / Number(w.tags.step_count)).toFixed(3) : undefined,
+              sideRamp: [w.tags.ramp, w.tags['ramp:bicycle'], w.tags['ramp:stroller']].includes('yes') ? true as const : undefined,
+              stoneSteps: /^(paving_stones|sett|cobblestone|unhewn_cobblestone|stone|granite)$/.test(w.tags.surface ?? '') ? true as const : undefined,
+            } : {}),
             // (Paris's lower quays, the "Port de …" roads along the Seine, are cobbled whatever OSM says — owner, 2026-10-30,
             //  at the Port de Javel: "this road is actually cobblestone which may not be reflected in OSM")
             // (and a Paris STREET OSM gives as paving_stones — Montorgueil, Vendôme, the Marais's pedestrian lanes — is laid in
             //  pavés, not the concrete the generic table gives it, which a carriageway then drew as asphalt; owner, 2026-11-06.
             //  Footways keep concrete: there it is the pavement's slabs.)
-            points: packPoints(pts), surface: streetRegion.roadPaint === 'paris' && ((w.tags.highway === 'service' && /^Port (de|du|des|d') /.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
-              (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))) ? 'cobblestone' : surfaceOf(w.tags),
+            points: packPoints(pts), surface: ((COBBLED_STREETS[spec.id] ?? []).includes(w.tags.name ?? '') || (streetRegion.roadPaint === 'paris' && ((w.tags.highway === 'service' && /^Port (de|du|des|d') /.test(w.tags.name ?? '') && /^(|paving_stones|concrete|sett|cobblestone)$/.test(w.tags.surface ?? '')) ||
+              (w.tags.surface === 'paving_stones' && PAVE_STREETS.has(w.tags.highway))))) ? 'cobblestone' : surfaceOf(w.tags),
             // the carriageway is the corridor less its two pavements, never narrower than a single lane —
             // or, where the region measures kerb to kerb, the width itself
-            width: foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk),
+            width: main ?? (foot || kerbToKerb || separate || freeway ? corridor : Math.max(2.8, corridor - 2 * walk)),
             walk,
+            // (what the old rule gave: `fitMainRoads` never narrows below it, and drops the field)
+            ...(main !== null ? { mainOld: Math.max(2.8, corridor - 2 * pavementFor(corridor)), mainOldWalk: pavementFor(corridor) } : {}),
             name: w.tags.name, foot,
             // OSM marks these itself, which is far better than guessing from where two ways overlap
             crossing: w.tags.footway === 'crossing' || w.tags.path === 'crossing'
@@ -961,7 +1005,7 @@ async function bake(spec: CitySpec): Promise<void> {
     if (region(spec.region).rideFootBridges) {
       const ids = footBridgeLinks(edges)
       for (const e of edges) if (ids.has(e.id)) e.trail = true
-      console.log(`  ${ids.size} ways of named foot bridges opened to bikes`)
+      console.log(`  ${ids.size} ways of foot bridges (named, or unnamed over a motorway) opened to bikes`)
     }
   }
   // (and the islands a ferry serves: their paths are kept though no street reaches them — region `ferryIslands`)
@@ -1096,6 +1140,23 @@ async function bake(spec: CitySpec): Promise<void> {
     const lv = pp.buildingLevels ?? (pp.buildingHeight ? Math.round(pp.buildingHeight / 3.5) : undefined)
     if (lv !== undefined) tallest.set(owner.id, Math.max(tallest.get(owner.id) ?? 0, lv))
   }
+  /*
+   * A part with no height inside a LOW building that was measured (APUR, Paris). Parts skip the survey (it measures
+   * the whole building) and fell to the neighbour guess: the Gare du Pont de l'Alma's two flat station roofs, mapped
+   * as `building:part=roof` multipolygons round their kiosks, stood as 28 m Haussmann blocks on the quai Branly where
+   * APUR measures 4 m (owner, 2026-12-04: "really 1-story flat shed-like structures"). Under LOW_MEASURED_TOP the
+   * survey's top is the part's top: nothing in a 4 m building is 28 m. A roof part nobody measured is a canopy at
+   * ROOF_PART_TOP rather than a guessed tenement; either way the canopy rule below makes it a slab.
+   */
+  const LOW_MEASURED_TOP = 7, ROOF_PART_TOP = 4.5
+  const outlineById = new Map(outlines.map((w) => [w.id, w]))
+  const partTop = (w: OsmWay): number | undefined => {
+    if (!isPart(w.tags) || hasHeightTag(w.tags) || w.tags.min_height !== undefined || w.tags['building:min_level'] !== undefined) return undefined
+    const o = ownerOf.get(w.id) ?? outlineById.get(relOwnerOf.get(w.id) ?? -1)
+    const rec = spec.region === 'paris' && o?.geometry && recordOf ? recordOf(o.geometry) as { height?: number } | null : null
+    if (rec?.height && rec.height >= 2.5 && rec.height <= LOW_MEASURED_TOP) return rec.height
+    return w.tags['building:part'] === 'roof' ? ROOF_PART_TOP : undefined
+  }
   const buildings: PackedBuilding[] = []
   const raisedOutlines = new Set<number>()
   /*
@@ -1157,7 +1218,8 @@ async function bake(spec: CitySpec): Promise<void> {
     const ring = w.geometry.slice(0, -1).map((g) => proj.toLocal(g))  // OSM closes the ring; we do not
     // (a landmark's own tiny outline stays: Ville-d'Avray's Fontaine du Roi is 4 x 3 m, and dropping it dropped its model)
     if (ring.length < 3 || (area(ring) < 12 && !shipModels.has(w.id))) continue
-    const own = withLevels(w.tags, ring, w.id)
+    const top = partTop(w)
+    const own = withLevels(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags, height: top.toFixed(1) }, ring, w.id)
     if (own.inferred) inferredCount++
     const p = getBuildingParamsFromOSMTags(own.tags) as {
       buildingLevels?: number; buildingHeight?: number; buildingMinHeight?: number
@@ -1262,10 +1324,10 @@ async function bake(spec: CitySpec): Promise<void> {
        * Palace of Fine Arts' stood beside the hall as a 21 m tenement (2026-10-05). So: a half-metre roof slab at the
        * top, nothing under it.
        */
-      minHeight: /^(roof|carport|shelter|gazebo)$/.test(w.tags.building ?? '') && (p.buildingHeight ?? 0) > 1.5
+      minHeight: (/^(roof|carport|shelter|gazebo)$/.test(w.tags.building ?? '') || w.tags['building:part'] === 'roof') && (p.buildingHeight ?? 0) > 1.5
         ? Math.max(p.buildingMinHeight ?? 0, (tall ? raised! : low ? capped! : p.buildingHeight!) - 0.5)
         : p.buildingMinHeight,
-      ...withRoofMaterial(roofFor(w.tags, p, styleId, ccwRing, w.id), spec.region === 'paris' ? recordOf?.(w.geometry) as { roofMat?: string } | null : null),
+      ...withRoofMaterial(roofFor(top === undefined ? w.tags : { 'roof:shape': 'flat', ...w.tags }, p, styleId, ccwRing, w.id), spec.region === 'paris' ? recordOf?.(w.geometry) as { roofMat?: string } | null : null),
       ...(own.inferred ? { levelsInferred: true as const } : {}),
       ...(kind ? { archetype: kind.archetype } : {}),
       ...(kind?.wall ? { wall: kind.wall } : {}),
@@ -1290,12 +1352,41 @@ async function bake(spec: CitySpec): Promise<void> {
   }
   if (streetRegion.streetWidth === 'carriageway') fitStreetsBetweenBuildings(kept, buildings)
   if (streetRegion.roadPaint === 'paris') parisParkingLanes(kept, buildings)
+  // (after the parking lanes, which widen a secondary without looking at a contre-allée beside it: Avenue Kléber)
+  if (!kerbToKerbRegion(streetRegion)) fitMainRoads(kept, buildings)
 
   // ---- the green and the wet, and the paved squares (their own query: only as areas, never as streets)
   const squares = await overpassDetail(squaresQuery, spec).catch((e) => {
     console.warn(`  squares: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
     return { ways: [] as OsmWay[], relations: [] as typeof relations }
   })
+  // the traffic islands, on their own query (tools/overpass.ts islandsQuery): closed rings, 2–2000 m², in local metres to 0.1 m
+  const islandWays = await overpassDetail(islandsQuery, spec).catch((e) => {
+    console.warn(`  islands: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
+    return { ways: [] as OsmWay[], relations: [] as typeof relations }
+  })
+  const islands: number[][] = []
+  for (const w of islandWays.ways) {
+    const g = w.geometry
+    if (!g || g.length < 4 || g[0].lat !== g.at(-1)!.lat || g[0].lon !== g.at(-1)!.lon) continue
+    if ((w.tags.layer && Number(w.tags.layer) !== 0) || (w.tags.bridge && w.tags.bridge !== 'no')) continue
+    const pts = g.slice(0, -1).map((p) => proj.toLocal(p))
+    let a = 0
+    for (let i = 0; i < pts.length; i++) { const p = pts[i], q = pts[(i + 1) % pts.length]; a += p.x * q.z - q.x * p.z }
+    if (Math.abs(a / 2) < ISLAND_MIN_AREA || Math.abs(a / 2) > ISLAND_MAX_AREA) continue
+    islands.push(pts.flatMap((p) => [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10]))
+  }
+  // …and the ones OSM leaves out, traced by hand (data/islands/<region>.json, [lat, lon] rings): kept when wholly in the box
+  const handIslandsFile = resolve(import.meta.dirname, '..', 'data', 'islands', `${spec.region ?? spec.id}.json`)
+  let handIslands = 0
+  if (existsSync(handIslandsFile)) {
+    for (const { ring } of (JSON.parse(readFileSync(handIslandsFile, 'utf8')) as { islands: { ring: [number, number][] }[] }).islands) {
+      if (!ring.every(([lat, lon]) => lat > wholeBox.south && lat < wholeBox.north && lon > wholeBox.west && lon < wholeBox.east)) continue
+      islands.push(ring.flatMap(([lat, lon]) => { const p = proj.toLocal({ lat, lon }); return [Math.round(p.x * 10) / 10, Math.round(p.z * 10) / 10] }))
+      handIslands++
+    }
+  }
+  if (islands.length) console.log(`  ${islands.length} traffic islands${handIslands ? ` (${handIslands} drawn by hand)` : ''}`)
   // the bare ground — sand and dirt — on its own query, so the street query's cache is untouched (#200)
   const bare = await overpassDetail(sandQuery, spec).catch((e) => {
     console.warn(`  sand: not fetched (${(e as Error).message.split('\n')[0].slice(0, 120)})`)
@@ -1323,6 +1414,8 @@ async function bake(spec: CitySpec): Promise<void> {
   }
   for (const w of areaWays) {
     // (a pitch the region says is gone — `courtSports` 'none' — leaves no patch of turf either)
+    // water a landmark lays on the ground itself: OSM's flat sheet would flood across the slope it sits on
+    if (LANDMARK_WATER.has(w.id)) continue
     const kind = streetRegion.courtSports?.[String(w.id)] === 'none' ? null : areaKind(w)
     if (!kind || !w.geometry || w.geometry.length < 4) continue
     const ring = w.geometry.slice(0, -1).map((g) => proj.toLocal(g))
@@ -2496,6 +2589,101 @@ async function bake(spec: CitySpec): Promise<void> {
       lift(ground, cols, rows, tx0, tz0, STEP)
       console.log(`  ${c.name}: ${n} ground posts raised to the dalle BD TOPO has (dalleHeight)`)
     }
+  }
+  /*
+   * THE SEA'S BED under the open sea (tools/seabed.ts): in the DATUM frame, so the sea is `-datumRaw` (as `seaLevel` below).
+   * Before the decks, which then still lay their piers, and before the decimation, so the coarse grid follows the fine one;
+   * the coarse posts the fine grid does not reach take the same rule themselves. SEABED_BAKE=0 skips it (A/B).
+   */
+  if (shoreRaw !== null && process.env.SEABED_BAKE !== '0') {
+    const seaAreas = areas.filter((a) => a.kind === 'water' && a.sea)
+    const inSea = waterLookup(seaAreas.map((a) => {
+      const ring = unpackPoints(a.ring)
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity
+      for (const q of ring) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z) }
+      return { ring, holes: (a.holes ?? []).map(unpackPoints), x0, x1, z0, z1, level: 0 }
+    }))
+    const guards: Guard[] = []
+    for (const b of buildings) guards.push({ ring: unpackPoints(b.ring) })
+    const halfOf = (t: Record<string, string>, d: number): number => { const w = parseFloat(t.width ?? ''); return Number.isFinite(w) && w > 0 ? w / 2 : d }
+    let structures = 0
+    /*
+     * A MARINA'S SLIPS AND BOATS (2026-12-18): a `waterOnly` landmark on the water's level (render/sf/marina.ts, the wharf's boat
+     * fleets) draws its docks and hulls from the sea's surface, never from the ground, so neither its spot nor the bare
+     * `man_made=pier` lines OSM maps its finger slips with (no other tag; every point inside its rectangle) hold the bed up.
+     * Their discs (r 311 m at the Marina) held up 3,071 of the Marina's 3,133 dry sea posts.
+     */
+    const spots = landmarkSpots(spec.region ?? spec.id)
+    const slipRects = spots.filter((s) => s.waterOnly).map((s) => ({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), ...s.waterOnly! }))
+    const inSlipRect = (p: { x: number; z: number }): boolean => slipRects.some((q) => {
+      const dx = p.x - q.x, dz = p.z - q.z, c = Math.cos(q.rot), s = Math.sin(q.rot)
+      // (render/landmarks.ts: world = centre + (px·cos + pz·sin, −px·sin + pz·cos))
+      return Math.abs(dx * c - dz * s) <= q.hx && Math.abs(dx * s + dz * c) <= q.hz
+    })
+    let slips = 0
+    for (const w of ways) {
+      if (!w.geometry || w.geometry.length < 2) continue
+      const t = w.tags, mm = /^(pier|breakwater|groyne|bridge)$/.test(t.man_made ?? '')
+      const bridgeWay = !!t.bridge && t.bridge !== 'no' && (!!t.highway || !!t.railway)
+      if (!mm && !bridgeWay) continue
+      if (t.floating === 'yes') continue   // (a float rides the water: the bed under it is the sea's)
+      const pts = w.geometry.map((g) => proj.toLocal(g))
+      if (t.man_made === 'pier' && Object.keys(t).length === 1 && pts.every(inSlipRect)) { slips++; continue }
+      const a = w.geometry[0], b = w.geometry[w.geometry.length - 1]
+      const closed = w.geometry.length >= 4 && Math.abs(a.lat - b.lat) < 1e-9 && Math.abs(a.lon - b.lon) < 1e-9
+      guards.push(mm && closed ? { ring: pts.slice(0, -1) } : { line: pts, half: halfOf(t, mm ? SEABED_BAKE_PIER_HALF : SEABED_BAKE_BRIDGE_HALF) })
+      structures++
+    }
+    for (const r of relations) {
+      if (!/^(pier|breakwater|groyne|bridge)$/.test(r.tags.man_made ?? '') || r.tags.floating === 'yes') continue
+      for (const ring of outerRings(r)) { guards.push({ ring: ring.slice(0, -1).map((g) => proj.toLocal(g)) }); structures++ }
+    }
+    for (const s of spots) if (!s.waterOnly) guards.push({ ...proj.toLocal({ lat: s.lat, lon: s.lon }), r: s.r })
+    console.log(`  sea bed: ${slipRects.length} marinas' and fleets' spots and ${slips} of their slips' bare pier lines left unguarded`)
+    const sea = -datumRaw
+    // the fine grid
+    const fg = { h: fineGround, cols: fcols, rows: frows, x0: fx0, z0: fz0, step: FINE_STEP }
+    const fSea = new Uint8Array(fcols * frows)
+    for (let r = 0; r < frows; r++) for (let c = 0; c < fcols; c++) fSea[r * fcols + c] = inSea(fx0 + c * FINE_STEP, fz0 + r * FINE_STEP) === null ? 0 : 1
+    const fGuard = rasterGuards(fg, fSea, guards)
+    // which tiles will ship the fine grid (as the terrain model decides below, by `terrain: 'fine'` zones); every other
+    // post is read through the coarse grid, and keeps its data near the shore (SEABED_BAKE_COARSE_KEEP)
+    const fineZ = loadZones(spec, (lat, lon) => proj.toLocal({ lat, lon })).filter((zn) => zn.props.terrain === 'fine')
+    const tileFine = new Map<string, boolean>()
+    const fCoarse = new Uint8Array(fcols * frows)
+    for (let r = 0; r < frows; r++) {
+      for (let c = 0; c < fcols; c++) {
+        if (!fSea[r * fcols + c]) continue
+        const tx = Math.floor((fx0 + c * FINE_STEP) / TILE), tz = Math.floor((fz0 + r * FINE_STEP) / TILE), key = `${tx},${tz}`
+        let f = tileFine.get(key)
+        if (f === undefined) { f = fineZ.some((zn) => zoneTouchesRect(zn, tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE)); tileFine.set(key, f) }
+        if (!f) fCoarse[r * fcols + c] = 1
+      }
+    }
+    const fine_ = carveSeabed(fg, sea, fSea, fGuard, undefined, fCoarse)
+    // SEABED_DUMP=<file>: the sea posts still over the sea (x, z, h − sea, why: g guarded, k coarse tile near the shore)
+    if (process.env.SEABED_DUMP) {
+      const rows_: (string | number)[][] = []
+      for (let i = 0; i < fSea.length; i++) {
+        if (fSea[i] && fineGround[i] > sea + 1) rows_.push([fx0 + (i % fcols) * FINE_STEP, fz0 + Math.floor(i / fcols) * FINE_STEP, Math.round((fineGround[i] - sea) * 100) / 100, fGuard[i] ? 'g' : fCoarse[i] ? 'k' : '?'])
+      }
+      await writeFile(process.env.SEABED_DUMP, JSON.stringify(rows_))
+    }
+    // the coarse posts outside the fine grid
+    const cg = { h: ground, cols, rows, x0: tx0, z0: tz0, step: STEP }
+    const cSea = new Uint8Array(cols * rows), cSkip = new Uint8Array(cols * rows)
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = tx0 + c * STEP, z = tz0 + r * STEP
+        cSea[r * cols + c] = inSea(x, z) === null ? 0 : 1
+        cSkip[r * cols + c] = inFineGrid(x, z) ? 1 : 0
+      }
+    }
+    const coarse_ = carveSeabed(cg, sea, cSea, rasterGuards(cg, cSea, guards), cSkip, cSea)
+    let guarded = 0
+    for (let i = 0; i < fGuard.length; i++) guarded += fGuard[i]
+    console.log(`  sea bed: ${fine_.lowered} fine posts (max ${fine_.maxDrop.toFixed(1)} m) and ${coarse_.lowered} coarse posts outside it lowered under the open sea; `
+      + `${guarded} sea posts guarded (${buildings.length} buildings, ${structures} piers/breakwaters/bridges, ${spots.length} landmark spots)`)
   }
   /*
    * DECKS (ZoneProps `deck`): a pier on fill or piles is level, and the elevation tiles smear it down toward the sea bed
@@ -4029,8 +4217,11 @@ async function bake(spec: CitySpec): Promise<void> {
     const lifted = liftWalksOffTheSea(kept, seaLevel, piers, 3.5, (x, z) => waterAt(x, z) !== null)
     if (lifted.size) console.log(`  ${lifted.size} walks lifted off the sea bed onto ${piers.length} piers' decks and floats`)
   }
-  // a foot bridge's ends down to the paths they meet (tools/bridges.ts `rampFootBridgeEnds`)
+  // a foot bridge's ends down to the paths they meet (tools/bridges.ts `rampFootBridgeEnds`), after the foot ways held up at a
+  // short-mapped bridge's deck are taken into it (`extendFootBridges`)
   {
+    const x = extendFootBridges(kept, groundAt)
+    if (x.size) console.log(`  ${x.size} foot ways held over the ground at a foot bridge's deck taken into the bridge (${[...x].slice(0, 8).join(', ')})`)
     const r = rampFootBridgeEnds(kept, spec.region === 'paris')
     if (r.size) console.log(`  ${r.size} foot-bridge ends graded down to the paths they join`)
   }
@@ -4724,6 +4915,8 @@ async function bake(spec: CitySpec): Promise<void> {
     pois.push({
       x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, name,
       kind: n.tags.shop ? 'shop' : FOOD.has(amenity) ? 'food' : CULTURE.has(amenity) ? 'culture' : 'service',
+      // the trade, for the room behind the window (render/shop-interiors.ts)
+      ...((n.tags.shop ?? amenity) ? { tag: n.tags.shop ?? (n.tags.cuisine ? `${amenity}:${n.tags.cuisine}` : amenity) } : {}),
     })
   }
   console.log(`  ${pois.length} named places${zhNamed ? ` (${zhNamed} in Chinatown by their Chinese name)` : ''}`)
@@ -5243,6 +5436,15 @@ async function bake(spec: CitySpec): Promise<void> {
     if (grounded) console.log(`  raised buildings with nothing under them, grounded: ${grounded}`)
   }
   /*
+   * ARCADE CUT-BACK (owner, 2026-12-09, Rue de Rivoli): a block mapped whole from the ground AND with its raised gallery strip
+   * over the street face has the strip's footprint cut out of the outline, so the gallery is open ground under the strip and
+   * render/arcades.ts stands the strip on its arcade (city/arcade-cut.ts: the rule and its thresholds). ARCADE_CUT=0 off.
+   */
+  if (spec.region === 'paris' && process.env.ARCADE_CUT !== '0') {
+    const ac = cutArcadeStrips(buildings, kept)
+    console.log(`  arcade cut-back: ${ac.cut} gallery strips cut out of ${ac.hosts} outlines (skipped ${JSON.stringify(ac.skipped)})`)
+  }
+  /*
    * SURVEY PINS (2026-11-07, Pont National's right bank: Quai de Bercy dives under the bridgehead in three 40 m layer -1 tunnels, the
    * IGN bare earth 31.9–32.4 m all along it, Bd Poniatowski on its embankment at 37–38. The bake's ground there is the embankment, the
    * tunnels were ridden in the open at the min of their end streets — both stood at the junction's 5.6 — and the quay fell 6 m in 30 m.)
@@ -5504,7 +5706,7 @@ async function bake(spec: CitySpec): Promise<void> {
     box: { x0: -ext.west, x1: ext.east, z0: -ext.south, z1: ext.north },
     ...(regionsOf(spec).length ? { detail: detailOutlines(spec, (g) => proj.toLocal(g)) } : {}),
     start: { edgeId: start.e.id, s: 0 },
-    edges: kept, buildings, areas, trees, rails, pois, furniture, landmarks, terrain, fringe, roundabouts,
+    edges: kept, buildings, areas, trees, rails, pois, furniture, landmarks, terrain, fringe, roundabouts, ...(islands.length ? { islands } : {}),
     ...(quayWallsOf ? { quayWalls: (() => {
       const city = quayWallsOf((x, z) => shipped.heightAt(x, z)).filter((q) => !deckZones.some((z) => z.near((q.ax + q.bx) / 2, (q.az + q.bz) / 2, 3)))
       // (deduped ACROSS the zones, 2026-11-08: a hand zone's BD TOPO override and the Seine band under it draw the same BD TOPO wall lines; per zone, 116 pairs z-fought at Pont National)
@@ -5597,17 +5799,25 @@ async function bake(spec: CitySpec): Promise<void> {
         }
         return false
       }
-      let kept = 0
+      let kept = 0, retaining = 0
       for (const w of fences?.ways ?? []) {
         if (!w.geometry || w.geometry.length < 2) continue
         const pts = w.geometry.map((g) => proj.toLocal(g))
+        // RETAINING WALLS, every one (owner, 2026-12-07, Montmartre: the 6 m walls under Sacré-Cœur's terrace were not drawn at all,
+        //  and the hill's streets blend into walls and stairs): a stone face from the low ground to the high, render/city.ts
+        if (w.tags?.barrier === 'retaining_wall') {
+          const h = parseFloat(w.tags.height ?? '')
+          walls.push({ id: w.id, points: packPoints(pts), railing: 'retaining', ...(h > 0 && h < 40 ? { height: h } : {}) })
+          retaining++
+          continue
+        }
         // (most of it along the edge, not a garden fence that merely starts there)
         const along = pts.filter((q) => nearEdge(q.x, q.z)).length
         if (along < Math.max(2, pts.length * 0.6)) continue
         walls.push({ id: w.id, points: packPoints(pts), railing: w.tags?.barrier === 'wall' ? 'wall' : 'bars' })
         kept++
       }
-      console.log(`  ${kept} park railings and walls (of ${fences?.ways.length ?? 0} fences and walls)`)
+      console.log(`  ${kept} park railings and walls, ${retaining} retaining walls (of ${fences?.ways.length ?? 0} fences and walls)`)
     }
     pkg.walls = walls
     console.log(`  ${walls.length} retaining/sea walls`)
@@ -5841,7 +6051,7 @@ async function bake(spec: CitySpec): Promise<void> {
    * 1 m detail over it (the Garigliano deck zone's MNT, then the multi-level pass) read the balloon back in. Inside a mistake's ring the
    * detail answers the fine grid.
    */
-  if (quayDetail && SURVEY_MISTAKES.length) {
+  if (SURVEY_MISTAKES.length) {
     // (the level: the median of the ground on a rim just outside the ring — the multi-level pass relaid the fine posts from the detail
     //  too, so the grid inside is no longer the flattened one)
     const ms = SURVEY_MISTAKES.map((m) => {
@@ -5857,8 +6067,11 @@ async function bake(spec: CitySpec): Promise<void> {
         }
       }
     }
-    const atM = quayDetail.at
-    quayDetail.at = (x, z) => { const m = ms.find((q) => Math.hypot(x - q.x, z - q.z) < q.r); return m ? m.y : atM(x, z) }
+    // (a city with no quay band has no detail to answer: the fine grid alone carries the level — the Étoile's mini, 2026-12-10)
+    if (quayDetail) {
+      const atM = quayDetail.at
+      quayDetail.at = (x, z) => { const m = ms.find((q) => Math.hypot(x - q.x, z - q.z) < q.r); return m ? m.y : atM(x, z) }
+    }
     shipped = new GroundModel({
       coarse: { x0: tx0, z0: tz0, step: STEP, cols, rows, h: ground },
       fine: { x0: fx0, z0: fz0, step: FINE_STEP, cols: fcols, rows: frows, h: fineGround },
@@ -6090,6 +6303,103 @@ function fitStreetsBetweenBuildings(edges: PackedEdge[], buildings: PackedBuildi
     shrunk++
   }
   console.log(`  ${shrunk} streets fitted between their buildings`)
+}
+
+/** a region whose OSM widths are kerb to kerb (North America): `mainCarriageway` is not applied there */
+const kerbToKerbRegion = (r: { streetWidth?: string }): boolean => r.streetWidth === 'carriageway'
+/** a widened main road keeps this much clear of a parallel road's carriageway (a dual carriageway's median), m */
+const MAIN_PAIR_GAP = 0.6
+/** …looking this far to each side for one, m, and only at roads within this angle of parallel (cos) */
+const MAIN_PAIR_LOOK = 25, MAIN_PAIR_COS = 0.85
+
+/**
+ * FIT THE WIDENED MAIN ROADS (`mainCarriageway`, docs/ROAD-WIDTHS-PENDING.md). A lane count kept whole can be more
+ * than the street has room for:
+ *   - a DUAL CARRIAGEWAY's two one-way ways (Pont de Sèvres, Versailles's Avenue du Général de Gaulle, Sèvres's Rue
+ *     Troyon) sit closer than their widened halves, and overlapped each other; a contre-allée beside its avenue
+ *     (Avenue Kléber) the same. Every 10 m, the nearest parallel driving way each side on the same level; the gap
+ *     between the centre lines is shared in proportion to the two widths, less MAIN_PAIR_GAP;
+ *   - the BUILDINGS (`medianGap`): the pavements give way first (to 1 m), then the carriageway.
+ * Never below what the old rule gave (`mainOld`). Only edges `mainCarriageway` widened are touched.
+ */
+function fitMainRoads(edges: PackedEdge[], buildings: PackedBuilding[]): void {
+  type Main = PackedEdge & { mainOld?: number; mainOldWalk?: number }
+  const mains = (edges as Main[]).filter((e) => e.mainOld !== undefined)
+  if (!mains.length) return
+  const DRIVE = /^(motorway|trunk|primary|secondary|tertiary|residential|unclassified|living_street|service)(_link)?$/
+  const CELL = 50
+  const segs: { e: PackedEdge; ax: number; az: number; bx: number; bz: number }[] = []
+  const grid = new Map<string, number[]>()
+  for (const e of edges) {
+    if (e.foot || e.tunnel || !DRIVE.test(e.kind ?? '')) continue
+    const p = unpackPoints(e.points)
+    for (let i = 1; i < p.length; i++) {
+      const id = segs.length
+      segs.push({ e, ax: p[i - 1].x, az: p[i - 1].z, bx: p[i].x, bz: p[i].z })
+      const x0 = Math.floor(Math.min(p[i - 1].x, p[i].x) / CELL), x1 = Math.floor(Math.max(p[i - 1].x, p[i].x) / CELL)
+      const z0 = Math.floor(Math.min(p[i - 1].z, p[i].z) / CELL), z1 = Math.floor(Math.max(p[i - 1].z, p[i].z) / CELL)
+      for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = `${gx},${gz}`; (grid.get(k) ?? grid.set(k, []).get(k)!).push(id) }
+    }
+  }
+  let paired = 0
+  for (const e of mains) {
+    const p = unpackPoints(e.points)
+    const rooms: number[] = []
+    let len = 0
+    let total = 0
+    for (let i = 1; i < p.length; i++) total += Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z)
+    for (let i = 1; i < p.length; i++) {
+      const dx = p[i].x - p[i - 1].x, dz = p[i].z - p[i - 1].z, L = Math.hypot(dx, dz)
+      if (L < 1e-6) continue
+      const ux = dx / L, uz = dz / L, nx = -uz, nz = ux
+      for (let t = 5; t < L; t += 10) {
+        // (not within 6 m of its start on a longer edge: a junction's other arms are not parallel neighbours)
+        if (len + t < 6 && total > 16) continue
+        const px = p[i - 1].x + ux * t, pz = p[i - 1].z + uz * t
+        let room = Infinity
+        const seen = new Set<number>()
+        for (let gx = Math.floor((px - MAIN_PAIR_LOOK) / CELL); gx <= Math.floor((px + MAIN_PAIR_LOOK) / CELL); gx++) for (let gz = Math.floor((pz - MAIN_PAIR_LOOK) / CELL); gz <= Math.floor((pz + MAIN_PAIR_LOOK) / CELL); gz++) for (const id of grid.get(`${gx},${gz}`) ?? []) {
+          if (seen.has(id)) continue
+          seen.add(id)
+          const s = segs[id], o = s.e
+          if (o.id === e.id || o.a === e.a || o.a === e.b || o.b === e.a || o.b === e.b) continue
+          if ((o.layer ?? 0) !== (e.layer ?? 0) || !!o.bridge !== !!e.bridge) continue
+          const sx = s.bx - s.ax, sz = s.bz - s.az, sl = Math.hypot(sx, sz)
+          if (sl < 1e-6 || Math.abs((sx * ux + sz * uz) / sl) < MAIN_PAIR_COS) continue
+          // where the perpendicular through p meets it
+          const den = nx * sz - nz * sx
+          if (Math.abs(den) < 1e-6) continue
+          const d = ((s.ax - px) * sz - (s.az - pz) * sx) / den
+          const u = ((s.ax - px) * nz - (s.az - pz) * nx) / den
+          if (u < 0 || u > 1 || Math.abs(d) > MAIN_PAIR_LOOK) continue
+          const share = Math.abs(d) * e.width / (e.width + o.width) - MAIN_PAIR_GAP / 2
+          room = Math.min(room, share)
+        }
+        if (room < Infinity) rooms.push(room)
+      }
+      len += L
+    }
+    // the room along most of it (its lower quartile: a pair splaying apart at one end still overlaps along the rest)
+    if (rooms.length >= 1) {
+      rooms.sort((a, b) => a - b)
+      const half = rooms[Math.floor(rooms.length / 4)]
+      if (half * 2 < e.width) { e.width = Math.round(Math.max(e.mainOld!, half * 2) * 100) / 100; e.walk = Math.min(e.walk, pavementFor(e.width)); paired++ }
+    }
+  }
+  const walls = wallGrid(buildings)
+  let fitted = 0
+  for (const e of mains) {
+    const gap = medianGap(e, walls)
+    if (gap !== null && e.width + 2 * e.walk > gap) {
+      const floor = Math.min(e.walk, Math.max(1, e.mainOldWalk ?? 1))
+      e.walk = Math.round(Math.max(floor, Math.min(e.walk, (gap - e.width) / 2)) * 100) / 100
+      if (e.width + 2 * e.walk > gap) e.width = Math.round(Math.max(e.mainOld!, gap - 2 * e.walk) * 100) / 100
+      fitted++
+    }
+    delete e.mainOld
+    delete e.mainOldWalk
+  }
+  console.log(`  widened main roads: ${mains.length}, ${paired} narrowed beside a parallel road, ${fitted} fitted between their buildings`)
 }
 
 /**
@@ -7099,7 +7409,7 @@ async function writeTiles(pkg: CityPackage, riverDrop: number, bake: string, shi
  */
 async function dropOldLayout(id: string): Promise<void> {
   const { rm } = await import('node:fs/promises')
-  const old = [resolve(OUT, `${id}.json`), ...['tiles', 'index.json', 'terrain.bin', 'ride-bike.json', 'ride-run.json', 'decks-undo.json', 'river.json'].map((f) => resolve(OUT, id, f))]
+  const old = [resolve(OUT, `${id}.json`), ...['tiles', 'index.json', 'terrain.bin', 'ride-bike.json', 'ride-run.json', 'ride-bike.bin', 'ride-run.bin', 'ride-bike.side.json', 'ride-run.side.json', 'decks-undo.json', 'river.json'].map((f) => resolve(OUT, id, f))]
   for (const f of old) await rm(f, { recursive: true, force: true })
 }
 
@@ -7120,9 +7430,12 @@ async function writeRides(pkg: CityPackage): Promise<void> {
   for (const mode of ['bike', 'run'] as const) {
     const g = rideFor(pkg.id, pkg.origin, edges, mode, (x, z) => terrain.heightAt(x, z), pkg.region,
       pkg.buildings.filter((b) => (b.minHeight ?? 0) < 2).map((b) => b.ring), pkg.roundabouts)
-    const text = JSON.stringify(packRide(g, mode))
+    const packed = packRide(g, mode)
+    const text = JSON.stringify(packed)
     await mkdir(shippedDir(pkg.id), { recursive: true })
     await writeFile(resolve(shippedDir(pkg.id), `ride-${mode}.json`), text)
+    // and as columns, which is what the game reads (city/ridebin.ts); the JSON is the fallback and the tools' copy
+    writeRideBin(shippedDir(pkg.id), mode, packed)
     console.log(`  → public/cities/${pkg.id}/v3/ride-${mode}.json  ${g.edges.size} edges, ${Math.round(text.length / 1024)} kB`)
   }
 }

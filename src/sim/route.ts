@@ -10,6 +10,7 @@
 import type { CityGraph } from '../city/graph.ts'
 import type { Position } from './navigate.ts'
 import { againstFreeway } from '../city/ridegraph.ts'
+import { RIDE_GRID, columnsOf, edgeOfPoint, rideGrid } from '../city/ridebin.ts'
 
 type P = { x: number; z: number }
 
@@ -50,6 +51,51 @@ function pointAlong(points: P[], s: number): P {
 
 /** The point of the graph nearest `p`: its edge and distance along it from `a`. */
 export function nearestOnGraph(g: CityGraph, p: P, skip?: (e: { id: number; name?: string }) => boolean): { edgeId: number; s: number; at: P; d: number } | null {
+  /*
+   * The ride graph's columns, when it has them (city/ridebin.ts): a sweep of every edge's `points` would build all 729k of
+   * Paris's points as objects again through the edges' cache, which was 5 s of the start (docs/MAP-MEMORY.md).
+   */
+  const c = columnsOf(g)
+  if (c) {
+    // nearest segment by the grid, ring by ring outward until no nearer cell is left (city/ridebin.ts rideGrid)
+    const G = rideGrid(c), C = RIDE_GRID
+    const cx = Math.floor((p.x - G.x0) / C), cz = Math.floor((p.z - G.z0) / C)
+    let bp = -1, bd = Infinity, bt = 0
+    const seen = new Set<number>()
+    const skipped = new Map<number, boolean>()
+    const maxR = Math.max(G.nx, G.nz) + Math.abs(cx) + Math.abs(cz)
+    for (let r = 0; r <= maxR; r++) {
+      // every point of a cell r rings out is at least (r - 1) cells away
+      if (bp >= 0 && (r - 1) * C > bd) break
+      for (let gx = cx - r; gx <= cx + r; gx++) for (let gz = cz - r; gz <= cz + r; gz++) {
+        if (Math.max(Math.abs(gx - cx), Math.abs(gz - cz)) !== r || gx < 0 || gz < 0 || gx >= G.nx || gz >= G.nz) continue
+        const cell = gz * G.nx + gx
+        for (let k = G.start[cell]; k < G.start[cell + 1]; k++) {
+          const i = G.seg[k]
+          if (seen.has(i)) continue
+          seen.add(i)
+          if (skip) {
+            const ei = edgeOfPoint(c, i)
+            let no = skipped.get(ei)
+            if (no === undefined) { const e = g.edges.get(c.ids[ei]); skipped.set(ei, no = !e || skip(e)) }
+            if (no) continue
+          }
+          const ax = c.px[i - 1], az = c.pz[i - 1], dx = c.px[i] - ax, dz = c.pz[i] - az
+          const len = Math.hypot(dx, dz) || 1e-6
+          const t = Math.max(0, Math.min(1, ((p.x - ax) * dx + (p.z - az) * dz) / (len * len)))
+          const d = Math.hypot(ax + dx * t - p.x, az + dz * t - p.z)
+          // (ties to the earlier point, as the full sweep's `<` does)
+          if (d < bd || (d === bd && i < bp)) { bd = d; bp = i; bt = t }
+        }
+      }
+    }
+    if (bp < 0) return null
+    const ei = edgeOfPoint(c, bp)
+    let run = 0
+    for (let i = c.pOff[ei] + 1; i < bp; i++) run += Math.hypot(c.px[i] - c.px[i - 1], c.pz[i] - c.pz[i - 1]) || 1e-6
+    const ax = c.px[bp - 1], az = c.pz[bp - 1], dx = c.px[bp] - ax, dz = c.pz[bp] - az
+    return { edgeId: c.ids[ei], s: run + (Math.hypot(dx, dz) || 1e-6) * bt, at: { x: ax + dx * bt, z: az + dz * bt }, d: bd }
+  }
   let best: { edgeId: number; s: number; at: P; d: number } | null = null
   for (const e of g.edges.values()) {
     if (skip?.(e)) continue

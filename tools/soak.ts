@@ -13,7 +13,7 @@ const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=me
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
 page.on('pageerror', (e) => console.log('pageerror', e.message))
 const cdp = await page.context().newCDPSession(page)
-await page.goto(`http://localhost:${arg('port', '5200')}/?city=${arg('city', 'paris-centre')}`)
+await page.goto(`http://localhost:${arg('port', '5200')}/dash.html?city=${arg('city', 'paris-centre')}`)
 await page.waitForFunction('window.gameReady === true && window.riderReady === true', null, { timeout: 180_000 })
 // the route: pick it from the routes menu; then 700 W
 await page.evaluate(`(() => { const m = document.querySelector('.sr-routes'); if (!m) return; m.selectedIndex = ${Number(arg('route', '3'))}; m.dispatchEvent(new Event('change')) })()`)

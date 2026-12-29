@@ -11,6 +11,8 @@ import { carmesChurch, debreGate, fochGate, rothschildGate, tenonGate, trousseau
 import { acclimRocher, acclimSeoul, acclimVoliere, batignollesKiosk, batignollesRocks, bellevilleBelvedere, bellevilleCascade, bellevilleVines, COULEE_VIADUCT, serresAuteuil } from './parks.ts'
 import { unescoSiege } from './unesco.ts'
 import { unescoJardin } from './unesco-jardin.ts'
+import { unescoPatios } from './unesco-patios.ts'
+import { unescoEnclosure } from './unesco-enclosure.ts'
 
 export const PARIS_BATCH2: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
   bellevilleCascade,
@@ -30,6 +32,8 @@ export const PARIS_BATCH2: Record<string, (out: MeshBuilder, fit: Fit) => void> 
   maisonBresil,
   unescoSiege,
   unescoJardin,
+  unescoPatios,
+  unescoEnclosure,
   carmesChurch,
   tenonGate,
   trousseauGate,

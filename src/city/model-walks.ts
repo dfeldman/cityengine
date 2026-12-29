@@ -35,6 +35,17 @@ export function modelLevelAt(specs: ModelWalkSpec[] | undefined, proj: Projectio
 }
 
 /** A walk's heights on the levels: each point on one takes its height. Null when no point is on one. */
+/** each spec's world circle holding all its levels (the rotation keeps distances): a way with no point in any is on none of them —
+ *  the load's sweep over the ride graph skips it without reading its points (docs/MAP-MEMORY.md) */
+export function modelWalkCircles(specs: ModelWalkSpec[] | undefined, proj: Projection): { x: number; z: number; r: number }[] {
+  return (specs ?? []).map((m) => {
+    const c = proj.toLocal({ lat: m.at[0], lon: m.at[1] })
+    let r = 0
+    for (const [x0, x1, z0, z1] of m.levels) for (const x of [x0, x1]) for (const z of [z0, z1]) r = Math.max(r, Math.hypot(x, z))
+    return { x: c.x, z: c.z, r: r + 1 }
+  })
+}
+
 export function onLevels(levelAt: (x: number, z: number) => number | null, pts: { x: number; z: number }[], heights: number[]): { heights: number[]; on: number } | null {
   let on = 0
   const out = heights.map((h, i) => { const y = levelAt(pts[i].x, pts[i].z); if (y === null) return h; on++; return y })

@@ -2,8 +2,18 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <script>
+      // Old links, shared rides, Dandyhorse launches (?session=) and the shot tools all open the game with query
+      // parameters: those go straight on to the game (dash.html). Only a bare visit, or tracking tags, sees this page.
+      (function () {
+        var q = new URLSearchParams(location.search), keep = false
+        q.forEach(function (_, k) { if (!/^(utm_|fbclid$|gclid$|ref$|splash$)/.test(k)) keep = true })
+        if (keep) location.replace('dash.html' + location.search + location.hash)
+      })()
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cycle Dash</title>
+    <meta name="description" content="Cycle Dash: ride through real San Francisco and Paris in your browser, every street, every building." />
     <!-- the share card (Open Graph / Twitter): public/og.jpg, 1200×630, the chase camera over Lombard Street -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Cycle Dash" />
@@ -16,63 +26,172 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Cycle Dash" />
     <meta name="twitter:image" content="https://dash.dfeldman.org/og.jpg" />
+    
     <style>
-      :root { color-scheme: dark }
-      html, body { margin: 0; height: 100%; background: #14161a; overflow: hidden }
-      /* a game, not a page: no text selection, no long-press callout, no double-tap zoom (pinch: main.ts) */
-      html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-        -webkit-tap-highlight-color: transparent; touch-action: manipulation; overscroll-behavior: none }
-      input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text }
-      /* iOS zooms the page into any field under 16 px that takes the focus */
-      @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em) !important } }
-      #view { width: 100vw; height: 100vh; display: block; touch-action: none }
-      /* the ODbL credit: required and visible, but a corner, not a line of its own (owner, 2026-10-14) */
-      #label {
-        position: fixed; right: 8px; bottom: 4px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-        color: #e8e6e1; text-shadow: 0 1px 3px rgba(0,0,0,.7); pointer-events: none;
-        max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      /* the game's look (src/ui/theme.ts, from the Dandyhorse console), repeated here so nothing waits for a script */
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f24; --panel: rgba(17, 22, 52, .84); --panel-2: rgba(29, 36, 78, .9); --border: rgba(125, 140, 210, .32);
+        --text: #eef1ff; --muted: #a3acd6; --cyan: #22c7ee; --on-cyan: #04212b; --blue: #3b82ff; --amber: #fbb024; --red: #ff5a5a;
+        --radius: 18px; --radius-sm: 12px; --shadow: 0 2px 8px rgba(0,0,0,.35), 0 14px 36px rgba(0,0,0,.35);
+        --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
       }
-      .sr-city { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 5;
-        font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: #f2efe9; background: rgba(18,20,24,.7);
-        border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 5px 8px; }
-      /* the landmark menu sits under the city menu, so neither covers the other at any width */
-      .sr-landmarks { top: 52px; width: 240px; max-width: 70vw; }
-      .sr-nocity { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
-        justify-content: center; font: 15px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e8e6e1; }
-      .sr-nocity a { color: #ffd479 } .sr-nocity code { opacity: .6 }
-      /*
-       * THE LOADING SCREEN, in the page itself so it is there the moment the page is (owner, 2026-10-14: "the
-       * progress bar takes a moment to show up" — it used to wait for the game's script and the asset catalogue).
-       * ui/loading.ts LoadingScreen adopts it; its LOADING_CSS repeats these rules with the theme's variables.
-       */
-      .sr-loading { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-        background: radial-gradient(ellipse at 50% 30%, #1b2460 0%, #0b0f24 70%); transition: opacity .6s ease;
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', system-ui, 'Segoe UI', Roboto, Arial, sans-serif; color: #eef1ff }
-      .sr-loading.gone { opacity: 0; pointer-events: none }
-      .sr-loading .sr-card { width: min(520px, 86vw); padding: 30px 34px 28px; text-align: center; background: rgba(17,22,52,.84);
-        border: 1px solid rgba(125,140,210,.32); border-radius: 18px; box-shadow: 0 14px 36px rgba(0,0,0,.35) }
-      .sr-loading .sr-pill { display: inline-block; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
-        background: #22c7ee; color: #04212b; border-radius: 999px; padding: 5px 10px }
-      .sr-loading h1 { margin: 10px 0 2px; font-size: 38px; font-weight: 800; line-height: 1.1 }
-      .sr-loading .city { font-size: 18px; font-weight: 600; color: #a3acd6; margin-bottom: 22px; min-height: 1.4em }
-      .sr-loading .bar { height: 12px; border-radius: 999px; background: rgba(29,36,78,.9); overflow: hidden }
-      .sr-loading .fill { height: 100%; width: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c7ee, #3b82ff);
-        transform-origin: left; transform: scaleX(0) }
-      .sr-loading .what { margin-top: 12px; font-size: 15px; color: #a3acd6; min-height: 1.4em }
+      * { box-sizing: border-box }
+      html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--font) }
+      body { background: radial-gradient(ellipse at 50% 0%, #1b2460 0%, #0b0f24 60%) fixed }
+      a { color: var(--cyan) }
+      .wrap { width: min(1120px, 92vw); margin: 0 auto }
+
+      /* hero: the chosen city's screenshot behind the title */
+      .hero { position: relative; min-height: min(62vh, 560px); display: flex; align-items: flex-end; overflow: hidden }
+      .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s }
+      .hero::after { content: ''; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(11,15,36,.15) 0%, rgba(11,15,36,.35) 45%, #0b0f24 100%) }
+      .hero .wrap { position: relative; z-index: 1; padding: 0 0 34px }
+      .pill { display: inline-block; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+        background: var(--cyan); color: var(--on-cyan); border-radius: 999px; padding: 5px 10px }
+      h1 { margin: 12px 0 6px; font-size: clamp(44px, 8vw, 84px); font-weight: 800; line-height: 1; letter-spacing: -.02em;
+        text-shadow: 0 4px 24px rgba(0,0,0,.5) }
+      .tag { font-size: clamp(18px, 2.4vw, 24px); font-weight: 600; max-width: 720px; margin: 0; text-shadow: 0 2px 12px rgba(0,0,0,.6) }
+      .facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; color: var(--muted); font-size: 15px }
+      .facts b { color: var(--text); font-size: 22px; font-weight: 800; display: block; line-height: 1.2 }
+      .facts small, dd small { color: var(--muted); font-weight: 500; font-size: .7em }
+
+      section { margin: 34px auto }
+      h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; font-weight: 700 }
+
+      /* warnings */
+      #warn p { margin: 0 0 10px; padding: 12px 16px; border-radius: var(--radius-sm); border: 1px solid; font-weight: 500 }
+      #warn .warn { background: rgba(251,176,36,.12); border-color: rgba(251,176,36,.5) }
+      #warn .bad { background: rgba(255,90,90,.12); border-color: rgba(255,90,90,.55) }
+      #warn p::before { content: '⚠︎ '; font-weight: 800 }
+
+      /* the city cards */
+      #cities { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px }
+      .city { all: unset; box-sizing: border-box; cursor: pointer; background: var(--panel); border: 2px solid var(--border);
+        border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform .15s, border-color .15s }
+      .city:hover { transform: translateY(-2px) }
+      .city:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px }
+      .city[aria-checked=true] { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,199,238,.25), var(--shadow) }
+      .city .shot { aspect-ratio: 16 / 9; background: var(--panel-2); position: relative }
+      .city .shot img { width: 100%; height: 100%; object-fit: cover; display: block }
+      .city[aria-checked=true] .shot::after { content: '✓'; position: absolute; top: 10px; right: 10px; width: 30px; height: 30px;
+        border-radius: 50%; background: var(--cyan); color: var(--on-cyan); font-weight: 800; display: grid; place-items: center }
+      .city .body { padding: 14px 18px 18px }
+      .city h3 { margin: 0 0 4px; font-size: 22px }
+      .city .blurb { margin: 0 0 12px; color: var(--muted); font-size: 14px }
+      .city dl { display: flex; gap: 18px; flex-wrap: wrap; margin: 0 }
+      .city dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+      .city dd { margin: 0; font-weight: 700; font-size: 17px }
+
+      /* the option rows */
+      .opts { display: grid; gap: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+        padding: 18px 20px; box-shadow: var(--shadow) }
+      .row { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 12px }
+      .row > span { font-weight: 700 }
+      .seg { display: flex; flex-wrap: wrap; gap: 8px }
+      .seg button { font: 600 15px var(--font); color: var(--text); background: var(--panel-2); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); padding: 9px 16px; min-height: 44px; cursor: pointer; text-align: left }
+      .seg button small { display: block; font-weight: 500; font-size: 12px; color: var(--muted) }
+      .seg button[aria-checked=true] { background: var(--cyan); color: var(--on-cyan); border-color: var(--cyan) }
+      .seg button[aria-checked=true] small { color: rgba(4,33,43,.75) }
+      .run { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; cursor: pointer }
+      .run input { width: 20px; height: 20px; accent-color: var(--cyan) }
+      @media (max-width: 600px) { .row { grid-template-columns: 1fr } }
+
+      /* play */
+      .playbar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 18px }
+      .hero-play { margin-top: 18px; font-size: 18px !important; padding: 12px 26px !important }
+      .play { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; font: 800 22px var(--font);
+        color: var(--on-cyan); background: linear-gradient(90deg, var(--cyan), #5fd9ff); border-radius: 999px; padding: 16px 34px;
+        box-shadow: 0 10px 30px rgba(34,199,238,.35); transition: transform .12s }
+      .play:hover { transform: scale(1.03) }
+      .play span { font-weight: 600; font-size: 15px; opacity: .8 }
+      .playbar p { margin: 0; color: var(--muted); font-size: 14px; max-width: 520px }
+
+      /* the trailer */
+      #trailer { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow);
+        background: #000; aspect-ratio: 16 / 9 }
+      #trailer video { width: 100%; height: 100%; display: block; object-fit: cover }
+      #trailer .soon { display: none }
+      #trailer.missing video { opacity: .5 }
+      #trailer.missing .soon { display: grid; place-items: center; position: absolute; inset: 0; font-weight: 700; font-size: 20px }
+
+      footer { color: var(--muted); font-size: 13px; padding: 30px 0 40px; border-top: 1px solid var(--border); margin-top: 40px }
     </style>
   </head>
   <body>
-    <canvas id="view"></canvas>
-    <div id="label"></div>
-    <div class="sr-loading" id="sr-boot"><div class="sr-card"><span class="sr-pill">Dandyhorse</span><h1>Cycle Dash</h1>
-      <div class="city"></div><div class="bar"><div class="fill"></div></div><div class="what">Loading the game…</div></div></div>
-    <script>
-      // the bar moves from the first moment: toward the end of the first stage, eased, on the compositor (so it keeps
-      // moving while the script loads); ui/loading.ts takes over with the real stages (its first: 'boot', 1.1 s of 16.6)
-      requestAnimationFrame(() => { const f = document.querySelector('#sr-boot .fill'); f.style.transition = 'transform 1.8s cubic-bezier(.2,.7,.4,1)'; f.style.transform = 'scaleX(.08)' })
-    </script>
-    <div id="hud"></div>
-    <canvas id="minimap"></canvas>
-    <script type="module" src="/src/main.ts"></script>
+    <header class="hero">
+      <img id="hero-img" src="splash/sf-day.jpg" alt="" fetchpriority="high" />
+      <div class="wrap">
+        <span class="pill">Dandyhorse</span>
+        <h1>Cycle Dash</h1>
+        <p class="tag">Ride your bike around real cities. No helmet required.</p>
+        <a class="play hero-play" href="dash.html">▶ Play <span class="play-city"></span></a>
+        <div class="facts">
+          <div><b id="total-road">&nbsp;</b>of real roads</div>
+          <div><b id="total-buildings">&nbsp;</b>buildings</div>
+          <div><b id="total-landmarks">&nbsp;</b>landmarks, each modelled by hand</div>
+          <div><b>Dawn to night</b>traffic, crowds, weather</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="warn" hidden aria-live="polite"></section>
+
+      <section>
+        <h2>Choose a city</h2>
+        <div id="cities" role="radiogroup" aria-label="City"></div>
+      </section>
+
+      <section>
+        <h2>How you want to ride</h2>
+        <div class="opts">
+          <div class="row"><span>Game</span>
+            <div class="seg" data-choice="game" role="radiogroup" aria-label="Game">
+              <button type="button" role="radio" value="delivery">Deliveries<small>Pick up and drop off across the city</small></button>
+              <button type="button" role="radio" value="tour">Tours<small>Guided rides past the sights</small></button>
+              <button type="button" role="radio" value="free">Free ride<small>No goals, just explore</small></button>
+            </div>
+          </div>
+          <div class="row"><span>Time of day</span>
+            <div class="seg" data-choice="time" role="radiogroup" aria-label="Time of day">
+              <button type="button" role="radio" value="dawn">Dawn</button>
+              <button type="button" role="radio" value="day">Day</button>
+              <button type="button" role="radio" value="dusk">Dusk</button>
+              <button type="button" role="radio" value="night">Night</button>
+            </div>
+          </div>
+          <div class="row"><span>Graphics</span>
+            <div class="seg" data-choice="tier" role="radiogroup" aria-label="Graphics">
+              <button type="button" role="radio" value="auto">Auto</button>
+              <button type="button" role="radio" value="ultra">Low<small>Phones, older laptops</small></button>
+              <button type="button" role="radio" value="phone">Medium</button>
+              <button type="button" role="radio" value="desktop">High<small>Gaming PCs, recent Macs</small></button>
+            </div>
+          </div>
+          <div class="row"><span>Running</span>
+            <label class="run"><input type="checkbox" id="run" /> Run instead of ride (experimental, not maintained)</label>
+          </div>
+        </div>
+        <div class="playbar">
+          <a id="play" class="play" href="dash.html">▶ Play <span class="play-city"></span></a>
+          <p>The first load takes a little while: the game streams a whole city. Arrow keys or WASD to ride, or the on-screen controls on a touch screen.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Watch the trailer</h2>
+        <div id="trailer">
+          <video controls preload="none" playsinline></video>
+          <div class="soon">Trailer coming soon</div>
+        </div>
+      </section>
+
+
+      <footer>Map data © OpenStreetMap contributors (ODbL). Elevation from AWS Terrain Tiles. Works best in a current desktop browser.</footer>
+    </main>
+    <script type="module" src="/src/splash.ts"></script>
   </body>
 </html>

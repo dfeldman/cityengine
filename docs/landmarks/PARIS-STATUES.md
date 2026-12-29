@@ -1,5 +1,7 @@
 # Paris statues and sculptures that want a real model
 
+> **Out of date (2026-12-04):** the GLB count here predates most models (now 139 in paris-statues.json + 252 in paris-statues-img2glb.json). For what is still drawn procedurally, see [PROCEDURAL-STATUES.md](PROCEDURAL-STATUES.md) (tools/procedural-statues.ts).
+
 Written by tools/paris-statues.ts from OSM (owner, 2026-10-30). 1106 named works in the box; 35 already have a GLB (public/landmarks/paris-statues.json). Reference folders for the first ones: `../assetkit/statues_to_model/paris/<slug>/`, each with photographs and an `about.md` holding a prompt for the modeller.
 
 The rank: in the middle of a place, beside a rideable street, a known sculptor, documented. "Seen from": place = the centre of a roundabout the bake found; street = within about 40 m of a rideable way. A rank is a guess at what a rider gets, not a judgement of the work; move any of them.
@@ -1089,6 +1091,14 @@ Left out on purpose:
 - Temporary or seasonal works: Garaizabal 2021, and the Olympic cauldron (summers only).
 - Reflejo VII (Javier Marín): no source places it in Paris; the edition on record stands at the Labirinto della Masone, Fontanellato.
 
+### D2: Champ de Mars / Trocadéro audit (2026-12-04)
+
+- Statue équestre du maréchal Joffre (Real del Sarte, 1939; Q13499542), place Joffre, 48.85291, 2.30284 (OSM node 8666735106 is tagged indoor=yes, so no generic figure is drawn there). Modelled 2026-12-05: guided Hunyuan from photo 3460 (a trellis2 try gave shards); entry place-joffre-equestre in paris-statues.json, pedestal estimated.
+- Procedural stand-ins now in monuments.json: Monument aux morts de la guerre de 1870 (obelisk, way 68906600), Buste de Lucien Guitry (way 69034522, bronze bust on pedestal; wants a photo).
+- Still the generic street figure (named OSM nodes, no model): Chevaux et chien (Guyot, Q18168647), L'Homme (Traverse), La Femme (Bacqué), La Danse Triomphale (Sarrabezolles, Q82308941). Taureau et daim already modelled (trocadero-taureau).
+- The four sculptures at 48.8526, 2.3032 (node 2561354466/69/71/74, height 3 at min_height 11) are the École Militaire façade's roof statues, and node 5309961080 is its clock: part of the building, skipped.
+- Unnamed OSM artworks left alone (nothing identifies them): node 7166506795 (in the Vél' d'Hiv' memorial garden, which a landmark entry owns), 12646952005 (in a 2.5 m pyramidal-roofed building outline), 12314297227, 7048913486.
+
 ## E: outdoor works on Wikidata that OSM lacks (all of Paris, 2026-11-20)
 
 Found by a Wikidata box query over the bake area: works with no OSM artwork within 25 m and no matching name within 300 m, not inside a building footprint, and not marked demolished or ended. They were then read by hand, and indoor collection pieces, reliefs, plain fountains, temporary works and anything the city already models were removed. Positions are Wikidata's: most are good to about 10 m, and four decimals means a rough placement. "Area" replaces "Seen from" (no ride-distance check was run). Not covered: works OSM maps without a name (big clusters at the Trocadéro, La Villette and the Grand Palais), and sculpture gardens missing from both sources (Musée Zadkine, Musée Bourdelle).
@@ -1229,3 +1239,70 @@ Note: **none of Versailles is in A–C**. The generator's box starts at longitud
 | 2 | Lead cherubs of the Théâtre d'Eau | group | Jean Hardy | Bosquet du Théâtre d'Eau | ≈48.8070, 2.1190 | Eight lead children, carved from 1704 for Marly and moved here in 1709. Check whether the 2015 grove kept them on show |
 | 3 | Bassin des Enfants dorés | fountain | Jules Hardouin-Mansart (1709) | edge of the Théâtre d'Eau grove, towards Cérès | ≈48.8073, 2.1180 | Gilded lead children; restored and reopened 2017. Position to find on the aerial |
 | 4 | Bronze trees, Bosquet de l'Étoile | sculpture | Giuseppe Penone | Bosquet de l'Étoile | 48.80873, 2.11635 | From his 2013 show. OSM has eight unnamed sculpture nodes round the grove (48.8080–48.8093, 2.1155–2.1175), which suggests they stayed. The generator skips unnamed nodes. Check on photos |
+
+## H: new finds, 2026-12-12 (OSM works the bake's statue filter never sees, plus open backlog)
+
+How they were found: osmium over the local pbf (dated 2026-10-29), restricted to the paris-centre detail box (detail regions outside the box were not searched). The search took every `tourism=artwork`, `historic=monument|memorial|column|obelisk` and `man_made=obelisk`. It then dropped the following:
+- every OSM id that tools/procedural-statues.ts already classes;
+- ways claimed in paris.where.json, and anything within 25 m of a landmark or statue entry's point;
+- same-name rows within 40 m;
+- Wallace fountains, Guimard entrances (render/paris/guimard-sites.ts), Père-Lachaise (paris-cemeteries.json), street art and murals.
+
+These works are all tagged `installation`, `war_memorial`, `obelisk`, `stele` or untagged, so `parisStreetKind` skips them. The game draws nothing at most of these spots, not even the generic figure. "Unverified" means a large builder may draw the piece away from its entry's centre point, so check it before modelling. Route: **B** = procedural builder (modern or geometric), **G** = img2glb on a procedural base.
+
+### H1: new, worth modelling
+
+| # | Work | Artist, date | Where | lat, lon | OSM | Route | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | La Bicyclette ensevelie (saddle, pedal, handlebar, wheel) | Claes Oldenburg & Coosje van Bruggen, 1990 | Parc de la Villette, Jardin des Bambous side | 48.8933, 2.3918 | n2353461268/-69, n2353476034, n2353476941 | B | A buried giant bicycle in a cycling game. Four painted parts, simple shapes. |
+| 2 | Statue du général Leclerc | Raymond Martin? (verify) | Porte d'Orléans, Place du 25-Août-1944 | 48.8211, 2.3248 | way/162670438 | G | Big figure on a tall pedestal, on a main road. The nearest classed row is 178 m away, so check for a roundabout stand-in. |
+| 3 | Horizontal | Alexander Calder, 1974 | Piazza of the Centre Pompidou | 48.8604, 2.3517 | way/203827172 | B | Black steel stabile-mobile, plates and rods. |
+| 4 | Le Grand Assistant | Max Ernst, 1967 | near the Pompidou (rue Rambuteau side) | 48.8615, 2.3526 | n11177101369 | B/G | Bronze, stylised. |
+| 5 | Vent des batailles | Albert Féraud | Porte Maillot area, avenue de la Grande-Armée side | 48.8765, 2.2815 | n12025332853 | B | Welded steel war memorial. |
+| 6 | Monument aux morts pour la France en opérations extérieures | Stéphane Vigny, 2019 | Parc André-Citroën, north | 48.8384, 2.2768 | way/672001632 | B + G | Six bronze soldiers carrying an empty coffin on a stone wall: a large national memorial. |
+| 7 | Lamarck et sa fille | Léon Fagel, 1909 | Jardin des Plantes, place Valhubert entrance | 48.8440, 2.3635 | way/83976069 | G | Big seated-figure monument tagged as a bas-relief. Stégosaure GLB is 54 m away. |
+| 8 | Daubenton (column) | 1800s | Jardin des Plantes | 48.8432, 2.3563 | n1125740344 | B | Sits beside the Buffon/Cuvier busts (H2). |
+| 9 | Obélisque d'Aguesseau | 1753 | Auteuil, place d'Auteuil | 48.8474, 2.2686 | n4681878945 | B | Small obelisk on a square. |
+| 10 | Les Fourmis; La Forêt de Candélabres; Le Balcon rouge | Peter Kogler; Inges Idee ×2 | Parc de la Villette / canal de l'Ourcq; Balcon rouge at 48.8840, 2.3741 | 48.8894, 2.3963 | n8200131077, n8096262772, n13759586227 | B | Large painted metal works: giant ants on a footbridge, bent lamp posts, a red balcony. |
+| 11 | Twisted Lamppost Star | Mark Handforth, 2006 | Square Sarah-Bernhardt, 20e (box edge) | 48.8645, 2.4087 | n8200131075 | B | Bent lamp posts in a star. |
+| 12 | La Traversée; Les Deux Chênes | Eva Jospin; Fabrice Hyber | rue de Grenelle/Varenne area, 7e | 48.8542, 2.3256 | n13758961098, n13758988264 | B | Recent (2024?) works. Check with photos that they are outdoors and permanent. |
+| 13 | Biforcazione; L'Ordre présent… | Giuseppe Penone; Ian Hamilton Finlay | Fondation Cartier garden, bd Raspail | 48.8370, 2.3322 | n6644790059/60 | B | Inside the garden, behind glass; low priority. |
+| 14 | Mesure pour mesure | Daniel Pontoreau | Jardin de Reuilly / 12e | 48.8407, 2.3775 | n7925170886 | B | Stone. |
+| 15 | La Sirène Renault Billancourt | ? | Île Seguin / Boulogne quay | 48.8273, 2.2420 | n7501526951 | B | Factory siren on a mast. |
+| 16 | Ether; When Joris Ivens meets Hraesvelgr | Kohei Nawa; Bryan McCormack | Île Seguin and Meudon/Boulogne riverside | 48.8273, 2.2282; 48.8328, 2.2202 | n11037218806, n5928359263 | B / G | Nawa's Ether is a tall white figure, about 10 m. |
+| 17 | Rivière d'air | Ned Kahn | 13e, Paris Rive Gauche | 48.8213, 2.3590 | n12023222580 | B | Kinetic façade or veil; check that it isn't building-mounted. |
+| 18 | Monument Maréchal Leclerc; Borne du Serment de Koufra ×2 | — | Boulogne / Île Seguin | 48.8296, 2.2291; 48.8361, 2.2411 | n3574923487, n8611585267, n13142895604 | G / B | |
+| 19 | War memorials with a figure (check photos): À la Guerre franco-prussienne (Clichy edge); Monument aux victimes de l'Afrique-du-Nord (19e); Monument aux Morts (14e, 48.8440, 2.3270); Indochine (16e); Janson-de-Sailly; médaillés militaires (7e); défense passive (14e); victimes des bombardements (Boulogne); Héros morts pour la libération (Boulogne); victimes vanvéennes (Vanves) | — | see the OSM ids | — | n8076142815, n2376344267, n3294536865, n10086459954, n11243935789, n13860305563, way/1197824748, way/1525895279, n2574242186, n2079256336 | G / B | Most are stelae; model only the ones with figures. |
+| 20 | Stèle des Norvégiens de Paris; Au docteur Métivier (obelisk); Soleil (fountain, 15e) | Anne Grimdalen; —; — | Bois de Boulogne; 20e; Parc A.-Citroën area | 48.8636, 2.2374; 48.8652, 2.4004; 48.8246, 2.2735 | n6380183485, n3118729095, n4964630742 | B | Small. |
+
+Left out on purpose: sound boxes, installations on walls or the ground (Dibbets' Arago medallions, Le plancher de Jeannot, Street music boxes), Mur végétal, gardens, buildings tagged as monuments, and about 190 nameless untyped `tourism=artwork` points (scratch list: a rerun of this pass).
+
+### H2: photos already gathered, never modelled (cheapest: straight to img2glb review)
+
+From docs/landmarks/KNOWN_MISSING_STATUES.md, "Paris: photos, never modelled". All 37 are drawn as the generic figure today. Among them:
+- **Tuileries:** Vertumne, L'Hiver (Raon), Véturie, Lion (Franchi), Grand Commandement blanc.
+- **Musée Rodin garden:** Balzac, L'Ombre, Aphrodite.
+- **Luxembourg:** Bartholdi's Statue de la Liberté, Vulcain, Vénus au Dauphin, Flaubert.
+- **Jardin des Plantes:** Buffon, Cuvier, Geoffroy Saint-Hilaire, Brongniart.
+- **Elsewhere:** Baron Haussmann (bd Haussmann), Molière, Parmentier, Carpeaux, Valentin Haüy, Bernard Palissy (Barrias), Maillol's Hommage à Cézanne, Arman's Vénus des Arts, Pelletier et Caventou, Puvis de Chavannes, Vision du Poète, Le Repos du Soir, Bobillot, Goldoni, Chateaubriand, Mansart, André Gill, Aux victimes des Révolutions, Bourdelle's Victoire du droit.
+
+Plus the three "in a batch, never made" and the one "made, not published" in the same file. Les Enfants du monde (Khimoune, 14 bronze children on the Passerelle Simone-de-Beauvoir) has photo folders but no model. It is missing from every list because procedural-statues.ts drops figures over the Seine as `river`, on the assumption that bridge-structures.ts draws them. It doesn't draw this one. The fix is one GLB repeated over the 14 nodes.
+
+### H3: section E rows that still have no model within 150 m (Wikidata only; positions are coarse, so verify)
+
+44 of E's 97 rows. The figurative ones:
+- **Luxembourg:** Montesquieu, Pradier, Pasquier, Jeune Vendangeur.
+- **Elsewhere:** Jean Moulin (Jeanclos), La Charité (Duret), Monument aux agents du Métropolitain (Sarrabezolles), Chaim Soutine, Jules Noël, Monument aux mères du 14e, Baigneuse, Femme assise, Lion tuant une chèvre (Jouve), Barry chien sauveteur (Asnières), Boussingault (Dalou).
+
+The abstract ones (route B):
+- César's Marseille;
+- Boris Lejeune's Les Champs / Les Vignes / La Rivière / La Mer on the 17e boulevards;
+- Cruz-Diez's Physichromie;
+- La Grande Voile (Manoli);
+- Sextant;
+- Les Ailes de l'Aurore;
+- the Henri de Miller sundial and Marines;
+- La Quatrième Pomme;
+- Les Poings d'eau.
+
+E's L'Abondance (Pont Mirabeau) is a false alarm: the Mirabeau bronzes are drawn.

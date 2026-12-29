@@ -1,0 +1,7 @@
+# Four Paris churches off the generic parisCivic:eglise kit (2026-12-07, claude-sonnet-5-5)
+Builders in src/render/landmarks/paris/audit/, entries in public/landmarks/paris/audit.json; the generic civic.json entries (way/54661742, way/50371917, way/55178129) and the bugs.json entry (way/79276832) are removed.
+- notre-dame-des-victoires.ts (`notreDameDesVictoires`): outline + IGN MNS (nave ridge 28, transept 26, chapels 14.5, flèche 33); two-order facade, scrolled buttresses, pinnacles from Commons ("Basilique Notre Dame des Victoires.jpg", "Paris 2 Notre Dame des Victoires S 85").
+- saint-eugene-sainte-cecile.ts (`saintEugeneSainteCecile`): outline + MNS (ridge 25.5, aisle gables 15.6); gabled front with rose window and pinnacles, a transverse gable per aisle bay, from Commons ("P1030987 ... rwk.JPG", "Außenansicht.jpg").
+- notre-dame-de-bonne-nouvelle.ts (`notreDameDeBonneNouvelle`): outline + MNS (ridge 19.6, aisles 11, belfry ~27 at the SW corner); Doric portico, rusticated base, arched windows from Commons (2024-12-07 - 1, vue générale).
+- saint-pierre-de-chaillot.ts (`saintPierreDeChaillot`): only the church placed inside OSM's 62 x 52 m outline, from the MNS (Greek cross, drum and dome 44 m, tower 46-51 m: not the 65 m of the brief). Photos: Commons Seine view, Panoramax tower views. Arms' windows guessed.
+Guessed everywhere: window bay counts, portal details, ornament. Raw lidar kept only in the scratchpad.

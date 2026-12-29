@@ -1,55 +1,56 @@
 import type { MeshBuilder } from '../../../../buildings.ts'
 import type { Rgb } from '../../../../models.ts'
 import { block, hex, shade } from '../../../kit.ts'
+import { box } from '../../../../models.ts'
+import { surfaceTag } from '../../../../cartoon-material.ts'
 import type { Fit } from '../../../fit.ts'
 import { fitted } from '../../palaces/common.ts'
 import { G } from '../plaza-common.ts'
 
 /*
  * MÉMORIAL NATIONAL DE LA GUERRE D'ALGÉRIE ET DES COMBATS DU MAROC ET DE LA TUNISIE (quai Branly, Paris 7e; Wikidata
- * Q3333171; Gérard Collin-Thiébaut, 2002): three slim pale columns 5.85 m high in a row, each with a dark vertical display
- * strip on both broad faces scrolling names in blue, white and red. All structure, so procedural; the displays are bright
- * flat panels with a few lit glyph dashes. Frame: columns in a row along x (row axis = the OSM way's long axis), displays
- * facing ±z, y up from the ground (G). Heights are written (5.85 m); widths and spacing are read off a Commons photograph.
+ * Q3333171; Gérard Collin-Thiébaut, 2002): three slim pale concrete columns 5.85 m high in a row, standing in a long
+ * screen of thin free-standing vertical bars painted red, white and blue: a see-through French flag. Frame: the row
+ * along x (the OSM way's long axis, parallel to the quai), y up from the ground (G). Column height is written (5.85 m);
+ * everything else is read off the owner's street photo from the quai (2026-12-04): columns 0.8 m wide and 2.75 m apart,
+ * bars ~6.6 m high at ~0.3 m pitch, the screen ~31 m long (longer than the OSM plaza), red at the west end.
  */
 export const HX = 9.15
 export const HZ = 5.35
 
 // tunables (metres)
-const COL_H = 5.85, COL_W = 0.85, COL_D = 0.42           // each column: width across the display face, depth
-const SPACING = 2.7                                      // centre to centre
-const FOOT_H = 0.1, FOOT_OUT = 0.08                      // thin foot under each column
-const STRIP_W = 0.34, STRIP_Y0 = 0.35, STRIP_Y1 = 5.7, STRIP_IN = 0.012 // display strip
-const PAVE_HX = 6.2, PAVE_HZ = 2.6, PAVE_H = 0.04        // pale paved apron
-const GLYPH_STEP = 0.2                                   // pitch of the lit name dashes
-const STONE: Rgb = hex('#d9d6cc')
-const SCREEN: Rgb = hex('#0c0d12')
-const LIT: Rgb[] = [hex('#2f6bff'), hex('#f2f2ee'), hex('#ee2a2f')] // blue, white, red
+const COL_H = 5.85, COL_W = 0.8, COL_D = 0.42            // each column: width across the screen, depth
+const SPACING = 2.75                                     // column centre to centre
+const SCREEN_L = 31, BAR_H = 6.6, BAR_PITCH = 0.3        // the bar screen
+const BAR_W = 0.08, BAR_D = 0.06                         // bar section
+const BAR_SINK = 0.3                                     // bars run down into the ground
+const RED_END = -1                                       // -1: red at -x, 1: red at +x
+const PAVE_HX = 9.15, PAVE_HZ = 4.5, PAVE_H = 0.04       // pale paved plaza
+const STONE: Rgb = hex('#c9c6bd')
+const FLAG: Rgb[] = [hex('#d8262c'), hex('#eeeeea'), hex('#1f3fb8')] // red, white, blue
+
+// pale untagged faces are drawn as ashlar courses: the columns are smooth concrete, the bars painted metal
+const tblock = (q: MeshBuilder, x0: number, x1: number, z0: number, z1: number, y0: number, y1: number, c: Rgb, tag: number): void =>
+  box(q, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, c, tag)
 
 function draw(q: MeshBuilder): void {
+  const CONCRETE = surfaceTag('stucco'), METAL = surfaceTag('metal')
   const y = (v: number): number => G + v
-  block(q, -PAVE_HX, PAVE_HX, -PAVE_HZ, PAVE_HZ, y(0), y(PAVE_H), hex('#c4c0b4'))
+  block(q, -PAVE_HX, PAVE_HX, -PAVE_HZ, PAVE_HZ, y(0), y(PAVE_H), hex('#cfcbc0'))
+  const cols: number[] = []
   for (let i = 0; i < 3; i++) {
     const cx = (i - 1) * SPACING
-    const lit = LIT[i]
-    block(q, cx - COL_W / 2 - FOOT_OUT, cx + COL_W / 2 + FOOT_OUT, -COL_D / 2 - FOOT_OUT, COL_D / 2 + FOOT_OUT, y(PAVE_H), y(PAVE_H + FOOT_H), shade(STONE, 0.9))
-    block(q, cx - COL_W / 2, cx + COL_W / 2, -COL_D / 2, COL_D / 2, y(PAVE_H + FOOT_H), y(COL_H), STONE)
-    for (const s of [-1, 1]) {
-      const z0 = s < 0 ? -COL_D / 2 - STRIP_IN : COL_D / 2
-      const z1 = s < 0 ? -COL_D / 2 : COL_D / 2 + STRIP_IN
-      block(q, cx - STRIP_W / 2, cx + STRIP_W / 2, z0, z1, y(STRIP_Y0), y(STRIP_Y1), i === 1 ? shade(SCREEN, 2) : shade(lit, 0.22))
-      // scrolling names: short lit dashes of varying length down the strip
-      const zl0 = s < 0 ? z0 - 0.006 : z1
-      const zl1 = s < 0 ? z0 : z1 + 0.006
-      for (let k = 0, v = STRIP_Y1 - 0.15; v > STRIP_Y0 + 0.1; k++, v -= GLYPH_STEP) {
-        const run = 0.06 + 0.1 * ((k * 7 + i * 3) % 5) / 4
-        if (k % 6 === 5) { v -= GLYPH_STEP * 0.6; continue } // gap between names
-        block(q, cx - STRIP_W * 0.3, cx + STRIP_W * 0.3, zl0, zl1, v - run, v, lit)
-      }
-    }
+    cols.push(cx)
+    tblock(q, cx - COL_W / 2, cx + COL_W / 2, -COL_D / 2, COL_D / 2, y(0), y(COL_H), STONE, CONCRETE)
+    tblock(q, cx - COL_W / 2 - 0.004, cx + COL_W / 2 + 0.004, -COL_D / 2 - 0.004, COL_D / 2 + 0.004, y(COL_H - 0.05), y(COL_H), shade(STONE, 0.9), CONCRETE)
   }
-  // the engraved dedication in the ground in front of the columns
-  block(q, -1.8, 1.8, -PAVE_HZ + 0.5, -PAVE_HZ + 1.4, y(PAVE_H), y(PAVE_H + 0.006), shade(STONE, 0.8))
+  const n = Math.round(SCREEN_L / BAR_PITCH)
+  for (let k = 0; k <= n; k++) {
+    const x = -SCREEN_L / 2 + k * BAR_PITCH
+    if (cols.some(c => Math.abs(x - c) < COL_W / 2 + BAR_W)) continue // the columns stand in the screen
+    const third = Math.min(2, Math.floor((RED_END < 0 ? k : n - k) / (n + 1) * 3))
+    tblock(q, x - BAR_W / 2, x + BAR_W / 2, -BAR_D / 2, BAR_D / 2, y(-BAR_SINK), y(BAR_H), FLAG[third], METAL)
+  }
 }
 
 export function monumentMemorialAlgerie(out: MeshBuilder, fit: Fit): void {
