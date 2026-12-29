@@ -56,6 +56,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 | `params` | `{name: {"type", "default", "does"}}` |
 | `run`, `code` | the command; every file of its code: beside `step.json`, `repo:...` or `lib:...`. With `imports:` before it (`imports:main.ts`, `imports:repo:tools/x.ts`): that TypeScript or JavaScript file and all it imports by relative path. A file whose name is put together at run time must be named |
 | `packages` | the Node packages it uses. It gets these and what they depend on, from `node_modules` of the checkout or of the main checkout; no others can be found. Their versions are part of the key |
+| `programs` | programs of this machine that it starts, such as `osmium`. Their versions are part of the key; the job says where each is |
 | `refines` | it takes what the step before it made, as the input `before` |
 | `tests` | it is a test |
 | `path` | folders of the checkout for Python's imports |

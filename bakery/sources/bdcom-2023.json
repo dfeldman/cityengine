@@ -1,0 +1,18 @@
+{
+  "name": "bdcom-2023",
+  "what": "BDCOM 2023, the walked survey of every ground-floor shop of Paris: sign, activity, address, place; the columns port/tools/poi/build.py --fetch asks for.",
+  "maker": "Apur, Ville de Paris, CCI Paris Île-de-France",
+  "license": "ODbL-1.0",
+  "credit": "BDCOM 2023: Apur, Ville de Paris, CCI Paris Île-de-France",
+  "url": "https://carto2.apur.org/apur/rest/services/BDCOM/bdcom2023/MapServer/0",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-23",
+      "tree": "3ae6e7bbc5efe59daf10b7fcf40b4aa5fb36d466d772d57e231cb5f66e1e4e16",
+      "files": 1,
+      "bytes": 15440264
+    }
+  },
+  "use": "2026-12"
+}

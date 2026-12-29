@@ -1,0 +1,36 @@
+# Adds "keepOut" to the hand-written list of herds: the buildings and motor roads inside each herd's paddock, which its animals keep off.
+# Copied from port/tools/zoo-keepouts.py, which did all cities at once and wrote into its own input.
+import json, math, os, subprocess
+import job, osm, places
+
+WIDE = {'trunk': 8, 'motorway': 9, 'primary': 6, 'secondary': 5, 'tertiary': 4.5, 'unclassified': 4, 'residential': 4, 'living_street': 3.5, 'service': 2.5, 'trunk_link': 4, 'motorway_link': 4}   # half widths, m
+
+
+def inside(p, q):
+    c = False; j = len(q) - 1
+    for i in range(len(q)):
+        if (q[i][1] > p[1]) != (q[j][1] > p[1]) and p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]: c = not c
+        j = i
+    return c
+
+
+(city,) = os.listdir(os.path.join(job.folder('herds'), 'cities'))   # (it holds one single city)
+herds = job.read('herds', f'cities/{city}/places/zoo-herds.json')
+mine, ex, out, tmp = [(h['name'], [tuple(p) for p in h['ring']]) for h in herds['herds']], [], [], os.environ['TMPDIR']
+for i, (n, r) in enumerate(mine): ex.append({'output': f'{i}.osm.pbf', 'bbox': [min(p[1] for p in r) - .0006, min(p[0] for p in r) - .0006, max(p[1] for p in r) + .0006, max(p[0] for p in r) + .0006]})
+open(f'{tmp}/cuts.json', 'w').write(json.dumps({'directory': tmp, 'extracts': ex})); subprocess.run([osm.OSMIUM, 'extract', '-c', f'{tmp}/cuts.json', osm.pbf()], check=True, capture_output=True)
+for i, (n, ring) in enumerate(mine):
+    N = {}; la, lo = ring[0]; kx = 111320 * math.cos(math.radians(la)); L = lambda p: ((p[1] - lo) * kx, (p[0] - la) * 111320); P = [L(p) for p in ring]; seen = set()
+    for l in subprocess.run([osm.OSMIUM, 'cat', '-f', 'opl', f'{tmp}/{i}.osm.pbf'], capture_output=True, text=True).stdout.splitlines():
+        d = {x[0]: x[1:] for x in l.split(' ')[1:] if x}
+        if l[0] == 'n' and d.get('y'): N[l.split(' ')[0][1:]] = (float(d['y']), float(d['x']))
+        if l[0] != 'w' or not d.get('T'): continue
+        tag = dict(x.split('=', 1) for x in d['T'].split(',') if '=' in x); q = [N[k] for k in (x[1:].split('x')[0] for x in d.get('N', '').split(',')) if k in N]
+        b = 'building' in tag and tag['building'] != 'no' and len(q) > 3; w = WIDE.get(tag.get('highway', '')) if tag.get('tunnel', 'no') == 'no' and tag.get('covered', 'no') == 'no' else None
+        if not (b or w): continue
+        m = [L(p) for p in q]; hit = False
+        for u, v in zip(m, m[1:]):
+            k = int(math.dist(u, v)) + 1; hit = hit or any(inside((u[0] + (v[0] - u[0]) * j / k, u[1] + (v[1] - u[1]) * j / k), P) for j in range(k + 1))
+        if hit or (b and inside(P[0], m)): out.append((n, 0 if b else w, q[:-1] if b else q))
+herds['keepOut'] = [{'herd': n, 'road': w, 'line': [[round(a, 6), round(o, 6)] for a, o in q]} for n, w, q in out]
+job.write('zoo-herds.json', places.pretty(herds).encode())

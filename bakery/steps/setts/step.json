@@ -1,0 +1,49 @@
+{
+  "name": "setts",
+  "does": "Squares and courts laid in setts, off OpenStreetMap.",
+  "reads": {
+    "osm": "source:osm-area-{data}/*.osm.pbf"
+  },
+  "writes": [
+    "setts.json"
+  ],
+  "params": {
+    "box": {
+      "type": "list",
+      "default": [],
+      "does": "west, south, east, north, in degrees; needed"
+    },
+    "lat": {
+      "type": "number",
+      "default": 0,
+      "does": "the latitude at which metres are counted; needed"
+    },
+    "kinds": {
+      "type": "object",
+      "default": {},
+      "does": "{name of a square: its kind}, whatever its tags say"
+    },
+    "honour_west_of": {
+      "type": "number",
+      "default": 180,
+      "does": "longitude; east of it a court of honour (kind 4) is laid as kind 0"
+    }
+  },
+  "code": [
+    "main.py",
+    "lib:osm.py",
+    "repo:port/tools/postbake/places.py",
+    "repo:port/tools/postbake/city_profile.py",
+    "repo:port/tools/postbake/stamp.py"
+  ],
+  "programs": [
+    "osmium"
+  ],
+  "path": [
+    "port/tools/postbake"
+  ],
+  "run": [
+    "python3",
+    "main.py"
+  ]
+}

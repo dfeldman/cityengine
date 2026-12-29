@@ -1,0 +1,18 @@
+{
+  "name": "overture-places",
+  "what": "Shops and other places of Overture Maps, release 2026-12-16.0, theme places, in the box of each city: the .parquet as port/tools/poi-bake.py --fetch asked for it, and the eight columns it reads as lines of JSON (written once with duckdb 2.0.1, same rows, same order).",
+  "maker": "Overture Maps Foundation, with Meta, Microsoft, Foursquare Labs, AllThePlaces, BrightQuery and others",
+  "license": "CDLA-Permissive-2.0 AND Apache-2.0 AND CC0-1.0",
+  "credit": "Overture Maps Foundation, overturemaps.org; Foursquare OS Places © Foursquare Labs, Inc.",
+  "url": "https://overturemaps.org",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12-16.0": {
+      "accessed": "2026-12-22",
+      "tree": "586dbd3db787d69fd2f0e41a040c4332bebbb0a16a12d386eb231d2372148063",
+      "files": 4,
+      "bytes": 106074859
+    }
+  },
+  "use": "2026-12-16.0"
+}

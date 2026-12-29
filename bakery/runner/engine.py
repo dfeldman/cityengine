@@ -10,7 +10,7 @@ rest is still made, so that one run shows every fault.
 """
 import glob, json, os, re, shutil, tempfile, time
 
-import imports, room, store as stores
+import imports, programs, room, store as stores
 from inputs import Inputs
 from packages import Packages
 from recipes import WHOLE, of_products
@@ -94,6 +94,7 @@ class Engine:
             for step in map(self.recipes.step, [*products.get(name, []), *self.recipe.get("tests", {}).get(name, [])]):
                 self.code(step)
                 self.packages.find(step.get("packages", []))
+                programs.versions(step.get("programs", []))
                 for spec in step["reads"].values():
                     if wanted := of_products(spec):
                         todo += [p for p, _ in wanted]
@@ -174,6 +175,8 @@ class Engine:
                  "inputs": {k: t.hash if t is not None else None for k, t in inputs.items()}}
         if step.get("packages"):
             facts["packages"] = self.packages.find(step["packages"])
+        if step.get("programs"):
+            facts["programs"] = programs.versions(step["programs"])
         if any(t is None for t in inputs.values()):
             return self.note(Part(slot, step, None, None, "perhaps", "waits for " + ", ".join(k for k, t in inputs.items() if t is None)))
         if not self.dry:   # what the record of a bake points to
@@ -202,7 +205,7 @@ class Engine:
         old = self.last.get(slot)
         if not old:
             return "new"
-        changed = [k for k in ("code", "program", "parameters", "packages") if old.get(k) != facts.get(k)]
+        changed = [k for k in ("code", "program", "parameters", "packages", "programs") if old.get(k) != facts.get(k)]
         changed += [k for k in facts["inputs"] if old.get("inputs", {}).get(k) != facts["inputs"][k]]
         return "changed: " + ", ".join(changed) if changed else "its result is gone or damaged"
 
@@ -221,6 +224,8 @@ class Engine:
             out = os.path.join(work, "out")
             os.makedirs(out)
             job = {"in": {n: os.path.join(work, "in", n) for n in inputs}, "params": facts["parameters"], "out": out}
+            if step.get("programs"):
+                job["programs"] = programs.places(step["programs"])
             with open(os.path.join(work, "job.json"), "w", encoding="utf-8") as f:
                 json.dump(job, f, ensure_ascii=False)
             home = os.path.join(work, "code")

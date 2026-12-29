@@ -1,0 +1,17 @@
+{
+  "name": "building-looks",
+  "what": "What claude-haiku-5-5 read off street photographs of large and modern buildings, by number of the building (tools/paris-looks.py, src/city/paris-looks.json): walls, windows, balconies. Words and colours only, no picture. The licence of the labels is written nowhere; the photographs are Panoramax's.",
+  "maker": "CityEngine, with Claude Haiku 5.5; after photographs of Panoramax",
+  "license": "unknown",
+  "url": "https://panoramax.fr",
+  "redistribute": false,
+  "snapshots": {
+    "2026-11": {
+      "accessed": "2026-11-07",
+      "tree": "13f4dbf0fdc24a03b896d89262659c9d4a07f6f668cb7ab1a18496b0f1de12e4",
+      "files": 1,
+      "bytes": 4850916
+    }
+  },
+  "use": "2026-11"
+}

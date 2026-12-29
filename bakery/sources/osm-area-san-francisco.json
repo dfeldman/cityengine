@@ -1,0 +1,18 @@
+{
+  "name": "osm-area-san-francisco",
+  "what": "Everything OpenStreetMap has in -122.57,37.70,-122.32,37.90, for the steps that ask osmium: cut with osmium extract from the norcal extract of Geofabrik.",
+  "maker": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "credit": "© OpenStreetMap contributors",
+  "redistribute": true,
+  "url": "https://download.geofabrik.de/north-america/us/california/norcal-latest.osm.pbf",
+  "snapshots": {
+    "2026-09": {
+      "accessed": "2026-09-22",
+      "tree": "8d69756e1eeb5c45d1bac4fec0c480fad071b5fa499312daa495e0c70cd4ec90",
+      "files": 1,
+      "bytes": 20321944
+    }
+  },
+  "use": "2026-09"
+}

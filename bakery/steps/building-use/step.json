@@ -1,0 +1,9 @@
+{
+  "name": "building-use",
+  "does": "What each building is used for (homes, office, school ...), from the tags of the map.",
+  "reads": {"map": "product:map/index.json", "osm": "source:osm-area-{data}/*.osm.pbf"},
+  "writes": ["*-use.bin"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:osm.py"],
+  "programs": ["osmium"]
+}

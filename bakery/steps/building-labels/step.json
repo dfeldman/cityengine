@@ -1,0 +1,24 @@
+{
+  "name": "building-labels",
+  "does": "What a model read off street photographs of buildings, without what the game does not use.",
+  "reads": {
+    "looks": "source:building-looks/{data}.json"
+  },
+  "writes": [
+    "building-labels.json"
+  ],
+  "code": [
+    "main.py"
+  ],
+  "run": [
+    "python3",
+    "main.py"
+  ],
+  "params": {
+    "old_town": {
+      "type": "string",
+      "default": "",
+      "does": "the mark in the labels that says: inside the old town"
+    }
+  }
+}

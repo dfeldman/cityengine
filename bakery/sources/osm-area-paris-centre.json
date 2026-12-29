@@ -1,0 +1,18 @@
+{
+  "name": "osm-area-paris-centre",
+  "what": "Everything OpenStreetMap has in 2.05,48.77,2.49,48.95, for the steps that ask osmium: cut with osmium extract from the ile-de-france extract of Geofabrik.",
+  "maker": "OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "credit": "© OpenStreetMap contributors",
+  "redistribute": true,
+  "url": "https://download.geofabrik.de/europe/france/ile-de-france-latest.osm.pbf",
+  "snapshots": {
+    "2026-10": {
+      "accessed": "2026-10-29",
+      "tree": "8359eda10ca9fc113a1a4c019fd50aa969a0ff59ea3f6c7c802cfaa8ded82505",
+      "files": 1,
+      "bytes": 114695024
+    }
+  },
+  "use": "2026-10"
+}

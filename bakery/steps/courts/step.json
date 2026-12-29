@@ -1,0 +1,34 @@
+{
+  "name": "courts",
+  "does": "Boules, table tennis, skate parks and baseball fields, off OpenStreetMap.",
+  "reads": {
+    "osm": "source:osm-area-{data}/*.osm.pbf"
+  },
+  "writes": [
+    "courts.json"
+  ],
+  "params": {
+    "box": {
+      "type": "list",
+      "default": [],
+      "does": "west, south, east, north, in degrees; needed"
+    }
+  },
+  "code": [
+    "main.py",
+    "lib:osm.py",
+    "repo:port/tools/postbake/places.py",
+    "repo:port/tools/postbake/city_profile.py",
+    "repo:port/tools/postbake/stamp.py"
+  ],
+  "programs": [
+    "osmium"
+  ],
+  "path": [
+    "port/tools/postbake"
+  ],
+  "run": [
+    "python3",
+    "main.py"
+  ]
+}

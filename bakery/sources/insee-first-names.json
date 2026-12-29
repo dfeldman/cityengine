@@ -1,0 +1,18 @@
+{
+  "name": "insee-first-names",
+  "what": "First names given in France 1900-2022 (nat2022), as port/tools/poi/build.py --fetch keeps them: the frequent and the rare, without numbers.",
+  "maker": "Insee",
+  "license": "etalab-2.0",
+  "credit": "Insee, Fichier des prénoms, Licence Ouverte 2.0",
+  "url": "https://www.insee.fr/fr/statistiques/fichier/7633685/nat2022_csv.zip",
+  "redistribute": true,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-23",
+      "tree": "592de3384473ae89c85efcdd851cc8c29bdb566d80c137bec3ae7a6afce20a37",
+      "files": 2,
+      "bytes": 314332
+    }
+  },
+  "use": "2026-12"
+}

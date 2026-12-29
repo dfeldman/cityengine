@@ -1,0 +1,13 @@
+{
+  "name": "shops-mapped",
+  "does": "The shops of a city as people mapped them: OpenStreetMap, and Overture Maps for what it lacks.",
+  "reads": {
+    "map": ["product:map/index.json", "product:map/*_*.json"],
+    "osm": "source:osm-area-{data}/*.osm.pbf",
+    "overture": "source:overture-places/{data}.jsonl"
+  },
+  "writes": ["pois.bin", "pois.LICENSE.txt"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py", "lib:shops.py", "lib:osm.py", "repo:port/tools/poi-bake.py", "repo:port/assets/signs/glyphs.json"],
+  "programs": ["osmium"]
+}

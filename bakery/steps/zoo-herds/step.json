@@ -1,0 +1,28 @@
+{
+  "name": "zoo-herds",
+  "does": "The herds, with the buildings and roads in their paddocks that they keep off.",
+  "reads": {
+    "herds": "data:cities/{data}/places/zoo-herds.json",
+    "osm": "source:osm-area-{data}/*.osm.pbf"
+  },
+  "writes": [
+    "zoo-herds.json"
+  ],
+  "code": [
+    "main.py",
+    "lib:osm.py",
+    "repo:port/tools/postbake/places.py",
+    "repo:port/tools/postbake/city_profile.py",
+    "repo:port/tools/postbake/stamp.py"
+  ],
+  "programs": [
+    "osmium"
+  ],
+  "path": [
+    "port/tools/postbake"
+  ],
+  "run": [
+    "python3",
+    "main.py"
+  ]
+}

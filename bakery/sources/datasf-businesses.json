@@ -1,0 +1,18 @@
+{
+  "name": "datasf-businesses",
+  "what": "Registered Business Locations (g8m3-pdis) and Taxable Commercial Spaces (rzkk-54yv) as port/tools/poi/build.py --fetch keeps them: without the owners' names, of which only first names many have and hashes are left. Hashes of private names: not to be passed on.",
+  "maker": "DataSF, City and County of San Francisco",
+  "license": "PDDL-1.0",
+  "credit": "City and County of San Francisco (DataSF)",
+  "url": "https://data.sf.gov/resource/g8m3-pdis",
+  "redistribute": false,
+  "snapshots": {
+    "2026-12": {
+      "accessed": "2026-12-23",
+      "tree": "c784ed59df3093a9b40713fc66ac78f4c712d12a6bd6c2632eeaa11ee0c98e33",
+      "files": 4,
+      "bytes": 35422841
+    }
+  },
+  "use": "2026-12"
+}
