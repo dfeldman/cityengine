@@ -3,7 +3,9 @@
 
   files.py lists [OUT]          the pack lists: shared, <city>-basic, <city>-advanced (default port/build/packs/lists)
   files.py start [--check]      port/web-site/start-<city>.txt: what the page fetches before the first picture
-  files.py guard CITY [OUT]     every declared file, for GP_DECLARED (the game then reports a read that nobody declared)
+  files.py guard CITY QUALITY OUT   every declared file, for GP_DECLARED (the game then reports a read that nobody declared)
+  files.py cities               city, pack name, title: a line for each city with a map (packs.sh)
+  files.py holes LOG QUALITY    what a ride from packs alone missed though the repo has it (pack-verify.sh)
   files.py check                each declaration names files that exist; each path in the sources is declared
   files.py why KEY              which declaration covers a file
   files.py sizes                megabytes per feature and pack
@@ -111,7 +113,9 @@ def expand(ctx, e):
     home, keys = (e['pack'], e.get('level', 'basic')), {}
     if 'rule' in e:
         for k in files_rules.RULES[e['rule']](ctx, e):
-            keys[k if isinstance(k, str) else k[0]] = home if isinstance(k, str) else k[1:]
+            name = k if isinstance(k, str) else k[0]
+            if fnmatch.fnmatch(name, e.get('only', '*')):
+                keys[name] = home if isinstance(k, str) else k[1:]
     elif 'first' in e:
         k = ctx.first(e['first'], e.get('optional'))
         if k:
@@ -211,8 +215,17 @@ def main():
                 write(path, lines)
             print(f'start-{city}: {len(lines)} files, {size(lines):.1f} MB')
     elif a[0] == 'guard':
-        keys = {k for c, e, ks in everything(errors) if c == a[1] for k in ks}
-        write(a[2], sorted(keys)) if len(a) > 2 else print('\n'.join(sorted(keys)))
+        city, quality, out = a[1:4]   # (a phone has no advanced pack: a read of it there is a hole as well)
+        write(out, sorted({k for c, e, ks in everything(errors) if c == city for k, h in ks.items() if quality == 'desktop' or h[1] != 'advanced'}))
+    elif a[0] == 'cities':
+        for city in cities():
+            c = json.load(open(f'{REPO}/port/data/cities/{city}/city.json'))
+            print(city, c.get('shot', city), c.get('title', c['name']), sep='\t')
+    elif a[0] == 'holes':
+        rows = [l.split() for l in open(a[1], errors='replace') if l.startswith('GP_FILE ')]
+        program = {k for _, _, ks in everything(errors) for k, h in ks.items() if h[0] == 'program' or (h[1] == 'advanced' and a[2] == 'mobile')}
+        print('\n'.join(sorted({f'{r[2]} {r[1]}' for r in rows if r[2] in ('outside', 'corrupt') or
+                                (r[2] == 'missing' and r[1] not in program and os.path.isfile(bp.source(r[1])))})))
     elif a[0] == 'check':
         from files_check import uncovered
         errors += uncovered(everything(errors))

@@ -133,7 +133,7 @@ class Pack {
   }
 };
 
-/** GP_DECLARED=<list> (tools/files.py guard CITY): what port/data/files declares, one key a line. A file that is read, or
+/** GP_DECLARED=<list> (tools/files.py guard CITY QUALITY OUT): what port/data/files declares, one key a line. A file that is read, or
  *  found by stat, and is not in it prints `GP_UNDECLARED <key>` once: a hole in the declarations (ASSETS.md). */
 inline std::unordered_set<std::string> declaredFiles(const char* list) {
   std::unordered_set<std::string> keys;

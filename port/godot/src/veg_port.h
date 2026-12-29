@@ -268,7 +268,8 @@ class Assets {
     G.ok = G.lod[0].is_valid();
     if (stats) {
       stats->gens++; stats->genUs += (long)std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
-      geo::datafs::Info st; if (geo::datafs::stat(gi.texDir + "/../" + file, st)) stats->genSkippedBytes += (long)st.size;
+      static const bool vegStats = std::getenv("GP_VEGSTATS") != nullptr;  // (only a number for the log: the game does not need these files, so no declaration has them)
+      geo::datafs::Info st; if (vegStats && geo::datafs::stat(gi.texDir + "/../" + file, st)) stats->genSkippedBytes += (long)st.size;
     }
     return G;
   }

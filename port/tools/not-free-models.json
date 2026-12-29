@@ -1,5 +1,5 @@
 {
- "note": "Statue models by licence of the photograph they were made from. blocked: never indexed, never packed (tools/statue-index.py, tools/pack-lists.py). review: still used; the owner decides. Checked 2026-12-23 against Commons and Flickr.",
+ "note": "Statue models by licence of the photograph they were made from. blocked: never indexed, never packed (tools/statue-index.py, tools/files.py). review: still used; the owner decides. Checked 2026-12-23 against Commons and Flickr.",
  "blocked": {
   "inv-messager": {
    "licence": "all rights reserved",

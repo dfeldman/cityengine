@@ -60,6 +60,11 @@ def uncovered(expanded):
                 out.append(f'{at}: "{v}" is not there')
         elif (v, f) not in known and not any(_matches(v, p) for p in paths[f]):
             out.append(f'{at}: "{v}" belongs to no declaration with {f} in `by` (port/data/files)')
+    all_keys = {k for _, _, keys in expanded for k in keys}
+    for city, e, _ in expanded:
+        index = e.get('index')
+        if isinstance(index, str) and index.replace('{city}', city) not in all_keys:
+            out.append(f"port/data/files/{e['feature']}.json: {e['name']} reads {index}, which is declared nowhere")
     names = {f for _, f in found}
     out += [f'port/data/files: `by` names {f}, which holds no data path' for f in sorted(set(paths) - names)]
     out += [f'port/data/files/not-data.json: "{v}" is no longer in {f}' for v, f in sorted(known - set(found))]

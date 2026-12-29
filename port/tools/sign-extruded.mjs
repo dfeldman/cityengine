@@ -7,7 +7,7 @@
 // i8 oct[nv*2] if !emissive (pad to 4), u16|u32 idx[ni] (pad to 4)
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs'
 // every `model: 'signs/<name>.glb'` a landmark builder names, and its city from the builder's folder (landmarks/paris/ or landmarks/sf/);
-// written to port/assets/signs/ext-index.json { name: city } for port/tools/pack-lists.py (each sign goes in its own city's basic pack)
+// written to port/assets/signs/ext-index.json { name: city } for port/tools/files.py (each sign goes in its own city's basic pack)
 const USED = {}
 const scan = (dir) => { for (const f of readdirSync(dir)) { const p = `${dir}/${f}`; if (statSync(p).isDirectory()) scan(p); else if (p.endsWith('.ts'))
   for (const m of readFileSync(p, 'utf8').matchAll(/model:\s*'signs\/([\w-]+)\.glb'/g)) {

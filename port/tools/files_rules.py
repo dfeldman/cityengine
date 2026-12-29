@@ -20,8 +20,8 @@ def glb_images(ctx, key):
 
 
 def catalogue(ctx, e):
-    """Every `file` an index names, beside `base`."""
-    out = set()
+    """An index, and every `file` it names, beside `base`."""
+    out = {e['index']}
 
     def walk(v):
         if isinstance(v, dict):
@@ -204,6 +204,16 @@ def mh_pictures(ctx, e):
         stem, ext = os.path.splitext(pic)
         out |= {f'{d}/{stem}.lo{ext}', (f'{d}/{pic}', 'city', 'advanced')}
     return out
+
+
+def stamp_sources(ctx, e):
+    """What the post-bake was made from: post/stamp.json names it, and the game compares it when it lies beside it."""
+    return {k for f in ctx.json(e['index'].replace('{city}', ctx.city))['files'].values() for k in f.get('from', {}) if ctx.exists(k)}
+
+
+def stamp_files(ctx, e):
+    """Every file the post-bake says it made: the game calls one that is not there missing."""
+    return {os.path.dirname(e['index'].replace('{city}', ctx.city)) + '/' + f for f in ctx.json(e['index'].replace('{city}', ctx.city))['files']}
 
 
 def start_tiles(ctx, e):

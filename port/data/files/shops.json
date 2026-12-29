@@ -13,7 +13,7 @@
   {"name": "rooms", "path": ["public/shop-interiors/{profile:shops.rooms.set}.webp", "public/shop-interiors/{profile:shops.rooms.set}-depth.webp", "public/shop-interiors/{profile:shops.rooms.set}-m.webp", "public/shop-interiors/{profile:shops.rooms.set}-m-depth.webp"],
    "default": "american", "pack": "city", "level": "advanced", "by": ["shop_interiors_port.h"]},
   {"name": "rooms-web", "path": ["public/shop-interiors/{profile:shops.rooms.set}-web.webp", "public/shop-interiors/{profile:shops.rooms.set}-web-s.webp"], "default": "american", "pack": "web", "by": ["shop_interiors_port.h"]},
-  {"name": "kitchens", "path": "{profile:delivery.kitchens}", "pack": "city", "by": [], "why": "the profile names the file (geo/sim/deliveries.hpp)"},
+  {"name": "kitchens", "path": "{profile:delivery.kitchens}", "pack": "city", "when": "start", "by": [], "why": "the profile names the file (geo/sim/deliveries.hpp)"},
   {"name": "food", "images": true, "rule": "catalogue", "index": "public/food/index.json", "base": "public/food", "pack": "shared", "by": ["food_port.h"]}
  ]
 }

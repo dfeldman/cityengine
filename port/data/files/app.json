@@ -12,6 +12,7 @@
   {"name": "shader-texts", "path": ["port/build/shaders/*.json", "port/build/shaders/*.libs"], "pack": "program", "made": true, "by": ["render.cpp", "shader_libs.inl", "shader_bundle.inl"]},
   {"name": "shader-variants", "path": "port/engine/shaders/variants/*.gdshader", "pack": "program", "by": ["shaders.inl", "collect.inl", "platform_web.cpp"]},
   {"name": "shader-sources", "path": ["port/godot/shaders/*", "port/godot/shaders/port/*"], "pack": "program", "by": ["scene.cpp"]},
+  {"name": "post-bake-sources", "rule": "stamp-sources", "index": "public/cities/{city}/post/stamp.json", "pack": "program", "by": [], "why": "read only where the sources lie beside the game (stamp.hpp); in no pack"},
   {"name": "developer-mark", "path": "port/data/regions/default.json", "pack": "program", "by": ["stamp.hpp"], "why": "asked for only to know whether the sources lie beside the game: in no pack on purpose"}
  ]
 }
