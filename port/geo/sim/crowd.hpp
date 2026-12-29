@@ -129,6 +129,7 @@ class Crowd {
   std::function<Point(Point)> deckMiddle;   // PORT-ONLY: a long bridge's walk as the model has it: the map's line runs up to a metre nearer the rail (people walked outside it)
   bool longDecks = false; std::unordered_map<Id, double> deckLook;   // PORT-ONLY: s until the next look at a long bridge's walk (DECK_LONG)
   bool longDeck(const RideEdge& e) const { return longDecks && e.bridge && (e.foot || e.kind == "cycleway") && e.length > DECK_LONG; }
+  std::function<bool(const RideEdge&)> shut;   // PORT-ONLY: nobody walks here (a way over a hole in the ground: surfaces/holes.hpp)
   std::function<double(Point)> more = [](Point) { return 1.0; };   // PORT-ONLY: x the people on foot here (town.hpp)
   double lazyFrom = 0; unsigned lazyTurn = 0;   // PORT-ONLY: m from the rider beyond which people (too far to be drawn) walk every 4th frame only (0: all, every frame, as the TS)
   double profPop = 0, profNear = 0, profMove = 0; int profFresh = 0;  // GP_PROFILE: last update's spawn pass: ms, edges examined that were not populated
@@ -185,7 +186,7 @@ class Crowd {
     if (it != walkableCache.end()) return it->second;
     bool v = longDeck(e) || !e.crossing && !(e.foot && wet(e)) && (e.foot
       ? !(e.length < 15 && touchesRoad(e.a, e.id) && touchesRoad(e.b, e.id)) && !overRoad(e)
-      : e.walk >= 1.2);
+      : e.walk >= 1.2) && !(shut && shut(e));
     walkableCache[e.id] = v;
     return v;
   }

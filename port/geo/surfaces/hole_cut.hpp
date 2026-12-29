@@ -80,6 +80,25 @@ inline std::vector<Cut> cutsIn(const surfaces::Holes& h, double x0, double z0, d
   return out;
 }
 
+/** this place is over one of them: nothing is put there */
+inline bool over(const std::vector<Cut>& cuts, double x, double z) {
+  double floor;
+  for (const Cut& c : cuts) if (c.of->covers(x, z, floor)) return true;
+  return false;
+}
+/** drops the triangles whose middle lies over a hole (walls and loose things, which are not laid on the ground) */
+inline void drop(MeshBuilder& b, const std::vector<Cut>& cuts) {
+  if (cuts.empty()) return;
+  size_t to = 0;
+  for (size_t i = 0; i + 2 < b.indices.size(); i += 3) {
+    double x = 0, z = 0;
+    for (int k = 0; k < 3; k++) x += b.positions[b.indices[i + k] * 3] / 3, z += b.positions[b.indices[i + k] * 3 + 2] / 3;
+    if (over(cuts, x, z)) continue;
+    for (int k = 0; k < 3; k++) b.indices[to++] = b.indices[i + k];
+  }
+  b.indices.resize(to);
+}
+
 struct Rim { std::array<double, 3> a, b; double fa, fb; };     // an edge the cut left, the hole on its left; fa, fb: the floor under its ends
 
 /** takes the holes out of a mesh; rims: the edges made. @return the triangles that were cut or dropped */

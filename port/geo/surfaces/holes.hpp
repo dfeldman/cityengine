@@ -19,6 +19,8 @@ class Holes {
   using List = std::vector<std::shared_ptr<const Surface>>;
   Holes() = default;
   explicit Holes(std::shared_ptr<const File> f) : file(std::move(f)) {}
+  Holes(const Holes& o) : file(o.file), own(o.own) {}          // (without the lists kept so far: `last` points into the other's)
+  Holes& operator=(const Holes& o) { if (this != &o) { file = o.file; own = o.own; tiles.clear(); last = nullptr; } return *this; }
 
   /** one that is in no file (tests) */
   void add(Surface s) { s.kind = Kind::Hole; s.box(); own.push_back(std::make_shared<const Surface>(std::move(s))); }
@@ -53,6 +55,22 @@ class Holes {
   /** the ground for someone at about y: the floor for whoever has come down to it, else what the height field says (nobody falls in) */
   double ground(double x, double z, double y, double field) const {
     double floor; return at(x, z, floor) && floor < field && y < (floor + field) / 2 ? floor : field;
+  }
+
+  /** this way (points with x and z, a height each) goes through the air of a hole; one that lies on the floor there is the way down */
+  template <class P, class H> bool bars(const P& points, const H& heights) const {
+    constexpr double STEP = 0.5, ON_FLOOR = 1;
+    if (own.empty() && (!HOLES || !file || file->empty())) return false;
+    for (size_t i = 0; i + 1 < points.size(); i++) {
+      const double ax = points[i].x, az = points[i].z, dx = points[i + 1].x - ax, dz = points[i + 1].z - az;
+      if (in(std::min(ax, ax + dx), std::min(az, az + dz), std::max(ax, ax + dx), std::max(az, az + dz)).empty()) continue;
+      for (double L = std::hypot(dx, dz), s = 0; s <= L; s += STEP) {
+        const double u = L > 0 ? s / L : 0; double floor;
+        if (!at(ax + dx * u, az + dz * u, floor)) continue;
+        if (i + 1 >= heights.size() || std::fabs(heights[i] + (heights[i + 1] - heights[i]) * u - floor) > ON_FLOOR) return true;
+      }
+    }
+    return false;
   }
 
   /** every side of a rim within R of a place: fn(ax, az, bx, bz, px, pz, distance, floor), p the nearest point */

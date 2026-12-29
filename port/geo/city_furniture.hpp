@@ -16,6 +16,7 @@
 #include "square_benches.hpp"
 #include "tile_build.hpp"
 #include "us_furniture.hpp"
+#include "surfaces/hole_cut.hpp"
 
 namespace geo {
 
@@ -205,6 +206,8 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   };
   if (!deckSegs.empty()) { auto ds = std::make_shared<std::vector<Seg>>(deckSegs); offDeck = [ds, nearSeg](double x, double z) { return nearSeg(*ds, x, z); }; }
   else offDeck = nullptr;
+  if (const auto cuts = std::make_shared<std::vector<holecut::Cut>>(holecut::cutsIn(c.rules.holes, T.tx * City::TILE, T.tz * City::TILE, (T.tx + 1) * City::TILE, (T.tz + 1) * City::TILE)); !cuts->empty())   // (port: nothing stands over a hole)
+    offDeck = [cuts, on = offDeck](double x, double z) { return holecut::over(*cuts, x, z) || (on && on(x, z)); };
   auto nearStairMouth = [&](double x, double z) {
     for (const XZ& m : stairMouths) if (std::fabs(m.x - x) < 6 && std::fabs(m.z - z) < 6) return true;
     return nearSeg(flights, x, z);

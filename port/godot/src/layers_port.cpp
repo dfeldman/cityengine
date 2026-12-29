@@ -405,9 +405,11 @@ void LayerBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
     geo::Near near;
     if (m.nearOfP(key, near)) {
       std::map<std::string, geo::MeshBuilder> byMat;  // "cartoonQuay" | "cartoonLandmark" (stone: bridges + stairs) | "water" (the quay's river seam)
+      const auto holeCuts = geo::holecut::cutsIn(m.city->rules.holes, rect.x0, rect.z0, rect.x1, rect.z1);
       auto take = [&](std::vector<geo::TileMesh>&& ms, long& count) {
         for (geo::TileMesh& tm : ms) {
           if (tm.mat == "occluder" || tm.b.indices.empty()) continue;
+          geo::holecut::drop(tm.b, holeCuts);   // (no quay of a pond that is a hole now)
           const std::string mat = tm.mat;   // (cartoonBridge: shaders/under.gdshaderinc)
           gp::append(byMat[mat], tm.b, 0); count++;
         }

@@ -1100,6 +1100,7 @@ void RidePort::_job() {
     m.crowd.reset(new geo::sim::Crowd(*m.mapGraph, folk, gp::rules::zoneProp(m.rideCity.index, "crowd")));
     { auto all = [](const char* e, double& v) { if (std::getenv(e)) v = 1; }; all("GP_CHAIRS", m.crowd->G.chairShare); all("GP_PRAMS", m.crowd->G.pramShare); all("GP_SKATERS", m.crowd->G.skateShare); }   // (test aid) crowd.ts ?chairs=1, ?prams=1, ?skaters=1: every group that can has one
     m.crowd->fillNear = true;
+    m.crowd->shut = [&m](const geo::ride::RideEdge& e) { return m.rideCity.rules.holes.bars(e.points, e.heights); };
     if (m.rideCity.profile->surface.longDecks) { m.crowd->longDecks = true; geo::game::attachDeck(*m.crowd, m.rideCity); }
     if (m.rideCity.profile->traits.downtownGrid) { geo::town::carsShare = gq::cfg().townCars; geo::town::folkShare = gq::cfg().townFolk; m.crowd->more = [](geo::Point p) { return geo::town::folk(p.x, p.z); }; m.crowd->lazyFrom = gq::cfg().lazyFolk; }
     { const geo::profile::People& folk = m.rideCity.profile->people; m.crowd->cycling = folk.cycling; m.crowd->density = folk.density; if (!folk.tops.empty()) m.crowd->G.tops = &folk.tops; if (!folk.bottoms.empty()) m.crowd->G.bottoms = &folk.bottoms; }

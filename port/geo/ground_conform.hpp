@@ -96,6 +96,7 @@ inline void openHoles(TileBuild& T, City& c) {
   const auto cuts = holecut::cutsIn(c.rules.holes, x0 - REACH, z0 - REACH, x0 + L + REACH, z0 + L + REACH); if (cuts.empty()) return;
   std::vector<holecut::Rim> rims;
   for (TileMesh& m : T.meshes) if (lies(m) || m.name.rfind("lidroad:pit", 0) == 0) holecut::mesh(m.b, cuts, m.name.rfind("markings:", 0) == 0 ? nullptr : &rims);
+    else holecut::drop(m.b, cuts);   // (loose street things and walls; what is placed as a whole never came here: offDeck in city_furniture.hpp)
   MeshBuilder b; holecut::walls(b, rims, {1, 1, 1}, 0); holecut::floors(b, cuts, x0, z0, x0 + L, z0 + L, {1, 1, 1}, 0);
   if (!b.indices.empty()) T.push("hole:" + T.k, GROUP::areas, "facade:brutalist:ground", std::move(b));
 }

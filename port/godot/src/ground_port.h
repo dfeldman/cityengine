@@ -229,7 +229,9 @@ inline void addFurniture(TileGround& out, const std::string& name, std::vector<g
 TUNE(double, STAIR_HX, 1.10); TUNE(double, STAIR_BACK, 2.25); TUNE(double, STAIR_FRONT, 3.0);   // m: a metro stairwell from its middle, sideways, behind and ahead (where one walks in)
 /** geo/furniture_clear.hpp: none of it in a metro stairwell or a clipped yew */
 inline void clearFurniture(geo::City& c, std::vector<geo::fine::Mark>& marks, const std::string& name, const geo::Carriageways* road) {
-  if (marks.empty()) return; double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (const auto& m : marks) { x0 = std::min(x0, m.x); x1 = std::max(x1, m.x); z0 = std::min(z0, m.z); z1 = std::max(z1, m.z); }
+  if (marks.empty()) return;
+  double floor; marks.erase(std::remove_if(marks.begin(), marks.end(), [&](const geo::fine::Mark& q) { return c.rules.holes.at(q.x, q.z, floor) != nullptr; }), marks.end()); if (marks.empty()) return;   // (nothing hangs over a hole)
+  double x0 = 1e18, x1 = -1e18, z0 = 1e18, z1 = -1e18; for (const auto& m : marks) { x0 = std::min(x0, m.x); x1 = std::max(x1, m.x); z0 = std::min(z0, m.z); z1 = std::max(z1, m.z); }
   std::vector<geo::fine::Block> solid; const auto a = geo::City::tileOf(x0 - 6, z0 - 6), b = geo::City::tileOf(x1 + 6, z1 + 6); auto& S = geo::j6(c); geo::gd::GardenPlant* g = geo::gardenPlantOf(c);
   for (double tx = a.first; tx <= b.first; tx++) for (double tz = a.second; tz <= b.second; tz++) { const std::string k = geo::City::key(tx, tz);
     if (const auto* l = c.pointsIn.find(k)) for (const auto& f : *l) if (f.kind == "metro") { const auto it = S.metroSpot.find(geo::jsNumberToString(f.x) + "," + geo::jsNumberToString(f.z)); std::array<double, 3> p{f.x, f.z, 0}; if (it != S.metroSpot.end()) p = it->second; else if (const auto s = geo::metroStair(c, f.x, f.z)) p = {s->x, s->z, s->heading}; else continue; const double m = (STAIR_FRONT - STAIR_BACK) / 2; solid.push_back({p[0] + std::sin(p[2]) * m, p[1] + std::cos(p[2]) * m, p[2], STAIR_HX, (STAIR_FRONT + STAIR_BACK) / 2}); }
@@ -1038,13 +1040,15 @@ struct GroundBuilder {
         a.b = geo::MeshBuilder();   // (packed: its doubles are four times the size)
       }
       if (geo::MeshBuilder ub = geo::underpass::lamps(*city, tx, tz, key); !ub.indices.empty()) { Part p; p.name = "underlamps:" + key; p.mat = "underLamp"; p.pri = 0; p.d = pack(ub, true); out.parts.push_back(std::move(p)); }   // the lamps of the underpasses, lit by day as well
+      const auto holeCuts = geo::holecut::cutsIn(city->rules.holes, tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE);
+      for (const auto& cut : holeCuts) { std::vector<double> ring; for (const auto& p : cut.ring) ring.insert(ring.end(), {p[0], p[1]}); out.groundRings.push_back(std::move(ring)); }   // (no tree or plant over a hole)
       // city.ts:2596 distantGround: the coarse ground under the tile's own (fills the holes the wall-face hiding leaves; ground_distant.h)
       if (distantWanted()) {
         std::vector<const geo::MeshBuilder*> drawn;  // (the ground the tile draws: the backing goes under all of it)
         for (const geo::TileMesh& gm : T.meshes) if (!gm.b.indices.empty() && (startsWith(gm.mat, "road:") || startsWith(gm.mat, "facade:brutalist:")) && !classify(gm.name, gm.mat).skip) drawn.push_back(&gm.b);
         geo::MeshBuilder db = distantTile(*city, tx, tz, TILE, &drawn);
         if (const auto bores = geo::borecut::around(city->boresSeen, tx * TILE, tz * TILE, TILE, *city->profile); !bores.empty()) geo::borecut::mesh(db, bores, -1e9);   // (it hung in the tubes)
-        geo::holecut::mesh(db, geo::holecut::cutsIn(city->rules.holes, tx * TILE, tz * TILE, (tx + 1) * TILE, (tz + 1) * TILE), nullptr);
+        geo::holecut::mesh(db, holeCuts, nullptr);
         if (!db.indices.empty()) { Part p; p.name = "ground:distant:" + key; p.mat = "road:grass"; p.pri = PRI_DISTANT; p.d = pack(db, false); out.parts.push_back(std::move(p)); need(out, "roads/grass", "/public/roads/grass.png"); }
       }
       int gi = 0;

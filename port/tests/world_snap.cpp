@@ -1,5 +1,6 @@
 // world_snap — both cities as text, to prove that a refactor changed nothing (port/tools/world-snap.sh saves and compares).
 //   world_snap tiles CITY LIST [--quick]   the city's own tables, then every tile of LIST as the game's worker builds it
+//   world_snap holes CITY                  what lies in the holes of the ground (tests/snap/hole_lines.hpp)
 //   world_snap ride CITY [SECONDS]         the start of a hands-off ride, step by step: the simulations and the whole scene
 // One line a thing: "place name count hash". It is the game itself (all its objects but main.cpp), with ride_port.cpp compiled in here
 // to reach its worker: the driver below only says which tile is wanted and waits. No GPU, no window, a fixed date.
@@ -8,6 +9,7 @@
 #include "../engine/app/app.hpp"
 #include "../engine/src/render.hpp"
 #include "snap/city_lines.hpp"
+#include "snap/hole_lines.hpp"
 #include "snap/landmark_lines.hpp"
 #include "snap/scene_lines.hpp"
 #include "snap/tile_lines.hpp"
@@ -99,6 +101,64 @@ void cityLines(RidePort* r, const std::string& city) {
   L.print(stdout, "city");
 }
 
+/** this tile next, whatever was built before */
+void wantTile(Impl& m, const TKey& k) {
+  std::lock_guard<std::mutex> lk(m.mu);
+  m.focus = k;
+  m.wanted.assign(1, k);
+  m.dataWanted.clear();
+  m.claimed.erase(k);
+  m.pending.clear();
+  m.rideIn.clear();
+  m.lmIn.clear();
+}
+
+int holes(const std::string& city) {
+  RidePort* r = startGame(city, false);
+  Impl& m = *r->I;
+  std::mutex mu;
+  snap::InHole* now = nullptr;
+  m.onTile = [&](const TileOut& o) {
+    std::lock_guard<std::mutex> lk(mu);
+    if (now) now->tile(o);
+  };
+  waitFor("the city", [&] { return r->loaded.load(); });
+  if (!m.error.empty()) fail(m.error);
+  const auto before = m.ground.beforeMesh;
+  waitWorker(m, "the start");
+  m.ground.beforeMesh = [&, before](int id, gp::TileGround& g) {
+    {
+      std::lock_guard<std::mutex> lk(mu);
+      if (now) for (const gp::Part& p : g.parts) now->part("landmark:" + m.ground.lms[(size_t)id].name + ":", p);
+    }
+    if (before) before(id, g);
+  };
+  constexpr double WHOLE = 30000;
+  for (const auto& s : m.rideCity.rules.holes.in(-WHOLE, -WHOLE, WHOLE, WHOLE)) {
+    std::vector<TKey> tiles;
+    for (int a = (int)std::floor(s->x0 / m.TILE); a <= (int)std::floor(s->x1 / m.TILE); a++)
+      for (int b = (int)std::floor(s->z0 / m.TILE); b <= (int)std::floor(s->z1 / m.TILE); b++)
+        if (m.avail.count({a, b})) tiles.push_back({a, b});
+    const auto build = [&] { for (const TKey& k : tiles) wantTile(m, k), waitWorker(m, "a hole's tile"); };
+    build();  // (the first time only for the ground's heights: the worker is at rest when they are read)
+    double lo = 1e9, hi = -1e9, sum = 0;
+    const auto corners = geo::holecut::ringOf(*s, s->rings[0], .5);
+    for (const auto& c : corners) { const double y = m.buildCity.heightAt(c[0], c[1]); lo = std::min(lo, y); hi = std::max(hi, y); sum += y; }
+    snap::InHole h{*s, sum / corners.size()};
+    std::printf("hole at %.1f,%.1f: %.1f x %.1f m, floor %.2f, ground at its corners %.2f .. %.2f\n", s->x, s->z, s->x1 - s->x0, s->z1 - s->z0, s->a, lo, hi);
+    for (const TKey& k : tiles)
+      if (const geo::TileData* t = m.buildCity.tileAt(geo::tileKeyStr(k.first, k.second)))
+        for (const auto& q : t->courts) if (std::hypot(q.x - s->x, q.z - s->z) < 60) std::printf("  court %s at %.1f,%.1f heading %.2f, %.1f x %.1f\n", q.sport.c_str(), q.x, q.z, q.heading, q.len, q.wid);
+    { std::lock_guard<std::mutex> lk(mu); now = &h; }
+    build();
+    { std::lock_guard<std::mutex> lk(mu); now = nullptr; }
+    std::this_thread::sleep_for(std::chrono::seconds(3));  // (the grid's part is made on the meshing thread)
+    h.print();
+    if (m.trace) snap::gridLines(*m.trace, h);
+  }
+  return 0;
+}
+
 int tiles(const std::string& city, const std::string& list, bool quick) {
   std::vector<Stop> stops = readStops(list);
   if (quick && stops.size() > QUICK) stops.resize(QUICK);
@@ -139,16 +199,7 @@ int tiles(const std::string& city, const std::string& list, bool quick) {
       missing++;
       continue;
     }
-    {
-      std::lock_guard<std::mutex> lk(m.mu);
-      m.focus = k;
-      m.wanted.assign(1, k);
-      m.dataWanted.clear();
-      m.claimed.erase(k);
-      m.pending.clear();
-      m.rideIn.clear();
-      m.lmIn.clear();
-    }
+    wantTile(m, k);
     waitWorker(m, s.name);
     std::lock_guard<std::mutex> lk(mu);
     if (!built.count(key)) fail(s.name + " was not built");
@@ -227,6 +278,11 @@ int main(int argc, char** argv) {
   if (a.size() == 1 && a[0] == "ported") return snap::ported();
   if (a.size() == 1 && a[0] == "skyline") return snap::skyline();
   if (a.size() == 2 && a[0] == "builders") return snap::builders(a[1].c_str());
+  if (a.size() == 2 && a[0] == "holes") {
+    const int rc = holes(a[1]);
+    std::fflush(stdout);
+    std::_Exit(rc);
+  }
   if (a.size() < 2 || (a[0] == "tiles" && a.size() < 3)) fail("tiles CITY LIST [--quick] | ride CITY [SECONDS] | ported < NAMES | skyline < NAMES | builders NAMES");
   const int rc = a[0] == "tiles" ? tiles(a[1], a[2], a.size() > 3 && a[3] == "--quick") : ride(a[1], a.size() > 2 ? std::atoi(a[2].c_str()) : 10);
   std::fflush(stdout);
