@@ -18,6 +18,7 @@ EXCUSED = [   # file, pattern on the line, reason
     ('engine/app/app.cpp', r'"cite-mini"|settings::get\("city", "paris-centre"\)', 'the city that opens when none was ever chosen'),
     ('godot/src/landmarks_port.cpp', r'landmarks/|ts::|[Pp]aris\w*|sf_\w+|goldenGate', 'the table of landmark builders: one line for each single building'),
     ('godot/src/eiffel_night_port.h', r'LAT = ', 'the lights of one single tower, behind its own module name'),
+    ('geo/sim/bridge_cars.hpp', r'sf_bridges::', 'asks one landmark for the height of its deck'),
 ]
 INCLUDE = re.compile(r'^\s*#\s*include')
 ID = r'(?:\w+(?:\.|->))*(?:regionId|cityId|region_?|city)(?:\["id"\])?(?:\.s|\.id)?'

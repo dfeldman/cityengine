@@ -1,6 +1,6 @@
 // sf/golden-gate.ts — goldenGateBridgeNear and goldenGateBridge (line-by-line). `// golden-gate.ts:N` tags.
 // The shared beam (golden-gate.ts:60) is gg::beam in golden_gate.hpp. The GG_* constants and goldenGateDeckY are
-// src/city/sf/bridges.ts's: downtown_bridges.hpp.
+// src/city/sf/bridges.ts's: sf_bridges.hpp.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -23,14 +23,14 @@ namespace goldengate {  // golden-gate.ts module scope
 using gg::beam;  // golden-gate.ts:60 the shared strut-beam
 
 // golden-gate.ts:25 the imports from src/city/sf/bridges.ts (GG_MAIN as MAIN, GG_SIDE as SIDE, GG_DECK_HALF as DECK_HALF, goldenGateDeckY)
-constexpr double MAIN = downtown_bridges::GG_MAIN;
-constexpr double SIDE = downtown_bridges::GG_SIDE;
-constexpr double DECK_HALF = downtown_bridges::GG_DECK_HALF;
-constexpr double GG_SOUTH_ANCHORAGE = downtown_bridges::GG_SOUTH_ANCHORAGE;
-constexpr double GG_FORT_POINT_ARCH = downtown_bridges::GG_FORT_POINT_ARCH;
-constexpr double GG_SOUTH_END = downtown_bridges::GG_SOUTH_END;
-constexpr double GG_NORTH_END = downtown_bridges::GG_NORTH_END;
-using downtown_bridges::goldenGateDeckY;
+constexpr double MAIN = sf_bridges::GG_MAIN;
+constexpr double SIDE = sf_bridges::GG_SIDE;
+constexpr double DECK_HALF = sf_bridges::GG_DECK_HALF;
+constexpr double GG_SOUTH_ANCHORAGE = sf_bridges::GG_SOUTH_ANCHORAGE;
+constexpr double GG_FORT_POINT_ARCH = sf_bridges::GG_FORT_POINT_ARCH;
+constexpr double GG_SOUTH_END = sf_bridges::GG_SOUTH_END;
+constexpr double GG_NORTH_END = sf_bridges::GG_NORTH_END;
+using sf_bridges::goldenGateDeckY;
 
 // golden-gate.ts:29 (F = 0, the tag every member here is drawn with)
 constexpr double F = 0;
