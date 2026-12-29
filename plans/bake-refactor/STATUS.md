@@ -24,6 +24,12 @@ Kept up to date after every commit of weight. The plan: PLAN.md. How the old bak
 - Seen on the sheets, wrong in old and new alike: Luís de Camões is in shreds; Ronsard has a loose shard at its foot.
 - Shop interiors, as rendered, stay made assets.
 
+## A checkout with code only (owner, 29 December 2026)
+After the binaries 198 MB are left, half of them old working data. To move into assetmgr as archives, tagged `not-in-game`, in a commit of their own after the binaries:
+- `data/appearance/dataset` (46 MB) and `plans/restyle` (21 MB): answers of AI models about photographs, October and November; read only by the scripts that made them.
+- To check first, as the old browser game reads them: `public/appearance` (8.5 MB). It goes with that game.
+- Stay: code (about 70 MB with third-party code), landmark and city data, indexes (8 MB), expected results of tests (4 MB), notes (7 MB).
+
 ## With the runtime session
 Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.json; foot-low.json moves to post/places at the switch (tell it the commit); `port/tools/upper` is deleted by us then. foot-low, checked: no row was ever corrected by hand; San Francisco takes the new table (the test is no worse); Paris keeps the old one until `RISE` in `port/tests/foot_low_make.cpp` lets a group of 11 ways pass that would rise 0.31 m (limit 0.30).
 
