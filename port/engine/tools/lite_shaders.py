@@ -264,6 +264,10 @@ def main():
         if ms[k] <= STAY_MS: s['lite'] = ms[k]
         s['key'] = s.pop('key')   # (key stays last: render.cpp looks for it from the end)
         if '--say' in sys.argv: print(k, len(by[k]['fs']), len(l), ' '.join(big)[:150])
+    once = {}   # each text once: a later shader with the same says whose it is (engine/src/shaders.inl textOf)
+    for s in first:
+        for st in ('vs', 'fs'):
+            t = s[st]; s[st] = '=' + once[t] if t in once else t; once.setdefault(t, s['key'])
     json.dump(dict(frame=d['frame'], shaders=first), open(O.get('out', D + 'glsl300es-first.json'), 'w')); json.dump(d, open(O.get('rest', D + 'glsl300es-rest.json'), 'w'))
     PARTS = O.get('rest', D + 'glsl300es-rest.json')[:-5] + '/'; os.makedirs(PARTS, exist_ok=True)   # the same in 256 parts by the key's first two letters: a phone takes one part, not 125 MB (render.cpp partOf)
     for x in range(256): json.dump(dict(frame=d['frame'], shaders=[s for s in d['shaders'] if s['key'][:2] == '%02x' % x]), open(PARTS + '%02x.json' % x, 'w'))
