@@ -1,0 +1,6 @@
+{
+  "rules": [
+    {"name": "champs-elysees", "lamp": "crowned mast", "streets": ["Avenue des Champs-Élysées"], "ring": [[48.865, 2.294], [48.8745, 2.311]], "pitch": 30, "stand": "kerb", "inset": 3.0, "paired": true},
+    {"name": "marechaux", "lamp": "boulevard mast", "streets": ["Boulevard Lefebvre", "Boulevard Brune", "Boulevard Jourdan", "Boulevard Kellermann", "Boulevard Masséna", "Boulevard Poniatowski", "Boulevard Soult", "Boulevard Davout", "Boulevard Mortier", "Boulevard Sérurier", "Boulevard Macdonald", "Boulevard Ney", "Boulevard Bessières", "Boulevard Berthier", "Boulevard Gouvion-Saint-Cyr", "Boulevard Lannes", "Boulevard Victor"], "ring": [[48.815, 2.25], [48.905, 2.42]], "pitch": 28, "stand": "kerb"}
+  ]
+}

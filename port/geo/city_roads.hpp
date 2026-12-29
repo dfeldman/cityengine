@@ -131,12 +131,12 @@ inline std::vector<KerbBay> kerbBays(City& c, const PackedEdge& e) {
   if (slot) return *std::static_pointer_cast<std::vector<KerbBay>>(slot);
   slot = std::make_shared<std::vector<KerbBay>>();
   auto& out = *std::static_pointer_cast<std::vector<KerbBay>>(slot);
-  const bool downtown = c.profile->traits.downtownGrid; const int sfBays = downtown && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;   // (port) San Francisco: town.hpp
-  if ((c.profile->roads.paint != "fr" && !sfBays) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
+  const bool downtown = c.profile->traits.downtownGrid; const int bayEdges = downtown && !e.foot && !e.bridge && !e.park && !e.tunnel ? town::bays(e.width, e.walk, e.oneway, e.kind, e.name ? *e.name : "", e.busSide, e.paint, c.profile->traffic.side) : 0;   // (port) San Francisco: town.hpp
+  if ((c.profile->roads.paint != "fr" && !bayEdges) || e.foot || e.bridge || e.park || e.walk < 0.5) return out;
   static const std::set<std::string> KINDS{"residential", "tertiary", "secondary", "primary", "unclassified", "living_street"};
   if (!KINDS.count(e.kind)) return out;
   std::vector<double> sides = e.oneway ? (e.width >= 5.6 ? std::vector<double>{1} : std::vector<double>{}) : e.width >= 11.6 ? std::vector<double>{-1, 1} : std::vector<double>{};
-  if (downtown) { sides.clear(); if (sfBays & 1) sides.push_back(-1); if (sfBays & 2) sides.push_back(1); }
+  if (downtown) { sides.clear(); if (bayEdges & 1) sides.push_back(-1); if (bayEdges & 2) sides.push_back(1); }
   if (sides.empty()) return out;
   const auto pts = slice(pts2(e.points), c.cutback(e.a) + 6, c.cutback(e.b) + 6);
   if (pts.size() < 2) return out;

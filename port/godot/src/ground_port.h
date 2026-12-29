@@ -8,6 +8,7 @@
 // "occluder" copies exist only to undo that clear, so they are dropped here.
 // The base grass ground is road-material.ts GRASS_GROUND, the areas' lawns facade-material.ts GRASS_AREAS, at gq::cfg().grass (grass-glsl.ts GRASS_DETAIL). TODO(city.ts): litter off (tier).
 #pragma once
+#include "places/square_benches.hpp"
 #include "../../geo/lm_level.hpp"
 #include "water_kind.h"
 #include "tune.hpp"
@@ -57,7 +58,7 @@
 #include "layers_port.h"
 #include "extras_port.h"
 #include "arcades_port.h"
-#include "../../geo/gallery_rows.hpp"
+#include "../../geo/landmarks/paris_gallery_rows.hpp"
 #include "letters_port.h"
 #include "goods_port.h"
 #include "houses_port.h"
@@ -216,11 +217,11 @@ struct TileGround {
 /** the street and park furniture noted by the builders (furniture_port.h): a part for each kind */
 inline void addFurniture(TileGround& out, const std::string& name, std::vector<geo::fine::Mark> marks, geo::City* city = nullptr) {
   geo::cafeGuests(marks, [&](double x, double y, double z, double yaw, double tx, double ty, double tz) { out.seats.push_back({x, y, z, yaw, tx, ty, tz}); });
-  for (auto& q : marks) if (q.kind == geo::fine::SF_BIN) { const double h = q.x * 3.1 + q.z * 7.7; if (geo::fine::pick(h, 100) < 45) { q.kind = geo::fine::BIG_BELLY; static const geo::fine::Tint T[4] = {{.07, .17, .11}, {.055, .06, .065}, {.06, .15, .30}, {.19, .20, .20}}; q.a = T[geo::fine::pick(h + 5.3, 4)]; } }   // two sorts of bin on San Francisco's kerbs
+  for (auto& q : marks) if (q.kind == geo::fine::DOWNTOWN_BIN) { const double h = q.x * 3.1 + q.z * 7.7; if (geo::fine::pick(h, 100) < 45) { q.kind = geo::fine::BIG_BELLY; static const geo::fine::Tint T[4] = {{.07, .17, .11}, {.055, .06, .065}, {.06, .15, .30}, {.19, .20, .20}}; q.a = T[geo::fine::pick(h + 5.3, 4)]; } }   // two sorts of bin on San Francisco's kerbs
   geo::walkPosts(marks, [&](double x, double z, double r) { out.posts.push_back({(float)x, (float)z, (float)r}); });   // people walk round them (walk_posts.hpp)
   static const bool log = std::getenv("GP_FURNLOG") != nullptr; if (log) for (const auto& q : marks) std::fprintf(stderr, "FURN %d %.2f %.2f %.2f %.3f %s\n", q.kind, q.x, q.y, q.z, q.yaw, name.c_str());
   const auto make = [&](int kind, Ref<ArrayMesh> mesh, Ref<MultiMesh> mm, int64_t nv, int64_t nt) { Part p; p.name = "furniture:" + name + ":" + std::to_string(kind) + (kind == furn::PLAN ? "-" + std::to_string(out.parts.size()) : std::string()); p.mat = "furniture"; p.tag = "solid"; p.pri = kind; p.mesh = mesh; p.mm = mm; p.nv = nv; p.nt = nt; p.ninst = mm->get_instance_count(); out.parts.push_back(std::move(p)); };
-  { using namespace geo::fine; for (auto& q : marks) if (q.kind == SF_BIN || q.kind == USPS_BOX || q.kind == POSTE_BOX) { const double h = q.x * 5.3 + q.z * 2.9; const double t = .92 + .04 * pick(h + 2.1, 5); static const Tint G[3] = {{.085, .235, .145}, {.07, .20, .13}, {.055, .06, .062}}; const Tint c = q.kind == SF_BIN ? G[pick(h, 3)] : q.kind == USPS_BOX ? Tint{.055, .135, .36} : Tint{.94, .73, .05}; q.a = {c[0] * t, c[1] * t, c[2] * t}; } }   // (their paint takes stickers: STUCK)
+  { using namespace geo::fine; for (auto& q : marks) if (q.kind == DOWNTOWN_BIN || q.kind == USPS_BOX || q.kind == POSTE_BOX) { const double h = q.x * 5.3 + q.z * 2.9; const double t = .92 + .04 * pick(h + 2.1, 5); static const Tint G[3] = {{.085, .235, .145}, {.07, .20, .13}, {.055, .06, .062}}; const Tint c = q.kind == DOWNTOWN_BIN ? G[pick(h, 3)] : q.kind == USPS_BOX ? Tint{.055, .135, .36} : Tint{.94, .73, .05}; q.a = {c[0] * t, c[1] * t, c[2] * t}; } }   // (their paint takes stickers: STUCK)
   furn::parts(marks, make);
   if (city) for (const auto& q : marks) if (!geo::map_board::panesOf(q.kind).empty()) furn::plan(geo::map_board::build({q}, *city), q.x, q.z, make);   // the plan of the quarter on it
 }
@@ -395,7 +396,7 @@ struct GroundBuilder {
   std::unique_ptr<geo::City> city;
   geo::beachsurf::IndexShore seaShore;  // SEA_PORT_SINK: the sea rings + level (city.ts:1583 wetAt drops the occluder inside them)
   std::string root;
-  bool paris = false;
+  bool haussmann = false;
   double TILE = 200;
   std::set<std::string> sent;
   std::vector<LM> lms;
@@ -432,11 +433,11 @@ struct GroundBuilder {
     geo::BASE_SUB_ERR_ON = true;  // port-only: the base plane cut finer under a shallow dip (city_ground.hpp BASE_SUB_ERR; the TS clears depth instead)
     if (std::getenv("GP_NOINST")) instCfg.on = false;
     if (const char* mi = std::getenv("GP_MININST")) instCfg.minInst = std::max(2, std::atoi(mi));
-    try { geo::loadSquareBenches(geo::cityReadFile(root + "/src/render/paris/square-benches.json")); } catch (const std::exception& e) { UtilityFunctions::printerr(String("square benches: ") + e.what()); }
+    geo::loadSquareBenches(cd.profile->places<geo::places::SquareBenches>().lists);
     const std::string dir = root + "/public/cities/" + cd.city + "/v3/";
     city.reset(new geo::City(cd.index, cd.profile, dir)); geo::loadDryGround(*city, cd.index);
     seaShore = geo::beachsurf::indexShore(cd.index);
-    paris = city->profile->traits.haussmann;   // only for landmarks: a builder's name that two cities use
+    haussmann = city->profile->traits.haussmann;   // only for landmarks: a builder's name that two cities use
     // the City starts empty: the tiles stream in through addTile (game.ts:864 city.ingest as each full tile arrives)
     covers.reset(new geo::covers::Covers(city.get()));  // game.ts:1227 landmarks.onCover = city.coverRaised; the City's hooks read it (empty = no landmark covers)
     { geo::covers::Covers* cv = covers.get();
@@ -639,7 +640,7 @@ struct GroundBuilder {
   static double ringArea(const std::vector<geo::XZ>& r) { double a = 0; for (size_t i = 0; i < r.size(); i++) { const auto& p = r[i]; const auto& q = r[(i + 1) % r.size()]; a += p.x * q.z - q.x * p.z; } return std::fabs(a) / 2; }
   static std::vector<geo::XZ> xzOf(const geo::Flat& f) { std::vector<geo::XZ> o; for (size_t i = 0; i + 1 < f.size(); i += 2) o.push_back({f[i], f[i + 1]}); return o; }
   void resolve(const geo::Json& j, int ord = 0) {
-    LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s; I.paris = paris;
+    LM m; m.name = j["name"].s; lmk::Input& I = m.in; I.proc = j["procedural"].s; I.haussmann = haussmann;
     if (j.has("stone") && j["stone"].type == geo::Json::Bool) m.stone = j["stone"].b;
     if (j.has("front") && j["front"].type == geo::Json::Num) { I.hasFront = true; I.front = j["front"].n; }  // 'street' (the frontage lookup) is not ported: fitted to the footprint instead
     if (j.has("exactFront") && j["exactFront"].b) I.exactFront = true;
@@ -913,7 +914,6 @@ struct GroundBuilder {
       geo::INSTANCES.erase(&F.furniture);  // a stale table from an earlier tile that had this builder's address
       std::string furnErr;
       geo::LAMP_NIGHT = lamps::wanted(); geo::LAMP_PLACES = true; geo::wires::WIRES_ON = true; geo::sports::SEE_NETS = true;  // facade-material.ts NIGHT as lamp-glow.ts reads it (0: day, or GP_NOLAMPS=1)
-      geo::bankmend::LOW = !gq::cfg().litter;      // bank_mend.hpp
       geo::GRASS_DETAIL = gq::cfg().grass;  // grass-glsl.ts getGrassDetail: 0 lays no grass codes in the areas' colour alpha (city.ts:381 grassKind)
       std::vector<geo::fine::Mark> fineOnes; geo::fine::Collect fineOn(furn::on());   // furniture_port.h
       geo::TileBuild T = geo::buildTileFull(*city, key, F, &furnErr);
@@ -933,7 +933,7 @@ struct GroundBuilder {
         affiches::furniture(affichePage, geo::affichesOf(F.furniture), ground, am); geo::AFFICHES.erase(&F.furniture);
         if (const geo::TileData* td = afficheCd->tileAt(key)) for (const geo::PackedFurniture& f : td->furniture) if (f.kind == "column") affiches::column(affichePage, f.x, f.z, ground, am);
         for (const bool lit : {true, false}) if (const geo::MeshBuilder& mb = lit ? am.lit : am.paper; !mb.indices.empty()) { Part ap; ap.name = std::string("affiches:") + key; ap.mat = lit ? "affiche:lit" : "affiche:paper"; ap.d = pack(mb, false); out.parts.push_back(std::move(ap)); }
-        if (!am.kiosk.indices.empty()) { Part kp; kp.name = "kiosk:" + key; kp.mat = "affiche:kiosk"; kp.d = pack(am.kiosk, false); out.parts.push_back(std::move(kp)); need(out, "kiosk", std::string("/public/affiches/kiosk") + (am.sf ? "-sf" : "") + (gq::cfg().mobile || !gq::cfg().litter ? "-lo.webp" : ".webp"), true); }   // (LOW, phones, the web: the small page)
+        if (!am.kiosk.indices.empty()) { Part kp; kp.name = "kiosk:" + key; kp.mat = "affiche:kiosk"; kp.d = pack(am.kiosk, false); out.parts.push_back(std::move(kp)); need(out, "kiosk", std::string("/public/affiches/kiosk") + (am.round ? "-round" : "") + (gq::cfg().mobile || !gq::cfg().litter ? "-lo.webp" : ".webp"), true); }   // (LOW, phones, the web: the small page)
         if (am.faces) { need(out, "affiches", "/public/affiches/" + afficheSet + ".webp", true); afficheFaces += am.faces; }
       }
       if (!furnErr.empty()) out.error += " furniture " + key + ": " + furnErr;

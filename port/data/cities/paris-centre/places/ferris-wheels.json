@@ -1,0 +1,5 @@
+{
+  "wheels": [
+    {"id": "roue", "name": "Grande Roue de Paris", "at": [48.86568, 2.3227], "heading": 270, "hub": 31, "rim": 25, "count": 42, "turn": 180, "cabins": "traditional", "legs": true}
+  ]
+}

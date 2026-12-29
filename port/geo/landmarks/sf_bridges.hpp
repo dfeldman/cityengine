@@ -10,7 +10,7 @@
 #include "../jsnum.hpp"
 
 namespace geo {
-namespace sf_bridges {
+namespace downtown_bridges {
 
 // bridges.ts:13-15
 constexpr double GG_MAIN = 1280;
@@ -130,5 +130,5 @@ inline const std::vector<BayWay> BAY_BIKEWAY = {
     {"Bay Bridge Bikeway", bridges_ts::level(upperLanding, {-3.5, bridges_ts::HELIX_Z}, UPPER_Y)},
 };
 
-}  // namespace sf_bridges
+}  // namespace downtown_bridges
 }  // namespace geo

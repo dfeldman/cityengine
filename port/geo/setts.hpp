@@ -3,13 +3,14 @@
 #pragma once
 #include "city_state.hpp"
 #include "city_helpers.hpp"
+#include "places/old_setts.hpp"
 #include "places/setts.hpp"
 
 namespace geo {
 namespace setts {
 TUNE(bool, ON, true);
 TUNE(double, QUARTER, 170);      // m: streets this near each other have the same kind
-TUNE(double, OLD_SHARE, 0.34);   // the share of Paris quarters with old, bigger setts
+TUNE(double, OLD_SHARE, 0.34);   // the share of quarters with old, bigger setts
 TUNE(double, ARC_SHARE, 0.70);   // of the squares guessed to be setts, those in arcs; the rest slantwise
 inline double code(int k) { return 0.46 + 0.004 * k; }
 inline bool laid(const City& c) { return c.profile->surface.setts; }
@@ -18,9 +19,12 @@ inline int street(const City& c, double x, double z) {
   if (!laid(c)) return 5;
   if (c.proj) {
     const LatLon p = c.proj->toLatLon({x, z});
-    if (p.lon < 2.16) return 1;                                                                              // Versailles
-    const double mx = (p.lon - 2.3405) * 73250, mz = (p.lat - 48.8868) * 111320; if (mx * mx / (520.0 * 520.0) + mz * mz / (330.0 * 330.0) < 1) return 1;   // the hill of Montmartre
-    const double ux = (p.lon - 2.3495) * 73250, uz = (p.lat - 48.8425) * 111320; if (ux * ux + uz * uz < 330.0 * 330.0) return 1;                          // Mouffetard, Contrescarpe
+    const auto& old = c.profile->places<places::OldSetts>();
+    if (p.lon < old.westOf) return 1;
+    for (const auto& o : old.ovals) {
+      const double mx = (p.lon - o.at.lon) * 73250, mz = (p.lat - o.at.lat) * 111320;   // m a degree at 48.9 north
+      if (mx * mx / (o.wide * o.wide) + mz * mz / (o.deep * o.deep) < 1) return 1;
+    }
   }
   const double i = std::floor(x / QUARTER), j = std::floor(z / QUARTER), s = std::sin(i * 12.9898 + j * 78.233) * 43758.5453; return s - std::floor(s) < OLD_SHARE ? 1 : 0;
 }

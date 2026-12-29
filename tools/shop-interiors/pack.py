@@ -4,12 +4,12 @@
 import json, os, subprocess, sys
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); REPO = os.path.normpath(HERE + '/../..'); OUT = f'{REPO}/public/shop-interiors'; D = sys.argv[1]; Q = next((a[4:] for a in sys.argv if a.startswith('--q=')), '84'); QM = '80'
-COLS, ACOLS, NAMES = 12, 8, ('paris', 'sf')
+COLS, ACOLS, NAMES = 12, 8, ('french', 'american')
 os.makedirs(OUT, exist_ok=True); runs = {}; phone = {}; size = None
 FRESH = {'living': 2, 'desks': 1, 'lobby': 1, 'mall': 1, 'kitchen': 1, 'bedroom': 1}   # a phone has PER rooms of a kind at most (some take no more than 256 layers): this one and the last
 PER = 2
 NOPHONE = {'hotelbar', 'cocktail', 'dive', 'sportsbar', 'winebar', 'dimsum', 'sushi', 'whitecloth', 'inn', 'mhotel', 'tower', 'musehall'}   # kinds a phone goes without (its cap on memory): geo/shop_interiors.hpp insteadOf() names what stands in
-NOPHONE_ROOM = {('sf', 'gallery2'), ('sf', 'gallery3'), ('sf', 'hotel1')}
+NOPHONE_ROOM = {('american', 'gallery2'), ('american', 'gallery3'), ('american', 'hotel1')}
 def webp(im, name, *how):
     t = f'{D}/_sheet.png'; im.save(t, compress_level=1); subprocess.run(['cwebp', '-quiet', '-mt', *how, t, '-o', f'{OUT}/{name}.webp'], check=True); os.remove(t); print(f'{name}.webp {im.width} x {im.height}, {os.path.getsize(f"{OUT}/{name}.webp") / 1e6:.2f} MB')
 for city in NAMES:
@@ -49,11 +49,11 @@ inline bool phoneSheet = false;   // set before anything asks for a room (shop_i
 struct RoomRun {{ const char* kind; int first, count; }};
 /** city 0 Paris, 1 San Francisco */
 inline const std::vector<RoomRun>& roomRuns(int city) {{
-  static const std::vector<RoomRun> paris{{{run('paris')}}};
-  static const std::vector<RoomRun> sf{{{run('sf')}}};
-  static const std::vector<RoomRun> parisM{{{run('paris', phone)}}};
-  static const std::vector<RoomRun> sfM{{{run('sf', phone)}}};
-  return phoneSheet ? (city ? sfM : parisM) : city ? sf : paris;
+  static const std::vector<RoomRun> frenchSet{{{run('french')}}};
+  static const std::vector<RoomRun> americanSet{{{run('american')}}};
+  static const std::vector<RoomRun> frenchM{{{run('french', phone)}}};
+  static const std::vector<RoomRun> americanM{{{run('american', phone)}}};
+  return phoneSheet ? (city ? americanM : frenchM) : city ? americanSet : frenchSet;
 }}
 inline int roomCount(int city) {{ const auto& r = roomRuns(city); return r.back().first + r.back().count; }}
 /** first room and count of a kind; count 0: the city has none */

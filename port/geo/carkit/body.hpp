@@ -35,7 +35,7 @@ struct CarLayout {
 // body.ts:57  colours
 constexpr Rgb DARK{0.13, 0.13, 0.14}, TRIM{0.18, 0.18, 0.19}, BED{0.2, 0.2, 0.21}, PLATE{0.92, 0.92, 0.88}, HEAD{0.93, 0.93, 0.88},
     TAIL{0.55, 0.06, 0.06}, AMBER{0.9, 0.5, 0.08}, REVERSE{0.85, 0.85, 0.85}, SIGN{0.95, 0.9, 0.7}, STRIPE{0.85, 0.12, 0.1},
-    SIGN_WHITE{1.0, 0.97, 0.88}, INK{0.05, 0.05, 0.05}, PARIS_BLUE{0.08, 0.2, 0.62}, FR_BLUE{0.05, 0.16, 0.55}, FR_RED{0.85, 0.08, 0.1},
+    SIGN_WHITE{1.0, 0.97, 0.88}, INK{0.05, 0.05, 0.05}, TAXI_BLUE{0.08, 0.2, 0.62}, FR_BLUE{0.05, 0.16, 0.55}, FR_RED{0.85, 0.08, 0.1},
     GOLD{0.95, 0.75, 0.2}, CHROME{0.75, 0.77, 0.8};
 // body.ts:75  bus door width, roof pod heights (metres)
 struct BusT { double door, acH, podH; };
@@ -52,7 +52,7 @@ struct GlasshouseT {
 };
 constexpr GlasshouseT GLASSHOUSE{0.06, 0.03, 0.38, 0.14, 0.06, 0.3, 0.075, 0.16, 0.3, 0.15, 0.42, 0.12, 0.14, 0.16, 0.012, 0.004};
 // body.ts:114  Taxi signs and checker band, metres
-struct TaxiT { double signW, signH, signD, letterFill, checkerH, parisW, parisH, parisD; };
+struct TaxiT { double signW, signH, signD, letterFill, checkerH, darkW, darkH, darkD; };
 constexpr TaxiT TAXI_DIM{0.66, 0.17, 0.26, 0.62, 0.12, 0.52, 0.13, 0.2};
 
 struct Knot { double z, y; };  // body.ts:117 type Knot = [z, y]
@@ -612,14 +612,14 @@ inline BuildResult buildBody(const CarSpec& input) {
     letters("TAXI", H + 0.025 + signH * 0.12, signH * 0.76, roofMid, signD / 2, INK, signW * 0.9);
     top = H + 0.025 + signH;
     checkerBand();
-  } else if (s.livery == "taxi-paris") {
+  } else if (s.livery == "taxi-dark") {
     // the white TAXI PARISIEN lightbox, blue letters, and the green "for hire" lamp below its face
-    const double parisW = TAXI_DIM.parisW, parisH = TAXI_DIM.parisH, parisD = TAXI_DIM.parisD;
-    box(-parisW / 2, parisW / 2, H - 0.01, H + parisH, roofMid - parisD / 2, roofMid + parisD / 2, Role::SIGN, SIGN_WHITE, 0.025);
-    letters("TAXI PARISIEN", H + parisH * 0.28, parisH * 0.64, roofMid, parisD / 2, PARIS_BLUE, parisW * 0.92);
-    for (double f : {1.0, -1.0}) box(-parisW * 0.3, parisW * 0.3, H + 0.005, H + parisH * 0.22,
-                                     roofMid + f * parisD / 2 - (f > 0 ? 0.005 : 0.012), roofMid + f * parisD / 2 + (f > 0 ? 0.012 : 0.005), Role::TAXI_LAMP, Rgb{0.1, 0.5, 0.2});
-    top = H + parisH;
+    const double darkW = TAXI_DIM.darkW, darkH = TAXI_DIM.darkH, darkD = TAXI_DIM.darkD;
+    box(-darkW / 2, darkW / 2, H - 0.01, H + darkH, roofMid - darkD / 2, roofMid + darkD / 2, Role::SIGN, SIGN_WHITE, 0.025);
+    letters("TAXI PARISIEN", H + darkH * 0.28, darkH * 0.64, roofMid, darkD / 2, TAXI_BLUE, darkW * 0.92);
+    for (double f : {1.0, -1.0}) box(-darkW * 0.3, darkW * 0.3, H + 0.005, H + darkH * 0.22,
+                                     roofMid + f * darkD / 2 - (f > 0 ? 0.005 : 0.012), roofMid + f * darkD / 2 + (f > 0 ? 0.012 : 0.005), Role::TAXI_LAMP, Rgb{0.1, 0.5, 0.2});
+    top = H + darkH;
   } else if (s.livery == "police" || s.livery == "police-fr") {
     const bool fr = s.livery == "police-fr";
     const double z0 = ws1 - jsMin(0.45, (ws1 - re) * 0.35);

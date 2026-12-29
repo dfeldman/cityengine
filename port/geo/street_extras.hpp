@@ -1,5 +1,5 @@
 // street_extras.hpp — the small modules the street furniture's J6/J7 sections draw with, complete:
-//   sf/furniture.ts (bartEntrance, sfTrashCan, chainBollard, streetBanners), street-clock.ts (streetClockPost), clockFace (landmarks/parts.ts:1597),
+//   sf/furniture.ts (bartEntrance, downtownTrashCan, chainBollard, streetBanners), street-clock.ts (streetClockPost), clockFace (landmarks/parts.ts:1597),
 //   station-panels.ts (entrance panels, tram shelters), market-stalls.ts, paris/street.ts, wild-posting.ts.
 // Line-by-line, tagged `// file.ts:N`. Models handed to placeModel bare are `inline const Model <name>M`; the ones the TS builds as a fresh
 // closure per call (marketStall(seed), glassBell(seed), ...) are `std::function`s the caller places with placeClosure (the memo never hits).
@@ -10,7 +10,7 @@
 #include <functional>
 #include <set>
 #include "models.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "us_furniture.hpp"
 #include "stand_in_statue.hpp"
 #include "js_trig.hpp"
@@ -58,8 +58,8 @@ inline void bartEntrance(MeshBuilder& out) {  // sf/furniture.ts:23
   box(out, px, 2.95, pz, 0.3, 0.12, 0.3, MUNI_RED, EMIT);
   box(out, px, 3.55, pz + 0.31, 0.18, 0.1, 0.005, {0.96, 0.96, 0.96}, EMIT);
 }
-inline void sfTrashCan(MeshBuilder& out) {  // sf/furniture.ts:79
-  if (fine::mark(out, fine::SF_BIN)) return;   // (port) furniture_fine.hpp
+inline void downtownTrashCan(MeshBuilder& out) {  // sf/furniture.ts:79
+  if (fine::mark(out, fine::DOWNTOWN_BIN)) return;   // (port) furniture_fine.hpp
   const Rgb green{0.1, 0.27, 0.17};
   box(out, 0, 0.5, 0, 0.3, 0.5, 0.3, green, surfaceTag("metal"));
   box(out, 0, 1.04, 0, 0.32, 0.05, 0.32, green, FIXED);
@@ -85,7 +85,7 @@ inline void streetBanners(MeshBuilder& out, double seed = 0) {  // sf/furniture.
   }
 }
 inline const Model bartEntranceM{"bartEntrance", [](MeshBuilder& o) { bartEntrance(o); }, false, {}};
-inline const Model sfTrashCanM{"sfTrashCan", [](MeshBuilder& o) { sfTrashCan(o); }, false, {}};
+inline const Model downtownTrashCanM{"sfTrashCan", [](MeshBuilder& o) { downtownTrashCan(o); }, false, {}};
 inline const Model chainBollardM{"chainBollard", [](MeshBuilder& o) { chainBollard(o); }, false, {}};
 
 // ---------------------------------------------------------------- street-clock.ts, landmarks/parts.ts clockFace
@@ -137,7 +137,7 @@ inline void streetClockFace(MeshBuilder& out, double x, double y, double z, doub
 // ---------------------------------------------------------------- station-panels.ts
 namespace sp {
 TUNE(double, EVERY, 2);                                   // :20
-TUNE(double, HW, 0.6); TUNE(double, HH, 0.88); TUNE(double, Y, 1.5); TUNE(double, BORDER, 0.06); TUNE(double, DEPTH, 0.07); TUNE(double, PARIS_Z, -2.45); TUNE(double, BART_Z, -7.0);  // :22
+TUNE(double, HW, 0.6); TUNE(double, HH, 0.88); TUNE(double, Y, 1.5); TUNE(double, BORDER, 0.06); TUNE(double, DEPTH, 0.07); TUNE(double, BOULEVARD_Z, -2.45); TUNE(double, BART_Z, -7.0);  // :22
 TUNE(bool, TRAM_ON, true);                                                    // TRAM_SHELTER (:66)
 TUNE(double, REACH, 9); TUNE(double, PARALLEL, 0.9); TUNE(double, CLEAR, 2.4); TUNE(double, FAR, 9); TUNE(double, STEP, 0.5); TUNE(double, HALF, 1.9); TUNE(double, KERB, 0.3); TUNE(double, TRACK, 2.0); TUNE(double, APART, 10);
 inline void stationPanel(MeshBuilder& out, double x, double z, const Rgb& frame, bool mapBack, double seed) {  // :32
@@ -153,11 +153,11 @@ inline void stationPanel(MeshBuilder& out, double x, double z, const Rgb& frame,
   box(out, x + hw * 0.15, y, z + d + 0.013, 0.03, 0.03, 0.002, {0.85, 0.15, 0.1}, FIXED);
 }
 }  // namespace sp
-inline void parisEntrancePanel(MeshBuilder& out) { parisEntrance(out); sp::stationPanel(out, 0, sp::PARIS_Z, {0.22, 0.27, 0.26}, true, 11); }  // :46
+inline void boulevardEntrancePanel(MeshBuilder& out) { boulevardEntrance(out); sp::stationPanel(out, 0, sp::BOULEVARD_Z, {0.22, 0.27, 0.26}, true, 11); }  // :46
 inline void bartEntrancePanel(MeshBuilder& out) { bartEntrance(out); sp::stationPanel(out, 0, sp::BART_Z, {0.3, 0.31, 0.33}, false, 23); }    // :52
-inline const Model parisEntrancePanelM{"parisEntrancePanel", [](MeshBuilder& o) { parisEntrancePanel(o); }, false, {}};
+inline const Model boulevardEntrancePanelM{"parisEntrancePanel", [](MeshBuilder& o) { boulevardEntrancePanel(o); }, false, {}};
 inline const Model bartEntrancePanelM{"bartEntrancePanel", [](MeshBuilder& o) { bartEntrancePanel(o); }, false, {}};
-inline const Model sfTramShelterM{"sfTramShelter", [](MeshBuilder& o) { busShelter(o, 0); }, false, {}};  // :80
+inline const Model downtownTramShelterM{"sfTramShelter", [](MeshBuilder& o) { busShelter(o, 0); }, false, {}};  // :80
 // :58
 inline bool hasStationPanel(double x, double z, double every) {
   return std::fmod((double)((uint32_t)(imul((double)toInt32(jsRound(x * 10)), 73856093) ^ imul((double)toInt32(jsRound(z * 10)), 19349663))), every) == 0;
@@ -367,7 +367,7 @@ inline std::function<void(MeshBuilder&)> marketStall(double seed, Style style) {
 
 // ---------------------------------------------------------------- paris/street.ts
 namespace ps {
-inline const std::set<std::string> PARIS_STREET = {"litter", "recycling", "sanisette", "statue", "bust", "sculpture", "market", "crepes", "glaces", "souvenirs", "painter"};
+inline const std::set<std::string> BOULEVARD_STREET = {"litter", "recycling", "sanisette", "statue", "bust", "sculpture", "market", "crepes", "glaces", "souvenirs", "painter"};
 inline const Rgb STONE{0.8, 0.77, 0.7}, DARK_STONE{0.62, 0.6, 0.55}, BRONZE{0.24, 0.28, 0.23}, VERDIGRIS{0.34, 0.47, 0.41}, MARBLE{0.88, 0.87, 0.83};
 struct Picker { uint32_t h; double operator()() { h = (uint32_t)imul((double)(h ^ (h >> 15)), 0x2c1b3c6d) + 0x9e3779b9u; return (double)h / 4294967296.0; } };
 inline Picker picker(double seed) { return Picker{toUint32(seed)}; }
@@ -574,9 +574,9 @@ inline std::function<void(MeshBuilder&)> painter(double seed) {  // :267
 inline const Model litterHoopM{"litterHoop", [](MeshBuilder& o) { litterHoop(o); }, false, {}};
 inline const Model cageBinM{"cageBin", [](MeshBuilder& o) { cageBin(o); }, false, {}};
 inline const Model sanisetteM{"sanisette", [](MeshBuilder& o) { sanisette(o); }, false, {}};
-/** parisStreetModel (:263): a stable Model (memo hits) or a fresh closure (`fn`); false when the kind has none */
+/** boulevardStreetModel (:263): a stable Model (memo hits) or a fresh closure (`fn`); false when the kind has none */
 struct StreetModel { const Model* stable = nullptr; std::function<void(MeshBuilder&)> fn; explicit operator bool() const { return stable || fn; } };
-inline StreetModel parisStreetModel(const std::string& kind, double seed) {
+inline StreetModel boulevardStreetModel(const std::string& kind, double seed) {
   StreetModel m;
   if (kind == "litter") { m.stable = std::fmod(seed, 10.0) < 6 ? &cageBinM : &litterHoopM; }
   else if (kind == "recycling") m.fn = glassBell(seed);

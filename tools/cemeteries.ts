@@ -24,11 +24,11 @@ const STYLE_RULES: [RegExp, string][] = [
   [/pet cemetery/i, 'pet'],
   [/Mission Dolores/i, 'us-old'],
   // the romantic hillside cemeteries of 1800–1830 and the old village churchyards: chapels, statues, moss
-  [/P[èe]re[- ]Lachaise|Montmartre|Passy|Picpus|Charonne|Belleville|Saint-Vincent|Calvaire|Saint-Pierre/i, 'paris-old'],
+  [/P[èe]re[- ]Lachaise|Montmartre|Passy|Picpus|Charonne|Belleville|Saint-Vincent|Calvaire|Saint-Pierre/i, 'garden-old'],
   // the other intra-muros ones: a mix of chapels and polished granite slabs, gridded
-  [/Montparnasse|Batignolles|Vaugirard|Grenelle|Auteuil|Bercy|La Villette/i, 'paris-classic'],
+  [/Montparnasse|Batignolles|Vaugirard|Grenelle|Auteuil|Bercy|La Villette/i, 'avenue-classic'],
 ]
-const DEFAULT: Record<string, string> = { paris: 'paris-suburban', 'san-francisco': 'us-old' }
+const DEFAULT: Record<string, string> = { paris: 'granite-rows', 'san-francisco': 'us-old' }
 const PBF: Record<string, string> = { paris: 'ile-de-france-latest.osm.pbf', 'san-francisco': 'norcal-latest.osm.pbf' }
 
 const id = process.argv.find((a) => a.startsWith('--city='))?.slice(7) ?? 'paris-centre'

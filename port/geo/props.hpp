@@ -8,6 +8,7 @@
 #include <vector>
 #include "boulders.hpp"
 #include "json.hpp"
+#include "places/rock_ground.hpp"
 #include "tile.hpp"
 #include "tune.hpp"
 namespace geo { namespace props {
@@ -29,15 +30,13 @@ struct Lib { std::vector<Model> all; std::map<std::string, const Model*> by; };
 inline Lib& lib() { static Lib L; return L; }
 /** once, before the first tile */
 inline void read(const Json& j) { static const char* N[KINDS] = {"rock", "pot", "figure", "bench", "tap", "crate", "flowers", "lamp", "base", "riprap", "bed"}; Lib& L = lib(); L.all.clear(); L.by.clear();
-  for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s == "pa" ? OLD_WORLD : q["city"].s == "sf" ? NEW_WORLD : 0, q["top"].num(1), q["radius"].num(.5), q["open"].b});
+  for (const Json& q : j["props"].a) for (int k = 0; k < KINDS; k++) if (q["kind"].s == N[k]) L.all.push_back({q["file"].s, (Kind)k, q["city"].s.empty() ? 0 : setNamed(q["city"].s), q["top"].num(1), q["radius"].num(.5), q["open"].b});
   for (const Model& m : L.all) L.by[m.file] = &m; }
 inline std::vector<const Model*> here(Kind k, int set) { std::vector<const Model*> r; for (const Model& m : lib().all) if (m.kind == k && (m.city == 0 || m.city == set)) r.push_back(&m); return r; }
-/** San Francisco's stones by the ground they lie on (x east, z north, metres): red chert only where the hills are made of it (Twin Peaks, Corona Heights, Buena Vista, Glen Canyon, Strawberry Hill; the
- *  Marin headlands), green serpentine from Fort Point through the Presidio and on Potrero Hill, brown and grey sandstone everywhere else (Lands End). A model and its tint "~tone,r,g,b": few tints, each is a mesh of its own. */
-inline bool chertAt(double x, double z) { return z > 3300 || (x > -6300 && x < -1700 && z < -2350 && z > -6900); }
-inline bool serpentineAt(double x, double z) { return (x > -6000 && x < -3300 && z > -300 && z < 2300) || (x > 700 && x < 1900 && z < -3300 && z > -4700); }
-inline std::vector<std::pair<const Model*, std::string>> stones(double x, double z) {
-  std::vector<std::pair<const Model*, std::string>> r; const bool red = chertAt(x, z), green = !red && serpentineAt(x, z);
+/** loose stones by the ground they lie on (x east, z north, metres): red chert or green serpentine where the city's list has them (places/rock_ground.hpp), brown and grey sandstone everywhere else.
+ *  A model and its tint "~tone,r,g,b": few tints, each is a mesh of its own. */
+inline std::vector<std::pair<const Model*, std::string>> stones(const places::RockGround& ground, double x, double z) {
+  std::vector<std::pair<const Model*, std::string>> r; const bool red = places::inside(ground.chert, x, z), green = !red && places::inside(ground.serpentine, x, z);
   for (const Model& m : lib().all) if (m.kind == ROCK) {
     const auto is = [&](const char* n) { return m.file.rfind(n, 0) == 0; };
     if (is("prop-rock-chert")) { if (red) { r.push_back({&m, ""}); r.push_back({&m, "~0.80,1,1,1"}); } }
@@ -55,7 +54,7 @@ inline void taken(const Model& m, double x, double z, std::map<std::string, int>
 using Out = std::vector<std::pair<std::string, boulders::Placed>>;
 inline void put(Out& o, const Model& m, double x, double y, double z, double yaw, double k = 1, double sink = 0) { boulders::Placed p; p.x = x; p.y = y - sink * m.top * k; p.z = z; p.sx = p.sy = k; p.yaw = yaw + 3.141592653589793; o.push_back({m.file, p}); }   // (the models' fronts are drawn towards -z: seen on the sheet, 24 Dec)
 /** beside the paths of the parks, in x0..x1, z0..z1. ground: its height; blocked(x, z, r): water, a building, a tree, anything else */
-inline void park(Out& o, const std::vector<PackedEdge>& edges, int set, double x0, double z0, double x1, double z1, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& blocked) {
+inline void park(Out& o, const std::vector<PackedEdge>& edges, const places::RockGround& rocky, int set, double x0, double z0, double x1, double z1, const std::function<double(double, double)>& ground, const std::function<bool(double, double, double)>& blocked) {
   const auto H = [](double a, double b, double k) { return boulders::hash(std::floor(a * 2), std::floor(b * 2), k); }; const auto in = [&](double x, double z) { return x >= x0 && x < x1 && z >= z0 && z < z1; };
   const auto allRocks = here(ROCK, set), pots = here(POT, set), figs = here(FIGURE, set), taps = here(TAP, set), benches = here(BENCH, set); std::vector<std::array<double, 3>> laid; std::map<std::string, int> used;
   const auto free = [&](double x, double z, double r) { if (!in(x, z) || blocked(x, z, r)) return false; for (const auto& q : laid) if (std::hypot(q[0] - x, q[1] - z) < r + q[2] + 0.3) return false;
@@ -70,7 +69,7 @@ inline void park(Out& o, const std::vector<PackedEdge>& edges, int set, double x
         const auto stand = [&](const Model& m, double along, double out, double k, double yaw, double sink) { const double r = m.radius * k, px = x + nx * (w + PROP_SIDE + r + out) + dx / L * along, pz = z + nz * (w + PROP_SIDE + r + out) + dz / L * along; if (!free(px, pz, r)) return false; double y = ground(px, pz); if (m.file.rfind("prop-bust", 0) == 0) { const auto b = lib().by.find("prop-pedestal-round.glb"); if (b == lib().by.end()) return false; put(o, *b->second, px, y, pz, yaw); y += b->second->top; } put(o, m, px, y, pz, yaw, k, sink); laid.push_back({px, pz, r}); used[m.file]++; return true; };
         const double toPath = std::atan2(-nx, -nz);
         if (what < PROP_FIGURE) { if (const Model* m = pick(figs, h, x, z)) stand(*m, 0, .4, 1, toPath, 0); }
-        else if (what < PROP_ROCKS) { std::vector<const Model*> rocks; for (const Model* m : allRocks) if (m->file.rfind("prop-rock-chert", 0) != 0 || chertAt(x, z)) rocks.push_back(m); const int n = 1 + (int)(H(x, z, 7) * 3); double along = 0; for (int k = 0; k < n; k++) { const Model* m = pick(rocks, h, x, z); if (!m) break; const double s = (k ? .45 : .8) + .4 * H(x + k, z, 8); if (k) along += m->radius * s + .5; stand(*m, along, .3 + .5 * H(x, z + k, 9), s, 6.283 * H(x + k, z, 10), .16); along += m->radius * s; } }   // different stones side by side
+        else if (what < PROP_ROCKS) { std::vector<const Model*> rocks; for (const Model* m : allRocks) if (m->file.rfind("prop-rock-chert", 0) != 0 || places::inside(rocky.chert, x, z)) rocks.push_back(m); const int n = 1 + (int)(H(x, z, 7) * 3); double along = 0; for (int k = 0; k < n; k++) { const Model* m = pick(rocks, h, x, z); if (!m) break; const double s = (k ? .45 : .8) + .4 * H(x + k, z, 8); if (k) along += m->radius * s + .5; stand(*m, along, .3 + .5 * H(x, z + k, 9), s, 6.283 * H(x + k, z, 10), .16); along += m->radius * s; } }   // different stones side by side
         else if (what < PROP_ROCKS + .1) { if (const Model* m = pick(benches, h, x, z)) stand(*m, 0, 0, 1, toPath, 0); }
         else if (const Model* m = pick(pots, h, x, z)) stand(*m, 0, 0, 1, toPath, 0); }
       run -= L; } }

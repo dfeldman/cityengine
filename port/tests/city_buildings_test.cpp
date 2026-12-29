@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
   const std::string file = argc > 1 ? argv[1] : "port/golden/out/rec-cite-mini.jsonl";
   const std::string cityId = argc > 2 ? argv[2] : "cite-mini";
   loadStyles("src/city/styles.json");
-  loadHandLooks(readFile("src/city/paris-looks.json"));
+  loadHandLooks(*profile::load(".", "paris-centre"));
   loadSpecials(readFile("data/appearance/specials.json"));
   for (const Json& r : recLoad(file, "city/hand-looks.ts:setHandOrigin")) setHandOrigin({recNum(r["args"][(size_t)0]["lat"]), recNum(r["args"][(size_t)0]["lon"])});
 

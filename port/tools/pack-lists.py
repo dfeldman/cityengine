@@ -27,7 +27,7 @@ STATUES = {'paris-centre': 'port/assets/statue-models-paris.json', 'san-francisc
 
 
 # read in every city whatever its name says (found by the pack-only proof rides): shared
-SHARED_ANYWAY = ('port/data/landmarks/', 'src/city/paris-looks.json', 'src/render/paris/square-benches.json', 'port/assets/statue-models-', 'tools/sftrees/', 'public/sftrees/')
+SHARED_ANYWAY = ('port/data/landmarks/', 'port/assets/statue-models', 'tools/sftrees/', 'public/sftrees/')
 
 
 def city_of(rel):
@@ -255,7 +255,7 @@ def main():
     for city, (mob, desk) in logs.items():
         shared |= {r for r in mob | desk if city_of(r) is None}
         basic = walk(f'public/cities/{city}') | {r for r in mob if city_of(r) == city}
-        tag = 'paris' if city == 'paris-centre' else 'sf'
+        tag = 'french' if city == 'paris-centre' else 'american'
         adv = ({r for r in desk if city_of(r) == city} | statue_models(city)
                | {r for r in walk('public/shop-interiors') if os.path.basename(r).startswith(tag)})
         lists[f'{city}-basic'] = basic

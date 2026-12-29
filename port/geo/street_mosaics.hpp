@@ -60,7 +60,7 @@ inline bool inside(const std::vector<PtXZ>& ring, double x, double z) {
   return hit;
 }
 
-/** :131 the constructor's `given`: the OSM / hand rows on the ground (r[4] == 1), projected. `data` = public/landmarks/paris-mosaics.json */
+/** :131 the constructor's `given`: the OSM / hand rows on the ground (r[4] == 1), projected. `data` = places/street-mosaics.json */
 inline std::vector<Given> givenOf(const Json& data, const Projection& proj) {
   std::vector<Given> out;
   const Json& dn = data["designs"];

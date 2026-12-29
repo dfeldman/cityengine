@@ -53,7 +53,7 @@ inline std::string kindOf(double len, double beam, double id) {
 }
 
 /** Paris: the péniches, bars and homes of render/paris/moored.ts, the famous boats by name (boats.ts:~142 PARIS_BOATS) */
-inline BoatLibrary parisBoats() {
+inline BoatLibrary riverBoats() {
   BoatLibrary l;
   l.build = &boatkit::MOORED(); l.sizes = &boatkit::MOORED_SIZES;
   l.huts = {{"peniche", 0.55}, {"dutch", 0.45}, {"floatHome", 0.4}, {"venue", 0.25}, {"cruiser", 0.15}};
@@ -69,12 +69,12 @@ inline BoatLibrary parisBoats() {
   return l;
 }
 /** San Francisco: OSM's boats are Sausalito's houseboats and a few yachts (sf/moored.ts SF_BOATS) */
-inline BoatLibrary sfBoats() {
+inline BoatLibrary bayBoats() {
   BoatLibrary l;
-  l.build = &sfmoored::SF_MOORED(); l.sizes = &sfmoored::SF_SIZES;
+  l.build = &sfmoored::BAY_MOORED(); l.sizes = &sfmoored::BAY_SIZES;
   l.classify = [](double len, double beam, double id, const std::string*, Classified& out) {
-    const std::string kind = sfmoored::sfKindName(sfmoored::sfKindOf(len, beam, id));
-    out.build = sfmoored::SF_MOORED().at(kind); out.kind = kind; out.hasKind = true; out.seed = std::nullopt;
+    const std::string kind = sfmoored::bayKindName(sfmoored::bayKindOf(len, beam, id));
+    out.build = sfmoored::BAY_MOORED().at(kind); out.kind = kind; out.hasKind = true; out.seed = std::nullopt;
     return true;
   };
   return l;

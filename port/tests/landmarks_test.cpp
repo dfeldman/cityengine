@@ -839,7 +839,7 @@ static Json runData(const std::string& name, const Json& a) {
     return r;
   }
   if (name == "jsTan") { Json r = Json::array(); for (size_t i = 0; i < a["xs"].size(); i++) r.push(Json(jsTan(nv(a["xs"][i])))); return r; }
-  if (name == "goldenGateDeckY") { Json r = Json::array(); for (size_t i = 0; i < a["zs"].size(); i++) r.push(Json(sf_bridges::goldenGateDeckY(nv(a["zs"][i])))); return r; }
+  if (name == "goldenGateDeckY") { Json r = Json::array(); for (size_t i = 0; i < a["zs"].size(); i++) r.push(Json(downtown_bridges::goldenGateDeckY(nv(a["zs"][i])))); return r; }
   std::printf("unknown data %s\n", name.c_str()); std::exit(2);
 }
 

@@ -53,7 +53,7 @@ inline Set alive(Set s, bool classic) { if (s.plant == fine::pot::DEAD) s.plant 
 struct Laid { int shops = 0, stoops = 0, sills = 0; };
 /** shop fronts, stoops and window sills. F: the tile's moulded parts (its windows), h: the ground */
 template <class H> Laid street(std::vector<fine::Mark>& out, const door_side::Side& S, const facade_fine::Set* F, const H& h) {
-  using namespace fine::pot; Laid n; Keep& k = keep(); const bool porte = S.porte; const auto say = [](double seed, int q) { return sf_houses::hash01(seed, 0x90700 + q); };
+  using namespace fine::pot; Laid n; Keep& k = keep(); const bool porte = S.porte; const auto say = [](double seed, int q) { return bay_houses::hash01(seed, 0x90700 + q); };
   for (const auto& l : S.lows) {   // a front of shop bays: something at its two ends, at one, or a small crowd by one pier
     if (l.shops.empty() || l.pave < 1.9) continue; const double seed = l.seed + std::floor(l.ax * 3) * 7 + std::floor(l.az * 3); if (say(seed, 1) > (porte ? PP_SHOP_PORTE : PP_SHOP_STOOP)) continue;
     Rnd r = seeded(l.ax, 1, l.az); std::vector<double> at; for (const auto& c : l.shops) for (double t : {c[0], c[1]}) { t = std::max(.32, std::min(l.len - .32, t)); if (at.empty() || t - at.back() > .5) at.push_back(t); }

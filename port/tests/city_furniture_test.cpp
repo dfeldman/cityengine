@@ -36,7 +36,7 @@ int main(int argc, char** argv) {
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, profile, dir);
   if (std::getenv("PREPARE")) { std::fprintf(stderr, "PREPARE not wired in this test\n"); return 2; }
-  loadSquareBenches(readFile("src/render/paris/square-benches.json"));
+  loadSquareBenches(Json::parse(readFile("port/data/cities/paris-centre/places/square-benches.json")));
   for (const Json& t : index["tiles"].a) {
     std::ifstream f(dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json");
     if (!f) continue;

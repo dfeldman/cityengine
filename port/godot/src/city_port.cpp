@@ -147,7 +147,7 @@ void CityPort::_job() {
     city.load(root, city_id(), tx, tz, radius);  // region, atlas, terrain + street grade, tiles, buildingsIn, edgesIn
     const double TILE = city.TILE;
     loadStyles(root + "/src/city/styles.json");
-    loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json"));
+    loadHandLooks(*city.profile);
     loadSpecials(cityReadFile(root + "/data/appearance/specials.json"));
     if (city.index["origin"].type == Json::Obj) setHandOrigin({city.index["origin"]["lat"].n, city.index["origin"]["lon"].n});
     BuildingsEnv env; env.city = &city;

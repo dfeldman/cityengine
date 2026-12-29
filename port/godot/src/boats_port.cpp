@@ -8,6 +8,9 @@
 #include "boats_own.h"
 #include "water_kind.h"
 #include "../../geo/harbour.hpp"
+#include "places/boat_routes.hpp"
+#include "places/hand_boats.hpp"
+#include "places/moored_ships.hpp"
 
 #include <chrono>
 #include <cstdlib>
@@ -79,10 +82,10 @@ void BoatsBuilder::init(const geo::CityData& cd, geo::City& city) {
   m.on = gq::cfg().boats && !envOn("GP_NOBOATS") && !envOn("GP_NOEXTRAS");
   if (!m.on) return;
   if ((cd.profile->nature.boats == "seine")) {
-    m.lib = geo::boats::parisBoats(); m.haveLib = true;
+    m.lib = geo::boats::riverBoats(); m.haveLib = true;
     if (cd.proj) {  // game.ts:1083 the boats hand-placed off aerials, projected from the city origin
       try {
-        const geo::Json hb = geo::Json::parse(geo::cityReadFile(cd.root + "/src/render/paris/hand-boats.json"));
+        const geo::Json& hb = cd.profile->places<geo::places::HandBoats>().sheets;
         for (size_t i = 0; i < hb.a.size(); i++) {
           const geo::Json& t = hb.a[i];
           for (size_t j = 0; j < t["boats"].a.size(); j++) {
@@ -93,7 +96,7 @@ void BoatsBuilder::init(const geo::CityData& cd, geo::City& city) {
         }
       } catch (const std::exception&) {}
     }
-  } else if ((cd.profile->nature.boats == "bay")) { m.lib = geo::boats::sfBoats(); m.haveLib = true; }
+  } else if ((cd.profile->nature.boats == "bay")) { m.lib = geo::boats::bayBoats(); m.haveLib = true; }
   if (!m.haveLib) m.on = false;
 }
 
@@ -109,8 +112,9 @@ void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out)
   std::vector<cityport::OwnBoat> mine;
   if (ownBoats()) in.take = [&mine, &m](const geo::boats::LayerIn::Berth& q) -> std::optional<double> {
     std::string kd = q.kind; if (m.cd && m.cd->proj && (m.cd->profile->nature.boats == "bay")) {
-      for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point p = m.cd->proj->toLocal(geo::LatLon{s.lat, s.lon}); if (std::hypot(p.x - q.x, p.z - q.z) < (s.kind == geo::boatfleet::TAJ ? 9 : 25)) return 1.0; }   // OSM's outline of a ship shipBerths() has
-      const geo::Point w = m.cd->proj->toLocal(geo::LatLon{37.862, -122.4905}); if (q.x < w.x && q.z > w.z && (kd == "sailboat" || kd == "motorYacht") && (int64_t)std::llround(std::fabs(q.seed)) % 7) kd = "houseboat"; }   // Waldo Point: narrow outlines too are homes
+      const auto& moored = m.cd->profile->places<geo::places::MooredShips>();
+      for (const auto& s : moored.ships) { const geo::Point p = m.cd->proj->toLocal(s.at); if (std::hypot(p.x - q.x, p.z - q.z) < (geo::boatfleet::shipNamed(s.model) == geo::boatfleet::TAJ ? 9 : 25)) return 1.0; }   // OSM's outline of a ship the list has
+      for (const geo::LatLon& c : moored.narrowHomes) { const geo::Point w = m.cd->proj->toLocal(c); if (q.x < w.x && q.z > w.z && (kd == "sailboat" || kd == "motorYacht") && (int64_t)std::llround(std::fabs(q.seed)) % 7) kd = "houseboat"; } }
     const int k = ownKind(kd, q.L, q.seed); if (k < 0) return std::nullopt;
     cityport::OwnBoat b; b.kind = k; b.x = q.x; b.y = q.level; b.z = q.z; b.heading = q.angle; b.seed = q.seed; stretch(b, q.L, q.B);
     const double off = q.qx * std::cos(q.angle) - q.qz * std::sin(q.angle), gap = std::fabs(off) - ownSize(k).B * b.sx / 2, deck = ownDeck(k);   // (+x of the boat is (cos, -sin))
@@ -232,7 +236,7 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
   if (!m.on) return;
   m.root = memnew(Node3D); m.root->set_name("river_traffic"); parent->add_child(m.root);
   if (ownBoats()) { m.own.reset(new OwnBoats()); m.own->bay = (cd.profile->nature.boats == "bay"); m.own->start();
-    if (m.own->bay && cd.proj) for (const auto& s : geo::boatfleet::shipBerths()) { const geo::Point q = cd.proj->toLocal(geo::LatLon{s.lat, s.lon}); OwnBoat o; o.kind = s.kind; o.x = q.x; o.z = q.z; o.heading = s.bearing * M_PI / 180; o.seed = 1; m.ships.push_back(o); }
+    if (m.own->bay && cd.proj) for (const auto& s : cd.profile->places<geo::places::MooredShips>().ships) { const geo::Point q = cd.proj->toLocal(s.at); OwnBoat o; o.kind = geo::boatfleet::shipNamed(s.model); if (o.kind < 0) continue; o.x = q.x; o.z = q.z; o.heading = s.bearing * M_PI / 180; o.seed = 1; m.ships.push_back(o); }
     if (cd.proj) for (const auto& l : cd.profile->places<geo::places::RowingLakes>().lakes) { const geo::Point q = cd.proj->toLocal(l.at); m.lakes.push_back({q.x, q.z, l.radius, l.boats, {}}); } }
   if (!gq::cfg().riverTraffic) { m.built = true; return; }
   const int cap = std::getenv("GP_BOATDENSE") ? 100000 : std::max(0, gq::cfg().boatCap);
@@ -251,13 +255,13 @@ BoatFleet::BoatFleet(Node3D* parent, gp::GroundMats* mats, const geo::CityData& 
         const geo::Point o = cd.proj->toLocal({ij["origin"]["lat"].n, ij["origin"]["lon"].n}); ox = o.x; oz = o.z;
       }
       for (size_t i = 0; i + 1 < rj["points"].a.size(); i += 2) { s.pts.push_back(rj["points"].a[i].n + ox); s.pts.push_back(rj["points"].a[i + 1].n + oz); }
-      s.fleet = rt::parisFleet();
+      s.fleet = rt::riverFleet();
       if (s.pts.size() >= 4) specs.push_back(std::move(s));
     } catch (const std::exception&) {}
   } else if ((cd.profile->nature.boats == "bay") && cd.proj) {
-    for (const rt::BayRoute& r : rt::sfRoutes()) {
-      Spec s; s.name = r.name; s.fleet = r.fleet;
-      for (const auto& ll : r.points) { const geo::Point q = cd.proj->toLocal({ll[0], ll[1]}); s.pts.push_back(q.x); s.pts.push_back(q.z); }
+    for (const auto& r : cd.profile->places<geo::places::BoatRoutes>().routes) {
+      Spec s; s.name = r.name; s.fleet = rt::routeFleet(r.fleet);
+      for (const auto& ll : r.line) { const geo::Point q = cd.proj->toLocal(ll); s.pts.push_back(q.x); s.pts.push_back(q.z); }
       specs.push_back(std::move(s));
     }
   }

@@ -1,7 +1,7 @@
 // San Francisco's rolling-stock models, line-by-line ports of src/render/sf/trains.ts (the Powell and California cable
 // cars, the F-line PCC streetcars and Peter Witt, the Muni LRV, the Caltrain KISS cars and the Salesforce Park gondola).
 // Each `// file.ts:N` tag gives the TS line the code below follows. Helpers local to the TS file live in
-// namespace geo::sf_trains_ts. TS names kept. Math.sin/cos are V8's (js_trig.hpp); Math.hypot is jsHypot; Math.sign is
+// namespace geo::bart_trains. TS names kept. Math.sin/cos are V8's (js_trig.hpp); Math.hypot is jsHypot; Math.sign is
 // jsSign; `**` is std::pow (within the 1e-9 golden tolerance, as in sim/traffic).
 // Golden: port/golden/trains.ts (SF_STOCK and every variant) vs port/tests/trains_test.cpp.
 #pragma once
@@ -14,7 +14,7 @@
 #include "trains_helpers.hpp"
 
 namespace geo {
-namespace sf_trains_ts {
+namespace bart_trains {
 
 // sf/trains.ts:21-29
 const Rgb CREAM{0.9, 0.86, 0.72};
@@ -620,6 +620,6 @@ inline void gondolaCabin(MeshBuilder& out) {
   for (const auto& rd : riders) rider(out, rd.x, 0.5, rd.z, rd.k, true);
 }
 
-}  // namespace sf_trains_ts
+}  // namespace bart_trains
 
 }  // namespace geo

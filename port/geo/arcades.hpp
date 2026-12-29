@@ -20,8 +20,8 @@
 #include "js_atrig.hpp"
 #include "js_trig.hpp"
 #include "lamp_glow.hpp"
-#include "paris_furniture.hpp"
-#include "paris_grade.hpp"
+#include "boulevard_furniture.hpp"
+#include "limestone_grade.hpp"
 
 namespace geo {
 namespace arcades {
@@ -389,7 +389,7 @@ inline bool frontArcade(MeshBuilder& out, std::vector<LampLight>& lights, Stats&
     const double yTop = impost + rise - ARC.rod;
     const double yBase = yTop - LN_H * ARC.lantern;
     tube(out, {{lc.x, impost + rise + 0.02, lc.z}, {lc.x, yTop - 0.02, lc.z}}, {0.018}, 3, ARC.iron);
-    lanternParis(out, lc.x, yBase, lc.z, ARC.lantern, false);
+    lanternBoulevard(out, lc.x, yBase, lc.z, ARC.lantern, false);
     LampLight L; L.x = lc.x; L.z = lc.z; L.h = yBase + 0.35 * ARC.lantern - heightAt(lc.x, lc.z); L.r = 3.2;
     lights.push_back(L);
     st.lanterns++;

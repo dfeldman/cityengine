@@ -5,6 +5,10 @@
 #include <fstream>
 #include "compare.hpp"
 #include "balloons.hpp"
+#include "profile/profile.hpp"
+#include "places/balloons.hpp"
+static const auto PA = geo::profile::load(".", "paris-centre");
+static const auto& BALLOONS = PA->places<geo::places::Balloons>().balloons;
 
 using namespace geo;
 namespace bl = geo::balloons;
@@ -34,7 +38,7 @@ int main(int argc, char** argv) {
       if (std::string d = jsonDiff(g["mesh"], mj); !d.empty()) fail(nm + " mesh", d);
     } else {
       const std::string id = g["id"].s;
-      bl::Balloon b(id == "ballon" ? bl::BALLON_DE_PARIS : bl::VASQUE, g["x"].n, g["z"].n, g["ground"].n);
+      bl::Balloon b(id == "ballon" ? BALLOONS[0] : BALLOONS[1], g["x"].n, g["z"].n, g["ground"].n);
       const double dts[7] = {0.016, 0.05, 0.5, 1, 3.3, 7, 0.016};
       size_t si = 0;
       const auto check = [&]() {

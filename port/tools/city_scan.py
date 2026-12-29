@@ -3,7 +3,10 @@
   compare   a region or city compared with a literal        id     a city's id as a string (a row of a table, a key)
   path      an id inside a longer string (files, styles)     flag   a variable, field or enum named after a city or its language
   tuned     a constant that exists once for each city        place  a latitude and longitude in one of the cities
-  landmark  a landmark builder that switches on the city"""
+  named     a function, type or constant called after a city, though it is only a look (PARIS_BENCH): name it by the look
+  landmark  a landmark builder that switches on the city
+
+EXCUSED below lists what may name a city, each with its reason. A line in it that excuses nothing any more is a hit itself."""
 import glob, json, os, re
 import cpp_text
 
@@ -11,6 +14,11 @@ FOLDERS = ['base', 'geo', 'godot/src', 'engine/app', 'engine/src', 'engine/inclu
 SHORT = {'sf', 'paris', 'nyc'}   # names in the code that are not ids
 STYLES = {'chicago', 'japan', 'canada'}   # an id that is also an architectural style, or a flag and a kitchen; comparing a region with it still counts
 BUILDERS = 'geo/landmarks/'      # one place each: a city's name is allowed there, switching on it is not
+EXCUSED = [   # file, pattern on the line, reason
+    ('engine/app/app.cpp', r'"cite-mini"|settings::get\("city", "paris-centre"\)', 'the city that opens when none was ever chosen'),
+    ('godot/src/landmarks_port.cpp', r'landmarks/|ts::|[Pp]aris\w*|sf_\w+|goldenGate', 'the table of landmark builders: one line for each single building'),
+    ('godot/src/eiffel_night_port.h', r'LAT = ', 'the lights of one single tower, behind its own module name'),
+]
 INCLUDE = re.compile(r'^\s*#\s*include')
 ID = r'(?:\w+(?:\.|->))*(?:regionId|cityId|region_?|city)(?:\["id"\])?(?:\.s|\.id)?'
 # compared with a literal; two variables compared is a cache key or the lookup of a row, which knows no city
@@ -21,6 +29,9 @@ TUNED = re.compile(r'\b[A-Z0-9_]+_(?:PARIS|SF)\b')              # a constant tha
 LOCAL_SF = re.compile(r'(?:auto|std::string|StreetFacing|optional<std::string>|float|double)>?&? sf\b')  # a surface, a signal...
 BOOL_SF = re.compile(r'\bbool sf\b')
 PAIR = re.compile(r'(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})')   # latitude and longitude, in either order
+ALONE = re.compile(r'\b\w*(?:LAT|LON|lat|lon)\w*\s*[-=(]\s*(-?\d{1,3}\.\d{2,})\b')   # one of the two by itself: LAT = 48.8605, p.lon - 2.3405
+NAMED = re.compile(r'\b(?:\w*[a-z0-9_])?(?:Paris|SanFrancisco)(?:[A-Z_]\w*)?\b|\bparis[A-Z_]\w*|\bsf[A-Z_]\w*|\b\w*[a-z]Sf(?:[A-Z]\w*)?\b|\bSf[A-Z]\w*'
+                   r'|\b(?:\w+_)?(?:SF|PARIS)(?:_\w+)?\b(?!::)')   # SF::foot: the flags of a street
 LIMIT = re.compile(r'\b(?:lat|lon|la|lo)\s*[<>]=?\s*-?\d{2,}\.')
 
 def data(port, pattern):
@@ -49,6 +60,9 @@ def name_pattern(port):
 def in_a_city(text, centres):
     """Does the line hold a position in one of the cities?"""
     pairs = [(float(a), float(b)) for a, b in PAIR.findall(text)]
+    alone = [float(v) for v in ALONE.findall(text)]
+    if any(abs(v - c) < .5 for v in alone for centre in centres for c in centre):
+        return True
     return bool(LIMIT.search(text)) or any(abs(a - la) < .5 and abs(b - lo) < .7 or abs(b - la) < .5 and abs(a - lo) < .7
                                            for a, b in pairs for la, lo in centres)
 
@@ -70,11 +84,13 @@ def kind(text, name, centres, local_sf):
         return 'flag'
     if TUNED.search(code):
         return 'tuned'
-    return 'place' if in_a_city(text, centres) else None
+    if in_a_city(text, centres):
+        return 'place'
+    return 'named' if NAMED.search(code) else None
 
 
 def hits(port):
-    name, out = name_pattern(port), []
+    name, out, used = name_pattern(port), [], set()
     centres = [(c['lat'], c['lon']) for c in data(port, 'cities/*/city.json').values()]
     for path in cpp_text.files(port, FOLDERS):
         local_sf = False
@@ -83,6 +99,10 @@ def hits(port):
             k = kind(text, name, centres, local_sf)
             if k and path.startswith(BUILDERS):
                 k = 'landmark' if k in ('compare', 'id') else None
-            if k:
+            excuse = next((e for e in EXCUSED if k and e[0] == path and re.search(e[1], text)), None)
+            if excuse:
+                used.add(excuse)
+            elif k:
                 out.append((path, i, k, ' '.join(text.split())[:240]))
+    out += [(e[0], 0, 'excused', f'nothing to excuse any more: {e[1]}') for e in EXCUSED if e not in used]
     return out

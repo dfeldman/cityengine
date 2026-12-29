@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
   const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, profile, dir);
-  loadSquareBenches(readFile("src/render/paris/square-benches.json"));
+  loadSquareBenches(Json::parse(readFile("port/data/cities/paris-centre/places/square-benches.json")));
   std::vector<Json> manifest;
   TilePreparer prep;
   const bool prepared = std::getenv("PREPARE") != nullptr;

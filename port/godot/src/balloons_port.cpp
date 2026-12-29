@@ -5,6 +5,7 @@
 #include "balloons_geo.h"
 #include "quality.h"
 #include "look_port.h"
+#include "places/balloons.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -25,7 +26,7 @@ Transform3D xf(const double* m) {  // Babylon row-major (row vectors): the image
 }
 
 struct BalloonPort::Impl {
-  struct B { int which = 0; std::string id; double x = 0, z = 0; std::string tileKey; std::unique_ptr<bln::Sim> sim; std::unique_ptr<geo::game::BalloonRide> ride; Node3D* root = nullptr; MeshInstance3D *flt = nullptr, *cab = nullptr; bool shown = false; };
+  struct B { geo::balloons::Spec spec; std::string id; double x = 0, z = 0; std::string tileKey; std::unique_ptr<bln::Sim> sim; std::unique_ptr<geo::game::BalloonRide> ride; Node3D* root = nullptr; MeshInstance3D *flt = nullptr, *cab = nullptr; bool shown = false; };
   Node3D* parent = nullptr; gp::GroundMats* mats = nullptr; geo::CityData* cd = nullptr;
   bool on = false, log = false, force = false; double TILE = 200, clock = 0; long tris = 0;
   std::vector<B> bs;
@@ -52,13 +53,13 @@ struct BalloonPort::Impl {
   }
   void build(B& b) {
     const double ground = cd->heightAt(b.x, b.z);
-    b.sim.reset(new bln::Sim(b.which, b.x, b.z, ground));
+    b.sim.reset(new bln::Sim(b.spec, b.x, b.z, ground));
     b.sim->update(clock);  // the cycle has been running since the ride began (the TS updates every frame; here only when built)
     b.root = memnew(Node3D); b.root->set_name(String(("balloon:" + b.id).c_str())); parent->add_child(b.root);
-    bln::Mesh fm, cm; bln::floatMesh(b.which, fm); bln::cableMesh(cm);
+    bln::Mesh fm, cm; bln::floatMesh(b.spec, fm); bln::cableMesh(cm);
     b.flt = addPart(b.root, b.id + ":float", fm); b.cab = addPart(b.root, b.id + ":cable", cm);
     b.shown = true;
-    { geo::game::BalloonRide& r = *b.ride; b.sim->place(r.rideName, r.by, r.moored, r.top); r.bx = b.x; r.bz = b.z; r.floor = b.which == 0 ? 0.3 : 2.2; r.offBanner = b.which == 0 ? "Back in the Parc André-Citroën" : "Back in the Tuileries"; }   // balloons.ts:44
+    { geo::game::BalloonRide& r = *b.ride; b.sim->place(r.rideName, r.by, r.moored, r.top); r.bx = b.x; r.bz = b.z; r.floor = !b.spec.fireBowl ? 0.3 : 2.2; r.offBanner = "Back in " + b.spec.home; }   // balloons.ts:44
     if (log) std::fprintf(stderr, "[balloons] %s built at (%.1f, %.1f) ground %.1f: %ld triangles so far\n", b.id.c_str(), b.x, b.z, ground, tris);
   }
 };
@@ -66,11 +67,11 @@ struct BalloonPort::Impl {
 BalloonPort::BalloonPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) : I(new Impl()) {
   Impl& m = *I; m.parent = parent; m.mats = mats; m.cd = &cd; m.TILE = cd.TILE; m.log = envOn("GP_BALLOONLOG"); m.force = envOn("GP_BALLOONFORCE");
   m.on = gq::cfg().balloons && !envOn("GP_NOBALLOONS") && !envOn("GP_NOEXTRAS");
-  if (!m.on || !cd.profile->modules.has("balloons")) return;  // game.ts:1821 Paris only
+  if (!m.on) return;
   const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
-  for (int w = 0; w < 2; w++) {
-    Impl::B b; b.which = w; double lat, lon; bln::where(w, b.id, lat, lon);
-    const auto p = pr.toLocal({lat, lon}); b.x = p.x; b.z = p.z;
+  for (const geo::balloons::Spec& s : cd.profile->places<geo::places::Balloons>().balloons) {
+    Impl::B b{s, s.id};
+    const auto p = pr.toLocal({s.lat, s.lon}); b.x = p.x; b.z = p.z;
     b.tileKey = geo::tileKeyStr(std::floor(p.x / m.TILE), std::floor(p.z / m.TILE));
     b.ride.reset(new geo::game::BalloonRide()); b.ride->rideId = b.id;
     m.bs.push_back(std::move(b));

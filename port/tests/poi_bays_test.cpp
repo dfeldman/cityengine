@@ -144,7 +144,7 @@ static int count(const std::string& city, int N, int part, int parts) {
 #define BAYS_MAIN main   // (lane_doors_test.cpp includes this file)
 #endif
 int BAYS_MAIN(int argc, char** argv) {
-  loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
+  loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(*profile::load(".", "paris-centre"));
   if (argc > 3 && std::string(argv[1]) == "count") return count(argv[2], std::atoi(argv[3]), argc > 4 ? std::atoi(argv[4]) : 0, argc > 5 ? std::atoi(argv[5]) : 1);
 
 #ifndef BASE
@@ -186,7 +186,7 @@ int BAYS_MAIN(int argc, char** argv) {
       const gg::Streets st(edges); for (const auto& b : own->buildings) { const auto w = a.walls.find(b.id); if (w == a.walls.end()) continue; for (const auto& d : w->second) { if (d.spans.empty() || d.len < 1 || !once.insert(&d).second) continue; const sg::Frame q = sg::wallFrame(d); const gg::Site s{d.ax, d.az, q.ux, q.uz, q.nx, q.nz};
         for (const auto& sp : d.spans) { gg::Laid L; gg::before(sp, s, st, *a.city.profile, [](double, double) { return 0.; }, {}, L); for (const auto& m : L.marks) if (m.kind >= gg::BOARD && gg::is(m.kind)) {   // the boards and what stands by the door: never the other city's, in a door, or in the way
             const bool board = m.kind <= gg::BOARD_PAINTED; const double mx = m.x - d.ax, mz = m.z - d.az, t = mx * q.ux + mz * q.uz, o = mx * q.nx + mz * q.nz - std::max(0., sp.out) - gg::OFF_WALL, half = board ? .36 : gg::bulkOf(m.kind).half, deep = board ? (o > .3 ? .70 : .47) : gg::bulkOf(m.kind).deep; door[0]++; doorKinds[m.kind]++;
-            const bool paris = a.city.profile->shops.fronts.joinery; door[1] += gg::townOf(m.kind) == (paris ? gg::Town::SanFrancisco : gg::Town::Paris); door[2] += sp.d1 > sp.d0 && t + half > sp.d0 - gg::DOOR_FREE + .01 && t - half < sp.d1 + gg::DOOR_FREE - .01; const double off = std::max(0., sp.out) + gg::OFF_WALL; bool tight = false; for (int e = -1; e <= 1; e++) { const double x = d.ax + q.ux * (t + e * half), z = d.az + q.uz * (t + e * half); tight = tight || st.room(x, z, q.nx, q.nz, deep + off) < deep + off - .01; } door[3] += tight;
+            const bool paris = a.city.profile->shops.fronts.joinery; door[1] += gg::townOf(m.kind) == (paris ? gg::Town::American : gg::Town::French); door[2] += sp.d1 > sp.d0 && t + half > sp.d0 - gg::DOOR_FREE + .01 && t - half < sp.d1 + gg::DOOR_FREE - .01; const double off = std::max(0., sp.out) + gg::OFF_WALL; bool tight = false; for (int e = -1; e <= 1; e++) { const double x = d.ax + q.ux * (t + e * half), z = d.az + q.uz * (t + e * half); tight = tight || st.room(x, z, q.nx, q.nz, deep + off) < deep + off - .01; } door[3] += tight;
             for (const auto& o2 : L.marks) if (&o2 != &m && gg::is(o2.kind) && (o2.kind <= gg::SHELF_WOOD || o2.kind >= gg::BOARD || o2.kind == gg::STEPS || o2.kind == gg::RAIL || o2.kind == gg::BOOKS)) { const double t2 = (o2.x - d.ax) * q.ux + (o2.z - d.az) * q.uz, h2 = o2.kind >= gg::BOARD ? (o2.kind <= gg::BOARD_PAINTED ? .36 : gg::bulkOf(o2.kind).half) : .52; if (std::fabs(t - t2) < half + h2 - .02) { door[4]++; break; } }
             if (seenKind[m.kind]++ < 3) { const LatLon g = a.city.proj->toLatLon({m.x, m.z}); std::printf("DOOR %d %.6f,%.6f n %.0f %s/%s\n", m.kind - gg::BOARD, g.lat, g.lon, std::atan2(q.nx, q.nz) * 57.2958, sp.trade.c_str(), sp.kind.c_str()); } }
           if (sp.room >= 0 && !sp.shut) for (const auto& [n, k, share] : {std::tuple<const char*, uint32_t, double>{"CAT", 120, .09}, {"PLANT", 129, .3}}) if (shop_wish::chance(sp.seed, k * 7919u + 13u) < share && seenKind[(int)k]++ < 8) { const double t = (sp.g0 + sp.g1) / 2; const LatLon g = a.city.proj->toLatLon({d.ax + q.ux * t, d.az + q.uz * t}); std::printf("%s %.6f,%.6f n %.0f %s/%s\n", n, g.lat, g.lon, std::atan2(q.nx, q.nz) * 57.2958, sp.trade.c_str(), sp.kind.c_str()); }
@@ -259,7 +259,7 @@ int BAYS_MAIN(int argc, char** argv) {
     check(m.vertexCount() > 100 && k - std::floor(k) < 0.25 && k - std::floor(k) > 0, "a shutter does not glow after dark");
   }
   for (const bool paris : {true, false}) for (const words::Unknown& k : words::load(".", paris ? "paris-centre" : "san-francisco")->shopLabels.unknown)
-    check(geo::shop_interiors::tradeNamed(paris ? geo::shop_interiors::Region::Paris : geo::shop_interiors::Region::Sf, k.trade, "x") >= 0, std::string("a room for ") + k.trade);
+    check(geo::shop_interiors::tradeNamed(paris ? geo::shop_interiors::Region::French : geo::shop_interiors::Region::American, k.trade, "x") >= 0, std::string("a room for ") + k.trade);
 
   // the building's side: the shops of a wall get their bays, the rest are not shops
   { shop_wish::WallWish w; w.only = true; w.shops = {{12, 8, &w}, {5, 5, &bays}, {21, 4, &shut}};

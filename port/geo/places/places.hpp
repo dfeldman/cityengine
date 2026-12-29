@@ -67,5 +67,12 @@ inline LatLon at(const Json& j, const char* k = "at") {
   return v && v->a.size() >= 2 ? LatLon{v->a[0].n, v->a[1].n} : LatLon{};
 }
 
+/** a line or an outline: "k": [[lat, lon], ...] */
+inline std::vector<LatLon> ring(const Json& j, const char* k) {
+  std::vector<LatLon> r;
+  if (const Json* v = j.find(k)) for (const Json& p : v->a) if (p.a.size() >= 2) r.push_back({p.a[0].n, p.a[1].n});
+  return r;
+}
+
 }  // namespace places
 }  // namespace geo

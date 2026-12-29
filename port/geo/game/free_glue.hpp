@@ -4,6 +4,7 @@
 #include "../city_data.hpp"
 #include "../ride/free_rider.hpp"
 #include "loop.hpp"
+#include "../places/bridge_walks.hpp"
 namespace geo {
 namespace game {
 inline bool TUNE_HANDS_OFF_SPARED = true;   // false: as before (the soak test compares)
@@ -17,10 +18,11 @@ inline void attachFree(GameLoop& loop, ride::FreeRider& r) {
   l->handsOff = [&r] { return TUNE_HANDS_OFF_SPARED && !r.person(); };
   r.onHit = [l](const ride::FreeHit& h) { if (!h.vehicle && !l->tumbling()) { l->tumble(h.side); if (l->collided) l->collided(); } };
 }
-/** the Golden Gate's walks: their middles lie 11.7 m each side of the model's own axis (landmarks/sf_golden_gate.hpp: guard 9.85, rail 13.5; place and bearing: public/landmarks/san-francisco/bridges.json) */
+/** a long bridge's walks (places/bridge_walks.hpp): on the Golden Gate their middles lie 11.7 m each side of the model's own axis (landmarks/sf_golden_gate.hpp: guard 9.85, rail 13.5; place and bearing: public/landmarks/san-francisco/bridges.json) */
 inline void attachDeck(sim::Crowd& crowd, const CityData& cd) {
-  if (!cd.proj || !cd.profile->surface.longDecks) return; const Point c = cd.proj->toLocal({37.819756, -122.478558}); const double a = -5.259 * 3.14159265358979 / 180, ux = std::sin(a), uz = std::cos(a); constexpr double MID = 11.7, NEAR = 3;
-  crowd.deckMiddle = [=](Point p) { const double o = (p.x - c.x) * uz - (p.z - c.z) * ux, k = std::copysign(MID, o) - o; return std::fabs(k) > NEAR || std::fabs(p.z - c.z) > 1200 ? p : Point{p.x + k * uz, p.z - k * ux}; };
+  const auto& walks = cd.profile->places<places::BridgeWalks>().walks; if (!cd.proj || walks.empty()) return;
+  const auto& b = walks[0]; const Point c = cd.proj->toLocal(b.at); const double a = b.heading * 3.14159265358979 / 180, ux = std::sin(a), uz = std::cos(a), middle = b.middle, half = b.half; constexpr double NEAR = 3;
+  crowd.deckMiddle = [=](Point p) { const double o = (p.x - c.x) * uz - (p.z - c.z) * ux, k = std::copysign(middle, o) - o; return std::fabs(k) > NEAR || std::fabs(p.z - c.z) > half ? p : Point{p.x + k * uz, p.z - k * ux}; };
 }
 /** free riding with no goal: the bike leads itself (ride/wander.hpp). Water: the sea and the Seine by the ground's height; sights: the tours' and the ones ridden past */
 inline void attachWander(ride::FreeRider& r, CityData& cd) {

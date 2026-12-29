@@ -6,7 +6,7 @@
 #include <map>
 #include "compare.hpp"
 #include "flower_gardens.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 
 using namespace geo;
 using namespace geo::rose;

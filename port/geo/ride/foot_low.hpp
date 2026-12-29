@@ -69,7 +69,7 @@ inline int lower(const Table* t, std::vector<PackedEdge>& edges) {
     std::vector<Point> p; for (size_t i = 0; i + 1 < e.points.size(); i += 2) p.push_back({e.points[i], e.points[i + 1]}); std::vector<double> h = *e.heights; if (p.size() < 2 || h.size() != p.size() || bend(r, p, h, 0, p.size() - 1, false) < 0) continue;
     n++; if (r.flat) { e.heights.reset(); e.ramp = false; continue; }   // a path on the ground again: no ramp, no bank
     Flat f; for (const Point& q : p) { f.push_back(q.x); f.push_back(q.z); } e.points = f; e.heights = h;
-    if (r.width > 0) e.width = r.width; if (!r.kind.empty()) e.walkStyle = "sf-" + r.kind + (r.rail.empty() ? "" : ":" + r.rail); }
+    if (r.width > 0) e.width = r.width; if (!r.kind.empty()) e.walkStyle = "foot-" + r.kind + (r.rail.empty() ? "" : ":" + r.rail); }
   return n;
 }
 /** the ride graph: a ride edge runs over one or more of the map's ways (RideEdge::over). Its columns, which the nearest-street grid reads, are written anew when points were put in */

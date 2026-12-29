@@ -228,7 +228,7 @@ SkyTile skyOf(const geo::TileData& t, bool wantBirds) {
 }
 
 void SkyTile::bench(const std::string& model, double x, double z, double h) {   // the top of its back (geo/furniture_fine.hpp), five places along it
-  const bool paris = model.rfind("paris", 0) == 0, sf = model == "bench"; const double top = paris ? .93 : sf ? .875 : 0, lz = paris ? -.222 : -.322;
+  const bool davioud = model.rfind("parisBench", 0) == 0; const double top = davioud ? .93 : model == "bench" ? .875 : 0, lz = davioud ? -.222 : -.322;
   if (!top) { low.push_back({x, 0, z, false}); return; }
   for (int k = -2; k <= 2; k++) { const double lx = k * .30 + .06; low.push_back({x + lx * std::cos(h) + lz * std::sin(h), top + PAVED, z - lx * std::sin(h) + lz * std::cos(h), true}); }
 }
@@ -246,7 +246,7 @@ struct SkyLife::Impl {
   PoolDraw draw[ac::P_COUNT];
   int craftShownV = 0, craftMaxV = 0;
   double updMax = 0, adoptMax = 0; long frames = 0;
-  std::string region;
+ 
   // ---- the birds
   std::unique_ptr<br::Birds> birds;
   struct BKind { Ref<MultiMesh> mm[br::P_COUNT]; MultiMeshInstance3D* node[br::P_COUNT] = {}; PackedFloat32Array buf[br::P_COUNT]; int cap = 0;
@@ -554,7 +554,7 @@ struct SkyLife::Impl {
 };
 
 SkyLife::SkyLife(Node3D* parent, geo::CityData* cd) : I(new Impl()) {
-  Impl& m = *I; m.parent = parent; m.cd = cd; m.TILE = cd->TILE; m.region = cd->profile->id;
+  Impl& m = *I; m.parent = parent; m.cd = cd; m.TILE = cd->TILE;
   const bool killed = envOn("GP_NOEXTRAS");
   m.wantAir = gq::cfg().aircraft && !envOn("GP_NOAIRCRAFT") && !killed;
   m.wantBirds = gq::cfg().birds && !envOn("GP_NOBIRDS") && !killed;

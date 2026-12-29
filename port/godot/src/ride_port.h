@@ -131,7 +131,7 @@ class RidePort : public Node3D {
   bool freeOn = true, fastWanted = false; int viewWanted = 2; double barsHeld = 0, barsS = 0;   // free rider
   void fastFrom() { fastWanted = steering ? steering == 1 : play == "couch"; }
   Timing times; bool obsOn = false, obsAir = false; double obsX = 0, obsZ = 0, leadX = 0, leadZ = 0;
-  String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
+  String repo_root = "/Users/dfeldman/cityengine", city;
   int view_ring = 3;        // render/city.ts:163 VIEW
   double power = 180;       // controls.ts LocalControls `watts` (the default with no input)
   double fixed_dt = 0;      // > 0: one sim step of this length per frame (tests); 0: real time in steps of SIM_DT

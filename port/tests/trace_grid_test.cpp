@@ -26,7 +26,7 @@ struct World {
   void open(const std::string& r, const std::string& name) {
     root = r; prep.install(cd, root, name); cd.setup(root, name);
     for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
-    loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); if (cd.index["origin"].type == Json::Obj) setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+    loadHandLooks(*profile::load(root, "paris-centre")); if (cd.index["origin"].type == Json::Obj) setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
     city = std::make_unique<City>(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/"); env.city = &cd;
   }
   void read(int tx, int tz) {

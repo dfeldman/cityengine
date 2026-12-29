@@ -3,7 +3,7 @@
 #include "arcades_port.h"
 #include "quality.h"
 #include "../../geo/arcades.hpp"
-#include "../../geo/gallery_rows.hpp"
+#include "../../geo/landmarks/paris_gallery_rows.hpp"
 #include "tune.hpp"
 
 #include <cstdlib>

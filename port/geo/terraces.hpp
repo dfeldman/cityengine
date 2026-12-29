@@ -20,7 +20,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "models.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "tile.hpp"
 
 namespace geo {

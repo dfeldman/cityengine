@@ -1,0 +1,15 @@
+{
+  "ships": [
+    {"model": "balclutha", "stands": "Balclutha", "at": [37.809648, -122.421786], "bearing": 134},
+    {"model": "ca-thayer", "stands": "C.A. Thayer", "at": [37.809182, -122.421719], "bearing": 134},
+    {"model": "eureka", "stands": "Eureka", "at": [37.809758, -122.42252], "bearing": 134},
+    {"model": "hercules", "stands": "Hercules", "at": [37.810137, -122.422457], "bearing": 134},
+    {"model": "alma", "stands": "Alma", "at": [37.810362, -122.422792], "bearing": 134},
+    {"model": "pampanito", "stands": "USS Pampanito", "at": [37.809958, -122.4164], "bearing": 128.8},
+    {"model": "jeremiah-obrien", "stands": "SS Jeremiah O'Brien", "at": [37.808675, -122.406859], "bearing": 177},
+    {"model": "taj-mahal-houseboat", "stands": "Taj Mahal Houseboat", "at": [37.861109, -122.481716], "bearing": 305}
+  ],
+  "narrowHomes": [
+    {"_note": "Waldo Point: north-west of here narrow outlines too are homes", "at": [37.862, -122.4905]}
+  ]
+}

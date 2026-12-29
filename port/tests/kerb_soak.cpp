@@ -17,7 +17,7 @@ struct Solid { fine::Block b; int kind; };
 struct Kerb {   // the tiles' pieces, kept for the whole ride
   std::string root, name; bool paris; CityData cd; TilePrep prep; std::unique_ptr<City> city; std::set<std::pair<int, int>> avail, in; std::map<std::pair<int, int>, std::vector<Solid>> at; std::map<std::pair<int, int>, std::vector<Stall>> stalls; std::map<std::pair<int, int>, std::vector<sim::StrollPost>> posts; long nWorks = 0, nKerb = 0, nDoor = 0, nStreet = 0;
   Kerb(const std::string& r, const std::string& n) : root(r), name(n), paris(n != "san-francisco") {
-    greens::root() = root; prep.install(cd, root, name); cd.setup(root, name); loadStyles(root + "/src/city/styles.json"); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+    greens::root() = root; prep.install(cd, root, name); cd.setup(root, name); loadStyles(root + "/src/city/styles.json"); loadHandLooks(*profile::load(root, "paris-centre")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
     city.reset(new City(cd.index, cd.profile, root + "/public/cities/" + name + "/v3/")); for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n}); }
   void tile(int x, int z) {
     if (at.count({x, z})) return; auto& S0 = at[{x, z}]; std::vector<std::pair<int, int>> v; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) if (avail.count({x + i, z + j}) && in.insert({x + i, z + j}).second) v.push_back({x + i, z + j});

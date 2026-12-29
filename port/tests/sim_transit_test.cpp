@@ -45,7 +45,7 @@ int main(int argc, char** argv) {
   Crowd crowd(g, CROWD_busy); crowd.G.runSpread = 0;   // (the old game's paces, to compare with it)
   // ---- the transit (golden lines: stock, tiles, rails)
   const bool sfRegion = city.rfind("sf", 0) == 0;
-  Trains life(sfRegion ? stockSF() : stockParis());
+  Trains life(sfRegion ? stockSF() : stockRer());
   life.network = false;   // (life.ts as it is)
   life.heightAt = [](double x, double z) { return 0.002 * x - 0.0015 * z + (x * x + z * z) * 1e-6; };
   int bad = 0, steps = 0, vchecks = 0;

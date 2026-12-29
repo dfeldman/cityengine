@@ -7,7 +7,7 @@
 #include "./car-wear.gdshaderinc"
 const float VAN_WEAR = 0.46;     // working-dirty, but cared for: from here ...
 const float VAN_WEAR2 = 0.80;    // ... to here
-uniform float wear_paris = 1.0;
+uniform float grey_dust = 1.0;
 uniform sampler2D sideTex : filter_linear_mipmap, repeat_disable;   // the deliveries' painted sides, 4 x 8 (tools/truck-sides.py)
 uniform float sides_on = 0.0;
 const float SIDE_PRINT = 0.92;   // how bright the print is
@@ -39,7 +39,7 @@ void vertex() {
 void fragment() {
   float k = floor(vA.w + 0.5), bits = floor(vD.w + 0.5), brake = mod(bits, 2.0), ind = mod(floor(bits / 2.0), 4.0), head = mod(floor(bits / 8.0), 2.0), beacon = mod(floor(bits / 32.0), 2.0), t = TIME + vB.w;
   vec3 ng = normalize(vN), v = normalize(tr_eye - vP), col; if (dot(ng, v) < 0.0) ng = -ng;
-  float seed = floor(vB.w * 64.0 + 0.5), far = length(tr_eye - vP); CwCar cw = CwCar(vec4(0.0), 0.0, vD.y + 0.85, vD.z + 0.17, seed, mix(VAN_WEAR, VAN_WEAR2, tr_hash(vec2(seed * 1.7, 3.0))), wear_paris, vD.x < 0.5 ? 1.0 : 0.0, 1.0);
+  float seed = floor(vB.w * 64.0 + 0.5), far = length(tr_eye - vP); CwCar cw = CwCar(vec4(0.0), 0.0, vD.y + 0.85, vD.z + 0.17, seed, mix(VAN_WEAR, VAN_WEAR2, tr_hash(vec2(seed * 1.7, 3.0))), grey_dust, vD.x < 0.5 ? 1.0 : 0.0, 1.0);
   if (k > 4.5 && k < 5.5) {   // a pane: the street in it, the cab behind it
     vec3 o = vA.xyz, d = normalize(o - vE), amb = tr_ambient(vP, ng), inside = vec3(0.012) * amb, hd = vec3(-CP_SEAT_X, vD.z, vD.y); float sill = hd.y - 0.42, floorY = sill - 0.5;
     float tx = d.x > 0.0 ? (0.92 - o.x) / max(d.x, 1e-3) : (-0.92 - o.x) / min(d.x, -1e-3), wall = hd.z - 0.42; vec3 q = o + d * tx;
@@ -66,7 +66,7 @@ void fragment() {
     else if (k > 15.5) { m.alb = tr_lin(vB.rgb) * 0.6; m.rough = 0.3; m.coat = 1.0; glow = tr_lin(vB.rgb) * mix(0.25, 0.9, tr_night); }   // a taxi's sign
     else { m.alb = vec3(0.62, 0.63, 0.64) * (1.0 - 0.3 * low); m.rough = 0.3; m.metal = 1.0; m.mirror = 0.4; }                   // bright metal
     if (WEAR_ON > 0.5) { if (k < 4.5) { vec3 bend; cw_skin(m, cw, vA.xyz, normalize(vL), k < 3.5 ? 1.0 : 0.0, 0.0, far, bend); if (dot(bend, bend) > 1e-6) ng = normalize(ng + vX * bend.x + vY * bend.y + vZ * bend.z); } else if (k > 5.5 && k < 7.5) cw_wheel(m, cw, step(6.5, k), 1.0); }
-    m.ao = mix(0.5, 1.0, smoothstep(0.05, 0.7, vA.y)) * step(-1.0, wear_paris);   /* (always 1; the switch off would leave the uniform unused, and the baker cannot do that) */ col = tr_lit(m, vP, ng, ng, v) + (glow + glow * glow * 0.35) * tr_unexpose * LAMP_GAIN;
+    m.ao = mix(0.5, 1.0, smoothstep(0.05, 0.7, vA.y)) * step(-1.0, grey_dust);   /* (always 1; the switch off would leave the uniform unused, and the baker cannot do that) */ col = tr_lit(m, vP, ng, ng, v) + (glow + glow * glow * 0.35) * tr_unexpose * LAMP_GAIN;
   }
   ALBEDO = tr_air(col, vP);
 }

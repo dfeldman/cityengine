@@ -224,7 +224,7 @@ static int find(int argc, char** argv) {
 int main(int argc, char** argv) {
   loadStyles("src/city/styles.json");
   loadSpecials(slurp("data/appearance/specials.json"));
-  loadHandLooks(slurp("src/city/paris-looks.json"));
+  loadHandLooks(*profile::load(".", "paris-centre"));
   if (argc > 1 && std::string(argv[1]) == "report") return report();
   if (argc > 3 && std::string(argv[1]) == "find") return find(argc, argv);
   readerChecks();

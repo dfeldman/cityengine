@@ -26,7 +26,7 @@ static SpeciesRoots rootsFor(const std::string& gen) {
   if (gen == "decid") r.own = AK + "/tools/deciduousgen/species";
   else if (gen == "conifer") r.own = AK + "/tools/conifergen/species";
   else if (gen == "bush") r.own = AK + "/tools/bushgen/species";
-  else { r.own = CE + "/tools/sftrees/species"; r.tt = AK + "/tools/deciduousgen/species"; r.ttc = AK + "/tools/conifergen/species"; r.sfMode = true; }
+  else { r.own = CE + "/tools/sftrees/species"; r.tt = AK + "/tools/deciduousgen/species"; r.ttc = AK + "/tools/conifergen/species"; r.streetSet = true; }
   return r;
 }
 

@@ -12,10 +12,10 @@ namespace geo {
 namespace treekit {
 
 // Where species files live. `own` is the generator's species/ folder; tt/ttc are assetkit's deciduousgen/conifergen
-// species folders (only the SF generator uses the prefixes). sfMode switches on sftrees' extras (prefixes, compact, set).
+// species folders (only the SF generator uses the prefixes). streetSet switches on sftrees' extras (prefixes, compact, set).
 struct SpeciesRoots {
   std::string own, tt, ttc;
-  bool sfMode = false;
+  bool streetSet = false;
 };
 
 inline std::string readFile(const std::string& path) {
@@ -142,9 +142,9 @@ inline void resolve_relative(Json& spec) {  // genkit.py:56
   }
 }
 
-// genkit.load_species, or sftrees/gen.py load_species when roots.sfMode
+// genkit.load_species, or sftrees/gen.py load_species when roots.streetSet
 inline Json load_species(const SpeciesRoots& roots, const std::string& name) {
-  if (roots.sfMode) {
+  if (roots.streetSet) {
     if (name.compare(0, 4, "ttc:") == 0) return Json::parse(readFile(roots.ttc + "/" + name.substr(4) + ".json"));
     if (name.compare(0, 3, "tt:") == 0) return Json::parse(readFile(roots.tt + "/" + name.substr(3) + ".json"));
   }
@@ -156,7 +156,7 @@ inline Json load_species(const SpeciesRoots& roots, const std::string& name) {
     _deep_update(merged, rest);
     spec = merged;
   }
-  if (roots.sfMode) {
+  if (roots.streetSet) {
     if (spec.has("compact")) {
       double k = spec["compact"].n;
       jerase(spec, "compact");

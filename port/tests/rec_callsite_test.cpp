@@ -26,7 +26,7 @@ static std::string diffRet(const Json& rec, const Json& got) { return jsonDiff(r
 int main(int argc, char** argv) {
   const std::string file = argc > 1 ? argv[1] : "port/golden/out/rec-cite-mini.jsonl";
   loadStyles("src/city/styles.json");
-  loadHandLooks(readFile("src/city/paris-looks.json"));
+  loadHandLooks(*profile::load(".", "paris-centre"));
   for (const Json& r : recLoad(file, "city/hand-looks.ts:setHandOrigin")) setHandOrigin({recNum(r["args"][(size_t)0]["lat"]), recNum(r["args"][(size_t)0]["lon"])});
   recEach(file, {"city/frontage.ts:streetIndex", "city/frontage.ts:facesStreet", "city/frontage.ts:centreDistance", "city/frontage.ts:pavementDepth",
                  "map/footing.ts:simplifyRing", "render/sliver.ts:sliverTamed", "render/sliver.ts:snappedMinHeight", "render/deck-cap.ts:capUnderDecks",

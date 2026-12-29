@@ -137,7 +137,7 @@ static gq::Cfg wanted() {
 }
 // the sun over the city now, by the date and the place (NOAA's short form): "real time in the city"
 static const char* realHour(const std::string& city) {
-  const cities::City* c = cities::find(city); if (!c && ride) c = cities::find(ride->profile().city); const double lat = c ? c->lat : 48.86, lon = c ? c->lon : 2.35, R = 3.14159265358979 / 180, LOW_SUN = 6; const std::time_t t = std::time(nullptr); std::tm u{}; gmtime_r(&t, &u);
+  const cities::City* c = cities::find(city); if (!c && ride) c = cities::find(ride->profile().city); const double lat = c ? c->lat : 45, lon = c ? c->lon : 0, R = 3.14159265358979 / 180, LOW_SUN = 6; const std::time_t t = std::time(nullptr); std::tm u{}; gmtime_r(&t, &u);
   const double h = u.tm_hour + u.tm_min / 60.0, g = 2 * R * 180 / 365 * (u.tm_yday + (h - 12) / 24), eq = 229.18 * (0.000075 + 0.001868 * std::cos(g) - 0.032077 * std::sin(g) - 0.014615 * std::cos(2 * g) - 0.040849 * std::sin(2 * g)), dec = 0.006918 - 0.399912 * std::cos(g) + 0.070257 * std::sin(g) - 0.006758 * std::cos(2 * g) + 0.000907 * std::sin(2 * g);
   double ha = (h * 60 + eq + 4 * lon) / 4 - 180; while (ha < -180) ha += 360; while (ha > 180) ha -= 360; const double up = std::asin(std::sin(lat * R) * std::sin(dec) + std::cos(lat * R) * std::cos(dec) * std::cos(ha * R)) / R; return up > LOW_SUN ? "day" : up < -LOW_SUN ? "night" : ha < 0 ? "dawn" : "dusk";
 }

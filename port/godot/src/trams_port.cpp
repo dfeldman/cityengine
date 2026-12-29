@@ -128,7 +128,7 @@ struct TramFleet::Impl {
   std::atomic<bool> built{false};
   bool adopted = false;
   std::map<long, std::vector<double>> tileRails;  // tile -> the rail ids (kept for stats only)
-  explicit Impl(bool p) : metro(p), trains(p ? gs::stockParis() : gs::stockSF()), models(p ? geo::parisTrainModels() : geo::sfTrainModels()) {
+  explicit Impl(bool p) : metro(p), trains(p ? gs::stockRer() : gs::stockSF()), models(p ? geo::rerTrainModels() : geo::bartTrainModels()) {
     slotOf.resize(models.size());
     for (size_t k = 0; k < models.size(); k++) {
       slotOf[k].resize(models[k].size());

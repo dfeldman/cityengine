@@ -1137,7 +1137,7 @@ static bool buildInner(const Input& in, const HeightAt& h, Output& out) {
   struct Off { ~Off() { geo::TOWER_GROUND = nullptr; } } off; geo::TOWER_GROUND = [&](double x, double z) { const geo::V3 w = geo::worldPosition(p, x, 0, z); return (h(w[0], w[2]) - w[1]) / p.scale; };
   const auto it = table().find(in.proc);
   if (it == table().end()) {
-    try { if (in.paris && in.proc == "notreDameDesVictoires") geo::paris_audit::notreDameDesVictoires(mb, p.built);  // else SF's church (lmf5)
+    try { if (in.haussmann && in.proc == "notreDameDesVictoires") geo::paris_audit::notreDameDesVictoires(mb, p.built);  // else SF's church (lmf5)
       else if (!buildFamily(in, p, mb)) return false; }
     catch (const std::exception&) { return false; }  // SF recipe/facade rows (port/tools/gen-*-rows.ts); a thrown build draws nothing, as the TS loader catches it
   }

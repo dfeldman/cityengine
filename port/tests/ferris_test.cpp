@@ -4,6 +4,10 @@
 #include <fstream>
 #include "compare.hpp"
 #include "ferris.hpp"
+#include "profile/profile.hpp"
+#include "places/ferris_wheels.hpp"
+static const auto SF = geo::profile::load(".", "san-francisco"), PA = geo::profile::load(".", "paris-centre");
+static const geo::ferris::WheelSpec &SKYSTAR = SF->places<geo::places::FerrisWheels>().wheels.at(0), &ROUE = PA->places<geo::places::FerrisWheels>().wheels.at(0);
 
 using namespace geo;
 
@@ -33,7 +37,7 @@ int main() {
     const Json g = Json::parse(line);
     const std::string name = g["name"].s;
     if (name.rfind("pose:", 0) == 0) {
-      const ferris::WheelSpec& spec = name == "pose:skystar" ? ferris::SKYSTAR : ferris::ROUE_DE_PARIS;
+      const ferris::WheelSpec& spec = name == "pose:skystar" ? SKYSTAR : ROUE;
       ferris::Wheel w; w.W = spec; w.bx = 123.4; w.by = 5.6; w.bz = -789.1;
       for (const Json& row : g["rows"].a) {
         w.angle = row.a[0].n; checks++;
@@ -44,11 +48,11 @@ int main() {
       continue;
     }
     MeshBuilder m;
-    if (name == "skystar-wheel") m = ferris::wheelMesh(ferris::SKYSTAR);
+    if (name == "skystar-wheel") m = ferris::wheelMesh(SKYSTAR);
     else if (name == "skystar-gondola") m = ferris::gondolaMesh();
-    else if (name == "roue-wheel") m = ferris::wheelMesh(ferris::ROUE_DE_PARIS);
+    else if (name == "roue-wheel") m = ferris::wheelMesh(ROUE);
     else if (name == "roue-cabin") m = ferris::cabinMesh();
-    else if (name == "roue-legs") m = ferris::legsMesh(ferris::ROUE_DE_PARIS);
+    else if (name == "roue-legs") m = ferris::legsMesh(ROUE);
     else { fail(name, "name", "unknown piece"); continue; }
     pieces++; checks += 2;
     if (g["nv"].n != (double)m.vertexCount() || g["ni"].n != (double)m.indices.size()) fail(name, "counts", "nv/ni");

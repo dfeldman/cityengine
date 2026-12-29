@@ -367,7 +367,7 @@ inline std::string fileFor(const Entry& e, int lod, const ModelIndex& idx) {
   const auto it = idx.find(e.asset);
   if (it == idx.end()) return "";
   const ModelInfo& info = it->second;
-  return (info.region.empty() ? std::string("sf") : info.region) + "/" + e.asset + ".lod" + std::to_string(std::min(lod, info.lods - 1)) + ".glb";
+  return info.region + "/" + e.asset + ".lod" + std::to_string(std::min(lod, info.lods - 1)) + ".glb";
 }
 inline std::string keyFor(const Entry& e, int lod, const ModelIndex& idx) {
   const std::string file = fileFor(e, lod, idx);

@@ -23,7 +23,7 @@ static void note(const std::string& fn, const std::string& d) {
 int main(int argc, char** argv) {
   const std::string file = argc > 1 ? argv[1] : "port/golden/out/callsite-extra.jsonl";
   loadStyles("src/city/styles.json");
-  loadHandLooks(readFile("src/city/paris-looks.json"));
+  loadHandLooks(*profile::load(".", "paris-centre"));
   setHandOrigin({48.855, 2.3468});
   std::ifstream f(file);
   if (!f) { std::printf("cannot open %s\n", file.c_str()); return 2; }

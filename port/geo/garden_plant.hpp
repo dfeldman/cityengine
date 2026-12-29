@@ -1,5 +1,5 @@
 // garden_plant.hpp — src/render/garden.ts (the planting half: boxHedge, trunks, shrubs, flower beds, hoops, lawnEdge, squarePlanting, plant) and
-// topiary.ts (topiaryCone / topiaryBox; topiaryBall is in paris_furniture.hpp), plus city.ts:5667-5726 (the call site, `gardenSection`).
+// topiary.ts (topiaryCone / topiaryBox; topiaryBall is in boulevard_furniture.hpp), plus city.ts:5667-5726 (the call site, `gardenSection`).
 // Line-by-line, tagged `// garden.ts:N`. The ground-flats half (gravel / lawn / bed filing) is garden_tiles.hpp.
 // FLOWER_GARDENS (flower_gardens.hpp / roses.hpp: rose, dahlia, tulip and iris beds inside the hand-listed rings: Musee Rodin, Bagatelle, the Parc
 // Floral de Vincennes) are planted by rose::flowerBed / flowerBorder (garden.ts:445-515, 828-838); the others by `flowers`.
@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <map>
 #include "city_clutter.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "topiary_cone.hpp"  // the tp:: cone/box block lives there
 #include "flower_gardens.hpp"
 

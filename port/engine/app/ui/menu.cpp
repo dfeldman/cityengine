@@ -76,7 +76,7 @@ static Items creditLines(const std::string& t, bool html, float wide) {
 static Items creditsPage() {
   static Items v; static float at = 0; const float wide = std::min(screen().w - 20 * u(), WIDE * u()) - 54 * u();   // (as a note row has room, draw() below: wider and the lines were cut with dots) if (!v.empty() && std::fabs(at - wide) < 1) return v; v.clear(); at = wide;
   const std::string r = geo::datafs::root(); std::string t; if (geo::datafs::read(r + "/port/assets/credits/credits.html", t)) v = creditLines(t, true, wide);
-  if (geo::datafs::read(r + "/docs/credits/paris-img2glb-statues.md", t)) for (auto& i : creditLines(t, false, wide)) v.push_back(i);
+  if (geo::datafs::read(r + "/docs/credits/statues.md", t)) for (auto& i : creditLines(t, false, wide)) v.push_back(i);
   if (v.empty()) v.push_back(info("The credits are missing from this copy", "")); return v;
 }
 static Items aboutPage() { return {info("Map data", "\u00a9 OpenStreetMap contributors, ODbL"), info("Order pictures", "Noto Emoji, Google, OFL / Apache 2.0"), info("Letters", "Open Sans, OFL"), info("Graphics", "sokol, zlib licence"), sub("Everybody's work", "", creditsPage)}; }

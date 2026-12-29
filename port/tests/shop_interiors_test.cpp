@@ -17,7 +17,7 @@ namespace si = geo::shop_interiors;
 // the photographed rooms (shop_rooms.hpp, no golden: ours): every trade finds a room in its city, names steer, the draw is fair and never a flat or a hall
 static long roomChecks(long& bad) {
   long n = 0; const auto check = [&](bool ok, const std::string& what) { n++; if (!ok && ++bad <= 20) std::printf("  FAIL rooms: %s\n", what.c_str()); };
-  for (const si::Region r : {si::Region::Paris, si::Region::Sf}) {
+  for (const si::Region r : {si::Region::French, si::Region::American}) {
     const std::string c = si::regionName(r); const int N = si::roomCount((int)r); std::vector<int> seen((size_t)std::max(N, 1), 0);
     if (!N) { std::printf("  (%s has no rooms yet)\n", c.c_str()); continue; }
     int at = 0; for (const auto& run : si::roomRuns((int)r)) { check(run.first == at && run.count > 0, c + " runs are in order at " + run.kind); at += run.count; }
@@ -36,12 +36,12 @@ static long roomChecks(long& bad) {
       unused += !group && !kind; std::printf("  %s room %d: not by a trade%s\n", c.c_str(), q, group ? ", by its group" : kind ? ", by its kind" : ""); }
      std::printf("  %s: %d rooms, %d never chosen, %zu in the nameless draw\n", c.c_str(), N, unused, drawn.size()); check(unused == 0, c + " every room is used");
     const auto kindAt = [&](int q) { for (const auto& run : si::roomRuns((int)r)) if (q >= run.first && q < run.first + run.count) return std::string(run.kind); return std::string(); };
-    const std::vector<std::array<std::string, 3>> named = r == si::Region::Paris ? std::vector<std::array<std::string, 3>>{{"boutique", "Coiffure Élégance", "hair"}, {"epicerie", "Boucherie du Marché", "butcher"}, {"epicerie", "Fromagerie Laurent", "cheese"}, {"epicerie", "Poissonnerie", "fish"}, {"mode", "Chaussures Léon", "shoes"}, {"mode", "Bijouterie d'Or", "jewels"}, {"boutique", "Pressing Rapide", "laundry"}}
+    const std::vector<std::array<std::string, 3>> named = r == si::Region::French ? std::vector<std::array<std::string, 3>>{{"boutique", "Coiffure Élégance", "hair"}, {"epicerie", "Boucherie du Marché", "butcher"}, {"epicerie", "Fromagerie Laurent", "cheese"}, {"epicerie", "Poissonnerie", "fish"}, {"mode", "Chaussures Léon", "shoes"}, {"mode", "Bijouterie d'Or", "jewels"}, {"boutique", "Pressing Rapide", "laundry"}}
                                                                                  : std::vector<std::array<std::string, 3>>{{"boutique", "Mission Barber", "hair"}, {"coffee", "Boba Time", "boba"}, {"boutique", "Valencia Vintage", "thrift"}, {"books", "Vinyl Records", "records"}, {"corner", "Hill Meat Co", "butcher"}};
-    if (r == si::Region::Sf) for (const auto& q : std::vector<std::array<std::string, 4>>{{"bar", "bar", "Hayes Wine Cellar", "winebar"}, {"bar", "bar", "Geary Sports Grill", "sportsbar"}, {"bar", "bar", "The Velvet Lounge", "cocktail"}, {"bar", "bar", "Old Anchor Tavern", "dive"},
+    if (r == si::Region::American) for (const auto& q : std::vector<std::array<std::string, 4>>{{"bar", "bar", "Hayes Wine Cellar", "winebar"}, {"bar", "bar", "Geary Sports Grill", "sportsbar"}, {"bar", "bar", "The Velvet Lounge", "cocktail"}, {"bar", "bar", "Old Anchor Tavern", "dive"},
       {"chinese", "", "Tanuki Sushi", "sushi"}, {"chinese", "", "Jade Dim Sum", "dimsum"}, {"diner", "restaurant", "Chez Lucien", "whitecloth"}, {"hall-lobby", "", "The Andrews Hotel", "inn"}}) if (si::roomsOf(1, q[3]).second) for (int turn : {-1, 0, 7})
       check(kindAt(si::roomFor(r, si::indexOf(r, q[0]), q[2], 5, 9, q[1], turn)) == q[3], c + " \"" + q[2] + "\" is a " + q[3]);
-    { const std::string food = r == si::Region::Paris ? "restaurant" : "diner"; for (const char* said : {"", "restaurant"}) for (int turn : {-1, 0, 7}) {   // trays, never tablecloths; and nobody else among the trays
+    { const std::string food = r == si::Region::French ? "restaurant" : "diner"; for (const char* said : {"", "restaurant"}) for (int turn : {-1, 0, 7}) {   // trays, never tablecloths; and nobody else among the trays
         const auto got = [&](const std::string& name) { return kindAt(si::roomFor(r, si::indexOf(r, food), name, 5, 9, said, turn)); };
         for (const char* n : {"McDonald's", "Burger King", "KFC", "Döner Kebab", "Restauration rapide"}) check(got(n) == "fastfood", c + " \"" + n + "\" is fast food, got " + got(n));
         for (const char* n : {"Subway", "Sandwicherie"}) check(got(n) == "sandwich", c + " \"" + n + "\" is a sandwich counter, got " + got(n));
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
   std::string line;
   long checks = 0, bad = 0, names = 0, regs = 0, eyes = 0, gated = 0, lists = 0;
   auto fail = [&](const std::string& what, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", what.c_str(), d.c_str()); };
-  auto regionOf = [](const std::string& s) { return s == "paris" ? si::Region::Paris : si::Region::Sf; };
+  auto regionOf = [](const std::string& s) { return s == "paris" ? si::Region::French : si::Region::American; };
   si::Registry* reg = nullptr;
   std::unique_ptr<si::Registry> regOwner;
   std::array<double, si::SHOP_N * 4> arr{};

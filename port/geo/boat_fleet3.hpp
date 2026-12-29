@@ -5,15 +5,12 @@
 
 namespace geo {
 namespace boatfleet {
-/** where each lies: the place and bearing (compass degrees of the bow) the picture-made model had. stands: the landmark of that name is then not built */
-struct ShipBerth { int kind; const char *asset, *stands; double lat, lon, bearing; };
-inline const std::vector<ShipBerth>& shipBerths() {
-  static const std::vector<ShipBerth> v = {
-    {BALCLUTHA, "balclutha", "Balclutha", 37.809648, -122.421786, 134}, {THAYER, "ca-thayer", "C.A. Thayer", 37.809182, -122.421719, 134}, {EUREKA, "eureka", "Eureka", 37.809758, -122.42252, 134},
-    {HERCULES, "hercules", "Hercules", 37.810137, -122.422457, 134}, {ALMA, "alma", "Alma", 37.810362, -122.422792, 134}, {PAMPANITO, "pampanito", "USS Pampanito", 37.809958, -122.4164, 128.8},
-    {OBRIEN, "jeremiah-obrien", "SS Jeremiah O'Brien", 37.808675, -122.406859, 177},
-    {TAJ, "taj-mahal-houseboat", "Taj Mahal Houseboat", 37.861109, -122.481716, 305}};
-  return v;
+/** the ship of this name (places/moored_ships.hpp: where each lies), -1: none */
+inline int shipNamed(const std::string& model) {
+  static const std::pair<const char*, int> KINDS_BY_NAME[] = {{"balclutha", BALCLUTHA}, {"ca-thayer", THAYER}, {"eureka", EUREKA}, {"hercules", HERCULES},
+    {"alma", ALMA}, {"pampanito", PAMPANITO}, {"jeremiah-obrien", OBRIEN}, {"taj-mahal-houseboat", TAJ}};
+  for (const auto& k : KINDS_BY_NAME) if (model == k.first) return k.second;
+  return -1;
 }
 
 struct Ship3 {   // what these ships share

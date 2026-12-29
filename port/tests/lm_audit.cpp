@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
   std::vector<Json> want; std::function<void(const std::string&, int)> rd = [&](const std::string& f, int d) { if (d > 4) return; Json a; try { a = Json::parse(cityReadFile(root + "/public/landmarks/" + f)); } catch (...) { return; }
     if (a.type == Json::Arr) for (const Json& e : a.a) { if (e.has("include")) rd(e["include"].s, d + 1); else if (e.has("procedural") && lmk::isPorted(e["procedural"].s)) want.push_back(e); } }; rd(cd.profile->id + ".json", 0);
   std::map<std::string, Proc> P; std::mutex mu; std::atomic<size_t> next{0}; const char* only = std::getenv("ONLY");
-  auto work = [&] { for (;;) { const size_t i = next++; if (i >= want.size()) return; const Json& j = want[i]; lmk::Input I; I.proc = j["procedural"].s; I.paris = paris; if (only && I.proc != only) continue;
+  auto work = [&] { for (;;) { const size_t i = next++; if (i >= want.size()) return; const Json& j = want[i]; lmk::Input I; I.proc = j["procedural"].s; I.haussmann = paris; if (only && I.proc != only) continue;
     if (j.has("front") && j["front"].type == Json::Num) { I.hasFront = true; I.front = j["front"].n; } if (j.has("size")) { I.hasSize = true; I.sx = j["size"][0].n; I.sz = j["size"][1].n; } if (j.has("height")) { I.hasHeight = true; I.height = j["height"].n; }
     if (j.has("kit") && j["kit"].type == Json::Obj) I.kitJson = j["kit"].dump(); if (j.has("scale")) I.scale = j["scale"].n;
     double x = 0, z = 0; const PackedBuilding* best = nullptr; size_t bn = 0; for (double id : lm::packedIds(j)) if (auto it = ring.find(id); it != ring.end() && it->second.ring.size() > bn) { best = &it->second; bn = it->second.ring.size(); }
@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
         double y = o.a[1], h = o.h, fl = o.foot; if (!shop_steps::seat(y, h, fl, g, *cd.profile, o.top)) { gone++; continue; } n1 += g - y > .3; d1 = std::max(d1, g - y); }
       const auto ll = cd.proj->toLatLon({at[0], at[2]}); std::lock_guard<std::mutex> lk(mu); std::printf("SUNK\t%s\t%.6f,%.6f\t%zu\t%d\t%d\t%d\t%.2f\t%.2f\n", I.proc.c_str(), ll.lat, ll.lon, q.shopPanes.size(), n0, n1, gone, d0, d1); continue; }
     if (std::getenv("PANES")) {   // PANES=1: the rooms behind its shop glass (geo/landmarks/shop_glass.hpp), against what the shader and an ordinary shop (geo/shopfront.hpp) take for granted: one line a pane and one a landmark, no colours
-      const auto R = paris ? shop_interiors::Region::Paris : shop_interiors::Region::Sf; int bad[7] = {0, 0, 0, 0, 0, 0, 0}, any = 0, lit = 0, thin = 0;
+      const auto R = paris ? shop_interiors::Region::French : shop_interiors::Region::American; int bad[7] = {0, 0, 0, 0, 0, 0, 0}, any = 0, lit = 0, thin = 0;
       for (const auto& q : o.shopPanes) { const double ux = q.b[0] - q.a[0], uz = q.b[2] - q.a[2], w = std::hypot(ux, uz), nl = std::hypot(q.n[0], q.n[1]), lo = q.a[1] - q.foot, nx = q.n[0], nz = q.n[1], mx = (q.a[0] + q.b[0]) / 2, mz = (q.a[2] + q.b[2]) / 2;
         const bool shut = shop_glass::hidden(o.positions, o.indices, {q.a[0], q.a[1], q.a[2]}, {q.b[0], q.b[1], q.b[2]}, q.h, nx, nz);
         const uint32_t h = shop_interiors::mix32((uint32_t)(int64_t)std::lround(q.seed * 100)); const int room = shop_interiors::roomOfKind(R, shop_interiors::kindSaid(R, q.name, q.kind), h);

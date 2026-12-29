@@ -10,6 +10,7 @@
 #include <vector>
 #include "compare.hpp"
 #include "mesh_builder.hpp"
+#include "old_words.hpp"
 
 namespace geo {
 
@@ -52,7 +53,7 @@ inline std::vector<Json> recLoad(const std::string& path, const std::string& key
   std::string line, needle = "\"k\":\"" + key + "\"";
   while (std::getline(f, line)) {
     if (line.find(needle) == std::string::npos) continue;
-    out.push_back(Json::parse(line));
+    out.push_back(Json::parse(oldWords(line)));
   }
   return out;
 }

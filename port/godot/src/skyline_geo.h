@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "json.hpp"
 namespace sky {
 struct Item {
   std::string name, procedural;
@@ -11,5 +12,5 @@ struct Item {
   std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices;
 };
 /** the five stand-ins from `<root>/src/city/sf/far/*.json`; buildings under minH metres are left out (0: all, as the TS). false: a file is missing */
-bool buildFar(const std::string& root, double minH, std::vector<Item>& out);
+bool buildFar(const geo::Json& towns, double minH, std::vector<Item>& out);
 }  // namespace sky

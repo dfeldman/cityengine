@@ -551,7 +551,7 @@ void CarFleet::begin(double dt, double camX, double camZ, bool have) {
   Impl& m = *I;
   m.frame++; m.dt = dt; m.camX = camX; m.camZ = camZ; m.haveCam = have;
   m.nearN = 0; m.wheelN = 0; m.haveNear = false;
-  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("wear_paris", m.place->traffic.greyDust ? 1.0f : 0.0f); m.real.begin(); m.real.view.at(m.parent);
+  m.drainShapes(); if (!m.real.up && m.real.ready(m.parent) && m.real.vanMat.is_valid()) m.real.vanMat->set_shader_parameter("grey_dust", m.place->traffic.greyDust ? 1.0f : 0.0f); m.real.begin(); m.real.view.at(m.parent);
   for (auto& kv : m.shapes) kv.second->n = 0;
 }
 

@@ -2,7 +2,7 @@
 //   clang++ -std=c++17 -O2 -w -Iport/base -Iport/geo -I$HOME/sokol-tools/stb port/tests/signal_sheet.cpp -lz -o port/build/watch/signal_sheet && port/build/watch/signal_sheet out.png [paris|post|mast|mastfar] [phase 0 red, 1 amber, 2 green]
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
-#include "sf_furniture.hpp"
+#include "downtown_furniture.hpp"
 #include <cstdio>
 using namespace geo;
 int main(int argc, char** argv) {

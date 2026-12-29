@@ -231,7 +231,7 @@ inline void furnitureS12(City& c, TileBuild& T, FurnitureOut& F) {
           const double h = clutterHash(e.id, end + 7);
           const double side = h < 0.5 ? 1 : -1;
           if (h < 0.35 || (h > 0.5 && h < 0.8)) { const double sd = e.id * 3 + end; put(s, side, e.width / 2 + e.walk - 0.45, PlaceFn([sd](MeshBuilder& o) { newsRacks(o, sd); }), M_PI / 2); }
-          else put(s + 2, -side, e.width / 2 + 0.55, PlaceFn(sfTrashCanM));
+          else put(s + 2, -side, e.width / 2 + 0.55, PlaceFn(downtownTrashCanM));
         }
       }
       auto shopsAlong = [&]() -> double {
@@ -603,11 +603,11 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
         layStalls(f.x, f.z, c.streetBearing(f.x, f.z), 8 + std::fmod(std::fabs(jsRound(f.x * 13 + f.z * 29)), 9), pf.market == "trestles" ? ms::Style::Trestles : ms::Style::Tents, std::fabs(jsRound(f.x * 13 + f.z * 29)));
         continue;
       }
-      if (boulevard && ps::PARIS_STREET.count(f.kind)) {
+      if (boulevard && ps::BOULEVARD_STREET.count(f.kind)) {
         const double seed = std::fabs(jsRound(f.x * 13 + f.z * 29));
         if (!(!pointKerb.inside(f.x, f.z, 0.4) && !inBlock0(f.x, f.z))) continue;
         if ((f.kind == "statue" || f.kind == "bust" || f.kind == "sculpture") && figureTaken(c, f.x, f.z)) continue;
-        const ps::StreetModel model = ps::parisStreetModel(f.kind, seed);
+        const ps::StreetModel model = ps::boulevardStreetModel(f.kind, seed);
         double bearing = c.streetBearing(f.x, f.z);
         if (f.kind == "sanisette") {
           auto nrs = pointKerb.near(f.x, f.z);
@@ -690,17 +690,17 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       PlaceFn model; bool isGuimardEntrance = false, isPanel = false;
       const std::string& metroS = pf.metro;
       if (f.kind == "metro") {
-        if (metroS == "guimard" && S.guimardAt && !S.guimardAt(f.x, f.z) && !(S.canopyAt && S.canopyAt(f.x, f.z))) { model = hasStationPanel(f.x, f.z, sp::EVERY) ? PlaceFn(parisEntrancePanelM) : PlaceFn(parisEntranceM); isPanel = hasStationPanel(f.x, f.z, sp::EVERY); }
+        if (metroS == "guimard" && S.guimardAt && !S.guimardAt(f.x, f.z) && !(S.canopyAt && S.canopyAt(f.x, f.z))) { model = hasStationPanel(f.x, f.z, sp::EVERY) ? PlaceFn(boulevardEntrancePanelM) : PlaceFn(boulevardEntranceM); isPanel = hasStationPanel(f.x, f.z, sp::EVERY); }
         else if (metroS == "sunken-stair" && hasStationPanel(f.x, f.z, sp::EVERY)) { model = PlaceFn(bartEntrancePanelM); isPanel = true; }
         else { model = entry("metro", metroS); isGuimardEntrance = metroS == "guimard"; }
       } else if (f.kind == "fountain" && f.wallace && fine::collecting && wallace) { const bool red = S.redWallace && jsHypot({S.redWallace->x - f.x, S.redWallace->z - f.z}) < 6;
         model = PlaceFn([red](MeshBuilder& o) { turned::wallace(o, red ? turned::V{0.62, 0.07, 0.06} : turned::V{0.075, 0.15, 0.105}); });
       } else if (f.kind == "fountain") model = PlaceFn(drinkingTapM);
       else if (round) { const double sd = jsRound(f.x * 7 + f.z * 11); const bool open = f.kind == "kiosk" || kiosk_spots::newsAt(c, f.x, f.z);   // (port) the round green kiosks: geo/kiosk_spots.hpp
-        model = PlaceFn([sd, open](MeshBuilder& o) { if (open) { sfStand(o); afficheFace(o, "kiosk-sf", 0, 0, 0, 0, 1, 1, 1, sd); } else sfColumn(o); for (int k = open ? 1 : 0; k < 3; k++) for (int r = 0; r < 2; r++) { const double a = k * 2.0944, d = newskiosk::sf::R * .866 + .094; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.54 : 1.06, std::cos(a) * d, std::sin(a), std::cos(a), .49, .72, sd + k * 5 + r * 3); } }); }
+        model = PlaceFn([sd, open](MeshBuilder& o) { if (open) { roundStand(o); afficheFace(o, "kiosk-round", 0, 0, 0, 0, 1, 1, 1, sd); } else roundColumn(o); for (int k = open ? 1 : 0; k < 3; k++) for (int r = 0; r < 2; r++) { const double a = k * 2.0944, d = newskiosk::roundhut::R * .866 + .094; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.54 : 1.06, std::cos(a) * d, std::sin(a), std::cos(a), .49, .72, sd + k * 5 + r * 3); } }); }
       else if (f.kind == "column" && fine::collecting) { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { morrisColumn(o); for (int k = 0; k < 6; k++) for (int r = 0; r < 2; r++) { const double a = (k + .5) * M_PI / 3, d = .5196 + US_AFFICHE_LIFT; afficheFace(o, "portrait", std::sin(a) * d, r ? 2.10 : 1.03, std::cos(a) * d, std::sin(a), std::cos(a), .285, .42, sd + k * 5 + r * 3); } }); }   // (port) its posters
       else if (f.kind == "column") model = PlaceFn(morrisColumnM);
-      else if (f.kind == "kiosk" && fine::collecting && pf.kiosk == "green-dome") { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { parisNewsstand(o); afficheFace(o, "kiosk", 0, 0, 0, 0, 1, 1, 1, sd);   // (its racks: kiosk_racks.hpp)
+      else if (f.kind == "kiosk" && fine::collecting && pf.kiosk == "green-dome") { const double sd = jsRound(f.x * 7 + f.z * 11); model = PlaceFn([sd](MeshBuilder& o) { boulevardNewsstand(o); afficheFace(o, "kiosk", 0, 0, 0, 0, 1, 1, 1, sd);   // (its racks: kiosk_racks.hpp)
         for (int k = 1; k < 4; k++) { const double a = k * M_PI / 2, d = newskiosk::HALF + .012; afficheFace(o, "portrait", std::sin(a) * d, 1.42, std::cos(a) * d, std::sin(a), std::cos(a), .47, .69, sd + k * 5); } }); }
       else if (f.kind == "kiosk") model = entry("kiosk", pf.kiosk);
       else if (f.kind == "bikeparking") { if (pf.bikeParking) model = PlaceFn(bikeParking(row, jsRound(f.x * 13 + f.z * 29))); }
@@ -710,9 +710,9 @@ inline void furnitureS16S17(City& c, TileBuild& T, FurnitureOut& F) {
       else if (f.kind == "postbox") model = entry("postbox", pf.postbox);
       else if (f.kind == "callbox") model = entry("callBox", pf.callBox);
       else if (pf.billboard == "on-posts" && f.kind == "billboard") { const double sd = jsRound(f.x * 7 + f.z * 13); model = PlaceFn([sd](MeshBuilder& o) { billboard(o, sd); }); }
-      else if (pf.billboard == "landscape-panel" && f.kind == "billboard") { const double sd = jsRound(f.x * 7 + f.z * 13); model = PlaceFn([sd](MeshBuilder& o) { parisPanel(o, sd); }); }
+      else if (pf.billboard == "landscape-panel" && f.kind == "billboard") { const double sd = jsRound(f.x * 7 + f.z * 13); model = PlaceFn([sd](MeshBuilder& o) { boulevardPanel(o, sd); }); }
       else if (f.kind == "busstop" && !pf.busStop.empty()) {
-        if (pf.busStop == "glass-shelter") { const bool sh = f.shelter; const double sd = jsRound(f.x * 7 + f.z * 13); model = PlaceFn([sh, sd](MeshBuilder& o) { parisBusStop(o, sh, sd); }); }
+        if (pf.busStop == "glass-shelter") { const bool sh = f.shelter; const double sd = jsRound(f.x * 7 + f.z * 13); model = PlaceFn([sh, sd](MeshBuilder& o) { boulevardBusStop(o, sh, sd); }); }
         else model = entry("busStop", pf.busStop);
       }
       if (f.kind == "clock") {

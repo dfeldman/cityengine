@@ -1,4 +1,4 @@
-// paris_houses.hpp — src/render/paris-houses.ts: the suburban single-family houses of the Paris city (archetype `parishouse`): walls with windows,
+// mansard_houses.hpp — src/render/paris-houses.ts: the suburban single-family houses of the Paris city (archetype `parishouse`): walls with windows,
 // shutters, a door and porch, a hip or gable roof with dormers, skylights and a chimney; and on a DETACHED house's frontage a street wall with piers,
 // railings, a pedestrian gate, a garage gate, a drive and a hedge. Line-by-line port, TS names kept; `// paris-houses.ts:N` marks the TS line.
 // The layer's Babylon tail (new Mesh, cartoonMaterial 'cartoonLandmark', renderingGroupId 3) is the caller's: buildTile returns the MeshBuilder.
@@ -19,7 +19,7 @@
 #include "landmarks/models.hpp"  // surfaceTag
 #include "mesh_builder.hpp"
 #include "package.hpp"
-#include "paris_grade.hpp"
+#include "limestone_grade.hpp"
 #include "roofs.hpp"
 
 namespace geo {
@@ -31,7 +31,7 @@ using HeightFn = std::function<double(double, double)>;
 inline const std::array<V2, 4> UV{V2{0, 0}, V2{1, 0}, V2{1, 1}, V2{0, 1}};  // :28
 
 /** :31 */
-inline bool isParisHouse(const PackedBuilding& b) { return b.archetype && *b.archetype == "parishouse"; }
+inline bool isMansardHouse(const PackedBuilding& b) { return b.archetype && *b.archetype == "parishouse"; }
 
 /** :35 HOUSES — the numbers; tune here (metres unless said) */
 struct HousesT {
@@ -562,13 +562,13 @@ inline TileResult buildTile(const std::vector<const PackedBuilding*>& tileBuildi
                             const HeightFn& heightAt, std::vector<size_t>* hv = nullptr) {
   TileResult res;
   std::vector<const PackedBuilding*> hs;
-  for (const PackedBuilding* b : tileBuildings) if (isParisHouse(*b) && (b->minHeight ? *b->minHeight : 0) < 2) hs.push_back(b);
+  for (const PackedBuilding* b : tileBuildings) if (isMansardHouse(*b) && (b->minHeight ? *b->minHeight : 0) < 2) hs.push_back(b);
   if (hs.empty()) return res;
   res.houses = (int)hs.size();
   std::vector<Other> others;
   for (const PackedBuilding* b : around) {
     if ((b->minHeight ? *b->minHeight : 0) >= 2) continue;
-    Other o{b->id, toP(unpackPoints(b->ring)), isParisHouse(*b), b->height ? *b->height : 9, 0};
+    Other o{b->id, toP(unpackPoints(b->ring)), isMansardHouse(*b), b->height ? *b->height : 9, 0};
     o.area = std::fabs(shoelace(o.ring));
     others.push_back(std::move(o));
   }

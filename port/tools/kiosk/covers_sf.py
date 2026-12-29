@@ -1,4 +1,4 @@
-# covers_sf.py — the page of San Francisco's news kiosks, public/affiches/kiosk-sf.webp: covers.py with English titles, dollars and other goods. Pictures: tools/flux.py --prompts build/live/kiosk2/p.jsonl --out build/live/kiosk2/out
+# covers_sf.py — the page of San Francisco's news kiosks, public/affiches/kiosk-round.webp: covers.py with English titles, dollars and other goods. Pictures: tools/flux.py --prompts build/live/kiosk2/p.jsonl --out build/live/kiosk2/out
 import os, re
 H0 = os.path.dirname(os.path.abspath(__file__)); L = [l.rstrip('\n').split('|') for l in open(H0 + '/covers_sf.txt')]; PICS = os.path.realpath(H0 + '/../../build/live/kiosk2')
 s = open(H0 + '/covers.py').read()
@@ -20,7 +20,7 @@ s = s.replace("'greatvibes' if k in (0, 2) else 'cinzel', 430, 92 if k in (0, 2)
 s = re.sub(r"Jeudi 24 déc\w*", 'Thursday, December 24', s); s = s.replace("('Presse', 'Journaux', 'Presse', 'Revues', 'Cartes postales', 'Plans de Paris')", "('NEWS', 'FLOWERS', 'COFFEE', 'SOUVENIRS', 'MAGAZINES', 'MAPS')")
 s = re.sub(r"src = \(\[.*?\]\)\[k\]", "src = (['br1', 'vic1', 'br2', 'cable1', 'pier1', 'nat1', 'nat2', 'rail1', 'gard2', 'sail1', 'surf1', 'hike1'], ['br2', 'pier1', 'cable1', 'br1', 'wine1', 'vic1', 'surf2', 'hike2', 'trav1', 'cyc2', 'dog1', 'news3'])[k]", s, flags=re.S)
 GO = ['flo1', 'flo2', 'flo3', 'flo4', 'sna1', 'sna2', 'cof1', 'cof2', 'sou1', 'sou2', 'sou3', 'br1', 'br2', 'vic1', 'pier1']
-s = s.replace("[puzzle(k) for k in range(3)]", f"[crop(Image.open(f'{{H}}/out/{{g}}.png').convert('RGB'), W, HH) for g in {GO!r}]").replace('/kiosk{x}', '/kiosk-sf{x}').replace("'/kiosk.webp'", "'/kiosk-sf.webp'").replace("'/kiosk-lo.webp'", "'/kiosk-sf-lo.webp'")
+s = s.replace("[puzzle(k) for k in range(3)]", f"[crop(Image.open(f'{{H}}/out/{{g}}.png').convert('RGB'), W, HH) for g in {GO!r}]").replace('/kiosk{x}', '/kiosk-round{x}').replace("'/kiosk.webp'", "'/kiosk-round.webp'").replace("'/kiosk-lo.webp'", "'/kiosk-round-lo.webp'")
 s = s.replace("('Économie', 'Culture', 'Régions', 'Météo')", "('Business', 'Culture', 'Region', 'Weather')").replace('n_{k + 1}', 'n_{k}')
 s = s.replace('Spécial', 'Holiday').replace('fêtes', 'special').replace('Hors', 'Extra').replace('série', 'issue')
 print('left in French:', sorted(set(re.findall(r"[\"'][^\"']*[éèêàçÉ€][^\"']*[\"']", s)))[:12]); exec(compile(s, 'covers_sf', 'exec'))

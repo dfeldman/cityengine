@@ -4,15 +4,14 @@
 #include <memory>
 #include <string>
 #include <vector>
+namespace geo::balloons { struct Spec; }
 namespace bln {
 struct Mesh { std::vector<double> positions, normals, uvs, colors; std::vector<uint32_t> indices; };
-/** which: 0 = the Ballon de Paris, 1 = the Vasque */
-void floatMesh(int which, Mesh& out);
+void floatMesh(const geo::balloons::Spec& s, Mesh& out);
 void cableMesh(Mesh& out);
-void where(int which, std::string& id, double& lat, double& lon);
 class Sim {
  public:
-  Sim(int which, double x, double z, double ground);
+  Sim(const geo::balloons::Spec& s, double x, double z, double ground);
   ~Sim();
   void update(double dt);
   double height() const;

@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
   const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, profile, dir);
-  loadSquareBenches(readFile("src/render/paris/square-benches.json"));
+  loadSquareBenches(Json::parse(readFile("port/data/cities/paris-centre/places/square-benches.json")));
   std::vector<std::string> keys; std::map<std::string, TileData> data;
   for (const Json& t : index["tiles"].a) {
     const std::string fn = dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json";

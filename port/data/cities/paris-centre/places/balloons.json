@@ -1,0 +1,6 @@
+{
+  "balloons": [
+    {"id": "ballon", "name": "Ballon de Paris", "look": "net", "home": "the Parc André-Citroën", "at": [48.841365, 2.273985], "moored": 0.55, "top": 150, "dwell": 50, "climb": 80, "hover": 45, "descend": 80, "phase": 0},
+    {"id": "vasque", "name": "Vasque Paris 2024", "look": "fire bowl", "home": "the Tuileries", "at": [48.862889, 2.3292925], "moored": 0, "top": 60, "dwell": 50, "climb": 60, "hover": 60, "descend": 60, "phase": 130}
+  ]
+}

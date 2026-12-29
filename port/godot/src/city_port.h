@@ -46,7 +46,7 @@ class CityPort : public Node3D {
   static void _bind_methods();
 
  private:
-  String repo_root = "/Users/dfeldman/cityengine", city = "cite-mini";
+  String repo_root = "/Users/dfeldman/cityengine", city;   // app.cpp says which city
   int tx = 0, tz = 0, radius = 2;
   bool simple_shader = false;  // fallback: the old placeholder facade shader, z flip baked into the mesh data
   int debug_mode = 0;

@@ -31,7 +31,7 @@ const S: any = await import(patched)
 
 const HEIGHT = (x: number, z: number): number => 2 + 0.8 * Math.abs(((x * 0.013 + z * 0.007) % 2) - 1)
 const atlas = JSON.parse(readFileSync('port/assets/mosaics/atlas.json', 'utf8'))
-const data = JSON.parse(readFileSync('public/landmarks/paris-mosaics.json', 'utf8'))
+const data = JSON.parse(readFileSync('port/data/cities/paris-centre/places/street-mosaics.json', 'utf8'))
 const proj = new Projection(index.origin)
 const m: any = Object.create(S.StreetMosaics.prototype)
 m.why = {}; m.samples = []; m.terrain = { heightAt: HEIGHT }

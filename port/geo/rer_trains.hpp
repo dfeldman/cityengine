@@ -1,7 +1,7 @@
 // Paris's rolling-stock models, line-by-line ports of src/render/paris/trains.ts: the RATP's Citadis trams, the MP 73
 // metro on the viaducts, the RER Z 2N, the MI09, the Transilien Francilien, the TER Regiolis, the TGV Duplex in inOui's
 // and Ouigo's colours, and the Montmartre funicular's cabin. Each `// file.ts:N` tag gives the TS line the code follows.
-// Helpers local to the TS file live in namespace geo::paris_trains_ts. Math as in sf_trains.hpp.
+// Helpers local to the TS file live in namespace geo::rer_trains. Math as in bart_trains.hpp.
 // Golden: port/golden/trains.ts (PARIS_STOCK, every variant) vs port/tests/trains_test.cpp.
 #pragma once
 #include <cmath>
@@ -12,7 +12,7 @@
 #include "trains_helpers.hpp"
 
 namespace geo {
-namespace paris_trains_ts {
+namespace rer_trains {
 
 // paris/trains.ts:15-17
 const Rgb LAMP{1.0, 0.95, 0.8};
@@ -390,5 +390,5 @@ inline void funicularCabin(MeshBuilder& out) {
   box(out, 0, 0.12, 0, 0.95, 0.18, 4.0, {0.32, 0.33, 0.35}, FIXED);
 }
 
-}  // namespace paris_trains_ts
+}  // namespace rer_trains
 }  // namespace geo

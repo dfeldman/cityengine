@@ -74,7 +74,7 @@ double uiUs = 0;   // what the display costs a frame, microseconds, smoothed: in
 static std::string mode_; static bool started = false;
 static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; started = false; options::bind(r, s.sky); options::configure(); r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
-  if (!(s.port->get_city() == String("cite-mini"))) r->set_city(s.port->get_city());
+  r->set_city(s.port->get_city());
   if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
   if (has("rider-kg")) geo::ride::riderKg() = std::clamp(num(o.at("rider-kg")), 30.0, 200.0);
   // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
@@ -239,7 +239,7 @@ void start(int argc, char** argv) {
   s.port->set_name("CityPort"); s.ride->set_name("RidePort"); s.sky->set_name("SkyPort"); s.cam->set_name("Camera");
   for (Node* n : {(Node*)s.port, (Node*)s.ride, (Node*)s.sky, (Node*)s.cam}) s.main->add_child(n);
   s.cam->set_position(Vector3(0, 120, 160)); s.cam->set_far(3000); s.cam->set_rotation(Vector3(-0.5f, 0, 0)); t->root->add_child(s.main);
-  s.port->set_repo_root(String(repo.c_str())); if (has("city")) s.port->set_city(String(o["city"].c_str())); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
+  s.port->set_repo_root(String(repo.c_str())); s.port->set_city(String(has("city") ? o["city"].c_str() : "cite-mini")); if (has("tx")) s.port->set_tx((int)num(o["tx"])); if (has("tz")) s.port->set_tz((int)num(o["tz"])); if (has("radius")) s.port->set_radius((int)num(o["radius"])); s.port->set_simple_shader(has("simple")); if (has("no-landmarks")) s.port->set_landmarks(false);
   DataPacks::set_root(String(repo.c_str())); tuneStart(repo); if (s.rideMode && !has("city")) s.port->set_city(String(settings::get("city", "paris-centre").c_str())); opts = o;
   std::vector<std::string> want = split(o["download"], ','); s.fetchOnly = !want.empty() && !(has("ride") || A.test);   // --download alone fetches and quits; with --ride or a test the game follows
   if (s.fetchOnly && !PHONE) A.mode = HEADLESS;

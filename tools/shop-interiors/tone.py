@@ -2,7 +2,7 @@
 # _d.png (depth of each layer in r, g, b; the daylight's share of layer 1 in a). Runs in Blender's own Python, for its numpy and OpenImageIO (make.sh)
 import sys, os, glob, numpy as np
 import OpenImageIO as oiio
-opt = {'in': '/tmp/rooms', 'city': 'paris,sf'}
+opt = {'in': '/tmp/rooms', 'city': 'french,american'}
 for a in sys.argv[1:]: k, _, v = a.lstrip('-').partition('='); opt[k] = v or '1'
 LAMP, DAY = .30, .13      # the shell's mean light from its lamps and from the window, as stored
 KNEE, TOP = .55, 1.0      # above the knee the lights roll off

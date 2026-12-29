@@ -32,7 +32,7 @@ inline int archetypeIndex(const std::string& a) {  // ARCHETYPES.indexOf
 }
 // spec.ts:38
 inline const std::vector<std::string>& LIVERIES() {
-  static const std::vector<std::string> a = {"none", "taxi", "taxi-paris", "police", "police-fr", "ambulance", "ambulance-fr", "fire",
+  static const std::vector<std::string> a = {"none", "taxi", "taxi-dark", "police", "police-fr", "ambulance", "ambulance-fr", "fire",
                                              "mail", "mail-fr", "delivery", "transit", "ratp"};
   return a;
 }
@@ -258,7 +258,7 @@ inline CarSpec applyLivery(const CarSpec& spec, const std::string& livery) {
   s.livery = livery;
   auto textOr = [&](const char* t) { if (!s.text) s.text = t; };  // s.text ??= 'X'
   if (livery == "taxi") { s.paint = TAXI_YELLOW; s.paint2 = TAXI_YELLOW; }
-  else if (livery == "taxi-paris") { s.paint = {0.08, 0.08, 0.09}; s.paint2 = {0.08, 0.08, 0.09}; }
+  else if (livery == "taxi-dark") { s.paint = {0.08, 0.08, 0.09}; s.paint2 = {0.08, 0.08, 0.09}; }
   else if (livery == "ratp") {
     // the body pale, paint2 the jade of the skirt and front mask; the glazing band is the material's
     s.paint = {0.9, 0.92, 0.91};

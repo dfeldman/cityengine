@@ -2,8 +2,8 @@
 // a van with its rear doors open, a hand truck with boxes, crates. Foot at y = 0. Who stands where: geo/kerb_life.hpp. Included by furniture_fine.hpp after works_fine.hpp. All ours.
 #pragma once
 namespace geo { namespace fine { namespace kerb {
-enum { CART = 0, CART_OPEN, BIN_P, BIN_P_OPEN, SACK_BLACK, SACK_BLACK2, SACK_CLEAR, CARD, CARTON, MATTRESS, SEAT, NOWHEEL, VAN, TROLLEY, CRATES, TOPPING, N };
-inline const char* const NAME[N] = {"kerb cart sf", "kerb cart sf open", "kerb bin paris", "kerb bin paris open", "kerb bag black", "kerb bag black 2", "kerb bag clear", "kerb cardboard", "kerb carton", "kerb mattress", "kerb armchair", "kerb bike without wheel", "kerb van", "kerb hand truck", "kerb crates", "kerb bin topping"};
+enum { CART = 0, CART_OPEN, BIN_LIDDED, BIN_LIDDED_OPEN, SACK_BLACK, SACK_BLACK2, SACK_CLEAR, CARD, CARTON, MATTRESS, SEAT, NOWHEEL, VAN, TROLLEY, CRATES, TOPPING, N };
+inline const char* const NAME[N] = {"kerb cart", "kerb cart open", "kerb bin lidded", "kerb bin lidded open", "kerb bag black", "kerb bag black 2", "kerb bag clear", "kerb cardboard", "kerb carton", "kerb mattress", "kerb armchair", "kerb bike without wheel", "kerb van", "kerb hand truck", "kerb crates", "kerb bin topping"};
 /** a tied plastic bag: rings with folds, slumped, a knot */
 inline void sack(Piece& m, P3 o, double R, double H, int seed, Mat q, bool knot = true) {
   const int n = m.near() ? 14 : 6; static const double Y[7] = {0, .10, .32, .58, .80, .93, 1.0}, W[7] = {.80, .97, 1.0, .86, .55, .22, .06}; std::vector<int> js = m.near() ? std::vector<int>{0, 1, 2, 3, 4, 5, 6} : std::vector<int>{0, 2, 4, 6};
@@ -13,8 +13,8 @@ inline void sack(Piece& m, P3 o, double R, double H, int seed, Mat q, bool knot 
   if (knot && m.near()) { const P3 t = at(6, 0); m.lathe({t.x - R * .05, t.y - .01, t.z}, {.15, 1, .1}, {{0, .020}, {.03, .013}, {.08, .050}, {.10, .030}}, 7, q); }
 }
 /** a wheeled bin, front at +z, the handle and wheels behind */
-inline void cart(Piece& m, bool paris, bool open) {
-  const Mat b = m.look(TINT), l = m.look(TINT2), k = m.look(PLASTIC, .035, .035, .037), g = m.look(PLASTIC, .30, .30, .30); const double hx = paris ? .285 : .30, hz = paris ? .33 : .35, h = paris ? 1.0 : .98;
+inline void cart(Piece& m, bool lidded, bool open) {
+  const Mat b = m.look(TINT), l = m.look(TINT2), k = m.look(PLASTIC, .035, .035, .037), g = m.look(PLASTIC, .30, .30, .30); const double hx = lidded ? .285 : .30, hz = lidded ? .33 : .35, h = lidded ? 1.0 : .98;
   if (m.near()) m.cabinet({0, 0, 0}, hx, hz, .07, {{.05, .075}, {.10, .065}, {h - .07, .006}, {h - .06, -.018}, {h - .015, -.018}}, b, true, 3); else m.cabinet({0, 0, 0}, hx, hz, .05, {{.05, .07}, {h, 0}}, b, false, 1);
   const size_t k0 = m.v.size(); (void)k0;
   if (open) { const P3 hinge{0, h, -hz}; const double a = 62 * M_PI / 180; const P3 Z{0, std::sin(a), std::cos(a)}; m.block(hinge + Z * hz + P3{0, .02, 0}, {1, 0, 0}, unit(cross(Z, P3{1, 0, 0})), hx + .012, .022, hz + .02, .010, l); const Mat s = m.look(PLASTIC, .62, .62, .60), d = m.look(PLASTIC, .03, .03, .032); sack(m, {-.03, h - .10, .06}, .25, .40, 3, s); if (m.near()) sack(m, {.13, h - .10, -.08}, .20, .44, 8, d, false); }
@@ -22,7 +22,7 @@ inline void cart(Piece& m, bool paris, bool open) {
   if (!m.near()) { m.block({0, .10, -hz + .03}, hx - .02, .10, .08, 0, k); return; }
   m.tube({{-hx + .05, h - .06, -hz - .01}, {-hx + .05, h - .01, -hz - .055}, {hx - .05, h - .01, -hz - .055}, {hx - .05, h - .06, -hz - .01}}, .013, l, 6, 2);
   for (double s : {-1., 1.}) { m.lathe({s * (hx - .045), .10, -hz + .02}, {s, 0, 0}, {{0, .10}, {.045, .10}, {.050, .075}, {.046, .03}, {.055, .0}}, 14, k, true); m.block({s * (hx - .10), .50, hz - .030}, {1, 0, 0}, unit({0, 1, .066}), .012, .36, .006, 0, b); }
-  m.block({0, .70, hz - .010}, {1, 0, 0}, unit({0, 1, .066}), paris ? .10 : .13, .055, .004, 0, g);
+  m.block({0, .70, hz - .010}, {1, 0, 0}, unit({0, 1, .066}), lidded ? .10 : .13, .055, .004, 0, g);
 }
 /** folded boxes tied with string, leaning back (-z) against something */
 inline void card(Piece& m) {
@@ -76,7 +76,7 @@ inline void crates(Piece& m) {
 }
 inline void topping(Piece& m) { const Mat w = m.look(PLASTIC, .60, .60, .57), b = m.look(PLASTIC, .035, .035, .038), c = m.look(PAINTED, .70, .69, .66), k = m.look(PAINTED, .42, .29, .17); sack(m, {.03, -.12, .02}, .20, .36, 4, w); if (!m.near()) return; sack(m, {-.13, -.10, -.06}, .13, .26, 9, b, false); m.lathe({.10, .02, -.15}, unit({.5, .8, -.3}), {{0, .030}, {.11, .042}, {.112, 0}}, 9, c, true); m.block({-.05, .06, .16}, unit({1, .3, 0}), unit({-.3, 1, .4}), .11, .08, .012, 0, k); }
 inline void build(Piece& m, int k) { switch (k) {
-  case CART: cart(m, false, false); break; case CART_OPEN: cart(m, false, true); break; case BIN_P: cart(m, true, false); break; case BIN_P_OPEN: cart(m, true, true); break;
+  case CART: cart(m, false, false); break; case CART_OPEN: cart(m, false, true); break; case BIN_LIDDED: cart(m, true, false); break; case BIN_LIDDED_OPEN: cart(m, true, true); break;
   case SACK_BLACK: sack(m, {0, 0, 0}, .30, .58, 1, m.look(PLASTIC, .022, .022, .025)); break; case SACK_BLACK2: sack(m, {0, 0, 0}, .34, .46, 5, m.look(PLASTIC, .026, .027, .030)); break; case SACK_CLEAR: sack(m, {0, 0, 0}, .31, .54, 2, m.look(PLASTIC, .40, .43, .45)); break;
   case CARD: card(m); break; case CARTON: carton(m, {0, 0, 0}, .27, .19, .21, 0, 0); break; case MATTRESS: mattress(m); break; case SEAT: seat(m); break; case NOWHEEL: noWheel(m); break; case VAN: van(m); break; case TROLLEY: trolley(m); break; case CRATES: crates(m); break; case TOPPING: topping(m); break; } }
 } } }  // namespace geo::fine::kerb

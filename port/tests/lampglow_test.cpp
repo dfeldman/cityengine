@@ -23,7 +23,7 @@ int main(int argc, char** argv) { tsGround();
   const ProfilePtr profile = profile::load(".", city);
   const MapIndexLite idx{index["zFloor"].n, index["tile"].n, index["dict"]};
   City c(index, profile, dir);
-  loadSquareBenches(readFile("src/render/paris/square-benches.json"));
+  loadSquareBenches(Json::parse(readFile("port/data/cities/paris-centre/places/square-benches.json")));
   for (const Json& t : index["tiles"].a) {
     const std::string f = dir + jsNumberToString(t["tx"].n) + "_" + jsNumberToString(t["ty"].n) + ".json";
     if (!std::ifstream(f)) continue;

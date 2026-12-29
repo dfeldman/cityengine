@@ -26,7 +26,7 @@ void loadLibrary(const std::string& repo, const std::string& kit, const std::map
   const std::string ak = kit + "/..";
   g_roots[0].own = ak + "/tools/deciduousgen/species";
   g_roots[1].own = ak + "/tools/conifergen/species";
-  g_roots[2].own = repo + "/tools/sftrees/species"; g_roots[2].tt = g_roots[0].own; g_roots[2].ttc = g_roots[1].own; g_roots[2].sfMode = true;
+  g_roots[2].own = repo + "/tools/sftrees/species"; g_roots[2].tt = g_roots[0].own; g_roots[2].ttc = g_roots[1].own; g_roots[2].streetSet = true;
   const std::string libs[4] = {ak + "/tools/deciduousgen/library.json", ak + "/tools/conifergen/library.json", repo + "/tools/sftrees/library.json", repo + "/tools/sftrees/library-monterey.json"};
   const int gens[4] = {0, 1, 2, 2};
   for (int k = 0; k < 4; k++) {

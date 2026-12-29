@@ -31,7 +31,7 @@ inline void streetDetails(Piece& m, int kind) {
     // the chain round the post, off to the next box
     for (int k = 0; k < 15; k++) { const double t = k / 14.0, x = -.03 + t * .30, y = .205 - .15 * std::sin(M_PI * t * .62), a = std::atan2(-.15 * std::cos(M_PI * t * .62) * M_PI * .62, .30); const P3 d{std::cos(a), std::sin(a), 0}, u = k % 2 ? P3{0, 0, 1} : P3{-d.y, d.x, 0}, c{x, y, .066}; Piece::Path p; for (int j = 0; j <= 8; j++) { const double b = 2 * M_PI * j / 8; p.push_back(c + d * (std::cos(b) * .016) + u * (std::sin(b) * .009)); } m.pipe(p, .0028, 4, st); }
     m.block({-.035, .165, .070}, .018, .017, .008, .004, m.look(STEEL, .60, .47, .22));
-  } else if (kind == SF_BIN) {
+  } else if (kind == DOWNTOWN_BIN) {
     for (double y : {.22, .72}) hinge(m, {-.268, y, .296}, .035, st); lock(m, {.235, .50, .291}, st, dk); for (double s : {-1.0, 1.0}) for (double z : {-.2, 0.0, .2}) { rivet(m, {s * .292, .90, z}, {s, 0, 0}, st); boltHead(m, {s * .315, .0, z}, {0, 1, 0}, .010, st); }
     m.block({0, .845, .305}, .19, .006, .010, .003, st); words(m, "LITTER", {0, .575, .297}, .040, .15, m.look(PRINT, .03, .12, .07)); words(m, "KEEP THE HILLS CLEAN", {0, .527, .297}, .013, .16, m.look(PRINT, .03, .12, .07)); litter(m, .30, 1.20);
   } else if (kind == BIG_BELLY) {

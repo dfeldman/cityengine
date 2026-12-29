@@ -14,9 +14,7 @@ Task: CITY-MODULES.md rules; "Fields" in CITY-NAMES.md. The code must not know w
 - `profile/air.hpp` (`air`: flocks and aircraft); `delivery.kitchens` (a file from the repo's root, "" = made up); `sound.ocean` = {coast, south, north} in degrees. roads: roadPaint and signals "fr", viaduct "iron"; bake_regions.py writes them back as "paris" for the TypeScript.
 
 ## Not done
-1. Region strings: statues_port (folders "sf", "paris", "generic"), people_port `m.region` (looks unused: check), transit, viewpoints, landmarks_port `paris` flag, layers_port `m.paris`, affiches "kiosk-sf", street_entertainers.
-2. Looks: shop_interiors, shop_rooms, shop_room_look, room_slots, shop_goods (Region/Town); home_windows (FLAT_SF/PARIS, shares; plan.sf in buildings, facade, facade_fine); ParisDress in facade.hpp; murals share, crossings table, rails.onBed; foot_bridges "sf-" kinds; names in furniture_fine*, works, kerb_fine; cemetery style keys.
-3. Words: HOTEL, TABAC and room words by language.
+1. to 3. Done on 29 Dec (names by look, room sets "french"/"american", folders of statue models in assets/statue-models.json), except the words on hanging signs: HOTEL and TABAC are still text in shop_signs.hpp (TABAC only on the carotte).
 4. No field yet: shares of pots (they follow facade.doors), house bins, covers, path lamps, how far a kiosk slides, metro panel at every n-th.
 5. Language stand-ins: `locale.language == "fr"` picks trades, POMPIERS, sides-fr.webp, customers' lines, the bump banner.
 6. Many locals are still called `paris` though they hold a trait or a field: rename when touched.

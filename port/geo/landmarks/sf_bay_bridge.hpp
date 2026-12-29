@@ -1,6 +1,6 @@
 // landmarks/sf/bay-bridge.ts — the San Francisco–Oakland Bay Bridge, west span: bayBridge (far level) and bayBridgeNear (rider level).
 // Line-by-line, `// bay-bridge.ts:N` tags. File-local TS names live in geo::bay_bridge_ts. The frame constants, bayLowerY/bayUpperY, HELIX
-// and BAY_BIKEWAY are in sf_bridges.hpp (bridges.ts). TS `let NEAR` is bay_bridge_ts::NEAR. The TS `fit` is unused by the builder.
+// and BAY_BIKEWAY are in downtown_bridges.hpp (bridges.ts). TS `let NEAR` is bay_bridge_ts::NEAR. The TS `fit` is unused by the builder.
 #pragma once
 #include <algorithm>
 #include <array>
@@ -21,14 +21,14 @@
 namespace geo {
 namespace bay_bridge_ts {
 
-using sf_bridges::BAY_ANCHOR_HALF;
-using sf_bridges::BAY_BETWEEN;
-using sf_bridges::BAY_MAIN;
-using sf_bridges::BAY_SIDE;
-using sf_bridges::BAY_BIKEWAY;
-using sf_bridges::HELIX;
-using sf_bridges::bayLowerY;
-using sf_bridges::bayUpperY;
+using downtown_bridges::BAY_ANCHOR_HALF;
+using downtown_bridges::BAY_BETWEEN;
+using downtown_bridges::BAY_MAIN;
+using downtown_bridges::BAY_SIDE;
+using downtown_bridges::BAY_BIKEWAY;
+using downtown_bridges::HELIX;
+using downtown_bridges::bayLowerY;
+using downtown_bridges::bayUpperY;
 
 // bay-bridge.ts:31-35
 inline const Rgb STEEL{0.7, 0.72, 0.74};
@@ -299,14 +299,14 @@ constexpr double BIKE_HALF = 2;
 
 // bay-bridge.ts:317 — THE BAY BRIDGE BIKEWAY: the helix, the boardwalk and the two bridges across, drawn from BAY_BIKEWAY's points
 inline void bikeway(MeshBuilder& out) {
-  auto strip = [&](const std::vector<sf_bridges::XZY>& pts) {
+  auto strip = [&](const std::vector<downtown_bridges::XZY>& pts) {
     for (size_t i = 1; i < pts.size(); i++) {
-      const sf_bridges::XZY a = pts[i - 1];
-      const sf_bridges::XZY b = pts[i];
+      const downtown_bridges::XZY a = pts[i - 1];
+      const downtown_bridges::XZY b = pts[i];
       const double l = jsOr1(jsHypot({b.x - a.x, b.z - a.z}));
       const double rx = (b.z - a.z) / l;
       const double rz = -(b.x - a.x) / l;
-      auto at = [&](const sf_bridges::XZY& q, double side, double dy) -> V3 {
+      auto at = [&](const downtown_bridges::XZY& q, double side, double dy) -> V3 {
         return {q.x + rx * side * BIKE_HALF, q.y + dy, q.z + rz * side * BIKE_HALF};
       };
       out.quad({{at(b, -1, 0), at(b, 1, 0), at(a, 1, 0), at(a, -1, 0)}}, V3{0, 1, 0}, UVB, BIKE_LANE, 0);
@@ -336,7 +336,7 @@ inline void bikeway(MeshBuilder& out) {
     auto P = [&](double a, double r, double y) -> V3 { return {HELIX.x + r * jsCos(a), y, HELIX.z + r * jsSin(a)}; };
     out.quad({{P(a0, 5, -1), P(a1, 5, -1), P(a1, 5, top), P(a0, 5, top)}}, V3{jsCos((a0 + a1) / 2), 0, jsSin((a0 + a1) / 2)}, UVB, CONCRETE, 0);
   }
-  std::vector<const sf_bridges::BayWay*> helix;
+  std::vector<const downtown_bridges::BayWay*> helix;
   for (const auto& w : BAY_BIKEWAY) {
     if (w.points.size() > 40) helix.push_back(&w);
   }
@@ -347,10 +347,10 @@ inline void bikeway(MeshBuilder& out) {
     const double pz = HELIX.z + postR * jsSin(a);
     gg::beam(out, {px, -1, pz}, {px, top, pz}, 0.7, 0.7, STEEL, true);
     // under each pass of the ramp at this angle, an arm from the core to the post
-    for (const sf_bridges::BayWay* w : helix) {
+    for (const downtown_bridges::BayWay* w : helix) {
       for (size_t i = 1; i < w->points.size(); i++) {
-        const sf_bridges::XZY q = w->points[i];
-        const sf_bridges::XZY p = w->points[i - 1];
+        const downtown_bridges::XZY q = w->points[i];
+        const downtown_bridges::XZY p = w->points[i - 1];
         const double aq = jsAtan2(q.z - HELIX.z, q.x - HELIX.x);
         const double ap = jsAtan2(p.z - HELIX.z, p.x - HELIX.x);
         const double da = std::fmod(aq - a + 3 * M_PI, 2 * M_PI) - M_PI;
@@ -361,10 +361,10 @@ inline void bikeway(MeshBuilder& out) {
     }
   }
   // the boardwalk on piles
-  const std::vector<sf_bridges::XZY>& walk = BAY_BIKEWAY[0].points;
+  const std::vector<downtown_bridges::XZY>& walk = BAY_BIKEWAY[0].points;
   for (size_t i = 0; i + 1 < walk.size(); i++) {
-    const sf_bridges::XZY a = walk[i];
-    const sf_bridges::XZY b = walk[i + 1];
+    const downtown_bridges::XZY a = walk[i];
+    const downtown_bridges::XZY b = walk[i + 1];
     const double m = jsMax(1, jsRound(jsHypot({b.x - a.x, b.z - a.z}) / 8));
     for (int j = 0; j < (int)m; j++) {
       const double t = j / m;

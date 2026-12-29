@@ -98,7 +98,7 @@ inline void kiosk(Piece& m) {
 // ---- the pavement of Paris ----------------------------------------------------------------------------------------------------------------------------------------------
 constexpr double PG[3] = {.075, .19, .135};   // the city's dark green
 /** the news kiosk after Davioud: eight-sided, four broad faces and four narrow, an open bay with its two wings toward +z, gilt signs under the cornice, a crest of scallops, the scaled dome on its drum and a lantern, 4 m. What it sells, the signs and the posters: kiosk_racks.hpp */
-inline void parisKiosk(Piece& m) {
+inline void boulevardKiosk(Piece& m) {
   using namespace geo::newskiosk;
   const Mat g = m.look(PAINTED, .105, .265, .19), g2 = m.look(PAINTED, .14, .33, .24), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .42, .36, .27), w = m.look(WOOD, .40, .27, .16), go = m.look(STEEL, .62, .47, .18), st = m.look(STEEL, .5, .5, .5); const bool n = m.near(); const double A = M_PI / 4;
   const auto ring = [&](double d, double y) { Piece::Path p; const double q = HALF + d, l = LONG + d * .4142; for (int k = 0; k < 4; k++) { const double a = k * M_PI / 2, c = std::cos(a), s = std::sin(a); for (double e : {-l, l}) p.push_back({e * c + q * s, y, q * c - e * s}); } return p; };
@@ -121,8 +121,8 @@ inline void parisKiosk(Piece& m) {
   m.turned({0, 0, 0}, {{3.70, .24}, {3.74, .25}, {3.77, .17}, {3.86, .13}, {3.89, .19}, {3.92, .20}, {3.96, .10}, {4.02, .05}}, n ? 14 : 6, g); m.turned({0, 0, 0}, {{4.02, .03}, {4.06, .06}, {4.11, .03}, {4.22, .005}, {4.23, 0}}, n ? 10 : 5, go);
 }
 /** San Francisco's kiosk of 1995 (the city's papers: round, 5'5" across, 14'4" high, green enamel with gold accents, fluting, a turret with its knob, three lit panels): open, two doors swung wide, it is a newsstand toward +z; shut, a column of posters */
-inline void sfKiosk(Piece& m, bool open) {
-  using namespace geo::newskiosk::sf;
+inline void roundKiosk(Piece& m, bool open) {
+  using namespace geo::newskiosk::roundhut;
   const Mat g = m.look(PAINTED, .10, .30, .21), g2 = m.look(PAINTED, .13, .37, .26), dk = m.look(PLASTIC, .02, .025, .022), in = m.look(PAINTED, .40, .37, .30), go = m.look(STEEL, .66, .50, .19), w = m.look(WOOD, .36, .24, .15); const bool n = m.near(); const int sg = n ? 32 : 12;
   const auto arc = [&](double a0, double a1, double r, double y0, double y1, double sgn, Mat c) { const int N = std::max(2, (int)std::ceil((a1 - a0) / (2 * M_PI) * sg)); for (int k = 0; k < N; k++) { const double p = a0 + (a1 - a0) * k / N, q = a0 + (a1 - a0) * (k + 1) / N; const P3 A{r * std::sin(p), y0, r * std::cos(p)}, B{r * std::sin(q), y0, r * std::cos(q)}, C{B.x, y1, B.z}, D{A.x, y1, A.z}; const P3 nn{sgn * std::sin((p + q) / 2), 0, sgn * std::cos((p + q) / 2)}; if (sgn > 0) m.face(A, B, C, D, nn, c); else m.face(B, A, D, C, nn, c); } };
   m.turned({0, 0, 0}, {{0, R + .06}, {.12, R + .06}, {.15, R + .02}, {.20, R}}, sg, dk); const double top = 3.42;
@@ -189,7 +189,7 @@ TUNE(double, TURF_LIGHT, 1.5);   // the blades against the lawn's own colour
 TUNE(bool, EDGING, true); TUNE(double, EDGING_OVER, .03); TUNE(double, EDGING_WIDE, .10); TUNE(double, EDGING_AT, -.075);   // a strip of stone (Paris) or concrete (San Francisco) between lawn and paving, look 1 only; not at LOW. m over the ground, m wide, its middle
 inline int EDGING_LOOK = 1; inline bool EDGING_LOW = false;   // 1 stone, 2 concrete: green_feet.hpp settle(); LOW: furniture_port.cpp
 inline void turfEdge(Piece& m, int look) {
-  if (look == 1 && EDGING && !EDGING_LOW) { const bool sf = EDGING_LOOK == 2; const Mat st = sf ? m.look(PAINTED, .47, .46, .44) : m.look(PAINTED, .43, .41, .37); const double h = (EDGING_OVER + .10) / 2, w = EDGING_WIDE / 2 * (sf ? 1.2 : 1); m.block({0, EDGING_OVER - h, EDGING_AT}, .60, h, w, m.near() ? .008 : 0, st); }
+  if (look == 1 && EDGING && !EDGING_LOW) { const bool concrete = EDGING_LOOK == 2; const Mat st = concrete ? m.look(PAINTED, .47, .46, .44) : m.look(PAINTED, .43, .41, .37); const double h = (EDGING_OVER + .10) / 2, w = EDGING_WIDE / 2 * (concrete ? 1.2 : 1); m.block({0, EDGING_OVER - h, EDGING_AT}, .60, h, w, m.near() ? .008 : 0, st); }
   Dice d{0x3a7u + (uint32_t)look * 7331u}; const Mat soil = m.look(SOIL, .135, .102, .068); const int n = m.near() ? 14 : 4; const auto top = [&](double z) { return .012 - TURF_DROP * std::min(1., std::max(0., (z + .02) / .20)); };
   std::vector<P3> g; for (int j = 0; j < 4; j++) for (int i = 0; i <= n; i++) { const double e = i == 0 || i == n ? .5 : d(), z = j == 0 ? -.035 - .055 * e : j == 1 ? -.02 : j == 2 ? TURF_SOIL * .4 : TURF_SOIL * (.6 + .8 * e); g.push_back({-.51 + 1.02 * i / n, j == 0 ? -.004 : j == 3 ? top(z) - .006 : top(z) + (i && i < n ? .008 * d() : 0), z}); }
   m.sheet(g, n + 1, 4, false, soil);

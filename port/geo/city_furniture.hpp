@@ -7,11 +7,12 @@
 #include "tune.hpp"
 #include "carriageways.hpp"
 #include "furniture_catalog.hpp"
+#include "places/street_lamps.hpp"
 #include "lamp_glow.hpp"
 #include "city_state.hpp"
 #include "models.hpp"
-#include "paris_furniture.hpp"
-#include "sf_furniture.hpp"
+#include "boulevard_furniture.hpp"
+#include "downtown_furniture.hpp"
 #include "square_benches.hpp"
 #include "tile_build.hpp"
 #include "us_furniture.hpp"
@@ -76,34 +77,28 @@ inline std::optional<P2> islandSpot(double x, double z, double reach = SNAP_REAC
 
 // ---- lamp-rules.ts ----
 struct LampRule {
-  std::string label; std::vector<std::string> streets; double box[4]; const Model* model; double pitch; std::string at;
-  std::optional<double> inset; bool paired = false, noPoles = false;
+  const Model* model; double pitch; std::string at; std::optional<double> inset; bool paired = false, noPoles = false;
 };
-inline const std::vector<LampRule>& LAMP_RULES() {
-  static const std::vector<LampRule> r = {
-    {"dragon-lamps", {"Grant Avenue"}, {37.7900, -122.4090, 37.7985, -122.4050}, &dragonLampM, 30, "walk", std::nullopt, true, true},
-    {"champs-elysees", {"Avenue des Champs-\xC3\x89lys\xC3\xA9""es"}, {48.8650, 2.2940, 48.8745, 2.3110}, &champsElyseesMastM, 30, "kerb", 3.0, true, false},
-    {"marechaux", {"Boulevard Lefebvre", "Boulevard Brune", "Boulevard Jourdan", "Boulevard Kellermann", "Boulevard Mass\xC3\xA9na", "Boulevard Poniatowski", "Boulevard Soult",
-      "Boulevard Davout", "Boulevard Mortier", "Boulevard S\xC3\xA9rurier", "Boulevard Macdonald", "Boulevard Ney", "Boulevard Bessi\xC3\xA8res", "Boulevard Berthier",
-      "Boulevard Gouvion-Saint-Cyr", "Boulevard Lannes", "Boulevard Victor"}, {48.815, 2.25, 48.905, 2.42}, &marechauxMastM, 28, "kerb", std::nullopt, false, false},
-  };
-  return r;
+/** the lamp a street's rule names (places/street_lamps.hpp) */
+inline const Model* lampNamed(const std::string& name) {
+  return name == "dragon" ? &dragonLampM : name == "crowned mast" ? &champsElyseesMastM : name == "boulevard mast" ? &marechauxMastM : nullptr;
 }
 // city.ts:2765 lampRuleFor
 inline const LampRule* lampRuleFor(City& c, const PackedEdge& e, const std::vector<XZ>& pts) {
   if (!e.name || !c.proj || pts.empty()) return nullptr;
-  struct Loc { const LampRule* rule; double x0, z0, x1, z1; };
+  struct Loc { LampRule rule; const std::vector<std::string>* streets; double x0, z0, x1, z1; };
   static std::map<const City*, std::vector<Loc>> cache;
   auto& loc = cache[&c];
   if (loc.empty()) {
-    for (const LampRule& rule : LAMP_RULES()) {
-      const Point a = c.proj->toLocal({rule.box[0], rule.box[1]}), b = c.proj->toLocal({rule.box[2], rule.box[3]});
-      loc.push_back({&rule, jsMin(a.x, b.x), jsMin(a.z, b.z), jsMax(a.x, b.x), jsMax(a.z, b.z)});
+    for (const auto& s : c.profile->template places<places::StreetLamps>().rules) {
+      const Model* model = lampNamed(s.lamp); if (!model) continue;
+      const Point a = c.proj->toLocal(s.box[0]), b = c.proj->toLocal(s.box[1]);
+      loc.push_back({{model, s.pitch, s.stand, s.inset, s.paired, s.noPoles}, &s.streets, jsMin(a.x, b.x), jsMin(a.z, b.z), jsMax(a.x, b.x), jsMax(a.z, b.z)});
     }
   }
   const XZ m = pts[pts.size() >> 1];
   for (const Loc& r : loc)
-    if (std::find(r.rule->streets.begin(), r.rule->streets.end(), *e.name) != r.rule->streets.end() && m.x >= r.x0 && m.x <= r.x1 && m.z >= r.z0 && m.z <= r.z1) return r.rule;
+    if (std::find(r.streets->begin(), r.streets->end(), *e.name) != r.streets->end() && m.x >= r.x0 && m.x <= r.x1 && m.z >= r.z0 && m.z <= r.z1) return &r.rule;
   return nullptr;
 }
 
@@ -112,7 +107,7 @@ inline std::string fkey(double a, double b) { return jsNumberToString(a) + "," +
 TUNE(double, BED_PARK, 4.0); TUNE(double, BED_ROAD_Y, 0.04);
 inline bool plantOld() { static const bool o = std::getenv("GP_PLANTOLD") != nullptr; return o; }   // (A/B)
 TUNE(double, BED_REACH, 3.2); TUNE(double, PIT_LIFT, 0.02);   // (port) m behind the mapped pavement where a street tree still has its bed
-TUNE(double, SEPARATE_WALK, 2.4); TUNE(double, SF_ARTERIAL_WIDTH, 13);  // city.ts:575 :587 :591
+TUNE(double, SEPARATE_WALK, 2.4); TUNE(double, DOWNTOWN_ARTERIAL_WIDTH, 13);  // city.ts:575 :587 :591
 inline double poleHash(double a, double b) { return (double)((uint32_t)imul(toInt32(a) ^ imul(b, 0x27d4eb2d), 0x9e3779b1) % 1000) / 1000; }  // city.ts:583
 inline bool streetHasPoles(const PackedEdge& e, double total) { return e.kind == "residential" && total > 40 && poleHash(e.id, 11) < 0.7; }
 
@@ -244,7 +239,7 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
   };
   // the lamp/bench loop (5041)
   const Model* const seat = furniture_catalog::find("bench", PF.bench);
-  const bool sfLights = RF.clutter;
+  const bool downtownLights = RF.clutter;
   for (const PackedEdge* ep : T.groundEdges) {
     const PackedEdge& e = *ep;
     if (e.foot) continue;
@@ -257,8 +252,8 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
     double plen = 0;
     for (size_t i = 1; i < pts.size(); i++) plen += jsHypot({pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z});
     const bool market = !PF.paradeStreet.empty() && e.name && *e.name == PF.paradeStreet;
-    const bool poled = sfLights && onSurface(e) && streetHasPoles(e, plen) && !(rule && rule->noPoles);
-    const Model& sfLight = e.width >= SF_ARTERIAL_WIDTH ? sfSteelLightM : sfConcreteLightM;
+    const bool poled = downtownLights && onSurface(e) && streetHasPoles(e, plen) && !(rule && rule->noPoles);
+    const Model& downtownLight = e.width >= DOWNTOWN_ARTERIAL_WIDTH ? downtownSteelLightM : downtownConcreteLightM;
     double acc = 8 + jsMod(e.id, 11);
     double n = 0;
     for (size_t i = 1; i < pts.size(); i++) {
@@ -282,14 +277,14 @@ inline void furnitureS10S11(City& c, TileBuild& T, FurnitureOut& F) {
           if (rule->paired && !skippedIf(kerbside.whyNoFurniture(ox, oz))) placeModel(furniture, *rule->model, ox, 0.15, oz, heading + M_PI);
         } else if (RF.lampPosts && !nearStairMouth(px, pz)) {
           if (market) placeModel(furniture, pathOfGoldM, px, 0.15, pz, heading);
-          else if (!sfLights) placeModel(furniture, lampPostM, px, 0.15, pz, heading);
+          else if (!downtownLights) placeModel(furniture, lampPostM, px, 0.15, pz, heading);
           else if (!poled) {
             const double kx = pts[i - 1].x + dx * t + (-dz / seg) * (e.width / 2 + 0.45) * side;
             const double kz = pts[i - 1].z + dz * t + (dx / seg) * (e.width / 2 + 0.45) * side;
-            placeModel(furniture, sfLight, kx, 0.15, kz, heading);
+            placeModel(furniture, downtownLight, kx, 0.15, kz, heading);
           }
         } else if (RF.boulevardLamps && walk >= 1.8 && !nearStairMouth(px, pz)) {
-          placeModel(furniture, e.width >= 10 && walk >= 3.5 && jsMod(e.id, 2) == 0 ? parisLampConsoleM : jsMod(e.id + n, (double)TAPED.every) == 1 ? parisLampTapedM : parisLampM, px, 0.15, pz, heading);
+          placeModel(furniture, e.width >= 10 && walk >= 3.5 && jsMod(e.id, 2) == 0 ? boulevardLampConsoleM : jsMod(e.id + n, (double)TAPED.every) == 1 ? boulevardLampTapedM : boulevardLampM, px, 0.15, pz, heading);
         }
         const double pitch = rule ? rule->pitch : market ? 15 : 22 + jsMod(e.id + n, 9);
         if (RF.boulevardLamps && acc + pitch / 2 < seg) {

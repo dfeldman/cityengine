@@ -1,7 +1,7 @@
 // rec_building_test: replays every render/buildings.ts:buildBuilding record of the recorder log (city-exact calls from the running
 // game) through geo::buildBuilding and compares the MeshBuilder delta (P N U C I U2). The plan's one function member, hasBalconyAt,
 // is rebuilt from the matching city/facade.ts:planFacade record (same style, seed and drawn values) when the recorder sampled it,
-// else from the plan's own dress (facade.ts:908 balconyLevels = dress.paris.balconies ?? style.balcony.levels). Both routes are
+// else from the plan's own dress (facade.ts:908 balconyLevels = dress.haussmann.balconies ?? style.balcony.levels). Both routes are
 // cross-checked wherever both exist. wallGround and streetOf/arches come from the record's hooks; a miss is fatal.
 //   clang++ -std=c++17 -O2 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/rec_building_test.cpp -o port/build/rec_building_test
 //   port/build/rec_building_test [port/golden/out/rec-cite-mini.jsonl]
@@ -32,7 +32,7 @@ int main(int argc, char** argv) { tune::apply({{"buildings.BURY_RAISE", 0}});   
     try {
       // --- hasBalconyAt: the dress route
       std::vector<double> bl;
-      if (jp.has("dress") && jp["dress"].has("paris") && jp["dress"]["paris"].type == Json::Obj) bl = numVec(jp["dress"]["paris"]["balconies"]);
+      if (jp.has("dress") && jp["dress"].has("haussmann") && jp["dress"]["haussmann"].type == Json::Obj) bl = numVec(jp["dress"]["haussmann"]["balconies"]);
       else if (auto& st = style(jp["style"].s); st.balcony) bl = st.balcony->levels;
       std::function<bool(int)> viaD = [bl](int level) { return includes(bl, (double)level); };
       std::function<bool(int)> has = viaD;

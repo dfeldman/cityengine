@@ -229,7 +229,7 @@ struct LayersShared {
 // ================================================================================================================================ worker
 TUNE(bool, TUBES_OPEN, true);   // the whole tube is always drawn, with its traffic. The TS drew 16 m of it fading to black until the camera was inside: its ground hung in the mouth (bore_cut.hpp took that out)
 struct LayerBuilder::Impl {
-  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool paris = false; std::string root;
+  const geo::CityData* cd = nullptr; geo::City* city = nullptr; double TILE = 200; bool lowQuays = false; std::string root;
   const geo::TileData* tileAt(const std::string& k) const { return cd->tileAt(k); }  // the streamed tiles held now (CityData::tileAt)
   std::unique_ptr<geo::tunnels::Tunnels> T;  // game.ts:1765 onTile(tunnels.add(edges)): every bore seen so far
   std::unique_ptr<geo::quays::QuaysLayer> quays; std::unique_ptr<geo::bridges::BridgeStructuresLayer> bridges; std::unique_ptr<geo::stairs::StairsLayer> stairs;
@@ -265,7 +265,7 @@ LayerBuilder::~LayerBuilder() {}
 void LayerBuilder::init(const geo::CityData& cd, geo::City& city, const std::string& root) {
   I.reset(new Impl()); sh = std::make_shared<LayersShared>();
   Impl& m = *I;
-  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.paris = city.profile->traits.quays; sh->TILE = cd.TILE;
+  m.cd = &cd; m.city = &city; m.TILE = cd.TILE; m.root = root; m.lowQuays = city.profile->traits.quays; sh->TILE = cd.TILE;
   m.debug = envOn("GP_DEBUG");
   if (envOn("GP_NOLAYERS")) { m.doLayers = m.doTunnels = m.doGrass = false; return; }
   if (envOn("GP_NOQUAYS")) m.doLayers = false;

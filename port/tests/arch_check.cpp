@@ -15,7 +15,7 @@ static double hit(const MeshBuilder& m, const V3& o, const V3& d, double far_) {
   return best;
 }
 int main(int argc, char** argv) {
-  const std::string name = argv[1], root = std::getenv("ENGINE_REPO"); CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n}); std::vector<std::pair<int, int>> all; for (const Json& t : cd.index["tiles"].a) all.push_back({(int)t["tx"].n, (int)t["ty"].n});
+  const std::string name = argv[1], root = std::getenv("ENGINE_REPO"); CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); loadHandLooks(*profile::load(root, "paris-centre")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n}); std::vector<std::pair<int, int>> all; for (const Json& t : cd.index["tiles"].a) all.push_back({(int)t["tx"].n, (int)t["ty"].n});
   cd.ingest(cd.readSome(all));
   const double la0 = cd.index["origin"]["lat"].n, lo0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(la0 * M_PI / 180); const auto ll = [&](double x, double z) { char b[48]; std::snprintf(b, 48, "%.5f,%.5f", la0 + z / KZ, lo0 + x / KX); return std::string(b); };
   for (int i = 2; i < argc; i++) { double la, lo, r; std::sscanf(argv[i], "%lf,%lf,%lf", &la, &lo, &r); const double x = (lo - lo0) * KX, z = (la - la0) * KZ; std::printf("round %s = %.1f,%.1f\n", argv[i], x, z);

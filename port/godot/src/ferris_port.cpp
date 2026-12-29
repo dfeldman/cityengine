@@ -4,6 +4,7 @@
 #include "game/ferris_ride.hpp"
 #include "quality.h"
 #include "../../geo/ferris.hpp"
+#include "places/ferris_wheels.hpp"
 
 #include <cstdlib>
 #include <godot_cpp/classes/mesh_instance3d.hpp>
@@ -69,7 +70,7 @@ FerrisPort::FerrisPort(Node3D* parent, gp::GroundMats* mats, geo::CityData& cd) 
   // the wheel that stands near this map; most cities have none
   constexpr double NEAR = 60000;   // m
   m.on = false;
-  for (const geo::ferris::WheelSpec& w : {geo::ferris::SKYSTAR, geo::ferris::ROUE_DE_PARIS})
+  for (const geo::ferris::WheelSpec& w : cd.profile->places<geo::places::FerrisWheels>().wheels)
     if (const auto at = pr.toLocal({w.lat, w.lon}); std::hypot(at.x, at.z) < NEAR) { m.wheel.W = w; m.on = true; }
   if (!m.on) return;
   const auto p = pr.toLocal({m.wheel.W.lat, m.wheel.W.lon});

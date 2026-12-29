@@ -8,7 +8,7 @@
 int main(int argc, char** argv) {
   const std::string city = argv[1]; const int N = std::atoi(argv[2]), part = std::atoi(argv[3]), parts = std::atoi(argv[4]);
   tune::load(std::string(".") + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
-  loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(slurp("src/city/paris-looks.json"));
+  loadStyles("src/city/styles.json"); loadSpecials(slurp("data/appearance/specials.json")); loadHandLooks(*profile::load(".", "paris-centre"));
   CityData frame; frame.setup(".", city); std::vector<std::pair<int, int>> tiles; for (const Json& t : frame.index["tiles"].a) if (t["buildings"].n > 20) tiles.push_back({(int)t["tx"].n, (int)t["ty"].n});
   std::sort(tiles.begin(), tiles.end()); std::mt19937 rng(11); std::shuffle(tiles.begin(), tiles.end(), rng);
   if (const char* at = std::getenv("AT")) { double la, lo; std::sscanf(at, "%lf,%lf", &la, &lo); const Point p = frame.proj->toLocal({la, lo}); tiles = {{(int)std::floor(p.x / frame.TILE), (int)std::floor(p.z / frame.TILE)}}; }

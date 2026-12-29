@@ -6,7 +6,7 @@ import os, re
 from PIL import Image
 P = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); W, H, COLS, FLAT = 320, 216, 12, 9
 src = open(P + '/port/geo/shop_rooms.hpp').read()
-for city, name in (('paris', 'parisM'), ('sf', 'sfM')):
+for city, name in (('french', 'frenchM'), ('american', 'americanM')):
     runs = re.findall(r'\{"(\w+)", (\d+), (\d+)\}', re.search(name + r'\{(.*)\};', src)[1]); n = int(runs[-1][1]) + int(runs[-1][2])
     s = Image.open('%s/public/shop-interiors/%s-m.webp' % (P, city)).convert('RGBA'); assert s.size[0] == W * COLS and s.size[1] // H * COLS >= n * 3, s.size
     o = Image.new('RGB', (W * FLAT, H * -(-n // FLAT)))

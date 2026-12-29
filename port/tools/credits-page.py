@@ -177,7 +177,7 @@ def links(cell): return re.findall(r'\[(.+?)\]\((https?://[^)]+)\)', cell)
 
 
 def from_statue_lists():
-    for row in md_rows(read(f'{REPO}/docs/credits/paris-img2glb-statues.md')):
+    for row in md_rows(read(f'{REPO}/docs/credits/statues.md')):
         if len(row) < 3 or row[0] == 'statue': continue
         at = attribution(' | '.join(row[2:]))
         add(1, row[0], at[1] if at else '', row[1], at[2] if at else '', Made_from=f'"{at[0]}"' if at else row[2], Credit_line=row[2], Changed='Cut out, turned into a model, simplified.')

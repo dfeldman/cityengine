@@ -1,4 +1,4 @@
-// park_cabin.hpp — PORT-ONLY: the cabin of Salesforce Park's gondola (the owner, D3) in place of sf_trains.hpp's box. +z ahead, metres, y = 0 its path; it hangs level from two cables 4.75 m over the
+// park_cabin.hpp — PORT-ONLY: the cabin of Salesforce Park's gondola (the owner, D3) in place of bart_trains.hpp's box. +z ahead, metres, y = 0 its path; it hangs level from two cables 4.75 m over the
 // path (sf_lmt22_transbay.hpp gondola). Bevelled corners, panes all round with the saloon behind them (GLASS, moto.gdshader), sliding doors on both flanks, a hanger with a bogie of eight wheels.
 #pragma once
 #include "rail_cars.hpp"

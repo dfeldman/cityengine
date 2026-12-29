@@ -38,7 +38,7 @@ static Json wallJson(const DrawnWall& w) {
 int main(int argc, char** argv) {
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   loadStyles("src/city/styles.json");
-  loadHandLooks(readFile("src/city/paris-looks.json"));
+  loadHandLooks(*profile::load(".", "paris-centre"));
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));
   const ProfilePtr profile = profile::load(".", city);

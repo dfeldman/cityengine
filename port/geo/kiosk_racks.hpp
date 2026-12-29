@@ -1,6 +1,6 @@
 #pragma once
 // kiosk_racks.hpp — what a Paris news kiosk sells: covers in overlapping rows, papers on the counter, postcards, the gilt signs. One textured mesh a tile (affiches_port.h), page public/affiches/kiosk.webp
-// (made by build/live/kiosk/covers.py: 10 x 9 cells). The shell is parisKiosk() in furniture_fine2.hpp: the sizes in namespace newskiosk are shared by both.
+// (made by build/live/kiosk/covers.py: 10 x 9 cells). The shell is boulevardKiosk() in furniture_fine2.hpp: the sizes in namespace newskiosk are shared by both.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -15,7 +15,7 @@ TUNE(double, TILT, .035); TUNE(double, CURL, .010);   // rad; m a cover bows out
 constexpr double POST_X = -.80, POST_Z = HALF + .62;   // the turning stand of postcards
 constexpr double INSET = .012;   // of a cell, so that the neighbour never shows
 
-namespace sf {   // San Francisco's round kiosk (furniture_fine2.hpp sfKiosk): its radius, the half angle of its opening, the doors and their swing, the posters' half width; the page kiosk-sf.webp
+namespace roundhut {   // San Francisco's round kiosk (furniture_fine2.hpp roundKiosk): its radius, the half angle of its opening, the doors and their swing, the posters' half width; the page kiosk-sf.webp
 constexpr double R = .825, OA = 1.05, HX = .716, HZ = .410, SILL = .84, HEAD = 2.24, BACK = -.30, WA = .50, DOOR = .74, PW = .50; constexpr int MAGS = 60, FLOWERS = 60, SNACKS = 64, COFFEE = 66, GIFTS = 68, MAPS = 71;
 }
 struct Racks {
@@ -65,14 +65,14 @@ struct Racks {
   /** a shelf front of goods: cells side by side from `first`, `count` kinds */
   void goods(const Board& b, double wide, double h, int n, int rows, int first, int count) { for (int j = 0; j < rows; j++) for (int i = 0; i < n; i++) sheet(b, -wide / 2 + wide * (i + .5) / n, h * (j + .5) / rows, .014, wide / n - .01, h / rows - .02, first + (int)(dice() * count) % count); }
   /** San Francisco: more than half sell papers; the others flowers, coffee, or snacks and souvenirs, as the rolled kind says */
-  int sfAll() {
-    using namespace sf; mags = sf::MAGS; const double what = dice(); const int k = what < .58 ? 0 : what < .74 ? 1 : what < .87 ? 2 : 3; const Board back{0, sf::SILL + .08, sf::BACK + .02, 0, .04}; const double DH = 1.80;
+  int allRacks() {
+    using namespace roundhut; mags = roundhut::MAGS; const double what = dice(); const int k = what < .58 ? 0 : what < .74 ? 1 : what < .87 ? 2 : 3; const Board back{0, roundhut::SILL + .08, roundhut::BACK + .02, 0, .04}; const double DH = 1.80;
     const auto door = [&](int s) { const double c = std::cos(WA), n = std::sin(WA), mx = s * HX + s * c * DOOR / 2 - s * n * .022, mz = HZ + n * DOOR / 2 + c * .022; return Board{mx, .32, mz, -s * WA, .02}; };
     if (k == 0) { rack(back, 1.30, 7, 8, .140, .28, 0); for (int s : {-1, 1}) rack(door(s), DOOR - .06, 3, 10, .160, .28, 2); for (int j = 0; j < 3; j++) pile(-.42 + j * .42, .33, (dice() - .5) * .12, .03 + .09 * dice(), PAPER0 + (int)(dice() * PAPERS)); }
-    else if (k == 1) { goods(back, 1.34, 1.28, 3, 2, FLOWERS, 4); for (int s : {-1, 1}) goods(door(s), DOOR - .06, DH, 2, 4, FLOWERS, 4); goods({0, sf::SILL + .02, .46, 0, .9}, 1.30, .42, 4, 1, FLOWERS, 4); }
+    else if (k == 1) { goods(back, 1.34, 1.28, 3, 2, FLOWERS, 4); for (int s : {-1, 1}) goods(door(s), DOOR - .06, DH, 2, 4, FLOWERS, 4); goods({0, roundhut::SILL + .02, .46, 0, .9}, 1.30, .42, 4, 1, FLOWERS, 4); }
     else if (k == 2) { goods(back, 1.34, 1.28, 2, 1, COFFEE, 2); goods(door(-1), DOOR - .06, DH, 1, 2, COFFEE, 2); rack(door(1), DOOR - .06, 3, 10, .160, .28, 2); }
     else { goods(back, 1.34, 1.28, 3, 2, GIFTS, 3); goods(door(-1), DOOR - .06, DH, 1, 2, SNACKS, 2); goods(door(1), DOOR - .06, DH, 2, 4, MAPS, 4); }
-    sheet({0, sf::HEAD - .02, .10, 0, -M_PI / 2}, 0, 0, 0, .80, .16, LAMP);
+    sheet({0, roundhut::HEAD - .02, .10, 0, -M_PI / 2}, 0, 0, 0, .80, .16, LAMP);
     for (int j = 0; j < 5; j++) { const double a = (j - 2) * .33, q = .16; const Board b{std::sin(a) * (R + .012), 2.72, std::cos(a) * (R + .012), a, 0}; const int strip = k == 0 ? 0 : k; sheet(b, 0, 0, 0, 2 * (R + .012) * std::tan(q + .005), .30, SIGNS, 0, 1 - (strip + 1) / 6.0, 1 - strip / 6.0, 0, (4 - j) / 5., (5 - j) / 5.); }   // the sign bends round the drum
     return faces;
   }
@@ -80,5 +80,5 @@ struct Racks {
 };
 /** x, z, the ground's height, where the open side looks */
 inline int racks(MeshBuilder& out, double x, double ground, double z, double nx, double nz, double seed) { return Racks(out, x, ground, z, nx, nz, seed).all(); }
-inline int racksSf(MeshBuilder& out, double x, double ground, double z, double nx, double nz, double seed) { return Racks(out, x, ground, z, nx, nz, seed).sfAll(); }
+inline int racksRound(MeshBuilder& out, double x, double ground, double z, double nx, double nz, double seed) { return Racks(out, x, ground, z, nx, nz, seed).allRacks(); }
 }  // namespace geo::kiosk

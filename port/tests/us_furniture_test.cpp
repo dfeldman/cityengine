@@ -1,4 +1,4 @@
-// street-lights / us-furniture / signal-models test: geo sf_furniture.hpp + us_furniture.hpp against golden/us-furniture.ts
+// street-lights / us-furniture / signal-models test: geo downtown_furniture.hpp + us_furniture.hpp against golden/us-furniture.ts
 // (FNV-1a of the Float32/Uint32 streams, affiche faces, signalFor / signalLamps grid, LAMP_LIGHTS entries; all exact).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/us_furniture_test.cpp -o port/build/us_furniture_test && port/build/us_furniture_test
 #include <cstdio>
@@ -8,7 +8,7 @@
 #include <functional>
 #include "json.hpp"
 #include "models.hpp"
-#include "sf_furniture.hpp"
+#include "downtown_furniture.hpp"
 #include "us_furniture.hpp"
 #include "tile_build.hpp"
 
@@ -67,8 +67,8 @@ int main(int argc, char** argv) {
   }
   { V3 r{}; check("cobraHead.default", [&](MeshBuilder& o) { r = cobraHead(o, 3, 4, 5); }); check("cobraHead.default", [&](MeshBuilder& o) { r = cobraHead(o, 3, 4, 5); }, &r, " (ret)"); }
   fm("cobraHeadArm", [](MeshBuilder& o) { cobraHeadArm(o); }, cobraHeadArmM);
-  fm("sfConcreteLight", [](MeshBuilder& o) { sfConcreteLight(o); }, sfConcreteLightM);
-  fm("sfSteelLight", [](MeshBuilder& o) { sfSteelLight(o); }, sfSteelLightM);
+  fm("sfConcreteLight", [](MeshBuilder& o) { downtownConcreteLight(o); }, downtownConcreteLightM);
+  fm("sfSteelLight", [](MeshBuilder& o) { downtownSteelLight(o); }, downtownSteelLightM);
   fm("dragonLamp", [](MeshBuilder& o) { dragonLamp(o); }, dragonLampM);
 
   // ---- constants and LAMP_LIGHTS ----
@@ -79,8 +79,8 @@ int main(int argc, char** argv) {
       seen.insert(c);
       const Json& w = it->second; std::string why;
       if (!vecEq(w["COBRA"], COBRA_ON_POLE_LIGHT)) why += " COBRA";
-      if (!vecEq(w["CONC"], SF_CONCRETE_LIGHT)) why += " CONC";
-      if (!vecEq(w["STEEL"], SF_STEEL_LIGHT)) why += " STEEL";
+      if (!vecEq(w["CONC"], DOWNTOWN_CONCRETE_LIGHT)) why += " CONC";
+      if (!vecEq(w["STEEL"], DOWNTOWN_STEEL_LIGHT)) why += " STEEL";
       auto lights = [&](const char* key, const Model& m) {
         const Json& l = w["lamps"][key];
         if (!m.hasLights || l.size() != m.lights.size()) { why += std::string(" ") + key; return; }
@@ -89,8 +89,8 @@ int main(int argc, char** argv) {
           if (!vecEq(l[i]["at"], ml.at) || l[i].has("r") != ml.r.has_value() || (ml.r && l[i]["r"].n != *ml.r) || l[i].has("warm") != ml.warm.has_value()) why += std::string(" ") + key;
         }
       };
-      lights("sfConcreteLight", sfConcreteLightM); lights("sfSteelLight", sfSteelLightM); lights("dragonLamp", dragonLampM); lights("pathOfGold", pathOfGoldM);
-      if (stopSignM.hasLights || !w["lamps"]["stopSign"].isNull() || sfPostM.hasLights || !w["lamps"]["sfPost"].isNull()) why += " nolights";
+      lights("sfConcreteLight", downtownConcreteLightM); lights("sfSteelLight", downtownSteelLightM); lights("dragonLamp", dragonLampM); lights("pathOfGold", pathOfGoldM);
+      if (stopSignM.hasLights || !w["lamps"]["stopSign"].isNull() || downtownPostM.hasLights || !w["lamps"]["sfPost"].isNull()) why += " nolights";
       if (why.empty()) ok++; else fail(c, why);
     }
   }
@@ -100,7 +100,7 @@ int main(int argc, char** argv) {
   fm("muniStop", [](MeshBuilder& o) { muniStop(o); }, muniStopM);
   fm("plainStop", [](MeshBuilder& o) { plainStop(o); }, plainStopM);
   fm("uspsBox", [](MeshBuilder& o) { uspsBox(o); }, uspsBoxM);
-  fm("sfFireAlarmBox", [](MeshBuilder& o) { sfFireAlarmBox(o); }, sfFireAlarmBoxM);
+  fm("sfFireAlarmBox", [](MeshBuilder& o) { downtownFireAlarmBox(o); }, downtownFireAlarmBoxM);
   fm("nycFireAlarmBox", [](MeshBuilder& o) { nycFireAlarmBox(o); }, nycFireAlarmBoxM);
   fm("parkingMeter", [](MeshBuilder& o) { parkingMeter(o); }, parkingMeterM);
   fm("pathOfGold", [](MeshBuilder& o) { pathOfGold(o); }, pathOfGoldM);
@@ -120,10 +120,10 @@ int main(int argc, char** argv) {
   for (double s : {0.0, 1.0, 2.0, 3.0, 4.0, 77.0, 31337.0}) check("planterBox." + sd(s), [s](MeshBuilder& o) { planterBox(o, s); });
 
   // ---- signal-models ----
-  fm("sfPost", [](MeshBuilder& o) { sfPost(o); }, sfPostM);
-  fm("parisSignal", [](MeshBuilder& o) { parisSignal(o); }, parisSignalM);
-  for (double r : {0.0, 1.0, 2.0, 3.0, 6.0, 9.0, 14.0, 20.5}) check("sfMast." + sd(r), [r](MeshBuilder& o) { sfMast(r).build(o); });
-  { const Model* a = &sfMast(6); const Model* b = &sfMast(6); if (a != b || a == &sfMast(9)) { fail("sfMast.memo", "not stable"); } else ok++; }
+  fm("sfPost", [](MeshBuilder& o) { downtownPost(o); }, downtownPostM);
+  fm("parisSignal", [](MeshBuilder& o) { boulevardSignal(o); }, boulevardSignalM);
+  for (double r : {0.0, 1.0, 2.0, 3.0, 6.0, 9.0, 14.0, 20.5}) check("sfMast." + sd(r), [r](MeshBuilder& o) { downtownMast(r).build(o); });
+  { const Model* a = &downtownMast(6); const Model* b = &downtownMast(6); if (a != b || a == &downtownMast(9)) { fail("sfMast.memo", "not stable"); } else ok++; }
   const std::vector<std::optional<std::string>> STYLES = {std::string("mastArm"), std::string("paris"), std::string("other"), std::string(""), std::nullopt};
   for (const auto& st : STYLES) for (double h : {2.0, 5.4, 5.5, 6.0, 9.0, 14.0}) for (double r : {3.0, 6.0, 9.0, 14.0, 1.0, 5.5}) {
     const std::string name = "sig|" + (st ? *st : std::string("undefined")) + "|" + sd(h) + "|" + sd(r);
@@ -134,7 +134,7 @@ int main(int argc, char** argv) {
     const auto own = signalFor(st, h, r);
     if ((own.has_value()) != (w["model"].type == Json::Str)) why += " null";
     else if (own) {
-      const std::string mn = own->model == &sfPostM ? "sfPost" : own->model == &parisSignalM ? "parisSignal" : "sfMast";
+      const std::string mn = own->model == &downtownPostM ? "sfPost" : own->model == &boulevardSignalM ? "parisSignal" : "sfMast";
       if (mn != w["model"].s) why += " model(" + mn + ")";
       MeshBuilder m; own->model->build(m); const MeshHash mh = hashMesh(m); const Json& wh = w["mh"];
       if (mh.nv != (size_t)wh["nv"].n || hx(mh.hP) != wh["hP"].s || hx(mh.hN) != wh["hN"].s || hx(mh.hC) != wh["hC"].s || hx(mh.hI) != wh["hI"].s) why += " mesh";

@@ -1,10 +1,10 @@
-// paris/furniture.ts + famous-lamps.ts test: geo paris_furniture.hpp against golden/paris-furniture.ts (FNV-1a of the Float32/Uint32 streams + affiche faces).
+// paris/furniture.ts + famous-lamps.ts test: geo boulevard_furniture.hpp against golden/paris-furniture.ts (FNV-1a of the Float32/Uint32 streams + affiche faces).
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/paris_furniture_test.cpp -o port/build/paris_furniture_test && port/build/paris_furniture_test
 #include <cstdio>
 #include <fstream>
 #include <map>
 #include "json.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "tile_build.hpp"
 
 using namespace geo;
@@ -16,21 +16,21 @@ int main(int argc, char** argv) {
   const std::vector<double> SEEDS = {0, 1, 2, 3, 5, 7, 11, 13, 100, 12345, -3, 987654321, 4294967299.0};
   auto sn = [](double s) { return jsNumberToString(s); };
   for (auto sf : std::vector<std::pair<double, bool>>{{1, true}, {1, false}, {0.85, true}, {0.8, false}, {0.5, true}, {1.3, true}})
-    add("lanternParis." + sn(sf.first) + "." + (sf.second ? "true" : "false"), [sf](MeshBuilder& o) { lanternParis(o, 0.3, 2, -0.4, sf.first, sf.second); });
-  add("lanternParis.default", [](MeshBuilder& o) { lanternParis(o, 0, 0, 0); });
+    add("lanternParis." + sn(sf.first) + "." + (sf.second ? "true" : "false"), [sf](MeshBuilder& o) { lanternBoulevard(o, 0.3, 2, -0.4, sf.first, sf.second); });
+  add("lanternParis.default", [](MeshBuilder& o) { lanternBoulevard(o, 0, 0, 0); });
 #define N(n) add(#n, [](MeshBuilder& o) { n(o); })
-  N(parisLamp); N(parisLampTaped); N(parisLampConsole); N(parisWallLamp); N(parisBench); N(wallaceFountain); N(horodateur); N(laPosteBox); N(plankBench);
+  N(boulevardLamp); N(boulevardLampTaped); N(boulevardLampConsole); N(boulevardWallLamp); N(boulevardBench); N(wallaceFountain); N(horodateur); N(laPosteBox); N(plankBench);
 #undef N
   for (auto ss : std::vector<std::pair<bool, double>>{{true, 0}, {true, 1}, {true, 7}, {false, 0}, {false, 5}, {false, 12}, {true, 4294967299.0}, {false, 33}})
-    add(std::string("parisBusStop.") + (ss.first ? "true." : "false.") + sn(ss.second), [ss](MeshBuilder& o) { parisBusStop(o, ss.first, ss.second); });
-  add("parisBusStop.default", [](MeshBuilder& o) { parisBusStop(o); });
+    add(std::string("parisBusStop.") + (ss.first ? "true." : "false.") + sn(ss.second), [ss](MeshBuilder& o) { boulevardBusStop(o, ss.first, ss.second); });
+  add("parisBusStop.default", [](MeshBuilder& o) { boulevardBusStop(o); });
   for (double s : SEEDS) add("sucette." + sn(s), [s](MeshBuilder& o) { sucette(o, s); });
   add("sucette.default", [](MeshBuilder& o) { sucette(o); });
   add("treePit.true", [](MeshBuilder& o) { treePit(true).build(o); });
   add("treePit.false", [](MeshBuilder& o) { treePit(false).build(o); });
   for (double s : SEEDS) add("jardiniere." + sn(s), [s](MeshBuilder& o) { jardiniere(o, s); });
   for (double s : SEEDS) add("boxwoodPot." + sn(s), [s](MeshBuilder& o) { boxwoodPot(o, s); });
-  for (double s : SEEDS) add("parisPanel." + sn(s), [s](MeshBuilder& o) { parisPanel(o, s); });
+  for (double s : SEEDS) add("parisPanel." + sn(s), [s](MeshBuilder& o) { boulevardPanel(o, s); });
   for (double s : SEEDS) add("cafeBoard." + sn(s), [s](MeshBuilder& o) { cafeBoard(o, s); });
   for (double s : {0, 1, 2, 3, 5, 7}) add("stoneBench." + sn(s), [s](MeshBuilder& o) { stoneBench(o, s); });
   add("steelBench.false", [](MeshBuilder& o) { steelBench(o, false); });

@@ -1,16 +1,16 @@
-// gallery_rows.hpp — where the covered walks of geo/gallery.hpp stand (port only). OSM has raised building parts for some blocks of the rue de Rivoli and none for the rest,
+// paris_gallery_rows.hpp — where the covered walks of geo/gallery.hpp stand (port only). OSM has raised building parts for some blocks of the rue de Rivoli and none for the rest,
 // the rue de Castiglione or the gardens of the Palais-Royal: ROWS gives every such front as a line (paris-centre's metres, fitted to the footprints' outer walls).
 //   cutOf()      a grounded building on a row: its footprint without the walk, for the storeys under the arches' foot; the storeys above keep the whole one
 //   buildRows()  the walks of one tile, by the pieces whose middle is in it
 #pragma once
 #include <memory>
 #include <optional>
-#include "arcades.hpp"
-#include "buildings.hpp"
-#include "gallery.hpp"
-#include "hand_looks.hpp"
-#include "polygon_clipping.hpp"
-#include "projection.hpp"
+#include "../arcades.hpp"
+#include "../buildings.hpp"
+#include "../gallery.hpp"
+#include "../hand_looks.hpp"
+#include "../polygon_clipping.hpp"
+#include "../projection.hpp"
 
 namespace geo {
 namespace walks {
@@ -45,9 +45,9 @@ struct Leg {
   bool behind(double x, double z) const { const double t = (x - f.ax) * f.ux + (z - f.az) * f.uz, d = (x - f.ax) * f.nx + (z - f.az) * f.nz; return t > -0.5 && t < len + 0.5 && d < -2.2 && d > -depth - 1; }
   bool near(double ax, double az, double bx, double bz, double m) const { return bx > x0 - m && ax < x1 + m && bz > z0 - m && az < z1 + m; }
 };
-/** the stretches, for a city with this origin (`paris`: the origin the table is in) */
-inline std::vector<Leg> legsFor(const LatLon& paris, const LatLon& here) {
-  const Projection from(paris), to(here); std::vector<Leg> out;
+/** the stretches, for a city with this origin (`table`: the origin the table is in) */
+inline std::vector<Leg> legsFor(const LatLon& table, const LatLon& here) {
+  const Projection from(table), to(here); std::vector<Leg> out;
   for (const RowT& r : rowTable()) {
     std::vector<XZ> p; for (const XZ& q : r.pts) { const Point w = to.toLocal(from.toLatLon({q.x, q.z})); p.push_back({w.x, w.z}); }
     const auto dir = [&](size_t i) { const double dx = p[i + 1].x - p[i].x, dz = p[i + 1].z - p[i].z, l = std::hypot(dx, dz); return XZ{dx / l, dz / l}; };

@@ -1,4 +1,4 @@
-// sf_houses.hpp — PORT-ONLY: San Francisco's ordinary houses by rule (OWNER-LIST C1): what stands at the foot of the street front (one garage, always a door), which garage door, and a pitched roof where the style has one.
+// bay_houses.hpp — PORT-ONLY: San Francisco's ordinary houses by rule (OWNER-LIST C1): what stands at the foot of the street front (one garage, always a door), which garage door, and a pitched roof where the style has one.
 #pragma once
 #include <algorithm>
 #include <cmath>
@@ -7,7 +7,7 @@
 #include "tune.hpp"
 
 namespace geo {
-namespace sf_houses {
+namespace bay_houses {
 TUNE(double, SFH_GARAGE_VICTORIAN, 0.40); TUNE(double, SFH_GARAGE_EDWARDIAN, 0.75); TUNE(double, SFH_GARAGE_OTHER, 0.92);   // the share of fronts with a garage
 TUNE(double, SFH_GARAGE_EVERY, 5);        // bays a garage in a front wider than a house's
 TUNE(double, SFH_STOOP_PAVE, 3.3); TUNE(double, SFH_STOOP_STOREY, 3.85);   // m: the pavement and the ground storey a flight of steps needs (door_side.hpp DS_STOOP)
@@ -42,5 +42,5 @@ template <class R> inline std::string roofOf(const std::string& style, const R& 
   const double share = style == "victorian" ? SFH_ROOF_VICTORIAN : style == "edwardian" ? SFH_ROOF_EDWARDIAN : style == "stucco" || style == "flatsstucco" ? SFH_ROOF_STUCCO : style == "capecod" ? 1.0 : 0; if (hash01(seed, 0x51f4) >= share) return "";
   height = std::min(3.6, wide * SFH_PITCH); return hash01(seed, 0x51f5) < (style == "stucco" || style == "flatsstucco" ? .25 : .72) ? "gabled" : "hipped";
 }
-}  // namespace sf_houses
+}  // namespace bay_houses
 }  // namespace geo

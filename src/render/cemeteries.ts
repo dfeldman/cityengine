@@ -77,7 +77,7 @@ const PARIS_LIME: [RGB, number][] = [[C.limestone, 3], [C.oldLime, 4], [C.soot, 
 
 export const STYLES: Record<string, Style> = {
   // Père-Lachaise, Montmartre, Passy: chapels and statues, mossy limestone, packed shoulder to shoulder
-  'paris-old': {
+  'garden-old': {
     across: 2.7, gap: [0.1, 0.4], pathEvery: 4, path: 1.2, along: 0, jitter: 0.12, turn: 0.04, empty: 0.03, patch: 13, ground: C.gravel,
     moods: [
       [{ w: { chapel: 6, family: 1, statue: 1 }, stone: PARIS_LIME }, 3],
@@ -87,7 +87,7 @@ export const STYLES: Record<string, Style> = {
     ],
   },
   // Montparnasse and the other intra-muros ones: granite family slabs, chapels in runs, gridded
-  'paris-classic': {
+  'avenue-classic': {
     across: 2.8, gap: [0.2, 0.5], pathEvery: 3, path: 1.4, along: 0, jitter: 0.06, turn: 0.02, empty: 0.04, patch: 15, ground: C.gravel,
     moods: [
       [{ w: { family: 6, ledger: 2, cross: 1 }, stone: PARIS_GRANITE }, 4],
@@ -96,7 +96,7 @@ export const STYLES: Record<string, Style> = {
     ],
   },
   // the communes' and the cimetières parisiens extra-muros: polished granite slabs on gravel, a chapel now and then
-  'paris-suburban': {
+  'granite-rows': {
     across: 2.9, gap: [0.3, 0.6], pathEvery: 3, path: 1.6, along: 0, jitter: 0.04, turn: 0.015, empty: 0.06, patch: 18, ground: C.gravel,
     moods: [
       [{ w: { family: 8, ledger: 3, cross: 1, chapel: 0.25 }, stone: PARIS_GRANITE }, 5],
@@ -384,7 +384,7 @@ class One {
   }
 
   private *layout(): Generator<void, Placed[], void> {
-    const st = STYLES[this.spec.style] ?? STYLES['paris-suburban']
+    const st = STYLES[this.spec.style] ?? STYLES['granite-rows']
     const { x0, x1, z0, z1 } = this.box
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
     // the clearances: segments of the ways near it, in a 12 m grid

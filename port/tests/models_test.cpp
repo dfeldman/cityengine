@@ -43,8 +43,8 @@ int main(int argc, char** argv) {
   add("member", [&](MeshBuilder& o) { member(o, 0.3, {{0, 0}, {0.2, 0.4}, {0.6, 0.5}, {0.8, 0.1}}, 0.05, 0.04, C1); });
 #define N(n) add(#n, [](MeshBuilder& o) { n(o); })
   N(car); N(bus); N(carriage); N(personBody); N(personHead); N(personHair); N(riderTorso); N(personLeg); N(personArm); N(birdWing); N(plane);
-  N(wallLamp); N(lampPost); N(trafficLight); N(bench); N(guimardEntrance); N(parisEntrance); N(nycSubwayEntrance); N(ctaEntrance); N(genericEntrance); N(drinkingTap);
-  N(morrisColumn); N(parisBarrier); N(metroTotem); N(parisNewsstand); N(parisKiosk); N(kiosk); N(trafficLightParis);
+  N(wallLamp); N(lampPost); N(trafficLight); N(bench); N(guimardEntrance); N(boulevardEntrance); N(nycSubwayEntrance); N(ctaEntrance); N(genericEntrance); N(drinkingTap);
+  N(morrisColumn); N(boulevardBarrier); N(metroTotem); N(boulevardNewsstand); N(boulevardKiosk); N(kiosk); N(trafficLightBoulevard);
 #undef N
   add("hydrant", [](MeshBuilder& o) { hydrant(o); });
   add("hydrant.paint", [](MeshBuilder& o) { hydrant(o, {0.9, 0.8, 0.1}, {0.1, 0.3, 0.8}); });

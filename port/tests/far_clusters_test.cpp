@@ -21,7 +21,8 @@ int main(int argc, char** argv) {
   if (!gf) { std::printf("FAIL no golden %s\n", gpath.c_str()); return 1; }
   const char* names[5] = {"oakland", "emeryville", "berkeley", "burlingame", "port-cranes"};
   Json data[5];
-  for (int i = 0; i < 5; i++) data[i] = Json::parse(readFile(std::string("src/city/sf/far/") + names[i] + ".json"));
+  const Json towns = Json::parse(readFile("port/data/cities/san-francisco/places/far-towns.json"));
+  for (int i = 0; i < 5; i++) data[i] = towns[names[i]];
   std::string line;
   long checks = 0, bad = 0, models = 0, verts = 0;
   auto fail = [&](const std::string& where, const std::string& d) { bad++; if (bad <= 10) std::printf("  FAIL %s: %s\n", where.c_str(), d.c_str()); };

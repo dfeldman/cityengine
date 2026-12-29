@@ -1,5 +1,5 @@
 # render.py -- photographs the rooms of rooms.py with Cycles, a layer at a time (port/shaders/shop-interiors.gdshaderinc says how they go together again).
-#   nice -n 19 blender -b --factory-startup -P tools/shop-interiors/render.py -- --out=DIR [--city=paris] [--only=cafe0,wine] [--spp=96] [--size=640x432] [--force] [--max=6] [--gpu=optix] [--threads=3]
+#   nice -n 19 blender -b --factory-startup -P tools/shop-interiors/render.py -- --out=DIR [--city=french] [--only=cafe0,wine] [--spp=96] [--size=640x432] [--force] [--max=6] [--gpu=optix] [--threads=3]
 # A room gives DIR/<city>/<id>.npz: for each layer its colour (linear, straight alpha), its depth 0..1 and the share of its light that is daylight.
 # The camera stands D / ROOM_K in front of the glass, half way up, and the glass fills its frame: a point (x, y, z) of the box lands at (x, y) / (1 + ROOM_K z).
 import bpy, sys, os, math, time, numpy as np
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit, rooms
 import json
 import OpenImageIO as oiio
-opt = {'out': '/tmp/rooms', 'city': 'paris,sf', 'only': '', 'spp': '96', 'size': '640x432', 'max': '6'}
+opt = {'out': '/tmp/rooms', 'city': 'french,american', 'only': '', 'spp': '96', 'size': '640x432', 'max': '6'}
 for a in sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []: k, _, v = a.lstrip('-').partition('='); opt[k] = v or '1'
 ROOM_K = 1.4                                   # geo/shop_interiors.hpp ROOM_K
 DIM = {'lobby': (12, 8.5, 15), 'mall': (12, 8.5, 15), **rooms.rooms_more.HALLS}; ROOM = (5.0, 3.4, 6.0)
@@ -59,7 +59,7 @@ def main():
             if done >= int(opt['max']): print('MORE', flush=True); return   # a fresh Blender now and then gives its memory back (make.sh)
             done += 1
             try:
-                clear(); W, H, D = DIM.get(kind, ROOM); k = kit.Kit(seed, W, H, D); fn(k, v, city == 'paris'); k.bake(); f = lights(k, W, H, D); res = {}
+                clear(); W, H, D = DIM.get(kind, ROOM); k = kit.Kit(seed, W, H, D); fn(k, v, city == 'french'); k.bake(); f = lights(k, W, H, D); res = {}
                 tb = time.time() - t
                 if 'dry' in opt: print(f'DRY {city} {rid} {tb:.1f} s, faces {sum(len(m.polygons) for m in bpy.data.meshes)}, lights {len(k.lights)}, layers {sorted({o["layer"] for o in bpy.data.objects if o.type == "MESH"})}', flush=True); continue
                 for l in range(3):

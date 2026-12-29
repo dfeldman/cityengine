@@ -109,7 +109,7 @@ inline void cluster(MeshBuilder& out, const Json& data, double minH = 0) {
     const Json& b = bs[bi];
     if (b["h"].n < minH) continue;
     const std::string name = b.has("name") ? b["name"].s : std::string();
-    Ring ring; for (const Json& p : b["ring"].a) ring.push_back({p[0].n, p[1].n});
+    Ring ring; for (const Json& p : b["footprint"].a) ring.push_back({p[0].n, p[1].n});
     const Look look = lookOf(name, b["kind"].s, (int)bi);
     const double tag = surfaceTag(look.mat);
     const double g = LIFT + (b.has("g") ? b["g"].n : 0);

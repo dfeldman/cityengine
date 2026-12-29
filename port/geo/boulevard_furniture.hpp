@@ -1,8 +1,8 @@
-// paris_furniture.hpp — src/render/paris/furniture.ts (complete), src/render/paris/famous-lamps.ts (complete) and the one piece of
+// boulevard_furniture.hpp — src/render/paris/furniture.ts (complete), src/render/paris/famous-lamps.ts (complete) and the one piece of
 // src/render/topiary.ts they draw with (topiaryBall + revolve + the noise). Line-by-line port, tagged `// file.ts:N`; JS numerics
 // per jsnum.hpp. Builders are `void name(MeshBuilder&, ...)`; the ones city.ts places as bare functions also have `<name>M` Models
-// (LAMP_LIGHTS carried in the Model). Seeded variants (sucette, jardiniere, parisPanel, cafeBoard, stoneBench, boxwoodPot,
-// parisBusStop) stay plain functions: the caller wraps them. Golden: golden/paris-furniture.ts; test: tests/paris_furniture_test.cpp.
+// (LAMP_LIGHTS carried in the Model). Seeded variants (sucette, jardiniere, boulevardPanel, cafeBoard, stoneBench, boxwoodPot,
+// boulevardBusStop) stay plain functions: the caller wraps them. Golden: golden/paris-furniture.ts; test: tests/paris_furniture_test.cpp.
 #pragma once
 #include "furniture_marks.hpp"
 #include "tune.hpp"
@@ -150,7 +150,7 @@ inline void topiaryStandard(MeshBuilder& out, double x, double y0, double z, dou
 // ================= furniture.ts =================
 namespace pf {
 // furniture.ts:18
-inline const Rgb IRON = {0.1, 0.14, 0.12}, PARIS_GREEN = {0.16, 0.27, 0.21}, ANTHRACITE = {0.2, 0.21, 0.22}, WHITE = {0.94, 0.94, 0.92};
+inline const Rgb IRON = {0.1, 0.14, 0.12}, BOULEVARD_GREEN = {0.16, 0.27, 0.21}, ANTHRACITE = {0.2, 0.21, 0.22}, WHITE = {0.94, 0.94, 0.92};
 // :23
 inline double hash(double seed, double k) {
   const uint32_t a = (uint32_t)(toInt32(seed) ^ imul(k, 2654435761.0));          // seed ^ Math.imul(k, 0x9e3779b1), >>> 0
@@ -167,7 +167,7 @@ inline constexpr COLT COL = {6.75, 0.085, 0.058};
 inline constexpr double LN_H = pf::LN.base + pf::LN.glass + pf::LN.brimH + pf::LN.hat + pf::LN.fin;  // :40
 
 // :43 the Paris lantern, base plate at y; `full` false drops the corner mullions
-inline void lanternParis(MeshBuilder& out, double x, double y, double z, double scale = 1, bool full = true) {
+inline void lanternBoulevard(MeshBuilder& out, double x, double y, double z, double scale = 1, bool full = true) {
   using namespace pf;
   const double s = scale, q = M_PI / 4;
   const double yb = y + LN.base * s, yg = yb + LN.glass * s, yh = yg + LN.brimH * s, yt = yh + LN.hat * s;
@@ -193,27 +193,27 @@ inline void column(MeshBuilder& out, double top) {
   lathe(out, 0, 0, {{R0, 1.3}, {R0 * 0.92, 3.4}, {0.115, 3.4}, {0.115, 3.5}, {R1, 3.58}, {R1 * 0.85, top - 0.5}}, 6, IRON_G, FIXED);
   lathe(out, 0, 0, {{R1 * 0.85, top - 0.5}, {0.1, top - 0.46}, {0.1, top - 0.4}, {0.07, top - 0.34}, {0.12, top - 0.2}, {0.12, top - 0.1}, {0.17, top - 0.1}, {0.17, top}}, 6, IRON_G, FIXED);
 }
-/** (port) a lantern in its place: its iron as a mark (furniture_fine3.hpp parisLantern), its lit panes in the street's own mesh; nobody collecting: lanternParis */
+/** (port) a lantern in its place: its iron as a mark (furniture_fine3.hpp boulevardLantern), its lit panes in the street's own mesh; nobody collecting: lanternBoulevard */
 inline void seat(MeshBuilder& out, double x, double y, double z, double s, bool full = true) {
-  if (!fine::mark(out, fine::LANTERN, x, y, z, 0, {1, 1, 1}, {1, 1, 1}, s, s)) { lanternParis(out, x, y, z, s, full); return; }
+  if (!fine::mark(out, fine::LANTERN, x, y, z, 0, {1, 1, 1}, {1, 1, 1}, s, s)) { lanternBoulevard(out, x, y, z, s, full); return; }
   LatheOpts o; o.phase = M_PI / 4; o.hard = true; lathe(out, x, z, {{LN.r0 * s, y + LN.base * s}, {LN.r1 * s, y + (LN.base + LN.glass) * s}}, 4, GLASS, EMIT, o);
 }
 }  // namespace pf
 
 // :84
-inline void parisLamp(MeshBuilder& out) { pf::column(out, pf::COL.top); pf::seat(out, 0, pf::COL.top, 0, 1); }
+inline void boulevardLamp(MeshBuilder& out) { pf::column(out, pf::COL.top); pf::seat(out, 0, pf::COL.top, 0, 1); }
 // :96
 struct TAPED_T { double every, hw, hh, y; };
 inline constexpr TAPED_T TAPED = {4, 0.074, 0.1, 1.55};
-inline void parisLampTaped(MeshBuilder& out) {
-  parisLamp(out);
+inline void boulevardLampTaped(MeshBuilder& out) {
+  boulevardLamp(out);
   for (int i = 0; i < 2; i++) {
     const double a = 0.9 + i * 2.6, r = pf::COL.shaftR0 + 0.008;
     affiche(out, "flyer", std::sin(a) * r, TAPED.y + i * 0.24, std::cos(a) * r, std::sin(a), std::cos(a), TAPED.hw, TAPED.hh, 11 + i, false).tilt = i ? -0.06 : 0.09;
   }
 }
 // :111 the avenue's candelabra
-inline void parisLampConsole(MeshBuilder& out) {
+inline void boulevardLampConsole(MeshBuilder& out) {
   using namespace pf;
   const double top = 7.1, hs = 0.8;
   column(out, top);
@@ -228,7 +228,7 @@ inline void parisLampConsole(MeshBuilder& out) {
 }
 // :132
 TUNE(double, WALL_S, 1.3);
-inline void parisWallLamp(MeshBuilder& out) {
+inline void boulevardWallLamp(MeshBuilder& out) {
   using namespace pf;
   const double S = WALL_S, ls = 0.78 * S, out1 = 0.8 * S;
   auto P = [&](double y, double z) -> V3 { return {0, y * S, z * S}; };
@@ -240,8 +240,8 @@ inline void parisWallLamp(MeshBuilder& out) {
 }
 
 // :155 THE DAVIOUD BENCH
-inline void parisBench(MeshBuilder& out) {
-  if (fine::mark(out, fine::PARIS_BENCH)) return;   // (port) furniture_fine.hpp
+inline void boulevardBench(MeshBuilder& out) {
+  if (fine::mark(out, fine::BOULEVARD_BENCH)) return;   // (port) furniture_fine.hpp
   using namespace pf;
   const Rgb greens[4] = {{0.13, 0.27, 0.19}, {0.12, 0.25, 0.18}, {0.14, 0.28, 0.2}, {0.12, 0.26, 0.19}};
   const double L = 0.9;
@@ -262,7 +262,7 @@ inline void parisBench(MeshBuilder& out) {
 
 // :180 the Wallace fountain stand-in
 inline void wallaceFountain(MeshBuilder& out) {
-  const Rgb g = pf::PARIS_GREEN;
+  const Rgb g = pf::BOULEVARD_GREEN;
   prism(out, 0, 0, 0, 0.35, 0.45, 8, g);
   prism(out, 0, 0, 0.35, 0.95, 0.3, 8, g, FIXED, 0.26);
   for (int i = 0; i < 4; i++) {
@@ -298,10 +298,10 @@ inline void ratpPost(MeshBuilder& out, double x, double z, double seed) {
 }  // namespace pf
 
 // :208 THE BUS SHELTER (JCDecaux for RATP); without a shelter, the post alone
-inline void parisBusStop(MeshBuilder& out, bool shelter = true, double seed = 0) {
+inline void boulevardBusStop(MeshBuilder& out, bool shelter = true, double seed = 0) {
   using namespace pf;
   if (!shelter) { ratpPost(out, 0, 0, seed); return; }
-  if (fine::mark(out, fine::PARIS_SHELTER)) { for (double d : {1.0, -1.0}) affiche(out, "portrait", 1.78 + d * (0.05 + AFFICHE_LIFT), 1.45, -0.15, d, 0, 0.58, 0.86, seed + d); ratpPost(out, 2.3, 0.3, seed); return; }   // (port)
+  if (fine::mark(out, fine::BOULEVARD_SHELTER)) { for (double d : {1.0, -1.0}) affiche(out, "portrait", 1.78 + d * (0.05 + AFFICHE_LIFT), 1.45, -0.15, d, 0, 0.58, 0.86, seed + d); ratpPost(out, 2.3, 0.3, seed); return; }   // (port)
   const Rgb glass = {0.6, 0.68, 0.72}, frit = {0.72, 0.74, 0.74};
   box(out, 0, 2.52, -0.12, 1.85, 0.05, 0.85, ANTHRACITE, FIXED);
   box(out, 0, 2.66, 0.7, 1.4, 0.12, 0.025, ANTHRACITE, FIXED);
@@ -398,7 +398,7 @@ inline void shrub(MeshBuilder& out, double x, double y, double z, double r, doub
 inline void jardiniere(MeshBuilder& out, double seed = 0) {
   using namespace pf;
   const bool green = hash(seed, 1) < 0.6;
-  const Rgb body = green ? pf::PARIS_GREEN : Rgb{0.62, 0.61, 0.58};
+  const Rgb body = green ? pf::BOULEVARD_GREEN : Rgb{0.62, 0.61, 0.58};
   const Rgb trim = green ? IRON : Rgb{0.55, 0.54, 0.51};
   if (fine::mark(out, fine::PLANTER + fine::pick(seed, 4), 0, 0, 0, 0, body, trim)) return;   // (port)
   box(out, 0, 0.3, 0, 0.26, 0.3, 0.62, body, FIXED);
@@ -449,7 +449,7 @@ inline void laPosteBox(MeshBuilder& out) {
 }
 
 // :416 A PARIS AD PANEL, the 8 m2 "senior"
-inline void parisPanel(MeshBuilder& out, double seed = 0) {
+inline void boulevardPanel(MeshBuilder& out, double seed = 0) {
   using namespace pf;
   if (!fine::mark(out, fine::SENIOR)) {   // (port)
   box(out, 0, 1.2, 0, 0.12, 1.2, 0.12, ANTHRACITE, FIXED);
@@ -557,26 +557,26 @@ inline void marechauxMast(MeshBuilder& out) {
 
 // ================= Model objects (placeModel's memo keys; LAMP_LIGHTS carried) =================
 #define GEO_PF_MODEL(NAME) inline const Model NAME##M{#NAME, [](MeshBuilder& o) { NAME(o); }, false, {}}
-GEO_PF_MODEL(parisBench);
+GEO_PF_MODEL(boulevardBench);
 GEO_PF_MODEL(horodateur);
 GEO_PF_MODEL(laPosteBox);
 GEO_PF_MODEL(wallaceFountain);
 GEO_PF_MODEL(plankBench);
 #undef GEO_PF_MODEL
 // furniture.ts:84/:109/:130/:153 LAMP_LIGHTS.set(...)
-inline const Model parisLampM{"parisLamp", [](MeshBuilder& o) { parisLamp(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model parisLampTapedM{"parisLampTaped", [](MeshBuilder& o) { parisLampTaped(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model parisLampConsoleM{"parisLampConsole", [](MeshBuilder& o) { parisLampConsole(o); }, true,
+inline const Model boulevardLampM{"parisLamp", [](MeshBuilder& o) { boulevardLamp(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
+inline const Model boulevardLampTapedM{"parisLampTaped", [](MeshBuilder& o) { boulevardLampTaped(o); }, true, {ModelLight{{0, pf::COL.top + 0.4, 0}, std::nullopt, std::nullopt}}};
+inline const Model boulevardLampConsoleM{"parisLampConsole", [](MeshBuilder& o) { boulevardLampConsole(o); }, true,
   {ModelLight{{0, 7.1 + 0.35, 0}, std::nullopt, std::nullopt}, ModelLight{{-1.3, 5.4, 0}, std::nullopt, std::nullopt}, ModelLight{{1.3, 5.4, 0}, std::nullopt, std::nullopt}}};
-inline const Model parisWallLampM{"parisWallLamp", [](MeshBuilder& o) { parisWallLamp(o); }, true,
+inline const Model boulevardWallLampM{"parisWallLamp", [](MeshBuilder& o) { boulevardWallLamp(o); }, true,
   {ModelLight{{0, (0.13 + LN_H * 0.78 * 0.5) * WALL_S, 0.8 * WALL_S}, std::nullopt, std::nullopt}}};
 // famous-lamps.ts:48, :63
 inline const Model champsElyseesMastM{"champsElyseesMast", [](MeshBuilder& o) { champsElyseesMast(o); }, true,
   {ModelLight{{-CE.arm, CE.h + CE.rise - 0.45, 0}, 11.0, std::nullopt}}};
 inline const Model marechauxMastM{"marechauxMast", [](MeshBuilder& o) { marechauxMast(o); }, true,
   {ModelLight{{-MAR.arm - 0.1, MAR.h + 0.3, 0}, 10.0, std::nullopt}}};
-// station-panels.ts:79 parisTramShelter = (o) => parisBusStop(o, true, 0)
-inline const Model parisTramShelterM{"parisTramShelter", [](MeshBuilder& o) { parisBusStop(o, true, 0); }, false, {}};
+// station-panels.ts:79 parisTramShelter = (o) => boulevardBusStop(o, true, 0)
+inline const Model boulevardTramShelterM{"parisTramShelter", [](MeshBuilder& o) { boulevardBusStop(o, true, 0); }, false, {}};
 // :323 treePit(guard): one stable Model per guard (the TS makes a closure per call; city.ts calls it per tree, so the memo there is by closure and never hits)
 inline const Model& treePit(bool guard) {
   return memoModel(guard ? "treePit|1" : "treePit|0", [&] { return Model{"treePit", [guard](MeshBuilder& o) { treePitBuild(o, guard); }, false, {}}; });

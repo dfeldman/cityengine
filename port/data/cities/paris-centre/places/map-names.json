@@ -1,0 +1,38 @@
+{
+  "names": [
+    {"name": "Le Marais", "kind": "district", "at": [48.859, 2.36], "rank": 5},
+    {"name": "Montmartre", "kind": "district", "at": [48.8872, 2.3388], "rank": 6},
+    {"name": "Quartier Latin", "kind": "district", "at": [48.848, 2.345], "rank": 5},
+    {"name": "Saint-Germain-des-Prés", "kind": "district", "at": [48.8535, 2.333], "rank": 4},
+    {"name": "Belleville", "kind": "district", "at": [48.872, 2.385], "rank": 4},
+    {"name": "Bastille", "kind": "district", "at": [48.8532, 2.3725], "rank": 3},
+    {"name": "Montparnasse", "kind": "district", "at": [48.842, 2.322], "rank": 4},
+    {"name": "La Défense", "kind": "district", "at": [48.8918, 2.241], "rank": 6},
+    {"name": "Batignolles", "kind": "district", "at": [48.8865, 2.316], "rank": 3},
+    {"name": "Passy", "kind": "district", "at": [48.8575, 2.278], "rank": 3},
+    {"name": "Pigalle", "kind": "district", "at": [48.8822, 2.3372], "rank": 2},
+    {"name": "Auteuil", "kind": "district", "at": [48.848, 2.263], "rank": 3},
+    {"name": "Neuilly-sur-Seine", "kind": "district", "at": [48.8846, 2.269], "rank": 6},
+    {"name": "Boulogne-Billancourt", "kind": "district", "at": [48.837, 2.24], "rank": 6},
+    {"name": "Saint-Cloud", "kind": "district", "at": [48.845, 2.21], "rank": 5},
+    {"name": "Issy-les-Moulineaux", "kind": "district", "at": [48.823, 2.27], "rank": 5},
+    {"name": "Versailles", "kind": "district", "at": [48.803, 2.13], "rank": 6},
+    {"name": "Montrouge", "kind": "district", "at": [48.817, 2.319], "rank": 3},
+    {"name": "Ivry-sur-Seine", "kind": "district", "at": [48.815, 2.387], "rank": 3},
+    {"name": "Bois de Boulogne", "kind": "park", "at": [48.8625, 2.2492], "rank": 8},
+    {"name": "Jardin des Tuileries", "kind": "park", "at": [48.8635, 2.3275], "rank": 6},
+    {"name": "Jardin du Luxembourg", "kind": "park", "at": [48.8467, 2.3372], "rank": 6},
+    {"name": "Champ de Mars", "kind": "park", "at": [48.8556, 2.2986], "rank": 6},
+    {"name": "Parc des Buttes-Chaumont", "kind": "park", "at": [48.88, 2.3828], "rank": 6},
+    {"name": "Parc Monceau", "kind": "park", "at": [48.8797, 2.309], "rank": 4},
+    {"name": "Jardin des Plantes", "kind": "park", "at": [48.8438, 2.3597], "rank": 4},
+    {"name": "Parc Montsouris", "kind": "park", "at": [48.8222, 2.3383], "rank": 4},
+    {"name": "Parc de la Villette", "kind": "park", "at": [48.8938, 2.39], "rank": 4},
+    {"name": "Parc de Saint-Cloud", "kind": "park", "at": [48.835, 2.21], "rank": 7},
+    {"name": "Parc de Versailles", "kind": "park", "at": [48.811, 2.1], "rank": 8},
+    {"name": "Parc André Citroën", "kind": "park", "at": [48.8413, 2.2748], "rank": 3}
+  ],
+  "parks": [
+    {"name": "Bois de Boulogne", "ring": [[48.878, 2.256], [48.876, 2.278], [48.866, 2.2745], [48.856, 2.264], [48.846, 2.2575], [48.8455, 2.242], [48.854, 2.228], [48.87, 2.231]]}
+  ]
+}

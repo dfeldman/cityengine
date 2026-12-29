@@ -5,17 +5,10 @@
 #include "far_clusters.hpp"
 
 namespace sky {
-static bool slurp(const std::string& path, std::string& s) {
-  return geo::datafs::read(path, s);  // (pack or loose file)
-}
-bool buildFar(const std::string& root, double minH, std::vector<Item>& out) {
+bool buildFar(const geo::Json& towns, double minH, std::vector<Item>& out) {
   const char* names[5] = {"oakland", "emeryville", "berkeley", "burlingame", "port-cranes"};
   geo::Json d[5];
-  for (int i = 0; i < 5; i++) {
-    std::string t;
-    if (!slurp(root + "/src/city/sf/far/" + names[i] + ".json", t)) return false;
-    d[i] = geo::Json::parse(t);
-  }
+  for (int i = 0; i < 5; i++) if ((d[i] = towns[names[i]]).type != geo::Json::Obj) return false;
   const auto es = geo::farclusters::farSkyline(d[0], d[1], d[2], d[3], d[4]);
   for (size_t i = 0; i < es.size(); i++) {
     geo::MeshBuilder mb;

@@ -4,6 +4,7 @@
 #include "skyline_port.h"
 #include "skyline_geo.h"
 #include "quality.h"
+#include "places/far_towns.hpp"
 
 #include <cstdlib>
 #include <godot_cpp/classes/camera3d.hpp>
@@ -119,7 +120,7 @@ SkylinePort::SkylinePort(Node3D* parent, gp::GroundMats* mats, const std::string
   // ---- game.ts:80 withRuntimeSkyline: San Francisco's far clusters (those not already in the package's skyline)
   if (!gq::cfg().farClusters || envOn("GP_NOFARCLUSTERS") || !profile->modules.has("far-clusters")) return;
   std::vector<sky::Item> v;
-  if (!sky::buildFar(root, gq::cfg().farClusterMinH, v)) { std::fprintf(stderr, "[skyline] src/city/sf/far/*.json missing: no far clusters\n"); return; }
+  if (!sky::buildFar(profile->places<geo::places::FarTowns>().towns, gq::cfg().farClusterMinH, v)) { std::fprintf(stderr, "[skyline] no list far-towns: no far clusters\n"); return; }
   const long t1 = m.tris; const size_t n1 = m.items.size();
   for (sky::Item& d : v) {
     if (d.indices.empty()) continue;

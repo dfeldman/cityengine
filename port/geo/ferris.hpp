@@ -22,8 +22,6 @@ struct WheelSpec {
   bool traditional = false;
   bool legs = false;
 };
-inline const WheelSpec SKYSTAR{"skystar", "SkyStar wheel", 37.80873, -122.413413, M_PI, 25.8, 18, 36, 150, false, false};                    // ferris.ts:50
-inline const WheelSpec ROUE_DE_PARIS{"roue", "Grande Roue de Paris", 48.86568, 2.32270, M_PI * 1.5, 31, 25, 42, 180, true, true};            // ferris.ts:56
 inline constexpr double PIVOT_OUT = 3.4;    // ferris.ts:62
 inline constexpr double ZR_TRAD = 1.9;      // ferris.ts:64
 inline double pivotOf(const WheelSpec& W) { return W.rim + (W.traditional ? 0 : PIVOT_OUT); }  // ferris.ts:65

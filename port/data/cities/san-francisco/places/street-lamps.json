@@ -1,0 +1,5 @@
+{
+  "rules": [
+    {"name": "dragon-lamps", "lamp": "dragon", "streets": ["Grant Avenue"], "ring": [[37.79, -122.409], [37.7985, -122.405]], "pitch": 30, "stand": "walk", "paired": true, "noPoles": true}
+  ]
+}

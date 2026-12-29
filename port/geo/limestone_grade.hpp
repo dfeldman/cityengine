@@ -1,4 +1,4 @@
-// paris_grade.hpp — src/render/paris-grade.ts: the Paris colour grade of walls, roofs and palettes.
+// limestone_grade.hpp — src/render/paris-grade.ts: the Paris colour grade of walls, roofs and palettes.
 // `// paris-grade.ts:<line>` marks where each piece starts in the TS.
 #pragma once
 #include "tune.hpp"

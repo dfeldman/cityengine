@@ -1,0 +1,5 @@
+{
+  "wheels": [
+    {"id": "skystar", "name": "SkyStar wheel", "at": [37.80873, -122.413413], "heading": 180, "hub": 25.8, "rim": 18, "count": 36, "turn": 150, "cabins": "capsule", "legs": false}
+  ]
+}

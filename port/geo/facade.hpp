@@ -3,7 +3,7 @@
 // numbers; the JS semantics that matter (ToInt32, Math.round, Math.imul, ?? / || truthiness, stable sort) are reproduced.
 // Compile with -ffp-contract=off.
 #pragma once
-#include "sf_houses.hpp"
+#include "bay_houses.hpp"
 #include "tune.hpp"
 #include "datafs.hpp"
 #include <algorithm>
@@ -119,7 +119,7 @@ struct PostwarDress {
 };
 
 // facade.ts:375
-struct ParisDress {
+struct HaussmannDress {
   std::vector<double> balconies, centre;
   std::string railings;  // all | some | none
   std::vector<double> hoods;
@@ -157,7 +157,7 @@ struct Dress {
   std::optional<bool> fascia, docks;
   std::optional<std::string> bayTint;
   std::optional<bool> mural, decks, solid;
-  std::optional<ParisDress> paris;
+  std::optional<HaussmannDress> haussmann;
   std::optional<PostwarDress> postwar;
 };
 
@@ -177,7 +177,7 @@ struct FacadePlan {
   std::optional<Dress> dress;
   std::optional<bool> noFireEscape;
   std::shared_ptr<const shop_wish::Front> shops;  // (port) the real shops of this building (poi_fronts.hpp); null: the style's guess, as the TS
-  uint8_t use = 0; bool sf = false;  // (port) what the building is for (building_use.hpp) and in which city: the rooms upstairs (room_slots.hpp); 0: none
+  uint8_t use = 0; bool newWorld = false;  // (port) what the building is for (building_use.hpp) and in which city: the rooms upstairs (room_slots.hpp); 0: none
 };
 
 // facade.ts:746
@@ -190,7 +190,7 @@ struct CornerShop { bool atStart = false, atEnd = false; std::string paint; doub
 /** planWall's `street` (null = no street: pass nullptr) */
 struct Street { std::optional<double> pavement; bool main = false; bool alley = false; std::optional<CornerShop> corner; };
 /** planWall's `role` */
-struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1, up = 0; };   // foot, up: sf_houses.hpp groundOf
+struct Role { bool front = true, face = true; const shop_wish::WallWish* wish = nullptr; int foot = 1, up = 0; };   // foot, up: bay_houses.hpp groundOf
 /** planFacade's `osm`; `height` null in the golden JSON is read as 0 (null is falsy and null - base == 0 - base, so identical) */
 struct Osm { std::optional<double> levels, height, minHeight; bool stretch = false, noShops = false, attic = false, tiny = false; };   // tiny (port): too small for a room behind shop glass
 /** planFacade's `look`: `palette` / `dress` are the JSON partials (`Partial<Palette>`, `Partial<Dress>`) */
@@ -322,15 +322,15 @@ inline const struct PostwarDim {
 inline const std::vector<std::string> POSTWAR_DOORS{"#2a2c2e", "#3b3f42", "#5b4a3a", "#1f2a36", "#6b6e70"};
 
 // facade.ts:421
-inline const struct ParisOdds {
+inline const struct HaussmannOdds {
   SchemeOdds pediments{0.35, 0.45, 0.05, 0.8}, keystones{0.65, 0.6, 0.3, 0.85}, bandeaux{0.85, 0.8, 0.65, 0.95},
       quoins{0.12, 0.12, 0.05, 0.35}, alleges{0.25, 0.3, 0.05, 0.6}, stoneNoble{0.08, 0.15, 0, 0.25};
-} PARIS_ODDS;
+} HAUSSMANN_ODDS;
 // facade.ts:430
-inline const struct ParisDim {
+inline const struct HaussmannDim {
   double pedRise = 0.42, pedOver = 0.2, pedSteps = 4, keyW = 0.22, keyH = 0.34, bandH = 0.16, bandD = 0.06, quoinW = 0.55, quoinH = 0.32,
          allegeH = 0.55, quoinD = 0.09, railD = 0.1, grooveD = 0.03;
-} PARIS_DIM;
+} HAUSSMANN_DIM;
 
 using GroundBay = std::string;  // shop | garage | door | stoop | arch | window
 
@@ -426,35 +426,35 @@ inline std::optional<Drawn> drawDress(const StyleId& id, Rng& r, double levels) 
     double under = levels - 2;
     S scheme = weighted<S>(r, FRONTS ? W{{"classic", 48}, {"noble", 10}, {"late", 10}, {"rich", 32}} : W{{"classic", 45}, {"noble", 20}, {"late", 20}, {"rich", 15}});
     std::vector<double> pair_ = under > noble ? std::vector<double>{noble, under} : std::vector<double>{noble};
-    ParisDress paris;
-    paris.balconies = scheme == "noble" ? std::vector<double>{noble} : scheme == "late" ? (under > noble ? std::vector<double>{under} : std::vector<double>{noble}) : pair_;
-    paris.centre = scheme == "rich" && noble + 1 < under ? std::vector<double>{noble + 1} : std::vector<double>{};
+    HaussmannDress dress;
+    dress.balconies = scheme == "noble" ? std::vector<double>{noble} : scheme == "late" ? (under > noble ? std::vector<double>{under} : std::vector<double>{noble}) : pair_;
+    dress.centre = scheme == "rich" && noble + 1 < under ? std::vector<double>{noble + 1} : std::vector<double>{};
     // (nearly every French window has its iron rail)
-    paris.railings = weighted<S>(r, scheme == "late" ? W{{"all", 70}, {"some", 25}, {"none", 5}} : W{{"all", 88}, {"some", 10}, {"none", 2}});
-    if (scheme == "late") paris.hoods = {};
-    else if (scheme == "rich") paris.hoods = {noble, noble + 1};
-    else if (r() < (FRONTS ? 0.92 : 0.7)) paris.hoods = {noble};
-    else paris.hoods = {};
-    paris.deep = scheme == "rich" || r() < 0.3;
-    paris.consoles = scheme != "late" && r() < 0.65;
-    paris.surrounds = scheme == "late" ? r() < 0.5 : r() < (FRONTS ? 0.97 : 0.85);
-    paris.modillions = scheme == "rich" || (scheme != "late" && r() < 0.5);
-    paris.door = weighted<S>(r, W{{"#1f2a44", 5}, {"#24382d", 3}, {"#4a1f22", 2}, {"#141516", 3}, {"#5a4632", 1.5}, {"#2e3f52", 1.5}});
-    paris.plants = r() < 0.45 ? 0.08 + r() * 0.2 : 0;
-    paris.rustic = weighted<double>(r, scheme == "late" ? std::vector<std::pair<double, double>>{{1, 55}, {0, 45}}
+    dress.railings = weighted<S>(r, scheme == "late" ? W{{"all", 70}, {"some", 25}, {"none", 5}} : W{{"all", 88}, {"some", 10}, {"none", 2}});
+    if (scheme == "late") dress.hoods = {};
+    else if (scheme == "rich") dress.hoods = {noble, noble + 1};
+    else if (r() < (FRONTS ? 0.92 : 0.7)) dress.hoods = {noble};
+    else dress.hoods = {};
+    dress.deep = scheme == "rich" || r() < 0.3;
+    dress.consoles = scheme != "late" && r() < 0.65;
+    dress.surrounds = scheme == "late" ? r() < 0.5 : r() < (FRONTS ? 0.97 : 0.85);
+    dress.modillions = scheme == "rich" || (scheme != "late" && r() < 0.5);
+    dress.door = weighted<S>(r, W{{"#1f2a44", 5}, {"#24382d", 3}, {"#4a1f22", 2}, {"#141516", 3}, {"#5a4632", 1.5}, {"#2e3f52", 1.5}});
+    dress.plants = r() < 0.45 ? 0.08 + r() * 0.2 : 0;
+    dress.rustic = weighted<double>(r, scheme == "late" ? std::vector<std::pair<double, double>>{{1, 55}, {0, 45}}
                                        : scheme == "rich" ? std::vector<std::pair<double, double>>{{2, 75}, {1, 25}}
                                                           : std::vector<std::pair<double, double>>{{2, 40}, {1, 45}, {0, 15}});
-    paris.oriel = scheme == "rich" && r() < 0.55;
-    if (scheme == "rich" && noble + 2 < under) paris.single = {noble + 2};
-    else if (scheme == "classic" && noble + 1 < under && r() < 0.3) paris.single = {noble + 1};
-    else paris.single = {};
-    if (r() < PARIS_ODDS.pediments[scheme]) paris.pediments = weighted<S>(r, W{{"triangle", 25}, {"segment", 50}, {"alternate", 25}});
-    paris.keystones = r() < PARIS_ODDS.keystones[scheme];
-    paris.bandeaux = r() < PARIS_ODDS.bandeaux[scheme];
-    paris.quoins = r() < PARIS_ODDS.quoins[scheme];
-    paris.alleges = r() < PARIS_ODDS.alleges[scheme];
-    paris.stoneNoble = r() < PARIS_ODDS.stoneNoble[scheme];
-    Drawn out; out.dress = NO_DRESS; out.dress.paris = paris;
+    dress.oriel = scheme == "rich" && r() < 0.55;
+    if (scheme == "rich" && noble + 2 < under) dress.single = {noble + 2};
+    else if (scheme == "classic" && noble + 1 < under && r() < 0.3) dress.single = {noble + 1};
+    else dress.single = {};
+    if (r() < HAUSSMANN_ODDS.pediments[scheme]) dress.pediments = weighted<S>(r, W{{"triangle", 25}, {"segment", 50}, {"alternate", 25}});
+    dress.keystones = r() < HAUSSMANN_ODDS.keystones[scheme];
+    dress.bandeaux = r() < HAUSSMANN_ODDS.bandeaux[scheme];
+    dress.quoins = r() < HAUSSMANN_ODDS.quoins[scheme];
+    dress.alleges = r() < HAUSSMANN_ODDS.alleges[scheme];
+    dress.stoneNoble = r() < HAUSSMANN_ODDS.stoneNoble[scheme];
+    Drawn out; out.dress = NO_DRESS; out.dress.haussmann = dress;
     return out;
   }
   if (id == "brick") {
@@ -705,8 +705,8 @@ inline PostwarDress postwarFromJson(const Json& j) {
   p.tower = optBool(j, "tower"); p.coping = optBool(j, "coping"); p.glassRail = optBool(j, "glassRail"); p.inset = optBool(j, "inset");
   return p;
 }
-inline ParisDress parisFromJson(const Json& j) {
-  ParisDress p;
+inline HaussmannDress haussmannFromJson(const Json& j) {
+  HaussmannDress p;
   p.balconies = numVec(j["balconies"]); p.centre = numVec(j["centre"]); p.railings = j["railings"].s; p.hoods = numVec(j["hoods"]);
   auto b = [&](const char* k) { return j[k].type == Json::Bool && j[k].b; };
   p.deep = b("deep"); p.consoles = b("consoles"); p.surrounds = b("surrounds"); p.modillions = b("modillions"); p.door = j["door"].s;
@@ -751,7 +751,7 @@ inline void applyDressPatch(Dress& d, const Json& p) {
   if (auto v = optBool(p, "mural")) d.mural = v;
   if (auto v = optBool(p, "decks")) d.decks = v;
   if (auto v = optBool(p, "solid")) d.solid = v;
-  if (const Json* g = p.find("paris")) if (g->type == Json::Obj) d.paris = parisFromJson(*g);
+  if (const Json* g = p.find("haussmann")) if (g->type == Json::Obj) d.haussmann = haussmannFromJson(*g);
   if (const Json* g = p.find("postwar")) if (g->type == Json::Obj) d.postwar = postwarFromJson(*g);
 }
 /** `{...palette, ...patch}` */
@@ -827,18 +827,18 @@ inline FacadePlan planFacade(const StyleId& styleId, double seed, const Osm& osm
   std::optional<Drawn> drawn;
   if (osm.noShops) {
     if (styleId == "haussmann") {
-      ParisDress p;
+      HaussmannDress p;
       p.balconies = {}; p.centre = {}; p.railings = "none"; p.hoods = {}; p.deep = false; p.consoles = false; p.surrounds = true;
       p.modillions = false; p.door = "#141516"; p.plants = 0; p.rustic = 2; p.oriel = false; p.single = {};
-      Drawn dd; dd.dress = NO_DRESS; dd.dress.paris = p; drawn = dd;
+      Drawn dd; dd.dress = NO_DRESS; dd.dress.haussmann = p; drawn = dd;
     }
   } else {
     Rng rd = rng(jsXor(seed, 0x0d2e55));
     drawn = drawDress(styleId, rd, levels + (osm.attic ? 1 : 0));
   }
-  // (a Haussmann front's balconies are its own: ParisDress)
+  // (a Haussmann front's balconies are its own: HaussmannDress)
   std::vector<double> balconyLevelsV;
-  if (drawn && drawn->dress.paris) balconyLevelsV = drawn->dress.paris->balconies;
+  if (drawn && drawn->dress.haussmann) balconyLevelsV = drawn->dress.haussmann->balconies;
   else if (st.balcony) balconyLevelsV = st.balcony->levels;
   // (a label's answers win over the draws, and dress a style that has no dresser of its own)
   std::optional<Drawn> dressed;
@@ -955,8 +955,8 @@ inline void dressVictorian(const FacadePlan& plan, const std::string& kind, std:
   }
 }
 
-// facade.ts:1431  A Haussmann street front's own parts (ParisDress)
-inline void dressParis(const FacadePlan& plan, const ParisDress& p, std::vector<Feature>& features, double margin, double bayW, int bays) {
+// facade.ts:1431  A Haussmann street front's own parts (HaussmannDress)
+inline void dressHaussmann(const FacadePlan& plan, const HaussmannDress& p, std::vector<Feature>& features, double margin, double bayW, int bays) {
   const Style& st = style(plan.style);
   double winW = bayW * plan.window.widthFrac;
   const std::string& iron = plan.palette.accent;
@@ -969,7 +969,7 @@ inline void dressParis(const FacadePlan& plan, const ParisDress& p, std::vector<
       for (int b = 0; b < bays; b++) {
         if (p.railings == "some" && std::fmod(b + s.index, 2.0) == 1) continue;
         double x0 = margin + b * bayW + (bayW - winW) / 2;
-        features.push_back(mkFx("balcony", s.y0 + 0.04, s.y0 + 1.0, PARIS_DIM.railD, x0 - 0.04, x0 + winW + 0.04, iron));
+        features.push_back(mkFx("balcony", s.y0 + 0.04, s.y0 + 1.0, HAUSSMANN_DIM.railD, x0 - 0.04, x0 + winW + 0.04, iron));
       }
     }
     // a balcony across the middle bays (a third of the front, at least one bay)
@@ -1028,7 +1028,7 @@ inline void dressParis(const FacadePlan& plan, const ParisDress& p, std::vector<
         spans.push_back({x, margin * 2 + bays * bayW});
       }
       for (double y = s.y0 + 0.6; y < s.y1 - 0.2; y += 0.6) {
-        for (auto& sp : spans) if (sp.second - sp.first > 0.15) features.push_back(mkFx("cornice", y, y + 0.035, PARIS_DIM.grooveD, sp.first, sp.second, groove));
+        for (auto& sp : spans) if (sp.second - sp.first > 0.15) features.push_back(mkFx("cornice", y, y + 0.035, HAUSSMANN_DIM.grooveD, sp.first, sp.second, groove));
       }
     }
   }
@@ -1059,26 +1059,26 @@ inline void dressParis(const FacadePlan& plan, const ParisDress& p, std::vector<
     if (s.kind == "ground" || (s.index == top && plan.top == "mansard")) continue;
     double h = s.y1 - s.y0, head = s.y1 - h * 0.13;
     // the bandeau: a flat stone band across the wall at each floor line
-    if (p.bandeaux && *p.bandeaux && s.index > 1) features.push_back(mkF("cornice", s.y0 - PARIS_DIM.bandH, s.y0, PARIS_DIM.bandD, trim));
+    if (p.bandeaux && *p.bandeaux && s.index > 1) features.push_back(mkF("cornice", s.y0 - HAUSSMANN_DIM.bandH, s.y0, HAUSSMANN_DIM.bandD, trim));
     for (int b = 0; b < bays; b++) {
       double x0 = margin + b * bayW + (bayW - winW) / 2, cx = x0 + winW / 2;
       bool hooded = includes(p.hoods, s.index);
       // the pediment over the noble windows: stepped courses narrowing to a point (triangle) or a flat curve (segment)
       if (truthy(p.pediments) && s.index == noble) {
         bool tri = *p.pediments == "triangle" || (*p.pediments == "alternate" && b % 2 == 0);
-        double base = head + (hooded ? (p.deep ? 0.34 : 0.2) : 0.12), n = PARIS_DIM.pedSteps, half = winW / 2 + PARIS_DIM.pedOver;
+        double base = head + (hooded ? (p.deep ? 0.34 : 0.2) : 0.12), n = HAUSSMANN_DIM.pedSteps, half = winW / 2 + HAUSSMANN_DIM.pedOver;
         for (double k = 0; k < n; k++) {
           double t = (k + 1) / n, w = tri ? half * (1 - t * 0.85) : half * std::sqrt(1 - t * t * 0.7);
-          double dy = PARIS_DIM.pedRise / n;
+          double dy = HAUSSMANN_DIM.pedRise / n;
           features.push_back(mkFx("cornice", base + k * dy, base + (k + 1) * dy, 0.12, cx - w, cx + w, trim));
         }
       } else if (p.keystones && *p.keystones && !hooded) {
         // the keystone (now and then a mascaron) at the window head
-        features.push_back(mkFx("bracket", head - 0.08, head - 0.08 + PARIS_DIM.keyH, 0.1, cx - PARIS_DIM.keyW / 2, cx + PARIS_DIM.keyW / 2, trim));
+        features.push_back(mkFx("bracket", head - 0.08, head - 0.08 + HAUSSMANN_DIM.keyH, 0.1, cx - HAUSSMANN_DIM.keyW / 2, cx + HAUSSMANN_DIM.keyW / 2, trim));
       }
       // the allège: a carved panel in the stone under the noble window, below the balcony line
       if (p.alleges && *p.alleges && s.index == noble + 1 && !plan.hasBalconyAt((int)s.index) && !includes(p.single, s.index)) {
-        features.push_back(mkFx("panel", s.y0 - PARIS_DIM.bandH - 0.02 - PARIS_DIM.allegeH, s.y0 - PARIS_DIM.bandH - 0.02, 0.04, x0 + 0.05, x0 + winW - 0.05, trim));
+        features.push_back(mkFx("panel", s.y0 - HAUSSMANN_DIM.bandH - 0.02 - HAUSSMANN_DIM.allegeH, s.y0 - HAUSSMANN_DIM.bandH - 0.02, 0.04, x0 + 0.05, x0 + winW - 0.05, trim));
       }
     }
   }
@@ -1086,10 +1086,10 @@ inline void dressParis(const FacadePlan& plan, const ParisDress& p, std::vector<
   if (p.quoins && *p.quoins && plan.storeys.size() > 2) {
     double y0 = plan.storeys[1].y0, y1 = plan.storeys[(size_t)top].y0;
     int i = 0;
-    for (double y = y0; y + PARIS_DIM.quoinH <= y1; y += PARIS_DIM.quoinH + 0.04, i++) {
-      double w = i % 2 ? PARIS_DIM.quoinW * 0.6 : PARIS_DIM.quoinW;
+    for (double y = y0; y + HAUSSMANN_DIM.quoinH <= y1; y += HAUSSMANN_DIM.quoinH + 0.04, i++) {
+      double w = i % 2 ? HAUSSMANN_DIM.quoinW * 0.6 : HAUSSMANN_DIM.quoinW;
       double ac[2][2] = {{0, w}, {wallLen - w, wallLen}};
-      for (auto& pr2 : ac) features.push_back(mkFx("pilaster", y, y + PARIS_DIM.quoinH, PARIS_DIM.quoinD, pr2[0], pr2[1], trim));
+      for (auto& pr2 : ac) features.push_back(mkFx("pilaster", y, y + HAUSSMANN_DIM.quoinH, HAUSSMANN_DIM.quoinD, pr2[0], pr2[1], trim));
     }
   }
   // the small consoles under the main cornice, every metre
@@ -1201,7 +1201,7 @@ inline void dressWall(const FacadePlan& plan, const Dress& d, std::vector<Featur
     features.push_back(mkF("cornice", h - 0.05, h + 0.22, 0.9, trim));
   }
   if (!street) return;
-  if (d.paris) dressParis(plan, *d.paris, features, margin, bayW, bays);
+  if (d.haussmann) dressHaussmann(plan, *d.haussmann, features, margin, bayW, bays);
   if (d.postwar) dressPostwar(plan, *d.postwar, d, features, len, margin, bayW, bays, *street);
   double top = h + style(plan.style).cornice.height * 0.35 + d.parapet;
 
@@ -1363,7 +1363,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   // (port) the real shops of this wall: `mine` a bay one has (or an empty shop), `none` a bay that is not one
   std::vector<int> own;
   if (role.wish) { own = shop_wish::allot(*role.wish, bays, margin, bayW); }
-  const bool grand = role.wish && street && !street->alley && room_slots::grand(plan.use, wallLength, plan.ground, plan.sf, (int)plan.storeys.size());   // (a mall, a department store, a theatre, an office's lobby: glass, no blank wall)
+  const bool grand = role.wish && street && !street->alley && room_slots::grand(plan.use, wallLength, plan.ground, plan.newWorld, (int)plan.storeys.size());   // (a mall, a department store, a theatre, an office's lobby: glass, no blank wall)
   const bool only = !grand && role.wish && (role.wish->only || (!role.wish->shops.empty() && plan.dress && plan.dress->shops != "all"));
   auto mine = [&](int b) -> bool { return b >= 0 && b < (int)own.size() && own[(size_t)b] != shop_wish::NOBODY; };
   auto none = [&](int b) -> bool { return only && !mine(b); };
@@ -1412,10 +1412,10 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
     for (int b = 0; b < bays; b++) if (!mine(b) && (doorBay < 0 || std::fabs(b - aim) < std::fabs(doorBay - aim))) doorBay = b;
     if (doorBay >= 0) out.door = margin + (doorBay + 0.5) * bayW;
   }
-  // (port) a San Francisco house's foot by rule: one garage and a door on the street front, windows elsewhere (sf_houses.hpp)
+  // (port) a San Francisco house's foot by rule: one garage and a door on the street front, windows elsewhere (bay_houses.hpp)
   std::vector<std::string> footOf;
   if (FRONTS && !grand && !hasMix && (plan.ground == "garage" || plan.ground == "stoop" || (plan.ground == "recessed" && plan.style == "sfapartment"))) {
-    footOf = sf_houses::groundOf(role.up, bays, plan.style, plan.ground, seed, role.foot, street && !street->alley, bayW, !(street && street->pavement && *street->pavement < sf_houses::SFH_STOOP_PAVE) && plan.storeys[0].y1 >= sf_houses::SFH_STOOP_STOREY); doorBay = -1; out.door.reset();
+    footOf = bay_houses::groundOf(role.up, bays, plan.style, plan.ground, seed, role.foot, street && !street->alley, bayW, !(street && street->pavement && *street->pavement < bay_houses::SFH_STOOP_PAVE) && plan.storeys[0].y1 >= bay_houses::SFH_STOOP_STOREY); doorBay = -1; out.door.reset();
     for (int b = 0; b < bays; b++) if (footOf[(size_t)b] == "door" && !mine(b)) out.door = margin + (b + 0.5) * bayW;
   }
   auto mixAt = [&](int i) -> const std::string& { static const std::string none; return i >= 0 && i < (int)mix.size() ? mix[i] : none; };
@@ -1476,10 +1476,10 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
 
     // Balconies: the continuous ones run the whole wall; the others sit on their own bay.
     // (a dressed Haussmann front's on its street walls only: the courtyard and the party walls are plain)
-    if (plan.hasBalconyAt((int)s.index) && st.balcony && !(d && d->paris && shown == nullptr)) {
+    if (plan.hasBalconyAt((int)s.index) && st.balcony && !(d && d->haussmann && shown == nullptr)) {
       if (st.balcony->continuous) {
         // (a stone balustrade on the étage noble of some Haussmann fronts)
-        const std::string& col = (plan.dress && plan.dress->paris && plan.dress->paris->stoneNoble && *plan.dress->paris->stoneNoble && s.index == jsMinVec(plan.dress->paris->balconies))
+        const std::string& col = (plan.dress && plan.dress->haussmann && plan.dress->haussmann->stoneNoble && *plan.dress->haussmann->stoneNoble && s.index == jsMinVec(plan.dress->haussmann->balconies))
                                      ? plan.palette.trim : plan.palette.accent;
         features.push_back(mkF("balcony", s.y0, s.y0 + 1.0, st.balcony->depth, col));
       } else {
@@ -1496,7 +1496,7 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
   }
 
   /* …and its SHOPS framed in paint: each run of shop bays on the street front a painted pier at each end and a band across the top. */
-  if (d && d->paris && shown != nullptr && plan.storeys[0].kind == "ground" && !role.wish) {
+  if (d && d->haussmann && shown != nullptr && plan.storeys[0].kind == "ground" && !role.wish) {
     const Storey& g = plan.storeys[0];
     Rng sr = rng(jsXor(seed, 0x5409f));
     static const std::vector<std::string> SHOP{"#1f2a44", "#1f2a44", "#5a1f22", "#24382d", "#24382d", "#141516", "#2e3f52", "#6b2232"};
@@ -1543,12 +1543,12 @@ inline WallPlan planWall(const FacadePlan& plan, double wallLength, double seed,
       } else features.emplace_back(mkFx("panel", top - 0.3, top, 0.11, x0, x1, paint)).flat = true;
     }
   }
-  // a Haussmann front's carriage door in its own paint (ParisDress.door): navy, green, oxblood, black — the street's colour
-  if (d && d->paris && carriageBay >= 0 && shown != nullptr && plan.storeys[0].kind == "ground") {
+  // a Haussmann front's carriage door in its own paint (HaussmannDress.door): navy, green, oxblood, black — the street's colour
+  if (d && d->haussmann && carriageBay >= 0 && shown != nullptr && plan.storeys[0].kind == "ground") {
     const Storey& g = plan.storeys[0];
     double x0 = margin + carriageBay * bayW;
     double dx0 = x0 + 0.35, dx1 = x0 + bayW - 0.35, dy1 = jsMin(g.y1 - 0.9, 3.9), mid = (dx0 + dx1) / 2;
-    const std::string& door = d->paris->door;
+    const std::string& door = d->haussmann->door;
     std::string line = shadeHex(door, 0.55);
     out.porte = WallPlan::Porte{dx0, dx1, dy1};
     // two leaves, a rail across them at a third, the meeting stile down the middle, in a stone frame
@@ -1719,7 +1719,7 @@ inline Json toJson(const PostwarDress& p) {
   setOpt(o, "tower", p.tower); setOpt(o, "coping", p.coping); setOpt(o, "glassRail", p.glassRail); setOpt(o, "inset", p.inset);
   return o;
 }
-inline Json toJson(const ParisDress& p) {
+inline Json toJson(const HaussmannDress& p) {
   Json o = Json::object();
   o.set("balconies", jarr(p.balconies)); o.set("centre", jarr(p.centre)); o.set("railings", Json(p.railings)); o.set("hoods", jarr(p.hoods));
   o.set("deep", Json(p.deep)); o.set("consoles", Json(p.consoles)); o.set("surrounds", Json(p.surrounds)); o.set("modillions", Json(p.modillions));
@@ -1743,7 +1743,7 @@ inline Json toJson(const Dress& d) {
   setOpt(o, "balconyKind", d.balconyKind); setOpt(o, "blank", d.blank); setOpt(o, "garageTint", d.garageTint); setOpt(o, "glassTint", d.glassTint);
   setOpt(o, "ornament", d.ornament); setOpt(o, "shopGlass", d.shopGlass); setOpt(o, "fascia", d.fascia); setOpt(o, "docks", d.docks);
   setOpt(o, "bayTint", d.bayTint); setOpt(o, "mural", d.mural); setOpt(o, "decks", d.decks); setOpt(o, "solid", d.solid);
-  if (d.paris) o.set("paris", toJson(*d.paris));
+  if (d.haussmann) o.set("haussmann", toJson(*d.haussmann));
   if (d.postwar) o.set("postwar", toJson(*d.postwar));
   return o;
 }

@@ -20,7 +20,7 @@ static std::string fpOf(const Model& m) {
 }
 
 int main(int argc, char** argv) {
-  { std::ifstream f("src/render/paris/square-benches.json"); std::stringstream ss; ss << f.rdbuf(); loadSquareBenches(ss.str()); }
+  { std::ifstream f("port/data/cities/paris-centre/places/square-benches.json"); std::stringstream ss; ss << f.rdbuf(); loadSquareBenches(Json::parse(ss.str())); }
   std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/square-benches.jsonl");
   std::string line;
   int ok = 0, bad = 0; size_t calls = 0;

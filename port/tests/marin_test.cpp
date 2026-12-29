@@ -12,7 +12,7 @@ using namespace geo;
 int main(int argc, char** argv) {
   const std::string name = std::getenv("CITY") ? std::getenv("CITY") : "san-francisco", root = std::getenv("ENGINE_REPO"); const bool paris = name.find("san-") != 0; const double LONG = std::getenv("LONG") ? atof(std::getenv("LONG")) : 10; CityData cd; TilePrep prep; prep.install(cd, root, name); cd.setup(root, name); const double T = cd.TILE;
   tune::load(root + "/port/tune", [](const std::string& p, std::string& o) { std::ifstream f(p); if (!f) return false; std::stringstream s; s << f.rdbuf(); o = s.str(); return true; });
-  loadStyles(root + "/src/city/styles.json"); loadHandLooks(cityReadFile(root + "/src/city/paris-looks.json")); loadSpecials(cityReadFile(root + "/data/appearance/specials.json")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
+  loadStyles(root + "/src/city/styles.json"); loadHandLooks(*profile::load(root, "paris-centre")); loadSpecials(cityReadFile(root + "/data/appearance/specials.json")); setHandOrigin({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   std::set<std::pair<int, int>> avail, in, want; for (const Json& t : cd.index["tiles"].a) avail.insert({(int)t["tx"].n, (int)t["ty"].n});
   const double lat0 = cd.index["origin"]["lat"].n, lon0 = cd.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137, KX = KZ * std::cos(lat0 * M_PI / 180); double la, lo, cr; std::sscanf(argv[1], "%lf,%lf,%lf", &la, &lo, &cr); const double cx = (lo - lon0) * KX, cz = (la - lat0) * KZ;
   for (auto& q : avail) if ((q.first + 1) * T > cx - cr && q.first * T < cx + cr && (q.second + 1) * T > cz - cr && q.second * T < cz + cr) want.insert(q);

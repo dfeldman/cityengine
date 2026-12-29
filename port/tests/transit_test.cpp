@@ -5,9 +5,15 @@
 #include "compare.hpp"
 #include "game/balloon_ride.hpp"
 #include "game/ferris_ride.hpp"
-#include "game/park_gondola.hpp"
+#include "landmarks/sf_park_gondola.hpp"
 #include "game/viewpoints.hpp"
 #include "balloons.hpp"
+#include "profile/profile.hpp"
+#include "places/balloons.hpp"
+#include "places/ferris_wheels.hpp"
+static const auto SF = geo::profile::load(".", "san-francisco"), PA = geo::profile::load(".", "paris-centre");
+static const geo::ferris::WheelSpec &SKYSTAR = SF->places<geo::places::FerrisWheels>().wheels.at(0), &ROUE = PA->places<geo::places::FerrisWheels>().wheels.at(0);
+static const auto& BALLOONS = PA->places<geo::places::Balloons>().balloons;
 using namespace geo; using namespace geo::game;
 static long checks = 0, bad = 0;
 static void eq(const std::string& what, const Json& want, const Json& got) { checks++; const std::string d = jsonDiff(want, got, 1e-9); if (!d.empty() && ++bad <= 10) std::printf("  FAIL %s: %s\n", what.c_str(), d.c_str()); }
@@ -27,8 +33,8 @@ int main() {
       same(at + " aboard", (t.aboard() ? t.aboard()->id : "") == g["aboard"].s && t.vehicleLost() == g["lost"].b);
     } else if (g["kind"].s == "ride") {
       ferris::Wheel w; std::unique_ptr<BoardRide> r; std::unique_ptr<balloons::Balloon> b; FerrisRide* fr = nullptr; BalloonRide* br = nullptr; const std::string n = g["name"].s;
-      if (n.rfind("ferris", 0) == 0) { w.W = n == "ferris:" + ferris::SKYSTAR.id ? ferris::SKYSTAR : ferris::ROUE_DE_PARIS; w.bx = 123.4; w.by = 5.6; w.bz = -789.1; w.angle = 0; fr = new FerrisRide(w); fr->ready = true; r.reset(fr); }
-      else { const bool c = n == "balloon:ballon"; b.reset(new balloons::Balloon(c ? balloons::BALLON_DE_PARIS : balloons::VASQUE, c ? 123.4 : -40.5, c ? -567.8 : 210.25, c ? 31.25 : 33.1)); br = new BalloonRide(); br->ready = true; br->rideId = b->spec.id; br->rideName = b->spec.name; br->bx = b->bx; br->by = b->by; br->bz = b->bz; br->moored = b->spec.moored; br->top = b->spec.top; br->floor = c ? 0.3 : 2.2; r.reset(br); }
+      if (n.rfind("ferris", 0) == 0) { w.W = n == "ferris:" + SKYSTAR.id ? SKYSTAR : ROUE; w.bx = 123.4; w.by = 5.6; w.bz = -789.1; w.angle = 0; fr = new FerrisRide(w); fr->ready = true; r.reset(fr); }
+      else { const bool c = n == "balloon:ballon"; b.reset(new balloons::Balloon(c ? BALLOONS[0] : BALLOONS[1], c ? 123.4 : -40.5, c ? -567.8 : 210.25, c ? 31.25 : 33.1)); br = new BalloonRide(); br->ready = true; br->rideId = b->spec.id; br->rideName = b->spec.name; br->bx = b->bx; br->by = b->by; br->bz = b->bz; br->moored = b->spec.moored; br->top = b->spec.top; br->floor = c ? 0.3 : 2.2; r.reset(br); }
       long k = 0; for (auto& q : g["rows"].a) {
         const double dt = q["dt"].n; const std::string a = n + " " + std::to_string(k++); if (fr) { w.update(dt); fr->turned(dt); } else { b->update(dt); br->moved(dt, b->height(), std::fmod(b->t, b->period()) < b->spec.dwell); }
         const auto v = r->views(); bool ok = v.size() == q["views"].a.size(); for (size_t j = 0; ok && j < v.size(); j++) { const Json& e = q["views"].a[j]; ok = v[j].id == e["id"].s && near(v[j].x, e["x"].n) && near(v[j].y, e["y"].n) && near(v[j].z, e["z"].n) && near(v[j].heading, e["heading"].n) && v[j].dwelling == e["dwelling"].b && v[j].name == e["name"].s && v[j].near.value_or(0) == e["near"].n; } same(a + " views", ok);

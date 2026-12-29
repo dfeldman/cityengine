@@ -13,6 +13,7 @@
 
 #include "carkit.hpp"
 #include "json.hpp"
+#include "old_words.hpp"
 
 using namespace geo;
 using namespace geo::carkit;
@@ -129,7 +130,7 @@ static bool generate(const Json& c, CarSpec& out) {
     std::string id = c["id"].str();
     int seed = (int)sd;
     if (id.rfind("paris-taxi/", 0) == 0) {
-      CarSpec t = applyLivery(randomSpec("sedan", seed), "taxi-paris");
+      CarSpec t = applyLivery(randomSpec("sedan", seed), "taxi-dark");
       Rgb col{0.2 + seed * 0.05, 0.3, 0.9 - seed * 0.04};
       t.paint = col; t.paint2 = col; out = t; return true;
     }
@@ -217,7 +218,7 @@ static void rngs(const Json& G) {
 int main(int argc, char** argv) {
   mutateRun = argc > 1 && std::strcmp(argv[1], "mutate") == 0;
   std::string out = std::getenv("CARKIT_OUT") ? std::getenv("CARKIT_OUT") : "/Users/dfeldman/cityengine/port/golden/out/carkit.json";
-  Json G = Json::parse(readFile(out));
+  Json G = Json::parse(oldWords(readFile(out)));
   cases(G); wheel(G); poses(G); atrig(G); rngs(G);
   std::printf("carkit_test: %ld checks, %ld mismatches, max abs error %.17g%s\n", checks, bad, maxerr, mutateRun ? " (mutate)" : "");
   return bad == 0 ? 0 : 1;

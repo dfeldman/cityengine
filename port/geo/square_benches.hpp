@@ -1,13 +1,13 @@
 // square_benches.hpp — src/render/paris/square-benches.ts (complete). Line-by-line port, tagged `// square-benches.ts:N`.
-// The data (src/render/paris/square-benches.json, 98 kB) is NOT embedded: loadSquareBenches(jsonText) is called once with its text.
-// squareBenches() lays the benches of one tile's paved areas and calls `place` with a stable Model (stone 0..3, davioud = parisBenchM,
+// The data are a list of the city (places/square_benches.hpp): loadSquareBenches is called once with it.
+// squareBenches() lays the benches of one tile's paved areas and calls `place` with a stable Model (stone 0..3, davioud = boulevardBenchM,
 // plank, steel, steelBack: names "stoneBench"/"parisBench"/"plankBench"/"steelBench"; steel and steelBack differ by object, not by name).
 // Golden: golden/square-benches.ts, test tests/square_benches_test.cpp.
 #pragma once
 #include "tune.hpp"
 #include <functional>
 #include "json.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "projection.hpp"
 
 namespace geo {
@@ -32,7 +32,7 @@ inline const Model& pick(const std::string& t, double h) {
   if (t == "plank") return plankBenchM;
   if (t == "steel") return steelBenchM(false);
   if (t == "steelBack") return steelBenchM(true);
-  return parisBenchM;
+  return boulevardBenchM;
 }
 // :42
 inline double hash(double x, double z) {
@@ -82,9 +82,8 @@ inline std::string choose(const std::string& given, const Shape& sh) {
 }
 }  // namespace sb
 
-// read square-benches.json's text (once); `at` pairs are [lat, lon]
-inline void loadSquareBenches(const std::string& jsonText) {
-  const Json j = Json::parse(jsonText);
+// take the city's list (places/square_benches.hpp); `at` pairs are [lat, lon]
+inline void loadSquareBenches(const Json& j) {
   sb::Data d;
   for (const Json& s : j["squares"].a) {
     d.sqAt.push_back({s["at"].a[0].n, s["at"].a[1].n}); d.sqType.push_back(s["type"].s); d.sqPattern.push_back(s["pattern"].s);

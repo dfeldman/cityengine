@@ -1,0 +1,11 @@
+{
+  "_about": "in metres from the map's origin, east and north",
+  "chert": [
+    {"name": "Marin headlands", "south": 3300},
+    {"name": "Twin Peaks, Corona Heights, Buena Vista, Glen Canyon, Strawberry Hill", "west": -6300, "south": -6900, "east": -1700, "north": -2350}
+  ],
+  "serpentine": [
+    {"name": "Fort Point to the Presidio", "west": -6000, "south": -300, "east": -3300, "north": 2300},
+    {"name": "Potrero Hill", "west": 700, "south": -4700, "east": 1900, "north": -3300}
+  ]
+}

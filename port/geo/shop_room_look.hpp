@@ -10,7 +10,7 @@ namespace shop_interiors {
  *  drawn as wide as its shop; one in two stands mirrored: roomMirrored) */
 struct RoomLook { int wall, floor, base, seat; float clear, display; int light, lamps; std::array<std::array<float, 3>, 6> lamp; };   // base: the panelling to 1.05 m; clear: free floor behind the glass without the window's display; display: how deep that is; light: the lamps' colour
 inline const RoomLook& roomLook(int city, int room) {
-  static const std::vector<RoomLook> paris{
+  static const std::vector<RoomLook> frenchSet{
     {15721160, 15855593, 15326408, -1, 2.49f, 0.69f, 16770758, 5, {{{0.00f, 1.50f, 3.20f}, {0.35f, 2.70f, 1.25f}, {-1.06f, 2.90f, 2.15f}, {0.14f, 2.90f, 2.15f}, {1.34f, 2.90f, 2.15f}}}},   // boulangerie0
     {15855593, 15855593, -1, -1, 2.40f, 0.69f, 16770759, 6, {{{0.00f, 1.50f, 3.20f}, {-1.64f, 2.80f, 2.15f}, {-0.44f, 2.80f, 2.15f}, {0.76f, 2.80f, 2.15f}, {-1.10f, 2.60f, 1.25f}, {1.20f, 4.60f, 1.25f}}}},   // boulangerie1
     {3951176, 12159576, 12159576, 7160873, 1.90f, 0.69f, 16770498, 6, {{{0.00f, 1.50f, 3.20f}, {-0.40f, 3.00f, 1.25f}, {-1.66f, 3.20f, 2.15f}, {-0.66f, 3.20f, 2.15f}, {0.34f, 3.20f, 2.15f}, {1.34f, 3.20f, 2.15f}}}},   // boulangerie2
@@ -128,7 +128,7 @@ inline const RoomLook& roomLook(int city, int room) {
     {15855593, 15855593, -1, 2772874, 0.77f, 0.93f, 16772052, 6, {{{-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}, {0.00f, 0.75f, 3.34f}}}},   // fastfood2
     {15722710, 15855593, 9083483, 9083483, 0.77f, 0.93f, 16772566, 6, {{{0.10f, 4.25f, 1.25f}, {-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}}}},   // sandwich0
   };
-  static const std::vector<RoomLook> parisM{
+  static const std::vector<RoomLook> frenchM{
     {15721160, 15855593, 15326408, -1, 2.49f, 0.69f, 16770758, 5, {{{0.00f, 1.50f, 3.20f}, {0.35f, 2.70f, 1.25f}, {-1.06f, 2.90f, 2.15f}, {0.14f, 2.90f, 2.15f}, {1.34f, 2.90f, 2.15f}}}},   // boulangerie0
     {14279390, 15855593, 8364186, -1, 2.59f, 0.69f, 16770758, 5, {{{0.00f, 1.50f, 3.20f}, {0.00f, 2.80f, 1.25f}, {-1.20f, 3.00f, 2.15f}, {0.00f, 3.00f, 2.15f}, {1.20f, 3.00f, 2.15f}}}},   // boulangerie3
     {15321540, 15855593, 15984352, -1, 2.90f, 0.65f, 16770757, 6, {{{0.00f, 1.60f, 3.20f}, {0.00f, 3.10f, 1.17f}, {-1.10f, 3.10f, 2.20f}, {0.00f, 3.10f, 2.20f}, {1.10f, 3.10f, 2.20f}, {-1.60f, 5.84f, 2.55f}}}},   // patisserie0
@@ -211,7 +211,7 @@ inline const RoomLook& roomLook(int city, int room) {
     {15855593, 15855593, -1, 2772874, 0.77f, 0.93f, 16772052, 6, {{{-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}, {0.00f, 0.75f, 3.34f}}}},   // fastfood2
     {15722710, 15855593, 9083483, 9083483, 0.77f, 0.93f, 16772566, 6, {{{0.10f, 4.25f, 1.25f}, {-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}}}},   // sandwich0
   };
-  static const std::vector<RoomLook> sf{
+  static const std::vector<RoomLook> americanSet{
     {15263456, 11052704, -1, 12159576, 1.39f, 0.96f, 16768689, 5, {{{-0.70f, 2.20f, 2.20f}, {0.70f, 2.20f, 2.20f}, {-0.30f, 4.00f, 2.20f}, {1.30f, 4.00f, 2.20f}, {-0.30f, 4.15f, 1.37f}}}},   // coffee0
     {15263456, 11052704, -1, 12159576, 1.39f, 0.96f, 16768689, 5, {{{-0.70f, 2.20f, 2.20f}, {0.70f, 2.20f, 2.20f}, {-0.30f, 4.00f, 2.20f}, {1.30f, 4.00f, 2.20f}, {-0.30f, 4.15f, 1.37f}}}},   // coffee1
     {10051146, 12159576, -1, 2764592, 1.00f, 0.90f, 16768689, 6, {{{-1.40f, 2.20f, 2.10f}, {-1.40f, 3.60f, 2.10f}, {0.40f, 3.90f, 2.10f}, {1.50f, 3.90f, 2.10f}, {1.20f, 2.20f, 2.10f}, {0.00f, 4.28f, 1.47f}}}},   // coffee2
@@ -341,7 +341,7 @@ inline const RoomLook& roomLook(int city, int room) {
     {15855593, 15855593, -1, 2772874, 0.77f, 0.93f, 16772052, 6, {{{-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}, {0.00f, 0.75f, 3.34f}}}},   // fastfood2
     {15722710, 15855593, 9083483, 9083483, 0.77f, 0.93f, 16772566, 6, {{{0.10f, 4.25f, 1.25f}, {-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}}}},   // sandwich0
   };
-  static const std::vector<RoomLook> sfM{
+  static const std::vector<RoomLook> americanM{
     {15263456, 11052704, -1, 12159576, 1.39f, 0.96f, 16768689, 5, {{{-0.70f, 2.20f, 2.20f}, {0.70f, 2.20f, 2.20f}, {-0.30f, 4.00f, 2.20f}, {1.30f, 4.00f, 2.20f}, {-0.30f, 4.15f, 1.37f}}}},   // coffee0
     {15263456, 12104876, -1, 15855593, 1.00f, 0.90f, 16768689, 6, {{{-1.40f, 2.20f, 2.10f}, {-1.40f, 3.60f, 2.10f}, {0.40f, 3.90f, 2.10f}, {1.50f, 3.90f, 2.10f}, {1.20f, 2.20f, 2.10f}, {0.00f, 4.28f, 1.47f}}}},   // coffee3
     {16049376, 15855593, 15775920, 15775920, 1.20f, 0.96f, 16773082, 6, {{{-1.20f, 2.30f, 2.20f}, {0.90f, 2.40f, 2.20f}, {-0.50f, 4.00f, 2.20f}, {1.30f, 4.00f, 2.20f}, {-1.67f, 1.00f, 3.35f}, {-1.67f, 3.00f, 3.35f}}}},   // boba0
@@ -422,7 +422,7 @@ inline const RoomLook& roomLook(int city, int room) {
     {15855593, 15855593, -1, 2772874, 0.77f, 0.93f, 16772052, 6, {{{-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}, {0.00f, 0.75f, 3.34f}}}},   // fastfood2
     {15722710, 15855593, 9083483, 9083483, 0.77f, 0.93f, 16772566, 6, {{{0.10f, 4.25f, 1.25f}, {-0.85f, 5.70f, 1.66f}, {-1.88f, 0.75f, 3.34f}, {-1.88f, 2.25f, 3.34f}, {-1.88f, 3.75f, 3.34f}, {-1.88f, 5.25f, 3.34f}}}},   // sandwich0
   };
-  const auto& t = phoneSheet ? (city ? sfM : parisM) : city ? sf : paris; return t[(size_t)(room < 0 || room >= (int)t.size() ? 0 : room)];
+  const auto& t = phoneSheet ? (city ? americanM : frenchM) : city ? americanSet : frenchSet; return t[(size_t)(room < 0 || room >= (int)t.size() ? 0 : room)];
 }
 }  // namespace shop_interiors
 }  // namespace geo

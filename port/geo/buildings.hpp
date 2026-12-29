@@ -32,7 +32,7 @@
 #include "mesh_builder.hpp"
 #include "roofs.hpp"
 #include "landmarks/blank_wall.hpp"
-#include "sf_rooftops.hpp"
+#include "flat_rooftops.hpp"
 
 namespace geo {
 
@@ -541,7 +541,7 @@ inline std::vector<AwningRun> awnings(MeshBuilder& out, const std::vector<Cell>&
   if (!ground || street.rate <= 0 || street.alley) return drawn;
   const double fascia = jsMax(2.8, ground->y1 - 0.85);
   // no higher than 3.1 m at the wall, however tall the shop (BUGS.md #16) — but a Paris shop's ground floor is tall: over the window, under the board
-  const double top = (plan.dress && plan.dress->paris) ? fascia - 0.47 : jsMin(fascia - 0.47, 3.1);
+  const double top = (plan.dress && plan.dress->haussmann) ? fascia - 0.47 : jsMin(fascia - 0.47, 3.1);
   const double valance = 0.25;
   auto off = [&](const V3& p, double d, double dy) -> V3 { return {p[0] + nx * d, p[1] + dy, p[2] + nz * d}; };
   // a patch of the wall page small enough to read as flat canvas, not as the stone's joints
@@ -790,7 +790,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   struct Hole { int arch; double x0, x1, y1; };
   std::vector<Hole> holes;  // a Map<Arch, …>: insertion order
   const bool shut = role.shutStart || role.shutEnd;
-  room_slots::Wall inside(plan.sf ? 1 : 0, plan.use, (uint32_t)(int64_t)(seed + std::floor(a.x) * 31 + std::floor(a.z) * 17), (int)w.bays, (int)plan.storeys.size(), (uint32_t)(int64_t)seed, std::fabs(nx) > std::fabs(nz) ? 1 : 0);
+  room_slots::Wall inside(plan.newWorld ? 1 : 0, plan.use, (uint32_t)(int64_t)(seed + std::floor(a.x) * 31 + std::floor(a.z) * 17), (int)w.bays, (int)plan.storeys.size(), (uint32_t)(int64_t)seed, std::fabs(nx) > std::fabs(nz) ? 1 : 0);
   std::map<int, int> bayOf;   // (how many windows of each storey so far)
   const auto storeyAt = [&](double y0) { int i = 0; for (size_t q = 0; q < plan.storeys.size(); q++) if (plan.storeys[q].y0 <= y0 + 0.6) i = (int)q; return i; };
   auto closeFrom = [&](size_t v) { for (; v < out.vertexCount(); v++) out.closed.push_back((uint32_t)v); };
@@ -825,7 +825,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
         const std::string kind = c.element.substr(c.element.rfind('/') + 1); int slot = -1; const int st = storeyAt(c.y0);
         if (c.y0 < 1.5 && kind != "wall" && kind != "garage" && inside.tall(c.y1 - c.y0)) { slot = !room_slots::ROOMS_ON || (dark && !inside.foot) ? -1 : inside.hall(len);   /* (a foyer goes round the corner: never a guessed shop there) */ if (room_slots::hallSpy) room_slots::hallSpy(plan.use, (int)plan.storeys.size(), slot, at((c.x0 + c.x1) / 2, 0)[0], at((c.x0 + c.x1) / 2, 0)[2], nx, nz, len); }
         if (room_slots::ROOMS_ON && slot < 0 && (kind == "window" || kind == "dormer")) slot = inside.window(st, bayOf[st]++, c.x0, c.x1, plan.storeys[(size_t)st].kind == "ground", dark);
-        if (slot < 0 && home_windows::HOMES_ON > .5 && plan.use == building_use::Homes && (kind == "window" || kind == "dormer")) slot = home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, plan.storeys[(size_t)st].kind == "ground", st, c.x0);   // (what hangs in it)
+        if (slot < 0 && home_windows::HOMES_ON > .5 && plan.use == building_use::Homes && (kind == "window" || kind == "dormer")) slot = home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.newWorld, plan.storeys[(size_t)st].kind == "ground", st, c.x0);   // (what hangs in it)
         if (slot >= 0) out.rooms.push_back({(uint32_t)out.vertexCount() - 4, (uint32_t)slot});
       }
     } else {
@@ -882,7 +882,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
     else if (f.kind == "gable") gable(out, f, at, nx, nz, len, rgb(plan.palette.trim), depth);
     else feature(out, f, a, b, ux, uz, nx, nz, len, baseY, finePlan ? *finePlan : plan);
     if ((f.kind == "bay" || f.kind == "turret") && f.x0 && plan.use == building_use::Homes && home_windows::HOMES_ON > .5)
-      for (const uint32_t q : out.panes) if (q >= fv0) out.rooms.push_back({q, (uint32_t)(home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.sf, false, storeyAt(out.positions[(size_t)q * 3 + 1] - baseY + .3), *f.x0 + (q - fv0) * .07))});   // (the bay's own room, if it has one, comes after and wins)
+      for (const uint32_t q : out.panes) if (q >= fv0) out.rooms.push_back({q, (uint32_t)(home_windows::DRESS + home_windows::dress((uint32_t)(int64_t)seed, plan.newWorld, false, storeyAt(out.positions[(size_t)q * 3 + 1] - baseY + .3), *f.x0 + (q - fv0) * .07))});   // (the bay's own room, if it has one, comes after and wins)
     if (room_slots::ROOMS_ON && f.kind == "bay" && plan.use && storeyAt(f.y0) > 0 && !(role.shutStart && *f.x0 < CORNER_CLEAR) && !(role.shutEnd && len - *f.x1 < CORNER_CLEAR))   // (its front pane alone)
       if (const int slot = inside.bay(storeyAt(f.y0), (int)*f.x0); slot >= 0) for (const uint32_t q : out.panes) if (q >= fv0 && out.normals[(size_t)q * 3] * nx + out.normals[(size_t)q * 3 + 2] * nz > 0.99) { out.rooms.push_back({q, (uint32_t)slot}); break; }
     if (f.kind == "bay" || f.kind == "turret") for (size_t v = fv0; v < out.vertexCount(); v++)   // a bay's cheeks and a turret's sides stand round a corner from its front
@@ -933,7 +933,7 @@ using Streets = std::vector<std::optional<StreetFacing>>;
 // buildings.ts:1116 A Paris building's corner shop, if it has one: where two street walls meet at a real angle, or a short cut corner
 // (a pan coupe, under 8 m) joins them, six buildings in ten give the corner to one shop (facade.ts CornerShop).
 inline Streets cornerShops(const Ring& ring, const Streets& streets, const FacadePlan& plan, double seed) {
-  if (!(plan.dress && plan.dress->paris) || plan.storeys.empty() || plan.storeys[0].kind != "ground") return streets;
+  if (!(plan.dress && plan.dress->haussmann) || plan.storeys.empty() || plan.storeys[0].kind != "ground") return streets;
   const long n = (long)ring.size();
   Rng r = rng(jsXor(seed, 0xc0e4));
   if (r() >= 0.6) return streets;
@@ -1001,7 +1001,7 @@ inline std::vector<WallRole> fronts(const Ring& ring, const Streets& streets) {
   std::vector<size_t> open, seen; for (size_t i : idx) if (streets[i] && len(i) >= 3) { seen.push_back(i); if (!streets[i]->alley) open.push_back(i); }
   const long foot = front >= 0 && streets[(size_t)front] && !streets[(size_t)front]->alley ? front : !open.empty() ? best(open) : !seen.empty() ? best(seen) : front >= 0 ? front : longest;
   // (a front in pieces, as the real outlines have them: the door on the longest, the garage on the next one that looks the same way)
-  long twin = -1; if (foot >= 0 && streets[(size_t)foot] && !streets[(size_t)foot]->alley && len((size_t)foot) < sf_houses::SFH_PIECE) { std::vector<size_t> same; const auto dir = [&](size_t i, double& x, double& z) { x = (ring[(i + 1) % ring.size()].x - ring[i].x) / len(i); z = (ring[(i + 1) % ring.size()].z - ring[i].z) / len(i); };
+  long twin = -1; if (foot >= 0 && streets[(size_t)foot] && !streets[(size_t)foot]->alley && len((size_t)foot) < bay_houses::SFH_PIECE) { std::vector<size_t> same; const auto dir = [&](size_t i, double& x, double& z) { x = (ring[(i + 1) % ring.size()].x - ring[i].x) / len(i); z = (ring[(i + 1) % ring.size()].z - ring[i].z) / len(i); };
     double fx, fz; dir((size_t)foot, fx, fz); for (size_t i : open) if ((long)i != foot && len(i) <= 9.5) { double x, z; dir(i, x, z); if (x * fx + z * fz > .94) same.push_back(i); } twin = best(same); }
   std::vector<WallRole> out;
   for (size_t i : idx) out.push_back({(long)i == front, anyStreet ? streets[i].has_value() : (long)i == longest, false, false, (long)i == foot ? (twin >= 0 ? 2 : 1) : (long)i == twin ? 3 : 0});
@@ -1157,7 +1157,7 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
   // (a FLAT stucco roof is tar and gravel: the palette's roof is the colour of its tiles, and on a flat top it painted the Sunset and the Marina as acres of orange slabs)
   if (roofSpec && roofSpec->colour) spec.colour = *roofSpec->colour;
   else spec.colour = ((low || shapeIn == "flat") && plan.style == "stucco") ? V3{0.5, 0.49, 0.47} : rgb(plan.palette.roof);
-  if (sf_rooftops::ON && spec.shape == "flat") spec.colour = sf_rooftops::flatOf(spec.colour, seed);   // (port)
+  if (flat_rooftops::ON && spec.shape == "flat") spec.colour = flat_rooftops::flatOf(spec.colour, seed);   // (port)
   const double reached = !holes.empty() ? buildRoofAroundCourts(out, ring, holes, spec) : buildRoof(out, ring, spec);
   // a pitched roof whose insets folded on an awkward outline is drawn flat (roofs.ts) — and the roofscape must know, or its lucarnes stand in the air
   RoofSpec drawn = spec;
@@ -1176,10 +1176,10 @@ inline void buildBuildingRaw(MeshBuilder& out, const Ring& ring, const FacadePla
     const auto scape = addRoofscape(out, ring, drawn, *roofscape, ctx);
     if (facade_fine::COLLECT) for (const auto& q : scape.dormers) facade_fine::dormer(ring, plan, q.x, q.z, q.y, 1.2, 1.5);   // (port)
   }
-  if (sf_rooftops::ON && drawn.shape == "flat") {   // (port) San Francisco's roofline (sf_rooftops.hpp)
+  if (flat_rooftops::ON && drawn.shape == "flat") {   // (port) San Francisco's roofline (flat_rooftops.hpp)
     int foot = -1; bool gabled = false; const auto gable = plan.dress ? plan.dress->gable : std::optional<bool>();
     for (size_t i = 0; i < ring.size(); i++) { if (roles[i].foot == 1 || roles[i].foot == 2) foot = (int)i; if (roles[i].front && (gable ? *gable : plan.top == "gable")) { const P2 &p = ring[i], &q = ring[(i + 1) % ring.size()]; gabled = std::hypot(q.x - p.x, q.z - p.z) <= (gable && *gable ? 12 : 9.5); } }   // (as facade.hpp gableOn)
-    sf_rooftops::build(out, ring, !holes.empty(), plan, foot, gabled, eaves, seed);
+    flat_rooftops::build(out, ring, !holes.empty(), plan, foot, gabled, eaves, seed);
   }
 }
 

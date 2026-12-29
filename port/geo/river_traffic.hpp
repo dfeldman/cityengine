@@ -145,7 +145,7 @@ inline LB convoyBoat(MeshBuilder& out, double seed) {
   return {L / 2, B / 2};
 }
 
-inline std::vector<BoatKind> parisFleet() {
+inline std::vector<BoatKind> riverFleet() {
   const BoatKind MOUCHE = {"bateauMouche", bateauMoucheBoat, 3.6, 20, 0};
   const BoatKind BATOBUS = {"batobus", batobusBoat, 4.2, 20, 0};
   const BoatKind BARGE = {"barge", bargeBoat, 2.8, 20, 0};
@@ -292,10 +292,8 @@ inline BoatKind big(const std::string& name, double L, double B, std::function<v
 }
 }  // namespace sfb
 
-struct BayRoute { std::string name; std::vector<std::array<double, 2>> points; std::vector<BoatKind> fleet; };
-
-/** The routes, [lat, lon] (sf/boats.ts:~180 SF_ROUTES) */
-inline std::vector<BayRoute> sfRoutes() {
+/** the boats a route's list names (places/boat_routes.hpp; sf/boats.ts:~180) */
+inline std::vector<BoatKind> routeFleet(const std::vector<std::string>& names) {
   using namespace sfb;
   const BoatKind FERRY = {"ferry", ferry, 11, 45, 0}, ALCATRAZ = {"alcatraz", alcatrazBoat, 6, 30, 0}, SAILBOAT = {"sailboat", sailboat, 3.2, 60, 0}, CRUISE = {"cruise", cruiseBoat, 7, 40, 0};
   const BoatKind SHIP = {"container ship", containerShipSmall, 6, 120, 450};
@@ -313,27 +311,14 @@ inline std::vector<BayRoute> sfRoutes() {
   const BoatKind SPEEDBOAT = {"speedboat", small(sfmoored::speedboat, 5, 8.5, 2.3), 9, 10, 0};
   const BoatKind YACHT = {"motor yacht", small(sfmoored::motorYacht, 10, 18, 4.2), 5, 14, 0};
   const BoatKind WATER_TAXI = {"water taxi", small(sfmoored::smallFerry, 14, 20, 5.5), 8, 24, 0};
-  return {
-    {"Sausalito ferry", {{37.7952, -122.3897}, {37.8010, -122.3920}, {37.8120, -122.4030}, {37.8150, -122.4150}, {37.8185, -122.4400}, {37.8280, -122.4580}, {37.8400, -122.4690}, {37.8500, -122.4735}, {37.8560, -122.4772}}, {FERRY, FERRY}},
-    {"Larkspur ferry (east of Angel Island)", {{37.7958, -122.3893}, {37.8060, -122.3880}, {37.8200, -122.3960}, {37.8420, -122.4130}, {37.8560, -122.4110}}, {FERRY, FERRY}},
-    {"Oakland and Alameda ferry", {{37.7945, -122.3893}, {37.7930, -122.3800}, {37.7960, -122.3600}, {37.7990, -122.3400}, {37.7985, -122.3300}}, {FERRY, FERRY}},
-    {"Alcatraz boat", {{37.8095, -122.4040}, {37.8140, -122.4080}, {37.8200, -122.4150}, {37.8255, -122.4205}}, {ALCATRAZ, ALCATRAZ}},
-    {"Cityfront sailing", {{37.8110, -122.4700}, {37.8120, -122.4550}, {37.8150, -122.4380}, {37.8190, -122.4250}, {37.8240, -122.4350}, {37.8230, -122.4550}, {37.8170, -122.4680}},
-      {SAILBOAT, SAILBOAT, SAILBOAT, SPEEDBOAT, SAILBOAT, SAILBOAT, YACHT, SAILBOAT, SAILBOAT, SAILBOAT, SPEEDBOAT}},
-    {"Off Ocean Beach", {{37.7560, -122.5195}, {37.7640, -122.5215}, {37.7720, -122.5222}, {37.7765, -122.5200}, {37.7700, -122.5180}, {37.7610, -122.5172}}, {SAILBOAT, SAILBOAT, SAILBOAT, SAILBOAT, SAILBOAT}},
-    {"Richardson Bay sailing", {{37.8530, -122.4700}, {37.8600, -122.4640}, {37.8610, -122.4620}, {37.8580, -122.4560}, {37.8540, -122.4600}}, {SAILBOAT, SAILBOAT, SPEEDBOAT, SAILBOAT, YACHT, SAILBOAT}},
-    {"Bay cruise: Pier 39, under the Golden Gate, round Alcatraz", {{37.8110, -122.4100}, {37.8135, -122.4300}, {37.8120, -122.4600}, {37.8125, -122.4760}, {37.8140, -122.4840}, {37.8200, -122.4780}, {37.8260, -122.4500}, {37.8300, -122.4300}, {37.8290, -122.4180}, {37.8215, -122.4140}}, {CRUISE, CRUISE}},
-    {"Deep-water lane: the Golden Gate to the Oakland bar", {{37.8040, -122.5200}, {37.8080, -122.4990}, {37.8140, -122.4780}, {37.8195, -122.4500}, {37.8195, -122.4300}, {37.8150, -122.4030}, {37.8050, -122.3870}, {37.8000, -122.3700}, {37.8010, -122.3450}, {37.8050, -122.3300}},
-      {ULCV, CRUISE_MEGA, PANAMAX, QM2, SHIP, FEEDER, CRUISE_MID}},
-    {"Water taxis along the Cityfront", {{37.7830, -122.3822}, {37.7900, -122.3832}, {37.7990, -122.3885}, {37.8095, -122.3985}, {37.8120, -122.4150}}, {WATER_TAXI, YACHT, WATER_TAXI, SPEEDBOAT}},
-    {"Fleet Week: the Gate along the Cityfront to the piers", {{37.8080, -122.4990}, {37.8125, -122.4600}, {37.8120, -122.4400}, {37.8130, -122.4200}, {37.8100, -122.4050}, {37.8030, -122.3930}, {37.7950, -122.3860}}, {DDG, LHD, DDG, CVN}},
-    {"Tugs along the Cityfront", {{37.7830, -122.3822}, {37.7900, -122.3832}, {37.7990, -122.3885}, {37.8095, -122.3985}, {37.8120, -122.4150}}, {TUG, TUG}},
-    {"Kayaks in McCovey Cove", {{37.7770, -122.3902}, {37.7771, -122.3890}, {37.7773, -122.3879}, {37.7778, -122.3879}, {37.7773, -122.3886}}, {KAYAK, KAYAK, KAYAK, KAYAK, KAYAK}},
-    {"Treasure Island ferry (OSM way/1036802523)", {{37.7968, -122.3925}, {37.8004, -122.3897}, {37.8080, -122.3820}, {37.8161, -122.3736}}, {FERRY}},
-    {"Model yachts on Spreckels Lake", {{37.77125, -122.49520}, {37.77135, -122.49420}, {37.77100, -122.49360}, {37.77070, -122.49430}, {37.77090, -122.49500}}, {MODEL_YACHT, MODEL_YACHT, MODEL_YACHT, MODEL_YACHT}},
-    {"Swimmers in Aquatic Park", {{37.80780, -122.42450}, {37.80860, -122.42400}, {37.80900, -122.42500}, {37.80820, -122.42550}}, {SWIMMER, SWIMMER, SWIMMER, SWIMMER}},
-    {"Motorboats out of the Marina", {{37.80749, -122.44114}, {37.80775, -122.43960}, {37.80901, -122.43960}, {37.81200, -122.43900}, {37.81450, -122.43850}}, {SPEEDBOAT, YACHT, SPEEDBOAT}},
-  };
+  const std::vector<std::pair<const char*, const BoatKind&>> known{
+    {"ferry", FERRY}, {"island boat", ALCATRAZ}, {"sailboat", SAILBOAT}, {"cruise boat", CRUISE}, {"small container ship", SHIP}, {"large container ship", ULCV}, 
+    {"panamax", PANAMAX}, {"feeder", FEEDER}, {"large cruise ship", CRUISE_MEGA}, {"cruise ship", CRUISE_MID}, {"ocean liner", QM2}, {"destroyer", DDG}, 
+    {"carrier", CVN}, {"assault ship", LHD}, {"tug", TUG}, {"kayak", KAYAK}, {"model yacht", MODEL_YACHT}, {"swimmer", SWIMMER}, 
+    {"speedboat", SPEEDBOAT}, {"motor yacht", YACHT}, {"water taxi", WATER_TAXI}};
+  std::vector<BoatKind> fleet;
+  for (const std::string& n : names) for (const auto& k : known) if (n == k.first) fleet.push_back(k.second);
+  return fleet;
 }
 
 // ============================================================ river-traffic.ts RiverTraffic (the mover)

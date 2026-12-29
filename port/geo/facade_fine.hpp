@@ -82,7 +82,7 @@ inline uint32_t addWall(double ax, double az, double ux, double uz, double nx, d
 
 template <class Arches>
 inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az, double ux, double uz, double nx, double nz, double len, double baseY, const Arches& arches, bool curtain) {
-  Set& S = *COLLECT; const std::string own = plan.style, art = artOf(plan.style); const Family fam = familyOf(art); const bool sf = plan.sf || (plan.dress && !plan.dress->paris && fam == WOOD);
+  Set& S = *COLLECT; const std::string own = plan.style, art = artOf(plan.style); const Family fam = familyOf(art); const bool newWorld = plan.newWorld || (plan.dress && !plan.dress->haussmann && fam == WOOD);
   Put put{S, addWall(ax, az, ux, uz, nx, nz, len, baseY, NOW.k0, NOW.k1), own, own};
   if (fam == BRICK) put.style = "classical"; if (fam == WOOD) put.style = "stucco";   // (cut stone on brick, paint on wood)
   Rng r = rng(jsXor(std::floor(NOW.seed * 1e6), 0x7a11)); const double rHood = r(), rKey = r(), rPed = r(), rQuoin = r(), rCon = r(), rArch = r(), rBand = r(), rCorn = r();
@@ -130,7 +130,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
   }
   const auto balAt = [&](double x, double y) -> const Bal* { for (const Bal& b : bals) if (x > b.x0 - .1 && x < b.x1 + .1 && std::fabs(y - b.y) < .5) return &b; return nullptr; };
   // round every window
-  const int noble = [&] { for (int i = 1; i < n; i++) if (hasBal[(size_t)i]) return i; return 1; }(); const bool arched = rArch < (sf ? .6 : .5);
+  const int noble = [&] { for (int i = 1; i < n; i++) if (hasBal[(size_t)i]) return i; return 1; }(); const bool arched = rArch < (newWorld ? .6 : .5);
   for (const Win& q : W) {
     const double sy1 = plan.storeys[(size_t)q.storey].y1, over = sy1 - q.y1, side = std::min(q.left, q.right), m = (q.x0 + q.x1) / 2; const bool low = q.storey == 0 && plan.storeys[0].kind == "ground"; const Bal* under = balAt(m, plan.storeys[(size_t)q.storey].y0);
     if (side < .03) continue;
@@ -142,7 +142,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
       // little wall over the window: the hood is squeezed under the storey's line, unless a balcony hangs there
       if (!low && !top && !(f & HOOD) && rHood < FF_HOODED && over > .17 && !balAt(m, sy1)) { const double e = std::min((double)FF_FRAME, side * .8); put(CROWN, 0, q.x0 - e - .08, q.x1 + e + .08, q.y1 + std::min(.1, over * .4), q.y1 + std::min(.34, over - .01), FF_HOOD * .8, stone); }
     } else if (fam == RENDER) {
-      if (sf) put(WINDOW, SILL | (rHood < .5 && over > .4 ? HOOD : 0), q.x0, q.x1, q.y0, q.y1, std::min(.12, side * .8), stone);
+      if (newWorld) put(WINDOW, SILL | (rHood < .5 && over > .4 ? HOOD : 0), q.x0, q.x1, q.y0, q.y1, std::min(.12, side * .8), stone);
       else { if (!under) put(PANEL, SILL, q.x0 - .06, q.x1 + .06, q.y0 - .12, q.y0, .11, stone); if (rHood < .55 && over > .3 && q.storey > 0) put(CROWN, 0, q.x0 - .1, q.x1 + .1, q.y1 + .02, q.y1 + .24, .15, stone); else put(BAND, 0, q.x0 - .06, q.x1 + .06, q.y1, q.y1 + .16, .035, stone); }
     } else if (fam == BRICK) {
       if (!under) put(PANEL, SILL | (rKey < .6 ? BRACKETS : 0), q.x0 - .12, q.x1 + .12, q.y0 - .15, q.y0, .1, stone);
@@ -161,8 +161,8 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
   if (ground && fam != MODERN && !(fam == WOOD && w.spans.empty())) {
     double at = 0; const auto gap = [&](double a, double b) {
       if (b - a < .16) return; const double top = g.y1 - (w.spans.empty() ? .3 : .34);
-      if (sf && fam == BRICK && b - a < .75) { put(COLUMN, 0, (a + b) / 2 - .13, (a + b) / 2 + .13, 0, top, .16, stone); return; }
-      put(PLINTH, 0, a, b, -.6, .5, .09, own2); if (fam == STONE || (fam == BRICK && !sf) || (fam == RENDER && !sf && b - a < 1.2 && rQuoin < .5)) put(RUSTIC, 0, a, b, .5, top, .055, stone); else if (b - a < 1.4 && b - a > .3) { put(BOARD, 0, a + .04, b - .04, .5, top - .3, .05, stone); put(CROWN, 0, a, b, top - .3, top, .12, stone); }
+      if (newWorld && fam == BRICK && b - a < .75) { put(COLUMN, 0, (a + b) / 2 - .13, (a + b) / 2 + .13, 0, top, .16, stone); return; }
+      put(PLINTH, 0, a, b, -.6, .5, .09, own2); if (fam == STONE || (fam == BRICK && !newWorld) || (fam == RENDER && !newWorld && b - a < 1.2 && rQuoin < .5)) put(RUSTIC, 0, a, b, .5, top, .055, stone); else if (b - a < 1.4 && b - a > .3) { put(BOARD, 0, a + .04, b - .04, .5, top - .3, .05, stone); put(CROWN, 0, a, b, top - .3, top, .12, stone); }
     };
     for (const auto& s : shut) { gap(at, std::min(len, s.first)); at = std::max(at, s.second); } gap(at, len);
     bool has = false; for (const Feature& f : w.features) has = has || f.kind == "stringCourse"; if (!has && n > 1 && fam != WOOD) put(STRING, 0, 0, len, g.y1 - .16, g.y1 + .08, .16, stone);
@@ -173,7 +173,7 @@ inline void wall(const WallPlan& w, const FacadePlan& plan, double ax, double az
     for (double y : {ys - .13, yh - .02, (ys + yh) / 2}) { if (y > yh - .1 ? false : y > ys && rBand > .3) continue; double at = 0; for (auto& e : no) { if (e.first - at > .1) put(BAND, 0, at, e.first, y, y + .11, .02, stone); at = std::max(at, e.second); } if (len - at > .1) put(BAND, 0, at, len, y, y + .11, .02, stone); }
   }
   // cornerstones only where the house turns a true corner: at a party wall they read as two heaps of loose stones
-  if (rQuoin < FF_QUOINS && n > 2 && len > 4 && (fam == STONE || (fam == BRICK && !sf) || fam == RENDER)) for (int e = 0; e < 2; e++) if ((e ? NOW.k1 : NOW.k0) > .3) put(QUOINS, (uint8_t)e, e ? len - .5 : 0, e ? len : .5, g.y1 + .15, (eaveY > 0 ? eaveY : H) - .25, .05, stone);
+  if (rQuoin < FF_QUOINS && n > 2 && len > 4 && (fam == STONE || (fam == BRICK && !newWorld) || fam == RENDER)) for (int e = 0; e < 2; e++) if ((e ? NOW.k1 : NOW.k0) > .3) put(QUOINS, (uint8_t)e, e ? len - .5 : 0, e ? len : .5, g.y1 + .15, (eaveY > 0 ? eaveY : H) - .25, .05, stone);
   // the top
   if (eaveY > 0 && fam != MODERN) {
     const double d = std::max(eaveD, fam == STONE ? (double)FF_CORNICE : fam == WOOD ? .4 : .34);

@@ -1,5 +1,5 @@
 // paris/audit/landscape.ts — squareVertGalant and bnfEsplanadeDeck, line by line. `// landscape.ts:N` tags on every block.
-// Uses models.hpp (box, prism, strut, surfaceTag-based tags, FIXED), paris_furniture.hpp (topiaryBall with TopiaryOpts), kit-free
+// Uses models.hpp (box, prism, strut, surfaceTag-based tags, FIXED), boulevard_furniture.hpp (topiaryBall with TopiaryOpts), kit-free
 // MeshBuilder::quad, jsnum.hpp / js_trig.hpp for Math.*. File-local names live in geo::landscape_ts; the exports in geo::audit_landscape.
 // The TS `rng` is an LCG on 32-bit seeds (JS `>>> 0`), reproduced with uint32 wrap-around. The TS `void GRAVEL` statement is a no-op
 // and is left out.
@@ -16,7 +16,7 @@
 #include "jsnum.hpp"
 #include "mesh_builder.hpp"
 #include "models.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 
 namespace geo {
 

@@ -1,0 +1,38 @@
+{
+  "names": [
+    {"name": "Downtown", "kind": "district", "at": [37.789, -122.401], "rank": 6},
+    {"name": "Chinatown", "kind": "district", "at": [37.7943, -122.4064], "rank": 5},
+    {"name": "North Beach", "kind": "district", "at": [37.802, -122.41], "rank": 5},
+    {"name": "SoMa", "kind": "district", "at": [37.78, -122.402], "rank": 6},
+    {"name": "Mission District", "kind": "district", "at": [37.76, -122.415], "rank": 6},
+    {"name": "Castro", "kind": "district", "at": [37.762, -122.435], "rank": 4},
+    {"name": "Haight-Ashbury", "kind": "district", "at": [37.77, -122.4465], "rank": 4},
+    {"name": "Richmond District", "kind": "district", "at": [37.78, -122.483], "rank": 6},
+    {"name": "Sunset District", "kind": "district", "at": [37.753, -122.493], "rank": 6},
+    {"name": "Marina", "kind": "district", "at": [37.8025, -122.438], "rank": 4},
+    {"name": "Pacific Heights", "kind": "district", "at": [37.7925, -122.435], "rank": 4},
+    {"name": "Nob Hill", "kind": "district", "at": [37.793, -122.415], "rank": 3},
+    {"name": "Russian Hill", "kind": "district", "at": [37.801, -122.419], "rank": 3},
+    {"name": "Potrero Hill", "kind": "district", "at": [37.759, -122.4], "rank": 4},
+    {"name": "Noe Valley", "kind": "district", "at": [37.75, -122.433], "rank": 3},
+    {"name": "Bernal Heights", "kind": "district", "at": [37.74, -122.415], "rank": 3},
+    {"name": "Western Addition", "kind": "district", "at": [37.7815, -122.432], "rank": 3},
+    {"name": "Mission Bay", "kind": "district", "at": [37.7705, -122.391], "rank": 3},
+    {"name": "Sausalito", "kind": "district", "at": [37.8575, -122.485], "rank": 6},
+    {"name": "Twin Peaks", "kind": "park", "at": [37.7529, -122.4476], "rank": 4},
+    {"name": "Golden Gate Park", "kind": "park", "at": [37.7694, -122.4833], "rank": 8},
+    {"name": "Presidio", "kind": "park", "at": [37.7983, -122.4662], "rank": 8},
+    {"name": "Lincoln Park", "kind": "park", "at": [37.784, -122.501], "rank": 5},
+    {"name": "Dolores Park", "kind": "park", "at": [37.7596, -122.4269], "rank": 4},
+    {"name": "Buena Vista Park", "kind": "park", "at": [37.7684, -122.4415], "rank": 4},
+    {"name": "Angel Island", "kind": "park", "at": [37.861, -122.43], "rank": 5},
+    {"name": "Alcatraz", "kind": "district", "at": [37.8267, -122.4233], "rank": 6},
+    {"name": "San Francisco Bay", "kind": "water", "at": [37.816, -122.385], "rank": 8},
+    {"name": "Golden Gate", "kind": "water", "at": [37.813, -122.485], "rank": 7},
+    {"name": "Pacific Ocean", "kind": "water", "at": [37.76, -122.52], "rank": 8}
+  ],
+  "parks": [
+    {"name": "Presidio", "ring": [[37.8065, -122.475], [37.805, -122.448], [37.788, -122.4472], [37.788, -122.485], [37.7935, -122.4855]]},
+    {"name": "Lincoln Park", "ring": [[37.7875, -122.506], [37.7875, -122.4935], [37.7802, -122.4935], [37.78, -122.512]]}
+  ]
+}

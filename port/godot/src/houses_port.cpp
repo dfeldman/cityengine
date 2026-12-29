@@ -1,8 +1,8 @@
-// houses_port.cpp — see houses_port.h. Counterpart: render/paris-houses.ts parisHousesLayer.build (geo/paris_houses.hpp).
+// houses_port.cpp — see houses_port.h. Counterpart: render/paris-houses.ts parisHousesLayer.build (geo/mansard_houses.hpp).
 #include "ground_port.h"  // first: the geo headers behind it (see layers_port.cpp)
 #include "houses_port.h"
 #include "quality.h"
-#include "../../geo/paris_houses.hpp"
+#include "../../geo/mansard_houses.hpp"
 
 #include <cstdlib>
 #include <set>
@@ -30,7 +30,7 @@ void HousesBuilder::init(const geo::CityData& cd, geo::City& city) {
   I.reset(new Impl()); Impl& m = *I;
   m.cd = &cd; m.city = &city; m.debug = envOn("GP_DEBUG");
   // game.ts:1046 the layer is added for the Paris region only
-  m.on = gq::cfg().parisHouses && !envOn("GP_NOHOUSES") && cd.profile->traits.haussmann;
+  m.on = gq::cfg().mansardHouses && !envOn("GP_NOHOUSES") && cd.profile->traits.haussmann;
 }
 
 void HousesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {
@@ -39,7 +39,7 @@ void HousesBuilder::tile(const std::string& key, int tx, int tz, TileGround& out
   const geo::TileData* own = m.cd->tileAt(key);
   if (!own) return;
   std::vector<const geo::PackedBuilding*> mine;
-  for (const geo::PackedBuilding& b : own->buildings) if (geo::houses::isParisHouse(b)) mine.push_back(&b);
+  for (const geo::PackedBuilding& b : own->buildings) if (geo::houses::isMansardHouse(b)) mine.push_back(&b);
   if (mine.empty()) return;
   // tiles.ts:356 nearOf over the loaded tiles (a tile that was not loaded is just absent)
   std::vector<const geo::PackedBuilding*> buildings; std::vector<const geo::PackedEdge*> edges; std::set<double> seen;

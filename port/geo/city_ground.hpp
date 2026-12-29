@@ -47,7 +47,7 @@ inline std::function<double(double, double)> waterRise(const City& c, const Mesh
 inline const V3c BEDS{0.47, 0.44, 0.37};                              // city.ts:469
 inline const V3c MOSS{0.27, 0.36, 0.18};                              // city.ts:471
 inline const V3c WET_ROCK{0.22, 0.21, 0.2};                           // city.ts:473
-inline const V3c PARIS_SQUARE{0.545, 0.53, 0.495};                    // city.ts:476
+inline const V3c STONE_SQUARE{0.545, 0.53, 0.495};                    // city.ts:476
 inline const V3c SAND_ON_PAGE{0.64, 0.65, 0.72};                      // city.ts:479
 inline V3c SURFACE_ON_PAGE(const std::string& s) { return s == "wood" ? V3c{0.6, 0.76, 1.0} : s == "cobblestone" ? V3c{0.82, 0.8, 0.78} : V3c{0.5, 0.72, 0.88}; }  // city.ts:483
 inline V3c GARDEN_TINT(const std::string& k) { return k == "gravel" ? V3c{0.72, 0.67, 0.55} : k == "lawn" ? V3c{0.3, 0.45, 0.2} : V3c{0.2, 0.17, 0.11}; }  // garden.ts:34
@@ -333,7 +333,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     V3c tint{}; const V3c* tintId = nullptr;
     if (a.tint) tint = *a.tint;
     else if (walkInGarden) tint = GARDEN_TINT("gravel");
-    else if (a.kind == "paved" && !hasSurface && !a.brick && stoneSquares) tint = PARIS_SQUARE;
+    else if (a.kind == "paved" && !hasSurface && !a.brick && stoneSquares) tint = STONE_SQUARE;
     else if (hasSurface) tint = SURFACE_ON_PAGE(*a.surface);
     else if (a.kind == "sand") tint = SAND_ON_PAGE;
     else if (a.brick && c.profile->roads.brick) { const auto& col = c.profile->roads.brick->colour; tint = {col[0], col[1], col[2]}; }
@@ -345,7 +345,7 @@ inline void buildAreas(City& c, TileBuild& T) {
     if (parkWood) { tintId = AREA_TINT("park"); tint = *tintId; }
     double pz = 0;
     const int laid = a.kind == "paved" && !hasSurface && !a.brick ? setts::square(c, aring) : -1;   // setts, as OpenStreetMap has them (setts.hpp)
-    if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = PARIS_SQUARE; tint[2] = setts::code(laid); }
+    if (laid >= 0) { pz = PLAZA_TYPE_setts; tint = STONE_SQUARE; tint[2] = setts::code(laid); }
     else if (setts::ON && FACADE_DETAIL != 0 && a.kind == "paved" && a.brick && !hasSurface) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(6); }
     else if (a.kind == "paved" && !hasSurface && !a.brick && !walkInGarden) pz = a.tint && FACADE_DETAIL != 0 ? PLAZA_TYPE_slabs : plazaType(setts, aring);
     else if (a.kind == "lot" && land::on() && setts::ON && FACADE_DETAIL != 0) { pz = PLAZA_TYPE_setts; tint[2] = setts::code(a.parking ? land::CARPARK : land::BALLAST); }   // land.hpp

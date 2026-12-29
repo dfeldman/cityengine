@@ -1,4 +1,4 @@
-// cable_car.hpp -- the port's own San Francisco cable cars (the Powell single-ender, the California Street double-ender) in place of sf_trains.hpp's boxes, which stay for its tests and
+// cable_car.hpp -- the port's own San Francisco cable cars (the Powell single-ender, the California Street double-ender) in place of bart_trains.hpp's boxes, which stay for its tests and
 // for the distance. +z ahead, metres, the rail at y = 0; the floor, benches, boards and poles stand where the TypeScript's do, so its passengers fit (people.hpp cable::seats).
 #pragma once
 #include <map>

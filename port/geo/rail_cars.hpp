@@ -1,4 +1,4 @@
-// rail_cars.hpp -- the port's own streetcars, light rail and metro in place of the boxes of sf_trains.hpp and paris_trains.hpp (which stay for their tests): San Francisco's PCC in its six
+// rail_cars.hpp -- the port's own streetcars, light rail and metro in place of the boxes of bart_trains.hpp and rer_trains.hpp (which stay for their tests): San Francisco's PCC in its six
 // liveries, Milan's Peter Witt, the Muni light-rail car; Paris's MP 73 and the T3's low-floor tram. +z ahead, metres, the rail at y = 0; lengths, doors, trucks and lamps where the TypeScript has them.
 // A car is a skin: a wall whose section changes with height, pierced by windows and doors whose panes sit in it. Drawn by shaders/moto.gdshader, which looks into the panes (railCabin).
 #pragma once
@@ -159,7 +159,7 @@ constexpr double TOP_WIRE = 5.62;   // under overhead.hpp's wire at 5.8 where it
 
 // ---- San Francisco
 struct PccDress { std::array<double, 3> lower, belt, upper, roof; const char* number; };
-inline const std::array<PccDress, 6>& pccDresses() {   // sf_trains.hpp PCC_LIVERIES, and the number of the car that wears each
+inline const std::array<PccDress, 6>& pccDresses() {   // bart_trains.hpp PCC_LIVERIES, and the number of the car that wears each
   static const std::array<PccDress, 6> d = {{{{.14, .32, .22}, {.84, .3, .14}, {.9, .86, .72}, {.88, .88, .84}, "1077"}, {{.22, .4, .3}, {.72, .15, .14}, {.9, .87, .74}, {.62, .64, .6}, "1040"}, {{.9, .72, .18}, {.2, .35, .22}, {.9, .72, .18}, {.3, .34, .3}, "1080"},
     {{.2, .36, .3}, {.9, .86, .74}, {.9, .86, .74}, {.72, .72, .68}, "1055"}, {{.66, .16, .14}, {.9, .84, .66}, {.9, .84, .66}, {.56, .3, .26}, "1056"}, {{.3, .44, .3}, {.94, .6, .2}, {.92, .9, .8}, {.62, .64, .6}, "1058"}}}; return d;
 }

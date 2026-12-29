@@ -2,7 +2,7 @@
 // roof_slabs.hpp — ground that no map tile knows: what a landmark's model lays out to be walked on high over the terrain (Salesforce Park on the Transit
 // Center's roof), and the paved levels of the profile's modelWalks (the Trocadero's parvis). For CityFreeWorld::slabs / modelLevel: the whole surface carries, not only its paths.
 #include "../landmarks/sf_lmt22_transbay.hpp"
-#include "../game/park_gondola.hpp"
+#include "../landmarks/sf_park_gondola.hpp"
 #include "free_world.hpp"
 #include "model_walks.hpp"
 namespace geo {

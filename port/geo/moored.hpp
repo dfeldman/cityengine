@@ -618,7 +618,7 @@ inline double dameDeCanton(MeshBuilder& out, double L, double B, double) {  // n
   return y;
 }
 
-inline double offParisSeine(MeshBuilder& out, double L, double B, double) {  // named-boats.ts:109
+inline double offRiver(MeshBuilder& out, double L, double B, double) {  // named-boats.ts:109
   const double y = 1.0;
   const double h = L / 2;
   hull(out, L, B, -0.5, y, BOX_HULL, Rgb{0.85, 0.85, 0.83}, Rgb{0.3, 0.3, 0.32}, 0.15, Rgb{0.5, 0.42, 0.32});
@@ -742,7 +742,7 @@ inline const std::vector<Named>& NAMED_BOATS() {
     {pat({"Asile Flottant", "Louise.Catherine"}), asile, "", std::nullopt, false},
     {pat({"Petit Bain"}, true, true), petitBain, "", std::nullopt, false},
     {pat({"Dame De Canton"}), dameDeCanton, "", std::nullopt, false},
-    {pat({"Off Paris Seine"}), offParisSeine, "", std::nullopt, false},
+    {pat({"Off Paris Seine"}), offRiver, "", std::nullopt, false},
     {pat({"Fluctuart"}), fluctuart, "", std::nullopt, false},
     {pat({"Annette K"}), annetteK, "", std::nullopt, false},
     {pat({"Brigade fluviale"}), [](MeshBuilder& o, double L, double B, double s) { return stationBuild(false, o, L, B, s); }, "", std::nullopt, false},
@@ -1041,19 +1041,19 @@ inline double houseboat(MeshBuilder& out, double L, double B, double seed) {
   return fy;
 }
 
-enum class SfKind { sailboat, motorYacht, speedboat, smallFerry, houseboat };
-inline const char* sfKindName(SfKind k) { static const char* n[] = {"sailboat", "motorYacht", "speedboat", "smallFerry", "houseboat"}; return n[(int)k]; }
-inline SfKind sfKindOf(double len, double beam, double id) {
+enum class BayKind { sailboat, motorYacht, speedboat, smallFerry, houseboat };
+inline const char* bayKindName(BayKind k) { static const char* n[] = {"sailboat", "motorYacht", "speedboat", "smallFerry", "houseboat"}; return n[(int)k]; }
+inline BayKind bayKindOf(double len, double beam, double id) {
   Rnd rr = rnd(id); const double r = rr();
-  if (len < 7 && beam < 3) return SfKind::speedboat;
-  if (len < 16 && beam < len * 0.42) return r < 0.6 ? SfKind::sailboat : SfKind::motorYacht;
-  return SfKind::houseboat;
+  if (len < 7 && beam < 3) return BayKind::speedboat;
+  if (len < 16 && beam < len * 0.42) return r < 0.6 ? BayKind::sailboat : BayKind::motorYacht;
+  return BayKind::houseboat;
 }
-inline const std::map<std::string, Builder>& SF_MOORED() {
+inline const std::map<std::string, Builder>& BAY_MOORED() {
   static const std::map<std::string, Builder> m = {
     {"sailboat", [](MeshBuilder& o, double L, double B, double s) { return sailboat(o, L, B, s); }}, {"motorYacht", motorYacht}, {"speedboat", speedboat}, {"smallFerry", smallFerry}, {"houseboat", houseboat}};
   return m;
 }
-inline const std::map<std::string, Size> SF_SIZES = {{"sailboat", {7, 15, 3.4}}, {"motorYacht", {9, 19, 4.2}}, {"speedboat", {5, 8.5, 2.3}}, {"smallFerry", {16, 26, 6.5}}, {"houseboat", {10, 18, 7}}};
+inline const std::map<std::string, Size> BAY_SIZES = {{"sailboat", {7, 15, 3.4}}, {"motorYacht", {9, 19, 4.2}}, {"speedboat", {5, 8.5, 2.3}}, {"smallFerry", {16, 26, 6.5}}, {"houseboat", {10, 18, 7}}};
 }  // namespace sfmoored
 }  // namespace geo

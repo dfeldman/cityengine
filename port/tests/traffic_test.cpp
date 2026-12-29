@@ -9,6 +9,8 @@
 #include "compare.hpp"
 #include "river_traffic.hpp"
 #include "projection.hpp"
+#include "profile/profile.hpp"
+#include "places/boat_routes.hpp"
 
 using namespace geo;
 using namespace geo::rivertraffic;
@@ -39,10 +41,10 @@ int main() {
   std::ifstream gf("port/golden/out/traffic.jsonl");
   if (!gf) { std::printf("FAIL no golden port/golden/out/traffic.jsonl\n"); return 1; }
   std::map<std::string, BoatKind> kinds;
-  const std::vector<BoatKind> pf = parisFleet();
+  const std::vector<BoatKind> pf = riverFleet();
   for (const BoatKind& k : pf) kinds[k.name] = k;
-  const std::vector<BayRoute> routes = sfRoutes();
-  for (const BayRoute& r : routes) for (const BoatKind& k : r.fleet) kinds[k.name] = k;
+  const auto sf = profile::load(".", "san-francisco"); const auto& routes = sf->places<places::BoatRoutes>().routes;
+  for (const auto& r : routes) for (const BoatKind& k : routeFleet(r.fleet)) kinds[k.name] = k;
   const Json sfIndex = Json::parse(readFile("public/cities/san-francisco/v3/index.json"));
   const Projection proj({sfIndex["origin"]["lat"].n, sfIndex["origin"]["lon"].n});
   const Json riverJ = Json::parse(readFile("public/cities/paris-centre/v3/river.json"));

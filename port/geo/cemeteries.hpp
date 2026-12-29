@@ -62,8 +62,8 @@ struct Style {
 };
 
 inline StoneList cat(StoneList a, const StoneList& b) { a.insert(a.end(), b.begin(), b.end()); return a; }
-inline const StoneList& PARIS_GRANITE() { static const StoneList s = {{C.black, 4}, {C.greyGranite, 3}, {C.darkGranite, 2.5}, {C.pink, 0.8}, {C.redBrown, 0.8}}; return s; }  // :87
-inline const StoneList& PARIS_LIME() { static const StoneList s = {{C.limestone, 3}, {C.oldLime, 4}, {C.soot, 2}, {C.moss, 1.5}}; return s; }  // :88
+inline const StoneList& GREY_GRANITE() { static const StoneList s = {{C.black, 4}, {C.greyGranite, 3}, {C.darkGranite, 2.5}, {C.pink, 0.8}, {C.redBrown, 0.8}}; return s; }  // :87
+inline const StoneList& PALE_LIME() { static const StoneList s = {{C.limestone, 3}, {C.oldLime, 4}, {C.soot, 2}, {C.moss, 1.5}}; return s; }  // :88
 
 /** :90 STYLES */
 inline const std::vector<std::pair<std::string, Style>>& STYLES() {
@@ -71,23 +71,23 @@ inline const std::vector<std::pair<std::string, Style>>& STYLES() {
     std::vector<std::pair<std::string, Style>> v;
     { Style s; s.across = 2.7; s.gap = {0.1, 0.4}; s.pathEvery = 4; s.path = 1.2; s.along = 0; s.jitter = 0.12; s.turn = 0.04; s.empty = 0.03; s.patch = 13; s.hasGround = true; s.ground = C.gravel; s.alleys = true;
       s.moods = {
-        {{{{K_CHAPEL, 6}, {K_FAMILY, 1}, {K_STATUE, 1}}, PARIS_LIME()}, 3},
-        {{{{K_FAMILY, 3}, {K_CROSS, 2}, {K_OVERGROWN, 2}, {K_OBELISK, 1}, {K_STATUE, 1}}, cat(PARIS_LIME(), PARIS_GRANITE())}, 3},
+        {{{{K_CHAPEL, 6}, {K_FAMILY, 1}, {K_STATUE, 1}}, PALE_LIME()}, 3},
+        {{{{K_FAMILY, 3}, {K_CROSS, 2}, {K_OVERGROWN, 2}, {K_OBELISK, 1}, {K_STATUE, 1}}, cat(PALE_LIME(), GREY_GRANITE())}, 3},
         {{{{K_OVERGROWN, 4}, {K_CROSS, 2}, {K_LEDGER, 1}}, {{C.moss, 3}, {C.soot, 2}, {C.oldLime, 2}}}, 2},
-        {{{{K_CHAPEL, 2}, {K_OBELISK, 2}, {K_STATUE, 2}, {K_CROSS, 1}}, PARIS_LIME()}, 1}};
-      v.emplace_back("paris-old", s); }
+        {{{{K_CHAPEL, 2}, {K_OBELISK, 2}, {K_STATUE, 2}, {K_CROSS, 1}}, PALE_LIME()}, 1}};
+      v.emplace_back("garden-old", s); }
     { Style s; s.across = 2.8; s.gap = {0.2, 0.5}; s.pathEvery = 3; s.path = 1.4; s.along = 0; s.jitter = 0.06; s.turn = 0.02; s.empty = 0.04; s.patch = 15; s.hasGround = true; s.ground = C.gravel; s.alleys = true;
       s.moods = {
-        {{{{K_FAMILY, 6}, {K_LEDGER, 2}, {K_CROSS, 1}}, PARIS_GRANITE()}, 4},
+        {{{{K_FAMILY, 6}, {K_LEDGER, 2}, {K_CROSS, 1}}, GREY_GRANITE()}, 4},
         {{{{K_CHAPEL, 5}, {K_FAMILY, 2}}, {{C.limestone, 3}, {C.oldLime, 2}, {C.greyGranite, 1}}}, 2},
-        {{{{K_FAMILY, 2}, {K_CROSS, 2}, {K_OBELISK, 1}, {K_OVERGROWN, 1}, {K_STATUE, 0.5}}, cat(PARIS_LIME(), PARIS_GRANITE())}, 2}};
-      v.emplace_back("paris-classic", s); }
+        {{{{K_FAMILY, 2}, {K_CROSS, 2}, {K_OBELISK, 1}, {K_OVERGROWN, 1}, {K_STATUE, 0.5}}, cat(PALE_LIME(), GREY_GRANITE())}, 2}};
+      v.emplace_back("avenue-classic", s); }
     { Style s; s.across = 2.9; s.gap = {0.3, 0.6}; s.pathEvery = 3; s.path = 1.6; s.along = 0; s.jitter = 0.04; s.turn = 0.015; s.empty = 0.06; s.patch = 18; s.hasGround = true; s.ground = C.gravel; s.alleys = true;
       s.moods = {
-        {{{{K_FAMILY, 8}, {K_LEDGER, 3}, {K_CROSS, 1}, {K_CHAPEL, 0.25}}, PARIS_GRANITE()}, 5},
+        {{{{K_FAMILY, 8}, {K_LEDGER, 3}, {K_CROSS, 1}, {K_CHAPEL, 0.25}}, GREY_GRANITE()}, 5},
         {{{{K_FAMILY, 4}, {K_CROSS, 2}, {K_CHAPEL, 0.6}, {K_OBELISK, 0.3}}, {{C.oldLime, 2}, {C.greyGranite, 2}, {C.black, 1}}}, 1.5},
         {{{{K_LATIN, 1}}, {{C.paleGrey, 1}}}, 0.6}};
-      v.emplace_back("paris-suburban", s); }
+      v.emplace_back("granite-rows", s); }
     { Style s; s.across = 2.8; s.gap = {0, 0}; s.pathEvery = 0; s.path = 0; s.along = 1.4; s.jitter = 0; s.turn = 0; s.empty = 0; s.patch = 1000;
       s.moods = {{{{{K_LATIN, 1}}, {{C.white, 1}}}, 1}};
       v.emplace_back("military-cross", s); }
@@ -355,7 +355,7 @@ inline Layout layout(const Spec& spec, const Projection& proj, const World& worl
   double x0, x1, z0, z1;
   outlineBox(spec, proj, x0, x1, z0, z1);
   const Style* stp = styleOf(spec.style);
-  if (!stp) stp = styleOf("paris-suburban");
+  if (!stp) stp = styleOf("granite-rows");
   const Style& st = *stp;
   const double cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   Layout L; L.x0 = x0; L.x1 = x1; L.z0 = z0; L.z1 = z1;

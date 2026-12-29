@@ -8,8 +8,9 @@
 #include "door_side.hpp"
 #include "facade.hpp"
 #include "greens.hpp"
+#include "places/hill_houses.hpp"
 #include "hand_looks.hpp"
-#include "sf_houses.hpp"
+#include "bay_houses.hpp"
 #include "stilts.hpp"
 
 namespace geo {
@@ -22,16 +23,17 @@ TUNE(double, MARIN_EAVE, 0.55); TUNE(double, MARIN_EAVE_CRAFT, 0.85);   // m
 TUNE(double, MARIN_DECK, 0.8); TUNE(double, MARIN_DECK_DEEP, 2.6); TUNE(double, MARIN_DECK_WIDE, 9.5);   // share of the houses with room, m, m
 enum Kind { NONE, SHINGLE, BOARDS, CRAFTSMAN, MODERN, VICTORIAN, STUCCO, SHOPS, SHED };
 struct Pick { Kind kind = NONE; std::string style; Palette paint; std::string roof; double rise = 0, eave = 0; };   // roof: "" as the map has it; rise: metres to a metre of half the breadth
-/** is it across the Golden Gate (Angel Island not)? */
-inline bool here(double x, double z) { if (MARIN < .5 || !handProj) return false; const LatLon p = handProj->toLatLon({x, z}); return p.lat > 37.8440 && p.lon < -122.4440; }
-inline double toStrip(double x, double z) {   // downtown Bridgeway, south to north
-  static const double L[6][2] = {{37.8536, -122.4796}, {37.8549, -122.4794}, {37.8557, -122.4788}, {37.8566, -122.4787}, {37.8577, -122.4803}, {37.8590, -122.4822}};
-  through::Way w; for (const auto& q : L) { const Point p = handProj->toLocal({q[0], q[1]}); w.p.push_back({p.x, p.z}); } return through::toWay(w, x, z);
+/** does the city build by the slope here? (places/hill_houses.hpp) */
+inline bool here(const places::HillHouses& where, double x, double z) { return MARIN >= .5 && handProj && where.holds(handProj->toLatLon({x, z})); }
+inline double toStrip(const places::HillHouses& where, double x, double z) {   // m to the nearest street of shops
+  double best = 1e18;
+  for (const auto& street : where.shopStreets) { through::Way w; for (const LatLon& q : street) { const Point p = handProj->toLocal(q); w.p.push_back({p.x, p.z}); } best = std::min(best, through::toWay(w, x, z)); }
+  return best;
 }
 TUNE(double, MARIN_LIGHT, 1.32);           // the paints below, lighter by this (the scan of a boarded wall takes it away again)
 TUNE(double, MARIN_LOW, 6.0); TUNE(double, MARIN_LOW_MORE, 2.7);   // m: a house of up to 260 m2 is this high over the top of its ground, some that much higher (the map says 12 m of most)
 inline std::string lighter(const std::string& hex, double k) { const long v = std::strtol(hex.c_str() + 1, nullptr, 16); char b[8]; std::snprintf(b, 8, "#%02x%02x%02x", (int)std::min(235., (v >> 16 & 255) * k), (int)std::min(235., (v >> 8 & 255) * k), (int)std::min(235., (v & 255) * k)); return b; }
-inline double heightOf(double area, double height, double fall, double seed) { return area > 260 ? height : std::min(height, MARIN_LOW + MARIN_LOW_MORE * sf_houses::hash01(seed, 0xc209) + .8 * fall); }
+inline double heightOf(double area, double height, double fall, double seed) { return area > 260 ? height : std::min(height, MARIN_LOW + MARIN_LOW_MORE * bay_houses::hash01(seed, 0xc209) + .8 * fall); }
 inline Palette paint(const char* wall, const char* trim, const char* roof, const char* accent) { Palette p; p.wall = wall; p.trim = trim; p.roof = roof; p.accent = accent; return p; }
 inline const std::vector<Palette>& paintsOf(Kind k) {
   static const char *W = "#dedbd2", *O = "#e6e2d6", *D = "#4c4038", *G = "#625a4d", *B = "#5e4c3c", *C = "#4f473d";   // white and off-white trim, dark trim; grey, brown, charcoal roofs
@@ -45,10 +47,10 @@ inline const std::vector<Palette>& paintsOf(Kind k) {
   return k == SHINGLE || k == SHED ? shingle : k == CRAFTSMAN ? craft : k == MODERN ? modern : k == VICTORIAN ? vict : k == STUCCO ? stucco : k == SHOPS ? shops : boards;
 }
 /** which kind a building is. fall: of the ground under its outline, m; style: what the map gave it */
-inline Pick pick(double x, double z, const std::string& style, double area, double height, double fall, double seed) {
-  Pick P; if (!here(x, z)) return P; static const std::vector<std::string> HOUSES{"capecod", "bauhaus", "stucco"}; if (std::find(HOUSES.begin(), HOUSES.end(), style) == HOUSES.end()) return P;
-  const auto h = [&](uint32_t s) { return sf_houses::hash01(seed, 0xc200 + s); }; const double a = h(1); const bool steep = fall > MARIN_STEEP;
-  if (area > 70 && height > 4 && toStrip(x, z) < MARIN_STRIP) P.kind = SHOPS;
+inline Pick pick(const places::HillHouses& where, double x, double z, const std::string& style, double area, double height, double fall, double seed) {
+  Pick P; if (!here(where, x, z)) return P; static const std::vector<std::string> HOUSES{"capecod", "bauhaus", "stucco"}; if (std::find(HOUSES.begin(), HOUSES.end(), style) == HOUSES.end()) return P;
+  const auto h = [&](uint32_t s) { return bay_houses::hash01(seed, 0xc200 + s); }; const double a = h(1); const bool steep = fall > MARIN_STEEP;
+  if (area > 70 && height > 4 && toStrip(where, x, z) < MARIN_STRIP) P.kind = SHOPS;
   else if (area < MARIN_SMALL || height < 3) P.kind = SHED;
   else if (area > MARIN_LARGE || height > 14) P.kind = a < .4 ? MODERN : a < .75 ? BOARDS : STUCCO;
   else if (steep) P.kind = a < .36 ? SHINGLE : a < .64 ? BOARDS : a < .82 ? MODERN : a < .92 ? CRAFTSMAN : STUCCO;
@@ -103,7 +105,7 @@ inline void rakes(MeshBuilder& out, const Ring& ring, const Pick& P, double y) {
 TUNE(double, MARIN_AWNING, .75); TUNE(double, MARIN_BALCONY, .5); TUNE(double, MARIN_AWNING_UNDER, .55);   // Bridgeway: share of the shop bays with an awning, of the fronts with a balcony; m under the ground storey's top
 /** Bridgeway: canvas awnings over the shop windows, a timber balcony on brackets along the floor above */
 template <class St> inline void shopfront(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const Pick& P, double baseY, double seed, St&& street) {
-  if (P.kind != SHOPS || plan.storeys.empty()) return; const double s = area2(ring) > 0 ? 1 : -1; const auto h = [&](uint32_t k) { return sf_houses::hash01(seed, 0xc400 + k); };
+  if (P.kind != SHOPS || plan.storeys.empty()) return; const double s = area2(ring) > 0 ? 1 : -1; const auto h = [&](uint32_t k) { return bay_houses::hash01(seed, 0xc400 + k); };
   static const V3 CANVAS[] = {{.05, .16, .11}, {.30, .05, .05}, {.06, .10, .22}, {.42, .38, .29}, {.34, .17, .06}, {.10, .10, .10}}; const V3 cloth = CANVAS[(int)(h(1) * 5.99)], trim = rgb(P.paint.trim), wood = h(2) < .5 ? trim : V3{.22, .16, .11};
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 3.5 || !street((int)i)) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; const Storey& g = plan.storeys[0];
     const double top = baseY + g.y1 - MARIN_AWNING_UNDER; const through::Tool q{out, cloth, cloth, baseY}; const auto at = [&](double t, double o, double y) { return V3{a.x + dx * t + nx * o, y, a.z + dz * t + nz * o}; };
@@ -118,12 +120,12 @@ template <class St> inline void shopfront(MeshBuilder& out, const Ring& ring, co
 TUNE(double, MARIN_CARPORT, .6);           // share of the houses with room before them
 /** a carport at the street's level on posts, and stairs down or up to the house */
 template <class St, class H> inline bool carport(MeshBuilder& out, const Ring& ring, const Pick& P, double seed, St&& street, const std::vector<stilts::Under>& others, const std::vector<through::Way>& ways, H&& ground) {
-  if (P.kind < SHINGLE || P.kind > STUCCO || sf_houses::hash01(seed, 0xc221) >= MARIN_CARPORT) return false; const double s = area2(ring) > 0 ? 1 : -1, W = 1.6, L = 5.2;
+  if (P.kind < SHINGLE || P.kind > STUCCO || bay_houses::hash01(seed, 0xc221) >= MARIN_CARPORT) return false; const double s = area2(ring) > 0 ? 1 : -1, W = 1.6, L = 5.2;
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 4.5 || !street((int)i)) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s;
-    for (int side = 0; side < 2; side++) { const double t = side ^ (int)(sf_houses::hash01(seed, 0xc222) < .5) ? 1.7 : l - 1.7; const auto X = [&](double u, double o) { return P2{a.x + dx * (t + u) + nx * o, a.z + dz * (t + u) + nz * o}; };
+    for (int side = 0; side < 2; side++) { const double t = side ^ (int)(bay_houses::hash01(seed, 0xc222) < .5) ? 1.7 : l - 1.7; const auto X = [&](double u, double o) { return P2{a.x + dx * (t + u) + nx * o, a.z + dz * (t + u) + nz * o}; };
       const auto clear = [&](double u, double o, double r) { const P2 p = X(u, o); if (through::in(ring, p.x, p.z)) return false; for (const auto& w : ways) if (through::toWay(w, p.x, p.z) < w.half + r) return false; for (const auto& q : others) if (stilts::toRing(q.ring, p.x, p.z) < .5) return false; return true; };
       double o = 1; while (o < 16 && clear(-W, o, 1.7) && clear(W, o, 1.7)) o += .25; o -= .25; if (o < L + .5 || o > 15) continue; bool ok = true; for (double u : {-W, 0., W}) for (double e = .8; e < o; e += .8) ok = ok && clear(u, e, 1.7); if (!ok) continue;
-      const P2 e0 = X(0, o); const double y = ground(e0.x, e0.z) + .05, in = o - L; const V3 wood = sf_houses::hash01(seed, 0xc223) < .5 ? V3{.25, .19, .135} : rgb(P.paint.trim), roof = rgb(P.paint.roof), slab{.36, .35, .33}; const through::Tool q{out, wood, wood, y - 3}; const auto at = [&](double u, double v, double h) { const P2 p = X(u, v); return V3{p.x, y + h, p.z}; };
+      const P2 e0 = X(0, o); const double y = ground(e0.x, e0.z) + .05, in = o - L; const V3 wood = bay_houses::hash01(seed, 0xc223) < .5 ? V3{.25, .19, .135} : rgb(P.paint.trim), roof = rgb(P.paint.roof), slab{.36, .35, .33}; const through::Tool q{out, wood, wood, y - 3}; const auto at = [&](double u, double v, double h) { const P2 p = X(u, v); return V3{p.x, y + h, p.z}; };
       double least = 1e9; for (double u : {-W, W}) { const P2 p = X(u, in); least = std::min(least, ground(p.x, p.z) - y); } if (least < -5) continue;
       q.q({at(-W, in, 0), at(W, in, 0), at(W, o, 0), at(-W, o, 0)}, V3{0, 1, 0}, slab); if (least < -.2) { q.q({at(-W, in, -.24), at(W, in, -.24), at(W, o, -.24), at(-W, o, -.24)}, V3{0, -1, 0}, dark(slab, .6)); beam(q, at(-W, in, -.24), at(W, in, -.24), .1, .24, wood); for (double u : {-W, W}) beam(q, at(u, in, -.24), at(u, o, -.24), .1, .24, wood); }
       for (double u : {-W + .1, W - .1}) for (double v : {in + .15, o - .3}) { const P2 p = X(u, v); post(q, p.x, p.z, std::min(y - .2, (double)ground(p.x, p.z) - .3), y + 2.4, .13, wood); }
@@ -137,14 +139,14 @@ template <class St, class H> inline bool carport(MeshBuilder& out, const Ring& r
 }
 /** the deck on the side the ground falls to: boards on beams and posts, a rail with bars. Never on a street front, a way or another house */
 template <class St, class H> inline bool deck(MeshBuilder& out, const Ring& ring, const FacadePlan& plan, const Pick& P, double baseY, double seed, St&& street, const std::vector<stilts::Under>& others, const std::vector<through::Way>& ways, H&& ground) {
-  if (P.kind < SHINGLE || P.kind > STUCCO || plan.storeys.empty() || sf_houses::hash01(seed, 0xc211) >= MARIN_DECK) return false;
+  if (P.kind < SHINGLE || P.kind > STUCCO || plan.storeys.empty() || bay_houses::hash01(seed, 0xc211) >= MARIN_DECK) return false;
   const double s = area2(ring) > 0 ? 1 : -1, D = MARIN_DECK_DEEP; long best = -1; double by = 0, low = 1e9;
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 4 || street((int)i)) continue; const double nx = (b.z - a.z) / l * s, nz = -(b.x - a.x) / l * s, mx = (a.x + b.x) / 2 + nx * D, mz = (a.z + b.z) / 2 + nz * D, g = ground(mx, mz); if (g > low) continue;
     double y = 0; for (const Storey& t : plan.storeys) { const double up = baseY + t.y0 - g; if (up > 1.0 && up < 6.5) { y = baseY + t.y0; if (up > 2.2) break; } } if (y == 0) continue;   // (the lowest floor one can stand under)
     bool ok = true; for (double u : {-.5, 0.0, .5}) for (double o : {.6, D}) { const double w = std::min(l, (double)MARIN_DECK_WIDE), x = (a.x + b.x) / 2 + (b.x - a.x) / l * w * u + nx * o, z = (a.z + b.z) / 2 + (b.z - a.z) / l * w * u + nz * o; if (through::in(ring, x, z)) ok = false; for (const auto& q : others) if (stilts::toRing(q.ring, x, z) < .8) ok = false; for (const auto& w2 : ways) if (through::toWay(w2, x, z) < w2.half + 1.2) ok = false; }
     if (ok) best = (long)i, low = g, by = y; }
   if (best < 0) return false; const P2 &a = ring[(size_t)best], &b = ring[((size_t)best + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s, W = std::min(l, (double)MARIN_DECK_WIDE) / 2 - .1, y = by - .03;
-  const V3 wood = sf_houses::hash01(seed, 0xc212) < .5 ? V3{.27, .205, .145} : V3{.33, .305, .27}, rail = P.kind == MODERN || sf_houses::hash01(seed, 0xc213) < .4 ? dark(wood, .8) : rgb(P.paint.trim); const through::Tool q{out, wood, wood, y - 3}; const double mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; const auto at = [&](double u, double o, double h) { return V3{mx + dx * u + nx * o, y + h, mz + dz * u + nz * o}; };
+  const V3 wood = bay_houses::hash01(seed, 0xc212) < .5 ? V3{.27, .205, .145} : V3{.33, .305, .27}, rail = P.kind == MODERN || bay_houses::hash01(seed, 0xc213) < .4 ? dark(wood, .8) : rgb(P.paint.trim); const through::Tool q{out, wood, wood, y - 3}; const double mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; const auto at = [&](double u, double o, double h) { return V3{mx + dx * u + nx * o, y + h, mz + dz * u + nz * o}; };
   q.q({at(-W, 0, 0), at(W, 0, 0), at(W, D, 0), at(-W, D, 0)}, V3{0, 1, 0}, wood); q.q({at(-W, 0, -.05), at(W, 0, -.05), at(W, D, -.05), at(-W, D, -.05)}, V3{0, -1, 0}, dark(wood, .6));
   beam(q, at(-W, D, -.28), at(W, D, -.28), .07, .28, wood); for (double u : {-W, W}) beam(q, at(u, 0, -.28), at(u, D, -.28), .07, .28, wood);
   const int n = std::max(1, (int)std::ceil(2 * W / 3.2)); for (int i = 0; i <= n; i++) { const V3 p = at(-W + .1 + (2 * W - .2) * i / n, D - .25, 0); post(q, p[0], p[2], ground(p[0], p[2]) - .4, y - .05, .16, wood); }
@@ -154,7 +156,7 @@ template <class St, class H> inline bool deck(MeshBuilder& out, const Ring& ring
 }
 /** shrubs right up to the walls, none before a door, a garage or on a way; and by the road a letter box on its post */
 template <class St, class H> inline void planting(MeshBuilder& out, const Ring& ring, const Pick& P, double seed, St&& street, const std::vector<stilts::Under>& others, const std::vector<through::Way>& ways, H&& ground, size_t marks0) {
-  if (!door_side::SIDE || P.kind == NONE || P.kind == SHOPS) return; auto& M = door_side::SIDE->marks; const size_t marks1 = M.size(); uint32_t salt = 0xc300; const auto rnd = [&] { return sf_houses::hash01(seed, salt++); }; const double s = area2(ring) > 0 ? 1 : -1; int n = 0; bool mail = rnd() >= MARIN_MAIL || P.kind == SHED;
+  if (!door_side::SIDE || P.kind == NONE || P.kind == SHOPS) return; auto& M = door_side::SIDE->marks; const size_t marks1 = M.size(); uint32_t salt = 0xc300; const auto rnd = [&] { return bay_houses::hash01(seed, salt++); }; const double s = area2(ring) > 0 ? 1 : -1; int n = 0; bool mail = rnd() >= MARIN_MAIL || P.kind == SHED;
   const auto free = [&](double x, double z, double r) { if (through::in(ring, x, z)) return false; for (const auto& w : ways) if (through::toWay(w, x, z) < w.half + r) return false; for (const auto& q : others) if (stilts::toRing(q.ring, x, z) < .4) return false; return true; };
   for (size_t i = 0; i < ring.size(); i++) { const P2 &a = ring[i], &b = ring[(i + 1) % ring.size()]; const double l = std::hypot(b.x - a.x, b.z - a.z); if (l < 1.5) continue; const double dx = (b.x - a.x) / l, dz = (b.z - a.z) / l, nx = dz * s, nz = -dx * s; const bool st = street((int)i);
     for (double t = .4; t < l - .3; t += MARIN_GREEN_EVERY * (.7 + .6 * rnd())) { const double o = .7 + (rnd() < .3 ? 1.5 * rnd() : .25 * rnd()), k = rnd(), big = rnd(), turn = rnd(), tone = .72 + .4 * rnd(), warm = rnd(); if (k > MARIN_GREEN || n >= MARIN_GREEN_MOST) continue; const double x = a.x + dx * t + nx * o, z = a.z + dz * t + nz * o; bool door = false;

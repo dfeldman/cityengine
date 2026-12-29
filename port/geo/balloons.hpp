@@ -17,10 +17,10 @@ struct Spec {
   double moored, top;                           // the rising part's local y = 0 over the ground, moored; how high it goes, metres
   double dwell, climb, hover, descend;          // seconds: moored (boardable), climbing, aloft, coming down
   double phase;                                 // where in the cycle it starts, seconds
+  bool fireBowl = false;                        // the bowl of fire under its balloon; else a balloon in a net with a ring gondola
+  std::string home;                             // the park it comes back to, for "Back in ..."
 };
-// balloons.ts:52 tunables: the real Ballon goes to 150 m in ~6 min; shortened so it goes up and down every few minutes
-inline const Spec BALLON_DE_PARIS{"ballon", "Ballon de Paris", 48.841365, 2.273985, 0.55, 150, 50, 80, 45, 80, 0};
-inline const Spec VASQUE{"vasque", "Vasque Paris 2024", 48.862889, 2.3292925, 0, 60, 50, 60, 60, 60, 130};
+// (which there are, and how fast they rise: places/balloons.hpp; the real Ballon de Paris goes to 150 m in 6 min, here faster)
 
 // parks.ts:215 what rises: the balloon, its net and the ring gondola, the gondola's floor at local y = 0
 inline void citroenBallonFloat(MeshBuilder& out) {

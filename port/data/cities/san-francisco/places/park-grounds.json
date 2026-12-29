@@ -1,0 +1,8 @@
+{
+  "_about": "in metres from the map's origin, east and north",
+  "boxes": [
+    {"name": "Golden Gate Park", "west": -8900, "south": -3160, "east": -3700, "north": -2050},
+    {"name": "Presidio", "west": -6600, "south": -900, "east": -3150, "north": 1750},
+    {"name": "Dolores Park", "west": -1750, "south": -3850, "east": -1250, "north": -3350}
+  ]
+}

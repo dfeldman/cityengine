@@ -94,7 +94,7 @@
 #include "boats_port.h"
 #include "sky_life_port.h"
 #include "ferris_port.h"
-#include "game/park_gondola.hpp"
+#include "landmarks/sf_park_gondola.hpp"
 #include "game/transit_loop.hpp"
 #include "game/ride_clock.hpp"
 #include "cam_glide.hpp"
@@ -1004,7 +1004,7 @@ void RidePort::_job() {
     if (const char* e = std::getenv("GP_DATARING")) m.dataRing = std::max(view_ring + 2, std::atoi(e));  // (a wider data ring: what the build reads does not depend on it)
     geo::ProfTimer* pStyles = new geo::ProfTimer("styles+looks+specials");
     geo::loadStyles(m.root + "/src/city/styles.json");
-    geo::loadHandLooks(geo::cityReadFile(m.root + "/src/city/paris-looks.json"));
+    geo::loadHandLooks(*m.buildCity.profile);
     geo::loadSpecials(geo::cityReadFile(m.root + "/data/appearance/specials.json"));
     if (idx["origin"].type == geo::Json::Obj) geo::setHandOrigin({idx["origin"]["lat"].n, idx["origin"]["lon"].n});
     delete pStyles;

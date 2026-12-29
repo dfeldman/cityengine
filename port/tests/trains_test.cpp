@@ -1,4 +1,4 @@
-// Compares port/geo/trains_models.hpp (the SF and Paris model builders of sf_trains.hpp, paris_trains.hpp, the stock tables
+// Compares port/geo/trains_models.hpp (the SF and Paris model builders of bart_trains.hpp, rer_trains.hpp, the stock tables
 // and trains_helpers.hpp) with the golden from port/golden/trains.ts: every region's kind and variant model list, each of its
 // mid/head/tail meshes (positions, normals, uvs, colours, indices) and its hasHead/hasTail flags.
 //   clang++ -std=c++17 -O1 -ffp-contract=off -Iport/base -Iport/geo -Iport/tests port/tests/trains_test.cpp -o port/build/trains_test && port/build/trains_test [golden.jsonl]
@@ -32,8 +32,8 @@ static Json roleJ(const Build& b) {
 int main(int argc, char** argv) {
   std::ifstream f(argc > 1 ? argv[1] : "port/golden/out/trains.jsonl");
   if (!f) { std::fprintf(stderr, "no golden file\n"); return 2; }
-  const TrainModels sf = sfTrainModels();
-  const TrainModels paris = parisTrainModels();
+  const TrainModels sf = bartTrainModels();
+  const TrainModels paris = rerTrainModels();
   std::map<std::string, std::pair<int, int>> tally;  // region -> (cases, failed)
   int cases = 0, failed = 0, shown = 0;
   std::string line;

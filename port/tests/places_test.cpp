@@ -22,6 +22,23 @@
 #include "places/dry_hills.hpp"
 #include "places/markets.hpp"
 #include "places/delivery_crossings.hpp"
+#include "places/balloons.hpp"
+#include "places/ferris_wheels.hpp"
+#include "places/moored_ships.hpp"
+#include "places/boat_routes.hpp"
+#include "places/street_lamps.hpp"
+#include "places/locked_bikes.hpp"
+#include "places/hill_houses.hpp"
+#include "places/bridge_walks.hpp"
+#include "places/map_names.hpp"
+#include "places/hand_looks.hpp"
+#include "places/old_setts.hpp"
+#include "places/park_grounds.hpp"
+#include "places/rock_ground.hpp"
+#include "places/hand_boats.hpp"
+#include "places/square_benches.hpp"
+#include "places/street_mosaics.hpp"
+#include "places/far_towns.hpp"
 #include "places/known_trees.hpp"
 #include "places/cliffs.hpp"
 #include "places/rowing_lakes.hpp"
@@ -83,6 +100,24 @@ static void all(const Profile& p) {
   one<places::DryHills>(p, [](auto& l) { return l.hills.size(); });
   one<places::Markets>(p, [](auto& l) { return l.markets.size(); });
   one<places::DeliveryCrossings>(p, [](auto& l) { return l.crossings.size(); });
+  one<places::Balloons>(p, [](auto& l) { return l.balloons.size(); });
+  one<places::FerrisWheels>(p, [](auto& l) { return l.wheels.size(); });
+  one<places::MooredShips>(p, [](auto& l) { return l.ships.size(); });
+  one<places::BoatRoutes>(p, [](auto& l) { return l.routes.size(); });
+  one<places::StreetLamps>(p, [](auto& l) { return l.rules.size(); });
+  one<places::LockedBikes>(p, [](auto& l) { return l.quarters.size(); });
+  one<places::HillHouses>(p, [](auto& l) { return l.corners.size(); });
+  one<places::BridgeWalks>(p, [](auto& l) { return l.walks.size(); });
+  one<places::MapNames>(p, [](auto& l) { return l.names.size(); });
+  one<places::HandLooks>(p, [](auto& l) { return l.entries.size(); });
+  one<places::HandBoats>(p, [](auto& l) { return l.sheets.a.size(); });
+  one<places::SquareBenches>(p, [](auto& l) { return l.lists.o.size(); });
+  one<places::StreetMosaics>(p, [](auto& l) { return l.data.o.size(); });
+  one<places::FarTowns>(p, [](auto& l) { return l.towns.o.size(); });
+  one<places::OldSetts>(p, [](auto& l) { return l.ovals.size(); });
+  one<places::ParkGrounds>(p, [](auto& l) { return l.boxes.size(); });
+  one<places::RockGround>(p, [](auto& l) { return l.chert.size(); });
+  one<places::BuildingLabels>(p, [](auto& l) { return l.labels.o.size(); });
   one<places::KnownTrees>(p, [](auto& l) { return l.trees.size(); });
   one<places::Cliffs>(p, [](auto& l) { return l.cliffs.size(); });
   one<places::RowingLakes>(p, [](auto& l) { return l.lakes.size(); });

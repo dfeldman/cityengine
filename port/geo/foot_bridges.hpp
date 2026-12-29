@@ -12,19 +12,11 @@ TUNE(double, BOARDWALK, 0.26); TUNE(double, MAIN_ROAD, 10); TUNE(double, STONE_T
 
 inline const Rgb TEA_WOOD{0.40, 0.135, 0.075}, TEA_DECK{0.40, 0.21, 0.135}; TUNE(double, TEA_RAIL, 0.72); TUNE(double, TEA_POST, 0.36);   // the Japanese garden's bridge: red-brown, low rails; its end posts stand so much over the rail
 inline Rgb STEEL_POST() { return {0.36, 0.40, 0.42}; }
-/** walkStyle: "sf-KIND", from the hand table (data/bridges-sf.txt) also "sf-KIND:RAIL" */
+/** walkStyle: "foot-KIND", from the hand table (data/bridges-sf.txt) also "foot-KIND:RAIL" */
 inline std::string kindIn(const std::string& s) { return s.substr(0, s.find(':')); }
 inline std::string railIn(const std::string& s) { const size_t i = s.find(':'); return i == std::string::npos ? "" : s.substr(i + 1); }
-inline bool wooden(const std::string& s) { const std::string k = kindIn(s); return k == "sf-timber" || k == "sf-boardwalk" || k == "sf-tea-arch"; }
-inline bool mine(const PackedEdge& e) { return e.walkStyle.rfind("sf-", 0) == 0; }
-/** Golden Gate Park, the Presidio, the parks and gardens the map has: metres from the map's origin (37.793, -122.412) */
-inline bool parkPlace(const PackedEdge& e, double x, double z) {
-  struct Box { double x0, z0, x1, z1; };
-  static const Box B[] = {{-8900, -3160, -3700, -2050}, {-6600, -900, -3150, 1750}, {-1750, -3850, -1250, -3350}};   // Golden Gate Park, Presidio, Dolores
-  if (e.park) return true;
-  for (const Box& b : B) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) return true;
-  return false;
-}
+inline bool wooden(const std::string& s) { const std::string k = kindIn(s); return k == "foot-timber" || k == "foot-boardwalk" || k == "foot-tea-arch"; }
+inline bool mine(const PackedEdge& e) { return e.walkStyle.rfind("foot-", 0) == 0; }
 inline bool inFlat(const Flat& r, double x, double z) {
   bool o = false; const size_t n = r.size() / 2;
   for (size_t i = 0, j = n - 1; i < n; j = i++) if ((r[2 * i + 1] > z) != (r[2 * j + 1] > z) && x < (r[2 * j] - r[2 * i]) * (z - r[2 * i + 1]) / (r[2 * j + 1] - r[2 * i + 1]) + r[2 * i]) o = !o;
@@ -37,7 +29,7 @@ inline int goesOn(const PackedEdge& e, const std::vector<const PackedEdge*>& nea
   return r;
 }
 /** which kind stands here: by what runs under it and by the place; '' = as before (long walks over the bay: piers and their walkways) */
-inline std::string kindOf(const PackedEdge& e, const std::vector<const PackedEdge*>& near, const std::function<bool(double, double)>& wet) {
+inline std::string kindOf(const PackedEdge& e, const std::vector<const PackedEdge*>& near, const std::function<bool(double, double)>& wet, const places::ParkGrounds& parks) {
   if (!e.foot || !e.bridge || !e.heights || !e.walkStyle.empty() || (e.name && bridgeStyle(*e.name))) return "";
   const std::vector<XZ> p = unpackPoints(e.points); double len = 0, road = 0; bool freeway = false, water = false;
   for (size_t i = 1; i < p.size(); i++) {
@@ -55,13 +47,13 @@ inline std::string kindOf(const PackedEdge& e, const std::vector<const PackedEdg
       }
     }
   }
-  const XZ m = p[p.size() / 2]; const bool park = parkPlace(e, m.x, m.z);
+  const XZ m = p[p.size() / 2]; const bool park = e.park || places::inside(parks.boxes, m.x, m.z);
   if (water && !park && len > 40) return "";
-  if (freeway || (road >= MAIN_ROAD && !park)) return "sf-overpass";
-  if (e.surface == "wood") return "sf-timber";
-  if (park && road > 0 && len <= STONE_TO) return "sf-stone";
-  if (park && road < MAIN_ROAD) return "sf-timber";
-  return "sf-steel";
+  if (freeway || (road >= MAIN_ROAD && !park)) return "foot-overpass";
+  if (e.surface == "wood") return "foot-timber";
+  if (park && road > 0 && len <= STONE_TO) return "foot-stone";
+  if (park && road < MAIN_ROAD) return "foot-timber";
+  return "foot-steel";
 }
 struct Uv { MeshBuilder& o; size_t n; double u; Uv(MeshBuilder& b, double u_) : o(b), n(b.uvs.size()), u(u_) {} ~Uv() { for (size_t i = n; i + 1 < o.uvs.size(); i += 2) { o.uvs[i] = u; o.uvs[i + 1] = 0; } } };   // all that is built in its life is marked for the shader
 constexpr double RAILS = -100, POSTS = -200;
@@ -83,7 +75,7 @@ inline std::vector<Frame> fine(const std::vector<Frame>& f, double step) {
   std::sort(s.begin(), s.end()); for (double v : s) if (r.empty() || v - r.back().s > 0.05) r.push_back(frameAt(f, v)); return r;
 }
 inline void surface(MeshBuilder& out, const std::vector<Frame>& f, double outer, const std::string& kind, const Rgb& paving) {
-  if (wooden(kind)) planks(out, f, -outer, outer, 0.05, kindIn(kind) == "sf-tea-arch" ? TEA_DECK : WOOD_PALE, false); else strip(out, f, -outer, outer, 0.05, kindIn(kind) == "sf-overpass" ? CAST : paving);
+  if (wooden(kind)) planks(out, f, -outer, outer, 0.05, kindIn(kind) == "foot-tea-arch" ? TEA_DECK : WOOD_PALE, false); else strip(out, f, -outer, outer, 0.05, kindIn(kind) == "foot-overpass" ? CAST : paving);
 }
 /** the deck's edge, its depth given along the way: a bowed string under a level deck */
 inline void edgeBeam(MeshBuilder& out, const std::vector<Frame>& f, double o, double top, const std::function<double(double)>& low, const Rgb& c, int side) {
@@ -109,7 +101,7 @@ inline void ends(MeshBuilder& out, const std::vector<Frame>& f, double outer, do
   }
 }
 inline void build(MeshBuilder& out, const PackedEdge& e, const std::vector<Frame>& f0, double outer, const Ground& ground, const Under& under, const Pred3& beside) {
-  const std::string kind = kindIn(e.walkStyle), rail = railIn(e.walkStyle); const bool low_ = kind == "sf-boardwalk", plain = rail == "plain" || (low_ && rail.empty()), wood = wooden(kind), stone = kind == "sf-stone", steel = kind == "sf-steel", cast = kind == "sf-overpass", tea = kind == "sf-tea-arch";
+  const std::string kind = kindIn(e.walkStyle), rail = railIn(e.walkStyle); const bool low_ = kind == "foot-boardwalk", plain = rail == "plain" || (low_ && rail.empty()), wood = wooden(kind), stone = kind == "foot-stone", steel = kind == "foot-steel", cast = kind == "foot-overpass", tea = kind == "foot-tea-arch";
   const Rgb WOOD = tea ? TEA_WOOD : footb::WOOD; const double RAIL_H = tea ? TEA_RAIL : footb::RAIL_H;
   const double L = f0.back().s, top = 0.05; const std::vector<Frame> f = fine(f0, stone ? 0.75 : tea ? 0.8 : 2.0); if (L < 0.5) return;
   const auto low = [&](double s) { if (low_) return -BOARDWALK; const double t = 2 * s / L - 1; return -(STRING_MID + (STRING_END - STRING_MID) * t * t); };

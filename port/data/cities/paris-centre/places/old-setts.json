@@ -1,0 +1,8 @@
+{
+  "_about": "westOf: Versailles",
+  "westOf": 2.16,
+  "ovals": [
+    {"name": "Montmartre", "at": [48.8868, 2.3405], "wide": 520, "deep": 330},
+    {"name": "Mouffetard, Contrescarpe", "at": [48.8425, 2.3495], "wide": 330, "deep": 330}
+  ]
+}

@@ -49,8 +49,8 @@ inline Trade tradeOf(const shop_wish::Span& s, Rnd& r, bool& strong) {
 
 // ---- by the door: the folding board of who serves food, and what a late shop keeps outside. SF: ice, a drinks machine, propane, firewood, water; Paris: a drinks fridge, crates, a gas cage
 TUNE(double, P_SECOND, 0.5); TUNE(double, BOARD_ACROSS, 0.70); TUNE(double, BOARD_FLAT, 0.47);
-enum class Town { Both, Paris, SanFrancisco };
-inline Town townOf(int k) { return k >= ICE_CHEST && k <= WATER ? Town::SanFrancisco : k >= FRIDGE && k <= DRINK_CRATES ? Town::Paris : Town::Both; }
+enum class Town { Both, French, American };
+inline Town townOf(int k) { return k >= ICE_CHEST && k <= WATER ? Town::American : k >= FRIDGE && k <= DRINK_CRATES ? Town::French : Town::Both; }
 struct Bulk { double half, deep; };
 inline Bulk bulkOf(int k) { switch (k) { case ICE_CHEST: return {.51, .65}; case DRINKS: return {.47, .77}; case PROPANE: return {.57, .50}; case FIREWOOD: return {.43, .41}; case WATER: return {.43, .37}; case FRIDGE: return {.33, .64}; case GAS_CAGE: return {.52, .46}; default: return {.36, .36}; } }
 inline bool hasBoard(const shop_wish::Span& s) { for (const char* t : {"restaurant", "bistrot", "diner", "asian", "pizza", "cafe", "cafe-zinc", "taqueria", "salon-the", "caviste", "coffee", "coffee-shop", "bakery", "boulangerie", "patisserie", "bar", "wine"}) if (s.trade == t) return true; return false; }

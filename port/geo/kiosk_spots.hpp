@@ -11,20 +11,20 @@
 #include "tune.hpp"
 namespace geo::kiosk_spots {
 inline const bool SETTLE = std::getenv("GP_KIOSKOLD") == nullptr;   // (for the count before and after)
-TUNE(double, SLIDE, 1.5); TUNE(double, SLIDE_FAR, 21); TUNE(double, SLIDE_FAR_SF, 48); TUNE(double, WALL_GAP_SF, .8); TUNE(double, KERB_GAP, .55); TUNE(double, WALL_GAP, 1.3); TUNE(double, CORNER_GAP, 4); TUNE(double, MAPPED, 45);
+TUNE(double, SLIDE, 1.5); TUNE(double, SLIDE_FAR, 21); TUNE(double, SLIDE_FAR_ROUND, 48); TUNE(double, WALL_GAP_ROUND, .8); TUNE(double, KERB_GAP, .55); TUNE(double, WALL_GAP, 1.3); TUNE(double, CORNER_GAP, 4); TUNE(double, MAPPED, 45);
 struct Size { double hw, back, front; }; struct Place { double x, z, yaw; bool ok; };
 template <class C> std::pair<double, double> at(const C& c, double lat, double lon) { const double la = c.index["origin"]["lat"].n, lo = c.index["origin"]["lon"].n, KZ = M_PI / 180 * 6378137; return {(lon - lo) * KZ * std::cos(la * M_PI / 180), (lat - la) * KZ}; }
 /** where the city has a list of its kiosks: does this mapped column hold a newsstand? */
 template <class C> bool newsAt(const C& c, double x, double z) { double best = MAPPED; bool news = false; for (const auto& s : c.profile->template places<places::Kiosks>().spots) { const auto [a, b] = at(c, s.lat, s.lon); const double d = std::hypot(a - x, b - z); if (d < best) { best = d; news = s.news; } } return news; }
 /** how far the things that do not step aside reach; 0: they do, or do not stand on the pavement */
-inline double reach(const std::string& k, bool shelter, bool sf) { return k == "tramstop" ? 5 : k == "busstop" ? (shelter ? 2.5 : sf ? 3.2 : .5) : k == "metro" ? 3.4 : k == "sanisette" ? 2.2 : k == "column" ? .95 : k == "kiosk" ? 2.4 : k == "signals" || k == "billboard" ? .8 : k == "bikeshare" ? 2 : k == "statue" || k == "fountain" ? 1.5 : .45; }
+inline double reach(const std::string& k, bool shelter, bool wide) { return k == "tramstop" ? 5 : k == "busstop" ? (shelter ? 2.5 : wide ? 3.2 : .5) : k == "metro" ? 3.4 : k == "sanisette" ? 2.2 : k == "column" ? .95 : k == "kiosk" ? 2.4 : k == "signals" || k == "billboard" ? .8 : k == "bikeshare" ? 2 : k == "statue" || k == "fountain" ? 1.5 : .45; }
 /** the places already given, by city: no two kiosks settle on one spot */
 struct Given { double x, z, px, pz; }; inline std::mutex GIVEN_MU; inline std::map<const void*, std::vector<Given>> GIVEN;
 inline bool taken(const void* c, double x, double z, double px, double pz) { for (const Given& g : GIVEN[c]) if (std::hypot(g.x - x, g.z - z) > .05 && std::hypot(g.px - px, g.pz - pz) < 4.5) return true; return false; }
 inline void give(const void* c, double x, double z, double px, double pz) { auto& v = GIVEN[c]; for (Given& g : v) if (std::hypot(g.x - x, g.z - z) <= .05) { g.px = px; g.pz = pz; return; } v.push_back({x, z, px, pz}); }
 template <class C, class InBlock> Place settle(const C& c, const Carriageways& K, InBlock inBlock, double x, double z, const Size& S, bool awayFromCorners) {
   std::lock_guard<std::mutex> lock(GIVEN_MU); auto nrs = K.near(x, z); if (nrs.empty()) return {x, z, 0, false}; const CwNear* n0 = &nrs[0]; for (const auto& n : nrs) if (n.d - n.s->half < n0->d - n0->s->half) n0 = &n;
-  const CwSeg& s = *n0->s; const double L = std::hypot(s.bx - s.ax, s.bz - s.az); if (L < .1) return {x, z, 0, false}; const double ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L, t = (x - s.ax) * ux + (z - s.az) * uz; double side = (x - s.ax) * -uz + (z - s.az) * ux; const double far = awayFromCorners ? SLIDE_FAR_SF : SLIDE_FAR, wall = awayFromCorners ? WALL_GAP_SF : WALL_GAP; Place first{x, z, 0, false};
+  const CwSeg& s = *n0->s; const double L = std::hypot(s.bx - s.ax, s.bz - s.az); if (L < .1) return {x, z, 0, false}; const double ux = (s.bx - s.ax) / L, uz = (s.bz - s.az) / L, t = (x - s.ax) * ux + (z - s.az) * uz; double side = (x - s.ax) * -uz + (z - s.az) * ux; const double far = awayFromCorners ? SLIDE_FAR_ROUND : SLIDE_FAR, wall = awayFromCorners ? WALL_GAP_ROUND : WALL_GAP; Place first{x, z, 0, false};
   for (int turn = 0; turn < (awayFromCorners ? 2 : 1); turn++) { const double sg = (side < 0 ? -1 : 1) * (turn ? -1 : 1), off = std::max(std::fabs(side), s.half + KERB_GAP + S.back);
   const double nx = -uz * sg, nz = ux * sg, yaw = std::atan2(nx, nz);   // away from the road
   const auto free = [&](double px, double pz) {

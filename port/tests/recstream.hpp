@@ -4,6 +4,7 @@
 #include <functional>
 #include <set>
 #include "rec.hpp"
+#include "old_words.hpp"
 
 namespace geo {
 
@@ -17,7 +18,7 @@ inline void recEach(const std::string& path, const std::set<std::string>& keys, 
     const size_t e = line.find('"', i + 5);
     const std::string k = line.substr(i + 5, e - i - 5);
     if (!keys.count(k)) continue;
-    fn(k, Json::parse(line));
+    fn(k, Json::parse(oldWords(line)));
   }
 }
 

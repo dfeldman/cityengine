@@ -463,7 +463,7 @@ inline void member(MeshBuilder& out, double x, const std::vector<V2>& pts, doubl
 
 // models.ts:794 — THE SIDEWALK BENCH (SF's cast-iron and hardwood)
 inline void bench(MeshBuilder& out) {
-  if (fine::mark(out, fine::SF_BENCH)) return;   // (port) furniture_fine.hpp
+  if (fine::mark(out, fine::DOWNTOWN_BENCH)) return;   // (port) furniture_fine.hpp
   const Rgb iron = {0.065, 0.07, 0.075};
   const std::vector<Rgb> woods = {{0.44, 0.37, 0.29}, {0.41, 0.34, 0.27}, {0.46, 0.39, 0.31}, {0.42, 0.36, 0.29}, {0.45, 0.37, 0.28}};
   const double L = 0.9, SLAT = 0.024;
@@ -506,7 +506,7 @@ inline void bench(MeshBuilder& out) {
   box(out, 0, 0.16, -0.17, 0.8, 0.014, 0.014, iron, FIXED);
 }
 
-inline const Rgb PARIS_GREEN = {0.16, 0.27, 0.21};  // models.ts:871
+inline const Rgb BOULEVARD_GREEN = {0.16, 0.27, 0.21};  // models.ts:871
 
 // models.ts:879 — A Métro entrance in Hector Guimard's cast iron
 // canopy (port): the open glass roof on iron posts of Abbesses and the place Sainte-Opportune (Guimard's édicule, type A): the same railing, no lamps, a hipped glass roof with its
@@ -620,7 +620,7 @@ inline void guimardEntrance(MeshBuilder& out) { guimardRailing(out, true); }
 inline void guimardOpenEdicule(MeshBuilder& out) { guimardRailing(out, false); guimardCanopy(out); }
 
 // models.ts:957
-inline void parisEntrance(MeshBuilder& out) {
+inline void boulevardEntrance(MeshBuilder& out) {
   const Rgb iron = {0.2, 0.3, 0.26}, stone = {0.8, 0.74, 0.64};
   box(out, 0, 0.17, 0, 0.75, 0.01, 2.0, {0.05, 0.05, 0.06}, FIXED);
   for (double s : {-1.0, 1.0}) {
@@ -673,7 +673,7 @@ inline void drinkingTap(MeshBuilder& out) {
 // models.ts:1017 — A Morris column
 inline void morrisColumn(MeshBuilder& out) {
   if (fine::mark(out, fine::MORRIS)) return;   // (port)
-  const Rgb g = PARIS_GREEN;
+  const Rgb g = BOULEVARD_GREEN;
   prism(out, 0, 0, 0, 0.3, 0.72, 12, g);
   prism(out, 0, 0, 0.3, 2.7, 0.6, 12, {0.92, 0.9, 0.84});
   prism(out, 0, 0, 2.7, 2.85, 0.7, 12, g);
@@ -681,7 +681,7 @@ inline void morrisColumn(MeshBuilder& out) {
   prism(out, 0, 0, 3.4, 3.7, 0.12, 8, g, FIXED, 0);
 }
 // models.ts:1032 — One panel of Paris's low kerb barrier
-inline void parisBarrier(MeshBuilder& out) {
+inline void boulevardBarrier(MeshBuilder& out) {
   const Rgb iron = {0.08, 0.1, 0.09};
   const double L = 0.625, H = 0.9;
   for (double z : {-L, L}) box(out, 0, H / 2, z, 0.025, H / 2, 0.025, iron, FIXED);
@@ -725,7 +725,7 @@ inline void metroTotem(MeshBuilder& out) {
   }
 }
 // models.ts:1090 — A Paris news kiosque, after Davioud's
-inline void parisNewsstand(MeshBuilder& out) {
+inline void boulevardNewsstand(MeshBuilder& out) {
   if (fine::mark(out, fine::NEWSSTAND)) return;   // (port)
   const Rgb g = {0.1, 0.25, 0.18}, dark = {0.05, 0.14, 0.1};
   const double R = 1.2;
@@ -776,9 +776,9 @@ inline void parisNewsstand(MeshBuilder& out) {
   prism(out, 0, 0, 3.35, 3.62, 0.05, 6, {0.72, 0.6, 0.3}, FIXED, 0.015);
 }
 // models.ts:1152
-inline void parisKiosk(MeshBuilder& out) {
+inline void boulevardKiosk(MeshBuilder& out) {
   if (fine::mark(out, fine::NEWSSTAND)) return;   // (port)
-  const Rgb g = PARIS_GREEN;
+  const Rgb g = BOULEVARD_GREEN;
   prism(out, 0, 0, 0, 2.3, 1.2, 8, g);
   const std::array<Rgb, 4> pc = {{{0.85, 0.3, 0.25}, {0.95, 0.85, 0.4}, {0.3, 0.5, 0.75}, {0.9, 0.9, 0.88}}};
   for (int i = 0; i < 8; i++) {
@@ -790,8 +790,8 @@ inline void parisKiosk(MeshBuilder& out) {
   prism(out, 0, 0, 3.2, 3.5, 0.1, 6, g, FIXED, 0);
 }
 // models.ts:1166
-inline void sfStand(MeshBuilder& out) { fine::mark(out, fine::SF_STAND); }   // (port: geo/kiosk_spots.hpp)
-inline void sfColumn(MeshBuilder& out) { fine::mark(out, fine::SF_COLUMN); }
+inline void roundStand(MeshBuilder& out) { fine::mark(out, fine::ROUND_STAND); }   // (port: geo/kiosk_spots.hpp)
+inline void roundColumn(MeshBuilder& out) { fine::mark(out, fine::ROUND_COLUMN); }
 inline void kiosk(MeshBuilder& out) {
   if (fine::mark(out, fine::HUT)) return;   // (port)
   box(out, 0, 1.2, 0, 1.2, 1.2, 0.9, {0.55, 0.57, 0.6}, FIXED);
@@ -1000,7 +1000,7 @@ inline void signalHead(MeshBuilder& out, double x, double y, double z, const Rgb
 }  // namespace md
 
 // models.ts:1443 — A Paris signal
-inline void trafficLightParis(MeshBuilder& out) {
+inline void trafficLightBoulevard(MeshBuilder& out) {
   const Rgb green = {0.13, 0.2, 0.17};
   prism(out, 0, 0, 0, 0.12, 0.13, 8, green);
   prism(out, 0, 0, 0.12, 3.1, 0.055, 8, green, FIXED, 0.05);
@@ -1029,21 +1029,21 @@ inline void trafficLightMastBuild(MeshBuilder& out, double reach) {
 // ---- Model objects (the TS functions as placeModel's memo keys: one stable object per function) ----
 #define GEO_MODEL(NAME, BUILD) inline const Model NAME##M{#NAME, [](MeshBuilder& o) { BUILD(o); }, false, {}}
 GEO_MODEL(trafficLight, trafficLight);
-GEO_MODEL(parisBarrier, parisBarrier);
+GEO_MODEL(boulevardBarrier, boulevardBarrier);
 GEO_MODEL(bench, bench);
 GEO_MODEL(metroTotem, metroTotem);
-GEO_MODEL(parisNewsstand, parisNewsstand);
-GEO_MODEL(parisKiosk, parisKiosk);
+GEO_MODEL(boulevardNewsstand, boulevardNewsstand);
+GEO_MODEL(boulevardKiosk, boulevardKiosk);
 GEO_MODEL(kiosk, kiosk);
 GEO_MODEL(guimardEntrance, guimardEntrance);
 GEO_MODEL(guimardOpenEdicule, guimardOpenEdicule);
-GEO_MODEL(parisEntrance, parisEntrance);
+GEO_MODEL(boulevardEntrance, boulevardEntrance);
 GEO_MODEL(nycSubwayEntrance, nycSubwayEntrance);
 GEO_MODEL(ctaEntrance, ctaEntrance);
 GEO_MODEL(genericEntrance, genericEntrance);
 GEO_MODEL(drinkingTap, drinkingTap);
 GEO_MODEL(morrisColumn, morrisColumn);
-GEO_MODEL(trafficLightParis, trafficLightParis);
+GEO_MODEL(trafficLightBoulevard, trafficLightBoulevard);
 #undef GEO_MODEL
 // LAMP_LIGHTS.set(lampPost, [{ at: [0, 4.3, 0.58] }]) ; LAMP_LIGHTS.set(wallLamp, [{ at: [0, -0.34, 0.9] }])   (models.ts:701)
 inline const Model lampPostM{"lampPost", [](MeshBuilder& o) { lampPost(o); }, true, {ModelLight{{0, 4.3, 0.58}, std::nullopt, std::nullopt}}};

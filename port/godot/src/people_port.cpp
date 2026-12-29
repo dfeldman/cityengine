@@ -39,11 +39,11 @@ TUNE(double, LOG_S, 5); TUNE(double, COURTS_NEAR, 160); TUNE(double, LAG_S, 0.4)
 }  // namespace
 
 // ================================================================ worker side
-struct PeopleBuilder::Impl { const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false; std::string region; std::unique_ptr<bl::Beaches> shore; };
+struct PeopleBuilder::Impl { const geo::CityData* cd = nullptr; geo::City* city = nullptr; bool on = true, debug = false; std::unique_ptr<bl::Beaches> shore; };
 PeopleBuilder::PeopleBuilder() {}
 PeopleBuilder::~PeopleBuilder() {}
 void PeopleBuilder::init(const geo::CityData& cd, geo::City& city) {
-  I.reset(new Impl()); Impl& m = *I; m.cd = &cd; m.city = &city; m.on = !envOn("GP_NOPEOPLE") && !envOn("GP_NOEXTRAS"); m.debug = envOn("GP_PEOPLEDEBUG"); m.region = cd.profile->id;
+  I.reset(new Impl()); Impl& m = *I; m.cd = &cd; m.city = &city; m.on = !envOn("GP_NOPEOPLE") && !envOn("GP_NOEXTRAS"); m.debug = envOn("GP_PEOPLEDEBUG");
   if (!m.on || !gq::cfg().beachCrowd) return;
   m.shore = bl::beachesOf(geo::beachsurf::indexShore(cd.index), cd.proj ? cd.profile->places<geo::places::CalmBeaches>() : geo::places::CalmBeaches{}, [&](double la, double lo) { return cd.proj->toLocal({la, lo}); });   // game.ts:996 beachShore.length
 }

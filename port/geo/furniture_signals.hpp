@@ -1,5 +1,5 @@
 // furniture_signals.hpp — PORT-ONLY: the traffic lights as the rider meets them at a stop line, drawn as street furniture (furniture_fine.hpp has the tools), and the brushed steel bollard.
-// Where the lit lenses hang is signal_heads.hpp / sf_furniture.hpp's (sgf), in the frame AFTER its mirrorX: the road is towards -x, the walkers' head at +x looking to +x. The sizes here are those;
+// Where the lit lenses hang is signal_heads.hpp / downtown_furniture.hpp's (sgf), in the frame AFTER its mirrorX: the road is towards -x, the walkers' head at +x looking to +x. The sizes here are those;
 // change one, change both. The lamps that are on are godot/src/lamps_port.h's, 6 mm before the glass.
 #pragma once
 #include "furniture_fine.hpp"
@@ -35,7 +35,7 @@ inline void signalLights(Piece& m, P3 o, const SigSize& h, Mat c, bool plate) {
 /** two straps from the pole to the back of a head */
 inline void signalStraps(Piece& m, P3 o, const SigSize& h, double r, Mat q) { for (double s : {-1.0, 1.0}) { const double y = o.y + s * (1.5 * h.dy + .018); m.bar({{0, y, 0}, {0, y, o.z}, {0, y - s * .03, o.z}}, {1, 0, 0}, r * 1.1, .010, q, 1); m.lathe({0, y - .016, 0}, {0, 1, 0}, {{0, r + .008}, {.032, r + .008}}, m.near() ? 16 : 6, q, true); bolt(m, {0, y + (s > 0 ? .005 : -.005), o.z}, {0, s, 0}, .008, q); if (m.near()) m.block({-(r + .018), y, 0}, .014, .014, .008, .003, q); } }
 /** Paris: the slim dark post at the stop line, a cast foot, the head at 2.6, the small one at a rider's eye, the two round lights of the walkers with the call box for the blind under it */
-inline void signalParis(Piece& m) {
+inline void signalBoulevard(Piece& m) {
   const Mat g = m.look(IRON, .055, .085, .075), b = m.look(PLASTIC, .030, .036, .034), in = m.look(PLASTIC, .012, .012, .013), st = m.look(STEEL, .5, .51, .52), y = m.look(PAINTED, .82, .60, .04), w = m.look(PAINTED, .84, .84, .82); const bool n = m.near();
   m.turned({0, 0, 0}, {{0, .135}, {.012, .135}, {.020, .128}, {.026, .105}, {.050, .098}, {.300, .086}, {.345, .078}, {.365, .084}, {.385, .084}, {.405, .070}, {.425, .049}, {3.03, .043}, {3.04, .052}, {3.07, .054}, {3.085, .046}, {3.115, .030}, {3.13, .012}, {3.135, 0}}, n ? 22 : 7, g); if (n) { for (int k = 0; k < 4; k++) { const double a = M_PI / 2 * k + .78; bolt(m, {std::sin(a) * .118, .018, std::cos(a) * .118}, {0, 1, 0}, .009, st); } m.block({0, .19, -.090}, {1, 0, 0}, {0, 1, 0}, .040, .080, .006, .004, g); bolt(m, {0, .245, -.096}, {0, 0, -1}, .005, st); }
   const P3 A{0, 2.6, .17}, B{0, 1.55, .125}; signalLights(m, A, SIG_FR, b, false); signalStraps(m, A, SIG_FR, .045, g); signalLights(m, B, SIG_EYE, b, false); signalStraps(m, B, SIG_EYE, .046, g);

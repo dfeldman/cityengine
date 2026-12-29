@@ -984,7 +984,7 @@ inline double reachOf(const CritterSpec& s) { return s.habits.range + s.habits.f
 class Critters {
  public:
   /** `dense`: every square has a group (?critters=1, for looking at them). `City` is birds.hpp's: its treesNear is the bake's trees (x, z, height) */
-  Critters(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), colonies_(wildlife.cats), dense_(dense) {
+  Critters(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), wildlife_(region), colonies_(wildlife.cats), dense_(dense) {
     Projection proj(origin);
     for (size_t i = 0; i < colonies_.size(); i++) {
       const Colony& c = colonies_[i];
@@ -1032,14 +1032,14 @@ class Critters {
  private:
   struct Cell { int cx, cz; std::vector<Group> groups; };
   struct Col { double x, z; size_t idx; };
-  City city_; std::string region_; bool dense_;
+  City city_; std::string wildlife_; bool dense_;
   std::vector<Col> cols_; std::vector<std::pair<size_t, std::vector<Group>>> colGroups_;
   std::vector<Cell> cells_; std::vector<std::pair<int, int>> pending_;
   Drawer drawer_; std::vector<Group*> live_;
   double clock_ = 0, speed_ = 0, lastX_ = 0, lastZ_ = 0; bool haveLast_ = false;
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
   std::vector<Colony> colonies_;
-  bool riverTown() const { return region_ == "river-town"; }
+  bool riverTown() const { return wildlife_ == "river-town"; }
 
   // critters.ts:175 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them)
   void decide(double atx, double atz) {

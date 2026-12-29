@@ -1,6 +1,6 @@
-// sf_furniture.hpp — src/render/sf/street-lights.ts (SF's street lights) and src/render/signal-models.ts (+ signalLamps of render/lamps.ts), complete.
+// downtown_furniture.hpp — src/render/sf/street-lights.ts (SF's street lights) and src/render/signal-models.ts (+ signalLamps of render/lamps.ts), complete.
 // Line-by-line ports, tagged `// file.ts:N`. Builders are `void f(MeshBuilder&)`; the ones city.ts hands to placeModel bare are `inline const Model <name>M`
-// (LAMP_LIGHTS carried); sfMast(reach) is a memoised Model; signalFor returns the stable Model of the chosen post/mast/paris model.
+// (LAMP_LIGHTS carried); downtownMast(reach) is a memoised Model; signalFor returns the stable Model of the chosen post/mast/paris model.
 // Golden: golden/us-furniture.ts, test tests/us_furniture_test.cpp.
 #pragma once
 #include "tune.hpp"
@@ -99,7 +99,7 @@ inline void cobraHeadArm(MeshBuilder& out) {
 }
 
 // street-lights.ts:126
-inline void sfConcreteLight(MeshBuilder& out) {
+inline void downtownConcreteLight(MeshBuilder& out) {
   using namespace sfl;
   const double H = 8.9;
   { LatheOpts lo; lo.capTop = true; lathe(out, 0, 0, {{0.215, 0}, {0.2, 0.3}, {0.17, 0.5}, {0.074, H}}, 8, CONCRETE, FIXED, lo); }
@@ -110,10 +110,10 @@ inline void sfConcreteLight(MeshBuilder& out) {
   cobraHead(out, end[0] + 0.07, end[1] + 0.01, 0, 1);
 }
 // street-lights.ts:136
-inline const V3 SF_CONCRETE_LIGHT = {-0.07 - 2.4 - 0.07 - sfl::HEAD_LEN * 0.5, 8.9 - 0.42 + 0.5 + 0.01 - sfl::HEAD_DROP - sfl::HEAD_T / 2 - 0.003, 0};
+inline const V3 DOWNTOWN_CONCRETE_LIGHT = {-0.07 - 2.4 - 0.07 - sfl::HEAD_LEN * 0.5, 8.9 - 0.42 + 0.5 + 0.01 - sfl::HEAD_DROP - sfl::HEAD_T / 2 - 0.003, 0};
 
 // street-lights.ts:140
-inline void sfSteelLight(MeshBuilder& out) {
+inline void downtownSteelLight(MeshBuilder& out) {
   using namespace sfl;
   const double H = 10.5;
   { LatheOpts lo; lo.phase = M_PI / 8; lo.hard = true;
@@ -127,7 +127,7 @@ inline void sfSteelLight(MeshBuilder& out) {
   cobraHead(out, end[0] + 0.08, end[1] + 0.012, 0, 1.2);
 }
 // street-lights.ts:152
-inline const V3 SF_STEEL_LIGHT = {-0.06 - 3.0 - 0.08 - sfl::HEAD_LEN * 1.2 * 0.5, 10.5 - 0.9 + 0.75 + 0.012 - (sfl::HEAD_DROP + sfl::HEAD_T / 2) * 1.2 - 0.004, 0};
+inline const V3 DOWNTOWN_STEEL_LIGHT = {-0.06 - 3.0 - 0.08 - sfl::HEAD_LEN * 1.2 * 0.5, 10.5 - 0.9 + 0.75 + 0.012 - (sfl::HEAD_DROP + sfl::HEAD_T / 2) * 1.2 - 0.004, 0};
 
 // street-lights.ts:165-170
 namespace sfl {
@@ -176,26 +176,26 @@ inline void dragonLamp(MeshBuilder& out) {
 
 // Model objects (the functions as placeModel's memo keys), LAMP_LIGHTS.set(...) carried
 inline const Model cobraHeadArmM{"cobraHeadArm", [](MeshBuilder& o) { cobraHeadArm(o); }, false, {}};
-inline const Model sfConcreteLightM{"sfConcreteLight", [](MeshBuilder& o) { sfConcreteLight(o); }, true, {ModelLight{SF_CONCRETE_LIGHT, std::nullopt, std::nullopt}}};
-inline const Model sfSteelLightM{"sfSteelLight", [](MeshBuilder& o) { sfSteelLight(o); }, true, {ModelLight{SF_STEEL_LIGHT, std::nullopt, std::nullopt}}};
+inline const Model downtownConcreteLightM{"sfConcreteLight", [](MeshBuilder& o) { downtownConcreteLight(o); }, true, {ModelLight{DOWNTOWN_CONCRETE_LIGHT, std::nullopt, std::nullopt}}};
+inline const Model downtownSteelLightM{"sfSteelLight", [](MeshBuilder& o) { downtownSteelLight(o); }, true, {ModelLight{DOWNTOWN_STEEL_LIGHT, std::nullopt, std::nullopt}}};
 inline const Model dragonLampM{"dragonLamp", [](MeshBuilder& o) { dragonLamp(o); }, true, {ModelLight{{0, sfl::DRAGON_POLE_H + 0.5, 0}, 6.0, std::nullopt}}};
 
 // ============================== signal-models.ts ==============================
 // signal-models.ts:25-61 tunables
 TUNE(double, LENS_DY, 0.29); TUNE(double, LENS_R, 0.1); TUNE(double, LENS_Z, 0.121);
 TUNE(double, VISOR_DEPTH, 0.2); TUNE(double, VISOR_WRAP, 0.75);
-TUNE(double, SF_MAST_MIN_HALF, 5.5);
-inline const Rgb SF_POLE = {0.3, 0.31, 0.32};
-inline const Rgb SF_HEAD = {0.07, 0.075, 0.08};
-inline const Rgb SF_BACKPLATE = {0.05, 0.05, 0.055};
-inline const std::optional<Rgb> SF_BORDER = Rgb{0.85, 0.72, 0.18};
-TUNE(double, SF_POST_HEIGHT, 3.7); TUNE(double, SF_POST_HEAD_Y, 3.15); TUNE(double, SF_MAST_POLE_HEAD_Y, 3.3);
+TUNE(double, DOWNTOWN_MAST_MIN_HALF, 5.5);
+inline const Rgb DOWNTOWN_POLE = {0.3, 0.31, 0.32};
+inline const Rgb DOWNTOWN_HEAD = {0.07, 0.075, 0.08};
+inline const Rgb DOWNTOWN_BACKPLATE = {0.05, 0.05, 0.055};
+inline const std::optional<Rgb> DOWNTOWN_BORDER = Rgb{0.85, 0.72, 0.18};
+TUNE(double, DOWNTOWN_POST_HEIGHT, 3.7); TUNE(double, DOWNTOWN_POST_HEAD_Y, 3.15); TUNE(double, DOWNTOWN_MAST_POLE_HEAD_Y, 3.3);
 TUNE(double, US_PED_Y, 2.55); TUNE(double, US_PED_HALF, 0.2);
-inline const Rgb PARIS_POST = {0.15, 0.17, 0.16};
-inline const Rgb PARIS_HEAD = {0.06, 0.065, 0.07};
-TUNE(double, PARIS_HEAD_Y, 2.6); TUNE(double, PARIS_HEAD_SCALE, 0.8);
-inline const V3 PARIS_REPEATER = {0.14, 1.55, 0.05};
-TUNE(double, PARIS_REPEATER_SCALE, 0.35);
+inline const Rgb BOULEVARD_POST = {0.15, 0.17, 0.16};
+inline const Rgb BOULEVARD_HEAD = {0.06, 0.065, 0.07};
+TUNE(double, BOULEVARD_HEAD_Y, 2.6); TUNE(double, BOULEVARD_HEAD_SCALE, 0.8);
+inline const V3 BOULEVARD_REPEATER = {0.14, 1.55, 0.05};
+TUNE(double, BOULEVARD_REPEATER_SCALE, 0.35);
 TUNE(double, FR_PED_Y, 2.0); TUNE(double, FR_PED_DY, 0.13); TUNE(double, FR_PED_R, 0.085);
 
 // signal-models.ts:~87 — A lamp set, in the model's frame (kind 'traffic' | 'ped'; look "us" | "fr" | "" for undefined)
@@ -308,51 +308,51 @@ inline std::vector<double> mastHeads(double arm) { return arm > 5 ? std::vector<
 }  // namespace sgm
 
 // signal-models.ts:187 — SF corner post
-inline void sfPost(MeshBuilder& out) {
+inline void downtownPost(MeshBuilder& out) {
   using namespace sgm;
-  prism(out, 0, 0, 0, 0.2, 0.16, 8, SF_POLE);
-  prism(out, 0, 0, 0.2, SF_POST_HEIGHT, 0.075, 8, SF_POLE, FIXED, 0.065);
-  box(out, 0, SF_POST_HEAD_Y, 0.1, 0.03, 0.05, 0.06, SF_POLE, FIXED);
-  vehicleHead(out, 0, SF_POST_HEAD_Y, 0.2, SF_HEAD, 1);
+  prism(out, 0, 0, 0, 0.2, 0.16, 8, DOWNTOWN_POLE);
+  prism(out, 0, 0, 0.2, DOWNTOWN_POST_HEIGHT, 0.075, 8, DOWNTOWN_POLE, FIXED, 0.065);
+  box(out, 0, DOWNTOWN_POST_HEAD_Y, 0.1, 0.03, 0.05, 0.06, DOWNTOWN_POLE, FIXED);
+  vehicleHead(out, 0, DOWNTOWN_POST_HEAD_Y, 0.2, DOWNTOWN_HEAD, 1);
   Turned t(out, -0.18, US_PED_Y, 0, ACROSS);
-  usPedHead(t, SF_HEAD);
+  usPedHead(t, DOWNTOWN_HEAD);
 }
 // signal-models.ts:197 — SF mast arm (the closure body)
-inline void sfMastBuild(MeshBuilder& out, double reach) {
+inline void downtownMastBuild(MeshBuilder& out, double reach) {
   using namespace sgm;
-  prism(out, 0, 0, 0, 0.25, 0.22, 8, SF_POLE);
-  prism(out, 0, 0, 0.25, 6.2, 0.13, 8, SF_POLE, FIXED, 0.1);
+  prism(out, 0, 0, 0, 0.25, 0.22, 8, DOWNTOWN_POLE);
+  prism(out, 0, 0, 0.25, 6.2, 0.13, 8, DOWNTOWN_POLE, FIXED, 0.1);
   const double arm = jsMax(2, reach);
-  box(out, -arm / 2, 5.9, 0, arm / 2, 0.07, 0.07, SF_POLE, FIXED);
-  box(out, -0.7, 5.5, 0, 0.7, 0.03, 0.03, SF_POLE, FIXED);
+  box(out, -arm / 2, 5.9, 0, arm / 2, 0.07, 0.07, DOWNTOWN_POLE, FIXED);
+  box(out, -0.7, 5.5, 0, 0.7, 0.03, 0.03, DOWNTOWN_POLE, FIXED);
   for (double hx : mastHeads(arm)) {
-    box(out, -hx, 5.72, 0, 0.02, 0.12, 0.02, SF_POLE, FIXED);
-    vehicleHead(out, -hx, 5.12, 0.02, SF_HEAD, 1, SF_BACKPLATE, SF_BORDER);
+    box(out, -hx, 5.72, 0, 0.02, 0.12, 0.02, DOWNTOWN_POLE, FIXED);
+    vehicleHead(out, -hx, 5.12, 0.02, DOWNTOWN_HEAD, 1, DOWNTOWN_BACKPLATE, DOWNTOWN_BORDER);
   }
-  box(out, 0, SF_MAST_POLE_HEAD_Y, 0.12, 0.03, 0.05, 0.06, SF_POLE, FIXED);
-  vehicleHead(out, 0, SF_MAST_POLE_HEAD_Y, 0.25, SF_HEAD, 1);
+  box(out, 0, DOWNTOWN_MAST_POLE_HEAD_Y, 0.12, 0.03, 0.05, 0.06, DOWNTOWN_POLE, FIXED);
+  vehicleHead(out, 0, DOWNTOWN_MAST_POLE_HEAD_Y, 0.25, DOWNTOWN_HEAD, 1);
   Turned t(out, -0.24, US_PED_Y, 0, ACROSS);
-  usPedHead(t, SF_HEAD);
+  usPedHead(t, DOWNTOWN_HEAD);
 }
-// signal-models.ts:195 — sfMast(reach) returns a model (TS: a fresh closure each call; here ONE stable Model per reach)
-inline const Model& sfMast(double reach) {
-  return memoModel("sfMast|" + jsNumberToString(reach), [&] { return Model{"sfMast", [reach](MeshBuilder& o) { sfMastBuild(o, reach); }, false, {}}; });
+// signal-models.ts:195 — downtownMast(reach) returns a model (TS: a fresh closure each call; here ONE stable Model per reach)
+inline const Model& downtownMast(double reach) {
+  return memoModel("sfMast|" + jsNumberToString(reach), [&] { return Model{"sfMast", [reach](MeshBuilder& o) { downtownMastBuild(o, reach); }, false, {}}; });
 }
 // signal-models.ts:219 — Paris
-inline void parisSignal(MeshBuilder& out) {
+inline void boulevardSignal(MeshBuilder& out) {
   using namespace sgm;
-  prism(out, 0, 0, 0, 0.12, 0.13, 8, PARIS_POST);
-  prism(out, 0, 0, 0.12, 3.1, 0.055, 8, PARIS_POST, FIXED, 0.05);
-  box(out, 0, 3.12, 0, 0.07, 0.02, 0.07, PARIS_POST, FIXED);
-  vehicleHead(out, 0, PARIS_HEAD_Y, 0.1, PARIS_HEAD, PARIS_HEAD_SCALE);
-  const double rx = PARIS_REPEATER[0], ry = PARIS_REPEATER[1], rz = PARIS_REPEATER[2];
-  vehicleHead(out, rx, ry, rz, PARIS_HEAD, PARIS_REPEATER_SCALE);
-  box(out, -0.07, FR_PED_Y, 0, 0.02, 0.04, 0.03, PARIS_POST, FIXED);
+  prism(out, 0, 0, 0, 0.12, 0.13, 8, BOULEVARD_POST);
+  prism(out, 0, 0, 0.12, 3.1, 0.055, 8, BOULEVARD_POST, FIXED, 0.05);
+  box(out, 0, 3.12, 0, 0.07, 0.02, 0.07, BOULEVARD_POST, FIXED);
+  vehicleHead(out, 0, BOULEVARD_HEAD_Y, 0.1, BOULEVARD_HEAD, BOULEVARD_HEAD_SCALE);
+  const double rx = BOULEVARD_REPEATER[0], ry = BOULEVARD_REPEATER[1], rz = BOULEVARD_REPEATER[2];
+  vehicleHead(out, rx, ry, rz, BOULEVARD_HEAD, BOULEVARD_REPEATER_SCALE);
+  box(out, -0.07, FR_PED_Y, 0, 0.02, 0.04, 0.03, BOULEVARD_POST, FIXED);
   Turned t(out, -0.16, FR_PED_Y, 0, ACROSS);
-  frPedHead(t, PARIS_HEAD);
+  frPedHead(t, BOULEVARD_HEAD);
 }
-inline const Model sfPostM{"sfPost", [](MeshBuilder& o) { sfPost(o); }, false, {}};
-inline const Model parisSignalM{"parisSignal", [](MeshBuilder& o) { parisSignal(o); }, false, {}};
+inline const Model downtownPostM{"sfPost", [](MeshBuilder& o) { downtownPost(o); }, false, {}};
+inline const Model boulevardSignalM{"parisSignal", [](MeshBuilder& o) { boulevardSignal(o); }, false, {}};
 
 // ---- PORT-ONLY: the well modelled ones (signal_heads.hpp)
 namespace sgf {
@@ -365,7 +365,7 @@ inline double armY(double arm, double x) { return ARM_Y + ARM_RISE * (1 - std::p
 inline const double US_HEAD_Z = 0.23, US_ARM_Z = 0.2, US_PED_X = -0.36, FR_HEAD_Z = 0.17, FR_EYE_Z = 0.125, FR_PED_X = -0.2;
 template <class Q> inline void qboxDark(Q& o, double x, double y, double z, double hx, double hy) { face(o, V3{x - hx, y - hy, z}, V3{x + hx, y - hy, z}, V3{x + hx, y + hy, z}, V3{x - hx, y + hy, z}, V3{0, 0, 1}, INSIDE); }
 template <class Q> inline void usWalk(Q& o) {   // the 16-inch countdown head, facing +z
-  const double h = SF_PED; block(o, 0, -h, h, 0, h, 0.085, 0.03, BLACK); for (int s = -1; s <= 1; s += 2) qboxDark(o, s * h * 0.47, 0, 0.0865, h * 0.44, h * 0.82);
+  const double h = DOWNTOWN_PED; block(o, 0, -h, h, 0, h, 0.085, 0.03, BLACK); for (int s = -1; s <= 1; s += 2) qboxDark(o, s * h * 0.47, 0, 0.0865, h * 0.44, h * 0.82);
   auto lid = [&](const V3& a, const V3& b, double da, double db, const V3& n) { const V3 c{b[0], b[1], b[2] + db}, d{a[0], a[1], a[2] + da}; face(o, a, b, c, d, n, BLACK); face(o, a, b, c, d, V3{-n[0], -n[1], -n[2]}, INSIDE); };
   const double e = h * 0.95, z = 0.08; lid({-e, e, z}, {e, e, z}, 0.17, 0.17, {0, 1, 0}); lid({-e, e, z}, {-e, -e * 0.7, z}, 0.17, 0.05, {-1, 0, 0}); lid({e, e, z}, {e, -e * 0.7, z}, 0.17, 0.05, {1, 0, 0});
 }
@@ -374,10 +374,10 @@ inline void pole(MeshBuilder& o, double r, double r1, double top, const Rgb& c, 
 }
 inline void rod(MeshBuilder& o, const V3& a, const V3& b, double r, const Rgb& c) { tube(o, {a, b}, {r, r}, 6, c, FIXED); }
 inline void usSide(MeshBuilder& o, double poleR, const Rgb& housing) {   // what hangs on either SF pole: the side head, the pedestrian head, the button
-  const double y = SF_HEAD_POST_Y, d = US12.dy * 1.5; head(o, 0, y, US_HEAD_Z, US12, housing, false);
+  const double y = DOWNTOWN_HEAD_POST_Y, d = US12.dy * 1.5; head(o, 0, y, US_HEAD_Z, US12, housing, false);
   for (double s : {-1.0, 1.0}) { rod(o, {0, y + s * (d + 0.045), 0}, {0, y + s * (d + 0.045), US_HEAD_Z}, 0.022, STEEL); rod(o, {0, y + s * (d + 0.05), US_HEAD_Z}, {0, y + s * (d - 0.02), US_HEAD_Z}, 0.03, STEEL); block(o, 0, y + s * (d + 0.045) - 0.03, y + s * (d + 0.045) + 0.03, 0, poleR + 0.018, poleR + 0.018, poleR * 0.5, STEEL_DARK); }
-  Turned t(o, US_PED_X, SF_PED_AT, 0, ACROSS); usWalk(t); for (double s : {-1.0, 1.0}) rod(o, {0, SF_PED_AT + s * 0.15, 0}, {US_PED_X + 0.05, SF_PED_AT + s * 0.15, 0}, 0.018, STEEL);
-  Turned b(o, -poleR, SF_BUTTON_Y, 0, ACROSS); block(b, 0, -0.07, 0.07, 0.02, 0.05, 0.03, 0.012, YELLOW); lens(b, 0, -0.01, 0.052, 0.028, STEEL); block(b, 0, 0.1, 0.33, 0.012, 0.075, 0.004, 0.002, PLATE); block(b, 0, 0.21, 0.3, 0.0175, 0.035, 0.002, 0.001, BLACK);
+  Turned t(o, US_PED_X, DOWNTOWN_PED_AT, 0, ACROSS); usWalk(t); for (double s : {-1.0, 1.0}) rod(o, {0, DOWNTOWN_PED_AT + s * 0.15, 0}, {US_PED_X + 0.05, DOWNTOWN_PED_AT + s * 0.15, 0}, 0.018, STEEL);
+  Turned b(o, -poleR, DOWNTOWN_BUTTON_Y, 0, ACROSS); block(b, 0, -0.07, 0.07, 0.02, 0.05, 0.03, 0.012, YELLOW); lens(b, 0, -0.01, 0.052, 0.028, STEEL); block(b, 0, 0.1, 0.33, 0.012, 0.075, 0.004, 0.002, PLATE); block(b, 0, 0.21, 0.3, 0.0175, 0.035, 0.002, 0.001, BLACK);
 }
 inline void usPost(MeshBuilder& o, const Rgb& housing) { pole(o, 0.055, 0.05, POST_TOP, STEEL, 0.3); usSide(o, 0.055, housing); }
 inline void usMast(MeshBuilder& o, double arm, const Rgb& housing) {
@@ -389,7 +389,7 @@ inline void usMast(MeshBuilder& o, double arm, const Rgb& housing) {
 inline void usArm(MeshBuilder& o, double arm) { std::vector<V3> path{{0, ARM_FOOT, 0}, {-0.12, ARM_FOOT + 0.34, 0}}; std::vector<double> r{0.085, 0.082}; for (int i = 1; i <= 6; i++) { const double x = arm * i / 6; path.push_back({-x, armY(arm, x), 0}); r.push_back(0.078 - 0.04 * i / 6); } tube(o, path, r, 8, STEEL, FIXED); }
 /** the same as marks (furniture_signals.hpp), when somebody collects: the post or the mast, the heads along its arm; the arm itself stays in the street's mesh. arm 0: a post */
 inline bool marks(MeshBuilder& o, double arm, const Rgb& housing) { const fine::Tint t = housing[0] > 0.3 ? fine::Tint{0.86, 0.60, 0.06} : fine::Tint{0.10, 0.105, 0.11}; if (!fine::mark(o, arm > 0 ? fine::SIGNAL_US_MAST : fine::SIGNAL_US, 0, 0, 0, 0, t, t)) return false; if (arm > 0) { for (double x : mastHeads(arm)) fine::mark(o, fine::SIGNAL_HEAD, x, armY(arm, x) - 0.02, 0, 0, t, t); usArm(o, arm); mirrorX(o); } return true; }
-inline void parisLight(MeshBuilder& o) {
+inline void boulevardLight(MeshBuilder& o) {
   pole(o, 0.045, 0.042, FR_TOP, FR_POLE, 0.42); head(o, 0, FR_HEAD, FR_HEAD_Z, FR200, FR_HOUSING, false); head(o, 0, FR_EYE, FR_EYE_Z, FR_SMALL, FR_HOUSING, false);
   for (double s : {-1.0, 1.0}) { const double y = FR_HEAD + s * (FR200.dy * 1.5 + 0.02); block(o, 0, y - 0.02, y + 0.02, 0.07, 0.035, 0.11, 0.012, FR_POLE); const double q = FR_EYE + s * (FR_SMALL.dy * 1.5 + 0.008); block(o, 0, q - 0.01, q + 0.01, 0.06, 0.02, 0.085, 0.006, FR_POLE); }
   Turned t(o, FR_PED_X, FR_PED, 0, ACROSS); for (int i = 0; i < 2; i++) { const double y = i ? -FR_PED_D : FR_PED_D; block(t, 0, y - FR_PED_D + GAP, y + FR_PED_D - GAP, 0, 0.128, 0.075, 0.03, FR_HOUSING); lens(t, 0, y, 0.077, FR_PED_LENS, i ? Rgb{0.018, 0.05, 0.03} : Rgb{0.06, 0.02, 0.018}); hood(t, 0, y, 0.075, FR_PED_LENS * 1.1, 0.13, FR_HOUSING); }
@@ -399,33 +399,33 @@ inline void parisLight(MeshBuilder& o) {
 /** a junction's arms share `walk`, so its lights share a colour */
 inline bool yellowAt(double half, double reach) { return ((int)std::lround((reach - half * 1.1) * 20)) % 3 == 0; }
 }  // namespace sgf
-inline const Model finePostM{"finePost", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::BLACK)) return; sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::YELLOW)) return; sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineParisM{"fineParis", [](MeshBuilder& o) { if (fine::mark(o, fine::SIGNAL_SLIM)) return; sgf::parisLight(o); sgf::mirrorX(o); }, false, {}};
+inline const Model finePostM{"finePost", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::BLACK)) return; sgf::usPost(o, sgf::BLACK); sgf::mirrorX(o); }, false, {}}, finePostYellowM{"finePostYellow", [](MeshBuilder& o) { if (sgf::marks(o, 0, sgf::YELLOW)) return; sgf::usPost(o, sgf::YELLOW); sgf::mirrorX(o); }, false, {}}, fineBoulevardM{"fineParis", [](MeshBuilder& o) { if (fine::mark(o, fine::SIGNAL_SLIM)) return; sgf::boulevardLight(o); sgf::mirrorX(o); }, false, {}};
 
 // signal-models.ts:236 — The signal model for a region's style on an arm, and where its lamps are. null: nullopt.
 struct SignalFor { const Model* model; std::vector<Lamp> lamps; };
 inline std::optional<SignalFor> signalFor(const std::optional<std::string>& style, double half, double reach) {
   using namespace sgm;
   if (fineSignals && style && *style == "mastArm") {
-    using namespace sgf; const bool yellow = yellowAt(half, reach), mast = half >= SF_MAST_MIN_HALF; const double arm = std::round(jsMax(2.5, reach) * 4) / 4; SignalFor r{yellow ? &finePostYellowM : &finePostM, {}};   // (arms by the quarter metre: a few models, not one per street)
+    using namespace sgf; const bool yellow = yellowAt(half, reach), mast = half >= DOWNTOWN_MAST_MIN_HALF; const double arm = std::round(jsMax(2.5, reach) * 4) / 4; SignalFor r{yellow ? &finePostYellowM : &finePostM, {}};   // (arms by the quarter metre: a few models, not one per street)
     if (mast) { r.model = &memoModel(std::string("fineMast|") + (yellow ? "y" : "b") + jsNumberToString(arm), [&] { return Model{"fineMast", [arm, yellow](MeshBuilder& o) { if (sgf::marks(o, arm, yellow ? sgf::YELLOW : sgf::BLACK)) return; usMast(o, arm, yellow ? sgf::YELLOW : sgf::BLACK); mirrorX(o); }, false, {}}; }); for (double x : mastHeads(arm)) r.lamps.push_back(lampsOf(-x, armY(arm, x) - 0.02, US_ARM_Z, US12)); }
-    r.lamps.push_back(lampsOf(0, SF_HEAD_POST_Y, US_HEAD_Z, US12)); Lamp p; p.kind = "ped"; p.look = "us"; p.scale = SF_PED / US_PED_HALF; p.facing = ACROSS; for (double x : {-0.47, -0.47, 0.47}) { const V3 q = turn(US_PED_X, 0, ACROSS, {x * SF_PED, 0, 0.094}); p.at.push_back({q[0], SF_PED_AT, q[2]}); } r.lamps.push_back(p); mirrorX(r.lamps); return r;
+    r.lamps.push_back(lampsOf(0, DOWNTOWN_HEAD_POST_Y, US_HEAD_Z, US12)); Lamp p; p.kind = "ped"; p.look = "us"; p.scale = DOWNTOWN_PED / US_PED_HALF; p.facing = ACROSS; for (double x : {-0.47, -0.47, 0.47}) { const V3 q = turn(US_PED_X, 0, ACROSS, {x * DOWNTOWN_PED, 0, 0.094}); p.at.push_back({q[0], DOWNTOWN_PED_AT, q[2]}); } r.lamps.push_back(p); mirrorX(r.lamps); return r;
   }
   if (fineSignals && style && *style == "fr") {
     using namespace sgf; Lamp p; p.kind = "ped"; p.look = "fr"; p.scale = FR_PED_LENS * 2 / 0.166; p.facing = ACROSS; for (double y : {FR_PED_D, -FR_PED_D}) { const V3 q = turn(FR_PED_X, 0, ACROSS, {0, 0, 0.077 + FR_PED_LENS * DOME + LAMP_OUT}); p.at.push_back({q[0], FR_PED + y, q[2]}); }
-    SignalFor r{&fineParisM, {lampsOf(0, FR_HEAD, FR_HEAD_Z, FR200), lampsOf(0, FR_EYE, FR_EYE_Z, FR_SMALL), p}}; mirrorX(r.lamps); return r;
+    SignalFor r{&fineBoulevardM, {lampsOf(0, FR_HEAD, FR_HEAD_Z, FR200), lampsOf(0, FR_EYE, FR_EYE_Z, FR_SMALL), p}}; mirrorX(r.lamps); return r;
   }
   if (style && *style == "mastArm") {
-    if (half < SF_MAST_MIN_HALF) return SignalFor{&sfPostM, {vehicleLamps(0, SF_POST_HEAD_Y, 0.2, 1), usPedLamps(-0.18, US_PED_Y, 0)}};
+    if (half < DOWNTOWN_MAST_MIN_HALF) return SignalFor{&downtownPostM, {vehicleLamps(0, DOWNTOWN_POST_HEAD_Y, 0.2, 1), usPedLamps(-0.18, US_PED_Y, 0)}};
     const double arm = jsMax(2, reach);
-    SignalFor r{&sfMast(reach), {}};
+    SignalFor r{&downtownMast(reach), {}};
     for (double hx : mastHeads(arm)) r.lamps.push_back(vehicleLamps(-hx, 5.12, 0.02, 1));
-    r.lamps.push_back(vehicleLamps(0, SF_MAST_POLE_HEAD_Y, 0.25, 1));
+    r.lamps.push_back(vehicleLamps(0, DOWNTOWN_MAST_POLE_HEAD_Y, 0.25, 1));
     r.lamps.push_back(usPedLamps(-0.24, US_PED_Y, 0));
     return r;
   }
   if (style && *style == "fr") {
-    const double rx = PARIS_REPEATER[0], ry = PARIS_REPEATER[1], rz = PARIS_REPEATER[2];
-    return SignalFor{&parisSignalM, {vehicleLamps(0, PARIS_HEAD_Y, 0.1, PARIS_HEAD_SCALE), vehicleLamps(rx, ry, rz, PARIS_REPEATER_SCALE), frPedLamps(-0.16, 0)}};
+    const double rx = BOULEVARD_REPEATER[0], ry = BOULEVARD_REPEATER[1], rz = BOULEVARD_REPEATER[2];
+    return SignalFor{&boulevardSignalM, {vehicleLamps(0, BOULEVARD_HEAD_Y, 0.1, BOULEVARD_HEAD_SCALE), vehicleLamps(rx, ry, rz, BOULEVARD_REPEATER_SCALE), frPedLamps(-0.16, 0)}};
   }
   return std::nullopt;
 }

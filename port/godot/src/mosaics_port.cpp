@@ -3,6 +3,7 @@
 #include "mosaics_port.h"
 #include "quality.h"
 #include "../../geo/street_mosaics.hpp"
+#include "places/street_mosaics.hpp"
 
 #include <cstdlib>
 #include <fstream>
@@ -37,7 +38,7 @@ void MosaicsBuilder::init(const geo::CityData& cd, geo::City& city) {
   if (!m.on) return;
   try {
     const geo::Projection pr({cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});  // game.ts:1306 new StreetMosaics(scene, terrain, pkg.origin)
-    m.given = geo::mosaics::givenOf(geo::Json::parse(geo::cityReadFile(cd.root + "/public/landmarks/paris-mosaics.json")), pr);
+    m.given = geo::mosaics::givenOf(cd.profile->places<geo::places::StreetMosaics>().data, pr);
     const geo::Json a = geo::Json::parse(geo::cityReadFile(cd.root + "/port/assets/mosaics/atlas.json"));
     for (const auto& kv : a["uv"].o) m.uv[kv.first] = {kv.second["u0"].n, kv.second["v0"].n, kv.second["u1"].n, kv.second["v1"].n, kv.second["aspect"].n};
   } catch (const std::exception& e) { UtilityFunctions::printerr(String("mosaics: ") + e.what()); m.on = false; }

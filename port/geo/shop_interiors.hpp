@@ -25,18 +25,18 @@ constexpr double ROOM_W = 5.0, ROOM_H = 3.4, ROOM_D = 6.0, ROOM_K = 1.4, MID_D =
 constexpr int LAYER_PX = 512, SHEET_COLS = 8;  // :29
 constexpr double HALL_W = 12, HALL_H = 8.5, HALL_D = 15;  // :54
 
-enum class Region { Paris = 0, Sf = 1 };
+enum class Region { French = 0, American = 1 };
 /** the set of photographed rooms a profile names (shops.rooms.set) */
-inline Region setNamed(const std::string& set) { return set == "french" ? Region::Paris : Region::Sf; }
-inline const char* regionName(Region r) { return r == Region::Paris ? "paris" : "sf"; }
+inline Region setNamed(const std::string& set) { return set == "french" ? Region::French : Region::American; }
+inline const char* regionName(Region r) { return r == Region::French ? "french" : "american"; }
 
 /** each region's trades, in layer order (shop-interiors-layout.ts:33) */
 inline const std::vector<std::string>& TRADES(Region r) {
-  static const std::vector<std::string> paris{"boutique", "boulangerie", "patisserie", "cafe", "bistrot", "restaurant", "asian", "tabac", "pharmacie", "opticien",
+  static const std::vector<std::string> frenchSet{"boutique", "boulangerie", "patisserie", "cafe", "bistrot", "restaurant", "asian", "tabac", "pharmacie", "opticien",
     "epicerie", "fleuriste", "librairie", "mode", "galerie", "cafe-zinc", "salon-the", "coffee-shop", "caviste", "office", "hall-lobby", "hall-mall", "home-cuisine", "home-salon", "home-chambre"};
-  static const std::vector<std::string> sf{"boutique", "coffee", "diner", "taqueria", "chinese", "pizza", "corner", "pharmacy", "laundromat", "bakery", "bar", "books",
+  static const std::vector<std::string> americanSet{"boutique", "coffee", "diner", "taqueria", "chinese", "pizza", "corner", "pharmacy", "laundromat", "bakery", "bar", "books",
     "gallery", "coffee-mod", "smoke", "optician", "liquor", "office", "hall-lobby", "hall-mall", "home-kitchen", "home-living", "home-bedroom"};
-  return r == Region::Paris ? paris : sf;
+  return r == Region::French ? frenchSet : americanSet;
 }
 inline int indexOf(Region r, const std::string& t) {
   const auto& v = TRADES(r);
@@ -56,13 +56,13 @@ inline int indexOf(Region r, const std::string& t) {
 }
 inline int OFFICE(Region r) { return indexOf(r, "office"); }  // :43
 inline int HALL(Region r) { return indexOf(r, "hall-lobby"); }  // :45
-inline int HOME0(Region r) { return indexOf(r, r == Region::Paris ? "home-cuisine" : "home-kitchen"); }  // :48
+inline int HOME0(Region r) { return indexOf(r, r == Region::French ? "home-cuisine" : "home-kitchen"); }  // :48
 
 /** how often each trade turns up behind a shopfront nobody named (:56) */
 inline const std::vector<double>& TRADE_MIX(Region r) {
-  static const std::vector<double> paris{10, 6, 3, 4, 7, 6, 4, 3, 3, 2, 4, 2, 2, 8, 3, 4, 2, 3, 3, 3, 0, 0, 3, 4, 2};
-  static const std::vector<double> sf{10, 5, 3, 4, 4, 3, 5, 2, 2, 2, 3, 2, 2, 4, 2, 1, 4, 3, 0, 0, 26, 32, 14};
-  return r == Region::Paris ? paris : sf;
+  static const std::vector<double> frenchSet{10, 6, 3, 4, 7, 6, 4, 3, 3, 2, 4, 2, 2, 8, 3, 4, 2, 3, 3, 3, 0, 0, 3, 4, 2};
+  static const std::vector<double> americanSet{10, 5, 3, 4, 4, 3, 5, 2, 2, 2, 3, 2, 2, 4, 2, 1, 4, 3, 0, 0, 26, 32, 14};
+  return r == Region::French ? frenchSet : americanSet;
 }
 
 /** the sheet cell of trade t's room (front = +1) (:151) */
@@ -98,7 +98,7 @@ inline std::wstring foldLower(const std::string& s) {
 struct Word { std::wregex re; std::string trade; };
 inline Word W(const wchar_t* pat, const char* trade) { return {std::wregex(pat, std::regex::ECMAScript), trade}; }
 inline const std::vector<Word>& words(Region r) {
-  static const std::vector<Word> paris = {
+  static const std::vector<Word> frenchSet = {
     W(LR"(boulang|bakery|\bpain\b|fournil|baguette|^paul$)", "boulangerie"), W(LR"(p[âa]tiss|chocolat|macaron|confis|pastry|confectionery)", "patisserie"),
     W(LR"(bar[- ]tabac|\bzinc\b)", "cafe-zinc"), W(LR"(\btabac\b|tobacco|newsagent|\bpmu\b|\bpresse\b|maison de la presse)", "tabac"),
     W(LR"(pharma|chemist)", "pharmacie"), W(LR"(opti(que|cien|cian)|lunet|krys|afflelou)", "opticien"),
@@ -112,7 +112,7 @@ inline const std::vector<Word>& words(Region r) {
     W(LR"(agence|immobili|\bbanque\b|assurance|cabinet|notaire|avocat|bureau|estate_agent|\bbank\b|insurance|office)", "office"),
     W(LR"(\bmode\b|chaussure|boutique|clothes|shoes|fashion|bijou|jewel|maroquin|\bbags?\b|horlog|watch)", "mode"),
   };
-  static const std::vector<Word> sf = {
+  static const std::vector<Word> americanSet = {
     W(LR"(coffee|caf[ée]|espresso|roast|\btea\b|boba)", "coffee"), W(LR"(diner|breakfast|pancake|grill|burger|fast_food)", "diner"),
     W(LR"(taco|taquer|burrito|mexic|cantina)", "taqueria"), W(LR"(dim sum|chinese|\bwok\b|noodle|dumpling|asian|sushi|\bthai\b|\bpho\b|ramen|japanese|vietnamese|korean)", "chinese"),
     W(LR"(pizz)", "pizza"), W(LR"(pharm|\bdrugs?\b|chemist|\brx\b)", "pharmacy"),
@@ -123,15 +123,15 @@ inline const std::vector<Word>& words(Region r) {
     W(LR"(realty|real estate|\bbank\b|insurance|\blaw\b|attorney|accountant|\btax\b|estate_agent|office|credit union)", "office"),
     W(LR"(restaurant|kitchen|bistro|cuisine)", "diner"), W(LR"(outfitter|shoes|jewel|clothes|boutique|fashion)", "boutique"),
   };
-  return r == Region::Paris ? paris : sf;
+  return r == Region::French ? frenchSet : americanSet;
 }
 }  // namespace detail
 
 /** the variants of a trade that comes in several rooms: a named shop picks one by its name (:68) */
 inline const std::vector<std::string>* variantsOf(Region r, const std::string& t) {
   static const std::vector<std::string> pc{"cafe", "cafe-zinc", "salon-the"}, sc{"coffee", "coffee-mod"};
-  if (r == Region::Paris && t == "cafe") return &pc;
-  if (r == Region::Sf && t == "coffee") return &sc;
+  if (r == Region::French && t == "cafe") return &pc;
+  if (r == Region::American && t == "coffee") return &sc;
   return nullptr;
 }
 
@@ -172,19 +172,19 @@ struct KindOdds { const char* kind; double w; };
 /** what may stand behind a trade's window, and how often */
 inline const std::vector<KindOdds>& kindsOf(Region r, const std::string& t) {
   using K = std::vector<KindOdds>;
-  static const std::vector<std::pair<std::string, K>> paris{
+  static const std::vector<std::pair<std::string, K>> frenchSet{
     {"boutique", {{"hair", 24}, {"gifts", 26}, {"clothes", 18}, {"phone", 7}, {"hardware", 6}, {"laundry", 6}, {"toys", 4}, {"shoes", 4}, {"agency", 3}, {"jewels", 2}}},
     {"boulangerie", {{"boulangerie", 1}}}, {"patisserie", {{"patisserie", 1}}}, {"cafe", {{"cafe", 7}, {"bar", 3}}}, {"cafe-zinc", {{"cafe", 6}, {"bar", 2}}}, {"salon-the", {{"coffee", 1}, {"patisserie", 1}, {"cafe", 1}}}, {"coffee-shop", {{"coffee", 3}, {"cafe", 1}}},
     {"bistrot", {{"restaurant", 3}, {"cafe", 1}}}, {"restaurant", {{"restaurant", 6}, {"italian", 1}}}, {"asian", {{"asian", 1}}}, {"tabac", {{"tabac", 1}}}, {"pharmacie", {{"pharmacy", 1}}}, {"opticien", {{"optician", 1}}},
     {"epicerie", {{"grocer", 50}, {"supermarket", 20}, {"butcher", 12}, {"cheese", 12}, {"fish", 6}}}, {"fleuriste", {{"florist", 1}}}, {"librairie", {{"books", 1}}}, {"mode", {{"clothes", 66}, {"shoes", 14}, {"jewels", 14}, {"gifts", 6}}},
     {"galerie", {{"gallery", 1}}}, {"caviste", {{"wine", 1}}}, {"office", {{"agency", 1}}}, {"hall-lobby", {{"lobby", 1}}}, {"hall-mall", {{"mall", 1}}}, {"home-cuisine", {{"kitchen", 1}}}, {"home-salon", {{"living", 1}}}, {"home-chambre", {{"bedroom", 1}}}};
-  static const std::vector<std::pair<std::string, K>> sf{
+  static const std::vector<std::pair<std::string, K>> americanSet{
     {"boutique", {{"clothes", 26}, {"hair", 24}, {"gifts", 20}, {"thrift", 8}, {"hardware", 6}, {"phone", 6}, {"shoes", 5}, {"jewels", 3}, {"florist", 2}}},
     {"coffee", {{"coffee", 5}, {"boba", 1}}}, {"coffee-mod", {{"coffee", 1}}}, {"diner", {{"diner", 5}, {"restaurant", 4}, {"italian", 2}}}, {"taqueria", {{"taqueria", 1}}}, {"chinese", {{"asian", 1}}}, {"pizza", {{"pizza", 2}, {"italian", 1}}}, {"corner", {{"corner", 6}, {"grocer", 3}, {"supermarket", 1}}},
     {"pharmacy", {{"pharmacy", 1}}}, {"laundromat", {{"laundry", 1}}}, {"bakery", {{"bakery", 3}, {"sweets", 1}}}, {"bar", {{"bar", 1}}}, {"books", {{"books", 3}, {"records", 1}}}, {"gallery", {{"gallery", 1}}}, {"smoke", {{"corner", 1}}}, {"optician", {{"optician", 1}}},
     {"liquor", {{"wine", 1}, {"corner", 1}}}, {"office", {{"agency", 1}}}, {"hall-lobby", {{"lobby", 1}}}, {"hall-mall", {{"mall", 1}}}, {"home-kitchen", {{"kitchen", 1}}}, {"home-living", {{"living", 1}}}, {"home-bedroom", {{"bedroom", 1}}}};
   static const K none;
-  for (const auto& kv : r == Region::Paris ? paris : sf) if (kv.first == t) return kv.second;
+  for (const auto& kv : r == Region::French ? frenchSet : americanSet) if (kv.first == t) return kv.second;
   return none;
 }
 /** a kind a shop's name gives away within a coarse trade; "" when it says nothing */
@@ -238,14 +238,14 @@ inline const std::vector<KindOdds>& neutralOf(Region r, const std::string& t) {
 }
 /** San Francisco: the finer kind a name gives away, over what the map says ("bar" is a tag on 466 rows): bars by sort, tables by kitchen, a hotel's own lobby, art. Only kinds the sheet has (a phone has none of them: the coarse kind stays). */
 inline std::string refined(Region r, const std::string& trade, const std::string& kind, const std::string& name, uint32_t h) {
-  if (r != Region::Sf) return kind;
+  if (r != Region::American) return kind;
   struct Fine { const char* group; detail::Word w; };
   static const std::vector<Fine> all{
     {"bar", detail::W(LR"(\bhotel\b|\binn\b)", "hotelbar")}, {"bar", detail::W(LR"(sport|\bgames?\b|stadium|arena|dugout|bleacher|champion|\bales?\b|\btaps?\b|brew|beer|\bpub\b|irish)", "sportsbar")}, {"bar", detail::W(LR"(\bwines?\b|\bvino|\bvin\b|enotec|cellar|cork|barrel|somm)", "winebar")},
     {"bar", detail::W(LR"(cocktail|lounge|speakeasy|\bclub\b|spirits|\brum\b|\bgin\b|whisk|martini|parlou?r|social|\bden\b)", "cocktail")}, {"bar", detail::W(LR"(tavern|saloon|\bdive\b|\bbar\b|\binn\b|\broom\b|'s$|\bold\b)", "dive")},
     {"chinese", detail::W(LR"(sushi|japan|izakaya|omakase|sashimi|\broll\b|nigiri|\bmaki)", "sushi")}, {"chinese", detail::W(LR"(dim ?sum|dumpling|\bbao\b|\bbun\b|tea ?house|seafood|palace|garden)", "dimsum")},
     {"diner", detail::W(LR"(sushi|izakaya|omakase|sashimi)", "sushi")}, {"diner", detail::W(LR"(dim ?sum|dumpling)", "dimsum")}, {"diner", detail::W(LR"(\bwine)", "winebar")},
-    {"diner", detail::W(LR"(french|steak|\bchop|oyster|brasserie|bistro|\bchez\b|\ble\b|\bla table|\bmaison\b|prime|\bclub\b|\bfine\b|\btable\b|\bhouse\b)", "whitecloth")},
+    {"diner", detail::W(LR"(frenchSet|steak|\bchop|oyster|brasserie|bistro|\bchez\b|\ble\b|\bla table|\bmaison\b|prime|\bclub\b|\bfine\b|\btable\b|\bhouse\b)", "whitecloth")},
   };
   const std::string g = kind == "bar" || trade == "bar" ? "bar" : kind == "asian" || trade == "chinese" ? "chinese" : (trade == "diner" && (kind.empty() || kind == "restaurant")) ? "diner" : trade == "hall-lobby" ? "hall" : "";
   if (g.empty() || !(kind.empty() || kind == "bar" || kind == "asian" || kind == "restaurant" || kind == "lobby" || kind == "hotel")) return kind;
@@ -347,7 +347,7 @@ inline Mix mixOf(Region r) {
  * list. Thread safe: the tile worker registers, the main thread reads.
  */
 struct Registry {
-  Region region = Region::Paris;
+  Region region = Region::French;
   std::mutex mu;
   std::list<std::pair<std::string, std::vector<Front>>> fronts;
   double lastX = INFINITY, lastZ = INFINITY;  // :318

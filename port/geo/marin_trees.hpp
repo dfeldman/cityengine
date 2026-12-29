@@ -10,6 +10,7 @@
 #include "projection.hpp"
 #include "tile.hpp"
 #include "tune.hpp"
+#include "places/hill_houses.hpp"
 
 namespace geo {
 namespace marin {
@@ -22,15 +23,15 @@ inline double toLine(const Flat& p, double x, double z, bool closed) {
 }
 inline bool inFlat(const Flat& p, double x, double z) { bool in = false; const size_t n = p.size() / 2; for (size_t i = 0, j = n - 1; i < n; j = i++) if ((p[i * 2 + 1] > z) != (p[j * 2 + 1] > z) && x < (p[j * 2] - p[i * 2]) * (z - p[i * 2 + 1]) / (p[j * 2 + 1] - p[i * 2 + 1]) + p[i * 2]) in = !in; return in; }
 /** how many were added */
-inline int trees(TileData& t, const Projection& proj) {
-  if (MARIN_TREES <= 0 || t.buildings.empty()) return 0; { const Flat& r = t.buildings[0].ring; if (r.size() < 6) return 0; const LatLon p = proj.toLatLon({r[0], r[1]}); if (p.lat < 37.8440 || p.lon > -122.4440) return 0; }
+inline int trees(TileData& t, const Projection& proj, const places::HillHouses& where) {
+  if (MARIN_TREES <= 0 || t.buildings.empty()) return 0; { const Flat& r = t.buildings[0].ring; if (r.size() < 6) return 0; if (!where.holds(proj.toLatLon({r[0], r[1]}))) return 0; }
   static const int OAK = 23, GUM = 15, PINE = 16, CYPRESS = 17, LAUREL = 3; int made = 0; const bool hasY = t.plantingY && t.plantingY->size() * 5 >= t.plantings.size(); std::vector<std::array<double, 2>> had; for (size_t i = 0; i + 4 < t.plantings.size(); i += 5) had.push_back({t.plantings[i], t.plantings[i + 1]});
   const auto put = [&](double x, double z, double wall, bool verge) {
     if (made >= MARIN_TREE_MOST) return; for (const auto& q : had) if (std::hypot(q[0] - x, q[1] - z) < MARIN_TREE_GAP) return;
     for (const PackedEdge& e : t.edges) if (toLine(e.points, x, z, false) < e.width / 2 + (e.foot ? .7 : std::max(1.3, e.walk + .5))) return;
     for (const PackedBuilding& b : t.buildings) if (b.ring.size() >= 6 && (inFlat(b.ring, x, z) || toLine(b.ring, x, z, true) < wall)) return;
     for (const TileArea& a : t.areas) if ((a.kind == "water" || a.kind == "sand" || a.kind == "pitch" || a.parking) && a.ring.size() >= 6 && inFlat(a.ring, x, z)) return;
-    const LatLon p = proj.toLatLon({x, z}); if (p.lat > 37.8530 && p.lat < 37.8600 && p.lon > -122.4815) return;   // (Bridgeway's waterfront keeps its view)
+    if (where.openView(proj.toLatLon({x, z}))) return;   // (Bridgeway's waterfront keeps its view)
     const double k = treeDice(x, z, 1), s = treeDice(x, z, 2); int form = verge ? (k < .55 ? OAK : k < .75 ? CYPRESS : k < .92 ? GUM : LAUREL) : (k < .42 ? OAK : k < .66 ? GUM : k < .82 ? CYPRESS : k < .93 ? PINE : LAUREL); if (lean::marinTreeKinds < 5) form = form == LAUREL || form == OAK ? OAK : CYPRESS;
     const double h = form == OAK ? 6 + 4 * s : form == GUM ? 12 + 8 * s : form == LAUREL ? 5 + 3 * s : 8 + 6 * s;
     t.plantings.insert(t.plantings.end(), {x, z, h, treeDice(x, z, 3) * 6.283, 1.0 + 2 * form}); if (hasY) t.plantingY->push_back(std::numeric_limits<double>::quiet_NaN()); had.push_back({x, z}); made++; };

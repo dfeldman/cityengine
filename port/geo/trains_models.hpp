@@ -1,5 +1,5 @@
 // The train models of each region's stock, by kind and variant: the TS `RegionStock` (sf/trains.ts SF_STOCK,
-// paris/trains.ts PARIS_STOCK) as the C++ stock numbers it (sim/trains.hpp stockSF / stockParis: the kind index is
+// paris/trains.ts PARIS_STOCK) as the C++ stock numbers it (sim/trains.hpp stockSF / stockRer: the kind index is
 // TrainKind's (0 rail, 1 metro, 2 tram, 3 cable, 4 light, 5 gondola), the variant index is TrainKind.variants').
 // `hasHead`/`hasTail` say whether the TS variant defines head and tail builders: life.ts:736 uses the head for car 0
 // and the tail for the last car, when the variant has them, else the middle car's model.
@@ -7,8 +7,8 @@
 #include <optional>
 #include <vector>
 
-#include "paris_trains.hpp"
-#include "sf_trains.hpp"
+#include "rer_trains.hpp"
+#include "bart_trains.hpp"
 
 namespace geo {
 
@@ -16,11 +16,11 @@ struct TrainModel { Build mid, head, tail; bool hasHead = false, hasTail = false
 using TrainModels = std::vector<std::vector<TrainModel>>;   // [kind][variant]
 
 inline TrainModel modelOf(const Build& mid) { TrainModel m; m.mid = mid; return m; }
-inline TrainModel modelOf(const paris_trains_ts::Cars& c) { TrainModel m; m.mid = c.mid; m.head = c.head; m.tail = c.tail; m.hasHead = m.hasTail = true; return m; }
+inline TrainModel modelOf(const rer_trains::Cars& c) { TrainModel m; m.mid = c.mid; m.head = c.head; m.tail = c.tail; m.hasHead = m.hasTail = true; return m; }
 
 // sf/trains.ts SF_STOCK (kinds 0 rail, 2 tram, 3 cable, 4 light, 5 gondola; there is no SF metro)
-inline TrainModels sfTrainModels() {
-  using namespace sf_trains_ts;
+inline TrainModels bartTrainModels() {
+  using namespace bart_trains;
   TrainModels m(6);
   {  // rail: Caltrain's KISS cars, a cab at each end
     TrainModel t;
@@ -41,8 +41,8 @@ inline TrainModels sfTrainModels() {
 }
 
 // paris/trains.ts PARIS_STOCK (kinds 0 rail, 1 metro, 2 tram, 5 gondola; the variants in V's order)
-inline TrainModels parisTrainModels() {
-  using namespace paris_trains_ts;
+inline TrainModels rerTrainModels() {
+  using namespace rer_trains;
   TrainModels m(6);
   {  // rail: the Z 2N (variant 0), then inOui, Ouigo, Francilien, MI09, Regiolis
     TrainModel z;

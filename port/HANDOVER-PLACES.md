@@ -18,11 +18,17 @@ Worked example, golf: RING() of geo/golf.hpp -> data/cities/san-francisco/places
 ## Done on 29 Dec, second helper
 - tunnel-styles, calm-beaches, night-lights, sky (heliports, soaring, seaRoute, seaPlanes), wildlife (birds, cats, ponds), dry-hills, markets, delivery-crossings, known-trees, cliffs, rowing-lakes; stairs has `byHand` and `built`. `profile/legacy.hpp` is gone: a test loads the city's profile.
 
-## Left, in this order (section a of CITY-NAMES.md has the lines)
-- Small lists: boat_fleet3 shipBerths (key by asset), river_traffic, moored, boats_port Waldo Point; balloons, ferris (their specs are asked by tests too); bank_mend hills and PARIS tunables (bank_close, bank_edge too); kerb_life Mission box; city_furniture LAMP_RULES; hand_looks (ENTRIES by OSM id, palettes, AREAS; loadHandLooks has no profile and about 25 callers in tests); map_data.cpp (names, outlines); town heat grid (by tile number: give it lat/lon); kiosk_spots; sky_life_port bench names; cemeteries_port.
-- Region strings and `paris` flags: HANDOVER-FIELDS.md, "Not done".
+## Done on 29 Dec, third helper
+- moored-ships, boat-routes, balloons, ferris-wheels, street-lamps, locked-bikes, hill-houses, bridge-walks, map-names, hand-looks, building-labels (made by tools/building-labels.py), hand-boats, square-benches, street-mosaics, far-towns, old-setts, park-grounds, rock-ground (`places/box.hpp`: rectangles in metres).
+- The PARIS switches of bank_mend, bank_close and bank_edge (all off) are gone.
+- The gate finds nothing outside geo/landmarks. It now also counts names (PARIS_BENCH) and a latitude or longitude by itself; `EXCUSED` in tools/city_scan.py lists the exceptions with reasons.
+
+## Left
+- far_clusters.hpp still has the five towns' names and looks in code; positions in metres that no list holds (search `x > -` in geo) are not seen by the gate.
+- `TAXI PARISIEN` in carkit/body.hpp is the livery's lettering: make it a word of the city.
 
 ## Traps
+- A new list needs `postbake.py all` or `places` AND `city_profile`: the profile holds the names of the lists, and a list it does not name is silently empty.
 - `places<T>()` gives a reference that lives as long as the profile: keep the ProfilePtr, never `const auto& x = profile::load(...)->places<T>()`.
 - Drop a word from `modules` only after the code that asks for it is handed in. `golf` and `kiosk-spots` in san-francisco/city.json are such words: no code asks for them now.
 - A test map (-mini) now has its city's lists, tours too: their stops may lie off the map.

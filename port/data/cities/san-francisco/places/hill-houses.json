@@ -1,0 +1,12 @@
+{
+  "_note": "across the Golden Gate, Angel Island not: north-west of the corner; the shopping street of Sausalito from south to north; its waterfront keeps its view (no added trees)",
+  "corner": [
+    {"at": [37.844, -122.444]}
+  ],
+  "shopStreet": [
+    {"name": "Bridgeway", "line": [[37.8536, -122.4796], [37.8549, -122.4794], [37.8557, -122.4788], [37.8566, -122.4787], [37.8577, -122.4803], [37.859, -122.4822]]}
+  ],
+  "openView": [
+    {"ring": [[37.853, -122.4815], [37.86, -122.4]]}
+  ]
+}

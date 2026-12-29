@@ -37,7 +37,7 @@ static bool builders() {
   if (!gf) { std::printf("FAIL no golden %sboats-builders.jsonl\n", GDIR.c_str()); return false; }
   std::string line; long n = 0;
   const auto& paris = boatkit::MOORED();
-  const auto& sf = sfmoored::SF_MOORED();
+  const auto& sf = sfmoored::BAY_MOORED();
   while (std::getline(gf, line)) {
     if (line.empty()) continue;
     const Json g = Json::parse(line);
@@ -104,7 +104,7 @@ int main(int argc, char** argv) {
       hand.push_back({a.x, a.z, b.x, b.z, h["w"].n, h["kind"].s, 7001 + (double)i * 131 + (double)j * 17});
     }
   }
-  const boats::BoatLibrary lib = paris ? boats::parisBoats() : boats::sfBoats();
+  const boats::BoatLibrary lib = paris ? boats::riverBoats() : boats::bayBoats();
   const double level0 = std::getenv("LEVEL0") ? std::atof(std::getenv("LEVEL0")) : (paris ? -6 : 0);
   auto HEIGHT = [level0](double x, double z) -> std::optional<double> { return level0 + 0.3 + 2.65 * std::fabs(std::fmod(x * 0.013 + z * 0.007, 2.0) - 1) * 2; };
   const auto tileAt = [&](const std::string& k) -> const TileData* { auto it = tiles.find(k); return it == tiles.end() ? nullptr : &it->second; };

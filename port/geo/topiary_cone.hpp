@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 
 namespace geo {
 

@@ -11,7 +11,7 @@ namespace geo { struct MeshBuilder; }
 namespace lmk {
 struct Input {
   std::string proc;
-  bool paris = false;                        // a Paris-region city: names both cities use (notreDameDesVictoires) take the Paris builder
+  bool haussmann = false;                        // a Paris-region city: names both cities use (notreDameDesVictoires) take the Paris builder
   bool hasFront = false, exactFront = false, hasRotate = false, hasSize = false, hasHeight = false, hasInset = false, hasBaseY = false;
   double front = 0, rotateDeg = 0, sx = 0, sz = 0, height = 0, inset = 0, baseY = 0, scale = 1, offset[3] = {0, 0, 0};
   std::vector<double> bare;

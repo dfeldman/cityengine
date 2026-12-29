@@ -10,6 +10,7 @@
 #include "earcut.hpp"
 #include "json.hpp"
 #include "map_data.hpp"
+#include "places/map_names.hpp"
 namespace app::map {
 using geo::Json;
 
@@ -72,32 +73,12 @@ size_t Base::bytes() const {
   return n;
 }
 
-// ---- hand lists: what the bake has no whole-city form of ----
-struct Spot { const char* region; const char* name; double lat, lon; Kind kind; unsigned char rank; };
-static const Spot SPOTS[] = {
-  {"paris", "Le Marais", 48.8590, 2.3600, DISTRICT, 5}, {"paris", "Montmartre", 48.8872, 2.3388, DISTRICT, 6}, {"paris", "Quartier Latin", 48.8480, 2.3450, DISTRICT, 5}, {"paris", "Saint-Germain-des-Prés", 48.8535, 2.3330, DISTRICT, 4},
-  {"paris", "Belleville", 48.8720, 2.3850, DISTRICT, 4}, {"paris", "Bastille", 48.8532, 2.3725, DISTRICT, 3}, {"paris", "Montparnasse", 48.8420, 2.3220, DISTRICT, 4}, {"paris", "La Défense", 48.8918, 2.2410, DISTRICT, 6},
-  {"paris", "Batignolles", 48.8865, 2.3160, DISTRICT, 3}, {"paris", "Passy", 48.8575, 2.2780, DISTRICT, 3}, {"paris", "Pigalle", 48.8822, 2.3372, DISTRICT, 2}, {"paris", "Auteuil", 48.8480, 2.2630, DISTRICT, 3},
-  {"paris", "Neuilly-sur-Seine", 48.8846, 2.2690, DISTRICT, 6}, {"paris", "Boulogne-Billancourt", 48.8370, 2.2400, DISTRICT, 6}, {"paris", "Saint-Cloud", 48.8450, 2.2100, DISTRICT, 5}, {"paris", "Issy-les-Moulineaux", 48.8230, 2.2700, DISTRICT, 5},
-  {"paris", "Versailles", 48.8030, 2.1300, DISTRICT, 6}, {"paris", "Montrouge", 48.8170, 2.3190, DISTRICT, 3}, {"paris", "Ivry-sur-Seine", 48.8150, 2.3870, DISTRICT, 3},
-  {"paris", "Bois de Boulogne", 48.8625, 2.2492, PARK, 8}, {"paris", "Jardin des Tuileries", 48.8635, 2.3275, PARK, 6}, {"paris", "Jardin du Luxembourg", 48.8467, 2.3372, PARK, 6}, {"paris", "Champ de Mars", 48.8556, 2.2986, PARK, 6},
-  {"paris", "Parc des Buttes-Chaumont", 48.8800, 2.3828, PARK, 6}, {"paris", "Parc Monceau", 48.8797, 2.3090, PARK, 4}, {"paris", "Jardin des Plantes", 48.8438, 2.3597, PARK, 4}, {"paris", "Parc Montsouris", 48.8222, 2.3383, PARK, 4},
-  {"paris", "Parc de la Villette", 48.8938, 2.3900, PARK, 4}, {"paris", "Parc de Saint-Cloud", 48.8350, 2.2100, PARK, 7}, {"paris", "Parc de Versailles", 48.8110, 2.1000, PARK, 8}, {"paris", "Parc André Citroën", 48.8413, 2.2748, PARK, 3},
-  {"san-francisco", "Downtown", 37.7890, -122.4010, DISTRICT, 6}, {"san-francisco", "Chinatown", 37.7943, -122.4064, DISTRICT, 5}, {"san-francisco", "North Beach", 37.8020, -122.4100, DISTRICT, 5}, {"san-francisco", "SoMa", 37.7800, -122.4020, DISTRICT, 6},
-  {"san-francisco", "Mission District", 37.7600, -122.4150, DISTRICT, 6}, {"san-francisco", "Castro", 37.7620, -122.4350, DISTRICT, 4}, {"san-francisco", "Haight-Ashbury", 37.7700, -122.4465, DISTRICT, 4}, {"san-francisco", "Richmond District", 37.7800, -122.4830, DISTRICT, 6},
-  {"san-francisco", "Sunset District", 37.7530, -122.4930, DISTRICT, 6}, {"san-francisco", "Marina", 37.8025, -122.4380, DISTRICT, 4}, {"san-francisco", "Pacific Heights", 37.7925, -122.4350, DISTRICT, 4}, {"san-francisco", "Nob Hill", 37.7930, -122.4150, DISTRICT, 3},
-  {"san-francisco", "Russian Hill", 37.8010, -122.4190, DISTRICT, 3}, {"san-francisco", "Potrero Hill", 37.7590, -122.4000, DISTRICT, 4}, {"san-francisco", "Noe Valley", 37.7500, -122.4330, DISTRICT, 3}, {"san-francisco", "Bernal Heights", 37.7400, -122.4150, DISTRICT, 3},
-  {"san-francisco", "Western Addition", 37.7815, -122.4320, DISTRICT, 3}, {"san-francisco", "Mission Bay", 37.7705, -122.3910, DISTRICT, 3}, {"san-francisco", "Sausalito", 37.8575, -122.4850, DISTRICT, 6}, {"san-francisco", "Twin Peaks", 37.7529, -122.4476, PARK, 4},
-  {"san-francisco", "Golden Gate Park", 37.7694, -122.4833, PARK, 8}, {"san-francisco", "Presidio", 37.7983, -122.4662, PARK, 8}, {"san-francisco", "Lincoln Park", 37.7840, -122.5010, PARK, 5}, {"san-francisco", "Dolores Park", 37.7596, -122.4269, PARK, 4},
-  {"san-francisco", "Buena Vista Park", 37.7684, -122.4415, PARK, 4}, {"san-francisco", "Angel Island", 37.8610, -122.4300, PARK, 5}, {"san-francisco", "Alcatraz", 37.8267, -122.4233, DISTRICT, 6},
-  {"san-francisco", "San Francisco Bay", 37.8160, -122.3850, WATER, 8}, {"san-francisco", "Golden Gate", 37.8130, -122.4850, WATER, 7}, {"san-francisco", "Pacific Ocean", 37.7600, -122.5200, WATER, 8},
-};
-// coarse outlines of the big parks no whole-city file holds (lat, lon); gone once the tiles' own areas are in
-static const double BOULOGNE[] = {48.8780, 2.2560, 48.8760, 2.2780, 48.8660, 2.2745, 48.8560, 2.2640, 48.8460, 2.2575, 48.8455, 2.2420, 48.8540, 2.2280, 48.8700, 2.2310};
-static const double PRESIDIO[] = {37.8065, -122.4750, 37.8050, -122.4480, 37.7880, -122.4472, 37.7880, -122.4850, 37.7935, -122.4855};
-static const double LINCOLN[] = {37.7875, -122.5060, 37.7875, -122.4935, 37.7802, -122.4935, 37.7800, -122.5120};
-struct Outline { const char* region; const double* p; int n; };
-static const Outline OUTLINES[] = {{"paris", BOULOGNE, 8}, {"san-francisco", PRESIDIO, 5}, {"san-francisco", LINCOLN, 4}};
+/** quarters, parks and waters written by hand (places/map_names.hpp); the map reads a city that is not open too, so it does not ask the profile */
+static geo::places::MapNames namesOf(const std::string& cityDir) {
+  geo::places::MapNames n; std::string s; const std::string path = cityDir + "/post/places/map-names.json";
+  if (geo::datafs::exists(path) && geo::datafs::read(path, s)) geo::places::parse(n, Json::parse(s));
+  return n;
+}
 
 static Cls classOf(const std::string& k) {
   auto has = [&](const char* p) { return k.compare(0, std::strlen(p), p) == 0; };
@@ -211,8 +192,9 @@ std::shared_ptr<Base> loadBase(const std::string& root, const std::string& city,
     // the bake's named buildings and the skyline: the landmarks to label from far off
     each(member(legacy, "landmarks"), [&](Span s) { const Json l = parse(s); Place p; p.name = l["name"].s; p.x = (float)l["x"].n; p.z = (float)l["z"].n; p.rank = l["tier"].num(3) <= 1 ? 4 : 2; p.detail = l["kind"].s; if (!p.detail.empty()) p.detail[0] = (char)std::toupper((unsigned char)p.detail[0]); if (p.detail == "Other" || p.detail.empty()) p.detail = "Landmark"; prepare(p, l["kind"].s); if (!p.key.empty()) places.push_back(std::move(p)); });
     each(member(all, "skyline"), [&](Span s) { const Json l = parse(s); Place p; p.name = l["name"].s; p.x = (float)l["x"].n; p.z = (float)l["z"].n; p.rank = 9; p.detail = "Landmark"; prepare(p, l["procedural"].s); if (!p.key.empty()) places.push_back(std::move(p)); });
-    for (const Spot& s : SPOTS) if (b.region == s.region) { const geo::Point q = pr.toLocal({s.lat, s.lon}); if (q.x < b.bx0 || q.x > b.bx1 || q.z < b.bz0 || q.z > b.bz1) continue; Place p; p.name = s.name; p.x = (float)q.x; p.z = (float)q.z; p.kind = s.kind; p.rank = s.rank; p.detail = s.kind == PARK ? "Park" : s.kind == WATER ? "Water" : "District"; prepare(p, ""); places.push_back(std::move(p)); }
-    for (const Outline& ol : OUTLINES) if (b.region == ol.region) { Area a{A_PARK, {}, {}, {}, 0, 0, 0, 0}; for (int i = 0; i < ol.n; i++) { const geo::Point q = pr.toLocal({ol.p[i * 2], ol.p[i * 2 + 1]}); a.ring.push_back((float)q.x); a.ring.push_back((float)q.z); } triangulate(a); b.greens.push_back(std::move(a)); }
+    const auto hand = namesOf(b.dir + "/..");   // what the bake has no whole-city form of
+    for (const auto& s : hand.names) { const geo::Point q = pr.toLocal(s.at); if (q.x < b.bx0 || q.x > b.bx1 || q.z < b.bz0 || q.z > b.bz1) continue; Place p; p.name = s.name; p.x = (float)q.x; p.z = (float)q.z; p.kind = s.kind == "park" ? PARK : s.kind == "water" ? WATER : DISTRICT; p.rank = (unsigned char)s.rank; p.detail = p.kind == PARK ? "Park" : p.kind == WATER ? "Water" : "District"; prepare(p, ""); places.push_back(std::move(p)); }
+    for (const auto& park : hand.parks) { Area a{A_PARK, {}, {}, {}, 0, 0, 0, 0}; for (const geo::LatLon& l : park) { const geo::Point q = pr.toLocal(l); a.ring.push_back((float)q.x); a.ring.push_back((float)q.z); } triangulate(a); b.greens.push_back(std::move(a)); }
   }
   std::string river; if (geo::datafs::read(b.dir + "/river.json", river)) { const Span all{river.data(), river.data() + river.size()}; numbers(member(all, "points"), b.river); b.riverName = parse(member(all, "name")).s; }
   loadStreets(b);

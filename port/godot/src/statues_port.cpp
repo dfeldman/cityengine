@@ -27,6 +27,7 @@
 #include <fstream>
 #include <mutex>
 #include "../../geo/boat_fleet.hpp"
+#include "places/moored_ships.hpp"
 
 namespace gp {
 TUNE(double, SHIP_RANGE, 2500);   // metres: a ship's model is drawn to there
@@ -110,9 +111,10 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   const geo::Projection proj(geo::LatLon{cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n});
   S.origin = {cd.index["origin"]["lat"].n, cd.index["origin"]["lon"].n};
   std::optional<double> sea; if (cd.index["datumMsl"].type == geo::Json::Num) sea = -cd.index["datumMsl"].n;  // adapt.ts:32 sea = -datumMsl
-  for (const char* r : {"sf", "paris", "generic"}) {
+  std::vector<std::string> folders; try { for (const geo::Json& f : geo::Json::parse(readAll(root + "/port/assets/statue-models.json"))["folders"].a) folders.push_back(f.s); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] no list of models: %s\n", e.what()); }
+  for (const std::string& r : folders) {
     const std::string t = readAll(root + "/port/assets/statue-models-" + r + ".json");
-    if (!t.empty()) { try { gs::readModelIndex(geo::Json::parse(t), S.models); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] model index %s: %s\n", r, e.what()); } }
+    if (!t.empty()) { try { gs::readModelIndex(geo::Json::parse(t), S.models); } catch (const std::exception& e) { std::fprintf(stderr, "[statues] model index %s: %s\n", r.c_str(), e.what()); } }
   }
   // statues.ts:699 statueManifest: <city>-statues.json, else <region>-statues.json, each with its -img2glb.json after it
   auto readList = [&](const std::string& f, std::vector<gs::Entry>& out) {
@@ -136,7 +138,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   for (size_t i = 0; i < S.entries.size();) {
     gs::Entry& e = S.entries[i]; if (e.replaces.empty()) { i++; continue; }
     // the ships made from pictures are out (blurred, one with a whale's tail): the fleet draws them (geo/boat_fleet3.hpp); the Taj Mahal houseboat, and all of them where there are no own boats, are the landmark builders'
-    if (e.float_) { bool ours = false; for (const auto& s : geo::boatfleet::shipBerths()) ours |= e.asset == s.asset; if (ours && gq::cfg().boats && !std::getenv("GP_NOBOATS") && !std::getenv("GP_BOXBOATS")) S.replaced.insert(e.replaces); S.entries.erase(S.entries.begin() + (long)i); continue; }
+    if (e.float_) { bool ours = false; for (const auto& s : cd.profile->places<geo::places::MooredShips>().ships) ours |= e.asset == s.model; if (ours && gq::cfg().boats && !std::getenv("GP_NOBOATS") && !std::getenv("GP_BOXBOATS")) S.replaced.insert(e.replaces); S.entries.erase(S.entries.begin() + (long)i); continue; }
     const auto mi = S.models.find(e.asset); const std::string f = mi == S.models.end() || mi->second.path.empty() ? "" : S.kit + "/" + mi->second.path; const size_t br = f.find("{lod}");
     if (gq::cfg().statueRange >= 250 && br != std::string::npos && geo::datafs::exists(f.substr(0, br) + "0" + f.substr(br + 5))) { S.replaced.insert(e.replaces); if (e.float_ && !e.lodRanges.empty()) e.lodRanges.back() = std::max(e.lodRanges.back(), SHIP_RANGE); i++; }
     else S.entries.erase(S.entries.begin() + (long)i);
@@ -166,7 +168,7 @@ void StatuesBuilder::init(const geo::CityData& cd, geo::City& city, const std::s
   // roundabout-monuments.ts: Paris only (game.ts:1050), one in the middle of each ring the bake found unless a landmark or a hand-made place is there
   if (cd.profile->modules.has("roundabout-monuments") && cd.index["legacy"]["roundabouts"].type == geo::Json::Arr) {
     std::vector<geo::LatLon> pts; std::set<std::string> seen;
-    geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, "paris.json", pts, seen);
+    geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, cd.profile->id + ".json", pts, seen);
     // (the city's own manifest, when it has one: landmarkManifest tries <city>.json first)
     if (readAll(root + "/public/landmarks/" + cd.city + ".json").size() > 2) { std::set<std::string> s2; geo::statues::collectLandmarkPoints([&](const std::string& f) { return readAll(root + "/public/landmarks/" + f); }, cd.city + ".json", pts, s2); }
     std::vector<geo::Point> placed; for (const geo::LatLon& l : pts) placed.push_back(proj.toLocal(l));

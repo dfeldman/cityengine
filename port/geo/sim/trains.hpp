@@ -61,7 +61,7 @@ TUNE(double, TR_CALL_PUT, 330);      // m up the track where it is set down
 TUNE(double, TR_CALL_S, 14);         // s it stands for him
 
 // ---- the stock (rolling-stock.ts TrainKind / RegionStock) ----
-enum class VariantFor { None, California, ParisMain };
+enum class VariantFor { None, California, RerMain };
 struct TrainVariant {  // one model of a kind: the base is variants[0]; pitch/shadow/liveries already resolved (life.ts:199 `models`)
   double pitch = 0;
   std::array<double, 3> shadow{};
@@ -152,11 +152,11 @@ inline RegionStock stockSF() {
   return s;
 }
 // paris/trains.ts:445 PARIS_STOCK (the rail kind has no street run: drawn from its variants' numbers, models later)
-inline RegionStock stockParis() {
+inline RegionStock stockRer() {
   RegionStock s;
   s.minLine = 400;
   {
-    TrainKind k; k.cars = 5; k.pitch = 24.3; k.speed = 16; k.colour = {0.93, 0.93, 0.94}; k.shadow = {24, 3.4, 3.4}; k.capacity = 40; k.variantFor = VariantFor::ParisMain;
+    TrainKind k; k.cars = 5; k.pitch = 24.3; k.speed = 16; k.colour = {0.93, 0.93, 0.94}; k.shadow = {24, 3.4, 3.4}; k.capacity = 40; k.variantFor = VariantFor::RerMain;
     k.variants.push_back(mkVar(24.3, {24, 3.4, 3.4}, {}, 9, true, true));
     k.variants.push_back(mkVar(37.4, {37.4, 3.3, 3.4}, {{0.88, 0.89, 0.91}}, 10, true, true));
     k.variants.push_back(mkVar(37.4, {37.4, 3.3, 3.4}, {{0.16, 0.6, 0.86}}, 11, true, true));

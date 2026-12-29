@@ -5,7 +5,7 @@
 #include <map>
 #include <string>
 #include "models.hpp"
-#include "paris_furniture.hpp"
+#include "boulevard_furniture.hpp"
 #include "street_extras.hpp"
 #include "us_furniture.hpp"
 
@@ -24,13 +24,13 @@ inline const Shelf& shelf(const std::string& kind) {
         {"globe-lamps", &nycSubwayEntranceM},
         {"station-house", &ctaEntranceM}}},
       {"busStop", {{"plain-pole", &plainStopM}, {"banded-pole", &muniStopM}}},   // (glass-shelter has its own seed: city_clutter.hpp)
-      {"tramStop", {{"glass-shelter", &parisTramShelterM}, {"ad-shelter", &sfTramShelterM}}},
-      {"kiosk", {{"plain", &kioskM}, {"green-dome", &parisNewsstandM}, {"green-round", &kioskM}}},
+      {"tramStop", {{"glass-shelter", &boulevardTramShelterM}, {"ad-shelter", &downtownTramShelterM}}},
+      {"kiosk", {{"plain", &kioskM}, {"green-dome", &boulevardNewsstandM}, {"green-round", &kioskM}}},
       {"postbox", {{"blue-legs", &uspsBoxM}, {"yellow-post", &laPosteBoxM}}},
-      {"callBox", {{"gamewell-box", &sfFireAlarmBoxM}, {"torch-post", &nycFireAlarmBoxM}}},
-      {"bench", {{"slats", &benchM}, {"twin-seat", &parisBenchM}}},
-      {"wallLamp", {{"lantern", &wallLampM}, {"swan-neck", &parisWallLampM}}},
-      {"cornerBarrier", {{"cross-rail", &parisBarrierM}}},
+      {"callBox", {{"gamewell-box", &downtownFireAlarmBoxM}, {"torch-post", &nycFireAlarmBoxM}}},
+      {"bench", {{"slats", &benchM}, {"twin-seat", &boulevardBenchM}}},
+      {"wallLamp", {{"lantern", &wallLampM}, {"swan-neck", &boulevardWallLampM}}},
+      {"cornerBarrier", {{"cross-rail", &boulevardBarrierM}}},
   };
   static const Shelf none;
   const auto it = ALL.find(kind);

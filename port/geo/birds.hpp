@@ -772,7 +772,7 @@ inline bool inRingXZ(const std::vector<double>& ring, double x, double z) {
 class Birds {
  public:
   /** `dense`: every square has a flock (?birds=1, for looking at them) */
-  Birds(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), region_(region), colonies_(wildlife.birds), dense_(dense) {
+  Birds(City city, const std::string& region, const Wildlife& wildlife, LatLon origin, bool dense = false) : city_(std::move(city)), wildlife_(region), colonies_(wildlife.birds), dense_(dense) {
     Projection proj(origin);
     for (size_t i = 0; i < colonies_.size(); i++) {
       const Colony& c = colonies_[i];
@@ -824,7 +824,7 @@ class Birds {
  private:
   struct Cell { int cx, cz; std::vector<Flock> flocks; };
   struct Col { double x, z; size_t idx; };
-  City city_; std::string region_; bool dense_;
+  City city_; std::string wildlife_; bool dense_;
   std::vector<Col> cols_; std::vector<std::pair<size_t, std::vector<Flock>>> colFlocks_;
   std::vector<Cell> cells_; std::vector<std::pair<int, int>> pending_;
   Drawer drawer_; std::vector<Flock*> live_;
@@ -832,7 +832,7 @@ class Birds {
 
   bool hasCell(int cx, int cz) const { for (const Cell& c : cells_) if (c.cx == cx && c.cz == cz) return true; return false; }
   std::vector<Colony> colonies_;
-  bool riverTown() const { return region_ == "river-town"; }
+  bool riverTown() const { return wildlife_ == "river-town"; }
 
   /** birds.ts:264 decide the squares round the rider, forget the far ones (the new squares are queued: `work` decides them) */
   void decide(double atx, double atz) {

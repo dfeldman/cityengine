@@ -30,7 +30,7 @@ struct Cars {
   }
   /** calls draw(vehicle) for each car near x, z */
   template <class F> void each(double dt, double x, double z, const F& draw) {
-    t += dt; const double z0 = sf_bridges::GG_SOUTH_END + 8, L = sf_bridges::GG_NORTH_END - 8 - z0; const double s0 = (x - CX) * AX + (z - CZ) * AZ, off = (x - CX) * AZ - (z - CZ) * AX; if (std::fabs(off) > SEE || s0 < z0 - SEE || s0 > z0 + L + SEE) return; lampsOn();
+    t += dt; const double z0 = downtown_bridges::GG_SOUTH_END + 8, L = downtown_bridges::GG_NORTH_END - 8 - z0; const double s0 = (x - CX) * AX + (z - CZ) * AZ, off = (x - CX) * AZ - (z - CZ) * AX; if (std::fabs(off) > SEE || s0 < z0 - SEE || s0 > z0 + L + SEE) return; lampsOn();
     const int n = std::max(1, (int)(L / SPACING)); if (all.size() != (size_t)n * 6) { all.clear(); for (int i = 0; i < n * 6; i++) { auto v = std::make_unique<Vehicle>(); v->id = FIRST_ID + i; v->edgeId = -1; const double g = 0.25 + 0.6 * r(i + 500); v->colour[0] = v->colour[1] = v->colour[2] = g; v->why = "bridge"; all.push_back(std::move(v)); } }
     for (int i = 0; i < n * 6; i++) { const int lane = i % 6, k = lane % 3, side = lane < 3 ? 1 : -1; const double speed = SPEED + LANE_FASTER * (2 - k); double q = std::fmod(((double)(i / 6) + 0.6 * r(i)) * L / n + r(lane + 90) * L + speed * t, L); const double s = side > 0 ? z0 + q : z0 + L - q; if (std::fabs(s - s0) > SEE) continue;
       Vehicle& v = *all[i]; const double a = side * LANES[k]; v.at.x = CX + AX * s + AZ * a; v.at.z = CZ + AZ * s - AX * a; v.heading = std::atan2(AX * side, AZ * side); v.speed = v.cruise = speed; v.y = BASE + goldengate::roadY(s); v.slope = side * (goldengate::roadY(s + 1) - goldengate::roadY(s - 1)) / 2; draw(v); }

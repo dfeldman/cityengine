@@ -92,7 +92,7 @@ inline void adFace(MeshBuilder& out, const V3& c, double hw, double hh, char axi
 // us-furniture.ts:92
 inline void busShelter(MeshBuilder& out, double seed = 0) {
   using namespace usf;
-  if (fine::mark(out, fine::SF_SHELTER)) { adFace(out, {1.92, 1.3, -0.1}, 0.58, 0.9, 'x', seed); return; }   // (port)
+  if (fine::mark(out, fine::DOWNTOWN_SHELTER)) { adFace(out, {1.92, 1.3, -0.1}, 0.58, 0.9, 'x', seed); return; }   // (port)
   const Rgb glass = {0.55, 0.64, 0.68};
   box(out, 0, 2.5, 0, 1.9, 0.05, 0.8, DARK, FIXED);
   for (double x : {-1.85, 1.85}) box(out, x, 1.25, -0.75, 0.04, 1.25, 0.04, DARK, FIXED);
@@ -158,7 +158,7 @@ inline void pediment(MeshBuilder& out, double y0, double h, double hw, double z,
 }
 
 // us-furniture.ts:191 — SAN FRANCISCO'S GAMEWELL BOX
-inline void sfFireAlarmBox(MeshBuilder& out) {
+inline void downtownFireAlarmBox(MeshBuilder& out) {
   using namespace usf;
   const Rgb &R = ALARM_RED, &D = ALARM_SHADE;
   prism(out, 0, 0, 0, 0.08, 0.15, 10, D, FIXED, 0.13);
@@ -382,7 +382,7 @@ GEO_US_MODEL(stopSign);
 GEO_US_MODEL(muniStop);
 GEO_US_MODEL(plainStop);
 GEO_US_MODEL(uspsBox);
-GEO_US_MODEL(sfFireAlarmBox);
+GEO_US_MODEL(downtownFireAlarmBox);
 GEO_US_MODEL(nycFireAlarmBox);
 GEO_US_MODEL(parkingMeter);
 GEO_US_MODEL(mapKiosk);
