@@ -1,5 +1,5 @@
 #!/bin/zsh
-# foot-low.sh: the table of the low footbridges anew (geo/ride/foot_low_data.hpp), after an edit of data/bridges-sf.txt or a new bake. On builder, in its own folder; about 2 minutes.
+# foot-low.sh: the table of the low footbridges anew (data/cities/<city>/places/foot-low.json), after an edit of data/bridges-sf.txt or a new bake. On builder, in its own folder; about 2 minutes.
 #   zsh tools/foot-low.sh [ID,ID]     with ids: also these bridges point by point.  Full lists: build/live/foot-low/*.log
 set -e
 cd "$(dirname "$0")/.."
@@ -13,4 +13,4 @@ for c in san-francisco paris-centre; do
 done
 scp -q $H:$R/port/san-francisco.tsv $H:$R/port/paris-centre.tsv $D/
 grep -hE '^(SUM|HAND|WARNING|  )' $D/san-francisco.log $D/paris-centre.log
-python3 -I tools/foot-low-pack.py $D geo/ride/foot_low_data.hpp
+python3 -I tools/foot-low-pack.py $D && python3 tools/postbake.py all places

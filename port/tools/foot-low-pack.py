@@ -1,11 +1,10 @@
-"""foot-low-pack.py DIR OUT.hpp: the two tables of foot_low_make as a header (tools/foot-low.sh runs it)."""
+"""foot-low-pack.py DIR: the tables of foot_low_make as data/cities/<city>/places/foot-low.json (tools/foot-low.sh runs it). One line a way; what is in it: geo/places/foot_low.hpp."""
 import os, sys
-d, o = sys.argv[1:]
-s = '// Made by tools/foot-low.sh from the tiles and data/bridges-sf.txt: do not edit. Rows: edge id, on the ground (1), length, baked height at both ends, x z of both ends, kind, width, rail, distance:height ...\n#pragma once\nnamespace geo {\nnamespace footlow {\n'
-for n, f in (('SF', 'san-francisco'), ('PARIS', 'paris-centre')):
-    rows = open(f'{d}/{f}.tsv').read().splitlines()
-    assert rows, f
-    s += f'inline const char* const {n}[] = {{\n' + ''.join(f'"{r}",\n' for r in rows) + 'nullptr};\n'
-    print(f, len(rows), 'ways')
-open(o + '.new', 'w').write(s + '}  // namespace footlow\n}  // namespace geo\n')
-os.replace(o + '.new', o)
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "postbake")]
+import places
+for city in ("san-francisco", "paris-centre"):
+    rows = open(f"{sys.argv[1]}/{city}.tsv").read().splitlines()
+    assert rows, city
+    places.write_source(city, "foot-low", {"bakedFor": city, "ways": [{"way": r} for r in rows]})
+    print(city, len(rows), "ways")

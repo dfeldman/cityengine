@@ -16,11 +16,13 @@ public/cities/paris-centre/post/places/cemeteries.json
 public/cities/paris-centre/post/places/courts.json
 public/cities/paris-centre/post/places/entertainers.json
 public/cities/paris-centre/post/places/flower-gardens.json
+public/cities/paris-centre/post/places/foot-low.json
 public/cities/paris-centre/post/places/front-quarters.json
 public/cities/paris-centre/post/places/metro-entrances.json
 public/cities/paris-centre/post/places/mural-quarters.json
 public/cities/paris-centre/post/places/rail-gaps.json
 public/cities/paris-centre/post/places/roundabouts.json
+public/cities/paris-centre/post/places/setts.json
 public/cities/paris-centre/post/places/shore-gardens.json
 public/cities/paris-centre/post/places/stairs.json
 public/cities/paris-centre/post/places/stations.json
@@ -92,6 +94,7 @@ public/landmarks/paris-fountains.json
 public/landmarks/paris-fountains-generic.json
 src/render/paris/hand-boats.json
 port/assets/signs/letters.json
+port/assets/signs/letters3d.bin
 port/assets/statue-models-sf.json
 port/assets/statue-models-paris.json
 port/assets/statue-models-generic.json

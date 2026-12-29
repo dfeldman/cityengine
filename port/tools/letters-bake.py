@@ -1,6 +1,7 @@
 # letters-bake.py — the outlines of the project's sign typefaces (tools/signgen/signs.json `fonts`, macOS system fonts) as flat triangles and edge loops for the 3D
-# lettering (geo/letters3d.hpp). Writes geo/letters3d_data.hpp: whole numbers, 1000 = the height of a capital H. No word is baked, only letters: any sign is set at run time.
+# lettering (geo/letters3d.hpp). Writes assets/signs/letters3d.bin: whole numbers, 1000 = the height of a capital H. No word is baked, only letters: any sign is set at run time.
 #   blender -b -P port/tools/letters-bake.py        (seconds; only when a typeface or a letter is added)
+import struct
 import bpy, bmesh, json, os
 HERE = os.path.dirname(os.path.abspath(__file__)); F = json.load(open(os.path.join(HERE, '../../tools/signgen/signs.json')))['fonts']
 RES = 2        # curve steps between two control points (more = rounder, heavier)
@@ -58,7 +59,7 @@ for name, face, fat in STYLES:
         out += [round(adv * K), len(L), *L, len(V), *[c for p in V for c in p], len(T), *[i for t in T for i in t]]
     print('STYLE', name, n, 'letters', len(out), 'numbers so far')
 names = [s[0] for s in STYLES]
-with open(os.path.join(HERE, '../geo/letters3d_data.hpp'), 'w') as f:
-    f.write('// letters3d_data.hpp — written by tools/letters-bake.py (never by hand): the outlines of the sign typefaces; read by letters3d.hpp. A letter: advance, loops, their lengths, points, x y ..., triangles, i j k ...\n#pragma once\nnamespace geo { namespace letters3d { namespace data {\n')
-    f.write('inline const char* const STYLES[] = {' + ', '.join(f'"{n}"' for n in names) + '};\ninline const int INDEX[][3] = {\n' + ',\n'.join(', '.join(f'{{{names.index(a)},{b},{c}}}' for a, b, c in index[i:i + 12]) for i in range(0, len(index), 12)) + '};\ninline const short D[] = {\n')
-    f.write(',\n'.join(','.join(map(str, out[i:i + 60])) for i in range(0, len(out), 60)) + '};\n}}}\n')
+def words(v): return struct.pack(f'<{len(v)}i', *v)
+with open(os.path.join(HERE, '../assets/signs/letters3d.bin'), 'wb') as f:   # the layout: geo/letters3d_file.hpp
+    f.write(b'L3D1' + words([len(names)]) + b''.join(words([len(n)]) + n.encode() for n in names))
+    f.write(words([len(index)]) + b''.join(words([names.index(a), b, c]) for a, b, c in index) + words([len(out)]) + struct.pack(f'<{len(out)}h', *out))

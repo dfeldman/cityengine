@@ -3,7 +3,7 @@
 #pragma once
 #include "city_state.hpp"
 #include "city_helpers.hpp"
-#include "setts_data.hpp"
+#include "places/setts.hpp"
 
 namespace geo {
 namespace setts {
@@ -28,18 +28,12 @@ inline int street(const City& c, double x, double z) {
 inline V3c walk(const City& c, const std::string& surface, const CityPoint& at, V3c pavement) {
   if (ON && surface == "cobblestone") pavement[2] = code(street(c, at.x, at.z)); else if (ON && surface == "brick") pavement[2] = code(6); return pavement;
 }
-struct Square { int kind = 0; std::vector<XZ> ring; double x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; };   // 1e-6 degrees from 2.3, 48.86
-inline const std::vector<Square>& squares() {
-  static const std::vector<Square> all = [] {
-    std::vector<Square> o; for (const int* p = SQUARES; *p >= 0;) { Square s; s.kind = *p++; const int n = *p++; for (int i = 0; i < n; i++, p += 2) { s.ring.push_back({(double)p[0], (double)p[1]}); s.x0 = std::min(s.x0, (double)p[0]); s.x1 = std::max(s.x1, (double)p[0]); s.z0 = std::min(s.z0, (double)p[1]); s.z1 = std::max(s.z1, (double)p[1]); } o.push_back(std::move(s)); } return o; }();
-  return all;
-}
 /** the setts of a paved piece (city metres), -1 when none are known there: most of its corners, drawn in a little, must lie in a square of the list */
 inline int square(const City& c, const Ring& r) {
   if (!ON || !c.proj || !paris(c) || r.size() < 3) return -1;
   double mx = 0, mz = 0; for (const auto& p : r) { mx += p.x / (double)r.size(); mz += p.z / (double)r.size(); }
-  std::vector<XZ> q; for (const auto& p : r) { const LatLon l = c.proj->toLatLon({p.x + (mx - p.x) * 0.08, p.z + (mz - p.z) * 0.08}); q.push_back({(l.lon - 2.3) * 1e6, (l.lat - 48.86) * 1e6}); }
-  for (const Square& s : squares()) {
+  std::vector<XZ> q; for (const auto& p : r) { const LatLon l = c.proj->toLatLon({p.x + (mx - p.x) * 0.08, p.z + (mz - p.z) * 0.08}); q.push_back({l.lon * 1e6, l.lat * 1e6}); }
+  for (const auto& s : c.profile->places<places::Setts>().squares) {
     int in = 0; for (const XZ& p : q) if (p.x >= s.x0 && p.x <= s.x1 && p.z >= s.z0 && p.z <= s.z1 && insideEO(s.ring, p.x, p.z)) in++;
     if (in * 2 > (int)q.size()) return s.kind;
   }

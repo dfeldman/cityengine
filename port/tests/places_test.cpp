@@ -23,6 +23,8 @@
 #include "places/shore_gardens.hpp"
 #include "places/cemeteries.hpp"
 #include "places/entertainers.hpp"
+#include "places/foot_low.hpp"
+#include "places/setts.hpp"
 #include "profile/profile.hpp"
 using namespace geo;
 
@@ -60,6 +62,8 @@ static void all(const Profile& p) {
   one<places::ShoreGardens>(p, [](auto& l) { return l.gardens.size(); });
   one<places::Cemeteries>(p, [](auto& l) { return l.keepOff.size(); });
   one<places::Entertainers>(p, [](auto& l) { return l.hotspots.size(); });
+  one<places::FootLow>(p, [](auto& l) { return l.ways.size(); });
+  one<places::Setts>(p, [](auto& l) { return l.squares.size(); });
   one<places::Viewpoints>(p, [](auto& l) { return l.points.size(); });
 }
 

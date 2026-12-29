@@ -13,6 +13,7 @@ public/cities/san-francisco/post/words.json
 public/cities/san-francisco/post/places/ad-quarters.json
 public/cities/san-francisco/post/places/courts.json
 public/cities/san-francisco/post/places/entertainers.json
+public/cities/san-francisco/post/places/foot-low.json
 public/cities/san-francisco/post/places/golf-courses.json
 public/cities/san-francisco/post/places/kiosks.json
 public/cities/san-francisco/post/places/mural-quarters.json
@@ -168,6 +169,7 @@ src/city/paris-looks.json
 src/render/paris/square-benches.json
 public/rocks/index.json
 port/assets/signs/letters.json
+port/assets/signs/letters3d.bin
 port/assets/statue-models-sf.json
 port/assets/statue-models-paris.json
 port/assets/statue-models-generic.json

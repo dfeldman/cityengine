@@ -139,11 +139,11 @@ inline std::string readBytes(const std::string& path) {
 }
 inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bike") {
   RideGraph g = decodeRide(readBytes(dir + "/ride-" + mode + ".bin"), readBytes(dir + "/ride-" + mode + ".side.json"));
-  footlow::lower(footlow::tableOf(dir + "/"), g);   // (port) the same footbridges as in the tiles (foot_low.hpp)
+  const ProfilePtr profile = profile::loadFor(dir);
+  footlow::lower(footlow::tableOf(*profile), g);   // (port) the same footbridges as in the tiles (foot_low.hpp)
   if (mode == "bike") {
-    const ProfilePtr profile = profile::loadFor(dir);
     const auto own = stairStreets(profile->places<places::Stairs>(), Projection(profile->origin));
-    closeStairs(g, own, footlow::goneRides(footlow::tableOf(dir + "/"), g));
+    closeStairs(g, own, footlow::goneRides(footlow::tableOf(*profile), g));
   }
   markSlips(g);
   // (port) the whole city's streets stay for the ride: without the room their lists grew into

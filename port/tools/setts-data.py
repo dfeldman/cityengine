@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""setts-data.py — which squares and courts of Paris and Versailles are laid in setts: OSM areas (surface sett, cobblestone, unhewn_cobblestone), which the bake keeps only as "paved". Writes geo/setts_data.hpp.
+"""setts-data.py — which squares and courts of Paris and Versailles are laid in setts: OSM areas (surface sett, cobblestone, unhewn_cobblestone), which the bake keeps only as "paved". Writes data/cities/paris-centre/places/setts.json.
   osmium extract -b 2.07,48.78,2.42,48.92 ile-de-france-latest.osm.pbf -o p.pbf
   osmium tags-filter p.pbf a/surface a/place=square -o sq.pbf ; osmium export sq.pbf -f geojsonseq -x print_record_separator=false -o sq.jsonl ; python3 tools/setts-data.py sq.jsonl
 Kinds: shaders/setts.gdshaderinc."""
@@ -25,10 +25,8 @@ for l in open(sys.argv[1]):
         seen.add((round(r[0][0]), round(r[0][1]))); h = zlib.crc32(('%d %d' % r[0]).encode()) % 100
         k = hand if hand is not None else 1 if t['surface'] != 'sett' else 2 if h < 38 else 7 if h < 52 else 3 if h < 72 else 0
         if k == 4 and r[0][0] > 2.2*KX: k = 0   # (courts of honour in Paris itself)
-        rows.append((k, name, [(round(x/KX*1e6)-2300000, round(z/KZ*1e6)-48860000) for x, z in r]))
-out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'geo', 'setts_data.hpp')
-with open(out, 'w') as f:
-    f.write('// setts_data.hpp — made by tools/setts-data.py from OpenStreetMap (ODbL): squares and courts laid in setts. For each: kind, corners, then lon and lat of each in 1e-6 degrees from 2.3, 48.86; ends with -1.\n#pragma once\nnamespace geo { namespace setts {\ninline const int SQUARES[] = {\n')
-    for k, n, r in sorted(rows): f.write('  %d,%d,%s,%s\n' % (k, len(r), ','.join('%d,%d' % q for q in r), '  // ' + n if n else ''))
-    f.write('  -1};\n} }\n')
-print(len(rows), 'squares,', sum(len(r[2]) for r in rows), 'corners,', os.path.getsize(out), 'bytes')
+        rows.append((k, name, [[round(z / KZ, 6), round(x / KX, 6)] for x, z in r]))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, 'postbake')]
+import places
+squares = [{'kind': k, **({'name': n} if n else {}), 'ring': r} for k, n, r in sorted(rows, key=lambda q: (q[0], q[1] or ''))]
+places.write_source('paris-centre', 'setts', {'_about': 'squares and courts laid in setts; made by tools/setts-data.py from OpenStreetMap (ODbL); kind: geo/setts.hpp', 'squares': squares})

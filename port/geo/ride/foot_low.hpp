@@ -15,21 +15,19 @@
 #include "tile.hpp"
 #include "graph.hpp"
 #include "stairs.hpp"
-#include "foot_low_data.hpp"
+#include "../places/foot_low.hpp"
+#include "../profile/profile.hpp"
 namespace geo {
 namespace footlow {
 TUNE(bool, ON, true); TUNE(double, SAME, 0.12); TUNE(double, CUT, 10); TUNE(double, LOOSE, 2.5); TUNE(double, BLEND, 8);   // m: so near must the baked length and heights be to the table's; CUT: by so much may a ride edge stop short of the way's end; LOOSE: its baked heights may differ so much (they are smoothed); BLEND: junctions
-struct Row { bool flat = false; double len = 0, h0 = 0, h1 = 0, x0 = 0, z0 = 0, x1 = 0, z1 = 0, width = 0; std::string kind, rail; std::vector<double> s, y;
-  double at(double d) const { size_t i = 1; while (i + 1 < s.size() && s[i] < d) i++; const double t = jsMax(0, jsMin(1, (d - s[i - 1]) / jsMax(1e-6, s[i] - s[i - 1]))); return y[i - 1] + (y[i] - y[i - 1]) * t; } };
+using Row = places::FootLow::Row;
 using Table = std::unordered_map<long long, Row>;
-/** the city's table, by a path or a name that holds its id; nullptr: a city without one */
-inline const Table* tableOf(const std::string& where) {
-  static const bool off = std::getenv("FOOT_LOW_OFF") != nullptr; if (off || !ON) return nullptr;
-  static const auto read = [](const char* const* l) { Table t; for (; *l; l++) { char* p; Row r; const long long id = std::strtoll(*l, &p, 10); r.flat = std::strtol(p, &p, 10) != 0; r.len = std::strtod(p, &p); r.h0 = std::strtod(p, &p); r.h1 = std::strtod(p, &p); for (double* v : {&r.x0, &r.z0, &r.x1, &r.z1}) *v = std::strtod(p, &p);
-    const auto word = [&]() { while (*p == ' ') p++; std::string w; while (*p && *p != ' ') w += *p++; return w == "-" ? std::string() : w; }; r.kind = word(); r.width = std::strtod(p, &p); r.rail = word();
-    while (*p) { const double s = std::strtod(p, &p); if (*p != ':') break; p++; r.s.push_back(s); r.y.push_back(std::strtod(p, &p)); } if (r.s.size() > 1) t.emplace(id, std::move(r)); } return t; };
-  static const Table sf = read(SF), paris = read(PARIS);
-  return where.find("san-francisco") != std::string::npos ? &sf : where.find("paris-centre") != std::string::npos ? &paris : nullptr;
+/** the city's table, which lives as long as the profile; nullptr: a city without one, or another map than it was made for */
+inline const Table* tableOf(const Profile& profile) {
+  static const bool off = std::getenv("FOOT_LOW_OFF") != nullptr;
+  if (off || !ON || !profile.placeFiles->has(places::FootLow::KIND)) return nullptr;
+  const auto& list = profile.places<places::FootLow>();
+  return list.bakedFor == profile.city ? &list.ways : nullptr;
 }
 /** the row's profile on the points from..to of a line (its way there runs backwards: rev); the points the profile needs are put in. Returns how many were put in, -1: not the way the table means.
  *  raw: the heights as baked, when h may already hold a lowered neighbour's; points put in are put in there too. */

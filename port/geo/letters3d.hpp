@@ -8,7 +8,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include "letters3d_data.hpp"
+#include "letters3d_file.hpp"
 #include "mesh_builder.hpp"
 #include "tune.hpp"
 
@@ -24,10 +24,11 @@ struct Font { std::unordered_map<uint32_t, Glyph> g; };
 inline const std::unordered_map<std::string, Font>& fonts() {
   static const std::unordered_map<std::string, Font> F = [] {
     std::unordered_map<std::string, Font> f;
-    for (const auto& ix : data::INDEX) {
-      const short* p = data::D + ix[2]; Glyph q; q.adv = *p++ / 1000.0; q.nl = *p++; q.loops = p; p += q.nl; q.nv = *p++; q.xy = p; p += q.nv * 2; q.nt = *p++; q.tri = p;
+    const Outlines& O = outlines();
+    for (const auto& ix : O.index) {
+      const short* p = O.numbers.data() + ix[2]; Glyph q; q.adv = *p++ / 1000.0; q.nl = *p++; q.loops = p; p += q.nl; q.nv = *p++; q.xy = p; p += q.nv * 2; q.nt = *p++; q.tri = p;
       if (q.nv) { q.x0 = 1e9; q.x1 = -1e9; for (int i = 0; i < q.nv; i++) { q.x0 = std::min(q.x0, q.xy[i * 2] / 1000.0); q.x1 = std::max(q.x1, q.xy[i * 2] / 1000.0); } }
-      f[data::STYLES[ix[0]]].g[(uint32_t)ix[1]] = q;
+      f[O.styles[(size_t)ix[0]]].g[(uint32_t)ix[1]] = q;
     }
     return f;
   }();

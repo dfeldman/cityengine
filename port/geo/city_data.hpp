@@ -145,6 +145,7 @@ struct CityData {
   static std::vector<LoadedTile> readKeys(const std::string& dir, const MapIndexLite& idx, const std::vector<std::pair<int, int>>& keys, const ride::LevelAt& modelLevel,
                                           const std::function<TileData(const TileData&)>& prepare, int threads = 0) {
     ProfTimer pt("readTiles (parse+adapt+prepare)");
+    const ProfilePtr home = profile::loadFor(dir);   // kept while its tables are read
     std::vector<LoadedTile> out(keys.size());
     if (threads <= 0) { const char* e = std::getenv("GP_LOAD_THREADS"); threads = e ? std::atoi(e) : (int)std::min(8u, std::max(1u, std::thread::hardware_concurrency())); }
     threads = std::max(1, std::min(threads, (int)out.size()));
@@ -162,7 +163,7 @@ struct CityData {
           if (!readTileText(f, text)) continue;
           const Json m = Json::parse(text);
           lt.t = adaptTile(m, idx);
-          footlow::lower(footlow::tableOf(dir), lt.t.edges);  // (port) footbridges down to their banks (ride/foot_low.hpp)
+          footlow::lower(footlow::tableOf(*home), lt.t.edges);  // (port) footbridges down to their banks (ride/foot_low.hpp)
           if (modelLevel) ride::liftPackedWalks(modelLevel, lt.t.edges);  // map/store.ts:77
           if (prepare) lt.t = prepare(lt.t);
           lt.tx = m["tx"].n; lt.ty = m["ty"].n; lt.present = true;
