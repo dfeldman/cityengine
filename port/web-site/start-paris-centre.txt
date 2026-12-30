@@ -12,6 +12,7 @@ port/assets/cars/sides-fr.webp
 port/assets/cities.json
 public/cities/paris-centre/v3/index.json
 public/cities/paris-centre/post/profile.json
+public/cities/paris-centre/post/town-heat.json
 public/cities/paris-centre/post/words.json
 public/cities/paris-centre/post/places/ad-quarters.json
 public/cities/paris-centre/post/places/balloons.json
