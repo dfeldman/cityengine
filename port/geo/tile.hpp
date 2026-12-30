@@ -12,6 +12,7 @@
 #include <vector>
 #include "json.hpp"
 #include "jsnum.hpp"
+#include "traffic/turned_map.hpp"
 
 namespace geo {
 
@@ -172,6 +173,7 @@ inline TileData adaptTile(const Json& m, const MapIndexLite& idx) {
       if (f & SF::park) e.park = true;
       if (f & (SF::busRight | SF::busLeft)) e.busSide = ((f & SF::busRight) ? 1 : 0) | ((f & SF::busLeft) ? 2 : 0);
       if (f & (SF::paintTransit | SF::paintBike)) e.paint = ((f & SF::paintTransit) ? 1 : 0) | ((f & SF::paintBike) ? 2 : 0);
+      turned_map::turnTile(e);   // (tests only)
       t.edges.push_back(std::move(e));
     } else if (role == "rail") {
       const auto zs = zsOf(wi);

@@ -6,6 +6,7 @@
 #include "free_rider_test.cpp"
 #undef main
 #include <cstring>
+#include <sys/mman.h>
 #include <new>
 #include "../godot/src/street_rules.h"
 #include "tune.hpp"
@@ -21,6 +22,7 @@ struct Lit {
   bool operator()(ride::Id id) { const auto* n = c.map.findNode(id); if (!n || !raw(*n)) return false; const int d = drive(*n); std::set<ride::Id> seen{id}; std::vector<ride::Id> q{id};   // (one light for a knot of nodes: the one with most arms)
     for (size_t i = 0; i < q.size(); i++) { const auto* m = c.map.findNode(q[i]); for (ride::Id k : m->edges) if (auto* e = c.map.findEdge(k)) { const ride::Id o = e->a == q[i] ? e->b : e->a; const auto* p = c.map.findNode(o); if (!p || std::hypot(p->at.x - n->at.x, p->at.z - n->at.z) >= (d < 3 ? 25 : 18) || !seen.insert(o).second) continue; q.push_back(o); if (raw(*p) && (drive(*p) > d || (drive(*p) == d && o < id))) return false; } } return true; }
 };
+struct Sum { double km, carCar, touches, wrong, seen; }; static Sum* sum = nullptr;   // what sides=1 compares
 static int oneRide(const std::string& city, double minutes, int seed, bool old, int level, bool verbose) {
   Town c(city, level); Lit lit(c); const auto& cfg = level == 0 ? sim::TRAFFIC_none : level == 1 ? sim::TRAFFIC_some : level == 2 ? sim::TRAFFIC_busy : sim::TRAFFIC_dense;
   { c.signals->~Signals(); new (c.signals.get()) sim::Signals(c.map, [&](ride::Id i) { return lit(i); }, [&](ride::Id i) { const auto* n = c.map.findNode(i); return n && std::max(std::abs(c.cd.tileOf(n->at.x, n->at.z).first - c.cx), std::abs(c.cd.tileOf(n->at.x, n->at.z).second - c.cz)) <= 1; });
@@ -48,7 +50,17 @@ static int oneRide(const std::string& city, double minutes, int seed, bool old, 
   std::printf("%s seed %d: keeps %s, %zu cars came head-on in his lane; two-way streets: %ld on the right, %ld on the left\n", c.id.c_str(), seed, c.map.side < 0 ? "left" : "right", headOn.size(), onRight, onLeft);
   std::printf("%-13s seed %d: %.1f km | stopped %.0f s, under 9 km/h %.0f, longest %.0f | lights %ld, green %ld | touches %ld, falls %ld, through cars %.0f s, squeezed %ld, released %ld | cars %.0f in %.0f m, %.1f m/s, first minute %.1f in 30 m | car-car %ld, stuck >20 s %ld, >60 s %ld, longest %.0f | turned %ld gone %ld |%s\n", city.c_str(), seed, c.dist / 1000, stop, slow, c.stillMost, lights, green, touches, (long)c.loop->stats.carHits, ghost, (long)c.loop->stats.squeezed, c.traffic->freeStats.releases, near / N, NEAR_M, vsum / std::max(1.0, moving), calm / (60 / DT), carCar, slowCars, stuck, worst, c.traffic->favourStats.turned, c.traffic->favourStats.gone, w.c_str());
   for (auto& p : roots) if (p.second > 1) std::printf("    %d %s\n", p.second, p.first.c_str());
+  if (sum) *sum = {c.dist / 1000, (double)carCar, (double)touches, (double)(c.map.side < 0 ? onRight : onLeft), (double)(onRight + onLeft)};
   return c.nan == 0 && c.stillMost < 45 ? 0 : 1;
+}
+/** sides=1: every ride once keeping right and once keeping left on the map turned round (traffic/turned_map.hpp). Left may be no worse: MORE times the contacts at most. A ride's contacts are mostly chance (0 to 126 in ten minutes), so it fails
+ *  only where the mean of left - MORE * right lies over 0 by more than SURE standard errors of the pairs: a few seeds find a coarse fault only; seeds=60 city=san-francisco for a figure */
+static int bothSides(const std::vector<std::pair<std::string, int>>& rides, double minutes, int level, int jobs) {
+  constexpr double MORE = 1.15, SURE = 2, WRONG = 0.02; const size_t n = rides.size() * 2; Sum* all = (Sum*)mmap(nullptr, n * sizeof(Sum), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0); std::fflush(stdout);
+  size_t i = 0; int on = 0, failed = 0; while (i < n || on) { if (i < n && on < jobs) { if (fork() == 0) { if (i % 2) { setenv("TUNE_side_DRIVE_SIDE", "-1", 1); setenv("TUNE_turned_map_ON", "1", 1); tune::apply({}); } sum = all + i; const int r = oneRide(rides[i / 2].first, minutes, rides[i / 2].second, false, level, false); std::fflush(stdout); _exit(r); } i++; on++; continue; } int st; if (wait(&st) > 0) { on--; failed += st != 0; } }
+  for (const char* city : {"paris-centre", "san-francisco"}) { Sum q[2]{}; double hours = 0, d1 = 0, d2 = 0, m = 0; for (size_t k = 0; k < n; k++) if (rides[k / 2].first == city) { Sum& t = q[k % 2]; const Sum& a = all[k]; t.km += a.km; t.carCar += a.carCar; t.touches += a.touches; t.wrong += a.wrong; t.seen += a.seen; hours += minutes / 120; if (k % 2) { const double d = a.carCar - MORE * all[k - 1].carCar; d1 += d; d2 += d * d; m++; } } if (hours == 0) continue; const double mean = d1 / m, error = m > 1 ? std::sqrt(std::max(0.0, d2 / m - mean * mean) / (m - 1)) : 0;
+    for (int s = 0; s < 2; s++) { const Sum& t = q[s]; const bool ok = t.wrong <= WRONG * t.seen && t.seen > 100 && (!s || mean <= SURE * error); failed += !ok; std::printf("%s %-13s %s: %.1f contacts an hour between cars, %.1f of the rider, %.2f %% on the wrong half of a two-way street, %.1f km\n", ok ? "ok  " : "FAIL", city, s ? "left " : "right", t.carCar / hours, t.touches / hours, 100 * t.wrong / std::max(1.0, t.seen), t.km); } }
+  std::printf("%s: both sides\n", failed ? "FAIL" : "PASS"); return failed != 0;
 }
 int main(int argc, char** argv) {
   tune::apply({});   // (TUNE_rider_favour_GW_FAR=120 ... in the environment)
@@ -56,6 +68,7 @@ int main(int argc, char** argv) {
   const double minutes = std::atof(arg("minutes", "20").c_str()); const int jobs = std::atoi(arg("jobs", "3").c_str()), seeds = std::atoi(arg("seeds", "3").c_str()); const std::string city = arg("city", "");
   if (!city.empty() && !arg("seed", "").empty()) return oneRide(city, minutes, std::atoi(arg("seed", "1").c_str()), arg("old", "0") == "1", std::atoi(arg("level", "3").c_str()), arg("verbose", "0") == "1");
   std::vector<std::pair<std::string, int>> todo; for (const char* q : {"paris-centre", "san-francisco"}) if (city.empty() || city == q) for (int i = 1; i <= seeds; i++) todo.push_back({q, i}); std::fflush(stdout);
+  if (arg("sides", "0") == "1") return bothSides(todo, minutes, std::atoi(arg("level", "3").c_str()), jobs);
   size_t i = 0; int on = 0, failed = 0; while (i < todo.size() || on) { if (i < todo.size() && on < jobs) { if (fork() == 0) { const int r = oneRide(todo[i].first, minutes, todo[i].second, arg("old", "0") == "1", std::atoi(arg("level", "3").c_str()), false); std::fflush(stdout); _exit(r); } i++; on++; continue; } int st; if (wait(&st) > 0) { on--; failed += st != 0; } }
   std::printf("%s: %d of %zu rides failed\n", failed ? "FAIL" : "PASS", failed, todo.size()); return failed != 0;
 }

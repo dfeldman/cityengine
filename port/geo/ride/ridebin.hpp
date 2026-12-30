@@ -11,6 +11,7 @@
 #include <sstream>
 #include "json.hpp"
 #include "graph.hpp"
+#include "../traffic/turned_map.hpp"
 #include "stairs.hpp"
 #include "foot_low.hpp"
 
@@ -145,6 +146,7 @@ inline RideGraph loadRide(const std::string& dir, const std::string& mode = "bik
     const auto own = stairStreets(profile->places<places::Stairs>(), Projection(profile->origin));
     closeStairs(g, own, footlow::goneRides(footlow::tableOf(*profile), g));
   }
+  turned_map::turnRides(g);   // (tests only)
   markSlips(g);
   // (port) the whole city's streets stay for the ride: without the room their lists grew into
   for (RideEdge& e : g.edgeList) { e.points.shrink_to_fit(); e.heights.shrink_to_fit(); e.over.shrink_to_fit(); }
