@@ -2,7 +2,7 @@
 
 Written by `port/tools/landmarks-left.py`: run it again, do not edit. It asks both games, so a landmark leaves the list when it is built.
 
-4152 builders in TypeScript, 3884 of them placed by the manifests; 0 placed ones have no C++ builder.
+4152 builders in TypeScript, 3885 of them placed by the manifests; 0 placed ones have no C++ builder.
 
 ## paris-centre: placed
 

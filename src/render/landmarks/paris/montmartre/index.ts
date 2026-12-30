@@ -18,9 +18,11 @@ import { modernApartments77725812 } from './apartments-77725812.ts'
 import { modernApartments68925699 } from './apartments-68925699.ts'
 import { modernApartments77757523 } from './apartments-77757523.ts'
 import { artDecoApartments78006277 } from './apartments-78006277.ts'
+import { porcelaineriesClignancourt } from '../industrial/porcelainerie-clignancourt.ts'
 
 export const PARIS_MONTMARTRE: Record<string, (out: MeshBuilder, fit: Fit) => void> = {
   gustaveRouanet, carrouselMontmartre, notreDameDeClignancourt, lyceeBelliard, hotelMercureMontmartre, halleSaintPierre, maisonTzara,
   villaJunot, fontaineAlfredStevens, dalidaBust, curvedTerraces, modernApartments77725812, modernApartments68925699,
   modernApartments77757523, artDecoApartments78006277, maisonRose, placeDuTertre,
+  porcelaineriesClignancourt,
 }

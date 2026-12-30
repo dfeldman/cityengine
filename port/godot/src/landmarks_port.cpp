@@ -267,6 +267,7 @@
 #include "landmarks/paris_audit_iron_halls.hpp"
 #include "landmarks/paris_egliseSaintMarcel.hpp"
 #include "landmarks/paris_audit_refuge.hpp"
+#include "landmarks/paris_porcelainerie_clignancourt.hpp"
 #include "landmarks/paris_audit_towers.hpp"
 #include "landmarks/paris_egliseTrinite.hpp"
 #include "landmarks/paris_batch2_unesco_enclosure.hpp"
@@ -728,6 +729,7 @@ static const std::unordered_map<std::string, BuildFn>& table() {
     {"hallSecretan", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_iron_halls::hallSecretan(mb, p.built); }},
     {"egliseSaintMarcel", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egliseSaintMarcel(mb, p.built); }},
     {"citeRefugeArmeeDuSalut", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_refuge::citeRefugeArmeeDuSalut(mb, p.built); }},
+    {"porcelaineriesClignancourt", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::porcelaineriesClignancourt(mb, p.built); }},
     {"hotelMeridienEtoile", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_towers::hotelMeridienEtoile(mb, p.built); }},
     {"tourHorizons", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)in; geo::audit_towers::tourHorizons(mb, p.built); }},
     {"egliseTrinite", [](geo::MeshBuilder& mb, const geo::Placement& p, const Input& in) { (void)p; (void)in; geo::egliseTrinite(mb, p.built); }},

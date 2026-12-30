@@ -178,6 +178,7 @@ import { unescoEnclosure } from '../../src/render/landmarks/paris/batch2/unesco-
 import { egliseTrinite } from '../../src/render/landmarks/paris/protestant.ts'
 import { hotelMeridienEtoile, tourHorizons } from '../../src/render/landmarks/paris/audit/towers.ts'
 import { citeRefugeArmeeDuSalut } from '../../src/render/landmarks/paris/audit/refuge.ts'
+import { porcelaineriesClignancourt } from '../../src/render/landmarks/paris/industrial/porcelainerie-clignancourt.ts'
 import { egliseSaintMarcel } from '../../src/render/landmarks/paris/protestant.ts'
 import { hallSaintMartin, hallSaintQuentin, hallSecretan } from '../../src/render/landmarks/paris/audit/iron-halls.ts'
 import { egliseSaintPierre } from '../../src/render/landmarks/paris/protestant.ts'
@@ -926,6 +927,7 @@ lm('egliseTrinite', egliseTrinite, F3(9.38, 12.53))
 lm('tourHorizons', tourHorizons, { hx: 30, hz: 30, height: 88, ring: rr(30, 30) })
 lm('hotelMeridienEtoile', hotelMeridienEtoile, { hx: 60, hz: 60, height: 33, ring: rr(60, 60) })
 lm('citeRefugeArmeeDuSalut', citeRefugeArmeeDuSalut, frameFit({ hx: 40, hz: 20, height: 12, rot: 0.6, cx: 3290, cz: -3750 }))
+lm('porcelaineriesClignancourt', porcelaineriesClignancourt, { hx: 8.3, hz: 9.3, height: 17, ring: rr(8.3, 9.3) })
 lm('egliseSaintMarcel', egliseSaintMarcel, F3(13.2, 10.0))
 lm('hallSecretan', hallSecretan, { hx: 25, hz: 19, height: 17.5, ring: rr(25, 19) })
 lm('hallSaintQuentin', hallSaintQuentin, { hx: 22, hz: 16, height: 12.3, ring: rr(22, 16) })
