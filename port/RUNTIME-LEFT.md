@@ -173,7 +173,7 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - bake: steps of metres where a bridge meets its streets: bridges.ts lifts ends and joining streets, listed-walkways lowers the deck alone (AcidCity1 1011,113: 5.4 m, the kept test case; its data are not in public/cities, so not counted). The node counts are in group 8 | S | T
 - AcidCity1's Tokyo corner, 30 December (CHECKLIST.md there, "Round 7"): 350 rides and 20 free ones without a fall or crash; three levels and driving on the left (99 % keep left) hold. The bake's: short bridges lift their end streets to 18 %, canals 3 m too high, short bicycle underpasses lost, roundabouts without `oneway` run both ways (told to the bake session). Not looked at: deliveries and turn plate on nameless streets, mast arms, van doors, the rider in a roundabout
 - AcidCity2 (30 December; port/data/cities/acidcity2/CHECKLIST.md, pictures: tools/acid/cases.py), faults by case, x,z there, causes not looked for unless said:
-  - 16 roofs on posts are in the tiles and not drawn: bus station (-5,221), petrol station (38,221), as in acidcity1. 9: the roof over the shopping street (15,180) is not drawn either; the bake leaves out roofs with layer=1 (`canopy`) | S | T
+  - 9 the roof over the shopping street (15,180) is not drawn: the bake leaves out roofs with layer=1 (`canopy` in building-outlines.ts; told to the bake session 30 December). The other roofs on posts are drawn since then (geo/roof_posts.hpp) | S | T
   - 9 the arcade has no piers or arches (-37,149), though the data has what arcades.hpp asks for | S | T
   - 10 a shop on a slope: no shop front, its floor 0.7 to 1.6 m under the pavement (-190,53) | S | T
   - 1, 13 pale shards of paving on lower ground (-140,178), (-115,-108) | S | T
@@ -182,7 +182,6 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Cars at the wrong height near tunnels (one cause? the street over the tube and the ground pulled down at its mouth): a car 2 m in the air before the tunnel of boulevard Patrick Devedjian (Paris x,z -6035,2993), cars hanging through the vault of the Tuileries tunnel (from -215,86.2 inwards) | M | T
 - The mouth at Paris x,z -6024,2999: rock and torn ground before a narrow opening; at -5969,3175 humps of ground beside the road | S | T
 - A car floats 1.1 m over the road at (998,-173) in acidcity1; a hole whose floor lies at sea level looks like water (1145,-550), cause guessed | S | T
-- The roof over a bus station is in the tiles and not drawn: acidcity1 (886,928), cause not looked for (roofs on posts, carports and station canopies are common in Tokyo) | S | T
 - Alleys without a pavement still get a paved strip (acidcity1) | S | T
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
