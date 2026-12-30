@@ -54,7 +54,7 @@ inline size_t close(TileBuild& T, const std::string& mesh, Terrain& terrain, Cit
       for (const auto& f : foot) for (int q = 0; q < 3; q++) edges[ek(f[q], f[(q + 1) % 3])]++;
       for (const auto& f : foot) { const uint32_t l[3] = {down(f[0]), down(f[1]), down(f[2])}; b.indices.insert(b.indices.end(), l, l + 3);
         for (int q = 0; q < 3; q++) { const int r = (q + 1) % 3; if (edges.count(ek(f[r], f[q]))) continue; if (P[f[q] * 3 + 1] - P[l[q] * 3 + 1] < .06 && P[f[r] * 3 + 1] - P[l[r] * 3 + 1] < .06) continue; const uint32_t s[6] = {f[q], f[r], l[r], f[q], l[r], l[q]}; b.indices.insert(b.indices.end(), s, s + 6); } } }      // where the lowered ground ends, a skirt up to its neighbour
-    { const std::vector<double> at = P; bankmend::walls(T, at, bare, city && city->profile->surface.bankStone == "limestone"); } return back; }
+    { const std::vector<double> at = P; bankmend::walls(T, at, bare, city && city->profile->surface.bankStone == "limestone", terrain); } return back; }
   return 0;
 }
 }  // namespace bankclose

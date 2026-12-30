@@ -95,10 +95,12 @@ inline void feet(TileBuild& T, MeshBuilder& m, Terrain& t) {
     P[v * 3 + 1] += low - h; }
 }
 /** The painted layers are drawn a little nearer than they lie, over whatever stands within some .2 m + 2 % of the distance: paving that ran on under a wall showed through its foot.
- *  It is cut along the wall's face. A piece: the plan of a stretch of wall and of BEHIND m of ground behind it, and the wall's height there. */
+ *  It is cut along the wall's face, where the ground lies a wall's height over it: a path that runs low on the other side of a narrow wall stays.
+ *  A piece: the plan of a stretch of wall and of BEHIND m of ground behind it, and the wall's height there. */
 TUNE(double, BEHIND, 3.0);
 struct Piece { double p[4][2], lo, hi; };
-inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces) {
+inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces, Terrain& ground) {
+  const auto buried = [&](const std::vector<double>& P, const std::vector<uint32_t>& q) { double x = 0, y = 0, z = 0; for (uint32_t v : q) { x += P[v * 3]; y += P[v * 3 + 1]; z += P[v * 3 + 2]; } const double n = (double)q.size(); return ground.heightAt(x / n, z / n) - y / n > STEP_MOST; };
   if (pieces.empty()) return; constexpr double C = 4; std::unordered_map<int64_t, std::vector<int>> at;
   for (int k = 0; k < (int)pieces.size(); k++) { double b[4] = {1e18, 1e18, -1e18, -1e18}; for (const auto& q : pieces[k].p) { b[0] = std::min(b[0], q[0]); b[1] = std::min(b[1], q[1]); b[2] = std::max(b[2], q[0]); b[3] = std::max(b[3], q[1]); } for (double x = std::floor(b[0] / C) * C; x <= b[2]; x += C) for (double z = std::floor(b[1] / C) * C; z <= b[3]; z += C) at[cellOf(x + C / 2, z + C / 2, C)].push_back(k); }
   using Poly = std::vector<uint32_t>;
@@ -109,7 +111,7 @@ inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces) {
       for (int k : near) { const Piece& w = pieces[k]; if (y > (w.lo + w.hi) / 2) continue; double turn = 0; for (int q = 0; q < 4; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; turn += a[0] * c[1] - a[1] * c[0]; } std::vector<Poly> rest;
         for (Poly& poly : left) { std::vector<Poly> outside; Poly in = poly; for (int q = 0; q < 4 && in.size() > 2; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; const auto side = [&](uint32_t v) { const double d = (c[0] - a[0]) * (P[v * 3 + 2] - a[1]) - (c[1] - a[1]) * (P[v * 3] - a[0]); return turn > 0 ? d : -d; };
             Poly i, o; for (size_t n = 0; n < in.size(); n++) { const uint32_t v = in[n], u = in[(n + 1) % in.size()]; const double dv = side(v), du = side(u); (dv >= 0 ? i : o).push_back(v); if ((dv >= 0) != (du >= 0)) { const uint32_t c2 = mix(v, u, dv / (dv - du)); i.push_back(c2); o.push_back(c2); } } if (o.size() > 2) outside.push_back(o); in = i; }
-          if (in.size() > 2) { cut = true; rest.insert(rest.end(), outside.begin(), outside.end()); } else rest.push_back(poly); }
+          if (in.size() > 2 && buried(P, in)) { cut = true; rest.insert(rest.end(), outside.begin(), outside.end()); } else rest.push_back(poly); }
         left = std::move(rest); }
       any |= cut; for (const Poly& q : left) for (size_t n = 1; n + 1 < q.size(); n++) out.insert(out.end(), {q[0], q[n], q[n + 1]}); }
     if (any) m.indices = std::move(out);
@@ -119,7 +121,7 @@ inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces) {
     for (auto* q : {&P, &m.normals, &m.uvs, &m.uvs2, &m.colors}) { const size_t K = q->size() / V; if (!K) continue; for (size_t v = 0; v < V; v++) if (to[v] != UINT32_MAX && to[v] != v) std::copy_n(q->data() + v * K, K, q->data() + to[v] * K); q->resize(kept * K); } }
 }
 /** `faces`: the ground's steep triangles that no drawn wall covers, corners in P; PALE: walls of limestone, not concrete */
-inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<std::array<uint32_t, 3>>& faces, bool PALE) {
+inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<std::array<uint32_t, 3>>& faces, bool PALE, Terrain& ground) {
   const double ENDS = PALE ? (double)WALL_LEAST : std::min<double>(WALL_LEAST, WALL_ENDS); WALLED = 0; if (!WALLS || faces.empty()) return; std::unordered_map<int64_t, std::vector<uint32_t>> cells; std::unordered_map<uint32_t, std::array<double, 2>> ends;
   for (const auto& f : faces) for (uint32_t v : f) if (ends.emplace(v, std::array<double, 2>{0, 0}).second) cells[cellOf(P[v * 3], P[v * 3 + 2], REACH)].push_back(v);
   const auto round = [&](double x, double z, auto&& fn) { for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (auto it = cells.find(cellOf(x + i * REACH, z + j * REACH, REACH)); it != cells.end()) for (uint32_t w : it->second) if (std::hypot(P[w * 3] - x, P[w * 3 + 2] - z) <= REACH) fn(w); };
@@ -149,7 +151,7 @@ inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<
       i = e + 1; } };
   for (int i = 0; i < (int)pts.size(); i++) if (!pts[i].used && pts[i].to.size() == 1) run(i);
   for (int i = 0; i < (int)pts.size(); i++) if (!pts[i].used && !pts[i].to.empty()) run(i);
-  cutBehind(T, pieces);
+  cutBehind(T, pieces, ground);
   if (!w.indices.empty()) T.push("bankwall:" + T.k, GROUP::base, "cartoonLandmark", std::move(w));
 }
 }  // namespace bankmend
