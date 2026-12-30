@@ -95,13 +95,13 @@ inline void feet(TileBuild& T, MeshBuilder& m, Terrain& t) {
     P[v * 3 + 1] += low - h; }
 }
 /** The painted layers are drawn a little nearer than they lie, over whatever stands within some .2 m + 2 % of the distance: paving that ran on under a wall showed through its foot.
- *  It is cut along the wall's face, where the ground lies a wall's height over it: a path that runs low on the other side of a narrow wall stays.
+ *  It is cut along the wall's face, where the ground lies a wall's height over it.
  *  A piece: the plan of a stretch of wall and of BEHIND m of ground behind it, and the wall's height there. */
 TUNE(double, BEHIND, 3.0);
 struct Piece { double p[4][2], lo, hi; };
 inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces, Terrain& ground) {
   const auto buried = [&](const std::vector<double>& P, const std::vector<uint32_t>& q) { double x = 0, y = 0, z = 0; for (uint32_t v : q) { x += P[v * 3]; y += P[v * 3 + 1]; z += P[v * 3 + 2]; } const double n = (double)q.size(); return ground.heightAt(x / n, z / n) - y / n > STEP_MOST; };
-  // a way's own width is never cut: only the paving beside it (two foot paths low between walls had gone, San Francisco -6250,39)
+  // a way's own width is never cut: only the paving beside it (BEHIND took two foot paths on banks 3 to 4 m wide with a drop on both sides, San Francisco -6250,39)
   struct Seg { double ax, az, bx, bz, half; }; std::vector<Seg> ways; std::unordered_map<int64_t, std::vector<int>> wayAt; constexpr double WC = 8;
   for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; for (size_t i = 2; i + 1 < e->points.size(); i += 2) ways.push_back({e->points[i - 2], e->points[i - 1], e->points[i], e->points[i + 1], e->width / 2}); }
   if (!pieces.empty()) for (int k = 0; k < (int)ways.size(); k++) { const Seg& w = ways[k]; for (double x = std::floor((std::min(w.ax, w.bx) - w.half) / WC); x <= std::floor((std::max(w.ax, w.bx) + w.half) / WC); x++) for (double z = std::floor((std::min(w.az, w.bz) - w.half) / WC); z <= std::floor((std::max(w.az, w.bz) + w.half) / WC); z++) wayAt[cellOf((x + .5) * WC, (z + .5) * WC, WC)].push_back(k); }
