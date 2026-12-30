@@ -4,7 +4,8 @@ as one package (tools/bake-files.ts). Runs nothing of the bake; seconds for a sm
 
     package.py MAP|BAKE OUT [--replace] [--through-links]        MAP: its current bake
 
-OUT gets package.json (the whole city), index.json, tiles/ and terrain.bin (map format v2), and bake.json with the number that stands in
+OUT gets package.json (the whole city), index.json, tiles/ and terrain.bin (map format v2), archetypes.csv (every building with the rule
+that gave its style; not from bakes older than that step), and bake.json with the number that stands in
 the index of the game's files. The tools read tools/cache/bake/MAP, and refuse it if that number is not the one in public/cities/MAP/v3: so
 for them it is `package.py MAP tools/cache/bake/MAP` after `bake use MAP`. decks-undo.json is not made: only bake.ts --decks read it back.
 
@@ -18,12 +19,11 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "runner"))
 import bakes, store as stores
 
-OURS = {"package.json", "index.json", "terrain.bin", "bake.json", "tiles", "decks-undo.json"}
+OURS = {"package.json", "index.json", "terrain.bin", "bake.json", "tiles", "archetypes.csv", "decks-undo.json"}
 
 
-def parts(store, bake):
+def parts(record, store, bake):
     """{file: hash} of all that the tiles of this bake were cut from"""
-    record = bakes.trace(store, bake)
     cut = [s for slot, s in record["steps"].items() if slot.startswith("map/") and "package" in s["inputs"]]
     if not cut:
         raise SystemExit(f"the tiles of {bake['id']} were not cut from a package (a map of `map-today`?)")
@@ -59,14 +59,17 @@ def main(args):
         raise SystemExit(f"{bake['id']} has no index of tiles in the store: bake {bake['map']} again")
     with open(store.object(index), encoding="utf-8") as f:
         number = json.load(f)["bake"]
+    record = bakes.trace(store, bake)
+    table = {n: h for slot, s in record["steps"].items() if slot.startswith("archetypes/") for n, h in s["files"].items() if store.has(h)}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with tempfile.TemporaryDirectory(dir=os.path.dirname(out), prefix=".package-") as work:   # (beside it: then moving is one step)
         given, new = os.path.join(work, "in"), os.path.join(work, "out")
         os.makedirs(os.path.join(new, "tiles"))
-        store.lay_out(stores.Tree(parts(store, bake)), given)
+        store.lay_out(stores.Tree(parts(record, store, bake)), given)
         run = subprocess.run(["node", "--max-old-space-size=16384", "--experimental-strip-types", "--no-warnings", os.path.join(HERE, "package.ts"), given, new])
         if run.returncode:
             raise SystemExit("package.ts failed; nothing was written")
+        store.lay_out(stores.Tree(table), new)
         with open(os.path.join(new, "bake.json"), "w", encoding="utf-8") as f:
             f.write(json.dumps({"bake": number, "at": made, "from": bake["id"]}, separators=(",", ":")) + "\n")
         if os.path.isdir(out):

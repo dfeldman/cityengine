@@ -152,8 +152,8 @@ export type State = {
   buildings: PackedBuilding[]
   /** how many got their storeys from the neighbours */
   inferredCount: number
-  /** a line for each building: which rule gave its style */
-  audit: string[]
+  /** a row for each building: which rule gave its style (the columns: bakery/steps/archetypes) */
+  audit: (string | number)[][]
   /** the outlines that were raised to their floating parts */
   raisedOutlines: Set<number>
   /** the buildings with a name worth showing */

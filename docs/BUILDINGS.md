@@ -210,7 +210,7 @@ manifest entry, with `status`, `how` and the district — and so the batch — t
 
 The other twenty-six thousand are decided at bake time by the region's classifier (`src/city/sf/btype.ts`), and
 they are the ones a systematic error hides in. So every rule in that classifier carries a NAME, the name is
-written out with the building, and `docs/<city>-archetypes.csv` holds a row per building: archetype, style, and
+written out with the building, and `tools/cache/bake/<city>/archetypes.csv` holds a row per building: archetype, style, and
 the rule that chose them. `tools/sf-rules.ts` reads it back:
 
     tools/sf-rules.ts                     every rule, by how many buildings it decided

@@ -13,6 +13,7 @@
  *     index.json, tiles/, terrain.bin        CityPackage (was public/cities/<id>.json), the v2 tiles v3 is converted
  *     decks-undo.json                        from, the bridge decks' undo (old bakes only)
  *     bake.json                              and the bake number they belong to
+ *     archetypes.csv                         every building, with the rule that gave its style (archetypesFile)
  *
  * NEVER STALE: every write to the shipped files records a NEW bake number in both places (`recordBake`), and the
  * tools read the private files only through `readPackage` / `readV2`, which refuse when the two numbers differ — a
@@ -34,6 +35,8 @@ export const WORK = resolve(ROOT, 'tools', 'cache', 'bake')
 export const shippedDir = (id: string): string => resolve(SHIPPED, id, 'v3')
 export const workDir = (id: string): string => resolve(WORK, id)
 export const packageFile = (id: string): string => resolve(WORK, id, 'package.json')
+/** a row for each building, with the rule that gave its style: bakery/steps/archetypes, put there by bakery/tools/package.py */
+export const archetypesFile = (id: string): string => resolve(WORK, id, 'archetypes.csv')
 export const decksUndoFile = (id: string): string => resolve(WORK, id, 'decks-undo.json')
 
 /** A new bake number: when, to the minute, and four random characters (two bakes in one minute differ). */

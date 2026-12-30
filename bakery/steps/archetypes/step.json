@@ -1,0 +1,8 @@
+{
+  "name": "archetypes",
+  "does": "A table to look at, not for the game: every building with its kind, its style and the rule that gave it, so that a style that is wrong everywhere is one sort away.",
+  "reads": {"city": "product:package/archetypes.json"},
+  "writes": ["archetypes.csv"],
+  "run": ["python3", "main.py"],
+  "code": ["main.py"]
+}

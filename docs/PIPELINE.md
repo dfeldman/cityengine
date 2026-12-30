@@ -355,7 +355,7 @@ that each of those is tracked differently or not at all:
 
 ### Live database, not files
 
-Today's state lives in `docs/sf-queue.csv`, `docs/<city>-archetypes.csv`, 53 manifest JSON files, the baked
+Today's state lives in `docs/sf-queue.csv`, `tools/cache/bake/<city>/archetypes.csv`, 53 manifest JSON files, the baked
 tiles, and a review-page export. Four books, four bookkeepers, no reconciliation — and this session produced
 **three different counts of "tall buildings" (570, 252, 45)**, all correct, all measuring different things,
 from three sources. The first one I quoted was the wrong one.

@@ -35,3 +35,4 @@ for (const [file, content] of partsOf({
     waterRings: s.waterBodies.map(({ ring }) => ({ ring })), mappedTrees: s.trees, quayWallsFound: s.quayWalls,
   },
 })) write(file, content)
+write('archetypes.json', [JSON.stringify(s.audit)])

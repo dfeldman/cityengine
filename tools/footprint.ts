@@ -19,12 +19,9 @@
  *   3. nothing, and the caller keeps whatever fallback it had.
  */
 import { readFileSync, existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { Projection } from '../src/city/geo.ts'
 import { TILE, type CityIndex } from '../src/city/tiles.ts'
-import { readV2, readV2Tile } from './bake-files.ts'
-
-const ROOT = resolve(import.meta.dirname, '..')
+import { archetypesFile, readV2, readV2Tile } from './bake-files.ts'
 
 export interface Plan {
   /** half-length along the long axis (local x) and half-width across it, metres */
@@ -164,7 +161,7 @@ export function planFor(cityId: string, id: number, near?: { lat: number; lon: n
 
 /** lat/lon per bare way id, from the bake's archetype table — the cheap way to know which tile to open. */
 export function archetypePositions(cityId: string): Map<number, { lat: number; lon: number }> {
-  const f = resolve(ROOT, 'docs', `${cityId}-archetypes.csv`)
+  const f = archetypesFile(cityId)
   const out = new Map<number, { lat: number; lon: number }>()
   if (!existsSync(f)) return out
   for (const line of readFileSync(f, 'utf8').split('\n').slice(1)) {

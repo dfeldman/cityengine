@@ -3,6 +3,7 @@
   "products": {
     "measured": ["ground-measured"],
     "package": ["city"],
+    "archetypes": ["archetypes"],
     "plants": ["plants"],
     "walls": ["walls"],
     "furniture": ["furniture"],

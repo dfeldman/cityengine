@@ -12,7 +12,7 @@
     "fixes": "data:cities/{data}/fixes/*.json?"
   },
   "writes": ["place.json", "city.json", "zones.json", "terrain.json", "coarse.bin", "blocks.bin", "edges.json", "buildings.json", "areas.json", "rails.json", "fringe.json", "boats.json", "bridges.json",
-             "named-nodes.json", "laid-streets.json", "named-buildings.json", "sports-ways.json", "landmark-ways.json", "water-rings.json", "mapped-trees.json", "quay-walls-found.json"],
+             "named-nodes.json", "laid-streets.json", "named-buildings.json", "sports-ways.json", "landmark-ways.json", "water-rings.json", "mapped-trees.json", "quay-walls-found.json", "archetypes.json"],
   "params": {
     "without": {"type": "list", "default": [], "does": "sources this map has nothing of; anything else that is missing is an error (bakery/lib/bake/downloads.ts)"},
     "passes": {"type": "list", "does": "the passes that make a city from OSM and elevation tiles alone, in order (bakery/lib/bake/city/passes.ts); a recipe says only what is different, in pass-changes", "default": [

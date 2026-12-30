@@ -66,6 +66,7 @@ Only `use` touches the game's folders. The first time, and whenever it finds fil
 | `plants`, `walls`, `furniture`, `name-plates`, `sports-grounds`, `named-places` | what stands there, each from the parts of `city` it needs; lists of passes too |
 | `tiles` | cuts all of it into the tiles, `index.json` and `terrain.bin`: the product `map` |
 | `ride-graphs` | the streets as the rider's routes |
+| `archetypes` | `archetypes.csv`, every building with the rule that gave its style: to look at, not for the game; `tools/package.py` puts it where `tools/sf-rules.ts` reads it |
 | `landmark-builders` | the names of the models the game can make, read from its C++ source as text; only the tests of the landmarks use them |
 | `far-city` | `farmass.bin`, the blocks of the city far away |
 | `landmark-places` | where the landmarks of the region stand; not in the game yet |

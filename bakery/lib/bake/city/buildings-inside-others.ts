@@ -17,8 +17,8 @@ export function pass(s: State, _given: Given): void {
   // a building mapped inside another pulled in a hand's width, so their shared walls stop z-fighting — here,
   // over the whole city: per streamed tile the pair were often in different tiles and never met (BUGS.md #24)
   // the audit trail, grouped by rule so a systematically wrong style is one sort away (docs/BUILDINGS.md)
-  const byRule = new Map<string, number>()
-  for (const row of s.audit) { const r = row.split(',')[7]; byRule.set(r, (byRule.get(r) ?? 0) + 1) }
+  const byRule = new Map<string | number, number>()
+  for (const row of s.audit) { const r = row[7]; byRule.set(r, (byRule.get(r) ?? 0) + 1) }
   console.log(`  ${s.audit.length} buildings classified by ${byRule.size} rules`)
 
   const nested = insetNested(s.buildings)

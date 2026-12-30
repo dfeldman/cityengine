@@ -39,5 +39,5 @@ export function reportRingForms(scanned: number, formed: { id: number; name: str
     console.log(`      way/${String(x.id).padEnd(11)} ${String(Math.round(x.h)).padStart(4)} m  ${x.f.fired.padEnd(5)} `
       + `arc=${x.f.arc}m stair=${x.f.stair}m saw=${x.f.saw}m ortho=${x.f.ortho}%  ${x.name}`)
   }
-  if (formed.length > CAP) console.log(`      …and ${formed.length - CAP} more (docs/<city>-archetypes.csv, column \`form\`)`)
+  if (formed.length > CAP) console.log(`      …and ${formed.length - CAP} more (archetypes.csv, column \`form\`)`)
 }

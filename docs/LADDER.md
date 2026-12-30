@@ -15,7 +15,7 @@ Every building gets a facade style at bake time from `src/city/sf/btype.ts` (SF'
 `chooseStyle` in `src/city/facade.ts`. It reads district, the Assessor's era/use/construction, footprint area,
 lot frontage and height. **26,312 buildings in San Francisco, all styled, for nothing.**
 
-Every rule carries a NAME, and the name is written out with the building to `docs/<city>-archetypes.csv`.
+Every rule carries a NAME, and the name is written out with the building to `tools/cache/bake/<city>/archetypes.csv`.
 `tools/sf-rules.ts` reads it back: `--rule=tall`, `--style=skyscraper`, `--guessing`. This exists because a
 wrong style is never wrong once — `h >= 60 → tower → skyscraper` put a glass curtain wall on every apartment
 tower in the city, and it was found by riding past one. **Fix the rule, not the building.**
@@ -321,7 +321,7 @@ something actually fetched.
 
 | file | what | written by |
 |---|---|---|
-| `docs/<city>-archetypes.csv` | every building, its archetype, style and the RULE that chose them | the bake |
+| `tools/cache/bake/<city>/archetypes.csv` | every building, its archetype, style and the RULE that chose them | the bake, put there by `bakery/tools/package.py` |
 | `docs/sf-buildings.csv` | the register: one row per notable building, status and how | `sf-status.ts` |
 | `docs/sf-queue.csv` | the queue: priority and stage | `sf-queue.ts` |
 | `docs/sf-queue-log.csv` | append-only: one row per building per stage, with its photograph | the tools |

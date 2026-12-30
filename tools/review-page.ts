@@ -10,7 +10,7 @@
  *
  * Nothing here knows about San Francisco. The city is an argument and every path comes from it:
  *   public/landmarks/<city>.json   the manifests, in precedence order (FIRST ENTRY WINS, §7)
- *   docs/<city>-archetypes.csv     lat/lon/height for every building in the bake
+ *   tools/cache/bake/<city>/archetypes.csv   lat/lon/height for every building in the bake (bakery/tools/package.py)
  *   docs/<city>-queue.csv          priority, where a queue exists (else height is the proxy)
  *   docs/shots/refs/**             photographs, --refs= adds more directories
  *
@@ -33,6 +33,7 @@ import { readFileSync, writeFileSync, appendFileSync, existsSync, mkdirSync, rea
 import { execFileSync } from 'node:child_process'
 import { resolve, join, basename } from 'node:path'
 import { readManifestFile } from '../src/city/manifest.ts'
+import { archetypesFile } from './bake-files.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const arg = (n: string, f = ''): string => {
@@ -138,7 +139,7 @@ const csv = (file: string): string[][] => {
 
 /** lat/lon/height per bare osm id, from the bake's archetype table (every building in the city). */
 function archetypes(): Map<string, { lat: number; lon: number; height: number }> {
-  const rows = csv(resolve(ROOT, 'docs', `${city}-archetypes.csv`))
+  const rows = csv(archetypesFile(city))
   const m = new Map<string, { lat: number; lon: number; height: number }>()
   for (const r of rows.slice(1)) if (r.length > 3) m.set(r[0], { lat: +r[1], lon: +r[2], height: +r[3] })
   return m

@@ -167,7 +167,7 @@ export function pass(s: State, given: Given): void {
     /*
      * The audit row: which rule gave this building its look. Without it a systematically wrong style — every
      * residential tower drawn as a glass office block — can only be found by riding past one (user,
-     * 2026-09-22). With it, `docs/<city>-archetypes.csv` groups the whole city by rule.
+     * 2026-09-22). With it, the product `archetypes` (its columns: bakery/steps/archetypes) groups the whole city by rule.
      */
     s.audit.push([owner?.id ?? w.id, w.geometry[0].lat.toFixed(6), w.geometry[0].lon.toFixed(6),
       Math.round((owner ? ownerP!.buildingHeight : p.buildingHeight) ?? 0), Math.round(area(ownerRing)),
@@ -176,7 +176,7 @@ export function pass(s: State, given: Given): void {
       // and whether the slot kit can express this building's form at all (LADDER §3c): the column the queue
       // reads to route a building to from-scratch modelling. Appended, so the readers that index by
       // position (tools/sf-rules.ts, tools/review-page.ts) are untouched.
-      form ? `${form.fired}:${form[form.fired]}` : ''].join(','))
+      form ? `${form.fired}:${form[form.fired]}` : ''])
     const raised = s.raiseTo.get(w.id)
     const tall = raised !== undefined && raised > (p.buildingHeight ?? 0)
     const capped = s.capTo.get(w.id)
