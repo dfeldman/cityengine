@@ -241,7 +241,7 @@ check('the table and the comment on top say what a pass takes and leaves', () =>
     for (const f of leaves) ok(new RegExp(`^s\\.${f} = `).test(code.slice(code.search(new RegExp(`${FIELD}${f}\\b`)))), `${name} uses ${f} before it sets it`)
   }
   // (and no pass stands about that no table has)
-  for (const step of Object.keys(KITS)) for (const f of readdirSync(join(BAKERY, 'lib/bake', step))) if (!['passes.ts', 'state.ts', 'files.ts'].includes(f)) ok(used.has(join(BAKERY, 'lib/bake', step, f)), `${step}/${f} is in no table`)
+  for (const step of Object.keys(KITS)) for (const f of readdirSync(join(BAKERY, 'lib/bake', step))) if (!['passes.ts', 'state.ts', 'files.ts', 'stages.json'].includes(f)) ok(used.has(join(BAKERY, 'lib/bake', step, f)), `${step}/${f} is in no table`)
 })
 check('an order that cannot work is an error that says why', () => {
   const some = (...c: unknown[]): string[] => changed(ORDER, { '1-city': c as Change[] })
