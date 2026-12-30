@@ -112,3 +112,9 @@ All rules below are seeded by place, not by chance of the moment, unless marked 
 7. Streets once: only with the compact tile format.
 
 **Room the bake plan should leave now**: a product `structures` (records) fed by `levels`, with `surfaces` made from it; a product `placed` (kind, x, z, yaw, seed, rule version) after `furniture`, `trees` and `buildings/plan`, in tiles of the same grid; C++ steps that may read the finished tiles and write a file beside them, never back into them; stable way ids from one bake to the next, or `foot-low` and `structures` go stale; driving side and region in the keys of placing steps.
+
+## Two heights for one deck (counted by the runtime session, 29 December 2026)
+The bake says the height of a deck twice: in the street's own heights and in the deck ribbon of `post/surfaces.bin`. They differ by more than 5 cm at 1,335 of 19,004 places in Paris and at 136 of 8,235 in San Francisco (some may only be decks that cross). The game keeps the street's own height where both exist.
+- Worst, in metres from the city's origin (x, z): Paris, Avenue Ibsen (5978, 744) 6.0 m; (-6608, 2980) 4.6 m; (-3670, 2133) 3.9 m. San Francisco, 20th Street (1676, -3647) 2.5 m.
+- The whole list: `port/tests/decks_ask_test.cpp`, run with `compare CITY` (once its branch is merged).
+- Wanted: a test step for each city, in which this number may fall but not rise; and, in the redesign, one place that says how high a deck is.
