@@ -168,10 +168,7 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
 - Narrow streets: two-way under 4.2 m get no moving and no parked car (right for safety, but whole quarters would be empty; in Paris 9,393 of 10,740 small two-way streets today). Work vans: width not looked at | S | T
 - bake: `level` ignored: underground stairs, footways and shops come out at street level (Forum des Halles: 121 ways, 87 shops); shops on upper floors compete for ground fronts; untagged streets get 1.8 m pavements that Japan does not have. Told to the bake session | M | D
-- Holes: people and market stands are still placed over an opening and hang in the air (AcidCity1, pit "pyramid", 45.00054,-29.50178); what else is placed without asking the holes? | S | T
-- Streets without names (most of Tokyo): a nameless exit under 40 m is not offered where four or more meet (geo/ride/graph.hpp:268); a gentle bend counts as a turn (next_turn.hpp:40); deliveries crowd onto junctions of two named streets (game/delivery.hpp:229) | S | T
-- Forum des Halles: its four garden basins are drawn as lap pools with stripes (landmarks/paris_lmt30_halles.hpp:92) | S | T
+- Holes: street entertainers, scooters and zoo animals still do not ask the holes; walkers, birds and park people ask but no test lists them | S | T
 - Japanese: only made-up shop names tried; `ja` lacks words for taxis, bins, vans; menus English only (group 6). | M | CM
 - A much bigger map: memory of the ride graph and lists by region (group 4, "Paris memory for phones"); Paris already dies on a phone | L | T
-- Landmarks are built again for each tile that comes under them (Louvre twice and more): costs more in a city full of large buildings | S | T
 Features that are missing, NOT to be built now: shops above the ground floor, upright shop signs, covered shopping streets, plazas on several levels, open-air stations in a trench, a deep Forum des Halles (its well is only as deep as the baked ground).
