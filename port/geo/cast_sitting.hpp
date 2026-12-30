@@ -15,7 +15,7 @@ struct Place { double x = 0, y = 0, z = 0, yaw = 0; float seat = .45f, front = .
 /** whose clothes bend well enough to sit in: no long skirts */
 inline bool canSit(const Person& P) {
   static const char* STAND[] = {"brown_jacket_coat", "black_business_suit_se", "white_suit_set", "long-sleeved_jacket_pa", "sweatshirt_and_jacket_", "navy_blue_casual_suit_", "outwear-_look-3", "brown_outwear", "khaki_woven_symmetrica"};      // short skirts and shorts that a jacket hides once she sits; loose coats that tear open at the shoulders when the arms come forward
-  if (P.is('D') || P.is('B') || P.is('K')) return false; for (const char* n : STAND) if (P.name == n) return false; return true;
+  if (P.is('D') || P.is('B') || P.is('K') || retired(P)) return false; for (const char* n : STAND) if (P.name == n) return false; return true;
 }
 
 /** how far P's thighs slope down to flat feet on a seat so high (rad): 0 level */

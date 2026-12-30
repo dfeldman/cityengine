@@ -46,8 +46,10 @@ struct Person {
   float scale = 1, sole = 0; std::array<Q, BONES> fit; float hole[2] = {-1, -1}; std::vector<float> low;      // against the reference body: leg length; how far under the ankle's rest the shoe goes; per clip: what lifts its feet onto the ground
   bool is(char c) const { return tags.find(c) != std::string::npos; }
 };
-// outfits that stay torn after tools/people/mend.hpp: nobody on the pavement wears them (GP_CAST_ONLY=20,3,6: for a picture, only these people walk)
-inline bool leftOut(const Person& P, int k) { static const std::string only = [] { const char* e = std::getenv("GP_CAST_ONLY"); return e ? "," + std::string(e) + "," : std::string(); }(); return only.empty() ? P.name.rfind("outwear-_look-3", 0) == 0 : only.find("," + std::to_string(k) + ",") == std::string::npos; }
+// outfits that stay torn whatever we did (bakery/workshop/clothes-mending/clothes.md): nobody wears them, on foot, on a bike, on a seat or in a shop window. They stay in the file. The owner's choice, 30 December 2026
+inline bool retired(const Person& P) { static const char* TORN[] = {"outwear-_look-3", "brown_outwear", "sweatshirt_and_jacket_", "black_business_suit_se", "black_simple_outfit", "irregular midi skirt", "khaki_woven_symmetrica", "distressed denim suit"}; for (const char* n : TORN) if (P.name.rfind(n, 0) == 0) return true; return false; }
+// …and who does not walk (GP_CAST_ONLY=20,3,6: for a picture, only these people walk)
+inline bool leftOut(const Person& P, int k) { static const std::string only = [] { const char* e = std::getenv("GP_CAST_ONLY"); return e ? "," + std::string(e) + "," : std::string(); }(); return only.empty() ? retired(P) : only.find("," + std::to_string(k) + ",") == std::string::npos; }
 }  // namespace geo::cast
 #include "cast_children.hpp"
 #include "cast_runner.hpp"

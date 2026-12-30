@@ -51,7 +51,7 @@ def send():
     if opt.get('only'):
         for f in opt['only'].split(','): f = f[5:] if f.startswith('port/') else f; rsync('-rlpc', f'{PORT}/{f}', f'{HOST}:{P}/{f}')
     else:
-        rsync('-rlpc', '--delete', '--exclude=/engine/shaders/variants', '--exclude=__pycache__', '--exclude=.DS_Store', *[f'{PORT}/{d}' for d in SRC], f'{HOST}:{P}/')   # (the variants by themselves: what games there wrote for shaders since changed goes)
+        rsync('-rlpc', '--delete', '--exclude=/engine/shaders/variants', '--exclude=__pycache__', '--exclude=.DS_Store', *[f'{PORT}/{d}' for d in SRC], f'{HOST}:{P}/'); ssh(f'mkdir -p {P}/tests'); rsync('-c', f'{PORT}/tests/world_snap.cpp', f'{HOST}:{P}/tests/')   # (engine/CMakeLists.txt names that one test) (the variants by themselves: what games there wrote for shaders since changed goes)
         learn(); rsync('-rlpc', '--delete', f'{PORT}/engine/shaders/variants', f'{HOST}:{P}/engine/shaders/'); ssh(f'find {POOL} -name "*.gdshader" -mmin -1440 -exec cp -n {{}} {P}/engine/shaders/variants/ \\;', check=False)
 POOL = f'{R}/variants'   # shaders some game met that the Mac's list lacks (only ones that baked, a day long): every folder bakes them before it starts, so no game has to stop for them
 def learn():         # this folder's finds into the pool

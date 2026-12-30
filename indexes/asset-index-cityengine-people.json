@@ -16,13 +16,13 @@
     {
       "id": "cast",
       "name": "The cast: bodies, three levels each, and motion clips",
-      "creationDate": "2026-12-23",
+      "creationDate": "2026-12-30",
       "notes": "Cannot be made again: the recipe is not whole. Changed: fitted to other bodies, simplified, mended, recoloured. Some parts are CC0.",
       "assetFiles": [
         {
-          "filename": "asset-9cc65f0069-cast.bin",
-          "hash": "9cc65f00698e6b6fcd23774f9797b2afc344d637aa0dbec5ba99b265fc93b723",
-          "size": 15969452,
+          "filename": "asset-340f757cf2-cast.bin",
+          "hash": "340f757cf2b2f139644629528734041fb26eeac7a39c7bfeed21d033036ed7c3",
+          "size": 16282432,
           "fileFormat": "bin",
           "extension": "bin",
           "isProd": true,
@@ -240,14 +240,14 @@
     {
       "id": "person-14",
       "name": "Person 14, pictures",
-      "creationDate": "2026-12-23",
+      "creationDate": "2026-12-30",
       "type": "2d",
       "subtype": "texture",
       "assetFiles": [
         {
-          "filename": "asset-d0112fd398-person-14-colour.jpg",
-          "hash": "d0112fd398605ea625a7dfcab344878f1c757b0ee3aeb9f0af4144c8b5fc34f4",
-          "size": 84507,
+          "filename": "asset-76283017f7-person-14-colour.jpg",
+          "hash": "76283017f70d61f5e7295153ca124dd6a4c4756613ba3bd457eb719a64b5b46f",
+          "size": 67658,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -255,18 +255,6 @@
           ],
           "isProd": true,
           "localPath": "port/assets/people/p14_c.jpg"
-        },
-        {
-          "filename": "asset-665f0a2b51-person-14-alpha.jpg",
-          "hash": "665f0a2b5149a660e0ac8b2696cf6bc9e831627b315d4c6ce6ee6629f83e2944",
-          "size": 64310,
-          "fileFormat": "jpg",
-          "extension": "jpg",
-          "fileKeywords": [
-            "alpha"
-          ],
-          "isProd": true,
-          "localPath": "port/assets/people/p14_a.jpg"
         }
       ],
       "extra": {
@@ -416,14 +404,14 @@
     {
       "id": "person-18",
       "name": "Person 18, pictures",
-      "creationDate": "2026-12-23",
+      "creationDate": "2026-12-30",
       "type": "2d",
       "subtype": "texture",
       "assetFiles": [
         {
-          "filename": "asset-bfe8f81b6d-person-18-colour.jpg",
-          "hash": "bfe8f81b6d2c527e6743f0f4c642992b0baa98b391318a1ba508be9e3abbe87b",
-          "size": 192710,
+          "filename": "asset-c21d9ceaad-person-18-colour.jpg",
+          "hash": "c21d9ceaad9678b0dca9a28f22090736f28ee188c883ff8df9feb1fc71682f57",
+          "size": 35261,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -431,18 +419,6 @@
           ],
           "isProd": true,
           "localPath": "port/assets/people/p18_c.jpg"
-        },
-        {
-          "filename": "asset-31744b5f63-person-18-alpha.jpg",
-          "hash": "31744b5f63c4409ed14780181685448d7e45289ca6e3558e09c23d781c322fc6",
-          "size": 272171,
-          "fileFormat": "jpg",
-          "extension": "jpg",
-          "fileKeywords": [
-            "alpha"
-          ],
-          "isProd": true,
-          "localPath": "port/assets/people/p18_a.jpg"
         }
       ],
       "extra": {
@@ -580,14 +556,14 @@
     {
       "id": "person-21",
       "name": "Person 21, pictures",
-      "creationDate": "2026-12-22",
+      "creationDate": "2026-12-30",
       "type": "2d",
       "subtype": "texture",
       "assetFiles": [
         {
-          "filename": "asset-42dc6b2f55-person-21-colour.jpg",
-          "hash": "42dc6b2f557162d5a2aee2b33b2d7400afbcc1fd228d373290d1223c5bbd4f92",
-          "size": 123641,
+          "filename": "asset-d3a68cf42e-person-21-colour.jpg",
+          "hash": "d3a68cf42e79b031a6b6a24deb48516213fabf01366737ac0b2033b2312f1763",
+          "size": 79926,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -597,9 +573,9 @@
           "localPath": "port/assets/people/p21_c.jpg"
         },
         {
-          "filename": "asset-81de3cf64a-person-21-alpha.jpg",
-          "hash": "81de3cf64aa56039133b60476ea4ccbb91aec20960ed89844f3fd7baaccf84c2",
-          "size": 49321,
+          "filename": "asset-5cc6c670fb-person-21-alpha.jpg",
+          "hash": "5cc6c670fb4f494498deb102c73cf363e13163f21a0923de77b993a4c429aae5",
+          "size": 65636,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -1404,14 +1380,14 @@
     {
       "id": "person-39",
       "name": "Person 39, pictures",
-      "creationDate": "2026-12-23",
+      "creationDate": "2026-12-30",
       "type": "2d",
       "subtype": "texture",
       "assetFiles": [
         {
-          "filename": "asset-911ee1946f-person-39-colour.jpg",
-          "hash": "911ee1946f812fb7a445f1f6534e54bdef1d58c2f33e223c051ee84dce294c76",
-          "size": 67896,
+          "filename": "asset-bd906bd8eb-person-39-colour.jpg",
+          "hash": "bd906bd8eb6f37e6b91412a09238fcfbac117633a78bb2402ccaae3ba82f8040",
+          "size": 189977,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -1421,9 +1397,9 @@
           "localPath": "port/assets/people/p39_c.jpg"
         },
         {
-          "filename": "asset-e78495ceb8-person-39-alpha.jpg",
-          "hash": "e78495ceb864e36d11f3138b61b86e101367fc803c741178ea26e72536cb6f44",
-          "size": 52026,
+          "filename": "asset-f0dba8976b-person-39-alpha.jpg",
+          "hash": "f0dba8976beb8465bca3fffffc222897e353c6d2fc18dfa7f4cbacada203b600",
+          "size": 272612,
           "fileFormat": "jpg",
           "extension": "jpg",
           "fileKeywords": [
@@ -2931,6 +2907,226 @@
           ],
           "isProd": true,
           "localPath": "port/assets/people/p9_c.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-69",
+      "name": "Person 69, pictures",
+      "creationDate": "2026-12-30",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-7af972ad27-person-69-colour.jpg",
+          "hash": "7af972ad27a0287490e69f1035d0166f7d27745bb4c35520c851064d4e47d4d5",
+          "size": 121013,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p69_c.jpg"
+        },
+        {
+          "filename": "asset-652310c36d-person-69-alpha.jpg",
+          "hash": "652310c36d32d5bc8a11f7c7e822b45328260c6a9977fbf89918a42494060bb4",
+          "size": 49038,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p69_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-70",
+      "name": "Person 70, pictures",
+      "creationDate": "2026-12-30",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-420f681896-person-70-colour.jpg",
+          "hash": "420f681896ae856909e7b2154eaabe24d68ccd5a96211c1e7e97de29523b2ee4",
+          "size": 60151,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p70_c.jpg"
+        },
+        {
+          "filename": "asset-ca433432ba-person-70-alpha.jpg",
+          "hash": "ca433432bab1ebcc53f27b73270430bad92d372b2684971ad2c0ba498b31b8d4",
+          "size": 51055,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p70_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-71",
+      "name": "Person 71, pictures",
+      "creationDate": "2026-12-30",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-06d9d5405a-person-71-colour.jpg",
+          "hash": "06d9d5405a8217883d45fd0b5cb5a2660c290887a0bdcff89397ad68a9b0bf08",
+          "size": 93412,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p71_c.jpg"
+        },
+        {
+          "filename": "asset-b5cd99101f-person-71-alpha.jpg",
+          "hash": "b5cd99101fe60b0262925ac78a41f88075b41cebc9dd166537eb50549048853f",
+          "size": 107705,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p71_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-72",
+      "name": "Person 72, pictures",
+      "creationDate": "2026-12-30",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-a7129a8586-person-72-colour.jpg",
+          "hash": "a7129a85869f03df30696730eb71e0295d5f2ffe5fdee67958df632c6025919e",
+          "size": 123565,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p72_c.jpg"
+        },
+        {
+          "filename": "asset-394f6e7012-person-72-alpha.jpg",
+          "hash": "394f6e7012d8783746ea428c3d54e31b71111eb734971721093832893f92d52d",
+          "size": 148924,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p72_a.jpg"
+        }
+      ],
+      "extra": {
+        "cityengine": {
+          "recipe": "bakery/workshop/people-clips, bakery/workshop/clothes-mending",
+          "sources": [
+            "style3d-outfits",
+            "100style-walks",
+            "cityengine-cast-before"
+          ],
+          "madeBy": "Claude Opus 5.6"
+        }
+      }
+    },
+    {
+      "id": "person-73",
+      "name": "Person 73, pictures",
+      "creationDate": "2026-12-30",
+      "type": "2d",
+      "subtype": "texture",
+      "assetFiles": [
+        {
+          "filename": "asset-f35f038be5-person-73-colour.jpg",
+          "hash": "f35f038be53378d9b087457fadcedc4ac38a24a56d6a9f09123f5c6d048df82e",
+          "size": 105371,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "colour"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p73_c.jpg"
+        },
+        {
+          "filename": "asset-80fde4c621-person-73-alpha.jpg",
+          "hash": "80fde4c621b0c46c8907318f118475c6c92d778955e4206907546d25311f45f5",
+          "size": 133252,
+          "fileFormat": "jpg",
+          "extension": "jpg",
+          "fileKeywords": [
+            "alpha"
+          ],
+          "isProd": true,
+          "localPath": "port/assets/people/p73_a.jpg"
         }
       ],
       "extra": {

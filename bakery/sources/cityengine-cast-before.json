@@ -12,6 +12,12 @@
       "files": 2,
       "bytes": 35700611,
       "note": "What the sources ask for is in port/assets/credits/credits.html."
+    },
+    "2026-12-30": {
+      "accessed": "2026-12-30",
+      "tree": "93edd8c071a36a0ac8b66c2c6018f34321c074163d2d3402ebda7f556f234b40",
+      "files": 128,
+      "bytes": 28505799
     }
   },
   "use": "2026-12-23"

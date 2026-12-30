@@ -127,7 +127,7 @@ const geo::sim::Stroller* CastFleet::walk(const geo::sim::Walker& w, double grou
 void CastFleet::setPosts(long key, const std::vector<geo::sim::StrollPost>& at) { I->postsAt[key] = at; if (at.empty()) I->postsAt.erase(key); if (I->S) I->S->setPosts(key, at); }
 void CastFleet::setDinerSeats(long key, const std::vector<Seat>& s) { if (s.empty()) I->seats.erase(key); else I->seats[key] = s; I->satDirty = true; }
 int CastFleet::mannequin(double x, double y, double z, double heading, uint32_t seed) {
-  Impl& m = *I; if (!m.up) return 0; const char* STANCE[] = {"standa", "standb", "plaina", "wait", "slowa"}; const int person = (int)(geo::cast::unit(seed, 1) * m.cast.town * .9999f); const auto& P = m.cast.people[(size_t)person]; int c = m.cast.clip(STANCE[(int)(geo::cast::unit(seed, 2) * 4.99f)]); if (c < 0) c = 0;
+  Impl& m = *I; if (!m.up) return 0; const char* STANCE[] = {"standa", "standb", "plaina", "wait", "slowa"}; int person = (int)(geo::cast::unit(seed, 1) * m.cast.town * .9999f); for (int n = 0; n < m.cast.town && geo::cast::retired(m.cast.people[(size_t)person]); n++) person = (person + 1) % m.cast.town; const auto& P = m.cast.people[(size_t)person]; int c = m.cast.clip(STANCE[(int)(geo::cast::unit(seed, 2) * 4.99f)]); if (c < 0) c = 0;
   Impl::Dummy d; d.person = person; d.p = m.cast.stand(P, c, geo::cast::unit(seed, 3)); d.j = geo::cast::Cast::place(P, d.p); d.d = geo::cast::dress(P, seed); d.x = x; d.y = y; d.z = z; d.heading = heading; m.dummies[m.nextDummy] = d; return m.nextDummy++;
 }
 void CastFleet::dropMannequins(const std::vector<int>& ids) { for (int i : ids) I->dummies.erase(i); }
