@@ -118,3 +118,18 @@ The bake says the height of a deck twice: in the street's own heights and in the
 - Worst, in metres from the city's origin (x, z): Paris, Avenue Ibsen (5978, 744) 6.0 m; (-6608, 2980) 4.6 m; (-3670, 2133) 3.9 m. San Francisco, 20th Street (1676, -3647) 2.5 m.
 - The whole list: `port/tests/decks_ask_test.cpp`, run with `compare CITY` (once its branch is merged).
 - Wanted: a test step for each city, in which this number may fall but not rise; and, in the redesign, one place that says how high a deck is.
+
+## Faults in today's baked heights that a rider sees
+
+Reported by the runtime session, 29 December 2026 (also in port/RUNTIME-LEFT.md, group 8); not checked here. The new bake repeats them on purpose, since it has to equal the old one first.
+
+1. San Francisco 37.80357,-122.47080: Presidio Parkway (-34.5 m) and the ramp under it (-44 m) share a corner and neither has a bridge flag, so a wall of ground stands across the road.
+2. San Francisco 37.80207,-122.41899: two drives and Lombard Street overlap at heights 0.9 to 2.3 m apart; true road widths would likely end it.
+3. Marin 37.87508,-122.53379: a sudden step in a street's heights.
+4. MacArthur tunnel: the ground is flat at the tunnel's floor for 20 m on both sides; the hill above is missing.
+5. Geary tunnel: the floor is at -1.2 m in the middle and -7 m at the ends.
+
+Test steps proposed with them, for a baked city:
+- a tunnel's floor lies at least its clear height under the ground above;
+- two streets that cross without a common junction are more than 4 m apart in height, or one of them is a structure;
+- no piece of a street is steeper than 40 % (today 144 pieces in San Francisco, 149 in Paris: start from these counts as the limit, then lower it).
