@@ -82,20 +82,12 @@ inline std::vector<double> crossings(const Ring& r, double x) {
   return zs;
 }
 
-// :89 A small tiled pool
+// :89 A small garden basin: still water in a stone rim (port: the TypeScript's stripes made a lap pool of it)
 inline void pool(MeshBuilder& out, const std::vector<double>& a, const Gfn& g) {
   const Ring r = ringOf(a);
   const double y = meanGround(r, g);
-  capPolygonWithHoles(out, {r}, y + 0.16, hex("#245a80"), 0);
+  capPolygonWithHoles(out, {r}, y + 0.16, hex("#4f6f78"), 0);
   const Rgb stone = hex("#b5b0a2");
-  double x0 = std::numeric_limits<double>::infinity(), x1 = -std::numeric_limits<double>::infinity();
-  for (const auto& p : r) { x0 = jsMin(x0, p.x); x1 = jsMax(x1, p.x); }
-  for (double x = x0 + 1.4; x < x1 - 0.4; x += 1.4) {
-    const std::vector<double> zs = crossings(r, x);
-    for (size_t i = 0; i + 1 < zs.size(); i += 2) {
-      out.quad({{{x - 0.03, y + 0.18, zs[i]}, {x + 0.03, y + 0.18, zs[i]}, {x + 0.03, y + 0.18, zs[i + 1]}, {x - 0.03, y + 0.18, zs[i + 1]}}}, {0, 1, 0}, UVQ, hex("#4b86a6"), 0);
-    }
-  }
   for (size_t i = 0; i < r.size(); i++) {
     const P2& p = r[i];
     const P2& q = r[(i + 1) % r.size()];

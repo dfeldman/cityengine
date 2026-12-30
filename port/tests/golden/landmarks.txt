@@ -2079,7 +2079,7 @@ halleCarpentier 52fb451e
 halleFreyssinet 27a8aa49
 hallePajol 6bd22452
 halleckPedestal d7f3c531
-hallesGarden 703f95b1
+hallesGarden e826b000
 hallidieBuilding 7dbf6b33
 hallidiePlaza f3c76bee
 hameauBillard 937343d4
