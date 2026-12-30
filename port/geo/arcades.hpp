@@ -20,6 +20,7 @@
 #include "js_atrig.hpp"
 #include "js_trig.hpp"
 #include "lamp_glow.hpp"
+#include "tune.hpp"
 #include "boulevard_furniture.hpp"
 #include "limestone_grade.hpp"
 
@@ -40,10 +41,11 @@ struct ArcadeFindT {
 };
 inline constexpr ArcadeFindT ARCADE_FIND{};
 /** ARCADE_FIND.styles /^(haussmann|marais|vosges|classical)$/ */
+TUNE(double, ANY_STYLE, 0);   // 1 (port): a strip of any other style is an arcade too, where the map has a covered footway under it and a building behind it (0: as the TS)
 inline bool stylesOk(const std::string& s) { return s == "haussmann" || s == "marais" || s == "vosges" || s == "classical"; }
 
 struct ArcadeFront { P a, b, n; double raise = 0, depth = 0, footAt = 0; bool end = false; };  // arcade-fronts.ts:39
-struct Arcade { double id = 0; std::string style; std::vector<ArcadeFront> fronts; std::vector<P> ring; double under = 0; };  // :55
+struct Arcade { double id = 0; std::string style; std::vector<ArcadeFront> fronts; std::vector<P> ring; double under = 0; bool plain = false; };  // :55   plain (port): straight posts, no arches
 
 inline bool inside(const std::vector<P>& r, double x, double z) {  // :60
   bool o = false;
@@ -94,7 +96,7 @@ inline std::vector<Arcade> findArcades(const std::vector<const PackedBuilding*>&
   const ArcadeFindT& F = ARCADE_FIND;
   {  // (most tiles have no candidate at all: nothing more to look at)
     bool any = false;
-    for (const PackedBuilding* b : buildings) { const double mh = b->minHeight ? *b->minHeight : 0; if (mh >= F.minRaise && mh <= F.maxRaise && stylesOk(b->style)) { any = true; break; } }
+    for (const PackedBuilding* b : buildings) { const double mh = b->minHeight ? *b->minHeight : 0; if (mh >= F.minRaise && mh <= F.maxRaise && (ANY_STYLE > 0 || stylesOk(b->style))) { any = true; break; } }
     if (!any) return {};
   }
   const double CELL = 40;
@@ -132,7 +134,8 @@ inline std::vector<Arcade> findArcades(const std::vector<const PackedBuilding*>&
     const PackedBuilding& b = *it.b; const std::vector<P>& r = it.r;
     const double raise = b.minHeight ? *b.minHeight : 0;
     if (raise < F.minRaise || raise > F.maxRaise || r.size() < 3) continue;
-    if (!stylesOk(b.style) || (b.style == "classical" && raise < F.classicalRaise)) continue;
+    const bool other = !stylesOk(b.style);   // (port)
+    if ((other && ANY_STYLE <= 0) || (b.style == "classical" && raise < F.classicalRaise)) continue;
     // how much foot passage runs under it, sampled every half metre
     double under = 0;
     std::vector<const std::vector<P>*> mine;
@@ -201,7 +204,8 @@ inline std::vector<Arcade> findArcades(const std::vector<const PackedBuilding*>&
     bool shallow = false;
     if (backed) for (const ArcadeFront& f : fronts) if (!f.end) { shallow = true; break; }
     if (under < F.minUnder && !shallow) continue;
-    out.push_back({b.id, b.style, std::move(fronts), r, under});
+    if (other && (under < F.minUnder || !backed)) continue;   // (port)
+    out.push_back({b.id, b.style, std::move(fronts), r, under, other});
   }
   return out;
 }
@@ -422,6 +426,30 @@ inline bool frontArcade(MeshBuilder& out, std::vector<LampLight>& lights, Stats&
   return drew;
 }
 
+TUNE(double, POST_BAY, 5.5); TUNE(double, POST_HALF, 0.28); TUNE(double, POST_IN, 0.1);   // m (port): from post to post at most, half a post's width, how far its face stands in from the wall above
+/** (port) a front of no Paris style: square posts from the ground to the storey above, each where no way needs the room; `stood`: those of the other fronts */
+template <class HeightAt, class Mine>
+inline bool plainFront(MeshBuilder& out, Stats& st, std::vector<P>& stood, const ArcadeFront& f, double top, const V3& stone, const V3& inner, HeightAt&& heightAt, const std::vector<Seg>& segs, Mine&& mine) {
+  const double len = jsHypot({f.b.x - f.a.x, f.b.z - f.a.z}), h = POST_HALF, in = POST_IN + POST_HALF; if (len < 2 * in + 0.2) return false;
+  const double ux = (f.b.x - f.a.x) / len, uz = (f.b.z - f.a.z) / len, run = len - 2 * in; const int gaps = std::max(1, (int)std::ceil(run / POST_BAY)); bool drew = false;
+  const auto free = [&](double x, double z) { for (const Seg& s : segs) if (segDist(x, z, s.ax, s.az, s.bx, s.bz) < s.clear + h) return false; return true; };
+  for (int k = 0; k <= gaps; k++) {
+    const double t = in + run * k / gaps; std::optional<P> at;
+    for (double s = 0; s <= ARC.slide && !at; s += 0.25) for (double sg : {-1.0, 1.0}) {   // (moved along the wall, as the piers are)
+      const double q = t + sg * s; if (at || q < in - 1e-6 || q > len - in + 1e-6) continue;
+      const P c{f.a.x + ux * q - f.n.x * in, f.a.z + uz * q - f.n.z * in}; if (free(c.x, c.z)) at = c;
+    }
+    if (!at) { st.dropped++; continue; }
+    bool twice = false; for (const P& q : stood) twice |= jsHypot({q.x - at->x, q.z - at->z}) < 2 * h + 0.3; if (twice) continue;   // (a corner's post belongs to both its walls)
+    stood.push_back(*at); if (!mine(at->x, at->z)) continue;
+    drew = true; st.piers++; const double g = heightAt(at->x, at->z) - 0.3;
+    const auto V = [&](double a, double b, double y) { return V3{at->x + ux * a + f.n.x * b, y, at->z + uz * a + f.n.z * b}; }; const V3 along{ux, 0, uz}, outw{f.n.x, 0, f.n.z};
+    const auto face = [&](double a0, double b0, double a1, double b1, const V3& n, const V3& c) { out.quad({{V(a0, b0, g), V(a1, b1, g), V(a1, b1, top), V(a0, b0, top)}}, n, std::array<V2, 4>{{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}, c, FIXED); };
+    face(-h, h, h, h, outw, stone); face(-h, -h, h, -h, {-outw[0], 0, -outw[2]}, inner); face(-h, -h, -h, h, {-along[0], 0, -along[2]}, stone); face(h, -h, h, h, along, stone);
+  }
+  return drew;
+}
+
 /** :56 buildArcades up to the Babylon tail: the tile's arcades from its 3x3 neighbourhood (`buildings`, `edges` = near.around), the tile's rect `rect` */
 template <class HeightAt>
 inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, const std::vector<const PackedEdge*>& edges, HeightAt&& heightAt, const Profile& profile, const Rect4& rect,
@@ -471,6 +499,7 @@ inline Result buildArcades(const std::vector<const PackedBuilding*>& buildings, 
       for (size_t k = i0; k < out.indices.size(); k += 3) std::swap(out.indices[k], out.indices[k + 1]);
       drew = true;
     }
+    if (arc.plain) { std::vector<P> stood; for (const ArcadeFront& f : arc.fronts) drew = plainFront(out, res.stats, stood, f, foot + f.raise, stone, inner, heightAt, segs, mine) || drew; continue; }
     for (const ArcadeFront& f : arc.fronts) drew = frontArcade(out, res.lights, res.stats, f, foot + f.raise, stone, inner, under, heightAt, segs, mine) || drew;
   }
   res.drew = drew && !out.indices.empty();

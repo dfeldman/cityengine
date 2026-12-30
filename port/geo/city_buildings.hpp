@@ -66,6 +66,11 @@ inline void loadSpecials(const std::string& json) {
 // specials.ts:22
 inline const Special* specialFor(double id) { auto it = SPECIALS.find((long long)id); return it == SPECIALS.end() ? nullptr : &it->second; }
 
+TUNE(double, SHOP_SEAT, 0);          // 1 (port): a house with real shops stands at its shops' pavement, not at its lowest corner (0: as the TS)
+TUNE(double, SHOP_SEAT_FROM, 1.0);   // m: where the pavement at a shop's door lies more than this over the lowest corner; up to it the shop's own step does
+TUNE(double, SHOP_SEAT_MOST, 3.0);   // m: a house that would go up further stays (its other side is a front too, a storey lower, and would be a bare wall)
+TUNE(double, SHOP_SEAT_LEAST, 3.4);  // m of house that must be left over the pavement
+inline void (*SHOP_SEATED)(const PackedBuilding&, double) = nullptr;   // (tests) told of each
 namespace special_detail {
 inline std::string lower(std::string s) { for (char& c : s) c = (char)std::tolower((unsigned char)c); return s; }
 // specials.ts:25 BRANDS / :32 PLAIN / :33 brandOf
@@ -371,6 +376,17 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     if (lift > .15 && lift < 14) { c.seated = true; foot += lift; c.foot = foot; const double low = std::max((double)bay_houses::SFH_SEAT_MIN, *height - lift), left = lifted(low); if (left > low) osm.levels = 2; else if (osm.levels) osm.levels = std::min(*osm.levels, std::max(1.0, std::floor(left / 2.75))); height = left; c.height = left; osm.height = left; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
     else if (const double up = lifted(*height); up > *height) { height = up; c.height = up; osm.height = up; osm.levels = 2; c.plan = planFacade(styleId, b.id, osm, palp, plp); }
   }
+  // (port) a house with real shops whose pavement lies well over its lowest corner: its floor goes up to the shops' doors, the top stays; the rest of a slope is shop_steps.hpp's
+  std::shared_ptr<const shop_wish::Front> shopsHere; const bool asksShops = env.poiTile && !look && !special && !b.noShops && !tinyHouse(b, true) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2;
+  if (asksShops) shopsHere = env.poi->front(b, ring, *env.poiTile);
+  if (SHOP_SEAT > .5 && shopsHere && !c.seated && !b.partOf && !attic && mh < .5 && height) {
+    double lo = 1e9, hi = -1e9; for (const auto& s : shopsHere->shops) if (!s.shut) { const double g = env.city->groundAtWall(s.x + s.nx * BURY_OUT, s.z + s.nz * BURY_OUT) - (foot + .16); lo = std::min(lo, g); hi = std::max(hi, g); }
+    const double lift = hi > SHOP_SEAT_FROM ? std::max(lo, std::min(hi - SHOP_SEAT_FROM, lo + shop_steps::STEP_DOWN)) : 0;
+    if (lift > .15 && lift <= SHOP_SEAT_MOST && *height - lift >= SHOP_SEAT_LEAST) {
+      c.seated = true; foot += lift; c.foot = foot; height = *height - lift; c.height = height; osm.height = height; if (osm.levels) osm.levels = std::min(*osm.levels, std::max(1.0, std::floor(*height / 2.75)));
+      c.plan = planFacade(styleId, b.id, osm, palp, plp); if (SHOP_SEATED) SHOP_SEATED(b, lift);
+    }
+  }
   // what it is for, by the map's tags or by its style: the rooms upstairs (room_slots.hpp)
   if (env.uses) {
     uint8_t u = env.uses->at(b.id); if (!u && b.partOf) u = env.uses->at(*b.partOf); u = room_slots::fitting(u, ringArea(b.ring));
@@ -378,7 +394,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     c.plan.use = u ? u : building_use::guess(styleId, truthy(c.plan.glassTint), c.plan.institution.value_or(false)); c.plan.newWorld = has.woodHouses; if (tinyHouse(b)) c.plan.use = building_use::None;   // (no photographed room in a hut)
   }
   // the real shops of the building (not a hand-made front, a recipe's, a school's, or a storey in the air: those stay as they are)
-  if (env.poiTile && !look && !special && !b.noShops && !tinyHouse(b, true) && b.minHeight.value_or(0) < 1.5 && ring.size() > 2) { c.plan.shops = env.poi->front(b, ring, *env.poiTile); if (c.plan.shops && c.plan.shops->shops.empty() && tinyHouse(b)) c.plan.shops = nullptr; }
+  if (asksShops) { c.plan.shops = shopsHere; if (c.plan.shops && c.plan.shops->shops.empty() && tinyHouse(b)) c.plan.shops = nullptr; }
   // Paris has no outside fire escapes (owner, 2026-11-16, PARIS_BUGS #169): the brick and tenement draws are San Francisco's
   if (!city.profile->buildings.fireEscapes) c.plan.noFireEscape = true;
   // Paris colour grade (render/paris-grade.ts): tan walls toward cream, slate roofs lighter, whatever the colour's source
