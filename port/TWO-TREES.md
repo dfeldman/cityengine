@@ -1,4 +1,5 @@
 # Two working copies
 `port-traced` (main line) and `../port-b` (branch `port-b`) let two helpers work at once. Files git does not hold are links from b to the main copy.
 In b: before you start and before you hand in, `git rebase port-traced`. To hand in: tests green, then `cd ../port-traced && git merge --ff-only port-b` (only when `git status` there shows no half-done edits in the files you touch; else ask main).
+After a rebase over the commit that takes the binaries out of Git, the files are gone from the tree (also in the main copy after the merge): restore them there with `node /Users/dfeldman/assetmgr/src/cli.ts restore --only cityengine-atlases,cityengine-cars,cityengine-city-tables,cityengine-food,cityengine-greens,cityengine-kiosks-posters,cityengine-murals,cityengine-people,cityengine-props,cityengine-shop-rooms,cityengine-sound-banks,cityengine-splash,cityengine-statues-own,cityengine-surfaces`.
 Compiler cache shared by both: `export CC_DIR=/Users/dfeldman/cityengine/.claude/worktrees/port-traced/port/build/cc`.

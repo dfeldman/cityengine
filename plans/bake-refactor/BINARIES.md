@@ -1,6 +1,6 @@
 # The binaries leave Git
 
-Prepared 29 December 2026. Nothing is uploaded and nothing is removed yet. 1,969 tracked files, 464 MB, can go: each is in an index with its sha256 and its path, and `assetmgr restore` puts it back. After that a checkout holds 198 MB of tracked files instead of 662. (The history keeps the old ones: `.git` does not shrink.)
+Uploaded, checked from outside and taken out of Git on 29 December 2026. 1,969 tracked files, 464 MB, can go: each is in an index with its sha256 and its path, and `assetmgr restore` puts it back. After that a checkout holds 198 MB of tracked files instead of 662. (The history keeps the old ones: `.git` does not shrink.)
 
 Two binaries stay: `port/engine/third_party/fonts/OpenSans-*.ttf` (0.3 MB, OFL), part of third-party code that is compiled in.
 

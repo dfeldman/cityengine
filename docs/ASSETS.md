@@ -40,7 +40,11 @@ A rebuilt file gets a new name (its hash changed): the import adds it to the sam
 ## What a fresh clone needs, in order
 
 **0. The sibling repos and the files kept out of git.** Check out `assetmgr`, `assetkit` and `avatarkit` beside
-this repo (`npm install` in assetmgr builds its CLI), then put back the textures the game reads by fixed name
+this repo (`npm install` in assetmgr builds its CLI).
+
+The game's binaries are not in Git. Put assetmgr beside this repository, then, before the first build: `node ../assetmgr/src/cli.ts restore --only cityengine-atlases,cityengine-cars,cityengine-city-tables,cityengine-food,cityengine-greens,cityengine-kiosks-posters,cityengine-murals,cityengine-people,cityengine-props,cityengine-shop-rooms,cityengine-sound-banks,cityengine-splash,cityengine-statues-own,cityengine-surfaces` (982 files, 241 MB, no key needed). Pictures for reference: the same with `cityengine-leftovers,cityengine-ref-docs,cityengine-ref-benchmark,cityengine-ref-plans`; it ends with 1 and lists the sealed ones as failed, which is right without the key.
+
+Then put back the textures the game reads by fixed name
 (facades, palms, roads, rock surfaces) from the shared asset bucket, public and keyless:
 
     npm run assets            # assetmgr restore; assetmgr is found at $ASSETMGR_DIR, default ../assetmgr

@@ -99,3 +99,33 @@ tools/tour-movie/out/
 /research/
 *.cpuprofile
 /.claude-*.jpg
+
+# ---- the game's binaries, in the shared bucket (indexes/asset-index-cityengine-*.json), put back by `assetmgr restore`
+# plans/bake-refactor/BINARIES.md. Text beside them (.json, .txt, .csv) stays in Git
+/port/assets/**/*.bin
+/port/assets/**/*.jpg
+/port/assets/**/*.png
+/port/assets/**/*.webp
+/public/affiches/
+/public/fonts/
+/public/food/*.glb
+/public/murals/
+/public/props/*.glb
+/public/props/*.jpg
+/public/shop-interiors/*.webp
+/public/sound/*.bank
+/public/splash/
+/public/traced/**/*.jpg
+# ---- reference pictures: no game reads them; sealed where the licence is unknown
+/docs/landmarks/refs/**/*.jpg
+/docs/landmarks/refs/**/*.JPG
+/docs/landmarks/refs/**/*.png
+/docs/landmarks/refs/**/*.tif
+/docs/landmarks/refs/**/*.webp
+/docs/landmarks/refs/citeu/armeniens/Paris__Maison_des_Etudiants_Armniens_*
+/docs/landmarks/refs/citeu/gardens/photo-MaisonInternationaleCitUniversitairePari*
+/docs/versailles/*.png
+/plans/bridgeheads/*.png
+/plans/structure-audit/*/thumbs/
+/tools/benchmark/modeling/runs/**/*.jpg
+/out.glb

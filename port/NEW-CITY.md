@@ -8,6 +8,7 @@ A city is data. Montreal and Tokyo have theirs (`port/data/regions/{canada,quebe
 The map keeps its own ground, houses and lists of places. Its landmarks are off, because their files go by the region.
 
 ## Steps
+In a fresh clone, first restore the game's binaries, which are not in Git ([BINARIES.md](../plans/bake-refactor/BINARIES.md), section 4).
 1. **Region**, if none fits: `port/data/regions/<region>.json` with `extends`. Only what differs. Fields and keys: `port/geo/profile/*.hpp`, `geo/furniture_catalog.hpp`. A key that no catalogue has is drawn as nothing or as the default: write it on the list of wishes below, not in the data.
 2. **City**: `port/data/cities/<city>/city.json` (id, names, origin, box, region, language, time zone, bicycle), with `"map": false` until step 5.
 3. **Language**, if new: `port/data/languages/<lang>/`. A subject that is missing leaves signs empty, nothing breaks. City words: `cities/<city>/words/`.

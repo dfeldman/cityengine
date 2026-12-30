@@ -25,7 +25,7 @@ const FROM_BUCKET = new Set(['mh', 'env', 'trees', 'plants', 'sftrees', 'models'
 const LIVE = JSON.parse(readFileSync(resolve('src', 'cities.json'), 'utf8')).map((c) => c.id)
 /**
  * WHAT MAY SHIP: a file of this repo (tracked by git) or an asset of this repo's assetmgr index (restored by
- * `npm run assets`). Anything else under public/ is unmanaged — a fresh checkout would not have it, and nothing keeps
+ * `npm run assets`, or one with a `localPath` in an index: plans/bake-refactor/BINARIES.md). Anything else under public/ is unmanaged — a fresh checkout would not have it, and nothing keeps
  * it current — and the build stops on it rather than publish it (owner, 2026-10-14). The cities are the bake's,
  * checked separately: each live city's shipped bake, with its bake number.
  */
@@ -37,6 +37,10 @@ for (const f of readdirSync('indexes').filter((n) => n.endsWith('.json'))) {
     const p = a?.extra?.streetrunner?.path
     // (an asset marked deleted is on its way out of the bucket: a copy of it in public/ is no longer managed)
     if (p && !a.isDeleted && !(a.assetFiles ?? []).every((f) => f.isDeleted)) indexed.add(p)
+    // the game's own binaries (indexes/asset-index-cityengine-*.json) name the path of each file in this repo
+    for (const file of a?.isDeleted ? [] : a?.assetFiles ?? []) {
+      if (!file.isDeleted && file.localPath?.startsWith('public/')) indexed.add(file.localPath.slice('public/'.length))
+    }
   }
 }
 const unmanaged = []

@@ -4,6 +4,7 @@
 # ~/CityRide/Paris.command and "San Francisco.command" open it with a double click. VERSION.txt says what it is.
 set -e; setopt null_glob extended_glob
 P=${0:A:h:h}; R=${P:h}; T=${TRY:-$HOME/CityRide}
+bash $P/tools/need-binaries.sh   # a copy without them would be kept in silence
 python3 $P/tools/postbake.py --check $(python3 $P/tools/postbake/city_list.py --ids)   # stops here when a list is missing or outdated
 G=game-$(date +%m%d-%H%M); N=$T/$G; rm -rf $N; mkdir -p $N/port/build $N/public
 cp -c $P/build/traced/cityride $N/cityride

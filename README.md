@@ -31,6 +31,8 @@ lives here too; the engine is meant to serve non-game uses as well. The repo was
 2026-10-14. Its siblings are expected beside it: `assetmgr`, `assetkit` (trees, plants, rocks, statues, carkit) and
 `avatarkit`. See docs/ASSETS.md for what a fresh clone needs.
 
+The game's binaries are not in Git. Put assetmgr beside this repository, then, before the first build: `node ../assetmgr/src/cli.ts restore --only cityengine-atlases,cityengine-cars,cityengine-city-tables,cityengine-food,cityengine-greens,cityengine-kiosks-posters,cityengine-murals,cityengine-people,cityengine-props,cityengine-shop-rooms,cityengine-sound-banks,cityengine-splash,cityengine-statues-own,cityengine-surfaces` (982 files, 241 MB, no key needed). Pictures for reference: the same with `cityengine-leftovers,cityengine-ref-docs,cityengine-ref-benchmark,cityengine-ref-plans`; it ends with 1 and lists the sealed ones as failed, which is right without the key.
+
 **Baked cities** (`public/cities/`, derived and large) are not in git and not in the shared asset bucket: they are
 derived data, not shared assets, so assetmgr (provenance, sharing between projects) is the wrong tool. Each city's
 shipped bake (`public/cities/<city>/v3/`, stamped with its **bake number**) is copied into the build with the code

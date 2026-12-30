@@ -5,6 +5,7 @@
 # world-snap-far.sh sends the tree; this adds what it leaves out: the small test maps (*-mini) and the old goldens.
 # REMAKE=1 brings the remade records of port/tests/golden back here: look at git diff before you keep them.
 set -uo pipefail
+bash "$(dirname "$0")/need-binaries.sh" || exit 1   # before anything is sent there
 here="$(cd "$(dirname "$0")" && pwd)"; repo="$(cd "$here/../.." && pwd)"
 HOST=${SNAP_HOST:-builder.internal}
 export SNAP_FAR=${SNAP_FAR:-snap-d}   # a folder of our own there

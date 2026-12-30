@@ -4,6 +4,7 @@
 # Float results differ between machines: the far copy has a baseline of its own (made from commit 0f33add5).
 # It keeps everything in one folder there ($FAR) and touches nothing else. No GPU, no window: the GL build without its start.
 set -uo pipefail
+bash "$(dirname "$0")/need-binaries.sh" || exit 1   # before anything is sent there
 HOST=${SNAP_HOST:-builder.internal}
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
 export RSYNC_RSH=$SSH
