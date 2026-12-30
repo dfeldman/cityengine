@@ -107,7 +107,7 @@ double CastFleet::away(double x, double z) const { return std::hypot(x - I->cx, 
 void CastFleet::figure(int person, const geo::cast::Figure& f, const geo::cast::Dress& d, const double at[3], const float B[9], float seed, float head, float cut) { Impl& m = *I; if (!m.up) return; const double e = away(at[0], at[2]); m.putAt(person, Impl::levelAt(e), f.p, f.j, d, at[0], at[1], at[2], B, head, seed, false, f.curl, cut); }
 CastFleet::~CastFleet() { if (g_cast == this) g_cast = nullptr; I->stop = true; if (I->worker.joinable()) I->worker.join(); }      // (the nodes go with their parent)
 bool CastFleet::ready() const { return I->up; }
-CastFleet::Stats CastFleet::stats() const { Stats s = I->st; s.people = (int)I->cast.people.size(); s.dummies = (int)I->dummies.size(); s.msMean = I->sum / std::max(1l, I->frames); if (I->S) { s.shoves = I->S->shoves; s.dodges = I->S->dodges; } return s; }
+CastFleet::Stats CastFleet::stats() const { if (!I->stage) return {}; Stats s = I->st; s.people = (int)I->cast.people.size(); s.dummies = (int)I->dummies.size(); s.msMean = I->sum / std::max(1l, I->frames); if (I->S) { s.shoves = I->S->shoves; s.dodges = I->S->dodges; } return s; }
 
 void CastFleet::begin(double dt, double camX, double camZ, geo::sim::Crowd& crowd, const std::vector<geo::sim::StrollCar>& cars, const geo::sim::StrollRider& rider) {
   Impl& m = *I; if (!m.up) { if (!m.failed && m.stage == 1) m.adopt(); if (!m.up) return; }

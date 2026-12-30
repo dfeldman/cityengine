@@ -4,6 +4,7 @@
 // `night` and `fogDensity` uniforms set once from the look (godot: look_port.h / ground_port.h, shaders/lamp-glow.gdshader).
 #pragma once
 #include "tune.hpp"
+#include <atomic>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -85,7 +86,7 @@ inline MeshBuilder lampGlowMesh(const std::vector<LampLight>& lights, HeightAt&&
 
 /** The lamps of the tiles near the rider, for the traced light (godot/src/lamp_port.h feed()): world x, height, z, warm 0..1. Workers put, the main thread reads. */
 struct LampAt { float x, y, z, warm; float part = 1; bool always = false; };   // part: of a street lamp; under 1 a lantern in a covered walk
-struct LampBook { std::mutex mu; std::map<std::string, std::vector<LampAt>> tiles; int version = 0; };
+struct LampBook { std::mutex mu; std::map<std::string, std::vector<LampAt>> tiles; std::atomic<int> version{0}; };
 inline LampBook& lampBook() { static LampBook b; return b; }
 /** city.ts:6798-6803 the call site: after the `street:k` mesh, the tile's lamps (LAMP_SINK of the furniture builder) become one `lampglow:k` mesh (group building, material lampGlow). */
 inline void lampGlowTile(City& c, TileBuild& T, const MeshBuilder& furniture) {

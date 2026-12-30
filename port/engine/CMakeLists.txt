@@ -11,12 +11,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_EXTENSIONS ON)
 set(CMAKE_C_FLAGS_RELEASE "-O2")
 set(CMAKE_CXX_FLAGS_RELEASE "-O2")   # (asserts stay on: sokol's checks are part of the tests)
-set(SANITIZE "" CACHE STRING "address: a build that reports every use of freed or foreign memory (tools/asan-far.sh); empty: none")
+set(SANITIZE "" CACHE STRING "address: a build that reports every use of freed or foreign memory (tools/asan-far.sh); thread: two threads at one value without a lock (tools/tsan-run.sh); empty: none")
 if(SANITIZE)   # each kind of build has its own flags, so tools/cc.py keeps their objects apart
   set(CMAKE_C_FLAGS_RELEASE "-O1 -g")
   set(CMAKE_CXX_FLAGS_RELEASE "-O1 -g")
   add_compile_options(-fsanitize=${SANITIZE} -fsanitize-recover=${SANITIZE} -fno-omit-frame-pointer)
-  add_compile_definitions(_GLIBCXX_SANITIZE_VECTOR)   # libstdc++ tells which part of a vector is in use
+  add_compile_definitions($<$<STREQUAL:${SANITIZE},address>:_GLIBCXX_SANITIZE_VECTOR>)   # libstdc++ tells which part of a vector is in use
   add_link_options(-fsanitize=${SANITIZE})
 endif()
 if(EMSCRIPTEN)   # threads, wasm exceptions and SIMD in everything, the vendored code too
