@@ -152,6 +152,7 @@ inline std::vector<DrawnWall>* wallSink = nullptr;
 
 // buildings.ts:333 BURIED STOREYS
 TUNE(double, BURY_TOL, 0.35);      // a cell whose foot is more than this under the ground in front of it is drawn as plain wall
+inline constexpr double LEAST_WALL = 0.4;   // m: a narrower wall is not drawn at all
 TUNE(double, BURY_SHOP, 0.8);      // (port) ... more than this where a real shop is known: it is there, a street that climbs hides the foot of its window
 inline thread_local bool PLINTH = false;   // set round one building's build
 TUNE(double, BURY_SILL, 0.05); TUNE(double, BURY_GARAGE, 0.9);   // (port) m: a window stays whose sill is this far over the ground; a garage up to this deep
@@ -689,7 +690,7 @@ inline void wall(MeshBuilder& out, const P2& a, const P2& b, const FacadePlan& p
   const double dx = b.x - a.x;
   const double dz = b.z - a.z;
   const double len = jsHypot({dx, dz});
-  if (len < 0.4) return;
+  if (len < LEAST_WALL) return;
   const double ux = dx / len;
   const double uz = dz / len;
   // Outward normal for a counter-clockwise ring in a right-handed y-up frame.

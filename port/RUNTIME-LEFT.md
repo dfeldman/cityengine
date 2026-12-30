@@ -170,10 +170,10 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Presidio National Cemetery (way 158606174) has no graves: no entry in public/landmarks/san-francisco-cemeteries.json (style "military-tablet"); the file is an input of the bake, so together with the next bake | S | D
 - bake: steps of metres where a bridge meets its streets: bridges.ts lifts ends and joining streets, listed-walkways lowers the deck alone (AcidCity1 1011,113: 5.4 m, the kept test case; its data are not in public/cities, so not counted). The node counts are in group 8 | S | T
 - AcidCity1's Tokyo corner, 30 December (CHECKLIST.md there, "Round 7"): 350 rides and 20 free ones without a fall or crash; three levels and driving on the left (99 % keep left) hold. The bake's: short bridges lift their end streets to 18 %, canals 3 m too high, short bicycle underpasses lost, roundabouts without `oneway` run both ways (told to the bake session). Not looked at: deliveries and turn plate on nameless streets, mast arms, van doors, the rider in a roundabout
+- Memory still rising after 20 minutes in one ride: acidcity1, old town (0,100), 2132, 2262, 2194, 2297, 2537, 2598 MB by sixths, peak 2818, start 1715 (30 December, Mac loaded). Ride the same place for 60 minutes on a quiet Mac first: a leak or tiles kept; the owner rides for hours | S to measure, then M | R
 - AcidCity2 (30 December; port/data/cities/acidcity2/CHECKLIST.md, pictures: tools/acid/cases.py), faults by case, x,z there, causes not looked for unless said:
   - 9 the roof over the shopping street (15,180) is not drawn: the bake leaves out roofs with layer=1 (`canopy` in building-outlines.ts; told to the bake session 30 December). The other roofs on posts are drawn since then (geo/roof_posts.hpp) | S | T
-  - 9 the arcade has no piers or arches (-37,149), though the data has what arcades.hpp asks for | S | T
-  - 10 a shop on a slope: no shop front, its floor 0.7 to 1.6 m under the pavement (-190,53) | S | T
+  - 10 (cured 30 December: SHOP_SEAT, city_buildings.hpp) what is left: a house with shops that would have to go up more than 3 m stays at its lowest corner, its shop buried (about 80 in Paris 4 m and more) | M | T
   - 1, 13 pale shards of paving on lower ground (-140,178), (-115,-108) | S | T
   - 4 (bake) houses at the edge of a pit stand on its floor, 8.9 m under the street: the lowest ground under them is taken (-85,228), (-85,262) | S | T
   - 7 (bake, bridges.ts) a street climbs 5.5 m before a deck that begins at 0 (215,-140) | S | T

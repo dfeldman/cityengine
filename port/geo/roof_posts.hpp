@@ -17,7 +17,7 @@ TUNE(double, THINNEST, 0.3);      // m: a part of no height is no roof
 TUNE(double, THICKEST, 0.55);     // m: thicker ones were always drawn
 TUNE(double, STEP, 7.0);          // m from post to post, at most
 TUNE(double, INSET, 0.5);         // m from the roof's edge to the middle of a post
-TUNE(double, HALF, 0.12);         // m: half a post's width
+TUNE(double, HALF, 0.24);         // m: half a post's width; twice this must be over LEAST_WALL (buildings.hpp), or the post has no walls
 TUNE(double, WAY_CLEAR, 0.4);     // m kept free beside a street or path
 TUNE(double, MOST_RISE, 1.6);      // m: how high a pitched one rises over its slab
 TUNE(double, APART, 1.5);         // m: no two posts nearer than this

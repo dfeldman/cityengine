@@ -44,7 +44,7 @@ RUNS=(
   "front_fences_test|. san-francisco 2" "CITY=san-francisco front_life_test|37.7600,-122.4200,300" "CITY=paris-centre front_life_test|48.8735,2.3400,300" "front_styles_test|. paris-centre"
   "green_wave_test|" "hands_test|" "jam_test|paris-centre rand 30 0/1 1" "kerb_test|. san-francisco 2" "kerb_test|. paris-centre 2" "lane_doors_test|count san-francisco 37.7600 -122.4200 300"
   "marin_test|37.7600,-122.4200,300" "mem_ladder_test|" "motion_test|" "night_lights_test|. san-francisco 2" "night_lights_test|. paris-centre 2" "paris_furniture_test|" "poi_bays_test|"
-  "pots_test|. san-francisco 2" "pots_test|. paris-centre 2" "ride_big_test|" "square_benches_test|" "street_rails_test|" "strollers_test|" "traffic_flow_test|" "traffic_flow_test|sides=1 minutes=10 seeds=12" "left_side_test|paris-centre" "left_side_test|san-francisco" "trams_test|san-francisco track" "trams_test|paris-centre track"
+  "pots_test|. san-francisco 2" "pots_test|. paris-centre 2" "roof_posts_test|" "ride_big_test|" "square_benches_test|" "street_rails_test|" "strollers_test|" "traffic_flow_test|" "traffic_flow_test|sides=1 minutes=10 seeds=12" "left_side_test|paris-centre" "left_side_test|san-francisco" "trams_test|san-francisco track" "trams_test|paris-centre track"
   "transit_speed_test|san-francisco streetcar 3" "transit_speed_test|san-francisco cable 3" "us_furniture_test|" "waterfowl_test|public/cities/paris-centre/v3 paris" "works_test|. san-francisco 2" "works_test|. paris-centre 2"
 )
 # Runs that no longer say anything, with the reason: "test args: why"
