@@ -2,9 +2,11 @@
 // Roofs on posts: bus stations, petrol stations, market roofs, covered streets. The bake makes each a slab of half a metre with nothing under it
 // (bakery/lib/bake/city/buildings.ts, `building=roof`). prepare.hpp once left all of them out, with the parts of no height for which its rule was made.
 // Here: which building is one, and where its posts stand. Never in a street, on a path or in a house.
+#include <algorithm>
 #include <cmath>
 #include <functional>
 #include <vector>
+#include "package.hpp"
 #include "tile.hpp"
 #include "tune.hpp"
 namespace geo::roof_posts {
@@ -17,12 +19,15 @@ TUNE(double, STEP, 7.0);          // m from post to post, at most
 TUNE(double, INSET, 0.5);         // m from the roof's edge to the middle of a post
 TUNE(double, HALF, 0.12);         // m: half a post's width
 TUNE(double, WAY_CLEAR, 0.4);     // m kept free beside a street or path
+TUNE(double, MOST_RISE, 1.6);      // m: how high a pitched one rises over its slab
 TUNE(double, APART, 1.5);         // m: no two posts nearer than this
 
 inline bool isRoof(const PackedBuilding& b) {
   if (ON <= 0 || b.partOf || !b.height || !b.minHeight) return false;
   const double thick = *b.height - *b.minHeight; return *b.minHeight >= LOWEST && *b.minHeight <= HIGHEST && thick >= THINNEST && thick <= THICKEST;
 }
+/** the shape over the slab: no storey to live in (mansard), and no higher than MOST_RISE */
+template <class S, class H> inline void shape(S& kind, H& height) { if (kind == "mansard") { kind = "flat"; height = 0.0; } else if (height > (double)MOST_RISE) height = (double)MOST_RISE; }
 struct At { double x, z; };
 inline bool inside(const std::vector<At>& r, double x, double z) {
   bool in = false; for (size_t i = 0, j = r.size() - 1; i < r.size(); j = i++) if ((r[i].z > z) != (r[j].z > z) && x < (r[j].x - r[i].x) * (z - r[i].z) / (r[j].z - r[i].z) + r[i].x) in = !in;

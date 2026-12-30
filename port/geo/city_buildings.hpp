@@ -403,6 +403,7 @@ inline std::optional<BuildingCall> planBuildingCall(BuildingsEnv& env, const std
     if (c.marin.kind) { r.shape = c.marin.roof; r.direction.reset(); r.colour = rgb(c.marin.paint.roof); r.height = c.marin.roof == "flat" ? 0 : std::min(3.4, marin::breadth(c.ring) / 2 * c.marin.rise); if (c.plan.dress && c.plan.dress->gable) c.plan.dress->gable = false; if (c.plan.top == "gable") c.plan.top = "cornice"; }
     c.roofSpec = r;
   }
+  if (c.posted && c.roofSpec) roof_posts::shape(c.roofSpec->shape, c.roofSpec->height);   // (the map guesses a storey under the roof even for a shelter)
   // (a label's dormers, or none where it saw none)
   c.roofscape = looks.roofscape;
   c.skyline = FRONTS && has.woodHouses && !look && !special && !b.partOf && mh < .5 && (!c.marin.kind || c.marin.kind == marin::SHOPS) && (b.roof.empty() || b.roof == "flat");   // (port) flat_rooftops.hpp
@@ -460,7 +461,7 @@ inline void buildingsStep(BuildingsEnv& env, const std::string& k, std::map<std:
           buildBuilding(out, f.ring, walk_fronts::planOf(c->plan, *thru, f), city.atlas, b.id, c->baseY, std::nullopt, nullptr, walk_fronts::streetOf(c->streetOf, f), {}, archesFor(env, b, f.ring, f.raise));
         }
         COURT_ARCHES = (bool)thru; const size_t v0 = out.vertexCount(); const size_t side0 = door_side::SIDE ? door_side::SIDE->marks.size() : 0;
-        buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, &c->roofscape, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
+        buildBuilding(out, c->ring, c->plan, city.atlas, b.id, c->baseY, c->roofSpec, c->posted ? nullptr : &c->roofscape /* (no chimneys on a shelter) */, env.galleries ? walks::behindStrip(c->streetOf, c->ring) : c->streetOf, c->holes, thru ? through::arches(thru) : c->arches);
         COURT_ARCHES = false; ROOF_SAID = 0;
         if (env.galleries && !c->special && out.vertexCount() > v0 && !c->plan.storeys.empty() && c->plan.storeys[0].y0 >= stilts::FROM) { const double y0 = c->plan.storeys[0].y0, sd = out.uvs2.empty() ? 0 : out.uvs2.back() - std::floor(out.uvs2.back()); const bool u2 = !out.uvs2.empty();
           if (const auto st = stiltsOf(env, b, c->ring, c->baseY, y0); !st.piers.empty()) { stilts::build(out, st, c->baseY + y0, rgb(c->plan.palette.wall), [&](double x, double z) { return env.heightAt(x, z); }); while (u2 && out.uvs2.size() < out.vertexCount() * 2) { out.uvs2.push_back(c->baseY); out.uvs2.push_back(sd); } } }
