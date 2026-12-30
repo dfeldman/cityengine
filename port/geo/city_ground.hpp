@@ -58,7 +58,8 @@ TUNE(bool, LID_TOP_GROUND, true);                                 // bridge-stru
 TUNE(double, LID_TOP_SINK, 0.06);                                 // bridge-structures.ts:441
 TUNE(double, LID_LAYER_LIFT, 0.03); TUNE(double, LID_OCC_SINK, 0.05);          // city.ts:7375
 TUNE(double, LID_STREET_DH, 4); TUNE(double, LID_ON_SHARE, 0.8);               // city.ts:7381-7383
-TUNE(double, LID_ROAD_LIFT, 0.05); TUNE(double, LID_TOP_EDGE, 2);
+TUNE(double, LID_ROAD_LIFT, 0.005);   // (as DECK_ROAD_LIFT: all that stands on a raised way stands on the edge's height, so what is drawn over it sinks it)
+TUNE(double, LID_TOP_EDGE, 2);
 TUNE(bool, TILE_CLIP, true);                                      // city.ts:7434
 inline const double& AREA_FINE_BELOW_ = AREA_FINE_BELOW;
 

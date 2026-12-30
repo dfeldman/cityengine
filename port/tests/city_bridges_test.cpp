@@ -9,6 +9,7 @@
 using namespace geo;
 
 int main(int argc, char** argv) {
+  tune::apply({{"city_ground.LID_ROAD_LIFT", 0.05}, {"city_bridges.DECK_ROAD_LIFT", 0.025}});   // the records' lifts (the game draws the roads lower since: tests/raised_census.cpp)
   const std::string city = argc > 1 ? argv[1] : "cite-mini";
   const std::string dir = "public/cities/" + city + "/v3/";
   const Json index = Json::parse(readFile(dir + "index.json"));

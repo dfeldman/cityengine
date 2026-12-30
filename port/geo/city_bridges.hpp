@@ -26,7 +26,7 @@ struct Frame { double x, z, y, nx, nz, s; };
 TUNE(double, LAND_END_DY, 0.4); TUNE(double, LAND_END_SINK, 0.3);
 TUNE(bool, DECK_TRIM_ENDS_ONLY, true);
 // (port) raised roads this wide get a road surface and lines; DECK_LANES_WIDE and up, a lane line each side of the middle one
-TUNE(bool, DECK_WEDGES, true); TUNE(double, DECK_WEDGE_TURN, 110); TUNE(double, DECK_WEDGE_DROP, 0.002); TUNE(double, DECK_WEDGE_STEP, 0.02); TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.025); TUNE(double, DECK_MARK_LIFT, 0.045); TUNE(bool, DECK_ROAD_EXACT, true);
+TUNE(bool, DECK_WEDGES, true); TUNE(double, DECK_WEDGE_TURN, 110); TUNE(double, DECK_WEDGE_DROP, 0.002); TUNE(double, DECK_WEDGE_STEP, 0.02); TUNE(bool, DECK_ROADS, true); TUNE(double, DECK_ROAD_WIDE, 5.4); TUNE(double, DECK_LANES_WIDE, 11.0); TUNE(double, DECK_ROAD_LIFT, 0.005); TUNE(double, DECK_MARK_LIFT, 0.025); TUNE(bool, DECK_ROAD_EXACT, true);
 TUNE(double, EMBANKMENT, 3.5);
 TUNE(double, WALK_POST_EVERY, 1.5); TUNE(double, WALK_GLAZED_H, 2.6);
 inline const Rgb WALK_GLASS{0.55, 0.68, 0.72};
