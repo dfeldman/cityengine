@@ -162,6 +162,7 @@ Bugs and unproven things in what exists; first the ones that are likely to show 
 - Water edges (AcidCity1, metres x,z): walks on a pier drawn as green cycle paths (-600,330), breakwaters with grass on top (-750,430), bands like contour lines on shallow water (-680,385, not looked at again on its latest bake) | S | T
 - Hedges and fences round golf greens and fairways: geo/fences.hpp greens() fences 70 % of all lawns and does not ask geo/golf.hpp, which keeps plants off the same courses (found by AcidCity1; the Presidio course likely too) | S | T
 - Presidio National Cemetery (way 158606174) has no graves: no entry in public/landmarks/san-francisco-cemeteries.json (style "military-tablet"); the file is an input of the bake, so together with the next bake | S | D
+- bake: steps of metres where a bridge meets its streets: bridges.ts lifts ends and joining streets, listed-walkways lowers the deck alone (AcidCity1 1011,113: 5.4 m, kept as the test case). Check to add here: `decks_ask_test compare` does not look at edge heights at a shared node; count both cities | S | T
 - Three or more levels in one place: never tested. The list of decks is asked by height, so it should hold; AcidCity1's Tokyo corner has the test | S | T
 - Forked tubes and tunnels without a hill above them are not drawn (Peripherique, MacArthur, Geary) | M | D
 - Banks of rivers and canals painted as torn stone (group "Ten", 6); Tokyo's rivers run between concrete walls | M | T
