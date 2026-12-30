@@ -7,7 +7,7 @@ What is being worked on, and what is half done. One entry for each project. **Up
 - **Updated**: 30 December 2026. **State**: port-traced is merged into master, everything moved to the main checkout, `port/` is `runtime/`.
 - **Checked**: Mac and iPhone builds, rides in both cities, acidcity1 baked anew (1370 of 1373 files as before, the other three differ in paths they name), C++ tests on builder: 213 of 221 pass.
 - **Half done**: eight C++ tests failed before the move too and still do: cloth, treekit detail, carkit, landmarks, and city_state, city_street, lampglow, signs on sf-mini. The web build was not tried. The folders on ml1 and builder still have the old names inside.
-- **Removed**: the worktrees port-traced, port-b to port-e and ja-shop-signs with their branches (all in master). Their loose notes: `~/cityengine-backups/main-before-merge-2026-12-30/old-worktrees`. The older copy
+- **Removed**: the worktrees port-traced, port-b to port-e and ja-shop-signs with their branches (all in master). The older copy
   in `~/CityRide`, game-1230-1312, no longer starts.
 - **Next**: `todo/REPOSITORY.md`.
 
