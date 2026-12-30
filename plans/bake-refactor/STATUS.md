@@ -56,4 +56,6 @@ Agreed with the runtime session: it changes `town.hpp` to read post/town-heat.js
 
 - **Roofs over shopping streets are left out.** `canopy` in bakery/lib/bake/city/building-outlines.ts drops every `building=roof` with layer 1 or more, because of the roofs over raised railway platforms. Wanted: drop it only where a raised railway runs under or through it (rail-levels.ts looks for that), keep the others. Matters for Tokyo's covered streets. Test case: acidcity2 case 9, x,z 15,180. The game already draws such roofs, on posts.
 - Such a roof gets a guessed shape from the style around it (109 in Paris are `mansard`): it should be flat. The game draws them flat whatever the bake says.
-- A tunnel that is no bore keeps the heights of the hill over it: way 274187 (Chaussée Basse, Paris) climbs to 12 m inside.
+- A tunnel that is no bore keeps the heights of the hill over it: way 274187 (Chaussée Basse, Paris) climbs to 10 m inside; way 274573 at La Défense is 124 % steep.
+- In use since 30 December, 11:00: paris-centre-6-24b64f1d (pass `tunnel-room`); the way back is paris-centre-3-e4b6c8df. San Francisco stays san-francisco-3-f28a8cdf.
+- The bake's own checks did not see streets under the ground or roads made too steep; a comparison by hand did. Wanted: a test step that compares both with the map in use.
