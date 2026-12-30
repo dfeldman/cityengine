@@ -724,6 +724,7 @@ class City {
       auto* l = by.find(key(tx + i, tz + j));
       if (!l) continue;
       for (const QuayWall& w : *l) {
+        if (std::min(w.ax, w.bx) - r > x || std::max(w.ax, w.bx) + r < x || std::min(w.az, w.bz) - r > z || std::max(w.az, w.bz) + r < z) continue;
         const double dx = w.bx - w.ax, dz = w.bz - w.az, len = jsOr1Eps(dx * dx + dz * dz), t = std::max(0.0, std::min(1.0, ((x - w.ax) * dx + (z - w.az) * dz) / len));
         if (jsHypot({w.ax + dx * t - x, w.az + dz * t - z}) < r) return true;
       }

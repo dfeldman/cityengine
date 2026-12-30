@@ -7,6 +7,7 @@
 #include <cmath>
 #include <queue>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include "tile_build.hpp"
 #include "city_state.hpp"
@@ -79,14 +80,17 @@ inline void banks(TileBuild& T, MeshBuilder& m, Terrain& t) {
 TUNE(double, FEET_NEAR, 3.0);   // m from a face that climbs in which corners are asked
 TUNE(double, FEET_GRADE, 0.4);  // so much a corner may lie higher per metre from the way's middle, besides STEP_MOST
 inline void feet(TileBuild& T, MeshBuilder& m, Terrain& t) {
-  auto& P = m.positions; const auto& I = m.indices; std::unordered_map<int64_t, std::vector<std::array<double, 2>>> at;
-  for (size_t i = 0; i < I.size(); i++) { const uint32_t a = I[i], b = I[i % 3 == 2 ? i - 2 : i + 1]; const double l = std::hypot(P[b * 3] - P[a * 3], P[b * 3 + 2] - P[a * 3 + 2]); if (std::fabs(P[a * 3 + 1] - P[b * 3 + 1]) > STEP_MOST + .5 * l) at[cellOf(P[a * 3], P[a * 3 + 2], FEET_NEAR)].push_back({P[a * 3], P[a * 3 + 2]}); }
+  auto& P = m.positions; const auto& I = m.indices; std::unordered_map<int64_t, std::vector<std::array<double, 2>>> at; std::unordered_set<int64_t> seen;   // (each place once: a face has many edges at a corner)
+  for (size_t i = 0; i < I.size(); i++) { const uint32_t a = I[i], b = I[i % 3 == 2 ? i - 2 : i + 1]; if (std::fabs(P[a * 3 + 1] - P[b * 3 + 1]) <= STEP_MOST) continue; const double l = std::hypot(P[b * 3] - P[a * 3], P[b * 3 + 2] - P[a * 3 + 2]); if (std::fabs(P[a * 3 + 1] - P[b * 3 + 1]) > STEP_MOST + .5 * l && seen.insert(((int64_t)std::llround(P[a * 3] * 1024) << 32) ^ (uint32_t)(int)std::llround(P[a * 3 + 2] * 1024)).second) at[cellOf(P[a * 3], P[a * 3 + 2], FEET_NEAR)].push_back({P[a * 3], P[a * 3 + 2]}); }
   if (at.empty()) return; struct Way { double ax, az, bx, bz, half; }; std::vector<Way> ways;
   for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; for (size_t i = 2; i + 1 < e->points.size(); i += 2) ways.push_back({e->points[i - 2], e->points[i - 1], e->points[i], e->points[i + 1], e->foot ? e->width / 2 : e->width / 2 + std::max(e->walk, 0.)}); }
+  std::unordered_map<int64_t, std::vector<int>> by; constexpr double C = 8;   // the ways by place: only one within FEET_NEAR of its side counts
+  for (int k = 0; k < (int)ways.size(); k++) { const Way& w = ways[k]; const double r = w.half + FEET_NEAR; for (double x = std::floor((std::min(w.ax, w.bx) - r) / C); x <= std::floor((std::max(w.ax, w.bx) + r) / C); x++) for (double z = std::floor((std::min(w.az, w.bz) - r) / C); z <= std::floor((std::max(w.az, w.bz) + r) / C); z++) by[cellOf((x + .5) * C, (z + .5) * C, C)].push_back(k); }
   for (size_t v = 0; v < P.size() / 3; v++) { const double x = P[v * 3], z = P[v * 3 + 2]; bool near = false;
     for (int i = -1; i <= 1 && !near; i++) for (int j = -1; j <= 1 && !near; j++) if (auto it = at.find(cellOf(x + i * FEET_NEAR, z + j * FEET_NEAR, FEET_NEAR)); it != at.end()) for (const auto& q : it->second) if (std::hypot(q[0] - x, q[1] - z) <= FEET_NEAR) { near = true; break; }
     if (!near) continue; double far = 1e9, off = 0, wx = 0, wz = 0;
-    for (const Way& w : ways) { const double ex = w.bx - w.ax, ez = w.bz - w.az, u = std::clamp(((x - w.ax) * ex + (z - w.az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.), px = w.ax + ex * u, pz = w.az + ez * u, d = std::hypot(x - px, z - pz); if (d - w.half < far) { far = d - w.half; off = d; wx = px; wz = pz; } }
+    const auto here_ = by.find(cellOf(x, z, C)); if (here_ == by.end()) continue;
+    for (int k : here_->second) { const Way& w = ways[k]; const double ex = w.bx - w.ax, ez = w.bz - w.az, u = std::clamp(((x - w.ax) * ex + (z - w.az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.), px = w.ax + ex * u, pz = w.az + ez * u, d = std::hypot(x - px, z - pz); if (d - w.half < far) { far = d - w.half; off = d; wx = px; wz = pz; } }
     if (far > FEET_NEAR) continue; const double h = t.heightAt(x, z), low = t.heightAt(wx, wz); if (h - low < STEP_MOST + FEET_GRADE * off) continue;
     P[v * 3 + 1] += low - h; }
 }
@@ -95,20 +99,24 @@ inline void feet(TileBuild& T, MeshBuilder& m, Terrain& t) {
 TUNE(double, BEHIND, 3.0);
 struct Piece { double p[4][2], lo, hi; };
 inline void cutBehind(TileBuild& T, const std::vector<Piece>& pieces) {
-  constexpr double C = 4; std::unordered_map<int64_t, std::vector<int>> at;
+  if (pieces.empty()) return; constexpr double C = 4; std::unordered_map<int64_t, std::vector<int>> at;
   for (int k = 0; k < (int)pieces.size(); k++) { double b[4] = {1e18, 1e18, -1e18, -1e18}; for (const auto& q : pieces[k].p) { b[0] = std::min(b[0], q[0]); b[1] = std::min(b[1], q[1]); b[2] = std::max(b[2], q[0]); b[3] = std::max(b[3], q[1]); } for (double x = std::floor(b[0] / C) * C; x <= b[2]; x += C) for (double z = std::floor(b[1] / C) * C; z <= b[3]; z += C) at[cellOf(x + C / 2, z + C / 2, C)].push_back(k); }
   using Poly = std::vector<uint32_t>;
-  for (TileMesh& mesh : T.meshes) { if (mesh.mat.find(":layer:") == std::string::npos) continue; MeshBuilder& m = mesh.b; auto& P = m.positions; const std::vector<uint32_t> I = m.indices; std::vector<uint32_t> out; bool any = false;
+  for (TileMesh& mesh : T.meshes) { if (mesh.mat.find(":layer:") == std::string::npos) continue; MeshBuilder& m = mesh.b; auto& P = m.positions; const std::vector<uint32_t> I = m.indices; std::vector<uint32_t> out; bool any = false; const size_t V0 = P.size() / 3;
     const auto mix = [&](uint32_t a, uint32_t b, double u) { const auto put = [&](auto& q) { const size_t K = q.size() / (P.size() / 3); for (size_t k = 0; k < K; k++) { const double v = q[a * K + k] + (q[b * K + k] - q[a * K + k]) * u; q.push_back(v); } }; const uint32_t n = (uint32_t)(P.size() / 3); put(m.normals); put(m.uvs); put(m.uvs2); put(m.colors); put(P); return n; };
-    for (size_t t = 0; t + 2 < I.size(); t += 3) { std::vector<Poly> left{{I[t], I[t + 1], I[t + 2]}}; double b[4] = {1e18, 1e18, -1e18, -1e18}, y = 0; for (int q = 0; q < 3; q++) { const double* p = &P[I[t + q] * 3]; b[0] = std::min(b[0], p[0]); b[1] = std::min(b[1], p[2]); b[2] = std::max(b[2], p[0]); b[3] = std::max(b[3], p[2]); y += p[1] / 3; }
-      std::vector<int> near; for (double x = std::floor(b[0] / C) * C; x <= b[2]; x += C) for (double z = std::floor(b[1] / C) * C; z <= b[3]; z += C) if (auto it = at.find(cellOf(x + C / 2, z + C / 2, C)); it != at.end()) near.insert(near.end(), it->second.begin(), it->second.end()); std::sort(near.begin(), near.end()); near.erase(std::unique(near.begin(), near.end()), near.end()); bool cut = false;
+    std::vector<int> near; for (size_t t = 0; t + 2 < I.size(); t += 3) { double b[4] = {1e18, 1e18, -1e18, -1e18}, y = 0; for (int q = 0; q < 3; q++) { const double* p = &P[I[t + q] * 3]; b[0] = std::min(b[0], p[0]); b[1] = std::min(b[1], p[2]); b[2] = std::max(b[2], p[0]); b[3] = std::max(b[3], p[2]); y += p[1] / 3; }
+      near.clear(); for (double x = std::floor(b[0] / C) * C; x <= b[2]; x += C) for (double z = std::floor(b[1] / C) * C; z <= b[3]; z += C) if (auto it = at.find(cellOf(x + C / 2, z + C / 2, C)); it != at.end()) near.insert(near.end(), it->second.begin(), it->second.end()); if (near.empty()) { out.insert(out.end(), {I[t], I[t + 1], I[t + 2]}); continue; } std::sort(near.begin(), near.end()); near.erase(std::unique(near.begin(), near.end()), near.end()); bool cut = false; std::vector<Poly> left{{I[t], I[t + 1], I[t + 2]}};
       for (int k : near) { const Piece& w = pieces[k]; if (y > (w.lo + w.hi) / 2) continue; double turn = 0; for (int q = 0; q < 4; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; turn += a[0] * c[1] - a[1] * c[0]; } std::vector<Poly> rest;
         for (Poly& poly : left) { std::vector<Poly> outside; Poly in = poly; for (int q = 0; q < 4 && in.size() > 2; q++) { const auto &a = w.p[q], &c = w.p[(q + 1) % 4]; const auto side = [&](uint32_t v) { const double d = (c[0] - a[0]) * (P[v * 3 + 2] - a[1]) - (c[1] - a[1]) * (P[v * 3] - a[0]); return turn > 0 ? d : -d; };
             Poly i, o; for (size_t n = 0; n < in.size(); n++) { const uint32_t v = in[n], u = in[(n + 1) % in.size()]; const double dv = side(v), du = side(u); (dv >= 0 ? i : o).push_back(v); if ((dv >= 0) != (du >= 0)) { const uint32_t c2 = mix(v, u, dv / (dv - du)); i.push_back(c2); o.push_back(c2); } } if (o.size() > 2) outside.push_back(o); in = i; }
           if (in.size() > 2) { cut = true; rest.insert(rest.end(), outside.begin(), outside.end()); } else rest.push_back(poly); }
         left = std::move(rest); }
       any |= cut; for (const Poly& q : left) for (size_t n = 1; n + 1 < q.size(); n++) out.insert(out.end(), {q[0], q[n], q[n + 1]}); }
-    if (any) m.indices = std::move(out); }
+    if (any) m.indices = std::move(out);
+    // the corners of pieces cut away stay behind: taken out, the rest in their order. A mesh that was not cut is as it was, byte for byte
+    const size_t V = P.size() / 3; if (V == V0) continue; std::vector<uint32_t> to(V, 0); size_t kept = 0;
+    if (any) { for (uint32_t v : m.indices) to[v] = 1; for (size_t v = 0; v < V; v++) to[v] = to[v] ? (uint32_t)kept++ : UINT32_MAX; for (uint32_t& v : m.indices) v = to[v]; } else { kept = V0; for (size_t v = 0; v < V; v++) to[v] = v < V0 ? (uint32_t)v : UINT32_MAX; }
+    for (auto* q : {&P, &m.normals, &m.uvs, &m.uvs2, &m.colors}) { const size_t K = q->size() / V; if (!K) continue; for (size_t v = 0; v < V; v++) if (to[v] != UINT32_MAX && to[v] != v) std::copy_n(q->data() + v * K, K, q->data() + to[v] * K); q->resize(kept * K); } }
 }
 /** `faces`: the ground's steep triangles that no drawn wall covers, corners in P; PALE: walls of limestone, not concrete */
 inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<std::array<uint32_t, 3>>& faces, bool PALE) {
@@ -122,7 +130,7 @@ inline void walls(TileBuild& T, const std::vector<double>& P, const std::vector<
       const double u = fa / (fa - fb); e[n++] = point(P[a * 3] + (P[b * 3] - P[a * 3]) * u, P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * u, A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u); }
     if (n == 2 && e[0] != e[1]) { pts[e[0]].to.push_back(e[1]); pts[e[1]].to.push_back(e[0]); } }
   std::vector<Piece> pieces; MeshBuilder w; const double STONE = surfaceTag(PALE ? "ashlar" : "concrete"); const V3 body = PALE ? V3{0.68, 0.63, 0.54} : V3{0.5, 0.485, 0.45}, cap = PALE ? V3{0.72, 0.67, 0.58} : V3{0.56, 0.545, 0.51}; const std::array<V2, 4> SIDE{V2{380, 0}, V2{380, 0}, V2{380, 3}, V2{380, 3}}, TOP{V2{320, 1}, V2{320, 1}, V2{320, 1}, V2{320, 1}};
-  const auto crossed = [&](double x, double z, double nx, double nz) { for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; std::vector<CityPoint> p; for (size_t i = 0; i + 1 < e->points.size(); i += 2) p.push_back({e->points[i], e->points[i + 1]}); for (size_t i = 1; i < p.size(); i++) { const double ex = p[i].x - p[i - 1].x, ez = p[i].z - p[i - 1].z, u = std::clamp(((x - p[i - 1].x) * ex + (z - p[i - 1].z) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); const double off = std::hypot(x - p[i - 1].x - ex * u, z - p[i - 1].z - ez * u); if (off < e->width / 2 - .15 && !(!PALE && off > e->width * ALONG_OFF && std::fabs(ex * nx + ez * nz) < ALONG * std::hypot(ex, ez))) return true; } } return false; };
+  const auto crossed = [&](double x, double z, double nx, double nz) { for (const PackedEdge* e : T.aroundEdges) { if (e->tunnel || e->bridge || e->width <= 0) continue; const double near = e->width / 2; for (size_t i = 3; i < e->points.size(); i += 2) { const double ax = e->points[i - 3], az = e->points[i - 2], bx = e->points[i - 1], bz = e->points[i]; if (std::min(ax, bx) - near > x || std::max(ax, bx) + near < x || std::min(az, bz) - near > z || std::max(az, bz) + near < z) continue; const double ex = bx - ax, ez = bz - az, u = std::clamp(((x - ax) * ex + (z - az) * ez) / std::max(1e-9, ex * ex + ez * ez), 0., 1.); const double off = std::hypot(x - ax - ex * u, z - az - ez * u); if (off < e->width / 2 - .15 && !(!PALE && off > e->width * ALONG_OFF && std::fabs(ex * nx + ez * nz) < ALONG * std::hypot(ex, ez))) return true; } } return false; };
   const auto run = [&](int s) { std::vector<Pt> l; int v = s; while (v >= 0) { pts[v].used = true; l.push_back(pts[v]); int n = -1; for (int k : pts[v].to) if (!pts[k].used) { n = k; break; } v = n; }
     std::vector<Pt> r; double gone = PIECE; for (size_t i = 0; i < l.size(); i++) { if (i) gone += std::hypot(l[i].x - l[i - 1].x, l[i].z - l[i - 1].z); if (gone >= PIECE || i + 1 == l.size()) { if (i + 1 == l.size() && r.size() > 1 && gone < PIECE / 2) r.pop_back(); r.push_back(l[i]); gone = 0; } } const int N = (int)r.size(); if (N < 3) return;
     for (int k = 0; k < 4; k++) { auto o = r; for (int i = 1; i + 1 < N; i++) { r[i].x = (o[i - 1].x + 2 * o[i].x + o[i + 1].x) / 4; r[i].z = (o[i - 1].z + 2 * o[i].z + o[i + 1].z) / 4; } }
