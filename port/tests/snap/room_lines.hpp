@@ -46,7 +46,10 @@ struct InRoom {
   }
   void tile(const TileOut& o) {
     for (const gp::Part& p : o.extra.parts) part("", p);
-    for (const MeshData& d : o.meshes) { const float* P = (const float*)d.P.ptr(); for (int64_t i = 0; i < d.P.size(); i++) { Seen& q = seen["house:" + d.style + " (corners)"]; if (point(q, P[i * 3], P[i * 3 + 1], P[i * 3 + 2])) q.n++; } }
+    for (const MeshData& d : o.meshes) {
+      const float* P = (const float*)d.P.ptr();
+      for (int64_t i = 0; i + 2 < d.I.size(); i += 3) { double v[3][3]; for (int k = 0; k < 3; k++) for (int e = 0; e < 3; e++) v[k][e] = P[(size_t)d.I.ptr()[i + k] * 3 + e]; tri("house:" + d.style, v); }
+    }
   }
   void print() const {
     for (const auto& [k, q] : seen) if (q.n) std::printf("  %-60s %6ld  along %.1f .. %.1f, across %.1f .. %.1f, up %.2f .. %.2f\n", k.c_str(), q.n, q.a0, q.a1, q.o0, q.o1, q.h0, q.h1);
