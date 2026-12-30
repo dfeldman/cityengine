@@ -1275,7 +1275,7 @@ void RidePort::_job() {
       if (!m.simpleGround) {
         const bool ownTwos = m.ground.city && gq::cfg().scooters != 0 && !std::getenv("GP_NOSCOOTERS"); if (ownTwos) geo::j6(*m.ground.city).motoRows.emplace();   // (the rows of parked motorcycles come back as places, not as boxes)
         m.ground.tile(key, k.first, k.second, out->extra);
-        if (ownTwos) { auto& rows = geo::j6(*m.ground.city).motoRows; if (rows) for (const auto& r : *rows) { const double lv = geo::beside::at([&](int i, int j) { return m.ground.city->edgesIn.find(geo::tileKeyStr(i, j)); }, k.first, k.second, r[0], r[1]); for (auto q : geo::scooters::parkedIn({r[0], r[1], r[2], r[3], r[4]})) if (std::isnan(lv) && m.ground.city->rules.holes.open(q.x, q.z)) continue; q.y = lv; out->twos.push_back(q); } } rows.reset(); }
+        if (ownTwos) { auto& rows = geo::j6(*m.ground.city).motoRows; if (rows) for (const auto& r : *rows) { const double lv = geo::beside::at([&](int i, int j) { return m.ground.city->edgesIn.find(geo::tileKeyStr(i, j)); }, k.first, k.second, r[0], r[1]); for (auto q : geo::scooters::parkedIn({r[0], r[1], r[2], r[3], r[4]})) { if (std::isnan(lv) && m.ground.city->rules.holes.open(q.x, q.z)) continue; q.y = lv; out->twos.push_back(q); } } rows.reset(); }
         // landmarks.ts:1828 a landmark's new paving: its trees and plants go (game.ts:1230), and every built tile it reaches is built again (city.ts paveGround)
         if (m.veg.ready) for (const std::vector<double>& r : out->extra.groundRings) m.veg.clear(r);
         if (!m.ground.groundRe.empty()) {
