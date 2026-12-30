@@ -76,3 +76,13 @@ Each has a copy in `bakery/lib/bake`, so from now on a repair in one does not re
 - To change: `README.md` (41, 364, 371, 404), `port/NEW-CITY.md` (step 4 and line 31), `docs/PIPELINE.md`, `docs/MAP-FORMAT.md`, `docs/ASSETS.md`, `docs/ARCHITECTURE-MAP.md`, `CREDITS.md:10`, `port/TOOLS.md`, `bakery/README.md:5`.
 - History, leave: `BUGS.md`, `CHANGELOG.md`, `PARIS_PARITY.md`, `PARIS-BRIDGEHEAD.md`, the dated docs, `port/BAKE-CHOICES.md`.
 - The owner's `CLAUDE.md` does not name the old command. For it, or the main README: "Cities are baked with `python3 bakery/bake MAP`, then `bake use MAP`; `npm run bake` is gone."
+
+## When the browser game goes
+
+The owner, 30 December 2026: the browser game (TypeScript, `src/`) is retired soon. `src/` cannot simply be deleted then: the steps in TypeScript still import from it (counted that day: 69 files
+with what those import, 41 of them named by `bakery/` itself; most lie in `src/city`, 12 in `src/vendor/streets-gl`), and the steps that draw in a headless browser take their drawings from `src/render`
+(`flags.ts`, `metrosigns.ts`, `street-mosaics-designs.ts`, `litter-glsl.ts`, `leaf-map.ts`, `graffiti-tags.ts`, `landmarks/signage.ts`, Guimard's letters) and `src/game/stations.ts`.
+
+1. Before it is deleted, move those files into `bakery/lib` (the tables, such as `regions.json` and `styles.json`, to `port/data`), and prove on the small maps that no file changes.
+2. The C++ game may read some of them too (`src/city/styles.json`, `park-roads.json`): `port/data/files` says which.
+3. After that nothing shares code with the steps in TypeScript, so a pass can be ported to C++ without keeping a second copy for the browser.
