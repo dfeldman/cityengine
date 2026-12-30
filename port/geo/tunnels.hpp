@@ -42,6 +42,7 @@ struct PortalContext {
   double crown = 0;
   std::function<double(double)> over;
   std::function<double(double, double)> ground;
+  bool wing[2] = {true, true};   // (port) at x < 0, x > 0: none where another tube's mouth is beside this one, it would stand across that road
 };
 struct PortalParts { std::optional<MeshBuilder> face, mass; };
 
@@ -172,6 +173,7 @@ inline MeshBuilder genericPortal(const PortalContext& c) {
     out.quad({{{x, *t0, 0.15}, {x1, *t1, 0.15}, {x1, *t1 + 0.45, 0.15}, {x, *t0 + 0.45, 0.15}}}, face, UV, RING, 0);
   }
   for (int side : {-1, 1}) {
+    if (!c.wing[side > 0]) continue;
     const double ux = side * jsCos(SPLAY);
     const double uz = -jsSin(SPLAY);
     const V3 nrm{side * jsSin(SPLAY), 0, jsCos(SPLAY)};
@@ -221,6 +223,10 @@ inline Nearest nearest(const std::vector<Pt>& line, const std::vector<double>& c
   return best;
 }
 
+inline std::vector<double> cumOf(const std::vector<Pt>& line) {
+  std::vector<double> c{0}; for (size_t i = 1; i < line.size(); i++) c.push_back(c.back() + jsHypot({line[i].x - line[i - 1].x, line[i].z - line[i - 1].z}));
+  return c;
+}
 struct Mouth {
   Pt p{0, 0}; double fx = 0, fz = 0, y = 0;
   MeshBuilder entry, portal;
@@ -560,6 +566,14 @@ struct Tunnels {
       Terrain* terr = terrain;
       ctx.over = [=](double x) { return terr->heightAt(p.x + rx * x - fx * 4, p.z + rz * x - fz * 4) - y; };
       ctx.ground = [=](double x, double z) { return terr->heightAt(p.x + rx * x + fx * z, p.z + rz * x + fz * z) - y; };
+      if (fit) for (const PackedEdge& e : bores) {
+        const std::vector<Pt> q = unpackPoints(e.points); if (e.foot || q.size() < 2) continue;
+        if (nearest(line, cumOf(line), q[q.size() / 2]).off < 0.5) continue;   // (a piece of this tube)
+        for (const Pt& m : {q.front(), q.back()}) {
+          const double side = (m.x - p.x) * rx + (m.z - p.z) * rz, ahead = (m.x - p.x) * fx + (m.z - p.z) * fz;
+          if (std::fabs(ahead) < 2 * WING && std::fabs(side) > 0.5 && std::fabs(side) < s.half + WING + e.width / 2) ctx.wing[side > 0] = false;
+        }
+      }
       PortalParts own;
       if (style.portal) { auto o = style.portal(ctx); if (o) own = std::move(*o); else own.face = genericPortal(ctx); }
       else own.face = genericPortal(ctx);

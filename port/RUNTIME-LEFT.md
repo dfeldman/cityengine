@@ -88,7 +88,7 @@ Left out, neither checked nor listed: small "look at it once" notes and matters 
 - Plazas switch (geo/surfaces/plaza.hpp PLAZAS) is off: turn on only after the three above | S | SF
 - Decks: caps, roofs over streets and wall feet ask `over` (step 4); parked scooters, buskers and beacons on bridges have no height of their own (step 5). Done: model walks, free rider, people | M | SF
 - Ride edge and deck ribbon part by over 5 cm at 1,335 places in Paris, 136 in San Francisco (list: `decks_ask_test compare`), worst 6 m at Avenue Ibsen (5978,744) | S | SF, bake
-- Tunnels: one builder from ribbons; Paris tunnels by hand (none yet); mouths cut by `cutsGround` | L | SF
+- Tunnels: vault under its lid and mouths done (tunnel_fit_test); left: start the builder from ribbons, `cutsGround`; MacArthur and Geary (SF) need their hill and floor from the bake | M | SF
 - Walls at unmapped ground steps are off (geo/step_walls.hpp ON): 13 ride edges cross, gaps open (Bercy) | M | T, D
 - [?] Toothed holes on steep Paris ground (105,000 m2 of ragged edge), 11 holes at SF tunnel mouths, 225 pits under covered roads: place by place | L | T, notes/ragged
 - [?] Decks in Paris ending in one another, rider on the higher: Avenue du Maine (-744,-2300), Robert de Flers (-3445,-1142), Longues Raies (-7405,3555) | S | T
