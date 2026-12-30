@@ -84,21 +84,21 @@ void BoatsBuilder::init(const geo::CityData& cd, geo::City& city) {
   if (!m.on) return;
   if ((cd.profile->nature.boats == "seine")) {
     m.lib = geo::boats::riverBoats(); m.haveLib = true;
-    if (cd.proj) {  // game.ts:1083 the boats hand-placed off aerials, projected from the city origin
-      try {
-        const geo::Json& hb = cd.profile->places<geo::places::HandBoats>().sheets;
-        for (size_t i = 0; i < hb.a.size(); i++) {
-          const geo::Json& t = hb.a[i];
-          for (size_t j = 0; j < t["boats"].a.size(); j++) {
-            const geo::Json& h = t["boats"].a[j];
-            const geo::Point a = cd.proj->toLocal({h["a"].a[0].n, h["a"].a[1].n}), b = cd.proj->toLocal({h["b"].a[0].n, h["b"].a[1].n});
-            m.hand.push_back({a.x, a.z, b.x, b.z, h["w"].n, h["kind"].s, (double)(7001 + (int)i * 131 + (int)j * 17)});
-          }
-        }
-      } catch (const std::exception&) {}
-    }
   } else if ((cd.profile->nature.boats == "bay")) { m.lib = geo::boats::bayBoats(); m.haveLib = true; }
-  if (!m.haveLib) m.on = false;
+  if (!m.haveLib) { m.on = false; return; }
+  if (cd.proj && cd.profile->placeFiles->has("hand-boats")) {  // game.ts:1083 in every city that has a list: the boats hand-placed off aerials, projected from the city origin
+    try {
+      const geo::Json& hb = cd.profile->places<geo::places::HandBoats>().sheets;
+      for (size_t i = 0; i < hb.a.size(); i++) {
+        const geo::Json& t = hb.a[i];
+        for (size_t j = 0; j < t["boats"].a.size(); j++) {
+          const geo::Json& h = t["boats"].a[j];
+          const geo::Point a = cd.proj->toLocal({h["a"].a[0].n, h["a"].a[1].n}), b = cd.proj->toLocal({h["b"].a[0].n, h["b"].a[1].n});
+          m.hand.push_back({a.x, a.z, b.x, b.z, h["w"].n, h["kind"].s, (double)(7001 + (int)i * 131 + (int)j * 17)});
+        }
+      }
+    } catch (const std::exception&) {}
+  }
 }
 
 void BoatsBuilder::tile(const std::string& key, int tx, int tz, TileGround& out) {

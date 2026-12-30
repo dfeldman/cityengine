@@ -298,8 +298,12 @@ inline Result build(const BoatLibrary* lib, const std::vector<LocalHandBoat>& ha
     if (lmHere) continue;
     if (!wet(cx0, cz0)) continue;
     const std::optional<Bank> bank = bankNear(cx0, cz0, HAND_BANK);
-    const auto sz = lib->sizes->find(h.kind);
-    const bool hasSize = sz != lib->sizes->end();
+    // (a hand-placed boat may be of any kind there is: the city's own set first, then the river's)
+    auto make = lib->build->find(h.kind); const bool own = make != lib->build->end();
+    if (!own && (make = boatkit::MOORED().find(h.kind)) == boatkit::MOORED().end()) continue;
+    const auto& sizes = own ? *lib->sizes : boatkit::MOORED_SIZES;
+    const auto sz = sizes.find(h.kind);
+    const bool hasSize = sz != sizes.end();
     const double B = hasSize && std::fabs(h.w / sz->second.B - 1) > BEAM_TRUST ? sz->second.B : h.w;
     auto clear = [&](double x, double z) { return !in.wallLandSide || !in.wallLandSide(x, z); };
     auto afloat = [&](double x, double z) {
@@ -324,7 +328,7 @@ inline Result build(const BoatLibrary* lib, const std::vector<LocalHandBoat>& ha
     if (!level) continue;
     const double L = jsMax(6, jsMin(L0, 140));
     MeshBuilder part;
-    double deck = lib->build->at(h.kind)(part, L, jsMax(2.2, jsMin(B, 24)), h.seed);
+    double deck = make->second(part, L, jsMax(2.2, jsMin(B, 24)), h.seed);
     if (const auto own = taken(h.kind, bank, L, B, cx, *level, cz, jsAtan2(ux, uz), h.seed)) deck = *own; else
     place(out, part, cx, *level + 0.05, cz, jsAtan2(ux, uz));
     res.hand++;
