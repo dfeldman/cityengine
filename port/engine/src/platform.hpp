@@ -43,6 +43,7 @@ void platformSafe(int (&px)[4]);      // what the notch and the home bar take: t
 #endif
 #ifdef __EMSCRIPTEN__
 void platformFiles();                 // before app::start: loose files over HTTP
+void platformMap(const std::string& map);   // before anything of this map is read: which files it has
 void platformSaved(const std::string& f);   // a picture was written
 #endif
 #if defined(__APPLE__)

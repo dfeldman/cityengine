@@ -34,6 +34,7 @@ let gone = false; c.addEventListener('webglcontextlost', e => { e.preventDefault
   setTimeout(again, 3000); try { Module._web_lost(); Module.FS.syncfs(false, again); } catch (x) { again(); } }, true);
 c.addEventListener('contextmenu', e => e.preventDefault()); c.focus();
 var Module = { canvas: c, arguments: args, print: t => console.log(t), printErr: t => { if (t.startsWith('RIDE-SEEN')) net.riding = 1; console.warn(t); }, setStatus: t => { s.textContent = t || ''; }, preRun: [() => { Object.assign(Module.ENV, env); for (const d of ['/user', '/shots', '/repo']) Module.FS.mkdir(d);
+  if (globalThis.rideList) { Module.addRunDependency('list'); rideList.then(() => Module.removeRunDependency('list'), e => { s.textContent = 'The game could not be loaded: ' + e.message; }); }   // (a published copy, tools/web-pack.py: g/manifest.json says which files there are)
   if (globalThis.trainer) { Module.addRunDependency('trainer'); trainer.ready.then(a => { args.push(...a); Module.removeRunDependency('trainer'); }); }
   Module.FS.mount(Module.IDBFS, {}, '/user'); Module.addRunDependency('user'); Module.FS.syncfs(true, e => { if (e) console.warn('settings: not read: ' + e); Module.removeRunDependency('user'); }); }], onAbort: w => { s.textContent = 'The game stopped: ' + w; } };
 // Threads need two headers that a plain bucket cannot send: our own service worker (web-site/ride-sw.js) adds them. First visit: it is put in place, the page loads once more, nothing big has been fetched.

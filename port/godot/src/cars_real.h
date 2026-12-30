@@ -31,6 +31,7 @@ struct RealFleet {
     th = std::thread([this, root] { load(root); }); }
   ~RealFleet() { stop = true; if (th.joinable()) th.join(); }
   Ref<Image> page(const std::string& f) {
+    if (gq::cfg().mobile) if (Ref<Image> im = tc::packed(f, std::to_string(SIZE / 2) + "|car"); im.is_valid()) return im;
     std::string b; if (!geo::datafs::read(f, b)) return {}; const int size = gq::cfg().mobile ? SIZE / 2 : SIZE; const tc::Fmt fmt = tc::format(); const std::string key = tc::cacheDir() + "/cars/" + std::to_string(tc::fnv(b + std::to_string(size) + tc::name(fmt))) + ".tex";
     if (Ref<Image> im = tc::readCache(key); im.is_valid()) return im;
     Ref<Image> im = gp::dfImage(f); if (im.is_null()) return im; im->convert(Image::FORMAT_RGBA8); if (size != im->get_width()) im->resize(size, size); im->generate_mipmaps();
@@ -46,6 +47,7 @@ struct RealFleet {
   }
   /** the painted sides of a city's delivery trucks, 4 x 8 (tools/truck-sides.py); without the file they keep their one word */
   Ref<Image> sides(const std::string& f) {
+    if (gq::cfg().mobile && !f.empty()) if (Ref<Image> im = tc::packed(f, "half|sides"); im.is_valid()) return im;
     std::string b; if (f.empty() || !geo::datafs::read(f, b)) return {}; const tc::Fmt fmt = tc::format(); const std::string key = tc::cacheDir() + "/cars/" + std::to_string(tc::fnv(b + "sides" + (gq::cfg().mobile ? "m" : "") + tc::name(fmt))) + ".tex"; if (Ref<Image> im = tc::readCache(key); im.is_valid()) return im;
     Ref<Image> im = gp::dfImage(f); if (im.is_null()) return im; im->convert(Image::FORMAT_RGBA8); if (gq::cfg().mobile) im->resize(im->get_width() / 2, im->get_height() / 2); im->generate_mipmaps();
     if (fmt == tc::ETC2) im->compress(Image::COMPRESS_ETC2, Image::COMPRESS_SOURCE_GENERIC); else if (fmt != tc::RAW) im->compress(Image::COMPRESS_ASTC, Image::COMPRESS_SOURCE_GENERIC, Image::ASTC_FORMAT_4x4); tc::writeCache(key, im); return im;

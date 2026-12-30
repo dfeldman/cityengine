@@ -162,6 +162,7 @@ struct ShopInteriorsPort {
     for (int i = 0; i < n; i++) {
       std::string file;
       if (fmt != tc::RAW) {
+        if (Ref<Image> c = tc::packed(path, "room" + std::to_string(i) + "|" + tc::name(fmt)); c.is_valid() && !c->is_empty()) { out.push_back(c); cached++; continue; }
         const std::string key = path + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|room" + std::to_string(i) + "of" + std::to_string(n) + "|" + tc::name(fmt);
         char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)tc::fnv(key));
         file = tc::cacheDir() + "/" + tc::name(fmt) + "/" + hx + ".tex";

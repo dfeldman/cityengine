@@ -13,18 +13,21 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <set>
 #include <shared_mutex>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -144,17 +147,41 @@ inline std::unordered_set<std::string> declaredFiles(const char* list) {
   return keys;
 }
 
+/** Files that lie elsewhere under other names (the browser): a line each, "size path", or named "size name path". The text is
+ *  kept as it came, with the places of its paths in order: a city has some 10,000, as maps of strings they took four times as much. */
+struct Listing {
+  std::string text; std::vector<uint32_t> at; bool named = false;
+  std::string_view path(uint32_t p) const { const size_t e = text.find('\n', p); return std::string_view(text).substr(p, e == std::string::npos ? e : e - p); }
+  void set(std::string t, bool withNames) {
+    text = std::move(t); named = withNames; at.clear(); at.shrink_to_fit(); size_t n = 0; for (const char c : text) n += c == '\n'; at.reserve(n + 1);
+    for (size_t a = 0; a < text.size();) {
+      size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); size_t p = text.find(' ', a); if (named && p < e) p = text.find(' ', p + 1);
+      if (p < e) at.push_back((uint32_t)p + 1); a = e + 1;
+    }
+    std::sort(at.begin(), at.end(), [&](uint32_t a, uint32_t b) { return path(a) < path(b); });
+  }
+  std::vector<uint32_t>::const_iterator from(std::string_view key) const { return std::lower_bound(at.begin(), at.end(), key, [&](uint32_t a, std::string_view k) { return path(a) < k; }); }
+  /** the size of `key`, and what to ask for */
+  bool find(std::string_view key, uint64_t& size, std::string& name) const {
+    const auto i = from(key); if (i == at.end() || path(*i) != key) return false; const size_t nl = *i ? text.rfind('\n', *i - 1) : std::string::npos, line = nl == std::string::npos ? 0 : nl + 1;
+    size = std::strtoull(text.c_str() + line, nullptr, 10); if (named) { const size_t a = text.find(' ', line) + 1; name = text.substr(a, *i - 1 - a); } else name = key; return true;
+  }
+  void folder(const std::string& dir, std::set<std::string>& v) const {
+    const std::string d = dir + "/"; for (auto i = from(d); i != at.end(); ++i) { const auto k = path(*i); if (k.compare(0, d.size(), d)) break; if (k.find('/', d.size()) == k.npos) v.emplace(k.substr(d.size())); }
+  }
+};
+
 /** The mount table and the repo root. One per process. */
 struct State {
   std::shared_mutex mu;
   std::vector<std::shared_ptr<Pack>> packs;  // newest first
   std::string root;                          // the loose-file fallback ("" = none)
   bool diskFallback = true;
-  // The browser: loose files come over HTTP by their key ("public/...", "kits/assetkit/..."). HTTP lists no folders and a
-  // size costs a request, so `index` (size by key, from setIndex) answers stat and list. Set both before any thread reads.
-  bool (*fetch)(const std::string& key, std::string& out) = nullptr;
-  std::unordered_map<std::string, uint64_t> index;
-  std::unordered_map<std::string, std::vector<std::string>> folders;
+  // The browser: loose files come over HTTP, by their key ("public/...", "kits/assetkit/...") or by the name a listing gives
+  // them. HTTP lists no folders and a size costs a request: the listings answer stat and list. With names, what is in none is not there.
+  bool (*fetch)(const std::string& name, std::string& out) = nullptr;
+  std::map<std::string, Listing> listings; bool named = false;
+  bool listed(const std::string& key, uint64_t& size, std::string& name) const { for (const auto& l : listings) if (l.second.find(key, size, name)) return true; return false; }
   // Data outside the repo (the avatar and asset kits) as pack entries: absolute prefix -> pack key prefix. The defaults
   // match the kit roots the port hard-codes (avatarkit/assets.hpp, veg_port.h, statues_port.cpp); ASSETS.md.
   std::vector<std::pair<std::string, std::string>> aliases = {
@@ -253,7 +280,8 @@ inline bool read(const std::string& path, std::string& out) {
       if (p->has(rel)) { const bool ok = p->read(rel, out); logOnce(s, rel, ok ? p->id.c_str() : "corrupt", ok ? out.size() : 0); return ok; }
   if (!s.diskFallback && !absOutside) { logOnce(s, rel, "missing", 0); return false; }
   const std::string disk = absOutside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel);
-  if (s.fetch && !absOutside) { const bool ok = s.fetch(rel, out); logOnce(s, rel, ok ? "http" : "missing", ok ? out.size() : 0); return ok; }
+  if (s.fetch && !absOutside) { uint64_t n = 0; std::string name = rel; const bool there = s.listed(rel, n, name) || !s.named; if (!there) std::fprintf(stderr, "datafs: not in pack %s\n", rel.c_str());
+    const bool ok = there && s.fetch(name, out); logOnce(s, rel, ok ? "http" : "missing", ok ? out.size() : 0); return ok; }
   std::ifstream f(disk, std::ios::binary);
   if (!f) { logOnce(s, rel, "missing", 0); return false; }
   std::stringstream ss; ss << f.rdbuf(); out = ss.str();
@@ -271,7 +299,7 @@ inline bool stat(const std::string& path, Info& out) {
     outside = outsideKey(s, path, rel, kitDisk);
     // the loose file first: the texture cache's keys carry its time, and a mounted pack must not change them
     if (s.diskFallback || outside) {
-      if (s.fetch && !outside) { auto it = s.index.find(rel); if (it != s.index.end()) { undeclared(s, rel); out.size = it->second; out.mtime = 0; return true; } }
+      if (s.fetch && !outside) { std::string name; if (s.listed(rel, out.size, name)) { undeclared(s, rel); out.mtime = 0; return true; } }
       else { struct ::stat sb; if (::stat((outside ? path : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str(), &sb) == 0) { if (!S_ISDIR(sb.st_mode)) undeclared(s, rel); out.size = (uint64_t)sb.st_size; out.mtime = (int64_t)sb.st_mtime; return true; } }
     }
     if (outside) return false;
@@ -288,7 +316,7 @@ inline bool exists(const std::string& path) { Info i; return stat(path, i); }
 inline std::vector<std::string> list(const std::string& dir) {
   State& s = state(); std::shared_lock<std::shared_mutex> l(s.mu);
   std::string rel, kitDisk; const bool outside = outsideKey(s, dir, rel, kitDisk); std::set<std::string> v;
-  if (s.fetch && !outside) { auto it = s.folders.find(rel); if (it != s.folders.end()) v.insert(it->second.begin(), it->second.end()); }
+  if (s.fetch && !outside) for (const auto& l : s.listings) l.second.folder(rel, v);
   else if (s.diskFallback || outside) {
     if (DIR* d = ::opendir((outside ? dir : !kitDisk.empty() ? kitDisk : (s.root.empty() ? rel : s.root + "/" + rel)).c_str())) {
       while (dirent* e = ::readdir(d)) if (e->d_name[0] != '.') v.insert(e->d_name);
@@ -299,15 +327,14 @@ inline std::vector<std::string> list(const std::string& dir) {
   return {v.begin(), v.end()};
 }
 
-/** Read loose files with `f`; `text` is the index, a "size key" line a file (engine/tools/web-index.py). */
-inline void setFetch(bool (*f)(const std::string&, std::string&), const std::string& text) {
-  State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu); s.fetch = f;
-  for (size_t a = 0; a < text.size();) {
-    size_t e = text.find('\n', a); if (e == std::string::npos) e = text.size(); const size_t sp = text.find(' ', a);
-    if (sp < e) { const std::string k = text.substr(sp + 1, e - sp - 1); s.index[k] = std::strtoull(text.c_str() + a, nullptr, 10); const size_t q = k.rfind('/'); if (q != std::string::npos) s.folders[k.substr(0, q)].push_back(k.substr(q + 1)); }
-    a = e + 1;
-  }
+/** Read loose files with `f`. `named`: only what the listings name, by the name they give; else also what they lack, by its key. */
+inline void setFetch(bool (*f)(const std::string&, std::string&), bool named) { State& s = state(); std::unique_lock<std::shared_mutex> l(s.mu); s.fetch = f; s.named = named; }
+/** The listing `which` ("" of text: none) in place of the one it was. Not from inside a read. */
+inline void setListing(const std::string& which, std::string text) {
+  State& s = state(); Listing n; n.set(std::move(text), s.named); std::unique_lock<std::shared_mutex> l(s.mu); if (n.at.empty()) s.listings.erase(which); else s.listings[which] = std::move(n);
 }
+/** The key of a path as the game writes it. */
+inline std::string keyOf(const std::string& path) { State& s = state(); std::shared_lock<std::shared_mutex> l(s.mu); std::string rel, disk; outsideKey(s, path, rel, disk); return rel; }
 
 /** Pack sweep (main.gd --pack-sweep, ASSETS.md Inventory): while on, the ride streams round this tile instead of the
  *  rider's, so every tile of a city goes through the ride's own tile build (and adoption) while GP_FILELOG records what

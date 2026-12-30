@@ -62,6 +62,15 @@ int main() {
   { std::string rel, kd; expect(outsideKey(state(), "/opt/elsewhere/f.json", rel, kd) && rel == "/opt/elsewhere/f.json", "outside stays outside"); }
   { std::string rel, kd; expect(!outsideKey(state(), root + "/public/a/../b.json", rel, kd) && rel == "public/b.json", "root-relative with .."); }
 
+  // the browser's way: files by the names that a listing gives them, and without one (the development server) by their paths
+  unmountAll(); static std::string asked; const auto get = [](const std::string& n, std::string& o) { asked = n; o = "<" + n + ">"; return true; };
+  setFetch(get, true); setListing("all", "12 aa.json a/b.json\n7 bb.png a/c d.png\n5 cc.txt a/b/deep.txt\n9 dd.txt a.txt\n"); setListing("tiles", "3 ee.json a/b/1_2.json");
+  { Info i; expect(read(root + "/a/b.json", s) && s == "<aa.json>" && read("a/c d.png", s) && asked == "bb.png" && read("a/b/1_2.json", s) && asked == "ee.json" && read("a.txt", s) && asked == "dd.txt", "read by name");
+    expect(stat("a/c d.png", i) && i.size == 7 && stat("a/b/1_2.json", i) && i.size == 3, "sizes of the listing"); asked = ""; expect(!read("a/none.json", s) && !exists("a/b") && asked.empty(), "what no listing has is not asked for");
+    expect(list("a") == std::vector<std::string>({"b.json", "c d.png"}) && list("a/b") == std::vector<std::string>({"1_2.json", "deep.txt"}) && list("b").empty(), "folders of the listings"); }
+  setListing("tiles", ""); expect(!exists("a/b/1_2.json") && exists("a/b/deep.txt"), "a listing goes");
+  setFetch(get, false); setListing("all", "12 a/b.json\n7 a/c d.png\n"); { Info i; expect(read("a/c d.png", s) && asked == "a/c d.png" && stat("a/c d.png", i) && i.size == 7 && read("a/new.json", s) && asked == "a/new.json", "by path"); }
+
   std::printf("datafs: %d checks, %d failed\n", checks, fails);
   return fails ? 1 : 0;
 }

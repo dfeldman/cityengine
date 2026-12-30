@@ -75,7 +75,11 @@ static std::string mode_; static bool started = false;
 static void startRide(const std::map<std::string, std::string>& o) {
   RidePort* r = s.ride; started = false; options::bind(r, s.sky); options::configure(); r->set_repo_root(s.port->get_repo_root()); auto has = [&](const char* k) { return o.count(k) > 0; };
   r->set_city(s.port->get_city());
-  if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str())); if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
+  if (has("ride-city")) r->set_city(String(o.at("ride-city").c_str()));
+#ifdef __EMSCRIPTEN__
+  platformMap(r->get_city().s);
+#endif
+  if (has("view")) r->set_view_ring((int)num(o.at("view"))); r->set_power(has("power") ? num(o.at("power")) : settings::get("power", r->get_power()));
   if (has("rider-kg")) geo::ride::riderKg() = std::clamp(num(o.at("rider-kg")), 30.0, 200.0);
   // a ride someone is at: as they left it (modes.ts), couch by default; a test: the trainer's hands-off ride at x1, rider 0
   const bool still = A.test || measure::on(); mode_ = (!still && !film::on()) || has("mode") ? has("mode") ? o.at("mode") : settings::get("mode", std::string("couch")) : std::string(); if (!mode_.empty()) r->set_play(mode_, has("free") && o.at("free") != "0" ? false : settings::get("deliveries", 1.0) > 0);
@@ -169,6 +173,9 @@ static void begin() {
   static std::set<std::string> mounted; for (auto& z : zips) { if (!mounted.insert(z).second) continue; const String id = DataPacks::mount(String(z.c_str())); say("PACK mounted %s", {id.is_empty() ? String(("(failed) " + z).c_str()) : id}); } if (s.packsOnly) DataPacks::set_disk_fallback(false);
   if (!mounted.empty()) tune::load(tuneDir, [](const std::string& f, std::string& t) { return geo::datafs::read(f, t); });   // the numbers lie in the shared pack
   if (s.rideMode) { startRide(opts); return; }
+#ifdef __EMSCRIPTEN__
+  platformMap(s.port->get_city().s);
+#endif
   s.port->signals["built"] = [] { onBuilt(); }; s.sky->set_city(s.port->get_city()); s.sky->build(); s.port->build();
 }
 // ---- a new ride inside the running game: a setting that the tiles are built with, or another city ----

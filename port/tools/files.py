@@ -2,7 +2,7 @@
 """files.py : the files the game reads, from port/data/files/*.json, without running the game (ASSETS.md, Declared files).
 
   files.py lists [OUT]          the pack lists: shared, <city>-basic, <city>-advanced (default port/build/packs/lists)
-  files.py start [--check]      port/web-site/start-<city>.txt: what the page fetches before the first picture
+  files.py start [--check]      port/web-site/start-<city>.txt: what the page fetches before the first picture (to look at; the bake asks start_list())
   files.py guard CITY QUALITY OUT   every declared file, for GP_DECLARED (the game then reports a read that nobody declared)
   files.py cities               city, pack name, title: a line for each city with a map (packs.sh)
   files.py holes LOG QUALITY    what a ride from packs alone missed though the repo has it (pack-verify.sh)
@@ -175,16 +175,17 @@ def pack_lists(errors):
     return lists
 
 
-def start_list(city, errors):
-    """When-start files in the order of the declarations; a `web` texture-start goes as its packed picture."""
-    from files_web import packed_names
+def start_list(city, errors, as_ways=False):
+    """When-start files in the order of the declarations; a `web` texture-start goes as its packed picture (as_ways: as PATH|WAY, which no bake changes)."""
+    from files_web import packed_names, ways
+    names = ways if as_ways else packed_names
     ctx, out = Ctx(city, errors), {}
     for e in sorted(declarations(), key=lambda e: e['feature'] != 'app'):
         web = e.get('web') == 'texture-start'
         if e.get('when') == 'start' or web:
             keys = [k for k in expand(ctx, e)]
             for k in sorted(keys):
-                for name in packed_names(k) if web else [k]:
+                for name in names(k) if web else [k]:
                     if e.get('pack') not in ('program', 'page') and not e.get('level') == 'advanced':
                         out[name] = 1
     return list(out)
@@ -213,12 +214,12 @@ def main():
             print(f'{name}: {len(keys)} files, {size(keys):.1f} MB')
     elif a[0] == 'start':
         for city in cities():
-            path, lines = f'{REPO}/port/web-site/start-{city}.txt', start_list(city, errors)
+            path, lines = f'{REPO}/port/web-site/start-{city}.txt', start_list(city, errors, as_ways=True)
             if '--check' in a and open(path).read().split() != lines:
                 errors.append(f'{city}: web-site/start-{city}.txt is not what the declarations say: run files.py start')
             elif '--check' not in a:
                 write(path, lines)
-            print(f'start-{city}: {len(lines)} files, {size(lines):.1f} MB')
+            print(f'start-{city}: {len(lines)} files')
     elif a[0] == 'guard':
         city, quality, out = a[1:4]   # (a phone has no advanced pack: a read of it there is a hole as well)
         write(out, sorted({k for c, e, ks in everything(errors) if c == city for k, h in ks.items() if quality == 'desktop' or h[1] != 'advanced'}))

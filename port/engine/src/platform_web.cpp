@@ -3,9 +3,12 @@
 #include <emscripten/html5.h>
 #include <emscripten/threading.h>
 #include <GLES3/gl3.h>
+#include <algorithm>
 #include <map>
+#include <mutex>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <vector>
 #include "platform.hpp"
 #include "render.hpp"
@@ -53,11 +56,9 @@ void platformReady() { clip01 = web_clip() != 0; if (!clip01) std::fprintf(stder
 
 // A synchronous request: datafs callers block, as they do on a disk. A worker takes an ArrayBuffer; the page's own thread may not set responseType, so there the bytes come as text.
 EM_JS_DEPS(web_deps, "$UTF8ToString,$stringToUTF8,$FS");
-static std::string webStamp;   // of a published copy: ?b=..., so that what is stamped may be kept for ever
-EM_JS(void, web_stamp, (char* to), { stringToUTF8(globalThis.rideStamp || "", to, 40); });
 extern "C" EMSCRIPTEN_KEEPALIVE void web_lost() { eng::host().save(); }   // the page (shell.html) calls it when the browser took the graphics away, then loads itself again
-EM_JS(double, web_get, (const char* key, const char* stamp), {
-  const url = ((typeof document !== "undefined" && globalThis.rideBase) || "") + "data/" + UTF8ToString(key).split("/").map(encodeURIComponent).join("/") + (HEAPU8[stamp >>> 0] ? "?b=" + UTF8ToString(stamp) : ""), page = typeof document !== "undefined";
+EM_JS(double, web_get, (const char* folder, const char* name), {
+  const url = ((typeof document !== "undefined" && globalThis.rideBase) || "") + UTF8ToString(folder) + UTF8ToString(name).split("/").map(encodeURIComponent).join("/"), page = typeof document !== "undefined";
   for (let n = 0; n < 4; n++) {
     try {
       const x = new XMLHttpRequest(); x.open("GET", url, false); if (page) x.overrideMimeType("text/plain; charset=x-user-defined"); else x.responseType = "arraybuffer"; x.send();
@@ -69,17 +70,35 @@ EM_JS(double, web_get, (const char* key, const char* stamp), {
   err("engine: gave up on " + url); return -1;
 });
 EM_JS(void, web_take, (char* to, int tiny), { HEAPU8.set(globalThis.webGot, to >>> 0); if (tiny && globalThis.webGot.buffer.transfer) globalThis.webGot.buffer.transfer(0); globalThis.webGot = null; });   // (Phone: the copy goes at once, not when this thread next collects its garbage: 100 to 200 MB in WebKit)
-// A published copy's index names all it holds but the numbered tiles: what it lacks is not asked for (some twenty 404s a visit). The index does not change after platformFiles().
-static bool inPack(const std::string& key) { if (webStamp.empty() || key.find("/v3/") != std::string::npos) return true; const auto& ix = geo::datafs::state().index; if (ix.empty() || ix.count(key) > 0) return true; std::fprintf(stderr, "engine: not in pack %s\n", key.c_str()); return false; }
-static bool webFetch(const std::string& key, std::string& out) { if (!inPack(key)) return false; const double n = web_get(key.c_str(), webStamp.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0], geo::memcap::tiny); return true; }
+// A published copy (tools/web-pack.py, the bake's step `web`) keeps each file under the hash of its content, for ever; g/manifest.json, which the page has read before the program starts, says which lists tell the paths: `all`,
+// and for a map `paths` and `tiles`. What no list has is not asked for. Without a manifest (engine/tools/serve.mjs) each file is asked for by its path.
+static bool published = false;
+EM_JS(int, web_published, (), { return globalThis.rideManifest ? 1 : 0; });
+EM_JS(int, web_list, (const char* map, const char* which, char* to), { const m = globalThis.rideManifest, k = UTF8ToString(map), o = k ? m.maps[k] : m; stringToUTF8(o && o[UTF8ToString(which)] || "", to, 64); return HEAPU8[to >>> 0]; });
+static bool webFetch(const std::string& name, std::string& out) { const double n = web_get(published ? "files/" : "data/", name.c_str()); if (n < 0) return false; out.resize((size_t)n); web_take(&out[0], geo::memcap::tiny); return true; }
+static void listing(const std::string& map, const char* which) { char name[64]; std::string t; if (!web_list(map.c_str(), which, name) || !webFetch(name, t)) std::fprintf(stderr, "ERROR no list of files: %s %s\n", map.c_str(), which); geo::datafs::setListing(which, std::move(t)); }
 static bool onHide(int, const EmscriptenVisibilityChangeEvent* e, void*) { if (e->hidden) eng::host().save(); return false; }
-void platformFiles() { emscripten_set_visibilitychange_callback(nullptr, false, onHide); { char b[40] = ""; web_stamp(b); webStamp = b; } std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setFetch(webFetch, t); }
+void platformFiles() {
+  emscripten_set_visibilitychange_callback(nullptr, false, onHide); published = web_published() != 0; geo::datafs::setFetch(webFetch, published); if (published) { listing("", "all"); return; }
+  std::string t; if (!webFetch("port/build/web/index.txt", t)) std::fprintf(stderr, "engine: no file index\n"); geo::datafs::setListing("all", std::move(t));
+}
+void platformMap(const std::string& map) { static std::string had; if (!published || map == had) return; had = map; for (const char* which : {"paths", "tiles"}) listing(map, which); }
 
 // Textures a run encoded (tex_compress.h) go to the development server, which keeps them in port/build/texweb/<bc|astc>/; the next run, and a published build, read them there.
 static std::string texKey(const std::string& k) { return std::string("port/build/texweb/") + (eng::astcOk() ? "astc/" : "bc/") + k; }
 EM_JS(void, web_put, (const char* key, const char* p, double n), { const x = new XMLHttpRequest(); try { x.open("POST", "data/" + UTF8ToString(key), false); x.send(HEAPU8.slice(p >>> 0, (p >>> 0) + n)); } catch (e) { } });
 void platformPutShader(const std::string& k, const std::string& code) { web_put(("port/engine/shaders/variants/" + k + ".gdshader").c_str(), code.data(), (double)code.size()); }
-namespace tc { bool webTexRead(const std::string& k, std::string& out) { return webFetch(texKey(k), out); } void webTexWrite(const std::string& k, const std::string& b) { static const bool put = std::getenv("ENGINE_PUT_TEX") != nullptr; if (put) web_put(texKey(k).c_str(), b.data(), (double)b.size()); } }
+// Pictures packed ahead (the bake's step `web-textures`): texweb/index.txt has a line for each picture and way it is read, "NAME PATH|WAY". Kept as two hashes a line, 16 bytes.
+static std::string packedName(const std::string& asked) {
+  static std::vector<std::pair<uint64_t, uint64_t>> v; static std::once_flag once; auto hash = [](std::string_view s) { uint64_t h = 1469598103934665603ull; for (unsigned char c : s) { h ^= c; h *= 1099511628211ull; } return h; };
+  std::call_once(once, [&] { const std::string f = "port/build/texweb/index.txt"; std::string t; if (!geo::datafs::exists(f) || !geo::datafs::read(f, t)) return; constexpr size_t NAME = 16;
+    for (size_t a = 0; a < t.size();) { size_t e = t.find('\n', a); if (e == std::string::npos) e = t.size(); if (e > a + NAME && t[a + NAME] == ' ') v.push_back({hash(std::string_view(t).substr(a + NAME + 1, e - a - NAME - 1)), std::strtoull(t.substr(a, NAME).c_str(), nullptr, 16)}); a = e + 1; }
+    v.shrink_to_fit(); std::sort(v.begin(), v.end()); });
+  const uint64_t h = hash(asked); const auto i = std::lower_bound(v.begin(), v.end(), std::make_pair(h, (uint64_t)0)); if (i == v.end() || i->first != h) return ""; char b[24]; std::snprintf(b, sizeof b, "%016llx.tex", (unsigned long long)i->second); return b;
+}
+namespace tc { bool webTexRead(const std::string& k, std::string& out) { return geo::datafs::read(texKey(k), out); }
+bool webTexPacked(const std::string& path, const std::string& way, std::string& out) { const std::string n = packedName(geo::datafs::keyOf(path) + "|" + way); return !n.empty() && webTexRead(n, out); }
+ void webTexWrite(const std::string& k, const std::string& b) { static const bool put = std::getenv("ENGINE_PUT_TEX") != nullptr; if (put) web_put(texKey(k).c_str(), b.data(), (double)b.size()); } }
 
 void platformLevels(sg_image img, int a, int b) { const sg_gl_image_info i = sg_gl_query_image_info(img); glBindTexture(GL_TEXTURE_2D, i.tex[i.active_slot]); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, a); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, b); glBindTexture(GL_TEXTURE_2D, 0); sg_reset_state_cache(); }
 void platformCopyLevel(sg_image from, sg_image to, int level, int w, int h) {

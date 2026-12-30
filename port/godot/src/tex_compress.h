@@ -86,15 +86,10 @@ struct Hdr { uint32_t magic, w, h, fmt, mips, bytes; };
 static const uint32_t MAGIC = 0x31584554;  // "TEX1"
 
 #ifdef __EMSCRIPTEN__
-bool webTexRead(const std::string& key, std::string& out); void webTexWrite(const std::string& key, const std::string& bytes);   // engine/platform_web.cpp: textures encoded beforehand, beside the game
+// engine/platform_web.cpp: textures encoded beforehand, beside the game: by the name a run gave them, or by the picture and the way it is read
+bool webTexRead(const std::string& key, std::string& out); void webTexWrite(const std::string& key, const std::string& bytes); bool webTexPacked(const std::string& path, const std::string& way, std::string& out);
 #endif
-inline Ref<Image> readCache(const std::string& file) {
-#ifdef __EMSCRIPTEN__
-  std::string blob; if (!webTexRead(file.substr(file.rfind('/') + 1), blob)) return Ref<Image>();
-  std::istringstream f(std::move(blob), std::ios::binary);
-#else
-  std::ifstream f(file, std::ios::binary);
-#endif
+inline Ref<Image> readTexture(std::istream& f) {
   if (!f) return Ref<Image>();
   Hdr h{};
   f.read((char*)&h, sizeof h);
@@ -106,6 +101,22 @@ inline Ref<Image> readCache(const std::string& file) {
   if ((h.fmt == Image::FORMAT_ASTC_4x4 || h.fmt == Image::FORMAT_ASTC_8x8) && !eng::astcOk()) return Ref<Image>();
   if ((h.fmt == Image::FORMAT_DXT1 || h.fmt == Image::FORMAT_DXT5) && !eng::bcOk()) return Ref<Image>();
   return Image::create_from_data((int32_t)h.w, (int32_t)h.h, h.mips != 0, (Image::Format)h.fmt, b);
+}
+inline Ref<Image> readCache(const std::string& file) {
+#ifdef __EMSCRIPTEN__
+  std::string blob; if (!webTexRead(file.substr(file.rfind('/') + 1), blob)) return Ref<Image>();
+  std::istringstream f(std::move(blob), std::ios::binary);
+#else
+  std::ifstream f(file, std::ios::binary);
+#endif
+  return readTexture(f);
+}
+/** The picture `path` packed ahead by the bake for this way of reading it (texweb/index.txt; ways: bakery/steps/web-textures), without a look at the picture itself. Only the browser has them. */
+inline Ref<Image> packed([[maybe_unused]] const std::string& path, [[maybe_unused]] const std::string& way) {
+#ifdef __EMSCRIPTEN__
+  std::string blob; if (webTexPacked(path, way, blob)) { std::istringstream f(std::move(blob), std::ios::binary); return readTexture(f); }
+#endif
+  return Ref<Image>();
 }
 inline void writeCache(const std::string& file, const Ref<Image>& im) {
 #ifdef __EMSCRIPTEN__
@@ -148,6 +159,7 @@ inline Ref<Image> load(const std::string& path, bool flipY = false) {
   st.files++;
   std::string file;
   if (fmt != RAW) {
+    if (Ref<Image> c = packed(path, std::string(flipY ? "f" : "n") + "|" + name(fmt) + "|s" + std::to_string(skip)); c.is_valid() && !c->is_empty()) { st.hits++; st.packedBytes += (long)c->get_data_size(); st.loadMs += nowMs() - t0; return c; }
     static const std::string base = std::getenv("GP_TEXROOT") ? std::getenv("GP_TEXROOT") : "";   // (tools/ml1-live.py: one cache for the copies of the game in several folders, so not by the folder's own name)
     const std::string key = (!base.empty() && path.compare(0, base.size(), base) == 0 ? path.substr(base.size()) : path) + "|" + std::to_string((long long)sb.mtime) + "|" + std::to_string((long long)sb.size) + "|" + (flipY ? "f" : "n") + "|" + name(fmt) + "|" + q.name + "|s" + std::to_string(skip);
     char hx[24]; std::snprintf(hx, sizeof hx, "%016llx", (unsigned long long)fnv(key));
